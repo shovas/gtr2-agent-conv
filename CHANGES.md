@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-29 23:59:59 -0500 - Dashboard states runtime unblock
+- `conversion_status.py` now names the exact environment requirement for in-game acceptance: native Windows or newer-glibc Wine with Vulkan + 32-bit CRT/loader; all local renderers are documented as exhausted.
+
 ## 2026-11-29 23:59:59 -0500 - Runtime and conversion notes
 - Wine guide updated: GE-Proton 11 needs newer glibc; GE-Proton 8 needs a 32-bit loader workaround; native d3dx9_41 removes the libvkd3d chain but DXVK's 32-bit d3d9.dll needs the Universal CRT. RaceGMT gained a `--tree` directory converter; knowledge summary refreshed.
 

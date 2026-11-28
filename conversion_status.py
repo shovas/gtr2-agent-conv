@@ -63,7 +63,7 @@ FAMILIES = (
 
 BLOCKERS = (
     {"issue": "in-game acceptance", "state": "blocked",
-     "detail": "a completed Practice1 session used converted rF1 TRK/AIW (Track Length=656.7 m vs stock 3685.8 m); client startup was fixed (VIDEOMODE=0 root cause) and reaches the GTR2 game window, but no client session has been navigated yet, so converted .gtr geometry acceptance is unverified"},
+     "detail": "converted TRK/AIW consumed in a Practice1 session (Track Length=656.7 m); client starts with VIDEOMODE=0 but the in-game UI is blank. All local renderers exhausted (wined3d/llvmpipe, zink, DXVK, GE-Proton 11/8); unblock = native Windows host or newer-glibc Wine with Vulkan + 32-bit CRT/loader. Dedicated server never opens track meshes even for stock content"},
     {"issue": "GMT f0 exact encoding", "state": "open",
      "detail": "mod-256 low-byte signal and family-level material association only"},
     {"issue": "RaceGMT column 4", "state": "open",
