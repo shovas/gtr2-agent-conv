@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 17:34:20 -0500 - Verified whole-game refresh
+- A single-version refresh of all 24 converted Race07 items (11 tracks, 13 cars) finished with 0 invalid items, 0 physics warnings and 10,772 meshes / 4,935 textures / 1,403 materials / 175 RaceGMT meshes. All remaining unresolved references are 24 genuinely absent or ambiguous shared track textures; no car mesh dependencies remain. This is offline structural validation only.
+
 ## 2026-11-28 17:06:25 -0500 - Whole-game coverage in the status dashboard
 - `conversion_status.py --whole-game DIR` summarises a driver manifest by items, tracks/cars, validity and per-dimension coverage (meshes, textures, materials, animations, physics, dependencies). Joined `<VEHDIR>WTCC_2007\...` search-path tokens are now parsed, recovering 75 shared meshes for the BMW 320si 2008 variant car.
 

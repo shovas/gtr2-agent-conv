@@ -29,10 +29,11 @@ dedicated-server session; no converted track geometry has been loaded.*
 - **Whole-game driver:** `race07_whole_game.py` converts all 100 Race07
   locations/teams incrementally with a manifest and a shared content-addressed
   asset index (`corpus_assets.py`). Bounded runs verified: four diverse
-  batches total 24 items (6 + 8 + 6 + 4), all structurally valid after fixes;
-  CAS search paths, style variants and shared tire files are resolved, and
-  per-dimension coverage is available via `conversion_status.py --whole-game`.
-  Full run not yet performed.
+  batches total 24 items (6 + 8 + 6 + 4); a single-version refresh finished
+  with 0 invalid items and 0 physics warnings (10,772 meshes, 4,935 textures,
+  1,403 materials). The only remaining unresolved refs are 24 genuinely
+  absent/ambiguous shared track textures. Per-dimension coverage is available
+  via `conversion_status.py --whole-game`. Full 100-item run not performed.
 - **Vehicle/animation:** 233 shared `.hdv`/`.hdc` keys transferable via CLI;
   `.eng`/`.grb` torque curves and gear tables transfer into GTR2 templates
   (JCA sources decrypted); 7,489 ANI bindings decode and 1,652/1,652 stock
