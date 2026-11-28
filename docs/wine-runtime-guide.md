@@ -330,6 +330,16 @@ our own blocked client:
 - `prepare-gtr2-prefix.sh <target>` is a 13-stage reproducible prefix builder
   (with `SKIP_VR`/`SKIP_OXRMC`/`SKIP_SPEECH`/`SKIP_MOTION` flags) worth adapting
   **only if** a Vulkan-capable GE-Proton becomes usable on this host.
+- The launchers pass CCGEP-plugin arguments to `GTR2.exe`: `-ccnovr`/`-ccvr`,
+  `-ccvm-w:<px>`/`-ccvm-h:<px>`, `-ccvm-bless`, `-cccon`, `-trace=<n>`,
+  `-cclsr`. They are not proven native engine options and the plugin is absent
+  from our reference install, so they are a lead, not a tested workaround for
+  the blank `CUBERealtime` UI.
+- `place-links.sh` links shared target assets (`specialfx.tec`,
+  `LENS_FLARE_SUN.dds`, `GTR233_WIPER*`) into every install; useful context for
+  dependency/material work. `controllers.md` records the observed GTR2 DI8 FFB
+  effect shape (zero-magnitude sine with force in `DIPERIODIC.lOffset`).
+  Full inventory and negatives: `knowledge/topics/external-linux-runtime-notes.md`.
 - Transfer limits: that rig has glibc ≥ 2.38, a system 32-bit loader and a
   Vulkan-capable GPU; this host has glibc 2.34, no `/lib/ld-linux.so.2`, and
   Wine 11.21 built without Vulkan. No file from that folder was copied into

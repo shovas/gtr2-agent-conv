@@ -116,6 +116,10 @@ material: no game data, and no licence for its bundled third-party binaries.
 - Bundled `sre-patched/` (MSIs, Cecil-patched DLL), `dinput8-patched/`,
   `wineopexr-patched/` and registry snapshots are third-party artifacts:
   **reference only**, do not copy or execute against reference corpora.
+- Full inventory, per-file findings, the few runtime-protocol observations
+  (DI8 FFB effect semantics, CCGEP arguments, shared target assets) and the
+  explicit "no GTR2.exe RE / no format specs" negative are in
+  `topics/external-linux-runtime-notes.md`.
 - **Not reproduced locally and not acceptance evidence.** Our host has glibc
   2.34 (GE-Proton 11 needs 2.38), no system 32-bit loader, and Wine 11.21 built
   without Vulkan. The notes do not change the status of converted-geometry

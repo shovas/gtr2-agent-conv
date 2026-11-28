@@ -82,6 +82,15 @@ validity nor byte preservation.
 | XTEST clicks/keys, Win32 `WM_LBUTTONDOWN`, DirectInput polling, vtable breakpoints, `+auto`, `+connect`, `RUNBENCHMARKS`, PLR edits | No session entry; screenshot changes are hover/animation, not navigation | A readable UI or native Windows run |
 | Dedicated server for geometry acceptance | Never opens track `.gtr` archives, even for stock tracks | Not applicable — harness property |
 
+## External Linux rig notes are not GTR2.exe RE (2026-11-28)
+
+`../tiw-agent-linux-folder/linux/` was reviewed in full (all 20 Markdown notes,
+scripts, patches and configs). It contains **no** `GTR2.exe` addresses, offsets,
+signatures, structs or file-format findings — only runtime/peripheral
+observations (DI8 FFB effect shape, CCGEP plugin arguments, Wine prefix/VR
+setup, shared target assets). Do not re-mine it for GMT/HAT/f0/column-4/
+`small_b` semantics; see `knowledge/topics/external-linux-runtime-notes.md`.
+
 ## 7. Other documented negatives
 
 `docs/open-issues-research.md` also contains extensive rejected hypotheses for

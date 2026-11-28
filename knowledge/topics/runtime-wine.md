@@ -23,6 +23,7 @@ but GTR2 still fails on DLL imports; see `docs/wine-runtime-guide.md`.
   *different* rig with GE-Proton 11, DXVK and **native MS d3dx9** (builtin
   Wine stubs crash GTR2), plus a reproducible prefix builder. Not reproduced
   here (glibc 2.34, no 32-bit loader, Wine 11.21 without Vulkan) and not
-  evidence for acceptance of converted content. See `docs/wine-runtime-guide.md`.
+  evidence for acceptance of converted content. See `docs/wine-runtime-guide.md`
+  and the full inventory/negative in `topics/external-linux-runtime-notes.md`.
 
 Sources: `runtime_sandbox.py`, `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`.

@@ -16,6 +16,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 | rF1 → GTR2 conversion | SCN→TRK, AIW rules, TDF vars, whole-tree, commonmaps, templates | Converting rFactor tracks | [topics/conversion-rf1.md](topics/conversion-rf1.md) |
 | Vehicle physics conversion | `.hdv` → `.hdc`, shared keys, ANI bindings | Converting car configs/animations | [topics/vehicles.md](topics/vehicles.md) |
 | Runtime under Wine | VIDEOMODE crash, Xvfb, mfc100, D3DX, DXVK, dedicated server, UI automation | Any runtime validation or game-acceptance work | [topics/runtime-wine.md](topics/runtime-wine.md) |
+| External Linux rig notes | `tiw-agent-linux-folder`, GE-Proton prefix builder, CCGEP args, DI8 FFB protocol, shared `specialfx.tec` | Reusing external runtime observations; checking for game RE content | [topics/external-linux-runtime-notes.md](topics/external-linux-runtime-notes.md) |
 | CUBE MTS 4.20 | skinned meshes, bone data, ANM, external resources | Converting early ISI meshes | [topics/mts.md](topics/mts.md) |
 | Replay / GTTF channels | VCR frames, `small_b`, telemetry hypotheses | Replay decoding | [topics/replay.md](topics/replay.md) |
 | Negative results | rejected hypotheses, permutation tests, dead ends | Before designing any new experiment | [topics/negative-results.md](topics/negative-results.md) |
