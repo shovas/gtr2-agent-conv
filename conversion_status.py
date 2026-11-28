@@ -16,6 +16,10 @@ from pathlib import Path
 # "partial" = a bounded conversion path exists but coverage is limited;
 # "read-only" = decoded/inspected but no converter; "blocked" = no path.
 FAMILIES = (
+    {"family": "Race 07", "source": "Race07Complete", "format": "whole-game driver",
+     "status": "partial", "coverage": "100 items discovered; bounded runs verified",
+     "validation": "manifest + per-item validate_output", "tool": "race07_whole_game.py",
+     "gap": "full run not performed; structural only; in-game acceptance"},
     {"family": "rFactor 1", "source": "RF1Vanilla", "format": "GMT meshes",
      "status": "validated", "coverage": "253/253 archived members",
      "validation": "validate_conversion + independent reader",

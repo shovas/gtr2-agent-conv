@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 12:45:00 -0500 - Whole-game conversion driver and shared asset index
+- Added `corpus_assets.AssetIndex`: a content-addressed basename index with lazy on-disk hash caching and explicit confidence levels (`local`, `search`, `unique`, `ambiguous`, `missing`). Both Race07 converters now accept a shared index; local and TRK SearchPath matches still take precedence over corpus-wide unique-content matches.
+- Added `race07_whole_game.py`: discovers all 100 convertible locations/teams, converts them incrementally with a manifest, caches asset hashes, groups unresolved references by basename in a consolidated report, and supports `--kind`, `--limit`, `--no-resume` and `--dry-run`. Verified on bounded runs (2 locations, 2 cars) and resume (1.3 s vs 140 s). Quick and normal-tier regressions added. Structural/offline only — not in-game acceptance.
+
 ## 2026-11-28 12:25:00 -0500 - Vehicle pipeline transfers engine values
 - The vehicle converter now transfers `.eng`/`.grb` values into GTR2 templates with `convert_phys_config()`, so torque curves and gear tables survive conversion instead of being copied as Race07 files. Verified on Amazon (33-point torque curve preserved, structurally valid output).
 

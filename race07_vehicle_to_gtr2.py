@@ -44,7 +44,8 @@ def _decrypt(data: bytes) -> bytes:
         return data
 
 
-def convert_car(source: str | Path, target: str | Path) -> dict:
+def convert_car(source: str | Path, target: str | Path,
+                asset_index=None) -> dict:
     """Convert one Race07 car directory into a GTR2 car directory."""
     src = Path(source)
     dst = Path(target)
@@ -143,16 +144,18 @@ def convert_car(source: str | Path, target: str | Path) -> dict:
             if ref.lower() in archive_entries:
                 continue
             if corpus_index is None:
-                corpus_index = _index_corpus_gmts(src)
-            candidates = corpus_index.get(ref.lower(), [])
-            by_hash = {}
-            for path in candidates:
-                payload = _decrypt(path.read_bytes())
-                by_hash.setdefault(hashlib.sha256(payload).digest(), (path, payload))
-            if len(by_hash) == 1:
-                path, payload = next(iter(by_hash.values()))
-                _add_archive(archive_entries, ref, payload, report)
-                report["resolved_corpus"].append({"ref": ref, "source": str(path)})
+                if asset_index is not None:
+                    corpus_index = asset_index
+                else:
+                    from corpus_assets import AssetIndex
+                    corpus_index = AssetIndex([src.parent.parent],
+                                              suffixes=(".gmt",),
+                                              decrypt=_decrypt)
+            resolved = corpus_index.resolve(ref, allow_corpus=True)
+            if resolved.status == "unique":
+                _add_archive(archive_entries, ref, resolved.data, report)
+                report["resolved_corpus"].append(
+                    {"ref": ref, "source": str(resolved.path)})
             else:
                 report["unresolved_cas_refs"].append(ref)
         _write(dst / rel, data)

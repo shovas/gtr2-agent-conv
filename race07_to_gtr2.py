@@ -57,7 +57,7 @@ def _read_config_bytes(data: bytes) -> bytes:
 
 
 def convert_track(source: str | Path, target: str | Path,
-                  template: bytes | None = None) -> dict:
+                  template: bytes | None = None, asset_index=None) -> dict:
     """Convert a Race07 location directory into a GTR2 location tree."""
     src = Path(source)
     dst = Path(target)
@@ -129,19 +129,18 @@ def convert_track(source: str | Path, target: str | Path,
             # DLC tracks sometimes reference textures shipped in other tracks'
             # folders. Accept only a basename with one distinct content hash.
             if corpus_index is None:
-                corpus_index = _index_corpus_images(src)
-            candidates = corpus_index.get(ref, [])
-            if not candidates:
+                if asset_index is not None:
+                    corpus_index = asset_index
+                else:
+                    from corpus_assets import AssetIndex
+                    corpus_index = AssetIndex([src.parent.parent],
+                                              suffixes=_IMAGE_EXT,
+                                              decrypt=_decrypt_jca)
+            resolved = corpus_index.resolve(ref, allow_corpus=True)
+            if resolved.status != "unique":
                 report["unresolved_refs"].append(ref)
                 continue
-            by_hash = {}
-            for path in candidates:
-                digest = hashlib.sha256(path.read_bytes()).digest()
-                by_hash.setdefault(digest, path)
-            if len(by_hash) != 1:
-                report["unresolved_refs"].append(ref)
-                continue
-            hit = next(iter(by_hash.values()))
+            hit = resolved.path
             origin = "corpus"
         data = hit.read_bytes()
         add_file(hit, data)

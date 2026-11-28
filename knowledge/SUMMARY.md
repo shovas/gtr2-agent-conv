@@ -24,8 +24,12 @@ dedicated-server session; no converted track geometry has been loaded.*
   Brands_Hatch_2008. Structural only — not in-game accepted.
 - **Race07 car-tree conversion:** `race07_vehicle_to_gtr2.py` expands `.car`
   includes, adds only absent GTR2 keys (preserving Race07 values), packs
-  meshes/textures into `.gtr` and wires it into `.cas`. Verified on Amazon;
-  structural only.
+  meshes/textures into `.gtr`, transfers engine values and wires the archive
+  into `.cas`. Verified on Amazon, Charger, F3000 and WTCC_2006; structural only.
+- **Whole-game driver:** `race07_whole_game.py` converts all 100 Race07
+  locations/teams incrementally with a manifest and a shared content-addressed
+  asset index (`corpus_assets.py`). Bounded runs verified; full run not yet
+  performed.
 - **Vehicle/animation:** 233 shared `.hdv`/`.hdc` keys transferable via CLI;
   `.eng`/`.grb` torque curves and gear tables transfer into GTR2 templates
   (JCA sources decrypted); 7,489 ANI bindings decode and 1,652/1,652 stock

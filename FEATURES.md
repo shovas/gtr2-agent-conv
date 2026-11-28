@@ -30,6 +30,16 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 **Commands**:
 - `python3 text_convert.py <source.eng> --phys-to-template <GTR2.eng> [output.eng]`
 
+## Convert a whole Race07 game tree (partial)
+
+**What it does**: Converts every available Race07 location and car into a GTR2 tree in one resumable run. It records what has already been converted, skips unchanged inputs, caches asset hashes, and writes a consolidated report of converted/invalid items and unresolved resource references. Runs can be limited or previewed.
+
+**How to ask**:
+- "Convert all Race07 tracks and cars into `/tmp/race07_gtr2`, resuming if interrupted."
+
+**Commands**:
+- `python3 race07_whole_game.py <Race07GameData> <output> [--kind track|car|both] [--limit N] [--dry-run]`
+
 ## Convert a Race07 car tree to GTR2 (partial)
 
 **What it does**: Converts a Race07 car directory into GTR2 layout. It decrypts JCA-wrapped configs/textures, expands `.car` include stubs into standalone files, preserves the car's own physics and cockpit values while adding only missing GTR2 keys, packages meshes and textures into a `.gtr` archive, and wires that archive into the `.cas`. Shared driver meshes are recovered from the corpus when uniquely identifiable. In-game acceptance is not verified.
