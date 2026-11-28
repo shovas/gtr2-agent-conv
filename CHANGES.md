@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 11:40:00 -0500 - Strict Delaunay HAT generation rejected
+- Tested the Delaunay hypothesis directly via empty-circumcircle checks on seeded HAT leaves: only 27–33% of real leaves qualify across three GTR2 tracks (vs 2.5% for local-random controls). A pure Delaunay generator cannot reproduce HAT topology; the bisection-node grammar remains the more plausible producer model. Recorded with bounded method details in the negative-results index and research log.
+
 ## 2026-11-28 11:20:00 -0500 - GTR2-only config keys added to Race07 trees
 - `race07_to_gtr2.py` now adapts copied `.gdb`, `.aiw` and `.ani` files with GTR2 templates, adding 15 session keys, `scrpos`/`scrori` and missing motion blocks, and references `Misc.gtr` in the rewritten TRK. `validate_gtr2_tree()` on converted Macau_2008 went from 9 problems to 0 (with shared archives accounted for). Normal-tier regression added.
 

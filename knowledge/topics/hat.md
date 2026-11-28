@@ -9,6 +9,10 @@
   use an alternate layout.
 - Leaf triples index spatially adjacent `(x,z)` height samples. Non-index
   fields remain unknown (not plane coefficients).
+- **Strict Delaunay rejected**: only 27–33% of seeded real leaves have an empty
+  circumcircle (vs 2.5% for local-random triples) across three GTR2 HATs, so a
+  Delaunay generator cannot reproduce them. The bisection-node grammar is the
+  more plausible producer model. Details: `docs/open-issues-research.md`.
 - API: `parse_hat_node_stream`, `serialize_hat_node_stream`,
   `hat_leaf_record_indices`, `hat_transfer_heights`, `generate_hat_skeleton`,
   `nearest_sample_triangles`, `validate_hat`.

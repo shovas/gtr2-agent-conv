@@ -99,3 +99,12 @@ either field.
    producer/consumer code, a new corpus, or a changed environment.
 4. Add a row here when a hypothesis is decisively rejected; include the
    discriminating measurement, not just "did not work".
+
+## Strict Delaunay HAT triangulation — negative (2026-11-28)
+
+Real HAT leaves satisfy the empty-circumcircle criterion in only **~27–33%**
+of seeded samples across three GTR2 HATs (91/300 Anderstorp, 78/300 Barcelona,
+82/300 Brno), vs 2.5% (15/600) for local-random triples from the same samples.
+They are Delaunay-like but not Delaunay; a pure Delaunay generator cannot
+reproduce them. Reconsider only with evidence that the producer uses the
+bisection-node tree recorded in `docs/open-issues-research.md`.

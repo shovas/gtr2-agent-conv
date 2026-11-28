@@ -2771,3 +2771,35 @@ magic `0x00544d4741436552` found zero occurrences. No decoder entry point was
 identified within this bounded attempt; column 4 remains unassigned. A future
 trace should start from file-I/O imports and follow buffer pointers rather than
 string literals.
+
+## HAT leaf triangulation is not strictly Delaunay (2026-11-28)
+
+Hypothesis: the engine triangulates the height samples with a Delaunay
+triangulation, so a pure-Python Delaunay generator could reproduce HAT leaves.
+Tested the empty-circumcircle property directly rather than generating a mesh.
+Decoded each 16-byte record as `(x, unknown, height, z)` at body offset 48 and
+used the existing `hat_leaf_record_indices()` triples. For each sampled leaf
+triangle, computed its circumcircle in `(x,z)` and searched nearby records via
+a 20 m spatial hash grid (search radius capped at 10 cells / 200 m; triangles
+with circumradius >150 m were skipped). A point strictly inside counts as a
+violation (relative tolerance `1e-6` for cocircular points).
+
+Seeded samples (300–600 leaves per file):
+
+| HAT | records | leaves | empty circumcircle |
+|---|---|---|---|
+| 3ANDERSTORP | 27,357 | 48,427 | 91/300 (30.3%); 196/600 with seed 7 |
+| 3Barcelona | 21,645 | 30,385 | 78/300 (26.0%) |
+| 3Brno | 40,189 | 70,987 | 82/300 (27.3%) |
+| Local-random control (3ANDERSTORP) | — | — | 15/600 (2.5%) |
+
+So real leaves are far more locally optimal than random triples (≈12×) but
+**only ~27–33% are Delaunay**. Strict Delaunay generation is rejected as a model
+of the producer. The observed bisection-node grammar in the node stream is a
+more plausible mechanism; any independent generator must reproduce that
+hierarchy, not just geometric optimality. No generator was implemented from
+this negative.
+
+A first attempt without a circumradius cap exhausted memory (killed) on
+near-collinear triangles whose circumcircle radius spanned millions of grid
+cells; bounded search is required for any follow-up.
