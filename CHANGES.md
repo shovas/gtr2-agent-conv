@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 17:05:00 -0500 - CAS search paths and shared tire files
+- Vehicle conversion now honours `.cas` `SearchPath` declarations (in order, case-insensitive) before corpus fallback, recovering 83/73 shared meshes for the Chevrolet Lacetti/SEAT Leon 2008 variant cars that previously reported them as ambiguous or missing. `.hdc` `TireBrand` values that resolve to a unique shared `.tyr` are copied in, restoring tire-radius physics checks for five teams that ship no local tire file.
+
 ## 2026-11-28 16:41:00 -0500 - Nested includes and shared style variants
 - Vehicle conversion now expands nested `.car`/`.inccar` include chains (previously 9 files in Caterham/Radical teams left an unexpanded include and failed validation) and resolves numbered style variants from the shared corpus when a variant car ships no meshes of its own. Revalidated on Caterham and `Zonda_ R_GT`.
 

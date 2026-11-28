@@ -141,6 +141,62 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                 dst / "VariantCar.gtr")[1]}
             self.assertIn("shared_wheel_style1.gmt", names)
 
+    def test_cas_searchpath_resolves_ambiguous_mesh(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        import hashlib
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            root = Path(td) / "Teams"
+            src = root / "VariantCar"
+            src.mkdir(parents=True)
+            (src / "VariantCar.cas").write_bytes(
+                b" SearchPath=GAMEDATA\\Teams\\WantedTeam\\\r\n"
+                b"  MeshFile=SHARED_BODY.gmt\r\n")
+            wanted = root / "WantedTeam"
+            wanted.mkdir()
+            (wanted / "SHARED_BODY.gmt").write_bytes(template)
+            other = root / "OtherTeam"
+            other.mkdir()
+            (other / "SHARED_BODY.gmt").write_bytes(template + b"other")
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            self.assertEqual(report["unresolved_cas_refs"], [])
+            self.assertEqual(report["resolved_search"][0]["ref"].lower(),
+                             "shared_body.gmt")
+            entries = mas_tool.read_archive(dst / "VariantCar.gtr")[1]
+            mesh = next(e for e in entries if e.name.lower() == "shared_body.gmt")
+            self.assertEqual(hashlib.sha256(mesh.data).digest(),
+                             hashlib.sha256(template).digest())
+
+    def test_shared_tirebrand_restores_tire_radius(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            root = Path(td) / "Teams"
+            src = root / "TinyCar"
+            src.mkdir(parents=True)
+            (src / "body.gmt").write_bytes(template)
+            (src / "TinyCar.cas").write_bytes(b"  MeshFile=body.gmt\r\n")
+            (src / "TinyCar.eng").write_bytes(
+                b"RPMTorque=( 0, 0, 0)\nRPMTorque=( 6000, 0, 300)\n")
+            (src / "TinyCar.hdc").write_bytes(
+                b"mass=1000\nTireBrand=SHARED_TIRE\n")
+            other = root / "Other"
+            other.mkdir()
+            (other / "SHARED_TIRE.tyr").write_bytes(
+                b"radius=0.3\nspringbase=60000\n")
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            self.assertEqual(report["resolved_tires"][0]["brand"], "SHARED_TIRE")
+            self.assertTrue((dst / "SHARED_TIRE.tyr").is_file())
+            self.assertEqual(report["physics"]["values"]["tire_radius_m"], 0.3)
+            self.assertNotIn("missing/invalid tire radius",
+                             report["physics"]["warnings"])
+
     def test_corpus_fallback_decrypts_shared_mesh(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         import jca_crypt

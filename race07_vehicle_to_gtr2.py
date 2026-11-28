@@ -44,6 +44,58 @@ def _decrypt(data: bytes) -> bytes:
         return data
 
 
+def _cas_search_dirs(src: Path, text: str) -> list[Path]:
+    """Resolve a `.cas` SearchPath list in declaration order.
+
+    Variant teams (SEAT/Chevrolet 2008, Zonda GT) ship configs but almost no
+    meshes; their `.cas` declares where the engine must find shared ones, e.g.
+    ``GAMEDATA\\Teams\\WTCC_2007\\SEAT Leon Teams``. The converter previously
+    used only a corpus-wide unique-content rule, which rejected these refs as
+    ambiguous when several seasons ship the same basename.
+    """
+    game_data = src.parent.parent
+    dirs: list[Path] = []
+    for raw in re.findall(r"^\s*SearchPath=(.+)$", text, re.I | re.M):
+        parts = [p for p in raw.strip().replace("\\", "/").split("/") if p]
+        if not parts:
+            continue
+        root = parts[0].upper()
+        if root == "<TEAMDIR>":
+            cur, parts = src, parts[1:]
+        elif root == "<VEHDIR>":
+            cur, parts = src.parent, parts[1:]
+        elif root == "GAMEDATA":
+            cur, parts = game_data, parts[1:]
+        else:
+            continue
+        for part in parts:
+            try:
+                matches = [x for x in cur.iterdir()
+                           if x.name.lower() == part.lower()]
+            except OSError:
+                matches = []
+            if not matches:
+                cur = None
+                break
+            cur = matches[0]
+        if cur is not None and cur.is_dir() and cur not in dirs:
+            dirs.append(cur)
+    return dirs
+
+
+def _index_search_dirs(dirs: list[Path]) -> dict[str, Path]:
+    """Direct files only: the engine does not recurse into SearchPath dirs."""
+    index: dict[str, Path] = {}
+    for directory in dirs:
+        try:
+            for path in directory.iterdir():
+                if path.is_file():
+                    index.setdefault(path.name.lower(), path)
+        except OSError:
+            continue
+    return index
+
+
 def _active_mesh_refs(text: str) -> list[str]:
     """MeshFile basenames from active (non-commented) CAS lines only.
 
@@ -67,6 +119,39 @@ def _active_mesh_refs(text: str) -> list[str]:
             continue
         refs.extend(re.findall(r"MeshFile\s*=\s*([\w\-.<>]+)", line, re.I))
     return refs
+
+
+def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
+                          report: dict) -> None:
+    """Copy a uniquely resolvable `.tyr` named by `.hdc` `TireBrand`.
+
+    Variant teams and several WTCC cars ship no local `.tyr` but name a shared
+    tyre file; without it physics checks warn about a missing tire radius.
+    Accept only a basename with exactly one payload in the corpus.
+    """
+    brands: set[str] = set()
+    for rel, data in configs.items():
+        if rel.suffix.lower() != ".hdc":
+            continue
+        text = data.decode("latin-1")
+        for raw in re.findall(r"(?im)^\s*TireBrand\s*=\s*(.+)$", text):
+            token = re.match(r"[\w\-.]+", raw.split("//")[0].strip())
+            if token:
+                brands.add(token.group())
+    if not brands:
+        return
+    from corpus_assets import AssetIndex
+    index = AssetIndex([src.parent.parent], suffixes=(".tyr",), decrypt=_decrypt)
+    for brand in sorted(brands):
+        name = brand if brand.lower().endswith(".tyr") else brand + ".tyr"
+        found = index.resolve(name, allow_corpus=True)
+        if found.status != "unique":
+            continue
+        target = dst / Path(name).name
+        if not target.is_file():
+            target.write_bytes(found.data)
+        report["resolved_tires"].append(
+            {"brand": brand, "ref": name, "source": str(found.path)})
 
 
 def _expand_includes(path: Path, data: bytes,
@@ -104,7 +189,8 @@ def convert_car(source: str | Path, target: str | Path,
     dst.mkdir(parents=True, exist_ok=True)
     report = {"car": name, "meshes": 0, "failed_meshes": [],
               "archive_members": 0, "car_stubs": 0, "adapted": {},
-              "resolved_corpus": [], "unresolved_cas_refs": [],
+              "resolved_corpus": [], "resolved_search": [],
+              "resolved_tires": [], "unresolved_cas_refs": [],
               "conflicting_duplicates": [],
               "textures": 0, "materials": 0, "animations": 0}
     materials: set[str] = set()
@@ -174,6 +260,7 @@ def convert_car(source: str | Path, target: str | Path,
         if rel.suffix.lower() != ".cas":
             continue
         text = data.decode("latin-1")
+        search_index = _index_search_dirs(_cas_search_dirs(src, text))
         if f"MASFile={name}.gtr" not in text:
             lines = text.splitlines(keepends=True)
             idx = 0
@@ -204,8 +291,18 @@ def convert_car(source: str | Path, target: str | Path,
                             [src.parent.parent], suffixes=(".gmt",),
                             decrypt=_decrypt)
                 added = False
-                for variant in sorted(name for name in corpus_index.by_name
+                for variant in sorted(name for name in search_index
                                       if pattern.match(name))[:8]:
+                    path = search_index[variant]
+                    _add_archive(archive_entries, variant,
+                                 _decrypt(path.read_bytes()), report)
+                    report["resolved_search"].append(
+                        {"ref": variant, "source": str(path)})
+                    added = True
+                corpus_variants = (sorted(name for name in corpus_index.by_name
+                                          if pattern.match(name))[:8]
+                                   if not added else [])
+                for variant in corpus_variants:
                     found = corpus_index.resolve(variant, allow_corpus=True)
                     if found.status == "unique":
                         _add_archive(archive_entries, variant, found.data, report)
@@ -214,6 +311,13 @@ def convert_car(source: str | Path, target: str | Path,
                         added = True
                 if not added:
                     report["unresolved_cas_refs"].append(ref)
+                continue
+            search_path = search_index.get(ref.lower())
+            if search_path is not None:
+                _add_archive(archive_entries, ref,
+                             _decrypt(search_path.read_bytes()), report)
+                report["resolved_search"].append(
+                    {"ref": ref, "source": str(search_path)})
                 continue
             if corpus_index is None:
                 if asset_index is not None:
@@ -237,6 +341,7 @@ def convert_car(source: str | Path, target: str | Path,
                for n, d in archive_entries.values()]
     mas_tool.write_archive(archive, entries, mas_type=0)
     report["archive_members"] = len(entries)
+    _resolve_shared_tires(src, dst, configs, report)
     try:
         from vehicle_physics_checks import analyze
         report["physics"] = analyze(dst)

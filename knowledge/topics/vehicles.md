@@ -6,6 +6,10 @@
   checks bindings; `validate_ani_assets` resolves 1,652/1,652 stock references;
   conversion preserves the GTL Anderstorp reference set.
 - FXM TRS keyframes decode; in-game playback untested.
+- Variant teams rely on `.cas` `SearchPath` entries for shared meshes
+  (declaration order, direct files only) and on `.hdc` `TireBrand` for a shared
+  `.tyr`; both are now resolved conservatively (first matching search dir /
+  unique corpus payload only).
 - `.eng` / `.grb` value transfer: `text_convert.convert_phys_config()` replaces
   repeated-key blocks (`RPMTorque` torque curves; `ratio`/`bevel` tables within
   `[GEAR_RATIOS]` and `[FINAL_DRIVE]`) with the source's full set of lines and

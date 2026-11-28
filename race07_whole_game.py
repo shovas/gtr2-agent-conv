@@ -147,7 +147,8 @@ def _coverage(report: dict, validation: dict) -> dict:
     unresolved = (len(report.get("unresolved_refs") or []) +
                   len(report.get("unresolved_cas_refs") or []))
     resolved_mesh_refs = sum(
-        1 for item in (report.get("resolved_corpus") or [])
+        1 for item in ((report.get("resolved_corpus") or []) +
+                       (report.get("resolved_search") or []))
         if str(item.get("ref", "")).lower().endswith(".gmt"))
     return {
         "meshes": int(report.get("meshes", 0)) + resolved_mesh_refs,
@@ -164,6 +165,8 @@ def _coverage(report: dict, validation: dict) -> dict:
         "unresolved": unresolved,
         "resolved": (len(report.get("resolved_shared") or []) +
                      len(report.get("resolved_corpus") or []) +
+                     len(report.get("resolved_search") or []) +
+                     len(report.get("resolved_tires") or []) +
                      len(report.get("resolved_target") or [])),
     }
 
