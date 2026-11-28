@@ -346,6 +346,13 @@ still failed on the same import chain (`libvkd3d-1.dll` → `wined3d.dll` →
 `d3dcompiler_47.dll` → `d3dx9_41.dll` → `d3d9.dll`), so the patched-Wine route
 is not resolved.
 
+Installing the native Microsoft `d3dx9_41.dll` into the patched prefix's
+`syswow64` removes the whole `libvkd3d`/`wined3d`/`d3dcompiler_47` chain; the
+last remaining import failure is `d3d9.dll`. DXVK's 32-bit `d3d9.dll` imports
+the Universal CRT (`api-ms-win-crt-*.dll`), which this Proton build and the
+host prefixes lack, so it cannot be loaded. Installing VC++ 2022 CRT into the
+patched prefix (or using a native Windows d3d9.dll) is the next step.
+
 **Next steps when resumed:** populate the patched prefix's `syswow64` with
 Wine's builtin 32-bit DLLs *and* the native Microsoft D3DX DLLs, or run Proton
 through its own launcher (`proton script`) which sets these up; retry DXVK +
