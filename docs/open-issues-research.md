@@ -2847,3 +2847,29 @@ word 1 (0/1,000), and even-float equality with edge-midpoint x/z (0/1,000).
 Interpretation: the producer likely caches midpoint heights of a triangle
 about to be bisected. This supports a bisection-based generator but does not
 yet reproduce node ordering or split criteria.
+
+## Whole-game driver parallelization — to-do (2026-11-28)
+
+`race07_whole_game.convert_game()` is a single-process sequential loop over
+items. With 100 discovered items and 24 already converted, refresh time is
+dominated by per-item JCA decryption, GMT parsing and archive writing. Naive
+threading is unsafe: `AssetIndex._hashes` is lazily mutated, `manifest.json`
+and `asset-cache.json` are written by the converting process, and
+`race07_to_gtr2._TARGET_INDEX` is module-global state.
+
+Planned design: the parent owns discovery, resume filtering,
+`context_version()` and the manifest; a bounded `ProcessPoolExecutor`
+(`--jobs N`, default 1, cap 4) assigns one item per worker. Each worker
+constructs its own `AssetIndex` from the shared on-disk cache, writes only its
+own `Locations/<name>` or `Teams/<name>` tree, and returns
+`(report, validation, hash_updates)`. The parent merges hash updates, saves
+`asset-cache.json` once, and rewrites `manifest.json` atomically after each
+completed future. Report ordering must stay deterministic (sort keys before
+aggregation).
+
+Acceptance criteria: a small resume run with `--jobs 1` and `--jobs 2`
+produces equivalent output trees and reports (modulo timing), 0 invalid items,
+one cache write, and measurably lower wall time. Defer implementation until
+the running 24-item refresh finishes — editing the driver would change its
+version stamp and invalidate every manifest entry it writes. Resource guard:
+`/tmp` was at 95% use (381 MB free), so keep jobs <= 4.
