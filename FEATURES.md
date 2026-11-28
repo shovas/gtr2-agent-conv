@@ -30,6 +30,16 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 **Commands**:
 - `python3 text_convert.py <source.eng> --phys-to-template <GTR2.eng> [output.eng]`
 
+## Check converted vehicle physics (partial)
+
+**What it does**: Derives independent physical quantities from a converted car — power from the torque curve, speed by gear from the gearbox ratios, suspension frequency, acceleration and braking — and compares them with the car's declared horsepower and its source configuration. Reports implausible combinations rather than assuming identical key names mean identical physics.
+
+**How to ask**:
+- "Check whether the converted Amazon's physics values are still plausible."
+
+**Commands**:
+- `python3 vehicle_physics_checks.py <car-tree> --compare <source-car-dir>`
+
 ## Convert a whole Race07 game tree (partial)
 
 **What it does**: Converts every available Race07 location and car into a GTR2 tree in one resumable run. It records what has already been converted, skips unchanged inputs, caches asset hashes, and writes a consolidated report of converted/invalid items and unresolved resource references. Runs can be limited or previewed.

@@ -2,7 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
-## 2026-11-28 13:05:00 -0500 - Archive-member index and stock-asset fallback
+## 2026-11-28 13:25:00 -0500 - Independent physics validation
+- Added `vehicle_physics_checks.py`: derives peak power from the torque curve, gear ratios and final drive from `.grb` (handling selectable ratio tables and bevel entries), theoretical speed by gear, traction-limited first-gear acceleration, suspension frequency and brake deceleration, then cross-checks derived power against the declared `Horsepower`. Converted Amazon derives 200.6 hp vs 200 declared (0.3% error), 224.6 km/h top gear and no warnings; torque curve and gear ratios are verified preserved. CLI: `vehicle_physics_checks.py <tree> [--compare SOURCE]`. Quick-tier tests added.
+
+## 2026-11-28 13:05:00 - Archive-member index and stock-asset fallback
 - `corpus_assets.AssetIndex` now indexes archive members (`.gtr`/`.gtl`/`.mas`) with `resolve_archived()`, so references can be checked against stock target-game archives with the same unique-content rule. The track converter uses this as a last resort after source and target-corpus resolution; Marrakech now recovers `BLACKWHITE.TGA` from GTR2's `DrivingSchool.gtr`, leaving six genuinely absent/ambiguous references. `metal.dds` has multiple distinct payloads in GTR2 archives and is correctly left unresolved. The whole-game driver shares one target index across items and gained `--only NAME` filtering.
 
 ## 2026-11-28 12:45:00 -0500 - Whole-game conversion driver and shared asset index

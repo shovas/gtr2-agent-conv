@@ -16,4 +16,12 @@
   decrypted transparently with `media_tool.decrypt_jca_text()`. CLI:
   `--phys-to-template`.
 
-Sources: `text_convert.py`, `simbin_text_tool.py`, `anm_format.py`.
+- **Independent physics checks**: `vehicle_physics_checks.py` derives power,
+  per-gear theoretical speed, acceleration, suspension frequency and braking
+  from transferred values. `.grb` files are often selectable ratio tables, so
+  only the first final-drive ratio and `forwardgears` entries are used.
+  Converted Amazon: 200.6 hp derived vs 200 declared (0.3% error), 224.6 km/h
+  top gear, no warnings; source torque curve and ratios preserved.
+
+Sources: `text_convert.py`, `simbin_text_tool.py`, `anm_format.py`,
+`vehicle_physics_checks.py`.

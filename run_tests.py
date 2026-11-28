@@ -42,6 +42,7 @@ QUICK = (
     "test_anm_format", "test_bc6h_format", "test_bc7_format",
     "test_runtime_sandbox", "test_race07_pipeline", "test_phys_config",
     "test_race07_vehicle_pipeline", "test_corpus_assets",
+    "test_vehicle_physics",
 )
 
 # Medium-cost tests (corpora read but bounded); target total ≤5 min.
