@@ -20,6 +20,16 @@ VRL per-corner UV coordinates are transferred by expanding shared vertices at se
 
 Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; descriptor-less meshes have no UV source and are left unchanged.
 
+## Convert a Race07 track tree to GTR2 (partial)
+
+**What it does**: Converts a whole Race07 location directory into a GTR2 location tree. It decrypts the JCA-wrapped Race07 configs and textures, converts DLC `RaceGMT\0` meshes, packages meshes and textures into a GTR2 `.gtr` archive, rewrites the TRK search paths/MASFile references, resolves shared textures listed in the source TRK, and omits the Race07 HAT cache (GTR2 regenerates it). A structural validator reports archive, GMT, encryption and reference problems. In-game acceptance is not verified.
+
+**How to ask**:
+- "Convert the Race07 Marrakech location tree into `/tmp/gtr2_marrakech`."
+
+**Commands**:
+- `python3 race07_to_gtr2.py <source-location-dir> <output-dir>`
+
 ## Batch-convert mesh archives
 
 **What it does**: Walks SportsCarGtUsa, GTR1Vanilla, GSC-family and F1 2002/F1C/NascarSimRacing CUBE MTS archives plus loose Race 07 DLC `RaceGMT\0` meshes, converts every decoded mesh with the converters above, verifies each output by re-parsing and material checks, and writes only verified GMTs to a directory you choose.

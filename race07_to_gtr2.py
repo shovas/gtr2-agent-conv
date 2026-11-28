@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""Convert a Race07 track tree into GTR2 layout.
+
+Race07 ships standard GMTs already in the GTR2 (new) layout; only the
+``RaceGMT\\0`` DLC meshes need conversion (via ``race_gmt.to_gtr2_gmt``). This
+converter builds a real output tree, repacks meshes and textures into a GTR2
+``.gtr`` archive, rewrites the TRK search paths/MASFile references, resolves
+texture references against the source TRK's SearchPath directories (shared
+content is not stored inside the track folder), copies compatible config files,
+and omits Race07's own HAT cache (GTR2 regenerates it).
+
+This is structural conversion, not in-game acceptance.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+from pathlib import Path
+
+import mas_tool
+import race_gmt
+from gmt_format import parse_gmt
+
+_IMAGE_RE = re.compile(r"[\w\\\.\-]+\.(?:dds|tga|bmp|jpg)", re.I)
+_IMAGE_EXT = (".dds", ".tga", ".bmp", ".jpg")
+_JCA_MAGIC = b"\x0f\xb1\xff\xff"
+
+
+def _decrypt_jca(data: bytes) -> bytes:
+    """Decrypt a JCA-wrapped file with the corpus-detected key (unchanged if plain)."""
+    if data[:4] != _JCA_MAGIC:
+        return data
+    import jca_crypt
+    import media_tool
+    # Fast path: Race07 uses the default key almost universally. Trying it
+    # first avoids three extra Blowfish passes per file (~2 s each on big DDS).
+    try:
+        out = jca_crypt.decrypt_bytes(data, None)
+        if (media_tool._looks_like_media(out) or
+                media_tool._looks_like_text_config(out)):
+            return out
+    except Exception:
+        pass
+    key = media_tool.detect_jca_key(data)
+    if key is None:
+        return data
+    try:
+        return jca_crypt.decrypt_bytes(data, jca_crypt.CUSTOM_KEYS.get(key))
+    except Exception:
+        return data
+
+
+def _read_config_bytes(data: bytes) -> bytes:
+    """Return plaintext for a config file, decrypting JCA-wrapped Race07 files."""
+    return _decrypt_jca(data)
+
+
+def convert_track(source: str | Path, target: str | Path,
+                  template: bytes | None = None) -> dict:
+    """Convert a Race07 location directory into a GTR2 location tree."""
+    src = Path(source)
+    dst = Path(target)
+    if not src.is_dir():
+        return {"error": "source not a directory"}
+    name = src.name
+    dst.mkdir(parents=True, exist_ok=True)
+    report = {"track": name, "meshes": 0, "converted_racegmt": 0,
+              "failed_meshes": [], "archive_members": 0,
+              "resolved_shared": [], "unresolved_refs": [],
+              "duplicate_bytes": 0}
+
+    if template is None:
+        template = _find_gtr2_gmt_template()
+    if template is None:
+        return {"error": "no GTR2 GMT template available"}
+
+    # The source TRK declares where the game itself looks for shared textures.
+    search_dirs = _search_dirs(src)
+    shared_index = _index_image_files(search_dirs)
+
+    files: dict[str, tuple[str, bytes]] = {}  # lower basename -> (name, data)
+    texture_refs: set[str] = set()
+
+    def add_file(path: Path, data: bytes) -> None:
+        data = _decrypt_jca(data)
+        key = path.name.lower()
+        if key in files:
+            # Same basename from another subfolder: keep only if byte-identical.
+            if hashlib.sha256(files[key][1]).digest() == hashlib.sha256(data).digest():
+                report["duplicate_bytes"] += 1
+            return
+        files[key] = (path.name, data)
+
+    for path in sorted(src.rglob("*")):
+        if not path.is_file():
+            continue
+        data = path.read_bytes()
+        if path.suffix.lower() == ".gmt":
+            if data[:8] == race_gmt.MAGIC:
+                converted = race_gmt.to_gtr2_gmt(data, template)
+                if converted is None:
+                    report["failed_meshes"].append(str(path))
+                    continue
+                data = converted
+                report["converted_racegmt"] += 1
+            else:
+                try:
+                    parse_gmt(path.name, data=data)
+                except Exception:
+                    report["failed_meshes"].append(str(path))
+                    continue
+            report["meshes"] += 1
+            _collect_texture_refs(data, path.name, texture_refs)
+            add_file(path, data)
+        elif path.suffix.lower() in _IMAGE_EXT:
+            add_file(path, data)
+
+    # Resolve texture references that were not shipped inside the track folder
+    # against the TRK's SearchPath directories, in declaration order.
+    for ref in sorted(texture_refs):
+        if ref in files:
+            continue
+        hit = shared_index.get(ref)
+        if hit is None:
+            report["unresolved_refs"].append(ref)
+            continue
+        data = hit.read_bytes()
+        add_file(hit, data)
+        report["resolved_shared"].append({"ref": ref, "source": str(hit)})
+
+    entries = [mas_tool.Entry(name=n, offset=0, size=len(d), zsize=0, data=d)
+               for n, d in files.values()]
+    archive = dst / f"{name}.gtr"
+    mas_tool.write_archive(archive, entries, mas_type=0)
+    report["archive_members"] = len(entries)
+
+    # Config files: copy everything except HAT and meshes/textures.
+    for path in sorted(src.iterdir()):
+        if not path.is_file():
+            continue
+        if path.suffix.lower() in _IMAGE_EXT or path.suffix.lower() in (".gmt", ".hat"):
+            continue
+        data = _read_config_bytes(path.read_bytes())
+        if path.suffix.lower() == ".trk":
+            data = _rewrite_trk(data, name).encode("latin-1")
+        (dst / path.name).write_bytes(data)
+
+    return report
+
+
+def _collect_texture_refs(data: bytes, name: str, out: set[str]) -> None:
+    try:
+        g = parse_gmt(name, data=data)
+    except Exception:
+        return
+    for mat in g.materials:
+        strings = list(mat.strings)
+        for stage in mat.stages:
+            strings.extend(stage.strings)
+        for s in strings:
+            for tok in _IMAGE_RE.findall(s):
+                out.add(tok.replace("\\", "/").split("/")[-1].lower())
+
+
+def _search_dirs(src: Path) -> list[Path]:
+    """Resolve a Race07 TRK's SearchPath entries to real directories."""
+    trks = sorted(src.glob("*.trk"))
+    if not trks:
+        return []
+    text = _read_config_bytes(trks[0].read_bytes()).decode("latin-1")
+    raw = re.findall(r"^SearchPath=(.+)$", text, re.I | re.M)
+    game_data = src.parent.parent  # .../GameData
+    dirs = []
+    for entry in raw:
+        parts = [p for p in Path(entry.strip().replace("\\", "/")).parts
+                 if p and p.upper() != "GAMEDATA"]
+        cur = game_data
+        for part in parts:
+            try:
+                matches = [x for x in cur.iterdir() if x.name.lower() == part.lower()]
+            except OSError:
+                matches = []
+            if not matches:
+                cur = None
+                break
+            cur = matches[0]
+        if cur is not None and cur.is_dir() and cur not in dirs:
+            dirs.append(cur)
+    return dirs
+
+
+def _index_image_files(dirs: list[Path]) -> dict[str, Path]:
+    index: dict[str, Path] = {}
+    for d in dirs:
+        for path in d.rglob("*"):
+            if path.is_file() and path.suffix.lower() in _IMAGE_EXT:
+                index.setdefault(path.name.lower(), path)
+    return index
+
+
+def _find_gtr2_gmt_template() -> bytes | None:
+    """Return any GTR2 GMT from a target-format archive, for material fields."""
+    root = Path(__file__).resolve().parent.parent / "GTR2Steam" / "GameData"
+    if not root.is_dir():
+        return None
+    for archive in sorted(root.rglob("*.gtr")):
+        try:
+            _mtype, entries = mas_tool.read_archive(archive)
+        except Exception:
+            continue
+        for entry in entries:
+            if entry.name.lower().endswith(".gmt") and entry.data:
+                return entry.data
+    return None
+
+
+def _rewrite_trk(data: bytes, name: str) -> str:
+    """Replace search paths with the converted track's archive locations."""
+    text = data.decode("latin-1")
+    lines = []
+    for line in text.splitlines(keepends=True):
+        stripped = line.strip().upper()
+        if stripped.startswith("SEARCHPATH=") or stripped.startswith("MASFILE="):
+            continue
+        lines.append(line)
+    insert = (f"SearchPath=GAMEDATA\\LOCATIONS\\Shared\r\n"
+              f"SearchPath=GAMEDATA\\LOCATIONS\\{name}\r\n"
+              f"MASFile={name}.gtr\r\n")
+    if lines and lines[0].strip().upper() == "CUBEASF":
+        lines.insert(1, insert)
+    else:
+        lines.insert(0, "CUBEASF\r\n" + insert)
+    return "".join(lines)
+
+
+def validate_output(target: str | Path) -> dict:
+    """Structural validation of a converted tree (not runtime acceptance)."""
+    import struct
+    dst = Path(target)
+    result = {"ok": True, "errors": [], "gmt_count": 0, "members": 0}
+    archives = list(dst.glob("*.gtr"))
+    if len(archives) != 1:
+        result["ok"] = False
+        result["errors"].append(f"expected one .gtr archive, found {len(archives)}")
+        return result
+    archive = archives[0]
+    result["archive"] = archive.name
+    mtype, entries = mas_tool.read_archive(archive)
+    if mtype != 0:
+        result["ok"] = False
+        result["errors"].append(f"archive type {mtype} != 0")
+    result["members"] = len(entries)
+    isi = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba7bf90")
+    for e in entries:
+        if e.data and e.data[:4] == _JCA_MAGIC:
+            result["ok"] = False
+            result["errors"].append(f"encrypted member {e.name}")
+        if not e.name.lower().endswith(".gmt") or not e.data:
+            continue
+        result["gmt_count"] += 1
+        if len(e.data) < 0x174 or e.data[8:24] != isi:
+            result["ok"] = False
+            result["errors"].append(f"bad GMT magic {e.name}")
+            continue
+        count, first = struct.unpack_from("<II", e.data, 0x16C)
+        if not (0 < count <= 256 and first >= 0x174 and first + count * 108 <= len(e.data)):
+            result["ok"] = False
+            result["errors"].append(f"bad GMT mesh table {e.name}")
+    for p in dst.iterdir():
+        if p.is_file() and p.suffix.lower() != ".gtr" and p.read_bytes()[:4] == _JCA_MAGIC:
+            result["ok"] = False
+            result["errors"].append(f"encrypted config {p.name}")
+    trks = list(dst.glob("*.trk"))
+    if trks:
+        text = trks[0].read_bytes().decode("latin-1")
+        if f"MASFile={archive.name}" not in text:
+            result["ok"] = False
+            result["errors"].append(f"TRK does not reference {archive.name}")
+    return result
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("source")
+    ap.add_argument("target")
+    args = ap.parse_args(argv)
+    print(convert_track(args.source, args.target))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

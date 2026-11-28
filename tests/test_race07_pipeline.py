@@ -1,0 +1,65 @@
+"""Fast synthetic tests for the Race07 -> GTR2 track-tree pipeline."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import jca_crypt  # noqa: E402
+import mas_tool  # noqa: E402
+import race07_to_gtr2 as pipeline  # noqa: E402
+
+
+def _dds_header() -> bytes:
+    """Minimal 128-byte DDS header (enough for media detection)."""
+    return b"DDS " + (124 - 4).to_bytes(4, "little") + b"\0" * 116
+
+
+class Race07PipelineTest(unittest.TestCase):
+    def test_synthetic_tree_conversion(self):
+        template = pipeline._find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            src = Path(td) / "source" / "TinyTrack"
+            (src / "Models").mkdir(parents=True)
+            (src / "Textures").mkdir()
+            (src / "Models" / "mesh.gmt").write_bytes(template)
+            (src / "Textures" / "surface.dds").write_bytes(_dds_header())
+
+            trk = b"CUBEASF\r\n\r\nSearchPath=GAMEDATA\\LOCATIONS\\TinyTrack\\\r\n\r\nTrackName=Tiny\r\n"
+            (src / "TinyTrack.trk").write_bytes(jca_crypt.encrypt_bytes(trk))
+            (src / "TinyTrack.gdb").write_bytes(b"TinyTrack\r\n{\r\n  TrackName=Tiny\r\n}\r\n")
+
+            dst = Path(td) / "converted"
+            report = pipeline.convert_track(src, dst, template=template)
+            self.assertEqual(report["meshes"], 1)
+            self.assertEqual(report["failed_meshes"], [])
+            self.assertEqual(report["archive_members"], 2)
+
+            result = pipeline.validate_output(dst)
+            self.assertTrue(result["ok"], result["errors"])
+            self.assertEqual(result["gmt_count"], 1)
+
+            # Encrypted config was decrypted and the archive reference inserted.
+            out_trk = (dst / "TinyTrack.trk").read_bytes()
+            self.assertNotEqual(out_trk[:4], b"\x0f\xb1\xff\xff")
+            self.assertIn(b"CUBEASF", out_trk[:16])
+            self.assertIn(b"MASFile=TinyTrack.gtr", out_trk)
+
+            names = {e.name for e in mas_tool.read_archive(dst / "TinyTrack.gtr")[1]}
+            self.assertEqual(names, {"mesh.gmt", "surface.dds"})
+
+    def test_template_discovery(self):
+        template = pipeline._find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 corpus not present")
+        self.assertGreater(len(template), 0x174)
+        self.assertEqual(template[8:24].hex(),
+                         "c8cfd2d8ced8e6c3d6ded8bebba7bf90")
+
+
+if __name__ == "__main__":
+    unittest.main()

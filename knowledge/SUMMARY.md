@@ -17,6 +17,11 @@ dedicated-server session; no converted track geometry has been loaded.*
   from samples. 10 alternate-layout HATs do not parse.
 - **rF1 track conversion:** all 16 vanilla location trees convert with 0
   validator problems; archives preserve every member.
+- **Race07 track-tree conversion:** `race07_to_gtr2.py` builds a GTR2 tree,
+  decrypting JCA-wrapped configs and DDS/TGA textures, converting `RaceGMT\0`
+  meshes; shared textures resolve via the source TRK's SearchPaths. Verified on
+  Marrakech (1339 meshes, 65 RaceGMT, 0 failures), Macau_2008, Monza and
+  Brands_Hatch_2008. Structural only — not in-game accepted.
 - **Vehicle/animation:** 233 shared `.hdv`/`.hdc` keys transferable via CLI;
   7,489 ANI bindings decode and 1,652/1,652 stock asset references resolve;
   conversion preserves the GTL Anderstorp reference set.

@@ -9,6 +9,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 | Topic | Keywords / aliases | Use for | Details |
 |---|---|---|---|
 | RaceGMT mesh format | `RaceGMT\0`, 36-byte triangle records, `0x20004051`, `0x2000403d`, column 4 | Decoding/converting Race07 DLC meshes | [topics/racegmt.md](topics/racegmt.md) |
+| Race07 track pipeline | `race07_to_gtr2.py`, JCA configs/textures, TRK SearchPaths, `.gtr` archive, `validate_output()` | Converting whole Race07 location trees | `race07_to_gtr2.py`, `docs/format-findings.md` |
 | HAT track data | gMb container, recursive node grammar, leaf triangulation, height transfer, independent generation | Track caches, terrain height, collision | [topics/hat.md](topics/hat.md) |
 | GMT vertex `f0` | per-mesh marker, halfword pair, mod-256, material family | rF1/GTR2 mesh conversion, preserving markers | [topics/gmt-f0.md](topics/gmt-f0.md) |
 | rF1 → GTR2 conversion | SCN→TRK, AIW rules, TDF vars, whole-tree, commonmaps, templates | Converting rFactor tracks | [topics/conversion-rf1.md](topics/conversion-rf1.md) |
