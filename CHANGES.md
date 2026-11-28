@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 23:59:59 -0500 - All 16 rF1 tracks validate
 - Audited every rF1 vanilla location tree: all 16 convert with 0 GTR2 validator problems. Expanded the full-tier regression test from 6 to 16 tracks and updated docs/dashboard claims.
 
+## 2026-11-29 23:59:59 -0500 - Shareable UI automation helpers
+- Added `tools/ui_probe.cpp` and `tools/ui_click_id.cpp` (build with wineg++) so agents and users can enumerate Wine windows/control IDs and click wizard buttons reproducibly. Documented in the Wine runtime guide.
+
 ## 2026-11-29 23:59:59 -0500 - Online GTR2/Wine workarounds evaluated
 - Researched Wine bug 56326 / Proton 3343 (HLSL_IR_LOOP shader failure). Tested native d3dx9_31 + VIDEODRIVER=1: Win32 Video Setup dialog rendered correctly but crashed on OK; VIDEODRIVER=0 with both DLLs crashed before the game window. Recorded in the Wine guide; baseline remains d3dx9_41 only.
 

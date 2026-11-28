@@ -195,6 +195,17 @@ a native Win32 dialog; drive it with `BM_CLICK` on child control IDs:
 2. `Next` with control ID `1032` (events page; 34 stock events are already selected).
 3. `Start` on the final options page.
 
+Two small Win32 helper sources are included so this is reproducible on any
+Wine prefix (see `tools/ui_probe.cpp` and `tools/ui_click_id.cpp`):
+
+```sh
+wineg++ tools/ui_probe.cpp -o ui_probe.exe
+wineg++ tools/ui_click_id.cpp -o ui_click_id.exe
+wine ui_probe.exe | head -20              # list windows and child control IDs
+wine ui_click_id.exe 1032                 # click a control by ID
+wine ui_click_id.exe --name Start         # or by button text
+```
+
 The server writes `UserData/Log_Dedicated/Results/*.txt`. Parse and check them
 with:
 
