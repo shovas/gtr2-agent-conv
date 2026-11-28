@@ -11,6 +11,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 23:59:59 -0500 - DXVK alternative evaluated
 - Tested DXVK 3.2 with lavapipe for client D3D9: DXVK loads but cannot create a Vulkan instance because this Wine build lacks Vulkan support. DLLs removed from the sandbox prefix; documented in the Wine guide.
 
+## 2026-11-29 23:59:59 -0500 - RaceGMT UV equality negative
+- Column 4 does not match any vertex UV coordinate; the RaceGMT string xref in Race_Steam.exe leads to a generic section-name parser, not a triangle-record consumer.
+
 ## 2026-11-29 23:59:59 -0500 - f0 executable-constant negative
 - Tested whether f0 markers appear as u32 constants in GTR2.exe; only trivial values did, so the literal-table-index hypothesis is rejected.
 

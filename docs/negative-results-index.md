@@ -31,6 +31,7 @@ sufficient for conversion as long as the word is authored-state data.
 | UV area / perimeter / mesh-center distance | r=0.768 / 0.766 / ~0; no exact fit | Same |
 | Perpendicular texture-axis projection (`-cos*x + sin*y`) | r=-0.938, stable slope -0.049408 across files, but max error 0.265 and quadratic fit 0.242 | Consumer trace |
 | Fixed linear combination of other record floats | max error 0.194 with unstable coefficients | Same |
+| Exact equality with any vertex UV coordinate | 0 exact / 0 near matches across all vertices of 48 records | Consumer trace |
 | CRC/hash/name-derived values | below chance | Same |
 
 All 643/643 meshes convert without this field; it affects neither structural

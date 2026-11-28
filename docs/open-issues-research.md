@@ -2147,6 +2147,15 @@ Quantified association instead:
 
 So f0 is strongly tied to material identity but not derivable from the tested hashes; a file-specific/external component remains. Two full-tier regression tests added.
 
+## RaceGMT column 4: UV equality and executable string xref — negative (2026-11-28)
+
+- No column-4 value equals or lies within 0.01 of any `(u,v)` coordinate of
+  the triangle's three vertices (48 records, 0 matches).
+- The `RaceGMT` string in `Race_Steam.exe` (file offset 0x3BD7E8, VA 0x7BD7E8)
+  has one xref at `0x6D9E48`, inside a generic 8-byte section-name parser that
+  calls `0x6DD2A0`; no triangle-record consumer was reachable from it, and no
+  literal `0x20004051` submesh constant exists in the executable.
+
 ## GMT f0 as executable constant — negative (2026-11-28)
 
 Tested whether a mesh's f0 word appears as a u32 constant in `GTR2.exe`
