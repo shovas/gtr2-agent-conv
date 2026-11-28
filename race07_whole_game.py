@@ -146,8 +146,12 @@ def _coverage(report: dict, validation: dict) -> dict:
     physics = report.get("physics") or {}
     unresolved = (len(report.get("unresolved_refs") or []) +
                   len(report.get("unresolved_cas_refs") or []))
+    resolved_mesh_refs = sum(
+        1 for item in (report.get("resolved_corpus") or [])
+        if str(item.get("ref", "")).lower().endswith(".gmt"))
     return {
-        "meshes": int(report.get("meshes", 0)),
+        "meshes": int(report.get("meshes", 0)) + resolved_mesh_refs,
+        "resolved_mesh_refs": resolved_mesh_refs,
         "failed_meshes": len(report.get("failed_meshes") or []),
         "valid_meshes": int(validation.get("gmt_count", 0)),
         "racegmt": int(report.get("converted_racegmt", 0)),

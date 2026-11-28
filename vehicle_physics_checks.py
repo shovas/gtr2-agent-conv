@@ -72,6 +72,48 @@ def gear_ratios(path: Path) -> dict[str, list[float]]:
     return out
 
 
+def active_gear_ratios(hv: dict[str, str],
+                       ratios: dict[str, list[float]]) -> tuple[list[float], list[int]]:
+    """Select the fitted gears using `.hdc` `GearNSetting` indices.
+
+    `.grb` holds a pool of selectable ratios; `Gear1Setting=0`,
+    `Gear2Setting=23`, ... index into the flat `[GEAR_RATIOS]` list. Verified
+    on all 44 Race07 cars with gear files: every index is in range and every
+    selected set is strictly decreasing. Taking the first N pool entries
+    instead produced six nearly identical F3000 "gears".
+    """
+    pool = ratios.get("gear_ratios", [])
+    if not pool:
+        return [], []
+    forward = int(_number(hv.get("forwardgears")) or 0)
+    if forward <= 0:
+        forward = 1
+    indices: list[int] = []
+    for gear in range(1, forward + 1):
+        raw = hv.get(f"gear{gear}setting")
+        index = int(_number(raw)) if raw is not None else gear - 1
+        if not 0 <= index < len(pool):
+            index = min(gear - 1, len(pool) - 1)
+        indices.append(index)
+    return [pool[index] for index in indices], indices
+
+
+def active_final_drive(hv: dict[str, str],
+                       ratios: dict[str, list[float]]) -> tuple[float, bool]:
+    """Return the fitted final-drive ratio and whether its index was valid.
+
+    Some source `.hdc` files carry a `FinalDriveSetting` from a template while
+    their `.grb` has a single entry; fall back to that entry rather than
+    dropping the drivetrain.
+    """
+    pool = ratios.get("final_drive", [])
+    index = int(_number(hv.get("finaldrivesetting")) or 0)
+    valid = bool(pool) and 0 <= index < len(pool)
+    ratio = pool[index] if valid else (pool[0] if pool else 1.0)
+    bevel = ratios.get("bevel", [1.0])[0]
+    return bevel * ratio, valid
+
+
 def _first(path: Path, names: tuple[str, ...]) -> Path | None:
     for name in names:
         candidate = path / name
@@ -134,20 +176,17 @@ def analyze(tree: str | Path) -> dict:
 
     if grb:
         ratios = gear_ratios(grb)
-        gears = ratios.get("gear_ratios", [])
-        final = ratios.get("final_drive", [None])
-        forward = _number(hv.get("forwardgears"))
-        if forward and 0 < forward < len(gears):
-            gears = gears[:int(forward)]
+        gears, gear_indices = active_gear_ratios(hv, ratios)
+        final_ratio, final_valid = active_final_drive(hv, ratios)
         result["values"]["gear_ratios"] = [round(r, 3) for r in gears]
-        result["values"]["final_drive_entries"] = final
+        result["values"]["gear_setting_indices"] = gear_indices
+        result["values"]["final_drive_entries"] = ratios.get("final_drive", [])
+        result["values"]["final_drive_index_valid"] = final_valid
         result["values"]["bevel_entries"] = ratios.get("bevel", [])
+        if len(gears) > 1 and any(a <= b for a, b in zip(gears, gears[1:])):
+            result["warnings"].append("selected gear ratios not decreasing")
         if gears and radius and curve:
             peak = max(curve, key=lambda pair: pair[1] * pair[0])[0]
-            # [FINAL_DRIVE] may hold a bevel ratio plus selectable final
-            # ratios; the fitted setup uses the first ratio, not all options.
-            bevel = ratios.get("bevel", [1.0])[0]
-            final_ratio = (bevel * (final[0] if final and final[0] else 1.0))
             speeds = [round(peak * 2 * math.pi * radius /
                             (ratio * final_ratio) * 60 / 1000, 1)
                       for ratio in gears if ratio > 0]
@@ -209,7 +248,21 @@ def compare(source: str | Path, converted: str | Path) -> dict:
     a, b = ratios_of(src), ratios_of(dst)
     if a != b:
         report["preserved"] = False
-        report["differences"].append("gear ratios changed")
+        report["differences"].append("gear ratio pools changed")
+
+    def selected_of(root: Path):
+        hdc = next(iter(root.glob("*.hdc")), None)
+        grb = next(iter(root.glob("*.grb")), None)
+        if not hdc or not grb:
+            return None
+        return active_gear_ratios(values(hdc), gear_ratios(grb))[0]
+
+    selected_a, selected_b = selected_of(src), selected_of(dst)
+    report["source_selected_gears"] = selected_a
+    report["converted_selected_gears"] = selected_b
+    if selected_a != selected_b:
+        report["preserved"] = False
+        report["differences"].append("selected gear ratios changed")
     return report
 
 

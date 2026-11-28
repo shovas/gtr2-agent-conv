@@ -73,6 +73,29 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertIn("body.gmt", names)
             self.assertNotIn("disabled_wing.gmt", names)
 
+    def test_nested_includes_are_fully_expanded(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            src = Path(td) / "source" / "TinyCar"
+            src.mkdir(parents=True)
+            (src / "body.gmt").write_bytes(template)
+            (src / "base.inccar").write_bytes(b"HDVehicle=base.hdc\r\n")
+            (src / "outer.inccar").write_bytes(
+                b"include=base.inccar\r\nSounds=outer.aud\r\n")
+            (src / "TinyCar.cas").write_bytes(b"  MeshFile=body.gmt\r\n")
+            (src / "TinyCar.car").write_bytes(
+                b"include=outer.inccar\r\nNumber=1\r\n")
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            text = (dst / "TinyCar.car").read_bytes().decode("latin-1")
+            self.assertNotIn("include=", text)
+            self.assertIn("HDVehicle=base.hdc", text)
+            self.assertIn("Sounds=outer.aud", text)
+            self.assertTrue(pipeline.validate_output(dst)["ok"])
+
     def test_style_token_meshref_accepts_numbered_variants(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         template = _find_gtr2_gmt_template()
@@ -92,6 +115,31 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             names = {e.name.lower() for e in mas_tool.read_archive(
                 dst / "TinyCar.gtr")[1]}
             self.assertTrue({"wheel_style1.gmt", "wheel_style2.gmt"} <= names)
+
+    def test_style_token_resolves_variants_from_corpus(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            root = Path(td) / "Teams"
+            src = root / "VariantCar"
+            src.mkdir(parents=True)
+            (src / "VariantCar.cas").write_bytes(
+                b"  MeshFile=SHARED_WHEEL_STYLE<1>.gmt\r\n")
+            other = root / "Other"
+            other.mkdir()
+            for n in (1, 2):
+                (other / f"SHARED_WHEEL_STYLE{n}.gmt").write_bytes(template)
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            self.assertEqual(report["unresolved_cas_refs"], [])
+            self.assertEqual(
+                {item["ref"] for item in report["resolved_corpus"]},
+                {"shared_wheel_style1.gmt", "shared_wheel_style2.gmt"})
+            names = {e.name.lower() for e in mas_tool.read_archive(
+                dst / "VariantCar.gtr")[1]}
+            self.assertIn("shared_wheel_style1.gmt", names)
 
     def test_corpus_fallback_decrypts_shared_mesh(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template

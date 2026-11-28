@@ -80,6 +80,15 @@ class WholeGameTest(unittest.TestCase):
             (source / "Locations" / "Track" / "a.dds").write_bytes(b"other texture")
             self.assertNotEqual(v1, driver.context_version(source, target)[0])
 
+    def test_coverage_counts_corpus_resolved_meshes(self):
+        coverage = driver._coverage(
+            {"meshes": 2, "resolved_corpus": [{"ref": "A.GMT"},
+                                              {"ref": "TILE.DDS"}]},
+            {"gmt_count": 3})
+        self.assertEqual(coverage["meshes"], 3)
+        self.assertEqual(coverage["resolved_mesh_refs"], 1)
+        self.assertEqual(coverage["valid_meshes"], 3)
+
     def test_coverage_aggregates_manifest_entries(self):
         manifest = {
             "track:A": {"coverage": {"meshes": 10, "materials": 4, "unresolved": 2}},

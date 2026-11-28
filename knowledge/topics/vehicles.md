@@ -18,10 +18,14 @@
 
 - **Independent physics checks**: `vehicle_physics_checks.py` derives power,
   per-gear theoretical speed, acceleration, suspension frequency and braking
-  from transferred values. `.grb` files are often selectable ratio tables, so
-  only the first final-drive ratio and `forwardgears` entries are used.
+  from transferred values. `.grb` files are selectable ratio pools: the fitted
+  gears are `GearNSetting` indices into the flat `[GEAR_RATIOS]` list (verified
+  in-range and strictly descending on all 44 Race07 cars with gear files), and
+  `FinalDriveSetting` indexes `[FINAL_DRIVE]` with first-entry fallback when
+  out of range. Taking the first pool entries had produced six near-identical
+  F3000 ratios; the corrected set is 2.833 → 1.158 (257 km/h top gear).
   Converted Amazon: 200.6 hp derived vs 200 declared (0.3% error), 224.6 km/h
-  top gear, no warnings; source torque curve and ratios preserved.
+  top gear, no warnings; source torque curve and pools preserved.
 
 Sources: `text_convert.py`, `simbin_text_tool.py`, `anm_format.py`,
 `vehicle_physics_checks.py`.

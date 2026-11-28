@@ -69,6 +69,30 @@ def _active_mesh_refs(text: str) -> list[str]:
     return refs
 
 
+def _expand_includes(path: Path, data: bytes,
+                     seen: frozenset[Path] = frozenset()) -> bytes:
+    """Expand nested `.car`/`.inccar` include chains.
+
+    Nine Race07 `.inccar` files (Caterham, RadicalSR3, RadicalSR4) include
+    another `.inccar`; a single-pass expansion left a live `include=` line in
+    the converted `.car` and failed structural validation.
+    """
+    lines = data.decode("latin-1").splitlines(keepends=True)
+    out: list[str] = []
+    for line in lines:
+        match = re.match(r"^\s*include\s*=\s*(.+?)\s*$", line, re.I)
+        if match:
+            included = (path.parent /
+                        match.group(1).replace("\\", "/")).resolve()
+            if included.is_file() and included not in seen:
+                child = frozenset(seen | {included})
+                out.append(_expand_includes(
+                    included, _decrypt(included.read_bytes()), child).decode("latin-1"))
+            continue
+        out.append(line)
+    return "".join(out).encode("latin-1")
+
+
 def convert_car(source: str | Path, target: str | Path,
                 asset_index=None) -> dict:
     """Convert one Race07 car directory into a GTR2 car directory."""
@@ -115,22 +139,9 @@ def convert_car(source: str | Path, target: str | Path,
     for rel, data in configs.items():
         if rel.suffix.lower() != ".car":
             continue
-        text = data.decode("latin-1")
-        lines = text.splitlines(keepends=True)
-        included = None
-        extra = []
-        for line in lines:
-            m = re.match(r"^\s*include\s*=\s*(.+?)\s*$", line, re.I)
-            if m:
-                inc = (src / rel.parent / m.group(1).replace("\\", "/")).resolve()
-                if inc.is_file():
-                    included = _decrypt(inc.read_bytes()).decode("latin-1")
-                continue
-            extra.append(line)
-        body = included or ""
-        if body and not body.endswith(("\n", "\r")):
-            body += "\r\n"
-        car_files[rel] = (body + "".join(extra)).encode("latin-1")
+        source_file = (src / rel).resolve()
+        car_files[rel] = _expand_includes(
+            source_file, data, frozenset({source_file}))
         report["car_stubs"] += 1
 
     # Copy configs, applying template-free rewrites and adding only keys that
@@ -177,13 +188,32 @@ def convert_car(source: str | Path, target: str | Path,
                 continue
             if "<" in ref:
                 # Style selector: the engine substitutes <n> from the setup.
-                # All numbered variants are already packed from the car tree;
-                # accept only if at least one numbered variant is present.
+                # Accept local numbered variants, otherwise resolve numbered
+                # variants from the shared corpus (variant cars such as
+                # `Zonda_ R_GT` ship no meshes of their own).
                 stem = ref.split("<", 1)[0].lower()
                 pattern = re.compile(r"^" + re.escape(stem) + r"\d+\.gmt$")
                 if any(pattern.match(name) for name in archive_entries):
                     continue
-                report["unresolved_cas_refs"].append(ref)
+                if corpus_index is None:
+                    if asset_index is not None:
+                        corpus_index = asset_index
+                    else:
+                        from corpus_assets import AssetIndex
+                        corpus_index = AssetIndex(
+                            [src.parent.parent], suffixes=(".gmt",),
+                            decrypt=_decrypt)
+                added = False
+                for variant in sorted(name for name in corpus_index.by_name
+                                      if pattern.match(name))[:8]:
+                    found = corpus_index.resolve(variant, allow_corpus=True)
+                    if found.status == "unique":
+                        _add_archive(archive_entries, variant, found.data, report)
+                        report["resolved_corpus"].append(
+                            {"ref": variant, "source": str(found.path)})
+                        added = True
+                if not added:
+                    report["unresolved_cas_refs"].append(ref)
                 continue
             if corpus_index is None:
                 if asset_index is not None:

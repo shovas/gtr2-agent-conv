@@ -41,6 +41,42 @@ class VehiclePhysicsTest(unittest.TestCase):
                                    places=2)
             self.assertLess(values["power_vs_declared_error"], 0.01)
 
+    def test_selectable_gear_pool_indices(self):
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            root = Path(td) / "car"
+            root.mkdir()
+            (root / "car.eng").write_text(
+                "RPMTorque=( 0, 0, 0)\nRPMTorque=( 6000, 0, 300)\n")
+            (root / "car.grb").write_text(
+                "[GEAR_RATIOS]\nratio=(10,40)\nratio=(10,30)\n"
+                "ratio=(10,25)\nratio=(10,20)\n"
+                "[FINAL_DRIVE]\nbevel=(1,1)\nratio=(10,40)\nratio=(10,30)\n")
+            (root / "car.hdc").write_text(
+                "mass=1000\nforwardgears=2\ngear1setting=0\ngear2setting=3\n"
+                "finaldrivesetting=1\n")
+            (root / "car.tyr").write_text("radius=0.3\n")
+            values = checks.analyze(root)["values"]
+            self.assertEqual(values["gear_setting_indices"], [0, 3])
+            self.assertEqual(values["gear_ratios"], [4.0, 2.0])
+            self.assertTrue(values["final_drive_index_valid"])
+            self.assertEqual(len(values["theoretical_kmh_by_gear"]), 2)
+            self.assertLess(values["theoretical_kmh_by_gear"][0],
+                            values["theoretical_kmh_by_gear"][1])
+
+    def test_f3000_uses_fitted_gears_not_first_pool_entries(self):
+        source = ROOT.parent / "Race07Complete" / "GameData" / "Teams" / "F3000"
+        if not source.is_dir():
+            self.skipTest("Race07 car corpus not present")
+        result = checks.analyze(source)
+        values = result["values"]
+        self.assertEqual(result["warnings"], [], result["warnings"])
+        self.assertEqual(values["gear_setting_indices"], [0, 23, 34, 47, 57, 66])
+        self.assertTrue(all(a > b for a, b in zip(values["gear_ratios"],
+                                                  values["gear_ratios"][1:])))
+        speeds = values["theoretical_kmh_by_gear"]
+        self.assertTrue(all(a < b for a, b in zip(speeds, speeds[1:])))
+        self.assertGreater(speeds[-1], 250)
+
     def test_converted_amazon_matches_declared_power(self):
         source = ROOT.parent / "Race07Complete" / "GameData" / "Teams" / "Amazon"
         if not source.is_dir():

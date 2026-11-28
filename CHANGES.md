@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 16:41:00 -0500 - Nested includes and shared style variants
+- Vehicle conversion now expands nested `.car`/`.inccar` include chains (previously 9 files in Caterham/Radical teams left an unexpanded include and failed validation) and resolves numbered style variants from the shared corpus when a variant car ships no meshes of its own. Revalidated on Caterham and `Zonda_ R_GT`.
+
+## 2026-11-28 16:40:00 -0500 - Physics checks use fitted gear ratios
+- `vehicle_physics_checks.py` now selects gears via the `.hdc` `GearNSetting` indices into the flat `.grb` ratio pool instead of taking the first entries, with first-entry fallback for out-of-range final-drive settings. F3000 now derives 2.833 → 1.158 and a plausible 257 km/h top speed instead of six near-identical ratios. All 44 Race07 cars with gear files have in-range indices and strictly descending selected sets.
+
 ## 2026-11-28 16:13:45 -0500 - CAS dependency false positives removed
 - Vehicle conversion now ignores commented-out `MeshFile=` lines and understands style selectors such as `WHEEL_STYLE<1>.gmt` (satisfied by the numbered variants already in the archive). In a six-item whole-game batch this removes all 19 Amazon and 22 Mini false missing-mesh reports and the eight F3000 style-token reports; genuinely absent meshes remain reported.
 
