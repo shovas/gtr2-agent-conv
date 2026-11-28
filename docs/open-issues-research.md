@@ -2755,3 +2755,19 @@ GTR1 coverage is now complete: a full `../GTR1Vanilla` scan (33,477 GMTs with th
 
 `.vrl` coordinate semantics are now **corpus-supported (not strictly proven)** as per-corner texture coordinates: consecutive four-corner groups reuse at most two U and two V values in 75.3% of groups on average across 1,046 divisible-by-four files, vs 27.1% for randomly shuffled corners. Repeated vertex indices often carry different coordinates (only 23.5% of files have exactly one UV per index), consistent with texture seams. `simbin_text_tool.vrl_uv_quad_score()` exposes this calibrated score with a full-tier regression test; no per-corner semantic labels are asserted beyond UV-like behaviour.
 
+
+## RaceGMT consumer trace via string xref — negative (2026-11-28)
+
+Tried to locate the `RaceGMT\0` loader/consumer in `../Race07Complete/Race_Steam.exe`
+(7,438,336 bytes, PE32 imagebase `0x400000`) with radare2, to follow triangle
+column 4 through the decoder. The ASCII string is at file offset `0x3bd7e8`
+(RVA `0x3bd7e8`, VA `0x7bd7e8`). Commands:
+`r2 -q -c 'aa; axt @ 0x7bd7e8' ...` and the same with
+`-e bin.relocs.apply=true`; both returned no xrefs. Searching the whole image
+for the 4-byte VA `e8 d7 7b 00` found one occurrence at file offset `0x2d9e49`
+(VA `0x6d9e49`), which `pd` decodes as a bogus `call 0x8d6e1a25` — it is
+misaligned data, not a reference. Searching for the inline little-endian u64
+magic `0x00544d4741436552` found zero occurrences. No decoder entry point was
+identified within this bounded attempt; column 4 remains unassigned. A future
+trace should start from file-I/O imports and follow buffer pointers rather than
+string literals.

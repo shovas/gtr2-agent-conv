@@ -34,6 +34,7 @@ sufficient for conversion as long as the word is authored-state data.
 | Fixed linear combination of other record floats | max error 0.194 with unstable coefficients | Same |
 | Exact equality with any vertex UV coordinate | 0 exact / 0 near matches across all vertices of 48 records | Consumer trace |
 | f32 value as constant in Race EXEs | 0/259 distinct column-4 values appear in Race_Steam.exe or RaceDedicatedServer_Steam.exe | Consumer trace |
+| `RaceGMT\0` string xref in `Race_Steam.exe` (radare2 `aa`/`axt`, with and without relocs) | string at RVA `0x3bd7e8` (VA `0x7bd7e8`); no xrefs found. The only embedded 4-byte VA occurrence is a misaligned byte sequence in `.text`, and no inline 64-bit magic constant exists | Producer/consumer disassembly from file-I/O imports, or a working runtime trace |
 | CRC/hash/name-derived values | below chance | Same |
 
 All 643/643 meshes convert without this field; it affects neither structural
