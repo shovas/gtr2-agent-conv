@@ -34,7 +34,8 @@ class Race07PipelineTest(unittest.TestCase):
             (src / "TinyTrack.gdb").write_bytes(b"TinyTrack\r\n{\r\n  TrackName=Tiny\r\n}\r\n")
 
             dst = Path(td) / "converted"
-            report = pipeline.convert_track(src, dst, template=template)
+            report = pipeline.convert_track(src, dst, template=template,
+                                            target_index=False)
             self.assertEqual(report["meshes"], 1)
             self.assertEqual(report["failed_meshes"], [])
             self.assertEqual(report["archive_members"], 2)

@@ -39,15 +39,19 @@ class AssetIndex:
 
     def __init__(self, roots, cache: str | Path | None = None,
                  suffixes: tuple[str, ...] | None = None,
-                 decrypt=None):
+                 decrypt=None, archives: bool = False):
         self.roots = [Path(r) for r in roots]
         self.cache = Path(cache) if cache else None
         self.suffixes = tuple(s.lower() for s in suffixes) if suffixes else None
         self.decrypt = decrypt or (lambda data: data)
         self.by_name: dict[str, list[Path]] = {}
+        self.archived_by_name: dict[str, list[tuple[Path, str]]] = {}
+        self._archive_cache: dict[str, tuple[int, dict[str, bytes]]] = {}
         self._hashes: dict[str, list[int, int, str]] = {}
         self._load_cache()
         self._scan()
+        if archives:
+            self._scan_archives()
 
     # ------------------------------------------------------------------ setup
     def _load_cache(self) -> None:
@@ -75,6 +79,61 @@ class AssetIndex:
                         continue
                     self.by_name.setdefault(filename.lower(), []).append(
                         Path(dirpath) / filename)
+
+    def _scan_archives(self) -> None:
+        import mas_tool
+        for root in self.roots:
+            if not root.is_dir():
+                continue
+            for path in root.rglob("*"):
+                if not path.is_file() or path.suffix.lower() not in (
+                        ".gtr", ".gtl", ".mas"):
+                    continue
+                try:
+                    _mtype, entries = mas_tool.read_archive(path)
+                except Exception:
+                    continue
+                self._archive_cache[str(path)] = (
+                    int(path.stat().st_mtime_ns),
+                    {e.name.lower(): e.data or b"" for e in entries})
+                for entry in entries:
+                    key = entry.name.lower()
+                    if self.suffixes and Path(key).suffix not in self.suffixes:
+                        continue
+                    self.archived_by_name.setdefault(key, []).append(
+                        (path, entry.name))
+
+    def archived_payload(self, archive: Path, member: str) -> bytes:
+        cached = self._archive_cache.get(str(archive))
+        if cached is None:
+            import mas_tool
+            try:
+                _mtype, entries = mas_tool.read_archive(archive)
+            except Exception:
+                return b""
+            cached = (int(archive.stat().st_mtime_ns),
+                      {e.name.lower(): e.data or b"" for e in entries})
+            self._archive_cache[str(archive)] = cached
+        return self.decrypt(cached[1].get(member.lower(), b""))
+
+    def resolve_archived(self, ref: str) -> Resolution:
+        """Resolve a basename against indexed archive members only."""
+        key = str(ref).replace("\\", "/").split("/")[-1].lower()
+        candidates = self.archived_by_name.get(key, [])
+        if not candidates:
+            return Resolution("missing", ref)
+        by_digest = {}
+        for archive, member in candidates:
+            digest = hashlib.sha256(
+                self.archived_payload(archive, member)).hexdigest()
+            by_digest.setdefault(digest, (archive, member))
+        if len(by_digest) != 1:
+            return Resolution("ambiguous", ref, detail="distinct archived payloads: " +
+                              ", ".join(h[:12] for h in sorted(by_digest)))
+        archive, member = next(iter(by_digest.values()))
+        return Resolution("unique", ref, archive,
+                          self.archived_payload(archive, member),
+                          f"archive member {member}")
 
     # --------------------------------------------------------------- hashing
     def digest(self, path: Path) -> str:

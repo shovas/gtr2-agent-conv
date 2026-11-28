@@ -25,6 +25,7 @@ from gmt_format import parse_gmt
 _IMAGE_RE = re.compile(r"[\w\\\.\-]+\.(?:dds|tga|bmp|jpg)", re.I)
 _IMAGE_EXT = (".dds", ".tga", ".bmp", ".jpg")
 _JCA_MAGIC = b"\x0f\xb1\xff\xff"
+_TARGET_INDEX = None
 
 
 def _decrypt_jca(data: bytes) -> bytes:
@@ -57,7 +58,8 @@ def _read_config_bytes(data: bytes) -> bytes:
 
 
 def convert_track(source: str | Path, target: str | Path,
-                  template: bytes | None = None, asset_index=None) -> dict:
+                  template: bytes | None = None, asset_index=None,
+                  target_index=None) -> dict:
     """Convert a Race07 location directory into a GTR2 location tree."""
     src = Path(source)
     dst = Path(target)
@@ -68,8 +70,8 @@ def convert_track(source: str | Path, target: str | Path,
     report = {"track": name, "meshes": 0, "converted_racegmt": 0,
               "failed_meshes": [], "archive_members": 0,
               "resolved_shared": [], "resolved_corpus": [],
-              "unresolved_refs": [], "duplicate_bytes": 0,
-              "adapted": {}}
+              "resolved_target": [], "unresolved_refs": [],
+              "duplicate_bytes": 0, "adapted": {}}
 
     if template is None:
         template = _find_gtr2_gmt_template()
@@ -120,11 +122,14 @@ def convert_track(source: str | Path, target: str | Path,
     # Resolve texture references that were not shipped inside the track folder
     # against the TRK's SearchPath directories, in declaration order.
     corpus_index = None
+    target_idx = target_index
     for ref in sorted(texture_refs):
         if ref in files:
             continue
         hit = shared_index.get(ref)
         origin = "shared"
+        payload = None
+        source = str(hit) if hit is not None else ""
         if hit is None:
             # DLC tracks sometimes reference textures shipped in other tracks'
             # folders. Accept only a basename with one distinct content hash.
@@ -137,15 +142,34 @@ def convert_track(source: str | Path, target: str | Path,
                                               suffixes=_IMAGE_EXT,
                                               decrypt=_decrypt_jca)
             resolved = corpus_index.resolve(ref, allow_corpus=True)
-            if resolved.status != "unique":
-                report["unresolved_refs"].append(ref)
-                continue
-            hit = resolved.path
-            origin = "corpus"
-        data = hit.read_bytes()
-        add_file(hit, data)
-        (report["resolved_shared"] if origin == "shared"
-         else report["resolved_corpus"]).append({"ref": ref, "source": str(hit)})
+            if resolved.status == "unique":
+                hit, payload = resolved.path, resolved.data
+                source, origin = str(hit), "corpus"
+            elif target_idx is not False:
+                # Last resort: an exact basename with one distinct payload in
+                # the target game's own archives (a stock shared asset).
+                if target_idx is None:
+                    target_idx = _target_index()
+                    if target_idx is None:
+                        report["unresolved_refs"].append(ref)
+                        continue
+                found = target_idx.resolve_archived(ref)
+                if found.status == "unique":
+                    payload = found.data
+                    source = f"{found.path}:{found.detail}"
+                    origin = "target"
+        if payload is None and hit is not None:
+            payload = _decrypt_jca(hit.read_bytes())
+        if payload is None:
+            report["unresolved_refs"].append(ref)
+            continue
+        key = ref
+        if key in files:
+            continue
+        files[key] = (ref, payload)
+        report[{"shared": "resolved_shared", "corpus": "resolved_corpus",
+                "target": "resolved_target"}[origin]].append(
+            {"ref": ref, "source": source})
 
     entries = [mas_tool.Entry(name=n, offset=0, size=len(d), zsize=0, data=d)
                for n, d in files.values()]
@@ -252,6 +276,20 @@ def _index_corpus_images(src: Path) -> dict[str, list[Path]]:
         if path.is_file() and path.suffix.lower() in _IMAGE_EXT:
             index.setdefault(path.name.lower(), []).append(path)
     return index
+
+
+def _target_index():
+    """Lazily build (and reuse) an index of the target game's archives."""
+    global _TARGET_INDEX
+    if _TARGET_INDEX is None:
+        from corpus_assets import AssetIndex
+        root = Path(__file__).resolve().parent.parent / "GTR2Steam" / "GameData"
+        if not root.is_dir():
+            return None
+        _TARGET_INDEX = AssetIndex([root], archives=True,
+                                   suffixes=_IMAGE_EXT,
+                                   decrypt=_decrypt_jca)
+    return _TARGET_INDEX
 
 
 def _find_gtr2_gmt_template() -> bytes | None:

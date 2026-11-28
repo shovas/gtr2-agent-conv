@@ -36,6 +36,23 @@ class AssetIndexTest(unittest.TestCase):
             self.assertEqual(searched.status, "search")
             self.assertEqual(searched.data, b"search hit")
 
+    def test_archive_member_resolution(self):
+        import mas_tool
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            root = Path(td) / "corpus"
+            root.mkdir()
+            entry = mas_tool.Entry(name="SHARED.dds", offset=0, size=4,
+                                   zsize=0, data=b"DDS data")
+            mas_tool.write_archive(root / "stock.gtr", [entry], mas_type=0)
+            index = corpus_assets.AssetIndex([root], archives=True,
+                                             suffixes=(".dds",))
+            result = index.resolve_archived("shared.dds")
+            self.assertEqual(result.status, "unique")
+            self.assertEqual(result.detail, "archive member SHARED.dds")
+            self.assertEqual(result.data, b"DDS data")
+            self.assertEqual(index.resolve_archived("absent.dds").status,
+                             "missing")
+
     def test_hash_cache_survives_reindex(self):
         with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
             root = Path(td) / "corpus"

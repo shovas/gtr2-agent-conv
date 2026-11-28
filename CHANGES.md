@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 13:05:00 -0500 - Archive-member index and stock-asset fallback
+- `corpus_assets.AssetIndex` now indexes archive members (`.gtr`/`.gtl`/`.mas`) with `resolve_archived()`, so references can be checked against stock target-game archives with the same unique-content rule. The track converter uses this as a last resort after source and target-corpus resolution; Marrakech now recovers `BLACKWHITE.TGA` from GTR2's `DrivingSchool.gtr`, leaving six genuinely absent/ambiguous references. `metal.dds` has multiple distinct payloads in GTR2 archives and is correctly left unresolved. The whole-game driver shares one target index across items and gained `--only NAME` filtering.
+
 ## 2026-11-28 12:45:00 -0500 - Whole-game conversion driver and shared asset index
 - Added `corpus_assets.AssetIndex`: a content-addressed basename index with lazy on-disk hash caching and explicit confidence levels (`local`, `search`, `unique`, `ambiguous`, `missing`). Both Race07 converters now accept a shared index; local and TRK SearchPath matches still take precedence over corpus-wide unique-content matches.
 - Added `race07_whole_game.py`: discovers all 100 convertible locations/teams, converts them incrementally with a manifest, caches asset hashes, groups unresolved references by basename in a consolidated report, and supports `--kind`, `--limit`, `--no-resume` and `--dry-run`. Verified on bounded runs (2 locations, 2 cars) and resume (1.3 s vs 140 s). Quick and normal-tier regressions added. Structural/offline only — not in-game acceptance.

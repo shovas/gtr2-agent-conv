@@ -53,7 +53,7 @@ def _source_stamp(path: Path) -> str:
 def convert_game(game_data: str | Path, target: str | Path,
                  kinds: tuple[str, ...] = ("track", "car"),
                  limit: int | None = None, resume: bool = True,
-                 dry_run: bool = False) -> dict:
+                 dry_run: bool = False, only: tuple[str, ...] = ()) -> dict:
     """Convert all discovered items, skipping unchanged completed ones."""
     start = time.monotonic()
     root = Path(game_data)
@@ -66,11 +66,22 @@ def convert_game(game_data: str | Path, target: str | Path,
             manifest = json.loads(manifest_path.read_text())
         except (OSError, ValueError):
             manifest = {}
+    suffixes = (".gmt", ".dds", ".tga", ".bmp", ".jpg")
     index = corpus_assets.AssetIndex(
-        [root], cache=dst / _CACHE,
-        suffixes=(".gmt", ".dds", ".tga", ".bmp", ".jpg"),
+        [root], cache=dst / _CACHE, suffixes=suffixes,
         decrypt=lambda data: _decrypt_cached(data))
+    target_index = None
+    target_game = root.parent.parent / "GTR2Steam" / "GameData"
+    if target_game.is_dir():
+        target_index = corpus_assets.AssetIndex(
+            [target_game], cache=dst / "target-asset-cache.json",
+            suffixes=suffixes, archives=True,
+            decrypt=lambda data: _decrypt_cached(data))
     items = discover(root, kinds)
+    if only:
+        wanted = tuple(name.lower() for name in only)
+        items = [item for item in items
+                 if any(word in item["name"].lower() for word in wanted)]
     if limit is not None:
         items = items[:limit]
     results = []
@@ -90,7 +101,9 @@ def convert_game(game_data: str | Path, target: str | Path,
             continue
         try:
             if item["kind"] == "track":
-                report = tracks.convert_track(item["path"], out, asset_index=index)
+                report = tracks.convert_track(item["path"], out,
+                                              asset_index=index,
+                                              target_index=target_index)
                 valid = tracks.validate_output(out)
             else:
                 report = cars.convert_car(item["path"], out, asset_index=index)
@@ -146,11 +159,14 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int, help="convert at most N items")
     ap.add_argument("--no-resume", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--only", action="append", default=[],
+                    help="only convert names containing this text (repeatable)")
     args = ap.parse_args(argv)
     kinds = ("track", "car") if args.kind == "both" else (args.kind,)
     print(json.dumps(convert_game(args.game_data, args.target, kinds,
                                   limit=args.limit, resume=not args.no_resume,
-                                  dry_run=args.dry_run), indent=2))
+                                  dry_run=args.dry_run,
+                                  only=tuple(args.only)), indent=2))
     return 0
 
 
