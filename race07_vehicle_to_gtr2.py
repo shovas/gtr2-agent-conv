@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""Convert a Race07 car directory into a GTR2 car tree.
+
+Race07 cars ship loose meshes/textures and ``.car`` stubs that ``include`` a
+shared ``.inccar``; GTR2 expects a ``.cas`` with ``MASFile=`` archives and
+standalone ``.car`` files. This converter decrypts JCA-wrapped configs and
+textures, expands the includes, applies the existing GTR2 config adapters,
+packages meshes/textures into one type-0 ``.gtr`` archive, and adds the archive
+reference to the ``.cas``.
+
+This is structural conversion, not in-game acceptance.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+from pathlib import Path
+
+import mas_tool
+from gmt_format import parse_gmt
+
+_IMAGE_EXT = (".dds", ".tga", ".bmp", ".jpg")
+_JCA_MAGIC = b"\x0f\xb1\xff\xff"
+
+
+def _decrypt(data: bytes) -> bytes:
+    if data[:4] != _JCA_MAGIC:
+        return data
+    import jca_crypt
+    import media_tool
+    try:
+        out = jca_crypt.decrypt_bytes(data, None)
+        if media_tool._looks_like_media(out) or media_tool._looks_like_text_config(out):
+            return out
+    except Exception:
+        pass
+    key = media_tool.detect_jca_key(data)
+    if key is None:
+        return data
+    try:
+        return jca_crypt.decrypt_bytes(data, jca_crypt.CUSTOM_KEYS.get(key))
+    except Exception:
+        return data
+
+
+def convert_car(source: str | Path, target: str | Path) -> dict:
+    """Convert one Race07 car directory into a GTR2 car directory."""
+    src = Path(source)
+    dst = Path(target)
+    if not src.is_dir():
+        return {"error": "source not a directory"}
+    name = src.name
+    dst.mkdir(parents=True, exist_ok=True)
+    report = {"car": name, "meshes": 0, "failed_meshes": [],
+              "archive_members": 0, "car_stubs": 0, "adapted": {},
+              "resolved_corpus": [], "unresolved_cas_refs": []}
+
+    archive_entries: dict[str, bytes] = {}
+    configs: dict[Path, bytes] = {}
+    for path in sorted(src.rglob("*")):
+        if not path.is_file():
+            continue
+        data = _decrypt(path.read_bytes())
+        suffix = path.suffix.lower()
+        if suffix == ".gmt":
+            try:
+                parse_gmt(path.name, data=data)
+            except Exception:
+                report["failed_meshes"].append(str(path))
+                continue
+            report["meshes"] += 1
+            _add_archive(archive_entries, path.name, data)
+        elif suffix in _IMAGE_EXT:
+            _add_archive(archive_entries, path.name, data)
+        else:
+            configs[path.relative_to(src)] = data
+
+    # Expand .car includes into standalone files.
+    car_files = {}
+    for rel, data in configs.items():
+        if rel.suffix.lower() != ".car":
+            continue
+        text = data.decode("latin-1")
+        lines = text.splitlines(keepends=True)
+        included = None
+        extra = []
+        for line in lines:
+            m = re.match(r"^\s*include\s*=\s*(.+?)\s*$", line, re.I)
+            if m:
+                inc = (src / rel.parent / m.group(1).replace("\\", "/")).resolve()
+                if inc.is_file():
+                    included = _decrypt(inc.read_bytes()).decode("latin-1")
+                continue
+            extra.append(line)
+        body = included or ""
+        if body and not body.endswith(("\n", "\r")):
+            body += "\r\n"
+        car_files[rel] = (body + "".join(extra)).encode("latin-1")
+        report["car_stubs"] += 1
+
+    # Copy configs, applying template-free rewrites and adding only keys that
+    # are genuinely absent; Race07 files already carry many "GTR2-only" keys
+    # with real values that must not be overwritten.
+    import gtl_to_gtr2 as gtl
+    templates = _find_gtr2_templates()
+    for rel, data in configs.items():
+        if rel.suffix.lower() == ".car" or rel.suffix.lower() == ".cas":
+            continue
+        try:
+            out, change = _adapt_config(rel.name, data, templates.get(rel.suffix.lower()))
+        except Exception as exc:
+            out, change = data, {"error": str(exc)}
+        report["adapted"][rel.suffix.lower()] = change
+        _write(dst / rel, out)
+
+    for rel, data in car_files.items():
+        try:
+            data, change = _adapt_config(rel.name, data, templates.get(".car"))
+        except Exception as exc:
+            data, change = data, {"error": str(exc)}
+        report["adapted"][".car"] = change
+        _write(dst / rel, data)
+
+    # Reference the archive from every .cas, resolving shared meshes if needed.
+    archive = dst / f"{name}.gtr"
+    corpus_index = None
+    for rel, data in configs.items():
+        if rel.suffix.lower() != ".cas":
+            continue
+        text = data.decode("latin-1")
+        if f"MASFile={name}.gtr" not in text:
+            lines = text.splitlines(keepends=True)
+            idx = 0
+            for i, line in enumerate(lines):
+                if re.match(r"^\s*SearchPath=", line, re.I):
+                    idx = i + 1
+            lines.insert(idx, f" MASFile={name}.gtr\r\n")
+            data = "".join(lines).encode("latin-1")
+            text = data.decode("latin-1")
+        for ref in re.findall(r"(?i)MeshFile\s*=\s*([\w\-.]+)", text):
+            if ref.lower() in archive_entries:
+                continue
+            if corpus_index is None:
+                corpus_index = _index_corpus_gmts(src)
+            candidates = corpus_index.get(ref.lower(), [])
+            by_hash = {}
+            for path in candidates:
+                by_hash.setdefault(hashlib.sha256(path.read_bytes()).digest(), path)
+            if len(by_hash) == 1:
+                path = next(iter(by_hash.values()))
+                _add_archive(archive_entries, ref, path.read_bytes())
+                report["resolved_corpus"].append({"ref": ref, "source": str(path)})
+            else:
+                report["unresolved_cas_refs"].append(ref)
+        _write(dst / rel, data)
+
+    # Rewrite the archive after corpus fallbacks were added.
+    entries = [mas_tool.Entry(name=n, offset=0, size=len(d), zsize=0, data=d)
+               for n, d in archive_entries.items()]
+    mas_tool.write_archive(archive, entries, mas_type=0)
+    report["archive_members"] = len(entries)
+    return report
+
+
+def _adapt_config(name: str, data: bytes, template: bytes | None) -> tuple[bytes, dict]:
+    """Apply template-free rewrites, then add only absent GTR2 keys."""
+    import gtl_to_gtr2 as gtl
+    suffix = Path(name).suffix.lower()
+    out, change = gtl.convert_config_bytes(name, data, None)
+    key_map = {".car": gtl.GTR2_CAR_ONLY_KEYS,
+               ".hdc": gtl.GTR2_HDC_ONLY_KEYS,
+               ".aud": gtl.GTR2_AUD_ONLY_KEYS}
+    added = 0
+    if suffix in key_map and template is not None:
+        present = gtl.gdb_key_values(out)
+        tvals = gtl.gdb_key_values(template)
+        for key in key_map[suffix]:
+            if key not in present and key in tvals:
+                out = gtl._set_gdb_key(out, key, tvals[key])
+                added += 1
+    elif suffix == ".tyr":
+        present = gtl.gdb_key_values(out)
+        for key, value in gtl.GTR2_TYR_CONSTANTS.items():
+            if key not in present:
+                out = gtl._set_gdb_key(out, key, value)
+                added += 1
+    change = dict(change)
+    change["keys_added_only_if_absent"] = added
+    return out, change
+
+
+def _add_archive(entries: dict[str, bytes], name: str, data: bytes) -> None:
+    key = name.lower()
+    if key in entries:
+        if hashlib.sha256(entries[key]).digest() != hashlib.sha256(data).digest():
+            raise ValueError(f"conflicting duplicate basename: {name}")
+        return
+    entries[key] = data
+
+
+def _write(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
+def _index_corpus_gmts(src: Path) -> dict[str, list[Path]]:
+    root = src.parent.parent
+    index: dict[str, list[Path]] = {}
+    for path in root.rglob("*.gmt"):
+        if path.is_file():
+            index.setdefault(path.name.lower(), []).append(path)
+    return index
+
+
+def _find_gtr2_templates() -> dict[str, bytes]:
+    root = Path(__file__).resolve().parent.parent / "GTR2Steam" / "GameData" / "Teams"
+    found: dict[str, bytes] = {}
+    if not root.is_dir():
+        return found
+    for suffix in (".car", ".hdc", ".aud"):
+        for path in sorted(root.rglob("*" + suffix)):
+            if path.is_file():
+                found[suffix] = path.read_bytes()
+                break
+    return found
+
+
+def validate_output(target: str | Path) -> dict:
+    """Structural validation of a converted GTR2 car tree."""
+    import struct
+    import gtl_to_gtr2 as gtl
+    dst = Path(target)
+    result = {"ok": True, "errors": [], "gmt_count": 0, "members": 0}
+    archives = list(dst.glob("*.gtr"))
+    if len(archives) != 1:
+        result["ok"] = False
+        result["errors"].append(f"expected one .gtr archive, found {len(archives)}")
+        return result
+    archive = archives[0]
+    result["archive"] = archive.name
+    mtype, entries = mas_tool.read_archive(archive)
+    if mtype != 0:
+        result["ok"] = False
+        result["errors"].append(f"archive type {mtype} != 0")
+    result["members"] = len(entries)
+    isi = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba7bf90")
+    for e in entries:
+        if e.data and e.data[:4] == _JCA_MAGIC:
+            result["ok"] = False
+            result["errors"].append(f"encrypted member {e.name}")
+        if not e.name.lower().endswith(".gmt") or not e.data:
+            continue
+        result["gmt_count"] += 1
+        if len(e.data) < 0x174 or e.data[8:24] != isi:
+            result["ok"] = False
+            result["errors"].append(f"bad GMT magic {e.name}")
+            continue
+        count, first = struct.unpack_from("<II", e.data, 0x16C)
+        if not (0 < count <= 256 and first >= 0x174 and first + count * 108 <= len(e.data)):
+            result["ok"] = False
+            result["errors"].append(f"bad GMT mesh table {e.name}")
+    cars = 0
+    for p in dst.rglob("*"):
+        if not p.is_file():
+            continue
+        data = p.read_bytes()
+        if data[:4] == _JCA_MAGIC and p.suffix.lower() != ".gtr":
+            result["ok"] = False
+            result["errors"].append(f"encrypted config {p}")
+        if p.suffix.lower() == ".car":
+            cars += 1
+            text = data.decode("latin-1")
+            if re.search(r"(?mi)^\s*include\s*=", text):
+                result["ok"] = False
+                result["errors"].append(f"unexpanded include in {p}")
+            missing = [k for k in gtl.GTR2_CAR_ONLY_KEYS
+                       if k not in gtl.gdb_key_values(data)]
+            if missing:
+                result["ok"] = False
+                result["errors"].append(f"{p}: missing car keys {missing}")
+        elif p.suffix.lower() == ".cas":
+            if f"MASFile={archive.name}" not in data.decode("latin-1"):
+                result["ok"] = False
+                result["errors"].append(f"{p}: missing MASFile reference")
+    result["cars"] = cars
+    return result
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("source")
+    ap.add_argument("target")
+    args = ap.parse_args(argv)
+    print(convert_car(args.source, args.target))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

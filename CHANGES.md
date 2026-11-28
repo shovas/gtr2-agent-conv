@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 12:00:00 -0500 - Race07 vehicle-tree conversion
+- Added `race07_vehicle_to_gtr2.py`: decrypts a Race07 car tree, expands `.car` stub `include=` directives into standalone files, applies GTR2 config rewrites while adding only genuinely absent template keys (so Race07's own driver positions, steering axis and aerodynamic values are preserved), packages meshes/textures into a type-0 `.gtr`, and inserts the `MASFile=` reference into `.cas`. A conservative corpus fallback recovers four uniquely-identifiable shared driver meshes. Verified on Amazon (66 meshes, 5 car stubs, 0 failures, 20 genuinely absent mesh refs reported) with structural validator and quick-tier regressions. Not in-game validated.
+
 ## 2026-11-28 11:40:00 -0500 - Strict Delaunay HAT generation rejected
 - Tested the Delaunay hypothesis directly via empty-circumcircle checks on seeded HAT leaves: only 27–33% of real leaves qualify across three GTR2 tracks (vs 2.5% for local-random controls). A pure Delaunay generator cannot reproduce HAT topology; the bisection-node grammar remains the more plausible producer model. Recorded with bounded method details in the negative-results index and research log.
 

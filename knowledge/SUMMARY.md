@@ -22,6 +22,10 @@ dedicated-server session; no converted track geometry has been loaded.*
   meshes; shared textures resolve via the source TRK's SearchPaths. Verified on
   Marrakech (1339 meshes, 65 RaceGMT, 0 failures), Macau_2008, Monza and
   Brands_Hatch_2008. Structural only — not in-game accepted.
+- **Race07 car-tree conversion:** `race07_vehicle_to_gtr2.py` expands `.car`
+  includes, adds only absent GTR2 keys (preserving Race07 values), packs
+  meshes/textures into `.gtr` and wires it into `.cas`. Verified on Amazon;
+  structural only.
 - **Vehicle/animation:** 233 shared `.hdv`/`.hdc` keys transferable via CLI;
   `.eng`/`.grb` torque curves and gear tables transfer into GTR2 templates
   (JCA sources decrypted); 7,489 ANI bindings decode and 1,652/1,652 stock

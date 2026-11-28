@@ -1,0 +1,74 @@
+"""Fast synthetic tests for the Race07 -> GTR2 vehicle-tree pipeline."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import mas_tool  # noqa: E402
+import race07_vehicle_to_gtr2 as pipeline  # noqa: E402
+
+
+class Race07VehiclePipelineTest(unittest.TestCase):
+    def test_synthetic_car_tree(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        gmt_template = _find_gtr2_gmt_template()
+        if gmt_template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            src = Path(td) / "source" / "TinyCar"
+            (src / "52").mkdir(parents=True)
+            (src / "body.gmt").write_bytes(gmt_template)
+            (src / "body.dds").write_bytes(b"DDS " + b"\0" * 124)
+            (src / "TinyCar.inccar").write_bytes(
+                b"HDVehicle=TinyCar.hdc\r\n"
+                b"SteeringWheelAxis=(0.0,0.2,1.0)\r\n"
+                b"ExternalDriverPosition=(0.1,0.2,0.3)\r\n")
+            (src / "TinyCar.cas").write_bytes(
+                b" SearchPath=<TEAMDIR>\r\n"
+                b"Instance=SLOT<ID>\r\n{\r\n"
+                b"  MeshFile=body.gmt\r\n}\r\n")
+            (src / "52" / "00052_TinyCar.car").write_bytes(
+                b"include=..\\TinyCar.inccar\r\nNumber=00052\r\n")
+            (src / "TinyCar.hdc").write_bytes(b"ReplayQuality=1\r\n")
+
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            self.assertEqual(report["meshes"], 1)
+            self.assertEqual(report["failed_meshes"], [])
+            self.assertEqual(report["car_stubs"], 1)
+
+            result = pipeline.validate_output(dst)
+            self.assertTrue(result["ok"], result["errors"])
+            text = (dst / "52" / "00052_TinyCar.car").read_bytes().decode("latin-1")
+            self.assertNotIn("include=", text)
+            self.assertIn("SteeringWheelAxis=(0.0,0.2,1.0)", text)
+            self.assertIn("ExternalDriverPosition=(0.1,0.2,0.3)", text)
+            self.assertIn("MASFile=TinyCar.gtr",
+                          (dst / "TinyCar.cas").read_bytes().decode("latin-1"))
+            names = {e.name for e in mas_tool.read_archive(dst / "TinyCar.gtr")[1]}
+            self.assertIn("body.gmt", names)
+            self.assertIn("body.dds", names)
+
+    def test_preserves_real_car_values(self):
+        """Template keys are added only when absent, never overwrite source."""
+        import gtl_to_gtr2 as gtl
+        src = ROOT.parent / "Race07Complete" / "GameData" / "Teams" / "Amazon"
+        if not src.is_dir():
+            self.skipTest("Race07 car corpus not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            dst = Path(td) / "Amazon"
+            pipeline.convert_car(src, dst)
+            values = gtl.gdb_key_values((dst / "52" / "00052_Amazon.car").read_bytes())
+            self.assertEqual(values.get("externaldriverposition"),
+                             "(0.322, 0.339, -0.148)")
+            self.assertEqual(values.get("steeringwheelaxis"), "(0.0,0.2,1.0)")
+            self.assertEqual(values.get("driver1"), '"Michael Heath"')
+            result = pipeline.validate_output(dst)
+            self.assertTrue(result["ok"], result["errors"])
+
+
+if __name__ == "__main__":
+    unittest.main()
