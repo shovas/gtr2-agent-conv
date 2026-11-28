@@ -41,6 +41,23 @@ class Race07PipelineNormalTest(unittest.TestCase):
             p = next(outdir.glob("*"+ext))
             self.assertNotEqual(p.read_bytes()[:4], b"\x0f\xb1\xff\xff", p.name)
 
+    def test_gtr2_semantic_adaptation(self):
+        """GTR2-only AIW/GDB keys and ANI blocks are added from templates."""
+        outdir, report = self._convert("Macau_2008")
+        self.assertIn(".aiw", report["adapted"])
+        self.assertIn(".gdb", report["adapted"])
+        self.assertEqual(report["adapted"][".aiw"]["keys_applied"], 2)
+        self.assertEqual(report["adapted"][".gdb"]["keys_applied"], 15)
+
+        import gtl_to_gtr2 as gtl
+        known = {p.name.lower() for p in outdir.rglob("*")
+                 if p.is_file() and p.suffix.lower() == ".gtr"}
+        for p in (ROOT.parent / "GTR2Steam" / "GameData").rglob("*"):
+            if p.is_file() and p.suffix.lower() == ".gtr":
+                known.add(p.name.lower())
+        problems = gtl.validate_gtr2_tree(outdir, known_archives=known)
+        self.assertEqual(problems, [], problems)
+
     def test_shared_corpus_fallback(self):
         """Uniquely-identifiable textures from other DLC tracks are recovered."""
         outdir, report = self._convert("Chayka")

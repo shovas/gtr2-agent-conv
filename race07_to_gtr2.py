@@ -68,7 +68,8 @@ def convert_track(source: str | Path, target: str | Path,
     report = {"track": name, "meshes": 0, "converted_racegmt": 0,
               "failed_meshes": [], "archive_members": 0,
               "resolved_shared": [], "resolved_corpus": [],
-              "unresolved_refs": [], "duplicate_bytes": 0}
+              "unresolved_refs": [], "duplicate_bytes": 0,
+              "adapted": {}}
 
     if template is None:
         template = _find_gtr2_gmt_template()
@@ -153,15 +154,28 @@ def convert_track(source: str | Path, target: str | Path,
     mas_tool.write_archive(archive, entries, mas_type=0)
     report["archive_members"] = len(entries)
 
-    # Config files: copy everything except HAT and meshes/textures.
+    # Config files: copy everything except HAT and meshes/textures, adding
+    # GTR2-only keys/blocks from a same-format target template where known.
+    templates = _find_gtr2_templates()
     for path in sorted(src.iterdir()):
         if not path.is_file():
             continue
-        if path.suffix.lower() in _IMAGE_EXT or path.suffix.lower() in (".gmt", ".hat"):
+        suffix = path.suffix.lower()
+        if suffix in _IMAGE_EXT or suffix in (".gmt", ".hat"):
             continue
         data = _read_config_bytes(path.read_bytes())
-        if path.suffix.lower() == ".trk":
+        if suffix == ".trk":
             data = _rewrite_trk(data, name).encode("latin-1")
+        elif suffix in (".gdb", ".aiw", ".ani") and suffix in templates:
+            import gtl_to_gtr2 as gtl
+            adapter = {".gdb": gtl.adapt_gdb_from_template,
+                       ".aiw": gtl.adapt_aiw_from_template,
+                       ".ani": gtl.adapt_ani_from_template}[suffix]
+            try:
+                data, change = adapter(data, templates[suffix])
+                report["adapted"][suffix] = change
+            except Exception as exc:
+                report["adapted"][suffix] = {"error": str(exc)}
         (dst / path.name).write_bytes(data)
 
     return report
@@ -217,6 +231,20 @@ def _index_image_files(dirs: list[Path]) -> dict[str, Path]:
     return index
 
 
+def _find_gtr2_templates() -> dict[str, bytes]:
+    """Find one GTR2 config of each adapted suffix for key/block addition."""
+    root = Path(__file__).resolve().parent.parent / "GTR2Steam" / "GameData" / "Locations"
+    found: dict[str, bytes] = {}
+    if not root.is_dir():
+        return found
+    for suffix in (".gdb", ".aiw", ".ani"):
+        for path in sorted(root.rglob("*" + suffix)):
+            if path.is_file():
+                found[suffix] = path.read_bytes()
+                break
+    return found
+
+
 def _index_corpus_images(src: Path) -> dict[str, list[Path]]:
     """Index image basenames across all Race07 locations (fallback resolver)."""
     root = src.parent.parent
@@ -254,7 +282,8 @@ def _rewrite_trk(data: bytes, name: str) -> str:
         lines.append(line)
     insert = (f"SearchPath=GAMEDATA\\LOCATIONS\\Shared\r\n"
               f"SearchPath=GAMEDATA\\LOCATIONS\\{name}\r\n"
-              f"MASFile={name}.gtr\r\n")
+              f"MASFile={name}.gtr\r\n"
+              f"MASFile=Misc.gtr\r\n")
     if lines and lines[0].strip().upper() == "CUBEASF":
         lines.insert(1, insert)
     else:

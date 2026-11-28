@@ -1117,6 +1117,14 @@ Start there when opening a new format; this section keeps the short rules.
   valid magic and mesh tables. `parse_gmt()` is best-effort, so converted
   output is checked with explicit magic/count assertions in
   `race07_to_gtr2.validate_output()`.
+- **Race07 configs lack GTR2-only session/camera/animation keys**: decrypted
+  Race07 `.gdb` files miss 15 of the 16 session keys present in every GTR2
+  `.gdb`; AIWs lack `scrpos`/`scrori`; ANIs lack up to 7 GTR2 motion blocks.
+  Applying the existing template adapters (`adapt_gdb_from_template`,
+  `adapt_aiw_from_template`, `adapt_ani_from_template`) reduces
+  `validate_gtr2_tree()` problems on converted Macau_2008 from 9 to 0.
+  `racetimescaled` differs from `racetime` in 40 stock GTR2 event GDBs, so
+  that validator warning is not treated as a conversion defect to "fix".
 - **DLC tracks cross-reference textures from other tracks**: Chayka meshes
   reference four textures (`BUILD_05_WALL*.DDS`, `BAKE_BUILD_05C.DDS`,
   `Tower_Walls01.DDS`) that exist only in Marrakech's folder. A corpus-wide

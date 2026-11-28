@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 11:20:00 -0500 - GTR2-only config keys added to Race07 trees
+- `race07_to_gtr2.py` now adapts copied `.gdb`, `.aiw` and `.ani` files with GTR2 templates, adding 15 session keys, `scrpos`/`scrori` and missing motion blocks, and references `Misc.gtr` in the rewritten TRK. `validate_gtr2_tree()` on converted Macau_2008 went from 9 problems to 0 (with shared archives accounted for). Normal-tier regression added.
+
 ## 2026-11-28 11:05:00 -0500 - Corpus-wide texture fallback and track sampling
 - `race07_to_gtr2.py` now resolves texture references that remain after the TRK SearchPaths against all Race07 location folders, accepting a basename only when every copy has identical bytes (recovers 4 Chayka textures; ambiguous `01.dds` and 9 genuinely absent names stay reported). Sampled 8 additional tracks: all 8 produced structurally valid trees with 0 failed meshes; Zolder09 and MidOhio contributed 110 and 288 additional RaceGMT conversions. Normal-tier regression added.
 
