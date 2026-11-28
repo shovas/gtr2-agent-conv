@@ -222,6 +222,14 @@ shared text config differs. **Lesson:** hash-compare against the target corpus
 first. A cheap identity check can remove most conversion work and tells you
 which families actually need a converter.
 
+Before designing an experiment, check `docs/negative-results-index.md` for
+rejected hypotheses in the same area; do not rerun substantially equivalent
+tests without materially new evidence.
+
+Before designing an experiment, check `docs/negative-results-index.md` for
+rejected hypotheses in the same area; do not rerun substantially equivalent
+tests without materially new evidence.
+
 ## Repeatable loop
 
 1. Pick a source format and a target field the writer needs.

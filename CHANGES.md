@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 23:59:59 -0500 - All 16 rF1 tracks validate
 - Audited every rF1 vanilla location tree: all 16 convert with 0 GTR2 validator problems. Expanded the full-tier regression test from 6 to 16 tracks and updated docs/dashboard claims.
 
+## 2026-11-29 23:59:59 -0500 - Negative-results index
+- Added `docs/negative-results-index.md`: a searchable index of rejected hypotheses for f0, RaceGMT column 4, replay small_b, MTS 4.20, HAT leaf fields and runtime UI, each with decisive evidence and reconsideration criteria. Linked from the playbook and format findings.
+
 ## 2026-11-29 23:59:59 -0500 - Runtime acceptance in status CLI
 - `conversion_status.py --runtime-results DIR --expect-scene NAME --expect-length METRES` now prints session counts and an accept/reject verdict; `--json` is supported. Quick-tier regression test added.
 

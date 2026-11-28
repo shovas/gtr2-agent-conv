@@ -1,0 +1,88 @@
+# Negative-results index
+
+A searchable index of **rejected hypotheses** so future investigations do not
+repeat exhausted work. Each row states what was tested, the decisive evidence,
+and the condition that would justify revisiting it. Full experiment logs are in
+`docs/open-issues-research.md`; verified facts are in `docs/format-findings.md`.
+
+## 1. GMT vertex `f0` exact encoding — unresolved
+
+| Rejected hypothesis | Evidence | Reconsider when |
+|---|---|---|
+| Name/string hashes (CRC16/32, adler32, MD5 of member or material names) | Hit rates at or below chance; see "f0 vs CRC16 hashes", "f0 vs member filename" in the log | Producer code shows a hash |
+| Simple material-name properties (length, prefix, character sums, vowels) | ~3–4%, same as shuffled controls | New implementation evidence |
+| Cumulative vertex count of all preceding meshes | 17.5% vs 87.8% for the immediately preceding mesh | Producer code shows a running total |
+| Index count as an independent source | 65% "match" is explained by `index_count == vertex_count` on 2,006/2,007 affected meshes | Meshes with `ic != vc` show the same pattern |
+| Stream3 presence as a deterministic selector | "stream3 → (2,1), else (1,4)" matches 25.8%, worse than constant (2,1) at 52.6% | Another discriminator is found from code |
+| Exact halfword/material-index values | Below 25%, not equal to mesh ordinal or material index | Producer/consumer trace |
+
+**Still standing (signals, not decoders):** both meaningful bytes are 1–4 below
+the previous mesh's vertex count mod 256 (84.6% train / 82.6% holdout);
+dominant pairs `(2,1)` and `(1,4)`; `(1,4)` is ~5–6× more common without
+stream3; family-level material association excess ~1.2 bits. Preserving f0 is
+sufficient for conversion as long as the word is authored-state data.
+
+## 2. RaceGMT triangle column 4 — unresolved
+
+| Rejected hypothesis | Evidence | Reconsider when |
+|---|---|---|
+| Triangle area / edge lengths / y-span | r=+1.000 was collinearity; max errors 1.47 / 2.38 / 3.41 | New structural hypothesis |
+| UV area / perimeter / mesh-center distance | r=0.768 / 0.766 / ~0; no exact fit | Same |
+| Perpendicular texture-axis projection (`-cos*x + sin*y`) | r=-0.938, stable slope -0.049408 across files, but max error 0.265 and quadratic fit 0.242 | Consumer trace |
+| Fixed linear combination of other record floats | max error 0.194 with unstable coefficients | Same |
+| CRC/hash/name-derived values | below chance | Same |
+
+All 643/643 meshes convert without this field; it affects neither structural
+validity nor byte preservation.
+
+## 3. Replay `small_b` — unresolved
+
+| Rejected hypothesis | Evidence | Reconsider when |
+|---|---|---|
+| Fixed-point quantization | no quantized structure | Paired telemetry or serializer trace |
+| Smoothed steering (linear or filtered) | RMS error 0.0134 vs 0.09-wide signal for all window widths | Same |
+| Yaw rate / curvature / v²·curvature | correlations +0.024 / +0.289 / +0.259 | Same |
+| Wheel-speed-like u16 channels | all \|r\| < 0.18 | Same |
+| Lagged versions of other channels | lag sweep −40…+40 stays below r=0.25 | Same |
+
+## 4. CUBE MTS 4.20 geometry — blocked
+
+- Streams contain unit normals/UV triples with sentinel words (25,605 sampled files).
+- No large finite f32 triples; quantized int16 scan found only two short runs
+  overlapping the normal stream.
+- **Conclusion:** positions require external bone/weight data absent from the MTS.
+- **Reconsider when:** bone/skeleton resources are located in related releases,
+  exporters, SDKs, or an engine-side skinning consumer is traced.
+
+## 5. HAT leaf non-index fields — unresolved
+
+- Leaf triples are decoded and spatially interpreted (see `docs/format-findings.md`).
+- Extra fields are **not** triangle height-plane coefficients: all correlations
+  with fitted `(a,b,c)` below |r|=0.24 on 2,000 leaves.
+- **Reconsider when:** terrain-height/collision query code is traced in GTR2/GTL.
+- Practical generation uses `generate_hat_skeleton()` with locally faithful
+  neighbor triangles; structurally valid but not semantically complete.
+
+## 6. Runtime / client UI — blocked in this environment
+
+| Attempt | Result | Reconsider when |
+|---|---|---|
+| VRAM gate config sweep, native d3dx9_41, zink/lavapipe, null-deref patch | Client startup solved instead by `VIDEOMODE=0`; earlier attempts did not reach a session | Never as a startup fix — root cause is known |
+| XTEST clicks/keys, Win32 `WM_LBUTTONDOWN`, DirectInput polling, vtable breakpoints, `+auto`, `+connect`, `RUNBENCHMARKS`, PLR edits | No session entry; screenshot changes are hover/animation, not navigation | A readable UI or native Windows run |
+| Dedicated server for geometry acceptance | Never opens track `.gtr` archives, even for stock tracks | Not applicable — harness property |
+
+## 7. Other documented negatives
+
+`docs/open-issues-research.md` also contains extensive rejected hypotheses for
+GTTF telemetry fields, GSC region masks and opaque GMT masking, embedded physics
+fields, encrypted `.svm` setups, and HAT stream-start/framing searches. Consult
+it before designing new experiments in those areas.
+
+## How to use this index
+
+1. Search this file for the field or blocker you are investigating.
+2. Read the linked section in `docs/open-issues-research.md` for conditions.
+3. Only rerun an experiment if you have materially new evidence — typically
+   producer/consumer code, a new corpus, or a changed environment.
+4. Add a row here when a hypothesis is decisively rejected; include the
+   discriminating measurement, not just "did not work".

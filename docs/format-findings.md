@@ -1,5 +1,9 @@
 # Consolidated format & reverse-engineering findings
 
+Rejected hypotheses are indexed in `docs/negative-results-index.md`; the
+chronological experiment log is `docs/open-issues-research.md`.
+
+
 **Start here** when working on ISIMotor/SimBin formats, EXEs, or telemetry. This
 is a topic-organized index of *verified* findings; `docs/open-issues-research.md`
 keeps the chronological experiment log (including superseded claims). Nothing
