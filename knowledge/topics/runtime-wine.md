@@ -14,4 +14,8 @@
   and `tools/ui_click_id.cpp`; acceptance via
   `runtime_sandbox.acceptance_report()` / `conversion_status.py --runtime-results`.
 
+To-do: a local 32-bit-loader workaround exists (extract `libc6-i386` into
+`/tmp`, `patchelf` Proton8's 32-bit `wine` interpreter). It gets Wine 8 running
+but GTR2 still fails on DLL imports; see `docs/wine-runtime-guide.md`.
+
 Sources: `runtime_sandbox.py`, `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`.

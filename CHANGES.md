@@ -17,6 +17,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 23:59:59 -0500 - f0 executable-constant negative
 - Tested whether f0 markers appear as u32 constants in GTR2.exe; only trivial values did, so the literal-table-index hypothesis is rejected.
 
+## 2026-11-29 23:59:59 -0500 - 32-bit loader to-do recorded
+- Documented a local workaround for the missing `/lib/ld-linux.so.2` (extracted libc6-i386 + patchelf on Proton8's wine): Wine 8 then runs, but GTR2 still fails on DLL imports. Added as a concrete to-do with next steps.
+
 ## 2026-11-29 23:59:59 -0500 - Alternative Wine builds evaluated
 - GE-Proton 11-14 needs GLIBC_2.38 (host has 2.34); GE-Proton 8-32 runs but cannot launch 32-bit GTR2.exe without `/lib/ld-linux.so.2`. Custom Wine 11.21 WoW64 remains the only usable runtime. Documented in the Wine guide.
 
