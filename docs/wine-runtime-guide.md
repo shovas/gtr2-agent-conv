@@ -312,6 +312,30 @@ from the prefix afterwards.
 **Native Windows or a Wine build with working Vulkan/wined3d remains the only
 known route to client-side geometry acceptance.**
 
+## External working GTR2/Linux stack (reference only, not reproduced here)
+
+`../tiw-agent-linux-folder/linux/` (reviewed 2026-11-28) is a read-only note set
+from a different rig where GTR2 runs end-to-end in 2D and VR. Facts relevant to
+our own blocked client:
+
+- Working chain: GE-Proton11-1 (Wine 11.0 Staging) via `umu-run` → DXVK →
+  Vulkan → ReShade → Monado/Pimax, on Linux Mint 22.1 with an RTX 4090 and a
+  custom 7.0.14 kernel (`gtr2-linux.md`).
+- A fresh-prefix GTR2 crash was traced to **Wine's builtin d3dx9 stubs**;
+  `winetricks -q d3dx9` (native Microsoft DLLs) fixed it. Diagnosis was a
+  `WINEDEBUG=+loaddll` diff against a working prefix
+  (`prefix-wine-gtr2-next.md`). Our own native `d3dx9_41.dll` test removed
+  fixmes but did not make the `CUBERealtime` UI readable, so this is advice
+  for a *fresh GE-Proton prefix*, not a repeat of the same experiment.
+- `prepare-gtr2-prefix.sh <target>` is a 13-stage reproducible prefix builder
+  (with `SKIP_VR`/`SKIP_OXRMC`/`SKIP_SPEECH`/`SKIP_MOTION` flags) worth adapting
+  **only if** a Vulkan-capable GE-Proton becomes usable on this host.
+- Transfer limits: that rig has glibc ≥ 2.38, a system 32-bit loader and a
+  Vulkan-capable GPU; this host has glibc 2.34, no `/lib/ld-linux.so.2`, and
+  Wine 11.21 built without Vulkan. No file from that folder was copied into
+  this repo or into a game install. **Client-side geometry acceptance of
+  converted content remains unverified.**
+
 ## Alternative Wine builds — tested
 
 - **GE-Proton 11-14**: Wine 11 requires GLIBC_2.38; this host has 2.34, so

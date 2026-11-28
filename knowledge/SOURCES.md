@@ -54,6 +54,9 @@ repo. Quick per-folder lookup: `docs/corpus-reference.md`.
 - `../rFactorSharedMemoryMap/` (GPLv2), `../rF2SharedMemoryMapPlugin/` (GPLv3),
   `../open-rFactor/` + telemetry plugins (MIT/educational): runtime field
   semantics only; no file-format spec.
+- `../tiw-agent-linux-folder/linux/` (no licence): third-party MSIs, patched
+  DLLs and a custom kernel driver; **reference only, never copy into this repo
+  or a game install**. Details below.
 - `../MAS2Extract/` GPLv3: rF2 MAS2 only, not GTR2/GTL.
 - `../quickbms_scripts/`, `../aluigi-mirror-*/` GPLv2: spec cross-check only;
   prefer native Python.
@@ -92,3 +95,28 @@ repo. Quick per-folder lookup: `docs/corpus-reference.md`.
 
 These are authoritative for exporter behavior and compatibility context but
 contain **no** field-level spec for GMT `f0` or RaceGMT column 4.
+
+## Runtime setup reference (reviewed 2026-11-28)
+
+`../tiw-agent-linux-folder/linux/` (66M / 138 files) is an **external** note set
+from an independently working GTR2-on-Linux VR rig. It is read-only reference
+material: no game data, and no licence for its bundled third-party binaries.
+
+- `gtr2-linux.md`: end-to-end working stack on a *different* host (Linux Mint
+  22.1, custom 7.0.14 kernel, RTX 4090, Pimax 5K XR): GE-Proton11-1 (Wine 11.0
+  Staging) via `umu-run`, D3D9 → DXVK → Vulkan → ReShade, Monado OpenXR.
+- `prefix-wine-gtr2-next.md`: a fresh GE-Proton prefix with a clean
+  `winetricks dotnet48` fixes 64-bit .NET and stock speech recognition. The
+  decisive runtime finding is that **GTR2 needs native Microsoft d3dx9** —
+  Wine's builtin stubs crash it; `winetricks -q d3dx9` fixed a fresh-prefix
+  crash (diagnosed by diffing `WINEDEBUG=+loaddll` against a working prefix).
+- `prepare-gtr2-prefix.sh`: reproducible 13-stage prefix builder with
+  `SKIP_VR`/`SKIP_OXRMC`/`SKIP_SPEECH`/`SKIP_MOTION` flags. Paths are hardcoded
+  for that rig; only the *pattern* is reusable here.
+- Bundled `sre-patched/` (MSIs, Cecil-patched DLL), `dinput8-patched/`,
+  `wineopexr-patched/` and registry snapshots are third-party artifacts:
+  **reference only**, do not copy or execute against reference corpora.
+- **Not reproduced locally and not acceptance evidence.** Our host has glibc
+  2.34 (GE-Proton 11 needs 2.38), no system 32-bit loader, and Wine 11.21 built
+  without Vulkan. The notes do not change the status of converted-geometry
+  acceptance. See `docs/wine-runtime-guide.md`.

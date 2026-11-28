@@ -49,7 +49,9 @@ dedicated-server session; no converted track geometry has been loaded.*
   and config sweeps were tried; a native Windows run or a Vulkan-capable Wine
   on a newer glibc is the unblock. A local 32-bit-loader workaround (extracted
   `libc6-i386` + `patchelf`) gets Wine 8 running but GTR2 still fails on DLL
-  imports — recorded as a to-do in `docs/wine-runtime-guide.md`.
+  imports — recorded as a to-do in `docs/wine-runtime-guide.md`. A separate
+  working GE-Proton 11 + DXVK + native d3dx9 stack is documented externally in
+  `../tiw-agent-linux-folder/linux/` (reviewed, **not reproduced locally**).
 - Exact GMT `f0`, RaceGMT column 4, replay `small_b`, MTS 4.20 geometry, and
   HAT non-index leaf fields remain unresolved; rejected hypotheses with
   decisive evidence are in `docs/negative-results-index.md`.

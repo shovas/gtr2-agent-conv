@@ -9,7 +9,7 @@ the quick-lookup index. Sizes/counts are approximate (surveyed 2026-11-23/24).
 
 | Folder | Size / files | Key facts |
 |---|---|---|
-| `GTR2Steam/` | 1.6G / 3,964 | **Primary target reference.** 34 gzip `.hat` files (`gMb1.000f` header); 34 CUBEASF `.scn` and 34 `.clf` scene files. Real `GameData` layout, `.car/.hdc/.eng/.tyr/.aud/.gdb/.trk/.gtr`, GMOTORMAS10 archives. 3 plain `.aiw`, 25 plain `.aud` (all text); 136 `.gdb`, 972 `.car`, 139 `.cam` JCA-encrypted in broader Race07-style installs but GTR2's own config files here are plain. |
+| `GTR2Steam/` | 1.6G / 3,964 | **Primary target reference.** 34 gzip `.hat` (`gMb1.000f`), 34 CUBEASF `.scn`/`.clf`; real `GameData` layout, `.car/.hdc/.eng/.tyr/.aud/.gdb/.trk/.gtr`, GMOTORMAS10 archives. GTR2's own configs are plain (JCA-encrypted ones belong to broader Race07-style installs). |
 
 ## ISIMotor source corpora (conversion inputs)
 
@@ -93,7 +93,18 @@ the quick-lookup index. Sizes/counts are approximate (surveyed 2026-11-23/24).
 
 ## Verified format-identification coverage (2026-11-24)
 
-`media_tool.identify()` is now content-based across the corpora: 21,180 plain GMTs (ISI magic @8), 45,359 JCA GMTs, 643 `RaceGMT\0` meshes, 1,090 `.mas` + all `.gtr`/`.gtl`/`.bmw` archives (6 variants), 1,640 PNG, 479 GIF87a/GIF89a (plus JPEG/PNG/HTML masquerading as `.gif`), 188 gzip `.hat` track files, 1,982 NASCAR `.hdr`/`.dat` MP3 pairs, 21,141 `.svm` setups, 2,763 `.veh` / 156 `.hdv` / 294 `.gen` descriptors, 123 `.scr` / 409 `.cin` scripts, 22 CUBEASF `.set` camera files, and plain `.rcd/.gdb/.car/.aiw/.cam/.hed/.dmg/.grb/.cas/.sp/.inccar` text configs. JCA-wrapped configs decrypt via `decrypt_jca_text()`. Parsers in `simbin_text_tool.py`: `parse_veh`, `parse_hdv`, `parse_hdc` (via `parse_hdv`), `parse_svm`, `parse_set`, `parse_sp`, `parse_skn`, `parse_hed`, `parse_rcd`, `parse_grb`, `parse_eng`, `parse_cin`, `parse_scr`, `parse_gdb`/`parse_car`, `parse_dmg`, `parse_aud`, `parse_cam`, `parse_scn`; plus `read_anm`, `hdr_dat_mp3`, `hat_decompress`, `fxm_tool`, `gmt_semantic`. Conversion helpers: `gtl_to_gtr2.validate_svm_setup()` / `rf1_svm_paths()`. Encrypted `//[[gM` configs are now decoded by `isi_gm_crypt.py` (10 `.svm` + 18 `gMb1.002f` files); see `docs/tools-reference.md` for the tool provenance. Remaining opaque: GTTF frame fields 7/9/40/44/48/52/56/60 (with +32 and +36 structurally characterized), `PHYSICS.PHS`, GSC-encrypted GMT bulk geometry is now decoded by `gmt_semantic.decode_gsc_member()` (correct ISI skip=4; 150/150 sampled members valid), `.hdr` index table, 4 E30 wiper FXM files (MSVC debug-fill garbage).
+`media_tool.identify()` is content-based across the corpora: 21,180 plain GMTs
+(ISI magic @8), 45,359 JCA GMTs, 643 `RaceGMT\0`, 1,090 `.mas` + all
+`.gtr`/`.gtl`/`.bmw` archives (6 variants), 1,640 PNG, 479 GIF (incl.
+JPEG/PNG/HTML masquerading as `.gif`), 188 gzip `.hat`, 1,982 NASCAR
+`.hdr`/`.dat`, 21,141 `.svm`, 2,763 `.veh`/156 `.hdv`/294 `.gen`,
+123 `.scr`/409 `.cin`, 22 CUBEASF `.set`, plus plain config text families.
+JCA configs decrypt via `decrypt_jca_text()`; parsers live in
+`simbin_text_tool.py`, `isi_gm_crypt.py` decodes `//[[gM` setups (10 `.svm`,
+18 `gMb1.002f`), and `gmt_semantic.decode_gsc_member()` decodes GSC-encrypted
+GMT geometry (skip=4; 150/150 valid). Remaining opaque: GTTF fields
+7/9/40/44/48/52/56/60, `PHYSICS.PHS`, `.hdr` index table, 4 E30 wiper FXM
+files. Details: `docs/tools-reference.md`, `docs/format-findings.md`.
 
 ## Documentation / research reference folders (reviewed 2026-11-29)
 
@@ -107,7 +118,7 @@ are **read-only format references**, and several directly support ongoing work.
 | `race07-info/` | 213M / 959 | `race07-materials.txt` forum thread plus a `specialfx.tec` research pack (456 DDS, 310 GMT, 160 WAV, PSDs). Documents material-name→grip/bump mapping (`RoadDryGrip`, `RoadWetGrip`, `RoadBumpAmp`, …) and "undefined" material prefixes (MAT/TEX/OBJ/ELEM/digits). Directly relevant to material-prefix and RaceGMT work. |
 | `ISI-Documentation-Archive/` | 2.5M / 17 | Archived ISI/Automobilista docs: `HDV File.md`, `Engine File (INI, ENG).md`, `SFX File.md`, `Gen File.md`, Niels Heusinkveld tire/engine PDFs, sound docs. Cross-check for `simbin_text_tool` config semantics. |
 | `rf2-developers-guide/` | 163M / 730 | Archived docs.studio-397.com rF2 developer guide (HTML): `GMT Converter.html`, `3ds Max GMT file UVW Export.html`. Contains the "Max List Verts 65535" note already recorded in `docs/format-findings.md`. rF2 reference only. |
-| `rf2-modding-resources/` | 79M / 445 | Archived studio-397.com modding resources, re-processed 2026-11-29. **11 PDFs** (`rF2_AIW_Creation_Tutorial`, `rF2_Track_CheatSheet`, `rF2_Track_Technologyv3`, `rF2_Terrain_Shader`, `rF2_car_modding_*`, `rF2_Packaging_Tutorial`, `rFactorInternalsPlugin`, `rF2_TGM_TyreTool_*`), **2 HTML articles** ("Guidelines for artists", "Introduction to Physics Tool / flexible chassis"), 3 ODS tire-tool spreadsheets, and sample plugins/ZIPs (helmet, AIW trackmap, driver sample). Also re-processed the 45 relevant HTML pages in `rf2-developers-guide/` and the ISI FAQ/vehicle-conversion pages in `rF2_onlineTools/`: GMT Converter (65535-vertex list limit, HAT/Collide/Deform instance flags), GMT UVW export (4 UV sets A-D, vertex colour/alpha but no vertex illumination), DDS export formats (BC7 for colour, BC5 for normals/data, sRGB for albedo), track/art guidelines and AIW creation tutorial. Directly useful facts extracted below; most physics/chassis detail is rF2-only. |
+| `rf2-modding-resources/` | 79M / 445 | Archived studio-397.com resources, re-processed 2026-11-29: 11 rF2 PDFs (AIW/terrain/car/tire guides), 2 HTML articles, 3 ODS tire tools, sample plugins/ZIPs. Also 45 relevant pages in `rf2-developers-guide/` + ISI FAQ: GMT 65535-vertex list limit, HAT/Collide/Deform instance flags, 4 UV sets A-D, vertex colour/alpha but no vertex illumination, BC7 colour/BC5 normal DDS guidance. Most physics/chassis detail is rF2-only. |
 | `mojo66/` | 604K / 28 | Archived mojo66.de site (HTML/JS/images), including "How to Mod GTR Evolution" cited for cross-game HAT compatibility. Reference only. |
 
 ## Newly appeared folders (2026-11-27)
@@ -119,6 +130,12 @@ Three folders appeared after the original index. All are **read-only reference**
 | `open-rFactor/` | 14M / 22 | Educational rF1 distribution ("made for education purposes only", no proprietary assets redistributed). Has a different `rFactor.exe` build than `RF1Vanilla`, Miles audio filters, language dictionaries, `Support/rFactorManual.pdf`. No format spec beyond what ISI-Documentation-Archive already covers. |
 | `Plugins-rFactorSharedMemoryMap.dll/` | 292K / 13 | rF1 telemetry shared-memory plugin source. `Include/rfSharedStruct.hpp` is sha256-identical to the already-indexed `../rFactorSharedMemoryMap/`, so no new field semantics. |
 | `Plugins-deltabest.dll/` | 444K / 22 | MIT-licensed delta-best plugin with a D3D9 proxy DLL and `InternalsPlugin.hpp`. Its telemetry field definitions match the indexed plugin modulo whitespace; `LapInterval`/`LapTime` structs describe lap-delta logging (meters around track, elapsed, speed). Useful cross-check only. |
+
+## Newly appeared folder (2026-11-28)
+
+| Folder | Size / files | Key facts |
+|---|---|---|
+| `tiw-agent-linux-folder/linux/` | 66M / 138 | External notes from a **working** GTR2-on-Linux VR rig (not reproduced here): GE-Proton 11 prefix builder (`prepare-gtr2-prefix.sh`), DXVK + **native MS d3dx9**, Monado/OpenXR stack. No licence — bundled binaries/MSIs/DLLs are **reference only**. Details: `knowledge/SOURCES.md`, `docs/wine-runtime-guide.md`. |
 
 ## Content-based text-format survey (2026-11-29)
 
