@@ -2147,6 +2147,13 @@ Quantified association instead:
 
 So f0 is strongly tied to material identity but not derivable from the tested hashes; a file-specific/external component remains. Two full-tier regression tests added.
 
+## RaceGMT column 4: executable float constants — negative (2026-11-28)
+
+Of 259 distinct column-4 f32 values sampled from 60 RaceGMT meshes, **none**
+appears as a 4-byte float constant in `Race_Steam.exe` or
+`RaceDedicatedServer_Steam.exe`. This rejects a simple literal/table lookup
+encoding; the field is likely computed or indexed indirectly.
+
 ## RaceGMT column 4: UV equality and executable string xref — negative (2026-11-28)
 
 - No column-4 value equals or lies within 0.01 of any `(u,v)` coordinate of

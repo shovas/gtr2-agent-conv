@@ -32,6 +32,7 @@ sufficient for conversion as long as the word is authored-state data.
 | Perpendicular texture-axis projection (`-cos*x + sin*y`) | r=-0.938, stable slope -0.049408 across files, but max error 0.265 and quadratic fit 0.242 | Consumer trace |
 | Fixed linear combination of other record floats | max error 0.194 with unstable coefficients | Same |
 | Exact equality with any vertex UV coordinate | 0 exact / 0 near matches across all vertices of 48 records | Consumer trace |
+| f32 value as constant in Race EXEs | 0/259 distinct column-4 values appear in Race_Steam.exe or RaceDedicatedServer_Steam.exe | Consumer trace |
 | CRC/hash/name-derived values | below chance | Same |
 
 All 643/643 meshes convert without this field; it affects neither structural
