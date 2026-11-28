@@ -157,6 +157,20 @@ c3 -48.3) and the max error is still 0.194. No fixed linear form explains the
 field; combined with the earlier negative families, column 4 needs producer
 code or a new structural hypothesis.
 
+## MTS 4.20 external bone data: ANM inventory (2026-11-27)
+
+Inventoried all MAS members in NascarSimRacing: 26,473 `.mts`, 6,238 `.dds`,
+1,992 `.tga`, **748 `.anm`**, 360 `.bin`, plus small counts of other types. No
+`.skel`/`.bone`/`.weight` resources exist; the only skeleton-like names are
+pits props (`FUELRIG.MTS`). **345 archived `.anm` files contain the literal
+`ISIBONE` marker**. `anm_format.read_anm()` decodes them: e.g.
+`pitanims.mas/AIRGUNBACK.ANM` has 4 bones named `ONE01`..`ONE04` with TRS
+keys (position + unit quaternion + time).
+
+These are bone animation transforms, not mesh bind-pose vertex positions, and
+their names are generic, so they do not supply the missing geometry for 4.20
+skinned MTS files. The external-data dependency remains unmet.
+
 ## CUBE MTS 4.20 quantized int16 positions — negative (2026-11-27)
 
 Tested whether 4.20 meshes hide vertex positions as quantized int16 triples
