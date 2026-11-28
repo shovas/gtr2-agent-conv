@@ -2147,6 +2147,15 @@ Quantified association instead:
 
 So f0 is strongly tied to material identity but not derivable from the tested hashes; a file-specific/external component remains. Two full-tier regression tests added.
 
+## GMT f0 as executable constant — negative (2026-11-28)
+
+Tested whether a mesh's f0 word appears as a u32 constant in `GTR2.exe`
+(a table-index or literal-ID hypothesis). Of 500 sampled markers from 30 GTR2
+archives, 52 appear as constants — but all are trivial values (1, 3, 4, 5, 6,
+202, `0xFFFFFFFF`, `0x3F800000`) that occur thousands of times for unrelated
+reasons. No meaningful f0-specific constant was found; this does not support
+an executable-table index encoding.
+
 ## GTR2 vertex f0: material-name group signal (2026-11-27)
 
 A permutation-controlled test on 74,547 mesh records from GTR2/GTL/BMW found that meshes sharing an f0 marker are **~60× more likely** to share a *rare* normalized material/stage-name hash (8.06% of cross-family same-marker pairs vs 0.13% permuted; exact hash-set agreement 7.58% vs 0.09%). However, no simple hash of a single name reproduces the marker halfwords (CRC32/CRC32-high/Adler/FNV/djb2/MD5/sum all at or below permutation baseline). So f0 groups meshes by material/stage identity — consistent with an external material identifier — but the exact encoding is still unknown. Full-tier regression test added (20k-row sample).

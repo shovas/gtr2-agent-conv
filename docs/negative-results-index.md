@@ -15,6 +15,7 @@ and the condition that would justify revisiting it. Full experiment logs are in
 | Index count as an independent source | 65% "match" is explained by `index_count == vertex_count` on 2,006/2,007 affected meshes | Meshes with `ic != vc` show the same pattern |
 | Stream3 presence as a deterministic selector | "stream3 → (2,1), else (1,4)" matches 25.8%, worse than constant (2,1) at 52.6% | Another discriminator is found from code |
 | Exact halfword/material-index values | Below 25%, not equal to mesh ordinal or material index | Producer/consumer trace |
+| Literal u32 constant in GTR2.exe | Only trivial constants (1, 3, 4, 5, 202, -1) appear; no f0-specific table index | Code trace showing a literal lookup |
 
 **Still standing (signals, not decoders):** both meaningful bytes are 1–4 below
 the previous mesh's vertex count mod 256 (84.6% train / 82.6% holdout);
