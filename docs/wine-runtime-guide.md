@@ -350,8 +350,14 @@ Installing the native Microsoft `d3dx9_41.dll` into the patched prefix's
 `syswow64` removes the whole `libvkd3d`/`wined3d`/`d3dcompiler_47` chain; the
 last remaining import failure is `d3d9.dll`. DXVK's 32-bit `d3d9.dll` imports
 the Universal CRT (`api-ms-win-crt-*.dll`), which this Proton build and the
-host prefixes lack, so it cannot be loaded. Installing VC++ 2022 CRT into the
-patched prefix (or using a native Windows d3d9.dll) is the next step.
+host prefixes lack, so it cannot be loaded. Installing VC++ 2022 CRT into the patched prefix was attempted with
+`vc_redist.x86.exe /install /passive /norestart`, but the installer exits 126
+and creates no `api-ms-win-crt-*.dll` files (a 32-bit `libgcc_s.so.1` was first
+extracted from Ubuntu's `libgcc-s1:i386` into the loader directory). Supplying
+a native Windows d3d9.dll or installing the CRT under native Windows remains
+the unblock.
+
+
 
 **Next steps when resumed:** populate the patched prefix's `syswow64` with
 Wine's builtin 32-bit DLLs *and* the native Microsoft D3DX DLLs, or run Proton
