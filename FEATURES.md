@@ -256,6 +256,10 @@ Vehicle physics can be transferred from an rF1 `.hdv` into a GTR2 `.hdc` templat
 python3 text_convert.py source.hdv out.hdc --hdv-to-hdc template.hdc
 ```
 
+`python3 race_gmt.py INPUT.gmt --to-gtr2 OUT.gmt --template TEMPLATE.gmt`
+converts one mesh; `--tree OUT_DIR` converts every RaceGMT mesh under an input
+directory, mirroring paths and ignoring non-mesh files.
+
 ## 13. Review conversion status
 
 `python3 conversion_status.py [--json]` prints a compact per-family report of

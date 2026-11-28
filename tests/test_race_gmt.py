@@ -200,6 +200,35 @@ class RaceGmtTest(unittest.TestCase):
             self.assertEqual(parsed.meshes[0].record.vertex_count, 144)
             self.assertEqual(parsed.meshes[0].record.index_count, 144)
 
+    def test_convert_tree_mirrors_paths(self):
+        """Tree conversion converts only RaceGMT files, preserving layout."""
+        import tempfile
+
+        import mas_tool
+
+        source = (ROOT.parent / "Race07Complete/GameData/Locations/Marrakech"
+                  / "Models/PEOPLE_STAND_01.gmt")
+        archive = next((p for p in (ROOT.parent / "GTR2Steam/GameData").rglob("*.gtr")
+                        if p.is_file()), None)
+        if not source.is_file() or archive is None:
+            self.skipTest("Race07/GTR2 corpora not present")
+        entries = mas_tool.read_archive(str(archive))[1]
+        template = next((e.data for e in entries
+                         if e.name.lower().endswith(".gmt") and e.data), None)
+        if template is None:
+            self.skipTest("no GTR2 GMT template")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            root = Path(td) / "src"
+            (root / "a/b").mkdir(parents=True)
+            (root / "a/b/MESH.GMT").write_bytes(source.read_bytes())
+            (root / "a/plain.txt").write_bytes(b"not a mesh")
+            report = race_gmt.convert_tree(root, Path(td) / "out", template)
+            self.assertEqual(report["found"], 1)
+            self.assertEqual(report["converted"], 1)
+            self.assertEqual(report["failed"], [])
+            self.assertTrue((Path(td) / "out/a/b/MESH.gmt").is_file())
+            self.assertFalse(list((Path(td) / "out").rglob("plain.txt")))
+
     def test_variant_submeshes_decode_zolder09_plots(self):
         """The 0x2000403d variant uses 88-byte vertices and decodes fully."""
         base = (ROOT.parent / "Race07Complete/GameData/Locations/Zolder09"

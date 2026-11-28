@@ -407,6 +407,43 @@ def decode_stage_channels(blocks: list[dict]) -> list[dict]:
             for group in group_stages(blocks)]
 
 
+def convert_tree(source: str | Path, target: str | Path,
+                 template: bytes) -> dict:
+    """Convert every RaceGMT mesh under ``source`` into ``target``.
+
+    Non-RaceGMT files are ignored. Output paths mirror the input tree with a
+    lowercase ``.gmt`` suffix. Returns counts of discovered, converted and
+    failed meshes.
+    """
+    from pathlib import Path as _Path
+
+    root = _Path(source)
+    dest = _Path(target)
+    report = {"found": 0, "converted": 0, "failed": []}
+    if not root.is_dir():
+        return report
+    for path in sorted(root.rglob("*")):
+        if not path.is_file():
+            continue
+        try:
+            data = path.read_bytes()
+        except OSError:
+            continue
+        if data[:8] != MAGIC:
+            continue
+        report["found"] += 1
+        out = to_gtr2_gmt(data, template)
+        if out is None:
+            report["failed"].append(str(path))
+            continue
+        relative = path.relative_to(root).with_suffix(".gmt")
+        destination = dest / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(out)
+        report["converted"] += 1
+    return report
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("files", nargs="+")
@@ -418,7 +455,16 @@ def main(argv=None) -> int:
                     help="convert one RaceGMT mesh to a GTR2-layout GMT")
     ap.add_argument("--template", metavar="GMT",
                     help="GTR2 GMT structural template for --to-gtr2")
+    ap.add_argument("--tree", metavar="OUT_DIR",
+                    help="convert all RaceGMT meshes under the input directory")
     args = ap.parse_args(argv)
+    if args.tree:
+        if not args.template or len(args.files) != 1:
+            ap.error("--tree requires --template and one input directory")
+        report = convert_tree(args.files[0], args.tree,
+                              Path(args.template).read_bytes())
+        print(report)
+        return 0
     if args.to_gtr2:
         if not args.template or len(args.files) != 1:
             ap.error("--to-gtr2 requires --template and exactly one input file")
