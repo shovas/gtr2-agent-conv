@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 23:59:59 -0500 - All 16 rF1 tracks validate
 - Audited every rF1 vanilla location tree: all 16 convert with 0 GTR2 validator problems. Expanded the full-tier regression test from 6 to 16 tracks and updated docs/dashboard claims.
 
+## 2026-11-29 23:59:59 -0500 - Runtime troubleshooting note
+- Documented that GTR2's Video Setup dialog/config sweeps can rewrite `VIDEOMODE` back to a crashing value; re-check it before diagnosing client failures.
+
 ## 2026-11-29 23:59:59 -0500 - MTS 4.20 bone-data inventory
 - Inventoried NascarSimRacing archives: 748 `.anm` files, 345 with `ISIBONE` markers; decoded ANMs contain bone TRS keys with generic names, not mesh bind-pose positions. No skeleton/weight resources exist; MTS 4.20 geometry remains blocked by missing external data.
 

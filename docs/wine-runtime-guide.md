@@ -301,6 +301,7 @@ dialogs render correctly — a useful boundary for future debugging.
 | `nodrv_CreateWindow ... no driver could be loaded` | Set `Graphics=x11`; use persistent Xvfb, not `xvfb-run` |
 | `wined3d_caps_gl_ctx_create Failed to create a window` | Same as above; verify `xdpyinfo` on the chosen display |
 | Client exits/crashes at `0x59D46C` | `VIDEOMODE` ≥ 2; set `VIDEOMODE=0` |
+| Client suddenly starts crashing after earlier runs | The Video Setup dialog or a config sweep may have rewritten `Config.ini` — re-check `VIDEOMODE` before debugging anything else |
 | "Insufficient video memory" dialog | `GTR2Config` VRAM check on an isolated copy, or ignore with `VIDEOMODE=0` |
 | Menu text blank | Wine D3DX/font path; native d3dx9_41 removes fixmes but not the blank text |
 | `File not found` after `+connect 127.0.0.1` | This token did not provide a usable direct-IP path |
