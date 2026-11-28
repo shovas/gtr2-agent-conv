@@ -44,6 +44,50 @@ class WholeGameTest(unittest.TestCase):
             self.assertLess(repeat["duration_s"], before)
             report = json.loads((out / driver._REPORT).read_text())
             self.assertIn("unresolved_refs", report["summary"])
+            self.assertGreater(summary["coverage"]["meshes"], 0)
+            self.assertEqual(summary["coverage"]["physics_checked"], 1)
+            entry = manifest["car:Amazon"]
+            self.assertTrue(entry["version"].startswith(summary["version"]))
+            self.assertIn("coverage", entry)
+
+    def test_source_stamp_is_path_sensitive(self):
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            first = Path(td) / "a"
+            second = Path(td) / "b"
+            for folder, name in ((first, "alpha.txt"), (second, "beta.txt")):
+                folder.mkdir()
+                (folder / name).write_bytes(b"xx")
+            # A size/mtime sum collides here; a path-aware digest must not.
+            self.assertNotEqual(driver._source_stamp(first),
+                                driver._source_stamp(second))
+            before = driver._source_stamp(first)
+            (first / "alpha.txt").write_bytes(b"yyy")
+            self.assertNotEqual(before, driver._source_stamp(first))
+
+    def test_context_version_tracks_code_assets_and_templates(self):
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            source = Path(td) / "GameData"
+            target = Path(td) / "GTR2Steam" / "GameData"
+            (source / "Locations" / "Track").mkdir(parents=True)
+            target.mkdir(parents=True)
+            (source / "Locations" / "Track" / "a.dds").write_bytes(b"texture")
+            (target / "template.car").write_bytes(b"template")
+            v1, modules = driver.context_version(source, target)
+            self.assertTrue({"race_gmt", "gmt_format", "gtl_to_gtr2",
+                             "mas_tool", "corpus_assets"}.issubset(modules))
+            (target / "template.car").write_bytes(b"changed template")
+            self.assertNotEqual(v1, driver.context_version(source, target)[0])
+            (source / "Locations" / "Track" / "a.dds").write_bytes(b"other texture")
+            self.assertNotEqual(v1, driver.context_version(source, target)[0])
+
+    def test_coverage_aggregates_manifest_entries(self):
+        manifest = {
+            "track:A": {"coverage": {"meshes": 10, "materials": 4, "unresolved": 2}},
+            "car:B": {"coverage": {"meshes": 20, "materials": 6, "unresolved": 1}},
+            "car:C": {"error": "boom"},
+        }
+        self.assertEqual(driver.coverage_totals(manifest),
+                         {"meshes": 30, "materials": 10, "unresolved": 3})
 
 
 if __name__ == "__main__":

@@ -12,7 +12,10 @@ acceptance.
 from __future__ import annotations
 
 import argparse
+import ast
+import hashlib
 import json
+import os
 import time
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -25,6 +28,11 @@ import race07_vehicle_to_gtr2 as cars
 _MANIFEST = "manifest.json"
 _CACHE = "asset-cache.json"
 _REPORT = "conversion-report.json"
+_ASSET_SUFFIXES = frozenset((".gmt", ".mas", ".gtr", ".gtl",
+                            ".dds", ".tga", ".bmp", ".jpg"))
+_PIPELINE_ROOTS = ("race07_whole_game", "race07_to_gtr2",
+                   "race07_vehicle_to_gtr2", "corpus_assets",
+                   "vehicle_physics_checks")
 
 
 def discover(game_data: str | Path, kinds: tuple[str, ...]) -> list[dict]:
@@ -46,8 +54,124 @@ def discover(game_data: str | Path, kinds: tuple[str, ...]) -> list[dict]:
 
 
 def _source_stamp(path: Path) -> str:
-    files = [p for p in path.rglob("*") if p.is_file()]
-    return str(sum((p.stat().st_size + p.stat().st_mtime_ns) for p in files))
+    """Order- and collision-resistant stamp of one item's source files."""
+    digest = hashlib.sha256()
+    for dirpath, dirnames, filenames in os.walk(path):
+        dirnames.sort()
+        for name in sorted(filenames):
+            p = Path(dirpath) / name
+            try:
+                stat = p.stat()
+            except OSError:
+                continue
+            digest.update(str(p.relative_to(path)).encode("utf-8", "replace"))
+            digest.update(b"\0")
+            digest.update(f"{stat.st_size}:{stat.st_mtime_ns}".encode())
+            digest.update(b"\n")
+    return digest.hexdigest()
+
+
+def _pipeline_fingerprint() -> tuple[str, list[str]]:
+    """Hash the converter closure (local imports followed transitively).
+
+    A manifest entry is only reusable under the exact code that produced it;
+    following imports catches validators, format readers and config adapters
+    without requiring a hand-maintained list of dependencies.
+    """
+    root = Path(__file__).resolve().parent
+    queue = list(_PIPELINE_ROOTS)
+    seen: set[str] = set()
+    digest = hashlib.sha256()
+    while queue:
+        name = queue.pop(0)
+        if name in seen:
+            continue
+        path = root / f"{name}.py"
+        if not path.is_file():
+            continue
+        seen.add(name)
+        data = path.read_bytes()
+        digest.update(name.encode())
+        digest.update(data)
+        digest.update(b"\0")
+        try:
+            tree = ast.parse(data, filename=str(path))
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            modules = []
+            if isinstance(node, ast.Import):
+                modules = [alias.name.split(".")[0] for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                modules = [node.module.split(".")[0]]
+            for module in modules:
+                if (root / f"{module}.py").is_file() and module not in seen:
+                    queue.append(module)
+    return digest.hexdigest(), sorted(seen)
+
+
+def _tree_stamp(root: Path, suffixes: frozenset[str] | None = None) -> str:
+    """Stamp corpus files that can influence resolution outside an item."""
+    digest = hashlib.sha256()
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames.sort()
+        for name in sorted(filenames):
+            if suffixes is not None and Path(name).suffix.lower() not in suffixes:
+                continue
+            p = Path(dirpath) / name
+            try:
+                stat = p.stat()
+            except OSError:
+                continue
+            digest.update(str(p.relative_to(root)).encode("utf-8", "replace"))
+            digest.update(b"\0")
+            digest.update(f"{stat.st_size}:{stat.st_mtime_ns}".encode())
+            digest.update(b"\n")
+    return digest.hexdigest()
+
+
+def context_version(root: Path, target_game: Path | None = None) -> tuple[str, list[str]]:
+    """Combined stamp of converter code, shared assets and target templates."""
+    fingerprint, modules = _pipeline_fingerprint()
+    digest = hashlib.sha256(fingerprint.encode())
+    if root.is_dir():
+        digest.update(_tree_stamp(root, _ASSET_SUFFIXES).encode())
+    if target_game is not None and target_game.is_dir():
+        digest.update(_tree_stamp(target_game).encode())
+    return digest.hexdigest(), modules
+
+
+def _coverage(report: dict, validation: dict) -> dict:
+    """Per-dimension evidence recorded for one converted item."""
+    physics = report.get("physics") or {}
+    unresolved = (len(report.get("unresolved_refs") or []) +
+                  len(report.get("unresolved_cas_refs") or []))
+    return {
+        "meshes": int(report.get("meshes", 0)),
+        "failed_meshes": len(report.get("failed_meshes") or []),
+        "valid_meshes": int(validation.get("gmt_count", 0)),
+        "racegmt": int(report.get("converted_racegmt", 0)),
+        "textures": int(report.get("textures", 0)),
+        "materials": int(report.get("materials", 0)),
+        "animations": int(report.get("animations", 0)),
+        "cars": int(report.get("car_stubs", 0)) or int(validation.get("cars", 0)),
+        "physics_checked": int(bool(physics) and "error" not in physics),
+        "physics_warnings": len(physics.get("warnings") or []),
+        "unresolved": unresolved,
+        "resolved": (len(report.get("resolved_shared") or []) +
+                     len(report.get("resolved_corpus") or []) +
+                     len(report.get("resolved_target") or [])),
+    }
+
+
+def coverage_totals(manifest: dict) -> dict:
+    """Aggregate per-dimension coverage across every manifest entry."""
+    totals = Counter()
+    for entry in manifest.values():
+        for key, value in (entry.get("coverage") or {}).items():
+            if isinstance(value, (int, float)):
+                totals[key] += value
+    return dict(sorted(totals.items()))
 
 
 def convert_game(game_data: str | Path, target: str | Path,
@@ -77,6 +201,7 @@ def convert_game(game_data: str | Path, target: str | Path,
             [target_game], cache=dst / "target-asset-cache.json",
             suffixes=suffixes, archives=True,
             decrypt=lambda data: _decrypt_cached(data))
+    version, pipeline_modules = context_version(root, target_game)
     items = discover(root, kinds)
     if only:
         wanted = tuple(name.lower() for name in only)
@@ -92,6 +217,7 @@ def convert_game(game_data: str | Path, target: str | Path,
         stamp = _source_stamp(item["path"])
         entry = manifest.get(key)
         if (resume and entry and entry.get("stamp") == stamp and
+                entry.get("version") == version and
                 entry.get("ok") and out.is_dir()):
             skipped += 1
             results.append({"key": key, "status": "skipped"})
@@ -109,13 +235,16 @@ def convert_game(game_data: str | Path, target: str | Path,
                 report = cars.convert_car(item["path"], out, asset_index=index)
                 valid = cars.validate_output(out)
             ok = "error" not in report and valid["ok"]
-            manifest[key] = {"stamp": stamp, "ok": ok,
+            coverage = _coverage(report, valid)
+            manifest[key] = {"stamp": stamp, "version": version, "ok": ok,
                              "converted_at": datetime.now(timezone.utc).isoformat(),
-                             "archive_members": report.get("archive_members", 0)}
+                             "archive_members": report.get("archive_members", 0),
+                             "coverage": coverage}
             results.append({"key": key, "status": "converted" if ok else "invalid",
                             "report": report, "validation": valid})
         except Exception as exc:
-            manifest[key] = {"stamp": stamp, "ok": False, "error": repr(exc)}
+            manifest[key] = {"stamp": stamp, "version": version,
+                             "ok": False, "error": repr(exc)}
             results.append({"key": key, "status": "error", "error": repr(exc)})
         if not dry_run:
             manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True))
@@ -127,6 +256,10 @@ def convert_game(game_data: str | Path, target: str | Path,
         "errors": sum(r["status"] == "error" for r in results),
         "duration_s": round(time.monotonic() - start, 1),
         "asset_index": index.report(),
+        "version": version[:16],
+        "pipeline_modules": pipeline_modules,
+        "coverage": coverage_totals(manifest),
+        "manifest_items": len(manifest),
     }
     unresolved = Counter()
     for result in results:

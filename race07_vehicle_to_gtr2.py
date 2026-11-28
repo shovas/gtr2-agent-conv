@@ -56,7 +56,9 @@ def convert_car(source: str | Path, target: str | Path,
     report = {"car": name, "meshes": 0, "failed_meshes": [],
               "archive_members": 0, "car_stubs": 0, "adapted": {},
               "resolved_corpus": [], "unresolved_cas_refs": [],
-              "conflicting_duplicates": []}
+              "conflicting_duplicates": [],
+              "textures": 0, "materials": 0, "animations": 0}
+    materials: set[str] = set()
 
     archive_entries: dict[str, tuple[str, bytes]] = {}
     configs: dict[Path, bytes] = {}
@@ -67,16 +69,21 @@ def convert_car(source: str | Path, target: str | Path,
         suffix = path.suffix.lower()
         if suffix == ".gmt":
             try:
-                parse_gmt(path.name, data=data)
+                gmt = parse_gmt(path.name, data=data)
             except Exception:
                 report["failed_meshes"].append(str(path))
                 continue
+            materials.update(m.name for m in gmt.materials if m.name)
             report["meshes"] += 1
             _add_archive(archive_entries, path.name, data, report)
         elif suffix in _IMAGE_EXT:
+            report["textures"] += 1
             _add_archive(archive_entries, path.name, data, report)
         else:
             configs[path.relative_to(src)] = data
+            if suffix == ".ani":
+                report["animations"] += 1
+    report["materials"] = len(materials)
 
     # Expand .car includes into standalone files.
     car_files = {}

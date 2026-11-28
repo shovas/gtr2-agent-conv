@@ -71,7 +71,8 @@ def convert_track(source: str | Path, target: str | Path,
               "failed_meshes": [], "archive_members": 0,
               "resolved_shared": [], "resolved_corpus": [],
               "resolved_target": [], "unresolved_refs": [],
-              "duplicate_bytes": 0, "adapted": {}}
+              "duplicate_bytes": 0, "adapted": {},
+              "textures": 0, "materials": 0, "animations": 0}
 
     if template is None:
         template = _find_gtr2_gmt_template()
@@ -84,6 +85,7 @@ def convert_track(source: str | Path, target: str | Path,
 
     files: dict[str, tuple[str, bytes]] = {}  # lower basename -> (name, data)
     texture_refs: set[str] = set()
+    materials: set[str] = set()
 
     def add_file(path: Path, data: bytes) -> None:
         data = _decrypt_jca(data)
@@ -114,10 +116,12 @@ def convert_track(source: str | Path, target: str | Path,
                     report["failed_meshes"].append(str(path))
                     continue
             report["meshes"] += 1
-            _collect_texture_refs(data, path.name, texture_refs)
+            _collect_texture_refs(data, path.name, texture_refs, materials)
             add_file(path, data)
         elif path.suffix.lower() in _IMAGE_EXT:
+            report["textures"] += 1
             add_file(path, data)
+    report["materials"] = len(materials)
 
     # Resolve texture references that were not shipped inside the track folder
     # against the TRK's SearchPath directories, in declaration order.
@@ -167,6 +171,7 @@ def convert_track(source: str | Path, target: str | Path,
         if key in files:
             continue
         files[key] = (ref, payload)
+        report["textures"] += 1
         report[{"shared": "resolved_shared", "corpus": "resolved_corpus",
                 "target": "resolved_target"}[origin]].append(
             {"ref": ref, "source": source})
@@ -200,16 +205,21 @@ def convert_track(source: str | Path, target: str | Path,
             except Exception as exc:
                 report["adapted"][suffix] = {"error": str(exc)}
         (dst / path.name).write_bytes(data)
+        if suffix == ".ani":
+            report["animations"] += 1
 
     return report
 
 
-def _collect_texture_refs(data: bytes, name: str, out: set[str]) -> None:
+def _collect_texture_refs(data: bytes, name: str, out: set[str],
+                          materials: set[str] | None = None) -> None:
     try:
         g = parse_gmt(name, data=data)
     except Exception:
         return
     for mat in g.materials:
+        if materials is not None and mat.name:
+            materials.add(mat.name)
         strings = list(mat.strings)
         for stage in mat.stages:
             strings.extend(stage.strings)
