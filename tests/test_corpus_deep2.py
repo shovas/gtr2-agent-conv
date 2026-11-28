@@ -7087,6 +7087,27 @@ class CorpusDeep2Test(unittest.TestCase):
                 checked += 1
         self.assertGreaterEqual(checked, 4)
 
+    def test_hdv_to_hdc_transfer_on_real_corpus(self):
+        """All shared physics keys transfer without mismatches."""
+        import simbin_text_tool as stt
+        import text_convert as tc
+
+        root = ROOT.parent
+        hdv = next((root / "RF1Vanilla").rglob("*.hdv"), None)
+        hdc = next((root / "GTR2Steam").rglob("*.hdc"), None)
+        if hdv is None or hdc is None:
+            self.skipTest("vehicle physics corpora not present")
+        source = hdv.read_bytes()
+        template = hdc.read_bytes()
+        out = tc.convert_hdv_to_hdc(source, template)
+        self.assertIsNotNone(out)
+        before = stt.parse_hdv(source)
+        after = stt.parse_hdv(out)
+        shared = set(before.values) & set(after.values)
+        self.assertGreater(len(shared), 100)
+        self.assertEqual([k for k in shared if before.values[k] != after.values[k]], [])
+        self.assertEqual(out.count(b"\r\n"), template.count(b"\r\n"))
+
     def test_unified_conversion_generalizes_across_tracks(self):
         """The unified rF1 converter validates across many real tracks."""
         import tempfile

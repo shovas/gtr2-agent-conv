@@ -20,6 +20,43 @@ def decode_config_bytes(data: bytes) -> str:
 KEYVALUE = re.compile(r"^(\s*)([A-Za-z_][\w]*)\s*=\s*(.*?)(\s*)$")
 
 
+def convert_hdv_to_hdc(source: bytes | str, template: bytes | str) -> bytes | None:
+    """Transfer rF1 `.hdv` physics values into a GTR2 `.hdc` template.
+
+    Both formats share 233 keys corpus-wide (396 rF1 keys, 236 GTR2 keys).
+    Only lines for shared keys are changed; the template's section headers,
+    comments, key order, CRLF endings and GTR2-only values are preserved.
+    Returns ``None`` when either input cannot be parsed.
+    """
+    from simbin_text_tool import parse_hdv
+
+    try:
+        src = parse_hdv(source)
+        dst = parse_hdv(template)
+    except Exception:
+        return None
+    shared = set(src.values) & set(dst.values)
+    if not shared:
+        return None
+    text = template.decode("latin-1") if isinstance(template, bytes) else template
+    out = []
+    replaced = 0
+    for line in text.splitlines(keepends=True):
+        body = line.rstrip("\r\n")
+        match = re.match(r"^(\s*)([A-Za-z_]\w*)\s*=\s*(.*?)(\s*(?://[^\r\n]*)?)$",
+                         body)
+        if match and match.group(2).lower() in shared:
+            indent, key, _old, trailing = match.groups()
+            newline = "\r\n" if line.endswith("\r\n") else ("\n" if line.endswith("\n") else "")
+            out.append(f"{indent}{key}={src.values[key.lower()]}{trailing}{newline}")
+            replaced += 1
+        else:
+            out.append(line)
+    if not replaced:
+        return None
+    return "".join(out).encode("latin-1")
+
+
 def scn_to_trk(data: str, track_name: str = "") -> str:
     """Rewrite an rFactor .scn as a SimBin .trk (text level)."""
     out = []

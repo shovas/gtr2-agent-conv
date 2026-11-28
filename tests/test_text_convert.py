@@ -105,6 +105,18 @@ class TextConvertTest(unittest.TestCase):
             self.assertFalse([p for p in problems if "non-.gtr MASFile" in p])
             self.assertFalse([p for p in problems if "missing Misc.gtr" in p])
 
+    def test_hdv_to_hdc_transfers_shared_keys(self):
+        """rF1 physics values transfer into a GTR2 HDC template."""
+        src = b"[GENERAL]\r\nMass=600.0 // car mass\r\nCgHeight=0.17\r\n"
+        tpl = (b"[GENERAL]\r\nMass=1000.0 // template mass\r\n"
+               b"CgHeight=0.30\r\nGtr2Only=1\r\n")
+        out = tc.convert_hdv_to_hdc(src, tpl)
+        self.assertIsNotNone(out)
+        self.assertIn(b"Mass=600.0 // template mass\r\n", out)
+        self.assertIn(b"CgHeight=0.17\r\n", out)
+        self.assertIn(b"Gtr2Only=1\r\n", out)
+        self.assertIsNone(tc.convert_hdv_to_hdc(b"garbage", tpl))
+
     def test_tdf_track_vars_transfer_to_gdb(self):
         """rF1 per-track .tdf surface variables move into the GTR2 GDB."""
         tdf = (ROOT.parent / "RF1Vanilla/GameData/Locations/Joesville"

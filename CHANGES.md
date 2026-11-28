@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 23:59:59 -0500 - All 16 rF1 tracks validate
 - Audited every rF1 vanilla location tree: all 16 convert with 0 GTR2 validator problems. Expanded the full-tier regression test from 6 to 16 tracks and updated docs/dashboard claims.
 
+## 2026-11-29 23:59:59 -0500 - rF1 HDV to GTR2 HDC value transfer
+- Added `text_convert.convert_hdv_to_hdc()`: transfers values for the 233 physics keys shared by rF1 `.hdv` and GTR2 `.hdc`, preserving template comments, key order, CRLF and GTR2-only keys. Corpus-verified (228 shared keys, 0 mismatches) with quick and full-tier tests. This is value transfer, not a complete vehicle conversion.
+
 ## 2026-11-29 23:59:59 -0500 - Negative-results index
 - Added `docs/negative-results-index.md`: a searchable index of rejected hypotheses for f0, RaceGMT column 4, replay small_b, MTS 4.20, HAT leaf fields and runtime UI, each with decisive evidence and reconsideration criteria. Linked from the playbook and format findings.
 
