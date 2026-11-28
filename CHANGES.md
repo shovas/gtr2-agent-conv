@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-29 23:59:59 -0500 - Runtime and conversion notes
+- Wine guide updated: GE-Proton 11 needs newer glibc; GE-Proton 8 needs a 32-bit loader workaround; native d3dx9_41 removes the libvkd3d chain but DXVK's 32-bit d3d9.dll needs the Universal CRT. RaceGMT gained a `--tree` directory converter; knowledge summary refreshed.
+
 ## 2026-11-29 23:59:59 -0500 - Status dashboard stale entries fixed
 - `conversion_status.py` now reports 643/643 RaceGMT meshes (the `0x2000403d` variant is decoded) and no longer lists the HAT node-tree serializer as missing; remaining gaps are column 4 and in-game acceptance.
 
