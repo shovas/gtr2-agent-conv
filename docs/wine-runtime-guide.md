@@ -312,6 +312,16 @@ from the prefix afterwards.
 **Native Windows or a Wine build with working Vulkan/wined3d remains the only
 known route to client-side geometry acceptance.**
 
+## Alternative Wine builds — tested
+
+- **GE-Proton 11-14**: Wine 11 requires GLIBC_2.38; this host has 2.34, so
+  `wine` fails with `version GLIBC_2.38 not found`.
+- **GE-Proton 8-32**: Wine 8 runs (`wine64 --version` → wine-8.0-staging), but
+  GTR2.exe is 32-bit and the host lacks `/lib/ld-linux.so.2`, so launch fails
+  with `could not open`. The 32-bit loader would need a system-level install.
+- Therefore the custom Wine 11.21 WoW64 build remains the only usable runtime
+  here; it is the one used for all results in this guide.
+
 ## 8. Troubleshooting quick reference
 
 | Symptom | Cause / fix |

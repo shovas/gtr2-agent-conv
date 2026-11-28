@@ -11,6 +11,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 23:59:59 -0500 - DXVK alternative evaluated
 - Tested DXVK 3.2 with lavapipe for client D3D9: DXVK loads but cannot create a Vulkan instance because this Wine build lacks Vulkan support. DLLs removed from the sandbox prefix; documented in the Wine guide.
 
+## 2026-11-29 23:59:59 -0500 - Alternative Wine builds evaluated
+- GE-Proton 11-14 needs GLIBC_2.38 (host has 2.34); GE-Proton 8-32 runs but cannot launch 32-bit GTR2.exe without `/lib/ld-linux.so.2`. Custom Wine 11.21 WoW64 remains the only usable runtime. Documented in the Wine guide.
+
 ## 2026-11-29 23:59:59 -0500 - Runtime troubleshooting note
 - Documented that GTR2's Video Setup dialog/config sweeps can rewrite `VIDEOMODE` back to a crashing value; re-check it before diagnosing client failures.
 
