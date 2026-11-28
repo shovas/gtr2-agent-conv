@@ -252,6 +252,10 @@ Reproducing the runtime checks under Wine (Xvfb, prefix setup, D3D and config fi
 
 Vehicle physics can be transferred from an rF1 `.hdv` into a GTR2 `.hdc` template with `text_convert.convert_hdv_to_hdc()` (or `convert_tree` vehicle paths). It copies values for the 233 shared keys while preserving the template's comments, key order, CRLF endings and GTR2-only keys; it does not translate keys unique to either format.
 
+```sh
+python3 text_convert.py source.hdv out.hdc --hdv-to-hdc template.hdc
+```
+
 ## 13. Review conversion status
 
 `python3 conversion_status.py [--json]` prints a compact per-family report of

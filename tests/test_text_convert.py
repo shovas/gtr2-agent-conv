@@ -117,6 +117,24 @@ class TextConvertTest(unittest.TestCase):
         self.assertIn(b"Gtr2Only=1\r\n", out)
         self.assertIsNone(tc.convert_hdv_to_hdc(b"garbage", tpl))
 
+    def test_hdv_to_hdc_cli(self):
+        """The CLI exposes vehicle physics transfer."""
+        import contextlib
+        import io
+        import tempfile
+
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            src = Path(td) / "source.hdv"
+            tpl = Path(td) / "template.hdc"
+            out = Path(td) / "out.hdc"
+            src.write_bytes(b"[GENERAL]\r\nMass=600.0\r\n")
+            tpl.write_bytes(b"[GENERAL]\r\nMass=1000.0 // keep\r\n")
+            stream = io.StringIO()
+            with contextlib.redirect_stdout(stream):
+                rc = tc.main([str(src), str(out), "--hdv-to-hdc", str(tpl)])
+            self.assertEqual(rc, 0)
+            self.assertIn(b"Mass=600.0 // keep", out.read_bytes())
+
     def test_tdf_track_vars_transfer_to_gdb(self):
         """rF1 per-track .tdf surface variables move into the GTR2 GDB."""
         tdf = (ROOT.parent / "RF1Vanilla/GameData/Locations/Joesville"

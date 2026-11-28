@@ -266,7 +266,22 @@ def main(argv=None) -> int:
     ap.add_argument("--shared", nargs="*", default=(),
                     help="extra rF1 archive(s) to convert into the target root, "
                          "e.g. GameData/Locations/commonmaps.mas")
+    ap.add_argument("--hdv-to-hdc", metavar="GTR2_HDC",
+                    help="transfer rF1 .hdv physics values into a GTR2 .hdc template")
     args = ap.parse_args(argv)
+    if args.hdv_to_hdc:
+        source = Path(args.source)
+        template = Path(args.hdv_to_hdc)
+        if not source.is_file() or not template.is_file():
+            ap.error("--hdv-to-hdc requires an rF1 .hdv file and a GTR2 .hdc template")
+        out = convert_hdv_to_hdc(source.read_bytes(), template.read_bytes())
+        if out is None:
+            print("conversion failed: no shared keys or unparsable input")
+            return 1
+        target = Path(args.target) if args.target else Path("converted.hdc")
+        target.write_bytes(out)
+        print(f"wrote {target} ({len(out)} bytes)")
+        return 0
     templates = {}
     if args.templates:
         root = Path(args.templates)
