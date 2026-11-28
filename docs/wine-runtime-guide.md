@@ -304,8 +304,13 @@ err:vulkan:init_vulkan Failed to load Wine graphics driver supporting Vulkan
 DxvkInstance::createInstance: Failed to create Vulkan instance
 ```
 
-This Wine build has no Vulkan support, so DXVK cannot be used here. The DXVK
-DLLs were removed from the prefix afterwards.
+Supplying Wine's own `winevulkan.dll` into the prefix and overriding it as
+native did not help — the client still crashed. This Wine build cannot provide
+a Vulkan instance, so DXVK cannot be used here. All copied DLLs were removed
+from the prefix afterwards.
+
+**Native Windows or a Wine build with working Vulkan/wined3d remains the only
+known route to client-side geometry acceptance.**
 
 ## 8. Troubleshooting quick reference
 
