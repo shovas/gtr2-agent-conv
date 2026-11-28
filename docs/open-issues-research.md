@@ -2803,3 +2803,23 @@ this negative.
 A first attempt without a circumradius cap exhausted memory (killed) on
 near-collinear triangles whose circumcircle radius spanned millions of grid
 cells; bounded search is required for any follow-up.
+
+## HAT leaf odd floats track edge-midpoint heights (2026-11-28)
+
+Following the negative Delaunay result, examined the non-index fields of the
+34-byte leaf records in `3ANDERSTORP.hat`. Decoded offsets 0/4/8/12/16/20 as
+six f32 values; offsets 4, 12 and 20 are consistently near the record heights
+(around -2.08), while offsets 0, 8 and 16 are frequently zero or have
+extreme magnitudes. For each leaf, took the three indices via
+`media_tool.hat_leaf_record_indices()`, read each indexed 16-byte record's
+height (word 2), and formed the three pairwise averages. A seeded sample of
+1,000 leaves matched all three odd floats within `1e-3` in 910 cases; a
+control pairing each leaf with a random triple matched 6/1,000. Tolerance
+sweep on a fresh seed: `1e-2` 1,922/2,000, `1e-3` 1,828/2,000, `1e-4`
+520/2,000, `1e-5` 64/2,000 — approximate, not exact. Tested but rejected:
+equality with the indexed vertex heights (11/3,000 within `1e-5`), record
+word 1 (0/1,000), and even-float equality with edge-midpoint x/z (0/1,000).
+
+Interpretation: the producer likely caches midpoint heights of a triangle
+about to be bisected. This supports a bisection-based generator but does not
+yet reproduce node ordering or split criteria.
