@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 10:45:00 -0500 - Physics config value transfer
+- `text_convert.convert_phys_config()` transfers values from `.eng`/`.grb` configs into a GTR2 template: single-occurrence keys are value-replaced while repeated keys (`RPMTorque` curves, per-section `ratio`/`bevel` gear tables) are block-replaced with the source's full set of lines. JCA-wrapped sources (146 Race07 `.eng`/`.grb` files) are decrypted transparently; template-only keys, comments, sections and line endings are preserved. CLI: `--phys-to-template`. Real-corpus and synthetic tests added.
+
 ## 2026-11-28 10:28:28 -0500 - Race07 whole-track conversion pipeline
 - Added `race07_to_gtr2.py`: converts a Race07 location tree into a GTR2 tree with a real `.gtr` archive, a rewritten TRK, and copied config files. It decrypts JCA-wrapped configs (198 across 66 tracks) and DDS/TGA textures (40/40 in Macau_2008), converts all `RaceGMT\0` meshes via `race_gmt.to_gtr2_gmt()`, resolves texture references against the source TRK's `SearchPath` directories (13 shared textures recovered for Marrakech), deduplicates identical basenames, and reports unresolved references. `validate_output()` checks archive type, GMT magic/mesh tables, plaintext members, and the TRK MASFile reference. Verified on Marrakech (1339 meshes, 65 RaceGMT, 0 failures), Macau_2008, Monza and Brands_Hatch_2008; quick and normal-tier regressions added. This is structural conversion, not in-game acceptance.
 

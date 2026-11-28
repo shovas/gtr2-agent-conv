@@ -6,5 +6,14 @@
   checks bindings; `validate_ani_assets` resolves 1,652/1,652 stock references;
   conversion preserves the GTL Anderstorp reference set.
 - FXM TRS keyframes decode; in-game playback untested.
+- `.eng` / `.grb` value transfer: `text_convert.convert_phys_config()` replaces
+  repeated-key blocks (`RPMTorque` torque curves; `ratio`/`bevel` tables within
+  `[GEAR_RATIOS]` and `[FINAL_DRIVE]`) with the source's full set of lines and
+  value-replaces single shared keys. Template-only keys, comments, section
+  headers and CRLF are preserved. All corpora use 250-RPM torque grids with a
+  car-specific maximum (33..45 points), so curves are transferred wholesale
+  rather than resampled. 146 Race07 `.eng`/`.grb` files are JCA-wrapped and are
+  decrypted transparently with `media_tool.decrypt_jca_text()`. CLI:
+  `--phys-to-template`.
 
 Sources: `text_convert.py`, `simbin_text_tool.py`, `anm_format.py`.

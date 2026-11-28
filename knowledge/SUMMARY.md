@@ -23,8 +23,10 @@ dedicated-server session; no converted track geometry has been loaded.*
   Marrakech (1339 meshes, 65 RaceGMT, 0 failures), Macau_2008, Monza and
   Brands_Hatch_2008. Structural only — not in-game accepted.
 - **Vehicle/animation:** 233 shared `.hdv`/`.hdc` keys transferable via CLI;
-  7,489 ANI bindings decode and 1,652/1,652 stock asset references resolve;
-  conversion preserves the GTL Anderstorp reference set.
+  `.eng`/`.grb` torque curves and gear tables transfer into GTR2 templates
+  (JCA sources decrypted); 7,489 ANI bindings decode and 1,652/1,652 stock
+  asset references resolve; conversion preserves the GTL Anderstorp reference
+  set.
 - **Runtime:** `GTR2Dedicated.exe` runs a full session under Wine and consumed
   converted TRK/AIW (`Track Length=656.6953` vs stock `3685.7964`).
 - **Testing:** quick ≤60 s, normal ≤5 min, full only on explicit request.

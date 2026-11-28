@@ -20,6 +20,16 @@ VRL per-corner UV coordinates are transferred by expanding shared vertices at se
 
 Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; descriptor-less meshes have no UV source and are left unchanged.
 
+## Transfer engine and gearbox physics values (partial)
+
+**What it does**: Copies a car's engine and gearbox settings from a `.eng` or `.grb` file into a GTR2 template. Torque curves and per-section gear-ratio tables are replaced in full, single settings are value-transferred, and GTR2-only settings stay intact. JCA-encrypted source files are handled automatically.
+
+**How to ask**:
+- "Transfer this Race07 `.eng` torque curve into a GTR2 `.eng` template."
+
+**Commands**:
+- `python3 text_convert.py <source.eng> --phys-to-template <GTR2.eng> [output.eng]`
+
 ## Convert a Race07 track tree to GTR2 (partial)
 
 **What it does**: Converts a whole Race07 location directory into a GTR2 location tree. It decrypts the JCA-wrapped Race07 configs and textures, converts DLC `RaceGMT\0` meshes, packages meshes and textures into a GTR2 `.gtr` archive, rewrites the TRK search paths/MASFile references, resolves shared textures listed in the source TRK, and omits the Race07 HAT cache (GTR2 regenerates it). A structural validator reports archive, GMT, encryption and reference problems. In-game acceptance is not verified.

@@ -57,6 +57,113 @@ def convert_hdv_to_hdc(source: bytes | str, template: bytes | str) -> bytes | No
     return "".join(out).encode("latin-1")
 
 
+_PHYS_LINE_RE = re.compile(r"^(\s*)([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$")
+
+
+def _phys_text(data: bytes | str) -> str:
+    """Decode a physics config, transparently decrypting JCA-wrapped input."""
+    if isinstance(data, str):
+        return data
+    if data[:4] == b"\x0f\xb1\xff\xff":
+        from media_tool import decrypt_jca_text
+        data = decrypt_jca_text(data)
+    return data.decode("latin-1")
+
+
+def convert_phys_config(source: bytes | str, template: bytes | str) -> bytes | None:
+    """Transfer physics values from a source config into a target template.
+
+    Single-occurrence keys shared by both files have their values replaced.
+    Repeated keys (``RPMTorque`` torque curves in ``.eng``, ``ratio``/``bevel``
+    gear tables in ``.grb``) are block-replaced with the source's complete set
+    of lines. Template-only keys, section headers, comments and line endings
+    are preserved. Returns ``None`` when there is nothing transferable.
+    """
+    src_text = _phys_text(source)
+    tpl_text = _phys_text(template)
+
+    def parse(text: str):
+        """Return (section, key, indent, value, raw_line) for each line."""
+        entries = []
+        section = None
+        for line in text.splitlines(keepends=True):
+            body = line.rstrip("\r\n")
+            sec = re.match(r"^\s*\[([^\]]+)\]", body)
+            if sec:
+                section = sec.group(1).strip().lower()
+                entries.append((None, None, "", "", line))
+                continue
+            m = _PHYS_LINE_RE.match(body)
+            if m:
+                entries.append((section, m.group(2).lower(), m.group(1),
+                                m.group(3), line))
+            else:
+                entries.append((None, None, "", "", line))
+        return entries
+
+    src = parse(src_text)
+    tpl = parse(tpl_text)
+    from collections import Counter
+    src_counts = Counter((sec, key) for sec, key, _, _, _ in src if key)
+    tpl_counts = Counter((sec, key) for sec, key, _, _, _ in tpl if key)
+    single = {k for k, n in src_counts.items() if n == 1 and tpl_counts.get(k) == 1}
+    blocks = {k for k in set(src_counts) | set(tpl_counts)
+              if src_counts.get(k, 0) > 1 or tpl_counts.get(k, 0) > 1}
+    if not single and not blocks:
+        return None
+
+    newline = "\r\n" if "\r\n" in tpl_text else "\n"
+
+    def emit(key: str, indent: str, value: str, line: str) -> str:
+        if "\r\n" in line:
+            nl = "\r\n"
+        elif "\n" in line:
+            nl = "\n"
+        else:
+            nl = newline
+        return f"{indent}{key}={value}{nl}"
+
+    # Source block lines in source order; template spelling is applied on emit.
+    block_lines = {}
+    for sec, key, indent, value, line in src:
+        if (sec, key) in blocks:
+            block_lines.setdefault((sec, key), []).append((indent, value, line))
+
+    src_single = {(sec, key): (ind, val)
+                  for sec, key, ind, val, _ in src if (sec, key) in single}
+    display = {}
+    for sec, _key, _ind, _val, line in tpl:
+        m = _PHYS_LINE_RE.match(line.rstrip("\r\n"))
+        if m and m.group(2).lower() not in display:
+            display[m.group(2).lower()] = m.group(2)
+    out = []
+    emitted_blocks = set()
+    for sec, key, indent, value, line in tpl:
+        ident = (sec, key)
+        if key and ident in blocks:
+            if ident in emitted_blocks:
+                continue
+            emitted_blocks.add(ident)
+            if ident in block_lines:
+                for ind, val, src_line in block_lines[ident]:
+                    out.append(emit(display.get(key, key), ind, val, src_line))
+            else:
+                out.append(line)
+        elif key and ident in src_single:
+            ind, val = src_single[ident]
+            out.append(emit(display.get(key, key), ind, val, line))
+        else:
+            out.append(line)
+    # Blocks present only in the source are appended after the template body.
+    for ident in sorted(set(block_lines) - emitted_blocks):
+        for ind, val, src_line in block_lines[ident]:
+            out.append(emit(display.get(ident[1], ident[1]), ind, val, src_line))
+    result = "".join(out)
+    if result == tpl_text:
+        return None
+    return result.encode("latin-1")
+
+
 def scn_to_trk(data: str, track_name: str = "") -> str:
     """Rewrite an rFactor .scn as a SimBin .trk (text level)."""
     out = []
@@ -268,7 +375,22 @@ def main(argv=None) -> int:
                          "e.g. GameData/Locations/commonmaps.mas")
     ap.add_argument("--hdv-to-hdc", metavar="GTR2_HDC",
                     help="transfer rF1 .hdv physics values into a GTR2 .hdc template")
+    ap.add_argument("--phys-to-template", metavar="GTR2_CONFIG",
+                    help="transfer .eng/.grb values (JCA-aware) into a GTR2 template")
     args = ap.parse_args(argv)
+    if args.phys_to_template:
+        source = Path(args.source)
+        template = Path(args.phys_to_template)
+        if not source.is_file() or not template.is_file():
+            ap.error("--phys-to-template requires a source config and a GTR2 template")
+        out = convert_phys_config(source.read_bytes(), template.read_bytes())
+        if out is None:
+            print("conversion failed: no shared keys or unparsable input")
+            return 1
+        target = Path(args.target) if args.target else Path("converted" + template.suffix)
+        target.write_bytes(out)
+        print(f"wrote {target} ({len(out)} bytes)")
+        return 0
     if args.hdv_to_hdc:
         source = Path(args.source)
         template = Path(args.hdv_to_hdc)
