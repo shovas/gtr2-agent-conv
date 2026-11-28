@@ -74,3 +74,21 @@ repo. Quick per-folder lookup: `docs/corpus-reference.md`.
   `ptrs_a/b` = prev/next; 4 paths (fast/wet/left/right) measured from Path0;
   CAM positions negated vs AIW coords. Turbo Basic source
   `rF_AIW_CAM_422.x` is authoritative for defaults.
+
+## External documentation consulted (2026-11-28)
+
+- `https://docs.studio-397.com/display/DG/GMT+Converter` — "Max List Verts"
+  should be 65535 with extra vertex lists beyond that; corroborates the
+  16-bit list-size interpretation in `docs/format-findings.md`. No field-level
+  f0 documentation.
+- `https://docs.studio-397.com/display/DG/3ds+Max+GMT+file+UVW+Export` —
+  exactly four UV sets (A–D) are exported, corroborating our four UV pairs in
+  64-byte GTR2 vertices. No per-triangle column documentation.
+- `https://www.sim-garage.co.uk/files/TrkMakerHelp.pdf` — track meshes carry
+  per-face materials that determine grip/collision; consistent with material
+  prefix findings. No f0/column-4 bit layout.
+- `https://bugs.winehq.org/show_bug.cgi?id=56326` — GTR2 Wine shader
+  (`HLSL_IR_LOOP`) failure and native d3dx9 workaround; evaluated locally.
+
+These are authoritative for exporter behavior and compatibility context but
+contain **no** field-level spec for GMT `f0` or RaceGMT column 4.

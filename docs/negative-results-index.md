@@ -81,6 +81,14 @@ GTTF telemetry fields, GSC region masks and opaque GMT masking, embedded physics
 fields, encrypted `.svm` setups, and HAT stream-start/framing searches. Consult
 it before designing new experiments in those areas.
 
+## External documentation survey (2026-11-28)
+
+Studio-397 GMT/UVW exporter docs and SimGarage TrkMaker docs were reviewed:
+they confirm the 65,535-vertex list limit and four exported UV sets, but give
+**no** field-level description of GMT `f0` or RaceGMT column 4. See
+`knowledge/SOURCES.md` for URLs. Do not expect these documents to resolve
+either field.
+
 ## How to use this index
 
 1. Search this file for the field or blocker you are investigating.
