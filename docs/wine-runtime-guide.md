@@ -257,6 +257,31 @@ Known remaining limits:
 - A readable UI (working renderer or native Windows) is the practical
   unblock for client-side geometry acceptance.
 
+## Online compatibility reports (evaluated)
+
+Wine bug **56326** and Proton issue **3343** report that GTR2 freezes or crashes
+when starting a race because Wine's built-in `d3dcompiler` fails with
+`E5017: ... Instruction type HLSL_IR_LOOP`. Reported workarounds:
+
+- install native `d3dx9_41.dll` **and** `d3dx9_31.dll`;
+- change `VIDEODRIVER=0` to `1` and rerun the configuration tool;
+- install `vcrun2010`/`vcredist_x86.exe`, sometimes `mfc42`, `d3dx9_31`,
+  `vcrun2003`, `vcrun2005`;
+- some setups need DXVK/D9VK and `csmt=0`.
+
+Tested here with Wine 11.21:
+
+- native `d3dx9_41.dll` alone works and removes the filter fixmes;
+- adding native `d3dx9_31.dll` with `VIDEODRIVER=1` produced a readable
+  **Video Setup** dialog (proof that Win32 UI rendering works) but crashed on
+  `OK`;
+- `VIDEODRIVER=0` with both native DLLs also crashed before the game window.
+
+So those reports do not transfer directly to this Wine build. The native
+`d3dx9_31.dll` is installed in the sandbox prefix but is **not** used via
+`WINEDLLOVERRIDES`. The in-game `CUBERealtime` UI remains blank while Win32
+dialogs render correctly — a useful boundary for future debugging.
+
 ## 8. Troubleshooting quick reference
 
 | Symptom | Cause / fix |
