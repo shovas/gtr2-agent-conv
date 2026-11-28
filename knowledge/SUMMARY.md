@@ -8,7 +8,8 @@ dedicated-server session; no converted track geometry has been loaded.*
 ## Verified capabilities
 
 - **RaceGMT:** all 643/643 meshes decode and convert to parseable GTR2 GMTs,
-  including the `0x2000403d` 88-byte-vertex variant.
+  including the `0x2000403d` 88-byte-vertex variant. `--tree` converts whole
+  directory trees; column 4 remains unresolved.
 - **HAT:** recursive node grammar decoded from GTL.exe; byte-exact round-trip
   on 129/129 decodable files; leaf triples index spatially adjacent height
   samples; validator checks framing, counts, grid, adjacency, index uniqueness;
@@ -16,7 +17,9 @@ dedicated-server session; no converted track geometry has been loaded.*
   from samples. 10 alternate-layout HATs do not parse.
 - **rF1 track conversion:** all 16 vanilla location trees convert with 0
   validator problems; archives preserve every member.
-- **Vehicle physics:** 233 shared `.hdv`/`.hdc` keys transferable; CLI exposed.
+- **Vehicle/animation:** 233 shared `.hdv`/`.hdc` keys transferable via CLI;
+  7,489 ANI bindings decode and 1,652/1,652 stock asset references resolve;
+  conversion preserves the GTL Anderstorp reference set.
 - **Runtime:** `GTR2Dedicated.exe` runs a full session under Wine and consumed
   converted TRK/AIW (`Track Length=656.6953` vs stock `3685.7964`).
 - **Testing:** quick ≤60 s, normal ≤5 min, full only on explicit request.
@@ -27,10 +30,14 @@ dedicated-server session; no converted track geometry has been loaded.*
   content — it cannot demonstrate geometry acceptance.
 - `GTR2.exe` starts with `VIDEOMODE=0`, but the in-game `CUBERealtime` UI is
   blank and no session entry was achieved. Native Win32 dialogs render fine.
-- wined3d/llvmpipe, zink, DXVK, native D3DX, input automation and config sweeps
-  were tried; a native Windows run or Vulkan-capable Wine is the unblock.
+- wined3d/llvmpipe, zink, DXVK, GE-Proton 11/8, native D3DX, input automation
+  and config sweeps were tried; a native Windows run or a Vulkan-capable Wine
+  on a newer glibc is the unblock. A local 32-bit-loader workaround (extracted
+  `libc6-i386` + `patchelf`) gets Wine 8 running but GTR2 still fails on DLL
+  imports — recorded as a to-do in `docs/wine-runtime-guide.md`.
 - Exact GMT `f0`, RaceGMT column 4, replay `small_b`, MTS 4.20 geometry, and
-  HAT non-index leaf fields remain unresolved; see `negative-results.md`.
+  HAT non-index leaf fields remain unresolved; rejected hypotheses with
+  decisive evidence are in `docs/negative-results-index.md`.
 
 ## Evidence policy
 
