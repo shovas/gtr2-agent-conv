@@ -11,6 +11,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 23:59:59 -0500 - DXVK alternative evaluated
 - Tested DXVK 3.2 with lavapipe for client D3D9: DXVK loads but cannot create a Vulkan instance because this Wine build lacks Vulkan support. DLLs removed from the sandbox prefix; documented in the Wine guide.
 
+## 2026-11-29 23:59:59 -0500 - RaceGMT tree conversion
+- Added `race_gmt.py --tree` / `convert_tree()` to convert every RaceGMT mesh in a directory tree to GTR2 layout with mirrored paths, ignoring non-mesh files. Regression test added.
+
 ## 2026-11-29 23:59:59 -0500 - RaceGMT UV equality negative
 - Column 4 does not match any vertex UV coordinate; the RaceGMT string xref in Race_Steam.exe leads to a generic section-name parser, not a triangle-record consumer.
 
