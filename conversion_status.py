@@ -42,6 +42,16 @@ FAMILIES = (
      "status": "validated", "coverage": "643/643 meshes",
      "validation": "parse + material tail", "tool": "race_gmt.py --to-gtr2",
      "gap": "column 4 unassigned; in-game acceptance"},
+    {"family": "Race 07 DLC", "source": "Race07Complete", "format": "whole track tree",
+     "status": "partial", "coverage": "12 sampled trees, 0 failed meshes",
+     "validation": "validate_output (archive/GMT/plaintext/TRK linkage)",
+     "tool": "race07_to_gtr2.py",
+     "gap": "structural only; unresolved texture refs reported per track; in-game acceptance"},
+    {"family": "Race 07 / GTL / GTR2", "source": "Race07Complete,GTLSteam,GTR2Steam",
+     "format": "engine/gearbox physics", "status": "partial",
+     "coverage": "146 JCA .eng/.grb sources decrypt; block/single-key transfer",
+     "validation": "section-aware block comparison", "tool": "text_convert.py --phys-to-template",
+     "gap": "no in-game physics validation; other physics formats unmapped"},
     {"family": "F1 2002 / F1C / NASCAR", "source": "F12002,F1C,NascarSimRacing",
      "format": "CUBE MTS 4.10 meshes", "status": "partial",
      "coverage": "389 convertible of ~1,715 with triangles",
@@ -123,6 +133,7 @@ def main(argv=None) -> int:
         print("\nPartial runtime acceptance only: converted TRK/AIW ran in a "
               "completed dedicated-server session; no converted track geometry "
               "has been loaded, so there is no game-accepted end-to-end conversion.")
+        print("No path currently reaches in-game acceptance.")
     return 0
 
 
