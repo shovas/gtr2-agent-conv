@@ -44,6 +44,31 @@ def _decrypt(data: bytes) -> bytes:
         return data
 
 
+def _active_mesh_refs(text: str) -> list[str]:
+    """MeshFile basenames from active (non-commented) CAS lines only.
+
+    Race07 `.cas` files keep disabled parts behind `//` comments; scanning raw
+    text reported them as missing dependencies (19/19 Amazon and 22/22 Mini
+    unresolved refs in the whole-game batch). Block comments are handled too.
+    """
+    refs: list[str] = []
+    in_block = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if in_block:
+            if "*/" in stripped:
+                in_block = False
+            continue
+        if stripped.startswith("//"):
+            continue
+        if stripped.startswith("/*"):
+            if "*/" not in stripped:
+                in_block = True
+            continue
+        refs.extend(re.findall(r"MeshFile\s*=\s*([\w\-.<>]+)", line, re.I))
+    return refs
+
+
 def convert_car(source: str | Path, target: str | Path,
                 asset_index=None) -> dict:
     """Convert one Race07 car directory into a GTR2 car directory."""
@@ -147,8 +172,18 @@ def convert_car(source: str | Path, target: str | Path,
             lines.insert(idx, f" MASFile={name}.gtr\r\n")
             data = "".join(lines).encode("latin-1")
             text = data.decode("latin-1")
-        for ref in re.findall(r"(?i)MeshFile\s*=\s*([\w\-.]+)", text):
+        for ref in _active_mesh_refs(text):
             if ref.lower() in archive_entries:
+                continue
+            if "<" in ref:
+                # Style selector: the engine substitutes <n> from the setup.
+                # All numbered variants are already packed from the car tree;
+                # accept only if at least one numbered variant is present.
+                stem = ref.split("<", 1)[0].lower()
+                pattern = re.compile(r"^" + re.escape(stem) + r"\d+\.gmt$")
+                if any(pattern.match(name) for name in archive_entries):
+                    continue
+                report["unresolved_cas_refs"].append(ref)
                 continue
             if corpus_index is None:
                 if asset_index is not None:

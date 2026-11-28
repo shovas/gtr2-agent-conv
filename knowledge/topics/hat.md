@@ -15,8 +15,10 @@
   more plausible producer model. Details: `docs/open-issues-research.md`.
 - **Leaf odd floats**: offsets 4/12/20 approximate the three edge-midpoint
   heights of the indexed triangle (910/1,000 within 1e-3 vs 6/1,000 control),
-  consistent with midpoint bisection; not byte-exact. Offsets 0/8/16 remain
-  unassigned and are often zero.
+  consistent with midpoint bisection; not byte-exact. They are **not** record
+  vertices (median nearest record 0.66 m away) and local quadratic surface fits
+  do not beat the endpoint average. `generate_hat_skeleton()` now emits endpoint
+  averages there. Offsets 0/8/16 remain unassigned and are often zero.
 - API: `parse_hat_node_stream`, `serialize_hat_node_stream`,
   `hat_leaf_record_indices`, `hat_transfer_heights`, `generate_hat_skeleton`,
   `nearest_sample_triangles`, `validate_hat`.

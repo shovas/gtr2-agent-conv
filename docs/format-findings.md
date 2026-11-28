@@ -1149,4 +1149,11 @@ near-random; they are not yet assigned.
 This is consistent with a bisection producer that splits triangles at edge
 midpoints and caches the new midpoint heights in the parent leaf record. It is
 evidence for the recovered bisection hierarchy, not a replacement for tracing
-the generator. Details and method: `docs/open-issues-research.md`.
+the generator. Follow-up on 3ANDERSTORP and 3Brno (250 leaves each) found the
+nearest record to an edge midpoint is ~0.66 m away (median) and only 3-8% of
+midpoints have a nearby record with a matching height, so the values are
+**not** stored as extra record-table vertices; a 20-neighbour local quadratic
+fit at the midpoint was also much worse than simple averaging (mean |error|
+0.24 vs 1.6e-4 on Anderstorp). `generate_hat_skeleton()` now writes endpoint
+averages into offsets 4/12/20 for newly generated triangles. Details and
+method: `docs/open-issues-research.md`.

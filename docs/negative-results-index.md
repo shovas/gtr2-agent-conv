@@ -64,6 +64,12 @@ validity nor byte preservation.
 - Leaf triples are decoded and spatially interpreted (see `docs/format-findings.md`).
 - Extra fields are **not** triangle height-plane coefficients: all correlations
   with fitted `(a,b,c)` below |r|=0.24 on 2,000 leaves.
+- Cached midpoint heights are **not** record-table subdivision vertices: median
+  nearest-record distance 0.66 m; only 3-8% of midpoints have a record within
+  0.05 m with the cached height (3ANDERSTORP, 3Brno, 250 leaves each).
+- A 20-neighbour local quadratic surface fit at the midpoint did not beat the
+  endpoint average (Anderstorp mean |error| 0.241 vs 0.000157), so no
+  independently fitted terrain value was recovered at that precision.
 - **Reconsider when:** terrain-height/collision query code is traced in GTR2/GTL.
 - Practical generation uses `generate_hat_skeleton()` with locally faithful
   neighbor triangles; structurally valid but not semantically complete.

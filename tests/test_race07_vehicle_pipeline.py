@@ -52,6 +52,47 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertIn("body.gmt", names)
             self.assertIn("body.dds", names)
 
+    def test_commented_meshfile_lines_are_not_dependencies(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            src = Path(td) / "source" / "TinyCar"
+            src.mkdir(parents=True)
+            (src / "body.gmt").write_bytes(template)
+            (src / "TinyCar.cas").write_bytes(
+                b" SearchPath=<TEAMDIR>\r\n"
+                b"// MeshFile=DISABLED_WING.gmt\r\n"
+                b"/* MeshFile=DISABLED_OLD.gmt */\r\n"
+                b"  MeshFile=body.gmt\r\n")
+            report = pipeline.convert_car(src, Path(td) / "converted")
+            self.assertEqual(report["unresolved_cas_refs"], [])
+            names = {e.name.lower() for e in mas_tool.read_archive(
+                Path(td) / "converted" / "TinyCar.gtr")[1]}
+            self.assertIn("body.gmt", names)
+            self.assertNotIn("disabled_wing.gmt", names)
+
+    def test_style_token_meshref_accepts_numbered_variants(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            src = Path(td) / "source" / "TinyCar"
+            src.mkdir(parents=True)
+            for n in (1, 2):
+                (src / f"WHEEL_STYLE{n}.gmt").write_bytes(template)
+            (src / "TinyCar.cas").write_bytes(
+                b" SearchPath=<TEAMDIR>\r\n"
+                b"  MeshFile=WHEEL_STYLE<1>.gmt\r\n")
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            self.assertEqual(report["unresolved_cas_refs"], [])
+            names = {e.name.lower() for e in mas_tool.read_archive(
+                dst / "TinyCar.gtr")[1]}
+            self.assertTrue({"wheel_style1.gmt", "wheel_style2.gmt"} <= names)
+
     def test_corpus_fallback_decrypts_shared_mesh(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         import jca_crypt

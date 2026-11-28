@@ -1,3 +1,27 @@
+## HAT midpoint caches are not record vertices (2026-11-28)
+
+Follow-up to the edge-midpoint association (910/1,000 leaves within 1e-3).
+Seeded 250-leaf samples of `3ANDERSTORP.hat` and `3Brno.hat` tested whether the
+cached floats at leaf offsets 4/12/20 are heights of **new subdivision records**
+inserted into the 16-byte sample table:
+
+- nearest record to each edge midpoint is 0.66 m away (median; p90 1.49 m);
+- only 3.1-8.0% of midpoints have a record within 0.05 m whose height matches
+  the cached value within 1e-5..1e-3 — chance level, not inserted vertices;
+- absolute residuals vs the endpoint-height mean have medians 9.4e-5
+  (Anderstorp) and 1.6e-5 (Brno), p99 0.014 / 0.040;
+- residual vs the third vertex's height deviation has inconsistent sign
+  (r=-0.29 Anderstorp, r=+0.56 Brno), so it is not a simple plane correction;
+- a 20-neighbour local quadratic height surface fitted at the midpoint was far
+  from the cached value (mean |error| 0.241 Anderstorp, 0.0115 Brno) while the
+  endpoint mean was 1.6e-4 / 6.7e-5 — no independent surface sample recovered.
+
+Conclusion: the cached values are essentially endpoint averages with small
+track-dependent deviations, not addresses or copies of record entries. Treat
+them as a producer cache whose exact computation remains unresolved; generating
+them as endpoint averages is sufficient for structural HAT synthesis. Do not
+retry "midpoint is a table record" without producer code.
+
 ## HAT node-tree grammar — RESOLVED (2026-11-27)
 
 The earlier blocker is closed. Reading GTL.exe `0x451080` past the control-byte

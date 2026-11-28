@@ -1429,6 +1429,49 @@ class MediaToolTest(unittest.TestCase):
                                    + parsed["offset"]:])
         self.assertEqual(mt.validate_hat(generated), [])
 
+    def test_hat_leaf_midpoint_heights(self):
+        """Generated midpoint fields match endpoint means; real leaves agree."""
+        import gzip_simbin_tool as gz
+        import math
+        import random
+        import struct
+
+        import media_tool as mt
+
+        path = (ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+                / "3ANDERSTORP.hat")
+        if not path.is_file():
+            self.skipTest("GTR2 HAT corpus not present")
+        template = gz.decompress(str(path))
+        samples = [(i * 1.0, math.sin(i * 0.5) * 2.0, math.cos(i * 0.5) * 3.0)
+                   for i in range(64)]
+        triples = mt.nearest_sample_triangles(samples)
+        generated = mt.generate_hat_skeleton(template, samples, triangles=triples)
+        parsed = mt.parse_hat_node_stream(generated)
+        pairs = ((0, 1), (1, 2), (2, 0))
+        for node, tri in zip(parsed["nodes"], triples):
+            heights = [samples[i][1] for i in tri]
+            for edge, (a, b) in enumerate(pairs):
+                cached = struct.unpack_from("<f", node, 4 + 8 * edge)[0]
+                self.assertAlmostEqual(cached, (heights[a] + heights[b]) / 2.0,
+                                       places=6)
+
+        real = mt.parse_hat_node_stream(template)
+        body = template[template.find(b"generated\x00") + 10:]
+        count = real["counts"][2]
+        heights = [struct.unpack_from("<f", body, 48 + 16 * k + 8)[0]
+                   for k in range(count)]
+        leaves = list(zip(real["nodes"], mt.hat_leaf_record_indices(real)))
+        sample = random.Random(2026).sample(leaves, 200)
+        good = 0
+        for node, tri in sample:
+            h = [heights[i] for i in tri]
+            if all(abs(struct.unpack_from("<f", node, 4 + 8 * e)[0]
+                       - (h[a] + h[b]) / 2.0) < 1e-3
+                   for e, (a, b) in enumerate(pairs)):
+                good += 1
+        self.assertGreaterEqual(good, 180)
+
     def test_validate_hat_detects_repeated_leaf_indices(self):
         """Leaf triples with repeated indices are rejected."""
         import gzip_simbin_tool as gz

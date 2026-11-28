@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 16:13:45 -0500 - CAS dependency false positives removed
+- Vehicle conversion now ignores commented-out `MeshFile=` lines and understands style selectors such as `WHEEL_STYLE<1>.gmt` (satisfied by the numbered variants already in the archive). In a six-item whole-game batch this removes all 19 Amazon and 22 Mini false missing-mesh reports and the eight F3000 style-token reports; genuinely absent meshes remain reported.
+
+## 2026-11-28 16:10:00 -0500 - Generated HATs carry midpoint heights
+- `generate_hat_skeleton()` now writes the three cached edge-midpoint heights (leaf offsets 4/12/20) from the endpoint heights of each supplied triangle instead of copying them from the template. Corpus evidence: the cached floats match endpoint averages within 1e-3 on 92-94% of sampled real leaves; they are not stored as extra record-table vertices. Added a regression for generated and real HATs.
+
+## 2026-11-28 16:03:18 -0500 - Reliable whole-game conversion cache
+- The resumable Race07 driver now invalidates cached items when converter code, shared assets or GTR2 templates change (hash of the local import closure plus corpus file stamps), uses path-aware source stamps instead of a collision-prone size/mtime sum, and reports per-dimension coverage for tracks, cars, meshes, textures, materials, animations, physics and dependencies.
+
 ## 2026-11-28 13:40:00 -0500 - Physics checks in conversion reports
 - Vehicle conversion reports now include an independent physics analysis, and the whole-game report groups physics warnings across all converted cars. Converted Amazon reports 200.6 hp derived with no warnings.
 
