@@ -152,7 +152,7 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             src = root / "VariantCar"
             src.mkdir(parents=True)
             (src / "VariantCar.cas").write_bytes(
-                b" SearchPath=GAMEDATA\\Teams\\WantedTeam\\\r\n"
+                b" SearchPath=<VEHDIR>WantedTeam\\\r\n"
                 b"  MeshFile=SHARED_BODY.gmt\r\n")
             wanted = root / "WantedTeam"
             wanted.mkdir()

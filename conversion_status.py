@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import Counter
 from pathlib import Path
 
 # Status values: "validated" = full offline validation passes on sampled data;
@@ -17,7 +18,7 @@ from pathlib import Path
 # "read-only" = decoded/inspected but no converter; "blocked" = no path.
 FAMILIES = (
     {"family": "Race 07", "source": "Race07Complete", "format": "whole-game driver",
-     "status": "partial", "coverage": "100 items discovered; bounded runs verified",
+     "status": "partial", "coverage": "24 diverse items converted, 0 failures; 100 discovered",
      "validation": "manifest + per-item validate_output", "tool": "race07_whole_game.py",
      "gap": "full run not performed; structural only; in-game acceptance"},
     {"family": "rFactor 1", "source": "RF1Vanilla", "format": "GMT meshes",
@@ -52,10 +53,10 @@ FAMILIES = (
      "tool": "race07_to_gtr2.py",
      "gap": "structural only; unresolved texture refs reported per track; in-game acceptance"},
     {"family": "Race 07 DLC", "source": "Race07Complete", "format": "car tree",
-     "status": "partial", "coverage": "Amazon: 66 meshes, 5 car stubs, 0 failures",
+     "status": "partial", "coverage": "13 cars converted, 0 validation failures",
      "validation": "validate_output (archive/GMT/keys/CAS linkage)",
      "tool": "race07_vehicle_to_gtr2.py",
-     "gap": "20 absent mesh refs; structural only; in-game acceptance"},
+     "gap": "genuinely ambiguous refs reported; structural only; in-game acceptance"},
     {"family": "Race 07 / GTL / GTR2", "source": "Race07Complete,GTLSteam,GTR2Steam",
      "format": "engine/gearbox physics", "status": "partial",
      "coverage": "146 JCA .eng/.grb sources decrypt; block/single-key transfer",
@@ -96,6 +97,33 @@ BLOCKERS = (
 )
 
 
+def whole_game_summary(directory: str | Path) -> dict:
+    """Aggregate per-dimension coverage from a whole-game driver manifest."""
+    manifest_path = Path(directory) / "manifest.json"
+    if not manifest_path.is_file():
+        return {"error": f"no manifest at {manifest_path}"}
+    try:
+        manifest = json.loads(manifest_path.read_text())
+    except (OSError, ValueError) as exc:
+        return {"error": f"unreadable manifest: {exc}"}
+    coverage: Counter = Counter()
+    for entry in manifest.values():
+        for key, value in (entry.get("coverage") or {}).items():
+            if isinstance(value, (int, float)):
+                coverage[key] += value
+    versions = {str(entry.get("version", ""))[:16] for entry in manifest.values()}
+    return {
+        "directory": str(directory),
+        "items": len(manifest),
+        "tracks": sum(k.startswith("track:") for k in manifest),
+        "cars": sum(k.startswith("car:") for k in manifest),
+        "valid": sum(entry.get("ok") is True for entry in manifest.values()),
+        "errors": sum("error" in entry for entry in manifest.values()),
+        "distinct_pipeline_versions": len(versions - {""}),
+        "coverage": dict(sorted(coverage.items())),
+    }
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--json", action="store_true", help="emit JSON")
@@ -105,6 +133,8 @@ def main(argv=None) -> int:
                     help="expected .trk basename for --runtime-results")
     ap.add_argument("--expect-length", type=float, metavar="METRES",
                     help="expected track length for --runtime-results")
+    ap.add_argument("--whole-game", metavar="DIR",
+                    help="whole-game output dir; report manifest coverage")
     args = ap.parse_args(argv)
     if args.runtime_results:
         from runtime_sandbox import parse_session_results, acceptance_report
@@ -121,11 +151,15 @@ def main(argv=None) -> int:
             print(f"Length matches:   {verdict['length_matches']}")
             print("Accepted: " + ("yes" if verdict["accepted"] else "no"))
         return 0
+    whole_game = (whole_game_summary(args.whole_game)
+                  if args.whole_game else None)
     report = {"families": list(FAMILIES), "blockers": list(BLOCKERS),
               "legend": {"validated": "offline validation passes on sampled data",
                          "partial": "bounded conversion path exists",
                          "read-only": "decoded but no converter",
                          "blocked": "no path without new evidence"}}
+    if whole_game is not None:
+        report["whole_game"] = whole_game
     if args.json:
         print(json.dumps(report, indent=2))
     else:
@@ -139,6 +173,19 @@ def main(argv=None) -> int:
         print("\nOpen blockers:")
         for blocker in BLOCKERS:
             print(f"  [{blocker['state']:7s}] {blocker['issue']}: {blocker['detail']}")
+        if whole_game is not None:
+            print("\nWhole-game Race07 conversion:")
+            if "error" in whole_game:
+                print("  " + whole_game["error"])
+            else:
+                print(f"  items: {whole_game['items']} "
+                      f"(tracks {whole_game['tracks']}, cars {whole_game['cars']}), "
+                      f"valid {whole_game['valid']}, errors {whole_game['errors']}, "
+                      f"pipeline versions {whole_game['distinct_pipeline_versions']}")
+                coverage_text = ", ".join(
+                    f"{key}={value}" for key, value in
+                    whole_game["coverage"].items()) or "none"
+                print("  coverage: " + coverage_text)
         print("\nPartial runtime acceptance only: converted TRK/AIW ran in a "
               "completed dedicated-server session; no converted track geometry "
               "has been loaded, so there is no game-accepted end-to-end conversion.")

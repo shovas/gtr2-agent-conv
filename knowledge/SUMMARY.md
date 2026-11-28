@@ -28,9 +28,10 @@ dedicated-server session; no converted track geometry has been loaded.*
   into `.cas`. Verified on Amazon, Charger, F3000 and WTCC_2006; structural only.
 - **Whole-game driver:** `race07_whole_game.py` converts all 100 Race07
   locations/teams incrementally with a manifest and a shared content-addressed
-  asset index (`corpus_assets.py`). Bounded runs verified: three diverse
-  batches total 20 items (6 + 8 + 6), with all structural defects found in
-  them now fixed; CAS search paths and shared tire files are resolved.
+  asset index (`corpus_assets.py`). Bounded runs verified: four diverse
+  batches total 24 items (6 + 8 + 6 + 4), all structurally valid after fixes;
+  CAS search paths, style variants and shared tire files are resolved, and
+  per-dimension coverage is available via `conversion_status.py --whole-game`.
   Full run not yet performed.
 - **Vehicle/animation:** 233 shared `.hdv`/`.hdc` keys transferable via CLI;
   `.eng`/`.grb` torque curves and gear tables transfer into GTR2 templates

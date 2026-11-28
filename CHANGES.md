@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 17:06:25 -0500 - Whole-game coverage in the status dashboard
+- `conversion_status.py --whole-game DIR` summarises a driver manifest by items, tracks/cars, validity and per-dimension coverage (meshes, textures, materials, animations, physics, dependencies). Joined `<VEHDIR>WTCC_2007\...` search-path tokens are now parsed, recovering 75 shared meshes for the BMW 320si 2008 variant car.
+
 ## 2026-11-28 17:05:00 -0500 - CAS search paths and shared tire files
 - Vehicle conversion now honours `.cas` `SearchPath` declarations (in order, case-insensitive) before corpus fallback, recovering 83/73 shared meshes for the Chevrolet Lacetti/SEAT Leon 2008 variant cars that previously reported them as ambiguous or missing. `.hdc` `TireBrand` values that resolve to a unique shared `.tyr` are copied in, restoring tire-radius physics checks for five teams that ship no local tire file.
 

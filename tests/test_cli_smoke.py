@@ -98,6 +98,36 @@ class CliSmokeTest(unittest.TestCase):
         self.assertGreaterEqual(len(report["families"]), 9)
         self.assertGreaterEqual(len(report["blockers"]), 6)
 
+    def test_conversion_status_whole_game_option(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from pathlib import Path
+
+        sys.path.insert(0, str(ROOT))
+        import conversion_status
+
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            (Path(td) / "manifest.json").write_text(json.dumps({
+                "track:A": {"ok": True, "version": "abc123",
+                            "coverage": {"meshes": 10, "unresolved": 1}},
+                "car:B": {"ok": True, "version": "abc123",
+                          "coverage": {"meshes": 20, "physics_checked": 1}},
+            }))
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.assertEqual(conversion_status.main(["--whole-game", td]), 0)
+            self.assertIn("tracks 1, cars 1", buf.getvalue())
+            self.assertIn("meshes=30", buf.getvalue())
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                self.assertEqual(conversion_status.main(
+                    ["--json", "--whole-game", td]), 0)
+            summary = json.loads(buf.getvalue())["whole_game"]
+            self.assertEqual(summary["valid"], 2)
+            self.assertEqual(summary["distinct_pipeline_versions"], 1)
+
     def test_all_tools_respond_to_help(self):
         for name in TOOLS:
             with self.subTest(tool=name):

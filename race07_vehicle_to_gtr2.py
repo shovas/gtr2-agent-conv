@@ -59,16 +59,24 @@ def _cas_search_dirs(src: Path, text: str) -> list[Path]:
         parts = [p for p in raw.strip().replace("\\", "/").split("/") if p]
         if not parts:
             continue
-        root = parts[0].upper()
-        if root == "<TEAMDIR>":
-            cur, parts = src, parts[1:]
-        elif root == "<VEHDIR>":
-            cur, parts = src.parent, parts[1:]
-        elif root == "GAMEDATA":
-            cur, parts = game_data, parts[1:]
-        else:
+        first = parts[0]
+        upper = first.upper()
+        cur = None
+        for token, base in (("<TEAMDIR>", src), ("<VEHDIR>", src.parent),
+                            ("GAMEDATA", game_data)):
+            if upper.startswith(token):
+                cur = base
+                remainder = first[len(token):].strip("/\\")
+                parts = ([remainder] if remainder else []) + parts[1:]
+                break
+        if cur is None:
             continue
         for part in parts:
+            if part in (".", ""):
+                continue
+            if part == "..":
+                cur = cur.parent
+                continue
             try:
                 matches = [x for x in cur.iterdir()
                            if x.name.lower() == part.lower()]

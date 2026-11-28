@@ -1148,7 +1148,10 @@ Start there when opening a new format; this section keeps the short rules.
   teams ship fewer than 20 local meshes but declare such paths (Zonda GT,
   SEAT/Chevrolet 2008, BMW 320si 2008, Honda Accord 2008); a corpus-wide
   unique-hash rule alone mislabels their basenames as ambiguous because
-  several seasons ship different payloads under the same name.
+  several seasons ship different payloads under the same name. Content-hash
+  ancestry corroborates the declared path for SEAT 2008 (26 byte-identical
+  shared files with `WTCC_2007` vs 21 with `WTCC_2006`); Chevrolet 2008 shares
+  none, so the explicit declaration is the only reliable evidence there.
 - **`.hdc` `TireBrand` names a shared `.tyr` basename** (e.g.
   `TireBrand=2008_Yokohama_FWD` → `2008_Yokohama_FWD.tyr`). Sixteen teams ship
   no local `.tyr`; five of them name one with a unique corpus payload.
