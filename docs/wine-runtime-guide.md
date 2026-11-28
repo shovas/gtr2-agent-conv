@@ -340,6 +340,12 @@ Facts established:
   but GTR2.exe still fails to import `d3dx9_41.dll`, `d3d9.dll`,
   `d3dcompiler_47.dll`, `wined3d.dll` and `libvkd3d-1.dll` from the prefix.
 
+A follow-up attempt copied Wine's 32-bit builtin DLLs into the patched
+prefix's `syswow64` alongside the native Microsoft D3DX/DXVK DLLs. GTR2.exe
+still failed on the same import chain (`libvkd3d-1.dll` → `wined3d.dll` →
+`d3dcompiler_47.dll` → `d3dx9_41.dll` → `d3d9.dll`), so the patched-Wine route
+is not resolved.
+
 **Next steps when resumed:** populate the patched prefix's `syswow64` with
 Wine's builtin 32-bit DLLs *and* the native Microsoft D3DX DLLs, or run Proton
 through its own launcher (`proton script`) which sets these up; retry DXVK +
