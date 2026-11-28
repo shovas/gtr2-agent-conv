@@ -322,6 +322,33 @@ known route to client-side geometry acceptance.**
 - Therefore the custom Wine 11.21 WoW64 build remains the only usable runtime
   here; it is the one used for all results in this guide.
 
+## To-do: 32-bit loader / Proton path (2026-11-28)
+
+**Question:** can GE-Proton 8 (or another Vulkan-capable Wine) actually run
+32-bit GTR2.exe here? Current status: **partially solved, not working**.
+
+Facts established:
+- Host glibc 2.34; no `/lib/ld-linux.so.2`; `sudo -n` requires a password.
+- GE-Proton 11 needs GLIBC_2.38 → unusable.
+- GE-Proton 8's `wine64` works, but its 32-bit `wine` needs a loader.
+- **Local workaround exists:** download `libc6-i386` (Ubuntu 22.04, 2.35)
+  into `/tmp`, extract with `ar x` + `tar xf data.tar.*` (`dpkg-deb` is not
+  installed), then `patchelf --set-interpreter ... --set-rpath ...` on the
+  Proton 32-bit `wine` binary. With `LD_LIBRARY_PATH=<extracted>/lib32`,
+  `wine --version` reports `wine-8.0 (Staging)`.
+- With that patched binary, `wineboot.exe -i` creates a usable 32-bit prefix,
+  but GTR2.exe still fails to import `d3dx9_41.dll`, `d3d9.dll`,
+  `d3dcompiler_47.dll`, `wined3d.dll` and `libvkd3d-1.dll` from the prefix.
+
+**Next steps when resumed:** populate the patched prefix's `syswow64` with
+Wine's builtin 32-bit DLLs *and* the native Microsoft D3DX DLLs, or run Proton
+through its own launcher (`proton script`) which sets these up; retry DXVK +
+lavapipe and check whether the in-game `CUBERealtime` UI becomes readable.
+
+If a system-level `glibc-i386` install becomes possible (user action), the
+patchelf workaround is unnecessary. The existing Wine 11.21 WoW64 build
+remains the only fully working runtime in the meantime.
+
 ## 8. Troubleshooting quick reference
 
 | Symptom | Cause / fix |
