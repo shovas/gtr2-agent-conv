@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 12:15:00 -0500 - Vehicle sampling fixes
+- Sampled four diverse Race07 cars: MoTeC_ADL2, Charger, F3000 and WTCC_2006 (1,435 JCA files, 736 meshes) all convert with 0 failed meshes and structurally valid output after two fixes. Corpus-fallback meshes are now decrypted before archiving (a JCA-wrapped `CHEVROLET_LACETTI_HEADLIGHT_RF.gmt` had leaked raw), conflicting duplicate basenames are reported instead of raising, and archive member case is preserved. Added a synthetic encrypted-fallback regression.
+
 ## 2026-11-28 12:00:00 -0500 - Race07 vehicle-tree conversion
 - Added `race07_vehicle_to_gtr2.py`: decrypts a Race07 car tree, expands `.car` stub `include=` directives into standalone files, applies GTR2 config rewrites while adding only genuinely absent template keys (so Race07's own driver positions, steering axis and aerodynamic values are preserved), packages meshes/textures into a type-0 `.gtr`, and inserts the `MASFile=` reference into `.cas`. A conservative corpus fallback recovers four uniquely-identifiable shared driver meshes. Verified on Amazon (66 meshes, 5 car stubs, 0 failures, 20 genuinely absent mesh refs reported) with structural validator and quick-tier regressions. Not in-game validated.
 

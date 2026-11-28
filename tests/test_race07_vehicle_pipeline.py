@@ -52,6 +52,32 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertIn("body.gmt", names)
             self.assertIn("body.dds", names)
 
+    def test_corpus_fallback_decrypts_shared_mesh(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        import jca_crypt
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            root = Path(td) / "Teams"
+            src = root / "TinyCar"
+            src.mkdir(parents=True)
+            (src / "TinyCar.cas").write_bytes(
+                b" SearchPath=<TEAMDIR>\r\n"
+                b"Instance=SLOT<ID>\r\n{\r\n  MeshFile=SHARED.gmt\r\n}\r\n")
+            other = root / "Other"
+            other.mkdir()
+            (other / "SHARED.gmt").write_bytes(jca_crypt.encrypt_bytes(template))
+
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            self.assertEqual(report["resolved_corpus"][0]["ref"], "SHARED.gmt")
+            entries = mas_tool.read_archive(dst / "TinyCar.gtr")[1]
+            shared = next(e for e in entries if e.name == "SHARED.gmt")
+            self.assertNotEqual(shared.data[:4], b"\x0f\xb1\xff\xff")
+            self.assertEqual(shared.data[8:24].hex(),
+                             "c8cfd2d8ced8e6c3d6ded8bebba7bf90")
+
     def test_preserves_real_car_values(self):
         """Template keys are added only when absent, never overwrite source."""
         import gtl_to_gtr2 as gtl

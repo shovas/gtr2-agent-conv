@@ -54,9 +54,10 @@ def convert_car(source: str | Path, target: str | Path) -> dict:
     dst.mkdir(parents=True, exist_ok=True)
     report = {"car": name, "meshes": 0, "failed_meshes": [],
               "archive_members": 0, "car_stubs": 0, "adapted": {},
-              "resolved_corpus": [], "unresolved_cas_refs": []}
+              "resolved_corpus": [], "unresolved_cas_refs": [],
+              "conflicting_duplicates": []}
 
-    archive_entries: dict[str, bytes] = {}
+    archive_entries: dict[str, tuple[str, bytes]] = {}
     configs: dict[Path, bytes] = {}
     for path in sorted(src.rglob("*")):
         if not path.is_file():
@@ -70,9 +71,9 @@ def convert_car(source: str | Path, target: str | Path) -> dict:
                 report["failed_meshes"].append(str(path))
                 continue
             report["meshes"] += 1
-            _add_archive(archive_entries, path.name, data)
+            _add_archive(archive_entries, path.name, data, report)
         elif suffix in _IMAGE_EXT:
-            _add_archive(archive_entries, path.name, data)
+            _add_archive(archive_entries, path.name, data, report)
         else:
             configs[path.relative_to(src)] = data
 
@@ -146,10 +147,11 @@ def convert_car(source: str | Path, target: str | Path) -> dict:
             candidates = corpus_index.get(ref.lower(), [])
             by_hash = {}
             for path in candidates:
-                by_hash.setdefault(hashlib.sha256(path.read_bytes()).digest(), path)
+                payload = _decrypt(path.read_bytes())
+                by_hash.setdefault(hashlib.sha256(payload).digest(), (path, payload))
             if len(by_hash) == 1:
-                path = next(iter(by_hash.values()))
-                _add_archive(archive_entries, ref, path.read_bytes())
+                path, payload = next(iter(by_hash.values()))
+                _add_archive(archive_entries, ref, payload, report)
                 report["resolved_corpus"].append({"ref": ref, "source": str(path)})
             else:
                 report["unresolved_cas_refs"].append(ref)
@@ -157,7 +159,7 @@ def convert_car(source: str | Path, target: str | Path) -> dict:
 
     # Rewrite the archive after corpus fallbacks were added.
     entries = [mas_tool.Entry(name=n, offset=0, size=len(d), zsize=0, data=d)
-               for n, d in archive_entries.items()]
+               for n, d in archive_entries.values()]
     mas_tool.write_archive(archive, entries, mas_type=0)
     report["archive_members"] = len(entries)
     return report
@@ -190,13 +192,15 @@ def _adapt_config(name: str, data: bytes, template: bytes | None) -> tuple[bytes
     return out, change
 
 
-def _add_archive(entries: dict[str, bytes], name: str, data: bytes) -> None:
+def _add_archive(entries: dict[str, tuple[str, bytes]], name: str, data: bytes,
+                 report: dict | None = None) -> None:
     key = name.lower()
     if key in entries:
-        if hashlib.sha256(entries[key]).digest() != hashlib.sha256(data).digest():
-            raise ValueError(f"conflicting duplicate basename: {name}")
+        if hashlib.sha256(entries[key][1]).digest() != hashlib.sha256(data).digest():
+            if report is not None:
+                report["conflicting_duplicates"].append(name)
         return
-    entries[key] = data
+    entries[key] = (name, data)
 
 
 def _write(path: Path, data: bytes) -> None:
