@@ -67,8 +67,8 @@ def convert_track(source: str | Path, target: str | Path,
     dst.mkdir(parents=True, exist_ok=True)
     report = {"track": name, "meshes": 0, "converted_racegmt": 0,
               "failed_meshes": [], "archive_members": 0,
-              "resolved_shared": [], "unresolved_refs": [],
-              "duplicate_bytes": 0}
+              "resolved_shared": [], "resolved_corpus": [],
+              "unresolved_refs": [], "duplicate_bytes": 0}
 
     if template is None:
         template = _find_gtr2_gmt_template()
@@ -118,16 +118,34 @@ def convert_track(source: str | Path, target: str | Path,
 
     # Resolve texture references that were not shipped inside the track folder
     # against the TRK's SearchPath directories, in declaration order.
+    corpus_index = None
     for ref in sorted(texture_refs):
         if ref in files:
             continue
         hit = shared_index.get(ref)
+        origin = "shared"
         if hit is None:
-            report["unresolved_refs"].append(ref)
-            continue
+            # DLC tracks sometimes reference textures shipped in other tracks'
+            # folders. Accept only a basename with one distinct content hash.
+            if corpus_index is None:
+                corpus_index = _index_corpus_images(src)
+            candidates = corpus_index.get(ref, [])
+            if not candidates:
+                report["unresolved_refs"].append(ref)
+                continue
+            by_hash = {}
+            for path in candidates:
+                digest = hashlib.sha256(path.read_bytes()).digest()
+                by_hash.setdefault(digest, path)
+            if len(by_hash) != 1:
+                report["unresolved_refs"].append(ref)
+                continue
+            hit = next(iter(by_hash.values()))
+            origin = "corpus"
         data = hit.read_bytes()
         add_file(hit, data)
-        report["resolved_shared"].append({"ref": ref, "source": str(hit)})
+        (report["resolved_shared"] if origin == "shared"
+         else report["resolved_corpus"]).append({"ref": ref, "source": str(hit)})
 
     entries = [mas_tool.Entry(name=n, offset=0, size=len(d), zsize=0, data=d)
                for n, d in files.values()]
@@ -196,6 +214,16 @@ def _index_image_files(dirs: list[Path]) -> dict[str, Path]:
         for path in d.rglob("*"):
             if path.is_file() and path.suffix.lower() in _IMAGE_EXT:
                 index.setdefault(path.name.lower(), path)
+    return index
+
+
+def _index_corpus_images(src: Path) -> dict[str, list[Path]]:
+    """Index image basenames across all Race07 locations (fallback resolver)."""
+    root = src.parent.parent
+    index: dict[str, list[Path]] = {}
+    for path in root.rglob("*"):
+        if path.is_file() and path.suffix.lower() in _IMAGE_EXT:
+            index.setdefault(path.name.lower(), []).append(path)
     return index
 
 

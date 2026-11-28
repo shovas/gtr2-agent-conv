@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 11:05:00 -0500 - Corpus-wide texture fallback and track sampling
+- `race07_to_gtr2.py` now resolves texture references that remain after the TRK SearchPaths against all Race07 location folders, accepting a basename only when every copy has identical bytes (recovers 4 Chayka textures; ambiguous `01.dds` and 9 genuinely absent names stay reported). Sampled 8 additional tracks: all 8 produced structurally valid trees with 0 failed meshes; Zolder09 and MidOhio contributed 110 and 288 additional RaceGMT conversions. Normal-tier regression added.
+
 ## 2026-11-28 10:45:00 -0500 - Physics config value transfer
 - `text_convert.convert_phys_config()` transfers values from `.eng`/`.grb` configs into a GTR2 template: single-occurrence keys are value-replaced while repeated keys (`RPMTorque` curves, per-section `ratio`/`bevel` gear tables) are block-replaced with the source's full set of lines. JCA-wrapped sources (146 Race07 `.eng`/`.grb` files) are decrypted transparently; template-only keys, comments, sections and line endings are preserved. CLI: `--phys-to-template`. Real-corpus and synthetic tests added.
 

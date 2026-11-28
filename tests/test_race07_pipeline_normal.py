@@ -41,6 +41,15 @@ class Race07PipelineNormalTest(unittest.TestCase):
             p = next(outdir.glob("*"+ext))
             self.assertNotEqual(p.read_bytes()[:4], b"\x0f\xb1\xff\xff", p.name)
 
+    def test_shared_corpus_fallback(self):
+        """Uniquely-identifiable textures from other DLC tracks are recovered."""
+        outdir, report = self._convert("Chayka")
+        sources = {item["ref"] for item in report["resolved_corpus"]}
+        self.assertIn("build_05_wall.dds", sources)
+        self.assertNotIn("01.dds", sources)  # ambiguous basename stays unresolved
+        result = pipeline.validate_output(outdir)
+        self.assertTrue(result["ok"], result["errors"])
+
     def test_marrakech_racegmt_conversion(self):
         """DLC RaceGMT meshes are converted and shared refs resolved."""
         outdir, report = self._convert("Marrakech")
