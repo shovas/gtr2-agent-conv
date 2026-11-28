@@ -293,6 +293,20 @@ So those reports do not transfer directly to this Wine build. The native
 `WINEDLLOVERRIDES`. The in-game `CUBERealtime` UI remains blank while Win32
 dialogs render correctly — a useful boundary for future debugging.
 
+## DXVK alternative — tested, unavailable here
+
+DXVK 3.2 (`d3d9.dll` via Vulkan) was downloaded and installed into the sandbox
+prefix with `WINEDLLOVERRIDES='d3d9=n,dxgi=n'` and lavapipe selected via
+`VK_ICD_FILENAMES`. DXVK loads (`DXVK: v3.2`) but fails with:
+
+```
+err:vulkan:init_vulkan Failed to load Wine graphics driver supporting Vulkan
+DxvkInstance::createInstance: Failed to create Vulkan instance
+```
+
+This Wine build has no Vulkan support, so DXVK cannot be used here. The DXVK
+DLLs were removed from the prefix afterwards.
+
 ## 8. Troubleshooting quick reference
 
 | Symptom | Cause / fix |

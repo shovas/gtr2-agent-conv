@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 23:59:59 -0500 - All 16 rF1 tracks validate
 - Audited every rF1 vanilla location tree: all 16 convert with 0 GTR2 validator problems. Expanded the full-tier regression test from 6 to 16 tracks and updated docs/dashboard claims.
 
+## 2026-11-29 23:59:59 -0500 - DXVK alternative evaluated
+- Tested DXVK 3.2 with lavapipe for client D3D9: DXVK loads but cannot create a Vulkan instance because this Wine build lacks Vulkan support. DLLs removed from the sandbox prefix; documented in the Wine guide.
+
 ## 2026-11-29 23:59:59 -0500 - Runtime troubleshooting note
 - Documented that GTR2's Video Setup dialog/config sweeps can rewrite `VIDEOMODE` back to a crashing value; re-check it before diagnosing client failures.
 
