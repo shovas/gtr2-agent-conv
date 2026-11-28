@@ -165,6 +165,11 @@ def convert_car(source: str | Path, target: str | Path,
                for n, d in archive_entries.values()]
     mas_tool.write_archive(archive, entries, mas_type=0)
     report["archive_members"] = len(entries)
+    try:
+        from vehicle_physics_checks import analyze
+        report["physics"] = analyze(dst)
+    except Exception as exc:
+        report["physics"] = {"error": repr(exc)}
     return report
 
 

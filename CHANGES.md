@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 13:40:00 -0500 - Physics checks in conversion reports
+- Vehicle conversion reports now include an independent physics analysis, and the whole-game report groups physics warnings across all converted cars. Converted Amazon reports 200.6 hp derived with no warnings.
+
 ## 2026-11-28 13:25:00 -0500 - Independent physics validation
 - Added `vehicle_physics_checks.py`: derives peak power from the torque curve, gear ratios and final drive from `.grb` (handling selectable ratio tables and bevel entries), theoretical speed by gear, traction-limited first-gear acceleration, suspension frequency and brake deceleration, then cross-checks derived power against the declared `Horsepower`. Converted Amazon derives 200.6 hp vs 200 declared (0.3% error), 224.6 km/h top gear and no warnings; torque curve and gear ratios are verified preserved. CLI: `vehicle_physics_checks.py <tree> [--compare SOURCE]`. Quick-tier tests added.
 

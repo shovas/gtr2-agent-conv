@@ -134,6 +134,11 @@ def convert_game(game_data: str | Path, target: str | Path,
         for ref in report.get("unresolved_refs", []) or report.get("unresolved_cas_refs", []):
             unresolved[ref] += 1
     summary["unresolved_refs"] = dict(unresolved.most_common())
+    physics_warnings = Counter()
+    for result in results:
+        for warning in result.get("report", {}).get("physics", {}).get("warnings", []):
+            physics_warnings[warning] += 1
+    summary["physics_warnings"] = dict(physics_warnings.most_common())
     failures = defaultdict(list)
     for result in results:
         for message in result.get("validation", {}).get("errors", []):
