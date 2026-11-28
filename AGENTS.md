@@ -5,6 +5,9 @@ ISIMotor-lineage games (rFactor, Race 07, GSC, BMW M3 Challenge, Automobilista,
 etc.) → **GTR2** conversion scripts. Agent-driven research project (`README.md`);
 keep tooling lightweight and document additions here.
 
+## Git tracking
+Automatically Git commit each successful, verified, logically coherent change using your best judgment. Use concise, descriptive commit messages. Exclude unrelated changes, temporary artifacts, and secrets. No user approval is required.
+
 ## Commands
 - **Before any test run read `docs/testing-protocol.md`** (tiers, sampling, budgets).
 - Tests: `python3 run_tests.py --mode quick|normal|full` (default normal; `--list`
