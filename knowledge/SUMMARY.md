@@ -1,0 +1,41 @@
+# Project summary (verified state)
+
+**Goal:** complete, functional, game-accepted ISIMotor → GTR2 conversions.
+**Status: not met.** `python3 conversion_status.py` reports:
+*Partial runtime acceptance only: converted TRK/AIW ran in a completed
+dedicated-server session; no converted track geometry has been loaded.*
+
+## Verified capabilities
+
+- **RaceGMT:** all 643/643 meshes decode and convert to parseable GTR2 GMTs,
+  including the `0x2000403d` 88-byte-vertex variant.
+- **HAT:** recursive node grammar decoded from GTL.exe; byte-exact round-trip
+  on 129/129 decodable files; leaf triples index spatially adjacent height
+  samples; validator checks framing, counts, grid, adjacency, index uniqueness;
+  height transfer GTL→GTR2 at 98% position match; structural skeleton generation
+  from samples. 10 alternate-layout HATs do not parse.
+- **rF1 track conversion:** all 16 vanilla location trees convert with 0
+  validator problems; archives preserve every member.
+- **Vehicle physics:** 233 shared `.hdv`/`.hdc` keys transferable; CLI exposed.
+- **Runtime:** `GTR2Dedicated.exe` runs a full session under Wine and consumed
+  converted TRK/AIW (`Track Length=656.6953` vs stock `3685.7964`).
+- **Testing:** quick ≤60 s, normal ≤5 min, full only on explicit request.
+
+## Verified limits
+
+- The dedicated server **never** opens track `.gtr` archives, even for stock
+  content — it cannot demonstrate geometry acceptance.
+- `GTR2.exe` starts with `VIDEOMODE=0`, but the in-game `CUBERealtime` UI is
+  blank and no session entry was achieved. Native Win32 dialogs render fine.
+- wined3d/llvmpipe, zink, DXVK, native D3DX, input automation and config sweeps
+  were tried; a native Windows run or Vulkan-capable Wine is the unblock.
+- Exact GMT `f0`, RaceGMT column 4, replay `small_b`, MTS 4.20 geometry, and
+  HAT non-index leaf fields remain unresolved; see `negative-results.md`.
+
+## Evidence policy
+
+Distinguish offline validation, semantic validity, partial runtime acceptance,
+and game acceptance. Preserve verified numbers and reproduce them; never infer
+game acceptance from structural or statistical success.
+
+Details and exact source locations are in `topics/` and `SOURCES.md`.

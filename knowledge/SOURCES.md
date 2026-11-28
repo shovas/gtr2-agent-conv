@@ -1,0 +1,76 @@
+# Source inventory
+
+Authoritative list of local reference material. All `../` folders are
+**read-only**: never copy game data, binaries, or third-party code into the
+repo. Quick per-folder lookup: `docs/corpus-reference.md`.
+
+## Game / format corpora
+
+- `../rfactortools/`: inspiration reference package (v0.4.0), C extension
+  `_crypt`; core modules `aiw, crypt, gdb, gmt, gsc2013, gtr2, img, mas, scn,
+  sfx, util, veh`; CLI under `programs/`. Read before implementing conversions.
+- `../GTR2Steam/` (1.6G): **target format** — real `GameData` layout,
+  `.car/.hdc/.eng/.tyr/.aud/.gdb/.trk`, GMOTORMAS10 `.gtr` archives.
+- `../GTLSteam/` (1.8G): GTL source; `.CAR` uppercase, `.gtl` type-0 archives.
+- `../RF1Vanilla/` (1.5G): 85 MAS type-1 `.mas`; 9,662 GMTs (9,630 old layout,
+  120 ISI-encrypted, `isi_crypt.py` skip=4).
+- `../BMWM3Challenge/` (369M): 17 `.bmw` GMOTORMAS10 archives + loose meshes/configs.
+- `../CopaPetrobrasdeMarcas/` (2.2G): 50 MAS type-1X (Petrobras signature),
+  13,679 GSC-signature encrypted members (`isi_crypt.py` enctype 1).
+- `../SportsCarGtUsa/` (338M): 61 signature-less MAS type-2 archives; `.vrl`
+  meshes; 16-byte-header+zlib textures. `mas_tool.py` reads/writes them.
+- `../Automobilista/` (35G): 470 MAS type-1, 91,974 old-layout GMTs (91,962
+  GSC-encrypted); same structural gap as rF1/Copa.
+- Ancestral ISI: `../F12002/` (63 MAS type-3 `CUBEMAS4.10`, CUBE MTS),
+  `../F1C/` (197 MAS type-3, `.anm`), `../F1CS2000/` (= F12000),
+  `../F12001/` (80 MAS type-6, `mas_tool.py` type 6), `../F12000/` (118 MAS
+  type-2.5, type 5), `../NT2003/` (179 MAS type-3, `.hdr/.dat`, `.veh/.hdv`),
+  `../NT2004/` (136 MAS type-3, `.hdr`, `.skn`, `.djs`).
+- `../GameStockCar/`, `../StockCarExtreme/` (16G): Reiza GSC-based; type-1 MAS,
+  GSC-signature encryption, old-layout GMTs. StockCarExtreme has 10 HATs with
+  an alternate node layout.
+- `../NascarSimRacing/` (1.9G): 311 MAS type-3; 26,473 CUBE MTS, including
+  `CUBE_MTS_4.20`; 748 `.anm` (345 with `ISIBONE`), no skeleton resources.
+- Target siblings: `../GTR1Vanilla/` (430 type-0 `.gtr`; third GMT magic
+  `c8cfd2d8…` at 0x04), `../Race07Complete/` (643 `RaceGMT\0` files),
+  `../Race07Vanilla/` (21,687 JCA GMTs), `../VolvoTheGame/` (JCA `volvo` key),
+  `../RaceRoomTheGame/` + `2/` (JCA v1, volvo key).
+- Single-series rF1-era: `../SuperleagueFormula2009/`, `../LexusIsfTrackTime/`,
+  `../TC2000/`, `../SimuladorTopRace2009/`.
+- Docs/tools: `../hat-files/`, `../rF2_onlineTools/`, `../race07-info/`,
+  `../ISI-Documentation-Archive/`, `../rf2-developers-guide/`,
+  `../rf2-modding-resources/`, `../mojo66/`, `../quickbms_scripts/`,
+  `../aluigi-mirror-261124/`, `../quickbms-mirror/`, `../gtl-tools/`,
+  `../MAS2Extract/`, `../gtr2-tools/`, `../legacy/`, `../old-tmp-files/`,
+  `../hand_selected/`, `../modding-tools-and-tutorials/`, `~/tmp/tools.unsorted.irrelevant/`.
+
+## Licensing / reuse caveats
+
+- `../gtr2-tools/`, `../Speednuts_mas_extract/`, `../Race07Decryptor/`,
+  `../modding-tools-and-tutorials/`: **reference only**, no code/binaries copied.
+- `../gtr2-agent-tools/` (CC BY-NC 4.0), `../guitarmaen-aiw-cam-editor-gtr2-qt/`
+  (no license), `../ccgepmonitor/` (no license): **reference only**, check
+  license before reuse.
+- `../rFactorSharedMemoryMap/` (GPLv2), `../rF2SharedMemoryMapPlugin/` (GPLv3),
+  `../open-rFactor/` + telemetry plugins (MIT/educational): runtime field
+  semantics only; no file-format spec.
+- `../MAS2Extract/` GPLv3: rF2 MAS2 only, not GTR2/GTL.
+- `../quickbms_scripts/`, `../aluigi-mirror-*/` GPLv2: spec cross-check only;
+  prefer native Python.
+
+## `../rfactortools` notes
+
+- Tests: `tests/test_*.py` (unittest). `SConstruct`: `scons` runs flake8,
+  `scons test` runs unittest, `scons all` adds pylint. `flake.nix` targets
+  nixos-22.05/python310, `doCheck=false`.
+- Dependencies in docs/nix: Python 3 + Pillow, tkinter; README cites Python3.4 —
+  verify against the current environment.
+- Legacy scripts in `../legacy/` hardcode dead absolute paths and import
+  symbols absent from current `../rfactortools` (`rFactorToGTR2`,
+  `Race07ToGTR2`, `gtr2verify`, `convert`, `gmtconvert`): treat as API evidence,
+  not runnable code. Large sample binaries there are reference only.
+- Useful AIW/CAM semantics from `../guitarmaen-aiw-cam-editor-gtr2-qt/`:
+  CRLF+ASCII; `WP_PTRS.d` class 0=track, 1=pit, 2..105=grid, ≥106=pitbox;
+  `ptrs_a/b` = prev/next; 4 paths (fast/wet/left/right) measured from Path0;
+  CAM positions negated vs AIW coords. Turbo Basic source
+  `rF_AIW_CAM_422.x` is authoritative for defaults.

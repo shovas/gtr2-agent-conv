@@ -1,0 +1,46 @@
+# Knowledge index
+
+Master discovery index. Start here for any substantive task: find relevant
+topics by subject, synonym, or use case, read the linked topic doc, then the
+original source listed in `SOURCES.md` for authoritative detail.
+
+## Topics
+
+| Topic | Keywords / aliases | Use for | Details |
+|---|---|---|---|
+| RaceGMT mesh format | `RaceGMT\0`, 36-byte triangle records, `0x20004051`, `0x2000403d`, column 4 | Decoding/converting Race07 DLC meshes | [topics/racegmt.md](topics/racegmt.md) |
+| HAT track data | gMb container, recursive node grammar, leaf triangulation, height transfer, independent generation | Track caches, terrain height, collision | [topics/hat.md](topics/hat.md) |
+| GMT vertex `f0` | per-mesh marker, halfword pair, mod-256, material family | rF1/GTR2 mesh conversion, preserving markers | [topics/gmt-f0.md](topics/gmt-f0.md) |
+| rF1 → GTR2 conversion | SCN→TRK, AIW rules, TDF vars, whole-tree, commonmaps, templates | Converting rFactor tracks | [topics/conversion-rf1.md](topics/conversion-rf1.md) |
+| Vehicle physics conversion | `.hdv` → `.hdc`, shared keys, ANI bindings | Converting car configs/animations | [topics/vehicles.md](topics/vehicles.md) |
+| Runtime under Wine | VIDEOMODE crash, Xvfb, mfc100, D3DX, DXVK, dedicated server, UI automation | Any runtime validation or game-acceptance work | [topics/runtime-wine.md](topics/runtime-wine.md) |
+| CUBE MTS 4.20 | skinned meshes, bone data, ANM, external resources | Converting early ISI meshes | [topics/mts.md](topics/mts.md) |
+| Replay / GTTF channels | VCR frames, `small_b`, telemetry hypotheses | Replay decoding | [topics/replay.md](topics/replay.md) |
+| Negative results | rejected hypotheses, permutation tests, dead ends | Before designing any new experiment | [topics/negative-results.md](topics/negative-results.md) |
+| Testing & tooling | tier policy, run_tests.py, validators, corpus index | Running tests, adding regressions | [topics/testing-tooling.md](topics/testing-tooling.md) |
+
+## Cross-cutting concepts
+
+- **Structural validity ≠ semantic validity ≠ in-game acceptance.** The dashboard
+  reports `Partial runtime acceptance only`; never upgrade a claim beyond evidence.
+- **Correlation ≠ decoder.** Multiple r≈1 signals were collinearity or shared
+  ancestry; see `negative-results.md`.
+- **Producer/consumer tracing beats statistics** — it resolved the `VIDEOMODE`
+  crash and the HAT grammar.
+- **Corpus integrity is strict.** Never write into `../` game installs; use
+  `runtime_sandbox.py` for overlays.
+
+## Quick navigation by question
+
+- "Can this format be converted?" → `conversion-rf1.md`, `racegmt.md`, `hat.md`, `mts.md`
+- "Why does the client crash/not start a session?" → `runtime-wine.md`
+- "Has this hypothesis already failed?" → `negative-results.md`
+- "What does the dashboard actually claim?" → `conversion_status.py`, `SUMMARY.md`
+- "How do I reproduce runtime validation?" → `docs/wine-runtime-guide.md`, `runtime-wine.md`
+- "How do I run tests safely?" → `testing-tooling.md`, `docs/testing-protocol.md`
+
+## Maintenance
+
+Update the affected topic doc, `SUMMARY.md`, `SOURCES.md`, and `CHANGELOG.md`
+whenever a verified finding, capability, or limitation changes. Keep this index
+short; put detail in `topics/`. See `AGENTS.md` for authoritative rules.

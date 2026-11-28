@@ -1,0 +1,16 @@
+# HAT track data
+
+- Container: gzip + gMb; variants `gMb1.000f`, `gMb1.002f`, `Ver 0.08`.
+- Header: layout signature + grid params + three counts at body+36/40/44
+  (polygons, bisection nodes, 16-byte records).
+- Node grammar from GTL.exe `0x451080`/`0x4503c0`: `[u32,u32,i8 control]`;
+  -1/-2 → 1/2 leaf nodes; 0/1/2 → extra byte + two recursive children.
+  129/129 decodable HATs round-trip byte-exactly; 10 StockCarExtreme LOG HATs
+  use an alternate layout.
+- Leaf triples index spatially adjacent `(x,z)` height samples. Non-index
+  fields remain unknown (not plane coefficients).
+- API: `parse_hat_node_stream`, `serialize_hat_node_stream`,
+  `hat_leaf_record_indices`, `hat_transfer_heights`, `generate_hat_skeleton`,
+  `nearest_sample_triangles`, `validate_hat`.
+
+Sources: `media_tool.py`, `docs/format-findings.md`, `docs/open-issues-research.md`.
