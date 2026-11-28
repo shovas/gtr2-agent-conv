@@ -2163,6 +2163,13 @@ encoding; the field is likely computed or indexed indirectly.
   calls `0x6DD2A0`; no triangle-record consumer was reachable from it, and no
   literal `0x20004051` submesh constant exists in the executable.
 
+## GMT f0 vs material texture channel — negative (2026-11-28)
+
+Tested whether the first stage's texture-channel index (from the validated
+264-byte stage grid) predicts f0's low byte. Across 11,522 mesh/channel pairs
+from 25 GTR2 archives, the seven observed channel values explain only
+**R² = 0.002** of low-byte variance. No direct material-channel encoding.
+
 ## GMT f0 as executable constant — negative (2026-11-28)
 
 Tested whether a mesh's f0 word appears as a u32 constant in `GTR2.exe`
