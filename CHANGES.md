@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 12:25:00 -0500 - Vehicle pipeline transfers engine values
+- The vehicle converter now transfers `.eng`/`.grb` values into GTR2 templates with `convert_phys_config()`, so torque curves and gear tables survive conversion instead of being copied as Race07 files. Verified on Amazon (33-point torque curve preserved, structurally valid output).
+
 ## 2026-11-28 12:15:00 -0500 - Vehicle sampling fixes
 - Sampled four diverse Race07 cars: MoTeC_ADL2, Charger, F3000 and WTCC_2006 (1,435 JCA files, 736 meshes) all convert with 0 failed meshes and structurally valid output after two fixes. Corpus-fallback meshes are now decrypted before archiving (a JCA-wrapped `CHEVROLET_LACETTI_HEADLIGHT_RF.gmt` had leaked raw), conflicting duplicate basenames are reported instead of raising, and archive member case is preserved. Added a synthetic encrypted-fallback regression.
 

@@ -169,6 +169,12 @@ def _adapt_config(name: str, data: bytes, template: bytes | None) -> tuple[bytes
     """Apply template-free rewrites, then add only absent GTR2 keys."""
     import gtl_to_gtr2 as gtl
     suffix = Path(name).suffix.lower()
+    if suffix in (".eng", ".grb") and template is not None:
+        from text_convert import convert_phys_config
+        out = convert_phys_config(data, template)
+        if out is None:
+            out = data
+        return out, {"phys_values_transferred": out != data}
     out, change = gtl.convert_config_bytes(name, data, None)
     key_map = {".car": gtl.GTR2_CAR_ONLY_KEYS,
                ".hdc": gtl.GTR2_HDC_ONLY_KEYS,
@@ -222,7 +228,7 @@ def _find_gtr2_templates() -> dict[str, bytes]:
     found: dict[str, bytes] = {}
     if not root.is_dir():
         return found
-    for suffix in (".car", ".hdc", ".aud"):
+    for suffix in (".car", ".hdc", ".aud", ".eng", ".grb"):
         for path in sorted(root.rglob("*" + suffix)):
             if path.is_file():
                 found[suffix] = path.read_bytes()

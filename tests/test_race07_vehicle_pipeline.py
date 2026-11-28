@@ -94,6 +94,11 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual(values.get("driver1"), '"Michael Heath"')
             result = pipeline.validate_output(dst)
             self.assertTrue(result["ok"], result["errors"])
+            # Engine/gearbox values transfer into GTR2 templates.
+            import re
+            curve = lambda d: re.findall(rb"(?im)^\s*RPMTorque\s*=\s*\(([^)]*)\)", d)
+            self.assertEqual(curve((dst / "Amazon.eng").read_bytes()),
+                             curve((src / "Amazon.eng").read_bytes()))
 
 
 if __name__ == "__main__":
