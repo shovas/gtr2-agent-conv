@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Quick-tier metamorphic HAT positional tests
+- Added `tests/test_hat_metamorphic.py` (registered in QUICK) with three invariants on synthetic AIW circuits: x/z translation shifts HAT samples without changing heights or leaf triples; uniform x/z scaling scales positions while preserving topology; uniform height shift is invariant under auto height fitting. Compile and tier listing pass (quick 28 modules, normal 50, full 67). Test execution deferred until the currently running Race07 refresh finishes, per the test-before-refresh policy.
+
 ## 2026-11-29 - Sharded full tier verified 2.5x faster
 - Full tier with the sharded runner passed: 906 tests, 0 failures, 1 skipped in 1,081.9 s, versus 2,705.2 s / 905 tests before sharding (~2.5× faster). Quick (186) and normal (344) also pass; `test_corpus_deep2`'s 285 methods are now spread across workers instead of blocking one. Doc/status updated; the Race07 refresh for the AIW/Instance fixes can now start.
 

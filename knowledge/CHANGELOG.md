@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: added quick-tier metamorphic HAT positional tests (`tests/test_hat_metamorphic.py`): x/z translation, uniform scaling and height-shift invariance with auto fitting. Registered in QUICK; compile and tier listing pass. Execution deferred until the in-flight Race07 refresh completes, per the test-before-refresh policy.
+
 - 2026-11-29: verified the sharded test runner: quick 186/186, normal 344/344, full 906/906 (0 failures, 1 skipped) in 1,081.9 s vs 2,705.2 s pre-sharding (~2.5× faster). No assertions weakened; per-module timings confirm `test_corpus_deep2` was the critical path. Updated `docs/testing-protocol.md`, `docs/status-handoff.md`, `CHANGES.md`.
 
 - 2026-11-29: implemented the test-runner parallelization plan in `run_tests.py`: per-module timings, contiguous method shards for modules >40 tests, longest-first scheduling and free-memory worker cap; shard results merge into one per-module record so counts stay comparable. Targeted runner tests 8/8 pass. Full ladder and wall-time comparison pending; recorded in `CHANGES.md` and `docs/testing-protocol.md`.
