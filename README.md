@@ -95,6 +95,7 @@ normal a broader sampled regression gate, and full a complete linear sweep
 - `mts_format.py` / `race_gmt.py` - CUBE MTS 4.10/4.20 geometry/material readers and `RaceGMT\0` stage/channel decoders.
 - `phs_tool.py` - GTL PHS PAR2-style packet scanner (`docs/phs-research.md`).
 - `pre_push_check.py` - safety/privacy checks (secrets, PII, binary files, identity) before pushing; `hooks/pre-push` installs it as a git hook.
+- `validate_runtime_safety.py` - corpus-backed GTR2-target safety checks (garage slots, instance/folder lengths, advisory TRK conventions).
 - `.github/workflows/tests.yml` - CI running checks + tests on push/PR.
 - `docs/`, `tests/` - documentation and unittest suite.
 

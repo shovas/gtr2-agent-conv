@@ -46,6 +46,7 @@ QUICK = (
     "test_runtime_sandbox", "test_race07_pipeline", "test_phys_config",
     "test_race07_vehicle_pipeline", "test_corpus_assets",
     "test_vehicle_physics", "test_conversion_status", "test_hat_metamorphic",
+    "test_validate_runtime_safety",
 )
 
 # Medium-cost tests (corpora read but bounded); target total ≤5 min.

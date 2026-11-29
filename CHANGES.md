@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Runtime-safety validator
+- Added `validate_runtime_safety.py` with corpus-backed GTR2-target errors (`garagespots` ≤3, `Instance=` ≤31 chars, location folder ≤32 chars) and heuristic advisories (`pitspots` ≤60, empty GRID/TELEPORT, stock shared MASFile conventions). It never rewrites files. On the current 100-item Race07 output it reports 0 errors, 88 advisories (all missing `Skies_central.gtr`/`TeamMaps2.gtr` references) and checks 88 AIWs / 88 TRKs / 88,918 instance names. Quick-tier tests added; ladder pending.
+
 ## 2026-11-29 - Final ladder passes with HAT metamorphic tests
 - Full tier with the three new HAT positional invariants passed: quick 189/189, normal 347/347, full 909/909 (0 failures, 1 skipped, 1,128.8 s). Combined with the verified limits-fix refresh (100/100 items, 0 garagespots >3, 0 Instance names >31), the current tree is fully ladder-verified. Game acceptance remains the unresolved blocker.
 
