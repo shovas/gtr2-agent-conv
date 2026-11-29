@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 01:33:57 -0500 - Dashboard covers all whole-game drivers
+- `conversion_status.py --whole-game DIR` now detects `manifest.json`, `rf1-manifest.json` and `gtl-manifest.json`, aggregates raw report counters for the rF1/GTL drivers, and uses a neutral heading. The static family table now lists the 16/16 rF1 and 11/11 GTL whole-game results. Quick-tier regressions added; normal tier 337 tests, 0 failures.
+
 ## 2026-11-29 01:29:22 -0500 - Whole-game GT Legends driver
 - Added `gtl_whole_game.py`: discovers all 11 GTL location trees, converts them with same-name GTR2 config templates (3Anderstorp substitutes where no counterpart exists) and validates every tree. A full run converted **11/11 locations** with 0 invalid/errors (30.8 s): 53 archives, 25 TRKs, 75 config adaptations, 153 files; resume skips all 11 unchanged items. Fixed two self-caught issues (template key mapping and an empty-pipeline fingerprint). Normal tier now 333 tests, 0 failures. Docs and tests added.
 

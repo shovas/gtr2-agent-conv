@@ -64,7 +64,7 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   validated 11/11 locations (30.8 s; 53 archives, 25 TRK, 75 adaptations);
   resume dry-run skips all 11.
 - Tests: media-tool module 90/90 (full-only file, run directly), normal tier
-  333/333, quick tier 176/176. `pre_push_check.py` PASS. Full tier was **not**
+  337/337, quick tier 182/182. `pre_push_check.py` PASS. Full tier was **not**
   run (requires explicit user request).
 
 ## What worked

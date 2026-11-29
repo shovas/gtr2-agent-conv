@@ -20,20 +20,21 @@ FAMILIES = (
     {"family": "Race 07", "source": "Race07Complete", "format": "whole-game driver",
      "status": "validated", "coverage": "100/100 items converted, 0 failures",
      "validation": "manifest + per-item validate_output", "tool": "race07_whole_game.py",
-     "gap": "structural only; in-game acceptance"},
+     "gap": "44 unresolved texture refs; structural only; in-game acceptance"},
     {"family": "rFactor 1", "source": "RF1Vanilla", "format": "GMT meshes",
      "status": "validated", "coverage": "253/253 archived members",
      "validation": "validate_conversion + independent reader",
      "tool": "rf1_to_gtr2.py", "gap": "in-game acceptance; per-track config values"},
-    {"family": "rFactor 1", "source": "RF1Vanilla", "format": "whole track tree",
-     "status": "validated", "coverage": "Joesville: 0 validator problems",
-     "validation": "validate_gtr2_tree",
-     "tool": "text_convert.py --templates DIR --shared commonmaps.mas",
-     "gap": "template values for other tracks; in-game acceptance"},
-    {"family": "GT Legends", "source": "GTLSteam", "format": "container/TRK tree",
-     "status": "validated", "coverage": "944 files / 60 archives",
-     "validation": "validate_gtr2_tree", "tool": "gtl_to_gtr2.py --tree",
-     "gap": "geometry/physics/config adaptation; in-game acceptance"},
+    {"family": "rFactor 1", "source": "RF1Vanilla", "format": "whole-game driver",
+     "status": "validated", "coverage": "16/16 locations converted, 0 failures",
+     "validation": "manifest + per-location validate_gtr2_tree",
+     "tool": "rf1_whole_game.py",
+     "gap": "generic template values; in-game acceptance"},
+    {"family": "GT Legends", "source": "GTLSteam", "format": "whole-game driver",
+     "status": "validated", "coverage": "11/11 locations converted, 0 failures",
+     "validation": "manifest + per-location validate_gtr2_tree",
+     "tool": "gtl_whole_game.py",
+     "gap": "same-name/generic template values; in-game acceptance"},
     {"family": "GT Legends", "source": "GTLSteam", "format": "HAT heights",
      "status": "partial", "coverage": "1/2 GTL layouts have a GTR2 reference",
      "validation": "hat_height_match + validate_hat",
@@ -98,17 +99,29 @@ BLOCKERS = (
 
 
 def whole_game_summary(directory: str | Path) -> dict:
-    """Aggregate per-dimension coverage from a whole-game driver manifest."""
-    manifest_path = Path(directory) / "manifest.json"
-    if not manifest_path.is_file():
-        return {"error": f"no manifest at {manifest_path}"}
+    """Aggregate per-dimension coverage from any whole-game driver manifest."""
+    base = Path(directory)
+    manifest_path = next((base / name for name in
+                          ("manifest.json", "rf1-manifest.json",
+                           "gtl-manifest.json")
+                          if (base / name).is_file()), None)
+    if manifest_path is None:
+        return {"error": f"no whole-game manifest in {base} "
+                         "(expected manifest.json, rf1-manifest.json or "
+                         "gtl-manifest.json)"}
     try:
         manifest = json.loads(manifest_path.read_text())
     except (OSError, ValueError) as exc:
         return {"error": f"unreadable manifest: {exc}"}
     coverage: Counter = Counter()
     for entry in manifest.values():
-        for key, value in (entry.get("coverage") or {}).items():
+        # Race07 stores derived coverage; the rF1/GTL drivers store the raw
+        # per-item conversion report, whose integer counters are comparable.
+        dimensions = entry.get("coverage")
+        if dimensions is None:
+            dimensions = {k: v for k, v in (entry.get("report") or {}).items()
+                          if isinstance(v, int) and not isinstance(v, bool)}
+        for key, value in (dimensions or {}).items():
             if isinstance(value, (int, float)):
                 coverage[key] += value
     versions = {str(entry.get("version", ""))[:16] for entry in manifest.values()}
@@ -174,7 +187,7 @@ def main(argv=None) -> int:
         for blocker in BLOCKERS:
             print(f"  [{blocker['state']:7s}] {blocker['issue']}: {blocker['detail']}")
         if whole_game is not None:
-            print("\nWhole-game Race07 conversion:")
+            print("\nWhole-game conversion:")
             if "error" in whole_game:
                 print("  " + whole_game["error"])
             else:
