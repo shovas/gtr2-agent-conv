@@ -1,0 +1,40 @@
+# Whole-game conversion drivers
+
+Three resumable drivers convert an entire source-game location tree into a
+GTR2 tree. All produce **offline structural validation only** — none establishes
+in-game acceptance.
+
+| Driver | Source | Discovery | Template strategy | Manifest / report |
+|---|---|---|---|---|
+| `race07_whole_game.py` | Race07Complete | locations and teams with `.trk` / `.car` | GTR2 config templates + shared asset index | `manifest.json`, `conversion-report.json` |
+| `rf1_whole_game.py` | RF1Vanilla | locations containing any `.scn` (rF1 nests layouts in subfolders) | generic GTR2 Anderstorp `.gdb`/`.aiw` templates by suffix | `rf1-manifest.json`, `rf1-conversion-report.json` |
+| `gtl_whole_game.py` | GTLSteam | locations containing a `.trk`, excluding `shared` | same-name GTR2 counterpart configs, otherwise `3Anderstorp` substitutes keyed by source basename | `gtl-manifest.json`, `gtl-conversion-report.json` |
+
+## Common behaviour
+
+- **Resume:** each item is stamped with a path-sensitive digest of its source
+  files plus a fingerprint of the converter module closure. An entry is reused
+  only when stamp, version, success flag and output directory all match.
+- **Bounded runs:** `--limit N`, `--only NAME` (repeatable), `--no-resume` and
+  `--dry-run`. Dry-runs never overwrite a real report. Race07 additionally
+  supports `--jobs 1..4` with a parent-owned manifest and copy-on-write workers.
+- **Validation:** Race07 uses `validate_output()`; rF1/GTL use
+  `gtl.validate_gtr2_tree()` with the stock GTR2 archive names plus locally
+  produced archives. Failures are recorded per item and never abort the rest of
+  the run.
+- **Dashboard:** `conversion_status.py --whole-game DIR` detects all three
+  manifest names and aggregates their coverage.
+
+## Adding another game
+
+1. Identify the location discovery rule (SCN/TRK presence, layout nesting) and
+   any shared archives that must be converted into every output tree.
+2. Choose a template strategy. `gtl_to_gtr2` and `text_convert` match templates
+   by **source basename**, not by template basename — keep the source key and
+   map a same-name counterpart or a same-suffix generic substitute as the value.
+3. Hash the **project** module directory (`Path(__file__).resolve().parent`) for
+   the pipeline fingerprint. The sibling corpus root (`..`) is where game data
+   lives and must not be used for module paths.
+4. Write the manifest atomically after each item; skip report writes on dry-run.
+5. Verify with a full bounded run, a resume dry-run that reports all items as
+   skipped, and a normal-tier regression test using a two-location sample.

@@ -19,6 +19,7 @@ Tools and format documentation for converting ISIMotor-lineage sim content (rFac
 | `docs/file-formats.md` | Early first-pass GTL→GTR2 file-format map (text chains, extensions, conversion priorities). |
 | `docs/reuse-rfactortools.md` | Ready-made patterns mined from `../rfactortools` and third-party tutorials. |
 | `docs/task-plan.md` | Prioritised task plan with completion/blocked status. |
+| `docs/whole-game-drivers.md` | Shared pattern for the Race07/rF1/GTL whole-game drivers and how to add a game. |
 | `docs/phs-research.md` | Resolved PHS investigation: evidence table, ranked hypotheses, recommendation. |
 | `docs/open-issues-research.md` | Offline research record for the five open issues (experiments, evidence, classification). |
 | `docs/runtime-validation.md` | Wine runtime status: DLL fixes, observed GTR2 GameData/HAT file access, D3D blocker, reproduction steps. |
