@@ -2977,3 +2977,45 @@ line (no lateral/off-track terrain), caps leaves at 20,000 and lacks the
 long-triangle tail (p90 ~11-13 m vs ~36-44 m real). The midpoint cache remains
 a strong hypothesis implemented as endpoint averages, not an exact decoder.
 No in-game acceptance claim is made.
+
+## Research backlog / candidate next tasks (2026-11-28)
+
+Brainstormed at session close; none started, listed in priority-independent
+order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
+
+1. **Wire HAT v2 into the Race07 converter for tracks lacking a HAT.** The
+   converter currently omits the HAT cache on the assumption GTR2 regenerates
+   it. Match a source AIW to a same-layout GTR2 HAT with
+   `identify_hat_layout()`, generate from AIW with `hat-generate-from-aiw`,
+   and cross-check with `hat_height_match()` and `validate_hat()`.
+2. **Lateral terrain coverage for HATs.** v2 samples only the racing line; use
+   `wp_width`/`wp_perp` and neighbouring waypoint elevations, or transfer
+   stock HAT heights via `hat_transfer_heights()`, to fill off-line areas and
+   approach the real long-triangle tail (p90 36-44 m vs 11-13 m generated).
+3. **Reproduce the HAT split criterion.** The bisection recursion
+   (`GTR2.exe 0x45b1d0`) and branch nibble byte are decoded; infer how the
+   producer chooses splits, aiming to reproduce leaf ordering and the p90
+   tail rather than only the median/adjacency distribution.
+4. **Systematic physics comparison across the converted fleet.** Run
+   `vehicle_physics_checks.compare(source, converted)` for all 33 cars and
+   classify template-key gaps (7 current advisory warnings: derived vs
+   declared horsepower, one missing `.tyr`) before deciding whether any
+   values can be safely transferred.
+5. **Full-corpus unresolved-reference triage.** Cluster the 78 distinct
+   basenames (99 refs) by track and extension, checking alternate archives and
+   casing. Resolve `metal.dds` only with unique contextual material evidence;
+   it has multiple distinct payloads in GTR2 archives.
+6. **Apply the parallel-driver pattern elsewhere.** `batch_convert.py` and
+   corpus-wide validators could use the same parent-owned / fork-inherited
+   `ProcessPoolExecutor` design with the 4-job cap and atomic result writes.
+7. **Metamorphic HAT regressions.** Perturb AIW heights/positions and assert
+   midpoint fields, shared-edge fraction and validator invariants; use seeded
+   rotating samples across layouts.
+8. **Per-run deltas in the cumulative report.** `conversion-report.json`
+   accumulates results; add a diff against the previous run so bounded
+   batches automatically highlight newly introduced failures.
+9. **Runtime acceptance on the external GE-Proton rig.** If a native-Windows
+   or Vulkan-capable host becomes available, follow
+   `docs/wine-runtime-guide.md` and `topics/external-linux-runtime-notes.md`
+   for the first genuine geometry-loading test. All local renderers are
+   exhausted; do not claim in-game acceptance from offline validation.

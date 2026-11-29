@@ -41,7 +41,8 @@ original source listed in `SOURCES.md` for authoritative detail.
 - "What does the dashboard actually claim?" → `conversion_status.py`, `SUMMARY.md`
 - "How do I reproduce runtime validation?" → `docs/wine-runtime-guide.md`, `runtime-wine.md`
 - "How do I run tests safely?" → `testing-tooling.md`, `docs/testing-protocol.md`
-- "Where did we leave off?" → `docs/status-handoff.md` (current state, next moves, blockers, scratch paths)
+- "Where did we leave off?" → `docs/status-handoff.md` (plan vs results, what worked/failed, blockers, open items, brainstormed task ideas, scratch paths)
+- "What research task next?" → `docs/open-issues-research.md` (final section: research backlog / candidate next tasks)
 
 ## Maintenance
 

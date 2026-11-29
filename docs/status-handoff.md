@@ -1,35 +1,71 @@
-# Session handoff — where to resume (2026-11-28)
+# Session handoff — where to resume (2026-11-28 23:43 -0500)
 
 Snapshot taken at session close so work can resume after a context clear. For
 authoritative verified state read `knowledge/SUMMARY.md`; for history read
 `CHANGES.md`, `knowledge/CHANGELOG.md` and `docs/open-issues-research.md`.
+Research backlog / brainstormed task ideas are in the final section here and in
+`docs/open-issues-research.md` under "Research backlog / candidate next tasks".
+
+## Repository state
+
+- `master` is **ahead of `origin/master` by 2 commits, nothing pushed**:
+  - `1ac4473` Add bounded parallel whole-game conversion and complete 100-item coverage
+  - `46e32e4` Add AIW-terrain HAT generator v2 with distribution comparison
+- Working tree clean. All code/docs changes are committed.
+- No further code edits are required for the current verified state; any code
+  change to the converter closure changes `context_version()` and invalidates
+  every whole-game manifest entry, requiring another ~55-minute full refresh.
+
+## Original plan
+
+From the previous handoff, in priority order:
+
+1. Bounded parallelization of `race07_whole_game.convert_game()` (`--jobs`,
+   parent-owned manifest/cache, process pool).
+2. Expand coverage to the remaining ~76 discovered items in bounded, diverse
+   batches, clustering failures by root cause.
+3. Investigate material/stage pruning for `stlit.tga`/`ptlit.tga` and
+   contextual resolution of `metal.dds`.
+4. HAT generator v2 using midpoint averages + AIW terrain; compare
+   distributions, depth and adjacency. Treat midpoint interpretation as a
+   strong hypothesis, not an exact decoder.
+5. Runtime acceptance only on a native-Windows or Vulkan-capable Wine host.
+
+Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
+(no safe change); 5 blocked by the environment.
 
 ## Current verified state
 
 - Whole-game Race07 driver (`race07_whole_game.py`) completed a **full
-  single-version pass over all 100 discovered items**: 100 converted, 0
-  skipped, 0 invalid, 0 errors, 0 failed meshes (3,214 s at `--jobs 2`).
+  single-version pass over all 100 discovered items** under the final pipeline
+  fingerprint: 100 converted, 0 skipped, 0 invalid, 0 errors, 0 failed meshes
+  (3,323 s at `--jobs 2`). Manifest and report both contain 100 items.
 - Coverage: 55,899 meshes / 55,830 valid, 22,055 textures, 4,834 materials,
   643/643 RaceGMT, 88 animations, 919 resolved dependencies. The 99 unresolved
   references span 78 distinct basenames; 7 advisory physics warnings remain
   (template-vs-derived horsepower and one missing source `.tyr`). This is
   **offline structural validation only** — no in-game geometry acceptance.
-- `conversion_status.py --whole-game DIR` reports manifest coverage by
-  dimension; `conversion-report.json` now accumulates results across bounded
-  `--only`/`--limit` runs.
+- `conversion_status.py --whole-game DIR` now reports `validated 100/100 items
+  converted, 0 failures`; `conversion-report.json` accumulates results across
+  bounded `--only`/`--limit` runs.
 - `--jobs N` (default 1, max 4) converts independent items in a bounded process
   pool. Parent owns manifest, caches and ordering; workers inherit indexes
   copy-on-write. Two-car check: 28.4 s at 2 jobs vs 40.6 s at 1, byte-identical
   trees and equivalent reports.
-- Last suite run: normal tier, 323 tests, 0 failures. `pre_push_check.py` PASS.
+- HAT v2: `media_tool.py hat-generate-from-aiw TEMPLATE.hat TRACK.AIW OUT.hat`
+  produces validator-clean HATs with median perimeter ~7.8 m, depth 13 and
+  shared-edge fraction 0.72–0.74 on three real tracks.
+- Tests: media-tool module 90/90 (full-only file, run directly), normal tier
+  323/323, quick tier 176/176. `pre_push_check.py` PASS. Full tier was **not**
+  run (requires explicit user request).
 
-## Just completed (this session)
+## What worked
 
-- **Bounded parallelization:** implemented the documented design in
-  `race07_whole_game.convert_game()` with `--jobs`, atomic manifest writes, one
-  cache write per run, and discovery-order results. An early 4-job full run
-  OOM'd because each worker rebuilt a ~2.75 GB target-archive index; workers
-  now inherit parent-built indexes copy-on-write (regression test added).
+- **Bounded parallelization:** implemented the documented design with
+  `--jobs`, atomic manifest writes, one cache write per run, and deterministic
+  discovery-order results. An early 4-job full run OOM'd because each worker
+  rebuilt a ~2.75 GB target-archive index; workers now inherit parent-built
+  indexes copy-on-write (regression test added).
 - **Full coverage:** a diverse 8-item batch (9 matched) converted 9/9 with 0
   failures, then a complete 100-item pass converted 100/100. Failure clustering
   found no converter defects: absent textures (`stlit.tga`, `ptlit.tga`,
@@ -37,48 +73,93 @@ authoritative verified state read `knowledge/SUMMARY.md`; for history read
   without a `.tyr`.
 - **JCA media fix:** `_looks_like_media()` now recognises BMP (`BM`) and
   colour-mapped TGA plaintexts, fixing the two invalid tracks in the first full
-  pass (CrownePlazaRaceway `MARSHAL1.BMP`, Sturup `stretlight.tga`). Both now
-  convert with 0 failures; regression test added.
-- **HAT generator v2:** AIW waypoints are 3.6-6.8 m (median) from HAT records
-  in `(x,z)` and their Y correlates with record height (r 0.63-0.97) up to a
-  per-track offset. Added `hat-generate-from-aiw` with densified AIW samples,
-  shared-edge triangulation and fitted heights; three matched GTR2 tracks
-  validate clean with median perimeter/depth/adjacency close to real HATs.
-  Racing-line-only sampling and a missing long-triangle tail remain; no
-  semantic or in-game equivalence is claimed.
+  pass (CrownePlazaRaceway `MARSHAL1.BMP`, Sturup `stretlight.tga`).
+- **HAT generator v2:** AIW waypoints are 3.6–6.8 m (median) from HAT records
+  in `(x,z)` and their Y correlates with record height (r 0.63–0.97) up to a
+  per-track offset. Added 4× densified AIW samples, a shared-edge local
+  triangulation, fitted heights, `hat_triangle_stats()` and a CLI. Real-vs-
+  generated comparison: median perimeter 7.8 vs 8.5–11.7 m, depth 13 vs
+  14–15, shared edges 0.72–0.74 vs 0.68–0.83 across three tracks.
 - All findings recorded newest-first in `CHANGES.md` and
   `docs/open-issues-research.md`.
 
-## Next moves (in priority order)
+## What didn't work (corrected or recorded)
 
-1. **Material/stage pruning** for `stlit.tga`/`ptlit.tga`: prior sampling showed
-   they are active material/stage references absent from both corpora, not
-   unused stages — confirm on the full 100-item corpus before changing the
-   converter. `metal.dds` has multiple distinct payloads in GTR2 archives and
-   is correctly left unresolved unless unique contextual evidence appears.
-2. **HAT semantic fidelity**: v2 (`hat-generate-from-aiw`) is implemented and
-   distributionally plausible but samples only the racing line and lacks the
-   long-triangle tail; extending terrain coverage needs lateral height data
-   not present in AIW. Midpoint caches remain endpoint averages (strong
-   hypothesis, not an exact decoder).
-3. **Runtime acceptance** only when a native-Windows or Vulkan-capable Wine
-   host is available. Do not claim in-game geometry acceptance from offline
-   validation or dedicated-server runs.
+- Naive 4-job parallelization rebuilt the target archive index per worker and
+  was OOM-killed during a 100-item run. Fixed via fork inheritance.
+- Even-spaced subsampling of generated HAT triangles to enforce the leaf cap
+  dropped shared-edge fraction from 0.656 to 0.202. Fixed with per-anchor
+  capping plus remainder fill.
+- A short synthetic AIW line failed the HAT validator's spatial-adjacency
+  check; fixed by using a closed circuit with many waypoints.
+- Previously rejected and **not retried**: strict Delaunay HAT triangulation
+  (27–33% empty circumcircles vs 2.5% random), cached midpoint heights as
+  inserted record vertices (nearest record 0.66 m away, 3–8% chance matches),
+  and local quadratic surface fits beating endpoint averages.
+- The first full run had two invalid tracks from the JCA media heuristic;
+  fixed as above.
 
-## Blockers / unresolved
+## Blocked / struggling
 
 - Client runtime: blank `CUBERealtime` UI; host glibc 2.34 vs GE-Proton 11's
-  need for 2.38; no `/lib/ld-linux.so.2`; Wine 11.21 built without Vulkan.
+  need for 2.38; no `/lib/ld-linux.so.2`; Wine 11.21 built without Vulkan. The
+  dedicated server never opens `.gtr` archives, so it cannot demonstrate
+  geometry acceptance.
+- HAT semantic fidelity: racing-line-only samples, leaf cap 20,000, no
+  long-triangle tail (p90 11–13 m vs 36–44 m real); midpoint caches are a
+  hypothesis implemented as endpoint averages, not an exact decoder.
+- 7 advisory physics warnings and 99 unresolved references are genuine source
+  data gaps, not crashes; overwriting template values with estimates was
+  judged unsafe without authoritative data.
 - Format fields: GMT `f0`, RaceGMT column 4, replay `small_b`, MTS 4.20
   geometry, HAT remaining leaf fields. See `docs/negative-results-index.md`.
-- Material/shader semantics, FXM validation and published-spec physics
-  validation not done.
+- Material/shader semantics, FXM semantic validation and published-spec
+  physics validation not done.
+
+## Still open
+
+1. **Material/stage pruning:** confirm on the full 100-item corpus that
+   `stlit.tga`/`ptlit.tga` are active references absent from both corpora (not
+   dead stages); `metal.dds` has multiple distinct GTR2 payloads and stays
+   unresolved unless unique contextual evidence appears. No safe converter
+   change identified so far.
+2. **HAT semantic fidelity:** extend beyond the racing line; needs lateral
+   height data not present in AIW.
+3. **Runtime acceptance** on a native-Windows or Vulkan-capable Wine host.
+4. Decide whether to push the two commits to `origin/master`.
+
+## Research backlog / candidate next tasks (brainstormed)
+
+1. Wire HAT v2 into the Race07 converter: source AIW + same-layout GTR2
+   template (via `identify_hat_layout()`), verified with `hat_height_match()`
+   and `validate_hat()`.
+2. Lateral terrain sampling: `wp_width`/`wp_perp` plus neighbouring waypoint
+   elevations, or `hat_transfer_heights()` from stock HATs, to fill off-line
+   areas and the long-triangle tail.
+3. Study HAT split criteria from the decoded bisection recursion
+   (`0x45b1d0`) and branch-nibble fields to reproduce the p90 tail.
+4. Run `vehicle_physics_checks.compare(source, converted)` across all 33 cars
+   and classify systematic template-key gaps.
+5. Triage the 78 unresolved basenames at full-corpus scale (alternate
+   archives/casing); contextual `metal.dds` resolution only with unique
+   evidence.
+6. Reuse the parent-owned / fork-inherited pool pattern in `batch_convert.py`
+   or corpus-wide validators with the same jobs cap.
+7. Metamorphic HAT tests: perturb AIW heights/positions, assert midpoint
+   fields, adjacency and validator invariants; seeded rotating samples.
+8. Add per-run deltas to the cumulative `conversion-report.json` so bounded
+   batches automatically highlight newly introduced failures.
+9. Runtime acceptance on the external GE-Proton 11 + DXVK + native d3dx9 rig
+   described in `docs/wine-runtime-guide.md` and `topics/external-linux-runtime-notes.md`
+   if a host becomes available.
 
 ## Key paths
 
 - Canonical scratch: `$TMPDIR/opencode` (`~/tmp/opencode` here;
   `/tmp/opencode` is a compatibility symlink).
 - Whole-game outputs/manifest: `~/tmp/opencode/race07_whole/`.
+- HAT v2 sample output: `~/tmp/opencode/hat-v2-anderstorp.hat`.
+- Full-run logs: `~/tmp/opencode/race07-full100-final*.log`.
 - Read-only sources: `../Race07Complete/GameData`, `../RF1Vanilla/`,
   `../GTLSteam/`, `../GTR2Steam/`; reference API `../rfactortools/`.
 - Never copy game data or third-party binaries into the repo.
