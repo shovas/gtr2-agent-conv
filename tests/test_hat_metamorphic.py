@@ -17,8 +17,11 @@ def circuit(dx=0.0, dz=0.0, scale=1.0, height_shift=0.0, count=120):
     lines = ["[features]\n"]
     for i in range(count):
         angle = 2 * math.pi * i / count
-        x = scale * (300 * math.cos(angle)) + dx
-        z = scale * (300 * math.sin(angle)) + dz
+        # Slightly irregular radius avoids exact distance ties; a perfectly
+        # symmetric circuit can flip nearest-neighbour choices on 1e-12 noise.
+        radius = 300 + 17 * math.sin(i * 0.37) + 5 * math.cos(i * 1.13)
+        x = scale * (radius * math.cos(angle)) + dx
+        z = scale * (radius * math.sin(angle)) + dz
         y = 2 * math.sin(i * 0.2) + height_shift
         lines.append(f"[waypoint]\nwp_pos = ({x:.3f}, {y:.3f}, {z:.3f})\n")
     return "".join(lines)
