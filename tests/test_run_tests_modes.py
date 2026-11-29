@@ -49,6 +49,19 @@ class TestModesTest(unittest.TestCase):
         self.assertEqual(len(serial.errors), len(parallel.errors))
         self.assertEqual(serial.wasSuccessful(), parallel.wasSuccessful())
 
+    def test_sharding_preserves_counts(self):
+        methods = run_tests._module_methods("test_corpus_deep2")
+        self.assertGreater(len(methods), run_tests.SHARD_THRESHOLD)
+        self.assertEqual(len(methods), len(set(methods)))
+        module = run_tests._module_methods("test_bc6h_format")
+        self.assertTrue(module)
+        first = run_tests._run_shard("test_bc6h_format", module[:1], 0)
+        second = run_tests._run_shard("test_bc6h_format", module[1:2], 1)
+        merged = run_tests.AggregatedResult([first, second])
+        self.assertEqual(merged.testsRun, 2)
+        self.assertEqual(len(merged.parts), 1)
+        self.assertTrue(merged.wasSuccessful())
+
     def test_default_jobs_tracks_physical_cores(self):
         jobs = run_tests.default_jobs()
         self.assertGreaterEqual(jobs, 1)

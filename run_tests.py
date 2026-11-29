@@ -11,16 +11,19 @@ so selection is deterministic. Default mode is ``normal``.
     python3 run_tests.py --coverage         # optional line-coverage report
     python3 run_tests.py --jobs 4           # limit parallel workers (default: physical core count)
 
-Tests are parallelised **per module**: each worker process loads one module and
-runs its tests in the normal alphabetical order, so module-local ordering and
-per-process global state stay intact. Cross-module order is not guaranteed, so
-tests must not depend on another module having run first (they do not). Coverage
-forces a single process.
+Tests are parallelised per module, with oversized modules (>40 test methods)
+split into contiguous shards of methods running in separate processes. Each
+worker keeps module-local source order and isolated globals; cross-module order
+is not guaranteed (tests do not depend on it). Tasks run longest-first, workers
+are capped by physical cores and free memory, and coverage forces serial mode.
 """
 from __future__ import annotations
 
 import argparse
+import ast
+import importlib
 import io
+import math
 import os
 import subprocess
 import sys
@@ -59,6 +62,15 @@ NORMAL_EXTRA = (
 )
 
 
+# Modules above this many test methods are split into shards so one large
+# module (e.g. test_corpus_deep2 with 285 methods) cannot dominate the critical
+# path of a process pool. Shards keep their methods in source order.
+SHARD_THRESHOLD = 40
+GB_PER_WORKER = 2.5
+# Modules whose tests share process-global state and must stay together.
+NO_SHARD: frozenset[str] = frozenset()
+
+
 def all_modules() -> tuple[str, ...]:
     return tuple(sorted(p.stem for p in (ROOT / "tests").glob("test_*.py")))
 
@@ -79,24 +91,77 @@ def run_suite(modules: tuple[str, ...]):
     return unittest.TextTestRunner(verbosity=1).run(suite)
 
 
+def _record(name: str, result, elapsed: float, shard: int = 0) -> dict:
+    return {"module": name, "shard": shard, "elapsed": round(elapsed, 2),
+            "tests_run": result.testsRun,
+            "failures": [(str(test), traceback) for test, traceback in result.failures],
+            "errors": [(str(test), traceback) for test, traceback in result.errors],
+            "skipped": len(result.skipped)}
+
+
 def _run_module(name: str) -> dict:
     """Run one test module in a worker process, returning serialisable results."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     suite = unittest.TestSuite()
     suite.addTests(unittest.TestLoader().loadTestsFromName(f"tests.{name}"))
     stream = io.StringIO()
+    start = time.monotonic()
     result = unittest.TextTestRunner(stream=stream, verbosity=1).run(suite)
-    return {"module": name, "tests_run": result.testsRun,
-            "failures": [(str(test), traceback) for test, traceback in result.failures],
-            "errors": [(str(test), traceback) for test, traceback in result.errors],
-            "skipped": len(result.skipped)}
+    return _record(name, result, time.monotonic() - start)
+
+
+def _module_methods(name: str) -> list[tuple[str, str]]:
+    """Return ``(class, method)`` pairs in source order, without importing."""
+    path = ROOT / "tests" / f"{name}.py"
+    if not path.is_file():
+        return []
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+    except SyntaxError:
+        return []
+    pairs = []
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef):
+            for child in node.body:
+                if (isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                        and child.name.startswith("test_")):
+                    pairs.append((node.name, child.name))
+    return pairs
+
+
+def _run_shard(name: str, methods: list[tuple[str, str]], shard: int) -> dict:
+    """Run a contiguous subset of a module's test methods in its own process."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    module = importlib.import_module(f"tests.{name}")
+    suite = unittest.TestSuite()
+    for class_name, method_name in methods:
+        suite.addTest(getattr(module, class_name)(method_name))
+    stream = io.StringIO()
+    start = time.monotonic()
+    result = unittest.TextTestRunner(stream=stream, verbosity=1).run(suite)
+    return _record(name, result, time.monotonic() - start, shard)
 
 
 class AggregatedResult:
     """Minimal unittest-compatible result for the aggregate report."""
 
     def __init__(self, parts: list[dict]):
-        self.parts = sorted(parts, key=lambda item: item["module"])
+        # Several shards can belong to one module; merge them so the report
+        # contract (one record per module, identical counts) is unchanged.
+        merged: dict[str, dict] = {}
+        for part in parts:
+            name = part["module"]
+            if name not in merged:
+                merged[name] = {"module": name, "shard": 0,
+                                "elapsed": 0.0, "tests_run": 0,
+                                "failures": [], "errors": [], "skipped": 0}
+            target = merged[name]
+            target["elapsed"] += part.get("elapsed", 0.0)
+            target["tests_run"] += part["tests_run"]
+            target["failures"].extend(part["failures"])
+            target["errors"].extend(part["errors"])
+            target["skipped"] += part["skipped"]
+        self.parts = sorted(merged.values(), key=lambda item: item["module"])
         self.testsRun = sum(part["tests_run"] for part in self.parts)
         self.failures = [(test, tb)
                          for part in self.parts for test, tb in part["failures"]]
@@ -183,11 +248,46 @@ def default_jobs() -> int:
     return max(1, cores)
 
 
+def _free_memory_gb() -> float | None:
+    """Available physical memory on Linux, or None when unknown."""
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) / 1024.0 ** 2
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
+
+
 def run_parallel(modules: tuple[str, ...], jobs: int) -> AggregatedResult:
+    """Run modules (and shards of oversized modules) in a bounded pool.
+
+    Tasks are submitted longest-first so the critical path is short; each
+    module's methods stay in source order inside a shard.
+    """
     parts = []
     workers = max(1, min(jobs, len(modules)))
+    tasks: list[tuple[int, tuple]] = []
+    for name in modules:
+        methods = _module_methods(name)
+        if name in NO_SHARD or len(methods) <= SHARD_THRESHOLD:
+            tasks.append((len(methods) or 1, (name, None, 0)))
+            continue
+        shards = min(workers, max(1, math.ceil(len(methods) / SHARD_THRESHOLD)))
+        size = math.ceil(len(methods) / shards)
+        for index in range(shards):
+            chunk = methods[index * size:(index + 1) * size]
+            if chunk:
+                tasks.append((len(chunk), (name, chunk, index)))
+    tasks.sort(key=lambda item: -item[0])
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(_run_module, name): name for name in modules}
+        futures = {}
+        for _weight, (name, methods, shard) in tasks:
+            if methods is None:
+                future = pool.submit(_run_module, name)
+            else:
+                future = pool.submit(_run_shard, name, methods, shard)
+            futures[future] = (name, shard)
         for future in as_completed(futures):
             parts.append(future.result())
     return AggregatedResult(parts)
@@ -231,11 +331,22 @@ def main(argv=None) -> int:
     if cov is not None and jobs != 1:
         print("coverage requested: forcing serial execution")
         jobs = 1
+    if jobs > 1:
+        free = _free_memory_gb()
+        if free is not None:
+            capped = max(1, min(jobs, int(free / GB_PER_WORKER)))
+            if capped < jobs:
+                print(f"memory limit: reducing workers {jobs} -> {capped}")
+                jobs = capped
     start = time.monotonic()
     result = run_suite(modules) if jobs == 1 else run_parallel(modules, jobs)
     elapsed = time.monotonic() - start
     for test, traceback in result.failures + result.errors:
         print(f"FAIL: {test}\n{traceback}")
+    if jobs > 1 and result.parts:
+        slowest = sorted(result.parts, key=lambda part: -part["elapsed"])[:5]
+        print("slowest modules: " + ", ".join(
+            f"{part['module']}={part['elapsed']:.1f}s" for part in slowest))
 
     if cov is not None:
         cov.stop()

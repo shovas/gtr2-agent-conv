@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Test runner shards oversized modules
+- Implemented the documented parallelization plan in `run_tests.py`: per-module worker timing, contiguous method shards for modules over 40 tests (e.g. `test_corpus_deep2`'s 285 methods), longest-first task submission, and a free-memory worker cap. Module/report contract is unchanged — shard results merge into one record per module. Targeted runner tests pass (8/8); quick/normal/full ladder and wall-time comparison pending after the currently running full tier finishes.
+
 ## 2026-11-29 - Clamp GTR2-target AIW/Instance limits
 - `race07_to_gtr2.py` now clamps `garagespots` to the actual `GarPos` slot count (1..3) in converted AIWs and shortens `Instance=` names longer than 31 characters deterministically (23 chars + `_` + 7-hex digest). Corpus-backed: 8 Race07 AIWs declared 6–40 garagespots while all GTR2/GTL/rF1/GSC/SCE/AMS AIWs cap at 3; one Race07 TRK had 17 names >31 (max 48), while all 26,944 GTR2 names are ≤25. One-off real-corpus check: Zandvoort_2007 converted with both AIWs clamped to 3; source TRK helper shortened all 17 long names to ≤31. Quick 185/185, normal 343/343; full tier pending.
 
