@@ -40,9 +40,12 @@ dedicated-server session; no converted track geometry has been loaded.*
   stem-tolerant converter fingerprint (2026-11-29, 3,174.8 s at `--jobs 2`)
   again converted **100/100 items** with 0 invalid/errors and 0 failed meshes
   (22,061 textures, 925 resolved dependencies);
-  unresolved references fell from 99 (78 basenames) to **44 (41 basenames)**
-  — the rest are ambiguous or absent source data. 7 advisory physics warnings
-  remain; none blocks structural validity. Per-dimension coverage is available via
+  a later refresh after fixing JCA-encrypted GMT parsing (3,402.4 s) still
+  converted **100/100** with 0 invalid/errors and revealed previously invisible
+  material references: 23,606 textures, 18,728 materials, 2,470 resolved
+  dependencies and **211 unresolved refs** (the earlier 44 was an undercount).
+  An end-to-end stem audit of 67 tracks cut dangling material refs from 386 to
+  98. 7 advisory physics warnings remain; none blocks structural validity. Per-dimension coverage is available via
   `conversion_status.py --whole-game`. `--jobs N` (1 default, max 4) converts
   independent items in a bounded process pool; parent-owned manifest and
   copy-on-write inherited indexes keep results identical to serial runs

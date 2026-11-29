@@ -95,7 +95,13 @@ converts a JCA-wrapped synthetic GMT and verifies the referenced texture is
 copied into the output archive. Targeted re-runs: Brno now resolves the added
 references (only genuinely absent `banner.dds` remains unresolved); Chayka 1,
 Okayama_2010 2 and Karlskoga_10 25 unresolved refs are unchanged. A full
-100-item refresh is running to apply the fix to all outputs.
+100-item refresh after the passing test ladder (3,402.4 s) still produced
+100/100 valid items and revealed the previously invisible material references:
+textures 22,061→23,606, materials 4,834→18,728, resolved dependencies
+925→2,470, and reported unresolved refs 44→211 (the old 44 was an undercount).
+Re-running the original stem audit cut dangling material refs from 386 to 98;
+the remainder are genuinely absent or malformed names (e.g. `.dds`,
+`race_game banner.dds`).
 
 ## HAT v2 auto height alignment sign error (2026-11-29)
 

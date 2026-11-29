@@ -117,11 +117,14 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 - Whole-game Race07 driver (`race07_whole_game.py`) completed a **full
   single-version pass over all 100 discovered items** under the final
   stem-tolerant texture fingerprint: 100 converted, 0 skipped, 0 invalid, 0
-  errors, 0 failed meshes (3,174.8 s at `--jobs 2`). Manifest and report both
+  errors, 0 failed meshes (3,402.4 s at `--jobs 2` after the encrypted-GMT fix).
+  Manifest and report both
   contain 100 items; `--dry-run` reports all 100 reusable.
-- Coverage: 55,899 meshes / 55,830 valid, 22,061 textures, 4,834 materials,
-  643/643 RaceGMT, 88 animations, 925 resolved dependencies. Unresolved
-  references fell from 99 (78 basenames) to **44 (41 basenames)**; 7 advisory
+- Coverage after the encrypted-GMT fix refresh (3,402.4 s): 55,899 meshes /
+  55,830 valid, 23,606 textures, 18,728 materials, 643/643 RaceGMT, 88
+  animations, 2,470 resolved dependencies, **211 unresolved refs** (the earlier
+  44 was an undercount because encrypted GMTs contributed no material refs). An
+  end-to-end stem audit reduced dangling material refs from 386 to 98. 7 advisory
   physics warnings remain (template-vs-derived horsepower and one missing
   source `.tyr`). This is **offline structural validation only** — no in-game
   geometry acceptance.

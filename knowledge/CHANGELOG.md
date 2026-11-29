@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: verified the encrypted-GMT fix at full scale: the post-test refresh converted 100/100 items in 3,402.4 s with 0 invalid/errors; textures 22,061→23,606, materials 4,834→18,728, resolved 925→2,470, unresolved refs 44→211 (the old count omitted refs from encrypted GMTs). End-to-end stem audit of 67 tracks reduced dangling material refs 386→98. Updated `CHANGES.md`, `CAPABILITIES.md`, `knowledge/SUMMARY.md`, `docs/status-handoff.md`, `docs/open-issues-research.md`.
+
 - 2026-11-29: completed the quick → normal → full ladder for the encrypted-GMT fix after correcting a stale f0 threshold found by the first full run: quick 183/183, normal 341/341, full 903/903 (0 failures, 1 skipped, 2,693.1 s). Per the new policy the Race07 full refresh was launched only after the full tier passed. Updated `docs/status-handoff.md`, `CHANGES.md`.
 
 - 2026-11-29: cross-checked `../ac2gtr2` safety rules against local game corpora instead of assuming engine rules: GTR2/GTL/rF1/GSC/SCE/AMS AIWs cap `garagespots` at 3 (Race07 8 files at 6–40, also in converted output), GTR2/GTL TRK `Instance=` names max 25 (Race07 up to 48; 127 converted names >31), stock GTR2 HATs contain needle triangles, location folders max 20 chars, pitspots max 52. Added `docs/format-findings.md` §0b and updated `knowledge/topics/ac2gtr2.md`, `docs/negative-results-index.md`, `docs/open-issues-research.md`, `docs/status-handoff.md`, `CHANGES.md`. No code changed.
