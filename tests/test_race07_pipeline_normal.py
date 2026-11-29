@@ -77,6 +77,45 @@ class Race07PipelineNormalTest(unittest.TestCase):
         result = pipeline.validate_output(outdir)
         self.assertTrue(result["ok"], result["errors"])
 
+    def test_stock_gtr2_tga_refs_use_dds_members(self):
+        """Sampled stock GMTs name `.tga` textures shipped as `.dds`."""
+        import gmt_format
+        root = ROOT.parent / "GTR2Steam" / "GameData"
+        # Case-insensitive: GTR2 ships `Misc.GTR` with uppercase extension.
+        archives = sorted(p for p in root.rglob("*")
+                          if p.is_file() and p.suffix.lower() == ".gtr")
+        if not archives:
+            self.skipTest("GTR2 corpus not present")
+        refs: set[str] = set()
+        members: set[str] = set()
+        # Members may live in a shared archive outside the sampled GMT archives,
+        # so collect every member name first (cheap: no mesh parsing).
+        for archive in archives:
+            try:
+                _mtype, entries = mas_tool.read_archive(archive)
+            except Exception:
+                continue
+            members.update(e.name.lower() for e in entries)
+        for archive in archives[::max(1, len(archives) // 30)][:30]:
+            _mtype, entries = mas_tool.read_archive(archive)
+            for entry in entries:
+                if not entry.name.lower().endswith(".gmt"):
+                    continue
+                gmt = gmt_format.parse_gmt(entry.name, data=entry.data)
+                for material in gmt.materials:
+                    for string in material.strings:
+                        name = string.replace("\\", "/").split("/")[-1].lower()
+                        if name.endswith((".tga", ".dds")):
+                            refs.add(name)
+        tga = sorted(r for r in refs if r.endswith(".tga"))
+        self.assertGreater(len(tga), 20)
+        with_dds = sum(1 for r in tga if r[:-4] + ".dds" in members)
+        with_exact = sum(1 for r in tga if r in members)
+        self.assertGreaterEqual(with_dds / len(tga), 0.90,
+                                f"only {with_dds}/{len(tga)} stem matches")
+        self.assertLess(with_exact / len(tga), 0.10,
+                        f"unexpectedly many exact .tga members: {with_exact}")
+
 
 if __name__ == "__main__":
     unittest.main()

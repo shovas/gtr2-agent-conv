@@ -44,6 +44,11 @@ affected tracks with the cached shared indexes: Chayka 9→1 unresolved,
 Okayama_2010 30→2, Karlskoga_10 27→25; all three validate cleanly and every
 stem-resolved member has a real DDS/TGA/BMP payload.
 
+**Negative recorded:** the remaining Karlskoga_10 references are not hidden in
+source archives — Race07Complete/GameData contains only one `.mas`/`.gtr`
+archive and none of the sampled basenames occur in it. Revisiting them needs a
+different source of shared texture bytes, not archive-member indexing.
+
 **Negative recorded:** an intermediate version let the target stem lookup match
 `AMBULANCE.GMT` for `ambulance.dds` because the whole-game target index includes
 `.gmt` suffixes. Passing an explicit image-suffix allowlist fixed it; do not
