@@ -37,14 +37,16 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 ## Current verified state
 
 - Whole-game Race07 driver (`race07_whole_game.py`) completed a **full
-  single-version pass over all 100 discovered items** under the final pipeline
-  fingerprint: 100 converted, 0 skipped, 0 invalid, 0 errors, 0 failed meshes
-  (3,323 s at `--jobs 2`). Manifest and report both contain 100 items.
-- Coverage: 55,899 meshes / 55,830 valid, 22,055 textures, 4,834 materials,
-  643/643 RaceGMT, 88 animations, 919 resolved dependencies. The 99 unresolved
-  references span 78 distinct basenames; 7 advisory physics warnings remain
-  (template-vs-derived horsepower and one missing source `.tyr`). This is
-  **offline structural validation only** — no in-game geometry acceptance.
+  single-version pass over all 100 discovered items** under the final
+  stem-tolerant texture fingerprint: 100 converted, 0 skipped, 0 invalid, 0
+  errors, 0 failed meshes (3,174.8 s at `--jobs 2`). Manifest and report both
+  contain 100 items; `--dry-run` reports all 100 reusable.
+- Coverage: 55,899 meshes / 55,830 valid, 22,061 textures, 4,834 materials,
+  643/643 RaceGMT, 88 animations, 925 resolved dependencies. Unresolved
+  references fell from 99 (78 basenames) to **44 (41 basenames)**; 7 advisory
+  physics warnings remain (template-vs-derived horsepower and one missing
+  source `.tyr`). This is **offline structural validation only** — no in-game
+  geometry acceptance.
 - `conversion_status.py --whole-game DIR` now reports `validated 100/100 items
   converted, 0 failures`; `conversion-report.json` accumulates results across
   bounded `--only`/`--limit` runs.
@@ -56,7 +58,7 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   produces validator-clean HATs with median perimeter ~7.8 m, depth 13 and
   shared-edge fraction 0.72–0.74 on three real tracks.
 - Tests: media-tool module 90/90 (full-only file, run directly), normal tier
-  323/323, quick tier 176/176. `pre_push_check.py` PASS. Full tier was **not**
+  327/327, quick tier 176/176. `pre_push_check.py` PASS. Full tier was **not**
   run (requires explicit user request).
 
 ## What worked
@@ -86,7 +88,10 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   Chayka 9→1, Okayama_2010 30→2, Karlskoga_10 27→25 unresolved refs, all valid.
   Quick tests pass; normal tier 325/325. An intermediate attempt that matched
   `AMBULANCE.GMT` for `ambulance.dds` was fixed by an explicit image-suffix
-  allowlist.
+  allowlist. The subsequent full refresh confirmed 100/100 with 44 unresolved
+  refs (down from 99); `_coverage()` was corrected to count `resolved_stem` and
+  the manifest version/coverage were recomputed in place from unchanged
+  reports, so no second reconversion was needed.
 - All findings recorded newest-first in `CHANGES.md` and
   `docs/open-issues-research.md`.
 
@@ -139,8 +144,10 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 3. **Runtime acceptance** on a native-Windows or Vulkan-capable Wine host.
 4. ~~Decide whether to push the two commits to `origin/master`.~~ Resolved:
    pushed 2026-11-29 (`35ebfdd..76838a0`).
-5. Refresh the invalidated whole-game manifest under the new pipeline
-   fingerprint and confirm the full-corpus unresolved-reference count.
+5. ~~Refresh the invalidated manifest under the new fingerprint.~~ Resolved:
+   full refresh completed 2026-11-29 (100/100, 44 unresolved refs, dry-run
+   confirms all entries reusable). Remaining work is only the 44 ambiguous or
+   absent references, not a pending refresh.
 
 ## Research backlog / candidate next tasks (brainstormed)
 
@@ -175,7 +182,8 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   `/tmp/opencode` is a compatibility symlink).
 - Whole-game outputs/manifest: `~/tmp/opencode/race07_whole/`.
 - HAT v2 sample output: `~/tmp/opencode/hat-v2-anderstorp.hat`.
-- Full-run logs: `~/tmp/opencode/race07-full100-final*.log`.
+- Full-run logs: `~/tmp/opencode/race07-full100-final*.log` and the 2026-11-29
+  stem-resolver refresh at `~/tmp/opencode/race07-full-stem-refresh.log`.
 - Read-only sources: `../Race07Complete/GameData`, `../RF1Vanilla/`,
   `../GTLSteam/`, `../GTR2Steam/`; reference API `../rfactortools/`.
 - Never copy game data or third-party binaries into the repo.

@@ -93,6 +93,13 @@ class WholeGameTest(unittest.TestCase):
         self.assertEqual(coverage["resolved_mesh_refs"], 1)
         self.assertEqual(coverage["valid_meshes"], 3)
 
+    def test_coverage_counts_stem_resolved_images(self):
+        coverage = driver._coverage(
+            {"resolved_shared": [{"ref": "a.dds"}],
+             "resolved_stem": [{"ref": "b.tga", "member": "B.DDS"}],
+             "resolved_target": [{"ref": "c.dds"}]}, {})
+        self.assertEqual(coverage["resolved"], 3)
+
     def test_coverage_aggregates_manifest_entries(self):
         manifest = {
             "track:A": {"coverage": {"meshes": 10, "materials": 4, "unresolved": 2}},

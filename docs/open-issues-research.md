@@ -76,6 +76,16 @@ Determinism check: converting Chayka and Okayama_2010 twice under the new
 resolver produced byte-identical output trees (SHA-256 of every relative path
 and file contents), with identical unresolved/stem-resolved counts.
 
+A full `--no-resume --jobs 2` refresh under the new pipeline fingerprint
+(3,174.8 s) then converted **100/100 items** with 0 invalid, 0 errors and 0
+failed meshes. Unresolved references fell from 99 (78 basenames) to **44 (41
+basenames)**; 15 are explicitly recorded as `resolved_stem` (the rest of the
+improvement is satisfied by same-stem files already shipped in the target
+archive). Coverage initially undercounted resolutions because `resolved_stem`
+was omitted from `_coverage()`; fixed, and the manifest/report version and
+coverage were recomputed in place from the unchanged conversion reports — a
+`--dry-run` now confirms all 100 entries are reusable without reconversion.
+
 **Negative recorded:** the remaining Karlskoga_10 references are not hidden in
 source archives — Race07Complete/GameData contains only one `.mas`/`.gtr`
 archive and none of the sampled basenames occur in it. Revisiting them needs a

@@ -212,7 +212,8 @@ def _coverage(report: dict, validation: dict) -> dict:
                      len(report.get("resolved_corpus") or []) +
                      len(report.get("resolved_search") or []) +
                      len(report.get("resolved_tires") or []) +
-                     len(report.get("resolved_target") or [])),
+                     len(report.get("resolved_target") or []) +
+                     len(report.get("resolved_stem") or [])),
     }
 
 
