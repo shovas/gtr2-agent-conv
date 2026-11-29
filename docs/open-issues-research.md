@@ -72,6 +72,10 @@ affected tracks with the cached shared indexes: Chayka 9→1 unresolved,
 Okayama_2010 30→2, Karlskoga_10 27→25; all three validate cleanly and every
 stem-resolved member has a real DDS/TGA/BMP payload.
 
+Determinism check: converting Chayka and Okayama_2010 twice under the new
+resolver produced byte-identical output trees (SHA-256 of every relative path
+and file contents), with identical unresolved/stem-resolved counts.
+
 **Negative recorded:** the remaining Karlskoga_10 references are not hidden in
 source archives — Race07Complete/GameData contains only one `.mas`/`.gtr`
 archive and none of the sampled basenames occur in it. Revisiting them needs a
