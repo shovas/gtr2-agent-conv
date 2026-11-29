@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: implemented bounded `--jobs` parallelism in `batch_convert.py` (archive-grouped tasks, worker-local reason counters, ordered parent writes, max 4 workers). Normal-tier regression confirms serial and parallel reports plus four output files are identical on a real VRL sample. Updated `docs/whole-game-drivers.md`, `CHANGES.md`; full ladder pending.
+
 - 2026-11-29: added standalone `validate_runtime_safety.py` with corpus-backed GTR2-target errors (garagespots ≤3, Instance ≤31, folder ≤32) and heuristic advisories; applied to the current Race07 output: 0 errors, 88 advisories (missing stock shared MASFiles), 88 AIWs / 88 TRKs / 88,918 instance names checked. Quick tests added; ladder pending. Recorded in `CHANGES.md`, `README.md`.
 
 - 2026-11-29: final verification ladder passed after the HAT metamorphic fixture fix: quick 189/189, normal 347/347, full 909/909 (0 failures, 1 skipped, 1,128.8 s). The limits-fix Race07 refresh was already verified (100/100, 8 clamped AIWs, 127 shortened instance names). Updated `docs/status-handoff.md`, `CHANGES.md`.

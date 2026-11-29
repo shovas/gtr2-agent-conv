@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Bounded parallelism for batch_convert
+- Implemented the documented plan: `batch_convert.py` now collects task descriptors, groups consecutive members of the same archive, converts them in a bounded process pool (`--jobs`, 1 = serial default, max 4) with worker-local reason counters, and writes outputs in collection order. A normal-tier regression compares `--jobs 1` vs `--jobs 2` on a 4-member VRL sample: identical reports and byte-identical outputs. Full ladder pending.
+
 ## 2026-11-29 - Runtime-safety validator
 - Added `validate_runtime_safety.py` with corpus-backed GTR2-target errors (`garagespots` ≤3, `Instance=` ≤31 chars, location folder ≤32 chars) and heuristic advisories (`pitspots` ≤60, empty GRID/TELEPORT, stock shared MASFile conventions). It never rewrites files. On the current 100-item Race07 output it reports 0 errors, 88 advisories (all missing `Skies_central.gtr`/`TeamMaps2.gtr` references) and checks 88 AIWs / 88 TRKs / 88,918 instance names. Quick-tier tests added; ladder pending.
 

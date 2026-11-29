@@ -12,7 +12,9 @@ directory. Game data is never copied into this repository.
 from __future__ import annotations
 
 import argparse
+import os
 import struct
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import gmt_format
@@ -175,57 +177,111 @@ def convert_member(kind: str, data: bytes, template: bytes, name: str,
     return output
 
 
+def _convert_task(task: tuple[str, str, tuple[str, ...], tuple[str, ...], bytes]):
+    """Convert one archive group; worker-local reasons avoid shared state."""
+    kind, source, entries, destinations, template = task
+    local: dict[str, int] = {}
+    outputs = []
+    if kind == "racegmt":
+        data = Path(source).read_bytes()
+        output = convert_member(kind, data, template, Path(source).name, local)
+        if output is not None:
+            outputs.append((destinations[0], output))
+    else:
+        _mtype, members = mas_tool.read_archive(Path(source))
+        by_name = {member.name: member for member in members}
+        for name, destination in zip(entries, destinations):
+            member = by_name.get(name)
+            if member is None or not member.data:
+                continue
+            output = convert_member(kind, member.data, template, name, local)
+            if output is not None:
+                outputs.append((destination, output))
+    return outputs, local
+
+
 def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
                   roots: dict[str, Path] | None = None,
-                  reasons: dict[str, int] | None = None) -> dict:
-    """Convert up to ``limit`` members per family; return a report."""
+                  reasons: dict[str, int] | None = None,
+                  jobs: int = 1) -> dict:
+    """Convert up to ``limit`` members per family; return a report.
+
+    ``jobs=1`` (default) keeps the original serial behaviour. With ``jobs>1``
+    consecutive members of the same archive are grouped into one task so each
+    worker decompresses an archive at most once; the parent writes results in
+    collection order and merges reason counters.
+    """
     roots = roots or DEFAULT_ROOTS
     out_dir.mkdir(parents=True, exist_ok=True)
     report: dict[str, int] = {}
     reasons = reasons if reasons is not None else {}
+    tasks: list[tuple[str, str, tuple[str, ...], tuple[str, ...]]] = []
+    scanned_by_kind: dict[str, int] = {}
+
     for kind, ext in (("vrl", ".vrl"), ("gtr1", ".gmt"), ("gsc", ".gmt"),
                       ("racegmt", ".gmt"), ("mts", ".mts")):
-        target = out_dir / kind
-        target.mkdir(exist_ok=True)
-        scanned = written = 0
-        # Callers may override only some families; fall back to defaults.
+        (out_dir / kind).mkdir(exist_ok=True)
+        scanned = 0
         selected = roots.get(kind, DEFAULT_ROOTS[kind])
         if not isinstance(selected, (list, tuple)):
             selected = (selected,)
         for root in selected:
             if kind == "racegmt":
-                # Loose DLC meshes: preserve relative paths under the corpus.
                 source_root = Path(root)
                 candidates = sorted(p for p in source_root.rglob("*.gmt")
                                     if p.is_file() and p.read_bytes()[:8] == race_gmt.MAGIC)
                 for path in candidates:
-                    data = convert_member(kind, path.read_bytes(), template,
-                                          path.name, reasons)
+                    safe = path.relative_to(source_root).with_suffix(".gmt")
+                    tasks.append((kind, str(path), (), (str(safe),)))
                     scanned += 1
-                    if data is not None:
-                        safe = path.relative_to(source_root).with_suffix(".gmt")
-                        destination = target / safe
-                        destination.parent.mkdir(parents=True, exist_ok=True)
-                        destination.write_bytes(data)
-                        written += 1
                     if limit and scanned >= limit:
                         break
             else:
                 for arc, entry in archive_members(Path(root), ext, kind):
                     if kind == "mts" and not (entry.data or b"").startswith(b"CUBE_MTS_4.10"):
                         continue
-                    data = convert_member(kind, entry.data, template, entry.name, reasons)
+                    safe = arc.stem + "_" + Path(entry.name).stem + ".gmt"
+                    tasks.append((kind, str(arc), (entry.name,), (safe,)))
                     scanned += 1
-                    if data is not None:
-                        safe = arc.stem + "_" + Path(entry.name).stem + ".gmt"
-                        (target / safe).write_bytes(data)
-                        written += 1
                     if limit and scanned >= limit:
                         break
             if limit and scanned >= limit:
                 break
+        scanned_by_kind[kind] = scanned
+
+    # Merge consecutive members of the same archive into one worker task.
+    groups: list[tuple[str, str, tuple[str, ...], tuple[str, ...]]] = []
+    for kind, source, names, destinations in tasks:
+        if (kind == "racegmt" or not groups or
+                groups[-1][0] != kind or groups[-1][1] != source):
+            groups.append((kind, source, names, destinations))
+        else:
+            previous = groups[-1]
+            groups[-1] = (kind, source, previous[2] + names,
+                          previous[3] + destinations)
+
+    written: dict[str, int] = {kind: 0 for kind in scanned_by_kind}
+    full_tasks = [group + (template,) for group in groups]
+    workers = max(1, min(jobs, len(full_tasks), max(1, (os.cpu_count() or 2) // 2), 4))
+    if workers == 1:
+        results = [_convert_task(task) for task in full_tasks]
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(_convert_task, full_tasks))
+
+    for (kind, _source, _names, _destinations), (outputs, local) in zip(
+            groups, results):
+        for reason, count in local.items():
+            reasons[reason] = reasons.get(reason, 0) + count
+        for name, data in outputs:
+            destination = out_dir / kind / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(data)
+            written[kind] += 1
+
+    for kind, scanned in scanned_by_kind.items():
         report[f"{kind}_scanned"] = scanned
-        report[f"{kind}_written"] = written
+        report[f"{kind}_written"] = written[kind]
     return report
 
 
@@ -234,11 +290,14 @@ def main(argv=None) -> int:
     ap.add_argument("--template", required=True, help="real GTR2 .gmt template")
     ap.add_argument("--out", required=True, help="output directory (outside the repo)")
     ap.add_argument("--limit", type=int, default=0, help="max members per family (0 = all)")
+    ap.add_argument("--jobs", type=int, default=1,
+                    help="parallel workers (1 = serial, default; max 4)")
     args = ap.parse_args(argv)
     template = Path(args.template).read_bytes()
     gmt_format.parse_gmt("template.gmt", data=template)  # fail early on bad template
     reasons: dict[str, int] = {}
-    report = batch_convert(template, Path(args.out), args.limit, reasons=reasons)
+    report = batch_convert(template, Path(args.out), args.limit,
+                           reasons=reasons, jobs=args.jobs)
     for key, value in report.items():
         print(f"{key}={value}")
     for reason, count in sorted(reasons.items(), key=lambda kv: -kv[1]):

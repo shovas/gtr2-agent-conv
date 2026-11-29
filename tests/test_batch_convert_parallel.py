@@ -1,0 +1,52 @@
+"""Serial vs bounded-parallel equivalence for batch_convert.py (normal tier)."""
+import hashlib
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import batch_convert  # noqa: E402
+import mas_tool  # noqa: E402
+
+
+def _template() -> bytes:
+    archive = (ROOT.parent / "GTR2Steam/GameData/Locations/Brno/Brno.gtr")
+    if not archive.is_file():
+        return b""
+    _mtype, entries = mas_tool.read_archive(archive)
+    return next((entry.data for entry in entries
+                 if entry.name.lower().endswith(".gmt") and entry.data), b"")
+
+
+def _fingerprints(root: Path) -> dict[str, str]:
+    return {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in root.rglob("*") if path.is_file()}
+
+
+class BatchParallelTest(unittest.TestCase):
+    def test_serial_and_parallel_reports_and_outputs_match(self):
+        template = _template()
+        vrl_root = ROOT.parent / "SportsCarGtUsa"
+        if not template or not vrl_root.is_dir():
+            self.skipTest("VRL/GTR2 corpora not present")
+        missing = Path("/nonexistent")
+        roots = {"vrl": vrl_root, "gtr1": missing, "gsc": missing,
+                 "racegmt": missing, "mts": missing}
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            outputs = []
+            reports = []
+            for jobs, folder in ((1, "serial"), (2, "parallel")):
+                out = Path(td) / folder
+                reports.append(batch_convert.batch_convert(
+                    template, out, limit=4, roots=roots, jobs=jobs))
+                outputs.append(_fingerprints(out))
+            self.assertEqual(reports[0], reports[1])
+            self.assertEqual(reports[0]["vrl_written"], 4)
+            self.assertEqual(outputs[0], outputs[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

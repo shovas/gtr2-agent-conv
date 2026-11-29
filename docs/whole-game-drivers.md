@@ -39,7 +39,7 @@ needs format-specific work, not just a template change.
 - **Dashboard:** `conversion_status.py --whole-game DIR` detects all three
   manifest names and aggregates their coverage.
 
-## Batch-converter parallelism plan (not implemented, 2026-11-29)
+## Batch-converter parallelism (implemented 2026-11-29)
 
 `batch_convert.py` currently converts members sequentially per family → root →
 member (`batch_convert:178-229`). `convert_member()` (`:80-175`) is effectively
@@ -65,6 +65,13 @@ Plan:
 5. Verify `--jobs 1` vs `--jobs N` on a bounded `--limit` sample: identical
    report counters and byte-identical output trees. Only then consider a full
    run, after the test ladder passes.
+
+Status: implemented — `batch_convert.py` collects task descriptors, groups
+consecutive archive members, runs them through a bounded `ProcessPoolExecutor`
+(`--jobs`, 1 = serial, max 4) with worker-local reason counters, and writes
+results in collection order. A normal-tier regression compares `--jobs 1` and
+`--jobs 2` on a 4-member VRL sample: identical reports and four byte-identical
+outputs. Full ladder verification pending.
 
 ## Adding another game
 
