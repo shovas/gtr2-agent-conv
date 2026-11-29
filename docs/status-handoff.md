@@ -8,7 +8,7 @@ Research backlog / brainstormed task ideas are in the final section here and in
 
 ## Repository state
 
-- `master` is in sync with `origin/master` (`35ebfdd..3a092d9`); the 2026-11-29
+- `master` is in sync with `origin/master` (`35ebfdd..ecf1d2b`); the 2026-11-29
   texture-resolution, HAT-negative, physics-classification and regression-test
   commits are all pushed. `pre_push_check.py` passed before the push.
 - **2026-11-29:** extension-insensitive texture resolution was implemented in
