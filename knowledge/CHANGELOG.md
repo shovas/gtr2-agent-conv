@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: deep-dived `../ac2gtr2` beyond the initial inventory: source-level shader/prefix tables and line references, rF1 AIW/TRK sanitation rules, `parallel.py` ordered-map memory cap, and runtime crash causes (HAT needle/distant triangles in `SpecialFX::Init()`, AIW pit/grid limits, path/Instance limits, coincident-face flicker). Expanded `knowledge/topics/ac2gtr2.md`; cross-referenced in `docs/format-findings.md`, `docs/negative-results-index.md`, `docs/open-issues-research.md`, `docs/status-handoff.md`, `CHANGES.md`. GPLv3 reference only, no code copied.
+
 - 2026-11-29: inventoried the GPLv3 `../ac2gtr2` reference converter read-only and created `knowledge/topics/ac2gtr2.md` with its GMT v2.10, shader, `specialfx.tec` prefix and validator facts plus concrete opportunities (material/shader adapter, stronger validators, placeholder tradeoff, multi-layout support). Added source/index entries and cross-references in `docs/format-findings.md`, `docs/open-issues-research.md`, `docs/status-handoff.md`, `CHANGES.md`. No code or game data copied.
 
 - 2026-11-29: full tier exposed a stale guard in `test_f0_halves_family_stable` (>2,000 groups vs 1,966 actually present in the 25,001-mesh sample, order-independent). Threshold corrected to ≥1,900; targeted test passes and the verification ladder restarted at quick (183/183) then normal (341/341). Full re-run in progress; no refresh started.

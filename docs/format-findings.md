@@ -36,8 +36,12 @@ The GPLv3 reference converter in `../ac2gtr2/` (`NOTES.md`, `gmt_gtr2.py`,
 This corroborates our `validate_materials` diagnostics and is a candidate
 source of *facts* for a future material adapter (reimplement; do not copy the
 GPLv3 code). The same notes report 532-byte GMT v2.10 headers and 108-byte mesh
-descriptors, consistent with our `gmt_format` model. Full relevance notes:
-`knowledge/topics/ac2gtr2.md`.
+descriptors, consistent with our `gmt_format` model. Its changelog also reports GTR2 runtime hazards we had not catalogued: HAT
+memory explosion from degenerate/needle/distant terrain triangles; AIW
+`pitspots` >60 or empty `[GRID]`/`[TELEPORT]` crashes; 32-char location folders,
+31-char `Instance=` names and 16-char layout IDs; and flicker from coincident
+same-normal triangles. These are external reports, not independently reproduced
+here. Full source-level notes: `knowledge/topics/ac2gtr2.md`.
 
 ## 1. GMT layouts and ISI encryption
 

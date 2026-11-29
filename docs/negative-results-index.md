@@ -91,6 +91,13 @@ validity nor byte preservation.
   to extend to roughly 4–11× the waypoint width and their heights are not
   available in AIW. Revisit only with lateral terrain data or a producer-side
   tessellation rule.
+- **Runtime-safety caveat (external source, 2026-11-29):** the GPLv3 `../ac2gtr2`
+  changelog reports that GTR2's HTree explodes in memory in `SpecialFX::Init()`
+  on zero-area faces, needle slivers (>50 m span, <10 m wide), >50 m terrain
+  triangles and >200 m off-road terrain; it strips them to fix a crash. The
+  long tail we measured is therefore not a target to reproduce blindly —
+  treat it as a possible crash hazard and prioritise near-road fidelity. Source:
+  `knowledge/topics/ac2gtr2.md` (external claim, not independently reproduced).
 
 ## 6. Runtime / client UI — blocked in this environment
 

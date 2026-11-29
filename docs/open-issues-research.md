@@ -67,8 +67,12 @@ in-game acceptance; (2) equivalent independently-written validator checks
 would strengthen structural confidence; (3) their neutral 4×4 DXT1 placeholders
 for missing textures are a possible but semantics-changing option for our 44
 unresolved Race07 refs; (4) multi-layout isolation and venue sanitization are
-relevant to Volvo/Automobilista support. Details and source locations:
-`knowledge/topics/ac2gtr2.md`; repository inventory: `knowledge/SOURCES.md`.
+relevant to Volvo/Automobilista support. A deeper source pass the same day
+added GTR2 runtime hazards (HAT degenerate/needle/distant triangles crashing
+`SpecialFX::Init()`, AIW `pitspots`/grid limits, path/Instance limits,
+coincident-face flicker) and the bounded ordered-map parallelism pattern to the
+topic doc. Details and exact source locations: `knowledge/topics/ac2gtr2.md`;
+repository inventory: `knowledge/SOURCES.md`.
 
 ## JCA-encrypted GMT texture refs were invisible to the converter (2026-11-29)
 

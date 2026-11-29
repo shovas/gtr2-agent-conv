@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 14:14:33 -0500 - ac2gtr2 deep dive: runtime crash causes
+- Expanded `knowledge/topics/ac2gtr2.md` from the initial inventory to a source-level deep dive: GMT/shader remap tables with line references, rF1 AIW/TRK constraints, `parallel.py` bounded ordered-map pattern, and runtime hazards the first pass missed — GTR2 HTree memory explosion on needle/distant HAT triangles, AIW `pitspots`>60 and empty grid/teleport crashes, 32/31/16-char path and name limits, and coincident-face flicker. Recast our HAT long-triangle tail from a fidelity target to a likely runtime hazard. Cross-linked in `docs/format-findings.md`, `docs/negative-results-index.md`, `docs/open-issues-research.md` and `docs/status-handoff.md`. Reference only (GPLv3); no code copied.
+
 ## 2026-11-29 14:06:27 -0500 - External ac2gtr2 reference inventoried
 - Read-only inventory of `../ac2gtr2` (GPLv3 AC/rF1/SCE → GTR2 converter): documented its GMT v2.10/`GFX.GTR`/`specialfx.tec` facts, rF1 prefix map, shared Reiza texture recovery and install verifier in `knowledge/topics/ac2gtr2.md`, `knowledge/SOURCES.md`, `knowledge/INDEX.md`, `docs/format-findings.md`, `docs/open-issues-research.md` and `docs/status-handoff.md`. Candidate work: independent material/shader adapter and stronger validators. No code or game data copied; no conversion script run.
 

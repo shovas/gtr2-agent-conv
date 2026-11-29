@@ -265,12 +265,13 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
    fields, adjacency and validator invariants; seeded rotating samples.
 8. ~~Add per-run deltas to `conversion-report.json`.~~ Resolved: `run_deltas`
    and `summary.run_delta` are written and shown in the dashboard.
-11. Evaluate an independently-written material/shader adapter using the GPLv3
-   `../ac2gtr2` format facts (prefix map, `GFX.GTR` stage requirements), plus
-   equivalent validator checks — reference only, no code copied; see
-   `knowledge/topics/ac2gtr2.md`.
 9. ~~Reuse the whole-game driver pattern for GTLSteam.~~ Resolved:
    `gtl_whole_game.py` converts and validates 11/11 locations.
+10. Evaluate an independently-written material/shader adapter using the deep-dive
+   `../ac2gtr2` facts (prefix map, `GFX.GTR` stage requirements), plus runtime
+   safety validator checks (HAT needle thresholds, AIW pit/grid limits, path
+   limits) — reference only, GPLv3, no code copied; see
+   `knowledge/topics/ac2gtr2.md`.
 10. Runtime acceptance on the external GE-Proton 11 + DXVK + native d3dx9 rig
    described in `docs/wine-runtime-guide.md` and `topics/external-linux-runtime-notes.md`
    if a host becomes available.
