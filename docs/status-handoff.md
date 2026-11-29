@@ -144,9 +144,10 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 - GameStockCar via `rf1_whole_game.py`: 10/10 locations converted and validated
   (1,543.7 s; 55 archives, 13 TRK, 26 adaptations, 195 TDF vars); resume skips
   all 10 after shared `.mas` discovery was generalized to sibling folders.
-- Tests: media-tool module 90/90 (full-only file, run directly), normal tier
-  340/340, quick tier 182/182. `pre_push_check.py` PASS. Full tier was **not**
-  run (requires explicit user request).
+- Tests: quick 183/183, normal 341/341, **full 903/903** (0 failures, 1
+  skipped, 2,693.1 s). `pre_push_check.py` PASS. Under the standing ladder,
+  quick → normal → full were run in order for the encrypted-GMT fix; the full
+  Race07 refresh was started only after the full tier passed.
 
 ## What worked
 

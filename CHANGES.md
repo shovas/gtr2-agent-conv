@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Full tier passes; refresh started afterwards
+- Completed the fix-verification ladder for the encrypted-GMT fix: the first full run caught one stale f0 threshold, which was corrected; quick 183/183, normal 341/341 and full 903/903 (0 failures, 1 skipped, 2,693.1 s) then passed in order. Following the new policy, the full 100-item Race07 refresh was launched only after the full tier completed, applying the decrypted-GMT texture fix to every output.
+
 ## 2026-11-29 14:19:37 -0500 - Cross-check ac2gtr2 rules against corpora
 - Verified ac2gtr2's safety limits against all local game corpora rather than assuming they are ISIMotor rules: `garagespots ≤3` is GTR2/GTL/rF1/GSC/SCE/AMS-consistent but 8 Race07 sources (and converted outputs) carry 6–40; `Instance=` ≤31 holds for all 26,944 GTR2 names but Race07 uses up to 48 (127 long names in converted TRKs); HAT needle triangles exist in stock GTR2 HATs (0.4–1.34% of leaves), so the crash rule is a converter heuristic. Location folders, pitspots and skybox MASFile counts also measured. Documented in `docs/format-findings.md` §0b, `knowledge/topics/ac2gtr2.md`, `docs/negative-results-index.md`, `docs/open-issues-research.md` and `docs/status-handoff.md`. No code changed.
 
