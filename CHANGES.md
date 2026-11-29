@@ -15,7 +15,7 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 - `rf1_whole_game.py` now finds shared `.mas` archives case-insensitively at the Locations root and in sibling folders that contain no `.scn` (e.g. GameStockCar's `ReizaCommon/AdPackStockcar.MAS`). A one-location GameStockCar check went from invalid (`unresolved MASFile: AdPackStockcar.gtr`) to valid; a full 10-location run is in progress. Normal tier 338 tests, 0 failures.
 
 ## 2026-11-29 - Independent GMT audit of whole-game outputs
-- Parsed all 15,626 GMT members in the converted rF1 (70 archives) and GTL (53 archives) trees with zero failures. Material-prefix diagnostics flag 263 rF1 and 89 GTL advisory naming issues inherited from source strings; no structural errors. Documented in `docs/open-issues-research.md`.
+- Parsed all 32,410 GMT members in the converted rF1 (70 archives), GTL (53) and GameStockCar (55) trees with zero failures. Material-prefix diagnostics flag 263 rF1, 89 GTL and 5 GSC advisory naming issues inherited from source strings; no structural errors. Documented in `docs/open-issues-research.md`.
 
 ## 2026-11-29 01:48:29 -0500 - Location-matched rF1 templates
 - `rf1_whole_game.py` now prefers GTR2 config templates from the same-named location folder (e.g. rFactor Barcelona layouts use `GTR2Steam/Locations/Barcelona/3Barcelona.gdb`) and falls back to generic Anderstorp templates by suffix. Full re-run still converts and validates 16/16 locations with 0 failures (112.1 s). Normal tier 337 tests, 0 failures.

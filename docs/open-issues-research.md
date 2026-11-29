@@ -1,12 +1,13 @@
 ## Independent GMT parse check across converted rF1/GTL trees (2026-11-29)
 
-Parsed every GMT member of the 70 rF1 and 53 GTL whole-game output archives with
-`gmt_format.parse_gmt()`: 8,220 + 7,406 = **15,626 GMTs, 0 parse failures**.
-`validate_materials.check_gmt()` flags 263 rF1 and 89 GTL materials whose names
-look like terrain but lack a SimBin `GRAS`/`GRVL`/`ROAD`/`DIRT` prefix; these are
-advisory naming diagnostics on source-derived material strings, not structural
-errors. One GTL name carries a long `Ì` prefix in the source data. A future
-material-prefix adapter should be evidence-driven, not a blanket rewrite.
+Parsed every GMT member of the 70 rF1, 53 GTL and 55 GameStockCar whole-game
+output archives with `gmt_format.parse_gmt()`: 8,220 + 7,406 + 16,784 =
+**32,410 GMTs, 0 parse failures**. `validate_materials.check_gmt()` flags 263
+rF1, 89 GTL and 5 GSC materials whose names look like terrain but lack a SimBin
+`GRAS`/`GRVL`/`ROAD`/`DIRT` prefix; these are advisory naming diagnostics on
+source-derived material strings, not structural errors. Some names carry a
+garbled high-byte prefix in the source data. A future material-prefix adapter
+should be evidence-driven, not a blanket rewrite.
 
 ## Physics-value preservation across all 33 cars (2026-11-29)
 
