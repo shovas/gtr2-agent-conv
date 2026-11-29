@@ -32,6 +32,19 @@ class Resolution:
     path: Path | None = None
     data: bytes | None = None
     detail: str = ""
+    member: str = ""
+
+
+def basename_stem(ref: str) -> str:
+    """Basename without extension, lowercased, for extension-insensitive lookup.
+
+    SimBin material strings routinely name a ``.tga`` while the shipped texture
+    is a ``.dds`` with the same stem (97.6% of 1,327 distinct ``.tga`` refs in
+    the GTR2Steam corpus have a ``.dds`` archive member; only 1.5% have an
+    exact ``.tga`` member). Matching by stem is therefore the correct model.
+    """
+    name = str(ref).replace("\\", "/").split("/")[-1].lower()
+    return name.rsplit(".", 1)[0] if "." in name else name
 
 
 class AssetIndex:
@@ -133,7 +146,59 @@ class AssetIndex:
         archive, member = next(iter(by_digest.values()))
         return Resolution("unique", ref, archive,
                           self.archived_payload(archive, member),
-                          f"archive member {member}")
+                          f"archive member {member}", member=member)
+
+    def resolve_archived_stem(self, ref: str,
+                              suffixes: tuple[str, ...] | None = None
+                              ) -> Resolution:
+        """Extension-insensitive archive lookup; needs one distinct payload."""
+        key = basename_stem(ref)
+        allowed = (tuple(s.lower() for s in suffixes) if suffixes
+                   else self.suffixes)
+        candidates = [(archive, member)
+                      for name, values in self.archived_by_name.items()
+                      if basename_stem(name) == key and
+                      (not allowed or Path(name).suffix.lower() in allowed)
+                      for archive, member in values]
+        by_digest = {}
+        for archive, member in candidates:
+            digest = hashlib.sha256(
+                self.archived_payload(archive, member)).hexdigest()
+            by_digest.setdefault(digest, (archive, member))
+        if not by_digest:
+            return Resolution("missing", ref)
+        if len(by_digest) != 1:
+            return Resolution("ambiguous", ref, detail="distinct archived stems: " +
+                              ", ".join(h[:12] for h in sorted(by_digest)))
+        archive, member = next(iter(by_digest.values()))
+        return Resolution("unique-stem", ref, archive,
+                          self.archived_payload(archive, member),
+                          f"archive member {member} (extension-insensitive)",
+                          member=member)
+
+    def resolve_stem(self, ref: str, allow_corpus: bool = True,
+                     suffixes: tuple[str, ...] | None = None) -> Resolution:
+        """Extension-insensitive corpus lookup; needs one distinct payload."""
+        if not allow_corpus:
+            return Resolution("missing", ref)
+        key = basename_stem(ref)
+        allowed = (tuple(s.lower() for s in suffixes) if suffixes
+                   else self.suffixes)
+        candidates = [path for name, paths in self.by_name.items()
+                      if basename_stem(name) == key and
+                      (not allowed or Path(name).suffix.lower() in allowed)
+                      for path in paths]
+        by_digest = {}
+        for path in candidates:
+            by_digest.setdefault(self.digest(path), path)
+        if not by_digest:
+            return Resolution("missing", ref)
+        if len(by_digest) != 1:
+            return Resolution("ambiguous", ref, detail="distinct stem hashes: " +
+                              ", ".join(h[:12] for h in sorted(by_digest)))
+        path = next(iter(by_digest.values()))
+        return Resolution("unique-stem", ref, path, self.payload(path),
+                          "extension-insensitive")
 
     # --------------------------------------------------------------- hashing
     def digest(self, path: Path) -> str:

@@ -53,6 +53,42 @@ class AssetIndexTest(unittest.TestCase):
             self.assertEqual(index.resolve_archived("absent.dds").status,
                              "missing")
 
+    def test_extension_insensitive_resolution(self):
+        """SimBin matches `.tga` refs to `.dds` payloads by stem, never meshes."""
+        import mas_tool
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            root = Path(td) / "corpus"
+            (root / "images").mkdir(parents=True)
+            (root / "meshes").mkdir()
+            (root / "images" / "FOO.dds").write_bytes(b"dds payload")
+            (root / "meshes" / "FOO.gmt").write_bytes(b"mesh payload")
+            index = corpus_assets.AssetIndex([root],
+                                             suffixes=(".dds", ".gmt"))
+            hit = index.resolve_stem("FOO.tga", suffixes=(".dds",))
+            self.assertEqual(hit.status, "unique-stem")
+            self.assertEqual(hit.data, b"dds payload")
+            self.assertEqual(hit.path.name, "FOO.dds")
+            self.assertEqual(index.resolve_stem("BAR.tga").status, "missing")
+
+            entry_dds = mas_tool.Entry(name="BAR.dds", offset=0, size=4,
+                                       zsize=0, data=b"bar dds")
+            entry_gmt = mas_tool.Entry(name="BAR.gmt", offset=0, size=4,
+                                       zsize=0, data=b"bar mesh")
+            mas_tool.write_archive(root / "stock.gtr",
+                                   [entry_dds, entry_gmt], mas_type=0)
+            arch = corpus_assets.AssetIndex([root], archives=True,
+                                            suffixes=(".dds", ".gmt"))
+            found = arch.resolve_archived_stem("BAR.tga", suffixes=(".dds",))
+            self.assertEqual(found.status, "unique-stem")
+            self.assertEqual(found.data, b"bar dds")
+            self.assertEqual(found.member, "BAR.dds")
+
+            # Two distinct image payloads sharing a stem stay ambiguous.
+            (root / "images" / "MULTI.dds").write_bytes(b"one")
+            (root / "images" / "MULTI.tga").write_bytes(b"two")
+            dup = corpus_assets.AssetIndex([root], suffixes=(".dds", ".tga"))
+            self.assertEqual(dup.resolve_stem("MULTI.bmp").status, "ambiguous")
+
     def test_hash_cache_survives_reindex(self):
         with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
             root = Path(td) / "corpus"

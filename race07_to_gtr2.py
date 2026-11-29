@@ -70,7 +70,8 @@ def convert_track(source: str | Path, target: str | Path,
     report = {"track": name, "meshes": 0, "converted_racegmt": 0,
               "failed_meshes": [], "archive_members": 0,
               "resolved_shared": [], "resolved_corpus": [],
-              "resolved_target": [], "unresolved_refs": [],
+              "resolved_target": [], "resolved_stem": [],
+              "unresolved_refs": [],
               "duplicate_bytes": 0, "adapted": {},
               "textures": 0, "materials": 0, "animations": 0}
 
@@ -82,6 +83,7 @@ def convert_track(source: str | Path, target: str | Path,
     # The source TRK declares where the game itself looks for shared textures.
     search_dirs = _search_dirs(src)
     shared_index = _index_image_files(search_dirs)
+    shared_stems = _index_image_stems(search_dirs)
 
     files: dict[str, tuple[str, bytes]] = {}  # lower basename -> (name, data)
     texture_refs: set[str] = set()
@@ -124,17 +126,27 @@ def convert_track(source: str | Path, target: str | Path,
     report["materials"] = len(materials)
 
     # Resolve texture references that were not shipped inside the track folder
-    # against the TRK's SearchPath directories, in declaration order.
+    # against the TRK's SearchPath directories, in declaration order. SimBin
+    # matches textures by stem (a `.tga` reference normally ships as `.dds`),
+    # so an exact miss is retried with an extension-insensitive lookup. Any
+    # stem fallback must still have exactly one distinct payload.
     corpus_index = None
     target_idx = target_index
     for ref in sorted(texture_refs):
-        if ref in files:
+        if ref in files or _stem(ref) in {_stem(name) for name in files}:
             continue
         hit = shared_index.get(ref)
         origin = "shared"
         payload = None
+        member_name = ref
         source = str(hit) if hit is not None else ""
         if hit is None:
+            found_local = _unique_stem_payload(shared_stems.get(_stem(ref), []))
+            if found_local is not None:
+                hit, payload = found_local
+                source, origin = str(hit), "shared_stem"
+                member_name = hit.name
+        if hit is None and payload is None:
             # DLC tracks sometimes reference textures shipped in other tracks'
             # folders. Accept only a basename with one distinct content hash.
             if corpus_index is None:
@@ -149,32 +161,48 @@ def convert_track(source: str | Path, target: str | Path,
             if resolved.status == "unique":
                 hit, payload = resolved.path, resolved.data
                 source, origin = str(hit), "corpus"
-            elif target_idx is not False:
-                # Last resort: an exact basename with one distinct payload in
-                # the target game's own archives (a stock shared asset).
+            else:
+                stem_resolved = corpus_index.resolve_stem(ref, suffixes=_IMAGE_EXT)
+                if stem_resolved.status == "unique-stem":
+                    hit, payload = stem_resolved.path, stem_resolved.data
+                    source, origin = str(hit), "corpus_stem"
+                    member_name = hit.name
+        if hit is None and payload is None and target_idx is not False:
+            # Last resort: an exact basename with one distinct payload in the
+            # target game's own archives (a stock shared asset), then by stem.
+            if target_idx is None:
+                target_idx = _target_index()
                 if target_idx is None:
-                    target_idx = _target_index()
-                    if target_idx is None:
-                        report["unresolved_refs"].append(ref)
-                        continue
-                found = target_idx.resolve_archived(ref)
-                if found.status == "unique":
+                    report["unresolved_refs"].append(ref)
+                    continue
+            found = target_idx.resolve_archived(ref)
+            if found.status == "unique":
+                payload = found.data
+                source = f"{found.path}:{found.detail}"
+                member_name = found.member or ref
+                origin = "target"
+            else:
+                found = target_idx.resolve_archived_stem(ref, suffixes=_IMAGE_EXT)
+                if found.status == "unique-stem":
                     payload = found.data
                     source = f"{found.path}:{found.detail}"
-                    origin = "target"
+                    member_name = found.member or ref
+                    origin = "target_stem"
         if payload is None and hit is not None:
             payload = _decrypt_jca(hit.read_bytes())
         if payload is None:
             report["unresolved_refs"].append(ref)
             continue
-        key = ref
+        key = member_name.lower()
         if key in files:
             continue
-        files[key] = (ref, payload)
+        files[key] = (member_name, payload)
         report["textures"] += 1
         report[{"shared": "resolved_shared", "corpus": "resolved_corpus",
-                "target": "resolved_target"}[origin]].append(
-            {"ref": ref, "source": source})
+                "target": "resolved_target", "shared_stem": "resolved_stem",
+                "corpus_stem": "resolved_stem", "target_stem": "resolved_stem"
+                }[origin]].append({"ref": ref, "source": source,
+                                   "member": member_name})
 
     entries = [mas_tool.Entry(name=n, offset=0, size=len(d), zsize=0, data=d)
                for n, d in files.values()]
@@ -255,6 +283,12 @@ def _search_dirs(src: Path) -> list[Path]:
     return dirs
 
 
+def _stem(name: str) -> str:
+    """Extension-insensitive key matching SimBin's texture lookup."""
+    key = str(name).replace("\\", "/").split("/")[-1].lower()
+    return key.rsplit(".", 1)[0] if "." in key else key
+
+
 def _index_image_files(dirs: list[Path]) -> dict[str, Path]:
     index: dict[str, Path] = {}
     for d in dirs:
@@ -262,6 +296,30 @@ def _index_image_files(dirs: list[Path]) -> dict[str, Path]:
             if path.is_file() and path.suffix.lower() in _IMAGE_EXT:
                 index.setdefault(path.name.lower(), path)
     return index
+
+
+def _index_image_stems(dirs: list[Path]) -> dict[str, list[Path]]:
+    """Stem -> candidate files within the track's own SearchPath directories."""
+    index: dict[str, list[Path]] = {}
+    for d in dirs:
+        for path in d.rglob("*"):
+            if path.is_file() and path.suffix.lower() in _IMAGE_EXT:
+                index.setdefault(_stem(path.name), []).append(path)
+    return index
+
+
+def _unique_stem_payload(paths: list[Path]) -> tuple[Path, bytes] | None:
+    """Return the sole payload among candidates, or None if absent/ambiguous."""
+    by_digest: dict[str, tuple[Path, bytes]] = {}
+    for path in paths:
+        try:
+            payload = _decrypt_jca(path.read_bytes())
+        except OSError:
+            continue
+        by_digest.setdefault(hashlib.sha256(payload).hexdigest(), (path, payload))
+    if len(by_digest) != 1:
+        return None
+    return next(iter(by_digest.values()))
 
 
 def _find_gtr2_templates() -> dict[str, bytes]:

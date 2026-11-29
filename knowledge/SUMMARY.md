@@ -35,7 +35,12 @@ dedicated-server session; no converted track geometry has been loaded.*
   **100/100 items** with 0 invalid, 0 errors and 0 failed meshes: 55,899 meshes
   (55,830 valid), 22,055 textures, 4,834 materials, all 643 RaceGMT meshes,
   88 animations and 919 resolved dependencies. The 99 unresolved references
-  span 78 distinct basenames and 7 advisory physics warnings remain; none
+  span 78 distinct basenames, but stem-tolerant lookup now resolves most
+  (97.6% of stock GTR2 `.tga` refs have same-stem `.dds` members); targeted
+  re-conversion cut unresolved refs to 1 (Chayka), 2 (Okayama_2010) and 25
+  (Karlskoga_10). The rest are ambiguous or absent source data, and a full
+  manifest refresh is pending after the converter fingerprint change. 7
+  advisory physics warnings remain; none
   block structural validity. Per-dimension coverage is available via
   `conversion_status.py --whole-game`. `--jobs N` (1 default, max 4) converts
   independent items in a bounded process pool; parent-owned manifest and

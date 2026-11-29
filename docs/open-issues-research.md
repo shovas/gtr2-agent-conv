@@ -1,3 +1,32 @@
+## Unresolved texture refs: extension-insensitive lookup (2026-11-29)
+
+Triaged all 99 unresolved texture references in the final 100-item whole-game
+report. An independent case-insensitive filename scan of Race07Complete,
+Race07Vanilla and GTR2Steam found 34 refs with an exact-name candidate, 55 with
+a same-stem candidate under a different extension, and only 10 with no filename
+candidate anywhere. The decisive evidence came from stock GTR2 content: 1,295 of
+1,327 distinct `.tga` material refs (97.6%) resolve to a `.dds` archive member
+by stem, versus 20 (1.5%) with an exact `.tga` member (see
+`docs/format-findings.md` §0). So most reported "unresolved" refs were resolver
+false positives, not absent content.
+
+Implemented stem-tolerant resolution in `corpus_assets.resolve_stem()` /
+`resolve_archived_stem()` and `race07_to_gtr2.convert_track()`: an exact miss is
+retried against same-stem images in the track's own TRK SearchPath directories,
+then the corpus, then the target archives. Every fallback still requires exactly
+one distinct payload and an image suffix. Verified by re-converting three
+affected tracks with the cached shared indexes: Chayka 9→1 unresolved,
+Okayama_2010 30→2, Karlskoga_10 27→25; all three validate cleanly and every
+stem-resolved member has a real DDS/TGA/BMP payload.
+
+**Negative recorded:** an intermediate version let the target stem lookup match
+`AMBULANCE.GMT` for `ambulance.dds` because the whole-game target index includes
+`.gmt` suffixes. Passing an explicit image-suffix allowlist fixed it; do not
+rely on an index's own suffix set for stem lookups. The 45 refs that have no
+unique local stem match remain genuine source-data gaps (26 in Karlskoga_10,
+where the same names occur in several other tracks with different payloads);
+overwriting them with an arbitrary corpus copy would be unsafe.
+
 ## HAT midpoint caches are not record vertices (2026-11-28)
 
 Follow-up to the edge-midpoint association (910/1,000 leaves within 1e-3).

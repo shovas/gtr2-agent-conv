@@ -10,6 +10,22 @@ keeps the chronological experiment log (including superseded claims). Nothing
 here is a speculation: each entry has either an independent decoder with
 regression tests or an explicitly documented negative.
 
+## 0. SimBin texture lookup is extension-insensitive (2026-11-29)
+
+Material strings name textures by **stem**, not by exact filename. Scanning all
+623 stock GTR2 archives (17,117 GMT members) found 1,327 distinct `.tga`
+material references: **1,295 (97.6%)** have a `.dds` archive member with the
+same stem, while only **20 (1.5%)** have an exact `.tga` member. Example: Brno's
+GMTs reference `grdr.tga`, `trackedge01.tga`, `stlit.tga` and `ptlit.tga`; the
+first two ship as `GRDR.DDS`/`TRACKEDGE01.DDS` in the track archives and the
+last two as `STLIT.DDS`/`PTLIT.DDS` in `Locations/shared/Misc.GTR`. Therefore a
+converter must resolve a missing `.tga` reference against same-stem `.dds`
+payloads and store the payload under its **real** image name, never under the
+`.tga` reference name. Stem candidates must still be content-unique and limited
+to image suffixes (a same-stem `.gmt` is a mesh, not a texture). Quick-tier
+tests: `test_extension_insensitive_resolution`,
+`test_extension_insensitive_texture_reference`.
+
 ## 1. GMT layouts and ISI encryption
 
 - Three generations: **old layout** (magic `c8cfd2d8…bf90` at `0x1D4`, byte 13

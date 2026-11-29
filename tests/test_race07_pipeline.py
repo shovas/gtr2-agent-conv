@@ -53,6 +53,48 @@ class Race07PipelineTest(unittest.TestCase):
             names = {e.name for e in mas_tool.read_archive(dst / "TinyTrack.gtr")[1]}
             self.assertEqual(names, {"mesh.gmt", "surface.dds"})
 
+    def test_extension_insensitive_texture_reference(self):
+        """A `.tga` material ref ships and resolves as a same-stem `.dds`."""
+        import gmt_format
+        template = pipeline._find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        refs = [s for m in gmt_format.parse_gmt('x.gmt', data=template).materials
+                for s in m.strings
+                if s.upper().endswith(('.DDS', '.TGA'))]
+        if not refs:
+            self.skipTest("no image material reference in template")
+        original = refs[0]
+        ref = original[:-4] + '.TGA'
+        changed = template
+        if original.upper() != ref.upper():
+            changed = template.replace(original.encode('latin-1'),
+                                       ref.encode('latin-1'))
+            self.assertNotEqual(changed, template)
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            src = Path(td) / "source" / "TinyStem"
+            (src / "Models").mkdir(parents=True)
+            (src / "Textures").mkdir()
+            (src / "Models" / "mesh.gmt").write_bytes(changed)
+            texture_name = ref[:-4] + '.dds'
+            shared = Path(td) / "Shared"
+            shared.mkdir()
+            (shared / texture_name).write_bytes(_dds_header())
+            (src / "TinyStem.trk").write_bytes(
+                b"CUBEASF\r\n\r\nSearchPath=GAMEDATA\\Shared\r\n")
+
+            dst = Path(td) / "converted"
+            report = pipeline.convert_track(src, dst, template=changed,
+                                            target_index=False)
+            self.assertTrue(any(item['ref'].lower() == ref[:-4].lower() + '.tga'
+                                for item in report['resolved_stem']),
+                            report['resolved_stem'])
+            self.assertEqual(report['unresolved_refs'], [])
+            names = {e.name.lower() for e in
+                     mas_tool.read_archive(dst / "TinyStem.gtr")[1]}
+            self.assertIn(texture_name.lower(), names)
+            self.assertTrue(pipeline.validate_output(dst)['ok'])
+
     def test_template_discovery(self):
         template = pipeline._find_gtr2_gmt_template()
         if template is None:

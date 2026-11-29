@@ -8,13 +8,13 @@ Research backlog / brainstormed task ideas are in the final section here and in
 
 ## Repository state
 
-- `master` is **ahead of `origin/master` by 2 commits, nothing pushed**:
-  - `1ac4473` Add bounded parallel whole-game conversion and complete 100-item coverage
-  - `46e32e4` Add AIW-terrain HAT generator v2 with distribution comparison
-- Working tree clean. All code/docs changes are committed.
-- No further code edits are required for the current verified state; any code
-  change to the converter closure changes `context_version()` and invalidates
-  every whole-game manifest entry, requiring another ~55-minute full refresh.
+- `master` was pushed to `origin/master` (`35ebfdd..76838a0`); the three
+  prior commits (`1ac4473`, `46e32e4`, `76838a0`) are live and the local branch
+  is in sync. `pre_push_check.py` passed.
+- **2026-11-29:** extension-insensitive texture resolution was implemented in
+  `corpus_assets.py` / `race07_to_gtr2.py` (see `CHANGES.md`). Because converter
+  code changed, `context_version()` invalidates the 100-item manifest; a full
+  ~55-minute refresh at `--jobs 2` is required and is tracked below.
 
 ## Original plan
 
@@ -80,6 +80,13 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   triangulation, fitted heights, `hat_triangle_stats()` and a CLI. Real-vs-
   generated comparison: median perimeter 7.8 vs 8.5–11.7 m, depth 13 vs
   14–15, shared edges 0.72–0.74 vs 0.68–0.83 across three tracks.
+- **Extension-insensitive texture lookup (2026-11-29):** stock GTR2 evidence
+  (1,295/1,327 `.tga` refs have same-stem `.dds` members) drove a stem-tolerant,
+  image-only, content-unique fallback in the track converter. Targeted re-runs:
+  Chayka 9→1, Okayama_2010 30→2, Karlskoga_10 27→25 unresolved refs, all valid.
+  Quick tests pass; normal tier 325/325. An intermediate attempt that matched
+  `AMBULANCE.GMT` for `ambulance.dds` was fixed by an explicit image-suffix
+  allowlist.
 - All findings recorded newest-first in `CHANGES.md` and
   `docs/open-issues-research.md`.
 
@@ -126,7 +133,10 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 2. **HAT semantic fidelity:** extend beyond the racing line; needs lateral
    height data not present in AIW.
 3. **Runtime acceptance** on a native-Windows or Vulkan-capable Wine host.
-4. Decide whether to push the two commits to `origin/master`.
+4. ~~Decide whether to push the two commits to `origin/master`.~~ Resolved:
+   pushed 2026-11-29 (`35ebfdd..76838a0`).
+5. Refresh the invalidated whole-game manifest under the new pipeline
+   fingerprint and confirm the full-corpus unresolved-reference count.
 
 ## Research backlog / candidate next tasks (brainstormed)
 
