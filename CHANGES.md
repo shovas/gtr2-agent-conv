@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Final ladder passes with HAT metamorphic tests
+- Full tier with the three new HAT positional invariants passed: quick 189/189, normal 347/347, full 909/909 (0 failures, 1 skipped, 1,128.8 s). Combined with the verified limits-fix refresh (100/100 items, 0 garagespots >3, 0 Instance names >31), the current tree is fully ladder-verified. Game acceptance remains the unresolved blocker.
+
 ## 2026-11-29 - HAT metamorphic tests pass after tie-free fixture
 - The first quick tier found 2 failures in the new HAT positional tests: the synthetic circuit was perfectly symmetric, so tiny float noise under x/z translation and scaling flipped nearest-neighbour choices and changed leaf triples. Made the fixture radius slightly irregular to remove distance ties; all three invariants now pass. Ladder restarted at quick (189/189) and normal (347/347); full pending.
 
