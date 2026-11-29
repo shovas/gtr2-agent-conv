@@ -74,6 +74,24 @@ validity nor byte preservation.
 - Practical generation uses `generate_hat_skeleton()` with locally faithful
   neighbor triangles; structurally valid but not semantically complete.
 
+## HAT lateral corridor sampling — insufficient alone (2026-11-29)
+
+- HAT records are **not** confined to the AIW racing-line corridor. Using
+  segment projection and each waypoint's `wp_perp`/`wp_width`, the median
+  `|lateral|/width` is 2.62 (Brno), 1.13 (Anderstorp) and 1.15 (Barcelona),
+  with p90 8.10 / 11.54 / 4.09; only 14.8% / 23.1% / 29.2% of sampled records
+  fall within one waypoint-width of the line. Median distance to the nearest
+  waypoint segment is 21.2 / 7.0 / 7.6 m and p90 66.1 / 66.1 / 26.7 m.
+- Long HAT triangles are **not** a shallow-tree artifact: leaf perimeters have
+  p90 38.3 / 43.8 / 35.6 m at the modal tree depth (15 / 15 / 14), where 38%,
+  65% and 54% of all leaves respectively sit. The tail comes from leaves that
+  span distant samples, not from a few early splits.
+- **Implication:** adding samples only at `wp_perp * wp_width` cannot reproduce
+  the HAT height field or its long-triangle tail; off-line samples would have
+  to extend to roughly 4–11× the waypoint width and their heights are not
+  available in AIW. Revisit only with lateral terrain data or a producer-side
+  tessellation rule.
+
 ## 6. Runtime / client UI — blocked in this environment
 
 | Attempt | Result | Reconsider when |

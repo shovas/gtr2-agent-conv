@@ -143,11 +143,13 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 1. Wire HAT v2 into the Race07 converter: source AIW + same-layout GTR2
    template (via `identify_hat_layout()`), verified with `hat_height_match()`
    and `validate_hat()`.
-2. Lateral terrain sampling: `wp_width`/`wp_perp` plus neighbouring waypoint
-   elevations, or `hat_transfer_heights()` from stock HATs, to fill off-line
-   areas and the long-triangle tail.
-3. Study HAT split criteria from the decoded bisection recursion
-   (`0x45b1d0`) and branch-nibble fields to reproduce the p90 tail.
+2. Lateral terrain sampling — **narrowed by a 2026-11-29 negative**: real HAT
+   records reach 4–11× `wp_width` from the AIW line at p90 (only 15–29% are
+   inside one width), so ±`wp_width` samples alone cannot reproduce the height
+   field. Needs off-line terrain heights at much wider extent.
+3. HAT split criteria — **partly answered**: long leaves are not a shallow-tree
+   artifact (modal-depth leaves already have p90 perimeter 36–44 m), so the
+   tail needs distant sample positions rather than a different split depth.
 4. Run `vehicle_physics_checks.compare(source, converted)` across all 33 cars
    and classify systematic template-key gaps.
 5. Triage the 78 unresolved basenames at full-corpus scale (alternate

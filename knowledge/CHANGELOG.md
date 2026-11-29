@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: measured HAT record offsets from AIW waypoint segments on three GTR2 tracks; 15–29% lie within one `wp_width`, p90 reaches 4–11× width, so narrow lateral sampling is insufficient. Also showed long HAT triangles occur at the modal tree depth (p90 perimeter 36–44 m), not shallow splits. Recorded in `docs/open-issues-research.md`, `docs/negative-results-index.md`, `docs/status-handoff.md`, `CHANGES.md`; no code changed.
+
 - 2026-11-29: verified that SimBin material texture lookup is extension-insensitive (1,295/1,327 stock GTR2 `.tga` refs have same-stem `.dds` members; 20 have exact `.tga` members). Added `corpus_assets.resolve_stem()`/`resolve_archived_stem()` and stem-tolerant fallback in `race07_to_gtr2.convert_track()` with explicit image-suffix allowlists and unique-payload checks; targeted re-conversion cut unresolved refs 9→1 (Chayka), 30→2 (Okayama_2010) and 27→25 (Karlskoga_10) with valid output. Recorded the `.gmt`-as-texture negative, quick-tier regressions, and full-corpus evidence in `docs/format-findings.md` §0, `docs/open-issues-research.md`, `CHANGES.md`. Full manifest refresh pending after converter fingerprint change.
 
 - 2026-11-28: expanded `docs/status-handoff.md` into a full session resume record (original plan, verified state, what worked/didn't, blockers, still open, commit/push state, brainstormed task ideas) and added a matching "Research backlog / candidate next tasks" section to `docs/open-issues-research.md`; indexed both in `knowledge/INDEX.md` for clean-context restart. No code changed.

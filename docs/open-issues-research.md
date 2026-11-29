@@ -1,3 +1,28 @@
+## HAT off-line extent and long-triangle tail (2026-11-29)
+
+Tested the brainstormed "lateral terrain sampling from `wp_width`/`wp_perp`"
+idea before implementing it. For 1,200 seeded HAT records per track (3Brno,
+3ANDERSTORP, 3Barcelona), projected each record onto the nearest AIW waypoint
+segment and divided the signed lateral offset by that waypoint's width:
+
+| Track | median `|lat|/width` | p90 | p99 | inside 1× corridor | distance to segment p50 / p90 |
+|---|---|---|---|---|---|
+| 3Brno | 2.62 | 8.10 | 19.15 | 14.8% | 21.2 / 66.1 m |
+| 3ANDERSTORP | 1.13 | 11.54 | 37.62 | 23.1% | 7.0 / 66.1 m |
+| 3Barcelona | 1.15 | 4.09 | 9.09 | 29.2% | 7.6 / 26.7 m |
+
+Nearest-waypoint (rather than segment) projection gave the same ordering, so
+this is not a projection artifact. HAT therefore samples a wide terrain area,
+not a road-width strip; a ±`wp_width` generator would miss most records.
+
+A second probe asked whether the p90 perimeter tail (real 35.6–43.8 m vs
+generated 11–13 m) comes from shallow bisection splits. It does not: traversing
+the decoded node tree, 38%/65%/54% of leaves (Brno/Anderstorp/Barcelona) sit at
+the **modal** depth (15/15/14), and their p90 perimeters are 38.3/43.8/35.6 m
+— essentially the whole-tail values. Long leaves are distributed through the
+tree, so reproducing them requires distant sample positions, not a change in
+split depth. Both negatives are indexed in `docs/negative-results-index.md`.
+
 ## Unresolved texture refs: extension-insensitive lookup (2026-11-29)
 
 Triaged all 99 unresolved texture references in the final 100-item whole-game
