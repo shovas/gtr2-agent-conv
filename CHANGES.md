@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Stale f0 corpus threshold corrected
+- The first full-tier run under the new ladder failed one statistical guard: `test_f0_halves_family_stable` asserted >2,000 multi-member material families but the current corpus has 1,966 (verified with sorted and unsorted archive order, 25,001 sampled meshes). Threshold lowered to ≥1,900 with the measured count documented; both f0-half signals remain far above shuffled controls. Ladder restarted at quick (183/183) and normal (341/341); full re-run in progress.
+
 ## 2026-11-29 - Test tiers must finish before data refreshes
 - Tests are the evidence that refresh, generation and conversion scripts will behave, so finish quick → normal → full before running any of them; never run them concurrently. Restart an interrupted refresh with `--no-resume`. Recorded in `AGENTS.md`, `docs/testing-protocol.md` and `docs/status-handoff.md` after an in-flight refresh was stopped to avoid concurrent verification and conversion.
 
