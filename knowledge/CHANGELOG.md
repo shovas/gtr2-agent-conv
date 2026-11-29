@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: completed the GameStockCar whole-game run with `rf1_whole_game.py` after generalizing shared-archive discovery: 10/10 locations converted and validated in 1,543.7 s (55 archives, 13 AIW, 13 TRK, 26 adaptations, 195 TDF vars); resume skips all 10. Recorded in `CAPABILITIES.md`, `CHANGES.md`, `docs/whole-game-drivers.md`, `docs/status-handoff.md`.
+
 - 2026-11-29: generalized `rf1_whole_game` shared-archive discovery to case-insensitive `.mas` files at the Locations root and in sibling no-SCN folders (GameStockCar's `ReizaCommon/AdPackStockcar.MAS`); a single GSC track now validates. Added quick regression; normal tier 338/338. Full GSC run still in progress.
 
 - 2026-11-29: independently parsed all 15,626 GMT members in the converted rF1/GTL whole-game trees with zero failures; `validate_materials` reports 263/89 advisory terrain-prefix naming issues inherited from source strings. Recorded in `docs/open-issues-research.md` and `CHANGES.md`.

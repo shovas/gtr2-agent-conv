@@ -10,6 +10,9 @@ in-game acceptance.
 | `rf1_whole_game.py` | RF1Vanilla (also usable on other rF1-lineage corpora) | locations containing any `.scn` (rF1 nests layouts in subfolders) | same-location GTR2 `.gdb`/`.aiw` templates where the folder name matches, otherwise generic Anderstorp by suffix; shared `.mas` from the Locations root and sibling folders without `.scn` (case-insensitive) | `rf1-manifest.json`, `rf1-conversion-report.json` |
 | `gtl_whole_game.py` | GTLSteam | locations containing a `.trk`, excluding `shared` | same-name GTR2 counterpart configs, otherwise `3Anderstorp` substitutes keyed by source basename | `gtl-manifest.json`, `gtl-conversion-report.json` |
 
+Verified results: Race07 100/100 items, rF1 16/16 locations, GTL 11/11
+locations, GameStockCar 10/10 locations (via the rF1 driver).
+
 ## Common behaviour
 
 - **Resume:** each item is stamped with a path-sensitive digest of its source

@@ -49,7 +49,9 @@ dedicated-server session; no converted track geometry has been loaded.*
   (two-car check: 28.4 s at 2 jobs vs 40.6 s at 1).
 - **GTL track conversion:** `gtl_whole_game.py` converts and validates all 11
   GT Legends locations in one resumable run (11/11, 30.8 s; 53 archives, 25
-  TRKs, 75 config adaptations). Structural/offline only.
+  TRKs, 75 config adaptations). The same rF1 driver also converts 10/10
+  GameStockCar locations (1,543.7 s; 55 archives, 13 TRKs). Structural/offline
+  only.
 - **Vehicle/animation:** 233 shared `.hdv`/`.hdc` keys transferable via CLI;
   `.eng`/`.grb` torque curves and gear tables transfer into GTR2 templates
   (JCA sources decrypted); 7,489 ANI bindings decode and 1,652/1,652 stock
