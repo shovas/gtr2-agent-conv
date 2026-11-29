@@ -287,6 +287,8 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 
 ## Testing reminder
 
-Read `docs/testing-protocol.md` before any test run. Quick ≤60 s, normal
-≤5 min, full only on explicit user request — never from hooks, commits,
-pre-push or generic test requests.
+Read `docs/testing-protocol.md` before any test run. To verify a fix run
+quick (≤60 s, small seeded sample), then normal (≤5 min, broader sampled
+regressions), then full (unrestricted, exhaustive linear sweep) in that order,
+repairing failures before advancing. Full is authorized for this ladder but
+never from hooks, commits, pre-push or generic test requests.

@@ -59,6 +59,11 @@ python3 run_tests.py --list           # show tier membership
 python3 run_tests.py --coverage       # optional line-coverage report
 ```
 
+To verify a fix, run the tiers in order — quick, then normal, then full — and
+repair any failure before advancing. Quick is a small seeded random sample,
+normal a broader sampled regression gate, and full a complete linear sweep
+(`docs/testing-protocol.md`). Full is never run from hooks or pre-push.
+
 ## Example agent requests
 
 - "List the contents of `file.gtr` and extract `STARTBOX.GMT`."

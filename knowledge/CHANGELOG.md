@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: updated the verification policy: when checking a fix, run quick → normal → full in order, repairing failures before advancing. Quick is a small seeded random sample, normal a broader stratified/rotating sample, full an exhaustive linear sweep. Full is authorized for this ladder but still barred from hooks, pre-push and generic test requests. Updated `AGENTS.md`, `docs/testing-protocol.md`, `README.md`, `docs/status-handoff.md`.
+
 - 2026-11-29: found that JCA-encrypted standard GMTs were parsed before decryption, so their material texture refs were silently skipped (386 distinct refs had no same-stem member in converted tracks). Fixed by decrypting source GMT bytes before parsing/collection; quick regression added, normal tier 341/341. Targeted re-runs resolve the new refs; full refresh in progress. Recorded in `CHANGES.md`, `docs/open-issues-research.md`, `CAPABILITIES.md`.
 
 - 2026-11-29: added per-run deltas to `race07_whole_game.py`'s report (`run_deltas` map plus `summary.run_delta` counts), distinguishing new items from regressions on previously reported items. `conversion_status.py --whole-game` now displays the last delta counts. Quick, unit and end-to-end injected-regression checks pass, normal tier 340/340. A bounded `--no-resume` test had replaced the accumulated 100-item manifest/report; a full refresh restored 100/100 entries (3,212.7 s, 0 invalid/errors) and a resume-only bounded run left all 100 results intact with an empty delta. No output trees were affected.

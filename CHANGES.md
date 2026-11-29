@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Fix-verification policy updated
+- Verifying a fix now follows quick → normal → full in that order: a small seeded random sample, then broader sampled regressions, then an exhaustive linear sweep. Failures are repaired before advancing. Full is authorized for this ladder but still never runs from hooks, commits, pre-push or generic test requests. Updated `AGENTS.md`, `docs/testing-protocol.md`, `README.md` and `docs/status-handoff.md`.
+
 ## 2026-11-29 12:25:58 -0500 - Collect texture refs from encrypted GMTs
 - Fixed a converter bug where JCA-wrapped standard GMTs were parsed before decryption: `parse_gmt()` returns zero materials on encrypted bytes, so their material texture references were never resolved even though the decrypted GMT was shipped. Source GMT bytes are now decrypted before the magic check, parsing and reference collection. A quick regression confirms a referenced texture is copied from a JCA-wrapped synthetic GMT. Targeted real-track re-conversions resolve the newly visible refs; a full 100-item refresh is running. Normal tier 341 tests, 0 failures.
 

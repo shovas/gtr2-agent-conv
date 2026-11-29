@@ -7,9 +7,16 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (≤60 seconds, preferably ≤10 seconds):** Automatically run relevant, narrowly scoped tests as needed during development. Prioritize immediate feedback, changed functionality, critical invariants, and representative samples. Do not unnecessarily run the entire quick suite when targeted tests suffice.
-- **Normal (≤5 minutes):** Run when broader validation is warranted by significant changes, shared dependencies, accumulated modifications, or elevated regression risk. Increase sampling depth, diversity, and integration coverage.
-- **Full (unrestricted duration):** Run only when explicitly requested by the user. Never automatically trigger through hooks, commits, pre-push checks, fallback logic, or other indirect mechanisms. A request to test or verify something does not implicitly authorize the full suite.
+- **Quick (≤60 seconds, preferably ≤10 seconds):** Small, seeded random sample
+  plus targeted checks of changed/critical paths. Fast feedback and early error
+  detection; do not run the whole quick suite when targeted tests suffice.
+- **Normal (≤5 minutes):** Broader but still sampled validation — larger seeded
+  sample, stratified and rotating cases, edges and integration. This is the
+  regression gate before commit/push.
+- **Full (unrestricted duration):** Linear, complete sweep of everything the
+  suite is designed to cover. Under the fix-verification ladder below, run it
+  after quick and normal both pass. It is still **never** run from hooks,
+  commits, pre-push checks, fallback logic or generic test requests.
 
 ## Required tier order
 
@@ -21,13 +28,26 @@ Use the tiers **in order**, never out of order:
 2. **Normal second** — run when quick passes and the change touches shared code,
    several modules, or accumulated modifications. Normal is the broader
    regression gate before any commit/push.
-3. **Full last** — only after quick *and* normal have passed in that order and
-   residual uncertainty remains. Full needs explicit user authorization; it is
-   never an automatic fallback or a substitute for the two cheaper tiers.
+3. **Full last** — after quick *and* normal have passed in that order, run full
+   when verifying a fix (standing user authorization for this ladder). It is
+   never an automatic fallback or a substitute for the two cheaper tiers, and
+   remains barred from hooks, pre-push and generic test requests.
 
 Do not start with full, and do not treat a passing full run as permission to
 skip quick/normal on later changes. A failure found in any tier is diagnosed
-and fixed before advancing.
+and fixed before advancing; after fixing it, restart the ladder at quick.
+
+### Fix-verification ladder (standing policy)
+
+When verifying that a fix is solid, use the tiers in order — quick, then
+normal, then full — and stop to repair a failure before advancing. This order
+finds errors fastest: a small random sample catches obvious breakage in
+seconds, a broader random sample catches interaction regressions in minutes,
+and the exhaustive linear sweep is reserved for the final confidence check.
+Report the mode, duration, tests run/skipped and failures for each tier. The
+authorization for full applies to this fix-verification ladder only; it does
+not make full a hook/pre-push step or a response to a generic "run the tests"
+request.
 
 ## Efficient testing techniques
 

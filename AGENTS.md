@@ -76,12 +76,14 @@ record bounds and best result. Prefer simple, robust, maintainable solutions.
 ## Testing
 Recurring automation supports `--mode quick|normal|full` (default normal),
 independently runnable and nested without duplicate execution:
-- Quick ≤60 s (prefer ≤10 s): targeted checks of changed/critical paths.
-- Normal ≤5 min: quick + broader regressions, edges, integration.
-- Full unrestricted: exhaustive sweeps/stress; **only on explicit user request**,
-  never hooks/commits/pre-push/fallback or generic test requests.
+- Quick ≤60 s (prefer ≤10 s): seeded random sample + targeted changed/critical paths.
+- Normal ≤5 min: quick + broader stratified/rotating random sample, edges, integration.
+- Full unrestricted: linear exhaustive sweep/stress. When verifying a fix, run
+  quick → normal → full in that order (standing user authorization for this
+  ladder); never from hooks/commits/pre-push/fallback or generic test requests.
 Budgets include setup; choose the smallest sufficient scope by risk and value,
-never auto-escalate. Report mode, duration, tests run/skipped, failures and
+never auto-escalate except through the fix-verification ladder above. Report
+mode, duration, tests run/skipped, failures and
 coverage; distinguish passing from untested. Classify new tests by cost and
 importance; periodically rebalance. Use fixed seeds, stratified/rotating samples,
 boundaries, metamorphic and differential checks, round-trips and property
