@@ -100,8 +100,11 @@ Okayama_2010 2 and Karlskoga_10 25 unresolved refs are unchanged. A full
 textures 22,061→23,606, materials 4,834→18,728, resolved dependencies
 925→2,470, and reported unresolved refs 44→211 (the old 44 was an undercount).
 Re-running the original stem audit cut dangling material refs from 386 to 98;
-the remainder are genuinely absent or malformed names (e.g. `.dds`,
-`race_game banner.dds`).
+the remainder are genuinely absent or ambiguous names. Classification of the
+158 distinct unresolved basenames with the cached corpus index: 81 have no
+candidate at all, 63 are ambiguous by exact name and by stem, and 14 have no
+exact match but an ambiguous stem; **zero** have a unique exact or stem payload.
+No further automatic texture resolution is safe without new contextual evidence.
 
 ## HAT v2 auto height alignment sign error (2026-11-29)
 

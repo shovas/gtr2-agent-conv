@@ -264,9 +264,11 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
    tail needs distant sample positions rather than a different split depth.
 4. Run `vehicle_physics_checks.compare(source, converted)` across all 33 cars
    and classify systematic template-key gaps.
-5. Triage the remaining 44 unresolved refs (26 in Karlskoga_10); source
-   archives were checked and contain none of them, so a different shared-texture
-   source is needed. Contextual `metal.dds` resolution only with unique evidence.
+5. Triage the remaining 211 unresolved refs (158 distinct basenames) exposed by
+   the encrypted-GMT fix: 81 have no corpus candidate, 63 are ambiguous by exact
+   name and stem, 14 have only ambiguous stem matches; zero are uniquely
+   resolvable, so a different shared-texture source or contextual evidence is
+   needed.
 6. Reuse the parent-owned / fork-inherited pool pattern in `batch_convert.py`
    or corpus-wide validators with the same jobs cap.
 7. Metamorphic HAT tests: perturb AIW heights/positions, assert midpoint
