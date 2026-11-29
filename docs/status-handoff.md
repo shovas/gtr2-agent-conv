@@ -8,9 +8,9 @@ Research backlog / brainstormed task ideas are in the final section here and in
 
 ## Repository state
 
-- `master` was pushed to `origin/master` (`35ebfdd..76838a0`); the three
-  prior commits (`1ac4473`, `46e32e4`, `76838a0`) are live and the local branch
-  is in sync. `pre_push_check.py` passed.
+- `master` is in sync with `origin/master` (`35ebfdd..3a092d9`); the 2026-11-29
+  texture-resolution, HAT-negative, physics-classification and regression-test
+  commits are all pushed. `pre_push_check.py` passed before the push.
 - **2026-11-29:** extension-insensitive texture resolution was implemented in
   `corpus_assets.py` / `race07_to_gtr2.py` (see `CHANGES.md`). Because converter
   code changed, `context_version()` invalidates the 100-item manifest; a full
