@@ -1,3 +1,14 @@
+## Physics-value preservation across all 33 cars (2026-11-29)
+
+Ran `vehicle_physics_checks.compare()` for every converted Race07 team after
+the full refresh. Source `.eng`/`.grb`/`.hdc` files were decrypted into a
+temporary mirror (read-only corpora untouched) so the checker could see
+plaintext. **33/33 cars preserved** torque curves, gear-ratio pools and
+selected gear ratios, with zero differences and matching torque-point counts.
+This is a structural/differential check of the transferred values; it does not
+establish in-game physics acceptance, and it is separate from the 7 advisory
+template-horsepower warnings documented above.
+
 ## HAT branch u32 words are not counts or bounds (2026-11-29)
 
 Inspected the two u32 words at branch nodes of 3Brno's decoded tree (38,218

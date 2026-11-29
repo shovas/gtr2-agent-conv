@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Physics preservation verified across all cars
+- Ran `vehicle_physics_checks.compare()` on all 33 converted Race07 teams against decrypted source configs: 33/33 preserved torque curves, gear-ratio pools and selected ratios with zero differences. Advisory template-horsepower warnings are unrelated to preservation. Documented in `docs/open-issues-research.md`.
+
 ## 2026-11-29 00:59:55 -0500 - Full refresh confirms texture fix
 - Re-ran all 100 Race07 location/team conversions under the stem-tolerant converter fingerprint (`--no-resume --jobs 2`, 3,174.8 s): 100/100 converted, 0 invalid, 0 errors, 0 failed meshes. Unresolved texture references dropped from 99 (78 basenames) to 44 (41 basenames); textures rose to 22,061 and resolved dependencies to 925. Fixed an accounting gap where `resolved_stem` hits were omitted from the dashboard, recomputed manifest/report version and coverage in place from the unchanged conversion reports, and confirmed with a dry-run that all 100 entries are reusable (no second reconversion). Normal tier: 327 tests, 0 failures.
 

@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: verified differential physics preservation for all 33 converted Race07 cars (torque curves, gear pools, selected ratios all unchanged) using decrypted in-memory source mirrors; recorded in `docs/open-issues-research.md` and `CHANGES.md`. In-game physics acceptance remains untested.
+
 - 2026-11-29: completed the full 100-item Race07 refresh under the stem-tolerant texture resolver (3,174.8 s at `--jobs 2`): 100/100 converted, 0 invalid/errors, unresolved refs 99→44 (78→41 basenames), textures 22,055→22,061, resolved 919→925. Corrected `_coverage()` to count `resolved_stem`, then recomputed manifest version/coverage in place from the unchanged reports; dry-run confirms all 100 entries reusable. Normal tier 327/327. Recorded in `CHANGES.md`, `CAPABILITIES.md`, `knowledge/SUMMARY.md`, `docs/open-issues-research.md`, `docs/status-handoff.md`.
 
 - 2026-11-29: measured HAT record offsets from AIW waypoint segments on three GTR2 tracks; 15–29% lie within one `wp_width`, p90 reaches 4–11× width, so narrow lateral sampling is insufficient. Also showed long HAT triangles occur at the modal tree depth (p90 perimeter 36–44 m), not shallow splits. Recorded in `docs/open-issues-research.md`, `docs/negative-results-index.md`, `docs/status-handoff.md`, `CHANGES.md`; no code changed.
