@@ -53,6 +53,30 @@ class Race07PipelineTest(unittest.TestCase):
             names = {e.name for e in mas_tool.read_archive(dst / "TinyTrack.gtr")[1]}
             self.assertEqual(names, {"mesh.gmt", "surface.dds"})
 
+    def test_aiw_garagespots_clamped_to_gtr2_slots(self):
+        text = ("[Features]\ngaragespots=30\n\n[PITS]\n"
+                "TeamIndex=0\nGarPos=(0,0,0)\nTeamIndex=1\nGarPos=(1,0,0)\n"
+                "TeamIndex=2\nGarPos=(2,0,0)\n")
+        data, declared = pipeline._clamp_aiw_garagespots(text.encode())
+        self.assertEqual(declared, 30)
+        self.assertIn(b"garagespots=3\n", data)
+        plain = b"[Features]\ngaragespots=3\n"
+        self.assertEqual(pipeline._clamp_aiw_garagespots(plain), (plain, None))
+
+    def test_trk_instance_names_shortened_deterministically(self):
+        import re
+
+        long_a = "A" * 48
+        long_b = "A" * 47 + "B"
+        text = f"Instance={long_a}\n{{\n  MeshFile=a.gmt\n}}\nInstance={long_b}\n"
+        fixed, count = pipeline._shorten_trk_instances(text)
+        self.assertEqual(count, 2)
+        names = [m.group(1) for m in
+                 re.finditer(r"(?m)^Instance=(\S+)", fixed)]
+        self.assertEqual(len(set(names)), 2)
+        self.assertTrue(all(len(name) <= 31 for name in names))
+        self.assertEqual(fixed, pipeline._shorten_trk_instances(fixed)[0])
+
     def test_encrypted_gmt_texture_refs_are_collected(self):
         """JCA-wrapped GMTs must be decrypted before material-ref collection."""
         import gmt_format

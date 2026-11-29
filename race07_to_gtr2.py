@@ -72,7 +72,8 @@ def convert_track(source: str | Path, target: str | Path,
               "resolved_shared": [], "resolved_corpus": [],
               "resolved_target": [], "resolved_stem": [],
               "unresolved_refs": [],
-              "duplicate_bytes": 0, "adapted": {},
+              "duplicate_bytes": 0, "adapted": {}, "shortened_instances": 0,
+              "clamped_garagespots": 0,
               "textures": 0, "materials": 0, "animations": 0}
 
     if template is None:
@@ -225,7 +226,9 @@ def convert_track(source: str | Path, target: str | Path,
             continue
         data = _read_config_bytes(path.read_bytes())
         if suffix == ".trk":
-            data = _rewrite_trk(data, name).encode("latin-1")
+            text, shortened = _shorten_trk_instances(_rewrite_trk(data, name))
+            report["shortened_instances"] += shortened
+            data = text.encode("latin-1")
         elif suffix in (".gdb", ".aiw", ".ani") and suffix in templates:
             import gtl_to_gtr2 as gtl
             adapter = {".gdb": gtl.adapt_gdb_from_template,
@@ -236,11 +239,59 @@ def convert_track(source: str | Path, target: str | Path,
                 report["adapted"][suffix] = change
             except Exception as exc:
                 report["adapted"][suffix] = {"error": str(exc)}
+            if suffix == ".aiw":
+                data, declared = _clamp_aiw_garagespots(data)
+                if declared is not None:
+                    report["clamped_garagespots"] += 1
         (dst / path.name).write_bytes(data)
         if suffix == ".ani":
             report["animations"] += 1
 
     return report
+
+
+def _clamp_aiw_garagespots(data: bytes) -> tuple[bytes, int | None]:
+    """Clamp ``garagespots`` to GTR2's per-team garage slots (1..3).
+
+    GTR2/GTL/rF1/GSC/SCE/AMS AIWs in the local corpora all report 3, with
+    ``GarPos`` indices 0..2. Race07 sources sometimes write the number of teams
+    (6..40) instead; GTR2 may abort on load. The actual slot count is derived
+    from the highest ``GarPos`` index when present, capped at 3.
+    """
+    text = data.decode("latin-1")
+    match = re.search(r"(?im)^(\s*garagespots\s*=\s*)(\d+)", text)
+    if match is None:
+        return data, None
+    declared = int(match.group(2))
+    positions = [int(value) for value in
+                 re.findall(r"(?i)GarPos\s*=\s*\(\s*(\d+)\s*,", text)]
+    actual = min(3, max(1, max(positions) + 1 if positions else 3))
+    if declared == actual:
+        return data, None
+    text = (text[:match.start(2)] + str(actual) +
+            text[match.end(2):])
+    return text.encode("latin-1"), declared
+
+
+def _shorten_trk_instances(text: str) -> tuple[str, int]:
+    """Keep ``Instance=`` names within GTR2's 31-character buffer.
+
+    All 26,944 GTR2 stock instance names are ≤25 chars; Race07 sources reach
+    48. Overlong names are shortened deterministically to 23 chars + '_' + a
+    7-char digest, preserving uniqueness without changing short names.
+    """
+    changed = 0
+
+    def replace(match: re.Match) -> str:
+        nonlocal changed
+        name = match.group(2)
+        if len(name) <= 31:
+            return match.group(0)
+        digest = hashlib.sha1(name.encode("latin-1")).hexdigest()[:7]
+        changed += 1
+        return match.group(1) + name[:23] + "_" + digest
+
+    return re.sub(r"(?im)^(\s*Instance\s*=\s*)(\S+)", replace, text), changed
 
 
 def _collect_texture_refs(data: bytes, name: str, out: set[str],

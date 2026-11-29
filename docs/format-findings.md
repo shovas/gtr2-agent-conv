@@ -67,7 +67,9 @@ proof of engine limits:
   `Misc.gtr`; 20 list `Skies_central.gtr`. Converted Race07 TRKs list only
   `Misc.gtr`; runtime impact unknown.
 
-Full table and caveats: `knowledge/topics/ac2gtr2.md`.
+Implemented from this check: the Race07 converter now clamps `garagespots` to
+the actual `GarPos` slot count (1..3) and shortens `Instance=` names over 31
+characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.md`.
 
 ## 1. GMT layouts and ISI encryption
 
