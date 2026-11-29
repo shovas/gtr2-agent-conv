@@ -125,7 +125,7 @@ def whole_game_summary(directory: str | Path) -> dict:
             if isinstance(value, (int, float)):
                 coverage[key] += value
     versions = {str(entry.get("version", ""))[:16] for entry in manifest.values()}
-    return {
+    result = {
         "directory": str(directory),
         "items": len(manifest),
         "tracks": sum(k.startswith("track:") for k in manifest),
@@ -135,6 +135,19 @@ def whole_game_summary(directory: str | Path) -> dict:
         "distinct_pipeline_versions": len(versions - {""}),
         "coverage": dict(sorted(coverage.items())),
     }
+    report_names = {"manifest.json": "conversion-report.json",
+                    "rf1-manifest.json": "rf1-conversion-report.json",
+                    "gtl-manifest.json": "gtl-conversion-report.json"}
+    report_path = base / report_names[manifest_path.name]
+    if report_path.is_file():
+        try:
+            report = json.loads(report_path.read_text())
+            delta = ((report.get("summary") or {}).get("run_delta"))
+            if delta is not None:
+                result["run_delta"] = delta
+        except (OSError, ValueError):
+            pass
+    return result
 
 
 def main(argv=None) -> int:
@@ -199,6 +212,12 @@ def main(argv=None) -> int:
                     f"{key}={value}" for key, value in
                     whole_game["coverage"].items()) or "none"
                 print("  coverage: " + coverage_text)
+                delta = whole_game.get("run_delta")
+                if delta is not None:
+                    print(f"  last run delta: new problems="
+                          f"{delta['items_with_new_problems']}, new items="
+                          f"{delta['new_items']}, new unresolved refs="
+                          f"{delta['new_unresolved_refs']}")
         print("\nPartial runtime acceptance only: converted TRK/AIW ran in a "
               "completed dedicated-server session; no converted track geometry "
               "has been loaded, so there is no game-accepted end-to-end conversion.")

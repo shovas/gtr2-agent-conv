@@ -22,10 +22,17 @@ class WholeGameSummaryTest(unittest.TestCase):
             return result
 
     def test_race07_manifest(self):
-        result = self._check("manifest.json", {
-            "ok": True, "version": "abcdef0123456789",
-            "coverage": {"meshes": 3, "unresolved": 1}})
-        self.assertEqual(result["coverage"], {"meshes": 3, "unresolved": 1})
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            (Path(td) / "manifest.json").write_text(json.dumps({
+                "track:A": {"ok": True, "version": "abcdef0123456789",
+                            "coverage": {"meshes": 3, "unresolved": 1}}}))
+            (Path(td) / "conversion-report.json").write_text(json.dumps({
+                "summary": {"run_delta": {"items_with_new_problems": 1,
+                                          "new_items": 0,
+                                          "new_unresolved_refs": 2}}}))
+            result = status.whole_game_summary(td)
+            self.assertEqual(result["coverage"], {"meshes": 3, "unresolved": 1})
+            self.assertEqual(result["run_delta"]["new_unresolved_refs"], 2)
 
     def test_rf1_manifest_uses_report_counters(self):
         result = self._check("rf1-manifest.json", {
