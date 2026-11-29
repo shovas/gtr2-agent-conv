@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: expanded `docs/status-handoff.md` with a detailed session record (commands, corpus evidence, self-caught bugs, refresh/manifest decisions, test counts, push range, scratch paths and remaining next steps) so the session can be resumed after a context clear. No code changed.
+
 - 2026-11-29: completed the GameStockCar whole-game run with `rf1_whole_game.py` after generalizing shared-archive discovery: 10/10 locations converted and validated in 1,543.7 s (55 archives, 13 AIW, 13 TRK, 26 adaptations, 195 TDF vars); resume skips all 10. Recorded in `CAPABILITIES.md`, `CHANGES.md`, `docs/whole-game-drivers.md`, `docs/status-handoff.md`.
 
 - 2026-11-29: generalized `rf1_whole_game` shared-archive discovery to case-insensitive `.mas` files at the Locations root and in sibling no-SCN folders (GameStockCar's `ReizaCommon/AdPackStockcar.MAS`); a single GSC track now validates. Added quick regression; normal tier 338/338. Full GSC run still in progress.

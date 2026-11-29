@@ -1,4 +1,4 @@
-# Session handoff — where to resume (2026-11-28 23:43 -0500)
+# Session handoff — where to resume (2026-11-29 10:56 -0500)
 
 Snapshot taken at session close so work can resume after a context clear. For
 authoritative verified state read `knowledge/SUMMARY.md`; for history read
@@ -8,13 +8,91 @@ Research backlog / brainstormed task ideas are in the final section here and in
 
 ## Repository state
 
-- `master` is in sync with `origin/master` (`35ebfdd..3cba962`); all 2026-11-29
-  texture-resolution, whole-game-driver, verification and documentation commits
-  are pushed. `pre_push_check.py` passed before each push.
+- At the time this record was written `master` was in sync with
+  `origin/master` (last pushed `64e6ca7`, range `35ebfdd..64e6ca7`); all
+  2026-11-29 texture-resolution, whole-game-driver, verification and
+  documentation commits were pushed. `pre_push_check.py` passed before each
+  push.
 - **2026-11-29:** extension-insensitive texture resolution was implemented in
   `corpus_assets.py` / `race07_to_gtr2.py`; the resulting manifest invalidation
   was resolved by a full `--jobs 2` refresh (100/100, 44 unresolved refs) and a
   dry-run now confirms all entries reusable.
+
+## Session record — 2026-11-29 (detailed)
+
+Chronological record of this session for clean-context resumption. Commands were
+run from the repository root; all corpora under `../` stayed read-only.
+
+### 1. Pre-push and push (session start)
+- `python3 pre_push_check.py` PASS; `git push origin master` advanced
+  `35ebfdd..76838a0` (3 previously pending commits).
+
+### 2. Texture-reference investigation and fix
+- Triaged the 99 unresolved refs in the 100-item report: 34 had exact-name
+  candidates in the corpora, 55 same-stem candidates with a different
+  extension, 10 no filename candidate.
+- Decisive corpus evidence: scanned 623 stock GTR2 archives / 17,117 GMT
+  members; of 1,327 distinct `.tga` material refs, 1,295 (97.6%) have a
+  same-stem `.dds` member and only 20 (1.5%) an exact `.tga` member. Brno GMTs
+  reference `grdr.tga`/`trackedge01.tga` shipped as `.dds`, and `stlit.tga`/
+  `ptlit.tga` shipped as `.dds` in `Locations/shared/Misc.GTR`.
+- A 54/99 local-stem triage (0 ambiguous) led to `basename_stem()`,
+  `AssetIndex.resolve_stem()` / `resolve_archived_stem()` and stem fallbacks in
+  `race07_to_gtr2.convert_track()` (SearchPath → corpus → target; payloads
+  stored under their real image name).
+- Self-caught bug: the whole-game target index also contains `.gmt`, so an
+  intermediate version matched `AMBULANCE.GMT` for `ambulance.dds`. Fixed with
+  an explicit `_IMAGE_EXT` allowlist on both stem methods.
+- Verified by re-conversion: Chayka 9→1, Okayama_2010 30→2, Karlskoga_10 27→25
+  unresolved refs, all valid, real image payloads, byte-identical on repeat.
+- Full refresh: `python3 race07_whole_game.py ../Race07Complete/GameData
+  ~/tmp/opencode/race07_whole --no-resume --jobs 2` → 100/100, 0 invalid/errors,
+  3,174.8 s; unresolved 99→44 (41 basenames), textures 22,061, resolved 925.
+  Log: `~/tmp/opencode/race07-full-stem-refresh.log`.
+- Coverage gap: `_coverage()` omitted `resolved_stem`. Fixed, then manifest
+  version/coverage recomputed in place from the unchanged reports using
+  `context_version(root, _target_game_dir(root))`; `--dry-run` reports 100
+  skipped, so no second 55-minute reconversion was needed.
+
+### 3. HAT and physics research
+- Segment-projected 1,200 seeded HAT records per track (Brno/Anderstorp/
+  Barcelona): median `|lateral|/wp_width` 2.62/1.13/1.15, p90 8.10/11.54/4.09,
+  only 14.8%/23.1%/29.2% inside one width. Long leaves sit at modal tree depth
+  with p90 perimeter 36–44 m. Branch u32 words are f32-like and match leaf
+  counts or bounds only at chance. Conclusion: narrow lateral sampling and
+  split-depth changes cannot fix HAT fidelity.
+- Physics warnings classified: source `.hdc` files contain no `Horsepower`
+  key (0/42 across 59 team folders); 5 warnings are template-vs-derived
+  horsepower and one is Volvo_C30's missing `.tyr`. `vehicle_physics_checks.
+  compare()` on decrypted source mirrors verified 33/33 cars preserve torque
+  curves, gear pools and selected ratios with zero differences. No code change
+  justified for the warnings.
+
+### 4. Whole-game drivers and verification
+- Added `rf1_whole_game.py` (16/16 rF1 locations, 112.1 s); fixed repo-vs-source
+  template path and dry-run report clobbering; improved templates to prefer
+  same-location GTR2 counterparts; generalized shared `.mas` discovery to
+  sibling no-SCN folders so GameStockCar converted 10/10 (1,543.7 s) instead of
+  10/10 invalid. Outputs: `~/tmp/opencode/rf1_whole/`, `~/tmp/opencode/gsc_whole/`.
+- Added `gtl_whole_game.py` (11/11 GTL locations, 30.8 s); fixed template-key
+  mapping (source basenames are the keys) and an empty pipeline fingerprint
+  caused by hashing the sibling corpus root. Output: `~/tmp/opencode/gtl_whole/`.
+- Extended `conversion_status.py --whole-game` to all three manifest names and
+  added quick-tier tests; family table now lists 16/16, 11/11 and GSC 10/10.
+- Independent audit: 32,410 GMTs across rF1/GTL/GSC outputs parsed with zero
+  failures; 263/89/5 advisory material-prefix naming issues, no structural
+  errors. VolvoTheGame and Automobilista were investigated and documented as
+  needing format-specific work.
+
+### 5. Tests, pushes and decisions
+- Quick 182/182, normal 338/338; full tier not run (explicit request only).
+  `pre_push_check.py` PASS before every push. Final pushed range
+  `35ebfdd..64e6ca7`; working tree clean.
+- Decisions: patch manifest version/coverage instead of a second full refresh;
+  keep physics warnings advisory rather than overwrite authored template values
+  with estimates; remove a 4-car permanent test that exceeded the normal-tier
+  budget and keep the exhaustive one-off verification; leave ambiguous textures
+  unresolved rather than guess a payload.
 
 ## Original plan
 

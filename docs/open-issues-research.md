@@ -3142,3 +3142,26 @@ order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
    `docs/wine-runtime-guide.md` and `topics/external-linux-runtime-notes.md`
    for the first genuine geometry-loading test. All local renderers are
    exhausted; do not claim in-game acceptance from offline validation.
+
+### 2026-11-29 update to the backlog
+
+- Item 2 is **narrowed negatively**: HAT records reach 4–11× `wp_width` from the
+  AIW line at p90 and only 15–29% are inside one width, so ±`wp_width` sampling
+  cannot reproduce the terrain field; off-line heights at much wider extent are
+  required and are not present in AIW.
+- Item 3 is **partly answered**: long leaves are not a shallow-tree artifact —
+  they occur at the modal depth with p90 perimeter 36–44 m — so the tail needs
+  distant sample positions rather than a different split depth. Branch u32
+  words are not counts or bounds.
+- Item 4 is **done**: 33/33 cars preserve torque curves, gear pools and selected
+  ratios; the 7 warnings are template placeholders / a missing source tire.
+- Item 5 is **done for 55 of 99 refs**: stem-tolerant lookup cut unresolved refs
+  to 44 (41 basenames). The remaining 44 have no unique source or shared-texture
+  payload; source archives contain none of them. `metal.dds` still needs unique
+  contextual evidence.
+- Item 9 in `docs/status-handoff.md` (GTL whole-game driver) is **done**: 11/11
+  locations; the rF1 driver also covers 10/10 GameStockCar locations.
+- New candidate tasks recorded during the session: evidence-driven material
+  prefix adaptation (263 rF1 / 89 GTL / 5 GSC advisory names); format-specific
+  support for VolvoTheGame (ANI/HAT/TRK conventions) and Automobilista (no SCN
+  files); and a detailed resumption record in `docs/status-handoff.md`.
