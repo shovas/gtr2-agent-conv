@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 11:12:03 -0500 - Per-run deltas in whole-game report
+- `conversion-report.json` now carries a `run_deltas` section and a `summary.run_delta` block: for every converted item it lists newly added validation errors, unresolved refs, failed meshes and physics warnings versus the previous report, plus status regressions and new items. Skipped items produce no delta; new items are flagged separately from regressions on existing ones. Verified with unit and bounded-run tests; normal tier 339 tests, 0 failures. A full manifest/report refresh is running to restore the 100-item state after a bounded `--no-resume` verification run.
+
 ## 2026-11-29 11:04:31 -0500 - HAT generator height alignment fixed
 - `generate_hat_from_aiw()` applied its fitted height offset with the wrong sign, doubling uniform shifts of AIW elevations (+10 m in source produced +20 m in output). Now the negative median delta is used, so auto alignment maps AIW heights onto the reference HAT scale. Two metamorphic regressions (synthetic +7 m, real Anderstorp +10 m) confirm shift-invariant, validator-clean output with record heights matching within 1e-3; the real generated median is now within 0.5 of the template. Four whole-game manifests were restamped in place (dry-runs skip 100/16/10/11 items); normal tier 338 tests, 0 failures.
 

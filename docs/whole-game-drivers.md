@@ -31,6 +31,11 @@ needs format-specific work, not just a template change.
   `gtl.validate_gtr2_tree()` with the stock GTR2 archive names plus locally
   produced archives. Failures are recorded per item and never abort the rest of
   the run.
+- **Deltas:** the Race07 report records `run_deltas` per converted item and
+  `summary.run_delta` totals (new validation errors, unresolved refs, failed
+  meshes, physics warnings, status regressions). Skipped items are ignored;
+  brand-new items are flagged separately so bounded runs highlight actual
+  regressions without treating first-seen references as failures.
 - **Dashboard:** `conversion_status.py --whole-game DIR` detects all three
   manifest names and aggregates their coverage.
 

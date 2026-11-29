@@ -147,6 +147,35 @@ class ParallelDriverTest(unittest.TestCase):
             self.assertEqual(summary["report_items"], 2)
             self.assertEqual(set(report["summary"]["unresolved_refs"]),
                              {"Alpha.dds", "Beta.dds"})
+            self.assertIn("run_deltas", report)
+            self.assertEqual(report["summary"]["run_delta"]
+                             ["items_with_new_problems"], 0)
+            self.assertEqual(report["summary"]["run_delta"]["new_items"], 1)
+
+    def test_run_deltas_highlight_new_problems(self):
+        prior = {"car:Alpha": {"status": "converted",
+                               "report": {"unresolved_refs": ["old.dds"]},
+                               "validation": {"errors": []}}}
+        results = [
+            {"key": "car:Alpha", "status": "converted",
+             "report": {"unresolved_refs": ["old.dds", "new.dds"],
+                        "failed_meshes": ["bad.gmt"]},
+             "validation": {"errors": []}},
+            {"key": "car:Alpha", "status": "skipped"},
+            {"key": "car:Beta", "status": "invalid", "report": {},
+             "validation": {"errors": ["bad GMT"]}},
+            {"key": "car:Gamma", "status": "converted", "report": {},
+             "validation": {"errors": []}},
+        ]
+        deltas = driver._run_deltas(prior, results)
+        self.assertEqual(deltas["car:Alpha"]["unresolved_refs"], ["new.dds"])
+        self.assertEqual(deltas["car:Alpha"]["failed_meshes"], ["bad.gmt"])
+        self.assertEqual(deltas["car:Beta"]["validation_errors"], ["bad GMT"])
+        self.assertEqual(deltas["car:Beta"]["status"], "invalid")
+        self.assertTrue(deltas["car:Beta"]["new_item"])
+        self.assertEqual(deltas["car:Gamma"], {"new_item": True})
+        self.assertNotIn("car:Alpha", [k for k, d in deltas.items()
+                                       if d.get("new_item")])
 
     def test_convert_one_reuses_inherited_indexes(self):
         # A forked worker must not rebuild the parent's multi-GB archive index.

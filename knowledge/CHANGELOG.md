@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: added per-run deltas to `race07_whole_game.py`'s report (`run_deltas` map plus `summary.run_delta` counts), distinguishing new items from regressions on previously reported items. Quick and unit checks pass, normal tier 339/339. A full refresh is in progress because a bounded `--no-resume` test replaced the accumulated 100-item manifest/report; no output trees were affected.
+
 - 2026-11-29: found and fixed a sign error in HAT v2 auto height alignment (a +10 m AIW shift previously produced +20 m). Negating the fitted median delta makes output invariant to uniform elevation shifts and closer to the template height scale; metamorphic regressions added to `tests/test_media_tool.py`. Restamped all four whole-game manifest versions in place; dry-runs skip 100/16/10/11. Recorded in `CHANGES.md` and `docs/open-issues-research.md`; normal tier 338/338.
 
 - 2026-11-29: expanded `docs/status-handoff.md` with a detailed session record (commands, corpus evidence, self-caught bugs, refresh/manifest decisions, test counts, push range, scratch paths and remaining next steps) so the session can be resumed after a context clear. No code changed.

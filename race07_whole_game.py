@@ -217,6 +217,47 @@ def _coverage(report: dict, validation: dict) -> dict:
     }
 
 
+def _run_deltas(prior: dict, results: list[dict]) -> dict:
+    """Highlight problems newly introduced by this run's converted items.
+
+    Skipped items are carried forward unchanged and produce no delta. New
+    items are reported as such rather than as regressions.
+    """
+    def snapshot(result: dict) -> dict:
+        report = result.get("report") or {}
+        validation = result.get("validation") or {}
+        return {
+            "status": result.get("status"),
+            "unresolved": set(report.get("unresolved_refs") or []) |
+            set(report.get("unresolved_cas_refs") or []),
+            "failed_meshes": set(report.get("failed_meshes") or []),
+            "errors": set(validation.get("errors") or []),
+            "warnings": set((report.get("physics") or {}).get("warnings") or []),
+        }
+
+    deltas = {}
+    for result in results:
+        if result.get("status") == "skipped":
+            continue
+        key = result["key"]
+        before = prior.get(key)
+        old, new = snapshot(before or {}), snapshot(result)
+        delta = {
+            "validation_errors": sorted(new["errors"] - old["errors"]),
+            "unresolved_refs": sorted(new["unresolved"] - old["unresolved"]),
+            "failed_meshes": sorted(new["failed_meshes"] - old["failed_meshes"]),
+            "physics_warnings": sorted(new["warnings"] - old["warnings"]),
+        }
+        if (new["status"] in ("invalid", "error") and
+                old["status"] not in ("invalid", "error")):
+            delta["status"] = (f"{old['status']}->{new['status']}"
+                               if old["status"] else new["status"])
+        if before is None:
+            delta["new_item"] = True
+        deltas[key] = {k: v for k, v in delta.items() if v}
+    return deltas
+
+
 def _convert_one(item: dict, game_data: str, target: str, version: str,
                  order: int) -> dict:
     """Convert one item in process-local state; no shared files are written.
@@ -374,6 +415,9 @@ def convert_game(game_data: str | Path, target: str | Path,
     current_keys = {res["key"] for res in results}
     all_results = [prior_results[key] for key in sorted(prior_results)
                    if key not in current_keys] + results
+    deltas = _run_deltas(prior_results, results)
+    regressions = [key for key, delta in deltas.items()
+                   if not delta.get("new_item") and any(delta.values())]
     summary = {
         "source": str(root), "target": str(dst),
         "items": len(items), "converted": sum(r["status"] == "converted" for r in results),
@@ -386,6 +430,17 @@ def convert_game(game_data: str | Path, target: str | Path,
         "coverage": coverage_totals(manifest),
         "manifest_items": len(manifest),
         "report_items": len(all_results),
+        "run_delta": {
+            "items_with_new_problems": len(regressions),
+            "new_items": sum(1 for d in deltas.values() if d.get("new_item")),
+            "new_unresolved_refs": sum(len(d.get("unresolved_refs", []))
+                                       for d in deltas.values()),
+            "new_validation_errors": sum(len(d.get("validation_errors", []))
+                                         for d in deltas.values()),
+            "new_failed_meshes": sum(len(d.get("failed_meshes", []))
+                                     for d in deltas.values()),
+            "regressed_items": regressions,
+        },
     }
     unresolved = Counter()
     for result in all_results:
@@ -406,7 +461,8 @@ def convert_game(game_data: str | Path, target: str | Path,
     summary["failure_groups"] = {k: len(v) for k, v in failures.items()}
     if not dry_run:
         (dst / _REPORT).write_text(json.dumps(
-            {"summary": summary, "results": all_results}, indent=2))
+            {"summary": summary, "results": all_results,
+             "run_deltas": deltas}, indent=2))
     return summary
 
 
