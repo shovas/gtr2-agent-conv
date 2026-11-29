@@ -56,6 +56,38 @@ authorization for full applies to this fix-verification ladder only; it does
 not make full a hook/pre-push step or a response to a generic "run the tests"
 request.
 
+## Future parallelization plan for `run_tests.py` (not implemented, 2026-11-29)
+
+Current state: the runner **already** uses `ProcessPoolExecutor` with one module
+per worker (`--jobs`, default = physical cores, 4 on this host), keeps
+module-local alphabetical order, forces serial execution for coverage, and
+runs 66 modules / 903 tests in full mode (~2,693 s in the last verified run).
+
+Bottleneck: `tests/test_corpus_deep2.py` contains **285 test methods in a single
+class**, so module-level parallelism cannot split it; `test_media_tool.py` has
+92. With 4 workers, the critical path is the largest module, not the total test
+count. Statically, the ten largest modules hold ~560 of 903 tests.
+
+Staged plan:
+1. **Measure before changing.** Have `_run_module()` return its elapsed time and
+   print the slowest modules. Do not estimate the bottleneck from test counts
+   alone.
+2. **Shard oversized modules.** Add a `_run_shard(module, method_names)` worker
+   and split modules above a threshold (start with >40 tests or >60 s) into
+   balanced shards of test methods, preserving alphabetical order inside each
+   shard. Each shard runs in its own process, so module-level globals stay
+   isolated; aggregate shard results back into one per-module record so the
+   report format and test counts stay unchanged.
+3. **Schedule longest-first.** Submit shards/modules by measured duration
+   (longest-processing-time first) instead of the current alphabetical order to
+   shorten the tail. Keep `--jobs 1` as the deterministic fallback.
+4. **Memory-aware cap.** Bound workers by free memory (~2.5 GB per worker, as
+   measured by the external `ac2gtr2/parallel.py`) as well as physical cores.
+5. **Verify with the ladder.** Run quick → normal → full and require identical
+   test counts (currently 183 / 343 / 903), failures and skips; only then claim
+   a wall-time improvement. If a module's shards introduce failures, disable
+   sharding for that module rather than weakening assertions.
+
 ## Efficient testing techniques
 
 Combine appropriate techniques to maximize confidence per second of execution:
