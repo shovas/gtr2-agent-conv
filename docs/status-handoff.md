@@ -115,9 +115,11 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 - HAT semantic fidelity: racing-line-only samples, leaf cap 20,000, no
   long-triangle tail (p90 11–13 m vs 36–44 m real); midpoint caches are a
   hypothesis implemented as endpoint averages, not an exact decoder.
-- 7 advisory physics warnings remain genuine source-data gaps, not crashes;
-  overwriting template values with estimates was judged unsafe without
-  authoritative data. Of the 99 previously unresolved texture references, 54
+- 7 advisory physics warnings remain genuine source-data gaps, not crashes:
+  Race07 `.hdc` files have no `Horsepower` key (0/42), so the declared values
+  are GTR2 template placeholders and the derived values are torque-curve
+  estimates; overwriting one with the other is unsafe. Of the 99 previously
+  unresolved texture references, 54
   now resolve by stem to unique local/SearchPath payloads and 2 more to stock
   target archives; the remaining 45 are ambiguous or absent (see
   `docs/open-issues-research.md`).

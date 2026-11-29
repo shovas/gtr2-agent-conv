@@ -1,3 +1,19 @@
+## Physics warnings are template placeholders (2026-11-29)
+
+Classified the 7 advisory physics warnings in the 100-item report. Five are
+"derived 525/556 hp differs from declared 425 hp" (Cadillac, Cadillac_Race,
+Camaro_Race, Challenger_Race, Charger_Race), one is Caterham (derived 200 vs
+declared 260) and one is Volvo_C30's missing tire radius. Race07 source `.hdc`
+files contain **no `Horsepower` key at all** (0 of 42 files across 59 team
+folders), so the declared value comes from the GTR2 template and is not a
+source value the converter could preserve. The derived figure is an estimate
+from the source torque curve, which *is* transferred intact. Overwriting the
+template `Horsepower` with that estimate would replace an authored value with
+a model-derived one — unsafe without authoritative data. Volvo_C30 genuinely
+ships no `.tyr`, so its tire radius cannot be recovered locally. These warnings
+are therefore advisory template/content gaps, not conversion defects; no code
+change is justified.
+
 ## HAT off-line extent and long-triangle tail (2026-11-29)
 
 Tested the brainstormed "lateral terrain sampling from `wp_width`/`wp_perp`"
