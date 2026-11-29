@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: final ladder after batch-convert parallelism: quick 191/191, normal 350/350, full 912/912 (0 failures, 1 skipped, 1,053.7 s). Serial/parallel reports and outputs match. Updated `docs/status-handoff.md`, `CHANGES.md`. No refresh pending; runtime acceptance still blocked.
+
 - 2026-11-29: full ladder verified the runtime-safety validator: quick 191/191, normal 349/349, full 911/911 (0 failures, 1 skipped, 1,053.0 s); 0 errors and 88 advisories on current Race07 output. `CHANGES.md` updated; batch-convert ladder in progress.
 
 - 2026-11-29: implemented bounded `--jobs` parallelism in `batch_convert.py` (archive-grouped tasks, worker-local reason counters, ordered parent writes, max 4 workers). Normal-tier regression confirms serial and parallel reports plus four output files are identical on a real VRL sample. Updated `docs/whole-game-drivers.md`, `CHANGES.md`; full ladder pending.

@@ -151,11 +151,11 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 - GameStockCar via `rf1_whole_game.py`: 10/10 locations converted and validated
   (1,543.7 s; 55 archives, 13 TRK, 26 adaptations, 195 TDF vars); resume skips
   all 10 after shared `.mas` discovery was generalized to sibling folders.
-- Tests: quick **189/189**, normal **347/347**, sharded full **909/909** (0
-  failures, 1 skipped, 1,128.8 s; pre-sharding baseline 2,705.2 s, ~2.4× faster).
-  `pre_push_check.py` PASS. The Race07 refresh for the AIW/Instance fixes ran
-  before these tests and was verified separately: 100/100 items, 8 AIWs clamped,
-  127 instance names shortened, none over the limits.
+- Tests: latest ladder quick **191/191**, normal **350/350**, sharded full
+  **912/912** (0 failures, 1 skipped, 1,053.7 s; pre-sharding baseline
+  2,705.2 s, ~2.6× faster). `pre_push_check.py` PASS. The Race07 refresh for the
+  AIW/Instance fixes was verified separately: 100/100 items, 8 AIWs clamped,
+  127 instance names shortened, none over the limits. No refresh is pending.
 
 ## What worked
 
