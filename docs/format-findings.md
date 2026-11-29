@@ -26,6 +26,19 @@ to image suffixes (a same-stem `.gmt` is a mesh, not a texture). Quick-tier
 tests: `test_extension_insensitive_resolution`,
 `test_extension_insensitive_texture_reference`.
 
+## 0a. Surface prefixes and GMT v2.10 facts from an external converter (2026-11-29)
+
+The GPLv3 reference converter in `../ac2gtr2/` (`NOTES.md`, `gmt_gtr2.py`,
+`verify_install.py`) independently documents GTR2 surface prefixes used by
+`specialfx.tec`: `road`, `conc`, `rmbl`, `gras`, `grvl`/`grv`, `dirt`, `cwal`,
+`twall`, `grdr`, and maps rF1 prefixes `rdax/rdta/rdcp/rged/stick → road_`,
+`grxs → gras_`, `dstg/gtrp → grvl_`, `twal → twall_`, `cem/wall/safer → cwal_`.
+This corroborates our `validate_materials` diagnostics and is a candidate
+source of *facts* for a future material adapter (reimplement; do not copy the
+GPLv3 code). The same notes report 532-byte GMT v2.10 headers and 108-byte mesh
+descriptors, consistent with our `gmt_format` model. Full relevance notes:
+`knowledge/topics/ac2gtr2.md`.
+
 ## 1. GMT layouts and ISI encryption
 
 - Three generations: **old layout** (magic `c8cfd2d8…bf90` at `0x1D4`, byte 13

@@ -44,6 +44,14 @@ repo. Quick per-folder lookup: `docs/corpus-reference.md`.
   `../MAS2Extract/`, `../gtr2-tools/`, `../legacy/`, `../old-tmp-files/`,
   `../hand_selected/`, `../modding-tools-and-tutorials/`, `~/tmp/tools.unsorted.irrelevant/`.
 
+## Reference converters
+
+- `../ac2gtr2/` (GPLv3, 1.4 MB, commits 2026-11-28/29): external AC/rF1/SCE →
+  GTR2 track converter with GMT v2.00→v2.10 material/shader remapping,
+  `specialfx.tec` prefix map, Reiza shared-texture recovery and
+  `verify_install.py`. Read-only reference; no code copied. Relevance and
+  opportunities: [topics/ac2gtr2.md](topics/ac2gtr2.md).
+
 ## Licensing / reuse caveats
 
 - `../gtr2-tools/`, `../Speednuts_mas_extract/`, `../Race07Decryptor/`,
@@ -58,6 +66,7 @@ repo. Quick per-folder lookup: `docs/corpus-reference.md`.
   DLLs and a custom kernel driver; **reference only, never copy into this repo
   or a game install**. Details below.
 - `../MAS2Extract/` GPLv3: rF2 MAS2 only, not GTR2/GTL.
+- `../ac2gtr2/` GPLv3: reference converter; format facts only, do not copy code.
 - `../quickbms_scripts/`, `../aluigi-mirror-*/` GPLv2: spec cross-check only;
   prefer native Python.
 

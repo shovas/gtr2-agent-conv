@@ -48,6 +48,28 @@ ships no `.tyr`, so its tire radius cannot be recovered locally. These warnings
 are therefore advisory template/content gaps, not conversion defects; no code
 change is justified.
 
+## External `../ac2gtr2` reference reviewed (2026-11-29)
+
+Inventoried the GPLv3 AC/rF1/SCE → GTR2 converter (1.4 MB, commits
+2026-11-28/29) without running it (Windows/NumPy/Blender/external executables
+are required) and without copying any of its code. Its `NOTES.md` and
+`gmt_gtr2.py` provide independent GTR2 facts: 532-byte GMT v2.10 headers with
+108-byte mesh descriptors and 36-byte FaceData; stock `GFX.GTR` shaders
+`L2DIFFUSET0`, `L2BUMPT0XT1`, `L2BUMPSPECMAPT0`; `specialfx.tec` prefixes and an
+explicit rF1→GTR2 prefix map; AIW `garagespots` 1..3 and 31-char `Instance=`
+limits. `verify_install.py` checks referenced textures, DDS loadability, alpha
+thresholds/ColorKey, upright normals, draw ranges and companion files — checks
+our validators do not yet make.
+
+Relevance to open work: (1) a material/shader adapter for our 263 rF1 / 89 GTL /
+5 GSC advisory names and rF1 custom shaders is the largest candidate gap for
+in-game acceptance; (2) equivalent independently-written validator checks
+would strengthen structural confidence; (3) their neutral 4×4 DXT1 placeholders
+for missing textures are a possible but semantics-changing option for our 44
+unresolved Race07 refs; (4) multi-layout isolation and venue sanitization are
+relevant to Volvo/Automobilista support. Details and source locations:
+`knowledge/topics/ac2gtr2.md`; repository inventory: `knowledge/SOURCES.md`.
+
 ## JCA-encrypted GMT texture refs were invisible to the converter (2026-11-29)
 
 An end-to-end stem audit of 67 converted Race07 tracks found 386 distinct
