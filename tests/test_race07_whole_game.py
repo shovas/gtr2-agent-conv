@@ -1,13 +1,17 @@
 """Tests for the resumable whole-game conversion driver."""
+import hashlib
 import json
+import multiprocessing
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import corpus_assets  # noqa: E402
 import race07_whole_game as driver  # noqa: E402
 
 GAME_DATA = ROOT.parent / "Race07Complete" / "GameData"
@@ -97,6 +101,134 @@ class WholeGameTest(unittest.TestCase):
         }
         self.assertEqual(driver.coverage_totals(manifest),
                          {"meshes": 30, "materials": 10, "unresolved": 3})
+
+
+class ParallelDriverTest(unittest.TestCase):
+    """Fast, synthetic checks for bounded process-pool conversion."""
+
+    def test_clamp_jobs(self):
+        self.assertEqual(driver._clamp_jobs(0), 1)
+        self.assertEqual(driver._clamp_jobs(-3), 1)
+        self.assertEqual(driver._clamp_jobs(99), driver._MAX_JOBS)
+        self.assertEqual(driver._clamp_jobs(None), 1)
+        self.assertEqual(driver._clamp_jobs("2"), 2)
+
+    def test_report_accumulates_across_bounded_runs(self):
+        def fake_car(src, out, asset_index=None):
+            out.mkdir(parents=True, exist_ok=True)
+            return {"meshes": 1, "unresolved_refs": [f"{src.name}.dds"]}
+
+        def fake_valid(out):
+            return {"ok": True, "gmt_count": 1}
+
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            root = Path(td) / "GameData"
+            for name in ("Alpha", "Beta", "Gamma"):
+                folder = root / "Teams" / name
+                folder.mkdir(parents=True)
+                (folder / f"{name}.car").write_text("fake")
+            target = Path(td) / "GTR2Steam" / "GameData"
+            target.mkdir(parents=True)
+            out = Path(td) / "out"
+            with patch.object(driver.cars, "convert_car", fake_car), \
+                    patch.object(driver.cars, "validate_output", fake_valid):
+                driver.convert_game(root, out, kinds=("car",), only=("Alpha",))
+                summary = driver.convert_game(root, out, kinds=("car",), only=("Beta",))
+            report = json.loads((out / driver._REPORT).read_text())
+            keys = {res["key"] for res in report["results"]}
+            self.assertEqual(keys, {"car:Alpha", "car:Beta"})
+            self.assertEqual(summary["report_items"], 2)
+            self.assertEqual(set(report["summary"]["unresolved_refs"]),
+                             {"Alpha.dds", "Beta.dds"})
+
+    def test_convert_one_reuses_inherited_indexes(self):
+        # A forked worker must not rebuild the parent's multi-GB archive index.
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            root = Path(td) / "GameData"
+            folder = root / "Teams" / "Alpha"
+            folder.mkdir(parents=True)
+            (folder / "Alpha.car").write_text("fake")
+            dst = Path(td) / "out"
+            dst.mkdir()
+            index, target_index, _ = driver._build_indexes(root, dst)
+            previous = driver._WORKER_INDEXES
+            driver._WORKER_INDEXES = (index, target_index)
+            try:
+                def fake_car(src, out, asset_index=None):
+                    out.mkdir(parents=True, exist_ok=True)
+                    return {"meshes": 0}
+
+                with patch.object(driver, "_build_indexes",
+                                  side_effect=AssertionError("indexes rebuilt")), \
+                        patch.object(driver.cars, "convert_car", fake_car), \
+                        patch.object(driver.cars, "validate_output",
+                                     lambda out: {"ok": True}):
+                    result = driver._convert_one(
+                        {"kind": "car", "name": "Alpha", "path": folder},
+                        str(root), str(dst), "v", 0)
+                self.assertEqual(result["status"], "converted")
+            finally:
+                driver._WORKER_INDEXES = previous
+
+    @unittest.skipUnless(multiprocessing.get_start_method() == "fork",
+                         "worker patches require the fork start method")
+    def test_parallel_matches_sequential(self):
+        def fake_car(src, out, asset_index=None):
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "result.txt").write_text(src.name)
+            return {"meshes": 1, "materials": 2, "unresolved_refs": []}
+
+        def fake_valid(out):
+            return {"ok": True, "gmt_count": 1, "cars": 1}
+
+        def tree_digest(out):
+            return {str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest()
+                    for p in out.rglob("*") if p.is_file()}
+
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            base = Path(td)
+            root = base / "GameData"
+            for name in ("Alpha", "Beta"):
+                folder = root / "Teams" / name
+                folder.mkdir(parents=True)
+                (folder / f"{name}.car").write_text("fake car")
+            target = base / "GTR2Steam" / "GameData"
+            target.mkdir(parents=True)
+            (target / "template.car").write_text("template")
+
+            original_save = corpus_assets.AssetIndex.save_cache
+            saves = []
+
+            def counting_save(self):
+                saves.append(self)
+                return original_save(self)
+
+            with patch.object(driver.cars, "convert_car", fake_car), \
+                    patch.object(driver.cars, "validate_output", fake_valid), \
+                    patch.object(corpus_assets.AssetIndex, "save_cache", counting_save):
+                seq = driver.convert_game(root, base / "seq", kinds=("car",), jobs=1)
+                par = driver.convert_game(root, base / "par", kinds=("car",), jobs=2)
+            self.assertEqual(len(saves), 2)  # exactly one cache write per run
+            for summary in (seq, par):
+                self.assertEqual((summary["converted"], summary["invalid"],
+                                  summary["errors"]), (2, 0, 0))
+
+            seq_out, par_out = base / "seq", base / "par"
+            self.assertEqual(tree_digest(seq_out / "Teams"),
+                             tree_digest(par_out / "Teams"))
+            seq_report = json.loads((seq_out / driver._REPORT).read_text())
+            par_report = json.loads((par_out / driver._REPORT).read_text())
+            self.assertEqual(seq_report["results"], par_report["results"])
+            for key in ("converted", "skipped", "invalid", "errors", "coverage",
+                        "unresolved_refs", "physics_warnings", "failure_groups"):
+                self.assertEqual(seq_report["summary"][key],
+                                 par_report["summary"][key], key)
+            seq_manifest = json.loads((seq_out / driver._MANIFEST).read_text())
+            par_manifest = json.loads((par_out / driver._MANIFEST).read_text())
+            for manifest in (seq_manifest, par_manifest):
+                for entry in manifest.values():
+                    entry.pop("converted_at", None)
+            self.assertEqual(seq_manifest, par_manifest)
 
 
 if __name__ == "__main__":

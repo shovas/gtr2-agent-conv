@@ -2848,28 +2848,86 @@ Interpretation: the producer likely caches midpoint heights of a triangle
 about to be bisected. This supports a bisection-based generator but does not
 yet reproduce node ordering or split criteria.
 
-## Whole-game driver parallelization — to-do (2026-11-28)
+## Whole-game driver parallelization — implemented (2026-11-28)
 
-`race07_whole_game.convert_game()` is a single-process sequential loop over
-items. With 100 discovered items and 24 already converted, refresh time is
-dominated by per-item JCA decryption, GMT parsing and archive writing. Naive
-threading is unsafe: `AssetIndex._hashes` is lazily mutated, `manifest.json`
-and `asset-cache.json` are written by the converting process, and
-`race07_to_gtr2._TARGET_INDEX` is module-global state.
+`race07_whole_game.convert_game()` was a single-process sequential loop over
+items; refresh time is dominated by per-item JCA decryption, GMT parsing and
+archive writing. Naive threading is unsafe: `AssetIndex._hashes` is lazily
+mutated, `manifest.json` and `asset-cache.json` are written by the converting
+process, and `race07_to_gtr2._TARGET_INDEX` is module-global state.
 
-Planned design: the parent owns discovery, resume filtering,
-`context_version()` and the manifest; a bounded `ProcessPoolExecutor`
-(`--jobs N`, default 1, cap 4) assigns one item per worker. Each worker
-constructs its own `AssetIndex` from the shared on-disk cache, writes only its
-own `Locations/<name>` or `Teams/<name>` tree, and returns
-`(report, validation, hash_updates)`. The parent merges hash updates, saves
-`asset-cache.json` once, and rewrites `manifest.json` atomically after each
-completed future. Report ordering must stay deterministic (sort keys before
-aggregation).
+Implemented design: the parent owns discovery, resume filtering,
+`context_version()`, both asset caches and the manifest. `--jobs N` (default
+1, clamped to 1..4) selects a bounded `ProcessPoolExecutor`; `jobs=1` keeps the
+in-process path. The parent builds the `AssetIndex` pair once and publishes it
+in `_WORKER_INDEXES` before forking, so workers inherit the read-mostly
+indexes copy-on-write; each writes only its own `Locations/<name>` or
+`Teams/<name>` tree and returns `(manifest entry, report, validation, hash
+updates)`. The parent merges hashes, saves the asset cache exactly once and
+rewrites `manifest.json` atomically (`os.replace`) after each completed
+future. Results are collected by discovery index, so report ordering is
+identical for every job count.
 
-Acceptance criteria: a small resume run with `--jobs 1` and `--jobs 2`
-produces equivalent output trees and reports (modulo timing), 0 invalid items,
-one cache write, and measurably lower wall time. Defer implementation until
-the running 24-item refresh finishes — editing the driver would change its
-version stamp and invalidate every manifest entry it writes. Resource guard:
-`/tmp` was at 95% use (381 MB free), so keep jobs <= 4.
+Memory finding: the first implementation had each worker call
+`_build_indexes()` itself, rebuilding the ~2.75 GB target-archive index per
+process. A full 100-item `--jobs 4` run was killed by the global OOM killer
+(four workers at ~5.6 GB RSS each). Fork inheritance removes the duplicated
+indexes; a bounded five-item `--jobs 4` run then finished with 0 errors at
+~2.8 GB RSS per worker (mostly shared copy-on-write pages).
+
+Verification (real corpus, two cars Amazon + BMW_2002, fresh output trees):
+`--jobs 1` 40.6 s wall, `--jobs 2` 28.4 s, `--jobs 4` 28.8 s; 2 converted, 0
+invalid, 0 errors in all three. Output trees byte-identical; reports identical
+after normalising the output path and `duration_s`; manifests identical after
+dropping `converted_at`. A synthetic two-car regression asserts exactly one
+`AssetIndex.save_cache()` call per run and full sequential/parallel
+equivalence. Scratch now lives on `/home` (116 GB free), so the old `/tmp`
+disk guard no longer applies; jobs stay capped at 4 to bound memory and I/O.
+
+## Coverage expansion batch (2026-11-28)
+
+A bounded, diverse batch selected four tracks (`Brands_Hatch_2010`,
+`Imola_2007`, `MidOhio`, `Valerbanen`) and four cars (`Charger`,
+`Corvette_74`, `Formula_Master`, `Volvo_C30`); substring matching also picked
+up `Charger_Race`, so nine items were converted at `--jobs 2` in 236.5 s with
+0 invalid items and 0 errors. Mesh coverage rose from 10,772 to 14,764 and
+RaceGMT from 175 to 463.
+
+Failure clustering found no converter defects:
+
+- **Unresolved textures:** MidOhio reports `cone.dds`, `logored.dds`,
+  `stlit.tga` and `ptlit.tga`. A case-insensitive scan of both Race07Complete
+  and GTR2Steam found **zero** copies of any of them, so they are genuinely
+  absent content, not resolution failures.
+- **Physics power warnings:** `Charger_Race` derives 525 hp from its source
+  `.eng` while the converted `.car` inherits `Horsepower=425` from the GTR2
+  template; `Caterham` shows the same pattern (200 derived vs 260 declared).
+  The source trees carry no declared horsepower, so the template value is the
+  only one available. The derived figure is an advisory estimate — it should
+  not overwrite template values without authoritative data.
+- **Tire radius:** `Volvo_C30` ships no `.tyr` and has no unique shared
+  `TireBrand` match, so the checker's "missing/invalid tire radius" is a
+  genuine source data gap.
+
+## Full 100-item run and JCA media-recognition defect (2026-11-28)
+
+The first complete `race07_whole_game.py` pass over all 100 discovered items
+(`--jobs 2`, 3248 s) converted 98 with 0 exceptions. The only two invalid items
+were tracks whose converted `.gtr` contained a JCA-wrapped member:
+
+- `CrownePlazaRaceway/MARSHAL1.BMP`
+- `Sturup/stretlight.tga`
+
+Both decrypt cleanly with the default JCA key: the plaintext of the first
+starts with the BMP `BM` signature, and the second is a colour-mapped TGA
+(image type 1, 8 bpp, 64x128). `media_tool._looks_like_media()` recognised
+neither — it only checked DDS/RIFF, true-colour/greyscale TGA types 2/3/10 and
+GMT magic — so `_decrypt_jca()` returned the wrapped bytes unchanged and the
+track validator correctly reported `encrypted member ...`.
+
+Fix: `_looks_like_media()` now also accepts a plausible `BM` header and
+colour-mapped TGA types 1/9 with valid width, height and pixel depth (the
+strict header requirements keep wrong JCA keys from producing false
+positives). A targeted re-conversion of both tracks then produced 2/2 valid
+items with 0 failures. The full refreshed manifest is being regenerated under
+the new pipeline fingerprint.

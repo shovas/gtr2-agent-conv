@@ -6,51 +6,53 @@ authoritative verified state read `knowledge/SUMMARY.md`; for history read
 
 ## Current verified state
 
-- Whole-game Race07 driver (`race07_whole_game.py`) has **24 converted items**
-  (11 tracks, 13 cars) in a single-version manifest after a final refresh:
-  23 converted, 1 skipped, 0 invalid, 0 errors, 0 physics warnings.
-- Coverage: 10,772 meshes / 10,708 valid, 4,935 textures, 1,403 materials,
-  175 RaceGMT, 14 animations, 476 resolved dependencies. The 24 unresolved
-  refs are genuinely absent/ambiguous shared track textures — no car-mesh
-  dependencies remain. This is **offline structural validation only**.
-- `conversion_status.py --whole-game DIR` reports manifest coverage by dimension.
-- Last suite run: normal tier, 319 tests, 0 failures. `pre_push_check.py` PASS.
-  Repo clean at `136af06`; nothing pushed.
+- Whole-game Race07 driver (`race07_whole_game.py`) completed a **full
+  single-version pass over all 100 discovered items**: 100 converted, 0
+  skipped, 0 invalid, 0 errors, 0 failed meshes (3,214 s at `--jobs 2`).
+- Coverage: 55,899 meshes / 55,830 valid, 22,055 textures, 4,834 materials,
+  643/643 RaceGMT, 88 animations, 919 resolved dependencies. The 99 unresolved
+  references span 78 distinct basenames; 7 advisory physics warnings remain
+  (template-vs-derived horsepower and one missing source `.tyr`). This is
+  **offline structural validation only** — no in-game geometry acceptance.
+- `conversion_status.py --whole-game DIR` reports manifest coverage by
+  dimension; `conversion-report.json` now accumulates results across bounded
+  `--only`/`--limit` runs.
+- `--jobs N` (default 1, max 4) converts independent items in a bounded process
+  pool. Parent owns manifest, caches and ordering; workers inherit indexes
+  copy-on-write. Two-car check: 28.4 s at 2 jobs vs 40.6 s at 1, byte-identical
+  trees and equivalent reports.
+- Last suite run: normal tier, 323 tests, 0 failures. `pre_push_check.py` PASS.
 
 ## Just completed (this session)
 
-- **Scratch relocation:** all scratch data moved from `/tmp/opencode` to
-  `$TMPDIR/opencode` (`~/tmp/opencode` here: 9,235 entries, 6,904,437,979
-  bytes, verified identical before deleting the source). Eight loose RE
-  artifacts moved to `~/tmp/opencode/legacy-tmp-root/`. `/tmp/opencode` is
-  now a **symlink** to the new location, so the ~39 repo files that
-  hard-code the old path keep working. `/tmp` usage dropped 95% → 8%.
-- **Verification after move:** 20 representative tests pass (isi_crypt,
-  jca_crypt, race07_whole_game, cli_smoke); dashboard still reads the moved
-  manifest with identical coverage. No repo changes were needed.
-- Converter defect fixes and physics/HAT findings are recorded newest-first in
-  `CHANGES.md` and `docs/open-issues-research.md` (see entries dated
-  2026-11-28).
+- **Bounded parallelization:** implemented the documented design in
+  `race07_whole_game.convert_game()` with `--jobs`, atomic manifest writes, one
+  cache write per run, and discovery-order results. An early 4-job full run
+  OOM'd because each worker rebuilt a ~2.75 GB target-archive index; workers
+  now inherit parent-built indexes copy-on-write (regression test added).
+- **Full coverage:** a diverse 8-item batch (9 matched) converted 9/9 with 0
+  failures, then a complete 100-item pass converted 100/100. Failure clustering
+  found no converter defects: absent textures (`stlit.tga`, `ptlit.tga`,
+  `cone.dds`, `logored.dds`), template-vs-derived horsepower, and one source
+  without a `.tyr`.
+- **JCA media fix:** `_looks_like_media()` now recognises BMP (`BM`) and
+  colour-mapped TGA plaintexts, fixing the two invalid tracks in the first full
+  pass (CrownePlazaRaceway `MARSHAL1.BMP`, Sturup `stretlight.tga`). Both now
+  convert with 0 failures; regression test added.
+- All findings recorded newest-first in `CHANGES.md` and
+  `docs/open-issues-research.md`.
 
 ## Next moves (in priority order)
 
-1. **Implement bounded parallelization** for `race07_whole_game.convert_game()`.
-   The design and acceptance criteria are already written in
-   `docs/open-issues-research.md` under "Whole-game driver parallelization —
-   to-do": parent-owned manifest/cache, `ProcessPoolExecutor --jobs N`
-   (default 1, cap 4), each worker writes its own tree and returns
-   `(report, validation, hash_updates)`. The disk-resource guard is lifted
-   now that scratch lives on `/home` (116 GB free); keep jobs <= 4.
-2. **Expand coverage** to the remaining ~76 discovered items in bounded,
-   diverse batches; cluster failures by root cause and prefer generalized
-   fixes.
-3. **Investigate material/stage pruning** for `stlit.tga`/`ptlit.tga`; resolve
-   `metal.dds` only when unique contextual evidence exists (it has multiple
-   distinct payloads in GTR2 archives — currently correctly left unresolved).
-4. **HAT generator v2** using midpoint averages + AIW terrain; compare
+1. **Material/stage pruning** for `stlit.tga`/`ptlit.tga`: prior sampling showed
+   they are active material/stage references absent from both corpora, not
+   unused stages — confirm on the full 100-item corpus before changing the
+   converter. `metal.dds` has multiple distinct payloads in GTR2 archives and
+   is correctly left unresolved unless unique contextual evidence appears.
+2. **HAT generator v2** using midpoint averages + AIW terrain; compare
    distributions, depth and adjacency. Treat midpoint interpretation as a
    strong hypothesis, not an exact decoder.
-5. **Runtime acceptance** only when a native-Windows or Vulkan-capable Wine
+3. **Runtime acceptance** only when a native-Windows or Vulkan-capable Wine
    host is available. Do not claim in-game geometry acceptance from offline
    validation or dedicated-server runs.
 

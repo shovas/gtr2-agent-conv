@@ -18,6 +18,7 @@ import json
 import os
 import time
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -33,6 +34,11 @@ _ASSET_SUFFIXES = frozenset((".gmt", ".mas", ".gtr", ".gtl",
 _PIPELINE_ROOTS = ("race07_whole_game", "race07_to_gtr2",
                    "race07_vehicle_to_gtr2", "corpus_assets",
                    "vehicle_physics_checks")
+_SUFFIXES = (".gmt", ".dds", ".tga", ".bmp", ".jpg")
+_MAX_JOBS = 4
+# Set by the parent just before forking; workers inherit these read-mostly
+# indexes copy-on-write instead of rebuilding multi-GB archive indexes.
+_WORKER_INDEXES = None
 
 
 def discover(game_data: str | Path, kinds: tuple[str, ...]) -> list[dict]:
@@ -141,6 +147,45 @@ def context_version(root: Path, target_game: Path | None = None) -> tuple[str, l
     return digest.hexdigest(), modules
 
 
+def _target_game_dir(root: Path) -> Path:
+    """Sibling target-format GameData directory used for templates/archives."""
+    return root.parent.parent / "GTR2Steam" / "GameData"
+
+
+def _build_indexes(root: Path, dst: Path):
+    """Build per-process asset indexes loaded from the shared on-disk caches.
+
+    Workers never save these caches; the parent merges their hash updates and
+    writes each cache exactly once after all futures complete.
+    """
+    index = corpus_assets.AssetIndex(
+        [root], cache=dst / _CACHE, suffixes=_SUFFIXES,
+        decrypt=lambda data: _decrypt_cached(data))
+    target_game = _target_game_dir(root)
+    target_index = None
+    if target_game.is_dir():
+        target_index = corpus_assets.AssetIndex(
+            [target_game], cache=dst / "target-asset-cache.json",
+            suffixes=_SUFFIXES, archives=True,
+            decrypt=lambda data: _decrypt_cached(data))
+    return index, target_index, target_game
+
+
+def _clamp_jobs(jobs: int) -> int:
+    """Bound requested parallelism to a safe, positive worker count."""
+    try:
+        return max(1, min(int(jobs), _MAX_JOBS))
+    except (TypeError, ValueError):
+        return 1
+
+
+def _atomic_write_json(path: Path, data) -> None:
+    """Replace ``path`` atomically so a crash cannot truncate the manifest."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2, sort_keys=True))
+    os.replace(tmp, path)
+
+
 def _coverage(report: dict, validation: dict) -> dict:
     """Per-dimension evidence recorded for one converted item."""
     physics = report.get("physics") or {}
@@ -171,6 +216,49 @@ def _coverage(report: dict, validation: dict) -> dict:
     }
 
 
+def _convert_one(item: dict, game_data: str, target: str, version: str,
+                 order: int) -> dict:
+    """Convert one item in process-local state; no shared files are written.
+
+    Each worker builds its own indexes from the on-disk caches and returns the
+    manifest entry, report/validation and any newly computed hashes to the
+    parent, which owns all shared state.
+    """
+    root = Path(game_data)
+    dst = Path(target)
+    key = f"{item['kind']}:{item['name']}"
+    out = dst / ("Locations" if item["kind"] == "track" else "Teams") / item["name"]
+    stamp = _source_stamp(item["path"])
+    inherited = _WORKER_INDEXES
+    if inherited is None:
+        index, target_index, _ = _build_indexes(root, dst)
+    else:
+        index, target_index = inherited
+    try:
+        if item["kind"] == "track":
+            report = tracks.convert_track(item["path"], out, asset_index=index,
+                                          target_index=target_index)
+            valid = tracks.validate_output(out)
+        else:
+            report = cars.convert_car(item["path"], out, asset_index=index)
+            valid = cars.validate_output(out)
+        ok = "error" not in report and valid["ok"]
+        entry = {"stamp": stamp, "version": version, "ok": ok,
+                 "converted_at": datetime.now(timezone.utc).isoformat(),
+                 "archive_members": report.get("archive_members", 0),
+                 "coverage": _coverage(report, valid)}
+        result = {"key": key, "status": "converted" if ok else "invalid",
+                  "report": report, "validation": valid}
+    except Exception as exc:
+        entry = {"stamp": stamp, "version": version,
+                 "ok": False, "error": repr(exc)}
+        result = {"key": key, "status": "error", "error": repr(exc)}
+    result["entry"] = entry
+    result["hashes"] = dict(index._hashes)
+    result["order"] = order
+    return result
+
+
 def coverage_totals(manifest: dict) -> dict:
     """Aggregate per-dimension coverage across every manifest entry."""
     totals = Counter()
@@ -184,9 +272,17 @@ def coverage_totals(manifest: dict) -> dict:
 def convert_game(game_data: str | Path, target: str | Path,
                  kinds: tuple[str, ...] = ("track", "car"),
                  limit: int | None = None, resume: bool = True,
-                 dry_run: bool = False, only: tuple[str, ...] = ()) -> dict:
-    """Convert all discovered items, skipping unchanged completed ones."""
+                 dry_run: bool = False, only: tuple[str, ...] = (),
+                 jobs: int = 1) -> dict:
+    """Convert all discovered items, skipping unchanged completed ones.
+
+    ``jobs`` bounds worker processes: 1 keeps the in-process path, >1 uses a
+    process pool. Discovery, resume filtering, the manifest and both asset
+    caches stay parent-owned; workers only write their own output tree.
+    """
+    global _WORKER_INDEXES
     start = time.monotonic()
+    jobs = _clamp_jobs(jobs)
     root = Path(game_data)
     dst = Path(target)
     dst.mkdir(parents=True, exist_ok=True)
@@ -197,17 +293,17 @@ def convert_game(game_data: str | Path, target: str | Path,
             manifest = json.loads(manifest_path.read_text())
         except (OSError, ValueError):
             manifest = {}
-    suffixes = (".gmt", ".dds", ".tga", ".bmp", ".jpg")
-    index = corpus_assets.AssetIndex(
-        [root], cache=dst / _CACHE, suffixes=suffixes,
-        decrypt=lambda data: _decrypt_cached(data))
-    target_index = None
-    target_game = root.parent.parent / "GTR2Steam" / "GameData"
-    if target_game.is_dir():
-        target_index = corpus_assets.AssetIndex(
-            [target_game], cache=dst / "target-asset-cache.json",
-            suffixes=suffixes, archives=True,
-            decrypt=lambda data: _decrypt_cached(data))
+    report_path = dst / _REPORT
+    prior_results = {}
+    if resume and report_path.is_file():
+        try:
+            prior = json.loads(report_path.read_text())
+            prior_results = {res["key"]: res for res in prior.get("results", [])
+                             if isinstance(res, dict) and res.get("key")}
+        except (OSError, ValueError):
+            prior_results = {}
+    index, _target_index, target_game = _build_indexes(root, dst)
+    _WORKER_INDEXES = (index, _target_index)
     version, pipeline_modules = context_version(root, target_game)
     items = discover(root, kinds)
     if only:
@@ -216,9 +312,10 @@ def convert_game(game_data: str | Path, target: str | Path,
                  if any(word in item["name"].lower() for word in wanted)]
     if limit is not None:
         items = items[:limit]
-    results = []
+    pending = []
+    results_by_order = {}
     skipped = 0
-    for item in items:
+    for order, item in enumerate(items):
         key = f"{item['kind']}:{item['name']}"
         out = dst / ("Locations" if item["kind"] == "track" else "Teams") / item["name"]
         stamp = _source_stamp(item["path"])
@@ -227,35 +324,55 @@ def convert_game(game_data: str | Path, target: str | Path,
                 entry.get("version") == version and
                 entry.get("ok") and out.is_dir()):
             skipped += 1
-            results.append({"key": key, "status": "skipped"})
+            carried = dict(prior_results.get(key) or {"key": key})
+            carried["status"] = "skipped"
+            results_by_order[order] = carried
             continue
         if dry_run:
-            results.append({"key": key, "status": "planned"})
+            results_by_order[order] = {"key": key, "status": "planned"}
             continue
-        try:
-            if item["kind"] == "track":
-                report = tracks.convert_track(item["path"], out,
-                                              asset_index=index,
-                                              target_index=target_index)
-                valid = tracks.validate_output(out)
-            else:
-                report = cars.convert_car(item["path"], out, asset_index=index)
-                valid = cars.validate_output(out)
-            ok = "error" not in report and valid["ok"]
-            coverage = _coverage(report, valid)
-            manifest[key] = {"stamp": stamp, "version": version, "ok": ok,
-                             "converted_at": datetime.now(timezone.utc).isoformat(),
-                             "archive_members": report.get("archive_members", 0),
-                             "coverage": coverage}
-            results.append({"key": key, "status": "converted" if ok else "invalid",
-                            "report": report, "validation": valid})
-        except Exception as exc:
-            manifest[key] = {"stamp": stamp, "version": version,
-                             "ok": False, "error": repr(exc)}
-            results.append({"key": key, "status": "error", "error": repr(exc)})
+        pending.append((order, item))
+
+    def commit(result: dict, order: int) -> None:
+        results_by_order[order] = {
+            k: v for k, v in result.items()
+            if k not in ("entry", "hashes", "order")}
+        if "entry" in result:
+            manifest[result["key"]] = result["entry"]
+        if result.get("hashes"):
+            index._hashes.update(result["hashes"])
         if not dry_run:
-            manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True))
+            _atomic_write_json(manifest_path, manifest)
+
+    try:
+        if jobs == 1:
+            for order, item in pending:
+                commit(_convert_one(item, str(root), str(dst), version, order), order)
+        else:
+            with ProcessPoolExecutor(max_workers=jobs) as pool:
+                futures = {
+                    pool.submit(_convert_one, item, str(root), str(dst),
+                                version, order): (order, item)
+                    for order, item in pending
+                }
+                for future in as_completed(futures):
+                    order, item = futures[future]
+                    try:
+                        result = future.result()
+                    except Exception as exc:
+                        key = f"{item['kind']}:{item['name']}"
+                        result = {"key": key, "status": "error", "error": repr(exc),
+                                  "entry": {"stamp": _source_stamp(item["path"]),
+                                            "version": version, "ok": False,
+                                            "error": repr(exc)}}
+                    commit(result, order)
+    finally:
+        _WORKER_INDEXES = None
     index.save_cache()
+    results = [results_by_order[order] for order in sorted(results_by_order)]
+    current_keys = {res["key"] for res in results}
+    all_results = [prior_results[key] for key in sorted(prior_results)
+                   if key not in current_keys] + results
     summary = {
         "source": str(root), "target": str(dst),
         "items": len(items), "converted": sum(r["status"] == "converted" for r in results),
@@ -267,27 +384,28 @@ def convert_game(game_data: str | Path, target: str | Path,
         "pipeline_modules": pipeline_modules,
         "coverage": coverage_totals(manifest),
         "manifest_items": len(manifest),
+        "report_items": len(all_results),
     }
     unresolved = Counter()
-    for result in results:
+    for result in all_results:
         report = result.get("report", {})
         for ref in report.get("unresolved_refs", []) or report.get("unresolved_cas_refs", []):
             unresolved[ref] += 1
     summary["unresolved_refs"] = dict(unresolved.most_common())
     physics_warnings = Counter()
-    for result in results:
+    for result in all_results:
         for warning in result.get("report", {}).get("physics", {}).get("warnings", []):
             physics_warnings[warning] += 1
     summary["physics_warnings"] = dict(physics_warnings.most_common())
     failures = defaultdict(list)
-    for result in results:
+    for result in all_results:
         for message in result.get("validation", {}).get("errors", []):
             cause = message.split(":", 1)[-1].strip().split()[0] if ":" in message else message[:40]
             failures[cause].append(result["key"])
     summary["failure_groups"] = {k: len(v) for k, v in failures.items()}
     if not dry_run:
         (dst / _REPORT).write_text(json.dumps(
-            {"summary": summary, "results": results}, indent=2))
+            {"summary": summary, "results": all_results}, indent=2))
     return summary
 
 
@@ -306,12 +424,14 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--only", action="append", default=[],
                     help="only convert names containing this text (repeatable)")
+    ap.add_argument("--jobs", type=int, default=1,
+                    help=f"worker processes (1 default, max {_MAX_JOBS})")
     args = ap.parse_args(argv)
     kinds = ("track", "car") if args.kind == "both" else (args.kind,)
     print(json.dumps(convert_game(args.game_data, args.target, kinds,
                                   limit=args.limit, resume=not args.no_resume,
                                   dry_run=args.dry_run,
-                                  only=tuple(args.only)), indent=2))
+                                  only=tuple(args.only), jobs=args.jobs), indent=2))
     return 0
 
 

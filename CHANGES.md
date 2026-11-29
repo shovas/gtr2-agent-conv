@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 21:56:06 -0500 - Parallel whole-game driver and full 100-item conversion
+- `race07_whole_game.py` now accepts `--jobs N` (default 1, max 4) to convert independent items in a bounded process pool while the parent owns the manifest, asset caches and deterministic result ordering. Workers inherit the parent's asset indexes copy-on-write; an early 4-job run that rebuilt a ~2.75 GB target index per worker was OOM-killed, so this is now a documented regression case. A two-car check ran in 28.4 s at 2 jobs vs 40.6 s at 1 with byte-identical output trees. `conversion-report.json` now accumulates results across bounded `--only`/`--limit` runs.
+- JCA media auto-detection now recognises BMP (`BM`) and colour-mapped TGA plaintexts. This fixed the only two invalid items in the first full-game pass — CrownePlazaRaceway's `MARSHAL1.BMP` and Sturup's `stretlight.tga`, which had remained JCA-wrapped inside their `.gtr` archives; both tracks now convert with 0 failures.
+- A complete single-version pass over **all 100 discovered Race07 items** finished with 100 converted, 0 invalid, 0 errors and 0 failed meshes (3,214 s at 2 jobs). Coverage: 55,899 meshes (55,830 valid), 22,055 textures, 4,834 materials, all 643 RaceGMT meshes, 88 animations and 919 resolved dependencies. The 99 unresolved references cover 78 distinct basenames, and 7 advisory physics warnings flag template-vs-derived horsepower or a missing source `.tyr`; none block structural validity. This is offline validation only — no in-game geometry acceptance.
+
 ## 2026-11-28 19:24:15 -0500 - Scratch data relocated to new TMPDIR
 - All scratch data moved from `/tmp/opencode` to `$TMPDIR/opencode` (`~/tmp/opencode` here: 9,235 entries, ~6.9 GB, verified identical before deleting the source); eight loose RE artifacts moved to `legacy-tmp-root/` under the new location. `/tmp/opencode` remains as a compatibility symlink so existing tooling and tests keep working. `/tmp` usage dropped from 95% to 8%. No repo code changed; see `docs/status-handoff.md` for a resumable status snapshot.
 

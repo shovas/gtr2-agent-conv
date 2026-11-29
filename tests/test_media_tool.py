@@ -92,6 +92,24 @@ class MediaToolTest(unittest.TestCase):
                 self.assertEqual(media_tool.detect_jca_key(Path(sample).read_bytes()), expected)
                 self.assertEqual(media_tool.identify(sample).details["jca_key"], expected)
 
+    def test_jca_bmp_and_colourmapped_tga_detection(self):
+        """BMP and colour-mapped TGA plaintexts must be recognised after JCA decrypt."""
+        import jca_crypt
+        found = 0
+        for name in ("MARSHAL1.BMP", "stretlight.tga"):
+            sample = next((p for p in (ROOT.parent / "Race07Complete").rglob(name)
+                           if p.is_file()), None)
+            if sample is None:
+                continue
+            with self.subTest(name=name):
+                data = sample.read_bytes()
+                plain = jca_crypt.decrypt_bytes(data)
+                self.assertTrue(media_tool._looks_like_media(plain))
+                self.assertEqual(media_tool.detect_jca_key(data), "default")
+                found += 1
+        if found < 2:
+            self.skipTest("Race07 BMP/colour-mapped TGA samples not present")
+
     def test_detect_jca_key_text_and_shader(self):
         """Auto-detection and the jca-decrypt CLI handle configs and shaders."""
         import glob

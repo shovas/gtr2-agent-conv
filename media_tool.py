@@ -31,10 +31,23 @@ GMT_MAGIC_GTR1 = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bdbba6bf90")
 
 
 def _looks_like_media(data: bytes) -> bool:
-    return (data[:4] in (b"DDS ", b"RIFF") or
-            (len(data) >= 18 and data[1] == 0 and data[2] in (2, 3, 10)) or
-            (len(data) >= 24 and (data[8:24] == GMT_MAGIC_ISI or
-                                  data[4:20] == GMT_MAGIC_GTR1)))
+    if data[:4] in (b"DDS ", b"RIFF"):
+        return True
+    # BMP files start with "BM" (identify() already parses this signature).
+    if len(data) >= 26 and data[:2] == b"BM":
+        return True
+    if len(data) >= 18:
+        # True-colour/greyscale TGA (the long-standing fast path).
+        if data[1] == 0 and data[2] in (2, 3, 10):
+            return True
+        # Colour-mapped TGA (image types 1/9): require a plausible header so
+        # wrong JCA keys cannot produce a false positive.
+        if data[1] == 1 and data[2] in (1, 9):
+            width, height = struct.unpack_from("<HH", data, 12)
+            if width and height and data[16] in (8, 15, 16, 24, 32):
+                return True
+    return (len(data) >= 24 and (data[8:24] == GMT_MAGIC_ISI or
+                                 data[4:20] == GMT_MAGIC_GTR1))
 
 
 def _looks_like_text_config(data: bytes) -> bool:
