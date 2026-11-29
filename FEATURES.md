@@ -53,6 +53,17 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 
 `--jobs` accepts 1 (default, in-process) through 4; results are identical regardless of worker count.
 
+## Convert a whole rFactor game tree (partial)
+
+**What it does**: Converts every rFactor location tree (all 16 vanilla locations, including their layout variants) into a GTR2 tree in one resumable run. It archives and semantically re-lays-out GMTs, converts commonmaps, rewrites SCN to TRK, adapts GDB/AIW keys from GTR2 templates and folds TDF track variables into the GDB. Each result is structurally validated; a manifest skips unchanged locations on later runs.
+
+**How to ask**:
+- "Convert all rFactor vanilla tracks to `/tmp/rf1_gtr2` and tell me which failed validation."
+- "Resume the rFactor conversion and only refresh Barcelona."
+
+**Commands**:
+- `python3 rf1_whole_game.py <RF1GameData> <output> [--only NAME] [--limit N] [--dry-run] [--no-resume] [--templates DIR]`
+
 ## Convert a Race07 car tree to GTR2 (partial)
 
 **What it does**: Converts a Race07 car directory into GTR2 layout. It decrypts JCA-wrapped configs/textures, expands `.car` include stubs into standalone files, preserves the car's own physics and cockpit values while adding only missing GTR2 keys, packages meshes and textures into a `.gtr` archive, and wires that archive into the `.cas`. Shared driver meshes are recovered from the corpus when uniquely identifiable. In-game acceptance is not verified.

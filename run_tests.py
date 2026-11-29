@@ -55,6 +55,7 @@ NORMAL_EXTRA = (
     "test_gtr1_coverage",
     "test_gsc_exe", "test_gsc_gmt_xor", "test_gtl_to_gtr2",
     "test_race07_pipeline_normal", "test_race07_whole_game",
+    "test_rf1_whole_game",
 )
 
 

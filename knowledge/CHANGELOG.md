@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: added `rf1_whole_game.py`, a resumable whole-game rFactor driver. Full vanilla run: 16/16 locations converted and structurally validated in 111.0 s (70 archives, 39 AIW, 39 SCN→TRK, 78 template adaptations, 273 TDF variables); resume skips all 16. Fixed two self-caught bugs (repo-vs-source template path and dry-run clobbering the report). Recorded in `README.md`, `FEATURES.md`, `CAPABILITIES.md`, `CHANGES.md`, `tests/test_rf1_whole_game.py`; normal tier 330/330.
+
 - 2026-11-29: verified differential physics preservation for all 33 converted Race07 cars (torque curves, gear pools, selected ratios all unchanged) using decrypted in-memory source mirrors; recorded in `docs/open-issues-research.md` and `CHANGES.md`. In-game physics acceptance remains untested.
 
 - 2026-11-29: completed the full 100-item Race07 refresh under the stem-tolerant texture resolver (3,174.8 s at `--jobs 2`): 100/100 converted, 0 invalid/errors, unresolved refs 99→44 (78→41 basenames), textures 22,055→22,061, resolved 919→925. Corrected `_coverage()` to count `resolved_stem`, then recomputed manifest version/coverage in place from the unchanged reports; dry-run confirms all 100 entries reusable. Normal tier 327/327. Recorded in `CHANGES.md`, `CAPABILITIES.md`, `knowledge/SUMMARY.md`, `docs/open-issues-research.md`, `docs/status-handoff.md`.

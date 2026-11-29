@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 01:21:22 -0500 - Whole-game rFactor driver
+- Added `rf1_whole_game.py`: discovers all 16 rFactor vanilla location trees (including layout variants), converts each with semantic GMT relayout, shared `commonmaps.mas`, GTR2 GDB/AIW template adaptation and TDF→GDB variables, then validates the tree. A full run converted **16/16 locations** with 0 invalid/errors (111.0 s): 70 archives, 39 AIWs, 39 SCN→TRK rewrites, 78 adaptations and 273 TDF variables; a manifest resumes by skipping all 16 unchanged items, and dry-runs no longer clobber the report. Normal-tier tests (330 total, 0 failures) and docs added. Structural/offline validation only.
+
 ## 2026-11-29 - Physics preservation verified across all cars
 - Ran `vehicle_physics_checks.compare()` on all 33 converted Race07 teams against decrypted source configs: 33/33 preserved torque curves, gear-ratio pools and selected ratios with zero differences. Advisory template-horsepower warnings are unrelated to preservation. Documented in `docs/open-issues-research.md`.
 

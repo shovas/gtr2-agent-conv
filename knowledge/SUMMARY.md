@@ -19,7 +19,9 @@ dedicated-server session; no converted track geometry has been loaded.*
   only, no long-triangle tail — not semantically equivalent). 10
   alternate-layout HATs do not parse.
 - **rF1 track conversion:** all 16 vanilla location trees convert with 0
-  validator problems; archives preserve every member.
+  validator problems; archives preserve every member. `rf1_whole_game.py`
+  converts and validates all 16 in one resumable run (16/16, 111.0 s; 70
+  archives, 39 AIWs, 39 SCN→TRK, 78 adaptations, 273 TDF variables).
 - **Race07 track-tree conversion:** `race07_to_gtr2.py` builds a GTR2 tree,
   decrypting JCA-wrapped configs and DDS/TGA textures, converting `RaceGMT\0`
   meshes; shared textures resolve via the source TRK's SearchPaths. Verified on

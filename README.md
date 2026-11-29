@@ -29,7 +29,7 @@ Tools and format documentation for converting ISIMotor-lineage sim content (rFac
 - Inspect/list/extract/create/update MAS archives of all observed variants (`mas_tool.py`: types 0, 1, 1X, 2, 3, 5, 6).
 - Inspect and round-trip GMT headers/mesh/material structure (`gmt_tool.py`, `gmt_format.py`); structural and semantic old→new layout bridges (`gmt_layout.py`, `gmt_semantic.py`).
 - Decrypt/encrypt ISI 16-byte-header files (`isi_crypt.py`) and SimBin JCA files (`jca_crypt.py`, GPLv2).
-- Prototype rF1→GTR2 archive pipeline: unpack → decrypt → layout bridge → repack → validate (`rf1_to_gtr2.py`).
+- Prototype rF1→GTR2 archive pipeline: unpack → decrypt → layout bridge → repack → validate (`rf1_to_gtr2.py`); resumable whole-game driver for all 16 vanilla rF1 locations (`rf1_whole_game.py`).
 - Read AIW waypoints and SCN/TRK search paths / MASFile references, and apply documented rFactor→SimBin AIW rules (`simbin_text_tool.py`).
 - Read GTTF/IRSR headers, filenames, embedded strings, metadata framing and the 63-byte frame grid (`simbin_events_tool.py`).
 - Inspect and round-trip gzip-wrapped DSI/HAT/GTT/VCR files (`gzip_simbin_tool.py`).
@@ -80,6 +80,7 @@ python3 run_tests.py --coverage       # optional line-coverage report
 - `fxm_tool.py` - FXM/FXA/LMA header/node extraction and round-trip.
 - `media_tool.py` - media identification and semantic/lossless round-trip.
 - `text_convert.py` - SCN→TRK rewrite and tree-level rF1→GTR2 conversion (AIW + archives + copies).
+- `rf1_whole_game.py` - resumable whole-game rF1 location driver with manifest, validation and bounded runs.
 - `corpus_diff.py` - compare same-name files across two corpora (identical vs different counts).
 - `validate_conversion.py` - offline semantic validation of old→new GMT conversion (exact geometry + independent cross-check).
 - `validate_materials.py` - SimBin material-prefix diagnostic (`GRAS`/`GRVL`/`ROAD`).
