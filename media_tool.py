@@ -1100,8 +1100,9 @@ def generate_hat_from_aiw(template: bytes, aiw: str | Path,
     """Generate a structurally valid HAT from a target track's AIW waypoints.
 
     Heights come from AIW terrain elevations, aligned to the template HAT's
-    record heights when ``height_offset`` is omitted (median nearest-record
-    delta over a bounded waypoint sample). Triangle positions use the
+    record heights when ``height_offset`` is omitted (negative of the median
+    nearest-record delta, so a uniform shift of AIW elevations leaves the
+    aligned output unchanged). Triangle positions use the
     adjacency-oriented local triangulation; cached leaf heights remain the
     pairwise endpoint averages verified on real leaves.
     """
@@ -1124,7 +1125,11 @@ def generate_hat_from_aiw(template: bytes, aiw: str | Path,
                 (math.dist((point[0], point[2]), (r[0], r[2])), r[1])
                 for r in records)
             deltas.append(point[1] - height)
-        height_offset = median(deltas) if deltas else 0.0
+        # ``deltas`` are (AIW elevation - reference HAT height). To align the
+        # generated samples with the reference, translate by the *negative*
+        # median delta. Adding it instead doubled any uniform shift of the AIW
+        # elevations (verified: +10 m in the source produced +20 m in output).
+        height_offset = -median(deltas) if deltas else 0.0
     samples = hat_samples_from_aiw(aiw, subdivisions=subdivisions,
                                    height_offset=height_offset)
     triangles = hat_adjacent_triangles(samples, neighbors=neighbors,

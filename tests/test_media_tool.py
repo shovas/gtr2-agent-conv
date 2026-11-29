@@ -1556,6 +1556,95 @@ class MediaToolTest(unittest.TestCase):
         self.assertGreater(stats["shared_edge_fraction"], 0.6)
         self.assertLess(abs(stats["perimeter_p50"] - real["perimeter_p50"]), 8.0)
 
+    def test_hat_v2_auto_alignment_is_shift_invariant(self):
+        """Metamorphic: a uniform AIW elevation shift must not move HAT heights."""
+        import gzip_simbin_tool as gz
+        import math
+        import media_tool as mt
+        import re
+        import struct
+
+        path = (ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+                / "3ANDERSTORP.hat")
+        if not path.is_file():
+            self.skipTest("GTR2 HAT corpus not present")
+        template = gz.decompress(str(path))
+
+        def circuit(shift):
+            lines = ["[features]\n"]
+            for i in range(120):
+                angle = 2 * math.pi * i / 120
+                lines.append(
+                    f"[waypoint]\nwp_pos = ({300 * math.cos(angle):.3f}, "
+                    f"{2 * math.sin(i * 0.2) + shift:.3f}, "
+                    f"{300 * math.sin(angle):.3f})\n")
+            return "".join(lines)
+
+        def heights(payload):
+            counts = mt.hat_declared_counts(payload)
+            body = payload[payload.find(b"generated\0") + 10:]
+            return [struct.unpack_from("<f", body, 48 + 16 * i + 8)[0]
+                    for i in range(counts[2])]
+
+        first = mt.generate_hat_from_aiw(template, circuit(0.0),
+                                        subdivisions=2, max_triangles=600)
+        shifted = mt.generate_hat_from_aiw(template, circuit(7.0),
+                                          subdivisions=2, max_triangles=600)
+        self.assertIsNotNone(first)
+        self.assertIsNotNone(shifted)
+        self.assertEqual(mt.validate_hat(first), [])
+        self.assertEqual(mt.validate_hat(shifted), [])
+        a, b = heights(first), heights(shifted)
+        self.assertEqual(len(a), len(b))
+        self.assertLess(max(abs(x - y) for x, y in zip(a, b)), 1e-3)
+
+    def test_hat_v2_real_aiw_auto_alignment_tracks_template(self):
+        """Auto height offset aligns generated heights to the template."""
+        import gzip_simbin_tool as gz
+        import media_tool as mt
+        import re
+        import statistics
+        import struct
+        import simbin_text_tool as st
+
+        root = ROOT.parent / "GTR2Steam/GameData"
+        template_path = root / "Locations/HAT_Dedicated/3ANDERSTORP.hat"
+        aiw_path = root / "Locations/Anderstorp/3Anderstorp.AIW"
+        if not (template_path.is_file() and aiw_path.is_file()):
+            self.skipTest("GTR2 Anderstorp HAT/AIW corpus not present")
+        template = gz.decompress(str(template_path))
+        text = st.read_text(aiw_path)
+
+        def heights(payload):
+            counts = mt.hat_declared_counts(payload)
+            body = payload[payload.find(b"generated\0") + 10:]
+            return [struct.unpack_from("<f", body, 48 + 16 * i + 8)[0]
+                    for i in range(counts[2])]
+
+        def shifted_text(delta):
+            lines = []
+            for line in text.splitlines(keepends=True):
+                m = re.match(r"(\s*wp_pos\s*=\s*\(\s*[-\d.]+,\s*)([-\d.]+)(.*)",
+                             line, re.I)
+                if m:
+                    line = f"{m.group(1)}{float(m.group(2)) + delta}{m.group(3)}"
+                lines.append(line)
+            return "".join(lines)
+
+        generated = mt.generate_hat_from_aiw(template, text, subdivisions=2,
+                                             max_triangles=2000)
+        moved = mt.generate_hat_from_aiw(template, shifted_text(10.0),
+                                         subdivisions=2, max_triangles=2000)
+        self.assertIsNotNone(generated)
+        self.assertIsNotNone(moved)
+        a, b = heights(generated), heights(moved)
+        self.assertLess(max(abs(x - y) for x, y in zip(a, b)), 1e-3)
+        reference = statistics.median(heights(template))
+        self.assertLess(abs(statistics.median(a) - reference), 0.5)
+        waypoint_y = [w.pos[1] for w in st.parse_aiw(text).waypoints if w.pos]
+        self.assertLess(abs(statistics.median(a) - reference),
+                        abs(statistics.median(waypoint_y) - reference))
+
     def test_validate_hat_detects_repeated_leaf_indices(self):
         """Leaf triples with repeated indices are rejected."""
         import gzip_simbin_tool as gz

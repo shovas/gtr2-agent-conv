@@ -48,6 +48,24 @@ ships no `.tyr`, so its tire radius cannot be recovered locally. These warnings
 are therefore advisory template/content gaps, not conversion defects; no code
 change is justified.
 
+## HAT v2 auto height alignment sign error (2026-11-29)
+
+A metamorphic probe found that `generate_hat_from_aiw()` double-counted uniform
+shifts of AIW elevations: adding +10 m to every `wp_pos` y on 3ANDERSTORP moved
+the generated record-height median from −3.639 to +16.361 (+20 m), and the
+auto-aligned median (−3.639) was farther from the template median (−2.122)
+than the raw AIW median (−2.885). The fitted delta was
+`AIW_y − reference_height` but was added instead of subtracted. Fixed by
+negating the median delta, so auto alignment translates AIW heights onto the
+template height scale. Verified with two metamorphic regressions in
+`tests/test_media_tool.py`: a synthetic circuit shifted by +7 m and the real
+Anderstorp AIW shifted by +10 m both produce HATs with identical record heights
+(max difference <1e-3), validator-clean, and the real generated median is now
+within 0.5 of the template median and closer than raw AIW. Explicit
+`height_offset` semantics are unchanged. All four whole-game manifest versions
+were restamped in place after the `media_tool.py` change; dry-runs report
+100/16/10/11 skipped items, so no reconversion was needed.
+
 ## HAT off-line extent and long-triangle tail (2026-11-29)
 
 Tested the brainstormed "lateral terrain sampling from `wp_width`/`wp_perp`"
