@@ -13,6 +13,12 @@ in-game acceptance.
 Verified results: Race07 100/100 items, rF1 16/16 locations, GTL 11/11
 locations, GameStockCar 10/10 locations (via the rF1 driver).
 
+Not covered yet: VolvoTheGame's single loose-SCN location fails GTR2 validation
+because its `.ani` blocks, `.hat` placement and TRK `Misc.gtr` reference follow
+different conventions; Automobilista keeps most SCNs inside archives rather
+than as loose files, so discovery finds only two locations. Extending either
+needs format-specific work, not just a template change.
+
 ## Common behaviour
 
 - **Resume:** each item is stamped with a path-sensitive digest of its source
