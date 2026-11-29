@@ -7,7 +7,7 @@ in-game acceptance.
 | Driver | Source | Discovery | Template strategy | Manifest / report |
 |---|---|---|---|---|
 | `race07_whole_game.py` | Race07Complete | locations and teams with `.trk` / `.car` | GTR2 config templates + shared asset index | `manifest.json`, `conversion-report.json` |
-| `rf1_whole_game.py` | RF1Vanilla | locations containing any `.scn` (rF1 nests layouts in subfolders) | same-location GTR2 `.gdb`/`.aiw` templates where the folder name matches, otherwise generic Anderstorp by suffix | `rf1-manifest.json`, `rf1-conversion-report.json` |
+| `rf1_whole_game.py` | RF1Vanilla (also usable on other rF1-lineage corpora) | locations containing any `.scn` (rF1 nests layouts in subfolders) | same-location GTR2 `.gdb`/`.aiw` templates where the folder name matches, otherwise generic Anderstorp by suffix; shared `.mas` from the Locations root and sibling folders without `.scn` (case-insensitive) | `rf1-manifest.json`, `rf1-conversion-report.json` |
 | `gtl_whole_game.py` | GTLSteam | locations containing a `.trk`, excluding `shared` | same-name GTR2 counterpart configs, otherwise `3Anderstorp` substitutes keyed by source basename | `gtl-manifest.json`, `gtl-conversion-report.json` |
 
 ## Common behaviour

@@ -140,9 +140,24 @@ def _templates(source_root: Path, template_dir: Path | None) -> dict[str, Path]:
 
 
 def _shared_archives(source_root: Path) -> tuple[Path, ...]:
-    """Shared rF1 archives that must be converted into every layout tree."""
-    return tuple(p for p in source_root.glob("*.mas")
-                 if p.name.lower() == "commonmaps.mas")
+    """Shared rF1 archives that must be converted into every layout tree.
+
+    Most rF1 corpora keep ``commonmaps.mas`` at the Locations root, but some
+    (e.g. GameStockCar) place shared packs in a sibling folder such as
+    ``ReizaCommon``. Any top-level folder with no ``.scn`` of its own is treated
+    as a shared-archive folder.
+    """
+    found = [p for p in source_root.iterdir()
+             if p.is_file() and p.suffix.lower() == ".mas"]
+    for directory in sorted(source_root.iterdir()):
+        if not directory.is_dir():
+            continue
+        if any(f.suffix.lower() == ".scn"
+               for f in directory.rglob("*") if f.is_file()):
+            continue
+        found.extend(p for p in directory.iterdir()
+                     if p.is_file() and p.suffix.lower() == ".mas")
+    return tuple(found)
 
 
 def _known_archives(target: Path, source_root: Path) -> set[str]:

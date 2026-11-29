@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 02:07:29 -0500 - Generalize shared archive discovery
+- `rf1_whole_game.py` now finds shared `.mas` archives case-insensitively at the Locations root and in sibling folders that contain no `.scn` (e.g. GameStockCar's `ReizaCommon/AdPackStockcar.MAS`). A one-location GameStockCar check went from invalid (`unresolved MASFile: AdPackStockcar.gtr`) to valid; a full 10-location run is in progress. Normal tier 338 tests, 0 failures.
+
 ## 2026-11-29 - Independent GMT audit of whole-game outputs
 - Parsed all 15,626 GMT members in the converted rF1 (70 archives) and GTL (53 archives) trees with zero failures. Material-prefix diagnostics flag 263 rF1 and 89 GTL advisory naming issues inherited from source strings; no structural errors. Documented in `docs/open-issues-research.md`.
 

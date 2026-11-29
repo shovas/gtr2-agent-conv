@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: generalized `rf1_whole_game` shared-archive discovery to case-insensitive `.mas` files at the Locations root and in sibling no-SCN folders (GameStockCar's `ReizaCommon/AdPackStockcar.MAS`); a single GSC track now validates. Added quick regression; normal tier 338/338. Full GSC run still in progress.
+
 - 2026-11-29: independently parsed all 15,626 GMT members in the converted rF1/GTL whole-game trees with zero failures; `validate_materials` reports 263/89 advisory terrain-prefix naming issues inherited from source strings. Recorded in `docs/open-issues-research.md` and `CHANGES.md`.
 
 - 2026-11-29: improved `rf1_whole_game` template selection to match the enclosing rF1 location folder against GTR2's same-named folder (source basename stays the lookup key), falling back to generic Anderstorp configs. Full re-run still 16/16 valid (112.1 s). Updated `CAPABILITIES.md`, `docs/whole-game-drivers.md`, `CHANGES.md`; normal tier 337/337.

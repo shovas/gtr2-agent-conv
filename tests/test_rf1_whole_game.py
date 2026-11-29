@@ -27,6 +27,20 @@ class Rf1WholeGameTest(unittest.TestCase):
             (first / "b.txt").write_bytes(b"y")
             self.assertNotEqual(driver._source_stamp(first), stamp_a)
 
+    def test_shared_archives_include_sibling_folders(self):
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            root = Path(td) / "Locations"
+            root.mkdir(parents=True)
+            (root / "commonmaps.mas").write_bytes(b"x")
+            sibling = root / "ReizaCommon"
+            sibling.mkdir()
+            (sibling / "AdPackStockcar.MAS").write_bytes(b"y")
+            track = root / "Track"
+            track.mkdir()
+            (track / "a.SCN").write_bytes(b"z")
+            found = {p.name.lower() for p in driver._shared_archives(root)}
+            self.assertEqual(found, {"commonmaps.mas", "adpackstockcar.mas"})
+
     def test_pipeline_fingerprint_is_stable(self):
         first, modules = driver._pipeline_fingerprint()
         self.assertEqual(first, driver._pipeline_fingerprint()[0])
