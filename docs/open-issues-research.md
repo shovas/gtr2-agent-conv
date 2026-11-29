@@ -127,6 +127,16 @@ material strings rather than a `GFX.GTR` file (none is present in our GTR2
 corpus). They give a prioritized, evidence-backed target list for an
 independently-written shader adapter; see `knowledge/topics/ac2gtr2.md`.
 
+A follow-up stage-count check compared the number of strings in the shader's
+own level block (until the next `L0/L1/L2` label): stock `L0SPECULART0` has 576
+materials with **0** textures and converted rF1 `L0SPECULARMAPT0` has 719 with
+**0** — a name-only remap is stage-compatible for that case. By contrast stock
+`L2BUMPCMAPSPECMAPADDALPHAREFLECTT0` has 6/13/8 textures (13/3/1 materials)
+while converted GSC `L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0` has 8 or 18 (603/108);
+a name-only remap there would be unsafe and needs stage slicing. Recommendation:
+implement the rF1 remap first if a shader adapter is undertaken; defer the GSC
+cubemap-shader family.
+
 ## HAT v2 auto height alignment sign error (2026-11-29)
 
 A metamorphic probe found that `generate_hat_from_aiw()` double-counted uniform
