@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Test tiers must finish before data refreshes
+- Tests are the evidence that refresh, generation and conversion scripts will behave, so finish quick → normal → full before running any of them; never run them concurrently. Restart an interrupted refresh with `--no-resume`. Recorded in `AGENTS.md`, `docs/testing-protocol.md` and `docs/status-handoff.md` after an in-flight refresh was stopped to avoid concurrent verification and conversion.
+
 ## 2026-11-29 - Fix-verification policy updated
 - Verifying a fix now follows quick → normal → full in that order: a small seeded random sample, then broader sampled regressions, then an exhaustive linear sweep. Failures are repaired before advancing. Full is authorized for this ladder but still never runs from hooks, commits, pre-push or generic test requests. Updated `AGENTS.md`, `docs/testing-protocol.md`, `README.md` and `docs/status-handoff.md`.
 

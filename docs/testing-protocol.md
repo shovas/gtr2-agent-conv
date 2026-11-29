@@ -37,6 +37,13 @@ Do not start with full, and do not treat a passing full run as permission to
 skip quick/normal on later changes. A failure found in any tier is diagnosed
 and fixed before advancing; after fixing it, restart the ladder at quick.
 
+**Tests before refresh/generation/conversion scripts:** tests are the evidence
+that those scripts will behave, so finish quick → normal → full first and only
+then run any whole-game refresh, bulk generation or corpus conversion. Never
+run them concurrently with a test tier; if a refresh was interrupted, restart
+it with `--no-resume`. A failing test must never be followed by a script that
+rewrites outputs.
+
 ### Fix-verification ladder (standing policy)
 
 When verifying that a fix is solid, use the tiers in order — quick, then

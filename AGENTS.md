@@ -82,8 +82,10 @@ independently runnable and nested without duplicate execution:
   quick → normal → full in that order (standing user authorization for this
   ladder); never from hooks/commits/pre-push/fallback or generic test requests.
 Budgets include setup; choose the smallest sufficient scope by risk and value,
-never auto-escalate except through the fix-verification ladder above. Report
-mode, duration, tests run/skipped, failures and
+never auto-escalate except through the fix-verification ladder above. Finish
+all test tiers before running any refresh, generation or conversion script —
+the tests are the evidence those scripts will behave — and never run them
+concurrently. Report mode, duration, tests run/skipped, failures and
 coverage; distinguish passing from untested. Classify new tests by cost and
 importance; periodically rebalance. Use fixed seeds, stratified/rotating samples,
 boundaries, metamorphic and differential checks, round-trips and property

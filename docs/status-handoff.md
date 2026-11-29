@@ -291,4 +291,6 @@ Read `docs/testing-protocol.md` before any test run. To verify a fix run
 quick (≤60 s, small seeded sample), then normal (≤5 min, broader sampled
 regressions), then full (unrestricted, exhaustive linear sweep) in that order,
 repairing failures before advancing. Full is authorized for this ladder but
-never from hooks, commits, pre-push or generic test requests.
+never from hooks, commits, pre-push or generic test requests. Finish the test
+tiers before any refresh, generation or conversion script — the tests are the
+evidence those scripts will behave — and never run them concurrently.
