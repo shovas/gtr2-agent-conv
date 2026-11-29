@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: verified the sharded test runner: quick 186/186, normal 344/344, full 906/906 (0 failures, 1 skipped) in 1,081.9 s vs 2,705.2 s pre-sharding (~2.5× faster). No assertions weakened; per-module timings confirm `test_corpus_deep2` was the critical path. Updated `docs/testing-protocol.md`, `docs/status-handoff.md`, `CHANGES.md`.
+
 - 2026-11-29: implemented the test-runner parallelization plan in `run_tests.py`: per-module timings, contiguous method shards for modules >40 tests, longest-first scheduling and free-memory worker cap; shard results merge into one per-module record so counts stay comparable. Targeted runner tests 8/8 pass. Full ladder and wall-time comparison pending; recorded in `CHANGES.md` and `docs/testing-protocol.md`.
 
 - 2026-11-29: implemented two corpus-backed GTR2-target conversions in `race07_to_gtr2.py`: `garagespots` clamped to actual `GarPos` slots (1..3), and `Instance=` names >31 shortened deterministically. Verified with quick helper tests (185/185), normal tier (343/343) and one-off real-corpus checks (Zandvoort_2007 AIWs 6→3, 17 long source TRK names shortened to ≤31). Full tier and refresh pending; recorded in `CHANGES.md`, `CAPABILITIES.md`, `docs/format-findings.md`.

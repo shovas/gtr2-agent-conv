@@ -88,9 +88,11 @@ Staged plan:
    a wall-time improvement. If a module's shards introduce failures, disable
    sharding for that module rather than weakening assertions.
 
-Status: steps 1–4 are implemented; quick (186) and normal (344) pass with the
-sharded runner. The full-tier comparison against the pre-sharding 905-test /
-2,705 s baseline is in progress — no speed-up is claimed until it completes.
+Status: steps 1–4 are implemented and verified. Quick (186), normal (344) and
+full (906, 0 failures, 1 skipped) pass with the sharded runner. Full-tier wall
+time fell from **2,705.2 s to 1,081.9 s (~2.5×)** on this host; the slowest
+aggregate module remains `test_corpus_deep2` (2,685.2 s across its shards), now
+spread across workers instead of blocking one. No assertions were weakened.
 
 ## Efficient testing techniques
 
