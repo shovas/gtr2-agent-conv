@@ -1,3 +1,15 @@
+## HAT branch u32 words are not counts or bounds (2026-11-29)
+
+Inspected the two u32 words at branch nodes of 3Brno's decoded tree (38,218
+branches). Reinterpreting them as f32 gives values in the track coordinate
+range (median −325, min −1634, max +916); they are uncorrelated with child leaf
+counts (|r| ≤ 0.014) and match a child's min/max/mean x or z within 0.01 only
+~5% of the time (chance level). They correlate modestly with child centroid x
+(r≈0.62) and z (r≈0.27) but are not a simple split coordinate or bounding box.
+Subtree leaf counts, meanwhile, halve exactly as the decoded
+`hat_bisection_count()` recursion predicts, so the node framing is sound and
+the remaining question is spatial sampling, not split logic. No decoder claimed.
+
 ## Physics warnings are template placeholders (2026-11-29)
 
 Classified the 7 advisory physics warnings in the 100-item report. Five are
