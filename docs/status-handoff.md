@@ -8,13 +8,13 @@ Research backlog / brainstormed task ideas are in the final section here and in
 
 ## Repository state
 
-- `master` is in sync with `origin/master` (`35ebfdd..5474a94`); the 2026-11-29
-  texture-resolution, HAT-negative, physics-classification and regression-test
-  commits are all pushed. `pre_push_check.py` passed before the push.
+- `master` is in sync with `origin/master` (`35ebfdd..3cba962`); all 2026-11-29
+  texture-resolution, whole-game-driver, verification and documentation commits
+  are pushed. `pre_push_check.py` passed before each push.
 - **2026-11-29:** extension-insensitive texture resolution was implemented in
-  `corpus_assets.py` / `race07_to_gtr2.py` (see `CHANGES.md`). Because converter
-  code changed, `context_version()` invalidates the 100-item manifest; a full
-  ~55-minute refresh at `--jobs 2` is required and is tracked below.
+  `corpus_assets.py` / `race07_to_gtr2.py`; the resulting manifest invalidation
+  was resolved by a full `--jobs 2` refresh (100/100, 44 unresolved refs) and a
+  dry-run now confirms all entries reusable.
 
 ## Original plan
 
@@ -95,7 +95,7 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   (1,295/1,327 `.tga` refs have same-stem `.dds` members) drove a stem-tolerant,
   image-only, content-unique fallback in the track converter. Targeted re-runs:
   Chayka 9→1, Okayama_2010 30→2, Karlskoga_10 27→25 unresolved refs, all valid.
-  Quick tests pass; normal tier 325/325. An intermediate attempt that matched
+  Quick tests pass; normal tier 338/338. An intermediate attempt that matched
   `AMBULANCE.GMT` for `ambulance.dds` was fixed by an explicit image-suffix
   allowlist. The subsequent full refresh confirmed 100/100 with 44 unresolved
   refs (down from 99); `_coverage()` was corrected to count `resolved_stem` and
@@ -135,7 +135,7 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   estimates; overwriting one with the other is unsafe. Of the 99 previously
   unresolved texture references, 54
   now resolve by stem to unique local/SearchPath payloads and 2 more to stock
-  target archives; the remaining 45 are ambiguous or absent (see
+  target archives; the remaining 44 are ambiguous or absent (see
   `docs/open-issues-research.md`).
 - Format fields: GMT `f0`, RaceGMT column 4, replay `small_b`, MTS 4.20
   geometry, HAT remaining leaf fields. See `docs/negative-results-index.md`.
@@ -172,7 +172,7 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
    tail needs distant sample positions rather than a different split depth.
 4. Run `vehicle_physics_checks.compare(source, converted)` across all 33 cars
    and classify systematic template-key gaps.
-5. Triage the remaining 45 unresolved refs (26 in Karlskoga_10); source
+5. Triage the remaining 44 unresolved refs (26 in Karlskoga_10); source
    archives were checked and contain none of them, so a different shared-texture
    source is needed. Contextual `metal.dds` resolution only with unique evidence.
 6. Reuse the parent-owned / fork-inherited pool pattern in `batch_convert.py`
@@ -191,7 +191,9 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 
 - Canonical scratch: `$TMPDIR/opencode` (`~/tmp/opencode` here;
   `/tmp/opencode` is a compatibility symlink).
-- Whole-game outputs/manifest: `~/tmp/opencode/race07_whole/`.
+- Whole-game outputs/manifests: `~/tmp/opencode/race07_whole/`,
+  `~/tmp/opencode/rf1_whole/`, `~/tmp/opencode/gtl_whole/`,
+  `~/tmp/opencode/gsc_whole/`.
 - HAT v2 sample output: `~/tmp/opencode/hat-v2-anderstorp.hat`.
 - Full-run logs: `~/tmp/opencode/race07-full100-final*.log` and the 2026-11-29
   stem-resolver refresh at `~/tmp/opencode/race07-full-stem-refresh.log`.

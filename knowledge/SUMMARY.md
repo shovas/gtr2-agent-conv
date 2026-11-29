@@ -38,11 +38,11 @@ dedicated-server session; no converted track geometry has been loaded.*
   (55,830 valid), 22,055 textures, 4,834 materials, all 643 RaceGMT meshes,
   88 animations and 925 resolved dependencies. A full refresh under the
   stem-tolerant converter fingerprint (2026-11-29, 3,174.8 s at `--jobs 2`)
-  again converted **100/100 items** with 0 invalid/errors and 0 failed meshes;
+  again converted **100/100 items** with 0 invalid/errors and 0 failed meshes
+  (22,061 textures, 925 resolved dependencies);
   unresolved references fell from 99 (78 basenames) to **44 (41 basenames)**
   — the rest are ambiguous or absent source data. 7 advisory physics warnings
-  remain; none
-  block structural validity. Per-dimension coverage is available via
+  remain; none blocks structural validity. Per-dimension coverage is available via
   `conversion_status.py --whole-game`. `--jobs N` (1 default, max 4) converts
   independent items in a bounded process pool; parent-owned manifest and
   copy-on-write inherited indexes keep results identical to serial runs
