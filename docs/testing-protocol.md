@@ -56,7 +56,7 @@ authorization for full applies to this fix-verification ladder only; it does
 not make full a hook/pre-push step or a response to a generic "run the tests"
 request.
 
-## Future parallelization plan for `run_tests.py` (not implemented, 2026-11-29)
+## Parallelization of `run_tests.py` (implemented 2026-11-29, verification pending)
 
 Current state: the runner **already** uses `ProcessPoolExecutor` with one module
 per worker (`--jobs`, default = physical cores, 4 on this host), keeps
@@ -87,6 +87,10 @@ Staged plan:
    test counts (currently 183 / 343 / 903), failures and skips; only then claim
    a wall-time improvement. If a module's shards introduce failures, disable
    sharding for that module rather than weakening assertions.
+
+Status: steps 1–4 are implemented; quick (186) and normal (344) pass with the
+sharded runner. The full-tier comparison against the pre-sharding 905-test /
+2,705 s baseline is in progress — no speed-up is claimed until it completes.
 
 ## Efficient testing techniques
 

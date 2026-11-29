@@ -151,10 +151,11 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 - GameStockCar via `rf1_whole_game.py`: 10/10 locations converted and validated
   (1,543.7 s; 55 archives, 13 TRK, 26 adaptations, 195 TDF vars); resume skips
   all 10 after shared `.mas` discovery was generalized to sibling folders.
-- Tests: quick 183/183, normal 341/341, **full 903/903** (0 failures, 1
-  skipped, 2,693.1 s). `pre_push_check.py` PASS. Under the standing ladder,
-  quick → normal → full were run in order for the encrypted-GMT fix; the full
-  Race07 refresh was started only after the full tier passed.
+- Tests: the limits-fix ladder passed with full 905/905 (0 failures, 1 skipped,
+  2,705.2 s). After implementing test-runner sharding, quick 186/186 and normal
+  344/344 passed; the sharded full tier is running to confirm identical counts
+  and measure wall time. `pre_push_check.py` PASS. Under the standing ladder,
+  the Race07 refresh is started only after the full tier passes.
 
 ## What worked
 
