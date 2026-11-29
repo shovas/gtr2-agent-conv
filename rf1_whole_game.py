@@ -103,14 +103,40 @@ def _repo_root() -> Path:
 
 
 def _templates(source_root: Path, template_dir: Path | None) -> dict[str, Path]:
-    """Map lowercase config basenames to GTR2 adaptation templates."""
+    """Map source config basenames to same-name or generic GTR2 templates.
+
+    ``text_convert`` looks templates up by the *source* basename, so the keys
+    must stay source-side. Same-name GTR2 counterparts are preferred; the
+    generic Anderstorp template for the same suffix is the fallback.
+    """
+    gtr_locations = _repo_root() / "GTR2Steam" / "GameData" / "Locations"
     if template_dir is None:
-        template_dir = (_repo_root() / "GTR2Steam" / "GameData"
-                        / "Locations" / _TEMPLATE_LAYOUT)
+        template_dir = gtr_locations / _TEMPLATE_LAYOUT
     if not template_dir.is_dir():
         return {}
-    return {p.name.lower(): p for p in template_dir.iterdir()
-            if p.is_file() and p.suffix.lower() in (".gdb", ".aiw")}
+    generic: dict[str, Path] = {}
+    for p in template_dir.iterdir():
+        if p.is_file() and p.suffix.lower() in (".gdb", ".aiw"):
+            generic.setdefault(p.suffix.lower(), p)
+    result: dict[str, Path] = {}
+    gtr_dirs = ({p.name.lower(): p for p in gtr_locations.iterdir()
+                 if p.is_dir()} if gtr_locations.is_dir() else {})
+    for source in discover(source_root):
+        # rF1 layout folders are named after the variant (Barcelona_GP), so a
+        # same-name lookup rarely hits; match the enclosing location folder.
+        location = gtr_dirs.get(source.name.lower())
+        by_suffix: dict[str, Path] = {}
+        if location is not None:
+            for p in location.rglob("*"):
+                if p.is_file() and p.suffix.lower() in (".gdb", ".aiw"):
+                    by_suffix.setdefault(p.suffix.lower(), p)
+        for p in source.rglob("*"):
+            if not p.is_file() or p.suffix.lower() not in (".gdb", ".aiw"):
+                continue
+            key = p.name.lower()
+            result[key] = by_suffix.get(p.suffix.lower(),
+                                        generic.get(p.suffix.lower()))
+    return {key: value for key, value in result.items() if value is not None}
 
 
 def _shared_archives(source_root: Path) -> tuple[Path, ...]:

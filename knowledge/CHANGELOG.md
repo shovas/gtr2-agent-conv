@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: improved `rf1_whole_game` template selection to match the enclosing rF1 location folder against GTR2's same-named folder (source basename stays the lookup key), falling back to generic Anderstorp configs. Full re-run still 16/16 valid (112.1 s). Updated `CAPABILITIES.md`, `docs/whole-game-drivers.md`, `CHANGES.md`; normal tier 337/337.
+
 - 2026-11-29: extended `conversion_status.py --whole-game` to read `rf1-manifest.json` and `gtl-manifest.json` in addition to Race07's `manifest.json`, falling back to raw per-item report counters and using a driver-neutral heading; family table now shows 16/16 rF1 and 11/11 GTL locations. Quick-tier tests added; normal tier 337/337.
 
 - 2026-11-29: added `gtl_whole_game.py`, a resumable whole-game GT Legends driver. Full vanilla run: 11/11 locations converted and structurally validated in 30.8 s (53 archives, 25 TRKs, 75 config adaptations, 153 files); resume skips all 11. Fixed template-key mapping and an empty fingerprint caused by using the corpus root instead of the project directory. Recorded in `README.md`, `FEATURES.md`, `CAPABILITIES.md`, `CHANGES.md`, `tests/test_gtl_whole_game.py`; normal tier 333/333.
