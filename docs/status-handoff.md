@@ -9,10 +9,14 @@ Research backlog / brainstormed task ideas are in the final section here and in
 ## Repository state
 
 - At the time this record was written `master` was in sync with
-  `origin/master` (last pushed `64e6ca7`, range `35ebfdd..64e6ca7`); all
-  2026-11-29 texture-resolution, whole-game-driver, verification and
-  documentation commits were pushed. `pre_push_check.py` passed before each
-  push.
+  `origin/master` (last pushed `2fc8c20`, range `35ebfdd..2fc8c20`); all
+  2026-11-29 texture-resolution, whole-game-driver, verification, ac2gtr2
+  research and documentation commits were pushed. `pre_push_check.py` passed
+  before each push.
+- A full Race07 refresh after the encrypted-GMT fix verified 100/100 items;
+  `garagespots` clamping and `Instance=` shortening are committed with quick
+  and normal passes, and their full-tier run is in progress. A further refresh
+  will follow only after that full tier passes.
 - **2026-11-29:** extension-insensitive texture resolution was implemented in
   `corpus_assets.py` / `race07_to_gtr2.py`; the resulting manifest invalidation
   was resolved by a full `--jobs 2` refresh (100/100, 44 unresolved refs) and a
