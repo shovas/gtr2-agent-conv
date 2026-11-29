@@ -43,6 +43,32 @@ memory explosion from degenerate/needle/distant terrain triangles; AIW
 same-normal triangles. These are external reports, not independently reproduced
 here. Full source-level notes: `knowledge/topics/ac2gtr2.md`.
 
+## 0b. Corpus cross-check of ac2gtr2 safety rules (2026-11-29)
+
+Read-only scan of all `../<game>/GameData` corpora; these are observations, not
+proof of engine limits:
+
+- **Location folders:** maximum name length 13 (GTR2), 12 (GTL), 17 (rF1),
+  18 (Race07Complete), 20 (GSC/SCE/AMS); zero folders exceeded 32 characters.
+- **`Instance=` names:** GTR2 26,944 instances across 34 TRKs, max length 25;
+  GTL 13,322 names, max 25; Race07Complete 33,776 names with **17 >31, max
+  48**. Converted Race07 outputs contain **127 >31, max 48**. Therefore the
+  ≤31 rule is a GTR2/GTL target constraint, not an ISIMotor-wide rule.
+- **`garagespots`:** GTR2 (34 AIWs), GTL (25), rF1 (39), GSC, SCE and AMS all
+  have max 3. Race07Complete has 8 AIWs with values 6–40, and 8 converted
+  Race07 AIWs still carry them — a concrete GTR2-target mismatch.
+- **`pitspots`:** max 52 in every corpus; `startinggrid` up to 122. No corpus
+  exceeds ac2gtr2's pitspots 60 threshold, so it remains a heuristic.
+- **HAT needles:** real GTR2 HATs have 0.4–1.34% of leaves with >50 m edge and
+  <10 m altitude, max edge 126–150 m (Brno/Anderstorp/Barcelona). The external
+  "needles crash" rule cannot be universal; it is likely specific to generated
+  AC collision geometry.
+- **TRK shared archives:** all 34 stock GTR2 TRKs list `TeamMaps2.gtr` and
+  `Misc.gtr`; 20 list `Skies_central.gtr`. Converted Race07 TRKs list only
+  `Misc.gtr`; runtime impact unknown.
+
+Full table and caveats: `knowledge/topics/ac2gtr2.md`.
+
 ## 1. GMT layouts and ISI encryption
 
 - Three generations: **old layout** (magic `c8cfd2d8…bf90` at `0x1D4`, byte 13

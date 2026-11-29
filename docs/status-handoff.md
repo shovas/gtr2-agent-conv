@@ -268,10 +268,13 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 9. ~~Reuse the whole-game driver pattern for GTLSteam.~~ Resolved:
    `gtl_whole_game.py` converts and validates 11/11 locations.
 10. Evaluate an independently-written material/shader adapter using the deep-dive
-   `../ac2gtr2` facts (prefix map, `GFX.GTR` stage requirements), plus runtime
-   safety validator checks (HAT needle thresholds, AIW pit/grid limits, path
-   limits) — reference only, GPLv3, no code copied; see
-   `knowledge/topics/ac2gtr2.md`.
+   `../ac2gtr2` facts (prefix map, `GFX.GTR` stage requirements) — reference
+   only, GPLv3, no code copied; see `knowledge/topics/ac2gtr2.md`.
+11. Corpus-backed GTR2-target fixes from the ac2gtr2 cross-check: clamp
+   `garagespots` to ≤3 (8 converted Race07 AIWs carry 6–40) and consider
+   shortening `Instance=` names >31 (127 converted TRK names, max 48). Treat
+   HAT needle thresholds and `pitspots ≤60` as heuristics, not engine rules;
+   see `docs/format-findings.md` §0b.
 10. Runtime acceptance on the external GE-Proton 11 + DXVK + native d3dx9 rig
    described in `docs/wine-runtime-guide.md` and `topics/external-linux-runtime-notes.md`
    if a host becomes available.

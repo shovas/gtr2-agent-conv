@@ -94,10 +94,12 @@ validity nor byte preservation.
 - **Runtime-safety caveat (external source, 2026-11-29):** the GPLv3 `../ac2gtr2`
   changelog reports that GTR2's HTree explodes in memory in `SpecialFX::Init()`
   on zero-area faces, needle slivers (>50 m span, <10 m wide), >50 m terrain
-  triangles and >200 m off-road terrain; it strips them to fix a crash. The
-  long tail we measured is therefore not a target to reproduce blindly —
-  treat it as a possible crash hazard and prioritise near-road fidelity. Source:
-  `knowledge/topics/ac2gtr2.md` (external claim, not independently reproduced).
+  triangles and >200 m off-road terrain; it strips them to fix a crash. Corpus
+  cross-check: real GTR2 HATs **do** contain 0.4–1.34% needle leaves and edges
+  up to 126–150 m, so this is a converter-safety heuristic, not a universal
+  engine rule. Do not blindly reproduce the long tail, but do not claim the
+  tail is forbidden either. Sources: `knowledge/topics/ac2gtr2.md`,
+  `docs/format-findings.md` §0b.
 
 ## 6. Runtime / client UI — blocked in this environment
 

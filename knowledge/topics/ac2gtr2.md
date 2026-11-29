@@ -87,9 +87,26 @@ all facts below are documented from source, not adopted implementations.
   and isolates colliding per-layout overrides in `gmt_<layout>/`,
   `maps_<layout>/`; venue folder names with spaces are sanitized.
 
+## Corpus cross-check of the converter's safety rules (2026-11-29)
+
+**Do not treat ac2gtr2's self-imposed limits as proven ISIMotor/GTR2 rules.**
+We checked the actual game corpora read-only:
+
+| Claim | Corpus evidence | Classification |
+|---|---|---|
+| Location folder ≤32 chars | Max observed: GTR2 13, GTL 12, rF1 17, Race07 18, GSC/SCE/AMS 20 chars; 0 folders >32 anywhere | Consistent, but no counterexample exists; buffer limit not proven by data |
+| `Instance=` ≤31 chars | GTR2: 26,944 names across 34 TRKs, max 25, 0 >31; GTL: 13,322 names, max 25; **Race07: 17 names >31, max 48**; converted Race07 outputs: **127 >31, max 48** | GTR2/GTL-consistent; Race07 engine clearly tolerates longer names, so this is a GTR2-target constraint, not universal |
+| `garagespots` ≤3 | GTR2/GTL/rF1/GSC/SCE/AMS all max 3; **Race07 has 8 AIWs with 6–40**, and 8 converted Race07 AIWs still carry those values | Strong GTR2-consistent rule and a concrete source-game difference in our output |
+| `pitspots` ≤60 | All corpora max 52; no counterexample, but no observed >60 either | Safety heuristic, unproven |
+| HAT needles >50 m / distant triangles crash GTR2 | Real GTR2 HATs contain 0.4–1.34% leaves with >50 m edge and <10 m altitude (max edge 126–150 m) | **Not a universal engine rule**; likely a safety heuristic for AC-generated collision geometry. Our long-tail absence remains useful but must not be claimed as required |
+| Skybox MAS files in TRK | All 34 stock GTR2 TRKs have `TeamMaps2.gtr` and `Misc.gtr`; 20 have `Skies_central.gtr`. Converted Race07 TRKs have `Misc.gtr` but not the other two | Gap in our TRK rewrite; runtime impact unknown |
+
+Details: `docs/format-findings.md` §0b and `docs/open-issues-research.md`.
+
 ## Runtime-acceptance knowledge we lacked (highest value)
 
-From `DIST_README.md:11-35` and `finalize_track.py:873-959`:
+From `DIST_README.md:11-35` and `finalize_track.py:873-959` (external claims,
+corpus-checked above — not independently reproduced in-game):
 
 - **GTR2 HAT crash on large tracks:** zero-area degenerate faces, needle
   slivers (**>50 m span, <10 m wide**), oversized (>50 m) and far-offroad

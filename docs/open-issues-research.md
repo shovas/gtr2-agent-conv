@@ -71,7 +71,13 @@ relevant to Volvo/Automobilista support. A deeper source pass the same day
 added GTR2 runtime hazards (HAT degenerate/needle/distant triangles crashing
 `SpecialFX::Init()`, AIW `pitspots`/grid limits, path/Instance limits,
 coincident-face flicker) and the bounded ordered-map parallelism pattern to the
-topic doc. Details and exact source locations: `knowledge/topics/ac2gtr2.md`;
+topic doc. A corpus cross-check then separated target-specific constraints from
+converter heuristics: `garagespots ≤3` holds in every GTR2/GTL/rF1/GSC/SCE/AMS
+AIW but 8 Race07 sources (and 8 converted outputs) carry 6–40; `Instance=` ≤31
+holds for all 26,944 GTR2 names but Race07 uses up to 48 (127 long names in
+converted TRKs); HAT needle triangles exist in stock GTR2 HATs, so that rule is
+not universal. These are candidate converter fixes, not proven engine rules.
+Details: `docs/format-findings.md` §0b, `knowledge/topics/ac2gtr2.md`;
 repository inventory: `knowledge/SOURCES.md`.
 
 ## JCA-encrypted GMT texture refs were invisible to the converter (2026-11-29)
