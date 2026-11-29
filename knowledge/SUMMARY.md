@@ -14,7 +14,10 @@ dedicated-server session; no converted track geometry has been loaded.*
   on 129/129 decodable files; leaf triples index spatially adjacent height
   samples; validator checks framing, counts, grid, adjacency, index uniqueness;
   height transfer GTL→GTR2 at 98% position match; structural skeleton generation
-  from samples. 10 alternate-layout HATs do not parse.
+  from samples, plus an AIW-terrain generator v2 that produces validator-clean
+  HATs with realistic median perimeter, depth and edge adjacency (racing-line
+  only, no long-triangle tail — not semantically equivalent). 10
+  alternate-layout HATs do not parse.
 - **rF1 track conversion:** all 16 vanilla location trees convert with 0
   validator problems; archives preserve every member.
 - **Race07 track-tree conversion:** `race07_to_gtr2.py` builds a GTR2 tree,

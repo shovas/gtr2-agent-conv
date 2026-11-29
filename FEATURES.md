@@ -150,7 +150,7 @@ python3 gmt_tool.py relayout <input.gmt> <output.gmt>   # rebuild offsets after 
 
 ## 4. Inspect/round-trip DSI/HAT/GTT/VCR gzip containers
 
-**What it does**: Reads gzip-wrapped SimBin `.dsi`/`.hat`/`.gtt`/`.vcr` files, reports metadata, and round-trips content byte-for-byte (verified on all 197 shipped GTR2 containers). `.hat` payload bodies are partly decoded: the header holds a spatial-grid origin/scale (the former "signature"), the declared polygon count, its bisection-tree size and the record count, and a table of track-space height samples; `media_tool.py hat-layout FILE CORPUS_DIR` reports all of these and matches layouts across GTL/GTR2/Race07. The opaque per-record identifier has no decoder in either shipped executable; the trailing stream is known from code to be a tree of typed 34-byte nodes, but its framing transform and field semantics remain undecoded. **What you can do with it now:** `hat-validate` checks structural invariants (including that the node stream is present), `hat-match` compares height samples by `(x,z)` position rather than record order, and `hat-transfer-heights` copies GTL heights into a same-layout GTR2 HAT — applicable to 1/2 GTL and 5/18 Race07Vanilla layouts that have a GTR2 reference.
+**What it does**: Reads gzip-wrapped SimBin `.dsi`/`.hat`/`.gtt`/`.vcr` files, reports metadata, and round-trips content byte-for-byte (verified on all 197 shipped GTR2 containers). `.hat` payload bodies are partly decoded: the header holds a spatial-grid origin/scale (the former "signature"), the declared polygon count, its bisection-tree size and the record count, and a table of track-space height samples; `media_tool.py hat-layout FILE CORPUS_DIR` reports all of these and matches layouts across GTL/GTR2/Race07. The opaque per-record identifier has no decoder in either shipped executable; the trailing stream is known from code to be a tree of typed 34-byte nodes, but its framing transform and field semantics remain undecoded. **What you can do with it now:** `hat-validate` checks structural invariants (including that the node stream is present), `hat-match` compares height samples by `(x,z)` position rather than record order, and `hat-transfer-heights` copies GTL heights into a same-layout GTR2 HAT — applicable to 1/2 GTL and 5/18 Race07Vanilla layouts that have a GTR2 reference. `hat-generate-from-aiw` can also build a structurally valid HAT from a track's AIW waypoints using a reference HAT for layout: the generated median perimeter, tree depth and edge adjacency are close to real HATs, but it samples only the racing line and is not in-game validated.
 
 **How to ask**:
 - "Inspect this HAT/DSI file."
@@ -162,6 +162,7 @@ python3 gzip_simbin_tool.py info <file.hat|file.dsi>
 python3 media_tool.py hat-validate <file.hat>   # structural invariants
 python3 media_tool.py hat-match <file.hat> <reference.hat>   # height agreement by (x,z)
 python3 media_tool.py hat-transfer-heights <gtl.hat> <gtr2.hat> <out.hat>
+python3 media_tool.py hat-generate-from-aiw <template.hat> <track.AIW> <out.hat>
 ```
 
 ## 5. Inspect/round-trip FXM/FXA/LMA files (partial)

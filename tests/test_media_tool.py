@@ -1490,6 +1490,72 @@ class MediaToolTest(unittest.TestCase):
                 good += 1
         self.assertGreaterEqual(good, 180)
 
+    def test_hat_v2_from_synthetic_aiw(self):
+        """AIW-derived samples, independent leaf count and midpoint fields."""
+        import gzip_simbin_tool as gz
+        import math
+        import media_tool as mt
+
+        path = (ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+                / "3ANDERSTORP.hat")
+        if not path.is_file():
+            self.skipTest("GTR2 HAT corpus not present")
+        template = gz.decompress(str(path))
+        count = 40  # a closed circuit: local edges << bounding-box diameter
+        aiw = "[features]\n" + "".join(
+            f"[waypoint]\nwp_pos = ({300 * math.cos(2 * math.pi * i / count):.3f}, "
+            f"{math.sin(i * 0.2):.3f}, "
+            f"{300 * math.sin(2 * math.pi * i / count):.3f})\n"
+            for i in range(count))
+        samples = mt.hat_samples_from_aiw(aiw, subdivisions=3, height_offset=1.5)
+        self.assertEqual(len(samples), (count - 1) * 3 + 1)
+        self.assertAlmostEqual(samples[0][1], 1.5)
+        rise = round(math.sin(0.2), 3)
+        self.assertAlmostEqual(samples[1][1], 1.5 + rise / 3)
+        self.assertAlmostEqual(samples[2][1], 1.5 + 2 * rise / 3)
+
+        generated_samples = mt.hat_samples_from_aiw(aiw, subdivisions=3,
+                                                    height_offset=0.0)
+        generated = mt.generate_hat_from_aiw(template, aiw, subdivisions=3,
+                                             height_offset=0.0)
+        self.assertIsNotNone(generated)
+        self.assertEqual(mt.validate_hat(generated), [])
+        stats = mt.hat_triangle_stats(generated)
+        self.assertGreater(stats["leaves"], len(samples))
+        self.assertEqual(stats["records"], len(samples))
+        self.assertGreater(stats["shared_edge_fraction"], 0.5)
+        parsed = mt.parse_hat_node_stream(generated)
+        for node, tri in zip(parsed["nodes"], mt.hat_leaf_record_indices(parsed)):
+            heights = [generated_samples[i][1] for i in tri]
+            for edge, (a, b) in enumerate(((0, 1), (1, 2), (2, 0))):
+                cached = struct.unpack_from("<f", node, 4 + 8 * edge)[0]
+                self.assertAlmostEqual(cached, (heights[a] + heights[b]) / 2.0,
+                                       places=5)
+
+    def test_hat_v2_real_aiw_is_validator_clean(self):
+        """A bounded real-AIW generation matches real HAT depth/adjacency scale."""
+        import gzip_simbin_tool as gz
+        import media_tool as mt
+
+        root = ROOT.parent / "GTR2Steam/GameData"
+        template_path = root / "Locations/HAT_Dedicated/3ANDERSTORP.hat"
+        aiw_path = root / "Locations/Anderstorp/3Anderstorp.AIW"
+        if not (template_path.is_file() and aiw_path.is_file()):
+            self.skipTest("GTR2 Anderstorp HAT/AIW corpus not present")
+        template = gz.decompress(str(template_path))
+        real = mt.hat_triangle_stats(template)
+        generated = mt.generate_hat_from_aiw(template, aiw_path,
+                                             subdivisions=4,
+                                             max_triangles=10000)
+        self.assertIsNotNone(generated)
+        self.assertEqual(mt.validate_hat(generated), [])
+        stats = mt.hat_triangle_stats(generated)
+        self.assertEqual(stats["leaves"], 10000)
+        # Fewer leaves than the real HAT imply a correspondingly shallower tree.
+        self.assertLessEqual(abs(stats["depth_median"] - real["depth_median"]), 3)
+        self.assertGreater(stats["shared_edge_fraction"], 0.6)
+        self.assertLess(abs(stats["perimeter_p50"] - real["perimeter_p50"]), 8.0)
+
     def test_validate_hat_detects_repeated_leaf_indices(self):
         """Leaf triples with repeated indices are rejected."""
         import gzip_simbin_tool as gz

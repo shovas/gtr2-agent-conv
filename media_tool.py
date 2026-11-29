@@ -928,9 +928,10 @@ def generate_hat_skeleton(template: bytes,
     indices are bisected until segments of 1-2 remain (exactly the
     ``hat_bisection_count()`` recursion). Callers should supply a real
     triangulation; the default one is spatially local but not a copy of any
-    producer topology.
+    producer topology. Polygon and record counts are independent, matching
+    real HATs where leaves outnumber samples.
 
-    Returns a full gzipped HAT payload with ``validate_hat()``-clean framing,
+    Returns an uncompressed HAT payload with ``validate_hat()``-clean framing,
     or ``None`` when the template is not a decodable HAT.
     """
     counts = hat_declared_counts(template)
@@ -948,20 +949,19 @@ def generate_hat_skeleton(template: bytes,
     leaf_prefix = parsed["nodes"][0][:24]
     leaf_tail = parsed["nodes"][0][32:]
 
-    # Header with regenerated counts: polygons, T(polygons), records.
-    bisection = hat_bisection_count(n)
-    if bisection is None:
+    triples = triangles if triangles is not None else nearest_sample_triangles(samples)
+    polygons = len(triples)
+    if polygons < 3:
         return None
+    # Header counts are independent: real HATs have ~1.8 leaves per record,
+    # so polygon count need not equal the sample-table length.
+    bisection = hat_bisection_count(polygons)
     header = bytearray(body[:48])
-    struct.pack_into("<3I", header, 36, n, bisection, n)
+    struct.pack_into("<3I", header, 36, polygons, bisection, n)
 
     records = bytearray()
     for x, height, z in samples:
         records.extend(struct.pack("<fIff", x, polygon_field, height, z))
-
-    triples = triangles or nearest_sample_triangles(samples)
-    if len(triples) != n:
-        return None
 
     def node(index: int) -> bytes:
         a, b, c = triples[index]
@@ -988,8 +988,197 @@ def generate_hat_skeleton(template: bytes,
         return (struct.pack("<IIb", 0, 0, 0) + b"\x00"
                 + build(indices[:mid]) + build(indices[mid:]))
 
-    stream = build(list(range(n)))
+    stream = build(list(range(polygons)))
     return prefix + bytes(header) + bytes(records) + stream
+
+
+def hat_samples_from_aiw(data: str | Path, subdivisions: int = 4,
+                         height_offset: float = 0.0
+                         ) -> list[tuple[float, float, float]]:
+    """Turn AIW waypoints into ``(x, height, z)`` HAT samples.
+
+    Waypoints are densified by linear interpolation along consecutive pairs so
+    the resulting triangle scale is closer to a real HAT record table (raw
+    waypoints are ~10 m apart; real HAT leaves have median edges of 1-2 m).
+    AIW ``wp_pos.y`` is a terrain-aligned elevation but its origin differs per
+    track; pass ``height_offset`` (or use ``generate_hat_from_aiw``'s fitting)
+    to align it with a reference HAT.
+    """
+    import simbin_text_tool
+
+    text = (Path(data).read_bytes().decode("latin-1")
+            if isinstance(data, Path) else str(data))
+    aiw = simbin_text_tool.parse_aiw(text)
+    points = [w.pos for w in aiw.waypoints
+              if w.pos and all(math.isfinite(v) for v in w.pos)]
+    dedup: list[tuple[float, float, float]] = []
+    seen = set()
+    for point in points:
+        key = (round(point[0], 3), round(point[2], 3))
+        if key not in seen:
+            seen.add(key)
+            dedup.append(point)
+    if len(dedup) < 3:
+        return []
+    steps = max(1, int(subdivisions))
+    samples: list[tuple[float, float, float]] = []
+    for i, point in enumerate(dedup[:-1]):
+        nxt = dedup[i + 1]
+        samples.append((point[0], point[1] + height_offset, point[2]))
+        for step in range(1, steps):
+            t = step / steps
+            samples.append((point[0] + (nxt[0] - point[0]) * t,
+                            point[1] + (nxt[1] - point[1]) * t + height_offset,
+                            point[2] + (nxt[2] - point[2]) * t))
+    last = dedup[-1]
+    samples.append((last[0], last[1] + height_offset, last[2]))
+    return samples
+
+
+def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
+                           neighbors: int = 6, edge_ratio: float = 2.0,
+                           max_triangles: int = 20000
+                           ) -> list[tuple[int, int, int]]:
+    """Greedy local triangulation favouring shared edges between neighbours.
+
+    For each sample, candidate triangles use two of its k nearest samples when
+    the third edge is also short. Unlike picking one minimum-perimeter triangle
+    per sample, this lets neighbouring samples choose overlapping triangles,
+    so the leaf set has substantial edge adjacency (real HATs share 68-83% of
+    their edges). Deterministic, with an even-spaced cap for large corpora.
+    """
+    count = len(samples)
+    if count < 3:
+        return []
+    k = max(2, min(neighbors, count - 1))
+    nearest = []
+    for i, (x, _, z) in enumerate(samples):
+        nearest.append(sorted((math.dist((x, z), (samples[j][0], samples[j][2])), j)
+                              for j in range(count) if j != i)[:k])
+    found: set[tuple[int, int, int]] = set()
+    for i, candidates in enumerate(nearest):
+        limit = candidates[-1][0] * edge_ratio
+        for a in range(len(candidates)):
+            for b in range(a + 1, len(candidates)):
+                j, m = candidates[a][1], candidates[b][1]
+                if math.dist((samples[j][0], samples[j][2]),
+                             (samples[m][0], samples[m][2])) > limit:
+                    continue
+                found.add(tuple(sorted((i, j, m))))
+    cap = max(3, int(max_triangles))
+    if len(found) <= cap:
+        return [tuple(t) for t in sorted(found)]
+    # Even-spaced subsampling breaks the shared edges between neighbouring
+    # triangles. Cap per anchor instead so local adjacency survives while the
+    # selected triangles still span the whole sample sequence.
+    import collections
+
+    buckets = collections.defaultdict(list)
+    for triple in sorted(found):
+        buckets[min(triple)].append(triple)
+    per_anchor = max(1, cap // max(1, len(buckets)))
+    triples = []
+    for anchor in sorted(buckets):
+        triples.extend(buckets[anchor][:per_anchor])
+        if len(triples) >= cap:
+            break
+    selected = set(triples)
+    for triple in sorted(found):
+        if len(triples) >= cap:
+            break
+        if triple not in selected:
+            selected.add(triple)
+            triples.append(triple)
+    return triples[:cap]
+
+
+def generate_hat_from_aiw(template: bytes, aiw: str | Path,
+                          subdivisions: int = 4, neighbors: int = 6,
+                          edge_ratio: float = 2.0,
+                          height_offset: float | None = None,
+                          max_triangles: int = 20000) -> bytes | None:
+    """Generate a structurally valid HAT from a target track's AIW waypoints.
+
+    Heights come from AIW terrain elevations, aligned to the template HAT's
+    record heights when ``height_offset`` is omitted (median nearest-record
+    delta over a bounded waypoint sample). Triangle positions use the
+    adjacency-oriented local triangulation; cached leaf heights remain the
+    pairwise endpoint averages verified on real leaves.
+    """
+    from statistics import median
+
+    if height_offset is None:
+        counts = hat_declared_counts(template)
+        if counts is None:
+            return None
+        body = template[template.find(b"generated\0") + 10:]
+        records = [(struct.unpack_from("<f", body, 48 + 16 * i)[0],
+                    struct.unpack_from("<f", body, 48 + 16 * i + 8)[0],
+                    struct.unpack_from("<f", body, 48 + 16 * i + 12)[0])
+                   for i in range(counts[2])]
+        waypoints = hat_samples_from_aiw(aiw, subdivisions=1)
+        step = max(1, len(waypoints) // 200)
+        deltas = []
+        for point in waypoints[::step]:
+            _distance, height = min(
+                (math.dist((point[0], point[2]), (r[0], r[2])), r[1])
+                for r in records)
+            deltas.append(point[1] - height)
+        height_offset = median(deltas) if deltas else 0.0
+    samples = hat_samples_from_aiw(aiw, subdivisions=subdivisions,
+                                   height_offset=height_offset)
+    triangles = hat_adjacent_triangles(samples, neighbors=neighbors,
+                                       edge_ratio=edge_ratio,
+                                       max_triangles=max_triangles)
+    return generate_hat_skeleton(template, samples, triangles=triangles)
+
+
+def hat_triangle_stats(payload: bytes) -> dict | None:
+    """Comparable distribution/depth/adjacency metrics for a decodable HAT."""
+    import collections
+    import statistics
+
+    parsed = parse_hat_node_stream(payload)
+    if parsed is None:
+        return None
+    triples = hat_leaf_record_indices(parsed)
+    body = payload[payload.find(b"generated\0") + 10:]
+    positions = [(struct.unpack_from("<f", body, 48 + 16 * i)[0],
+                  struct.unpack_from("<f", body, 48 + 16 * i + 12)[0])
+                 for i in range(parsed["counts"][2])]
+    edges: collections.Counter = collections.Counter()
+    perimeters = []
+    for a, b, c in triples:
+        for edge in ((min(a, b), max(a, b)), (min(b, c), max(b, c)),
+                     (min(c, a), max(c, a))):
+            edges[edge] += 1
+        points = [positions[i] for i in (a, b, c)]
+        perimeters.append(sum(math.dist(points[i], points[(i + 1) % 3])
+                              for i in range(3)))
+
+    def depths(tree, depth=0):
+        if tree[0] == "leaf":
+            return [depth]
+        result = [depth]
+        for child in tree[5]:
+            result.extend(depths(child, depth + 1))
+        return result
+
+    levels = depths(parsed["tree"])
+    ordered = sorted(perimeters)
+
+    def percentile(fraction):
+        return round(ordered[min(len(ordered) - 1,
+                                 int(len(ordered) * fraction))], 2)
+
+    return {"leaves": len(triples), "records": len(positions),
+            "edges": len(edges),
+            "shared_edge_fraction": round(
+                sum(1 for value in edges.values() if value > 1) / len(edges), 3)
+            if edges else 0.0,
+            "depth_median": statistics.median(levels), "depth_max": max(levels),
+            "perimeter_p10": percentile(0.1), "perimeter_p50": percentile(0.5),
+            "perimeter_p90": percentile(0.9)}
 
 
 def hat_leaf_record_indices(result: dict) -> list[tuple[int, int, int]]:
@@ -2459,6 +2648,36 @@ def main(argv=None):
         print(json.dumps(report, indent=2))
         return 0
     p.set_defaults(func=_hat_transfer_cmd)
+    p = sub.add_parser("hat-generate-from-aiw",
+                       help="generate a structurally valid HAT from AIW terrain")
+    p.add_argument("template", help="reference gzip .hat supplying the layout")
+    p.add_argument("aiw", help="track AIW with wp_pos waypoints")
+    p.add_argument("dst", help="output gzip .hat path")
+    p.add_argument("--subdivisions", type=int, default=4)
+    p.add_argument("--neighbors", type=int, default=6)
+    p.add_argument("--edge-ratio", type=float, default=2.0)
+    p.add_argument("--height-offset", type=float,
+                   help="AIW.y offset (default: fit against template heights)")
+    p.add_argument("--max-triangles", type=int, default=20000)
+    def _hat_generate_cmd(a):
+        import gzip
+        template = hat_decompress(a.template)
+        if template is None:
+            print("template must be a gzip HAT file")
+            return 1
+        payload = generate_hat_from_aiw(
+            template[0], Path(a.aiw), subdivisions=a.subdivisions,
+            neighbors=a.neighbors, edge_ratio=a.edge_ratio,
+            height_offset=a.height_offset, max_triangles=a.max_triangles)
+        if payload is None:
+            print("HAT generation failed")
+            return 1
+        problems = validate_hat(payload)
+        Path(a.dst).write_bytes(gzip.compress(payload))
+        print(json.dumps({"stats": hat_triangle_stats(payload),
+                          "problems": problems}, indent=2))
+        return 1 if problems else 0
+    p.set_defaults(func=_hat_generate_cmd)
     p = sub.add_parser("hat-match",
                        help="compare two HAT record tables by (x,z) position")
     p.add_argument("src")

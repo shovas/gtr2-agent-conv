@@ -2931,3 +2931,49 @@ strict header requirements keep wrong JCA keys from producing false
 positives). A targeted re-conversion of both tracks then produced 2/2 valid
 items with 0 failures. The full refreshed manifest is being regenerated under
 the new pipeline fingerprint.
+
+## HAT generator v2 from AIW terrain (2026-11-28)
+
+Producer/consumer evidence for using AIW waypoints as HAT terrain samples:
+
+- On three matched GTR2 pairs (`3ANDERSTORP`, `3Brno`, `3Barcelona`), the median
+  distance from an AIW waypoint to the nearest HAT record in `(x,z)` is 3.6,
+  6.8 and 4.8 m respectively (p90 7.1, 9.5, 6.1 m) — waypoints lie inside the
+  HAT sample field, not in an unrelated coordinate space.
+- AIW `wp_pos.y` correlates with the height of that nearest record (Pearson
+  r = 0.97, 0.93, 0.63), but with a different constant offset per track
+  (median `AIW.y - HAT.h` = -0.76, +23.70, +5.73 m). Heights are usable after
+  fitting a per-track offset.
+
+Implemented in `media_tool.py`:
+
+- `hat_samples_from_aiw()` parses `wp_pos`, deduplicates by `(x,z)` and linearly
+  densifies consecutive waypoints (default 4x) so triangle edges approach the
+  1-2 m scale of real leaves.
+- `hat_adjacent_triangles()` builds triangles from pairs of the 6 nearest
+  samples when the third edge is short (ratio 2.0), deduplicates and caps by
+  anchor with a remainder fill — even-spaced subsampling was measured to drop
+  shared-edge fraction from 0.656 to 0.202, so it was rejected.
+- `generate_hat_from_aiw()` optionally fits the height offset against the
+  template's record table (bounded to 200 waypoints), then calls
+  `generate_hat_skeleton()`. The skeleton generator now supports polygon and
+  record counts that differ, as real HATs have ~1.8 leaves per record.
+- `hat_triangle_stats()` and `hat-generate-from-aiw` expose the comparison
+  metrics and a CLI path.
+
+Measured comparison (generated at default settings vs real, same tracks):
+
+| Track | shared edges (gen/real) | depth median | perimeter p50 | perimeter p90 | leaves / records |
+|---|---|---|---|---|---|
+| 3ANDERSTORP | 0.732 / 0.802 | 13 / 14 | 7.77 / 8.51 | 10.65 / 43.84 | 20,000 / 4,453 vs 48,427 / 27,357 |
+| 3Brno | 0.741 / 0.832 | 13 / 15 | 7.88 / 11.72 | 12.82 / 42.24 | 20,000 / 5,213 vs 70,987 / 40,189 |
+| 3Barcelona | 0.716 / 0.683 | 13 / 14 | 7.87 / 11.16 | 10.76 / 35.73 | 20,000 / 4,897 vs 30,385 / 21,645 |
+
+All three generated HATs pass `validate_hat()` (framing, counts, GMT-style leaf
+adjacency) and serialize byte-exactly. Interpretation: the generator is
+**structurally valid and distributionally plausible in median perimeter, depth
+and adjacency**, but not semantically equivalent. It samples only the racing
+line (no lateral/off-track terrain), caps leaves at 20,000 and lacks the
+long-triangle tail (p90 ~11-13 m vs ~36-44 m real). The midpoint cache remains
+a strong hypothesis implemented as endpoint averages, not an exact decoder.
+No in-game acceptance claim is made.

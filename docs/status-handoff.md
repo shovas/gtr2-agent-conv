@@ -39,6 +39,13 @@ authoritative verified state read `knowledge/SUMMARY.md`; for history read
   colour-mapped TGA plaintexts, fixing the two invalid tracks in the first full
   pass (CrownePlazaRaceway `MARSHAL1.BMP`, Sturup `stretlight.tga`). Both now
   convert with 0 failures; regression test added.
+- **HAT generator v2:** AIW waypoints are 3.6-6.8 m (median) from HAT records
+  in `(x,z)` and their Y correlates with record height (r 0.63-0.97) up to a
+  per-track offset. Added `hat-generate-from-aiw` with densified AIW samples,
+  shared-edge triangulation and fitted heights; three matched GTR2 tracks
+  validate clean with median perimeter/depth/adjacency close to real HATs.
+  Racing-line-only sampling and a missing long-triangle tail remain; no
+  semantic or in-game equivalence is claimed.
 - All findings recorded newest-first in `CHANGES.md` and
   `docs/open-issues-research.md`.
 
@@ -49,9 +56,11 @@ authoritative verified state read `knowledge/SUMMARY.md`; for history read
    unused stages — confirm on the full 100-item corpus before changing the
    converter. `metal.dds` has multiple distinct payloads in GTR2 archives and
    is correctly left unresolved unless unique contextual evidence appears.
-2. **HAT generator v2** using midpoint averages + AIW terrain; compare
-   distributions, depth and adjacency. Treat midpoint interpretation as a
-   strong hypothesis, not an exact decoder.
+2. **HAT semantic fidelity**: v2 (`hat-generate-from-aiw`) is implemented and
+   distributionally plausible but samples only the racing line and lacks the
+   long-triangle tail; extending terrain coverage needs lateral height data
+   not present in AIW. Midpoint caches remain endpoint averages (strong
+   hypothesis, not an exact decoder).
 3. **Runtime acceptance** only when a native-Windows or Vulkan-capable Wine
    host is available. Do not claim in-game geometry acceptance from offline
    validation or dedicated-server runs.
