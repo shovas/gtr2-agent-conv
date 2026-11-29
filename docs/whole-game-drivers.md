@@ -39,6 +39,33 @@ needs format-specific work, not just a template change.
 - **Dashboard:** `conversion_status.py --whole-game DIR` detects all three
   manifest names and aggregates their coverage.
 
+## Batch-converter parallelism plan (not implemented, 2026-11-29)
+
+`batch_convert.py` currently converts members sequentially per family → root →
+member (`batch_convert:178-229`). `convert_member()` (`:80-175`) is effectively
+pure apart from a `reasons` counter dict, and the module has no mutable global
+state, so worker tasks are feasible. Scale measured by file counts only (no
+archive decompression): GSC roots hold 764 archives / ~31.8 GB, Race07 has
+66,186 loose `.gmt` files / ~3.7 GB, GTR1 430 archives / 0.6 GB, MTS 571
+archives / 1.1 GB, VRL 61 archives / 0.2 GB. Materialising all member bytes in
+the parent would be unsafe, so tasks must stay archive-granular.
+
+Plan:
+1. Split collection from execution: build task descriptors
+   `(kind, source_path, entry_name_or_index, destination)` preserving the
+   current family/root order and per-family `--limit` semantics.
+2. Worker reads its own archive/loose file and converts a bounded chunk of
+   entries with a local `reasons` dict; the parent writes outputs in task order
+   and merges `reasons`, so reports and collision "last write wins" behaviour
+   stay deterministic.
+3. Group by archive so a worker decompresses each archive once; loose RaceGMT
+   files become single-file tasks.
+4. Add `--jobs N` (1 = current serial behaviour) bounded by physical cores and
+   free memory (~2.5 GB per worker, as in `run_tests.py` and `ac2gtr2`).
+5. Verify `--jobs 1` vs `--jobs N` on a bounded `--limit` sample: identical
+   report counters and byte-identical output trees. Only then consider a full
+   run, after the test ladder passes.
+
 ## Adding another game
 
 1. Identify the location discovery rule (SCN/TRK presence, layout nesting) and
