@@ -53,6 +53,38 @@ class Race07PipelineTest(unittest.TestCase):
             names = {e.name for e in mas_tool.read_archive(dst / "TinyTrack.gtr")[1]}
             self.assertEqual(names, {"mesh.gmt", "surface.dds"})
 
+    def test_encrypted_gmt_texture_refs_are_collected(self):
+        """JCA-wrapped GMTs must be decrypted before material-ref collection."""
+        import gmt_format
+        import jca_crypt
+        template = pipeline._find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        refs = [s for m in gmt_format.parse_gmt('x.gmt', data=template).materials
+                for s in m.strings
+                if s.upper().endswith(('.DDS', '.TGA'))]
+        if not refs:
+            self.skipTest("no image material reference in template")
+        ref = refs[0]
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            src = Path(td) / "source" / "TinyEncrypted"
+            (src / "Models").mkdir(parents=True)
+            (src / "Models" / "mesh.gmt").write_bytes(
+                jca_crypt.encrypt_bytes(template))
+            shared = Path(td) / "Shared"
+            shared.mkdir()
+            (shared / (ref[:-4] + '.dds')).write_bytes(_dds_header())
+            (src / "TinyEncrypted.trk").write_bytes(
+                b"CUBEASF\r\n\r\nSearchPath=GAMEDATA\\Shared\r\n")
+            dst = Path(td) / "converted"
+            report = pipeline.convert_track(src, dst, template=template,
+                                            target_index=False)
+            self.assertEqual(report["unresolved_refs"], [], report)
+            names = {e.name.lower() for e in
+                     mas_tool.read_archive(dst / "TinyEncrypted.gtr")[1]}
+            self.assertIn((ref[:-4] + '.dds').lower(), names)
+            self.assertTrue(pipeline.validate_output(dst)["ok"])
+
     def test_extension_insensitive_texture_reference(self):
         """A `.tga` material ref ships and resolves as a same-stem `.dds`."""
         import gmt_format

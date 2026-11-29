@@ -48,6 +48,23 @@ ships no `.tyr`, so its tire radius cannot be recovered locally. These warnings
 are therefore advisory template/content gaps, not conversion defects; no code
 change is justified.
 
+## JCA-encrypted GMT texture refs were invisible to the converter (2026-11-29)
+
+An end-to-end stem audit of 67 converted Race07 tracks found 386 distinct
+material image references with no same-stem archive member. Root cause: the
+track converter parsed source GMTs **before** decrypting them. `parse_gmt()`
+silently returns zero materials on JCA-wrapped bytes, so `_collect_texture_refs()`
+never saw their texture strings, while `add_file()` later stored the decrypted
+GMT with those strings intact. Example: Brno's `AD_STRUCTURE_00.gmt` has 0
+materials when parsed raw but 2 materials / 12 strings after decryption,
+including `BANNER_REGULAR_METAL`. Fixed by decrypting the file bytes at read time
+before the magic check, parsing and reference collection. A quick regression
+converts a JCA-wrapped synthetic GMT and verifies the referenced texture is
+copied into the output archive. Targeted re-runs: Brno now resolves the added
+references (only genuinely absent `banner.dds` remains unresolved); Chayka 1,
+Okayama_2010 2 and Karlskoga_10 25 unresolved refs are unchanged. A full
+100-item refresh is running to apply the fix to all outputs.
+
 ## HAT v2 auto height alignment sign error (2026-11-29)
 
 A metamorphic probe found that `generate_hat_from_aiw()` double-counted uniform

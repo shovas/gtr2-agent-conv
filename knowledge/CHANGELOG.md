@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: found that JCA-encrypted standard GMTs were parsed before decryption, so their material texture refs were silently skipped (386 distinct refs had no same-stem member in converted tracks). Fixed by decrypting source GMT bytes before parsing/collection; quick regression added, normal tier 341/341. Targeted re-runs resolve the new refs; full refresh in progress. Recorded in `CHANGES.md`, `docs/open-issues-research.md`, `CAPABILITIES.md`.
+
 - 2026-11-29: added per-run deltas to `race07_whole_game.py`'s report (`run_deltas` map plus `summary.run_delta` counts), distinguishing new items from regressions on previously reported items. `conversion_status.py --whole-game` now displays the last delta counts. Quick, unit and end-to-end injected-regression checks pass, normal tier 340/340. A bounded `--no-resume` test had replaced the accumulated 100-item manifest/report; a full refresh restored 100/100 entries (3,212.7 s, 0 invalid/errors) and a resume-only bounded run left all 100 results intact with an empty delta. No output trees were affected.
 
 - 2026-11-29: found and fixed a sign error in HAT v2 auto height alignment (a +10 m AIW shift previously produced +20 m). Negating the fitted median delta makes output invariant to uniform elevation shifts and closer to the template height scale; metamorphic regressions added to `tests/test_media_tool.py`. Restamped all four whole-game manifest versions in place; dry-runs skip 100/16/10/11. Recorded in `CHANGES.md` and `docs/open-issues-research.md`; normal tier 338/338.

@@ -102,7 +102,11 @@ def convert_track(source: str | Path, target: str | Path,
     for path in sorted(src.rglob("*")):
         if not path.is_file():
             continue
-        data = path.read_bytes()
+        # Race07 wraps most standard GMTs in JCA. Parse/collect from the
+        # plaintext: parse_gmt() silently returns zero materials on encrypted
+        # bytes, so doing this after add_file() left their texture references
+        # unresolved in the converted archive.
+        data = _decrypt_jca(path.read_bytes())
         if path.suffix.lower() == ".gmt":
             if data[:8] == race_gmt.MAGIC:
                 converted = race_gmt.to_gtr2_gmt(data, template)
