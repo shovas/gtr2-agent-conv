@@ -153,7 +153,11 @@ CSP mesh/shader rules, coincident-face repair and CLI/dist packaging.
 1. **Material/shader adapter (highest value):** our converters add missing GTR2
    keys but never remap rF1/GSCE custom shaders or stage slices; this is the
    most plausible remaining gap for in-game acceptance. Reimplement the
-   *facts* independently (GPLv3).
+   *facts* independently (GPLv3). Measured targets: 56 stock GTR2 shader labels;
+   seeded 10-archive samples found 38 non-stock rF1 strings (`L0SPECULARMAPT0`),
+   34 GTL (`L1DIFFUSET0T1XT2`) and 942 GSC across 9 labels, dominated by
+   `L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0` (636) — full table in
+   `docs/open-issues-research.md`.
 2. **Runtime-safety validator:** add checks for degenerate/needle triangles,
    >200 m off-road HAT geometry, pitspots ≤60, non-empty grid/teleport, and
    32/31-char path/Instance limits before claiming acceptance.

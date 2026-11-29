@@ -106,6 +106,27 @@ candidate at all, 63 are ambiguous by exact name and by stem, and 14 have no
 exact match but an ambiguous stem; **zero** have a unique exact or stem payload.
 No further automatic texture resolution is safe without new contextual evidence.
 
+## Converted material shaders absent from stock GTR2 (2026-11-29)
+
+Built the stock GTR2 shader inventory by scanning all 623 GTR2 archives and
+collecting `L0/L1/L2*` material strings from parsed GMTs: **56 distinct labels**.
+A seeded sample of 10 converted archives per whole-game output (seed 7) then
+counted shader strings not present in that inventory:
+
+| Output | Shader strings sampled | Non-stock | Distinct labels | Top mismatch |
+|---|---|---|---|---|
+| rF1 | 1,272 | 38 | 1 | `L0SPECULARMAPT0` (38) — ac2gtr2 maps it to `L0SPECULART0` |
+| GTL | 6,516 | 34 | 1 | `L1DIFFUSET0T1XT2` (34) — not in ac2gtr2's map, needs stage analysis |
+| GSC | 17,582 | 942 | 9 | `L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0` (636) → ac2gtr2 maps to `L2BUMPCMAPSPECMAPADDALPHAREFLECTT0` |
+
+Other GSC mismatches include `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (106),
+`L1T0MULT1LERPT2T3ALPHACUSTOM` (81), `L2CMAPADDT0` (50),
+`L2BUMPCMAPADDALPHAREFLECTT0` (29) and `L2CMAPSPECADDT0` (28). These are
+sampled counts, not exhaustive, and the stock inventory is derived from
+material strings rather than a `GFX.GTR` file (none is present in our GTR2
+corpus). They give a prioritized, evidence-backed target list for an
+independently-written shader adapter; see `knowledge/topics/ac2gtr2.md`.
+
 ## HAT v2 auto height alignment sign error (2026-11-29)
 
 A metamorphic probe found that `generate_hat_from_aiw()` double-counted uniform

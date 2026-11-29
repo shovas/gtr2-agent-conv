@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Measured shader-mismatch targets for adapter
+- Built the stock GTR2 shader inventory from all 623 GTR2 archives (56 distinct `L0/L1/L2*` labels) and sampled 10 converted archives per whole-game output: 38 non-stock rF1 strings (`L0SPECULARMAPT0`), 34 GTL (`L1DIFFUSET0T1XT2`) and 942 GSC across 9 labels (dominated by `L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0`, 636). Recorded as sampled evidence and a prioritized target list for an independently-written shader adapter; no code changed.
+
 ## 2026-11-29 - Quick-tier metamorphic HAT positional tests
 - Added `tests/test_hat_metamorphic.py` (registered in QUICK) with three invariants on synthetic AIW circuits: x/z translation shifts HAT samples without changing heights or leaf triples; uniform x/z scaling scales positions while preserving topology; uniform height shift is invariant under auto height fitting. Compile and tier listing pass (quick 28 modules, normal 50, full 67). Test execution deferred until the currently running Race07 refresh finishes, per the test-before-refresh policy.
 

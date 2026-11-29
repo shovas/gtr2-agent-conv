@@ -279,7 +279,9 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
    `gtl_whole_game.py` converts and validates 11/11 locations.
 10. Evaluate an independently-written material/shader adapter using the deep-dive
    `../ac2gtr2` facts (prefix map, `GFX.GTR` stage requirements) — reference
-   only, GPLv3, no code copied; see `knowledge/topics/ac2gtr2.md`.
+   only, GPLv3, no code copied. Measured targets: 56 stock labels vs 38 non-stock
+   rF1, 34 GTL and 942 GSC strings in seeded samples; see
+   `knowledge/topics/ac2gtr2.md` and `docs/open-issues-research.md`.
 11. Corpus-backed GTR2-target fixes from the ac2gtr2 cross-check: clamp
    `garagespots` to ≤3 (8 converted Race07 AIWs carry 6–40) and consider
    shortening `Instance=` names >31 (127 converted TRK names, max 48). Treat

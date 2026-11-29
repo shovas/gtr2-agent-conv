@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: measured material-shader adapter targets read-only: 56 stock GTR2 shader labels from 623 archives; seeded 10-archive samples of converted outputs found 38 non-stock rF1 strings (`L0SPECULARMAPT0`), 34 GTL (`L1DIFFUSET0T1XT2`) and 942 GSC across 9 labels (top 636). Added tables to `docs/open-issues-research.md`, `knowledge/topics/ac2gtr2.md`, `docs/status-handoff.md`, `CHANGES.md`. No code changed.
+
 - 2026-11-29: added quick-tier metamorphic HAT positional tests (`tests/test_hat_metamorphic.py`): x/z translation, uniform scaling and height-shift invariance with auto fitting. Registered in QUICK; compile and tier listing pass. Execution deferred until the in-flight Race07 refresh completes, per the test-before-refresh policy.
 
 - 2026-11-29: verified the sharded test runner: quick 186/186, normal 344/344, full 906/906 (0 failures, 1 skipped) in 1,081.9 s vs 2,705.2 s pre-sharding (~2.5× faster). No assertions weakened; per-module timings confirm `test_corpus_deep2` was the critical path. Updated `docs/testing-protocol.md`, `docs/status-handoff.md`, `CHANGES.md`.
