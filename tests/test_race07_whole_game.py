@@ -177,6 +177,44 @@ class ParallelDriverTest(unittest.TestCase):
         self.assertNotIn("car:Alpha", [k for k, d in deltas.items()
                                        if d.get("new_item")])
 
+    def test_bounded_rerun_flags_injected_regression(self):
+        calls = []
+
+        def fake_car(src, out, asset_index=None):
+            out.mkdir(parents=True, exist_ok=True)
+            refs = ["same.dds"]
+            if len(calls) >= 1:
+                refs.append("new.dds")
+            calls.append(src.name)
+            return {"meshes": 1, "unresolved_refs": refs}
+
+        def fake_valid(out):
+            return {"ok": True, "gmt_count": 1}
+
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            root = Path(td) / "GameData"
+            folder = root / "Teams" / "Alpha"
+            folder.mkdir(parents=True)
+            (folder / "Alpha.car").write_text("fake")
+            (root.parent / "GTR2Steam" / "GameData").mkdir(parents=True)
+            out = Path(td) / "out"
+            with patch.object(driver.cars, "convert_car", fake_car), \
+                    patch.object(driver.cars, "validate_output", fake_valid):
+                first = driver.convert_game(root, out, kinds=("car",),
+                                            only=("Alpha",))
+                self.assertEqual(first["run_delta"]["items_with_new_problems"], 0)
+                # A changed source stamp forces reconversion while the prior
+                # report remains available for comparison.
+                (folder / "extra.txt").write_text("changed")
+                second = driver.convert_game(root, out, kinds=("car",),
+                                             only=("Alpha",))
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(second["run_delta"]["items_with_new_problems"], 1)
+            self.assertEqual(second["run_delta"]["new_unresolved_refs"], 1)
+            report = json.loads((out / driver._REPORT).read_text())
+            self.assertEqual(report["run_deltas"]["car:Alpha"]
+                             ["unresolved_refs"], ["new.dds"])
+
     def test_convert_one_reuses_inherited_indexes(self):
         # A forked worker must not rebuild the parent's multi-GB archive index.
         with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:

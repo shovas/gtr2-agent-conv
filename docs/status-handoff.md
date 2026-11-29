@@ -145,7 +145,7 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   (1,543.7 s; 55 archives, 13 TRK, 26 adaptations, 195 TDF vars); resume skips
   all 10 after shared `.mas` discovery was generalized to sibling folders.
 - Tests: media-tool module 90/90 (full-only file, run directly), normal tier
-  337/337, quick tier 182/182. `pre_push_check.py` PASS. Full tier was **not**
+  340/340, quick tier 182/182. `pre_push_check.py` PASS. Full tier was **not**
   run (requires explicit user request).
 
 ## What worked
