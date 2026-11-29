@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-28 19:24:15 -0500 - Scratch data relocated to new TMPDIR
+- All scratch data moved from `/tmp/opencode` to `$TMPDIR/opencode` (`~/tmp/opencode` here: 9,235 entries, ~6.9 GB, verified identical before deleting the source); eight loose RE artifacts moved to `legacy-tmp-root/` under the new location. `/tmp/opencode` remains as a compatibility symlink so existing tooling and tests keep working. `/tmp` usage dropped from 95% to 8%. No repo code changed; see `docs/status-handoff.md` for a resumable status snapshot.
+
 ## 2026-11-28 17:34:20 -0500 - Verified whole-game refresh
 - A single-version refresh of all 24 converted Race07 items (11 tracks, 13 cars) finished with 0 invalid items, 0 physics warnings and 10,772 meshes / 4,935 textures / 1,403 materials / 175 RaceGMT meshes. All remaining unresolved references are 24 genuinely absent or ambiguous shared track textures; no car mesh dependencies remain. This is offline structural validation only.
 
