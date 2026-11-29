@@ -179,6 +179,12 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   refs (down from 99); `_coverage()` was corrected to count `resolved_stem` and
   the manifest version/coverage were recomputed in place from unchanged
   reports, so no second reconversion was needed.
+- **Per-run deltas (2026-11-29):** the report now records newly added validation
+  errors, unresolved refs, failed meshes and physics warnings per converted
+  item, separated from first-seen items. A bounded `--no-resume` check reset the
+  accumulated manifest/report; a full refresh restored 100/100 entries in
+  3,212.7 s, and a resume-only `--only Chayka` run kept all 100 results with an
+  empty delta. Dashboard prints the last delta counts.
 - All findings recorded newest-first in `CHANGES.md` and
   `docs/open-issues-research.md`.
 
