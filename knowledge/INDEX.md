@@ -15,6 +15,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 | GMT vertex `f0` | per-mesh marker, halfword pair, mod-256, material family | rF1/GTR2 mesh conversion, preserving markers | [topics/gmt-f0.md](topics/gmt-f0.md) |
 | rF1 → GTR2 conversion | SCN→TRK, AIW rules, TDF vars, whole-tree, commonmaps, templates | Converting rFactor tracks | [topics/conversion-rf1.md](topics/conversion-rf1.md) |
 | rF1 whole-game driver | `rf1_whole_game.py`, manifest/resume, 16 locations, validation | Converting all vanilla rFactor locations | `rf1_whole_game.py`, `CAPABILITIES.md` |
+| GTL whole-game driver | `gtl_whole_game.py`, manifest/resume, 11 locations, template adaptation | Converting all GT Legends locations | `gtl_whole_game.py`, `CAPABILITIES.md` |
 | Vehicle physics conversion | `.hdv` → `.hdc`, shared keys, ANI bindings | Converting car configs/animations | [topics/vehicles.md](topics/vehicles.md) |
 | Runtime under Wine | VIDEOMODE crash, Xvfb, mfc100, D3DX, DXVK, dedicated server, UI automation | Any runtime validation or game-acceptance work | [topics/runtime-wine.md](topics/runtime-wine.md) |
 | External Linux rig notes | `tiw-agent-linux-folder`, GE-Proton prefix builder, CCGEP args, DI8 FFB protocol, shared `specialfx.tec` | Reusing external runtime observations; checking for game RE content | [topics/external-linux-runtime-notes.md](topics/external-linux-runtime-notes.md) |

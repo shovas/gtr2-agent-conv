@@ -384,6 +384,9 @@ Lower-level, technical capability inventory. Status reflects evidence in code/te
 
 ## Conversion pipeline
 
+### GTL whole-game driver
+- **Status**: `gtl_whole_game.py` discovers 11 GTL location trees (excluding `shared`), converts each via `gtl_to_gtr2.convert_tree()` with same-name GTR2 config templates or generic 3Anderstorp substitutes, and validates with `validate_gtr2_tree()`. A full run converted **11/11 locations** with 0 invalid/errors (30.8 s): 53 archives, 25 TRKs, 75 config adaptations and 153 files; resume skips all 11 unchanged items. Two self-caught bugs were fixed during development: source config basenames must stay the template keys, and the pipeline fingerprint must hash project modules, not the sibling corpus root. Structural/offline validation only. Normal-tier tests: `tests/test_gtl_whole_game.py`.
+
 ### rF1 whole-game driver
 - **Status**: `rf1_whole_game.py` discovers 16 rFactor vanilla location trees (including layout variants), converts each via `text_convert.convert_tree()` with semantic GMT relayout, shared `commonmaps.mas`, GTR2 config adaptation and TDF→GDB variables, then validates with `validate_gtr2_tree()`. A full run converted **16/16 locations** with 0 invalid/errors (111.0 s): 70 archives, 39 AIWs, 39 SCN→TRK rewrites, 78 template adaptations and 273 TDF variables; a manifest skips all 16 unchanged items on resume. Structural/offline validation only — no in-game acceptance. Normal-tier tests: `tests/test_rf1_whole_game.py`.
 

@@ -60,8 +60,11 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 - rF1 whole-game driver (`rf1_whole_game.py`): full vanilla run converted and
   validated 16/16 locations (111.0 s; 70 archives, 39 AIW, 39 TRK, 78
   adaptations, 273 TDF vars); resume dry-run skips all 16.
+- GTL whole-game driver (`gtl_whole_game.py`): full vanilla run converted and
+  validated 11/11 locations (30.8 s; 53 archives, 25 TRK, 75 adaptations);
+  resume dry-run skips all 11.
 - Tests: media-tool module 90/90 (full-only file, run directly), normal tier
-  330/330, quick tier 176/176. `pre_push_check.py` PASS. Full tier was **not**
+  333/333, quick tier 176/176. `pre_push_check.py` PASS. Full tier was **not**
   run (requires explicit user request).
 
 ## What worked
@@ -175,8 +178,8 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
    fields, adjacency and validator invariants; seeded rotating samples.
 8. Add per-run deltas to the cumulative `conversion-report.json` so bounded
    batches automatically highlight newly introduced failures.
-9. Reuse the new `rf1_whole_game.py` driver pattern for GTLSteam (25+ tracks)
-   via `gtl_to_gtr2.convert_tree()`, with its own manifest and validation.
+9. ~~Reuse the whole-game driver pattern for GTLSteam.~~ Resolved:
+   `gtl_whole_game.py` converts and validates 11/11 locations.
 10. Runtime acceptance on the external GE-Proton 11 + DXVK + native d3dx9 rig
    described in `docs/wine-runtime-guide.md` and `topics/external-linux-runtime-notes.md`
    if a host becomes available.

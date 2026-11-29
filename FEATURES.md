@@ -64,6 +64,17 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 **Commands**:
 - `python3 rf1_whole_game.py <RF1GameData> <output> [--only NAME] [--limit N] [--dry-run] [--no-resume] [--templates DIR]`
 
+## Convert a whole GT Legends game tree (partial)
+
+**What it does**: Converts every GTL location tree into a GTR2 tree in one resumable run. Layouts are rewritten, archives repacked as GTR2 `.gtr`, and GDB/AIW/ANI/CAR/RCD/HDC/AUD configs adapted from same-name GTR2 counterparts or 3Anderstorp substitutes. Each result is structurally validated and a manifest skips unchanged locations.
+
+**How to ask**:
+- "Convert all GT Legends tracks to `/tmp/gtl_gtr2` and report validation problems."
+- "Resume the GTL conversion but only refresh Monza."
+
+**Commands**:
+- `python3 gtl_whole_game.py <GTLGameData> <output> [--only NAME] [--limit N] [--dry-run] [--no-resume]`
+
 ## Convert a Race07 car tree to GTR2 (partial)
 
 **What it does**: Converts a Race07 car directory into GTR2 layout. It decrypts JCA-wrapped configs/textures, expands `.car` include stubs into standalone files, preserves the car's own physics and cockpit values while adding only missing GTR2 keys, packages meshes and textures into a `.gtr` archive, and wires that archive into the `.cas`. Shared driver meshes are recovered from the corpus when uniquely identifiable. In-game acceptance is not verified.

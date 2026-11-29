@@ -81,6 +81,7 @@ python3 run_tests.py --coverage       # optional line-coverage report
 - `media_tool.py` - media identification and semantic/lossless round-trip.
 - `text_convert.py` - SCN→TRK rewrite and tree-level rF1→GTR2 conversion (AIW + archives + copies).
 - `rf1_whole_game.py` - resumable whole-game rF1 location driver with manifest, validation and bounded runs.
+- `gtl_whole_game.py` - resumable whole-game GT Legends location driver with GTR2 template adaptation and validation.
 - `corpus_diff.py` - compare same-name files across two corpora (identical vs different counts).
 - `validate_conversion.py` - offline semantic validation of old→new GMT conversion (exact geometry + independent cross-check).
 - `validate_materials.py` - SimBin material-prefix diagnostic (`GRAS`/`GRVL`/`ROAD`).

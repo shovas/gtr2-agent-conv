@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: added `gtl_whole_game.py`, a resumable whole-game GT Legends driver. Full vanilla run: 11/11 locations converted and structurally validated in 30.8 s (53 archives, 25 TRKs, 75 config adaptations, 153 files); resume skips all 11. Fixed template-key mapping and an empty fingerprint caused by using the corpus root instead of the project directory. Recorded in `README.md`, `FEATURES.md`, `CAPABILITIES.md`, `CHANGES.md`, `tests/test_gtl_whole_game.py`; normal tier 333/333.
+
 - 2026-11-29: added `rf1_whole_game.py`, a resumable whole-game rFactor driver. Full vanilla run: 16/16 locations converted and structurally validated in 111.0 s (70 archives, 39 AIW, 39 SCN→TRK, 78 template adaptations, 273 TDF variables); resume skips all 16. Fixed two self-caught bugs (repo-vs-source template path and dry-run clobbering the report). Recorded in `README.md`, `FEATURES.md`, `CAPABILITIES.md`, `CHANGES.md`, `tests/test_rf1_whole_game.py`; normal tier 330/330.
 
 - 2026-11-29: verified differential physics preservation for all 33 converted Race07 cars (torque curves, gear pools, selected ratios all unchanged) using decrypted in-memory source mirrors; recorded in `docs/open-issues-research.md` and `CHANGES.md`. In-game physics acceptance remains untested.
