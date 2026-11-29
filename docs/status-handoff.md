@@ -115,9 +115,12 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 - HAT semantic fidelity: racing-line-only samples, leaf cap 20,000, no
   long-triangle tail (p90 11–13 m vs 36–44 m real); midpoint caches are a
   hypothesis implemented as endpoint averages, not an exact decoder.
-- 7 advisory physics warnings and 99 unresolved references are genuine source
-  data gaps, not crashes; overwriting template values with estimates was
-  judged unsafe without authoritative data.
+- 7 advisory physics warnings remain genuine source-data gaps, not crashes;
+  overwriting template values with estimates was judged unsafe without
+  authoritative data. Of the 99 previously unresolved texture references, 54
+  now resolve by stem to unique local/SearchPath payloads and 2 more to stock
+  target archives; the remaining 45 are ambiguous or absent (see
+  `docs/open-issues-research.md`).
 - Format fields: GMT `f0`, RaceGMT column 4, replay `small_b`, MTS 4.20
   geometry, HAT remaining leaf fields. See `docs/negative-results-index.md`.
 - Material/shader semantics, FXM semantic validation and published-spec
@@ -125,13 +128,12 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 
 ## Still open
 
-1. **Material/stage pruning:** confirm on the full 100-item corpus that
-   `stlit.tga`/`ptlit.tga` are active references absent from both corpora (not
-   dead stages); `metal.dds` has multiple distinct GTR2 payloads and stays
-   unresolved unless unique contextual evidence appears. No safe converter
-   change identified so far.
-2. **HAT semantic fidelity:** extend beyond the racing line; needs lateral
-   height data not present in AIW.
+1. **Material/stage pruning:** `stlit.tga`/`ptlit.tga` are resolved — the old
+   "absent from both corpora" claim was wrong (they ship as `.dds`); they are
+   active references, not dead stages. `metal.dds` still has multiple distinct
+   GTR2 payloads and stays unresolved unless unique contextual evidence appears.
+2. **HAT semantic fidelity:** extend beyond the racing line; needs off-line
+   terrain heights at 4–11× waypoint width, not present in AIW.
 3. **Runtime acceptance** on a native-Windows or Vulkan-capable Wine host.
 4. ~~Decide whether to push the two commits to `origin/master`.~~ Resolved:
    pushed 2026-11-29 (`35ebfdd..76838a0`).
@@ -152,9 +154,9 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
    tail needs distant sample positions rather than a different split depth.
 4. Run `vehicle_physics_checks.compare(source, converted)` across all 33 cars
    and classify systematic template-key gaps.
-5. Triage the 78 unresolved basenames at full-corpus scale (alternate
-   archives/casing); contextual `metal.dds` resolution only with unique
-   evidence.
+5. Triage the remaining 45 unresolved refs (26 in Karlskoga_10); source
+   archives were checked and contain none of them, so a different shared-texture
+   source is needed. Contextual `metal.dds` resolution only with unique evidence.
 6. Reuse the parent-owned / fork-inherited pool pattern in `batch_convert.py`
    or corpus-wide validators with the same jobs cap.
 7. Metamorphic HAT tests: perturb AIW heights/positions, assert midpoint
