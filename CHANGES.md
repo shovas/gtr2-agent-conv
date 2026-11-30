@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Push policy tightened
+- Commits remain automatic for verified, coherent changes; `git push` now requires an explicit user prompt every time. `pre_push_check.py` may still run locally at any time. Updated `AGENTS.md` (already consistent in `docs/format-findings.md`).
+
 ## 2026-11-29 - GTL shader remap verified at full scale
 - GTL refresh after the remap: 11/11 items, 0 invalid/errors (53.4 s), 0 GMTs retain `L1DIFFUSET0T1XT2` and 971 carry the stock label. Final seeded shader audit: rF1 0 non-stock strings, GTL 0, GSC 360 (down from 38/34/942 initially). Safety validator 0 errors. No refresh pending.
 
