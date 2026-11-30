@@ -267,6 +267,11 @@ map/multi keywords, no spaces, len<80.
   `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (486), `L2SPECULART0XT1` (7),
   `L2BUMPSPECMAPT0MULT1CUSTOM` (5), `L2BUMPSPECMAPT0CUSTOM` (1).
 - All four absent from GTR2 gfx.gtr defs; `L2BUMPSPECMAPT0` is defined.
+- Minor variants inspected (13 instances): `L2SPECULART0XT1` has stage2 slice
+  (2,2), base+AO textures, no exact L2 gfx def (L0/L1 exist, L2 has XT1T2/XT1XT2).
+  `L2BUMPSPECMAPT0MULT1CUSTOM` has stage2 (2,4) base/spec/bump/WHITE. `L2BUMPSPECMAPT0CUSTOM`
+  has stage2 (2,5) base/spec/bump/MATH/MATH. No safe exact rename without
+  stage-semantic evidence.
 - This is a narrower material-string view than the earlier "256 sampled
   non-stock shader strings" seeded refresh metric; methodology differs.
 
