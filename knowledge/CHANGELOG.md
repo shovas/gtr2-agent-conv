@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: full ladder passed for the Volvo-style TRK/GDB adaptation: quick 195/195, normal 355/355, full 917/917 (0 failures, 1 skipped, 1,391.4 s). Refreshes of rF1/GTL/GSC whole-game outputs in progress. `CHANGES.md` updated.
+
 - 2026-11-29: implemented bounded Volvo-style adaptation in `text_convert`: shared MASFile declarations for TRKs without them and missing GTR2 session keys for GDBs. Chayka one-off: 3 MASFiles, GDB clean; 11 ANI mismatches remain. Quick 195/195, normal 355/355; full and driver refresh pending. `CHANGES.md` updated.
 
 - 2026-11-29: read-only VolvoTheGame review: Chayka TRK lacks MASFile lines, GDB lacks GTR2 session keys, ANI uses `Pos` blocks and HAT is a loose cache; AIW limits are already GTR2-safe. Documented in `docs/open-issues-research.md` as a bounded per-game adaptation candidate (1 location). Also recorded that remaining GSC shader labels have no stock name analogue.
