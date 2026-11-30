@@ -301,7 +301,7 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
     5,300 worker-seconds total vs 1,230–1,391 s wall, ~90–100% efficiency), so
     cost balancing alone saves little. Feature spec in `docs/testing-protocol.md`:
     per-test timing + cached durations, equal-cost shards and efficiency
-    reporting; workers capped at physical cores (4) — an 8-worker trial is
+    reporting; default workers = physical cores (4), explicit `--jobs` honoured — an 8-worker trial is
     explicitly declined on this host. Acceptance: quick 199 / normal 359 unchanged;
     explicit-prompt full run keeps counts/failures and beats 1,053–1,391 s.
     Earlier step list (superseded):
