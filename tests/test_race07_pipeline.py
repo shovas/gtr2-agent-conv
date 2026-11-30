@@ -263,6 +263,48 @@ class Race07PipelineTest(unittest.TestCase):
                 self.assertNotIn("path", entry)
             self.assertFalse((dst.parent / "HAT_Dedicated").exists())
 
+    def test_image_ref_boundary_property(self):
+        """Bounded refs are accepted; mid-token split artifacts are rejected."""
+        import random
+        from types import SimpleNamespace
+
+        rng = random.Random(0)
+        for _ in range(60):
+            stem = "TEX_" + "".join(rng.choice("ABCDE0123_") for _ in range(8))
+            ext = rng.choice([".dds", ".tga"])
+            name = stem + ext
+            raw_ok = b"\x00\x00" + name.encode() + b"\x00\x00"
+            self.assertTrue(pipeline._image_ref_is_bounded(raw_ok, name.encode()))
+            # Mid-token split: prefix word chars make it unbounded.
+            prefix = "".join(rng.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ") for _ in range(4))
+            split = prefix + name
+            raw_bad = b"\x00" + split.encode() + b"\x00"
+            token = name.encode()  # suffix token
+            self.assertFalse(pipeline._image_ref_is_bounded(raw_bad, token))
+            # Collector ignores split artifact when raw has no bounded full name.
+            mat = SimpleNamespace(name="M", strings=[name, name[-6:]], stages=[])
+            fake = SimpleNamespace(materials=[mat])
+            orig = pipeline.parse_gmt
+            pipeline.parse_gmt = lambda n, data=None: fake
+            try:
+                out = set()
+                ignored = pipeline._collect_texture_refs(raw_bad, "X.GMT", out)
+            finally:
+                pipeline.parse_gmt = orig
+            self.assertNotIn(name[-6:].lower(), out)
+            self.assertGreaterEqual(ignored, 1)
+            # Bounded raw: collector keeps the full name.
+            mat2 = SimpleNamespace(name="M", strings=[name], stages=[])
+            fake2 = SimpleNamespace(materials=[mat2])
+            pipeline.parse_gmt = lambda n, data=None: fake2
+            try:
+                out2 = set()
+                ignored2 = pipeline._collect_texture_refs(raw_ok, "X.GMT", out2)
+            finally:
+                pipeline.parse_gmt = orig
+            self.assertIn(name.lower(), out2)
+            self.assertEqual(ignored2, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
