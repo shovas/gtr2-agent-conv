@@ -60,7 +60,8 @@ def _read_config_bytes(data: bytes) -> bytes:
 def convert_track(source: str | Path, target: str | Path,
                   template: bytes | None = None, asset_index=None,
                   target_index=None, generate_hat: bool = False,
-                  hat_template: str | Path | None = None) -> dict:
+                  hat_template: str | Path | None = None,
+                  hat_dry_run: bool = False) -> dict:
     """Convert a Race07 location directory into a GTR2 location tree."""
     src = Path(source)
     dst = Path(target)
@@ -249,8 +250,9 @@ def convert_track(source: str | Path, target: str | Path,
         if suffix == ".ani":
             report["animations"] += 1
 
-    if generate_hat:
-        report["hat_generated"] = _generate_hats(src, dst, hat_template)
+    if generate_hat or hat_dry_run:
+        report["hat_generated"] = _generate_hats(src, dst, hat_template,
+                                                 dry_run=hat_dry_run)
 
     return report
 
@@ -658,10 +660,14 @@ def main(argv=None) -> int:
     ap.add_argument("--hat-template", metavar="HAT",
                     help="explicit same-layout GTR2 .hat instead of matching "
                          "the source layout against GTR2's HAT_Dedicated")
+    ap.add_argument("--hat-dry-run", action="store_true",
+                    help="plan HAT generation (report generate/skip reasons) "
+                         "without writing HAT files")
     args = ap.parse_args(argv)
     print(convert_track(args.source, args.target,
                         generate_hat=args.generate_hat,
-                        hat_template=args.hat_template))
+                        hat_template=args.hat_template,
+                        hat_dry_run=args.hat_dry_run))
     return 0
 
 

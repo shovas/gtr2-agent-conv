@@ -97,6 +97,7 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 **Commands**:
 - `python3 race07_to_gtr2.py <source-location-dir> <output-dir>`
 - `python3 race07_to_gtr2.py --generate-hat <source-location-dir> <output-dir>`
+- `python3 race07_to_gtr2.py --hat-dry-run <source-location-dir> <output-dir>`
 
 ## Batch-convert mesh archives
 

@@ -285,6 +285,31 @@ class Race07PipelineTest(unittest.TestCase):
                 self.assertFalse(Path(e["path"]).exists())
             self.assertFalse((dst.parent / "HAT_Dedicated").exists())
 
+    def test_convert_track_hat_dry_run_plans_without_writing(self):
+        seen = {}
+
+        def fake_generate(src, dst, template_path=None, dry_run=False):
+            seen["src"] = str(src)
+            seen["dry_run"] = dry_run
+            return [{"aiw": "X.AIW", "hat": "X.hat", "dry_run": dry_run,
+                     "path": str(Path(dst).parent / "HAT_Dedicated" / "X.hat")}]
+
+        orig = pipeline._generate_hats
+        pipeline._generate_hats = fake_generate
+        try:
+            with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+                src = Path(td) / "src"
+                src.mkdir()
+                dst = Path(td) / "dst"
+                report = pipeline.convert_track(src, dst, template=b"dummy",
+                                                target_index=False,
+                                                hat_dry_run=True)
+        finally:
+            pipeline._generate_hats = orig
+        self.assertTrue(seen.get("dry_run"))
+        self.assertEqual(report["hat_generated"][0]["dry_run"], True)
+        self.assertFalse((dst.parent / "HAT_Dedicated").exists())
+
     def test_image_ref_boundary_property(self):
         """Bounded refs are accepted; mid-token split artifacts are rejected."""
         import random
