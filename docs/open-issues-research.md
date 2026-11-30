@@ -155,6 +155,12 @@ remaining labels are led by `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (106),
 `L1T0MULT1LERPT2T3ALPHACUSTOM` (81), the malformed cubemap name (54 in this
 sample) and `L2CMAPADDT0` (50) — candidates for further stage-compatible maps.
 
+The sole GTL mismatch `L1DIFFUSET0T1XT2` has no following stage strings in the
+parsed material list, as do most stock `L*` labels (their textures are listed
+elsewhere), so string count alone is too coarse to justify a remap. A plausible
+stock analogue is `L1DIFFUSET0XT1T2` (1,542 materials), but adopting it needs a
+raw material stage-slice comparison, not just a name similarity.
+
 Post-change prediction from the current converted GSC tree: 2,038 GMTs carry
 the old cubemap shader; 1,750 have the well-formed 8-string layout and should
 be remapped, while 288 have the malformed 18-string layout and are expected to
