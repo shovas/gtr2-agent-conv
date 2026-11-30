@@ -214,6 +214,8 @@ def _coverage(report: dict, validation: dict) -> dict:
         "cars": int(report.get("car_stubs", 0)) or int(validation.get("cars", 0)),
         "physics_checked": int(bool(physics) and "error" not in physics),
         "physics_warnings": len(physics.get("warnings") or []),
+        "split_artifact_refs_ignored": int(report.get(
+            "split_artifact_refs_ignored", 0)),
         "unresolved": unresolved,
         "resolved": (len(report.get("resolved_shared") or []) +
                      len(report.get("resolved_corpus") or []) +
