@@ -282,6 +282,22 @@ captures shader-like names/tokens; it can include engine tokens or truncations.
   except `L2BUMPSP` (8, exact match - likely truncation artifact, not a valid
   shader def). Confirms they are not stock GTR2 material tokens like USEVERTEX*.
 
+## Track-local source presence for genuine unresolved refs (2026-11-30, read-only)
+
+Checked 130 genuine bounded unresolved refs from stale Race07 report against
+source track trees in `Race07Complete/GameData/Locations/<track>`:
+
+- **55/130** have a unique exact-basename match in the corresponding source
+  track tree (0 ambiguous track-local exact matches); **73/130** have no
+  track-local exact match. **2** refs appear in track variants with matches.
+- Example: `ambulance.dds` is unresolved in stale report (3 instances) but
+  exists in `Chayka/Textures/ambulance.dds`; current `_search_dirs` indexes it.
+  This indicates stale-report drift and/or old conversion behavior, not proof
+  current converter misses it.
+- Implication: a bounded refresh is likely needed to measure true residual
+  unresolved refs; any auto-resolution rule must still be conservative and
+  evidence-based.
+
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
 GTR2 GMT usage and gfx defs still need per-name semantic verification before
