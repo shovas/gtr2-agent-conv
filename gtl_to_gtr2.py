@@ -233,6 +233,12 @@ def convert_tree(source_root: str | Path, target_root: str | Path | None = None,
             dest = Path(target_root) / out_name
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(out)
+            if suffix == ".gtl":
+                # Archive members are zlib-compressed; patch after extraction.
+                from text_convert import patch_archive_shaders
+                report["shaders_remapped"] = (
+                    report.get("shaders_remapped", 0)
+                    + patch_archive_shaders(dest))
     report["changes"] = dict(report["changes"])
     return report
 

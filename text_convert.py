@@ -15,7 +15,13 @@ from simbin_text_tool import aiw_for_simbin
 # rF1 material shaders absent from stock GTR2. Only remap names whose level
 # block has the same texture-slice count in both corpora: stock L0SPECULART0
 # and converted L0SPECULARMAPT0 both carry 0 L0 textures (576/719 materials).
-_SHADER_REMAPS = ((b"L0SPECULARMAPT0\x00", b"L0SPECULART0\x00"),)
+_SHADER_REMAPS = (
+    (b"L0SPECULARMAPT0\x00", b"L0SPECULART0\x00"),
+    # GTL stage at index 1 is byte-identical to stock L1DIFFUSET0XT1T2 apart
+    # from the name; GTL already uses the stock name elsewhere with the same
+    # tail-field values (3/3 included in the stock distribution).
+    (b"L1DIFFUSET0T1XT2\x00", b"L1DIFFUSET0XT1T2\x00"),
+)
 _GSC_OLD = b"L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0"
 _GSC_NEW = b"L2BUMPCMAPSPECMAPADDALPHAREFLECTT0"
 

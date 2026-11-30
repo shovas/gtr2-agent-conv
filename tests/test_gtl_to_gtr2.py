@@ -637,6 +637,23 @@ class GtlToGtr2Test(unittest.TestCase):
                      if p.lower().endswith(".gtr")}
             self.assertEqual(g.validate_gtr2_tree(td, known | local), [])
 
+    def test_convert_tree_remaps_gtl_shader_name(self):
+        """GTL-only shader label is rewritten inside compressed archives."""
+        import mas_tool
+
+        src = ROOT.parent / "GTLSteam/GameData/Locations/Dijon"
+        if not src.is_dir():
+            self.skipTest("GTL Dijon corpus not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            report = g.convert_tree(src, Path(td), include_others=False)
+            self.assertGreaterEqual(report.get("shaders_remapped", 0), 1)
+            for archive in Path(td).glob("*.gtr"):
+                _mtype, entries = mas_tool.read_archive(archive)
+                for entry in entries:
+                    if (entry.name.lower().endswith(".gmt") and entry.data
+                            and b"L1DIFFUSET0T1XT2" in entry.data):
+                        self.fail(f"old shader still in {archive.name}:{entry.name}")
+
     def test_convert_tree(self):
         src = ROOT.parent / "GTLSteam/GameData/Locations/Anderstorp"
         if not src.is_dir():

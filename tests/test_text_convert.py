@@ -27,6 +27,10 @@ class TextConvertTest(unittest.TestCase):
         self.assertNotIn(b"L0SPECULARMAPT0", patched)
         self.assertEqual(tc.remap_gtr2_shader_names(
             b"L0SPECULART0\x00"), b"L0SPECULART0\x00")
+        gtl = b"zzL1DIFFUSET0T1XT2\x00"
+        patched_gtl = tc.remap_gtr2_shader_names(gtl)
+        self.assertEqual(len(patched_gtl), len(gtl))
+        self.assertIn(b"L1DIFFUSET0XT1T2\x00", patched_gtl)
 
     def test_remap_gsc_cubemap_shaders_gated(self):
         import mas_tool
