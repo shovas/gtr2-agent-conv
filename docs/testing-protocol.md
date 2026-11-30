@@ -56,6 +56,37 @@ authorization for full applies to this fix-verification ladder only; it does
 not make full a hook/pre-push step or a response to a generic "run the tests"
 request.
 
+## Full-tier cost and further optimization (2026-11-29)
+
+Measured wall times: pre-sharding ~2,693–2,705 s (45 min); after module
+sharding 1,053–1,391 s (17–23 min) for ~910 tests. The dominant module is
+`tests/test_corpus_deep2.py`: 285 methods, ~3,400 s of aggregate worker time
+per run, with 368 full-tree `glob`/`read_archive` calls. Several tests walk
+`../**` across all corpora (Automobilista alone is ~35 GB / 91k GMTs), so the
+same directory listing is repeated many times in different worker processes.
+
+Optimization ideas, in priority order (none changes what is asserted):
+
+1. **Memoize corpus inventories per worker.** Add a small shared helper with
+   `lru_cache` for `files(root, pattern)` and archive metadata
+   (`read_archive(..., read_data=False)` where only names matter), then use it
+   in the hot helpers of `test_corpus_deep2.py`. Corpora are read-only, so no
+   invalidation is needed within a run; this removes repeated full-tree walks.
+2. **Balance shards by measured cost.** Today shards are contiguous method
+   slices; a few expensive tests can dominate one worker. Record per-test
+   durations in `_run_shard` and distribute the next run's shards by previous
+   cost (longest-processing-time-first) instead of source order.
+3. **Raise the worker cap for I/O-bound scans.** On this host there are 8
+   logical CPUs and ~31 GB RAM; the current cap is 4 workers / 2.5 GB each.
+   An explicit `--jobs 8` option (still memory-capped) may cut wall time for
+   scan-heavy tests; compare against the 4-worker baseline before adopting.
+4. **Split `test_corpus_deep2.py` into thematic modules.** Smaller modules give
+   the scheduler finer granularity and limit per-process memory, on top of
+   method sharding.
+5. Keep full tier explicit-only; quick and normal remain the routine gates.
+   Document any claimed speed-up with before/after wall times and identical
+   test counts.
+
 ## Parallelization of `run_tests.py` (implemented 2026-11-29, verification pending)
 
 Current state: the runner **already** uses `ProcessPoolExecutor` with one module
