@@ -158,9 +158,10 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   127 instance names shortened. The shader-remap refresh also completed: rF1
   16/16 (121.3 s), GTL 11/11 (31.2 s), GSC 10/10 (1,543.9 s), all 0
   invalid/errors. Scans found 0 old `L0SPECULARMAPT0` strings in any output and
-  1,799 rF1 / 5 GTL GMTs carrying the target shader; 2,038 GSC cubemap shader
-  strings remain (deferred remap). Runtime-safety validator reports 0 errors on
-  all three trees. No refresh is pending.
+  1,799 rF1 / 5 GTL GMTs carrying the target shader. A later gated GSC remap
+  refresh (10/10, 1,667.4 s) left exactly the predicted 288 malformed GMTs with
+  the old cubemap shader and remapped 1,843 others. Runtime-safety validator
+  reports 0 errors on all three trees. No refresh is pending.
 
 ## What worked
 

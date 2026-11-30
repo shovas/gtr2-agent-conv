@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: verified the gated GSC cubemap remap at full scale: refresh 10/10 in 1,667.4 s, 1,843 GMTs carry the target shader and exactly 288 malformed ones retain the old name (matching prediction). Safety validator 0 errors. Updated `docs/status-handoff.md`, `CHANGES.md`.
+
 - 2026-11-29: full ladder passed for the gated GSC cubemap remap: quick 193/193, normal 352/352 (1 skipped), full 914/914 (0 failures, 1 skipped, 1,290.5 s). GameStockCar refresh in progress; predicted 1,750 remapped and 288 malformed leftovers. `CHANGES.md` updated.
 
 - 2026-11-29: implemented the gated GSC cubemap shader remap (only stock-compatible 8-string material levels; malformed 18-string ones untouched). Brasilia one-off: 221 GMTs remapped, 36 malformed left. Quick 193/193, normal 352/352 (one scratch-dependent skip), full and GSC refresh pending. `CHANGES.md` updated.
