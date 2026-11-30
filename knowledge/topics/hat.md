@@ -28,11 +28,17 @@
   shared-edge fraction (0.72-0.74) are close to real HATs. It samples only the
   racing line and lacks the long-triangle tail (p90 ~11-13 m vs ~36-44 m real)
   — structurally valid, not semantically equivalent.
-- **Height alignment is scale+offset, not a constant:** across 24 same-layout
+- **Height alignment is scale+offset, not a constant:** across 25 same-layout
   Race07 AIWs, least-squares `hat_height = slope * wp_y + intercept` lowered the
-  median nearest-record error to 0.00-1.41 m from 0.70-11.99 m. Slopes are
-  track-specific and may be small or negative (Monza 0.016, Oschersleben
-  -0.015). Uniform AIW shifts remain invariant. Verified Brno 2007: 0.286 m.
+  median nearest-record error to 0.01-1.46 m from 0.70-11.99 m. Slopes are
+  track-specific (-0.239 to 0.592; Monza 0.016, Oschersleben -0.015,
+  Anderstorp 0.592). Uniform AIW shifts remain invariant. Verified Brno 2007:
+  0.286 m.
+- **Converter sweep (2026-11-30):** all 87 Race07 AIWs with a source HAT were
+  inspected; 25 had same-signature GTR2 references and all 25 generated
+  `validate_hat()`-clean payloads (20,000 leaves, 2,697-5,705 records, output
+  residual 0.000-0.823 m median / <=1.91 m p90). The other 62 were skipped with
+  a recorded reason. Offline structural validation only.
 - **Race07 converter wiring (opt-in):** `race07_to_gtr2.py --generate-hat`
   matches each converted AIW's same-stem source `.hat` to a same-signature
   GTR2 reference, generates, validates, and writes

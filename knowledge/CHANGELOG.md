@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30 11:38:25 -0500: Extended HAT verification to every Race07 AIW with a source HAT: 87 inspected, 25 same-signature GTR2 references, 25/25 generated `validate_hat()`-clean payloads (output residual 0.000-0.823 m median), 62 skipped with reasons. Corrected the fit claim from 24 to 25 layouts (including Anderstorp, found by case-insensitive stem matching) and the fit range to 0.01-1.46 m vs 0.70-11.99 m constant. Docs-only plus docstring corrections.
+
 - 2026-11-30 11:25:24 -0500: Race07 HAT generation wired opt-in (`--generate-hat`): each converted AIW matched to a same-signature GTR2 HAT via `identify_hat_layout()`, generated, `validate_hat()`-checked, and written as `HAT_Dedicated/<TRK stem>.hat` (34/34 stock TRK-HAT stem pairs). AIW height auto-alignment upgraded from constant offset to least-squares scale+offset: 24 same-layout Race07 AIWs improved from 0.70-11.99 m to 0.00-1.41 m median nearest-record error (Brno 11.99 -> 0.37; Monza 2.44 -> 0.01). Brno 2007 end-to-end validates at 0.286 m. Also replaced a scratch-tree quick test with read-only rF1 Bama source. Quick 202/202, normal 363/363.
 
 - 2026-11-30: static RE search for replay `small_b` producer/consumer in GTR2.exe/GTR2Dedicated.exe was negative (no 53-byte stride arithmetic, no float access at record+0x31, `.Vcr` xrefs only build paths); runtime tracing or symbols needed. Recorded in `docs/open-issues-research.md`.

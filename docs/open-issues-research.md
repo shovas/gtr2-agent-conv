@@ -302,22 +302,25 @@ Implemented the backlogged opt-in path in `race07_to_gtr2.py`:
   each generated record's height against the nearest reference record by
   `(x,z)` and is meaningful for same-layout pairs.
 
-Height-alignment finding (decisive, 24 same-layout Race07 AIWs): AIW
+Height-alignment finding (decisive, 25 same-layout Race07 AIWs): AIW
 `wp_pos.y` is **not** a direct elevation and a constant offset is not a valid
 model. Least-squares `hat_height = slope * wp_y + intercept` reduced the median
 nearest-record height error in every case:
 
 | layout | constant-offset median | scale+offset median |
 |---|---|---|
+| Anderstorp 2007 | 1.44 m | 1.33 m |
 | Brno 2007 | 11.99 m | 0.37 m |
 | Monza 2007 | 2.44 m | 0.01 m |
 | Oschersleben 2007 | 1.90 m | 1.08 m |
 | Valencia 2007 | 3.51 m | 1.41 m |
 
-Slopes are track-specific and can be small or negative (Monza 0.016,
-Oschersleben -0.015). `generate_hat_from_aiw()` now fits both terms; a uniform
-AIW elevation shift still leaves output heights unchanged because only the
-intercept moves. Existing metamorphic tests pass unchanged.
+Across all 25 layouts the constant-offset median spans 0.70-11.99 m and the
+scale+offset median 0.01-1.46 m. Slopes are track-specific and range from
+-0.239 to 0.592 (Monza 0.016, Oschersleben -0.015, Anderstorp 0.592), so a
+constant is not a valid model. `generate_hat_from_aiw()` now fits both terms; a
+uniform AIW elevation shift still leaves output heights unchanged because only
+the intercept moves. Existing metamorphic tests pass unchanged.
 
 End-to-end verification (real CLI, scratch target):
 `race07_to_gtr2.py --generate-hat .../Brno_2007 .../Locations/Brno_2007`
@@ -327,6 +330,17 @@ records, 20,000 leaves, clean validation and median nearest-height error
 0.286 m (p90 1.70 m). Quick 202/202, normal 363/363. No in-game acceptance is
 claimed: generation still samples only the racing line, caps leaves at 20,000
 and lacks the long-triangle tail.
+
+A follow-up sweep ran `_generate_hats()` for **every** Race07 AIW with a
+same-stem source HAT: 87 AIWs were inspected, **25 had same-signature GTR2
+references and all 25 generated validator-clean payloads** (Anderstorp, Brno,
+Monza, Oschersleben, Valencia); 62 were skipped with the recorded reason
+"layout has no GTR2 reference HAT". Every generated file had 20,000 leaves;
+record counts ranged 2,697-5,705. Generated-vs-reference nearest-height errors
+were 0.000-0.823 m median and <=1.91 m p90. No errors or validation problems
+occurred. This extends the earlier 24-AIW fit measurement to Anderstorp (the
+earlier script used a case-sensitive `.hat` suffix that missed its uppercase
+source file). Still offline structural validation only.
 
 Also fixed a quick-tier test that depended on a converted scratch tree:
 `test_remap_gsc_stage_maps_preserve_slice_counts` now reads the read-only

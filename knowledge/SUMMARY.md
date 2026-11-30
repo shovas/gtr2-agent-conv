@@ -20,7 +20,8 @@ dedicated-server session; no converted track geometry has been loaded.*
   adjacency (racing-line only, no long-triangle tail — not semantically
   equivalent). The Race07 converter can now generate HATs opt-in
   (`--generate-hat`) for layouts with a GTR2 reference, using a scale+offset
-  AIW height fit (24 layouts: 0.00-1.41 m median vs 0.70-11.99 m constant).
+  AIW height fit (25 layouts: 0.01-1.46 m median vs 0.70-11.99 m constant;
+  all 25 matched layouts validator-clean).
   10 alternate-layout HATs do not parse.
 - **rF1 track conversion:** all 16 vanilla location trees convert with 0
   validator problems; archives preserve every member. `rf1_whole_game.py`

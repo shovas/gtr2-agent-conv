@@ -1002,9 +1002,9 @@ def hat_samples_from_aiw(data: str | Path, subdivisions: int = 4,
     the resulting triangle scale is closer to a real HAT record table (raw
     waypoints are ~10 m apart; real HAT leaves have median edges of 1-2 m).
     Heights are transformed as ``y * height_scale + height_offset``. AIW
-    ``wp_pos.y`` is not a direct terrain height: across 24 same-layout Race07
+    ``wp_pos.y`` is not a direct terrain height: across 25 same-layout Race07
     AIWs a least-squares scale+offset fit reduces the median residual against
-    the HAT record table from 0.7-12.0 m (constant offset only) to 0.01-1.4 m,
+    the HAT record table from 0.70-11.99 m (constant offset only) to 0.01-1.46 m,
     so ``generate_hat_from_aiw`` fits both terms by default.
     """
     import simbin_text_tool
@@ -1110,8 +1110,8 @@ def generate_hat_from_aiw(template: bytes, aiw: str | Path,
     omitted, a least-squares scale+offset fit against the template HAT's
     record heights is applied, so a uniform shift of AIW elevations leaves the
     aligned output unchanged. AIW ``wp_pos.y`` is not a direct elevation:
-    across 24 same-layout Race07 AIWs the fit reduced the median nearest-record
-    residual from 0.7-12.0 m (constant offset only) to 0.01-1.4 m. Triangle
+    across 25 same-layout Race07 AIWs the fit reduced the median nearest-record
+    residual from 0.70-11.99 m (constant offset only) to 0.01-1.46 m. Triangle
     positions use the adjacency-oriented local triangulation; cached leaf
     heights remain the pairwise endpoint averages verified on real leaves.
     """

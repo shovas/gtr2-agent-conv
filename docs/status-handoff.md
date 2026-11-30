@@ -144,10 +144,11 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   shared-edge fraction 0.72–0.74 on three real tracks.
 - Race07 HAT wiring (2026-11-30, opt-in): `race07_to_gtr2.py --generate-hat`
   writes `HAT_Dedicated/<TRK stem>.hat` for layouts with a same-signature GTR2
-  reference. AIW heights use a scale+offset fit; 24 same-layout AIWs improved
-  from 0.70-11.99 m to 0.00-1.41 m median nearest-record error, and real Brno
-  2007 validates clean at 0.29 m. Tests: quick **202/202**, normal **363/363**.
-  Structural validation only — no in-game geometry acceptance.
+  reference. AIW heights use a scale+offset fit; 25 same-layout AIWs improved
+  from 0.70-11.99 m to 0.01-1.46 m median nearest-record error, and all 25
+  generated payloads validate clean (output residual 0.000-0.823 m median).
+  Real Brno 2007 validates at 0.29 m. Tests: quick **202/202**, normal
+  **363/363**. Structural validation only — no in-game geometry acceptance.
 - rF1 whole-game driver (`rf1_whole_game.py`): full vanilla run converted and
   validated 16/16 locations (111.0 s; 70 archives, 39 AIW, 39 TRK, 78
   adaptations, 273 TDF vars); resume dry-run skips all 16.
@@ -276,9 +277,11 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
    matches each source HAT to a same-signature GTR2 reference with
    `identify_hat_layout()`, generates from the converted AIW, validates with
    `validate_hat()`, and writes `HAT_Dedicated/<TRK stem>.hat`. AIW heights now
-   use a least-squares scale+offset fit (median nearest-record error 0.00-1.41 m
-   on 24 layouts vs 0.70-11.99 m constant). Real Brno 2007: clean, 5,213
-   records, 0.29 m median. Off by default; structural validation only.
+   use a least-squares scale+offset fit (median nearest-record error 0.01-1.46 m
+   on 25 layouts vs 0.70-11.99 m constant). All 25 matched layouts generate
+   validator-clean HATs (output residual 0.000-0.823 m median); 62 unmatched
+   AIWs are skipped with a reason. Real Brno 2007: 5,213 records, 0.29 m median.
+   Off by default; structural validation only.
 2. Lateral terrain sampling — **narrowed by a 2026-11-29 negative**: real HAT
    records reach 4–11× `wp_width` from the AIW line at p90 (only 15–29% are
    inside one width), so ±`wp_width` samples alone cannot reproduce the height
