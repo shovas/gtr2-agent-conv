@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: trialled step (a) of the full-tier optimization to-do (cached corpus listings and small-archive reads in `test_corpus_deep2.py`): 142 glob hits / 47 archive hits over 24 tests, but A/B wall time 156.7 s vs 159.7 s (~2%) — reverted as not worth the complexity. Quick tier 196/196 after revert. `docs/testing-protocol.md` and `docs/status-handoff.md` updated.
+
 - 2026-11-29: testing policy revised to risk-based tier selection: quick for scoped changes, normal for shared/risky code, full only on explicit prompt or unusually broad changes; no automatic quick→normal→full ladder. Updated `AGENTS.md`, `docs/testing-protocol.md`, `docs/status-handoff.md`, `CHANGES.md`.
 
 - 2026-11-29: recorded an explicit to-do for full-tier optimization in `docs/status-handoff.md` (#12), with ordered steps (per-worker corpus caching, cost-based shard scheduling, `--jobs 8` trial, module split if needed) and acceptance criteria (unchanged test counts, no weakened assertions, before/after timings). Detailed rationale in `docs/testing-protocol.md`. No code changed.

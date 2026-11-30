@@ -299,8 +299,9 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
     versus 2,693–2,705 s before sharding; `test_corpus_deep2.py` dominates with
     285 methods, ~3,400 s aggregate worker time and 368 repeated full-tree
     `glob`/`read_archive` calls. Steps, in order:
-    (a) add per-worker `lru_cache` helpers for corpus file listings and
-    archive metadata in the hot helpers of that module (corpora are read-only);
+    (a) ~~add per-worker `lru_cache` helpers for listings/archive metadata.~~
+    Attempted and reverted: 24-test A/B gave 156.7 s cached vs 159.7 s
+    uncached (~2%), not worth global monkeypatching; profile GMT decoding next;
     (b) record per-test durations in `_run_shard` and schedule shards by prior
     cost instead of source order; (c) trial `--jobs 8` with the existing memory
     cap against the 4-worker baseline; (d) only if still needed, split the

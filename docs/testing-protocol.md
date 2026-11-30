@@ -53,11 +53,13 @@ same directory listing is repeated many times in different worker processes.
 
 Optimization ideas, in priority order (none changes what is asserted):
 
-1. **Memoize corpus inventories per worker.** Add a small shared helper with
-   `lru_cache` for `files(root, pattern)` and archive metadata
-   (`read_archive(..., read_data=False)` where only names matter), then use it
-   in the hot helpers of `test_corpus_deep2.py`. Corpora are read-only, so no
-   invalidation is needed within a run; this removes repeated full-tree walks.
+1. **Memoize corpus inventories per worker — attempted, negligible gain.**
+   A cached `glob` wrapper and small-archive/read-data cache were trialled in
+   `test_corpus_deep2.py` (142 glob hits, 47 archive hits across 24 tests), but
+   a 24-test A/B benchmark took 156.7 s cached vs 159.7 s uncached (~2%). The
+   change was reverted to avoid global monkeypatching for a marginal win; the
+   dominant cost is elsewhere (likely per-test GMT decoding), so profile that
+   before revisiting caching.
 2. **Balance shards by measured cost.** Today shards are contiguous method
    slices; a few expensive tests can dominate one worker. Record per-test
    durations in `_run_shard` and distribute the next run's shards by previous
