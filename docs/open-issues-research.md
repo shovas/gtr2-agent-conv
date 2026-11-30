@@ -241,6 +241,17 @@ these artifacts in future conversions. No whole-game refresh was run, so the
 stale report totals on disk are unchanged; the instance totals above are
 derived from stale report counts using the read-only classification.
 
+Context check (read-only, same converted output): all 130 genuine basenames
+have at least one bounded GMT occurrence with track/material context (0 missing).
+Top by stale-report instance count: `banner.dds` (6, Brno ads), `line_01/02/03.dds`
+(4 each, power lines), `cone.dds` (4), `copy.dds`/`ambulance.dds`/
+`asphalt_tem.dds`/`border01.dds` (3 each). These are genuine missing/ambiguous
+assets, not collector artifacts; basename-only resolution remains ambiguous.
+
+Stock inventory check (read-only): `L1DIFFUSET0T1XT2T3` occurs in **0** GTR2Steam
+and **0** Race07Complete `.mas/.gtr/.gtl` archive members (raw byte search), so
+it is absent from the local stock inventory, not merely unindexed.
+
 ## Dominant GSC road shader: no safe stock rename (2026-11-30)
 
 Investigated the largest remaining non-stock label,
