@@ -352,6 +352,51 @@ class Race07PipelineTest(unittest.TestCase):
             self.assertIn(name.lower(), out2)
             self.assertEqual(ignored2, 0)
 
+    def test_image_ref_split_boundary_fixed_field_cases(self):
+        """Realistic fixed-size field splits are rejected; padded real refs kept."""
+        from types import SimpleNamespace
+
+        # Concrete audit cases: split tail is preceded by a word char in raw.
+        cases = [
+            (b"ROAD_S.DDS\x00", b"_S.DDS", b"ROAD_S.DDS"),
+            (b"TRUCKGLASS.DDS\x00", b"KGLASS.DDS", b"TRUCKGLASS.DDS"),
+            (b"TREE_10.DDS\x00", b"_10.DDS", b"TREE_10.DDS"),
+            (b"TREES_FIX_01.DDS\x00", b"X_01.DDS", b"TREES_FIX_01.DDS"),
+        ]
+        for raw, split_tok, real_tok in cases:
+            self.assertFalse(pipeline._image_ref_is_bounded(raw, split_tok))
+            self.assertTrue(pipeline._image_ref_is_bounded(raw, real_tok))
+
+        # Simulate 32-byte null-padded GMT string field: real name bounded.
+        field = b"BUILDING_WALL_A.DDS".ljust(32, b"\x00")
+        raw = b"\x00" * 16 + field + b"\x00" * 16
+        tok = b"BUILDING_WALL_A.DDS"
+        self.assertTrue(pipeline._image_ref_is_bounded(raw, tok))
+        # A split tail from a longer name in the same-sized field is unbounded.
+        long_field = b"SOMELONG_BUILDING_WALL_A.DDS".ljust(32, b"\x00")
+        raw2 = b"\x00" * 16 + long_field + b"\x00" * 16
+        split = b"WALL_A.DDS"
+        self.assertFalse(pipeline._image_ref_is_bounded(raw2, split))
+
+        # Collector keeps bounded real refs and ignores split artifacts.
+        mat = SimpleNamespace(
+            name="M",
+            strings=["ROAD_S.DDS", "_S.DDS", "BUILDING_WALL_A.DDS"],
+            stages=[])
+        fake = SimpleNamespace(materials=[mat])
+        orig = pipeline.parse_gmt
+        pipeline.parse_gmt = lambda n, data=None: fake
+        try:
+            out = set()
+            raw3 = b"\x00".join([b"ROAD_S.DDS", field, b"OTHER"]) + b"\x00"
+            ignored = pipeline._collect_texture_refs(raw3, "X.GMT", out)
+        finally:
+            pipeline.parse_gmt = orig
+        self.assertIn("road_s.dds", out)
+        self.assertIn("building_wall_a.dds", out)
+        self.assertNotIn("_s.dds", out)
+        self.assertGreaterEqual(ignored, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
