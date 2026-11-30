@@ -950,6 +950,21 @@ GTR2 ships every HAT asset under `GameData/Locations/HAT_Dedicated`; GTL uses
 are not byte-compatible, `validate_gtr2_tree()` flags any `.hat` outside
 HAT_Dedicated as misplaced. Full-tier test: `test_hat_placement_validator`.
 
+- **HAT name = TRK stem (34/34)**: every stock GTR2 location TRK has a
+  same-stem HAT in HAT_Dedicated (case-insensitive), and there are no extra HAT
+  stems. Converted HATs are therefore written as `<AIW/TRK stem>.hat`; Brno 2007
+  yields `2007_Brno.trk` + `HAT_Dedicated/2007_Brno.hat`.
+
+- **AIW `wp_pos.y` needs scale+offset, not a constant offset**: on 24
+  same-layout Race07 AIWs, a least-squares fit `hat_height = slope * wp_y +
+  intercept` reduced the median nearest-record error from 0.70-11.99 m
+  (constant offset) to 0.00-1.41 m (Brno 11.99 -> 0.37 m; Monza 2.44 -> 0.01 m;
+  Oschersleben 1.90 -> 1.08 m). Slopes are track-specific and can be small or
+  negative (Monza 0.016, Oschersleben -0.015), so a constant is not a valid
+  model. `generate_hat_from_aiw()` now fits both terms; uniform AIW shifts
+  remain invariant because only the intercept moves. Implemented and tested in
+  `media_tool.py`; details in `docs/open-issues-research.md`.
+
 ## 6. GDB class filters are not cross-era mappable
 
 rF1-era GDBs carry `Filter Properties =` tokens describing **track/season

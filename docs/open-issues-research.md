@@ -282,6 +282,58 @@ unidentified (no strings found in the populating routines `0x402200`/
 Counter-evidence checked: the other 32-bit leaf words (`u24>>21`, `u28>>16`)
 have 2,048 / 628 distinct values, i.e. index-like, not small surface enums.
 
+## Race07 HAT generation wired into the converter (2026-11-30)
+
+Implemented the backlogged opt-in path in `race07_to_gtr2.py`:
+
+- `convert_track(..., generate_hat=True)` / CLI `--generate-hat` finds each
+  converted `*.aiw` with a same-stem source `.hat`, identifies its 32-byte
+  layout signature against GTR2's `HAT_Dedicated` (or uses `--hat-template`),
+  requires a signature match, generates with `generate_hat_from_aiw()`,
+  validates with `validate_hat()`, and writes gzip to
+  `<target parent>/HAT_Dedicated/<AIW stem>.hat`.
+- Output naming is grounded in a corpus check: **34/34 stock GTR2 locations
+  pair each TRK with a same-stem HAT** (and there are no extra HAT stems), so
+  converted `2007_Brno.trk` gets `2007_Brno.hat`. Layouts without a GTR2
+  reference (e.g. Brands Hatch, Macau) are skipped with a recorded reason.
+- `hat_height_match()` reports 0% positional overlap for AIW-derived records
+  (the AIW line and the reference sample grid share no rounded `(x,z)` points),
+  so verification also uses the new `hat_nearest_height_error()`. That measures
+  each generated record's height against the nearest reference record by
+  `(x,z)` and is meaningful for same-layout pairs.
+
+Height-alignment finding (decisive, 24 same-layout Race07 AIWs): AIW
+`wp_pos.y` is **not** a direct elevation and a constant offset is not a valid
+model. Least-squares `hat_height = slope * wp_y + intercept` reduced the median
+nearest-record height error in every case:
+
+| layout | constant-offset median | scale+offset median |
+|---|---|---|
+| Brno 2007 | 11.99 m | 0.37 m |
+| Monza 2007 | 2.44 m | 0.01 m |
+| Oschersleben 2007 | 1.90 m | 1.08 m |
+| Valencia 2007 | 3.51 m | 1.41 m |
+
+Slopes are track-specific and can be small or negative (Monza 0.016,
+Oschersleben -0.015). `generate_hat_from_aiw()` now fits both terms; a uniform
+AIW elevation shift still leaves output heights unchanged because only the
+intercept moves. Existing metamorphic tests pass unchanged.
+
+End-to-end verification (real CLI, scratch target):
+`race07_to_gtr2.py --generate-hat .../Brno_2007 .../Locations/Brno_2007`
+wrote `HAT_Dedicated/2007_Brno.hat` paired with `2007_Brno.trk`;
+`media_tool.py hat-validate` printed `hat: ok`; the report records 5,213
+records, 20,000 leaves, clean validation and median nearest-height error
+0.286 m (p90 1.70 m). Quick 202/202, normal 363/363. No in-game acceptance is
+claimed: generation still samples only the racing line, caps leaves at 20,000
+and lacks the long-triangle tail.
+
+Also fixed a quick-tier test that depended on a converted scratch tree:
+`test_remap_gsc_stage_maps_preserve_slice_counts` now reads the read-only
+`RF1Vanilla/.../Bama_SS.mas` source (which contains the same old stage-map
+string and parses materials), so it can no longer pass vacuously after a
+refresh removes the old strings.
+
 ## HAT runtime consumer trace at GTL.exe 0x44fee0 (2026-11-30)
 
 Followed the call made by the leaf loader (`0x4504e6` → `0x44fee0`) and found

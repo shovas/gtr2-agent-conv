@@ -116,6 +116,39 @@ class Race07PipelineNormalTest(unittest.TestCase):
         self.assertLess(with_exact / len(tga), 0.10,
                         f"unexpectedly many exact .tga members: {with_exact}")
 
+    def test_generated_hat_tracks_reference_heights(self):
+        """Real Brno AIW -> GTR2 HAT: valid framing, close heights, paired name."""
+        import gzip
+        import media_tool as mt
+
+        source = SOURCE_ROOT / "Brno_2007"
+        if not source.is_dir():
+            self.skipTest("Race07 Brno_2007 not present")
+        if pipeline._gtr2_hat_corpus() is None:
+            self.skipTest("GTR2 HAT corpus not present")
+        outdir = Path(tempfile.mkdtemp(dir="/tmp/opencode")) / "Brno_2007"
+        outdir.mkdir(parents=True)
+        for aiw in source.glob("*.AIW"):
+            (outdir / aiw.name).write_bytes(aiw.read_bytes())
+        entries = pipeline._generate_hats(source, outdir)
+        self.assertEqual(len(entries), 1, entries)
+        entry = entries[0]
+        self.assertEqual(entry["hat"], "2007_Brno.hat")
+        self.assertEqual(entry["validation"], [])
+        self.assertNotIn("skipped", entry)
+        self.assertNotIn("error", entry)
+        self.assertGreater(entry["records"], 1000)
+        self.assertEqual(entry["leaves"], 20000)
+        # The scale+offset fit replaces the old constant offset: measured
+        # median residual 0.29 m (was 4.22 m) against 3Brno's records.
+        residual = entry["nearest_height_error"]
+        self.assertLess(residual["median_abs_height_diff"], 1.0)
+        self.assertLess(residual["p90_abs_height_diff"], 3.0)
+        path = Path(entry["path"])
+        self.assertEqual(path.name, "2007_Brno.hat")
+        payload = gzip.decompress(path.read_bytes())
+        self.assertEqual(mt.validate_hat(payload), [])
+
 
 if __name__ == "__main__":
     unittest.main()

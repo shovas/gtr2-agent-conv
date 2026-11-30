@@ -12,12 +12,16 @@ dedicated-server session; no converted track geometry has been loaded.*
   directory trees; column 4 remains unresolved.
 - **HAT:** recursive node grammar decoded from GTL.exe; byte-exact round-trip
   on 129/129 decodable files; leaf triples index spatially adjacent height
-  samples; validator checks framing, counts, grid, adjacency, index uniqueness;
-  height transfer GTL→GTR2 at 98% position match; structural skeleton generation
-  from samples, plus an AIW-terrain generator v2 that produces validator-clean
-  HATs with realistic median perimeter, depth and edge adjacency (racing-line
-  only, no long-triangle tail — not semantically equivalent). 10
-  alternate-layout HATs do not parse.
+  samples; the 16-bit leaf tail word is a small surface selector (8 values over
+  149,799 GTR2 leaves); validator checks framing, counts, grid, adjacency, index
+  uniqueness; height transfer GTL→GTR2 at 98% position match; structural
+  skeleton generation from samples, plus an AIW-terrain generator v2 that
+  produces validator-clean HATs with realistic median perimeter, depth and edge
+  adjacency (racing-line only, no long-triangle tail — not semantically
+  equivalent). The Race07 converter can now generate HATs opt-in
+  (`--generate-hat`) for layouts with a GTR2 reference, using a scale+offset
+  AIW height fit (24 layouts: 0.00-1.41 m median vs 0.70-11.99 m constant).
+  10 alternate-layout HATs do not parse.
 - **rF1 track conversion:** all 16 vanilla location trees convert with 0
   validator problems; archives preserve every member. `rf1_whole_game.py`
   converts and validates all 16 in one resumable run (16/16, 111.0 s; 70

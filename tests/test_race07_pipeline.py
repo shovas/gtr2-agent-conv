@@ -159,6 +159,89 @@ class Race07PipelineTest(unittest.TestCase):
         self.assertEqual(template[8:24].hex(),
                          "c8cfd2d8ced8e6c3d6ded8bebba7bf90")
 
+    def test_generate_hat_is_opt_in_and_validates(self):
+        """``generate_hat`` writes a gzip HAT next to a converted AIW."""
+        import gzip
+        import math
+        import media_tool as mt
+
+        template = pipeline._find_gtr2_gmt_template()
+        corpus = pipeline._gtr2_hat_corpus()
+        if template is None or corpus is None:
+            self.skipTest("GTR2 GMT/HAT corpus not present")
+        stock = corpus / "3Brno.hat"
+        if not stock.is_file():
+            self.skipTest("GTR2 3Brno HAT not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            src = Path(td) / "source" / "TinyTrack"
+            (src / "Models").mkdir(parents=True)
+            (src / "Textures").mkdir()
+            (src / "Models" / "mesh.gmt").write_bytes(template)
+            (src / "Textures" / "surface.dds").write_bytes(_dds_header())
+            (src / "TinyTrack.trk").write_bytes(jca_crypt.encrypt_bytes(
+                b"CUBEASF\r\n\r\nTrackName=Tiny\r\n"))
+            (src / "TinyTrack.gdb").write_bytes(
+                b"TinyTrack\r\n{\r\n  TrackName=Tiny\r\n}\r\n")
+            waypoint_text = "".join(
+                f"[waypoint]\nwp_pos = ("
+                f"{300 * math.cos(2 * math.pi * i / 40):.3f}, "
+                f"{math.sin(i * 0.2):.3f}, "
+                f"{300 * math.sin(2 * math.pi * i / 40):.3f})\n"
+                for i in range(40))
+            (src / "TinyTrack.AIW").write_bytes(
+                ("[features]\n" + waypoint_text).encode())
+            # A same-stem source HAT supplies the layout signature; the stock
+            # GTR2 file itself is found through identify_hat_layout().
+            (src / "TinyTrack.hat").write_bytes(stock.read_bytes())
+
+            dst = Path(td) / "Locations" / "TinyTrack"
+            report = pipeline.convert_track(src, dst, template=template,
+                                            target_index=False)
+            self.assertNotIn("hat_generated", report)
+            self.assertFalse((dst.parent / "HAT_Dedicated").exists())
+
+            report = pipeline.convert_track(src, dst, template=template,
+                                            target_index=False,
+                                            generate_hat=True)
+            entries = report["hat_generated"]
+            self.assertEqual(len(entries), 1)
+            entry = entries[0]
+            self.assertEqual(entry["hat"], "TinyTrack.hat")
+            self.assertEqual(entry["validation"], [])
+            self.assertNotIn("skipped", entry)
+            self.assertNotIn("error", entry)
+            out = dst.parent / "HAT_Dedicated" / "TinyTrack.hat"
+            self.assertTrue(out.is_file())
+            payload = gzip.decompress(out.read_bytes())
+            self.assertEqual(mt.validate_hat(payload), [])
+            self.assertGreater(entry["records"], 0)
+            self.assertEqual(mt.hat_declared_counts(payload)[2],
+                             entry["records"])
+
+    def test_generate_hat_rejects_mismatched_explicit_template(self):
+        """An explicit template with another layout is skipped, not written."""
+        corpus = pipeline._gtr2_hat_corpus()
+        if corpus is None:
+            self.skipTest("GTR2 HAT corpus not present")
+        source = ROOT.parent / "Race07Complete/GameData/Locations/Brno_2007"
+        if not source.is_dir():
+            self.skipTest("Race07 Brno_2007 not present")
+        other = corpus / "3Monza.hat"
+        if not other.is_file():
+            self.skipTest("GTR2 Monza HAT not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            dst = Path(td) / "Locations" / "Brno_2007"
+            dst.mkdir(parents=True)
+            for aiw in source.glob("*.AIW"):
+                (dst / aiw.name).write_bytes(aiw.read_bytes())
+            entries = pipeline._generate_hats(source, dst,
+                                              template_path=other)
+            self.assertTrue(entries)
+            for entry in entries:
+                self.assertIn("skipped", entry)
+                self.assertNotIn("path", entry)
+            self.assertFalse((dst.parent / "HAT_Dedicated").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

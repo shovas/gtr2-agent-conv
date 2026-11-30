@@ -88,10 +88,14 @@ class TextConvertTest(unittest.TestCase):
 
         import mas_tool
 
-        archive = (ROOT.parent.parent / "tmp/opencode/gsc_whole/Locations/"
-                   "Brasilia/BrasiliaMesh.gtr")
+        # Read-only source fixture: converted scratch trees have already had
+        # these strings remapped, so scanning one made the test silently
+        # vacuous. Bama_SS.mas ships the same old stage-map string with a
+        # parseable material table, which is what the slice check needs.
+        archive = (ROOT.parent / "RF1Vanilla/GameData/Locations/"
+                   "BamaSuperspeedway/Bama_SS.mas")
         if not archive.is_file():
-            self.skipTest("converted GameStockCar sample not present")
+            self.skipTest("rF1 Bama source archive not present")
         _mtype, entries = mas_tool.read_archive(archive)
         checked = 0
         for entry in entries:
@@ -110,6 +114,8 @@ class TextConvertTest(unittest.TestCase):
                 continue
             import gmt_format
             before = gmt_format.parse_gmt(entry.name, data=entry.data)
+            if not before.materials:
+                continue
             slices_before = [tuple(struct.unpack_from("<II", m.raw, 144 + 264 * i))
                              for m in before.materials for i in range(3)]
             patched = tc.remap_gtr2_shader_names(entry.data)
@@ -118,6 +124,7 @@ class TextConvertTest(unittest.TestCase):
                             for m in after.materials for i in range(3)]
             self.assertEqual(slices_before, slices_after)
             self.assertNotIn(old_shader, patched)
+            self.assertEqual(len(patched), len(entry.data))
             checked += 1
         self.assertGreater(checked, 0)
 

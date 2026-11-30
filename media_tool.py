@@ -993,16 +993,19 @@ def generate_hat_skeleton(template: bytes,
 
 
 def hat_samples_from_aiw(data: str | Path, subdivisions: int = 4,
-                         height_offset: float = 0.0
+                         height_offset: float = 0.0,
+                         height_scale: float = 1.0
                          ) -> list[tuple[float, float, float]]:
     """Turn AIW waypoints into ``(x, height, z)`` HAT samples.
 
     Waypoints are densified by linear interpolation along consecutive pairs so
     the resulting triangle scale is closer to a real HAT record table (raw
     waypoints are ~10 m apart; real HAT leaves have median edges of 1-2 m).
-    AIW ``wp_pos.y`` is a terrain-aligned elevation but its origin differs per
-    track; pass ``height_offset`` (or use ``generate_hat_from_aiw``'s fitting)
-    to align it with a reference HAT.
+    Heights are transformed as ``y * height_scale + height_offset``. AIW
+    ``wp_pos.y`` is not a direct terrain height: across 24 same-layout Race07
+    AIWs a least-squares scale+offset fit reduces the median residual against
+    the HAT record table from 0.7-12.0 m (constant offset only) to 0.01-1.4 m,
+    so ``generate_hat_from_aiw`` fits both terms by default.
     """
     import simbin_text_tool
 
@@ -1021,17 +1024,21 @@ def hat_samples_from_aiw(data: str | Path, subdivisions: int = 4,
     if len(dedup) < 3:
         return []
     steps = max(1, int(subdivisions))
+
+    def aligned(height: float) -> float:
+        return height * height_scale + height_offset
+
     samples: list[tuple[float, float, float]] = []
     for i, point in enumerate(dedup[:-1]):
         nxt = dedup[i + 1]
-        samples.append((point[0], point[1] + height_offset, point[2]))
+        samples.append((point[0], aligned(point[1]), point[2]))
         for step in range(1, steps):
             t = step / steps
             samples.append((point[0] + (nxt[0] - point[0]) * t,
-                            point[1] + (nxt[1] - point[1]) * t + height_offset,
+                            aligned(point[1] + (nxt[1] - point[1]) * t),
                             point[2] + (nxt[2] - point[2]) * t))
     last = dedup[-1]
-    samples.append((last[0], last[1] + height_offset, last[2]))
+    samples.append((last[0], aligned(last[1]), last[2]))
     return samples
 
 
@@ -1099,15 +1106,18 @@ def generate_hat_from_aiw(template: bytes, aiw: str | Path,
                           max_triangles: int = 20000) -> bytes | None:
     """Generate a structurally valid HAT from a target track's AIW waypoints.
 
-    Heights come from AIW terrain elevations, aligned to the template HAT's
-    record heights when ``height_offset`` is omitted (negative of the median
-    nearest-record delta, so a uniform shift of AIW elevations leaves the
-    aligned output unchanged). Triangle positions use the
-    adjacency-oriented local triangulation; cached leaf heights remain the
-    pairwise endpoint averages verified on real leaves.
+    Heights come from AIW terrain elevations. When ``height_offset`` is
+    omitted, a least-squares scale+offset fit against the template HAT's
+    record heights is applied, so a uniform shift of AIW elevations leaves the
+    aligned output unchanged. AIW ``wp_pos.y`` is not a direct elevation:
+    across 24 same-layout Race07 AIWs the fit reduced the median nearest-record
+    residual from 0.7-12.0 m (constant offset only) to 0.01-1.4 m. Triangle
+    positions use the adjacency-oriented local triangulation; cached leaf
+    heights remain the pairwise endpoint averages verified on real leaves.
     """
     from statistics import median
 
+    height_scale = 1.0
     if height_offset is None:
         counts = hat_declared_counts(template)
         if counts is None:
@@ -1119,19 +1129,39 @@ def generate_hat_from_aiw(template: bytes, aiw: str | Path,
                    for i in range(counts[2])]
         waypoints = hat_samples_from_aiw(aiw, subdivisions=1)
         step = max(1, len(waypoints) // 200)
-        deltas = []
+        pairs = []
         for point in waypoints[::step]:
             _distance, height = min(
                 (math.dist((point[0], point[2]), (r[0], r[2])), r[1])
                 for r in records)
-            deltas.append(point[1] - height)
-        # ``deltas`` are (AIW elevation - reference HAT height). To align the
-        # generated samples with the reference, translate by the *negative*
-        # median delta. Adding it instead doubled any uniform shift of the AIW
-        # elevations (verified: +10 m in the source produced +20 m in output).
-        height_offset = -median(deltas) if deltas else 0.0
+            pairs.append((point[1], height))
+        if pairs:
+            mean_aiw = sum(pair[0] for pair in pairs) / len(pairs)
+            mean_hat = sum(pair[1] for pair in pairs) / len(pairs)
+            variance = sum((pair[0] - mean_aiw) ** 2 for pair in pairs)
+            covariance = sum((pair[0] - mean_aiw) * (pair[1] - mean_hat)
+                             for pair in pairs)
+            slope = covariance / variance if variance > 1e-9 else 0.0
+            if (math.isfinite(slope) and 1e-6 < abs(slope) < 1e6):
+                # ``deltas`` were (AIW elevation - reference HAT height). To
+                # align the generated samples with the reference, translate by
+                # the *negative* median delta. Adding it instead doubled any
+                # uniform shift of the AIW elevations (verified: +10 m in the
+                # source produced +20 m in output). The linear form retains
+                # that invariance because a uniform shift moves only the
+                # intercept.
+                height_scale = slope
+                height_offset = mean_hat - slope * mean_aiw
+                deltas = None
+            else:
+                deltas = [pair[0] - pair[1] for pair in pairs]
+        else:
+            deltas = []
+        if deltas is not None:
+            height_offset = -median(deltas) if deltas else 0.0
     samples = hat_samples_from_aiw(aiw, subdivisions=subdivisions,
-                                   height_offset=height_offset)
+                                   height_offset=height_offset,
+                                   height_scale=height_scale)
     triangles = hat_adjacent_triangles(samples, neighbors=neighbors,
                                        edge_ratio=edge_ratio,
                                        max_triangles=max_triangles)
@@ -1385,6 +1415,56 @@ def hat_height_match(payload: bytes, reference: bytes,
             "mean_abs_height_diff": measured,
             "shuffled_control": shuffled,
             "enrichment": shuffled / measured if measured else float("inf")}
+
+
+def hat_nearest_height_error(payload: bytes, reference: bytes,
+                             sample: int = 200) -> dict | None:
+    """Measure height agreement against the nearest reference record in ``(x,z)``.
+
+    Unlike :func:`hat_height_match`, this does not require identical sample
+    positions, so it works for AIW-derived HATs whose records sit on the racing
+    line rather than on the reference's sample grid. Up to ``sample`` records
+    spread evenly across ``payload`` are compared with their nearest neighbour
+    in ``reference`` by 2-D distance. Returns ``None`` when either record table
+    is unusable.
+
+    A small median is meaningful only when both HATs describe the same physical
+    layout; a different layout produces large distances/heights and is not a
+    converted HAT.
+    """
+    import statistics
+
+    def table(data: bytes) -> list[tuple[float, float, float]]:
+        counts = hat_declared_counts(data)
+        marker = data.find(b"generated\x00")
+        if counts is None or marker < 0:
+            return []
+        body = data[marker + 10:]
+        count = counts[2]
+        if count <= 0 or 48 + 16 * count > len(body):
+            return []
+        return [(struct.unpack_from("<f", body, 48 + 16 * k)[0],
+                 struct.unpack_from("<f", body, 48 + 16 * k + 8)[0],
+                 struct.unpack_from("<f", body, 48 + 16 * k + 12)[0])
+                for k in range(count)]
+
+    source, target = table(payload), table(reference)
+    if not source or not target:
+        return None
+    step = max(1, len(source) // max(1, int(sample)))
+    errors = []
+    for x, height, z in source[::step]:
+        errors.append(abs(height - min(target,
+                                       key=lambda r: (x - r[0]) ** 2
+                                       + (z - r[2]) ** 2)[1]))
+    if not errors:
+        return None
+    ordered = sorted(errors)
+    return {"sampled": len(errors),
+            "mean_abs_height_diff": sum(errors) / len(errors),
+            "median_abs_height_diff": statistics.median(errors),
+            "p90_abs_height_diff": ordered[min(len(ordered) - 1,
+                                               int(len(ordered) * 0.9))]}
 
 
 def hat_transfer_heights(source: bytes, target: bytes,

@@ -23,15 +23,32 @@
   HAT records in `(x,z)` and their `wp_pos.y` correlates with nearest record
   height (r 0.63-0.97) up to a per-track offset. `hat_samples_from_aiw()`
   densifies waypoints 4x; `hat_adjacent_triangles()` builds locally shared
-  triangles; `generate_hat_from_aiw()` fits the height offset and generates a
+  triangles; `generate_hat_from_aiw()` fits the height relation and generates a
   validator-clean HAT whose median perimeter (7.8 m), tree depth (13) and
   shared-edge fraction (0.72-0.74) are close to real HATs. It samples only the
   racing line and lacks the long-triangle tail (p90 ~11-13 m vs ~36-44 m real)
   — structurally valid, not semantically equivalent.
+- **Height alignment is scale+offset, not a constant:** across 24 same-layout
+  Race07 AIWs, least-squares `hat_height = slope * wp_y + intercept` lowered the
+  median nearest-record error to 0.00-1.41 m from 0.70-11.99 m. Slopes are
+  track-specific and may be small or negative (Monza 0.016, Oschersleben
+  -0.015). Uniform AIW shifts remain invariant. Verified Brno 2007: 0.286 m.
+- **Race07 converter wiring (opt-in):** `race07_to_gtr2.py --generate-hat`
+  matches each converted AIW's same-stem source `.hat` to a same-signature
+  GTR2 reference, generates, validates, and writes
+  `HAT_Dedicated/<TRK stem>.hat` (34/34 stock TRK/HAT stem pairs). Layouts
+  without a same-signature GTR2 reference are skipped with a reason. Not
+  in-game accepted.
+- **Leaf tail selector:** the 16-bit tail word at leaf offset 32 indexes the
+  global `0xb47ee8` vector via `0x5211c0` in GTL.exe (selected pointer at
+  runtime +0x54). Only 8 values occur over 149,799 GTR2 leaves
+  (7/0/10/8/1/3/2/11), and GTL.exe writes entries 10/11, so it is a surface
+  selector, not padding. The 104-byte entry contents remain unidentified.
 - API: `parse_hat_node_stream`, `serialize_hat_node_stream`,
   `hat_leaf_record_indices`, `hat_transfer_heights`, `generate_hat_skeleton`,
   `hat_samples_from_aiw`, `hat_adjacent_triangles`, `generate_hat_from_aiw`,
-  `hat_triangle_stats`, `nearest_sample_triangles`, `validate_hat`. CLI:
+  `hat_triangle_stats`, `hat_nearest_height_error`, `nearest_sample_triangles`,
+  `validate_hat`. CLI:
   `media_tool.py hat-generate-from-aiw TEMPLATE.hat TRACK.AIW OUT.hat`.
 
 Sources: `media_tool.py`, `docs/format-findings.md`, `docs/open-issues-research.md`.

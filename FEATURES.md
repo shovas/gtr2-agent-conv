@@ -87,13 +87,15 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 
 ## Convert a Race07 track tree to GTR2 (partial)
 
-**What it does**: Converts a whole Race07 location directory into a GTR2 location tree. It decrypts the JCA-wrapped Race07 configs and textures, converts DLC `RaceGMT\0` meshes, packages meshes and textures into a GTR2 `.gtr` archive, rewrites the TRK search paths/MASFile references, resolves shared textures listed in the source TRK, and omits the Race07 HAT cache (GTR2 regenerates it). A structural validator reports archive, GMT, encryption and reference problems. In-game acceptance is not verified.
+**What it does**: Converts a whole Race07 location directory into a GTR2 location tree. It decrypts the JCA-wrapped Race07 configs and textures, converts DLC `RaceGMT\0` meshes, packages meshes and textures into a GTR2 `.gtr` archive, rewrites the TRK search paths/MASFile references, resolves shared textures listed in the source TRK, and omits the Race07 HAT cache by default (GTR2 regenerates it). With `--generate-hat` it instead writes a new gzip HAT per converted AIW into `HAT_Dedicated`, named after the TRK stem, but only when the source HAT layout has a same-signature GTR2 reference. A structural validator reports archive, GMT, encryption, reference and (when generated) HAT problems. In-game acceptance is not verified.
 
 **How to ask**:
 - "Convert the Race07 Marrakech location tree into `/tmp/gtr2_marrakech`."
+- "Convert Brno 2007 and generate its HAT from the same-layout GTR2 reference."
 
 **Commands**:
 - `python3 race07_to_gtr2.py <source-location-dir> <output-dir>`
+- `python3 race07_to_gtr2.py --generate-hat <source-location-dir> <output-dir>`
 
 ## Batch-convert mesh archives
 
@@ -172,7 +174,7 @@ python3 gmt_tool.py relayout <input.gmt> <output.gmt>   # rebuild offsets after 
 
 ## 4. Inspect/round-trip DSI/HAT/GTT/VCR gzip containers
 
-**What it does**: Reads gzip-wrapped SimBin `.dsi`/`.hat`/`.gtt`/`.vcr` files, reports metadata, and round-trips content byte-for-byte (verified on all 197 shipped GTR2 containers). `.hat` payload bodies are partly decoded: the header holds a spatial-grid origin/scale (the former "signature"), the declared polygon count, its bisection-tree size and the record count, and a table of track-space height samples; `media_tool.py hat-layout FILE CORPUS_DIR` reports all of these and matches layouts across GTL/GTR2/Race07. The opaque per-record identifier has no decoder in either shipped executable; the trailing stream is known from code to be a tree of typed 34-byte nodes, but its framing transform and field semantics remain undecoded. **What you can do with it now:** `hat-validate` checks structural invariants (including that the node stream is present), `hat-match` compares height samples by `(x,z)` position rather than record order, and `hat-transfer-heights` copies GTL heights into a same-layout GTR2 HAT — applicable to 1/2 GTL and 5/18 Race07Vanilla layouts that have a GTR2 reference. `hat-generate-from-aiw` can also build a structurally valid HAT from a track's AIW waypoints using a reference HAT for layout: the generated median perimeter, tree depth and edge adjacency are close to real HATs, but it samples only the racing line and is not in-game validated.
+**What it does**: Reads gzip-wrapped SimBin `.dsi`/`.hat`/`.gtt`/`.vcr` files, reports metadata, and round-trips content byte-for-byte (verified on all 197 shipped GTR2 containers). `.hat` payload bodies are partly decoded: the header holds a spatial-grid origin/scale (the former "signature"), the declared polygon count, its bisection-tree size and the record count, and a table of track-space height samples; `media_tool.py hat-layout FILE CORPUS_DIR` reports all of these and matches layouts across GTL/GTR2/Race07. The opaque per-record identifier has no decoder in either shipped executable; the trailing stream is known from code to be a tree of typed 34-byte nodes, but its framing transform and field semantics remain undecoded. **What you can do with it now:** `hat-validate` checks structural invariants (including that the node stream is present), `hat-match` compares height samples by `(x,z)` position rather than record order, and `hat-transfer-heights` copies GTL heights into a same-layout GTR2 HAT — applicable to 1/2 GTL and 5/18 Race07Vanilla layouts that have a GTR2 reference. `hat-generate-from-aiw` can also build a structurally valid HAT from a track's AIW waypoints using a reference HAT for layout: the generated median perimeter, tree depth and edge adjacency are close to real HATs, but it samples only the racing line and is not in-game validated. `race07_to_gtr2.py --generate-hat` wires that generator into Race07 track conversion for layouts with a same-signature GTR2 reference, naming each HAT after its converted TRK; heights use a scale+offset AIW fit (verified median residual 0.00-1.41 m on 24 layouts). Generation is opt-in and not in-game validated.
 
 **How to ask**:
 - "Inspect this HAT/DSI file."

@@ -1261,6 +1261,22 @@ class MediaToolTest(unittest.TestCase):
         self.assertEqual(cli.returncode, 0, cli.stderr)
         self.assertEqual(json.loads(cli.stdout), result)
 
+    def test_hat_nearest_height_error(self):
+        """Nearest-record residual is zero for itself and large cross-track."""
+        dedicated = ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+        brno = dedicated / "3Brno.hat"
+        monza = dedicated / "3Monza.hat"
+        if not (brno.is_file() and monza.is_file()):
+            self.skipTest("GTR2 HAT corpus not present")
+        payload = media_tool.hat_decompress(brno)[0]
+        same = media_tool.hat_nearest_height_error(payload, payload, sample=50)
+        self.assertEqual(same["median_abs_height_diff"], 0.0)
+        self.assertEqual(same["p90_abs_height_diff"], 0.0)
+        other = media_tool.hat_nearest_height_error(
+            media_tool.hat_decompress(monza)[0], payload, sample=50)
+        self.assertGreater(other["median_abs_height_diff"], 1.0)
+        self.assertIsNone(media_tool.hat_nearest_height_error(b"x", payload))
+
     def test_hat_validator_corpus_and_metamorphic(self):
         """Structural validator is clean on all HATs and catches a count flip."""
         import subprocess

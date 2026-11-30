@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-30 11:25:24 -0500 - Opt-in HAT generation for Race07 conversions
+- `race07_to_gtr2.py --generate-hat` now writes GTR2 HATs for converted Race07 track layouts that have a same-signature stock GTR2 reference. The source AIW supplies track-space samples, the GTR2 HAT supplies the target layout/header, and output is named after the TRK stem under `HAT_Dedicated` (matching all 34 stock pairs). Opt-in and off by default; generation is skipped, with a reason, when no same-layout reference exists.
+- AIW height alignment now fits a least-squares scale+offset instead of a constant offset. Across 24 same-layout Race07 AIWs the median nearest-record height error fell from 0.70-11.99 m to 0.00-1.41 m; Brno's 2007 layout improved from 4.22 m to 0.29 m.
+- Generated Brno payload validates clean and pairs with `2007_Brno.trk`. Conversion-time structural validation only: no in-game acceptance is claimed.
+
 ## 2026-11-30 - GSC cubemap remap verified at scale
 - GSC refresh after enabling the cubemap remap: 10/10 items, 0 invalid/errors (1,618.6 s). Zero GMTs retain the old cubemap shader; seeded non-stock shader strings fell 310 → 256. Safety validator 0 errors. Remaining leaders: `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (106) and the mapped-but-not-in-our-stock `L1DIFFUSET0T1XT2T3` (81).
 

@@ -59,7 +59,8 @@ def _read_config_bytes(data: bytes) -> bytes:
 
 def convert_track(source: str | Path, target: str | Path,
                   template: bytes | None = None, asset_index=None,
-                  target_index=None) -> dict:
+                  target_index=None, generate_hat: bool = False,
+                  hat_template: str | Path | None = None) -> dict:
     """Convert a Race07 location directory into a GTR2 location tree."""
     src = Path(source)
     dst = Path(target)
@@ -247,6 +248,9 @@ def convert_track(source: str | Path, target: str | Path,
         if suffix == ".ani":
             report["animations"] += 1
 
+    if generate_hat:
+        report["hat_generated"] = _generate_hats(src, dst, hat_template)
+
     return report
 
 
@@ -431,6 +435,112 @@ def _find_gtr2_gmt_template() -> bytes | None:
     return None
 
 
+def _gtr2_hat_corpus() -> Path | None:
+    """Return GTR2's stock HAT directory, the only target-legitimate HAT source."""
+    dedicated = (Path(__file__).resolve().parent.parent / "GTR2Steam"
+                 / "GameData" / "Locations" / "HAT_Dedicated")
+    return dedicated if dedicated.is_dir() else None
+
+
+def _generate_hats(src: str | Path, dst: str | Path,
+                   template_path: str | Path | None = None) -> list[dict]:
+    """Generate GTR2 HATs for converted AIWs from same-layout stock templates.
+
+    Opt-in (``convert_track(..., generate_hat=True)``). For every converted
+    ``.aiw`` whose source folder has a same-stem ``.hat``, identify the source
+    layout against GTR2's stock HATs (or use an explicit template), generate a
+    new payload from the converted AIW waypoints, validate it, and write it to
+    ``<target parent>/HAT_Dedicated/<aiw stem>.hat``. Stock GTR2 names every HAT
+    after its TRK stem (34/34), so the converted TRK and HAT stay paired.
+
+    Heights are fitted to the template's record table by
+    :func:`media_tool.generate_hat_from_aiw`; the AIW samples cover only the
+    racing line, so this is structurally valid but not a full terrain model.
+    Nothing is written for layouts without a same-signature GTR2 reference.
+    """
+    import gzip
+
+    import media_tool as mt
+
+    source = Path(src)
+    target = Path(dst)
+    source_hats = {p.stem.lower(): p for p in source.rglob("*.hat") if p.is_file()}
+    aiws = sorted(p for p in target.iterdir()
+                  if p.is_file() and p.suffix.lower() == ".aiw")
+    corpus = _gtr2_hat_corpus()
+    explicit = Path(template_path) if template_path is not None else None
+    results: list[dict] = []
+    for aiw in aiws:
+        entry: dict = {"aiw": aiw.name, "hat": aiw.stem + ".hat"}
+        source_hat = source_hats.get(aiw.stem.lower())
+        if source_hat is None:
+            entry["skipped"] = "no same-stem source .hat"
+            results.append(entry)
+            continue
+        source_payload = mt.hat_decompress(source_hat)
+        if source_payload is None:
+            entry["skipped"] = "source .hat is not a gzip container"
+            results.append(entry)
+            continue
+        candidates = [explicit] if explicit is not None else None
+        if candidates is None:
+            if corpus is None:
+                entry["skipped"] = "GTR2 HAT corpus not present"
+                results.append(entry)
+                continue
+            identified = mt.identify_hat_layout(source_hat, corpus)
+            candidates = [Path(match) for match in identified.get("matches", [])]
+        if not candidates:
+            entry["skipped"] = "layout has no GTR2 reference HAT"
+            results.append(entry)
+            continue
+        template = None
+        template_used = None
+        for candidate in candidates:
+            loaded = mt.hat_decompress(candidate)
+            if loaded is None:
+                continue
+            if (mt.hat_layout_signature(loaded[0])
+                    != mt.hat_layout_signature(source_payload[0])):
+                continue
+            template, template_used = loaded[0], candidate
+            break
+        if template is None:
+            entry["skipped"] = ("template layout differs from the source .hat"
+                                if explicit is not None else
+                                "no readable same-layout GTR2 HAT")
+            results.append(entry)
+            continue
+        payload = mt.generate_hat_from_aiw(template, aiw)
+        if payload is None:
+            entry["error"] = "generator returned no payload"
+            results.append(entry)
+            continue
+        problems = mt.validate_hat(payload)
+        stats = mt.hat_triangle_stats(payload)
+        overlap = mt.hat_height_match(payload, template)
+        residual = mt.hat_nearest_height_error(payload, template)
+        entry.update({
+            "template": str(template_used),
+            "records": mt.hat_declared_counts(payload)[2] if mt.hat_declared_counts(payload) else 0,
+            "leaves": stats["leaves"] if stats else 0,
+            "validation": problems,
+            "positional_match_rate": overlap["match_rate"] if overlap else 0.0,
+            "nearest_height_error": residual,
+        })
+        if problems:
+            entry["error"] = "generated HAT failed validation"
+            results.append(entry)
+            continue
+        out_dir = target.parent / "HAT_Dedicated"
+        out_dir.mkdir(exist_ok=True)
+        out_path = out_dir / (aiw.stem + ".hat")
+        out_path.write_bytes(gzip.compress(payload, mtime=0))
+        entry["path"] = str(out_path)
+        results.append(entry)
+    return results
+
+
 def _rewrite_trk(data: bytes, name: str) -> str:
     """Replace search paths with the converted track's archive locations."""
     text = data.decode("latin-1")
@@ -501,8 +611,16 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("source")
     ap.add_argument("target")
+    ap.add_argument("--generate-hat", action="store_true",
+                    help="generate GTR2 HATs from converted AIWs using a "
+                         "same-layout stock HAT (opt-in)")
+    ap.add_argument("--hat-template", metavar="HAT",
+                    help="explicit same-layout GTR2 .hat instead of matching "
+                         "the source layout against GTR2's HAT_Dedicated")
     args = ap.parse_args(argv)
-    print(convert_track(args.source, args.target))
+    print(convert_track(args.source, args.target,
+                        generate_hat=args.generate_hat,
+                        hat_template=args.hat_template))
     return 0
 
 
