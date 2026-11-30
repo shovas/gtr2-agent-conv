@@ -282,22 +282,23 @@ captures shader-like names/tokens; it can include engine tokens or truncations.
   except `L2BUMPSP` (8, exact match - likely truncation artifact, not a valid
   shader def). Confirms they are not stock GTR2 material tokens like USEVERTEX*.
 
-## Track-local source presence for genuine unresolved refs (2026-11-30, read-only)
+## Track-local source presence for genuine unresolved refs (2026-11-30, read-only, corrected)
 
-Checked 130 genuine bounded unresolved refs from stale Race07 report against
-source track trees in `Race07Complete/GameData/Locations/<track>`:
+Checked 130 genuine bounded unresolved refs (stale summary) against source track
+trees in `Race07Complete/GameData/Locations/<track>`:
 
-- **55/130** have a unique exact-basename match in the corresponding source
-  track tree (0 ambiguous track-local exact matches); **73/130** have no
+- **55/130** have a unique exact-basename match in at least one context track's
+  source tree (0 ambiguous exact matches there); **73/130** have no such
   track-local exact match. **2** refs appear in track variants with matches.
-- Fresh-conversion spot checks (tmp, current code): `ambulance.dds` (Chayka),
-  `cone.dds` (Curitiba_2007), `grass_add.dds` (Brands_Hatch_2007),
-  `asphalt_tem.dds` (Nurburg) all resolve (not in `unresolved_refs`). These are
-  included directly from track source image files; stale-report presence is drift,
-  not missing resolver logic.
-- Implication: a bounded refresh is likely needed to measure true residual
-  unresolved refs; a new track-context auto-resolution rule is not justified by
-  this evidence.
+- **0** stale per-track unresolved refs have an exact basename present in the
+  same source track tree that reported them unresolved (checked 38 tracks with
+  unresolved refs). The 55 matches are in other tracks, not the reporting track.
+- Fresh-conversion spot checks (tmp, current code): Chayka, Curitiba_2007,
+  Brands_Hatch_2007, Nurburg converted cleanly for the sampled refs; this is
+  consistent with those tracks not reporting those specific refs unresolved.
+- Implication: same-track local-copy rule is not justified. Cross-track unique
+  copies may be relevant, but current converter already attempts corpus/asset
+  resolution; bounded refresh needed to measure true residuals.
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
