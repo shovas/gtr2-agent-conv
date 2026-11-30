@@ -148,6 +148,13 @@ not a different GTR2 stage layout. So a name-only remap is stage-compatible for
 8-string layout and leave or flag the 108 malformed ones, rather than defer the
 whole shader family.
 
+Post-change prediction from the current converted GSC tree: 2,038 GMTs carry
+the old cubemap shader; 1,750 have the well-formed 8-string layout and should
+be remapped, while 288 have the malformed 18-string layout and are expected to
+retain the old name. A source-side pre-conversion scan of GameStockCar `.mas`
+archives found only 24 raw occurrences and no parsed materials with that
+shader, so pre-conversion counts are not predictive — check converted output.
+
 ## HAT v2 auto height alignment sign error (2026-11-29)
 
 A metamorphic probe found that `generate_hat_from_aiw()` double-counted uniform
