@@ -328,7 +328,8 @@ def convert_game(game_data: str | Path, target: str | Path,
                  limit: int | None = None, resume: bool = True,
                  dry_run: bool = False, only: tuple[str, ...] = (),
                  jobs: int = 1, generate_hat: bool = False,
-                 hat_template: str | Path | None = None) -> dict:
+                 hat_template: str | Path | None = None,
+                 hat_dry_run: bool = False) -> dict:
     """Convert all discovered items, skipping unchanged completed ones.
 
     ``jobs`` bounds worker processes: 1 keeps the in-process path, >1 uses a
@@ -372,6 +373,32 @@ def convert_game(game_data: str | Path, target: str | Path,
                  if any(word in item["name"].lower() for word in wanted)]
     if limit is not None:
         items = items[:limit]
+    if hat_dry_run:
+        plan = []
+        for item in items:
+            if item["kind"] != "track":
+                continue
+            out = dst / "Locations" / item["name"]
+            src = Path(item["path"])
+            if not out.is_dir():
+                plan.append({"key": f"track:{item['name']}", "track": item["name"],
+                             "status": "missing_target"})
+                continue
+            entries = tracks._generate_hats(src, out, hat_template, dry_run=True)
+            plan.append({"key": f"track:{item['name']}", "track": item["name"],
+                         "status": "planned", "hat_generated": entries})
+        return {
+            "source": str(root), "target": str(dst),
+            "hat_dry_run": True, "items": len(plan),
+            "generate": sum(1 for p in plan for e in p.get("hat_generated", [])
+                            if "path" in e and "skipped" not in e and "error" not in e),
+            "skipped": sum(1 for p in plan for e in p.get("hat_generated", [])
+                           if "skipped" in e),
+            "errors": sum(1 for p in plan if p["status"] == "missing_target")
+                      + sum(1 for p in plan for e in p.get("hat_generated", [])
+                            if "error" in e),
+            "plan": plan,
+        }
     pending = []
     results_by_order = {}
     skipped = 0
@@ -510,6 +537,9 @@ def main(argv=None) -> int:
                          "stock references (opt-in)")
     ap.add_argument("--hat-template", metavar="HAT",
                     help="explicit same-layout GTR2 .hat template")
+    ap.add_argument("--hat-dry-run", action="store_true",
+                    help="report which tracks would generate/skip HATs "
+                         "without writing files or manifests")
     args = ap.parse_args(argv)
     kinds = ("track", "car") if args.kind == "both" else (args.kind,)
     print(json.dumps(convert_game(args.game_data, args.target, kinds,
@@ -517,7 +547,8 @@ def main(argv=None) -> int:
                                   dry_run=args.dry_run,
                                   only=tuple(args.only), jobs=args.jobs,
                                   generate_hat=args.generate_hat,
-                                  hat_template=args.hat_template), indent=2))
+                                  hat_template=args.hat_template,
+                                  hat_dry_run=args.hat_dry_run), indent=2))
     return 0
 
 

@@ -350,6 +350,33 @@ class ParallelDriverTest(unittest.TestCase):
                     entry.pop("converted_at", None)
             self.assertEqual(seq_manifest, par_manifest)
 
+    def test_hat_dry_run_plans_without_writing(self):
+        def fake_generate(src, dst, template_path=None, dry_run=False):
+            return [{"aiw": "A.AIW", "hat": "A.hat", "dry_run": dry_run,
+                     "path": str(Path(dst).parent / "HAT_Dedicated" / "A.hat"),
+                     "validation": []}]
+
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            base = Path(td)
+            root = base / "GameData"
+            loc = root / "Locations" / "A"
+            loc.mkdir(parents=True)
+            (loc / "A.trk").write_text("fake")
+            target = base / "out"
+            converted = target / "Locations" / "A"
+            converted.mkdir(parents=True)
+            (converted / "A.aiw").write_text("fake")
+
+            with patch.object(driver.tracks, "_generate_hats", fake_generate):
+                plan = driver.convert_game(root, target, kinds=("track",),
+                                           hat_dry_run=True)
+            self.assertTrue(plan["hat_dry_run"])
+            self.assertEqual(plan["items"], 1)
+            self.assertEqual(plan["generate"], 1)
+            self.assertFalse((target / driver._MANIFEST).exists())
+            self.assertFalse((target / "HAT_Dedicated").exists())
+            self.assertTrue(plan["plan"][0]["hat_generated"][0]["dry_run"])
+
 
 if __name__ == "__main__":
     unittest.main()

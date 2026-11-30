@@ -50,7 +50,7 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 - "Convert the whole Race07 game and generate HATs for the matched tracks."
 
 **Commands**:
-- `python3 race07_whole_game.py <Race07GameData> <output> [--kind track|car|both] [--limit N] [--dry-run] [--jobs N] [--generate-hat] [--hat-template HAT]`
+- `python3 race07_whole_game.py <Race07GameData> <output> [--kind track|car|both] [--limit N] [--dry-run] [--jobs N] [--generate-hat] [--hat-template HAT] [--hat-dry-run]`
 
 `--jobs` accepts 1 (default, in-process) through 4; results are identical regardless of worker count.
 
