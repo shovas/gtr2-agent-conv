@@ -77,10 +77,19 @@ Proposed feature, to be implemented as one coherent change:
    than physical cores manually — the 8-worker trial was explicitly declined —
    but the runner does not override an explicit choice. The efficiency line
    reports worker-seconds, wall time and efficiency so gains stay measurable.
-5. Acceptance: quick tier (196) and normal tier (356) unchanged; a full run —
+5. Acceptance: quick tier (199) and normal tier (359) unchanged; a full run —
    only on explicit prompt — must match test counts/failures and beat the
    1,053–1,391 s baseline without weakening assertions. If it does not, keep
    the efficiency reporting but drop the scheduling changes.
+
+**Result (2026-11-30):** implemented and measured. Quick 199/199, normal
+359/359; explicit full run at the default 4 workers took **1,305.9 s** for
+**921 tests, 0 failures, 1 skipped**, with `worker_seconds=5,183.6` and
+**99% efficiency**. That is inside the 1,053–1,391 s baseline range, so
+cost-based scheduling gave **no measurable wall-time gain** — the pool was
+already saturated. The per-test timing cache and efficiency report are kept as
+diagnostics; further speed-up requires reducing total work or more workers
+(declined on this host). The optimization to-do can be closed with that result.
 
 Original optimization ideas, in priority order (none changes what is asserted):
 

@@ -295,7 +295,10 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
     `knowledge/topics/ac2gtr2.md` and `docs/open-issues-research.md`.
 11. ~~Corpus-backed `garagespots`/`Instance=` fixes.~~ Resolved and refreshed.
     HAT needle thresholds and `pitspots ≤60` remain heuristics, not engine rules.
-12. **Adaptive full-tier scheduler — implemented, full comparison pending.**
+12. ~~Adaptive full-tier scheduler — implemented and measured.~~ Full run at
+    4 workers: 1,305.9 s, 921 tests, 0 failures, 99% efficiency — within the
+    1,053–1,391 s baseline, so no wall-time gain; timing/efficiency reporting
+    retained as diagnostics. To-do closed; see `docs/testing-protocol.md`.
     Review
     found the 4-worker pool is already near its efficiency ceiling (~5,000–
     5,300 worker-seconds total vs 1,230–1,391 s wall, ~90–100% efficiency), so

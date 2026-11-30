@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30: measured the adaptive full-tier scheduler at 4 workers: 1,305.9 s, 921 tests, 0 failures, 5,183.6 worker-seconds (99% efficiency) — within the prior 1,053–1,391 s range, so no wall-time gain. Timing/efficiency reporting kept as diagnostics; optimization to-do closed. Updated `docs/testing-protocol.md`, `docs/status-handoff.md`, `CHANGES.md`.
+
 - 2026-11-29: corrected worker policy — `run_tests.py --jobs` defaults to physical cores (4 here) but explicit values are honoured (memory guard only). The user declines >4 workers on this host as a usage decision; the 8-worker trial was removed from the plan. Updated `run_tests.py`, `docs/testing-protocol.md`, `docs/status-handoff.md`, `CHANGES.md`.
 
 - 2026-11-29: implemented the adaptive full-tier scheduler in `run_tests.py`: per-test timing, EMA duration cache in gitignored `.cache/`, cost-weighted balanced shards, `--jobs` up to logical CPUs, and efficiency reporting. Runner tests 11/11, quick 199/199 (97% efficiency), normal 359/359 (79%). Full-tier wall-time comparison pending.

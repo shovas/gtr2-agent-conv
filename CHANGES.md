@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-30 - Full-tier scheduler measured, no wall-time gain
+- Explicit full-tier run with the adaptive scheduler at the default 4 workers: 1,305.9 s, 921 tests, 0 failures, 1 skipped, 5,183.6 worker-seconds (99% efficiency). That is inside the prior 1,053–1,391 s range, so cost-based scheduling did not speed up the suite — the pool was already saturated. Per-test timing and efficiency reporting are retained as diagnostics; the optimization to-do is closed.
+
 ## 2026-11-29 - Physics warnings classified
 - The 7 advisory physics warnings are template/content gaps, not conversion defects: Race07 `.hdc` files contain no `Horsepower` key (0/42), so declared values come from GTR2 templates while derived values come from the transferred torque curves; replacing one with the other would be unsafe. Volvo_C30 ships no `.tyr`. No code change; recorded in `docs/open-issues-research.md`.
 
