@@ -16,6 +16,8 @@ from simbin_text_tool import aiw_for_simbin
 # block has the same texture-slice count in both corpora: stock L0SPECULART0
 # and converted L0SPECULARMAPT0 both carry 0 L0 textures (576/719 materials).
 _SHADER_REMAPS = ((b"L0SPECULARMAPT0\x00", b"L0SPECULART0\x00"),)
+_GSC_OLD = b"L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0"
+_GSC_NEW = b"L2BUMPCMAPSPECMAPADDALPHAREFLECTT0"
 
 
 def remap_gtr2_shader_names(data: bytes) -> bytes:
@@ -25,6 +27,37 @@ def remap_gtr2_shader_names(data: bytes) -> bytes:
             padded = new + b"\x00" * (len(old) - len(new))
             data = data.replace(old, padded)
     return data
+
+
+def remap_gsc_cubemap_shaders(data: bytes) -> bytes:
+    """Remap GSC cubemap shader only when every such level is well-formed.
+
+    Stock `L2BUMPCMAPSPECMAPADDALPHAREFLECTT0` has 8 stage strings (6 textures
+    plus two MATH). Converted GSC materials with exactly 8 match it; 18-string
+    materials contain malformed duplicated fragments and are left untouched.
+    """
+    import re
+
+    import gmt_format
+
+    old = _GSC_OLD.decode("ascii")
+    try:
+        gmt = gmt_format.parse_gmt("x.gmt", data=data)
+    except Exception:
+        return data
+    counts = []
+    for material in gmt.materials:
+        strings = [value.upper() for value in material.strings]
+        if old not in strings:
+            continue
+        index = strings.index(old) + 1
+        while index < len(strings) and not re.match(r"^L[012]", strings[index]):
+            index += 1
+        counts.append(index - (strings.index(old) + 1))
+    if not counts or any(count != 8 for count in counts):
+        return data
+    padded = _GSC_NEW + b"\x00" * (len(_GSC_OLD) - len(_GSC_NEW))
+    return data.replace(_GSC_OLD + b"\x00", padded + b"\x00")
 
 
 def patch_archive_shaders(path: str | Path) -> int:
@@ -38,6 +71,7 @@ def patch_archive_shaders(path: str | Path) -> int:
         if not entry.name.lower().endswith(".gmt") or not entry.data:
             continue
         patched = remap_gtr2_shader_names(entry.data)
+        patched = remap_gsc_cubemap_shaders(patched)
         if patched != entry.data:
             entry.data = patched
             changed += 1

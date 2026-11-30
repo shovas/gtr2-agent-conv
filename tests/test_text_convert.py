@@ -28,6 +28,26 @@ class TextConvertTest(unittest.TestCase):
         self.assertEqual(tc.remap_gtr2_shader_names(
             b"L0SPECULART0\x00"), b"L0SPECULART0\x00")
 
+    def test_remap_gsc_cubemap_shaders_gated(self):
+        import mas_tool
+
+        archive = (ROOT.parent.parent / "tmp/opencode/gsc_whole/Locations/Brasilia/"
+                   "BrasiliaMesh.gtr")
+        if not archive.is_file():
+            self.skipTest("converted GameStockCar sample not present")
+        _mtype, entries = mas_tool.read_archive(archive)
+        by_name = {entry.name.lower(): entry.data for entry in entries
+                   if entry.name.lower().endswith(".gmt")}
+        well = by_name.get("ambulance_lod01.gmt")
+        malformed = by_name.get("pitstand_amg.gmt")
+        if not well or not malformed:
+            self.skipTest("sample GMTs not present")
+        patched = tc.remap_gsc_cubemap_shaders(well)
+        self.assertEqual(len(patched), len(well))
+        self.assertIn(b"L2BUMPCMAPSPECMAPADDALPHAREFLECTT0", patched)
+        self.assertNotIn(tc._GSC_OLD, patched)
+        self.assertEqual(tc.remap_gsc_cubemap_shaders(malformed), malformed)
+
     def test_scn_to_trk_rules(self):
         out = tc.scn_to_trk(SCN, "JOESVILLE_SPEEDWAY")
         self.assertIn("SearchPath=GameData\\Locations\\Shared", out)

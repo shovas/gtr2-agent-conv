@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: implemented the gated GSC cubemap shader remap (only stock-compatible 8-string material levels; malformed 18-string ones untouched). Brasilia one-off: 221 GMTs remapped, 36 malformed left. Quick 193/193, normal 352/352 (one scratch-dependent skip), full and GSC refresh pending. `CHANGES.md` updated.
+
 - 2026-11-29: verified the shader-remap refreshes: rF1 16/16, GTL 11/11, GSC 10/10 (0 invalid/errors). No output retains `L0SPECULARMAPT0`; 1,799 rF1 and 5 GTL GMTs carry `L0SPECULART0`, while 2,038 GSC cubemap strings await the deferred remap. Runtime-safety validator: 0 errors on all three trees. Updated `docs/status-handoff.md`, `CHANGES.md`.
 
 - 2026-11-29: full ladder passed after the stage-compatible shader remap: quick 192/192, normal 351/351, full 913/913 (0 failures, 1 skipped, 1,119.9 s). Refreshes of rF1/GTL/GSC whole-game outputs are in progress. Updated `docs/status-handoff.md`, `CHANGES.md`.
