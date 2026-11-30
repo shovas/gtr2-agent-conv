@@ -298,6 +298,31 @@ def _shorten_trk_instances(text: str) -> tuple[str, int]:
     return re.sub(r"(?im)^(\s*Instance\s*=\s*)(\S+)", replace, text), changed
 
 
+def _image_ref_is_bounded(raw: bytes, token: bytes) -> bool:
+    """True when *token* appears in *raw* as a whole filename, not mid-token.
+
+    ``gmt_format`` extracts printable runs from fixed-size binary fields; when a
+    material/stage boundary splits a texture name, the suffix can be extracted as
+    a separate string (e.g. ``GENERAL_S.DDS`` split into ``GENERAL`` +
+    ``_S.DDS``). Accept a ref only if some raw occurrence is not preceded or
+    followed by a filename character.
+    """
+    word = set(b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-\\")
+    haystack = raw.lower()
+    needle = token.lower()
+    start = 0
+    while True:
+        i = haystack.find(needle, start)
+        if i < 0:
+            return False
+        before_ok = i == 0 or raw[i - 1] not in word
+        end = i + len(token)
+        after_ok = end >= len(raw) or raw[end] not in word
+        if before_ok and after_ok:
+            return True
+        start = i + 1
+
+
 def _collect_texture_refs(data: bytes, name: str, out: set[str],
                           materials: set[str] | None = None) -> None:
     try:
@@ -312,7 +337,10 @@ def _collect_texture_refs(data: bytes, name: str, out: set[str],
             strings.extend(stage.strings)
         for s in strings:
             for tok in _IMAGE_RE.findall(s):
-                out.add(tok.replace("\\", "/").split("/")[-1].lower())
+                ref = tok.replace("\\", "/").split("/")[-1].lower()
+                if not _image_ref_is_bounded(data, tok.encode("latin-1", "ignore")):
+                    continue
+                out.add(ref)
 
 
 def _search_dirs(src: Path) -> list[Path]:

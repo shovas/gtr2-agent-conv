@@ -109,6 +109,25 @@ class Race07PipelineTest(unittest.TestCase):
             self.assertIn((ref[:-4] + '.dds').lower(), names)
             self.assertTrue(pipeline.validate_output(dst)["ok"])
 
+    def test_collect_texture_refs_ignores_split_boundary_artifacts(self):
+        """A texture name split across a binary field must not emit a suffix ref."""
+        from types import SimpleNamespace
+
+        # Simulate GENERAL_S.DDS split as "...GENERAL" | "_S.DDS..." in raw bytes.
+        raw = b"\x00\x00GENERAL_S.DDS\x00\x00"
+        mat = SimpleNamespace(name="M", strings=["_S.DDS", "GENERAL_S.DDS"],
+                              stages=[SimpleNamespace(strings=[])])
+        fake_gmt = SimpleNamespace(materials=[mat])
+        orig = pipeline.parse_gmt
+        pipeline.parse_gmt = lambda name, data=None: fake_gmt
+        try:
+            out = set()
+            pipeline._collect_texture_refs(raw, "X.GMT", out)
+        finally:
+            pipeline.parse_gmt = orig
+        self.assertIn("general_s.dds", out)
+        self.assertNotIn("_s.dds", out)
+
     def test_extension_insensitive_texture_reference(self):
         """A `.tga` material ref ships and resolves as a same-stem `.dds`."""
         import gmt_format
