@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Volvo ANI and HAT adaptation
+- `text_convert.convert_tree()` now adds missing GTR2 ANI motion blocks from a stock template (7 added for Volvo Chayka) and skips source-game HAT caches that GTR2 regenerates. With the earlier TRK/GDB fixes, a Chayka conversion now validates with **0 problems** (previously 11 ANI + HAT + MASFile issues). Quick 196/196, normal 356/356; full pending.
+
 ## 2026-11-29 - Volvo-adapt refreshes verified
 - Refreshed all three `text_convert`-based drivers after the adaptation: rF1 16/16 (157.6 s), GTL 11/11 (50.8 s), GSC 10/10 (1,902.4 s), all 0 invalid/errors. Shader scans show no regression (rF1/GTL old labels 0; GSC still 288 malformed old cubemap names). Runtime-safety validator: 0 errors on all three. No push without explicit prompt.
 

@@ -19,6 +19,24 @@ View=mainview
 
 
 class TextConvertTest(unittest.TestCase):
+    def test_volvo_style_ani_gets_motion_blocks(self):
+        import gtl_to_gtr2 as gtl
+        import tempfile
+
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            src = Path(td) / "src" / "Chayka"
+            src.mkdir(parents=True)
+            (src / "Chayka.ani").write_bytes(
+                b"Motions=Pos\r\n{\r\n  Pos=(0,0,0)\r\n}\r\n")
+            (src / "Chayka.hat").write_bytes(b"source HAT cache")
+            out = Path(td) / "out"
+            report = tc.convert_tree(src, out)
+            self.assertGreaterEqual(report.get("ani_blocks_added", 0), 8)
+            self.assertEqual(report.get("hat_skipped"), 1)
+            self.assertEqual(list(out.rglob("*.hat")), [])
+            self.assertEqual(gtl.validate_ani(
+                (out / "Chayka.ani").read_bytes()), [])
+
     def test_volvo_style_trk_gets_shared_masfiles(self):
         import tempfile
 

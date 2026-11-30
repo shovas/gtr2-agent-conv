@@ -77,6 +77,17 @@ def _gtr2_gdb_template() -> bytes | None:
     return None
 
 
+def _gtr2_ani_template() -> bytes | None:
+    """Any stock GTR2 ANI used as a source of required motion blocks."""
+    root = Path(__file__).resolve().parent.parent / "GTR2Steam" / "GameData" / "Locations"
+    if not root.is_dir():
+        return None
+    for path in sorted(root.rglob("*.ani")):
+        if path.is_file() and path.read_bytes():
+            return path.read_bytes()
+    return None
+
+
 def ensure_shared_masfiles(text: str) -> tuple[str, int]:
     """Add GTR2's stock shared MASFile declarations when a TRK has none."""
     if re.search(r"(?im)^\s*MASFile\s*=", text):
@@ -449,6 +460,27 @@ def convert_tree(source: str | Path, target: str | Path, check: bool = False,
                     report["adapted"] += 1
                 out.write_bytes(data)
             report["aiw"] += 1
+        elif ext == ".hat":
+            # GTR2 regenerates HAT caches; source-game bodies are not portable.
+            report["hat_skipped"] = report.get("hat_skipped", 0) + 1
+            continue
+        elif ext == ".ani":
+            if not check:
+                out = dst / rel
+                out.parent.mkdir(parents=True, exist_ok=True)
+                data = decode_config_bytes(path.read_bytes()).encode("latin-1")
+                template = templates.get(path.name.lower(), fallbacks.get(".ani"))
+                template_data = (template.read_bytes() if template is not None
+                                 else _gtr2_ani_template())
+                if template_data is not None:
+                    import gtl_to_gtr2 as gtl
+                    data, change = gtl.adapt_ani_from_template(data,
+                                                               template_data)
+                    report["ani_blocks_added"] = (
+                        report.get("ani_blocks_added", 0)
+                        + change["blocks_added"])
+                out.write_bytes(data)
+            report["ani"] = report.get("ani", 0) + 1
         elif ext == ".gdb":
             if not check:
                 out = dst / rel
