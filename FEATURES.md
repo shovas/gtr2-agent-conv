@@ -42,14 +42,15 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 
 ## Convert a whole Race07 game tree (partial)
 
-**What it does**: Converts every available Race07 location and car into a GTR2 tree in one resumable run. It records what has already been converted, skips unchanged inputs, caches asset hashes, and writes a consolidated report of converted/invalid items and unresolved resource references. Runs can be limited or previewed, and independent items can be converted in parallel to shorten whole-game refreshes.
+**What it does**: Converts every available Race07 location and car into a GTR2 tree in one resumable run. It records what has already been converted, skips unchanged inputs, caches asset hashes, and writes a consolidated report of converted/invalid items and unresolved resource references. Runs can be limited or previewed, and independent items can be converted in parallel to shorten whole-game refreshes. With `--generate-hat` it also writes validator-clean GTR2 HATs for tracks whose layouts match a stock GTR2 reference; enabling the option invalidates resumed track items so they are rebuilt with HATs.
 
 **How to ask**:
 - "Convert all Race07 tracks and cars into `/tmp/race07_gtr2`, resuming if interrupted."
 - "Refresh the converted cars with two worker processes."
+- "Convert the whole Race07 game and generate HATs for the matched tracks."
 
 **Commands**:
-- `python3 race07_whole_game.py <Race07GameData> <output> [--kind track|car|both] [--limit N] [--dry-run] [--jobs N]`
+- `python3 race07_whole_game.py <Race07GameData> <output> [--kind track|car|both] [--limit N] [--dry-run] [--jobs N] [--generate-hat] [--hat-template HAT]`
 
 `--jobs` accepts 1 (default, in-process) through 4; results are identical regardless of worker count.
 

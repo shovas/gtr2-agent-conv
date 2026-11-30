@@ -171,6 +171,13 @@ def _build_indexes(root: Path, dst: Path):
     return index, target_index, target_game
 
 
+def _hat_option_version(generate_hat: bool,
+                        hat_template: str | Path | None) -> str:
+    """Manifest-version suffix for output-affecting HAT generation options."""
+    template_key = str(Path(hat_template).resolve()) if hat_template else ""
+    return f"|hat={int(bool(generate_hat))}|template={template_key}"
+
+
 def _clamp_jobs(jobs: int) -> int:
     """Bound requested parallelism to a safe, positive worker count."""
     try:
@@ -259,7 +266,8 @@ def _run_deltas(prior: dict, results: list[dict]) -> dict:
 
 
 def _convert_one(item: dict, game_data: str, target: str, version: str,
-                 order: int) -> dict:
+                 order: int, generate_hat: bool = False,
+                 hat_template: str | Path | None = None) -> dict:
     """Convert one item in process-local state; no shared files are written.
 
     Each worker builds its own indexes from the on-disk caches and returns the
@@ -279,7 +287,9 @@ def _convert_one(item: dict, game_data: str, target: str, version: str,
     try:
         if item["kind"] == "track":
             report = tracks.convert_track(item["path"], out, asset_index=index,
-                                          target_index=target_index)
+                                          target_index=target_index,
+                                          generate_hat=generate_hat,
+                                          hat_template=hat_template)
             valid = tracks.validate_output(out)
         else:
             report = cars.convert_car(item["path"], out, asset_index=index)
@@ -315,7 +325,8 @@ def convert_game(game_data: str | Path, target: str | Path,
                  kinds: tuple[str, ...] = ("track", "car"),
                  limit: int | None = None, resume: bool = True,
                  dry_run: bool = False, only: tuple[str, ...] = (),
-                 jobs: int = 1) -> dict:
+                 jobs: int = 1, generate_hat: bool = False,
+                 hat_template: str | Path | None = None) -> dict:
     """Convert all discovered items, skipping unchanged completed ones.
 
     ``jobs`` bounds worker processes: 1 keeps the in-process path, >1 uses a
@@ -347,6 +358,11 @@ def convert_game(game_data: str | Path, target: str | Path,
     index, _target_index, target_game = _build_indexes(root, dst)
     _WORKER_INDEXES = (index, _target_index)
     version, pipeline_modules = context_version(root, target_game)
+    # HAT generation is an output-affecting option, so enable/disable and an
+    # explicit template must invalidate resumed items. Without this, a track
+    # converted before the flag was set would be skipped and never get a HAT.
+    template_key = str(Path(hat_template).resolve()) if hat_template else ""
+    version += _hat_option_version(generate_hat, hat_template)
     items = discover(root, kinds)
     if only:
         wanted = tuple(name.lower() for name in only)
@@ -389,12 +405,14 @@ def convert_game(game_data: str | Path, target: str | Path,
     try:
         if jobs == 1:
             for order, item in pending:
-                commit(_convert_one(item, str(root), str(dst), version, order), order)
+                commit(_convert_one(item, str(root), str(dst), version, order,
+                                    generate_hat, hat_template), order)
         else:
             with ProcessPoolExecutor(max_workers=jobs) as pool:
                 futures = {
                     pool.submit(_convert_one, item, str(root), str(dst),
-                                version, order): (order, item)
+                                version, order, generate_hat, hat_template):
+                        (order, item)
                     for order, item in pending
                 }
                 for future in as_completed(futures):
@@ -426,6 +444,8 @@ def convert_game(game_data: str | Path, target: str | Path,
         "duration_s": round(time.monotonic() - start, 1),
         "asset_index": index.report(),
         "version": version[:16],
+        "generate_hat": bool(generate_hat),
+        "hat_template": template_key or None,
         "pipeline_modules": pipeline_modules,
         "coverage": coverage_totals(manifest),
         "manifest_items": len(manifest),
@@ -483,12 +503,19 @@ def main(argv=None) -> int:
                     help="only convert names containing this text (repeatable)")
     ap.add_argument("--jobs", type=int, default=1,
                     help=f"worker processes (1 default, max {_MAX_JOBS})")
+    ap.add_argument("--generate-hat", action="store_true",
+                    help="generate GTR2 HATs for tracks with same-layout "
+                         "stock references (opt-in)")
+    ap.add_argument("--hat-template", metavar="HAT",
+                    help="explicit same-layout GTR2 .hat template")
     args = ap.parse_args(argv)
     kinds = ("track", "car") if args.kind == "both" else (args.kind,)
     print(json.dumps(convert_game(args.game_data, args.target, kinds,
                                   limit=args.limit, resume=not args.no_resume,
                                   dry_run=args.dry_run,
-                                  only=tuple(args.only), jobs=args.jobs), indent=2))
+                                  only=tuple(args.only), jobs=args.jobs,
+                                  generate_hat=args.generate_hat,
+                                  hat_template=args.hat_template), indent=2))
     return 0
 
 

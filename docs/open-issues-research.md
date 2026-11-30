@@ -327,8 +327,12 @@ End-to-end verification (real CLI, scratch target):
 wrote `HAT_Dedicated/2007_Brno.hat` paired with `2007_Brno.trk`;
 `media_tool.py hat-validate` printed `hat: ok`; the report records 5,213
 records, 20,000 leaves, clean validation and median nearest-height error
-0.286 m (p90 1.70 m). Quick 202/202, normal 364/364 after adding regressions
-for uppercase source stems and a negative-slope layout. No in-game acceptance is
+0.286 m (p90 1.70 m). The same opt-in path is exposed by
+`race07_whole_game.py --generate-hat` (and `--hat-template`); its manifest
+version includes those options so enabling HATs invalidates resumed tracks. A
+bounded Brno 2007 run wrote the expected clean HAT. Quick 202/202, normal
+366/366 after adding regressions for uppercase source stems, a negative-slope
+layout and whole-game option threading. No in-game acceptance is
 claimed: generation still samples only the racing line, caps leaves at 20,000
 and lacks the long-triangle tail.
 

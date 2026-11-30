@@ -148,9 +148,10 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   from 0.70-11.99 m to 0.01-1.46 m median nearest-record error, and all 25
   generated payloads validate clean (output residual 0.000-0.823 m median).
   Real Brno 2007 validates at 0.29 m. New regressions cover uppercase source
-  HAT stems (Anderstorp) and negative AIW-height slope (Oschersleben). Tests:
-  quick **202/202**, normal **364/364**. Structural validation only — no
-  in-game geometry acceptance.
+  HAT stems (Anderstorp) and negative AIW-height slope (Oschersleben). The
+  whole-game driver also exposes `--generate-hat`/`--hat-template`; enabling
+  either invalidates resumed track items. Tests: quick **202/202**, normal
+  **366/366**. Structural validation only — no in-game geometry acceptance.
 - rF1 whole-game driver (`rf1_whole_game.py`): full vanilla run converted and
   validated 16/16 locations (111.0 s; 70 archives, 39 AIW, 39 TRK, 78
   adaptations, 273 TDF vars); resume dry-run skips all 16.

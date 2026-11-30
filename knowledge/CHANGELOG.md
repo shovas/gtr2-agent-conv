@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30 11:57:03 -0500: Exposed opt-in HAT generation in `race07_whole_game.py` (`--generate-hat`, `--hat-template`). HAT options are part of the manifest version so resumed tracks rebuild when the flag/template changes. Bounded Brno 2007 CLI run produced a clean 5,213-record HAT paired with its TRK. Whole-game regressions cover option threading and version invalidation. Quick 202/202, normal 366/366.
+
 - 2026-11-30 11:43:24 -0500: Added HAT converter regressions for uppercase source-stem matching (Anderstorp `2007_ANDERSTORP.hat`) and negative AIW-height slope (Oschersleben). Quick 202/202, normal 364/364.
 
 - 2026-11-30 11:38:25 -0500: Extended HAT verification to every Race07 AIW with a source HAT: 87 inspected, 25 same-signature GTR2 references, 25/25 generated `validate_hat()`-clean payloads (output residual 0.000-0.823 m median), 62 skipped with reasons. Corrected the fit claim from 24 to 25 layouts (including Anderstorp, found by case-insensitive stem matching) and the fit range to 0.01-1.46 m vs 0.70-11.99 m constant. Docs-only plus docstring corrections.

@@ -244,6 +244,52 @@ class ParallelDriverTest(unittest.TestCase):
             finally:
                 driver._WORKER_INDEXES = previous
 
+    def test_convert_one_threads_hat_options(self):
+        """Whole-game tracks pass opt-in HAT settings to the track converter."""
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            root = Path(td) / "GameData"
+            folder = root / "Locations" / "Alpha"
+            folder.mkdir(parents=True)
+            dst = Path(td) / "out"
+            dst.mkdir()
+            index, target_index, _ = driver._build_indexes(root, dst)
+            previous = driver._WORKER_INDEXES
+            driver._WORKER_INDEXES = (index, target_index)
+            captured = {}
+
+            def fake_track(src, out, asset_index=None, target_index=None,
+                           generate_hat=False, hat_template=None):
+                captured.update(generate_hat=generate_hat,
+                                hat_template=hat_template)
+                out.mkdir(parents=True, exist_ok=True)
+                return {"meshes": 0}
+
+            try:
+                with patch.object(driver, "_build_indexes",
+                                  side_effect=AssertionError("indexes rebuilt")), \
+                        patch.object(driver.tracks, "convert_track", fake_track), \
+                        patch.object(driver.tracks, "validate_output",
+                                     lambda out: {"ok": True}):
+                    result = driver._convert_one(
+                        {"kind": "track", "name": "Alpha", "path": folder},
+                        str(root), str(dst), "v", 0,
+                        generate_hat=True, hat_template="same-layout.hat")
+                self.assertEqual(result["status"], "converted")
+                self.assertIs(captured["generate_hat"], True)
+                self.assertEqual(captured["hat_template"], "same-layout.hat")
+            finally:
+                driver._WORKER_INDEXES = previous
+
+    def test_hat_options_change_resume_version(self):
+        """Enabling HATs or changing templates invalidates resumed items."""
+        off = driver._hat_option_version(False, None)
+        on = driver._hat_option_version(True, None)
+        explicit = driver._hat_option_version(True, "same-layout.hat")
+        self.assertNotEqual(off, on)
+        self.assertNotEqual(on, explicit)
+        self.assertIn("hat=1", on)
+        self.assertIn("same-layout.hat", explicit)
+
     @unittest.skipUnless(multiprocessing.get_start_method() == "fork",
                          "worker patches require the fork start method")
     def test_parallel_matches_sequential(self):
