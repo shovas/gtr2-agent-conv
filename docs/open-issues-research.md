@@ -220,6 +220,21 @@ pre-conversion scan of GameStockCar `.mas` archives found only 24 raw
 occurrences and no parsed materials with that shader, so pre-conversion counts
 are not predictive — check converted output.
 
+## RaceGMT column 4: geometric perimeter/edge negatives (2026-11-30)
+
+Tried the remaining simple geometric candidates on 1,206 records whose vertex
+table decodes: triangle perimeter, maximum edge, minimum edge and XZ area
+computed from the record's three vertex indices. None matched column 4 within
+1e-5 (0/1,206 for each); median absolute errors were 8.99 / 1.99 / 2.69 / 1.52
+and maxima 116.0 / 25.8 / 27.3 / 630.7. Together with the earlier area/y-span,
+UV, hash, linear-combination, projection and executable-constant negatives,
+this closes the "simple scalar geometry proxy" family. Column 4 still needs a
+producer/consumer trace or a structurally different hypothesis.
+
+Binary checks in `Race_Steam.exe` found no xrefs for the `RaceGMT\0` magic or
+the `0x20004051` / `0x2000403d` submesh constants; `0x04000020` hits are
+generic and not a parser entry point.
+
 ## HAT leaf tail field is a small surface selector (2026-11-30)
 
 Following the consumer trace, the 16-bit word at leaf offset 32 (the value

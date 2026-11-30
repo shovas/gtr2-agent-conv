@@ -27,6 +27,11 @@ sufficient for conversion as long as the word is authored-state data.
 
 ## 2. RaceGMT triangle column 4 — unresolved
 
+- Geometric perimeter / max edge / min edge / XZ area of the record's triangle
+  (1,206 decodable records): zero exact matches within 1e-5; median absolute
+  errors 8.99 / 1.99 / 2.69 / 1.52 and maxima 116.0 / 25.8 / 27.3 / 630.7.
+  No simple edge-length or area proxy explains column 4.
+
 | Rejected hypothesis | Evidence | Reconsider when |
 |---|---|---|
 | Triangle area / edge lengths / y-span | r=+1.000 was collinearity; max errors 1.47 / 2.38 / 3.41 | New structural hypothesis |

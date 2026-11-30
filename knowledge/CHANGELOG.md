@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30: RaceGMT column 4 geometric-proxy negatives recorded (perimeter/max/min edge/XZ area: 0/1206 exact; median errors 8.99/1.99/2.69/1.52) plus no Race_Steam.exe xrefs for RaceGMT magic or submesh constants. Simple-scalar hypothesis family closed. `docs/negative-results-index.md`, `docs/open-issues-research.md` updated.
+
 - 2026-11-30: HAT leaf tail word identified as a small surface-type selector: only 8 values across 149,799 GTR2 leaves (7/0/10/8/1/3/2/11), same pattern in Race07; GTL.exe writes vector entries 10 and 11 of the indexed table. Other leaf words are index-like (2,048/628 distinct). Exact table entry names remain unknown. Recorded in `docs/open-issues-research.md`.
 
 - 2026-11-30: traced the HAT runtime consumer at GTL.exe `0x44fee0`: the leaf tail 16-bit word indexes a global 0x68-byte-entry vector at `0xb47ee8` (selected pointer at runtime +0x54), byte +0x18 goes to +0x58; the consumer builds a height plane and a six-entry quadratic surface matrix with QWORD 0.5 at `0x6c6af0`. Cached midpoint floats are recomputed, not read here. Recorded in `docs/open-issues-research.md`.
