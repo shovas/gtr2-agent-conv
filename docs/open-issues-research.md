@@ -290,13 +290,14 @@ source track trees in `Race07Complete/GameData/Locations/<track>`:
 - **55/130** have a unique exact-basename match in the corresponding source
   track tree (0 ambiguous track-local exact matches); **73/130** have no
   track-local exact match. **2** refs appear in track variants with matches.
-- Example: `ambulance.dds` is unresolved in stale report (3 instances) but
-  exists in `Chayka/Textures/ambulance.dds`; current `_search_dirs` indexes it.
-  This indicates stale-report drift and/or old conversion behavior, not proof
-  current converter misses it.
+- Fresh-conversion spot checks (tmp, current code): `ambulance.dds` (Chayka),
+  `cone.dds` (Curitiba_2007), `grass_add.dds` (Brands_Hatch_2007),
+  `asphalt_tem.dds` (Nurburg) all resolve (not in `unresolved_refs`). These are
+  included directly from track source image files; stale-report presence is drift,
+  not missing resolver logic.
 - Implication: a bounded refresh is likely needed to measure true residual
-  unresolved refs; any auto-resolution rule must still be conservative and
-  evidence-based.
+  unresolved refs; a new track-context auto-resolution rule is not justified by
+  this evidence.
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
