@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-30 - Stage-compatible GSC shader remaps
+- Added two ac2gtr2-sourced remaps to the shared shader helper: `L2CMAPADDT0 → L2CMAPT0` and `L1T0MULT1LERPT2T3ALPHACUSTOM → L1DIFFUSET0T1XT2T3`. Unlike the rejected name-only attempts, these are backed by on-disk stage-slice counts: GSC L2 slices contain 2 textures like stock `L2CMAPT0`, and GSC L1 slices contain 4 textures matching the mapped target. A bounded real-corpus regression confirms slice prefixes are unchanged after patching. Quick 200/200, normal 360/360; GSC refresh pending.
+
 ## 2026-11-30 - Full-tier scheduler measured, no wall-time gain
 - Explicit full-tier run with the adaptive scheduler at the default 4 workers: 1,305.9 s, 921 tests, 0 failures, 1 skipped, 5,183.6 worker-seconds (99% efficiency). That is inside the prior 1,053–1,391 s range, so cost-based scheduling did not speed up the suite — the pool was already saturated. Per-test timing and efficiency reporting are retained as diagnostics; the optimization to-do is closed.
 

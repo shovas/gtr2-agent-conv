@@ -83,6 +83,42 @@ class TextConvertTest(unittest.TestCase):
         self.assertEqual(len(patched_gtl), len(gtl))
         self.assertIn(b"L1DIFFUSET0XT1T2\x00", patched_gtl)
 
+    def test_remap_gsc_stage_maps_preserve_slice_counts(self):
+        import struct
+
+        import mas_tool
+
+        archive = (ROOT.parent.parent / "tmp/opencode/gsc_whole/Locations/"
+                   "Brasilia/BrasiliaMesh.gtr")
+        if not archive.is_file():
+            self.skipTest("converted GameStockCar sample not present")
+        _mtype, entries = mas_tool.read_archive(archive)
+        checked = 0
+        for entry in entries:
+            if not entry.name.lower().endswith(".gmt") or not entry.data:
+                continue
+            old_shader = None
+            for candidate, target in ((b"L2CMAPADDT0\x00", b"L2CMAPT0\x00"),
+                                      (b"L1T0MULT1LERPT2T3ALPHACUSTOM\x00",
+                                       b"L1DIFFUSET0T1XT2T3\x00")):
+                if candidate in entry.data:
+                    old_shader, new_shader = candidate, target
+                    break
+            if old_shader is None:
+                continue
+            import gmt_format
+            before = gmt_format.parse_gmt(entry.name, data=entry.data)
+            slices_before = [tuple(struct.unpack_from("<II", m.raw, 144 + 264 * i))
+                             for m in before.materials for i in range(3)]
+            patched = tc.remap_gtr2_shader_names(entry.data)
+            after = gmt_format.parse_gmt(entry.name, data=patched)
+            slices_after = [tuple(struct.unpack_from("<II", m.raw, 144 + 264 * i))
+                            for m in after.materials for i in range(3)]
+            self.assertEqual(slices_before, slices_after)
+            self.assertNotIn(old_shader, patched)
+            checked += 1
+        self.assertGreater(checked, 0)
+
     def test_remap_gsc_cubemap_shaders_gated(self):
         import mas_tool
 

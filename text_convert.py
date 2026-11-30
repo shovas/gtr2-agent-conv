@@ -21,6 +21,11 @@ _SHADER_REMAPS = (
     # from the name; GTL already uses the stock name elsewhere with the same
     # tail-field values (3/3 included in the stock distribution).
     (b"L1DIFFUSET0T1XT2\x00", b"L1DIFFUSET0XT1T2\x00"),
+    # ac2gtr2 stage maps, verified against on-disk slice counts in our corpora:
+    # GSC L2CMAPADDT0 uses a 2-texture L2 slice like stock L2CMAPT0; the
+    # L1T0MULT... variant uses a 4-texture L1 slice matching the mapped target.
+    (b"L2CMAPADDT0\x00", b"L2CMAPT0\x00"),
+    (b"L1T0MULT1LERPT2T3ALPHACUSTOM\x00", b"L1DIFFUSET0T1XT2T3\x00"),
 )
 _GSC_OLD = b"L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0"
 _GSC_NEW = b"L2BUMPCMAPSPECMAPADDALPHAREFLECTT0"

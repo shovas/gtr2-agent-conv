@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30: added two stage-compatible ac2gtr2 shader remaps for GSC (`L2CMAPADDT0 → L2CMAPT0`, `L1T0MULT1LERPT2T3ALPHACUSTOM → L1DIFFUSET0T1XT2T3`) after verifying on-disk slice counts (2 and 4 textures). Real-corpus regression confirms stage prefixes unchanged. Quick 200/200, normal 360/360; GSC refresh pending. `CHANGES.md` updated.
+
 - 2026-11-30: prototyped ac2gtr2 stage-map substitutions for remaining GSC shaders: name-field patches parse 129/129 (`L2CMAPADDT0`) and 62/62 (`L1T0...`) GMTs, but stage counts are 4–5 vs stock `L2CMAPT0`'s 9 and no stock `L1DIFFUSET0T1XT2T3` reference exists. Name-only remap unsafe; full per-level texture-slice rewriting required. Recorded in `docs/open-issues-research.md`; no code changed.
 
 - 2026-11-30: raw stage-slice analysis of the 360 remaining non-stock GSC shader labels produced a decisive negative: zeroed stage-block signatures collapse to 52 stock templates (not discriminative), but texture-string sequences differ fundamentally (10+ textures vs stock 4–5 + MATH; some embed nested shader names). No safe name-only remap exists; stage-index slicing or producer evidence required. Recorded in `docs/open-issues-research.md`.
