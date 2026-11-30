@@ -148,6 +148,13 @@ not a different GTR2 stage layout. So a name-only remap is stage-compatible for
 8-string layout and leave or flag the 108 malformed ones, rather than defer the
 whole shader family.
 
+Post-refresh measurement with the same seeded 10-archive samples and stock
+inventory: rF1 non-stock strings fell **38 → 0**, GSC fell **942 → 360** (62%
+reduction), and GTL stayed at 34 (`L1DIFFUSET0T1XT2`, no mapping known). GSC's
+remaining labels are led by `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (106),
+`L1T0MULT1LERPT2T3ALPHACUSTOM` (81), the malformed cubemap name (54 in this
+sample) and `L2CMAPADDT0` (50) — candidates for further stage-compatible maps.
+
 Post-change prediction from the current converted GSC tree: 2,038 GMTs carry
 the old cubemap shader; 1,750 have the well-formed 8-string layout and should
 be remapped, while 288 have the malformed 18-string layout and are expected to
