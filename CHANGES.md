@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Stage-compatible rF1 shader remap
+- Added a stage-count-safe shader remap in `text_convert.convert_tree()`: `L0SPECULARMAPT0` → `L0SPECULART0` in output GMT material fields (same length, null-padded). Justified by corpus counts: stock `L0SPECULART0` and converted rF1 `L0SPECULARMAPT0` both have 0 L0 texture strings (576/719 materials), while the GSC cubemap candidate is not stage-compatible and is deferred. One-off Barcelona conversion remapped 47 GMTs with 0 old shader strings remaining. Quick 192/192, normal 351/351; full pending.
+
 ## 2026-11-29 - Final ladder covers batch-convert parallelism
 - Full tier passed with the new `batch_convert --jobs` regression: quick 191/191, normal 350/350, full 912/912 (0 failures, 1 skipped, 1,053.7 s). Serial and parallel conversion produce identical reports and byte-identical outputs. The tree is fully ladder-verified with no refresh pending; in-game geometry acceptance remains the only hard blocker.
 

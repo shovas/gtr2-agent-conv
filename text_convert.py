@@ -11,6 +11,41 @@ from pathlib import Path
 
 from simbin_text_tool import aiw_for_simbin
 
+
+# rF1 material shaders absent from stock GTR2. Only remap names whose level
+# block has the same texture-slice count in both corpora: stock L0SPECULART0
+# and converted L0SPECULARMAPT0 both carry 0 L0 textures (576/719 materials).
+_SHADER_REMAPS = ((b"L0SPECULARMAPT0\x00", b"L0SPECULART0\x00"),)
+
+
+def remap_gtr2_shader_names(data: bytes) -> bytes:
+    """Patch exact null-terminated shader fields without changing GMT length."""
+    for old, new in _SHADER_REMAPS:
+        if old in data:
+            padded = new + b"\x00" * (len(old) - len(new))
+            data = data.replace(old, padded)
+    return data
+
+
+def patch_archive_shaders(path: str | Path) -> int:
+    """Remap shader names in every GMT of one output archive; return changes."""
+    import mas_tool
+
+    archive = Path(path)
+    mtype, entries = mas_tool.read_archive(archive)
+    changed = 0
+    for entry in entries:
+        if not entry.name.lower().endswith(".gmt") or not entry.data:
+            continue
+        patched = remap_gtr2_shader_names(entry.data)
+        if patched != entry.data:
+            entry.data = patched
+            changed += 1
+    if changed:
+        mas_tool.write_archive(archive, entries, mas_type=mtype)
+    return changed
+
+
 def decode_config_bytes(data: bytes) -> str:
     """Decode a SimBin/ISI text config, transparently decrypting JCA-wrapped files."""
     from media_tool import decrypt_jca_text
@@ -315,6 +350,9 @@ def convert_tree(source: str | Path, target: str | Path, check: bool = False,
                 # Semantic bridge preserves all submeshes; the structural default
                 # rebuilds only the first mesh record of multi-object GMTs.
                 convert_archive(path, dst / out, relayout=True)
+                report["shaders_remapped"] = (
+                    report.get("shaders_remapped", 0)
+                    + patch_archive_shaders(dst / out))
             report["archives"] += 1
         elif ext == ".aiw":
             if not check:

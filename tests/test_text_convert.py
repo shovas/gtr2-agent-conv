@@ -19,6 +19,15 @@ View=mainview
 
 
 class TextConvertTest(unittest.TestCase):
+    def test_remap_gtr2_shader_names(self):
+        data = b"xxL0SPECULARMAPT0\x00yy"
+        patched = tc.remap_gtr2_shader_names(data)
+        self.assertEqual(len(patched), len(data))
+        self.assertIn(b"L0SPECULART0\x00", patched)
+        self.assertNotIn(b"L0SPECULARMAPT0", patched)
+        self.assertEqual(tc.remap_gtr2_shader_names(
+            b"L0SPECULART0\x00"), b"L0SPECULART0\x00")
+
     def test_scn_to_trk_rules(self):
         out = tc.scn_to_trk(SCN, "JOESVILLE_SPEEDWAY")
         self.assertIn("SearchPath=GameData\\Locations\\Shared", out)
