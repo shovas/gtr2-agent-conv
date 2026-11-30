@@ -191,8 +191,10 @@ class Race07PipelineTest(unittest.TestCase):
             (src / "TinyTrack.AIW").write_bytes(
                 ("[features]\n" + waypoint_text).encode())
             # A same-stem source HAT supplies the layout signature; the stock
-            # GTR2 file itself is found through identify_hat_layout().
-            (src / "TinyTrack.hat").write_bytes(stock.read_bytes())
+            # GTR2 file itself is found through identify_hat_layout(). Uppercase
+            # stem mirrors Anderstorp_2007's 2007_ANDERSTORP.hat vs
+            # 2007_Anderstorp.AIW and guards case-insensitive stem matching.
+            (src / "TINYTRACK.hat").write_bytes(stock.read_bytes())
 
             dst = Path(td) / "Locations" / "TinyTrack"
             report = pipeline.convert_track(src, dst, template=template,

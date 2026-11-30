@@ -327,7 +327,8 @@ End-to-end verification (real CLI, scratch target):
 wrote `HAT_Dedicated/2007_Brno.hat` paired with `2007_Brno.trk`;
 `media_tool.py hat-validate` printed `hat: ok`; the report records 5,213
 records, 20,000 leaves, clean validation and median nearest-height error
-0.286 m (p90 1.70 m). Quick 202/202, normal 363/363. No in-game acceptance is
+0.286 m (p90 1.70 m). Quick 202/202, normal 364/364 after adding regressions
+for uppercase source stems and a negative-slope layout. No in-game acceptance is
 claimed: generation still samples only the racing line, caps leaves at 20,000
 and lacks the long-triangle tail.
 

@@ -149,6 +149,46 @@ class Race07PipelineNormalTest(unittest.TestCase):
         payload = gzip.decompress(path.read_bytes())
         self.assertEqual(mt.validate_hat(payload), [])
 
+    def test_generated_hat_fit_handles_case_and_negative_slope(self):
+        """Anderstorp's uppercase source stem and Oschersleben's negative slope."""
+        import gzip
+        import media_tool as mt
+
+        if pipeline._gtr2_hat_corpus() is None:
+            self.skipTest("GTR2 HAT corpus not present")
+        cases = (("Anderstorp_2007", "2007_Anderstorp.AIW", 1.0),
+                 ("Oschersleben_2007", "2007_Oschersleben.AIW", 2.0))
+        for folder, aiw_name, median_limit in cases:
+            with self.subTest(folder=folder):
+                source = SOURCE_ROOT / folder
+                if not source.is_dir():
+                    self.skipTest(f"Race07 {folder} not present")
+                aiw = source / aiw_name
+                if not aiw.is_file():
+                    self.skipTest(f"Race07 {aiw_name} not present")
+                with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+                    dst = Path(td) / folder
+                    dst.mkdir(parents=True)
+                    (dst / aiw.name).write_bytes(aiw.read_bytes())
+                    entries = pipeline._generate_hats(source, dst)
+                    self.assertEqual(len(entries), 1, entries)
+                    entry = entries[0]
+                    self.assertEqual(entry["aiw"], aiw_name)
+                    self.assertEqual(entry["hat"], aiw.stem + ".hat")
+                    self.assertEqual(entry["validation"], [])
+                    self.assertNotIn("skipped", entry)
+                    self.assertNotIn("error", entry)
+                    self.assertGreater(entry["records"], 1000)
+                    self.assertEqual(entry["leaves"], 20000)
+                    residual = entry["nearest_height_error"]
+                    self.assertLess(residual["median_abs_height_diff"],
+                                    median_limit)
+                    out = Path(entry["path"])
+                    self.assertEqual(out.parent.name, "HAT_Dedicated")
+                    self.assertEqual(out.name, aiw.stem + ".hat")
+                    self.assertEqual(mt.validate_hat(gzip.decompress(
+                        out.read_bytes())), [])
+
 
 if __name__ == "__main__":
     unittest.main()
