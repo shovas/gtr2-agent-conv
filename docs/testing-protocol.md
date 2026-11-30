@@ -51,7 +51,36 @@ per run, with 368 full-tree `glob`/`read_archive` calls. Several tests walk
 `../**` across all corpora (Automobilista alone is ~35 GB / 91k GMTs), so the
 same directory listing is repeated many times in different worker processes.
 
-Optimization ideas, in priority order (none changes what is asserted):
+**Feature plan — adaptive full-tier scheduler (revised after review):**
+The five slowest modules in the last full run aggregated ~4,511 worker-seconds
+(`test_corpus_deep2` 3,437 s, `corpus_deep` 398 s, `media_tool` 368 s,
+`fxm_records` 212 s, `gmt_format` 96 s); with the remaining modules the total
+is roughly 5,000–5,300 worker-seconds. Divided by the 4 physical workers that
+is a ~1,250–1,325 s lower bound, while observed wall time is 1,230–1,391 s.
+So the current 4-worker pool is already near its efficiency ceiling: cost-based
+shard balancing alone can save at most ~5–15%, and step (a) proved the listing
+cache saves ~2%. The meaningful lever is **worker count** (8 logical CPUs are
+available) plus modest load balancing.
+
+Proposed feature, to be implemented as one coherent change:
+1. Add `_TimingResult` (subclass of `TextTestResult`) recording per-test wall
+   time; use it in `_run_module`/`_run_shard` and merge durations into the
+   aggregate result.
+2. Persist durations to `.cache/test-durations.json` (gitignored) with an
+   exponential moving average across runs; add `--timing-reset`.
+3. Weight tasks by cached duration, split oversized modules into
+   approximately equal-cost shards (greedy longest-processing-time-first), and
+   submit longest-first instead of source order.
+4. Raise the optional worker cap: `--jobs` may request up to 8 (physical cores
+   by default), still bounded by free memory / 2.5 GB; add
+   `--report-parallel-efficiency` output showing worker-seconds, wall time and
+   efficiency so gains are measurable.
+5. Acceptance: quick tier (196) and normal tier (356) unchanged; a full run —
+   only on explicit prompt — must match test counts/failures and beat the
+   1,053–1,391 s baseline without weakening assertions. If it does not, keep
+   the efficiency reporting but drop the scheduling changes.
+
+Original optimization ideas, in priority order (none changes what is asserted):
 
 1. **Memoize corpus inventories per worker — attempted, negligible gain.**
    A cached `glob` wrapper and small-archive/read-data cache were trialled in

@@ -295,10 +295,14 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
     `knowledge/topics/ac2gtr2.md` and `docs/open-issues-research.md`.
 11. ~~Corpus-backed `garagespots`/`Instance=` fixes.~~ Resolved and refreshed.
     HAT needle thresholds and `pitspots ≤60` remain heuristics, not engine rules.
-12. **TO-DO — optimize full-tier wall time.** Current 1,053–1,391 s (17–23 min)
-    versus 2,693–2,705 s before sharding; `test_corpus_deep2.py` dominates with
-    285 methods, ~3,400 s aggregate worker time and 368 repeated full-tree
-    `glob`/`read_archive` calls. Steps, in order:
+12. **TO-DO — implement the revised adaptive full-tier scheduler.** Review
+    found the 4-worker pool is already near its efficiency ceiling (~5,000–
+    5,300 worker-seconds total vs 1,230–1,391 s wall, ~90–100% efficiency), so
+    cost balancing alone saves little. Feature spec in `docs/testing-protocol.md`:
+    per-test timing + cached durations, equal-cost shards, optional `--jobs 8`,
+    and efficiency reporting. Acceptance: quick 196 / normal 356 unchanged;
+    explicit-prompt full run keeps counts/failures and beats 1,053–1,391 s.
+    Earlier step list (superseded):
     (a) ~~add per-worker `lru_cache` helpers for listings/archive metadata.~~
     Attempted and reverted: 24-test A/B gave 156.7 s cached vs 159.7 s
     uncached (~2%), not worth global monkeypatching; profile GMT decoding next;

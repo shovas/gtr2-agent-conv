@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: reviewed the full-tier optimization to-do and replaced the step list with a concrete adaptive-scheduler feature plan. Timing evidence: ~5,000–5,300 worker-seconds total vs 1,230–1,391 s wall at 4 workers (~90–100% efficiency), so worker count is the main lever; plan adds per-test duration caching, equal-cost shards, optional `--jobs 8`, and efficiency reporting. Updated `docs/testing-protocol.md`, `docs/status-handoff.md`. No code changed.
+
 - 2026-11-29: trialled step (a) of the full-tier optimization to-do (cached corpus listings and small-archive reads in `test_corpus_deep2.py`): 142 glob hits / 47 archive hits over 24 tests, but A/B wall time 156.7 s vs 159.7 s (~2%) — reverted as not worth the complexity. Quick tier 196/196 after revert. `docs/testing-protocol.md` and `docs/status-handoff.md` updated.
 
 - 2026-11-29: testing policy revised to risk-based tier selection: quick for scoped changes, normal for shared/risky code, full only on explicit prompt or unusually broad changes; no automatic quick→normal→full ladder. Updated `AGENTS.md`, `docs/testing-protocol.md`, `docs/status-handoff.md`, `CHANGES.md`.
