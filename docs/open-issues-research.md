@@ -220,6 +220,35 @@ pre-conversion scan of GameStockCar `.mas` archives found only 24 raw
 occurrences and no parsed materials with that shader, so pre-conversion counts
 are not predictive — check converted output.
 
+## Dominant GSC road shader: no safe stock rename (2026-11-30)
+
+Investigated the largest remaining non-stock label,
+`L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (106 seeded strings, 486 converted
+materials), at the raw stage-slice level rather than by name. In Brasilia
+`BrasiliaMesh.gtr` / `OUTER01.GMT` / material `ROADA`, the four stage slices
+are `(0,1) / (1,1) / (2,6) / (0,0)` with stage names `L0DIFFUSET0`,
+`L1DIFFUSET0`, the target label and empty. The six stage-2 texture slots are
+`ROADA.DDS`, `ROADDETAIL.DDS`, `ROADRACINGLINE.DDS`, `ROADLINEDETAIL.DDS`,
+`ROADA_SPEC.DDS` and `ROAD_B.DDS` — base, detail, racing line, line detail,
+spec and bump.
+
+Scanned every GTR2 `GameData` archive (623 archives) for materials with
+stage-2 count 6 and L0/L1 names `L0DIFFUSET0` / `L1DIFFUSET0`. Exactly **one**
+exists: `MORGAN_AERO_ALCANTARA` in `MORGAN_AERO_CPIT.gtr`, using
+`L2BUMPCMAPSPECMAPADDALPHAREFLECTT0` with stage-2 textures base, spec, bump,
+`EMAP_COCKPIT_PLASTIC.DDS`, `MATH`, `MATH`. That shader was already used for
+the GSC cubemap family, but here it would reinterpret three road-detail slots
+as cubemap/MATH. The dominant stock `L2BUMPSPECMAPT0` materials under the same
+L0/L1 names use stage-2 count **5** (189 materials), not 6; no stock
+`L2BUMPSPECMAPT0` material has the converted six-slot layout.
+
+Therefore neither a rename to `L2BUMPSPECMAPT0` nor a rename to the
+slice-compatible cubemap shader is stage-compatible. ac2gtr2 publishes no map
+for this label. Stage synthesis could only proceed by dropping/repurposing
+three road-detail textures or by finding producer evidence for the six slots;
+neither is available. **Deferred as a negative result**, not an overlooked
+rename. Recorded in `docs/negative-results-index.md`.
+
 ## Replay `small_b` static producer/consumer search — negative (2026-11-30)
 
 Searched both `GTR2.exe` and `GTR2Dedicated.exe` for code tied to the 53-byte

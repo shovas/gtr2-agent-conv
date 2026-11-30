@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30 12:00:13 -0500: Rejected name-only remaps for the dominant GSC `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` shader. Converted stage slices are `(0,1)/(1,1)/(2,6)/(0,0)` with six road slots (base/detail/racing-line/line-detail/spec/bump); across 623 stock GTR2 archives the only slice-compatible L0/L1 material expects base/spec/bump/cube/MATH/MATH, and stock `L2BUMPSPECMAPT0` uses five slots. Recorded in `docs/open-issues-research.md` and `docs/negative-results-index.md`; no code change.
+
 - 2026-11-30 11:57:03 -0500: Exposed opt-in HAT generation in `race07_whole_game.py` (`--generate-hat`, `--hat-template`). HAT options are part of the manifest version so resumed tracks rebuild when the flag/template changes. Bounded Brno 2007 CLI run produced a clean 5,213-record HAT paired with its TRK. Whole-game regressions cover option threading and version invalidation. Quick 202/202, normal 366/366.
 
 - 2026-11-30 11:43:24 -0500: Added HAT converter regressions for uppercase source-stem matching (Anderstorp `2007_ANDERSTORP.hat`) and negative AIW-height slope (Oschersleben). Quick 202/202, normal 364/364.

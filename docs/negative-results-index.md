@@ -132,6 +132,17 @@ GTTF telemetry fields, GSC region masks and opaque GMT masking, embedded physics
 fields, encrypted `.svm` setups, and HAT stream-start/framing searches. Consult
 it before designing new experiments in those areas.
 
+## 8. Dominant GSC road shader has no safe stock rename — negative (2026-11-30)
+
+| Rejected hypothesis | Evidence | Reconsider when |
+|---|---|---|
+| Rename `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` to stock `L2BUMPSPECMAPT0` | Converted GSC stage slices are `(0,1)/(1,1)/(2,6)/(0,0)` with L0/L1 names `L0DIFFUSET0`/`L1DIFFUSET0`; dominant stock `L2BUMPSPECMAPT0` materials use stage2 count 5 under the same L0/L1 names (189 materials), not 6 | Producer trace or stage-synthesis evidence maps the six GSC slots |
+| Rename it to the slice-compatible cubemap shader `L2BUMPCMAPSPECMAPADDALPHAREFLECTT0` | Exactly 1/623 stock archives has a material with the same stage slices and L0/L1 names; its stage2 textures are base/spec/bump/cube/MATH/MATH, while GSC's are base/detail/racing-line/line-detail/spec/bump | A GTR2 shader with those six slot semantics is identified |
+| Any name-only substitution from ac2gtr2 | No published map exists for this label; all stock names with a plausible prefix have incompatible stage counts or semantics | Upstream map or `GFX.GTR` shader definitions become available |
+
+Only explicit stage synthesis could still fix this label, and it would drop or
+repurpose three road-detail textures; it is not a conservative conversion.
+
 ## External documentation survey (2026-11-28)
 
 Studio-397 GMT/UVW exporter docs and SimGarage TrkMaker docs were reviewed:
