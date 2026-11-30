@@ -1,5 +1,6 @@
 """Tests for the deterministic Quick/Normal/Full test-mode selection."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -61,6 +62,45 @@ class TestModesTest(unittest.TestCase):
         self.assertEqual(merged.testsRun, 2)
         self.assertEqual(len(merged.parts), 1)
         self.assertTrue(merged.wasSuccessful())
+
+    def test_timing_result_records_durations(self):
+        import io
+        import time as _time
+
+        class _Dummy(unittest.TestCase):
+            def test_slow(self):
+                _time.sleep(0.01)
+
+        runner = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0,
+                                         resultclass=run_tests._TimingResult)
+        result = runner.run(unittest.TestSuite([_Dummy("test_slow")]))
+        self.assertIn("test_slow", " ".join(result.durations))
+        self.assertGreater(sum(result.durations.values()), 0)
+
+    def test_duration_cache_uses_ema(self):
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            path = Path(td) / "durations.json"
+            with mock.patch.object(run_tests, "_TIMING_CACHE", path):
+                run_tests._save_durations({"a": 10.0, "b": 2.0})
+                self.assertEqual(run_tests._load_durations()["a"], 10.0)
+                blended = run_tests._blend_durations(
+                    {"a": 10.0}, {"a": 20.0})
+                self.assertAlmostEqual(blended["a"], 14.0)
+
+    def test_cost_based_shard_scheduling(self):
+        durations = {"tests.big.Class.test_a": 5.0,
+                     "tests.big.Class.test_b": 4.0,
+                     "tests.big.Class.test_c": 1.0}
+        methods = [("Class", "test_a"), ("Class", "test_b"),
+                   ("Class", "test_c")]
+        self.assertGreater(
+            run_tests._task_weight("big", methods, durations),
+            run_tests._task_weight("small", [("Class", "test_x")], {}))
+        chunks = run_tests._balanced_chunks("big", methods, 2, durations)
+        self.assertEqual(sum(len(chunk) for chunk in chunks), 3)
+        self.assertLess(max(len(chunk) for chunk in chunks), 3)
 
     def test_default_jobs_tracks_physical_cores(self):
         jobs = run_tests.default_jobs()

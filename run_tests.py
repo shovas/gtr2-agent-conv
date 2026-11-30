@@ -23,6 +23,7 @@ import argparse
 import ast
 import importlib
 import io
+import json
 import math
 import os
 import subprocess
@@ -92,12 +93,67 @@ def run_suite(modules: tuple[str, ...]):
     return unittest.TextTestRunner(verbosity=1).run(suite)
 
 
+class _TimingResult(unittest.TextTestResult):
+    """TextTestResult that records per-test wall time for cost-based scheduling."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.durations: dict[str, float] = {}
+        self._started = 0.0
+
+    def startTest(self, test) -> None:
+        self._started = time.monotonic()
+        super().startTest(test)
+
+    def stopTest(self, test) -> None:
+        super().stopTest(test)
+        self.durations[test.id()] = time.monotonic() - self._started
+
+
+_TIMING_CACHE = ROOT / ".cache" / "test-durations.json"
+_EMA_ALPHA = 0.4  # weight of the newest measurement
+
+
+def _load_durations() -> dict[str, float]:
+    try:
+        data = json.loads(_TIMING_CACHE.read_text())
+        return {key: float(value) for key, value in data.items()
+                if isinstance(value, (int, float))}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def _save_durations(durations: dict[str, float]) -> None:
+    try:
+        _TIMING_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        _TIMING_CACHE.write_text(json.dumps(
+            {key: round(value, 3) for key, value in sorted(durations.items())},
+            indent=2, sort_keys=True))
+    except OSError:
+        pass
+
+
+def _blend_durations(prior: dict[str, float],
+                     observed: dict[str, float]) -> dict[str, float]:
+    merged = dict(prior)
+    for key, value in observed.items():
+        merged[key] = (_EMA_ALPHA * value +
+                       (1 - _EMA_ALPHA) * prior[key]) if key in prior else value
+    return merged
+
+
 def _record(name: str, result, elapsed: float, shard: int = 0) -> dict:
     return {"module": name, "shard": shard, "elapsed": round(elapsed, 2),
             "tests_run": result.testsRun,
             "failures": [(str(test), traceback) for test, traceback in result.failures],
             "errors": [(str(test), traceback) for test, traceback in result.errors],
-            "skipped": len(result.skipped)}
+            "skipped": len(result.skipped),
+            "durations": getattr(result, "durations", {})}
+
+
+def _time_runner(stream: io.StringIO):
+    return unittest.TextTestRunner(stream=stream, verbosity=1,
+                                   resultclass=_TimingResult)
 
 
 def _run_module(name: str) -> dict:
@@ -107,7 +163,7 @@ def _run_module(name: str) -> dict:
     suite.addTests(unittest.TestLoader().loadTestsFromName(f"tests.{name}"))
     stream = io.StringIO()
     start = time.monotonic()
-    result = unittest.TextTestRunner(stream=stream, verbosity=1).run(suite)
+    result = _time_runner(stream).run(suite)
     return _record(name, result, time.monotonic() - start)
 
 
@@ -139,7 +195,7 @@ def _run_shard(name: str, methods: list[tuple[str, str]], shard: int) -> dict:
         suite.addTest(getattr(module, class_name)(method_name))
     stream = io.StringIO()
     start = time.monotonic()
-    result = unittest.TextTestRunner(stream=stream, verbosity=1).run(suite)
+    result = _time_runner(stream).run(suite)
     return _record(name, result, time.monotonic() - start, shard)
 
 
@@ -162,6 +218,10 @@ class AggregatedResult:
             target["failures"].extend(part["failures"])
             target["errors"].extend(part["errors"])
             target["skipped"] += part["skipped"]
+        self.durations: dict[str, float] = {}
+        for part in parts:
+            self.durations.update(part.get("durations") or {})
+        self.worker_seconds = sum(part.get("elapsed", 0.0) for part in parts)
         self.parts = sorted(merged.values(), key=lambda item: item["module"])
         self.testsRun = sum(part["tests_run"] for part in self.parts)
         self.failures = [(test, tb)
@@ -260,26 +320,52 @@ def _free_memory_gb() -> float | None:
     return None
 
 
-def run_parallel(modules: tuple[str, ...], jobs: int) -> AggregatedResult:
-    """Run modules (and shards of oversized modules) in a bounded pool.
+def _test_id(name: str, class_name: str, method_name: str) -> str:
+    return f"tests.{name}.{class_name}.{method_name}"
 
-    Tasks are submitted longest-first so the critical path is short; each
-    module's methods stay in source order inside a shard.
-    """
+
+def _task_weight(name: str, methods, durations: dict[str, float]) -> float:
+    """Use measured per-test cost when available, otherwise test count."""
+    if methods:
+        ids = [_test_id(name, cls, method) for cls, method in methods]
+        measured = sum(durations.get(key, 0.0) for key in ids)
+        return measured if measured > 0 else float(len(ids))
+    prefix = f"tests.{name}."
+    measured = sum(value for key, value in durations.items()
+                   if key.startswith(prefix))
+    return measured if measured > 0 else 1.0
+
+
+def _balanced_chunks(name: str, methods, shards: int,
+                     durations: dict[str, float]) -> list[list[tuple[str, str]]]:
+    """Assign methods to the currently cheapest shard, preserving local order."""
+    buckets: list[list[tuple[str, str]]] = [[] for _ in range(shards)]
+    costs = [0.0] * shards
+    for class_name, method_name in methods:
+        index = min(range(shards), key=lambda slot: costs[slot])
+        buckets[index].append((class_name, method_name))
+        costs[index] += durations.get(
+            _test_id(name, class_name, method_name), 0.0) or 0.1
+    return [bucket for bucket in buckets if bucket]
+
+
+def run_parallel(modules: tuple[str, ...], jobs: int) -> AggregatedResult:
+    """Run modules and cost-balanced shards in a bounded process pool."""
     parts = []
     workers = max(1, min(jobs, len(modules)))
-    tasks: list[tuple[int, tuple]] = []
+    durations = _load_durations()
+    tasks: list[tuple[float, tuple]] = []
     for name in modules:
         methods = _module_methods(name)
         if name in NO_SHARD or len(methods) <= SHARD_THRESHOLD:
-            tasks.append((len(methods) or 1, (name, None, 0)))
+            tasks.append((_task_weight(name, methods, durations),
+                          (name, None, 0)))
             continue
         shards = min(workers, max(1, math.ceil(len(methods) / SHARD_THRESHOLD)))
-        size = math.ceil(len(methods) / shards)
-        for index in range(shards):
-            chunk = methods[index * size:(index + 1) * size]
-            if chunk:
-                tasks.append((len(chunk), (name, chunk, index)))
+        for index, chunk in enumerate(_balanced_chunks(name, methods, shards,
+                                                       durations)):
+            tasks.append((_task_weight(name, chunk, durations),
+                          (name, chunk, index)))
     tasks.sort(key=lambda item: -item[0])
     with ProcessPoolExecutor(max_workers=workers) as pool:
         futures = {}
@@ -298,7 +384,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     ap.add_argument("--jobs", type=int, default=default_jobs(),
-                    help=f"parallel worker processes (default: {default_jobs()}, 1 = serial)")
+                    help=f"parallel worker processes (default: {default_jobs()} physical; "
+                         "up to logical CPUs, 1 = serial)")
+    ap.add_argument("--timing-reset", action="store_true",
+                    help="discard cached per-test durations before scheduling")
     ap.add_argument("--nice", type=int, default=10,
                     help="CPU niceness for the runner and its workers (default: 10)")
     ap.add_argument("--ionice", type=int, choices=(0, 1, 2, 3), default=3,
@@ -317,6 +406,8 @@ def main(argv=None) -> int:
         print("full-only:", ", ".join(sorted(set(all_modules()) - set(QUICK) - set(NORMAL_EXTRA))))
         return 0
 
+    if args.timing_reset and _TIMING_CACHE.is_file():
+        _TIMING_CACHE.unlink()
     apply_priority(args.nice, args.ionice)
     modules = select(args.mode)
     cov = None
@@ -329,6 +420,10 @@ def main(argv=None) -> int:
             print("coverage unavailable (optional: pip install coverage)")
 
     jobs = args.jobs
+    logical_cpus = os.cpu_count() or jobs
+    if jobs > logical_cpus:
+        print(f"CPU limit: reducing workers {jobs} -> {logical_cpus}")
+        jobs = logical_cpus
     if cov is not None and jobs != 1:
         print("coverage requested: forcing serial execution")
         jobs = 1
@@ -348,6 +443,13 @@ def main(argv=None) -> int:
         slowest = sorted(result.parts, key=lambda part: -part["elapsed"])[:5]
         print("slowest modules: " + ", ".join(
             f"{part['module']}={part['elapsed']:.1f}s" for part in slowest))
+        worker_seconds = getattr(result, "worker_seconds", 0.0)
+        if worker_seconds:
+            efficiency = 100 * worker_seconds / (jobs * elapsed)
+            print(f"parallel: worker_seconds={worker_seconds:.1f}s "
+                  f"wall={elapsed:.1f}s efficiency={efficiency:.0f}%")
+    if getattr(result, "durations", None):
+        _save_durations(_blend_durations(_load_durations(), result.durations))
 
     if cov is not None:
         cov.stop()

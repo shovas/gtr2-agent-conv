@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: implemented the adaptive full-tier scheduler in `run_tests.py`: per-test timing, EMA duration cache in gitignored `.cache/`, cost-weighted balanced shards, `--jobs` up to logical CPUs, and efficiency reporting. Runner tests 11/11, quick 199/199 (97% efficiency), normal 359/359 (79%). Full-tier wall-time comparison pending.
+
 - 2026-11-29: reviewed the full-tier optimization to-do and replaced the step list with a concrete adaptive-scheduler feature plan. Timing evidence: ~5,000–5,300 worker-seconds total vs 1,230–1,391 s wall at 4 workers (~90–100% efficiency), so worker count is the main lever; plan adds per-test duration caching, equal-cost shards, optional `--jobs 8`, and efficiency reporting. Updated `docs/testing-protocol.md`, `docs/status-handoff.md`. No code changed.
 
 - 2026-11-29: trialled step (a) of the full-tier optimization to-do (cached corpus listings and small-archive reads in `test_corpus_deep2.py`): 142 glob hits / 47 archive hits over 24 tests, but A/B wall time 156.7 s vs 159.7 s (~2%) — reverted as not worth the complexity. Quick tier 196/196 after revert. `docs/testing-protocol.md` and `docs/status-handoff.md` updated.
