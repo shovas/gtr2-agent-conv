@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Gated GSC remap ladder passed
+- Full tier passed after the gated GSC cubemap remap: quick 193/193, normal 352/352 (1 skipped), full 914/914 (0 failures, 1 skipped, 1,290.5 s). GameStockCar refresh launched afterward to apply the remap; predicted remainder 288 malformed GMTs.
+
 ## 2026-11-29 - Gated GSC cubemap shader remap
 - Added a gated GSC cubemap remap (`L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0` → `L2BUMPCMAPSPECMAPADDALPHAREFLECTT0`) applied only when every matching material level has the stock 8-string layout; malformed 18-string materials are left untouched. One-off Brasilia conversion remapped 221 GMTs and left 36 malformed ones with the old name. Quick 193/193 (1 skipped), normal 352/352 (1 skipped); full pending.
 
