@@ -276,10 +276,16 @@ captures shader-like names/tokens; it can include engine tokens or truncations.
 - **rF1 whole (8,220 GMTs):** excluding USEVERTEX*, 20 / 1,699; notable real-looking:
   `L1DIFFUSET0LERPT1VERTEXALPHA` (502), `L0DIFFUSET0LERPT1VERTEXALPHA` (499),
   `L2SPECULARMAPT0LERPT1VERTEXALPHA` (487); several truncations.
+- **Stock GTR2 GameData GMT usage check (read-only):** checked selected real-looking
+  undefined names from GSC/Race07/GTL/rF1 audits against 17,117 stock GTR2 GMT
+  files. All full non-token names checked were **0** in stock GTR2 materials,
+  except `L2BUMPSP` (8, exact match - likely truncation artifact, not a valid
+  shader def). Confirms they are not stock GTR2 material tokens like USEVERTEX*.
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
-invalid in-game; some are engine tokens/truncations. Needs per-name semantic
-verification before any remap.
+invalid in-game; some are engine tokens/truncations. Names absent from stock
+GTR2 GMT usage and gfx defs still need per-name semantic verification before
+any remap/synthesis.
 
 ## GSC converted shader-definition audit (2026-11-30)
 
