@@ -248,9 +248,13 @@ Top by stale-report instance count: `banner.dds` (6, Brno ads), `line_01/02/03.d
 `asphalt_tem.dds`/`border01.dds` (3 each). These are genuine missing/ambiguous
 assets, not collector artifacts; basename-only resolution remains ambiguous.
 
-Stock inventory check (read-only): `L1DIFFUSET0T1XT2T3` occurs in **0** GTR2Steam
-and **0** Race07Complete `.mas/.gtr/.gtl` archive members (raw byte search), so
-it is absent from the local stock inventory, not merely unindexed.
+Stock inventory check (read-only, corrected): `L1DIFFUSET0T1XT2T3` occurs in **0**
+GTR2Steam/Race07Complete **GameData** archive members, but it **is defined** in
+shader packs outside GameData: `GTR2Steam/gfx.gtr::DIFFUSE.GFX` declares
+`ShaderName=L1DiffuseT0T1xT2T3` (also present in GTLSteam gfx.gtl and several
+other ISIMotor coreshader packs). So it is absent from local stock GameData
+materials but present in GTR2 shader definitions; stock-material usage remains
+unconfirmed.
 
 ## Dominant GSC road shader: no safe stock rename (2026-11-30)
 
