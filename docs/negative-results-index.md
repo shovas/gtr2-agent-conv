@@ -12,6 +12,7 @@ and the condition that would justify revisiting it. Full experiment logs are in
 | Name/string hashes (CRC16/32, adler32, MD5 of member or material names) | Hit rates at or below chance; see "f0 vs CRC16 hashes", "f0 vs member filename" in the log | Producer code shows a hash |
 | Simple material-name properties (length, prefix, character sums, vowels) | ~3–4%, same as shuffled controls | New implementation evidence |
 | Cumulative vertex count of all preceding meshes | 17.5% vs 87.8% for the immediately preceding mesh | Producer code shows a running total |
+| **Current mesh's** vertex count (instead of previous) | 6,705 stock GTR2 meshes: top `(vc-current-lo, vc-current-hi)` pair 3.0%; previous-mesh pairs 31.9% on the same sample | Producer trace showing a self-reference |
 | Index count as an independent source | 65% "match" is explained by `index_count == vertex_count` on 2,006/2,007 affected meshes | Meshes with `ic != vc` show the same pattern |
 | Stream3 presence as a deterministic selector | "stream3 → (2,1), else (1,4)" matches 25.8%, worse than constant (2,1) at 52.6% | Another discriminator is found from code |
 | Exact halfword/material-index values | Below 25%, not equal to mesh ordinal or material index | Producer/consumer trace |

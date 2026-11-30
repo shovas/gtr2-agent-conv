@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30: f0 current-mesh hypothesis rejected on 6,705 stock GTR2 meshes (3.0% top pair vs 31.9% for the previous mesh on the same sample); recorded in `docs/negative-results-index.md` and `docs/open-issues-research.md`. No code changed.
+
 - 2026-11-30: read-only scan of decrypted Race07 source GMT material strings found zero path-qualified references and zero spelling variants for the 158 unresolved texture basenames — no contextual evidence exists beyond the already-classified ambiguous/absent corpus candidates. Recorded in `docs/open-issues-research.md`.
 
 - 2026-11-30: verified the stage-compatible GSC remaps at scale: refresh 10/10 in 1,548.5 s, sampled non-stock shader strings 360 → 310 (`L2CMAPADDT0` fully resolved; 81 mapped to `L1DIFFUSET0T1XT2T3`), safety validator 0 errors. Updated `docs/open-issues-research.md`, `CHANGES.md`, `docs/status-handoff.md`.

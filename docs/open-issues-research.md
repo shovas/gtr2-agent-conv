@@ -212,6 +212,16 @@ retain the old name. A source-side pre-conversion scan of GameStockCar `.mas`
 archives found only 24 raw occurrences and no parsed materials with that
 shader, so pre-conversion counts are not predictive — check converted output.
 
+## GMT f0 does not reference the current mesh (2026-11-30)
+
+Sampled 6,705 stock GTR2 meshes and compared each mesh's f0 low/high bytes to
+both its own vertex count and the preceding mesh's count. The most common
+current-mesh offset pair occurred in **3.0%** of meshes, versus **31.9%** for
+the previous-mesh pair on the same sample (the historical 87.8% figure applies
+to the qualifying subset where the low-byte offset is 1 or 2). So f0 is a
+reference to the immediately preceding mesh, not a self-reference; no decoder
+follows from this variant.
+
 ## Race07 unresolved refs have no path context (2026-11-30)
 
 Scanned every source GMT in `Race07Complete/GameData/Locations` after JCA
