@@ -220,6 +220,34 @@ pre-conversion scan of GameStockCar `.mas` archives found only 24 raw
 occurrences and no parsed materials with that shader, so pre-conversion counts
 are not predictive — check converted output.
 
+## HAT runtime consumer trace at GTL.exe 0x44fee0 (2026-11-30)
+
+Followed the call made by the leaf loader (`0x4504e6` → `0x44fee0`) and found
+the first concrete use of the non-index leaf fields:
+
+- `0x44fef2`: `movzx eax, WORD PTR [edi+0x1a]` — the tail 16-bit field copied
+  from the leaf is used as an **index** into the global vector at `0xb47ee8`
+  via `0x5211c0` (bounds-checked `base + index*0x68`, else NULL). The selected
+  pointer is stored at runtime node `+0x54`; the byte at `+0x18` is copied to
+  `+0x58`. So the tail word selects a 104-byte entry from a global table — a
+  surface/material-style selector, not inert padding.
+- `0x44ff10–0x44ffa9`: for each of the three indexed 16-byte records the
+  consumer computes a plane: differences of adjacent record heights and x,
+  then coefficients, with a sign correction when the normal points down.
+- `0x450078–0x450107`: builds a six-entry affine/quadratic height-surface
+  matrix from the three samples and their pairwise midpoints. The midpoint
+  factor is the QWORD constant `0x6c6af0 = 0.5` (`00 00 00 00 00 00 e0 3f`),
+  independently confirming the verified endpoint-average interpretation.
+- No direct read of the cached leaf floats at runtime `+0x10`/`+0x14` was seen
+  in this consumer; it recomputes midpoints from the record table instead.
+  They remain a producer-side cache in this trace, not a consumer input.
+
+Conclusion: the tail 16-bit leaf field is a table index that changes which
+104-byte surface entry a triangle uses; the other non-index words feed or are
+bypassed by height-plane construction. A full field-level decoder still needs
+the contents of the `0xb47ee8` table (not established here), but the "inert
+padding" hypothesis is rejected.
+
 ## HAT leaf loader trace at GTL.exe 0x4503c0 (2026-11-30)
 
 Re-disassembled the producer's 34-byte leaf reader with `objdump`/`r2` to
