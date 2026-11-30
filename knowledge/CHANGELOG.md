@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30: static RE search for replay `small_b` producer/consumer in GTR2.exe/GTR2Dedicated.exe was negative (no 53-byte stride arithmetic, no float access at record+0x31, `.Vcr` xrefs only build paths); runtime tracing or symbols needed. Recorded in `docs/open-issues-research.md`.
+
 - 2026-11-30: f0 cross-mesh hypothesis rejected on 6,155 stock GTR2 meshes (mixed previous/current byte pairs 5.6% vs 39.3% when both bytes reference the previous mesh). Recorded in `docs/negative-results-index.md` and `docs/open-issues-research.md`; no code changed.
 
 - 2026-11-30: RaceGMT column 4 geometric-proxy negatives recorded (perimeter/max/min edge/XZ area: 0/1206 exact; median errors 8.99/1.99/2.69/1.52) plus no Race_Steam.exe xrefs for RaceGMT magic or submesh constants. Simple-scalar hypothesis family closed. `docs/negative-results-index.md`, `docs/open-issues-research.md` updated.

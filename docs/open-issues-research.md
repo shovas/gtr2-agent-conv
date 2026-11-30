@@ -220,6 +220,24 @@ pre-conversion scan of GameStockCar `.mas` archives found only 24 raw
 occurrences and no parsed materials with that shader, so pre-conversion counts
 are not predictive — check converted output.
 
+## Replay `small_b` static producer/consumer search — negative (2026-11-30)
+
+Searched both `GTR2.exe` and `GTR2Dedicated.exe` for code tied to the 53-byte
+driver-state record (`small_b` at body offset 49 = `0x31`):
+
+- No `imul`/`add`/`sub` with stride `0x35` in either `.text`; the many `0x35`
+  immediates are stack offsets or unrelated constants.
+- No float load/store at `[reg+0x31]` in `GTR2.exe` (only five integer stores to
+  `[esp+0x31]`, all generic).
+- `.Vcr` / `ReplayData\` string xrefs lead to path-building code, not to a
+  frame-record loop; following one pointer at RVA `0x66c38c` produced mesh-name
+  diagnostics rather than replay parsing.
+
+Conclusion: static disassembly without symbols does not isolate the `small_b`
+producer/consumer; the earlier statistical negatives still stand. Unblock
+requires runtime tracing of replay playback/writing or symbol/debug information.
+No code changed.
+
 ## GMT f0: both bytes reference the previous mesh (2026-11-30)
 
 On 6,155 stock GTR2 meshes, the most common offset pair was `(2,1)` when
