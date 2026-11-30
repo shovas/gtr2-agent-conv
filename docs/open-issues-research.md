@@ -220,6 +220,24 @@ pre-conversion scan of GameStockCar `.mas` archives found only 24 raw
 occurrences and no parsed materials with that shader, so pre-conversion counts
 are not predictive — check converted output.
 
+## HAT leaf tail field is a small surface selector (2026-11-30)
+
+Following the consumer trace, the 16-bit word at leaf offset 32 (the value
+copied by `0x45043d` and used at `0x44fef2` as a vector index) was counted over
+149,799 real GTR2 HAT leaves: only **8 distinct values** occur —
+`7` (65.6%), `0` (15.0%), `10` (12.7%), `8` (3.1%), `1`, `3`, `2`, `11`.
+A 3,000-leaf Race07 sample has the same small-domain pattern
+(`7,0,8,10,2`). GTL.exe initialization writes vector entries **10 and 11**
+of the `0xb47ee8` table (`0x4025a9`/`0x4025b5` followed by `0x521ae0` stores),
+matching values present in the on-disk leaves. This is decisive evidence that
+the tail word is a **surface/material-type selector**, not a height value,
+coordinate or padding; the exact 104-byte entry contents/name mapping remain
+unidentified (no strings found in the populating routines `0x402200`/
+`0x4024d0`). Preserve the field byte-for-byte in generated HATs.
+
+Counter-evidence checked: the other 32-bit leaf words (`u24>>21`, `u28>>16`)
+have 2,048 / 628 distinct values, i.e. index-like, not small surface enums.
+
 ## HAT runtime consumer trace at GTL.exe 0x44fee0 (2026-11-30)
 
 Followed the call made by the leaf loader (`0x4504e6` → `0x44fee0`) and found
