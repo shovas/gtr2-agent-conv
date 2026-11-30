@@ -126,9 +126,12 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   contain 100 items; `--dry-run` reports all 100 reusable.
 - Coverage after the encrypted-GMT fix refresh (3,402.4 s): 55,899 meshes /
   55,830 valid, 23,606 textures, 18,728 materials, 643/643 RaceGMT, 88
-  animations, 2,470 resolved dependencies, **211 unresolved refs** (the earlier
-  44 was an undercount because encrypted GMTs contributed no material refs). An
-  end-to-end stem audit reduced dangling material refs from 386 to 98. 7 advisory
+  animations, 2,470 resolved dependencies, **211 unresolved refs** (158 distinct)
+  in the stale report; read-only scan classifies 28 distinct/29 instances as
+  split-boundary artifacts and 130 distinct/182 instances as genuine bounded
+  unresolved refs (collector fixed, no refresh). Earlier 44 was an undercount
+  because encrypted GMTs contributed no material refs. An end-to-end stem audit
+  reduced dangling material refs from 386 to 98. 7 advisory
   physics warnings remain (template-vs-derived horsepower and one missing
   source `.tyr`). This is **offline structural validation only** — no in-game
   geometry acceptance.

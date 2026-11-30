@@ -49,7 +49,7 @@ dedicated-server session; no converted track geometry has been loaded.*
   converted **100/100** with 0 invalid/errors and revealed previously invisible
   material references: 23,606 textures, 18,728 materials, 2,470 resolved
   dependencies and **211 unresolved refs** in the stale report (158 distinct
-  basenames; 28 split-boundary extraction artifacts, 130 genuine bounded
+  basenames; 28/29 instances split-boundary artifacts, 130/182 genuine bounded
   unresolved refs per 2026-11-30 read-only scan; collector fixed, refresh not
   run).
   An end-to-end stem audit of 67 tracks cut dangling material refs from 386 to
