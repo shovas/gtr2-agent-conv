@@ -176,6 +176,18 @@ remap would attach incompatible stages. Any future adapter needs explicit
 stage-index slicing (the approach ac2gtr2 uses) or producer evidence; no safe
 name substitution exists for these labels.
 
+A prototype using ac2gtr2's published stage maps
+(`L2CMAPADDT0 → L2CMAPT0`, `L1T0MULT1LERPT2T3ALPHACUSTOM →
+L1DIFFUSET0T1XT2T3` with stage indices `(0,1,2,3)`) was tested without wiring
+it into the converters: name-field substitution plus null padding parses
+**129/129** and **62/62** sampled GSC GMTs and produces the target shader label.
+However the resulting stage-string counts are **4–5** for `L2CMAPT0` versus
+**9** in all 19 stock `L2CMAPT0` materials, and our GTR2 corpus contains **no**
+`L1DIFFUSET0T1XT2T3` reference materials. A name-only remap would therefore
+ship incompatible stage counts; ac2gtr2 avoids this by rewriting the per-level
+texture slices (`_rewrite_rf1_materials`), which is a separate format feature
+we have not implemented. Prototype rejected; no code change.
+
 The sole GTL mismatch `L1DIFFUSET0T1XT2` was **resolved**: raw 264-byte stage
 blocks at index 1 are identical to stock `L1DIFFUSET0XT1T2` except the name and
 one tail-field value already present in the stock distribution, and GTL already

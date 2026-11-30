@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30: prototyped ac2gtr2 stage-map substitutions for remaining GSC shaders: name-field patches parse 129/129 (`L2CMAPADDT0`) and 62/62 (`L1T0...`) GMTs, but stage counts are 4–5 vs stock `L2CMAPT0`'s 9 and no stock `L1DIFFUSET0T1XT2T3` reference exists. Name-only remap unsafe; full per-level texture-slice rewriting required. Recorded in `docs/open-issues-research.md`; no code changed.
+
 - 2026-11-30: raw stage-slice analysis of the 360 remaining non-stock GSC shader labels produced a decisive negative: zeroed stage-block signatures collapse to 52 stock templates (not discriminative), but texture-string sequences differ fundamentally (10+ textures vs stock 4–5 + MATH; some embed nested shader names). No safe name-only remap exists; stage-index slicing or producer evidence required. Recorded in `docs/open-issues-research.md`.
 
 - 2026-11-30: measured the adaptive full-tier scheduler at 4 workers: 1,305.9 s, 921 tests, 0 failures, 5,183.6 worker-seconds (99% efficiency) — within the prior 1,053–1,391 s range, so no wall-time gain. Timing/efficiency reporting kept as diagnostics; optimization to-do closed. Updated `docs/testing-protocol.md`, `docs/status-handoff.md`, `CHANGES.md`.
