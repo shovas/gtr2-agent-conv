@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30: read-only scan of decrypted Race07 source GMT material strings found zero path-qualified references and zero spelling variants for the 158 unresolved texture basenames — no contextual evidence exists beyond the already-classified ambiguous/absent corpus candidates. Recorded in `docs/open-issues-research.md`.
+
 - 2026-11-30: verified the stage-compatible GSC remaps at scale: refresh 10/10 in 1,548.5 s, sampled non-stock shader strings 360 → 310 (`L2CMAPADDT0` fully resolved; 81 mapped to `L1DIFFUSET0T1XT2T3`), safety validator 0 errors. Updated `docs/open-issues-research.md`, `CHANGES.md`, `docs/status-handoff.md`.
 
 - 2026-11-30: added two stage-compatible ac2gtr2 shader remaps for GSC (`L2CMAPADDT0 → L2CMAPT0`, `L1T0MULT1LERPT2T3ALPHACUSTOM → L1DIFFUSET0T1XT2T3`) after verifying on-disk slice counts (2 and 4 textures). Real-corpus regression confirms stage prefixes unchanged. Quick 200/200, normal 360/360; GSC refresh pending. `CHANGES.md` updated.

@@ -212,6 +212,18 @@ retain the old name. A source-side pre-conversion scan of GameStockCar `.mas`
 archives found only 24 raw occurrences and no parsed materials with that
 shader, so pre-conversion counts are not predictive — check converted output.
 
+## Race07 unresolved refs have no path context (2026-11-30)
+
+Scanned every source GMT in `Race07Complete/GameData/Locations` after JCA
+decryption, collecting the raw material/stage strings for the 158 distinct
+unresolved texture basenames in the final report. Result: **zero** occurrences
+with a path separator (no `shared\foo.dds`-style clue discarded by basename
+collection) and **zero** basenames appearing with multiple distinct spellings.
+Combined with the earlier corpus-index classification (81 absent, 63 ambiguous
+by exact name and stem, 14 stem-only ambiguous, zero uniquely resolvable), this
+closes the contextual-evidence route: the remaining 211 references cannot be
+resolved from source SCN/material data without new external evidence.
+
 ## VolvoTheGame conventions reviewed (2026-11-29)
 
 Read-only inspection of `../VolvoTheGame/GameData/Locations/Chayka` (the only
