@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - GTL shader ladder passed
+- Full tier passed after the GTL shader remap: quick 193/193, normal 353/353, full 915/915 (0 failures, 1 skipped, 1,220.7 s). GTL driver refresh launched afterward; expected to remove the 34 previously non-stock shader strings.
+
 ## 2026-11-29 - Stage-compatible GTL shader remap
 - Raw stage-block comparison showed GTL `L1DIFFUSET0T1XT2` is byte-identical to stock `L1DIFFUSET0XT1T2` apart from the name and one existing tail-field value; GTL already uses the stock name elsewhere. Added the name-only remap and applied it to decompressed GTL archive members (raw archive bytes are zlib-compressed). Dijon one-off: 29 GMTs remapped, 0 old labels left. Quick 193/193, normal 353/353; full pending.
 
