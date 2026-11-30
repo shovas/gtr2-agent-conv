@@ -327,10 +327,12 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 
 ## Testing reminder
 
-Read `docs/testing-protocol.md` before any test run. To verify a fix run
-quick (≤60 s, small seeded sample), then normal (≤5 min, broader sampled
-regressions), then full (unrestricted, exhaustive linear sweep) in that order,
-repairing failures before advancing. Full is authorized for this ladder but
-never from hooks, commits, pre-push or generic test requests. Finish the test
-tiers before any refresh, generation or conversion script — the tests are the
-evidence those scripts will behave — and never run them concurrently.
+Read `docs/testing-protocol.md` before any test run. Use risk-based tiers:
+quick (≤60 s, small seeded sample) first for scoped changes; normal (≤5 min,
+broader sampled regressions) for shared/risky code; full (unrestricted,
+exhaustive sweep) only on explicit prompt or for unusually broad changes.
+Never auto-escalate or start with full; repair failures before advancing.
+Never run tests from hooks, commits, pre-push or generic test requests. Finish
+the selected tier before any refresh, generation or conversion script — the
+tests are the evidence those scripts will behave — and never run them
+concurrently.

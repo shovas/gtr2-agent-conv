@@ -78,13 +78,13 @@ Recurring automation supports `--mode quick|normal|full` (default normal),
 independently runnable and nested without duplicate execution:
 - Quick ≤60 s (prefer ≤10 s): seeded random sample + targeted changed/critical paths.
 - Normal ≤5 min: quick + broader stratified/rotating random sample, edges, integration.
-- Full unrestricted: linear exhaustive sweep/stress. When verifying a fix, run
-  quick → normal → full in that order (standing user authorization for this
-  ladder); never from hooks/commits/pre-push/fallback or generic test requests.
-Budgets include setup; choose the smallest sufficient scope by risk and value,
-never auto-escalate except through the fix-verification ladder above. Finish
-all test tiers before running any refresh, generation or conversion script —
-the tests are the evidence those scripts will behave — and never run them
+- Full unrestricted: linear exhaustive sweep/stress; **explicit prompt required**,
+  never hooks/commits/pre-push/fallback/generic test requests.
+Budgets include setup. Risk-based selection: run **quick first, always** for
+scoped changes; escalate to **normal** for shared/risky code; run **full** only
+on explicit request or for unusually broad changes. Never auto-escalate. Finish
+the selected tier before running any refresh, generation or conversion script —
+tests are the evidence those scripts will behave — and never run them
 concurrently. Report mode, duration, tests run/skipped, failures and
 coverage; distinguish passing from untested. Classify new tests by cost and
 importance; periodically rebalance. Use fixed seeds, stratified/rotating samples,

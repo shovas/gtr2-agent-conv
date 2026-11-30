@@ -20,6 +20,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - Bounded Volvo TRK/GDB adaptation
 - `text_convert.convert_tree()` now adds GTR2's shared `MASFile=` declarations when a source TRK has none (VolvoTheGame ships `.trk` directly) and appends missing GTR2 session keys to `.gdb` using stock template values. Chayka one-off: 3 MASFiles added, GDB validation clean; 11 ANI block mismatches remain (deferred). Quick 195/195, normal 355/355; full pending.
 
+## 2026-11-29 - Testing policy made risk-based
+- Tier selection is now risk-based: quick first for scoped changes, normal for shared/risky code, full only on explicit prompt or unusually broad changes (never auto-escalated). Updated `AGENTS.md`, `docs/testing-protocol.md`, `docs/status-handoff.md`. Note: the recent Volvo-style edits touched `text_convert.py`, which is imported by the rF1 driver and six test modules, so normal/full were defensible; future truly scoped changes should stop at quick unless risk warrants escalation.
+
 ## 2026-11-29 - Push policy tightened
 - Commits remain automatic for verified, coherent changes; `git push` now requires an explicit user prompt every time. `pre_push_check.py` may still run locally at any time. Updated `AGENTS.md` (already consistent in `docs/format-findings.md`).
 

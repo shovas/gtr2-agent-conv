@@ -14,47 +14,33 @@ Maintain three testing tiers with strict execution policies:
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
 - **Full (unrestricted duration):** Linear, complete sweep of everything the
-  suite is designed to cover. Under the fix-verification ladder below, run it
-  after quick and normal both pass. It is still **never** run from hooks,
-  commits, pre-push checks, fallback logic or generic test requests.
+  suite is designed to cover (~17–23 min here). **Explicit prompt required** —
+  never run it automatically, from hooks, commits, pre-push, fallback logic or
+  a generic "run the tests" request.
 
-## Required tier order
+## Risk-based tier selection
 
-Use the tiers **in order**, never out of order:
+Do **not** automatically run quick → normal → full for every change. Choose the
+smallest tier that gives adequate evidence, and escalate only when risk warrants:
 
-1. **Quick first** — narrowly target the feature just changed plus its critical
-   invariants. Prefer a single module or a handful of tests over the whole
-   quick suite. This is the normal feedback loop during development.
-2. **Normal second** — run when quick passes and the change touches shared code,
-   several modules, or accumulated modifications. Normal is the broader
-   regression gate before any commit/push.
-3. **Full last** — after quick *and* normal have passed in that order, run full
-   when verifying a fix (standing user authorization for this ladder). It is
-   never an automatic fallback or a substitute for the two cheaper tiers, and
-   remains barred from hooks, pre-push and generic test requests.
+1. **Quick first, always.** Narrowly target the changed module and its critical
+   invariants; a single module or a handful of tests is enough for most edits.
+2. **Normal when the change is shared or risky** — touches code imported by
+   several modules/drivers, alters conversion output consumed downstream, or
+   accumulates several edits. Normal is the broader sampled regression gate.
+3. **Full only on explicit user request**, or when an unusually broad change
+   (format-wide parser/bridge rewrite, corpus-wide convention change) makes the
+   exhaustive sweep necessary. Full is not a routine commit or refresh gate.
 
-Do not start with full, and do not treat a passing full run as permission to
-skip quick/normal on later changes. A failure found in any tier is diagnosed
-and fixed before advancing; after fixing it, restart the ladder at quick.
+Use tiers in order when escalating (never start with full), and repair any
+failure before advancing; after a fix, restart at quick. Report mode, duration,
+tests run/skipped and failures for each tier actually run.
 
-**Tests before refresh/generation/conversion scripts:** tests are the evidence
-that those scripts will behave, so finish quick → normal → full first and only
-then run any whole-game refresh, bulk generation or corpus conversion. Never
-run them concurrently with a test tier; if a refresh was interrupted, restart
-it with `--no-resume`. A failing test must never be followed by a script that
-rewrites outputs.
-
-### Fix-verification ladder (standing policy)
-
-When verifying that a fix is solid, use the tiers in order — quick, then
-normal, then full — and stop to repair a failure before advancing. This order
-finds errors fastest: a small random sample catches obvious breakage in
-seconds, a broader random sample catches interaction regressions in minutes,
-and the exhaustive linear sweep is reserved for the final confidence check.
-Report the mode, duration, tests run/skipped and failures for each tier. The
-authorization for full applies to this fix-verification ladder only; it does
-not make full a hook/pre-push step or a response to a generic "run the tests"
-request.
+**Tests before refresh/generation/conversion scripts:** run the tier selected
+above and let it pass before any whole-game refresh, bulk generation or corpus
+conversion that depends on the changed code. Never run them concurrently; if a
+refresh was interrupted, restart it with `--no-resume`. A failing test must
+never be followed by a script that rewrites outputs.
 
 ## Full-tier cost and further optimization (2026-11-29)
 

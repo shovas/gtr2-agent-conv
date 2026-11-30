@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: testing policy revised to risk-based tier selection: quick for scoped changes, normal for shared/risky code, full only on explicit prompt or unusually broad changes; no automatic quick→normal→full ladder. Updated `AGENTS.md`, `docs/testing-protocol.md`, `docs/status-handoff.md`, `CHANGES.md`.
+
 - 2026-11-29: recorded an explicit to-do for full-tier optimization in `docs/status-handoff.md` (#12), with ordered steps (per-worker corpus caching, cost-based shard scheduling, `--jobs 8` trial, module split if needed) and acceptance criteria (unchanged test counts, no weakened assertions, before/after timings). Detailed rationale in `docs/testing-protocol.md`. No code changed.
 
 - 2026-11-29: extended `text_convert` with GTR2 ANI motion-block adaptation and HAT-cache skipping. Volvo Chayka now converts with 0 validator problems (was 11 ANI + HAT + MASFile issues). Quick 196/196, normal 356/356; full and driver refreshes pending. `CHANGES.md` updated.
