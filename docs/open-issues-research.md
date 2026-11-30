@@ -164,6 +164,18 @@ names starting with `L2BUMPSPECMAPT0MULT`, `L1T0MULT`, `L2CMAPADDT0` or
 inventory; fixing them needs stage-level synthesis or producer evidence, not a
 name substitution. Deferred.
 
+A raw stage-slice comparison confirmed this decisively. Zeroing the 64-byte
+shader-name field makes 153,501 stock stage blocks collapse to only 52 distinct
+signatures (most are empty templates), so raw-block equality is not a usable
+discriminator. Comparing the *texture string sequences* is: the dominant GSC
+`L2BUMPSPECMAPT0MULT1MULT2CUSTOM` slices carry 10+ textures
+(`ROADA`, `ROADDETAIL`, `ROADRACINGLINE`, ...), while stock `L2BUMPSPECMAPT0`
+has 4–5 entries plus `MATH` pseudo-textures; `L1T0MULT1LERPT2T3ALPHACUSTOM`
+even embeds another shader name (`GRASSVERGESHADER`) in its slice. A name-only
+remap would attach incompatible stages. Any future adapter needs explicit
+stage-index slicing (the approach ac2gtr2 uses) or producer evidence; no safe
+name substitution exists for these labels.
+
 The sole GTL mismatch `L1DIFFUSET0T1XT2` was **resolved**: raw 264-byte stage
 blocks at index 1 are identical to stock `L1DIFFUSET0XT1T2` except the name and
 one tail-field value already present in the stock distribution, and GTL already
