@@ -161,7 +161,10 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   1,799 rF1 / 5 GTL GMTs carrying the target shader. A later gated GSC remap
   refresh (10/10, 1,667.4 s) left exactly the predicted 288 malformed GMTs with
   the old cubemap shader and remapped 1,843 others. Runtime-safety validator
-  reports 0 errors on all three trees. No refresh is pending.
+  reports 0 errors on all three trees. A GTL shader remap refresh (11/11,
+  53.4 s) then removed the last non-stock GTL shader labels; final seeded
+  shader audit: rF1 0, GTL 0, GSC 360 non-stock strings (from 38/34/942).
+  No refresh is pending.
 
 ## What worked
 

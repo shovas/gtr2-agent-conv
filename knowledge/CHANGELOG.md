@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: verified the GTL shader remap at full scale: refresh 11/11 in 53.4 s, 0 old labels, 971 stock-label GMTs. Final seeded shader audit: rF1 0, GTL 0, GSC 360 non-stock strings (from 38/34/942). Updated `docs/open-issues-research.md`, `CHANGES.md`, `docs/status-handoff.md`.
+
 - 2026-11-29: full ladder passed for the GTL shader remap: quick 193/193, normal 353/353, full 915/915 (0 failures, 1 skipped, 1,220.7 s). GTL driver refresh in progress. `CHANGES.md` updated.
 
 - 2026-11-29: raw stage-slice comparison justified a GTL name-only shader remap (`L1DIFFUSET0T1XT2` → `L1DIFFUSET0XT1T2`); implemented via decompressed archive members because raw `.gtr` bytes are zlib-compressed. Dijon one-off: 29 remapped, 0 old left. Quick 193/193, normal 353/353; full and GTL refresh pending. `CHANGES.md` updated.

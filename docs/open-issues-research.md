@@ -150,16 +150,19 @@ whole shader family.
 
 Post-refresh measurement with the same seeded 10-archive samples and stock
 inventory: rF1 non-stock strings fell **38 → 0**, GSC fell **942 → 360** (62%
-reduction), and GTL stayed at 34 (`L1DIFFUSET0T1XT2`, no mapping known). GSC's
+reduction), and GTL fell **34 → 0** after the stage-supported name remap
+(a final 11/11 GTL refresh left 0 old labels in 971 GMTs carrying the stock
+one). GSC's
 remaining labels are led by `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (106),
 `L1T0MULT1LERPT2T3ALPHACUSTOM` (81), the malformed cubemap name (54 in this
 sample) and `L2CMAPADDT0` (50) — candidates for further stage-compatible maps.
 
-The sole GTL mismatch `L1DIFFUSET0T1XT2` has no following stage strings in the
-parsed material list, as do most stock `L*` labels (their textures are listed
-elsewhere), so string count alone is too coarse to justify a remap. A plausible
-stock analogue is `L1DIFFUSET0XT1T2` (1,542 materials), but adopting it needs a
-raw material stage-slice comparison, not just a name similarity.
+The sole GTL mismatch `L1DIFFUSET0T1XT2` was **resolved**: raw 264-byte stage
+blocks at index 1 are identical to stock `L1DIFFUSET0XT1T2` except the name and
+one tail-field value already present in the stock distribution, and GTL already
+uses the stock name elsewhere. The name-only remap is implemented and verified
+(0 old labels after refresh). String counts alone were too coarse; the raw
+stage-slice comparison was the decisive evidence.
 
 Post-change prediction from the current converted GSC tree: 2,038 GMTs carry
 the old cubemap shader; 1,750 have the well-formed 8-string layout and should
