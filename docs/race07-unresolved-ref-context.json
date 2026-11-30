@@ -1,0 +1,2982 @@
+{
+  "classification": "28 split-boundary artifacts excluded; 130 genuine bounded unresolved refs",
+  "distinct_genuine": 130,
+  "instances_genuine": 182,
+  "refs": {
+    "01.dds": {
+      "contexts": [
+        {
+          "gmt": "administration_building_02.gmt",
+          "materials": [
+            "WINDOWS1_REFLEX",
+            "WINDOWS_01_13"
+          ],
+          "track": "Ring_Knutstorp"
+        },
+        {
+          "gmt": "administration_building_02.gmt",
+          "materials": [
+            "BAKE_WINDOWS1_REFLEX",
+            "BAKE_WINDOWS_01_13"
+          ],
+          "track": "Ring_Knutstorp_10"
+        }
+      ],
+      "instances": 1
+    },
+    "1.dds": {
+      "contexts": [
+        {
+          "gmt": "FIRE_WATER_RESERVE.GMT",
+          "materials": [
+            "R_WATER_1",
+            "R_WATER_7"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "OBJECT01.GMT",
+          "materials": [
+            "",
+            ""
+          ],
+          "track": "Oschersleben_2007"
+        },
+        {
+          "gmt": "OBJECT03.GMT",
+          "materials": [
+            "",
+            ""
+          ],
+          "track": "Oschersleben_2007"
+        }
+      ],
+      "instances": 2
+    },
+    "2.dds": {
+      "contexts": [
+        {
+          "gmt": "OBJECT01.GMT",
+          "materials": [
+            "",
+            ""
+          ],
+          "track": "Oschersleben_2007"
+        },
+        {
+          "gmt": "OBJECT03.GMT",
+          "materials": [
+            "",
+            ""
+          ],
+          "track": "Oschersleben_2007"
+        },
+        {
+          "gmt": "20073Dppl10.gmt",
+          "track": "Porto"
+        }
+      ],
+      "instances": 2
+    },
+    "6.dds": {
+      "contexts": [
+        {
+          "gmt": "BRIDGE01.GMT",
+          "track": "Oschersleben_2007"
+        },
+        {
+          "gmt": "grass_35.gmt",
+          "track": "Puebla_2008"
+        }
+      ],
+      "instances": 1
+    },
+    "_14.dds": {
+      "contexts": [
+        {
+          "gmt": "014_1_building.gmt",
+          "materials": [
+            "PROPS_14_11",
+            "ROAD_14_5"
+          ],
+          "track": "Porto"
+        },
+        {
+          "gmt": "094_build.gmt",
+          "materials": [
+            "ROAD_14_14",
+            "STEP _14_13"
+          ],
+          "track": "Porto"
+        }
+      ],
+      "instances": 1
+    },
+    "_grass.dds": {
+      "contexts": [
+        {
+          "gmt": "highway_bridge.gmt",
+          "materials": [
+            "BRIDGE _GRASS_6"
+          ],
+          "track": "Vara"
+        }
+      ],
+      "instances": 1
+    },
+    "_n.dds": {
+      "contexts": [
+        {
+          "gmt": "PIT_BUILDING.gmt",
+          "materials": [
+            "PIT_STRUCTURE_SOLID2",
+            "PIT_STRUCTURE_SOLID"
+          ],
+          "track": "Imola_2008"
+        }
+      ],
+      "instances": 1
+    },
+    "_small.dds": {
+      "contexts": [
+        {
+          "gmt": "marshal_hut_01.gmt",
+          "materials": [
+            "FIRE_DM _SMALL_2"
+          ],
+          "track": "Vara"
+        },
+        {
+          "gmt": "marshal_hut_02.gmt",
+          "materials": [
+            "FIRE_DM _SMALL_2"
+          ],
+          "track": "Vara"
+        },
+        {
+          "gmt": "marshal_hut_03.gmt",
+          "materials": [
+            "FIRE_DM _SMALL_2"
+          ],
+          "track": "Vara"
+        }
+      ],
+      "instances": 1
+    },
+    "a.dds": {
+      "contexts": [
+        {
+          "gmt": "BANNER05.gmt",
+          "materials": [
+            "BANNERA"
+          ],
+          "track": "Zolder09"
+        },
+        {
+          "gmt": "BANNER11.gmt",
+          "materials": [
+            "BANNERA"
+          ],
+          "track": "Zolder09"
+        },
+        {
+          "gmt": "BANNER14.gmt",
+          "materials": [
+            "BANNERA"
+          ],
+          "track": "Zolder09"
+        }
+      ],
+      "instances": 1
+    },
+    "aircraft1.tga": {
+      "contexts": [
+        {
+          "gmt": "AIRCRAFT.gmt",
+          "materials": [
+            "MATERIAL #2079"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "ambulance.dds": {
+      "contexts": [
+        {
+          "gmt": "ambulance01.gmt",
+          "materials": [
+            "AMBULANCE_1"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "ambulance02.gmt",
+          "materials": [
+            "AMBULANCE_1"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "ambulance03.gmt",
+          "materials": [
+            "AMBULANCE_1"
+          ],
+          "track": "Chayka"
+        }
+      ],
+      "instances": 3
+    },
+    "asphalt_tem.dds": {
+      "contexts": [
+        {
+          "gmt": "t_area_ground.gmt",
+          "materials": [
+            "ASPHALT_TEM_1"
+          ],
+          "track": "Karlskoga"
+        },
+        {
+          "gmt": "t_area_ground.gmt",
+          "materials": [
+            "ASPHALT_TEM_1"
+          ],
+          "track": "Karlskoga_10"
+        },
+        {
+          "gmt": "t_area_ground.gmt",
+          "materials": [
+            "ASPHALT_TEM_1"
+          ],
+          "track": "Nurburg"
+        }
+      ],
+      "instances": 3
+    },
+    "autocampers.dds": {
+      "contexts": [
+        {
+          "gmt": "autocamper1.gmt",
+          "materials": [
+            "AUTOCAMPERS_1"
+          ],
+          "track": "Karlskoga"
+        },
+        {
+          "gmt": "autocamper2.gmt",
+          "materials": [
+            "AUTOCAMPERS_1"
+          ],
+          "track": "Karlskoga"
+        },
+        {
+          "gmt": "autocamper1.gmt",
+          "materials": [
+            "AUTOCAMPERS_1"
+          ],
+          "track": "Karlskoga_10"
+        }
+      ],
+      "instances": 2
+    },
+    "b.dds": {
+      "contexts": [
+        {
+          "gmt": "BANNER02.gmt",
+          "materials": [
+            "BANNERB"
+          ],
+          "track": "Zolder09"
+        },
+        {
+          "gmt": "BANNER06.gmt",
+          "materials": [
+            "BANNERB"
+          ],
+          "track": "Zolder09"
+        }
+      ],
+      "instances": 1
+    },
+    "baner_01.dds": {
+      "contexts": [
+        {
+          "gmt": "fence_build.gmt",
+          "materials": [
+            "BANER_01_2"
+          ],
+          "track": "Falkenberg"
+        },
+        {
+          "gmt": "fence_build.gmt",
+          "materials": [
+            "BANER_01_2"
+          ],
+          "track": "Falkenberg_10"
+        },
+        {
+          "gmt": "Bridge_04.gmt",
+          "materials": [
+            "BANNER_01_9"
+          ],
+          "track": "Nurburg"
+        }
+      ],
+      "instances": 1
+    },
+    "banner.dds": {
+      "contexts": [
+        {
+          "gmt": "AD_COMMERCIAL_00.gmt",
+          "materials": [
+            "STANDARD_1"
+          ],
+          "track": "Brno"
+        },
+        {
+          "gmt": "AD_STRUCTURE_01.gmt",
+          "materials": [
+            "SDFSDF"
+          ],
+          "track": "Brno"
+        },
+        {
+          "gmt": "AD_STRUCTURE_10.gmt",
+          "materials": [
+            "SDFSDF"
+          ],
+          "track": "Brno"
+        }
+      ],
+      "instances": 6
+    },
+    "barfence2.dds": {
+      "contexts": [
+        {
+          "gmt": "BARRIEREEXT_HIGH01.GMT",
+          "materials": [
+            "FENCE"
+          ],
+          "track": "Puebla"
+        },
+        {
+          "gmt": "BARRIEREEXT_HIGH02.GMT",
+          "materials": [
+            "FENCE"
+          ],
+          "track": "Puebla"
+        },
+        {
+          "gmt": "BARRIEREEXT_HIGH03.GMT",
+          "materials": [
+            "FENCE"
+          ],
+          "track": "Puebla"
+        }
+      ],
+      "instances": 1
+    },
+    "bh_asphalt_a.dds": {
+      "contexts": [
+        {
+          "gmt": "TRACK06.GMT",
+          "materials": [
+            "ROAD_001_2"
+          ],
+          "track": "Brands_Hatch_2007"
+        },
+        {
+          "gmt": "TRACK07.GMT",
+          "materials": [
+            "ROAD_001_2"
+          ],
+          "track": "Brands_Hatch_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "bh_grass_h.dds": {
+      "contexts": [
+        {
+          "gmt": "BLEND_EDGE_GRASS01.GMT",
+          "materials": [
+            "BLEND_DIRT_01"
+          ],
+          "track": "Puebla"
+        }
+      ],
+      "instances": 1
+    },
+    "blend_12.dds": {
+      "contexts": [
+        {
+          "gmt": "TRACKEDGE01.gmt",
+          "materials": [
+            "BLEND_ROADS_BAKE"
+          ],
+          "track": "Laguna_Seca"
+        },
+        {
+          "gmt": "TRACKEDGE03.gmt",
+          "materials": [
+            "BLEND_ROADS_BAKE"
+          ],
+          "track": "Laguna_Seca"
+        },
+        {
+          "gmt": "TRACKEDGE04.gmt",
+          "materials": [
+            "BLEND_ROADS_BAKE"
+          ],
+          "track": "Laguna_Seca"
+        }
+      ],
+      "instances": 1
+    },
+    "border01.dds": {
+      "contexts": [
+        {
+          "gmt": "t_area_ground.gmt",
+          "materials": [
+            "BORDER01_2"
+          ],
+          "track": "Karlskoga"
+        },
+        {
+          "gmt": "t_area_ground.gmt",
+          "materials": [
+            "BORDER01_2"
+          ],
+          "track": "Karlskoga_10"
+        },
+        {
+          "gmt": "t_area_ground.gmt",
+          "materials": [
+            "BORDER01_2"
+          ],
+          "track": "Nurburg"
+        }
+      ],
+      "instances": 3
+    },
+    "concg1.tga": {
+      "contexts": [
+        {
+          "gmt": "BIGSTAND.GMT",
+          "materials": [
+            "CONCG1"
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "cone.dds": {
+      "contexts": [
+        {
+          "gmt": "CONE_POST02.gmt",
+          "materials": [
+            "CONE"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "CONE_POST04.gmt",
+          "materials": [
+            "CONE"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "CONE_POST05.gmt",
+          "materials": [
+            "CONE"
+          ],
+          "track": "Curitiba_2007"
+        }
+      ],
+      "instances": 4
+    },
+    "conifer03h.dds": {
+      "contexts": [
+        {
+          "gmt": "Ch_Trees00.gmt",
+          "materials": [
+            "CONIFER03H_15_CHROMA"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Ch_Trees01.gmt",
+          "materials": [
+            "CONIFER03H_15_CHROMA"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Ch_Trees02.gmt",
+          "materials": [
+            "CONIFER03H_15_CHROMA"
+          ],
+          "track": "Hill"
+        }
+      ],
+      "instances": 2
+    },
+    "conifer14.dds": {
+      "contexts": [
+        {
+          "gmt": "trees_veg112.gmt",
+          "materials": [
+            "CONIFER14_6"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg113.gmt",
+          "materials": [
+            "CONIFER14_6"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg114.gmt",
+          "materials": [
+            "CONIFER14_6"
+          ],
+          "track": "Chayka"
+        }
+      ],
+      "instances": 2
+    },
+    "conifer_wall_back01.dds": {
+      "contexts": [
+        {
+          "gmt": "Trees59.gmt",
+          "materials": [
+            "CONIFER_WALL_BACK01_8"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Trees61.gmt",
+          "materials": [
+            "CONIFER_WALL_BACK01_8"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Trees67.gmt",
+          "materials": [
+            "CONIFER_WALL_BACK01_8"
+          ],
+          "track": "Hill"
+        }
+      ],
+      "instances": 2
+    },
+    "conifer_wall_id4.dds": {
+      "contexts": [
+        {
+          "gmt": "Ch_Trees09.gmt",
+          "materials": [
+            "CONIFER_WALL_ID4_4_CHROMA"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Ch_Trees19.gmt",
+          "materials": [
+            "CONIFER_WALL_ID4_4_CHROMA"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Ch_Trees25.gmt",
+          "materials": [
+            "CONIFER_WALL_ID4_4_CHROMA"
+          ],
+          "track": "Hill"
+        }
+      ],
+      "instances": 2
+    },
+    "conifer_wall_id5.dds": {
+      "contexts": [
+        {
+          "gmt": "Ch_Trees09.gmt",
+          "materials": [
+            "CONIFER_WALL_ID5_5_CHROMA"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Ch_Trees19.gmt",
+          "materials": [
+            "CONIFER_WALL_ID5_5_CHROMA"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Ch_Trees33.gmt",
+          "materials": [
+            "CONIFER_WALL_ID5_5_CHROMA"
+          ],
+          "track": "Hill"
+        }
+      ],
+      "instances": 2
+    },
+    "copy.dds": {
+      "contexts": [
+        {
+          "gmt": "BRIDGE03.GMT",
+          "materials": [
+            "8|<\u00bf6|H\u00b58|8\u008e\u00c1\u001d\u00a0\u00e5,"
+          ],
+          "track": "Estoril_2007"
+        },
+        {
+          "gmt": "RMBL02.GMT",
+          "materials": [
+            "RMBL WHITE_BAKE"
+          ],
+          "track": "Istanbul"
+        },
+        {
+          "gmt": "RMBL07.GMT",
+          "materials": [
+            "RMBL WHITE_BAKE"
+          ],
+          "track": "Istanbul"
+        }
+      ],
+      "instances": 3
+    },
+    "d.dds": {
+      "contexts": [
+        {
+          "gmt": "BANNER04.gmt",
+          "materials": [
+            "BANNERD",
+            "MATERIAL #103867"
+          ],
+          "track": "Zolder09"
+        },
+        {
+          "gmt": "BANNER13.gmt",
+          "materials": [
+            "BANNERD",
+            "MATERIAL #103867"
+          ],
+          "track": "Zolder09"
+        },
+        {
+          "gmt": "BANNER20.gmt",
+          "materials": [
+            "BANNERD",
+            "MATERIAL #103867"
+          ],
+          "track": "Zolder09"
+        }
+      ],
+      "instances": 2
+    },
+    "e.dds": {
+      "contexts": [
+        {
+          "gmt": "BANNER07.gmt",
+          "materials": [
+            "BANNERE"
+          ],
+          "track": "Zolder09"
+        },
+        {
+          "gmt": "BANNER09.gmt",
+          "materials": [
+            "BANNERE"
+          ],
+          "track": "Zolder09"
+        },
+        {
+          "gmt": "COLL_bin_corv009.gmt",
+          "materials": [
+            "BANNERE"
+          ],
+          "track": "Zolder09"
+        }
+      ],
+      "instances": 1
+    },
+    "fence_03.dds": {
+      "contexts": [
+        {
+          "gmt": "build_01.gmt",
+          "materials": [
+            "FENCE_03_6"
+          ],
+          "track": "Falkenberg"
+        },
+        {
+          "gmt": "building_03.gmt",
+          "materials": [
+            "FENCE_03_7"
+          ],
+          "track": "Falkenberg"
+        },
+        {
+          "gmt": "pit_building.gmt",
+          "materials": [
+            "FENCE_03_22"
+          ],
+          "track": "Falkenberg"
+        }
+      ],
+      "instances": 1
+    },
+    "flag_pole1.tga": {
+      "contexts": [
+        {
+          "gmt": "Flags01.gmt",
+          "materials": [
+            "FLAG_POLE1"
+          ],
+          "track": "Anderstorp_2007"
+        },
+        {
+          "gmt": "Flags02.gmt",
+          "materials": [
+            "FLAG_POLE1"
+          ],
+          "track": "Anderstorp_2007"
+        },
+        {
+          "gmt": "Flags03.gmt",
+          "materials": [
+            "FLAG_POLE1"
+          ],
+          "track": "Anderstorp_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "flag_tot.dds": {
+      "contexts": [
+        {
+          "gmt": "FLAGS01.GMT",
+          "materials": [
+            "FLAG_TOT_2"
+          ],
+          "track": "Brno_2007"
+        },
+        {
+          "gmt": "FLAGS02.GMT",
+          "materials": [
+            "FLAG_TOT_2"
+          ],
+          "track": "Brno_2007"
+        },
+        {
+          "gmt": "GRANDST3.GMT",
+          "materials": [
+            "FLAG_TOT"
+          ],
+          "track": "Brno_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "flag_tot.tga": {
+      "contexts": [
+        {
+          "gmt": "Flags01.gmt",
+          "materials": [
+            "FLAG_TOT"
+          ],
+          "track": "Anderstorp_2007"
+        },
+        {
+          "gmt": "Flags02.gmt",
+          "materials": [
+            "FLAG_TOT"
+          ],
+          "track": "Anderstorp_2007"
+        },
+        {
+          "gmt": "Flags03.gmt",
+          "materials": [
+            "FLAG_TOT"
+          ],
+          "track": "Anderstorp_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "grass_01.dds": {
+      "contexts": [
+        {
+          "gmt": "GRASS58.GMT",
+          "materials": [
+            "GRASS"
+          ],
+          "track": "Curitiba"
+        },
+        {
+          "gmt": "GRASS01.gmt",
+          "materials": [
+            "GRASS_BAKE",
+            "GRASS_3"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "GRASS02.gmt",
+          "materials": [
+            "GRASS_BAKE"
+          ],
+          "track": "Curitiba_2007"
+        }
+      ],
+      "instances": 2
+    },
+    "grass_04.dds": {
+      "contexts": [
+        {
+          "gmt": "GRASSITA01.gmt",
+          "materials": [
+            "GRASS_04_1"
+          ],
+          "track": "Karlskoga"
+        },
+        {
+          "gmt": "GRASSITA02.gmt",
+          "materials": [
+            "GRASS_04_1"
+          ],
+          "track": "Karlskoga"
+        },
+        {
+          "gmt": "GRASSITA03.gmt",
+          "materials": [
+            "GRASS_04_1"
+          ],
+          "track": "Karlskoga"
+        }
+      ],
+      "instances": 1
+    },
+    "grass_add.dds": {
+      "contexts": [
+        {
+          "gmt": "GRASSOUT19.GMT",
+          "materials": [
+            "GRAS_001"
+          ],
+          "track": "Brands_Hatch_2007"
+        },
+        {
+          "gmt": "GRASSOUT20.GMT",
+          "materials": [
+            "GRAS_001"
+          ],
+          "track": "Brands_Hatch_2007"
+        },
+        {
+          "gmt": "GRASSOUT21.GMT",
+          "materials": [
+            "GRAS_001"
+          ],
+          "track": "Brands_Hatch_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "grass_background1.dds": {
+      "contexts": [
+        {
+          "gmt": "FIELD02.gmt",
+          "materials": [
+            "HILL3_BAKE"
+          ],
+          "track": "Estoril_2008"
+        },
+        {
+          "gmt": "GRASS_INSIDE01.gmt",
+          "materials": [
+            "GRASS_TERRAIN_BAKE",
+            "GRASSBLEND_BAKE"
+          ],
+          "track": "Imola_2008"
+        },
+        {
+          "gmt": "GRASS_INSIDE02.gmt",
+          "materials": [
+            "GRASS_TERRAIN_BAKE",
+            "GRASSBLEND_BAKE"
+          ],
+          "track": "Imola_2008"
+        }
+      ],
+      "instances": 1
+    },
+    "grass_id21.dds": {
+      "contexts": [
+        {
+          "gmt": "Ground.gmt",
+          "materials": [
+            "GRASS_1"
+          ],
+          "track": "Karlskoga"
+        },
+        {
+          "gmt": "Ground.gmt",
+          "materials": [
+            "GRASS_1"
+          ],
+          "track": "Karlskoga_10"
+        },
+        {
+          "gmt": "069_build.gmt",
+          "materials": [
+            "GRASS_ID21_1"
+          ],
+          "track": "Porto"
+        }
+      ],
+      "instances": 1
+    },
+    "grass_naked.tga": {
+      "contexts": [
+        {
+          "gmt": "FOOTBALL.GMT",
+          "materials": [
+            "GRASS_NAKED"
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "grass_nakedg.tga": {
+      "contexts": [
+        {
+          "gmt": "FOOTBALL.GMT",
+          "materials": [
+            "GRASS_NAKEDG"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "GARROAD02.GMT",
+          "materials": [
+            "GRASS_NAKEDG"
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "grass_s.dds": {
+      "contexts": [
+        {
+          "gmt": "GRASS01.gmt",
+          "materials": [
+            "GRASS_2_BAKENEW"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "GRASS02.gmt",
+          "materials": [
+            "GRASS_2_BAKENEW"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "GRASS03.gmt",
+          "materials": [
+            "GRASS_2_BAKENEW"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "grass_valenciab.dds": {
+      "contexts": [
+        {
+          "gmt": "GRASSOUT01.GMT",
+          "materials": [
+            "GRASSOUT_BAKE"
+          ],
+          "track": "Istanbul"
+        },
+        {
+          "gmt": "GRASSOUT02.GMT",
+          "materials": [
+            "GRASSOUT_BAKE"
+          ],
+          "track": "Istanbul"
+        },
+        {
+          "gmt": "GRASSOUT03.GMT",
+          "materials": [
+            "GRASSOUT_BAKE"
+          ],
+          "track": "Istanbul"
+        }
+      ],
+      "instances": 1
+    },
+    "grassin01.dds": {
+      "contexts": [
+        {
+          "gmt": "FIELD02.gmt",
+          "materials": [
+            "HILL3_BAKE"
+          ],
+          "track": "Estoril_2008"
+        },
+        {
+          "gmt": "GRASS_INSIDE01.gmt",
+          "materials": [
+            "GRASS_TERRAIN_BAKE"
+          ],
+          "track": "Imola_2008"
+        },
+        {
+          "gmt": "GRASS_INSIDE02.gmt",
+          "materials": [
+            "GRASS_TERRAIN_BAKE"
+          ],
+          "track": "Imola_2008"
+        }
+      ],
+      "instances": 1
+    },
+    "gravel1.dds": {
+      "contexts": [
+        {
+          "gmt": "PADDOCK00.GMT",
+          "materials": [
+            "GRAVELS"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "Dirt_Overlay01.gmt",
+          "materials": [
+            "DIRT_OVERLAY1"
+          ],
+          "track": "Road_America"
+        },
+        {
+          "gmt": "Dirt_Overlay02.gmt",
+          "materials": [
+            "DIRT_OVERLAY1",
+            "DIRT_OVERLAY5"
+          ],
+          "track": "Road_America"
+        }
+      ],
+      "instances": 1
+    },
+    "gravel1_s.dds": {
+      "contexts": [
+        {
+          "gmt": "PADDOCK00.GMT",
+          "materials": [
+            "GRAVELS"
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "groundcompletemap.tga": {
+      "contexts": [
+        {
+          "gmt": "ground_21.gmt",
+          "materials": [
+            "GRASS6_1"
+          ],
+          "track": "Porto"
+        }
+      ],
+      "instances": 1
+    },
+    "heli.dds": {
+      "contexts": [
+        {
+          "gmt": "HELICOPTER.GMT",
+          "materials": [
+            "HELI"
+          ],
+          "track": "Brno_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "hilla.dds": {
+      "contexts": [
+        {
+          "gmt": "PADDOCK00.GMT",
+          "materials": [
+            "GRASSHILLA"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "PADDOCK01.GMT",
+          "materials": [
+            "GRASSHILLA"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "GRASSES08.GMT",
+          "materials": [
+            "HILLA_BAKE"
+          ],
+          "track": "Magny-Cours"
+        }
+      ],
+      "instances": 1
+    },
+    "hilla.tga": {
+      "contexts": [
+        {
+          "gmt": "GARROAD02.GMT",
+          "materials": [
+            "HILLA"
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "hilla_a.dds": {
+      "contexts": [
+        {
+          "gmt": "INFIELD01.GMT",
+          "materials": [
+            "MATERIAL #1"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "INFIELD02.GMT",
+          "materials": [
+            "MATERIAL #1"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "PADDOCK00.GMT",
+          "materials": [
+            "GRASSHILLA"
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "hilla_b.dds": {
+      "contexts": [
+        {
+          "gmt": "INFIELD00.GMT",
+          "materials": [
+            "MATERIAL #0"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "INFIELD01.GMT",
+          "materials": [
+            "MATERIAL #0"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "INFIELD02.GMT",
+          "materials": [
+            "MATERIAL #0"
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "hilla_s.dds": {
+      "contexts": [
+        {
+          "gmt": "INFIELD00.GMT",
+          "materials": [
+            "MATERIAL #0"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "INFIELD01.GMT",
+          "materials": [
+            "MATERIAL #0",
+            "MATERIAL #1"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "INFIELD02.GMT",
+          "materials": [
+            "MATERIAL #1",
+            "MATERIAL #0"
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "image5.dds": {
+      "contexts": [
+        {
+          "gmt": "INFIELD00.GMT",
+          "materials": [
+            "MATERIAL #0"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "INFIELD01.GMT",
+          "materials": [
+            "MATERIAL #0",
+            "MATERIAL #1"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "INFIELD02.GMT",
+          "materials": [
+            "MATERIAL #1",
+            "MATERIAL #0"
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "indicator_01.dds": {
+      "contexts": [
+        {
+          "gmt": "M_POST00.GMT",
+          "materials": [
+            "M_POST2",
+            "M_POST1"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "M_POST01.GMT",
+          "materials": [
+            "M_POST2",
+            "M_POST1"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "M_POST02.GMT",
+          "materials": [
+            "M_POST2",
+            "M_POST1"
+          ],
+          "track": "Curitiba_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "indicator_02.dds": {
+      "contexts": [
+        {
+          "gmt": "M_POST00.GMT",
+          "materials": [
+            "M_POST4"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "M_POST01.GMT",
+          "materials": [
+            "M_POST4"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "M_POST02.GMT",
+          "materials": [
+            "M_POST4"
+          ],
+          "track": "Curitiba_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "indicator_100.dds": {
+      "contexts": [
+        {
+          "gmt": "M_POST00.GMT",
+          "materials": [
+            "MB_BUILD_6"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "M_POST04.GMT",
+          "materials": [
+            "MB_BUILD_6"
+          ],
+          "track": "Curitiba_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "indicator_200.dds": {
+      "contexts": [
+        {
+          "gmt": "M_POST02.GMT",
+          "materials": [
+            "MB_BUILD_5"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "M_POST03.GMT",
+          "materials": [
+            "MB_BUILD_5"
+          ],
+          "track": "Curitiba_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "indicator_50.dds": {
+      "contexts": [
+        {
+          "gmt": "M_POST01.GMT",
+          "materials": [
+            "M_POST3"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "M_POST05.GMT",
+          "materials": [
+            "M_POST3"
+          ],
+          "track": "Curitiba_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "line_01.dds": {
+      "contexts": [
+        {
+          "gmt": "Powerline.gmt",
+          "materials": [
+            "HIGH_VOLT2"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "HIGH_VOLTAGE_LINE00.GMT",
+          "materials": [
+            "HIGH_VOLTAGE_LINE042"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "HIGH_VOLTAGE_LINE01.GMT",
+          "materials": [
+            "HIGH_VOLTAGE_LINE042"
+          ],
+          "track": "Curitiba_2007"
+        }
+      ],
+      "instances": 4
+    },
+    "line_02.dds": {
+      "contexts": [
+        {
+          "gmt": "Powerline.gmt",
+          "materials": [
+            "HIGH_VOLT1"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "HIGH_VOLTAGE_LINE00.GMT",
+          "materials": [
+            "HIGH_VOLTAGE_LINE041"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "HIGH_VOLTAGE_LINE01.GMT",
+          "materials": [
+            "HIGH_VOLTAGE_LINE041"
+          ],
+          "track": "Curitiba_2007"
+        }
+      ],
+      "instances": 4
+    },
+    "line_03.dds": {
+      "contexts": [
+        {
+          "gmt": "Powerline.gmt",
+          "materials": [
+            "HIGH_VOLT3"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "HIGH_VOLTAGE_LINE00.GMT",
+          "materials": [
+            "HIGH_VOLTAGE_LINE043"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "HIGH_VOLTAGE_LINE01.GMT",
+          "materials": [
+            "HIGH_VOLTAGE_LINE043"
+          ],
+          "track": "Curitiba_2007"
+        }
+      ],
+      "instances": 4
+    },
+    "logored.dds": {
+      "contexts": [
+        {
+          "gmt": "BRIDGE02-2004.GMT",
+          "materials": [
+            "LOGORED"
+          ],
+          "track": "Magny-Cours"
+        },
+        {
+          "gmt": "LOGO29.GMT",
+          "materials": [
+            "LOGORED"
+          ],
+          "track": "Magny-Cours"
+        },
+        {
+          "gmt": "POSTSIGN09.GMT",
+          "materials": [
+            "LOGORED"
+          ],
+          "track": "Magny-Cours"
+        }
+      ],
+      "instances": 1
+    },
+    "mainstand_wall_11.dds": {
+      "contexts": [
+        {
+          "gmt": "mainstand_02_mult.gmt",
+          "materials": [
+            "MAINSTAND_WALL_11_12"
+          ],
+          "track": "Zolder09"
+        }
+      ],
+      "instances": 1
+    },
+    "mantorp_base.dds": {
+      "contexts": [
+        {
+          "gmt": "001_building_pitgarage.gmt",
+          "materials": [
+            "MANTORP_BASE_125_BAKE"
+          ],
+          "track": "Mantorp"
+        },
+        {
+          "gmt": "002_building_tower.gmt",
+          "materials": [
+            "MANTORP_BASE_34_BAKE"
+          ],
+          "track": "Mantorp"
+        },
+        {
+          "gmt": "003_building_hotel.gmt",
+          "materials": [
+            "MANTORP_BASE_113_BAKE"
+          ],
+          "track": "Mantorp"
+        }
+      ],
+      "instances": 1
+    },
+    "mantorp_board_time.dds": {
+      "contexts": [
+        {
+          "gmt": "030_board_time.gmt",
+          "materials": [
+            "MANTORP_BOARD_TIME_1"
+          ],
+          "track": "Mantorp"
+        },
+        {
+          "gmt": "030_board_time2.gmt",
+          "materials": [
+            "MANTORP_BOARD_TIME_1"
+          ],
+          "track": "Mantorp"
+        },
+        {
+          "gmt": "post07.gmt",
+          "materials": [
+            "MANTORP_BOARD_TIME_1"
+          ],
+          "track": "Mantorp"
+        }
+      ],
+      "instances": 1
+    },
+    "metal.dds": {
+      "contexts": [
+        {
+          "gmt": "GSTAND02.GMT",
+          "materials": [
+            "METAL"
+          ],
+          "track": "Estoril_2007"
+        },
+        {
+          "gmt": "GSTAND02A.GMT",
+          "materials": [
+            "METAL"
+          ],
+          "track": "Estoril_2007"
+        },
+        {
+          "gmt": "BIGSTAND.GMT",
+          "materials": [
+            "",
+            ""
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "mp5_receiver_dm.dds": {
+      "contexts": [
+        {
+          "gmt": "MP5_receiver.gmt",
+          "materials": [
+            "STEEL"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "mp5_receiver_nm.dds": {
+      "contexts": [
+        {
+          "gmt": "MP5_receiver.gmt",
+          "materials": [
+            "STEEL"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "mp5_receiver_sm.dds": {
+      "contexts": [
+        {
+          "gmt": "MP5_receiver.gmt",
+          "materials": [
+            "STEEL"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "mult_generick_temp.dds": {
+      "contexts": [
+        {
+          "gmt": "_Asphalt_29.gmt",
+          "materials": [
+            "ROAD_ASPHALT_GEN_UNI"
+          ],
+          "track": "Pau"
+        },
+        {
+          "gmt": "_Sidewalk_02.gmt",
+          "materials": [
+            "ROAD_ASPHALT_GEN_UNI"
+          ],
+          "track": "Pau"
+        },
+        {
+          "gmt": "_Sidewalk_12.gmt",
+          "materials": [
+            "ROAD_ASPHALT_GEN_UNI"
+          ],
+          "track": "Pau"
+        }
+      ],
+      "instances": 1
+    },
+    "nurburg_d_loudspkr_6.dds": {
+      "contexts": [
+        {
+          "gmt": "LoudSpkr_01.gmt",
+          "materials": [
+            "NURBURG_D_LOUDSPKR_6_1"
+          ],
+          "track": "Laguna_Seca"
+        },
+        {
+          "gmt": "LoudSpkr_02.gmt",
+          "materials": [
+            "NURBURG_D_LOUDSPKR_6_1"
+          ],
+          "track": "Laguna_Seca"
+        },
+        {
+          "gmt": "LoudSpkr_03.gmt",
+          "materials": [
+            "NURBURG_D_LOUDSPKR_6_1"
+          ],
+          "track": "Laguna_Seca"
+        }
+      ],
+      "instances": 1
+    },
+    "railb.tga": {
+      "contexts": [
+        {
+          "gmt": "BIGSTAND.GMT",
+          "materials": [
+            ""
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "raild.tga": {
+      "contexts": [
+        {
+          "gmt": "BIGSTAND.GMT",
+          "materials": [
+            ""
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "road_01a.dds": {
+      "contexts": [
+        {
+          "gmt": "ROAD_INSIDE02.gmt",
+          "materials": [
+            "ROADS_BAKE"
+          ],
+          "track": "Imola_2008"
+        },
+        {
+          "gmt": "ROAD_INSIDE03.gmt",
+          "materials": [
+            "ROADS_BAKE"
+          ],
+          "track": "Imola_2008"
+        },
+        {
+          "gmt": "ROAD_INSIDE04.gmt",
+          "materials": [
+            "ROADS_BAKE"
+          ],
+          "track": "Imola_2008"
+        }
+      ],
+      "instances": 1
+    },
+    "road_asphalt_a.dds": {
+      "contexts": [
+        {
+          "gmt": "BH_GROUND_PIT.GMT",
+          "materials": [
+            "ROAD_001"
+          ],
+          "track": "Brands_Hatch_2007"
+        },
+        {
+          "gmt": "GRASSOUT21.GMT",
+          "materials": [
+            "ROAD_001"
+          ],
+          "track": "Brands_Hatch_2007"
+        },
+        {
+          "gmt": "ROADPITLANE01.GMT",
+          "materials": [
+            "ROAD_001_BAKE"
+          ],
+          "track": "Brands_Hatch_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "road_b.dds": {
+      "contexts": [
+        {
+          "gmt": "2007_track_01.gmt",
+          "materials": [
+            "ROAD_BAKE"
+          ],
+          "track": "Anderstorp_2007"
+        },
+        {
+          "gmt": "Collisionwall.gmt",
+          "materials": [
+            "ROADSG_BAKE",
+            "ROAD_BAKE"
+          ],
+          "track": "Anderstorp_2007"
+        },
+        {
+          "gmt": "ROAD_PIT.gmt",
+          "materials": [
+            "ROAD"
+          ],
+          "track": "Anderstorp_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "road_e3.dds": {
+      "contexts": [
+        {
+          "gmt": "OBJ_STARTL_REV.gmt",
+          "materials": [
+            "ROAD1"
+          ],
+          "track": "Macau_2007"
+        },
+        {
+          "gmt": "BRIDGEJ01.GMT",
+          "materials": [
+            "ROAD1_DIRT"
+          ],
+          "track": "Monza_2007"
+        },
+        {
+          "gmt": "SHADOWBRIDGE01.GMT",
+          "materials": [
+            "ROAD1_DIRT"
+          ],
+          "track": "Monza_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "road_nm.dds": {
+      "contexts": [
+        {
+          "gmt": "PITLANE01.gmt",
+          "materials": [
+            "ROAD_01_DIRT"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "PITLANE02.gmt",
+          "materials": [
+            "ROAD_01_DIRT",
+            "ROAD_PITBLUELINES_DIRT"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "PITLANE03.gmt",
+          "materials": [
+            "ROAD_01_DIRT",
+            "ROAD_PITBLUELINES_DIRT"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "road_s.dds": {
+      "contexts": [
+        {
+          "gmt": "2007_track_01.gmt",
+          "materials": [
+            "ROAD_BAKE"
+          ],
+          "track": "Anderstorp_2007"
+        },
+        {
+          "gmt": "Collisionwall.gmt",
+          "materials": [
+            "ROADSG_BAKE",
+            "ROAD_BAKE"
+          ],
+          "track": "Anderstorp_2007"
+        },
+        {
+          "gmt": "ROAD_PIT.gmt",
+          "materials": [
+            "ROAD"
+          ],
+          "track": "Anderstorp_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "roada.dds": {
+      "contexts": [
+        {
+          "gmt": "OBJ_STARTL_REV.gmt",
+          "materials": [
+            "ROADA"
+          ],
+          "track": "Macau_2007"
+        },
+        {
+          "gmt": "PADDOCK.GMT",
+          "materials": [
+            "ROADPADA_BAKE"
+          ],
+          "track": "Monza_2007"
+        },
+        {
+          "gmt": "TRACK01.GMT",
+          "materials": [
+            "ROADA_BAKE"
+          ],
+          "track": "Monza_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "roadgrid_e2.dds": {
+      "contexts": [
+        {
+          "gmt": "OBJ_STARTL_REV.gmt",
+          "materials": [
+            "ROADGRD"
+          ],
+          "track": "Macau_2007"
+        },
+        {
+          "gmt": "BRIDGEJ01.GMT",
+          "materials": [
+            "ROADGRD_DIRT"
+          ],
+          "track": "Monza_2007"
+        },
+        {
+          "gmt": "TRACK01.GMT",
+          "materials": [
+            "ROADGRD_DIRT",
+            "B2ROADA_DIRT"
+          ],
+          "track": "Monza_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "roadpit.tga": {
+      "contexts": [
+        {
+          "gmt": "GARROAD.GMT",
+          "materials": [
+            "ROADPIT"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "GARROAD01.GMT",
+          "materials": [
+            "ROADPIT"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "GARROAD02.GMT",
+          "materials": [
+            "ROADPIT"
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "roadpitb.dds": {
+      "contexts": [
+        {
+          "gmt": "XfinishNat.gmt",
+          "materials": [
+            "ROADPITB"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "Xsector1nat.gmt",
+          "materials": [
+            "ROADPITB"
+          ],
+          "track": "Curitiba_2007"
+        },
+        {
+          "gmt": "Xsector2nat.gmt",
+          "materials": [
+            "ROADPITB"
+          ],
+          "track": "Curitiba_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "sand_03_c.dds": {
+      "contexts": [
+        {
+          "gmt": "GROUND_11.gmt",
+          "materials": [
+            "SAND_03_BAKE"
+          ],
+          "track": "Okayama"
+        },
+        {
+          "gmt": "GROUND_12.gmt",
+          "materials": [
+            "SAND_03_BAKE"
+          ],
+          "track": "Okayama"
+        },
+        {
+          "gmt": "GROUND_13.gmt",
+          "materials": [
+            "SAND_03_BAKE"
+          ],
+          "track": "Okayama"
+        }
+      ],
+      "instances": 2
+    },
+    "sandedge1.dds": {
+      "contexts": [
+        {
+          "gmt": "PADDOCK00.GMT",
+          "materials": [
+            "GRAVELEDGE1"
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "sandedge1_s.dds": {
+      "contexts": [
+        {
+          "gmt": "PADDOCK00.GMT",
+          "materials": [
+            "GRAVELEDGE1"
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "sandtrans.dds": {
+      "contexts": [
+        {
+          "gmt": "SANDEGDE13.GMT",
+          "materials": [
+            "GRAVTRANS"
+          ],
+          "track": "Brno_2007"
+        },
+        {
+          "gmt": "SANDEDGE00.GMT",
+          "materials": [
+            "TRANSSAND"
+          ],
+          "track": "Imola_2007"
+        },
+        {
+          "gmt": "SANDEDGE01.GMT",
+          "materials": [
+            "TRANSSAND"
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "segwide1.tga": {
+      "contexts": [
+        {
+          "gmt": "TREEWALL01.gmt",
+          "materials": [
+            "TREE6"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "TREEWALL02.gmt",
+          "materials": [
+            "TREE6"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "TREEWALL03.gmt",
+          "materials": [
+            "TREE6"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "segwide3.tga": {
+      "contexts": [
+        {
+          "gmt": "NEWTREE06.gmt",
+          "materials": [
+            "TREE7"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "NEWTREE10.gmt",
+          "materials": [
+            "TREE7"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "NEWTREE106.gmt",
+          "materials": [
+            "TREE7"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "shadow_texture.dds": {
+      "contexts": [
+        {
+          "gmt": "OBJ_SHAD_GSTAND02.GMT",
+          "materials": [
+            "SHADOWMESH_MATERIAL"
+          ],
+          "track": "Estoril_2007"
+        },
+        {
+          "gmt": "OBJ_SHAD_MEDICAL.gmt",
+          "materials": [
+            "SHADOWMESH_MATERIAL"
+          ],
+          "track": "Estoril_2008"
+        }
+      ],
+      "instances": 1
+    },
+    "skid_brake7.dds": {
+      "contexts": [
+        {
+          "gmt": "SKIDS00.GMT",
+          "materials": [
+            "SKID_BRAKE7_NEW"
+          ],
+          "track": "Valencia_2007"
+        },
+        {
+          "gmt": "SKIDS01.GMT",
+          "materials": [
+            "SKID_BRAKE7_NEW"
+          ],
+          "track": "Valencia_2007"
+        },
+        {
+          "gmt": "SKIDS02.GMT",
+          "materials": [
+            "SKID_BRAKE7_NEW"
+          ],
+          "track": "Valencia_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "structure_leaderboard_01_c.dds": {
+      "contexts": [
+        {
+          "gmt": "LAP_TOWER.gmt",
+          "materials": [
+            "BUILD10"
+          ],
+          "track": "Laguna_Seca"
+        }
+      ],
+      "instances": 1
+    },
+    "stuff_2.dds": {
+      "contexts": [
+        {
+          "gmt": "build_wood_3_l.gmt",
+          "materials": [
+            "STUFF_2_14"
+          ],
+          "track": "Karlskoga"
+        },
+        {
+          "gmt": "build_wood_3_l.gmt",
+          "materials": [
+            "STUFF_2_14"
+          ],
+          "track": "Karlskoga_10"
+        },
+        {
+          "gmt": "Ausfahrt.gmt",
+          "materials": [
+            "STUFF_2_7"
+          ],
+          "track": "Nurburg"
+        }
+      ],
+      "instances": 2
+    },
+    "tent001.dds": {
+      "contexts": [
+        {
+          "gmt": "TENT02.gmt",
+          "materials": [
+            "TENT"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "TENT04.gmt",
+          "materials": [
+            "TENT"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "tent04.gmt",
+          "materials": [
+            "TENT001_1"
+          ],
+          "track": "Karlskoga"
+        }
+      ],
+      "instances": 2
+    },
+    "tent002.dds": {
+      "contexts": [
+        {
+          "gmt": "TENT02.gmt",
+          "materials": [
+            "TENT2"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "TENT04.gmt",
+          "materials": [
+            "TENT2"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "tent09.gmt",
+          "materials": [
+            "TENT002_2"
+          ],
+          "track": "Karlskoga"
+        }
+      ],
+      "instances": 2
+    },
+    "tent003.dds": {
+      "contexts": [
+        {
+          "gmt": "TENT02.gmt",
+          "materials": [
+            "TENT3"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "TENT04.gmt",
+          "materials": [
+            "TENT3"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "tent10.gmt",
+          "materials": [
+            "TENT003_3"
+          ],
+          "track": "Karlskoga"
+        }
+      ],
+      "instances": 2
+    },
+    "tent005_1.dds": {
+      "contexts": [
+        {
+          "gmt": "tent005_a.gmt",
+          "materials": [
+            "TENT005_1_5"
+          ],
+          "track": "Karlskoga"
+        },
+        {
+          "gmt": "tent005_a.gmt",
+          "materials": [
+            "TENT005_1_5"
+          ],
+          "track": "Karlskoga_10"
+        },
+        {
+          "gmt": "tent005_a.gmt",
+          "materials": [
+            "TENT005_1_5"
+          ],
+          "track": "Valerbanen"
+        }
+      ],
+      "instances": 2
+    },
+    "top_corner_build_05b_bake.dds": {
+      "contexts": [
+        {
+          "gmt": "BUILD_05B.gmt",
+          "materials": [
+            "TOP_CORNER_BUILD_05B_BAKE.DDS"
+          ],
+          "track": "Marrakech"
+        }
+      ],
+      "instances": 1
+    },
+    "track_asphalt.dds": {
+      "contexts": [
+        {
+          "gmt": "Bridge_main.gmt",
+          "materials": [
+            "TRACK_ASPHALT_4"
+          ],
+          "track": "Gothenburg"
+        },
+        {
+          "gmt": "Bridge_main.gmt",
+          "materials": [
+            "TRACK_ASPHALT_4"
+          ],
+          "track": "Gothenburg_10"
+        },
+        {
+          "gmt": "bridge_bilstein.gmt",
+          "materials": [
+            "ROAD_01_3"
+          ],
+          "track": "Nurburg"
+        }
+      ],
+      "instances": 1
+    },
+    "track_asphalt.tga": {
+      "contexts": [
+        {
+          "gmt": "Asphalt.gmt",
+          "materials": [
+            "ROAD_ASPHALT_1"
+          ],
+          "track": "Karlskoga"
+        },
+        {
+          "gmt": "Curb01.gmt",
+          "materials": [
+            "ROAD_ASPHALT_1"
+          ],
+          "track": "Karlskoga"
+        },
+        {
+          "gmt": "Curb02.gmt",
+          "materials": [
+            "ROAD_ASPHALT_1"
+          ],
+          "track": "Karlskoga"
+        }
+      ],
+      "instances": 2
+    },
+    "track_asphalt_02.dds": {
+      "contexts": [
+        {
+          "gmt": "_Asphalt_00.gmt",
+          "materials": [
+            "ROAD_TRACKASPHALT2"
+          ],
+          "track": "Pau"
+        },
+        {
+          "gmt": "_Asphalt_01.gmt",
+          "materials": [
+            "ROAD_TRACKASPHALT2"
+          ],
+          "track": "Pau"
+        },
+        {
+          "gmt": "_Asphalt_02.gmt",
+          "materials": [
+            "ROAD_TRACKASPHALT2"
+          ],
+          "track": "Pau"
+        }
+      ],
+      "instances": 1
+    },
+    "trafficlit.dds": {
+      "contexts": [
+        {
+          "gmt": "PTLIT03.gmt",
+          "materials": [
+            "PTLITA"
+          ],
+          "track": "Porto"
+        },
+        {
+          "gmt": "PTLIT04.gmt",
+          "materials": [
+            "PTLITA"
+          ],
+          "track": "Porto"
+        },
+        {
+          "gmt": "PTLIT05.gmt",
+          "materials": [
+            "PTLITA"
+          ],
+          "track": "Porto"
+        }
+      ],
+      "instances": 1
+    },
+    "tread_b.dds": {
+      "contexts": [
+        {
+          "gmt": "LINE08.GMT",
+          "materials": [
+            "NTYRE"
+          ],
+          "track": "Monza_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "tread_s.dds": {
+      "contexts": [
+        {
+          "gmt": "LINE08.GMT",
+          "materials": [
+            "NTYRE"
+          ],
+          "track": "Monza_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "tree02.dds": {
+      "contexts": [
+        {
+          "gmt": "trees_veg162.gmt",
+          "materials": [
+            "TREE02_15"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg166.gmt",
+          "materials": [
+            "TREE02_15"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg180.gmt",
+          "materials": [
+            "TREE02_15"
+          ],
+          "track": "Chayka"
+        }
+      ],
+      "instances": 2
+    },
+    "tree05_bark.dds": {
+      "contexts": [
+        {
+          "gmt": "trees01.gmt",
+          "materials": [
+            "TREE05_BARK_2"
+          ],
+          "track": "Karlskoga"
+        },
+        {
+          "gmt": "trees124.gmt",
+          "materials": [
+            "TREE05_BARK_2"
+          ],
+          "track": "Karlskoga"
+        },
+        {
+          "gmt": "trees01.gmt",
+          "materials": [
+            "TREE05_BARK_2"
+          ],
+          "track": "Karlskoga_10"
+        }
+      ],
+      "instances": 2
+    },
+    "tree09.dds": {
+      "contexts": [
+        {
+          "gmt": "trees_veg155.gmt",
+          "materials": [
+            "TREE09_19"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg156.gmt",
+          "materials": [
+            "TREE09_19"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg157.gmt",
+          "materials": [
+            "TREE09_19"
+          ],
+          "track": "Chayka"
+        }
+      ],
+      "instances": 2
+    },
+    "tree13_branch.dds": {
+      "contexts": [
+        {
+          "gmt": "trees_veg103.gmt",
+          "materials": [
+            "TREE13_BRANCH_21"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg107.gmt",
+          "materials": [
+            "TREE13_BRANCH_21"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg111.gmt",
+          "materials": [
+            "TREE13_BRANCH_21"
+          ],
+          "track": "Chayka"
+        }
+      ],
+      "instances": 2
+    },
+    "tree17_branch.dds": {
+      "contexts": [
+        {
+          "gmt": "trees_veg103.gmt",
+          "materials": [
+            "TREE17_BRANCH_23"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg104.gmt",
+          "materials": [
+            "TREE17_BRANCH_23"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg108.gmt",
+          "materials": [
+            "TREE17_BRANCH_23"
+          ],
+          "track": "Chayka"
+        }
+      ],
+      "instances": 2
+    },
+    "tree24.dds": {
+      "contexts": [
+        {
+          "gmt": "trees_veg154.gmt",
+          "materials": [
+            "TREE24_25"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg172.gmt",
+          "materials": [
+            "TREE24_25"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg184.gmt",
+          "materials": [
+            "TREE24_25"
+          ],
+          "track": "Chayka"
+        }
+      ],
+      "instances": 2
+    },
+    "tree_03.dds": {
+      "contexts": [
+        {
+          "gmt": "trees_veg154.gmt",
+          "materials": [
+            "TREE_03_16"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg163.gmt",
+          "materials": [
+            "TREE_03_16"
+          ],
+          "track": "Chayka"
+        },
+        {
+          "gmt": "trees_veg165.gmt",
+          "materials": [
+            "TREE_03_16"
+          ],
+          "track": "Chayka"
+        }
+      ],
+      "instances": 2
+    },
+    "tree_test.dds": {
+      "contexts": [
+        {
+          "gmt": "TREE_HIRES_LEAF01.GMT",
+          "materials": [
+            "TREE_HIRES_LEAFS"
+          ],
+          "track": "Brands_Hatch_2007"
+        },
+        {
+          "gmt": "TREE_HIRES_LEAF02.GMT",
+          "materials": [
+            "TREE_HIRES_LEAFS"
+          ],
+          "track": "Brands_Hatch_2007"
+        },
+        {
+          "gmt": "TREE_HIRES_LEAF03.GMT",
+          "materials": [
+            "TREE_HIRES_LEAFS"
+          ],
+          "track": "Brands_Hatch_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "treea.tga": {
+      "contexts": [
+        {
+          "gmt": "TREES03.gmt",
+          "materials": [
+            "TREE1"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "TREES05.gmt",
+          "materials": [
+            "TREE1"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "TREES08.gmt",
+          "materials": [
+            "TREE1"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "treeb.tga": {
+      "contexts": [
+        {
+          "gmt": "TREES01.gmt",
+          "materials": [
+            "TREE5"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "TREES03.gmt",
+          "materials": [
+            "TREE5"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "TREES05.gmt",
+          "materials": [
+            "TREE5"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "treed.tga": {
+      "contexts": [
+        {
+          "gmt": "TREES03.gmt",
+          "materials": [
+            "TREE3"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "TREES05.gmt",
+          "materials": [
+            "TREE3"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "TREES08.gmt",
+          "materials": [
+            "TREE3"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "trees_palm.tga": {
+      "contexts": [
+        {
+          "gmt": "TREE_PALM_127.gmt",
+          "materials": [
+            "PALMTREE"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "TREE_PALM_136.gmt",
+          "materials": [
+            "PALMTREE"
+          ],
+          "track": "CrownePlazaRaceway"
+        },
+        {
+          "gmt": "TREE_PALM_153.gmt",
+          "materials": [
+            "PALMTREE"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "trees_wall_id1.dds": {
+      "contexts": [
+        {
+          "gmt": "Ch_Trees19.gmt",
+          "materials": [
+            "TREES_WALL_ID1_1_CHROMA"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Ch_Trees22.gmt",
+          "materials": [
+            "TREES_WALL_ID1_1_CHROMA"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Ch_Trees23.gmt",
+          "materials": [
+            "TREES_WALL_ID1_1_CHROMA"
+          ],
+          "track": "Hill"
+        }
+      ],
+      "instances": 2
+    },
+    "trees_wall_id2.dds": {
+      "contexts": [
+        {
+          "gmt": "Ch_Trees09.gmt",
+          "materials": [
+            "TREES_WALL_ID2_2_CHROMA"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Ch_Trees19.gmt",
+          "materials": [
+            "TREES_WALL_ID2_2_CHROMA"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Ch_Trees22.gmt",
+          "materials": [
+            "TREES_WALL_ID2_2_CHROMA"
+          ],
+          "track": "Hill"
+        }
+      ],
+      "instances": 2
+    },
+    "trees_wall_id3.dds": {
+      "contexts": [
+        {
+          "gmt": "Ch_Trees09.gmt",
+          "materials": [
+            "TREES_WALL_ID3_3_CHROMA"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Ch_Trees19.gmt",
+          "materials": [
+            "TREES_WALL_ID3_3_CHROMA"
+          ],
+          "track": "Hill"
+        },
+        {
+          "gmt": "Ch_Trees22.gmt",
+          "materials": [
+            "TREES_WALL_ID3_3_CHROMA"
+          ],
+          "track": "Hill"
+        }
+      ],
+      "instances": 2
+    },
+    "van_kw.dds": {
+      "contexts": [
+        {
+          "gmt": "CARS16.GMT",
+          "materials": [
+            "VAN_KW"
+          ],
+          "track": "Brands_Hatch_2007"
+        },
+        {
+          "gmt": "CARS18.GMT",
+          "materials": [
+            "VAN_KW"
+          ],
+          "track": "Brands_Hatch_2007"
+        },
+        {
+          "gmt": "2007_VEHICLES_05.gmt",
+          "materials": [
+            "RENOVAN1"
+          ],
+          "track": "Brno_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "van_michelin.dds": {
+      "contexts": [
+        {
+          "gmt": "CARS16.GMT",
+          "materials": [
+            "VAN_MICHELIN"
+          ],
+          "track": "Brands_Hatch_2007"
+        },
+        {
+          "gmt": "2007_VEHICLES_05.gmt",
+          "materials": [
+            "RENOVAN2"
+          ],
+          "track": "Brno_2007"
+        },
+        {
+          "gmt": "VEHICLES05.GMT",
+          "materials": [
+            "RENOVAN2"
+          ],
+          "track": "Brno_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "van_roos.dds": {
+      "contexts": [
+        {
+          "gmt": "CARS16.GMT",
+          "materials": [
+            "VAN_ROOS"
+          ],
+          "track": "Brands_Hatch_2007"
+        },
+        {
+          "gmt": "CARS18.GMT",
+          "materials": [
+            "VAN_ROOS"
+          ],
+          "track": "Brands_Hatch_2007"
+        },
+        {
+          "gmt": "2007_VEHICLES_05.gmt",
+          "materials": [
+            "RENOVAN4"
+          ],
+          "track": "Brno_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "wall01.dds": {
+      "contexts": [
+        {
+          "gmt": "WALLPIT05.gmt",
+          "materials": [
+            ""
+          ],
+          "track": "Nurburg"
+        },
+        {
+          "gmt": "WALLPIT06.gmt",
+          "materials": [
+            ""
+          ],
+          "track": "Nurburg"
+        },
+        {
+          "gmt": "WALLPIT1.gmt",
+          "materials": [
+            ""
+          ],
+          "track": "Nurburg"
+        }
+      ],
+      "instances": 1
+    },
+    "wall04.tga": {
+      "contexts": [
+        {
+          "gmt": "BIGSTAND.GMT",
+          "materials": [
+            ""
+          ],
+          "track": "Imola_2007"
+        }
+      ],
+      "instances": 1
+    },
+    "weed_02b.dds": {
+      "contexts": [
+        {
+          "gmt": "GRASS_DISTRIBUTE00.GMT",
+          "materials": [
+            "MATERIAL #2"
+          ],
+          "track": "Magny-Cours"
+        },
+        {
+          "gmt": "GRASS_DISTRIBUTE01.GMT",
+          "materials": [
+            "MATERIAL #2"
+          ],
+          "track": "Magny-Cours"
+        }
+      ],
+      "instances": 1
+    },
+    "wind_white.tga": {
+      "contexts": [
+        {
+          "gmt": "WINDGEN02.gmt",
+          "materials": [
+            "WINDGEN1"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "windgen.tga": {
+      "contexts": [
+        {
+          "gmt": "WINDGEN02.gmt",
+          "materials": [
+            "WINDGEN2"
+          ],
+          "track": "CrownePlazaRaceway"
+        }
+      ],
+      "instances": 1
+    },
+    "zan_grass03.tga": {
+      "contexts": [
+        {
+          "gmt": "grass_grdr.gmt",
+          "materials": [
+            "ZAN_GRASS03_1"
+          ],
+          "track": "Zandvoort_2007"
+        },
+        {
+          "gmt": "grass_grdr_00.gmt",
+          "materials": [
+            "ZAN_GRASS03_1"
+          ],
+          "track": "Zandvoort_2007"
+        },
+        {
+          "gmt": "grass_grdr_01.gmt",
+          "materials": [
+            "ZAN_GRASS03_1"
+          ],
+          "track": "Zandvoort_2007"
+        }
+      ],
+      "instances": 1
+    }
+  },
+  "source_report": "/home/matt_ollama/tmp/opencode/race07_whole/conversion-report.json"
+}
