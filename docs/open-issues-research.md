@@ -256,6 +256,20 @@ other ISIMotor coreshader packs). So it is absent from local stock GameData
 materials but present in GTR2 shader definitions; stock-material usage remains
 unconfirmed.
 
+## GSC converted shader-definition audit (2026-11-30)
+
+Read-only scan of converted `gsc_whole/Locations` GMT material strings against
+shader names defined in `GTR2Steam/gfx.gtr` (143 `ShaderName=` defs). Heuristic
+filter: uppercase strings starting with `L`, containing diffuse/bum/spec/cube/
+map/multi keywords, no spaces, len<80.
+
+- **4 undefined shader names / 499 instances** in current converted GSC output:
+  `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (486), `L2SPECULART0XT1` (7),
+  `L2BUMPSPECMAPT0MULT1CUSTOM` (5), `L2BUMPSPECMAPT0CUSTOM` (1).
+- All four absent from GTR2 gfx.gtr defs; `L2BUMPSPECMAPT0` is defined.
+- This is a narrower material-string view than the earlier "256 sampled
+  non-stock shader strings" seeded refresh metric; methodology differs.
+
 ## Dominant GSC road shader: no safe stock rename (2026-11-30)
 
 Investigated the largest remaining non-stock label,
