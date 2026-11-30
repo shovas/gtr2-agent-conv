@@ -157,6 +157,13 @@ remaining labels are led by `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (106),
 `L1T0MULT1LERPT2T3ALPHACUSTOM` (81), the malformed cubemap name (54 in this
 sample) and `L2CMAPADDT0` (50) — candidates for further stage-compatible maps.
 
+Stock analogue search for the remaining GSC labels found **zero** stock shader
+names starting with `L2BUMPSPECMAPT0MULT`, `L1T0MULT`, `L2CMAPADDT0` or
+`L2BUMPCMAPADD` (apart from the already-handled alpha-reflect target). Those
+360 sampled strings have no direct rename target in GTR2's stock material
+inventory; fixing them needs stage-level synthesis or producer evidence, not a
+name substitution. Deferred.
+
 The sole GTL mismatch `L1DIFFUSET0T1XT2` was **resolved**: raw 264-byte stage
 blocks at index 1 are identical to stock `L1DIFFUSET0XT1T2` except the name and
 one tail-field value already present in the stock distribution, and GTL already
@@ -170,6 +177,30 @@ be remapped, while 288 have the malformed 18-string layout and are expected to
 retain the old name. A source-side pre-conversion scan of GameStockCar `.mas`
 archives found only 24 raw occurrences and no parsed materials with that
 shader, so pre-conversion counts are not predictive — check converted output.
+
+## VolvoTheGame conventions reviewed (2026-11-29)
+
+Read-only inspection of `../VolvoTheGame/GameData/Locations/Chayka` (the only
+loose-SCN location) explains why a plain `rf1_whole_game` run produced invalid
+output:
+
+- `Chayka.trk` has 12 `SearchPath=` entries but **no `MASFile=` lines**; all 34
+  stock GTR2 TRKs declare `TeamMaps2.gtr` and `Misc.gtr` (20 also
+  `Skies_central.gtr`). A Volvo adapter must add MASFile declarations.
+- `Chayka.gdb` has title-case keys (`Practice1Day`, `QualifyDay`, `Race1Day`,
+  `RaceTime`, `RaceTimeScaled`) but lacks GTR2's `GTR2_SESSION_KEYS` entries
+  `raceday`, `racestart`, `qualify1day`/`qualify2day` etc. Template key addition
+  is required; the earlier converted copy still reported missing session keys.
+- `Chayka.ani` block names are `Pos`; GTR2 expects motion/crowd block names
+  (e.g. `CROWDMOTIONSIDLE1`), so an ANI template adapter is needed.
+- `Chayka.hat` is a 2,333,777-byte loose cache in the track folder; GTR2
+  regenerates HAT and our converters omit source HATs, so placement differs.
+- `Chayka.AIW` is already GTR2-safe (`garagespots=3`, `pitspots=52`, sections
+  Features/GRID/TELEPORT/TIMEATTACK/PITS/Waypoint).
+
+This is per-game config adaptation rather than a generic issue; with one
+location it is lower coverage value than the remaining shader/validator work.
+Recorded as a bounded candidate, not implemented.
 
 ## HAT v2 auto height alignment sign error (2026-11-29)
 
