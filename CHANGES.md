@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-30 - GSC stage remaps verified at full scale
+- GameStockCar refresh after the two stage-compatible remaps: 10/10 items, 0 invalid/errors (1,548.5 s). Seeded non-stock shader strings fell 360 → 310: all `L2CMAPADDT0` (50) became stock `L2CMAPT0`, and 81 `L1T0MULT1LERPT2T3ALPHACUSTOM` strings became the mapped `L1DIFFUSET0T1XT2T3` (not present in our stock inventory, so still counted). Safety validator 0 errors. No full tier run (explicit prompt required).
+
 ## 2026-11-30 - Stage-compatible GSC shader remaps
 - Added two ac2gtr2-sourced remaps to the shared shader helper: `L2CMAPADDT0 → L2CMAPT0` and `L1T0MULT1LERPT2T3ALPHACUSTOM → L1DIFFUSET0T1XT2T3`. Unlike the rejected name-only attempts, these are backed by on-disk stage-slice counts: GSC L2 slices contain 2 textures like stock `L2CMAPT0`, and GSC L1 slices contain 4 textures matching the mapped target. A bounded real-corpus regression confirms slice prefixes are unchanged after patching. Quick 200/200, normal 360/360; GSC refresh pending.
 

@@ -195,6 +195,16 @@ uses the stock name elsewhere. The name-only remap is implemented and verified
 (0 old labels after refresh). String counts alone were too coarse; the raw
 stage-slice comparison was the decisive evidence.
 
+After wiring the two stage-compatible remaps and refreshing GSC (10/10,
+1,548.5 s, 0 invalid/errors), the seeded non-stock count fell **360 → 310**:
+all 50 `L2CMAPADDT0` strings became stock `L2CMAPT0`, and the 81
+`L1T0MULT1LERPT2T3ALPHACUSTOM` strings became the ac2gtr2 target
+`L1DIFFUSET0T1XT2T3` (absent from our GTR2Steam inventory, so still counted
+non-stock locally, but stage-compatible per on-disk slice counts). The
+remaining dominant labels are `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (106, no
+published map) and malformed cubemap strings (54). Runtime-safety validator:
+0 errors.
+
 Post-change prediction from the current converted GSC tree: 2,038 GMTs carry
 the old cubemap shader; 1,750 have the well-formed 8-string layout and should
 be remapped, while 288 have the malformed 18-string layout and are expected to

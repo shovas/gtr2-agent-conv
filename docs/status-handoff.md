@@ -163,7 +163,8 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   the old cubemap shader and remapped 1,843 others. Runtime-safety validator
   reports 0 errors on all three trees. A GTL shader remap refresh (11/11,
   53.4 s) then removed the last non-stock GTL shader labels; final seeded
-  shader audit: rF1 0, GTL 0, GSC 360 non-stock strings (from 38/34/942). A
+  shader audit: rF1 0, GTL 0, GSC 310 non-stock strings after the stage-compatible
+  remap refresh (from 38/34/942). A
   Volvo-style TRK/GDB adaptation refresh then completed: rF1 16/16, GTL 11/11,
   GSC 10/10 (0 invalid/errors) with no shader or safety regressions. No refresh
   is pending; local commits are not pushed (explicit prompt required).
