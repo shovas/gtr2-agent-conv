@@ -289,17 +289,25 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
    and `summary.run_delta` are written and shown in the dashboard.
 9. ~~Reuse the whole-game driver pattern for GTLSteam.~~ Resolved:
    `gtl_whole_game.py` converts and validates 11/11 locations.
-10. Evaluate an independently-written material/shader adapter using the deep-dive
-   `../ac2gtr2` facts (prefix map, `GFX.GTR` stage requirements) — reference
-   only, GPLv3, no code copied. Measured targets: 56 stock labels vs 38 non-stock
-   rF1, 34 GTL and 942 GSC strings in seeded samples; see
-   `knowledge/topics/ac2gtr2.md` and `docs/open-issues-research.md`.
-11. Corpus-backed GTR2-target fixes from the ac2gtr2 cross-check: clamp
-   `garagespots` to ≤3 (8 converted Race07 AIWs carry 6–40) and consider
-   shortening `Instance=` names >31 (127 converted TRK names, max 48). Treat
-   HAT needle thresholds and `pitspots ≤60` as heuristics, not engine rules;
-   see `docs/format-findings.md` §0b.
-10. Runtime acceptance on the external GE-Proton 11 + DXVK + native d3dx9 rig
+10. ~~Evaluate an independently-written material/shader adapter.~~ Mostly done:
+    rF1, GTL and gated GSC remaps are implemented; 360 sampled GSC strings have
+    no stock name analogue and need stage synthesis. See
+    `knowledge/topics/ac2gtr2.md` and `docs/open-issues-research.md`.
+11. ~~Corpus-backed `garagespots`/`Instance=` fixes.~~ Resolved and refreshed.
+    HAT needle thresholds and `pitspots ≤60` remain heuristics, not engine rules.
+12. **TO-DO — optimize full-tier wall time.** Current 1,053–1,391 s (17–23 min)
+    versus 2,693–2,705 s before sharding; `test_corpus_deep2.py` dominates with
+    285 methods, ~3,400 s aggregate worker time and 368 repeated full-tree
+    `glob`/`read_archive` calls. Steps, in order:
+    (a) add per-worker `lru_cache` helpers for corpus file listings and
+    archive metadata in the hot helpers of that module (corpora are read-only);
+    (b) record per-test durations in `_run_shard` and schedule shards by prior
+    cost instead of source order; (c) trial `--jobs 8` with the existing memory
+    cap against the 4-worker baseline; (d) only if still needed, split the
+    module into thematic modules. Acceptance: quick/normal/full pass with
+    identical counts (currently 196/356/918+), no weakened assertions, and a
+    documented before/after wall time. Plan details in `docs/testing-protocol.md`.
+13. Runtime acceptance on the external GE-Proton 11 + DXVK + native d3dx9 rig
    described in `docs/wine-runtime-guide.md` and `topics/external-linux-runtime-notes.md`
    if a host becomes available.
 

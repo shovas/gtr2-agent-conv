@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: recorded an explicit to-do for full-tier optimization in `docs/status-handoff.md` (#12), with ordered steps (per-worker corpus caching, cost-based shard scheduling, `--jobs 8` trial, module split if needed) and acceptance criteria (unchanged test counts, no weakened assertions, before/after timings). Detailed rationale in `docs/testing-protocol.md`. No code changed.
+
 - 2026-11-29: extended `text_convert` with GTR2 ANI motion-block adaptation and HAT-cache skipping. Volvo Chayka now converts with 0 validator problems (was 11 ANI + HAT + MASFile issues). Quick 196/196, normal 356/356; full and driver refreshes pending. `CHANGES.md` updated.
 
 - 2026-11-29: verified post-adaptation refreshes: rF1 16/16 (157.6 s), GTL 11/11 (50.8 s), GSC 10/10 (1,902.4 s), all 0 invalid/errors; no shader regressions (GSC still 288 malformed) and 0 runtime-safety errors. `CHANGES.md`, `docs/status-handoff.md` updated. Not pushed per policy.
