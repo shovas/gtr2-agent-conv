@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: verified post-adaptation refreshes: rF1 16/16 (157.6 s), GTL 11/11 (50.8 s), GSC 10/10 (1,902.4 s), all 0 invalid/errors; no shader regressions (GSC still 288 malformed) and 0 runtime-safety errors. `CHANGES.md`, `docs/status-handoff.md` updated. Not pushed per policy.
+
 - 2026-11-29: full ladder passed for the Volvo-style TRK/GDB adaptation: quick 195/195, normal 355/355, full 917/917 (0 failures, 1 skipped, 1,391.4 s). Refreshes of rF1/GTL/GSC whole-game outputs in progress. `CHANGES.md` updated.
 
 - 2026-11-29: implemented bounded Volvo-style adaptation in `text_convert`: shared MASFile declarations for TRKs without them and missing GTR2 session keys for GDBs. Chayka one-off: 3 MASFiles, GDB clean; 11 ANI mismatches remain. Quick 195/195, normal 355/355; full and driver refresh pending. `CHANGES.md` updated.
