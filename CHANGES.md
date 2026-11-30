@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-30 - GSC cubemap "malformed" artifact resolved
+- The 288 GSC materials previously counted as malformed 18-string slices were shown to have correct on-disk stage2 slices `(first=7, count=6)` = base/spec/bump/cube/MATH/MATH, exactly the stock `L2BUMPCMAPSPECMAPADDALPHAREFLECTT0` layout; the 18-string view was a material-string extraction artifact. Added the stage-compatible cubemap remap and a real-corpus slice-preservation regression. Quick 200/200, normal 360/360; GSC refresh pending.
+
 ## 2026-11-30 - GSC stage remaps verified at full scale
 - GameStockCar refresh after the two stage-compatible remaps: 10/10 items, 0 invalid/errors (1,548.5 s). Seeded non-stock shader strings fell 360 → 310: all `L2CMAPADDT0` (50) became stock `L2CMAPT0`, and 81 `L1T0MULT1LERPT2T3ALPHACUSTOM` strings became the mapped `L1DIFFUSET0T1XT2T3` (not present in our stock inventory, so still counted). Safety validator 0 errors. No full tier run (explicit prompt required).
 

@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30: resolved the 288 GSC "malformed" materials as a string-extraction artifact — actual stage2 slice is (7,6) with the stock cubemap layout; added stage-compatible remap to `L2BUMPCMAPSPECMAPADDALPHAREFLECTT0`. Quick 200/200, normal 360/360; GSC refresh pending. `CHANGES.md` updated.
+
 - 2026-11-30: f0 current-mesh hypothesis rejected on 6,705 stock GTR2 meshes (3.0% top pair vs 31.9% for the previous mesh on the same sample); recorded in `docs/negative-results-index.md` and `docs/open-issues-research.md`. No code changed.
 
 - 2026-11-30: read-only scan of decrypted Race07 source GMT material strings found zero path-qualified references and zero spelling variants for the 158 unresolved texture basenames — no contextual evidence exists beyond the already-classified ambiguous/absent corpus candidates. Recorded in `docs/open-issues-research.md`.

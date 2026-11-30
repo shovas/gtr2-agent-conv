@@ -100,7 +100,9 @@ class TextConvertTest(unittest.TestCase):
             old_shader = None
             for candidate, target in ((b"L2CMAPADDT0\x00", b"L2CMAPT0\x00"),
                                       (b"L1T0MULT1LERPT2T3ALPHACUSTOM\x00",
-                                       b"L1DIFFUSET0T1XT2T3\x00")):
+                                       b"L1DIFFUSET0T1XT2T3\x00"),
+                                      (b"L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0\x00",
+                                       b"L2BUMPCMAPSPECMAPADDALPHAREFLECTT0\x00")):
                 if candidate in entry.data:
                     old_shader, new_shader = candidate, target
                     break

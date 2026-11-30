@@ -26,6 +26,11 @@ _SHADER_REMAPS = (
     # L1T0MULT... variant uses a 4-texture L1 slice matching the mapped target.
     (b"L2CMAPADDT0\x00", b"L2CMAPT0\x00"),
     (b"L1T0MULT1LERPT2T3ALPHACUSTOM\x00", b"L1DIFFUSET0T1XT2T3\x00"),
+    # GSC's 288 "18-string" cubemap materials were a string-extraction artifact:
+    # the real stage2 slice is (first=7, count=6) = base/spec/bump/cube/MATH/MATH,
+    # exactly the stock L2BUMPCMAPSPECMAPADDALPHAREFLECTT0 layout.
+    (b"L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0\x00",
+     b"L2BUMPCMAPSPECMAPADDALPHAREFLECTT0\x00"),
 )
 _GSC_OLD = b"L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0"
 _GSC_NEW = b"L2BUMPCMAPSPECMAPADDALPHAREFLECTT0"
