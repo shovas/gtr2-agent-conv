@@ -385,7 +385,7 @@ def main(argv=None) -> int:
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     ap.add_argument("--jobs", type=int, default=default_jobs(),
                     help=f"parallel worker processes (default: {default_jobs()} physical; "
-                         "up to logical CPUs, 1 = serial)")
+                         "capped at physical cores, 1 = serial)")
     ap.add_argument("--timing-reset", action="store_true",
                     help="discard cached per-test durations before scheduling")
     ap.add_argument("--nice", type=int, default=10,
@@ -420,10 +420,12 @@ def main(argv=None) -> int:
             print("coverage unavailable (optional: pip install coverage)")
 
     jobs = args.jobs
-    logical_cpus = os.cpu_count() or jobs
-    if jobs > logical_cpus:
-        print(f"CPU limit: reducing workers {jobs} -> {logical_cpus}")
-        jobs = logical_cpus
+    # This host must not be oversubscribed: cap at physical cores, not logical
+    # CPUs, even when --jobs asks for more.
+    max_workers = max(1, default_jobs())
+    if jobs > max_workers:
+        print(f"CPU limit: reducing workers {jobs} -> {max_workers}")
+        jobs = max_workers
     if cov is not None and jobs != 1:
         print("coverage requested: forcing serial execution")
         jobs = 1

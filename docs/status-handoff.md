@@ -300,8 +300,9 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
     found the 4-worker pool is already near its efficiency ceiling (~5,000–
     5,300 worker-seconds total vs 1,230–1,391 s wall, ~90–100% efficiency), so
     cost balancing alone saves little. Feature spec in `docs/testing-protocol.md`:
-    per-test timing + cached durations, equal-cost shards, optional `--jobs 8`,
-    and efficiency reporting. Acceptance: quick 196 / normal 356 unchanged;
+    per-test timing + cached durations, equal-cost shards and efficiency
+    reporting; workers capped at physical cores (4) — an 8-worker trial is
+    explicitly declined on this host. Acceptance: quick 199 / normal 359 unchanged;
     explicit-prompt full run keeps counts/failures and beats 1,053–1,391 s.
     Earlier step list (superseded):
     (a) ~~add per-worker `lru_cache` helpers for listings/archive metadata.~~

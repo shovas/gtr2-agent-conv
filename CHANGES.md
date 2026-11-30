@@ -20,6 +20,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - Bounded Volvo TRK/GDB adaptation
 - `text_convert.convert_tree()` now adds GTR2's shared `MASFile=` declarations when a source TRK has none (VolvoTheGame ships `.trk` directly) and appends missing GTR2 session keys to `.gdb` using stock template values. Chayka one-off: 3 MASFiles added, GDB validation clean; 11 ANI block mismatches remain (deferred). Quick 195/195, normal 355/355; full pending.
 
+## 2026-11-29 - Worker cap kept at physical cores
+- Per user decision, the host is not oversubscribed: `--jobs` is capped at physical cores (4) rather than logical CPUs, and the 8-worker trial was removed from the optimization plan. Lower tiers and the full-tier comparison are unaffected.
+
 ## 2026-11-29 - Adaptive full-tier scheduler implemented
 - `run_tests.py` now records per-test wall time (`_TimingResult`), persists EMA-smoothed durations to `.cache/test-durations.json` (`--timing-reset` clears it), weights tasks by measured cost, splits oversized modules into balanced shards, allows `--jobs` up to logical CPUs under the existing memory cap, and reports worker-seconds/efficiency. Runner tests 11/11; quick 199/199 (97% efficiency), normal 359/359 (79% efficiency). Full-tier comparison pending on explicit run.
 

@@ -71,10 +71,10 @@ Proposed feature, to be implemented as one coherent change:
 3. Weight tasks by cached duration, split oversized modules into
    approximately equal-cost shards (greedy longest-processing-time-first), and
    submit longest-first instead of source order.
-4. Raise the optional worker cap: `--jobs` may request up to 8 (physical cores
-   by default), still bounded by free memory / 2.5 GB; add
-   `--report-parallel-efficiency` output showing worker-seconds, wall time and
-   efficiency so gains are measurable.
+4. **Do not oversubscribe this host.** `--jobs` requests are capped at physical
+   cores (4 here), not the 8 logical CPUs, and remain bounded by free memory /
+   2.5 GB. The efficiency line reports worker-seconds, wall time and efficiency
+   so gains are measurable without an 8-worker trial (explicitly declined).
 5. Acceptance: quick tier (196) and normal tier (356) unchanged; a full run —
    only on explicit prompt — must match test counts/failures and beat the
    1,053–1,391 s baseline without weakening assertions. If it does not, keep

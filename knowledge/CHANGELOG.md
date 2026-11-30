@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: per user decision, `run_tests.py --jobs` is capped at physical cores (4) on this host; the 8-worker trial is removed from the full-tier optimization plan. Updated `run_tests.py`, `docs/testing-protocol.md`, `docs/status-handoff.md`, `CHANGES.md`.
+
 - 2026-11-29: implemented the adaptive full-tier scheduler in `run_tests.py`: per-test timing, EMA duration cache in gitignored `.cache/`, cost-weighted balanced shards, `--jobs` up to logical CPUs, and efficiency reporting. Runner tests 11/11, quick 199/199 (97% efficiency), normal 359/359 (79%). Full-tier wall-time comparison pending.
 
 - 2026-11-29: reviewed the full-tier optimization to-do and replaced the step list with a concrete adaptive-scheduler feature plan. Timing evidence: ~5,000–5,300 worker-seconds total vs 1,230–1,391 s wall at 4 workers (~90–100% efficiency), so worker count is the main lever; plan adds per-test duration caching, equal-cost shards, optional `--jobs 8`, and efficiency reporting. Updated `docs/testing-protocol.md`, `docs/status-handoff.md`. No code changed.
