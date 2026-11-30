@@ -137,6 +137,17 @@ a name-only remap there would be unsafe and needs stage slicing. Recommendation:
 implement the rF1 remap first if a shader adapter is undertaken; defer the GSC
 cubemap-shader family.
 
+Refinement from a direct string-layout comparison: the 8-string GSC majority
+(e.g. `AMBULANCE_LOD01.GMT`) has exactly the stock layout
+`base×3, spec, bump, cubemap, MATH, MATH` (6 textures + 2 MATH, 8 strings after
+the shader), matching stock `L2BUMPCMAPSPECMAPADDALPHAREFLECTT0` materials such
+as `MORGAN_AERO_COCKPIT.GMT`. The 18-string cases (pit-stand materials) contain
+repeated fragments like `AND03B.DDS`, i.e. malformed source material strings,
+not a different GTR2 stage layout. So a name-only remap is stage-compatible for
+603/711 (85%) of the sampled GSC materials; a future remap should gate on the
+8-string layout and leave or flag the 108 malformed ones, rather than defer the
+whole shader family.
+
 ## HAT v2 auto height alignment sign error (2026-11-29)
 
 A metamorphic probe found that `generate_hat_from_aiw()` double-counted uniform
