@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30: verified GSC cubemap remap at scale: refresh 10/10 in 1,618.6 s, zero old cubemap shaders remain, sampled non-stock shaders 310 → 256, safety validator 0 errors. Updated `docs/open-issues-research.md`, `CHANGES.md`, `docs/status-handoff.md`.
+
 - 2026-11-30: resolved the 288 GSC "malformed" materials as a string-extraction artifact — actual stage2 slice is (7,6) with the stock cubemap layout; added stage-compatible remap to `L2BUMPCMAPSPECMAPADDALPHAREFLECTT0`. Quick 200/200, normal 360/360; GSC refresh pending. `CHANGES.md` updated.
 
 - 2026-11-30: f0 current-mesh hypothesis rejected on 6,705 stock GTR2 meshes (3.0% top pair vs 31.9% for the previous mesh on the same sample); recorded in `docs/negative-results-index.md` and `docs/open-issues-research.md`. No code changed.

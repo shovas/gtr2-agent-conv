@@ -202,15 +202,23 @@ all 50 `L2CMAPADDT0` strings became stock `L2CMAPT0`, and the 81
 `L1DIFFUSET0T1XT2T3` (absent from our GTR2Steam inventory, so still counted
 non-stock locally, but stage-compatible per on-disk slice counts). The
 remaining dominant labels are `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (106, no
-published map) and malformed cubemap strings (54). Runtime-safety validator:
-0 errors.
+published map) and cubemap strings (54) that were still unresolved at that
+point. Runtime-safety validator: 0 errors.
 
-Post-change prediction from the current converted GSC tree: 2,038 GMTs carry
-the old cubemap shader; 1,750 have the well-formed 8-string layout and should
-be remapped, while 288 have the malformed 18-string layout and are expected to
-retain the old name. A source-side pre-conversion scan of GameStockCar `.mas`
-archives found only 24 raw occurrences and no parsed materials with that
-shader, so pre-conversion counts are not predictive — check converted output.
+The cubemap remap was then enabled after proving those strings were a
+string-extraction artifact (real stage2 slice `(7,6)` matches the stock
+layout). A further GSC refresh (10/10, 1,618.6 s) removed **all** old cubemap
+shader GMTs and cut the seeded non-stock count **310 → 256**. Remaining leaders:
+`L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (106, no published map),
+`L1DIFFUSET0T1XT2T3` (81, mapped target absent from our stock inventory),
+`L2BUMPCMAPADDALPHAREFLECTT0` (29) and `L2CMAPSPECADDT0` (28). Safety: 0 errors.
+
+Superseded prediction: the earlier 2,038 old-cubemap GMTs were split into
+1,750 "well-formed" and 288 "malformed" by string count; after the raw stage
+inspection all 2,038 proved stage-compatible and were remapped. A source-side
+pre-conversion scan of GameStockCar `.mas` archives found only 24 raw
+occurrences and no parsed materials with that shader, so pre-conversion counts
+are not predictive — check converted output.
 
 ## GMT f0 does not reference the current mesh (2026-11-30)
 

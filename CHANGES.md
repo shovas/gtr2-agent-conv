@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-11-30 - GSC cubemap remap verified at scale
+- GSC refresh after enabling the cubemap remap: 10/10 items, 0 invalid/errors (1,618.6 s). Zero GMTs retain the old cubemap shader; seeded non-stock shader strings fell 310 → 256. Safety validator 0 errors. Remaining leaders: `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (106) and the mapped-but-not-in-our-stock `L1DIFFUSET0T1XT2T3` (81).
+
 ## 2026-11-30 - GSC cubemap "malformed" artifact resolved
 - The 288 GSC materials previously counted as malformed 18-string slices were shown to have correct on-disk stage2 slices `(first=7, count=6)` = base/spec/bump/cube/MATH/MATH, exactly the stock `L2BUMPCMAPSPECMAPADDALPHAREFLECTT0` layout; the 18-string view was a material-string extraction artifact. Added the stage-compatible cubemap remap and a real-corpus slice-preservation regression. Quick 200/200, normal 360/360; GSC refresh pending.
 
