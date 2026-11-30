@@ -48,7 +48,10 @@ dedicated-server session; no converted track geometry has been loaded.*
   a later refresh after fixing JCA-encrypted GMT parsing (3,402.4 s) still
   converted **100/100** with 0 invalid/errors and revealed previously invisible
   material references: 23,606 textures, 18,728 materials, 2,470 resolved
-  dependencies and **211 unresolved refs** (the earlier 44 was an undercount).
+  dependencies and **211 unresolved refs** in the stale report (158 distinct
+  basenames; 28 split-boundary extraction artifacts, 130 genuine bounded
+  unresolved refs per 2026-11-30 read-only scan; collector fixed, refresh not
+  run).
   An end-to-end stem audit of 67 tracks cut dangling material refs from 386 to
   98. 7 advisory physics warnings remain; none blocks structural validity. Per-dimension coverage is available via
   `conversion_status.py --whole-game`. `--jobs N` (1 default, max 4) converts

@@ -220,6 +220,27 @@ pre-conversion scan of GameStockCar `.mas` archives found only 24 raw
 occurrences and no parsed materials with that shader, so pre-conversion counts
 are not predictive — check converted output.
 
+## Race07 unresolved-ref artifact audit (2026-11-30)
+
+Read-only scan of the stale `~/tmp/opencode/race07_whole/` converted GMTs
+against the 158 distinct unresolved basenames in `conversion-report.json`.
+Classification: a basename is a **split-boundary artifact** when no bounded
+whole-filename occurrence exists in any converted GMT but unbounded mid-token
+occurrences exist (the GMT string extractor split a fixed-size field).
+
+- **28/158 distinct basenames** are split-boundary artifacts (0 bounded, only
+  unbounded occurrences). Spot checks: `s.dds` <- `ROAD_S.DDS`,
+  `_10.dds` <- `TREE_10.DDS`, `kglass.dds` <- `TRUCKGLASS.DDS`,
+  `x_01.dds` <- `TREES_FIX_01.DDS`, `arlan_02.dds` <- `DETAIL_ARLAN_02.DDS`.
+- **130/158 distinct basenames** have bounded occurrences and remain genuine
+  unresolved refs (missing/ambiguous/corpus-absent).
+- **0/158** not found in converted GMTs.
+
+The collector fix in `race07_to_gtr2.py` (`_image_ref_is_bounded`) prevents
+these artifacts in future conversions. No whole-game refresh was run, so the
+stale report totals (211 instances / 158 distinct) are unchanged on disk; global
+instance-count reduction is unmeasured.
+
 ## Dominant GSC road shader: no safe stock rename (2026-11-30)
 
 Investigated the largest remaining non-stock label,

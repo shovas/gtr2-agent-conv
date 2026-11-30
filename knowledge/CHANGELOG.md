@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30 12:12:00 -0500: Read-only audit of stale Race07 whole-game unresolved refs: 28/158 distinct basenames are split-boundary extraction artifacts (unbounded-only GMT occurrences), 130/158 are genuine bounded unresolved refs, 0 not found. Collector fix (`_image_ref_is_bounded`) already committed; stale report not regenerated, global instance reduction unmeasured. Recorded in `docs/open-issues-research.md`.
+
 - 2026-11-30 12:00:13 -0500: Rejected name-only remaps for the dominant GSC `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` shader. Converted stage slices are `(0,1)/(1,1)/(2,6)/(0,0)` with six road slots (base/detail/racing-line/line-detail/spec/bump); across 623 stock GTR2 archives the only slice-compatible L0/L1 material expects base/spec/bump/cube/MATH/MATH, and stock `L2BUMPSPECMAPT0` uses five slots. Recorded in `docs/open-issues-research.md` and `docs/negative-results-index.md`; no code change.
 
 - 2026-11-30 11:57:03 -0500: Exposed opt-in HAT generation in `race07_whole_game.py` (`--generate-hat`, `--hat-template`). HAT options are part of the manifest version so resumed tracks rebuild when the flag/template changes. Bounded Brno 2007 CLI run produced a clean 5,213-record HAT paired with its TRK. Whole-game regressions cover option threading and version invalidation. Quick 202/202, normal 366/366.

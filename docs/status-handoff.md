@@ -294,11 +294,13 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
    tail needs distant sample positions rather than a different split depth.
 4. Run `vehicle_physics_checks.compare(source, converted)` across all 33 cars
    and classify systematic template-key gaps.
-5. Triage the remaining 211 unresolved refs (158 distinct basenames) exposed by
-   the encrypted-GMT fix: 81 have no corpus candidate, 63 are ambiguous by exact
-   name and stem, 14 have only ambiguous stem matches; zero are uniquely
-   resolvable, so a different shared-texture source or contextual evidence is
-   needed.
+5. Triage the remaining unresolved refs from the stale 211-ref report (158
+   distinct basenames): 28 distinct basenames are split-boundary extraction
+   artifacts (unbounded-only in converted GMTs, fixed in collector; refresh needed
+   to measure global effect), leaving 130 genuine bounded basenames. Prior
+   classification of the 158 found 81 with no corpus candidate, 63 ambiguous by
+   exact name and stem, 14 with only ambiguous stem matches; zero uniquely
+   resolvable by basename alone.
 6. Reuse the parent-owned / fork-inherited pool pattern in `batch_convert.py`
    or corpus-wide validators with the same jobs cap.
 7. Metamorphic HAT tests: perturb AIW heights/positions, assert midpoint
