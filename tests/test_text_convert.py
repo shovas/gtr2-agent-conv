@@ -19,6 +19,39 @@ View=mainview
 
 
 class TextConvertTest(unittest.TestCase):
+    def test_volvo_style_trk_gets_shared_masfiles(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            src = Path(td) / "src" / "Chayka"
+            src.mkdir(parents=True)
+            (src / "Chayka.trk").write_bytes(
+                b"CUBEASF\r\nSearchPath=GAMEDATA\\LOCATIONS\\SHARED\r\n")
+            out = Path(td) / "out"
+            report = tc.convert_tree(src, out)
+            self.assertEqual(report.get("shared_mas_added"), 3)
+            text = (out / "Chayka.trk").read_text(encoding="latin-1")
+            self.assertIn("MASFile=Misc.gtr", text)
+
+    def test_ensure_shared_masfiles_and_session_keys(self):
+        trk = "CUBEASF\r\nSearchPath=GAMEDATA\\LOCATIONS\\SHARED\r\n"
+        patched, count = tc.ensure_shared_masfiles(trk)
+        self.assertEqual(count, 3)
+        self.assertIn("MASFile=Misc.gtr", patched)
+        self.assertEqual(tc.ensure_shared_masfiles(patched)[1], 0)
+        gdb = b"[Features]\r\nPractice1Day=0\r\n"
+        template = b"\r\n".join(
+            (k + "=7").encode() for k in
+            ("practice1day", "practice1start", "practice2day",
+             "practice2start", "qualify1day", "qualify1start",
+             "qualify2day", "qualify2start", "warmupday", "warmupstart",
+             "raceday", "racestart", "racelaps", "racetime",
+             "racetimescaled"))
+        updated, added = tc.ensure_gtr2_session_keys(gdb, template)
+        self.assertEqual(added, 14)
+        self.assertIn(b"raceday=7", updated)
+        self.assertEqual(tc.ensure_gtr2_session_keys(updated, template)[1], 0)
+
     def test_remap_gtr2_shader_names(self):
         data = b"xxL0SPECULARMAPT0\x00yy"
         patched = tc.remap_gtr2_shader_names(data)

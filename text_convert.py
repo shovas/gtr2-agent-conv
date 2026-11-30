@@ -66,6 +66,50 @@ def remap_gsc_cubemap_shaders(data: bytes) -> bytes:
     return data.replace(_GSC_OLD + b"\x00", padded + b"\x00")
 
 
+def _gtr2_gdb_template() -> bytes | None:
+    """Any stock GTR2 GDB used as a source of canonical session-key values."""
+    root = Path(__file__).resolve().parent.parent / "GTR2Steam" / "GameData" / "Locations"
+    if not root.is_dir():
+        return None
+    for path in sorted(root.rglob("*.gdb")):
+        if path.is_file() and path.read_bytes():
+            return path.read_bytes()
+    return None
+
+
+def ensure_shared_masfiles(text: str) -> tuple[str, int]:
+    """Add GTR2's stock shared MASFile declarations when a TRK has none."""
+    if re.search(r"(?im)^\s*MASFile\s*=", text):
+        return text, 0
+    lines = [line for line in text.splitlines(keepends=True)]
+    insert = "".join(f"MASFile={name}\r\n" for name in
+                     ("Skies_central.gtr", "TeamMaps2.gtr", "Misc.gtr"))
+    if lines and lines[0].lstrip().upper().startswith("CUBEASF"):
+        lines.insert(1, insert)
+    else:
+        lines.insert(0, insert)
+    return "".join(lines), 3
+
+
+def ensure_gtr2_session_keys(data: bytes, template: bytes) -> tuple[bytes, int]:
+    """Append GTR2 session keys absent from a converted ``.gdb`` payload."""
+    import gtl_to_gtr2 as gtl
+
+    present = gtl.gdb_key_values(data)
+    from_template = gtl.gdb_key_values(template)
+    missing = [key for key in gtl.GTR2_SESSION_KEYS if key not in present]
+    if not missing:
+        return data, 0
+    newline = b"\r\n" if b"\r\n" in data else b"\n"
+    suffix = b""
+    if data and not data.endswith((b"\n", b"\r")):
+        suffix = newline
+    additions = newline.join(
+        (key + "=" + from_template.get(key, "")).encode("latin-1")
+        for key in missing)
+    return data + suffix + additions + newline, len(missing)
+
+
 def patch_archive_shaders(path: str | Path) -> int:
     """Remap shader names in every GMT of one output archive; return changes."""
     import mas_tool
@@ -423,14 +467,35 @@ def convert_tree(source: str | Path, target: str | Path, check: bool = False,
                     variables = tdf_track_vars(tdf.read_bytes())
                     data, added = add_tdf_vars_to_gdb(data, variables)
                     report["tdf_vars"] = report.get("tdf_vars", 0) + added
+                template_data = _gtr2_gdb_template()
+                if template_data is not None:
+                    data, added = ensure_gtr2_session_keys(data, template_data)
+                    report["session_keys_added"] = (
+                        report.get("session_keys_added", 0) + added)
                 out.write_bytes(data)
             report["copy"] += 1
         elif ext == ".scn":
             if not check:
                 out = (dst / rel).with_suffix(".trk")
                 out.parent.mkdir(parents=True, exist_ok=True)
-                out.write_bytes(scn_to_trk(decode_config_bytes(path.read_bytes()), src.name).encode("latin-1"))
+                text, added = ensure_shared_masfiles(
+                    scn_to_trk(decode_config_bytes(path.read_bytes()), src.name))
+                report["shared_mas_added"] = (
+                    report.get("shared_mas_added", 0) + added)
+                out.write_bytes(text.encode("latin-1"))
             report["scn"] += 1
+        elif ext == ".trk":
+            # VolvoTheGame ships .trk directly (no .scn); still needs GTR2's
+            # shared MASFile declarations.
+            if not check:
+                out = dst / rel
+                out.parent.mkdir(parents=True, exist_ok=True)
+                text, added = ensure_shared_masfiles(
+                    decode_config_bytes(path.read_bytes()))
+                report["shared_mas_added"] = (
+                    report.get("shared_mas_added", 0) + added)
+                out.write_bytes(text.encode("latin-1"))
+            report["trk"] = report.get("trk", 0) + 1
         else:
             if not check:
                 out = dst / rel
