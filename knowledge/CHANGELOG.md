@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-29: full ladder passed after the stage-compatible shader remap: quick 192/192, normal 351/351, full 913/913 (0 failures, 1 skipped, 1,119.9 s). Refreshes of rF1/GTL/GSC whole-game outputs are in progress. Updated `docs/status-handoff.md`, `CHANGES.md`.
+
 - 2026-11-29: implemented the first stage-compatible shader remap in `text_convert` (`L0SPECULARMAPT0` → `L0SPECULART0`, null-padded same-length fields), justified by 0 L0 texture strings in both stock and converted materials. Barcelona one-off: 47 GMTs remapped, 0 old strings left. Quick 192/192, normal 351/351; full and driver refreshes pending. Recorded in `CHANGES.md`, `CAPABILITIES.md`, `docs/open-issues-research.md`.
 
 - 2026-11-29: final ladder after batch-convert parallelism: quick 191/191, normal 350/350, full 912/912 (0 failures, 1 skipped, 1,053.7 s). Serial/parallel reports and outputs match. Updated `docs/status-handoff.md`, `CHANGES.md`. No refresh pending; runtime acceptance still blocked.
