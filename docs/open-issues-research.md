@@ -220,6 +220,34 @@ pre-conversion scan of GameStockCar `.mas` archives found only 24 raw
 occurrences and no parsed materials with that shader, so pre-conversion counts
 are not predictive — check converted output.
 
+## HAT leaf loader trace at GTL.exe 0x4503c0 (2026-11-30)
+
+Re-disassembled the producer's 34-byte leaf reader with `objdump`/`r2` to
+revisit the non-index leaf fields (previous work only established framing and
+index semantics). Direct observations:
+
+- `0x4503eb–0x4503f7`: reads exactly 0x22 bytes into a stack buffer via the
+  stream vtable (`call [eax+0x1c]`), rejecting any other length.
+- `0x45043d–0x450442`: copies a 16-bit word from the leaf's tail into the
+  runtime node (92-byte stride, `imul ecx,0x5c` in the caller).
+- `0x450450–0x450464`: three iterations copy pairs of u32 words from the leaf
+  into each runtime node's `+0x10` and `+0x14` fields (six stores total). These
+  are the three per-leaf float/cache pairs; their exact on-disk offsets are
+  ambiguous from r2's stack-variable naming, but the store pattern is exact.
+- `0x450469–0x450494`: decodes the two packed u32 words into three indices
+  (`&0x1fffff`, `((&0x3ff)<<11)|(>>21)`, `>>10`) — matching our
+  `hat_leaf_record_indices()`.
+- `0x4504a0–0x4504d8`: validates all three indices against `[esi+0x74]` and
+  copies four u32 words from each indexed 16-byte record into the runtime node.
+- `0x4504dd–0x4504e6`: hands the node to `0x44fee0` with count 1.
+
+Conclusion: the loader **does** carry the non-index leaf words into the runtime
+node (`+0x10`/`+0x14` and the tail 16-bit field) alongside the decoded sample
+indices, so they are not inert padding. No consumer routine for those runtime
+fields was identified in this pass; a field-level decoder still needs a
+consumer trace or producer-side naming. Recorded as partial evidence, not a
+completed decoder.
+
 ## GMT f0 does not reference the current mesh (2026-11-30)
 
 Sampled 6,705 stock GTR2 meshes and compared each mesh's f0 low/high bytes to
