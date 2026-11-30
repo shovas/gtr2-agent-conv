@@ -220,6 +220,17 @@ pre-conversion scan of GameStockCar `.mas` archives found only 24 raw
 occurrences and no parsed materials with that shader, so pre-conversion counts
 are not predictive — check converted output.
 
+## GMT f0: both bytes reference the previous mesh (2026-11-30)
+
+On 6,155 stock GTR2 meshes, the most common offset pair was `(2,1)` when
+**both** f0 bytes were compared with the immediately preceding mesh's vertex
+count (39.3% of meshes, including `(1,4)` at 21.4%). Cross-mesh variants — low
+byte from the previous mesh and high byte from the current, or vice versa —
+peaked at only **5.6%**. Together with the earlier current-mesh negative (3.0%),
+this confirms f0 is a pair of offsets relative to the previous mesh, but the
+choice between `(2,1)` and `(1,4)` remains unpredictable (no discriminator
+found in earlier parity/stream/material tests).
+
 ## RaceGMT column 4: geometric perimeter/edge negatives (2026-11-30)
 
 Tried the remaining simple geometric candidates on 1,206 records whose vertex

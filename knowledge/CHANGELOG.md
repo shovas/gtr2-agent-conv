@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-11-30: f0 cross-mesh hypothesis rejected on 6,155 stock GTR2 meshes (mixed previous/current byte pairs 5.6% vs 39.3% when both bytes reference the previous mesh). Recorded in `docs/negative-results-index.md` and `docs/open-issues-research.md`; no code changed.
+
 - 2026-11-30: RaceGMT column 4 geometric-proxy negatives recorded (perimeter/max/min edge/XZ area: 0/1206 exact; median errors 8.99/1.99/2.69/1.52) plus no Race_Steam.exe xrefs for RaceGMT magic or submesh constants. Simple-scalar hypothesis family closed. `docs/negative-results-index.md`, `docs/open-issues-research.md` updated.
 
 - 2026-11-30: HAT leaf tail word identified as a small surface-type selector: only 8 values across 149,799 GTR2 leaves (7/0/10/8/1/3/2/11), same pattern in Race07; GTL.exe writes vector entries 10 and 11 of the indexed table. Other leaf words are index-like (2,048/628 distinct). Exact table entry names remain unknown. Recorded in `docs/open-issues-research.md`.
