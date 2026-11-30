@@ -72,7 +72,7 @@ def convert_track(source: str | Path, target: str | Path,
               "failed_meshes": [], "archive_members": 0,
               "resolved_shared": [], "resolved_corpus": [],
               "resolved_target": [], "resolved_stem": [],
-              "unresolved_refs": [],
+              "unresolved_refs": [], "split_artifact_refs_ignored": 0,
               "duplicate_bytes": 0, "adapted": {}, "shortened_instances": 0,
               "clamped_garagespots": 0,
               "textures": 0, "materials": 0, "animations": 0}
@@ -124,7 +124,8 @@ def convert_track(source: str | Path, target: str | Path,
                     report["failed_meshes"].append(str(path))
                     continue
             report["meshes"] += 1
-            _collect_texture_refs(data, path.name, texture_refs, materials)
+            report["split_artifact_refs_ignored"] += _collect_texture_refs(
+                data, path.name, texture_refs, materials)
             add_file(path, data)
         elif path.suffix.lower() in _IMAGE_EXT:
             report["textures"] += 1
@@ -324,11 +325,17 @@ def _image_ref_is_bounded(raw: bytes, token: bytes) -> bool:
 
 
 def _collect_texture_refs(data: bytes, name: str, out: set[str],
-                          materials: set[str] | None = None) -> None:
+                          materials: set[str] | None = None) -> int:
+    """Collect image refs from GMT material/stage strings.
+
+    Returns the number of split-boundary artifacts ignored (mid-token filename
+    fragments produced by fixed-size field extraction).
+    """
     try:
         g = parse_gmt(name, data=data)
     except Exception:
-        return
+        return 0
+    ignored = 0
     for mat in g.materials:
         if materials is not None and mat.name:
             materials.add(mat.name)
@@ -339,8 +346,10 @@ def _collect_texture_refs(data: bytes, name: str, out: set[str],
             for tok in _IMAGE_RE.findall(s):
                 ref = tok.replace("\\", "/").split("/")[-1].lower()
                 if not _image_ref_is_bounded(data, tok.encode("latin-1", "ignore")):
+                    ignored += 1
                     continue
                 out.add(ref)
+    return ignored
 
 
 def _search_dirs(src: Path) -> list[Path]:
