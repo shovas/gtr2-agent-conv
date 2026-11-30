@@ -135,6 +135,9 @@ def whole_game_summary(directory: str | Path) -> dict:
         "distinct_pipeline_versions": len(versions - {""}),
         "coverage": dict(sorted(coverage.items())),
     }
+    if "split_artifact_refs_ignored" in coverage:
+        result["split_artifact_refs_ignored"] = int(
+            coverage["split_artifact_refs_ignored"])
     report_names = {"manifest.json": "conversion-report.json",
                     "rf1-manifest.json": "rf1-conversion-report.json",
                     "gtl-manifest.json": "gtl-conversion-report.json"}
