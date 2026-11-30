@@ -256,6 +256,30 @@ other ISIMotor coreshader packs). So it is absent from local stock GameData
 materials but present in GTR2 shader definitions; stock-material usage remains
 unconfirmed.
 
+## Converted shader-definition audit vs GTR2 gfx.gtr (2026-11-30, read-only)
+
+Heuristic: GMT material strings matching `^L[012][A-Z0-9_]+$` with shader
+keywords, not present in `GTR2Steam/gfx.gtr` 143 `ShaderName=` defs. This
+captures shader-like names/tokens; it can include engine tokens or truncations.
+
+- **GSC whole (7406 GMTs):** 4 undefined names / 499 instances (see below).
+- **Race07 whole (53335 GMTs):** 16 undefined names / 95389 instances; dominated
+  by `L2USEVERTEXPIXEL` (57050) and `L1USEVERTEXONLY` (32830) - not in gfx.gtr
+  ShaderName defs, likely engine/stage tokens (unconfirmed). Remaining
+  shader-like: `L2BUMPSPECMAPT0SHADOW` (4189), `L2BUMPSPECADDMULTT0` (762),
+  `L2SPECULARMAPT0SHADOW` (241), `L2DIFFUSET0REFLECT` (204),
+  `L2CMAPSPECMAPADDGRAYSCALEREFLECTT0SHADOW` (61), others <=19; 4 look truncated.
+- **GTL whole (7406 GMTs):** 3 undefined / 18074; dominated by
+  `L2USEVERTEXPIXEL` (12398), `L1USEVERTEXONLY` (5675); `L2BUMP` (1, truncated).
+- **rF1 whole (8220 GMTs):** 22 undefined / 5048; dominated by
+  `L2USEVERTEXPIXEL` (1786), `L1USEVERTEXONLY` (1563); notable real-looking:
+  `L1DIFFUSET0LERPT1VERTEXALPHA` (502), `L0DIFFUSET0LERPT1VERTEXALPHA` (499),
+  `L2SPECULARMAPT0LERPT1VERTEXALPHA` (487); several truncations.
+
+Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
+invalid in-game; some are engine tokens/truncations. Needs per-name semantic
+verification before any remap.
+
 ## GSC converted shader-definition audit (2026-11-30)
 
 Read-only scan of converted `gsc_whole/Locations` GMT material strings against
