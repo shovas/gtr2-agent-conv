@@ -263,6 +263,28 @@ class Race07PipelineTest(unittest.TestCase):
                 self.assertNotIn("path", entry)
             self.assertFalse((dst.parent / "HAT_Dedicated").exists())
 
+    def test_generate_hat_dry_run_reports_without_writing(self):
+        corpus = pipeline._gtr2_hat_corpus()
+        if corpus is None:
+            self.skipTest("GTR2 HAT corpus not present")
+        source = ROOT.parent / "Race07Complete/GameData/Locations/Brno_2007"
+        if not source.is_dir():
+            self.skipTest("Race07 Brno_2007 not present")
+        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            dst = Path(td) / "Locations" / "Brno_2007"
+            dst.mkdir(parents=True)
+            for aiw in source.glob("*.AIW"):
+                (dst / aiw.name).write_bytes(aiw.read_bytes())
+            entries = pipeline._generate_hats(source, dst, dry_run=True)
+            self.assertTrue(entries)
+            generated = [e for e in entries if "path" in e and "skipped" not in e]
+            self.assertTrue(generated)
+            for e in generated:
+                self.assertTrue(e.get("dry_run"))
+                self.assertEqual(e.get("validation"), [])
+                self.assertFalse(Path(e["path"]).exists())
+            self.assertFalse((dst.parent / "HAT_Dedicated").exists())
+
     def test_image_ref_boundary_property(self):
         """Bounded refs are accepted; mid-token split artifacts are rejected."""
         import random

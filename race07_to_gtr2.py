@@ -480,7 +480,8 @@ def _gtr2_hat_corpus() -> Path | None:
 
 
 def _generate_hats(src: str | Path, dst: str | Path,
-                   template_path: str | Path | None = None) -> list[dict]:
+                   template_path: str | Path | None = None,
+                   dry_run: bool = False) -> list[dict]:
     """Generate GTR2 HATs for converted AIWs from same-layout stock templates.
 
     Opt-in (``convert_track(..., generate_hat=True)``). For every converted
@@ -570,10 +571,13 @@ def _generate_hats(src: str | Path, dst: str | Path,
             results.append(entry)
             continue
         out_dir = target.parent / "HAT_Dedicated"
-        out_dir.mkdir(exist_ok=True)
         out_path = out_dir / (aiw.stem + ".hat")
-        out_path.write_bytes(gzip.compress(payload, mtime=0))
         entry["path"] = str(out_path)
+        if not dry_run:
+            out_dir.mkdir(exist_ok=True)
+            out_path.write_bytes(gzip.compress(payload, mtime=0))
+        else:
+            entry["dry_run"] = True
         results.append(entry)
     return results
 
