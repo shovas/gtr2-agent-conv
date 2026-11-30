@@ -8,6 +8,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 ## 2026-11-29 - HAT off-line extent measured
 - Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
 
+## 2026-11-29 - Shader-remap driver refresh verified
+- Refreshed all drivers affected by the shader remap: rF1 16/16 (121.3 s), GTL 11/11 (31.2 s), GSC 10/10 (1,543.9 s), all with 0 invalid/errors. Output scans found 0 remaining `L0SPECULARMAPT0` strings and 1,799 rF1 / 5 GTL GMTs with the target `L0SPECULART0`; 2,038 GSC cubemap shader strings remain from the deferred remap. `validate_runtime_safety.py` reports 0 errors on all three trees. No refresh pending.
+
 ## 2026-11-29 - Shader-remap ladder passed
 - Full tier passed after the stage-compatible shader remap: quick 192/192, normal 351/351, full 913/913 (0 failures, 1 skipped, 1,119.9 s). Refreshes of the rF1, GTL and GameStockCar whole-game drivers are running to apply the remap to their outputs.
 

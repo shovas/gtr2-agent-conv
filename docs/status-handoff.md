@@ -155,8 +155,12 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   **913/913** (0 failures, 1 skipped, 1,119.9 s; pre-sharding baseline
   2,705.2 s, ~2.4× faster). `pre_push_check.py` PASS. The Race07 refresh for the
   AIW/Instance fixes was verified separately: 100/100 items, 8 AIWs clamped,
-  127 instance names shortened. A further refresh of the rF1/GTL/GSC drivers is
-  running to apply the stage-compatible shader remap.
+  127 instance names shortened. The shader-remap refresh also completed: rF1
+  16/16 (121.3 s), GTL 11/11 (31.2 s), GSC 10/10 (1,543.9 s), all 0
+  invalid/errors. Scans found 0 old `L0SPECULARMAPT0` strings in any output and
+  1,799 rF1 / 5 GTL GMTs carrying the target shader; 2,038 GSC cubemap shader
+  strings remain (deferred remap). Runtime-safety validator reports 0 errors on
+  all three trees. No refresh is pending.
 
 ## What worked
 
