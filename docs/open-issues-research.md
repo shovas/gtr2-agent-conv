@@ -348,7 +348,10 @@ trees in `Race07Complete/GameData/Locations/<track>`:
 - **Additional fresh sample (2026-11-30, tmp, current code):** Okayama 2→2,
   Okayama_2010 2→2 (`ambulance.dds, sand_03_c.dds`), Imola_2008 5→5
   (`_n.dds, ambulance.dds, fence_03.dds, road_01a.dds, road_asphalt_a.dds`);
-  0 removed/added, 0 ignored each.
+  0 removed/added, 0 ignored each. Note: `_n.dds` in Imola_2008 has many
+  unbounded split occurrences (e.g. `STRUCTURE_*_N.DDS`) but also a bounded
+  occurrence in `PIT_BUILDING.gmt` (`_STRUCTURE_01_EXTRA _N.DDS`), so the
+  collector correctly retains it as a real ref; it remains genuinely unresolved.
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
