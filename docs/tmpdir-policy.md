@@ -17,40 +17,64 @@
 - **Never delete blindly.** Do not remove files you did not create/identify as
   scratch, files with unclear ownership, active lock/temp files in use, or
   anything the user asked to keep. When in doubt, list candidates first.
+## Review (2026-12-01, re-processed)
 
-## Review (2026-12-01)
+**Scope:** `$HOME/tmp` (TMPDIR root). Inventory taken 2026-12-01 ~14:10 local.
+Total ~25.7G, 916 entries under `$HOME/tmp/opencode/`.
 
-TMPDIR root: `/home/matt_ollama/tmp` (26G total, dominated by `opencode/`).
+### Keep/move to `../` (documented)
 
-### Moved to `../` keep folders
+| Item | Size | Date | Decision | Rationale |
+|---|---:|---|---|---|
+| *(none)* | - | - | No moves | No TMPDIR artifacts identified as irreplaceable long-term keepers. Evidence worth retaining is already committed in repo docs/knowledge. Large whole-game outputs are regenerable; if a specific report/manifest must be preserved, extract only the small files into a named `../` folder before deleting the full output. |
 
-None. No TMPDIR artifacts were identified as irreplaceable long-term keepers.
-Evidence worth retaining has been captured in repo docs (`docs/`, `knowledge/`).
-Large whole-game outputs under `opencode/` are regenerable scratch; if a
-specific report/manifest must be preserved, extract only the small
-report/manifest files into a named `../` folder rather than moving full outputs.
+If a future artifact must be kept, create `../<descriptive-name>/`, copy only the needed files, document source/path/purpose/date here, and then allow the TMPDIR copy to age out.
 
-### Deletion candidates (not deleted; older than 24h, appears scratch)
+### Top-level `$HOME/tmp` inventory
 
-Top-level `/home/matt_ollama/tmp`:
-- `.bun-1017-*.so/.node` (Nov 21-28) - bun runtime scratch, likely safe if no bun process uses them.
-- `git-ssh-config-for-github-gtr2-agent-conv` (Nov 22) - small temp ssh config.
-- `mas_tool_test/` (7.6M, Nov 21) - test scratch.
-- `text-26112401.txt` (Nov 24) - small scratch text.
-- `tmp*.gmt` (Nov 28-29) - small GMT scratch files.
-- `tmp.bSN3bM0iUE/` (Nov 22, empty).
-- `tools.unsorted.irrelevant/` (48M, Nov 21) - labeled irrelevant/scratch.
+| Item | Type | Size | Mtime | Age | Disposition | Rationale |
+|---|---|---:|---|---:|---|---|
+| `opencode/` | dir | 25.64G | 2026-12-01 13:33 | <24h active | Keep (grace/active) | Active scratch workspace; contains many old subdirs documented below. |
+| `tools.unsorted.irrelevant/` | dir | 47.9M | 2026-11-21 15:48 | ~238h | Delete candidate | Explicitly labeled irrelevant/scratch; old. |
+| `.bun-1017-89812e6e6a68aaeb.so` | file | 12.3M | 2026-11-28 19:17 | ~67h | Delete candidate | Bun runtime temp; remove only if no bun process uses it. |
+| `.bun-1017-c37e6ad65dd70039.so` | file | 8.5M | 2026-11-28 19:17 | ~67h | Delete candidate | Bun runtime temp; remove only if no bun process uses it. |
+| `.bun-1017-313f968638ad6da0.so` | file | 8.1M | 2026-11-21 16:06 | ~238h | Delete candidate | Bun runtime temp; old. |
+| `mas_tool_test/` | dir | 7.5M | 2026-11-21 16:25 | ~238h | Delete candidate | Old test scratch. |
+| `.bun-1017-71b650bef1b3e52c.node` | file | 503K | 2026-11-28 19:17 | ~67h | Delete candidate | Bun runtime temp. |
+| `tmp*.gmt` (13 files) | files | 42K each | 2026-11-28..29 | 38-65h | Delete candidate | Small GMT scratch files, all >24h old. |
+| `text-26112401.txt` | file | 8.9K | 2026-11-24 22:52 | ~159h | Delete candidate | Small scratch text. |
+| `git-ssh-config-for-github-gtr2-agent-conv` | file | 135B | 2026-11-22 19:21 | ~211h | Delete candidate | Temp ssh config; verify not needed by active git config. |
+| `tmp.bSN3bM0iUE/` | dir | 0 | 2026-11-22 00:23 | ~230h | Delete candidate | Empty old temp dir. |
 
-`/home/matt_ollama/tmp/opencode/` (selected large/old scratch; all older than 24h unless noted):
-- `race07_whole/` (4.3G, Nov 29) - regenerable whole-game output; contains stale report/manifest evidence already referenced by docs.
-- `gsc_whole/` (1.4G), `gsc_whole_proto/` (1.3G), `gsc_whole_one/` (161M) - regenerable GSC outputs.
-- `rf1_whole/`, `rf1_whole_proto/` (430M each), `gtl_whole*` (375M each) - regenerable outputs.
-- `stem-fix-check*`, `stem-determinism`, `encrypted-gmt-fix` (284-413M) - old check dirs.
-- `GE-Proton8.tar.gz` (428M) - downloaded archive; keep only if still needed.
-- Many `tmp*` dirs/files and old logs (Nov-Dec 1) - scratch; apply 24h grace.
+### `$HOME/tmp/opencode/` major items (by size, top entries)
 
-### Not deletion candidates without explicit confirmation
+All items below are scratch unless noted. "Delete candidate" means eligible after
+24h grace and after confirming no active process/handoff dependency; no deletions
+performed during this review.
 
-- Anything currently referenced by active processes or recent handoff paths.
-- `race07_whole/conversion-report.json` / `manifest.json` if needed as baseline evidence (extract before deleting directory).
-- Any file whose ownership/purpose is unclear.
+| Item | Type | Size | Mtime | Age | Disposition | Rationale |
+|---|---|---:|---|---:|---|---|
+| `race07_whole/` | dir | 4.25G | 2026-11-29 17:47 | ~44h | Delete candidate (extract first if needed) | Regenerable whole-game output. Contains stale `conversion-report.json`/`manifest.json` referenced by docs; extract those small files to a named `../` folder if baseline preservation is needed. |
+| `gsc_whole/` | dir | 1.37G | 2026-11-30 10:41 | ~28h | Delete candidate | Regenerable GSC whole-game output. |
+| `gsc_whole_proto/` | dir | 1.21G | 2026-11-29 01:57 | ~60h | Delete candidate | Old GSC proto output. |
+| `rf1_whole/` | dir | 429M | 2026-11-29 22:07 | ~40h | Delete candidate | Regenerable RF1 whole-game output. |
+| `rf1_whole_proto/` | dir | 429M | 2026-11-29 01:10 | ~61h | Delete candidate | Old RF1 proto output. |
+| `GE-Proton8.tar.gz` | file | 428M | 2026-11-28 00:16 | ~86h | Delete candidate (confirm) | Downloaded archive; keep only if still needed for external runtime work. |
+| `stem-determinism/` | dir | 412M | 2026-11-29 00:12 | ~62h | Delete candidate | Old determinism check scratch. |
+| `gtl_whole/` | dir | 374M | 2026-11-29 22:08 | ~40h | Delete candidate | Regenerable GTL whole-game output. |
+| `gtl_whole_proto*` (3 dirs) | dirs | 374M each | 2026-11-29 01:23-24 | ~61h | Delete candidate | Old GTL proto outputs. |
+| `encrypted-gmt-fix/` | dir | 291M | 2026-11-29 12:23 | ~50h | Delete candidate | Old fix-check scratch. |
+| `stem-fix-check/2/3` | dirs | 284M each | 2026-11-28 23:52-55 | ~62h | Delete candidate | Old fix-check scratch. |
+| `gsc_whole_one/` | dir | 161M | 2026-11-29 02:01 | ~60h | Delete candidate | Old GSC single-output scratch. |
+| `client_dxboth.log`, `client_dx2.log`, `client_dx3.log` | files | 100-110M | 2026-11-27 23:48-51 | ~86h | Delete candidate | Old runtime logs. |
+| `dxredist.exe` | file | 96M | 2026-11-28 00:48 | ~85h | Delete candidate (confirm) | Downloaded installer; keep only if still needed. |
+| Many `tmp*` dirs (~95.5M each) and small tmp files | mixed | varies | mostly Nov 29-30 | mostly >24h | Delete candidate | Test/conversion scratch; verify not active before removal. |
+| Recent small audit jsons (`race07_missing_ref_audit.json`, `race07_missing_ref_inarchive.json`, `race07_ambig_sourcefam.json`, `race07_ambig_same_track.json`, `race07_unresolved_ctx_regen2.json`) | files | 41B-147K | 2026-12-01 | <24h | Delete candidate after grace | Evidence captured in committed docs; keep 24h for traceability. |
+
+### Notes
+
+- No deletions were performed. This document is the required review record.
+- Before deleting `race07_whole/`, `rf1_whole/`, `gtl_whole/`, or `gsc_whole/`,
+  check whether any active handoff/doc still treats them as baseline evidence;
+  extract only small report/manifest files if needed.
+- Do not delete items with unclear ownership or active use, even if old.
