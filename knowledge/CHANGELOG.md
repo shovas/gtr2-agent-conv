@@ -144,6 +144,8 @@
 
 - 2026-11-29: extended `conversion_status.py --whole-game` to read `rf1-manifest.json` and `gtl-manifest.json` in addition to Race07's `manifest.json`, falling back to raw per-item report counters and using a driver-neutral heading; family table now shows 16/16 rF1 and 11/11 GTL locations. Quick-tier tests added; normal tier 337/337.
 
+- 2026-12-01: read-only ambiguous-ref non-track-local uniqueness audit (`docs/race07-ambiguous-ref-nonlocal-uniqueness-audit.md`): 71 loose-walk ambiguous refs all have Race07Complete-only multi-hash candidates (0 cross-corpus uniqueness), 70/71 have differing dims/fourcc/bytes; 5 archive-only GTR2 ambiguous refs also lack uniqueness. No safe automatic resolver.
+
 - 2026-12-01: read-only ambiguous-ref disambiguation audit (`docs/race07-ambiguous-ref-disambiguation-audit.md`): top ambiguous refs (cone, ambulance, asphalt_tem, border01) have multiple distinct candidate SHA256s with no reporting-track-local match and no strong material/dimension evidence; full same-track candidate scan found 0/76 ambiguous refs with a same-reporting-track candidate. No safe automatic resolver.
 
 - 2026-12-01: read-only source-presence audit for 48 loose-walk-missing genuine-or-mixed Race07 unresolved refs (`docs/race07-missing-ref-audit.md`): 0 exact/stem image matches in reporting Race07 source tracks. GTR2/GTL/RF1 in-archive scan (1,195 archives, 0 errors) found 5 refs in GTR2 archives but all ambiguous by SHA256 (`barfence2.dds`, `image5.dds`, `sandedge1.dds`, `skid_brake7.dds`, `weed_02b.dds`); 43 remain missing, 14 with no similar source-track filenames. Evidence-blocked for safe automatic resolution.
