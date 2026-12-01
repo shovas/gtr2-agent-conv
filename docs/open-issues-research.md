@@ -980,7 +980,7 @@ most payload bytes are shared but the stream encoding differs.
 
 ## Bounded Race07 refresh sample (2026-12-01, current code)
 
-15-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
+20-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
 Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`; stale `split_artifact_refs_ignored`/hat fields not recorded).
 
 | Track | ur | split_ignored | HAT dry-run | Stale ur | Delta |
@@ -1000,6 +1000,11 @@ Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/ra
 | Curitiba_2007 | 11 | 0 | skip,skip,skip (no ref HAT) | 11 (same refs) | same |
 | Curitiba_2008 | 0 | 0 | skip (no ref HAT) | 0 | same |
 | Curitiba_2010 | 0 | 0 | skip (no ref HAT) | 0 | same |
+| Estoril_2007 | 2 | 1 | skip (no ref HAT) | 3 (`copy.dds`,`shadow_texture.dds`,`wall01.dds`) | stale `wall01.dds` -> split-artifact-ignored |
+| Estoril_2008 | 2 | 1 | skip (no ref HAT) | 3 (`avilha_add.dds`,`grass_background1.dds`,`grassin01.dds`) | stale `avilha_add.dds` -> split-artifact-ignored |
+| Falkenberg | 0 | 0 | skip (no ref HAT) | 0 | same |
+| Falkenberg_10 | 0 | 0 | skip (no ref HAT) | 0 | same |
+| Gothenburg | 0 | 0 | skip (no ref HAT) | 0 | same |
 
 Sample only; not a whole-game refresh. Full stale whole-game on-disk unresolved/HAT impact remains unmeasured.
 
