@@ -1070,6 +1070,20 @@ Full `race07_whole_game.py --kind track --jobs 4 --generate-hat` into TMPDIR (`$
 
 Gone distinct refs: 32 (0 new). Gone sample includes split-boundary artifacts/previously-unbounded refs (`01.dds`, `6.dds`, `_10.dds`, `_asphalt_a_s.dds`, `avilha_add.dds`, `ll04.dds`, etc.), consistent with `_image_ref_is_bounded` fix. Not in-game validated; TMPDIR output is disposable.
 
+### Full Race07 car-only refresh measurement (2026-12-01, current code)
+
+Full `race07_whole_game.py --kind car --jobs 4` into TMPDIR (`$HOME/tmp/opencode/race07_whole_refresh_cars_20261201`), compared to stale keep report car entries (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`, 33 car items).
+
+| Metric | Stale car-only | Fresh car-only | Delta |
+|---|---:|---:|---:|
+| Car items | 33 | 33 | same |
+| Unresolved ref instances | 0 | 0 | same |
+| Split-artifact refs ignored | 0 (not recorded) | 0 | same |
+| Errors | 0 | 0 | same |
+| Duration | n/a | 402.7s | - |
+
+No unresolved/split-artifact regressions. Not in-game validated; TMPDIR output disposable.
+
 ## CUBE MTS 4.20 corpus characterization (2026-12-01, read-only)
 
 Scanned all 68 `.mts/.MTS` files under the corpus base (all NascarSimRacing):
