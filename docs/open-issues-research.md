@@ -299,6 +299,10 @@ trees in `Race07Complete/GameData/Locations/<track>`:
 - Implication: same-track local-copy rule is not justified. Cross-track unique
   copies may be relevant, but current converter already attempts corpus/asset
   resolution; bounded refresh needed to measure true residuals.
+- **Bounded fresh-conversion sample (2026-11-30, tmp, current code):** Valencia,
+  Brno, Curitiba (stale unresolved 1 each: `banner.dds`) → fresh unresolved
+  identical (`banner.dds`, 0 removed, 0 added). Confirms `banner.dds` is a
+  genuine unresolved ref in these tracks, not stale-report drift.
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
