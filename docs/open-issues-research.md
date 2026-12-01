@@ -374,9 +374,12 @@ temp output, stale report as baseline). Command output:
   Vara 6→2 (4,0,4).
 
 Interpretation: 35 stale unresolved refs removed with 0 added; 44 split-artifact
-refs ignored total (9 ignored but not present in stale unresolved list). This
-measures the split-boundary fix effect on the stale-unresolved track set; it
-is **not** a whole-game refresh on disk and does not change the stale report.
+refs ignored total (9 ignored but not present in stale unresolved list:
+Imola_2007 +4, Nurburg +2, Valencia_2007 +2). These are split-boundary fragments
+ignored by the collector but not listed as unresolved in the stale report
+(accounting for the count difference). This measures the split-boundary fix
+effect on the stale-unresolved track set; it is **not** a whole-game refresh
+on disk and does not change the stale report.
 - **Additional fresh sample (2026-11-30, tmp, current code):** Karlskoga 25→25
   (0 removed/added, 0 ignored). All genuine unresolved refs persisted.
 - **Additional fresh sample (2026-11-30, tmp, current code):** Karlskoga_10 25→25
