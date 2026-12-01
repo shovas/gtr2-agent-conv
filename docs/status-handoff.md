@@ -129,7 +129,10 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
   animations, 2,470 resolved dependencies, **211 unresolved refs** (158 distinct)
   in the stale report; read-only scan classifies 28 distinct/29 instances as
   split-boundary artifacts and 130 distinct/182 instances as genuine bounded
-  unresolved refs (collector fixed, no refresh). Earlier 44 was an undercount
+  unresolved refs (collector fixed, no refresh). All 38 stale-unresolved tracks
+  have been individually fresh-sampled (tmp, current code): split-artifact
+  removals confirmed on several tracks, many genuine refs persist; aggregate
+  on-disk residual remains unmeasured until a whole-game refresh. Earlier 44 was an undercount
   because encrypted GMTs contributed no material refs. An end-to-end stem audit
   reduced dangling material refs from 386 to 98. 7 advisory
   physics warnings remain (template-vs-derived horsepower and one missing
