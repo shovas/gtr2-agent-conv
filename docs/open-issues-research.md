@@ -980,12 +980,23 @@ most payload bytes are shared but the stream encoding differs.
 
 ## Bounded Race07 refresh sample (2026-12-01, current code)
 
-3-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207):
-- Anderstorp_2007: unresolved_refs 0, split_artifact_refs_ignored 0, hat_dry_run generated (2007_Anderstorp, template 3ANDERSTORP, 4429 records/20000 leaves).
-- Chayka: unresolved_refs 0, split_artifact_refs_ignored 1, hat_dry_run skipped (no GTR2 reference HAT).
-- Brno: unresolved_refs 1 (`banner.dds`), split_artifact_refs_ignored 0, hat_dry_run skipped (no GTR2 reference HAT).
+10-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
+Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`; stale `split_artifact_refs_ignored`/hat fields not recorded).
 
-Sample only; not a whole-game refresh. Stale whole-game on-disk unresolved/HAT impact remains unmeasured.
+| Track | ur | split_ignored | HAT dry-run | Stale ur | Delta |
+|---|---:|---:|---|---:|---|
+| Anderstorp_2007 | 0 | 0 | gen | 0 | same |
+| Brands_Hatch | 0 | 0 | skip (no ref HAT) | 0 | same |
+| Brands_Hatch_2007 | 2 | 0 | skip,skip (no ref HAT) | 2 (`bh_asphalt_a.dds`,`tree_test.dds`) | same |
+| Brands_Hatch_2008 | 0 | 0 | skip (no ref HAT) | 0 | same |
+| Brands_Hatch_2010 | 0 | 0 | skip (no ref HAT) | 0 | same |
+| Brno | 1 | 0 | skip (no ref HAT) | 1 (`banner.dds`) | same |
+| Brno_2007 | 3 | 0 | gen | 3 (`banner.dds`,`flag_tot.dds`,`heli.dds`) | same |
+| Brno_2008 | 0 | 0 | gen | 0 | same |
+| Brno_2010 | 0 | 0 | gen | 0 | same |
+| Chayka | 0 | 1 | skip,skip (no ref HAT) | 1 (`01.dds`) | stale unresolved became split-artifact-ignored |
+
+Sample only; not a whole-game refresh. Full stale whole-game on-disk unresolved/HAT impact remains unmeasured.
 
 ## CUBE MTS 4.20 corpus characterization (2026-12-01, read-only)
 

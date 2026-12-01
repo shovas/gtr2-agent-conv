@@ -150,6 +150,8 @@
 
 - 2026-12-01: GSC stage-signature evidence for `L1USEVERTEXONLY`/`L2USEVERTEXPIXEL` (staged gsc_whole scan): 421/144 matches with common TREESHADER/vertex-pixel stage combinations; both present in stock GTR2 GMT materials (engine/stage tokens, not gfx ShaderName defs).
 
+- 2026-12-01: Bounded Race07 10-track refresh sample (current code, hat dry-run) vs stale keep report: 9 tracks unchanged unresolved; Chayka stale `01.dds` now 0 unresolved/1 split-artifact-ignored. HAT dry-run: 4 generated, 6 skip/no-ref-HAT. Sample only; whole-game impact unmeasured.
+
 - 2026-12-01: Bounded Race07 refresh sample (3 tracks, current code, hat dry-run): Anderstorp_2007 0 unresolved/0 split-artifact/HAT generated; Chayka 0 unresolved/1 split-artifact/no GTR2 ref HAT; Brno 1 unresolved (`banner.dds`)/0 split-artifact/no GTR2 ref HAT. Sample only.
 
 - 2026-12-01: CUBE MTS corpus characterization (read-only): 68/68 files (all NascarSimRacing) parse as 4.20, 68/68 parse_mesh_table succeeds, descriptor counts 2(66)/1(2); no 4.10 files in scanned tree.
