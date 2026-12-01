@@ -10,13 +10,19 @@
   anything that should be retained: reports, curated evidence exports, reusable
   datasets, or handoff artifacts. Do not move large regenerable whole-game
   outputs there by default.
-- **Cleanup grace period: 24 hours.** Files/directories under TMPDIR that are our
-  scratch artifacts and are no longer needed may be deleted after a 24-hour grace
-  period. Before deletion, confirm they are not referenced by active work,
-  running jobs, or documented handoff paths that still need them.
-- **Never delete blindly.** Do not remove files you did not create/identify as
-  scratch, files with unclear ownership, active lock/temp files in use, or
-  anything the user asked to keep. When in doubt, list candidates first.
+- **Stage deletions, do not delete silently.** When our TMPDIR scratch is no
+  longer needed, move deletion candidates into a staging directory under TMPDIR
+  named like `$(mktemp -d -p "$TMPDIR" XXXX.deleteme)` (or
+  `$HOME/tmp/<timestamp-or-random>.deleteme`) after a 24-hour grace period.
+  Confirm candidates are not referenced by active work, running jobs, or
+  documented handoff paths that still need them before moving.
+- **End-user review/deletion.** After staging, instruct the end user to review
+  the `*.deleteme` directory and delete it at their leisure. Agents should not
+  delete staged `*.deleteme` contents unless the user explicitly asks.
+- **Never delete blindly.** Do not move or delete files you did not
+  create/identify as scratch, files with unclear ownership, active lock/temp
+  files in use, or anything the user asked to keep. When in doubt, list
+  candidates first and document them here.
 ## Review (2026-12-01, re-processed)
 
 **Scope:** `$HOME/tmp` (TMPDIR root). Inventory taken 2026-12-01 ~14:10 local.
@@ -48,9 +54,10 @@ If a future artifact must be kept, create `../<descriptive-name>/`, copy only th
 
 ### `$HOME/tmp/opencode/` major items (by size, top entries)
 
-All items below are scratch unless noted. "Delete candidate" means eligible after
-24h grace and after confirming no active process/handoff dependency; no deletions
-performed during this review.
+All items below are scratch unless noted. "Delete candidate" means eligible for
+staging into a `$TMPDIR/*.deleteme` directory after 24h grace and after
+confirming no active process/handoff dependency; end user reviews/deletes at
+their leisure. No staging moves or deletions performed during this review.
 
 | Item | Type | Size | Mtime | Age | Disposition | Rationale |
 |---|---|---:|---|---:|---|---|
@@ -73,8 +80,9 @@ performed during this review.
 
 ### Notes
 
-- No deletions were performed. This document is the required review record.
-- Before deleting `race07_whole/`, `rf1_whole/`, `gtl_whole/`, or `gsc_whole/`,
+- No deletions or staging moves were performed. This document is the required review record.
+- Deletion candidates should be staged into a `$TMPDIR/*.deleteme` directory (e.g. `mktemp -d -p "$TMPDIR" XXXX.deleteme`) after 24h grace and dependency checks, then the end user should be instructed to review and delete at their leisure.
+- Before staging `race07_whole/`, `rf1_whole/`, `gtl_whole/`, or `gsc_whole/`,
   check whether any active handoff/doc still treats them as baseline evidence;
   extract only small report/manifest files if needed.
-- Do not delete items with unclear ownership or active use, even if old.
+- Do not move/delete items with unclear ownership or active use, even if old.
