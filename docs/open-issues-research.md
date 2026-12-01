@@ -980,7 +980,7 @@ most payload bytes are shared but the stream encoding differs.
 
 ## Bounded Race07 refresh sample (2026-12-01, current code)
 
-45-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
+50-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
 Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`; stale `split_artifact_refs_ignored`/hat fields not recorded; NA = not in stale report).
 
 | Track | ur | split_ignored | HAT dry-run | Stale ur | Delta |
@@ -1030,6 +1030,11 @@ Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/ra
 | Okayama_2010 | 2 | 0 | skip (no ref HAT) | NA | not in stale report (`ambulance.dds`,`sand_03_c.dds`) |
 | Oschersleben | 0 | 0 | gen,gen,gen | NA | not in stale report |
 | Oschersleben_2007 | 3 | 0 | gen,gen,gen | NA | not in stale report (`1.dds`,`2.dds`,`copy.dds`) |
+| Oschersleben_2008 | 0 | 0 | gen | NA | not in stale report |
+| Oschersleben_2010 | 0 | 0 | gen | NA | not in stale report |
+| Pau | 1 | 0 | skip (no ref HAT) | NA | not in stale report (`mult_generick_temp.dds`) |
+| Pau_2008 | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
+| Portimao09 | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
 
 Sample only; not a whole-game refresh. Full stale whole-game on-disk unresolved/HAT impact remains unmeasured.
 
