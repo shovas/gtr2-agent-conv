@@ -1052,7 +1052,7 @@ Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/ra
 | Zandvoort_2007 | 1 | 0 | skip,skip (no ref HAT) | NA | not in stale report (`zan_grass03.tga`) |
 | Zolder09 | 6 | 0 | skip (no ref HAT) | NA | not in stale report (ur includes `a.dds`,`b.dds`,`cone.dds`,`d.dds`,`e.dds`) |
 
-Sample only; not a whole-game refresh. Full stale whole-game on-disk unresolved/HAT impact remains unmeasured. Zolder09 is last track directory in Race07Complete Locations (shared/specialfx/marker files excluded).
+Sample only; not a whole-game refresh. 66-track sampled totals (from track report JSONs): 161 unresolved refs, 46 split-artifact refs ignored, 86 HAT entries (25 dry-run generated, 61 skipped/no-ref-HAT). Zolder09 is last track directory in Race07Complete Locations (shared/specialfx/marker files excluded). Full stale whole-game on-disk unresolved/HAT impact remains unmeasured.
 
 ## CUBE MTS 4.20 corpus characterization (2026-12-01, read-only)
 
