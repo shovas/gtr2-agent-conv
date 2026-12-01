@@ -980,7 +980,7 @@ most payload bytes are shared but the stream encoding differs.
 
 ## Bounded Race07 refresh sample (2026-12-01, current code)
 
-50-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
+55-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
 Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`; stale `split_artifact_refs_ignored`/hat fields not recorded; NA = not in stale report).
 
 | Track | ur | split_ignored | HAT dry-run | Stale ur | Delta |
@@ -1035,6 +1035,11 @@ Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/ra
 | Pau | 1 | 0 | skip (no ref HAT) | NA | not in stale report (`mult_generick_temp.dds`) |
 | Pau_2008 | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
 | Portimao09 | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
+| Porto | 3 | 1 | skip (no ref HAT) | NA | not in stale report (`_14.dds`,`groundcompletemap.tga`,`trafficlit.dds`) |
+| Poznan | 2 | 0 | skip (no ref HAT) | NA | not in stale report (`cone.dds`,`grass_04.dds`) |
+| Puebla | 5 | 0 | skip,skip,skip (no ref HAT) | NA | not in stale report (ur includes `barfence2.dds`) |
+| Puebla_2008 | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
+| Ring_Knutstorp | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
 
 Sample only; not a whole-game refresh. Full stale whole-game on-disk unresolved/HAT impact remains unmeasured.
 
