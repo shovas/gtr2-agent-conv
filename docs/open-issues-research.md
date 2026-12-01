@@ -562,6 +562,11 @@ tested column 4 against area, 2*area, cross-product normal components (nx,ny,nz)
 No exact matches within 1e-5; MAE ranged 1.39 (area) to 1452.87 (`-dot(n,p0)`).
 Consistent with prior projection/geometry negatives; semantics remain unknown.
 
+**2026-12-01 texture-axis/record-float negative (read-only, same 590 records):**
+tested column 4 against texture-axis cos/sin, per-vertex texture U
+(`sin*x+cos*y`), u0+u1+u2, and direct floats[0]-[3]/f0*f1. No exact matches
+within 1e-5; MAE >= 1.04. Semantics remain unknown.
+
 Binary checks in `Race_Steam.exe` found no xrefs for the `RaceGMT\0` magic or
 the `0x20004051` / `0x2000403d` submesh constants; `0x04000020` hits are
 generic and not a parser entry point.
