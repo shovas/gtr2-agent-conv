@@ -144,6 +144,8 @@
 
 - 2026-11-29: extended `conversion_status.py --whole-game` to read `rf1-manifest.json` and `gtl-manifest.json` in addition to Race07's `manifest.json`, falling back to raw per-item report counters and using a driver-neutral heading; family table now shows 16/16 rF1 and 11/11 GTL locations. Quick-tier tests added; normal tier 337/337.
 
+- 2026-12-01: GSC `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` stage-signature evidence (gsc_whole scratch, 237 materials): two signatures with stage2 type 0/no tex and stage3 empty/2 tex refs; no exact shader def found in scanned GTR2/GTL/RF1/Race07/GSC archives/loose defs. No safe remap.
+
 - 2026-12-01: RaceGMT column 4 plane/normal negative (read-only, 590 PEOPLE_STAND records, 48 files): no match within 1e-5 against area, 2*area, normal components, dot(n,p0), dot(n,centroid), -dot(n,p0), unit-normal plane distance. Semantics remain unknown.
 
 - 2026-12-01: GTL.exe HAT selector table evidence (read-only PE/static): VA 0xb47ee8 is in `.data` BSS (rva 0x747ee8 beyond file rsz); init calls VA 0x4025b0/0x4025bc -> 0x521b20; lookup VA 0x521ae0 scans stride 0x74 (116) by index at dword +4. Entry contents remain runtime-initialized/unidentified.

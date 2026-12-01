@@ -55,9 +55,25 @@ material shader references.
 | L2SPECULART0SHADOW | L2SPECULARMAPT0/T0 family | L2SPECULART0: spec T0, NUMTEX 1,1; no SHADOW variant. | No evidence. |
 | L2DDIFDIFMASKMULTBUMPBUMPT0 | (none close) | No close gfx def name. | No evidence. |
 
+## L2BUMPSPECMAPT0MULT1MULT2CUSTOM stage-signature evidence (2026-12-01)
+
+Read-only scan of `~/tmp/opencode/gsc_whole/Locations` converted GMTs (scratch
+output; 237 material matches sampled until 200+). No exact shader def found in
+scanned GTR2/GTL/RF1/Race07/GSC archives or loose `.fx/.fxh/.hlsl/.shader/.txt/.def`
+files.
+
+| Materials | Stage 0 | Stage 1 | Stage 2 | Stage 3 |
+|---:|---|---|---|---|
+| 169 | `L0DIFFUSET0XT1` type 2, 0 tex | `L1DIFFUSET0XT1XT2` type 5, 0 tex | `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` type 0, 0 tex | empty name, type 0, 2 tex refs |
+| 68 | `L0DIFFUSET0` type 1, 0 tex | `L1DIFFUSET0` type 2, 0 tex | `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` type 0, 0 tex | empty name, type 0, 2 tex refs |
+
+Evidence is structural only; no safe GTR2-compatible remap/synthesis without
+def/semantic compatibility proof.
+
 ## Conclusion
 
 No local shader definition evidence for the 8 requested names in scanned archives
 or loose shader-def files. Closest GTR2 gfx defs differ by missing shadow/custom/mult
 variants or texture-role/count; no safe remap/synthesis justified without
-def-compatible semantic evidence.
+def-compatible semantic evidence. `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (dominant
+gsc_whole unresolved) also has no local def; stage signatures recorded above.
