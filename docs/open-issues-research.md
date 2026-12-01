@@ -334,6 +334,9 @@ trees in `Race07Complete/GameData/Locations/<track>`:
 - **Additional fresh sample (2026-11-30, tmp, current code):** Valerbanen 3→3
   (0 ignored), Laguna_Seca 2→2 (0 ignored), Pau 1→1 (`mult_generick_temp.dds`,
   0 ignored). All genuine unresolved refs persisted.
+- **Additional fresh sample (2026-11-30, tmp, current code):** Brno_2007 3→3
+  (0 ignored), Istanbul 6→6 (0 ignored), Oschersleben_2007 3→3 (0 ignored).
+  All genuine unresolved refs persisted.
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
