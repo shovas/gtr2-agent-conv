@@ -327,6 +327,10 @@ trees in `Race07Complete/GameData/Locations/<track>`:
   `van_kw.dds` 6/5, `van_michelin.dds` 6/4, `van_roos.dds` 5/4. Cross-track
   source presence alone is insufficient; converter correctly refuses ambiguous
   matches.
+- **Additional fresh sample (2026-11-30, tmp, current code):** Zandvoort_2007
+  1→1 (`zan_grass03.tga`, 0 ignored), Estoril_2007 3→2 (removed `wall01.dds`,
+  `split_artifact_refs_ignored=1`), Magny-Cours 5→5 (0 ignored). Mix of genuine
+  unresolved refs and split-artifact removal.
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
