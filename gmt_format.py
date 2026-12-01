@@ -303,6 +303,19 @@ class GmtMaterial:
     header_raw: bytes = b""  # first 152 bytes of material record (observed)
     stages: List[GmtStage] = field(default_factory=list)
 
+    @property
+    def shader(self) -> Optional[str]:
+        """Return the first shader-like string (L0/L1/L2...) or None.
+
+        GMT materials store shader names in the string table; there is no
+        dedicated shader field. This convenience property is conservative and
+        returns the first match only.
+        """
+        for s in self.strings:
+            if len(s) >= 2 and s[0] == 'L' and s[1] in '012':
+                return s
+        return None
+
 
 @dataclass
 class GmtFile:

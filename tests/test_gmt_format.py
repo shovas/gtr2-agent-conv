@@ -416,6 +416,12 @@ class GmtFormatTest(unittest.TestCase):
         for expected in ['L0NOLIGHTING','L0DIFFUSET0','L1DIFFUSET0','L1BUMPSPECMAPT0','L2USEVERTEXPIXEL','L2SPECULART0']:
             self.assertIn(expected, seen)
 
+    def test_material_shader_property(self):
+        m = gmt_format.GmtMaterial(index=0, raw=b'', name='MAT', strings=['MAT', 'L2BUMPSPECMAPT0', 'tex.dds'])
+        self.assertEqual(m.shader, 'L2BUMPSPECMAPT0')
+        self.assertIsNone(gmt_format.GmtMaterial(index=0, raw=b'', name='M', strings=['M', 'tex.dds']).shader)
+        self.assertIsNone(gmt_format.GmtMaterial(index=0, raw=b'', name='M', strings=[]).shader)
+
     def test_stage3_observed_param_fields(self):
         # Observed: stage-3 u32 at offset 24 and 92 have common value distributions; semantics unconfirmed.
         import importlib.util, struct, glob, os, collections
