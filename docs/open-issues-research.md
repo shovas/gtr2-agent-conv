@@ -968,6 +968,13 @@ trace or a larger set of exact-size near-duplicates. Raw file diff shows a
 4-byte insertion at offset 212 and 241-byte identical runs afterwards, so
 most payload bytes are shared but the stream encoding differs.
 
+## CUBE MTS 4.20 corpus characterization (2026-12-01, read-only)
+
+Scanned all 68 `.mts/.MTS` files under the corpus base (all NascarSimRacing):
+68/68 parse `parse_header` as 4.20, 68/68 `parse_mesh_table` succeeds, 0
+errors. Submesh descriptor counts: 2 (66 files), 1 (2 files). Small corpus;
+4.10 not present in scanned tree.
+
 ## CUBE MTS 4.20 submesh stream encoding (2026-11-29)
 
 Compared 4.10 and 4.20 submesh tables. 4.20 files parse geometry via the
