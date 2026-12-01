@@ -144,6 +144,8 @@
 
 - 2026-11-29: extended `conversion_status.py --whole-game` to read `rf1-manifest.json` and `gtl-manifest.json` in addition to Race07's `manifest.json`, falling back to raw per-item report counters and using a driver-neutral heading; family table now shows 16/16 rF1 and 11/11 GTL locations. Quick-tier tests added; normal tier 337/337.
 
+- 2026-12-01: HAT branch extra-byte correlation audit (same 34-file/1,093,014-node scan): control 0 values satisfy hi+lo==7, control 1 hi+lo==15; left/right subtree leaf counts, depths and balance ratios similar across values (no simple discriminator). Semantics remain unassigned.
+
 - 2026-12-01: HAT branch extra-byte full-stock scan (34 GTR2Stock files, 1,093,014 branch nodes): 14 distinct values; control 0 gives 8 values (low/high nibbles 0-7), control 1 gives 6 (low 1-6, high 9-14), control 2 has 0 occurrences. Semantics still unassigned; recorded in `knowledge/topics/hat.md` and `docs/open-issues-research.md`.
 
 - 2026-12-01: small format-audit evidence: Race07 GMT f0 preservation sample 20 GMTs/0 mesh f0 mismatches (sample only); GTR2Stock HAT tail-selector full scan 34 files/1,830,182 leaves gives 10 distinct values (adds 4/5 to prior 8-value report). Updated `knowledge/topics/hat.md` and `docs/open-issues-research.md`.

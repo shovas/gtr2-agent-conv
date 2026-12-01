@@ -3902,3 +3902,9 @@ order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
   0-7). Control 1 (6 values): 225,195,210,150,180,165 (low nibbles 1-6, high
   nibbles 9-14). Control 2: **0 occurrences** in all 34 files. Strong small-domain
   structure; semantics still unassigned (not counts/bounds per prior negative).
+- **HAT branch extra-byte correlation (2026-12-01, same 34-file scan):** control 0
+  values satisfy hi+lo==7 (0x07,0x16,0x25,0x34,0x43,0x52,0x61,0x70); control 1
+  satisfy hi+lo==15 (0x96,0xA5,0xB4,0xC3,0xD2,0xE1). Left/right subtree leaf
+  counts, max depths, and balance ratios are similar across extra values (mean
+  balance ~0.14-0.16; left/right means close for all values). No simple
+  leaf-count/depth/balance discriminator found; semantics remain unassigned.

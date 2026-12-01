@@ -8,8 +8,9 @@
   129/129 decodable HATs round-trip byte-exactly; 10 StockCarExtreme LOG HATs
   use an alternate layout. Full 34-file GTR2Stock branch-byte scan (2026-12-01,
   1,093,014 branch nodes): 14 distinct extra-byte values; control 0 has 8 values
-  (low/high nibbles 0-7), control 1 has 6 (low 1-6, high 9-14), control 2 has 0
-  occurrences. Semantics unassigned.
+  (low/high nibbles 0-7, hi+lo==7), control 1 has 6 (low 1-6, high 9-14,
+  hi+lo==15), control 2 has 0 occurrences. Left/right subtree leaf counts,
+  depths and balance ratios are similar across values; semantics unassigned.
 - Leaf triples index spatially adjacent `(x,z)` height samples. Non-index
   fields remain unknown (not plane coefficients).
 - **Strict Delaunay rejected**: only 27–33% of seeded real leaves have an empty
