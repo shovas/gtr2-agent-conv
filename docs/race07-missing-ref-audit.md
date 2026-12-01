@@ -15,6 +15,7 @@ archives (1,195 archives, 0 errors) for exact/stem hits of the 48 refs.
 - Stem image match in reporting Race07 source track(s): **0**
 - Found in GTR2/GTL/RF1 archives (exact/stem): **5** (all ambiguous by hash; no unique resolver)
 - Still missing after in-archive scan: **43**
+- Exact/stem filename match anywhere in full Race07Complete tree (all dirs, incl. outside GameData): **0** for 43 still-missing refs
 - Still-missing with no similar source-track filename (loose heuristic): **10**
 - Still-missing short stems (<=2 chars, similarity unreliable): **7**
 
@@ -99,4 +100,5 @@ resolution classification; no unique payload, so no safe automatic resolver.
 - Context source: `docs/race07-unresolved-ref-context.json` (regen 2026-12-01, validated 158/211).
 - Race07 source audit scratch: `tmp/opencode/race07_missing_ref_audit.json` (local).
 - GTR2/GTL/RF1 in-archive scan scratch: `tmp/opencode/race07_missing_ref_inarchive.json` (local).
-- Conclusion: 5 refs are present but ambiguous in GTR2 archives; 43 refs remain missing after Race07 source + GTR2/GTL/RF1 archive scans. No safe automatic resolver change.
+- Full Race07Complete tree scan (2026-12-01): 0 exact-filename hits for 43 still-missing refs.
+- Conclusion: 5 refs are present but ambiguous in GTR2 archives; 43 refs remain missing after Race07 source + GTR2/GTL/RF1 archive scans and full Race07Complete tree check. No safe automatic resolver change.
