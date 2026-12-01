@@ -509,6 +509,16 @@ three road-detail textures or by finding producer evidence for the six slots;
 neither is available. **Deferred as a negative result**, not an overlooked
 rename. Recorded in `docs/negative-results-index.md`.
 
+## VCR replay corpus characterization (2026-12-01, read-only)
+
+Scanned 115 `.vcr/.VCR` files across corpus roots (CopaPetrobrasdeMarcas 20,
+GTR1Vanilla 20, SportsCarGtUsa 15, StockCarExtreme 14, GTR2Steam 9, F12000 7,
+F1CS2000 7, SuperleagueFormula2009 6, F12002 5, RF1Vanilla 5, GTLSteam 4,
+F12001 1, NT2004 1, NascarSimRacing 1). Size 729..12,837,603 bytes. First 4
+bytes: `1f8b0800` gzip 85, `04000000` 15, `27000000` 4, `22000000` 4,
+`1d000000` 2, `1b000000` 2, `20000000` 2, `2f2f5b5b` (`//[[`) 1. Gzip magic
+suggests many are compressed; format semantics remain unconfirmed here.
+
 ## Replay `small_b` static producer/consumer search — negative (2026-11-30)
 
 Searched both `GTR2.exe` and `GTR2Dedicated.exe` for code tied to the 53-byte

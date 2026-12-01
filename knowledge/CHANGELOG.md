@@ -144,6 +144,8 @@
 
 - 2026-11-29: extended `conversion_status.py --whole-game` to read `rf1-manifest.json` and `gtl-manifest.json` in addition to Race07's `manifest.json`, falling back to raw per-item report counters and using a driver-neutral heading; family table now shows 16/16 rF1 and 11/11 GTL locations. Quick-tier tests added; normal tier 337/337.
 
+- 2026-12-01: VCR replay corpus characterization (read-only): 115 files across 14 roots; size 729..12,837,603; first4 bytes show gzip magic in 85 files plus small-int headers. Format semantics unconfirmed.
+
 - 2026-12-01: GSC small-count unresolved shader stage signatures (staged gsc_whole): L2SPECULART0XT1 7 matches (in stock GTR2 GMT, not gfx def), L2BUMPSPECMAPT0MULT1CUSTOM 5, L2BUMPSPECMAPT0CUSTOM 1, L0SCREENT0 1 (not in gfx def or stock GTR2 GMT). No safe remap.
 
 - 2026-12-01: GSC stage-signature evidence for `L1USEVERTEXONLY`/`L2USEVERTEXPIXEL` (staged gsc_whole scan): 421/144 matches with common TREESHADER/vertex-pixel stage combinations; both present in stock GTR2 GMT materials (engine/stage tokens, not gfx ShaderName defs).
