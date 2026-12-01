@@ -47,9 +47,12 @@
   in-game accepted.
 - **Leaf tail selector:** the 16-bit tail word at leaf offset 32 indexes the
   global `0xb47ee8` vector via `0x5211c0` in GTL.exe (selected pointer at
-  runtime +0x54). Only 8 values occur over 149,799 GTR2 leaves
-  (7/0/10/8/1/3/2/11), and GTL.exe writes entries 10/11, so it is a surface
-  selector, not padding. The 104-byte entry contents remain unidentified.
+  runtime +0x54). Full 34-file GTR2Stock scan (2026-12-01, 1,830,182 leaves):
+  10 distinct values — 7 (47.00%), 0 (19.02%), 10 (15.40%), 8 (10.18%),
+  1 (6.82%), 2 (0.57%), 3 (0.34%), 5 (0.32%), 11 (0.26%), 4 (0.08%); values 4/5
+  appear in 17 files (Magny/Monza/Spa/Dubai/Valencia/Imola/Zhuhai variants).
+  GTL.exe writes entries 10/11, supporting a small surface/material selector;
+  104-byte entry contents remain unidentified.
 - API: `parse_hat_node_stream`, `serialize_hat_node_stream`,
   `hat_leaf_record_indices`, `hat_transfer_heights`, `generate_hat_skeleton`,
   `hat_samples_from_aiw`, `hat_adjacent_triangles`, `generate_hat_from_aiw`,

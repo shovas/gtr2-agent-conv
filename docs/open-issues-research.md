@@ -3879,3 +3879,20 @@ order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
   prefix adaptation (263 rF1 / 89 GTL / 5 GSC advisory names); format-specific
   support for VolvoTheGame (ANI/HAT/TRK conventions) and Automobilista (no SCN
   files); and a detailed resumption record in `docs/status-handoff.md`.
+
+
+## 2026-12-01 small format-audit evidence
+
+- **GMT f0 preservation sample (Race07):** compared 20 sampled GMTs from stale
+  `~/tmp/opencode/race07_whole/Locations` against matching Race07 source GMTs
+  (same mesh count). Result: **0 f0 mismatches** across all meshes in the
+  sample. Evidence supports f0 preservation in the conversion pipeline; sample
+  only, not an exhaustive proof.
+- **HAT leaf tail selector full-stock scan:** scanned all 34 GTR2Stock `.hat`
+  files (1,830,182 leaves, parse_hat_node_stream). 16-bit tail word at leaf
+  offset 32 has 10 distinct values: 7 (47.00%), 0 (19.02%), 10 (15.40%),
+  8 (10.18%), 1 (6.82%), 2 (0.57%), 3 (0.34%), 5 (0.32%), 11 (0.26%),
+  4 (0.08%). Values 4/5 appear in 17 files (Magny/Monza/Spa/Dubai/Valencia/
+  Imola/Zhuhai variants). This extends the earlier 149,799-leaf/8-value report;
+  selector remains a small surface/material domain, 104-byte entry contents
+  unidentified.
