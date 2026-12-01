@@ -3911,5 +3911,9 @@ order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
 - **HAT branch first/second u32 vs extra byte (2026-12-01, same scan):** branch
   node first/second u32 means/ranges overlap heavily across all control 0/1 extra
   values (means ~2.23e9-2.31e9, min often 0, max ~3.30e9-3.31e9). No simple
-  first/second-u32 discriminator by extra/hi/lo/control observed. Child bounding
-  extents not yet tested.
+  first/second-u32 discriminator by extra/hi/lo/control observed.
+- **HAT branch extra-byte vs child record extents (2026-12-01, same scan):**
+  mapped leaf record indices to 16-byte record coords (offsets 0/8/12 as used by
+  existing HAT code). Child/union x,z,y extents vary across extra values but show
+  no simple discriminator by extra/hi/lo/control (x-dominance ~0.995-0.999 for all
+  groups; mean extents overlap). Semantics remain unassigned.
