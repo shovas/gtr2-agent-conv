@@ -63,7 +63,9 @@
   1 (6.82%), 2 (0.57%), 3 (0.34%), 5 (0.32%), 11 (0.26%), 4 (0.08%); values 4/5
   appear in 17 files (Magny/Monza/Spa/Dubai/Valencia/Imola/Zhuhai variants).
   GTL.exe writes entries 10/11, supporting a small surface/material selector;
-  104-byte entry contents remain unidentified.
+  entry contents remain unidentified. GTL.exe `.data` table VA 0xb47ee8 falls in
+  BSS (file rsz does not cover rva 0x747ee8; static bytes zero); runtime init via
+  calls to VA 0x521b20, lookup at VA 0x521ae0 uses stride 0x74 (116).
 - API: `parse_hat_node_stream`, `serialize_hat_node_stream`,
   `hat_leaf_record_indices`, `hat_transfer_heights`, `generate_hat_skeleton`,
   `hat_samples_from_aiw`, `hat_adjacent_triangles`, `generate_hat_from_aiw`,

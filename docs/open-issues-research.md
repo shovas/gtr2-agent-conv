@@ -571,7 +571,14 @@ A 3,000-leaf Race07 sample has the same small-domain pattern
 of the `0xb47ee8` table (`0x4025a9`/`0x4025b5` followed by `0x521ae0` stores),
 matching values present in the on-disk leaves. This is decisive evidence that
 the tail word is a **surface/material-type selector**, not a height value,
-coordinate or padding; the exact 104-byte entry contents/name mapping remain
+
+**2026-12-01 static-PE note:** in `GTL.exe` (image base 0x400000), table VA
+`0xb47ee8` maps to `.data` rva `0x747ee8` which is beyond file `rsz` (0x45000)
+but within `vsz` (BSS/zero-initialized in file). Init calls at VA `0x4025b0`/
+`0x4025bc` target VA `0x521b20`; lookup function at VA `0x521ae0` scans with
+stride `0x74` (116) comparing dword at `+4` to index (`[ecx+10]=count`,
+`[ecx+14]=array`). Entry contents remain runtime-initialized/unidentified.
+coordinate or padding; the exact entry contents/name mapping remain (stride 0x74 observed in GTL.exe lookup; table BSS in static file)
 unidentified (no strings found in the populating routines `0x402200`/
 `0x4024d0`). Preserve the field byte-for-byte in generated HATs.
 
@@ -658,7 +665,7 @@ the first concrete use of the non-index leaf fields:
   from the leaf is used as an **index** into the global vector at `0xb47ee8`
   via `0x5211c0` (bounds-checked `base + index*0x68`, else NULL). The selected
   pointer is stored at runtime node `+0x54`; the byte at `+0x18` is copied to
-  `+0x58`. So the tail word selects a 104-byte entry from a global table — a
+  `+0x58`. So the tail word selects an entry from a global table (lookup stride 0x74 in GTL.exe) — a
   surface/material-style selector, not inert padding.
 - `0x44ff10–0x44ffa9`: for each of the three indexed 16-byte records the
   consumer computes a plane: differences of adjacent record heights and x,
@@ -672,7 +679,7 @@ the first concrete use of the non-index leaf fields:
   They remain a producer-side cache in this trace, not a consumer input.
 
 Conclusion: the tail 16-bit leaf field is a table index that changes which
-104-byte surface entry a triangle uses; the other non-index words feed or are
+surface entry a triangle uses; the other non-index words feed or are
 bypassed by height-plane construction. A full field-level decoder still needs
 the contents of the `0xb47ee8` table (not established here), but the "inert
 padding" hypothesis is rejected.

@@ -144,6 +144,8 @@
 
 - 2026-11-29: extended `conversion_status.py --whole-game` to read `rf1-manifest.json` and `gtl-manifest.json` in addition to Race07's `manifest.json`, falling back to raw per-item report counters and using a driver-neutral heading; family table now shows 16/16 rF1 and 11/11 GTL locations. Quick-tier tests added; normal tier 337/337.
 
+- 2026-12-01: GTL.exe HAT selector table evidence (read-only PE/static): VA 0xb47ee8 is in `.data` BSS (rva 0x747ee8 beyond file rsz); init calls VA 0x4025b0/0x4025bc -> 0x521b20; lookup VA 0x521ae0 scans stride 0x74 (116) by index at dword +4. Entry contents remain runtime-initialized/unidentified.
+
 - 2026-12-01: GMT f0 confirming sample (GTR2Steam locations, seed 7, 1185 markers/827 with prev): both offsets 1..4 90.8%, top pairs (2,1)/(1,4)/(1,2); byte-sized 65.1%, even-low up==lo+1 57.4%. Semantics remain unresolved.
 
 - 2026-12-01: Added conservative `GmtMaterial.shader` property (first `L0/L1/L2` string) and unit test; improves shader extraction convenience without changing GMT parsing.
