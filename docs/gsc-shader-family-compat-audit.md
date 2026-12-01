@@ -57,9 +57,9 @@ material shader references.
 
 ## L2BUMPSPECMAPT0MULT1MULT2CUSTOM stage-signature evidence (2026-12-01)
 
-Read-only scan of `~/tmp/opencode/gsc_whole/Locations` converted GMTs (scratch
-output; 237 material matches sampled until 200+). No exact shader def found in
-scanned GTR2/GTL/RF1/Race07/GSC archives or loose `.fx/.fxh/.hlsl/.shader/.txt/.def`
+Read-only scan of staged `gsc_whole/Locations` converted GMTs (scratch output;
+237 material matches sampled until 200+). No exact shader def found in scanned
+GTR2/GTL/RF1/Race07/GSC archives or loose `.fx/.fxh/.hlsl/.shader/.txt/.def`
 files.
 
 | Materials | Stage 0 | Stage 1 | Stage 2 | Stage 3 |
@@ -69,6 +69,17 @@ files.
 
 Evidence is structural only; no safe GTR2-compatible remap/synthesis without
 def/semantic compatibility proof.
+
+## L1USEVERTEXONLY / L2USEVERTEXPIXEL stage-signature evidence (2026-12-01)
+
+Read-only scan of staged `gsc_whole/Locations` (sampled up to 300/144 matches).
+Both tokens are present in stock GTR2 GMT materials (not gfx.gtr ShaderName defs);
+stage signatures observed in gsc_whole:
+
+- `L1USEVERTEXONLY` (421 seen): commonly stage1 with `L0DIFFUSET0` + `TREESHADER` stage2 + empty stage3 tex (123 type 421373689, 84 type 407545593, 52 type 0/2 tex, 44 type 416786169...); also with `L2USEVERTEXPIXEL` stage2 (40) or `L2SPECULARMAPT0`/`L2DIFFUSET0`.
+- `L2USEVERTEXPIXEL` (144 seen): mostly stage2 with `L0DIFFUSET0`/`L1USEVERTEXONLY` (101) or `L0NOLIGHTING`/`L1USEVERTEXONLY` (29); smaller variants with LERPT1/DIFFUSET0.
+
+Evidence confirms they are real material-stage tokens in converted output; gfx-def absence is expected for engine/stage tokens.
 
 ## Conclusion
 
