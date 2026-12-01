@@ -360,6 +360,23 @@ trees in `Race07Complete/GameData/Locations/<track>`:
   (0 removed/added, `split_artifact_refs_ignored=1`), Nurburg 5→2
   (removed `_asphalt_a_s.dds, d.dds, s.dds`, ignored 5), Curitiba_2007 11→11
   (0 ignored).
+
+## Aggregate fresh-conversion measurement (2026-12-01, read-only, tmp)
+
+Reconverted all 38 stale-unresolved Race07 tracks individually (current code,
+temp output, stale report as baseline). Command output:
+
+- `tracks 38 stale 211 fresh 176 removed 35 added 0 ignored 44`
+- `changed_tracks 12`: Chayka 1→0 (1,0,1), CrownePlazaRaceway 18→17 (1,0,1),
+  Estoril_2007 3→2 (1,0,1), Estoril_2008 3→2 (1,0,1), Imola_2007 22→19 (3,0,7),
+  Macau_2007 17→5 (12,0,12), Mantorp 1→0 (1,0,1), Mantorp_10 1→0 (1,0,1),
+  Marrakech 4→1 (3,0,3), Nurburg 5→2 (3,0,5), Valencia_2007 9→5 (4,0,6),
+  Vara 6→2 (4,0,4).
+
+Interpretation: 35 stale unresolved refs removed with 0 added; 44 split-artifact
+refs ignored total (9 ignored but not present in stale unresolved list). This
+measures the split-boundary fix effect on the stale-unresolved track set; it
+is **not** a whole-game refresh on disk and does not change the stale report.
 - **Additional fresh sample (2026-11-30, tmp, current code):** Karlskoga 25→25
   (0 removed/added, 0 ignored). All genuine unresolved refs persisted.
 - **Additional fresh sample (2026-11-30, tmp, current code):** Karlskoga_10 25→25

@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-12-01 00:00:00 -0500: Aggregate fresh-conversion measurement (tmp, all 38 stale-unresolved Race07 tracks, current code): stale 211 → fresh 176 unresolved refs, removed 35, added 0, split_artifact_refs_ignored 44, 12 changed tracks. Stale on-disk report not refreshed. Recorded in `docs/open-issues-research.md`, `docs/status-handoff.md`, `knowledge/SUMMARY.md`.
+
 - 2026-11-30 12:45:00 -0500: Read-only GSC converted shader-def audit: 4 shader names / 499 instances undefined in `GTR2Steam/gfx.gtr` (143 defs) by material-string heuristic - dominant `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` 486, plus 3 minor custom variants (13 total). Methodology narrower than earlier seeded-count metric. Recorded in `docs/open-issues-research.md`.
 
 - 2026-11-30 12:12:00 -0500: Read-only audit of stale Race07 whole-game unresolved refs: 28/158 distinct basenames (29/211 instances) are split-boundary extraction artifacts (unbounded-only GMT occurrences), 130/158 (182/211 instances) are genuine bounded unresolved refs, 0 not found. All 130 genuine refs have bounded GMT context; top missing refs are real assets (banner/line/cone/ambulance/etc.), not collector artifacts. `L1DIFFUSET0T1XT2T3` absent from local GTR2Steam/Race07Complete GameData materials but defined in `GTR2Steam/gfx.gtr::DIFFUSE.GFX` (and other coreshader packs) - corrected scope. Collector fix committed; stale report not regenerated. Recorded in `docs/open-issues-research.md`.

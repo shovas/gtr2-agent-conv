@@ -51,7 +51,7 @@ dedicated-server session; no converted track geometry has been loaded.*
   dependencies and **211 unresolved refs** in the stale report (158 distinct
   basenames; 28/29 instances split-boundary artifacts, 130/182 genuine bounded
   unresolved refs per 2026-11-30 read-only scan; collector fixed, refresh not
-  run).
+  run). 2026-12-01 tmp re-conversion of all 38 stale-unresolved tracks (current code) gave stale 211 → fresh 176 (−35), 0 added, 44 split-artifact refs ignored across 12 tracks; on-disk report unchanged).
   An end-to-end stem audit of 67 tracks cut dangling material refs from 386 to
   98. 7 advisory physics warnings remain; none blocks structural validity. Per-dimension coverage is available via
   `conversion_status.py --whole-game`. `--jobs N` (1 default, max 4) converts
