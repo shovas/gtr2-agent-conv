@@ -3936,3 +3936,8 @@ order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
   150->225 (bnorm ~0.505 stable). Control 0: lnorm 0.585->0.632, rnorm
   0.422->0.377 as extra 7->112 (bnorm ~0.502-0.503). Observed correlation with
   partition bias/ordering; semantics remain unassigned.
+- **HAT branch first/second u32 as split threshold (2026-12-01, same scan):**
+  per-node Pearson correlation of first/second u32 with lnorm/rnorm is near zero
+  (control 0 |r|<=0.008, control 1 |r|<=0.050); first/second fall within the
+  node's union record-index range in only 0.0024-0.0036% of nodes. Negative for
+  simple record-index split-threshold hypothesis.
