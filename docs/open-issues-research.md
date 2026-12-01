@@ -980,7 +980,7 @@ most payload bytes are shared but the stream encoding differs.
 
 ## Bounded Race07 refresh sample (2026-12-01, current code)
 
-10-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
+15-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
 Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`; stale `split_artifact_refs_ignored`/hat fields not recorded).
 
 | Track | ur | split_ignored | HAT dry-run | Stale ur | Delta |
@@ -994,7 +994,12 @@ Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/ra
 | Brno_2007 | 3 | 0 | gen | 3 (`banner.dds`,`flag_tot.dds`,`heli.dds`) | same |
 | Brno_2008 | 0 | 0 | gen | 0 | same |
 | Brno_2010 | 0 | 0 | gen | 0 | same |
-| Chayka | 0 | 1 | skip,skip (no ref HAT) | 1 (`01.dds`) | stale unresolved became split-artifact-ignored |
+| Chayka | 0 | 1 | skip,skip (no ref HAT) | 1 (`01.dds`) | stale unresolved -> split-artifact-ignored |
+| CrownePlazaRaceway | 17 | 1 | skip (no ref HAT) | 18 (includes `ll04.dds`) | stale `ll04.dds` -> split-artifact-ignored |
+| Curitiba | 1 | 0 | skip (no ref HAT) | 1 (`banner.dds`) | same |
+| Curitiba_2007 | 11 | 0 | skip,skip,skip (no ref HAT) | 11 (same refs) | same |
+| Curitiba_2008 | 0 | 0 | skip (no ref HAT) | 0 | same |
+| Curitiba_2010 | 0 | 0 | skip (no ref HAT) | 0 | same |
 
 Sample only; not a whole-game refresh. Full stale whole-game on-disk unresolved/HAT impact remains unmeasured.
 
