@@ -32,7 +32,8 @@ Total ~25.7G, 916 entries under `$HOME/tmp/opencode/`.
 
 | Item | Size | Date | Decision | Rationale |
 |---|---:|---|---|---|
-| *(none)* | - | - | No moves | No TMPDIR artifacts identified as irreplaceable long-term keepers. Evidence worth retaining is already committed in repo docs/knowledge. Large whole-game outputs are regenerable; if a specific report/manifest must be preserved, extract only the small files into a named `../` folder before deleting the full output. |
+| `../tmpdir-cleanup-keeps-20261201/` | small | 2026-12-01 | Kept (extracted) | Small report/manifest files extracted from staged whole-game outputs (gsc_whole*, rf1_whole, race07_whole) before staging. |
+| *(no other moves)* | - | - | - | No other TMPDIR artifacts identified as irreplaceable long-term keepers; evidence is in committed repo docs/knowledge. |
 
 If a future artifact must be kept, create `../<descriptive-name>/`, copy only the needed files, document source/path/purpose/date here, and then allow the TMPDIR copy to age out.
 
@@ -57,7 +58,8 @@ If a future artifact must be kept, create `../<descriptive-name>/`, copy only th
 All items below are scratch unless noted. "Delete candidate" means eligible for
 staging into a `$TMPDIR/*.deleteme` directory after 24h grace and after
 confirming no active process/handoff dependency; end user reviews/deletes at
-their leisure. No staging moves or deletions performed during this review.
+their leisure. **Execution:** old candidates staged on 2026-12-01 into
+`$HOME/tmp/cleanup-20261201-Y3Um.deleteme`; see Execution section.
 
 | Item | Type | Size | Mtime | Age | Disposition | Rationale |
 |---|---|---:|---|---:|---|---|
@@ -78,9 +80,16 @@ their leisure. No staging moves or deletions performed during this review.
 | Many `tmp*` dirs (~95.5M each) and small tmp files | mixed | varies | mostly Nov 29-30 | mostly >24h | Delete candidate | Test/conversion scratch; verify not active before removal. |
 | Recent small audit jsons (`race07_missing_ref_audit.json`, `race07_missing_ref_inarchive.json`, `race07_ambig_sourcefam.json`, `race07_ambig_same_track.json`, `race07_unresolved_ctx_regen2.json`) | files | 41B-147K | 2026-12-01 | <24h | Delete candidate after grace | Evidence captured in committed docs; keep 24h for traceability. |
 
+### Execution (2026-12-01)
+
+- **Staging dir:** `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` (created via `mktemp -d -p "$TMPDIR" cleanup-$(date +%Y%m%d)-XXXX.deleteme`).
+- **Keep extraction before staging:** copied small report/manifest files from old whole-game outputs to `../tmpdir-cleanup-keeps-20261201/` (gsc_whole/gsc_whole_proto/gsc_whole_one/rf1_whole reports+manifests; race07_whole conversion-report.json+manifest.json).
+- **Staged:** 933 items total moved (old top-level TMPDIR scratch candidates + `$HOME/tmp/opencode/*` items older than 24h grace, including old whole-game dirs, logs, tmp dirs/files, `.chm*`). Move log: `$HOME/tmp/cleanup-20261201-Y3Um.deleteme/MOVED.txt`.
+- **Kept in place (<24h/recent/active):** `$HOME/tmp/opencode/` active workspace; recent audit jsons (`race07_ambig_*.json`, `race07_missing_ref_*.json`, `race07_unresolved_ctx_regen2.json`), `py_enc.gmt`, `dec_ref.gmt`, and `race07_refresh_sample3/`.
+- **No deletions performed.** End user should review `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` and delete at their leisure.
+
 ### Notes
 
-- No deletions or staging moves were performed. This document is the required review record.
 - Deletion candidates should be staged into a `$TMPDIR/*.deleteme` directory (e.g. `mktemp -d -p "$TMPDIR" XXXX.deleteme`) after 24h grace and dependency checks, then the end user should be instructed to review and delete at their leisure.
 - Before staging `race07_whole/`, `rf1_whole/`, `gtl_whole/`, or `gsc_whole/`,
   check whether any active handoff/doc still treats them as baseline evidence;
