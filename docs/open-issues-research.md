@@ -3908,3 +3908,8 @@ order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
   counts, max depths, and balance ratios are similar across extra values (mean
   balance ~0.14-0.16; left/right means close for all values). No simple
   leaf-count/depth/balance discriminator found; semantics remain unassigned.
+- **HAT branch first/second u32 vs extra byte (2026-12-01, same scan):** branch
+  node first/second u32 means/ranges overlap heavily across all control 0/1 extra
+  values (means ~2.23e9-2.31e9, min often 0, max ~3.30e9-3.31e9). No simple
+  first/second-u32 discriminator by extra/hi/lo/control observed. Child bounding
+  extents not yet tested.
