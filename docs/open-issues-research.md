@@ -281,6 +281,16 @@ captures shader-like names/tokens; it can include engine tokens or truncations.
   files. All full non-token names checked were **0** in stock GTR2 materials,
   except `L2BUMPSP` (8, exact match - likely truncation artifact, not a valid
   shader def). Confirms they are not stock GTR2 material tokens like USEVERTEX*.
+- **ShaderName-def search in shader-named archives (2026-11-30, read-only, 52
+  archives matching *shader*/gfx):** of 25 real-looking non-token names checked,
+  16 have `ShaderName=` defs in non-GTR2 ISIMotor coreshader packs (e.g.
+  CopaPetrobrasdeMarcas, LexusIsfTrackTime, Reiza/hand_selected coreshaders);
+  9 have 0 def hits in shader-named archives: `L2BUMPSPECMAPT0MULT1MULT2CUSTOM`,
+  `L2BUMPSPECMAPT0SHADOW`, `L2BUMPSPECADDMULTT0`, `L2SPECULARMAPT0SHADOW`,
+  `L2DIFFUSET0REFLECT`, `L2CMAPSPECMAPADDGRAYSCALEREFLECTT0SHADOW`,
+  `L2CMAPADDALPHAREFLECTT0SHADOW`, `L2SPECULART0SHADOW`,
+  `L2DDIFDIFMASKMULTBUMPBUMPT0`. "Def exists elsewhere" != GTR2-compatible; "no
+  def hit" in this narrow scan is not exhaustive proof of absence.
 
 ## Track-local source presence for genuine unresolved refs (2026-11-30, read-only, corrected)
 
