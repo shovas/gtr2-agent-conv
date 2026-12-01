@@ -1126,6 +1126,17 @@ Full `rf1_whole_game.py .../GameStockCar/GameData $HOME/tmp/opencode/gsc_whole_r
 
 No regressions. Not in-game validated; TMPDIR output disposable.
 
+### Bounded rF1-lineage whole-game refresh measurements (2026-12-01, current code)
+
+Full `rf1_whole_game.py` location conversions into TMPDIR (locations-only driver), structural/offline validation only.
+
+| Family | Items | Errors | Unresolved inst/dist | Split ignored | Stale keep | Delta |
+|---|---:|---:|---:|---:|---|---|
+| Lexus IS-F Track Time | 3 | 0 | 0/0 | 0 | none | n/a |
+| Volvo The Game | 1 | 0 | 0/0 | 0 | volvo_whole_proto (1,0,0) | same |
+
+No regressions. Not in-game validated; TMPDIR outputs disposable.
+
 ## CUBE MTS 4.20 corpus characterization (2026-12-01, read-only)
 
 Scanned all 68 `.mts/.MTS` files under the corpus base (all NascarSimRacing):
