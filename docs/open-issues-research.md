@@ -341,6 +341,10 @@ trees in `Race07Complete/GameData/Locations/<track>`:
   (`cone.dds, grass_04.dds`), MidOhio 2→2 (`cone.dds, logored.dds`),
   Brands_Hatch_2007 2→2 (`bh_asphalt_a.dds, tree_test.dds`); 0 removed/added,
   0 ignored each.
+- **Additional fresh sample (2026-11-30, tmp, current code):** Marrakech 4→1
+  (removed `ld_04_window.dds, metal.dds, rama2_refl.dds`, `split_artifact_refs_ignored=3`),
+  Estoril_2008 3→2 (removed `avilha_add.dds`, ignored 1), Chayka 1→0
+  (removed `01.dds`, ignored 1). Confirms further split-artifact removals.
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
