@@ -1068,7 +1068,7 @@ Full `race07_whole_game.py --kind track --jobs 4 --generate-hat` into TMPDIR (`$
 | HAT skipped/no-ref | n/a | 63 | - |
 | Errors | 0 | 0 | same |
 
-Gone distinct refs: 32 (0 new). Gone sample includes split-boundary artifacts/previously-unbounded refs (`01.dds`, `6.dds`, `_10.dds`, `_asphalt_a_s.dds`, `avilha_add.dds`, `ll04.dds`, etc.), consistent with `_image_ref_is_bounded` fix. Not in-game validated; TMPDIR output is disposable.
+Gone distinct refs: 32 (0 new). Gone sample includes split-boundary artifacts/previously-unbounded refs (`01.dds`, `6.dds`, `_10.dds`, `_asphalt_a_s.dds`, `avilha_add.dds`, `ll04.dds`, etc.), consistent with `_image_ref_is_bounded` fix. All 126 fresh distinct unresolved refs are known in stale `race07-unresolved-ref-context.json`: 119 genuine_bounded, 7 split_artifact_known, 0 unknown. Not in-game validated; TMPDIR output is disposable.
 
 ### Full Race07 car-only refresh measurement (2026-12-01, current code)
 
