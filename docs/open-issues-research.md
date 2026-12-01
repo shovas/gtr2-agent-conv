@@ -3917,3 +3917,9 @@ order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
   existing HAT code). Child/union x,z,y extents vary across extra values but show
   no simple discriminator by extra/hi/lo/control (x-dominance ~0.995-0.999 for all
   groups; mean extents overlap). Semantics remain unassigned.
+- **HAT branch extra-byte vs split axis/side (2026-12-01, same scan):** tested
+  child bounding-box separation (L<R/R<L/overlap) on x,z,y by control/extra. Most
+  nodes overlap on all axes; separated cases exist but do not form a clean
+  hi/lo-as-axis/side mapping (e.g. control 0 extra 112 has notable y L<R count,
+  control 1 extras show some y R<L tendency). Negative for simple axis/side flag
+  hypothesis; semantics remain unassigned.

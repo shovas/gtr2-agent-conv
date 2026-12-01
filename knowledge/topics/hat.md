@@ -11,8 +11,8 @@
   (low/high nibbles 0-7, hi+lo==7), control 1 has 6 (low 1-6, high 9-14,
   hi+lo==15), control 2 has 0 occurrences. Left/right subtree leaf counts,
   depths and balance ratios are similar across values; branch first/second u32
-  means/ranges and child record-coordinate extents also overlap heavily across
-  extra values. Semantics unassigned.
+  means/ranges, child record-coordinate extents, and child-bounds separation
+  axes also show no simple hi/lo-as-axis/side mapping. Semantics unassigned.
 - Leaf triples index spatially adjacent `(x,z)` height samples. Non-index
   fields remain unknown (not plane coefficients).
 - **Strict Delaunay rejected**: only 27–33% of seeded real leaves have an empty
