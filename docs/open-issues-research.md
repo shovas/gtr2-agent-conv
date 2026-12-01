@@ -1098,6 +1098,20 @@ Full `gtl_whole_game.py .../GTLSteam/GameData $HOME/tmp/opencode/gtl_whole_refre
 
 No regressions. Not in-game validated; TMPDIR output disposable.
 
+### Full RF1 whole-game refresh measurement (2026-12-01, current code)
+
+Full `rf1_whole_game.py .../RF1Vanilla/GameData $HOME/tmp/opencode/rf1_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../tmpdir-cleanup-keeps-20261201/rf1_whole/rf1-conversion-report.json`, 16 items).
+
+| Metric | Stale | Fresh | Delta |
+|---|---:|---:|---:|
+| Location items | 16 | 16 | same |
+| Unresolved ref instances | 0 | 0 | same |
+| Split-artifact refs ignored | 0 | 0 | same |
+| Errors | 0 | 0 | same |
+| Duration | n/a | 147.1s | - |
+
+No regressions. Not in-game validated; TMPDIR output disposable.
+
 ## CUBE MTS 4.20 corpus characterization (2026-12-01, read-only)
 
 Scanned all 68 `.mts/.MTS` files under the corpus base (all NascarSimRacing):
