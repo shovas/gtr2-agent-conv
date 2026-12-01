@@ -144,6 +144,8 @@
 
 - 2026-11-29: extended `conversion_status.py --whole-game` to read `rf1-manifest.json` and `gtl-manifest.json` in addition to Race07's `manifest.json`, falling back to raw per-item report counters and using a driver-neutral heading; family table now shows 16/16 rF1 and 11/11 GTL locations. Quick-tier tests added; normal tier 337/337.
 
+- 2026-12-01: Bounded Race07 refresh sample (3 tracks, current code, hat dry-run): Anderstorp_2007 0 unresolved/0 split-artifact/HAT generated; Chayka 0 unresolved/1 split-artifact/no GTR2 ref HAT; Brno 1 unresolved (`banner.dds`)/0 split-artifact/no GTR2 ref HAT. Sample only.
+
 - 2026-12-01: CUBE MTS corpus characterization (read-only): 68/68 files (all NascarSimRacing) parse as 4.20, 68/68 parse_mesh_table succeeds, descriptor counts 2(66)/1(2); no 4.10 files in scanned tree.
 
 - 2026-12-01: RaceGMT column 4 texture-axis/record-float negative (590 PEOPLE_STAND records): no match within 1e-5 against axis cos/sin, vertex texture U values, u0+u1+u2, or direct floats[0]-[3]/f0*f1. Semantics remain unknown.

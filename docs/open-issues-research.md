@@ -968,6 +968,15 @@ trace or a larger set of exact-size near-duplicates. Raw file diff shows a
 4-byte insertion at offset 212 and 241-byte identical runs afterwards, so
 most payload bytes are shared but the stream encoding differs.
 
+## Bounded Race07 refresh sample (2026-12-01, current code)
+
+3-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207):
+- Anderstorp_2007: unresolved_refs 0, split_artifact_refs_ignored 0, hat_dry_run generated (2007_Anderstorp, template 3ANDERSTORP, 4429 records/20000 leaves).
+- Chayka: unresolved_refs 0, split_artifact_refs_ignored 1, hat_dry_run skipped (no GTR2 reference HAT).
+- Brno: unresolved_refs 1 (`banner.dds`), split_artifact_refs_ignored 0, hat_dry_run skipped (no GTR2 reference HAT).
+
+Sample only; not a whole-game refresh. Stale whole-game on-disk unresolved/HAT impact remains unmeasured.
+
 ## CUBE MTS 4.20 corpus characterization (2026-12-01, read-only)
 
 Scanned all 68 `.mts/.MTS` files under the corpus base (all NascarSimRacing):
