@@ -1052,7 +1052,23 @@ Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/ra
 | Zandvoort_2007 | 1 | 0 | skip,skip (no ref HAT) | NA | not in stale report (`zan_grass03.tga`) |
 | Zolder09 | 6 | 0 | skip (no ref HAT) | NA | not in stale report (ur includes `a.dds`,`b.dds`,`cone.dds`,`d.dds`,`e.dds`) |
 
-Sample only; not a whole-game refresh. 66-track sampled totals (from track report JSONs): 161 unresolved refs, 46 split-artifact refs ignored, 86 HAT entries (25 dry-run generated, 61 skipped/no-ref-HAT). Zolder09 is last track directory in Race07Complete Locations (shared/specialfx/marker files excluded). Full stale whole-game on-disk unresolved/HAT impact remains unmeasured.
+Sample only; not a whole-game refresh. 66-track sampled totals (from track report JSONs): 161 unresolved refs, 46 split-artifact refs ignored, 86 HAT entries (25 dry-run generated, 61 skipped/no-ref-HAT). Zolder09 is last track directory in Race07Complete Locations (shared/specialfx/marker files excluded).
+
+### Full Race07 track-only refresh measurement (2026-12-01, current code)
+
+Full `race07_whole_game.py --kind track --jobs 4 --generate-hat` into TMPDIR (`$HOME/tmp/opencode/race07_whole_refresh_20261201`), compared to stale keep report track entries (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`, 67 track items).
+
+| Metric | Stale track-only | Fresh track-only | Delta |
+|---|---:|---:|---:|
+| Track items | 67 | 67 | same |
+| Unresolved ref instances | 211 | 176 | -35 |
+| Distinct unresolved refs | 158 | 126 | -32 |
+| Split-artifact refs ignored | 0 (not recorded) | 44 | +44 recorded |
+| HAT generated | n/a | 25 | - |
+| HAT skipped/no-ref | n/a | 63 | - |
+| Errors | 0 | 0 | same |
+
+Gone distinct refs: 32 (0 new). Gone sample includes split-boundary artifacts/previously-unbounded refs (`01.dds`, `6.dds`, `_10.dds`, `_asphalt_a_s.dds`, `avilha_add.dds`, `ll04.dds`, etc.), consistent with `_image_ref_is_bounded` fix. Not in-game validated; TMPDIR output is disposable.
 
 ## CUBE MTS 4.20 corpus characterization (2026-12-01, read-only)
 

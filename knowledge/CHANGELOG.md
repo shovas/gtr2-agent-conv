@@ -150,6 +150,8 @@
 
 - 2026-12-01: GSC stage-signature evidence for `L1USEVERTEXONLY`/`L2USEVERTEXPIXEL` (staged gsc_whole scan): 421/144 matches with common TREESHADER/vertex-pixel stage combinations; both present in stock GTR2 GMT materials (engine/stage tokens, not gfx ShaderName defs).
 
+- 2026-12-01: Full Race07 track-only whole-game refresh measurement (`race07_whole_game.py --kind track --jobs 4 --generate-hat`, TMPDIR): 67 tracks, 0 errors; vs stale track-only keep report 176/126 unresolved instances/distinct vs 211/158 (-35/-32), 44 split-artifact refs ignored vs 0 recorded, 0 new distinct unresolved refs. 25 HAT gen / 63 skip. Not in-game validated.
+
 - 2026-12-01: Bounded Race07 66-track refresh sample: added Valencia_2008/2010/Valerbanen/Vara/Zandvoort_2007/Zolder09 (6 not in stale keep report). Observed ur/split: 0/0,0/0,3/0,2/4,1/0,6/0. Zolder09 last track dir; shared/specialfx/markers excluded. Sample only.
 
 - 2026-12-01: Bounded Race07 65-track refresh sample: added Valencia_2008/Valencia_2010/Valerbanen/Vara/Zandvoort_2007 (5 not in stale keep report). Observed ur/split: 0/0,0/0,3/0,2/4,1/0; HAT dry-run gen on Valencia_2008/2010. Sample only.
