@@ -319,6 +319,11 @@ trees in `Race07Complete/GameData/Locations/<track>`:
   `eral_s.dds`, `indow04.dds`; 0 added; `split_artifact_refs_ignored=6`).
   Confirms boundary filter removes real split-artifact unresolved refs on
   fresh conversion.
+- **Cross-track source-match sample (2026-11-30, tmp, current code):** Hill
+  stale/fresh 1/1 (`cone.dds` still unresolved), Sturup 1/1
+  (`track_asphalt_02.dds`), Puebla 5/5 (`van_kw.dds`, `van_michelin.dds`,
+  `van_roos.dds` still unresolved; 0 added, 0 ignored). Cross-track source
+  presence alone did not resolve these refs on fresh conversion.
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
