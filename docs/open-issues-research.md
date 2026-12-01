@@ -538,6 +538,13 @@ this confirms f0 is a pair of offsets relative to the previous mesh, but the
 choice between `(2,1)` and `(1,4)` remains unpredictable (no discriminator
 found in earlier parity/stream/material tests).
 
+**Confirming sample (2026-12-01, read-only):** deterministic random sample from
+GTR2Steam/Locations `.gtr` archives (seed 7, cap 5000 meshes, 20 GMTs/archive):
+1,185 f0 markers, 827 with previous mesh. Both offsets in 1..4: 751/827 (90.8%).
+Top pairs (2,1)=389, (1,4)=157, (1,2)=91. Both halves byte-sized 772/1185
+(65.1%); even-low-byte up==lo+1 365/636 (57.4%). Consistent with prior signal;
+encoding semantics still unresolved.
+
 ## RaceGMT column 4: geometric perimeter/edge negatives (2026-11-30)
 
 Tried the remaining simple geometric candidates on 1,206 records whose vertex

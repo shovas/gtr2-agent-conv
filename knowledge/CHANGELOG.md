@@ -144,6 +144,8 @@
 
 - 2026-11-29: extended `conversion_status.py --whole-game` to read `rf1-manifest.json` and `gtl-manifest.json` in addition to Race07's `manifest.json`, falling back to raw per-item report counters and using a driver-neutral heading; family table now shows 16/16 rF1 and 11/11 GTL locations. Quick-tier tests added; normal tier 337/337.
 
+- 2026-12-01: GMT f0 confirming sample (GTR2Steam locations, seed 7, 1185 markers/827 with prev): both offsets 1..4 90.8%, top pairs (2,1)/(1,4)/(1,2); byte-sized 65.1%, even-low up==lo+1 57.4%. Semantics remain unresolved.
+
 - 2026-12-01: Added conservative `GmtMaterial.shader` property (first `L0/L1/L2` string) and unit test; improves shader extraction convenience without changing GMT parsing.
 
 - 2026-12-01: HAT branch extra-byte correlation audit extended: control 0 hi+lo==7, control 1 hi+lo==15; no simple leaf-count/depth/balance, first/second-u32, child record-extent, or axis/side-separation discriminator. Control 1 record-index ordering/partition bias correlates with extra (lnorm 0.555->0.420, rnorm 0.456->0.592, bnorm ~0.505 as extra 150->225); control 0 right-biased. First/second u32 are not record-index split thresholds (|r|<=0.05, in-range 0.002-0.004%). Semantics remain unassigned.
