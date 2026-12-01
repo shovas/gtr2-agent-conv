@@ -144,6 +144,8 @@
 
 - 2026-11-29: extended `conversion_status.py --whole-game` to read `rf1-manifest.json` and `gtl-manifest.json` in addition to Race07's `manifest.json`, falling back to raw per-item report counters and using a driver-neutral heading; family table now shows 16/16 rF1 and 11/11 GTL locations. Quick-tier tests added; normal tier 337/337.
 
+- 2026-12-01: read-only GSC shader family compatibility audit (`docs/gsc-shader-family-compat-audit.md`): 8 requested absent shader names have 0 local def hits (archives/loose files/converted outputs); closest GTR2 gfx defs differ by shadow/custom/mult/texture-role variants with no safe remap evidence. Validated 14 small-count gsc_whole byte-scan occurrences (L2SPECULART0XT1/L2BUMPSPECMAPT0MULT1CUSTOM/L2BUMPSPECMAPT0CUSTOM/L0SCREENT0) as real null-padded GMT material shader strings present in `GmtMaterial.strings` (`GmtMaterial` has no dedicated `shader` field).
+
 - 2026-12-01: read-only ambiguous-ref non-track-local uniqueness audit (`docs/race07-ambiguous-ref-nonlocal-uniqueness-audit.md`): 71 loose-walk ambiguous refs all have Race07Complete-only multi-hash candidates (0 cross-corpus uniqueness), 70/71 have differing dims/fourcc/bytes; 5 archive-only GTR2 ambiguous refs also lack uniqueness. No safe automatic resolver.
 
 - 2026-12-01: read-only ambiguous-ref disambiguation audit (`docs/race07-ambiguous-ref-disambiguation-audit.md`): top ambiguous refs (cone, ambulance, asphalt_tem, border01) have multiple distinct candidate SHA256s with no reporting-track-local match and no strong material/dimension evidence; full same-track candidate scan found 0/76 ambiguous refs with a same-reporting-track candidate. No safe automatic resolver.
