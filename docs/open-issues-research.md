@@ -980,7 +980,7 @@ most payload bytes are shared but the stream encoding differs.
 
 ## Bounded Race07 refresh sample (2026-12-01, current code)
 
-65-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
+66-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
 Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`; stale `split_artifact_refs_ignored`/hat fields not recorded; NA = not in stale report).
 
 | Track | ur | split_ignored | HAT dry-run | Stale ur | Delta |
@@ -1050,8 +1050,9 @@ Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/ra
 | Valerbanen | 3 | 0 | skip (no ref HAT) | NA | not in stale report (`mantorp_base.dds`,`mantorp_board_time.dds`,`nurburg_d_loudspkr_6.dds`) |
 | Vara | 2 | 4 | skip (no ref HAT) | NA | not in stale report (`_grass.dds`,`_small.dds`) |
 | Zandvoort_2007 | 1 | 0 | skip,skip (no ref HAT) | NA | not in stale report (`zan_grass03.tga`) |
+| Zolder09 | 6 | 0 | skip (no ref HAT) | NA | not in stale report (ur includes `a.dds`,`b.dds`,`cone.dds`,`d.dds`,`e.dds`) |
 
-Sample only; not a whole-game refresh. Full stale whole-game on-disk unresolved/HAT impact remains unmeasured.
+Sample only; not a whole-game refresh. Full stale whole-game on-disk unresolved/HAT impact remains unmeasured. Zolder09 is last track directory in Race07Complete Locations (shared/specialfx/marker files excluded).
 
 ## CUBE MTS 4.20 corpus characterization (2026-12-01, read-only)
 
