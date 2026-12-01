@@ -352,6 +352,10 @@ trees in `Race07Complete/GameData/Locations/<track>`:
   unbounded split occurrences (e.g. `STRUCTURE_*_N.DDS`) but also a bounded
   occurrence in `PIT_BUILDING.gmt` (`_STRUCTURE_01_EXTRA _N.DDS`), so the
   collector correctly retains it as a real ref; it remains genuinely unresolved.
+- **Additional fresh sample (2026-11-30, tmp, current code):** Vara 6→2
+  (removed `_10.dds, arlan_02.dds, hoken_01.dds, kglass.dds`; persisted
+  `_grass.dds, _small.dds`; `split_artifact_refs_ignored=4`), Zolder09 6→6
+  (0 ignored), Monza_2007 2→2 (0 ignored).
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
