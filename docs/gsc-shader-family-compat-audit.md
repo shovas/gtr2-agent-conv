@@ -81,6 +81,21 @@ stage signatures observed in gsc_whole:
 
 Evidence confirms they are real material-stage tokens in converted output; gfx-def absence is expected for engine/stage tokens.
 
+## Small-count unresolved shader stage signatures (2026-12-01)
+
+Read-only staged `gsc_whole/Locations` scan; gfx.gtr ShaderName def and stock
+GTR2 GMT presence checked.
+
+| Shader | Matches | In gfx defs | In stock GTR2 GMT | Stage signature(s) |
+|---|---:|:---:|:---:|---|
+| `L2SPECULART0XT1` | 7 | no | yes | `L0DIFFUSET0(1,0), L1DIFFUSET0(2,0), L2SPECULART0XT1(0,0), empty(0,2tex)` |
+| `L2BUMPSPECMAPT0MULT1CUSTOM` | 5 | no | no | `L0DIFFUSET0(1,0), L1DIFFUSET0(2,0), L2BUMPSPECMAPT0MULT1CUSTOM(0,0), empty(0,2tex)` |
+| `L2BUMPSPECMAPT0CUSTOM` | 1 | no | no | `L0DIFFUSET0(1,0), L1DIFFUSET0(2,0), L2BUMPSPECMAPT0CUSTOM(0,0), empty(0,2tex)` |
+| `L0SCREENT0` | 1 | no | no | `L0DIFFUSET0XT1(2,0), L1DIFFUSET0XT1(4,0), L0SCREENT0(0,0), empty(0,2tex)` |
+
+All are real material shader strings in converted GMTs; no safe GTR2-compatible
+remap/synthesis without def/semantic evidence.
+
 ## Conclusion
 
 No local shader definition evidence for the 8 requested names in scanned archives
