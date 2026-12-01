@@ -33,6 +33,9 @@ sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
   `../GTLSteam/`, `../Race07Complete/` are primary sources.
 - `../legacy/` and `../old-tmp-files/` are prior-attempt scratch (dead paths,
   missing imports): reference only; do not copy outputs back into git.
+- TMPDIR (`$HOME/tmp`, prefer `$HOME/tmp/opencode`) is disposable scratch with a
+  24h grace period before cleanup of our unneeded files; keep long-term artifacts
+  in named `../` folders, not TMPDIR. See `docs/tmpdir-policy.md`.
 
 ## Documentation
 Maintain accurate, concise, user-oriented Markdown; document verified reality
