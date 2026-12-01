@@ -1,5 +1,6 @@
 """Quick checks for the corpus-backed runtime-safety validator."""
 import sys
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,7 +13,7 @@ import validate_runtime_safety as vrs  # noqa: E402
 
 class RuntimeSafetyTest(unittest.TestCase):
     def test_detects_corpus_backed_errors(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td)
             loc = root / "Locations" / ("A" * 33)
             loc.mkdir(parents=True)
@@ -29,7 +30,7 @@ class RuntimeSafetyTest(unittest.TestCase):
             self.assertIn("Instance names", joined)
 
     def test_clean_tree_has_no_errors(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td)
             loc = root / "Locations" / "Short"
             loc.mkdir(parents=True)

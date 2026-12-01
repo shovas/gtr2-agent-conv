@@ -1,5 +1,6 @@
 """Real-corpus Race07 -> GTR2 track-tree conversion (normal tier)."""
 import sys
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -18,7 +19,7 @@ class Race07PipelineNormalTest(unittest.TestCase):
         source = SOURCE_ROOT / name
         if not source.is_dir():
             self.skipTest(f"Race07 track {name} not present")
-        outdir = Path(tempfile.mkdtemp(dir="/tmp/opencode")) / name
+        outdir = Path(tempfile.mkdtemp(dir=os.environ.get("TMPDIR", "/tmp"))) / name
         report = pipeline.convert_track(source, outdir)
         self.assertNotIn("error", report, report)
         return outdir, report
@@ -126,7 +127,7 @@ class Race07PipelineNormalTest(unittest.TestCase):
             self.skipTest("Race07 Brno_2007 not present")
         if pipeline._gtr2_hat_corpus() is None:
             self.skipTest("GTR2 HAT corpus not present")
-        outdir = Path(tempfile.mkdtemp(dir="/tmp/opencode")) / "Brno_2007"
+        outdir = Path(tempfile.mkdtemp(dir=os.environ.get("TMPDIR", "/tmp"))) / "Brno_2007"
         outdir.mkdir(parents=True)
         for aiw in source.glob("*.AIW"):
             (outdir / aiw.name).write_bytes(aiw.read_bytes())
@@ -166,7 +167,7 @@ class Race07PipelineNormalTest(unittest.TestCase):
                 aiw = source / aiw_name
                 if not aiw.is_file():
                     self.skipTest(f"Race07 {aiw_name} not present")
-                with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+                with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
                     dst = Path(td) / folder
                     dst.mkdir(parents=True)
                     (dst / aiw.name).write_bytes(aiw.read_bytes())

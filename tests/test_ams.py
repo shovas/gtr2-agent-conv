@@ -54,7 +54,7 @@ class AutomobilistaCorpusTest(unittest.TestCase):
         dec = isi_crypt.decrypt_bytes(member.data, skip=4)
         self.assertEqual(dec[0x1D4:0x1E4], GMT_MAGIC_OLD)
 
-        rfactordec = Path("/tmp/opencode/rfactordec")
+        rfactordec = Path(os.environ.get("TMPDIR","/tmp"))/"opencode"/"rfactordec"
         if rfactordec.exists():
             with tempfile.TemporaryDirectory() as td:
                 td = Path(td)

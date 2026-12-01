@@ -1,3 +1,4 @@
+import os
 """Tests for SCN->TRK text conversion and tree-level pipeline."""
 import sys
 import unittest
@@ -21,9 +22,10 @@ View=mainview
 class TextConvertTest(unittest.TestCase):
     def test_volvo_style_ani_gets_motion_blocks(self):
         import gtl_to_gtr2 as gtl
+        import os
         import tempfile
 
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             src = Path(td) / "src" / "Chayka"
             src.mkdir(parents=True)
             (src / "Chayka.ani").write_bytes(
@@ -40,7 +42,7 @@ class TextConvertTest(unittest.TestCase):
     def test_volvo_style_trk_gets_shared_masfiles(self):
         import tempfile
 
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             src = Path(td) / "src" / "Chayka"
             src.mkdir(parents=True)
             (src / "Chayka.trk").write_bytes(
@@ -205,7 +207,7 @@ class TextConvertTest(unittest.TestCase):
         src = ROOT.parent / "RF1Vanilla/GameData/Locations/Joesville"
         if not src.is_dir():
             self.skipTest("RF1Vanilla sample track not present")
-        report = tc.convert_tree(src, Path("/tmp/unused"), check=True)
+        report = tc.convert_tree(src, Path(os.environ.get("TMPDIR","/tmp"))/"unused", check=True)
         self.assertGreater(report["archives"], 0)
         self.assertGreater(report["scn"], 0)
         self.assertGreater(report["copy"], 0)
@@ -252,7 +254,7 @@ class TextConvertTest(unittest.TestCase):
         import io
         import tempfile
 
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             src = Path(td) / "source.hdv"
             tpl = Path(td) / "template.hdc"
             out = Path(td) / "out.hdc"
@@ -295,7 +297,7 @@ class TextConvertTest(unittest.TestCase):
         self.assertTrue(templates)
         gtr_shared = {p.name.lower() for p in (ROOT.parent / "GTR2Steam/GameData").rglob("*")
                       if p.is_file() and p.suffix.lower() == ".gtr"}
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             out = Path(td) / "converted"
             report = tc.convert_tree(src, out, templates=templates,
                                      shared_archives=shared)

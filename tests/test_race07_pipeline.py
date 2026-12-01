@@ -1,5 +1,6 @@
 """Fast synthetic tests for the Race07 -> GTR2 track-tree pipeline."""
 import sys
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -22,7 +23,7 @@ class Race07PipelineTest(unittest.TestCase):
         template = pipeline._find_gtr2_gmt_template()
         if template is None:
             self.skipTest("GTR2 GMT template corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             src = Path(td) / "source" / "TinyTrack"
             (src / "Models").mkdir(parents=True)
             (src / "Textures").mkdir()
@@ -90,7 +91,7 @@ class Race07PipelineTest(unittest.TestCase):
         if not refs:
             self.skipTest("no image material reference in template")
         ref = refs[0]
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             src = Path(td) / "source" / "TinyEncrypted"
             (src / "Models").mkdir(parents=True)
             (src / "Models" / "mesh.gmt").write_bytes(
@@ -146,7 +147,7 @@ class Race07PipelineTest(unittest.TestCase):
             changed = template.replace(original.encode('latin-1'),
                                        ref.encode('latin-1'))
             self.assertNotEqual(changed, template)
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             src = Path(td) / "source" / "TinyStem"
             (src / "Models").mkdir(parents=True)
             (src / "Textures").mkdir()
@@ -191,7 +192,7 @@ class Race07PipelineTest(unittest.TestCase):
         stock = corpus / "3Brno.hat"
         if not stock.is_file():
             self.skipTest("GTR2 3Brno HAT not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             src = Path(td) / "source" / "TinyTrack"
             (src / "Models").mkdir(parents=True)
             (src / "Textures").mkdir()
@@ -250,7 +251,7 @@ class Race07PipelineTest(unittest.TestCase):
         other = corpus / "3Monza.hat"
         if not other.is_file():
             self.skipTest("GTR2 Monza HAT not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             dst = Path(td) / "Locations" / "Brno_2007"
             dst.mkdir(parents=True)
             for aiw in source.glob("*.AIW"):
@@ -270,7 +271,7 @@ class Race07PipelineTest(unittest.TestCase):
         source = ROOT.parent / "Race07Complete/GameData/Locations/Brno_2007"
         if not source.is_dir():
             self.skipTest("Race07 Brno_2007 not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             dst = Path(td) / "Locations" / "Brno_2007"
             dst.mkdir(parents=True)
             for aiw in source.glob("*.AIW"):
@@ -297,7 +298,7 @@ class Race07PipelineTest(unittest.TestCase):
         orig = pipeline._generate_hats
         pipeline._generate_hats = fake_generate
         try:
-            with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
                 src = Path(td) / "src"
                 src.mkdir()
                 dst = Path(td) / "dst"

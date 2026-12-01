@@ -1,6 +1,7 @@
 """Smoke test: every documented CLI entrypoint imports and responds to --help."""
 import subprocess
 import sys
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -31,7 +32,7 @@ class CliSmokeTest(unittest.TestCase):
         source = ROOT.parent / "RF1Vanilla/GameData/Locations/Joesville"
         if not source.is_dir():
             self.skipTest("RF1Vanilla Joesville not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             check_target = Path(td) / "check"
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
@@ -62,7 +63,7 @@ class CliSmokeTest(unittest.TestCase):
                          if p.is_file()), None)
         if template is None:
             self.skipTest("GTR2 GMT template not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 self.assertEqual(bc.main(
@@ -108,7 +109,7 @@ class CliSmokeTest(unittest.TestCase):
         sys.path.insert(0, str(ROOT))
         import conversion_status
 
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             (Path(td) / "manifest.json").write_text(json.dumps({
                 "track:A": {"ok": True, "version": "abc123",
                             "coverage": {"meshes": 10, "unresolved": 1}},

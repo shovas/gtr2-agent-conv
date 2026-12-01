@@ -3,6 +3,7 @@ import hashlib
 import json
 import multiprocessing
 import sys
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -25,7 +26,7 @@ class WholeGameTest(unittest.TestCase):
         self.assertGreaterEqual(len(items), 100)
         kinds = {item["kind"] for item in items}
         self.assertEqual(kinds, {"track", "car"})
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             summary = driver.convert_game(GAME_DATA, Path(td) / "out",
                                           dry_run=True, limit=3)
             self.assertEqual(summary["items"], 3)
@@ -34,7 +35,7 @@ class WholeGameTest(unittest.TestCase):
     def test_incremental_car_conversion(self):
         if not GAME_DATA.is_dir():
             self.skipTest("Race07 corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             out = Path(td) / "out"
             summary = driver.convert_game(GAME_DATA, out, kinds=("car",), limit=1)
             self.assertEqual(summary["converted"], 1)
@@ -55,7 +56,7 @@ class WholeGameTest(unittest.TestCase):
             self.assertIn("coverage", entry)
 
     def test_source_stamp_is_path_sensitive(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             first = Path(td) / "a"
             second = Path(td) / "b"
             for folder, name in ((first, "alpha.txt"), (second, "beta.txt")):
@@ -69,7 +70,7 @@ class WholeGameTest(unittest.TestCase):
             self.assertNotEqual(before, driver._source_stamp(first))
 
     def test_context_version_tracks_code_assets_and_templates(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             source = Path(td) / "GameData"
             target = Path(td) / "GTR2Steam" / "GameData"
             (source / "Locations" / "Track").mkdir(parents=True)
@@ -128,7 +129,7 @@ class ParallelDriverTest(unittest.TestCase):
         def fake_valid(out):
             return {"ok": True, "gmt_count": 1}
 
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "GameData"
             for name in ("Alpha", "Beta", "Gamma"):
                 folder = root / "Teams" / name
@@ -191,7 +192,7 @@ class ParallelDriverTest(unittest.TestCase):
         def fake_valid(out):
             return {"ok": True, "gmt_count": 1}
 
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "GameData"
             folder = root / "Teams" / "Alpha"
             folder.mkdir(parents=True)
@@ -217,7 +218,7 @@ class ParallelDriverTest(unittest.TestCase):
 
     def test_convert_one_reuses_inherited_indexes(self):
         # A forked worker must not rebuild the parent's multi-GB archive index.
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "GameData"
             folder = root / "Teams" / "Alpha"
             folder.mkdir(parents=True)
@@ -246,7 +247,7 @@ class ParallelDriverTest(unittest.TestCase):
 
     def test_convert_one_threads_hat_options(self):
         """Whole-game tracks pass opt-in HAT settings to the track converter."""
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "GameData"
             folder = root / "Locations" / "Alpha"
             folder.mkdir(parents=True)
@@ -305,7 +306,7 @@ class ParallelDriverTest(unittest.TestCase):
             return {str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in out.rglob("*") if p.is_file()}
 
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             base = Path(td)
             root = base / "GameData"
             for name in ("Alpha", "Beta"):
@@ -356,7 +357,7 @@ class ParallelDriverTest(unittest.TestCase):
                      "path": str(Path(dst).parent / "HAT_Dedicated" / "A.hat"),
                      "validation": []}]
 
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             base = Path(td)
             root = base / "GameData"
             loc = root / "Locations" / "A"

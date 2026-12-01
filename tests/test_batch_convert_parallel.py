@@ -1,6 +1,7 @@
 """Serial vs bounded-parallel equivalence for batch_convert.py (normal tier)."""
 import hashlib
 import sys
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -35,7 +36,7 @@ class BatchParallelTest(unittest.TestCase):
         missing = Path("/nonexistent")
         roots = {"vrl": vrl_root, "gtr1": missing, "gsc": missing,
                  "racegmt": missing, "mts": missing}
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             outputs = []
             reports = []
             for jobs, folder in ((1, "serial"), (2, "parallel")):

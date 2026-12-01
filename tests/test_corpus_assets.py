@@ -1,5 +1,6 @@
 """Tests for the content-addressed corpus asset index."""
 import sys
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,7 +13,7 @@ import corpus_assets  # noqa: E402
 
 class AssetIndexTest(unittest.TestCase):
     def test_resolution_confidence_levels(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "corpus"
             (root / "a").mkdir(parents=True)
             (root / "b").mkdir()
@@ -38,7 +39,7 @@ class AssetIndexTest(unittest.TestCase):
 
     def test_archive_member_resolution(self):
         import mas_tool
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "corpus"
             root.mkdir()
             entry = mas_tool.Entry(name="SHARED.dds", offset=0, size=4,
@@ -56,7 +57,7 @@ class AssetIndexTest(unittest.TestCase):
     def test_extension_insensitive_resolution(self):
         """SimBin matches `.tga` refs to `.dds` payloads by stem, never meshes."""
         import mas_tool
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "corpus"
             (root / "images").mkdir(parents=True)
             (root / "meshes").mkdir()
@@ -90,7 +91,7 @@ class AssetIndexTest(unittest.TestCase):
             self.assertEqual(dup.resolve_stem("MULTI.bmp").status, "ambiguous")
 
     def test_hash_cache_survives_reindex(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "corpus"
             root.mkdir()
             (root / "A.dds").write_bytes(b"payload")

@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import sys
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,7 +16,7 @@ import rf1_whole_game as driver  # noqa: E402
 
 class Rf1WholeGameTest(unittest.TestCase):
     def test_discovery_and_stamp(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "Locations"
             first = root / "One" / "Variant"
             first.mkdir(parents=True)
@@ -28,7 +29,7 @@ class Rf1WholeGameTest(unittest.TestCase):
             self.assertNotEqual(driver._source_stamp(first), stamp_a)
 
     def test_shared_archives_include_sibling_folders(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "Locations"
             root.mkdir(parents=True)
             (root / "commonmaps.mas").write_bytes(b"x")
@@ -51,7 +52,7 @@ class Rf1WholeGameTest(unittest.TestCase):
         source = ROOT.parent / "RF1Vanilla" / "GameData"
         if not (Path(source) / "Locations" / "Joesville").is_dir():
             self.skipTest("RF1Vanilla corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             target = Path(td) / "out"
             first = io.StringIO()
             with contextlib.redirect_stdout(first):

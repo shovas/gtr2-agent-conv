@@ -1,3 +1,4 @@
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -24,12 +25,12 @@ class IsiCryptTest(unittest.TestCase):
     def test_matches_rfactordec_if_present(self):
         rfactordec = ROOT.parent / "rfactortools" / "rfactordec.c"
         # only run if we have the compiled binary we used earlier
-        bin_path = Path("/tmp/opencode/rfactordec")
+        bin_path = Path(os.environ.get("TMPDIR","/tmp"))/"opencode"/"rfactordec"
         if not bin_path.exists() or not rfactordec.exists():
             self.skipTest("rfactordec binary not present")
         raw = b"GMT" + bytes(range(256)) * 8
         enc = isi_crypt.encrypt_bytes(raw, skip=4, sign=0x4b1dca9f960524e8, key=0x0102030405060708)
-        tmp = Path("/tmp/opencode")
+        tmp = Path(os.environ.get("TMPDIR","/tmp"))/"opencode"
         (tmp / "py_enc.gmt").write_bytes(enc)
         import subprocess
         r = subprocess.run([str(bin_path), "-o", "-y", str(tmp / "py_enc.gmt"), str(tmp / "dec_ref.gmt")], capture_output=True, text=True)

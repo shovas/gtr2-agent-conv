@@ -1,5 +1,6 @@
 """Tests for independent vehicle-physics sanity checks."""
 import sys
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,7 +13,7 @@ import vehicle_physics_checks as checks  # noqa: E402
 
 class VehiclePhysicsTest(unittest.TestCase):
     def test_synthetic_derivations(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "car"
             root.mkdir()
             (root / "car.eng").write_text(
@@ -42,7 +43,7 @@ class VehiclePhysicsTest(unittest.TestCase):
             self.assertLess(values["power_vs_declared_error"], 0.01)
 
     def test_selectable_gear_pool_indices(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "car"
             root.mkdir()
             (root / "car.eng").write_text(
@@ -82,7 +83,7 @@ class VehiclePhysicsTest(unittest.TestCase):
         if not source.is_dir():
             self.skipTest("Race07 car corpus not present")
         import race07_vehicle_to_gtr2 as pipeline
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             converted = Path(td) / "Amazon"
             pipeline.convert_car(source, converted)
             result = checks.analyze(converted)

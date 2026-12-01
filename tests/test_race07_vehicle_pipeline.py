@@ -1,5 +1,6 @@
 """Fast synthetic tests for the Race07 -> GTR2 vehicle-tree pipeline."""
 import sys
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,7 +18,7 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         gmt_template = _find_gtr2_gmt_template()
         if gmt_template is None:
             self.skipTest("GTR2 GMT template corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             src = Path(td) / "source" / "TinyCar"
             (src / "52").mkdir(parents=True)
             (src / "body.gmt").write_bytes(gmt_template)
@@ -57,7 +58,7 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         template = _find_gtr2_gmt_template()
         if template is None:
             self.skipTest("GTR2 GMT template corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             src = Path(td) / "source" / "TinyCar"
             src.mkdir(parents=True)
             (src / "body.gmt").write_bytes(template)
@@ -78,7 +79,7 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         template = _find_gtr2_gmt_template()
         if template is None:
             self.skipTest("GTR2 GMT template corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             src = Path(td) / "source" / "TinyCar"
             src.mkdir(parents=True)
             (src / "body.gmt").write_bytes(template)
@@ -101,7 +102,7 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         template = _find_gtr2_gmt_template()
         if template is None:
             self.skipTest("GTR2 GMT template corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             src = Path(td) / "source" / "TinyCar"
             src.mkdir(parents=True)
             for n in (1, 2):
@@ -121,7 +122,7 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         template = _find_gtr2_gmt_template()
         if template is None:
             self.skipTest("GTR2 GMT template corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "Teams"
             src = root / "VariantCar"
             src.mkdir(parents=True)
@@ -147,7 +148,7 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         template = _find_gtr2_gmt_template()
         if template is None:
             self.skipTest("GTR2 GMT template corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "Teams"
             src = root / "VariantCar"
             src.mkdir(parents=True)
@@ -175,7 +176,7 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         template = _find_gtr2_gmt_template()
         if template is None:
             self.skipTest("GTR2 GMT template corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "Teams"
             src = root / "TinyCar"
             src.mkdir(parents=True)
@@ -203,7 +204,7 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         template = _find_gtr2_gmt_template()
         if template is None:
             self.skipTest("GTR2 GMT template corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "Teams"
             src = root / "TinyCar"
             src.mkdir(parents=True)
@@ -229,7 +230,7 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         src = ROOT.parent / "Race07Complete" / "GameData" / "Teams" / "Amazon"
         if not src.is_dir():
             self.skipTest("Race07 car corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             dst = Path(td) / "Amazon"
             pipeline.convert_car(src, dst)
             values = gtl.gdb_key_values((dst / "52" / "00052_Amazon.car").read_bytes())

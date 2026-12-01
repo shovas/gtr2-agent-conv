@@ -1,6 +1,7 @@
 """Tests for the GTL -> GTR2 container/.trk conversion building block."""
 import glob
 import sys
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -28,7 +29,7 @@ class GtlToGtr2Test(unittest.TestCase):
         source = ROOT.parent / "GTLSteam/GameData/Locations/Anderstorp"
         if not source.is_dir():
             self.skipTest("GTL corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             out = Path(td) / "converted"
             g.convert_tree(source, out)
             before = stt.validate_ani_assets(source)
@@ -480,7 +481,7 @@ class GtlToGtr2Test(unittest.TestCase):
         src = ROOT.parent / "GTLSteam/UserData/LOG"
         if not src.is_dir() or not list(src.rglob("*.hat")):
             self.skipTest("GTL HAT corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             out = Path(td) / "out"
             report = g.convert_tree(src, out, include_others=True)
             self.assertGreaterEqual(report.get("hat_skipped", 0), 1)
@@ -644,7 +645,7 @@ class GtlToGtr2Test(unittest.TestCase):
         src = ROOT.parent / "GTLSteam/GameData/Locations/Dijon"
         if not src.is_dir():
             self.skipTest("GTL Dijon corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             report = g.convert_tree(src, Path(td), include_others=False)
             self.assertGreaterEqual(report.get("shaders_remapped", 0), 1)
             for archive in Path(td).glob("*.gtr"):

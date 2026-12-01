@@ -1,5 +1,6 @@
 """Tests for the safe read-only-game sandbox builder."""
 import sys
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,7 +13,7 @@ import runtime_sandbox as rs  # noqa: E402
 
 class RuntimeSandboxTest(unittest.TestCase):
     def test_substituted_paths_are_real_and_stock_untouched(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             base = Path(td)
             game = base / "game"
             (game / "GameData/Locations/Hockenheim").mkdir(parents=True)
@@ -48,7 +49,7 @@ class RuntimeSandboxTest(unittest.TestCase):
 
     def test_session_result_parsing_and_acceptance(self):
         """Session result files reveal which track the engine actually used."""
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             results_dir = Path(td) / "Results"
             results_dir.mkdir()
             payload = (
@@ -85,7 +86,7 @@ class RuntimeSandboxTest(unittest.TestCase):
 
         import conversion_status
 
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             result = Path(td) / "A_Practice1.txt"
             result.write_bytes(
                 b"//[[gMa1.000f]]\r\n[Race]\r\n"
@@ -103,7 +104,7 @@ class RuntimeSandboxTest(unittest.TestCase):
             self.assertIn("Accepted: no", out.getvalue())
 
     def test_ini_settings_override(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             path = Path(td) / "DedicatedServer.ini"
             rs.write_ini(path, {"RaceName": '"Override"'})
             text = path.read_text("ascii")

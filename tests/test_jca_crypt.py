@@ -52,7 +52,7 @@ class JcaCryptTest(unittest.TestCase):
                 self.assertEqual(gmt_format.write_gmt(g), dec)
 
     def test_matches_wtcced_if_present(self):
-        tool = Path("/tmp/opencode/wtcced")
+        tool = Path(os.environ.get("TMPDIR","/tmp"))/"opencode"/"wtcced"
         src = R07 / "GameData/Locations/Macau_2007/MODELS/CONE01.GMT"
         if not tool.exists() or not src.exists():
             self.skipTest("wtcced binary or sample not present")

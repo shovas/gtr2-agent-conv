@@ -1404,7 +1404,7 @@ class CorpusDeep2Test(unittest.TestCase):
                 / "Joesville")
         if not root.is_dir():
             self.skipTest("RF1Vanilla Joesville track not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             check_target = Path(td) / "check"
             result = subprocess.run(
                 [sys.executable, str(ROOT / "rf1_to_gtr2.py"),
@@ -7081,7 +7081,7 @@ class CorpusDeep2Test(unittest.TestCase):
             e.name.lower() for e in mas_tool.read_archive(str(shared_path))[1])
         checked = 0
         for track in sorted(p for p in base.iterdir() if p.is_dir())[:4]:
-            with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
                 out = Path(td) / "out"
                 tc.convert_tree(track, out, templates=templates,
                                 shared_archives=(shared_path,))
@@ -7129,7 +7129,7 @@ class CorpusDeep2Test(unittest.TestCase):
                         if p.is_file() and p.suffix.lower() == ".gtr"}
         checked = 0
         for track in sorted(p for p in base.iterdir() if p.is_dir()):
-            with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+            with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
                 out = Path(td) / "out"
                 tc.convert_tree(track, out, templates=templates,
                                 shared_archives=shared)
@@ -7174,7 +7174,7 @@ class CorpusDeep2Test(unittest.TestCase):
         if not src.is_dir():
             self.skipTest("Anderstorp GTL track not present")
         script = ROOT / "gtl_to_gtr2.py"
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             check_out = Path(td) / "check"
             result = subprocess.run(
                 [sys.executable, str(script), str(src), str(check_out),
@@ -7252,7 +7252,7 @@ class CorpusDeep2Test(unittest.TestCase):
                   / "3Brno.hat")
         if not sample.is_file():
             self.skipTest("GTR2 HAT corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "GameData" / "Locations" / "HAT_Dedicated"
             root.mkdir(parents=True)
             payload = bytearray(gz.decompress(str(sample)))
@@ -7275,7 +7275,7 @@ class CorpusDeep2Test(unittest.TestCase):
         src = ROOT.parent / "GTLSteam/GameData/Locations/Anderstorp"
         if not src.is_dir():
             self.skipTest("Anderstorp GTL track not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             tree = Path(td) / "GameData"
             gtl.convert_tree(src, tree, include_others=False)
             result = subprocess.run(
@@ -9910,7 +9910,7 @@ class CorpusDeep2Test(unittest.TestCase):
         if not exe.is_file():
             self.skipTest("StockCarExtreme GSC.exe not present")
         container = gsc.read_container(exe)
-        results = gsc.extract_all(container, "/tmp/opencode/sce_full_extract")
+        results = gsc.extract_all(container, os.path.join(os.environ.get("TMPDIR","/tmp"), "opencode", "sce_full_extract"))
         self.assertEqual(sum(1 for _, flag in results if flag), 207)
         self.assertEqual(len(results), 218)
 

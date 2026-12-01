@@ -1,3 +1,4 @@
+import os
 """Tests for the deterministic Quick/Normal/Full test-mode selection."""
 import sys
 import tempfile
@@ -80,7 +81,7 @@ class TestModesTest(unittest.TestCase):
     def test_duration_cache_uses_ema(self):
         from unittest import mock
 
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             path = Path(td) / "durations.json"
             with mock.patch.object(run_tests, "_TIMING_CACHE", path):
                 run_tests._save_durations({"a": 10.0, "b": 2.0})

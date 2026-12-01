@@ -85,7 +85,7 @@ class Race07Test(unittest.TestCase):
     def test_jca_decryption_with_external_wtcced_if_present(self):
         # Optional verification: wtcced (GPLv2, Luigi Auriemma) decrypts these
         # files to standard GTR2-layout GMTs. Not vendored in this repo.
-        tool = Path("/tmp/opencode/wtcced")
+        tool = Path(os.environ.get("TMPDIR","/tmp"))/"opencode"/"wtcced"
         src = R07 / "GameData/Locations/Macau_2007/MODELS/CONE01.GMT"
         if not tool.exists() or not src.exists():
             self.skipTest("wtcced binary or sample not present")

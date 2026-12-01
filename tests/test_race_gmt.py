@@ -171,6 +171,7 @@ class RaceGmtTest(unittest.TestCase):
     def test_racegmt_converts_to_gtr2_gmt(self):
         """A decoded RaceGMT mesh builds a parseable GTR2 GMT."""
         import subprocess
+        import os
         import tempfile
         import gmt_format as gf
         import mas_tool
@@ -186,7 +187,7 @@ class RaceGmtTest(unittest.TestCase):
                          if e.name.lower().endswith(".gmt") and e.data), None)
         if template is None:
             self.skipTest("no GTR2 GMT template")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             tpl = Path(td) / "template.gmt"
             tpl.write_bytes(template)
             out = Path(td) / "out.gmt"
@@ -217,7 +218,7 @@ class RaceGmtTest(unittest.TestCase):
                          if e.name.lower().endswith(".gmt") and e.data), None)
         if template is None:
             self.skipTest("no GTR2 GMT template")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "src"
             (root / "a/b").mkdir(parents=True)
             (root / "a/b/MESH.GMT").write_bytes(source.read_bytes())

@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import sys
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,7 +16,7 @@ import gtl_whole_game as driver  # noqa: E402
 
 class GtlWholeGameTest(unittest.TestCase):
     def test_discovery_excludes_shared(self):
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "Locations"
             (root / "Track").mkdir(parents=True)
             (root / "Track" / "a.trk").write_bytes(b"x")
@@ -33,7 +34,7 @@ class GtlWholeGameTest(unittest.TestCase):
         source = ROOT.parent / "GTLSteam" / "GameData"
         if not (Path(source) / "Locations" / "Anderstorp").is_dir():
             self.skipTest("GTLSteam corpus not present")
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             target = Path(td) / "out"
             first = io.StringIO()
             with contextlib.redirect_stdout(first):
