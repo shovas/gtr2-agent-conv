@@ -150,7 +150,7 @@
 
 - 2026-12-01: GSC stage-signature evidence for `L1USEVERTEXONLY`/`L2USEVERTEXPIXEL` (staged gsc_whole scan): 421/144 matches with common TREESHADER/vertex-pixel stage combinations; both present in stock GTR2 GMT materials (engine/stage tokens, not gfx ShaderName defs).
 
-- 2026-12-01: Bounded rF1-lineage whole-game refresh measurements (`rf1_whole_game.py`, TMPDIR): Lexus IS-F Track Time 3 items, Volvo The Game 1 item; 0 errors, 0 unresolved/split-artifact refs. Volvo matches volvo_whole_proto keep. Not in-game validated.
+- 2026-12-01: Bounded rF1-lineage whole-game refresh measurements (`rf1_whole_game.py`, TMPDIR): Lexus IS-F Track Time 3, Superleague Formula 2009 6, Volvo The Game 1; 0 errors, 0 unresolved/split-artifact refs. Volvo matches volvo_whole_proto keep. Not in-game validated.
 
 - 2026-12-01: Full GSC whole-game refresh measurement (`rf1_whole_game.py` on GameStockCar, TMPDIR, locations-only): 10 items, 0 errors, 0 unresolved/split-artifact refs, same as stale keep (10, 0). No regressions. Not in-game validated.
 

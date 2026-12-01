@@ -1133,6 +1133,7 @@ Full `rf1_whole_game.py` location conversions into TMPDIR (locations-only driver
 | Family | Items | Errors | Unresolved inst/dist | Split ignored | Stale keep | Delta |
 |---|---:|---:|---:|---:|---|---|
 | Lexus IS-F Track Time | 3 | 0 | 0/0 | 0 | none | n/a |
+| Superleague Formula 2009 | 6 | 0 | 0/0 | 0 | none | n/a |
 | Volvo The Game | 1 | 0 | 0/0 | 0 | volvo_whole_proto (1,0,0) | same |
 
 No regressions. Not in-game validated; TMPDIR outputs disposable.
