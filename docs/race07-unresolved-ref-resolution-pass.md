@@ -72,8 +72,8 @@ first, then stem with image extensions:
 
 | Class | Refs | Notes |
 |---:|---:|---|
-| missing | 48 | no exact/stem image candidate in searched corpora |
-| ambiguous_exact | 57 | multiple distinct exact-name payload hashes |
+| missing | 43 | no exact/stem image candidate in searched corpora or GTR2/GTL/RF1 archives |
+| ambiguous_exact | 62 | multiple distinct exact-name payload hashes (includes 5 found in GTR2 archives) |
 | ambiguous_stem | 14 | no exact-name match; multiple distinct stem hashes |
 | unique_exact / unique_stem | 0 | no safe automatic resolver candidate |
 
@@ -82,6 +82,12 @@ This confirms the top-30 result extends to the regenerated genuine set:
 split-artifact refs are unbounded-only in converted GMTs and are excluded from
 this resolver check. Track/material-context evidence or external packs remain
 required for any safe resolution.
+
+*Update 2026-12-01:* in-archive scan of GTR2/GTL/RF1 GameData MAS/GTR/GTL
+archives (1,195 archives, 0 errors) found 5 of the prior loose-walk-missing refs
+in GTR2 archives (`barfence2.dds`, `image5.dds`, `sandedge1.dds`,
+`skid_brake7.dds`, `weed_02b.dds`), all with multiple distinct SHA256s; they are
+reclassified as `ambiguous_exact`, not resolvable.
 
 ## Conclusion
 

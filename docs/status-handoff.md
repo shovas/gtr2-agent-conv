@@ -305,8 +305,9 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
    GMT scans (validated 158 distinct / 211 instances): 119 genuine-or-mixed refs
    (169 bounded instances), 39 pure split-artifact refs (40 instances), 2 mixed
    (`2.dds`, `d.dds`). Basename/stem SHA256-deduped classification of the 119
-   genuine-or-mixed refs: 48 missing, 57 ambiguous exact, 14 ambiguous stem, 0
-   uniquely resolvable. Context file: `docs/race07-unresolved-ref-context.json`.
+   genuine-or-mixed refs (after GTR2/GTL/RF1 in-archive scan, 1,195 archives):
+   43 missing, 62 ambiguous exact, 14 ambiguous stem, 0 uniquely resolvable.
+   Context file: `docs/race07-unresolved-ref-context.json`.
 6. Reuse the parent-owned / fork-inherited pool pattern in `batch_convert.py`
    or corpus-wide validators with the same jobs cap.
 7. Metamorphic HAT tests: perturb AIW heights/positions, assert midpoint
