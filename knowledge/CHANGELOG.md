@@ -150,6 +150,8 @@
 
 - 2026-12-01: GSC stage-signature evidence for `L1USEVERTEXONLY`/`L2USEVERTEXPIXEL` (staged gsc_whole scan): 421/144 matches with common TREESHADER/vertex-pixel stage combinations; both present in stock GTR2 GMT materials (engine/stage tokens, not gfx ShaderName defs).
 
+- 2026-12-01: Bounded Race07 25-track refresh sample: added Gothenburg_10/Hill/Hockenheim/Imola_2007/Imola_2008 (5 not in stale keep report). Observed ur/split: 0/0,1/0,16/2,19/7,5/0. Cumulative 20-track deltas unchanged. Sample only.
+
 - 2026-12-01: Bounded Race07 20-track refresh sample (current code, hat dry-run) vs stale keep report: 16 unchanged; 4 stale unresolved became split-artifact-ignored (Chayka `01.dds`, CrownePlazaRaceway `ll04.dds`, Estoril_2007 `wall01.dds`, Estoril_2008 `avilha_add.dds`). HAT dry-run: 4 generated, 16 skip/no-ref-HAT. Sample only.
 
 - 2026-12-01: Bounded Race07 15-track refresh sample (current code, hat dry-run) vs stale keep report: 13 tracks unchanged; Chayka `01.dds` and CrownePlazaRaceway `ll04.dds` became split-artifact-ignored. HAT dry-run: 4 generated, 11 skip/no-ref-HAT. Sample only.

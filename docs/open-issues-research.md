@@ -980,8 +980,8 @@ most payload bytes are shared but the stream encoding differs.
 
 ## Bounded Race07 refresh sample (2026-12-01, current code)
 
-20-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
-Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`; stale `split_artifact_refs_ignored`/hat fields not recorded).
+25-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
+Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`; stale `split_artifact_refs_ignored`/hat fields not recorded; NA = not in stale report).
 
 | Track | ur | split_ignored | HAT dry-run | Stale ur | Delta |
 |---|---:|---:|---|---:|---|
@@ -1005,6 +1005,11 @@ Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/ra
 | Falkenberg | 0 | 0 | skip (no ref HAT) | 0 | same |
 | Falkenberg_10 | 0 | 0 | skip (no ref HAT) | 0 | same |
 | Gothenburg | 0 | 0 | skip (no ref HAT) | 0 | same |
+| Gothenburg_10 | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
+| Hill | 1 | 0 | skip (no ref HAT) | NA | not in stale report (ur=`cone.dds`) |
+| Hockenheim | 16 | 2 | none | NA | not in stale report |
+| Imola_2007 | 19 | 7 | skip (no ref HAT) | NA | not in stale report |
+| Imola_2008 | 5 | 0 | skip (no ref HAT) | NA | not in stale report (ur includes `_n.dds`,`ambulance.dds`) |
 
 Sample only; not a whole-game refresh. Full stale whole-game on-disk unresolved/HAT impact remains unmeasured.
 
