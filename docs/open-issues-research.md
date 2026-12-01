@@ -3923,3 +3923,10 @@ order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
   hi/lo-as-axis/side mapping (e.g. control 0 extra 112 has notable y L<R count,
   control 1 extras show some y R<L tendency). Negative for simple axis/side flag
   hypothesis; semantics remain unassigned.
+- **HAT branch extra-byte vs record-index ordering (2026-12-01, same scan):**
+  compared left/right subtree record-index min/max/mean by control/extra. Most
+  ranges overlap. Control 0: left-mean < right-mean fraction 0.112-0.254 across
+  extras (right-biased). Control 1: fraction increases monotonically with extra
+  (150->0.372, 165->0.431, 180->0.488, 195->0.553, 210->0.643, 225->0.703), with
+  separated L<R counts rising and R<L falling. Observed correlation only; no
+  causal/decoder claim.

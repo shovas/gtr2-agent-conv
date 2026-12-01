@@ -12,7 +12,10 @@
   hi+lo==15), control 2 has 0 occurrences. Left/right subtree leaf counts,
   depths and balance ratios are similar across values; branch first/second u32
   means/ranges, child record-coordinate extents, and child-bounds separation
-  axes also show no simple hi/lo-as-axis/side mapping. Semantics unassigned.
+  axes show no simple axis/side mapping. Record-index ordering shows an observed
+  correlation for control 1 (left-mean<right-mean fraction rises 0.372->0.703 as
+  extra increases 150->225); control 0 is right-biased (0.112-0.254). Semantics
+  remain unassigned.
 - Leaf triples index spatially adjacent `(x,z)` height samples. Non-index
   fields remain unknown (not plane coefficients).
 - **Strict Delaunay rejected**: only 27–33% of seeded real leaves have an empty
