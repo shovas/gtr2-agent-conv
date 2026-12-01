@@ -980,7 +980,7 @@ most payload bytes are shared but the stream encoding differs.
 
 ## Bounded Race07 refresh sample (2026-12-01, current code)
 
-55-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
+60-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
 Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`; stale `split_artifact_refs_ignored`/hat fields not recorded; NA = not in stale report).
 
 | Track | ur | split_ignored | HAT dry-run | Stale ur | Delta |
@@ -1040,6 +1040,11 @@ Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/ra
 | Puebla | 5 | 0 | skip,skip,skip (no ref HAT) | NA | not in stale report (ur includes `barfence2.dds`) |
 | Puebla_2008 | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
 | Ring_Knutstorp | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
+| Ring_Knutstorp_10 | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
+| Road_America | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
+| Sturup | 1 | 0 | skip (no ref HAT) | NA | not in stale report (`track_asphalt_02.dds`) |
+| Valencia | 1 | 0 | gen | NA | not in stale report (`banner.dds`) |
+| Valencia_2007 | 5 | 6 | gen,gen,gen,gen | NA | not in stale report (ur includes `asphalt_tem.dds`,`border01.dds`) |
 
 Sample only; not a whole-game refresh. Full stale whole-game on-disk unresolved/HAT impact remains unmeasured.
 

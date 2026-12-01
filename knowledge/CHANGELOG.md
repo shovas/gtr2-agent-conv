@@ -150,6 +150,8 @@
 
 - 2026-12-01: GSC stage-signature evidence for `L1USEVERTEXONLY`/`L2USEVERTEXPIXEL` (staged gsc_whole scan): 421/144 matches with common TREESHADER/vertex-pixel stage combinations; both present in stock GTR2 GMT materials (engine/stage tokens, not gfx ShaderName defs).
 
+- 2026-12-01: Bounded Race07 60-track refresh sample: added Ring_Knutstorp_10/Road_America/Sturup/Valencia/Valencia_2007 (5 not in stale keep report). Observed ur/split: 0/0,0/0,1/0,1/0,5/6; HAT dry-run gen on Valencia/Valencia_2007(4). Sample only.
+
 - 2026-12-01: Bounded Race07 55-track refresh sample: added Porto/Poznan/Puebla/Puebla_2008/Ring_Knutstorp (5 not in stale keep report). Observed ur/split: 3/1,2/0,5/0,0/0,0/0. Sample only.
 
 - 2026-12-01: Bounded Race07 50-track refresh sample: added Oschersleben_2008/Oschersleben_2010/Pau/Pau_2008/Portimao09 (5 not in stale keep report). Observed ur/split: 0/0,0/0,1/0,0/0,0/0; HAT dry-run gen on Oschersleben_2008/2010. Sample only.
