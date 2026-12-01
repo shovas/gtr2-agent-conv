@@ -1084,6 +1084,20 @@ Full `race07_whole_game.py --kind car --jobs 4` into TMPDIR (`$HOME/tmp/opencode
 
 No unresolved/split-artifact regressions. Not in-game validated; TMPDIR output disposable.
 
+### Full GTL whole-game refresh measurement (2026-12-01, current code)
+
+Full `gtl_whole_game.py .../GTLSteam/GameData $HOME/tmp/opencode/gtl_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../tmpdir-cleanup-keeps-20261201/gtl_whole/gtl-conversion-report.json`, 11 items).
+
+| Metric | Stale | Fresh | Delta |
+|---|---:|---:|---:|
+| Location items | 11 | 11 | same |
+| Unresolved ref instances | 0 | 0 | same |
+| Split-artifact refs ignored | 0 | 0 | same |
+| Errors | 0 | 0 | same |
+| Duration | n/a | 48.6s | - |
+
+No regressions. Not in-game validated; TMPDIR output disposable.
+
 ## CUBE MTS 4.20 corpus characterization (2026-12-01, read-only)
 
 Scanned all 68 `.mts/.MTS` files under the corpus base (all NascarSimRacing):

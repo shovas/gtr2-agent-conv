@@ -150,6 +150,8 @@
 
 - 2026-12-01: GSC stage-signature evidence for `L1USEVERTEXONLY`/`L2USEVERTEXPIXEL` (staged gsc_whole scan): 421/144 matches with common TREESHADER/vertex-pixel stage combinations; both present in stock GTR2 GMT materials (engine/stage tokens, not gfx ShaderName defs).
 
+- 2026-12-01: Full GTL whole-game refresh measurement (`gtl_whole_game.py`, TMPDIR, locations-only): 11 items, 0 errors, 0 unresolved/split-artifact refs, same as stale keep (11, 0). No regressions. Not in-game validated.
+
 - 2026-12-01: Full Race07 car-only whole-game refresh measurement (`race07_whole_game.py --kind car --jobs 4`, TMPDIR): 33 cars, 0 errors, 0 unresolved/split-artifact refs, same as stale car-only keep report (33, 0). No regressions. Not in-game validated.
 
 - 2026-12-01: Full Race07 track-only whole-game refresh measurement (`race07_whole_game.py --kind track --jobs 4 --generate-hat`, TMPDIR): 67 tracks, 0 errors; vs stale track-only keep report 176/126 unresolved instances/distinct vs 211/158 (-35/-32), 44 split-artifact refs ignored vs 0 recorded, 0 new distinct unresolved refs. 25 HAT gen / 63 skip. Not in-game validated.
