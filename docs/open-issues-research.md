@@ -556,6 +556,12 @@ UV, hash, linear-combination, projection and executable-constant negatives,
 this closes the "simple scalar geometry proxy" family. Column 4 still needs a
 producer/consumer trace or a structurally different hypothesis.
 
+**2026-12-01 plane/normal negative (read-only, 590 PEOPLE_STAND records, 48 files):**
+tested column 4 against area, 2*area, cross-product normal components (nx,ny,nz),
+`dot(n,p0)`, `dot(n,centroid)`, `-dot(n,p0)`, and unit-normal plane distance.
+No exact matches within 1e-5; MAE ranged 1.39 (area) to 1452.87 (`-dot(n,p0)`).
+Consistent with prior projection/geometry negatives; semantics remain unknown.
+
 Binary checks in `Race_Steam.exe` found no xrefs for the `RaceGMT\0` magic or
 the `0x20004051` / `0x2000403d` submesh constants; `0x04000020` hits are
 generic and not a parser entry point.
