@@ -3896,3 +3896,9 @@ order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
   Imola/Zhuhai variants). This extends the earlier 149,799-leaf/8-value report;
   selector remains a small surface/material domain, 104-byte entry contents
   unidentified.
+- **HAT branch nibble byte (control 0/1/2 extra byte) full-stock scan:** scanned
+  34 GTR2Stock HATs, 1,093,014 branch nodes. 14 distinct extra-byte values total.
+  Control 0 (8 values): 112,7,97,22,37,52,67,82 (low nibbles 0-7, high nibbles
+  0-7). Control 1 (6 values): 225,195,210,150,180,165 (low nibbles 1-6, high
+  nibbles 9-14). Control 2: **0 occurrences** in all 34 files. Strong small-domain
+  structure; semantics still unassigned (not counts/bounds per prior negative).

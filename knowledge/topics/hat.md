@@ -6,7 +6,10 @@
 - Node grammar from GTL.exe `0x451080`/`0x4503c0`: `[u32,u32,i8 control]`;
   -1/-2 → 1/2 leaf nodes; 0/1/2 → extra byte + two recursive children.
   129/129 decodable HATs round-trip byte-exactly; 10 StockCarExtreme LOG HATs
-  use an alternate layout.
+  use an alternate layout. Full 34-file GTR2Stock branch-byte scan (2026-12-01,
+  1,093,014 branch nodes): 14 distinct extra-byte values; control 0 has 8 values
+  (low/high nibbles 0-7), control 1 has 6 (low 1-6, high 9-14), control 2 has 0
+  occurrences. Semantics unassigned.
 - Leaf triples index spatially adjacent `(x,z)` height samples. Non-index
   fields remain unknown (not plane coefficients).
 - **Strict Delaunay rejected**: only 27–33% of seeded real leaves have an empty

@@ -144,6 +144,8 @@
 
 - 2026-11-29: extended `conversion_status.py --whole-game` to read `rf1-manifest.json` and `gtl-manifest.json` in addition to Race07's `manifest.json`, falling back to raw per-item report counters and using a driver-neutral heading; family table now shows 16/16 rF1 and 11/11 GTL locations. Quick-tier tests added; normal tier 337/337.
 
+- 2026-12-01: HAT branch extra-byte full-stock scan (34 GTR2Stock files, 1,093,014 branch nodes): 14 distinct values; control 0 gives 8 values (low/high nibbles 0-7), control 1 gives 6 (low 1-6, high 9-14), control 2 has 0 occurrences. Semantics still unassigned; recorded in `knowledge/topics/hat.md` and `docs/open-issues-research.md`.
+
 - 2026-12-01: small format-audit evidence: Race07 GMT f0 preservation sample 20 GMTs/0 mesh f0 mismatches (sample only); GTR2Stock HAT tail-selector full scan 34 files/1,830,182 leaves gives 10 distinct values (adds 4/5 to prior 8-value report). Updated `knowledge/topics/hat.md` and `docs/open-issues-research.md`.
 
 - 2026-12-01: read-only GSC shader family compatibility audit (`docs/gsc-shader-family-compat-audit.md`): 8 requested absent shader names have 0 local def hits (archives/loose files/converted outputs); closest GTR2 gfx defs differ by shadow/custom/mult/texture-role variants with no safe remap evidence. Validated 14 small-count gsc_whole byte-scan occurrences (L2SPECULART0XT1/L2BUMPSPECMAPT0MULT1CUSTOM/L2BUMPSPECMAPT0CUSTOM/L0SCREENT0) as real null-padded GMT material shader strings present in `GmtMaterial.strings` (`GmtMaterial` has no dedicated `shader` field).
