@@ -3930,3 +3930,9 @@ order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
   (150->0.372, 165->0.431, 180->0.488, 195->0.553, 210->0.643, 225->0.703), with
   separated L<R counts rising and R<L falling. Observed correlation only; no
   causal/decoder claim.
+- **HAT branch extra-byte vs index-range partition point (2026-12-01, same scan):**
+  normalized left/right subtree mean indices within union index range. Control 1:
+  lnorm decreases 0.555->0.420 and rnorm increases 0.456->0.592 as extra
+  150->225 (bnorm ~0.505 stable). Control 0: lnorm 0.585->0.632, rnorm
+  0.422->0.377 as extra 7->112 (bnorm ~0.502-0.503). Observed correlation with
+  partition bias/ordering; semantics remain unassigned.
