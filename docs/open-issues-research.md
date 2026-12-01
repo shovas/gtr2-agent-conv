@@ -362,6 +362,8 @@ trees in `Race07Complete/GameData/Locations/<track>`:
   (0 ignored).
 - **Additional fresh sample (2026-11-30, tmp, current code):** Karlskoga 25→25
   (0 removed/added, 0 ignored). All genuine unresolved refs persisted.
+- **Additional fresh sample (2026-11-30, tmp, current code):** Karlskoga_10 25→25
+  (0 removed/added, 0 ignored). All genuine unresolved refs persisted.
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
