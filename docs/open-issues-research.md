@@ -322,8 +322,11 @@ trees in `Race07Complete/GameData/Locations/<track>`:
 - **Cross-track source-match sample (2026-11-30, tmp, current code):** Hill
   stale/fresh 1/1 (`cone.dds` still unresolved), Sturup 1/1
   (`track_asphalt_02.dds`), Puebla 5/5 (`van_kw.dds`, `van_michelin.dds`,
-  `van_roos.dds` still unresolved; 0 added, 0 ignored). Cross-track source
-  presence alone did not resolve these refs on fresh conversion.
+  `van_roos.dds` still unresolved; 0 added, 0 ignored). Race07-locations hash
+  check shows ambiguity: `cone.dds` 6 files/4 uniq, `track_asphalt_02.dds` 4/4,
+  `van_kw.dds` 6/5, `van_michelin.dds` 6/4, `van_roos.dds` 5/4. Cross-track
+  source presence alone is insufficient; converter correctly refuses ambiguous
+  matches.
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
