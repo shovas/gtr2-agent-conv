@@ -303,6 +303,12 @@ trees in `Race07Complete/GameData/Locations/<track>`:
   Brno, Curitiba (stale unresolved 1 each: `banner.dds`) → fresh unresolved
   identical (`banner.dds`, 0 removed, 0 added). Confirms `banner.dds` is a
   genuine unresolved ref in these tracks, not stale-report drift.
+- **Split-artifact fix effect sample (2026-11-30, tmp, current code):** Mantorp
+  1→0 (`x_01.dds` removed, `split_artifact_refs_ignored=1`), Mantorp_10 1→0
+  (`x_01.dds`, 1), Valencia_2007 9→5 (removed `_s.dds`, `eat_g.dds`,
+  `eral_s.dds`, `indow04.dds`; 0 added; `split_artifact_refs_ignored=6`).
+  Confirms boundary filter removes real split-artifact unresolved refs on
+  fresh conversion.
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
