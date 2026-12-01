@@ -356,6 +356,10 @@ trees in `Race07Complete/GameData/Locations/<track>`:
   (removed `_10.dds, arlan_02.dds, hoken_01.dds, kglass.dds`; persisted
   `_grass.dds, _small.dds`; `split_artifact_refs_ignored=4`), Zolder09 6→6
   (0 ignored), Monza_2007 2→2 (0 ignored).
+- **Additional fresh sample (2026-11-30, tmp, current code):** Porto 3→3
+  (0 removed/added, `split_artifact_refs_ignored=1`), Nurburg 5→2
+  (removed `_asphalt_a_s.dds, d.dds, s.dds`, ignored 5), Curitiba_2007 11→11
+  (0 ignored).
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
