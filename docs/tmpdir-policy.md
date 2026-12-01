@@ -32,7 +32,7 @@ Total ~25.7G, 916 entries under `$HOME/tmp/opencode/`.
 
 | Item | Size | Date | Decision | Rationale |
 |---|---:|---|---|---|
-| `../tmpdir-cleanup-keeps-20261201/` | small | 2026-12-01 | Kept (extracted) | Small report/manifest files extracted from staged whole-game outputs (gsc_whole*, rf1_whole, race07_whole) before staging. |
+| `../tmpdir-cleanup-keeps-20261201/` (parent of project directory, i.e. sibling of `project/`) | small | 2026-12-01 | Kept (extracted) | Small report/manifest files extracted from staged whole-game outputs (gsc_whole*, rf1_whole, race07_whole, gtl_whole, volvo_whole_proto) before staging. |
 | *(no other moves)* | - | - | - | No other TMPDIR artifacts identified as irreplaceable long-term keepers; evidence is in committed repo docs/knowledge. |
 
 If a future artifact must be kept, create `../<descriptive-name>/`, copy only the needed files, document source/path/purpose/date here, and then allow the TMPDIR copy to age out.
@@ -83,7 +83,7 @@ their leisure. **Execution:** old candidates staged on 2026-12-01 into
 ### Execution (2026-12-01)
 
 - **Staging dir:** `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` (created via `mktemp -d -p "$TMPDIR" cleanup-$(date +%Y%m%d)-XXXX.deleteme`).
-- **Keep extraction before staging:** copied small report/manifest files from old whole-game outputs to `../tmpdir-cleanup-keeps-20261201/` (gsc_whole/gsc_whole_proto/gsc_whole_one/rf1_whole reports+manifests; race07_whole conversion-report.json+manifest.json).
+- **Keep extraction before staging:** copied small report/manifest files from old whole-game outputs to `../tmpdir-cleanup-keeps-20261201/` (parent of project directory, sibling of `project/`) — gsc_whole*/rf1_whole/race07_whole reports+manifests initially; gtl_whole/volvo_whole_proto report+manifest pairs added during later staging review.
 - **Staged:** 933 items total moved (old top-level TMPDIR scratch candidates + `$HOME/tmp/opencode/*` items older than 24h grace, including old whole-game dirs, logs, tmp dirs/files, `.chm*`). Move log: `$HOME/tmp/cleanup-20261201-Y3Um.deleteme/MOVED.txt`.
 - **Kept in place (<24h/recent/active):** `$HOME/tmp/opencode/` active workspace; recent audit jsons (`race07_ambig_*.json`, `race07_missing_ref_*.json`, `race07_unresolved_ctx_regen2.json`), `py_enc.gmt`, `dec_ref.gmt`, and `race07_refresh_sample3/`.
 - **No deletions performed.** End user should review `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` and delete at their leisure.
