@@ -366,6 +366,9 @@ trees in `Race07Complete/GameData/Locations/<track>`:
   (0 removed/added, 0 ignored). All genuine unresolved refs persisted.
 - **Additional fresh sample (2026-11-30, tmp, current code):** CrownePlazaRaceway
   18→17 (removed `ll04.dds`, `split_artifact_refs_ignored=1`).
+- **Additional fresh sample (2026-11-30, tmp, current code):** Imola_2007 22→19
+  (removed `6.dds, s_imola_add.dds, s_imolab.dds`, ignored 7), Macau_2007 17→5
+  (removed 12 split-artifact refs including `_surface_asphalt.dds, cau_casino_11.dds, cau_windows_58.dds, dows_14b.dds, l_23s.dds, ore_19.dds, ows_69.dds, s_13b.dds, u_windows_18_d.dds, windows_49.dds, windows_s61.dds, 2.dds`, ignored 12).
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
