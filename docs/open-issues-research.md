@@ -375,11 +375,53 @@ temp output, stale report as baseline). Command output:
 
 Interpretation: 35 stale unresolved refs removed with 0 added; 44 split-artifact
 refs ignored total (9 ignored but not present in stale unresolved list:
-Imola_2007 +4, Nurburg +2, Valencia_2007 +2). These are split-boundary fragments
-ignored by the collector but not listed as unresolved in the stale report
-(accounting for the count difference). This measures the split-boundary fix
-effect on the stale-unresolved track set; it is **not** a whole-game refresh
-on disk and does not change the stale report.
+Imola_2007 +4, Nurburg +2, Valencia_2007 +2; plus Porto had `ignored=1` with
+no unresolved-ref delta). These are split-boundary fragments ignored by the
+collector but not all listed as unresolved in the stale report. This measures
+the split-boundary fix effect on the stale-unresolved track set; it is **not**
+a whole-game refresh on disk and does not change the stale report.
+
+| Track | stale | fresh | removed | added | ignored |
+|---|---:|---:|---:|---:|---:|
+| Brands_Hatch_2007 | 2 | 2 | 0 | 0 | 0 |
+| Brno | 1 | 1 | 0 | 0 | 0 |
+| Brno_2007 | 3 | 3 | 0 | 0 | 0 |
+| Chayka | 1 | 0 | 1 | 0 | 1 |
+| CrownePlazaRaceway | 18 | 17 | 1 | 0 | 1 |
+| Curitiba | 1 | 1 | 0 | 0 | 0 |
+| Curitiba_2007 | 11 | 11 | 0 | 0 | 0 |
+| Estoril_2007 | 3 | 2 | 1 | 0 | 1 |
+| Estoril_2008 | 3 | 2 | 1 | 0 | 1 |
+| Hill | 1 | 1 | 0 | 0 | 0 |
+| Imola_2007 | 22 | 19 | 3 | 0 | 7 |
+| Imola_2008 | 5 | 5 | 0 | 0 | 0 |
+| Istanbul | 6 | 6 | 0 | 0 | 0 |
+| Karlskoga | 25 | 25 | 0 | 0 | 0 |
+| Karlskoga_10 | 25 | 25 | 0 | 0 | 0 |
+| Laguna_Seca | 2 | 2 | 0 | 0 | 0 |
+| Macau_2007 | 17 | 5 | 12 | 0 | 12 |
+| Magny-Cours | 5 | 5 | 0 | 0 | 0 |
+| Mantorp | 1 | 0 | 1 | 0 | 1 |
+| Mantorp_10 | 1 | 0 | 1 | 0 | 1 |
+| Marrakech | 4 | 1 | 3 | 0 | 3 |
+| MidOhio | 2 | 2 | 0 | 0 | 0 |
+| Monza_2007 | 2 | 2 | 0 | 0 | 0 |
+| Nurburg | 5 | 2 | 3 | 0 | 5 |
+| Okayama | 2 | 2 | 0 | 0 | 0 |
+| Okayama_2010 | 2 | 2 | 0 | 0 | 0 |
+| Oschersleben_2007 | 3 | 3 | 0 | 0 | 0 |
+| Pau | 1 | 1 | 0 | 0 | 0 |
+| Porto | 3 | 3 | 0 | 0 | 1 |
+| Poznan | 2 | 2 | 0 | 0 | 0 |
+| Puebla | 5 | 5 | 0 | 0 | 0 |
+| Sturup | 1 | 1 | 0 | 0 | 0 |
+| Valencia | 1 | 1 | 0 | 0 | 0 |
+| Valencia_2007 | 9 | 5 | 4 | 0 | 6 |
+| Valerbanen | 3 | 3 | 0 | 0 | 0 |
+| Vara | 6 | 2 | 4 | 0 | 4 |
+| Zandvoort_2007 | 1 | 1 | 0 | 0 | 0 |
+| Zolder09 | 6 | 6 | 0 | 0 | 0 |
+| **TOTAL** | **211** | **176** | **35** | **0** | **44** |
 - **Additional fresh sample (2026-11-30, tmp, current code):** Karlskoga 25→25
   (0 removed/added, 0 ignored). All genuine unresolved refs persisted.
 - **Additional fresh sample (2026-11-30, tmp, current code):** Karlskoga_10 25→25
