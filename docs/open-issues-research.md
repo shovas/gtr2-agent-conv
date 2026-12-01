@@ -213,6 +213,20 @@ shader GMTs and cut the seeded non-stock count **310 → 256**. Remaining leader
 `L1DIFFUSET0T1XT2T3` (81, mapped target absent from our stock inventory),
 `L2BUMPCMAPADDALPHAREFLECTT0` (29) and `L2CMAPSPECADDT0` (28). Safety: 0 errors.
 
+Archive/loose-file scan (2026-12-01, read-only): searched 4,941
+`.mas/.gtr/.gtl/.gfx` archives under the local `rfactortools2gtr2` tree for
+member-data strings of 9 previously-reported undefined GSC shader names. Only
+`L2BUMPSPECMAPT0MULT1MULT2CUSTOM` matched (102 hits), all in
+`hand_selected/phase4_copa/out/GameData/Locations/Brasilia/BrasiliaMesh.gtr`
+converted GMTs (usage, not shader definition). The other 8 names had 0 hits in
+scanned archives: `L2BUMPSPECMAPT0SHADOW`, `L2BUMPSPECADDMULTT0`,
+`L2SPECULARMAPT0SHADOW`, `L2DIFFUSET0REFLECT`,
+`L2CMAPSPECMAPADDGRAYSCALEREFLECTT0SHADOW`, `L2CMAPADDALPHAREFLECTT0SHADOW`,
+`L2SPECULART0SHADOW`, `L2DDIFDIFMASKMULTBUMPBUMPT0`. A separate loose-file scan
+(4,216 files with `.fx/.fxh/.hlsl/.shader/.txt/.def` extensions across the same
+tree) also found 0 hits for those 8 names. Negative evidence for local
+archive/loose shader-def presence; not proof defs don't exist outside this tree.
+
 Superseded prediction: the earlier 2,038 old-cubemap GMTs were split into
 1,750 "well-formed" and 288 "malformed" by string count; after the raw stage
 inspection all 2,038 proved stage-compatible and were remapped. A source-side
@@ -220,7 +234,7 @@ pre-conversion scan of GameStockCar `.mas` archives found only 24 raw
 occurrences and no parsed materials with that shader, so pre-conversion counts
 are not predictive — check converted output.
 
-## Race07 unresolved-ref artifact audit (2026-11-30)
+## Race07 unresolved-ref artifact audit (2026-11-30, corrected 2026-12-01)
 
 Read-only scan of the stale `~/tmp/opencode/race07_whole/` converted GMTs
 against the 158 distinct unresolved basenames in `conversion-report.json`.
@@ -228,25 +242,34 @@ Classification: a basename is a **split-boundary artifact** when no bounded
 whole-filename occurrence exists in any converted GMT but unbounded mid-token
 occurrences exist (the GMT string extractor split a fixed-size field).
 
-- **28/158 distinct basenames (29/211 instances)** are split-boundary artifacts
-  (0 bounded, only unbounded occurrences). Spot checks: `s.dds` <- `ROAD_S.DDS`,
-  `_10.dds` <- `TREE_10.DDS`, `kglass.dds` <- `TRUCKGLASS.DDS`,
-  `x_01.dds` <- `TREES_FIX_01.DDS`, `arlan_02.dds` <- `DETAIL_ARLAN_02.DDS`.
-- **130/158 distinct basenames (182/211 instances)** have bounded occurrences and
-  remain genuine unresolved refs (missing/ambiguous/corpus-absent).
-- **0/158** not found in converted GMTs.
+**2026-12-01 correction:** regenerated `docs/race07-unresolved-ref-context.json`
+from the current stale report + converted GTR GMT scans, validated against report
+summary (158 distinct / 211 instances, exact match). Per track-report instance,
+refs with no bounded converted-GMT occurrence are classified as split/unbounded-only;
+refs with bounded occurrences are genuine/mixed. Corrected totals:
+
+- **39/158 distinct basenames pure split-artifact (40 instances)** - no bounded
+  converted-GMT occurrence in any reporting track.
+- **119/158 distinct basenames genuine-or-mixed (171 report instances total; 169 bounded + 2 split)** -
+  at least one bounded converted-GMT context. Two refs are mixed:
+  `2.dds` (1 bounded, 1 split) and `d.dds` (1 bounded, 1 split).
+- **0/158** missing from report classification; report distinct/instances match exactly.
+
+The earlier 2026-11-30 28/130 split/genuine split is superseded by this
+validated per-instance regeneration.
 
 The collector fix in `race07_to_gtr2.py` (`_image_ref_is_bounded`) prevents
 these artifacts in future conversions. No whole-game refresh was run, so the
 stale report totals on disk are unchanged; the instance totals above are
 derived from stale report counts using the read-only classification.
 
-Context check (read-only, same converted output): all 130 genuine basenames
-have at least one bounded GMT occurrence with track/material context (0 missing).
-Top by stale-report instance count: `banner.dds` (6, Brno ads), `line_01/02/03.dds`
-(4 each, power lines), `cone.dds` (4), `copy.dds`/`ambulance.dds`/
-`asphalt_tem.dds`/`border01.dds` (3 each). These are genuine missing/ambiguous
-assets, not collector artifacts; basename-only resolution remains ambiguous.
+Context check (read-only, same converted output, corrected 2026-12-01): all
+119 genuine-or-mixed basenames have at least one bounded GMT occurrence with
+track/material context. Top by stale-report instance count: `banner.dds` (6, Brno
+ads), `line_01/02/03.dds` (4 each, power lines), `cone.dds` (4),
+`copy.dds`/`ambulance.dds`/`asphalt_tem.dds`/`border01.dds` (3 each). These are
+genuine missing/ambiguous assets, not collector artifacts; basename-only
+resolution remains ambiguous.
 
 Stock inventory check (read-only, corrected): `L1DIFFUSET0T1XT2T3` occurs in **0**
 GTR2Steam/Race07Complete **GameData** archive members, but it **is defined** in

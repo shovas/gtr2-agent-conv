@@ -301,12 +301,12 @@ Outcome: 1, 2 and 4 completed and verified; 3 effectively resolved by evidence
 4. Run `vehicle_physics_checks.compare(source, converted)` across all 33 cars
    and classify systematic template-key gaps.
 5. Triage the remaining unresolved refs from the stale 211-ref report (158
-   distinct basenames): 28 distinct basenames are split-boundary extraction
-   artifacts (unbounded-only in converted GMTs, fixed in collector; refresh needed
-   to measure global effect), leaving 130 genuine bounded basenames. Prior
-   classification of the 158 found 81 with no corpus candidate, 63 ambiguous by
-   exact name and stem, 14 with only ambiguous stem matches; zero uniquely
-   resolvable by basename alone.
+   distinct basenames). Regenerated 2026-12-01 from stale report + converted GTR
+   GMT scans (validated 158 distinct / 211 instances): 119 genuine-or-mixed refs
+   (169 bounded instances), 39 pure split-artifact refs (40 instances), 2 mixed
+   (`2.dds`, `d.dds`). Basename/stem SHA256-deduped classification of the 119
+   genuine-or-mixed refs: 48 missing, 57 ambiguous exact, 14 ambiguous stem, 0
+   uniquely resolvable. Context file: `docs/race07-unresolved-ref-context.json`.
 6. Reuse the parent-owned / fork-inherited pool pattern in `batch_convert.py`
    or corpus-wide validators with the same jobs cap.
 7. Metamorphic HAT tests: perturb AIW heights/positions, assert midpoint

@@ -56,6 +56,33 @@ these corpora. Refs are either missing or ambiguous (multiple distinct hashes).
   (Gothenburg, Gothenburg_10, Pau, Valerbanen, ...), so stem-only resolution is
   ambiguous.
 
+## Full regenerated genuine-set extension (2026-12-01)
+
+`docs/race07-unresolved-ref-context.json` was regenerated from the current
+stale whole-game report (`~/tmp/opencode/race07_whole/conversion-report.json`)
+and converted GTR GMT scans. Validation: report distinct 158 / instances 211 ==
+regen distinct 158 / instances 211; no missing/extra refs; 2 mixed refs
+(`2.dds`, `d.dds`) have both bounded and unbounded-only track instances.
+
+The same basename/stem SHA256-deduped walk was run over the 119
+genuine-or-mixed refs (refs with at least one bounded converted-GMT context;
+same 4 roots: `GTR2Steam/GameData`, `Race07Complete/GameData`,
+`GTLSteam/GameData`, `RF1Vanilla/GameData`). Classification by exact filename
+first, then stem with image extensions:
+
+| Class | Refs | Notes |
+|---:|---:|---|
+| missing | 48 | no exact/stem image candidate in searched corpora |
+| ambiguous_exact | 57 | multiple distinct exact-name payload hashes |
+| ambiguous_stem | 14 | no exact-name match; multiple distinct stem hashes |
+| unique_exact / unique_stem | 0 | no safe automatic resolver candidate |
+
+This confirms the top-30 result extends to the regenerated genuine set:
+**0/119 refs are uniquely resolvable by basename or stem alone**. The 39 pure
+split-artifact refs are unbounded-only in converted GMTs and are excluded from
+this resolver check. Track/material-context evidence or external packs remain
+required for any safe resolution.
+
 ## Conclusion
 
 Top unresolved refs remain unresolved for evidence-based reasons: missing
