@@ -331,6 +331,9 @@ trees in `Race07Complete/GameData/Locations/<track>`:
   1→1 (`zan_grass03.tga`, 0 ignored), Estoril_2007 3→2 (removed `wall01.dds`,
   `split_artifact_refs_ignored=1`), Magny-Cours 5→5 (0 ignored). Mix of genuine
   unresolved refs and split-artifact removal.
+- **Additional fresh sample (2026-11-30, tmp, current code):** Valerbanen 3→3
+  (0 ignored), Laguna_Seca 2→2 (0 ignored), Pau 1→1 (`mult_generick_temp.dds`,
+  0 ignored). All genuine unresolved refs persisted.
 
 Interpretation: "undefined in gfx.gtr ShaderName defs" is not the same as
 invalid in-game; some are engine tokens/truncations. Names absent from stock
