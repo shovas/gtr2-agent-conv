@@ -980,7 +980,7 @@ most payload bytes are shared but the stream encoding differs.
 
 ## Bounded Race07 refresh sample (2026-12-01, current code)
 
-30-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
+35-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
 Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`; stale `split_artifact_refs_ignored`/hat fields not recorded; NA = not in stale report).
 
 | Track | ur | split_ignored | HAT dry-run | Stale ur | Delta |
@@ -1015,6 +1015,11 @@ Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/ra
 | Macau | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
 | Macau_2007 | 5 | 12 | skip,skip (no ref HAT) | NA | not in stale report |
 | Macau_2008 | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
+| Macau_2010 | 0 | 0 | skip (no ref HAT) | NA | not in stale report |
+| Magny-Cours | 5 | 0 | skip,skip (no ref HAT) | NA | not in stale report (ur includes `weed_02b.dds`) |
+| Mantorp | 0 | 1 | skip (no ref HAT) | NA | not in stale report |
+| Mantorp_10 | 0 | 1 | skip (no ref HAT) | NA | not in stale report |
+| Marrakech | 1 | 3 | skip (no ref HAT) | NA | not in stale report (`top_corner_build_05b_bake.dds`) |
 
 Sample only; not a whole-game refresh. Full stale whole-game on-disk unresolved/HAT impact remains unmeasured.
 
