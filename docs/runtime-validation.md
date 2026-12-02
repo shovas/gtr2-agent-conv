@@ -652,3 +652,42 @@ game data/binaries; reference only):
 Source docs reviewed: external `AGENTS.md`, `DEPENDENCIES.md`, `CAPABILITIES.md`,
 `FEATURES.md`, `CHANGES.md`, `run-wine.sh`, `knowledge/INDEX.md`,
 `knowledge/SUMMARY.md`, `knowledge/topics/wine-validation.md`.
+
+
+## `/home/agentshare/gog2portable` readable re-check (2026-12-02)
+
+Permissions fixed: docs/scripts are readable; `run-wine.sh` executable. This is a
+**GOG→portable-ZIP** converter, **not a GTR2 conversion source**; **no explicit
+open-source license**, and no game data should be copied. Use as reference only.
+Project-local `.wine-lab/` is absent in this checkout; use `GOG_WINE_BIN` or
+fetch pinned `wine-11.17-amd64-wow64.tar.xz` SHA-256
+`3211db09...5997c6287d`. **Pertinent to GTR2 runtime validation:**
+
+- `knowledge/topics/wine-validation.md` (now ~200 KB) has a reusable
+  `virtual_display()`: Xvfb `-displayfd`, exact-display `xwininfo -root`,
+  child-liveness checks, drained stderr, 256 KiB log cap, cleanup; no removing
+  other users' `/tmp/.X11-unix`; `TMPDIR` doesn't relocate X11; **approved
+  unsandboxed local-socket** context; `DISPLAY` unset for `wineboot -u`.
+- Frame proof uses **mapped target client** not bare root; color +
+  non-dominant pixel thresholds; **XTest** for generated `choice` prompts;
+  file-backed output, not `capture_output=PIPE`; `wineserver` scoped cleanup;
+  `GOG_WINE_DIAGNOSTICS=1`; `DXVK_LOG_PATH` (create dir); `DXVK_HUD=0`; app-local
+  native DLLs; `winegcc` needs `gcc-15` or `--cc-cmd`, local `bin` on `PATH`.
+- `GOG_WINE_*`: `GOG_WINE_BIN`, `WINEPREFIX`, `WINEDLLOVERRIDES`, `GOG_WINE_DESKTOP`,
+  `GOG_WINE_DIAGNOSTICS`, `TMPDIR`; **Mono/Gecko** handling; **don't `wine`
+  host python**; **Wine-side state under `/tmp/.wine-*`** not moved live.
+- **UMU/Proton (2026-12-01, external evidence, not repeated for GTR2):**
+  official UMU **1.4.0** pinned `e17b257d...`, scratch zipapp
+  `python3.11 umu-run`, `umu-run-py311`, `TMPDIR`, `XDG_DATA_HOME`,
+  `XDG_CACHE_HOME`, `UMU_FOLDERS_PATH`, `PIP_CACHE_DIR`, `WINEPREFIX`,
+  `GAMEID=umu-default`, `PROTONPATH` exact **UMU-Proton 11.0-2e x86_64**,
+  `PROTON_VERB=run`, `UMU_RUNTIME_UPDATE=0`, `xvfb-run`, absolute Windows
+  `C:\windows\system32\cmd.exe`; Steam Runtime 3 vs 4 by build; don't run
+  Proton `wineserver` on host (needs `GLIBC_2.38`); no inherited `VK_*`;
+  `UMU_LOG=1` may print env/credentials. **DXVK 2.7.1** external rendered x64
+  D3D11 + x86 D3D9; x86 needs matching **NVIDIA 580.196.07** extract-only `32/`
+  libs + scratch ICD (`library_path`, `libGLX_nvidia.so.0`, i386 X11 aliases,
+  `VK_ICD_FILENAMES` x86+x64, `LD_LIBRARY_PATH`); don't mix NVIDIA versions;
+  `PROTON_USE_WINED3D=1` fallback; `d3d9.countLosableResources=False`.
+- Automatic UMU-Proton fetch can misparse 4-asset releases; external used
+  manual SHA-512 x86_64 download; not a GTR2 finding. **Not reproduced here.**

@@ -1,4 +1,6 @@
-# External Linux GTR2 rig notes (`../tiw-agent-linux-folder/linux/`)
+# External Linux GTR2 rig notes
+
+See `docs/runtime-validation.md` for `/home/agentshare/gog2portable` (readable; GOG→portable, no license): Wine 11.17 WoW64 + Xvfb + DXVK + UMU/Proton scratch recipe; reference only. (`../tiw-agent-linux-folder/linux/`)
 
 Reviewed 2026-11-28. 66 MB / 138 files, no licence. These are an **external
 agent's operating notes** from a working GTR2 VR/rig PC, not a GTR2 executable
