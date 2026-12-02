@@ -631,7 +631,8 @@ Additional observations/gaps:
 - `GTR2Config.exe` rewrote video fields on save in this no-hardware env: `VIDEORAM 256→0`, `VIDEODRIVER 1→0`, `VIDEOMODE 0→2` while persisting the intended setting change. Before/after diffs must include these fields.
 - FSAA combobox 1202 had `cnt=0 sel=-1` (not interactable in this env). Fullscreen Anti-Aliasing button 1188 toggled in UI (`cur=1`) and OK exited `0`, but no `Config.ini` diff was observed; mapping to a config key remains undocumented.
 - Cancel exit code is consistently `255` in this scratch Wine run; save is `0`. No leftover `gtr2config.exe`/`winedbg`/scratch `wineserver` observed after cleanup.
-- `winedbg` `break *0x7a2bc0e0` (SendMessageA) was hit; a scripted `condition 1 msg==0x111`/cont attempt did not capture a `WM_COMMAND=0x111` stop. `WndProc`/WM_COMMAND dispatch path remains unidentified.
+- WM_COMMAND/WndProc captured (2026-12-02): dialog proc at `0x406090` (CreateDialogParamA template `0x95`, own PeekMessage/IsDialogMessage/DispatchMessage loop at `0x407256`). winedbg --gdb conditional breakpoint on `*0x406090 if *(unsigned int*)($esp+8)==0x111` caught `hwnd=0x10056 msg=0x111 wparam=0x4a3 lparam=0x10082` (VSYNC 1187, BN_CLICKED) and `wparam=0x1 lparam=0x1008a` (IDOK, BN_CLICKED). VSYNC persisted `1→0`, exit 0.
+- Cancel exit 255 explained: dialog loop returns `[0x526638]`; IDCANCEL sets it to `0xFFFFFFFF`, IDOK sets `1` then reruns dialog; WM_CLOSE preserves non-`0xFFFFFFFE` values. Caller returns that value; `0xFFFFFFFF` becomes 255 in bash (low 8 bits).
 - Helpers were winegcc-built `.exe.so` + shell launchers (not `wine wmsg.exe` noop). No GTR2.exe main-menu/in-game acceptance claimed.
 
 

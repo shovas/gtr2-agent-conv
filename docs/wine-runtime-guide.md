@@ -131,8 +131,10 @@ patch/native-DX env): OK/save persisted tested settings (`VSYNC 1→0`,
 GTR2Config rewrote `VIDEORAM/VIDEODRIVER/VIDEOMODE` to `0/0/2` on save in this
 env, so before/after diffs must include those fields. FSAA combobox 1202 had
 `cnt=0`/`sel=-1` and was not interactable; Fullscreen Anti-Aliasing button
-1188 toggled but produced no observed `Config.ini` diff. WM_COMMAND `0x111`
-capture/WndProc remains unidentified. See `docs/runtime-validation.md`.
+1188 toggled but produced no observed `Config.ini` diff. WM_COMMAND/WndProc
+captured: dialog proc `0x406090` (CreateDialogParamA `0x95`), winedbg --gdb
+break on `*0x406090 msg==0x111` caught VSYNC/IDOK commands. Cancel exit 255
+explained by `[0x526638]==0xFFFFFFFF` return. See `docs/runtime-validation.md`.
 
 Optional native D3DX: Microsoft's freely redistributable DirectX June 2010
 runtime supplies the correct `d3dx9_41.dll` (extract
@@ -422,7 +424,7 @@ remains the only fully working runtime in the meantime.
 | Client exits/crashes at `0x59D46C` | `VIDEOMODE` ≥ 2; set `VIDEOMODE=0` |
 | Client suddenly starts crashing after earlier runs | The Video Setup dialog or a config sweep may have rewritten `Config.ini` — re-check `VIDEOMODE` before debugging anything else |
 | "Insufficient video memory" dialog | `GTR2Config` VRAM check on an isolated copy, or ignore with `VIDEOMODE=0` |
-| `GTR2Config.exe` Cancel exits 255 | Observed in scratch Wine 11.21 no-hardware probe; config unchanged, no leftover process. Save exited 0. Treat as observed behavior, not a clean-exit proof by itself. |
+| `GTR2Config.exe` Cancel exits 255 | Explained (static+runtime): dialog loop returns `[0x526638]`; IDCANCEL sets `0xFFFFFFFF`, IDOK sets `1` and reruns dialog; WM_CLOSE preserves non-`0xFFFFFFFE`. Caller propagates it; `0xFFFFFFFF` becomes 255 in bash. Config unchanged, no leftover process. |
 | `GTR2Config.exe` rewrites VIDEO* fields on save | In no-hardware probe it set `VIDEORAM/VIDEODRIVER/VIDEOMODE` to `0/0/2`; include these in before/after diffs. |
 | Menu text blank | Wine D3DX/font path; native d3dx9_41 removes fixmes but not the blank text |
 | `File not found` after `+connect 127.0.0.1` | This token did not provide a usable direct-IP path |
