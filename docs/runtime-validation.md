@@ -616,6 +616,24 @@ on this image-less session). **No client session was entered and no converted
 geometry was loaded; in-game acceptance is not claimed.** A readable
 GE-Proton/DXVK stack or a native-Windows run remains the unblock.
 
+### GTR2Config.exe standalone save/cancel probe (2026-12-02, scratch Wine)
+
+Bounded scratch probe (no repo game-data changes; read-only `../isimotor/GTR2Steam/GTR2Config.exe` copied to scratch). Scratch: `$TMPDIR/opencode/gtr2_gpu_probe/sandbox/GTR2Config.exe` with only `0x53C0 0x7D→0xEB` patch, `WINEPREFIX=$TMPDIR/opencode/gtr2_gpu_probe/wineprefix_gtr2config_alone`, `DISPLAY=:79` (Xvfb), `WINEDEBUG=-all`, `WINEDLLOVERRIDES=mscoree=d;mshtml=d;d3dx9_31=n;d3dx9_41=n`, Wine 11.21 (`~/wine/bin/wine`), native `d3dx9_31.dll`/`d3dx9_41.dll`/`mfc100.dll` in sandbox. No `Hardware Error` observed in save/cancel logs.
+
+| Action | Helper/control | Config change | Exit | Leftover proc |
+|---|---|---:|---:|---|
+| Save (OK) | VSYNC checkbox 1187, `BM_SETCHECK` unchecked + `WM_COMMAND` BN_CLICKED + IDOK | `VSYNC 1→0` | 0 | no |
+| Save (OK) | Windowed Mode checkbox 1201 | `WINDOWEDMODE 0→1` | 0 | no |
+| Save (OK) | Shader Level combobox 1204, `CB_SETCURSEL` 1 + `CBN_SELCHANGE` + IDOK | `SHADERLEVEL 0→3` (sel 1 maps to config 3) | 0 | no |
+| Cancel | IDCANCEL (with/without UI change) | no saved change | 255 | no |
+
+Additional observations/gaps:
+- `GTR2Config.exe` rewrote video fields on save in this no-hardware env: `VIDEORAM 256→0`, `VIDEODRIVER 1→0`, `VIDEOMODE 0→2` while persisting the intended setting change. Before/after diffs must include these fields.
+- FSAA combobox 1202 had `cnt=0 sel=-1` (not interactable in this env). Fullscreen Anti-Aliasing button 1188 toggled in UI (`cur=1`) and OK exited `0`, but no `Config.ini` diff was observed; mapping to a config key remains undocumented.
+- Cancel exit code is consistently `255` in this scratch Wine run; save is `0`. No leftover `gtr2config.exe`/`winedbg`/scratch `wineserver` observed after cleanup.
+- `winedbg` `break *0x7a2bc0e0` (SendMessageA) was hit; a scripted `condition 1 msg==0x111`/cont attempt did not capture a `WM_COMMAND=0x111` stop. `WndProc`/WM_COMMAND dispatch path remains unidentified.
+- Helpers were winegcc-built `.exe.so` + shell launchers (not `wine wmsg.exe` noop). No GTR2.exe main-menu/in-game acceptance claimed.
+
 
 ## External `gog2portable` Wine/DXVK/Xvfb/UMU review (2026-12-02)
 

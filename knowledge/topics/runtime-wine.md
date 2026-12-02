@@ -26,4 +26,6 @@ but GTR2 still fails on DLL imports; see `docs/wine-runtime-guide.md`.
   evidence for acceptance of converted content. See `docs/wine-runtime-guide.md`
   and the full inventory/negative in `topics/external-linux-runtime-notes.md`.
 
+- **GTR2Config.exe standalone (2026-12-02, scratch Wine 11.21, Xvfb :79, no-hardware):** save via OK persisted tested settings (`VSYNC 1→0`, `WINDOWEDMODE 0→1`, `SHADERLEVEL 0→3` with combobox sel 1) with `exit=0`; Cancel left config unchanged but `exit=255`; no leftover processes. GTR2Config rewrote `VIDEORAM/VIDEODRIVER/VIDEOMODE` to `0/0/2` on save in this env. FSAA combobox had `cnt=0` (not interactable). WM_COMMAND 0x111 capture/WndProc still not identified; winedbg SendMessageA breakpoint hit. See `docs/runtime-validation.md`.
+
 Sources: `runtime_sandbox.py`, `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`.

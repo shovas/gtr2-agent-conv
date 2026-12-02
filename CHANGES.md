@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-02 - GTR2Config.exe Wine save/cancel validation
+- Documented a scratch Wine 11.21/Xvfb standalone `GTR2Config.exe` probe (0x53C0 VRAM-gate patch only, native d3dx9_31/41+mfc100, no-hardware): OK/save persisted `VSYNC`, `WINDOWEDMODE`, and `SHADERLEVEL` (combobox sel 1 -> config 3) with exit 0; Cancel left config unchanged but exited 255; no leftover processes. GTR2Config rewrote `VIDEORAM/VIDEODRIVER/VIDEOMODE` to `0/0/2` on save in this env. FSAA combobox 1202 was not interactable (`cnt=0`); Fullscreen Anti-Aliasing button 1188 toggled without an observed Config.ini diff. WM_COMMAND 0x111/WndProc capture remains an open gap. No GTR2 in-game acceptance claimed.
+
 ## 2026-12-02 - RaceRoomTheGame2 whole-game measurement
 - Bounded `rf1_whole_game.py` run (TMPDIR, structural/offline only): 1 location (Nurburgring), 20.3 s, 0 errors, 1 invalid. The converted `Nurburgring_IGA.trk` lacks `HATTarget=True`; the source `.trk`/`.scn` lack it too, while all 34 stock GTR2 TRKs have it — the same known source-template gap recorded for RRTG2, not a conversion defect.
 
