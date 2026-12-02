@@ -372,6 +372,15 @@ class RaceGmtTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             race_gmt.parse_header(b"NOPE" + b"\0" * 64)
 
+    def test_cli_missing_file_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "race_gmt.py"), "/no/such/file.gmt"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import sys
 from pathlib import Path
 
 import gmt_semantic
@@ -99,17 +100,26 @@ def main(argv=None) -> int:
     ap.add_argument("template", help="real GTR2 .gmt used as structural template")
     ap.add_argument("output", help="destination .gmt path")
     args = ap.parse_args(argv)
-    geometry = geometry_from_gtr1(Path(args.gmt).read_bytes())
+    try:
+        geometry = geometry_from_gtr1(Path(args.gmt).read_bytes())
+        template_data = Path(args.template).read_bytes()
+    except OSError as exc:
+        print(f"gtr1_to_gmt: {exc}", file=sys.stderr)
+        return 2
     if geometry is None:
         print("no decodable geometry")
         return 1
     positions, normals, triangles = geometry
-    data = vrl_to_gmt.build_gmt(positions, triangles, Path(args.template).read_bytes(), normals)
+    data = vrl_to_gmt.build_gmt(positions, triangles, template_data, normals)
     problems = vrl_to_gmt.verify_gmt_geometry(data, positions, triangles, normals)
     if problems:
         print("verification failed:", problems)
         return 1
-    Path(args.output).write_bytes(data)
+    try:
+        Path(args.output).write_bytes(data)
+    except OSError as exc:
+        print(f"gtr1_to_gmt: {exc}", file=sys.stderr)
+        return 2
     print(f"wrote {args.output}: {len(positions)} vertices, {len(triangles)} triangles")
     return 0
 

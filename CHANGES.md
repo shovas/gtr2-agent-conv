@@ -2,6 +2,22 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-02 - gtr1_to_gmt missing-file CLI error
+
+`gtr1_to_gmt.py` now reports missing/unreadable input files as a clear stderr error and exits 2 instead of a traceback. Regression test added.
+
+## 2026-12-02 - vrl_to_gmt missing-file CLI error
+
+`vrl_to_gmt.py` now reports missing/unreadable input files as a clear stderr error and exits 2 instead of a traceback. Regression test added.
+
+## 2026-12-02 - race_gmt missing-file CLI error
+
+`race_gmt.py` now reports missing/unreadable input files as a clear stderr error and exits 2 instead of a traceback. Regression test added.
+
+## 2026-12-02 - gmt_tool missing-file CLI error
+
+`gmt_tool.py` now reports missing/unreadable input files as a clear stderr error and exits 2 instead of a traceback. Regression test added.
+
 ## 2026-12-02 - simbin_events_tool missing-file CLI error
 
 `simbin_events_tool.py` now reports missing/unreadable input files as a clear stderr error and exits 2 instead of a traceback. Regression test added.

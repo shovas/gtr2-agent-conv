@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import struct
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -458,45 +459,49 @@ def main(argv=None) -> int:
     ap.add_argument("--tree", metavar="OUT_DIR",
                     help="convert all RaceGMT meshes under the input directory")
     args = ap.parse_args(argv)
-    if args.tree:
-        if not args.template or len(args.files) != 1:
-            ap.error("--tree requires --template and one input directory")
-        report = convert_tree(args.files[0], args.tree,
-                              Path(args.template).read_bytes())
-        print(report)
+    try:
+        if args.tree:
+            if not args.template or len(args.files) != 1:
+                ap.error("--tree requires --template and one input directory")
+            report = convert_tree(args.files[0], args.tree,
+                                  Path(args.template).read_bytes())
+            print(report)
+            return 0
+        if args.to_gtr2:
+            if not args.template or len(args.files) != 1:
+                ap.error("--to-gtr2 requires --template and exactly one input file")
+            source = Path(args.files[0]).read_bytes()
+            template = Path(args.template).read_bytes()
+            converted = to_gtr2_gmt(source, template)
+            if converted is None:
+                print("no decodable RaceGMT submeshes")
+                return 1
+            Path(args.to_gtr2).write_bytes(converted)
+            print(f"{args.to_gtr2}: {len(converted)} bytes")
+            return 0
+        for f in args.files:
+            try:
+                data = Path(f).read_bytes()
+                print(f, parse_header(data))
+                if args.materials:
+                    blocks = read_material_blocks(data)
+                    for group in decode_stage_channels(blocks):
+                        stages = ", ".join(f"{s['name']}(type={s['type']},ch={s['channel']})"
+                                           for s in group["stages"])
+                        print(f"  material@{group['offset']:#x}: {stages}")
+                if args.triangles:
+                    records = read_triangle_records(data)
+                    print(f"  triangles={len(records)} "
+                          f"groups={sorted(set(r['group'] for r in records))}")
+                    for record in records[:5]:
+                        print(f"    ord={record['ordinal']} group={record['group']} "
+                              f"idx={record['indices']} f32={record['floats']}")
+            except ValueError as e:
+                print(f, "ERROR", e)
         return 0
-    if args.to_gtr2:
-        if not args.template or len(args.files) != 1:
-            ap.error("--to-gtr2 requires --template and exactly one input file")
-        source = Path(args.files[0]).read_bytes()
-        template = Path(args.template).read_bytes()
-        converted = to_gtr2_gmt(source, template)
-        if converted is None:
-            print("no decodable RaceGMT submeshes")
-            return 1
-        Path(args.to_gtr2).write_bytes(converted)
-        print(f"{args.to_gtr2}: {len(converted)} bytes")
-        return 0
-    for f in args.files:
-        try:
-            data = Path(f).read_bytes()
-            print(f, parse_header(data))
-            if args.materials:
-                blocks = read_material_blocks(data)
-                for group in decode_stage_channels(blocks):
-                    stages = ", ".join(f"{s['name']}(type={s['type']},ch={s['channel']})"
-                                       for s in group["stages"])
-                    print(f"  material@{group['offset']:#x}: {stages}")
-            if args.triangles:
-                records = read_triangle_records(data)
-                print(f"  triangles={len(records)} "
-                      f"groups={sorted(set(r['group'] for r in records))}")
-                for record in records[:5]:
-                    print(f"    ord={record['ordinal']} group={record['group']} "
-                          f"idx={record['indices']} f32={record['floats']}")
-        except ValueError as e:
-            print(f, "ERROR", e)
-    return 0
+    except OSError as exc:
+        print(f"race_gmt: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import os
 import struct
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -410,7 +411,11 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(func=cmd_relayout)
 
     args = ap.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except OSError as exc:
+        print(f"gmt_tool: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

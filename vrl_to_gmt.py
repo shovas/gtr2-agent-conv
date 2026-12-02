@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import struct
+import sys
 from pathlib import Path
 
 import gmt_format
@@ -245,16 +246,25 @@ def main(argv=None) -> int:
     ap.add_argument("template", help="real GTR2 .gmt used as a structural template")
     ap.add_argument("output", help="destination .gmt path")
     args = ap.parse_args(argv)
-    vrl = stt.read_vrl(Path(args.vrl).read_bytes())
+    try:
+        vrl = stt.read_vrl(Path(args.vrl).read_bytes())
+        template_data = Path(args.template).read_bytes()
+    except OSError as exc:
+        print(f"vrl_to_gmt: {exc}", file=sys.stderr)
+        return 2
     if vrl is None:
         print("invalid .vrl")
         return 1
-    data = vrl_to_gmt(vrl, Path(args.template).read_bytes())
+    data = vrl_to_gmt(vrl, template_data)
     problems = verify_gmt(data, vrl)
     if problems:
         print("verification failed:", problems)
         return 1
-    Path(args.output).write_bytes(data)
+    try:
+        Path(args.output).write_bytes(data)
+    except OSError as exc:
+        print(f"vrl_to_gmt: {exc}", file=sys.stderr)
+        return 2
     print(f"wrote {args.output}: {vrl['vertex_count']} vertices, "
           f"{vrl['index_count']} indices")
     return 0

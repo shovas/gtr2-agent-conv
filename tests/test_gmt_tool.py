@@ -242,6 +242,15 @@ class GmtToolTest(unittest.TestCase):
             self.assertGreater(target.stat().st_size, 1000)
             self.assertTrue(gmt_format.parse_gmt(str(target)).meshes)
 
+    def test_cli_missing_file_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "gmt_tool.py"), "info", "/no/such/file.gmt"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
