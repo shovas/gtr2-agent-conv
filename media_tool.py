@@ -10,6 +10,7 @@ import argparse
 import json
 import math
 import struct
+import sys
 import wave
 from dataclasses import dataclass, asdict, field
 from pathlib import Path
@@ -2859,7 +2860,11 @@ def main(argv=None):
     p.add_argument("dst")
     p.set_defaults(func=lambda a: print(asdict(dds_roundtrip(a.src, a.dst))) or 0)
     args = ap.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except OSError as exc:
+        print(f"media_tool: {exc}", file=sys.stderr)
+        return 2
 
 if __name__ == "__main__":
     raise SystemExit(main())

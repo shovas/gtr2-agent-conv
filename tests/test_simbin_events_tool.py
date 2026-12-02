@@ -694,6 +694,15 @@ class SimbinEventsToolTest(unittest.TestCase):
             self.assertIn("first_time=2412.187", report.stdout)
             self.assertIn("exact_end=True", report.stdout)
 
+    def test_cli_missing_file_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "simbin_events_tool.py"), "/no/such/file.Vcr"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

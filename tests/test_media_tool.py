@@ -1936,6 +1936,15 @@ class MediaToolTest(unittest.TestCase):
         self.assertGreaterEqual(checked, 60)
         self.assertGreater(exact, 0)  # NT2003 headers match exactly
 
+    def test_cli_missing_file_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "media_tool.py"), "info", "/no/such/file.dds"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
     def test_hdr_dat_decode_to_wav(self):
         """A real pair decodes to a valid PCM WAV via ffmpeg."""
         import shutil

@@ -887,110 +887,113 @@ def main(argv=None) -> int:
                     help="shift all replay timestamps by this many seconds")
     ap.add_argument("--out", help="output file for --shift (default: stdout bytes)")
     args = ap.parse_args(argv)
-    if args.summary:
-        root = Path(args.file) if args.file else Path(".")
-        if not root.is_dir():
-            ap.error("--summary requires a replay directory")
-        rows = replay_channel_summary(sorted(root.rglob("*.Vcr")))
-        print("replay,states,steering_r,vertical_r")
-        for name, count, steering, vertical in rows:
-            print(f"{name},{count},{steering:.3f},{vertical:.3f}")
-        return 0
-    if not args.file:
-        ap.error("file required unless --summary is used")
-    raw = Path(args.file).read_bytes()
-    if raw[:2] == b"\x1f\x8b":
-        raw = gzip.decompress(raw)
-    if args.shift is not None:
-        shifted = shift_replay_times(raw, args.shift)
-        if args.out:
-            Path(args.out).write_bytes(gz.compress_simbin(shifted))
-            print(f"wrote {args.out}: {len(shifted)} payload bytes")
-        else:
-            import sys
-            sys.stdout.buffer.write(gz.compress_simbin(shifted))
-        return 0
-    if args.ghost_line:
-        pts = read_ghost_line(raw)
-        print(f"ghost_points={len(pts)} first={pts[0] if pts else None} "
-              f"last={pts[-1] if pts else None}")
-        return 0
-    if args.channels:
-        frames = parse_vcr_frames(raw)
-        if not frames:
-            ap.error("no parseable replay frame stream")
-        print("frame,time,position_x,position_y,position_z,angle,pair_diff,small_a")
-        for index, frame in enumerate(frames["frames"]):
-            for record in frame["records"]:
-                if vcr_record_tag(record["header"]) != 0:
-                    continue
-                state = vcr_driver_state(record["data"])
-                if not state:
-                    continue
-                position = state["position"]
-                values = (index, frame["time_word"], position[0], position[1],
-                          position[2], state["angle_like"],
-                          state["short_pair_difference"], state["small_a"])
-                print(",".join(f"{value:.6f}" if isinstance(value, float)
-                               else str(value) for value in values))
-        return 0
-    e = parse_payload(raw)
-    print(f"kind={e.kind} version={e.version} trk={e.trk!r} aiw={e.aiw!r}")
-    if e.driver:
-        print(f"driver={e.driver!r} co_driver={e.co_driver!r} team={e.team!r} "
-              f"car={e.car!r} meta_offset={e.metadata_offset:#x}")
-    print(f"printable_strings={len(e.strings)}")
-    for off, s in e.strings[:args.strings]:
-        print(f"  {off}: {s[:80]}")
-    if args.replay:
-        participants = parse_object_records(raw)
-        summary = parse_replay_summary(raw)
-        frames = parse_vcr_frames(raw)
-        print(f"participants={len(participants)}")
-        for record in participants:
-            end = "unbounded" if record["window_end"] is None else f"{record['window_end']:.3f}"
-            print(f"  {record['name'][:32]!r} car={record['car']!r} "
-                  f"skin={record['skin'][:32]!r} window=[{record['window_start']:.3f}, {end}]")
-        print(f"summary={summary}")
-        if frames:
-            times = [struct.unpack("<f", struct.pack("<I", frame["time_word"]))[0]
-                     for frame in frames["frames"]]
-            first_state = None
-            for frame in frames["frames"]:
+    try:
+        if args.summary:
+            root = Path(args.file) if args.file else Path(".")
+            if not root.is_dir():
+                ap.error("--summary requires a replay directory")
+            rows = replay_channel_summary(sorted(root.rglob("*.Vcr")))
+            print("replay,states,steering_r,vertical_r")
+            for name, count, steering, vertical in rows:
+                print(f"{name},{count},{steering:.3f},{vertical:.3f}")
+            return 0
+        if not args.file:
+            ap.error("file required unless --summary is used")
+        raw = Path(args.file).read_bytes()
+        if raw[:2] == b"\x1f\x8b":
+            raw = gzip.decompress(raw)
+        if args.shift is not None:
+            shifted = shift_replay_times(raw, args.shift)
+            if args.out:
+                Path(args.out).write_bytes(gz.compress_simbin(shifted))
+                print(f"wrote {args.out}: {len(shifted)} payload bytes")
+            else:
+                sys.stdout.buffer.write(gz.compress_simbin(shifted))
+            return 0
+        if args.ghost_line:
+            pts = read_ghost_line(raw)
+            print(f"ghost_points={len(pts)} first={pts[0] if pts else None} "
+                  f"last={pts[-1] if pts else None}")
+            return 0
+        if args.channels:
+            frames = parse_vcr_frames(raw)
+            if not frames:
+                ap.error("no parseable replay frame stream")
+            print("frame,time,position_x,position_y,position_z,angle,pair_diff,small_a")
+            for index, frame in enumerate(frames["frames"]):
                 for record in frame["records"]:
-                    if vcr_record_tag(record["header"]) == 0:
-                        first_state = vcr_driver_state(record["data"])
-                        if first_state:
-                            break
+                    if vcr_record_tag(record["header"]) != 0:
+                        continue
+                    state = vcr_driver_state(record["data"])
+                    if not state:
+                        continue
+                    position = state["position"]
+                    values = (index, frame["time_word"], position[0], position[1],
+                              position[2], state["angle_like"],
+                              state["short_pair_difference"], state["small_a"])
+                    print(",".join(f"{value:.6f}" if isinstance(value, float)
+                                   else str(value) for value in values))
+            return 0
+        e = parse_payload(raw)
+        print(f"kind={e.kind} version={e.version} trk={e.trk!r} aiw={e.aiw!r}")
+        if e.driver:
+            print(f"driver={e.driver!r} co_driver={e.co_driver!r} team={e.team!r} "
+                  f"car={e.car!r} meta_offset={e.metadata_offset:#x}")
+        print(f"printable_strings={len(e.strings)}")
+        for off, s in e.strings[:args.strings]:
+            print(f"  {off}: {s[:80]}")
+        if args.replay:
+            participants = parse_object_records(raw)
+            summary = parse_replay_summary(raw)
+            frames = parse_vcr_frames(raw)
+            print(f"participants={len(participants)}")
+            for record in participants:
+                end = "unbounded" if record["window_end"] is None else f"{record['window_end']:.3f}"
+                print(f"  {record['name'][:32]!r} car={record['car']!r} "
+                      f"skin={record['skin'][:32]!r} window=[{record['window_start']:.3f}, {end}]")
+            print(f"summary={summary}")
+            if frames:
+                times = [struct.unpack("<f", struct.pack("<I", frame["time_word"]))[0]
+                         for frame in frames["frames"]]
+                first_state = None
+                for frame in frames["frames"]:
+                    for record in frame["records"]:
+                        if vcr_record_tag(record["header"]) == 0:
+                            first_state = vcr_driver_state(record["data"])
+                            if first_state:
+                                break
+                    if first_state:
+                        break
                 if first_state:
-                    break
-            if first_state:
-                print(f"first_driver_position={tuple(round(v, 3) for v in first_state['position'])} "
-                      f"first_driver_angle={first_state['angle_like']:.3f} "
-                      f"first_driver_shorts={first_state['shorts']} "
-                      f"first_driver_pair_diff={first_state['short_pair_difference']}")
-            print(f"frames_declared={frames['declared_frames']} "
-                  f"frames_total={len(frames['frames'])} "
-                  f"subrecords={sum(len(f['records']) for f in frames['frames'])} "
-                  f"first_time={times[0]:.3f} last_time={times[-1]:.3f} "
-                  f"exact_end={frames['end_offset'] == len(raw)}")
-        else:
-            print("frame_stream=unparsed")
+                    print(f"first_driver_position={tuple(round(v, 3) for v in first_state['position'])} "
+                          f"first_driver_angle={first_state['angle_like']:.3f} "
+                          f"first_driver_shorts={first_state['shorts']} "
+                          f"first_driver_pair_diff={first_state['short_pair_difference']}")
+                print(f"frames_declared={frames['declared_frames']} "
+                      f"frames_total={len(frames['frames'])} "
+                      f"subrecords={sum(len(f['records']) for f in frames['frames'])} "
+                      f"first_time={times[0]:.3f} last_time={times[-1]:.3f} "
+                      f"exact_end={frames['end_offset'] == len(raw)}")
+            else:
+                print("frame_stream=unparsed")
+            return 0
+        if args.frames:
+            grid = find_frame_grid(raw)
+            if grid:
+                frames = read_frames(raw, grid)
+                first = frames[0]
+                print(f"frame_grid={grid} first_time={frames[0]['time']:.3f} "
+                      f"last_time={frames[-1]['time']:.3f}")
+                print(f"first_world={first['world_position']} "
+                      f"engine_speed={first['engine_speed']} "
+                      f"slot48=({first['slot48_low']},{first['slot48_high']}) "
+                      f"path_controls=({first['path_f3']},{first['path_f4']})")
+            else:
+                print("frame_grid=none")
         return 0
-    if args.frames:
-        grid = find_frame_grid(raw)
-        if grid:
-            frames = read_frames(raw, grid)
-            first = frames[0]
-            print(f"frame_grid={grid} first_time={frames[0]['time']:.3f} "
-                  f"last_time={frames[-1]['time']:.3f}")
-            print(f"first_world={first['world_position']} "
-                  f"engine_speed={first['engine_speed']} "
-                  f"slot48=({first['slot48_low']},{first['slot48_high']}) "
-                  f"path_controls=({first['path_f3']},{first['path_f4']})")
-        else:
-            print("frame_grid=none")
-    return 0
+    except OSError as exc:
+        print(f"simbin_events_tool: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
