@@ -423,6 +423,15 @@ class SimbinTextToolTest(unittest.TestCase):
         for k in ("classes", "driver", "number", "team", "sounds", "hdvehicle"):
             self.assertGreaterEqual(counts[k], n - 2)
 
+    def test_cli_missing_file_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "simbin_text_tool.py"), "aiw", "/no/such/file.aiw"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 
 if __name__ == "__main__":

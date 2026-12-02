@@ -3388,7 +3388,11 @@ def main(argv=None) -> int:
     p.add_argument("file")
     p.set_defaults(func=lambda a: print(aiw_for_simbin(read_config_text(a.file)), end=""))
     args = ap.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except OSError as exc:
+        print(f"simbin_text_tool: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
