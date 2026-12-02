@@ -595,11 +595,16 @@ NVIDIA GeForce GTX 1060 6 GB, Vulkan 1.4.341, proprietary driver 580.196.07;
 
 - `~/wine/bin/wine --version` is still `wine-11.21`, documented in
   `docs/wine-runtime-guide.md` as built without Vulkan support.
-- No 32-bit Vulkan loader ICD (`libvulkan.so.1`) and no DXVK installation were
-  found in this account, so the Direct3D-9 → Vulkan path cannot be reproduced.
-- The working GE-Proton 11 + DXVK + native `d3dx9_41` stack lives in another
-  account's directory and is **not readable** from this session; it remains
-  reference-only, as recorded in `knowledge/topics/external-linux-runtime-notes.md`.
+- A readable **32-bit Vulkan ICD** does exist in a Steam runtime tree
+  (`.../steamrt4/.../lib/i386-linux-gnu/libvulkan.so.1.4.309`) and **DXVK**
+  (`d3d9.dll`) inside a readable **GE-Proton 11.15** tree, but no 32-bit ICD is
+  installed in this account and this Wine build still has no Vulkan support.
+- The **working** GE-Proton 11 + DXVK + native `d3dx9_41` stack lives in
+  another account's directory and is **not reproduced** here: `proton`/
+  `umu-run` are non-executable, `umu-run` needs Python 3.11 + its own Steam
+  runtime loader, and the bundled glibc 2.38 cannot load on this older host
+  (`version GLIBC_2.38 not found`). It remains reference-only, as recorded in
+  `knowledge/topics/external-linux-runtime-notes.md`.
 
 A bounded sandbox probe was then attempted: `runtime_sandbox.py` overlay +
 patched `Config.ini`, persistent Xvfb, isolated Wine prefix, `mfc100.dll`
