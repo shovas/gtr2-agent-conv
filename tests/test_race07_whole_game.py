@@ -111,6 +111,16 @@ class WholeGameTest(unittest.TestCase):
         self.assertEqual(driver.coverage_totals(manifest),
                          {"meshes": 30, "materials": 10, "unresolved": 3})
 
+    def test_cli_bad_target_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "race07_whole_game.py"),
+             "/no/such/src", "/no/such/dst"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("race07_whole_game:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 class ParallelDriverTest(unittest.TestCase):
     """Fast, synthetic checks for bounded process-pool conversion."""

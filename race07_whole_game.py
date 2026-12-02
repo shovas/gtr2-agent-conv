@@ -17,6 +17,7 @@ import ast
 import hashlib
 import json
 import os
+import sys
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -543,13 +544,18 @@ def main(argv=None) -> int:
                          "without writing files or manifests")
     args = ap.parse_args(argv)
     kinds = ("track", "car") if args.kind == "both" else (args.kind,)
-    print(json.dumps(convert_game(args.game_data, args.target, kinds,
-                                  limit=args.limit, resume=not args.no_resume,
-                                  dry_run=args.dry_run,
-                                  only=tuple(args.only), jobs=args.jobs,
-                                  generate_hat=args.generate_hat,
-                                  hat_template=args.hat_template,
-                                  hat_dry_run=args.hat_dry_run), indent=2))
+    try:
+        report = convert_game(args.game_data, args.target, kinds,
+                              limit=args.limit, resume=not args.no_resume,
+                              dry_run=args.dry_run,
+                              only=tuple(args.only), jobs=args.jobs,
+                              generate_hat=args.generate_hat,
+                              hat_template=args.hat_template,
+                              hat_dry_run=args.hat_dry_run)
+    except OSError as exc:
+        print(f"race07_whole_game: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(report, indent=2))
     return 0
 
 

@@ -113,6 +113,16 @@ class Rf1WholeGameTest(unittest.TestCase):
             resumed = json.loads(second.getvalue())
             self.assertEqual((resumed["converted"], resumed["skipped"]), (0, 2))
 
+    def test_cli_bad_target_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "rf1_whole_game.py"),
+             "/no/such/src", "/no/such/dst"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("rf1_whole_game:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

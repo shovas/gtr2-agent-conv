@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -106,78 +107,82 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
-    source_root = Path(args.game_data) / "Locations"
-    target = Path(args.target)
-    target.mkdir(parents=True, exist_ok=True)
-    manifest_path = target / _MANIFEST
-    report_path = target / _REPORT
-    manifest = (json.loads(manifest_path.read_text())
-                if manifest_path.is_file() else {})
-    version, modules = _fingerprint()
-    items = discover(source_root)
-    if args.only:
-        wanted = tuple(word.lower() for word in args.only)
-        items = [p for p in items
-                 if any(word in p.name.lower() for word in wanted)]
-    if args.limit is not None:
-        items = items[:max(0, int(args.limit))]
+    try:
+        source_root = Path(args.game_data) / "Locations"
+        target = Path(args.target)
+        target.mkdir(parents=True, exist_ok=True)
+        manifest_path = target / _MANIFEST
+        report_path = target / _REPORT
+        manifest = (json.loads(manifest_path.read_text())
+                    if manifest_path.is_file() else {})
+        version, modules = _fingerprint()
+        items = discover(source_root)
+        if args.only:
+            wanted = tuple(word.lower() for word in args.only)
+            items = [p for p in items
+                     if any(word in p.name.lower() for word in wanted)]
+        if args.limit is not None:
+            items = items[:max(0, int(args.limit))]
 
-    templates = _templates(source_root)
-    known = _known_archives(target, source_root)
-    started = time.time()
-    results = []
-    skipped = converted = invalid = errors = 0
-    for source in items:
-        key = f"track:{source.name}"
-        out = target / "Locations" / source.name
-        stamp = _source_stamp(source)
-        entry = manifest.get(key)
-        if (not args.no_resume and entry and entry.get("stamp") == stamp
-                and entry.get("version") == version and entry.get("ok")
-                and out.is_dir()):
-            skipped += 1
-            results.append({"key": key, "status": "skipped"})
-            continue
-        if args.dry_run:
-            results.append({"key": key, "status": "planned"})
-            continue
-        try:
-            report, validation = convert_one(source, out, templates, known)
-            ok = validation["ok"] and "error" not in report
-            manifest[key] = {"stamp": stamp, "version": version, "ok": ok,
-                             "converted_at": datetime.now(timezone.utc).isoformat(),
-                             "report": report, "validation": validation}
-            results.append({"key": key, "status": "converted" if ok else "invalid",
-                            "report": report, "validation": validation})
-            if ok:
-                converted += 1
-            else:
-                invalid += 1
-        except Exception as exc:
-            errors += 1
-            manifest[key] = {"stamp": stamp, "version": version, "ok": False,
-                             "error": f"{type(exc).__name__}: {exc}"}
-            results.append({"key": key, "status": "error",
-                            "error": f"{type(exc).__name__}: {exc}"})
-        if out.is_dir():
-            known.update(p.name.lower() for p in out.rglob("*.gtr")
-                         if p.is_file())
-        _atomic_write_json(manifest_path, manifest)
+        templates = _templates(source_root)
+        known = _known_archives(target, source_root)
+        started = time.time()
+        results = []
+        skipped = converted = invalid = errors = 0
+        for source in items:
+            key = f"track:{source.name}"
+            out = target / "Locations" / source.name
+            stamp = _source_stamp(source)
+            entry = manifest.get(key)
+            if (not args.no_resume and entry and entry.get("stamp") == stamp
+                    and entry.get("version") == version and entry.get("ok")
+                    and out.is_dir()):
+                skipped += 1
+                results.append({"key": key, "status": "skipped"})
+                continue
+            if args.dry_run:
+                results.append({"key": key, "status": "planned"})
+                continue
+            try:
+                report, validation = convert_one(source, out, templates, known)
+                ok = validation["ok"] and "error" not in report
+                manifest[key] = {"stamp": stamp, "version": version, "ok": ok,
+                                 "converted_at": datetime.now(timezone.utc).isoformat(),
+                                 "report": report, "validation": validation}
+                results.append({"key": key, "status": "converted" if ok else "invalid",
+                                "report": report, "validation": validation})
+                if ok:
+                    converted += 1
+                else:
+                    invalid += 1
+            except Exception as exc:
+                errors += 1
+                manifest[key] = {"stamp": stamp, "version": version, "ok": False,
+                                 "error": f"{type(exc).__name__}: {exc}"}
+                results.append({"key": key, "status": "error",
+                                "error": f"{type(exc).__name__}: {exc}"})
+            if out.is_dir():
+                known.update(p.name.lower() for p in out.rglob("*.gtr")
+                             if p.is_file())
+            _atomic_write_json(manifest_path, manifest)
 
-    if not args.dry_run:
-        invalid, converted = _postpass_cross_track_masfiles(
-            results, manifest, known, invalid, converted)
-        _atomic_write_json(manifest_path, manifest)
+        if not args.dry_run:
+            invalid, converted = _postpass_cross_track_masfiles(
+                results, manifest, known, invalid, converted)
+            _atomic_write_json(manifest_path, manifest)
 
-    summary = {"source": str(source_root), "target": str(target),
-               "version": version[:16], "pipeline_modules": modules,
-               "items": len(items), "converted": converted, "skipped": skipped,
-               "invalid": invalid, "errors": errors,
-               "duration_s": round(time.time() - started, 1)}
-    if not args.dry_run:
-        _atomic_write_json(report_path, {"summary": summary, "results": results})
-    print(json.dumps(summary, indent=2))
-    return 0 if invalid == 0 and errors == 0 else 1
+        summary = {"source": str(source_root), "target": str(target),
+                   "version": version[:16], "pipeline_modules": modules,
+                   "items": len(items), "converted": converted, "skipped": skipped,
+                   "invalid": invalid, "errors": errors,
+                   "duration_s": round(time.time() - started, 1)}
+        if not args.dry_run:
+            _atomic_write_json(report_path, {"summary": summary, "results": results})
+        print(json.dumps(summary, indent=2))
+        return 0 if invalid == 0 and errors == 0 else 1
+    except OSError as exc:
+        print(f"gtl_whole_game: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
