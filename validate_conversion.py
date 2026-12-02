@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import math
 import struct
+import sys
 from pathlib import Path
 
 import gmt_semantic
@@ -154,7 +155,13 @@ def main(argv=None) -> int:
     ap.add_argument("--json", action="store_true",
                     help="emit the report as JSON for batch pipelines")
     args = ap.parse_args(argv)
-    report = validate(Path(args.old).read_bytes(), Path(args.new).read_bytes())
+    try:
+        old_data = Path(args.old).read_bytes()
+        new_data = Path(args.new).read_bytes()
+    except OSError as exc:
+        print(f"validate_conversion: {exc}", file=sys.stderr)
+        return 2
+    report = validate(old_data, new_data)
     if args.json:
         import json
         print(json.dumps(report, indent=2))

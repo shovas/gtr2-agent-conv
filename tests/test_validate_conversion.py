@@ -58,6 +58,16 @@ class ValidateConversionTest(unittest.TestCase):
         normalised = json.loads(json.dumps(expected))
         self.assertEqual(json.loads(result.stdout), normalised)
 
+    def test_cli_missing_file_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "validate_conversion.py"),
+             "/no/such/old.gmt", "/no/such/new.gmt"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
     def test_semantic_conversion_passes_offline_validation(self):
         checked = 0
         for data in _old_gmts(10):

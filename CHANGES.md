@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-02 - validate_conversion missing-file CLI error
+
+`validate_conversion.py` now reports missing/unreadable input files as a clear stderr error and exits 2 instead of a traceback. Regression test added.
+
 ## 2026-12-02 - rf1_whole_game missing Locations robustness
 
 `rf1_whole_game.py` now returns 0 shared archives when `GameData/Locations` is missing instead of crashing with `FileNotFoundError`, so dry-runs on missing/mispointed inputs report 0 items cleanly. Regression test added.
