@@ -150,6 +150,8 @@
 
 - 2026-12-01: GSC stage-signature evidence for `L1USEVERTEXONLY`/`L2USEVERTEXPIXEL` (staged gsc_whole scan): 421/144 matches with common TREESHADER/vertex-pixel stage combinations; both present in stock GTR2 GMT materials (engine/stage tokens, not gfx ShaderName defs).
 
+- 2026-12-01: Race07Vanilla track-only whole-game refresh measurement (TMPDIR, `--kind track --jobs 4 --generate-hat`): 24 items, 0 errors, 75/61 unresolved instances/distinct, 31 split-artifact ignored, 969 resolved, 19437 meshes. No stale keep; not in-game validated.
+
 - 2026-12-01: SimTopRace2009 whole-game re-run after Baires fix (TMPDIR): 12 items, 12 converted, 0 invalid, 0 errors (986.8s).
 
 - 2026-12-01: TC2000 whole-game re-run after Baires/post-pass fixes (TMPDIR): 12 items, 12 converted, 0 invalid, 0 errors (585.8s). Baires converts cleanly; Potrero revalidated by post-pass.

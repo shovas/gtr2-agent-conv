@@ -1126,6 +1126,21 @@ Full `rf1_whole_game.py .../GameStockCar/GameData $HOME/tmp/opencode/gsc_whole_r
 
 No regressions. Not in-game validated; TMPDIR output disposable.
 
+### Full Race07Vanilla track-only refresh measurement (2026-12-01, current code)
+
+Full `race07_whole_game.py .../Race07Vanilla/GameData $HOME/tmp/opencode/race07vanilla_whole_refresh_20261201 --kind track --jobs 4 --generate-hat` (TMPDIR). No stale keep report in repo.
+
+| Metric | Fresh |
+|---|---:|
+| Track items | 24 |
+| Converted / invalid / errors | 24 / 0 / 0 |
+| Unresolved ref instances / distinct | 75 / 61 |
+| Split-artifact refs ignored | 31 |
+| Resolved / meshes / valid meshes | 969 / 19437 / 19435 |
+| Duration | 915.7s |
+
+Not in-game validated; TMPDIR output disposable.
+
 ### Bounded rF1-lineage whole-game refresh measurements (2026-12-01, current code)
 
 Full `rf1_whole_game.py` location conversions into TMPDIR (locations-only driver), structural/offline validation only.
