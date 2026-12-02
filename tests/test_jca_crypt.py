@@ -64,6 +64,15 @@ class JcaCryptTest(unittest.TestCase):
             subprocess.run([str(tool), "-o", str(enc), str(dec)], capture_output=True)
             self.assertEqual(jca_crypt.decrypt_bytes(enc.read_bytes()), dec.read_bytes())
 
+    def test_cli_missing_file_returns_clear_error(self):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "jca_crypt.py"), "decrypt",
+             "/no/such/file.gmt", "/tmp/out.gmt"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

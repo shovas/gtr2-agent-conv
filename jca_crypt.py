@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import struct
+import sys
 import zlib
 from pathlib import Path
 
@@ -174,10 +175,18 @@ def _main() -> int:
         p.add_argument("--version", type=int, default=3, help="encryption version (encrypt only)")
         p.add_argument("--key", choices=sorted(CUSTOM_KEYS), help="non-default game key")
     args = ap.parse_args()
-    src = Path(args.input).read_bytes()
+    try:
+        src = Path(args.input).read_bytes()
+    except OSError as exc:
+        print(f"jca_crypt: {exc}", file=sys.stderr)
+        return 2
     custom = CUSTOM_KEYS.get(args.key) if args.key else None
-    out = decrypt_bytes(src, custom) if args.cmd == "decrypt" else encrypt_bytes(src, args.version, custom)
-    Path(args.output).write_bytes(out)
+    try:
+        out = decrypt_bytes(src, custom) if args.cmd == "decrypt" else encrypt_bytes(src, args.version, custom)
+        Path(args.output).write_bytes(out)
+    except OSError as exc:
+        print(f"jca_crypt: {exc}", file=sys.stderr)
+        return 2
     return 0
 
 

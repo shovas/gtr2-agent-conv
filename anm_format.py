@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import math
 import struct
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -126,6 +127,9 @@ def main(argv=None) -> int:
     except ValueError as e:
         print(f"unsupported: {e}")
         return 1
+    except OSError as exc:
+        print(f"anm_format: {exc}", file=sys.stderr)
+        return 2
     print(f"name={anm.name!r} bone={anm.bone!r} version={anm.version} "
           f"duration={anm.duration} rate={anm.rate} bones={len(anm.bones)} "
           f"keys={sum(len(b.keys) for b in anm.bones)} "
