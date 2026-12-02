@@ -1139,6 +1139,18 @@ Full `race07_whole_game.py .../Race07Vanilla/GameData $HOME/tmp/opencode/race07v
 | Resolved / meshes / valid meshes | 969 / 19437 / 19435 |
 | Duration | 915.7s |
 
+### Full Race07Vanilla car-only refresh measurement (2026-12-01, current code)
+
+Full `race07_whole_game.py .../Race07Vanilla/GameData $HOME/tmp/opencode/race07vanilla_whole_refresh_cars_20261201 --kind car --jobs 4` (TMPDIR).
+
+| Metric | Fresh |
+|---|---:|
+| Car items | 5 |
+| Converted / invalid / errors | 5 / 0 / 0 |
+| Unresolved / split-artifact ignored | 0 / 0 |
+| Meshes / valid meshes | 455 / 455 |
+| Duration | 216.4s |
+
 Not in-game validated; TMPDIR output disposable.
 
 ### Bounded rF1-lineage whole-game refresh measurements (2026-12-01, current code)
