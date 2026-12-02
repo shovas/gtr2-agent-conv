@@ -728,6 +728,15 @@ class MtsFormatTest(unittest.TestCase):
         # triangulation rather than a volumetric collision mesh.
         self.assertEqual(len({points[i][0] for i in used}), 1)
 
+    def test_cli_missing_file_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "mts_format.py"), "/no/such/file.mts"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

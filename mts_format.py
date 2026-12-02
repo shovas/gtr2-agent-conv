@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import math
 import struct
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -345,6 +346,9 @@ def main(argv=None) -> int:
                           decode_material_numbers(recs[0]))
         except ValueError as e:
             print(f, "ERROR", e)
+        except OSError as exc:
+            print(f"mts_format: {exc}", file=sys.stderr)
+            return 2
     return 0
 
 
