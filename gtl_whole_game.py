@@ -20,7 +20,9 @@ from pathlib import Path
 
 import gtl_to_gtr2 as gtl
 
-from rf1_whole_game import _atomic_write_json, _known_archives, _repo_root, _source_stamp
+from rf1_whole_game import (_atomic_write_json, _known_archives,
+                            _postpass_cross_track_masfiles, _repo_root,
+                            _source_stamp)
 
 _MANIFEST = "gtl-manifest.json"
 _REPORT = "gtl-conversion-report.json"
@@ -157,6 +159,14 @@ def main(argv=None) -> int:
                              "error": f"{type(exc).__name__}: {exc}"}
             results.append({"key": key, "status": "error",
                             "error": f"{type(exc).__name__}: {exc}"})
+        if out.is_dir():
+            known.update(p.name.lower() for p in out.rglob("*.gtr")
+                         if p.is_file())
+        _atomic_write_json(manifest_path, manifest)
+
+    if not args.dry_run:
+        invalid, converted = _postpass_cross_track_masfiles(
+            results, manifest, known, invalid, converted)
         _atomic_write_json(manifest_path, manifest)
 
     summary = {"source": str(source_root), "target": str(target),
