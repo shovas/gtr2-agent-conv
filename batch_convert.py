@@ -13,6 +13,7 @@ from __future__ import annotations
 from corpus_paths import CORPUS_ROOT
 
 import argparse
+import sys
 import os
 import struct
 from concurrent.futures import ProcessPoolExecutor
@@ -294,11 +295,18 @@ def main(argv=None) -> int:
     ap.add_argument("--jobs", type=int, default=1,
                     help="parallel workers (1 = serial, default; max 4)")
     args = ap.parse_args(argv)
-    template = Path(args.template).read_bytes()
-    gmt_format.parse_gmt("template.gmt", data=template)  # fail early on bad template
-    reasons: dict[str, int] = {}
-    report = batch_convert(template, Path(args.out), args.limit,
-                           reasons=reasons, jobs=args.jobs)
+    try:
+        template = Path(args.template).read_bytes()
+        gmt_format.parse_gmt("template.gmt", data=template)  # fail early on bad template
+        reasons: dict[str, int] = {}
+        report = batch_convert(template, Path(args.out), args.limit,
+                               reasons=reasons, jobs=args.jobs)
+    except OSError as exc:
+        print(f"batch_convert: {exc}", file=sys.stderr)
+        return 2
+    except ValueError as exc:
+        print(f"batch_convert: {exc}", file=sys.stderr)
+        return 2
     for key, value in report.items():
         print(f"{key}={value}")
     for reason, count in sorted(reasons.items(), key=lambda kv: -kv[1]):

@@ -49,6 +49,17 @@ class BatchParallelTest(unittest.TestCase):
             self.assertEqual(reports[0]["vrl_written"], 4)
             self.assertEqual(outputs[0], outputs[1])
 
+    def test_cli_missing_template_returns_clear_error(self):
+        import subprocess
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "batch_convert.py"),
+                 "--template", "/no/such/template.gmt", "--out", td],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
