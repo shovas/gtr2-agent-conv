@@ -197,6 +197,15 @@ class GmtSemanticTest(unittest.TestCase):
         self.assertTrue(sub["faces"])
         self.assertAlmostEqual(sub["positions"][0][0], -73.44, places=1)
 
+    def test_cli_missing_file_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "gmt_semantic.py"), "/no/such/file.gmt"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

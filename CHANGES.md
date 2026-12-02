@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-02 - gmt_semantic missing-file CLI error
+
+`gmt_semantic.py` now reports missing/unreadable input files as a clear stderr error and exits 2 instead of printing an ERROR to stdout and exiting 0. Regression test added.
+
 ## 2026-12-02 - gmt_layout missing-file CLI error
 
 `gmt_layout.py` now reports missing/unreadable input files as a clear stderr error and exits 2 instead of a traceback. Regression test added.

@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 
 import struct
+import sys
 from pathlib import Path
 
 # GSC-encrypted GMTs (Automobilista/StockCarExtreme/GameStockCar/Copa) that
@@ -479,8 +480,11 @@ def main(argv=None) -> int:
             for s in g["submeshes"][:5]:
                 print("  ", hex(s["offset"]), s["schema"], "id", s["id"],
                       "v", s["v_count"], "f", len(s["faces"]))
+        except OSError as exc:
+            print(f"gmt_semantic: {exc}", file=sys.stderr)
+            return 2
         except Exception as exc:
-            print(f, "ERROR", exc)
+            print(f"{f} ERROR {exc}")
     return 0
 
 
