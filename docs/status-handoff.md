@@ -16,6 +16,7 @@ Snapshot for clean-context resumption. Authoritative verified state: `knowledge/
 - **Fixes**: `gmt_layout.old_to_new_semantic` falls back to structural `old_to_new` when semantic submeshes absent but 0x174 table indicates objects (Baires JET.GMT case). Regression tests added. `rf1_whole_game.py`/`gtl_whole_game.py` add post-pass reclassification for cross-track/order-dependent unresolved-MASFile-only invalids; verified TC2000 `--only Potrero --only SantaFe` 2 converted, 0 invalid. Regression tests added.
 - **Discovery notes**: `rf1_whole_game.py` dry-run 0 items for RaceRoomTheGame (nested layout), BMWM3Challenge/GTR1Vanilla/StockCarExtreme (no .scn files). Automobilista dry-run 1 item.
 - **2026-12-02 corpus portability**: `corpus_paths.CORPUS_ROOT` resolves `../X` or `../isimotor/X` for 61 corpus test modules and stock-template lookups in the converters; added skip guards and removed glob-order sensitivity. Quick 207/0 failures/3 skipped, normal 376/0 failures/5 skipped; committed and pushed as `72e4220`.
+- **2026-12-02 RaceRoomTheGame2 measurement** (TMPDIR, `rf1_whole_game.py`): 1 item (track Nurburgring), 20.3 s, 0 errors, 1 invalid — converted `Nurburgring_IGA.trk` lacks `HATTarget=True`; the source `.trk`/`.scn` also lack it and all 34 stock GTR2 TRKs have it. Same known source-template gap as RRTG2 Nurburgring IGA, not a converter regression.
 
 ## In progress at pause
 
