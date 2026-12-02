@@ -1143,6 +1143,8 @@ Measurements only; no regressions claimed for non-clean runs. Not in-game valida
 
 Investigation (2026-12-01): SimTopRace2009/TC2000 Baires `ValueError: no decodable submeshes` traced to ISI-encrypted old-layout `JET.GMT` (Baires.mas, 24926 bytes, decrypted 24910, mesh_count=0 at 0x16C but 0x174 table obj_count=1/vcount=204). `gmt_semantic.find_submeshes` returned 0; `gmt_layout.old_to_new_semantic` now falls back to structural `old_to_new` in this case. Verified: SimTop Baires converts+validates ok; TC2000 Baires converts but has unrelated unresolved `logos.gtr` TRK validation issues. Regression test `test_semantic_bridge_falls_back_when_no_submeshes` added.
 
+Investigation (2026-12-01): TC2000 Potrero invalid (whole-game and single-track) caused by unresolved TRK MASFile refs: `logos.gtr` (shared Logos.mas in TC2000 source) and `SantaFe.gtr` (cross-track ref from PotreroWet). Not a converter crash; validation/content dependency issue. RRTG2 Nurburgring invalid - not yet diagnosed in detail.
+
 ## CUBE MTS 4.20 corpus characterization (2026-12-01, read-only)
 
 Scanned all 68 `.mts/.MTS` files under the corpus base (all NascarSimRacing):
