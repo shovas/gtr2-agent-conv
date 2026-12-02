@@ -615,3 +615,40 @@ no accelerated rendering; a screenshot was captured but not reliably readable
 on this image-less session). **No client session was entered and no converted
 geometry was loaded; in-game acceptance is not claimed.** A readable
 GE-Proton/DXVK stack or a native-Windows run remains the unblock.
+
+
+## External `gog2portable` Wine/DXVK/Xvfb/UMU review (2026-12-02)
+
+Read-only review of the readable mirror
+`/vmhost-smbofficelinux/home/agent_gog2portable/gog2portable/project`
+(`/home/agentshare/gog2portable` is not readable in this session; docs/run-wine
+files there were not readable, but the SMB mirror is). Findings (not copied
+game data/binaries; reference only):
+
+- Project-local **Wine 11.17 WoW64** (Kron4ek build) + `wineserver`, used with
+  **Xvfb** (1280x800x24 / 1024x768 virtual desktop; `LIBGL_ALWAYS_SOFTWARE=1`,
+  Mesa llvmpipe; separate displays avoid races; `wineboot` should not init with
+  Xvfb attached; managed sandboxes may block Wineserver's Unix socket — use an
+  approved unsandboxed local-socket context; `DISPLAY`/`XDG_RUNTIME_DIR` needed).
+  `run-wine.sh` disables Wine Mono/Gecko (`WINEDLLOVERRIDES=mscoree,mshtml=`),
+  uses `GOG_WINE_BIN`, per-title `WINEPREFIX`, and `wine explorer /desktop=`.
+- **DXVK** manually staged 32-bit `d3d9.dll` (DX9) / `d3d11.dll`+`dxgi.dll`
+  (D3D11); `WINEDLLOVERRIDES=native-first`; `DXVK_HUD`, `DXVK_LOG_PATH`,
+  `DXVK_CONFIG_FILE`, `DXVK_STATE_CACHE_PATH`, `d3d9.countLosableResources=false`.
+  External records verify DXVK backend init + rendering for *other* titles, not
+  GTR2. DXVK 3.2 needs Wine 10.1+ + NVIDIA 575+; here Wine 11.17 + NVIDIA 580.
+- **UMU/Proton**: `umu-run` + explicit `PROTONPATH`, `PROTON_VERB=run`,
+  `XDG_DATA_HOME`, `WINEPREFIX`, `STEAM_COMPAT_DATA_PATH`; needs Python 3.10+
+  (have 3.11.13), **not** to repoint raw `wine` at GE-Proton; external adapter
+  warns of glibc; here `GLIBC_2.38 not found`. Not reproduced.
+- Verified native **mfc100.dll** from `vcredist_x86.exe` extraction into an
+  isolated prefix; app-local DirectX DLLs (`d3dx9_xx`, `d3d9`, `dxgi`,
+  `d3dcompiler`, `xinput`) not guaranteed; Wine built-in `d3dx9` ≠ Windows.
+- **Reproduced** `wine cmd /c echo ok` (exit 0) and `GTR2.exe` start (exit 0)
+  with Wine 11.17 by copying `wine`/`wineserver` + `lib` locally and `chmod +x`
+  on non-executable share files; no Mono/Gecko. **Not** GTR2 DXVK rendering,
+  no session, no converted-geometry acceptance.
+
+Source docs reviewed: external `AGENTS.md`, `DEPENDENCIES.md`, `CAPABILITIES.md`,
+`FEATURES.md`, `CHANGES.md`, `run-wine.sh`, `knowledge/INDEX.md`,
+`knowledge/SUMMARY.md`, `knowledge/topics/wine-validation.md`.
