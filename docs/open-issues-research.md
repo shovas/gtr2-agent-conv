@@ -4182,3 +4182,24 @@ order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
   (control 0 |r|<=0.008, control 1 |r|<=0.050); first/second fall within the
   node's union record-index range in only 0.0024-0.0036% of nodes. Negative for
   simple record-index split-threshold hypothesis.
+
+
+## 2026-12-02 HAT extra-byte partition probe (read-only, negative)
+
+New statistic tested on all 34 stock GTR2 HATs (1,093,014 branch nodes): for
+each branch, the midpoint of the gap between left/right child **record-index
+ranges**, normalized into their union range, plus the normalized left/right
+child index means and the union span, grouped by `(control, extra byte)`.
+
+- Gap midpoint median is **0.500 for every one of the 14 observed
+  (control, extra) groups** (gap sd 0.088-0.222); it carries no split-position
+  information. Median union span is 171-194 records across all groups.
+- Normalized left/right child means reproduce the earlier observed smooth
+  ordering: control 1 left-mean falls 0.545 -> 0.442 as the extra byte rises
+  150 -> 225 (right-mean rises 0.476 -> 0.588); control 0 left-mean rises
+  0.583 -> 0.632 as extra falls 7 -> 0. This is still an observed correlation,
+  not a decoder — no simple formula from the nibble pair to the partition was
+  found, and subtree leaf-count medians are ~5 for all groups.
+- Implication: the extra byte is not a direct record-index split threshold or
+  gap fraction. Its two nibbles (hi+lo == 7 or 15) remain semantically
+  unassigned; producer-side evidence is still required. No code change.

@@ -101,4 +101,9 @@ resolution classification; no unique payload, so no safe automatic resolver.
 - Race07 source audit scratch: `tmp/opencode/race07_missing_ref_audit.json` (local).
 - GTR2/GTL/RF1 in-archive scan scratch: `tmp/opencode/race07_missing_ref_inarchive.json` (local).
 - Full Race07Complete tree scan (2026-12-01): 0 exact-filename hits for 43 still-missing refs.
+- **All-corpus loose-file scan (2026-12-02):** the 48 ref names listed in this
+  document were matched case-insensitively against **285,656 loose files**
+  across every local corpus under `../isimotor/` (not just the four previously
+  searched). Result: **0 exact-name hits**. This closes the loose-file avenue;
+  only archived or differently-named candidates can remain.
 - Conclusion: 5 refs are present but ambiguous in GTR2 archives; 43 refs remain missing after Race07 source + GTR2/GTL/RF1 archive scans and full Race07Complete tree check. No safe automatic resolver change.

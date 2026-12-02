@@ -35,18 +35,21 @@ Snapshot for clean-context resumption. Authoritative verified state: `knowledge/
 2. **Unresolved refs (evidence-blocked)** — 43 missing, 62 ambiguous exact, 14
    ambiguous stem, 0 unique; no safe auto-resolution without new contextual
    evidence. Bounded read-only triage only (`docs/open-issues-research.md`).
-3. **HAT semantics** — split criterion, branch extra-byte/nibble correlation and
-   lateral coverage still unassigned. Generated HATs are validator-clean but
-   not game-accepted; lateral coverage needs off-line terrain data outside AIW.
-   Add metamorphic invariants (perturbed AIW heights/positions) with seeded
-   samples.
+3. **HAT semantics** — split criterion and branch extra-byte/nibble semantics
+   remain unassigned; lateral coverage needs off-line terrain data outside AIW.
+   Generated HATs are validator-clean but not game-accepted. Metamorphic
+   regressions already exist (`tests/test_hat_metamorphic.py`).
 4. **Format audits** — replay `small_b`, RaceGMT column 4, GMT `f0`, opaque ~95%
    GSC GMT layout and GSC.exe SCE key material all need producer/consumer or
    spec evidence; record negatives in `docs/negative-results-index.md` first.
-5. **Small bounded measurements / tooling** — remaining small-family whole-game
-   runs with clear driver fit and cost bounds; per-run deltas in the cumulative
-   report; parallel-driver pattern for `batch_convert.py`. Material-prefix
-   adaptation only with stage-slice/semantic evidence (GSC remaps remain blocked).
+5. **Small bounded measurements** — remaining small-family whole-game runs with
+   clear driver fit/cost bounds. Material-prefix adaptation only with
+   stage-slice/semantic evidence (GSC remaps remain blocked).
 6. **Working agreement** — quick first for scoped changes, normal for shared/risky
    code, full only on explicit prompt; `pre_push_check.py` before any push, and
    push only on explicit request. Update this handoff at session close.
+
+Already done from the earlier research backlog and **not** to be reopened without
+new evidence: HAT v2 wiring (opt-in `--generate-hat`), physics fleet comparison
+(33/33), full-corpus unresolved-ref classification, parallel `batch_convert.py`
+(`--jobs`), metamorphic HAT regressions and per-run `run_deltas`.

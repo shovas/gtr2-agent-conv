@@ -17,7 +17,10 @@
   extra increases 150->225; normalized lnorm/rnorm shift smoothly, bnorm ~0.505);
   control 0 is right-biased (0.112-0.254). First/second u32 are not record-index
   split thresholds (|r|<=0.05 with lnorm/rnorm; in-range 0.002-0.004%).
-  Semantics remain unassigned.
+   A 2026-12-02 gap-midpoint probe found 0.500 medians in all 14
+   (control, extra) groups, while subtree leaf-count medians (~5) and depths
+   show no discriminator: the extra byte is not a direct gap/partition
+   fraction. Semantics remain unassigned.
 - Leaf triples index spatially adjacent `(x,z)` height samples. Non-index
   fields remain unknown (not plane coefficients).
 - **Strict Delaunay rejected**: only 27–33% of seeded real leaves have an empty
