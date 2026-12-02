@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import struct
+import sys
 from pathlib import Path
 
 OLD_MAGIC = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba8bf90")
@@ -205,7 +206,11 @@ def main(argv=None) -> int:
     ap.add_argument("--gsc", action="store_true",
                     help="input is an ISI-encrypted GSC-family GMT member")
     args = ap.parse_args(argv)
-    data = Path(args.input).read_bytes()
+    try:
+        data = Path(args.input).read_bytes()
+    except OSError as exc:
+        print(f"gmt_layout: {exc}", file=sys.stderr)
+        return 2
     if args.gsc:
         converted = gsc_member_to_gtr2(data)
         if converted is None:
@@ -213,7 +218,11 @@ def main(argv=None) -> int:
             return 1
     else:
         converted = old_to_new(data)
-    Path(args.output).write_bytes(converted)
+    try:
+        Path(args.output).write_bytes(converted)
+    except OSError as exc:
+        print(f"gmt_layout: {exc}", file=sys.stderr)
+        return 2
     return 0
 
 
