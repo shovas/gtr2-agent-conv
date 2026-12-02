@@ -4060,11 +4060,12 @@ No in-game acceptance claim is made.
 Brainstormed at session close; none started, listed in priority-independent
 order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
 
-1. **Wire HAT v2 into the Race07 converter for tracks lacking a HAT.** The
-   converter currently omits the HAT cache on the assumption GTR2 regenerates
-   it. Match a source AIW to a same-layout GTR2 HAT with
-   `identify_hat_layout()`, generate from AIW with `hat-generate-from-aiw`,
-   and cross-check with `hat_height_match()` and `validate_hat()`.
+1. **Wire HAT v2 into the Race07 converter for tracks lacking a HAT — done
+   (opt-in).** `race07_to_gtr2.py --generate-hat` and
+   `race07_whole_game.py --generate-hat` now match same-layout stock GTR2 HATs
+   and write validator-clean payloads named after the TRK stem (25 layouts;
+   structural only, not in-game accepted). Default remains off; see
+   `CHANGES.md` 2026-11-30. Item 2 below (lateral coverage) is still open.
 2. **Lateral terrain coverage for HATs.** v2 samples only the racing line; use
    `wp_width`/`wp_perp` and neighbouring waypoint elevations, or transfer
    stock HAT heights via `hat_transfer_heights()`, to fill off-line areas and

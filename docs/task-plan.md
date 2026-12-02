@@ -50,7 +50,7 @@ recommendation to defer. Speednut's `mas_extract.exe` under Wine produces
 byte-identical members, so it does not decrypt PHS. A Wine runtime consumer trace
 was blocked by a missing `MFC42.DLL`.
 
-## Final verification
+## Final verification (historical, at plan close)
 ```
 python3 run_tests.py --mode quick    -> 89 tests, ~22 s, 0 failures
 python3 run_tests.py --mode normal   -> 166 tests, ~285 s, 0 failures
@@ -58,6 +58,7 @@ python3 run_tests.py --mode full     -> 325 tests, ~815 s, 0 failures (2 skipped
 python3 pre_push_check.py            -> PASS
 git status --short                    -> clean
 ```
+Current tier counts and last green runs are in `docs/status-handoff.md`.
 
 ## Later work (post-plan)
 - Quick/Normal/Full test execution modes (`run_tests.py`) with deterministic progressive tiers.
