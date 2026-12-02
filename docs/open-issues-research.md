@@ -1133,10 +1133,13 @@ Full `rf1_whole_game.py` location conversions into TMPDIR (locations-only driver
 | Family | Items | Errors | Unresolved inst/dist | Split ignored | Stale keep | Delta |
 |---|---:|---:|---:|---:|---|---|
 | Lexus IS-F Track Time | 3 | 0 | 0/0 | 0 | none | n/a |
+| RaceRoom The Game 2 | 1 | 0 (1 invalid) | n/a | n/a | none | n/a; Nurburgring invalid |
+| Simulador Top Race 2009 | 12 | 1 (11 converted) | 0/0 | 0 | none | Baires: `ValueError: no decodable submeshes` |
 | Superleague Formula 2009 | 6 | 0 | 0/0 | 0 | none | n/a |
+| TC2000 | 12 | 1 (10 converted, 1 invalid) | 0/0 | 0 | none | Baires: `ValueError: no decodable submeshes`; Potrero invalid |
 | Volvo The Game | 1 | 0 | 0/0 | 0 | volvo_whole_proto (1,0,0) | same |
 
-No regressions. Not in-game validated; TMPDIR outputs disposable.
+Measurements only; no regressions claimed for non-clean runs. Not in-game validated; TMPDIR outputs disposable.
 
 ## CUBE MTS 4.20 corpus characterization (2026-12-01, read-only)
 
