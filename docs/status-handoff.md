@@ -18,7 +18,7 @@ Snapshot for clean-context resumption. Authoritative verified state: `knowledge/
 
 ## In progress at pause
 
-- Background shell started: `Automobilista` rf1 whole-game refresh into `$HOME/tmp/opencode/ams_whole_refresh_20261201` (`python3 rf1_whole_game.py .../Automobilista/GameData ...`), 1 discovered item. Status unknown at pause; check log/output before restarting.
+- None. Automobilista rf1 whole-game refresh (`$HOME/tmp/opencode/ams_whole_refresh_20261201`) completed after pause: **1 item, 1 converted, 0 invalid, 0 errors, 0 unresolved/split-artifact refs, 2010.8s**.
 
 ## Blocked / struggling
 
