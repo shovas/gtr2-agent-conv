@@ -691,6 +691,16 @@ class GtlToGtr2Test(unittest.TestCase):
         paths = g.rf1_svm_paths(CORPUS_ROOT / "GTR2Steam")
         self.assertEqual(len(paths), 10)
 
+    def test_cli_missing_file_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "gtl_to_gtr2.py"),
+             "/no/such/file.mas", "/tmp/out.gtr"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

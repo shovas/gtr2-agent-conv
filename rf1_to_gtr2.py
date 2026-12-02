@@ -132,8 +132,12 @@ def main(argv=None) -> int:
     # The semantic bridge is required to preserve multi-submesh GMTs; the
     # library default stays structural for backward compatibility with callers
     # that pass explicit relayout, but the CLI must produce validated output.
-    report = convert_archive(args.source, args.target, args.check,
-                             not args.structural)
+    try:
+        report = convert_archive(args.source, args.target, args.check,
+                                 not args.structural)
+    except OSError as exc:
+        print(f"rf1_to_gtr2: {exc}", file=sys.stderr)
+        return 2
     print(f"source_type={report['source_type']} members={report['members']} actions={report['actions']}")
     return 0
 
