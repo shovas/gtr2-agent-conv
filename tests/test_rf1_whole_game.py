@@ -43,6 +43,11 @@ class Rf1WholeGameTest(unittest.TestCase):
             found = {p.name.lower() for p in driver._shared_archives(root)}
             self.assertEqual(found, {"commonmaps.mas", "adpackstockcar.mas"})
 
+    def test_shared_archives_missing_root_returns_empty(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            missing = Path(td) / "Locations"
+            self.assertEqual(driver._shared_archives(missing), ())
+
     def test_pipeline_fingerprint_is_stable(self):
         first, modules = driver._pipeline_fingerprint()
         self.assertEqual(first, driver._pipeline_fingerprint()[0])

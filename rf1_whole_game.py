@@ -148,6 +148,8 @@ def _shared_archives(source_root: Path) -> tuple[Path, ...]:
     ``ReizaCommon``. Any top-level folder with no ``.scn`` of its own is treated
     as a shared-archive folder.
     """
+    if not source_root.is_dir():
+        return ()
     found = [p for p in source_root.iterdir()
              if p.is_file() and p.suffix.lower() == ".mas"]
     for directory in sorted(source_root.iterdir()):
