@@ -1033,9 +1033,23 @@ class MediaToolTest(unittest.TestCase):
         checks = ((".fxm", "fxm"), (".lma", "fxm"), (".ds", "rf1-config"),
                   (".dst", "driving-school"))
         for ext, expected in checks:
-            sample = next((Path(p) for p in glob.glob(
-                str(root / "**" / f"*{ext}"), recursive=True)
-                if Path(p).is_file()), None)
+            sample = None
+            for p in glob.glob(str(root / "**" / f"*{ext}"), recursive=True):
+                path = Path(p)
+                if not path.is_file():
+                    continue
+                try:
+                    head = path.read_bytes()[:32]
+                except OSError:
+                    continue
+                if ext in (".fxm", ".lma") and head[:4] not in (b"FXM ", b"LMA "):
+                    continue
+                if ext == ".ds" and not head.startswith(b"//[[gMa1."):
+                    continue
+                if ext == ".dst" and not head.startswith(b"DrivingSchool"):
+                    continue
+                sample = path
+                break
             if sample is None:
                 continue
             with self.subTest(path=sample.name):
@@ -1295,7 +1309,7 @@ class MediaToolTest(unittest.TestCase):
                                    / "HAT_Dedicated").glob("*.hat")), None)
         if sample is not None:
             data = bytearray(media_tool.hat_decompress(sample)[0])
-            offset = data.find(b"generated\x00") + 10 + 36
+            offset = data.find(b"generated\x00") + 10 + 40  # bisection count
             data[offset] ^= 1
             problems = media_tool.validate_hat(bytes(data))
             self.assertTrue(any("bisection count" in p for p in problems))
