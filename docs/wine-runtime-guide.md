@@ -131,7 +131,10 @@ patch/native-DX env): OK/save persisted tested settings (`VSYNC 1→0`,
 GTR2Config rewrote `VIDEORAM/VIDEODRIVER/VIDEOMODE` to `0/0/2` on save in this
 env, so before/after diffs must include those fields. FSAA combobox 1202 had
 `cnt=0`/`sel=-1` and was not interactable; Fullscreen Anti-Aliasing button
-1188 toggled but produced no observed `Config.ini` diff. WM_COMMAND/WndProc
+1188 toggled but produced no observed `Config.ini` diff. Static analysis maps
+1188 to `0x404760` (AA enable/FSAA-combo state) and FSAA config to `FSAA=%d`
+(object+`0x100`), but 1188 persisted key remains unconfirmed in this env.
+WM_COMMAND/WndProc
 captured: dialog proc `0x406090` (CreateDialogParamA `0x95`), winedbg --gdb
 break on `*0x406090 msg==0x111` caught VSYNC/IDOK commands. Cancel exit 255
 explained by `[0x526638]==0xFFFFFFFF` return. See `docs/runtime-validation.md`.
