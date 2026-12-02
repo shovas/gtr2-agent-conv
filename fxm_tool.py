@@ -13,6 +13,7 @@ import hashlib
 import math
 import re
 import struct
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -589,7 +590,11 @@ def main(argv=None) -> int:
     p.add_argument("--limit", type=int, default=20)
     p.set_defaults(func=cmd_semantic)
     args = ap.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except OSError as exc:
+        print(f"fxm_tool: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

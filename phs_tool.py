@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import sys
 import struct
 from pathlib import Path
 
@@ -98,7 +99,11 @@ def main(argv=None) -> int:
     ap.add_argument("files", nargs="+")
     args = ap.parse_args(argv)
     for f in args.files:
-        report = scan(Path(f).read_bytes())
+        try:
+            report = scan(Path(f).read_bytes())
+        except OSError as exc:
+            print(f"phs_tool: {exc}", file=sys.stderr)
+            return 2
         print(f, "packets=", len(report["packets"]),
               "main=", report["main"], "filedesc=", report["filedesc"])
         for p in report["packets"][:5]:

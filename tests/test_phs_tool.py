@@ -123,6 +123,15 @@ class PhsRuntimeConsumerTest(unittest.TestCase):
             for pattern in patterns:
                 self.assertNotIn(pattern, data, f"{path}: {pattern!r}")
 
+    def test_cli_missing_file_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "phs_tool.py"), "/no/such/file.phs"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
