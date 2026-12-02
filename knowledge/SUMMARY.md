@@ -70,6 +70,12 @@ dedicated-server session; no converted track geometry has been loaded.*
   set.
 - **Runtime:** `GTR2Dedicated.exe` runs a full session under Wine and consumed
   converted TRK/AIW (`Track Length=656.6953` vs stock `3685.7964`).
+  Standalone `GTR2Config.exe` (Wine 11.21, Xvfb, no-hardware scratch) save/OK
+  persists verified Config.ini diffs with exit 0 (VSYNC/WindowedMode/ShaderLevel/
+  VIDEOMODE mappings, multi-setting); Cancel unchanged exit 255 (explained).
+  WM_COMMAND captured at dialog proc `0x406090` via winedbg --gdb. FSAA/Refresh
+  `cnt=0` and AA persistence unverified in no-hardware env; no GTR2.exe in-game
+  acceptance claimed.
 - **Testing:** quick ≤60 s, normal ≤5 min, full only on explicit request.
 
 ## Verified limits
