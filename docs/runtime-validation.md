@@ -625,6 +625,7 @@ Bounded scratch probe (no repo game-data changes; read-only `../isimotor/GTR2Ste
 | Save (OK) | VSYNC checkbox 1187, `BM_SETCHECK` unchecked + `WM_COMMAND` BN_CLICKED + IDOK | `VSYNC 1→0` | 0 | no |
 | Save (OK) | Windowed Mode checkbox 1201 | `WINDOWEDMODE 0→1` | 0 | no |
 | Save (OK) | Shader Level combobox 1204, `CB_SETCURSEL` 1 + `CBN_SELCHANGE` + IDOK | `SHADERLEVEL 0→3` (sel 1 maps to config 3) | 0 | no |
+| Save (OK) | Resolution combobox 1013, `CB_SETCURSEL` 0 + `CBN_SELCHANGE` + IDOK (helper compiled with `winegcc -nostdinc` workaround) | `VIDEOMODE 2→0` | 0 | no |
 | Cancel | IDCANCEL (with/without UI change) | no saved change | 255 | no |
 
 Additional observations/gaps:

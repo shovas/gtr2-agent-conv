@@ -427,6 +427,7 @@ remains the only fully working runtime in the meantime.
 | "Insufficient video memory" dialog | `GTR2Config` VRAM check on an isolated copy, or ignore with `VIDEOMODE=0` |
 | `GTR2Config.exe` Cancel exits 255 | Explained (static+runtime): dialog loop returns `[0x526638]`; IDCANCEL sets `0xFFFFFFFF`, IDOK sets `1` and reruns dialog; WM_CLOSE preserves non-`0xFFFFFFFE`. Caller propagates it; `0xFFFFFFFF` becomes 255 in bash. Config unchanged, no leftover process. |
 | `GTR2Config.exe` rewrites VIDEO* fields on save | In no-hardware probe it set `VIDEORAM/VIDEODRIVER/VIDEOMODE` to `0/0/2`; include these in before/after diffs. |
+| `winegcc` fails with baked-in build-home `.../wine/include` permission denied | Workaround: compile with `-nostdinc -I~/wine/include/wine/windows -I~/wine/include -I$(gcc -print-file-name=include) -I/usr/include` and Win32 API (avoid stdio) to produce `.exe.so` helpers. Verified by recompiling/running a Resolution 1013 helper (VIDEOMODE 2->0, exit 0). |
 | Menu text blank | Wine D3DX/font path; native d3dx9_41 removes fixmes but not the blank text |
 | `File not found` after `+connect 127.0.0.1` | This token did not provide a usable direct-IP path |
 | Test suite fails with `Errno 28` | Wine trace/minidump files filled `/tmp`; remove `*.log` and `Minidump/` directories and rerun |
