@@ -94,6 +94,15 @@ class MaterialValidatorTest(unittest.TestCase):
         self.assertIn("ROAD", vm.SURFACE_PREFIXES)
         self.assertNotIn("BRICK", vm.SURFACE_PREFIXES)  # non-terrain effect
 
+    def test_cli_missing_file_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "validate_materials.py"), "/no/such/file.gmt"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

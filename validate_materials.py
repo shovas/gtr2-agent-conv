@@ -97,11 +97,15 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     warnings = []
     for f in args.files:
-        if args.archive:
-            warnings.extend((f"{f}::{entry}", warning)
-                            for entry, warning in check_archive(f))
-        else:
-            warnings.extend((f, w) for w in check_gmt(Path(f).read_bytes(), f))
+        try:
+            if args.archive:
+                warnings.extend((f"{f}::{entry}", warning)
+                                for entry, warning in check_archive(f))
+            else:
+                warnings.extend((f, w) for w in check_gmt(Path(f).read_bytes(), f))
+        except OSError as exc:
+            print(f"validate_materials: {exc}", file=sys.stderr)
+            return 2
     if args.json:
         import json
         print(json.dumps(warnings, indent=2))
