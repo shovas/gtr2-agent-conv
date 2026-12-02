@@ -1147,7 +1147,7 @@ Investigation (2026-12-01): SimTopRace2009/TC2000 Baires `ValueError: no decodab
 
 Investigation (2026-12-01): TC2000 Potrero invalid (whole-game and single-track) caused by unresolved TRK MASFile refs: `logos.gtr` (shared Logos.mas in TC2000 source) and `SantaFe.gtr` (cross-track ref from PotreroWet). Not a converter crash; validation/content dependency issue. TC2000 Baires single-track post-fix residual `logos.gtr` unresolved is explained by isolated conversion missing shared Logos.gtr; whole-game TC2000 refresh produced Logos.gtr in location outputs. Whole-game order dependency confirmed: Potrero validated before SantaFe -> `SantaFe.gtr` unresolved; with proper end-of-run known archives Potrero validates ok. Fixed in `rf1_whole_game.py` by post-pass reclassification of unresolved-MASFile-only invalids when refs become known; verified TC2000 `--only Potrero --only SantaFe` = 2 converted, 0 invalid, Potrero revalidated.
 
-Investigation (2026-12-01): RRTG2 Nurburgring invalid caused by `missing HATTarget=True` in `Nurburgring_IGA.trk` (all HATTarget=False). Source TRKs also contain no `HATTarget=True`; validation/content issue, not a conversion regression.
+Investigation (2026-12-01): RRTG2 Nurburgring invalid caused by `missing HATTarget=True` in `Nurburgring_IGA.trk` (21 meshes, all `CollTarget=False HATTarget=False`). Main `Nurburgring.trk` has 125 HATTarget=True. Source TRKs also contain no `HATTarget=True`; GTR2 stock Locations TRKs with no HATTarget=True: 0. Validation/content issue, not a conversion regression; no safe auto-fix without mesh-role evidence.
 
 ## CUBE MTS 4.20 corpus characterization (2026-12-01, read-only)
 
