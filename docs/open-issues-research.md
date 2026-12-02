@@ -4225,3 +4225,15 @@ Bounded sample: 78 stock GTR2 location archives, 25,878 mesh markers, of which
   dependency, but no exact formula from the tested residues was found.
 - Conclusion: still a corpus signal, not a decoder; producer/consumer evidence
   is required. No code change.
+
+
+## 2026-12-02 RaceGMT column 4 joint linear fit (read-only, negative)
+
+On the 48 decodable `PEOPLE_STAND_01` records, fitted column 4 jointly against
+`perp = -cos*x + sin*y`, world x/y/z, texture U and an intercept (least
+squares, stdlib). Best max error was **0.198** (MAE 0.091), barely better than
+the earlier single-feature 0.245 and still far from exact; coefficients were
+large and unstable because U/perp are collinear with x/y. Adding per-group
+intercepts (5 groups) made the max error worse (0.575). No decoder follows;
+this closes the "add more decoded coordinates to the linear fit" variant of
+the already-rejected proxy family. No code change.

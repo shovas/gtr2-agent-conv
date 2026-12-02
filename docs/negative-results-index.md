@@ -43,6 +43,7 @@ sufficient for conversion as long as the word is authored-state data.
 | f32 value as constant in Race EXEs | 0/259 distinct column-4 values appear in Race_Steam.exe or RaceDedicatedServer_Steam.exe | Consumer trace |
 | `RaceGMT\0` string xref in `Race_Steam.exe` (radare2 `aa`/`axt`, with and without relocs) | string at RVA `0x3bd7e8` (VA `0x7bd7e8`); no xrefs found. The only embedded 4-byte VA occurrence is a misaligned byte sequence in `.text`, and no inline 64-bit magic constant exists | Producer/consumer disassembly from file-I/O imports, or a working runtime trace |
 | CRC/hash/name-derived values | below chance | Same |
+| Joint linear fit including perpendicular projection, x/y/z, texture U, intercept and per-group intercepts | 48 records: best max error 0.198 (MAE 0.091); per-group intercepts 0.575 | Structurally different producer hypothesis or consumer trace |
 
 All 643/643 meshes convert without this field; it affects neither structural
 validity nor byte preservation.
