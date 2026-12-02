@@ -150,6 +150,8 @@
 
 - 2026-12-01: GSC stage-signature evidence for `L1USEVERTEXONLY`/`L2USEVERTEXPIXEL` (staged gsc_whole scan): 421/144 matches with common TREESHADER/vertex-pixel stage combinations; both present in stock GTR2 GMT materials (engine/stage tokens, not gfx ShaderName defs).
 
+- 2026-12-01: TC2000 whole-game re-run after Baires/post-pass fixes (TMPDIR): 12 items, 12 converted, 0 invalid, 0 errors (585.8s). Baires converts cleanly; Potrero revalidated by post-pass.
+
 - 2026-12-01: `rf1_whole_game.py`/`gtl_whole_game.py` post-pass reclassifies cross-track/order-dependent unresolved-MASFile-only invalids when refs become known after validation. Verified TC2000 `--only Potrero --only SantaFe` 2 converted, 0 invalid, Potrero revalidated. Regression tests added.
 
 - 2026-12-01: Fixed `gmt_layout.old_to_new_semantic` no-submesh edge case: fallback to structural `old_to_new` when 0x174 table indicates objects. Verified on SimTopRace2009/TC2000 Baires JET.GMT (ISI-encrypted old-layout, mesh_count=0, obj_count=1). SimTop Baires converts+validates ok; TC2000 Baires converts but has unrelated unresolved `logos.gtr` TRK validation issues. Regression test added.
