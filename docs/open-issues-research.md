@@ -1141,7 +1141,7 @@ Full `rf1_whole_game.py` location conversions into TMPDIR (locations-only driver
 
 Measurements only; no regressions claimed for non-clean runs. Not in-game validated; TMPDIR outputs disposable.
 
-Discovery notes (2026-12-01, dry-run): `rf1_whole_game.py` reported 0 items for RaceRoomTheGame (nested location layout: Hockenheim/* subdirs) and BMWM3Challenge (Nuerburgring has gdb/trk/aiw but no .scn files). Driver-discovery compatibility, not conversion measurement.
+Discovery notes (2026-12-01, dry-run): `rf1_whole_game.py` reported 0 items for RaceRoomTheGame (nested location layout: Hockenheim/* subdirs), BMWM3Challenge (no .scn), GTR1Vanilla (16 loc dirs, 0 .scn), StockCarExtreme (32 loc dirs, 0 .scn). Driver-discovery compatibility, not conversion measurement.
 
 Investigation (2026-12-01): SimTopRace2009/TC2000 Baires `ValueError: no decodable submeshes` traced to ISI-encrypted old-layout `JET.GMT` (Baires.mas, 24926 bytes, decrypted 24910, mesh_count=0 at 0x16C but 0x174 table obj_count=1/vcount=204). `gmt_semantic.find_submeshes` returned 0; `gmt_layout.old_to_new_semantic` now falls back to structural `old_to_new` in this case. Verified: SimTop Baires converts+validates ok; TC2000 Baires converts but has unrelated unresolved `logos.gtr` TRK validation issues. Regression test `test_semantic_bridge_falls_back_when_no_submeshes` added.
 
