@@ -601,5 +601,12 @@ NVIDIA GeForce GTX 1060 6 GB, Vulkan 1.4.341, proprietary driver 580.196.07;
   account's directory and is **not readable** from this session; it remains
   reference-only, as recorded in `knowledge/topics/external-linux-runtime-notes.md`.
 
-No client session was attempted and no in-game acceptance is claimed. Revisit
-only with a readable GE-Proton/DXVK stack or a native-Windows run.
+A bounded sandbox probe was then attempted: `runtime_sandbox.py` overlay +
+patched `Config.ini`, persistent Xvfb, isolated Wine prefix, `mfc100.dll`
+extracted from `vcredist_x86.exe` into the prefix only (guide §2). With
+`WINEDLLOVERRIDES=mscoree=d`, `GTR2.exe` **starts and launches
+`gtr2config.exe`/client windows** (exit 0; libEGL warns DRI3 unavailable, so
+no accelerated rendering; a screenshot was captured but not reliably readable
+on this image-less session). **No client session was entered and no converted
+geometry was loaded; in-game acceptance is not claimed.** A readable
+GE-Proton/DXVK stack or a native-Windows run remains the unblock.
