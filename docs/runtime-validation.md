@@ -585,3 +585,21 @@ handler was found by this route.
 **Conclusion:** no input/automation route found so far reaches a session in
 this environment. A readable UI or a native Windows run remains the unblock.
 
+
+
+## 2026-12-02 host re-check (same local blocker)
+
+On the current host a discrete GPU is available (`vulkaninfo --summary`:
+NVIDIA GeForce GTX 1060 6 GB, Vulkan 1.4.341, proprietary driver 580.196.07;
+`/dev/dri/card0`), but this does **not** unblock client acceptance locally:
+
+- `~/wine/bin/wine --version` is still `wine-11.21`, documented in
+  `docs/wine-runtime-guide.md` as built without Vulkan support.
+- No 32-bit Vulkan loader ICD (`libvulkan.so.1`) and no DXVK installation were
+  found in this account, so the Direct3D-9 → Vulkan path cannot be reproduced.
+- The working GE-Proton 11 + DXVK + native `d3dx9_41` stack lives in another
+  account's directory and is **not readable** from this session; it remains
+  reference-only, as recorded in `knowledge/topics/external-linux-runtime-notes.md`.
+
+No client session was attempted and no in-game acceptance is claimed. Revisit
+only with a readable GE-Proton/DXVK stack or a native-Windows run.

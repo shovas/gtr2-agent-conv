@@ -4203,3 +4203,25 @@ child index means and the union span, grouped by `(control, extra byte)`.
 - Implication: the extra byte is not a direct record-index split threshold or
   gap fraction. Its two nibbles (hi+lo == 7 or 15) remain semantically
   unassigned; producer-side evidence is still required. No code change.
+
+
+## 2026-12-02 GMT f0 no-wrap slice (read-only, signal not decoder)
+
+Bounded sample: 78 stock GTR2 location archives, 25,878 mesh markers, of which
+**20,726** have a preceding mesh with `vertex_count < 256` (so the known
+1..4 offset signal cannot be a mod-256 wrap artifact). Grouping by
+`(prev_vertex_count - f0_byte0, prev_vertex_count - f0_byte2)`:
+
+- Both offsets in 1..4 rise to **89.7%** (from the previously reported 84.6%
+  on all meshes), consistent with a small non-wrapped subtraction but still
+  not an exact rule.
+- Top pairs: `(2,1)` 48.4%, `(1,4)` 20.2%, `(1,2)` 9.8%; no pair exceeds 50%.
+- New conditional signal: the pair distribution depends on `prev_vertex_count
+  mod 16`. `(1,4)` occurs in 37.4% of meshes whose previous vertex count is
+  `0 mod 16` and 30.7% at `4 mod 16`, but only 1.7-11% for most other classes;
+  `(2,1)` peaks at `6 mod 16` (80.6%) and `2 mod 16` (71.4%). Material index
+  mod 4, stream3 presence, current vertex count and extra-block presence are
+  much weaker selectors. This suggests a vertex-buffer alignment/rounding
+  dependency, but no exact formula from the tested residues was found.
+- Conclusion: still a corpus signal, not a decoder; producer/consumer evidence
+  is required. No code change.
