@@ -132,6 +132,13 @@ def old_to_new_semantic(data: bytes) -> bytes:
     decoded = gmt_semantic.read_gmt(data)
     subs = decoded["submeshes"]
     if not subs:
+        # Semantic decoder found no submeshes. Fall back to structural bridge
+        # when the old 0x174 table indicates objects (e.g. 0-mesh-record GMTs
+        # with table-described geometry). Keeps conversion from crashing on
+        # rare edge cases; geometry semantics are structural only in this path.
+        table = struct.unpack_from("<8I", data, TABLE_OFF)
+        if table[0] >= 1:
+            return old_to_new(data)
         raise ValueError("no decodable submeshes")
 
     old_obj = struct.unpack_from("<I", data, 0)[0]

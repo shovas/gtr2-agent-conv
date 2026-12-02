@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-01 - GMT semantic fallback for no-submesh old-layout edge case
+- `gmt_layout.old_to_new_semantic()` now falls back to the structural `old_to_new()` bridge when semantic submesh detection finds no submeshes but the old 0x174 table indicates objects. Fixes `ValueError: no decodable submeshes` on encrypted old-layout GMTs with 0 mesh records (verified: SimTopRace2009/TC2000 Baires `JET.GMT` now converts; SimTop Baires validates ok, TC2000 Baires converts but has unrelated unresolved `logos.gtr` validation issues). Regression test added.
+
 ## 2026-11-30 - Ignore split GMT texture-name artifacts
 - Race07 texture-ref collection now ignores GMT strings that are mid-token truncations caused by fixed-size field/boundary splits (e.g. `GENERAL_S.DDS` extracted as `_S.DDS`). Bounded raw-byte checks keep real refs and drop false unresolved entries; conversion reports now include `split_artifact_refs_ignored`, whole-game coverage aggregates it, and `conversion_status.py` surfaces it. Regression added. Existing whole-game reports are not regenerated.
 
