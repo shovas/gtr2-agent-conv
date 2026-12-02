@@ -10,6 +10,7 @@ recorded in a manifest so interrupted runs resume without reconverting inputs.
 This is structural/offline validation only, not in-game acceptance.
 """
 from __future__ import annotations
+from corpus_paths import CORPUS_ROOT
 
 import argparse
 import ast
@@ -98,8 +99,8 @@ def _atomic_write_json(path: Path, data) -> None:
     os.replace(tmp, path)
 
 
-def _repo_root() -> Path:
-    return Path(__file__).resolve().parent.parent
+def _corpus_root() -> Path:
+    return CORPUS_ROOT
 
 
 def _templates(source_root: Path, template_dir: Path | None) -> dict[str, Path]:
@@ -109,7 +110,7 @@ def _templates(source_root: Path, template_dir: Path | None) -> dict[str, Path]:
     must stay source-side. Same-name GTR2 counterparts are preferred; the
     generic Anderstorp template for the same suffix is the fallback.
     """
-    gtr_locations = _repo_root() / "GTR2Steam" / "GameData" / "Locations"
+    gtr_locations = _corpus_root() / "GTR2Steam" / "GameData" / "Locations"
     if template_dir is None:
         template_dir = gtr_locations / _TEMPLATE_LAYOUT
     if not template_dir.is_dir():
@@ -162,7 +163,7 @@ def _shared_archives(source_root: Path) -> tuple[Path, ...]:
 
 def _known_archives(target: Path, source_root: Path) -> set[str]:
     names: set[str] = set()
-    stock = _repo_root() / "GTR2Steam" / "GameData"
+    stock = _corpus_root() / "GTR2Steam" / "GameData"
     for root in (stock, target):
         if not root.is_dir():
             continue

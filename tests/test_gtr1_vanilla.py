@@ -8,10 +8,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import mas_tool  # noqa: E402
 
-GTR1 = ROOT.parent / "GTR1Vanilla"
+GTR1 = CORPUS_ROOT / "GTR1Vanilla"
 MAGIC = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bdbba6bf90")
 
 

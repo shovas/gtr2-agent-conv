@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import mas_tool  # noqa: E402
 import mts_format as mf  # noqa: E402
@@ -24,7 +25,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_real_headers_both_variants(self):
         counts = Counter()
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -46,7 +47,7 @@ class MtsFormatTest(unittest.TestCase):
     def test_48_byte_records_are_not_simple_position_triples(self):
         """Negative result: 48-byte grid does not decode as 3 float triples."""
         groups = {}
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -68,7 +69,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_48_byte_alignment_is_weak_on_largest_pair(self):
         groups = {}
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -87,7 +88,7 @@ class MtsFormatTest(unittest.TestCase):
     def test_candidate_float_run_is_not_a_normal_array(self):
         import math
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -108,7 +109,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_descriptor_tail_states(self):
         states = total = 0
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -129,7 +130,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_descriptor_packed_field_pattern(self):
         flags = lows = total = 0
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -151,7 +152,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_mesh_table_resolves_submeshes(self):
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -174,7 +175,7 @@ class MtsFormatTest(unittest.TestCase):
         import gmt_format
 
         template = None
-        for p in (ROOT.parent / "GTR2Steam/GameData").rglob("*.gtr"):
+        for p in (CORPUS_ROOT / "GTR2Steam/GameData").rglob("*.gtr"):
             if not p.is_file():
                 continue
             for e in mas_tool.read_archive(p)[1]:
@@ -187,7 +188,7 @@ class MtsFormatTest(unittest.TestCase):
             self.skipTest("GTR2 GMT template not present")
         converted = 0
         for root in ("F1C", "F12002"):
-            for archive in glob.glob(str(ROOT.parent / root / "**" / "*.mas"),
+            for archive in glob.glob(str(CORPUS_ROOT / root / "**" / "*.mas"),
                                      recursive=True):
                 try:
                     entries = mas_tool.read_archive(archive)[1]
@@ -216,7 +217,7 @@ class MtsFormatTest(unittest.TestCase):
         """The 36-byte 'material' records actually hold triangle indices."""
         found = 0
         for root in ("F12002", "F1C", "NascarSimRacing"):
-            for archive in glob.glob(str(ROOT.parent / root / "**" / "*.mas"),
+            for archive in glob.glob(str(CORPUS_ROOT / root / "**" / "*.mas"),
                                      recursive=True):
                 try:
                     entries = mas_tool.read_archive(archive)[1]
@@ -250,7 +251,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_material_records_are_shared_rig_tables(self):
         by = {}
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -273,7 +274,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_material_ids_have_no_local_name_table(self):
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -295,7 +296,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_material_numbers_stable_across_same_name_files(self):
         found = {}
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -311,7 +312,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_material_numeric_fields_decode(self):
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -328,7 +329,7 @@ class MtsFormatTest(unittest.TestCase):
         self.assertTrue(all(0 < x < 1024 for v in vals for x in v))
 
     def test_detail_cli(self):
-        loose = [p for p in ROOT.parent.joinpath("NascarSimRacing").rglob("*.MTS")
+        loose = [p for p in CORPUS_ROOT.joinpath("NascarSimRacing").rglob("*.MTS")
                  if (p.read_bytes()[:16] in (mf.MAGIC_410, mf.MAGIC_420))]
         if not loose:
             self.skipTest("loose CUBE MTS files not present")
@@ -343,7 +344,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_material_records_4_10(self):
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -361,7 +362,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_material_records_in_4_10_corpus(self):
         parsed = total = 0
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -380,7 +381,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_geometry_blocks_from_table_offsets(self):
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -402,7 +403,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_post_normal_block_is_float_data(self):
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -422,7 +423,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_normal_end_field_is_not_an_index_array(self):
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -443,7 +444,7 @@ class MtsFormatTest(unittest.TestCase):
     def test_36byte_records_are_not_positions(self):
         """Regression: the voff records are indices/materials, not float positions."""
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -467,7 +468,7 @@ class MtsFormatTest(unittest.TestCase):
     def test_vertex_decode_corpus(self):
         import math
         checked = ok = 0
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -494,7 +495,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_rig_table_triangles(self):
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -512,7 +513,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_vertex_normal_strides_from_offsets(self):
         checked = 0
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -534,7 +535,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_alternate_submesh_record(self):
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -550,7 +551,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_mesh_table_header_without_submesh_records(self):
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -569,7 +570,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_mesh_table_in_4_10_corpus(self):
         parsed = total = 0
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -587,7 +588,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_mesh_table_across_corpus(self):
         parsed = total = 0
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -605,7 +606,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_submesh_descriptor_grid(self):
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if p.is_file() and p.suffix.lower() == ".mas":
                 for e in mas_tool.read_archive(p)[1]:
@@ -622,7 +623,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_object_count_vs_submesh_names(self):
         hits = total = 0
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -641,7 +642,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_varying_fields_align_to_48_byte_grid(self):
         groups = {}
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -673,7 +674,7 @@ class MtsFormatTest(unittest.TestCase):
 
     def test_48_byte_vertex_stride_from_same_size_pair(self):
         groups = {}
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue
@@ -694,7 +695,7 @@ class MtsFormatTest(unittest.TestCase):
     def test_rig_triples_form_coherent_surface_patch(self):
         """Per-rig triples are a disk-like triangle surface, not arbitrary indices."""
         sample = None
-        for a in glob.glob(str(ROOT.parent / "NascarSimRacing" / "**" / "*"), recursive=True):
+        for a in glob.glob(str(CORPUS_ROOT / "NascarSimRacing" / "**" / "*"), recursive=True):
             p = Path(a)
             if not p.is_file() or p.suffix.lower() != ".mas":
                 continue

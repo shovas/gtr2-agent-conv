@@ -45,7 +45,7 @@ See `FEATURES.md` for example agent requests and `CAPABILITIES.md` for verificat
 
 - Python 3.9+ (developed/tested on Linux).
 - Python standard library only; no pip install required.
-- Optional external game/reference corpora are documented in `AGENTS.md`; tests skip when absent.
+- Optional external game/reference corpora are documented in `AGENTS.md` (direct `../` siblings or gathered under `../isimotor/`); corpus-backed tests skip when absent.
 
 ## Setup
 

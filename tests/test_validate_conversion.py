@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gmt_layout  # noqa: E402
 import mas_tool  # noqa: E402
@@ -16,7 +17,7 @@ OLD_MAGIC = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba8bf90")
 
 
 def _old_gmts(limit=10):
-    for archive in glob.glob(str(ROOT.parent / "RF1Vanilla" / "**" / "*.mas"), recursive=True):
+    for archive in glob.glob(str(CORPUS_ROOT / "RF1Vanilla" / "**" / "*.mas"), recursive=True):
         try:
             _, entries = mas_tool.read_archive(archive)
         except Exception:
@@ -85,7 +86,7 @@ class ValidateConversionTest(unittest.TestCase):
         import mas_tool
 
         # Deterministic known-good sample keeps this test in the quick tier.
-        archive = (ROOT.parent / "CopaPetrobrasdeMarcas" / "Gamedata"
+        archive = (CORPUS_ROOT / "CopaPetrobrasdeMarcas" / "Gamedata"
                    / "Scripts" / "pits.mas")
         if not archive.is_file():
             self.skipTest("GSC sample archive not present")
@@ -209,7 +210,7 @@ class ValidateConversionTest(unittest.TestCase):
         self.assertFalse(vc._float_lists_equal([(float("nan"), 1.0)],
                                                [(0.0, 1.0)]))
         # STANDS01.GMT carries NaN UVs that are preserved byte-for-byte.
-        for archive in glob.glob(str(ROOT.parent / "RF1Vanilla" / "**" / "*.mas"), recursive=True):
+        for archive in glob.glob(str(CORPUS_ROOT / "RF1Vanilla" / "**" / "*.mas"), recursive=True):
             try:
                 _, entries = mas_tool.read_archive(archive)
             except Exception:
@@ -227,9 +228,11 @@ class ValidateConversionTest(unittest.TestCase):
 
     def test_multi_object_semantic_geometry_validation(self):
         """Multi-object rF1 GMTs convert losslessly via the semantic bridge."""
+        if not (CORPUS_ROOT / 'RF1Vanilla').is_dir():
+            self.skipTest("RF1Vanilla corpus not present")
         import struct
         checked = 0
-        for archive in glob.glob(str(ROOT.parent / "RF1Vanilla" / "**" / "*.mas"), recursive=True):
+        for archive in glob.glob(str(CORPUS_ROOT / "RF1Vanilla" / "**" / "*.mas"), recursive=True):
             try:
                 _, entries = mas_tool.read_archive(archive)
             except Exception:

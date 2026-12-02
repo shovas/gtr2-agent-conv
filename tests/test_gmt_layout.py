@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gmt_format  # noqa: E402
 import gmt_layout  # noqa: E402
@@ -21,7 +22,7 @@ import mas_tool  # noqa: E402
 def _all_old_gmts():
     """One cached scan of the encrypted rF1 sample set (fixture caching)."""
     out = []
-    for a in glob.glob(str(ROOT.parent / "RF1Vanilla" / "**" / "*"), recursive=True):
+    for a in glob.glob(str(CORPUS_ROOT / "RF1Vanilla" / "**" / "*"), recursive=True):
         if not os.path.isfile(a) or not a.lower().endswith(".mas"):
             continue
         for e in mas_tool.read_archive(a)[1]:
@@ -165,7 +166,7 @@ class GmtLayoutTest(unittest.TestCase):
         self.assertGreater(checked, 0)
 
     def test_rejects_new_layout_input(self):
-        sample = next(((a, e) for a in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*"), recursive=True)
+        sample = next(((a, e) for a in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*"), recursive=True)
                        if os.path.isfile(a) and a.lower().endswith(".gtr")
                        for e in mas_tool.read_archive(a)[1] if e.name.lower().endswith(".gmt")), None)
         if sample is None:
@@ -179,7 +180,7 @@ class GmtLayoutTest(unittest.TestCase):
         import struct
         for root, name in (("Automobilista", "ADVERTISEMENT001.GMT"),
                            ("CopaPetrobrasdeMarcas", "PURCHASED.GMT")):
-            base = ROOT.parent / root
+            base = CORPUS_ROOT / root
             if not base.is_dir():
                 continue
             raw = None
@@ -216,7 +217,7 @@ class GmtLayoutTest(unittest.TestCase):
                  ("CopaPetrobrasdeMarcas", "PURCHASED.GMT"),
                  ("StockCarExtreme", "ARMCO01.GMT"))
         for root, name in cases:
-            base = ROOT.parent / root
+            base = CORPUS_ROOT / root
             if not base.is_dir():
                 continue
             raw = None

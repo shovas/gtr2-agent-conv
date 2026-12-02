@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gmt_format as gf  # noqa: E402
 import mas_tool  # noqa: E402
@@ -24,7 +25,7 @@ def _samples():
         "FUELHOSE.GMT": "extra vertex block",
     }
     found = {}
-    for arc in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*.gtr"), recursive=True):
+    for arc in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.gtr"), recursive=True):
         try:
             _, entries = mas_tool.read_archive(arc)
         except Exception:

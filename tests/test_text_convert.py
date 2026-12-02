@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import text_convert as tc  # noqa: E402
 
@@ -21,6 +22,8 @@ View=mainview
 
 class TextConvertTest(unittest.TestCase):
     def test_volvo_style_ani_gets_motion_blocks(self):
+        if not (CORPUS_ROOT / 'GTR2Steam').is_dir():
+            self.skipTest("GTR2Steam corpus not present")
         import gtl_to_gtr2 as gtl
         import os
         import tempfile
@@ -94,7 +97,7 @@ class TextConvertTest(unittest.TestCase):
         # these strings remapped, so scanning one made the test silently
         # vacuous. Bama_SS.mas ships the same old stage-map string with a
         # parseable material table, which is what the slice check needs.
-        archive = (ROOT.parent / "RF1Vanilla/GameData/Locations/"
+        archive = (CORPUS_ROOT / "RF1Vanilla/GameData/Locations/"
                    "BamaSuperspeedway/Bama_SS.mas")
         if not archive.is_file():
             self.skipTest("rF1 Bama source archive not present")
@@ -192,8 +195,10 @@ class TextConvertTest(unittest.TestCase):
 
     def test_gtl_trk_corpus_keeps_crlf(self):
         """All GTL TRK rewrites preserve uniform CRLF endings."""
+        if not (CORPUS_ROOT / 'GTLSteam').is_dir():
+            self.skipTest("GTLSteam corpus not present")
         checked = 0
-        for path in (ROOT.parent / "GTLSteam").rglob("*"):
+        for path in (CORPUS_ROOT / "GTLSteam").rglob("*"):
             if path.suffix.lower() != ".trk":
                 continue
             with path.open(encoding="latin-1", newline="") as handle:
@@ -204,7 +209,7 @@ class TextConvertTest(unittest.TestCase):
         self.assertGreaterEqual(checked, 20)
 
     def test_tree_check_on_real_corpus(self):
-        src = ROOT.parent / "RF1Vanilla/GameData/Locations/Joesville"
+        src = CORPUS_ROOT / "RF1Vanilla/GameData/Locations/Joesville"
         if not src.is_dir():
             self.skipTest("RF1Vanilla sample track not present")
         report = tc.convert_tree(src, Path(os.environ.get("TMPDIR","/tmp"))/"unused", check=True)
@@ -217,7 +222,7 @@ class TextConvertTest(unittest.TestCase):
         """An end-to-end converted tree has corpus-conforming TRK references."""
         import tempfile
         import gtl_to_gtr2 as g2g
-        source = ROOT.parent / "RF1Vanilla/GameData/Locations/Joesville"
+        source = CORPUS_ROOT / "RF1Vanilla/GameData/Locations/Joesville"
         if not source.is_dir():
             self.skipTest("RF1Vanilla sample track not present")
         with tempfile.TemporaryDirectory() as td:
@@ -268,7 +273,7 @@ class TextConvertTest(unittest.TestCase):
 
     def test_tdf_track_vars_transfer_to_gdb(self):
         """rF1 per-track .tdf surface variables move into the GTR2 GDB."""
-        tdf = (ROOT.parent / "RF1Vanilla/GameData/Locations/Joesville"
+        tdf = (CORPUS_ROOT / "RF1Vanilla/GameData/Locations/Joesville"
                / "Joesville_Speedway.tdf")
         if not tdf.is_file():
             self.skipTest("rF1 Joesville TDF not present")
@@ -287,15 +292,15 @@ class TextConvertTest(unittest.TestCase):
         import tempfile
         import gtl_to_gtr2 as gtl
 
-        src = ROOT.parent / "RF1Vanilla/GameData/Locations/Joesville"
-        template_dir = ROOT.parent / "GTR2Steam/GameData/Locations/Anderstorp"
-        shared = (ROOT.parent / "RF1Vanilla/GameData/Locations/commonmaps.mas",)
+        src = CORPUS_ROOT / "RF1Vanilla/GameData/Locations/Joesville"
+        template_dir = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp"
+        shared = (CORPUS_ROOT / "RF1Vanilla/GameData/Locations/commonmaps.mas",)
         if not src.is_dir() or not template_dir.is_dir() or not shared[0].is_file():
             self.skipTest("rF1/GTR2 Anderstorp corpora not present")
         templates = {p.name.lower(): p for p in template_dir.iterdir()
                      if p.is_file() and p.suffix.lower() in (".gdb", ".aiw")}
         self.assertTrue(templates)
-        gtr_shared = {p.name.lower() for p in (ROOT.parent / "GTR2Steam/GameData").rglob("*")
+        gtr_shared = {p.name.lower() for p in (CORPUS_ROOT / "GTR2Steam/GameData").rglob("*")
                       if p.is_file() and p.suffix.lower() == ".gtr"}
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             out = Path(td) / "converted"
@@ -313,7 +318,7 @@ class TextConvertTest(unittest.TestCase):
         import glob
         import media_tool
         samples = [p for p in glob.glob(
-            str(ROOT.parent / "Race07Complete" / "**" / "*.scn"), recursive=True)
+            str(CORPUS_ROOT / "Race07Complete" / "**" / "*.scn"), recursive=True)
             if open(p, "rb").read(4) == b"\x0f\xb1\xff\xff"]
         if not samples:
             self.skipTest("encrypted SCN corpus not present")

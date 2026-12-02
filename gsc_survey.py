@@ -16,6 +16,7 @@ Corpus-verified on the decodable subset: ``is_gsc_decodable()`` recall 1.00,
 specificity 0.995; geometry invariants (UV==vertex count, in-range faces) hold.
 """
 from __future__ import annotations
+from corpus_paths import CORPUS_ROOT
 
 import argparse
 import json
@@ -39,7 +40,7 @@ DEFAULT_CACHE = ROOT / ".cache" / "gsc_gmt_index.json"
 
 def member_key(archive: Path, entry: mas_tool.Entry) -> str:
     """Stable cache key for one archive member."""
-    rel = os.path.relpath(archive, ROOT.parent)
+    rel = os.path.relpath(archive, CORPUS_ROOT)
     return f"{rel}|{entry.name}|{entry.size}|{entry.zsize}"
 
 
@@ -101,7 +102,7 @@ def survey(corpora: tuple[str, ...] = CORPORA, budget: float = 0.0,
     started = time.time()
     archives = new = hits = members = 0
     for root in corpora:
-        base = ROOT.parent / root
+        base = CORPUS_ROOT / root
         if not base.is_dir():
             continue
         for arc in sorted(base.rglob("*.mas")):

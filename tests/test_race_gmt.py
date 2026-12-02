@@ -9,13 +9,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import race_gmt  # noqa: E402
 
 
 class RaceGmtTest(unittest.TestCase):
     def test_real_headers(self):
-        files = [p for p in glob.glob(str(ROOT.parent / "Race07Complete" / "**" / "*"), recursive=True)
+        files = [p for p in glob.glob(str(CORPUS_ROOT / "Race07Complete" / "**" / "*"), recursive=True)
                  if Path(p).is_file() and Path(p).read_bytes()[:8] == race_gmt.MAGIC]
         if not files:
             self.skipTest("RaceGMT files not present")
@@ -27,8 +28,8 @@ class RaceGmtTest(unittest.TestCase):
             self.assertEqual(len(h.floats), 12)
 
     def test_record_strides_from_same_size_pair(self):
-        a = ROOT.parent / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
-        b = ROOT.parent / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_02.gmt"
+        a = CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
+        b = CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_02.gmt"
         if not (a.is_file() and b.is_file()):
             self.skipTest("PEOPLE_STAND pair not present")
         report = race_gmt.diff_strides(a.read_bytes(), b.read_bytes())
@@ -37,7 +38,7 @@ class RaceGmtTest(unittest.TestCase):
         self.assertGreater(distances.get(64, 0), 10)
 
     def test_position_records(self):
-        p = ROOT.parent / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
+        p = CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
         if not p.is_file():
             self.skipTest("PEOPLE_STAND sample not present")
         tris = race_gmt.read_positions(p.read_bytes())
@@ -46,7 +47,7 @@ class RaceGmtTest(unittest.TestCase):
         self.assertAlmostEqual(tris[0][0][0], 25.1521, places=3)
 
     def test_materials_cli(self):
-        p = ROOT.parent / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
+        p = CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
         if not p.is_file():
             self.skipTest("PEOPLE_STAND_01 not present")
         buf = io.StringIO()
@@ -62,7 +63,7 @@ class RaceGmtTest(unittest.TestCase):
     def test_stage_channel_groups(self):
         groups = 0
         l2_nonzero = 0
-        for p in glob.glob(str(ROOT.parent / "Race07Complete" / "**" / "*.gmt"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "Race07Complete" / "**" / "*.gmt"), recursive=True):
             data = Path(p).read_bytes()
             if data[:8] != race_gmt.MAGIC:
                 continue
@@ -82,7 +83,7 @@ class RaceGmtTest(unittest.TestCase):
     def test_stage_type_map_is_deterministic(self):
         blocks = []
         files = []
-        for p in glob.glob(str(ROOT.parent / "Race07Complete" / "**" / "*.gmt"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "Race07Complete" / "**" / "*.gmt"), recursive=True):
             data = Path(p).read_bytes()
             if data[:8] == race_gmt.MAGIC:
                 files.append(data)
@@ -106,7 +107,7 @@ class RaceGmtTest(unittest.TestCase):
                 self.assertGreaterEqual(count / total, 0.8)
 
     def test_stage_numeric_tail_correlates_with_prefix(self):
-        files = [p for p in ROOT.parent.joinpath("Race07Complete").rglob("*.gmt")
+        files = [p for p in CORPUS_ROOT.joinpath("Race07Complete").rglob("*.gmt")
                  if p.read_bytes()[:8] == race_gmt.MAGIC]
         if not files:
             self.skipTest("RaceGMT files not present")
@@ -119,7 +120,7 @@ class RaceGmtTest(unittest.TestCase):
         self.assertIn(seen.get("L1"), ((2, 1), (2, 4)))
 
     def test_material_stage_groups(self):
-        p = ROOT.parent / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
+        p = CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
         if not p.is_file():
             self.skipTest("PEOPLE_STAND sample not present")
         ss = race_gmt.read_material_strings(p.read_bytes())
@@ -132,7 +133,7 @@ class RaceGmtTest(unittest.TestCase):
 
     def test_material_strings_present_in_payload(self):
         import re
-        p = ROOT.parent / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
+        p = CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
         if not p.is_file():
             self.skipTest("PEOPLE_STAND sample not present")
         text = p.read_bytes().decode("latin-1")
@@ -141,7 +142,7 @@ class RaceGmtTest(unittest.TestCase):
 
     def test_triangle_record_framing(self):
         """PEOPLE_STAND's 36-byte records carry indices, group, ordinal, 5 f32."""
-        p = ROOT.parent / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
+        p = CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
         if not p.is_file():
             self.skipTest("PEOPLE_STAND sample not present")
         recs = race_gmt.read_triangle_records(p.read_bytes())
@@ -176,9 +177,9 @@ class RaceGmtTest(unittest.TestCase):
         import gmt_format as gf
         import mas_tool
 
-        source = ROOT.parent / ("Race07Complete/GameData/Locations/Marrakech/"
+        source = CORPUS_ROOT / ("Race07Complete/GameData/Locations/Marrakech/"
                                 "Models/PEOPLE_STAND_01.gmt")
-        archive = next((p for p in (ROOT.parent / "GTR2Steam/GameData").rglob("*.gtr")
+        archive = next((p for p in (CORPUS_ROOT / "GTR2Steam/GameData").rglob("*.gtr")
                         if p.is_file()), None)
         if not source.is_file() or archive is None:
             self.skipTest("RaceGMT/GTR2 template corpora not present")
@@ -207,9 +208,9 @@ class RaceGmtTest(unittest.TestCase):
 
         import mas_tool
 
-        source = (ROOT.parent / "Race07Complete/GameData/Locations/Marrakech"
+        source = (CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech"
                   / "Models/PEOPLE_STAND_01.gmt")
-        archive = next((p for p in (ROOT.parent / "GTR2Steam/GameData").rglob("*.gtr")
+        archive = next((p for p in (CORPUS_ROOT / "GTR2Steam/GameData").rglob("*.gtr")
                         if p.is_file()), None)
         if not source.is_file() or archive is None:
             self.skipTest("Race07/GTR2 corpora not present")
@@ -232,7 +233,7 @@ class RaceGmtTest(unittest.TestCase):
 
     def test_variant_submeshes_decode_zolder09_plots(self):
         """The 0x2000403d variant uses 88-byte vertices and decodes fully."""
-        base = (ROOT.parent / "Race07Complete/GameData/Locations/Zolder09"
+        base = (CORPUS_ROOT / "Race07Complete/GameData/Locations/Zolder09"
                 / "MODELS")
         for name, nv, ni in (("plots01.gmt", 37, 51), ("plots02.gmt", 32, 36)):
             path = base / name
@@ -255,7 +256,7 @@ class RaceGmtTest(unittest.TestCase):
 
     def test_submeshes_resolve_triangle_indices(self):
         """The 5 submesh vertex arrays resolve every triangle's u16 indices."""
-        base = ROOT.parent / "Race07Complete/GameData/Locations/Marrakech/Models"
+        base = CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech/Models"
         files = [base / f"PEOPLE_STAND_0{i}.gmt" for i in range(1, 6)]
         if not all(p.is_file() for p in files):
             self.skipTest("PEOPLE_STAND variants not present")
@@ -278,7 +279,7 @@ class RaceGmtTest(unittest.TestCase):
         """The table after the axes holds 5 world positions and UV corners."""
         from math import isfinite
 
-        base = ROOT.parent / "Race07Complete/GameData/Locations/Marrakech/Models"
+        base = CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech/Models"
         files = [base / f"PEOPLE_STAND_0{i}.gmt" for i in range(1, 6)]
         if not all(p.is_file() for p in files):
             self.skipTest("PEOPLE_STAND variants not present")
@@ -299,7 +300,7 @@ class RaceGmtTest(unittest.TestCase):
 
     def test_texture_axes_decode_f0(self):
         """Each triangle's texture axis (cos,sin) reproduces its column 0."""
-        base = ROOT.parent / "Race07Complete/GameData/Locations/Marrakech/Models"
+        base = CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech/Models"
         files = [base / f"PEOPLE_STAND_0{i}.gmt" for i in range(1, 6)]
         if not all(p.is_file() for p in files):
             self.skipTest("PEOPLE_STAND variants not present")
@@ -318,7 +319,7 @@ class RaceGmtTest(unittest.TestCase):
         """Column 0 is a unit-length projection of (x, y) at a constant angle."""
         import math
 
-        base = ROOT.parent / "Race07Complete/GameData/Locations/Marrakech/Models"
+        base = CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech/Models"
         files = [base / f"PEOPLE_STAND_0{i}.gmt" for i in range(1, 6)]
         if not all(p.is_file() for p in files):
             self.skipTest("PEOPLE_STAND variants not present")
@@ -335,7 +336,7 @@ class RaceGmtTest(unittest.TestCase):
         """Two per-triangle f32 columns shift exactly with the header bbox."""
         import statistics
 
-        base = ROOT.parent / "Race07Complete/GameData/Locations/Marrakech/Models"
+        base = CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech/Models"
         files = [base / f"PEOPLE_STAND_0{i}.gmt" for i in range(1, 6)]
         if not all(p.is_file() for p in files):
             self.skipTest("PEOPLE_STAND variants not present")
@@ -360,7 +361,7 @@ class RaceGmtTest(unittest.TestCase):
                 self.assertAlmostEqual(z, head[2], delta=3.0)
 
     def test_triangles_share_vertices(self):
-        p = ROOT.parent / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
+        p = CORPUS_ROOT / "Race07Complete/GameData/Locations/Marrakech/Models/PEOPLE_STAND_01.gmt"
         if not p.is_file():
             self.skipTest("PEOPLE_STAND sample not present")
         tris = race_gmt.read_positions(p.read_bytes())

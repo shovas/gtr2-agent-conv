@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import jca_crypt  # noqa: E402
 import text_convert as tc  # noqa: E402
@@ -61,8 +62,8 @@ class PhysConfigTest(unittest.TestCase):
         self.assertEqual(blocks[("final_drive", "bevel")], ["(1,1)"])
 
     def test_real_eng_and_grb(self):
-        teams = ROOT.parent / "Race07Complete" / "GameData" / "Teams"
-        target = ROOT.parent / "GTR2Steam" / "GameData" / "Teams"
+        teams = CORPUS_ROOT / "Race07Complete" / "GameData" / "Teams"
+        target = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
         if not teams.is_dir() or not target.is_dir():
             self.skipTest("corpus not present")
         for ext in (".eng", ".grb"):
@@ -81,8 +82,8 @@ class PhysConfigTest(unittest.TestCase):
                 self.assertEqual(out_blocks.get(key), tpl_blocks[key], (ext, key))
 
     def test_jca_source_is_decrypted(self):
-        teams = ROOT.parent / "Race07Complete" / "GameData" / "Teams"
-        target = ROOT.parent / "GTR2Steam" / "GameData" / "Teams"
+        teams = CORPUS_ROOT / "Race07Complete" / "GameData" / "Teams"
+        target = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
         if not teams.is_dir() or not target.is_dir():
             self.skipTest("corpus not present")
         src = next((p for p in teams.rglob("*.eng")

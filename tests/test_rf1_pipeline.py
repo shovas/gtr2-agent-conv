@@ -6,12 +6,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gmt_format  # noqa: E402
 import mas_tool  # noqa: E402
 import rf1_to_gtr2  # noqa: E402
 
-SOURCE = ROOT.parent / "RF1Vanilla/GameData/Locations/BamaSuperspeedway/Bama_SS.mas"
+SOURCE = CORPUS_ROOT / "RF1Vanilla/GameData/Locations/BamaSuperspeedway/Bama_SS.mas"
 
 
 class Rf1PipelineTest(unittest.TestCase):
@@ -36,7 +37,7 @@ class Rf1PipelineTest(unittest.TestCase):
                 self.assertGreater(len(g.meshes), 0, e.name)
                 self.assertEqual(gmt_format.write_gmt(g), e.data)
 
-            reference_path = (ROOT.parent / "gtr2-agent-tools" / "scripts"
+            reference_path = (CORPUS_ROOT / "gtr2-agent-tools" / "scripts"
                               / "gtr2_driving" / "gmt.py")
             if reference_path.is_file():
                 import importlib.util

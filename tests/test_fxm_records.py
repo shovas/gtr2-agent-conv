@@ -12,10 +12,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import fxm_tool  # noqa: E402
 
-SAMPLE = ROOT.parent / "GTR2Steam/GameData/Animations/Pit/FU_PreIdle4-R.FXM"
+SAMPLE = CORPUS_ROOT / "GTR2Steam/GameData/Animations/Pit/FU_PreIdle4-R.FXM"
 
 
 class FxmRecordTest(unittest.TestCase):
@@ -55,7 +56,7 @@ class FxmRecordTest(unittest.TestCase):
         self.assertGreater(sok, 0.9 * len(nodes) * 2)
 
     def test_nul_name_wiper_variant(self):
-        paths = glob.glob(str(ROOT.parent / "Race07Complete" / "**" / "BMW_MINI_CPITWIPER.FXA"),
+        paths = glob.glob(str(CORPUS_ROOT / "Race07Complete" / "**" / "BMW_MINI_CPITWIPER.FXA"),
                           recursive=True)
         if not paths:
             self.skipTest("wiper FXM sample not present")
@@ -67,7 +68,7 @@ class FxmRecordTest(unittest.TestCase):
                             for n in nodes))
 
     def test_nul_name_fxm_variant(self):
-        p = ROOT.parent / "Race07Complete/GameData/Animations/Driver/FPDRIVER_Vectra-SteerL_01.FXM"
+        p = CORPUS_ROOT / "Race07Complete/GameData/Animations/Driver/FPDRIVER_Vectra-SteerL_01.FXM"
         if not p.is_file():
             self.skipTest("NUL-name FXM sample not present")
         data = p.read_bytes()
@@ -83,7 +84,7 @@ class FxmRecordTest(unittest.TestCase):
         import struct
         checked = 0
         for corpus in ("GTR2Steam", "GTLSteam", "Race07Complete", "VolvoTheGame"):
-            for p in ROOT.parent.joinpath(corpus).rglob("*"):
+            for p in CORPUS_ROOT.joinpath(corpus).rglob("*"):
                 if not p.is_file():
                     continue
                 data = p.read_bytes()
@@ -108,7 +109,7 @@ class FxmRecordTest(unittest.TestCase):
         checked = 0
         for corpus in ("GTR2Steam", "GTLSteam", "VolvoTheGame", "Race07Vanilla",
                        "Race07Complete", "BMWM3Challenge"):
-            for p in ROOT.parent.joinpath(corpus).rglob("*"):
+            for p in CORPUS_ROOT.joinpath(corpus).rglob("*"):
                 if not p.is_file() or p.suffix.lower() not in (".fxm", ".fxa", ".lma"):
                     continue
                 data = p.read_bytes()
@@ -144,7 +145,7 @@ class FxmRecordTest(unittest.TestCase):
         self.assertIn("norm=1.0000", out)
 
     def test_corpus_consistency(self):
-        files = [p for p in ROOT.parent.joinpath("GTR2Steam").rglob("*")
+        files = [p for p in CORPUS_ROOT.joinpath("GTR2Steam").rglob("*")
                  if p.is_file() and p.suffix.lower() in (".fxm", ".fxa", ".lma")]
         if not files:
             self.skipTest("FXM corpus not present")
@@ -160,7 +161,7 @@ class FxmRecordTest(unittest.TestCase):
         files = []
         for root in ("GTR2Steam", "Race07Complete", "Race07Vanilla",
                      "VolvoTheGame", "BMWM3Challenge"):
-            files.extend(glob.glob(str(ROOT.parent / root / "**" / "*"), recursive=True))
+            files.extend(glob.glob(str(CORPUS_ROOT / root / "**" / "*"), recursive=True))
         target = None
         for p in files:
             if not Path(p).is_file():
@@ -181,7 +182,7 @@ class FxmRecordTest(unittest.TestCase):
 
 
     def test_semantic_decoder(self):
-        std = next((p for p in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*"),
+        std = next((p for p in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*"),
                                          recursive=True)
                     if p.lower().endswith(".fxm") and fxm_tool.parse_node_records(
                         Path(p).read_bytes())), None)
@@ -200,7 +201,7 @@ class FxmRecordTest(unittest.TestCase):
         for f in ("position", "quaternion", "scale"):
             self.assertEqual(keys[0][f], keys[1][f])
 
-        nul = next((p for p in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*"),
+        nul = next((p for p in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*"),
                                          recursive=True)
                     if p.lower().endswith(".lma") and fxm_tool.parse_nul_name_nodes(
                         Path(p).read_bytes())), None)
@@ -213,7 +214,7 @@ class FxmRecordTest(unittest.TestCase):
         """All NUL-variant nodes from the corpus have +/-1 scale components."""
         nodes = 0
         for root in ("GTR2Steam", "Race07Complete"):
-            for p in glob.glob(str(ROOT.parent / root / "**" / "*"), recursive=True):
+            for p in glob.glob(str(CORPUS_ROOT / root / "**" / "*"), recursive=True):
                 if not Path(p).is_file() or not p.lower().endswith((".lma", ".fxm", ".fxa")):
                     continue
                 try:
@@ -232,7 +233,7 @@ class FxmRecordTest(unittest.TestCase):
         checked = 0
         for root in ("GTR2Steam", "Race07Complete", "Race07Vanilla",
                      "VolvoTheGame", "BMWM3Challenge"):
-            for p in glob.glob(str(ROOT.parent / root / "**" / "*"), recursive=True):
+            for p in glob.glob(str(CORPUS_ROOT / root / "**" / "*"), recursive=True):
                 if not Path(p).is_file() or not p.lower().endswith((".fxm", ".fxa", ".lma")):
                     continue
                 try:
@@ -249,7 +250,7 @@ class FxmRecordTest(unittest.TestCase):
 
     def test_length_prefixed_fxm_variant(self):
         """SimBin pit-animation FXM files use length-prefixed bone names."""
-        p = ROOT.parent / ("GTR2Steam/GameData/Animations/Pit/"
+        p = CORPUS_ROOT / ("GTR2Steam/GameData/Animations/Pit/"
                            "WT01_dropgun01-l.fxm")
         if not p.is_file():
             self.skipTest("length-prefixed FXM sample not present")
@@ -269,7 +270,7 @@ class FxmRecordTest(unittest.TestCase):
 
     def test_marker2_rotation_track_variant(self):
         """marker=2 length-prefixed nodes are (time, quaternion) tracks."""
-        p = ROOT.parent / ("GTR2Steam/GameData/Animations/Pit/"
+        p = CORPUS_ROOT / ("GTR2Steam/GameData/Animations/Pit/"
                            "WT01_dropgun01-l.fxm")
         if not p.is_file():
             self.skipTest("rotation-track FXM sample not present")
@@ -291,7 +292,7 @@ class FxmRecordTest(unittest.TestCase):
 
     def test_trailing_name_fxm_variant(self):
         """Cockpit-wiper FXM files place the node name after the keyframes."""
-        p = ROOT.parent / ("Race07Complete/GameData/Teams/Camaro/"
+        p = CORPUS_ROOT / ("Race07Complete/GameData/Teams/Camaro/"
                            "Chevrolet_CPITWIPER.FXM")
         if not p.is_file():
             self.skipTest("trailing-name FXM sample not present")
@@ -310,7 +311,7 @@ class FxmRecordTest(unittest.TestCase):
 
     def test_single_key_fxa_variant(self):
         """FXA wipers use marker=0 with one key and a 28-byte tail."""
-        p = ROOT.parent / ("Race07Complete/GameData/Teams/BMW_CSL/"
+        p = CORPUS_ROOT / ("Race07Complete/GameData/Teams/BMW_CSL/"
                            "Bmw_CPITWIPER.FXA")
         if not p.is_file():
             self.skipTest("single-key FXA sample not present")
@@ -332,7 +333,7 @@ class FxmRecordTest(unittest.TestCase):
         counts = collections.Counter()
         for corpus in ("GTR2Steam", "GTLSteam", "BMWM3Challenge", "Race07Complete",
                        "Race07Vanilla", "VolvoTheGame"):
-            for p in glob.glob(str(ROOT.parent / corpus / "**" / "*"), recursive=True):
+            for p in glob.glob(str(CORPUS_ROOT / corpus / "**" / "*"), recursive=True):
                 if not Path(p).is_file() or not p.lower().endswith((".fxm", ".fxa", ".lma")):
                     continue
                 try:

@@ -5,13 +5,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gmt_format  # noqa: E402
 
 
 class GmtFormatTest(unittest.TestCase):
     def test_parse_write_roundtrip_real(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Teams/M-FPDriver.gmt"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Teams/M-FPDriver.gmt"
         if not p.exists():
             self.skipTest("GTR2 GMT not present")
         g = gmt_format.parse_gmt(p)
@@ -21,7 +22,7 @@ class GmtFormatTest(unittest.TestCase):
         self.assertEqual(g.magic, gmt_format.GMT_MAGIC)
 
     def test_parse_write_roundtrip_gtl(self):
-        p = ROOT.parent / "GTLSteam/GameData/Teams/M-FPDriver.gmt"
+        p = CORPUS_ROOT / "GTLSteam/GameData/Teams/M-FPDriver.gmt"
         if not p.exists():
             self.skipTest("GTL GMT not present")
         g = gmt_format.parse_gmt(p)
@@ -29,7 +30,7 @@ class GmtFormatTest(unittest.TestCase):
         self.assertEqual(out, p.read_bytes())
 
     def test_mesh_material_index_in_range(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Teams/M-FPDriver.gmt"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Teams/M-FPDriver.gmt"
         if not p.exists():
             self.skipTest("GTR2 GMT not present")
         g = gmt_format.parse_gmt(p)
@@ -41,11 +42,11 @@ class GmtFormatTest(unittest.TestCase):
                 self.assertLess(m.record.material_index, mat_count)
 
     def test_roundtrip_from_archive_sample(self):
-        mas_p = ROOT.parent / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_OBJ.gtr"
+        mas_p = CORPUS_ROOT / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_OBJ.gtr"
         if not mas_p.exists():
             self.skipTest("archive not present")
         import importlib.util
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
         for name, data in mas.mas_unpack_to_data(str(mas_p)):
             if name.lower().endswith('.gmt'):
@@ -55,11 +56,11 @@ class GmtFormatTest(unittest.TestCase):
                 break
 
     def test_vertex_stride_and_material_index(self):
-        mas_p = ROOT.parent / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_OBJ.gtr"
+        mas_p = CORPUS_ROOT / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_OBJ.gtr"
         if not mas_p.exists():
             self.skipTest("archive not present")
         import importlib.util, struct
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
         for name, data in mas.mas_unpack_to_data(str(mas_p)):
             if name.lower().endswith('.gmt'):
@@ -72,11 +73,11 @@ class GmtFormatTest(unittest.TestCase):
                 break
 
     def test_material_l0_heuristic_bumper_a(self):
-        mas_p = ROOT.parent / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_OBJ.gtr"
+        mas_p = CORPUS_ROOT / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_OBJ.gtr"
         if not mas_p.exists():
             self.skipTest("archive not present")
         import importlib.util
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
         for name, data in mas.mas_unpack_to_data(str(mas_p)):
             if name == 'BMW_M3GTR_BUMPER_A.GMT':
@@ -88,11 +89,11 @@ class GmtFormatTest(unittest.TestCase):
                 break
 
     def test_48byte_vertex_blocks(self):
-        mas_p = ROOT.parent / "GTR2Steam/GameData/Scripts/crew.gtr"
+        mas_p = CORPUS_ROOT / "GTR2Steam/GameData/Scripts/crew.gtr"
         if not mas_p.exists():
             self.skipTest("crew.gtr not present")
         import importlib.util
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
         for name, data in mas.mas_unpack_to_data(str(mas_p)):
             if name == 'FUELHOSE.GMT':
@@ -105,11 +106,11 @@ class GmtFormatTest(unittest.TestCase):
                 break
 
     def test_extra_vertex_stream_offsets(self):
-        mas_p = ROOT.parent / "GTR2Steam/GameData/Locations/Anderstorp/Anderstorp.gtr"
+        mas_p = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp/Anderstorp.gtr"
         if not mas_p.exists():
             self.skipTest("Anderstorp.gtr not present")
         import importlib.util
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
         for name, data in mas.mas_unpack_to_data(str(mas_p)):
             if name == 'ANNOUNCERSOUND01.GMT':
@@ -123,11 +124,11 @@ class GmtFormatTest(unittest.TestCase):
                 break
 
     def test_decoded_base_vertices_roundtrip(self):
-        mas_p = ROOT.parent / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_OBJ.gtr"
+        mas_p = CORPUS_ROOT / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_OBJ.gtr"
         if not mas_p.exists():
             self.skipTest("archive not present")
         import importlib.util
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
         for name, data in mas.mas_unpack_to_data(str(mas_p)):
             if name == 'BMW_M3GTR_BUMPER_A.GMT':
@@ -141,10 +142,10 @@ class GmtFormatTest(unittest.TestCase):
 
     def test_48byte_extra_block_and_driver_style(self):
         import struct, math, importlib.util
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
 
-        crew = ROOT.parent / "GTR2Steam/GameData/Scripts/crew.gtr"
+        crew = CORPUS_ROOT / "GTR2Steam/GameData/Scripts/crew.gtr"
         if crew.exists():
             for name, data in mas.mas_unpack_to_data(str(crew)):
                 if name == 'FUELHOSE.GMT':
@@ -163,7 +164,7 @@ class GmtFormatTest(unittest.TestCase):
                     self.assertEqual(m.extra_vertices[0].raw_u32[2], 0)
                     break
 
-        talent = ROOT.parent / "GTR2Steam/GameData/Teams/TALENT.GTR"
+        talent = CORPUS_ROOT / "GTR2Steam/GameData/Teams/TALENT.GTR"
         if talent.exists():
             for name, data in mas.mas_unpack_to_data(str(talent)):
                 if name == 'EXT_DRIVER_STYLE01.GMT':
@@ -177,17 +178,17 @@ class GmtFormatTest(unittest.TestCase):
 
     def test_material_stage_strings(self):
         import importlib.util
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
 
         samples = [
-            (ROOT.parent / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_OBJ.gtr", 'BMW_M3GTR_BUMPER_A.GMT',
+            (CORPUS_ROOT / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_OBJ.gtr", 'BMW_M3GTR_BUMPER_A.GMT',
              lambda g: ('BMW_M3GTR_BODY1.TGA' in g.materials[0].strings and 'EMAP_PAINT.DDS' in g.materials[0].strings and 'L0CMAPT0' in g.materials[0].stages[0].strings)),
-            (ROOT.parent / "GTR2Steam/GameData/Scripts/crew.gtr", 'FUELHOSE.GMT',
+            (CORPUS_ROOT / "GTR2Steam/GameData/Scripts/crew.gtr", 'FUELHOSE.GMT',
              lambda g: ('FUELHOSE.DDS' in g.materials[0].strings and g.materials[0].stages[0].name == 'L0DIFFUSET0')),
-            (ROOT.parent / "GTR2Steam/GameData/Teams/TALENT.GTR", 'EXT_DRIVER_STYLE01.GMT',
+            (CORPUS_ROOT / "GTR2Steam/GameData/Teams/TALENT.GTR", 'EXT_DRIVER_STYLE01.GMT',
              lambda g: ('BODY_BLACKWHITE.DDS' in g.materials[0].strings)),
-            (ROOT.parent / "GTR2Steam/GameData/Locations/Anderstorp/Anderstorp.gtr", 'ANNOUNCERSOUND01.GMT',
+            (CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp/Anderstorp.gtr", 'ANNOUNCERSOUND01.GMT',
              lambda g: ('ROAD_S.TGA' in g.materials[0].strings and 'ROAD_B.TGA' in g.materials[0].strings)),
         ]
         for mas_p, gmt_name, check in samples:
@@ -204,10 +205,10 @@ class GmtFormatTest(unittest.TestCase):
         # Known odd case: not ISI 16-byte-header encrypted; header magic/flags are mangled.
         # Repairing to normal GMT magic+flags yields a structurally parseable/lossless-roundtrip GMT.
         import importlib.util, struct
-        mas_p = ROOT.parent / "GTLSteam/GameData/Teams/GTC-TC-76/Detomaso Pantera/DETOMASO_PANTERA_CPIT.gtl"
+        mas_p = CORPUS_ROOT / "GTLSteam/GameData/Teams/GTC-TC-76/Detomaso Pantera/DETOMASO_PANTERA_CPIT.gtl"
         if not mas_p.exists():
             self.skipTest("GTL DETOMASO CPIT not present")
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
         normal = bytes.fromhex('c8cfd2d8ced8e6c3d6ded8bebba7bf90')
         for name, data in mas.mas_unpack_to_data(str(mas_p)):
@@ -228,8 +229,8 @@ class GmtFormatTest(unittest.TestCase):
         import mas_tool
         materials = []
         count = 0
-        paths = glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*.gtr"), recursive=True)
-        paths += glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*.mas"), recursive=True)
+        paths = glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.gtr"), recursive=True)
+        paths += glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.mas"), recursive=True)
         for archive in paths:
             try:
                 _, entries = mas_tool.read_archive(archive)
@@ -257,9 +258,9 @@ class GmtFormatTest(unittest.TestCase):
     def test_material_header_and_stage_trailing_params_observed(self):
         # Observed (semantics unconfirmed) numeric fields in material header and stage tails.
         import importlib.util, struct
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        mas_p = ROOT.parent / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_OBJ.gtr"
+        mas_p = CORPUS_ROOT / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_OBJ.gtr"
         if not mas_p.exists():
             self.skipTest("archive not present")
         for name, data in mas.mas_unpack_to_data(str(mas_p)):
@@ -280,10 +281,10 @@ class GmtFormatTest(unittest.TestCase):
         # Observed across large L0-heuristic GMT sample (semantics unconfirmed):
         # hdr_u32[6..15]==0, [20..23]==1.0f, [28]==1.0f, [32]==1.0f, [36]==0.
         import importlib.util, struct, glob, os
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:8]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:4]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:8]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:4]
         if not archives:
             self.skipTest("no archives")
         checked = 0
@@ -312,10 +313,10 @@ class GmtFormatTest(unittest.TestCase):
         # Observed in large L0-heuristic sample: texture filename strings (.DDS/.TGA/.BMP)
         # appear in stage block 3, not stages 0-2, for nearly all materials.
         import importlib.util, struct, glob, os, re
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
         if not archives:
             self.skipTest("no archives")
         tex_re = re.compile(br'\.(DDS|TGA|BMP)', re.I)
@@ -341,10 +342,10 @@ class GmtFormatTest(unittest.TestCase):
         # Observed: stage-3 texture filename strings commonly appear at offsets 28 and/or 200
         # within the 264-byte stage block. Semantics unconfirmed.
         import importlib.util, struct, glob, os, re
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
         if not archives:
             self.skipTest("no archives")
         tex_re = re.compile(br'[ -~]{4,}\.(DDS|TGA|BMP)\x00', re.I)
@@ -370,10 +371,10 @@ class GmtFormatTest(unittest.TestCase):
     def test_stage3_texture_slot_patterns_observed(self):
         # Observed: stage-3 texture slots commonly (28,200) or (28,); semantics unconfirmed.
         import importlib.util, struct, glob, os, re
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
         if not archives:
             self.skipTest("no archives")
         tex_re = re.compile(br'[\x20-\x7e]{4,}\.(DDS|TGA|BMP)\x00', re.I)
@@ -398,10 +399,10 @@ class GmtFormatTest(unittest.TestCase):
     def test_common_stage_shader_names_observed(self):
         # Observed common stage 0-2 shader names in L0-heuristic materials (semantics unconfirmed).
         import importlib.util, glob, os
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
         if not archives:
             self.skipTest("no archives")
         seen = set()
@@ -425,10 +426,10 @@ class GmtFormatTest(unittest.TestCase):
     def test_stage3_observed_param_fields(self):
         # Observed: stage-3 u32 at offset 24 and 92 have common value distributions; semantics unconfirmed.
         import importlib.util, struct, glob, os, collections
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
         if not archives:
             self.skipTest("no archives")
         c24=collections.Counter(); c92=collections.Counter(); total=0
@@ -452,10 +453,10 @@ class GmtFormatTest(unittest.TestCase):
         # Observed: when present, stream2 (rec[6]..rec[7]) and stream3 (rec[7]..rec[8])
         # are 32 bytes per vertex. Semantics unconfirmed.
         import importlib.util, glob, os
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
         if not archives:
             self.skipTest("no archives")
         seen_s2=seen_s3=0
@@ -478,10 +479,10 @@ class GmtFormatTest(unittest.TestCase):
     def test_mesh_record_observed_invariants(self):
         # Observed in scanned GTR2/GTL GMTs: rec[0]==0, vertex stride 32 or 48 (or 0 for empty).
         import importlib.util, glob, os
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
         if not archives:
             self.skipTest("no archives")
         total=0
@@ -502,10 +503,10 @@ class GmtFormatTest(unittest.TestCase):
     def test_mesh_flag_bit0x20_correlates_with_stream23(self):
         # Observed: mesh rec[1] bit 0x20 set iff stream2/3 blocks present (scanned sample).
         import importlib.util, glob, os
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
         if not archives:
             self.skipTest("no archives")
         total=s23=0
@@ -526,10 +527,10 @@ class GmtFormatTest(unittest.TestCase):
     def test_mesh_flag_bits_observed(self):
         # Observed in scanned samples: bit 0 always set, bit 14 always set, bit 1 set iff 48-byte extra vertex block.
         import importlib.util, glob, os
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
         if not archives:
             self.skipTest("no archives")
         total=extra=0
@@ -553,7 +554,7 @@ class GmtFormatTest(unittest.TestCase):
         import glob
         import mas_tool
         indices = []
-        for archive in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*.gtr"), recursive=True):
+        for archive in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.gtr"), recursive=True):
             try:
                 _, entries = mas_tool.read_archive(archive)
             except Exception:
@@ -582,7 +583,7 @@ class GmtFormatTest(unittest.TestCase):
         import mas_tool
         colors = {}
         total = white = 0
-        for archive in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*.gtr"), recursive=True):
+        for archive in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.gtr"), recursive=True):
             try:
                 _, entries = mas_tool.read_archive(archive)
             except Exception:
@@ -616,10 +617,10 @@ class GmtFormatTest(unittest.TestCase):
     def test_vertex_base_f0_mostly_zero_observed(self):
         # Observed: base vertex f0 (u32 at offset 0 of 32-byte vertex) is 0 in vast majority of samples.
         import importlib.util, glob, os
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:4]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:2]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:4]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:2]
         if not archives:
             self.skipTest("no archives")
         zero=nonzero=0
@@ -636,10 +637,10 @@ class GmtFormatTest(unittest.TestCase):
     def test_header_flags_observed_mask(self):
         # Observed in normal-magic GMTs: file flags at offset 4 use only bits in 0x06000020.
         import importlib.util, glob, os, struct
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:8]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:4]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:8]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:4]
         if not archives:
             self.skipTest("no archives")
         checked=0
@@ -655,10 +656,10 @@ class GmtFormatTest(unittest.TestCase):
     def test_mesh_table_first_offset_observed(self):
         # Observed in scanned normal-magic GMTs: mesh table first_record is 528 (0x210).
         import importlib.util, glob, os, struct
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:8]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:4]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:8]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:4]
         if not archives:
             self.skipTest("no archives")
         checked=0
@@ -676,10 +677,10 @@ class GmtFormatTest(unittest.TestCase):
     def test_header_name_field_observed(self):
         # Observed: 0x194..0x1D4 contains 64-byte null-terminated ASCII name (often matches basename; not always).
         import importlib.util, glob, os
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:8]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:4]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:8]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:4]
         if not archives:
             self.skipTest("no archives")
         checked=0
@@ -698,12 +699,12 @@ class GmtFormatTest(unittest.TestCase):
     def test_mas_gmt_magic_observed(self):
         # Observed: 26930/26931 MAS GMTs have normal magic; 1 known exception is DETOMASO_PANTERA_RAINSCREEN.GMT.
         import importlib.util, glob, os
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
         normal = bytes.fromhex('c8cfd2d8ced8e6c3d6ded8bebba7bf90')
         bad_magic = bytes.fromhex('ced8e6c3d6ded8bdbba6bf9000000000')
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))
         if not archives:
             self.skipTest("no archives")
         bad = []
@@ -722,10 +723,10 @@ class GmtFormatTest(unittest.TestCase):
     def test_stage_texture_strings_stage3_only_observed(self):
         # Observed: texture-like strings (.dds/.tga/.bmp) in material stage blocks appear in stage 3 only in scanned samples.
         import importlib.util, glob, os
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
         if not archives:
             self.skipTest("no archives")
         checked=0
@@ -744,14 +745,14 @@ class GmtFormatTest(unittest.TestCase):
     def test_extra_vertex_u32_observed(self):
         # Observed in 11 meshes (2918 verts): extra 16-byte vertex raw_u32 == [0, 0xFFFFFFFF, 0, 0].
         import importlib.util, glob, os
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
         archives = []
         for pat in ['GTR2Steam/GameData/Scripts/*.gtr', 'GTR2Steam/GameData/Teams/**/*.gtr', 'GTR2Steam/GameData/Vehicles/**/*.gtr',
                     'GTLSteam/GameData/Scripts/*.gtl', 'GTLSteam/GameData/Teams/**/*.gtl', 'GTLSteam/GameData/Vehicles/**/*.gtl']:
-            archives += sorted(glob.glob(str(ROOT.parent / pat), recursive=True))
+            archives += sorted(glob.glob(str(CORPUS_ROOT / pat), recursive=True))
         if not archives:
-            archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:30]
+            archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:30]
         meshes=verts=0
         for arc in archives:
             for name, data in mas.mas_unpack_to_data(arc):
@@ -770,10 +771,10 @@ class GmtFormatTest(unittest.TestCase):
     def test_mesh_index_bounds_observed(self):
         # Observed: mesh index values are within vertex_count in scanned samples; index_count not always multiple of 3.
         import importlib.util, glob, os, struct
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
         if not archives:
             self.skipTest("no archives")
         checked=mod3=0
@@ -798,10 +799,10 @@ class GmtFormatTest(unittest.TestCase):
         # Observed in scanned samples: rec[0,9,12-23]==0; rec[24] in {0,0xFFFFFFFF}; material index in bounds.
         # Rare observed rec[24..26] patterns: (0,0xFFFFFFFF,0) and (0xFFFFFFFF,0,1098907648==18.0f).
         import importlib.util, glob, os
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:6]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:3]
         if not archives:
             self.skipTest("no archives")
         checked=0
@@ -832,7 +833,7 @@ class GmtFormatTest(unittest.TestCase):
 
         import mas_tool
 
-        archives = list((ROOT.parent / "GTR2Steam/GameData").rglob("*.gtr"))
+        archives = list((CORPUS_ROOT / "GTR2Steam/GameData").rglob("*.gtr"))
         if len(archives) < 40:
             self.skipTest("GTR2 corpus not present")
         random.seed(2026)
@@ -870,7 +871,7 @@ class GmtFormatTest(unittest.TestCase):
 
         import mas_tool
 
-        archives = list((ROOT.parent / "GTR2Steam/GameData").rglob("*.gtr"))
+        archives = list((CORPUS_ROOT / "GTR2Steam/GameData").rglob("*.gtr"))
         if not archives:
             self.skipTest("GTR2 corpus not present")
         random.seed(2026)

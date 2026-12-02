@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import mas_tool  # noqa: E402
 import race07_vehicle_to_gtr2 as pipeline  # noqa: E402
@@ -227,7 +228,7 @@ class Race07VehiclePipelineTest(unittest.TestCase):
     def test_preserves_real_car_values(self):
         """Template keys are added only when absent, never overwrite source."""
         import gtl_to_gtr2 as gtl
-        src = ROOT.parent / "Race07Complete" / "GameData" / "Teams" / "Amazon"
+        src = CORPUS_ROOT / "Race07Complete" / "GameData" / "Teams" / "Amazon"
         if not src.is_dir():
             self.skipTest("Race07 car corpus not present")
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:

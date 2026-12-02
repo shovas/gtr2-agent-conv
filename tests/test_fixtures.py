@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import mas_tool  # noqa: E402
 
@@ -26,7 +27,7 @@ ISI_RFACTOR = 0x38AF5637E81BC9A0
 @lru_cache(maxsize=4)
 def _gmt_members(root: str):
     """Return {basename_lower: [bytes]} of all GMTs in a corpus's MAS archives."""
-    base = ROOT.parent / root
+    base = CORPUS_ROOT / root
     out = defaultdict(list)
     for p in glob.glob(str(base / "**" / "*"), recursive=True):
         if not os.path.isfile(p) or not p.lower().endswith((".mas", ".gtr", ".gtl")):
@@ -67,7 +68,7 @@ class FixtureTest(unittest.TestCase):
 
     def test_plain_phs_and_detomaso_fixtures(self):
         arcs = []
-        base = ROOT.parent / "GTLSteam"
+        base = CORPUS_ROOT / "GTLSteam"
         for p in glob.glob(str(base / "**" / "*"), recursive=True):
             if os.path.isfile(p) and p.lower().endswith((".gtl", ".gtr", ".mas")):
                 arcs.append(p)

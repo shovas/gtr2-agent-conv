@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gmt_semantic  # noqa: E402
 import mas_tool  # noqa: E402
@@ -15,7 +16,7 @@ NEW = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba7bf90")
 
 
 def _member(corpus, exts, magic, name):
-    for archive in glob.glob(str(ROOT.parent / corpus / "**" / "*"), recursive=True):
+    for archive in glob.glob(str(CORPUS_ROOT / corpus / "**" / "*"), recursive=True):
         if not Path(archive).is_file() or Path(archive).suffix.lower() not in exts:
             continue
         try:
@@ -54,7 +55,7 @@ class GmtSemanticTest(unittest.TestCase):
     def test_gtr1_descriptorless_corpus(self):
         magic = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bdbba6bf90")
         checked = valid = 0
-        for archive in glob.glob(str(ROOT.parent / "GTR1Vanilla" / "**" / "*.gtr"),
+        for archive in glob.glob(str(CORPUS_ROOT / "GTR1Vanilla" / "**" / "*.gtr"),
                                  recursive=True):
             try:
                 _, entries = mas_tool.read_archive(archive)
@@ -80,7 +81,7 @@ class GmtSemanticTest(unittest.TestCase):
     def test_gtr1_descriptorless_mesh(self):
         magic = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bdbba6bf90")
         data = None
-        for archive in glob.glob(str(ROOT.parent / "GTR1Vanilla" / "**" / "*.gtr"),
+        for archive in glob.glob(str(CORPUS_ROOT / "GTR1Vanilla" / "**" / "*.gtr"),
                                  recursive=True):
             try:
                 _, entries = mas_tool.read_archive(archive)
@@ -105,7 +106,7 @@ class GmtSemanticTest(unittest.TestCase):
     def test_gtr1_table_at_0x11c(self):
         magic = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bdbba6bf90")
         checked = 0
-        for archive in glob.glob(str(ROOT.parent / "GTR1Vanilla" / "**" / "*.gtr"),
+        for archive in glob.glob(str(CORPUS_ROOT / "GTR1Vanilla" / "**" / "*.gtr"),
                                  recursive=True):
             try:
                 _, entries = mas_tool.read_archive(archive)
@@ -129,7 +130,7 @@ class GmtSemanticTest(unittest.TestCase):
     def test_gtr1_vertex_stride_and_normals(self):
         magic = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bdbba6bf90")
         checked = unit = 0
-        for archive in glob.glob(str(ROOT.parent / "GTR1Vanilla" / "**" / "*.gtr"),
+        for archive in glob.glob(str(CORPUS_ROOT / "GTR1Vanilla" / "**" / "*.gtr"),
                                  recursive=True):
             try:
                 _, entries = mas_tool.read_archive(archive)
@@ -160,7 +161,7 @@ class GmtSemanticTest(unittest.TestCase):
     def test_gtr1_descriptor_grid(self):
         magic = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bdbba6bf90")
         checked = 0
-        for archive in glob.glob(str(ROOT.parent / "GTR1Vanilla" / "**" / "*.gtr"),
+        for archive in glob.glob(str(CORPUS_ROOT / "GTR1Vanilla" / "**" / "*.gtr"),
                                  recursive=True):
             try:
                 _, entries = mas_tool.read_archive(archive)

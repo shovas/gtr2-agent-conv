@@ -21,7 +21,7 @@ from pathlib import Path
 import gtl_to_gtr2 as gtl
 
 from rf1_whole_game import (_atomic_write_json, _known_archives,
-                            _postpass_cross_track_masfiles, _repo_root,
+                            _postpass_cross_track_masfiles, _corpus_root,
                             _source_stamp)
 
 _MANIFEST = "gtl-manifest.json"
@@ -60,7 +60,7 @@ def _fingerprint() -> tuple[str, list[str]]:
 
 def _templates(source_root: Path) -> dict[str, Path]:
     """Map source config basenames to same-name or generic GTR2 templates."""
-    gtr_locations = _repo_root() / "GTR2Steam" / "GameData" / "Locations"
+    gtr_locations = _corpus_root() / "GTR2Steam" / "GameData" / "Locations"
     generic_dir = gtr_locations / "Anderstorp"
     if not generic_dir.is_dir():
         return {}

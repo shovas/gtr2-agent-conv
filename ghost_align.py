@@ -10,6 +10,7 @@ statistics in the post-marker region (+8..+62).
     python3 ghost_align.py [gamedata_dir]
 """
 from __future__ import annotations
+from corpus_paths import CORPUS_ROOT
 
 import argparse
 import gzip
@@ -18,7 +19,7 @@ from pathlib import Path
 
 import simbin_events_tool as se
 
-DEFAULT_ROOT = Path(__file__).resolve().parent.parent / "GTR2Steam"
+DEFAULT_ROOT = CORPUS_ROOT / "GTR2Steam"
 
 
 def collect(root: Path, kind: str) -> list[bytes]:

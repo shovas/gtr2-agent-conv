@@ -12,10 +12,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import mas_tool  # noqa: E402
 
-F1C = ROOT.parent / "F1C"
+F1C = CORPUS_ROOT / "F1C"
 MTS_MAGIC = b"CUBE_MTS_4.10\x00\x00\x00"
 
 

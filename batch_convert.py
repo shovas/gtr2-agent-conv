@@ -10,6 +10,7 @@ material-tail checks, and writes only verified outputs to an explicit output
 directory. Game data is never copied into this repository.
 """
 from __future__ import annotations
+from corpus_paths import CORPUS_ROOT
 
 import argparse
 import os
@@ -30,20 +31,20 @@ import vrl_to_gmt
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_ROOTS = {
-    "vrl": ROOT.parent / "SportsCarGtUsa",
-    "gtr1": ROOT.parent / "GTR1Vanilla",
+    "vrl": CORPUS_ROOT / "SportsCarGtUsa",
+    "gtr1": CORPUS_ROOT / "GTR1Vanilla",
     # Race 07 DLC meshes are loose `RaceGMT\0` files, not archive members.
-    "racegmt": ROOT.parent / "Race07Complete",
+    "racegmt": CORPUS_ROOT / "Race07Complete",
     # CUBE MTS 4.10 meshes in F1 2002 / F1C / NASCAR SimRacing.
-    "mts": (ROOT.parent / "F12002", ROOT.parent / "F1C",
-            ROOT.parent / "NascarSimRacing"),
+    "mts": (CORPUS_ROOT / "F12002", CORPUS_ROOT / "F1C",
+            CORPUS_ROOT / "NascarSimRacing"),
     # All four ISI-encrypted GSC-family corpora use the same member decoder;
     # sampled conversions from each pass geometry/UV validation 20/20.
     "gsc": (
-        ROOT.parent / "CopaPetrobrasdeMarcas",
-        ROOT.parent / "GameStockCar",
-        ROOT.parent / "StockCarExtreme",
-        ROOT.parent / "Automobilista",
+        CORPUS_ROOT / "CopaPetrobrasdeMarcas",
+        CORPUS_ROOT / "GameStockCar",
+        CORPUS_ROOT / "StockCarExtreme",
+        CORPUS_ROOT / "Automobilista",
     ),
 }
 

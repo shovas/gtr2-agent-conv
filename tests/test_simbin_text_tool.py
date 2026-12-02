@@ -8,12 +8,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import simbin_text_tool as stt  # noqa: E402
 
 
 def _files(root: str, ext: str):
-    base = ROOT.parent / root
+    base = CORPUS_ROOT / root
     return [p for p in (Path(x) for x in glob.glob(str(base / "**" / "*"), recursive=True))
             if p.is_file() and p.suffix.lower() == ext]
 
@@ -33,7 +34,7 @@ class SimbinTextToolTest(unittest.TestCase):
         self.assertGreater(parsed, 0)
 
     def test_aiw_features_and_waypoints(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Locations/Anderstorp/3Anderstorp.AIW"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp/3Anderstorp.AIW"
         if not p.exists():
             self.skipTest("sample AIW not present")
         aiw = stt.parse_aiw(stt.read_text(p))
@@ -43,7 +44,7 @@ class SimbinTextToolTest(unittest.TestCase):
         self.assertIn(0, aiw.branches())
 
     def test_scn_trk_parse(self):
-        trk = ROOT.parent / "GTR2Steam/GameData/Locations/Anderstorp/3ANDERSTORP.trk"
+        trk = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp/3ANDERSTORP.trk"
         if not trk.exists():
             self.skipTest("sample TRK not present")
         info = stt.parse_scn(stt.read_text(trk))
@@ -170,7 +171,7 @@ class SimbinTextToolTest(unittest.TestCase):
         import glob
         import media_tool
         n = 0
-        for p in glob.glob(str(ROOT.parent / "**" / "*.hed"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.hed"), recursive=True):
             plain = media_tool.decrypt_jca_text(Path(p).read_bytes())
             info = stt.parse_hed(plain)
             self.assertEqual(stt.validate_hed(info), [], p)
@@ -181,10 +182,10 @@ class SimbinTextToolTest(unittest.TestCase):
         self.assertGreaterEqual(n, 88)
 
     def test_hed_plain_fields(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Locations/Vehicles/headphysics.hed"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Vehicles/headphysics.hed"
         if not p.is_file():
             import glob
-            cand = glob.glob(str(ROOT.parent / "**" / "headphysics.hed"), recursive=True)
+            cand = glob.glob(str(CORPUS_ROOT / "**" / "headphysics.hed"), recursive=True)
             if not cand:
                 self.skipTest("no plain headphysics.hed")
             p = Path(cand[0])
@@ -201,7 +202,7 @@ class SimbinTextToolTest(unittest.TestCase):
         import sys
 
         candidates = [p for p in glob.glob(
-            str(ROOT.parent / "Race07Complete" / "**" / "*.scn"),
+            str(CORPUS_ROOT / "Race07Complete" / "**" / "*.scn"),
             recursive=True)
             if Path(p).read_bytes()[:4] == b"\x0f\xb1\xff\xff"]
         if not candidates:
@@ -217,7 +218,7 @@ class SimbinTextToolTest(unittest.TestCase):
         """.cas car graphics descriptors share the .scn key family."""
         import glob
         n = with_mas = 0
-        for p in glob.glob(str(ROOT.parent / "**" / "*.cas"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.cas"), recursive=True):
             if Path(p).read_bytes()[:4] == b"\x0f\xb1\xff\xff":
                 continue
             info = stt.parse_scn(stt.read_text(p))
@@ -233,7 +234,7 @@ class SimbinTextToolTest(unittest.TestCase):
         import glob
         c = collections.Counter()
         n = 0
-        for p in glob.glob(str(ROOT.parent / "**" / "*.inccar"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.inccar"), recursive=True):
             d = stt.parse_veh(Path(p).read_bytes())
             if not d:
                 continue
@@ -267,7 +268,7 @@ class SimbinTextToolTest(unittest.TestCase):
         import glob
 
         files = objects = motions = 0
-        for name in glob.glob(str(ROOT.parent / "**" / "*.ani"), recursive=True):
+        for name in glob.glob(str(CORPUS_ROOT / "**" / "*.ani"), recursive=True):
             path = Path(name)
             if not path.is_file():
                 continue
@@ -286,7 +287,7 @@ class SimbinTextToolTest(unittest.TestCase):
 
     def test_ani_assets_resolve_in_stock_corpus(self):
         """Every stock ANI MeshFile/ActorFile resolves to an archive member."""
-        base = ROOT.parent / "GTR2Steam"
+        base = CORPUS_ROOT / "GTR2Steam"
         if not base.is_dir():
             self.skipTest("GTR2 corpus not present")
         report = stt.validate_ani_assets(base)
@@ -311,7 +312,7 @@ class SimbinTextToolTest(unittest.TestCase):
         """.set files: 22 CUBEASF camera/scene descriptors parse fully."""
         import glob
         n = with_inst = with_search = 0
-        for p in glob.glob(str(ROOT.parent / "**" / "*.set"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.set"), recursive=True):
             if Path(p).read_bytes()[:7] != b"CUBEASF":
                 continue  # 3 unrelated tool settings files
             info = stt.parse_set(Path(p).read_bytes())
@@ -364,7 +365,7 @@ class SimbinTextToolTest(unittest.TestCase):
         n = 0
         import isi_crypt
         import media_tool
-        for p in glob.glob(str(ROOT.parent / "**" / "*.hdv"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.hdv"), recursive=True):
             raw = Path(p).read_bytes()
             if raw[:4] == b"\x0f\xb1\xff\xff":
                 raw = media_tool.decrypt_jca_text(raw)
@@ -409,7 +410,7 @@ class SimbinTextToolTest(unittest.TestCase):
         import glob
         counts = {}
         n = 0
-        for p in glob.glob(str(ROOT.parent / "**" / "*.veh"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.veh"), recursive=True):
             d = stt.parse_veh(Path(p).read_bytes())
             if not d:
                 continue

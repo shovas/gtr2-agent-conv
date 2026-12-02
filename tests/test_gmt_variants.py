@@ -8,20 +8,34 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gmt_tool  # noqa: E402
 import mas_tool  # noqa: E402
 
 
 def first_gmt(corpus: str, ext: str, decrypt=None):
-    for p in glob.glob(str(ROOT.parent / corpus / "**" / "*"), recursive=True):
-        path = Path(p)
-        if not path.is_file() or path.suffix.lower() != ext:
-            continue
+    """Return a deterministic mesh GMT sample from a corpus.
+
+    ``glob`` order is filesystem-dependent; on some hosts the first archive
+    is in ``GameData/Scripts`` and holds non-mesh GMTs with an ``unknown``
+    magic.  Prefer tracks/teams and skip those non-mesh members so the
+    sampled variant does not depend on directory creation order.
+    """
+    paths = sorted(
+        p for p in glob.glob(str(CORPUS_ROOT / corpus / "**" / "*"), recursive=True)
+        if Path(p).is_file() and Path(p).suffix.lower() == ext
+    )
+    paths.sort(key=lambda p: ("/scripts/" in p.replace("\\", "/").lower(), p))
+    for p in paths:
         entries = mas_tool.read_archive(p)[1]
         for e in entries:
             if e.name.lower().endswith(".gmt") and e.data:
-                return e.data
+                data = e.data
+                if decrypt:
+                    data = decrypt(data)
+                if gmt_tool.detect_variant(data) != "unknown":
+                    return data
     return None
 
 

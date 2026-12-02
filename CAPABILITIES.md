@@ -2,6 +2,9 @@
 
 Lower-level, technical capability inventory. Status reflects evidence in code/tests/docs, not aspirational goals.
 
+Reference corpora are resolved by `corpus_paths.CORPUS_ROOT` from either `../X`
+or `../isimotor/X` (both read-only); corpus-backed tests skip when absent.
+
 ## Archive formats
 
 ### MAS / GMOTORMAS10 (`.gtr`, `.gtl`, `.mas`, `.bmw`)

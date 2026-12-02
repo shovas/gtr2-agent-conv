@@ -5,13 +5,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import corpus_diff as cd  # noqa: E402
 
 
 class CorpusDiffTest(unittest.TestCase):
     def test_anderstorp_gmt_ground_truth(self):
-        base = ROOT.parent
+        base = CORPUS_ROOT
         a = base / "GTLSteam/GameData/Locations/Anderstorp"
         b = base / "GTR2Steam/GameData/Locations/Anderstorp"
         if not a.is_dir() or not b.is_dir():
@@ -23,7 +24,7 @@ class CorpusDiffTest(unittest.TestCase):
         self.assertEqual(gmt["identical"], 57)
 
     def test_other_extensions_reported(self):
-        base = ROOT.parent
+        base = CORPUS_ROOT
         a = base / "GTLSteam/GameData/Locations/Anderstorp"
         b = base / "GTR2Steam/GameData/Locations/Anderstorp"
         if not a.is_dir() or not b.is_dir():

@@ -8,13 +8,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gtl_to_gtr2 as g  # noqa: E402
 import mas_tool  # noqa: E402
 
 
 def _trks(root: str) -> list[Path]:
-    base = ROOT.parent / root
+    base = CORPUS_ROOT / root
     return [Path(p) for p in glob.glob(str(base / "**" / "*"), recursive=True)
             if p.lower().endswith(".trk")]
 
@@ -26,7 +27,7 @@ class GtlToGtr2Test(unittest.TestCase):
 
         import simbin_text_tool as stt
 
-        source = ROOT.parent / "GTLSteam/GameData/Locations/Anderstorp"
+        source = CORPUS_ROOT / "GTLSteam/GameData/Locations/Anderstorp"
         if not source.is_dir():
             self.skipTest("GTL corpus not present")
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
@@ -100,7 +101,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_hdc_clutch_constant_rewrite(self):
         def files(root):
             return [Path(p) for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if p.lower().endswith(".hdc")]
         gtl, gtr = files("GTLSteam"), files("GTR2Steam")
         if not gtl or not gtr:
@@ -122,7 +123,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_aud_sound_path_rewrite(self):
         def files(root):
             return [Path(p) for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if p.lower().endswith(".aud")]
         gtl, gtr = files("GTLSteam"), files("GTR2Steam")
         if not gtl or not gtr:
@@ -148,7 +149,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_ani_motion_blocks(self):
         def idx(root):
             return {Path(p).name.lower(): Path(p) for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if p.lower().endswith(".ani")}
         gtl, gtr = idx("GTLSteam"), idx("GTR2Steam")
         if not gtl or not gtr:
@@ -171,7 +172,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_dmg_universal_constants(self):
         def files(root):
             return [Path(p) for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if p.lower().endswith(".dmg")]
         gtl, gtr = files("GTLSteam"), files("GTR2Steam")
         if not gtl or not gtr:
@@ -191,7 +192,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_jca_encrypted_aud_decrypt_and_rewrite(self):
         """Race07/Volvo .aud files are JCA-wrapped; rules must see plain text."""
         enc = [Path(p) for p in glob.glob(
-            str(ROOT.parent / "Race07Complete" / "**" / "*.aud"), recursive=True)]
+            str(CORPUS_ROOT / "Race07Complete" / "**" / "*.aud"), recursive=True)]
         if not enc:
             self.skipTest("Race07 audio corpus not present")
         checked = 0
@@ -212,7 +213,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_aud_roadnoise_rewrite(self):
         def files(root):
             return [Path(p) for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if p.lower().endswith(".aud")]
         gtl, gtr = files("GTLSteam"), files("GTR2Steam")
         if not gtl or not gtr:
@@ -237,7 +238,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_rcd_key_rule_and_template(self):
         def files(root):
             return [Path(p) for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if p.lower().endswith(".rcd")]
         gtl, gtr = files("GTLSteam"), files("GTR2Steam")
         if not gtl or not gtr:
@@ -262,7 +263,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_aud_key_rule_and_template(self):
         def files(root):
             return [Path(p) for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if p.lower().endswith(".aud")]
         gtl, gtr = files("GTLSteam"), files("GTR2Steam")
         if not gtl or not gtr:
@@ -282,7 +283,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_hdc_key_rule_and_template(self):
         def files(root):
             return [Path(p) for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if p.lower().endswith(".hdc")]
         gtl, gtr = files("GTLSteam"), files("GTR2Steam")
         if not gtl or not gtr:
@@ -303,7 +304,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_aiw_key_rule_and_template(self):
         def idx(root):
             return {Path(p).name.lower(): Path(p) for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if p.lower().endswith(".aiw")}
         gtl, gtr = idx("GTLSteam"), idx("GTR2Steam")
         if not gtl or not gtr:
@@ -325,7 +326,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_tyr_wetweather_rule(self):
         def files(root):
             return [Path(p) for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if p.lower().endswith(".tyr")]
         gtl, gtr = files("GTLSteam"), files("GTR2Steam")
         if not gtl or not gtr:
@@ -342,7 +343,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_car_adapt_from_template(self):
         def index(root):
             return {Path(p).name.lower(): Path(p) for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if p.lower().endswith(".car")}
         gtl, gtr = index("GTLSteam"), index("GTR2Steam")
         common = sorted(set(gtl) & set(gtr))
@@ -365,10 +366,10 @@ class GtlToGtr2Test(unittest.TestCase):
 
     def test_car_adapt_generic_template(self):
         gtl = [Path(p) for p in glob.glob(
-            str(ROOT.parent / "GTLSteam" / "**" / "*"), recursive=True)
+            str(CORPUS_ROOT / "GTLSteam" / "**" / "*"), recursive=True)
             if p.lower().endswith(".car")]
         tmpl = next((p for p in glob.glob(
-            str(ROOT.parent / "GTR2Steam" / "**" / "*"), recursive=True)
+            str(CORPUS_ROOT / "GTR2Steam" / "**" / "*"), recursive=True)
             if p.lower().endswith("safetycar.car")), None)
         if not gtl or tmpl is None:
             self.skipTest("car corpora not present")
@@ -385,7 +386,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_gdb_session_key_rule(self):
         gtl, gtr = _trks("GTLSteam"), _trks("GTR2Steam")
         gdbs = lambda root: [Path(p) for p in glob.glob(
-            str(ROOT.parent / root / "**" / "*"), recursive=True)
+            str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
             if p.lower().endswith(".gdb")]
         gtl_g, gtr_g = gdbs("GTLSteam"), gdbs("GTR2Steam")
         if not gtl_g or not gtr_g:
@@ -395,7 +396,7 @@ class GtlToGtr2Test(unittest.TestCase):
 
     def test_gdb_racetime_invariant(self):
         gdbs = [Path(p) for p in glob.glob(
-            str(ROOT.parent / "GTR2Steam" / "**" / "*"), recursive=True)
+            str(CORPUS_ROOT / "GTR2Steam" / "**" / "*"), recursive=True)
             if p.lower().endswith(".gdb")]
         if not gdbs:
             self.skipTest("GTR2 GDB corpus not present")
@@ -410,7 +411,7 @@ class GtlToGtr2Test(unittest.TestCase):
         """validate_gtr2_tree must see inside JCA-wrapped config files."""
         import media_tool
         samples = [Path(p) for p in glob.glob(
-            str(ROOT.parent / "Race07Complete" / "**" / "*.dmg"), recursive=True)
+            str(CORPUS_ROOT / "Race07Complete" / "**" / "*.dmg"), recursive=True)
             if open(p, "rb").read(4) == b"\x0f\xb1\xff\xff"]
         if not samples:
             self.skipTest("encrypted DMG corpus not present")
@@ -430,7 +431,7 @@ class GtlToGtr2Test(unittest.TestCase):
         import media_tool
         checked = 0
         for root in ("Race07Complete", "VolvoTheGame"):
-            for path in glob.glob(str(ROOT.parent / root / "**" / "*.gdb"), recursive=True):
+            for path in glob.glob(str(CORPUS_ROOT / root / "**" / "*.gdb"), recursive=True):
                 data = Path(path).read_bytes()
                 if data[:4] != b"\x0f\xb1\xff\xff":
                     continue
@@ -442,7 +443,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_car_key_rule(self):
         def cars(root):
             return [Path(p) for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if p.lower().endswith(".car")]
         gtl, gtr = cars("GTLSteam"), cars("GTR2Steam")
         if not gtl or not gtr:
@@ -453,7 +454,7 @@ class GtlToGtr2Test(unittest.TestCase):
     def test_gdb_adapt_from_same_name_template(self):
         def index(root):
             return {Path(p).name.lower(): Path(p) for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if p.lower().endswith(".gdb")}
         gtl, gtr = index("GTLSteam"), index("GTR2Steam")
         common = sorted(set(gtl) & set(gtr))
@@ -478,7 +479,7 @@ class GtlToGtr2Test(unittest.TestCase):
 
     def test_hat_files_are_omitted_from_converted_tree(self):
         """Engine-generated GTL HAT caches are not copied into GTR2 trees."""
-        src = ROOT.parent / "GTLSteam/UserData/LOG"
+        src = CORPUS_ROOT / "GTLSteam/UserData/LOG"
         if not src.is_dir() or not list(src.rglob("*.hat")):
             self.skipTest("GTL HAT corpus not present")
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
@@ -489,12 +490,12 @@ class GtlToGtr2Test(unittest.TestCase):
 
     def test_full_subtree_gap_inventory(self):
         """Converting a single track folder leaves only documented shared/GDB gaps."""
-        src = ROOT.parent / "GTLSteam/GameData/Locations/Anderstorp"
-        gtr_dir = ROOT.parent / "GTR2Steam/GameData/Locations/Anderstorp"
+        src = CORPUS_ROOT / "GTLSteam/GameData/Locations/Anderstorp"
+        gtr_dir = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp"
         if not src.is_dir() or not gtr_dir.is_dir():
             self.skipTest("Anderstorp folders not present")
         known = {Path(p).name.lower()
-                 for p in glob.glob(str(ROOT.parent / "GTR2Steam/GameData/**/*"),
+                 for p in glob.glob(str(CORPUS_ROOT / "GTR2Steam/GameData/**/*"),
                                     recursive=True)
                  if p.lower().endswith(".gtr")}
         with tempfile.TemporaryDirectory() as td:
@@ -521,23 +522,31 @@ class GtlToGtr2Test(unittest.TestCase):
                     self.assertEqual(check(out), [])
 
     def test_convert_config_bytes_all_rewrites(self):
-        def sample(ext):
-            return next((Path(p) for p in glob.glob(
-                str(ROOT.parent / "GTLSteam" / "**" / "*"), recursive=True)
-                if p.lower().endswith(ext)), None)
+        def sample(ext, key):
+            # Glob order is filesystem-dependent; pick the first sorted file
+            # that actually contains the stale pattern this rewrite targets.
+            paths = sorted(
+                Path(p) for p in glob.glob(
+                    str(CORPUS_ROOT / "GTLSteam" / "**" / ("*" + ext)),
+                    recursive=True)
+                if Path(p).is_file())
+            for p in paths[:200]:
+                _out, changes = g.convert_config_bytes(p.name, p.read_bytes())
+                if changes.get(key, 0) > 0:
+                    return p
+            return None
         checks = ((".aud", "aud_paths"), (".hdc", "hdc_clutch"),
                   (".dmg", "dmg_constants"), (".tyr", "tyr_defaults"))
         for ext, key in checks:
-            p = sample(ext)
-            if p is None:
-                continue
+            p = sample(ext, key)
+            self.assertIsNotNone(p, f"no {ext} sample needing {key}")
             with self.subTest(ext=ext):
                 out, changes = g.convert_config_bytes(p.name, p.read_bytes())
                 self.assertGreater(changes.get(key, 0), 0, ext)
 
     def test_convert_tree_end_to_end(self):
-        src = ROOT.parent / "GTLSteam/GameData/Locations/Anderstorp"
-        gtr = ROOT.parent / "GTR2Steam/GameData/Locations/Anderstorp"
+        src = CORPUS_ROOT / "GTLSteam/GameData/Locations/Anderstorp"
+        gtr = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp"
         if not src.is_dir() or not gtr.is_dir():
             self.skipTest("Anderstorp folders not present")
         tpl = {Path(p).name.lower(): p for p in glob.glob(str(gtr / "*"))
@@ -553,7 +562,7 @@ class GtlToGtr2Test(unittest.TestCase):
                 if n.endswith(ext) and (gtr / substitute).is_file():
                     tpl[n] = gtr / substitute
         known = {Path(p).name.lower() for p in glob.glob(
-            str(ROOT.parent / "GTR2Steam/GameData/**/*"), recursive=True)
+            str(CORPUS_ROOT / "GTR2Steam/GameData/**/*"), recursive=True)
             if p.lower().endswith(".gtr")}
         with tempfile.TemporaryDirectory() as td:
             report = g.convert_tree(src, td, include_others=False, templates=tpl)
@@ -565,12 +574,12 @@ class GtlToGtr2Test(unittest.TestCase):
             self.assertEqual(g.validate_gtr2_tree(td, known | local), [])
 
     def test_multiple_track_subtrees_convert_cleanly(self):
-        base_g = ROOT.parent / "GTLSteam/GameData/Locations"
-        base_h = ROOT.parent / "GTR2Steam/GameData/Locations"
+        base_g = CORPUS_ROOT / "GTLSteam/GameData/Locations"
+        base_h = CORPUS_ROOT / "GTR2Steam/GameData/Locations"
         if not base_g.is_dir() or not base_h.is_dir():
             self.skipTest("GTL/GTR2 Locations not present")
         known = {Path(p).name.lower() for p in glob.glob(
-            str(ROOT.parent / "GTR2Steam/GameData/**/*"), recursive=True)
+            str(CORPUS_ROOT / "GTR2Steam/GameData/**/*"), recursive=True)
             if p.lower().endswith(".gtr")}
         exts = (".gdb", ".car", ".aiw", ".rcd", ".hdc", ".aud", ".ani")
         checked = 0
@@ -598,7 +607,7 @@ class GtlToGtr2Test(unittest.TestCase):
         self.assertGreaterEqual(checked, 4)
 
     def test_shared_folder_teammaps_rename(self):
-        src = ROOT.parent / "GTLSteam/GameData/Locations/shared"
+        src = CORPUS_ROOT / "GTLSteam/GameData/Locations/shared"
         if not src.is_dir():
             self.skipTest("GTL shared folder not present")
         with tempfile.TemporaryDirectory() as td:
@@ -610,13 +619,13 @@ class GtlToGtr2Test(unittest.TestCase):
             self.assertEqual(g.validate_gtr2_tree(td), [])
 
     def test_validate_tree(self):
-        src = ROOT.parent / "GTLSteam/GameData/Locations/Anderstorp"
-        target = ROOT.parent / "GTR2Steam/GameData/Locations/Anderstorp"
+        src = CORPUS_ROOT / "GTLSteam/GameData/Locations/Anderstorp"
+        target = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp"
         if not src.is_dir() or not target.is_dir():
             self.skipTest("GTL/GTR2 Anderstorp folders not present")
         self.assertTrue(g.validate_gtr2_tree(src))
         known = {Path(p).name.lower()
-                 for p in glob.glob(str(ROOT.parent / "GTR2Steam/GameData/**/*"),
+                 for p in glob.glob(str(CORPUS_ROOT / "GTR2Steam/GameData/**/*"),
                                     recursive=True)
                  if p.lower().endswith(".gtr")}
         self.assertEqual(g.validate_gtr2_tree(target, known), [])
@@ -642,7 +651,7 @@ class GtlToGtr2Test(unittest.TestCase):
         """GTL-only shader label is rewritten inside compressed archives."""
         import mas_tool
 
-        src = ROOT.parent / "GTLSteam/GameData/Locations/Dijon"
+        src = CORPUS_ROOT / "GTLSteam/GameData/Locations/Dijon"
         if not src.is_dir():
             self.skipTest("GTL Dijon corpus not present")
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
@@ -656,7 +665,7 @@ class GtlToGtr2Test(unittest.TestCase):
                         self.fail(f"old shader still in {archive.name}:{entry.name}")
 
     def test_convert_tree(self):
-        src = ROOT.parent / "GTLSteam/GameData/Locations/Anderstorp"
+        src = CORPUS_ROOT / "GTLSteam/GameData/Locations/Anderstorp"
         if not src.is_dir():
             self.skipTest("Anderstorp GTL track not present")
         with tempfile.TemporaryDirectory() as td:
@@ -679,7 +688,7 @@ class GtlToGtr2Test(unittest.TestCase):
             b"//[[gMa1.000f (c)2004    ]]\n[DRIVELINE]\nFinalDriveSetting=1\n")))
         self.assertEqual(g.validate_svm_setup(
             b"[GENERAL]\r\nNotes=\"\"\r\nSymmetric=1\r\n"), [])
-        paths = g.rf1_svm_paths(ROOT.parent / "GTR2Steam")
+        paths = g.rf1_svm_paths(CORPUS_ROOT / "GTR2Steam")
         self.assertEqual(len(paths), 10)
 
 

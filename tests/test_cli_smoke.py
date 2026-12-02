@@ -7,6 +7,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 TOOLS = (
     "anm_format.py", "batch_convert.py", "corpus_diff.py", "fxm_tool.py",
@@ -29,7 +31,7 @@ class CliSmokeTest(unittest.TestCase):
         sys.path.insert(0, str(ROOT))
         import text_convert as tc
 
-        source = ROOT.parent / "RF1Vanilla/GameData/Locations/Joesville"
+        source = CORPUS_ROOT / "RF1Vanilla/GameData/Locations/Joesville"
         if not source.is_dir():
             self.skipTest("RF1Vanilla Joesville not present")
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
@@ -59,7 +61,7 @@ class CliSmokeTest(unittest.TestCase):
         sys.path.insert(0, str(ROOT))
         import batch_convert as bc
 
-        template = next((p for p in (ROOT.parent / "GTR2Steam/GameData").rglob("*.gmt")
+        template = next((p for p in (CORPUS_ROOT / "GTR2Steam/GameData").rglob("*.gmt")
                          if p.is_file()), None)
         if template is None:
             self.skipTest("GTR2 GMT template not present")

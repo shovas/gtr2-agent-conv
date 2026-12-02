@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import isi_crypt  # noqa: E402
 
@@ -23,7 +24,7 @@ class IsiCryptTest(unittest.TestCase):
         self.assertEqual(dec, raw)
 
     def test_matches_rfactordec_if_present(self):
-        rfactordec = ROOT.parent / "rfactortools" / "rfactordec.c"
+        rfactordec = CORPUS_ROOT / "rfactortools" / "rfactordec.c"
         # only run if we have the compiled binary we used earlier
         bin_path = Path(os.environ.get("TMPDIR","/tmp"))/"opencode"/"rfactordec"
         if not bin_path.exists() or not rfactordec.exists():

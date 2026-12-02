@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gmt_format  # noqa: E402
 import mas_tool  # noqa: E402
@@ -27,8 +28,8 @@ def _identical_pairs():
                     if e.name.lower().endswith(".gmt") and e.data:
                         out[e.name.lower()].append(e.data)
         return out
-    gtl = collect(ROOT.parent / "GTLSteam/GameData/Locations/Anderstorp")
-    gtr2 = collect(ROOT.parent / "GTR2Steam/GameData/Locations/Anderstorp")
+    gtl = collect(CORPUS_ROOT / "GTLSteam/GameData/Locations/Anderstorp")
+    gtr2 = collect(CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp")
     if not gtl or not gtr2:
         return []
     common = set(gtl) & set(gtr2)

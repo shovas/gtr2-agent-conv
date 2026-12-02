@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import mas_tool  # noqa: E402
 
@@ -94,7 +95,7 @@ class MasToolTest(unittest.TestCase):
         # Observed: Petrobras de Marcas MAS archives use the documented MAS_TYPE1X
         # signature (same type-1 layout, different first 6 bytes); rewriting must
         # preserve the original signature.
-        src = ROOT.parent / "CopaPetrobrasdeMarcas/Gamedata/Scripts/pits.mas"
+        src = CORPUS_ROOT / "CopaPetrobrasdeMarcas/Gamedata/Scripts/pits.mas"
         if not src.exists():
             self.skipTest("CopaPetrobrasdeMarcas corpus not present")
         sig = mas_tool.read_signature(src)
@@ -112,7 +113,7 @@ class MasToolTest(unittest.TestCase):
 
     def test_type1x_archives_in_copa_corpus(self):
         import glob
-        corpus = ROOT.parent / "CopaPetrobrasdeMarcas"
+        corpus = CORPUS_ROOT / "CopaPetrobrasdeMarcas"
         arcs = [Path(p) for p in glob.glob(str(corpus / "**" / "*"), recursive=True)
                 if os.path.isfile(p) and Path(p).suffix.lower() == ".mas"]
         if not arcs:
@@ -127,8 +128,8 @@ class MasToolTest(unittest.TestCase):
 
     def test_real_gtr_gtl_roundtrip_if_present(self):
         candidates = [
-            ROOT.parent / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_CPIT.gtr",
-            ROOT.parent / "GTLSteam/GameData/Locations/Anderstorp/Anderstorp.gtl",
+            CORPUS_ROOT / "GTR2Steam/GameData/Teams/24H/BMW M3GTR Teams/BMW_M3GTR_CPIT.gtr",
+            CORPUS_ROOT / "GTLSteam/GameData/Locations/Anderstorp/Anderstorp.gtl",
         ]
         present = [p for p in candidates if p.exists()]
         if not present:

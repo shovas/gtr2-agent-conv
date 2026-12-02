@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import isi_crypt  # noqa: E402
 import mas_tool  # noqa: E402
@@ -20,7 +21,7 @@ OLD_GMT = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba8bf90")
 
 
 def _files(root, ext):
-    base = ROOT.parent / root
+    base = CORPUS_ROOT / root
     return [p for p in (Path(x) for x in glob.glob(str(base / "**" / "*"), recursive=True))
             if p.is_file() and p.suffix.lower() == ext.lower()]
 
@@ -28,7 +29,7 @@ def _files(root, ext):
 class ThreeCorporaTest(unittest.TestCase):
     def test_f1cs2000_is_byte_identical_copy_of_f12000(self):
         def hashes(root):
-            base = ROOT.parent / root
+            base = CORPUS_ROOT / root
             return {str(p.relative_to(base)).lower():
                     hashlib.md5(p.read_bytes()).hexdigest()
                     for p in (Path(x) for x in glob.glob(str(base / "**" / "*"), recursive=True))

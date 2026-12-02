@@ -7,13 +7,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import anm_format  # noqa: E402
 import mas_tool  # noqa: E402
 
 
 def _anm_samples(root, limit=None):
-    for p in glob.glob(str(ROOT.parent / root / "**" / "*"), recursive=True):
+    for p in glob.glob(str(CORPUS_ROOT / root / "**" / "*"), recursive=True):
         if not p.lower().endswith((".mas", ".exe", ".gtr", ".gtl", ".bmw")):
             continue
         try:
@@ -31,6 +32,8 @@ def _anm_samples(root, limit=None):
 
 class AnmFormatTest(unittest.TestCase):
     def test_single_bone_corpus(self):
+        if not (CORPUS_ROOT / 'F1C').is_dir():
+            self.skipTest("F1C corpus not present")
         checked = 0
         for name, data in _anm_samples("F1C", 200):
             if struct.unpack_from("<I", data, 28)[0] != 1:
@@ -50,6 +53,8 @@ class AnmFormatTest(unittest.TestCase):
         self.assertGreater(checked, 0)
 
     def test_multi_bone_corpus(self):
+        if not (CORPUS_ROOT / 'NT2003').is_dir():
+            self.skipTest("NT2003 corpus not present")
         checked = 0
         for name, data in _anm_samples("NT2003", 200):
             if struct.unpack_from("<I", data, 28)[0] <= 1:

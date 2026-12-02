@@ -10,11 +10,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gmt_format  # noqa: E402
 import jca_crypt  # noqa: E402
 
-R07 = ROOT.parent / "Race07Vanilla"
+R07 = CORPUS_ROOT / "Race07Vanilla"
 NEW_MAGIC = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba7bf90")
 
 

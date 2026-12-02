@@ -10,12 +10,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import simbin_events_tool as setool  # noqa: E402
 
 
 def _files(ext):
-    base = ROOT.parent / "GTR2Steam"
+    base = CORPUS_ROOT / "GTR2Steam"
     return [p for p in (Path(x) for x in glob.glob(str(base / "**" / "*"), recursive=True))
             if p.is_file() and p.suffix.lower() == ext.lower()]
 
@@ -259,7 +260,7 @@ class SimbinEventsToolTest(unittest.TestCase):
         import sys
 
         sample = next((Path(p) for p in glob.glob(
-            str(ROOT.parent / "GTR2Steam" / "**" / "*.dsi"), recursive=True)
+            str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.dsi"), recursive=True)
             if Path(p).is_file()), None)
         if sample is None:
             self.skipTest("GTR2 DSI files not present")
@@ -275,7 +276,7 @@ class SimbinEventsToolTest(unittest.TestCase):
         import math
         import struct
         files = [p for p in (Path(x) for x in glob.glob(
-                     str(ROOT.parent / "GTR2Steam" / "**" / "*"), recursive=True))
+                     str(CORPUS_ROOT / "GTR2Steam" / "**" / "*"), recursive=True))
                  if p.is_file() and p.suffix.lower() == ".dsi"]
         if not files:
             self.skipTest("GTR2 DSI files not present")
@@ -319,7 +320,7 @@ class SimbinEventsToolTest(unittest.TestCase):
     def test_dsi_gtt_postmarker_alignment(self):
         """Post-marker fields align at lag 0 across all GTR2 .dsi/.gtt files."""
         import ghost_align
-        root = ROOT.parent / "GTR2Steam"
+        root = CORPUS_ROOT / "GTR2Steam"
         if not root.is_dir():
             self.skipTest("GTR2Steam corpus not present")
         dsi = ghost_align.collect(root, "dsi")
@@ -363,7 +364,7 @@ class SimbinEventsToolTest(unittest.TestCase):
                 self.assertTrue(e.car.lower().endswith(".car"))
 
     def test_rf1_replay_metadata(self):
-        base = ROOT.parent / "RF1Vanilla"
+        base = CORPUS_ROOT / "RF1Vanilla"
         files = [p for p in base.rglob("*") if p.is_file() and p.suffix.lower() == ".vcr"]
         if not files:
             self.skipTest("rF1 replays not present")
@@ -378,8 +379,8 @@ class SimbinEventsToolTest(unittest.TestCase):
                 self.assertIsNone(e.co_driver)
 
     def test_bmw_and_gtl_metadata(self):
-        bmw = ROOT.parent / "BMWM3Challenge"
-        gtl = ROOT.parent / "GTLSteam"
+        bmw = CORPUS_ROOT / "BMWM3Challenge"
+        gtl = CORPUS_ROOT / "GTLSteam"
         cases = []
         for base, kind in ((bmw, "GTTF"), (gtl, "IRSR")):
             if not base.exists():
@@ -414,7 +415,7 @@ class SimbinEventsToolTest(unittest.TestCase):
         """Superleague replays use an ffff prefix variant and still parse."""
         import os
         paths = [p for p in glob.glob(
-            str(ROOT.parent / "SuperleagueFormula2009" / "**" / "*"), recursive=True)
+            str(CORPUS_ROOT / "SuperleagueFormula2009" / "**" / "*"), recursive=True)
             if os.path.isfile(p) and p.lower().endswith(".vcr")]
         if len(paths) < 6:
             self.skipTest("Superleague replay corpus not present")
@@ -506,7 +507,7 @@ class SimbinEventsToolTest(unittest.TestCase):
         """--replay reports participants, summary and the parsed frame stream."""
         import subprocess
         import sys
-        path = ROOT.parent / "GTR2Steam" / "ReplayData" / "Anderstorp.Vcr"
+        path = CORPUS_ROOT / "GTR2Steam" / "ReplayData" / "Anderstorp.Vcr"
         if not path.is_file():
             self.skipTest("Anderstorp.Vcr not present")
         result = subprocess.run(
@@ -520,7 +521,7 @@ class SimbinEventsToolTest(unittest.TestCase):
         self.assertIn("exact_end=True", result.stdout)
         self.assertIn("first_driver_position=", result.stdout)
         self.assertIn("first_driver_angle=", result.stdout)
-        gtl = ROOT.parent / "GTLSteam" / "ReplayData" / "Anderstorp North.Vcr"
+        gtl = CORPUS_ROOT / "GTLSteam" / "ReplayData" / "Anderstorp North.Vcr"
         if gtl.is_file():
             result = subprocess.run(
                 [sys.executable, str(ROOT / "simbin_events_tool.py"), str(gtl),
@@ -538,8 +539,8 @@ class SimbinEventsToolTest(unittest.TestCase):
         import gzip_simbin_tool as gz
         import simbin_events_tool as st
 
-        paths = sorted((ROOT.parent / "GTR2Steam" / "ReplayData").glob("*.Vcr"))
-        paths += sorted((ROOT.parent / "GTLSteam" / "ReplayData").glob("*.Vcr"))
+        paths = sorted((CORPUS_ROOT / "GTR2Steam" / "ReplayData").glob("*.Vcr"))
+        paths += sorted((CORPUS_ROOT / "GTLSteam" / "ReplayData").glob("*.Vcr"))
         self.assertGreaterEqual(len(paths), 13)
         checked = 0
         for path in paths:
@@ -577,7 +578,7 @@ class SimbinEventsToolTest(unittest.TestCase):
         import subprocess
         import sys
 
-        root = ROOT.parent / "GTR2Steam" / "ReplayData"
+        root = CORPUS_ROOT / "GTR2Steam" / "ReplayData"
         if not root.is_dir():
             self.skipTest("GTR2 replay corpus not present")
         result = subprocess.run(
@@ -599,7 +600,7 @@ class SimbinEventsToolTest(unittest.TestCase):
         import sys
         import gzip_simbin_tool as gz
         import simbin_events_tool as st
-        path = (ROOT.parent / "GTR2Steam" / "ReplayData"
+        path = (CORPUS_ROOT / "GTR2Steam" / "ReplayData"
                 / "Brno HOT LAP.Vcr")
         if not path.is_file():
             self.skipTest("Brno HOT LAP.Vcr not present")
@@ -629,8 +630,8 @@ class SimbinEventsToolTest(unittest.TestCase):
 
         # Every shipped replay exports parseable rows with the same schema.
         total = 0
-        for directory in (ROOT.parent / "GTR2Steam" / "ReplayData",
-                          ROOT.parent / "GTLSteam" / "ReplayData"):
+        for directory in (CORPUS_ROOT / "GTR2Steam" / "ReplayData",
+                          CORPUS_ROOT / "GTLSteam" / "ReplayData"):
             for candidate in sorted(directory.glob("*.Vcr")):
                 result = subprocess.run(
                     [sys.executable, str(ROOT / "simbin_events_tool.py"),
@@ -648,7 +649,7 @@ class SimbinEventsToolTest(unittest.TestCase):
         import sys
         import gzip_simbin_tool as gz
         import simbin_events_tool as st
-        path = ROOT.parent / "GTR2Steam" / "ReplayData" / "Brno.Vcr"
+        path = CORPUS_ROOT / "GTR2Steam" / "ReplayData" / "Brno.Vcr"
         if not path.is_file():
             self.skipTest("Brno.Vcr not present")
         parsed = st.parse_vcr_frames(gz.decompress(str(path)))
@@ -675,7 +676,7 @@ class SimbinEventsToolTest(unittest.TestCase):
         import subprocess
         import sys
         import tempfile
-        path = ROOT.parent / "GTR2Steam" / "ReplayData" / "Brno.Vcr"
+        path = CORPUS_ROOT / "GTR2Steam" / "ReplayData" / "Brno.Vcr"
         if not path.is_file():
             self.skipTest("Brno.Vcr not present")
         with tempfile.TemporaryDirectory() as td:

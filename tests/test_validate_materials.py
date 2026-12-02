@@ -5,13 +5,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import validate_materials as vm  # noqa: E402
 
 
 class MaterialValidatorTest(unittest.TestCase):
     def test_real_gmt_runs_without_crashing(self):
-        base = ROOT.parent / "GTR2Steam"
+        base = CORPUS_ROOT / "GTR2Steam"
         sample = None
         for p in base.rglob("*.gtr"):
             import mas_tool
@@ -27,7 +28,7 @@ class MaterialValidatorTest(unittest.TestCase):
         import json
         import subprocess
 
-        archive = ROOT.parent / "RF1Vanilla/GameData/Locations/Brianza/Brianza.mas"
+        archive = CORPUS_ROOT / "RF1Vanilla/GameData/Locations/Brianza/Brianza.mas"
         if not archive.is_file():
             self.skipTest("RF1Brianza archive not present")
         warnings = vm.check_archive(archive)
@@ -44,12 +45,14 @@ class MaterialValidatorTest(unittest.TestCase):
 
     def test_validator_flags_some_native_gtr2_materials(self):
         """Warnings are advisory: the target corpus itself triggers them."""
+        if not (CORPUS_ROOT / 'GTR2Steam').is_dir():
+            self.skipTest("GTR2Steam corpus not present")
         import glob
         import mas_tool
 
         warnings = 0
         checked = 0
-        for archive in glob.glob(str(ROOT.parent / "GTR2Steam/GameData/**/*.gtr"),
+        for archive in glob.glob(str(CORPUS_ROOT / "GTR2Steam/GameData/**/*.gtr"),
                                  recursive=True)[:100]:
             try:
                 _mtype, entries = mas_tool.read_archive(archive)

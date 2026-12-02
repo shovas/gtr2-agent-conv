@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gmt_semantic  # noqa: E402
 import isi_crypt  # noqa: E402
@@ -13,7 +14,7 @@ import mas_tool  # noqa: E402
 
 class GscGmtXorTest(unittest.TestCase):
     def test_purchased_gmt_masked_header(self):
-        archive = ROOT.parent / "CopaPetrobrasdeMarcas" / "Gamedata" / \
+        archive = CORPUS_ROOT / "CopaPetrobrasdeMarcas" / "Gamedata" / \
             "Vehicles" / "showroom.mas"
         if not archive.is_file():
             self.skipTest("showroom.mas not present")
@@ -37,7 +38,7 @@ class GscGmtXorTest(unittest.TestCase):
 
     def test_region_masked_file_remains_unsupported(self):
         """PURCHASED.GMT has region keys but no derivable bulk key."""
-        archive = ROOT.parent / "CopaPetrobrasdeMarcas" / "Gamedata" / \
+        archive = CORPUS_ROOT / "CopaPetrobrasdeMarcas" / "Gamedata" / \
             "Vehicles" / "showroom.mas"
         if not archive.is_file():
             self.skipTest("showroom.mas not present")
@@ -56,7 +57,7 @@ class GscGmtXorTest(unittest.TestCase):
         import mas_tool
         for root, name in (("CopaPetrobrasdeMarcas", "TRACKWORKERRIGHT.GMT"),
                            ("Automobilista", "AMBULANCE_LOD001.GMT")):
-            base = ROOT.parent / root
+            base = CORPUS_ROOT / root
             if not base.is_dir():
                 continue
             found = False
@@ -86,7 +87,7 @@ class GscGmtXorTest(unittest.TestCase):
             ("Automobilista", "AMBULANCE_LOD001.GMT"),
         )
         for root, name in cases:
-            base = ROOT.parent / root
+            base = CORPUS_ROOT / root
             if not base.is_dir():
                 continue
             found = False

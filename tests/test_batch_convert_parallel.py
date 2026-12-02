@@ -8,13 +8,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import batch_convert  # noqa: E402
 import mas_tool  # noqa: E402
 
 
 def _template() -> bytes:
-    archive = (ROOT.parent / "GTR2Steam/GameData/Locations/Brno/Brno.gtr")
+    archive = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/Brno/Brno.gtr")
     if not archive.is_file():
         return b""
     _mtype, entries = mas_tool.read_archive(archive)
@@ -30,7 +31,7 @@ def _fingerprints(root: Path) -> dict[str, str]:
 class BatchParallelTest(unittest.TestCase):
     def test_serial_and_parallel_reports_and_outputs_match(self):
         template = _template()
-        vrl_root = ROOT.parent / "SportsCarGtUsa"
+        vrl_root = CORPUS_ROOT / "SportsCarGtUsa"
         if not template or not vrl_root.is_dir():
             self.skipTest("VRL/GTR2 corpora not present")
         missing = Path("/nonexistent")

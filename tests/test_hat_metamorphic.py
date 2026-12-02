@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gzip_simbin_tool  # noqa: E402
 import media_tool  # noqa: E402
@@ -45,7 +46,7 @@ def triples(payload):
 class HatMetamorphicTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        path = (ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+        path = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
                 / "3ANDERSTORP.hat")
         if not path.is_file():
             raise unittest.SkipTest("GTR2 HAT corpus not present")

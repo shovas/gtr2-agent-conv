@@ -26,6 +26,10 @@ Automatically Git commit each successful, verified, logically coherent change us
 All `../` game installs are **read-only references**: never copy game data,
 binaries, or third-party code into this repo. Verification uses an isolated
 sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
+- Reference corpora may be siblings of `project/` (`../GTR2Steam`) or gathered
+  under `../isimotor/` (`../isimotor/GTR2Steam`); `corpus_paths.CORPUS_ROOT`
+  resolves both for tests and stock-template lookups. Never symlink or copy
+  game data to bridge layouts.
 - Quick per-folder index: `docs/corpus-reference.md`.
 - Per-folder facts, counts, licensing and reuse caveats: `knowledge/SOURCES.md`.
 - Read `../rfactortools/` before implementing conversions (reference API);

@@ -153,6 +153,15 @@ time fell from **2,705.2 s to 1,081.9 s (~2.5×)** on this host; the slowest
 aggregate module remains `test_corpus_deep2` (2,685.2 s across its shards), now
 spread across workers instead of blocking one. No assertions were weakened.
 
+## Reference corpus location
+
+`corpus_paths.CORPUS_ROOT` resolves reference corpora whether they are direct
+siblings of `project/` (`../GTR2Steam`) or gathered under `../isimotor/`
+(`../isimotor/GTR2Steam`). Tests and stock-template lookups use it; do not
+create symlinks or copy game data to bridge layouts. Corpus-backed tests that
+assert on sample counts skip with an explicit reason when their corpus is
+absent; a missing corpus must not be reported as a zero-count regression.
+
 ## Efficient testing techniques
 
 Combine appropriate techniques to maximize confidence per second of execution:

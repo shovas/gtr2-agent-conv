@@ -10,6 +10,7 @@ This produces offline-validated trees; it does not establish in-game
 acceptance.
 """
 from __future__ import annotations
+from corpus_paths import CORPUS_ROOT
 
 import argparse
 import ast
@@ -148,8 +149,8 @@ def context_version(root: Path, target_game: Path | None = None) -> tuple[str, l
 
 
 def _target_game_dir(root: Path) -> Path:
-    """Sibling target-format GameData directory used for templates/archives."""
-    return root.parent.parent / "GTR2Steam" / "GameData"
+    """Stock GTR2 GameData directory used for templates/archives."""
+    return CORPUS_ROOT / "GTR2Steam" / "GameData"
 
 
 def _build_indexes(root: Path, dst: Path):

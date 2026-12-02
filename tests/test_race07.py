@@ -12,11 +12,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gmt_format  # noqa: E402
 import mas_tool  # noqa: E402
+import simbin_text_tool as stt  # noqa: E402
 
-R07 = ROOT.parent / "Race07Vanilla"
+R07 = CORPUS_ROOT / "Race07Vanilla"
 OPAQUE_PREFIX = bytes.fromhex("0fb1ffff03000000")
 NEW_MAGIC = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba7bf90")
 OLD_MAGIC = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba8bf90")
@@ -110,7 +112,19 @@ class Race07Test(unittest.TestCase):
                      if p.read_bytes()[:4] == b"\x0f\xb1\xff\xff"]
             self.assertGreater(len(paths), 0, ext)
             dec = jca_crypt.decrypt_bytes(paths[0].read_bytes())
-            self.assertTrue(dec.startswith(prefix), (ext, dec[:40]))
+            if ext == ".gdb":
+                # Stock GDBs often begin with a comment block rather than the
+                # literal "Default"; the corpus-backed check is that the
+                # decrypted text parses as a GDB config.
+                self.assertTrue(stt.parse_gdb(dec).values, (ext, dec[:40]))
+            elif ext == ".cam":
+                # Both StaticCam and LocalCam blocks are valid top-level
+                # camera definitions; assert the decrypted text parses.
+                self.assertTrue(
+                    stt.parse_cam(dec.decode("latin-1")).cameras,
+                    (ext, dec[:40]))
+            else:
+                self.assertTrue(dec.startswith(prefix), (ext, dec[:40]))
 
     def test_fxm_family_extension_magic_mismatches(self):
         # Observed: 195 animation files; extension does not always match magic.

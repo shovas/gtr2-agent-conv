@@ -1,5 +1,7 @@
 # Knowledge changelog
 
+- 2026-12-02 00:51:07 -0500: Added `corpus_paths.CORPUS_ROOT` so tests and stock-template lookups resolve reference corpora at `../X` or `../isimotor/X` without symlinks/copies. All 61 corpus-backed test modules and the template-using converters were redirected; corpus-count assertions skip with a reason when absent; GMT variant sampling and two normal-tier tests no longer depend on glob order. Quick green (207 tests, 0 failures, 3 skipped); normal green (376 tests, 0 failures, 5 skipped; 600.7 s under competing host CPU load), after two order-sensitive test failures were fixed. Recorded in `CHANGES.md`, `AGENTS.md`, `README.md`, `docs/testing-protocol.md`, `knowledge/topics/testing-tooling.md`.
+
 - 2026-12-01 00:00:00 -0500: Aggregate fresh-conversion measurement (tmp, all 38 stale-unresolved Race07 tracks, current code): stale 211 → fresh 176 unresolved refs, removed 35, added 0, split_artifact_refs_ignored 44, 12 changed tracks. Stale on-disk report not refreshed. Recorded in `docs/open-issues-research.md`, `docs/status-handoff.md`, `knowledge/SUMMARY.md`.
 
 - 2026-11-30 12:45:00 -0500: Read-only GSC converted shader-def audit: 4 shader names / 499 instances undefined in `GTR2Steam/gfx.gtr` (143 defs) by material-string heuristic - dominant `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` 486, plus 3 minor custom variants (13 total). Methodology narrower than earlier seeded-count metric. Recorded in `docs/open-issues-research.md`.

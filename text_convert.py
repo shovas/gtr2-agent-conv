@@ -5,6 +5,7 @@ Rules sourced from docs/reuse-rfactortools.md (RacerM tutorial + AIW Repair
 Utility). These are best-effort text transformations, not complete converters.
 """
 from __future__ import annotations
+from corpus_paths import CORPUS_ROOT
 
 import re
 from pathlib import Path
@@ -78,7 +79,7 @@ def remap_gsc_cubemap_shaders(data: bytes) -> bytes:
 
 def _gtr2_gdb_template() -> bytes | None:
     """Any stock GTR2 GDB used as a source of canonical session-key values."""
-    root = Path(__file__).resolve().parent.parent / "GTR2Steam" / "GameData" / "Locations"
+    root = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
     if not root.is_dir():
         return None
     for path in sorted(root.rglob("*.gdb")):
@@ -89,7 +90,7 @@ def _gtr2_gdb_template() -> bytes | None:
 
 def _gtr2_ani_template() -> bytes | None:
     """Any stock GTR2 ANI used as a source of required motion blocks."""
-    root = Path(__file__).resolve().parent.parent / "GTR2Steam" / "GameData" / "Locations"
+    root = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
     if not root.is_dir():
         return None
     for path in sorted(root.rglob("*.ani")):

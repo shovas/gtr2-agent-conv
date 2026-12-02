@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import jca_crypt  # noqa: E402
 import mas_tool  # noqa: E402
@@ -245,7 +246,7 @@ class Race07PipelineTest(unittest.TestCase):
         corpus = pipeline._gtr2_hat_corpus()
         if corpus is None:
             self.skipTest("GTR2 HAT corpus not present")
-        source = ROOT.parent / "Race07Complete/GameData/Locations/Brno_2007"
+        source = CORPUS_ROOT / "Race07Complete/GameData/Locations/Brno_2007"
         if not source.is_dir():
             self.skipTest("Race07 Brno_2007 not present")
         other = corpus / "3Monza.hat"
@@ -268,7 +269,7 @@ class Race07PipelineTest(unittest.TestCase):
         corpus = pipeline._gtr2_hat_corpus()
         if corpus is None:
             self.skipTest("GTR2 HAT corpus not present")
-        source = ROOT.parent / "Race07Complete/GameData/Locations/Brno_2007"
+        source = CORPUS_ROOT / "Race07Complete/GameData/Locations/Brno_2007"
         if not source.is_dir():
             self.skipTest("Race07 Brno_2007 not present")
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:

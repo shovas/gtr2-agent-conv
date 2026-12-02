@@ -15,10 +15,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import mas_tool  # noqa: E402
 
-SCGT = ROOT.parent / "SportsCarGtUsa"
+SCGT = CORPUS_ROOT / "SportsCarGtUsa"
 
 
 def _archives():
@@ -96,6 +97,8 @@ class SportsCarGTTest(unittest.TestCase):
 
     def test_ambc_raw_texture_decoding(self):
         """The 2 undecoded AMBC.BMP members are 16-byte header + raw 32x8 RGB."""
+        if not (CORPUS_ROOT / 'SportsCarGtUsa').is_dir():
+            self.skipTest("SportsCarGtUsa corpus not present")
         found = 0
         for arc in _archives():
             if arc.name.lower() not in ("hckamap.mas", "octamap.mas"):

@@ -11,6 +11,7 @@ reference to the ``.cas``.
 This is structural conversion, not in-game acceptance.
 """
 from __future__ import annotations
+from corpus_paths import CORPUS_ROOT
 
 import argparse
 import hashlib
@@ -417,7 +418,7 @@ def _index_corpus_gmts(src: Path) -> dict[str, list[Path]]:
 
 
 def _find_gtr2_templates() -> dict[str, bytes]:
-    root = Path(__file__).resolve().parent.parent / "GTR2Steam" / "GameData" / "Teams"
+    root = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
     found: dict[str, bytes] = {}
     if not root.is_dir():
         return found

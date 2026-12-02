@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import collections
 import re
@@ -17,7 +18,7 @@ import validate_materials  # noqa: E402
 
 
 def _anm_samples(root, limit=None):
-    for p in glob.glob(str(ROOT.parent / root / "**" / "*"), recursive=True):
+    for p in glob.glob(str(CORPUS_ROOT / root / "**" / "*"), recursive=True):
         if not p.lower().endswith((".mas", ".exe", ".gtr", ".gtl", ".bmw")):
             continue
         try:
@@ -46,9 +47,9 @@ class CorpusDeepTest(unittest.TestCase):
         arcs = []
         for root in ("Automobilista", "StockCarExtreme", "GameStockCar",
                      "CopaPetrobrasdeMarcas"):
-            arcs += glob.glob(str(ROOT.parent / root / "**" / "*.mas"),
+            arcs += glob.glob(str(CORPUS_ROOT / root / "**" / "*.mas"),
                               recursive=True)
-        arcs.sort(key=lambda p: (ROOT.parent / p).stat().st_size)
+        arcs.sort(key=lambda p: (CORPUS_ROOT / p).stat().st_size)
         for arc in arcs:
             try:
                 _, entries = mas_tool.read_archive(arc, read_data=False)
@@ -82,7 +83,7 @@ class CorpusDeepTest(unittest.TestCase):
         subs = faces = 0
         for root in ("Automobilista", "StockCarExtreme", "GameStockCar",
                      "CopaPetrobrasdeMarcas"):
-            for arc in glob.glob(str(ROOT.parent / root / "**" / "*.mas"), recursive=True)[:3]:
+            for arc in glob.glob(str(CORPUS_ROOT / root / "**" / "*.mas"), recursive=True)[:3]:
                 try:
                     _, entries = mas_tool.read_archive(arc)
                 except Exception:
@@ -115,7 +116,7 @@ class CorpusDeepTest(unittest.TestCase):
         import simbin_text_tool as stt_local
         refs = resolved = 0
         for root in ("RF1Vanilla", "F1C", "F12002", "NT2003"):
-            base = ROOT.parent / root
+            base = CORPUS_ROOT / root
             names: set[str] = set()
             for p in glob.glob(str(base / "**" / "*"), recursive=True):
                 if Path(p).is_file() and p.lower().endswith(".tdf"):
@@ -144,7 +145,7 @@ class CorpusDeepTest(unittest.TestCase):
         import simbin_text_tool as stt_local
         actors_ok = parents_ok = actors = parents = anims = 0
         for root in ("NT2003", "NascarSimRacing", "F12002", "RF1Vanilla"):
-            base = ROOT.parent / root
+            base = CORPUS_ROOT / root
             members: set[str] = set()
             for p in glob.glob(str(base / "**" / "*"), recursive=True):
                 if p.lower().endswith((".mas", ".MAS")):
@@ -183,7 +184,7 @@ class CorpusDeepTest(unittest.TestCase):
         import simbin_text_tool as stt_local
         gdbs = tokens = resolved = 0
         for root in ("RF1Vanilla", "F1C", "F12002", "NT2003"):
-            base = ROOT.parent / root
+            base = CORPUS_ROOT / root
             car_tags: set[str] = set()
             for p in glob.glob(str(base / "**" / "*"), recursive=True):
                 if Path(p).is_file() and p.lower().endswith((".veh", ".hdv")):
@@ -211,7 +212,7 @@ class CorpusDeepTest(unittest.TestCase):
         bones = resolved = anms = 0
         for root in ("SportsCarGtUsa", "RF1Vanilla", "F1C", "F12002", "NT2003"):
             meshes: set[str] = set()
-            for p in glob.glob(str(ROOT.parent / root / "**" / "*"), recursive=True):
+            for p in glob.glob(str(CORPUS_ROOT / root / "**" / "*"), recursive=True):
                 if not p.lower().endswith((".mas", ".gtr", ".gtl")):
                     continue
                 try:
@@ -244,7 +245,7 @@ class CorpusDeepTest(unittest.TestCase):
         import simbin_text_tool as stt_local
         checked = resolved = 0
         for root in ("GTR2Steam", "GTLSteam", "Race07Complete"):
-            base = ROOT.parent / root
+            base = CORPUS_ROOT / root
             tags: set[str] = set()
             for p in glob.glob(str(base / "**" / "*"), recursive=True):
                 if not Path(p).is_file() or not p.lower().endswith(".car"):
@@ -268,7 +269,7 @@ class CorpusDeepTest(unittest.TestCase):
         import simbin_text_tool as stt_local
         views = instances = matches = 0
         for root in ("GTR2Steam", "GTLSteam", "Race07Complete"):
-            base = ROOT.parent / root
+            base = CORPUS_ROOT / root
             for p in glob.glob(str(base / "**" / "*.trk"), recursive=True):
                 if not Path(p).is_file():
                     continue
@@ -299,7 +300,7 @@ class CorpusDeepTest(unittest.TestCase):
         import simbin_text_tool as stt_local
         checked = resolved = 0
         for root in ("GTR2Steam", "GTLSteam", "Race07Complete"):
-            base = ROOT.parent / root
+            base = CORPUS_ROOT / root
             tags: set[str] = set()
             for p in glob.glob(str(base / "**" / "*"), recursive=True):
                 if not Path(p).is_file() or not p.lower().endswith(".car"):
@@ -322,7 +323,7 @@ class CorpusDeepTest(unittest.TestCase):
         import media_tool
         checked = weather = 0
         for root in ("GTR2Steam", "GTLSteam", "Race07Complete"):
-            for p in glob.glob(str(ROOT.parent / root / "**" / "*.gdb"), recursive=True):
+            for p in glob.glob(str(CORPUS_ROOT / root / "**" / "*.gdb"), recursive=True):
                 if not Path(p).is_file():
                     continue
                 text = media_tool.decrypt_jca_text(Path(p).read_bytes()).decode("latin-1")
@@ -344,7 +345,7 @@ class CorpusDeepTest(unittest.TestCase):
         import simbin_text_tool as stt_local
         checked = 0
         for root in ("GTR2Steam", "GTLSteam", "Race07Complete"):
-            for p in glob.glob(str(ROOT.parent / root / "**" / "*.gdb"), recursive=True):
+            for p in glob.glob(str(CORPUS_ROOT / root / "**" / "*.gdb"), recursive=True):
                 if not Path(p).is_file():
                     continue
                 text = media_tool.decrypt_jca_text(Path(p).read_bytes()).decode("latin-1")
@@ -359,7 +360,7 @@ class CorpusDeepTest(unittest.TestCase):
         import simbin_text_tool as stt_local
         checked = 0
         for root in ("GTR2Steam", "GTLSteam", "Race07Complete"):
-            for p in glob.glob(str(ROOT.parent / root / "**" / "*.trk"), recursive=True):
+            for p in glob.glob(str(CORPUS_ROOT / root / "**" / "*.trk"), recursive=True):
                 if not Path(p).is_file():
                     continue
                 text = media_tool.decrypt_jca_text(Path(p).read_bytes()).decode("latin-1")
@@ -375,7 +376,7 @@ class CorpusDeepTest(unittest.TestCase):
         import simbin_text_tool as stt_local
         mas_refs = mas_ok = mesh_refs = mesh_ok = 0
         for root in ("GTR2Steam", "GTLSteam", "Race07Complete"):
-            base = ROOT.parent / root
+            base = CORPUS_ROOT / root
             available = set()
             for p in glob.glob(str(base / "**" / "*"), recursive=True):
                 if not Path(p).is_file():
@@ -408,7 +409,7 @@ class CorpusDeepTest(unittest.TestCase):
         import glob
         import simbin_text_tool as stt_local
         n = 0
-        for arc in glob.glob(str(ROOT.parent / "SportsCarGtUsa" / "**" / "*.mas"),
+        for arc in glob.glob(str(CORPUS_ROOT / "SportsCarGtUsa" / "**" / "*.mas"),
                              recursive=True):
             try:
                 _, entries = mas_tool.read_archive(arc)
@@ -429,7 +430,7 @@ class CorpusDeepTest(unittest.TestCase):
         import mas_tool
         import simbin_text_tool as stt_local
         n = objects = 0
-        for arc in glob.glob(str(ROOT.parent / "SportsCarGtUsa" / "**" / "*.mas"),
+        for arc in glob.glob(str(CORPUS_ROOT / "SportsCarGtUsa" / "**" / "*.mas"),
                              recursive=True):
             try:
                 _, entries = mas_tool.read_archive(arc)
@@ -451,7 +452,7 @@ class CorpusDeepTest(unittest.TestCase):
         import mas_tool
         import simbin_text_tool as stt_local
         n = 0
-        for arc in glob.glob(str(ROOT.parent / "SportsCarGtUsa" / "**" / "*.mas"),
+        for arc in glob.glob(str(CORPUS_ROOT / "SportsCarGtUsa" / "**" / "*.mas"),
                              recursive=True):
             try:
                 _, entries = mas_tool.read_archive(arc)
@@ -485,9 +486,9 @@ class CorpusDeepTest(unittest.TestCase):
         import gmt_format
         import mas_tool
         meshes = marked = 0
-        for p in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*.gtr"),
+        for p in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.gtr"),
                            recursive=True) + \
-                glob.glob(str(ROOT.parent / "GTLSteam" / "**" / "*.gtl"),
+                glob.glob(str(CORPUS_ROOT / "GTLSteam" / "**" / "*.gtl"),
                           recursive=True):
             try:
                 _, entries = mas_tool.read_archive(p)
@@ -522,9 +523,9 @@ class CorpusDeepTest(unittest.TestCase):
         import gmt_format
         import mas_tool
         meshes = colors = 0
-        for p in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*.gtr"),
+        for p in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.gtr"),
                            recursive=True) + \
-                glob.glob(str(ROOT.parent / "GTLSteam" / "**" / "*.gtl"),
+                glob.glob(str(CORPUS_ROOT / "GTLSteam" / "**" / "*.gtl"),
                           recursive=True):
             try:
                 _, entries = mas_tool.read_archive(p)
@@ -562,7 +563,7 @@ class CorpusDeepTest(unittest.TestCase):
         import gmt_format
         import validate_materials
         template_path = None
-        for q in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*.gmt"),
+        for q in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.gmt"),
                            recursive=True)[:500]:
             try:
                 if gmt_format.parse_gmt(q).meshes:
@@ -594,7 +595,7 @@ class CorpusDeepTest(unittest.TestCase):
         import mas_tool
 
         found = False
-        for archive in sorted((ROOT.parent / "CopaPetrobrasdeMarcas").rglob("*.mas")):
+        for archive in sorted((CORPUS_ROOT / "CopaPetrobrasdeMarcas").rglob("*.mas")):
             try:
                 _mtype, entries = mas_tool.read_archive(archive)
             except Exception:
@@ -638,7 +639,7 @@ class CorpusDeepTest(unittest.TestCase):
         import mas_tool
         import vrl_to_gmt
         template = None
-        for q in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*.gmt"),
+        for q in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.gmt"),
                            recursive=True)[:500]:
             try:
                 if gmt_format.parse_gmt(q).meshes:
@@ -648,7 +649,7 @@ class CorpusDeepTest(unittest.TestCase):
                 continue
         self.assertIsNotNone(template)
         found = 0
-        for arc in glob.glob(str(ROOT.parent / "GTR1Vanilla" / "**" / "*.gtr"),
+        for arc in glob.glob(str(CORPUS_ROOT / "GTR1Vanilla" / "**" / "*.gtr"),
                              recursive=True)[:6]:
             try:
                 _, entries = mas_tool.read_archive(arc)
@@ -676,7 +677,7 @@ class CorpusDeepTest(unittest.TestCase):
         import mas_tool
         import vrl_to_gmt
         template = None
-        for q in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*.gmt"),
+        for q in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.gmt"),
                            recursive=True)[:500]:
             try:
                 if gmt_format.parse_gmt(q).meshes:
@@ -686,7 +687,7 @@ class CorpusDeepTest(unittest.TestCase):
                 continue
         self.assertIsNotNone(template)
         n = 0
-        for arc in glob.glob(str(ROOT.parent / "GTR1Vanilla" / "**" / "*.gtr"),
+        for arc in glob.glob(str(CORPUS_ROOT / "GTR1Vanilla" / "**" / "*.gtr"),
                              recursive=True)[:12]:
             try:
                 _, entries = mas_tool.read_archive(arc)
@@ -718,7 +719,7 @@ class CorpusDeepTest(unittest.TestCase):
         import simbin_text_tool as stt
         import vrl_to_gmt
         template = None
-        for q in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*.gmt"),
+        for q in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.gmt"),
                            recursive=True)[:500]:
             try:
                 if gmt_format.parse_gmt(q).meshes:
@@ -728,7 +729,7 @@ class CorpusDeepTest(unittest.TestCase):
                 continue
         self.assertIsNotNone(template)
         n = 0
-        for arc in glob.glob(str(ROOT.parent / "SportsCarGtUsa" / "**" / "*.mas"),
+        for arc in glob.glob(str(CORPUS_ROOT / "SportsCarGtUsa" / "**" / "*.mas"),
                              recursive=True)[:10]:
             try:
                 _, entries = mas_tool.read_archive(arc)
@@ -758,7 +759,7 @@ class CorpusDeepTest(unittest.TestCase):
         random.seed(7)
         scores = baseline = 0
         n = 0
-        for arc in glob.glob(str(ROOT.parent / "SportsCarGtUsa" / "**" / "*.mas"),
+        for arc in glob.glob(str(CORPUS_ROOT / "SportsCarGtUsa" / "**" / "*.mas"),
                              recursive=True):
             try:
                 _, entries = mas_tool.read_archive(arc)
@@ -793,7 +794,7 @@ class CorpusDeepTest(unittest.TestCase):
         import mas_tool
         a = []
         b = []
-        for arc in glob.glob(str(ROOT.parent / "GTR1Vanilla" / "**" / "*.gtr"),
+        for arc in glob.glob(str(CORPUS_ROOT / "GTR1Vanilla" / "**" / "*.gtr"),
                              recursive=True)[:15]:
             try:
                 _, entries = mas_tool.read_archive(arc)
@@ -825,7 +826,7 @@ class CorpusDeepTest(unittest.TestCase):
         import gmt_semantic
         import mas_tool
         files = descs = 0
-        for arc in glob.glob(str(ROOT.parent / "GTR1Vanilla" / "**" / "*.gtr"),
+        for arc in glob.glob(str(CORPUS_ROOT / "GTR1Vanilla" / "**" / "*.gtr"),
                              recursive=True)[:12]:
             try:
                 _, entries = mas_tool.read_archive(arc)
@@ -860,7 +861,7 @@ class CorpusDeepTest(unittest.TestCase):
         n = good = flagged = 0
         for root in ("Automobilista", "StockCarExtreme", "GameStockCar",
                      "CopaPetrobrasdeMarcas"):
-            for arc in glob.glob(str(ROOT.parent / root / "**" / "*.mas"), recursive=True)[:3]:
+            for arc in glob.glob(str(CORPUS_ROOT / root / "**" / "*.mas"), recursive=True)[:3]:
                 try:
                     _, entries = mas_tool.read_archive(arc)
                 except Exception:
@@ -900,7 +901,7 @@ class CorpusDeepTest(unittest.TestCase):
         import mas_tool
         import gmt_semantic
         files = descs = 0
-        for arc in glob.glob(str(ROOT.parent / "GTR1Vanilla" / "**" / "*.gtr"), recursive=True)[:12]:
+        for arc in glob.glob(str(CORPUS_ROOT / "GTR1Vanilla" / "**" / "*.gtr"), recursive=True)[:12]:
             try:
                 _, entries = mas_tool.read_archive(arc)
             except Exception:
@@ -937,7 +938,7 @@ class CorpusDeepTest(unittest.TestCase):
         n = tp = fp = fn = 0
         for root in ("Automobilista", "StockCarExtreme", "GameStockCar",
                      "CopaPetrobrasdeMarcas"):
-            for arc in glob.glob(str(ROOT.parent / root / "**" / "*.mas"), recursive=True)[:15]:
+            for arc in glob.glob(str(CORPUS_ROOT / root / "**" / "*.mas"), recursive=True)[:15]:
                 try:
                     _, entries = mas_tool.read_archive(arc)
                 except Exception:
@@ -969,7 +970,7 @@ class CorpusDeepTest(unittest.TestCase):
         import glob
         n = totals = 0
         tb = tbar = tj = 0
-        for p in glob.glob(str(ROOT.parent / "**" / "*.sp"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.sp"), recursive=True):
             if Path(p).read_bytes()[:4] == b"\x0f\xb1\xff\xff":
                 continue
             info = stt.parse_sp(Path(p).read_bytes())
@@ -987,7 +988,7 @@ class CorpusDeepTest(unittest.TestCase):
         """.skn skins: 262 files, 788 layers, 786 words, 0 validation problems."""
         import glob
         n = tl = tw = ts = 0
-        for p in glob.glob(str(ROOT.parent / "**" / "*.skn"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.skn"), recursive=True):
             info = stt.parse_skn(Path(p).read_bytes())
             self.assertEqual(stt.validate_skn(info), [], p)
             tl += len(info.layers)
@@ -1005,7 +1006,7 @@ class CorpusDeepTest(unittest.TestCase):
         rf_sections = set()
         gtr_sections = set()
         n_rf = n_gtr = 0
-        for p in glob.glob(str(ROOT.parent / "**" / "*.svm"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.svm"), recursive=True):
             info = stt.parse_svm(Path(p).read_bytes())
             if info.variant == "encrypted":
                 continue
@@ -1030,7 +1031,7 @@ class CorpusDeepTest(unittest.TestCase):
         import glob
         import media_tool
         n = 0
-        for p in glob.glob(str(ROOT.parent / "**" / "*.dmg"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.dmg"), recursive=True):
             info = stt.parse_dmg(
                 media_tool.decrypt_jca_text(Path(p).read_bytes()))
             self.assertEqual(stt.validate_dmg(info), [], p)
@@ -1043,7 +1044,7 @@ class CorpusDeepTest(unittest.TestCase):
         import glob
         import media_tool
         n = 0
-        for p in glob.glob(str(ROOT.parent / "**" / "*.aud"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.aud"), recursive=True):
             info = stt.parse_aud(
                 media_tool.decrypt_jca_text(Path(p).read_bytes()))
             self.assertEqual(stt.validate_aud_map(info), [], p)
@@ -1056,7 +1057,7 @@ class CorpusDeepTest(unittest.TestCase):
         import media_tool
         n = keys = 0
         for ext in (".gdb", ".car"):
-            for p in glob.glob(str(ROOT.parent / "**" / ("*" + ext)), recursive=True):
+            for p in glob.glob(str(CORPUS_ROOT / "**" / ("*" + ext)), recursive=True):
                 info = (stt.parse_gdb if ext == ".gdb" else stt.parse_car)(
                     media_tool.decrypt_jca_text(Path(p).read_bytes()))
                 self.assertEqual(stt.validate_config(info), [], p)
@@ -1069,11 +1070,11 @@ class CorpusDeepTest(unittest.TestCase):
         """All .cin (409) and .scr (123) scripts validate."""
         import glob
         ne = na = 0
-        for p in glob.glob(str(ROOT.parent / "**" / "*.cin"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.cin"), recursive=True):
             info = stt.parse_cin(Path(p).read_bytes())
             self.assertEqual(stt.validate_cin(info), [], p)
             ne += len(info.events)
-        for p in glob.glob(str(ROOT.parent / "**" / "*.scr"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.scr"), recursive=True):
             info = stt.parse_scr(Path(p).read_bytes())
             self.assertEqual(stt.validate_scr(info), [], p)
             na += len(info.actors)
@@ -1085,7 +1086,7 @@ class CorpusDeepTest(unittest.TestCase):
         import glob
         import media_tool
         n = 0
-        for p in glob.glob(str(ROOT.parent / "**" / "*.hdc"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.hdc"), recursive=True):
             info = stt.parse_hdv(media_tool.decrypt_jca_text(Path(p).read_bytes()))
             self.assertIn("mass", info.keys)
             self.assertIn("general", info.sections)

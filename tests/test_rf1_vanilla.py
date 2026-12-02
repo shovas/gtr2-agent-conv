@@ -14,12 +14,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gmt_format  # noqa: E402
 import isi_crypt  # noqa: E402
 import mas_tool  # noqa: E402
 
-RF1 = ROOT.parent / "RF1Vanilla"
+RF1 = CORPUS_ROOT / "RF1Vanilla"
 
 MAS1_MAGIC = bytes.fromhex("c8cfd2d8ced8e6c9caddd8bebba6bf90")
 GMT_MAGIC_OLD = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba8bf90")  # rF1: at 0x1D4

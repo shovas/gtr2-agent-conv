@@ -1,11 +1,11 @@
-# Session handoff — 2026-12-01
+# Session handoff — 2026-12-02
 
 Snapshot for clean-context resumption. Authoritative verified state: `knowledge/SUMMARY.md`; history: `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/open-issues-research.md`.
 
 ## Repository state
 
-- Branch `master` pushed to `origin/master` at `4f0fc2a` after `pre_push_check.py` PASS. Local commits after push: `e6a4f84`, `f8f797e`, `36347d6`, `1f28a94`, `12e2136`, `7e68a9f`, `35033ea`, `6e0f813` (verify with `git log --oneline --decorate -10`). **No further push performed**.
-- Quick tests last green: `python3 run_tests.py --mode quick` → **207/207 pass, 0 failures, 0 errors, 2 skipped**.
+- Branch `master` was pushed to `origin/master` at `37dc264` (`git fetch origin` PASS over SSH; `pre_push_check.py` PASS; pre-push hook re-ran it). Corpus-portability changes are committed in this snapshot but **not pushed** — push only on explicit prompt.
+- Tests green on the nested-layout host: quick **207 tests, 0 failures, 0 errors, 3 skipped**; normal **376 tests, 0 failures, 0 errors, 5 skipped** (600.7 s vs 300 s target — competing host CPU load). An earlier normal run exposed two glob-order-sensitive test failures (`test_gtl_to_gtr2`, `test_race07`), fixed and re-verified.
 - TMPDIR cleanup completed earlier (2026-12-01): 933 old items staged to `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` (no deletions; user to review/delete). Keep artifacts extracted to `../tmpdir-cleanup-keeps-20261201/` (parent of project).
 
 ## Completed this session (verified)

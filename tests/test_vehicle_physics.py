@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import vehicle_physics_checks as checks  # noqa: E402
 
@@ -65,7 +66,7 @@ class VehiclePhysicsTest(unittest.TestCase):
                             values["theoretical_kmh_by_gear"][1])
 
     def test_f3000_uses_fitted_gears_not_first_pool_entries(self):
-        source = ROOT.parent / "Race07Complete" / "GameData" / "Teams" / "F3000"
+        source = CORPUS_ROOT / "Race07Complete" / "GameData" / "Teams" / "F3000"
         if not source.is_dir():
             self.skipTest("Race07 car corpus not present")
         result = checks.analyze(source)
@@ -79,7 +80,7 @@ class VehiclePhysicsTest(unittest.TestCase):
         self.assertGreater(speeds[-1], 250)
 
     def test_converted_amazon_matches_declared_power(self):
-        source = ROOT.parent / "Race07Complete" / "GameData" / "Teams" / "Amazon"
+        source = CORPUS_ROOT / "Race07Complete" / "GameData" / "Teams" / "Amazon"
         if not source.is_dir():
             self.skipTest("Race07 car corpus not present")
         import race07_vehicle_to_gtr2 as pipeline

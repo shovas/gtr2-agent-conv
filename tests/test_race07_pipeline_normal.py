@@ -7,11 +7,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import mas_tool  # noqa: E402
 import race07_to_gtr2 as pipeline  # noqa: E402
 
-SOURCE_ROOT = ROOT.parent / "Race07Complete" / "GameData" / "Locations"
+SOURCE_ROOT = CORPUS_ROOT / "Race07Complete" / "GameData" / "Locations"
 
 
 class Race07PipelineNormalTest(unittest.TestCase):
@@ -53,7 +54,7 @@ class Race07PipelineNormalTest(unittest.TestCase):
         import gtl_to_gtr2 as gtl
         known = {p.name.lower() for p in outdir.rglob("*")
                  if p.is_file() and p.suffix.lower() == ".gtr"}
-        for p in (ROOT.parent / "GTR2Steam" / "GameData").rglob("*"):
+        for p in (CORPUS_ROOT / "GTR2Steam" / "GameData").rglob("*"):
             if p.is_file() and p.suffix.lower() == ".gtr":
                 known.add(p.name.lower())
         problems = gtl.validate_gtr2_tree(outdir, known_archives=known)
@@ -81,7 +82,7 @@ class Race07PipelineNormalTest(unittest.TestCase):
     def test_stock_gtr2_tga_refs_use_dds_members(self):
         """Sampled stock GMTs name `.tga` textures shipped as `.dds`."""
         import gmt_format
-        root = ROOT.parent / "GTR2Steam" / "GameData"
+        root = CORPUS_ROOT / "GTR2Steam" / "GameData"
         # Case-insensitive: GTR2 ships `Misc.GTR` with uppercase extension.
         archives = sorted(p for p in root.rglob("*")
                           if p.is_file() and p.suffix.lower() == ".gtr")

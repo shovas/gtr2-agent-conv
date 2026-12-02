@@ -12,6 +12,7 @@ and omits Race07's own HAT cache (GTR2 regenerates it).
 This is structural conversion, not in-game acceptance.
 """
 from __future__ import annotations
+from corpus_paths import CORPUS_ROOT
 
 import argparse
 import hashlib
@@ -422,7 +423,7 @@ def _unique_stem_payload(paths: list[Path]) -> tuple[Path, bytes] | None:
 
 def _find_gtr2_templates() -> dict[str, bytes]:
     """Find one GTR2 config of each adapted suffix for key/block addition."""
-    root = Path(__file__).resolve().parent.parent / "GTR2Steam" / "GameData" / "Locations"
+    root = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
     found: dict[str, bytes] = {}
     if not root.is_dir():
         return found
@@ -449,7 +450,7 @@ def _target_index():
     global _TARGET_INDEX
     if _TARGET_INDEX is None:
         from corpus_assets import AssetIndex
-        root = Path(__file__).resolve().parent.parent / "GTR2Steam" / "GameData"
+        root = CORPUS_ROOT / "GTR2Steam" / "GameData"
         if not root.is_dir():
             return None
         _TARGET_INDEX = AssetIndex([root], archives=True,
@@ -460,7 +461,7 @@ def _target_index():
 
 def _find_gtr2_gmt_template() -> bytes | None:
     """Return any GTR2 GMT from a target-format archive, for material fields."""
-    root = Path(__file__).resolve().parent.parent / "GTR2Steam" / "GameData"
+    root = CORPUS_ROOT / "GTR2Steam" / "GameData"
     if not root.is_dir():
         return None
     for archive in sorted(root.rglob("*.gtr")):
@@ -476,7 +477,7 @@ def _find_gtr2_gmt_template() -> bytes | None:
 
 def _gtr2_hat_corpus() -> Path | None:
     """Return GTR2's stock HAT directory, the only target-legitimate HAT source."""
-    dedicated = (Path(__file__).resolve().parent.parent / "GTR2Steam"
+    dedicated = (CORPUS_ROOT / "GTR2Steam"
                  / "GameData" / "Locations" / "HAT_Dedicated")
     return dedicated if dedicated.is_dir() else None
 

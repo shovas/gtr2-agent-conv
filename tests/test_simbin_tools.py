@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gzip_simbin_tool  # noqa: E402
 import fxm_tool  # noqa: E402
@@ -21,21 +22,21 @@ class SimbinToolsTest(unittest.TestCase):
             self.assertEqual(dec, payload)
 
     def test_real_dsi_if_present(self):
-        p = ROOT.parent / "GTR2Steam/GameData/DrivingSchool/Anderstorp/A1_Level 1.DSI"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/DrivingSchool/Anderstorp/A1_Level 1.DSI"
         if not p.exists():
             self.skipTest("DSI not present")
         dec = gzip_simbin_tool.decompress(p)
         self.assertTrue(dec.startswith(b"//[[gMb1.000f"))
 
     def test_real_hat_if_present(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated/3ANDERSTORP.hat"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated/3ANDERSTORP.hat"
         if not p.exists():
             self.skipTest("HAT not present")
         dec = gzip_simbin_tool.decompress(p)
         self.assertTrue(dec.startswith(b"//[[gMb1.000f"))
 
     def test_real_gtt_if_present(self):
-        p = ROOT.parent / "GTR2Steam/TimeTrial/Anderstorp/Henrik Roos - 0_45_297_AndS_550.GTT"
+        p = CORPUS_ROOT / "GTR2Steam/TimeTrial/Anderstorp/Henrik Roos - 0_45_297_AndS_550.GTT"
         if not p.exists():
             self.skipTest("GTT not present")
         dec = gzip_simbin_tool.decompress(p)
@@ -43,7 +44,7 @@ class SimbinToolsTest(unittest.TestCase):
         self.assertIn(b"GTTF", dec[:80])
 
     def test_real_vcr_if_present(self):
-        p = ROOT.parent / "GTR2Steam/ReplayData/Anderstorp HOT LAP.Vcr"
+        p = CORPUS_ROOT / "GTR2Steam/ReplayData/Anderstorp HOT LAP.Vcr"
         if not p.exists():
             self.skipTest("VCR not present")
         dec = gzip_simbin_tool.decompress(p)
@@ -54,8 +55,8 @@ class SimbinToolsTest(unittest.TestCase):
         # Observed: GTTF/VCR payloads have magic + f32 version + u32 len + TRK + u32 len + AIW.
         import gzip, struct
         cases = [
-            (ROOT.parent / "GTR2Steam/TimeTrial/Anderstorp/Henrik Roos - 0_45_297_AndS_550.GTT", b'GTTF', 1.0),
-            (ROOT.parent / "GTR2Steam/ReplayData/Anderstorp HOT LAP.Vcr", b'IRSR', 1.0499999523162842),
+            (CORPUS_ROOT / "GTR2Steam/TimeTrial/Anderstorp/Henrik Roos - 0_45_297_AndS_550.GTT", b'GTTF', 1.0),
+            (CORPUS_ROOT / "GTR2Steam/ReplayData/Anderstorp HOT LAP.Vcr", b'IRSR', 1.0499999523162842),
         ]
         for pth, magic, ver in cases:
             if not pth.exists():
@@ -84,7 +85,7 @@ class SimbinToolsTest(unittest.TestCase):
             self.assertEqual(h.v1, 257)
 
     def test_real_fxa_if_present(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Animations/Pit/FH.FXA"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Animations/Pit/FH.FXA"
         if not p.exists():
             self.skipTest("FXA not present")
         h = fxm_tool.read_header(p)
@@ -92,7 +93,7 @@ class SimbinToolsTest(unittest.TestCase):
         self.assertEqual(h.magic, b"FXA ")
 
     def test_real_lma_if_present(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Animations/Driver/ExtDriver_A.LMA"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Animations/Driver/ExtDriver_A.LMA"
         if not p.exists():
             self.skipTest("LMA not present")
         h = fxm_tool.read_header(p)
@@ -109,7 +110,7 @@ class SimbinToolsTest(unittest.TestCase):
             self.assertEqual(out.read_bytes(), b)
 
     def test_lma_node_name_extraction(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Animations/Driver/ExtDriver_A.LMA"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Animations/Driver/ExtDriver_A.LMA"
         if not p.exists():
             self.skipTest("LMA not present")
         b = p.read_bytes()
@@ -122,8 +123,8 @@ class SimbinToolsTest(unittest.TestCase):
     def test_fxm_layout_family_observed(self):
         # Observed: LMA driver files often have first string at 19; FXA/FXM pit files at 30.
         cases = [
-            (ROOT.parent / "GTR2Steam/GameData/Animations/Driver/ExtDriver_A.LMA", 19),
-            (ROOT.parent / "GTR2Steam/GameData/Animations/Pit/FH.FXA", 30),
+            (CORPUS_ROOT / "GTR2Steam/GameData/Animations/Driver/ExtDriver_A.LMA", 19),
+            (CORPUS_ROOT / "GTR2Steam/GameData/Animations/Pit/FH.FXA", 30),
         ]
         for p, expected in cases:
             if not p.exists():
@@ -136,7 +137,7 @@ class SimbinToolsTest(unittest.TestCase):
         # record prefix LE(u32,u32,u32) where third==1 and second matches BE header u32 at offset 8.
         # Semantics unconfirmed; this is a structural correlation test.
         import struct, glob, os, re
-        paths = glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/Animations/Driver/*.LMA'))
+        paths = glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/Animations/Driver/*.LMA'))
         if not paths:
             self.skipTest('no LMA files')
         checked = 0
@@ -155,10 +156,12 @@ class SimbinToolsTest(unittest.TestCase):
 
 
     def test_fxm_offset30_family_signature(self):
+        if not any((CORPUS_ROOT / c).is_dir() for c in ('GTR2Steam', 'GTLSteam')):
+            self.skipTest("GTR2Steam/GTLSteam corpus not present")
         # Observed: offset-30 FXA/FXM/LMA files have BE u16[1]==257, BE u32[2]==4096, BE u32[4]==256, BE u32[5]==528, and source string contains "3D Studio Max".
         import struct, glob, os, re
         paths=[]
-        for root in [ROOT.parent / 'GTR2Steam', ROOT.parent / 'GTLSteam']:
+        for root in [CORPUS_ROOT / 'GTR2Steam', CORPUS_ROOT / 'GTLSteam']:
             paths += glob.glob(str(root / '**/*.*'), recursive=True)
         checked=0
         for pth in paths:
@@ -177,10 +180,12 @@ class SimbinToolsTest(unittest.TestCase):
         self.assertGreater(checked, 0)
 
     def test_fxm_offset30_contains_source_path(self):
+        if not any((CORPUS_ROOT / c).is_dir() for c in ('GTR2Steam', 'GTLSteam')):
+            self.skipTest("GTR2Steam/GTLSteam corpus not present")
         # Observed: most offset-30 files contain a source path string (contains ":" or ":/") within 300 bytes after first string.
         import glob, os, re
         paths=[]
-        for root in [ROOT.parent / 'GTR2Steam', ROOT.parent / 'GTLSteam']:
+        for root in [CORPUS_ROOT / 'GTR2Steam', CORPUS_ROOT / 'GTLSteam']:
             paths += glob.glob(str(root / '**/*.*'), recursive=True)
         off30=haspath=0
         for pth in paths:
@@ -197,10 +202,12 @@ class SimbinToolsTest(unittest.TestCase):
 
 
     def test_fxm_offset19_header_observations(self):
+        if not any((CORPUS_ROOT / c).is_dir() for c in ('GTR2Steam', 'GTLSteam')):
+            self.skipTest("GTR2Steam/GTLSteam corpus not present")
         # Observed: offset-19 FXA/FXM/LMA files have BE u16[1]==257; BE u32[2] in {1,256}; BE u32[3] in {80,184}; BE u32[4]==1; BE u32[5] in {65,66,67,77}.
         import struct, glob, os, re
         paths=[]
-        for root in [ROOT.parent / 'GTR2Steam', ROOT.parent / 'GTLSteam']:
+        for root in [CORPUS_ROOT / 'GTR2Steam', CORPUS_ROOT / 'GTLSteam']:
             paths += glob.glob(str(root / '**/*.*'), recursive=True)
         checked=0
         for pth in paths:
@@ -219,10 +226,12 @@ class SimbinToolsTest(unittest.TestCase):
 
     def test_phs_files_not_isi_16byte(self):
         # Observed: 5 .phs files in GTL MAS archives have unknown signatures, not ISI 16-byte-header.
+        if not (CORPUS_ROOT / 'rfactortools/rfactortools/mas.py').is_file():
+            self.skipTest("rfactortools mas.py not present")
         import importlib.util
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        arc = ROOT.parent / "GTLSteam/Physics2.gtl"
+        arc = CORPUS_ROOT / "GTLSteam/Physics2.gtl"
         if not arc.exists():
             self.skipTest("Physics2.gtl not present")
         found = 0
@@ -237,7 +246,7 @@ class SimbinToolsTest(unittest.TestCase):
 
     def test_aiw_header_observed(self):
         # Observed: GTR2/GTL .AIW files are uncompressed and start with //[[gMa1.000...
-        p = ROOT.parent / "GTR2Steam/GameData/Locations/Anderstorp/3Anderstorp.AIW"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp/3Anderstorp.AIW"
         if not p.exists():
             self.skipTest("AIW not present")
         b = p.read_bytes()

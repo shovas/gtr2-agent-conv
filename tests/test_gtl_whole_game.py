@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gtl_whole_game as driver  # noqa: E402
 
@@ -31,7 +32,7 @@ class GtlWholeGameTest(unittest.TestCase):
         self.assertIn("gtl_whole_game", modules)
 
     def test_real_corpus_two_tracks_with_resume(self):
-        source = ROOT.parent / "GTLSteam" / "GameData"
+        source = CORPUS_ROOT / "GTLSteam" / "GameData"
         if not (Path(source) / "Locations" / "Anderstorp").is_dir():
             self.skipTest("GTLSteam corpus not present")
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:

@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import mas_tool  # noqa: E402
 import phs_tool  # noqa: E402
@@ -14,7 +15,7 @@ import phs_tool  # noqa: E402
 
 def _phs_members():
     out = []
-    for archive in glob.glob(str(ROOT.parent / "GTLSteam" / "**" / "*"), recursive=True):
+    for archive in glob.glob(str(CORPUS_ROOT / "GTLSteam" / "**" / "*"), recursive=True):
         if not os.path.isfile(archive) or Path(archive).suffix.lower() not in (".gtl", ".gtr", ".mas"):
             continue
         try:

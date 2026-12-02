@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-02 - Portable reference-corpus resolution
+- Added `corpus_paths.CORPUS_ROOT`: tests and stock-template lookups now find reference corpora whether they sit directly under `../` (e.g. `../GTR2Steam`) or are gathered under `../isimotor/` (e.g. `../isimotor/GTR2Steam`). No symlinks or copied game data are needed. Covers all corpus-backed test modules plus `batch_convert.py`, `gsc_survey.py`, `ghost_align.py`, `text_convert.py`, `race07_to_gtr2.py`, `race07_vehicle_to_gtr2.py`, `race07_whole_game.py`, `rf1_whole_game.py` and `gtl_whole_game.py`.
+- Corpus-backed tests that assert on sample counts now skip with an explicit reason when their corpus is absent. GMT variant sampling (`tests/test_gmt_variants.py`) and two normal-tier tests (`tests/test_gtl_to_gtr2.py`, `tests/test_race07.py`) were made independent of filesystem glob order, so the same tests pass on both corpus layouts.
+- Verified on the nested-layout host: quick 207 tests, 0 failures, 3 skipped; normal 376 tests, 0 failures, 5 skipped (600.7 s, above the 300 s target because of competing host CPU load).
+
 ## 2026-12-01 - rf1/gtl whole-game post-pass for cross-track MASFile refs
 - `rf1_whole_game.py` and `gtl_whole_game.py` now reclassify items invalid only for unresolved MASFile refs that become known after validation (cross-track/order-dependent false positives). Verified: TC2000 `--only Potrero --only SantaFe` went from Potrero invalid (`SantaFe.gtr` unresolved at validation time) to 2 converted, 0 invalid with post-pass revalidation. Regression tests added.
 

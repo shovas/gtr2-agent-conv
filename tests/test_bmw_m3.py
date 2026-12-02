@@ -13,11 +13,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import fxm_tool  # noqa: E402
 import mas_tool  # noqa: E402
 
-BMW = ROOT.parent / "BMWM3Challenge"
+BMW = CORPUS_ROOT / "BMWM3Challenge"
 
 NORMAL_GMT_MAGIC = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba7bf90")
 MAS_MAGIC = b"GMOTORMAS10\x00\x00\x00\x00\x00"

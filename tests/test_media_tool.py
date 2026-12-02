@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import media_tool  # noqa: E402
 
@@ -15,7 +16,7 @@ import media_tool  # noqa: E402
 class MediaToolTest(unittest.TestCase):
     def test_tgq_identify_and_decode(self):
         import shutil
-        src = ROOT.parent / "F12000/ANIM/A1RA.TGQ"
+        src = CORPUS_ROOT / "F12000/ANIM/A1RA.TGQ"
         if not src.is_file():
             self.skipTest("TGQ sample not present")
         info = media_tool.identify(src)
@@ -33,7 +34,7 @@ class MediaToolTest(unittest.TestCase):
         exe = os.environ.get("BINKBUILD") or shutil.which("bink_build")
         if exe is None:
             self.skipTest("bink_build not available")
-        src = ROOT.parent / "GTR2Steam/GameData/Locations/Barcelona/Barcelona.bik"
+        src = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Barcelona/Barcelona.bik"
         if not src.is_file():
             self.skipTest("BIK sample not present")
         with tempfile.TemporaryDirectory() as td:
@@ -53,7 +54,7 @@ class MediaToolTest(unittest.TestCase):
         import shutil
         if shutil.which("ffmpeg") is None:
             self.skipTest("ffmpeg not available")
-        src = ROOT.parent / "GTR2Steam/GameData/Locations/Barcelona/Barcelona.bik"
+        src = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Barcelona/Barcelona.bik"
         if not src.is_file():
             self.skipTest("BIK sample not present")
         with tempfile.TemporaryDirectory() as td:
@@ -83,7 +84,7 @@ class MediaToolTest(unittest.TestCase):
         for root, expected in (("Race07Complete", "default"), ("VolvoTheGame", "volvo"),
                                ("RaceRoomTheGame", "volvo"),
                                ("RaceRoomTheGame2", "volvo")):
-            sample = next((p for p in glob.glob(str(ROOT.parent / root / "**" / "*"), recursive=True)
+            sample = next((p for p in glob.glob(str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                            if Path(p).is_file() and p.lower().endswith((".dds", ".tga", ".wav"))
                            and open(p, "rb").read(4) == b"\x0f\xb1\xff\xff"), None)
             if sample is None:
@@ -97,7 +98,7 @@ class MediaToolTest(unittest.TestCase):
         import jca_crypt
         found = 0
         for name in ("MARSHAL1.BMP", "stretlight.tga"):
-            sample = next((p for p in (ROOT.parent / "Race07Complete").rglob(name)
+            sample = next((p for p in (CORPUS_ROOT / "Race07Complete").rglob(name)
                            if p.is_file()), None)
             if sample is None:
                 continue
@@ -121,11 +122,11 @@ class MediaToolTest(unittest.TestCase):
                                ("VolvoTheGame", "volvo"),
                                ("RaceRoomTheGame", "volvo")):
             sample = next((p for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if Path(p).is_file() and Path(p).suffix.lower() in
                 (".gdb", ".car") and Path(p).read_bytes()[:4] == b"\x0f\xb1\xff\xff"), None)
             shader = next((p for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if Path(p).is_file() and Path(p).suffix.lower() in
                 (".gfx", ".vsh", ".psh") and
                 Path(p).read_bytes()[:4] == b"\x0f\xb1\xff\xff"), None)
@@ -159,7 +160,7 @@ class MediaToolTest(unittest.TestCase):
                      "RaceRoomTheGame2"):
             checked = 0
             for name in glob.glob(
-                    str(ROOT.parent / root / "**" / "*"), recursive=True):
+                    str(CORPUS_ROOT / root / "**" / "*"), recursive=True):
                 path = Path(name)
                 if not path.is_file() or path.suffix.lower() not in (
                         ".gdb", ".car", ".aud", ".cam"):
@@ -186,7 +187,7 @@ class MediaToolTest(unittest.TestCase):
         for root in ("Race07Complete", "Race07Vanilla", "VolvoTheGame",
                      "RaceRoomTheGame", "RaceRoomTheGame2"):
             paths = sorted(p for p in glob.glob(
-                str(ROOT.parent / root / "**" / "*"), recursive=True)
+                str(CORPUS_ROOT / root / "**" / "*"), recursive=True)
                 if Path(p).is_file() and Path(p).suffix.lower() in exts
                 and Path(p).read_bytes()[:4] == b"\x0f\xb1\xff\xff")
             self.assertGreater(len(paths), 0, root)
@@ -199,7 +200,7 @@ class MediaToolTest(unittest.TestCase):
     def test_jca_encrypted_textures(self):
         import glob
         for ext, magic in ((".dds", b"DDS "), (".tga", None)):
-            sample = next((p for p in glob.glob(str(ROOT.parent / "Race07Complete" / "**" / "*"),
+            sample = next((p for p in glob.glob(str(CORPUS_ROOT / "Race07Complete" / "**" / "*"),
                                                 recursive=True)
                            if p.lower().endswith(ext) and Path(p).is_file()
                            and open(p, "rb").read(4) == b"\x0f\xb1\xff\xff"), None)
@@ -222,7 +223,7 @@ class MediaToolTest(unittest.TestCase):
             self.skipTest("ffmpeg not present")
         samples = []
         for root, tag in (("RF1Vanilla", 17), ("GTR2Steam", 85)):
-            for p in glob.glob(str(ROOT.parent / root / "**" / "*"), recursive=True):
+            for p in glob.glob(str(CORPUS_ROOT / root / "**" / "*"), recursive=True):
                 if not Path(p).is_file() or not p.lower().endswith(".wav"):
                     continue
                 with open(p, "rb") as f:
@@ -246,7 +247,7 @@ class MediaToolTest(unittest.TestCase):
         import glob
         import shutil
         import subprocess
-        sample = next((p for p in glob.glob(str(ROOT.parent / "Race07Complete" / "**" / "*"), recursive=True)
+        sample = next((p for p in glob.glob(str(CORPUS_ROOT / "Race07Complete" / "**" / "*"), recursive=True)
                        if p.lower().endswith(".dds") and Path(p).is_file()
                        and open(p, "rb").read(96)[84:88] == b"DXT4"), None)
         if sample is None:
@@ -266,7 +267,7 @@ class MediaToolTest(unittest.TestCase):
 
     def test_palettized_bmp_corpus_roundtrip(self):
         import glob
-        sample = next((p for p in glob.glob(str(ROOT.parent / "RF1Vanilla" / "**" / "*"),
+        sample = next((p for p in glob.glob(str(CORPUS_ROOT / "RF1Vanilla" / "**" / "*"),
                                             recursive=True)
                        if p.lower().endswith(".bmp") and Path(p).is_file()
                        and open(p, "rb").read(2) == b"BM"
@@ -314,7 +315,7 @@ class MediaToolTest(unittest.TestCase):
     def test_mipmapped_dds_roundtrip_preserves_chain(self):
         import glob
         import struct
-        samples = [p for p in glob.glob(str(ROOT.parent / "Race07Complete" / "**" / "*"),
+        samples = [p for p in glob.glob(str(CORPUS_ROOT / "Race07Complete" / "**" / "*"),
                                         recursive=True)
                    if p.lower().endswith(".dds") and Path(p).is_file()
                    and open(p, "rb").read(4) == b"DDS "
@@ -333,7 +334,7 @@ class MediaToolTest(unittest.TestCase):
         self.assertGreater(checked, 0)
 
     def test_dds_zero_pitch_field_preserved(self):
-        p = (ROOT.parent / "Race07Complete/GameData/Locations/Jyllandsringen/"
+        p = (CORPUS_ROOT / "Race07Complete/GameData/Locations/Jyllandsringen/"
              "Textures/GENERAL_S.DDS")
         if not p.exists():
             self.skipTest("DDS with zero pitch field not present")
@@ -341,7 +342,7 @@ class MediaToolTest(unittest.TestCase):
         self.assertEqual(media_tool.read_dds(p).to_bytes(), p.read_bytes())
 
     def test_bmp_nonzero_row_padding_preserved(self):
-        p = ROOT.parent / "Race07Complete/GameData/Teams/Motec_Type2/FNTCMOTS.BMP"
+        p = CORPUS_ROOT / "Race07Complete/GameData/Teams/Motec_Type2/FNTCMOTS.BMP"
         if not p.exists():
             self.skipTest("BMP with non-zero row padding not present")
         with tempfile.TemporaryDirectory() as td:
@@ -351,7 +352,7 @@ class MediaToolTest(unittest.TestCase):
 
     def test_cubemap_dds_roundtrip_preserves_six_faces(self):
         import glob
-        samples = [p for p in glob.glob(str(ROOT.parent / "Race07Complete" / "**" / "*"),
+        samples = [p for p in glob.glob(str(CORPUS_ROOT / "Race07Complete" / "**" / "*"),
                                         recursive=True)
                    if p.lower().endswith(".dds") and Path(p).is_file()
                    and open(p, "rb").read(4) == b"DDS "
@@ -370,7 +371,7 @@ class MediaToolTest(unittest.TestCase):
 
     def test_jca_encrypted_dxt5_cubemap(self):
         import jca_crypt
-        src = (ROOT.parent / "Race07Complete/GameData/Locations/Brands_Hatch_2007/"
+        src = (CORPUS_ROOT / "Race07Complete/GameData/Locations/Brands_Hatch_2007/"
                "TEXTURES/EMAP_GLASS.DDS")
         if not src.is_file():
             self.skipTest("encrypted cube-map sample not present")
@@ -386,7 +387,7 @@ class MediaToolTest(unittest.TestCase):
 
     def test_jpg_semantic_roundtrip(self):
         import glob
-        sample = next((p for p in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*"), recursive=True)
+        sample = next((p for p in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*"), recursive=True)
                        if p.lower().endswith(".jpg") and Path(p).is_file()
                        and open(p, "rb").read(3) == b"\xff\xd8\xff"), None)
         if sample is None:
@@ -407,7 +408,7 @@ class MediaToolTest(unittest.TestCase):
         import shutil
         if not shutil.which("ffmpeg"):
             self.skipTest("ffmpeg not present")
-        sample = next((p for p in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*"), recursive=True)
+        sample = next((p for p in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*"), recursive=True)
                        if p.lower().endswith(".mp3") and Path(p).is_file()), None)
         if sample is None:
             self.skipTest("MP3 sample not present")
@@ -423,7 +424,7 @@ class MediaToolTest(unittest.TestCase):
         import shutil
         if not shutil.which("ffmpeg"):
             self.skipTest("ffmpeg not present")
-        sample = next((p for p in glob.glob(str(ROOT.parent / "RF1Vanilla" / "**" / "*"), recursive=True)
+        sample = next((p for p in glob.glob(str(CORPUS_ROOT / "RF1Vanilla" / "**" / "*"), recursive=True)
                        if Path(p).is_file() and p.lower().endswith(".wav")
                        and open(p, "rb").read(4) == b"RIFF"), None)
         self.assertIsNotNone(sample)
@@ -448,7 +449,7 @@ class MediaToolTest(unittest.TestCase):
                 return False
             with open(p, "rb") as f:
                 return p.lower().endswith(".wav") and f.read(4) == b"\x0f\xb1\xff\xff"
-        sample = next((p for p in glob.glob(str(ROOT.parent / "Race07Vanilla" / "**" / "*"), recursive=True)
+        sample = next((p for p in glob.glob(str(CORPUS_ROOT / "Race07Vanilla" / "**" / "*"), recursive=True)
                        if jca_wav(p)), None)
         if sample is None:
             self.skipTest("JCA-encrypted WAV sample not present")
@@ -468,7 +469,7 @@ class MediaToolTest(unittest.TestCase):
 
     def test_archived_cubemap_roundtrip(self):
         import mas_tool
-        p = ROOT.parent / "RF1Vanilla/GameData/Vehicles/showroom.mas"
+        p = CORPUS_ROOT / "RF1Vanilla/GameData/Vehicles/showroom.mas"
         if not p.is_file():
             self.skipTest("MAS cube-map sample not present")
         _mtype, entries = mas_tool.read_archive(p)
@@ -484,7 +485,7 @@ class MediaToolTest(unittest.TestCase):
 
     def test_jca_mipmapped_cubemap(self):
         import jca_crypt
-        src = (ROOT.parent / "Race07Vanilla/GameData/Locations/Vara/TEXTURES/Cube_map.dds")
+        src = (CORPUS_ROOT / "Race07Vanilla/GameData/Locations/Vara/TEXTURES/Cube_map.dds")
         if not src.is_file():
             self.skipTest("mipmapped encrypted cube map not present")
         plain = jca_crypt.decrypt_bytes(src.read_bytes())
@@ -498,7 +499,7 @@ class MediaToolTest(unittest.TestCase):
             self.assertEqual(img.to_bytes(), plain)
 
     def test_wav_extra_riff_chunks_preserved(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Sounds/GTR/GT3RSRex_onhigh.wav"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Sounds/GTR/GT3RSRex_onhigh.wav"
         if not p.exists():
             self.skipTest("WAV with extra chunks not present")
         with tempfile.TemporaryDirectory() as td:
@@ -507,7 +508,7 @@ class MediaToolTest(unittest.TestCase):
             self.assertEqual(dst.read_bytes(), p.read_bytes())
 
     def test_wav_mp3_format_lossless_roundtrip(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Sounds/PIT/bleep.wav"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Sounds/PIT/bleep.wav"
         if not p.exists():
             self.skipTest("MP3-WAV not present")
         info = media_tool.identify(p)
@@ -521,7 +522,7 @@ class MediaToolTest(unittest.TestCase):
             self.assertEqual(p.read_bytes(), Path(out).read_bytes())
 
     def test_identify_dds_if_present(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Animations/Objects/FANFEMALE1.DDS"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Animations/Objects/FANFEMALE1.DDS"
         if not p.exists():
             self.skipTest("DDS not present")
         info = media_tool.identify(p)
@@ -531,7 +532,7 @@ class MediaToolTest(unittest.TestCase):
         self.assertIn("pf_fourcc", info.details)
 
     def test_identify_dds_mipmaps_if_present(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Animations/Objects/MARSHAL1.dds"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Animations/Objects/MARSHAL1.dds"
         if not p.exists():
             self.skipTest("DDS not present")
         info = media_tool.identify(p)
@@ -544,7 +545,7 @@ class MediaToolTest(unittest.TestCase):
         checked = 0
         for corpus in ("Race07Complete", "VolvoTheGame"):
             for ext in (".car", ".gdb", ".cam", ".scn", ".aud"):
-                for p in glob.glob(str(ROOT.parent / corpus / "**" / ("*" + ext)),
+                for p in glob.glob(str(CORPUS_ROOT / corpus / "**" / ("*" + ext)),
                                    recursive=True):
                     if open(p, "rb").read(4) != b"\x0f\xb1\xff\xff":
                         continue
@@ -562,7 +563,7 @@ class MediaToolTest(unittest.TestCase):
         self.assertGreaterEqual(checked, 20)
 
     def test_identify_bik_if_present(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Locations/Barcelona/Barcelona.bik"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Barcelona/Barcelona.bik"
         if not p.exists():
             self.skipTest("BIK not present")
         info = media_tool.identify(p)
@@ -572,10 +573,10 @@ class MediaToolTest(unittest.TestCase):
     def test_dds_pixel_formats_observed_in_mas(self):
         # Observed in scanned MAS DDS headers: DXT1/DXT3/DXT5 and uncompressed RGB(A) (pf 0x41/0x40, fourcc 0).
         import glob, os, struct, importlib.util
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:5]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:2]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:5]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:2]
         if not archives:
             self.skipTest("no archives")
         allowed = {(0x4, b'DXT1'), (0x4, b'DXT3'), (0x4, b'DXT5'), (0x41, b'\x00\x00\x00\x00'), (0x40, b'\x00\x00\x00\x00')}
@@ -593,8 +594,8 @@ class MediaToolTest(unittest.TestCase):
     def test_wav_formats_observed(self):
         # Observed in GTR2/GTL: WAV audio formats are PCM (1) or MP3 (0x55).
         import glob, os, struct
-        paths = glob.glob(str(ROOT.parent / 'GTR2Steam/**/*.wav'), recursive=True)
-        paths += glob.glob(str(ROOT.parent / 'GTLSteam/**/*.wav'), recursive=True)
+        paths = glob.glob(str(CORPUS_ROOT / 'GTR2Steam/**/*.wav'), recursive=True)
+        paths += glob.glob(str(CORPUS_ROOT / 'GTLSteam/**/*.wav'), recursive=True)
         if not paths:
             self.skipTest("no WAV files")
         fmts = set()
@@ -616,15 +617,15 @@ class MediaToolTest(unittest.TestCase):
         # Observed in GTR2/GTL files/MAS: TGA image types 2 (uncompressed true-color) and 10 (RLE true-color).
         import glob, os, struct, importlib.util
         types = set()
-        for root in [ROOT.parent / 'GTR2Steam', ROOT.parent / 'GTLSteam']:
+        for root in [CORPUS_ROOT / 'GTR2Steam', CORPUS_ROOT / 'GTLSteam']:
             for pth in glob.glob(str(root / '**/*.*'), recursive=True):
                 if os.path.splitext(pth)[1].lower() != '.tga': continue
                 with open(pth, 'rb') as f: b = f.read(18)
                 if len(b) >= 18: types.add(b[2])
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:4]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:2]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:4]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:2]
         for arc in archives:
             for name, d in mas.mas_unpack_to_data(arc):
                 if name.lower().endswith('.tga') and len(d) >= 18:
@@ -636,7 +637,7 @@ class MediaToolTest(unittest.TestCase):
         # Observed in GTR2/GTL files/MAS: BMP BI_RGB (comp 0) with bpp 8/24/32 in scanned samples.
         import glob, os, struct, importlib.util
         seen = set()
-        for root in [ROOT.parent / 'GTR2Steam', ROOT.parent / 'GTLSteam']:
+        for root in [CORPUS_ROOT / 'GTR2Steam', CORPUS_ROOT / 'GTLSteam']:
             for pth in glob.glob(str(root / '**/*.*'), recursive=True):
                 if os.path.splitext(pth)[1].lower() != '.bmp': continue
                 with open(pth, 'rb') as f: b = f.read(54)
@@ -644,10 +645,10 @@ class MediaToolTest(unittest.TestCase):
                 dib = struct.unpack_from('<I', b, 14)[0]
                 if dib >= 40:
                     seen.add((struct.unpack_from('<H', b, 28)[0], struct.unpack_from('<I', b, 30)[0]))
-        spec = importlib.util.spec_from_file_location('mas', ROOT.parent / 'rfactortools/rfactortools/mas.py')
+        spec = importlib.util.spec_from_file_location('mas', CORPUS_ROOT / 'rfactortools/rfactortools/mas.py')
         mas = importlib.util.module_from_spec(spec); spec.loader.exec_module(mas)
-        archives = sorted(glob.glob(str(ROOT.parent / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:4]
-        archives += sorted(glob.glob(str(ROOT.parent / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:2]
+        archives = sorted(glob.glob(str(CORPUS_ROOT / 'GTR2Steam/GameData/**/*.gtr'), recursive=True))[:4]
+        archives += sorted(glob.glob(str(CORPUS_ROOT / 'GTLSteam/GameData/**/*.gtl'), recursive=True))[:2]
         for arc in archives:
             for name, d in mas.mas_unpack_to_data(arc):
                 if not name.lower().endswith('.bmp') or len(d) < 54 or d[:2] != b'BM': continue
@@ -660,8 +661,8 @@ class MediaToolTest(unittest.TestCase):
     def test_bik_magic_observed(self):
         # Observed: all 137 GTR2/GTL .bik files start with BIKi.
         import glob, os
-        paths = glob.glob(str(ROOT.parent / 'GTR2Steam/**/*.bik'), recursive=True)
-        paths += glob.glob(str(ROOT.parent / 'GTLSteam/**/*.bik'), recursive=True)
+        paths = glob.glob(str(CORPUS_ROOT / 'GTR2Steam/**/*.bik'), recursive=True)
+        paths += glob.glob(str(CORPUS_ROOT / 'GTLSteam/**/*.bik'), recursive=True)
         if not paths:
             self.skipTest("no BIK files")
         for pth in paths:
@@ -671,10 +672,10 @@ class MediaToolTest(unittest.TestCase):
     def test_jpg_sof_observed(self):
         # Observed: GTR2/GTL JPGs are baseline SOF0, 8-bit, 3 components.
         import glob, os, struct
-        paths = glob.glob(str(ROOT.parent / 'GTR2Steam/**/*.jpg'), recursive=True)
-        paths += glob.glob(str(ROOT.parent / 'GTR2Steam/**/*.jpeg'), recursive=True)
-        paths += glob.glob(str(ROOT.parent / 'GTLSteam/**/*.jpg'), recursive=True)
-        paths += glob.glob(str(ROOT.parent / 'GTLSteam/**/*.jpeg'), recursive=True)
+        paths = glob.glob(str(CORPUS_ROOT / 'GTR2Steam/**/*.jpg'), recursive=True)
+        paths += glob.glob(str(CORPUS_ROOT / 'GTR2Steam/**/*.jpeg'), recursive=True)
+        paths += glob.glob(str(CORPUS_ROOT / 'GTLSteam/**/*.jpg'), recursive=True)
+        paths += glob.glob(str(CORPUS_ROOT / 'GTLSteam/**/*.jpeg'), recursive=True)
         if not paths:
             self.skipTest("no JPG files")
         for pth in paths:
@@ -698,8 +699,8 @@ class MediaToolTest(unittest.TestCase):
     def test_mp3_headers_observed(self):
         # Observed: most GTR2/GTL MP3s start with ID3 or MPEG frame sync; one known null-padded file exists.
         import glob, os
-        paths = glob.glob(str(ROOT.parent / 'GTR2Steam/**/*.mp3'), recursive=True)
-        paths += glob.glob(str(ROOT.parent / 'GTLSteam/**/*.mp3'), recursive=True)
+        paths = glob.glob(str(CORPUS_ROOT / 'GTR2Steam/**/*.mp3'), recursive=True)
+        paths += glob.glob(str(CORPUS_ROOT / 'GTLSteam/**/*.mp3'), recursive=True)
         if not paths:
             self.skipTest("no MP3 files")
         ok = 0
@@ -710,7 +711,7 @@ class MediaToolTest(unittest.TestCase):
         self.assertGreaterEqual(ok, len(paths)-1)
 
     def test_identify_jpg_if_present(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Locations/Anderstorp/3And_LOD.jpg"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp/3And_LOD.jpg"
         if not p.exists():
             self.skipTest("JPG not present")
         info = media_tool.identify(p)
@@ -719,7 +720,7 @@ class MediaToolTest(unittest.TestCase):
         self.assertGreater(info.details.get("height", 0), 0)
 
     def test_identify_mp3_if_present(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Sounds/DrivingSchool/Failed.mp3"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Sounds/DrivingSchool/Failed.mp3"
         if not p.exists():
             self.skipTest("MP3 not present")
         info = media_tool.identify(p)
@@ -741,7 +742,7 @@ class MediaToolTest(unittest.TestCase):
 
     def test_tga_rle_corpus_roundtrip(self):
         import glob
-        sample = next((p for p in glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*"), recursive=True)
+        sample = next((p for p in glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*"), recursive=True)
                        if p.lower().endswith(".tga") and Path(p).is_file()
                        and open(p, "rb").read(18)[2] == 10), None)
         if sample is None:
@@ -757,7 +758,7 @@ class MediaToolTest(unittest.TestCase):
             self.assertEqual(media_tool.read_tga(dst).pixels, img.pixels)
 
     def test_tga_real_type2_if_present(self):
-        p = ROOT.parent / "GTR2Steam/GameData/SpecialEvent/001_Pan Euro RS 2003 Rookie Cup_Icon.tga"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/SpecialEvent/001_Pan Euro RS 2003 Rookie Cup_Icon.tga"
         if not p.exists():
             self.skipTest("TGA not present")
         with tempfile.TemporaryDirectory() as td:
@@ -768,7 +769,7 @@ class MediaToolTest(unittest.TestCase):
             self.assertEqual(p.read_bytes(), dst.read_bytes())
 
     def test_tga_v2_footer_preserved(self):
-        p = (ROOT.parent / "GTR2Steam/GameData/Championships/Custom/"
+        p = (CORPUS_ROOT / "GTR2Steam/GameData/Championships/Custom/"
              "001_Pan Euro RS 2003 Rookie Cup_Icon.tga")
         if not p.exists():
             self.skipTest("footer-bearing TGA not present")
@@ -795,7 +796,7 @@ class MediaToolTest(unittest.TestCase):
             self.assertEqual((a.width,a.height,a.bpp,a.image_type), (2,2,24,10))
 
     def test_bmp_32bit_trailing_bytes_preserved(self):
-        p = (ROOT.parent / "GTR2Steam/GameData/Teams/NGT/Ferrari 360 Teams/GPC Giesse/"
+        p = (CORPUS_ROOT / "GTR2Steam/GameData/Teams/NGT/Ferrari 360 Teams/GPC Giesse/"
              "04064_NGT_FERRARI_360Graph.bmp")
         if not p.exists():
             self.skipTest("trailing-byte BMP sample not present")
@@ -975,7 +976,7 @@ class MediaToolTest(unittest.TestCase):
 
     def test_identify_more_content_detected_text_formats(self):
         """Content-based scan formats: plr/dic/sci/prt/tod/tec."""
-        root = ROOT.parent
+        root = CORPUS_ROOT
         samples = (
             ("RF1Vanilla/UserData/Shovas/Shovas.PLR", "rf1-config"),
             ("RF1Vanilla/Support/Languages/Czech.dic", "language-dic"),
@@ -997,7 +998,7 @@ class MediaToolTest(unittest.TestCase):
 
         for ext in (".dsi", ".gtt", ".vcr"):
             sample = next((Path(p) for p in glob.glob(
-                str(ROOT.parent / "**" / f"*{ext}"), recursive=True)
+                str(CORPUS_ROOT / "**" / f"*{ext}"), recursive=True)
                 if Path(p).is_file()), None)
             if sample is None:
                 continue
@@ -1011,7 +1012,7 @@ class MediaToolTest(unittest.TestCase):
         """HDV/ENG/AUD/ANI text configs are identified by their key signatures."""
         import glob
 
-        root = ROOT.parent
+        root = CORPUS_ROOT
         checks = ((".hdv", "hdv"), (".eng", "eng"), (".aud", "aud"),
                   (".ani", "ani"))
         for ext, expected in checks:
@@ -1028,7 +1029,7 @@ class MediaToolTest(unittest.TestCase):
         """FXM magics, gMa-marked .ds and DrivingSchool .dst are identified."""
         import glob
 
-        root = ROOT.parent / "GTR2Steam"
+        root = CORPUS_ROOT / "GTR2Steam"
         checks = ((".fxm", "fxm"), (".lma", "fxm"), (".ds", "rf1-config"),
                   (".dst", "driving-school"))
         for ext, expected in checks:
@@ -1044,7 +1045,7 @@ class MediaToolTest(unittest.TestCase):
         """Plain SimBin/ISI config text formats are identified by content."""
         import glob
         for ext in (".rcd", ".gdb", ".car", ".aiw", ".dmg", ".grb"):
-            fs = glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / ("*" + ext)), recursive=True)
+            fs = glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / ("*" + ext)), recursive=True)
             n = sum(1 for p in fs if media_tool.identify(p).format == "config-" + ext[1:])
             self.assertGreater(n, 0, ext)
 
@@ -1053,12 +1054,12 @@ class MediaToolTest(unittest.TestCase):
         import glob
         import os
         for ext in (".gtr", ".gtl", ".bmw"):
-            fs = [p for p in glob.glob(str(ROOT.parent / "**" / ("*" + ext)), recursive=True)
+            fs = [p for p in glob.glob(str(CORPUS_ROOT / "**" / ("*" + ext)), recursive=True)
                   if os.path.isfile(p)]
             self.assertGreater(len(fs), 0, ext)
             for p in fs:
                 self.assertEqual(media_tool.identify(p).format, "mas", p)
-        mas = [p for p in glob.glob(str(ROOT.parent / "**" / "*.mas"), recursive=True)
+        mas = [p for p in glob.glob(str(CORPUS_ROOT / "**" / "*.mas"), recursive=True)
                if os.path.isfile(p)]
         n = sum(1 for p in mas if media_tool.identify(p).format == "mas")
         self.assertGreater(n, 1000)
@@ -1069,7 +1070,7 @@ class MediaToolTest(unittest.TestCase):
         for ext, fmt in ((".cas", "rfactor-cas"), (".sp", "rfactor-sp"),
                          (".inccar", "rfactor-inccar")):
             n = 0
-            for p in glob.glob(str(ROOT.parent / "**" / ("*" + ext)), recursive=True):
+            for p in glob.glob(str(CORPUS_ROOT / "**" / ("*" + ext)), recursive=True):
                 if open(p, "rb").read(4) == b"\x0f\xb1\xff\xff":
                     continue
                 got = media_tool.identify(p).format
@@ -1081,11 +1082,11 @@ class MediaToolTest(unittest.TestCase):
         """Plain GMT (magic @8), JCA-wrapped and RaceGMT variants identified."""
         import glob
         # Bounded sample: identify() reads whole (large) GMT files.
-        gtr = glob.glob(str(ROOT.parent / "GTR2Steam" / "**" / "*.gmt"),
+        gtr = glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.gmt"),
                         recursive=True)[:3]
         for p in gtr:
             self.assertEqual(media_tool.identify(p).format, "gmt", p)
-        race = glob.glob(str(ROOT.parent / "Race07Complete" / "**" / "*.gmt"),
+        race = glob.glob(str(CORPUS_ROOT / "Race07Complete" / "**" / "*.gmt"),
                          recursive=True)
         self.assertGreater(len(race), 0)
         racegmt = [name for name in race
@@ -1099,7 +1100,7 @@ class MediaToolTest(unittest.TestCase):
 
         import tempfile
         import mas_tool
-        archives = sorted((ROOT.parent / "GTR1Vanilla").rglob("*.gtr"))
+        archives = sorted((CORPUS_ROOT / "GTR1Vanilla").rglob("*.gtr"))
         self.assertTrue(archives)
         _mtype, entries = mas_tool.read_archive(archives[0])
         member = next((entry for entry in entries
@@ -1114,7 +1115,7 @@ class MediaToolTest(unittest.TestCase):
         """PNG and .veh descriptors are identified corpus-wide."""
         import glob
         import simbin_text_tool as stt
-        gifs = glob.glob(str(ROOT.parent / "**" / "*.gif"), recursive=True)
+        gifs = glob.glob(str(CORPUS_ROOT / "**" / "*.gif"), recursive=True)
         n_gif = 0
         for p in gifs:
             i = media_tool.identify(p)
@@ -1123,14 +1124,14 @@ class MediaToolTest(unittest.TestCase):
                 self.assertIn(i.details["version"], ("GIF87a", "GIF89a"))
                 n_gif += 1
         self.assertGreater(n_gif, 400)  # 479 genuine GIFs; some .gif are JPEG/HTML
-        pngs = glob.glob(str(ROOT.parent / "**" / "*.png"), recursive=True)
+        pngs = glob.glob(str(CORPUS_ROOT / "**" / "*.png"), recursive=True)
         self.assertGreater(len(pngs), 1000)
         for p in pngs:
             i = media_tool.identify(p)
             self.assertEqual(i.format, "png", p)
             self.assertGreater(i.details["width"], 0)
             self.assertIn(i.details["color_type"], (0, 2, 3, 4, 6))
-        vehs = glob.glob(str(ROOT.parent / "**" / "*.veh"), recursive=True)
+        vehs = glob.glob(str(CORPUS_ROOT / "**" / "*.veh"), recursive=True)
         self.assertGreater(len(vehs), 2000)
         for p in vehs:
             self.assertEqual(media_tool.identify(p).format, "rfactor-veh", p)
@@ -1141,7 +1142,7 @@ class MediaToolTest(unittest.TestCase):
         import glob
         for ext, fmt in ((".scr", "rfactor-scr"), (".cin", "rfactor-cin")):
             n = 0
-            for p in glob.glob(str(ROOT.parent / "**" / ("*" + ext)), recursive=True):
+            for p in glob.glob(str(CORPUS_ROOT / "**" / ("*" + ext)), recursive=True):
                 self.assertEqual(media_tool.identify(p).format, fmt, p)
                 n += 1
             self.assertGreater(n, 100)
@@ -1151,7 +1152,7 @@ class MediaToolTest(unittest.TestCase):
         import glob
         import simbin_text_tool as stt
         n = 0
-        for p in glob.glob(str(ROOT.parent / "**" / "*.gen"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.gen"), recursive=True):
             self.assertEqual(media_tool.identify(p).format, "rfactor-gen", p)
             stt.parse_scn(stt.read_text(p))  # same key family as .scn
             n += 1
@@ -1162,7 +1163,7 @@ class MediaToolTest(unittest.TestCase):
         import glob
         n = 0
         for ext in (".scn", ".clf", ".set"):
-            for p in glob.glob(str(ROOT.parent / "**" / ("*" + ext)), recursive=True):
+            for p in glob.glob(str(CORPUS_ROOT / "**" / ("*" + ext)), recursive=True):
                 if open(p, "rb").read(7) != b"CUBEASF":
                     continue
                 info = media_tool.identify(p)
@@ -1175,7 +1176,7 @@ class MediaToolTest(unittest.TestCase):
         """All .svm car setups are identified by variant."""
         import glob
         c = {}
-        for p in glob.glob(str(ROOT.parent / "**" / "*.svm"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.svm"), recursive=True):
             fmt = media_tool.identify(p).format
             c[fmt] = c.get(fmt, 0) + 1
         self.assertGreater(c.get("svm-gtr2", 0), 20000)
@@ -1183,7 +1184,7 @@ class MediaToolTest(unittest.TestCase):
         self.assertGreater(c.get("svm-encrypted", 0), 0)
         # All 10 encrypted setups share one 8-byte payload magic.
         magics = set()
-        for p in glob.glob(str(ROOT.parent / "**" / "*.svm"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.svm"), recursive=True):
             i = media_tool.identify(p)
             if i.format == "svm-encrypted":
                 magics.add(i.details["payload_magic"])
@@ -1196,7 +1197,7 @@ class MediaToolTest(unittest.TestCase):
         import glob
         checked = 0
         variants = set()
-        for p in glob.glob(str(ROOT.parent / "**" / "*.hat"), recursive=True):
+        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.hat"), recursive=True):
             result = media_tool.hat_decompress(p)
             self.assertIsNotNone(result, p)
             data, info = result
@@ -1215,8 +1216,8 @@ class MediaToolTest(unittest.TestCase):
         import json
         import subprocess
 
-        source = ROOT.parent / "GTLSteam/UserData/LOG/HAT/NANDERSTORP.hat"
-        target = (ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+        source = CORPUS_ROOT / "GTLSteam/UserData/LOG/HAT/NANDERSTORP.hat"
+        target = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
                   / "3ANDERSTORP.hat")
         if not (source.is_file() and target.is_file()):
             self.skipTest("matched GTL/GTR2 HAT corpus not present")
@@ -1235,7 +1236,7 @@ class MediaToolTest(unittest.TestCase):
             self.assertEqual(media_tool.validate_hat(payload[0]), [])
             self.assertEqual(len(payload[0]),
                              len(media_tool.hat_decompress(target)[0]))
-        wrong = ROOT.parent / "GTLSteam/UserData/LOG/HAT/MBNuerburgring.hat"
+        wrong = CORPUS_ROOT / "GTLSteam/UserData/LOG/HAT/MBNuerburgring.hat"
         if wrong.is_file():
             self.assertIsNone(media_tool.hat_transfer_heights(
                 media_tool.hat_decompress(wrong)[0],
@@ -1246,8 +1247,8 @@ class MediaToolTest(unittest.TestCase):
         import json
         import subprocess
 
-        a = ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated/3Brno.hat"
-        b = ROOT.parent / "Race07Vanilla/GameData/Locations/Brno_2007/2007_Brno.hat"
+        a = CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated/3Brno.hat"
+        b = CORPUS_ROOT / "Race07Vanilla/GameData/Locations/Brno_2007/2007_Brno.hat"
         if not (a.is_file() and b.is_file()):
             self.skipTest("matched cross-game HAT corpus not present")
         result = media_tool.hat_height_match(
@@ -1263,7 +1264,7 @@ class MediaToolTest(unittest.TestCase):
 
     def test_hat_nearest_height_error(self):
         """Nearest-record residual is zero for itself and large cross-track."""
-        dedicated = ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+        dedicated = CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
         brno = dedicated / "3Brno.hat"
         monza = dedicated / "3Monza.hat"
         if not (brno.is_file() and monza.is_file()):
@@ -1282,7 +1283,7 @@ class MediaToolTest(unittest.TestCase):
         import subprocess
 
         checked = 0
-        for path in ROOT.parent.rglob("*.hat"):
+        for path in CORPUS_ROOT.rglob("*.hat"):
             result = media_tool.hat_decompress(path)
             if result is None:
                 continue
@@ -1290,7 +1291,7 @@ class MediaToolTest(unittest.TestCase):
             checked += 1
         self.assertGreaterEqual(checked, 150)
 
-        sample = next((p for p in (ROOT.parent / "GTR2Steam/GameData/Locations"
+        sample = next((p for p in (CORPUS_ROOT / "GTR2Steam/GameData/Locations"
                                    / "HAT_Dedicated").glob("*.hat")), None)
         if sample is not None:
             data = bytearray(media_tool.hat_decompress(sample)[0])
@@ -1314,7 +1315,7 @@ class MediaToolTest(unittest.TestCase):
         """The 32-byte .hat signature identifies layout across game prefixes."""
         import subprocess
         import sys
-        corpus = ROOT.parent / "GTR2Steam"
+        corpus = CORPUS_ROOT / "GTR2Steam"
         dedicated = corpus / "GameData" / "Locations" / "HAT_Dedicated"
         if not dedicated.is_dir():
             self.skipTest("GTR2 HAT_Dedicated not present")
@@ -1330,7 +1331,7 @@ class MediaToolTest(unittest.TestCase):
         monza = media_tool.identify_hat_layout(dedicated / "JnMonza.hat", corpus)
         self.assertEqual(names(monza), {"JnMonza"})
 
-        gtl = (ROOT.parent / "GTLSteam" / "UserData" / "LOG" / "HAT"
+        gtl = (CORPUS_ROOT / "GTLSteam" / "UserData" / "LOG" / "HAT"
                / "NANDERSTORP.hat")
         if gtl.is_file():
             report = media_tool.identify_hat_layout(gtl, corpus)
@@ -1349,7 +1350,7 @@ class MediaToolTest(unittest.TestCase):
         import json
         import subprocess
         import sys
-        dedicated = (ROOT.parent / "GTR2Steam" / "GameData" / "Locations"
+        dedicated = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
                      / "HAT_Dedicated")
         if not dedicated.is_dir():
             self.skipTest("GTR2 HAT_Dedicated not present")
@@ -1357,7 +1358,7 @@ class MediaToolTest(unittest.TestCase):
         def report(name):
             result = subprocess.run(
                 [sys.executable, str(ROOT / "media_tool.py"), "hat-layout",
-                 str(dedicated / name), str(ROOT.parent / "GTR2Steam")],
+                 str(dedicated / name), str(CORPUS_ROOT / "GTR2Steam")],
                 capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             return json.loads(result.stdout)
@@ -1374,7 +1375,7 @@ class MediaToolTest(unittest.TestCase):
     def test_hat_signature_decodes_to_spatial_grid_params(self):
         """The 32-byte 'signature' is the height-tree grid origin and scales."""
         import struct
-        base = (ROOT.parent / "GTR2Steam" / "GameData" / "Locations"
+        base = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
                 / "HAT_Dedicated" / "3Brno.hat")
         if not base.is_file():
             self.skipTest("GTR2 HAT_Dedicated not present")
@@ -1407,7 +1408,7 @@ class MediaToolTest(unittest.TestCase):
         self.assertGreater(in_range / checked, 0.95)
 
         # rF1/SCE layouts use a wider 64x64 grid (larger inverse cell sizes).
-        sce = ROOT.parent / "StockCarExtreme"
+        sce = CORPUS_ROOT / "StockCarExtreme"
         if sce.is_dir():
             wide = [p for p in sce.rglob("*.hat")
                     if p.name == "BUENOSAIRES15.hat"]
@@ -1419,7 +1420,7 @@ class MediaToolTest(unittest.TestCase):
 
     def test_identify_reports_hat_decoded_fields(self):
         """`media_tool info` exposes the decoded HAT header to users."""
-        path = (ROOT.parent / "GTR2Steam" / "GameData" / "Locations"
+        path = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
                 / "HAT_Dedicated" / "3Brno.hat")
         if not path.is_file():
             self.skipTest("GTR2 HAT_Dedicated not present")
@@ -1439,7 +1440,7 @@ class MediaToolTest(unittest.TestCase):
 
         import media_tool as mt
 
-        path = (ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+        path = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
                 / "3ANDERSTORP.hat")
         if not path.is_file():
             self.skipTest("GTR2 HAT corpus not present")
@@ -1472,7 +1473,7 @@ class MediaToolTest(unittest.TestCase):
 
         import media_tool as mt
 
-        path = (ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+        path = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
                 / "3ANDERSTORP.hat")
         if not path.is_file():
             self.skipTest("GTR2 HAT corpus not present")
@@ -1512,7 +1513,7 @@ class MediaToolTest(unittest.TestCase):
         import math
         import media_tool as mt
 
-        path = (ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+        path = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
                 / "3ANDERSTORP.hat")
         if not path.is_file():
             self.skipTest("GTR2 HAT corpus not present")
@@ -1553,7 +1554,7 @@ class MediaToolTest(unittest.TestCase):
         import gzip_simbin_tool as gz
         import media_tool as mt
 
-        root = ROOT.parent / "GTR2Steam/GameData"
+        root = CORPUS_ROOT / "GTR2Steam/GameData"
         template_path = root / "Locations/HAT_Dedicated/3ANDERSTORP.hat"
         aiw_path = root / "Locations/Anderstorp/3Anderstorp.AIW"
         if not (template_path.is_file() and aiw_path.is_file()):
@@ -1580,7 +1581,7 @@ class MediaToolTest(unittest.TestCase):
         import re
         import struct
 
-        path = (ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+        path = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
                 / "3ANDERSTORP.hat")
         if not path.is_file():
             self.skipTest("GTR2 HAT corpus not present")
@@ -1623,7 +1624,7 @@ class MediaToolTest(unittest.TestCase):
         import struct
         import simbin_text_tool as st
 
-        root = ROOT.parent / "GTR2Steam/GameData"
+        root = CORPUS_ROOT / "GTR2Steam/GameData"
         template_path = root / "Locations/HAT_Dedicated/3ANDERSTORP.hat"
         aiw_path = root / "Locations/Anderstorp/3Anderstorp.AIW"
         if not (template_path.is_file() and aiw_path.is_file()):
@@ -1667,7 +1668,7 @@ class MediaToolTest(unittest.TestCase):
         import media_tool as mt
         import struct
 
-        path = (ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+        path = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
                 / "3ANDERSTORP.hat")
         if not path.is_file():
             self.skipTest("GTR2 HAT corpus not present")
@@ -1693,7 +1694,7 @@ class MediaToolTest(unittest.TestCase):
         import random
         import struct
 
-        path = (ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+        path = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
                 / "3ANDERSTORP.hat")
         if not path.is_file():
             self.skipTest("GTR2 HAT corpus not present")
@@ -1729,7 +1730,7 @@ class MediaToolTest(unittest.TestCase):
         import statistics
         import struct
 
-        base = ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+        base = CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
         paths = [base / name for name in ("3ANDERSTORP.hat", "3Brno.hat")]
         if not all(p.is_file() for p in paths):
             self.skipTest("GTR2 HAT corpus not present")
@@ -1762,7 +1763,7 @@ class MediaToolTest(unittest.TestCase):
         """The recursive control grammar consumes the HAT body exactly."""
         import gzip_simbin_tool as gz
 
-        path = (ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+        path = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
                 / "3Brno.hat")
         if not path.is_file():
             self.skipTest("GTR2 HAT corpus not present")
@@ -1790,9 +1791,9 @@ class MediaToolTest(unittest.TestCase):
     def test_all_hat_header_variants_decode(self):
         """gMb1.000f, gMb1.002f and ver008 all expose the decoded header."""
         samples = (
-            ROOT.parent / "GTR2Steam/GameData/Locations/HAT_Dedicated/3Brno.hat",
-            ROOT.parent / "StockCarExtreme/UserData/LOG/HAT/BUENOSAIRES15.hat",
-            ROOT.parent / "Race07Vanilla/GameData/Locations/Brno_2007/2007_Brno.hat",
+            CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated/3Brno.hat",
+            CORPUS_ROOT / "StockCarExtreme/UserData/LOG/HAT/BUENOSAIRES15.hat",
+            CORPUS_ROOT / "Race07Vanilla/GameData/Locations/Brno_2007/2007_Brno.hat",
         )
         variants = []
         for path in samples:
@@ -1815,7 +1816,7 @@ class MediaToolTest(unittest.TestCase):
         import sys
         report = subprocess.run(
             [sys.executable, str(ROOT / "media_tool.py"), "hat-layout",
-             str(samples[2]), str(ROOT.parent / "Race07Vanilla")],
+             str(samples[2]), str(CORPUS_ROOT / "Race07Vanilla")],
             capture_output=True, text=True)
         self.assertEqual(report.returncode, 0, report.stderr)
         result = json.loads(report.stdout)
@@ -1829,7 +1830,7 @@ class MediaToolTest(unittest.TestCase):
                  "Automobilista", "StockCarExtreme")
         checked = 0
         for root in roots:
-            directory = ROOT.parent / root
+            directory = CORPUS_ROOT / root
             if not directory.is_dir():
                 continue
             for path in directory.rglob("*.hat"):
@@ -1848,7 +1849,7 @@ class MediaToolTest(unittest.TestCase):
     def test_hat_record_count_uses_declared_header_count(self):
         """The header's declared count includes valid zero-valued records."""
         import struct
-        dedicated = (ROOT.parent / "GTR2Steam" / "GameData" / "Locations"
+        dedicated = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
                      / "HAT_Dedicated")
         if not dedicated.is_dir():
             self.skipTest("GTR2 HAT_Dedicated not present")
@@ -1877,8 +1878,8 @@ class MediaToolTest(unittest.TestCase):
     def test_hat_signature_across_three_games(self):
         """The same 32-byte .hat signature is used by GTR2, GTL and Race07."""
         import glob
-        gtr2 = ROOT.parent / "GTR2Steam"
-        race07 = ROOT.parent / "Race07Vanilla" / "GameData" / "Locations"
+        gtr2 = CORPUS_ROOT / "GTR2Steam"
+        race07 = CORPUS_ROOT / "Race07Vanilla" / "GameData" / "Locations"
         if not race07.is_dir():
             self.skipTest("Race07Vanilla track data not present")
 
@@ -1914,7 +1915,7 @@ class MediaToolTest(unittest.TestCase):
         import glob
         checked = exact = 0
         for root in ("NT2003", "NascarSimRacing"):
-            for hdr in glob.glob(str(ROOT.parent / root / "**" / "*.hdr"),
+            for hdr in glob.glob(str(CORPUS_ROOT / root / "**" / "*.hdr"),
                                  recursive=True):
                 pair = media_tool.hdr_dat_mp3(hdr)
                 if pair is None:
@@ -1940,7 +1941,7 @@ class MediaToolTest(unittest.TestCase):
         import shutil
         if shutil.which("ffmpeg") is None:
             self.skipTest("ffmpeg unavailable")
-        hdr = ROOT.parent / "NT2003/Sounds/Commentary/Blank.hdr"
+        hdr = CORPUS_ROOT / "NT2003/Sounds/Commentary/Blank.hdr"
         if not hdr.is_file():
             self.skipTest("audio pair not present")
         with tempfile.TemporaryDirectory() as td:

@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gmt_format  # noqa: E402
 import gmt_tool  # noqa: E402
@@ -52,7 +53,7 @@ class GmtToolTest(unittest.TestCase):
         self.assertEqual(rc, 0)
 
     def test_real_gmt_if_present(self):
-        p = ROOT.parent / "GTR2Steam/GameData/Teams/M-FPDriver.gmt"
+        p = CORPUS_ROOT / "GTR2Steam/GameData/Teams/M-FPDriver.gmt"
         if not p.exists():
             self.skipTest("GTR2Steam GMT not present")
         h = gmt_tool.read_header(p)

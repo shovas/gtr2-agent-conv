@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gsc_exe_tool as gsc  # noqa: E402
 
@@ -12,7 +13,7 @@ import gsc_exe_tool as gsc  # noqa: E402
 class GscExeTest(unittest.TestCase):
 
     def test_marcas_resources_decode(self):
-        exe = ROOT.parent / "CopaPetrobrasdeMarcas" / "Marcas.exe"
+        exe = CORPUS_ROOT / "CopaPetrobrasdeMarcas" / "Marcas.exe"
         if not exe.is_file():
             self.skipTest("Marcas.exe not present")
         container = gsc.read_container(exe)
@@ -29,7 +30,7 @@ class GscExeTest(unittest.TestCase):
     def test_marcas_embedded_scn_references(self):
         """All six embedded .scn resolve their MAS refs via EXE resources."""
         import simbin_text_tool as stt
-        exe = ROOT.parent / "CopaPetrobrasdeMarcas" / "Marcas.exe"
+        exe = CORPUS_ROOT / "CopaPetrobrasdeMarcas" / "Marcas.exe"
         if not exe.is_file():
             self.skipTest("Marcas.exe not present")
         container = gsc.read_container(exe)
@@ -57,7 +58,7 @@ class GscExeTest(unittest.TestCase):
     def test_marcas_embedded_vehicle_configs(self):
         """Embedded vehicle physics configs decode to rF1-era key vocabularies."""
         import re
-        exe = ROOT.parent / "CopaPetrobrasdeMarcas" / "Marcas.exe"
+        exe = CORPUS_ROOT / "CopaPetrobrasdeMarcas" / "Marcas.exe"
         if not exe.is_file():
             self.skipTest("Marcas.exe not present")
         container = gsc.read_container(exe)
@@ -87,7 +88,7 @@ class GscExeTest(unittest.TestCase):
     def test_marcas_embedded_config_validators(self):
         """Embedded vehicle configs satisfy their own corpus-derived bounds."""
         import simbin_text_tool as stt
-        exe = ROOT.parent / "CopaPetrobrasdeMarcas" / "Marcas.exe"
+        exe = CORPUS_ROOT / "CopaPetrobrasdeMarcas" / "Marcas.exe"
         if not exe.is_file():
             self.skipTest("Marcas.exe not present")
         container = gsc.read_container(exe)
@@ -113,7 +114,7 @@ class GscExeTest(unittest.TestCase):
                          ["unsupported embedded config extension car"])
 
     def test_unsupported_family_is_raw(self):
-        exe = ROOT.parent / "StockCarExtreme" / "GSC.exe"
+        exe = CORPUS_ROOT / "StockCarExtreme" / "GSC.exe"
         if not exe.is_file():
             self.skipTest("StockCarExtreme GSC.exe not present")
         container = gsc.read_container(exe)
@@ -124,7 +125,7 @@ class GscExeTest(unittest.TestCase):
 
     def test_sce_resources_decode(self):
         """StockCarExtreme resources use the SCE key schedule (+11)."""
-        exe = ROOT.parent / "StockCarExtreme" / "GSC.exe"
+        exe = CORPUS_ROOT / "StockCarExtreme" / "GSC.exe"
         if not exe.is_file():
             self.skipTest("StockCarExtreme GSC.exe not present")
         container = gsc.read_container(exe)
@@ -140,7 +141,7 @@ class GscExeTest(unittest.TestCase):
         """All MASFile refs in 70 SCE embedded .scn resolve in-locale."""
         import os
         import simbin_text_tool as stt
-        exe = ROOT.parent / "StockCarExtreme" / "GSC.exe"
+        exe = CORPUS_ROOT / "StockCarExtreme" / "GSC.exe"
         if not exe.is_file():
             self.skipTest("StockCarExtreme GSC.exe not present")
         container = gsc.read_container(exe)
@@ -163,7 +164,7 @@ class GscExeTest(unittest.TestCase):
         self.assertEqual(parsed, 70)
         self.assertEqual(len(refs), 543)
         loose = {os.path.basename(p).lower() for p in
-                 (ROOT.parent / "StockCarExtreme").glob("**/*") if p.is_file()}
+                 (CORPUS_ROOT / "StockCarExtreme").glob("**/*") if p.is_file()}
         embedded = {res.name.replace("\\", "/").rsplit("/", 1)[-1].lower()
                     for res in container.resources}
         basenames = {os.path.basename(v.replace("\\", "/")).lower() for v in refs}
@@ -173,7 +174,7 @@ class GscExeTest(unittest.TestCase):
                               not in loose}), 2)
 
     def test_ams_decrypts_without_decompression(self):
-        exe = ROOT.parent / "Automobilista" / "AMS.exe"
+        exe = CORPUS_ROOT / "Automobilista" / "AMS.exe"
         if not exe.is_file():
             self.skipTest("AMS.exe not present")
         container = gsc.read_container(exe)

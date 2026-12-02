@@ -13,11 +13,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import isi_crypt  # noqa: E402
 import mas_tool  # noqa: E402
 
-COPA = ROOT.parent / "CopaPetrobrasdeMarcas"
+COPA = CORPUS_ROOT / "CopaPetrobrasdeMarcas"
 GSC_SIGN = 0x4B1DCA9F960524E8
 GMT_MAGIC_OLD = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba8bf90")
 

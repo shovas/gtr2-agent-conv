@@ -11,11 +11,12 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import corpus_assets  # noqa: E402
 import race07_whole_game as driver  # noqa: E402
 
-GAME_DATA = ROOT.parent / "Race07Complete" / "GameData"
+GAME_DATA = CORPUS_ROOT / "Race07Complete" / "GameData"
 
 
 class WholeGameTest(unittest.TestCase):

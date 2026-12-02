@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 CORPORA = ("GTR2Steam", "GTLSteam", "BMWM3Challenge", "Race07Vanilla", "VolvoTheGame")
 
@@ -15,7 +16,7 @@ CORPORA = ("GTR2Steam", "GTLSteam", "BMWM3Challenge", "Race07Vanilla", "VolvoThe
 def _counts():
     out = Counter()
     for corpus in CORPORA:
-        base = ROOT.parent / corpus
+        base = CORPUS_ROOT / corpus
         for p in glob.glob(str(base / "**" / "*"), recursive=True):
             if os.path.isfile(p):
                 ext = Path(p).suffix.lower()

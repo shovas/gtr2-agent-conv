@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import rf1_whole_game as driver  # noqa: E402
 
@@ -82,7 +83,7 @@ class Rf1WholeGameTest(unittest.TestCase):
         self.assertEqual(results[0]["status"], "invalid")
 
     def test_real_corpus_two_locations_with_resume(self):
-        source = ROOT.parent / "RF1Vanilla" / "GameData"
+        source = CORPUS_ROOT / "RF1Vanilla" / "GameData"
         if not (Path(source) / "Locations" / "Joesville").is_dir():
             self.skipTest("RF1Vanilla corpus not present")
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:

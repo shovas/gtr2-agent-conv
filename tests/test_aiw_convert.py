@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import simbin_text_tool as stt  # noqa: E402
 
@@ -60,9 +61,11 @@ class AiwConvertTest(unittest.TestCase):
 
     def test_galpha_cap_matches_target_corpus(self):
         """The 0.45 conversion cap matches GTR2/GTL and bounds converted rF1."""
+        if not any((CORPUS_ROOT / c).is_dir() for c in ('RF1Vanilla', 'GTR2Steam', 'GTLSteam')):
+            self.skipTest("RF1Vanilla/GTR2Steam/GTLSteam corpus not present")
         import glob
         source = 0
-        for path in glob.glob(str(ROOT.parent / "RF1Vanilla" / "**" / "*.AIW"),
+        for path in glob.glob(str(CORPUS_ROOT / "RF1Vanilla" / "**" / "*.AIW"),
                               recursive=True):
             if not Path(path).is_file():
                 continue
@@ -77,7 +80,7 @@ class AiwConvertTest(unittest.TestCase):
         totals = 0
         above = 0
         for corpus in ("GTR2Steam", "GTLSteam"):
-            for path in glob.glob(str(ROOT.parent / corpus / "**" / "*.AIW"),
+            for path in glob.glob(str(CORPUS_ROOT / corpus / "**" / "*.AIW"),
                                   recursive=True):
                 aiw = stt.parse_aiw(stt.read_text(path))
                 for wp in aiw.waypoints:
@@ -90,7 +93,9 @@ class AiwConvertTest(unittest.TestCase):
 
     def test_converted_rf1_aiws_pass_waypoint_validation(self):
         """All converted rF1 AIWs pass both waypoint validators."""
-        base = ROOT.parent / "RF1Vanilla"
+        if not (CORPUS_ROOT / 'RF1Vanilla').is_dir():
+            self.skipTest("RF1Vanilla corpus not present")
+        base = CORPUS_ROOT / "RF1Vanilla"
         checked = 0
         for path in base.rglob("*.AIW"):
             if not path.is_file():
@@ -114,7 +119,7 @@ class AiwConvertTest(unittest.TestCase):
         files = []
         for corpus in ("GTLSteam", "GTR2Steam", "Race07Complete", "BMWM3Challenge",
                        "F12002", "GTR1Vanilla"):
-            files += glob.glob(str(ROOT.parent / corpus / "**" / "*.aiw"), recursive=True)
+            files += glob.glob(str(CORPUS_ROOT / corpus / "**" / "*.aiw"), recursive=True)
         if not files:
             self.skipTest("no AIW corpus present")
         checked = 0
@@ -160,7 +165,7 @@ wp_branchID=(1)
 
 
     def test_cam_parse_and_negated_position(self):
-        p = ROOT.parent / "GTLSteam/GameData/Locations/Spa/Spa.cam"
+        p = CORPUS_ROOT / "GTLSteam/GameData/Locations/Spa/Spa.cam"
         if not p.is_file():
             self.skipTest("CAM sample not present")
         info = stt.parse_cam(stt.read_text(p))
@@ -174,10 +179,12 @@ wp_branchID=(1)
 
     def test_cam_flags_corpus(self):
         """Flags2 is always 0; Flags1 bits 2/4 correlate with movement/shaking but are not strict."""
+        if not any((CORPUS_ROOT / c).is_dir() for c in ('GTR2Steam', 'GTLSteam', 'Race07Complete')):
+            self.skipTest("GTR2Steam/GTLSteam/Race07Complete corpus not present")
         import glob
         cameras = 0
         for corpus in ("GTR2Steam", "GTLSteam", "Race07Complete", "BMWM3Challenge"):
-            for path in glob.glob(str(ROOT.parent / corpus / "**" / "*.cam"), recursive=True):
+            for path in glob.glob(str(CORPUS_ROOT / corpus / "**" / "*.cam"), recursive=True):
                 for cam in stt.parse_cam(stt.read_text(path)).cameras:
                     if cam.flags2 is not None:
                         self.assertEqual(cam.flags2, 0, path)
@@ -186,11 +193,13 @@ wp_branchID=(1)
 
     def test_cam_deactivation_invariant(self):
         """FLT_MAX ActivationLocation iff ActivationRadius=1 (23/23 corpus)."""
+        if not any((CORPUS_ROOT / c).is_dir() for c in ('GTR2Steam', 'GTLSteam', 'Race07Complete')):
+            self.skipTest("GTR2Steam/GTLSteam/Race07Complete corpus not present")
         import glob
         cameras = 0
         sentinels = 0
         for corpus in ("GTR2Steam", "GTLSteam", "Race07Complete", "BMWM3Challenge"):
-            for path in glob.glob(str(ROOT.parent / corpus / "**" / "*.cam"), recursive=True):
+            for path in glob.glob(str(CORPUS_ROOT / corpus / "**" / "*.cam"), recursive=True):
                 info = stt.parse_cam(stt.read_text(path))
                 self.assertEqual(stt.validate_cam(info), [], path)
                 for cam in info.cameras:
@@ -203,6 +212,8 @@ wp_branchID=(1)
 
     def test_cam_negation_corpus(self):
         """Negating CAM X/Z brings cameras measurably closer to AIW waypoints."""
+        if not any((CORPUS_ROOT / c).is_dir() for c in ('GTR2Steam', 'GTLSteam', 'Race07Complete')):
+            self.skipTest("GTR2Steam/GTLSteam/Race07Complete corpus not present")
         import glob
         import math
         import os
@@ -210,7 +221,7 @@ wp_branchID=(1)
         vec = r"\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)"
         pairs = 0
         for corpus in ("GTLSteam", "GTR2Steam", "BMWM3Challenge", "Race07Complete"):
-            for aiw in glob.glob(str(ROOT.parent / corpus / "**" / "*.aiw"), recursive=True):
+            for aiw in glob.glob(str(CORPUS_ROOT / corpus / "**" / "*.aiw"), recursive=True):
                 cams = glob.glob(os.path.join(os.path.dirname(aiw), "*.cam"))
                 if not cams:
                     continue
