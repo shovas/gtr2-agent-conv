@@ -4,7 +4,7 @@ Snapshot for clean-context resumption. Authoritative verified state: `knowledge/
 
 ## Repository state
 
-- Branch `master` at `72e4220` pushed to `origin/master` (`git fetch origin` PASS over SSH; `pre_push_check.py` PASS; pre-push hook PASS); `master...origin/master` in sync. No push pending — push only on explicit prompt.
+- Branch `master` at `71800eb` (27 commits ahead of `origin/master`, **not pushed**; push only on explicit prompt). `pre_push_check.py` PASS on recent commits.
 - Tests green on the nested-layout host: quick **207 tests, 0 failures, 0 errors, 3 skipped**; normal **376 tests, 0 failures, 0 errors, 5 skipped** (600.7 s vs 300 s target — competing host CPU load). An earlier normal run exposed two glob-order-sensitive test failures (`test_gtl_to_gtr2`, `test_race07`), fixed and re-verified.
 - TMPDIR cleanup completed earlier (2026-12-01): 933 old items staged to `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` (no deletions; user to review/delete). Keep artifacts extracted to `../tmpdir-cleanup-keeps-20261201/` (parent of project).
 
@@ -17,6 +17,7 @@ Snapshot for clean-context resumption. Authoritative verified state: `knowledge/
 - **Discovery notes**: `rf1_whole_game.py` dry-run 0 items for RaceRoomTheGame (nested layout), BMWM3Challenge/GTR1Vanilla/StockCarExtreme (no .scn files). Automobilista dry-run 1 item.
 - **2026-12-02 corpus portability**: `corpus_paths.CORPUS_ROOT` resolves `../X` or `../isimotor/X` for 61 corpus test modules and stock-template lookups in the converters; added skip guards and removed glob-order sensitivity. Quick 207/0 failures/3 skipped, normal 376/0 failures/5 skipped; committed and pushed as `72e4220`.
 - **2026-12-02 RaceRoomTheGame2 measurement** (TMPDIR, `rf1_whole_game.py`): 1 item (track Nurburgring), 20.3 s, 0 errors, 1 invalid — converted `Nurburgring_IGA.trk` lacks `HATTarget=True`; the source `.trk`/`.scn` also lack it and all 34 stock GTR2 TRKs have it. Same known source-template gap as RRTG2 Nurburgring IGA, not a converter regression.
+- **2026-12-02 GTR2Config.exe Wine validation (scratch, no-hardware Xvfb :79, Wine 11.21)**: verified save/OK persists Config.ini diffs with exit 0/no leftover process for VSYNC 1↔0, WindowEDMODE 0↔1, ShaderLevel sel 0-3 (maps 0→0,1→3,2→2,3→1), Resolution/VIDEOMODE sel 0-2, and a multi-setting save; Cancel leaves config unchanged but exits 255 (explained by dialog-loop return `[0x526638]`). Captured WM_COMMAND 0x111 at dialog proc `0x406090` via winedbg --gdb conditional breakpoint. FSAA 1202/Refresh 1203 cnt=0 in this env; AA 1188 static behavior explained (populates/enables 1202 when capable); Surround Gaming 1022 and Video Driver 1012 (cnt=1) save+OK no Config.ini diff. `winegcc` baked-in include-path failure worked around with `-nostdinc`+explicit includes; workaround helpers verified. No GTR2.exe in-game acceptance claimed. See `docs/runtime-validation.md`.
 
 ## In progress at pause
 
