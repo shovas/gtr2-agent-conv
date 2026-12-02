@@ -620,8 +620,8 @@ GE-Proton/DXVK stack or a native-Windows run remains the unblock.
 ## External `gog2portable` Wine/DXVK/Xvfb/UMU review (2026-12-02)
 
 Read-only review of the readable mirror
-`/vmhost-smbofficelinux/home/agent_gog2portable/gog2portable/project`
-(`/home/agentshare/gog2portable` is not readable in this session; docs/run-wine
+`<read-only-SMB-mirror>/gog2portable/project`
+(`<agentshare>/gog2portable` is not readable in this session; docs/run-wine
 files there were not readable, but the SMB mirror is). Findings (not copied
 game data/binaries; reference only):
 
@@ -654,7 +654,7 @@ Source docs reviewed: external `AGENTS.md`, `DEPENDENCIES.md`, `CAPABILITIES.md`
 `knowledge/SUMMARY.md`, `knowledge/topics/wine-validation.md`.
 
 
-## `/home/agentshare/gog2portable` readable re-check (2026-12-02)
+## `<agentshare>/gog2portable` readable re-check (2026-12-02)
 
 Permissions fixed: docs/scripts are readable; `run-wine.sh` executable. This is a
 **GOG→portable-ZIP** converter, **not a GTR2 conversion source**; **no explicit
