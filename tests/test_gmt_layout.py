@@ -101,6 +101,22 @@ class GmtLayoutTest(unittest.TestCase):
         self.assertEqual(g.mesh_count, 1)
         self.assertEqual(gmt_format.write_gmt(g), new)
 
+    def test_semantic_bridge_no_submeshes_no_table_objects_raises(self):
+        import struct as _struct
+        import gmt_semantic as gs
+        size = 0x400
+        buf = bytearray(size)
+        buf[gmt_layout.MAGIC_OFF_OLD:gmt_layout.MAGIC_OFF_OLD + 16] = gmt_layout.OLD_MAGIC
+        _struct.pack_into('<I', buf, 0, 0x300)
+        _struct.pack_into('<I', buf, 4, 0)
+        _struct.pack_into('<II', buf, 0x16C, 0, 0)
+        _struct.pack_into('<8I', buf, 0x174, 0, 0x300, 0, 0x210, 0, 0x210, 0, 0x210)
+        data = bytes(buf)
+        self.assertTrue(gmt_layout.is_old(data))
+        self.assertEqual(gs.find_submeshes(data), [])
+        with self.assertRaises(ValueError):
+            gmt_layout.old_to_new_semantic(data)
+
     def test_old_gmts_convert_to_parseable_new_layout(self):
         samples = _old_gmts()
         if not samples:
