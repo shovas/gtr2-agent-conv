@@ -48,6 +48,39 @@ class Rf1WholeGameTest(unittest.TestCase):
         self.assertIn("rf1_whole_game", modules)
         self.assertIn("text_convert", modules)
 
+    def test_postpass_cross_track_masfiles_reclassifies_resolved(self):
+        results = [
+            {"key": "track:A", "status": "invalid",
+             "validation": {"ok": False, "problem_count": 1,
+                            "problems": ["/out/A/A.trk: unresolved MASFile: B.gtr"]}},
+            {"key": "track:B", "status": "converted",
+             "validation": {"ok": True, "problems": [], "problem_count": 0}},
+        ]
+        manifest = {
+            "track:A": {"stamp": "s", "version": "v", "ok": False,
+                        "report": {}, "validation": results[0]["validation"]},
+            "track:B": {"stamp": "s", "version": "v", "ok": True,
+                        "report": {}, "validation": results[1]["validation"]},
+        }
+        known = {"b.gtr"}
+        invalid, converted = driver._postpass_cross_track_masfiles(
+            results, manifest, known, 1, 1)
+        self.assertEqual((invalid, converted), (0, 2))
+        self.assertEqual(results[0]["status"], "converted")
+        self.assertTrue(results[0]["validation"]["ok"])
+        self.assertTrue(manifest["track:A"]["ok"])
+
+    def test_postpass_cross_track_masfiles_keeps_unresolved(self):
+        results = [{"key": "track:A", "status": "invalid",
+                    "validation": {"ok": False, "problem_count": 1,
+                                   "problems": ["/out/A/A.trk: unresolved MASFile: missing.gtr"]}}]
+        manifest = {"track:A": {"stamp": "s", "version": "v", "ok": False,
+                                "report": {}, "validation": results[0]["validation"]}}
+        invalid, converted = driver._postpass_cross_track_masfiles(
+            results, manifest, set(), 1, 0)
+        self.assertEqual((invalid, converted), (1, 0))
+        self.assertEqual(results[0]["status"], "invalid")
+
     def test_real_corpus_two_locations_with_resume(self):
         source = ROOT.parent / "RF1Vanilla" / "GameData"
         if not (Path(source) / "Locations" / "Joesville").is_dir():

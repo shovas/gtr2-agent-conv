@@ -2,6 +2,9 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-01 - rf1 whole-game post-pass for cross-track MASFile refs
+- `rf1_whole_game.py` now reclassifies items invalid only for unresolved MASFile refs that become known after validation (cross-track/order-dependent false positives). Verified: TC2000 `--only Potrero --only SantaFe` went from Potrero invalid (`SantaFe.gtr` unresolved at validation time) to 2 converted, 0 invalid with post-pass revalidation. Regression tests added.
+
 ## 2026-12-01 - GMT semantic fallback for no-submesh old-layout edge case
 - `gmt_layout.old_to_new_semantic()` now falls back to the structural `old_to_new()` bridge when semantic submesh detection finds no submeshes but the old 0x174 table indicates objects. Fixes `ValueError: no decodable submeshes` on encrypted old-layout GMTs with 0 mesh records (verified: SimTopRace2009/TC2000 Baires `JET.GMT` now converts; SimTop Baires validates ok, TC2000 Baires converts but has unrelated unresolved `logos.gtr` validation issues). Regression test added.
 

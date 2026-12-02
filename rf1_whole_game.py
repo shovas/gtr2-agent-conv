@@ -184,6 +184,34 @@ def convert_one(source: Path, out: Path, templates: dict[str, Path],
                     "problem_count": len(problems)}
 
 
+def _postpass_cross_track_masfiles(results: list[dict], manifest: dict,
+                                    known: set[str], invalid: int,
+                                    converted: int) -> tuple[int, int]:
+    """Reclassify invalid items whose only problems are unresolved MASFile refs
+    that became known after validation (cross-track/order-dependent false positives)."""
+    for i, res in enumerate(results):
+        if res.get("status") != "invalid":
+            continue
+        val = res.get("validation", {})
+        probs = val.get("problems", [])
+        if not probs or not all("unresolved MASFile:" in pr for pr in probs):
+            continue
+        unresolved = [pr.rsplit(": ", 1)[-1].lower() for pr in probs]
+        if not all(u in known for u in unresolved):
+            continue
+        key = res["key"]
+        entry = manifest.get(key)
+        if not entry or "report" not in entry:
+            continue
+        validation = {"ok": True, "problems": [], "problem_count": 0,
+                      "revalidated": "post-pass: cross-track MASFile refs resolved"}
+        manifest[key] = {**entry, "ok": True, "validation": validation}
+        results[i] = {**res, "status": "converted", "validation": validation}
+        invalid -= 1
+        converted += 1
+    return invalid, converted
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("game_data", help="rF1 GameData directory (read-only)")
@@ -254,6 +282,18 @@ def main(argv=None) -> int:
                              "error": f"{type(exc).__name__}: {exc}"}
             results.append({"key": key, "status": "error",
                             "error": f"{type(exc).__name__}: {exc}"})
+        # Make archives produced by this item visible to later validations,
+        # avoiding order-dependent false "unresolved MASFile" for cross-track refs.
+        if out.is_dir():
+            known.update(p.name.lower() for p in out.rglob("*.gtr")
+                         if p.is_file())
+        _atomic_write_json(manifest_path, manifest)
+
+    # Post-pass: reclassify items invalid only for MASFile refs that became
+    # known after their validation (cross-track/order-dependent false positives).
+    if not args.dry_run:
+        invalid, converted = _postpass_cross_track_masfiles(
+            results, manifest, known, invalid, converted)
         _atomic_write_json(manifest_path, manifest)
 
     summary = {"source": str(source_root), "target": str(target),
