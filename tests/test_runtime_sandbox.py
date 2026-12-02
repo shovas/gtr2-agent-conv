@@ -112,6 +112,17 @@ class RuntimeSandboxTest(unittest.TestCase):
             self.assertNotIn('RaceName="Probe"', text)
             self.assertTrue(path.read_bytes().endswith(b"[TRACKS]\r\n"))
 
+    def test_cli_missing_game_root_returns_clear_error(self):
+        import subprocess
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "runtime_sandbox.py"),
+                 "/no/such/game_root", os.path.join(td, "sandbox")],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("game root not a directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

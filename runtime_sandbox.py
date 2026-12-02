@@ -12,6 +12,7 @@ directory was written through, damaging two stock files.
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 # Keys used by GTR2Dedicated.exe, extracted from its embedded strings.
@@ -231,11 +232,15 @@ def main() -> int:
     parser.add_argument("--substitute", action="append", default=[],
                         metavar="REL=FILE", help="relative path = replacement file")
     args = parser.parse_args()
-    substitutions = {}
-    for item in args.substitute:
-        rel, _, filename = item.partition("=")
-        substitutions[rel] = Path(filename).read_bytes()
-    dest = build_sandbox(args.game_root, args.target, substitutions)
+    try:
+        substitutions = {}
+        for item in args.substitute:
+            rel, _, filename = item.partition("=")
+            substitutions[rel] = Path(filename).read_bytes()
+        dest = build_sandbox(args.game_root, args.target, substitutions)
+    except (OSError, ValueError) as exc:
+        print(f"runtime_sandbox: {exc}", file=sys.stderr)
+        return 2
     print(f"sandbox: {dest}")
     print(f"mutable symlinks: {assert_no_mutable_symlinks(dest, list(substitutions))}")
     return 0

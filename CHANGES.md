@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-02 - runtime_sandbox missing/bad input CLI error
+
+`runtime_sandbox.py` now reports missing/unreadable inputs or invalid game root as a clear stderr error and exits 2 instead of a traceback. Regression test added.
+
 ## 2026-12-02 - mts_format missing-file CLI error
 
 `mts_format.py` now reports missing/unreadable input files as a clear stderr error and exits 2 instead of a traceback. Regression test added.
