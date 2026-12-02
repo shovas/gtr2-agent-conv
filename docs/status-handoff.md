@@ -54,3 +54,38 @@ Already done from the earlier research backlog and **not** to be reopened withou
 new evidence: HAT v2 wiring (opt-in `--generate-hat`), physics fleet comparison
 (33/33), full-corpus unresolved-ref classification, parallel `batch_convert.py`
 (`--jobs`), metamorphic HAT regressions and per-run `run_deltas`.
+
+
+## 2026-12-02 session progress (this host)
+
+Done, committed (not pushed):
+- Corpus portability (`corpus_paths.CORPUS_ROOT`, `../X` or `../isimotor/X`),
+  quick + normal green, pre-push PASS.
+- Replay `small_b` audit re-verified by targeted tests:
+  `test_driver_small_b_is_slow_state_channel`,
+  `test_driver_small_b_tracks_smoothed_steering`,
+  `test_driver_small_b_unexplained_by_kinematics` (3 passed); high lag-1
+  autocorrelation + detrended correlation with smoothed `short_pair_difference`,
+  no producer decoder (`docs/negative-results-index.md` §3,
+  `docs/open-issues-research.md` "Replay `small_b` static producer/consumer
+  search"). Unresolved exact meaning.
+- GSC opaque GMT layout audit re-verified by targeted tests:
+  `tests.test_gsc_gmt_xor` + `test_opaque_gsc_flags` (5 passed); XOR
+  structure restores GMT structure in subset, geometry not decoded; opaque ~95%
+  GSC GMTs have no submesh magic; `opaque_gsc_flags` exposes 3 flags words;
+  no decoder (`docs/negative-results-index.md`, `docs/open-issues-research.md`).
+- GSC.exe SCE key-material audit: `StockCarExtreme/GSC.exe` `AXS.GS.0 ver 2`
+  remains undecodable; `gamestockcar_exe.bms` identical across mirrors
+  (MD5 `67ab40f611b161fae942cfdcc5a38f55`), claims no SCE/AMS support; no new
+  script. Blocked on external updated BMS/spec/known-uncompressed resource.
+- Unresolved refs: all-corpus loose scan 0 hits in 285,656 files; no safe
+  auto-resolution. HAT split criterion & RaceGMT column 4: new bounded
+  negatives recorded. Runtime: bounded sandbox probe; no in-game claim.
+- RaceRoomTheGame2 bounded measurement (1 invalid known `HATTarget` gap).
+
+Still **blocked** (need user-supplied host/credentials/spec, not more offline
+work): runtime acceptance on a readable GE-Proton/DXVK or native-Windows host;
+GSC.exe SCE key material (external tool/script/spec); safe unresolved-ref
+auto-resolution (contextual evidence); HAT lateral coverage (off-line terrain);
+HAT split-semantic decoder; replay `small_b` producer trace; RaceGMT column-4
+producer; GSC opaque-GMT decoder; GMT `f0` exact encoding.
