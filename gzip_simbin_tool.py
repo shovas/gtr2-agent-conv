@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import sys
 from pathlib import Path
 
 
@@ -81,7 +82,11 @@ def main(argv=None) -> int:
     p.add_argument("out")
     p.set_defaults(func=cmd_create)
     args = ap.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except OSError as exc:
+        print(f"gzip_simbin_tool: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

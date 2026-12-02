@@ -168,6 +168,15 @@ class MasToolTest(unittest.TestCase):
             os.utime(target, (newer, newer))
             self.assertEqual(mas_tool.read_archive(target)[1][0].data, first)
 
+    def test_cli_missing_file_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "mas_tool.py"), "list", "/no/such/file.mas"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

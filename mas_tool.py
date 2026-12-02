@@ -670,7 +670,11 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(func=cmd_delete)
 
     args = ap.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except OSError as exc:
+        print(f"mas_tool: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

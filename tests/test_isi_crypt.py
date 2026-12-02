@@ -59,6 +59,16 @@ class IsiCryptTest(unittest.TestCase):
                                                              skip=skip)[:max(0, size - skip)],
                                          bytes(reference)[:max(0, size - skip)])
 
+    def test_cli_missing_file_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "isi_crypt.py"),
+             "/no/such/file.gmt", "/tmp/out.gmt"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("No such file or directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -220,14 +220,19 @@ def main(argv=None):
     p.add_argument("-s", "--sign", default="4b1dca9f960524e8")
     p.add_argument("--skip", type=int, default=None)
     args = p.parse_args(argv)
-    skip = args.skip if args.skip is not None else get_skip(args.input)
-    data = Path(args.input).read_bytes()
-    if args.encrypt:
-        out = encrypt_bytes(data, skip=skip, sign=int(args.sign, 16))
-    else:
-        out = decrypt_bytes(data, skip=skip)
-    Path(args.output).write_bytes(out)
+    try:
+        skip = args.skip if args.skip is not None else get_skip(args.input)
+        data = Path(args.input).read_bytes()
+        if args.encrypt:
+            out = encrypt_bytes(data, skip=skip, sign=int(args.sign, 16))
+        else:
+            out = decrypt_bytes(data, skip=skip)
+        Path(args.output).write_bytes(out)
+    except OSError as exc:
+        print(f"isi_crypt: {exc}", file=sys.stderr)
+        return 2
     print(f"wrote {args.output} ({len(out)} bytes)")
+    return 0
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

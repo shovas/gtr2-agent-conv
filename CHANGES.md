@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-02 - gzip_simbin_tool missing-file CLI error
+
+`gzip_simbin_tool.py` now reports missing/unreadable input files as a clear stderr error and exits 2 instead of a traceback. Regression test added.
+
+## 2026-12-02 - isi_crypt missing-file CLI error
+
+`isi_crypt.py` now reports missing/unreadable input files as a clear stderr error and exits 2 instead of a traceback. Regression test added.
+
+## 2026-12-02 - mas_tool missing-file CLI error
+
+`mas_tool.py` now reports missing/unreadable input files as a clear stderr error and exits 2 instead of a traceback. Regression test added.
+
 ## 2026-12-02 - simbin_text_tool missing-file CLI error
 
 `simbin_text_tool.py` now reports missing/unreadable input files as a clear stderr error and exits 2 instead of a traceback. Regression test added.
