@@ -1134,7 +1134,7 @@ Full `rf1_whole_game.py` location conversions into TMPDIR (locations-only driver
 |---|---:|---:|---:|---:|---|---|
 | Lexus IS-F Track Time | 3 | 0 | 0/0 | 0 | none | n/a |
 | RaceRoom The Game 2 | 1 | 0 (1 invalid) | n/a | n/a | none | n/a; Nurburgring invalid |
-| Simulador Top Race 2009 | 12 | 1 (11 converted) | 0/0 | 0 | none | Baires: `ValueError: no decodable submeshes` |
+| Simulador Top Race 2009 | 12 | 0 (12 converted) | 0/0 | 0 | none | prior run: Baires no-decodable-submeshes; re-run after fix: 12/0/0 |
 | Superleague Formula 2009 | 6 | 0 | 0/0 | 0 | none | n/a |
 | TC2000 | 12 | 0 (12 converted) | 0/0 | 0 | none | prior run: Baires no-decodable-submeshes + Potrero invalid; re-run after fixes: 12/0/0, Potrero post-pass revalidated |
 | Volvo The Game | 1 | 0 | 0/0 | 0 | volvo_whole_proto (1,0,0) | same |
