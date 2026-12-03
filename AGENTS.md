@@ -6,7 +6,7 @@ etc.) → **GTR2** conversion scripts. Agent-driven research project (`README.md
 keep tooling lightweight and document additions here.
 
 ## Git tracking
-Automatically Git commit each successful, verified, logically coherent change using your best judgment. Use concise, descriptive commit messages. Exclude unrelated changes, temporary artifacts, and secrets. No user approval is required for commits. **Never `git push` without an explicit user prompt** — commits may be automatic, pushes are not. **Git push protocol:** on an explicit user request to push or "run git push protocol", run `python3 pre_push_check.py` first; only `git push` if it passes. Do not push on check failures.
+Automatically Git commit each successful, verified, logically coherent change using your best judgment. Use concise, descriptive commit messages. Exclude unrelated changes, temporary artifacts, and secrets. No user approval is required for commits. **Never `git push` without an explicit user prompt** — commits may be automatic, pushes are not. **Git push protocol:** on an explicit user request to push or "run git push protocol", run `python3 pre_push_check.py` first; only `git push` if it passes. Do not push on check failures. On success, report the check result, number of commits pushed, ref range, and remote/branch.
 
 ## Commands
 - **Before any test run read `docs/testing-protocol.md`** (tiers, sampling, budgets).
