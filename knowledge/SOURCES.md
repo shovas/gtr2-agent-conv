@@ -136,7 +136,7 @@ material: no game data, and no licence for its bundled third-party binaries.
 
 ## gtr2.1 runtime/setup reference (reviewed 2026-12-03)
 
-`$AGENTSHARE/gtr2.1` is an external GTR2 decompilation/recompilation (B2B)
+`agentshare-gtr2.1 (read-only reference repo)` is an external GTR2 decompilation/recompilation (B2B)
 repo, read-only reference. It contains proven Linux runtime setup docs/scripts
 for running GTR2 under Wine/Proton/umu/DXVK.
 

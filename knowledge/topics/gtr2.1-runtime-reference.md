@@ -1,6 +1,6 @@
 # gtr2.1 runtime reference (agentshare/gtr2.1)
 
-**Source:** `$AGENTSHARE/gtr2.1` (read-only reference). A GTR2 decompilation/recompilation (B2B exact rebuild) project. Not a converter; useful here because it documents and scripts a proven Linux Wine/Proton/umu/DXVK runtime for running GTR2.
+**Source:** `agentshare-gtr2.1 (read-only reference repo)` (read-only reference). A GTR2 decompilation/recompilation (B2B exact rebuild) project. Not a converter; useful here because it documents and scripts a proven Linux Wine/Proton/umu/DXVK runtime for running GTR2.
 
 **Verified by reading:** `SETUP.md`, `AGENTS.md`, `README.md`, `scripts/umu_run_gtr2.sh`, `scripts/setup_gtr2.sh` (header/usage), `knowledge/LIVE-LANES.md`, `knowledge/WORKFLOW.md`, `knowledge/TARGET.md` presence. No GTR2 game launch was executed from gtr2.1 in this session; findings are documentation/script evidence.
 
@@ -17,11 +17,11 @@
 | Launcher | umu-launcher 1.4.0 zipapp, run with Python 3.10+; installed locally under deps (`umu/bin/umu-run`). Pinned commit `e17b257d4e6c06295e2ff607a6e9865d2033db43`. |
 | Proton | GE-Proton11-15-x86_64 (official release). Archive SHA-256 `d02ff775a640943edbdea1d9b65b0f112e9e590eb317909ab7f0388a166cdeb2`. Extracted under deps; `PROTONPATH` points to it. |
 | Runtime | SteamRT4 via umu (`steamrt4`); runtime cache isolated at `GTR2_UMU_DATA_HOME/umu/steamrt4` (`XDG_DATA_HOME` set only for umu process). |
-| Prefix | Dedicated prefixes; never shared game prefix. Compiler prefix `vs2010-prefix`; B2B uses isolated prefixes under deps. Original shared prefix `$HOME-vl/Games/CompatLayers/prefixes/.wine-gtr2/pfx` explicitly "do not copy, clean, or repurpose it". |
+| Prefix | Dedicated prefixes; never shared game prefix. Compiler prefix `vs2010-prefix`; B2B uses isolated prefixes under deps. Original shared prefix `<rig-shared-prefix> (example from external docs)` explicitly "do not copy, clean, or repurpose it". |
 | Display | Offscreen Xvfb required: `DISPLAY=:99`, never `:0`. Headless/no-DISPLAY caused cmd.exe/Wine launches to time out/hang on their host. |
 | Timeouts | "Bound every Wine invocation with `timeout`, because a modal dialog keeps `wine` alive forever." |
 | DXVK | Pinned DXVK v3.2 x32 `d3d9.dll` (from `dxvk-3.2.tar.gz`, archive SHA-256 `17449ed21602377971289eb2984750699825ac1bac3bbfa2426b2bba0f355692`, extracted x32 DLL SHA-256 `6db168cd45c664e8143d69936f5f70bbb7e1f51e806537e1b95f21843bf2edfb`). Installed as `d3d9_dxvk.dll` in source game folder; B2B world links it as `d3d9.dll`. Setup validates PE32/i386. SETUP notes: "v3.2 library has been acquired for setup but has not yet been run with GTR2 in this B2B world" (setup-time note); LIVE-LANES separately states game runs rendered through DXVK. |
-| Wine env | `WINEDEBUG=-all` for normal runs; `PROTON_VERB=run` default so compiler call can return while shared prefix wineserver stays active. `umu_run_gtr2.sh` preserves Windows-style `Z:\...` paths (translating to host `$HOME-...` routed through `umu.exe` and stalled before `cl.exe` on their host). |
+| Wine env | `WINEDEBUG=-all` for normal runs; `PROTON_VERB=run` default so compiler call can return while shared prefix wineserver stays active. `umu_run_gtr2.sh` preserves Windows-style `Z:\...` paths (translating to host `<host>/...` routed through `umu.exe` and stalled before `cl.exe` on their host). |
 | Host deps | Rocky 9.9 host needed `glibc.i686`, `libgcc.i686`, `/lib/ld-linux.so.2` for pressure-vessel host-side i386 helper. Proton direct Wine binary needed newer glibc than host provided; umu+steamrt supplies Proton's own libs. |
 | Session rules | One GTR2 session at a time across checkouts. Check session lock; kill to end. Bounded Wine calls. Offscreen Xvfb :99. |
 
