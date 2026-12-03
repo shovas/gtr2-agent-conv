@@ -133,3 +133,24 @@ material: no game data, and no licence for its bundled third-party binaries.
   2.34 (GE-Proton 11 needs 2.38), no system 32-bit loader, and Wine 11.21 built
   without Vulkan. The notes do not change the status of converted-geometry
   acceptance. See `docs/wine-runtime-guide.md`.
+
+## gtr2.1 runtime/setup reference (reviewed 2026-12-03)
+
+`$AGENTSHARE/gtr2.1` is an external GTR2 decompilation/recompilation (B2B)
+repo, read-only reference. It contains proven Linux runtime setup docs/scripts
+for running GTR2 under Wine/Proton/umu/DXVK.
+
+- `SETUP.md`: GE-Proton11-15, umu-launcher 1.4.0 zipapp, steamrt4, isolated
+  XDG/umu data, dedicated prefixes, Xvfb `:99` required, timeout-bounded Wine
+  invocations, DXVK v3.2 x32 `d3d9.dll` pinned by hash and installed as
+  game-dir DLL, host glibc.i686/libgcc.i686 pressure-vessel notes.
+- `scripts/umu_run_gtr2.sh`: wrapper sets `XDG_DATA_HOME`, `PROTONPATH`,
+  `PROTON_VERB=run`, preserves Z:\ paths, runs via Python>=3.10 + umu-run.
+- `knowledge/LIVE-LANES.md`: game runs as 32-bit Wine under umu-run ->
+  GE-Proton -> Wine, rendered through DXVK; /proc mem sampling and gdb hbreak
+  proven; uprobes/perf impossible on anonymous mappings.
+- `AGENTS.md`: one GTR2 session at a time, bound Wine with timeout, Xvfb :99
+  never :0.
+
+Not game acceptance evidence for this repo. No game data/binaries copied.
+See `topics/gtr2.1-runtime-reference.md`.
