@@ -413,7 +413,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     try:
         return args.func(args)
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         print(f"gmt_tool: {exc}", file=sys.stderr)
         return 2
 

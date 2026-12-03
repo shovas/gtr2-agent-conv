@@ -991,7 +991,7 @@ def main(argv=None) -> int:
             else:
                 print("frame_grid=none")
         return 0
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         print(f"simbin_events_tool: {exc}", file=sys.stderr)
         return 2
 

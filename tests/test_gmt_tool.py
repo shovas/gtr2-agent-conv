@@ -251,6 +251,18 @@ class GmtToolTest(unittest.TestCase):
         self.assertIn("No such file or directory", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_cli_invalid_input_returns_clear_error(self):
+        import subprocess, tempfile
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.gmt"
+            bad.write_bytes(b"garbage")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "gmt_tool.py"), "info", str(bad)],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("gmt_tool:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

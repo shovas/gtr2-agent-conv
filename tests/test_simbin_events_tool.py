@@ -703,6 +703,18 @@ class SimbinEventsToolTest(unittest.TestCase):
         self.assertIn("No such file or directory", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_cli_invalid_input_returns_clear_error(self):
+        import subprocess, tempfile
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.Vcr"
+            bad.write_bytes(b"garbage")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "simbin_events_tool.py"), str(bad)],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("simbin_events_tool:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
