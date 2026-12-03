@@ -10,6 +10,10 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 
 `media_tool.py` and `simbin_text_tool.py` now report invalid/bad input content (ValueError) as clear stderr errors and exit 2 instead of tracebacks. Regression test added for media_tool.
 
+## 2026-12-02 - validate_runtime_safety clear error on missing dir
+
+`validate_runtime_safety.py` now reports a missing/non-directory tree argument as a clear stderr error and exits 2 instead of reporting OK with zero counts. Regression test added.
+
 ## 2026-12-02 - validate_materials clear error on invalid input
 
 `validate_materials.py` now reports invalid/bad GMT input (ValueError) as a clear stderr error and exits 2 instead of a traceback. Regression test added.

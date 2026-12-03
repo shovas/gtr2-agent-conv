@@ -42,3 +42,12 @@ class RuntimeSafetyTest(unittest.TestCase):
             report = vrs.validate_tree(root)
             self.assertTrue(report["ok"], report["errors"])
             self.assertEqual(report["counts"]["instance_names"], 1)
+
+    def test_cli_missing_dir_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "validate_runtime_safety.py"), "/no/such/dir"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("not a directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)

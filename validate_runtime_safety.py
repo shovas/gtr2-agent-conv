@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 MAX_GARAGESPOTS = 3
@@ -93,6 +94,9 @@ def main(argv=None) -> int:
     ap.add_argument("tree", help="converted GTR2 location tree")
     ap.add_argument("--json", action="store_true", help="emit full JSON report")
     args = ap.parse_args(argv)
+    if not Path(args.tree).is_dir():
+        print(f"validate_runtime_safety: not a directory: {args.tree}", file=sys.stderr)
+        return 2
     report = validate_tree(args.tree)
     if args.json:
         print(json.dumps(report, indent=2))
