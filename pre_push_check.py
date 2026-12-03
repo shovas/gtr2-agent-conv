@@ -39,7 +39,7 @@ SECRET_PATTERNS = {
     "bearer token": re.compile(r"\bBearer\s+[A-Za-z0-9._-]{16,}"),
 }
 
-HOME_PATH = re.compile(r"(?i)(?:/home|/Users|/home/users)/([A-Za-z0-9_.-]+)|[A-Z]:\\Users\\([A-Za-z0-9_.-]+)")
+HOME_PATH = re.compile(r"(?i)(?:/home|/Users|$HOME-users)/([A-Za-z0-9_.-]+)|[A-Z]:\\Users\\([A-Za-z0-9_.-]+)")
 EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 
 GAME_DATA_EXT = {".gtr", ".gtl", ".mas", ".bmw", ".dds", ".gmt", ".bik", ".car", ".exe", ".dll", ".zip", ".7z", ".rar"}
