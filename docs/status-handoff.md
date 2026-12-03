@@ -4,7 +4,7 @@ Snapshot for clean-context resumption. Authoritative verified state: `knowledge/
 
 ## Repository state
 
-- Branch `master` at `1437c36` (29 commits ahead of `origin/master`, **not pushed**; push only on explicit prompt). `pre_push_check.py` PASS on recent commits.
+- Branch `master` at `5b378f6` (31 commits ahead of `origin/master`, **not pushed**; push only on explicit prompt). `pre_push_check.py` PASS on recent commits.
 - Tests green on the nested-layout host: quick **214 tests, 0 failures, 0 errors, 3 skipped**; normal **376 tests, 0 failures, 0 errors, 5 skipped** (600.7 s vs 300 s target — competing host CPU load). An earlier normal run exposed two glob-order-sensitive test failures (`test_gtl_to_gtr2`, `test_race07`), fixed and re-verified.
 - TMPDIR cleanup completed earlier (2026-12-01): 933 old items staged to `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` (no deletions; user to review/delete). Keep artifacts extracted to `../tmpdir-cleanup-keeps-20261201/` (parent of project).
 
