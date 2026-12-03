@@ -701,6 +701,20 @@ class GtlToGtr2Test(unittest.TestCase):
         self.assertIn("No such file or directory", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_cli_invalid_input_returns_clear_error(self):
+        import subprocess, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.mas"
+            bad.write_bytes(b"garbage")
+            out = Path(td) / "out.gtr"
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "gtl_to_gtr2.py"), str(bad), str(out)],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("gtl_to_gtr2:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

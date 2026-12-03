@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-02 - rf1/gtl_to_gtr2 clear errors on invalid input
+
+`rf1_to_gtr2.py` and `gtl_to_gtr2.py` now report invalid/bad archive input (ValueError) as clear stderr errors and exit 2 instead of tracebacks. Regression tests added.
+
 ## 2026-12-02 - media_tool/simbin_text_tool clear errors on invalid input
 
 `media_tool.py` and `simbin_text_tool.py` now report invalid/bad input content (ValueError) as clear stderr errors and exit 2 instead of tracebacks. Regression test added for media_tool.

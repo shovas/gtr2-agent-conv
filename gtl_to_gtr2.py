@@ -800,7 +800,7 @@ def main(argv=None) -> int:
         ap.error("--templates is only valid with --tree")
     try:
         report = convert_archive(args.source, args.target, args.check)
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         print(f"gtl_to_gtr2: {exc}", file=sys.stderr)
         return 2
     print(f"source_type={report['source_type']} members={report['members']} "
