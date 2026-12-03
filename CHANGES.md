@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-03 - Sim inventory dry-run matrix started
+
+Added `docs/sim-inventory.md` with verified 2026-12-03 dry-run observations for GTLSteam, Automobilista, GTR1Vanilla, BMWM3Challenge, StockCarExtreme, RaceRoomTheGame, and F1C. Updated `docs/full-conversion-plan.md` to mark RF1/GTL inventory started.
+
 ## 2026-12-03 - Full conversion plan recorded
 
 Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing full conversion tooling per ISIMotor-lineage sim to GTR2, with cross-cutting DoD/runtime-harness prerequisites, recommended execution order, and per-sim checklists. No runtime acceptance claims added.

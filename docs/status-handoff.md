@@ -61,7 +61,9 @@ new evidence: HAT v2 wiring (opt-in `--generate-hat`), physics fleet comparison
 
 ## Plan (2026-12-03)
 
-- Recorded `docs/full-conversion-plan.md`: full conversion tooling task list per sim -> GTR2, evidence-first DoD, recommended order (runtime harness+DoD -> RF1+GTL -> Race07 -> GSC -> GTR1/BMW M3/offshoots). Current executable step: define offline DoD/runtime-harness checklist and capable-host validation protocol (runtime execution blocked in this env).
+- Recorded `docs/full-conversion-plan.md`: full conversion tooling task list per sim -> GTR2, evidence-first DoD, recommended execution order (runtime harness+DoD -> RF1+GTL -> Race07 -> GSC -> GTR1/BMW M3/offshoots).
+- Step 1 offline: `docs/runtime-acceptance-harness.md` defines capable-host smoke protocol, per-sim DoD checklist, failure taxonomy, evidence template. Runtime execution blocked in this env.
+- Step 2 started: `docs/sim-inventory.md` records verified 2026-12-03 dry-run inventory (GTL 11, AMS 1, GTR1/BMWM3/SCE/RRTG/F1C 0 items via rf1 driver; layout deltas noted).
 
 ## 2026-12-02 session progress (this host)
 

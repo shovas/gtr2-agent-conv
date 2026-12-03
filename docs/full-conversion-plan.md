@@ -22,7 +22,7 @@ Planning baseline: 2026-12-03. This plan is evidence-first and tracks verified r
 
 **Current state:** `rf1_to_gtr2.py`, `rf1_whole_game.py`, `text_convert.py`, MAS/SCN/AIW/GDB/TRK/GMT/physics bridging; bounded whole-game runs and validation exist.
 
-- [ ] Inventory RF1 variants/mod layouts (Locations/Vehicles/Teams, encryption, custom shaders); produce compatibility matrix.
+- [~] Inventory RF1 variants/mod layouts (Locations/Vehicles/Teams, encryption, custom shaders); produce compatibility matrix. **Started:** `docs/sim-inventory.md` has verified dry-run observations (2026-12-03).
 - [ ] Tracks/locations: harden `rf1_whole_game.py` for layout variants; complete SCN->TRK, AIW/GDB/TDF normalization, sky/weather/fog/light mapping, HAT/vis handling; evidence-backed unresolved-ref handling; validate tree/material/AIW/track bounds and runtime load on capable host.
 - [ ] Vehicles: audit/complete GEN/VEH/HDC/HDV/TBC/TGM/PM/INI/CAS/skins/sounds; map physics with documented fidelity limits (no silent guesswork); GMT/material/shader/cockpit/wheels/LOD/damage; package into GTR2 GameData/Vehicles/Teams/classes.
 - [ ] Audio/media/UI: sounds, UI/icons/menu entries, talent/RCD where applicable.
@@ -33,7 +33,7 @@ Planning baseline: 2026-12-03. This plan is evidence-first and tracks verified r
 
 **Current state:** `gtl_to_gtr2.py`, `gtl_whole_game.py`; close to GTR2-era formats.
 
-- [ ] Inventory GTL-specific deltas vs GTR2 (classes, HDC/physics, sounds, shaders, trackside objects).
+- [~] Inventory GTL-specific deltas vs GTR2 (classes, HDC/physics, sounds, shaders, trackside objects). **Started:** GTLSteam dry-run 11 items/0 errors verified (2026-12-03); delta audit pending.
 - [ ] Tracks: validate whole-location conversion across all GTL locations; fix edge cases; HAT/AIW/TRK/GDB parity checks; evidence-based material/shader translation.
 - [ ] Vehicles: VEH/HDC/skins/talent/sounds/classes; physics mapping with documented approximations; GMT/cockpit/gauges/wheels/damage/LOD checks.
 - [ ] Packaging/batch: resumable whole-game driver, manifests, validation reports, class/category mapping.
