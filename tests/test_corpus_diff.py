@@ -34,6 +34,17 @@ class CorpusDiffTest(unittest.TestCase):
         self.assertIn(".trk", report["stats"])
         self.assertIn(".gdb", report["stats"])
 
+    def test_cli_missing_dir_returns_clear_error(self):
+        import subprocess, sys
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            [sys.executable, str(root / "corpus_diff.py"), "/no/such/a", "/no/such/b"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("not a directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

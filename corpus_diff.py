@@ -8,6 +8,7 @@ for field-level rule extraction.
 from __future__ import annotations
 
 import argparse
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -57,6 +58,10 @@ def main(argv=None) -> int:
     ap.add_argument("--ext", action="append", help="extension filter (repeatable)")
     ap.add_argument("--archives", action="store_true", help="also index files inside MAS archives")
     args = ap.parse_args(argv)
+    for label, p in (("left", args.left), ("right", args.right)):
+        if not Path(p).is_dir():
+            print(f"corpus_diff: not a directory: {p}", file=sys.stderr)
+            return 2
     exts = {e.lower() if e.startswith(".") else "." + e.lower() for e in (args.ext or [])}
     report = compare_trees(args.left, args.right, exts or None, args.archives)
     for ext, s in sorted(report["stats"].items()):
