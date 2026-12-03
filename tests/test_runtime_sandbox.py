@@ -123,6 +123,17 @@ class RuntimeSandboxTest(unittest.TestCase):
         self.assertIn("game root not a directory", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_cli_bad_substitute_format_returns_clear_error(self):
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "runtime_sandbox.py"),
+             "/tmp", "/tmp/out", "--substitute", "NOEQUALS"],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("invalid --substitute", result.stderr)
+        self.assertIn("expected REL=FILE", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

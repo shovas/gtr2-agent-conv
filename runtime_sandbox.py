@@ -235,7 +235,10 @@ def main() -> int:
     try:
         substitutions = {}
         for item in args.substitute:
-            rel, _, filename = item.partition("=")
+            rel, sep, filename = item.partition("=")
+            if not sep or not rel or not filename:
+                raise ValueError(
+                    f"invalid --substitute {item!r}: expected REL=FILE")
             substitutions[rel] = Path(filename).read_bytes()
         dest = build_sandbox(args.game_root, args.target, substitutions)
     except (OSError, ValueError) as exc:
