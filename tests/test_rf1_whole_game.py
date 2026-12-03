@@ -123,6 +123,21 @@ class Rf1WholeGameTest(unittest.TestCase):
         self.assertIn("rf1_whole_game:", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_cli_corrupt_manifest_returns_clear_error(self):
+        import subprocess
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            src = Path(td) / "src" / "Locations"
+            src.mkdir(parents=True)
+            out = Path(td) / "out"
+            out.mkdir()
+            (out / driver._MANIFEST).write_text("not json", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "rf1_whole_game.py"), str(src.parent), str(out)],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("rf1_whole_game:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

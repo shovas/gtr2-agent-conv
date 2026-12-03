@@ -180,7 +180,7 @@ def main(argv=None) -> int:
             _atomic_write_json(report_path, {"summary": summary, "results": results})
         print(json.dumps(summary, indent=2))
         return 0 if invalid == 0 and errors == 0 else 1
-    except OSError as exc:
+    except (OSError, json.JSONDecodeError) as exc:
         print(f"gtl_whole_game: {exc}", file=sys.stderr)
         return 2
 

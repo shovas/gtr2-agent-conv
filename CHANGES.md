@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-02 - gtl/rf1 whole-game corrupt manifest CLI error
+
+`gtl_whole_game.py` and `rf1_whole_game.py` now report corrupt manifest JSON as a clear stderr error and exit 2 instead of a traceback. Regression tests added.
+
 ## 2026-12-02 - whole-game CLIs clear error on bad target/input
 
 `gtl_whole_game.py`, `race07_whole_game.py`, and `rf1_whole_game.py` now report OSError (e.g. unwritable target path) as clear stderr errors and exit 2 instead of tracebacks. Regression tests added.
