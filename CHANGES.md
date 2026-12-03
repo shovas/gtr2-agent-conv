@@ -14,6 +14,10 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 
 `ghost_align.py` now reports a missing/non-directory root argument as a clear stderr error and exits 2 instead of reporting no records. Regression test added.
 
+## 2026-12-02 - text_convert clear error on unwritable target
+
+`text_convert.py` now reports unwritable target/output errors during tree conversion as a clear stderr error and exits 2 instead of a traceback. Regression test added.
+
 ## 2026-12-02 - corpus_diff clear error on missing dir
 
 `corpus_diff.py` now reports missing/non-directory left/right arguments as clear stderr errors and exits 2 instead of reporting empty diffs. Regression test added.

@@ -8,6 +8,7 @@ from __future__ import annotations
 from corpus_paths import CORPUS_ROOT
 
 import re
+import sys
 from pathlib import Path
 
 from simbin_text_tool import aiw_for_simbin
@@ -591,16 +592,20 @@ def main(argv=None) -> int:
         target.write_bytes(out)
         print(f"wrote {target} ({len(out)} bytes)")
         return 0
-    templates = {}
-    if args.templates:
-        root = Path(args.templates)
-        if not root.is_dir():
-            ap.error("--templates requires a directory")
-        templates = {p.name.lower(): p for p in root.rglob("*")
-                     if p.is_file() and p.suffix.lower() in (".gdb", ".aiw")}
-    report = convert_tree(args.source, args.target or os.path.join(os.environ.get("TMPDIR","/tmp"), "unused"),
-                          args.check, templates=templates,
-                          shared_archives=tuple(args.shared))
+    try:
+        templates = {}
+        if args.templates:
+            root = Path(args.templates)
+            if not root.is_dir():
+                ap.error("--templates requires a directory")
+            templates = {p.name.lower(): p for p in root.rglob("*")
+                         if p.is_file() and p.suffix.lower() in (".gdb", ".aiw")}
+        report = convert_tree(args.source, args.target or os.path.join(os.environ.get("TMPDIR","/tmp"), "unused"),
+                              args.check, templates=templates,
+                              shared_archives=tuple(args.shared))
+    except OSError as exc:
+        print(f"text_convert: {exc}", file=sys.stderr)
+        return 2
     print(report)
     return 0
 

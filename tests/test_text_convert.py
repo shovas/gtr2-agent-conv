@@ -334,6 +334,20 @@ class TextConvertTest(unittest.TestCase):
             checked += 1
         self.assertGreaterEqual(checked, 5)
 
+    def test_cli_unwritable_target_returns_clear_error(self):
+        import subprocess, tempfile
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "src"
+            src.mkdir()
+            (src / "test.aiw").write_text("[Waypoint]\n", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "text_convert.py"),
+                 str(src), "/no/such/out"],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("text_convert:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
