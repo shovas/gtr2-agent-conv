@@ -10,6 +10,10 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 
 `media_tool.py` and `simbin_text_tool.py` now report invalid/bad input content (ValueError) as clear stderr errors and exit 2 instead of tracebacks. Regression test added for media_tool.
 
+## 2026-12-02 - ghost_align clear error on missing dir
+
+`ghost_align.py` now reports a missing/non-directory root argument as a clear stderr error and exits 2 instead of reporting no records. Regression test added.
+
 ## 2026-12-02 - corpus_diff clear error on missing dir
 
 `corpus_diff.py` now reports missing/non-directory left/right arguments as clear stderr errors and exits 2 instead of reporting empty diffs. Regression test added.

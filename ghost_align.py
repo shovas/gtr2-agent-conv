@@ -39,6 +39,9 @@ def main(argv=None) -> int:
     ap.add_argument("--show-lags", action="store_true", help="print the top 8 lags")
     args = ap.parse_args(argv)
     root = Path(args.root)
+    if not root.is_dir():
+        print(f"ghost_align: not a directory: {root}", file=sys.stderr)
+        return 2
     dsi = collect(root, "dsi")
     gtt = collect(root, "gtt")
     if not dsi or not gtt:
