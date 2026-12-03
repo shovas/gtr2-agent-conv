@@ -20,6 +20,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 | External ac2gtr2 converter | AC/rF1/SCE → GTR2, GMT v2.10 shaders, `specialfx.tec` prefixes, install verifier | Material/shader adaptation, validator ideas, GPLv3 reference | [topics/ac2gtr2.md](topics/ac2gtr2.md) |
 | Vehicle physics conversion | `.hdv` → `.hdc`, shared keys, ANI bindings | Converting car configs/animations | [topics/vehicles.md](topics/vehicles.md) |
 | Runtime under Wine | VIDEOMODE crash, Xvfb, mfc100, D3DX, DXVK, dedicated server, UI automation, GTR2Config save/cancel/WM_COMMAND | Any runtime validation or game-acceptance work | [topics/runtime-wine.md](topics/runtime-wine.md) |
+| gog2portable runtime reference | UMU-Proton, steamrt4, DXVK, Xvfb readiness, frame capture, NVIDIA 32-bit ICD, pitfalls | Reusing proven wine/proton/dxvk/xvfb patterns from agentshare/gog2portable | [topics/gog2portable-runtime-reference.md](topics/gog2portable-runtime-reference.md) |
 | External Linux rig notes | `tiw-agent-linux-folder`, GE-Proton prefix builder, CCGEP args, DI8 FFB protocol, shared `specialfx.tec` | Reusing external runtime observations; checking for game RE content | [topics/external-linux-runtime-notes.md](topics/external-linux-runtime-notes.md) |
 | CUBE MTS 4.20 | skinned meshes, bone data, ANM, external resources | Converting early ISI meshes | [topics/mts.md](topics/mts.md) |
 | Replay / GTTF channels | VCR frames, `small_b`, telemetry hypotheses | Replay decoding | [topics/replay.md](topics/replay.md) |

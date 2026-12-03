@@ -65,6 +65,11 @@ issues: [taxonomy + description]
 notes: limitations/non-claims
 ```
 
-## Current env status
+## Current env status (updated 2026-12-03)
 
-This workspace's current no-hardware Wine/Xvfb environment can run bounded GTR2Config checks but **cannot** provide GTR2 in-game/CUBERealtime acceptance evidence. Runtime acceptance tasks remain blocked until a capable host is available.
+- **Host GPU/Vulkan:** NVIDIA GeForce GTX 1060 6GB, driver 580.196.07, Vulkan 1.4.312 (`vulkaninfo`), `/dev/dri` present. Capable for DXVK rendering (per gog2portable evidence on same host).
+- **Xvfb:** available (`/bin/Xvfb`); existing displays observed.
+- **Wine:** `~/wine/bin/wine` (11.21) present; gog2portable-style Wine 11.17 not installed in this repo, but not required if using Proton.
+- **UMU/Proton:** `umu-launcher 1.4.0` installed at `~/.local/bin/umu-run` (Python 3.11). `UMU-Proton-11.0-2e-x86_64` extracted at `$HOME/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64`. `GE-Proton11-15-x86_64` also present. Steam Runtime 4 present at `$HOME/tmp/opencode/umu-gtr2/data/umu/steamrt4/`.
+- **Smoke evidence:** 2026-12-03 `umu-run` + UMU-Proton-11.0-2e + steamrt4 + Xvfb `:79` ran `C:\windows\system32\cmd.exe /c ver` and returned `Microsoft Windows 10.0.19045` (exit success). Logs include expected non-fatal warnings (amdxcffx64.dll copy, dbus-launch/session bus, game-drive path).
+- **Still not proven:** GTR2.exe in-game/CUBERealtime acceptance on this host; converted geometry load; DXVK device selection for GTR2; menu/session behavior under Proton. No in-game acceptance claim.

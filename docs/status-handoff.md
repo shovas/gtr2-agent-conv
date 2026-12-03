@@ -62,8 +62,9 @@ new evidence: HAT v2 wiring (opt-in `--generate-hat`), physics fleet comparison
 ## Plan (2026-12-03)
 
 - Recorded `docs/full-conversion-plan.md`: full conversion tooling task list per sim -> GTR2, evidence-first DoD, recommended execution order (runtime harness+DoD -> RF1+GTL -> Race07 -> GSC -> GTR1/BMW M3/offshoots).
-- Step 1 offline: `docs/runtime-acceptance-harness.md` defines capable-host smoke protocol, per-sim DoD checklist, failure taxonomy, evidence template. Runtime execution blocked in this env.
+- Step 1 offline: `docs/runtime-acceptance-harness.md` defines capable-host smoke protocol, per-sim DoD checklist, failure taxonomy, evidence template. **2026-12-03 update:** host has NVIDIA GTX 1060 6GB (580.196.07, Vulkan 1.4.312), Xvfb, `umu-launcher 1.4.0` (`~/.local/bin/umu-run`), `UMU-Proton-11.0-2e-x86_64` + steamrt4 in `$HOME/tmp/opencode/umu-gtr2/`. Smoke test: `umu-run`+UMU-Proton+steamrt4+Xvfb `:79`, `cmd.exe /c ver` -> `Microsoft Windows 10.0.19045`. GTR2 in-game/CUBERealtime acceptance still unproven.
 - Step 2 started: `docs/sim-inventory.md` records verified 2026-12-03 dry-run inventory (GTL 11, AMS 1, GTR1/BMWM3/SCE/RRTG/F1C 0 items via rf1 driver; layout deltas noted).
+- gog2portable reference: `knowledge/topics/gog2portable-runtime-reference.md` summarizes reusable wine/proton/dxvk/xvfb patterns from `agentshare/gog2portable`.
 
 ## 2026-12-02 session progress (this host)
 

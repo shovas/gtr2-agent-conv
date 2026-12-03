@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-03 - Capable-host runtime harness components verified
+
+Documented gog2portable runtime patterns in `knowledge/topics/gog2portable-runtime-reference.md` and updated runtime harness status. Verified on this host: NVIDIA GTX 1060/Vulkan 1.4.312, Xvfb, `umu-launcher 1.4.0`, `UMU-Proton-11.0-2e-x86_64`, and SteamRT4; smoke test (`umu-run` + UMU-Proton + steamrt4 + Xvfb `:79`, `cmd.exe /c ver`) returned `Microsoft Windows 10.0.19045`. GTR2 in-game/CUBERealtime acceptance remains unproven.
+
 ## 2026-12-03 - Sim inventory dry-run matrix started
 
 Added `docs/sim-inventory.md` with verified 2026-12-03 dry-run observations for GTLSteam, Automobilista, GTR1Vanilla, BMWM3Challenge, StockCarExtreme, RaceRoomTheGame, and F1C. Updated `docs/full-conversion-plan.md` to mark RF1/GTL inventory started.
