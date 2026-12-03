@@ -2862,7 +2862,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         return args.func(args)
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         print(f"media_tool: {exc}", file=sys.stderr)
         return 2
 

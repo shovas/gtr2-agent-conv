@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-02 - media_tool/simbin_text_tool clear errors on invalid input
+
+`media_tool.py` and `simbin_text_tool.py` now report invalid/bad input content (ValueError) as clear stderr errors and exit 2 instead of tracebacks. Regression test added for media_tool.
+
 ## 2026-12-02 - validate_materials clear error on invalid input
 
 `validate_materials.py` now reports invalid/bad GMT input (ValueError) as a clear stderr error and exits 2 instead of a traceback. Regression test added.

@@ -1959,6 +1959,20 @@ class MediaToolTest(unittest.TestCase):
         self.assertIn("No such file or directory", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_cli_invalid_input_returns_clear_error(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.dds"
+            bad.write_bytes(b"garbage")
+            out = Path(td) / "out.dds"
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "media_tool.py"), "dds-roundtrip",
+                 str(bad), str(out)],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("media_tool:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
     def test_hdr_dat_decode_to_wav(self):
         """A real pair decodes to a valid PCM WAV via ffmpeg."""
         import shutil
