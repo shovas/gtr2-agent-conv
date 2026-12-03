@@ -100,11 +100,19 @@ gog2portable runs Windows games on this same host (NVIDIA GTX 1060 6GB, driver 5
 - `WINEDLLOVERRIDES` for diagnostics can cause missing-runtime failures; separate diagnostic override from real launch policy.
 - Don't claim in-game acceptance without mapped window/frame/log evidence on capable host.
 
+## 2026-12-03 GTR2 harness verification (this host)
+
+- **UMU smoke:** `umu-run` 1.4.0 + `UMU-Proton-11.0-2e-x86_64` + steamrt4 + Xvfb `:79` ran `C:\windows\system32\cmd.exe /c ver` -> `Microsoft Windows 10.0.19045` (success). Expected non-fatal warnings: amdxcffx64.dll copy, dbus-launch, game-drive path.
+- **GTR2.exe (PE32, 32-bit) under Proton/DXVK:** launched via UMU-Proton in existing scratch sandbox; no GTR2 window after 45s. Only `xalia_dxgi.log` produced; xalia saw NVIDIA GTX 1060 via DXVK but GTR2 produced no DXVK log/window. Likely 32-bit Vulkan ICD/loader gap (host has only x86_64 Vulkan ICDs; no 32-bit NVIDIA ICD/libs found).
+- **GTR2.exe under Proton + `PROTON_USE_WINED3D=1`:** also no window after 45s (needs further debug; WINEDEBUG suppressed).
+- **GTR2.exe baseline under plain Wine 11.21 (`~/wine/bin/wine`, `LIBGL_ALWAYS_SOFTWARE=1`, Xvfb `:79`):** window appeared - `xwininfo`: `"GTR2"` 1280x1024+0+0, IsViewable, TrueColor depth 24. Confirms sandbox/display functional.
+- **32-bit DXVK blocker:** to use DXVK/GPU for GTR2, host needs matching 32-bit NVIDIA Vulkan ICD/libs in pressure-vessel capture (see gog2portable x86 NVIDIA 580.196.07 extraction workaround). No NVIDIA .run archive or 32-bit libs found in searchable locations.
+
 ## Suggested next actions for our project
 
-1. Verify/install UMU Launcher 1.4.0 (Python 3.11 zipapp) in scratch; or use existing working invocation if found.
-2. Smoke test: `cmd.exe /c ver` through UMU+GE-Proton11-15/UMU-Proton with Xvfb and explicit env; capture exit/output.
-3. Create isolated GTR2 sandbox via `runtime_sandbox.py`; apply known `VIDEOMODE=0` config patch.
-4. Run GTR2.exe with DXVK/Proton on NVIDIA, capture logs (`PROTON_LOG`, `DXVK_LOG_PATH`), xwininfo, screenshot/frame sample. Distinguish env failure vs app failure.
-5. If 32-bit DXVK issues appear, inspect pressure-vessel/ICD/lib capture before blaming game.
+1. ~~Verify/install UMU Launcher 1.4.0~~ **Done** (2026-12-03, `~/.local/bin/umu-run`).
+2. ~~Smoke test cmd.exe through UMU-Proton~~ **Done** (2026-12-03).
+3. **GTR2 GPU path:** obtain/install matching 32-bit NVIDIA 580.196.07 Vulkan user-space libs/ICD for pressure-vessel (or install distro i686 NVIDIA libs matching driver) and retry GTR2.exe with DXVK; capture DXVK device log + mapped window/screenshot.
+4. **Debug Proton/WineD3D GTR2 no-window:** rerun with `WINEDEBUG=+err,+warn` (bounded) to identify why Proton wined3d path produced no window; compare with plain Wine 11.21 working baseline.
+5. **Runtime acceptance smoke:** once GTR2 window renders reliably on GPU path, run `docs/runtime-acceptance-harness.md` smoke protocol (menu, track load, car load, short session) with evidence capture.
 6. Document evidence in `docs/runtime-validation.md`; do not claim acceptance without clear in-game/menu/track evidence.

@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-03 - GTR2 runtime baseline and 32-bit DXVK blocker documented
+
+Verified GTR2.exe baseline on host: plain Wine 11.21 + Xvfb `:79` + `LIBGL_ALWAYS_SOFTWARE=1` produced viewable `GTR2` window (1280x1024, IsViewable, depth 24). UMU-Proton+DXVK and UMU-Proton+WINED3D attempts produced no GTR2 window; GTR2.exe is PE32 and host lacks 32-bit NVIDIA Vulkan ICD/libs, blocking DXVK GPU path. Documented in `knowledge/topics/gog2portable-runtime-reference.md` and `docs/runtime-acceptance-harness.md`. No in-game acceptance claim.
+
 ## 2026-12-03 - Capable-host runtime harness components verified
 
 Documented gog2portable runtime patterns in `knowledge/topics/gog2portable-runtime-reference.md` and updated runtime harness status. Verified on this host: NVIDIA GTX 1060/Vulkan 1.4.312, Xvfb, `umu-launcher 1.4.0`, `UMU-Proton-11.0-2e-x86_64`, and SteamRT4; smoke test (`umu-run` + UMU-Proton + steamrt4 + Xvfb `:79`, `cmd.exe /c ver`) returned `Microsoft Windows 10.0.19045`. GTR2 in-game/CUBERealtime acceptance remains unproven.
