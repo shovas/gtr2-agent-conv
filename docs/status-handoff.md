@@ -4,7 +4,7 @@ Snapshot for clean-context resumption. Authoritative verified state: `knowledge/
 
 ## Repository state
 
-- Branch `master` at `afbbfd5` (43 commits ahead of `origin/master`, **not pushed**; push only on explicit prompt). `pre_push_check.py` PASS on recent commits.
+- Branch `master` at `2c040ea` (44 commits ahead of `origin/master`, **not pushed**; push only on explicit prompt). `pre_push_check.py` PASS on recent commits.
 - Tests green on the nested-layout host: quick **222 tests, 0 failures, 0 errors, 3 skipped** (360.1 s, over 60 s budget under host load); normal **376 tests, 0 failures, 0 errors, 5 skipped** (600.7 s vs 300 s target — competing host CPU load). An earlier normal run exposed two glob-order-sensitive test failures (`test_gtl_to_gtr2`, `test_race07`), fixed and re-verified.
 - TMPDIR cleanup completed earlier (2026-12-01): 933 old items staged to `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` (no deletions; user to review/delete). Keep artifacts extracted to `../tmpdir-cleanup-keeps-20261201/` (parent of project).
 
@@ -58,6 +58,10 @@ new evidence: HAT v2 wiring (opt-in `--generate-hat`), physics fleet comparison
 (33/33), full-corpus unresolved-ref classification, parallel `batch_convert.py`
 (`--jobs`), metamorphic HAT regressions and per-run `run_deltas`.
 
+
+## Plan (2026-12-03)
+
+- Recorded `docs/full-conversion-plan.md`: full conversion tooling task list per sim -> GTR2, evidence-first DoD, recommended order (runtime harness+DoD -> RF1+GTL -> Race07 -> GSC -> GTR1/BMW M3/offshoots). Current executable step: define offline DoD/runtime-harness checklist and capable-host validation protocol (runtime execution blocked in this env).
 
 ## 2026-12-02 session progress (this host)
 

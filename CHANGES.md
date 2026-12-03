@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-03 - Full conversion plan recorded
+
+Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing full conversion tooling per ISIMotor-lineage sim to GTR2, with cross-cutting DoD/runtime-harness prerequisites, recommended execution order, and per-sim checklists. No runtime acceptance claims added.
+
 ## 2026-12-02 - rf1/gtl_to_gtr2 clear errors on invalid input
 
 `rf1_to_gtr2.py` and `gtl_to_gtr2.py` now report invalid/bad archive input (ValueError) as clear stderr errors and exit 2 instead of tracebacks. Regression tests added.
