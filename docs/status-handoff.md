@@ -4,7 +4,7 @@ Snapshot for clean-context resumption. Authoritative verified state: `knowledge/
 
 ## Repository state
 
-- Branch `master` at `1d1cf99` (51 commits ahead of `origin/master`, **not pushed**; push only on explicit prompt). `pre_push_check.py` PASS on recent commits.
+- Branch `master` at `bc0c565` (52 commits ahead of `origin/master`, **not pushed**; push only on explicit prompt). `pre_push_check.py` PASS on recent commits.
 - Tests green on the nested-layout host: quick **222 tests, 0 failures, 0 errors, 3 skipped** (360.1 s, over 60 s budget under host load); normal **376 tests, 0 failures, 0 errors, 5 skipped** (600.7 s vs 300 s target — competing host CPU load). An earlier normal run exposed two glob-order-sensitive test failures (`test_gtl_to_gtr2`, `test_race07`), fixed and re-verified.
 - TMPDIR cleanup completed earlier (2026-12-01): 933 old items staged to `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` (no deletions; user to review/delete). Keep artifacts extracted to `../tmpdir-cleanup-keeps-20261201/` (parent of project).
 
@@ -32,10 +32,7 @@ Snapshot for clean-context resumption. Authoritative verified state: `knowledge/
 
 ## Next verifiable tasks (handoff)
 
-1. **Runtime acceptance** — the only route to the project goal: a native-Windows
-   or Vulkan-capable Wine host with converted geometry. Follow
-   `docs/wine-runtime-guide.md` and `knowledge/topics/external-linux-runtime-notes.md`;
-   no in-game claims from offline validation.
+1. **Runtime acceptance (in progress)** — GTR2 PE32 DXVK GPU smoke verified 2026-12-03 on NVIDIA GTX 1060: UMU-Proton-11.0-2e+steamrt4, extracted NVIDIA 580.196.07 32-bit libs, i686 ICD, `VK_ICD_FILENAMES`, `LD_LIBRARY_PATH=<extract>/32`, `PRESSURE_VESSEL_FILESYSTEMS_RO=/sb4tbusb`. Evidence: `GTR2_d3d9.log` DXVK x86 NVIDIA GTX 1060 800x600 swapchain; GTR2 main window 1280x1024 IsViewable, 927KB screenshot. **Still needed:** track load, car load, short driving session, converted-geometry validation. No in-game acceptance claim.
 2. **Unresolved refs (evidence-blocked)** — 43 missing, 62 ambiguous exact, 14
    ambiguous stem, 0 unique; no safe auto-resolution without new contextual
    evidence. Bounded read-only triage only (`docs/open-issues-research.md`).

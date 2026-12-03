@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-03 - GTR2 DXVK 32-bit GPU smoke verified on NVIDIA
+
+Verified GTR2.exe (PE32) GPU rendering under UMU-Proton-11.0-2e + steamrt4 + DXVK on NVIDIA GTX 1060 (580.196.07). Fix: extract matching NVIDIA 580.196.07 32-bit libs, copy SteamRT4 i386 X11 deps into extract/32, provide i686 Vulkan ICD JSON, set `VK_ICD_FILENAMES`, `LD_LIBRARY_PATH=<extract>/32`, and `PRESSURE_VESSEL_FILESYSTEMS_RO=/sb4tbusb` for sandbox symlinks. Evidence: `GTR2_d3d9.log` shows DXVK x86 on NVIDIA GTX 1060 with 800x600 D3D9 swapchain; `xwininfo` shows `GTR2` main window 1280x1024 IsViewable with 1280x960 render child; 927KB root screenshot captured. Track load/driving session not yet proven; no in-game acceptance claim.
+
 ## 2026-12-03 - GTR2 runtime baseline and 32-bit DXVK blocker documented
 
 Verified GTR2.exe baseline on host: plain Wine 11.21 + Xvfb `:79` + `LIBGL_ALWAYS_SOFTWARE=1` produced viewable `GTR2` window (1280x1024, IsViewable, depth 24). UMU-Proton+DXVK and UMU-Proton+WINED3D attempts produced no GTR2 window; GTR2.exe is PE32 and host lacks 32-bit NVIDIA Vulkan ICD/libs, blocking DXVK GPU path. Documented in `knowledge/topics/gog2portable-runtime-reference.md` and `docs/runtime-acceptance-harness.md`. No in-game acceptance claim.
