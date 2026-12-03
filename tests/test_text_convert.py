@@ -348,6 +348,21 @@ class TextConvertTest(unittest.TestCase):
         self.assertIn("text_convert:", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_cli_hdv_to_hdc_unwritable_target_returns_clear_error(self):
+        import subprocess, tempfile
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "s.hdv"
+            tmpl = Path(td) / "t.hdc"
+            src.write_text("[GENERAL]\nRules=1\n", encoding="latin-1")
+            tmpl.write_text("[GENERAL]\nRules=0\n", encoding="latin-1")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "text_convert.py"),
+                 str(src), "/no/such/out.hdc", "--hdv-to-hdc", str(tmpl)],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("text_convert:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

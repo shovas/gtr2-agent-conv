@@ -571,12 +571,16 @@ def main(argv=None) -> int:
         template = Path(args.phys_to_template)
         if not source.is_file() or not template.is_file():
             ap.error("--phys-to-template requires a source config and a GTR2 template")
-        out = convert_phys_config(source.read_bytes(), template.read_bytes())
-        if out is None:
-            print("conversion failed: no shared keys or unparsable input")
-            return 1
-        target = Path(args.target) if args.target else Path("converted" + template.suffix)
-        target.write_bytes(out)
+        try:
+            out = convert_phys_config(source.read_bytes(), template.read_bytes())
+            if out is None:
+                print("conversion failed: no shared keys or unparsable input")
+                return 1
+            target = Path(args.target) if args.target else Path("converted" + template.suffix)
+            target.write_bytes(out)
+        except OSError as exc:
+            print(f"text_convert: {exc}", file=sys.stderr)
+            return 2
         print(f"wrote {target} ({len(out)} bytes)")
         return 0
     if args.hdv_to_hdc:
@@ -584,12 +588,16 @@ def main(argv=None) -> int:
         template = Path(args.hdv_to_hdc)
         if not source.is_file() or not template.is_file():
             ap.error("--hdv-to-hdc requires an rF1 .hdv file and a GTR2 .hdc template")
-        out = convert_hdv_to_hdc(source.read_bytes(), template.read_bytes())
-        if out is None:
-            print("conversion failed: no shared keys or unparsable input")
-            return 1
-        target = Path(args.target) if args.target else Path("converted.hdc")
-        target.write_bytes(out)
+        try:
+            out = convert_hdv_to_hdc(source.read_bytes(), template.read_bytes())
+            if out is None:
+                print("conversion failed: no shared keys or unparsable input")
+                return 1
+            target = Path(args.target) if args.target else Path("converted.hdc")
+            target.write_bytes(out)
+        except OSError as exc:
+            print(f"text_convert: {exc}", file=sys.stderr)
+            return 2
         print(f"wrote {target} ({len(out)} bytes)")
         return 0
     try:
