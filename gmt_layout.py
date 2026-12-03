@@ -208,19 +208,15 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     try:
         data = Path(args.input).read_bytes()
-    except OSError as exc:
-        print(f"gmt_layout: {exc}", file=sys.stderr)
-        return 2
-    if args.gsc:
-        converted = gsc_member_to_gtr2(data)
-        if converted is None:
-            print("error: member failed geometry validation")
-            return 1
-    else:
-        converted = old_to_new(data)
-    try:
+        if args.gsc:
+            converted = gsc_member_to_gtr2(data)
+            if converted is None:
+                print("error: member failed geometry validation", file=sys.stderr)
+                return 1
+        else:
+            converted = old_to_new(data)
         Path(args.output).write_bytes(converted)
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         print(f"gmt_layout: {exc}", file=sys.stderr)
         return 2
     return 0

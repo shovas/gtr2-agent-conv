@@ -22,6 +22,18 @@ class FxmToolTest(unittest.TestCase):
         self.assertIn("No such file or directory", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_cli_invalid_input_returns_clear_error(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.fxm"
+            bad.write_bytes(b"garbage")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "fxm_tool.py"), "info", str(bad)],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("fxm_tool:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
