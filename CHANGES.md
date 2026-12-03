@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-02 - mas_tool clear error on invalid archive
+
+`mas_tool.py` now reports invalid/unsupported archive content as a clear stderr error and exits 2 instead of a traceback. Regression test added.
+
 ## 2026-12-02 - runtime_sandbox clear substitute format error
 
 `runtime_sandbox.py` now reports malformed `--substitute` values (missing `REL=FILE`) as a clear stderr error and exits 2 instead of an opaque OSError. Regression test added.

@@ -177,6 +177,18 @@ class MasToolTest(unittest.TestCase):
         self.assertIn("No such file or directory", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_cli_invalid_archive_returns_clear_error(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.mas"
+            bad.write_bytes(b"not an exe")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "mas_tool.py"), "list", str(bad)],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("unsupported MAS signature", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
