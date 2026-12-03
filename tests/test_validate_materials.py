@@ -103,6 +103,19 @@ class MaterialValidatorTest(unittest.TestCase):
         self.assertIn("No such file or directory", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_cli_invalid_input_returns_clear_error(self):
+        import subprocess, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.gmt"
+            bad.write_bytes(b"garbage")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "validate_materials.py"), str(bad)],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("validate_materials:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

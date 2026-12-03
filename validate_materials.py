@@ -103,7 +103,7 @@ def main(argv=None) -> int:
                                 for entry, warning in check_archive(f))
             else:
                 warnings.extend((f, w) for w in check_gmt(Path(f).read_bytes(), f))
-        except OSError as exc:
+        except (OSError, ValueError) as exc:
             print(f"validate_materials: {exc}", file=sys.stderr)
             return 2
     if args.json:

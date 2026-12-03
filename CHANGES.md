@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-02 - validate_materials clear error on invalid input
+
+`validate_materials.py` now reports invalid/bad GMT input (ValueError) as a clear stderr error and exits 2 instead of a traceback. Regression test added.
+
 ## 2026-12-02 - jca_crypt clear error on invalid input
 
 `jca_crypt.py` now reports invalid/bad input content (ValueError) as a clear stderr error and exits 2 instead of a traceback. Regression test added.
