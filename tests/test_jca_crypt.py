@@ -73,6 +73,19 @@ class JcaCryptTest(unittest.TestCase):
         self.assertIn("No such file or directory", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_cli_invalid_input_returns_clear_error(self):
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.jca"
+            bad.write_bytes(b"garbage")
+            out = Path(td) / "out.gmt"
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "jca_crypt.py"), "decrypt",
+                 str(bad), str(out)],
+                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("jca_crypt:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

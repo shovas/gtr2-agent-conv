@@ -184,7 +184,7 @@ def _main() -> int:
     try:
         out = decrypt_bytes(src, custom) if args.cmd == "decrypt" else encrypt_bytes(src, args.version, custom)
         Path(args.output).write_bytes(out)
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         print(f"jca_crypt: {exc}", file=sys.stderr)
         return 2
     return 0

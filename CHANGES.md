@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-02 - jca_crypt clear error on invalid input
+
+`jca_crypt.py` now reports invalid/bad input content (ValueError) as a clear stderr error and exits 2 instead of a traceback. Regression test added.
+
 ## 2026-12-02 - gmt_tool/simbin_events_tool clear errors on invalid input
 
 `gmt_tool.py` and `simbin_events_tool.py` now report invalid/bad input content (ValueError) as clear stderr errors and exit 2 instead of tracebacks. Regression tests added.
