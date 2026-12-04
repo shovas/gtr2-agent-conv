@@ -1,0 +1,73 @@
+# GTR2 runtime sandbox setup (from read-only reference)
+
+How to set up a runnable GTR2 sandbox for Wine/Proton/DXVK testing without modifying the reference install.
+
+## Source and rule
+- Reference source: `../isimotor/GTR2Steam/` (read-only). **Never assemble game folders from reference via symlinks.** Check disk space, then copy the whole source folder into scratch.
+- Scratch location: `$HOME/tmp/opencode/` (preferred).
+
+## Build sandbox
+```bash
+SRC=$HOME/rfactortools2gtr2/isimotor/GTR2Steam
+DST=$HOME/tmp/opencode/gtr2_full_sandbox
+mkdir -p "$DST"
+rsync -a --delete "$SRC/" "$DST/"
+chmod -R u+w "$DST"
+cp -a "$DST/GTR2.exe" "$DST/GTR2.exe.bak"
+```
+
+## Runtime deps (known working on this host)
+- UMU/Proton: `~/.local/bin/umu-run` (1.4.0), `PROTONPATH=$HOME/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64`, `UMU_RUNTIME_UPDATE=0`.
+- Prefix: `WINEPREFIX=$HOME/tmp/opencode/gtr2_gpu_probe/pfx` (reuse existing; do not recreate blindly).
+- Display: Xvfb `:79` (`xdpyinfo -display :79` to confirm).
+- DXVK: copy `d3d9.dll` (DXVK x86) into sandbox; `DXVK_LOG_PATH` to a scratch dir; `DXVK_LOG_LEVEL=info`.
+- Vulkan ICD: `VK_ICD_FILENAMES=$HOME/tmp/opencode/nvidia_icd.i686.json:/usr/share/vulkan/icd.d/nvidia_icd.x86_64.json`.
+- 32-bit NVIDIA libs: `LD_LIBRARY_PATH=$HOME/tmp/opencode/nvidia-580.196.07-extract/32`.
+- `PRESSURE_VESSEL_FILESYSTEMS_RO=/sb4tbusb`.
+- `PROTON_USE_XALIA=0` (avoids Xalia "No displays available" failure).
+
+## Required runtime DLLs (missing from stock GTR2Steam copy)
+Copy from the known-working sandbox (`$HOME/tmp/opencode/gtr2_gpu_probe/sandbox/`) into the new sandbox:
+`d3dx9_24..30,32..43.dll`, `d3dcompiler_43.dll`, `d3dxof.dll`, `mfc42.dll`, `mfc100.dll`, `msvcr80.dll`, `msvcr90.dll`, `msvcp80.dll`, `msvcp90.dll` (and DXVK `d3d9.dll`).
+Without these, Proton may exit silently with no trace/minidump.
+
+## Config/UserData
+- Stock GTR2Steam config may not boot cleanly with this harness; copy known-working `Config.ini` and `UserData/` from `$HOME/tmp/opencode/gtr2_gpu_probe/sandbox/` when needed.
+- Check PLR consistency before unattended runs: `Track File` and `AI Database File` must match the same track (mismatch found: Magny-Cours track + Hockenheim AIW).
+
+## Minimal verified sandbox exe patches (rebuild from `GTR2.exe.bak`)
+Applied in scratch sandbox only (reversible): `0x44ae0a` mbr14 reset, `0x53a21e` div0 guard, `0x548fab` null sound guard, `0x44a2d8` null pos-and-ori early return, `0x5613d9` null telemetry guard, `0x561020` no-op telemetry write. These move crashes forward but are not a valid in-game fix.
+
+## Run (menu)
+```bash
+cat > /tmp/run_gtr2_menu.sh << 'BASH'
+#!/bin/bash
+set -euo pipefail
+export DISPLAY=:79
+export PROTONPATH=$HOME/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64
+export UMU_RUNTIME_UPDATE=0
+export WINEPREFIX=$HOME/tmp/opencode/gtr2_gpu_probe/pfx
+export DXVK_LOG_PATH=$HOME/tmp/opencode/gtr2_debug2_dxvk
+export DXVK_LOG_LEVEL=info
+export DXVK_FRAME_RATE=60
+export VK_ICD_FILENAMES=$HOME/tmp/opencode/nvidia_icd.i686.json:/usr/share/vulkan/icd.d/nvidia_icd.x86_64.json
+export LD_LIBRARY_PATH=$HOME/tmp/opencode/nvidia-580.196.07-extract/32
+export PRESSURE_VESSEL_FILESYSTEMS_RO=/sb4tbusb
+export WINEDEBUG=-all
+export WINEDLLOVERRIDES='d3d9=n;d3dx9_31=n;d3dx9_41=n;d3dx9_42=n;d3dx9_43=n;mfc42=n,b;mscoree=b;mshtml=d'
+export PROTON_LOG=0 PROTON_LOG_DIR=$HOME/tmp/opencode PROTON_USE_XALIA=0
+rm -rf "$DXVK_LOG_PATH"; mkdir -p "$DXVK_LOG_PATH"
+cd $HOME/tmp/opencode/gtr2_full_sandbox
+exec timeout 900 $HOME/.local/bin/umu-run ./GTR2.exe +trace=1000
+BASH
+chmod +x /tmp/run_gtr2_menu.sh
+```
+
+## Evidence of "up and running" (menu)
+- Process alive.
+- `xwininfo` shows `"GTR2" 1280x1024`.
+- `GTR2_d3d9.log` grows beyond init-only.
+- `UserData/Log/trace.txt` reaches `Game::Setup()` / `Options::Setup()`.
+
+## Known blocker (unattended race)
+`+skipoptions` with current PLR crashes `0xc0000005 @ 0x454c1d/0x44fe84` with uninitialized `g_hdvVehicle` (`PlayerFile::Restart()`). A valid car+track race must be selected/saved first (menu navigation or known-good PLR).
