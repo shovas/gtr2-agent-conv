@@ -17,3 +17,10 @@
 
 ## Rules
 Isolated scratch sandbox; read-only GTR2 source; Xvfb; `WINEDEBUG=-all` normal; bounded timeouts; `wineserver -k` between tests; no `csmt=0`; no game data in repo; no git push.
+
+## 2026-12-03 status (active)
+
+- **Env:** UMU-Proton-11.0-2e-x86_64 + steamrt4, DXVK v3.2 x32 `d3d9.dll` (native), NVIDIA 580.196.07 32-bit libs, i686 Vulkan ICD, `PV_FS_RO=/sb4tbusb`, Xvfb `:79`, `WINEDLLOVERRIDES=d3d9=n;mscoree=b;mshtml=d`.
+- **Progress:** `+skipoptions` path restored (VA `0x4f33c8` jne `0x4f34a0`; `DAT_002ea58c` default 1 => Options_Setup returns 0, Game::Setup proceeds). Trace reaches full race loading: Game/Init/Restart, SafetyCar+Lister CAS, VidMan/Render/OnScreen/CamMan restart, hangs/spins at `PlayerFile::Restart` (98% CPU, EIP progressing, DXVK log init-only 14707 B, no new minidump).
+- **Sandbox diagnostic patches (not root cause):** Sector penalty skip `0x56acd9`, `M_PenaltyEntry_GetPenaltyDriverIndex` ret0 `0x432070`, CameraMan null-null guard `0x410e8a`, Animation2 null-this `ret 4` at `0x576510`/`0x576550`. Original `GTR2.exe.bak` kept.
+- **Blocker:** no track render/load, no car-in-world, no driving session. Need to get past `PlayerFile::Restart` hang and confirm DXVK log growth/rendering.

@@ -23,11 +23,12 @@ Snapshot for clean-context resumption. Authoritative verified state: `knowledge/
 
 ## In progress at pause
 
-- None. Automobilista rf1 whole-game refresh (`$HOME/tmp/opencode/ams_whole_refresh_20261201`) completed after pause: **1 item, 1 converted, 0 invalid, 0 errors, 0 unresolved/split-artifact refs, 2010.8s**.
+- **2026-12-03 GTR2 GPU in-game acceptance (active)**. Scratch sandbox `$HOME/tmp/opencode/gtr2_gpu_probe/sandbox` (UMU-Proton-11.0-2e, DXVK v3.2 x32 d3d9.dll native, NVIDIA 580.196.07 32-bit ICD, Xvfb :79, `+trace=1000 +skipoptions`). Restored `+skipoptions` path in `F_Options_Setup_UIGameLoop` (VA `0x4f33c8` jne `0x4f34a0`): with `DAT_002ea58c==1` default, returns 0 so `M_Game_Setup` proceeds to full race load. Run reached Game/Init/Restart through SafetyCar+Lister CAS load and is currently spinning (98% CPU, EIP progressing) at `PlayerFile::Restart` with DXVK log still init-only (14707 B), no new minidump, no crash. **No in-game acceptance yet** (no track load/render, no car-in-world, no driving session).
 
 ## Blocked / struggling
 
-- **Host/GPU/runtime/symbols**: in-game/runtime acceptance not validated. HAT selector runtime 104-byte entry contents remain static BSS/init-evidence only. Replay `small_b` and RaceGMT column 4 producer-consumer traces unresolved.
+- **GTR2 in-game acceptance**: DXVK32 smoke/render init verified, but no track load/car load/driving-session evidence. Current run reaches `PlayerFile::Restart` after full subsystem Init/Restart but hangs/spins there (busy CPU, trace/DXVK not progressing past init). Earlier sandbox-only diagnostic patches (Sector penalty skip `0x56acd9`, `M_PenaltyEntry_GetPenaltyDriverIndex` safe return `0x432070`, CameraMan null-null guard `0x410e8a`, Animation2 null-this guards `0x576510`/`0x576550`) unblocked crashes but are not root-cause fixes; source/read-only refs untouched. Old stale GTR2 processes can leave crash windows - check PID/minidump mtime.
+- **Host/GPU/runtime/symbols**: HAT selector runtime 104-byte entry contents remain static BSS/init-evidence only. Replay `small_b` and RaceGMT column 4 producer-consumer traces unresolved.
 - **Evidence-blocked**: safe unresolved-ref auto-resolution (43 missing, 62 ambiguous exact, 14 ambiguous stem, 0 unique). GSC shader remaps blocked without stage-slice/semantic compatibility evidence. HAT lateral coverage needs off-line terrain data; generated HATs structurally clean but not in-game accepted.
 
 ## Next verifiable tasks (handoff)

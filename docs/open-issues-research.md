@@ -4237,3 +4237,10 @@ large and unstable because U/perp are collinear with x/y. Adding per-group
 intercepts (5 groups) made the max error worse (0.575). No decoder follows;
 this closes the "add more decoded coordinates to the linear fit" variant of
 the already-rejected proxy family. No code change.
+
+
+## 2026-12-03 Nice level default (todo)
+
+Investigate what is setting process nice level to 19 in tooling runs. Default
+should be 10 when nice is not specified as a CLI arg; tooling should
+automatically set nice level 10 for itself. No code change yet.
