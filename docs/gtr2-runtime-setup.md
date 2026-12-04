@@ -105,3 +105,18 @@ root cause not yet fixed.
 - Skipoptions diagnostic (one variable): unpatched exe crashes 0xc0000094 @
   0x53a224 (div0, expected). Patched exe crashes 0xc0000005 @ 0x44fe84
   reading [esi+0x18a8]+0x70 with null subobject (g_hdvVehicle not initialized).
+
+## Coordinate mapping (critical: 800x600 game in 1280x1024 window)
+- DXVK log confirms game swapchain is **800x600** (`VIDEOMODE=1` in Config.ini).
+- Xvfb/GTR2 window is 1280x1024 (xwininfo). The 800x600 image is letterboxed
+  into 1280x960 centered in 1280x1024 => **scale 1.6, y offset +32 px** (32px
+  bars top/bottom). Do **not** map as 1280x720 or as 800x600 stretched to 1280x1024.
+- Mapping: `window_x = canvas_x * 1.6`, `window_y = canvas_y * 1.6 + 32`.
+- Verified: MAIN MENU `APP_BUTTON_GAMEMODESELECT_GRANDPRIX` canvas (50,375) size
+  (340,30), center (220,390) => window (352,656). XTest click at (352,656) opened
+  SUMMARY_GRANDPRIX (screenshot evidence `/tmp/step1_rw.png`, `/tmp/rw_again.png`).
+- SUMMARY_GRANDPRIX CONTINUE (`APP_BUTTON_CIRCUITSELECT`) canvas (651,490) size
+  (166,51), center (734,515.5) => window (1174,857). Click registered area but did
+  not advance (screen changed during y-scan then garbled); likely needs correct
+  page-state or different button timing. Further in-game CONTINUE/DRIVE activation
+  remains blocked.
