@@ -91,3 +91,17 @@ selection needs row-highlight detection (pixel/color band diff) or a known-good 
 that makes `+skipoptions` load a valid race. Unattended `+skipoptions` currently
 crashes after `PlayerFile::Restart()` with uninitialized `g_hdvVehicle` (`0xc0000005`);
 root cause not yet fixed.
+
+## Menu navigation notes (tested)
+- XTest mouse click also works: moving to screen coords and sending button 1
+  clicked "RACE WEEKEND" on the main menu (OCR bbox from tesseract TSV gave
+  ~x=270,y=655 on 1280x1024 root screenshot). Screenshot evidence:
+  `/tmp/click.png` shows Race Weekend setup screen (FREE PRACTICE / start grid).
+- SUMMARY_GRANDPRIX CONTINUE button is `APP_BUTTON_CIRCUITSELECT` at canvas
+  (651,490) in `UIData/gtr2ui.mnu` (800x600 canvas). Correct mapping to the
+  actual 1280x1024 window needs confirmation (tried scaled coords; did not
+  trigger). Use tesseract TSV / reference baselines from
+  `$AGENTSHARE/gtr2-agent-tools/scripts/gtr2_ui/baselines/` for calibration.
+- Skipoptions diagnostic (one variable): unpatched exe crashes 0xc0000094 @
+  0x53a224 (div0, expected). Patched exe crashes 0xc0000005 @ 0x44fe84
+  reading [esi+0x18a8]+0x70 with null subobject (g_hdvVehicle not initialized).
