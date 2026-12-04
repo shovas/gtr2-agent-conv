@@ -134,3 +134,23 @@ root cause not yet fixed.
   - Shared layer `APP_BUTTON_PAGEFADE` BACK worked.
 - `APP_BUTTON_CIRCUITSELECT` CONTINUE (canvas 651,490 166x51, `Do_Page=MONITORPAGE`) did **not** transition on SUMMARY_PRACTICE after isolated XTest clicks (top/center), Return, or XSendEvent; trace stayed at menu setup (163 lines). Not a mapping/input-delivery issue; likely gizmo-specific state/hit-test requirement under this runtime.
 - Skipoptions is not a viable workaround without init fix: reaches SAFETYCAR/Restart/PlayerFile::Restart, then crashes on uninitialized player/vehicle object graph (bad `this` @ 0x585c16) after null-subobject guards.
+
+
+## Linux/X11 menu nav tool (agentshare pattern port)
+
+`gtr2_x11_nav.py` (repo root) ports the agentshare `gtr2-nav.py` click pattern to X11/XTest:
+focus window, park cursor, move to mapped canvas coord, hover, press, release (no post-park).
+Mapping: `client = canvas * (client_w/800, client_h/600)`, root via `XTranslateCoordinates`.
+
+Proven working (Xvfb `:79`, UMU-Proton GTR2, 1280x960 client at 0,32): MAIN MENU -> RACE WEEKEND,
+OPEN PRACTICE, CAR/CIRCUIT tabs, BACK. Evidence: `/tmp/ready_for_manual.png` shows SUMMARY_GRANDPRIX
+after XTest click on RACE WEEKEND (canvas 220,390 -> root 352,656).
+
+`APP_BUTTON_CIRCUITSELECT` CONTINUE (canvas 734,515.5 -> root 1174,856) still does not activate via
+XTest, XSendEvent (parent/child), or a Windows `SendInput` helper launched as a separate umu-run
+process (separate pressure-vessel container => different Wine desktop session; `FindWindowW("GTR2")`
+returned 0). A Windows-side clicker must run inside the same running Proton/Wine session.
+Manual VNC click on `:79` remains the unblock for CONTINUE->MONITOR/DRIVE acceptance evidence.
+
+Local helper shims installed in `$HOME/tmp/opencode/tools/` (xdotool shim, embeddable Win32 Python
+for same-session experiments). Not committed (scratch).
