@@ -125,3 +125,12 @@ root cause not yet fixed.
 - With +skipoptions, patched exe crashes at 0x44fe84 (`mov edi,[esi+0x18a8]; fld [edi+0x70]`) with esi=0x9465a0 (g_hdvVehicle) and +0x18a8 null.
 - Minimal reversible guard at 0x44fe7e (jmp to cave: test edi; jz 0x44fef5; else continue) let run proceed much further: trace reached DynMan/Slot/VehGraphics Init (SAFETYCAR.CAS), full Restart chain, `PlayerFile::Restart()`, then crashed at 0x452437 (`cmp byte [eax+0x3cd4],0` with eax=[esi+0x24b0] null). Evidence: minidump `GTR2_1.1000-20261204-154118-280-284.dmp`.
 - A second guard at 0x452431 (jz 0x45484c) caused early crash/no trace; reverted to one-guard exe. Needs careful target verification (possible wrong fallthrough path).
+
+## Menu navigation findings (2026-12-04, :79 Xvfb + UMU-Proton/DXVK)
+- Mapping confirmed: 800x600 render letterboxed in 1280x1024 window => `window = canvas*1.6 + (0,32)`.
+- XTest (focus+motion+button) works for normal page gizmos and layer gizmos on SUMMARY pages:
+  - MAIN MENU `APP_BUTTON_GAMEMODESELECT_PRACTICE` / `GRANDPRIX` worked.
+  - SUMMARY_PRACTICE `GENERIC_BUTTON_NORMAL` CAR tab (`Do_Page=CLASS_SELECT`) worked.
+  - Shared layer `APP_BUTTON_PAGEFADE` BACK worked.
+- `APP_BUTTON_CIRCUITSELECT` CONTINUE (canvas 651,490 166x51, `Do_Page=MONITORPAGE`) did **not** transition on SUMMARY_PRACTICE after isolated XTest clicks (top/center), Return, or XSendEvent; trace stayed at menu setup (163 lines). Not a mapping/input-delivery issue; likely gizmo-specific state/hit-test requirement under this runtime.
+- Skipoptions is not a viable workaround without init fix: reaches SAFETYCAR/Restart/PlayerFile::Restart, then crashes on uninitialized player/vehicle object graph (bad `this` @ 0x585c16) after null-subobject guards.
