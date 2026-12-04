@@ -70,6 +70,17 @@ repo. Quick per-folder lookup: `docs/corpus-reference.md`.
 - `../quickbms_scripts/`, `../aluigi-mirror-*/` GPLv2: spec cross-check only;
   prefer native Python.
 
+## $AGENTSHARE (read-only external reference material)
+
+Inventory and per-item notes: `topics/agentshare-inventory.md` (verified 2026-12-04).
+
+- `ccgep_sample_scripts/`: CCGEP Windows+Linux launch/start/stop samples (inspiration; X11 Debian/pulseaudio per readme). No licence observed.
+- `gtr2-agent-conv/`: snapshot/clone of this project (not authoritative).
+- `gtr2-agent-tools/`: separate GTR2 runtime/nav/analog-driving agent tools repo; **CC BY-NC 4.0** (`LICENSE.md`) — reference only.
+- `gtr2-memory-operations-tool-wpf/`: SHO GTR2 memory operations tool (C# WPF, .NET 10, Cheat Engine table); check its `LICENSE.md` before reuse.
+- `simwiki-files/`: local simwiki/modding docs/assets (GTR2/ISI/RFE/SHO packs etc.); mixed third-party licences, reference only.
+- `gog2portable/`, `gtr2.1/`: already documented in dedicated topics.
+
 ## `../rfactortools` notes
 
 - Tests: `tests/test_*.py` (unittest). `SConstruct`: `scons` runs flake8,

@@ -30,6 +30,9 @@ sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
   under `../isimotor/` (`../isimotor/GTR2Steam`); `corpus_paths.CORPUS_ROOT`
   resolves both for tests and stock-template lookups. Never symlink or copy
   game data to bridge layouts.
+- Scratch runtime sandboxes: **never assemble from reference folders via
+  symlinks**; check disk space, then copy the whole source folder into scratch
+  (TMPDIR/named scratch), keep read-only sources untouched.
 - Quick per-folder index: `docs/corpus-reference.md`.
 - Per-folder facts, counts, licensing and reuse caveats: `knowledge/SOURCES.md`.
 - Read `../rfactortools/` before implementing conversions (reference API);

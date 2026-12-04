@@ -95,6 +95,9 @@ dedicated-server session; no converted track geometry has been loaded.*
   HAT non-index leaf fields remain unresolved; rejected hypotheses with
   decisive evidence are in `docs/negative-results-index.md`.
 
+## External reference inventory
+- `$AGENTSHARE` inventoried (2026-12-04): `ccgep_sample_scripts` (CCGEP launch/start/stop, linux+windows), `gtr2-agent-tools` (Windows GTR2 runtime/nav tools, CC BY-NC 4.0, own knowledge base), `gtr2-memory-operations-tool-wpf` (SHO memory tool/Cheat Engine table), `simwiki-files` (GTR2/ISI/RFE/SHO reference docs), plus `gog2portable`/`gtr2.1` already documented. See `topics/agentshare-inventory.md`.
+
 ## Evidence policy
 
 Distinguish offline validation, semantic validity, partial runtime acceptance,
