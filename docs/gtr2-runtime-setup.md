@@ -71,3 +71,23 @@ chmod +x /tmp/run_gtr2_menu.sh
 
 ## Known blocker (unattended race)
 `+skipoptions` with current PLR crashes `0xc0000005 @ 0x454c1d/0x44fe84` with uninitialized `g_hdvVehicle` (`PlayerFile::Restart()`). A valid car+track race must be selected/saved first (menu navigation or known-good PLR).
+
+## Autonomous menu navigation (X11/Xvfb, no xdotool)
+
+Proven mechanism on Xvfb `:79`:
+- Find `GTR2` window via X11 `XQueryTree` + `XFetchName`.
+- `XRaiseWindow` + `XSetInputFocus(window, RevertToPointerRoot, CurrentTime)`.
+- Send keys with `XTestFakeKeyEvent` (press + release + `XFlush`).
+- Capture evidence with `import -display :79 -window root shot.png` and OCR with `tesseract`.
+
+Helper: `/tmp/gtr2_menu_nav.py` (scratch) supports `focus|key|shot|text`.
+
+Evidence: sending `Down` after focus changed the screenshot hash (proved key delivery).
+
+Planned/executed path: Main Menu -> Single Player -> Race Weekend -> Start Race.
+Observed: entering Single Player submenu works (OPEN PRACTICE / RACE WEEKEND visible).
+Current limitation: selected-row detection is unreliable with OCR alone; submenu item
+selection needs row-highlight detection (pixel/color band diff) or a known-good PLR
+that makes `+skipoptions` load a valid race. Unattended `+skipoptions` currently
+crashes after `PlayerFile::Restart()` with uninitialized `g_hdvVehicle` (`0xc0000005`);
+root cause not yet fixed.
