@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-05 - GTR2 sandbox drives a full lap and pits in (bonus complete)
+
+New `gtr2_drive_linux.py` drives the sandbox car end-to-end under Wine/Xvfb: garage exit (AIW pit geometry), pit lane, merge, a complete lap (telemetry lap increment), and with `--bonus` a pit-in to the box (pit-stop clipboard/crew) returning to the garage menu. Key enabler: mouse steering (positional warp) and mouse-button throttle are reliable under Wine, while keyboard analog holds flicker — see `docs/gtr2-runtime-setup.md`.
+
 ## 2026-12-05 - GTR2 sandbox drives out of the garage box (short session verified)
 
 Telemetry-verified driving in the DXVK/Proton sandbox: with `Shift Mode="0"`/`Auto Clutch="0"` and pulsed-key input (20 Hz pulses; steady XTest holds do not sustain analog channels under Wine DI), the car shifted neutral→1st and crept 13.4 m out of the box to the pit apron at 5.73 m/s (twice reproduced; screenshots + `$rFactorShared$` telemetry logs preserved). Steering, sustained throttle, and stall restart (W/S) remain open. See `docs/gtr2-runtime-setup.md`.

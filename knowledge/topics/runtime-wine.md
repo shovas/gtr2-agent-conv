@@ -50,4 +50,13 @@ but GTR2 still fails on DLL imports; see `docs/wine-runtime-guide.md`.
   channels (pulses do, partially: clutch→1.0, throttle→~0.2, steering→~0);
   W/S engine restart did not register. See setup doc evidence table.
 
+- **2026-12-05 (later): full lap + pit-in bonus driven.** `gtr2_drive_linux.py`:
+  mouse steering (positional warp, linear to ±1.0) + mouse left-button throttle
+  (steady hold = full pedal) are reliable under Wine/Xvfb; keyboard analog
+  (steer/throttle steady holds) flickers ~0.1, pulses give partial pedal
+  (clutch reaches 1.0), single-press shifts reliable with
+  `Shift Mode="0"`/`Auto Clutch="0"`. Verified: garage exit -> pit lane ->
+  merge -> complete lap (~277 s, telemetry lap increment) -> pit-in to box
+  (pit clipboard/crew) -> Return to Garage. See `docs/gtr2-runtime-setup.md`.
+
 Sources: `runtime_sandbox.py`, `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`, `docs/runtime-acceptance-plan.md`.

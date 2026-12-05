@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-05 17:20:00 -0500
+- Driving objective met: `gtr2_drive_linux.py` (new repo tool) completes garage exit -> pit lane -> merge -> lap (~277 s, lap increment) -> pit-in bonus (box stop, pit clipboard/crew, Return to Garage). Mouse steering (positional warp) + mouse-button throttle proved reliable under Wine/Xvfb; keyboard analog holds flicker (~0.1) while pulses give partial pedals and single-press shifts work with `Shift Mode="0"`/`Auto Clutch="0"`. Telemetry via `$rFactorShared$` through `/proc/<pid>/mem`. Updated setup doc, handoff, SUMMARY, CHANGES, runtime-wine topic.
+
 ## 2026-12-05 12:10:00 -0500
 - Verified short driving session in the GTR2 DXVK sandbox: `Shift Mode="0"`/`Auto Clutch="0"` required for manual shifting; pulsed-key delivery (20 Hz) sustains clutch (→1.0) and weak throttle (~0.2) where steady XTest holds flicker to zero; single-edge shift presses engage gears (pulse trains overshoot). Telemetry read live from the `$rFactorShared$` memfd mapping via `/proc/<pid>/mem` (gear@240, rpm@244): neutral→1st, 0→5.73 m/s, 13.4 m garage exit to pit apron, ×2. W/S stall restart and pulsed steering did not register. Updated setup doc evidence/input notes, handoff, SUMMARY, CHANGES.
 

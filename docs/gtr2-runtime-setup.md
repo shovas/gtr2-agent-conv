@@ -380,4 +380,37 @@ about which gear to use. Ignore them for input automation.
 | Menu + GTR2Config operation | ✅ | Screenshots, `GTR2_d3d9.log`, Config.ini diffs |
 | Track + car load (monitor) | ✅ | Trace Restart chain to `PlayerFile::Restart`, monitor screenshots (Anderstorp GP 2003, Ferrari 360) |
 | Cockpit entry via DRIVE | ✅ | Cockpit screenshots, no new minidump, `vehicledata.spt` growing in-session |
-| Sustained driving (car movement) | ✅ (straight-line garage exit) | Telemetry (`$rFactorShared$` via `/proc/<pid>/mem`): gear 0→1, speed to 5.73 m/s, position −35.05→−21.63 m (13.4 m) out of the box to the pit apron; screenshots `a5_drive_1.png`, `a5_full_*.png`; logs `telem_full.log`/`telem_drive1.log` in the acceptance dir. Caveats: car then stalls at the pit wall (no throttle sustaining/turning yet); steering pulses and W/S engine restart did not register — see input notes below |
+| Sustained driving (car movement) | ✅ full lap + pit-in bonus | `gtr2_drive_linux.py` (repo root): garage exit (mouse-steering preload), pit lane, merge, complete lap (~277 s, telemetry lap increment), pit-in to box (pit clipboard + crew service screenshots), Return to Garage to monitor. Evidence in `$HOME/tmp/opencode/gtr2_acceptance/` (`a5_drive_1.png`, `a12_pitlane.png`, `a18_main.png`, `a19_pitin.png`, `a20_garage_menu.png`, `a23_garage.png`; logs `drive_v3_1.log`, `drive_bonus2.log`) |
+
+### Driving the car in the sandbox (verified 2026-12-05)
+
+Driver: `gtr2_drive_linux.py` (repo root). Prerequisites: cockpit (DRIVE from
+monitor), PLR preset `Basic Controls="1"`, `Shift Mode="0"`, `Auto Clutch="0"`,
+`Mouse Steering="1"`, `Mouse Throttle="1"`, keyboard drive bindings
+(Accelerate UP / Brake DOWN / Steer arrows / Shift Up `G` / Shift Down `J` /
+First Gear `F` / Clutch `Q` / Ignition `W` / Starter `S`). Run:
+`python3 gtr2_drive_linux.py --seconds 1300 [--bonus] --log /tmp/drive_log.csv`
+(add `--stop-after-merge` for a garage-exit-only test). It reads
+`$rFactorShared$` telemetry via `/proc/<pid>/mem`, parses the AIW pit/main
+chains (structure after agentshare `trackmap.py`; box exit via nearest
+pit-stop waypoint like agentshare), and drives pursuit-style with the input
+channels that actually work under Wine/Xvfb:
+
+- **Steering: mouse (positional, reliable).** Pointer x offset from centre
+  640 maps linearly to steer (−0.688 at 440 px). Warp absolute each tick.
+- **Throttle: left mouse button** (`Mouse Throttle=1`): steady hold ramps
+  pedal to 1.0, engine to the 8950 limiter. Duty-pulse at 20 Hz for part throttle.
+- **Brake:** keyboard DOWN pulses (~0.2 effective; right mouse button did not register).
+- **Clutch:** keyboard `Q` pulses at 20 Hz (channel reaches 1.0).
+- **Shifts:** single 150 ms `G`/`J` presses with pulsed clutch, verified on telemetry.
+- Keyboard steering/throttle steady holds are **unreliable** under Wine DI
+  (flicker ~0.1; autorepeat ramp engages only stochastically) — do not depend on them.
+
+Verified flow (Anderstorp GP `3Anderstorp.AIW`, Ferrari 360): spawn neutral →
+steering preload (mouse) → gear 1 → box exit to pit-stop point → merge onto
+pit lane (west) → pit lane at ~7 m/s → pit exit merge → main lap (to ~31 m/s,
+gear 4; lap complete in ~277 s) → optional `--bonus` pit-in at lapdist ~3340
+back into the box (pit clipboard + crew service), ESC → Return to Garage.
+Caveats: `--bonus` pit-in stop uses brake+clutch with a speed-reading stop
+condition; engine stall restart via W/S did not register (Return to Garage
+for a fresh engine); game auto-resets to monitor after a stall timeout.

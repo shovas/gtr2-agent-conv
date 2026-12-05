@@ -44,29 +44,26 @@ Snapshot for clean-context resumption. Canonical setup recipe:
 - **Arrow overlays** (`PIT OUT`, corner icons) are direction indicators only,
   not input prompts.
 
-## Driving: achieved (straight-line garage exit); remaining: steering/restart
+## Driving: complete (garage exit, pit lane, lap, pit-in bonus)
 
-- **Verified drive:** fresh spawn (gear 0 neutral, ~1926 rpm) → pulsed clutch
-  (`Q` 20 Hz) + single Shift-Up (`G`, 150 ms) → gear 1 (telemetry-verified) →
-  clutch release → idle creep accelerates the car out of the box to
-  **5.73 m/s**, position z −35.05 → −21.63 m (13.4 m), stopping/stalling at the
-  pit wall. Reproduced twice. Evidence:
-  `$HOME/tmp/opencode/gtr2_acceptance/` (`a5_drive_1.png`,
-  `a5_full_0/4s/8s/12s.png`, `telem_full.log`, `telem_drive1.log`).
-- **Required PLR preset (sandbox):** `Shift Mode="0"`, `Auto Clutch="0"`,
-  `Basic Controls="1"` (stock 3/1 ignores gear keys). Pulsed shift trains
-  overshoot gears; use single presses + telemetry verification
-  (`$rFactorShared$` mapping via `/proc/<pid>/mem`, gear@240/rpm@244 —
-  re-search the address every session).
-- **Still open:** sustained throttle (pulsed throttle caps ~0.2), steering
-  (pulsed/steady XTest steering registers ~0–0.06 — car goes straight),
-  engine restart after stall (W/S in all variants: no effect; use Return to
-  Garage). Turning onto the pit lane and lapping remain future work; a
-  virtual joystick (uinput is root-only here) or XI2-level injection are the
-  candidate routes.
-- `vehicledata.spt` format still undeciphered (253-byte stride; no plain
-  elapsed column) — shared-memory telemetry above is the feedback used.
-
+- **Verified full lap:** `gtr2_drive_linux.py` (repo root) drives spawn ->
+  mouse-steering preload -> gear 1 -> pit-stop point -> merge -> pit lane ->
+  pit exit -> main lap -> `LAP COMPLETE` (~277 s) -> `--bonus` pit-in to box
+  (pit clipboard/crew screenshots) -> ESC/Return to Garage (monitor).
+  Evidence: `$HOME/tmp/opencode/gtr2_acceptance/` (a5/a12/a18/a19/a20/a23
+  screenshots; `drive_v3_1.log`, `drive_bonus2.log`, `drive_log.csv`).
+- **Reliable input channels under Wine/Xvfb:** mouse steering (positional
+  warp), mouse left-button throttle (steady hold = full), keyboard pulses
+  for brake/clutch, single-press keyboard shifts. Keyboard steady-hold
+  analog (steer/throttle) is flickery (~0.1) — do not depend on it.
+- **PLR preset (sandbox):** `Basic Controls="1"`, `Shift Mode="0"`,
+  `Auto Clutch="0"`, `Mouse Steering="1"`, `Mouse Throttle="1"`, arrows +
+  `G`/`J`/`F`/`Q`/`W`/`S` keyboard bindings. Backup `.bak-*` files sit next
+  to the sandbox PLR; never edit the reference PLR.
+- **Still open:** faster laps (throttle duty shaping on straights), steering
+  is solved via mouse; W/S stall restart still does not register (use
+  Return to Garage); other layouts/cars untested; driver script is
+  Anderstorp-tuned via its AIW argument.
 ## Rules reminders
 
 - No `git push` without a new explicit prompt + `python3 pre_push_check.py`.
