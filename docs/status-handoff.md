@@ -1,99 +1,64 @@
-# Session handoff — 2026-12-02
+# Session handoff — 2026-12-06
 
 Snapshot for clean-context resumption. Authoritative verified state: `knowledge/SUMMARY.md`; history: `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/open-issues-research.md`.
 
 ## Repository state
 
-- Branch `master` at `31c8db9` (54 commits ahead of `origin/master`, **not pushed**; push only on explicit prompt). `pre_push_check.py` PASS on recent commits.
-- Tests green on the nested-layout host: quick **222 tests, 0 failures, 0 errors, 3 skipped** (360.1 s, over 60 s budget under host load); normal **376 tests, 0 failures, 0 errors, 5 skipped** (600.7 s vs 300 s target — competing host CPU load). An earlier normal run exposed two glob-order-sensitive test failures (`test_gtl_to_gtr2`, `test_race07`), fixed and re-verified.
-- TMPDIR cleanup completed earlier (2026-12-01): 933 old items staged to `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` (no deletions; user to review/delete). Keep artifacts extracted to `../tmpdir-cleanup-keeps-20261201/` (parent of project).
+- Branch `master` (local commits ahead of `origin/master`, **not pushed**; push only on explicit prompt). Recent local commits in this session: `89f7148` (wineserver-active note), `f6d3070`/`98bfb10`/`8cd23a8`/`485457d`/`5b4262b`/`b644e94`/`0015260`/`117edc6`/`d532e6d`/`98393e3`/`4c985c8`/`571a6ae`/`d82e140`/`f3fe774`/`df3ddea`/`a48f780`/`6a3147b`/`610f317`/`f1cf282`/`5af87fb`/`b012f41`/`05bac3c`/`2761b57`/`ca59e33` (GTR2 runtime/config/debug docs + nav scripts). Run `git log --oneline origin/master..master` for exact list.
+- Runtime scratch sandbox (disposable): `$HOME/tmp/opencode/gtr2_full_sandbox` (full copy of GTR2Steam, not symlink-assembled). Sandbox restored to original `GTR2.exe` + baseline `Config.ini`; no GTR2 running. `winedbg.exe` temporary copy removed.
 
-## Completed in recent sessions (verified)
+## Completed in this session (verified, evidence-backed)
 
-- **Race07 bounded refresh**: 66-track sampling covering all Race07Complete track dirs (shared/specialfx/markers excluded). Full track-only whole-game refresh (`race07_whole_game.py --kind track --jobs 4 --generate-hat`, TMPDIR): 67 tracks, 0 errors; 176/126 unresolved instances/distinct vs stale 211/158 (-35/-32), 44 split-artifact ignored, 0 new distinct refs, 25 HAT gen/63 skip. Car-only: 33 cars, 0 errors, 0 unresolved. Fresh 126 distinct unresolved refs: 119 genuine_bounded + 7 split_artifact_known, 0 unknown; 119 map to 43 missing + 76 ambiguous (62 exact/14 stem), 0 unique; all 32 gone refs stale split artifacts.
-- **Race07Vanilla**: track-only 24 items, 0 errors, 75/61 unresolved instances/distinct, 31 split-artifact ignored; car-only 5 items, 0 errors, 0 unresolved.
-- **Other family whole-game measurements** (TMPDIR, structural/offline only): GTL 11/0err/0ur; RF1 16/0err/0ur; GSC/GameStockCar 10/0err/0ur; Lexus IS-F 3/0err; SLF2009 6/0err; Volvo 1/0err (matches volvo_whole_proto keep). RRTG2 1/1invalid (Nurburgring IGA missing HATTarget, source also lacks it; GTR2 stock TRKs with no HATTarget=True = 0). SimTopRace2009 and TC2000 initially had errors/invalids; after fixes re-runs are clean (12/0/0 each).
-- **Fixes**: `gmt_layout.old_to_new_semantic` falls back to structural `old_to_new` when semantic submeshes absent but 0x174 table indicates objects (Baires JET.GMT case). Regression tests added. `rf1_whole_game.py`/`gtl_whole_game.py` add post-pass reclassification for cross-track/order-dependent unresolved-MASFile-only invalids; verified TC2000 `--only Potrero --only SantaFe` 2 converted, 0 invalid. Regression tests added.
-- **Discovery notes**: `rf1_whole_game.py` dry-run 0 items for RaceRoomTheGame (nested layout), BMWM3Challenge/GTR1Vanilla/StockCarExtreme (no .scn files). Automobilista dry-run 1 item.
-- **2026-12-02 corpus portability**: `corpus_paths.CORPUS_ROOT` resolves `../X` or `../isimotor/X` for 61 corpus test modules and stock-template lookups in the converters; added skip guards and removed glob-order sensitivity. Quick 207/0 failures/3 skipped, normal 376/0 failures/5 skipped; committed and pushed as `72e4220`.
-- **2026-12-02 RaceRoomTheGame2 measurement** (TMPDIR, `rf1_whole_game.py`): 1 item (track Nurburgring), 20.3 s, 0 errors, 1 invalid — converted `Nurburgring_IGA.trk` lacks `HATTarget=True`; the source `.trk`/`.scn` also lack it and all 34 stock GTR2 TRKs have it. Same known source-template gap as RRTG2 Nurburgring IGA, not a converter regression.
-- **2026-12-02 GTR2Config.exe Wine validation (scratch, no-hardware Xvfb :79, Wine 11.21)**: verified save/OK persists Config.ini diffs with exit 0/no leftover process for VSYNC 1↔0, WindowEDMODE 0↔1, ShaderLevel sel 0-3 (maps 0→0,1→3,2→2,3→1), Resolution/VIDEOMODE sel 0-2, and a multi-setting save; Cancel leaves config unchanged but exits 255 (explained by dialog-loop return `[0x526638]`). Captured WM_COMMAND 0x111 at dialog proc `0x406090` via winedbg --gdb conditional breakpoint. FSAA 1202/Refresh 1203 cnt=0 in this env; AA 1188 static behavior explained (populates/enables 1202 when capable); Surround Gaming 1022 and Video Driver 1012 (cnt=1) save+OK no Config.ini diff. `winegcc` baked-in include-path failure worked around with `-nostdinc`+explicit includes; workaround helpers verified. No GTR2.exe in-game acceptance claimed. See `docs/runtime-validation.md`.
-- **2026-12-02 rf1_whole_game robustness**: `_shared_archives()` returns empty tuple when `GameData/Locations` is missing instead of crashing; regression test added; gtl/race07 missing-input dry-runs confirmed graceful.
-- **2026-12-02 CLI robustness + test fixes**: missing-input/bad-target/corrupt-manifest CLI tracebacks converted to clear stderr/exit 2 with regression tests for `validate_conversion`, `validate_materials`, `simbin_text_tool`, `mas_tool`, `isi_crypt`, `gzip_simbin_tool`, `fxm_tool`, `phs_tool`, `media_tool`, `simbin_events_tool`, `gmt_tool`, `race_gmt`, `vrl_to_gmt`, `gtr1_to_gmt`, `anm_format`, `jca_crypt`, `rf1_to_gtr2`, `gtl_to_gtr2`, `mts_format`, `runtime_sandbox`, `batch_convert`, `gmt_layout`, `gmt_semantic`, `gtl_whole_game`, `race07_whole_game`, `rf1_whole_game`. Fixed 2 pre-existing `tests.test_media_tool` failures (`test_hat_validator_corpus_and_metamorphic`, `test_identify_fxm_ds_and_dst`) by making test selections/mutations robust.
+### (1) GTR2 copy verification (done)
+- Reference: `../isimotor/GTR2Steam` (`/sb4tbusb$HOME-isifiles/isimotor/GTR2Steam`).
+- `sha256sum` match for sandbox `GTR2.exe` and `GTR2.exe.bak` vs reference: `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f` (sandbox restored to original exe).
+- `diff -rq`: no differing common game-content files; differences are config/userdata/PLR+gal/sysinfo/DedicatedServer/UIData backups/runtime logs+minidumps and extra DLLs added to sandbox for DXVK/Proton experiments.
 
-## In progress at pause
+### (2) GTR2Config permutations (broadly covered, not full cartesian product)
+- Original exe, DXVK/Proton/Xvfb:79, Anderstorp `RACE_WEEKEND -> OPEN_PRACTICE -> CONTINUE`; trace/screenshot/result per case; recorded in `docs/gtr2-runtime-setup.md`.
+- Single-axis (all values): VIDEOMODE 0-11 (all 12), SHADERLEVEL 0-3 (Auto/DX7/DX8/DX9), FSAA off/32-35, VSYNC 0/1, RUNBENCHMARKS 0/1, WINDOWEDMODE 0/1 (fullscreen/windowed, all shaders).
+- Crosses (22+): VM7+DX9+VSYNC1+FSAA32; VM7+DX7+VSYNC1+FSAA35; VM0+DX7+VSYNC1; VM1+DX9+VSYNC1; VM2+DX9+VSYNC1; VM3+DX9+VSYNC1+FSAA32; VM4 fullscreen+DX7+FSAA35; VM4+DX8+VSYNC1+FSAA34; VM5+DX7+FSAA32; VM6+DX8+VSYNC1; VM6 fullscreen+DX9+FSAA33; VM8+DX9+VSYNC1; VM8 fullscreen+DX7+FSAA35; VM9 fullscreen+DX8; VM9+DX7+VSYNC1+FSAA32; VM10+DX8+FSAA33; VM10 fullscreen+DX7+VSYNC1; VM11 fullscreen+DX9; VM11+DX8+VSYNC1+FSAA35; VM1 fullscreen+DX8+FSAA34.
+- Result: **every confirmed case = no crash/minidump, identical hang at trace 203-204** (`vidman.cpp 1423 Entered VidMan::Restart()` / `plrfile.cpp 3833 Entered PlayerFile::Restart()`). Some automated nav attempts were NO_TRIGGER flakes (trace stayed 163); manual reruns confirmed same hang 204.
+- Not run: full cartesian product (`12 videomodes x 4 shaders x 2 windowed x 5 FSAA x 2 vsync x 2 runbench = 1920`, ~3 min/case impractical). No config-dependent difference observed.
 
-- **2026-12-03 GTR2 GPU in-game acceptance (active)**. Scratch sandbox `$HOME/tmp/opencode/gtr2_gpu_probe/sandbox` (UMU-Proton-11.0-2e, DXVK v3.2 x32 d3d9.dll native, NVIDIA 580.196.07 32-bit ICD, Xvfb :79, `+trace=1000 +skipoptions`). Restored `+skipoptions` path in `F_Options_Setup_UIGameLoop` (VA `0x4f33c8` jne `0x4f34a0`): with `DAT_002ea58c==1` default, returns 0 so `M_Game_Setup` proceeds to full race load. Run reached Game/Init/Restart through SafetyCar+Lister CAS load and is currently spinning (98% CPU, EIP progressing) at `PlayerFile::Restart` with DXVK log still init-only (14707 B), no new minidump, no crash. **No in-game acceptance yet** (no track load/render, no car-in-world, no driving session).
+### (3) Screenshot/prompt analysis (done)
+- Screenshots/OCR/crops analyzed (`/tmp/gtr2_after_drive.png` and crops): frozen Anderstorp GP 2003 / `PRACTICE 1` monitor screen with "CONTINUE TO" visible. XTest/click attempts to CONTINUE/TOREALTIME did not advance trace/screen. Frozen load (no responsive prompt/crash dialog), not a clickable confirmation.
 
-## Blocked / struggling
+### (4) Crash/hang debug (partial, evidence-backed)
+- Symptom is a **deadlock/spin hang (no crash/minidump)** at trace 203-204 after `PlayerFile::Restart`.
+- `WINEDEBUG=+sync`: repeating `RtlWaitOnAddress addr 017FD904 ... timeout (infinite)` returning `0x101` loop + another infinite wait on `018AFA68`.
+- `strace`/`/proc`: main GTR2 thread spinning `futex` wake / `NtUserPeekMessage`+`NtYieldExecution` loop; another GTR2 thread blocked in `read(137)` on shared pipe (`fd137` read / `fd138` write; wineserver held write end). Wineserver remained active serving other requests, so request is pending server-side (unsatisfied wait/object), not wineserver deadlock.
+- gdb/proc stacks: pipe-reading thread = Wine-internal `wait_select_reply` (no recoverable GTR2 frame). Other GTR2 threads in fsync/NtWait; DXVK idle.
+- Windows-stack evidence (gdb + `/proc/<pid>/mem` GTR2 return-site scan): anon stack shows `... 0x433726` (ret after `call 0x4f44d0` at `0x433721`, restart state machine `0x4336f0` state 5) -> `... -> 0x4ddb3b` (ret after `call 0x4dd6d0` at `0x4ddb36`) -> `0x4dd6d0` -> `... -> 0x64579c (x2)` (ret after `call 0x645833` at `0x645797`; FPU CRT/x87 `fnstcw/fxam/fnstsw/fscale` path `0x645770..0x6458xx`). Earlier run also showed `0x433791` (post-`call 0x431880` at `0x43378c`) — both restart-state-machine paths after `PlayerFile::Restart`.
+- Static RE: `PlayerFile::Restart` (`0x509c00`) is trace-only/ret; restart sequence `0x00433630..0x004336e2` continues to `0x545a20`, `0x56ac80`, guarded `0x40dc80/0x567700/0x409040/0x524e70`; state machine `0x4336f0` calls `0x4f44d0` and later `0x431880`.
+- Isolation: patched `before_nullguard` exe hung earlier (trace 198, `DynMan::Restart`/1x `driver.cpp`); original reaches 204. DLL clutter not differentiator.
+- winedbg attach attempts: (a) post-hoc `umu-run ... winedbg.exe --command "info proc"` failed/timed out (`Proton: Error: unable to use parent for game drive, path /home`; no winedbg output). (b) launching GTR2 under winedbg from start (`umu-run ./winedbg.exe ./GTR2.exe +trace=1000`) **starts both processes**, but non-interactive stdin piping via umu-run/pressure-vessel did not deliver commands/output.
 
-- **GTR2 in-game acceptance**: DXVK32 smoke/render init verified, but no track load/car load/driving-session evidence. Current run reaches `PlayerFile::Restart` after full subsystem Init/Restart but hangs/spins there (busy CPU, trace/DXVK not progressing past init). Earlier sandbox-only diagnostic patches (Sector penalty skip `0x56acd9`, `M_PenaltyEntry_GetPenaltyDriverIndex` safe return `0x432070`, CameraMan null-null guard `0x410e8a`, Animation2 null-this guards `0x576510`/`0x576550`) unblocked crashes but are not root-cause fixes; source/read-only refs untouched. Old stale GTR2 processes can leave crash windows - check PID/minidump mtime.
-- **Host/GPU/runtime/symbols**: HAT selector runtime 104-byte entry contents remain static BSS/init-evidence only. Replay `small_b` and RaceGMT column 4 producer-consumer traces unresolved.
-- **Evidence-blocked**: safe unresolved-ref auto-resolution (43 missing, 62 ambiguous exact, 14 ambiguous stem, 0 unique). GSC shader remaps blocked without stage-slice/semantic compatibility evidence. HAT lateral coverage needs off-line terrain data; generated HATs structurally clean but not in-game accepted.
+## Blocked / needs user or env
 
-## Next verifiable tasks (handoff)
+- **Exact hang owner/cause not fixed:** needs a working Windows-side debugger attach in the same Proton/steamrt prefix (or alternate Wine/Proton debug runtime) to identify the pending server-side wait/object owner and the exact blocking call inside `0x4dd6d0`/FPU CRT restart path.
+- **Practical debug path:** run winedbg interactively (manual terminal) so commands can be entered. Proven-start command (starts GTR2 under winedbg in this env):
 
-1. **Runtime acceptance (in progress)** — GTR2 PE32 DXVK GPU smoke verified 2026-12-03 on NVIDIA GTX 1060 (UMU-Proton-11.0-2e+steamrt4, NVIDIA 580.196.07 32-bit libs, i686 ICD, PV_FS_RO=/sb4tbusb). Evidence: `GTR2_d3d9.log` DXVK x86 NVIDIA GTX 1060 800x600 D3D9 swapchain; GTR2 main window 1280x1024 IsViewable. Repeated menu-nav attempts (same-session keyd, one-shot SendInput) reached menus but did not complete track load; DXVK log stayed 13KB. Native d3dx9_31/41 overrides and Magny-Cours PLR track change did not prevent silent exits during OPEN PRACTICE/menu transitions; logs ended with d3dx filter 0x4 warnings but no seh/page-fault trace. Wined3d showed window but is not GPU acceptance path. No GTR2.exe CLI replay arg found (`-replay` attempt exited). Separate-umu-run keyd helper works for input, but session-loading transitions remain crashy. `+trace=3` produced no trace file; no prefix crash dumps found. DXVK v3.2 x32 game-dir d3d9.dll (gtr2.1 pin, SHA256 verified) smoke PASS: `DXVK v3.2 x86 gcc 16.2.0`, NVIDIA GTX 1060, GTR2 1280x1024 IsViewable. Session-load crash persists (log stayed 14923B, window/process gone). Exp 3 debug capture (`PROTON_LOG=1`, `WINEDEBUG=+err,+warn,+seh`): no seh/page-fault/0xc0000005, no prefix dumps; steam log tail ended with repeated `d3dx:d3dx_load_pixels_from_pixels Unhandled filter 0x4`. GE-Proton11-15 clean-prefix: failed (umu.exe missing, then kernel32.dll load failure) - inconclusive. Plain Wine 11.21+DXVK32: blocked (host Wine lacks Vulkan). MS-native d3dx9_31/41/43 (DX9 Jun2010 redist) + d3dcompiler_43 + d3dxof + mfc42: GTR2 smoke OK, `Unhandled filter 0x4` warning eliminated (0 hits), but session-load crash persists (DXVK log 14923B, window gone). strace showed SIGTERM cascade from Proton/umu orchestrator, no exit_group. wined3d diagnostic blocked by prefix dialogs. **No in-game acceptance.** Blocker: silent session-load exit, cause still unknown.
-2. **Unresolved refs (evidence-blocked)** — 43 missing, 62 ambiguous exact, 14
-   ambiguous stem, 0 unique; no safe auto-resolution without new contextual
-   evidence. Bounded read-only triage only (`docs/open-issues-research.md`).
-3. **HAT semantics** — split criterion and branch extra-byte/nibble semantics
-   remain unassigned; lateral coverage needs off-line terrain data outside AIW.
-   Generated HATs are validator-clean but not game-accepted. Metamorphic
-   regressions already exist (`tests/test_hat_metamorphic.py`).
-4. **Format audits** — replay `small_b`, RaceGMT column 4, GMT `f0`, opaque ~95%
-   GSC GMT layout and GSC.exe SCE key material all need producer/consumer or
-   spec evidence; record negatives in `docs/negative-results-index.md` first.
-5. **Small bounded measurements** — remaining small-family whole-game runs with
-   clear driver fit/cost bounds. Material-prefix adaptation only with
-   stage-slice/semantic evidence (GSC remaps remain blocked).
-6. **Working agreement** — quick first for scoped changes, normal for shared/risky
-   code, full only on explicit prompt; `pre_push_check.py` before any push, and
-   push only on explicit request. Update this handoff at session close.
+```bash
+cd $HOME/tmp/opencode/gtr2_full_sandbox
+export WINEPREFIX=$HOME/tmp/opencode/gtr2_gpu_probe/pfx
+export PROTONPATH=$HOME/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64
+export PRESSURE_VESSEL_FILESYSTEMS_RO=/sb4tbusb
+export VK_ICD_FILENAMES=$HOME/tmp/opencode/nvidia_icd.i686.json:/usr/share/vulkan/icd.d/nvidia_icd.x86_64.json
+export LD_LIBRARY_PATH=$HOME/tmp/opencode/nvidia-580.196.07-extract/32${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+export WINEDEBUG=-all
+export WINEDLLOVERRIDES='d3d9=n;d3dx9_31=n;d3dx9_41=n;d3dx9_42=n;d3dx9_43=n;mfc42=n,b;mscoree=b;mshtml=d'
+export PROTON_LOG=0 PROTON_USE_XALIA=0 DISPLAY=:79
+$HOME/.local/bin/umu-run ./winedbg.exe ./GTR2.exe +trace=1000
+```
 
-Already done from the earlier research backlog and **not** to be reopened without
-new evidence: HAT v2 wiring (opt-in `--generate-hat`), physics fleet comparison
-(33/33), full-corpus unresolved-ref classification, parallel `batch_convert.py`
-(`--jobs`), metamorphic HAT regressions and per-run `run_deltas`.
+At winedbg prompt: `cont`, reproduce hang (`RACE_WEEKEND -> OPEN_PRACTICE -> CONTINUE`), Ctrl+C in winedbg, then `info threads`, `thread <id>`, `bt`, `info stack` (focus on thread blocked in server wait / main thread). Paste output for mapping to exact owner.
+- **Disk note:** `/home` ~98% full (39G free) at time of handoff; avoid large copies/builds.
+- **No git push performed.** Push only on explicit user request after `python3 pre_push_check.py` passes.
 
+## Next verifiable tasks
 
-## Plan (2026-12-03)
-
-- Recorded `docs/full-conversion-plan.md`: full conversion tooling task list per sim -> GTR2, evidence-first DoD, recommended execution order (runtime harness+DoD -> RF1+GTL -> Race07 -> GSC -> GTR1/BMW M3/offshoots).
-- Step 1 offline: `docs/runtime-acceptance-harness.md` defines capable-host smoke protocol, per-sim DoD checklist, failure taxonomy, evidence template. **2026-12-03 update:** host has NVIDIA GTX 1060 6GB (580.196.07, Vulkan 1.4.312), Xvfb, `umu-launcher 1.4.0` (`~/.local/bin/umu-run`), `UMU-Proton-11.0-2e-x86_64` + steamrt4 in `$HOME/tmp/opencode/umu-gtr2/`. Smoke test: `umu-run`+UMU-Proton+steamrt4+Xvfb `:79`, `cmd.exe /c ver` -> `Microsoft Windows 10.0.19045`. GTR2 in-game/CUBERealtime acceptance still unproven.
-- Step 2 started: `docs/sim-inventory.md` records verified 2026-12-03 dry-run inventory (GTL 11, AMS 1, GTR1/BMWM3/SCE/RRTG/F1C 0 items via rf1 driver; layout deltas noted).
-- gog2portable reference: `knowledge/topics/gog2portable-runtime-reference.md` summarizes reusable wine/proton/dxvk/xvfb patterns from `agentshare/gog2portable`.
-
-## 2026-12-02 session progress (this host)
-
-Done, committed (not pushed):
-- Corpus portability (`corpus_paths.CORPUS_ROOT`, `../X` or `../isimotor/X`),
-  quick + normal green, pre-push PASS.
-- Replay `small_b` audit re-verified by targeted tests:
-  `test_driver_small_b_is_slow_state_channel`,
-  `test_driver_small_b_tracks_smoothed_steering`,
-  `test_driver_small_b_unexplained_by_kinematics` (3 passed); high lag-1
-  autocorrelation + detrended correlation with smoothed `short_pair_difference`,
-  no producer decoder (`docs/negative-results-index.md` §3,
-  `docs/open-issues-research.md` "Replay `small_b` static producer/consumer
-  search"). Unresolved exact meaning.
-- GSC opaque GMT layout audit re-verified by targeted tests:
-  `tests.test_gsc_gmt_xor` + `test_opaque_gsc_flags` (5 passed); XOR
-  structure restores GMT structure in subset, geometry not decoded; opaque ~95%
-  GSC GMTs have no submesh magic; `opaque_gsc_flags` exposes 3 flags words;
-  no decoder (`docs/negative-results-index.md`, `docs/open-issues-research.md`).
-- GSC.exe SCE key-material audit: `StockCarExtreme/GSC.exe` `AXS.GS.0 ver 2`
-  remains undecodable; `gamestockcar_exe.bms` identical across mirrors
-  (MD5 `67ab40f611b161fae942cfdcc5a38f55`), claims no SCE/AMS support; no new
-  script. Blocked on external updated BMS/spec/known-uncompressed resource.
-- Unresolved refs: all-corpus loose scan 0 hits in 285,656 files; no safe
-  auto-resolution. HAT split criterion & RaceGMT column 4: new bounded
-  negatives recorded. Runtime: bounded sandbox probe; no in-game claim.
-- RaceRoomTheGame2 bounded measurement (1 invalid known `HATTarget` gap).
-
-Still **blocked** (need user-supplied host/credentials/spec, not more offline
-work): runtime acceptance on a readable GE-Proton/DXVK or native-Windows host;
-GSC.exe SCE key material (external tool/script/spec); safe unresolved-ref
-auto-resolution (contextual evidence); HAT lateral coverage (off-line terrain);
-HAT split-semantic decoder; replay `small_b` producer trace; RaceGMT column-4
-producer; GSC opaque-GMT decoder; GMT `f0` exact encoding.
+1. Capture winedbg Windows-side stacks/wait object for hung session (manual interactive run above) and map to exact blocking owner inside `0x4dd6d0` / restart state machine.
+2. If owner identified, test one controlled runtime fix (single variable: Proton/Wine build, fsync/esync setting, or minimal content/profile isolation) and re-run with trace/screenshot/DXVK evidence.
+3. After hang fixed, click DRIVE/TOREALTIME on monitor page and capture required in-game acceptance evidence (growing `GTR2_d3d9.log`, `xwininfo`, screenshots/frame capture, process/log status showing track load, car load, short driving session).
+4. Keep docs consistent (`docs/gtr2-runtime-setup.md`, this handoff, `knowledge/topics/runtime-wine.md` as needed).
