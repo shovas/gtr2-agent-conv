@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-05 11:26:30 -0500
+- Verified DRIVE/cockpit entry in the UMU-Proton+DXVK GTR2 sandbox and documented the canonical Wine environment (`docs/gtr2-runtime-setup.md` 2026-12-05 update; handoff rewritten). Root cause of the `0x548FB1` DRIVE crash: null DirectSound endpoint because `winealsa` had no usable ALSA device in-container; fix = prefix registry `ALSAOutputDevices="null"` (REG_MULTI_SZ). In-game Controls review (Main Menu > CONTROLS): stock Ignition/Starter unbound `--`; sandbox binds Ignition=W, Starter=S, First=F, Shift Up=G, Shift Down=J, Clutch=Q, arrows drive. Home/PgUp cycle cameras under this Wine mapping; on-track arrows are direction indicators only. Sustained driving pending.
+
 ## 2026-12-04 09:55:00 -0700
 - Inventoried `$AGENTSHARE` reference material and documented in `topics/agentshare-inventory.md`; updated `INDEX.md`, `SOURCES.md`, `SUMMARY.md`. Key items: `ccgep_sample_scripts`, `gtr2-agent-tools` (CC BY-NC 4.0), `gtr2-memory-operations-tool-wpf`, `simwiki-files`, plus existing `gog2portable`/`gtr2.1`.
 

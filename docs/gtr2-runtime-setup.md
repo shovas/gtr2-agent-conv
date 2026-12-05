@@ -53,12 +53,12 @@ export DXVK_FRAME_RATE=60
 export VK_ICD_FILENAMES=$HOME/tmp/opencode/nvidia_icd.i686.json:/usr/share/vulkan/icd.d/nvidia_icd.x86_64.json
 export LD_LIBRARY_PATH=$HOME/tmp/opencode/nvidia-580.196.07-extract/32
 export PRESSURE_VESSEL_FILESYSTEMS_RO=/sb4tbusb
-export WINEDEBUG=-all
+export WINEDEBUG=warn+alsa
 export WINEDLLOVERRIDES='d3d9=n;d3dx9_31=n;d3dx9_41=n;d3dx9_42=n;d3dx9_43=n;mfc42=n,b;mscoree=b;mshtml=d'
 export PROTON_LOG=0 PROTON_LOG_DIR=$HOME/tmp/opencode PROTON_USE_XALIA=0
 rm -rf "$DXVK_LOG_PATH"; mkdir -p "$DXVK_LOG_PATH"
 cd $HOME/tmp/opencode/gtr2_full_sandbox
-exec timeout 900 $HOME/.local/bin/umu-run ./GTR2.exe +trace=1000
+exec timeout 7200 $HOME/.local/bin/umu-run ./GTR2.exe +trace=1000
 BASH
 chmod +x /tmp/run_gtr2_menu.sh
 ```
@@ -261,3 +261,104 @@ All 12 videomodes (0-11) tested; shaders 0-3; FSAA off+32-35; VSYNC 0/1; RUNBENC
 - (3) Screenshots/OCR analyzed: frozen PRACTICE 1 / "CONTINUE TO" monitor, non-responsive clicks, no prompt.
 - (4) Hang narrowed to restart path `0x4336f0` state5 -> `0x4f44d0` -> `0x4dd6d0` -> FPU CRT `0x645833/0x6448d7`; main thread `NtUserPeekMessage`/`NtYieldExecution` spin, another GTR2 thread blocked on pending wineserver reply (`read(137)`, wineserver active). Exact owner not symbol-mapped/fixed.
 - winedbg: post-hoc `umu-run ... winedbg.exe --command "info proc"` failed/timed out (`Proton: Error: unable to use parent for game drive, path /home`; no winedbg output). Launching GTR2 under winedbg from start (`umu-run ./winedbg.exe ./GTR2.exe +trace=1000`) starts both processes, but non-interactive stdin piping via umu-run/pressure-vessel did not deliver commands/output; interactive terminal run required (see `docs/status-handoff.md`).
+
+## Update 2026-12-05 — DRIVE/cockpit entry fixed; canonical setup
+
+This section supersedes the "hang at 204" conclusions above. The trace stopping at
+`plrfile.cpp 3833 Entered PlayerFile::Restart()` on the monitor screen is the normal
+idle state waiting for input, not a hang. Two discoveries completed session entry:
+the confirmation-popup tick after CONTINUE (above), and the sound-device fix below.
+
+### What finally unblocked getting into a race session (pressing DRIVE)
+
+- **Symptom:** menus and the session monitor loaded normally, but pressing DRIVE
+  (red button, monitor/garage page) crashed reproducibly:
+  `UserData/Log/Minidump/GTR2_1.1000-20261205-055314-280-284.dmp`,
+  `0xC0000005` at `GTR2.exe+0x148FB1` (`0x00548FB1`), `mov eax,[ecx]` with `ecx=0`
+  after `mov ecx,[0xb6a2ec]` — the DirectSound endpoint object was null.
+- **Root cause:** no usable Windows audio endpoint inside the Proton container.
+  `winealsa.drv` enumerates ALSA cards and opens `plughw:N,M`; on this host
+  `/dev/snd` PCMs are ACL-denied to uid `isiconv` (`aplay` reports no soundcards /
+  "Host is down"), and ALSA `default` is undefined inside steamrt4
+  (`Unknown PCM default` in the launch log). DSOUND therefore created no endpoint,
+  and GTR2's monitor→realtime transition dereferenced the null object.
+- **Fix (prefix registry, with the game stopped):** set
+  `HKCU\Software\Wine\Drivers\winealsa.drv` value `ALSAOutputDevices` to the
+  `REG_MULTI_SZ` single string `null` (in `.../pfx/pfx/user.reg`:
+  `"ALSAOutputDevices"=hex(7):6e,00,75,00,6c,00,6c,00,00,00,00,00`; Wine rewrites
+  it as `str(7):"null\0"` on save — same value). `winealsa` then offers the ALSA
+  `null` PCM as the DSOUND device. Verified: gdb showed the endpoint global at
+  `0xb6a2ec` non-null in-session; DRIVE enters the cockpit with **no new minidump**
+  (dump count frozen at 111 since the 05:53 crash), DSOUND mixer threads run, and
+  `UserData/vehicledata.spt` grows from ~28 KB at cockpit entry.
+- **What did not fix it:** `ALSA_CONFIG_PATH` null-default (still `Unknown PCM
+  default` inside pressure-vessel), and hiding `/proc/asound/cards` (untested
+  fallback). Do not patch `GTR2.exe` for this; keep the exe original (SHA256 in
+  `docs/status-handoff.md`).
+- Re-apply/verify at any time with:
+  `grep -a ALSAOutputDevices $HOME/tmp/opencode/gtr2_gpu_probe/pfx/pfx/user.reg`
+  and by counting dumps before/after a DRIVE click.
+
+### Canonical launch notes (deltas from the script above)
+
+- `timeout 7200` (2 h) for long sessions; `WINEDEBUG=warn+alsa` only when
+  diagnosing sound (noisy ALSA errors are expected even when healthy — the
+  `default` open fails, the registry `null` device is what DSOUND uses). Use
+  `WINEDEBUG=-all` for routine runs.
+- Stop the game between runs by PID: `kill -9 $(pgrep -x GTR2.exe)`. Direct host
+  `wineserver -k` fails here (`GLIBC_2.38 not found`); do not rely on it. Avoid
+  `pgrep -f` patterns that match your own invoking shell.
+- GTR2Config uses the **same** environment (`umu-run ./GTR2Config.exe`, DXVK
+  `d3d9=n` path): forcing WineD3D builtin (`d3d9=b`) made it exit silently with
+  no window in this setup. Its missing-DLL failure (`DSETUP.dll`, DirectX
+  End-User Runtimes June 2010, 32-bit `DSETUP.dll` copied into the sandbox root)
+  shows only via `WINEDEBUG=+loaddll,+err`. Its save remains lossy (see the
+  mapping table above): back up `Config.ini` first and diff after OK.
+
+### Keyboard controls — verified in-game (Main Menu > CONTROLS > BUTTONS)
+
+Device shown selected: **KEYBOARD** (yellow); JOY1–JOY3 `No Controller Detected`.
+Current sandbox profile (PLR codes are DirectInput codes; UI names verified
+2026-12-05 against `UserData/Shovas/Shovas.PLR`):
+
+| Tab | Action → Button (current sandbox) |
+|---|---|
+| DRIVING | Accelerate UP, Brake DOWN, Steer Left LEFT, Steer Right RIGHT, Shift Up G, Shift Down J, Neutral NUM LK, Clutch Q, Pit Speed Limiter L, LCD Mode SPACE |
+| ACCESSORIES | Pit Request Position 7, Pit Request Status 8, Pit In Request 9, Menu Select ENTER, Menu Up UP, Menu Down DOWN, Menu Val. Increase RIGHT, Menu Val. Decrease LEFT, Headlights H, Brake Bias (F) `[`, Brake Bias (R) `]` |
+| GAME | Toggle Autopilot I, Vehicle Labels TAB, Reset Car E, Instant Replay R, Pause P, Time Acceleration K, Driving View LF SHIFT, Look Left V, Look Right N, Look Behind B, Toggle Mouse Look —, Zero Mouse Look — |
+| EXTRA | Reverse Gear —, First Gear F, Second–Seventh Gear —, **Ignition W, Starter S**, Horn —, Handbrake —, Look Up/Down/Roll — |
+
+- **Ignition/Starter:** in the stock reference profile both are **unbound**
+  (`(0, 89)`, shown `--`), as are Reverse/2nd–7th gears. Stock session entry
+  therefore relies on the game's auto engine-start. The sandbox profile binds
+  Ignition=`W` `(0,17)` and Starter=`S` `(0,31)` (plus First Gear=`F` `(0,33)`,
+  Shift Up=`G` `(0,34)`, Shift Down=`J` `(0,36)`, arrows for drive) so a stalled
+  engine / wrong-gear spawn can be recovered by keyboard; the Controls page
+  confirms W/S/F/G/J. Sandbox-only: never edit the reference PLR.
+- Stock contrasts (reference `Shovas.PLR`): `Basic Controls="2"` (JOY1 wheel),
+  Accelerate `(1,4)`, Brake `(1,3)`, Steer `(1,2)/(1,1)`, Shift Up/Down
+  `(1,13)/(1,14)`, `No AI Control="1"`. Sandbox: `Basic Controls="1"`,
+  `No AI Control="0"`.
+- Input quirks under Proton/Xvfb (verified): give X focus to the **top-level**
+  GTR2 window before sending keys; use **≥0.3–0.4 s holds** for toggles/shifts
+  (~80 ms taps intermittently miss, e.g. HUD toggle); **Home and PgUp cycle
+  camera views** in this Wine key mapping (Driving View is Left Shift, PLR
+  `(0,42)`) — do not use them for gears. Letter keys (Q/F/G/J/W/S) and arrows
+  (steering verified live) deliver as expected.
+
+### On-track arrow overlays
+
+The large arrow icons seen in the cockpit (e.g. `PIT OUT`) and corner-severity
+icons are **direction indicators only** (PLR: `Pit Direction Indicator`,
+`Corner Markers`, `Pit Spot Marker`). They appear briefly to show the route or
+an approaching corner. They do not prompt for keyboard input and imply nothing
+about which gear to use. Ignore them for input automation.
+
+### Evidence status (2026-12-05)
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Menu + GTR2Config operation | ✅ | Screenshots, `GTR2_d3d9.log`, Config.ini diffs |
+| Track + car load (monitor) | ✅ | Trace Restart chain to `PlayerFile::Restart`, monitor screenshots (Anderstorp GP 2003, Ferrari 360) |
+| Cockpit entry via DRIVE | ✅ | Cockpit screenshots, no new minidump, `vehicledata.spt` growing in-session |
+| Sustained driving (car movement) | ⏳ pending | Engine-start/gear qualification in progress (W/S bound; early throttle tests showed RPM needle at zero — cf. agentshare note that the car can spawn in any gear; shift to 1st with clutch held before throttling) |

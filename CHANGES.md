@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-05 - GTR2 sandbox enters cockpit (DRIVE sound fix); setup documented
+
+Fixed the reproducible DRIVE crash (`0x548FB1`, null DirectSound endpoint) that blocked race-session entry in the UMU-Proton+DXVK sandbox: with the game stopped, prefix registry `HKCU\Software\Wine\Drivers\winealsa.drv` `ALSAOutputDevices="null"` gives `winealsa` a working null PCM endpoint. DRIVE now enters the cockpit with no new minidump. Documented the full Wine/Proton/DXVK setup for GTR2 and GTR2Config in `docs/gtr2-runtime-setup.md`, including the in-game-verified keyboard tables (stock Ignition/Starter unbound; sandbox binds W/S) and the note that on-track arrow overlays are direction indicators only. Sustained driving (engine-start/gear qualification) remains in progress; no driving-session acceptance claimed yet.
+
 ## 2026-12-03 - GTR2 DXVK 32-bit GPU smoke verified on NVIDIA
 
 Verified GTR2.exe (PE32) GPU rendering under UMU-Proton-11.0-2e + steamrt4 + DXVK on NVIDIA GTX 1060 (580.196.07). Fix: extract matching NVIDIA 580.196.07 32-bit libs, copy SteamRT4 i386 X11 deps into extract/32, provide i686 Vulkan ICD JSON, set `VK_ICD_FILENAMES`, `LD_LIBRARY_PATH=<extract>/32`, and `PRESSURE_VESSEL_FILESYSTEMS_RO=/sb4tbusb` for sandbox symlinks. Evidence: `GTR2_d3d9.log` shows DXVK x86 on NVIDIA GTX 1060 with 800x600 D3D9 swapchain; `xwininfo` shows `GTR2` main window 1280x1024 IsViewable with 1280x960 render child; 927KB root screenshot captured. Track load/driving session not yet proven; no in-game acceptance claim.

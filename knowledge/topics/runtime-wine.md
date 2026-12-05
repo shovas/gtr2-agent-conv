@@ -30,4 +30,18 @@ but GTR2 still fails on DLL imports; see `docs/wine-runtime-guide.md`.
 
 - **2026-12-03 GTR2 GPU acceptance progress (scratch sandbox, NVIDIA GTX 1060 6GB, 580.196.07, Xvfb :79, UMU-Proton-11.0-2e+steamrt4, DXVK v3.2 x32 d3d9.dll native, i686 ICD, `PV_FS_RO=/sb4tbusb`):** DXVK smoke/init verified. `+skipoptions` normally returns 1 from `F_Options_Setup_UIGameLoop` when `DAT_002ea58c==0`, causing `M_Game_Setup` to bail; but `DAT_002ea58c` defaults to 1 in .data, so first skipoptions call returns 0 and should proceed to race load. Restoring the original jne at VA `0x4f33c8` (we had NOPed it) let trace progress through Game/Setup/Init/Restart and vehicle CAS loads to `PlayerFile::Restart`, where it currently spins (98% CPU, EIP progressing, DXVK log init-only 14707 B, no new minidump). Sandbox diagnostic guards applied: Sector penalty skip `0x56acd9`, `M_PenaltyEntry_GetPenaltyDriverIndex` ret0 `0x432070`, CameraMan null-null guard `0x410e8a` (`mov eax,[eax+34]` path when both camera managers null), Animation2 null-this `ret 4` `0x576510`/`0x576550`. **No in-game acceptance yet.**
 
+- **2026-12-05 (UMU-Proton+DXVK sandbox): DRIVE/cockpit entry solved.** Pressing
+  DRIVE crashed at `GTR2.exe+0x148FB1` (`mov eax,[ecx]`, `ecx=0` from sound
+  endpoint global `0xb6a2ec`): `winealsa` had no usable endpoint (container ALSA
+  `default` undefined in steamrt4; `/dev/snd` ACL-denied to the user). Fix:
+  prefix registry `HKCU\Software\Wine\Drivers\winealsa.drv`
+  `ALSAOutputDevices`=`REG_MULTI_SZ "null"` (game stopped). Cockpit entry then
+  works with no new minidump; `vehicledata.spt` grows in-session. Monitor trace
+  stopping at `PlayerFile::Restart()` is idle, not a hang. Keyboard profile
+  (sandbox): arrows drive, `G`/`J` shift, `F` first, `Q` clutch, `W` ignition,
+  `S` starter (stock ignition/starter unbound); Home/PgUp cycle cameras under
+  this Wine mapping. Canonical recipe + evidence status:
+  `docs/gtr2-runtime-setup.md` (2026-12-05 update). Sustained driving
+  (engine-start/gear qualification) still pending.
+
 Sources: `runtime_sandbox.py`, `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`, `docs/runtime-acceptance-plan.md`.

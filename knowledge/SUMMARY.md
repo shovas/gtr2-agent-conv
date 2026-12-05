@@ -75,7 +75,10 @@ dedicated-server session; no converted track geometry has been loaded.*
   VIDEOMODE mappings, multi-setting); Cancel unchanged exit 255 (explained).
   WM_COMMAND captured at dialog proc `0x406090` via winedbg --gdb. FSAA/Refresh
   `cnt=0` and AA persistence unverified in no-hardware env; no GTR2.exe in-game
-  acceptance claimed.
+  acceptance claimed. **Later (2026-12-05):** the UMU-Proton+DXVK sandbox now
+  loads menus/monitor and enters the cockpit (DRIVE sound-endpoint crash fixed
+  via prefix registry `ALSAOutputDevices="null"`); sustained driving still
+  pending. See `docs/gtr2-runtime-setup.md`.
 - **Testing:** quick ≤60 s, normal ≤5 min, full only on explicit request.
 
 ## Verified limits
@@ -83,7 +86,9 @@ dedicated-server session; no converted track geometry has been loaded.*
 - The dedicated server **never** opens track `.gtr` archives, even for stock
   content — it cannot demonstrate geometry acceptance.
 - `GTR2.exe` starts with `VIDEOMODE=0`, but the in-game `CUBERealtime` UI is
-  blank and no session entry was achieved. Native Win32 dialogs render fine.
+  blank and no session entry was achieved on the older Wine 11.21 path. Native
+  Win32 dialogs render fine. (Exception: the 2026-12-05 UMU-Proton+DXVK sandbox
+  enters the cockpit; sustained driving pending — see Runtime above.)
 - wined3d/llvmpipe, zink, DXVK, GE-Proton 11/8, native D3DX, input automation
   and config sweeps were tried; a native Windows run or a Vulkan-capable Wine
   on a newer glibc is the unblock. A local 32-bit-loader workaround (extracted
