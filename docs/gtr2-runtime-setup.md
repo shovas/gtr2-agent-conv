@@ -219,8 +219,12 @@ This confirms `VIDEOMODE`/`WINDOWEDMODE` are honored by GTR2.exe; incompatible v
 - VIDEOMODE=10 (1280x720 32) windowed, SHADERLEVEL=0 -> hang 204
 - VIDEOMODE=11 (1280x1024 32) windowed, SHADERLEVEL=0 -> hang 204
 - Cross: VIDEOMODE=7, SHADERLEVEL=3 (DX9), VSYNC=1, FSAA=32 -> hang 204
+- Fullscreen (WINDOWEDMODE=0) VIDEOMODE=7 + SHADERLEVEL=1 DX7 -> hang 204
+- Fullscreen (WINDOWEDMODE=0) VIDEOMODE=7 + SHADERLEVEL=2 DX8 -> hang 204
+- Fullscreen (WINDOWEDMODE=0) VIDEOMODE=7 + SHADERLEVEL=3 DX9 -> hang 204
+- Cross: VIDEOMODE=7, SHADERLEVEL=1 DX7, VSYNC=1, FSAA=35 -> hang 204
 
-All 12 videomodes (0-11) tested; shaders 0-3; FSAA off+32-35; VSYNC 0/1; RUNBENCHMARKS 0/1; windowed+fullscreen; one DX9+VSYNC+FSAA cross. Not every full cross-product (impractical), but all tested single-axis values and representative crosses showed identical hang point (trace 203-204, VidMan/PlayerFile::Restart), no crash/minidump.
+All 12 videomodes (0-11) tested; shaders 0-3; FSAA off+32-35; VSYNC 0/1; RUNBENCHMARKS 0/1; windowed+fullscreen (all shaders); representative crosses (DX9+VSYNC+FSAA, DX7+VSYNC+FSAA). Not every full cross-product (impractical), but all tested single-axis values and representative crosses showed identical hang point (trace 203-204, VidMan/PlayerFile::Restart), no crash/minidump.
 
 **Isolation / debug (parts 3-4):**
 - Patched `before_nullguard` exe (earlier tests, same env) hung earlier: trace 198, `DynMan::Restart()` then 1x `driver.cpp 628` only (no CamMan/Render/OnScreen/VidMan/PlayerFile restart). Original exe reached 204 with 2x `driver.cpp 628` then CamMan/Render/OnScreen/VidMan/PlayerFile restart.
