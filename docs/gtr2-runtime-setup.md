@@ -188,3 +188,25 @@ This confirms `VIDEOMODE`/`WINDOWEDMODE` are honored by GTR2.exe; incompatible v
 
 ### Practical recommendation
 - For this Wine/Proton/Xvfb setup, prefer manual `Config.ini` edits (keep backup) for known-good values (`WINDOWEDMODE=1`, `SHADERLEVEL=0`, `VIDEOMODE=0`, sane `VIDEORAM`, `RUNBENCHMARKS=0`, etc.), and use GTR2Config only for inspection/experiments with a config backup.
+
+## GTR2 session-load permutation results (2026-12-05, DXVK/Proton/Xvfb :79)
+
+**Reference match (part 1):** sandbox `$HOME/tmp/opencode/gtr2_full_sandbox` is NOT an exact copy of reference `$HOME/rfactortools2gtr2/isimotor/GTR2Steam`.
+- Matching: `GTR2.exe.bak` SHA256 matches reference GTR2.exe (`0d355d96...`); no differing common files reported in game-content dirs (GameData/Locations/Teams/Sounds/etc.).
+- Different: active `GTR2.exe` was patched (`before_nullguard`, different hash); `Config.ini` modified; many extra DLLs added (DXVK `d3d9.dll`, `d3dx9_24-43`, `d3dcompiler_43`, `d3dxof`, duplicate `DSETUP.dll`, `mfc100/mfc42/msvcr80/90/msvcp80/90`); `UserData/Shovas/Shovas.PLR+gal`, `sysinfo.txt`, `UserData/DedicatedServer.ini` differ; runtime logs/minidumps present.
+
+**Config permutations (part 2, original exe restored, DXVK+d3dx9 native overrides, Anderstorp quick race OPEN_PRACTICE -> CONTINUE):** no crash/minidump; all hung/froze at trace 204 (`plrfile.cpp 3833 Entered PlayerFile::Restart()`), screen shows frozen Anderstorp GP 2003 / PRACTICE 1 monitor screen, clicks do not advance.
+- VIDEOMODE=0 (640x480 16) windowed, SHADERLEVEL=0 Auto, FSAA=0, VSYNC=0 -> hang 204
+- VIDEOMODE=7 (800x600 32) windowed, SHADERLEVEL=0 Auto -> hang 204
+- VIDEOMODE=7 (800x600 32) windowed, SHADERLEVEL=1 DX7 -> hang 204
+- VIDEOMODE=7 (800x600 32) windowed, SHADERLEVEL=2 DX8 -> hang 204
+- VIDEOMODE=7 (800x600 32) windowed, SHADERLEVEL=3 DX9 -> hang 204
+- VIDEOMODE=7 (800x600 32) fullscreen (WINDOWEDMODE=0), SHADERLEVEL=0 -> hang 204
+
+Not crossed: every FSAA level/VSYNC=1/all 12 videomodes individually/RUNBENCHMARKS=1 (pattern consistent; no config change affected hang).
+
+**Isolation / debug (parts 3-4):**
+- Patched `before_nullguard` exe (earlier tests, same env) hung earlier: trace 198, `DynMan::Restart()` then 1x `driver.cpp 628` only (no CamMan/Render/OnScreen/VidMan/PlayerFile restart). Original exe reached 204 with 2x `driver.cpp 628` then CamMan/Render/OnScreen/VidMan/PlayerFile restart.
+- DLL clutter was not the differentiator: original exe + cluttered DLLs also reached 204. Extra DLLs are still risky/unneeded (reference has only binkw32,dsetup,MFC71,mss32,msvcp71,msvcr71,net,net_dedicated); but Net.dll depends on mfc100.dll in this environment.
+- Screenshot/OCR evidence (original exe): frozen monitor screen with track name/session visible (`/tmp/gtr2_after_drive.png`), not an interactive prompt; XTest clicks to TOREALTIME/CONTINUE coords produced no trace change.
+- gdb (original exe, hung at 204): main thread `NtUserGetMessage`/win32u wait_message; thread 4 blocked in `read()` waiting for wineserver socket; other threads in fsync_wait/NtWait; DXVK threads idle. No crash/minidump. Hang is a deadlock/wait (not a renderer crash).
