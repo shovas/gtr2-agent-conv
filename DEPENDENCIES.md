@@ -20,6 +20,16 @@
 
 Step-by-step setup for Wine, Xvfb, the `mfc100.dll` and `VIDEOMODE` fixes, the dedicated-server wizard and troubleshooting: `docs/wine-runtime-guide.md`.
 
+## GTR2 runtime prerequisites (Windows / Wine)
+
+Known prerequisites for running GTR2/GTR2Config on modern Windows (and equivalent Wine prefix):
+
+- **DirectX End-User Runtimes (June 2010)** - provides legacy DirectX 9-era runtime components (D3DX9_31/41/42/43, etc.). `GTR2Config.exe` also imports `DSETUP.dll` (DirectSetup; part of DirectX runtime/redist). If missing, GTR2Config fails to load (`STATUS_DLL_NOT_FOUND`).
+- **Visual Studio 2010 (VC++ 10.0) SP1 x86 / Visual C++ 2010 Redistributable (x86)** - provides MSVC runtime components used by GTR2 on Windows 10/11+.
+- **`mfc100.dll`** (and matching VC++ 10 runtime set) - needed by `GTR2Dedicated.exe` under Wine (see runtime guide).
+
+For Wine validation we used native `d3dx9_31/41/42/43.dll` and `mfc42`/`mfc100` as needed; document exact DLL provenance when adding new ones. Do not bundle proprietary Microsoft DLLs in this repo.
+
 ## Runtime validation (optional, experimental)
 
 Not required for tests or conversions. Used only for the dedicated-server
