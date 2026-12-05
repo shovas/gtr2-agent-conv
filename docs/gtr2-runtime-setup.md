@@ -166,13 +166,25 @@ Same-session Windows SendInput works via `steamrt4/run -- proton wine ...` with 
 - **GTR2Config can rewrite/reset values based on what it detects.** In one controlled test (toggle VSync, click OK), it also rewrote unrelated fields: `VIDEORAM=256 -> -10`, `OBJDETAIL=0 -> 2`, `TEXDETAIL=0 -> 1`, uppercased some path values (`REPLAYDATA`, `TIMETRIAL`, `USERDATA\LOG`), and dropped `[AUTOLAUNCH]` while keeping `[VERSION]`. It did **not** persist the toggled VSYNC value as expected in that run. Treat GTR2Config-written `Config.ini` as potentially lossy/destructive in this Wine env; keep a backup and diff after saving.
 - GTR2.exe and GTR2Config.exe are therefore coupled through the same `Config.ini`, but GTR2Config's detected mode list/values may not match what DXVK/Proton actually needs. Manual `Config.ini` edits (backed up) were safer for this environment.
 
-### Observed GTR2Config UI values (DXVK env, Xvfb :79, NVIDIA GTX 1060)
-- Video Driver: `NVIDIA GeForce GTX 1060`
-- Resolutions (12): `640x480/800x600/960x540/1024x768/1280x720/1280x1024` x `16/32 bit`
-- Refresh Rate: `60 Hz` only
-- Shader Level: `Auto` (default), `DirectX 9`, `DirectX 8`, `DirectX 7`
-- Checkboxes: Fullscreen Anti-Aliasing, Use Vertical Sync, Surround Gaming, Windowed Mode
-- Note: resolution/mode list is GPU/environment-specific (`VIDEOMODE` is an index into detected modes; not portable). agentshare reference showed different/larger mode list on Windows.
+### Observed GTR2Config UI values / Config.ini mapping (DXVK env, Xvfb :79, NVIDIA GTX 1060)
+
+| UI control (id) | Config key | Observed values / mapping (verified by controlled OK-save + diff) |
+|---|---|---|
+| Video Driver (1012) | `VIDEODRIVER`, `VIDEOGUID` | `NVIDIA GeForce GTX 1060` (1 option). GUID written as detected adapter GUID. |
+| Resolution (1013) | `VIDEOMODE` | Direct index into detected mode list (0-based). Observed list (12): `[0] 640x480 16`, `[1] 800x600 16`, `[2] 960x540 16`, `[3] 1024x768 16`, `[4] 1280x720 16`, `[5] 1280x1024 16`, `[6] 640x480 32`, `[7] 800x600 32`, `[8] 960x540 32`, `[9] 1024x768 32`, `[10] 1280x720 32`, `[11] 1280x1024 32`. Mode list/index is GPU/environment-specific (not portable). |
+| Refresh Rate (1203) | `VIDEOREFRESH` | `60 Hz` only (index 0 -> `0`) in this env. |
+| Shader Level (1204) | `SHADERLEVEL` | Non-monotonic mapping: `Auto`(idx0)->`0`, `DirectX 9`(idx1)->`3`, `DirectX 8`(idx2)->`2`, `DirectX 7`(idx3)->`1`. |
+| Fullscreen Anti-Aliasing (1188) + level (1202) | `FSAA` | Unchecked/off -> `0`. Checked: `Level 1`(idx0)->`32`, `Level 2`(idx1)->`33`, `Level 3`(idx2)->`34`, `Level 4`(idx3)->`35` (AA level combo enabled only when checked). |
+| Use Vertical Sync (1187) | `VSYNC` | unchecked `0`, checked `1`. |
+| Windowed Mode (1201) | `WINDOWEDMODE` | unchecked `0` (fullscreen), checked `1` (windowed). |
+| Surround Gaming (1022) | *(none in Config.ini)* | No Config.ini key changed when toggled; likely driver/registry-only. |
+
+Other keys present in Config.ini / GTR2Config strings but not exposed as UI controls in this dialog: `RUNBENCHMARKS`, `VIDEORAM`, `OBJDETAIL`, `TEXDETAIL`, `SYSTEMRAM`, `CPURATING`, `GRIDSIZE`, sound/dir paths. GTR2Config may rewrite detected values for some of these on save (observed: `VIDEORAM` reset to `-10`, `OBJDETAIL/TEXDETAIL` reset to `2/1`, some path casing changed, `[AUTOLAUNCH]` section dropped).
+
+**GTR2.exe config effect (verified):** GTR2 reads the same game-folder `Config.ini` at startup.
+- `VIDEOMODE=0` (`640x480 16 bit`, windowed) => DXVK swapchain `640x480 D3D9Format::R5G6B5/D16`, X11 client `640x480`.
+- `VIDEOMODE=7` (`800x600 32 bit`, windowed) => DXVK swapchain `800x600 D3D9Format::A8R8G8B8/D16`, X11 client `800x600`.
+This confirms `VIDEOMODE`/`WINDOWEDMODE` are honored by GTR2.exe; incompatible values (wrong mode for env/GPU, fullscreen on Xvfb, bad shader/AA combos) may prevent boot or render correctly, so change one variable at a time and keep a backup.
 
 ### Practical recommendation
 - For this Wine/Proton/Xvfb setup, prefer manual `Config.ini` edits (keep backup) for known-good values (`WINDOWEDMODE=1`, `SHADERLEVEL=0`, `VIDEOMODE=0`, sane `VIDEORAM`, `RUNBENCHMARKS=0`, etc.), and use GTR2Config only for inspection/experiments with a config backup.
