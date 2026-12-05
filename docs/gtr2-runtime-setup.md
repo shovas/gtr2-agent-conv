@@ -140,17 +140,14 @@ root cause not yet fixed.
 
 `gtr2_x11_nav.py` (repo root) ports the agentshare `gtr2-nav.py` click pattern to X11/XTest:
 focus window, park cursor, move to mapped canvas coord, hover, press, release (no post-park).
-Mapping: `client = canvas * (client_w/800, client_h/600)`, root via `XTranslateCoordinates`.
+Mapping: `client = canvas * (client_w/800, client_h/600)`, root via `XTranslateCoordinates` (resolution-independent given client geom).
 
-Proven working (Xvfb `:79`, UMU-Proton GTR2, 1280x960 client at 0,32): MAIN MENU -> RACE WEEKEND,
-OPEN PRACTICE, CAR/CIRCUIT tabs, BACK. Evidence: `/tmp/ready_for_manual.png` shows SUMMARY_GRANDPRIX
-after XTest click on RACE WEEKEND (canvas 220,390 -> root 352,656).
+Proven: MAIN MENU -> RACE WEEKEND, OPEN PRACTICE, CAR/CIRCUIT tabs, BACK, and popup confirm/cancel.
+**Popup gotcha (key):** CONTINUE (`APP_BUTTON_CIRCUITSELECT`) can trigger a confirmation popup overlay.
+After clicking CONTINUE, click confirm tick at canvas (660,300) (agentshare `CONFIRM_POPUP`; cancel is (137,300)).
+Evidence: EXIT->`CONFIRM_TO_WINDOWS` cancelled by (137,300) (`/tmp/exit_popup.png`/`/tmp/after_cancel.png`);
+OPEN_PRACTICE->CONTINUE + confirm (660,300) started session load (trace 163->197, `Game::Init/Restart`, `VehGraphics::Init`, Anderstorp loading screenshot `/tmp/loading.png`).
 
-`APP_BUTTON_CIRCUITSELECT` CONTINUE (canvas 734,515.5 -> root 1174,856) still does not activate via
-XTest, XSendEvent (parent/child), or a Windows `SendInput` helper launched as a separate umu-run
-process (separate pressure-vessel container => different Wine desktop session; `FindWindowW("GTR2")`
-returned 0). A Windows-side clicker must run inside the same running Proton/Wine session.
-Manual VNC click on `:79` remains the unblock for CONTINUE->MONITOR/DRIVE acceptance evidence.
+PLR consistency matters: Track File and AI Database File must match (e.g. Anderstorp 3ANDERSTORP.TRK/AIW or Magny-Cours 3Magny.trk/3Magny.AIW). Mismatch/hang still observed during track load (session reached loading screen but trace stuck at 197 / DynMan::Restart; needs further debug).
 
-Local helper shims installed in `$HOME/tmp/opencode/tools/` (xdotool shim, embeddable Win32 Python
-for same-session experiments). Not committed (scratch).
+Same-session Windows SendInput works via `steamrt4/run -- proton wine ...` with correct `.../pfx` prefix (wineserver-connected), but popup confirm still required; nsenter into pressure-vessel container fails unprivileged (`nsenter: reassociate to namespace 'ns/user' failed: Invalid argument`).
