@@ -202,8 +202,20 @@ This confirms `VIDEOMODE`/`WINDOWEDMODE` are honored by GTR2.exe; incompatible v
 - VIDEOMODE=7 (800x600 32) windowed, SHADERLEVEL=2 DX8 -> hang 204
 - VIDEOMODE=7 (800x600 32) windowed, SHADERLEVEL=3 DX9 -> hang 204
 - VIDEOMODE=7 (800x600 32) fullscreen (WINDOWEDMODE=0), SHADERLEVEL=0 -> hang 204
+- VIDEOMODE=7 windowed, SHADERLEVEL=0, FSAA=32 (Level 1) -> hang 204
+- VIDEOMODE=7 windowed, SHADERLEVEL=0, FSAA=33 (Level 2) -> hang 204
+- VIDEOMODE=7 windowed, SHADERLEVEL=0, FSAA=34 (Level 3) -> hang 204
+- VIDEOMODE=7 windowed, SHADERLEVEL=0, FSAA=35 (Level 4) -> hang 204
+- VIDEOMODE=7 windowed, SHADERLEVEL=0, VSYNC=1 -> hang 204
+- VIDEOMODE=7 windowed, SHADERLEVEL=0, RUNBENCHMARKS=1 -> hang 204
+- VIDEOMODE=1 (800x600 16) windowed, SHADERLEVEL=0 -> hang 204
+- VIDEOMODE=4 (1280x720 16) windowed, SHADERLEVEL=0 -> hang 204
+- VIDEOMODE=6 (640x480 32) windowed, SHADERLEVEL=0 -> hang 204
+- VIDEOMODE=10 (1280x720 32) windowed, SHADERLEVEL=0 -> hang 204
+- VIDEOMODE=11 (1280x1024 32) windowed, SHADERLEVEL=0 -> hang 204
+- Cross: VIDEOMODE=7, SHADERLEVEL=3 (DX9), VSYNC=1, FSAA=32 -> hang 204
 
-Not crossed: every FSAA level/VSYNC=1/all 12 videomodes individually/RUNBENCHMARKS=1 (pattern consistent; no config change affected hang).
+Not crossed exhaustively: every videomode*shader*FSAA*VSYNC*windowed combination (impractical); all tested axes/representative crosses showed identical hang point (trace 203-204, VidMan/PlayerFile::Restart), no crash/minidump.
 
 **Isolation / debug (parts 3-4):**
 - Patched `before_nullguard` exe (earlier tests, same env) hung earlier: trace 198, `DynMan::Restart()` then 1x `driver.cpp 628` only (no CamMan/Render/OnScreen/VidMan/PlayerFile restart). Original exe reached 204 with 2x `driver.cpp 628` then CamMan/Render/OnScreen/VidMan/PlayerFile restart.
