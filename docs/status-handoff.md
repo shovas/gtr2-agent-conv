@@ -44,23 +44,28 @@ Snapshot for clean-context resumption. Canonical setup recipe:
 - **Arrow overlays** (`PIT OUT`, corner icons) are direction indicators only,
   not input prompts.
 
-## Open item: sustained driving (car movement)
+## Driving: achieved (straight-line garage exit); remaining: steering/restart
 
-- Early throttle holds from the garage did not move the car; chase-cam HUD
-  showed the MoTeC RPM needle at zero under throttle. Leading hypothesis:
-  engine off/stalled and/or spawn in a high gear (agentshare: "the car can
-  start in any gear (the display showed 3 at the box)" — shift to 1st with
-  clutch held, verified via telemetry, before throttling).
-- Next test (bindings now in place, game currently at Controls page):
-  Main Menu → OPEN PRACTICE → CONTINUE → DRIVE (detected red-button center,
-  canvas ~(759,554)) → chase cam (PgUp) + HUD on (`2`, long hold) → check RPM
-  needle at spawn → if zero, tap Ignition `W`, hold Starter `S` ~2 s → hold
-  Clutch `Q`, hold First Gear `F` 0.6 s, release → throttle Up with screenshots
-  every 2 s (expect RPM rise + forward creep out of the garage box).
-- `vehicledata.spt` format still undeciphered (253-byte sample stride
-  confirmed; no plain float32 elapsed column found) — visual HUD/screenshot
-  diffs are the current feedback. Agentshare telemetry via
-  `Plugins/rFactorSharedMemoryMap.dll` is the Windows-side alternative.
+- **Verified drive:** fresh spawn (gear 0 neutral, ~1926 rpm) → pulsed clutch
+  (`Q` 20 Hz) + single Shift-Up (`G`, 150 ms) → gear 1 (telemetry-verified) →
+  clutch release → idle creep accelerates the car out of the box to
+  **5.73 m/s**, position z −35.05 → −21.63 m (13.4 m), stopping/stalling at the
+  pit wall. Reproduced twice. Evidence:
+  `$HOME/tmp/opencode/gtr2_acceptance/` (`a5_drive_1.png`,
+  `a5_full_0/4s/8s/12s.png`, `telem_full.log`, `telem_drive1.log`).
+- **Required PLR preset (sandbox):** `Shift Mode="0"`, `Auto Clutch="0"`,
+  `Basic Controls="1"` (stock 3/1 ignores gear keys). Pulsed shift trains
+  overshoot gears; use single presses + telemetry verification
+  (`$rFactorShared$` mapping via `/proc/<pid>/mem`, gear@240/rpm@244 —
+  re-search the address every session).
+- **Still open:** sustained throttle (pulsed throttle caps ~0.2), steering
+  (pulsed/steady XTest steering registers ~0–0.06 — car goes straight),
+  engine restart after stall (W/S in all variants: no effect; use Return to
+  Garage). Turning onto the pit lane and lapping remain future work; a
+  virtual joystick (uinput is root-only here) or XI2-level injection are the
+  candidate routes.
+- `vehicledata.spt` format still undeciphered (253-byte stride; no plain
+  elapsed column) — shared-memory telemetry above is the feedback used.
 
 ## Rules reminders
 

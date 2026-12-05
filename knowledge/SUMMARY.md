@@ -76,9 +76,10 @@ dedicated-server session; no converted track geometry has been loaded.*
   WM_COMMAND captured at dialog proc `0x406090` via winedbg --gdb. FSAA/Refresh
   `cnt=0` and AA persistence unverified in no-hardware env; no GTR2.exe in-game
   acceptance claimed. **Later (2026-12-05):** the UMU-Proton+DXVK sandbox now
-  loads menus/monitor and enters the cockpit (DRIVE sound-endpoint crash fixed
-  via prefix registry `ALSAOutputDevices="null"`); sustained driving still
-  pending. See `docs/gtr2-runtime-setup.md`.
+  loads menus/monitor, enters the cockpit (DRIVE sound-endpoint crash fixed
+  via prefix registry `ALSAOutputDevices="null"`), and drives out of the
+  garage box (telemetry-verified 13.4 m at 5.73 m/s; steering/restart still
+  open). See `docs/gtr2-runtime-setup.md`.
 - **Testing:** quick ≤60 s, normal ≤5 min, full only on explicit request.
 
 ## Verified limits

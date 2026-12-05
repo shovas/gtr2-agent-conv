@@ -344,7 +344,26 @@ Current sandbox profile (PLR codes are DirectInput codes; UI names verified
   (~80 ms taps intermittently miss, e.g. HUD toggle); **Home and PgUp cycle
   camera views** in this Wine key mapping (Driving View is Left Shift, PLR
   `(0,42)`) — do not use them for gears. Letter keys (Q/F/G/J/W/S) and arrows
-  (steering verified live) deliver as expected.
+  deliver as edges; steady XTest holds do **not** sustain analog channels
+  (throttle/steering flicker near zero — X server keymap shows held-down, but
+  Wine DI does not). **Pulsed keys (~20 Hz press/release) work materially
+  better**: pulsed clutch reaches 1.0, pulsed throttle ~0.15–0.2, single
+  150 ms shift presses engage gears. SendInput helpers and second `umu-run`
+  instances do not help (second instance stalls on the busy prefix).
+- Manual shifting requires the agentshare keyboard preset values (sandbox PLR):
+  `Shift Mode="0"`, `Auto Clutch="0"` (stock `3`/`1` ignores gear keys). The car
+  spawns in **neutral** (gear 0, ~1926 rpm idle): pulse clutch, single
+  Shift-Up press → gear 1, release clutch → idle creep drives the car out of
+  the box (to 5.7 m/s). Pulsed shift trains overshoot (0→1→2). Verify every
+  shift on telemetry before throttling; throttling in the wrong gear stalls
+  the engine, and W/S restart attempts did not register (use Return to Garage
+  for a fresh engine).
+- Telemetry without Windows APIs: the plugin mapping `$rFactorShared$`
+  (40960 B, gear int@240, rpm float@244, velocity@152, position@140) is a
+  Wine memfd region in the game process — find the 40960-byte `rwxs` region
+  in `/proc/<pid>/maps`, confirm vehicle/track strings at +12/+76, read via
+  `/proc/<pid>/mem`. Address changes per session: search every run (a
+  hardcoded address silently reads stale memory).
 
 ### On-track arrow overlays
 
@@ -361,4 +380,4 @@ about which gear to use. Ignore them for input automation.
 | Menu + GTR2Config operation | ✅ | Screenshots, `GTR2_d3d9.log`, Config.ini diffs |
 | Track + car load (monitor) | ✅ | Trace Restart chain to `PlayerFile::Restart`, monitor screenshots (Anderstorp GP 2003, Ferrari 360) |
 | Cockpit entry via DRIVE | ✅ | Cockpit screenshots, no new minidump, `vehicledata.spt` growing in-session |
-| Sustained driving (car movement) | ⏳ pending | Engine-start/gear qualification in progress (W/S bound; early throttle tests showed RPM needle at zero — cf. agentshare note that the car can spawn in any gear; shift to 1st with clutch held before throttling) |
+| Sustained driving (car movement) | ✅ (straight-line garage exit) | Telemetry (`$rFactorShared$` via `/proc/<pid>/mem`): gear 0→1, speed to 5.73 m/s, position −35.05→−21.63 m (13.4 m) out of the box to the pit apron; screenshots `a5_drive_1.png`, `a5_full_*.png`; logs `telem_full.log`/`telem_drive1.log` in the acceptance dir. Caveats: car then stalls at the pit wall (no throttle sustaining/turning yet); steering pulses and W/S engine restart did not register — see input notes below |

@@ -41,7 +41,13 @@ but GTR2 still fails on DLL imports; see `docs/wine-runtime-guide.md`.
   (sandbox): arrows drive, `G`/`J` shift, `F` first, `Q` clutch, `W` ignition,
   `S` starter (stock ignition/starter unbound); Home/PgUp cycle cameras under
   this Wine mapping. Canonical recipe + evidence status:
-  `docs/gtr2-runtime-setup.md` (2026-12-05 update). Sustained driving
-  (engine-start/gear qualification) still pending.
+  `docs/gtr2-runtime-setup.md` (2026-12-05 update).
+- **2026-12-05 (later): short driving session achieved.** With
+  `Shift Mode="0"`, `Auto Clutch="0"`, pulsed clutch (`Q` 20 Hz) + single
+  Shift-Up press → gear 1 (telemetry-verified via `$rFactorShared$` read
+  through `/proc/<pid>/mem`); idle creep drove the car 13.4 m out of the box
+  to the pit apron at 5.73 m/s (×2). XTest steady holds do not sustain analog
+  channels (pulses do, partially: clutch→1.0, throttle→~0.2, steering→~0);
+  W/S engine restart did not register. See setup doc evidence table.
 
 Sources: `runtime_sandbox.py`, `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`, `docs/runtime-acceptance-plan.md`.

@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-05 - GTR2 sandbox drives out of the garage box (short session verified)
+
+Telemetry-verified driving in the DXVK/Proton sandbox: with `Shift Mode="0"`/`Auto Clutch="0"` and pulsed-key input (20 Hz pulses; steady XTest holds do not sustain analog channels under Wine DI), the car shifted neutral→1st and crept 13.4 m out of the box to the pit apron at 5.73 m/s (twice reproduced; screenshots + `$rFactorShared$` telemetry logs preserved). Steering, sustained throttle, and stall restart (W/S) remain open. See `docs/gtr2-runtime-setup.md`.
+
 ## 2026-12-05 - GTR2 sandbox enters cockpit (DRIVE sound fix); setup documented
 
 Fixed the reproducible DRIVE crash (`0x548FB1`, null DirectSound endpoint) that blocked race-session entry in the UMU-Proton+DXVK sandbox: with the game stopped, prefix registry `HKCU\Software\Wine\Drivers\winealsa.drv` `ALSAOutputDevices="null"` gives `winealsa` a working null PCM endpoint. DRIVE now enters the cockpit with no new minidump. Documented the full Wine/Proton/DXVK setup for GTR2 and GTR2Config in `docs/gtr2-runtime-setup.md`, including the in-game-verified keyboard tables (stock Ignition/Starter unbound; sandbox binds W/S) and the note that on-track arrow overlays are direction indicators only. Sustained driving (engine-start/gear qualification) remains in progress; no driving-session acceptance claimed yet.

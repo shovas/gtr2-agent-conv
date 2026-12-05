@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-05 12:10:00 -0500
+- Verified short driving session in the GTR2 DXVK sandbox: `Shift Mode="0"`/`Auto Clutch="0"` required for manual shifting; pulsed-key delivery (20 Hz) sustains clutch (→1.0) and weak throttle (~0.2) where steady XTest holds flicker to zero; single-edge shift presses engage gears (pulse trains overshoot). Telemetry read live from the `$rFactorShared$` memfd mapping via `/proc/<pid>/mem` (gear@240, rpm@244): neutral→1st, 0→5.73 m/s, 13.4 m garage exit to pit apron, ×2. W/S stall restart and pulsed steering did not register. Updated setup doc evidence/input notes, handoff, SUMMARY, CHANGES.
+
 ## 2026-12-05 11:26:30 -0500
 - Verified DRIVE/cockpit entry in the UMU-Proton+DXVK GTR2 sandbox and documented the canonical Wine environment (`docs/gtr2-runtime-setup.md` 2026-12-05 update; handoff rewritten). Root cause of the `0x548FB1` DRIVE crash: null DirectSound endpoint because `winealsa` had no usable ALSA device in-container; fix = prefix registry `ALSAOutputDevices="null"` (REG_MULTI_SZ). In-game Controls review (Main Menu > CONTROLS): stock Ignition/Starter unbound `--`; sandbox binds Ignition=W, Starter=S, First=F, Shift Up=G, Shift Down=J, Clutch=Q, arrows drive. Home/PgUp cycle cameras under this Wine mapping; on-track arrows are direction indicators only. Sustained driving pending.
 
