@@ -151,3 +151,28 @@ OPEN_PRACTICE->CONTINUE + confirm (660,300) started session load (trace 163->197
 PLR consistency matters: Track File and AI Database File must match (e.g. Anderstorp 3ANDERSTORP.TRK/AIW or Magny-Cours 3Magny.trk/3Magny.AIW). Mismatch/hang still observed during track load (session reached loading screen but trace stuck at 197 / DynMan::Restart; needs further debug).
 
 Same-session Windows SendInput works via `steamrt4/run -- proton wine ...` with correct `.../pfx` prefix (wineserver-connected), but popup confirm still required; nsenter into pressure-vessel container fails unprivileged (`nsenter: reassociate to namespace 'ns/user' failed: Invalid argument`).
+
+## GTR2Config.exe (Wine/Proton + Xvfb) — verified notes
+
+**Status:** runs (GUI dialog visible) in the same UMU/Proton+DXVK+Xvfb environment as GTR2.exe.
+
+### What it needs
+- **DirectX runtime dependency:** `GTR2Config.exe` imports `DSETUP.dll` (DirectSetup, DirectX End-User Runtimes June 2010). Missing `DSETUP.dll` (or `binkw32.dll` in a stripped copy) causes silent loader failure (`STATUS_DLL_NOT_FOUND`, seen with `WINEDEBUG=+loaddll,+err`). Fix by providing DirectX June 2010 runtime components (and do not strip `binkw32.dll`).
+- **Display/rendering env (this setup):** runs reliably with the same DXVK D3D9 env used for GTR2 (`d3d9=n`, DXVK `d3d9.dll` present in game dir, Vulkan ICD + 32-bit NVIDIA libs set, Xvfb `:79`, UMU-Proton `UMU-Proton-11.0-2e-x86_64`, same prefix). Forcing WineD3D builtin (`d3d9=b`) in this setup made GTR2Config exit silently with no window/no error dialog (observed). So in this Proton/Xvfb environment, prefer the DXVK path for GTR2Config too.
+- No visible error dialog was observed on failure; use `WINEDEBUG=+loaddll,+err` to diagnose import/startup failures.
+
+### Config file behavior (important)
+- GTR2Config reads/writes the **game-folder `Config.ini`** (same file GTR2.exe uses in this sandbox/setup). Verified by toggling a setting and clicking OK: `$HOME/tmp/opencode/gtr2_full_sandbox/Config.ini` changed.
+- **GTR2Config can rewrite/reset values based on what it detects.** In one controlled test (toggle VSync, click OK), it also rewrote unrelated fields: `VIDEORAM=256 -> -10`, `OBJDETAIL=0 -> 2`, `TEXDETAIL=0 -> 1`, uppercased some path values (`REPLAYDATA`, `TIMETRIAL`, `USERDATA\LOG`), and dropped `[AUTOLAUNCH]` while keeping `[VERSION]`. It did **not** persist the toggled VSYNC value as expected in that run. Treat GTR2Config-written `Config.ini` as potentially lossy/destructive in this Wine env; keep a backup and diff after saving.
+- GTR2.exe and GTR2Config.exe are therefore coupled through the same `Config.ini`, but GTR2Config's detected mode list/values may not match what DXVK/Proton actually needs. Manual `Config.ini` edits (backed up) were safer for this environment.
+
+### Observed GTR2Config UI values (DXVK env, Xvfb :79, NVIDIA GTX 1060)
+- Video Driver: `NVIDIA GeForce GTX 1060`
+- Resolutions (12): `640x480/800x600/960x540/1024x768/1280x720/1280x1024` x `16/32 bit`
+- Refresh Rate: `60 Hz` only
+- Shader Level: `Auto` (default), `DirectX 9`, `DirectX 8`, `DirectX 7`
+- Checkboxes: Fullscreen Anti-Aliasing, Use Vertical Sync, Surround Gaming, Windowed Mode
+- Note: resolution/mode list is GPU/environment-specific (`VIDEOMODE` is an index into detected modes; not portable). agentshare reference showed different/larger mode list on Windows.
+
+### Practical recommendation
+- For this Wine/Proton/Xvfb setup, prefer manual `Config.ini` edits (keep backup) for known-good values (`WINDOWEDMODE=1`, `SHADERLEVEL=0`, `VIDEOMODE=0`, sane `VIDEORAM`, `RUNBENCHMARKS=0`, etc.), and use GTR2Config only for inspection/experiments with a config backup.
