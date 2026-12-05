@@ -230,7 +230,9 @@ This confirms `VIDEOMODE`/`WINDOWEDMODE` are honored by GTR2.exe; incompatible v
 - Fullscreen (WINDOWEDMODE=0) VIDEOMODE=9 (1024x768 32) + SHADERLEVEL=2 DX8 -> hang 204
 - Fullscreen (WINDOWEDMODE=0) VIDEOMODE=11 (1280x1024 32) + SHADERLEVEL=3 DX9 -> hang 204
 - Fullscreen (WINDOWEDMODE=0) VIDEOMODE=1 (800x600 16) + SHADERLEVEL=2 DX8 + FSAA=34 -> hang 204
+- Fullscreen (WINDOWEDMODE=0) VIDEOMODE=4 (1280x720 16) + SHADERLEVEL=1 DX7 + FSAA=35 -> hang 204
 - Cross: VIDEOMODE=3, SHADERLEVEL=3 DX9, VSYNC=1, FSAA=32 -> hang 204
+- Cross: VIDEOMODE=8 (960x540 32), SHADERLEVEL=3 DX9, VSYNC=1 -> hang 204
 
 All 12 videomodes (0-11) tested; shaders 0-3; FSAA off+32-35; VSYNC 0/1; RUNBENCHMARKS 0/1; windowed+fullscreen (all shaders); multiple crosses (DX9/DX8/DX7 + VSYNC/FSAA + different videomodes/fullscreen). Not every full cross-product (12x4x2x5x2x2=1920, impractical at ~3min/case), but all tested single-axis values and representative crosses showed identical hang point (trace 203-204, VidMan/PlayerFile::Restart), no crash/minidump. Some automated nav attempts were NO_TRIGGER flakes (trace stayed 163); manual reruns confirmed hang 204.
 
