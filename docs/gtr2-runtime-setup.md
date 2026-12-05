@@ -224,10 +224,13 @@ This confirms `VIDEOMODE`/`WINDOWEDMODE` are honored by GTR2.exe; incompatible v
 - Fullscreen (WINDOWEDMODE=0) VIDEOMODE=7 + SHADERLEVEL=3 DX9 -> hang 204
 - Cross: VIDEOMODE=7, SHADERLEVEL=1 DX7, VSYNC=1, FSAA=35 -> hang 204
 - Cross: VIDEOMODE=0, SHADERLEVEL=1 DX7, VSYNC=1 -> hang 204
+- Cross: VIDEOMODE=2, SHADERLEVEL=3 DX9, VSYNC=1 -> hang 204
+- Cross: VIDEOMODE=5, SHADERLEVEL=1 DX7, FSAA=32 -> hang 204
 - Cross: VIDEOMODE=10, SHADERLEVEL=2 DX8, FSAA=33 -> hang 204
+- Fullscreen (WINDOWEDMODE=0) VIDEOMODE=9 (1024x768 32) + SHADERLEVEL=2 DX8 -> hang 204
 - Fullscreen (WINDOWEDMODE=0) VIDEOMODE=11 (1280x1024 32) + SHADERLEVEL=3 DX9 -> hang 204
 
-All 12 videomodes (0-11) tested; shaders 0-3; FSAA off+32-35; VSYNC 0/1; RUNBENCHMARKS 0/1; windowed+fullscreen (all shaders); multiple crosses (DX9/DX8/DX7 + VSYNC/FSAA + different videomodes/fullscreen). Not every full cross-product (12x4x2x5x2x2 impractical), but all tested single-axis values and representative crosses showed identical hang point (trace 203-204, VidMan/PlayerFile::Restart), no crash/minidump. Two automated nav attempts for VM11-fullscreen-DX9 and VM0-DX7-VSYNC were NO_TRIGGER flakes (trace stayed 163); manual reruns confirmed same hang 204.
+All 12 videomodes (0-11) tested; shaders 0-3; FSAA off+32-35; VSYNC 0/1; RUNBENCHMARKS 0/1; windowed+fullscreen (all shaders); multiple crosses (DX9/DX8/DX7 + VSYNC/FSAA + different videomodes/fullscreen). Not every full cross-product (12x4x2x5x2x2=1920, impractical at ~3min/case), but all tested single-axis values and representative crosses showed identical hang point (trace 203-204, VidMan/PlayerFile::Restart), no crash/minidump. Some automated nav attempts were NO_TRIGGER flakes (trace stayed 163); manual reruns confirmed hang 204.
 
 **Isolation / debug (parts 3-4):**
 - Patched `before_nullguard` exe (earlier tests, same env) hung earlier: trace 198, `DynMan::Restart()` then 1x `driver.cpp 628` only (no CamMan/Render/OnScreen/VidMan/PlayerFile restart). Original exe reached 204 with 2x `driver.cpp 628` then CamMan/Render/OnScreen/VidMan/PlayerFile restart.
