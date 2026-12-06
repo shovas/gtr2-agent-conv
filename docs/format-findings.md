@@ -1400,6 +1400,20 @@ alone (and combined with header/gate normalization) does not fix
 instancing; the selector's origin (constructor `0x5e6290` default
 vs serializer reads) is the remaining unknown.
 
+**Addendum 7 (gate=1 rebuild tested):** rebuilding every gate=2/gate=6
+texture record in gate=1 layout (172-byte records) still fails
+instancing with the clean global-material error (no throw) — the
+template key is not the gate word. Serializer consumption is exact
+for all gates in-file (flag=0 sums to texcount offset 968; strides
+172/196/208 match gate=1/3/6 consumption models; RPMLIGHT gate=2
+records at 1164-byte strides desync by ~972B/record and are the
+`bad_alloc` source when the steering instance is active). Template-id
+fields at runtime `+0x108/+0x214/+0x320` are filled from file words
+at serializer offsets 144/408/672 (header params[20], stage0 tail64,
+stage1 tail64) — identical between passing body and failing wheel
+materials, so the selector at runtime `+0xfc` (constructor default
+pending) or another instancing input must differ.
+
 **Addendum 5 (gate normalization tested):** rebuilding every
 gate=2/gate=6 texture record in gate=1 layout (172-byte records,
 blob dropped) still fails instancing with the clean
