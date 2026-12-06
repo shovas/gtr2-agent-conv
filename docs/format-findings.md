@@ -1429,6 +1429,21 @@ materials fail either at instancing template lookup or at
 registration — distinguishing the two needs the registration call
 site in the serializer (after `0x5e77cb` texture-loop exit).
 
+**Addendum 17 (spin localization negative, pilots 89–90, 2026-12-06):**
+breakpoint sampling during the DRIVE spin exonerates the obvious
+loop heads: `0x62c260` tail = 1 hit/14 s (`edx` is a stack value at
+the hit, `lim=0`), `0x43cb90` entry = 1 hit/14 s (fallthrough
+entries; return addresses vary `0x440865`/`0x4409b1`/`0x440bd4`),
+`0x43f4f4` small loop = 0 hits/12 s. 16-sample EIP histogram roams
+`0x43cc7a`–`0x43d608`, `0x62a2ff`–`0x62c12c`, `0x402f0d`, `0x5d1838`,
+`0x6013e1`, `0x634333` with no dominant address — the spin is broad
+setup traversal (many subsystems × garbage counts from substituted
+objects), not one hot loop. Trace stays frozen at
+`PlayerFile::Restart` (222 lines) for 4+ minutes at ~99% CPU with
+no dump. Next lever is upstream (why `0x402c90`'s object argument
+is null for converted cars — `[vehicle+0x4444]` initialization
+during `.cas` load), not more per-loop caps.
+
 **Addendum 16 (cache-poisoning fix + cave logic bug, 2026-12-06):**
 the `0x591055` substitution (`edi := ebx` when `0x402c90` returns
 null) poisons the `[vehicle+0x4444]` cache that `0x585c10` returns
