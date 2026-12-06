@@ -287,6 +287,22 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertTrue(emitted.is_file())
             self.assertIn(b"[GEAR_RATIOS]", emitted.read_bytes())
 
+    def test_texture_param_fix_only_patches_six_pairs(self):
+        import struct
+        def record(namefield, p2, p3):
+            buf = bytearray(160)
+            buf[0:len(namefield)] = namefield
+            struct.pack_into("<II", buf, 72, p2, p3)
+            return bytes(buf)
+        clean = record(b"BMW_320SI_BODY_D.DDS\x00", 1, 1)
+        frag = record(b"BMW_320si_WHEEL_STYLE1\x002.DDS\x00", 6, 6)
+        bad = record(b"SOME_TEX.DDS\x00", 6, 1)
+        data = clean + frag + bad
+        out = pipeline._fix_gmt_texture_params(data)
+        self.assertEqual(struct.unpack_from("<II", out, 72), (1, 1))
+        self.assertEqual(struct.unpack_from("<II", out, 160 + 72), (3, 3))
+        self.assertEqual(struct.unpack_from("<II", out, 320 + 72), (6, 1))
+
     def test_stage_name_fix_only_in_name_fields(self):
         field = b"L0NOLIGHTINGT0".ljust(64, b"\0")
         data = b"XX" + field + b"YYL0NOLIGHTINGT0ZZ"

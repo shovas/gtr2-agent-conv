@@ -16,6 +16,7 @@ from corpus_paths import CORPUS_ROOT
 import argparse
 import hashlib
 import re
+import struct
 from pathlib import Path
 
 import mas_tool
@@ -67,6 +68,32 @@ def _fix_gmt_stage_names(data: bytes) -> bytes:
             start = i + 1
         data = bytes(out)
     return data
+
+
+_TEXTURE_NAME_RE = re.compile(
+    rb"[A-Za-z0-9_]+\.(?:DDS|TGA|BMP)\x00"
+    rb"|[A-Za-z0-9_]+\x00[0-9]\.(?:DDS|TGA|BMP)\x00", re.I)
+
+
+def _fix_gmt_texture_params(data: bytes) -> bytes:
+    """Normalize texture-record addressing params 6 -> 3 (client-verified).
+
+    Race07 texture records carry params[2]=params[3]=6 where stock GTR2
+    GMTs use (3,3) or (1,1); the GTR2 material loader rejects records
+    with 6 ("Error loading global material"). Records follow each
+    material's stage blocks: a 64-byte name field (sometimes split as
+    BASE\\0DIGIT.EXT) then parameter words; params[2..3] sit at +72/+76
+    from the name field start. Only the exact (6, 6) pair is patched.
+    """
+    out = bytearray(data)
+    for m in _TEXTURE_NAME_RE.finditer(bytes(out)):
+        i = m.start()
+        if i + 80 > len(out):
+            continue
+        a, b = struct.unpack_from("<II", out, i + 72)
+        if a == 6 and b == 6:
+            struct.pack_into("<II", out, i + 72, 3, 3)
+    return bytes(out)
 
 
 def _cas_search_dirs(src: Path, text: str) -> list[Path]:
@@ -389,6 +416,7 @@ def convert_car(source: str | Path, target: str | Path,
               "resolved_textures": [], "unresolved_shared_refs": [],
               "unresolved_textures": [], "unresolved_cas_refs": [],
               "conflicting_duplicates": [], "stage_name_fixes": 0,
+              "texture_param_fixes": 0,
               "textures": 0, "materials": 0, "animations": 0}
     materials: set[str] = set()
 
@@ -651,6 +679,11 @@ def _add_archive(entries: dict[str, tuple[str, bytes]], name: str, data: bytes,
         fixed = _fix_gmt_stage_names(data)
         if report is not None and fixed != data:
             report["stage_name_fixes"] = report.get("stage_name_fixes", 0) + 1
+        data = fixed
+        fixed = _fix_gmt_texture_params(data)
+        if report is not None and fixed != data:
+            report["texture_param_fixes"] = \
+                report.get("texture_param_fixes", 0) + 1
         data = fixed
     key = name.lower()
     if key in entries:
