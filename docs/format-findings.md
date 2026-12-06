@@ -1387,6 +1387,19 @@ map `.hdc` keys to vehicle-struct offsets (`CGRightSetting` +0xc44,
 `RearTireCompoundSetting` +0xc04, `FuelSetting` +0xd04), matching the
 inertia loop's stride-64 entry fields at `+0xbb0`/`+0xbc4`.
 
+**Addendum 6 (instancing getters):** template-id getters
+`0x5e53c0`/`0x5e5450` share a selector at runtime `+0xfc` (arg
+`0x63` = use selector) choosing fields `+0x108/+0x214/+0x320`
+(getter2: `+0x10c/+0x218/+0x324`); lookup `0x5e5260` returns
+`textures[index]` from the array at `+0x104` bounded by count at
+`+0x100`, else null. During serialization, header word bit5
+(`0x20` of the word at file +64) gates a setter call
+(`0x5e5790(obj, 2, 255)`) that writes a float field — wheel-family
+materials have bit5 set, body/stock mostly clear. Clearing bit5
+alone (and combined with header/gate normalization) does not fix
+instancing; the selector's origin (constructor `0x5e6290` default
+vs serializer reads) is the remaining unknown.
+
 **Addendum 5 (gate normalization tested):** rebuilding every
 gate=2/gate=6 texture record in gate=1 layout (172-byte records,
 blob dropped) still fails instancing with the clean
