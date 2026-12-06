@@ -1387,6 +1387,20 @@ map `.hdc` keys to vehicle-struct offsets (`CGRightSetting` +0xc44,
 `RearTireCompoundSetting` +0xc04, `FuelSetting` +0xd04), matching the
 inertia loop's stride-64 entry fields at `+0xbb0`/`+0xbc4`.
 
+**Addendum 4 (inertia lookup):** `0x443380` looks up `fl_steering`/
+`fr_steering` via `0x442d80(this, key, default_float_by_value, out)` —
+the third argument is the float at vehicle `+0x42c` passed *by value*,
+not a pointer. On lookup failure the out-buffer is left unwritten
+(stack garbage), which explains the nondeterministic inertia crash
+(one run reached the monitor with garbage non-zero elements, most
+crash at `0x4432b6` on a zero element). Stock-`.sp` swap and
+`Front/RearTireCompoundSetting=1` do not change the outcome; the
+lookup failing for converted cars points at `.sp` bar registration
+(or the config store it queries) rather than `.hdc` values. Setup
+parser sites map `CGRightSetting` +0xc44, `CGRearSetting` +0xc84,
+`FrontTireCompoundSetting` +0xbc4, `RearTireCompoundSetting` +0xc04,
+`FuelSetting` +0xd04.
+
 **Addendum 3 (serializer consumption):** flag=0 consumption sums
 exactly to the texture-count offset (968) for stock/body/rim alike,
 so no desync occurs in header/stage reads; all texture-record
