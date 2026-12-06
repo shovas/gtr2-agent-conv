@@ -668,6 +668,13 @@ def _fix_hdc_tire_settings(data: bytes) -> bytes:
     sufficient). Defaults are neutral (multipliers 1.0, offsets 0,
     CorrectedInnerSuspHeight -1 = original behavior per stock comment),
     except SpringMult which preserves a commented-out source value.
+    Suspension anti-sway keys (AllowNoAntiSway, RearAntiSwayRate) and
+    diffuser keys (DiffuserRake/Limits/Stall) are likewise absent in
+    Race07 files; stock GTR2 cars carry all of them (client setup
+    reads them unconditionally — inventory diff vs stock M3 GTR,
+    2026-12-06). Defaults: AllowNoAntiSway=1, rates (0.0, 0.0)
+    (springs-based anti-sway: rates not applicable), diffuser values
+    copied from the stock M3 GTR.
     """
     import gtl_to_gtr2 as gtl
     present = gtl.gdb_key_values(data)
@@ -700,6 +707,17 @@ def _fix_hdc_tire_settings(data: bytes) -> bytes:
             in_suspension = True
             if "correctedinnersuspheight" not in present:
                 out.append(f"CorrectedInnerSuspHeight=-1{ending}")
+            if "allownoantisway" not in present:
+                out.append(f"AllowNoAntiSway=1{ending}")
+            if "rearantiswayrate" not in present:
+                out.append(f"RearAntiSwayRate=(0.0, 0.0){ending}")
+        elif stripped == "[DIFFUSER]":
+            if "diffuserrake" not in present:
+                out.append(f"DiffuserRake=(0.005, -5.0, 150.0){ending}")
+            if "diffuserlimits" not in present:
+                out.append(f"DiffuserLimits=(0.010, 0.100, 0.055){ending}")
+            if "diffuserstall" not in present:
+                out.append(f"DiffuserStall=(0.0, 1.0){ending}")
         elif stripped.startswith("["):
             in_suspension = False
     return "".join(out).encode("latin-1")

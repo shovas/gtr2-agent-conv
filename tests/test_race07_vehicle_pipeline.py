@@ -242,6 +242,8 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             (src / "TinyCar.hdc").write_bytes(
                 b"[SUSPENSION]\r\n"
                 b"TireBrand=SHARED_TIRE\r\nTireCompoundSetting=2\r\n"
+                b"[DIFFUSER]\r\n"
+                b"DiffuserBase=(0.0, 0.0, 0.0)\r\n"
                 b"[FRONTLEFT]\r\n//SpringMult=0.94\r\n")
             (src / "52" / "00052_TinyCar.car").write_bytes(
                 b'HDVehicle=TinyCar.hdc\r\n'
@@ -266,6 +268,11 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertIn("DamperMult=1.0", hdc)
             self.assertIn("SpringMult=0.94", hdc)
             self.assertIn("CorrectedInnerSuspHeight=-1", hdc)
+            self.assertIn("AllowNoAntiSway=1", hdc)
+            self.assertIn("RearAntiSwayRate=(0.0, 0.0)", hdc)
+            self.assertIn("DiffuserRake=(0.005, -5.0, 150.0)", hdc)
+            self.assertIn("DiffuserLimits=(0.010, 0.100, 0.055)", hdc)
+            self.assertIn("DiffuserStall=(0.0, 1.0)", hdc)
             cas = (dst / "TinyCar.cas").read_bytes().decode("latin-1")
             self.assertIn("AmbientShadA.dds", cas)
             self.assertNotIn(", Null,", cas)
