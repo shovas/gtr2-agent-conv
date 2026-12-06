@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-05 - Driver exits GTR2 gracefully via menus (no timeout kill)
+
+`gtr2_drive_linux.py` now ends runs with an in-menu exit (pause → Return to Garage → Leave Track → EXIT, both confirm ticks), verified by process exit, instead of relying on the launch timeout. Opt out with `--no-exit-game`; the 7200 s launch timeout remains only as a safety net.
+
 ## 2026-12-05 - GTR2 sandbox drives a full lap and pits in (bonus complete)
 
 New `gtr2_drive_linux.py` drives the sandbox car end-to-end under Wine/Xvfb: garage exit (AIW pit geometry), pit lane, merge, a complete lap (telemetry lap increment), and with `--bonus` a pit-in to the box (pit-stop clipboard/crew) returning to the garage menu. Key enabler: mouse steering (positional warp) and mouse-button throttle are reliable under Wine, while keyboard analog holds flicker — see `docs/gtr2-runtime-setup.md`.

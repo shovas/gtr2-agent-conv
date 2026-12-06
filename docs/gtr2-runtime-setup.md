@@ -414,3 +414,9 @@ back into the box (pit clipboard + crew service), ESC → Return to Garage.
 Caveats: `--bonus` pit-in stop uses brake+clutch with a speed-reading stop
 condition; engine stall restart via W/S did not register (Return to Garage
 for a fresh engine); game auto-resets to monitor after a stall timeout.
+
+**Graceful exit (default on):** the driver exits GTR2 via in-game menus when it
+finishes or aborts — pause (ESC) → Return to Garage → LEAVE TRACK → confirm
+tick (660,300) → EXIT → confirm tick — and verifies the process is gone
+(`--no-exit-game` opts out). The launch script's `timeout 7200` is only a
+safety net; manual menu-exit coordinates were verified live 2026-12-05.

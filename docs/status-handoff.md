@@ -8,7 +8,9 @@ Snapshot for clean-context resumption. Canonical setup recipe:
 
 - Branch `master`, ahead of `origin/master`, **not pushed** (push only on
   explicit prompt after `python3 pre_push_check.py` passes).
-- Scratch runtime sandbox (disposable, full copy — never symlink assembly):
+- Driver exits GTR2 gracefully via menus by default (`--no-exit-game` opts out); the 7200 s launch timeout is only a safety net (verified 2026-12-05: process gone after menu exit).
+
+Scratch runtime sandbox (disposable, full copy — never symlink assembly):
   `$HOME/tmp/opencode/gtr2_full_sandbox` (copy of
   `../isimotor/GTR2Steam`; `GTR2.exe` original, SHA256
   `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`,

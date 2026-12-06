@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-05 17:35:00 -0500
+- Graceful driver exit: `gtr2_drive_linux.py` exits GTR2 via in-game menus by default (ESC pause -> Return to Garage -> LEAVE TRACK (82,572) -> tick (660,300) -> EXIT (81,555) -> tick), verified by process exit; `--no-exit-game` opts out. Fixed two ctypes crashes en route (XDefaultRootWindow argtypes truncation; XGetGeometry segfault — click mapping now fixed 1.6x/+32). Launch timeout is a safety net only.
+
 ## 2026-12-05 17:20:00 -0500
 - Driving objective met: `gtr2_drive_linux.py` (new repo tool) completes garage exit -> pit lane -> merge -> lap (~277 s, lap increment) -> pit-in bonus (box stop, pit clipboard/crew, Return to Garage). Mouse steering (positional warp) + mouse-button throttle proved reliable under Wine/Xvfb; keyboard analog holds flicker (~0.1) while pulses give partial pedals and single-press shifts work with `Shift Mode="0"`/`Auto Clutch="0"`. Telemetry via `$rFactorShared$` through `/proc/<pid>/mem`. Updated setup doc, handoff, SUMMARY, CHANGES, runtime-wine topic.
 

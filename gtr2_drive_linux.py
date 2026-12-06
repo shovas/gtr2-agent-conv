@@ -141,26 +141,23 @@ Xtst.XTestFakeKeyEvent.argtypes=[ctypes.c_void_p,ctypes.c_uint,ctypes.c_int,ctyp
 Xtst.XTestFakeKeyEvent.restype=ctypes.c_int
 _disp=X11.XOpenDisplay(b':79')
 def _find_top():
-    # locate the GTR2 top-level window by name (id changes per session)
+    # locate the GTR2 top-level window by name among direct root children (id changes per session)
     X11.XQueryTree.argtypes=[ctypes.c_void_p,ctypes.c_ulong,ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.POINTER(ctypes.c_ulong)),ctypes.POINTER(ctypes.c_uint)]
     X11.XFetchName.argtypes=[ctypes.c_void_p,ctypes.c_ulong,ctypes.POINTER(ctypes.c_char_p)]
     X11.XFree.argtypes=[ctypes.c_void_p]
-    def walk(win,depth=0):
-        if depth>4: return None
-        rr=ctypes.c_ulong(); pr=ctypes.c_ulong(); ch=ctypes.POINTER(ctypes.c_ulong)(); n=ctypes.c_uint()
-        if not X11.XQueryTree(_disp,win,ctypes.byref(rr),ctypes.byref(pr),ctypes.byref(ch),ctypes.byref(n)): return None
-        found=None
-        for i in range(n.value):
-            w=ch[i]; nm=ctypes.c_char_p()
-            if X11.XFetchName(_disp,w,ctypes.byref(nm)) and nm.value:
-                name=nm.value.decode(errors='ignore'); X11.XFree(nm)
-                if name.strip().upper()=='GTR2': found=w
-            if found is None:
-                r=walk(w,depth+1)
-                if r: found=r
-        return found
+    X11.XDefaultRootWindow.argtypes=[ctypes.c_void_p]; X11.XDefaultRootWindow.restype=ctypes.c_ulong
     root=X11.XDefaultRootWindow(_disp)
-    return walk(root) or 0x1c00001
+    rr=ctypes.c_ulong(); pr=ctypes.c_ulong(); ch=ctypes.POINTER(ctypes.c_ulong)(); n=ctypes.c_uint()
+    if not X11.XQueryTree(_disp,root,ctypes.byref(rr),ctypes.byref(pr),ctypes.byref(ch),ctypes.byref(n)):
+        return 0x1c00001
+    found=None
+    for i in range(n.value):
+        w=ch[i]; nm=ctypes.c_char_p()
+        if X11.XFetchName(_disp,w,ctypes.byref(nm)) and nm.value:
+            name=nm.value.decode(errors='ignore'); X11.XFree(nm)
+            if name.strip().upper()=='GTR2': found=w
+    if ch: X11.XFree(ch)
+    return found or 0x1c00001
 TOP=int(os.environ.get('GTR2_TOP','0'),0) or _find_top()
 def _kc(name): return X11.XKeysymToKeycode(_disp,X11.XStringToKeysym(name.encode()))
 KEYS={n:_kc(n) for n in ['Up','Down','Left','Right','q','g','j','f','w','s']}
@@ -179,8 +176,55 @@ def set_button(btn,down):
     Xtst.XTestFakeButtonEvent(_disp,btn,1 if down else 0,0)
 def warp_mouse(x,y=512):
     Xtst.XTestFakeMotionEvent(_disp,-1,int(x),int(y),0)
+X11.XQueryTree.argtypes=[ctypes.c_void_p,ctypes.c_ulong,ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.POINTER(ctypes.c_ulong)),ctypes.POINTER(ctypes.c_uint)]
+X11.XGetGeometry.argtypes=[ctypes.c_void_p,ctypes.c_ulong,ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_uint),ctypes.POINTER(ctypes.c_uint)]
+X11.XTranslateCoordinates.argtypes=[ctypes.c_void_p,ctypes.c_ulong,ctypes.c_ulong,ctypes.c_int,ctypes.c_int,ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_ulong)]
+X11.XFetchName.argtypes=[ctypes.c_void_p,ctypes.c_ulong,ctypes.POINTER(ctypes.c_char_p)]
+X11.XFree.argtypes=[ctypes.c_void_p]
+_client=None
+def find_client():
+    global _client
+    if _client: return _client
+    rr=ctypes.c_ulong(); pr=ctypes.c_ulong(); ch=ctypes.POINTER(ctypes.c_ulong)(); n=ctypes.c_uint()
+    if X11.XQueryTree(_disp,TOP,ctypes.byref(rr),ctypes.byref(pr),ctypes.byref(ch),ctypes.byref(n)):
+        for i in range(n.value): _client=ch[i]; break
+    return _client or TOP
+def click_canvas(cx,cy):
+    # Verified fixed mapping (all sessions): 800x600 canvas letterboxed in 1280x1024 window,
+    # client 1280x960 at root (0,32): root = (cx*1.6, cy*1.6+32). Avoid XGetGeometry (crashes here).
+    rx=int(cx*1.6); ry=int(cy*1.6+32)
+    Xtst.XTestFakeMotionEvent(_disp,-1,5,5,0); X11.XSync(_disp,0); time.sleep(0.08)
+    Xtst.XTestFakeMotionEvent(_disp,-1,rx,ry,0); X11.XSync(_disp,0); time.sleep(0.06)
+    Xtst.XTestFakeButtonEvent(_disp,1,1,0); X11.XSync(_disp,0); time.sleep(0.06)
+    Xtst.XTestFakeButtonEvent(_disp,1,0,0); X11.XSync(_disp,0); time.sleep(0.1)
+def tap_key(name,hold=0.15):
+    kc=_kc(name)
+    Xtst.XTestFakeKeyEvent(_disp,kc,1,0); X11.XSync(_disp,0); time.sleep(hold)
+    Xtst.XTestFakeKeyEvent(_disp,kc,0,0); X11.XSync(_disp,0)
 def focus_top():
     X11.XSetInputFocus(_disp,ctypes.c_ulong(TOP),1,0); X11.XSync(_disp,0)
+
+def exit_game(telem):
+    """Graceful in-menu exit: pause -> Return to Garage -> Leave Track -> confirm -> EXIT -> confirm.
+    Coordinates verified live 2026-12-05 (LEAVE TRACK canvas (82,572); confirm tick (660,300); EXIT (81,555))."""
+    print('exit_game: graceful menu exit...',flush=True)
+    try:
+        t=telem.read()
+    except Exception:
+        t=None
+    if t is not None and t['rpm']>400:
+        tap_key('Escape'); time.sleep(1.5)
+        tap_key('Return'); time.sleep(3.0)
+    click_canvas(82,572); time.sleep(2.0)    # LEAVE TRACK
+    click_canvas(660,300); time.sleep(2.0)   # confirm tick -> main menu
+    click_canvas(81,555); time.sleep(2.0)    # EXIT
+    click_canvas(660,300); time.sleep(2.0)   # confirm exit to Windows
+    for _ in range(60):
+        if not os.path.exists(f'/proc/{telem.pid}'):
+            print('exit_game: GTR2 exited via menus',flush=True); return True
+        time.sleep(0.5)
+    print('exit_game: WARN process still alive after menu exit sequence',flush=True)
+    return False
 
 def main():
     import argparse
@@ -188,6 +232,8 @@ def main():
     ap.add_argument('--seconds',type=float,default=1200)
     ap.add_argument('--stop-after-merge',action='store_true')
     ap.add_argument('--bonus',action='store_true',help='after lap, pit in to box and stop')
+    ap.add_argument('--exit-game',action='store_true',default=True,help='gracefully exit GTR2 via menus at end (default)')
+    ap.add_argument('--no-exit-game',dest='exit_game',action='store_false')
     ap.add_argument('--log',default='/tmp/drive_log.csv')
     ap.add_argument('--aiw',default=os.path.expanduser('~/tmp/opencode/gtr2_full_sandbox/GameData/Locations/Anderstorp/3Anderstorp.AIW'))
     args=ap.parse_args()
@@ -461,7 +507,11 @@ def main():
             elapsed=time.time()-loop_t
             if elapsed<0.02: time.sleep(0.02-elapsed)
     finally:
-        release_all(); logf.close()
+        release_all()
+        if args.exit_game:
+            try: exit_game(telem)
+            except Exception as e: print(f'exit_game failed: {e}',flush=True)
+        logf.close()
         print(f'done phase={phase} t={now():.1f}',flush=True)
 
 if __name__=='__main__':
