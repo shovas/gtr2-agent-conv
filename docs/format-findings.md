@@ -1429,6 +1429,22 @@ materials fail either at instancing template lookup or at
 registration — distinguishing the two needs the registration call
 site in the serializer (after `0x5e77cb` texture-loop exit).
 
+**Addendum 9 (registration/instancing):** after the texture loop the
+serializer calls `0x5e67f0(file, material, 0, arg)`; nonzero return
+frees the material unregistered (later registry-by-name lookup then
+fails with `Error loading global material`). That function
+normalizes the name (per-char transform via `0x63db7c`, 0x400 cap)
+and lookups via `0x5e4fd0`. Instancing getters `0x5e53c0`/`0x5e5450`
+share selector field `+0xfc` (arg `0x63` = use selector) choosing
+fields `+0x108/+0x214/+0x320` (getter2 `+0x10c/+0x218/+0x324`),
+filled from file words at serializer offsets 144/408/672; lookup
+`0x5e5260` returns `textures[index]` from array at `+0x104` bounded
+by count at `+0x100`. Header bit5 (`0x20` of the word at file +64)
+gates setter `0x5e5790(obj,2,255)` (=1.0f into field `+0x54`) during
+serialization. Bar lookup `0x442d80` writes zero vectors on miss
+(deterministic), so the inertia crash is a registration/lookup
+failure upstream, not garbage memory.
+
 **Addendum 5 (gate normalization tested):** rebuilding every
 gate=2/gate=6 texture record in gate=1 layout (172-byte records,
 blob dropped) still fails instancing with the clean
