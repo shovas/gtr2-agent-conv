@@ -420,3 +420,55 @@ finishes or aborts — pause (ESC) → Return to Garage → LEAVE TRACK → conf
 tick (660,300) → EXIT → confirm tick — and verifies the process is gone
 (`--no-exit-game` opts out). The launch script's `timeout 7200` is only a
 safety net; manual menu-exit coordinates were verified live 2026-12-05.
+
+## Converted-car sandbox exe guards + pilot notes (2026-12-06)
+
+Sandbox-only `GTR2.exe` patches (never repo code; backup
+`GTR2.exe.bak-20261206-pilot29` predates the latest guards). Method:
+find zero/`0xCC` padding runs in `.text` excluding already-used cave
+ranges, verify original bytes at the site, jmp to a cave, jump back
+to the next original instruction. Shared pointer validator stub at
+`0x66af68` (input `eax` → validated value or zero-buffer pointer at
+`0x66af4d`; checks nonzero, 4-aligned, `< 0x40000000` — v1's
+sign-bit check passed NaN float-bits `0x7fc00000`). Zero buffers are
+verified zero padding in caves (16 B at `0x66af4d`; offset-adjusted
+substitute for the `0x450281` object reads).
+
+| Site | Condition | Fallback |
+|---|---|---|
+| `0x5d50c0` (pre-existing) | null object in setter path | skip call |
+| `0x51d61d` monitor slot loop | slot first field null | skip entry |
+| `0x5a0600` vec helper | null `this` | `ret $4` |
+| `0x405610` vec3-subtract | arg `< 0x10000` (incl. `edi+4` with `edi=0`) | zero out-vec |
+| `0x591055` caller of `0x402c90` | return null | `edi := ebx` (arg1 vec) |
+| `0x42a55d` | `[vehicle+0x4ee0]` invalid | `fldz` |
+| `0x58a477` (in `0x58a460`), `0x5359e6`, `0x58a7bd`, `0x55b705` | sub-object `+0x110/+0x114` float-bits/invalid | zero-buffer pointer via validator |
+| `0x5097f3` | `edi=0` compare | treat as equal |
+| `0x450281` | `[mgr+0xc8]=0` | zero-object substitute pointer |
+| `0x450424` | `ecx` garbage | sanitize `ecx` via validator |
+| `0x45045c` | `ecx` invalid at `flds` | `fldz` |
+
+Bugs found in guards themselves (check displacements/opcodes after
+writing): rel8 patch overwrote a `jne` opcode in the validator
+(fault at stub+11); `fstps` (`d9 5c`) vs `flds` (`d9 44`) mixup
+invalidated pilot52; caves placed at `.text` start (`0x401000`) are
+zero padding — verify against a backup before reuse.
+
+Pilot pitfalls (converted BMW, bypassed `.cas`): click sequences can
+desync onto the SUMMARY screen — CONTINUE (733,515 canvas) sometimes
+needs a second click; wait for `PlayerFile::Restart` in `trace.txt`
+before DRIVE (759,554), click DRIVE twice (first may only focus).
+Crash dialogs appear ~30–60 s after the click (dump writing);
+screenshot early shows a clean monitor — always check
+`UserData/Log/Minidump/` and the crash-window list before concluding.
+Minidump analysis: fault VA from ExceptionStream; registers at
+CONTEXT+156 (`edi,esi,ebx,edx,ecx,eax,ebp,eip`, then SegCs/EFlags/Esp
+— `esp` is the 11th dword); thread stacks come from the Memory64
+list (stream 9 ranges), not ThreadList RVAs. **Scan dumps before
+deleting them** (pilot55 lost its stack this way); delete after
+reading — dumps are ~500 MB and `/home` is ~97% full. Kill by exact
+PID (`kill -9 $(pgrep -x GTR2.exe)`); never pattern-kill.
+Setup also logs `tire_manager 1172: Non-existent tire brand ""` x4
+for the converted car (uninvestigated). Evidence screenshots:
+`$TMPDIR/gtr2_acceptance/pilot{28b,32,33,34,35,36b,37,38,39,40,41,42,43,44,45,46b,47b,48,49,50b,51,52,53,54,54b,54c,55}_*.png`;
+fault-by-fault RE detail in `docs/format-findings.md` §15 Addenda 10–13.

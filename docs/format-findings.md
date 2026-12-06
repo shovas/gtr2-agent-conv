@@ -1429,6 +1429,131 @@ materials fail either at instancing template lookup or at
 registration — distinguishing the two needs the registration call
 site in the serializer (after `0x5e77cb` texture-loop exit).
 
+**Addendum 13 (DRIVE-transition crash chain, sandbox guards, 2026-12-06):**
+with the sandbox `.cas` bypasses + patched `.hdc` (Addendum 12) the
+monitor loads; clicking DRIVE then crashes sequentially, each sandbox
+exe guard moving the fault forward (order varies run-to-run). Sites,
+all with the converted vehicle object incompletely registered:
+(1) monitor slot loop `0x51d61d` — null first field of a 100-byte-stride
+slot array; guarded (skip null entry). (2) Vec helper `0x5a0600` null
+`this`; guarded at entry (`ret $4`). (3) Vec3-subtract `0x405610`:
+arg3 is `edi+4` where `edi` is the return of lookup `0x402c90` = 0
+(its object arg is null) — fixed caller-side at `0x591055`
+(`edi := ebx`, the lookup's arg1 vec) plus entry validation;
+downstream dot helper `0x405640` faults from the same `edi=0`.
+(4) `0x42a55d`/`0x42a563`: `vehicle+0x4ee0[0]` (pointer array,
+zero-initialized by the sole store at `0x420e62`) is null →
+`flds 0x1c(%edx)`; guarded with `fldz` fallback. (5) Vehicle
+sub-object at `vehicle+0x3e64` (returned by `0x585c10`) holds float
+bits at `+0x110`/`+0x114` (`0xbe2f1004`, `0x3fcccccd`=0.9f) where
+consumers expect pointers; guarded consumers: `0x58a460`,
+`0x5359e6`, `0x58a7bd`, `0x55b705`. Suspect writers (unproven):
+indexed float store at `0x58904b` (`vehicle+0x3f74 + rand*0xfc`)
+overwriting pointer slots, or the attachment init at `0x51b1cd`
+(`mov %ebp,0x3f78(%esi)`, name-lookup fills at `0x516cc5`) never
+running for converted cars. (6) `0x5097f3`: `cmp %ebx,0x130(%edi)`
+with `edi=[eax+0x4454]=0` on the branch where `[eax+0x39e4]!=0`
+skips the registering call `0x4494c0` (global `0x9465a0`) — guarded
+treat-as-equal. (7) `0x450281`: `[mgr+0xc8]` (mgr `0x9465a0`) is 0 →
+`flds 0x98(%ebx)`; guarded by substituting a zero-object pointer
+(base adjusted so `+0x98..+0xb0` reads land in zero padding) —
+note later reads of other pointer fields from the substitute
+(`+0x110`) yield code/padding bytes, hence (8). (8) `0x450424` block:
+`ecx` garbage (`0x75c98503`, NaN `0x7fc00000`) dereferenced at
+`0x45045c`/`0x45046d`/`0x45047e` — `ecx` sanitized once at `0x450424`
+via the shared validator (below); `0x45045c` also individually
+guarded. Shared validator stub (sandbox exe `.text` padding,
+`0x66af68`): input `eax`, returns value or pointer to a zero buffer
+(`0x66af4d` region) when null, misaligned, or `>= 0x40000000`
+(v2; v1's sign-bit check passed NaN bits `0x7fc00000`). Two guard
+bugs were found and fixed in-session: a rel8 displacement patch
+overwrote a `jne` opcode (fault at stub+11), and an `fstps`/`flds`
+opcode mixup (`d9 5c` vs `d9 44`) invalidated one pilot run.
+Latest state (pilot55): monitor reached, then crash at `0x55b711`
+with `esi` itself garbage (`0xf9e4bb4`) and `ecx=eax=0` despite the
+intact `0x55b705` cave + validator (only rel32 entry to `0x55b711`
+is the cave's jump-back; a rel8 jump into the block or thread
+context difference — fault tid 288 vs main 284 — is suspected;
+dump was deleted after a regs-only scan, preserve full dump next
+time). Also observed: click sequences can desync onto the SUMMARY
+screen (CONTINUE sometimes needs a second click), and setup logs
+`tire_manager 1172: Non-existent tire brand ""` x4 (brand empty at
+that stage despite `TireBrand=2008_Yokohama_RWD` in the `.hdc`).
+Guards are sandbox-exe-only and substitute zeros/no-ops (semantics
+unverified); inventory in `docs/gtr2-runtime-setup.md`.
+
+**Addendum 12 (converted-car inventory diffs, 2026-12-06):** section/key
+inventories of `.sp` and `.car` are **identical** between the converted
+BMW 320si and stock BMW M3 GTR. The `.hdc` differs: `SpringMult` per
+corner exists only as the Race07 comment `//SpringMult=0.94` (the
+parser ignores it; earlier existence checks were fooled by the
+comment), and `[SUSPENSION] AllowNoAntiSway` + `RearAntiSwayRate` and
+`[DIFFUSER] DiffuserRake/DiffuserLimits/DiffuserStall` are absent.
+`GEAR6SETTING` absence is correct (`ForwardGears=5`; the stock
+reference is a 6-speed). Sandbox `.hdc` patched 2026-12-06
+(`SpringMult=0.94` uncommented per corner, `AllowNoAntiSway=1`,
+`RearAntiSwayRate=(0.0, 0.0)`, stock-neutral diffuser values);
+porting these defaults into `race07_vehicle_to_gtr2.py` is pending.
+
+**Addendum 11 (registration/query side, corrected, 2026-12-06):**
+`0x5e67f0` is a list duplicate-search, not a registrar: it probes
+`this+0x24` via `0x5e7a30(list, arg2)`, iterates with `0x48b0b0`, and
+matches when `(entry_word0 & arg3)==0` and the strings at `+4` are
+equal (2-byte-stride compare); nonzero return = duplicate found
+(serializer frees the copy at `0x5e783e`), zero = proceed (sets bit0
+of the material word0). Before it, the serializer calls
+`0x5e6210(manager, material, &local)`, which builds a 4-char ID
+string (hash/time/rand via `0x63cf16`/`0x63cf28`, chars clamped
+`0x30..0x7e`) copied into `material+0x44` by `0x63b920`. Query side
+(`0x5ea6xx` loop over `[ebx+0x16c]`, stride `0x6c`): material object
+at `entry+4`, getter `0x5e55e0(obj, 0x63, &local)`; failure prints
+`Error loading global material %s` with the entry name at `+8`;
+neighboring strings are `Material global/local mismatch.` and
+`Ghost material global/local mismatch.`, plus `Could not find
+shader %s for mesh %s`. A GMT material-lib **include** mechanism
+exists in wrapper `0x5e7f60` (`this+0x168` count, `+0x16c` array;
+args include-name at `[ebp+0x14]`, has-include byte at `[ebp+0x18]`;
+errors `Invalid material lib for GMT include file %s.` /
+`Error opening GMT include file %s.`), but the GMT-load caller at
+`0x60c52a` passes include=0 — whether stock vehicle scenes load a
+shared lib that registers wheel/RPM templates is untested.
+Instancing flow refined: virtual `[ebx]+0x278` fetch (buffer, `edi`)
+→ template `[esi+0x58]`; selector 2 written to `[esi+4]+0xfc` when
+`[ebx+0x78]!=0x101`; if template==`edi`, its name (getter
+`0x5e55e0(obj,1)`) is `strcmp`ed against `L0NOLIGHTING` to choose
+`L0DIFFUSET0` vs `L0BUMPT0` for a second fetch; both paths converge
+on `0x5fa040(template, 0)` at `0x616102`, null → abort `0x6161c6`,
+then getters `0x5e53c0`/`0x5e5450` with arg `0x63`.
+
+**Addendum 10 (vehgen material rejection — record-level exonerations,
+2026-12-06):** a sequential parser using the serializer consumption
+model parses converted and stock GMT material tails exactly and
+resyncs every record; RPMLIGHT1 (gate=2, count=2, stride 192,
+record 1164) is stride-consistent — the earlier RPMLIGHT
+stride-desync suspect (Addendum 4, texture-loop) is refuted for
+this material. Full header-word diffs (22 words @ record+64..+151,
+stage tails, mid24): converted `HUBS_SPINDLES` vs converted
+`WC_TEAM_BODY` are **identical** in every compared word; converted
+RPMLIGHT1 vs stock RPMLIGHT1 differ only in hdr0 bit16, hdr words
+@120/@124 (0 vs 1.0f), @132 (2 vs 5), @136 (2 vs 6), while their
+texture sigs are identical `(0,1,2,2)`. Sandbox A/B tests that did
+**not** change the vehgen/tmpvehicle global-material errors
+(`RPMLIGHT1`, `BMW_320SI_WHEEL_STYLE1`): transplanting the stock
+RPMLIGHT header words; rebuilding every gate>1 texture record in
+gate=1 layout (119 records, all wheel/steering/light GMTs);
+clearing mesh-record word1 bit29 (`0x20004011`->`0x4011`, 101
+records; all converted GMTs have it, no stock GMT does); setting
+GMT flags to `0x4000000` (76 files); adding missing texture
+members. Texture audit: 32 texture refs, only 5 missing under
+candidate forms (stem, stem+`.DDS`, stem+`00.DDS`, `00001_`-prefixed):
+`BMW_320SI_WHEEL_STYLE1` (only `00016_`/`00017_` `STYLE100+`
+present), `MOTEC_LED_RED` (absent; stock has
+`MAGNETTI_MT940_REDLIGHT00.DDS`), `BMW_320SI_LIGHTS`, plus global/
+pseudo `MATH` and `BFA`. MAS member types already match stock
+(GMT=17, DDS=55) and the `.cas` steering block matches stock form.
+Conclusion: rejection is instancing/registration *context*
+(template manager/fetch above), not the record/file bytes tested.
+
 **Addendum 9 (registration/instancing):** after the texture loop the
 serializer calls `0x5e67f0(file, material, 0, arg)`; nonzero return
 frees the material unregistered (later registry-by-name lookup then

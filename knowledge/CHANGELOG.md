@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-06 11:14:58 -0500
+- Phase 2 converted-BMW debugging session recorded (`docs/format-findings.md` §15 Addenda 10–13, `docs/negative-results-index.md` §9, `docs/runtime-acceptance-plan.md`, `docs/gtr2-runtime-setup.md` guard inventory): sequential GMT material parse resyncs all records (RPMLIGHT desync refuted); passing/failing material headers word-identical where it matters; sandbox A/B exonerations for vehgen `RPMLIGHT1`/`WHEEL_STYLE1` rejection (header transplant, gate=1 rebuild, mesh bit29, GMT flags, texture additions — texture audit: 5/32 refs missing incl. `MOTEC_LED_RED`, `STYLE1` 00001 variants); registration/query/include-lib mechanics corrected (`0x5e67f0` duplicate-search, `0x5e6210` 4-char ID, `0x5e7f60` include wrapper, instancing fetch abort `0x616109`); `.sp`/`.car` inventories identical to stock, `.hdc` gaps (`SpringMult` commented, `RearAntiSwayRate`, `AllowNoAntiSway`, diffuser keys) sandbox-patched pending converter port; DRIVE-transition guard chain (11 sandbox exe sites + shared validator v2 range `<0x40000000`) reaches monitor reliably, latest crash `0x55b711` garbage-`esi` anomaly (dump lost after regs-only scan). No converted-car cockpit/telemetry yet; Phase 3 gaps unchanged.
+
 ## 2026-12-05 17:35:00 -0500
 - Graceful driver exit: `gtr2_drive_linux.py` exits GTR2 via in-game menus by default (ESC pause -> Return to Garage -> LEAVE TRACK (82,572) -> tick (660,300) -> EXIT (81,555) -> tick), verified by process exit; `--no-exit-game` opts out. Fixed two ctypes crashes en route (XDefaultRootWindow argtypes truncation; XGetGeometry segfault — click mapping now fixed 1.6x/+32). Launch timeout is a safety net only.
 

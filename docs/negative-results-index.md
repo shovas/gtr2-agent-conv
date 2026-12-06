@@ -144,6 +144,28 @@ it before designing new experiments in those areas.
 Only explicit stage synthesis could still fix this label, and it would drop or
 repurpose three road-detail textures; it is not a conservative conversion.
 
+## 9. Converted-car vehgen global-material rejection (RPMLIGHT1 / WHEEL_STYLE1) — unresolved (2026-12-06)
+
+Full logs in `docs/format-findings.md` §15 Addenda 10–11, 13. The
+converted BMW 320si fails vehgen/tmpvehicle with
+`Error loading global material RPMLIGHT1` / `BMW_320SI_WHEEL_STYLE1`
+unless those `.cas` instances are bypassed in the sandbox.
+
+| Rejected hypothesis | Evidence | Reconsider when |
+|---|---|---|
+| Material header words (hdr0 bit16, @120/@124, @132, @136) | Transplanting stock RPMLIGHT1 values into converted records changes nothing (pilot38) | Trace shows a header word consumed as template id |
+| Texture gate word / blob layout (gate=2 RPMLIGHT, gate=3 wheel) | Rebuilding all 119 gate>1 records in gate=1 layout (172 B) changes nothing; sequential parse resyncs every record either way | Serializer trace shows gate-dependent reads past the modeled consumption |
+| Mesh-record word1 bit29 (`0x20004011` in all converted GMTs, `0x4011` in stock) | Clearing it in 101 mesh records changes nothing (pilot40) | Producer trace shows the bit gating material registration |
+| GMT file flags word (`0x20` converted vs `0x0`/`0x4000000` stock) | Setting all 76 GMTs to `0x4000000` changes nothing (pilot42); converted body already passes at `0x20` | — |
+| Missing texture members (`STYLE1` only as 00016/00017 variants, `MOTEC_LED_RED` absent, `BMW_320SI_LIGHTS`) | Adding prefixed/plain copies changes nothing (pilot41); audit: only 5 of 32 refs missing | Texture resolve shown to run before registration |
+| Material/stage names (rename to a passing name, stage renames to stock) | Tested in earlier pilots (see §15 blocked hypotheses); `WC_TEAM_BODY` rename still rejected | — |
+| Stock GMT bytes under BMW member names | Tested earlier: still rejected — registration is archive/scene-context dependent | — |
+
+**Still standing:** the instancing template fetch (`[ebx]` vtable
+`+0x278` → `[esi+0x58]`, abort at `0x616109` when `0x5fa040` returns
+null) and the `0x5e7f60` GMT include-lib mechanism as the untested
+context. Next: compare a stock vehgen scene/load trace against converted.
+
 ## External documentation survey (2026-11-28)
 
 Studio-397 GMT/UVW exporter docs and SimGarage TrkMaker docs were reviewed:
