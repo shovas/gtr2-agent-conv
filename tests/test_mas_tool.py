@@ -36,6 +36,51 @@ class MasToolTest(unittest.TestCase):
         self.assertEqual(entries[0].data, b"hello")
         self.assertEqual(entries[1].data, b"\x00\x01\x02\x03" * 50)
 
+    def _raw_type0_types(self, arc):
+        import struct
+        data = Path(arc).read_bytes()
+        count, = struct.unpack_from("<l", data, 16)
+        return [struct.unpack_from("<I", data, 24 + i * 256)[0] for i in range(count)]
+
+    def test_type0_file_type_preserved(self):
+        # The type-0 record's leading u32 is a file-type field the game
+        # dispatches on; rewriting an archive must not zero it.
+        arc = self.dir / "types.gtr"
+        entries = [
+            mas_tool.Entry(name="mesh.gmt", offset=0, size=0, zsize=0, data=b"g", type=17),
+            mas_tool.Entry(name="tex.dds", offset=0, size=0, zsize=0, data=b"d", type=567),
+            mas_tool.Entry(name="pic.tga", offset=0, size=0, zsize=0, data=b"t", type=20),
+        ]
+        mas_tool.write_archive(arc, entries, mas_type=0)
+        self.assertEqual(self._raw_type0_types(arc), [17, 567, 20])
+        _, read_back = mas_tool.read_archive(arc)
+        self.assertEqual([e.type for e in read_back], [17, 567, 20])
+
+    def test_type0_file_type_inferred_for_fresh_entries(self):
+        arc = self.dir / "infer.gtr"
+        entries = [
+            mas_tool.Entry(name="m.gmt", offset=0, size=0, zsize=0, data=b"g"),
+            mas_tool.Entry(name="t.dds", offset=0, size=0, zsize=0, data=b"d"),
+            mas_tool.Entry(name="p.tga", offset=0, size=0, zsize=0, data=b"t"),
+            mas_tool.Entry(name="b.bmp", offset=0, size=0, zsize=0, data=b"b"),
+            mas_tool.Entry(name="n.txt", offset=0, size=0, zsize=0, data=b"n"),
+        ]
+        mas_tool.write_archive(arc, entries, mas_type=0)
+        self.assertEqual(self._raw_type0_types(arc), [17, 55, 20, 18, 0])
+
+    def test_type0_file_types_survive_real_archive_roundtrip(self):
+        src = CORPUS_ROOT / "GTLSteam/GameData/Locations/Anderstorp/Anderstorp.gtl"
+        if not src.exists():
+            self.skipTest("GTLSteam sample not present")
+        mtype, entries = mas_tool.read_archive(src)
+        if mtype != 0:
+            self.skipTest("sample is not a type-0 archive")
+        out = self.dir / "anderstorp.gtr"
+        mas_tool.write_archive(out, entries, mas_type=mtype)
+        self.assertEqual(self._raw_type0_types(out), self._raw_type0_types(src))
+        _, e2 = mas_tool.read_archive(out)
+        self.assertEqual([e.type for e in e2], [e.type for e in entries])
+
     def test_create_list_extract_cli(self):
         src = self.dir / "src"
         src.mkdir()
@@ -78,12 +123,11 @@ class MasToolTest(unittest.TestCase):
         f = self.dir / "x.txt"
         f.write_bytes(b"x")
         mas_tool.write_archive(arc, [mas_tool.Entry(name="x.txt", offset=0, size=0, zsize=0, data=b"1")], mas_type=0)
-        with self.assertRaises(ValueError):
-            mas_tool.main(["add", str(arc), str(f)])
+        # main() reports operational errors as exit code 2, not exceptions.
+        self.assertEqual(mas_tool.main(["add", str(arc), str(f)]), 2)
         f2 = self.dir / "y.txt"
         f2.write_bytes(b"y")
-        with self.assertRaises(ValueError):
-            mas_tool.main(["update", str(arc), str(f2)])
+        self.assertEqual(mas_tool.main(["update", str(arc), str(f2)]), 2)
 
     def test_delete_missing_returns_nonzero(self):
         arc = self.dir / "arc.gtr"

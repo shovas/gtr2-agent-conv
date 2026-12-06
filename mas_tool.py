@@ -47,6 +47,22 @@ class Entry:
     decoded: bytes | None = None
 
 
+# Type-0/3 directory records start with a u32 file-type field (the low byte is
+# a file-type enum; upper bits carry flags, e.g. DDS entries appear as
+# 23/55/567/2103/8247). Stock GTR2/GTL values by extension: GMT 17, BMP 18,
+# TGA 20, DDS 55 (plain). The GTR2 client refuses members whose type does not
+# match the requested file kind ("Wrong GMT version ... for file X.GMT"), so
+# the field must be preserved on round-trip and inferred for fresh entries.
+_TYPE0_INFER = {".gmt": 17, ".bmp": 18, ".tga": 20, ".dds": 55}
+
+
+def _type0_file_type(entry: Entry) -> int:
+    """File-type field for a type-0/3 record: preserved value, else inferred."""
+    if entry.type:
+        return entry.type
+    return _TYPE0_INFER.get(Path(entry.name).suffix.lower(), 0)
+
+
 def _looks_like_type2(data: bytes) -> bool:
     """Sports Car GT era MAS: no signature, 8-byte header, 32-byte records."""
     if len(data) < 40:
@@ -430,14 +446,14 @@ def read_archive(path: str | os.PathLike, read_data: bool = True) -> tuple[int, 
         for _ in range(file_count):
             raw = f.read(256)
             if mtype == 0:
-                offset, size, zsize, name = struct.unpack("<4xlll240s", raw)
-                entry = Entry(name=name.split(b"\0", 1)[0].decode("latin-1"), offset=offset, size=size, zsize=zsize)
+                ftype, offset, size, zsize, name = struct.unpack("<Illl240s", raw)
+                entry = Entry(name=name.split(b"\0", 1)[0].decode("latin-1"), offset=offset, size=size, zsize=zsize, type=ftype)
             elif mtype == 1:
                 etype, flags, name, offset, size, zsize = struct.unpack("<BBxx236slll4x", raw)
                 entry = Entry(name=name.split(b"\0", 1)[0].decode("latin-1"), offset=offset, size=size, zsize=zsize, type=etype, flags=flags)
             elif mtype == 3:
-                offset, size, zsize, name = struct.unpack("<4xlll4x236s", raw)
-                entry = Entry(name=name.split(b"\0", 1)[0].decode("latin-1"), offset=offset, size=size, zsize=zsize)
+                ftype, offset, size, zsize, name = struct.unpack("<Illl4x236s", raw)
+                entry = Entry(name=name.split(b"\0", 1)[0].decode("latin-1"), offset=offset, size=size, zsize=zsize, type=ftype)
             else:
                 raise ValueError(mtype)
             entries.append(entry)
@@ -534,11 +550,11 @@ def write_archive(path: str | os.PathLike, entries: list[Entry], mas_type: int =
         for e, size, zsize, offset in table:
             name = e.name.encode("latin-1", "replace")
             if mas_type == 0:
-                f.write(struct.pack("<4xlll240s", offset, size, zsize, name))
+                f.write(struct.pack("<Illl240s", _type0_file_type(e), offset, size, zsize, name))
             elif mas_type == 1:
                 f.write(struct.pack("<BBxx236slll4x", e.type, e.flags, name, offset, size, zsize))
             elif mas_type == 3:
-                f.write(struct.pack("<4xlll4x236s", offset, size, zsize, name))
+                f.write(struct.pack("<Illl4x236s", _type0_file_type(e), offset, size, zsize, name))
             else:
                 raise ValueError(mas_type)
 
