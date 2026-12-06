@@ -1361,6 +1361,22 @@ persists with stock tires swapped in. Both need race_gmt
 material-record and Race07-physics conversion research (Phase 3),
 not sandbox patches.
 
+**Addendum 2 (serializer trace):** the material serializer
+(`0x5e7350`) reads count-first material records; per texture record it
+reads name64, then words w0/w1/gate(w2), and when gate > 1 reads a
+count word (w3) and a `count*4` blob — so (6,6)->(3,3) desyncs the
+stream by 12 bytes/record (the resulting throw), while gate-only
+normalization keeps sync but still fails template lookup. Header
+reads include three version-conditional fields (`+0x110`, `+0x21c`,
+`+0x328`: 4 bytes vs 64 bytes chosen by a caller flag) — a layout
+mismatch there desyncs everything downstream, including the texture
+count at `0x5e75e0`; rim GMTs are the prime suspects for a conditional
+field authored in the other layout. Setup-parser sites (`0x4359xx`)
+map `.hdc` keys to vehicle-struct offsets (`CGRightSetting` +0xc44,
+`CGRearSetting` +0xc84, `FrontTireCompoundSetting` +0xbc4,
+`RearTireCompoundSetting` +0xc04, `FuelSetting` +0xd04), matching the
+inertia loop's stride-64 entry fields at `+0xbb0`/`+0xbc4`.
+
 **Addendum:** the `Error loading global material` path
 (`O_BaseGz.cpp:8759`, xref `0x5ea6e9`) is a registry lookup by name
 (`0x5e55e0`) that runs *after* instancing (`0x61615c` family), which
