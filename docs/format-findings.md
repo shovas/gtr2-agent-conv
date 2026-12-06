@@ -1414,6 +1414,21 @@ stage1 tail64) — identical between passing body and failing wheel
 materials, so the selector at runtime `+0xfc` (constructor default
 pending) or another instancing input must differ.
 
+**Addendum 8 (instancing flow):** instancing (`0x61615c` family)
+strcmp's the stage-0 name against `L0NOLIGHTING`/`L0DIFFUSET0`
+string constants, obtains a stage-template manager via virtual
+call `[ebx]+0x278`, sets the template selector to 2 when
+`[ebx+0x78] != 0x101` (`0x615fd4`), then copies fields from stage
+templates into `textures[ID1]` (getter fields at runtime
+`+0x108/+0x214/+0x320`, filled from file words at serializer offsets
+144/408/672 = header params[20], stage0 tail64, stage1 tail64 —
+identical for passing body and failing wheel materials). The
+`Error loading global material` at `0x5ea6e9` is a separate
+registry-by-name lookup (`0x5e55e0`) after instancing, so wheel
+materials fail either at instancing template lookup or at
+registration — distinguishing the two needs the registration call
+site in the serializer (after `0x5e77cb` texture-loop exit).
+
 **Addendum 5 (gate normalization tested):** rebuilding every
 gate=2/gate=6 texture record in gate=1 layout (172-byte records,
 blob dropped) still fails instancing with the clean
