@@ -1401,6 +1401,18 @@ parser sites map `CGRightSetting` +0xc44, `CGRearSetting` +0xc84,
 `FrontTireCompoundSetting` +0xbc4, `RearTireCompoundSetting` +0xc04,
 `FuelSetting` +0xd04.
 
+**Addendum 4 (texture-loop consumption):** per-record serializer
+consumption is `76 + (gate>1 ? 4 + count*4 + 8 : (bit18 ? 8 : 0)) +
+96` bytes (name64 + w0/w1/gate + optional count/blob/words + common
+tail incl. a second 64-byte name read), which matches file strides
+exactly for gate=1 (172), gate=3 (196) and gate=6 (208). RPMLIGHT1-5
+records use gate=2 with **1164-byte strides** — ~972 bytes/record more
+than the serializer consumes, desyncing every subsequent read in that
+GMT (garbage counts -> `bad_alloc` at `0x5e7671`). Converter fix
+direction: rebuild gate=2 texture records in gate=1 layout (truncate
+the inter-record padding, gate:=1) or re-author RPMLIGHT materials
+from stock templates.
+
 **Addendum 3 (serializer consumption):** flag=0 consumption sums
 exactly to the texture-count offset (968) for stock/body/rim alike,
 so no desync occurs in header/stage reads; all texture-record
