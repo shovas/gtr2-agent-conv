@@ -1339,9 +1339,14 @@ settings, cas `AmbientShadA.dds` shadow texture, GMT material textures
 resolved into the archive (23 resolved, 0 unresolved for the pilot car),
 and the `L0NOLIGHTINGT0`→`L0NOLIGHTING` stage-name fix (9 records).
 Remaining client blockers after reconversion: wheel-family materials
-were rejected (`Error loading global material`) until texture-record
-params[2..3]=6 were normalized to 3 (stock uses (3,3)/(1,1)); with
-that fix the rim material loads, but tire-instance GMTs then throw a
+were rejected (`Error loading global material`). Texture-record
+params[2] is a gate/template word and params[3] is the following-blob
+count (the serializer at `0x5e7350` reads a `count*4` blob when the
+gate word is > 1): normalizing both (6,6)->(3,3) desyncs the stream
+and throws `bad_alloc` downstream, so the converter now normalizes
+only the gate word (6->3, stock uses 3 or 1) and preserves the blob
+count. The rim material still does not pass instancing with the gate
+fix alone, and tire-instance GMTs then throw a
 C++ exception (`0xe06d7363`) during vehicle graphics setup — isolated
 to the rim GMTs (disc/lid/center/shadow GMTs error cleanly instead;
 rim mesh records/indices/vertices are sane by our parser, and the

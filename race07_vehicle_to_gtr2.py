@@ -76,14 +76,17 @@ _TEXTURE_NAME_RE = re.compile(
 
 
 def _fix_gmt_texture_params(data: bytes) -> bytes:
-    """Normalize texture-record addressing params 6 -> 3 (client-verified).
+    """Normalize texture-record gate word 6 -> 3 (client-verified).
 
-    Race07 texture records carry params[2]=params[3]=6 where stock GTR2
-    GMTs use (3,3) or (1,1); the GTR2 material loader rejects records
-    with 6 ("Error loading global material"). Records follow each
-    material's stage blocks: a 64-byte name field (sometimes split as
-    BASE\\0DIGIT.EXT) then parameter words; params[2..3] sit at +72/+76
-    from the name field start. Only the exact (6, 6) pair is patched.
+    Texture records carry params[2]=gate/template word and params[3]=
+    following-blob count (the loader reads count*4 blob bytes when the
+    gate word is > 1). Race07 records use gate 6 where stock GTR2 GMTs
+    use 3 (blob present) or 1 (no blob); the material loader rejects
+    gate-6 records ("Error loading global material"). Only the gate
+    word at name+72 is patched; the blob count at name+76 must stay
+    untouched or the stream desyncs and the loader throws bad_alloc
+    downstream. Records are located by their 64-byte name fields
+    (sometimes split as BASE\\0DIGIT.EXT).
     """
     out = bytearray(data)
     for m in _TEXTURE_NAME_RE.finditer(bytes(out)):
@@ -92,7 +95,7 @@ def _fix_gmt_texture_params(data: bytes) -> bytes:
             continue
         a, b = struct.unpack_from("<II", out, i + 72)
         if a == 6 and b == 6:
-            struct.pack_into("<II", out, i + 72, 3, 3)
+            struct.pack_into("<I", out, i + 72, 3)
     return bytes(out)
 
 

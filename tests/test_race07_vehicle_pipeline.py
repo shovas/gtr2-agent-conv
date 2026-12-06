@@ -300,7 +300,8 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         data = clean + frag + bad
         out = pipeline._fix_gmt_texture_params(data)
         self.assertEqual(struct.unpack_from("<II", out, 72), (1, 1))
-        self.assertEqual(struct.unpack_from("<II", out, 160 + 72), (3, 3))
+        # Gate word normalized; blob count preserved (stream stays in sync).
+        self.assertEqual(struct.unpack_from("<II", out, 160 + 72), (3, 6))
         self.assertEqual(struct.unpack_from("<II", out, 320 + 72), (6, 1))
 
     def test_stage_name_fix_only_in_name_fields(self):
