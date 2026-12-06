@@ -1387,6 +1387,16 @@ map `.hdc` keys to vehicle-struct offsets (`CGRightSetting` +0xc44,
 `RearTireCompoundSetting` +0xc04, `FuelSetting` +0xd04), matching the
 inertia loop's stride-64 entry fields at `+0xbb0`/`+0xbc4`.
 
+**Addendum 5 (gate normalization tested):** rebuilding every
+gate=2/gate=6 texture record in gate=1 layout (172-byte records,
+blob dropped) still fails instancing with the clean
+`Error loading global material` (no throw) — so the template
+lookup key is not the gate word. The serializer consumption model
+is otherwise exact (flag=0 sums to the texture-count offset; all
+rim gate/count pairs sane in-file). Next RE target: the template-id
+computation in getter `0x5e53c0` (selector at runtime `+0xfc`
+chooses fields `+0x108`/`+0x218`/`+0x324`) and lookup `0x5e5260`.
+
 **Addendum 4 (inertia lookup):** `0x443380` looks up `fl_steering`/
 `fr_steering` via `0x442d80(this, key, default_float_by_value, out)` —
 the third argument is the float at vehicle `+0x42c` passed *by value*,
