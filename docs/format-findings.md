@@ -1363,9 +1363,16 @@ copies stage fields into a global-material object obtained from a
 manager by a template id computed at `0x5e53c0`; that lookup returns
 null for wheel/brakelight/RPMLIGHT/helmet combos. The tire-instance
 throw is `std::bad_alloc` (RTTI type name recovered from the
-minidump; allocation size not yet captured). Disc-GMT copies of the
+minidump) from a `count*4` allocation at `0x5e7671` in the GMT
+serializer (`0x5e7500` family), where the count comes from a mesh
+object field (`[edi+0x4c]`) filled by earlier serializer reads —
+isolation: rim GMTs active are required, mesh0-stripped still
+throws, GMT flags bit26 (`0x4000000`, the stock 2.10 marker) makes no
+difference. Disc-GMT copies of the
 wheel material differ from rim copies only in offset-like words at
 record offset 1136+. Open questions: how the template id is computed
-from stage combo/header, what the loader expects from wheel-GMT mesh
-roles (stock wheels: 7 meshes/materials; Race07 rims: 2), and which
-`.hdc` fields feed the hdvehicle inertia matrix at `0x443380`.
+from stage combo/header, where the serializer's count field diverges
+for rim GMTs (layout/version dispatch), what the loader expects from
+wheel-GMT mesh roles (stock wheels: 7 meshes/materials; Race07
+rims: 2), and which `.hdc` fields feed the hdvehicle inertia matrix
+at `0x443380`.
