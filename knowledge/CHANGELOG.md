@@ -1,6 +1,9 @@
 # Knowledge changelog
 
 ## 2026-12-06 11:14:58 -0500
+- Push completed: `9ccbca7..904d819` (20 commits, pre-push PASS). Pilots 56–65 recorded in `docs/format-findings.md` §15 Addendum 14 + runtime-setup guard table: shared-tail guard bypasses (`0x58a783`→`0x58a7cd`) require site guards at common tails; inner `+0x110` list walk at `0x4021a4` cycles on self-referencing `0x402c90` objects — capped via global counter `0x6fbff0` (stack-slot attempt corrupted the return address → `EIP=0x1`; all frame locals are temps); monitor load then spins in the `0x440xxx`/`0x43cb90` setup loop (next target). Cave space exhausted — in-place cave upgrades only.
+
+## 2026-12-06 11:14:58 -0500
 - Phase 2 converted-BMW debugging session recorded (`docs/format-findings.md` §15 Addenda 10–13, `docs/negative-results-index.md` §9, `docs/runtime-acceptance-plan.md`, `docs/gtr2-runtime-setup.md` guard inventory): sequential GMT material parse resyncs all records (RPMLIGHT desync refuted); passing/failing material headers word-identical where it matters; sandbox A/B exonerations for vehgen `RPMLIGHT1`/`WHEEL_STYLE1` rejection (header transplant, gate=1 rebuild, mesh bit29, GMT flags, texture additions — texture audit: 5/32 refs missing incl. `MOTEC_LED_RED`, `STYLE1` 00001 variants); registration/query/include-lib mechanics corrected (`0x5e67f0` duplicate-search, `0x5e6210` 4-char ID, `0x5e7f60` include wrapper, instancing fetch abort `0x616109`); `.sp`/`.car` inventories identical to stock, `.hdc` gaps (`SpringMult` commented, `RearAntiSwayRate`, `AllowNoAntiSway`, diffuser keys) sandbox-patched pending converter port; DRIVE-transition guard chain (11 sandbox exe sites + shared validator v2 range `<0x40000000`) reaches monitor reliably, latest crash `0x55b711` garbage-`esi` anomaly (dump lost after regs-only scan). No converted-car cockpit/telemetry yet; Phase 3 gaps unchanged.
 
 ## 2026-12-05 17:35:00 -0500

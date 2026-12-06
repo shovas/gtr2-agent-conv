@@ -1429,6 +1429,45 @@ materials fail either at instancing template lookup or at
 registration — distinguishing the two needs the registration call
 site in the serializer (after `0x5e77cb` texture-loop exit).
 
+**Addendum 14 (shared tails, loop cap, setup spin, 2026-12-06):**
+three findings from pilots 56–65. (1) *Shared-tail bypasses:* several
+guarded blocks are also entered by jumps from other functions that
+skip the load guards — e.g. `jle` at `0x58a783` lands directly on
+`0x58a7cd` (the `flds 0x94(%esi)` tail of the `0x58a7a0` function),
+and `0x45045c`'s `fldz` fallback does not repair `ecx` for the
+downstream `flds 0x9c(%ecx)` at `0x45046d`. Guards must sit at the
+common tail/site (`0x58a7cd`, `0x45046d`, `0x55b711` — the latter
+proves the pattern: with only the load-site guard at `0x55b705` the
+crash persisted with `ecx=eax=0`; the site guard at `0x55b711`
+cleared it). Rel8/rel32/jcc32 target scans into a block are now
+part of the guard workflow. (2) *Inner list-walk cycle:* the walk at
+`0x4021a4` (`esi=[edi+0x110]`, backlink `[esi+0x114]==edi`) cycles
+forever on converted cars because the `0x402c90`-returned object's
+`+0x110` chain self-references; process spins at 99% CPU in the
+`0x582030` callee with trace frozen. Capped with a global counter
+(`0x6fbff0`, `.data` padding): init cave at `0x402196`, inc/check
+cave at `0x4021a4` (cap `0x10000` → exit inner loop to `0x402326`).
+Frame-accounting lesson: the entry `push eax` is cleaned by the
+callee (`ret $4`), so the return address sits at loop-head
+`[esp+0x30]` — a stack counter there produced `EIP=0x1`; all other
+frame locals are per-iteration temps, hence the global counter.
+Cave space is now exhausted in the usual padding pools; later
+guards reuse/extend existing cave slots in place (verified CC
+padding after the `0x402196` cave; absolute-addressing short
+encodings fit the old `0x4021a4` cave's 27 bytes exactly).
+(3) *Next spin:* with the walk capped (counter reads 1, walk exits),
+monitor-load setup proceeds into the `0x440xxx` setup function
+(~0x900-byte frame, repeated `0x43cb90` FP-math calls; EIP samples
+`0x43c184`–`0x43d608`, `0x632f68`) and spins there (trace frozen at
+`PlayerFile::Restart`, no dump). Suspect: a caller loop count from
+a substituted/garbage object, analogous to the capped walk. Also
+recorded: `0x585c10` returns `[vehicle+0x4444]` (the cached
+`0x402c90` result, written back at `0x591061`/`0x585cab`) — the
+pilot29-era `edi:=ebx` substitution at `0x591055` therefore poisons
+`+0x4444` with a vec pointer that later consumers treat as an
+object; replacing that substitution with a zeroed scratch object
+is an open improvement.
+
 **Addendum 13 (DRIVE-transition crash chain, sandbox guards, 2026-12-06):**
 with the sandbox `.cas` bypasses + patched `.hdc` (Addendum 12) the
 monitor loads; clicking DRIVE then crashes sequentially, each sandbox

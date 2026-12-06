@@ -446,7 +446,25 @@ substitute for the `0x450281` object reads).
 | `0x5097f3` | `edi=0` compare | treat as equal |
 | `0x450281` | `[mgr+0xc8]=0` | zero-object substitute pointer |
 | `0x450424` | `ecx` garbage | sanitize `ecx` via validator |
-| `0x45045c` | `ecx` invalid at `flds` | `fldz` |
+| `0x45045c` | `ecx` invalid at `flds` | `fldz` (does not repair `ecx` downstream) |
+| `0x45041b` | `[ebx+0x110]` garbage (cave bytes via substitute object) | validate `ecx` before `fdivs` |
+| `0x45046d` | `ecx=0` at `flds` despite upstream guards | site guard: validate `ecx` |
+| `0x58a7cd` | shared tail entered from `0x58a783` (`jle`), bypassing load guards | site guard: validate `eax` |
+| `0x55b711` | `ecx=eax=0` despite load guards at `0x55b705` | site guard: validate both |
+| `0x402196` + `0x4021a4` | inner `+0x110` list walk cycles (self-referencing object) | global counter (`0x6fbff0`, cap `0x10000`) → exit inner loop |
+
+Shared-tail warning: guard the common tail, not only load sites
+(`jle` at `0x58a783` jumps straight to `0x58a7cd`); scan
+rel8/rel32/jcc32 targets into a block before guarding. Counter
+placement warning: loop-head `[esp+0x30]` in the `0x402100`
+function is the *return address* (entry arg push is callee-cleaned)
+— a stack counter there crashes with `EIP=0x1`; all frame locals
+are per-iteration temps, hence the global counter in `.data`
+padding. Cave space is exhausted; reuse/extend existing cave slots
+in place (verify following padding first). Current state
+(pilot65): monitor load passes the capped walk, then spins ~99%
+CPU in the `0x440xxx` setup function calling `0x43cb90` (no dump,
+trace frozen at `PlayerFile::Restart`).
 
 Bugs found in guards themselves (check displacements/opcodes after
 writing): rel8 patch overwrote a `jne` opcode in the validator
