@@ -452,6 +452,24 @@ substitute for the `0x450281` object reads).
 | `0x58a7cd` | shared tail entered from `0x58a783` (`jle`), bypassing load guards | site guard: validate `eax` |
 | `0x55b711` | `ecx=eax=0` despite load guards at `0x55b705` | site guard: validate both |
 | `0x402196` + `0x4021a4` | inner `+0x110` list walk cycles (self-referencing object) | global counter (`0x6fbff0`, cap `0x10000`) → exit inner loop |
+| `0x62c198` (in-place) | loop head count `[ecx+0x240]` garbage | `cmp $0x10000,%esi; jae` (same 12 bytes, no cave) |
+| `0x62c260` (in-place) | loop tail count `edx` vs garbage `[ecx+0x240]` (back-edge skips head check) | `cmp $1,%edx` (same 6 bytes) |
+| `0x62c221` | wild index `[entry+0x30]` into array at `[ecx+0x22c]` | cave: `and $0xffff,%eax` clamp |
+| `0x62c22a` | garbage pointer value used as `fsubrl` base | VAL call in cave |
+| `0x62c25d` (`fstpl`) | store to unmapped heap hole / RX `.text` substitute | `VirtualQuery` probe cave (skip store on return 0); cave at `0x557b1e` |
+
+VAL v3 (shared validator, now in-place at `0x66af68`): nonzero,
+`>= 0x10000`, `< 0x20000000` → value else substitute `0x66af4d`
+(alignment check dropped for size). Lessons: `VirtualQuery`
+clobbers `edx` — save the pointer on the stack across the call;
+its MBI buffer must not share the loop-counter dword (writes
+BaseAddress over it — cap then trips immediately, benign here);
+return!=0 does not imply writable (`MEM_FREE` queries succeed —
+a `Protect` byte check is designed but did not fit). Cave space
+is exhausted (no free ≥20 B runs); remaining guards are in-place
+operand patches or slot reuse. Current state (pilot85): monitor
+loads, DRIVE spins ~99% CPU in `0x62xxxx`/`0x43xxxx` setup math
+(trace frozen, no dump) — suspect outer loops over garbage counts.
 
 Shared-tail warning: guard the common tail, not only load sites
 (`jle` at `0x58a783` jumps straight to `0x58a7cd`); scan

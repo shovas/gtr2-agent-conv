@@ -1429,6 +1429,40 @@ materials fail either at instancing template lookup or at
 registration — distinguishing the two needs the registration call
 site in the serializer (after `0x5e77cb` texture-loop exit).
 
+**Addendum 15 (62c2xx setup loop series + VAL v3, 2026-12-06):**
+after the `0x4021a4` cap, monitor-load setup reaches the `0x62c2xx`
+accumulation loop (byte-offset `esi`, stride `0x58`, tail count
+`edx` vs `[ecx+0x240]`; `ecx` is the garbage `0x402c90`-cache object
+from Addendum 13). Faults in sequence, each guarded: head check
+`0x62c198` in-place capped (`cmp $0x10000,%esi; jae` — same 12
+bytes, no cave needed); tail check `0x62c260` in-place capped
+(`cmp $1,%edx`, the loop back-edge — the head check alone never
+fires because the tail jumps to `0x62c1aa`, past it); index read
+`0x62c227` clamped (`and $0xffff,%eax` cave at `0x62c221`); value
+read `0x62c22a` (`fsubrl (%eax,%edi,8)`) — VAL-passed garbage
+pointers (`0x3fe83fe4`) faulted on unmapped heap holes, and small
+integers (`0x14`) passed VAL v2, so VAL is now v3: nonzero,
+`>=0x10000`, `<0x20000000` (alignment check dropped to fit the
+27-byte slot; in-place upgrade). The store at `0x62c25d`
+(`fstpl (%eax)`) cannot use the `.text` substitute (RX pages fault
+on write at `Z+edi*8` past `.text` end) — guarded with a
+`VirtualQuery` probe cave (IAT `0x66b0b4`, buffer `0x6fbff0`,
+skip store when return==0). Lessons: `VirtualQuery` clobbers
+`edx` (caller-saved) — save the pointer on the stack across the
+call, not in a register; the MBI buffer at `0x6fbff0` shares the
+`0x4021a4` counter dword, so each probe overwrites it with the
+region BaseAddress (cap then trips immediately — benign here but
+order-dependent); `VirtualQuery` return!=0 does not imply writable
+(`MEM_FREE` regions query successfully — a `Protect` check via
+`cmpb $1, buf+20` was designed but did not fit the 34-byte slot;
+return-check-only cave is flown). Current state (pilot85): monitor
+loads, DRIVE transition spins ~99% CPU in the `0x62xxxx`/`0x43xxxx`
+setup math (EIP samples roam `0x43c184`–`0x43d608`, `0x62a2ff`,
+`0x633309`; trace frozen at `PlayerFile::Restart`; no dump) —
+suspect outer loops over garbage counts from substituted objects.
+Cave space is fully exhausted; remaining guards must be in-place
+operand patches (as at `0x62c198`/`0x62c260`) or slot reuse.
+
 **Addendum 14 (shared tails, loop cap, setup spin, 2026-12-06):**
 three findings from pilots 56–65. (1) *Shared-tail bypasses:* several
 guarded blocks are also entered by jumps from other functions that
