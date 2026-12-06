@@ -1429,6 +1429,28 @@ materials fail either at instancing template lookup or at
 registration — distinguishing the two needs the registration call
 site in the serializer (after `0x5e77cb` texture-loop exit).
 
+**Addendum 16 (cache-poisoning fix + cave logic bug, 2026-12-06):**
+the `0x591055` substitution (`edi := ebx` when `0x402c90` returns
+null) poisons the `[vehicle+0x4444]` cache that `0x585c10` returns
+to every consumer — subsequent setup code treats the borrowed vec
+pointer as an object (float fields at `+0x110/+0x114`, garbage
+counts). Fixed at the store site `0x591061`: the cache now stores a
+zeroed scratch object at `0x6fc400` (`.data` BSS padding) instead of
+`edi` (15-byte cave, site jmp overwrites only the 6-byte store);
+verified live (`[veh+0x4444] == 0x6fc400`). Consumers then read
+zero fields (counts 0 → loops exit; pointers 0 → VAL substitutes).
+Also found by byte-audit: the `0x58a460` cave (v3) never had a
+lower-bound check — its first compare is `0x80000000` with the
+`jb` path falling through to "ok", so `ecx=0` passed straight to
+the `flds` fault. Rewritten compactly via two VAL calls (31 bytes,
+in the same 72-byte slot; VAL v3 uses only `eax`, so `ecx` survives
+the second call). Pilot88: monitor loads, DRIVE spins ~99% CPU
+roaming `0x43xxxx`/`0x62xxxx` setup math (EIP samples `0x43d4f9`,
+`0x402f0d`, `0x62b9a2`; trace frozen, no dump) — remaining outer
+loops over substituted-object counts are the open target; the
+`0x585cab` store inside `0x585c10` may re-poison the cache when
+`0x402c90` returns garbage (guard when observed).
+
 **Addendum 15 (62c2xx setup loop series + VAL v3, 2026-12-06):**
 after the `0x4021a4` cap, monitor-load setup reaches the `0x62c2xx`
 accumulation loop (byte-offset `esi`, stride `0x58`, tail count

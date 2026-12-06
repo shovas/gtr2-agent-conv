@@ -440,7 +440,8 @@ substitute for the `0x450281` object reads).
 | `0x51d61d` monitor slot loop | slot first field null | skip entry |
 | `0x5a0600` vec helper | null `this` | `ret $4` |
 | `0x405610` vec3-subtract | arg `< 0x10000` (incl. `edi+4` with `edi=0`) | zero out-vec |
-| `0x591055` caller of `0x402c90` | return null | `edi := ebx` (arg1 vec) |
+| `0x591055` caller of `0x402c90` | return null | `edi := ebx` (arg1 vec) — superseded at the store site by scratch-object cache (next row) |
+| `0x591061` cache store `[veh+0x4444]` | stores the substituted vec pointer (poisons later `0x585c10` consumers) | store zeroed scratch object `0x6fc400` instead |
 | `0x42a55d` | `[vehicle+0x4ee0]` invalid | `fldz` |
 | `0x58a477` (in `0x58a460`), `0x5359e6`, `0x58a7bd`, `0x55b705` | sub-object `+0x110/+0x114` float-bits/invalid | zero-buffer pointer via validator |
 | `0x5097f3` | `edi=0` compare | treat as equal |
