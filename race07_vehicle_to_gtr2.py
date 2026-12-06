@@ -93,8 +93,10 @@ def _fix_gmt_texture_params(data: bytes) -> bytes:
         i = m.start()
         if i + 80 > len(out):
             continue
-        a, b = struct.unpack_from("<II", out, i + 72)
-        if a == 6 and b == 6:
+        # Require the texture-record signature (params[0]=0x20014,
+        # params[1]=6) so mesh-data coincidences are never patched.
+        sig0, sig1, a, b = struct.unpack_from("<IIII", out, i + 64)
+        if sig0 == 0x20014 and sig1 == 6 and a == 6:
             struct.pack_into("<I", out, i + 72, 3)
     return bytes(out)
 
@@ -655,24 +657,51 @@ def _fix_car_keys(data: bytes) -> bytes:
 
 
 def _fix_hdc_tire_settings(data: bytes) -> bytes:
-    """Emit GTR2 Front/RearTireCompoundSetting from Race07's generic key.
+    """Emit GTR2 per-axle tire settings and stock-only suspension keys.
 
     GTR2 tire setup indexes compounds per axle; without the per-axle keys
     the tire objects stay null and setup crashes after inertia checks.
+    Corner keys CGOffsetX/DamperMult/SpringMult and
+    CorrectedInnerSuspHeight are GTR2-only: when absent, hdvehicle's
+    inertia computation reads zeroed fields and crashes at 0x4432b6
+    (client-verified with the BMW 320si; SpringMult alone is not
+    sufficient). Defaults are neutral (multipliers 1.0, offsets 0,
+    CorrectedInnerSuspHeight -1 = original behavior per stock comment),
+    except SpringMult which preserves a commented-out source value.
     """
     import gtl_to_gtr2 as gtl
     present = gtl.gdb_key_values(data)
-    if "fronttirecompoundsetting" in present:
-        return data
-    value = present.get("tirecompoundsetting", "0").strip().strip('"')
     lines = data.decode("latin-1").splitlines(keepends=True)
     out = []
+    in_suspension = False
+    spring_mult = present.get("springmult")
+    if spring_mult is None:
+        text = "".join(lines)
+        m = re.search(r"(?im)^\s*//\s*SpringMult\s*=\s*([0-9.]+)", text)
+        spring_mult = m.group(1) if m else "1.0"
     for ln in lines:
         out.append(ln)
-        if re.match(r"\s*TireBrand\s*=", ln, re.I):
-            ending = "\r\n" if ln.endswith("\r\n") else "\n"
+        stripped = ln.strip().upper()
+        ending = "\r\n" if ln.endswith("\r\n") else "\n"
+        if re.match(r"\s*TireBrand\s*=", ln, re.I) \
+                and "fronttirecompoundsetting" not in present:
+            value = present.get("tirecompoundsetting", "0").strip().strip('"')
             out.append(f"FrontTireCompoundSetting={value}{ending}")
             out.append(f"RearTireCompoundSetting={value}{ending}")
+        if stripped in ("[FRONTLEFT]", "[FRONTRIGHT]", "[REARLEFT]",
+                        "[REARRIGHT]"):
+            if "cgoffsetx" not in present:
+                out.append(f"CGOffsetX=0.000{ending}")
+            if "dampermult" not in present:
+                out.append(f"DamperMult=1.0{ending}")
+            if "springmult" not in present:
+                out.append(f"SpringMult={spring_mult}{ending}")
+        if stripped == "[SUSPENSION]":
+            in_suspension = True
+            if "correctedinnersuspheight" not in present:
+                out.append(f"CorrectedInnerSuspHeight=-1{ending}")
+        elif stripped.startswith("["):
+            in_suspension = False
     return "".join(out).encode("latin-1")
 
 

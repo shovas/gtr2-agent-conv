@@ -240,7 +240,9 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                 b" SearchPath=<TEAMDIR>\r\n"
                 b"MeshFile=body.gmt ShadowObject=(Static, Solid, 16, 16, Null, ZBuffer)\r\n")
             (src / "TinyCar.hdc").write_bytes(
-                b"TireBrand=SHARED_TIRE\r\nTireCompoundSetting=2\r\n")
+                b"[SUSPENSION]\r\n"
+                b"TireBrand=SHARED_TIRE\r\nTireCompoundSetting=2\r\n"
+                b"[FRONTLEFT]\r\n//SpringMult=0.94\r\n")
             (src / "52" / "00052_TinyCar.car").write_bytes(
                 b'HDVehicle=TinyCar.hdc\r\n'
                 b'Driver1="Andy Priaulx"\r\n'
@@ -260,6 +262,10 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             hdc = (dst / "TinyCar.hdc").read_bytes().decode("latin-1")
             self.assertIn("FrontTireCompoundSetting=2", hdc)
             self.assertIn("RearTireCompoundSetting=2", hdc)
+            self.assertIn("CGOffsetX=0.000", hdc)
+            self.assertIn("DamperMult=1.0", hdc)
+            self.assertIn("SpringMult=0.94", hdc)
+            self.assertIn("CorrectedInnerSuspHeight=-1", hdc)
             cas = (dst / "TinyCar.cas").read_bytes().decode("latin-1")
             self.assertIn("AmbientShadA.dds", cas)
             self.assertNotIn(", Null,", cas)
@@ -289,20 +295,20 @@ class Race07VehiclePipelineTest(unittest.TestCase):
 
     def test_texture_param_fix_only_patches_six_pairs(self):
         import struct
-        def record(namefield, p2, p3):
+        def record(namefield, p2, p3, sig0=0x20014):
             buf = bytearray(160)
             buf[0:len(namefield)] = namefield
-            struct.pack_into("<II", buf, 72, p2, p3)
+            struct.pack_into("<IIII", buf, 64, sig0, 6, p2, p3)
             return bytes(buf)
         clean = record(b"BMW_320SI_BODY_D.DDS\x00", 1, 1)
         frag = record(b"BMW_320si_WHEEL_STYLE1\x002.DDS\x00", 6, 6)
-        bad = record(b"SOME_TEX.DDS\x00", 6, 1)
+        bad = record(b"SOME_TEX.DDS\x00", 6, 6, sig0=0x9999)
         data = clean + frag + bad
         out = pipeline._fix_gmt_texture_params(data)
         self.assertEqual(struct.unpack_from("<II", out, 72), (1, 1))
         # Gate word normalized; blob count preserved (stream stays in sync).
         self.assertEqual(struct.unpack_from("<II", out, 160 + 72), (3, 6))
-        self.assertEqual(struct.unpack_from("<II", out, 320 + 72), (6, 1))
+        self.assertEqual(struct.unpack_from("<II", out, 320 + 72), (6, 6))
 
     def test_stage_name_fix_only_in_name_fields(self):
         field = b"L0NOLIGHTINGT0".ljust(64, b"\0")

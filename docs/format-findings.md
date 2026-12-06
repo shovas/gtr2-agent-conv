@@ -1317,15 +1317,23 @@ validation missed (the converted tree reported 0 problems/unresolved):
   header byte0 `0x23` (wheel/brakelight/headlight/RPMLIGHT) are rejected
   (`Error loading global material ...`) while byte0 `0x03` passes;
   exact header semantics unresolved.
-- **Physics setup crash remains:** with graphics loading (sandbox
-  instances for wheel/lights/helmet bypassed), setup reaches
-  `hdvehicle.cp 3509: Vehicle has zero or negative inertia` then crashes
-  at `0x4432b6` (2-entry stride-0x28 loop, null entry pointer) even with
-  a stock tire brand swapped in — converted `.hdc` mass/inertia data is
-  the blocker, not tires. A sandbox-only null-guard patch at
-  `0x5d50c0` (code cave `0x66ae61`, exe backup
+- **Physics setup crash (fixed):** with graphics loading (sandbox
+  instances for wheel/lights/helmet bypassed), setup reached
+  `hdvehicle.cp 3509: Vehicle has zero or negative inertia` then
+  crashed at `0x4432b6` (2-entry stride-0x28 loop, null entry pointer)
+  even with a stock tire brand swapped in. Root cause: GTR2-only
+  `.hdc` corner keys absent from the converted file (`CGOffsetX`,
+  `DamperMult`, `CorrectedInnerSuspHeight`; `SpringMult` was commented
+  out in the Race07 source) — adding them (stock/source values) lets
+  setup pass inertia validation and reach the monitor
+  (`PlayerFile::Restart`). `Front/RearTireCompoundSetting=1` and a
+  stock-`.sp` swap were tested and are *not* the cause. A sandbox-only
+  null-guard patch at `0x5d50c0` (code cave `0x66ae61`, exe backup
   `GTR2.exe.bak-20261206-pilot2`) got setup past the first null-object
-  setter (`0x5d0f43`) to reach inertia validation.
+  setter (`0x5d0f43`) to reach inertia validation. After the keys fix,
+  a later null-graphics-slot crash (`0x51d61f`, first vehicle entry)
+  remains when tire instances are bypassed in the sandbox `.cas` —
+  graphics completeness, not physics.
 
 Evidence: `$TMPDIR/gtr2_acceptance/pilot2*.png`,
 `$TMPDIR/race07_pilot_fix1`; see `docs/runtime-acceptance-plan.md`.
@@ -1335,7 +1343,9 @@ converter now emits shared `.tyr` at the Teams root (and series dir),
 shared relative refs such as `GearFile="..\wtcc_2007\WTCC_ratios.grb"`
 at the same relative target path, `Driver=`/`Driver2=` keys,
 `PitGroup=""`, placeholder `Engine=` removal, per-axle tire compound
-settings, cas `AmbientShadA.dds` shadow texture, GMT material textures
+settings, GTR2-only corner keys (`CGOffsetX`, `DamperMult`,
+`SpringMult` from the commented source value, `CorrectedInnerSuspHeight`)
+cas `AmbientShadA.dds` shadow texture, GMT material textures
 resolved into the archive (23 resolved, 0 unresolved for the pilot car),
 and the `L0NOLIGHTINGT0`→`L0NOLIGHTING` stage-name fix (9 records).
 Remaining client blockers after reconversion: wheel-family materials
