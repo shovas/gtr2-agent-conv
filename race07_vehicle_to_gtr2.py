@@ -45,6 +45,30 @@ def _decrypt(data: bytes) -> bytes:
         return data
 
 
+_STAGE_NAME_FIXES = ((b"L0NOLIGHTINGT0", b"L0NOLIGHTING"),)
+
+
+def _fix_gmt_stage_names(data: bytes) -> bytes:
+    """Rename Race07-only stage names absent from stock GTR2 GMTs.
+
+    Stock GTR2 GMTs use L0NOLIGHTING; Race07-authored materials carry
+    L0NOLIGHTINGT0, which the client rejects ("Error loading global
+    material"). Stage names live in 64-byte zero-padded fields.
+    """
+    for old, new in _STAGE_NAME_FIXES:
+        out = bytearray(data)
+        start = 0
+        while True:
+            i = out.find(old, start)
+            if i < 0:
+                break
+            if i + 64 <= len(out) and not any(out[i + len(old):i + 64]):
+                out[i:i + 64] = new.ljust(64, b"\0")
+            start = i + 1
+        data = bytes(out)
+    return data
+
+
 def _cas_search_dirs(src: Path, text: str) -> list[Path]:
     """Resolve a `.cas` SearchPath list in declaration order.
 
@@ -130,6 +154,165 @@ def _active_mesh_refs(text: str) -> list[str]:
     return refs
 
 
+def _resolve_material_textures(src: Path,
+                               archive_entries: dict[str, tuple[str, bytes]],
+                               search_indexes: list[dict[str, Path]],
+                               report: dict) -> None:
+    """Add textures referenced by packaged GMT materials but not yet archived.
+
+    Shared meshes resolved from cas SearchPaths (and corpus fallbacks) bring
+    materials whose textures live in those shared folders; previously only
+    loose car-dir images were packaged, so client loads failed on missing
+    global materials. Resolution falls back to same-stem image extensions
+    (e.g. a material naming DRIVER_BODY.TGA satisfied by DRIVER_BODY.DDS).
+    """
+    have = set(archive_entries)
+    missing: dict[str, str] = {}
+    for name, data in list(archive_entries.values()):
+        if not name.lower().endswith(".gmt"):
+            continue
+        try:
+            gmt = parse_gmt(name, data=data)
+        except Exception:
+            continue
+        for mat in gmt.materials:
+            for tex in mat.strings:
+                low = tex.lower()
+                if not low.endswith(_IMAGE_EXT):
+                    continue
+                stem = low.rsplit(".", 1)[0]
+                if len(stem) < 3 or stem.isdigit():
+                    continue  # fragment of an inherited name field, not a file
+                if low not in have:
+                    missing.setdefault(low, tex)
+    if not missing:
+        return
+    corpus_index = None
+    for low in sorted(missing):
+        tex = missing[low]
+        found_path = None
+        data = None
+        source = None
+        for index in search_indexes:
+            found_path = index.get(low)
+            if found_path is not None:
+                break
+        if found_path is None:
+            stem = low.rsplit(".", 1)[0]
+            for index in search_indexes:
+                for ext in _IMAGE_EXT:
+                    found_path = index.get(stem + ext)
+                    if found_path is not None:
+                        break
+                if found_path is not None:
+                    break
+        if found_path is not None:
+            data = _decrypt(found_path.read_bytes())
+            source = str(found_path)
+        else:
+            if corpus_index is None:
+                from corpus_assets import AssetIndex
+                try:
+                    corpus_index = AssetIndex([src.parent.parent],
+                                              suffixes=_IMAGE_EXT,
+                                              decrypt=_decrypt)
+                except Exception:
+                    corpus_index = False
+            if corpus_index:
+                candidates = [low]
+                stem = low.rsplit(".", 1)[0]
+                candidates += [stem + ext for ext in _IMAGE_EXT
+                               if stem + ext != low]
+                for candidate in candidates:
+                    resolved = corpus_index.resolve(candidate,
+                                                    allow_corpus=True)
+                    if resolved.status == "unique":
+                        data = resolved.data
+                        source = str(resolved.path)
+                        break
+        if data is None:
+            report["unresolved_textures"].append(tex)
+            continue
+        _add_archive(archive_entries, tex, data, report)
+        have.add(low)
+        report["resolved_textures"].append({"ref": tex, "source": source})
+
+
+def _resolve_shared_gear_files(src: Path, dst: Path,
+                               configs: dict[Path, bytes],
+                               report: dict) -> None:
+    """Copy shared files referenced by relative quoted paths in configs.
+
+    Race07 .hdc files name shared gear tables as e.g.
+    GearFile="..\\wtcc_2007\\WTCC_ratios.grb"; GTR2 resolves them relative
+    to the series folder under Teams/, so emit the decrypted payload at
+    the same relative location in the target tree (Teams is dst.parent).
+    Bare basenames fall back to a unique corpus payload at the Teams root.
+    """
+    refs: set[str] = set()
+    for rel, data in configs.items():
+        if rel.suffix.lower() not in (".hdc", ".eng", ".car"):
+            continue
+        text = data.decode("latin-1")
+        for raw in re.findall(r'"([^"]+)"', text):
+            if "\\" in raw and raw.lower().endswith((".grb", ".tyr", ".eng")):
+                refs.add(raw)
+        for raw in re.findall(r"(?im)^\s*GearFile\s*=\s*([^\s;]+)$", text):
+            refs.add(raw.strip('"'))
+    if not refs:
+        return
+    from corpus_assets import AssetIndex
+    index = AssetIndex([src.parent.parent], suffixes=(".grb", ".tyr", ".eng"),
+                       decrypt=_decrypt)
+    teams_root_dst = dst.parent
+    teams_root_src = src.parent
+    for raw in sorted(refs):
+        parts = [p for p in raw.replace("\\", "/").split("/")
+                 if p and p != "."]
+        # Path relative to the Teams root, starting inside the series folder;
+        # ".." pops back towards (and including) the Teams root itself.
+        resolved_parts = [src.name]
+        for part in parts:
+            if part == "..":
+                if resolved_parts:
+                    resolved_parts.pop()
+            else:
+                resolved_parts.append(part)
+        rel_parts = list(resolved_parts)
+        data = None
+        found_path = None
+        cur = teams_root_src
+        ok = True
+        for part in resolved_parts:
+            try:
+                nxt = next((x for x in cur.iterdir()
+                            if x.name.lower() == part.lower()), None)
+            except OSError:
+                nxt = None
+            if nxt is None:
+                ok = False
+                break
+            cur = nxt
+        if ok and cur.is_file():
+            data = _decrypt(cur.read_bytes())
+            found_path = cur
+        else:
+            found = index.resolve(Path(raw).name, allow_corpus=True)
+            if found.status == "unique":
+                data = found.data
+                found_path = found.path
+                rel_parts = [Path(raw).name]
+        if data is None:
+            report["unresolved_shared_refs"].append(raw)
+            continue
+        target = teams_root_dst.joinpath(*rel_parts)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.is_file():
+            target.write_bytes(data)
+        report["resolved_shared_refs"].append(
+            {"ref": raw, "source": str(found_path), "target": str(target)})
+
+
 def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
                           report: dict) -> None:
     """Copy a uniquely resolvable `.tyr` named by `.hdc` `TireBrand`.
@@ -156,9 +339,12 @@ def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
         found = index.resolve(name, allow_corpus=True)
         if found.status != "unique":
             continue
-        target = dst / Path(name).name
-        if not target.is_file():
-            target.write_bytes(found.data)
+        # GTR2's tire manager searches the Teams root; physics checks look
+        # in the series folder. Emit at both locations.
+        for target in (dst / Path(name).name, dst.parent / Path(name).name):
+            if not target.is_file():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(found.data)
         report["resolved_tires"].append(
             {"brand": brand, "ref": name, "source": str(found.path)})
 
@@ -199,8 +385,10 @@ def convert_car(source: str | Path, target: str | Path,
     report = {"car": name, "meshes": 0, "failed_meshes": [],
               "archive_members": 0, "car_stubs": 0, "adapted": {},
               "resolved_corpus": [], "resolved_search": [],
-              "resolved_tires": [], "unresolved_cas_refs": [],
-              "conflicting_duplicates": [],
+              "resolved_tires": [], "resolved_shared_refs": [],
+              "resolved_textures": [], "unresolved_shared_refs": [],
+              "unresolved_textures": [], "unresolved_cas_refs": [],
+              "conflicting_duplicates": [], "stage_name_fixes": 0,
               "textures": 0, "materials": 0, "animations": 0}
     materials: set[str] = set()
 
@@ -265,6 +453,7 @@ def convert_car(source: str | Path, target: str | Path,
     # Reference the archive from every .cas, resolving shared meshes if needed.
     archive = dst / f"{name}.gtr"
     corpus_index = None
+    search_indexes: list[dict[str, Path]] = []
     for rel, data in configs.items():
         if rel.suffix.lower() != ".cas":
             continue
@@ -279,6 +468,12 @@ def convert_car(source: str | Path, target: str | Path,
             lines.insert(idx, f" MASFile={name}.gtr\r\n")
             data = "".join(lines).encode("latin-1")
             text = data.decode("latin-1")
+        # GTR2 showroom generation aborts on a literal Null shadow texture;
+        # stock cars reference the shared AmbientShadA.dds instead.
+        text = re.sub(r"(ShadowObject=\([^)]*?),\s*Null\s*,",
+                      r"\1, AmbientShadA.dds,", text, flags=re.I)
+        data = text.encode("latin-1")
+        search_indexes.append(search_index)
         for ref in _active_mesh_refs(text):
             if ref.lower() in archive_entries:
                 continue
@@ -345,12 +540,15 @@ def convert_car(source: str | Path, target: str | Path,
                 report["unresolved_cas_refs"].append(ref)
         _write(dst / rel, data)
 
+    _resolve_material_textures(src, archive_entries, search_indexes, report)
+
     # Rewrite the archive after corpus fallbacks were added.
     entries = [mas_tool.Entry(name=n, offset=0, size=len(d), zsize=0, data=d)
                for n, d in archive_entries.values()]
     mas_tool.write_archive(archive, entries, mas_type=0)
     report["archive_members"] = len(entries)
     _resolve_shared_tires(src, dst, configs, report)
+    _resolve_shared_gear_files(src, dst, configs, report)
     try:
         from vehicle_physics_checks import analyze
         report["physics"] = analyze(dst)
@@ -387,13 +585,73 @@ def _adapt_config(name: str, data: bytes, template: bytes | None) -> tuple[bytes
             if key not in present:
                 out = gtl._set_gdb_key(out, key, value)
                 added += 1
+    if suffix == ".car":
+        out = _fix_car_keys(out)
+    elif suffix == ".hdc":
+        out = _fix_hdc_tire_settings(out)
     change = dict(change)
     change["keys_added_only_if_absent"] = added
     return out, change
 
 
+def _fix_car_keys(data: bytes) -> bytes:
+    """Add Driver=/Driver2= and clear Race07 placeholders (client-verified).
+
+    Race07 cars carry Driver1=/driver2=; GTR2 setup looks up Driver= and
+    dereferences a null driver object without it. Placeholder
+    PitGroup/Engine values (e.g. PITGROUP_UPDATE_ME) break pit-spot
+    assignment; stock cars use PitGroup="".
+    """
+    import gtl_to_gtr2 as gtl
+    present = gtl.gdb_key_values(data)
+    if "driver" not in present and "driver1" in present:
+        data = gtl._set_gdb_key(data, "Driver", present["driver1"])
+    if not re.search(rb"(?m)^[ \t]*Driver2[ \t]*=", data) \
+            and "driver2" in present:
+        data = gtl._set_gdb_key(data, "Driver2", present["driver2"])
+    if "UPDATE_ME" in present.get("pitgroup", ""):
+        data = gtl._set_gdb_key(data, "PitGroup", '""')
+    text = data.decode("latin-1")
+    lines = text.splitlines(keepends=True)
+    engines = [ln for ln in lines if re.match(r"\s*Engine\s*=", ln, re.I)]
+    if len(engines) > 1:
+        kept = [ln for ln in lines
+                if not (re.match(r"\s*Engine\s*=", ln, re.I)
+                        and "UPDATE_ME" in ln)]
+        if len(kept) != len(lines):
+            data = "".join(kept).encode("latin-1")
+    return data
+
+
+def _fix_hdc_tire_settings(data: bytes) -> bytes:
+    """Emit GTR2 Front/RearTireCompoundSetting from Race07's generic key.
+
+    GTR2 tire setup indexes compounds per axle; without the per-axle keys
+    the tire objects stay null and setup crashes after inertia checks.
+    """
+    import gtl_to_gtr2 as gtl
+    present = gtl.gdb_key_values(data)
+    if "fronttirecompoundsetting" in present:
+        return data
+    value = present.get("tirecompoundsetting", "0").strip().strip('"')
+    lines = data.decode("latin-1").splitlines(keepends=True)
+    out = []
+    for ln in lines:
+        out.append(ln)
+        if re.match(r"\s*TireBrand\s*=", ln, re.I):
+            ending = "\r\n" if ln.endswith("\r\n") else "\n"
+            out.append(f"FrontTireCompoundSetting={value}{ending}")
+            out.append(f"RearTireCompoundSetting={value}{ending}")
+    return "".join(out).encode("latin-1")
+
+
 def _add_archive(entries: dict[str, tuple[str, bytes]], name: str, data: bytes,
                  report: dict | None = None) -> None:
+    if name.lower().endswith(".gmt"):
+        fixed = _fix_gmt_stage_names(data)
+        if report is not None and fixed != data:
+            report["stage_name_fixes"] = report.get("stage_name_fixes", 0) + 1
+        data = fixed
     key = name.lower()
     if key in entries:
         if hashlib.sha256(entries[key][1]).digest() != hashlib.sha256(data).digest():

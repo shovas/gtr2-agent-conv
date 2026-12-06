@@ -225,6 +225,75 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual(shared.data[8:24].hex(),
                              "c8cfd2d8ced8e6c3d6ded8bebba7bf90")
 
+    def test_car_keys_driver_pitgroup_engine_and_hdc_tire_settings(self):
+        # Client-verified fixes: Driver=/Driver2= keys, placeholder
+        # PitGroup/Engine cleanup, per-axle tire compound settings.
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            src = Path(td) / "source" / "TinyCar"
+            (src / "52").mkdir(parents=True)
+            (src / "body.gmt").write_bytes(template)
+            (src / "TinyCar.cas").write_bytes(
+                b" SearchPath=<TEAMDIR>\r\n"
+                b"MeshFile=body.gmt ShadowObject=(Static, Solid, 16, 16, Null, ZBuffer)\r\n")
+            (src / "TinyCar.hdc").write_bytes(
+                b"TireBrand=SHARED_TIRE\r\nTireCompoundSetting=2\r\n")
+            (src / "52" / "00052_TinyCar.car").write_bytes(
+                b'HDVehicle=TinyCar.hdc\r\n'
+                b'Driver1="Andy Priaulx"\r\n'
+                b'driver2 = "Joerg Mueller"\r\n'
+                b'PitGroup="PITGROUP_UPDATE_ME""\r\n'
+                b'Engine="ENGINE_UPDATE_ME"\r\n'
+                b'Engine=I4_ID\r\n')
+            dst = Path(td) / "converted"
+            pipeline.convert_car(src, dst)
+            car = (dst / "52" / "00052_TinyCar.car") \
+                .read_bytes().decode("latin-1")
+            self.assertIn('Driver = "Andy Priaulx"', car)
+            self.assertIn('Driver2 = "Joerg Mueller"', car)
+            self.assertIn('PitGroup = ""', car)
+            self.assertNotIn("UPDATE_ME", car)
+            self.assertIn("Engine=I4_ID", car)
+            hdc = (dst / "TinyCar.hdc").read_bytes().decode("latin-1")
+            self.assertIn("FrontTireCompoundSetting=2", hdc)
+            self.assertIn("RearTireCompoundSetting=2", hdc)
+            cas = (dst / "TinyCar.cas").read_bytes().decode("latin-1")
+            self.assertIn("AmbientShadA.dds", cas)
+            self.assertNotIn(", Null,", cas)
+
+    def test_shared_gearfile_relative_ref_emitted(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td) / "Teams"
+            src = root / "TinyCar"
+            (src).mkdir(parents=True)
+            (root / "wtcc_2007").mkdir()
+            (root / "wtcc_2007" / "WTCC_ratios.grb").write_bytes(
+                b"[GEAR_RATIOS]\nratio=(10,40)\n")
+            (src / "body.gmt").write_bytes(template)
+            (src / "TinyCar.cas").write_bytes(b"  MeshFile=body.gmt\r\n")
+            (src / "TinyCar.hdc").write_bytes(
+                b'mass=1000\nGearFile="..\\wtcc_2007\\WTCC_ratios.grb"\n')
+            dst = Path(td) / "converted" / "TinyCar"
+            report = pipeline.convert_car(src, dst)
+            self.assertEqual(len(report["resolved_shared_refs"]), 1)
+            emitted = Path(td) / "converted" / "wtcc_2007" / "WTCC_ratios.grb"
+            self.assertTrue(emitted.is_file())
+            self.assertIn(b"[GEAR_RATIOS]", emitted.read_bytes())
+
+    def test_stage_name_fix_only_in_name_fields(self):
+        field = b"L0NOLIGHTINGT0".ljust(64, b"\0")
+        data = b"XX" + field + b"YYL0NOLIGHTINGT0ZZ"
+        out = pipeline._fix_gmt_stage_names(data)
+        self.assertEqual(out[2:66], b"L0NOLIGHTING".ljust(64, b"\0"))
+        self.assertTrue(out.endswith(b"YYL0NOLIGHTINGT0ZZ"))
+
     def test_preserves_real_car_values(self):
         """Template keys are added only when absent, never overwrite source."""
         import gtl_to_gtr2 as gtl
