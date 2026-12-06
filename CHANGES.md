@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-06 - Converted GTL track driven in the GTR2 client (full lap); MAS file-type field fixed
+
+`mas_tool` now preserves the MAS type-0/3 directory file-type field (GMT 17, DDS 23/55|flags, …) instead of writing 0, which the GTR2 client rejects with "Wrong GMT version … for file X.GMT". With the fix, reconverted GTL Hockenheim (NT) loads in the client and the Linux driver completes a lap (telemetry `LAP COMPLETE 0->1`) and exits gracefully. Archives written before this fix need reconversion (or an in-place type patch) to load in the client; the dedicated server was unaffected. See `docs/format-findings.md` §14.
+
 ## 2026-12-05 - Driver exits GTR2 gracefully via menus (no timeout kill)
 
 `gtr2_drive_linux.py` now ends runs with an in-menu exit (pause → Return to Garage → Leave Track → EXIT, both confirm ticks), verified by process exit, instead of relying on the launch timeout. Opt out with `--no-exit-game`; the 7200 s launch timeout remains only as a safety net.

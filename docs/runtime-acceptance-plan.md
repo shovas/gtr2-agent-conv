@@ -24,3 +24,17 @@ Isolated scratch sandbox; read-only GTR2 source; Xvfb; `WINEDEBUG=-all` normal; 
 - **Progress:** `+skipoptions` path restored (VA `0x4f33c8` jne `0x4f34a0`; `DAT_002ea58c` default 1 => Options_Setup returns 0, Game::Setup proceeds). Trace reaches full race loading: Game/Init/Restart, SafetyCar+Lister CAS, VidMan/Render/OnScreen/CamMan restart, hangs/spins at `PlayerFile::Restart` (98% CPU, EIP progressing, DXVK log init-only 14707 B, no new minidump).
 - **Sandbox diagnostic patches (not root cause):** Sector penalty skip `0x56acd9`, `M_PenaltyEntry_GetPenaltyDriverIndex` ret0 `0x432070`, CameraMan null-null guard `0x410e8a`, Animation2 null-this `ret 4` at `0x576510`/`0x576550`. Original `GTR2.exe.bak` kept.
 - **Blocker:** no track render/load, no car-in-world, no driving session. Need to get past `PlayerFile::Restart` hang and confirm DXVK log growth/rendering.
+
+## 2026-12-05 status (supersedes 2026-12-03)
+
+- **Env:** UMU-Proton-11.0-2e + steamrt4, DXVK v3.2 x32, native d3dx9 overrides, NVIDIA 580.196.07 32-bit libs, Xvfb :79 (see `docs/gtr2-runtime-setup.md` for the canonical recipe).
+- **PlayerFile::Restart "hang" resolved:** trace stopping there is the idle monitor waiting for input. Pressing DRIVE crashed at `0x548FB1` (null DirectSound endpoint — no usable ALSA device in-container); fixed via prefix registry `winealsa.drv ALSAOutputDevices="null"`.
+- **Verified:** menus, GTR2Config, monitor, cockpit entry, and `gtr2_drive_linux.py` end-to-end drives (garage exit → pit lane → merge → complete lap → pit-in bonus → Return to Garage) on stock Anderstorp GP content. Driver exits the game gracefully via menus by default.
+- **Next:** converted-content client acceptance (pilot: converted NTHockenheim, already proven on the dedicated server), then a converted car.
+
+## 2026-12-06 status (Phase 1 pilot achieved)
+
+- **Root cause of converted-track client failure:** `mas_tool` wrote 0 in the MAS type-0 directory file-type field (and discarded it on read). The client aborts at the first GMT with `Wrong GMT version (...) for file SKYBOXI.GMT`; A/B patching the field to 17 on a recreated stock archive loads (see `docs/format-findings.md` §14).
+- **Fix:** type-0/3 read/write now preserve the field (`Entry.type`), fresh entries infer GMT=17/BMP=18/TGA=20/DDS=55. Regression tests in `tests/test_mas_tool.py`; normal tier 410 tests, 0 failures (649 s — over the 300 s budget, driven by pre-existing corpus-walk modules).
+- **Verified:** reconverted GTL NTHockenheim (`$TMPDIR/gtl_pilot_fix2`, stock Ferrari 360) loads in the client with no CUBE error, cockpit renders converted pit building/skybox, and `gtr2_drive_linux.py --aiw <converted NT AIW>` drives box → merge → pit lane → main → `LAP COMPLETE 0->1` (t=238.2 s) with graceful menu exit. Evidence: `pilot_fix_monitor.png`, `pilot_fix_cockpit.png`, `drive_pilotfix1.log` under `$TMPDIR/gtr2_acceptance`.
+- **Next:** Phase 2 — converted Race07 car selected and driven in the client (physics checked against the converted `.hdc`); then breadth across families and the Phase 3 format gaps.

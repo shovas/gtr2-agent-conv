@@ -84,7 +84,7 @@ FAMILIES = (
 
 BLOCKERS = (
     {"issue": "in-game acceptance", "state": "blocked",
-     "detail": "converted TRK/AIW consumed in a Practice1 session (Track Length=656.7 m); client starts with VIDEOMODE=0 but the in-game UI is blank. All local renderers exhausted (wined3d/llvmpipe, zink, DXVK, GE-Proton 11/8); unblock = native Windows host or newer-glibc Wine with Vulkan + 32-bit CRT/loader. Dedicated server never opens track meshes even for stock content"},
+     "detail": "converted TRK/AIW consumed in a Practice1 dedicated-server session (Track Length=656.7 m); stock-content client driving verified 2026-12-05 (DXVK sandbox + gtr2_drive_linux.py: garage exit, pit lane, full lap, pit-in). Converted GTL track (NTHockenheim) loaded and driven a full lap in the client 2026-12-06 (after the MAS type-0 file-type fix in mas_tool). Remaining: converted car in the client, then breadth. Dedicated server never opens track meshes even for stock content"},
     {"issue": "GMT f0 exact encoding", "state": "open",
      "detail": "mod-256 low-byte signal and family-level material association only"},
     {"issue": "RaceGMT column 4", "state": "open",
@@ -221,10 +221,10 @@ def main(argv=None) -> int:
                           f"{delta['items_with_new_problems']}, new items="
                           f"{delta['new_items']}, new unresolved refs="
                           f"{delta['new_unresolved_refs']}")
-        print("\nPartial runtime acceptance only: converted TRK/AIW ran in a "
-              "completed dedicated-server session; no converted track geometry "
-              "has been loaded, so there is no game-accepted end-to-end conversion.")
-        print("No path currently reaches in-game acceptance.")
+        print("\nPartial runtime acceptance: converted TRK/AIW ran in a "
+              "dedicated-server session; converted GTL track geometry was "
+              "loaded and driven a full lap in the client 2026-12-06. No "
+              "converted car has yet reached client acceptance.")
     return 0
 
 

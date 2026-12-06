@@ -2,8 +2,9 @@
 
 **Goal:** complete, functional, game-accepted ISIMotor → GTR2 conversions.
 **Status: not met.** `python3 conversion_status.py` reports:
-*Partial runtime acceptance only: converted TRK/AIW ran in a completed
-dedicated-server session; no converted track geometry has been loaded.*
+*Partial runtime acceptance: converted TRK/AIW ran in a completed
+dedicated-server session; converted GTL track geometry loaded and driven a
+full lap in the client (2026-12-06). No converted car accepted yet.*
 
 ## Verified capabilities
 
@@ -80,6 +81,9 @@ dedicated-server session; no converted track geometry has been loaded.*
   via prefix registry `ALSAOutputDevices="null"`), and drives a full
   lap plus pit-in bonus (telemetry-verified lap increment; mouse
   steering/throttle are the reliable channels). See `docs/gtr2-runtime-setup.md`.
+  **2026-12-06:** the mas_tool MAS file-type fix (`docs/format-findings.md` §14)
+  unblocked converted content — reconverted GTL NTHockenheim loads and laps
+  in the client with a stock car.
 - **Testing:** quick ≤60 s, normal ≤5 min, full only on explicit request.
 
 ## Verified limits

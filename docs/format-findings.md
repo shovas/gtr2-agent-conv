@@ -1260,3 +1260,31 @@ fit at the midpoint was also much worse than simple averaging (mean |error|
 0.24 vs 1.6e-4 on Anderstorp). `generate_hat_skeleton()` now writes endpoint
 averages into offsets 4/12/20 for newly generated triangles. Details and
 method: `docs/open-issues-research.md`.
+
+## 14. MAS type-0/3 records carry a file-type field (client rejects type 0)
+
+Each 256-byte type-0/3 directory record starts with a u32 file-type field
+(`mas.bms` skips it as `DUMMY`): the low byte is a file-type enum and the
+upper bits are flags. Observed stock values (GTR2 and GTL type-0 archives):
+GMT = 17 (every stock GMT entry; GTL source identical), BMP = 18, TGA = 20,
+DDS = 23 plain, 55 plain, or 55 with flag bits (`0x237`=567, `0x837`=2103,
+`0x2037`=8247) varying by archive. The variant must be preserved verbatim
+per entry; it does not correlate with DDS fourcc or stored-vs-zlib.
+
+The GTR2 client's CUBE loader dispatches on this field. With type 0 it
+aborts the session with `Wrong GMT version (<got> -- <expected>) for file
+X.GMT` (`vidman.cpp 1354`) at the first GMT in TRK order — the two
+16-byte strings are file vs. expected GMT magics, so the message looks
+like garbage. A/B-verified 2026-12-06: a stock archive recreated by
+`mas_tool` fails with type 0 and loads when the field is patched to 17.
+
+`mas_tool` now captures the field into `Entry.type` on read (types 0 and
+3), emits the preserved value on write, and infers GMT=17/BMP=18/TGA=20/
+DDS=55 from the extension only for fresh entries (plain DDS=55 is proven
+in stock GTR2 Misc/Teams archives). Consequence: every archive written
+before this fix — all converted trees to date — is unreadable by the
+client for GMT/DDS members (the dedicated server never opens meshes, so
+it never noticed). Reconversion with the fixed writer, or an in-place
+type patch of a type-0 archive, restores loadability. Verified
+end-to-end: reconverted GTL NTHockenheim loads and laps in the client
+(2026-12-06; see `docs/runtime-acceptance-plan.md`).
