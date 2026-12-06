@@ -1387,6 +1387,20 @@ map `.hdc` keys to vehicle-struct offsets (`CGRightSetting` +0xc44,
 `RearTireCompoundSetting` +0xc04, `FuelSetting` +0xd04), matching the
 inertia loop's stride-64 entry fields at `+0xbb0`/`+0xbc4`.
 
+**Addendum 3 (serializer consumption):** flag=0 consumption sums
+exactly to the texture-count offset (968) for stock/body/rim alike,
+so no desync occurs in header/stage reads; all texture-record
+gate/count pairs in the rim GMT file are sane. The `bad_alloc`
+divergence is therefore in the texture loop's trailing reads
+(post-blob fields at `0x5e7690`+) or in a later material's records.
+RPMLIGHT1 texture records have 1164-byte strides (gate=2, count=2)
+vs 208 (wheel, gate=6) / 196 (stock FL, gate=3) / 172 (gate=1) —
+trailing-field consumption per gate value is the open question.
+Instancing template ids come from getter `0x5e53c0`/`0x5e5450`
+(selector at runtime `+0xfc` chooses fields `+0x108`/`+0x218`/
+`+0x324`); header word bit5 (`0x20` of the word at file +64) gates a
+setter call `0x5e5790` during serialization.
+
 **Addendum:** the `Error loading global material` path
 (`O_BaseGz.cpp:8759`, xref `0x5ea6e9`) is a registry lookup by name
 (`0x5e55e0`) that runs *after* instancing (`0x61615c` family), which
