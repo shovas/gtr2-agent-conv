@@ -1355,3 +1355,17 @@ FRESNEL stage rename, and loose/in-archive texture-name aliases
 persists with stock tires swapped in. Both need race_gmt
 material-record and Race07-physics conversion research (Phase 3),
 not sandbox patches.
+
+**Addendum:** the `Error loading global material` path
+(`O_BaseGz.cpp:8759`, xref `0x5ea6e9`) is a registry lookup by name
+(`0x5e55e0`) that runs *after* instancing (`0x61615c` family), which
+copies stage fields into a global-material object obtained from a
+manager by a template id computed at `0x5e53c0`; that lookup returns
+null for wheel/brakelight/RPMLIGHT/helmet combos. The tire-instance
+throw is `std::bad_alloc` (RTTI type name recovered from the
+minidump; allocation size not yet captured). Disc-GMT copies of the
+wheel material differ from rim copies only in offset-like words at
+record offset 1136+. Open questions: how the template id is computed
+from stage combo/header, what the loader expects from wheel-GMT mesh
+roles (stock wheels: 7 meshes/materials; Race07 rims: 2), and which
+`.hdc` fields feed the hdvehicle inertia matrix at `0x443380`.
