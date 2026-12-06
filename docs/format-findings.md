@@ -1338,12 +1338,20 @@ at the same relative target path, `Driver=`/`Driver2=` keys,
 settings, cas `AmbientShadA.dds` shadow texture, GMT material textures
 resolved into the archive (23 resolved, 0 unresolved for the pilot car),
 and the `L0NOLIGHTINGT0`→`L0NOLIGHTING` stage-name fix (9 records).
-Remaining client blockers after reconversion: wheel/brakelight/
-RPMLIGHT materials still rejected (`Error loading global material`) —
-tested and rejected hypotheses: header byte0 `0x23`→`0x03`, header
-words +132/+136, stage-type tuples, FRESNEL stage rename, and loose/
-in-archive texture-name aliases (`…STYLE100/101/102.DDS`,
-`…STYLE12.DDS`, `MOTEC_LED_RED*.BMP`). The `.hdc` inertia crash
-(`0x4432b6`) also persists with stock tires swapped in. Both need
-race_gmt material-record and Race07-physics conversion research
-(Phase 3), not sandbox patches.
+Remaining client blockers after reconversion: wheel-family materials
+were rejected (`Error loading global material`) until texture-record
+params[2..3]=6 were normalized to 3 (stock uses (3,3)/(1,1)); with
+that fix the rim material loads, but tire-instance GMTs then throw a
+C++ exception (`0xe06d7363`) during vehicle graphics setup — isolated
+to the rim GMTs (disc/lid/center/shadow GMTs error cleanly instead;
+rim mesh records/indices/vertices are sane by our parser, and the
+GMTs round-trip byte-identically through `gmt_format`). Tested and
+rejected hypotheses for the material rejection: header byte0
+`0x23`→`0x03`, header words +64/+132/+136, stage-type tuples,
+FRESNEL stage rename, and loose/in-archive texture-name aliases
+(`…STYLE100/101/102.DDS`, `…STYLE12.DDS`, `MOTEC_LED_RED*.BMP`,
+`00001_`-prefixed variants). The `.hdc` inertia crash (`0x4432b6`,
+2-entry stride-0x28 loop in the hdvehicle inertia computation) also
+persists with stock tires swapped in. Both need race_gmt
+material-record and Race07-physics conversion research (Phase 3),
+not sandbox patches.
