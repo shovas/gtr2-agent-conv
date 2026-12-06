@@ -189,7 +189,7 @@ def main():
     ap.add_argument('--stop-after-merge',action='store_true')
     ap.add_argument('--bonus',action='store_true',help='after lap, pit in to box and stop')
     ap.add_argument('--log',default='/tmp/drive_log.csv')
-    ap.add_argument('--aiw',default='$HOME/tmp/opencode/gtr2_full_sandbox/GameData/Locations/Anderstorp/3Anderstorp.AIW')
+    ap.add_argument('--aiw',default=os.path.expanduser('~/tmp/opencode/gtr2_full_sandbox/GameData/Locations/Anderstorp/3Anderstorp.AIW'))
     args=ap.parse_args()
     track=Track(args.aiw)
     prof=track.speed_profile()
