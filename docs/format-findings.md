@@ -1288,3 +1288,62 @@ it never noticed). Reconversion with the fixed writer, or an in-place
 type patch of a type-0 archive, restores loadability. Verified
 end-to-end: reconverted GTL NTHockenheim loads and laps in the client
 (2026-12-06; see `docs/runtime-acceptance-plan.md`).
+
+## 15. Race07 car conversion gaps found by client loading (2026-12-06)
+
+Converting one Race07 car (BMW 320si 2008) with the fixed MAS writer and
+loading it in the GTR2 client exposed converter gaps that offline
+validation missed (the converted tree reported 0 problems/unresolved):
+
+- **Shared assets not emitted:** `Teams/Drivers/<series>` textures
+  (e.g. `DRIVER_BODY.DDS`), shared gear files referenced as
+  `GearFile="..\wtcc_2007\WTCC_ratios.grb"` in `.hdc`, and `.tyr` files
+  (GTR2 expects them at `GameData/Teams/` root, converter left them in
+  the series folder). Whole-game discovery also never converts
+  `Teams/Drivers` subtrees (no top-level `.car`/`.inccar`).
+- **`.car` placeholders:** `PitGroup="PITGROUP_UPDATE_ME""` and
+  `Engine="ENGINE_UPDATE_ME"`; missing `Driver=`/`Driver2=` keys
+  (converter writes `Driver1`/`driver2` instead). Stock uses
+  `PitGroup=""` and proper `Driver=`/`Driver1=`/`Driver2=`.
+- **`.hdc` tire settings:** Race07 `TireCompoundSetting` must become
+  GTR2 `FrontTireCompoundSetting`/`RearTireCompoundSetting` after
+  `TireBrand=` (stock placement) or tire objects stay null.
+- **`.cas` shadow textures:** `ShadowObject=(..., Null, ...)` aborts the
+  showroom (`vehgen.scn`) load with `Error loading texture NULL`; stock
+  uses `AmbientShadA.dds` (found in stock `Teams/STEX.GTR`).
+- **RaceGMT materials:** stage name `L0NOLIGHTINGT0` does not exist in
+  GTR2 stock (only `L0NOLIGHTING`); `L2CMAPSPECMAPFRESNELT0` likewise
+  absent from stock but tolerated in bodywork combos. Materials with
+  header byte0 `0x23` (wheel/brakelight/headlight/RPMLIGHT) are rejected
+  (`Error loading global material ...`) while byte0 `0x03` passes;
+  exact header semantics unresolved.
+- **Physics setup crash remains:** with graphics loading (sandbox
+  instances for wheel/lights/helmet bypassed), setup reaches
+  `hdvehicle.cp 3509: Vehicle has zero or negative inertia` then crashes
+  at `0x4432b6` (2-entry stride-0x28 loop, null entry pointer) even with
+  a stock tire brand swapped in — converted `.hdc` mass/inertia data is
+  the blocker, not tires. A sandbox-only null-guard patch at
+  `0x5d50c0` (code cave `0x66ae61`, exe backup
+  `GTR2.exe.bak-20261206-pilot2`) got setup past the first null-object
+  setter (`0x5d0f43`) to reach inertia validation.
+
+Evidence: `$TMPDIR/gtr2_acceptance/pilot2*.png`,
+`$TMPDIR/race07_pilot_fix1`; see `docs/runtime-acceptance-plan.md`.
+
+**Fixes implemented and verified by reconversion (BMW 320si 2008):**
+converter now emits shared `.tyr` at the Teams root (and series dir),
+shared relative refs such as `GearFile="..\wtcc_2007\WTCC_ratios.grb"`
+at the same relative target path, `Driver=`/`Driver2=` keys,
+`PitGroup=""`, placeholder `Engine=` removal, per-axle tire compound
+settings, cas `AmbientShadA.dds` shadow texture, GMT material textures
+resolved into the archive (23 resolved, 0 unresolved for the pilot car),
+and the `L0NOLIGHTINGT0`→`L0NOLIGHTING` stage-name fix (9 records).
+Remaining client blockers after reconversion: wheel/brakelight/
+RPMLIGHT materials still rejected (`Error loading global material`) —
+tested and rejected hypotheses: header byte0 `0x23`→`0x03`, header
+words +132/+136, stage-type tuples, FRESNEL stage rename, and loose/
+in-archive texture-name aliases (`…STYLE100/101/102.DDS`,
+`…STYLE12.DDS`, `MOTEC_LED_RED*.BMP`). The `.hdc` inertia crash
+(`0x4432b6`) also persists with stock tires swapped in. Both need
+race_gmt material-record and Race07-physics conversion research
+(Phase 3), not sandbox patches.

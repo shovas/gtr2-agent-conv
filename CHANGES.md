@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-06 - Converted Race07 car graphics load in client; physics conversion gaps documented
+
+Reconverted Race07 BMW 320si 2008 loads its graphics in the GTR2 client (no CUBE errors) after supplying shared driver/gear/tire assets the converter does not emit; physics setup still crashes on converted `.hdc` inertia data. The full gap list (shared assets, `.car`/`.hdc` keys, `.cas` shadow texture, race_gmt stage names) is recorded in `docs/format-findings.md` §15 as the converter-fix roadmap. No converted-car acceptance claimed yet.
+
 ## 2026-12-06 - Converted GTL track driven in the GTR2 client (full lap); MAS file-type field fixed
 
 `mas_tool` now preserves the MAS type-0/3 directory file-type field (GMT 17, DDS 23/55|flags, …) instead of writing 0, which the GTR2 client rejects with "Wrong GMT version … for file X.GMT". With the fix, reconverted GTL Hockenheim (NT) loads in the client and the Linux driver completes a lap (telemetry `LAP COMPLETE 0->1`) and exits gracefully. Archives written before this fix need reconversion (or an in-place type patch) to load in the client; the dedicated server was unaffected. See `docs/format-findings.md` §14.
