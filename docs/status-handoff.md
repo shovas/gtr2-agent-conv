@@ -443,3 +443,7 @@ Patch verified via capstone disassembly:
 
 - Compared source (`race07_pilot_fix1/Teams/BMW 320si 2008/2008_BMW_320si.hdc`) vs converted sandbox HDC: physics values identical (Mass/Inertia/CGHeight/tracks/spin/brake inertias); only line numbers/line endings differ. HDC is not the cause.
 - No `.pm` in team folder; model is GMT-based. Remaining -inf element position (`edi+0x10=-inf` in inertia loop, mass 10) likely comes from converted mesh/physics model data (GMT/PM/CPIT or node/instance data) rather than HDC scalars. Needs converter-side or mesh-data inspection.
+
+## 2026-12-07 — pilot 200 (bad element dump)
+
+- Corrected-clamp exe, inertia-loop watch: 4 consecutive elements (stride 0x248, eax=1..4, edi=0x13b6136c...) all have `+0x10 = -inf` (Y position), `+0x08 ~ 0`, `+0x18 = -0.000276243`, mass `+0xb0=10`, inertias `+0xc0/+0xc8/+0xd0 = 0.8/0.35/0.35`. First bad element dump shows valid-looking other fields and a nearby ASCII fragment around +0x130 (not a clear instance name). Runtime-loaded bad data, not raw -inf bytes in `.gtr`.
