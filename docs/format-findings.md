@@ -1466,6 +1466,24 @@ valid (`count240=5` sampled) yet setup still spins roaming
 level below object identity. Cave space is fully exhausted;
 further guards must be in-place operand patches.
 
+**Addendum 22 (spin is caller-loop traversal, pilots 116–118,
+2026-12-06):** breakpoint counts during the converted spin:
+`0x62c060` entry ≥3000 hits (ignored) with `ecx` garbage object
+but valid counts after arg3 fix (`f240=0`); Setup440 entry
+`0x43e1e0` = 1 hit (entered once); six internal loop heads
+(`0x43f4f4`…`0x43f8a0`) = 0 hits/18 s; helper `0x402ec0` = 1
+fallthrough hit. 24-sample EIP histogram: `0x43cc00` range 4×,
+`0x62de00`/`0x45df00`/`0x402e00`/`0x402f00` 2× each — execution
+roams helper callees (`0x43cb90` FP math, `0x402ec0` vec ops,
+`0x45de40` table lookup) invoked from Setup440/62e7d0 caller
+loops over substituted-object fields. No single loop head
+dominates; the remaining garbage is in vehicle sub-object fields
+fed by converted `.hdc`/`.cas` data (matrices/counts), consumed
+by dozens of bounded-but-numerous iterations. Next lever:
+field-level diff of Setup440 object inputs (stock vs converted)
+at `0x43e1e0` entry — dump `[ecx+0x0..0x400]` dword ranges in both
+and diff offline, rather than more loop caps.
+
 **Addendum 21 (convergence-loop cap; stock DRIVE baseline, pilots
 111–115, 2026-12-06):** the `0x458051` loop in the `0x458xxx`
 caller is a numeric convergence iteration (tail at `0x45819a`
