@@ -1484,6 +1484,25 @@ field-level diff of Setup440 object inputs (stock vs converted)
 at `0x43e1e0` entry — dump `[ecx+0x0..0x400]` dword ranges in both
 and diff offline, rather than more loop caps.
 
+**Addendum 22 (NaN-filled Setup440 objects; stub-instance test,
+pilots 119–125, 2026-12-06):** field dumps at Setup440 entry
+(`0x43e1e0`, objects at `0x946868` stride `0x500`) show converted
+objects filled with quiet-NaN doubles (`0x00000000/0xfff80000`
+dword pairs, 132 differing dwords/object) where stock has real
+float data. These are the four wheel/corner sub-objects —
+uninitialized transforms because their `.cas` instances are
+bypassed. Experiments: (1) un-bypassing LFTIRE with original GMTs
+fails vehgen (`WHEEL_STYLE1` global lookup) + crash `0x5d53e1`;
+(2) stubbing LFTIRE MeshFiles to the known-loading BODY GMT
+partially populates object fields (floats appear) but crashes
+downstream at `0x450287` on a garbage mgr field (`0x2864caf0`
+passes VAL range checks — heap holes again). The NaN fill itself
+is the constructor default for unregistered instances; the real
+fix is instance registration with *valid* GMTs (vehgen
+instancing, Addenda 10–11) or a stub GMT whose materials register
+(BODY-material stub registered but transforms/data still wrong
+downstream). Sandbox `.cas` restored to bypassed state.
+
 **Addendum 21 (convergence-loop cap; stock DRIVE baseline, pilots
 111–115, 2026-12-06):** the `0x458051` loop in the `0x458xxx`
 caller is a numeric convergence iteration (tail at `0x45819a`
