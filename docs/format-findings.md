@@ -1503,6 +1503,28 @@ instancing, Addenda 10–11) or a stub GMT whose materials register
 (BODY-material stub registered but transforms/data still wrong
 downstream). Sandbox `.cas` restored to bypassed state.
 
+**Addendum 25 (DynMan manager-loop corruption localized; pilots
+144–161, 2026-12-06):** gdb breakpoint logging at `0x62e835` shows
+manager `0x947e04` count=11; caller `ebp` turns to `0xfff80000`
+during object idx1's processing (idx0/1 entry clean). Return-site
+checks (`0x62c470` subcalls) exonerate `0x472470`/`0x62aa70`/
+`0x62ac40`/`0x62af00`/`0x62b0d0`/`0x62bb80` frames; corruption is
+inside `0x62c060`'s loop stores. Found and fixed a VAL-v4
+regression: `VirtualQuery` clobbers `ecx`, breaking cave
+`0x5dcf8d` (written for VAL v3) — added `push/pop %ecx` there;
+site cave `0x557b1e` now also rejects stack-range destinations
+(top byte `0x12`, substitute `0x6fbff0`). A hardware watchpoint
+on the saved-`edi` slot (`0x12afc28`) caught a NaN double written
+by the cave `fstpl` in one run; other runs corrupt via other
+stores (`0x62c194` accumulate etc.) — destinations derive from
+parent-array (`[obj+0x22c]`) entries that are garbage because
+manager transform arrays are never populated for the converted
+car. Skipping the `0x62c194` store alone does not fix the crash
+(fault remains `0x458085` after `0x447c00` returns with
+`edi=0/esi=0xfff80000`). Source fix needed: trace population of
+`[manager+0x22c]` arrays during registration (vs stock), i.e. the
+same instance-registration gap as the NaN Setup440 objects.
+
 **Addendum 24 (stock-GMT registration unblocked; VAL v4; pilots
 128–143, 2026-12-06):** (1) Stock wheel/disk/spindle GMTs copied
 into the converted archive under stock names still failed vehgen
