@@ -378,3 +378,13 @@ Patch verified via capstone disassembly:
 1. Identify the actual NaN writer for arr244 element tail `+0x40/+0x48/+0x50` (the element that ends up NaN in dump, not just element 0 of the first DCC9 hit). Use gdb `watch` with a PC filter (`$pc < 0x10000000`) and set the watch on the NaN-bearing element address after locating it in-process (break late, scan arr244 objects for NaN, then watch that address in a second run or via gdb python). Candidates not yet watched in practice: `0x44d13e`, `0x43c007/43c00f/43c019`, `0x44f009/44f022`, `0x455e6c/455e84/455e72/455e8c`, `0x4704xx`, `0x4484b1/448767`, `0x62c9ed/62cfd3`.
 2. Once NaN source is known, fix at source (bad upstream input / zero-length vector / invalid geometry) rather than blanket-discarding stores.
 3. Re-test monitor→DRIVE: require no `hdvehicle.cp 3509` and no minidump/SIGSEGV at `0x458087`, then navigate to cockpit/track and capture screenshot/telemetry evidence (map telemetry for BMW/GTR2).
+
+## 2026-12-07 — pilot 187–189 (NaN writer found: 0x62dce0 zero-vector normalization)
+
+- **NaN writer identified** (gdb watch on object 6 arr244 element 0, `+0x40/+0x48/+0x50`): function `0x62dce0..0x62de62` computes a 3-component vector, takes `sqrt` (`call 0x63b180`) then normalizes by `1/sqrt` (`fld1; fdivrp st(1)` at `0x62de00`) and stores to `esi+0x40/48/50` and `[edi+0x10]+0x40/48/50` (`0x62de41..0x62de5b`). When the vector length is 0, `1/0 = Inf` and `0*Inf = NaN` (components were already NaN/degenerate from upstream inputs). Watch hits: `pc=0x62de4a/0x62de53/0x62de5e` writing `-nan` to object 6 element 0.
+- **Confirmed NaN removed** by skipping `0x62dce0` (`ret` at entry): pilot 189 mem dump shows object 6 +0x40/+0x48/+0x50 finite (near-zero) instead of NaN. But `hdvehicle.cp 3509` and minidump/SIGSEGV at `0x458085` persist because skipped function also left inertia-related outputs as zero/degenerate (and skipped useful `+0x18/+0x20/+0x28` work).
+- **Upstream cause (not yet fixed):** `0x62dce0` receives a zero-length/degenerate input vector for converted BMW (object 6 arr244, 5 elements). The degenerate geometry comes from converted vehicle data (likely .hdc/.pm/.hdv-derived physics/geometry feeding arr244). Needs source-data fix or a safe guard that preserves `+0x18/+0x20/+0x28` and only guards the normalization tail.
+
+### Sandbox state (after pilot 189)
+- `GTR2.exe` = original 0x458080 bytes + `0x62dcc9` discard (removes +0x38 Inf) + `0x62dce0 ret` (removes +0x40/+0x48/+0x50 NaN but leaves zero/degenerate inertia). This is **diagnostic, not a final fix**.
+- Backups: `.bak-pilot189-pre-de00` (has dcd0 discard, no dce0 patch).
