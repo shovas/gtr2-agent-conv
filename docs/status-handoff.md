@@ -412,3 +412,12 @@ Patch verified via capstone disassembly:
 
 - **3509 breakpoint** (`0x44d424`, hdvehicle inertia-tensor check): condition checks 3 doubles > 0: `[ebx]` (=[ebp_c+0x48]), `[ebp_c+0x50]`, `[ebp_c+0x58]`. Caught values: `[ebx]=-inf`, `[ebp_c+0x50]=1474.81`, `[ebp_c+0x58]=-inf` (ebx=0x12a8440, ebp_c=0x12a83f8). So converted BMW produces -inf inertia tensor components (Ixx/Izz) while Iyy is sane (~1474.81). Warning is from hdvehicle.cp 3509 path at 0x44d453.
 - **Implication:** remaining blocker is not arr244 +0x40/48/50 NaN (now fixed) but an inertia-tensor computation yielding -inf for converted BMW. Needs tracing the computation that writes [obj+0x48/0x58] (upstream of 0x44d424) and fixing the converted data/source causing -inf.
+
+## 2026-12-07 — pilot 196 (inertia-tensor clamp)
+
+- **Patch (current exe, best so far):** 458080 original + 0x62dcc9 discard (+0x38 Inf) + 0x62dce0 tail-store NOP (+0x40/48/50 NaN) + 0x44d424 inertia-tensor clamp (restores original Ixx/Iyy/Izz from `[esi+0xf0/100/f8]` when computed value is not strictly positive; catches -inf). Backup: `.bak-pilot196-clamp`.
+- **Result:** `hdvehicle.cp 3509` is **gone** from trace. Session reaches `Game::Restart()/DynMan::Restart()/driver.cpp` Race Ability; only `No pit-spot assigned` warning remains. Process stays running. One minidump still created (`GTR2_1.1000-20261207-124334-280-284.dmp`) but no 3509/no 0x458085/7 signature confirmed in this run; cause not yet identified.
+- **Evidence:** screenshots `/tmp/gtr2_drive_1.png`..`/tmp/gtr2_drive_5.png` captured during session (cockpit/on-track needs human review). GTR2 40960 shared-memory maps sampled during throttle showed no usable telemetry (empty/garbage values unchanged).
+
+### Remaining
+- Identify remaining minidump cause (if any user-visible failure) and confirm on-track cockpit + telemetry/motion evidence for converted BMW.
