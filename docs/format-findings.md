@@ -1487,6 +1487,24 @@ global (fields zero) thousands of times. `vehgen.scn` is not
 regenerated on stock monitor/DRIVE after Temp clear (generation
 trigger still unidentified).
 
+**Addendum 21 (Setup440 internal loops, pilots 104–117, 2026-12-06):**
+gdb field logging at the `0x585cab` creation store shows
+`0x402c90`-returned object fields **bit-identical** stock vs
+converted per vehicle (`f240/f244/f22c` float patterns match) —
+object creation is healthy; `+0x240` etc. are float matrix data,
+not counts (the `0x62c260` "garbage count" was a misreading: its
+`ecx` is a *different* caller-passed object). The setup function
+at `0x43e1e0` is called from exactly one site (`0x44e862`) in a
+bounded 4-iteration loop over vehicle sub-objects at
+`veh+0x2c8` stride `0x500` (the `0x946868` array in logs) — entry
+hit once per vehicle in both runs. Its internal loops (sampled
+heads `0x43f4f4` etc.) are cold; EIP samples concentrate in its
+callee `0x43cb90` and vec helpers, i.e. the spin is Setup440's own
+field-processing loops over converted vehicle fields (zero/
+garbage), each bounded but very numerous. The remaining lever is
+field validity of the vehicle sub-objects themselves (inputs from
+converted `.hdc`/`.cas` data), not loop caps.
+
 **Addendum 20 (field writer identified, pilots 111–113, 2026-12-06):**
 gdb watchpoint on the Setup440 object field at `0x946978`
 (`0x946868+0x110`) in a stock run: 328 hits, all from the field-copy
