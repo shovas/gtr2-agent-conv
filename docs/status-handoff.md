@@ -459,3 +459,8 @@ Patch verified via capstone disassembly:
 - **$rFactorShared$ plugin not publishing in this sandbox:** `Plugins/rFactorSharedMemoryMap.dll` is mapped in-process, and a 40960-byte rwxs memfd (`0x8340000`) exists, but it stays all zeros (no `3.0.0.0` version string, no vehicle name/gear/rpm/speed/pos) across session load and throttle. So rF1-style 40960 telemetry is unavailable here (reads garbage when falling back to unrelated 40960 mappings).
 - **Nav:** monitor reached via (230.6,319.7) then (733.4,515.9) (800x600 canvas) after Restart/Driver (monitor screenshot hash `91cfb0e0f908de5731aa2dc52e8d0cda`, `/tmp/m1.png`). Clicking (650,560) from monitor changes to a stable different screen (`/tmp/r3.png`, hash `2a1ec1b2c9ad323fde3d6263efbb8297`); not visually confirmed as cockpit (Escape no effect, shared mem still zero).
 - **Motion probe:** throttle+gear attempt on candidate screen produced 11 anonymous-RW float toggles (e.g. -2.25->12.5), not monotonic speed/position; screenshots unchanged before/after throttle. No verified on-track/cockpit/motion evidence yet.
+
+## 2026-12-07 — shared memory / image check
+
+- **PLR `Shared Memory` was `"0"`** in `UserData/Shovas/Shovas.PLR` (`Shared Memory="0" // Write game data to shared memory area`). Set to `"1"` for testing; 40960 memfd still all zeros / no BMW name in monitor and non-monitor candidate screens. Not the sole blocker (cockpit/realtime state still unconfirmed).
+- **Screenshot pixel stats (objective):** monitor screens (`/tmp/m1.png`, `/tmp/gtr2_drive_1.png`) mean 12.7/std 30.0 (dark). Candidate changed screens (`/tmp/r3.png`, `/tmp/after_race2.png`) mean 44.0/std 84.2, bright middle band (top 16.5 / mid 108.4 / bot 7.1) — different from monitor but not visually certified as cockpit.
