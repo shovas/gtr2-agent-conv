@@ -400,3 +400,10 @@ Patch verified via capstone disassembly:
 ### Remaining blocker (concrete)
 - Fix object 6 arr244 second-pass degenerate input (converted BMW data / converter / HDV-HDC chain) so `0x62dce0` can run normally without producing Inf/NaN, then restore 0x62dce0 and verify no `hdvehicle.cp 3509` and no `0x458085/7` minidump/SIGSEGV.
 - Confirm on-track cockpit + working BMW telemetry evidence (locate GTR2 telemetry mapping or use an alternative speed/position proof).
+
+## 2026-12-07 — pilot 193–194 (tail-store NOP guard)
+
+- **Patch (current exe, best so far):** original 458080 bytes + `0x62dcc9` discard (+0x38 Inf removed) + `0x62dce0` tail-store NOPs (12 stores to `esi+0x40..54` and `[eax]+0x40..54` at 0x62de15/1a/29/2c/35/3b/41/47/4d/50/58/5b nopped; preserves +0x18/+0x20/+0x28 computation). Backup: `.bak-pilot194-noptail`.
+- **Mem dump (pilot 194):** object 6 arr244 elem0 now finite for all sampled fields (+0x18/20/28 non-zero, +0x38 finite, +0x40/48/50 finite; no NaN/Inf).
+- **Runtime result:** `hdvehicle.cp 3509` and minidump/SIGSEGV still reproduce; session still reaches Game::Restart/DynMan::Restart/Driver and process stays running. So NaN/Inf in object 6 tail was necessary to fix but not sufficient; remaining 3509 source is elsewhere (other object/field, or stale/non-normalized +0x40/48/50 causing zero inertia).
+- **Screenshots:** `/tmp/gtr2_drive_1.png`, `/tmp/gtr2_drive_2.png`, `/tmp/gtr2_drive_3.png`, `/tmp/gtr2_drive_4.png` (session running; cockpit/on-track visual confirmation needs human review; no telemetry mapping).
