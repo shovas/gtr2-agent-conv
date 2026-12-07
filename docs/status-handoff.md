@@ -388,3 +388,15 @@ Patch verified via capstone disassembly:
 ### Sandbox state (after pilot 189)
 - `GTR2.exe` = original 0x458080 bytes + `0x62dcc9` discard (removes +0x38 Inf) + `0x62dce0 ret` (removes +0x40/+0x48/+0x50 NaN but leaves zero/degenerate inertia). This is **diagnostic, not a final fix**.
 - Backups: `.bak-pilot189-pre-de00` (has dcd0 discard, no dce0 patch).
+
+## 2026-12-07 — pilot 190–192 (0x62dce0 passes, drive attempt)
+
+- **0x62de00 (1/sqrt) watch** (`/tmp/watch_de00.gdb`): pass 1 (hits 1-60) st0 finite (0.25..0.59) for arr244 elements `f899a98..f899f78` (object 6 arr244) with object context `edi=13b1a* / esi8=1376e*`. Pass 2 (hits 61-80) same arr244 elements but different context (`edi=13b564* / esi8=13b56b*`, same `ecx4=13b5499c`) gives `st0=inf`; pass 3 (81+) cascades to `-nan`. Confirms second-pass inputs for object 6 arr244 are already degenerate (Inf), so NaN is upstream of 0x62dce0 normalization.
+- **inv=1.0 experiment** (`fstp st(0); fld1` at 0x62de00, restores +0x18/+0x20/+0x28 work): mem dump still showed NaN in +0x40/+0x48/+0x50 because components were already NaN/Inf; confirms source components are bad, not just the divide.
+- **Diagnostic state (current exe):** original 0x458080 bytes + `0x62dcc9` discard (+0x38 Inf removed) + `0x62dce0 ret` (NaN removed, but zero/degenerate inertia; skips +0x18/+0x20/+0x28). Backups include `.bak-pilot189-pre-de00` (dcd0 discard + original 0x62dce0).
+- **Drive/session attempt (pilot 192, diagnostic exe):** navigated monitor→DRIVE (same X11 clicks), sent Return/F1/throttle. Trace reached `Game::Restart()/DynMan::Restart()/driver.cpp Race Ability`; minidump `GTR2_1.1000-20261207-122343-280-284.dmp` created but process stayed running (`YES`). `hdvehicle.cp 3509` still logged. Screenshots captured: `/tmp/gtr2_drive_1.png`, `/tmp/gtr2_drive_2.png` (review needed; cockpit/on-track not confirmed by telemetry).
+- **Telemetry mapping:** GTR2 40960-byte writable maps probed (0x8340000 name empty/all-zero, others garbage names); no rFactor-style `$rFactorShared$` car-name match found. `gtr2_drive_linux.py` name-match broadened (commit 99b6efc) but offsets/mapping for GTR2 remain unknown.
+
+### Remaining blocker (concrete)
+- Fix object 6 arr244 second-pass degenerate input (converted BMW data / converter / HDV-HDC chain) so `0x62dce0` can run normally without producing Inf/NaN, then restore 0x62dce0 and verify no `hdvehicle.cp 3509` and no `0x458085/7` minidump/SIGSEGV.
+- Confirm on-track cockpit + working BMW telemetry evidence (locate GTR2 telemetry mapping or use an alternative speed/position proof).
