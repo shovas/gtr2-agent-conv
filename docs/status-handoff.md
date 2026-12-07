@@ -426,3 +426,9 @@ Patch verified via capstone disassembly:
 
 - **Caught SIGSEGV under gdb (pilot 197, clamp exe):** `0x585c16` in `TvOverlayMan::CreateOverlays` (`flds 0x4448(%esi)`, `esi=0x10` = null-ish pointer). Minidump written, but in normal runs process continues (SEH-caught). Not the old 0x458085/7 fault.
 - Likely downstream of still-bad converted-vehicle physics element data (inertia loop saw element with `edi+0x10 = -inf`, `edi+0x8 ~ 0`, `edi+0x18 = -0.000276`, mass 10; clamp only fixed final tensor, not source element).
+
+## 2026-12-07 — pilot 198 (element guard + clamp encoding fix)
+
+- **Bug fixed:** pilot 196/198 clamp used wrong FPU op encoding (`DC 79 50/58` = `fdivr` instead of `DC 59 50/58` = `fcomp`) causing bad FPU state/SIGSEGV in the inertia check. Corrected to `fcomp`.
+- **Guard added (current exe):** at inertia loop 0x44d37e jump to guard (in 0x44d424 block) that skips elements whose `[edi+0x10]` exponent is non-finite (inf/nan), preventing -inf position from poisoning inertia/physics. Clamp retained as safety net. Backup: `.bak-pilot198-guard-fixed`.
+- **Result (pilot 198 fixed):** no 3509; trace reaches Restart/DynMan/Driver with only "No pit-spot assigned". Process stays running. One minidump still created (`GTR2_1.1000-20261207-125452-280-284.dmp`); cause not re-confirmed after fix (previously TvOverlayMan::CreateOverlays null-ish esi). Screenshots `/tmp/gtr2_drive_6.png` etc captured.
