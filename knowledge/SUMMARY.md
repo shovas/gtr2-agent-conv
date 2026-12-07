@@ -7,6 +7,13 @@ dedicated-server session; converted GTL track geometry loaded and driven a
 full lap in the client (2026-12-06). No converted car accepted yet
 (pilots 162–168: DynMan manager `arr244` element tails `+Inf`/NaN vs
 stock; paused — see `docs/status-handoff.md` 2026-12-06 late).*
+- **Prior-art review (2026-12-06):** `/home/agentshare/decomp-recomp`
+  surveyed and consolidated in `docs/prior-art-review-decomp-recomp.md`
+  (KB by theme, tooling inventory, gap analysis, prioritized roadmap).
+  Key transferables: live-vtable slot patch precedent (D3D9 device), recomp-kit
+  x86/x87/D3D9 runtime semantics + incremental features, vehicle port-contract
+  methodology, oracle/differential-testing doctrine, CMR2Decomp MSVC6 byte-exact
+  + FP idioms. GTR2.exe compiler still un-identified.
 
 ## Verified capabilities
 
