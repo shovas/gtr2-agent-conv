@@ -33,10 +33,26 @@ Corpus map highlights:
 
 **Verified facts from the corpus:**
 
-- CMR2Decomp (`decomps/CMR2Decomp/CLAUDE.md`): target compiler MSVC6 SP3 with
-  `/O2 /Gz /MD /GX /QIfist` per TU; zlib as C (`/TC`, except `ZlibZutil.cpp` via `extern "C"`);
-  runtime-library code in its own TU compiled `/O1` (`CRT_O1`); progress = relocated byte audit
-  (`CMR2PROGRESS/bytes.json`), plus size-weighted fuzzy metric ignoring registers/branches.
+- CMR2Decomp (`decomps/CMR2Decomp/README.md`, `CLAUDE.md`, survey 2026-12-06):
+  AI-assisted **MSVC6 SP3 static recompilation** of Colin McRae Rally 2.0 (PC, Win32); reccmp
+  byte-exact vs original; original SHA-256 in `reccmp-project.yml` = `21b2dd13…`; **3364 game
+  functions** identified; fuzzy (size-weighted, registers/branches ignored) is the steering metric;
+  byte audit (`CMR2PROGRESS/bytes.json`) is authoritative; build flags `/O2 /DNDEBUG /D_CRTIMP=
+  /Zi /Gz /MD /GX`, `/QIfist` per TU, `/Ob2` for zlib; source/compiler/EXE/PDB hashes in
+  `build/manifest.json`; CI compares against the **SilentPatch** binary
+  (`CMR2Decomp/SilentPatchCMR2` `game-bin/CMR2.exe`). Toolchain via `scripts/setup_linux.sh`
+  (Wine + MSVC6 SP3 at `../msvc600`); **fastcmp** compiles one TU and compares one function in ~1 s;
+  `measure.py` runs reccmp via `scripts/reccmp_compat.py` (patches reccmp for images **without** a
+  `.reloc` section), datacmp, byte audit; `check_dupes.py` guards silent failure modes (duplicate
+  FUNCTION annotations, `// STUB:` shadowing `// FUNCTION:`, duplicate `// GLOBAL:`).
+- CMR2Decomp differential/testing stack: `tests/run_differential_suite.py` (Unicorn + MSVC6-under-Wine
+  probes; refuses to run if build/sources changed since last measurement; ~143 harnesses / ~382 target
+  functions; final suites 88/88 → 101–103 pass; negative controls standard: loop-bound mutation,
+  slope/steering/fixed-point shifts, partial state writes). Car-forces harness:
+  `scripts/match_car_forces.py --blocks --test --vectors all --cases 300`.
+
+**Applicability:** our GTR2.exe is the same architectural genre (MSVC C++ x86 racing engine,
+fixed-point + x87 physics) — CMR2's toolchain and FP semantics are directly portable in method.
 - CMR2Decomp byte-exact idioms: separate globals instead of one blob through offset macros (MSVC6 must
   assume cross-view stores alias); original's inline helper beats equivalent C (`FixMul(a,b) >> 16` vs
   `FixMulShift32`, …); `c ? 0xff : 0` for setcc/dec/and; MSVC6 cross-jumps identical branch ends
@@ -81,6 +97,15 @@ records that wrong compiler/flags ⇒ unwinnable diffs, so identification should
   sites xref); (5) hooking virtuals by slot index is version-robust within a build family.
 - Virtual call shape x86: `mov eax,[ecx]; call [eax+4*slot]`; scalar deleting destructor slot 0 with arg 1
   (`test ecx,ecx; je; mov eax,[ecx]; push 1; call [eax]`).
+- **Static recon pipeline (pure Python; `knowledge/game-decomp-compendium/knowledge/techniques/
+  static-recon-of-msvc-game-executables.md`):** triage (`pe_info.py`: PE timestamp = build id; no base
+  relocs ⇒ absolute VAs stable on that build; Rich header build numbers identify the MSVC toolset —
+  e.g. 8168 = VC6 RTM, 3077 = 7.1, 50727 = VS2005); classes (`rtti_scan.py`: x86 absolute VAs/sig 0,
+  x64 RVAs/sig 1 + `pSelf`; vtable slot −1 = COL; slot counts bound interfaces; linearized base list);
+  strings (`string_xrefs.py`: x86 = 4-byte absolute operands = string VA; x64 = RIP-relative); signatures
+  (`aob_scan.py make`: wildcard rel32 call/jump, in-image absolute pointers x86, RIP-relative x64; shortest
+  unique prefix). Verified on Oblivion.exe (x86) and Unity player DLL / Unreal (x64); timings 0.08–0.28 s per
+  binary.
 
 **Vtable patching technique (proven in the corpus, directly transferable to our engine):** the universal-modder
 technique note *“D3D9 device attach from outside the process: patching the live device's own vtable”* (Prototype,
@@ -196,6 +221,11 @@ we validate cave patches (e.g., scripted scene + trace assertions; mutation-styl
   precision. Vehicle/physics context: Setup440 quiet-NaN corner objects from unregistered bypassed instances;
   converted corners diverged (`+Inf`/NaN vs stock finite) — a registration/transform-completeness root cause,
   exactly the class of bug our `arr244` element-tail Inf/NaN divergence suggests.
+- CMR2Decomp byte-exact negative lesson (behaviour-equivalent source edits are not byte-preserving):
+  engine-speed audit — "ADD ECX, -0xcccc instead of SUB ECX, 0xcccc; identical behavior, distinct
+  opcode/immediate bytes"; ground contact — tumbling branch writes the **complete 32-bit field** `field_0xc04[0]`
+  to 1, clearing previous upper three bytes (old reconstruction wrote only low byte). These source-shape
+  fidelity requirements are directly relevant to how we author cave patches.
 - universal-modder vehicle-port traps (`porting-a-vehicle-semantic-traps.md` — highly relevant to our
   converted-car value porting): port contract **before** code, one row per value with a **semantics column**
   (Name/Value/Units/**Meaning**/Source/Host mechanism/Conversion/Oracle/Tolerance); empty meaning cell blocks
@@ -262,6 +292,7 @@ lead/worker/gate discipline and defer slugs are directly portable to our convert
 | Matching / byte diff | reccmp, objdiff, asm-differ, decomp.me, decomp.dev, CMR2 scripts (match.py, measure.py, fastcmp, permute_batch.py, slots.py, helper_hints.py) | byte-exact loop, fuzzy steering metric, per-TU effects | We lack an automated byte-exact loop for GTR2.exe; could host one via objdiff/reccmp |
 | Static recomp | recomp-kit (+runtime, dx, host, mods, tools, tests, games/stub), N64Recomp, pcrecomp | x86→C translator, runtime semantics, incremental features, oracle | Kit already covers x86-MSVC/x87/D3D9 runtime semantics — candidate host for GTR2 translation |
 | Compiler infra | wibo (Windows compilers on Linux), decomp-toolkit (Rust), decomp.ai, MSVC identification scripts (pe_info.py) | pin compiler+flags, per-TU splits, symbols | GTR2.exe MSVC version unknown — prerequisite |
+| Static recon / PE triage | re-binary-recon scripts (`pe_info.py`, `rtti_scan.py`, `string_xrefs.py`, `aob_scan.py`), static-recon technique note | pure-Python first-hour-of-RE triage | Directly applicable to GTR2.exe before any disassembly |
 | RE automation | GhidraMCP, GhydraMCP, ghidra-delinker-extension, decomp.ai, prsche-disasm-zip, decomp-permuter | agent-friendly RE, listing exports | Useful for our debugging automation |
 | Oracles / testing | tools/recomp-kit/tools/recomp/oracle.py, compare_frames.py, performance_run.py; universal-modder oracles | byte, trace, screenshot, log, synthetic, bench, real-world | Our manual gdb/trace loop should be automated per this playbook |
 | Asset formats | game-asset-formats skill, identify.py; nfsmw symbol sets; REDRIVER2 SYM decode | format reverse-engineering with round-trip oracles | Our Phase-3 format gaps could use symbol-driven methods |
@@ -315,6 +346,10 @@ lead/worker/gate discipline and defer slugs are directly portable to our convert
    processing proceeds past current crash without cave; Fail: crash persists/ differs.
 4. **E4 — Automated oracle for cave patches.** Evidence: universal-modder oracle rules. Pass: scripted
    scenario + log/trace assertions automated; oracle proven able to fail (mutation). Fail: cannot automate.
+5. **E5 — Static recon of the actual GTR2.exe.** Evidence: static-recon-of-msvc-game-executables technique
+   (`pe_info` → `rtti_scan` → `string_xrefs` → `aob_scan`). Pass: RTTI/vtable classes for the
+   PlayerFile / manager / vehicle chain are recovered with sane slot counts and a linearized base list.
+   Fail: no RTTI found (`/GR-`/stripped).
 
 ## 7. Summary for the GTR2/isiMotor project
 
