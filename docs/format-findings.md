@@ -1429,6 +1429,25 @@ materials fail either at instancing template lookup or at
 registration — distinguishing the two needs the registration call
 site in the serializer (after `0x5e77cb` texture-loop exit).
 
+**Addendum 19 (count-field comparison stock vs converted, pilots
+101–103, 2026-12-06):** gdb logging at the capped loop heads:
+stock `0x62c260` tail shows `ecx=0x16b6a70c count240=20
+base244=0x16b6c030`, `edx` counting 20→0 per call (~85 calls/25 s,
+healthy termination). Converted (pre-arg3-fix exe) showed
+`ecx=0x7bf1d300 count240=0x8fff…` garbage with the tail hit
+12,517×/25 s (caller re-entering the function; our `cmp $1,%edx`
+cap exits each call after one iteration). With the arg3 lea fix +
+restored `0x591061` store (post100 exe), converted tail hits show
+a valid object (`count240=5`, `edx` small) — object creation via
+`0x402c90` is now sane; the remaining spin is distributed across
+`0x43cb90` callee internals and its `0x440xxx` caller (setup
+function entry `0x43e1e0`, ~0x900-byte frame, entered once — its
+internal loops at `0x43f4f4` etc. are cold). No single hot loop
+head has been found in 30+ samples; total work is the sum of many
+bounded iterations over substituted-object fields. Next lever
+remains upstream field validity (which object fields the
+`0x402c90`-returned object carries for converted cars vs stock).
+
 **Addendum 18 (cache field clarified; converted cache sets, pilots 99–100,
 2026-12-06):** gdb tracing corrected the Addendum 16/17 field
 arithmetic: inside `0x585c10` the cache field is at `esi+0x4444`
