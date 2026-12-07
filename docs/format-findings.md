@@ -1503,6 +1503,34 @@ instancing, Addenda 10–11) or a stub GMT whose materials register
 (BODY-material stub registered but transforms/data still wrong
 downstream). Sandbox `.cas` restored to bypassed state.
 
+**Addendum 24 (stock-GMT registration unblocked; VAL v4; pilots
+128–143, 2026-12-06):** (1) Stock wheel/disk/spindle GMTs copied
+into the converted archive under stock names still failed vehgen
+(`BMW_M3GTR_WHEEL_AL…`) until *every* texture they reference was
+present: sequential errors `WHEEL_AL` → `TREAD` → `DISC_5` cleared
+only after adding WHEEL00/01/02 + 2DWHEEL00–02.DDS (WHEELS.gtr) and
+EMAP_TYRE/EMAP_ALUMINIUM/EMAP_RIM + TREAD*.DDS (STEX.GTR). Copying
+the full WHEELS+STEX member sets (162 members) made vehgen pass
+for tires/spindles/steering/hood/bumper/mirrors. (2) Pilot123's
+template cave had clobbered the VirtualQuery-probe cave at
+`0x557b1e` (sole caller site `0x62c259` in `0x62c060`); the restored
+probe faults because Wine `VirtualQuery(0,…)` returns nonzero.
+Replaced by VAL v4 at `0x66af68` (32B): stack-buffer
+`VirtualQuery` + `Protect & 0xcc` writable check, substitute =
+caller's stack scratch; site cave (20B) saves/restores `ecx`/`edx`
+around the call. The `fstpl` site then passes. (3) Crash moved to
+the `0x62e7d0` manager loop (object #11, `ebp=0xfff80000`): arrays
+`[obj+0x22c/+0x244]` for objects whose instances never register
+remain garbage/NaN. (4) DEBRIS5–8 register with original GMTs;
+DEBRIS0–4 light GMTs and BACKFIRE (`LOLA_BACKFIRE`) do not—their
+texture records use sig `(0x18,-1,2,2)` vs GTR2 `(0x20014,6,g,c)`
+with split texture names and no full second name field;
+full-name field rewrite alone does not fix registration.
+Sandbox workaround: DEBRIS0–4/BACKFIRE/MOTEC re-commented (MOTEC
+GMT was never packaged by the converter). Open converter work:
+package split-name-reconstructed textures, rebuild non-GTR2
+texture records, package MOTEC GMT.
+
 **Addendum 23 (stub-instance experiment, pilots 119–127, 2026-12-06):**
 Setup440 entry objects (`0x946868` stride `0x500`) are filled with
 quiet-NaN doubles (`0x00000000/0xfff80000` pairs) in converted vs
