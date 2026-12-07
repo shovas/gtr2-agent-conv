@@ -447,3 +447,9 @@ Patch verified via capstone disassembly:
 ## 2026-12-07 — pilot 200 (bad element dump)
 
 - Corrected-clamp exe, inertia-loop watch: 4 consecutive elements (stride 0x248, eax=1..4, edi=0x13b6136c...) all have `+0x10 = -inf` (Y position), `+0x08 ~ 0`, `+0x18 = -0.000276243`, mass `+0xb0=10`, inertias `+0xc0/+0xc8/+0xd0 = 0.8/0.35/0.35`. First bad element dump shows valid-looking other fields and a nearby ASCII fragment around +0x130 (not a clear instance name). Runtime-loaded bad data, not raw -inf bytes in `.gtr`.
+
+## 2026-12-07 — pilot 201 (skip -inf elements, crash gone)
+
+- **Fix:** added guard at inertia loop (0x44d37e -> 0x44d461) to skip elements whose `+0x10` Y-position high dword is `0xFFF00000` (-inf). Also fixed Izz clamp `jb` off-by-one (0x0A->0x09). Combined with corrected clamp at 0x44d424. Backup: `.bak-pilot201-skipinf-fixed`.
+- **Result:** no minidump, no 3509, no gdb-caught SIGSEGV in catch run; trace reaches Game::Restart/DynMan::Restart/Driver. Process stays running.
+- **Remaining evidence gap:** screenshots before/after throttle identical (MD5 `91cfb0e0f908de5731aa2dc52e8d0cda` / `762099` bytes) — no confirmed on-track cockpit/motion proof; 40960 telemetry mapping unusable for GTR2.
