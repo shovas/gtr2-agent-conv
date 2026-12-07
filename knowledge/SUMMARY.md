@@ -4,7 +4,9 @@
 **Status: not met.** `python3 conversion_status.py` reports:
 *Partial runtime acceptance: converted TRK/AIW ran in a completed
 dedicated-server session; converted GTL track geometry loaded and driven a
-full lap in the client (2026-12-06). No converted car accepted yet.*
+full lap in the client (2026-12-06). No converted car accepted yet
+(pilots 162–168: DynMan manager `arr244` element tails `+Inf`/NaN vs
+stock; paused — see `docs/status-handoff.md` 2026-12-06 late).*
 
 ## Verified capabilities
 

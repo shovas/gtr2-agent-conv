@@ -76,3 +76,152 @@ Scratch runtime sandbox (disposable, full copy — never symlink assembly):
   `wineserver -k` fails (`GLIBC_2.38`).
 - Click by detected screenshot coordinates (see `gtr2_screen_nav.py` /
   `gtr2_x11_nav.py` in repo root), accounting for popups.
+
+## Session handoff — 2026-12-06 late (pilots 119–168, PAUSED)
+
+Continuation record for the Phase 2 converted-car effort. Read with
+`docs/format-findings.md` §15 Addenda 22–26 and
+`docs/runtime-acceptance-plan.md` (pilots 89–168 updates).
+**Objective still unmet: no converted-BMW cockpit entry or telemetry.**
+Monitor load crashes in DynMan vehicle setup before
+`PlayerFile::Restart` (Restart count 0, fault `0x458085`).
+
+### Repository / sandbox state at pause
+
+- Repo `master` at `35799ac` (+ this doc commit), **18 commits ahead of
+  origin, unpushed** (last push `904d819`; AGENTS.md push protocol applies).
+- Game stopped; minidumps deleted. Sandbox root:
+  `/home/isiconv/tmp/opencode/gtr2_full_sandbox/` (49G free on `/home`).
+- Sandbox `GTR2.exe` md5 prefix `64a778114ac5032f`: post-pilot100 guards +
+  VAL v4 (`0x66af68`) + site cave `0x557b1e` (31B, stack-range reject) +
+  cave `0x5dcf8d` ecx-save (18B). Backups in sandbox root:
+  `GTR2.exe.bak-20261206-pilot161pre` (pre-skip-store; use to restore),
+  `GTR2.exe.bak-20261206-pilot153pre`, `GTR2.exe.bak-20261206-pilot139pre`,
+  plus older `pilot29`/`post85`/`pilot2`. Patch scripts in `/tmp`:
+  `patch_valv4.py`, `patch_pilot153.py`, `patch_62c25d.py`,
+  `patch_valv2.py`, `pilot130_patch.py`, `pilot135_patch.py`,
+  `pilot140_patch.py`, `pilot141_patch.py`.
+- PLR (`UserData/Shovas/Shovas.PLR`): converted BMW
+  (`GAMEDATA\TEAMS\BMW 320SI 2008\1\00001_08_BMW_TEAM_UK.CAR`) on converted
+  Hockenheim NT. Backup (converted state): `Shovas.PLR.bak-20261206-pilot162conv`.
+  Stock swap recipe (used pilots 162/164): replace the BMW vehicle string
+  (both `Vehicle File=` and `Reserved Vehicle File=`) with
+  `GAMEDATA\TEAMS\24H\BMW M3GTR Teams\BMW Motorsport\04142_G2_BMW_M3GTR.CAR`.
+- `.cas` (`2008_BMW_320si.cas`): SLOT/COCKPIT/WHEELEXT/wipers/RAINSCREEN/
+  EXTDRIVERBODY/EXTDRIVERHEAD/FWING/RWING + **stock-GMT tires×4,
+  spindles×4, steering (`BMW_M3GTR_STEERINGWHEEL_A.GMT`), DEBRIS5–8 on**;
+  DEBRIS0–4, BACKFIRE, MOTEC, FPDRIVER commented (see below).
+  Backups: `/tmp/bmw_cas_bypassed3.cas` (fully bypassed), `/tmp/bmw_cas_pilot134.cas`.
+- Archive (`BMW 320si 2008.gtr`): converter output (`/tmp/BMW320si_pre_stub.gtr`
+  = clean base) + all `BMW_M3GTR_WHEELS.GTR` and `STEX.GTR` members copied in
+  (162 added) + placeholder `LIGHTS/LIGHTS1/BFA/BFA3.DDS` (EMAP copies) +
+  split texture-name fields rewritten to full names in DEBRIS/BACKFIRE GMTs.
+- `.hdc` (`2008_BMW_320si.hdc`): hand-patched fix5-era file; pilots 167–168
+  set AntiSway rates `(1.36e11, 4.0)`, FW/RW ranges+settings, radiator/brake-duct
+  settings+drags, `RWPeakYaw=(12.0, 0.90)`, DiffPower/NumPitstops to stock
+  values (no effect on crash). Pre-patch backup: `/tmp/bmw_hdc_pre167.hdc`.
+  Converter repo code (`bbfa047`) already emits the corner/anti-sway/diffuser
+  keys; a fresh reconversion was **not** yet installed/tested.
+
+### What pilots 119–168 established
+
+1. **Setup440 NaN objects (119–127):** converted corner objects
+   (`0x946868` stride `0x500`) are quiet-NaN filled because bypassed
+   instances never register transforms. Template-copy cave abandoned
+   (clobbered `ecx`; dangling stock pointers). BODY-clone stub GMTs
+   partially populate then crash downstream. Full detail Addendum 23.
+2. **Vehgen registration = texture-member completeness (128–134):**
+   stock wheel/disk GMTs in the converted archive fail sequentially
+   (`WHEEL_AL` → `TREAD` → `DISC_5`) until *every* referenced texture
+   is a member (WHEEL00–02, 2DWHEEL, EMAP_TYRE/ALUMINIUM/RIM,
+   TREAD*.DDS). Copying full WHEELS+STEX sets fixes tires/spindles/
+   steering/hood/bumper/mirrors. DEBRIS0–4 lights + BACKFIRE still
+   rejected: texture-record sig `(0x18,-1,2,2)` vs GTR2
+   `(0x20014,6,gate,count)`, split names, no full second name —
+   name-field rewrites alone insufficient. MOTEC GMT never packaged
+   by converter. Addendum 24.
+3. **Cave clobber repair + VAL v4 (128–143):** pilot123's template
+   cave had overwritten the VirtualQuery-probe cave at `0x557b1e`
+   (sole site `0x62c259`). Restored probe faults under Wine
+   (`VirtualQuery(0,…)` returns nonzero). VAL v4 (`0x66af68`, 32B):
+   stack-buffer `VirtualQuery` + `Protect & 0xCC` check,
+   substitute = caller stack scratch; site cave saves `ecx/edx`.
+   See `docs/gtr2-runtime-setup.md` guard table (updated).
+4. **Manager-loop localization (144–161):** gdb at `0x62e835` —
+   manager `0x947e04` count=11; caller `ebp` corrupts to
+   `0xfff80000` during **idx1** inside `0x62e7d0→0x62c060`.
+   Hardware watchpoint on saved-`edi` slot `0x12afc28` caught a NaN
+   double written by the cave `fstpl` (PC `0x557b38`) in one run;
+   other runs corrupt via `0x62c194`/other stores (heap garbage is
+   run-dependent). Found+fixed VAL-v4 `ecx`-clobber regression in
+   cave `0x5dcf8d` (push/pop %ecx) and added stack-range (`0x12…`)
+   destination rejection at the site cave. Single-store skip at
+   `0x62c194` insufficient. Addendum 25.
+5. **Stock-vs-converted diff (162–168):** identical manager counts/
+   fields, parent arrays (`0xf3e2b0` contents byte-identical), element
+   indices (`+0x7c=6`, `+0x30=0x14..0x18`). Divergence confined to
+   `arr244` element tails `+0x38..+0x57`: converted `+Inf` at `+0x38`,
+   NaN doubles at `+0x40/+0x48/+0x50`; stock finite. `.hdc` key
+   coverage complete; zero-value patches (pilot 167–168) did not
+   change the crash (`0x458085`, Restart 0). Addendum 26.
+
+### Gdb scripts and logs (in `/tmp`, may need regeneration)
+
+- Scripts: `watch62.gdb` (manager loop fields), `watch3.gdb` (subcall
+  sites idx10), `watch4.gdb` (BB80 entries+stores), `watch5.gdb`
+  (return checks), `watch6.gdb` (stage checks), `watch7.gdb` (idx9),
+  `watch8.gdb` (ebp per idx), `watch9.gdb` (idx1 sites),
+  `watch10.gdb` (store dests), `watch11.gdb` (convergence loop),
+  `watch12.gdb` (0x447c00 fields), `watch13.gdb` (stack dumps),
+  `watch14.gdb` (dynamic watchpoint arm), `watch15.gdb` (cave path),
+  `watch16.gdb` (stack-range stores), `watch17.gdb` (fixed watchpoint),
+  `watch18.gdb` (OBJ+parent dumps), `watch19.gdb` (elem dumps),
+  `watch20.gdb` (5-elem dumps). Earlier: `phaseA–I.gdb`, `stock.gdb`.
+- Logs: `/tmp/gdb_watch14{4,5,6,7,8,9}.log`, `/tmp/gdb_watch15{0..9}.log`,
+  `/tmp/gdb_stock162.log`, `/tmp/gdb_conv163.log`, `/tmp/gdb_stock164.log`,
+  `/tmp/gdb_conv165.log`, `/tmp/gdb_conv166.log`.
+- Attach recipe (proven): launch → clicks OPEN PRACTICE ×2 (correct path
+  `gtr2_x11_nav.py` — the `gdr2_x11_nav.py` typo silently no-ops) →
+  `gdb -p $PID -x script.gdb > log 2>&1 &` → sleep 8 → CONTINUE ×2 →
+  wait ~50 s → `kill -INT $GPID`, `kill -9 $PID` (exact PIDs only).
+  Breakpoint commands must be in `-x` script files (batch `-ex commands`
+  blocks don't work). gdb-intercepted crashes may not write minidumps.
+
+### Pitfalls learned
+
+- Pilot123 template cave clobbered a live guard cave — **verify any
+  repurposed cave slot's sole-caller sites before overwriting**
+  (scan E8/E9 targets; only `0x62c259` → `0x557b1e`).
+- VAL v4 (`VirtualQuery` call) clobbers `ecx/edx` — every cave calling
+  VAL must save/restore them (site cave does; `0x5dcf8d` now does).
+- Heap garbage (`0x7bf1d300`, stack-range dests) is run-dependent;
+  a store site exonerated in one run may corrupt in another.
+  Prefer source fixes over per-site guards.
+- Minidump CONTEXT can be garbage when the stack itself is corrupted
+  (pilot143 `esp=0xfff80008`); trust gdb live captures over dump regs.
+- Stock car also crashes on the fully-guarded exe (pilot164 SIGSEGV
+  `0x4581a2`) — guards are not inert on stock paths; A/B must use
+  identical exe versions and watch for guard-caused stock faults.
+
+### Resume checklist
+
+1. Verify sandbox state vs this record (exe md5 `64a778114ac5032f…`,
+   PLR BMW lines, `.cas` instance states above). Restore from backups
+   in sandbox root / `/tmp` if anything drifted.
+2. Trace writer of `arr244` element tail fields (`+0x38..+0x57`)
+   during registration: breakpoints at the `0x62e700` chain /
+   constructor `0x6296c0` family, stock-vs-converted, watching
+   `+0x38` (Inf) computation — identify the zero divisor (likely a
+   computed geometry value, not a raw `.hdc` key).
+3. Fix at source (converter and/or `.hdc` values), reconvert pilot
+   car with current converter, install fresh tree, retest
+   monitor→DRIVE; verify cockpit screenshot + `$rFactorShared$`
+   telemetry (`/tmp/telem.py`), then hardware-style lap evidence via
+   `gtr2_drive_linux.py --aiw <converted NT AIW>`.
+4. Also outstanding converter gaps: DEBRIS0–4/BACKFIRE texture-record
+   rebuild to GTR2 sig, MOTEC GMT packaging, split-name texture
+   packaging (`LIGHTS1`, `BFA3`).
+5. Phase 3 untouched: GMT `f0`, RaceGMT col 4, FXM playback,
+   replay `small_b`, CUBE MTS 4.20.
+6. Commits may be automatic (AGENTS.md); **never push without a
+   fresh explicit prompt** + `python3 pre_push_check.py`.

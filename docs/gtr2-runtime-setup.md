@@ -428,11 +428,15 @@ Sandbox-only `GTR2.exe` patches (never repo code; backup
 find zero/`0xCC` padding runs in `.text` excluding already-used cave
 ranges, verify original bytes at the site, jmp to a cave, jump back
 to the next original instruction. Shared pointer validator stub at
-`0x66af68` (input `eax` → validated value or zero-buffer pointer at
-`0x66af4d`; checks nonzero, 4-aligned, `< 0x40000000` — v1's
-sign-bit check passed NaN float-bits `0x7fc00000`). Zero buffers are
-verified zero padding in caves (16 B at `0x66af4d`; offset-adjusted
-substitute for the `0x450281` object reads).
+`0x66af68` (input `eax` → validated value or substitute scratch;
+**current version is VAL v4** — stack-buffer `VirtualQuery` +
+`Protect & 0xCC` writable check, see the VAL v4 paragraph below;
+historical v1 checked nonzero/4-aligned/`< 0x40000000`, v3 range
+`[0x10000, 0x20000000)`).
+Zero/substitute buffers are verified writable padding/scratch
+(v3 used 16 B at `0x66af4d`; v4 substitutes the caller's stack
+buffer area). Sandbox exe md5 (pilot168 pause state):
+`64a778114ac5032f…`; restore point `GTR2.exe.bak-20261206-pilot161pre`.
 
 | Site | Condition | Fallback |
 |---|---|---|
@@ -456,21 +460,32 @@ substitute for the `0x450281` object reads).
 | `0x62c198` (in-place) | loop head count `[ecx+0x240]` garbage | `cmp $0x10000,%esi; jae` (same 12 bytes, no cave) |
 | `0x62c260` (in-place) | loop tail count `edx` vs garbage `[ecx+0x240]` (back-edge skips head check) | `cmp $1,%edx` (same 6 bytes) |
 | `0x62c221` | wild index `[entry+0x30]` into array at `[ecx+0x22c]` | cave: `and $0xffff,%eax` clamp |
-| `0x62c22a` | garbage pointer value used as `fsubrl` base | VAL call in cave |
-| `0x62c25d` (`fstpl`) | store to unmapped heap hole / RX `.text` substitute | `VirtualQuery` probe cave (skip store on return 0); cave at `0x557b1e` |
+| `0x62c22a` | garbage pointer value used as `fsubrl` base | VAL call in cave `0x5dcf8d` (push/pop `%ecx` around VAL since v4 — `VirtualQuery` clobbers caller-saved regs) |
+| `0x62c25d` (`fstpl`) | store to unmapped heap hole / RX `.text` substitute / stack-range dest | VAL v4 call + stack-range (`0x12…`) top-byte reject in cave at `0x557b1e` (31 B: `addl $0x58,-0x8(%ebp); push %ecx/%edx; call VAL; pop %edx/%ecx; cmpb $0x12,3(%eax); jne store; mov $0x6fbff0,%eax; store: fstpl (%eax); jmp 0x62c25f`) |
 
-VAL v3 (shared validator, now in-place at `0x66af68`): nonzero,
-`>= 0x10000`, `< 0x20000000` → value else substitute `0x66af4d`
-(alignment check dropped for size). Lessons: `VirtualQuery`
-clobbers `edx` — save the pointer on the stack across the call;
-its MBI buffer must not share the loop-counter dword (writes
-BaseAddress over it — cap then trips immediately, benign here);
-return!=0 does not imply writable (`MEM_FREE` queries succeed —
-a `Protect` byte check is designed but did not fit). Cave space
-is exhausted (no free ≥20 B runs); remaining guards are in-place
-operand patches or slot reuse. Current state (pilot85): monitor
-loads, DRIVE spins ~99% CPU in `0x62xxxx`/`0x43xxxx` setup math
-(trace frozen, no dump) — suspect outer loops over garbage counts.
+VAL v4 (shared validator, in-place at `0x66af68`, 32 B of the
+33 B slot before cave `0x66af89`): stack-buffer `VirtualQuery`
+(28 B MBI in the caller's frame) + `Protect & 0xCC` writable-bit
+check; substitute = caller's own stack scratch (`%esp` in VAL
+frame). Supersedes v3 (range checks only — passed read-only
+`.rdata` pointers like `0x66b085` now faulting at `fstpl`, and
+Wine `VirtualQuery(0,…)` returns nonzero so a return-value probe
+alone is insufficient). **v4 clobbers `ecx`/`edx`** (callee
+`VirtualQuery`): every calling cave must save/restore them
+(site cave `0x557b1e` and cave `0x5dcf8d` do; other known VAL
+callers — `0x48d811`, `0x4d18bb`, `0x522662`, `0x536c71`,
+`0x54a758` caves — were audited pilots 144–161 and do not rely
+on `ecx/edx` preservation). Lessons retained: save pointer on
+stack across `VirtualQuery`; its MBI buffer must not share the
+loop-counter dword `0x6fbff0` (v4 uses a stack buffer instead).
+Cave space is exhausted (no free ≥28 B runs; ≥20 B runs none
+either — verified pilots 144–161); remaining guards are in-place
+operand patches or slot reuse. Current state (pilot168):
+monitor load crashes in DynMan manager processing (`0x458085`
+after `0x447c00`, `edi=0/esi=0xfff80000`) before
+`PlayerFile::Restart` — converted `arr244` element tails are
+`+Inf`/NaN (stock finite); see `docs/format-findings.md` §15
+Addenda 25–26 and `docs/status-handoff.md` (2026-12-06 late).
 
 Shared-tail warning: guard the common tail, not only load sites
 (`jle` at `0x58a783` jumps straight to `0x58a7cd`); scan
