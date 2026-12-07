@@ -1,14 +1,14 @@
 # TMPDIR cleanup (2026-12-07)
 
 ## Why
-`/home/isiconv/tmp/opencode` was on a 99%-full `/home` filesystem. Reproducible scratch was staged for user deletion to reclaim space.
+`~/tmp/opencode` was on a 99%-full `/home` filesystem. Reproducible scratch was staged for user deletion to reclaim space.
 
 ## Staged for deletion (user action required)
-Location: `/home/isiconv/tmp/opencode/cleanup-20261207.deleteme/` (~56G, same filesystem; space is reclaimed only after deletion).
+Location: `~/tmp/opencode/cleanup-20261207.deleteme/` (~56G, same filesystem; space is reclaimed only after deletion).
 
 Review, then delete at your leisure:
 ```sh
-rm -rf /home/isiconv/tmp/opencode/cleanup-20261207.deleteme
+rm -rf ~/tmp/opencode/cleanup-20261207.deleteme
 ```
 
 ## What was staged (all reproducible)

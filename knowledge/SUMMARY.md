@@ -13,7 +13,7 @@ Remaining: `arr244` element tails `+0x38..+0x57` `+Inf`/NaN → "zero or
 negative inertia" warning; `[object+0x1864]` float bits at `0x458087`;
 car not yet confirmed on track; telemetry offsets wrong for our GTR2 version.
 See `docs/status-handoff.md` (2026-12-07).*
-- **Prior-art review (2026-12-06):** `/home/agentshare/decomp-recomp`
+- **Prior-art review (2026-12-06):** `<decomp-recomp-root>`
   surveyed and consolidated in `docs/prior-art-review-decomp-recomp.md`
   (KB by theme, tooling inventory, gap analysis, prioritized roadmap).
   Key transferables: live-vtable slot patch precedent (D3D9 device), recomp-kit

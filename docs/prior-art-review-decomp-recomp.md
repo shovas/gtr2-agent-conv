@@ -1,12 +1,12 @@
 # Prior-art review — game decompilation / recompilation / reverse-engineering corpus
 
-- **Surveyed:** 2026-12-06 (`/home/agentshare/decomp-recomp` snapshot)
+- **Surveyed:** 2026-12-06 (`<decomp-recomp-root>` snapshot)
 - **Scope:** decompilation, static recompilation, binary patching, asset formats, automated RE workflows, agent orchestration.
 - **Method:** documentation/source read-only; nothing executed un-reviewed; findings evidence-tagged (`static` < `inferred` < `documented` < `verified`).
 
 ## 1. Method and scope notes
 
-The corpus (`/home/agentshare/decomp-recomp`, ~6.1 GB across `decomps/` (18 projects),
+The corpus (`<decomp-recomp-root>`, ~6.1 GB across `decomps/` (18 projects),
 `tools/` (12 collections), `meta/` (3 curated lists), `knowledge/` (3 knowledge bases),
 `n64/` (8 console projects)) was inventoried and read in depth on 2026-12-06.
 

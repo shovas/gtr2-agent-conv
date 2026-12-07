@@ -91,7 +91,7 @@ Monitor load crashes in DynMan vehicle setup before
 - Repo `master` at `35799ac` (+ this doc commit), **18 commits ahead of
   origin, unpushed** (last push `904d819`; AGENTS.md push protocol applies).
 - Game stopped; minidumps deleted. Sandbox root:
-  `/home/isiconv/tmp/opencode/gtr2_full_sandbox/` (49G free on `/home`).
+  `~/tmp/opencode/gtr2_full_sandbox/` (49G free on `/home`).
 - Sandbox `GTR2.exe` md5 prefix `64a778114ac5032f`: post-pilot100 guards +
   VAL v4 (`0x66af68`) + site cave `0x557b1e` (31B, stack-range reject) +
   cave `0x5dcf8d` ecx-save (18B). Backups in sandbox root:
@@ -302,7 +302,7 @@ Patch verified via capstone disassembly:
 - Repo `master` at `cd7d785` (+ this doc commit), **22 commits ahead of
   origin, unpushed** (last push `904d819`; AGENTS.md push protocol applies).
 - Game stopped; minidumps cleaned. Sandbox root:
-  `/home/isiconv/tmp/opencode/gtr2_full_sandbox/` (~38G free on `/home`).
+  `~/tmp/opencode/gtr2_full_sandbox/` (~38G free on `/home`).
 - Sandbox `GTR2.exe` md5 prefix `64a778114ac5032f` + **binary patch at
   `0x458080`** (verified). Backups:
   `GTR2.exe.bak-pilot172-edi-preserve` (pre-patch),
@@ -372,7 +372,7 @@ Patch verified via capstone disassembly:
 - `GTR2.exe` = original `0x458070..0x4580b0` bytes + **one defensive patch**:
   `0x62dcc9..0x62dcd4` discards sqrt result (`fstp st(0); nop; mov eax,[edi+0x10]; pop edi; nop; nop; pop esi; ret; nop`) so Inf is not stored to `+0x38`. This removes +0x38 Inf but does NOT resolve the inertia warning/minidump (tail +0x40/+0x48/+0x50 still NaN).
 - Backups: `GTR2.exe.bak-pilot172-edi-preserve` (pre-458080), `GTR2.exe.bak-pilot180-arr244-sanitize2` (original 0x62da10 area), `GTR2.exe.bak-pilot181-pre-dcd0`, `GTR2.exe.bak-pilot185-pre-nandisc`, `GTR2.exe.bak-pilot186-pre-447c00noop`.
-- TMPDIR cleaned: ~56G staged into `/home/isiconv/tmp/opencode/cleanup-20261207.deleteme/` (delete to reclaim; manifest `docs/tmpdir-cleanup-20261207.md`).
+- TMPDIR cleaned: ~56G staged into `~/tmp/opencode/cleanup-20261207.deleteme/` (delete to reclaim; manifest `docs/tmpdir-cleanup-20261207.md`).
 
 ### Next (concrete)
 1. Identify the actual NaN writer for arr244 element tail `+0x40/+0x48/+0x50` (the element that ends up NaN in dump, not just element 0 of the first DCC9 hit). Use gdb `watch` with a PC filter (`$pc < 0x10000000`) and set the watch on the NaN-bearing element address after locating it in-process (break late, scan arr244 objects for NaN, then watch that address in a second run or via gdb python). Candidates not yet watched in practice: `0x44d13e`, `0x43c007/43c00f/43c019`, `0x44f009/44f022`, `0x455e6c/455e84/455e72/455e8c`, `0x4704xx`, `0x4484b1/448767`, `0x62c9ed/62cfd3`.

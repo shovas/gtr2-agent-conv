@@ -1,6 +1,6 @@
 # Prior-art review — game decompilation / recompilation / reverse-engineering corpus
 
-Survey of `/home/agentshare/decomp-recomp` (2026-12-06), consolidated in
+Survey of `<decomp-recomp-root>` (2026-12-06), consolidated in
 `docs/prior-art-review-decomp-recomp.md`. Use this topic when a future task
 touches MSVC x86 reconstruction, RTTI/vtable recovery, differential testing
 against the original binary, runtime oracle construction, static recompilation,
@@ -33,4 +33,4 @@ workflows.
 - E4: automated oracle for cave patches (universal-modder oracle rules)
 - E5: static recon of the actual GTR2.exe (`pe_info` → `rtti_scan` → `string_xrefs` → `aob_scan`)
 
-Sources: `/home/agentshare/decomp-recomp/` (decomps/, tools/, meta/, knowledge/, n64/); `docs/prior-art-review-decomp-recomp.md`. Nothing external was imported; all findings were read-only and are marked as untrusted research data pending verification against our own binary.
+Sources: `<decomp-recomp-root>/` (decomps/, tools/, meta/, knowledge/, n64/); `docs/prior-art-review-decomp-recomp.md`. Nothing external was imported; all findings were read-only and are marked as untrusted research data pending verification against our own binary.
