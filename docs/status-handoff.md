@@ -421,3 +421,8 @@ Patch verified via capstone disassembly:
 
 ### Remaining
 - Identify remaining minidump cause (if any user-visible failure) and confirm on-track cockpit + telemetry/motion evidence for converted BMW.
+
+## 2026-12-07 — pilot 197 (remaining minidump)
+
+- **Caught SIGSEGV under gdb (pilot 197, clamp exe):** `0x585c16` in `TvOverlayMan::CreateOverlays` (`flds 0x4448(%esi)`, `esi=0x10` = null-ish pointer). Minidump written, but in normal runs process continues (SEH-caught). Not the old 0x458085/7 fault.
+- Likely downstream of still-bad converted-vehicle physics element data (inertia loop saw element with `edi+0x10 = -inf`, `edi+0x8 ~ 0`, `edi+0x18 = -0.000276`, mass 10; clamp only fixed final tensor, not source element).
