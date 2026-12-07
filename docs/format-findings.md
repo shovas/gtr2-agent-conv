@@ -1448,6 +1448,24 @@ bounded iterations over substituted-object fields. Next lever
 remains upstream field validity (which object fields the
 `0x402c90`-returned object carries for converted cars vs stock).
 
+**Addendum 20 (caller chain + count comparison, pilots 101–108,
+2026-12-06):** gdb breakpoint sampling in stock vs converted:
+stock `0x62c260` tail shows valid object (`count240=20`, `edx`
+20→0, ~85 calls/25 s); converted pre-fix showed garbage object
+(`ecx=0x7bf1d300`, `count240=0x8fff…`, 12,517 tail hits/25 s —
+caller re-entry, each exit via our `cmp $1,%edx` cap). The
+`0x62c060` function has exactly one call site (`0x62c54d`, in
+wrapper `0x62c470`); that site is cold during the spin window —
+the hot caller is the wrapper's own caller at `0x62e835` (inside
+`0x62e7d0`), reached via `0x447dc0` from the `0x43e1e0` setup
+function (entered once; spin is internal/traversal, not entry
+looping). With the arg3 fix the converted `0x62c060` object reads
+valid (`count240=5` sampled) yet setup still spins roaming
+`0x43xxxx`/`0x62xxxx` math — remaining garbage is in object
+*fields* (matrices/counts built from converted vehicle data), one
+level below object identity. Cave space is fully exhausted;
+further guards must be in-place operand patches.
+
 **Addendum 19 (stock control + vehgen generation, pilots 99–106,
 2026-12-06):** stock M3 GTR DRIVE transition **succeeds** with the
 pilot29-backup exe (cockpit screenshot, driver arms/wheel/dash
