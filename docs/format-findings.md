@@ -1503,6 +1503,26 @@ instancing, Addenda 10–11) or a stub GMT whose materials register
 (BODY-material stub registered but transforms/data still wrong
 downstream). Sandbox `.cas` restored to bypassed state.
 
+**Addendum 26 (stock-vs-converted manager elements; .hdc zero-value
+tests; pilots 162–168, 2026-12-06 — PAUSED):** gdb dumps at
+`0x62e835` (watch18/19/20 scripts) compare stock M3 vs converted
+BMW manager objects: counts, `cnt240/cnt238` patterns, parent
+manager `0xf3e2b0` array contents, and idx1 element indices
+(`arr23c+0x7c=6`, `arr244+0x30=0x14..0x18`) are **identical**.
+Difference is confined to `arr244` element tails `+0x38..+0x57`:
+stock finite floats, converted `+Inf` (`+0x38`) and NaN doubles
+(`+0x40/+0x48/+0x50`). Offline `.hdc` diff: key coverage complete;
+converted zero-value suspects patched in sandbox to stock values
+(AntiSway rates `1.36e11`, FW/RW ranges+settings, radiator/brake
+duct settings+drags, `RWPeakYaw` added, DiffPower/NumPitstops) —
+monitor still crashes at `0x458085` after `0x447c00`
+(`edi=0/esi=0xfff80000`), Restart count 0. Sandbox `.hdc` backup:
+`/tmp/bmw_hdc_pre167.hdc`. Resume: trace writer of arr244 elem
+tail fields during registration (`0x62e700` chain) stock-vs-
+converted; the Inf at `+0x38` suggests a division by a converted
+zero *not* in the key list (check computed divisors, e.g. geometry
+derived in `0x443380`).
+
 **Addendum 25 (DynMan manager-loop corruption localized; pilots
 144–161, 2026-12-06):** gdb breakpoint logging at `0x62e835` shows
 manager `0x947e04` count=11; caller `ebp` turns to `0xfff80000`
