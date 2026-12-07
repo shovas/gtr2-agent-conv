@@ -1448,6 +1448,29 @@ bounded iterations over substituted-object fields. Next lever
 remains upstream field validity (which object fields the
 `0x402c90`-returned object carries for converted cars vs stock).
 
+**Addendum 19 (stock control + vehgen generation, pilots 99–106,
+2026-12-06):** stock M3 GTR DRIVE transition **succeeds** with the
+pilot29-backup exe (cockpit screenshot, driver arms/wheel/dash
+rendered) but **spins** with the fully-guarded post85/post100 exe —
+the guards are not inert on stock paths (zero substitutions change
+loop advancement), so converted-car comparisons must use the same
+exe for both sides. `vehgen.scn` files in the Wine Temp are only
+generated occasionally (none regenerated on stock monitor load or
+DRIVE in pilot106 after clearing Temp; last batch is from the
+pilot41 era) — the stock-vs-converted scene diff needs a
+generation trigger identified first (vehicle change in garage?).
+Field comparison at `0x62c260` (pilot104/105): stock object
+`ecx=0x16b6a70c count240=20 base244` valid, `edx` counting 20→0;
+converted object `ecx=0x7bf1d300 count240=0x8fff…` garbage with
+12.5k tail hits/25 s — but the *same* garbage object appears in
+stock during load phase (pilot105, post100 exe: identical
+`ecx/f240/f244/f22c` values), so garbage-count fields at that
+stage are not converted-specific; converted differs in that the
+caller loop re-enters the function indefinitely instead of
+progressing (outer count/advance condition reads a field that
+stock initializes during load and converted does not — the same
+upstream initialization gap as `[veh+0x4444]`, one level up).
+
 **Addendum 18 (cache field clarified; converted cache sets, pilots 99–100,
 2026-12-06):** gdb tracing corrected the Addendum 16/17 field
 arithmetic: inside `0x585c10` the cache field is at `esi+0x4444`
