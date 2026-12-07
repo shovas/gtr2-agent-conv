@@ -1466,6 +1466,22 @@ valid (`count240=5` sampled) yet setup still spins roaming
 level below object identity. Cave space is fully exhausted;
 further guards must be in-place operand patches.
 
+**Addendum 20 (field writer identified, pilots 111–113, 2026-12-06):**
+gdb watchpoint on the Setup440 object field at `0x946978`
+(`0x946868+0x110`) in a stock run: 328 hits, all from the field-copy
+routine at `0x447c00` (`rep movsl` at `0x447c3a`, copying 8 dwords
+obj+0x3b0 → obj+0x3d0, plus double field copies; `ecx=5` at hits).
+The same field in converted reads 0 at Setup440 entry — the copy
+routine (called via `0x447b80`/`0x447dc0` chain) either never runs
+for converted objects or runs with a garbage `this`. Field-level
+comparison at creation (`0x585cab` store): returned-object fields
+are **bit-identical** stock vs converted (`f240/f244/f22c` float
+patterns match per vehicle) — `+0x240` etc. are float matrix data,
+not counts; the `0x62c260` tail "count" interpretation was wrong
+(the loop compares `edx` against that float's bits as int). The
+garbage `ecx` object at that tail (`0x7bf1d300`) is a *different*
+object (caller-passed), identical in both runs during load.
+
 **Addendum 19 (stock control + vehgen generation, pilots 99–106,
 2026-12-06):** stock M3 GTR DRIVE transition **succeeds** with the
 pilot29-backup exe (cockpit screenshot, driver arms/wheel/dash
