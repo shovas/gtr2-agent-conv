@@ -438,3 +438,8 @@ Patch verified via capstone disassembly:
 - **Pilot 198 guard attempt failed:** loop-entry jump + displaced-bytes guard corrupted the inertia loop (SIGSEGV inside patched block) due to layout/offset errors; reverted.
 - **Corrected clamp (current exe, stable):** same clamp at 0x44d424 but with fixed encoding (`fcomp` DC 59 not `fdivr` DC 79) and corrected Iyy `jb` offset (0x09). No loop guard. Backup: `.bak-pilot199-clamp-fixed`.
 - **Result:** no 3509; trace reaches Restart/DynMan/Driver (two driver lines), only "No pit-spot assigned". Process stays running. One minidump still created (SEH-caught; prior confirmed cause CreateOverlays null-ish `esi=0x10`, still unresolved). Screenshots `/tmp/gtr2_drive_1.png`..`/tmp/gtr2_drive_6.png` exist (unverified cockpit/on-track).
+
+## 2026-12-07 — upstream data check
+
+- Compared source (`race07_pilot_fix1/Teams/BMW 320si 2008/2008_BMW_320si.hdc`) vs converted sandbox HDC: physics values identical (Mass/Inertia/CGHeight/tracks/spin/brake inertias); only line numbers/line endings differ. HDC is not the cause.
+- No `.pm` in team folder; model is GMT-based. Remaining -inf element position (`edi+0x10=-inf` in inertia loop, mass 10) likely comes from converted mesh/physics model data (GMT/PM/CPIT or node/instance data) rather than HDC scalars. Needs converter-side or mesh-data inspection.
