@@ -12,13 +12,25 @@ class Telem:
         self.pid=int(os.popen('pgrep -x GTR2.exe | head -1').read().strip())
         self.fd=os.open(f'/proc/{self.pid}/mem', os.O_RDONLY)
         self.base=None
+        candidates=[]
         for line in open(f'/proc/{self.pid}/maps'):
             p=line.split(); a,b=p[0].split('-'); s=int(a,16)
             if int(b,16)-s==40960 and 'w' in p[1]:
                 d=os.pread(self.fd,40960,s)
                 name=d[12:76].split(b'\x00',1)[0]
-                if name and any(k in name for k in (b'Ferrari',b'Modena',b'BMW',b'320',b'GTR')):
+                candidates.append((s,name,d))
+        # prefer named match
+        for s,name,d in candidates:
+            if name and any(k in name for k in (b'Ferrari',b'Modena',b'BMW',b'320',b'GTR')):
+                self.base=s; break
+        # fallback: first 40960 rw map with any nonzero content
+        if self.base is None:
+            for s,name,d in candidates:
+                if any(b!=0 for b in d[:512]):
                     self.base=s; break
+        # last resort: first 40960 rw map
+        if self.base is None and candidates:
+            self.base=candidates[0][0]
         if self.base is None: raise RuntimeError('telemetry mapping not found')
     def read(self):
         d=os.pread(self.fd,40960,self.base)
