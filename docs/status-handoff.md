@@ -407,3 +407,8 @@ Patch verified via capstone disassembly:
 - **Mem dump (pilot 194):** object 6 arr244 elem0 now finite for all sampled fields (+0x18/20/28 non-zero, +0x38 finite, +0x40/48/50 finite; no NaN/Inf).
 - **Runtime result:** `hdvehicle.cp 3509` and minidump/SIGSEGV still reproduce; session still reaches Game::Restart/DynMan::Restart/Driver and process stays running. So NaN/Inf in object 6 tail was necessary to fix but not sufficient; remaining 3509 source is elsewhere (other object/field, or stale/non-normalized +0x40/48/50 causing zero inertia).
 - **Screenshots:** `/tmp/gtr2_drive_1.png`, `/tmp/gtr2_drive_2.png`, `/tmp/gtr2_drive_3.png`, `/tmp/gtr2_drive_4.png` (session running; cockpit/on-track visual confirmation needs human review; no telemetry mapping).
+
+## 2026-12-07 — pilot 195 (3509 source identified)
+
+- **3509 breakpoint** (`0x44d424`, hdvehicle inertia-tensor check): condition checks 3 doubles > 0: `[ebx]` (=[ebp_c+0x48]), `[ebp_c+0x50]`, `[ebp_c+0x58]`. Caught values: `[ebx]=-inf`, `[ebp_c+0x50]=1474.81`, `[ebp_c+0x58]=-inf` (ebx=0x12a8440, ebp_c=0x12a83f8). So converted BMW produces -inf inertia tensor components (Ixx/Izz) while Iyy is sane (~1474.81). Warning is from hdvehicle.cp 3509 path at 0x44d453.
+- **Implication:** remaining blocker is not arr244 +0x40/48/50 NaN (now fixed) but an inertia-tensor computation yielding -inf for converted BMW. Needs tracing the computation that writes [obj+0x48/0x58] (upstream of 0x44d424) and fixing the converted data/source causing -inf.
