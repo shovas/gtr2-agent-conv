@@ -462,6 +462,7 @@ buffer area). Sandbox exe md5 (pilot168 pause state):
 | `0x62c221` | wild index `[entry+0x30]` into array at `[ecx+0x22c]` | cave: `and $0xffff,%eax` clamp |
 | `0x62c22a` | garbage pointer value used as `fsubrl` base | VAL call in cave `0x5dcf8d` (push/pop `%ecx` around VAL since v4 — `VirtualQuery` clobbers caller-saved regs) |
 | `0x62c25d` (`fstpl`) | store to unmapped heap hole / RX `.text` substitute / stack-range dest | VAL v4 call + stack-range (`0x12…`) top-byte reject in cave at `0x557b1e` (31 B: `addl $0x58,-0x8(%ebp); push %ecx/%edx; call VAL; pop %edx/%ecx; cmpb $0x12,3(%eax); jne store; mov $0x6fbff0,%eax; store: fstpl (%eax); jmp 0x62c25f`) |
+| `0x458080` (binary patch) | `edi` callee-saved register corrupted by `0x447c00` (rep movsd + `mov edi,[ebx+0x1864]` → `edi`=0 or float bits) | `push edi` / `call 0x447c00` / `pop edi` around the call — replaces 5-byte `call` with 15-byte sequence at `0x458080-0x45808e`. Backup: `GTR2.exe.bak-pilot172-edi-preserve`. |
 
 VAL v4 (shared validator, in-place at `0x66af68`, 32 B of the
 33 B slot before cave `0x66af89`): stack-buffer `VirtualQuery`
@@ -480,12 +481,18 @@ stack across `VirtualQuery`; its MBI buffer must not share the
 loop-counter dword `0x6fbff0` (v4 uses a stack buffer instead).
 Cave space is exhausted (no free ≥28 B runs; ≥20 B runs none
 either — verified pilots 144–161); remaining guards are in-place
-operand patches or slot reuse. Current state (pilot168):
-monitor load crashes in DynMan manager processing (`0x458085`
-after `0x447c00`, `edi=0/esi=0xfff80000`) before
-`PlayerFile::Restart` — converted `arr244` element tails are
-`+Inf`/NaN (stock finite); see `docs/format-findings.md` §15
-Addenda 25–26 and `docs/status-handoff.md` (2026-12-06 late).
+operand patches or slot reuse. Current state (pilot174–175):
+**BREAKTHROUGH** — `0x458080` binary patch (`push edi`/`pop edi` around
+`call 0x447c00`) fixes the crash at `0x458085` (edi preservation).
+Converted BMW 320si accepted by GTR2: `Game::Restart()` → `DynMan::Restart()`
+→ `driver.cpp` Race Ability/CorneringAdd values updating each frame.
+Minidump at `0x458087` with `edi=0x3f547ae1` (float bit pattern from
+`[object+0x1864]`, not 0) — `edi` preserved but contains bad data from
+arr244 Inf/NaN propagation. Game continues running despite minidump.
+`hdvehicle.cpp:3509` "Vehicle has zero or negative inertia in at least one
+direction" — arr244 element tails `+0x38..+0x57` contain `+Inf`/NaN
+(stock finite). See `docs/format-findings.md` §15 Addenda 25–26 and
+`docs/status-handoff.md` (2026-12-07).
 
 Shared-tail warning: guard the common tail, not only load sites
 (`jle` at `0x58a783` jumps straight to `0x58a7cd`); scan

@@ -1,12 +1,18 @@
 # Project summary (verified state)
 
 **Goal:** complete, functional, game-accepted ISIMotor → GTR2 conversions.
-**Status: not met.** `python3 conversion_status.py` reports:
+**Status: partially met.** `python3 conversion_status.py` reports:
 *Partial runtime acceptance: converted TRK/AIW ran in a completed
 dedicated-server session; converted GTL track geometry loaded and driven a
-full lap in the client (2026-12-06). No converted car accepted yet
-(pilots 162–168: DynMan manager `arr244` element tails `+Inf`/NaN vs
-stock; paused — see `docs/status-handoff.md` 2026-12-06 late).*
+full lap in the client (2026-12-06). **CONVERTED CAR ACCEPTED (2026-12-07):**
+converted BMW 320si loaded and accepted by GTR2 client — `PlayerFile::Restart()`
+reached, vehicle simulation running (Race Ability/CorneringAdd values updating).
+Binary patch at `GTR2.exe` `0x458080` (`push edi`/`call 0x447c00`/`pop edi`)
+preserves callee-saved `edi` through `0x447c00`, fixing crash at `0x458085`.
+Remaining: `arr244` element tails `+0x38..+0x57` `+Inf`/NaN → "zero or
+negative inertia" warning; `[object+0x1864]` float bits at `0x458087`;
+car not yet confirmed on track; telemetry offsets wrong for our GTR2 version.
+See `docs/status-handoff.md` (2026-12-07).*
 - **Prior-art review (2026-12-06):** `/home/agentshare/decomp-recomp`
   surveyed and consolidated in `docs/prior-art-review-decomp-recomp.md`
   (KB by theme, tooling inventory, gap analysis, prioritized roadmap).

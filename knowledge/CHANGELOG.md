@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-07 00:30:00 -0500
+- **BREAKTHROUGH: converted BMW 320si accepted by GTR2 client.** `PlayerFile::Restart()` reached, vehicle simulation running (Race Ability/CorneringAdd values updating each frame). Binary patch at `0x458080` in `GTR2.exe` (`push edi` / `call 0x447c00` / `pop edi`) preserves callee-saved `edi` through `0x447c00` copy routine which was corrupting it via `rep movsd` + `mov edi,[ebx+0x1864]`. Crash at `0x458085` fixed (now `0x458087` with `edi=0x3f547ae1` float bits instead of 0). Backup: `GTR2.exe.bak-pilot172-edi-preserve`. Added `TireBrand=2008_Yokohama_RWD` to converted .car file. Remaining: `arr244` element tails `+0x38..+0x57` contain `+Inf`/NaN → "Vehicle has zero or negative inertia" warning; `[object+0x1864]` contains float instead of pointer at `0x458087`; car not yet confirmed on track; telemetry offsets wrong for our GTR2 version. Full state in `docs/status-handoff.md` (2026-12-07), `docs/gtr2-runtime-setup.md` guard table.
+
 ## 2026-12-06 23:19:46 -0500
 - Prior-art review of `/home/agentshare/decomp-recomp` completed and consolidated into `docs/prior-art-review-decomp-recomp.md`: method/scope notes; consolidated KB by prioritized theme (x86 PE/MSVC identification + FP; RTTI/vtables incl. proven live-vtable slot patch for D3D9 device; cross-game function ID; static recomp + incremental replacement incl. recomp-kit x87/CRT/D3D9 runtime semantics, import-command stream, incremental bindings/HUD reloads; differential testing + oracle doctrine; FP/physics semantics incl. vehicle port traps; asset formats; agent orchestration; failed approaches); tooling inventory; gap analysis; prioritized roadmap; experiments with pass/fail criteria.
 

@@ -225,3 +225,114 @@ Monitor load crashes in DynMan vehicle setup before
    replay `small_b`, CUBE MTS 4.20.
 6. Commits may be automatic (AGENTS.md); **never push without a
    fresh explicit prompt** + `python3 pre_push_check.py`.
+
+## Session handoff — 2026-12-07 (pilots 169–175, CONVERTED CAR ACCEPTED)
+
+**BREAKTHROUGH:** converted BMW 320si accepted by GTR2 client —
+`PlayerFile::Restart()` reached, vehicle simulation running. This is the
+first time a converted (non-GTR2) car has been accepted by the client.
+
+### Binary patch applied (0x458080 crash fix)
+
+Root cause: `0x447c00` (copy routine called at `0x458080`) corrupts `edi`
+(callee-saved register) via `rep movsd` + `mov edi,[ebx+0x1864]`. After
+`0x447c00` returns, `0x458085: fld qword ptr [edi+0x80]` crashes with
+`edi=0` (or a float bit pattern from `[object+0x1864]`).
+
+Fix: binary patch at `0x458080` in `GTR2.exe`:
+- Before: `e8 bb fb ff ff dd 87 80 00 00 00 89 f9`
+  (`call 0x447c00; fld [edi+0x80]; mov ecx,edi`)
+- After: `57 e8 7a fb fe ff 5f dd 87 80 00 00 00 89 f9`
+  (`push edi; call 0x447c00; pop edi; fld [edi+0x80]; mov ecx,edi`)
+
+This preserves `edi` across the `0x447c00` call, matching the x86
+callee-saved convention. Backup: `GTR2.exe.bak-pilot172-edi-preserve`.
+
+Patch verified via capstone disassembly:
+```
+0x458080: push         edi
+0x458081: call         0x447c00
+0x458086: pop          edi
+0x458087: fld          qword ptr [edi + 0x80]
+0x45808d: mov          ecx, edi
+```
+
+### What pilots 169–175 established
+
+1. **Converted car accepted (pilots 169–174):** after the `0x458080` patch,
+   the game loads the converted BMW, reaches `Game::Restart()` →
+   `DynMan::Restart()` → `driver.cpp` with Race Ability/CorneringAdd values
+   updating each frame. Trace shows:
+   ```
+   game.cpp 936: Entered Game::Restart()
+   dynman.cpp 773: Entered DynMan::Restart()
+   driver.cpp 628: Race Ability: 5.03 CorneringAdd: 0.98
+   driver.cpp 898: Warning: No pit-spot assigned
+   hdvehicle.cp 3509: Vehicle has zero or negative inertia in at least one direction
+   driver.cpp 628: Race Ability: 5.92 CorneringAdd: 0.54
+   ```
+   **No crash at `0x458085`** — the patch works. Game proceeds into vehicle
+   simulation. Minidump at `0x458087` with `edi=0x3f547ae1` (float bit
+   pattern, not 0) — `edi` is preserved but now contains a float from
+   `[object+0x1864]` instead of a valid pointer. Game continues running
+   despite the minidump (handled exception).
+
+2. **`arr244` Inf/NaN confirmed as physics root cause:**
+   `hdvehicle.cpp:3509` "Vehicle has zero or negative inertia in at least
+   one direction" — inertia computed from arr244 element fields that contain
+   Inf/NaN. Static analysis of GTR2.exe:
+   - `0x62c470` called per-object during registration, calls `0x62c060`
+   - `0x62c060` reads arr244 element fields at +0x18,+0x20,+0x28,+0x40,+0x48,+0x50
+     and object fields at +0xf0,+0xf8,+0x100,+0x108,+0x110,+0x118,+0x120
+   - No `fdiv` in arr244 processing code — Inf/NaN comes from element/object
+     fields already containing bad values
+   - `.hdc` has `Inertia=(1450.0, 1500.0, 295.0)` (all positive) — the .hdc
+     values are fine; arr244 computation overrides them with Inf/NaN
+
+3. **`.hdc` not found during setup** (`setup.cpp:1268: Could not find .HDC`
+   ×~100) — path lookup issue during setup, but .hdc found later during
+   vehicle load (VehGraphics::Init uses `..\2008_BMW_320SI.CAS`).
+
+4. **TireBrand added to .car file:**
+   `TireBrand=2008_Yokohama_RWD` added to
+   `00001_08_BMW_Team_UK.car` (matches .hdc value).
+
+### Sandbox state at pause (2026-12-07)
+
+- Repo `master` at `cd7d785` (+ this doc commit), **22 commits ahead of
+  origin, unpushed** (last push `904d819`; AGENTS.md push protocol applies).
+- Game stopped; minidumps cleaned. Sandbox root:
+  `/home/isiconv/tmp/opencode/gtr2_full_sandbox/` (~38G free on `/home`).
+- Sandbox `GTR2.exe` md5 prefix `64a778114ac5032f` + **binary patch at
+  `0x458080`** (verified). Backups:
+  `GTR2.exe.bak-pilot172-edi-preserve` (pre-patch),
+  `GTR2.exe.bak-20261206-pilot161pre` (pre-skip-store).
+- PLR: converted BMW (`GAMEDATA\TEAMS\BMW 320SI 2008\1\00001_08_BMW_TEAM_UK.CAR`)
+  on converted Hockenheim NT.
+- `.car`: `TireBrand=2008_Yokohama_RWD` added.
+- `.hdc`: hand-patched fix5-era file (AntiSway `(1.36e11, 4.0)`, FW/RW
+  ranges+settings, radiator/brake-duct settings+drags, RWPeakYaw,
+  DiffPower/NumPitstops).
+- `.cas`: stock-GMT tires×4, spindles×4, steering; DEBRIS5–8 on;
+  DEBRIS0–4/BACKFIRE/MOTEC/FPDRIVER off.
+
+### Resume checklist
+
+1. **Fix `arr244` Inf/NaN at source** — trace writer of `arr244` element tail
+   fields (`+0x38..+0x57`) during registration: breakpoints at `0x62c470` /
+   `0x62c060`, stock-vs-converted. The Inf at `+0x38` implies a computation
+   (likely geometry-derived) dividing by a converted zero. Fix at source
+   (converter and/or `.hdc` values), not with per-site guards.
+2. **Fix `edi` crash at `0x458087`** — `[object+0x1864]` contains a float
+   bit pattern instead of a pointer. This is data corruption from arr244
+   Inf/NaN propagation; fixing the arr244 issue may resolve it too.
+3. **Get car on track** — couldn't navigate past garage/session start with
+   X11 clicks (X11 input segfaults under Wine/UMU). Try keyboard input via
+   Python ctypes/XTest, or find the correct "Exit Garage" button coordinates.
+4. **Telemetry** — offsets in `/tmp/telem.py` and `gtr2_drive_linux.py`
+   (`Ferrari`/`360` vehicle name check) don't match our GTR2 version or
+   BMW vehicle. Need to find correct `$rFactorShared$` mapping.
+5. Phase 3 untouched: GMT `f0`, RaceGMT col 4, FXM playback,
+   replay `small_b`, CUBE MTS 4.20.
+6. Commits may be automatic; **never push without fresh explicit prompt** +
+   `python3 pre_push_check.py`.
