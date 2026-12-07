@@ -1429,6 +1429,26 @@ materials fail either at instancing template lookup or at
 registration — distinguishing the two needs the registration call
 site in the serializer (after `0x5e77cb` texture-loop exit).
 
+**Addendum 18 (cache field clarified; converted cache sets, pilots 99–100,
+2026-12-06):** gdb tracing corrected the Addendum 16/17 field
+arithmetic: inside `0x585c10` the cache field is at `esi+0x4444`
+with `esi = veh+0x10`, i.e. `veh+0x4454` — not `veh+0x4444` (the
+`0x591xxx` function's own field, a different dword). Stock timeline
+(99k breakpoint hits at `0x585c16`): cache reads 0 at every entry
+through monitor idle, then becomes nonzero during DRIVE setup via
+the `0x585cab` store (402c90 return), and stock cockpit entry
+succeeds (screenshot verified). Converted run: cache also becomes
+nonzero (`0xa084c94`, 8719 hits) via the same `0x585c10` path — so
+the `0x402c90` object creation itself works in converted; the spin
+is downstream consumers reading garbage *fields* of the returned
+object (built from converted vehicle matrices/counts). The
+`0x591035` arg3 fix (pass `veh+0x3e64` instead of unset `edi`) and
+restored original `0x591061` store are reapplied on the post85 exe
+(sandbox state `post100`); the earlier scratch-object store is
+superseded. Remaining spin loops iterate over garbage counts in
+returned-object fields (`+0x240`/`+0x138` families); per-loop caps
+are the current tool, upstream field-validity is the open question.
+
 **Addendum 17 (spin localization negative, pilots 89–90, 2026-12-06):**
 breakpoint sampling during the DRIVE spin exonerates the obvious
 loop heads: `0x62c260` tail = 1 hit/14 s (`edx` is a stack value at
