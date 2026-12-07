@@ -1503,6 +1503,27 @@ instancing, Addenda 10–11) or a stub GMT whose materials register
 (BODY-material stub registered but transforms/data still wrong
 downstream). Sandbox `.cas` restored to bypassed state.
 
+**Addendum 23 (stub-instance experiment, pilots 119–127, 2026-12-06):**
+Setup440 entry objects (`0x946868` stride `0x500`) are filled with
+quiet-NaN doubles (`0x00000000/0xfff80000` pairs) in converted vs
+real float data in stock — uninitialized wheel/corner transforms
+(their `.cas` instances are bypassed). Experiments: (1) template
+copy cave at Setup440 entry (stock object bytes embedded in
+`.rsrc` padding) — crashed at `0x43e252` because the cave clobbered
+`ecx` (movsl counter) and because stock pointer fields dangle in
+converted heap; abandoned. (2) Un-bypassing LFTIRE with original
+GMTs: vehgen `WHEEL_STYLE1` global-material error + crash
+`0x5d53e1`. (3) Stubbing all 46 bypassed GMTs to BODY_A clone
+data: objects partially populate (floats appear) but crash
+downstream (`0x450287` garbage mgr field; then null virtual call
+at `0x62e818`, guarded — next null call follows). The NaN-fill
+writer was not found via the NaN constant (`0x6b8580` is an SSE
+math constant, not a fill loop). Sandbox restored to bypassed
+state. The remaining lever is valid GMT registration for
+wheel-family materials (vehgen instancing, Addenda 10–11) or a
+stub GMT whose *transforms* are correct (BODY clone transforms
+are wrong for wheels).
+
 **Addendum 21 (convergence-loop cap; stock DRIVE baseline, pilots
 111–115, 2026-12-06):** the `0x458051` loop in the `0x458xxx`
 caller is a numeric convergence iteration (tail at `0x45819a`
