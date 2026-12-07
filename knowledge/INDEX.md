@@ -28,6 +28,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 | Replay / GTTF channels | VCR frames, `small_b`, telemetry hypotheses | Replay decoding | [topics/replay.md](topics/replay.md) |
 | Negative results | rejected hypotheses, permutation tests, dead ends | Before designing any new experiment | [topics/negative-results.md](topics/negative-results.md) |
 | Testing & tooling | tier policy, run_tests.py, validators, corpus index | Running tests, adding regressions | [topics/testing-tooling.md](topics/testing-tooling.md) |
+| Prior-art review: decomp/recomp/RE corpus | `decomp-recomp`, `prior-art`, `recompilation`, `MSVC`, `RTTI`, `oracle`, `static recomp`, `vtable` | Applying accumulated community expertise from `/home/agentshare/decomp-recomp` to our GTR2/isiMotor RE + conversion work | [topics/prior-art-decomp-recomp.md](topics/prior-art-decomp-recomp.md) |
 
 ## Cross-cutting concepts
 
