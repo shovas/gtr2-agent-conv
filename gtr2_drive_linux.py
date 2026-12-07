@@ -16,7 +16,8 @@ class Telem:
             p=line.split(); a,b=p[0].split('-'); s=int(a,16)
             if int(b,16)-s==40960 and 'w' in p[1]:
                 d=os.pread(self.fd,40960,s)
-                if b'Ferrari' in d[12:76] or b'Modena' in d[12:76]:
+                name=d[12:76].split(b'\x00',1)[0]
+                if name and any(k in name for k in (b'Ferrari',b'Modena',b'BMW',b'320',b'GTR')):
                     self.base=s; break
         if self.base is None: raise RuntimeError('telemetry mapping not found')
     def read(self):
