@@ -432,3 +432,9 @@ Patch verified via capstone disassembly:
 - **Bug fixed:** pilot 196/198 clamp used wrong FPU op encoding (`DC 79 50/58` = `fdivr` instead of `DC 59 50/58` = `fcomp`) causing bad FPU state/SIGSEGV in the inertia check. Corrected to `fcomp`.
 - **Guard added (current exe):** at inertia loop 0x44d37e jump to guard (in 0x44d424 block) that skips elements whose `[edi+0x10]` exponent is non-finite (inf/nan), preventing -inf position from poisoning inertia/physics. Clamp retained as safety net. Backup: `.bak-pilot198-guard-fixed`.
 - **Result (pilot 198 fixed):** no 3509; trace reaches Restart/DynMan/Driver with only "No pit-spot assigned". Process stays running. One minidump still created (`GTR2_1.1000-20261207-125452-280-284.dmp`); cause not re-confirmed after fix (previously TvOverlayMan::CreateOverlays null-ish esi). Screenshots `/tmp/gtr2_drive_6.png` etc captured.
+
+## 2026-12-07 — pilot 199 (guard reverted, clamp corrected)
+
+- **Pilot 198 guard attempt failed:** loop-entry jump + displaced-bytes guard corrupted the inertia loop (SIGSEGV inside patched block) due to layout/offset errors; reverted.
+- **Corrected clamp (current exe, stable):** same clamp at 0x44d424 but with fixed encoding (`fcomp` DC 59 not `fdivr` DC 79) and corrected Iyy `jb` offset (0x09). No loop guard. Backup: `.bak-pilot199-clamp-fixed`.
+- **Result:** no 3509; trace reaches Restart/DynMan/Driver (two driver lines), only "No pit-spot assigned". Process stays running. One minidump still created (SEH-caught; prior confirmed cause CreateOverlays null-ish `esi=0x10`, still unresolved). Screenshots `/tmp/gtr2_drive_1.png`..`/tmp/gtr2_drive_6.png` exist (unverified cockpit/on-track).
