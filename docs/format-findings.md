@@ -1466,6 +1466,27 @@ valid (`count240=5` sampled) yet setup still spins roaming
 level below object identity. Cave space is fully exhausted;
 further guards must be in-place operand patches.
 
+**Addendum 21 (convergence-loop cap; stock DRIVE baseline, pilots
+111–115, 2026-12-06):** the `0x458051` loop in the `0x458xxx`
+caller is a numeric convergence iteration (tail at `0x45819a`
+compares `[esp+0x70]` vs the iterate; exit to `0x4581af` on
+convergence) that never converges on substituted-object fields.
+Capped at the back-edge `0x4581aa` with a byte counter on the
+pre-loop slot `[esp+0x4c]` (exit on wrap, ≤256 iterations; cave
+reuses the dead `0x409750` slot, 16 bytes exactly). With the cap,
+setup progresses into further subsystems (`0x62e858`, `0x43e4e4`
+samples) but still spins roaming setup math with frozen trace —
+outer loops over garbage counts remain. Baseline established:
+stock DRIVE entry **succeeds** on the pilot29-backup exe (cockpit
+screenshot) but also spins on the fully-guarded exe — comparisons
+must use identical exe versions. Field writer for Setup440
+objects' `+0x110` is the copy routine at `0x447c00` (watchpoint,
+stock): `rep movsl` obj+0x3b0→+0x3d0 plus double copies, called
+via `0x447b80`/`0x447dc0`; in converted it runs with `ecx`=mgr
+global (fields zero) thousands of times. `vehgen.scn` is not
+regenerated on stock monitor/DRIVE after Temp clear (generation
+trigger still unidentified).
+
 **Addendum 20 (field writer identified, pilots 111–113, 2026-12-06):**
 gdb watchpoint on the Setup440 object field at `0x946978`
 (`0x946868+0x110`) in a stock run: 328 hits, all from the field-copy
