@@ -336,3 +336,45 @@ Patch verified via capstone disassembly:
    replay `small_b`, CUBE MTS 4.20.
 6. Commits may be automatic; **never push without fresh explicit prompt** +
    `python3 pre_push_check.py`.
+
+---
+
+## 2026-12-07 — pilot 179–186 (arr244 +0x38 Inf source found; NaN tail unresolved)
+
+### Confirmed
+- **`+0x38` Inf source is `0x62dcd0` (sqrt-magnitude store) in function `0x62dc30..0x62dcd4`**
+  (GTR2.exe). gdb watch (`/tmp/watch_38.gdb`, pilot 181) showed 20/20 hits with
+  `st0=inf` at `0x62dcd0: fstp qword ptr [eax+0x38]` (also stored to
+  `esi+0x38` at `0x62dcc9`), for arr244 elements (esi `0x13b56910` stride
+  `0x58`). Caller `0x705d6d` (unwound poorly under Wine). Discarding the result
+  (`fstp st(0); nop; ...` over the 12-byte tail) keeps +0x38 finite
+  (`~0.346-0.408`, values written earlier by `0x62a17f`) — verified by
+  memory dump (pilot 182).
+- **`+0x40/+0x48/+0x50` remain NaN** even with the +0x38 Inf store discarded.
+  Watched stores `0x62da30/0x62da49/0x62db7a/0x62db93/0x62db30/0x62c618/0x62ca8d/0x62cb2b`
+  (pilot 184) — all finite values, no NaN/Inf. The actual NaN writer for arr244
+  element tail +0x40/+0x48/+0x50 is still unidentified (watchpoint filtered by
+  game PC range was attempted via `/tmp/watch_nan2.gdb` but noisy / wrong
+  element targeted; needs a per-element watch on the NaN-bearing element).
+- **`0x458080` "edi-preserve" patch was misaligned**: it overwrote the
+  `fadd qword ptr [esp+0x28]` (`dc 44 24 28`) at `0x45808d` with `89 f9` and
+  left `24 28` as `and al,0x28`. `0x447c00` already saves/restores `edi/esi/ebx`
+  and returns `ret 8`, so the extra push/pop was unnecessary. Restored original
+  bytes `0x458070..0x4580b0` from `GTR2.exe.bak-pilot172-edi-preserve`.
+- **`0x447c00` noop experiment** (ret 8) did not remove `hdvehicle.cp 3509`
+  warning/minidump. Reverted.
+- **Crash mode**: SIGSEGV/minidump at `0x458087` (`fld [edi+0x80]`) with
+  restored original code = bad memory at `edi+0x80` after `0x447c00` ran on
+  corrupted state (likely heap corruption from NaN/Inf propagation), not the
+  earlier edi-register-clobber symptom.
+
+### Sandbox state (after pilot 186)
+- `GTR2.exe` = original `0x458070..0x4580b0` bytes + **one defensive patch**:
+  `0x62dcc9..0x62dcd4` discards sqrt result (`fstp st(0); nop; mov eax,[edi+0x10]; pop edi; nop; nop; pop esi; ret; nop`) so Inf is not stored to `+0x38`. This removes +0x38 Inf but does NOT resolve the inertia warning/minidump (tail +0x40/+0x48/+0x50 still NaN).
+- Backups: `GTR2.exe.bak-pilot172-edi-preserve` (pre-458080), `GTR2.exe.bak-pilot180-arr244-sanitize2` (original 0x62da10 area), `GTR2.exe.bak-pilot181-pre-dcd0`, `GTR2.exe.bak-pilot185-pre-nandisc`, `GTR2.exe.bak-pilot186-pre-447c00noop`.
+- TMPDIR cleaned: ~56G staged into `/home/isiconv/tmp/opencode/cleanup-20261207.deleteme/` (delete to reclaim; manifest `docs/tmpdir-cleanup-20261207.md`).
+
+### Next (concrete)
+1. Identify the actual NaN writer for arr244 element tail `+0x40/+0x48/+0x50` (the element that ends up NaN in dump, not just element 0 of the first DCC9 hit). Use gdb `watch` with a PC filter (`$pc < 0x10000000`) and set the watch on the NaN-bearing element address after locating it in-process (break late, scan arr244 objects for NaN, then watch that address in a second run or via gdb python). Candidates not yet watched in practice: `0x44d13e`, `0x43c007/43c00f/43c019`, `0x44f009/44f022`, `0x455e6c/455e84/455e72/455e8c`, `0x4704xx`, `0x4484b1/448767`, `0x62c9ed/62cfd3`.
+2. Once NaN source is known, fix at source (bad upstream input / zero-length vector / invalid geometry) rather than blanket-discarding stores.
+3. Re-test monitor→DRIVE: require no `hdvehicle.cp 3509` and no minidump/SIGSEGV at `0x458087`, then navigate to cockpit/track and capture screenshot/telemetry evidence (map telemetry for BMW/GTR2).
