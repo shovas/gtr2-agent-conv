@@ -453,3 +453,9 @@ Patch verified via capstone disassembly:
 - **Fix:** added guard at inertia loop (0x44d37e -> 0x44d461) to skip elements whose `+0x10` Y-position high dword is `0xFFF00000` (-inf). Also fixed Izz clamp `jb` off-by-one (0x0A->0x09). Combined with corrected clamp at 0x44d424. Backup: `.bak-pilot201-skipinf-fixed`.
 - **Result:** no minidump, no 3509, no gdb-caught SIGSEGV in catch run; trace reaches Game::Restart/DynMan::Restart/Driver. Process stays running.
 - **Remaining evidence gap:** screenshots before/after throttle identical (MD5 `91cfb0e0f908de5731aa2dc52e8d0cda` / `762099` bytes) — no confirmed on-track cockpit/motion proof; 40960 telemetry mapping unusable for GTR2.
+
+## 2026-12-07 — telemetry/nav probe (session 2)
+
+- **$rFactorShared$ plugin not publishing in this sandbox:** `Plugins/rFactorSharedMemoryMap.dll` is mapped in-process, and a 40960-byte rwxs memfd (`0x8340000`) exists, but it stays all zeros (no `3.0.0.0` version string, no vehicle name/gear/rpm/speed/pos) across session load and throttle. So rF1-style 40960 telemetry is unavailable here (reads garbage when falling back to unrelated 40960 mappings).
+- **Nav:** monitor reached via (230.6,319.7) then (733.4,515.9) (800x600 canvas) after Restart/Driver (monitor screenshot hash `91cfb0e0f908de5731aa2dc52e8d0cda`, `/tmp/m1.png`). Clicking (650,560) from monitor changes to a stable different screen (`/tmp/r3.png`, hash `2a1ec1b2c9ad323fde3d6263efbb8297`); not visually confirmed as cockpit (Escape no effect, shared mem still zero).
+- **Motion probe:** throttle+gear attempt on candidate screen produced 11 anonymous-RW float toggles (e.g. -2.25->12.5), not monotonic speed/position; screenshots unchanged before/after throttle. No verified on-track/cockpit/motion evidence yet.
