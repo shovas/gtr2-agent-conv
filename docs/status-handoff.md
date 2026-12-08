@@ -1635,6 +1635,29 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   fill is the failure point. Next: arm watchpoints at garage
   phase (before first 44b330) and log first-write PCs per
   entry; compare stock vs BMW first-fill call stack.
+- **SLOT index mismatch (pilots 421–431):** watchpoints were
+  only on float fields (+0xb60); correct ptr fields are
+  +0xc60+i*0x128. Stock fills all 4 at VehGraphics Init
+  stores (`0x57d2a9` LFTIRE, `0x57d2dd` RFTIRE, `0x57d30d`
+  LRTIRE, `0x57d345` RRTIRE via lookup `0x5d5960`); BMW:
+  wheel1–3 fill, **wheel0 (LFTIRE) store never hits**.
+  Deeper: session-pass VehGraphics Init crashes in flag
+  setter `0x5d5390` (via `0x57d232`, ecx=0) because its
+  `SLOT%03d` lookup (index from veh+0x57cc) returns null:
+  pass#1 (garage) veh=0x93eda0 idx=104 → SLOT104 found;
+  pass#2 (session) veh=slot0 idx=0 → SLOT000 NOT found.
+  Generator expands `<ID>` with index arg `[esp+0xa34]`
+  at `0x578ab3` (%03d) — scene likely contains SLOT104
+  while Init asks SLOT000. veh+0x57cc has no direct stores
+  (struct-copy field; all disasm refs are reads in 41xxxx
+  session-mgmt code). Sandbox .cas wheel MeshFiles also
+  fixed to BMW MAS files + untokenized (backup
+  `/tmp/cas_wheel_backup.cas`); crash moved from
+  `0x5d0f43` to `0x5d53e1` but persists. Next: trace
+  veh+0x57cc assignment for slot0 (watchpoint armed at
+  process start <10s, or BP at generator ID arg
+  `0x578ab3` printing [esp+0xa34] per pass) and align
+  generator index with Init lookup index.
 - **44b330 branch-field trace (pilots 404–406):** at `0x44b611`
   (.hdc-struct edi=[ebp+8]): BMW edi_bc4=0, edi_c04=0, edi_144=0
   vs stock 1/1/2 (ints; bc4/c04 stored together at `0x4352d0`
