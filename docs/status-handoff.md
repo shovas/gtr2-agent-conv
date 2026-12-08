@@ -1374,3 +1374,22 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   *stock* vs BMW (same esi=946868 object, offsets beyond 0x800 not yet dumped);
   (b) .sp BAR geometry audit (zero/singular BARs → solver iter2 1/0);
   (c) long-session crash capture on pilot259 (catchpoint + force combined).
+- **Pilot260–262 (locals-init experiments, negative):** [esp+0x2d0] is written
+  only at 0x446df5 (conditional block BMW/stock paths skip in current env) —
+  uninitialized-local read is the Dec-05 drift source. Conditional init to 1.0
+  at loop head 0x4470b0 (pilot260) changes iteration (L48 oscillates
+  0.00125/0.0025, L2d0 measured -2.4e-06) but frame still black on BMW and
+  stock. Init-only (pilot261, no exit patch) still hangs solver on stock.
+  Init+exit-patch (pilot262) loads but crashes stock transition (early exit
+  leaves NaN fields → getter chain). Conclusion: solver must *complete* with
+  finite outputs; early exit + downstream zeroing ≠ completion. Extended
+  phys dump (0x800–0x2000) shows NaN clusters per corner (rel +0x1e8/+0x2a8/
+  +0x308… solver outputs) in BMW; stock shows same transient pattern.
+- **State left:** exe=pilot259-combo11 (dc41bb69), PLR=BMW p230, .cas/.gtr
+  originals, no game running, dumps/spt cleaned. Backups pilot260/261/262 too.
+- **Next:** (a) find why conditional block at 0x446df3 (writes [esp+0x2d0/0x2d8]
+  from [esi+0x21e8] etc) is skipped — branch condition inputs at 0x446d00s;
+  correct init values may be computed there, not constants; (b) mega-function
+  entry inputs beyond 0x800 (dumped: NaN clusters above — map to .sp BAR
+  geometry lengths, audit zero-length BARs offline); (c) long-session crash
+  capture on pilot259.
