@@ -823,3 +823,16 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   state (graphics-only, implausible for CPU fault) and heap-layout sensitivity of the
   latent 0x62c060-family bug (data-dependent index corruption present in both eras,
   triggered by allocation layout that no file/config diff reproduces).
+- **Full PLR diff (pilot2 Dec-05-lineage vs current BMW PLR):** only 4 keys differ in all
+  sections — Driver Name (Bertolini→Priaulx), Vehicle/Reserved Vehicle (Ferrari→BMW), and
+  `[Game Options] Race Session "0"→"1"`. Race Session="0" exists **only** in pilot2 backup
+  (all other backups + reference = "1"). Flipping current PLR to "0" pre-launch: game
+  rewrites it to "1" during load (output field reflecting UI session selection), DRIVE
+  remains inert — not the gate (or not reachable via PLR edit).
+- **DXVK cache:** no `*.dxvk-cache` files exist in sandbox, prefix, ~/.cache, or /tmp
+  (find maxdepth 6) — caching absent/disabled in both eras; nothing to clear, cannot explain diff.
+- **Comparison closed:** exe/tool/env/registry/data/config/PLR/kernel/driver/Xvfb all
+  identical or tested-non-causal; DXVK cache absent both eras. Remaining explanation for
+  Dec-05-vs-today stock divergence is heap-layout sensitivity of the latent 0x62c060-family
+  bug (allocation layout shifted by unmeasured state), and for BMW DRIVE inertness the
+  Xvfb-XI2 input-delivery limitation (see previous entries).
