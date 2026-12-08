@@ -1620,6 +1620,21 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   On pilot259 (solver-exit patch) the same failure is masked:
   session monitor reached, pos NaN, in-session DRIVE inert.
   `.hdc` section/key sets are otherwise identical to stock.
+- **Wheel-ptrs watchpoint (pilot421):** armed at `0x4579e1`
+  (vals all zero both cars at arm). Stock: first hits are
+  per-frame FLOAT writes at `0x575403` (rep movsl 9-dword
+  matrix copy) and `0x57548e` (matrix stores) to entries
+  1–3 only (7565 hits, none for entry0/+0xb60, no pointer-value
+  writes observed before float phase) — so stock "ptrs" read
+  by the load loop (`0x1628fb10` etc.) are NOT written via
+  observed stores between .sp load and loop; they are likely
+  bulk-copied (memcpy/rep movsl from template local) before
+  the arm point in a *previous* 44b330 invocation (garage
+  phase, edi=0x12aa098 second call in pilot399), i.e. entries
+  are filled on first 44b330 call and reused. BMW first-call
+  fill is the failure point. Next: arm watchpoints at garage
+  phase (before first 44b330) and log first-write PCs per
+  entry; compare stock vs BMW first-fill call stack.
 - **44b330 branch-field trace (pilots 404–406):** at `0x44b611`
   (.hdc-struct edi=[ebp+8]): BMW edi_bc4=0, edi_c04=0, edi_144=0
   vs stock 1/1/2 (ints; bc4/c04 stored together at `0x4352d0`
