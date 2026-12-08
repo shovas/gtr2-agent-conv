@@ -1538,6 +1538,24 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   +0x610 by disassembling its parse loop (lea+push-key pattern
   like .eng parser at 5958xx), then diff converted .hdc values
   for those keys vs stock M3GTR.hdc.
+- **Key mapping + RearWheelTrack negative (pilots 407–413):**
+  arg2+0x610 = RearWheelTrack (key push at `0x597a2a`, [GENERAL];
+  +0x608=FrontWheelTrack, +0x618/+0x620=Left/RightWheelBase).
+  BMW .hdc had RearWheelTrack=1.580 vs stock 0.0 — but zeroing it
+  in sandbox (both .hdc copies) does **not** fix pristine crash
+  (identical regs at `0x5d0f43`): exonerated as root cause
+  (restored original 1.580 in sandbox). edi+0xbc4 is first dword
+  of a 61-entry stride-0x40 table (copy loops at `0x4342d3`/
+  `0x434396`, ctor+parse helpers in 434xxx); no direct
+  lea/stores to +0xbc4/+0xc04/+0x144 exist in 595fe0 range —
+  values arrive via indexed table fills. Watchpoints armed at
+  ctor entry (595110) never fire in-window for bc4/c04 (preset
+  by ctor at 4342xx init loops / parse fills before DRIVE load);
+  +0x144 watchpoint hits once in stock (0→0x3ff00000).
+  Next: dump bc4-table first-dwords (61 entries) + c04/144
+  region at `0x44b611` BMW vs stock to identify which table
+  entries differ, then trace the fill call for the first
+  differing entry back to its .hdc key.
   On pilot259 (solver-exit patch) the same failure is masked:
   session monitor reached, pos NaN, in-session DRIVE inert.
   `.hdc` section/key sets are otherwise identical to stock.
