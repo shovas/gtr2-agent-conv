@@ -1498,6 +1498,32 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   Next: trace template-build caller return codes (.car HDVehicle= →
   .hdc/.sp creation → finalization) to find abort point; candidates:
   .hdc field conversion, .sp constraint parsing, tire resolution.
+- **PLR finder-path fix — BMW template now binds (pilots 373–403):**
+  root cause of SafetyCar substitution: PLR `Vehicle File` lacked the
+  series segment (`GAMEDATA\TEAMS\BMW 320SI 2008\1\...` vs stock's
+  `GAMEDATA\TEAMS\NGT\FERRARI 360 TEAMS\...`), so finder lookup missed
+  and slot0 vehicle record fell back to SafetyCar (record 0:
+  `SAFETYCAR.HDC` at player-path `.hdc` call `0x5914b9`). Fix:
+  `GAMEDATA\TEAMS\WTCC\BMW 320SI 2008\1\00001_08_BMW_TEAM_UK.CAR`
+  (backup `Shovas.PLR.bak-p384-wtccfix`). Verified: telemetry name
+  becomes `BMW 320si E90 2008`, session monitor (GRID/Open Practice)
+  reached unforced on pilot259. Remaining failure is now inside
+  template finalization `44b330`: pristine crashes at
+  `0x5d0f43` via loop `0x44b710` — wheel-entry ptrs
+  `[tmpl+0xb60+0x128*i]` (i=0..3) and vec3 floats are null/zero for
+  BMW vs valid for stock (ptrs 0x1628fb10…, positions ±0.86/∓1.3).
+  `.sp` named-body lookups in `442960` succeed for BMW (ptrs at
+  manager+0x428/0x42c/0x928 non-null; strings body/fl_wheel/…/
+  fl_steering all present in converted `.sp`); getters `56a030`/
+  `569e60` return identical objects for both cars. Fill of wheel
+  entries happens in `44b330` prologue conditional FPU branches on
+  arg2 template fields ([arg2+0x602] byte, +0x608/+0x610 doubles)
+  and .hdc-struct fields ([edi+0xbc4]/[edi+0xc04] via 569e60) —
+  next trace: those branch fields BMW vs stock at `0x44b432`/
+  `0x44b4c1`/`0x44b4fe`, then map to .hdc keys (595fe0 parse).
+  On pilot259 (solver-exit patch) the same failure is masked:
+  session monitor reached, pos NaN, in-session DRIVE inert.
+  `.hdc` section/key sets are otherwise identical to stock.
 - **Material-name rename (negative):** WC_TEAM_BODY→WC_TEAM_BODY1_PL in
   BODY_A/B (with loose textures + stage patches) — preview still fragments
   only. Site10 nulls after loose files: only `Andy Priaulx_body.bmp` remains
