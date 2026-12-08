@@ -848,3 +848,58 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   in the 30-byte cave, or restructured Izz check in 0x44d44b-0x47e space).
 - **State:** exe restored to pilot212-jmp232 (best: load stable, handler fires, transition
   crashes @0x44d461 fault 0x13b700c8). PLR Shared="1" (pilot201-era value; restored "0" also inert).
+
+## 2026-12-08 — input delivery solved to gizmo level; DRIVE gate isolated (pilots 220–227)
+
+- **Pilot201/212 "load stable / handler fires" reinterpreted:** the pilot201 clamp layout
+  (`jb`→cave@0x44d461, fallthrough→cave) has **no exit to 0x44d47f** — post-loop flow traps in
+  clamp↔cave↔tail forever (index wraps eventually → idle fault @0x44d461 at +15–60 s). Prompt-DRIVE
+  "handler firing" on 201/212/219 was this idle wrap fault, not click-driven. Terminating layouts
+  (209 trampoline, 213, 216/218/221/222/224/226 clamp restructures) all load clean; their DRIVE
+  inertness is the monitor-page gate below, not clamp semantics (byte-clamp pilots 216–226 inert
+  for the same reason as 209).
+- **VIDEOMODE=1 (800×600) is the Dec-05 mode** (DXVK swapchain 800×600; `Config.ini` had drifted
+  to VIDEOMODE=0/640×480 during Dec-06 GTR2Config experiments). At =1, Wine WM_SIZE=800×600 and
+  MSG/NCHITTEST coords are exact canvas coords (760,550). Menus/monitor reachable either way;
+  restored =1 in sandbox (backup `Config.ini.bak-p227-premode1`). Coordinate space was **not**
+  the DRIVE gate (still inert at exact coords).
+- **XI2 delivery corrected (C test, `/tmp/xi2test3.c`):** XTest absolute motion → RawMotion with
+  absolute raw values; XTest relative motion → RawMotion `[0, dx]` (x lost, dy in wrong slot —
+  Xvfb/XTest relative bug); XIWarpPointer → no raw. Earlier "XI2 raw absent" conclusion was a
+  2-byte mask bug in the test client (RawMotion bit 17 overflowed). Wine DI mouse hook/GDS(mouse),
+  RawInput hooks, GetCursorPos/ScreenToClient: **all zero hits** on monitor page in every phase
+  (menu→monitor); sbdt creates/polls only the DI *keyboard* device (`+dinput` trace: SysKeyboard
+  CreateDevice+Acquire at startup, GetDeviceState cb=256 only; mouse never created). Monitor
+  gizmo input is Win32 MSG peek only (game peeks WM_LBUTTONDOWN/UP itself; DispatchMessage never
+  called; `+msg` trace proves DOWN/UP reach the peek loop with correct coords).
+- **Long-press requirement:** nav-tool 50 ms clicks miss monitor gizmo polls (main thread ~90%
+  CPU in AI physics; gizmo poll interval ~0.5–2 s). LEAVE TRACK activates with a single 0.5 s
+  press (640-mode short clicks only focused it). DRIVE (760,550) long-press (≥0.5 s, reliably
+  3 s hold) reliably shows the focus frame (4174 px, rect x1171–1261/root) but release never
+  activates: trace line count unchanged, no `vehicledata.spt`, Game::Enter/pit/dispatcher
+  breakpoints zero. LEAVE TRACK and TIMING tab (700,550) activate with the same press method —
+  delivery/hit-test proven; **TOREALTIME release is gated in code**.
+- **Gate negatives (all at 800×600 with long-press):** pit-spot force (player `[0x93eda0+0x4f90]`
+  := static `0xfa80adc` via `process_vm_writev` after capturing both at assign `0x42a1ea`; player
+  lookup by team-id 0x33 fails → 0, warning in trace), PLR `Race Session="0"` pre-launch (game
+  rewrites to "1" during load; in-memory value at load also inert), NEXT SESSION long-press
+  (677,338)/(738,357), Enter/Space long-hold on focused DRIVE, Race Weekend flow (lands cea5
+  monitor variant, same gate), hover-only/saturation walks.
+- **Pilot227 (cap-clamp test):** pilot209 + restore original `cmp esi,[ecx+0x240]` @0x62c198 +
+  conditional `edi>28 → edi-=1` trampoline in int3 cave 0x51de40 → B-path trampoline 0x5bdf2e.
+  Load clean (no dumps), DRIVE still gated → cap4-skip-cell hypothesis **refuted** (or gate reads
+  the exact (29,28) cell; clamp writes (28,28)).
+- **Code landmarks:** pending-page global `0x94d12c` (1=GARAGEPAGE, 2=TIMETRIAL_SELECT; consumer
+  `0x494270`, writers `0x4bbd86/0x4bbf46`); Game state `[0x944608]=5` at monitor;
+  `Game::Restart` @0x433570 (sets state 4; callers 42decf/4727e8/481f2a/481f3a/489efc);
+  `Options_ToRealtimeButton@sbdt@@` RTTI name VA 0x6e7114 (vtable not yet located);
+  "Realtime In Monitor" caption registered @0x514940. Landing page is **GARAGEPAGE**
+  (top tab GARAGE; SAVE GAME/PROFILES/LEAVE TRACK bottom row; TOREALTIME rect (710,490)
+  100×121 per `gtr2ui.mnu`).
+- **State left:** exe=pilot209-cap4 (md5 b32811fe…, restored), Config VIDEOMODE=1, PLR BMW
+  Race Session="1" (game-rewritten). Backups: pilot220–227 in sandbox root. Xvfb :79 unchanged.
+- **Next:** (a) catalog GARAGEPAGE buttons by long-press scan (find MONITOR tab / session-start,
+  which may ungate TOREALTIME); (b) breakpoint Options_ToRealtimeButton vtable OnRelease (locate
+  vtable via TypeDescriptor 0x6e7108 → COL) during long-press DRIVE vs LEAVE TRACK to find the
+  gate condition; (c) summary CAR/CIRCUIT tab selection + confirm tick (660,300) before CONTINUE
+  (Dec-05 flow) — session-state completeness may be the gate.
