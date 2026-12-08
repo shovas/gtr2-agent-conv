@@ -1107,3 +1107,61 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   (edi/esi30 sequences differ per object group — compare group counts: BMW cnt20+cnt5×4
   vs stock cnt20+cnt5×2 pattern observed); (c) +39fc writer via struct-copy watchpoint
   (arm before vehicle setup, attach ≪10 s after launch).
+
+## 2026-12-08 — pilot235: distinct pit (id→1) enters session unforced, stalls at header
+
+- **Pilot235** (pilot234 with clamp target id=1 instead of 0; caves rewritten mov-imm +
+  jb displacements fixed): player pit distinct from static (0xf994ddc vs 0xf994c9c),
+  warning gone, monitor clean. Cave-fit note: conditional active-set trampoline for
+  pilot236 needs 3 caves (direct conditional store doesn't fit any single ≤16 B int3 run;
+  cluster 0x4014f1/0x401503/0x401541 works with split layout) — not yet built.
+- **Unforced DRIVE on pilot235:** session *starts* (spt created, 49152 B header then frozen;
+  telemetry BMW name, pos NaN) — dispatch runs on static active-object, player spawn stalls
+  before first frame. Forcing `[0x6fe28c]`=player mid-run after abort does nothing (latch).
+- **Active-object writer found:** single writer `mov [0x6fe28c],ecx` at 0x42f030
+  (SetActiveDriver(index): ecx = index*0x5860 + 0x7006a0 BSS driver array; then searches
+  ptr array [0x6fe290] ≤104 entries to set [0x6fe288]=index). Player (heap 0x93eda0) is
+  *not* in the BSS array — SetActiveDriver can only select BSS drivers (static by default).
+  Spawn dispatch (0x4f35a0) gates on `[0x6fe28c]+0x39e4 != -1` and `[obj]+0x39fc` spawn-info
+  (only readers 0x450f6d-struct-copy / 0x4f3748; no direct writers in .text).
+- **402100 is pit-map init** (iterates [ecx+0x138] entries calling 0x581d90 with entry
+  floats), called from spawn helper 0x58bfb0 — not an index lookup. Origin-spawn telemetry
+  pos (0, 0.34, 2.18) in forced runs matches empty-record (index 51) position fallback.
+- **State left:** exe=pilot235-pit1 (sandbox; pilot234 backup kept), PLR=BMW, VIDEOMODE=1.
+- **Next:** (a) pilot236 cave-trampoline conditional `[0x6fe28c]:=esi` at assign store
+  (only when clamped id≥20 ⇒ player) using cluster caves 0x401411/0x4014f1/0x401503/
+  0x401541 split layout, then DRIVE unforced — expect session entry with player as active
+  object from the start (no latch, no forcing); (b) if spawn still stalls at spt header,
+  trace 0x591b20 arg2=1 activation path (0x584c70 from 0x58bfb0) entry/exit + `[obj+0x39fc]`
+  writer via watchpoint armed before first DRIVE press (fresh run).
+
+## 2026-12-08 — pilot235–237: transition dispatch completes; spawn physics stalls
+
+- **Pilot235** (id→1 clamp): distinct pits, warning gone. Unforced DRIVE: spt created
+  (49152 B header, then frozen), telemetry BMW/NaN — dispatch on static object stalls
+  before first frame. Forced-active (fresh, first press): session enters (spt grows),
+  black + SafetyCar — reproduced twice (pilot209 and pilot234/235 bases).
+- **Pilot236** (conditional `[0x6fe28c]:=esi` at assign store via extended caves
+  0x51dea0/0x51e0a0 + jb retarget): active-object = player from load, but load crashes
+  @0x569e69 (null-this accessor; setup consumers expect BSS-array object). Reverted —
+  installed exe restored to pilot235. Early active-set is wrong; set-at-transition
+  (runtime forcing) is the viable shape.
+- **Watchpoint `[player+0x39fc]`** (armed at menu through setup, and separately armed
+  before first DRIVE press on forced run): **zero writes ever** (converted). Stock also
+  reads 0 at monitor — field is transition-time/spawn-related (`[obj+0x39e8]` sub-object
+  +0x14; destructor-like 0x503f10 frees +0xc/+0x10 sub-ptrs). Only readers in .text:
+  0x450f6d (physics step: floats at tire-obj +0x300/+0x304/+0x30c) and 0x4f3748 (dispatch).
+- **Transition trace (forced, pilot235):** REL → 591b20(player+0x10,0,0) → 438c70 →
+  547120(player) → 591b20 → 584c70(arg=1 activation) → 402100(pitmap, subobj) →
+  584c70(arg=0) via 58bfb0 → dispatch tail skips 4f9b00/4fe640 (+0x39fc=0) → session
+  live (spt) but black render, SafetyCar telemetry stationary, ~98% CPU in physics
+  (0x43d5xx FPU + 0x6013xx list loop; 491-loop is normal monitor work too).
+- **State left:** exe=pilot235-pit1, PLR=BMW, VIDEOMODE=1. Backups: pilot233/234/235/236.
+- **Next:** (a) trace 584c70 computed fields (watchpoint [player+0x10+0x4684] stores during
+  activation; FPU value NaN/Inf check) vs inputs ([esi+0x4024] etc.) to find poisoned
+  physics parameter source in converted data; (b) converter elem2 +0x30 mapping via
+  stock-vs-converted 62c060 inner dumps (group patterns differ: BMW cnt20+cnt5×4+cnt0×2
+  vs stock cnt20+cnt5×2+cnt0×4 observed); (c) check .tyr/.hdc tire-model fields feeding
+  [phys+0x39fc] reader at 0x450f6d (tire object floats +0x300..) — TireBrand=
+  2008_Yokohama_RWD present in .car/.hdc and .tyr file exists, but manager warns
+  `Non-existent tire brand ""` at startup for other cars.
