@@ -541,3 +541,10 @@ Patch verified via capstone disassembly:
 - **Handler breaks during DRIVE clicks (short+long):** pit lookup 0x401240, assign 0x403620, Game::Enter 0x433109 — **zero hits**. Enter key on focused button: inert. LEAVE TRACK + RTNAV clicks: inert (hash identical). Only DRIVE button focus-frame redraws (4857 px in its rect) — hit-test/DI absolute pos works, gizmo activation never reaches handler.
 - **Pages:** load lands GARAGEPAGE (4420 unfocused / 5131 DRIVE-focused, OCR "GARAGE/PROFILES/REPLAY/LEAVE TRACK"); agentshare DRIVE flow starts from MONITOR_SINGLE. RTNAV page-switch clicks inert on garage page.
 - **Next:** find gizmo release dispatch (break UI update loop / TOREALTIME vtable via registration table hash search in .rdata); try NEXT SESSION button (677,338) flow to start session clock; try landing on MONITOR_SINGLE (vary CONTINUE/confirm timing like pilot201 91cf flow) and DRIVE from there.
+
+## 2026-12-07 — DRIVE gate: hit-test/focus works, activation never fires (pilot209)
+
+- **Landing page is GARAGEPAGE** (4420 unfocused / 5131 DRIVE-focused; OCR GARAGE/PROFILES/REPLAY/LEAVE TRACK) via both pilot_drive and RW flows on pilot209. Pilot201's dark 91cf page was the same page in focused/dark-render state — no MONITOR_SINGLE landing reproduced.
+- **Click anatomy:** XWarpPointer/nav clicks at DRIVE (760,550) flip focus frame (4420->5131, 4857 px in button rect) but hover alone shows nothing and release never transitions. Enter-on-focused, long-hold (1-2 s), grid points, XSendEvent, relative walk: all inert beyond focus frame.
+- **Handler breaks (gdb):** pit lookup 0x401240 / assign 0x403620 / Game::Enter 0x433109 — zero hits on DRIVE clicks. Pit-spot force (dynamic ptr + [esi+509c]=0xa0) — still inert. Gate is before handler entry (gizmo action dispatch or session-state check in UI layer).
+- **Next:** break UI gizmo update/release dispatch (find via sbdt UI manager call graph from Game::Enter xref 0x43310a backwards); try NEXT SESSION (677,338) to start session clock then DRIVE; try landing MONITOR_SINGLE via summary circuit/driver selection clicks (409,51 garage-enter inverse?) — RTNAV tabs at y=51 canvas.
