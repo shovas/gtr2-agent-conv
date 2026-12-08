@@ -968,3 +968,28 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
 - **State left:** exe=pilot209-cap4, PLR=BMW Race Session="1" (backup `.bak-p230-bmw`),
   Config VIDEOMODE=1. Quick tests after docs commits: 227 run, 0 failures, 3 skipped
   (173 s wall — pre-existing slow modules).
+
+## 2026-12-08 — pilot231: selection flows ruled out; dispatcher id lead
+
+- **Explicit selection ruled out:** sandbox `.car` class edit (`classes="FULL, 2004,
+  G2_2004, 24H_2004, WTCC_2008"` on 00001 BMW car, backup `.bak-p231`) made BMW 320si E90
+  2008 appear first in MODEL list; explicit BMW click + CIRCUIT entry click + CONTINUE →
+  DRIVE hold-press: REL fires, fc still NULL, no ACTION, no transition. Race Weekend flow
+  (different instance, fc=NULL) and platinum Race Session="0" + 15 s hold also ruled out.
+- **Stock on pilot209:** all 19 ToRealtimeButton instances have fc=NULL (memory scan) —
+  registration absent globally on patched exe, not BMW-specific. (Stock page renders dark
+  and gizmo poll appears frozen there even for LEAVE — separate frame-starvation quirk.)
+  Stock on *original* exe: load SEH @0x4581a2 → modal SimBin dialog blocks UI (OK exits).
+- **Forced handler call crashes:** jumping to transition handler 0x497870 with gizmo `this`
+  segfaults @0x9465a0 (handler expects a string-object `this` from parent vtbl+0x1c(0x3a)).
+- **Dispatcher lead:** tiny methods 0x497a30/0x497aa0 (vtable near 0x68eb48) switch on
+  `[this+0x114]` id (0x361 → transition handler 0x497870; 0x362–0x364 → session-mgr calls
+  0x42c570/0x42c510/0x42c540 on obj 0x6fde50). Transition handler 0x497870: gets string via
+  0x4d4b60, parses (0x6282e0), fopen "rb" (0x63cd95 fmt 0x66c4fc), copies name to
+  [0x9529b8], calls 0x414eb0, 0x42d830, state-2 dispatch 0x4f35a0, 0x42c9b0, then Restart
+  wrapper 0x42dea0 (Game::Restart(1,1) + state=5 + track-name copy). Identifying the
+  0x68eb48-vtable class + its instance global (to force-call with correct `this`) is the
+  next step; alternatively find where manager sets `[mgr+0x114]` gizmo id on release and
+  why DRIVE id never matches 0x361 in our flows.
+- **Sandbox restored:** exe=pilot209-cap4, PLR=BMW (`.bak-p230-bmw` lineage), VIDEOMODE=1;
+  BMW .car class edit retained in sandbox only (backup `.bak-p231`).
