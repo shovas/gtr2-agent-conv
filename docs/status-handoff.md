@@ -1187,6 +1187,12 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   DB-build noise for all cars; no late warnings). Post-transition stall is in spawn
   physics (584c70 fields sane: 0.00035 / 280.0), main thread running physics+491-loop,
   render never presents.
+- **Solver loop (pilot240):** setup FPU function 0x446c80–0x4472xx iterates 4 corner
+  objects (stride 0x500) in an outer convergence loop (0x4470ae↔0x4470ff, `jp` on
+  unordered fcom) — with NaN inputs it never exits (samples at 0x4470fa/0x447133/
+  0x446caf). Full/partial LOD grafts trigger it via _D/_B registrations feeding NaN
+  pickup points; patching the jp alone doesn't exit (second back-edge 0x447103).
+  Proper fix is converter-side (valid pickup/transform data), not solver patching.
 - **LOD graft test (pilot240, reverted):** replacing converted wheel/spindle instance
   blocks with stock blocks (LOW/MED/HIGH/MAX variants; all members present in .gtr)
   eliminated BAD inertia hits at load (0 vs 4+) — +0x40 initialization *is* tied to
