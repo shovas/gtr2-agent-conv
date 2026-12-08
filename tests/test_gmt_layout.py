@@ -74,6 +74,27 @@ class GmtLayoutTest(unittest.TestCase):
             return
         self.skipTest("no decodable old GMTs with materials")
 
+    def test_normalize_material_tiers_contiguous(self):
+        # Synthetic new-layout GMT: header(8) + 1 material record.
+        # _find_material_starts wants "L0" at record+152; record starts at 8.
+        rec = bytearray(0x300)
+        rec[0:12] = b"WC_TEAM_BODY"
+        struct.pack_into("<I", rec, gmt_layout.MAT_FLAGS_OFF, 0x68900003)
+        struct.pack_into("<II", rec, gmt_layout.MAT_T1_OFF, 0, 1)   # tier1 (0,1)
+        rec[152:152 + 8] = b"L0CMAPT0"
+        struct.pack_into("<II", rec, gmt_layout.MAT_T2_OFF, 3, 1)   # non-contiguous
+        struct.pack_into("<II", rec, gmt_layout.MAT_T3_OFF, 4, 3)   # non-contiguous
+        tail = struct.pack("<HHI", 0, 0, 1) + bytes(rec)
+        data = struct.pack("<I", 8) + bytes(4) + tail + bytes(64)
+        out = gmt_layout.normalize_material_tiers(data)
+        base = 8 + 8
+        self.assertEqual(struct.unpack_from("<II", out, base + gmt_layout.MAT_T1_OFF), (0, 1))
+        self.assertEqual(struct.unpack_from("<II", out, base + gmt_layout.MAT_T2_OFF), (1, 1))
+        self.assertEqual(struct.unpack_from("<II", out, base + gmt_layout.MAT_T3_OFF), (2, 3))
+        self.assertEqual(struct.unpack_from("<I", out, base + gmt_layout.MAT_FLAGS_OFF)[0], 0x68900043)
+        # Idempotent.
+        self.assertEqual(gmt_layout.normalize_material_tiers(out), out)
+
     def test_magic_constants(self):
         self.assertEqual(gmt_layout.OLD_MAGIC[13], 0xA8)
         self.assertEqual(gmt_layout.NEW_MAGIC[13], 0xA7)

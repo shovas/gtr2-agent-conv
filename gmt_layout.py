@@ -100,7 +100,7 @@ def old_to_new(data: bytes) -> bytes:
 
     # Keep obj_list_offset and all payload bytes as-is.
     out[0:4] = struct.pack("<I", obj_off)
-    return bytes(out)
+    return normalize_material_tiers(bytes(out))
 
 
 def gsc_member_to_gtr2(encrypted: bytes) -> bytes | None:
@@ -193,6 +193,68 @@ def old_to_new_semantic(data: bytes) -> bytes:
     start = first + len(subs) * RECORD_SIZE
     out[start:start + len(blocks)] = blocks
     out[obj_off:] = mat_tail
+    return normalize_material_tiers(bytes(out))
+
+
+# Material-record field offsets (relative to record start), verified from
+# the GTR2.exe material serializer file order (0x5e7350): name(64) @+0x00,
+# flags @+0x40, tier1 (start,count) @+0x90/+0x94, tier1 shader string @+0x98,
+# tier2 (start,count) @+0x198/+0x19c, tier2 shader string @+0x1a0,
+# tier3 (start,count) @+0x2a0/+0x2a4, tier3 shader string @+0x2a8.
+MAT_FLAGS_OFF = 0x40
+MAT_T1_OFF = 0x90
+MAT_T2_OFF = 0x198
+MAT_T3_OFF = 0x2A0
+
+
+def normalize_material_tiers(data: bytes) -> bytes:
+    """Rewrite material texture-tier starts to contiguous GTR2 ranges.
+
+    GTR2's texture accessor (0x5e5260) bounds-checks indices against the
+    stage-array count (tier1+tier2+tier3 counts) and returns null beyond
+    it; scene instancing (0x616134) then dereferences null. Stock GTR2
+    records are contiguous (tier2_start == tier1_start+tier1_count,
+    tier3_start == tier2_start+tier2_count), but rF1-authored records
+    copied verbatim by this bridge may not be (e.g. tier1=(0,1),
+    tier2=(3,1), tier3=(4,3) with only 5 texture entries: tier3 indices
+    4..6 exceed the array). Verified live: with contiguous starts the
+    converted BMW BODY materials load and render in SHOWROOM.
+    Counts and all other bytes are unchanged.
+    """
+    import gmt_format
+
+    if len(data) < 8:
+        return data
+    out = bytearray(data)
+    obj_off = struct.unpack_from("<I", out, 0)[0]
+    if obj_off < 8 or obj_off + 8 > len(out):
+        return data
+    tail = bytes(out[obj_off:])
+    _h0, _h1, count = struct.unpack_from("<HHI", tail, 0)
+    if count <= 0 or count > 4096:
+        return data
+    starts = gmt_format._find_material_starts(tail, count)
+    for s in starts:
+        base = obj_off + s
+        if base + MAT_T3_OFF + 8 > len(out):
+            continue
+        t1_start, t1_count = struct.unpack_from("<II", out, base + MAT_T1_OFF)
+        t2_start, t2_count = struct.unpack_from("<II", out, base + MAT_T2_OFF)
+        t3_start, t3_count = struct.unpack_from("<II", out, base + MAT_T3_OFF)
+        if max(t1_start, t1_count, t2_start, t2_count, t3_start, t3_count) > 128:
+            continue
+        want_t2 = t1_start + t1_count
+        want_t3 = want_t2 + t2_count if t3_count else t3_start
+        changed = False
+        if t2_start != want_t2:
+            struct.pack_into("<I", out, base + MAT_T2_OFF, want_t2)
+            changed = True
+        if t3_count and t3_start != want_t3:
+            struct.pack_into("<I", out, base + MAT_T3_OFF, want_t3)
+            changed = True
+        if changed and t3_count:
+            flags = struct.unpack_from("<I", out, base + MAT_FLAGS_OFF)[0]
+            struct.pack_into("<I", out, base + MAT_FLAGS_OFF, flags | 0x40)
     return bytes(out)
 
 

@@ -505,6 +505,13 @@ def convert_car(source: str | Path, target: str | Path,
         # stock cars reference the shared AmbientShadA.dds instead.
         text = re.sub(r"(ShadowObject=\([^)]*?),\s*Null\s*,",
                       r"\1, AmbientShadA.dds,", text, flags=re.I)
+        # GTR2 vehgen drops tokened MeshFile lines unless the generation
+        # mode matches (NOTSPIN kept only in modes 0/5, SPIN only when
+        # mode != 0; token filter at 0x578xxx). Converted cars cite each
+        # mesh once (stock duplicates lines per mode), so strip spin
+        # tokens from MeshFile lines to keep them in every mode.
+        text = re.sub(r"(?im)^(\s*)<(?:NOTSPIN|SPIN)>\s+(MeshFile=)",
+                      r"\1\2", text)
         data = text.encode("latin-1")
         search_indexes.append(search_index)
         for ref in _active_mesh_refs(text):

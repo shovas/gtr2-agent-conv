@@ -1398,6 +1398,45 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   BODY_A line, and generation rewrite inspection (vehgen content). Sandbox
   `.cas` currently carries `<HIGH>` BODY tokens (backup `/tmp/cas_backup.cas`
   = original `<NOTSPIN>`).
+- **Generator token filter decoded (pilots 330–335):** vehgen rewrite at
+  `0x578xxx` comments out (`//`) tokened lines unless generation mode
+  matches: NOTSPIN iff mode∈{0,5}, SPIN iff mode≠0, LOW=1, MED=2, HIGH=3,
+  MAX=4, EXPO=5 (mode at `[esp+0x10]`). SHOWROOM mode=5 ⇒ `<EXPO>` lines
+  live (stock uses `<EXPO>` for showroom body). `<SPIN>`/`<HIGH>`/`<MAX>`
+  BODY tokens all negative in SHOWROOM; `<EXPO>` BODY_A is attempted.
+  Note: a stale copy of the `.cas` in team subdir `1/` shadowed earlier
+  tests (sync both copies). `GenString=108` exonerated (no change).
+- **Material tier-range bug — root cause + fix (pilots 336–355):** with
+  `<EXPO>` BODY_A live, instancing loop `0x616134` crashes storing through
+  accessor `0x5e5260` returning null for `WC_TEAM_BODY` at index 6.
+  Accessor is bounds-checked against stage-array count `[mat+0x100]`
+  (= t1+t2+t3 tier counts); loop bound = tier start+count. Live BMW
+  fields: sel=3, t1=(0,1), t2=(3,1), t3=(4,3), array count=5 ⇒ tier3
+  indices 4,5,6 exceed array. Stock `WC_TEAM_BODY1_PA`: t1=(0,3),
+  t2=(3,4), t3=(7,3), count=10 — contiguous. File offsets (serializer
+  `0x5e7350` order): flags@+0x40, t1@+0x90/+0x94, t2@+0x198/+0x19c,
+  t3@+0x2a0/+0x2a4 (parser's stage0/1 "tails"). Entries are textures
+  (BODY_D×3, BODY_R, EMAP). Fix: rewrite tier starts contiguously
+  (t2:=t1_start+t1_count, t3:=t2_start+t2_count) and set flags bit 0x40
+  when tier3 present. Sandbox MAS patch (BODY_A/B `WC_TEAM_BODY`:
+  t2=(3,1)→(1,1), t3=(4,3)→(2,3), flags|0x40) ⇒ **SHOWROOM renders the
+  full textured BMW body** (pilot354, livery/driver/windows visible;
+  wheels absent in EXPO as expected). Implemented in converter as
+  `gmt_layout.normalize_material_tiers` (both old→new paths). Exe-side
+  accessor/store guards (pilots 342–347) superseded — do not use.
+  Stock Ferrari also crashed in SHOWROOM EXPO on pilot259/pristine in
+  this sandbox at the same accessor (its `WC_TEAM_BODY1_*` tiers are
+  contiguous in file, so stock crash there is a separate sandbox
+  generation-mode artifact; BMW fix verified independently).
+- **Session still black after BODY fix (pilot355/357):** forced DRIVE
+  enters session (spt grows), frame pure black, telemetry SafetyCar-only
+  (gear0/rpm0, pos origin forced / NaN unforced). Live memscan in
+  session: no `BMW_320SI_BODY_A`/`WINDOWS_01_A` strings in process
+  memory ⇒ BMW vehicle graphics not generated/loaded for session at all
+  (generation-mode/token issue for the session path, separate from the
+  tier bug). Next: untokenized BODY lines (always kept, cf. stock
+  WINDOWS lines) + memscan/loader trace in session; then remaining
+  physics-solver NaN family (pilots 243–262) if graphics load.
 - **Material-name rename (negative):** WC_TEAM_BODY→WC_TEAM_BODY1_PL in
   BODY_A/B (with loose textures + stage patches) — preview still fragments
   only. Site10 nulls after loose files: only `Andy Priaulx_body.bmp` remains

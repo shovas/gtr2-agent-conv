@@ -1993,6 +1993,27 @@ Instancing template ids come from getter `0x5e53c0`/`0x5e5450`
 `+0x324`); header word bit5 (`0x20` of the word at file +64) gates a
 setter call `0x5e5790` during serialization.
 
+**Addendum (material tiers, verified live):** the three getters select
+per-quality-tier (start,count) ranges over the material's texture-entry
+array (entry stride `0x1e4`, name at entry+0x0c; array count at
+object+0x100 = sum of tier counts; bounds-checked accessor `0x5e5260`
+returns null for index > count). Serializer `0x5e7350` file order per
+record: name@+0x00(64), flags@+0x40, vec16s, +0xec/+0xf0, float,
+tier1(start,count)@+0x90/+0x94, tier1 shader string@+0x98(64), 8×24
+table, tier2@+0x198/+0x19c, tier2 shader@+0x1a0(64), 8×24, tier3@
++0x2a0/+0x2a4, tier3 shader@+0x2a8(64), 8×24, 32B, stage-array count,
+texture records. (The parser's stage0/stage1 "tail_u32_64/65" are
+exactly tier2/tier3 start/count — not stage types.) Stock records are
+contiguous (tier2_start=tier1_start+tier1_count, tier3 likewise);
+rF1-authored `WC_TEAM_BODY` (t1=(0,1), t2=(3,1), t3=(4,3), 5 entries)
+is not, so tier3 instancing indices 5,6 return null and crash at
+`0x61615c`. Converter fix: `gmt_layout.normalize_material_tiers`
+rewrites starts contiguously (+flags bit 0x40 when tier3 present);
+sandbox-verified: converted BMW body renders fully textured in
+SHOWROOM. Vehgen token filter (`0x578xxx`): lines are commented unless
+mode matches — NOTSPIN∈{0,5}, SPIN≠0, LOW=1, MED=2, HIGH=3, MAX=4,
+EXPO=5 — SHOWROOM is mode 5, hence stock `<EXPO>` showroom body lines.
+
 **Addendum:** the `Error loading global material` path
 (`O_BaseGz.cpp:8759`, xref `0x5ea6e9`) is a registry lookup by name
 (`0x5e55e0`) that runs *after* instancing (`0x61615c` family), which
