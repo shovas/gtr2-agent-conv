@@ -1658,6 +1658,20 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   process start <10s, or BP at generator ID arg
   `0x578ab3` printing [esp+0xa34] per pass) and align
   generator index with Init lookup index.
+- **Generator/lookup traces (pilots 432–436):** GENID at
+  `0x578ab3`: mostly arg=0 hits, one arg=104 (garage SLOT
+  generation). Runtime-patching slot0 veh+0x57cc:=104 before
+  session lookup does NOT fix crash (same pc `0x5d53e1`) —
+  session scene registry contains neither SLOT000 nor
+  SLOT104 for BMW (session generation creates no SLOT
+  instance at all, unlike garage pass). Stock session
+  lookup SLOT000 succeeds. Next: trace session-pass
+  generation (vehgen rewrite for slot0: .cas open path,
+  token mode, SLOT Instance= line handling) vs stock;
+  candidates: session uses `_2DW.cas` fallback path that
+  fails for BMW (no 2DW file), or generation mode drops
+  SLOT block MeshFiles (BODY untokenized already) / Actor
+  attribute handling differs.
 - **44b330 branch-field trace (pilots 404–406):** at `0x44b611`
   (.hdc-struct edi=[ebp+8]): BMW edi_bc4=0, edi_c04=0, edi_144=0
   vs stock 1/1/2 (ints; bc4/c04 stored together at `0x4352d0`
