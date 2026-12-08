@@ -1471,6 +1471,20 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
 - **Next:** BP at template-id getter 0x5e53c0 during SHOWROOM generation
   (BMW vs stock returns per material); BODY mesh material/stage combo diff
   vs stock CHASSIS (WC_TEAM_BODY vs WC_TEAM_BODY1_PL stage sigs).
+- **Registration/instancing traces (pilots 314–316):** at 0x5e67f0 during
+  SHOWROOM, materials register in order WINDOW×18, DRIVER_BODY, HANSDEVICE,
+  MATERIAL #38, HELMET, VISOR — WC_TEAM_BODY never reaches registration
+  (generation skips/fails BODY GMTs earlier; serializer 0x5e7671 never
+  called in preview path). Instancing loop 0x616134 runs per material
+  (esi0=0x20084011 flags word from converted records vs stock 0x4011-family).
+  Site10 texture nulls after loose files: only `Andy Priaulx_body.bmp`
+  (space-in-name path) — BODY draw failure is upstream of texture lookup
+  (GMT load/instance creation for BODY_A/B/C), not registration returns.
+- **State left:** pilot259 installed, .gtr stage-patched (0c94cfcc), loose
+  tex copies kept, PLR=BMW p230, cleaned. **Next:** BP at instancing
+  0x616134 with material-name correlation (esi4 string) to find which
+  instance's BODY creation fails/skips; GMT loader entry for BODY_A
+  (file-open/read path) vs WINDOWS_A (works).
 - **Texture registration (partial fix, pilot309-312):** site10 template
   lookups resolve by *loose file path* `...\<car dir>\<texname>` (edx shows
   full path; normalization is uppercase-only at 0x63db7c). Converted lookup
