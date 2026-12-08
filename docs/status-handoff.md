@@ -485,3 +485,14 @@ Patch verified via capstone disassembly:
 - **Pilot203** = pilot202 + caller reload patch @0x458085 (`mov edi,ecx; fld [edi+80]; faddl [esp+28]` — exact 12 B, semantics preserved; 2nd call site @0x458150 already reloads). Disasm-verified. Result: past 0x458085, now crash @0x585c16 `fld [esi+4448]` with esi=ecx=0xbf800010 (float bits as `this`), return addr 0x0 — helper per-element dest overflow suspected (count `[ebx+1864]` vs dest allocation mismatch from converted data writes floats over adjacent heap).
 - **State left:** exe = pilot203-reload, PLR BMW/HockenheimNT Shared="0". Backups: pilot202-guard2 (trampoline), pilot202b-wide (cave@461 widened), pilot203-reload.
 - **Next:** gdb break @0x447cc9 on BMW vs stock — print `[ebx+1864]` count, `[ebx+1868]` src, `[ebx+18e8]` dst, allocation bounds; then cap count in helper loop (patch `mov edi,[ebx+1864]` block) or fix count at converter source (.hdc/.cas mismatch). Then prompt DRIVE + cockpit/motion certs.
+
+## 2026-12-07 — helper stack-smash isolation (pilots 203-207)
+
+- **Counts (gdb @0x447cc9, BMW):** helper 0x447c00 this=0x9465a0, count `[ebx+1864]`=11, src `[ebx+1868]`=0x13b589cc, dst `[ebx+18e8]`=0x139fce80, `[ebx+18a8]`=src base. 0x62e7d0 struct (ecx=0x947e04): f00=11, f04=src, f08=4, f0c=0x1378ced4, f20=40, f28/f2c ptrs, f30!=0 (tail-jmp path via 0x62e810->0x4011d1; 0x62e770 never hit).
+- **Canary:** poison at dst+11*0x30 (0xDEADBEEF...) intact after helper return — per-element loop does NOT overflow dst array.
+- **Saved-slot trace (pilot202):** after 0x445950 saved-edi=0x9465a0 (clean); after 0x62e7d0 saved-edi=0x9c9ce6a3, saved-esi=0x3ea21eda (smashed, esp balanced) — **0x62e7d0 overwrites caller saved regs upward on BMW data**.
+- **Pilot203** (reload edi from ecx @0x458085, exact 12 B): past 458085 -> crash 0x585c16 this=0xbf800010.
+- **Pilot204/205/206 NOPs** of 62e7d0/62e930/62eae0/447b80: crash @0x7006b0 (jump into .data, retaddr=0x7006b0) — traced to my own bug: NOPing dual-arg call 0x62eae0 leaked esp by 8 (arg double not cleaned), so helper pops read arg bits (slot0=0x47ae147b etc., esp 12afc20 vs 12afc28).
+- **Pilot207** (NOPs + `add esp,8` fix at 0x447da4, disasm-verified): crash advances to @0x4581b5 `fld [edi+920]` fault 0xd3b7d893 (edi from ecx garbage after 0x447dc0 chain in same caller fn 0x4580xx). Saved slots clean through helper in pilot206 trace; remaining corruption is in caller-side subcalls (0x457aa0/0x447dc0) or heap fields.
+- **State left:** exe=pilot207-espfix, PLR BMW Shared="0". Backups pilot203-reload, 204-no62e7d0, 205-noreg, 206-noreg2, 207-espfix.
+- **Next:** gdb hardware watchpoint on caller saved-edi/esi stack slots (catch exact writing insn in 0x62e7d0 tail path 0x4011d1 / 0x447dc0), or checkpoint trace around 0x457aa0/0x447dc0 in fn 0x4580xx. Then patch writer or cap its index/count from converted data.
