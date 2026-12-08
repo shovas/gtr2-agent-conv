@@ -534,3 +534,10 @@ Patch verified via capstone disassembly:
 - **GDB delivery:** GetCursorPos/NtUserGetCursorPos breakpoints — zero hits in-session (DI-only). Pit-spot assign fn @0x423665 (lookup 0x401240 by name strings, assign 0x403620, result->[ebx+4f90], warn if 0): **never called** during load or on DRIVE clicks (short+long) — DRIVE handler either never reached or does not call it.
 - **Warning sites:** "Warning: No pit-spot assigned" VA 0x66dcd4, refs @0x4236b2 (assign fn above) and @0x42a218 (load-time driver Restart path — the one that fires in trace).
 - **Next:** break @0x42a218 region on load to see assignment condition/fields; locate dinput8 mouse-poll vtable slot in loaded dinput8.so (static PE analysis of the Wine build) and break there during clicks; check whether focus-frame-but-no-activation = disabled DRIVE (pit-spot==0 gate in handler) by forcing spot field non-zero under gdb at handler time.
+
+## 2026-12-07 — DRIVE gate hunt: pit fields patched, still no activation (pilot209)
+
+- **Pit-spot lookup (gdb @0x42a1d0/0x42a1ea):** player (esi=0x93eda0) lookup arg0=0x33 -> assign eax=0 (warn); static driver (esi=0x7006a0) gets real pit ptr. Dynamic force: patched player [esi+0x4f90]=natural pit ptr (per-run) and [esi+0x509c]=0xa0 — DRIVE still inert (focus frame only), telemetry gear0.
+- **Handler breaks during DRIVE clicks (short+long):** pit lookup 0x401240, assign 0x403620, Game::Enter 0x433109 — **zero hits**. Enter key on focused button: inert. LEAVE TRACK + RTNAV clicks: inert (hash identical). Only DRIVE button focus-frame redraws (4857 px in its rect) — hit-test/DI absolute pos works, gizmo activation never reaches handler.
+- **Pages:** load lands GARAGEPAGE (4420 unfocused / 5131 DRIVE-focused, OCR "GARAGE/PROFILES/REPLAY/LEAVE TRACK"); agentshare DRIVE flow starts from MONITOR_SINGLE. RTNAV page-switch clicks inert on garage page.
+- **Next:** find gizmo release dispatch (break UI update loop / TOREALTIME vtable via registration table hash search in .rdata); try NEXT SESSION button (677,338) flow to start session clock; try landing on MONITOR_SINGLE (vary CONTINUE/confirm timing like pilot201 91cf flow) and DRIVE from there.
