@@ -579,3 +579,10 @@ Patch verified via capstone disassembly:
 - **NtUserPeekMessage (verified @0x7b2a1d2c): zero hits** in idle+click windows (entry counter + finish prints). Main thread samples mostly @0x5821xx FPU replay-physics math (95% CPU spin) — monitor state simulates AI cars; Win32 message pump not used in this state.
 - **Buffered input candidate:** _dinput_device_a_GetDeviceData@20 @VA 0x1000cba0 (dinput8.dll symbols present) — break there during saturated clicks next; dump DIDEVICEOBJECTDATA array (dwOfs buttons=12.., dwData, dwTime).
 - **Next:** GDD breakpoint + saturate/click; if buffered data shows button transitions, gate is in gizmo dispatch after poll (break UI update fn found via GDD caller return addr).
+
+## 2026-12-07 — garage input path: PeekMessage never called; keyboard DI poll alive
+
+- **NtUserPeekMessage entry (verified addr): zero hits** idle+clicks (entry counter + finish MSG dumps). Game loop in garage does not call PeekMessageW at all.
+- **DI keyboard poll alive:** _dinput_device_GetDeviceState (wide) + _a_ variant hit every frame, cb=256, this=0x644a29c (A->W tail pair), buf on caller stack — but Tab/Down/Enter keys produce no UI effect (focus frame only from DRIVE clicks).
+- **Mouse device (cb=20) never polled** in garage (filtered run); buffered GetDeviceData (A/W) zero hits; RawInput poll/buffer/dispatch zero; mouse hook zero during saturated clicks (which DO move the virtual cursor/focus frame).
+- **Next:** break user32 PeekMessageW thunk entry (export RVA scan of user32.dll + maps base) to confirm loop bypass; find wndproc via SetWindowLongW/logger earlier in startup (attach at launch); or fix 0x62c060 sub-elem index at converter source and retest DRIVE (pilot201 registered DRIVE from monitor page — data-dependent gate remains plausible).
