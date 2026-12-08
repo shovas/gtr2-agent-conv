@@ -1293,3 +1293,33 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   `[esi+0x428..]` from 62e550 name lookups fl_wheel/fl_spindle/… in .sp list —
   check dummy/zero returns there); (c) converter-side .sp pickup audit vs stock
   (BAR lengths/posbody graphs) for the NaN step source.
+- **Pilot252–254 + spawn-info closed (negative results):**
+  - Stock dispatch also has `[active+0x39fc]=0` (SI capture @0x4f3748, eax=static
+    0x7006a0) — spawn calls 4f9b00/4fe640 are ghost/replay only, NOT the blocker.
+    Forcing `[player+0x39fc]`=calloc dummy aborts cleanly to GRID.
+  - Stock now also hangs in solver on pilot235 (environmental drift; pilot243
+    stock crashes at transition, pilot251 stock = black frame). Patched exes are
+    BMW-specific hacks; stock presenting a frame is no longer reachable here.
+  - Pilot252 (no sanitize) = same black frame as pilot251 → sanitize innocent.
+    Pilot253 (+corner-object double sanitize at solver exit: ptrs
+    [esi+0x428..0x1900], fields +0x10/+0x150/+0x158/+0x160) and pilot254
+    (+post-accumulation sanitize @0x62c552) also black, telemetry NaN (static).
+  - Corner ptrs/doubles identical stock-vs-BMW pattern (ptrs valid, +150 NaN at
+    iteration2 in both; stock final values finite -35.3/+4.5/-499 via later
+    recompute, BMW step NaNs first). Solver internals exhausted.
+  - Session state on pilot251/253/254: main thread cycles physics
+    (43xxxx tire, 62xxxx/63xxxx objects, 446xxx solver, 458xxx inertia);
+    all other threads futex-wait; DXVK show no Present errors; ESC/F1/Home/Up
+    have no effect; `vehicledata.spt` grows slowly (12K→224K over minutes);
+    telemetry = single map "2003 SafetyCar" @0x8340000 (no BMW slot exists —
+    player vehicle physics never binds; forced-active gives finite origin pos
+    (0,0.343,2.183) + rpm 0, unforced gives NaN pos + rpm 1287 idle).
+  - Remaining root candidates: (i) converted BODY GMT pickup/node transforms
+    feeding 62c060 (offline GMT compare started: converted BODY_A parses,
+    3 meshes vs stock CHASSIS_A 11 meshes — node transform dump not yet done);
+    (ii) physics step recomputes NaN per frame from .sp BAR geometry
+    (43xxxx loop) despite solver-exit sanitizers; (iii) camera bound to static
+    template object (NaN) rather than player heap object.
+- **State left:** exe=pilot254-combo6 (sandbox), PLR=BMW p230, VIDEOMODE=1,
+  .cas original. Backups: pilot243/244/247/248/249/250/251/252/253/254 in
+  sandbox dir. No cockpit frame or telemetry motion evidence yet.
