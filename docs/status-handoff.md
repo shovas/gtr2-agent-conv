@@ -1454,3 +1454,13 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   validation?); (b) .eng format compare (converted 2008_BMW_320si.eng vs
   stock M3GTR.eng headers); (c) mega-function entry inputs beyond 0x800
   (dumped: per-corner NaN clusters — solver outputs, both cars transient).
+- **SHOWROOM preview renders fragments (new):** CAR→SHOWROOM tab (canvas
+  481,120 long-press) shows BMW preview: roof panel (A. Priaulx), driver/seat
+  (INTERIOR), taillights — but BODY main meshes + wheels missing. Some
+  converted GMTs render (INTERIOR flags 0x20 same as BODY) — BODY_A/B/C mesh
+  registration/draw is the failure (material template-id path 0x5e53c0 per
+  format-findings Addenda, or LOD/material rejection). .eng formats identical
+  text structure (RPMTorque) — not the abort cause.
+- **Next:** BP at template-id getter 0x5e53c0 during SHOWROOM generation
+  (BMW vs stock returns per material); BODY mesh material/stage combo diff
+  vs stock CHASSIS (WC_TEAM_BODY vs WC_TEAM_BODY1_PL stage sigs).
