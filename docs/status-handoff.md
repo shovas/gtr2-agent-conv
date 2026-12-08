@@ -1602,6 +1602,21 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   stock at `0x44b611` — fill divergence may be in those
   objects' contents (tire/suspension registry) rather than
   indices; map registry to .tyr/.hdc tire data.
+- **Registry dump (pilots 418–420):** `569e60` registry
+  (from `56a030` on global 0xf37010): stock count=6, BMW
+  count=2 (per-car tire compounds from .tyr; BMW
+  `2008_Yokohama_RWD.tyr` vs Ferrari set); entries uniform
+  d38=d228=0.32 stock vs 0.305 BMW (tire radii), w10=0xe vs
+  0xf, w14 flags 0,0,0,1,1,1 stock / 0,1 BMW. Indices are
+  valid both. Wheel-entry ptrs at tmpl+0xb60: note
+  vehicle+0xb60 also receives FLOAT stores in scene loader
+  (`0x589881 fstps (%ebx)`, ebx=ebp+0xb60) — the loop's
+  `[ebx-0x94]` "pointer" for stock (0x1628fb10…) may be a
+  float field reinterpreted, or filled by a computed-address
+  store not yet located; BMW entry remains 0. Next: trace
+  writes to tmpl+0xb60 (vehicle slot0 base known at
+  `0x44b330` entry) via watchpoint armed at `0x4579e1`
+  (442960 call site, template known = [esi+0x24b0] after).
   On pilot259 (solver-exit patch) the same failure is masked:
   session monitor reached, pos NaN, in-session DRIVE inert.
   `.hdc` section/key sets are otherwise identical to stock.
