@@ -1369,6 +1369,13 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   >3 min (spt 408K) where pilot254 crashed ~3 min.
 - **State left:** exe=pilot259-combo11 (dc41bb69), PLR=BMW p230, .cas/.gtr
   originals restored, no game running, dumps/spt cleaned.
+- **Instancing/open traces (pilots 317/318):** loop at 0x616134 runs per
+  stage (converted instances carry record flags 0x20084011; one stock-origin
+  0x84011) but esi objects carry no name strings to correlate BODY.
+  File-exists helper 0x63fb73 never called with .gmt paths during preview
+  generation — GMTs load via MAS reader path, not loose-file checks.
+  BODY_A/B/C load failure point still unlocated (loader entry by filename
+  needs the MAS-reader function, not yet identified).
 - **Material-name rename (negative):** WC_TEAM_BODY→WC_TEAM_BODY1_PL in
   BODY_A/B (with loose textures + stage patches) — preview still fragments
   only. Site10 nulls after loose files: only `Andy Priaulx_body.bmp` remains
