@@ -1210,3 +1210,21 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   stock-identical members of the converted .gtr. Fix candidates: add stock LOD-variant
   mesh lines (files exist in BMW_M3GTR_WHEELS.gtr members already copied) to converted
   .cas wheel instances, or patch 62c060 to normalize +40 first (62dce0 call inlined).
+- **Graft bisect (pilot240):** LOW-only graft → load completes, BADs remain (4).
+  LOW+MED → completes, BADs remain. +HIGH (either _B or _D-only) → BADs gone (0) but
+  load hangs in solver (0x446xxx spins, dark screen, render never presents; CPU ~95%).
+  Full graft hangs identically. Solver-exit patches (pilot237 je→jmp @0x44717a;
+  pilot239 nop jp @0x4470ff; pilot240 nop jp @0x44714e; pilot241 nop jne @0x44713a/
+  @0x447034 from pilot240 base) do not complete load — multiple NaN back-edges in the
+  0x446c80–0x4477xx solver (samples 0x446a14/0x446b15/0x446f0e/0x4474d4 after patches).
+  Graft reverted (.cas restored from `.cas.bak-p240orig`); exe restored to pilot235.
+- **State left:** exe=pilot235-pit1, PLR=BMW (WTCC folder path, Race Session="1"),
+  VIDEOMODE=1, .cas = original converted (2-line SPIN wheel instances).
+- **Next:** (a) dump solver inputs at first *ordered→unordered* transition (break
+  0x446caf with $ah condition was negative at load; break 0x4470fc showed no unordered
+  hits in grafted load either — NaN enters via computed state, so watchpoint the first
+  NaN store into solver locals [esp+0x110..0x158] during grafted load); (b) converter-side:
+  emit LOD-variant wheel instances *and* fix the solver input data they feed (converted
+  body GMT pickup points — compare converted BODY_A GMT node transforms vs stock via
+  gmt_tool node dump); (c) alternative registration fix: patch 62c060 entry to call
+  62dce0 normalization for cnt5 objects before accumulation (exe patch, no .cas change).
