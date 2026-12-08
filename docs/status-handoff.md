@@ -1381,6 +1381,22 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   `.gtr` restored original (ef7c98ca). Stock on pilot260 binds (Ferrari
   telemetry, rpm live) but pos NaN/black — present failure on patched exes
   is general (solver-exit family), BMW binding failure is additional.
+- **Creation/registration traces identical stock-vs-BMW:** VehGraphics::Init
+  called for player with generated `vehgen.scn2` (esi=player, mode=1);
+  generation succeeds (scene references BMW GMTs, no material/bad_alloc
+  errors; serializer counts [edi+0x4c] sane 2–7 at 0x5e7671; registration
+  returns at 0x5e67f0 callers identical pattern). GMT layouts structurally
+  identical (rec[4]→verts, rec[6]→UV block, stride 32, sane bounds/normals)
+  — vertex-layout dispatch not obviously divergent. GRID preview black for
+  BMW vs rendered for stock remains the earliest visible divergence;
+  binding failure is between scene generation and slot binding, or in
+  preview/session rendering of generated meshes (materials/lighting).
+- **State left:** pilot259 installed, PLR=BMW p230, originals restored,
+  cleaned. **Next:** (a) preview-scene diff: capture vehgen.scn for stock
+  vs BMW at menu generation and diff instance/material registration;
+  (b) BP at VehGraphics::Init (0x57cfa0) return-code checks in caller
+  0x547c20 region for BMW vs stock (scene load failure point);
+  (c) long-session crash capture on pilot259.
 - **Next (narrowed):** (a) mega-function entry (~0x43f000 prologue) inputs:
   dump driver-object fields feeding arg temps at first 0x440860 call in
   *stock* vs BMW (same esi=946868 object, offsets beyond 0x800 not yet dumped);
