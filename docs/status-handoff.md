@@ -1251,3 +1251,45 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   body GMT pickup points — compare converted BODY_A GMT node transforms vs stock via
   gmt_tool node dump); (c) alternative registration fix: patch 62c060 entry to call
   62dce0 normalization for cnt5 objects before accumulation (exe patch, no .cas change).
+- **Pilot243 solver-exit (new):** outer-loop exit at `0x4476fe` (`fucomp` step vs L48,
+  exit originally via parity trick `test $0x44; jnp` = equal-only). Patch
+  `test $0x44→$0x40` + `jnp→jne` (2 bytes) exits on C3=1 (equal OR unordered/NaN).
+  BMW load now completes to GRID (was solver-hang; BAD count at 0x44d37e = 0).
+  Stock solver shows identical L48 saturation (0.00125→0.0025→DBL_MAX, locals NaN
+  from iter2) and exits via DBL_MAX equality; BMW step goes NaN (DBL_MAX−DBL_MAX)
+  before equality → infinite loop. Note pilot235 also hangs in solver now even
+  without gdb (sandbox drift since pilot235 era; .sp/.hdc copies ruled out).
+- **Transition crash chain (pilot243→251):** DRIVE → PlayerFile::Restart loop calls
+  getter `0x585c10` (position lookup `0x402c90` by driver pos `[arg+0x3e64]` /
+  ori `[arg+0x4448]`); BMW driver pos/ori are NaN → lookup returns 0 →
+  crash #1 @0x55b6f8 (`cmp [esi+0x48]` esi=0), crash #2 @0x58a474 (CreateOverlays
+  helper, same getter), crash #3 @0x5355db (`ebp=[edi+0x4444]` cached getter result
+  = 0). Fixes layered in pilot249/250/251 (all on pilot235 base):
+  (a) null-guard cave at 0x55b6f8 → loop increment 0x55b8e4;
+  (b) dummy-object return at 0x585c10 exit (0x585d12): if eax==0 return zeroed
+  .data dummy @0x6e9f43 (+0x48=2, +0x130=1) AND store it to `[esi+0x4444]`;
+  (c) branchless sanitizer at solver exit (hooked jne @0x4476fe): zero NaN/Inf
+  (exponent==0xff) floats in corner groups (esi+0x378..0x1290 stride 0x500,
+  +0x23b8/0x23c0/0x21d0) and player driver pos/ori (esi−0x7800+0x3e74/+0x4458).
+  Bug found en route: conditional sanitizer (pilot248/249/250) fell through into
+  int3 pad when zeroing actually triggered (SIGTRAP @0x40fd7d) — branchless
+  mask version (sbb/and) in pilot251 fixes it.
+- **Pilot251 state (best so far):** load → GRID → unforced DRIVE enters session:
+  `vehicledata.spt` grows (44K→224K+), no minidump, main thread inside
+  CreateOverlays helpers. BUT screen stays black (mean 0.0), telemetry =
+  "2003 SafetyCar" (static template, gear0, pos NaN unforced / origin finite
+  forced-active, rpm 1287 unforced / 0 forced). Player spawn-info
+  `[player+0x39fc]` still 0 (only readers 0x450f6d/0x4f3748; written by struct
+  copy in setup) → spawn calls skipped, first frame never presents.
+  Forced-active (gdb `[0x6fe28c]:=0x93eda0` at slot37 0x48e2b0) same black.
+- **State left:** exe=pilot251-combo3 (md5 a3a008f9…), backups pilot243-solverexit
+  (82cd3320), pilot244-nullguard (fa5f35eb), pilot247-dummyret2 (51ad9fba),
+  pilot248-sansolver, pilot249-combo, pilot250-combo2. PLR=BMW p230 (2-level path;
+  engine resolves via scan), VIDEOMODE=1.
+- **Next:** (a) in-session render test: ESC/F1/Home taps + screenshot stats to
+  distinguish render-stuck vs camera-at-origin; (b) find writer of
+  `[player+0x39fc]` struct-copy source (watchpoint in stock run at setup) and
+  why converted template field is 0 (solver corner-object pointers
+  `[esi+0x428..]` from 62e550 name lookups fl_wheel/fl_spindle/… in .sp list —
+  check dummy/zero returns there); (c) converter-side .sp pickup audit vs stock
+  (BAR lengths/posbody graphs) for the NaN step source.
