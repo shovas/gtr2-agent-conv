@@ -1335,3 +1335,22 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   GMT pickup hypothesis weakened; .sp BAR geometry remains suspect.
 - **Sandbox state left:** pilot254 installed, PLR=BMW (p230), no game running,
   dumps/spt cleaned.
+- **Pilot255 + resolution/FPDRIVER tests (negative):** pilot255 adds solver-exit
+  template-double sanitizer (corner fields +0x140/+0x148/+0x160/+0x188/+0x310…
+  from live NaN-offset dump at 0x440860, esi=physics obj 0x946868): still black,
+  SafetyCar NaN. Copying all loose BMW files (.cas/.sp/.tyr/.eng/.aud/.cam)
+  next to the .car in `1/` changed nothing. Uncommenting FPDRIVER (GMT exists
+  in MAS) changed nothing (warning is from SafetyCar template init). Finder at
+  0x54497c (true boundary; 0x544980 was mid-instruction) *does* run for all 159
+  DB entries incl. BMW #146–159 with correct .car paths — .HDC resolution at DB
+  build is not obviously broken; whether the recorded .hdc path is used at load
+  remains open. Physics temps at 0x440860 are NaN in both cars (transient);
+  stock final values finite, BMW's remain NaN through the step.
+- **State left:** exe=pilot255-combo7 (77303068), PLR=BMW p230, .cas restored
+  original converted (2480b626), 1/ copies removed, dumps/spt cleaned.
+- **Next:** (a) dump mega-function (0x440xxx) entry inputs — driver object
+  fields feeding temps ([esi+0x24b0] tire obj +0x300 fields at 0x450f6d);
+  (b) capture long-session crash site (pilot254/255 forced, catchpoint,
+  ~3 min); (c) converter-side .sp BAR/pickup audit vs stock (posbody graph,
+  BAR lengths) — solver inputs from .sp are finite but geometry may be
+  singular (zero-length BARs → 1/0 in solver iteration 2).
