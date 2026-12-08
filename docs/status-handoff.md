@@ -607,3 +607,179 @@ Patch verified via capstone disassembly:
 - **Xwayland+kwin_wayland attempt:** kwin_wayland (offscreen/eglfs) dies silently without logind user session (uid 1022 has none; no seatd; sudo requires password; no sway/weston/cage/labwc installed; kwin_x11 by other user matt is their session). Xvfb :79 restored (1280x1024x24 -nolisten tcp, socket X79 back).
 - **Manual XI2 injection:** XSendEvent core limit is 32 bytes; XI2 device events are ~84 bytes — cannot be sent via core protocol; XIWarpPointer also emits nothing on this server.
 - **Next (needs user/system action or new idea):** install a headless compositor (weston/sway/seatd via dnf — needs sudo) and run Xwayland :79, revalidate Proton launch + XI2 delivery locally, then pilot209 DRIVE flow; or find an sbdt input path that uses core events in-session (none found — PeekMessage/Dispatch/GetCursorPos/DI/RawInput all silent); converter-source fix for 0x62c060 index remains parallel work.
+
+## 2026-12-07 — Full session findings: BMW cockpit blocker chain (pilots 201–209 + input path)
+
+Session objective: get converted BMW 320si 2008 accepted and *driven* in GTR2 client
+(cockpit view + telemetry/motion evidence). Prior state entering session: corrected-clamp
+exe (`.bak-pilot199-clamp-fixed`) reached `Game::Restart/DynMan::Restart/Driver` on monitor
+with no `hdvehicle.cp 3509`, but minidump/SIGSEGV at 0x458085 and no cockpit proof.
+This section consolidates all findings; earlier pilot entries above remain the detailed log.
+
+### 1. Crash-chain root cause (monitor load / DRIVE transition)
+
+- Bad physics elements: inertia-loop (stride 0x248, fn @0x44d350) elements 1–4 load with
+  `+0x10` (Y position) = **−Inf** (mass 10, inertias 0.8/0.35/0.35, config-like ASCII near
+  +0x130; first elem edi=0x13b6136c). No raw ±Inf bytes exist in converted `.gtr`
+  (NaN counts comparable to source = packed-data false positives) — non-finite values are
+  produced at load/runtime. HDC physics values in converted BMW are byte-identical to source.
+- Helper `0x447c00` (vehicle-state snapshot, called from fn @0x4580xx) per-element loop calls
+  `0x62c470` for each of 11 elements (count `[ebx+0x1864]`=11, src `[ebx+0x1868]`,
+  dst `[ebx+0x18e8]`; gdb @0x447cc9). Canary past dst end (0xDEADBEEF…) survives → dst loop
+  does **not** overflow.
+- **Saved-slot trace (gdb):** helper saved-edi slot clean after `0x445950`, smashed after
+  `0x62e7d0` (value 0x9c9ce6a3; saved-esi 0x3ea21eda). Milestone bisect inside `0x62e7d0`:
+  callback `0x635a0c` (via tail 0x4011d1) clean, `0x62e700` clean, per-element `0x62c470`
+  clean for elements 0–1, **smashed during element 2** (ebx offset 0x490), specifically in
+  final call `0x62c060` (@0x62c54d; clean at 0x62c54d-return, smashed at 0x62c552-return).
+- `0x62c060` loop: count `[ecx+0x240]`=5, array `[ecx+0x244]`=0xf90a9a0, stride 0x58.
+  Block1 accumulate @0x62c192 via `tbl[edi]+edi*8` (edi=25..29, heap-valid, clean).
+  Block2 @0x62c257 for edi=25..28 clean. **Iteration 5 (edi=29) never reaches block2 write**:
+  `cmp edi,[esi+0x30]` out-of-range path → `jmp 0x5bdf2e` → `eax=tbl[edi]` → `jmp 0x62c216`
+  shared tail writes double bits (0x9c9ce6a3/0x3ea21eda) over caller saved-edi/esi stack slots.
+  Same tail address 0x62c216 is the stock-car idle/DRIVE crash on the original exe
+  (fault ~0xfaac78) — one latent bug family for both cars; BMW triggers it deterministically
+  at load (elem2 iter5 sub-element +0x30 index field corrupt), stock triggers it on
+  replay-cycle/DRIVE recompute depending on heap layout.
+- Downstream faults by exe variant: 0x458085 `fld [edi+80]` (edi float-garbage after helper
+  pop), 0x585c16 (this=float-bits), 0x7006b0 (jump into .data, retaddr=0x7006b0),
+  0x4581b5 — all the same stack/heap corruption surfacing at successive sites.
+
+### 2. Patch lineage (all disasm-verified before install; backups in sandbox root)
+
+- **Pilot201** (clamp + guard cave @0x44d461, Izz jb→0x44d461): BMW monitor stable in short
+  windows (accidental post-loop guard re-entry exits via loop tail); DRIVE/prompt clicks and
+  stock idle crash @0x44d461 (jb into cave with invalid edi). Flaw: normal Izz>0 flow lands
+  in cave and re-enters loop body (0x44d386/0x44d407) with wrong context.
+- **Pilot202** (trampoline: jb→0x44d461 `jmp 0x44d47f`, guard cave @0x44d466 with
+  `cmp byte [edi+17],0xFF` -Inf-Y check, loop-head jmp cave): still crashes @0x458085 at BMW
+  load — pilot201's accidental extra loop-tail pass was masking downstream corruption.
+- **Pilot202b** (pilot201 layout + widened `mov al,[edi+17]; and al,7F; cmp al,7F` check):
+  healthy load, dialog @+45 s idle @0x44d461 (cave fallthrough on replay-cycle recompute).
+- **Pilot203** (pilot202 + caller reload `mov edi,ecx` before `fld [edi+80]` @0x458085,
+  exact 12-byte semantics-preserving patch): past 0x458085 → crash @0x585c16.
+- **Pilot204–206** (NOP helper subcalls 0x62e7d0/0x62e930/0x62eae0/0x447b80): crash moved to
+  0x7006b0 — traced to *my own* esp leak (NOPing dual-arg call 0x62eae0 without cleaning its
+  8-byte stack arg; helper pops then read arg double bits).
+- **Pilot207** (pilot206 + `add esp,8` at NOPed 0x62eae0 site): crash advances to 0x4581b5.
+- **Pilot208** (force block2 jle path via `jmp 0x62c248` @0x62c205): crashes @0x62c251
+  (`mov (%esi,%eax,4)` tbl[idx] wild read) on element 1 — forcing either branch breaks the other case.
+- **Pilot208b** (force `jmp 0x62c21e` @0x62c208): slot zeroed at elem2 RET 0x62c552, crash
+  back to @0x458085 fault 0xd3b7cff3.
+- **Pilot209** (pilot202 + loop cap: `cmp esi,0x10000` → `cmp esi,5` jae-exit @0x62c198,
+  skipping only iteration 5's block2): **BMW monitor stable ≥65 s idle, no dumps, no dialog;
+  $rFactorShared$ telemetry LIVE** (see §4). Current installed exe backup name
+  `.bak-pilot209-cap4`, md5 b32811fedf5cea1750ad36c50d3a908e.
+
+### 3. Visual certification (resolved)
+
+- I have no vision tool; certification is programmatic (pixel stats vs acceptance references
+  + OCR + file hashes + trace/telemetry/spt signals).
+- Bright-mid screenshots (mean≈44, mid≈108, bot≈7.1, top/bottom thirds pixel-identical to
+  monitor) are the **SimBin crash dialog** — OCR: “Please submit the File
+  'UserData\Log\Minidump\GTR2_…dmp' … to SimBin”.
+- Pure monitor (BMW): hash 91cfb0e0… (dark render) / 4420ee65… (bright GARAGEPAGE render);
+  genuine cockpit refs (`a3_03/a4_05/a5_03_cockpit.png`): mean≈59, mid≈65, bot≈39.
+  No run ever produced cockpit-ref stats. DRIVE button centre canvas (760,550.5),
+  100×121 @ (710,490), `APP_BUTTON_TOREALTIME` — verified via agentshare `menumap.py`
+  parser (stubbed `diag` for Linux; python3.11 required).
+
+### 4. Telemetry / shared memory
+
+- PLR `Shared Memory` was `"0"`; set `"1"` tested (backup `Shovas.PLR.bak-beforeshared`),
+  restored `"0"` — flag does not gate the plugin mapping.
+- On crashing exes the 40960-byte rwxs memfd ($rFactorShared$, 0x8340000) stayed all zeros.
+  On pilot209 (stable load) it publishes: name `BMW 320si E90 2008` @+12, gear/rpm/pos read
+  at docs offsets (gear@240, rpm@244, vel@152, pos@140) — idle gear0/rpm0/posNaN in
+  monitor/garage, finite 0,0,0 in one gdb-timed run. Sandbox plugin struct
+  (`sizeof(rfShared)=21115` from source) does not match the 40960 layout; the live mapping
+  is the ISI-core layout documented in `docs/gtr2-runtime-setup.md`.
+- `vehicledata.spt` (Dec-05 cockpit-entry signal, grows in-session): absent in all runs
+  (stale 110592-byte copy moved aside to `.bak-stale110592`; never recreated → cockpit never entered).
+
+### 5. Dec-05 replication divergence (stock car)
+
+- Original exe (md5 64a778114ac5032fbdab2f31b2ad4e4d = `.bak-20261206-pilot161pre`) + stock
+  Ferrari 360 / Anderstorp + reference-corpus PLR: prompt DRIVE and monitor-idle both crash
+  @0x62c216 (fault ~0xfaac78). Verified identical to reference: exe, PLR (reference copy),
+  AIW/.gdb/.trk/.cam md5, Ferrari .car md5; registry diff vs Dec-05 backup
+  (`user.reg.bak-1796468302`) = only the intended ALSA sound fix; Proton untouched (2026-11-18).
+- Config.ini drift found (OBJDETAIL/SHADERLEVEL/TEXDETAIL/VIDEOMODE/RUNBENCHMARKS/VIDEORAM
+  changed by Dec-06 GTR2Config experiments): restoring detail levels (OBJDETAIL=2 etc.) does
+  not fix 0x62c216; full prebasic config hangs at setup (benchmark). Conclusion: latent
+  heap-layout-sensitive bug in the 0x62c470/0x62c060 family; Dec-05 success depended on
+  heap state no longer reproducible. Pilot209's cap4 also protects this loop for BMW AI cars.
+
+### 6. Input delivery (the remaining blocker)
+
+- **Pre-session menus work** with XTest clicks (navigation to monitor proven many times).
+- **In-session (garage) input is completely dead** by every method tried: nav-tool clicks
+  (short/long-hold/grid/top+client focus), XWarpPointer, XSendEvent, relative-motion
+  saturation+walk-back (cursor focus frame *appears* to respond, but see timed-transition
+  correction below), keyboard Tab/Down/Right/Enter/ESC/P, NEXT SESSION (738,357 centre),
+  RTNAV/GRID tabs, LEAVE TRACK. Zero hits on every delivery breakpoint.
+- **Timed-transition correction:** 4420→5131/8efb screen changes occur with **zero clicks**
+  at ~70–100 s after load (session-phase animation of the DRIVE button rect). Earlier
+  “DRIVE registered (page change)” inferences were wrong; clicks have likely never done
+  anything in-session on any exe tested today. (Pilot201 DRIVE crashes @0x44d461 within
+  ~15 s of clicks remain ambiguous vs idle-timer crashes at the same site.)
+- **Breakpoint sweep (all verified addresses, zero hits in garage state):**
+  user32 GetCursorPos, NtUserGetCursorPos, NtUserPeekMessage (entry counter + finish MSG
+  dumps), user32 PeekMessageW thunk (0x7b327de0), DispatchMessageW/NtUserDispatchMessage
+  (mouse + WM_INPUT filters), DI GetDeviceState wide (0x7b779500) + ANSI (0x7b77cd10;
+  keyboard cb=256 poll *does* fire every frame with these — mouse cb=20 never),
+  buffered GetDeviceData A/W (0x7b77cba0/0x7b779200), _dinput_mouse_hook (0x7b77ea50),
+  process_rawinput_message (unix 0xf7b3a760), NtUserGetRawInputData (win 0x7b2a146c /
+  unix 0xf7b3a470), GetRawInputData/Buffer (user32), pit lookup 0x401240, assign 0x403620,
+  Game::Enter 0x433109, session dispatcher call 0x4727b3, gizmo setters 0x41806d/0x471fe0.
+- **DI keyboard poll is alive** (cb=256 every frame, A→W tail pair, this=0x644a29c) yet
+  Tab/Down/Enter keys produce no UI effect. Main thread samples in FPU replay-physics
+  math @0x5821xx (95% CPU spin; monitor simulates AI cars).
+- **Xvfb XI2 limitation (locally reproduced, no game):** libXi XISelectEvents(root, raw-mask)
+  succeeds but XTestFakeRelativeMotionEvent/Button and XIWarpPointer produce **zero** XI2
+  events (XPending=0); core MotionNotify/ButtonPress/Release generate normally (xev,
+  synthetic NO). Xvfb 1.20.11 virtual XTEST pointer does not emit XI2 raw events to selectors.
+  Wine DI raw-input thread therefore receives nothing; menus work via core messages only.
+- **Xwayland route blocked:** /bin/Xwayland exists but no compositor (weston/sway/cage/labwc
+  absent, mutter absent); kwin_wayland (offscreen/eglfs) dies silently without logind user
+  session (uid 1022 has none, no seatd, sudo requires password). Manual XI2 injection via
+  XSendEvent impossible (32-byte core limit vs ~84-byte XI2 events). Xvfb :79 restored.
+
+### 7. Pit-spot investigation (gate ruled in/out)
+
+- Load-time assignment (driver Restart @0x42a1xx): lookup 0x401240 by team-id
+  (`[eax+0x581c]`; BMW player id 0x33) → assign 0x403620 → eax stored `[esi+0x4f90]`;
+  0 ⇒ “Warning: No pit-spot assigned” (string VA 0x66dcd4, refs @0x4236b2/@0x42a218).
+  Player lookup **fails** (eax=0) at Anderstorp (summary-default track despite PLR
+  HockenheimNT); static driver gets real pit ptr. Dynamic gdb force (player
+  `[+0x4f90]`=natural ptr per-run + `[+0x509c]`=0xa0): DRIVE still inert → spot field
+  is not the (only) gate. Warning also fires for stock (Dec-05 accepted despite it).
+
+### 8. Current sandbox state (resume point)
+
+- Exe: **pilot209-cap4** (md5 b32811fedf5cea1750ad36c50d3a908e) installed as GTR2.exe.
+  Backups: pilot199-clamp-fixed, pilot201-current/-skipinf/-fixed, pilot202-guard2,
+  pilot202b-wide, pilot203-reload, pilot204-no62e7d0, pilot205-noreg, pilot206-noreg2,
+  pilot207-espfix, pilot208-jmp248, pilot208b-jmp21e, pilot209-cap4, original pilot161pre.
+- PLR: BMW 320si 2008 / HockenheimNT, Shared Memory="0" (backup `.bak-bmw-shared0-p209`);
+  stock PLR backups intact (`.bak-1796469172`, `.bak-dec6stock`).
+- Config.ini: `.bak-current-dec7` values (OBJDETAIL=0 etc. — the config pilot209 stability
+  was proven under); detail-restored variant tested and reverted.
+- Prefix user.reg: sound fix (ALSAOutputDevices=null) + `MouseWarpOverride="absolute"`
+  added (backup `user.reg.bak-prewarp`; no measured effect).
+- Xvfb :79 restored (1280x1024x24, -nolisten tcp). Game not running at session end.
+- Repo: local commits only this session (see git log; no push performed).
+
+### 9. Priority next steps
+
+1. **Working XI2-capable display:** install a headless compositor (weston/sway/seatd —
+   needs sudo/user action) → Xwayland :79 → revalidate XI2 delivery locally (libXi select +
+   XTest pending-events test), then Proton launch pilot209, garage nav, saturated DRIVE
+   click, certs (cockpit stats vs refs, spt growth, 3-sample telemetry delta in throttle).
+2. **Converter-source fix (parallel):** map elem2 sub-element +0x30 index field (iter5,
+   stride 0x58 array @[ecx+0x244] in 0x62c060) to its .cas/.hdc source in converted BMW;
+   correct the index/count at source, reconvert, retest on pilot199-clamp (no cap4) —
+   removes need for cap4/guard workarounds if DRIVE can be activated by any path.
+3. **Input-path identification:** break user32 PeekMessageW thunk at launch (attach early)
+   to locate wndproc via SetWindowLongW; or watch DI mouse device struct fields (find via
+   DirectInput8Create break + heap vtable scan) during saturated clicks on a working XI2 server.
