@@ -1187,6 +1187,18 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   DB-build noise for all cars; no late warnings). Post-transition stall is in spawn
   physics (584c70 fields sane: 0.00035 / 280.0), main thread running physics+491-loop,
   render never presents.
+- **Finder detail (pilot242):** 62c060-entry hook zeroing sub-element +0x40/+0x48/+0x50
+  (pilot242, chained int3 caves) does *not* fix wheel Y (still −inf at 44d loop) —
+  +0x40 garbage is not the Y source; Y is NaN already at 62c060 entry (PRE dump),
+  written by registration transform copy (1/0 normalization on zero-length vectors
+  from missing setup-time .HDC radii). Setup finder (0x544980, ext table at
+  0x69d5e4) tries dir-of-[esi] then a second buffer (esp+0x62c, only use-site found);
+  folder restructure + car-dir .hdc copy changed nothing (159 warnings are startup
+  DB-build noise, all cars). Graft bisect: LOW-only and LOW+MED complete load with
+  BADs remaining; +HIGH (either _B or _D) eliminates BADs but hangs load in solver
+  (0x446xxx spins, NaN convergence loops at 0x4470ff/0x44714e/0x447034 back-edges;
+  patches pilot237–241 nopping individual edges insufficient — multiple loops).
+  Graft reverted; exe restored to pilot235.
 - **Solver loop (pilot240):** setup FPU function 0x446c80–0x4472xx iterates 4 corner
   objects (stride 0x500) in an outer convergence loop (0x4470ae↔0x4470ff, `jp` on
   unordered fcom) — with NaN inputs it never exits (samples at 0x4470fa/0x447133/
