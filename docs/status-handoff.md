@@ -1176,3 +1176,14 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   [phys+0x39fc] reader at 0x450f6d (tire object floats +0x300..) — TireBrand=
   2008_Yokohama_RWD present in .car/.hdc and .tyr file exists, but manager warns
   `Non-existent tire brand ""` at startup for other cars.
+- **Wheel-object identification (pilot239):** bad-Y objects are the 4 cnt5 objects
+  (arr244[1..4], edi stride 0x248) = wheel assemblies (stock GMTs BMW_M3GTR_WHEEL_*,
+  identical files); their +0x18 sub-vectors are sane, +0x40 pre-init garbage/zero.
+  .cas has no instance matrices (placement from GMT nodes + .hdc) and carries stale
+  source-game SearchPaths (`WTCC_2007\BMW 320si Teams\`, `drivers\WTCC_2008\`).
+  Setup .HDC finder (0x544980, extension table .AUD/.CAS/.HED/.HDC) tries dir-of-.car
+  then a second buffer; folder restructure to Teams/WTCC/BMW 320si 2008/ (3-level,
+  PLR updated) + .hdc copy in car dir changed nothing (159 startup warnings are benign
+  DB-build noise for all cars; no late warnings). Post-transition stall is in spawn
+  physics (584c70 fields sane: 0.00035 / 280.0), main thread running physics+491-loop,
+  render never presents.
