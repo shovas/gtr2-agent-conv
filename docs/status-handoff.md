@@ -1134,6 +1134,11 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   object from the start (no latch, no forcing); (b) if spawn still stalls at spt header,
   trace 0x591b20 arg2=1 activation path (0x584c70 from 0x58bfb0) entry/exit + `[obj+0x39fc]`
   writer via watchpoint armed before first DRIVE press (fresh run).
+- **62c060 index comparison (pilot238):** stock INNER sequence (edi 20..39, esi30=edi+1,
+  same object-group pattern cnt20+cnt5×4) is *identical* to converted BMW — the +0x30
+  indices are global instance indices, not the defect. Remaining root is the −inf physics
+  elements in the 44d inertia loop (converted GMT instance transforms), to be dumped at
+  0x44d350 loop head (edi, [edi+0x10..0x18], mass +0xb0, name-ish +0x130) stock-vs-BMW.
 - **Stuck-state analysis (pilot238):** 584c70 computed fields are sane (0.00035, 280.0);
   thread PCs scatter across physics (0x43d5xx/0x43ce8d), manager loop 0x601150
   (count=491 both monitor and stuck — all-cars broadphase, normal), 0x62b072, 0x633831;
