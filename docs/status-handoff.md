@@ -1393,6 +1393,18 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   entry inputs beyond 0x800 (dumped: NaN clusters above — map to .sp BAR
   geometry lengths, audit zero-length BARs offline); (c) long-session crash
   capture on pilot259.
+- **Creation trace (pilot292/293):** VehGraphics::Init called from 0x547c5a
+  with generated scene `vehgen.scn2` for player (esi=0x93eda0, mode=1) —
+  generation succeeds (scene references BMW GMTs, SEARCHPATHs incl.
+  `BMW 320SI 2008\1\..\`), no material/bad_alloc errors in trace, serializer
+  count field [edi+0x4c] never >0x100000 at 0x5e7671 during load. GRID preview
+  still black → scene meshes degenerate/invisible in-session (vertex-layout
+  dispatch by GMT flags 0x20 vs stock 0x04000000 tested: MAS update verified
+  applied, still black — flags alone insufficient; converter vertex layout
+  vs engine expectation is the open format question, cf. Addenda in
+  format-findings on serializer count/layout dispatch for rim GMTs).
+- **State left:** exe=pilot259 (dc41bb69), .gtr restored original (ef7c98ca),
+  PLR=BMW p230, no game running, dumps/spt cleaned.
 - **.sp BAR audit (negative):** all 20 BAR lengths sane in both files
   (BMW min 0.262 m, stock min 0.207 m; no zero/tiny links) — singularity, if
   any, is angular (arm configuration), not length. Angular audit also
