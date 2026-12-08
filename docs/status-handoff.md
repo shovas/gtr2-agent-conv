@@ -993,3 +993,35 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   why DRIVE id never matches 0x361 in our flows.
 - **Sandbox restored:** exe=pilot209-cap4, PLR=BMW (`.bak-p230-bmw` lineage), VIDEOMODE=1;
   BMW .car class edit retained in sandbox only (backup `.bak-p231`).
+
+## 2026-12-08 — pilot232: state-2 dispatch traced; spawn-info field NULL
+
+- **Dispatch chain (fresh run, gdb):** DRIVE release → REL (0x4d2190) gates 1–3 pass →
+  slot37 (0x48e2b0) sets `[0x6ea3c0]=2`, notifies parent (beeps), returns −1 → manager
+  (0x4e6b0b) skips ACTION → next frame state machine (0x4c0f60) sees state 2 → calls
+  dispatch 0x4f35a0 → tail calls 0x432900 (Game), 0x591b20 (spawn-ish, reached ✓),
+  0x438c70, 0x547120, then `esi=[[0x6fe28c]+0x39fc]`; NULL → skips 0x4f9b00/0x4fe640 spawn
+  calls → calls 0x58bfb0([obj]+0x10). No visible transition, trace unchanged.
+- **[0x6fe28c] active object = static driver (0x7006a0)** in all our flows (player ≈0x93eda0
+  not selected); forcing [0x6fe28c]=player (and player +0x4f90/+0x39fc := static pit ptr)
+  still no transition — but that test ran on a *latched* manager (post-abort presses produce
+  no REL entries; first-press-per-run discipline required). Retest forced-active-object on a
+  fresh run is still open.
+- **`obj+0x39fc` readers:** only 0x4f3748 (dispatch) and 0x450f6d (`ecx=[esi+0x24b0]`,
+  then floats at +0x300/+0x304/+0x30c — physics sub-object). NULL for player, static, and
+  (by scan) all drivers pre-transition — likely a physics-model pointer whose creation
+  fails/skips for the converted car (same root family as arr244 −inf elements: elem2
+  sub-element index +0x30=29, stride-0x58 array). No direct writers found (struct-copy
+  initialization during vehicle setup).
+- **Manager latch:** after one DRIVE abort, later presses (even LEAVE, 15 s holds) produce
+  no REL entries until restart. Earlier "inert" results on reused runs are unreliable;
+  single-press-per-fresh-run is the only valid protocol (also explains some 0.5 s-click
+  "misses": gizmo poll interval at monitor is ~0.5–2 s under physics load).
+- **State left:** exe=pilot209-cap4, PLR=BMW Race Session="1", VIDEOMODE=1, BMW .car class
+  edit retained in sandbox (backup `.bak-p231`).
+- **Next:** (a) fresh-run forced-active-object test ([0x6fe28c]:=player *before first* DRIVE
+  press, with dispatch breakpoints 0x4f35a0/0x4f3717/0x58bfb0); (b) trace writer of
+  `obj+0x39fc` during vehicle setup (watchpoint from process start on player obj
+  0x93eda0+0x39fc — allocation address deterministic per flow) stock-vs-converted;
+  (c) converter-source fix for elem2 +0x30 index (the original Phase-2 blocker) — likely
+  unblocks both physics sub-object creation and DRIVE spawn together.
