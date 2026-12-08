@@ -1395,4 +1395,22 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   capture on pilot259.
 - **.sp BAR audit (negative):** all 20 BAR lengths sane in both files
   (BMW min 0.262 m, stock min 0.207 m; no zero/tiny links) — singularity, if
-  any, is angular (arm configuration), not length.
+  any, is angular (arm configuration), not length. Angular audit also
+  negative: min sin(angle) BMW 0.078 vs stock 0.057 (BMW *less* singular).
+- **Solver-exit outputs identical stock-vs-BMW (pilot243, BP @0x4477be):**
+  fields [esi+0x728/0xc28/0x23b8/0x21d0] are 0-or-NaN at exit in *both* cars;
+  corner inputs finite in both. Yet stock binds (Ferrari telemetry + live rpm
+  on pilot260) and BMW retains SafetyCar template (no BMW slot, rpm 0 forced).
+  Divergence is downstream of solver: vehicle creation/binding (VehGraphics
+  only ever inits SafetyCar; no BMW graphics init at load). Pilot261
+  (init-only) still hangs solver on stock; pilot262 (init+exit) crashes stock
+  transition like pilot243. Conditional block at 0x446df3 *does* run (cl=1,
+  0x446c17) — locals written there are computed values (0/tiny/NaN by car).
+- **State left:** exe=pilot259-combo11 (dc41bb69), PLR=BMW p230, originals
+  restored, no game running, dumps/spt cleaned.
+- **Next:** (a) vehicle-creation abort point: trace creation return codes
+  after driver creation (Game::Init/DynMan::Restart region) for BMW vs stock
+  — find the check that rejects BMW (engine .eng parse? physics body
+  validation?); (b) .eng format compare (converted 2008_BMW_320si.eng vs
+  stock M3GTR.eng headers); (c) mega-function entry inputs beyond 0x800
+  (dumped: per-corner NaN clusters — solver outputs, both cars transient).
