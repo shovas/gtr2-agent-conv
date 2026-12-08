@@ -1393,3 +1393,6 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   entry inputs beyond 0x800 (dumped: NaN clusters above — map to .sp BAR
   geometry lengths, audit zero-length BARs offline); (c) long-session crash
   capture on pilot259.
+- **.sp BAR audit (negative):** all 20 BAR lengths sane in both files
+  (BMW min 0.262 m, stock min 0.207 m; no zero/tiny links) — singularity, if
+  any, is angular (arm configuration), not length.
