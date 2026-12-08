@@ -1571,6 +1571,21 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   Next: identify table entry→key mapping (595fe0 record
   append path: which key writes entry0/entry1 first dwords),
   diff those .hdc values BMW vs stock.
+- **Entry layout check (pilot415):** entries are NOT .hdc
+  key-records: entry+0xc holds code/self pointers (entry0:
+  self+0x24 inline; entry1: .text addresses 0x64b0c88 BMW /
+  0x6544f88 stock, both point at empty/non-string bytes),
+  +0x10.. heap garbage identical between cars (deterministic
+  allocator). First dwords (0/1) are small ints fed as
+  `569e60` getter indices at `0x44b61c`/`0x44b62e`. The
+  edi+0xbc4 region is likely a method/index table inside the
+  595110 template struct initialized by ctor loops at
+  `0x4342xx`, not parse output — entry0/1 indices may index
+  .sp body array (count=11 both cars) or curve tables.
+  Next: trace 569e60(idx) semantics (what object/index 0 vs 1
+  selects) and where index values for entries 0/1 are set
+  (ctor default vs parse overwrite) via watchpoint armed at
+  595110 entry on the *player* struct (not SafetyCar).
   On pilot259 (solver-exit patch) the same failure is masked:
   session monitor reached, pos NaN, in-session DRIVE inert.
   `.hdc` section/key sets are otherwise identical to stock.
