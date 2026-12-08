@@ -1025,3 +1025,30 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   0x93eda0+0x39fc — allocation address deterministic per flow) stock-vs-converted;
   (c) converter-source fix for elem2 +0x30 index (the original Phase-2 blocker) — likely
   unblocks both physics sub-object creation and DRIVE spawn together.
+
+## 2026-12-08 — pilot232b: forced active-object enters session (spt grows), spawn stuck on safetycar
+
+- **Fresh run, `[0x6fe28c]:=0x93eda0` (player) before first DRIVE press + 15 s hold:**
+  REL→DISP 0x4f35a0→0x432900→spawn-call 0x591b20 all fire; screen goes black (transition);
+  **`vehicledata.spt` created and grows** (16 KB → 336 KB over ~90 s) — session/physics
+  recording is live. This is the first in-session (non-monitor) state reached with the
+  converted BMW PLR.
+- **Stuck thereafter:** render stays black (mean 0), CPU ~98% spinning at 0x6013xx
+  (list loop stride 0x14 over `[esi+0x170]`), telemetry ($rFactorShared$ @0x8340000) reads
+  name=`2003 SafetyCar`, gear0/rpm0, pos fixed (0, 0.34, 2.18), vel 0; Escape/Home/F1/W/Up
+  inert. Player vehicle physics init evidently fails/falls back to safetycar session —
+  same converted-car physics family (arr244 elem2 +0x30 index → −inf elements).
+- **Forcing after an abort does nothing** (manager latch: post-abort presses produce no REL
+  entries at all, even 15 s holds) — first-press-per-run protocol is strict.
+- **NEXTSESSION first** (15 s hold): focus frame only, `[0x6fe28c]` stays static driver,
+  `[0x6ea3c0]` stays 0 — it neither sets active object nor ungates DRIVE.
+- **State left:** sandbox pilot209 + BMW PLR (Race Session="1"), VIDEOMODE=1, BMW .car
+  class edit retained (sandbox only). `vehicledata.spt` from the forced run left in place
+  (evidence; delete to reset session signal).
+- **Next:** (a) watchpoint player `+0x39fc` writer stock-vs-converted (process-start attach,
+  python watchpoint on 0x93eda0+0x39fc — address deterministic per standard flow);
+  (b) converter-source elem2 +0x30 fix (map field to .cas/.hdc source in converted BMW vs
+  stock Ferrari) — expected to unblock physics sub-object creation, spawn, and DRIVE
+  registration together; (c) until then, forced-active-object + DRIVE is a reproducible
+  (if stuck) session-entry recipe for further spawn debugging (break at 0x601380 loop
+  entry, inspect `[esi+0x170]` list/count).
