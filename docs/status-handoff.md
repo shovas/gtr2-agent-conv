@@ -1689,6 +1689,27 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   source GTL wheel GMT texture names + MAS contents,
   fix converter texture rename (embedded-NUL bug +
   missing 00001 wheel DDS), rebuild sandbox MAS GMTs.
+- **Source wheel data check (pilot440):** Race07 source at
+  `Race07Complete/GameData/Teams/BMW 320si 2008/`: `.cas`
+  is encrypted/binary (1544 B, not text); car 00001 subdir
+  has NO wheel DDS (only BODY/PLATE/WINDOWS) — same gap as
+  sandbox MAS (wheel DDS only for 00016/17/60). Shared
+  wheel GMTs/DDS live loose in `WTCC_2007/BMW 320si Teams/`
+  (via .cas SearchPath `<VEHDIR>WTCC_2007\...`, absent in
+  sandbox GTR2 install): loose `BMW_320si_WHEEL_RF_A.gmt`
+  is 5208 B non-ISI-crypt format (not skip=4 decryptable).
+  Sandbox MAS wheel GMTs (STYLE1) presumably came from
+  converter corpus resolution renaming those loose files.
+  Embedded-NUL texture name (`STYLE1\0`+`2.DDS`) may be
+  faithful to source GMT encoding (name stored as base +
+  separate extension field?) rather than converter damage —
+  GTR2 material loader reading it as truncated name is the
+  failure. Next: inspect source wheel GMT material record
+  layout (old-layout parse via gmt_semantic) to see intended
+  texture string; fix sandbox GMT texture bytes to
+  `BMW_320si_WHEEL_STYLE12.DDS` (or valid MAS member) and
+  add a wheel DDS for 00001 (copy 00016 STYLE100 DDS as
+  00001_..._STYLE12.DDS?) then retest pristine DRIVE.
 - **44b330 branch-field trace (pilots 404–406):** at `0x44b611`
   (.hdc-struct edi=[ebp+8]): BMW edi_bc4=0, edi_c04=0, edi_144=0
   vs stock 1/1/2 (ints; bc4/c04 stored together at `0x4352d0`
