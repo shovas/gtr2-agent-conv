@@ -1586,6 +1586,22 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   selects) and where index values for entries 0/1 are set
   (ctor default vs parse overwrite) via watchpoint armed at
   595110 entry on the *player* struct (not SafetyCar).
+- **569e60 semantics + watchpoint negative (pilots 416–417):**
+  `569e60` is a bounds-checked registry getter
+  (`idx<0 || idx>=[this+0x10]` → log+0, else
+  `[this+0x14]+idx*0x7d8`; object from `56a030` on global
+  `0xf37010`) — idx 0 is valid for BMW, so getter failure is
+  not the fill cause. Hardware watchpoints on bc4/c04/+144
+  armed at `595110` ctor entry fire only on allocator/memcpy
+  traffic (ntdll pcs 0x64xxxx/0x7bfxxxxx, values cycle through
+  heap pointers) — the struct is heap-copied during build, so
+  watchpoints cannot attribute semantic writes. bc4/c04=0 for
+  BMW is already set by the time `44b330` reads them; stock=1.
+  Next: dump the `569e60` registry entries 0/1 fields
+  (+0x38/+0x228 doubles used at `0x44b649`/`0x44b682`) BMW vs
+  stock at `0x44b611` — fill divergence may be in those
+  objects' contents (tire/suspension registry) rather than
+  indices; map registry to .tyr/.hdc tire data.
   On pilot259 (solver-exit patch) the same failure is masked:
   session monitor reached, pos NaN, in-session DRIVE inert.
   `.hdc` section/key sets are otherwise identical to stock.
