@@ -1183,6 +1183,10 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   cnt5 obj+0x10 armed at 62e700 entry via CLI watch created in breakpoint commands
   failed on gdb instability; use two-phase: break 62e700 conditional cnt==5 to learn
   object addr, then watchpoint on next run with identical attach protocol).
+  Phase-1 result: 0x62e700 is the struct-level registration entry (ecx=0x947e04 struct,
+  5392 calls during load), not per-object — per-object init is inside its loops
+  (0x62da10 stride-0x38 temp copy at 0x62e735, 0x62dce0 stride-0x50 at 0x62e755);
+  break 0x62da10 entry/ret next to catch the +0x10 Y copy source temp field.
 - **Wheel-object identification (pilot239):** bad-Y objects are the 4 cnt5 objects
   (arr244[1..4], edi stride 0x248) = wheel assemblies (stock GMTs BMW_M3GTR_WHEEL_*,
   identical files); their +0x18 sub-vectors are sane, +0x40 pre-init garbage/zero.
