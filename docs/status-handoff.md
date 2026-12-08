@@ -903,3 +903,38 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   vtable via TypeDescriptor 0x6e7108 → COL) during long-press DRIVE vs LEAVE TRACK to find the
   gate condition; (c) summary CAR/CIRCUIT tab selection + confirm tick (660,300) before CONTINUE
   (Dec-05 flow) — session-state completeness may be the gate.
+
+## 2026-12-08 — DRIVE gate pinpointed to ToRealtimeButton OnRelease slot37 (pilots 228–229)
+
+- **Vtable located:** `Options_ToRealtimeButton@sbdt@@` RTTI (TD 0x6e7108 → COL 0x6c3854 →
+  vtable 0x686d7c). Monitor DRIVE gizmo verified same vtable at runtime (REL break:
+  ecx vtbl=0x686d7c). Slot34 = OnRelease (0x4d2190), slot33 = OnPress (0x4d2150),
+  slot5 = HitTest (0x4d4170), slot37 = 0x48e2b0 (sets global [0x6ea3c0]=2, notifies parent
+  list at parent+0x154 via 0x4e30f0 — children found are beepSoundMiles objects only —
+  then returns −1 **unconditionally**).
+- **Gate trace (fresh run, DRIVE hold-press 15 s, gdb):** REL enter → GATE1 (parent-enabled
+  0x4d1e20) al=1 pass → GATE2 (0x4d2140 capture check) eax=1 pass → GATE3 HitTest eax=1 pass →
+  NOTIFY 0x4e30f0 runs → GATE4 slot37 eax=−1 → abort return −1; ACTION (0x4d1ce0, walks
+  gizmo+0xfc action list) **never called**; gizmo+0xfc = NULL (TOREALTIME has no `.mnu`
+  Actions block — app-button registration missing on GARAGEPAGE). Control LEAVE TRACK
+  (GENERIC_BUTTON_NORMAL, same REL base): GATE4 eax=**0** → ACTION called → page change ✓.
+- **Pilot228** (209 + slot37 `or eax,-1`→`xor eax,eax` @0x48e2c6): release now reaches ACTION
+  but dispatch no-ops (empty list) — still no transition. Gate is registration, not the abort.
+- **Manager latch:** after DRIVE abort, subsequent LEAVE/DRIVE presses produce no REL entries
+  (even 15 s holds) until restart — first-interaction-per-run discipline required for tests.
+- **Stock-original control blocked:** original exe + stock PLR loads with SEH fault @0x4581a2 →
+  SimBin crash dialog (modal; Enter doesn't dismiss, OK click exits game code 05) — gizmo poll
+  blocked, transition capture impossible on that path today.
+- **Summary-tab path:** CAR/CIRCUIT tab clicks + confirm tick (660,300) land a dark night
+  session page (2028…, gizmo poll frozen, LEAVE inert) — PLR start-time persisted; restore
+  PLR from `Shovas.PLR.bak-p227-prerace0` for bright page. TIMING-page appearance in grid800
+  was likely a timed session-phase change, not click-driven (not reproducible).
+- **State left:** exe=pilot209-cap4, PLR=BMW (restored), Config VIDEOMODE=1. Backups:
+  pilot228-slot37, PLR .bak-p229-bmw.
+- **Next:** (a) find app-button registration: who populates gizmo+0xfc / parent+0x154 handler
+  list for TOREALTIME (break at gizmo ctor 0x4ce31a from process start — pages pre-built at
+  startup, attach before UI init — and trace .mnu parse → factory → registration condition);
+  (b) alternatively force transition by calling the realtime-enter path directly (identify via
+  ACTION dispatch by gizmo id [obj+0x111] in 0x4d1ce0/0x4e9530 jump table types 1–7);
+  (c) check Dec-05 acceptance refs for which page DRIVE worked from (GARAGEPAGE vs
+  MONITOR_SINGLE) and reproduce that page entry (RTNAV tab long-press scan, 15 s holds).
