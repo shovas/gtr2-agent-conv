@@ -1464,6 +1464,21 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
 - **Next:** BP at template-id getter 0x5e53c0 during SHOWROOM generation
   (BMW vs stock returns per material); BODY mesh material/stage combo diff
   vs stock CHASSIS (WC_TEAM_BODY vs WC_TEAM_BODY1_PL stage sigs).
+- **Texture registration (partial fix, pilot309-312):** site10 template
+  lookups resolve by *loose file path* `...\<car dir>\<texname>` (edx shows
+  full path; normalization is uppercase-only at 0x63db7c). Converted lookup
+  names (`Andy Priaulx_body.bmp`, `00001_BMW_320si_body.bmp`,
+  `DRIVER_BODY.TGA`) don't match MAS members (`*_D.DDS`). Placing loose
+  copies in `1/` + team root fixed DRIVER_BODY.TGA (driver now textured in
+  preview) and 00001_..._body.bmp; `Andy Priaulx_body.bmp` (space in name)
+  still nulls. BODY shell still missing in preview even with loose textures
+  + stock stage combo patched (mat0 L0CMAPT0(3,1)/L1DIFFUSET0(4,3)/
+  L2CMAPSPECMAPADDGRAYSCALEREFLECTT0) — registration beyond texture names
+  (combo signature incl. texture names) still misses. Converter fix:
+  preserve source texture filenames (don't rename to _D.DDS) and emit stock
+  GTR2 stage combos for BODY materials.
+- **State left:** exe=pilot259, .gtr = originals + stage patches (0c94cfcc),
+  loose tex copies in 1/ + root kept, PLR=BMW p230, cleaned.
 - **Template-id entry trace (pilot303):** 0x5e53c0 args are ints/structs (not
   material-name strings); return-site BPs (0x5dd313…/0x5e6504) with eax
   discrimination still needed during SHOWROOM generation. Serializer counts
