@@ -1524,6 +1524,18 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   On pilot259 (solver-exit patch) the same failure is masked:
   session monitor reached, pos NaN, in-session DRIVE inert.
   `.hdc` section/key sets are otherwise identical to stock.
+- **44b330 branch-field trace (pilots 404–406):** at `0x44b611`
+  (.hdc-struct edi=[ebp+8]): BMW edi_bc4=0, edi_c04=0, edi_144=0
+  vs stock 1/1/2 (ints; bc4/c04 stored together at `0x4352d0`
+  gated by flag bl, eax=0 path). arg2 fields: b602=1 both,
+  d608=0 both, **d610: BMW 1.58 vs stock 0** (arg2+0x610 double;
+  writer near `0x597a23` lea in .eng/.hdc parse region).
+  Getters 56a030/569e60 return identical objects both cars, so
+  fill divergence is downstream of these branch fields.
+  Next: map edi+0xbc4/+0xc04/+0x144 and arg2+0x610 to .hdc keys
+  (595fe0 key→offset table is large; locate via stores at
+  `0x4352d0` bl-gate caller and `0x597a23` lea context), compare
+  converted .hdc values for those keys vs stock.
 - **Material-name rename (negative):** WC_TEAM_BODY→WC_TEAM_BODY1_PL in
   BODY_A/B (with loose textures + stage patches) — preview still fragments
   only. Site10 nulls after loose files: only `Andy Priaulx_body.bmp` remains
