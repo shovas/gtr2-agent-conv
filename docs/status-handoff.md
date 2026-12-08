@@ -1051,7 +1051,10 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   stock Ferrari) — expected to unblock physics sub-object creation, spawn, and DRIVE
   registration together; (c) until then, forced-active-object + DRIVE is a reproducible
   (if stuck) session-entry recipe for further spawn debugging (break at 0x601380 loop
-  entry, inspect `[esi+0x170]` list/count).
+  entry, inspect `[esi+0x170]` list/count). Baseline check: at monitor (pre-transition)
+  the same 0x601380 loop runs with count=491 — normal per-frame work, not spawn-specific;
+  the black render after forced transition is a render/fence block elsewhere (thread-PC
+  sampling at monitor shows most threads in futex waits, one in TvOverlayMan).
 
 ## 2026-12-08 — pilot233/234: pit-index clamp works; spawn still stuck after forced entry
 
