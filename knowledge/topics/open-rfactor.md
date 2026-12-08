@@ -1,6 +1,6 @@
 # Open-rFactor (rF1 clean-room recreation) — reference
 
-Source corpus: `/home/agentshare/isimotor/Open-rFactor` (read-only;
+Source corpus: `~/isimotor/Open-rFactor` (read-only;
 v0.8.0, HEAD `152bfc8`, GPL-3.0-or-later + NOTICE §7). Full review:
 [`docs/open-rfactor-review.md`](../../docs/open-rfactor-review.md).
 

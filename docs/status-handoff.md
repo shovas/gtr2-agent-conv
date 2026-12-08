@@ -1035,7 +1035,7 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   converted BMW PLR.
 - **Stuck thereafter:** render stays black (mean 0), CPU ~98% spinning at 0x6013xx
   (list loop stride 0x14 over `[esi+0x170]`), telemetry ($rFactorShared$ @0x8340000) reads
-  name=`2003 SafetyCar`, gear0/rpm0, pos fixed (0, 0.34, 2.18), vel 0; Escape/Home/F1/W/Up
+  name=`2003 SafetyCar`, gear0/rpm0, pos fixed (0, 0.34, 2.18), vel 0; Escape, Home, F1, W, Up
   inert. Player vehicle physics init evidently fails/falls back to safetycar session —
   same converted-car physics family (arr244 elem2 +0x30 index → −inf elements).
 - **Forcing after an abort does nothing** (manager latch: post-abort presses produce no REL
@@ -1309,7 +1309,7 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
     recompute, BMW step NaNs first). Solver internals exhausted.
   - Session state on pilot251/253/254: main thread cycles physics
     (43xxxx tire, 62xxxx/63xxxx objects, 446xxx solver, 458xxx inertia);
-    all other threads futex-wait; DXVK show no Present errors; ESC/F1/Home/Up
+    all other threads futex-wait; DXVK show no Present errors; ESC, F1, Home, Up
     have no effect; `vehicledata.spt` grows slowly (12K→224K over minutes);
     telemetry = single map "2003 SafetyCar" @0x8340000 (no BMW slot exists —
     player vehicle physics never binds; forced-active gives finite origin pos
@@ -1376,6 +1376,28 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   generation — GMTs load via MAS reader path, not loose-file checks.
   BODY_A/B/C load failure point still unlocated (loader entry by filename
   needs the MAS-reader function, not yet identified).
+- **MeshFile handler trace (pilot328):** loader entry 0x5d68d0 (filename in
+  arg2) hits only for non-BODY meshes in SHOWROOM (BACKLIGHT/WINDOWS/driver);
+  BODY_A/B/C never attempted in preview *or* session load (filtered trace,
+  zero BODY hits). MeshFile key lookup at 0x5db909/skip at 0x5dc21f: skip
+  buffer shows instance names (EXTDRIVERBODY/LFTIRE/...), BODY lines never
+  reach the handler — generation (vehgen rewrite in-memory) drops BODY
+  MeshFile lines before load, regardless of `<MAX>`/`<NOTSPIN>` token,
+  stage combo, material rename, or texture files. Remaining suspects:
+  SLOT000 instance-level attribute (VisGroups/Render/Actor) in converted
+  .cas vs stock, or MeshFile line *content* beyond token (CollTarget=
+  False on BODY lines vs stock True on COLLISION... BODY lines have
+  CollTarget=False — stock CHASSIS lines also False ✓; ShadowReceiver
+  identical). Next: diff SLOT instance block headers converted vs stock.
+  SLOT-header diff done: both `Moveable=True` + `Actor=VEHICLE` (stock line
+  46 after CHASSIS/EXPO lines, converted line 34 before windows that *do*
+  load) — Actor placement exonerated. `<HIGH>` BODY tokens (stock session
+  detail level) also negative in SHOWROOM (pilot329: mean 79.7 unchanged,
+  fragments only; `<MAX>` session DRIVE test pilot324 also black/SafetyCar).
+  Still untried: `<SPIN>` (stock SHOWROOM body token on CHASSIS_A) on the
+  BODY_A line, and generation rewrite inspection (vehgen content). Sandbox
+  `.cas` currently carries `<HIGH>` BODY tokens (backup `/tmp/cas_backup.cas`
+  = original `<NOTSPIN>`).
 - **Material-name rename (negative):** WC_TEAM_BODY→WC_TEAM_BODY1_PL in
   BODY_A/B (with loose textures + stage patches) — preview still fragments
   only. Site10 nulls after loose files: only `Andy Priaulx_body.bmp` remains

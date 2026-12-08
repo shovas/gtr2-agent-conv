@@ -1,6 +1,6 @@
 # Open-rFactor review — pertinent findings for GTR2 conversion
 
-**Source:** `/home/agentshare/isimotor/Open-rFactor`, read-only review (no code
+**Source:** `~/isimotor/Open-rFactor`, read-only review (no code
 imported, nothing executed from that tree). Version `0.8.0`
 (`VERSION`), git HEAD `152bfc8` (2026-12-06), remote
 `github.com/retromodding90/Open-rFactor`. 821 files excluding `.git`
