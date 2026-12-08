@@ -1083,3 +1083,24 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   forcing. Watchpoint on `[player+0x39fc]` writer (only 2 readers exist in .text —
   0x450f6d/0x4f3748; writer is struct-copy during setup) stock-vs-converted as the
   spawn-readiness signal.
+
+## 2026-12-08 — pilot234 dumps: tbl[29] valid; forced spawn spins in 491-element loop
+
+- **62c060 dump (both cars, pilot234):** tbl[29]=0xf3fe58 (heap matrix, identical stock vs
+  BMW) — dangling-tbl smash theory was pilot202-era; inner indices run 20..39 normally
+  (edi=esi30−1 pattern per object group). No index defect visible at entry on current exe.
+- **Forced-active-object on pilot234** (pit valid + [0x6fe28c]:=player, fresh run):
+  session entered (black transition, spt created/growing ~3.7 KB/s) but stuck: telemetry
+  SafetyCar stationary (0, 0.34, 2.18), no camera/throttle response, main thread ~98% CPU
+  sampling in FPU physics (0x43d5xx) and a list loop at 0x601380 (stride 0x14,
+  count=[esi+0x170]=491, head=[esi+0x174]) — first frame never presents.
+- **State left:** sandbox exe=pilot234-teamclamp (pit warning gone; otherwise =209),
+  PLR=BMW Race Session="1", VIDEOMODE=1, BMW .car class edit retained (sandbox only).
+  `vehicledata.spt` from forced runs may exist (evidence of session entry; delete to reset).
+- **Next:** (a) identify 0x601380 loop owner (esi object vtable at break) and why its list
+  has 491 entries post-transition vs monitor (break 0x60136c in monitor state for baseline
+  count) — likely ghost/replay or particle209spawn-title list fed by converted-car element
+  explosion; (b) elem2 +0x30 converter mapping via stock-vs-converted inner dumps
+  (edi/esi30 sequences differ per object group — compare group counts: BMW cnt20+cnt5×4
+  vs stock cnt20+cnt5×2 pattern observed); (c) +39fc writer via struct-copy watchpoint
+  (arm before vehicle setup, attach ≪10 s after launch).
