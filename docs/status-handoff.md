@@ -573,3 +573,9 @@ Patch verified via capstone disassembly:
 - **Export-verified breakpoints, zero hits during saturated clicks (pilot209 garage):** NtUserPeekMessage (count below print threshold), NtUserDispatchMessage mouse msgs, GetRawInputData, GetRawInputBuffer, _dinput_device_GetDeviceState@12 (wide), _dinput_device_a_GetDeviceState@12 (ANSI), _dinput_mouse_hook. Static: _mouse_poll is NOPs (hook-updated state), _mouse_vtbl @RVA 0x34620 is callback table (poll/acquire/unacquire/enum), generic GDS calls poll via callback slot+0x64.
 - **Cursor still tracks** saturate+walk-back relative motion (hover focus frame on DRIVE) through an unidentified path (likely game PeekMessage loop translating WM_MOUSEMOVE itself without DispatchMessage, DI poll only in realtime state).
 - **Next:** count NtUserPeekMessage hits explicitly (print first hits + MSG id at return via finish bp); find window proc via SetWindowLongW break and break its WM_LBUTTONDOWN case; or fix 0x62c060 sub-elem index at converter source and retest DRIVE activation on repaired data (pilot201 registered DRIVE from monitor page).
+
+## 2026-12-07 — message pump never called in garage; buffered DI is next suspect
+
+- **NtUserPeekMessage (verified @0x7b2a1d2c): zero hits** in idle+click windows (entry counter + finish prints). Main thread samples mostly @0x5821xx FPU replay-physics math (95% CPU spin) — monitor state simulates AI cars; Win32 message pump not used in this state.
+- **Buffered input candidate:** _dinput_device_a_GetDeviceData@20 @VA 0x1000cba0 (dinput8.dll symbols present) — break there during saturated clicks next; dump DIDEVICEOBJECTDATA array (dwOfs buttons=12.., dwData, dwTime).
+- **Next:** GDD breakpoint + saturate/click; if buffered data shows button transitions, gate is in gizmo dispatch after poll (break UI update fn found via GDD caller return addr).
