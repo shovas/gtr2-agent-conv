@@ -817,3 +817,9 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   if a Dec-06/07 driver update exists, note as prime suspect (cannot downgrade without
   user action). In parallel: converter-source fix for 0x62c060 elem2 iter5 index, and
   XI2-capable display (compositor install needs sudo) for in-session input.
+- **Host check (2026-12-07):** running kernel 5.14.0-741.24.1.el9_9 (installed 2026-11-23,
+  i.e. unchanged since before Dec-05); NVIDIA driver 580.196.07 (files 2026-10-07) —
+  host kernel/driver ruled out as the Dec-05→today diff. Remaining suspects: DXVK cache
+  state (graphics-only, implausible for CPU fault) and heap-layout sensitivity of the
+  latent 0x62c060-family bug (data-dependent index corruption present in both eras,
+  triggered by allocation layout that no file/config diff reproduces).
