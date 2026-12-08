@@ -836,3 +836,15 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   Dec-05-vs-today stock divergence is heap-layout sensitivity of the latent 0x62c060-family
   bug (allocation layout shifted by unmeasured state), and for BMW DRIVE inertness the
   Xvfb-XI2 input-delivery limitation (see previous entries).
+- **Pilot211/212/213/214/215 bisect (handler gate isolated):** pilot201 prompt DRIVE fires
+  handler (transition crash @0x44d461). Pilot211 (pilot201+cap4@0x62c198) inert → **cap4 suppresses
+  handler** (truncated accumulation leaves gate field zero). Pilot212 (pilot201+jmp232 redirect
+  @0x62c205, no cap): handler fires, transition crashes @0x44d461 (clamp jb->cave, edi=0x13b700b4
+  heap-end). Pilot213 (212+trampoline@461/cave@466/jmp386) and pilot214 (jmpback388 leak):
+  **load** crashes @0x62c257 fault 0x39172ef8. Pilot215 (212+jb→0x47f only): load also @0x62c257.
+  Conclusion: tail-pass/FPU-depth parity from the cave fallthrough is load-critical for the
+  downstream helper loop (0x62c060 fxch indices assume stack depth); transition crash needs a
+  cave validity check that preserves load-path FPU behaviour exactly (compact edi-range check
+  in the 30-byte cave, or restructured Izz check in 0x44d44b-0x47e space).
+- **State:** exe restored to pilot212-jmp232 (best: load stable, handler fires, transition
+  crashes @0x44d461 fault 0x13b700c8). PLR Shared="1" (pilot201-era value; restored "0" also inert).
