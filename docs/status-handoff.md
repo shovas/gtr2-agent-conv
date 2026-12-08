@@ -1672,6 +1672,23 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   fails for BMW (no 2DW file), or generation mode drops
   SLOT block MeshFiles (BODY untokenized already) / Actor
   attribute handling differs.
+- **Wheel material texture corruption (pilots 437–439):**
+  trace log: `Error loading global material
+  BMW_320SI_WHEEL_STYLE1` repeated ×15+ during BMW load.
+  GMT texture field bytes: `BMW_320si_WHEEL_STYLE1\0` +
+  `2.DDS` (embedded NUL truncates name to no-extension
+  `...STYLE1`); intended name likely
+  `BMW_320si_WHEEL_STYLE12.DDS`, which is also absent from
+  MAS (only STYLE100–105 DDS for cars 00016/17/60; no
+  00001 wheel DDS at all). Session-pass lookups all null
+  even with untokenized BMW wheel refs (pass#2 in
+  pilot429/433) — instance creation aborted by material
+  load failure. Sandbox .cas wheel refs already fixed to
+  BMW MAS GMTs (untokenized); remaining blocker is the
+  wheel GMT material/texture data itself. Next: compare
+  source GTL wheel GMT texture names + MAS contents,
+  fix converter texture rename (embedded-NUL bug +
+  missing 00001 wheel DDS), rebuild sandbox MAS GMTs.
 - **44b330 branch-field trace (pilots 404–406):** at `0x44b611`
   (.hdc-struct edi=[ebp+8]): BMW edi_bc4=0, edi_c04=0, edi_144=0
   vs stock 1/1/2 (ints; bc4/c04 stored together at `0x4352d0`
