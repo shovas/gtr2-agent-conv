@@ -527,3 +527,10 @@ Patch verified via capstone disassembly:
 - **All XTest methods inert in-session** (absolute/relative/long-hold/grid/top+client focus/XSendEvent/keys/ESC/P): hover focus frame never appears; pre-session menus respond to same methods. Monitor->garage page change registered once on pilot209 (4420->5131 hash) — possibly automatic session advance, not proven click-driven.
 - **State restored:** exe=pilot209-cap4... (see prior entry; Config.ini/detail levels restored variants tested), BMW PLR Shared="0".
 - **Next:** locate dinput8 mouse-poll offsets in loaded dinput8.so (no symbols — via vtable pattern or Wine source offsets for this build) and break there during clicks; or fix 0x62c060 sub-elem index at converter source so transition succeeds whenever a click does land. Also try `xdotool` click path and Wine `MouseWarpOverride` registry (absolute vs relative DI mouse emulation) in prefix.
+
+## 2026-12-07 — DRIVE delivery: button hit-tests, handler never fires (pilot209)
+
+- **Button visual:** DRIVE clicks change only the button rect (4857 px, focus frame brighter 130->136 mean) — hit-test runs, activation does not transition. MouseWarpOverride="absolute" added to prefix user.reg (backup `user.reg.bak-prewarp`): no behaviour change (hover still 0, clicks still focus-only).
+- **GDB delivery:** GetCursorPos/NtUserGetCursorPos breakpoints — zero hits in-session (DI-only). Pit-spot assign fn @0x423665 (lookup 0x401240 by name strings, assign 0x403620, result->[ebx+4f90], warn if 0): **never called** during load or on DRIVE clicks (short+long) — DRIVE handler either never reached or does not call it.
+- **Warning sites:** "Warning: No pit-spot assigned" VA 0x66dcd4, refs @0x4236b2 (assign fn above) and @0x42a218 (load-time driver Restart path — the one that fires in trace).
+- **Next:** break @0x42a218 region on load to see assignment condition/fields; locate dinput8 mouse-poll vtable slot in loaded dinput8.so (static PE analysis of the Wine build) and break there during clicks; check whether focus-frame-but-no-activation = disabled DRIVE (pit-spot==0 gate in handler) by forcing spot field non-zero under gdb at handler time.
