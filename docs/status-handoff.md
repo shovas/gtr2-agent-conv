@@ -1476,6 +1476,28 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   conditional-block (`0x446df3`) input fields on pristine BMW during
   load hang, first-divergence vs stock; do not add more sanitizer
   zeroing (it manufactures the NaN feedback).
+- **Conditional-block + template-identity traces (pilots 367–372):**
+  at `0x446df3` (pristine, first vehicle): BMW loc2d0 peaks 0.121@40
+  then decays/oscillates to ~4e-5 by iteration 3000 (limit cycle,
+  never crosses exit threshold ⇒ load hang); stock loc2d8 grows
+  steadily instead of saturating. `[esi+0x21e8]` = 1/[template+0x750]
+  = 1/EngineInertia (copy at `0x457146`: +0x750→+0x21e0,
+  reciprocal→+0x21e8, +0x768→+0x21f0, +0x758→+0x21f8, +0x760→+0x2200).
+  **Key finding:** in BMW runs the template at that copy site is the
+  *SafetyCar* (FuelConsumption 7.23e-05, EngineInertia 0.175, idle
+  1200 — all match `SafetyCar.eng`), never the BMW (0.11/1700rpm in
+  `2008_BMW_320si.eng`); in stock runs it is the Ferrari. The traced
+  solver object (esi=0x9465a0) in BMW load is the SafetyCar vehicle —
+  BMW player template creation aborts *before* finalization copy at
+  `0x457146`, session falls back to SafetyCar template (explains
+  SafetyCar-only telemetry). `.eng` parser (`0x595877` open; keys
+  FuelConsumption@+0x740, FuelEstimate@+0x748, EngineInertia@+0x750,
+  IdleThrottle@+0x768 clamped [0,1], IdleRPMLogic@+0x758/+0x760)
+  opens files fine (6 opens in BMW load) — failure is downstream of
+  .eng parse (hdvehicle/.sp build or .car→HDVehicle resolution).
+  Next: trace template-build caller return codes (.car HDVehicle= →
+  .hdc/.sp creation → finalization) to find abort point; candidates:
+  .hdc field conversion, .sp constraint parsing, tire resolution.
 - **Material-name rename (negative):** WC_TEAM_BODY→WC_TEAM_BODY1_PL in
   BODY_A/B (with loose textures + stage patches) — preview still fragments
   only. Site10 nulls after loose files: only `Andy Priaulx_body.bmp` remains
