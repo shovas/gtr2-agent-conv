@@ -783,3 +783,37 @@ This section consolidates all findings; earlier pilot entries above remain the d
 3. **Input-path identification:** break user32 PeekMessageW thunk at launch (attach early)
    to locate wndproc via SetWindowLongW; or watch DI mouse device struct fields (find via
    DirectInput8Create break + heap vtable scan) during saturated clicks on a working XI2 server.
+
+## 2026-12-07 — Dec-05 driving setup comparison (systematic diff)
+
+Last successful drive: 2026-12-05 acceptance (`drive_v3_1.log`: telem base 0x8640000,
+gear0/rpm1926 cockpit spawn, full lap + pit-in; screenshots a3/a4/a5/accept*).
+Comparison vs current (pilot209/BMW + stock replication attempts):
+
+| Dimension | Dec-05 (driving) | Today | Verdict |
+|---|---|---|---|
+| GTR2.exe | original md5 64a778114ac5032f… | same file md5-verified | SAME |
+| gtr2_x11_nav.py | commit fff89ab 2026-12-04 | unchanged since | SAME |
+| Launch env (docs canonical script) | PROTONPATH/UMU/WINEPREFIX/VK_ICD/LD_LIBRARY_PATH/PRESSURE_VESSEL/WINEDLLOVERRIDES/DXVK_* | identical (DXVK_LOG_PATH dir differs trivially) | SAME |
+| Prefix user.reg | pre-sound-fix backup Dec-05 05:58 | diff vs backup = ALSA null fix only (intended) | SAME (intended) |
+| Proton/UMU | UMU-Proton-11.0-2e (Nov 18 build) | same path/mtime | SAME |
+| PLR input preset | Basic=1/Shift=0/AutoClutch=0/MouseSteer+Throttle=1/NoAI=0 (keyboard preset; survives in Dec-06 backups pilot2/91/99/102/105/162conv) | BMW PLR = same preset; stock tests with pilot2 PLR (Ferrari/HockenheimNT) and reference PLR (Basic=2) **both crash** @0x62c216/0x4581a2 | NOT causal alone |
+| Config.ini | bak_prebasic (Dec-04 23:35): OBJDETAIL=2, SHADERLEVEL=1, TEXDETAIL=1, VIDEOMODE=1, RUNBENCHMARKS=1 | dec7: OBJDETAIL=0/SHADER=0/TEX=0/VIDEOMODE=0 — drift from Dec-06 GTR2Config experiments | Tested: detail-restore still crashes; full prebasic hangs (benchmark); prebasic+RUN0 crashes @0x43c659 (different site) — NOT causal alone |
+| Stock data files | Anderstorp AIW/.gdb/.trk/.cam, Ferrari .car | md5-identical to reference corpus | SAME |
+| BMW team folder in sandbox | absent (added Dec-06) | present; moved aside test: stock still crashes (@0x4581a2) | NOT causal |
+| Xvfb :79 | pid since Dec-05, 1280x1024x24 -nolisten tcp | same binary/args; restarted today — crashes occurred on original instance too | NOT causal |
+| Host kernel/GPU driver | Dec-05 versions unknown | unchecked (nvidia/kernel package dates) | **OPEN** |
+| DXVK shader cache (prefix) | Dec-05 cache | regenerated since; graphics-only by design | unlikely (CPU crash) |
+| UserData generated (stats.stc/.gal/.bch/.blt, vehicledata.spt) | fresh then | regenerated every run; stale .spt moved aside | unlikely |
+
+- **Conclusion:** every file/config/input dimension that can be diffed is either identical
+  or tested-non-causal, yet stock DRIVE/idle crashes @0x62c216 family today vs full-lap
+  success Dec-05. Remaining unchecked environmental diffs: host kernel/NVIDIA driver
+  updates Dec-05→07, DXVK cache state, and heap-layout sensitivity of the latent
+  0x62c060-family bug (same bug that pilot209 cap4 works around for BMW).
+- **State restored:** exe=pilot209-cap4, PLR=BMW Shared="0", Config.ini=bak-current-dec7,
+  BMW team folder back in place, Xvfb :79 running.
+- **Next:** check host driver/kernel package dates (rpm -q --last kernel-core / nvidia);
+  if a Dec-06/07 driver update exists, note as prime suspect (cannot downgrade without
+  user action). In parallel: converter-source fix for 0x62c060 elem2 iter5 index, and
+  XI2-capable display (compositor install needs sudo) for in-session input.
