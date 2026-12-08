@@ -496,3 +496,11 @@ Patch verified via capstone disassembly:
 - **Pilot207** (NOPs + `add esp,8` fix at 0x447da4, disasm-verified): crash advances to @0x4581b5 `fld [edi+920]` fault 0xd3b7d893 (edi from ecx garbage after 0x447dc0 chain in same caller fn 0x4580xx). Saved slots clean through helper in pilot206 trace; remaining corruption is in caller-side subcalls (0x457aa0/0x447dc0) or heap fields.
 - **State left:** exe=pilot207-espfix, PLR BMW Shared="0". Backups pilot203-reload, 204-no62e7d0, 205-noreg, 206-noreg2, 207-espfix.
 - **Next:** gdb hardware watchpoint on caller saved-edi/esi stack slots (catch exact writing insn in 0x62e7d0 tail path 0x4011d1 / 0x447dc0), or checkpoint trace around 0x457aa0/0x447dc0 in fn 0x4580xx. Then patch writer or cap its index/count from converted data.
+
+## 2026-12-07 — stack-smash writer pinpointed: 0x62c060 loop tail (elem idx2, iter5)
+
+- **Milestone bisect (pilot202):** C470 elem2 (ebx=0x490) entry slot clean; RETs clean through 0x62c54d-return; smashed at 0x62c552-return => **call 0x62c060 @0x62c54d is the writer**. Earlier: callback 0x635a0c (via 0x4011d1 tail) clean; 0x62e700 clean; loop1 iters 0-2 clean, slot=0 from iter3 head in one run (later writes float bits).
+- **0x62c060 entry (elem2):** ecx=0x13b5efa4, count [ecx+240]=5, array [ecx+244]=0xf90a9a0, arg1=0x947e04 (62e7d0 struct), slot clean.
+- **Loop:** stride 0x58 x5; block1 write @0x62c192/194: edx=tbl[edi]+edi*8, edi=25..29, heap addrs f3fxxx (clean). Block2 @0x62c257 for edi=25..28: eax=tbl[idx]+edi*8 heap (clean). **Iter5 (edi=29) never reaches 0x62c257** — takes cmp/jle outs at 0x62c205/0x62c232: edi>[esi+30] path -> tbl -> jmp 0x5bdf2e -> eax=tbl[edi] -> jmp 0x62c216 (shared tail, also original-exe stock idle crash addr 0x62c216 fault 0xfac618). Slot smash (0x9c9ce6a3/0x3ea21eda doubles) occurs in this tail path.
+- **State left:** exe=pilot202-guard2 (trampoline guard), PLR BMW Shared="0".
+- **Next (pilot208):** force block2's jle path: replace 5 bytes @0x62c205 (`cmp edi,[esi+30]; jle`) with `jmp 0x62c248` (E9 rel32), skipping 0x5bdf2e/0x62c216 tail; test BMW monitor idle + prompt DRIVE. Alternative: cap index at 0x62c17d/0x62c240 lea sites. Verify with saved-slot trace that slot stays 0x9465a0 through elem2.
