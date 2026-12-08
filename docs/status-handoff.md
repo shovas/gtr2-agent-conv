@@ -1176,6 +1176,13 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   [phys+0x39fc] reader at 0x450f6d (tire object floats +0x300..) — TireBrand=
   2008_Yokohama_RWD present in .car/.hdc and .tyr file exists, but manager warns
   `Non-existent tire brand ""` at startup for other cars.
+- **62dce0 clean (pilot243):** all 4293 transform entries during load have finite
+  pre/post +0x10 (positions like −1.295/0.995); obj+0x10 Y is already NaN at 62c060
+  entry, so the −inf writer is in the 62e700 init chain (62da10 temp→object copy,
+  stride-0x38 temps) before accumulation — breakpoint there next (watchpoint on
+  cnt5 obj+0x10 armed at 62e700 entry via CLI watch created in breakpoint commands
+  failed on gdb instability; use two-phase: break 62e700 conditional cnt==5 to learn
+  object addr, then watchpoint on next run with identical attach protocol).
 - **Wheel-object identification (pilot239):** bad-Y objects are the 4 cnt5 objects
   (arr244[1..4], edi stride 0x248) = wheel assemblies (stock GMTs BMW_M3GTR_WHEEL_*,
   identical files); their +0x18 sub-vectors are sane, +0x40 pre-init garbage/zero.
