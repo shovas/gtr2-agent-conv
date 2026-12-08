@@ -1354,3 +1354,23 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   ~3 min); (c) converter-side .sp BAR/pickup audit vs stock (posbody graph,
   BAR lengths) — solver inputs from .sp are finite but geometry may be
   singular (zero-length BARs → 1/0 in solver iteration 2).
+- **Pilot256–259 + traces (negative):** solver-exit chain *does* run in session
+  (PCHAIN hits); template fields mostly zeroed by pass5, but phys+0x298/+0x798
+  (solver corner rel +0x1e8) stay NaN — rewritten per frame by mega-function
+  (0x440xxx) after sanitize. Pilot256 covered rel 0x1e8; pilot257 sanitizes
+  contact temps at 0x440860 (verified: post-call temps finite); pilot258
+  initializes uninitialized solver locals [esp+0x2d0/0x2d8]=1.0 at 0x4464ea
+  (locals are only written in a conditional block at 0x446df3 that BMW's path
+  skips — the Dec-05 drift source); pilot259 also zeroes phys+0x298/+0x798 in
+  the 0x440860 cave. All still black/SafetyCar. GMT flags 0x20→0x4000000 on all
+  114 MAS GMTs: no change (restored). Tire reader at 0x450f6d, struct-copy
+  0x43c360, temp-builder 0x43c870: none ever execute in load/session flows
+  (BPs armed, zero hits) — dead paths for this flow. Pilot255 forced survives
+  >3 min (spt 408K) where pilot254 crashed ~3 min.
+- **State left:** exe=pilot259-combo11 (dc41bb69), PLR=BMW p230, .cas/.gtr
+  originals restored, no game running, dumps/spt cleaned.
+- **Next (narrowed):** (a) mega-function entry (~0x43f000 prologue) inputs:
+  dump driver-object fields feeding arg temps at first 0x440860 call in
+  *stock* vs BMW (same esi=946868 object, offsets beyond 0x800 not yet dumped);
+  (b) .sp BAR geometry audit (zero/singular BARs → solver iter2 1/0);
+  (c) long-session crash capture on pilot259 (catchpoint + force combined).
