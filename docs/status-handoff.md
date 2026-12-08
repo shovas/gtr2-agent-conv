@@ -1052,3 +1052,34 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   registration together; (c) until then, forced-active-object + DRIVE is a reproducible
   (if stuck) session-entry recipe for further spawn debugging (break at 0x601380 loop
   entry, inspect `[esi+0x170]` list/count).
+
+## 2026-12-08 — pilot233/234: pit-index clamp works; spawn still stuck after forced entry
+
+- **Pit lookup decoded:** accessor 0x401240 copies 28-byte records by index×28 from array
+  `[0x6fbe80+0x160]` (52 records; valid pit spots ≈ first 20, rest zeroed). Player team-id
+  `[obj+0x581c]`=51 → empty record → assign 0x403620 returns 0 → pit +0x4f90=0 + warning.
+  Stock Ferrari player index <20 → pit assigned ✓ (verified by memory scan).
+- **Pilot233** (clamp index at 0x401240 entry via int3 caves 0x51de40/0x51dea0): cave fires
+  (edx=51 seen) but pit still 0 — assign also keys on the team-string pointer
+  `0x6fbe94+id` (byte offset into name blob) built at 0x42a1aa from the *unclamped* id.
+- **Pilot234** (clamp id at both caller sites 0x42a1aa/0x42a1bf via caves
+  0x51de40/0x51dea0/0x51e040/0x51e0a0; `cmp id,20; jb ok; xor id,id`): **pit assigned**
+  (player +0x4f90 = static's pit object), "No pit-spot assigned" warning gone. DRIVE still
+  gated (fc=NULL, slot37 abort) — pit was necessary but not sufficient.
+- **Forced-active-object on pilot234** ([0x6fe28c]:=player before first press): session
+  entered again (spt grows) but **same stuck state** — black render, telemetry SafetyCar
+  stationary (0, 0.34, 2.18), CPU ~98% in physics (0x43d5xx FPU loops + 0x6013xx list loop).
+  Player vehicle spawn/physics init for the converted car is the remaining blocker —
+  consistent with the arr244 elem2 +0x30=29 index defect (−inf inertia elements) corrupting
+  spawn-time physics setup.
+- **State left:** exe=pilot209-cap4 (234/233 are sandbox backups `.bak-pilot233-pitclamp`,
+  `.bak-pilot234-teamclamp` — 234 is strictly better: pit warning gone, no other effect seen);
+  PLR=BMW Race Session="1"; BMW .car has class-token edit (backup `.bak-p231`) and original
+  Team string (restored from `.bak-p233team`).
+- **Next (converter-source, the known root):** dump 0x62c060 first-call context stock vs
+  converted (edi=[elem+0x30] per sub-element, [esi+0x30] per inner iteration, tbl base/size
+  at [ecx+0x22c]) to map the +0x30 index field to its .cas/.hdc source; fix at converter
+  (or sandbox .car/.hdc/.cas data) so indices ≤20; then retest DRIVE on pilot234 without
+  forcing. Watchpoint on `[player+0x39fc]` writer (only 2 readers exist in .text —
+  0x450f6d/0x4f3748; writer is struct-copy during setup) stock-vs-converted as the
+  spawn-readiness signal.
