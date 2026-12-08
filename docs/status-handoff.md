@@ -1187,3 +1187,13 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   DB-build noise for all cars; no late warnings). Post-transition stall is in spawn
   physics (584c70 fields sane: 0.00035 / 280.0), main thread running physics+491-loop,
   render never presents.
+- **Wheel +0x40 init (pilot239):** at 62c060 return (0x62c552), BMW wheel sub-elements'
+  +0x40 vectors are garbage (uninitialized heap: 8.5e304 etc.) or all-zero (fresh alloc),
+  while +0x18 vectors are sane. 62c060 *consumes* +0x40 as inputs — garbage in → Inf tbl
+  cells → object Y=−inf. Stock wheel .cas instances carry LOD-variant meshes
+  (LOW/MED/HIGH/MAX) that converted .cas lacks (only SPIN wheel+disk); the missing
+  registration pass (likely 62dce0 normalization triggered by LOD mesh loads) leaves
+  +0x40 uninitialized for converted wheels. Wheel/disk/spindle GMT files themselves are
+  stock-identical members of the converted .gtr. Fix candidates: add stock LOD-variant
+  mesh lines (files exist in BMW_M3GTR_WHEELS.gtr members already copied) to converted
+  .cas wheel instances, or patch 62c060 to normalize +40 first (62dce0 call inlined).
