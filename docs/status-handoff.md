@@ -1454,6 +1454,28 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   tier-patched `.gtr` (`1eb6fc87…`, backup `/tmp/bmw_gtr_backup.gtr`
   = pre-patch `0c94cfcc…`), `.cas` BODY lines untokenized (both
   copies synced), no game running, dumps/spt cleaned.
+- **62c060 entry comparison (pilots 363–366):** refined traces at
+  `0x62c060` (`__thiscall`, this+0x240 count, this+0x244 array,
+  stride 0x248) for stock/pristine vs BMW/pilot259 vs BMW/pristine:
+  counts pattern identical (20/5/5/0/0/5/5/0/0/0/0 over 11 objects),
+  this+0xf0..0x130 inertia-like doubles in-family (BMW wheels
+  39.93/38.46/37.25 vs stock 36.40/38.45/40.79), elem doubles finite
+  on pristine for both. Differences: (1) stack arg slot reads NaN
+  (`0xfff80000`) from cycle 2 on pilot259-BMW vs finite stock/pristine
+  — but arg slots are misaligned reads (args via FPU/stack doubles),
+  so treat as weak evidence; (2) pilot259-BMW elem0 +0x40/+0x48/+0x50
+  read 0 in session phase vs pristine-BMW finite rotation values
+  (+0x38=0.295, +0x40=−0.471, +0x48=0.053, +0x50=0.881) in load phase —
+  pilot259 sanitizer caves zero fields the real solver needs, while
+  pristine hangs (diverges) instead. Solver "entry" `0x446c80` is an
+  int3 pad before mid-function code (never hits as entry; loop head
+  is `0x4470b0` per earlier pilots). `.sp` text diff vs stock M3GTR:
+  structurally parallel (11 bodies, JOINT&HINGE wheels, 7+ BARs per
+  corner, ori all-zero both) — no missing/extra constraints; masses
+  and BAR endpoints differ as expected per car. Next: trace solver
+  conditional-block (`0x446df3`) input fields on pristine BMW during
+  load hang, first-divergence vs stock; do not add more sanitizer
+  zeroing (it manufactures the NaN feedback).
 - **Material-name rename (negative):** WC_TEAM_BODY→WC_TEAM_BODY1_PL in
   BODY_A/B (with loose textures + stage patches) — preview still fragments
   only. Site10 nulls after loose files: only `Andy Priaulx_body.bmp` remains
