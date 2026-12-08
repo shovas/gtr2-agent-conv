@@ -1556,6 +1556,21 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   region at `0x44b611` BMW vs stock to identify which table
   entries differ, then trace the fill call for the first
   differing entry back to its .hdc key.
+- **bc4 table dump (pilot414):** 61 entries × 0x40 at edi+0xbc4
+  (edi=.hdc parse struct), first dwords: BMW entries 0,1 = 0,0
+  vs stock 1,1 (c04 = entry1); entries 5–9, 12–13, 29–40, 46–49,
+  53–60 (0x2c BMW vs 0x63 stock) also differ; entries 2–4,
+  10–11, 14–27, 28, 41–45, 50–52 identical. Entry layout:
+  +0 int, +4 = 0, +8 flags (0x80000001 entry0 / 0x1 others),
+  +0xc name/data ptr (identical heap addrs both cars), rest
+  heap garbage identical. Table looks like parsed .hdc
+  key-records (first dword = value/count per record);
+  entries 0/1 zero for BMW while stock=1 — these feed
+  `569e60` getter calls at `0x44b61c`/`0x44b62e`
+  (args [edi+0xbc4]/[edi+0xc04]) inside 44b330 fill.
+  Next: identify table entry→key mapping (595fe0 record
+  append path: which key writes entry0/entry1 first dwords),
+  diff those .hdc values BMW vs stock.
   On pilot259 (solver-exit patch) the same failure is masked:
   session monitor reached, pos NaN, in-session DRIVE inert.
   `.hdc` section/key sets are otherwise identical to stock.
