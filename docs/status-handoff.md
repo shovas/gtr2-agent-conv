@@ -1464,3 +1464,7 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
 - **Next:** BP at template-id getter 0x5e53c0 during SHOWROOM generation
   (BMW vs stock returns per material); BODY mesh material/stage combo diff
   vs stock CHASSIS (WC_TEAM_BODY vs WC_TEAM_BODY1_PL stage sigs).
+- **Template-id entry trace (pilot303):** 0x5e53c0 args are ints/structs (not
+  material-name strings); return-site BPs (0x5dd313…/0x5e6504) with eax
+  discrimination still needed during SHOWROOM generation. Serializer counts
+  and registration returns at load are identical stock-vs-BMW (pilots 293/301).
