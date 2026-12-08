@@ -1369,6 +1369,13 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   >3 min (spt 408K) where pilot254 crashed ~3 min.
 - **State left:** exe=pilot259-combo11 (dc41bb69), PLR=BMW p230, .cas/.gtr
   originals restored, no game running, dumps/spt cleaned.
+- **GMT record-magic bit29 test (negative):** converted mesh records carry
+  raw[1]=0x20004011 (converter hardcode at gmt_layout.py:166) vs stock
+  0x4011. Clearing bit29 in all 75 converted MAS GMTs (verified readback
+  0x4011; header flags left 0x20) — DRIVE still black/SafetyCar, GRID preview
+  unchanged. Converter vertex layout (count lead + 32B verts, rec[4]=vo+4)
+  vs stock (rec[4]=vo) remains the open dispatch question; offline vertex
+  bounds/normals are sane under our parser's reading.
 - **Next (narrowed):** (a) mega-function entry (~0x43f000 prologue) inputs:
   dump driver-object fields feeding arg temps at first 0x440860 call in
   *stock* vs BMW (same esi=946868 object, offsets beyond 0x800 not yet dumped);
