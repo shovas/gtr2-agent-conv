@@ -1376,6 +1376,11 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   unchanged. Converter vertex layout (count lead + 32B verts, rec[4]=vo+4)
   vs stock (rec[4]=vo) remains the open dispatch question; offline vertex
   bounds/normals are sane under our parser's reading.
+- **Combined flags test (negative):** header flags 0x04000000 *and* record
+  bit29 cleared together (verified readback) — still black/SafetyCar.
+  `.gtr` restored original (ef7c98ca). Stock on pilot260 binds (Ferrari
+  telemetry, rpm live) but pos NaN/black — present failure on patched exes
+  is general (solver-exit family), BMW binding failure is additional.
 - **Next (narrowed):** (a) mega-function entry (~0x43f000 prologue) inputs:
   dump driver-object fields feeding arg temps at first 0x440860 call in
   *stock* vs BMW (same esi=946868 object, offsets beyond 0x800 not yet dumped);
