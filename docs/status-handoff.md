@@ -1428,15 +1428,32 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   this sandbox at the same accessor (its `WC_TEAM_BODY1_*` tiers are
   contiguous in file, so stock crash there is a separate sandbox
   generation-mode artifact; BMW fix verified independently).
-- **Session still black after BODY fix (pilot355/357):** forced DRIVE
+- **Session still black after BODY fix (pilots 355–362):** forced DRIVE
   enters session (spt grows), frame pure black, telemetry SafetyCar-only
-  (gear0/rpm0, pos origin forced / NaN unforced). Live memscan in
-  session: no `BMW_320SI_BODY_A`/`WINDOWS_01_A` strings in process
-  memory ⇒ BMW vehicle graphics not generated/loaded for session at all
-  (generation-mode/token issue for the session path, separate from the
-  tier bug). Next: untokenized BODY lines (always kept, cf. stock
-  WINDOWS lines) + memscan/loader trace in session; then remaining
-  physics-solver NaN family (pilots 243–262) if graphics load.
+  (gear0/rpm0, pos origin forced / NaN unforced), with `<HIGH>`,
+  `<EXPO>` and untokenized BODY lines alike. Memscan absence of BMW
+  strings in session is *not* evidence (stock session also scans 0 for
+  chassis filenames — buffers freed post-load). `VehGraphics::Init`
+  (`0x57cfa0`) fires exactly twice in garage phase (vehgen.scn2/scn3)
+  for both stock and BMW, never at DRIVE — graphics are created in
+  garage phase and reused; BMW graphics creation succeeds (tier fix).
+  Stock baseline (pristine exe, pilot359/361): unforced DRIVE enters
+  cockpit view (pit-out frame, dash), telemetry `Ferrari 360 Modena`
+  rpm≈1929, pos finite. BMW differs only in physics bind: telemetry
+  stays `2003 SafetyCar` template (pos NaN unforced / origin forced),
+  i.e. player hdvehicle/physics init falls back before/at solver —
+  the documented solver-NaN family (pilots 243–262: solver must
+  complete finite; pilot243 alone crashes transition at the
+  0x61615c-family null chain, pilot259 combo enters session but
+  physics never binds). `.HDC` "Could not find" spam (159×) occurs
+  identically in stock trace — benign. Next: solver input tracing
+  with correct BODY materials now loading (62c060 entry fields on
+  pilot259), or .sp/.hdc semantic audit vs stock M3GTR using the
+  Open-rFactor closed-form corner placement as reference.
+  Sandbox state: pilot259 exe installed (`dc41bb69…`), BMW PLR p230,
+  tier-patched `.gtr` (`1eb6fc87…`, backup `/tmp/bmw_gtr_backup.gtr`
+  = pre-patch `0c94cfcc…`), `.cas` BODY lines untokenized (both
+  copies synced), no game running, dumps/spt cleaned.
 - **Material-name rename (negative):** WC_TEAM_BODY→WC_TEAM_BODY1_PL in
   BODY_A/B (with loose textures + stage patches) — preview still fragments
   only. Site10 nulls after loose files: only `Andy Priaulx_body.bmp` remains
