@@ -1369,6 +1369,13 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   >3 min (spt 408K) where pilot254 crashed ~3 min.
 - **State left:** exe=pilot259-combo11 (dc41bb69), PLR=BMW p230, .cas/.gtr
   originals restored, no game running, dumps/spt cleaned.
+- **Material-name rename (negative):** WC_TEAM_BODY→WC_TEAM_BODY1_PL in
+  BODY_A/B (with loose textures + stage patches) — preview still fragments
+  only. Site10 nulls after loose files: only `Andy Priaulx_body.bmp` remains
+  (space-in-name lookup path `...\1\Andy Priaulx_body.bmp`); 00001_..._body.bmp
+  and DRIVER_BODY.TGA resolved by loose copies. BODY draw failure is beyond
+  texture registration (template-id combo incl. texture names, or mesh
+  draw-culling runtime path). `.gtr` restored to stage-patched (0c94cfcc).
 - **GMT record-magic bit29 test (negative):** converted mesh records carry
   raw[1]=0x20004011 (converter hardcode at gmt_layout.py:166) vs stock
   0x4011. Clearing bit29 in all 75 converted MAS GMTs (verified readback
