@@ -1323,3 +1323,15 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
 - **State left:** exe=pilot254-combo6 (sandbox), PLR=BMW p230, VIDEOMODE=1,
   .cas original. Backups: pilot243/244/247/248/249/250/251/252/253/254 in
   sandbox dir. No cockpit frame or telemetry motion evidence yet.
+- **Pilot254 long-run + template-copy trace (negative):** forced session runs
+  ~3 min (spt 32K→192K, black throughout, telemetry frozen SafetyCar origin)
+  then crashes (minidump 08:11:18; site not captured). Tire-loop locals
+  (43ce40) are NaN at loop entry (stack vectors edx/ebx NaN) — computed
+  upstream in the 43xxxx physics function from driver fields. Struct-copy
+  `0x43c360` (template corner doubles [ecx+0x240..0x4f0] → physics object)
+  never hit in load (early-attach) or transition windows with BP armed —
+  template dump still outstanding; call it from a session-restart context.
+  Converted BODY_A GMT vertices are finite/plausible (offline bounds check) —
+  GMT pickup hypothesis weakened; .sp BAR geometry remains suspect.
+- **Sandbox state left:** pilot254 installed, PLR=BMW (p230), no game running,
+  dumps/spt cleaned.
