@@ -1187,6 +1187,13 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   DB-build noise for all cars; no late warnings). Post-transition stall is in spawn
   physics (584c70 fields sane: 0.00035 / 280.0), main thread running physics+491-loop,
   render never presents.
+- **LOD graft test (pilot240, reverted):** replacing converted wheel/spindle instance
+  blocks with stock blocks (LOW/MED/HIGH/MAX variants; all members present in .gtr)
+  eliminated BAD inertia hits at load (0 vs 4+) — +0x40 initialization *is* tied to
+  those mesh registrations — but load then hung in setup code (0x447xxx spins, dark
+  loading screen never completes). Graft reverted; .cas back to 2-line SPIN instances.
+  Variant to try next: graft only the first LOD pair (LOW) per tire, or register the
+  extra meshes as separate instances, watching load completion + BAD count.
 - **Wheel +0x40 init (pilot239):** at 62c060 return (0x62c552), BMW wheel sub-elements'
   +0x40 vectors are garbage (uninitialized heap: 8.5e304 etc.) or all-zero (fresh alloc),
   while +0x18 vectors are sane. 62c060 *consumes* +0x40 as inputs — garbage in → Inf tbl
