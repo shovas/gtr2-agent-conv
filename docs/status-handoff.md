@@ -938,3 +938,33 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   ACTION dispatch by gizmo id [obj+0x111] in 0x4d1ce0/0x4e9530 jump table types 1–7);
   (c) check Dec-05 acceptance refs for which page DRIVE worked from (GARAGEPAGE vs
   MONITOR_SINGLE) and reproduce that page entry (RTNAV tab long-press scan, 15 s holds).
+
+## 2026-12-08 — registration hunt: ACTION list never populated for TOREALTIME (pilot230)
+
+- **Ctor/watchpoint result:** early-attach gdb (ctor break 0x4ce31a + hardware watchpoint on
+  DRIVE instance `[obj+0xfc]`, python handler, SIGUSR1 pass-through): 19 ToRealtimeButton
+  instances constructed at startup (DRIVE-on-landing-page = 0x705ace8, rect 710,490 — the
+  MONITOR_SCHOOL instance; Open Practice lands there, not GARAGEPAGE — GARAGEPAGE definition
+  in `gtr2ui.mnu` (lines 24513–24887) has **no** TOREALTIME gizmo at all). Watchpoint on
+  `[0x705ace8+0xfc]` through summary→CONTINUE→monitor: **zero writes** — list stays NULL.
+  AddAction sites (0x4d1c20/0x4d1c50) are only reached from `.mnu` Actions parsing
+  (0x4df850 per-block registration) and gizmo cloning (0x4d7a80); TOREALTIME blocks never
+  have Actions → app-handler registration must be code-side at page Enter, conditioned on
+  something our flows don't satisfy.
+- **Parent notification is a dead end:** slot37's 0x4e30f0 walk over parent+0x154 calls
+  slot2 on beepSoundMiles objects only (all 19 instances share parent 0x345c448) — sound
+  feedback, not the action. `[0x6ea3c0]` state machine (0x4c0f60) is likewise audio/feedback.
+- **Race Weekend flow** lands a different instance (REL ecx=0x70bace8, fc=NULL too) — also
+  unregistered; **Race Session="0"`** (Dec-05 PLR quirk) with guaranteed 15 s hold: REL fires,
+  fc=NULL, no ACTION — ruled out.
+- **Leading hypothesis (untested):** summary *selection validity* gates registration at page
+  Enter. Default summary class is FIA GT (2003/2004 entries visible on CLASS page); converted
+  BMW is `classes="FULL,WTCC_2008"`, ClassID=39 (far down the scrollable class list — wheel/
+  Down-key scrolling didn't move the list in tests; entry click coords from OCR didn't hit).
+  Dec-05 stock Ferrari is in a default-visible class → valid → handler registered → DRIVE worked.
+  Next: scroll/select FULL or WTCC_2008 class (drag scrollbar / PageDown gizmo — locate via
+  pixel analysis of list box), MODEL tab → select BMW 320si, CIRCUIT tab → select track,
+  CONTINUE → DRIVE hold-press; verify `[gizmo+0xfc] != NULL` via watchpoint as the signal.
+- **State left:** exe=pilot209-cap4, PLR=BMW Race Session="1" (backup `.bak-p230-bmw`),
+  Config VIDEOMODE=1. Quick tests after docs commits: 227 run, 0 failures, 3 skipped
+  (173 s wall — pre-existing slow modules).
