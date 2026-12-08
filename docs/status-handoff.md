@@ -1521,6 +1521,23 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   and .hdc-struct fields ([edi+0xbc4]/[edi+0xc04] via 569e60) —
   next trace: those branch fields BMW vs stock at `0x44b432`/
   `0x44b4c1`/`0x44b4fe`, then map to .hdc keys (595fe0 parse).
+- **Branch-field results (pilots 404–411):** b602=1 both, d608=0
+  both; **d610: BMW 1.58 vs stock 0**; edi_bc4/c04/+144: BMW 0/0/0
+  vs stock 1/1/2 (ints). bc4/c04 store candidate `0x4352d0`
+  (eax=0 when bl=0; bl set iff [esp+0x38] string=="Road Course"
+  via getter `5408c0` key "Track Type" on finder `0xb6a2ba`) —
+  but breakpoint at `0x43519d` never hits in-window for either
+  car (early-attach included), suggesting bc4/c04 for the player
+  template come from the `595fe0` .hdc parse itself (or ctor
+  defaults), not that store. Track hypothesis tested negative:
+  BMW PLR on Anderstorp (stock track) still crashes pristine
+  (minidump, pilot411). Watchpoint on edi+0x144 hits once in
+  stock (0→0x3ff00000); bc4/c04 watchpoints armed at ctor entry
+  never fire in-window (values preset by ctor/parse).
+  Next: locate 595fe0 key→offset writes for +0xbc4/+0xc04/+0x144/
+  +0x610 by disassembling its parse loop (lea+push-key pattern
+  like .eng parser at 5958xx), then diff converted .hdc values
+  for those keys vs stock M3GTR.hdc.
   On pilot259 (solver-exit patch) the same failure is masked:
   session monitor reached, pos NaN, in-session DRIVE inert.
   `.hdc` section/key sets are otherwise identical to stock.
