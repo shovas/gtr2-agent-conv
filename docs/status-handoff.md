@@ -1468,3 +1468,13 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   material-name strings); return-site BPs (0x5dd313…/0x5e6504) with eax
   discrimination still needed during SHOWROOM generation. Serializer counts
   and registration returns at load are identical stock-vs-BMW (pilots 293/301).
+- **Stage-combo patch (negative):** site10 template lookups return null for
+  `Andy Priaulx_body.bmp`, `00001_BMW_320si_body.bmp`, `DRIVER_BODY.TGA`
+  (stock returns id 7). Adding the two .bmp MAS members fixed helmet texture
+  only. Patching BODY_A/B mat0 stages to stock combo
+  (L0CMAPT0(3,1)/L1DIFFUSET0(4,3)/L2CMAPSPECMAPADDGRAYSCALEREFLECTT0) —
+  SHOWROOM still fragments only (roof/driver/lights; BODY shell + wheels
+  missing). `.gtr` restored original (ef7c98ca). Remaining: BODY mesh
+  draw-culling/material-template path at runtime (0x5e53c0 return sites
+  during SHOWROOM with eax discrimination), converter stream layout for
+  large meshes.
