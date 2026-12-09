@@ -86,6 +86,23 @@ way (stock track loads via Brno.gtr + LowTex/map MAS set).
 Zero-`0x200C8` tracks load and drive fine (Curitiba proven).
 Evidence in session traces (sandbox `UserData/Log/trace.txt`
 overwritten per run; CUBE error line `vidman.cpp 1354`).
+Multi-MAS test (2026-12-09): adding stock MASFile lines
+(3Brno_LowTex/4Brno_LowTex, and separately the full stock set
+Skies_central/Brnomap/teammaps2) to the converted `.trk` gets
+CUBE generation passing and GRID reached (FLAG_TOT resolves via
+the additional registered MAS files), but session start then
+crashes deterministically at getter `0x432070`
+(`mov eax,[ecx+0x6c]` with ecx null via `[this+0x10]` chain;
+minidumps `GTR2_1.1000-20261209-135955/141013/141330` in sandbox).
+Loose FLAG_TOT textures beside the `.trk` do not fix CUBE.
+Not encoded in the converter: multi-MAS emission alone does not
+produce a drivable track. Next experiments when resumed:
+identify the `0x432140` vtable class (vtable ~`0x66e9ec`, fields
++0x10/+0x6c/+0x70) and which object creation it depends on
+(sky/track object from converted `.trk` settings), or test
+splitting converted track textures into a second MAS declared
+in the `.trk` (stock LowTex pattern) combined with the stock
+MASFile set.
 
 ### WS1 (original text)
 
