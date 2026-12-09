@@ -118,8 +118,9 @@ the session-start getter crash remains intermittent (~50%,
 async object creation racing generation, not a deterministic
 converter defect. Remaining Brno issues: (1) intermittent CUBE FLAG_TOT failure
 and intermittent session-start
-crash at the FootController getter (1 success in 4 identical-
-config attempts; FPDRIVER exonerated by A/B), (2) sky whiteout,
+crash at the FootController getter (3 entries in ~12 identical-
+config attempts incl. long-settle retries, all crashing at
+DRIVE with the same EIP; FPDRIVER exonerated by A/B), (2) sky whiteout,
 (3) drive wedges in the pit box (spawn geometry/script box
 logic; forward and reverse both blocked at spawn pos).
 Sandbox restored to converted Brno (fix7) + Anderstorp/BMW PLR.
