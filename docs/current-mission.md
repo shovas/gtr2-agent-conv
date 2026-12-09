@@ -106,7 +106,13 @@ config fail FLAG_TOT again — the registration failure is
 **intermittent** (hash/async-order dependent), and case was not
 decisive. The uppercase packing is retained (aligns with stock
 member naming and loader-constructed names; harmless).
-Remaining Brno issues: (1) intermittent CUBE FLAG_TOT failure
+Factory trace: `FLAGMARSHAL` name → ctor `0x432290`
+(call site `0x408a06`); init setter `0x432420` writes
+`[this+0x10]` (the null sub-object). Failures are intermittent
+on identical configs (CUBE: 1 pass / 3 fail post-case-fix;
+session-start: 2 entries / 6 attempts) — consistent with async
+registration racing generation, not a deterministic converter
+defect. Remaining Brno issues: (1) intermittent CUBE FLAG_TOT failure
 and intermittent session-start
 crash at the FootController getter (1 success in 4 identical-
 config attempts; FPDRIVER exonerated by A/B), (2) sky whiteout,
