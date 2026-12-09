@@ -47,6 +47,17 @@ from corpus, 60 present elsewhere) to an explained minimum.
 
 ## Workstreams
 
+### WS2 — Second-track probe — DONE via Curitiba (2026-12-09)
+
+Curitiba (2006) reconverted clean (0 unresolved meshes/textures
+with current pipeline) and drives in-client: session entry,
+cockpit, pit-lane merge at 7 m/s, no CUBE/material errors, no
+minidumps (`gtr2_curitiba_evidence/`). Curitiba has zero
+`0x200C8`-family texture records, supporting the FLAG_TOT
+discriminator being that record family in the converted-track
+CUBE registration context (see WS1 detail). Hill (1081 C8 records)
+was not probed for the same reason Brno is blocked.
+
 ### WS1 — Brno track spot-check (severity probe) — DONE (load blocked, cause narrowed)
 
 Converted Brno (2006) installed alongside stock in sandbox
@@ -62,11 +73,19 @@ packed, gate 5→3, sig normalized, and texture content swapped —
 params identical to stock Brno.gtr (which has no `flag_tot.dds`
 member at all). Stock-track control was inconclusive (stock load
 hangs >2.5 min at ReadState in this sandbox, never reaching CUBE
-generation). Remaining discriminator candidates: texture-record
-blob contents for the `0x200C8` family, or template-id inputs in
-registration (`0x5e67f0`/`0x5e53c0`). Evidence in session traces
-(sandbox `UserData/Log/trace.txt` overwritten per run; CUBE error
-line `vidman.cpp 1354` quoted in commit history).
+generation). Further exonerations (2026-12-09): stock GrandSt4.gmt
+bytes (md5-verified) substituted into the converted MAS still fail
+FLAG_TOT; stock FLAG_TOT00.DDS bytes in either/both candidate
+members still fail; zeroed texture-record blobs still fail;
+dims-exponent patch (5→6) still fails; gate→1 desyncs (crash).
+Remaining hypothesis: CUBE tmp.TRK registration
+(`0x5e64e0` finalize → `0x5de430` per-stage; template lookup
+`0x5e53c0`) depends on boot-registered stock MAS/template state
+that the single-MAS converted track does not populate the same
+way (stock track loads via Brno.gtr + LowTex/map MAS set).
+Zero-`0x200C8` tracks load and drive fine (Curitiba proven).
+Evidence in session traces (sandbox `UserData/Log/trace.txt`
+overwritten per run; CUBE error line `vidman.cpp 1354`).
 
 ### WS1 (original text)
 
@@ -86,12 +105,7 @@ verify:
 Done when: drive evidence captured, or a failure is root-caused to
 a specific missing/wrong asset vs a converter gap (feeds WS3).
 
-### WS2 — Second-track probe with present-in-corpus unresolveds — PENDING
-
-Deferred until the FLAG_TOT registration blocker clears (any track
-whose CUBE generation hits a `0x200C8`-family material will exit
-the same way; pick the second probe after the discriminator is
-found, ideally a track without that family to isolate it).
+### WS2 — Second-track probe with present-in-corpus unresolveds — DONE via Curitiba (see above)
 
 ### WS2 (original text)
 
