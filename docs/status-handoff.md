@@ -1710,6 +1710,30 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   `BMW_320si_WHEEL_STYLE12.DDS` (or valid MAS member) and
   add a wheel DDS for 00001 (copy 00016 STYLE100 DDS as
   00001_..._STYLE12.DDS?) then retest pristine DRIVE.
+- **Wheel material finalize trace (pilots 441–445):** sandbox
+  fixes applied: alias DDS members added
+  (`BMW_320si_WHEEL_STYLE1.DDS`, `..._STYLE12.DDS`;
+  `_R.DDS` already present; MAS md5 `c92a1828…`, backups
+  `/tmp/bmw_gtr_preallnorm.gtr`, `/tmp/bmw_gtr_prefresnel.gtr`)
+  and wheel-GMT stage2 shader renamed in-place
+  `L2CMAPSPECMAPFRESNELT0`→`...ADDGRAYSCALEREFLECTT0`
+  (17 GMTs). Material still fails: finalize `0x5e64e0`
+  returns -1 immediately for BMW_320SI_WHEEL_STYLE1 at
+  stage idx=2 via `0x5de430` default path — stage54=6
+  (not 7), stage04=3, stage60=1; at `0x5de7e5` texture
+  lookup `0x5e6860` by basename (name field truncated at
+  embedded NUL, extension stripped in copy loop
+  `0x5de7b2`) returns nonzero → fail at `0x5debbd` unless
+  stage flag 0x100 set. Stock wheel GMT has identical
+  encoding (`STYLE5\0`+`2.TGA`) and passes — registry
+  lookup is by basename in a texture registry populated
+  elsewhere (likely MAS texture index at startup; BMW
+  MAS index may lack unprefixed STYLE1 entries despite
+  added members, or lookup is case/format sensitive).
+  Next: trace `0x5e6860` args/return for stock vs BMW
+  (name buffer content + registry object), and check
+  MAS index rebuild (mas_tool add may not update finder
+  texture index used at runtime).
 - **44b330 branch-field trace (pilots 404–406):** at `0x44b611`
   (.hdc-struct edi=[ebp+8]): BMW edi_bc4=0, edi_c04=0, edi_144=0
   vs stock 1/1/2 (ints; bc4/c04 stored together at `0x4352d0`
