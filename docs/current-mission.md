@@ -86,6 +86,21 @@ way (stock track loads via Brno.gtr + LowTex/map MAS set).
 Zero-`0x200C8` tracks load and drive fine (Curitiba proven).
 Evidence in session traces (sandbox `UserData/Log/trace.txt`
 overwritten per run; CUBE error line `vidman.cpp 1354`).
+Multi-MAS follow-up (2026-12-09): declaring the stock MASFile
+set in the converted `.trk` (uncomment Skies_central/Brnomap/
+teammaps2; files exist in the GTR2 install) gets CUBE generation
+passing, GRID reached, and session entry achieved once
+(telemetry bound, cockpit renders, sky whiteout) — but session
+start crashes intermittently (3× vs 1 success on identical
+config) at getter `0x432070` (`mov eax,[ecx+0x6c]`, ecx null via
+`[this+0x10]` chain; vtable near `0x66e9ec`, RTTI string
+`FootController` at `0x66ea44` — pit-crew foot animation
+controller). Loose FLAG_TOT textures alone do not fix CUBE.
+Not encoded: multi-MAS declaration is necessary for CUBE load
+but not sufficient for reliable session start; drive-script box
+exit also wedges on Brno spawn geometry. Sandbox restored to
+converted Brno (stock MASFile set active) + Anderstorp/BMW PLR
+for future work.
 Multi-MAS test (2026-12-09): adding stock MASFile lines
 (3Brno_LowTex/4Brno_LowTex, and separately the full stock set
 Skies_central/Brnomap/teammaps2) to the converted `.trk` gets
