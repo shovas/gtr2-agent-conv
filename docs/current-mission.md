@@ -95,15 +95,15 @@ null via `[this+0x10]` chain; class identified as
 `FootController` — RTTI string at `0x66ea44` adjacent to its
 vtable; pit-crew foot animation controller). Loose FLAG_TOT
 textures alone do not fix CUBE.
-**Resolution (same day):** the CUBE failure itself was a
-case-sensitivity bug in counter-constructed texture lookup:
-packing the counter file as uppercase `FLAG_TOT00.DDS` (instead
-of lowercase `flag_tot00.dds`) fixes CUBE generation with the
-original converted `.trk` (no multi-MAS lines) — session
-entered, telemetry bound, cockpit renders. Converter fix:
-counter-fallback members are packed under the uppercased
-constructed name (regression tests updated). Remaining Brno
-issues, neither load-blocking: (1) intermittent session-start
+**Resolution (same day, revised):** packing the counter file
+as uppercase `FLAG_TOT00.DDS` passed CUBE generation once
+(session entered, cockpit renders), but repeat runs on identical
+config fail FLAG_TOT again — the registration failure is
+**intermittent** (hash/async-order dependent), and case was not
+decisive. The uppercase packing is retained (aligns with stock
+member naming and loader-constructed names; harmless).
+Remaining Brno issues: (1) intermittent CUBE FLAG_TOT failure
+and intermittent session-start
 crash at the FootController getter (1 success in 4 identical-
 config attempts; FPDRIVER exonerated by A/B), (2) sky whiteout,
 (3) drive wedges in the pit box (spawn geometry/script box
