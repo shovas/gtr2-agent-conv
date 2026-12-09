@@ -1,0 +1,119 @@
+# Current mission — generalize converted-car acceptance beyond the BMW
+
+Status: ACTIVE (created 2026-12-08). `AGENTS.md` points here; update this
+file as workstreams complete. Pushes still require an explicit prompt.
+
+## Objective
+
+The Race07 BMW 320si 2008 conversion is proven end-to-end (pristine
+client, session entry, pit exit, full lap, `LAP COMPLETE 0->1`;
+commit `aabd63a`, pushed). Generalize that acceptance: prove the
+converter's client-loadability fixes work for other converted cars,
+tracks, and views — not just the car/layout they were decoded from —
+and fix any gaps found, in the converter (not by hand-patching
+sandbox archives).
+
+## Baseline (evidence)
+
+- BMW lap on pure converter output: `~/tmp/opencode/gtr2_bmw_evidence/`
+  (`p508_lap6.png`), `/tmp/bmw_drive_log7.csv` (t=268.5 LAP COMPLETE).
+- Converter fixes in `race07_vehicle_to_gtr2.py`: prefixed-DDS
+  unprefixed aliases; FRESNEL stage rename; constructed texture names
+  (`%02d` counter + sibling aliases); split-field join for
+  alternate-family (`24`/`0xFFFFFFFF`) texture records; alternate-family
+  gate normalization (→1); tier normalization on the packing path.
+  Findings: `docs/format-findings.md` §16.
+- Sandbox working config: pristine exe, PLR = GP Hockenheim +
+  manual bindings (`Shovas.PLR.bak-p486-gphock`), driver
+  `gtr2_drive_linux.py --aiw …/Hockenheim/GPHockenheim.AIW`.
+  NT/GP trap: PLR track and `--aiw` must name the same layout.
+
+## Workstreams
+
+### WS1 — Second-car end-to-end verification (Amazon) — DONE 2026-12-08
+
+Converted with zero unresolved refs/textures/cas (136-member MAS);
+installed at sandbox `Teams/GT/Amazon`, PLR `Vehicle File` =
+`GAMEDATA\TEAMS\GT\AMAZON\52\00052_AMAZON.CAR`. Pristine client:
+session entered first try (telemetry `Volvo Amazon`, no minidumps,
+no vehgen/SLOT000 errors in trace), cockpit renders (wood dash/tach),
+drive script merged onto pit lane at 7 m/s with sustained position
+deltas. No converter fixes needed — the BMW-derived rules generalize.
+Evidence: `~/tmp/opencode/gtr2_amazon_evidence/` (`p510_amazon.png`,
+`p511_amazon_drive.png`, `amazon_drive_log.csv`). PLR backup before
+switch: `Shovas.PLR.bak-p509-amazonpre` (BMW p486 config).
+
+Convert the Race07 Amazon (`Race07Complete/GameData/Teams/Amazon`)
+with `race07_vehicle_to_gtr2.py` into scratch, inspect the report
+(unresolved refs/textures/cas must be empty or explained), install
+into the sandbox Teams tree with a matching PLR `Vehicle File`
+(series segment included), and verify in the pristine client:
+
+- monitor/garage loads without new minidumps or `SLOT000` failures;
+- DRIVE enters session; telemetry binds (`$rFactorShared$` name =
+  Amazon, finite pos, gear/rpm live);
+- cockpit screenshot from in-session view (mean brightness non-black,
+  driver/cockpit geometry visible);
+- car moves under `gtr2_drive_linux.py` (pit-lane phase, pos deltas);
+- any material/vehgen errors in `trace.txt` root-caused; fixes go in
+  the converter + regression tests, never as sandbox-only MAS patches.
+
+Done when: Amazon session entry + movement evidence captured, or a
+blocker is root-caused to a converter gap that is then fixed and
+re-verified.
+
+### WS2 — SHOWROOM check on the BMW rebuild6 archive — DONE 2026-12-08
+
+SHOWROOM renders the full textured BMW body/livery on pure rebuild6
+(`~/tmp/opencode/gtr2_bmw_evidence/p527_showroom_rebuild6.png`); no
+material errors. The `tier_normalizations` no-op (BODY flags bit
+`0x40` unset vs sandbox bytes) is cosmetic for this archive —
+recorded here, no fix pursued unless a future car shows otherwise.
+
+### WS3 — Whole-game batch sanity — DONE 2026-12-08
+
+Limited whole-game run (6 cars: Amazon, BMW 320si 2008, BMW_2002,
+BMW_CSL, BMW_M3_GT2, Cadillac): all converted + validated
+(`~/tmp/opencode/wholegame_ws3/conversion-report.json`),
+`unresolved_refs` empty at summary level, 0 failed meshes. Per-car
+unresolved textures found: BMW_2002 `windows_d.dds`/`ows_d.dds`,
+BMW_M3_GT2 `WINDOWS_EXT.DDS`. Root causes: `windows_d.dds` exists
+only as car-prefixed `2002_Windows_D.dds` (fixed via new
+`_archive_suffix_alias` fallback in both resolution passes +
+regression tests; reconversion shows it resolved, MAS contains both
+names); `ows_d.dds` is a parser fragment artifact (never a loader
+name — left unresolved deliberately); `WINDOWS_EXT.DDS` does not
+exist anywhere in Race07Complete (genuinely missing source asset —
+left unresolved). Full-corpus batch remains available via the same
+driver (`--kind car|track|both`, resumable).
+
+### WS4 — Bonus round-trip criteria
+
+- Pit-in: `gtr2_drive_linux.py --bonus` with the converted BMW
+  (lap → pit-in → stop at box).
+- Second layout: one full lap on Anderstorp (script's original
+  tuning target) with PLR track + AIW switched together.
+Done when telemetry shows lap complete + pit-in stop (or a
+root-caused blocker recorded here).
+
+### WS5 — Fixes, tests, docs (as needed by WS1–WS4)
+
+Any gap found becomes a converter fix in `race07_vehicle_to_gtr2.py`
+(or `gmt_layout.py`) with a regression test in
+`tests/test_race07_vehicle_pipeline.py`, quick-tier tests before any
+reconversion (per `docs/testing-protocol.md`), normal tier before
+commit, `CHANGES.md` entry, and a local commit per coherent change.
+No push without an explicit current-turn prompt.
+
+## Risks / operational notes
+
+- Boot landing screen varies (MAIN MENU vs SUMMARY); navigation must
+  handle both (original click protocol from MAIN MENU; CONTINUE
+  long-press from SUMMARY). Never click LOAD LAST SAVED.
+- No test suites or conversions while a drive run is in progress
+  (input timing contention); kill the game before heavy CPU work.
+- Sandbox installs: back up the previous MAS/.cas first (pattern:
+  `~/tmp/opencode/bmw_sandbox_backup_p488/`); sync root and `1/` `.cas`
+  copies (the `1/` copy shadows root edits).
+- Evidence goes to `~/tmp/opencode/gtr2_bmw_evidence/` (or a sibling
+  per-car dir) and `/tmp/*_drive_log*.csv`; summarize paths here.

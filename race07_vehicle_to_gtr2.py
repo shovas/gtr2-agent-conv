@@ -238,6 +238,22 @@ def _active_mesh_refs(text: str) -> list[str]:
     return refs
 
 
+def _archive_suffix_alias(archive_entries: dict[str, tuple[str, bytes]],
+                          low: str) -> bytes | None:
+    """Data of the unique archived image whose name ends ``_<low>``.
+
+    Car-dir loose images are often prefixed with the car name/number
+    (``2002_Windows_D.dds``) while materials reference the bare name
+    (``WINDOWS_D.DDS``); the prefixed copy is already archived under
+    its own name, so alias it under the bare name. Returns ``None``
+    unless exactly one archived entry matches.
+    """
+    suffix = "_" + low
+    matches = [data for key, (_name, data) in archive_entries.items()
+               if key.endswith(suffix)]
+    return matches[0] if len(matches) == 1 else None
+
+
 def _resolve_material_textures(src: Path,
                                archive_entries: dict[str, tuple[str, bytes]],
                                search_indexes: list[dict[str, Path]],
@@ -312,6 +328,10 @@ def _resolve_material_textures(src: Path,
                         data = resolved.data
                         source = str(resolved.path)
                         break
+        if data is None:
+            data = _archive_suffix_alias(archive_entries, low)
+            if data is not None:
+                source = "archive-alias"
         if data is None:
             report["unresolved_textures"].append(tex)
             continue
@@ -417,6 +437,10 @@ def _resolve_material_textures(src: Path,
                         data = resolved.data
                         source = str(resolved.path)
                         break
+        if data is None:
+            data = _archive_suffix_alias(archive_entries, low)
+            if data is not None:
+                source = "archive-alias"
         if data is None:
             continue
         _add_archive(archive_entries, tex, data, report)

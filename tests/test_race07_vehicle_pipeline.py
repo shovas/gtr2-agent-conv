@@ -397,6 +397,31 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual(entries["bmw_320si_wheel_style12.dds"][1],
                              b"s102")
 
+    def test_archive_suffix_alias(self):
+        entries = {"2002_windows_d.dds": ("2002_Windows_D.dds", b"win")}
+        self.assertEqual(
+            pipeline._archive_suffix_alias(entries, "windows_d.dds"), b"win")
+        self.assertIsNone(
+            pipeline._archive_suffix_alias(entries, "ows_d.dds"))
+        entries["2003_windows_d.dds"] = ("2003_Windows_D.dds", b"win2")
+        self.assertIsNone(
+            pipeline._archive_suffix_alias(entries, "windows_d.dds"))
+
+    def test_constructed_name_aliases_archived_prefixed_copy(self):
+        """Bare texture name satisfied by an archived prefixed copy
+        (2002_Windows_D.dds archived, WINDOWS_D.DDS referenced)."""
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            entries = {
+                "win.gmt": ("WIN.gmt", b"\x00\x00WINDOWS_D.DDS\x00TAIL"),
+                "2002_windows_d.dds": ("2002_Windows_D.dds", b"win-bytes"),
+            }
+            report = {"unresolved_textures": [], "resolved_textures": []}
+            src = Path(td) / "GameData" / "Teams" / "Car"
+            pipeline._resolve_material_textures(src, entries, [{}], report)
+            self.assertIn("windows_d.dds", entries)
+            self.assertEqual(entries["windows_d.dds"][1], b"win-bytes")
+
     def test_preserves_real_car_values(self):
         """Template keys are added only when absent, never overwrite source."""
         import gtl_to_gtr2 as gtl
