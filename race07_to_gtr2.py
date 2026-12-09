@@ -306,6 +306,11 @@ def convert_track(source: str | Path, target: str | Path,
                 _hit = shared_index.get(_cand)
                 if _hit is not None:
                     hit = _hit
+                    # Pack under the loader-constructed uppercase name:
+                    # CUBE generation counter-lookups are case-sensitive
+                    # (client-verified: lowercase flag_tot00.dds member
+                    # fails FLAG_TOT registration, FLAG_TOT00.DDS loads).
+                    member_name = _cand.upper()
                     source, origin = str(_hit), "counter"
                     break
                 if not corpus_index:
@@ -313,6 +318,7 @@ def convert_track(source: str | Path, target: str | Path,
                 _res = corpus_index.resolve(_cand, allow_corpus=True)
                 if _res.status == "unique":
                     hit, payload = _res.path, _res.data
+                    member_name = _cand.upper()
                     source, origin = str(hit), "counter"
                     break
         if hit is None and payload is None and target_idx is not False:

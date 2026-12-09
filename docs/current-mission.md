@@ -86,21 +86,29 @@ way (stock track loads via Brno.gtr + LowTex/map MAS set).
 Zero-`0x200C8` tracks load and drive fine (Curitiba proven).
 Evidence in session traces (sandbox `UserData/Log/trace.txt`
 overwritten per run; CUBE error line `vidman.cpp 1354`).
-Multi-MAS follow-up (2026-12-09): declaring the stock MASFile
-set in the converted `.trk` (uncomment Skies_central/Brnomap/
-teammaps2; files exist in the GTR2 install) gets CUBE generation
-passing, GRID reached, and session entry achieved once
-(telemetry bound, cockpit renders, sky whiteout) — but session
-start crashes intermittently (3× vs 1 success on identical
-config) at getter `0x432070` (`mov eax,[ecx+0x6c]`, ecx null via
-`[this+0x10]` chain; vtable near `0x66e9ec`, RTTI string
-`FootController` at `0x66ea44` — pit-crew foot animation
-controller). Loose FLAG_TOT textures alone do not fix CUBE.
-Not encoded: multi-MAS declaration is necessary for CUBE load
-but not sufficient for reliable session start; drive-script box
-exit also wedges on Brno spawn geometry. Sandbox restored to
-converted Brno (stock MASFile set active) + Anderstorp/BMW PLR
-for future work.
+Multi-MAS follow-up (2026-12-09): declaring additional stock
+MASFiles (LowTex set and/or stock Skies_central/Brnomap/
+teammaps2 set) in the converted `.trk` gets CUBE generation
+passing and GRID reached, but session start then crashes
+intermittently at getter `0x432070` (`mov eax,[ecx+0x6c]`, ecx
+null via `[this+0x10]` chain; class identified as
+`FootController` — RTTI string at `0x66ea44` adjacent to its
+vtable; pit-crew foot animation controller). Loose FLAG_TOT
+textures alone do not fix CUBE.
+**Resolution (same day):** the CUBE failure itself was a
+case-sensitivity bug in counter-constructed texture lookup:
+packing the counter file as uppercase `FLAG_TOT00.DDS` (instead
+of lowercase `flag_tot00.dds`) fixes CUBE generation with the
+original converted `.trk` (no multi-MAS lines) — session
+entered, telemetry bound, cockpit renders. Converter fix:
+counter-fallback members are packed under the uppercased
+constructed name (regression tests updated). Remaining Brno
+issues, neither load-blocking: (1) intermittent session-start
+crash at the FootController getter (1 success in 4 identical-
+config attempts; FPDRIVER exonerated by A/B), (2) sky whiteout,
+(3) drive wedges in the pit box (spawn geometry/script box
+logic; forward and reverse both blocked at spawn pos).
+Sandbox restored to converted Brno (fix7) + Anderstorp/BMW PLR.
 Multi-MAS test (2026-12-09): adding stock MASFile lines
 (3Brno_LowTex/4Brno_LowTex, and separately the full stock set
 Skies_central/Brnomap/teammaps2) to the converted `.trk` gets
@@ -192,7 +200,19 @@ Done when: affected tracks reconvert with the resolved refs fixed
 (or proven cosmetic), tests green (quick; normal before commit),
 and drives re-verified.
 
-### WS4 — Cadillac-class stall-on-engagement
+### WS4 — Cadillac-class stall-on-engagement — DONE (documented limitation)
+
+Auto mode (PLR `Shift Mode="3"`) + mouse throttle engages gear 1
+cleanly (rpm 4000–6500, no stall) — the stall is specific to the
+drive script's manual clutch-pulse engagement sequence on this
+car (deterministic ×2 in manual mode; engine idles in neutral,
+dies on scripted engagement). No converter defect found (entry,
+cockpit, pit-crew all clean); recorded as a script/physics
+interaction limitation. Movement on Brno additionally blocked by
+the box wedge above (both cars), so no Cadillac drive-off was
+attempted beyond engagement evidence.
+
+### WS4 (original text)
 
 Investigate why the converted Cadillac stalls deterministically on
 scripted gear engagement while BMW/SEAT/2002 do not:

@@ -169,7 +169,8 @@ class Race07PipelineTest(unittest.TestCase):
                                             target_index=False)
             entries = {e.name.lower(): e.data
                        for e in mas_tool.read_archive(dst / "TinyTrack.gtr")[1]}
-            self.assertEqual(entries.get("blackwhite.tga"), b"counter00")
+            # Packed under the loader-constructed uppercase name.
+            self.assertEqual(entries.get("blackwhite00.tga"), b"counter00")
             self.assertEqual(report["unresolved_refs"], [])
 
     def test_image_ref_allows_spaces_in_filename(self):
