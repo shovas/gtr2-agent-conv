@@ -87,14 +87,29 @@ exist anywhere in Race07Complete (genuinely missing source asset —
 left unresolved). Full-corpus batch remains available via the same
 driver (`--kind car|track|both`, resumable).
 
-### WS4 — Bonus round-trip criteria
+### WS4 — Bonus round-trip criteria — PARTIAL (lap done; pit-in blocker)
 
-- Pit-in: `gtr2_drive_linux.py --bonus` with the converted BMW
-  (lap → pit-in → stop at box).
-- Second layout: one full lap on Anderstorp (script's original
-  tuning target) with PLR track + AIW switched together.
-Done when telemetry shows lap complete + pit-in stop (or a
-root-caused blocker recorded here).
+- Second layout: **DONE 2026-12-08.** PLR switched to Anderstorp
+  (`3Anderstorp.TRK` + `3Anderstorp.AIW`, backup
+  `Shovas.PLR.bak-p528-gphock`); converted BMW completed a full lap
+  (`LAP COMPLETE 0->1`, t=279.9 s, `/tmp/bmw_anderstorp_log.csv`,
+  screenshot `p529_ander_lap.png`).
+- Pit-in: **BLOCKED.** `--bonus` run completed the lap
+  (t=279.4) and the pit-in entry switch (main dist 3339), drove the
+  pit lane cleanly to pit_k=82 (lat ≤2.6), then the client crashed
+  with a null-deref access violation (`0xc0000005`, fault addr 0;
+  minidump `UserData/Log/Minidump/GTR2_1.1000-20261208-222340-280-284.dmp`
+  in sandbox, 536 MB — not copied to evidence) shortly before the
+  box-stop zone (pit_k≥88). Telemetry froze at the crash point for
+  the remaining script time. Exonerated: WHEEL_SHADOW GMTs are
+  byte-equivalent in material terms between sandbox-proven and
+  converter archives (pit-crew shadow load errors in trace exist in
+  both); scripted lat/speed were nominal. Remaining hypotheses:
+  pit-box/crew activation interacting with converted-car data at box
+  approach, or script pitin steering at k=82. Next experiment when
+  resumed: one retry to check determinism; if deterministic,
+  exception-address extraction from the minidump (context parse) and
+  a stock-car pit-in control run on the same script/layout.
 
 ### WS5 — Fixes, tests, docs (as needed by WS1–WS4)
 
