@@ -123,6 +123,14 @@ config attempts incl. long-settle retries, all crashing at
 DRIVE with the same EIP; FPDRIVER exonerated by A/B), (2) sky whiteout,
 (3) drive wedges in the pit box (spawn geometry/script box
 logic; forward and reverse both blocked at spawn pos).
+Pitbox-score theory tested 2026-12-09: converted AIW pitbox
+`wp_score` is `(2, lap-distance)` (source) vs stock `(0, small
+offset)`; rebasing sandbox AIW pitbox scores by −5395.005 did
+not change session-start crash rate (0/4 entries) — spawn
+selection is not score-derived in the tested sense; GarPos and
+pitbox wp positions/headings are identical converted-vs-stock.
+Drive-out remains unachieved (no successful entry coincided with
+a drive attempt in the same session).
 Sandbox restored to converted Brno (fix7) + Anderstorp/BMW PLR.
 Multi-MAS test (2026-12-09): adding stock MASFile lines
 (3Brno_LowTex/4Brno_LowTex, and separately the full stock set
