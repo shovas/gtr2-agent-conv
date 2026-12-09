@@ -120,7 +120,11 @@ long GRID settle did not cure it in 3 attempts). No converter-
 side dependency remains to satisfy: driver GMTs/textures and
 animations resolve identically to stock (same car drives on
 Anderstorp/Curitiba). Recorded as client race; retrying entry
-succeeds intermittently (3/~23 cumulative). **Encoded (2026-12-09):**
+succeeds intermittently (3/~27 cumulative; final retry blocks
+0/11 across LowTex/stock-set MASFile variants on identical
+configs — successes cluster early with no config/state
+difference found: PLR diff-clean, MAS md5-identical to the
+successful fix7 bytes). **Encoded (2026-12-09):**
 `_rewrite_trk` now declares stock sibling MAS archives (shared
 Skies_Central/TeamMaps2 + same-named stock location MAS files
 from the target corpus) alongside the converted archive —
