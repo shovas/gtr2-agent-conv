@@ -254,6 +254,90 @@ def _archive_suffix_alias(archive_entries: dict[str, tuple[str, bytes]],
     return matches[0] if len(matches) == 1 else None
 
 
+_WHEEL_LOOSE_TOKENS = ("wheel", "center", "lid", "brakedisc", "spindle")
+
+
+def _emit_loose_wheel_copies(dst: Path,
+                             archive_entries: dict[str, tuple[str, bytes]],
+                             report: dict) -> None:
+    """Write loose copies of wheel-assembly GMTs and their textures.
+
+    The pit-crew loader runs before the car's MAS is registered in
+    its file search, so it can only open wheel GMTs/textures that
+    exist as loose files beside the .cas; without them its loads
+    fail (`Pit-crew mesh error` in trace) and the fuel-controller
+    matrix copy later dereferences null when the car reaches its
+    pit box (client-verified on the converted BMW 320si: pit-in
+    crashes at box approach without loose copies, stops cleanly
+    with them; stock cars are unaffected because their MAS files
+    are pre-registered). Emit the wheel-family GMTs (post-fix
+    archive bytes) plus every texture their materials reference
+    (exact, constructed, and archived prefixed forms) into the car
+    dir and each numbered subdir holding .car files (the .cas may
+    resolve from either).
+    """
+    gmts = [(name, data) for name, data in archive_entries.values()
+            if name.lower().endswith(".gmt")
+            and any(tok in name.lower() for tok in _WHEEL_LOOSE_TOKENS)]
+    if not gmts:
+        report["loose_wheel_copies"] = 0
+        return
+    wanted: dict[str, bytes] = {name: data for name, data in gmts}
+    for _name, data in gmts:
+        cands: set[str] = set()
+        try:
+            gmt = parse_gmt(_name, data=data)
+        except Exception:
+            gmt = None
+        if gmt is not None:
+            for mat in gmt.materials:
+                for tex in mat.strings:
+                    if (tex.lower().endswith(_IMAGE_EXT)
+                            and len(tex.rsplit(".", 1)[0]) >= 3):
+                        cands.add(tex.lower())
+        for m in _TEXTURE_FIELD_RE.finditer(data):
+            base = m.group(1).decode("latin-1")
+            ext = (m.group(2) or m.group(4)).decode("latin-1").lower()
+            if "." + ext not in _IMAGE_EXT:
+                continue
+            forms = [f"{base}.{ext}", f"{base}00.{ext}",
+                     f"{base}01.{ext}", f"{base}02.{ext}"]
+            if m.group(3):
+                frag = m.group(3).decode("latin-1")
+                forms += [f"{base}{frag}.{ext}", f"{base}{int(frag):02d}.{ext}"]
+            cands.update(f.lower() for f in forms)
+        for cand in cands:
+            entry = archive_entries.get(cand)
+            if entry is not None:
+                wanted[entry[0]] = entry[1]
+                continue
+            suffix = "_" + cand
+            hits = [(n, d) for k, (n, d) in archive_entries.items()
+                    if k.endswith(suffix)]
+            if len(hits) == 1:
+                wanted[hits[0][0]] = hits[0][1]
+    dirs = [dst]
+    try:
+        children = sorted(dst.iterdir())
+    except OSError:
+        children = []
+    for child in children:
+        if not child.is_dir():
+            continue
+        try:
+            if any(p.is_file() and p.suffix.lower() == ".car"
+                   for p in child.iterdir()):
+                dirs.append(child)
+        except OSError:
+            continue
+    written = 0
+    for d in dirs:
+        for name, data in wanted.items():
+            _write(d / name, data)
+            written += 1
+    report["loose_wheel_copies"] = written
+
+
 def _resolve_material_textures(src: Path,
                                archive_entries: dict[str, tuple[str, bytes]],
                                search_indexes: list[dict[str, Path]],
@@ -785,6 +869,7 @@ def convert_car(source: str | Path, target: str | Path,
                for n, d in archive_entries.values()]
     mas_tool.write_archive(archive, entries, mas_type=0)
     report["archive_members"] = len(entries)
+    _emit_loose_wheel_copies(dst, archive_entries, report)
     _resolve_shared_tires(src, dst, configs, report)
     _resolve_shared_gear_files(src, dst, configs, report)
     try:

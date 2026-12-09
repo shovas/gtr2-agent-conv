@@ -397,6 +397,29 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual(entries["bmw_320si_wheel_style12.dds"][1],
                              b"s102")
 
+    def test_emit_loose_wheel_copies(self):
+        """Wheel-family GMTs + their textures are emitted loose beside
+        the .cas (root and .car subdirs) for the pit-crew loader."""
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            dst = Path(td) / "Car"
+            (dst / "52").mkdir(parents=True)
+            (dst / "52" / "00052_Car.car").write_bytes(b"x")
+            entries = {
+                "car_wheel_lf.gmt": ("CAR_WHEEL_LF.gmt",
+                                     b"\x00CAR_WHEEL_STYLE1\x002.DDS\x00"),
+                "car_body.gmt": ("CAR_BODY.gmt", b"body"),
+                "car_wheel_style102.dds": ("CAR_WHEEL_STYLE102.dds", b"tex"),
+                "emap.dds": ("EMAP.DDS", b"emap"),
+            }
+            report = {}
+            pipeline._emit_loose_wheel_copies(dst, entries, report)
+            self.assertTrue((dst / "CAR_WHEEL_LF.gmt").is_file())
+            self.assertTrue((dst / "52" / "CAR_WHEEL_LF.gmt").is_file())
+            self.assertTrue((dst / "CAR_WHEEL_STYLE102.dds").is_file())
+            self.assertFalse((dst / "CAR_BODY.gmt").exists())
+            self.assertEqual(report["loose_wheel_copies"], 4)
+
     def test_archive_suffix_alias(self):
         entries = {"2002_windows_d.dds": ("2002_Windows_D.dds", b"win")}
         self.assertEqual(

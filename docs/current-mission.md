@@ -87,7 +87,25 @@ exist anywhere in Race07Complete (genuinely missing source asset —
 left unresolved). Full-corpus batch remains available via the same
 driver (`--kind car|track|both`, resumable).
 
-### WS4 — Bonus round-trip criteria — PARTIAL (lap done; pit-in blocker)
+### WS4 — Bonus round-trip criteria — DONE 2026-12-08
+
+Pit-in completed on pure converter output (rebuild7): lap →
+pit-lane → `PIT-IN STOPPED at box area pit_k=93` (t=463.4,
+`/tmp/bmw_bonus_reb7_log.csv`, screenshot `p545_pitin7.png`, no
+minidump). Root cause of the original crash and fix: the pit-crew
+loader runs before the car MAS is registered in its file search, so
+it can only open wheel-assembly GMTs/textures that exist as loose
+files beside the `.cas`; without them its loads fail
+(`Pit-crew mesh error`, trace) and `FuelController`'s matrix copy
+(`0x4fa40d`) dereferences null at box approach. Stock cars are
+unaffected (boot-registered MAS). Converter fix:
+`_emit_loose_wheel_copies` writes wheel-family GMTs (WHEEL / CENTER
+/ LID / BRAKEDISC / SPINDLE tokens) plus their referenced textures
+(exact, constructed, and archived-prefixed forms) loose into the
+car dir and each `.car` subdir, with regression tests. Earlier
+detail record follows.
+
+### WS4 detail record (pit-in investigation)
 
 - Second layout: **DONE 2026-12-08.** PLR switched to Anderstorp
   (`3Anderstorp.TRK` + `3Anderstorp.AIW`, backup
