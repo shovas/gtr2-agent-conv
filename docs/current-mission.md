@@ -94,22 +94,42 @@ driver (`--kind car|track|both`, resumable).
   `Shovas.PLR.bak-p528-gphock`); converted BMW completed a full lap
   (`LAP COMPLETE 0->1`, t=279.9 s, `/tmp/bmw_anderstorp_log.csv`,
   screenshot `p529_ander_lap.png`).
-- Pit-in: **BLOCKED.** `--bonus` run completed the lap
-  (t=279.4) and the pit-in entry switch (main dist 3339), drove the
-  pit lane cleanly to pit_k=82 (lat ≤2.6), then the client crashed
-  with a null-deref access violation (`0xc0000005`, fault addr 0;
-  minidump `UserData/Log/Minidump/GTR2_1.1000-20261208-222340-280-284.dmp`
-  in sandbox, 536 MB — not copied to evidence) shortly before the
-  box-stop zone (pit_k≥88). Telemetry froze at the crash point for
-  the remaining script time. Exonerated: WHEEL_SHADOW GMTs are
-  byte-equivalent in material terms between sandbox-proven and
-  converter archives (pit-crew shadow load errors in trace exist in
-  both); scripted lat/speed were nominal. Remaining hypotheses:
-  pit-box/crew activation interacting with converted-car data at box
-  approach, or script pitin steering at k=82. Next experiment when
-  resumed: one retry to check determinism; if deterministic,
-  exception-address extraction from the minidump (context parse) and
-  a stock-car pit-in control run on the same script/layout.
+- Pit-in: **BLOCKED (root-caused to pit-crew loader rejection).**
+  `--bonus` run completed the lap (t=279.4) and the pit-in entry
+  switch (main dist 3339), drove the pit lane cleanly to pit_k=82
+  (lat ≤2.6), then the client crashed with a null-deref access
+  violation shortly before the box-stop zone (pit_k≥88); telemetry
+  froze for the remaining script time (minidump
+  `GTR2_1.1000-20261208-222340-280-284.dmp` in sandbox Log/Minidump,
+  536 MB, not copied). Investigation (2026-12-08):
+  - Exception EIP `0x4fa40d` = `rep movs` (64-byte matrix copy) in
+    function `0x4fa390`, RTTI-identified as a `FuelController`
+    vtable slot (`..\Source\pitcrew.cpp` strings adjacent in
+    `.rdata`); destination `[target+0x88]+0x4c` is null.
+  - Precursor in every converted-car session trace: `pitcrew.cpp:699
+    Pit-crew mesh error: Error loading mesh file … to memory` ×8 at
+    `PitAction::Init`, **before** player `VehGraphics::Init`.
+    Stock Ferrari control on the same layout: **0 errors**.
+  - Call chain traced: pit-crew loader `0x4fa460` → open helper
+    `0x5d6da0` → `0x5d6d60` → GMT parser `0x5d68d0` returns error
+    for converted wheel GMTs. With WHEEL_SHADOW `.cas` lines
+    commented, the same 8 errors recur naming CENTER_* wheel GMTs —
+    rejection is generic to converted wheel GMTs in the pit-crew
+    loader context, not shadow-specific and not `.cas`-driven.
+  - Exonerated by experiment: packing `AmbientShadA.dds` (errors
+    persist), clearing record bit29 on shadow GMTs (persist),
+    GMT header flags (stock also `0x20`), texture contents/names,
+    material equivalence vs sandbox archive, scripted lat/speed.
+  - Working hypothesis: pit-crew loader (pre-vehgen MAS registration
+    context and/or direct-parser layout expectations) rejects
+    verbatim Race07-layout wheel GMTs that the vehgen serializer
+    path accepts; the resulting incomplete crew object leaves
+    FuelController's matrix-copy destination null at box approach.
+  - Next experiments when resumed: (a) breakpoint-trace parser
+    `0x5d68d0` rejection field for one failing (converted) vs one
+    passing (stock) shadow GMT in the pit-crew call context;
+    (b) if a single header/record field discriminates, encode the
+    fix in the converter with tests and re-run `--bonus`.
 
 ### WS5 — Fixes, tests, docs (as needed by WS1–WS4)
 
