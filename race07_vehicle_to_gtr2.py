@@ -46,7 +46,9 @@ def _decrypt(data: bytes) -> bytes:
         return data
 
 
-_STAGE_NAME_FIXES = ((b"L0NOLIGHTINGT0", b"L0NOLIGHTING"),)
+_STAGE_NAME_FIXES = ((b"L0NOLIGHTINGT0", b"L0NOLIGHTING"),
+                     (b"L2CMAPSPECMAPFRESNELT0",
+                      b"L2CMAPSPECMAPADDGRAYSCALEREFLECTT0"))
 
 
 def _fix_gmt_stage_names(data: bytes) -> bytes:
@@ -74,6 +76,46 @@ _TEXTURE_NAME_RE = re.compile(
     rb"[A-Za-z0-9_]+\.(?:DDS|TGA|BMP)\x00"
     rb"|[A-Za-z0-9_]+\x00[0-9]\.(?:DDS|TGA|BMP)\x00", re.I)
 
+# Texture-name fields split as BASE\0DIGIT.EXT (or BASE.EXT): the client
+# loader resolves these by constructing candidate file names (exact
+# concatenation, "%02d" counter forms, and "00"/"01"/"02" suffixes).
+_TEXTURE_FIELD_RE = re.compile(
+    rb"([A-Za-z0-9_]+)(?:\.([A-Za-z0-9]+)|\x00([0-9])\.([A-Za-z0-9]+))\x00",
+    re.I)
+
+
+def _join_split_texture_fields(data: bytes) -> bytes:
+    """Join split texture-name fields (``BASE\\0DIGIT.EXT``) in place.
+
+    Race07 GMTs split some texture names across a NUL inside their
+    64-byte name fields. Two loader behaviors exist: split fields in
+    standard texture records (params signature 0x20014/6, or 0/1) are
+    reconstructed by the loader's "%02d" counter construction and load
+    as split, while split fields in the alternate record family
+    (params signature 24/0xFFFFFFFF at name+64, e.g. LOLA_BACKFIRE's
+    BFA3) are read as the bare pre-NUL name and fail the whole material
+    ("Error loading global material", client-verified). Only the
+    alternate family is joined here. The joined form is
+    length-preserving: the inner NUL is removed and the field's zero
+    padding absorbs the shift. Only fields whose padding after the
+    match (to 64 bytes from the match start) is all zero are joined,
+    so mesh-data coincidences are never rewritten.
+    """
+    out = bytearray(data)
+    for m in _TEXTURE_FIELD_RE.finditer(bytes(out)):
+        if not m.group(3):
+            continue
+        i = m.start()
+        joined = m.group(1) + m.group(3) + b"." + m.group(4)
+        if i + 72 > len(out) or len(joined) + 1 > 64:
+            continue
+        if struct.unpack_from("<II", out, i + 64) != (24, 0xFFFFFFFF):
+            continue
+        if any(out[m.end():i + 64]):
+            continue
+        out[i:i + 64] = joined.ljust(64, b"\0")
+    return bytes(out)
+
 
 def _fix_gmt_texture_params(data: bytes) -> bytes:
     """Normalize texture-record gate word 6 -> 3 (client-verified).
@@ -87,17 +129,27 @@ def _fix_gmt_texture_params(data: bytes) -> bytes:
     untouched or the stream desyncs and the loader throws bad_alloc
     downstream. Records are located by their 64-byte name fields
     (sometimes split as BASE\\0DIGIT.EXT).
+
+    The alternate record family (params signature 24/0xFFFFFFFF, e.g.
+    headlight/brakelight/backfire glow materials) carries gate words
+    2 or 16; the loader rejects those records the same way. They are
+    normalized to gate 1 (client-verified: HEADLIGHT_BMW_320SI and
+    LOLA_BACKFIRE load after the patch, with split names joined per
+    :func:`_join_split_texture_fields`).
     """
     out = bytearray(data)
     for m in _TEXTURE_NAME_RE.finditer(bytes(out)):
         i = m.start()
         if i + 80 > len(out):
             continue
-        # Require the texture-record signature (params[0]=0x20014,
-        # params[1]=6) so mesh-data coincidences are never patched.
+        # Require a texture-record signature (params[0]=0x20014,
+        # params[1]=6 for the standard family; 24/0xFFFFFFFF for the
+        # alternate family) so mesh-data coincidences are never patched.
         sig0, sig1, a, b = struct.unpack_from("<IIII", out, i + 64)
         if sig0 == 0x20014 and sig1 == 6 and a == 6:
             struct.pack_into("<I", out, i + 72, 3)
+        elif sig0 == 24 and sig1 == 0xFFFFFFFF and a != 1:
+            struct.pack_into("<I", out, i + 72, 1)
     return bytes(out)
 
 
@@ -217,8 +269,6 @@ def _resolve_material_textures(src: Path,
                     continue  # fragment of an inherited name field, not a file
                 if low not in have:
                     missing.setdefault(low, tex)
-    if not missing:
-        return
     corpus_index = None
     for low in sorted(missing):
         tex = missing[low]
@@ -268,6 +318,130 @@ def _resolve_material_textures(src: Path,
         _add_archive(archive_entries, tex, data, report)
         have.add(low)
         report["resolved_textures"].append({"ref": tex, "source": source})
+
+    # Constructed texture names: GMT texture fields may carry only a
+    # basename plus a one-digit fragment ("MOTEC_LED_RED\0" "1.BMP"),
+    # which the parser pass above cannot see (no extension on the
+    # basename). The client loader tries the concatenated name, the
+    # "%02d" counter form, and "00"/"01"/"02" suffixed forms, and fails
+    # the whole material ("Error loading global material") when none
+    # exists in the archive. Pack every constructed candidate that
+    # resolves from the cas SearchPaths or the corpus; unresolved
+    # candidates stay silent (the loader may not need every form).
+    constructed: dict[str, str] = {}
+    frag_groups: list[list[str]] = []
+    for name, data in list(archive_entries.values()):
+        if not name.lower().endswith(".gmt"):
+            continue
+        for m in _TEXTURE_FIELD_RE.finditer(data):
+            base = m.group(1).decode("latin-1")
+            ext = (m.group(2) or m.group(4)).decode("latin-1").lower()
+            if "." + ext not in _IMAGE_EXT:
+                continue
+            names = [f"{base}.{ext}", f"{base}00.{ext}",
+                     f"{base}01.{ext}", f"{base}02.{ext}"]
+            if m.group(3):
+                frag = m.group(3).decode("latin-1")
+                # Loader name forms for a split field: concatenated
+                # ("BFA3.DDS"), "%02d" counter ("BFA03.DDS"), and the
+                # bare basename ("BFA.DDS"). Corpus files exist under
+                # only one of these conventions, so after resolution
+                # every unresolved sibling form is aliased to a
+                # resolved form's data (client-verified: the sandbox
+                # working MAS carried exactly these alias copies).
+                frag_groups.append([f"{base}{int(frag):02d}.{ext}",
+                                    f"{base}{frag}.{ext}",
+                                    f"{base}.{ext}"])
+                names.append(f"{base}{frag}.{ext}")
+                names.append(f"{base}{int(frag):02d}.{ext}")
+            elif (m.group(2) and len(base) >= 3 and base[-1].isdigit()
+                    and not base[-2].isdigit()):
+                # Joined single-digit name ("BFA3.DDS" after the split
+                # join above): corpus files live under the "%02d" form
+                # ("BFA03.DDS") or the bare stem ("BFA.DDS"), so treat
+                # the three forms as one alias group.
+                stem = base[:-1]
+                frag_groups.append([f"{stem}{int(base[-1]):02d}.{ext}",
+                                    f"{base}.{ext}", f"{stem}.{ext}"])
+                names.append(f"{stem}{int(base[-1]):02d}.{ext}")
+                names.append(f"{stem}.{ext}")
+            for cand in names:
+                if cand.lower() not in have:
+                    constructed.setdefault(cand.lower(), cand)
+    for low in sorted(constructed):
+        tex = constructed[low]
+        found_path = None
+        data = None
+        source = None
+        for index in search_indexes:
+            found_path = index.get(low)
+            if found_path is not None:
+                break
+            want = re.compile(r"^\d{5}_" + re.escape(low) + r"$")
+            for key, path in index.items():
+                if want.match(key):
+                    found_path = path
+                    break
+            if found_path is not None:
+                break
+        if found_path is None:
+            stem = low.rsplit(".", 1)[0]
+            for index in search_indexes:
+                for ext in _IMAGE_EXT:
+                    found_path = index.get(stem + ext)
+                    if found_path is not None:
+                        break
+                if found_path is not None:
+                    break
+        if found_path is not None:
+            data = _decrypt(found_path.read_bytes())
+            source = str(found_path)
+        else:
+            if corpus_index is None:
+                from corpus_assets import AssetIndex
+                try:
+                    corpus_index = AssetIndex([src.parent.parent],
+                                              suffixes=_IMAGE_EXT,
+                                              decrypt=_decrypt)
+                except Exception:
+                    corpus_index = False
+            if corpus_index:
+                candidates = [low]
+                stem = low.rsplit(".", 1)[0]
+                candidates += [stem + ext for ext in _IMAGE_EXT
+                               if stem + ext != low]
+                for candidate in candidates:
+                    resolved = corpus_index.resolve(candidate,
+                                                    allow_corpus=True)
+                    if resolved.status == "unique":
+                        data = resolved.data
+                        source = str(resolved.path)
+                        break
+        if data is None:
+            continue
+        _add_archive(archive_entries, tex, data, report)
+        have.add(low)
+        report["resolved_textures"].append(
+            {"ref": tex, "source": source, "constructed": True})
+    for forms in frag_groups:
+        source_data = None
+        for form in forms:  # %02d form preferred, then concat, then bare
+            entry = archive_entries.get(form.lower())
+            if entry is not None:
+                source_data = entry[1]
+                break
+        if source_data is None:
+            continue
+        for form in forms:
+            if form.lower() in archive_entries:
+                continue
+            _add_archive(archive_entries, form, source_data, report)
+            report["resolved_textures"].append(
+                {"ref": form, "source": "constructed-alias",
+                 "constructed": True})
+    report["unresolved_textures"] = [
+        tex for tex in report.get("unresolved_textures", [])
+        if tex.lower() not in archive_entries]
 
 
 def _resolve_shared_gear_files(src: Path, dst: Path,
@@ -732,15 +906,34 @@ def _fix_hdc_tire_settings(data: bytes) -> bytes:
 
 def _add_archive(entries: dict[str, tuple[str, bytes]], name: str, data: bytes,
                  report: dict | None = None) -> None:
+    # Wheel/body DDS files in source trees are car-number prefixed
+    # (00016_BMW_320si_WHEEL_STYLE100.dds); GTR2 material texture
+    # lookup constructs unprefixed names (STYLE1 + "00" + ".DDS"),
+    # so also register the unprefixed alias for numeric-prefixed DDS.
+    if name.lower().endswith(".dds"):
+        m = re.match(r"^\d{5}_(.+)$", name)
+        if m and m.group(1).lower() not in entries:
+            entries[m.group(1).lower()] = (m.group(1), data)
     if name.lower().endswith(".gmt"):
         fixed = _fix_gmt_stage_names(data)
         if report is not None and fixed != data:
             report["stage_name_fixes"] = report.get("stage_name_fixes", 0) + 1
         data = fixed
+        fixed = _join_split_texture_fields(data)
+        if report is not None and fixed != data:
+            report["split_texture_joins"] = \
+                report.get("split_texture_joins", 0) + 1
+        data = fixed
         fixed = _fix_gmt_texture_params(data)
         if report is not None and fixed != data:
             report["texture_param_fixes"] = \
                 report.get("texture_param_fixes", 0) + 1
+        data = fixed
+        from gmt_layout import normalize_material_tiers
+        fixed = normalize_material_tiers(data)
+        if report is not None and fixed != data:
+            report["tier_normalizations"] = \
+                report.get("tier_normalizations", 0) + 1
         data = fixed
     key = name.lower()
     if key in entries:

@@ -78,7 +78,7 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 
 ## Convert a Race07 car tree to GTR2 (partial)
 
-**What it does**: Converts a Race07 car directory into GTR2 layout. It decrypts JCA-wrapped configs/textures, expands `.car` include stubs into standalone files, preserves the car's own physics and cockpit values while adding only missing GTR2 keys, packages meshes and textures into a `.gtr` archive, and wires that archive into the `.cas`. Shared driver meshes are recovered from the corpus when uniquely identifiable. In-game acceptance is not verified.
+**What it does**: Converts a Race07 car directory into GTR2 layout. It decrypts JCA-wrapped configs/textures, expands `.car` include stubs into standalone files, preserves the car's own physics and cockpit values while adding only missing GTR2 keys, packages meshes and textures into a `.gtr` archive, and wires that archive into the `.cas`. Shared driver meshes are recovered from the corpus when uniquely identifiable. In-game acceptance verified for the Race07 BMW 320si 2008: the converted car loads in the pristine GTR2 client and completes a full lap (cockpit + live telemetry evidence); other cars are converted by the same pipeline but not individually driven.
 
 **How to ask**:
 - "Convert the Race07 Amazon car into `/tmp/gtr2_amazon`."

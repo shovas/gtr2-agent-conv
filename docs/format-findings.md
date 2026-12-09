@@ -2034,3 +2034,51 @@ for rim GMTs (layout/version dispatch), what the loader expects from
 wheel-GMT mesh roles (stock wheels: 7 meshes/materials; Race07
 rims: 2), and which `.hdc` fields feed the hdvehicle inertia matrix
 at `0x443380`.
+
+## 16. Converted Race07 car drives a full lap; texture-record families (2026-12-08)
+
+**Result:** the converter-produced BMW 320si 2008 archive (no manual
+MAS patches) loads in the pristine GTR2 client, enters a session,
+exits the pits, and completes a lap (`LAP COMPLETE 0->1`, t≈268 s on
+GP Hockenheim; cockpit + telemetry evidence in
+`~/tmp/opencode/gtr2_bmw_evidence/`). Client loading of converted
+Race07 GMTs required fixing three texture-record issues beyond §15:
+
+- **Split texture-name fields have two loader behaviors.** Race07 GMTs
+  store some texture names as `BASE\0DIGIT.EXT` inside 64-byte name
+  fields. In standard texture records (params signature `0x20014`/6 at
+  name+64, e.g. wheel STYLE1, and the `0`/1 family, e.g. MOTEC_LED_RED)
+  the loader reconstructs the name with its `"%s%.2d%s"` counter
+  construction (`STYLE102.DDS`, `MOTEC_LED_RED01.BMP`) and split fields
+  load fine. In the alternate record family (params signature
+  `24`/`0xFFFFFFFF`, e.g. backfire/headlight/brakelight glow materials)
+  the loader reads only the pre-NUL basename and material registration
+  fails (`Error loading global material LOLA_BACKFIRE` /
+  `HEADLIGHT_BMW_320SI` at `vehgfx.cpp:2642`, then the `SLOT000`
+  null-instance crash). Converter fix: join split fields
+  (`BASE\0D.EXT` → `BASED.EXT`, length-preserving) **only** for the
+  `24`/`0xFFFFFFFF` family (`_join_split_texture_fields`); joining
+  standard-family fields breaks their counter construction
+  (`MOTEC_LED_RED1.BMP` exact lookup misses).
+- **Alternate-family gate words must be 1.** Those records carry
+  params[2]=2 (head/brake lights) or 16 (backfire); normalization to 1
+  (blob count params[3] untouched) lets the materials register
+  (client-verified one material at a time: RPMLIGHT1 → LOLA_BACKFIRE →
+  HEADLIGHT_BMW_320SI → session entry). Implemented in
+  `_fix_gmt_texture_params` alongside the standard-family 6→3 rule.
+- **Constructed texture names must exist in the car archive.** For
+  every split/joinable texture field the loader may ask for the
+  concatenated name, the `"%02d"` form, and the bare basename; corpus
+  files exist under only one convention (often car-number-prefixed,
+  e.g. `00016_..._STYLE102.dds`). The converter now packs every
+  resolvable constructed candidate and aliases unresolved sibling
+  forms to a resolved form's data (sandbox MAS carried exactly these
+  alias copies: `BFA3.DDS`, `BMW_320si_LIGHTS1.DDS`,
+  `BMW_320si_WHEEL_STYLE1/12.DDS`). Car-number-prefixed DDS files also
+  register their unprefixed alias on packing.
+
+**Layout trap (not a converter bug):** the sandbox PLR loaded
+`NTHockenheim.TRK` while the driver followed `GPHockenheim.AIW`; the
+GP line crosses an NT tyre wall at (366,185), producing a
+deterministic crash there. PLR `Track File`/`AI Database File` and the
+driver's `--aiw` must name the same layout.

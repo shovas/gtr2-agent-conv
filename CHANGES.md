@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-08 - Converted Race07 car drives a full lap in the GTR2 client
+
+The Race07 BMW 320si 2008 converted by `race07_vehicle_to_gtr2.py` now loads in the pristine GTR2 client, enters a session, exits the pits, and completes a full lap (telemetry `LAP COMPLETE`, gear 4 at 31 m/s; cockpit screenshots preserved). The converter now emits the client-loadable pieces that previously existed only as hand patches in a test sandbox: unprefixed aliases for car-number-prefixed wheel DDS files, resolution of constructed texture names (`%02d` counter forms from split basename+fragment fields, with sibling-form aliases), joining of split texture names in alternate-family records, gate-word normalization for alternate-family texture records, the FRESNEL stage rename, and material-tier normalization on the packing path. Details and the NT/GP Hockenheim layout trap: `docs/format-findings.md` §16, `docs/status-handoff.md`.
+
 ## 2026-12-06 - Converted Race07 car graphics load in client; physics conversion gaps documented
 
 Reconverted Race07 BMW 320si 2008 loads its graphics in the GTR2 client (no CUBE errors) after supplying shared driver/gear/tire assets the converter does not emit; physics setup still crashes on converted `.hdc` inertia data. The full gap list (shared assets, `.car`/`.hdc` keys, `.cas` shadow texture, race_gmt stage names) is recorded in `docs/format-findings.md` §15 as the converter-fix roadmap. No converted-car acceptance claimed yet.

@@ -302,20 +302,29 @@ class Race07VehiclePipelineTest(unittest.TestCase):
 
     def test_texture_param_fix_only_patches_six_pairs(self):
         import struct
-        def record(namefield, p2, p3, sig0=0x20014):
+        def record(namefield, p2, p3, sig0=0x20014, sig1=6):
             buf = bytearray(160)
             buf[0:len(namefield)] = namefield
-            struct.pack_into("<IIII", buf, 64, sig0, 6, p2, p3)
+            struct.pack_into("<IIII", buf, 64, sig0, sig1, p2, p3)
             return bytes(buf)
         clean = record(b"BMW_320SI_BODY_D.DDS\x00", 1, 1)
         frag = record(b"BMW_320si_WHEEL_STYLE1\x002.DDS\x00", 6, 6)
         bad = record(b"SOME_TEX.DDS\x00", 6, 6, sig0=0x9999)
-        data = clean + frag + bad
+        # Alternate record family (24/0xFFFFFFFF): gate 2 or 16 -> 1.
+        fmtb2 = record(b"BMW_320si_LIGHTS1.DDS\x00", 2, 2,
+                       sig0=24, sig1=0xFFFFFFFF)
+        fmtb16 = record(b"BFA3.DDS\x00", 16, 16,
+                        sig0=24, sig1=0xFFFFFFFF)
+        data = clean + frag + bad + fmtb2 + fmtb16
         out = pipeline._fix_gmt_texture_params(data)
         self.assertEqual(struct.unpack_from("<II", out, 72), (1, 1))
         # Gate word normalized; blob count preserved (stream stays in sync).
         self.assertEqual(struct.unpack_from("<II", out, 160 + 72), (3, 6))
         self.assertEqual(struct.unpack_from("<II", out, 320 + 72), (6, 6))
+        self.assertEqual(struct.unpack_from("<IIII", out, 480 + 64),
+                         (24, 0xFFFFFFFF, 1, 2))
+        self.assertEqual(struct.unpack_from("<IIII", out, 640 + 64),
+                         (24, 0xFFFFFFFF, 1, 16))
 
     def test_stage_name_fix_only_in_name_fields(self):
         field = b"L0NOLIGHTINGT0".ljust(64, b"\0")
@@ -323,6 +332,70 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         out = pipeline._fix_gmt_stage_names(data)
         self.assertEqual(out[2:66], b"L0NOLIGHTING".ljust(64, b"\0"))
         self.assertTrue(out.endswith(b"YYL0NOLIGHTINGT0ZZ"))
+
+    def test_fresnel_stage_name_fix(self):
+        field = b"L2CMAPSPECMAPFRESNELT0".ljust(64, b"\0")
+        data = b"XX" + field + b"YY"
+        out = pipeline._fix_gmt_stage_names(data)
+        self.assertEqual(out[2:66],
+                         b"L2CMAPSPECMAPADDGRAYSCALEREFLECTT0".ljust(64, b"\0"))
+
+    def test_join_split_texture_fields(self):
+        import struct
+        buf = bytearray(160)
+        buf[0:9] = b"BFA\x003.DDS\x00"
+        struct.pack_into("<II", buf, 64, 24, 0xFFFFFFFF)
+        data = b"\x00\x00" + bytes(buf)
+        out = pipeline._join_split_texture_fields(data)
+        self.assertEqual(len(out), len(data))
+        self.assertEqual(out[2:66], b"BFA3.DDS\x00".ljust(64, b"\0"))
+        # Standard texture-record signature: loader reconstructs the
+        # split name itself, so the field must stay split.
+        buf2 = bytearray(buf)
+        struct.pack_into("<II", buf2, 64, 0x20014, 6)
+        self.assertEqual(pipeline._join_split_texture_fields(bytes(buf2)),
+                         bytes(buf2))
+        # Non-zero padding after the match: not a name field, untouched.
+        bad = bytearray(buf)
+        bad[20] = ord("Z")
+        self.assertEqual(pipeline._join_split_texture_fields(bytes(bad)),
+                         bytes(bad))
+
+    def test_prefixed_dds_registers_unprefixed_alias(self):
+        entries = {}
+        pipeline._add_archive(entries, "00016_BMW_320si_WHEEL_STYLE100.dds",
+                              b"dds-bytes")
+        self.assertIn("bmw_320si_wheel_style100.dds", entries)
+        self.assertEqual(entries["bmw_320si_wheel_style100.dds"][1],
+                         b"dds-bytes")
+
+    def test_constructed_texture_names_resolved(self):
+        """basename+fragment fields (incl. car-number-prefixed files)
+        resolve to the constructed names the client loader asks for."""
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td)
+            shared = root / "shared"
+            shared.mkdir()
+            (shared / "MOTEC_LED_RED01.BMP").write_bytes(b"red01")
+            (shared / "00016_BMW_320si_WHEEL_STYLE102.dds").write_bytes(b"s102")
+            index = {p.name.lower(): p for p in shared.iterdir()}
+            gmt = (b"\x00\x00MOTEC_LED_RED\x001.BMP\x00\x00\x00"
+                   b"BMW_320si_WHEEL_STYLE1\x002.DDS\x00TAIL")
+            entries = {"steering.gmt": ("STEERING.gmt", gmt)}
+            report = {"unresolved_textures": [], "resolved_textures": []}
+            src = root / "GameData" / "Teams" / "Car"
+            pipeline._resolve_material_textures(src, entries, [index], report)
+            self.assertIn("motec_led_red01.bmp", entries)
+            self.assertIn("bmw_320si_wheel_style102.dds", entries)
+            self.assertEqual(entries["bmw_320si_wheel_style102.dds"][1],
+                             b"s102")
+            # Sibling loader forms are aliased to the resolved data.
+            self.assertIn("motec_led_red1.bmp", entries)
+            self.assertIn("bmw_320si_wheel_style12.dds", entries)
+            self.assertIn("bmw_320si_wheel_style1.dds", entries)
+            self.assertEqual(entries["bmw_320si_wheel_style12.dds"][1],
+                             b"s102")
 
     def test_preserves_real_car_values(self):
         """Template keys are added only when absent, never overwrite source."""

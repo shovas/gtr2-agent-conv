@@ -46,22 +46,25 @@ Scratch runtime sandbox (disposable, full copy — never symlink assembly):
 - **Arrow overlays** (`PIT OUT`, corner icons) are direction indicators only,
   not input prompts.
 - **Converted BMW 320si now drives in-session on the PRISTINE exe**
-  (pilots 448–471): cockpit screenshot (pit-out view, roll cage/dash,
-  `A. Priaulx` plate), telemetry `BMW 320si E90 2008` live with
-  gear 1 engaged, rpm 1725–8502 under mouse throttle, finite pos,
-  nonzero vel (creeping along pit wall; full pit exit/lap not yet
-  driven). Fixes required (all sandbox): PLR WTCC segment
-  (`Shovas.PLR.bak-p384-wtccfix`, then gear remap backup
-  `.bak-p468-gear3`: Shift Mode=3, Reverse=R, Shift Up=E,
-  First Gear=1); MAS material-tier normalization (BODY, converter
-  `normalize_material_tiers`); `.cas` wheel MeshFile refs →
-  BMW MAS files untokenized; wheel DDS aliases
-  `BMW_320si_WHEEL_STYLE1/12/100/101/102.DDS` added to MAS;
-  FRESNEL→ADDGRAYSCALEREFLECT shader rename in wheel GMTs.
-  Pristine exe (`04652476…`) now installed in sandbox (pilot259
-  patches no longer needed for BMW). Converter-side follow-ups
-  open: wheel texture alias generation, .cas wheel ref rewrite,
-  FRESNEL stage rename.
+  (pilots 448–471; lap completed pilots 486–508): cockpit screenshot
+  (pit-out view, roll cage/dash, `A. Priaulx` plate), telemetry
+  `BMW 320si E90 2008` live, and `gtr2_drive_linux.py` drove a full
+  lap (`LAP COMPLETE 0->1`, t≈268 s, gear 4 / 31 m/s) on GP
+  Hockenheim — twice (hand-fixed sandbox MAS, then pure converter
+  output `bmw_rebuild6`, md5 `e8e1c771…`). Sandbox requirements:
+  PLR WTCC segment + manual bindings (`Shovas.PLR.bak-p486-gphock`:
+  p384 bindings, GP Hockenheim track) and pristine exe
+  (`04652476…`; pilot259 patches not needed). NT-vs-GP trap: with
+  `NTHockenheim.TRK` loaded, the GP AIW racing line crosses a tyre
+  wall at (366,185) — PLR `Track File` and the driver's `--aiw`
+  must name the same layout. All sandbox-only MAS fixes are now in
+  the converter: material-tier normalization, FRESNEL stage rename,
+  car-number-prefixed DDS unprefixed aliases, constructed texture
+  names (`%02d` counter forms + split-field aliases), split-field
+  join for alternate-family records, and alternate-family gate
+  normalization (see `docs/format-findings.md` §16). Evidence:
+  `$HOME/tmp/opencode/gtr2_bmw_evidence/` (`p508_lap6.png`,
+  `p505_gate2.png`, `p487_lap.png`), `/tmp/bmw_drive_log7.csv`.
 
 ## Driving: complete (garage exit, pit lane, lap, pit-in bonus)
 
