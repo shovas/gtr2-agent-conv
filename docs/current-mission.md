@@ -116,7 +116,10 @@ build (vehgen/animation registry from stock `.lma` animations;
 no `Bip01` strings exist in any converted/stock driver GMT).
 On converted Brno that creation races first FootController
 update at session start (intermittent, DRIVE-timing dependent;
-long GRID settle did not cure it in 3 attempts). No converter-
+long GRID settle did not cure it in 3 attempts; creation site
+is `SteeringAnimation.cpp` — lookups for `Bip01 L/R Foot`,
+`Bip01 L Calf`, `Bip01 L Thigh`, failure log "Failed to create
+left foot IK solver"). No converter-
 side dependency remains to satisfy: driver GMTs/textures and
 animations resolve identically to stock (same car drives on
 Anderstorp/Curitiba). Recorded as client race; retrying entry
