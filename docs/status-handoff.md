@@ -1710,6 +1710,28 @@ Comparison vs current (pilot209/BMW + stock replication attempts):
   `BMW_320si_WHEEL_STYLE12.DDS` (or valid MAS member) and
   add a wheel DDS for 00001 (copy 00016 STYLE100 DDS as
   00001_..._STYLE12.DDS?) then retest pristine DRIVE.
+- **Wheel texture lookup trace (pilots 441–450):** sandbox
+  fixes applied: alias DDS members added (STYLE1.DDS,
+  STYLE12.DDS, STYLE100.DDS; `_R.DDS` pre-existing) and
+  FRESNEL→ADDGRAYSCALEREFLECT shader rename in 17 wheel
+  GMTs (MAS md5 `c92a1828…`→`268df773…`→`f8d39d52…` with
+  aliases). Material still fails: finalize `0x5e64e0`
+  returns -1 for BMW_320SI_WHEEL_STYLE1 at texture-entry
+  idx=2 (entries: STYLE1×3, _R, EMAP; stage54=6,
+  stage04=3, stage60=1) via `0x5de430` default path.
+  Texture name construction (`0x5dea2d`): basename +
+  `%.2d` counter + ".DDS" → `...STYLE100.DDS` (stock
+  TEXENT confirms same construction, TEXRET eax=0 for
+  arg2=3 is the *success* path at `0x5de7f0` je);
+  failure is in subsequent sub-entry load loop
+  (`0x5dda60` calls at `0x5deacd`/`0x5deb0b`, -1 return
+  sites `0x5de719`/`0x5dea0b` — FAILA0B hits with popped
+  esi=0 in BMW run). Stock succeeds with identical
+  encoding (`STYLE5\0`+`2.TGA` → STYLE500.DDS in MAS).
+  Next: trace `0x5dda60` args/return per sub-entry for
+  stock vs BMW (constructed filenames + registry/MAS
+  search path); check MAS texture index rebuild after
+  `mas_tool add` (runtime index may be cached elsewhere).
 - **Wheel material finalize trace (pilots 441–445):** sandbox
   fixes applied: alias DDS members added
   (`BMW_320si_WHEEL_STYLE1.DDS`, `..._STYLE12.DDS`;
