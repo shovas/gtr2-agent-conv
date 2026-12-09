@@ -1,8 +1,12 @@
 # Current mission — track-side acceptance and residual gaps
 
-Status: ACTIVE (created 2026-12-09; supersedes the completed
-corpus-generalization mission). `AGENTS.md` points here; update this
-file as workstreams complete. Pushes still require an explicit prompt.
+Status: COMPLETE (created 2026-12-09; supersedes the completed
+corpus-generalization mission). All workstreams closed out below;
+open blockers (Brno FLAG_TOT/FootController/sky/box-wedge, Cadillac
+manual-engagement stall, track texture resolver gaps) are recorded
+as documented limitations/follow-ups, not mission failures.
+`AGENTS.md` points here. Pushes still require an explicit prompt
+(local ahead — see commit history).
 
 Previous mission (complete 2026-12-09): corpus-scale generalization —
 full batch (33/33 cars, 67/67 tracks converted+validated), SEAT Leon

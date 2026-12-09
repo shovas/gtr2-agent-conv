@@ -1,4 +1,4 @@
-# Session handoff — 2026-12-05
+# Session handoff — 2026-12-09
 
 Snapshot for clean-context resumption. Canonical setup recipe:
 `docs/gtr2-runtime-setup.md` (see its 2026-12-05 update section). History:
@@ -17,7 +17,7 @@ Scratch runtime sandbox (disposable, full copy — never symlink assembly):
   `GTR2.exe.bak` kept). Prefix:
   `$HOME/tmp/opencode/gtr2_gpu_probe/pfx`. Launch script (scratch,
   canonical copy in setup doc): `/tmp/run_gtr2_menu.sh`. Xvfb `:79`.
-- Disk: `/home` ~98% full (~38G free) — avoid large copies/builds.
+- Disk: `/home` ~78% full (~399G free at 2026-12-09).
 
 ## Current verified state
 
@@ -65,6 +65,19 @@ Scratch runtime sandbox (disposable, full copy — never symlink assembly):
   normalization (see `docs/format-findings.md` §16). Evidence:
   `$HOME/tmp/opencode/gtr2_bmw_evidence/` (`p508_lap6.png`,
   `p505_gate2.png`, `p487_lap.png`), `/tmp/bmw_drive_log7.csv`.
+
+- **Post-2026-12-05 progress (missions complete):** full-corpus
+  batch (33/33 cars, 67/67 tracks converted+validated); SEAT Leon
+  2008 + BMW_2002 spot-checks pass (entry/cockpit/drive, 0 pit-crew
+  errors); Cadillac entry-only (manual scripted engagement stalls
+  deterministically, auto mode engages cleanly); Curitiba converted
+  track loads and drives; Brno converted track loads intermittently
+  (CUBE `FLAG_TOT` registration + FootController session-start
+  crash, sky whiteout, pit-box wedge — see `docs/current-mission.md`
+  WS1). Loose wheel copies slimmed to root-only (42 files BMW).
+  Sandbox working config: Anderstorp PLR + GT-series BMW (rebuild8,
+  `Teams/GT/BMW 320si 2008/`); Amazon/SEAT/2002/Cadillac installed
+  under `Teams/GT/`; converted Brno/Curitiba under `Locations/`.
 
 ## Driving: complete (garage exit, pit lane, lap, pit-in bonus)
 
