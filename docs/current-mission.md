@@ -108,7 +108,19 @@ decisive. The uppercase packing is retained (aligns with stock
 member naming and loader-constructed names; harmless).
 Factory trace: `FLAGMARSHAL` name → ctor `0x432290`
 (call site `0x408a06`); init setter `0x432420` writes
-`[this+0x10]` (the null sub-object). **Encoded (2026-12-09):**
+`[this+0x10]` (the null sub-object), which is the result of a
+by-name lookup (`0x407790`) for node **`Bip01 R Foot`** in the
+driver-instance object list — i.e. the sub-object is the driver
+skeleton's right-foot bone, created during driver-instance
+build (vehgen/animation registry from stock `.lma` animations;
+no `Bip01` strings exist in any converted/stock driver GMT).
+On converted Brno that creation races first FootController
+update at session start (intermittent, DRIVE-timing dependent;
+long GRID settle did not cure it in 3 attempts). No converter-
+side dependency remains to satisfy: driver GMTs/textures and
+animations resolve identically to stock (same car drives on
+Anderstorp/Curitiba). Recorded as client race; retrying entry
+succeeds intermittently (3/~23 cumulative). **Encoded (2026-12-09):**
 `_rewrite_trk` now declares stock sibling MAS archives (shared
 Skies_Central/TeamMaps2 + same-named stock location MAS files
 from the target corpus) alongside the converted archive —
