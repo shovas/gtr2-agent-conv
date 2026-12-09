@@ -742,6 +742,48 @@ def _generate_hats(src: str | Path, dst: str | Path,
     return results
 
 
+def _stock_sibling_masfiles(name: str) -> list[str]:
+    """Stock MAS archives to declare alongside the converted archive.
+
+    Stock tracks declare several MAS archives (shared skies/teammaps
+    plus per-location LowTex/map variants); the client's CUBE
+    generation registers materials/textures from every declared MAS,
+    and converted tracks omitting them can fail registration for
+    materials whose textures live in those stock archives
+    (client-verified on converted Brno: FLAG_TOT). Declare the
+    shared stock archives (always present in a GTR2 install) and
+    same-named stock location archives found in the target corpus,
+    excluding the converted archive's own name (declared separately).
+    """
+    out: list[str] = []
+    shared = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations" / "shared"
+    try:
+        shared_names = {p.name.lower(): p.name for p in shared.iterdir()
+                        if p.is_file()}
+    except OSError:
+        shared_names = {}
+    for cand in ("Skies_Central.gtr", "TeamMaps2.GTR"):
+        if cand.lower() in shared_names:
+            out.append(shared_names[cand.lower()])
+    loc_root = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
+    try:
+        loc_dirs = [p for p in loc_root.iterdir()
+                    if p.is_dir() and p.name.lower() == name.lower()]
+    except OSError:
+        loc_dirs = []
+    for d in loc_dirs:
+        try:
+            files = sorted(d.iterdir())
+        except OSError:
+            continue
+        for p in files:
+            if (p.is_file() and p.suffix.lower() == ".gtr"
+                    and p.name.lower() != f"{name}.gtr".lower()
+                    and p.name not in out):
+                out.append(p.name)
+    return out
+
+
 def _rewrite_trk(data: bytes, name: str) -> str:
     """Replace search paths with the converted track's archive locations."""
     text = data.decode("latin-1")
@@ -751,10 +793,12 @@ def _rewrite_trk(data: bytes, name: str) -> str:
         if stripped.startswith("SEARCHPATH=") or stripped.startswith("MASFILE="):
             continue
         lines.append(line)
+    siblings = "".join(f"MASFile={m}\r\n" for m in _stock_sibling_masfiles(name))
     insert = (f"SearchPath=GAMEDATA\\LOCATIONS\\Shared\r\n"
               f"SearchPath=GAMEDATA\\LOCATIONS\\{name}\r\n"
               f"MASFile={name}.gtr\r\n"
-              f"MASFile=Misc.gtr\r\n")
+              f"MASFile=Misc.gtr\r\n"
+              f"{siblings}")
     if lines and lines[0].strip().upper() == "CUBEASF":
         lines.insert(1, insert)
     else:

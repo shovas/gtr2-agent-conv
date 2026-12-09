@@ -173,6 +173,16 @@ class Race07PipelineTest(unittest.TestCase):
             self.assertEqual(entries.get("blackwhite00.tga"), b"counter00")
             self.assertEqual(report["unresolved_refs"], [])
 
+    def test_rewrite_trk_declares_stock_sibling_masfiles(self):
+        siblings = pipeline._stock_sibling_masfiles("Brno")
+        shared = {s.lower() for s in siblings}
+        if "skies_central.gtr" not in shared:
+            self.skipTest("GTR2 corpus not present")
+        out = pipeline._rewrite_trk(b"CUBEASF\r\nMASFile=Old.gtr\r\n", "Brno")
+        self.assertIn("MASFile=Brno.gtr", out)
+        for mas in siblings:
+            self.assertIn(f"MASFile={mas}", out)
+
     def test_image_ref_allows_spaces_in_filename(self):
         # Track textures may contain spaces ("RACE_GAME BANNER.DDS");
         # truncating at the space loses the ref (Brno SDFSDF material).

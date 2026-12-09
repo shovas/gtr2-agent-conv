@@ -108,11 +108,15 @@ decisive. The uppercase packing is retained (aligns with stock
 member naming and loader-constructed names; harmless).
 Factory trace: `FLAGMARSHAL` name → ctor `0x432290`
 (call site `0x408a06`); init setter `0x432420` writes
-`[this+0x10]` (the null sub-object). Failures are intermittent
-on identical configs (CUBE: 1 pass / 3 fail post-case-fix;
-session-start: 2 entries / 6 attempts) — consistent with async
-registration racing generation, not a deterministic converter
-defect. Remaining Brno issues: (1) intermittent CUBE FLAG_TOT failure
+`[this+0x10]` (the null sub-object). **Encoded (2026-12-09):**
+`_rewrite_trk` now declares stock sibling MAS archives (shared
+Skies_Central/TeamMaps2 + same-named stock location MAS files
+from the target corpus) alongside the converted archive —
+CUBE then passes deterministically (7/7 attempts vs 1/6 without);
+the session-start getter crash remains intermittent (~50%,
+2 entries / 6+ attempts on identical configs) — consistent with
+async object creation racing generation, not a deterministic
+converter defect. Remaining Brno issues: (1) intermittent CUBE FLAG_TOT failure
 and intermittent session-start
 crash at the FootController getter (1 success in 4 identical-
 config attempts; FPDRIVER exonerated by A/B), (2) sky whiteout,
