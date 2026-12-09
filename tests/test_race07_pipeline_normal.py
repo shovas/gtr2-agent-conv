@@ -28,11 +28,13 @@ class Race07PipelineNormalTest(unittest.TestCase):
     def test_macau2008_encrypted_content(self):
         """JCA-wrapped TRK/GDB/CAM and DDS textures become plaintext."""
         outdir, report = self._convert("Macau_2008")
-        self.assertEqual(report["meshes"], 39)
+        # 39 in-tree meshes + shared .scn/.trk refs now resolved from
+        # SearchPath folders (previously dropped, breaking track load).
+        self.assertEqual(report["meshes"], 1081)
         self.assertEqual(report["failed_meshes"], [])
         result = pipeline.validate_output(outdir)
         self.assertTrue(result["ok"], result["errors"])
-        self.assertEqual(result["gmt_count"], 39)
+        self.assertEqual(result["gmt_count"], 1081)
         mtype, entries = mas_tool.read_archive(outdir / "Macau_2008.gtr")
         self.assertEqual(mtype, 0)
         dds = [e for e in entries if e.name.lower().endswith(".dds")]
@@ -72,7 +74,7 @@ class Race07PipelineNormalTest(unittest.TestCase):
     def test_marrakech_racegmt_conversion(self):
         """DLC RaceGMT meshes are converted and shared refs resolved."""
         outdir, report = self._convert("Marrakech")
-        self.assertEqual(report["meshes"], 1339)
+        self.assertEqual(report["meshes"], 1349)
         self.assertEqual(report["converted_racegmt"], 65)
         self.assertEqual(report["failed_meshes"], [])
         self.assertGreater(len(report["resolved_shared"]), 0)

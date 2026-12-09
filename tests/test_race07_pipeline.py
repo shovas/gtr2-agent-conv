@@ -55,6 +55,131 @@ class Race07PipelineTest(unittest.TestCase):
             names = {e.name for e in mas_tool.read_archive(dst / "TinyTrack.gtr")[1]}
             self.assertEqual(names, {"mesh.gmt", "surface.dds"})
 
+    def test_texture_not_skipped_for_same_stem_gmt(self):
+        """A GMT sharing the texture's stem (BLACKWHITE.gmt vs
+        BLACKWHITE.TGA) must not satisfy the texture ref."""
+        template = pipeline._find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td)
+            src = root / "source" / "TinyTrack"
+            (src / "Models").mkdir(parents=True)
+            (src / "Models" / "BLACKWHITE.gmt").write_bytes(template)
+            shared = root / "LOCATIONS" / "Shared"
+            shared.mkdir(parents=True)
+            (shared / "BLACKWHITE.TGA").write_bytes(_dds_header())
+            trk = (b"CUBEASF\r\n\r\nSearchPath=GAMEDATA\\LOCATIONS\\Shared\\\r\n"
+                   b"\r\nTrackName=Tiny\r\n")
+            (src / "TinyTrack.trk").write_bytes(jca_crypt.encrypt_bytes(trk))
+            (src / "TinyTrack.gdb").write_bytes(b"TinyTrack\r\n{\r\n  TrackName=Tiny\r\n}\r\n")
+            dst = root / "converted"
+            report = pipeline.convert_track(src, dst, template=template,
+                                            target_index=False)
+            names = {e.name.lower() for e in mas_tool.read_archive(dst / "TinyTrack.gtr")[1]}
+            self.assertIn("blackwhite.tga", names)
+            self.assertEqual(report["unresolved_refs"], [])
+
+    def test_shared_mesh_ref_resolved_from_searchpath(self):
+        """A .scn MeshFile living in a SearchPath variant dir is packed
+        (Brno/2007_3DPEOPLE_01.gmt class: missing mesh aborts load)."""
+        template = pipeline._find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td)
+            src = root / "source" / "TinyTrack"
+            (src / "Models").mkdir(parents=True)
+            (src / "Models" / "mesh.gmt").write_bytes(template)
+            shared = root / "LOCATIONS" / "Shared"
+            shared.mkdir(parents=True)
+            (shared / "mesh2.gmt").write_bytes(template)
+            (shared / "mesh3.gmt").write_bytes(template)
+            (shared / "BLACKWHITE.TGA").write_bytes(_dds_header())
+            (src / "scene.scn").write_bytes(
+                b"Instance=X\r\n{\r\n  MeshFile=mesh.gmt\r\n"
+                b"  MeshFile=mesh2.gmt\r\n}\r\n")
+            trk = (b"CUBEASF\r\n\r\nSearchPath=GAMEDATA\\LOCATIONS\\Shared\\\r\n"
+                   b"\r\nTrackName=Tiny\r\nInstance=Y\r\n{\r\n"
+                   b"  MeshFile=mesh3.gmt\r\n}\r\n")
+            (src / "TinyTrack.trk").write_bytes(jca_crypt.encrypt_bytes(trk))
+            (src / "TinyTrack.gdb").write_bytes(b"TinyTrack\r\n{\r\n  TrackName=Tiny\r\n}\r\n")
+            dst = root / "converted"
+            report = pipeline.convert_track(src, dst, template=template,
+                                            target_index=False)
+            names = {e.name.lower() for e in mas_tool.read_archive(dst / "TinyTrack.gtr")[1]}
+            self.assertIn("mesh2.gmt", names)
+            self.assertIn("mesh3.gmt", names)
+            self.assertIn("blackwhite.tga", names)
+            self.assertEqual(report["unresolved_mesh_refs"], [])
+            self.assertEqual(report["unresolved_refs"], [])
+
+    def test_sibling_texture_beside_shared_gmt(self):
+        """Textures beside a shared GMT win over ambiguous global stem
+        copies (sky GMTs ship textures in their own folder)."""
+        template = pipeline._find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td)
+            src = root / "source" / "TinyTrack"
+            (src / "Models").mkdir(parents=True)
+            (src / "Models" / "mesh.gmt").write_bytes(template)
+            sky = root / "LOCATIONS" / "Shared" / "Sky"
+            sky.mkdir(parents=True)
+            (sky / "day.gmt").write_bytes(template)
+            (sky / "BLACKWHITE.DDS").write_bytes(b"sky-a")
+            other = root / "LOCATIONS" / "Shared" / "Other"
+            other.mkdir(parents=True)
+            (other / "BLACKWHITE.DDS").write_bytes(b"other-b")
+            (src / "scene.scn").write_bytes(
+                b"Instance=X\r\n{\r\n  MeshFile=day.gmt\r\n}\r\n")
+            trk = (b"CUBEASF\r\n\r\nSearchPath=GAMEDATA\\LOCATIONS\\Shared\\\r\n"
+                   b"\r\nTrackName=Tiny\r\n")
+            (src / "TinyTrack.trk").write_bytes(jca_crypt.encrypt_bytes(trk))
+            (src / "TinyTrack.gdb").write_bytes(b"TinyTrack\r\n{\r\n  TrackName=Tiny\r\n}\r\n")
+            dst = root / "converted"
+            report = pipeline.convert_track(src, dst, template=template,
+                                            target_index=False)
+            entries = {e.name.lower(): e.data
+                       for e in mas_tool.read_archive(dst / "TinyTrack.gtr")[1]}
+            self.assertEqual(entries.get("blackwhite.dds"), b"sky-a")
+            self.assertEqual(report["unresolved_refs"], [])
+
+    def test_counter_suffixed_texture_resolved(self):
+        """FLAG_TOT.DDS-style refs ship as <stem>00.<ext> in SearchPath
+        folders; pack the counter file under the requested name."""
+        template = pipeline._find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td)
+            src = root / "source" / "TinyTrack"
+            (src / "Models").mkdir(parents=True)
+            (src / "Models" / "mesh.gmt").write_bytes(template)
+            shared = root / "LOCATIONS" / "Shared"
+            shared.mkdir(parents=True)
+            (shared / "BLACKWHITE00.TGA").write_bytes(b"counter00")
+            trk = (b"CUBEASF\r\n\r\nSearchPath=GAMEDATA\\LOCATIONS\\Shared\\\r\n"
+                   b"\r\nTrackName=Tiny\r\n")
+            (src / "TinyTrack.trk").write_bytes(jca_crypt.encrypt_bytes(trk))
+            (src / "TinyTrack.gdb").write_bytes(b"TinyTrack\r\n{\r\n  TrackName=Tiny\r\n}\r\n")
+            dst = root / "converted"
+            report = pipeline.convert_track(src, dst, template=template,
+                                            target_index=False)
+            entries = {e.name.lower(): e.data
+                       for e in mas_tool.read_archive(dst / "TinyTrack.gtr")[1]}
+            self.assertEqual(entries.get("blackwhite.tga"), b"counter00")
+            self.assertEqual(report["unresolved_refs"], [])
+
+    def test_image_ref_allows_spaces_in_filename(self):
+        # Track textures may contain spaces ("RACE_GAME BANNER.DDS");
+        # truncating at the space loses the ref (Brno SDFSDF material).
+        self.assertEqual(pipeline._IMAGE_RE.findall("RACE_GAME BANNER.DDS"),
+                         ["RACE_GAME BANNER.DDS"])
+        self.assertEqual(pipeline._IMAGE_RE.findall("BLACKWHITE.TGA"),
+                         ["BLACKWHITE.TGA"])
+
     def test_aiw_garagespots_clamped_to_gtr2_slots(self):
         text = ("[Features]\ngaragespots=30\n\n[PITS]\n"
                 "TeamIndex=0\nGarPos=(0,0,0)\nTeamIndex=1\nGarPos=(1,0,0)\n"

@@ -47,7 +47,28 @@ from corpus, 60 present elsewhere) to an explained minimum.
 
 ## Workstreams
 
-### WS1 — Brno track spot-check (severity probe)
+### WS1 — Brno track spot-check (severity probe) — DONE (load blocked, cause narrowed)
+
+Converted Brno (2006) installed alongside stock in sandbox
+`Locations/Brno/`, PLR+AIW switched together. In-client load fails
+cleanly (no crash dialog; game exits after CUBE tmp.TRK generation):
+`Error loading global material BANNER2857_MAP`, then after fixes
+`SDFSDF`, then missing `2007_3DPEOPLE_01.GMT`, then `FLAG_TOT`.
+Each blocker was a distinct resolver gap, fixed in WS3 below;
+Brno reconverts now with **0 unresolved meshes/textures** except
+the FLAG_TOT material whose texture records are the
+`0x200C8`/gate-5 family: registration still fails with texture
+packed, gate 5→3, sig normalized, and texture content swapped —
+params identical to stock Brno.gtr (which has no `flag_tot.dds`
+member at all). Stock-track control was inconclusive (stock load
+hangs >2.5 min at ReadState in this sandbox, never reaching CUBE
+generation). Remaining discriminator candidates: texture-record
+blob contents for the `0x200C8` family, or template-id inputs in
+registration (`0x5e67f0`/`0x5e53c0`). Evidence in session traces
+(sandbox `UserData/Log/trace.txt` overwritten per run; CUBE error
+line `vidman.cpp 1354` quoted in commit history).
+
+### WS1 (original text)
 
 Install converted Brno from `wholegame_full1/Locations/Brno/` into
 the sandbox `Locations/Brno/` (no stock collision expected; back up
@@ -65,7 +86,14 @@ verify:
 Done when: drive evidence captured, or a failure is root-caused to
 a specific missing/wrong asset vs a converter gap (feeds WS3).
 
-### WS2 — Second-track probe with present-in-corpus unresolveds
+### WS2 — Second-track probe with present-in-corpus unresolveds — PENDING
+
+Deferred until the FLAG_TOT registration blocker clears (any track
+whose CUBE generation hits a `0x200C8`-family material will exit
+the same way; pick the second probe after the discriminator is
+found, ideally a track without that family to isolate it).
+
+### WS2 (original text)
 
 Repeat WS1's entry+drive check on one track whose unresolved names
 exist elsewhere in the corpus (candidates: Hill — `cone.dds` absent
@@ -79,7 +107,26 @@ Done when: severity classification recorded per unresolved class
 decision recorded whether WS3 is required for acceptance or only
 for completeness.
 
-### WS3 — Track texture resolver fix (conditional on WS1/WS2)
+### WS3 — Track texture resolver fix — PARTIAL (4 gaps fixed; FLAG_TOT open)
+
+Landed in `race07_to_gtr2.py` with regression tests
+(`tests/test_race07_pipeline.py`, pipeline suite green):
+1. Stem-presence skip now considers only image files (a same-stem
+   GMT no longer satisfies a texture ref — the BANNER2857 bug).
+2. Texture-ref regex allows spaces in filenames
+   (`RACE_GAME BANNER.DDS` was truncating to `banner.dds`).
+3. `.scn` **and** `.trk` MeshFile refs resolved against SearchPath
+   dirs + unique corpus (`resolved_mesh_refs` /
+   `unresolved_mesh_refs` reported; Brno meshes 82 → 975).
+4. Sibling textures beside the referencing GMT resolve first
+   (exact, else stem-unique within that GMT's dir — sky GMTs).
+5. Counter-suffix fallback (`FLAG_TOT00.DDS`, `HELI00.DDS` packed
+   under the requested name) when exact/stem/corpus all miss.
+Brno/Brno_2007/Brno_2008 reconvert fully clean; Brno_2010 has one
+remaining (`def_iga_brandsign_8x1.dds`). Open: FLAG_TOT-family
+registration rejection (see WS1 detail).
+
+### WS3 (original text)
 
 If WS1/WS2 show material failures or wrong-texture rendering from
 unresolved refs, tighten the track pipeline resolution in

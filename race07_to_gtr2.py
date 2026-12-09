@@ -23,7 +23,7 @@ import mas_tool
 import race_gmt
 from gmt_format import parse_gmt
 
-_IMAGE_RE = re.compile(r"[\w\\\.\-]+\.(?:dds|tga|bmp|jpg)", re.I)
+_IMAGE_RE = re.compile(r"[\w\\\.\- ]+\.(?:dds|tga|bmp|jpg)", re.I)
 _IMAGE_EXT = (".dds", ".tga", ".bmp", ".jpg")
 _JCA_MAGIC = b"\x0f\xb1\xff\xff"
 _TARGET_INDEX = None
@@ -74,7 +74,8 @@ def convert_track(source: str | Path, target: str | Path,
               "failed_meshes": [], "archive_members": 0,
               "resolved_shared": [], "resolved_corpus": [],
               "resolved_target": [], "resolved_stem": [],
-              "unresolved_refs": [], "split_artifact_refs_ignored": 0,
+              "unresolved_refs": [], "resolved_mesh_refs": [],
+              "unresolved_mesh_refs": [], "split_artifact_refs_ignored": 0,
               "duplicate_bytes": 0, "adapted": {}, "shortened_instances": 0,
               "clamped_garagespots": 0,
               "textures": 0, "materials": 0, "animations": 0}
@@ -92,6 +93,10 @@ def convert_track(source: str | Path, target: str | Path,
     files: dict[str, tuple[str, bytes]] = {}  # lower basename -> (name, data)
     texture_refs: set[str] = set()
     materials: set[str] = set()
+    # Texture refs attributed to the directory of the GMT referencing
+    # them (shared sky GMTs carry their textures beside them; global
+    # stem lookup is ambiguous across sky-variant folders).
+    gmt_dir_refs: dict[Path, set[str]] = {}
 
     def add_file(path: Path, data: bytes) -> None:
         data = _decrypt_jca(data)
@@ -126,12 +131,90 @@ def convert_track(source: str | Path, target: str | Path,
                     report["failed_meshes"].append(str(path))
                     continue
             report["meshes"] += 1
+            _local: set[str] = set()
             report["split_artifact_refs_ignored"] += _collect_texture_refs(
-                data, path.name, texture_refs, materials)
+                data, path.name, _local, materials)
+            texture_refs.update(_local)
+            gmt_dir_refs.setdefault(path.parent, set()).update(_local)
             add_file(path, data)
         elif path.suffix.lower() in _IMAGE_EXT:
             report["textures"] += 1
             add_file(path, data)
+    # Resolve .scn MeshFile references against the TRK SearchPath
+    # directories (and uniquely in the corpus). Tracks routinely
+    # instance shared meshes from sibling variant folders (e.g.
+    # Brno's 2007_3DPEOPLE_01.gmt under Brno_2007/MODELS); without
+    # packing them the converted track fails to load in GTR2
+    # (client-verified: CUBE tmp.TRK generation aborts on the first
+    # missing mesh). Selector-tokened refs (<EXPO> etc.) are skipped:
+    # the engine substitutes them at generation time.
+    mesh_index = _index_gmt_files(search_dirs)
+    scn_refs: set[str] = set()
+    for path in sorted(src.rglob("*")):
+        # Scene instances live in .scn files and in the .trk itself
+        # (e.g. Brno's 3DPEOPLE instances are only in the .trk).
+        if path.is_file() and path.suffix.lower() in (".scn", ".trk"):
+            text = _decrypt_jca(path.read_bytes()).decode("latin-1")
+            for raw in re.findall(r"MeshFile\s*=\s*([^\s]+)", text, re.I):
+                ref = re.sub(r"^(<[A-Za-z0-9_]+>\s*)+", "", raw)
+                if "<" in ref:
+                    continue
+                scn_refs.add(ref.replace("\\", "/").split("/")[-1])
+    mesh_corpus = None
+    for ref in sorted(scn_refs):
+        key = ref.lower()
+        if key in files:
+            continue
+        hit = mesh_index.get(key)
+        origin = "search"
+        data = None
+        source = str(hit) if hit is not None else ""
+        if hit is None:
+            if mesh_corpus is None:
+                if asset_index is not None:
+                    mesh_corpus = asset_index
+                else:
+                    from corpus_assets import AssetIndex
+                    mesh_corpus = AssetIndex([src.parent.parent],
+                                             suffixes=(".gmt",),
+                                             decrypt=_decrypt_jca)
+            resolved = mesh_corpus.resolve(ref, allow_corpus=True)
+            if resolved.status == "unique":
+                hit, data = resolved.path, resolved.data
+                source, origin = str(hit), "corpus"
+        if hit is None:
+            report["unresolved_mesh_refs"].append(ref)
+            continue
+        if data is None:
+            data = _decrypt_jca(hit.read_bytes())
+        if data[:8] == race_gmt.MAGIC:
+            converted = race_gmt.to_gtr2_gmt(data, template)
+            if converted is None:
+                report["failed_meshes"].append(str(hit))
+                continue
+            data = converted
+            report["converted_racegmt"] += 1
+        else:
+            try:
+                parse_gmt(ref, data=data)
+            except Exception:
+                report["failed_meshes"].append(str(hit))
+                continue
+        report["meshes"] += 1
+        _local = set()
+        report["split_artifact_refs_ignored"] += _collect_texture_refs(
+            data, ref, _local, materials)
+        texture_refs.update(_local)
+        if hit is not None:
+            gmt_dir_refs.setdefault(Path(hit).parent, set()).update(_local)
+        fkey = ref.lower()
+        if fkey in files:
+            if hashlib.sha256(files[fkey][1]).digest() == hashlib.sha256(data).digest():
+                report["duplicate_bytes"] += 1
+            continue
+        files[fkey] = (ref, data)
+        report["resolved_mesh_refs"].append(
+            {"ref": ref, "source": source, "origin": origin})
     report["materials"] = len(materials)
 
     # Resolve texture references that were not shipped inside the track folder
@@ -141,14 +224,47 @@ def convert_track(source: str | Path, target: str | Path,
     # stem fallback must still have exactly one distinct payload.
     corpus_index = None
     target_idx = target_index
+    # Stem-presence must only consider image files: a GMT sharing the
+    # texture's stem (BANNER2857.GMT vs BANNER2857.DDS) does not ship
+    # the texture (client-verified: Brno track failed to load on the
+    # missing banner texture while its same-stem GMT was packed).
+    image_stems = {_stem(name) for name in files
+                   if name.lower().endswith(_IMAGE_EXT)}
     for ref in sorted(texture_refs):
-        if ref in files or _stem(ref) in {_stem(name) for name in files}:
+        if ref in files or _stem(ref) in image_stems:
             continue
-        hit = shared_index.get(ref)
+        hit = None
         origin = "shared"
         payload = None
         member_name = ref
-        source = str(hit) if hit is not None else ""
+        source = ""
+        # Sibling textures beside the referencing GMT win first
+        # (exact name, else stem-unique within that GMT's directory):
+        # shared sky GMTs ship their textures beside them, and global
+        # stem lookup is ambiguous across sky-variant folders.
+        for _dir, _drefs in gmt_dir_refs.items():
+            if ref not in _drefs:
+                continue
+            try:
+                _entries = [p for p in _dir.iterdir() if p.is_file()]
+            except OSError:
+                continue
+            cand = next((p for p in _entries if p.name.lower() == ref), None)
+            if cand is None:
+                stem_cands = [p for p in _entries
+                              if p.suffix.lower() in _IMAGE_EXT
+                              and _stem(p.name) == _stem(ref)]
+                found_sib = _unique_stem_payload(stem_cands)
+                if found_sib is not None:
+                    cand, payload = found_sib
+            if cand is not None:
+                hit = cand
+                member_name = cand.name
+                source = str(cand)
+                break
+        if hit is None:
+            hit = shared_index.get(ref)
+            source = str(hit) if hit is not None else ""
         if hit is None:
             found_local = _unique_stem_payload(shared_stems.get(_stem(ref), []))
             if found_local is not None:
@@ -176,6 +292,29 @@ def convert_track(source: str | Path, target: str | Path,
                     hit, payload = stem_resolved.path, stem_resolved.data
                     source, origin = str(hit), "corpus_stem"
                     member_name = hit.name
+        if hit is None and payload is None and not _stem(ref)[-1:].isdigit():
+            # Counter-constructed names: some refs ship only as
+            # "<stem>00.<ext>" in the track's SearchPath folders
+            # (FLAG_TOT.DDS as FLAG_TOT00.DDS, HELI.DDS as HELI00.DDS
+            # in Brno_2007/TEXTURES; client-verified missing-material
+            # failures without them). Try declared dirs first, then a
+            # unique corpus basename; pack under the requested name.
+            _stem0 = _stem(ref)
+            _ext0 = ref.rsplit(".", 1)[-1] if "." in ref else "dds"
+            for _suf in ("00", "01", "02"):
+                _cand = f"{_stem0}{_suf}.{_ext0}"
+                _hit = shared_index.get(_cand)
+                if _hit is not None:
+                    hit = _hit
+                    source, origin = str(_hit), "counter"
+                    break
+                if not corpus_index:
+                    continue
+                _res = corpus_index.resolve(_cand, allow_corpus=True)
+                if _res.status == "unique":
+                    hit, payload = _res.path, _res.data
+                    source, origin = str(hit), "counter"
+                    break
         if hit is None and payload is None and target_idx is not False:
             # Last resort: an exact basename with one distinct payload in the
             # target game's own archives (a stock shared asset), then by stem.
@@ -206,10 +345,12 @@ def convert_track(source: str | Path, target: str | Path,
         if key in files:
             continue
         files[key] = (member_name, payload)
+        image_stems.add(_stem(member_name))
         report["textures"] += 1
         report[{"shared": "resolved_shared", "corpus": "resolved_corpus",
                 "target": "resolved_target", "shared_stem": "resolved_stem",
-                "corpus_stem": "resolved_stem", "target_stem": "resolved_stem"
+                "corpus_stem": "resolved_stem", "target_stem": "resolved_stem",
+                "counter": "resolved_stem"
                 }[origin]].append({"ref": ref, "source": source,
                                    "member": member_name})
 
@@ -347,7 +488,7 @@ def _collect_texture_refs(data: bytes, name: str, out: set[str],
             strings.extend(stage.strings)
         for s in strings:
             for tok in _IMAGE_RE.findall(s):
-                ref = tok.replace("\\", "/").split("/")[-1].lower()
+                ref = tok.strip().replace("\\", "/").split("/")[-1].lower()
                 if not _image_ref_is_bounded(data, tok.encode("latin-1", "ignore")):
                     ignored += 1
                     continue
@@ -386,6 +527,16 @@ def _stem(name: str) -> str:
     """Extension-insensitive key matching SimBin's texture lookup."""
     key = str(name).replace("\\", "/").split("/")[-1].lower()
     return key.rsplit(".", 1)[0] if "." in key else key
+
+
+def _index_gmt_files(dirs: list[Path]) -> dict[str, Path]:
+    """Basename -> first .gmt under the given directories (declaration order)."""
+    index: dict[str, Path] = {}
+    for d in dirs:
+        for path in d.rglob("*"):
+            if path.is_file() and path.suffix.lower() == ".gmt":
+                index.setdefault(path.name.lower(), path)
+    return index
 
 
 def _index_image_files(dirs: list[Path]) -> dict[str, Path]:
