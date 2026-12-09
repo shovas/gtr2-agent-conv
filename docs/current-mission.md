@@ -1,8 +1,9 @@
 # Current mission — corpus-scale generalization of converted-car acceptance
 
-Status: ACTIVE (created 2026-12-09; supersedes the previous mission,
-completed 2026-12-08). `AGENTS.md` points here; update this file as
-workstreams complete. Pushes still require an explicit prompt.
+Status: COMPLETE (created 2026-12-09; supersedes the previous
+mission, completed 2026-12-08). All workstreams done; two deferred
+items recorded under Completion record. `AGENTS.md` points here.
+Pushes still require an explicit prompt (4+ commits local).
 
 Previous mission (complete): BMW 320si + Amazon verified end-to-end
 (session, cockpit, laps, pit-in stop on pure converter output);
@@ -40,6 +41,50 @@ fix the `tier_normalizations` no-op on Race07 GMT tails.
   `Teams/GT/BMW 320si 2008/`, Amazon under `Teams/GT/Amazon/`.
 - Driver: `gtr2_drive_linux.py` (AIW must match PLR track layout —
   NT/GP trap documented in `docs/status-handoff.md`).
+
+## Completion record (2026-12-09)
+
+- **WS1 DONE.** Cars pass (`wholegame_full1`, 988 s): 33/33
+  converted, all validation OK. Non-clean: 9 cars × 1 unresolved
+  texture — `ows_d.dds`/`HEEL_D.DDS` parser split-fragments
+  (constructed names resolved; cosmetic), `WINDOWS_EXT.DDS` and
+  `EXTHELMET_F3000.DDS` absent from corpus under those names
+  (missing/renamed source assets), `00001_DRIVER_ARMS.DDS` (Mini)
+  and `SR3_DRIVER_HELMET_D.DDS` (RadicalSR4) present in corpus only
+  as multiple differing copies (ambiguous resolve correctly
+  rejects). Tracks pass (4036 s): 67/67 converted, validation OK;
+  126 distinct unresolved texture refs over 35 tracks — 66 absent
+  from corpus (missing/fragment artifacts), 60 present elsewhere in
+  corpus (**track-pipeline resolver gap, deferred**: files exist in
+  other tracks' TEXTURES dirs; per-track content may differ, so no
+  blind aliasing was added. Filed as follow-up below.)
+- **WS2 DONE (2 pass + 1 partial).** SEAT Leon 2008 (SearchPath
+  variant): entry + cockpit + pit-lane drive, 0 pit-crew errors
+  (`gtr2_seat_evidence/`). BMW_2002 (GTL-era): same pass
+  (`gtr2_bmw2002_evidence/`). Cadillac (unused-in-dev): entry +
+  cockpit + 0 pit-crew errors, but deterministic stall on scripted
+  gear engagement ×2 (engine idles in neutral; dies on clutch
+  engagement under script pulses; no material/minidump errors) —
+  recorded as physics/script interaction, not a loadability gap
+  (`gtr2_cadillac_evidence/`).
+- **WS3 DONE.** Root-only loose copies proven sufficient on a clean
+  converter install (pit-crew search is relative to the resolved
+  `.cas` at the car root; no manual subdir sync needed). Emission
+  slimmed from 630 files (root + every `.car` subdir) to 42 (root +
+  `.cas`-bearing subdirs, i.e. root-only for converter output).
+  Re-verified on rebuild8: entry pit-crew errors 0, lap complete,
+  `PIT-IN STOPPED` pit_k=93 (`p550_pitin8.png`).
+- **WS4 DONE.** `tier_normalizations` no-op explained: the finder
+  works on Race07 tails (3/3 starts on BODY_A); records are already
+  contiguous, and flags bit `0x40` is only set alongside an actual
+  rewrite — identity on contiguous records is correct and already
+  pinned by `test_normalize_material_tiers_contiguous`. No code
+  change.
+- **Deferred follow-ups:** (1) track-pipeline resolver for the 60
+  present-in-corpus track textures (needs per-track content
+  disambiguation policy + an in-game track spot-check drive);
+  (2) Cadillac-class stall-on-engage (script/physics tuning);
+  (3) push of local commits (prompt-gated).
 
 ## Workstreams
 

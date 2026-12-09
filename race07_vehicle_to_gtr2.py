@@ -273,8 +273,9 @@ def _emit_loose_wheel_copies(dst: Path,
     are pre-registered). Emit the wheel-family GMTs (post-fix
     archive bytes) plus every texture their materials reference
     (exact, constructed, and archived prefixed forms) into the car
-    dir and each numbered subdir holding .car files (the .cas may
-    resolve from either).
+    dir and each subdir holding a .cas (the pit-crew search is
+    relative to the resolved .cas; converter output places .cas at
+    the root — root-only verified client-side 2026-12-09).
     """
     gmts = [(name, data) for name, data in archive_entries.values()
             if name.lower().endswith(".gmt")
@@ -325,7 +326,7 @@ def _emit_loose_wheel_copies(dst: Path,
         if not child.is_dir():
             continue
         try:
-            if any(p.is_file() and p.suffix.lower() == ".car"
+            if any(p.is_file() and p.suffix.lower() == ".cas"
                    for p in child.iterdir()):
                 dirs.append(child)
         except OSError:

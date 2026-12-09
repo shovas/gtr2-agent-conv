@@ -404,7 +404,7 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                 dir=os.environ.get("TMPDIR", "/tmp")) as td:
             dst = Path(td) / "Car"
             (dst / "52").mkdir(parents=True)
-            (dst / "52" / "00052_Car.car").write_bytes(b"x")
+            (dst / "52" / "Car.cas").write_bytes(b"x")
             entries = {
                 "car_wheel_lf.gmt": ("CAR_WHEEL_LF.gmt",
                                      b"\x00CAR_WHEEL_STYLE1\x002.DDS\x00"),
