@@ -132,7 +132,12 @@ successful fix7 bytes; raw stock `.trk` + converted MAS fails
 earlier at CUBE on missing `LPTREE3D02.GMT`; head-to-head
 control 2026-12-09: identical protocol binds first-try on
 Anderstorp, never on converted Brno; stock Brno control never
-reached session (hangs pre-CUBE)). Creation-site
+reached session (hangs pre-CUBE)). Registry population traced:
+BST at `[obj+0x1bc]/[obj+0x1c4]` initialized in the vehicle-
+object constructor path (`0x465852`: count −1, array from
+`[obj+0x550]`); FPDRIVER GMT md5-identical to stock (1 mesh,
+name only — bones come from the `.lma` animation registry, not
+GMT strings). Creation-site
 caller traced to a single call at `0x557a3e` in the
 SteeringAnimation update/init path (entry `0x5571e0`, guards on
 `[owner+0x20]`/`[owner+0x30]`; bone lookups `0x407790` over the
