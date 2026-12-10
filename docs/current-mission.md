@@ -156,7 +156,7 @@ stores lookup results unchecked; a null bone result on the
 creation path leaves it null), i.e. a creation-path race whose
 window depends on converted-track load weight. No converter-
 side dependency remains; retrying entry succeeds intermittently
-(3/~140 cumulative).
+(3/~146 cumulative).
 driver-instance build). Driver GMT bytes are md5-identical to
 stock (`M-FPDRIVER2.gmt` verified) — no converter-side
 dependency remains; entry succeeds only intermittently
