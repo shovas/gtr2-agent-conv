@@ -141,7 +141,14 @@ GMT strings). Creation-site
 caller traced to a single call at `0x557a3e` in the
 SteeringAnimation update/init path (entry `0x5571e0`, guards on
 `[owner+0x20]`/`[owner+0x30]`; bone lookups `0x407790` over the
-driver object's BST at +0x1bc/+0x1c4, keys populated by vehgen
+driver object's BST at +0x1bc/+0x1c4, keys populated by vehgen.
+Breakpoint tracing of the lookup was attempted 2026-12-09
+(`winedbg` breakpoints on `0x407790`/`0x5571e0` logging
+`[obj+0x1bc]` count + array) but is **blocked by environment**:
+raw wine path missing, `umu-run winedbg` fails steamrt
+validation, direct proton wine binary needs GLIBC_2.38 —
+instrumentation requires repairing the debugger launch path
+first; recorded as the next concrete step if WS1 is resumed)
 driver-instance build). Driver GMT bytes are md5-identical to
 stock (`M-FPDRIVER2.gmt` verified) — no converter-side
 dependency remains; entry succeeds only intermittently
