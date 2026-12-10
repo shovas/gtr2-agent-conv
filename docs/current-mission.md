@@ -142,13 +142,16 @@ caller traced to a single call at `0x557a3e` in the
 SteeringAnimation update/init path (entry `0x5571e0`, guards on
 `[owner+0x20]`/`[owner+0x30]`; bone lookups `0x407790` over the
 driver object's BST at +0x1bc/+0x1c4, keys populated by vehgen.
-Breakpoint tracing of the lookup was attempted 2026-12-09
-(`winedbg` breakpoints on `0x407790`/`0x5571e0` logging
-`[obj+0x1bc]` count + array) but is **blocked by environment**:
-raw wine path missing, `umu-run winedbg` fails steamrt
-validation, direct proton wine binary needs GLIBC_2.38 —
-instrumentation requires repairing the debugger launch path
-first; recorded as the next concrete step if WS1 is resumed)
+Breakpoint tracing achieved 2026-12-09 via host `gdb -p`
+(ptrace_scope=0; `winedbg` paths all fail: missing binary,
+steamrt validation, GLIBC_2.38 vs host 2.34, nsenter denied):
+on Anderstorp the `0x407790` lookup fires 43× with registry
+count=45 on every live driver object, and creation entry
+`0x5571e0` fires twice (one with null owner fields — guarded
+early-out — one valid). Brno trace was not captured (entry
+attempts this turn all crashed at DRIVE; gdb log script at
+`/tmp/brno_gdb.txt`). Next step if resumed: attach gdb before
+DRIVE on Brno and compare lookup count/return at crash time)
 driver-instance build). Driver GMT bytes are md5-identical to
 stock (`M-FPDRIVER2.gmt` verified) — no converter-side
 dependency remains; entry succeeds only intermittently
