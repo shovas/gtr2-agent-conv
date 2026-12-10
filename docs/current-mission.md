@@ -37,7 +37,7 @@ reality, and quantify the resolver work with a fresh corpus run.
   `.trk` lists `Brno.gtr` before `3Brno_LowTex.gtr`.
 - Anderstorp binds first try in the same sandbox/PLR; Curitiba
   drives. Driver GMTs md5-identical to stock.
-- Quick tier: 199 tests / 0 failures / ~165 s (measured; the 60 s budget guideline is stale).
+- Quick tier: 242 tests / 0 failures / ~63 s (measured; the 60 s budget guideline is stale).
   Normal: 422 / 0 / ~900 s (budget 300 s).
 - Disk: 329 G free. Scratch: 79 G (`cleanup-20261207.deleteme`
   56 G, `wholegame_full1` 9.3 G, sandbox 3.0 G, one 539 MB dump).
