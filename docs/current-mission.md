@@ -123,13 +123,16 @@ left foot IK solver"). No converter-
 side dependency remains to satisfy: driver GMTs/textures and
 animations resolve identically to stock (same car drives on
 Anderstorp/Curitiba). Recorded as client race; retrying entry
-succeeds intermittently (3/~40 cumulative; retry blocks since
-the early successes are 0/~24 across LowTex/stock-set MASFile
+succeeds intermittently (3/~44 cumulative; retry blocks since
+the early successes are 0/~28 across LowTex/stock-set MASFile
 variants, long GRID/SUMMARY dwells, and loose-FPDRIVER copies on
 identical configs — successes cluster early with no config/state
 difference found: PLR diff-clean, MAS md5-identical to the
 successful fix7 bytes; raw stock `.trk` + converted MAS fails
-earlier at CUBE on missing `LPTREE3D02.GMT`). Creation-site
+earlier at CUBE on missing `LPTREE3D02.GMT`; head-to-head
+control 2026-12-09: identical protocol binds first-try on
+Anderstorp, never on converted Brno; stock Brno control never
+reached session (hangs pre-CUBE)). Creation-site
 caller traced to a single call at `0x557a3e` in the
 SteeringAnimation update/init path (entry `0x5571e0`, guards on
 `[owner+0x20]`/`[owner+0x30]`; bone lookups `0x407790` over the
