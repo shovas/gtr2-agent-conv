@@ -6,11 +6,11 @@ etc.) → **GTR2** conversion scripts. Agent-driven research project (`README.md
 keep tooling lightweight and document additions here.
 
 ## Current mission
-See `docs/current-mission.md` (the full plan with verified facts,
+See `docs/current-mission.md` (the full plan: verified facts,
 measured reality, per-workstream status/verified/next steps/done-when,
-identified problems, and operating rules; acceleration prompt
-sequence: differential analysis → wedge isolation → sky confirmation
-→ race measurement → documentation).
+identified problems, operating rules, and the acceleration prompt
+sequence Step 1→2→3→4→5 for wedge isolation, sky confirmation,
+and race measurement).
 
 ## Git tracking
 Automatically Git commit each successful, verified, logically coherent change using your best judgment. Use concise, descriptive commit messages. Exclude unrelated changes, temporary artifacts, and secrets. No user approval is required for commits. **Never `git push` automatically. Never `git push` based on an earlier/previous push approval — each push requires a fresh explicit user prompt in the current conversation for the exact current HEAD/range.** A push approval is consumed by a failed check or by any later change (fixes, scrubs, history rewrites, new commits): after remediation, report the new ready state and wait for a new explicit push prompt. Instructions to fix/scrub/rewrite/commit never authorize a push by themselves. Commits may be automatic; pushes are not. **Git push protocol:** on an explicit user request to push or "run git push protocol" (for that request only, and only while HEAD/range still match that prompt), run `python3 pre_push_check.py` first; only `git push` if it passes. Do not push on check failures, and do not push later fixes under an old prompt. On success, report the check result, number of commits pushed, ref range, and remote/branch.
