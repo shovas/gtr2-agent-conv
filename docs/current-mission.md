@@ -145,7 +145,7 @@ driver object's BST at +0x1bc/+0x1c4, keys populated by vehgen
 driver-instance build). Driver GMT bytes are md5-identical to
 stock (`M-FPDRIVER2.gmt` verified) — no converter-side
 dependency remains; entry succeeds only intermittently
-(3/~66 cumulative, 0/~50 since the early successes incl.
+(3/~72 cumulative, 0/~56 since the early successes incl.
 120 s GRID dwell and vehgen/tmp cache-clear retries; enclosing
 function is a per-frame update path, not one-shot init).
 `_rewrite_trk` now declares stock sibling MAS archives (shared
