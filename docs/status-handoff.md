@@ -6,8 +6,8 @@ Snapshot for clean-context resumption. Canonical setup recipe:
 
 ## Repository state
 
-- Branch `master`, ahead of `origin/master`, **not pushed** (push only on
-  explicit prompt after `python3 pre_push_check.py` passes).
+- Branch `master`, in sync with `origin/master` (push only on explicit prompt
+  after `python3 pre_push_check.py` passes).
 - Driver exits GTR2 gracefully via menus by default (`--no-exit-game` opts out); the 7200 s launch timeout is only a safety net (verified 2026-12-05: process gone after menu exit).
 
 Scratch runtime sandbox (disposable, full copy — never symlink assembly):

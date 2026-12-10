@@ -52,6 +52,14 @@ class WholeGameSummaryTest(unittest.TestCase):
             "report": {"trk": 2, "config": 3}})
         self.assertEqual(result["coverage"], {"trk": 2, "config": 3})
 
+    def test_runtime_banner_pinned_to_single_constant(self):
+        import conversion_status as cs
+        self.assertTrue(hasattr(cs, "RUNTIME_BANNER"))
+        self.assertIn("BMW 320si 2008", cs.RUNTIME_BANNER)
+        self.assertIn("Curitiba", cs.RUNTIME_BANNER)
+        self.assertIn("Brno", cs.RUNTIME_BANNER)
+        self.assertEqual(cs.runtime_banner(), cs.RUNTIME_BANNER)
+
     def test_missing_manifest_reports_error(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             self.assertIn("no whole-game manifest",

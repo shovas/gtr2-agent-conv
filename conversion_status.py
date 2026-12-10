@@ -49,15 +49,21 @@ FAMILIES = (
      "validation": "parse + material tail", "tool": "race_gmt.py --to-gtr2",
      "gap": "column 4 unassigned; in-game acceptance"},
     {"family": "Race 07 DLC", "source": "Race07Complete", "format": "whole track tree",
-     "status": "partial", "coverage": "12 sampled trees, 0 failed meshes",
+     "status": "partial", "coverage": "67/67 tracks converted, 0 validation failures",
      "validation": "validate_output (archive/GMT/plaintext/TRK linkage)",
      "tool": "race07_to_gtr2.py",
-     "gap": "structural only; unresolved texture refs reported per track; in-game acceptance"},
+     "gap": "structural + partial runtime: Curitiba drives cleanly; Brno "
+            "loads intermittently (FootController session-start race, sky "
+            "whiteout, pit-box wedge); 60 distinct unresolved texture "
+            "names remain (Brno_2010 def_iga_brandsign_8x1.dds etc.)"},
     {"family": "Race 07 DLC", "source": "Race07Complete", "format": "car tree",
-     "status": "partial", "coverage": "13 cars converted, 0 validation failures",
+     "status": "partial", "coverage": "33 cars converted, 0 validation failures",
      "validation": "validate_output (archive/GMT/keys/CAS linkage)",
      "tool": "race07_vehicle_to_gtr2.py",
-     "gap": "genuinely ambiguous refs reported; structural only; in-game acceptance"},
+     "gap": "structural + partial runtime: BMW 320si full laps + pit-in "
+            "stop; Amazon/SEAT Leon 2008/BMW_2002 session entry + pit-lane "
+            "drive; Cadillac session entry + auto-mode engagement; manual "
+            "scripted engagement stalls on Cadillac (auto mode works)"},
     {"family": "Race 07 / GTL / GTR2", "source": "Race07Complete,GTLSteam,GTR2Steam",
      "format": "engine/gearbox physics", "status": "partial",
      "coverage": "146 JCA .eng/.grb sources decrypt; block/single-key transfer",
@@ -82,9 +88,37 @@ FAMILIES = (
      "gap": "no whole-game pipeline"},
 )
 
+RUNTIME_BANNER = (
+    "Partial runtime acceptance (2026-12-10): converted TRK/AIW ran in a "
+    "dedicated-server session; converted GTL track (NTHockenheim) loaded "
+    "and driven a full lap in the client 2026-12-06. Converted cars now "
+    "reach client acceptance on sampled items: BMW 320si 2008 (full laps "
+    "+ pit-in stop), Amazon/SEAT Leon 2008/BMW_2002 (session entry + "
+    "pit-lane drive), Cadillac (session entry + auto-mode engagement). "
+    "Converted track Curitiba drives cleanly; Brno loads intermittently "
+    "(FootController session-start race, sky whiteout, pit-box wedge). "
+    "Broad acceptance and many tracks remain open — see "
+    "docs/current-mission.md."
+)
+
+
+def runtime_banner() -> str:
+    return RUNTIME_BANNER
+
+
 BLOCKERS = (
-    {"issue": "in-game acceptance", "state": "blocked",
-     "detail": "converted TRK/AIW consumed in a Practice1 dedicated-server session (Track Length=656.7 m); stock-content client driving verified 2026-12-05 (DXVK sandbox + gtr2_drive_linux.py: garage exit, pit lane, full lap, pit-in). Converted GTL track (NTHockenheim) loaded and driven a full lap in the client 2026-12-06 (after the MAS type-0 file-type fix in mas_tool). Remaining: converted car in the client, then breadth. Dedicated server never opens track meshes even for stock content"},
+    {"issue": "in-game acceptance", "state": "partial",
+     "detail": "converted cars now reach client acceptance on sampled "
+               "items: BMW 320si 2008 (full laps + pit-in stop on "
+               "Anderstorp and GP Hockenheim); Amazon, SEAT Leon 2008 "
+               "and BMW_2002 (session entry + pit-lane drive); Cadillac "
+               "(session entry + auto-mode engagement; manual scripted "
+               "engagement stalls deterministically). Converted track: "
+               "Curitiba drives cleanly; Brno loads intermittently (CUBE "
+               "FLAG_TOT registration race; FootController session-start "
+               "race; sky whiteout; pit-box wedge) — see "
+               "docs/current-mission.md WS1. Dedicated server never opens "
+               "track meshes even for stock content"},
     {"issue": "GMT f0 exact encoding", "state": "open",
      "detail": "mod-256 low-byte signal and family-level material association only"},
     {"issue": "RaceGMT column 4", "state": "open",
@@ -221,10 +255,7 @@ def main(argv=None) -> int:
                           f"{delta['items_with_new_problems']}, new items="
                           f"{delta['new_items']}, new unresolved refs="
                           f"{delta['new_unresolved_refs']}")
-        print("\nPartial runtime acceptance: converted TRK/AIW ran in a "
-              "dedicated-server session; converted GTL track geometry was "
-              "loaded and driven a full lap in the client 2026-12-06. No "
-              "converted car has yet reached client acceptance.")
+        print("\n" + RUNTIME_BANNER)
     return 0
 
 

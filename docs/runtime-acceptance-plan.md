@@ -64,3 +64,15 @@ Isolated scratch sandbox; read-only GTR2 source; Xvfb; `WINEDEBUG=-all` normal; 
 - **Next:** trace population of `[manager+0x22c]` transform arrays during registration (stock vs converted diff of array entries at `0x62e835` hits), fix the registration gap at source; then cockpit + telemetry.
 - **Update (pilots 162–168, PAUSED):** stock-vs-converted dumps at `0x62e835`: manager counts/fields and parent arrays identical; difference confined to `arr244` element tails `+0x38..+0x57` (converted `+Inf`/NaN vs stock floats). Sandbox `.hdc` zero-value suspects (anti-sway, wing ranges/settings, radiator/brake ducts, RWPeakYaw) patched to stock values — still crashes at `0x458085`, Restart 0. Sandbox state at pause: exe = VAL v4 + cave fixes (md5 `64a778114ac5032f…`, backup `GTR2.exe.bak-20261206-pilot161pre` = pre-skip-store), PLR = converted BMW/Hockenheim NT (backup `Shovas.PLR.bak-20261206-pilot162conv`), `.hdc` patched (backup `/tmp/bmw_hdc_pre167.hdc`), `.cas` = stock tires/spindles/steering + DEBRIS5–8 on, DEBRIS0–4/BACKFIRE/MOTEC/FPDRIVER off. Details: §15 Addendum 26.
 - **Resume:** trace writer of `arr244` elem tail fields during registration (`0x62e700` chain) stock-vs-converted; Inf at `+0x38` implies a computed zero divisor not in `.hdc` key diffs. Then cockpit + telemetry. Phase 3 untouched.
+
+## Superseded — 2026-12-10 update (Phase 2 complete; see `docs/status-handoff.md`)
+
+The "PAUSED … still no cockpit/telemetry" framing above (pilots 162–168) is
+stale: the converted BMW 320si 2008 now loads, enters sessions, exits pits and
+completes full laps in the pristine GTR2 client (Anderstorp and GP
+Hockenheim), and completes the `--bonus` pit-in round-trip; a second car
+(Volvo Amazon) and a second track (Curitiba) are also verified. Remaining
+open items are itemised in `docs/current-mission.md` (Brno `FLAG_TOT`/
+`FootController` race, sky whiteout, pit-box wedge; Cadillac manual
+engagement; track texture resolver gaps). Do not treat the Phase 2 pilot
+notes as the current state.
