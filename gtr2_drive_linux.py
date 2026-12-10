@@ -153,6 +153,25 @@ for fn,args,rest in [('XOpenDisplay',[ctypes.c_char_p],ctypes.c_void_p),
 Xtst.XTestFakeKeyEvent.argtypes=[ctypes.c_void_p,ctypes.c_uint,ctypes.c_int,ctypes.c_ulong]
 Xtst.XTestFakeKeyEvent.restype=ctypes.c_int
 _disp=X11.XOpenDisplay(b':79')
+def _read_plr_bindings(path):
+    """Parse the PLR's Control - * keys into {label: DIK code}.
+
+    Returns {} if the file is missing/unreadable. Labels are the PLR's
+    own names (``Shift Up``, ``First Gear``, ``Clutch In``, ...).
+    DIK codes are the integer inside ``(0, N)``.
+    """
+    out = {}
+    try:
+        text = open(path, errors='ignore').read()
+    except OSError:
+        return out
+    for line in text.splitlines():
+        m = re.search(r'Control - ([A-Za-z ]+?)\s*=\s*"\(0,\s*(\d+)\)"', line)
+        if m:
+            out[m.group(1).strip()] = int(m.group(2))
+    return out
+
+
 def _find_top():
     # locate the GTR2 top-level window by name among direct root children (id changes per session)
     X11.XQueryTree.argtypes=[ctypes.c_void_p,ctypes.c_ulong,ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.POINTER(ctypes.c_ulong)),ctypes.POINTER(ctypes.c_uint)]
@@ -249,7 +268,28 @@ def main():
     ap.add_argument('--no-exit-game',dest='exit_game',action='store_false')
     ap.add_argument('--log',default='/tmp/drive_log.csv')
     ap.add_argument('--aiw',default=os.path.expanduser('~/tmp/opencode/gtr2_full_sandbox/GameData/Locations/Anderstorp/3Anderstorp.AIW'))
+    ap.add_argument('--plr',default=os.path.expanduser('~/tmp/opencode/gtr2_full_sandbox/UserData/Shovas/Shovas.PLR'))
+    ap.add_argument('--check-bindings',action='store_true',help='print PLR key bindings and exit')
     args=ap.parse_args()
+    # Introspect PLR bindings so key-name assumptions (q/g/j/...) are
+    # validated against the profile actually loaded by the client.
+    plr_bindings = _read_plr_bindings(args.plr)
+    # Logical key names used by the drive script -> PLR binding labels.
+    KEY_LABELS = {'q': 'Clutch In', 'g': 'Shift Up', 'j': 'Shift Down',
+                   'f': 'First Gear', 'w': 'Ignition', 's': 'Starter'}
+    if plr_bindings:
+        print('PLR bindings:', ' '.join(f"{k}={v}" for k,v in plr_bindings.items()), flush=True)
+        for k, label in KEY_LABELS.items():
+            diK = plr_bindings.get(label)
+            if diK is None:
+                print(f'WARNING: PLR has no {label!r}; keeping hardcoded keycode for {k}', flush=True)
+            else:
+                if KEYS.get(k) is not None and diK != KEYS[k]:
+                    print(f'WARNING: PLR {label!r} DIK={diK} != hardcoded {KEYS[k]} ({label}); '
+                          f'using PLR DIK', flush=True)
+                KEYS[k] = diK
+    if args.check_bindings:
+        return
     track=Track(args.aiw)
     prof=track.speed_profile()
     print(f'main={len(track.main)} pit={len(track.pit)} lap={track.lap:.0f}',flush=True)
