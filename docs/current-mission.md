@@ -140,7 +140,8 @@ driver object's BST at +0x1bc/+0x1c4, keys populated by vehgen
 driver-instance build). Driver GMT bytes are md5-identical to
 stock (`M-FPDRIVER2.gmt` verified) — no converter-side
 dependency remains; entry succeeds only intermittently
-(~3/~40 cumulative, 0/~21 since the early successes).
+(3/~48 cumulative, 0/~32 since the early successes; enclosing
+function is a per-frame update path, not one-shot init).
 `_rewrite_trk` now declares stock sibling MAS archives (shared
 Skies_Central/TeamMaps2 + same-named stock location MAS files
 from the target corpus) alongside the converted archive —
