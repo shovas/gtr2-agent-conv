@@ -95,3 +95,19 @@ their leisure. **Execution:** old candidates staged on 2026-12-01 into
   check whether any active handoff/doc still treats them as baseline evidence;
   extract only small report/manifest files if needed.
 - Do not move/delete items with unclear ownership or active use, even if old.
+
+## Review (2026-12-10)
+
+**Scope:** `$HOME/tmp/opencode`. Inventory taken 2026-12-10.
+
+- **Keep folder:** `../tmpdir-cleanup-keeps-20261210/` (sibling of
+  `project/`) now holds `manifest.json`, `asset-cache.json`,
+  `conversion-report.json` extracted from the whole-game outputs
+  (`wholegame_full1`, superseded by the post-fix `wholegame_tracks2`
+  run; the `wholegame_tracks2` report versions are kept).
+- **Staged:** the superseded `wholegame_full1/` (9.3 G) moved into
+  `~/tmp/opencode/cleanup-20261207.deleteme/` (staging dir now ~66 G).
+  No deletions performed; end user should review that directory.
+- **Left in place:** `wholegame_tracks2/` (5.1 G, active work; its
+  reports extracted to the keep folder).
+- **Minidumps:** none found under `$HOME/tmp/opencode` today.
