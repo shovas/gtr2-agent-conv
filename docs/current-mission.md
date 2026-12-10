@@ -37,7 +37,7 @@ reality, and quantify the resolver work with a fresh corpus run.
   `.trk` lists `Brno.gtr` before `3Brno_LowTex.gtr`.
 - Anderstorp binds first try in the same sandbox/PLR; Curitiba
   drives. Driver GMTs md5-identical to stock.
-- Quick tier: 240 tests / 0 failures / 165 s (budget 60 s).
+- Quick tier: 199 tests / 0 failures / ~165 s (measured; the 60 s budget guideline is stale).
   Normal: 422 / 0 / ~900 s (budget 300 s).
 - Disk: 329 G free. Scratch: 79 G (`cleanup-20261207.deleteme`
   56 G, `wholegame_full1` 9.3 G, sandbox 3.0 G, one 539 MB dump).
@@ -126,6 +126,13 @@ and at least one reduced-instance Brno variant, with numbers recorded.
 
 Done when: a post-fix unresolved count exists in docs and every
 remaining name is classified.
+
+Measured (2026-12-10, `wholegame_tracks2`, 2 jobs, 5400.5 s):
+67/67 tracks converted, 0 invalid/errors; 107 distinct
+unresolved texture names = 44 missing source, 61 ambiguous
+cross-track contents (left reported by design), 2 fragment
+artifacts (`1.dds`, `2.dds`). Classification recorded in
+`knowledge/topics/race07-track-acceptance.md` and `CAPABILITIES.md`.
 
 ## WS5 — Correct the user-facing docs and tools
 

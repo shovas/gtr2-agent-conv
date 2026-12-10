@@ -57,13 +57,26 @@
 
 ## Resolver gaps (remaining)
 
-- 126 distinct unresolved track texture names in the pre-fix batch
-  (66 absent from corpus, 60 present elsewhere); post-fix corpus
-  count unmeasured. Track-specific: `def_iga_brandsign_8x1.dds`
-  (Brno_2010).
+- Pre-fix batch: 126 distinct unresolved track texture names
+  (66 absent from corpus, 60 present elsewhere).
+- Post-fix full track pass (`wholegame_tracks2`, `--kind track
+  --no-resume`, 2 jobs, 5400.5 s): 67/67 tracks converted, 0
+  invalid/errors; **107 distinct** unresolved names, classified:
+  (a) missing source — 44; (b) resolver gap worth fixing — 0
+  (all 61 present-in-corpus names are ambiguous across tracks,
+  so the corpus-wide basename index deliberately leaves them
+  reported); (c) fragment artifact — 2 (`1.dds`, `2.dds`).
+  Track-specific example `def_iga_brandsign_8x1.dds` (Brno_2010)
+  is ambiguous across tracks, not uniquely resolvable.
 - Resolver fixes landed: stem-presence skip (image files only),
   spaces in filenames, `.scn`/`.trk` mesh refs, sibling textures
   first, counter-suffix fallback with uppercase member names.
+- Sky-placeholder skip (2026-12-10): tiny (<1024 B) sky-class
+  members (`sky`, `cloud`, `star`, `skybox` tokens) are dropped
+  when a stock sibling MAS archive ships a same-named member
+  larger than 1024 B (Brno `skyboxi.dds` 240 B vs stock
+  `SKYBOXI.DDS` 1024x128). Report counter `placeholder_skipped`;
+  regression test in `tests/test_race07_pipeline.py`.
 
 ## Cadillac (converted car, client-tested)
 

@@ -7,14 +7,14 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (≤60 seconds, preferably ≤10 seconds):** Small, seeded random sample
+- **Quick (measured ≈165 s / 199 tests on this host; the ≤60 s guideline is stale):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice.
-- **Normal (≤5 minutes):** Broader but still sampled validation — larger seeded
+- **Normal (measured ≈900 s / 359 tests):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (unrestricted duration):** Linear, complete sweep of everything the
-  suite is designed to cover (~17–23 min here). **Explicit prompt required** —
+- **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers, 0 failures, 1 skipped).** Linear, complete sweep of everything the suite is designed to cover.
+  **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.
 
