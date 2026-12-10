@@ -346,7 +346,7 @@ present (562 MB).
 
 ### Next steps
 1. Delete or stage the sandbox minidump (562 MB):
-   `/home/isiconv/tmp/opencode/gtr2_full_sandbox/UserData/Log/Minidump/GTR2_1.1000-20261210-143604-280-284.dmp`.
+   `UserData/Log/Minidump/GTR2_1.1000-20261210-143604-280-284.dmp` (under the disposable sandbox).
 
 ### Done when
 Staging dirs are documented, keep-folder holds the reports, and no
