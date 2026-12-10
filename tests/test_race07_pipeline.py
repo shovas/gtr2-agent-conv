@@ -183,6 +183,33 @@ class Race07PipelineTest(unittest.TestCase):
         for mas in siblings:
             self.assertIn(f"MASFile={mas}", out)
 
+    def test_sky_placeholder_skipped_when_stock_larger(self):
+        """Tiny sky-class textures are skipped when a stock sibling
+        archive ships a larger same-named member."""
+        template = pipeline._find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        if not (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations" / "Brno").is_dir():
+            self.skipTest("GTR2 corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td)
+            src = root / "source" / "Brno"
+            (src / "Models").mkdir(parents=True)
+            (src / "Models" / "mesh.gmt").write_bytes(template)
+            (src / "Textures").mkdir()
+            (src / "Textures" / "skyboxi.dds").write_bytes(b"X" * 100)
+            trk = (b"CUBEASF\r\n\r\nSearchPath=GAMEDATA\\LOCATIONS\\Brno\\\r\n"
+                   b"\r\nTrackName=Brno\r\n")
+            (src / "Brno.trk").write_bytes(jca_crypt.encrypt_bytes(trk))
+            (src / "Brno.gdb").write_bytes(b"Brno\r\n{\r\n  TrackName=Brno\r\n}\r\n")
+            dst = root / "converted"
+            report = pipeline.convert_track(src, dst, template=template,
+                                            target_index=False)
+            entries = {e.name.lower(): e.data
+                       for e in mas_tool.read_archive(dst / "Brno.gtr")[1]}
+            self.assertNotIn("skyboxi.dds", entries)
+            self.assertEqual(report["placeholder_skipped"], 1)
+
     def test_image_ref_allows_spaces_in_filename(self):
         # Track textures may contain spaces ("RACE_GAME BANNER.DDS");
         # truncating at the space loses the ref (Brno SDFSDF material).

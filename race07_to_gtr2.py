@@ -78,7 +78,8 @@ def convert_track(source: str | Path, target: str | Path,
               "unresolved_mesh_refs": [], "split_artifact_refs_ignored": 0,
               "duplicate_bytes": 0, "adapted": {}, "shortened_instances": 0,
               "clamped_garagespots": 0,
-              "textures": 0, "materials": 0, "animations": 0}
+              "textures": 0, "materials": 0, "animations": 0,
+              "placeholder_skipped": 0}
 
     if template is None:
         template = _find_gtr2_gmt_template()
@@ -138,6 +139,16 @@ def convert_track(source: str | Path, target: str | Path,
             gmt_dir_refs.setdefault(path.parent, set()).update(_local)
             add_file(path, data)
         elif path.suffix.lower() in _IMAGE_EXT:
+            # Skip tiny sky-class placeholders when a stock sibling
+            # archive ships a detailed same-named texture (else the
+            # local placeholder shadows it -> white sky in-client).
+            _sky = any(tok in path.name.lower()
+                       for tok in _SKY_PLACEHOLDER_TOKENS)
+            if (_sky and len(data) < 1024
+                    and _stock_sibling_has_larger(name, path.name, 1024)):
+                report["placeholder_skipped"] = \
+                    report.get("placeholder_skipped", 0) + 1
+                continue
             report["textures"] += 1
             add_file(path, data)
     # Resolve .scn MeshFile references against the TRK SearchPath
@@ -346,6 +357,16 @@ def convert_track(source: str | Path, target: str | Path,
             payload = _decrypt_jca(hit.read_bytes())
         if payload is None:
             report["unresolved_refs"].append(ref)
+            continue
+        # Skip tiny sky-class placeholders when a stock sibling
+        # archive ships a detailed same-named texture (else the
+        # local placeholder shadows it -> white sky in-client).
+        _sky = any(tok in member_name.lower()
+                   for tok in _SKY_PLACEHOLDER_TOKENS)
+        if (_sky and len(payload) < 1024
+                and _stock_sibling_has_larger(name, member_name, 1024)):
+            report["placeholder_skipped"] = \
+                report.get("placeholder_skipped", 0) + 1
             continue
         key = member_name.lower()
         if key in files:
@@ -740,6 +761,44 @@ def _generate_hats(src: str | Path, dst: str | Path,
             entry["dry_run"] = True
         results.append(entry)
     return results
+
+
+_SKY_PLACEHOLDER_TOKENS = ("sky", "cloud", "star", "skybox")
+
+
+def _stock_sibling_has_larger(name: str, basename: str,
+                              min_size: int) -> bool:
+    """True if a stock sibling MAS carries a same-basename member
+    larger than ``min_size`` (the placeholder-shadowing case).
+
+    Stock tracks ship detailed sky textures (e.g. 1024x128 DXT5,
+    174,992 B) under the same member name as a tiny Race07
+    placeholder (e.g. 8x8 DXT5, 240 B). The converted MAS is
+    declared first in the .trk, so its member shadows the stock
+    one -> white sky in-client. Skipping the placeholder lets the
+    stock member win. Client-verified empirically on Brno
+    (docs/current-mission.md WS1).
+    """
+    import mas_tool
+    for mas in _stock_sibling_masfiles(name):
+        # Resolve the stock archive path under the target corpus.
+        loc_root = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
+        cand_dirs = [d for d in loc_root.iterdir()
+                     if d.is_dir() and d.name.lower() == name.lower()]
+        # Shared stock archives (Skies_Central etc.) live under shared/.
+        cand_dirs.append(loc_root / "shared")
+        for d in cand_dirs:
+            p = d / mas
+            if not p.is_file():
+                continue
+            try:
+                _mtype, entries = mas_tool.read_archive(p)
+            except Exception:
+                continue
+            for e in entries:
+                if e.name.lower() == basename.lower() and len(e.data) > min_size:
+                    return True
+    return False
 
 
 def _stock_sibling_masfiles(name: str) -> list[str]:
