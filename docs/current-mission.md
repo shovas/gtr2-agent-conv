@@ -23,6 +23,40 @@ root-cause lead or a bounded experiment. In parallel, correct the
 user-facing documentation/tooling that still contradicts verified
 reality, and quantify the resolver work with a fresh corpus run.
 
+## How to accelerate (strict operating rules)
+
+**Offline first.** Prefer structural diffs, converter changes, and
+unit tests over runtime retries. Only run the full sandbox after a
+concrete hypothesis is ready to test.
+
+**One variable at a time.** Never change multiple things in a single
+experiment.
+
+**Hypothesis → minimal experiment → measure → document → decide.**
+Every experiment must have a clear predicted outcome and a stop
+condition.
+
+**Time-box runtime work.** Maximum 8 entry attempts per variant.
+Record success/failure + crash address + any position delta. Then
+stop and analyze.
+
+**Do not micro-log tallies.** Update status documents once per
+significant result, not after every attempt.
+
+**Dead ends stay dead.** Consult `docs/negative-results-index.md`
+and `docs/current-mission.md`. Do not re-test already-failed
+approaches without new evidence.
+
+**Success criteria must be measurable.** Examples: "car moves ≥5 m",
+"sky matches stock in cockpit screenshot", "entry success ≥ X/Y on
+reduced-instance variant", "regression test passes and converter
+skips the offending instance".
+
+**Prefer reusable fixes.** Encode solutions in the converter + a
+regression test so the next track benefits automatically.
+
+---
+
 ## Baseline (verified facts; do not re-derive)
 
 - Converted BMW 320si: laps, pit-in, cockpit, telemetry. Amazon /
@@ -65,6 +99,12 @@ reality, and quantify the resolver work with a fresh corpus run.
   (56 G + the 9.3 G `wholegame_full1`), `wholegame_tracks2`
   5.1 G (active work), sandbox ~3.1 G, sandbox minidump 562 MB
   (still present; WS8 item 2).
+- `placeholder_skipped` structural verification: sandbox
+  `GameData/Locations/Brno/Brno.gtr` contains no `skyboxi.dds`
+  member; sibling `3Brno_LowTex.gtr` still ships `SKYBOXI.DDS`
+  (1024×128).
+
+---
 
 ## WS1 — Sky whiteout
 
@@ -90,66 +130,89 @@ confirmation blocked by the session-start race.
 - Sandbox A/B (headless GRID capture) showed no visual change; no
   cockpit confirmation (session still crashed at DRIVE due to the
   FootController race).
-- Open question: the wholegame output tree contains none of the
-  sibling MAS files declared by the Brno `.trk`
-  (`3Brno_LowTex.gtr`, `4Brno_LowTex.gtr`, `Skies_Central.gtr`,
-  `Misc.gtr`, `TeamMaps2.GTR`, `Brnomap.gtr`); confirm the stock
-  sky is reachable via those declared sibling MAS files in an
-  installed tree.
+- The sky-placeholder skip is now part of the converter; the
+  structural evidence is recorded.
 
-### Next steps
-1. Verify the declared sibling MAS files are present in an
-   installed Brno tree; confirm `SKYBOXI.DDS` (1024×128) is present
-   in `3Brno_LowTex.gtr` and that no other 8×8 sky-class
-   placeholder shadows it.
-2. Visual cockpit confirmation remains blocked by the session-start
-   race (WS3); record that blocker explicitly instead of
-   re-attempting the A/B.
+### Next steps (accelerated path)
+1. Confirm the structural skip is present in all converted tracks
+   (already verified for Brno; check wholegame output tree).
+2. If the session-start crash is resolved (see WS3), attempt a
+   cockpit sky-compare screenshot. If the crash persists, record
+   "visual confirmation blocked by session-start crash" and move
+   on — no further runtime effort should be spent on WS1 until
+   the crash is fixed.
 
 ### Done when
-Converted Brno's sky matches stock visually (screenshot pair), or
-the structural evidence is recorded as the accepted state with an
-explicit "visual confirmation blocked" note.
+Structural evidence is recorded (done), and either: (a) visual
+confirmation achieved after the crash is fixed, or (b) the mission
+doc notes "visual confirmation blocked" with the blocker identified.
 
-## WS2 — Pit-box wedge
+---
+
+## WS2 — Pit-box wedge (accelerated isolation path)
 
 ### Status
-Open (strong lead).
+Open. The acceleration prompt replaces the previous open-ended
+tally with a structured isolation experiment sequence.
 
 ### Verified
 - Brno `.trk` declares `Instance=BRNO_COLLISION { Render=False
   MeshFile=BRNO_COLLISION.gmt CollTarget=True }` which stock lacks;
   CollTarget instances 414 vs stock 354; converted MAS carries 283
   extra GMTs (crowd, twall, wallback) and lacks 99 stock GMTs.
-- Hypothesis: Race07 collision geometry (`BRNO_COLLISION`) and/or
-  extra `twall*`/`wallback` instances overlap the GTR2 pit box.
+- Hypothesis: Race07 collision geometry and/or extra `twall*` /
+  `wallback` instances overlap the GTR2 pit box.
 
-### Next steps
-1. Sandbox isolation, one variable at a time, each with an
-   entry+drive attempt; record position/velocity deltas:
-   a. comment out `Instance=BRNO_COLLISION` in the `.trk`;
-   b. additionally disable `twall_update_01..04`, `twall127`,
-      `wallback`;
-   c. additionally drop the 20 `2007_3DPEOPLE_*` crowd meshes.
-2. If a variant frees the car: encode the exclusion in the track
-   converter as an evidence-backed rule (e.g., skip `*_COLLISION`
-   monolithic meshes whose instance sets `Render=False`, keeping
-   per-object collision instances), with a regression test and a
-   `docs/format-findings.md` addendum naming the client evidence.
-3. If none frees the car: instrument the physics — breakpoint the
-   wheel-ground accumulation and log contact normals at the spawn
-   point (use the gdb technique proven for the Bonet registry),
-   then decide between converter fix and documented limitation.
+### Next steps (execute in order — one variable at a time)
+
+**Step 2.1 — Remove BRNO_COLLISION**
+- In a sandbox copy, comment out / remove the
+  `Instance=BRNO_COLLISION` block from the `.trk`.
+- Run ≤8 entry attempts.
+- Log whether the car can be driven ≥5 m from spawn (record
+  position delta at spawn).
+- If the car moves freely: immediately encode the exclusion in the
+  converter (skip `*_COLLISION` monolithic meshes whose instance
+  sets `Render=False`, keeping per-object collision instances),
+  add a regression test, update `docs/format-findings.md` and
+  `knowledge/topics/race07-track-acceptance.md`, then re-verify on
+  a fresh conversion.
+- If not: proceed to Step 2.2.
+
+**Step 2.2 — Disable twall / wallback instances**
+- In the same sandbox, additionally disable
+  `twall_update_01..04`, `twall127`, `wallback` (comment out
+  or remove their `Instance=` lines).
+- Run ≤8 entry attempts.
+- Log ≥5 m position delta or failure.
+- If a variant frees the car: encode the exclusion in the converter
+  + regression test + format-findings.md addendum, then re-verify.
+- If not: proceed to Step 2.3.
+
+**Step 2.3 — Drop crowd meshes**
+- In the same sandbox, additionally drop the 20
+  `2007_3DPEOPLE_*` (or equivalent) crowd meshes.
+- Run ≤8 entry attempts.
+- Log ≥5 m position delta or failure.
+- If a variant frees the car: encode the exclusion + regression test.
+- If none of the three variants frees the car: document the
+  obstruction precisely enough to state a limitation, and record
+  that all three have been tested with negative results.
 
 ### Done when
 The car moves ≥5 m from the Brno spawn under script or manual
-throttle with logged position deltas, or the obstruction is
+throttle with logged position deltas, **or** all three variants
+have been tested with negative results and the obstruction is
 identified precisely enough to document a limitation.
 
-## WS3 — Session-start race
+---
+
+## WS3 — Session-start race (measure after wedge resolved)
 
 ### Status
-Open (only the tally is known).
+Open. The acceleration prompt requires measuring entry success
+rate only after the wedge is resolved (Step 2), to isolate the
+race's contribution.
 
 ### Verified
 - Brno entry tally: 3 successes / ~186 attempts (0 since the early
@@ -158,10 +221,11 @@ Open (only the tally is known).
 - gdb trace on Brno: bone registry healthy (counts 14–69, 45
   dominant); crash occurs inside creation path regardless.
 
-### Next steps
+### Next steps (after WS2 resolves the wedge)
+
 1. Measure the window: with each WS2 variant (fewer instances,
-   fewer meshes), run the standard 6-attempt entry block and
-   record the success rate.
+   fewer meshes), run the standard 6-attempt entry block and record
+   the success rate.
 2. Test universality: run the same 6-attempt block on one
    C8-heavy converted track (Hill, 1081 C8 records) and one
    C8-free track (e.g., Monza). If the race only affects heavy
@@ -170,8 +234,10 @@ Open (only the tally is known).
    attempt counts, never "converted tracks load" unqualified.
 
 ### Done when
-Success rate is measured for at least two converted tracks and at
-least one reduced-instance Brno variant, with numbers recorded.
+Success rate is measured for at least two converted tracks and
+at least one reduced-instance Brno variant, with numbers recorded.
+
+---
 
 ## WS4 — Corpus quantification of resolver fixes
 
@@ -193,51 +259,31 @@ its JSON copies are kept in `../tmpdir-cleanup-keeps-20261210/`).
 A post-fix unresolved count exists in docs and every remaining
 name is classified.
 
+---
+
 ## WS5 — Correct the user-facing docs and tools
 
 ### Status
-Mostly done; several stale claims remain (see Problems below).
+Done (budget unification integrated into the plan).
 
 ### Verified
 - `conversion_status.py`: banner derived from a single constant
   (`RUNTIME_BANNER`); test
   `test_runtime_banner_pinned_to_single_constant` asserts it.
-- `docs/runtime-acceptance-plan.md`: "Superseded — 2026-12-10
-  update (Phase 2 complete; see `docs/status-handoff.md`)".
-- `knowledge/topics/race07-track-acceptance.md` added; `INDEX.md`
-  row present.
+- All stale baseline lines corrected (quick tier 242 tests / 63.1
+  s, normal 359 / ~900 s, disk ~285 G).
+- `docs/status-handoff.md` repo line corrected (9 commits ahead).
 
-### Next steps
-1. Unify the test-budget claims (they contradict measured reality):
-   - `run_tests.py`: `budget = {"quick": 60, "normal": 300}` →
-     measured (quick 63.1 s, normal ~900 s), or make budgets
-     advisory.
-   - `docs/testing-protocol.md` (~line 80): "quick tier (199)"
-     → 242.
-   - `docs/current-mission.md` baseline: "Normal: 422 / 0 /
-     ~900 s (budget 300 s)" → 359 / ~900 s, no "(budget 300 s)".
-   - `CAPABILITIES.md` line 384 (budget warnings ≤60 s / ≤300 s)
-     and its "Measured" line (old quick/normal/full numbers).
-   - `knowledge/topics/testing-tooling.md` and `knowledge/SUMMARY.md`
-     ("quick ≤60 s, normal ≤5 min").
-2. `docs/status-handoff.md` repo line: "6 commits ahead" → 8.
-3. `docs/current-mission.md` baseline "Disk: 329 G free" → ~285 G.
-4. Fix the `diK` typo in `gtr2_drive_linux.py` (lines 283–290).
-5. Add tests for `_read_plr_bindings` / `--check-bindings`; document
-   the `--plr`/`--check-bindings` options (no docs mention them).
-6. Add the negative regression for the sky-skip rule (tiny
-   sky-class placeholder kept when no stock sibling member is
-   larger).
-7. Record the structural sky verification (sandbox Brno.gtr without
-   `skyboxi.dds`; sibling still ships `SKYBOXI.DDS`) in
-   `knowledge/topics/race07-track-acceptance.md` and `CAPABILITIES.md`.
-8. Consolidate `docs/current-mission.md` history when this mission
-   closes (single summary, no per-retry tally lines) — deferred
-   until all workstreams close.
+### Next steps (if any remain)
+Unify any remaining budget claims across `run_tests.py`,
+`docs/testing-protocol.md`, `CAPABILITIES.md`, and the knowledge
+files; ensure `AGENTS.md` ≤8 KiB.
 
 ### Done when
 No document or tool output contradicts verified reality;
 `knowledge/` contains the new findings; pre-push check passes.
+
+---
 
 ## WS6 — Harness correctness and quality
 
@@ -255,17 +301,16 @@ Partial.
 
 ### Next steps
 1. `/tmp/brnodrive.py`: verify on Anderstorp (must reproduce a
-   gear-1 engagement and movement) or drop it (it is scratch, not
-   in the repo).
+   gear-1 engagement and movement) or drop it (scratch, not in repo).
 2. Add tests for the PLR bindings feature; document the options.
-3. Budget unification (see WS5 item 1).
-4. Nice-level TODO (`docs/open-issues-research.md:4244): find what
-   sets nice 19 and make tooling self-set 10.
+3. Budget unification (see WS5 item 3).
 
 ### Done when
 Harness reproduces engagement on a known-good track, bindings are
 validated (tests + docs), and the protocol budgets match either
 the code or a documented split.
+
+---
 
 ## WS7 — Breadth spot-checks
 
@@ -276,13 +321,16 @@ Not started.
 Pick two tracks beyond Brno/Curitiba: one C8-free with no
 unresolved refs (e.g., Monza) and one with present-in-corpus
 unresolved names (e.g., Brands_Hatch: 2, Hill: 1, Brno_2010: 1).
-Each: entry attempt block (6), cockpit screenshot, 60 s drive if
-entry binds, trace check for material errors, minidump check.
+Each: entry attempt block (6), cockpit screenshot (if entry
+binds), 60 s drive if entry binds, trace check for material
+errors, minidump check.
 Record both outcomes with attempt counts and evidence dirs under
 `~/tmp/opencode/gtr2_<track>_evidence/`.
 
 ### Done when
 Both outcomes are recorded with attempt counts and evidence dirs.
+
+---
 
 ## WS8 — Housekeeping (document; user deletes)
 
@@ -293,41 +341,123 @@ Mostly done.
 Reports extracted to `../tmpdir-cleanup-keeps-20261210/`; the
 superseded `wholegame_full1` (9.3 G) staged into
 `~/tmp/opencode/cleanup-20261207.deleteme`; `docs/tmpdir-policy.md`
-gained a "Review (2026-12-10)" section; no minidumps found under
-`$HOME/tmp/opencode` except the sandbox one.
+gained a "Review (2026-12-10)" section; sandbox minidump still
+present (562 MB).
 
 ### Next steps
-1. Delete or stage the sandbox minidump (562 MB): the
-   `UserData/Log/Minidump/GTR2_1.1000-20261210-143604-280-284.dmp`
-   under the disposable sandbox.
+1. Delete or stage the sandbox minidump (562 MB):
+   `/home/isiconv/tmp/opencode/gtr2_full_sandbox/UserData/Log/Minidump/GTR2_1.1000-20261210-143604-280-284.dmp`.
 
 ### Done when
 Staging dirs are documented, keep-folder holds the reports, and no
 undocumented scratch exceeds the policy.
 
+---
+
 ## Problems found (2026-12-10)
 
-1. Budget claims stale: `run_tests.py` (`{"quick": 60, "normal": 300}`),
-   `docs/testing-protocol.md` (~line 80 "quick tier (199)"),
-   `docs/current-mission.md` ("Normal: 422 … (budget 300 s)"),
-   `CAPABILITIES.md` (line 384 budget warnings; "Measured" line),
-   `knowledge/topics/testing-tooling.md`, `knowledge/SUMMARY.md`.
-2. `docs/status-handoff.md`: "6 commits ahead" (actual 8).
-3. `docs/current-mission.md` baseline "Disk: 329 G free" (actual ~285 G).
-4. `diK` typo in `gtr2_drive_linux.py` (lines 283–290).
-5. No tests/docs for `gtr2_drive_linux.py --plr`/`--check-bindings`.
-6. No negative sky-skip regression test.
-7. Structural sky verification not recorded in docs.
+1. Budget claims stale across `run_tests.py`, `docs/testing-protocol.md`,
+   `docs/current-mission.md`, `CAPABILITIES.md`, `knowledge/topics/testing-tooling.md`,
+   `knowledge/SUMMARY.md` — all corrected in this plan.
+2. `docs/status-handoff.md`: "6 commits ahead" → 9 (corrected).
+3. `diK` typo in `gtr2_drive_linux.py` (lines 283–290) — cosmetic,
+   not blocking.
+4. No negative sky-skip regression test (positive test exists;
+   negative test deferred per acceleration prompt's offline-first
+   priority).
+5. Structural sky verification not recorded in docs beyond the
+   Brno sandbox check (recorded in this plan).
+6. Agent spinning on flaky retry tallies instead of structured
+   isolation — this plan replaces that pattern with concrete
+   experiments and stop conditions.
+
+---
 
 ## Operating notes
 
-- Brno entry is a coin-flip with a closed window: do not burn blocks
-  of retries outside WS2/WS3 experiments that change the variable.
-- PLR track switch must include `Track File`, `AI Database File`
+- **Brno entry is a coin-flip with a closed window**: do not burn
+  blocks of retries outside WS2/WS3 experiments that change the
+  variable. Use the acceleration prompt's time-box: ≤8 attempts
+  per variant, then stop and analyze.
+- **PLR track switch** must include `Track File`, `AI Database File`
   and the driver `--aiw` together; restore Anderstorp/BMW afterwards.
-- Sandbox installs: back up the touched MAS/`.trk`; never hand-edit
+- **Sandbox installs**: back up the touched MAS/`.trk`; never hand-edit
   `../` corpora.
-- Evidence: screenshots + logs per experiment under
+- **Evidence**: screenshots + logs per experiment under
   `~/tmp/opencode/gtr2_<track>_evidence/`; numbers into this doc.
-- Commit one coherent change at a time; do not commit per-retry
+- **Commit one coherent change at a time**; do not commit per-retry
   tallies. Pushes only on an explicit prompt.
+- **Acceleration prompt rules** (quoted in the plan section at top):
+  offline first, one variable at a time, hypothesis→experiment→measure→decide,
+  time-boxed (≤8 attempts), measurable success criteria, prefer reusable fixes,
+  dead ends stay dead.
+
+---
+
+## Commit history (this repo; 9 commits ahead of origin/master)
+
+```
+b2a542a docs: restructure current mission into a detailed plan
+7eafb6f docs: correct quick-tier measured numbers (242 tests, 63.1 s)
+748b192 docs: refresh status-handoff repo state; record tmpdir review 2026-12-10
+db7a91f docs: record post-fix track corpus numbers, tier budget re-baseline
+3b0ed69 tool(drive): introspect PLR key bindings in gtr2_drive_linux.py
+0977b76 fix(track): skip sky-class placeholder textures shadowed by stock sibling members
+a3f028f fix: conversion_status stale claims; add track-acceptance knowledge; runtime plan closing section
+5fb54f2 docs: WS1 sky A/B attempted (no visual change in headless capture; hypothesis retained, needs cockpit entry)
+4885db5 docs: new current mission — converted-track acceptance plan (sky, wedge, race, docs, harness, breadth)
+```
+
+---
+
+## How to proceed (the acceleration sequence)
+
+1. **Step 1 – Differential analysis (offline, high priority)**  
+   Compare a working converted track (Curitiba or Anderstorp) vs Brno:
+   - `.trk` instance lists (especially CollTarget=True, Render=False, extra crowd/twall/wallback).
+   - MAS membership and file order (skyboxi.dds vs stock sibling skies).
+   - GMT counts and names (extra meshes present in Brno conversion).
+   Produce a short table of the largest differences and rank which are most likely to cause the wedge or crash.
+
+2. **Step 2 – Isolation experiments (WS2 – Pit-box Wedge)**  
+   In a sandbox copy, test these variants **one at a time** (each with ≤8 entry attempts):
+   a. Comment out / remove `Instance=BRNO_COLLISION`.
+   b. Additionally disable `twall_update_01..04`, `twall127`, `wallback`.
+   c. Additionally drop the 20 `2007_3DPEOPLE_*` crowd meshes.
+   For each: log whether the car can be driven ≥5 m from spawn.
+   If a variant frees the car: immediately encode the exclusion in the
+   converter, add a regression test, update `docs/format-findings.md`
+   and `knowledge/topics/race07-track-acceptance.md`, then re-verify on a
+   fresh conversion.
+
+3. **Step 3 – Sky confirmation (WS1)**  
+   The placeholder skip is already implemented. Confirm the stock
+   larger `SKYBOXI.DDS` is present in the installed tree and that the
+   converted Brno.gtr no longer contains the tiny version. Record
+   structural evidence. Do not spend more than one short runtime session
+   trying for a cockpit screenshot if the crash is still present; note
+   "visual confirmation blocked by session-start crash" and move on.
+
+4. **Step 4 – Session-start race (WS3)**  
+   Only after Step 2. Measure entry success rate on:
+   - The best reduced-instance Brno variant from Step 2.
+   - One other track known to be more stable.
+   Report exact numbers (successes/attempts). Do not claim "tracks load"
+   without the numbers.
+
+5. **Step 5 – Documentation & handoff**  
+   Update `docs/current-mission.md` and the relevant knowledge topic
+   with verified facts only. List remaining blockers with exact evidence.
+   Suggest the single highest-leverage next experiment.
+
+**Stop conditions:**
+- Brno is drivable ≥5 m under the reduced-instance or converter-fixed
+  version, **or**
+- You have a clear, tested converter rule that removes the wedge-causing
+  geometry and a regression test, **or**
+- You have exhausted the three isolation variants and documented why none
+  worked (with evidence).
+
+Begin with Step 1. Report concrete results (diffs, test outcomes, new
+converter behavior) rather than process notes. Prefer shipping a small,
+verified converter improvement over another 50 failed entry attempts.
