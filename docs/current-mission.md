@@ -44,9 +44,18 @@ reality, and quantify the resolver work with a fresh corpus run.
 
 ## WS1 — Sky whiteout (root-caused; fix + verify)
 
-Hypothesis (high confidence): the converted MAS's 8×8 placeholder
-`skyboxi.dds` shadows the detailed stock sky from the declared
-LowTex MAS.
+Hypothesis (high confidence, not yet visually confirmed): the
+converted MAS's 8×8 placeholder `skyboxi.dds` shadows the detailed
+stock sky from the declared LowTex MAS. Sandbox A/B attempted
+2026-12-10: rebuilt Brno MAS without `skyboxi.dds`, installed
+with full stock MASFile set (Brno + LowTex + Brnomap + Skies +
+teammaps + Misc); GRID screenshot `p623_grid.png` (mean 88.1)
+shows the same sky region as the baseline (no visible change in
+the headless capture), and session still crashed at DRIVE
+(FootController), so no cockpit confirmation. The 8×8→1024×128
+shadowing remains the most plausible cause; verification requires
+a successful session entry (blocked by the FootController race)
+or a direct shader/material comparison.
 
 1. Sandbox A/B: rebuild converted Brno MAS **without** `skyboxi.dds`
    (and without other sub-1 KiB "sky/cloud/star" members), keep the
