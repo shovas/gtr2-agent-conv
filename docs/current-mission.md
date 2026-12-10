@@ -144,14 +144,19 @@ SteeringAnimation update/init path (entry `0x5571e0`, guards on
 driver object's BST at +0x1bc/+0x1c4, keys populated by vehgen.
 Breakpoint tracing achieved 2026-12-09 via host `gdb -p`
 (ptrace_scope=0; `winedbg` paths all fail: missing binary,
-steamrt validation, GLIBC_2.38 vs host 2.34, nsenter denied):
-on Anderstorp the `0x407790` lookup fires 43× with registry
-count=45 on every live driver object, and creation entry
-`0x5571e0` fires twice (one with null owner fields — guarded
-early-out — one valid). Brno trace was not captured (entry
-attempts this turn all crashed at DRIVE; gdb log script at
-`/tmp/brno_gdb.txt`). Next step if resumed: attach gdb before
-DRIVE on Brno and compare lookup count/return at crash time)
+steamrt validation, GLIBC_2.38 vs host 2.34, nsenter denied;
+script at `/tmp/brno_gdb.txt`). **Brno trace captured (same
+day):** lookup fires 43× with counts {45×18, 69×11, 30×9, 29×3,
+27, 14} across distinct driver/track objects, creation fires
+twice as on Anderstorp, then SIGSEGV at getter `0x432070` —
+the registry population itself is healthy (count=45 objects
+searched); the null is the FootController's own `[this+0x10]`
+sub-object never being set by init on this attempt (creation
+stores lookup results unchecked; a null bone result on the
+creation path leaves it null), i.e. a creation-path race whose
+window depends on converted-track load weight. No converter-
+side dependency remains; retrying entry succeeds intermittently
+(3/~75 cumulative).
 driver-instance build). Driver GMT bytes are md5-identical to
 stock (`M-FPDRIVER2.gmt` verified) — no converter-side
 dependency remains; entry succeeds only intermittently
