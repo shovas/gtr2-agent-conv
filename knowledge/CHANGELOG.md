@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-10 16:30:00 -0500
+- Current mission plan (2026-12-10): `docs/current-mission.md` restructured into a plan (verified facts, measured reality, per-workstream status/verified/next steps/done-when, problems list, operating notes); `AGENTS.md` current-mission line now refers to the full plan and its stale testing budget bullets were replaced with a pointer to `docs/testing-protocol.md`; `docs/status-handoff.md` "What to do next" points to the plan and the repo-count line corrected (8 commits ahead).
+
 ## 2026-12-10 14:59:36 -0500
 - Track resolver quantization (2026-12-10): full track pass (`wholegame_tracks2`, `--kind track --no-resume`, 2 jobs, 5400.5 s) converted 67/67 tracks with 0 invalid/errors; unresolved texture refs = 107 distinct names = 44 missing source, 61 ambiguous cross-track contents (left reported by design), 2 fragment artifacts (`1.dds`, `2.dds`). Sky-placeholder skip: tiny (<1024 B) sky-class members (`sky`/`cloud`/`star`/`skybox`) are dropped when a stock sibling MAS archive ships a same-named member larger than 1024 B (Brno `skyboxi.dds` 240 B vs stock `SKYBOXI.DDS` 1024x128); report counter `placeholder_skipped`, regression test in `tests/test_race07_pipeline.py`. Recorded in `CAPABILITIES.md`, `knowledge/topics/race07-track-acceptance.md`, `docs/current-mission.md` WS4; tier budget claims re-baselined in `docs/testing-protocol.md`.
 

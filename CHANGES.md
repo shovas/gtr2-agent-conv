@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-10 - Current mission doc converted into a detailed plan
+
+`docs/current-mission.md` restructured into a plan: verified facts, measured reality (post-fix track corpus numbers, test tiers), per-workstream status/verified/next steps/done-when, an identified-problems list, and operating notes; stale baseline lines corrected (quick tier 242 tests/63.1 s, normal 359/~900 s, disk ~285 G). `AGENTS.md` now points to the full plan and its stale testing budget bullets were replaced with a pointer to `docs/testing-protocol.md`; `docs/status-handoff.md` "What to do next" points to the plan and its repo-count line corrected (8 commits ahead).
+
 ## 2026-12-10 - Track converter skips shadow-busting sky placeholders; drive script honors PLR key bindings
 
 `race07_to_gtr2.py` now drops tiny sky-class texture members (names containing `sky`, `cloud`, `star`, `skybox`, payload < 1024 B) when a stock sibling MAS archive declared alongside the converted track carries a same-named member larger than 1024 B (Brno `skyboxi.dds` 240 B vs stock `SKYBOXI.DDS` 1024x128), so the placeholder no longer shadows the stock sky in the client; the report gains a `placeholder_skipped` counter and a regression test covers the rule. `gtr2_drive_linux.py` accepts `--plr` and introspects the loaded PLR (`Control - *` bindings via `--check-bindings`), warns on key-label mismatches, and uses the PLR DIK codes for the drive script's logical keys (`q`/`g`/`j`/`f`/`w`/`s`) instead of hardcoded X keysym keycodes. Docs: post-fix track corpus numbers recorded (67/67 tracks, 0 invalid/errors; 107 distinct unresolved names = 44 missing source, 61 ambiguous cross-track contents, 2 fragment artifacts) in `CAPABILITIES.md`, `knowledge/topics/race07-track-acceptance.md`, and `docs/current-mission.md` WS4; test-tier budget claims re-baselined to measured reality (quick 2026-12-10: 242 tests, 0 failures, 3 skipped, 63.1 s; normal/full per the 2026-11-30 recorded results: 359 tests ~900 s; 921 tests 1,305.9 s) in `docs/testing-protocol.md.

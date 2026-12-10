@@ -6,7 +6,7 @@ Snapshot for clean-context resumption. Canonical setup recipe:
 
 ## Repository state
 
-- Branch `master`, 6 commits ahead of `origin/master` (push only on explicit
+- Branch `master`, 8 commits ahead of `origin/master` (push only on explicit
   prompt after `python3 pre_push_check.py` passes).
 - Driver exits GTR2 gracefully via menus by default (`--no-exit-game` opts out); the 7200 s launch timeout is only a safety net (verified 2026-12-05: process gone after menu exit).
 
@@ -112,15 +112,17 @@ Scratch runtime sandbox (disposable, full copy — never symlink assembly):
 
 ## What to do next
 
-Tracked in `docs/current-mission.md`. Open items: Brno client-side
-whiteout confirmation (converter now skips the shadow-busting 8x8
-`skyboxi.dds` placeholder; visual cockpit confirmation still blocked
-by the FootController session-start race), the Brno pit-box wedge
-(CollTarget/CROWD/twall variants), the session-start race rate, and
-WS7 breadth spot-checks. Cadillac manual scripted engagement is a
-documented limitation (auto mode works). Scratch staging dirs
-(`cleanup-20261207.deleteme` 56 G + the 9.3 G `wholegame_full1`, now staged there)
-await user review.
+The full plan (next steps per workstream) is
+`docs/current-mission.md`. Open items: Brno visual sky
+confirmation (converter now skips the shadow-busting 8x8
+`skyboxi.dds` placeholder; visual cockpit confirmation still
+blocked by the FootController session-start race), the Brno
+pit-box wedge (CollTarget/CROWD/twall variants), the session-start
+race rate, WS7 breadth spot-checks, the remaining doc/tooling
+contradictions (budget claims, diK typo, missing PLR-bindings
+tests), and the sandbox minidump. Scratch staging dirs
+(`cleanup-20261207.deleteme` 56 G + the 9.3 G `wholegame_full1`,
+now staged there) await user review.
 
 ## Session handoff — 2026-12-06 late (pilots 119–168, PAUSED)
 
