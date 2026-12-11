@@ -30,7 +30,7 @@ Write these into your shell once:
 
 ```sh
 export PATH="$HOME/wine/bin:$PATH"
-export WINEPREFIX=/tmp/opencode/winefresh   # dedicated sandbox prefix
+export WINEPREFIX=$HOME/tmp/opencode/winefresh   # dedicated sandbox prefix
 export DISPLAY=:77
 export LIBGL_ALWAYS_SOFTWARE=1
 ```
@@ -73,7 +73,7 @@ wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /t REG_SZ /d x11 /f
 Start a persistent display and verify it before launching Wine:
 
 ```sh
-Xvfb :77 -screen 0 1280x1024x24 >/tmp/opencode/xvfb.log 2>&1 &
+Xvfb :77 -screen 0 1280x1024x24 >$HOME/tmp/opencode/xvfb.log 2>&1 &
 xdpyinfo | head -2          # must report display :77
 ```
 
@@ -151,7 +151,7 @@ a symlink into the game install. Use the helper that creates real directories
 for every mutable path:
 
 ```sh
-python3 runtime_sandbox.py /path/to/GTR2 /tmp/opencode/sandbox \
+python3 runtime_sandbox.py /path/to/GTR2 $HOME/tmp/opencode/sandbox \
   --substitute GameData/Locations/Hockenheim/NTHockenheim.trk=/path/to/converted.trk
 ```
 

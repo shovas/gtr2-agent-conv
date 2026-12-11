@@ -147,7 +147,7 @@ Xvfb plus an explicit x11 driver setting gets much further:
 
 ```sh
 export PATH="$HOME/wine/bin:$PATH"
-export WINEPREFIX=/tmp/opencode/winefresh
+export WINEPREFIX=$HOME/tmp/opencode/winefresh
 wineboot -i
 wine reg add 'HKCU\Software\Wine\Drivers' /v Graphics /t REG_SZ /d x11 /f
 Xvfb :77 -screen 0 1280x1024x24 &
@@ -178,7 +178,7 @@ Verified results:
 ```
 cd ../GTR2Steam
 export PATH="$HOME/wine/bin:$PATH"
-export WINEPREFIX=/tmp/opencode/winefresh          # fresh prefix, Graphics=x11, mfc100.dll
+export WINEPREFIX=$HOME/tmp/opencode/winefresh          # fresh prefix, Graphics=x11, mfc100.dll
 DISPLAY=:77 LIBGL_ALWAYS_SOFTWARE=1 \
   WINEDEBUG=+file timeout 75 wine GTR2Dedicated.exe -h > trace.txt 2>&1
 ```
@@ -257,7 +257,7 @@ symlinks to the GTR2 files, add `UserData/DedicatedServer.ini`, and run
 
 ## Converted rF1 track files in a live session (2026-11-27)
 
-A sandbox (`/tmp/opencode/gtr2conv`) was built with symlinks to all stock GTR2
+A sandbox (`$HOME/tmp/opencode/gtr2conv`) was built with symlinks to all stock GTR2
 files, except that `GameData/Locations/Anderstorp` held the converted Joesville
 tree: `3ANDERSTORP.trk` and `3ANDERSTORP.AIW` were replaced with the converted
 rF1 versions, and the converted `JoesVille_Speedway*.gtr` /

@@ -157,7 +157,7 @@ The project is not exclusively a Race 07 converter, a file-format reverse-engine
 - **DISPLAY:79 availability**: Xvfb :79 confirmed operational (1280x1024x24, -nolisten tcp). Sandbox GTR2 entry experiments are no longer limited by DISPLAY availability.
 - **Sandbox installs**: back up the touched MAS/`.trk`; never hand-edit `../` corpora.
 - **Budget claims**: verify no stragglers across `run_tests.py`, `docs/testing-protocol.md`, `CAPABILITIES.md`, `knowledge/SUMMARY.md`.
-- **PLR test permission blocker**: `/tmp/opencode` symlink to another user's directory requires user-provided path correction.
+- **PLR test permission**: `/tmp/opencode` symlink to another user's directory — all code now uses `$HOME/tmp/opencode` (owned by `isiconv`); no dependency on `/tmp/opencode` remains.
 - **Never `git push` without a fresh explicit prompt** + `python3 pre_push_check.py` passes.
 
 ### Step-by-Step Acceleration Prompt Sequence
