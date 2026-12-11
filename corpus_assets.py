@@ -227,7 +227,7 @@ class AssetIndex:
         key = str(ref).replace("\\", "/").split("/")[-1].lower()
         if not key:
             return Resolution("missing", ref)
-        if local_dir is not None:
+        if local_dir is not None and local_dir.is_dir():
             direct = local_dir / ref
             if direct.is_file():
                 return Resolution("local", ref, direct, self.payload(direct))

@@ -408,6 +408,7 @@ def _resolve_material_textures(src: Path,
                                if stem + ext != low]
                 for candidate in candidates:
                     resolved = corpus_index.resolve(candidate,
+                                                    local_dir=src,
                                                     allow_corpus=True)
                     if resolved.status == "unique":
                         data = resolved.data
@@ -517,6 +518,7 @@ def _resolve_material_textures(src: Path,
                                if stem + ext != low]
                 for candidate in candidates:
                     resolved = corpus_index.resolve(candidate,
+                                                    local_dir=src,
                                                     allow_corpus=True)
                     if resolved.status == "unique":
                         data = resolved.data
