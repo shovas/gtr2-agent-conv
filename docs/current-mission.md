@@ -90,8 +90,8 @@ The project is not exclusively a Race 07 converter, a file-format reverse-engine
 - **Next**: Complete vehicle-side inventory; physics mapping; whole-game batch report.
 
 **WS5 — Automobilista conversion** (GSC-family, 91,962 old-layout GMTs)
-- **Status**: GSC-family batch converter verified (20/20 sampled per corpus); material preservation at scale.
-- **Next**: Full corpus coverage measurement; dependency-resolution validation; whole-game batch if applicable.
+- **Status**: GSC-family batch converter verified (20/20 sampled per corpus including Automobilista); material preservation at scale. `batch_convert.py --jobs 4 --limit 20` on GSC corpora (CopaPetrobrasdeMarcas, GameStockCar, StockCarExtreme, Automobilista): vrl=20/20, gtr1=20/20, gsc=20/20 written and validated; mts=0/20 expected (CUBE MTS, unrelated to GSC).
+- **Next**: Full corpus coverage measurement (91,962 old-layout GMTs); dependency-resolution validation; whole-game batch if applicable.
 
 **WS6 — RaceRoom conversion** (JCA-wrapped GMTs, 4,226 decryptable)
 - **Status**: JCA decryption verified with `volvo` key; GMT structural conversion exists.
