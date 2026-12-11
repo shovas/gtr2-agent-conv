@@ -20,7 +20,7 @@ class TestPLRBindings(unittest.TestCase):
     
     def test_plr_bindings_parsing(self):
         """Test that PLR bindings are parsed correctly."""
-        plr_path = '/home/isiconv/tmp/opencode/gtr2_full_sandbox/UserData/Shovas/Shovas.PLR'
+        plr_path = '/tmp/opencode/gtr2_full_sandbox/UserData/Shovas/Shovas.PLR'
         out = _parse_plr_bindings(plr_path)
         
         key_bindings = {
@@ -40,7 +40,7 @@ class TestPLRBindings(unittest.TestCase):
         """Test the _read_plr_bindings function from gtr2_drive_linux."""
         from gtr2_drive_linux import _read_plr_bindings
         
-        plr_path = '/home/isiconv/tmp/opencode/gtr2_full_sandbox/UserData/Shovas/Shovas.PLR'
+        plr_path = '/tmp/opencode/gtr2_full_sandbox/UserData/Shovas/Shovas.PLR'
         parsed = _read_plr_bindings(plr_path)
         
         key_bindings = {
