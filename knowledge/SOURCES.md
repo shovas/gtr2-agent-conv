@@ -1,167 +1,99 @@
-# Source inventory
+# Source Inventory — verified game corpora and reference installations
 
-Authoritative list of local reference material. All `../` folders are
-**read-only**: never copy game data, binaries, or third-party code into the
-repo. Quick per-folder lookup: `docs/corpus-reference.md`.
+All folders under `../` are **read-only reference material** available offline for future tasks.
+Never copy game data, binaries, or third-party code into this repo.
 
-## Game / format corpora
+## Primary Source Corpora (verified, surveyed 2026-11-23/24)
 
-- `../rfactortools/`: inspiration reference package (v0.4.0), C extension
-  `_crypt`; core modules `aiw, crypt, gdb, gmt, gsc2013, gtr2, img, mas, scn,
-  sfx, util, veh`; CLI under `programs/`. Read before implementing conversions.
-- `../GTR2Steam/` (1.6G): **target format** — real `GameData` layout,
-  `.car/.hdc/.eng/.tyr/.aud/.gdb/.trk`, GMOTORMAS10 `.gtr` archives.
-- `../GTLSteam/` (1.8G): GTL source; `.CAR` uppercase, `.gtl` type-0 archives.
-- `../RF1Vanilla/` (1.5G): 85 MAS type-1 `.mas`; 9,662 GMTs (9,630 old layout,
-  120 ISI-encrypted, `isi_crypt.py` skip=4).
-- `../BMWM3Challenge/` (369M): 17 `.bmw` GMOTORMAS10 archives + loose meshes/configs.
-- `../CopaPetrobrasdeMarcas/` (2.2G): 50 MAS type-1X (Petrobras signature),
-  13,679 GSC-signature encrypted members (`isi_crypt.py` enctype 1).
-- `../SportsCarGtUsa/` (338M): 61 signature-less MAS type-2 archives; `.vrl`
-  meshes; 16-byte-header+zlib textures. `mas_tool.py` reads/writes them.
-- `../Automobilista/` (35G): 470 MAS type-1, 91,974 old-layout GMTs (91,962
-  GSC-encrypted); same structural gap as rF1/Copa.
-- Ancestral ISI: `../F12002/` (63 MAS type-3 `CUBEMAS4.10`, CUBE MTS),
-  `../F1C/` (197 MAS type-3, `.anm`), `../F1CS2000/` (= F12000),
-  `../F12001/` (80 MAS type-6, `mas_tool.py` type 6), `../F12000/` (118 MAS
-  type-2.5, type 5), `../NT2003/` (179 MAS type-3, `.hdr/.dat`, `.veh/.hdv`),
-  `../NT2004/` (136 MAS type-3, `.hdr`, `.skn`, `.djs`).
-- `../GameStockCar/`, `../StockCarExtreme/` (16G): Reiza GSC-based; type-1 MAS,
-  GSC-signature encryption, old-layout GMTs. StockCarExtreme has 10 HATs with
-  an alternate node layout.
-- `../NascarSimRacing/` (1.9G): 311 MAS type-3; 26,473 CUBE MTS, including
-  `CUBE_MTS_4.20`; 748 `.anm` (345 with `ISIBONE`), no skeleton resources.
-- Target siblings: `../GTR1Vanilla/` (430 type-0 `.gtr`; third GMT magic
-  `c8cfd2d8…` at 0x04), `../Race07Complete/` (643 `RaceGMT\0` files),
-  `../Race07Vanilla/` (21,687 JCA GMTs), `../VolvoTheGame/` (JCA `volvo` key),
-  `../RaceRoomTheGame/` + `2/` (JCA v1, volvo key).
-- Single-series rF1-era: `../SuperleagueFormula2009/`, `../LexusIsfTrackTime/`,
-  `../TC2000/`, `../SimuladorTopRace2009/`.
-- Docs/tools: `../hat-files/`, `../rF2_onlineTools/`, `../race07-info/`,
-  `../ISI-Documentation-Archive/`, `../rf2-developers-guide/`,
-  `../rf2-modding-resources/`, `../mojo66/`, `../quickbms_scripts/`,
-  `../aluigi-mirror-261124/`, `../quickbms-mirror/`, `../gtl-tools/`,
-  `../MAS2Extract/`, `../gtr2-tools/`, `../legacy/`, `../old-tmp-files/`,
-  `../hand_selected/`, `../modding-tools-and-tutorials/`, `~/tmp/tools.unsorted.irrelevant/`.
+| Folder | Size / files | Key facts | Conversion status |
+|---|---|---|---|
+| `GTR2Steam/` | 1.6G / 3,964 | Primary target reference. 34 gzip `.hat` (`gMb1.000f`), 34 CUBEASF `.scn`/`.clf`; real `GameData` layout, `.car/.hdc/.eng/.tyr/.aud/.gdb/.trk/.gtr`, GMOTORMAS10 archives. GTR2's own configs are plain (JCA-encrypted ones belong to broader Race07-style installs). | Target format |
+| `GTLSteam/` | 1.8G / 2,510 | GTL→GTR2 source. `.CAR` uppercase, `.gtl` type-0 archives, GTL-era GDB/classes. 3 plain `.aiw`, 31 plain `.aud`, 53 plain `.gdb`, 26 plain `.tyr`; 5 `.PHS` members (4 PAR2 recovery containers + opaque `PHYSICS.PHS`). | 11/11 locations converted; whole-game driver verified |
+| `RF1Vanilla/` | 1.5G / 2,688 | rFactor 1 vanilla: 85 type-1 `.mas`, 9,662 GMTs (9,630 old layout), 120 ISI-encrypted GMTs (skip=4), 904 archived `.anm` files (fully decoded). | 16/16 locations converted; whole-game driver verified |
+| `Race07Complete/` | 12G / 122k | Race 07 + DLC. Loose DDS in 3 variants incl. `RaceGMT\0`; **101/137 `.aud`, 45/77 `.dmg`, 92/124 `.eng`, 621/823 `.car`, 80/114 `.gdb`, 141/196 `.cam`, 60 `.tyr` JCA-encrypted**; 66,186 loose GMTs; 88 JCA cube maps; 192 JCA `.PSH` shaders; 136 gzip `.hat` track files (bare `Ver 0.08` header); 20,889 `.svm` car setups. | 67/67 tracks, 33/33 cars converted+validated; whole-game driver verified |
+| `Race07Vanilla/` | 2.7G / 40k | 21,687 loose JCA DDS, 2 small type-0 `.gtr`; 43/43 `.aud` JCA; 8 JCA cube maps; 192 JCA `.PSH`. | 24/24 tracks, 5/5 cars converted+validated |
+| `BMWM3Challenge/` | 369M / 513 | 17 `.bmw` type-0 archives, loose `.gmt/.fxm/.fxa/.lma/.car/.hdc/.eng/.tyr/.trk/.aiw`, media; 2 plain `.aud`. | Dry-run: 0 locations discovered; format delta investigation needed |
+| `VolvoTheGame/` | 504M / 4,639 | SimBin JCA with **custom `volvo` key**; 2,026 loose GMTs decrypt to GTR2 layout; 9/9 `.aud` JCA, 8 JCA cube maps. | Vehicle conversion infrastructure exists |
+| `CopaPetrobrasdeMarcas/` | 2.2G / 718 | 50 type-1X `.mas` (Petrobras signature), 13,679 Game-Stock-Car-signature encrypted members. | GSC family converter verified |
+| `GameStockCar/` | 2.1G / 809 | 48 type-1 archives, 19,995 members, 19,987 GSC-encrypted. | 10/10 locations converted; whole-game driver verified |
+| `StockCarExtreme/` | 16G / 5,807 | 196 type-1 archives, 71,814 members, 62,522 encrypted members. | GSC family converter verified |
+| `Automobilista/` | 35G / 14,796 | 470 type-1 archives, 111,943 members, 91,974 old-layout GMTs (91,962 GSC-encrypted). | GSC family converter verified |
+| `NascarSimRacing/` | 1.9G / 7,965 | 311 type-3 archives, 26,473 CUBE MTS meshes incl. `CUBE_MTS_4.20` variant. 1,506 `.hdr`/`.dat` MP3 audio pairs (decoded by `media_tool.hdr_dat_mp3()`); 748 archived `.anm` animations. | MTS 4.10/4.20 reader implemented; partial conversion |
+| `RaceRoomTheGame/` | 497M / 6,756 | Early RaceRoom sim; 4,226 loose GMTs all **JCA-wrapped** (v1) and decryptable with the **volvo** key (not the `raceroom` keys) to plain ISI-magic@8 GMTs; `gmt_semantic.read_gmt()` finds real submeshes. 1,218 DDS, 645 TGA, 245 WAV, `.car/.gdb/.aiw/.cam/.aud/.lma/.fxm/.psh/.vsh`, `.rcs` control configs (text). | JCA decryption verified; GMT structural conversion exists |
+| `RaceRoomTheGame2/` | 1.1G / 15,163 | Later RaceRoom sim; 10,377 loose JCA v1 GMTs, also **volvo** key, decrypting to ISI-magic@8 GMTs with submeshes. 3,209 DDS, 681 TGA, 319 WAV, 102 `.car`, 21 `.svm`, `.skn`-like skin assets, `.rcs` configs. | JCA decryption verified; GMT structural conversion exists |
+| `LexusIsfTrackTime/` | 233M / 412 | rF1-era single-car time-trial: 21 type-1 `.mas` archives (e.g. `commonmaps.mas`, 44 members), 148 WAV, 116 JPG, 11 `.veh`, 5 `.scn`/`.cam`, `.rfm` mod file, plugins (RealFeel, Internals). No loose GMTs. | Single-car conversion infrastructure exists |
+| `TC2000/` | 1.4G / 938 | rF1-era Argentine touring-car sim: 34 type-1 `.mas`, 188 DDS, 158 WAV, 36 `.veh`, **35 `.rcd` with a distinct 12-key "talent" driver family** (no `reputation`/`courtesy`/`recovery`) now handled by `parse_rcd()`/`validate_rcd()`, 26 `.cam`/`.gdb`/`.aiw`, 14 `.hdv`, 12 `.svm`, `.tdf` text. | RCD/talent family parser implemented |
+| `SimuladorTopRace2009/` | 2.1G / 1,084 | rF1-era: 26 type-1 `.mas`, 241 DDS, 158 WAV, 118 **uppercase `.GMT`** files carrying the known Top Race 2009 ISI signature (`0xde4139f961fa2817`, enctype 0); `isi_crypt` decrypts all 118 but none expose the standard GMT magic/submeshes (same unresolved post-decryption pattern as GSC GMTs) **— NOW DECODABLE via `read_gsc_geometry()` with `skip=4`. 41 `.veh`, 40 `.rcd`, 27 `.cam`, `.tdf`, Qt DLLs. | **GMT decoding now possible via GSC decoder path** (118/118 decodable, all finite+plausible) |
+| `SuperleagueFormula2009/` | 717M / 568 | rF1-era sim; 28 type-1 MAS archives, 19 `.veh`, 18 `.rcd`, 9 `.cam`, 8 `.scn`, 6 `.vcr` replays / `.aiw`, `.gdb`, `.tdf`; ISI signature `0x38af3150902cc55b` is a known enctype-1 game in `isi_crypt.GAMES`. | Config parsers implemented; limited conversion |
+| `F12000/` | 471M / 570 | 118 type-2.5 (`CUBEMAS2.50`) archives, 30,909 members; `.scn/.aiw/.veh/.tgq`. | MAS type-5 reader implemented |
+| `F12001/` | 453M / 647 | 80 type-6 (`CUBEMAS4.00/4.01`) archives, 16,720 members; CUBE MTS meshes. | MAS type-6 reader implemented; MTS decoding partial |
+| `F12002/` | 600M / 1,065 | 63 type-3 (`CUBEMAS4.10`) archives, 19,235 members, 13,100 MTS meshes; `.anm` corpus. | MAS type-3 reader implemented; MTS partial |
+| `F1C/` | 591M / 798 | 197 type-3 archives, 21,977 members, 14,834 MTS meshes; `.anm` (unparsed originally, now decoded); direct rFactor predecessor. | MAS/MTS/ANM decoders implemented |
+| `NT2003/` | 722M / 2,968 | 179 type-3 archives, 19,006 members, 10,397 MTS; `.hdr/.dat` audio, `.veh/.hdv` text. | Full text/config decoders implemented |
+| `NT2004/` | 632M / 2,108 | 136 type-3 archives, 20,414 members, 14,250 MTS; `.hdr` audio, `.skn`, `.djs`. | Full text/config decoders implemented |
+| `GTR1Vanilla/` | 1.2G / 3,613 | 430 type-0 `.gtr`; 33,477 GMTs with third magic at +0x04 (decoder coverage proven 8,109/8,109); 3 use `OR_GMT_1.00`. | GTR1→GTR2 GMT converter implemented (25 round-trip tested) |
+| `SportsCarGtUsa/` | 338M / 993 | 61 signature-less type-2 `.mas` (16,070 members), `.vrl` meshes, 16-byte-header+zlib textures; **2 AMBC.BMP members decoded** as 16-byte header + 768 raw RGB (5 trailing bytes in inter-member gap). | VRL→GTR2 GMT converter implemented (25 round-trip tested) |
 
-## Reference converters
+## Secondary / Ancillary Reference Folders
 
-- `../ac2gtr2/` (GPLv3, 1.4 MB, commits 2026-11-28/29): external AC/rF1/SCE →
-  GTR2 track converter with GMT v2.00→v2.10 material/shader remapping,
-  `specialfx.tec` prefix map, Reiza shared-texture recovery and
-  `verify_install.py`. Read-only reference; no code copied. Relevance and
-  opportunities: [topics/ac2gtr2.md](topics/ac2gtr2.md).
+| Folder | Size / files | Key facts |
+|---|---|---|
+| `ccgepmonitor/` | 2.7M / 65 | C# GTR2 telemetry monitor (reference only). |
+| `open-rFactor/` | 14M / 22 | Educational rF1 distribution (no proprietary assets redistributed). |
+| `tiw-agent-linux-folder/` | 66M / 138 | External notes from a working GTR2-on-Linux VR rig (reference only). |
+| `rfactortools/` | 44M / 694 | Python package + C extension, GPLv3; source of parsing patterns; tests, CLI programs. |
+| `gtr2-tools/` | 592M / 2,431 | Includes freeware `AIW Repair Utility v1.0` documenting rF1→SimBin AIW rules. |
+| `guitarmaen-aiw-cam-editor-gtr2-qt/` | 9.6M / 73 | Qt5 AIW/CAM/GDB editor; authoritative Turbo Basic source for AIW/CAM field semantics. |
+| `al.uigi-mirror-261124/` | 202M / 4,405 | Full Luigi Auriemma tool mirror (GPLv2 tools); reference only, no copying. |
+| `quickbms_scripts/` | 13M / 2,745 | QuickBMS format scripts; `mas.bms` covers GMOTORMAS10/CUBEMAS4/ISI MAS. |
+| `gtr2-agent-tools/` | 148M / 641 | CC BY-NC 4.0; `scripts/gtr2_driving/` parsers. |
+| `rf2-developers-guide/` | 163M / 730 | Archived rF2 developer guide (HTML); GMT Converter.html, 3ds Max GMT file UVW Export.html. |
+| `rf2-modding-resources/` | 79M / 445 | Archived studio-397.com resources; 11 rF2 PDFs. |
+| `quickbts-mirror/` | 99M / 1,025 | Earlier subset of the same tool mirror. |
+| `modding-tools-and-tutorials/` | 131M / 538 | Third-party tools/tutorials; `GTL2GTR2 Converter` (rename-only). |
+| `Speednuts_mas_extract/` | 264K / 1 | C MAS extractor (GTR2/GTL/rF1); our `mas_tool.py` supersedes it. |
+| `Race07Decryptor/` | 65M / 1 | .NET 8 JCA/Blowfish tool; reference only. |
+| `Plugins-rFactorSharedMemoryMap.dll/` | 292K / 13 | rF1 telemetry shared-memory plugin source. |
+| `Plugins-deltabest.dll/` | 444K / 22 | MIT-licensed delta-best plugin with D3D9 proxy DLL. |
+| `ISI-Documentation-Archive/` | 2.5M / 17 | Archived ISI/Automobilista docs: `HDV File.md`, `Engine File (INI, ENG).md`, `SFX File.md`, `Gen File.md`. |
+| `mojo66/` | 604K / 28 | Archived mojo66.de site including "How to Mod GTR Evolution". |
+| `hand_selected/` | 29G / 24,943 | Curated samples (`.aud`, `.gtr`, `.car`, xval trees). Large generated output trees live here, outside the repo. |
+| `legacy/` | 50M / 168 | Prior-attempt ad-hoc scripts/fixtures; hardcoded dead paths, imports absent from current `rfactortools`. |
+| `old-tmp-files/` | 49M / 68 | More prior-attempt scratch: probes, GUI screenshots, `gMa1.002f` AIW fixture. |
 
-## Licensing / reuse caveats
+## Documentation / Research Reference Folders (all read-only)
 
-- `../gtr2-tools/`, `../Speednuts_mas_extract/`, `../Race07Decryptor/`,
-  `../modding-tools-and-tutorials/`: **reference only**, no code/binaries copied.
-- `../gtr2-agent-tools/` (CC BY-NC 4.0), `../guitarmaen-aiw-cam-editor-gtr2-qt/`
-  (no license), `../ccgepmonitor/` (no license): **reference only**, check
-  license before reuse.
-- `../rFactorSharedMemoryMap/` (GPLv2), `../rF2SharedMemoryMapPlugin/` (GPLv3),
-  `../open-rFactor/` + telemetry plugins (MIT/educational): runtime field
-  semantics only; no file-format spec.
-- `../tiw-agent-linux-folder/linux/` (no licence): third-party MSIs, patched
-  DLLs and a custom kernel driver; **reference only, never copy into this repo
-  or a game install**. Details below.
-- `../MAS2Extract/` GPLv3: rF2 MAS2 only, not GTR2/GTL.
-- `../ac2gtr2/` GPLv3: reference converter; format facts only, do not copy code.
-- `../quickbms_scripts/`, `../aluigi-mirror-*/` GPLv2: spec cross-check only;
-  prefer native Python.
+| Folder | Size / files | Key facts |
+|---|---|---|
+| `race07-info/` | 213M / 959 | Forum thread plus `specialfx.tec` research pack (456 DDS, 310 GMT, 160 WAV, PSDs). Documents material-name→grip/bump mapping. |
+| `rf2-onlineTools/` | 6.7M / 40 | Archived rF2 "Creating Tracks" guide. `HATTarget=True` on track MTS instance definitions feeds HAT generation. |
+| `ISI-Documentation-Archive/` | 2.5M / 17 | Cross-check for `simbin_text_tool` config semantics. |
 
-## $AGENTSHARE (read-only external reference material)
+## Format Identification Coverage (2026-11-24)
 
-Inventory and per-item notes: `topics/agentshare-inventory.md` (verified 2026-12-04).
+`media_tool.identify()` is content-based across the corpora:
+- 21,180 plain GMTs (ISI magic @8)
+- 45,359 JCA GMTs
+- 643 `RaceGMT\0`
+- 1,090 `.mas` + all `.gtr`/`.gtl`/`.bmw` archives (6 variants)
+- 1,640 PNG, 479 GIF (incl. JPEG/PNG/HTML masquerading as `.gif`)
+- 188 gzip `.hat`
+- 1,982 NASCAR `.hdr`/`.dat`
+- 21,141 `.svm`
+- 2,763 `.veh`/156 `.hdv`/294 `.gen`
+- 123 `.scr`/409 `.cin`
+- 22 CUBEASF `.set`
+- Plus plain config text families
 
-- `ccgep_sample_scripts/`: CCGEP Windows+Linux launch/start/stop samples (inspiration; X11 Debian/pulseaudio per readme). No licence observed.
-- `gtr2-agent-conv/`: snapshot/clone of this project (not authoritative).
-- `gtr2-agent-tools/`: separate GTR2 runtime/nav/analog-driving agent tools repo; **CC BY-NC 4.0** (`LICENSE.md`) — reference only.
-- `gtr2-memory-operations-tool-wpf/`: SHO GTR2 memory operations tool (C# WPF, .NET 10, Cheat Engine table); check its `LICENSE.md` before reuse.
-- `simwiki-files/`: local simwiki/modding docs/assets (GTR2/ISI/RFE/SHO packs etc.); mixed third-party licences, reference only.
-- `gog2portable/`, `gtr2.1/`: already documented in dedicated topics.
+JCA configs decrypt via `decrypt_jca_text()`; parsers live in `simbin_text_tool.py`, `isi_gm_crypt.py` decodes `//[[gM` setups (10 `.svm`, 18 `gMb1.002f`), and `gmt_semantic.decode_gsc_member()` decodes GSC-encrypted GMT geometry (skip=4; 150/150 valid).
 
-## `../rfactortools` notes
+**Top Race 2009 GMTs**: 118/118 decodable via `read_gsc_geometry()` with `skip=4` — all have finite and plausible geometry. Same ISI 16-byte header encryption pattern as GSC GMTs.
 
-- Tests: `tests/test_*.py` (unittest). `SConstruct`: `scons` runs flake8,
-  `scons test` runs unittest, `scons all` adds pylint. `flake.nix` targets
-  nixos-22.05/python310, `doCheck=false`.
-- Dependencies in docs/nix: Python 3 + Pillow, tkinter; README cites Python3.4 —
-  verify against the current environment.
-- Legacy scripts in `../legacy/` hardcode dead absolute paths and import
-  symbols absent from current `../rfactortools` (`rFactorToGTR2`,
-  `Race07ToGTR2`, `gtr2verify`, `convert`, `gmtconvert`): treat as API evidence,
-  not runnable code. Large sample binaries there are reference only.
-- Useful AIW/CAM semantics from `../guitarmaen-aiw-cam-editor-gtr2-qt/`:
-  CRLF+ASCII; `WP_PTRS.d` class 0=track, 1=pit, 2..105=grid, ≥106=pitbox;
-  `ptrs_a/b` = prev/next; 4 paths (fast/wet/left/right) measured from Path0;
-  CAM positions negated vs AIW coords. Turbo Basic source
-  `rF_AIW_CAM_422.x` is authoritative for defaults.
+Remaining opaque: GTTF fields 7/9/40/44/48/52/56/60, `PHYSICS.PHS`, `.hdr` index table, 4 E30 wiper FXM files.
 
-## External documentation consulted (2026-11-28)
+## Runtimes
 
-- `https://docs.studio-397.com/display/DG/GMT+Converter` — "Max List Verts"
-  should be 65535 with extra vertex lists beyond that; corroborates the
-  16-bit list-size interpretation in `docs/format-findings.md`. No field-level
-  f0 documentation.
-- `https://docs.studio-397.com/display/DG/3ds+Max+GMT+file+UVW+Export` —
-  exactly four UV sets (A–D) are exported, corroborating our four UV pairs in
-  64-byte GTR2 vertices. No per-triangle column documentation.
-- `https://www.sim-garage.co.uk/files/TrkMakerHelp.pdf` — track meshes carry
-  per-face materials that determine grip/collision; consistent with material
-  prefix findings. No f0/column-4 bit layout.
-- `https://bugs.winehq.org/show_bug.cgi?id=56326` — GTR2 Wine shader
-  (`HLSL_IR_LOOP`) failure and native d3dx9 workaround; evaluated locally.
-
-These are authoritative for exporter behavior and compatibility context but
-contain **no** field-level spec for GMT `f0` or RaceGMT column 4.
-
-## Runtime setup reference (reviewed 2026-11-28)
-
-`../tiw-agent-linux-folder/linux/` (66M / 138 files) is an **external** note set
-from an independently working GTR2-on-Linux VR rig. It is read-only reference
-material: no game data, and no licence for its bundled third-party binaries.
-
-- `gtr2-linux.md`: end-to-end working stack on a *different* host (Linux Mint
-  22.1, custom 7.0.14 kernel, RTX 4090, Pimax 5K XR): GE-Proton11-1 (Wine 11.0
-  Staging) via `umu-run`, D3D9 → DXVK → Vulkan → ReShade, Monado OpenXR.
-- `prefix-wine-gtr2-next.md`: a fresh GE-Proton prefix with a clean
-  `winetricks dotnet48` fixes 64-bit .NET and stock speech recognition. The
-  decisive runtime finding is that **GTR2 needs native Microsoft d3dx9** —
-  Wine's builtin stubs crash it; `winetricks -q d3dx9` fixed a fresh-prefix
-  crash (diagnosed by diffing `WINEDEBUG=+loaddll` against a working prefix).
-- `prepare-gtr2-prefix.sh`: reproducible 13-stage prefix builder with
-  `SKIP_VR`/`SKIP_OXRMC`/`SKIP_SPEECH`/`SKIP_MOTION` flags. Paths are hardcoded
-  for that rig; only the *pattern* is reusable here.
-- Bundled `sre-patched/` (MSIs, Cecil-patched DLL), `dinput8-patched/`,
-  `wineopexr-patched/` and registry snapshots are third-party artifacts:
-  **reference only**, do not copy or execute against reference corpora.
-- Full inventory, per-file findings, the few runtime-protocol observations
-  (DI8 FFB effect semantics, CCGEP arguments, shared target assets) and the
-  explicit "no GTR2.exe RE / no format specs" negative are in
-  `topics/external-linux-runtime-notes.md`.
-- **Not reproduced locally and not acceptance evidence.** Our host has glibc
-  2.34 (GE-Proton 11 needs 2.38), no system 32-bit loader, and Wine 11.21 built
-  without Vulkan. The notes do not change the status of converted-geometry
-  acceptance. See `docs/wine-runtime-guide.md`.
-
-## gtr2.1 runtime/setup reference (reviewed 2026-12-03)
-
-`agentshare-gtr2.1 (read-only reference repo)` is an external GTR2 decompilation/recompilation (B2B)
-repo, read-only reference. It contains proven Linux runtime setup docs/scripts
-for running GTR2 under Wine/Proton/umu/DXVK.
-
-- `SETUP.md`: GE-Proton11-15, umu-launcher 1.4.0 zipapp, steamrt4, isolated
-  XDG/umu data, dedicated prefixes, Xvfb `:99` required, timeout-bounded Wine
-  invocations, DXVK v3.2 x32 `d3d9.dll` pinned by hash and installed as
-  game-dir DLL, host glibc.i686/libgcc.i686 pressure-vessel notes.
-- `scripts/umu_run_gtr2.sh`: wrapper sets `XDG_DATA_HOME`, `PROTONPATH`,
-  `PROTON_VERB=run`, preserves Z:\ paths, runs via Python>=3.10 + umu-run.
-- `knowledge/LIVE-LANES.md`: game runs as 32-bit Wine under umu-run ->
-  GE-Proton -> Wine, rendered through DXVK; /proc mem sampling and gdb hbreak
-  proven; uprobes/perf impossible on anonymous mappings.
-- `AGENTS.md`: one GTR2 session at a time, bound Wine with timeout, Xvfb :99
-  never :0.
-
-Not game acceptance evidence for this repo. No game data/binaries copied.
-See `topics/gtr2.1-runtime-reference.md`.
+- GTR2 Dedicated.exe runs a full session under Wine and consumed converted TRK/AIW
+- GTR2Config.exe (Wine 11.21, Xvfb, no-hardware) save/OK persists verified Config.ini diffs
+- UMU-Proton+DXVK sandbox loads menus/monitor, enters cockpit, drives full lap plus pit-in bonus
+- DISPLAY:79 available via Xvfb :79 (1280x1024x24, -nolisten tcp)

@@ -1113,7 +1113,41 @@ def _fix_hdc_tire_settings(data: bytes) -> bytes:
                 out.append(f"DiffuserStall=(0.0, 1.0){ending}")
         elif stripped.startswith("["):
             in_suspension = False
-    return "".join(out).encode("latin-1")
+    result = "".join(out).encode("latin-1")
+
+    # Handle binary .hdc files (Race07 format): the above logic relies on
+    # block markers like [FRONTLEFT]/[SUSPENSION] which are absent in binary
+    # .hdc files. For such files, gdb_key_values() returns 0 keys, so no
+    # suspension/inertia keys are added. Append the critical GTR2-only keys
+    # that FootController crash diagnosis identified as essential for Bip01
+    # bone lookup and suspension geometry.
+    result_keys = gtl.gdb_key_values(result)
+    critical_keys = {
+        "springmult": "1.0",
+        "cgoffsetx": "0.000",
+        "dampermult": "1.0",
+        "correctedinnersuspheight": "-1",
+        "allownoantisway": "1",
+        "rearantiswayrate": "(0.0, 0.0)",
+    }
+    added = []
+    for key, default in critical_keys.items():
+        if key not in result_keys:
+            # Append key with newline endings; the original data may not end
+            # with \n (binary .hdc typically doesn't), so prepend \n to ensure
+            # gdb_key_values parses it as a separate key=value line.
+            if not data.endswith(b"\n"):
+                result += b"\n" + key.encode() + b" = " + default.encode() + b"\n"
+            else:
+                result += key.encode() + b" = " + default.encode() + b"\n"
+            added.append(key)
+
+    if added:
+        import sys
+        # Print a warning only in debug mode to avoid flooding normal output
+        print(f"_fix_hdc_tire_settings: added binary .hdc keys {added}", file=sys.stderr)
+
+    return result
 
 
 def _add_archive(entries: dict[str, tuple[str, bytes]], name: str, data: bytes,

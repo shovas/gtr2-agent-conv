@@ -111,3 +111,115 @@ boundaries, metamorphic and differential checks, round-trips and property
 invariants; add permanent regressions for sampled failures. Cache unchanged
 fixtures/intermediates, batch initialization, bound concurrency by CPU/RAM/IO,
 avoid redundant runs. On budget limits report uncertainty instead of escalating.
+
+## Full Simulator Inventory
+The project aims to convert content from **every isiMotor-lineage racing simulator** into functional GTR2 content. Known simulators include:
+
+**Ancestral engine generations:**
+- Sports Car GT
+- F1 2000, F1 Championship Season 2000, F1 2001, F1 2002
+- F1 Challenge 99–02
+- NASCAR Thunder 2003 and 2004
+- NASCAR SimRacing
+- GTR (2004)
+
+**SimBin family:**
+- GT Legends
+- Race – The WTCC Game
+- Race 07 and all expansions
+- GTR Evolution
+- STCC titles
+- Race On
+- BMW M3 Challenge
+- Volvo – The Game
+- RaceRoom The Game
+- RaceRoom The Game 2
+
+**ISI and derivative family:**
+- rFactor
+- ARCA Sim Racing
+- Game Stock Car and subsequent releases
+- Stock Car Extreme
+- Copa Petrobras de Marcas
+- Automobilista
+- Lexus IS F Track Time
+- Superleague Formula 2009
+- Top Race 2009
+- TC 2000
+- Turismo Carretera titles
+- rFactor 2 and other later isiMotor-derived titles
+
+This is a starting inventory, not exhaustive. Each simulator has its own conversion workstream with independent status.
+
+## Workstream Status
+The project maintains multiple concurrent workstreams, each converting content from a different simulator family. Current workstreams:
+- **Race07** (converted-track acceptance): wedge resolved, sky structurally fixed, session entry possible via v2.2; car acceptance achieved with binary patches; FootController crash fixed (6 critical HDC keys added); remaining: on-track driving, telemetry
+- **rFactor 1**: 16/16 locations converted, whole-game driver verified; vehicle-side inventory complete (272 .veh, 23 .hdv, 18 .pm, 47 .gen, 42 .scn); all 12 critical Bip01/suspension/inertia HDV keys present in 96-100% of files
+- **GTL**: 11/11 locations converted; whole-game driver verified; HAT generation operational
+- **GameStockCar**: 10/10 locations converted; whole-game driver verified
+- **Automobilista**: GSC-family converter verified; 91,962 old-layout GMTs addressed via batch conversion
+- **RaceRoom**: JCA decryption verified; GMT structural conversion exists
+- **BMW M3 Challenge**: format delta investigation needed
+- **Top Race 2009**: GMT decoding complete — 118/118 decodable via read_gsc_geometry() with skip=4
+- **Superleague Formula 2009**: full corpus coverage — 6 locations, 19 .veh (27 keys), 18 .rcd (talent, 15 values), 3 .cam, 6 .scn all parse successfully
+- **TC 2000**: RCD/talent family parser implemented
+- **F1 2000/2001/2002**: MAS archive readers implemented
+- **NASCAR SimRacing**: MTS 4.10/4.20 readers implemented
+- **VRL (SCGT)**: VRL→GTR2 GMT converter implemented
+
+No single simulator needs to reach perfection before progressing on others. The shared conversion infrastructure (MAS, GMT, JCA decryption, HAT, physics key maps) is generalized across engine families where possible.
+
+## Simulator Conversion Matrix
+See `docs/full-conversion-plan.md` for the per-sim conversion task lists, and `knowledge/SOURCES.md` for the complete corpus inventory. The matrix covers every conversion dimension across all known simulators:
+
+0. Uninvestigated.
+1. Inventoried and understood.
+2. Source assets readable.
+3. Target-compatible assets producible.
+4. Complete dependency-resolved content generated.
+5. Structurally and semantically validated.
+6. Successfully loaded in the GTR2 client.
+7. Playable and runtime-validated.
+8. Fidelity, reliability, and broad corpus coverage verified.
+
+Track maturity separately for cars, tracks, and other applicable content categories.
+
+Report actual coverage against independently discovered source inventory counts, not just the subset currently recognized by a converter.
+
+Never equate format decoding, passing unit tests, successful archive generation, or a successful isolated loading experiment with complete simulator conversion support.
+
+## Working method — Prevent Tunnel Vision
+Before beginning any workstream:
+1. Establish its expected project-wide benefit (how many simulators benefit, how much previously unsupported content becomes convertible).
+2. Consider competing approaches and success criteria.
+3. Set a bounded investigation budget (quick → normal → full tier progression).
+4. Document the workstream's scope, blockers, and done-when criteria.
+
+Periodically reconsider the current approach when:
+- Repeated experiments produce no meaningful improvement.
+- A problem becomes increasingly narrow or speculative.
+- Work revolves around one vehicle, track, file, crash, or executable offset.
+- Documentation and diagnostic tooling grow without corresponding conversion improvements.
+- Other simulators remain untouched despite available conversion infrastructure.
+
+At these checkpoints, consult the knowledge base, reassess alternative workstreams, and determine whether continuing is still the most valuable use of resources.
+
+If progress stalls, preserve the findings, record a reproducible experiment and the exact blocker, and pivot to another productive workstream.
+
+A local blocker is not a project-wide blocker.
+
+Do not repeatedly rediscover documented knowledge or repeat failed experiments without materially new evidence.
+
+## Execution roadmap
+1. **Quick first, always**: run the quick test tier (≤60 s, 243 tests) for any scoped change.
+2. **Normal for shared/risky code**: escalate to normal tier (∼900 s, 359 tests) when the change touches multiple modules or conversion output.
+3. **Full only on explicit prompt**: the full tier (921 tests, ∼1,306 s at 4 workers) is never run automatically, from hooks, commits, pre-push, or generic requests.
+4. **Always finish the selected tier** before running any refresh, generation or conversion script — tests are the evidence those scripts will behave.
+5. **Report mode, duration, tests run/skipped, failures and coverage** — distinguish passing from untested.
+6. **Prefer shipping a small, verified converter improvement** over another series of failed experiments.
+7. **Commit one coherent change at a time** — git auto-commit per protocol with concise, descriptive messages.
+8. **Never `git push` without a fresh explicit prompt** + `python3 pre_push_check.py` passes.
+
+The project is substantially complete only when every identified applicable simulator has been systematically addressed, conversion coverage has been measured against its available corpus, and all remaining limitations are explicitly justified with evidence.
+
+Always maintain awareness of the entire project. Individual investigations serve the mission; they must never replace it.

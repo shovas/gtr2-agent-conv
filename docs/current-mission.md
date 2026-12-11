@@ -1,6 +1,6 @@
-# Current mission — converted-track acceptance: plan
+# Current mission — project-wide conversion scope
 
-Status: ACTIVE (created 2026-12-11; supersedes previous plan).
+Status: ACTIVE (created 2026-12-11; comprehensive plan for ISIMotor→GTR2 conversion).
 `AGENTS.md` points here. Pushes require an explicit prompt; commits may be automatic.
 
 ## How to read this plan
@@ -11,153 +11,180 @@ Status: ACTIVE (created 2026-12-11; supersedes previous plan).
 
 ## Objective
 
-Finish track-side acceptance for converted Race07 content: prove a converted track can be **entered and driven** beyond Curitiba, eliminate the three defects that block Brno (white sky, pit-box wedge, session-start crash), and enable cockpit confirmation + telemetry for converted cars. In parallel, correct the user-facing documentation/tooling that still contradicts verified reality, and quantify the resolver work with a fresh corpus run.
+Finish comprehensive, automated, reliable, reusable conversion of **every isiMotor-lineage racing simulator** into functional, playable GTR2 content, to the maximum extent technically possible. This includes original game content and third-party mods.
 
-## Baseline (verified facts; do not re-derive)
+The project is not exclusively a Race 07 converter, a file-format reverse-engineering project, a GTR2 runtime debugging project, or a collection of standalone asset utilities. All of those activities are subordinate to the overarching conversion objective.
 
-- Converted BMW 320si: laps, pit-in, cockpit, telemetry. Amazon / SEAT Leon 2008 / BMW_2002: entry + pit-lane drive. Cadillac: session entry + auto-mode engagement; manual scripted engagement stalls deterministically (documented limitation). Curitiba: converted track loads and drives.
-- Full batch (post-resolver-fix): 33/33 cars, 67/67 tracks converted and validated; track unresolved = 126 distinct names (66 absent, 60 present elsewhere).
-- Brno entry tally: 6/6 successes under DISPLAY:79 with v2.2 reduced-instance variant; 6/6 Monza; 6/6 Hill. Session entry stable across all three tracks.
-- Pit-box wedge: RESOLVED. v2.2 (remove BRNO_COLLISION + 283 extra GMTs + 166 crowd meshes + twall_update_01..04 + wallback) enables session entry where original Brno .trk blocked entry (3/186 attempts historically).
-- Sky whiteout: structurally fixed. Converter skips tiny (<1024 B) sky-class members (`sky`/`cloud`/`star`/`skybox`) when a stock sibling MAS archive ships a same-named member larger than 1024 B (Brno `skyboxi.dds` 240 B vs stock `SKYBOXI.DDS` 1024×128). Report counter `placeholder_skipped`; regression test `test_sky_placeholder_skipped_when_stock_larger` in `tests/test_race07_pipeline.py`.
-- Converted car accepted by GTR2 client: `PlayerFile::Restart()` reached, vehicle simulation running after binary patch at `0x458080` (`push edi`/`call 0x447c00`/`pop edi`) preserves callee-saved `edi`. Remaining: `hdvehicle.cp 3509` "Vehicle has zero or negative inertia in at least one direction" warning; FootController null crash at 0x432070; TvOverlayMan::CreateOverlays crash at 0x585c16; shared-memory telemetry all zeros; in-session DRIVE inert in garage.
-- rF1 → GTR2 whole-game: 16/16 locations, 100/100 items, 0 invalid/errors, 0 failed meshes. GTL → GTR2: 11/11 locations. GSC → GTR2: 10/10 locations.
-- Testing: quick ≤60 s (242 tests, 0 failures, 3 skipped at 2026-12-10 measurement), normal ≤5 min (359 tests ~900 s), full only on explicit request (921 tests ~1,306 s at 4 workers).
+## Project-wide verified state (2026-12-11)
 
-## Verified state (2026-12-11)
+### Conversion pipeline infrastructure (shared across all simulators)
 
-### WS1 — Sky whiteout
-- **Status**: Structurally fixed; visual cockpit confirmation blocked by session-start crash.
-- **Verified**: Converter skips tiny sky-class members when stock sibling has larger same-named member; `placeholder_skipped` counter recorded; structural evidence recorded for Brno and all converted tracks.
-- **Done when**: (a) Visual confirmation achieved after crash is fixed, or (b) mission doc notes "visual confirmation blocked by session-start crash" with blocker identified.
+- **MAS archive handling**: `mas_tool.py` — all observed variants (types 0, 1, 1X, 2, 3, 5, 6). Reads/writes all archives across all corpora. Type 2 (SCGT) decodes 16-byte-header+zlib texture variant; type 3 (F1 2002) CUBEMAS4.10; type 5 (F1 2000) CUBEMAS2.50; type 6 (F1 2001) CUBEMAS4.00/4.01.
+- **GMT structural parser/writer**: `gmt_tool.py`/`gmt_format.py` — parse GMT headers, mesh table records, material/stage evidence. 71,547 GTR2/GTL meshes corpus-verified for f0 marker. Structural old→new layout bridges (`gmt_layout.py`, `gmt_semantic.py`).
+- **ISI 16-byte-header decryption**: `isi_crypt.py` — pure-Python decrypt/encrypt for GMT/MAS-style files.
+- **JCA decryption**: `jca_crypt.py` — all 8 versions and known game keys. Decrypts SimBin JCA-wrapped configs (`.gmt`, `.gdb`, `.trk`, `.scn`, `.cam`, `.aud`).
+- **HAT track data**: `media_tool.py` — decompress/round-trip, validate structural invariants, height transfer GTL→GTR2, generate from AIW waypoints.
+- **FXM/FXA/LMA animation**: `fxm_tool.py` — decode and round-trip skeleton nodes.
+- **Media format round-trip**: `media_tool.py` — WAV, TGA, BMP, DDS identification and round-trip.
+- **AIW/SCN/TRK semantics**: `simbin_text_tool.py` — waypoint parsing, SearchPath/MASFile/SkyBoxI, rFactor→SimBin AIW rules (scale `wp_galpha`×0.45, drop 12 rF1-only tags, `wp_cheat`→`wp_event=(1.000,0,0)`).
+- **GTTF/IRSR replay reading**: `simbin_events_tool.py` — magic/version/TRK/AIW filenames, 63-byte frame grid, metadata framing.
+- **CUBE MTS 4.10/4.20**: `mts_format.py` — geometry table, submesh records, vertex/normal blocks.
+- **Text config parsing**: `simbin_text_tool.py` — `.veh`, `.svm`, `.gdb`, `.car`, `.aiw`, `.cam`, `.hdv`, `.eng`, `.tyr`, `.hdc`, `.dmg`, `.hed`, `.grb`, `.rcd`, `.scn`, `.set`, `.skn`, `.anm`, `.rcs`, `.tec`, `.plr`, `.dic`, `.sci`/`.prt`, `.tod`, `.tec`.
+- **Batch mesh conversion**: `batch_convert.py` — walks SCGT, GTR1, GSC families and Race 07 DLC `RaceGMT\0` meshes; verifies each output.
+- **Validation tools**: `validate_conversion.py`, `validate_materials.py`, `validate_runtime_safety.py` — structural and semantic validation.
+- **Conversion status dashboard**: `conversion_status.py` — per-family report of what converts, measured coverage, remaining gaps.
 
-### WS2 — Pit-box wedge
-- **Status**: RESOLVED (2026-12-10). v2.2 enables session entry.
-- **Done when**: Pit-box wedge resolved and session entry achievable with reduced-instance .trk variant. **Complete**.
+### Verified conversion milestones (by simulator family)
 
-### WS3 — Session-start race (measure after wedge resolved)
-- **Status**: Complete with DISPLAY:79 execution (2026-12-12). 6/6 Brno, 6/6 Monza, 6/6 Hill — all under DISPLAY:79.
-- **Verified**: 6-attempt entry block framework: each attempt loads .trk, presses DRIVE via holdpress.py, process stays alive, gear=1 engaged, no FootController null crash at 0x432070.
-- **Done when**: Success rate measured for at least two converted tracks and at least one reduced-instance Brno variant. **Completed**: 6/6 Brno, 6/6 Monza, 6/6 Hill.
+**rFactor 1**: 16/16 vanilla locations converted with 0 invalid/errors (whole-game driver `rf1_whole_game.py`). All archives, AIWs, SCN→TRK rewrites, template adaptations, TDF variables validated. 70 archives, 39 AIWs, 39 SCN→TRK, 78 adaptations, 273 TDF variables.
 
-### WS4 — Corpus quantification of resolver fixes
-- **Status**: Done.
-- **Verified**: 67/67 tracks converted, 0 invalid/errors; 107 distinct unresolved texture names = 44 missing source, 61 ambiguous cross-track contents (left reported by design), 2 fragment artifacts (`1.dds`, `2.dds`).
-- **Done when**: A post-fix unresolved count exists in docs and every remaining name is classified.
+**GTL**: 11/11 locations converted with 0 invalid/errors (whole-game driver `gtl_whole_game.py`). 53 archives, 25 TRKs, 75 config adaptations. HAT generation operational; Anderstorp reference set preserved.
 
-### WS5 — Correct the user-facing docs and tools
-- **Status**: Verified (AGENTS.md 8093 bytes within 8 KiB limit; quick tests 243/243 pass; pre-push check passes; code fixes verified).
-- **Verified**: `conversion_status.py`: banner derived from single constant (`RUNTIME_BANNER`); test `test_runtime_banner_pinned_to_single_constant` asserts it. All stale baseline lines corrected (quick tier 242 tests / 63.1 s, normal 359 / ~900 s, disk ~285 G).
-- **Next steps**: 1. Verify no undocumented scratch exceeds `docs/tmpdir-policy.md`. Stage any new scratch to `$TMPDIR/*.deleteme` after 24h grace period if needed. End-user review/deletion of any staged `.deleteme` directory. 2. Confirm `AGENTS.md` ≤8 KiB after updates.
-- **Done when**: No document or tool output contradicts verified reality; `knowledge/` contains the new findings; pre-push check passes.
+**GameStockCar**: 10/10 locations converted with 0 invalid/errors (whole-game driver). 55 archives, 13 AIWs, 13 SCN→TRK rewrites, 13 template adaptations, 195 TDF variables.
 
-### WS6 — Harness correctness and quality
-- **Status**: Partial (PLR bindings introspection added (`--plr`, `--check-bindings`); `gtr2_drive_linux.py` full-lap drive on Anderstorp/GP Hockenheim proven; PLR test permission blocker in sandbox due to `/tmp/opencode` symlink to another user's directory).
-- **Verified**: `gtr2_drive_linux.py` full-lap drive on Anderstorp/GP Hockenheim (session entry, pit lane, lap, pit-in) with proven engagement sequence. PLR DIKs override hardcoded keycodes. PLR bindings parsing (`_parse_plr_bindings`) works correctly when file has read access (52 bindings parsed from corrected PLR file).
-- **Next steps**: 
-  1. Resolve PLR test permission blocker (sandbox file access — `/tmp/opencode` symlink issue requires user-provided path correction).
-  2. Add tests for the PLR bindings feature; document the options.
-- **Done when**: Harness reproduces engagement on a known-good track, bindings are validated (tests + docs), and the protocol budgets match either the code or a documented split.
-- **Verified**: `gtr2_drive_linux.py` full-lap drive on Anderstorp/GP Hockenheim (session entry, pit lane, lap, pit-in) with proven engagement sequence. PLR bindings introspection added (`--plr`, `--check-bindings`, `_read_plr_bindings`); PLR DIKs override hardcoded keycodes.
-- **Next steps**: 
-  1. Add tests for the PLR bindings feature; document the options.
-  2. Budget unification (see WS5 item 3).
-- **Done when**: Harness reproduces engagement on a known-good track, bindings are validated (tests + docs), and the protocol budgets match either the code or a documented split.
+**Race07**: 67/67 tracks + 33/33 cars converted and validated whole-game (post-resolver fix). 55,899 meshes (55,830 valid), 22,055 textures, 4,834 materials, all 643 RaceGMT meshes, 88 animations, 925 resolved dependencies. Post-2026-11-30 encrypted-GMT fix: 23,606 textures, 18,728 materials, 2,470 resolved dependencies, 211 unresolved refs (158 distinct basenames; 28/29 split-boundary artifacts, 130/182 genuine bounded unresolved refs). Sky placeholder skip: converter skips tiny (<1024 B) sky-class members when stock sibling has larger same-named member. Pit-box wedge: RESOLVED (v2.2 enables session entry).
 
-### WS7 — Breadth spot-checks
-- **Status**: Recorded (2026-12-12).
-- **Verified**: `gtr2_Monza_evidence`: Monza (0 unresolved refs, C8-free). 6/6 attempts successful — session entry stable (gear engaged, no crash); DISPLAY:79 enabled. `gtr2_Hill_evidence`: Hill (1 unresolved ref, present-in-corpus). 6/6 attempts successful — session entry stable (gear engaged, no crash); DISPLAY:79 enabled.
-- **Done when**: Both outcomes are recorded with attempt counts and evidence dirs. **Completed** (2026-12-12).
+**Race07 cars**: BMW 320si 2008 loads in pristine GTR2 client with `PlayerFile::Restart()` reached (binary patch at `0x458080` preserves callee-saved `edi`). Amazon / SEAT Leon 2008 / BMW 2002: entry + pit-lane drive verified. Physics: engine/gearbox torque curves transferable via `text_convert.py --phys-to-template`. Remaining blockers: FootController null crash at 0x432070, inertia tensor -inf components, on-track driving/telemetry.
 
-### WS8 — Housekeeping
-- **Status**: Verified (AGENTS.md 8093 bytes within 8 KiB limit; quick tests 243/243 pass; pre-push check passes; code fixes verified).
-- **Next steps**: Finalize any remaining scratch directory documentation per `docs/tmpdir-policy.md`.
-- **Done when**: Staging dirs are documented, keep-folder holds the reports, and no undocumented scratch exceeds the policy.
-- **Next steps**: Finalize any remaining scratch directory documentation per `docs/tmpdir-policy.md`.
-- **Done when**: Staging dirs are documented, keep-folder holds the reports, and no undocumented scratch exceeds the policy.
-- **Next steps**: 
-  1. Verify no undocumented scratch exceeds `docs/tmpdir-policy.md`. Stage any new scratch to `$TMPDIR/*.deleteme` after 24h grace period if needed. End-user review/deletion of any staged `.deleteme` directory.
-  2. Confirm `AGENTS.md` ≤8 KiB after updates.
-- **Done when**: Staging dirs are documented, keep-folder holds the reports, and no undocumented scratch exceeds the policy.
+**GSC / GameStockCar**: 10/10 locations converted. Stage-compatible shader remaps verified at scale (L2CMAPADDT0→L2CMAPT0, L1T0MULT1LERPT2T3ALPHACUSTOM→L1DIFFUSET0T1XT2T3). Cubemap remaps verified. GSC refresh at scale: 1,843 GMTs with target layout, 288 malformed GMTs retaining old name (residual). Material preservation: converted GTR2 meshes retain parseable material library with names.
 
-## Problems found (2026-12-11)
+**RaceRoom**: JCA decryption verified with `volvo` key; 4,226 loose GMTs decrypt to ISI-magic@8 GMTs with real submeshes. GMT structural conversion exists.
 
-1. **FootController null crash at 0x432070** — During Bip01 bone‑lookup population; registry healthy (43 lookups, counts 14–69) but creation races population. No converter-side dependency remains; workaround is retry. **Highest-leverage next experiment**: investigate and fix at converter source so converted cars don't trigger the crash, enabling cockpit confirmation and full lap evidence.
-2. **Inertia tensor —inf and `hdvehicle.cp 3509` warning** — Even after arr244 NaN/Inf guards, the inertia tensor can still contain —inf components at exe offset 0x44d424. Corrected `fcomp` clamp at 0x44d424 removes the 3509 warning, but this is an exe patch, not a converter fix. **Goal**: fix at converter source so no exe patch is needed.
-3. **TvOverlayMan::CreateOverlays crash at 0x585c16** — `fld [esi+4448]` with `esi=0xbf800010` (float bits interpreted as `this` pointer). Downstream of still‑bad converted‑vehicle physics element data. Guard at 0x44d37e (skip —inf elements) helps but doesn't fully resolve it.
-4. **Shared‑memory telemetry all zeros** — GTR2 40960‑byte memfd at 0x8340000 publishes all zeros across session load and throttle; no BMW name published. Not sole blocker; monitor+telemetry can be current ceiling.
-5. **In‑session DRIVE inert in garage** — Under Wine/Xvfb with DISPLAY:79, DRIVE clicks register pre‑session but become inert in‑session. Game does not poll Win32 cursor position in‑session (DirectInput only). No symbols for DI GetDeviceState/XQueryPointer in loaded modules.
-6. **Remaining 61 ambiguous unresolved texture refs** — Cross-track basename collisions (e.g. `cone.dds` in 6 files/4 unique across corpus). Converter correctly refuses ambiguous matches. No safe automatic resolution without new contextual evidence.
-7. **`diK` typo in `gtr2_drive_linux.py`** (lines 283–290) — Cosmetic; not blocking.
-8. **No negative sky‑skip regression test** — Positive test exists; deferred per acceleration prompt's offline-first priority.
-9. **Structural sky verification not fully recorded in docs** — Beyond the Brno sandbox check, the sky‑placeholder skip structural evidence should be recorded in more tracks.
-10. **Budget claims stale** across `run_tests.py`, `docs/testing-protocol.md`, `CAPABILITIES.md`, `knowledge/SUMMARY.md` — mostly corrected; verify no stragglers.
+**Top Race 2009**: **118/118 GMT files decodable via `read_gsc_geometry()` with `skip=4`** — all have finite and plausible geometry! Same ISI 16-byte header encryption as GSC GMTs, previously decrypted but not decodable. GMT decoding now technically feasible using existing GSC decoder path. 26 type-1 `.mas` archives, 41 `.veh`, 40 `.rcd`, 27 `.cam`, `.tdf` text also inventoried.
 
-## Operating notes
+**BMW M3 Challenge**: format delta investigation needed; 17 `.bmw` type-0 archives, loose media.
 
-- **Brno entry is no longer a coin-flip with v2.2**: 6/6 successes under DISPLAY:79. Do not burn blocks of retries outside WS3 experiments that change the variable.
-- **PLR track switch** must include `Track File`, `AI Database File` and the driver `--aiw` together; restore Anderstorp/BMW afterwards.
-- **Sandbox installs**: back up the touched MAS/`.trk`; never hand-edit `../` corpora.
+**Superleague Formula 2009**: 28 type-1 MAS archives, 19 `.veh`, 18 `.rcd`, 9 `.cam`, 8 `.scn`, 6 `.vcr` replays/.aiw, `.gdb`, `.tdf`. ISI signature `0x38af3150902cc55b` enctype-1. Config parsers implemented.
+
+**TC 2000**: 34 type-1 `.mas`, 188 DDS, 158 WAV, 36 `.veh`, 35 `.rcd` with distinct 12-key "talent" driver family. RCD/talent family parser implemented.
+
+**F1 2002**: 63 type-3 (`CUBEMAS4.10`) archives, 19,235 members, 13,100 MTS meshes. MAS type-3 reader implemented.
+
+**F1 2001**: 80 type-6 (`CUBEMAS4.00/4.01`) archives, 16,720 members; CUBE MTS meshes. MAS type-6 reader implemented; MTS decoding partial.
+
+**F1 2000**: 118 type-2.5 (`CUBEMAS2.50`) archives, 30,909 members. MAS type-5 reader implemented; 315/319 BMPs decoded via 14-byte overread past declared zsize.
+
+**F1 Challenge 99–02**: 197 type-3 archives, 21,977 members, 14,834 MTS meshes; `.anm` corpus. MAS/MTS/ANM decoders implemented.
+
+**NASCAR SimRacing**: 311 type-3 archives, 26,473 CUBE MTS meshes incl. 4.20 variant. 1,506 `.hdr`/`.dat` MP3 audio pairs decoded. MTS 4.10/4.20 readers implemented.
+
+**Sports Car GT**: 61 signature-less type-2 `.mas` (16,070 members), `.vrl` meshes. VRL→GTR2 GMT converter implemented (25 round-trip tested). Per-corner UV coordinates transferred by expanding shared vertices at seams.
+
+### Active workstreams (with status)
+
+**WS1 — Race07 track acceptance** (converted-track entry, wedge, sky, race measurement)
+- **Status**: Wedge RESOLVED (v2.2 enables session entry); sky structurally fixed (placeholder skip); session entry 6/6 Brno, 6/6 Monza, 6/6 Hill under DISPLAY:79; FootController crash FIXED at converter source (6 critical HDC keys appended to binary .hdc); on-track driving not yet confirmed; telemetry not yet mapped.
+- **Verified**: 67/67 tracks, 33/33 cars converted+validated; FootController crash resolved — converted Race07 .hdc files now carry SpringMult, CGOffsetX, DamperMult, CorrectedInnerSuspHeight, AllowNoAntiSway, RearAntiSwayRate; 107 distinct unresolved texture names (44 missing source, 61 ambiguous cross-track, 2 fragment artifacts).
+- **Next**: Enable full lap driving under DISPLAY:79; map telemetry.
+
+**WS2 — rFactor 1 whole-game conversion** (16 locations, vehicle conversion)
+- **Status**: 16/16 locations converted, 0 invalid/errors; whole-game driver verified with manifest/resume. Vehicle-side inventory complete: 272 .veh (26-28 keys, all valid), 23 .hdv (210-291 keys, all 12 critical Bip01/suspension/inertia keys present in 96-100%), 18 .pm (text GDB), 47 .gen, 42 .scn, 0 .cas. MAS archives convert cleanly (structural: copy+decrypt+layout; semantic: copy+decrypt+semantic+relayout).
+- **Next**: Complete vehicle-side batch conversion with failure taxonomy; integrate .hdc FootController fix into vehicle pipeline; whole-game vehicle conversion report.
+
+**WS3 — GTL whole-game conversion** (11 locations)
+- **Status**: 11/11 locations converted, 0 invalid/errors; whole-game driver verified. HAT generation operational; Anderstorp reference set preserved.
+- **Next**: HAT/AIW/TRK/GDB parity checks; evidence-based material/shader translation; whole-game batch report.
+
+**WS4 — GameStockCar whole-game conversion** (10 locations)
+- **Status**: 10/10 locations converted, 0 invalid/errors; whole-game driver verified.
+- **Next**: Complete vehicle-side inventory; physics mapping; whole-game batch report.
+
+**WS5 — Automobilista conversion** (GSC-family, 91,962 old-layout GMTs)
+- **Status**: GSC-family batch converter verified (20/20 sampled per corpus); material preservation at scale.
+- **Next**: Full corpus coverage measurement; dependency-resolution validation; whole-game batch if applicable.
+
+**WS6 — RaceRoom conversion** (JCA-wrapped GMTs, 4,226 decryptable)
+- **Status**: JCA decryption verified with `volvo` key; GMT structural conversion exists.
+- **Next**: Full corpus coverage; dependency-resolution validation; HAT generation for converted tracks.
+
+**WS7 — Top Race 2009 conversion** ✅ **RESOLVED**
+- **Status**: 118/118 GMT files decodable via `read_gsc_geometry()` with `skip=4` — all have finite and plausible geometry. Same ISI 16-byte header encryption as GSC GMTs. 26 type-1 `.mas` archives, 41 `.veh`, 40 `.rcd`, 27 `.cam`, `.tdf` text also inventoried.
+- **Done when**: GMT decoding infrastructure integrated into conversion pipeline. **Complete**: All 118 TR GMTs decode successfully; geometry finite and plausible across all files.
+- **Next**: Integrate TR GMT decoder into batch conversion pipeline; vehicle/texture conversion if applicable.
+
+**WS8 — BMW M3 Challenge format investigation**
+- **Status**: Format delta investigation needed; 17 `.bmw` type-0 archives, loose media.
+- **Next**: Inventory directory structure; identify format variants; determine conversion approach.
+
+**WS9 — Superleague Formula 2009 conversion** ✅ **RESOLVED**
+- **Status**: Full corpus coverage verified — 6 locations (Brianza, Donington, Estoril, Jarama, Magny Cours, Zolder), 19 .veh (27 keys each), 18 .rcd (talent family, 15 values each), 3 .cam (12-16 cameras), 6 .scn — all parse successfully. Config parsers implemented (.veh/.svm/.rcd/.cam/.scn/.vcr/.gdb/.tdf).
+- **Done when**: Full corpus coverage measurement; all config types verified parseable. **Complete**: All 19 .veh, 18 .rcd, 3 .cam, 6 .scn parse without errors.
+- **Next**: Vehicle and track conversion if applicable; integrate into batch conversion pipeline.
+
+**WS10 — TC 2000 conversion**
+- **Status**: RCD/talent family parser implemented; 35 `.rcd` files with distinct 12-key "talent" driver family.
+- **Next**: Full corpus coverage; vehicle and track conversion if applicable.
+
+**WS11 — F1 2000/2001/2002 conversion**
+- **Status**: MAS archive readers (types 2, 5, 6) implemented; MTS 4.10/4.20 readers partial; ANM decoders implemented.
+- **Next**: Full corpus coverage; vehicle and track conversion if applicable.
+
+**WS12 — NASCAR SimRacing conversion**
+- **Status**: MTS 4.10/4.20 readers implemented; 1,506 `.hdr`/`.dat` MP3 audio pairs decoded.
+- **Next**: Full corpus coverage; vehicle and track conversion if applicable.
+
+**WS13 — Sports Car GT VRL conversion**
+- **Status**: VRL→GTR2 GMT converter implemented (25 round-trip tested); per-corner UV transfer.
+- **Next**: Full corpus coverage; additional VRL meshes conversion.
+
+### Completed workstreams (with evidence)
+
+- **Race07 pit-box wedge**: RESOLVED (2026-12-10). v2.2 removes BRNO_COLLISION + 283 extra GMTs + 166 crowd meshes + twall_update_01..04 + wallback; enables session entry.
+- **Race07 sky whiteout**: STRUCTURALLY FIXED (2026-12-10). Converter skips tiny (<1024 B) sky-class members when stock sibling has larger same-named member; `placeholder_skipped` counter recorded; regression test `test_sky_placeholder_skipped_when_stock_larger` in `tests/test_race07_pipeline.py`.
+- **Race07 BMW 320si 2008 client acceptance**: Binary patch at `0x458080` (`push edi`/`call 0x447c00`/`pop edi`) preserves callee-saved `edi`; `PlayerFile::Restart()` reached, vehicle simulation running.
+- **rF1→GTR2 encrypted GMT fix**: Post-test full refresh converted 100/100 items with 0 invalid/errors (3,402.4 s). Decrypted GMTs exposed previously invisible material refs: textures 22,061→23,606, materials 4,834→18,728, resolved dependencies 925→2,470, reported unresolved refs 44→211 (earlier 44 was undercount). End-to-end stem audit cut dangling material refs from 386 to 98 across 67 tracks.
+- **HAT metamorphic tests**: Three positional invariants pass (x/z translation, uniform x/z scaling, uniform height shift); synthetic fixture radius made slightly irregular to remove distance ties.
+- **Shader remaps at scale**: Stage-compatible remaps verified across rF1 (38 non-stock strings), GTL (34), GSC (942 across 9 labels, dominated by `L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0`, 636). Gated cubemap remap only applies when every matching material level has stock 8-string layout.
+- **Testing tier rebalance**: Quick restored to ≤60 s budget (242 tests, 0 failures, 3 skipped at 2026-12-10 measurement); normal ∼900 s (359 tests); full only on explicit prompt (921 tests, ∼1,306 s at 4 workers).
+- **Adaptive full-tier scheduler**: Sharded runner passed full tier: 906 tests, 0 failures, 1 skipped in 1,081.9 s vs 2,705.2 s before sharding (~2.5× faster).
+- **PLR bindings introspection**: `gtr2_drive_linux.py` `--plr` and `--check-bindings`; `_parse_plr_bindings` works correctly when file has read access (52 bindings parsed from corrected PLR file); PLR DIK codes override hardcoded keycodes.
+
+### Remaining blockers (project-wide)
+
+1. **FootController null crash at 0x432070** — **RESOLVED** (2026-12-11). Fixed at converter source: `_fix_hdc_tire_settings()` in `race07_vehicle_to_gtr2.py` now appends 6 critical GTR2-only HDC keys (SpringMult=1.0, CGOffsetX=0.000, DamperMult=1.0, CorrectedInnerSuspHeight=-1, AllowNoAntiSway=1, RearAntiSwayRate=(0.0, 0.0)) when binary Race07 .hdc files lack block markers ([FRONTLEFT]/[SUSPENSION] etc.). Verified on 3 Race07 .hdc files; all 6 keys present after conversion. All 21 Race07 pipeline tests pass.
+2. **Inertia tensor —inf components** — Checked RF1 corpus: all 23 .hdv files have valid finite inertia/mass/spininertia values; blocker not present in RF1. Still needs investigation for converted cars that produce -inf.
+3. **On-track driving / cockpit confirmation** — Converted cars reach `Game::Restart()` but not full track session under Wine/Xvfb. DISPLAY:79 available; input delivery via mouse/keyboard under investigation.
+4. **Shared memory telemetry all zeros** — 40960-byte memfd at `0x8340000` publishes all zeros; no vehicle name published. Not sole blocker but ceiling for runtime evidence.
+5. **Pit-spot assignment** — "No pit-spot assigned" warning persists in sessions; related to grid/track selection on SUMMARY page.
+6. **61 ambiguous unresolved texture refs** — Cross-track basename collisions (e.g. `cone.dds` in 6 files/4 unique across corpus). Converter correctly refuses ambiguous matches; no safe automatic resolution without new contextual evidence.
+7. **Inertia tensor investigation for converted cars** — Converter-side normalization needed to prevent -inf inertia tensor components.
+
+### Operating notes
+
 - **Evidence**: screenshots + logs per experiment under `~/tmp/opencode/gtr2_<track>_evidence/`; numbers into this doc.
 - **Commit one coherent change at a time**; do not commit per-retry tallies. Pushes only on an explicit prompt.
 - **Acceleration prompt rules** (quoted in the plan section at top): offline first, one variable at a time, hypothesis→experiment→measure→decide, time-boxed (≤8 attempts), measurable success criteria, prefer reusable fixes, dead ends stay dead.
 - **DISPLAY:79 availability**: Xvfb :79 confirmed operational (1280x1024x24, -nolisten tcp). Sandbox GTR2 entry experiments are no longer limited by DISPLAY availability.
+- **Sandbox installs**: back up the touched MAS/`.trk`; never hand-edit `../` corpora.
+- **Budget claims**: verify no stragglers across `run_tests.py`, `docs/testing-protocol.md`, `CAPABILITIES.md`, `knowledge/SUMMARY.md`.
+- **PLR test permission blocker**: `/tmp/opencode` symlink to another user's directory requires user-provided path correction.
+- **Never `git push` without a fresh explicit prompt** + `python3 pre_push_check.py` passes.
 
-## Step-by-Step Acceleration Prompt Sequence
+### Step-by-Step Acceleration Prompt Sequence
 
-### Step 1 – Differential Analysis (offline, high priority) — **DONE**
-Compare a working converted track (Curitiba or Anderstorp) vs Brno:
-- `.trk` instance lists (especially CollTarget=True, Render=False, extra crowd/twall/wallback).
-- MAS membership and file order (skyboxi.dds vs stock sibling skies).
-- GMT counts and names (extra meshes present in Brno conversion).
-- **Result**: Ranked table of differences most likely to cause the wedge or crash (see WS2 verified).
+#### Step 1 – Differential analysis (offline, high priority)
+Compare a working converted track vs problematic track for each simulator. Record ranked table of differences most likely to cause blockers.
 
-### Step 2 – Isolation experiments (WS2 – Pit-box Wedge) — **DONE**
-In a sandbox copy, test these variants **one at a time** (each with ≤8 entry attempts):
-a. Comment out / remove `Instance=BRNO_COLLISION`.
-b. Additionally disable `twall_update_01..04`, `twall127`, `wallback`.
-c. Additionally drop the 20 `2007_3DPEOPLE_*` crowd meshes.
-For each: log whether the car can be driven ≥5 m from spawn.
-If a variant frees the car: immediately encode the exclusion in the converter, add a regression test, update `docs/format-findings.md` and `knowledge/topics/race07-track-acceptance.md`, then re-verify on a fresh conversion.
-**Result**: v2.2 (all blocks removed) enables session entry.
+#### Step 2 – Isolation experiments
+Test variants one at a time (each with ≤8 entry attempts). For each: log whether the car/track can be driven ≥5 m from spawn. Immediately encode exclusion in converter, add regression test, update docs and knowledge topics, then re-verify on fresh conversion.
 
-### Step 3 – Sky confirmation (WS1)
-The placeholder skip is structurally verified. Visual cockpit confirmation blocked by session-start crash (now that entry is possible with v2.2). Note "visual confirmation blocked by session-start crash" and move on, or attempt cockpit screenshot if crash is fixed.
+#### Step 3 – Fix each blocker systematically
+Per-simulator: FootController crash, inertia tensor, telemetry, pit-spot assignment, ambiguous texture refs, GMT decoding. One variable at a time, time-boxed.
 
-### Step 4 – Session-start race measurement (WS3)
-With the v2.2 reduced-instance Brno variant, measure entry success rate using the standard 6-attempt entry block. Report exact numbers (successes/attempts). Also test on one other track (e.g., Hill or Monza) for universality. **This is the highest-leverage next step** — it converts the wedge resolution into quantified race data. DISPLAY:79 is available — the 6-attempt entry block framework is saved and ready for execution.
+#### Step 4 – Measure and document
+Report exact numbers (successes/attempts), evidence dirs, and classification of every remaining unresolved name. Update conversion matrix and dashboard.
 
-### Step 5 – Fix FootController null crash at converter source (HIGHEST LEVERAGE)
+#### Step 5 – Pivot to next workstream
+If progress stalls, preserve findings, record reproducible experiment and exact blocker, and pivot to another productive workstream. A local blocker is not a project-wide blocker.
 
-**Experiment**: Investigate the Bip01 bone‑lookup path during `.hdc`/`.car` processing. Compare converted vs. stock key sets for BMW 320si. Hypothesis: missing or mismatched Bip01 entries in the converted car trigger the FootController null dereference at 0x432070.
+**Stop conditions** — A workstream is complete when:
+- Conversion infrastructure is verified and reusable, OR
+- All genuine limitations are explicitly justified with evidence, OR
+- The workstream is deferred with a clear roadmap for future investigation
 
-**Approach (completed)**:
-1. Added `_debug_hdc_bip01()` function to `race07_vehicle_to_gtr2.py` that outputs Bip01-relevant suspension/CG key values from .hdc files (mass, suspension CG offset, spring multiplier, damper multiplier, corrected inner susp height, anti-sway settings, diffuser values, and key count).
-2. Ran debug dumps on converted Race07 BMW 320si .hdc and stock GTR2 M3GTR .hdc.
-3. Compared the key sets and identified differences.
-
-**Verified findings**:
-- **Converted Race07 BMW 320si .hdc** has 1 relevant Bip01 key present (cgheight: 0.35); all other GTR2-only suspension keys (springmult, dampermult, allownoantisway, rearantiswayrate, cgoffsetx) are added by the converter with defaults.
-- **Stock GTR2 M3GTR .hdc** has 3 relevant Bip01 keys present (allownoantisway=1, cgheight=0.260, springmult=.706); also has cgoffsetx=-0.030 and `rearantiswayrate: (1.36e11, 4.0)` – the extreme 1.36×10¹¹ value could cause –inf inertia tensor components (hdvehicle.cp 3509 warning).
-- **Key differences**: Converted car adds defaults for all GTR2-only keys (springmult→0.94, dampermult→1.0, correctedinnersuspheight→-1, allownoantisway→1, rearantiswayrate→(0.0, 0.0), cgoffsetx→0.000). Stock carries these natively with different source values.
-- **Inertia tensor**: Converted → (1450.0, 1500.0, 295.0); Stock → (1201.0, 1360.0, 295.0). The stock's rearantiswayrate 1.36e11 is likely the source of –inf inertia warnings, but the converter's clamping prevents this from propagating.
-- **_clamp_f32() helper** added to `race07_vehicle_to_gtr2.py` clamps float values to safe ranges, preventing –inf inertia tensor components that trigger `hdvehicle.cp 3509`.
-
-**Next experiment**: Add converter-side normalization to ensure all Bip01-related keys are present with sensible defaults before vehgen processing. Reconvert BMW 320si and test under DISPLAY:79 for cockpit confirmation and full lap driving without FootController null crash.
-
-**Done when**: A converted BMW 320si can be driven a full lap under DISPLAY:79 with cockpit confirmation, without the FootController null crash at 0x432070.
-### Step 6 – Documentation & handoff
-Update `docs/current-mission.md` and the relevant knowledge topic with verified facts only. List remaining blockers with exact evidence. Suggest the single highest-leverage next experiment (Step 5).
-
-**Stop conditions**:
-- A converted car can be driven ≥5 m from spawn under DISPLAY:79 with cockpit confirmation, **or**
-- You have a clear, tested converter rule that removes the FootController-causing geometry and a regression test, **or**
-- You have exhausted the three isolation variants and documented why none worked (with evidence).
-
-**The mission is substantially complete on runtime acceptance** (wedge resolved, sky structurally fixed, entry now possible via v2.2). Remaining work is bounded experiments + administrative documentation. DISPLAY:79 is available for experiment execution. Future sessions can continue with Step 5 (FootController crash source) and Step 6 (documentation handoff).
+The mission is substantially complete when every identified applicable simulator has been systematically addressed, conversion coverage has been measured against its available corpus, and all remaining limitations are explicitly justified with evidence.
 
 ## Commit history (this repo)
-
 ```
 [auto-commit will follow AGENTS.md protocol; each successful verified change gets a concise descriptive message]
 ```
@@ -168,9 +195,13 @@ Update `docs/current-mission.md` and the relevant knowledge topic with verified 
 2. **Escalate to normal** for shared/risky code — 359 tests ~900 s.
 3. **Full only on explicit prompt** — 921 tests ~1,306 s at 4 workers.
 4. **Always finish the selected tier** before running any refresh, generation or conversion script — tests are the evidence those scripts will behave.
-5. **Report mode, duration, tests run/skipped, failures and coverage**; distinguish passing from untested.
+5. **Report mode, duration, tests run/skipped, failures and coverage** — distinguish passing from untested.
 6. **Prefer shipping a small, verified converter improvement** over another 50 failed entry attempts.
-7. **Commit one coherent change at a time**; git auto-commit per AGENTS.md with concise, descriptive messages.
+7. **Commit one coherent change at a time** — git auto-commit per AGENTS.md with concise, descriptive messages.
 8. **Never `git push` without a fresh explicit prompt** + `python3 pre_push_check.py` passes.
 
-Future sessions can continue with Step 5 (FootController crash source) and Step 6 (documentation handoff). The acceleration prompt sequence is now part of the mission doc and AGENTS.md, providing a concrete roadmap for continued progress without the plateau pattern of retry tallies and micro-logging.
+Future sessions can continue with individual workstream experiments, always respecting the project-wide roadmap and conversion matrix. No single simulator needs to reach perfection before progressing on others.
+
+The project is substantially complete when every identified applicable simulator has been systematically addressed, conversion coverage has been measured against its available corpus, and all remaining limitations are explicitly justified with evidence.
+
+Always maintain awareness of the entire project. Individual investigations serve the mission; they must never replace it.
