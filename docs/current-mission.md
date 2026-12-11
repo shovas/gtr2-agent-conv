@@ -78,8 +78,8 @@ The project is not exclusively a Race 07 converter, a file-format reverse-engine
 - **Next**: Enable full lap driving under DISPLAY:79; map telemetry.
 
 **WS2 — rFactor 1 whole-game conversion** (16 locations, vehicle conversion)
-- **Status**: 16/16 locations converted, 0 invalid/errors; whole-game driver verified with manifest/resume. Vehicle-side inventory complete: 272 .veh (26-28 keys, all valid), 23 .hdv (210-291 keys, all 12 critical Bip01/suspension/inertia keys present in 96-100%), 18 .pm (text GDB), 47 .gen, 42 .scn, 0 .cas. MAS archives convert cleanly (structural: copy+decrypt+layout; semantic: copy+decrypt+semantic+relayout).
-- **Next**: Complete vehicle-side batch conversion with failure taxonomy; integrate .hdc FootController fix into vehicle pipeline; whole-game vehicle conversion report.
+- **Status**: 16/16 locations converted, 0 invalid/errors; whole-game driver verified with manifest/resume. Vehicle-side inventory complete: 272 .veh (26-28 keys, all valid), 23 .hdv (210-291 keys, all 12 critical Bip01/suspension/inertia keys present in 96-100%), 18 .pm (text GDB), 47 .gen, 42 .scn, 0 .cas. MAS archives convert cleanly (structural: copy+decrypt+layout; semantic: copy+decrypt+semantic+relayout). Vehicle batch conversion verified across 15 categories: rTrainer, NationalStockCar (Edgar/Centennial/Titan), FormulaIS (MILLER/Season2006), Panoz (EspALMS/EspGTLM/EspGTR1/EspGT/EspJRD), Rayzor_RC3, Hammer_SRGP, Howston_GP1, ZR_SRGP, Rhez_2006 — all 0 failures.
+- **Next**: Document failure taxonomy for edge cases; whole-game vehicle conversion report.
 
 **WS3 — GTL whole-game conversion** (11 locations)
 - **Status**: 11/11 locations converted, 0 invalid/errors; whole-game driver verified. HAT generation operational; Anderstorp reference set preserved.
