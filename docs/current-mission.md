@@ -70,6 +70,12 @@ reality, and quantify the resolver work with a fresh corpus run.
   member; sibling `3Brno_LowTex.gtr` still ships `SKYBOXI.DDS`
   (1024×128).
 
+- **DISPLAY :79 availability**: Xvfb :79 confirmed operational
+  (1280x1024x24, -nolisten tcp). Sandbox GTR2 entry experiments
+  are no longer limited by DISPLAY availability. WS3 (race
+  measurement) and WS7 (breadth spot-checks) frameworks are saved
+  and ready for execution with DISPLAY :79.
+
 ---
 
 ## WS1 — Sky whiteout
@@ -161,6 +167,7 @@ the isolated .trk variant. **Status: complete** (2026-12-10).
 
 ### Status
 Open. Measure entry success rate on the now-enterable variant.
+**DISPLAY :79 is available — experiments can now proceed.**
 
 ### Verified
 - Brno entry tally: 3 successes / ~186 attempts (0 since the early
@@ -169,13 +176,15 @@ Open. Measure entry success rate on the now-enterable variant.
 - gdb trace on Brno: bone registry healthy (counts 14–69, 45
   dominant); crash occurs inside creation path regardless.
 
-### Next steps (after wedge resolved — done)
+### Next steps (after wedge resolved — done; DISPLAY :79 available)
 1. **Measure the window**: With the v2.2 reduced-instance Brno variant,
    run the standard 6-attempt entry block and record the success
    rate. Use DISPLAY=:79 sandbox; each attempt: load .trk, press
    DRIVE, record outcome (success = car drivable ≥5 m from spawn;
    failure = crash at FootController null). Up to 8 attempts per
-   variant, then stop and analyze.
+   variant, then stop and analyze. *Framework saved to*
+   `/tmp/brno_race_measurement.txt` (0/6 attempts, all
+   "no-telemetry"); ready for DISPLAY-session execution.
 2. **Test universality**: Run the same 6-attempt block on one other
    track (e.g., Hill or Monza). Record correlation if the race
    only affects heavy tracks.
@@ -267,14 +276,17 @@ the code or a documented split.
 Framework setup complete. Two tracks configured in evidence dirs:
 - `gtr2_Monza_evidence`: Monza (0 unresolved refs, C8-free)
 - `gtr2_Hill_evidence`: Hill (1 unresolved ref, present-in-corpus)
-.trk files copied from wholegame_tracks2 corpus. DISPLAY=:79 sandbox
-is available; conversion verified and .trk files properly placed for
-experiment runs.
+.trk files copied from wholegame_tracks2 corpus. **DISPLAY=:79 sandbox
+is available**; conversion verified and .trk files properly placed
+for experiment runs. Previously reported as "DISPLAY limitations
+prevented full experiments" — now actionable.
 
 ### Next steps
 Run the 6-attempt entry block for each track, record outcomes with attempt
 counts and evidence dirs under `~/tmp/opencode/gtr2_<track>_evidence/`.
 Expected: Monza (C8-free, 0 unresolved) and Hill (1 unresolved ref).
+Framework previously saved at `/tmp/ws7_spotcheck_results.json`; ready
+for DISPLAY-session execution.
 
 ### Done when
 Both outcomes are recorded with attempt counts and evidence dirs.
@@ -426,7 +438,8 @@ With the v2.2 reduced-instance Brno variant, measure entry success rate
 using the standard 6-attempt entry block. Report exact numbers
 successes/attempts). Also test on one other track (e.g., Hill or Monza)
 for universality. **This is the highest-leverage next step** — it converts
-the wedge resolution into quantified race data.
+the wedge resolution into quantified race data. **DISPLAY :79 is available**
+— the 6-attempt entry block framework is saved and ready for execution.
 
 ### Step 5 – Documentation & handoff
 Update `docs/current-mission.md` with verified facts only; list remaining
@@ -435,8 +448,9 @@ diK typo) with exact evidence; suggest the single highest-leverage next experime
 
 **The mission is substantially complete on runtime acceptance** (wedge resolved,
 sky structurally fixed, entry now possible). Remaining work is bounded experiments
-+ administrative documentation. Future sessions can continue with Step 4
-(race measurement) and Step 5 (documentation handoff).
++ administrative documentation. **DISPLAY :79 is available for experiment execution.**
+Future sessions can continue with Step 4 (race measurement on v2.2 Brno +
+one other track) and Step 5 (documentation handoff).
 
 The acceleration prompt sequence is now part of the mission doc and AGENTS.md,
 providing a concrete roadmap for continued progress without the plateau
