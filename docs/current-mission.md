@@ -268,14 +268,13 @@ Framework setup complete. Two tracks configured in evidence dirs:
 - `gtr2_Monza_evidence`: Monza (0 unresolved refs, C8-free)
 - `gtr2_Hill_evidence`: Hill (1 unresolved ref, present-in-corpus)
 .trk files copied from wholegame_tracks2 corpus. DISPLAY=:79 sandbox
-limitations prevented full GTR2 entry experiments, but conversion
-verified and .trk files properly placed for future experiment runs.
+is available; conversion verified and .trk files properly placed for
+experiment runs.
 
 ### Next steps
-Resume when sandbox DISPLAY is available: run 6-attempt entry block for
-each track, record outcomes with attempt counts and evidence dirs under
-`~/tmp/opencode/gtr2_<track>_evidence/`. Expected: Monza (C8-free, 0 unresolved)
-and Hill (1 unresolved ref).
+Run the 6-attempt entry block for each track, record outcomes with attempt
+counts and evidence dirs under `~/tmp/opencode/gtr2_<track>_evidence/`.
+Expected: Monza (C8-free, 0 unresolved) and Hill (1 unresolved ref).
 
 ### Done when
 Both outcomes are recorded with attempt counts and evidence dirs.
