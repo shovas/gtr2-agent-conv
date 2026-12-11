@@ -280,14 +280,14 @@ def main():
     if plr_bindings:
         print('PLR bindings:', ' '.join(f"{k}={v}" for k,v in plr_bindings.items()), flush=True)
         for k, label in KEY_LABELS.items():
-            diK = plr_bindings.get(label)
-            if diK is None:
+            plr_dik = plr_bindings.get(label)
+            if plr_dik is None:
                 print(f'WARNING: PLR has no {label!r}; keeping hardcoded keycode for {k}', flush=True)
             else:
-                if KEYS.get(k) is not None and diK != KEYS[k]:
-                    print(f'WARNING: PLR {label!r} DIK={diK} != hardcoded {KEYS[k]} ({label}); '
+                if KEYS.get(k) is not None and plr_dik != KEYS[k]:
+                    print(f'WARNING: PLR {label!r} DIK={plr_dik} != hardcoded {KEYS[k]} ({label}); '
                           f'using PLR DIK', flush=True)
-                KEYS[k] = diK
+                KEYS[k] = plr_dik
     if args.check_bindings:
         return
     track=Track(args.aiw)

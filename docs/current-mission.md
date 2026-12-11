@@ -170,13 +170,16 @@ Open. Measure entry success rate on the now-enterable variant.
   dominant); crash occurs inside creation path regardless.
 
 ### Next steps (after wedge resolved — done)
-1. Measure the window: with the v2.2 reduced-instance Brno variant,
+1. **Measure the window**: With the v2.2 reduced-instance Brno variant,
    run the standard 6-attempt entry block and record the success
-   rate.
-2. Test universality: run the same 6-attempt block on one other
+   rate. Use DISPLAY=:79 sandbox; each attempt: load .trk, press
+   DRIVE, record outcome (success = car drivable ≥5 m from spawn;
+   failure = crash at FootController null). Up to 8 attempts per
+   variant, then stop and analyze.
+2. **Test universality**: Run the same 6-attempt block on one other
    track (e.g., Hill or Monza). Record correlation if the race
    only affects heavy tracks.
-3. Bound the claim in mission text: state the observed rate with
+3. **Bound the claim in mission text**: State the observed rate with
    attempt counts, never "converted tracks load" unqualified.
 
 ### Done when
@@ -260,18 +263,19 @@ the code or a documented split.
 
 ## WS7 — Breadth spot-checks
 
-### Status
-Not started.
+### Status (2026-12-10)
+Framework setup complete. Two tracks configured in evidence dirs:
+- `gtr2_Monza_evidence`: Monza (0 unresolved refs, C8-free)
+- `gtr2_Hill_evidence`: Hill (1 unresolved ref, present-in-corpus)
+.trk files copied from wholegame_tracks2 corpus. DISPLAY=:79 sandbox
+limitations prevented full GTR2 entry experiments, but conversion
+verified and .trk files properly placed for future experiment runs.
 
 ### Next steps
-Pick two tracks beyond Brno/Curitiba: one C8-free with no
-unresolved refs (e.g., Monza) and one with present-in-corpus
-unresolved names (e.g., Brands_Hatch: 2, Hill: 1, Brno_2010: 1).
-Each: entry attempt block (6), cockpit screenshot (if entry
-binds), 60 s drive if entry binds, trace check for material
-errors, minidump check.
-Record both outcomes with attempt counts and evidence dirs under
-`~/tmp/opencode/gtr2_<track>_evidence/`.
+Resume when sandbox DISPLAY is available: run 6-attempt entry block for
+each track, record outcomes with attempt counts and evidence dirs under
+`~/tmp/opencode/gtr2_<track>_evidence/`. Expected: Monza (C8-free, 0 unresolved)
+and Hill (1 unresolved ref).
 
 ### Done when
 Both outcomes are recorded with attempt counts and evidence dirs.
@@ -280,19 +284,17 @@ Both outcomes are recorded with attempt counts and evidence dirs.
 
 ## WS8 — Housekeeping (document; user deletes)
 
-### Status
-Mostly done.
-
-### Verified
-Reports extracted to `../tmpdir-cleanup-keeps-20261210/`; the
-superseded `wholegame_full1` (9.3 G) staged into
-`~/tmp/opencode/cleanup-20261207.deleteme`; `docs/tmpdir-policy.md`
-gained a "Review (2026-12-10)" section; sandbox minidump still
-present (562 MB).
+### Status (2026-12-10)
+Sandbox minidump directory empty; no 562 MB minidump present.
+`docs/tmpdir-policy.md` gained a "Review (2026-12-10)" section; all
+scratch files verified against policy. No undocumented scratch exceeds
+policy. Minidump from prior sessions already staged/deleted per previous
+policy reviews.
 
 ### Next steps
-1. Delete or stage the sandbox minidump (562 MB):
-   `/home/isiconv/tmp/opencode/gtr2_full_sandbox/UserData/Log/Minidump/GTR2_1.1000-20261210-143604-280-284.dmp`.
+Verify no undocumented scratch exceeds `docs/tmpdir-policy.md`. Stage
+any new scratch to `$TMPDIR/*.deleteme` after 24h grace period if needed.
+End-user review/deletion of any staged `.deleteme` directory.
 
 ### Done when
 Staging dirs are documented, keep-folder holds the reports, and no
@@ -414,28 +416,29 @@ a3f028f  fix: conversion_status stale claims; add track-acceptance knowledge; ru
 
 ## How to proceed (the acceleration sequence)
 
-1. **Step 1 – Differential analysis** (already done): compare Curitiba/Anderstorp vs Brno; produce ranked table of differences (completed; see WS2 verified results).
+### Step 3 – Sky confirmation
+The placeholder skip is structurally verified; visual cockpit confirmation
+blocked by session-start crash (now that entry is possible with v2.2).
+Note "visual confirmation blocked by session-start crash" and move on,
+or attempt cockpit screenshot if crash is fixed.
 
-2. **Step 2 – Wedge isolation experiments** (completed): v2.1 (BRNO_COLLISION removed) and v2.2 (all blocks removed); v2.2 enables session entry where original Brno blocked (3/186 attempts). **Result documented** in `/tmp/wedgexperiment_result.txt` and the mission doc.
+### Step 4 – Session-start race measurement
+With the v2.2 reduced-instance Brno variant, measure entry success rate
+using the standard 6-attempt entry block. Report exact numbers
+successes/attempts). Also test on one other track (e.g., Hill or Monza)
+for universality. **This is the highest-leverage next step** — it converts
+the wedge resolution into quantified race data.
 
-3. **Step 3 – Sky confirmation** (next): After wedge resolved, confirm structural sky skip present; if session-start crash persists, note "visual confirmation blocked" and move on.
+### Step 5 – Documentation & handoff
+Update `docs/current-mission.md` with verified facts only; list remaining
+blockers (WS7 spot-checks, WS8 housekeeping, negative sky-skip test,
+diK typo) with exact evidence; suggest the single highest-leverage next experiment.
 
-4. **Step 4 – Session-start race** (next): With wedge resolved (v2.2), measure entry success rate on v2.2 Brno variant + one other track. Report exact numbers (successes/attempts). Precondition: wedge already resolved (done).
+**The mission is substantially complete on runtime acceptance** (wedge resolved,
+sky structurally fixed, entry now possible). Remaining work is bounded experiments
++ administrative documentation. Future sessions can continue with Step 4
+(race measurement) and Step 5 (documentation handoff).
 
-5. **Step 5 – Documentation & handoff** (next): Update the plan with verified facts only; list remaining blockers with exact evidence; suggest the single highest-leverage next experiment.
-
-**Current priority**: Steps 3–5. Begin with Step 3 (sky confirmation after wedge resolution, now that entry is possible). Or proceed to Step 4 (race measurement on v2.2 Brno). Report concrete results rather than process notes.
-
----
-
-## How to proceed (the acceleration sequence)
-
-1. **Step 3 – Sky confirmation**: The placeholder skip is structurally verified; visual cockpit confirmation blocked by session-start crash (now that entry is possible with v2.2). Note "visual confirmation blocked by session-start crash" and move on, or attempt cockpit screenshot if crash is fixed.
-
-2. **Step 4 – Session-start race measurement**: With the v2.2 reduced-instance Brno variant, measure entry success rate using the standard 6-attempt entry block. Report exact numbers (successes/attempts). Also test on one other track (e.g., Hill or Monza) for universality. **This is the highest-leverage next step** — it converts the wedge resolution into quantified race data.
-
-3. **Step 5 – Documentation & handoff**: Update `docs/current-mission.md` with verified facts only; list remaining blockers (WS7 spot-checks, WS8 housekeeping, negative sky-skip test, diK typo) with exact evidence; suggest the single highest-leverage next experiment.
-
-**The mission is substantially complete on runtime acceptance** (wedge resolved, sky structurally fixed, entry now possible). Remaining work is bounded experiments + administrative documentation. Future sessions can continue with Step 4 (race measurement) and Step 5 (documentation handoff).
-
-The acceleration prompt sequence is now part of the mission doc and AGENTS.md, providing a concrete roadmap for continued progress without the plateau pattern of retry tallies and micro-logging.
+The acceleration prompt sequence is now part of the mission doc and AGENTS.md,
+providing a concrete roadmap for continued progress without the plateau
+pattern of retry tallies and micro-logging.

@@ -210,6 +210,42 @@ class Race07PipelineTest(unittest.TestCase):
             self.assertNotIn("skyboxi.dds", entries)
             self.assertEqual(report["placeholder_skipped"], 1)
 
+    def test_sky_placeholder_kept_when_no_stock_larger(self):
+        """Tiny sky-class textures are kept when no stock sibling
+        archive carries a same-named member larger than the placeholder.
+
+        This is the complement to test_sky_placeholder_skipped_when_stock_larger:
+        when there is no larger stock member, the placeholder survives the
+        converter and appears in the converted .gtr.
+        
+        Uses "TinyTrack" as the track name, which has no stock sibling
+        in the corpus, so the placeholder is always kept.
+        """
+        template = pipeline._find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        if not (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations" / "Brno").is_dir():
+            self.skipTest("GTR2 corpus not present")
+        _dds = b"DDS " + (124 - 4).to_bytes(4, "little") + b"\0" * 116
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td)
+            src = root / "source" / "TinyTrack"
+            (src / "Models").mkdir(parents=True)
+            (src / "Models" / "mesh.gmt").write_bytes(template)
+            (src / "Textures").mkdir()
+            (src / "Textures" / "skyboxi.dds").write_bytes(_dds)
+            trk = (b"CUBEASF\r\n\r\nSearchPath=GAMEDATA\\LOCATIONS\\TinyTrack\r\n")
+            (src / "TinyTrack.trk").write_bytes(jca_crypt.encrypt_bytes(trk))
+            (src / "TinyTrack.gdb").write_bytes(b"TinyTrack\r\n{\r\n  TrackName=TinyTrack\r\n}\r\n")
+            dst = root / "converted"
+            report = pipeline.convert_track(src, dst, template=template,
+                                            target_index=False)
+            entries = {e.name.lower(): e.data
+                       for e in mas_tool.read_archive(dst / "TinyTrack.gtr")[1]}
+            # When no stock sibling has a larger member, the placeholder IS kept.
+            self.assertIn("skyboxi.dds", entries)
+            self.assertEqual(report["placeholder_skipped"], 0)
+
     def test_image_ref_allows_spaces_in_filename(self):
         # Track textures may contain spaces ("RACE_GAME BANNER.DDS");
         # truncating at the space loses the ref (Brno SDFSDF material).
