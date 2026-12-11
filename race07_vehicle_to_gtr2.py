@@ -947,6 +947,108 @@ def _fix_car_keys(data: bytes) -> bytes:
     return data
 
 
+
+def _clamp_f32(value: str, lo: float, hi: float) -> str:
+    import math
+    try:
+        v = float(value)
+        if not math.isfinite(v):
+            return str(lo if lo == hi else (lo + hi) / 2)
+        return str(max(lo, min(hi, v)))
+    except (ValueError, TypeError):
+        return str(lo)
+
+
+def _debug_hdc_bip01(data: bytes) -> None:
+    """Debug: dump Bip01-relevant suspension/CG keys from .hdc data.
+
+    Outputs the key values that affect Bip01 bone lookup during vehgen,
+    so we can compare converted vs. stock .hdc entries (mass, suspension CG,
+    entry count) to diagnose the FootController null crash at 0x432070.
+    """
+    import gtl_to_gtr2 as gtl
+    import re
+    
+    present = gtl.gdb_key_values(data)
+    lines = data.decode("latin-1").splitlines(keepends=True)
+    
+    print("=== Bip01 Debug Dump ===")
+    print(f"Source: {len(lines)} lines, {len(present)} present keys")
+    print()
+    
+    # Extract suspension/CG keys
+    keys_of_interest = [
+        'mass', 'inertia', 'cgoffsetx', 'cgheight',
+        'springmult', 'dampermult', 'correctedinnersuspheight',
+        'allownoantisway', 'rearantiswayrate'
+    ]
+    
+    print("Present suspension/CG keys (raw):")
+    for k, v in sorted(present.items()):
+        kl = k.lower()
+        if any(kl == prefix or kl.startswith(prefix + '_') 
+               for prefix in ['mass', 'inertia', 'cgoffset', 'cgheight',
+                              'springmult', 'damper', 'correctedinner',
+                              'allownoantisway', 'rearantisway', 'diffuser']):
+            # Strip // comments for display
+            clean = re.sub(r'//.*$', '', v).strip()
+            print(f"  {k}: {clean!r}")
+    
+    print()
+    print("Key counts:")
+    relevant_count = sum(1 for k in present.keys() 
+                       if any(k.lower() == prefix or k.lower().startswith(prefix + '_')
+                              for prefix in ['cgoffset', 'cgheight', 'springmult',
+                                             'damper', 'allownoantisway', 
+                                             'rearantisway', 'diffuser']))
+    print(f"  Relevant Bip01 keys present: {relevant_count}")
+    print(f"  Total keys present: {len(present)}")
+    
+    # Check for extreme values
+    print()
+    print("Extreme value check:")
+    for key in ['springmult', 'cgoffsetx', 'dampermult', 'rearantiswayrate']:
+        if key in present:
+            raw_v = present[key]
+            clean = re.sub(r'//.*$', '', raw_v).strip().strip('()')
+            try:
+                if key in ['diffuserrake', 'diffuserlimits', 'diffuserstall']:
+                    parts = clean.split(',')
+                    fvals = [float(p.strip()) for p in parts]
+                    extremes = [v for v in fvals if not (-50.0 <= v <= 200.0 if key == 'diffuserrake' 
+                                                          else 0.0 <= v <= 1.0 if key == 'diffuserlimits'
+                                                          else -10.0 <= v <= 10.0)]
+                    if extremes:
+                        print(f"  EXTREME {key}: {clean!r} -> values={fvals}, extremes={extremes}")
+                    else:
+                        print(f"  OK {key}: {clean!r} -> values={fvals}")
+                elif key == 'rearantiswayrate':
+                    parts = clean.split(',')
+                    fvals = [float(p.strip()) for p in parts]
+                    extremes = [v for v in fvals if not (-10.0 <= v <= 10.0)]
+                    if extremes:
+                        print(f"  EXTREME {key}: {clean!r} -> values={fvals}, extremes={extremes}")
+                    else:
+                        print(f"  OK {key}: {clean!r} -> values={fvals}")
+                else:
+                    fval = float(clean)
+                    if key == 'springmult':
+                        in_range = 0.1 <= fval <= 10.0
+                    elif key == 'cgoffsetx':
+                        in_range = -1.0 <= fval <= 1.0
+                    elif key == 'dampermult':
+                        in_range = 0.1 <= fval <= 10.0
+                    else:
+                        in_range = True
+                    if in_range:
+                        print(f"  OK {key}: {clean!r} = {fval:.6g}")
+                    else:
+                        print(f"  EXTREME {key}: {clean!r} = {fval:.6g} (outside safe range)")
+            except (ValueError, TypeError) as e:
+                print(f"  PARSE ERROR {key}: {raw_v!r} ({e})")
+    
+    print()
+    print("=== End Bip01 Debug Dump ===")
 def _fix_hdc_tire_settings(data: bytes) -> bytes:
     """Emit GTR2 per-axle tire settings and stock-only suspension keys.
 
