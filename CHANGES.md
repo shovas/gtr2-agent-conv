@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Resource-limits review: corrected claims and verified debugger suppression
+
+Review of the process-limit work found three mistakes, now fixed: `ulimit -u 1500` was
+silently ineffective (hard limit 1000) under `|| true`, and the docs had claimed `AeDebug
+Auto` removal was merely "partial" when it was actually unverified (later attempts never
+reached the game). Measured now with a cheap probe: `Auto` removal alone is insufficient,
+but setting `AeDebug Debugger` to a no-op (`/bin/true %ld %ld`) gives 0 winedbg processes
+(4 faults, 0 debugger processes); `ulimit -u 400` is the hard guarantee. The probe also
+showed `reg.exe` faults at `null+0x36E` - the fault is prefix-wide, not GTR2-specific.
+Docs now say: only ever *lower* `ulimit -u`; verify kills by cwd/env; exclude defunct
+entries and self-matches.
+
 ## 2026-12-12 - Resource limits documented after the winedbg process storm
 
 New `docs/resource-limits.md` records the 2026-12-12 incident (one GTR2 launch produced

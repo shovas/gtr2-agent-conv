@@ -61,15 +61,15 @@ cd $HOME/tmp/opencode/gtr2_full_sandbox
 # Resource guards (see docs/resource-limits.md): the null+0x36E crash storm once
 # spawned a winedbg+conhost pair per fault (~1,500 tasks from one launch). Cap the
 # process count and run at polite CPU/IO priority.
-ulimit -u 800
+ulimit -u 400   # lower only: values above the hard limit silently fail
 exec timeout 7200 nice -n 5 ionice -c 2 -n 6 $HOME/.local/bin/umu-run ./GTR2.exe +trace=1000
 BASH
 chmod +x /tmp/run_gtr2_menu.sh
 ```
 
-**Auto-debugger note (2026-12-12):** removing the `AeDebug Auto` value and setting
-`WineDbg AutoDebugger=0` did not fully suppress `winedbg --auto` in a test launch; the
-`ulimit -u` cap is the hard guarantee. Details: `docs/resource-limits.md`.
+**Auto-debugger note (2026-12-12):** removing `AeDebug Auto` alone was not sufficient;
+setting `AeDebug Debugger` to a no-op (`/bin/true %ld %ld`) gave 0 winedbg processes in
+a probe. Keep `ulimit -u` as the hard guarantee. Details: `docs/resource-limits.md`.
 
 ## Evidence of "up and running" (menu)
 - Process alive.

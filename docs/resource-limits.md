@@ -11,10 +11,16 @@ machines. Applies to conversion jobs, test runs, and runtime launches.
   observed alive (~1,500 tasks from a single attempt); totals across attempts reached
   ~19,000 machine-wide.
 - Root cause: the crash storm multiplied by the auto-debugger, not the conversion jobs.
-- Mitigations: process cap (`ulimit -u`), `nice`/`ionice` on launches, removing the
-  `AeDebug Auto` registry value. Note: removing `Auto` did not fully stop winedbg on the
-  next attempt, so the **process cap is the hard guarantee** and the debugger switch
-  still needs pinning down.
+- Mitigations: process cap (`ulimit -u`), `nice`/`ionice` on launches, and debugger
+  suppression in the prefix registry. **Measured (2026-12-12):** removing the `AeDebug
+  Auto` value alone was **not** sufficient (a `winedbg` still spawned); setting
+  `AeDebug Debugger` to a no-op (`/bin/true %ld %ld`) gave **0 winedbg processes** in a
+  probe (4 faults, 4 debugger messages, 0 debugger processes). The **process cap is the
+  hard guarantee**: with `ulimit -u 400` only one winedbg survived before the no-op fix.
+  The same probe showed that **`reg.exe` faults at `null+0x36E` too** - the fault is
+  prefix-wide, not GTR2-specific, which is why caps must guard *any* Wine launch in
+  this prefix. To re-enable the debugger for a real debugging session, restore
+  `system.reg.bak2-20261212`.
 - The environment now sets **nproc soft 500 / hard 1000** (2026-12-12), which bounds any
   future storm on its own.
 
@@ -32,10 +38,17 @@ machines. Applies to conversion jobs, test runs, and runtime launches.
 
 ## Rules
 
-- Every long-running launcher gets a **process cap** (`ulimit -u`, below the session
-  hard limit), a **nice/ionice setting**, a **`--jobs` cap**, and a log file.
+- Every long-running launcher gets a **process cap** (`ulimit -u`), a **nice/ionice
+  setting**, a **`--jobs` cap**, and a log file.
+- **Only ever lower the cap**: `ulimit -u N` fails (silently, under `|| true`) when N
+  exceeds the hard limit, and raising the soft limit can starve the user's other
+  sessions on a shared account. Prefer a value at or below the current soft limit.
+- Verify kills by *cwd/env*, exclude `<defunct>` zombies, and exclude the grep command
+  itself from "matches".
 - Never run a crashing game under an auto-spawning debugger without a process cap.
 - Conversion jobs default to 1 worker; opt in with `--jobs N` (N ≤ 4).
+- For unattended Wine runs, set `AeDebug Debugger` to a no-op (or otherwise prevent
+  `winedbg` from spawning) *and* keep the process cap; `Auto=0` alone is insufficient.
 - Background corpus jobs belong in a dedicated long session, not a bounded turn.
 - After aborting a background job, `kill -9` the whole tree and verify with `ps`
   (match on cwd or env, not only on the command name).

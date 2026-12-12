@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Resource-limits review: `ulimit -u` must only be lowered (1500 silently failed vs hard
+  1000); `AeDebug Auto` removal alone insufficient, `Debugger=/bin/true` gave 0 winedbg in
+  a probe; `reg.exe` faults at null+0x36E too (prefix-wide fault); verify kills by cwd/env
+  and exclude defunct/self-matches.
+
+## 2026-12-12
 - Process-storm incident documented in new `docs/resource-limits.md`: a GTR2 crash storm
   (null+0x36E) multiplied by Wine's auto-debugger reached ~1,500 tasks per launch. Mitigations:
   process cap, nice/ionice, AeDebug Auto removal (partial). Tooling defaults reviewed
