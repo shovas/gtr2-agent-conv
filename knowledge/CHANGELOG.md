@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Lexus IS F Track Time dry-run (WS14): 21/21 MAS archives read OK; 1,712 GMT members
+  (+897 dds, 651 tga, 143 bmp, 64 psh, 39 vsh, 25 jpg, 8 gfx, 1 bik); 200/200 sampled
+  GMTs parse; 100/100 sampled old-layout GMTs convert to GTR2 layout and re-parse.
+  Recorded in `docs/current-mission.md` WS14.
+
+## 2026-12-12
 - Top Race 2009 (task #13): full MAS inventory is 18,311 `.gmt` members (24,807 total
   members in 26 MAS; earlier 118 figure was a subset). 200/200 sampled GMTs decode with
   the shared GSC skip=4 decoder; added as a `gsc` family root in `batch_convert.py`

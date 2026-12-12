@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Lexus IS F Track Time dry-run (WS14)
+
+21/21 Lexus MAS archives read OK; full member inventory is 1,712 GMTs (+897 dds,
+651 tga, 143 bmp, 64 psh, 39 vsh, 25 jpg, 8 gfx, 1 bik). 200/200 sampled GMTs parse
+structurally; 100/100 sampled old-layout GMTs convert to GTR2 layout
+(`gmt_layout.old_to_new`) and re-parse OK. WS14, queue row 14 and §12 task #14 updated.
+
 ## 2026-12-12 - Top Race 2009 integrated into the GSC batch family (task #13)
 
 `batch_convert.py` now treats `SimuladorTopRace2009` as a `gsc` family root: its full

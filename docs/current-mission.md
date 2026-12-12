@@ -276,10 +276,14 @@ long-term; bounded investigation budgets per step).
 - **Status**: VRL→GTR2 converter verified; 13,292/13,293 batch members.
 - **Next steps**: full corpus coverage; classify the single invalid table.
 
-### WS14 — Lexus IS F Track Time (P2, unstarted)
+### WS14 — Lexus IS F Track Time (P2, active)
 - **Status**: 21 `.mas`, 11 `.veh`, 5 `.scn`/`.cam`, no loose GMTs; single-car conversion
-  infrastructure exists.
-- **Next steps**: dry-run whole-game conversion; vehicle-side conversion; coverage report.
+  infrastructure exists. Dry-run (2026-12-12): 21/21 MAS archives read OK; **1,712 GMT
+  members** (+897 dds, 651 tga, 143 bmp, 64 psh, 39 vsh, 25 jpg, 8 gfx, 1 bik);
+  200/200 sampled GMTs parse; 100/100 sampled old-layout GMTs convert to GTR2 layout
+  (`gmt_layout.old_to_new`) and re-parse OK.
+- **Next steps**: wire Lexus into a batch family path for full-corpus conversion;
+  vehicle-side conversion; coverage report.
 
 ---
 
@@ -447,7 +451,7 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 11 | Pit-spot warning classification (blocker #5) | P2 | ≤4 attempts | Evidence-backed source identified | OPEN |
 | 12 | F1 2000/01/02 full MAS corpus coverage (WS11) | P2 | background | Numeric report | DONE (MAS 261/261; MTS 355/12,632) |
 | 13 | Top Race 2009 decoder integration (WS7) | P2 | one session | Batch report | PARTIAL (integrated; 100/100 batch sample; full corpus open) |
-| 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | OPEN |
+| 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | PARTIAL (Lexus dry-run done: 1,712 GMTs, 100/100 convert) |
 | 15 | Hard blockers (f0, column 4, small_b, MTS 4.20, HAT) — consumer tracing only (§5) | P3 | ≤8 attempts each | Decoder or documented blocker | DEAD END (do not repeat) |
 
 ---
@@ -527,10 +531,12 @@ they disagree, this section is the execution plan.
 - **Remaining**: full corpus coverage (18,311 GMTs); vehicle/texture conversion.
 - **Done-when**: report with decoded count + classified gaps.
 
-#### Task #14 — Superleague/TC2000/Lexus full coverage (WS9/10/14) [OPEN]
-- **WS9**: full coverage (28 MAS archives).
-- **WS10**: full coverage; vehicle conversion via `convert_car()` (reuse WS2).
-- **WS14**: dry-run whole-game conversion; vehicle-side conversion; coverage report.
+#### Task #14 — Superleague/TC2000/Lexus full coverage (WS9/10/14) [PARTIAL]
+- **WS9**: full coverage (28 MAS archives) — OPEN.
+- **WS10**: full coverage; vehicle conversion via `convert_car()` (reuse WS2) — OPEN.
+- **WS14**: dry-run DONE 2026-12-12 (21/21 MAS OK; 1,712 GMT members; 200/200 parse;
+  100/100 old→new conversion OK). Remaining: batch family wiring, vehicle-side
+  conversion, coverage report.
 - **Done-when**: per-sim numeric reports.
 
 ### 12.2 Workstream open next steps (condensed)
