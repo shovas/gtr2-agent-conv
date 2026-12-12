@@ -111,8 +111,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 250 (0 failures, 3 skipped) | 27–132 s (load-dependent; ≤60 s guideline stale) | First for any scoped change |
-| Normal | ~431 (0 failures) | ~658 s | Shared/risky code |
-| Full | ~921 (0 failures, 1 skipped) | ~1,306 s at 4 workers | **Explicit prompt only** — never automatic |
+| Normal | 450 (0 failures) | ~658 s (last measured) | Shared/risky code |
+| Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
 

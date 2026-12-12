@@ -219,8 +219,8 @@ Do not repeatedly rediscover documented knowledge or repeat failed experiments w
 
 ## Execution roadmap
 1. **Quick first, always**: run the quick test tier (≤60 s, 243 tests) for any scoped change.
-2. **Normal for shared/risky code**: escalate to normal tier (∼900 s, 359 tests) when the change touches multiple modules or conversion output.
-3. **Full only on explicit prompt**: the full tier (921 tests, ∼1,306 s at 4 workers) is never run automatically, from hooks, commits, pre-push, or generic requests.
+2. **Normal for shared/risky code**: escalate to normal tier (∼900 s, 450 tests) when the change touches multiple modules or conversion output.
+3. **Full only on explicit prompt**: the full tier (1,041 tests, ∼1,306 s at 4 workers) is never run automatically, from hooks, commits, pre-push, or generic requests.
 4. **Always finish the selected tier** before running any refresh, generation or conversion script — tests are the evidence those scripts will behave.
 5. **Report mode, duration, tests run/skipped, failures and coverage** — distinguish passing from untested.
 6. **Prefer shipping a small, verified converter improvement** over another series of failed experiments.
