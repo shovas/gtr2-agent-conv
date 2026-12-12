@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - NASCAR SimRacing full MTS corpus coverage (WS12)
+
+26,541 MTS members (loose + 311 MAS): 25,757 are version 4.20 (hard-blocked: needs
+external bone data) and 784 are 4.10. Mesh table/geometry decode on 26,458; triangles
+present on only 22; 0 convert to GTR2 GMT with the M-FPDriver2 template. WS12 updated.
+
 ## 2026-12-12 - GTL->GTR2 Hockenheim parity check (WS3)
 
 Converted GTL Hockenheim (`gtl_pilot_fix2`) vs stock GTR2 Hockenheim across GP/NT/SH:

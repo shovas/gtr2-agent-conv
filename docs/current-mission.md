@@ -305,8 +305,13 @@ long-term; bounded investigation budgets per step).
      the verified `vrl_to_gmt.py` converter.
 
 ### WS12 — NASCAR SimRacing (P2, active)
-- **Status**: MTS 4.10/4.20 readers; 1,506 MP3 pairs decoded.
-- **Next steps**: full corpus coverage; 4.20 geometry is hard-blocked (needs external bone data).
+- **Status**: MTS 4.10/4.20 readers; 1,506 MP3 pairs decoded. Full corpus coverage
+  (2026-12-12): **26,541 MTS members** (loose + 311 MAS) = **25,757 version 4.20 +
+  784 version 4.10**; mesh table/geometry decode on 26,458; **triangles present on only
+  22**; 0 convert to GTR2 GMT with the M-FPDriver2 template (no triangle data).
+- **Next steps**: 4.20 geometry is hard-blocked (needs external bone data, §4 blocker 11);
+  the few 4.10 members with triangles are the only convertible slice; MP3/audio and
+  vehicle config conversion remain.
 
 ### WS13 — SCGT/VRL conversion (P2, active)
 - **Status**: VRL→GTR2 converter verified; 13,292/13,293 batch members.

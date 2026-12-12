@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- NASCAR SimRacing full MTS corpus coverage (WS12): 26,541 MTS members (loose + 311 MAS),
+  25,757 version 4.20 (hard-blocked) + 784 version 4.10; mesh table/geometry decode on
+  26,458; triangles on only 22; 0 GTR2 GMTs written with the M-FPDriver2 template.
+  Recorded in `docs/current-mission.md` WS12.
+
+## 2026-12-12
 - GTL->GTR2 Hockenheim parity check (WS3): converted GTL vs stock GTR2 across GP/NT/SH.
   AIW waypoints near-equal (1,173 vs 1,175; 998 vs 1,000; 748 vs 750), pitpos 18 vs 19,
   garpos 54 vs 57, grid 61 vs 141. GDB keys 63 vs 88; converted output lacks the stock
