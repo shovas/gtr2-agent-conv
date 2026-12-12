@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- F1 2000 VRL variant decoded (WS11): measured 200/200 sampled members with per-vertex
+  sections 32/16/16/4/4, M count at table[8], index block at table[9], M-float coord arrays
+  at table[10]/[11]. `read_vrl()` strict fallback added (SCGT path untouched); F12000 vrl
+  batch sample 0/100 -> 100/100 written. Regression tests in tests/test_simbin_text_tool.py.
+
+## 2026-12-12
 - Superleague F2009 full corpus coverage (WS9): 3,773 scanned -> 3,734 written; 39 skips
   of one class (terrain materials lacking SimBin prefix: GRASS/DIRT/ROAD suggestions).
   Report in `$HOME/tmp/opencode/gsc_family_full/`.

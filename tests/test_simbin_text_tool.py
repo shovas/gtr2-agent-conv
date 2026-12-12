@@ -423,6 +423,50 @@ class SimbinTextToolTest(unittest.TestCase):
         for k in ("classes", "driver", "number", "team", "sounds", "hdvehicle"):
             self.assertGreaterEqual(counts[k], n - 2)
 
+    def _f1_2000_vrl(self) -> bytes:
+        """Synthetic F1 2000-variant VRL: N=3, M=4, measured section strides."""
+        import struct
+        count, second = 3, 4
+        table_start = 60
+        vertex_off = table_start + 24 * 4
+        table = [0] * 24
+        table[0], table[1] = count, vertex_off
+        table[2] = vertex_off + count * 16
+        table[3] = table[2] + count * 32
+        table[4] = table[3] + count * 16
+        table[5] = table[4] + count * 16
+        table[6] = table[5] + count * 4
+        table[7] = table[6] + count * 4
+        table[8] = second
+        table[9] = table[7] + count * 4
+        table[10] = table[9] + second * 4
+        table[11] = table[10] + second * 4
+        data = bytearray(table[11] + second * 4)
+        struct.pack_into("<24I", data, table_start, *table)
+        for i, pos in enumerate(((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0))):
+            struct.pack_into("<4f", data, vertex_off + i * 16, *pos, 1.0)
+        struct.pack_into("<4I", data, table[9], 0, 1, 2, 0)
+        struct.pack_into("<8f", data, table[10], 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0)
+        return bytes(data)
+
+    def test_f1_2000_vrl_variant_decodes(self):
+        payload = self._f1_2000_vrl()
+        decoded = stt.read_vrl(payload)
+        self.assertIsNotNone(decoded)
+        self.assertEqual(decoded.get("variant"), "f1_2000")
+        self.assertEqual(decoded["vertex_count"], 3)
+        self.assertEqual(decoded["index_count"], 4)
+        self.assertEqual(tuple(decoded["indices"]), (0, 1, 2, 0))
+        self.assertEqual(len(decoded["coords"]), 4)
+
+    def test_f1_2000_vrl_variant_rejects_bad_stride(self):
+        import struct
+        data = bytearray(self._f1_2000_vrl())
+        table = list(struct.unpack_from("<24I", data, 60))
+        table[4] = table[3] + 1  # break the second count*16 section stride
+        struct.pack_into("<24I", data, 60, *table)
+        self.assertIsNone(stt.read_vrl(bytes(data)))
+
     def test_cli_missing_file_returns_clear_error(self):
         import subprocess
         result = subprocess.run(

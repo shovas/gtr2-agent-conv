@@ -2568,7 +2568,7 @@ def read_vrl(data: bytes) -> dict | None:
     semantics remain undecoded.
     """
     if len(data) < 160 or any(data[:60]) or _vrl_table_problems(data):
-        return None
+        return _read_vrl_shifted(data)
     table = struct.unpack_from("<24I", data, 60)
     count, vertex_off = table[0], table[1]
     vertices = [struct.unpack_from("<4f", data, vertex_off + i * 16)
@@ -2589,6 +2589,55 @@ def read_vrl(data: bytes) -> dict | None:
             "vertex_map": blocks[11], "group_ids": blocks[12],
             "zero_flags": sum(len(b) for b in blocks[:8] + blocks[9:11]),
             "constant_flag": 15}
+
+
+def _read_vrl_shifted(data: bytes) -> dict | None:
+    """Decode the F1 2000 VRL variant (measured on 200/200 sampled members).
+
+    Layout differences from the SCGT variant: the per-vertex sections are
+    32, 16, 16, 4, 4 bytes (SCGT: 32, 4, 4, 4, 4, 4), and the second count M
+    sits at table[8] with the index block at table[9] and the two M-float
+    coordinate arrays at table[10]/table[11], each spaced ``M*4`` bytes.
+    The 60-byte prefix is not required to be zero. Accepted only when every
+    invariant holds, indices are in range and coordinates are finite, so the
+    strict SCGT path is untouched.
+    """
+    import math
+    if len(data) < 160:
+        return None
+    table = struct.unpack_from("<24I", data, 60)
+    count, vertex_off = table[0], table[1]
+    if not (0 < count < 100000) or vertex_off + count * 16 > len(data):
+        return None
+    if table[2] != vertex_off + count * 16:
+        return None
+    expected = (count * 32, count * 16, count * 16, count * 4, count * 4)
+    if tuple(table[i + 1] - table[i] for i in range(2, 7)) != expected:
+        return None
+    second = table[8]
+    if not (0 < second < 100000):
+        return None
+    if (table[9] - table[7] != count * 4
+            or table[10] - table[9] != second * 4
+            or table[11] - table[10] != second * 4):
+        return None
+    if any(table[i] >= len(data) for i in range(13) if table[i]):
+        return None
+    if table[11] + second * 4 > len(data):
+        return None
+    indices = struct.unpack_from(f"<{second}I", data, table[9])
+    if any(i >= count for i in indices):
+        return None
+    coords = struct.unpack_from(f"<{second * 2}f", data, table[10])
+    if not all(math.isfinite(v) for v in coords):
+        return None
+    vertices = [struct.unpack_from("<4f", data, vertex_off + i * 16)
+                for i in range(count)]
+    return {"vertex_count": count, "vertices": vertices, "table": table,
+            "sections": [], "index_count": second, "indices": indices,
+            "coords": list(zip(coords[:second], coords[second:])),
+            "vertex_map": (), "group_ids": (), "zero_flags": 0,
+            "constant_flag": 15, "variant": "f1_2000"}
 
 
 def vrl_uv_quad_score(vrl: dict) -> float | None:

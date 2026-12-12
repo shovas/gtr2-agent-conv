@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - F1 2000 VRL variant decoded; VRL batch now converts it (WS11)
+
+`read_vrl()` gained a strict fallback for the F1 2000 VRL variant, measured on 200/200
+sampled members: per-vertex sections are 32/16/16/4/4 bytes, the M count sits at table[8]
+with the index block at table[9] and the two M-float coordinate arrays at
+table[10]/table[11]. The nonzero 60-byte prefix is tolerated; the fallback accepts a file
+only when every arithmetic invariant holds, indices are in range and coordinates are
+finite, so the SCGT path is untouched (quick tier 247/0). `batch_convert --family vrl` on
+F12000 went from 0/100 to **100/100 written**. Regression tests in
+`tests/test_simbin_text_tool.py` (synthetic payload + bad-stride rejection).
+
 ## 2026-12-12 - Superleague F2009 full corpus coverage complete (WS9)
 
 3,773 scanned -> **3,734 written**; the 39 skips are one class: terrain material names
