@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - oldgmt family handles mixed corpora; Lexus 1,712/1,712
+
+The `oldgmt` family now also handles ISI-encrypted members (skip=4 decrypt before the
+old-to-new conversion) and passes already-GTR2-layout members through after structural
+verification. Lexus full run is now **1,712/1,712 written (100%)**, up from 1,614 (the 98
+skipped members were encrypted `pits.mas` assets: PIT_HELMET, STARTBOX, TRACKWORKERLEFT/
+RIGHT, LX_DIGITAL...). WS14 updated.
+
 ## 2026-12-12 - GSC survey cache advanced (+200 members)
 
 Incremental `gsc_survey.py --mode quick` run: 200 new MAS members classified in 45.1 s;

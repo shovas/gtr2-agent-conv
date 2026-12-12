@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `oldgmt` family extended: ISI-encrypted members (skip=4) and already-GTR2-layout
+  passthrough. Lexus full run now 1,712/1,712 (was 1,614; the 98 were encrypted pits.mas
+  assets).
+
+## 2026-12-12
 - `gsc_survey` incremental run: +200 members in 45.1 s, cache 29,233 (354 archives),
   now covering the 7-corpus family (200 Top Race members classified).
 

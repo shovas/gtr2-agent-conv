@@ -436,10 +436,9 @@ long-term; bounded investigation budgets per step).
   200/200 sampled GMTs parse; 100/100 sampled old-layout GMTs convert to GTR2 layout
   (`gmt_layout.old_to_new`) and re-parse OK.
 - **Full corpus run DONE (2026-12-12)**: `batch_convert --family oldgmt` on Lexus:
-  1,712 scanned -> **1,614 written**; 98 `not_old_layout` (already GTR2-layout, no
-  conversion needed). The `oldgmt` family was added this session (plain old-layout ISI
-  GMT members -> `old_to_new_semantic`). Vehicle-side (2026-12-12): 11 archive members,
-  11 textures, 0 failed meshes.
+  1,712 scanned -> **1,712 written** (100%). The `oldgmt` family was added this session
+  and now handles plain old-layout, ISI-encrypted (skip=4) and already-GTR2-layout
+  members. Vehicle-side (2026-12-12): 11 archive members, 11 textures, 0 failed meshes.
 - **Carryover review DONE (2026-12-12)**: `carryover_to_gtr2.py` on the Lexus corpus
   carried **1,573 members validated** (already-GTR2 media + new-layout GMTs),
   counted 1,590 old-layout GMTs as needing conversion, 377 duplicates, 0 invalid,

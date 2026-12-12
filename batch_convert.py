@@ -21,6 +21,7 @@ from pathlib import Path
 
 import gmt_format
 import gmt_layout
+import isi_crypt
 import gmt_semantic
 import gtr1_to_gmt
 import mas_tool
@@ -124,9 +125,27 @@ def convert_member(kind: str, data: bytes, template: bytes, name: str,
             reasons["ok"] = reasons.get("ok", 0) + 1
         return output
     if kind == "oldgmt":
+        if gmt_layout.is_new(data):
+            # Already GTR2 layout: pass through after structural verification.
+            parsed = gmt_format.parse_gmt("out.gmt", data=data)
+            if not parsed.meshes:
+                skip("no_oldgmt_meshes")
+                return None
+            if reasons is not None:
+                reasons["ok"] = reasons.get("ok", 0) + 1
+            return data
         if not gmt_layout.is_old(data):
-            skip("not_old_layout")
-            return None
+            # Mixed corpora (e.g. Lexus) also contain ISI-encrypted members:
+            # decrypt with the shared skip=4 scheme before giving up.
+            try:
+                decrypted = isi_crypt.decrypt_bytes(data, 4)
+            except ValueError:
+                skip("not_old_layout")
+                return None
+            if not gmt_layout.is_old(decrypted):
+                skip("not_old_layout")
+                return None
+            data = decrypted
         try:
             output = gmt_layout.old_to_new_semantic(data)
         except (ValueError, struct.error) as exc:
