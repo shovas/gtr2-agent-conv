@@ -1,6 +1,13 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GTL parity classification (WS3): AIW deltas vs stock GTR2 are source-side (GTL source =
+  converted: grid 61, pitpos 18, garpos 54; stock 141/19/57). GDB keys missing from
+  converted output are mostly optional in stock (Practice1Day/Start 34/34, PitOrder/
+  NumberSharingPit 32/34, AIWetGrip 29/34, FrontTireHeatMult 29/34, PlayerTireWear 28/34).
+  Recorded in `docs/current-mission.md` WS3.
+
+## 2026-12-12
 - F1 2000 VRL path (WS11): `batch_convert --family vrl` on F12000 gives 100/100
   no_vrl_geometry (0 written) vs SCGT 20/20 written -> F1 2000 .vrl is a different
   variant (or non-geometry); needs separate investigation. Recorded in

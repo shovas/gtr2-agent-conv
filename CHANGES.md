@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GTL parity classification: AIW deltas are source-side; GDB key gaps classified (WS3)
+
+GTL source AIW equals the converted AIW exactly (grid 61, pitpos 18, garpos 54) while stock
+GTR2 Hockenheim has 141/19/57 -> the deltas are source-side, not conversion loss. Across
+34 stock GTR2 track GDBs the keys missing from converted GTL output are mostly optional:
+`Practice1Day/Start` 34/34, `PitOrder`/`NumberSharingPit` 32/34, `AIWetGrip` 29/34,
+`FrontTireHeatMult` 29/34, `PlayerTireWear` 28/34. WS3 updated.
+
 ## 2026-12-12 - F1 2000 VRL path checked: different variant (WS11)
 
 `batch_convert --family vrl` on F12000: 100/100 `no_vrl_geometry` (0 written); the same

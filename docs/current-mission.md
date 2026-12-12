@@ -185,9 +185,15 @@ long-term; bounded investigation budgets per step).
   `PlayerTireWear`, `Practice1Day/Start`, and adds weather/fog keys (`AmbientTemp`,
   `Conditions`, `*FogDensity`, `TrackTemp`, `Minute`, ...). Gaps are config-side;
   runtime effect unverified.
-- **Next steps**: classify the GDB key gaps (optional vs required) and grid-spot delta;
-  evidence-based material/shader translation; whole-game batch report (done-when: report
-  with 0 invalid items + classified limitations).
+  Classification (2026-12-12): the AIW deltas are **source-side, not conversion loss** —
+  GTL source = converted exactly (grid 61, pitpos 18, garpos 54) while stock GTR2 has
+  141/19/57. Stock-GTR2 GDB key presence across 34 track GDBs: `Practice1Day/Start`
+  34/34 (universal), `PitOrder`/`NumberSharingPit` 32/34, `AIWetGrip` 29/34,
+  `FrontTireHeatMult` 29/34, `PlayerTireWear` 28/34 (optional). Converted GTL output lacks
+  all of them; only the pit sections and session scheduling look potentially meaningful.
+- **Next steps**: evidence-based material/shader translation; decide whether to copy the
+  `Practice*`/pit keys from the GTR2 template into converted GTL GDBs; whole-game batch
+  report (done-when: report with 0 invalid items + classified limitations).
 
 ### WS4 — GameStockCar whole-game conversion (P2, active)
 - **Status**: 10/10 locations converted and validated. Vehicle-side (2026-12-12):
