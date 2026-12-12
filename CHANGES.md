@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-11 22:28:58 -0500 - Mission doc: detailed next-steps plan; queue status; RaceRoom count corrected
+
+`docs/current-mission.md` gained §12 "Next steps plan (detailed execution plan)": step-by-step
+plans for every remaining task (objective, commands, done-when, budget, evidence location),
+condensed per-workstream open next steps, per-blocker next steps, and prioritized new ideas.
+The ordered task queue table now has a Status column (DONE / PARTIAL / IN FLIGHT / OPEN /
+DEAD END). The stale RaceRoom GMT count was corrected from 14,525 to 14,603 (4,226 +
+10,377). `AGENTS.md` "Current mission" now enumerates the doc contents including §12
+and the per-task status. Knowledge changelog entry added.
+
 ## 2026-12-11 22:09:43 -0500 - Shared vehicle conversion facade + batch_convert --family + bounded corpus samples
 
 Task #6: add `vehicle_to_gtr2.py`, a thin shared facade re-exporting the family-agnostic
