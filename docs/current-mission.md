@@ -93,9 +93,9 @@ The project is not exclusively a Race 07 converter, a file-format reverse-engine
 - **Status**: GSC-family batch converter verified (20/20 sampled per corpus including Automobilista); material preservation at scale. `batch_convert.py --jobs 4 --limit 20` on GSC corpora (CopaPetrobrasdeMarcas, GameStockCar, StockCarExtreme, Automobilista): vrl=20/20, gtr1=20/20, gsc=20/20 written and validated; mts=0/20 expected (CUBE MTS, unrelated to GSC).
 - **Next**: Full corpus coverage measurement (91,962 old-layout GMTs); dependency-resolution validation; whole-game batch if applicable.
 
-**WS6 — RaceRoom conversion** (JCA-wrapped GMTs, 4,226 decryptable)
-- **Status**: JCA decryption verified with `volvo` key; GMT structural conversion exists.
-- **Next**: Full corpus coverage; dependency-resolution validation; HAT generation for converted tracks.
+**WS6 — RaceRoom conversion** (14,525 loose JCA-wrapped GMTs across both games)
+- **Status**: Converter `raceroom_to_gtr2.py` implemented and verified — loose JCA GMTs decrypt with `volvo` key to GTR2-layout magic (write as-is, 60/60 sampled across both games) or `RaceGMT\0` variant (3/3 converted via `race_gmt.to_gtr2_gmt`). RaceRoom ships no MAS archives/configs — loose GMT-only. Regression tests `test_raceroom_to_gtr2.py` (2 tests) pass.
+- **Next**: Full corpus coverage (14,525 GMTs — sampled 60/60); dependency-resolution validation; HAT generation for converted tracks.
 
 **WS7 — Top Race 2009 conversion** ✅ **RESOLVED**
 - **Status**: 118/118 GMT files decodable via `read_gsc_geometry()` with `skip=4` — all have finite and plausible geometry. Same ISI 16-byte header encryption as GSC GMTs. 26 type-1 `.mas` archives, 41 `.veh`, 40 `.rcd`, 27 `.cam`, `.tdf` text also inventoried.

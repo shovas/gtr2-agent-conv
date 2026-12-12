@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Convert RaceRoom (RaceRoomTheGame/2) meshes into GTR2-layout GMTs.
+
+RaceRoom ships loose GMT files with no MAS archives and no vehicle/track
+config files. Each GMT is JCA-encrypted; decrypting with the ``volvo`` key
+reveals one of two payloads:
+
+* GTR2-layout GMT magic (``c8cfd2d8...``) — already in target format, so the
+  decrypted bytes are written as-is (verified parseable via gmt_format).
+* ``RaceGMT\\0`` magic — the older SimBin mesh variant. These are converted
+  with ``race_gmt.to_gtr2_gmt`` against a real GTR2 template.
+
+This is structural/offline conversion, not in-game acceptance. Game data is
+never copied into the repository; outputs go to an explicit directory outside
+the repo (TMPDIR).
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import gmt_format
+import jca_crypt
+import media_tool
+import race_gmt
+
+JCA_MAGIC = b"\x0f\xb1\xff\xff"
+GTR2_MAGIC = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba7bf90")
+RACE_MAGIC = race_gmt.MAGIC
+DEFAULT_TEMPLATE = Path("../isimotor/GTR2Steam/GameData/Teams/M-FPDriver2.gmt")
+
+
+def decrypt_gmt(data: bytes) -> bytes | None:
+    """Decrypt one JCA-wrapped GMT, returning payload or None on failure.
+
+    Tries the auto-detected key first, then ``volvo`` (the documented
+    RaceRoom key), then every other known key until a recognized GMT magic
+    appears.
+    """
+    if data[:4] != JCA_MAGIC:
+        return None
+    detected = media_tool.detect_jca_key(data)
+    order = []
+    if detected and detected in jca_crypt.CUSTOM_KEYS:
+        order.append(detected)
+    if "volvo" in jca_crypt.CUSTOM_KEYS:
+        order.append("volvo")
+    order += [k for k in jca_crypt.CUSTOM_KEYS if k not in order]
+    for name in order:
+        try:
+            dec = jca_crypt.decrypt_bytes(data, jca_crypt.CUSTOM_KEYS[name])
+        except Exception:
+            continue
+        if dec[8:24] == GTR2_MAGIC or dec[:8] == RACE_MAGIC:
+            return dec
+    return None
+
+
+def convert_bytes(data: bytes, template: bytes) -> tuple[bytes | None, str]:
+    """Return (converted_data, action) for one GMT payload (already decrypted)."""
+    if data[8:24] == GTR2_MAGIC:
+        # Already GTR2 layout — validate it parses with at least one mesh.
+        try:
+            g = gmt_format.parse_gmt("member.gmt", data=data)
+            if g.meshes:
+                return data, "gtr2-layout"
+        except Exception:
+            return None, "invalid-gtr2-layout"
+        return None, "empty-gtr2-layout"
+    if data[:8] == RACE_MAGIC:
+        out = race_gmt.to_gtr2_gmt(data, template)
+        if out is None:
+            return None, "racegmt-no-submeshes"
+        try:
+            g = gmt_format.parse_gmt("out.gmt", data=out)
+            if not g.meshes:
+                return None, "racegmt-empty-output"
+        except Exception:
+            return None, "racegmt-invalid-output"
+        return out, "racegmt-converted"
+    return None, "unknown-magic"
+
+
+def convert_tree(source: str | Path, target: str | Path,
+                 template: bytes | None = None, check: bool = False,
+                 limit: int = 0) -> dict:
+    """Walk a RaceRoom source tree, decrypt and convert every GMT.
+
+    ``check=True`` runs validation without writing output. ``limit`` caps the
+    number of files processed (0 = all).
+    """
+    src = Path(source)
+    dst = Path(target) if not check else None
+    if not src.is_dir():
+        raise ValueError(f"source not a directory: {src}")
+    if template is None:
+        template = DEFAULT_TEMPLATE.read_bytes()
+    gmt_format.parse_gmt("template.gmt", data=template)  # fail early on bad template
+
+    reports: dict[str, int] = {}
+    errors: list[tuple[str, str]] = []
+    written = 0
+    files = sorted(src.rglob("*.gmt")) + sorted(src.rglob("*.GMT"))
+    if limit:
+        files = files[:limit]
+
+    for path in files:
+        rel = path.relative_to(src)
+        try:
+            data = path.read_bytes()
+            dec = decrypt_gmt(data)
+            if dec is None:
+                reports["decrypt-failed"] = reports.get("decrypt-failed", 0) + 1
+                errors.append((str(rel), "decrypt-failed"))
+                continue
+            out, action = convert_bytes(dec, template)
+            if out is None:
+                reports[action] = reports.get(action, 0) + 1
+                errors.append((str(rel), action))
+                continue
+            reports[action] = reports.get(action, 0) + 1
+            if not check and dst is not None:
+                destination = dst / rel.with_suffix(".gmt")
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(out)
+                written += 1
+        except Exception as exc:
+            reason = f"{type(exc).__name__}: {exc}"
+            reports[reason] = reports.get(reason, 0) + 1
+            errors.append((str(rel), reason[:120]))
+
+    return {
+        "files": len(files),
+        "written": written,
+        "actions": reports,
+        "errors": errors[:10],
+        "error_count": len(errors),
+    }
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("source", help="RaceRoom source directory")
+    ap.add_argument("target", nargs="?", help="output directory (omit with --check)")
+    ap.add_argument("--template", default=str(DEFAULT_TEMPLATE),
+                    help="real GTR2 .gmt template for RaceGMT\\0 conversion")
+    ap.add_argument("--check", action="store_true",
+                    help="validate without writing output")
+    ap.add_argument("--limit", type=int, default=0,
+                    help="max GMT files to process (0 = all)")
+    args = ap.parse_args(argv)
+
+    if args.check and args.target:
+        ap.error("--check does not write output; omit the target")
+    if not args.check and not args.target:
+        ap.error("target directory required unless --check is used")
+
+    try:
+        report = convert_tree(args.source, args.target or "",
+                              template=Path(args.template).read_bytes(),
+                              check=args.check, limit=args.limit)
+    except (OSError, ValueError) as exc:
+        print(f"raceroom_to_gtr2: {exc}", file=sys.stderr)
+        return 2
+
+    print(f"files={report['files']} written={report['written']} "
+          f"errors={report['error_count']}")
+    for action, count in sorted(report["actions"].items(), key=lambda kv: -kv[1]):
+        print(f"action[{action}]={count}")
+    for name, message in report["errors"]:
+        print(f"error: {name}: {message}")
+    return 1 if report["error_count"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

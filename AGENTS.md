@@ -22,7 +22,7 @@ Automatically Git commit each successful, verified, logically coherent change us
 - Pre-push: `python3 pre_push_check.py` must pass (allowlists `shovas` + noreply email).
 - Tools: `mas_tool.py`, `isi_crypt.py`, `isi_gm_crypt.py`, `gsc_exe_tool.py`,
   `jca_crypt.py`, `gmt_tool.py`/`gmt_format.py`, `gmt_layout.py`/`gmt_semantic.py`,
-  `mts_format.py`, `race_gmt.py`, `phs_tool.py`, `rf1_to_gtr2.py`/`gtl_to_gtr2.py`,
+  `mts_format.py`, `race_gmt.py`, `phs_tool.py`, `rf1_to_gtr2.py`/`gtl_to_gtr2.py`/`raceroom_to_gtr2.py`,
   `text_convert.py`, `simbin_text_tool.py`, `simbin_events_tool.py`,
   `ghost_align.py`, `gzip_simbin_tool.py`, `fxm_tool.py`, `media_tool.py`,
   `anm_format.py`, `vrl_to_gmt.py`, `gtr1_to_gmt.py`, `batch_convert.py`,
@@ -158,7 +158,7 @@ The project maintains multiple concurrent workstreams, each converting content f
 - **GTL**: 11/11 locations converted; whole-game driver verified; HAT generation operational
 - **GameStockCar**: 10/10 locations converted; whole-game driver verified
 - **Automobilista**: GSC-family converter verified; 91,962 old-layout GMTs addressed via batch conversion
-- **RaceRoom**: JCA decryption verified; GMT structural conversion exists
+- **RaceRoom**: converter `raceroom_to_gtr2.py` verified — loose JCA GMTs decrypt with `volvo` key to GTR2-layout (write as-is) or `RaceGMT\0` variant (via `race_gmt.to_gtr2_gmt`); 60/60 sampled across both games convert cleanly
 - **BMW M3 Challenge**: format delta investigation needed
 - **Top Race 2009**: GMT decoding complete — 118/118 decodable via read_gsc_geometry() with skip=4
 - **Superleague Formula 2009**: full corpus coverage — 6 locations, 19 .veh (27 keys), 18 .rcd (talent, 15 values), 3 .cam, 6 .scn all parse successfully
