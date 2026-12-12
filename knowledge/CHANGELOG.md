@@ -1,6 +1,14 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GTL->GTR2 Hockenheim parity check (WS3): converted GTL vs stock GTR2 across GP/NT/SH.
+  AIW waypoints near-equal (1,173 vs 1,175; 998 vs 1,000; 748 vs 750), pitpos 18 vs 19,
+  garpos 54 vs 57, grid 61 vs 141. GDB keys 63 vs 88; converted output lacks the stock
+  pit sections (PitOrder/PitGroup/NumberSharingPit, absent from GTL source too) plus
+  AIWetGrip, FrontTireHeatMult, PlayerTireWear, Practice1Day/Start; adds weather/fog keys.
+  Recorded in `docs/current-mission.md` WS3; runtime effect unverified.
+
+## 2026-12-12
 - Vehicle-side conversion for the newly counted families (2026-12-12): Top Race 2009
   118 meshes/359 archive members/241 textures; Superleague 91/91; TC 2000 156 archive
   members/186 textures; Lexus 11/11. All 0 failed meshes (single documented warning

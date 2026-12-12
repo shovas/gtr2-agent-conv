@@ -177,8 +177,17 @@ long-term; bounded investigation budgets per step).
 
 ### WS3 — GTL whole-game conversion (P1, active)
 - **Status**: 11/11 locations; whole-game driver verified; HAT generation operational.
-- **Next steps**: HAT/AIW/TRK/GDB parity checks; evidence-based material/shader translation;
-  whole-game batch report (done-when: report with 0 invalid items + classified limitations).
+  Parity check (2026-12-12, converted GTL Hockenheim `gtl_pilot_fix2` vs stock GTR2
+  Hockenheim, GP/NT/SH): AIW waypoints near-equal (1,173 vs 1,175; 998 vs 1,000; 748 vs
+  750), pitpos 18 vs 19, garpos 54 vs 57, **grid 61 vs 141**; GDB keys 63 vs 88 —
+  converted output lacks the stock pit sections (`PitOrder`/`PitGroup`/`NumberSharingPit`,
+  absent from the GTL source GDB too), plus `AIWetGrip`, `FrontTireHeatMult`,
+  `PlayerTireWear`, `Practice1Day/Start`, and adds weather/fog keys (`AmbientTemp`,
+  `Conditions`, `*FogDensity`, `TrackTemp`, `Minute`, ...). Gaps are config-side;
+  runtime effect unverified.
+- **Next steps**: classify the GDB key gaps (optional vs required) and grid-spot delta;
+  evidence-based material/shader translation; whole-game batch report (done-when: report
+  with 0 invalid items + classified limitations).
 
 ### WS4 — GameStockCar whole-game conversion (P2, active)
 - **Status**: 10/10 locations converted and validated.

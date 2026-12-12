@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GTL->GTR2 Hockenheim parity check (WS3)
+
+Converted GTL Hockenheim (`gtl_pilot_fix2`) vs stock GTR2 Hockenheim across GP/NT/SH:
+AIW waypoints near-equal (1,173 vs 1,175; 998 vs 1,000; 748 vs 750), pitpos 18 vs 19,
+garpos 54 vs 57, grid 61 vs 141. GDB keys 63 vs 88: converted output lacks the stock
+pit sections (`PitOrder`/`PitGroup`/`NumberSharingPit`, absent from the GTL source GDB
+too) plus `AIWetGrip`, `FrontTireHeatMult`, `PlayerTireWear`, `Practice1Day/Start`, and
+adds weather/fog keys (`AmbientTemp`, `Conditions`, `*FogDensity`, `TrackTemp`, `Minute`).
+Gaps are config-side; runtime effect unverified. WS3 updated.
+
 ## 2026-12-12 - Vehicle-side conversion measured for Top Race 2009, Superleague, TC 2000, Lexus
 
 `convert_car()` on each newly counted family's `GameData/Vehicles` tree: Top Race 2009
