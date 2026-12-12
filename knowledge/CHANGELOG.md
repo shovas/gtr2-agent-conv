@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GDI-init failure isolated to UMU-Proton: notepad.exe faults in gdi32 under UMU-Proton
+  11.0-2e (147 faults without X, 16+ with Xvfb :79) but runs 30 s with 0 faults under host
+  Wine 11.21. Live PEB: [PEB+0xF8]=0 (GdiSharedHandleTable). Recorded in WS1.
+
+## 2026-12-12
 - null+0x36E decoded: 64-bit gdi32 GetStockObject at RVA 0x2661E reads
   PEB->GdiSharedHandleTable (PEB+0xF8) and dereferences +0xE; the table is null, so GDI
   handle lookups fault. Root-cause class: GDI/win32u init incomplete under the UMU-Proton

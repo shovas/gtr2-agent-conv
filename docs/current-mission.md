@@ -705,9 +705,13 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      `mov 0xf8(%rax),%rdx` (PEB->GdiSharedHandleTable) -> `cmpb $0x0,0xe(%rdx)`.
      The fault at `0x36E` means the GDI shared handle table entry is `0x360`, i.e.
      **`GdiSharedHandleTable` is null/uninitialized** in the faulting process, so every
-     GDI handle lookup faults. Root-cause class: GDI/win32u initialization does not
-     complete under this runtime (next: check the X connection inside the probe
-     environment and the PEB values live before the process exits).
+     GDI handle lookup faults. Live PEB reads (gdb, 2026-12-12): `services.exe`
+     TEB64=`0x7ffc0000`, PEB=`0x7ffd0000`, `[PEB+0xF8]=0`. Differential test with a GUI
+     app (`notepad.exe`): **UMU-Proton 11.0-2e faults in gdi32** (147 faults with no X
+     display; 16+ with Xvfb :79 running) while **host Wine 11.21 runs notepad for 30 s
+     with 0 faults**. So GDI initialization fails specifically under the UMU-Proton
+     runtime on this host. Next: test another Proton build/runtime pairing (GE-Proton
+     needs a matching runtime) or use host Wine for menu/session experiments.
      GE-Proton 11-15 could not initialize (kernel32 load failure) with the current
      runtime, so it was not a usable alternative. Host Wine 11.21 is clean for both the
      64-bit and the `syswow64` reg.exe (0 faults). A pure 32-bit test under UMU-Proton is

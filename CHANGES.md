@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GDI-init failure isolated to the UMU-Proton runtime (notepad differential)
+
+Live PEB reads show `[PEB+0xF8]=0` in Wine processes. A GUI differential test with
+`notepad.exe`: UMU-Proton 11.0-2e faults in gdi32 (147 with no X display; 16+ with Xvfb
+:79), while host Wine 11.21 runs notepad for 30 s with **0 faults**. GDI initialization
+fails specifically under the UMU-Proton runtime on this host. WS1 updated.
+
 ## 2026-12-12 - null+0x36E decoded to a null GdiSharedHandleTable in gdi32 GetStockObject
 
 Disassembly of the 64-bit `gdi32.dll` (fault RVA `0x2661E`) shows `GetStockObject` reading
