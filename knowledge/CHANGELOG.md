@@ -1,6 +1,14 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Pit-spot warning offline classification (task #11): no track-data anomaly found.
+  Converted Brno AIW: 19 pitpos/57 garpos; stock Donington: 16/48; pit spots map
+  monotonically to the pit-lane tail of waypoints in both; GDB PitOrder/sharing counts
+  comparable to stock (no strict equality convention); car PitGroup placeholder already
+  cleared. Remaining discriminator requires a runtime breakpoint at GTR2.exe 0x42a218
+  (assign fn 0x4236b2; warning VA 0x66dcd4), blocked by Blocker #3. NOT resolved.
+
+## 2026-12-12
 - `carryover_to_gtr2.py` added (task #6 remainder): byte-preserving carryover of GTR2-layout
   GMTs + media from GTR1/BMW/Volvo/GSC archives into a validated GTR2 MAS archive
   (duplicates de-duplicated, archive re-read and byte-compared, optional `--reference`

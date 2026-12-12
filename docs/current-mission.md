@@ -137,9 +137,16 @@ long-term; bounded investigation budgets per step).
      NOT a full-corpus re-measurement — the 176/211 corpus baseline remains untouched.
      Evidence: `$HOME/tmp/opencode/blocker6_verify/RESULTS.md`. Do NOT run the full
      67-track sweep in a bounded session (previous run >2 h, 3.4 GB RAM).
-  3. **Pit-spot warning**: compare stock vs converted `.gdb`/`.car` PitGroup keys;
-     `_fix_car_keys` already clears `PITGROUP_UPDATE_ME` — verify the warning source is
-     grid/track selection, not car config. Done-when: classified with evidence.
+  3. **Pit-spot warning**: offline classification (2026-12-12, bounded ≤4 attempts) found
+     no track-data anomaly: converted Brno AIW has 19 pitpos / 57 garpos (stock Donington
+     16/48); pit spots map monotonically onto the pit-lane tail of the waypoint path in both
+     (Brno idx 1285-1303/1304; Donington 949-964/965); GDB PitOrder/sharing counts are
+     comparable to stock (Brno 8 entries / sum 13 vs Donington 7-13 entries / sums 14-26,
+     so strict equality is not a GTR2 convention); the car-side placeholder PitGroup is
+     already cleared by `_fix_car_keys`. Remaining discriminator is the runtime assignment
+     at the load-time driver Restart path (GTR2.exe `0x42a218`, assign fn `0x4236b2`,
+     warning string VA `0x66dcd4`) — requires a debugger breakpoint, which is blocked by
+     Blocker #3 (runtime instability). NOT yet resolved; do not claim a source.
 - **Guard**: all runtime experiments must use `docs/gtr2-runtime-setup.md` UMU-Proton path.
 
 ### WS2 — rFactor 1 whole-game vehicle conversion (P1, active)

@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Pit-spot warning: offline classification recorded (no track-data anomaly)
+
+Bounded offline investigation of the "No pit-spot assigned" warning found no anomaly in
+converted track data: converted Brno AIW 19 pitpos / 57 garpos (stock Donington 16/48),
+pit spots map monotonically onto the pit-lane tail of the waypoint path in both, GDB
+PitOrder/sharing counts are comparable to stock (no strict-equality convention), and the
+car-side placeholder PitGroup is already cleared. The remaining discriminator is the
+runtime assignment at the load-time driver Restart path (GTR2.exe `0x42a218`), blocked by
+Blocker #3. Recorded in `docs/current-mission.md` WS1 (task #11 not resolved).
+
 ## 2026-12-12 - carryover_to_gtr2.py: byte-preserving archive carryover (task #6 remainder)
 
 New `carryover_to_gtr2.py` carries members that are already GTR2-compatible from source
