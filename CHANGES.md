@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - FNCE02.VRL classified as internally inconsistent (WS13)
+
+The single invalid SCGT VRL member (`Mas/VEGA.MAS/FNCE02.VRL`) has a monotonic vertex-map
+block referencing indices up to 57 while its header declares 24 vertices (15/24 entries out
+of bounds) — corrupt/truncated, not a decoder variant. Left unsupported. WS13 updated.
+
 ## 2026-12-12 - TC 2000 full corpus 18,574/18,888; non-ISI members no longer crash the batch pool
 
 TC 2000 full run: 18,888 scanned -> **18,574 written**; skips 1 `no_gsc_geometry` + 313

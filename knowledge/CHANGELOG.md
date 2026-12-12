@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- FNCE02.VRL (SCGT, WS13) classified as internally inconsistent: vertex map references up
+  to 57 while header declares 24 vertices (15/24 out of bounds) -> corrupt/truncated, not
+  a variant. Left unsupported. Recorded in `docs/current-mission.md` WS13.
+
+## 2026-12-12
 - TC 2000 full corpus (WS10): 18,888 scanned -> 18,574 written; 1 no_gsc_geometry; 313
   material-prefix notes (BLACKDIRT 310 + 3 unique names).
 - `decode_gsc_member` hardened: unknown ISI signature returns None instead of raising

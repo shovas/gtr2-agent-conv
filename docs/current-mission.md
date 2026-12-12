@@ -365,8 +365,10 @@ long-term; bounded investigation budgets per step).
   invalid member is `Mas/VEGA.MAS/FNCE02.VRL` (3,344 B): it fails the standard table
   invariant `vertex map out of bounds` (structurally normal 24-vertex table, but the
   vertex-map block contains indices >= vertex count).
-- **Next steps**: decide whether FNCE02.VRL is corrupt or a further variant (bounded
-  inspection of its vertex-map block); runtime validation where the harness is available.
+- **FNCE02.VRL classified (2026-12-12)**: its vertex-map block is monotonic but references
+  indices up to 57 while the header declares 24 vertices (15/24 entries out of bounds) ->
+  internally inconsistent (corrupt/truncated), not a decoder variant. Left unsupported.
+- **Next steps**: runtime validation where the harness is available.
 
 ### WS14 — Lexus IS F Track Time (P2, active)
 - **Status**: 21 `.mas`, 11 `.veh`, 5 `.scn`/`.cam`, no loose GMTs; single-car conversion
