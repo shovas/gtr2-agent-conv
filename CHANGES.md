@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - knowledge/SUMMARY.md: full-corpus coverage table added
+
+Compact 2026-12-12 coverage table (RaceRoom/Volvo 16,629/16,629; Top Race 18,190/18,311;
+Superleague 3,734/3,773; TC 2000 18,574/18,888; F1 2000 VRL 25,392/25,392; SCGT
+13,292/13,293; Lexus 1,614/1,712 + 1,573 carried; F1 MTS 355/470; F1 MAS 261/261).
+
 ## 2026-12-12 - F1 vehicle-side conversion measured; RaceRoom HAT path assessed (WS11/WS6)
 
 `convert_car()` on the three F1 Vehicles trees: F12000 50/50, F12001 29/29, F12002 115

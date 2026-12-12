@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `knowledge/SUMMARY.md` gained a "Full-corpus coverage (2026-12-12)" table consolidating
+  the RaceRoom/Volvo, Top Race, Superleague, TC 2000, F1 2000 VRL, SCGT, Lexus and MTS/MAS
+  results.
+
+## 2026-12-12
 - F1 vehicle-side (WS11): F12000 50/50, F12001 29/29, F12002 115 archive members/129
   textures; 0 failed meshes.
 - RaceRoom HAT path (WS6) assessed: only 11 source .hat files (Race07: 93) and no

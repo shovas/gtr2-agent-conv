@@ -105,6 +105,20 @@ See `docs/status-handoff.md` (2026-12-07).*
   in the client with a stock car.
 - **Testing:** quick ≤60 s, normal ≤5 min, full only on explicit request.
 
+### Full-corpus coverage (2026-12-12, selected results)
+
+| Corpus | Run | Result |
+|---|---|---|
+| RaceRoomTheGame/2 + VolvoTheGame | `raceroom_to_gtr2.py` | 16,629/16,629 written, 0 errors |
+| Top Race 2009 | `batch_convert --family gsc` | 18,311 -> 18,190 written |
+| Superleague F2009 | `batch_convert --family gsc` | 3,773 -> 3,734 written |
+| TC 2000 | `batch_convert --family gsc` | 18,888 -> 18,574 written |
+| F1 2000 VRL | `batch_convert --family vrl` | 25,392/25,392 written |
+| Sports Car GT VRL | `batch_convert --family vrl` | 13,292/13,293 |
+| Lexus IS F Track Time | `--family oldgmt` + carryover | 1,614/1,712 written; 1,573 carried |
+| F1 2002 / F1 Challenge MTS | `mts_format` | 355 / 470 GTR2 GMTs |
+| F1 2000/2001/2002 MAS | `mas_tool` | 261/261 archives readable |
+
 ## Verified limits
 
 - The dedicated server **never** opens track `.gtr` archives, even for stock
