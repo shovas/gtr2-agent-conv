@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - null+0x36E fault localized to gdi32 GetTextExtentExPointW (bogus PEB pointer)
+
+`WINEDEBUG=+module` on a guarded probe maps the fault address `0x6FFFFDD0661E` inside
+`gdi32.dll` at RVA `0x2661B` (`GetTextExtentExPointW`): `[TEB+0x30]` (the PEB pointer) is
+`0x356`, so reading `PEB+0x18` faults at `0x36E`. This is a bogus PEB pointer in 32-bit
+threads under the UMU-Proton 11.0-2e build (wow64cpu.dll loaded), hit on every
+text-extent call. GE-Proton 11-15 could not initialize under the current runtime, so it
+was not a usable alternative. WS1 §12.1.1 updated.
+
 ## 2026-12-12 - Prefix-hygiene probes: null+0x36E fault is UMU-runtime-level, not prefix corruption
 
 Bounded probes of `umu-run reg.exe query` (guarded: `ulimit -u 400`, nice 10, ionice idle):

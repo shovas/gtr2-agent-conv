@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- null+0x36E fault localized (+module): inside gdi32.dll GetTextExtentExPointW, RVA
+  0x2661B; [TEB+0x30] (PEB) = 0x356 -> read at 0x36E faults. Bogus PEB pointer in 32-bit
+  threads under UMU-Proton 11.0-2e (wow64); GE-Proton 11-15 failed to initialize.
+  Recorded in `docs/current-mission.md` WS1.
+
+## 2026-12-12
 - Prefix-hygiene probes (WS1): `null+0x36E` faults in the current prefix, in
   `gtr2_gpu_probe/pfx` (144) and in a fresh prefix (144), but host Wine 11.21 is clean
   (0 faults, EXIT=0); GE-Proton inconclusive (kernel32 load failure) -> the fault is

@@ -697,8 +697,16 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      (`$HOME/wine/bin/wine`) on a fresh prefix: **0 faults, EXIT=0**;
      GE-Proton 11-15: inconclusive (kernel32 load failure).
    - **Conclusion:** the `null+0x36E` fault is **runtime-level** (UMU-Proton 11.0-2e
-     environment), not prefix corruption; host Wine is clean. Next idea: retry
-     GE-Proton with a matching runtime, or inspect modules live at fault time with gdb.
+     environment), not prefix corruption; host Wine is clean.
+   - **Module identified (2026-12-12, `WINEDEBUG=+module`):** the fault address
+     `0x6FFFFDD0661E` maps inside **`gdi32.dll`** (0x6ffffdce0000-0x6ffffdf97000), at
+     RVA `0x2661B` in `GetTextExtentExPointW`: `mov 0x30(%eax),%eax; mov 0x18(%eax),%eax`
+     with `fs:0x18` = TEB. The PEB pointer at `[TEB+0x30]` is `0x356`, so the read at
+     `0x356+0x18 = 0x36E` faults. I.e. a **bogus PEB pointer in 32-bit threads under
+     this UMU-Proton build** (wow64cpu.dll is loaded), hit on every text-extent call.
+     GE-Proton 11-15 could not initialize (kernel32 load failure) with the current
+     runtime, so it was not a usable alternative. Next: inspect the TEB/PEB setup for
+     32-bit threads (wow64) or try another Proton build/runtime pairing.
 2. **GTR2 bounded launch** [OPEN; ≤4 attempts, 1 used in the current cycle]
    - Use `docs/gtr2-runtime-setup.md` recipe (guarded, no `+skipoptions`).
    - Success criterion: reaches `VidMan::Enter()` and stays alive 60 s **without**
