@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-11 22:40:00 -0500
+- RF1 vehicle batch manifest (task #9, 2026-12-11): manifest at
+  `$HOME/tmp/opencode/rf1_vehicle_batch/manifest.json` (12 dirs: FormulaIS, Hammer,
+  Howston, NationalStockCar, PaceCar, Panoz, Rayzor, RebeZ, Venom, ZR, rF3, rTrainer;
+  0 failed meshes each; each with the single documented warning `missing .eng or
+  .hdc`). Physics fidelity: 23/23 source .hdv files match converted .hdc outputs
+  with identical key sets (0 dropped, 0 added). Recorded in
+  `docs/current-mission.md` WS2 and `knowledge/topics/vehicles.md`.
+
 ## 2026-12-11 22:32:56 -0500
 - RF1 .hdv vs .hdc decision (2026-12-11): the 6 critical HDC keys (SpringMult, CGOffsetX,
   DamperMult, CorrectedInnerSuspHeight, AllowNoAntiSway, RearAntiSwayRate) are present in

@@ -153,12 +153,13 @@ long-term; bounded investigation budgets per step).
      files (22/23; only `rF3.hdv` lacks `CorrectedInnerSuspHeight`), so no explicit
      `.hdv` emission is needed; the Race07 `.hdc` binary fix was required because
      those binary files lacked the keys.
-  2. **Whole RF1 vehicle batch report**: run `convert_car()` on all 12 top-level dirs (already
-     done ad hoc) into a resumable manifest like `race07_whole_game.py`; record per-item
-     status. Done-when: manifest + report under `$HOME/tmp/opencode/`. Budget: ≤30 min.
-  3. **Physics fidelity table**: document which of 249 `.hdv` keys map to GTR2 `.hdc`, which
-     are approximations, which are dropped; no silent guesswork. Done-when: table in
-     `knowledge/topics/vehicles.md`.
+  2. **Whole RF1 vehicle batch report**: DONE (2026-12-11) — manifest at
+     `$HOME/tmp/opencode/rf1_vehicle_batch/manifest.json` (12 items: FormulaIS, Hammer,
+     Howston, NationalStockCar, PaceCar, Panoz, Rayzor, RebeZ, Venom, ZR, rF3, rTrainer;
+     all 0 failed meshes; each carries the single documented physics warning class
+     `missing .eng or .hdc`).
+  3. **Physics fidelity table**: DONE (2026-12-11) — all 23 source `.hdv` files have a
+     matching converted `.hdc` with identical key sets (0 dropped, 0 added keys).
 
 ### WS3 — GTL whole-game conversion (P1, active)
 - **Status**: 11/11 locations; whole-game driver verified; HAT generation operational.

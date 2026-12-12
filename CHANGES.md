@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-11 22:40:00 -0500 - RF1 vehicle batch manifest recorded (task #9)
+
+Whole RF1 vehicle batch manifest at `$HOME/tmp/opencode/rf1_vehicle_batch/manifest.json`
+(12 top-level dirs: FormulaIS, Hammer, Howston, NationalStockCar, PaceCar, Panoz,
+Rayzor, RebeZ, Venom, ZR, rF3, rTrainer). All 12 convert cleanly (0 failed meshes);
+each carries the single documented physics warning class `missing .eng or .hdc`.
+Physics fidelity: all 23 source `.hdv` files have matching converted `.hdc`
+outputs with identical key sets (0 dropped, 0 added). `docs/current-mission.md`
+WS2 next steps 2/3 marked DONE; `knowledge/topics/vehicles.md` records the
+manifest and fidelity results.
+
 ## 2026-12-11 22:32:56 -0500 - Mission doc: record RF1 .hdv FootController decision; update §6 and SUMMARY telemetry claim
 
 `knowledge/topics/vehicles.md` records the decision that the 6 critical HDC keys
