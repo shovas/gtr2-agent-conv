@@ -227,7 +227,9 @@ long-term; bounded investigation budgets per step).
 - **Next steps**: map the 13 GTL-only material names to stock equivalents (or document them
   as intentional); decide whether to copy the `Practice*`/pit keys from the GTR2 template
   into converted GTL GDBs; whole-game batch report (done-when: report with 0 invalid items
-  + classified limitations).
+  + classified limitations). Vehicle-side (2026-12-12): `convert_car()` on
+  `GTLSteam/GameData/Teams` (1,307 files) -> 96 car stubs, 201 archive members,
+  201 textures, 2 meshes, 0 failed meshes.
 
 ### WS4 — GameStockCar whole-game conversion (P2, active)
 - **Status**: 10/10 locations converted and validated. Vehicle-side (2026-12-12):

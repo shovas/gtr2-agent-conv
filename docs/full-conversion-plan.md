@@ -46,7 +46,7 @@ Legend: `[x]` done, `[~]` partial (verified slice done, remainder open), `[ ]` o
 
 - [~] Inventory GTL-specific deltas vs GTR2 (classes, HDC/physics, sounds, shaders, trackside objects). GTLSteam dry-run 11 items/0 errors verified; delta audit pending.
 - [~] Tracks: whole-location conversion across all GTL locations verified (11/11); HAT/AIW/TRK/GDB parity checks and evidence-based material/shader translation remain.
-- [ ] Vehicles: VEH/HDC/skins/talent/sounds/classes; physics mapping with documented approximations; GMT/cockpit/gauges/wheels/damage/LOD checks.
+- [~] Vehicles: VEH/HDC/skins/talent/sounds/classes; physics mapping with documented approximations; GMT/cockpit/gauges/wheels/damage/LOD checks. 2026-12-12: `convert_car()` on GTL Teams -> 96 car stubs, 201 archive members/textures, 0 failed meshes.
 - [x] Packaging/batch: resumable whole-game driver, manifests, validation reports.
 - [ ] **DoD:** GTL sample track+car load in GTR2 on capable host; offline batch report clean or with classified known limitations.
 

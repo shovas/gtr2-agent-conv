@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GTL vehicle-side conversion measured (WS3)
+
+`convert_car()` on `GTLSteam/GameData/Teams` (1,307 files): 96 car stubs, 201 archive
+members, 201 textures, 2 meshes, 0 failed meshes. WS3 and the full-conversion-plan GTL
+vehicle item updated.
+
 ## 2026-12-12 - F1C and F1CS2000 vehicle-side conversion (WS11)
 
 `convert_car()` on F1C/SeasonData/Vehicles (42 archive members, 132 textures) and
