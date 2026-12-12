@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GDI under UMU-Proton unreliable even with X: notepad.exe gets a 10x10 window and 140
+  faults. GE-Proton comparison: identical WINEDLLPATH logic and same wine binary arch.
+  Recorded in WS1.
+
+## 2026-12-12
 - GE-Proton +loaddll probe: no channel output before kernel32 c0000135 -> failure is in
   the earliest loader stage despite kernel32.dll being present. Recorded in WS1.
 

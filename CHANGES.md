@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GDI under UMU-Proton is unreliable even with X available
+
+With Xvfb :79 running, `notepad.exe` under UMU-Proton creates only a 10x10 window and still
+faults 140 times -> GDI initialization genuinely fails under UMU-Proton (not just a missing
+display). GE-Proton comparison found both proton scripts set `WINEDLLPATH` identically and
+their `wine` binaries are the same arch/size. WS1 updated.
+
 ## 2026-12-12 - GE-Proton loaddll probe: failure is in the earliest loader stage
 
 A `WINEDEBUG=+loaddll` GE-Proton probe produced no channel output before

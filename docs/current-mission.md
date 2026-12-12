@@ -728,9 +728,12 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      fault-free but has no Vulkan and wined3d exits early; GE-Proton does not
      initialize under umu. A `+loaddll` probe produced no channel output at all, i.e.
      the failure is in the earliest loader stage (before debug channels); GE's wine
-     cannot find kernel32 despite the file being present in `files/lib/wine`. Next:
-     either compare GE's proton script wine invocation with the working UMU-Proton one,
-     or patch the UMU-Proton GDI issue.
+     cannot find kernel32 despite the file being present in `files/lib/wine` (both
+     proton scripts set `WINEDLLPATH` identically and their `wine` binaries are the same
+     size/arch). A final GDI check under UMU-Proton with Xvfb :79 available: notepad.exe
+     creates only a 10x10 window and still faults 140 times -> GDI init is genuinely
+     unreliable under UMU-Proton. Next: debug GE's runtime pairing (newer runtime) or
+     patch the UMU-Proton GDI/win32u init.
      GE-Proton 11-15 could not initialize (kernel32 load failure) with the current
      runtime, so it was not a usable alternative. Host Wine 11.21 is clean for both the
      64-bit and the `syswow64` reg.exe (0 faults). A pure 32-bit test under UMU-Proton is
