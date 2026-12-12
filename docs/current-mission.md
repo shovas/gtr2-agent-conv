@@ -80,7 +80,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
   (write as-is) or `RaceGMT\0` variant (via `race_gmt.to_gtr2_gmt`); 14,603 GMTs across
   both games, 60/60 sampled clean; task #7 bounded samples (2026-12-11): 500/500 files
   each game (0 errors, all gtr2-layout) check mode; 150/150 written each game (0 errors)
-  write mode; regression tests in `tests/test_raceroom_to_gtr2.py`.
+  write mode; RaceRoomTheGame full run: 4,226/4,226 written, 0 errors, all
+  `gtr2-layout` (report `$HOME/tmp/opencode/rr_full/RaceRoomTheGame_report.txt`);
+  regression tests in `tests/test_raceroom_to_gtr2.py`.
 - **Top Race 2009**: 118/118 GMTs decodable via `read_gsc_geometry()` with `skip=4`.
 - **BMW M3 Challenge**: 26/26 same-name GMTs byte-identical to GTR2; `.bmw` = GMOTORMAS10
   (identical to `.gtr`); GSM discovery blocked by `.scn`-only discovery (see §3 WS8).
@@ -200,6 +202,8 @@ long-term; bounded investigation budgets per step).
   10,377, VolvoTheGame 2,026; ~3.7 h at ~0.8 s/file; launcher
   `$HOME/tmp/opencode/run_rr_full.sh`; reports per game in
   `$HOME/tmp/opencode/rr_full/*_report.txt`).
+  RaceRoomTheGame full result (recorded 2026-12-11): 4,226/4,226 written,
+  0 errors, all `gtr2-layout` (report: `$HOME/tmp/opencode/rr_full/RaceRoomTheGame_report.txt`).
 - **Next steps**:
   1. **Full corpus run**: `raceroom_to_gtr2.py` on both RaceRoom games (14,603 GMTs) and
      VolvoTheGame (2,026 GMTs) into `$HOME/tmp/opencode/rr_full/`. Done-when: manifest with

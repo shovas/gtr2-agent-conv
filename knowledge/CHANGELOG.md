@@ -1,5 +1,11 @@
 # Knowledge changelog
 
+## 2026-12-11 23:05:00 -0500
+- RaceRoomTheGame full-corpus result (2026-12-11): 4,226/4,226 written, 0 errors,
+  all gtr2-layout (report `$HOME/tmp/opencode/rr_full/RaceRoomTheGame_report.txt`); the
+  background full run is still processing RaceRoomTheGame2 (10,377) and VolvoTheGame
+  (2,026).
+
 ## 2026-12-11 22:40:00 -0500
 - RF1 vehicle batch manifest (task #9, 2026-12-11): manifest at
   `$HOME/tmp/opencode/rf1_vehicle_batch/manifest.json` (12 dirs: FormulaIS, Hammer,

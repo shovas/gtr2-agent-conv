@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-11 23:05:00 -0500 - RaceRoomTheGame full corpus result recorded
+
+Full run of RaceRoomTheGame (4,226 GMTs) into `$HOME/tmp/opencode/rr_full/RaceRoomTheGame/`:
+files=4226 written=4226 errors=0, all `gtr2-layout` (report `$HOME/tmp/opencode/rr_full/RaceRoomTheGame_report.txt`). RaceRoomTheGame2 (10,377) and VolvoTheGame (2,026) still running in the background.
+
 ## 2026-12-11 22:40:00 -0500 - RF1 vehicle batch manifest recorded (task #9)
 
 Whole RF1 vehicle batch manifest at `$HOME/tmp/opencode/rf1_vehicle_batch/manifest.json`
