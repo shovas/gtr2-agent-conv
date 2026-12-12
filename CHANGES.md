@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - x11drv is never attempted under UMU-Proton; driver key absent
+
+`+x11drv,+module` produced no x11drv output (the X11 driver is never attempted) and the
+prefix registry has no `Software\Wine\Drivers` Graphics key. A container X-visibility
+check was confounded by the startup faults. WS1 updated.
+
 ## 2026-12-12 - PEB differential: UMU-Proton never creates the GDI table or loads winex11
 
 gdb PEB reads for notepad.exe: host Wine `[PEB+0xF8] = 0xd50000` (GDI table created) vs

@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- x11drv never attempted under UMU-Proton (+x11drv gives no output; no Drivers Graphics
+  registry key); container X-visibility check inconclusive due to startup faults.
+  Recorded in WS1.
+
+## 2026-12-12
 - PEB differential (notepad): host Wine [PEB+0xF8]=0xd50000 vs UMU-Proton 0; UMU process
   loaded ntdll/win32u/gdi32/user32 but not winex11.so. Recorded in WS1.
 

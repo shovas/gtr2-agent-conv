@@ -758,8 +758,12 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      PEB differential (gdb, 2026-12-12, notepad.exe): **host Wine [PEB+0xF8] =
      0xd50000 (GDI table created) vs UMU-Proton 0 (never created)**; the UMU process
      had loaded `ntdll/win32u/gdi32/user32` but **not `winex11.so`**, while host Wine
-     initializes the X11 driver. Next: determine why win32u never loads/initializes
-     winex11 under UMU (dependency or driver-open failure). Launching GE's wine outside the container cannot locate its own
+     initializes the X11 driver. `+x11drv,+module` produced no x11drv output at all (the
+     driver is never attempted) and the prefix registry has no `Software\\Wine\\Drivers`
+     Graphics key. A direct check of X visibility inside the container (`Z:` = host `/`)
+     was confounded by the startup faults and is inconclusive. Next in a dedicated
+     session: instrument win32u's driver load (why winex11 is never tried) - the GDI
+     table is only created once an X11 driver initializes. Launching GE's wine outside the container cannot locate its own
      DLLs (wine derives the DLL dir from the loader path), so a faithful test needs the
      pressure-vessel path. Both runtime options are now documented blockers: UMU-Proton
      (GDI-init fault storm) and GE-Proton (earliest-loader failure under umu). Next: a
