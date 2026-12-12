@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GTL material-name parity (WS3): converted Hockenheim 397 distinct names, 384 in the
+  stock GTR2 index (4,080); 13 GTL-only names (glass/fence/crowd/DMSB). Recorded in
+  `docs/current-mission.md` WS3.
+
+## 2026-12-12
 - `batch_convert` output names are now collision-safe across same-stem archives
   (`ARCH_SAME.gmt`, `ARCH_SAME_2.gmt`); regression test
   `DestinationCollisionTest.test_same_stem_archives_keep_distinct_outputs`.

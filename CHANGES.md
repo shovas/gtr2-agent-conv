@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GTL material-name parity measured (WS3)
+
+Converted GTL Hockenheim: 2,117 material instances / 397 distinct names; **384/397 exist
+in the stock GTR2 material index** (4,080 names). The 13 missing are GTL-specific
+(`DMSB01`, `DMSB_GLASS`, `DOORLIGHT`, `FENCE1/2`, `GLASS_EMAP`, `PUBLIEK_A..D`, ...). WS3
+updated; the shader-translation gap is small and bounded.
+
 ## 2026-12-12 - batch_convert: collision-safe output names
 
 Output names are `archive_stem_member_stem.gmt`, so archives with the same stem in

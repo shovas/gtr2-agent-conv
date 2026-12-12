@@ -205,9 +205,14 @@ long-term; bounded investigation budgets per step).
   34/34 (universal), `PitOrder`/`NumberSharingPit` 32/34, `AIWetGrip` 29/34,
   `FrontTireHeatMult` 29/34, `PlayerTireWear` 28/34 (optional). Converted GTL output lacks
   all of them; only the pit sections and session scheduling look potentially meaningful.
-- **Next steps**: evidence-based material/shader translation; decide whether to copy the
-  `Practice*`/pit keys from the GTR2 template into converted GTL GDBs; whole-game batch
-  report (done-when: report with 0 invalid items + classified limitations).
+  Material-name parity (2026-12-12): converted GTL Hockenheim has 2,117 material instances
+  (397 distinct names); **384/397 exist in the stock GTR2 material index** (4,080 names).
+  The 13 missing are GTL-specific (`DMSB01`, `DMSB_GLASS`, `DOORLIGHT`, `FENCE1/2`,
+  `GLASS_EMAP`, `PUBLIEK_A..D`, ...), so the shader-translation gap is small and bounded.
+- **Next steps**: map the 13 GTL-only material names to stock equivalents (or document them
+  as intentional); decide whether to copy the `Practice*`/pit keys from the GTR2 template
+  into converted GTL GDBs; whole-game batch report (done-when: report with 0 invalid items
+  + classified limitations).
 
 ### WS4 — GameStockCar whole-game conversion (P2, active)
 - **Status**: 10/10 locations converted and validated. Vehicle-side (2026-12-12):
