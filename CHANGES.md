@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Mission plan re-planned: §12 execution plan updated; queue statuses current
+
+`docs/current-mission.md` §12 rewritten as the current execution plan: 12.0 current state,
+12.1 runtime-acceptance critical path (prefix-hygiene probes, bounded launch, session +
+telemetry, pit-spot breakpoint, inertia trace), 12.2 offline conversion completion (GSC
+complete artifact set, material-prefix decisions, BMW car conversion, GTL-only materials,
+NT2003/04 configs), 12.3 tooling/docs/hygiene, 12.4 dead ends, 12.5 queue status. The §10
+queue rows for tasks 6/7/9/10/11/13/14 now show their true statuses (DONE/PARTIAL/BLOCKED).
+`AGENTS.md` "Current mission" points at the updated §12 and the guarded runtime path.
+
 ## 2026-12-12 - Resource-limits review: corrected claims and verified debugger suppression
 
 Review of the process-limit work found three mistakes, now fixed: `ulimit -u 1500` was

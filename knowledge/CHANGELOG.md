@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Mission plan re-planned: `docs/current-mission.md` §12 rewritten (runtime critical path,
+  offline completion, tooling/docs, dead ends, queue status) and §10 queue statuses updated;
+  `AGENTS.md` Current mission points at §12 and `docs/resource-limits.md`.
+
+## 2026-12-12
 - Resource-limits review: `ulimit -u` must only be lowered (1500 silently failed vs hard
   1000); `AeDebug Auto` removal alone insufficient, `Debugger=/bin/true` gave 0 winedbg in
   a probe; `reg.exe` faults at null+0x36E too (prefix-wide fault); verify kills by cwd/env

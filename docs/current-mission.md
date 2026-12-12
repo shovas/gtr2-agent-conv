@@ -639,15 +639,15 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 3 | Bounded Blocker-6 check on Brno (WS1.2) | P1 | ≤10 min | Unresolved-ref delta measured | DONE (2026-12-11) |
 | 4 | BMW M3 discovery + `.bmw` carryover driver (WS8) | P1 | one session | 2/2 locations converted, 0 invalid | DONE (2026-12-11) |
 | 5 | Volvo reuse of RaceRoom converter (§7.1) | P1 | one session | 20/20 Volvo GMTs convert | DONE (2026-12-11) |
-| 6 | Generalize `convert_car()` / `carryover_to_gtr2.py` (§7.2–7.3) | P1 | one session | Shared module used by ≥2 families | PARTIAL (facade `vehicle_to_gtr2.py` done; `carryover_to_gtr2.py` open) |
-| 7 | Full corpus coverage: Automobilista/GSC (WS5) | P1 | background, hours | Report with scanned/written/reasons | PARTIAL (500/500 bounded sample; full open) |
+| 6 | Generalize `convert_car()` / `carryover_to_gtr2.py` (§7.2–7.3) | P1 | one session | Shared module used by ≥2 families | DONE (`vehicle_to_gtr2.py` facade + `carryover_to_gtr2.py`) |
+| 7 | Full corpus coverage: Automobilista/GSC (WS5) | P1 | background, hours | Report with scanned/written/reasons | PARTIAL (report 182,709->177,599 recorded; complete artifact set optional) |
 | 8 | Full corpus coverage: RaceRoom (WS6.1) | P1 | background, hours | Manifest 0 errors or classified | DONE (2026-12-12: 16,629/16,629, 0 errors) |
-| 9 | Whole RF1 vehicle batch manifest + physics fidelity table (WS2) | P1 | ≤30 min | Manifest + documented key map | OPEN |
-| 10 | Inertia −inf trace `arr244` writer (blocker #2) | P0 | ≤8 attempts | Root cause + converter fix or exact blocker | OPEN |
-| 11 | Pit-spot warning classification (blocker #5) | P2 | ≤4 attempts | Evidence-backed source identified | OPEN |
+| 9 | Whole RF1 vehicle batch manifest + physics fidelity table (WS2) | P1 | ≤30 min | Manifest + documented key map | DONE |
+| 10 | Inertia −inf trace `arr244` writer (blocker #2) | P0 | ≤8 attempts | Root cause + converter fix or exact blocker | BLOCKED (needs stable runtime) |
+| 11 | Pit-spot warning classification (blocker #5) | P2 | ≤4 attempts | Evidence-backed source identified | PARTIAL (static: runtime lookup miss at driver.cpp; discriminator blocked) |
 | 12 | F1 2000/01/02 full MAS corpus coverage (WS11) | P2 | background | Numeric report | DONE (MAS 261/261; MTS 355/12,632) |
-| 13 | Top Race 2009 decoder integration (WS7) | P2 | one session | Batch report | PARTIAL (integrated; 100/100 batch sample; full corpus open) |
-| 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | PARTIAL (Lexus 100/100; Superleague 100/100; TC2000 100/100; full corpora open) |
+| 13 | Top Race 2009 decoder integration (WS7) | P2 | one session | Batch report | DONE (full run 18,190/18,311 recorded) |
+| 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | DONE (Lexus 1,712/1,712; Superleague 3,734/3,773; TC 2000 18,574/18,888) |
 | 15 | Hard blockers (f0, column 4, small_b, MTS 4.20, HAT) — consumer tracing only (§5) | P3 | ≤8 attempts each | Decoder or documented blocker | DEAD END (do not repeat) |
 
 ---
@@ -663,116 +663,107 @@ No single simulator needs to reach perfection before progressing on others.
 
 ---
 
-## 12. Next steps plan (detailed execution plan)
+## 12. Next steps plan (detailed execution plan) — updated 2026-12-12
 
-Status key: **DONE** (executed), **PARTIAL** (partially done), **IN FLIGHT** (background job
-running), **OPEN** (not started), **DEAD END** (do not repeat). This section gives the
-step-by-step plan for every remaining task: objective, commands, done-when, budget, and
-evidence location. It supplements (§3 workstream status, §4 blockers, §7 backlog) — where
-they disagree, this section is the execution plan.
+Status key: **DONE**, **PARTIAL**, **OPEN**, **BLOCKED** (needs runtime or user input),
+**DEAD END**. This is the execution plan; §3 holds workstream status, §4 blockers, §7 the
+idea backlog. Work top-down.
 
-### 12.1 Remaining task queue — detail
+### 12.0 Where we are
 
-#### Task #2 — Runtime verification of the FootController fix (WS1.1) [OPEN; blocked by Blocker #3]
-- **Objective**: prove the 6-key HDC fix at runtime on a converted car.
-- **Steps**: (1) use the exact UMU-Proton+DXVK env from `docs/gtr2-runtime-setup.md` (`umu-gtr2/prefix`, XDG vars, no `+skipoptions`); (2) launch a converted car in the sandbox; (3) navigate garage → track session; (4) read telemetry via `gtr2_drive_linux.py::Telem` (name@12–76, gear, position).
-- **Done-when**: telemetry shows nonzero vehicle name + gear changes + ≥5 m movement.
-- **Budget**: ≤4 entry attempts per retry cycle.
-- **Blocker**: #3 (page faults at `null+0x36E` at menu) must be resolved first; evidence `$HOME/tmp/opencode/gtr2_fc_fix_verify2/RESULTS.md`.
+Offline conversion is broadly measured: RaceRoom/Volvo 16,629/16,629 (0 errors), Top
+Race 18,190/18,311, Superleague 3,734/3,773, TC 2000 18,574/18,888, Lexus 1,712/1,712,
+F1 2000 VRL 25,392/25,392, SCGT 13,292/13,293, F1 2002 MTS 355/12,640, F1 MAS 261/261,
+NASCAR SimRacing MTS 26,541 members. The GSC main run completed 182,709 -> 177,599
+written (EXIT=0) but on pre-collision-fix code (115,527 unique files); its re-run was
+stopped. The critical path is now **runtime acceptance**: every Wine process in the
+runtime prefix faults at `null+0x36E` (including `reg.exe`), so the fault is
+prefix-wide, not GTR2-specific. The debugger storm is suppressed
+(`AeDebug Debugger=/bin/true`) and capped (`ulimit -u`, environment 500/1000) per
+`docs/resource-limits.md`.
 
-#### Task #6 (remainder) — `carryover_to_gtr2.py` [OPEN]
-- **Objective**: byte-preserving archive carryover for GTR1/BMW/Volvo same-name assets, with `mas_tool.read_archive` validation. (The `vehicle_to_gtr2.py` facade part is DONE.)
-- **Steps**: enumerate same-name assets across GTR1/BMW/Volvo vs GTR2 stock; for each, copy bytes unchanged if already GTR2-layout; validate each with `mas_tool.read_archive`.
-- **Done-when**: N same-name assets carried over and validated; regression tests.
-- **Budget**: one session.
+### 12.1 Runtime acceptance (P0) — critical path
 
-#### Task #7 (remainder) — Full GSC corpus coverage [OPEN]
-- **Objective**: full enumeration of 91,974 old-layout GMTs (91,962 GSC-encrypted) across Automobilista/StockCarExtreme/GameStockCar/CopaPetrobrasdeMarcas.
-- **Command**: `python3 batch_convert.py --template <GTR2 template> --out $HOME/tmp/opencode/gsc_full --limit 0 --jobs 4 --family gsc`
-- **Done-when**: report with scanned/written/skip reasons.
-- **Budget**: multi-hour; dedicated long session (converter writes its report only at completion).
-- **Bounded evidence so far**: 500/500 written (0 failures) via `--limit 500 --jobs 4 --family gsc`; evidence `$HOME/tmp/opencode/gsc_full/MEASUREMENT.md`.
+1. **Prefix hygiene test (offline-ish, bounded)** [OPEN]
+   - Since `reg.exe` faults too, the prefix is suspect. Probe order: (a) current
+     `umu-gtr2/prefix`, (b) `gtr2_gpu_probe/pfx`, (c) a fresh prefix created by
+     `umu-run wineboot`.
+   - Probe command: `umu-run reg.exe query 'HKCU\\Software\\Wine'` under
+     `ulimit -u 400`, `nice 10`, `ionice -c 3`; count `page fault` lines.
+   - Done-when: fault reproduced or absent per prefix; a prefix without the fault is
+     preferred for all later work. Budget: 3 probes.
+2. **GTR2 bounded launch** [OPEN; ≤4 attempts, 1 used in the current cycle]
+   - Use `docs/gtr2-runtime-setup.md` recipe (guarded, no `+skipoptions`).
+   - Success criterion: reaches `VidMan::Enter()` and stays alive 60 s **without**
+     page-fault lines. Done-when: page-fault-free menu.
+3. **Session entry + telemetry** (task #2) [BLOCKED on 12.1.2]
+   - Navigate to a converted car + track; read `gtr2_drive_linux.py::Telem`
+     (name@12-76, gear, pos@140).
+   - Done-when: nonzero vehicle name + gear changes + ≥5 m movement.
+4. **Pit-spot runtime discriminator** (task #11) [BLOCKED on 12.1.2]
+   - Break at `0x42a218` / assign fn `0x4236b2`; inspect the pit-spot tree and the
+     queried position when the assignment returns 0.
+5. **Inertia −inf trace** (task #10, blocker #2) [BLOCKED on 12.1.2]
+   - Trace the `arr244` writer chain (`0x62e700`) stock vs converted; check converted
+     `.hdc` output; ≤8 attempts.
 
-#### Task #8 (verify) — Full RaceRoom/Volvo corpus run [DONE 2026-12-12]
-- **Objective**: full enumeration: RaceRoomTheGame 4,226 GMTs, RaceRoomTheGame2 10,377, VolvoTheGame 2,026 (total 16,629 GMT files; the "14,525" figure in older docs is wrong — corrected to 14,603 for the RaceRoom pair).
-- **Launcher**: `$HOME/tmp/opencode/run_rr_full.sh`; outputs `$HOME/tmp/opencode/rr_full/<Game>/`; reports `$HOME/tmp/opencode/rr_full/*_report.txt`.
-- **Done-when**: per-game manifest with 0 errors or classified failures.
-- **Result 2026-12-12**: 16,629/16,629 GMTs written, 0 errors (RaceRoomTheGame 4,226
-  all gtr2-layout; RaceRoomTheGame2 10,377 = 9,405 gtr2-layout + 972 racegmt-converted;
-  VolvoTheGame 2,026 all gtr2-layout). Manifest: `$HOME/tmp/opencode/rr_full/MEASUREMENT.md`.
+### 12.2 Offline conversion completion (P1)
 
-#### Task #9 — RF1 vehicle batch manifest + physics fidelity table (WS2) [OPEN]
-- **Objective**: persist the ad-hoc 12/12 RF1 top-level vehicle dir conversions as a resumable manifest (like `race07_whole_game.py` manifests), and document the physics key map.
-- **Steps**: run `vehicle_to_gtr2.convert_car()` on all 12 top-level dirs (FormulaIS, Hammer, Howston, NationalStockCar, PaceCar, Panoz, Rayzor, RebeZ, Venom, ZR, rF3, rTrainer) into a manifest under `$HOME/tmp/opencode/`; record per-item status; build a table of the 249 `.hdv` keys → GTR2 `.hdc` (which map, which approximate, which dropped).
-- **Done-when**: manifest + report under `$HOME/tmp/opencode/`; table in `knowledge/topics/vehicles.md`.
+1. **GSC complete output set** [OPEN, optional] — the recorded report is valid
+   (182,709/177,599) but the pre-fix run left 115,527 unique files. Re-run with the
+   collision-safe naming (`--jobs 4`, ~1 h) if the full artifact set is wanted.
+2. **Material-prefix review** [PARTIAL] — 469 GSC-family members were skipped for
+   terrain-like material names; the stock index shows only PITDIRTY1/2 and TARMAC are
+   real GTR2 names (now exempt). Decide rename-vs-accept for BLACKDIRT and the
+   `RGED_*`/`RDCP_*` grass names; do NOT repeat name-only shader substitution
+   (documented dead end).
+3. **BMW vehicle-side conversion** (WS8) [OPEN] — `convert_car()` on the BMW car teams;
+   `carryover_to_gtr2.py` is available for the same-name assets.
+4. **GTL GTL-only materials** (WS3) [OPEN] — map or document the 13 names missing from
+   the stock GTR2 index.
+5. **GSC vehicle-side + physics mapping** (WS4) [PARTIAL] — batch measured (206 members,
+   0 failed); physics key-map detail open.
+6. **NT2003/NT2004 config conversion** (WS15) [OPEN] — `.veh/.hdv/.ini` text conversion
+   and `.mts` triangle-limited conversion.
 
-#### Task #10 — Inertia −inf trace `arr244` writer (blocker #2) [OPEN]
-- **Objective**: root cause + converter-side normalization for converted cars.
-- **Steps**: trace the `arr244` writer (`0x62e700` chain) stock vs converted; use status-handoff findings (`0x62dce0` zero-vector normalization, tail-store NOP guard, element guard + clamp encoding); check converted-car `.hdc` output for −inf.
-- **Done-when**: root cause + converter fix or exact blocker.
-- **Budget**: ≤8 attempts.
+### 12.3 Tooling, docs and hygiene (P2)
 
-#### Task #11 — Pit-spot warning classification (blocker #5) [OPEN]
-- **Steps**: compare stock vs converted `.gdb`/`.car` PitGroup keys; `_fix_car_keys` already clears `PITGROUP_UPDATE_ME`; classify the warning source (grid/track selection vs car config).
-- **Done-when**: classified with evidence.
+1. **Resource limits** [DONE 2026-12-12, `docs/resource-limits.md`] — remaining idea:
+   pin down the exact Wine switch for `winedbg` (the `/bin/true` Debugger works but is a
+   workaround); add a launcher self-check that `ulimit -u` was actually lowered.
+2. **`conversion_status.py`** [PARTIAL] — add the newest full-run numbers (GSC main,
+   Lexus 1,712, Top Race/Superleague/TC 2000) when convenient.
+3. **`knowledge/SUMMARY.md`** [PARTIAL] — coverage table needs the GSC main run and the
+   Lexus 1,712 result.
+4. **`docs/corpus-reference.md`** [PARTIAL] — add the GSC main run result.
+5. **Disk hygiene** [OPEN] — 66.7 G staged in `cleanup-20261207.deleteme` awaits user
+   review; `/home` ~86% used.
 
-#### Task #12 — F1 2000/01/02 full MAS corpus coverage (WS11) [MAS DONE 2026-12-11; MTS partial]
-- **Objective**: full coverage measurement on 261 MAS archives; MTS 4.10 conversion where triangles exist (do NOT attempt 4.20 geometry — hard blocker); vehicle/texture conversion where feasible.
-- **Result**: 261/261 archives read OK (0 failures). F12001 `.mts` payloads are nested MAS type-2 archives, not CUBE MTS. F12002: 12,632 MTS geometry decoded, 745 with triangles, 355 GTR2 GMTs written. Evidence: `$HOME/tmp/opencode/f1_coverage/MEASUREMENT.md`.
-- **Remaining**: vehicle/texture conversion; F12000 VRL path (25,392 .vrl entries) via `vrl_to_gmt.py`.
+### 12.4 Documented dead ends (do not repeat)
 
-#### Task #13 — Top Race 2009 decoder integration (WS7) [PARTIAL 2026-12-12]
-- **Objective**: integrate the decoder into a batch pipeline; vehicle/texture conversion; full corpus coverage.
-- **Result**: full MAS inventory 18,311 `.gmt` members; 200/200 sampled decodable with the shared skip=4 decoder; added as a `gsc` family root (regression test); 100/100 batch sample written (`reason[ok]=100`).
-- **Remaining**: full corpus coverage (18,311 GMTs); vehicle/texture conversion.
-- **Done-when**: report with decoded count + classified gaps.
+GMT `f0`, RaceGMT column 4, replay `small_b`, CUBE MTS 4.20 geometry, HAT lateral
+criteria, GSC dominant road shader name substitution, runtime UI paths (zink/lavapipe/
+XTEST/WM_COMMAND/VIDEOMODE). Full list: `docs/negative-results-index.md`.
 
-#### Task #14 — Superleague/TC2000/Lexus full coverage (WS9/10/14) [PARTIAL]
-- **WS9**: PARTIAL 2026-12-12 — 28/28 MAS OK; 3,773 GMTs (skip=4); 100/100 batch sample
-  converted; added as a `gsc` family root. Remaining: full corpus coverage.
-- **WS10**: PARTIAL 2026-12-12 — 34/34 MAS OK; 18,888 GMTs (skip=4); 100/100 batch sample
-  converted; added as a `gsc` family root. Remaining: full coverage; vehicle conversion
-  via `convert_car()` (reuse WS2).
-- **WS14**: dry-run DONE 2026-12-12 (21/21 MAS OK; 1,712 GMT members; 200/200 parse;
-  100/100 old→new conversion OK). Remaining: batch family wiring, vehicle-side
-  conversion, coverage report.
-- **Done-when**: per-sim numeric reports.
+### 12.5 Remaining queue status
 
-### 12.2 Workstream open next steps (condensed)
-
-- **WS1**: runtime confirmation of converted car (Blocker #3; use UMU-Proton+DXVK env, no `+skipoptions`); pit-spot warning classification (task #11); full-corpus re-measure of the 61 ambiguous unresolved texture refs (bounded single-track pattern only; do not run the full 67-track sweep in a bounded session).
-- **WS2**: (a) decide whether the FootController 6-key fix (`_fix_hdc_tire_settings()`) applies to RF1's `.hdv` pipeline; record decision in `knowledge/topics/vehicles.md`; (b) RF1 vehicle batch manifest (task #9); (c) physics fidelity table for 249 `.hdv` keys (task #9).
-- **WS3**: HAT/AIW/TRK/GDB parity checks; evidence-based material/shader translation; whole-game batch report (0 invalid items + classified limitations).
-- **WS4**: vehicle-side inventory and physics mapping (reuse WS2 methods); batch report.
-- **WS5**: full corpus coverage measurement (task #7 remainder); dependency-resolution validation at scale (resolved vs unresolved texture refs, material preservation, classified reasons).
-- **WS6**: full corpus run (task #8, in flight); vehicle/track config mapping compatibility table (.car/.gdb/.aiw/.cam/.aud/.lma/.fxm/.rcs); HAT generation for converted tracks where a GTR2 reference layout exists.
-- **WS7**: decoder integration; vehicle/texture conversion; full corpus coverage (task #13).
-- **WS8**: vehicle-side conversion (BMW cars via `convert_car()`); `carryover_to_gtr2.py` (task #6 remainder).
-- **WS9**: full corpus coverage (28 MAS archives).
-- **WS10**: full corpus coverage; vehicle conversion via `convert_car()` (reuse WS2).
-- **WS11**: full corpus coverage measurement (261 MAS archives); MTS 4.10 conversion where triangles exist (389/~1,715); vehicle/texture conversion where feasible.
-- **WS12**: full corpus coverage (CUBE MTS 4.20 geometry is a hard blocker — external bone data absent).
-- **WS13**: full corpus coverage; classify the single invalid batch member.
-- **WS14**: dry-run whole-game conversion; vehicle-side conversion; coverage report.
-
-### 12.3 Blockers: next steps (detail)
-
-- **Blocker #2 / #7 (inertia −inf)**: trace the `arr244` writer chain (`0x62e700`) stock vs converted; apply status-handoff findings (`0x62dce0` zero-vector normalization, tail-store NOP guard, element guard + clamp encoding); check converted-car `.hdc` output for −inf. ≤8 attempts.
-- **Blocker #3 (runtime stability)**: use the exact UMU-Proton+DXVK env (no `+skipoptions`); ≤4 entry attempts per retry cycle; runtime confirmation of the FootController fix (task #2).
-- **Blocker #4 (telemetry)**: verify the vehicle-name field on a converted car using `gtr2_drive_linux.py::Telem` offsets (name@12–76).
-- **Blocker #5 (pit-spot warning)**: compare stock vs converted `.gdb`/`.car` PitGroup keys; `_fix_car_keys` already clears `PITGROUP_UPDATE_ME`; classify the warning source (grid/track selection vs car config).
-- **Blocker #13 (converted-car global-material rejection)**: compare stock vs converted load traces; instancing template fetch (`0x616109` / `0x5e7f60` include-lib).
-
-### 12.4 New ideas (prioritized)
-
-1. **Per-family sampling workflow** via the new `batch_convert.py --family <kind>` option (cheap bounded samples for every family without multi-hour full runs).
-2. ~~**Parallelize `raceroom_to_gtr2.py`** with a `--jobs` mode using the parent-owned ProcessPoolExecutor design from `race07_whole_game.py`.~~ **DONE 2026-12-12** (`convert_tree(..., jobs=N)` + CLI `--jobs`; serial-vs-parallel equivalence test).
-3. ~~**`carryover_to_gtr2.py`** for byte-preserving same-name assets (GTR1/BMW/Volvo).~~
-   **DONE 2026-12-12** (see WS8).
-4. **HAT stock height transfer** for same-layout tracks (needs new terrain data).
-5. **Extend per-run delta reporting** to other drivers.
-6. **Metamorphic HAT regressions** (seeded rotating perturbation of AIW heights/positions with validator invariants).
-7. **Doc reconciliation**: fix the 14,603 count (done in this revision), update the `knowledge/SUMMARY.md` telemetry claim, fill `knowledge/topics/vehicles.md` (decisions + key map), check off `docs/full-conversion-plan.md`.
+| Queue item | Status |
+|---|---|
+| #1 dashboard refresh | DONE (further refresh in 12.3) |
+| #2 FootController runtime | BLOCKED (12.1) |
+| #3 Blocker-6 bounded | DONE |
+| #4 BMW track path | DONE |
+| #5 Volvo reuse | DONE |
+| #6 shared vehicle module / carryover | DONE |
+| #7 GSC full | PARTIAL (report recorded; complete artifacts optional) |
+| #8 RaceRoom full | DONE |
+| #9 RF1 manifest + key map | DONE |
+| #10 inertia arr244 | BLOCKED (12.1) |
+| #11 pit-spot | PARTIAL (static classified; runtime discriminator blocked) |
+| #12 F1 corpus | DONE (MAS/VRL/MTS/vehicle); texture conversion open |
+| #13 Top Race | DONE (full run recorded) |
+| #14 Superleague/TC2000/Lexus | DONE (full runs recorded) |
+| #15 hard blockers | DEAD END |
 
 ---
 
