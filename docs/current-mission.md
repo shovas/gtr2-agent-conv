@@ -80,9 +80,12 @@ corpus, and all remaining limitations explicitly justified with evidence.
   (write as-is) or `RaceGMT\0` variant (via `race_gmt.to_gtr2_gmt`); 14,603 GMTs across
   both games, 60/60 sampled clean; task #7 bounded samples (2026-12-11): 500/500 files
   each game (0 errors, all gtr2-layout) check mode; 150/150 written each game (0 errors)
-  write mode; RaceRoomTheGame full run: 4,226/4,226 written, 0 errors, all
-  `gtr2-layout` (report `$HOME/tmp/opencode/rr_full/RaceRoomTheGame_report.txt`);
-  regression tests in `tests/test_raceroom_to_gtr2.py`.
+  write mode; **full corpus run COMPLETE (2026-12-12): 16,629/16,629 GMTs
+  written, 0 errors** (RaceRoomTheGame 4,226 all gtr2-layout; RaceRoomTheGame2
+  10,377 = 9,405 gtr2-layout + 972 racegmt-converted; VolvoTheGame 2,026 all
+  gtr2-layout); reports `$HOME/tmp/opencode/rr_full/*_report.txt`, summary
+  `$HOME/tmp/opencode/rr_full/MEASUREMENT.md`; regression tests in
+  `tests/test_raceroom_to_gtr2.py`.
 - **Top Race 2009**: 118/118 GMTs decodable via `read_gsc_geometry()` with `skip=4`.
 - **BMW M3 Challenge**: 26/26 same-name GMTs byte-identical to GTR2; `.bmw` = GMOTORMAS10
   (identical to `.gtr`); GSM discovery blocked by `.scn`-only discovery (see §3 WS8).
@@ -204,12 +207,13 @@ long-term; bounded investigation budgets per step).
   10,377, VolvoTheGame 2,026; ~3.7 h at ~0.8 s/file; launcher
   `$HOME/tmp/opencode/run_rr_full.sh`; reports per game in
   `$HOME/tmp/opencode/rr_full/*_report.txt`).
-  RaceRoomTheGame full result (recorded 2026-12-11): 4,226/4,226 written,
-  0 errors, all `gtr2-layout` (report: `$HOME/tmp/opencode/rr_full/RaceRoomTheGame_report.txt`).
+  Full run COMPLETE (2026-12-12): 16,629/16,629 GMTs written, 0 errors
+  (RaceRoomTheGame 4,226 all gtr2-layout; RaceRoomTheGame2 10,377 = 9,405
+  gtr2-layout + 972 racegmt-converted; VolvoTheGame 2,026 all gtr2-layout).
 - **Next steps**:
-  1. **Full corpus run**: `raceroom_to_gtr2.py` on both RaceRoom games (14,603 GMTs) and
-     VolvoTheGame (2,026 GMTs) into `$HOME/tmp/opencode/rr_full/`. Done-when: manifest with
-     0 errors or classified failures.
+  1. **Full corpus run**: **DONE 2026-12-12** — `raceroom_to_gtr2.py` on both RaceRoom
+     games (14,603 GMTs) and VolvoTheGame (2,026 GMTs) into `$HOME/tmp/opencode/rr_full/`:
+     16,629/16,629 written, 0 errors (manifest: `$HOME/tmp/opencode/rr_full/MEASUREMENT.md`).
   2. **Vehicle/track config mapping**: RaceRoom ships `.car/.gdb/.aiw/.cam/.aud/.lma/.fxm/.rcs`;
      determine which are GTR2-compatible as-is vs need adapters. Done-when: compatibility table.
   3. **HAT generation for converted tracks** where a GTR2 reference layout exists.
@@ -431,7 +435,7 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 5 | Volvo reuse of RaceRoom converter (§7.1) | P1 | one session | 20/20 Volvo GMTs convert | DONE (2026-12-11) |
 | 6 | Generalize `convert_car()` / `carryover_to_gtr2.py` (§7.2–7.3) | P1 | one session | Shared module used by ≥2 families | PARTIAL (facade `vehicle_to_gtr2.py` done; `carryover_to_gtr2.py` open) |
 | 7 | Full corpus coverage: Automobilista/GSC (WS5) | P1 | background, hours | Report with scanned/written/reasons | PARTIAL (500/500 bounded sample; full open) |
-| 8 | Full corpus coverage: RaceRoom (WS6.1) | P1 | background, hours | Manifest 0 errors or classified | IN FLIGHT (background run launched; ~3.7 h) |
+| 8 | Full corpus coverage: RaceRoom (WS6.1) | P1 | background, hours | Manifest 0 errors or classified | DONE (2026-12-12: 16,629/16,629, 0 errors) |
 | 9 | Whole RF1 vehicle batch manifest + physics fidelity table (WS2) | P1 | ≤30 min | Manifest + documented key map | OPEN |
 | 10 | Inertia −inf trace `arr244` writer (blocker #2) | P0 | ≤8 attempts | Root cause + converter fix or exact blocker | OPEN |
 | 11 | Pit-spot warning classification (blocker #5) | P2 | ≤4 attempts | Evidence-backed source identified | OPEN |
@@ -483,11 +487,13 @@ they disagree, this section is the execution plan.
 - **Budget**: multi-hour; dedicated long session (converter writes its report only at completion).
 - **Bounded evidence so far**: 500/500 written (0 failures) via `--limit 500 --jobs 4 --family gsc`; evidence `$HOME/tmp/opencode/gsc_full/MEASUREMENT.md`.
 
-#### Task #8 (verify) — Full RaceRoom/Volvo corpus run [IN FLIGHT]
+#### Task #8 (verify) — Full RaceRoom/Volvo corpus run [DONE 2026-12-12]
 - **Objective**: full enumeration: RaceRoomTheGame 4,226 GMTs, RaceRoomTheGame2 10,377, VolvoTheGame 2,026 (total 16,629 GMT files; the "14,525" figure in older docs is wrong — corrected to 14,603 for the RaceRoom pair).
 - **Launcher**: `$HOME/tmp/opencode/run_rr_full.sh`; outputs `$HOME/tmp/opencode/rr_full/<Game>/`; reports `$HOME/tmp/opencode/rr_full/*_report.txt`.
 - **Done-when**: per-game manifest with 0 errors or classified failures.
-- **Budget**: ~3.7 h at ~0.8 s/file; check reports only after each game completes.
+- **Result 2026-12-12**: 16,629/16,629 GMTs written, 0 errors (RaceRoomTheGame 4,226
+  all gtr2-layout; RaceRoomTheGame2 10,377 = 9,405 gtr2-layout + 972 racegmt-converted;
+  VolvoTheGame 2,026 all gtr2-layout). Manifest: `$HOME/tmp/opencode/rr_full/MEASUREMENT.md`.
 
 #### Task #9 — RF1 vehicle batch manifest + physics fidelity table (WS2) [OPEN]
 - **Objective**: persist the ad-hoc 12/12 RF1 top-level vehicle dir conversions as a resumable manifest (like `race07_whole_game.py` manifests), and document the physics key map.

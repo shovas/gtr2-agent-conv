@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - RaceRoom/Volvo full corpus run complete (task #8)
+
+Full run of `raceroom_to_gtr2.py` over all three games finished:
+**16,629/16,629 GMTs written, 0 errors** (RaceRoomTheGame 4,226 all gtr2-layout;
+RaceRoomTheGame2 10,377 = 9,405 gtr2-layout + 972 racegmt-converted; VolvoTheGame
+2,026 all gtr2-layout). Reports `$HOME/tmp/opencode/rr_full/*_report.txt`, summary
+`$HOME/tmp/opencode/rr_full/MEASUREMENT.md`; outputs under
+`$HOME/tmp/opencode/rr_full/<Game>/`. WS6, §2.2, queue row 8 and §12 task #8
+marked DONE.
+
 ## 2026-12-11 23:20:00 -0500 - F1 2000/01/02 full MAS corpus coverage measured (task #12)
 
 261/261 F1 MAS archives read OK with 0 failures (F12000 118, F12001 80, F12002 63).
