@@ -1,6 +1,13 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `carryover_to_gtr2.py` added (task #6 remainder): byte-preserving carryover of GTR2-layout
+  GMTs + media from GTR1/BMW/Volvo/GSC archives into a validated GTR2 MAS archive
+  (duplicates de-duplicated, archive re-read and byte-compared, optional `--reference`
+  same-name classification). Verified on BMW SAFETYCAR.bmw (6/6) and teammaps.bmw
+  (18 carried; 2 identical / 16 different vs GTR2). Tests: `tests/test_carryover_to_gtr2.py`.
+
+## 2026-12-12
 - `docs/full-conversion-plan.md` reconciled with verified state (was 2/37 checked):
   `[x]`/`[~]`/`[ ]` per item, runtime DoD items kept open; `docs/current-mission.md`
   remains authoritative.

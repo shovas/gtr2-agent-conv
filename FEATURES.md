@@ -113,6 +113,22 @@ python3 batch_convert.py --template template.gmt --out /tmp/gtr2_meshes --limit 
 
 To measure a single family (e.g. the GSC-family roots), add `--family gsc` (repeatable).
 
+## Carry over already-GTR2 assets into a validated archive
+
+**What it does**: Copies members that are already GTR2-compatible from source archives
+(GTR1/BMW/Volvo/GSC) into a new GTR2 MAS archive without re-encoding: GTR2-layout GMTs and
+media pass through byte-for-byte; old-layout GMTs are counted as needing conversion and
+skipped; duplicates are de-duplicated; the written archive is re-read and every member is
+byte-compared.
+
+**How to ask**:
+- "Carry SAFETYCAR.bmw over into a GTR2 archive and validate it."
+
+**Commands**:
+```bash
+python3 carryover_to_gtr2.py <source-archive-or-dir> <target.gtr> [--reference <gtr2-dir>] [--limit N] [--report report.json]
+```
+
 ## 1. Inspect MAS archives (`.gtr`, `.gtl`, `.mas`)
 
 **What it does**: Lists, extracts, creates, and modifies GMOTORMAS10 MAS archives used by GTR2/GT Legends.

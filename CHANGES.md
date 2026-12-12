@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - carryover_to_gtr2.py: byte-preserving archive carryover (task #6 remainder)
+
+New `carryover_to_gtr2.py` carries members that are already GTR2-compatible from source
+archives (GTR1/BMW/Volvo/GSC) into a validated GTR2 MAS archive without re-encoding:
+GTR2-layout GMTs and media pass through byte-for-byte; old-layout GMTs are counted and
+skipped; duplicates are de-duplicated; the written archive is re-read and every member
+byte-compared; `--reference` classifies same-name members against a GTR2 tree. Verified on
+BMW `SAFETYCAR.bmw` (6/6 carried and validated) and `teammaps.bmw` (18 carried: 2 identical
+/ 16 different vs GTR2 reference). Regression tests `tests/test_carryover_to_gtr2.py`
+(2, pass). Registered in `AGENTS.md` and `FEATURES.md`; WS8 and the backlog item updated.
+
 ## 2026-12-12 - Reconciled docs/full-conversion-plan.md with verified state
 
 The 2026-12-03 conversion plan had 2/37 boxes checked despite much completed work.

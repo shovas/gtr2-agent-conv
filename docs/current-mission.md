@@ -241,7 +241,13 @@ long-term; bounded investigation budgets per step).
   1. **Vehicle-side conversion**: BMW ships 2 `.car`-family teams with `.hdc/.eng/.tyr`;
      reuse `convert_car()` (WS2) to convert the BMW M3 car. Done-when: car tree converts
      with 0 failures.
-  2. **Generalize as `carryover_to_gtr2.py`** for GTR1/BMW/Volvo same-name assets (new idea).
+  2. **Generalize as `carryover_to_gtr2.py`**: DONE 2026-12-12 — byte-preserving carryover
+     tool for GTR1/BMW/Volvo/GSC source archives into validated GTR2 MAS archives
+     (GTR2-layout GMTs + media carried as-is; old-layout counted and skipped; duplicates
+     de-duplicated; written archive re-read and byte-compared; optional `--reference`
+     same-name classification). Verified on BMW SAFETYCAR.bmw (6/6 carried+validated) and
+     teammaps.bmw (18 carried: 2 identical / 16 different vs GTR2 reference); regression
+     tests `tests/test_carryover_to_gtr2.py`.
 
 ### WS9 — Superleague F2009 conversion (P2, active)
 - **Status**: Config parsers verified (6 locations, 19 `.veh`, 18 `.rcd`, 3 `.cam`, 6 `.scn`).
@@ -581,7 +587,8 @@ they disagree, this section is the execution plan.
 
 1. **Per-family sampling workflow** via the new `batch_convert.py --family <kind>` option (cheap bounded samples for every family without multi-hour full runs).
 2. **Parallelize `raceroom_to_gtr2.py`** with a `--jobs` mode using the parent-owned ProcessPoolExecutor design from `race07_whole_game.py`.
-3. **`carryover_to_gtr2.py`** for byte-preserving same-name assets (GTR1/BMW/Volvo).
+3. ~~**`carryover_to_gtr2.py`** for byte-preserving same-name assets (GTR1/BMW/Volvo).~~
+   **DONE 2026-12-12** (see WS8).
 4. **HAT stock height transfer** for same-layout tracks (needs new terrain data).
 5. **Extend per-run delta reporting** to other drivers.
 6. **Metamorphic HAT regressions** (seeded rotating perturbation of AIW heights/positions with validator invariants).
