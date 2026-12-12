@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Host Wine GTR2 launch: 0 page faults, needs a configured prefix
+
+Under host Wine 11.21 GTR2.exe produced **0 page faults** (vs the UMU-Proton storm), but
+DXVK cannot create a Vulkan instance in this env and the builtin-wined3d + software-GL
+run exits cleanly (EXIT=0) without a window: the fresh prefix is not configured for GTR2
+(no Config.ini/PLR/native DLLs). This confirms the fault is UMU-Proton-specific and
+frames the next step: configure a host-Wine prefix for GTR2. WS1 updated.
+
 ## 2026-12-12 - GDI-init failure isolated to the UMU-Proton runtime (notepad differential)
 
 Live PEB reads show `[PEB+0xF8]=0` in Wine processes. A GUI differential test with

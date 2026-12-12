@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Host Wine GTR2 launch: 0 page faults (vs UMU-Proton storm); DXVK Vulkan init fails in
+  this env; wined3d+software GL exits cleanly without a window (unconfigured fresh
+  prefix). Next: configure a host-Wine prefix for GTR2. Recorded in WS1.
+
+## 2026-12-12
 - GDI-init failure isolated to UMU-Proton: notepad.exe faults in gdi32 under UMU-Proton
   11.0-2e (147 faults without X, 16+ with Xvfb :79) but runs 30 s with 0 faults under host
   Wine 11.21. Live PEB: [PEB+0xF8]=0 (GdiSharedHandleTable). Recorded in WS1.

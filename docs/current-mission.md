@@ -710,8 +710,12 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      app (`notepad.exe`): **UMU-Proton 11.0-2e faults in gdi32** (147 faults with no X
      display; 16+ with Xvfb :79 running) while **host Wine 11.21 runs notepad for 30 s
      with 0 faults**. So GDI initialization fails specifically under the UMU-Proton
-     runtime on this host. Next: test another Proton build/runtime pairing (GE-Proton
-     needs a matching runtime) or use host Wine for menu/session experiments.
+     runtime on this host. Host Wine experiment (2026-12-12): GTR2.exe launched with
+     **0 page faults** but DXVK cannot create a Vulkan instance in this env, and with
+     builtin wined3d + software GL it exits cleanly (EXIT=0) without a window because the
+     fresh prefix is not configured for GTR2 (no Config.ini/PLR/native DLLs). Next:
+     configure a host-Wine prefix for GTR2 and retry, or fix a Proton build/runtime
+     pairing (GE-Proton needs a matching runtime).
      GE-Proton 11-15 could not initialize (kernel32 load failure) with the current
      runtime, so it was not a usable alternative. Host Wine 11.21 is clean for both the
      64-bit and the `syswow64` reg.exe (0 faults). A pure 32-bit test under UMU-Proton is
