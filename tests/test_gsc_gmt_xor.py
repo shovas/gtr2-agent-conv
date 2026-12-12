@@ -78,6 +78,14 @@ class GscGmtXorTest(unittest.TestCase):
                 break
             self.assertTrue(found, f"{root}/{name} not found")
 
+    def test_survey_corpora_cover_gsc_family(self):
+        """The survey follows the expanded GSC family (7 corpora)."""
+        import gsc_survey
+        for name in ("Automobilista", "StockCarExtreme", "GameStockCar",
+                     "CopaPetrobrasdeMarcas", "SimuladorTopRace2009",
+                     "SuperleagueFormula2009", "TC2000"):
+            self.assertIn(name, gsc_survey.CORPORA)
+
     def test_non_isi_member_returns_none_without_crashing(self):
         """Plain (unencrypted) old-layout members are a quality-gate miss, not an error."""
         root = CORPUS_ROOT / "LexusIsfTrackTime"

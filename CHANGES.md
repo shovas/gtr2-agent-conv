@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - gsc_survey follows the expanded GSC family
+
+`gsc_survey.CORPORA` now covers all seven GSC-family corpora (the four original titles
+plus Top Race 2009, Superleague F2009 and TC 2000), matching `batch_convert`'s `gsc`
+family; docstring updated and a membership regression test added.
+
 ## 2026-12-12 - F1 2002 MTS full run: 355/12,640 written
 
 Full `batch_convert --family mts` run on F12002: 12,640 scanned -> **355 written**

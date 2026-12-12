@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `gsc_survey.CORPORA` extended to all seven GSC-family corpora (adds Top Race 2009,
+  Superleague F2009, TC 2000); regression test added.
+
+## 2026-12-12
 - F1 2002 MTS full run: 12,640 scanned -> 355 written (12,285 no plausible geometry),
   EXIT=0; outputs in `$HOME/tmp/opencode/f12002_mts_full/`.
 

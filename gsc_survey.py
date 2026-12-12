@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Incremental, cached survey of ISI-encrypted GSC GMT members.
 
-The GSC corpora (`../Automobilista`, `../StockCarExtreme`, `../GameStockCar`,
-`../CopaPetrobrasdeMarcas`) hold ~150k GMT members inside huge MAS archives.
+The GSC-family corpora (`../Automobilista`, `../StockCarExtreme`, `../GameStockCar`,
+`../CopaPetrobrasdeMarcas`, `../SimuladorTopRace2009`, `../SuperleagueFormula2009`,
+`../TC2000`) hold ~150k+ GMT members inside huge MAS archives.
 Reading every member eagerly is prohibitively slow, so this tool:
 
 1. reads each archive's directory table only (``read_data=False``),
@@ -34,7 +35,8 @@ import mas_tool
 import gmt_semantic
 
 CORPORA = ("Automobilista", "StockCarExtreme", "GameStockCar",
-           "CopaPetrobrasdeMarcas")
+           "CopaPetrobrasdeMarcas", "SimuladorTopRace2009",
+           "SuperleagueFormula2009", "TC2000")
 DEFAULT_CACHE = ROOT / ".cache" / "gsc_gmt_index.json"
 
 
