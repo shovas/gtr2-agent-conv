@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Process-storm incident documented in new `docs/resource-limits.md`: a GTR2 crash storm
+  (null+0x36E) multiplied by Wine's auto-debugger reached ~1,500 tasks per launch. Mitigations:
+  process cap, nice/ionice, AeDebug Auto removal (partial). Tooling defaults reviewed
+  (run_tests nice 10 / ionice idle / physical-core jobs; converters --jobs 1, cap 4).
+
+## 2026-12-12
 - `no_gsc_geometry` classified: 916 sampled members across 764 archives, 12 failing ->
   no_submeshes 10, unknown_signature 2. Recorded in `docs/current-mission.md` WS5.
 

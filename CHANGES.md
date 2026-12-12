@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Resource limits documented after the winedbg process storm
+
+New `docs/resource-limits.md` records the 2026-12-12 incident (one GTR2 launch produced
+4,564 page faults and ~1,500 winedbg+conhost tasks; ~19,000 machine-wide across
+attempts), the mitigations (process cap, nice/ionice, AeDebug Auto removal with its
+caveat; environment nproc now 500/1000), a defaults review of every tool
+(`run_tests.py` nice 10 / ionice 3 / physical-core jobs; converters `--jobs 1` with a
+hard cap of 4; survey and vehicle tools single-threaded), and operating rules.
+`docs/gtr2-runtime-setup.md` launch recipe gained `ulimit -u 800` and
+`nice -n 5 ionice -c 2 -n 6`.
+
 ## 2026-12-12 - Blocker #3 bounded attempt 1: crash reproduced with the exact env
 
 Repointed `start_gtr2.sh` to the existing `gtr2_full_sandbox` and ran one bounded launch
