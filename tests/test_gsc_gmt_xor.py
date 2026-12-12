@@ -78,6 +78,18 @@ class GscGmtXorTest(unittest.TestCase):
                 break
             self.assertTrue(found, f"{root}/{name} not found")
 
+    def test_survey_summary_buckets_numeric_fields(self):
+        """Per-value face counts collapse into 0 / >0 buckets."""
+        import gsc_survey
+        cache = {'a': {'decodable': True, 'face_count': 1020},
+                 'b': {'decodable': False, 'face_count': 0},
+                 'c': {'decodable': True, 'face_count': 12}}
+        summary = gsc_survey.summarize(cache)
+        self.assertEqual(summary['face_count=0'], 1)
+        self.assertEqual(summary['face_count=>0'], 2)
+        self.assertEqual(summary['decodable=True'], 2)
+        self.assertNotIn('face_count=1020', summary)
+
     def test_survey_corpora_cover_gsc_family(self):
         """The survey follows the expanded GSC family (7 corpora)."""
         import gsc_survey

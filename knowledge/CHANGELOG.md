@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `gsc_survey.summarize()` buckets numeric mesh fields (face_count/faces/verts/subs) into
+  =0 / >0; classification fields stay exact. Regression test added.
+
+## 2026-12-12
 - `oldgmt` family extended: ISI-encrypted members (skip=4) and already-GTR2-layout
   passthrough. Lexus full run now 1,712/1,712 (was 1,614; the 98 were encrypted pits.mas
   assets).

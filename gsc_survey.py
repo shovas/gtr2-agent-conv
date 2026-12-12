@@ -146,11 +146,27 @@ def survey(corpora: tuple[str, ...] = CORPORA, budget: float = 0.0,
             "elapsed": round(time.time() - started, 1)}
 
 
+_BUCKETED = ("face_count", "faces", "verts", "subs")
+
+
 def summarize(cache: dict) -> dict:
+    """Aggregate cached classifications; numeric mesh fields are bucketed.
+
+    Per-value counts (face_count=1020, verts=126, ...) would list thousands of
+    keys, so ``_BUCKETED`` fields collapse to ``=0`` and ``>0`` buckets; other
+    fields (decodable, decrypt, sig, quality flags) keep their exact values.
+    """
     counts: dict[str, int] = {}
     for value in cache.values():
         for key, val in value.items():
-            counts[f"{key}={val}"] = counts.get(f"{key}={val}", 0) + 1
+            if key in _BUCKETED:
+                try:
+                    label = f"{key}={'0' if int(val) == 0 else '>0'}"
+                except (TypeError, ValueError):
+                    label = f"{key}={val}"
+            else:
+                label = f"{key}={val}"
+            counts[label] = counts.get(label, 0) + 1
     return dict(sorted(counts.items()))
 
 

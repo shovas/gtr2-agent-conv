@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - gsc_survey summary buckets numeric mesh fields
+
+`summarize()` collapsed per-value numeric fields (`face_count=1020`, `verts=126`, ...)
+into `=0` / `>0` buckets, keeping exact values for classification fields (`decodable`,
+`decrypt`, `sig`, quality flags). Regression test in `tests/test_gsc_gmt_xor.py`.
+
 ## 2026-12-12 - oldgmt family handles mixed corpora; Lexus 1,712/1,712
 
 The `oldgmt` family now also handles ISI-encrypted members (skip=4 decrypt before the
