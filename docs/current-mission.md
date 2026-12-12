@@ -250,6 +250,13 @@ long-term; bounded investigation budgets per step).
      16,629/16,629 written, 0 errors (manifest: `$HOME/tmp/opencode/rr_full/MEASUREMENT.md`).
   2. **Vehicle/track config mapping**: RaceRoom ships `.car/.gdb/.aiw/.cam/.aud/.lma/.fxm/.rcs`;
      determine which are GTR2-compatible as-is vs need adapters. Done-when: compatibility table.
+     **Compatibility table measured 2026-12-12** across RaceRoomTheGame (144 configs),
+     RaceRoomTheGame2 (262) and VolvoTheGame (126): every sampled file of `.aiw`, `.aud`,
+     `.cam`, `.car`, `.eng`, `.fxm`, `.gdb`, `.lma`, `.rcs`, `.trk` parses with existing
+     tools (0 failures) — `.aiw/.cam/.car/.gdb/.aud/.eng/.rcs/.trk` via
+     `simbin_text_tool`, `.fxm/.lma` via `fxm_tool.read_header`. `.hdc/.svm/.ini/.tyr/.scn`
+     are handled by the vehicle/text pipeline (`.hdc` via `convert_car`, `.svm` via the
+     TC2000 validator, `.ini/.tyr` text, `.scn` by the text tools).
   3. **HAT generation for converted tracks** where a GTR2 reference layout exists.
 
 ### WS7 — Top Race 2009 conversion (P2, active)

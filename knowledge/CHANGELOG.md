@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- RaceRoom config compatibility (WS6): 532 config files across the three games; all
+  .aiw/.aud/.cam/.car/.eng/.fxm/.gdb/.lma/.rcs/.trk parse with existing tools (0 failures).
+  Recorded in `docs/current-mission.md` WS6.
+
+## 2026-12-12
 - GSC sample outputs validated at scale (WS5): 500/500 parse, 775 meshes/775 materials,
   0 material-validation problems. Recorded in `docs/current-mission.md` WS5.
 

@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - RaceRoom config-mapping compatibility table (WS6)
+
+Measured across RaceRoomTheGame (144 configs), RaceRoomTheGame2 (262) and VolvoTheGame
+(126): `.aiw`, `.aud`, `.cam`, `.car`, `.eng`, `.fxm`, `.gdb`, `.lma`, `.rcs`, `.trk` all
+parse with existing tools (0 failures) — text configs via `simbin_text_tool`, animations
+via `fxm_tool.read_header`. WS6 updated.
+
 ## 2026-12-12 - GSC sample outputs validated at scale (WS5)
 
 500 converted GSC sample GMTs: 500/500 parse with `gmt_format`, 775 meshes / 775
