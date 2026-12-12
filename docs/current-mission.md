@@ -373,9 +373,11 @@ long-term; bounded investigation budgets per step).
 - **Next steps**:
   1. ~~Full corpus coverage measurement on all 261 MAS archives~~ **DONE 2026-12-11**.
   2. MTS 4.10 conversion: 355/12,632 F12002 meshes convert to GTR2 GMT (745 have triangles);
-     F1 Challenge measured 2026-12-12: 14,834 `.mts` members (13,769 v4.10 + 1,065
-     nested-MAS), 13,766 geometry-decoded, 955 with triangles, **470 converted**.
-     Do NOT attempt 4.20 geometry (hard blocker, §4).
+     **full F12002 MTS run DONE (2026-12-12): 12,640 scanned -> 355 written,
+     12,285 `mts_no_plausible_geometry`, EXIT=0** (outputs under
+     `$HOME/tmp/opencode/f12002_mts_full/`). F1 Challenge measured 2026-12-12: 14,834
+     `.mts` members (13,769 v4.10 + 1,065 nested-MAS), 13,766 geometry-decoded, 955 with
+     triangles, **470 converted**. Do NOT attempt 4.20 geometry (hard blocker, §4).
   3. Vehicle/texture conversion where feasible. Vehicle-side (2026-12-12): `convert_car()` on
      the three F1 Vehicles trees converted F12000 50/50, F12001 29/29, F12002 115 archive
      members / 129 textures, 0 failed meshes (manifest

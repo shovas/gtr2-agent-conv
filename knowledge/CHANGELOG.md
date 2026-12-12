@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- F1 2002 MTS full run: 12,640 scanned -> 355 written (12,285 no plausible geometry),
+  EXIT=0; outputs in `$HOME/tmp/opencode/f12002_mts_full/`.
+
+## 2026-12-12
 - RaceRoom full-run outputs independently validated: 16,629/16,629 re-parse,
   28,755 meshes / 28,756 materials, 0 hard material problems (advisory notes only).
 
