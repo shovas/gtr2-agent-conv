@@ -10,6 +10,11 @@ reveals one of two payloads:
 * ``RaceGMT\\0`` magic — the older SimBin mesh variant. These are converted
   with ``race_gmt.to_gtr2_gmt`` against a real GTR2 template.
 
+The converter is source-agnostic: it auto-detects the JCA key and accepts any
+source directory, so VolvoTheGame's 2,026 loose JCA GMTs (same `volvo` key,
+GTR2-layout magic) convert with the same code, e.g.
+`python3 raceroom_to_gtr2.py --check ../isimotor/VolvoTheGame`.
+
 This is structural/offline conversion, not in-game acceptance. Game data is
 never copied into the repository; outputs go to an explicit directory outside
 the repo (TMPDIR).

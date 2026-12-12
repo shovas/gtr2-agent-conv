@@ -36,6 +36,28 @@ class RaceRoomConversionTest(unittest.TestCase):
                 converted += 1
             self.assertEqual(converted, len(sample), name)
 
+    def test_volvo_gmts_reuse_same_converter(self):
+        """VolvoTheGame JCA GMTs also decrypt with volvo to GTR2 layout.
+
+        The converter is source-agnostic (any directory + auto-detected key),
+        so Volvo's 2,026 loose GMTs need no code change; this test pins that.
+        """
+        template = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+                    / "M-FPDriver2.gmt").read_bytes()
+        root = CORPUS_ROOT / "VolvoTheGame"
+        paths = sorted(root.rglob("*.gmt")) if root.is_dir() else []
+        self.assertGreater(len(paths), 1000)
+        step = max(1, len(paths) // 30)
+        sample = paths[::step][:30]
+        converted = 0
+        for path in sample:
+            dec = decrypt_gmt(path.read_bytes())
+            self.assertIsNotNone(dec, path)
+            out, action = convert_bytes(dec, template)
+            self.assertIsNotNone(out, f"{path}: {action}")
+            converted += 1
+        self.assertEqual(converted, len(sample))
+
     def test_racegmt_variant_converts(self):
         """RaceGMT\\0 payloads convert to parseable GTR2 GMTs."""
         import race_gmt

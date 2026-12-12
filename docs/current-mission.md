@@ -167,16 +167,18 @@ long-term; bounded investigation budgets per step).
      material preservation, with classified reasons. Done-when: numeric report.
 
 ### WS6 — RaceRoom conversion (P1, active)
-- **Status**: `raceroom_to_gtr2.py` implemented; 60/60 sampled GMTs convert; 2 regression tests.
+- **Status**: `raceroom_to_gtr2.py` implemented; 60/60 sampled RaceRoom GMTs convert;
+  3 regression tests. Task #5 (2026-12-11): the converter is already source-agnostic
+  (auto-detected key + arbitrary source dir), so VolvoTheGame's 2,026 JCA GMTs
+  convert with **no functional change** — 30/30 sampled convert (all `gtr2-layout`).
+  `python3 raceroom_to_gtr2.py --check ../isimotor/VolvoTheGame` works as-is.
 - **Next steps**:
-  1. **Full corpus run**: `raceroom_to_gtr2.py --jobs 4` on both games (14,525 GMTs) into
-     `$HOME/tmp/opencode/rr_full/`. Done-when: manifest with 0 errors or classified failures.
-  2. **Volvo reuse (new idea)**: Volvo GMTs also decrypt with `volvo` key to GTR2 layout
-     (`tests/test_volvo.py`). Add `--key`/source-path generalization so the same converter
-     covers VolvoTheGame's 2,026 loose GMTs. Done-when: 20/20 Volvo sampled convert.
-  3. **Vehicle/track config mapping**: RaceRoom ships `.car/.gdb/.aiw/.cam/.aud/.lma/.fxm/.rcs`;
+  1. **Full corpus run**: `raceroom_to_gtr2.py` on both RaceRoom games (14,525 GMTs) and
+     VolvoTheGame (2,026 GMTs) into `$HOME/tmp/opencode/rr_full/`. Done-when: manifest with
+     0 errors or classified failures.
+  2. **Vehicle/track config mapping**: RaceRoom ships `.car/.gdb/.aiw/.cam/.aud/.lma/.fxm/.rcs`;
      determine which are GTR2-compatible as-is vs need adapters. Done-when: compatibility table.
-  4. **HAT generation for converted tracks** where a GTR2 reference layout exists.
+  3. **HAT generation for converted tracks** where a GTR2 reference layout exists.
 
 ### WS7 — Top Race 2009 conversion (P2, active)
 - **Status**: 118/118 GMTs decodable; 26 `.mas`, 41 `.veh`, 40 `.rcd`, 27 `.cam` inventoried.
