@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - F1 2000 VRL full corpus run: 25,392/25,392 written (WS11)
+
+Full `batch_convert --family vrl` run over F12000: **25,392 scanned -> 25,392 written**,
+all `ok`, `EXIT=0` (25,368 files on disk; 24 output-name collisions overwrite because
+output names are `archive_stem_member_stem.gmt`). Report:
+`$HOME/tmp/opencode/f12000_vrl_full/report.txt`. WS11 updated.
+
 ## 2026-12-12 - New oldgmt batch family for plain old-layout GMT members (WS14)
 
 `batch_convert.py` gained an `oldgmt` family that converts plain (unencrypted) old-layout

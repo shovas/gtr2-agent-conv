@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- F1 2000 VRL full corpus run (WS11): 25,392 scanned -> 25,392 written, all ok, EXIT=0
+  (25,368 files on disk; 24 output-name collisions overwrite). Report in
+  `$HOME/tmp/opencode/f12000_vrl_full/`.
+
+## 2026-12-12
 - `oldgmt` batch family (WS14): converts plain old-layout ISI GMT members via
   `old_to_new_semantic`; rooted at Lexus IS F Track Time. Bounded sample 100/100 written.
   Regression test added; recorded in `docs/current-mission.md` WS14.

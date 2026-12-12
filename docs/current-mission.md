@@ -328,8 +328,11 @@ long-term; bounded investigation budgets per step).
      coordinate arrays at table[10]/[11]; nonzero 60-byte prefix allowed; accepted only
      when every invariant holds, indices are in range and coords are finite). The journal
      sample went from 0/100 to **100/100 written** (`batch_convert --family vrl` on
-     F12000); regression tests added in `tests/test_simbin_text_tool.py`. Full 25,392-entry
-     corpus run remains open.
+     F12000); regression tests added in `tests/test_simbin_text_tool.py`.
+     **Full corpus run DONE (2026-12-12)**: 25,392 scanned -> **25,392 written**, all
+     `ok`, `EXIT=0` (25,368 files on disk; 24 output-name collisions overwrite, since
+     names are `archive_stem_member_stem.gmt`). Report:
+     `$HOME/tmp/opencode/f12000_vrl_full/report.txt`.
 
 ### WS12 — NASCAR SimRacing (P2, active)
 - **Status**: MTS 4.10/4.20 readers; 1,506 MP3 pairs decoded. Full corpus coverage
