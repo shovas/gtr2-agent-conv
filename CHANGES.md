@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GSC source-aided texture resolution measured (WS5)
+
+Indexed 764 source MAS directory tables (55,032 member names). The 500 converted GSC
+sample outputs reference 86 distinct texture names: **85 resolve in source, 1 does not**
+(`DUFRY.DDS`; related `AO_DUFRY.DDS`/`DUFRYTENT.GMT` exist, so it is a missing source
+asset). WS5 updated.
+
 ## 2026-12-12 - F12001 nested-MAS structure quantified (WS11)
 
 A 50-payload sample of F12001 `.mts` members read 50/50 as nested MAS type-2 archives with

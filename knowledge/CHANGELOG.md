@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GSC source-aided texture resolution (WS5): 764 archives / 55,032 names indexed; 86
+  distinct referenced textures in the 500 sample outputs, 85 resolved, 1 missing
+  (DUFRY.DDS). Recorded in `docs/current-mission.md` WS5.
+
+## 2026-12-12
 - F12001 `.mts` nested-MAS structure quantified (WS11): 50/50 payloads read as nested MAS
   type-2, 169 inner entries (143 extension-less, 25 .bmp).
 

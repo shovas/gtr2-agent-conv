@@ -226,7 +226,10 @@ long-term; bounded investigation budgets per step).
      Bounded evidence (2026-12-12) on the 500 converted GSC sample outputs: 500/500 parse
      with `gmt_format`, 775 meshes / 775 materials, **0 material-validation problems**
      (`validate_materials.check_gmt`). Remaining: source-aided unresolved texture-ref
-     matching (needs the source archive index).
+     matching (needs the source archive index) — DONE 2026-12-12: scanned 764 source MAS
+     directory tables (9.5 s, 55,032 member names); the 500 outputs reference 86 distinct
+     texture names -> **85 resolved in source, 1 unresolved** (`DUFRY.DDS`; related
+     `AO_DUFRY.DDS` and `DUFRYTENT.GMT` exist, so it is a missing source asset).
      Material-prefix notes reviewed (2026-12-12): the stock GTR2 material-name index
      (78 track archives, 13,526 GMTs, 4,080 distinct names) contains `PITDIRTY1`,
      `PITDIRTY2` and `TARMAC` (now exempt from the heuristic in `validate_materials`)
