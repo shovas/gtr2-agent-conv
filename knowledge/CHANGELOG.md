@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Superleague F2009 full corpus coverage (WS9): 3,773 scanned -> 3,734 written; 39 skips
+  of one class (terrain materials lacking SimBin prefix: GRASS/DIRT/ROAD suggestions).
+  Report in `$HOME/tmp/opencode/gsc_family_full/`.
+
+## 2026-12-12
 - GTL parity classification (WS3): AIW deltas vs stock GTR2 are source-side (GTL source =
   converted: grid 61, pitpos 18, garpos 54; stock 141/19/57). GDB keys missing from
   converted output are mostly optional in stock (Practice1Day/Start 34/34, PitOrder/

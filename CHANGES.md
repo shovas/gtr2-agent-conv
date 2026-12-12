@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Superleague F2009 full corpus coverage complete (WS9)
+
+3,773 scanned -> **3,734 written**; the 39 skips are one class: terrain material names
+lacking a SimBin prefix (GRASS/DIRT/ROAD suggestions, e.g. RGED_TRACK2GRASSNS 13,
+RDCP_RUMCAP2GRASS 9, RGED_OVAL2GRASS 6). Report:
+`$HOME/tmp/opencode/gsc_family_full/SuperleagueFormula2009_report.txt`. WS9 updated.
+
 ## 2026-12-12 - GTL parity classification: AIW deltas are source-side; GDB key gaps classified (WS3)
 
 GTL source AIW equals the converted AIW exactly (grid 61, pitpos 18, garpos 54) while stock

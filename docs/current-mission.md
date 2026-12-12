@@ -290,9 +290,15 @@ long-term; bounded investigation budgets per step).
   (old-layout after decryption, verified `is_old=True`); 100/100 batch sample converted
   through the GSC family (`reason[ok]=100`); `SuperleagueFormula2009` added as a `gsc`
   family root (regression test).
-- **Next steps**: full corpus coverage (3,773 GMTs); vehicle/track conversion.
+- **Full corpus coverage DONE (2026-12-12)**: 3,773 scanned -> **3,734 written**;
+  39 skips all of one class (terrain material names lacking a SimBin prefix:
+  GRASS/DIRT/ROAD suggestions, e.g. RGED_TRACK2GRASSNS 13, RDCP_RUMCAP2GRASS 9,
+  RGED_OVAL2GRASS 6). Report:
+  `$HOME/tmp/opencode/gsc_family_full/SuperleagueFormula2009_report.txt`.
   Vehicle-side (2026-12-12): `convert_car()` on `GameData/Vehicles` converted 91 archive
-  members, 91 textures, 0 failed meshes. Done-when: numeric coverage report.
+  members, 91 textures, 0 failed meshes.
+- **Next steps**: review the terrain-material prefix notes (naming gap, not a converter
+  bug); track/vehicle runtime conversion.
 
 ### WS10 — TC 2000 conversion (P2, active)
 - **Status**: RCD/talent parser implemented; 34 `.mas`, 36 `.veh`, 35 `.rcd`, 14 `.hdv`, 12 `.svm`.
