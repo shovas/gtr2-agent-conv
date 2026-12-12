@@ -356,7 +356,10 @@ long-term; bounded investigation budgets per step).
 - **Next steps**:
   1. **Vehicle-side conversion**: BMW ships 2 `.car`-family teams with `.hdc/.eng/.tyr`;
      reuse `convert_car()` (WS2) to convert the BMW M3 car. Done-when: car tree converts
-     with 0 failures.
+     with 0 failures. **DONE 2026-12-12**: `convert_car()` on `Teams/BMW/BMW M3`
+     (109 files) -> 16 car stubs, 35 archive members, 33 textures, 0 failed meshes,
+     0 unresolved refs, no physics warnings (manifest
+     `$HOME/tmp/opencode/veh_family_batch/manifest.json`).
   2. **Generalize as `carryover_to_gtr2.py`**: DONE 2026-12-12 — byte-preserving carryover
      tool for GTR1/BMW/Volvo/GSC source archives into validated GTR2 MAS archives
      (GTR2-layout GMTs + media carried as-is; old-layout counted and skipped; duplicates

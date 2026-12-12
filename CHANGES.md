@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - BMW M3 vehicle-side conversion complete (WS8)
+
+`convert_car()` on `BMWM3Challenge/GameData/Teams/BMW/BMW M3` (109 source files):
+16 car stubs, 35 archive members, 33 textures, 0 failed meshes, 0 unresolved refs, no
+physics warnings. WS8 next step 1 marked DONE.
+
 ## 2026-12-12 - X is reachable inside the runtime container; winex11 still never opened
 
 Verified that notepad's DISPLAY=:79 is set and `/tmp/.X11-unix/X79` is visible through the
