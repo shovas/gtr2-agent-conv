@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- null+0x36E decoded: 64-bit gdi32 GetStockObject at RVA 0x2661E reads
+  PEB->GdiSharedHandleTable (PEB+0xF8) and dereferences +0xE; the table is null, so GDI
+  handle lookups fault. Root-cause class: GDI/win32u init incomplete under the UMU-Proton
+  runtime. Corrects the earlier 32-bit GetTextExtentExPointW reading. Recorded in WS1.
+
+## 2026-12-12
 - Runtime probes: host Wine 11.21 clean for 64-bit and syswow64 reg.exe (0 faults);
   Proton ignores WINEARCH=win32, so the wow64 hypothesis for the bogus PEB is untested.
   Recorded in `docs/current-mission.md` WS1.

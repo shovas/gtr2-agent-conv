@@ -698,12 +698,16 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      GE-Proton 11-15: inconclusive (kernel32 load failure).
    - **Conclusion:** the `null+0x36E` fault is **runtime-level** (UMU-Proton 11.0-2e
      environment), not prefix corruption; host Wine is clean.
-   - **Module identified (2026-12-12, `WINEDEBUG=+module`):** the fault address
-     `0x6FFFFDD0661E` maps inside **`gdi32.dll`** (0x6ffffdce0000-0x6ffffdf97000), at
-     RVA `0x2661B` in `GetTextExtentExPointW`: `mov 0x30(%eax),%eax; mov 0x18(%eax),%eax`
-     with `fs:0x18` = TEB. The PEB pointer at `[TEB+0x30]` is `0x356`, so the read at
-     `0x356+0x18 = 0x36E` faults. I.e. a **bogus PEB pointer in 32-bit threads under
-     this UMU-Proton build** (wow64cpu.dll is loaded), hit on every text-extent call.
+   - **Module identified and instruction decoded (2026-12-12, `WINEDEBUG=+module` +
+     objdump):** the fault address `0x6FFFFDD0661E` maps inside the **64-bit
+     `gdi32.dll`** (0x6ffffdce0000-0x6ffffdf97000), at RVA `0x2661E` in
+     `GetStockObject`: `mov %gs:0x30,%rax` (TEB64) -> `mov 0x60(%rax),%rax` (PEB) ->
+     `mov 0xf8(%rax),%rdx` (PEB->GdiSharedHandleTable) -> `cmpb $0x0,0xe(%rdx)`.
+     The fault at `0x36E` means the GDI shared handle table entry is `0x360`, i.e.
+     **`GdiSharedHandleTable` is null/uninitialized** in the faulting process, so every
+     GDI handle lookup faults. Root-cause class: GDI/win32u initialization does not
+     complete under this runtime (next: check the X connection inside the probe
+     environment and the PEB values live before the process exits).
      GE-Proton 11-15 could not initialize (kernel32 load failure) with the current
      runtime, so it was not a usable alternative. Host Wine 11.21 is clean for both the
      64-bit and the `syswow64` reg.exe (0 faults). A pure 32-bit test under UMU-Proton is

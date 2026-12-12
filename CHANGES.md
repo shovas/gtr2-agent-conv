@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - null+0x36E decoded to a null GdiSharedHandleTable in gdi32 GetStockObject
+
+Disassembly of the 64-bit `gdi32.dll` (fault RVA `0x2661E`) shows `GetStockObject` reading
+TEB64 -> PEB -> `[PEB+0xF8]` (GdiSharedHandleTable) and dereferencing `+0xE`; the fault at
+`0x36E` means the GDI shared handle table is null/uninitialized in the faulting process.
+Root-cause class: GDI/win32u initialization does not complete under the UMU-Proton
+runtime. WS1 updated (supersedes the earlier 32-bit/`GetTextExtentExPointW` reading).
+
 ## 2026-12-12 - Runtime probes: host Wine clean for 32-bit too; wow64 hypothesis untested
 
 Host Wine 11.21 runs both the 64-bit and `syswow64` reg.exe with 0 faults, while UMU-Proton
