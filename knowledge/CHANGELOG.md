@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- c0000022 hypotheses ruled out: wineserver/Wine processes share one user namespace;
+  /dev/shm is a writable 16 GB tmpfs inside the container. Cause unidentified (WS1).
+
+## 2026-12-12
 - BMW M3 vehicle-side (WS8): 109 files -> 16 car stubs, 35 archive members, 33 textures,
   0 failed meshes, 0 unresolved refs, no physics warnings.
 

@@ -770,7 +770,10 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      reachable inside the container (notepad's DISPLAY=:79 is set and `/tmp/.X11-unix/X79`
      is visible via the process root), yet `winex11` is never even opened (0 mentions in
      a `+module` log) -> win32u fails before driver load, consistent with the
-     `c0000022` section/device-creation failures. Launching GE's wine outside the container cannot locate its own
+     `c0000022` section/device-creation failures. Container hypotheses RULED OUT
+     2026-12-12: a stale wineserver in a different user namespace (all Wine processes
+     and the wineserver share one userns), and `/dev/shm` restrictions (16 GB tmpfs,
+     writable from inside). The c0000022 cause remains unidentified. Launching GE's wine outside the container cannot locate its own
      DLLs (wine derives the DLL dir from the loader path), so a faithful test needs the
      pressure-vessel path. Both runtime options are now documented blockers: UMU-Proton
      (GDI-init fault storm) and GE-Proton (earliest-loader failure under umu). Next: a

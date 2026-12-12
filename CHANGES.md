@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - c0000022 hypotheses ruled out: userns mismatch and /dev/shm
+
+Checked two candidate causes of the container's `c0000022` device/section creation
+failures: Wine processes and wineserver share the same user namespace (no mismatch), and
+`/dev/shm` is a writable 16 GB tmpfs from inside. Neither explains it; the cause remains
+unidentified (documented in WS1).
+
 ## 2026-12-12 - BMW M3 vehicle-side conversion complete (WS8)
 
 `convert_car()` on `BMWM3Challenge/GameData/Teams/BMW/BMW M3` (109 source files):
