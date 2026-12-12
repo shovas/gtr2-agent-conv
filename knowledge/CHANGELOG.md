@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- negative-results-index §6 extended with the 2026-12-12 runtime rejections (prefix
+  corruption, X access, userns mismatch, /dev/shm, GE-Proton and host Wine as workaround
+  runtimes), each with its discriminating measurement.
+
+## 2026-12-12
 - Regression test for the encrypted oldgmt path (ISI skip=4 encrypted member converts).
 
 ## 2026-12-12

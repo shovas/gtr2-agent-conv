@@ -116,6 +116,12 @@ validity nor byte preservation.
 | VRAM gate config sweep, native d3dx9_41, zink/lavapipe, null-deref patch | Client startup solved instead by `VIDEOMODE=0`; earlier attempts did not reach a session | Never as a startup fix — root cause is known |
 | XTEST clicks/keys, Win32 `WM_LBUTTONDOWN`, DirectInput polling, vtable breakpoints, `+auto`, `+connect`, `RUNBENCHMARKS`, PLR edits | No session entry; screenshot changes are hover/animation, not navigation | A readable UI or native Windows run |
 | Dedicated server for geometry acceptance | Never opens track `.gtr` archives, even for stock tracks | Not applicable — harness property |
+| UMU-Proton GDI fault explained by prefix corruption (2026-12-12) | Current, alternate (`gtr2_gpu_probe/pfx`) and fresh prefixes all fault 144x at `null+0x36E` | A prefix-level fix that removes the faults |
+| UMU-Proton GDI fault explained by missing X access (2026-12-12) | `DISPLAY=:79` is set and `/tmp/.X11-unix/X79` is visible inside the container; `winex11` is still never opened (0 mentions in `+module`) | Evidence that the driver is attempted and fails |
+| UMU-Proton GDI fault explained by wineserver user-namespace mismatch (2026-12-12) | All Wine processes and the wineserver share one user namespace | New namespace-level evidence |
+| UMU-Proton GDI fault explained by `/dev/shm` restrictions (2026-12-12) | `/dev/shm` is a writable 16 GB tmpfs inside the container | New mount evidence |
+| GE-Proton 11-15 as the workaround runtime (2026-12-12) | 32-bit loader resolves host `/lib64/libc.so.6` (exit 53, kernel32 c0000135); `ntdll.so` itself resolves against steamrt4; lib-path injection did not change it | A manual pressure-vessel invocation or a newer runtime |
+| Host Wine 11.21 as the workaround runtime (2026-12-12) | 0 page faults, but built without Vulkan (`vulkan_init_once Wine was built without Vulkan support`) and wined3d+llvmpipe exits before a trace is written | A Vulkan-enabled host Wine build |
 
 ## External Linux rig notes are not GTR2.exe RE (2026-11-28)
 
