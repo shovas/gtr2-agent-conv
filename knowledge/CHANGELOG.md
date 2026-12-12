@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Pit-spot warning static analysis (GTR2.exe via objdump): both driver.cpp sites log when
+  the assignment returns 0 and [0x944608] != 5; spot stored at driver+0x4f90; assignment
+  (0x403620) is a nearest-position query over a pit-spot tree -> runtime lookup miss, not
+  a config failure. Recorded in `docs/current-mission.md` WS1.
+
+## 2026-12-12
 - `gsc_survey.summarize()` buckets numeric mesh fields (face_count/faces/verts/subs) into
   =0 / >0; classification fields stay exact. Regression test added.
 

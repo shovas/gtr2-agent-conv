@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Pit-spot warning statically classified in GTR2.exe
+
+objdump analysis of `GTR2.exe`: both "No pit-spot assigned" sites (driver.cpp:898 @
+`0x42a1ea`, :6082 @ `0x4236b1`) log only when the assignment returns 0 and global
+`[0x944608] != 5`; the spot is stored at `driver+0x4f90`. The assignment (`0x403620`) is a
+nearest-position spatial query over a pit-spot tree. The warning is therefore a runtime
+lookup miss, not a config-parse failure; the final discriminator still needs a debugger
+breakpoint (blocked by Blocker #3). WS1 updated.
+
 ## 2026-12-12 - gsc_survey summary buckets numeric mesh fields
 
 `summarize()` collapsed per-value numeric fields (`face_count=1020`, `verts=126`, ...)

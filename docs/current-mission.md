@@ -152,10 +152,14 @@ long-term; bounded investigation budgets per step).
      (Brno idx 1285-1303/1304; Donington 949-964/965); GDB PitOrder/sharing counts are
      comparable to stock (Brno 8 entries / sum 13 vs Donington 7-13 entries / sums 14-26,
      so strict equality is not a GTR2 convention); the car-side placeholder PitGroup is
-     already cleared by `_fix_car_keys`. Remaining discriminator is the runtime assignment
-     at the load-time driver Restart path (GTR2.exe `0x42a218`, assign fn `0x4236b2`,
-     warning string VA `0x66dcd4`) — requires a debugger breakpoint, which is blocked by
-     Blocker #3 (runtime instability). NOT yet resolved; do not claim a source.
+     already cleared by `_fix_car_keys`. Static analysis of GTR2.exe (objdump, 2026-12-12):
+     both warning sites (`driver.cpp` lines 898 @ `0x42a1ea` and 6082 @ `0x4236b1`) log only
+     when the assignment call returns **0** and global `[0x944608] != 5`; the assigned spot
+     is stored at `driver+0x4f90`. The assignment function (`0x403620`) is a nearest-position
+     spatial query over a pit-spot tree (position at object `+0x98/+0x9c/+0xa0`, children at
+     `+0x110/+0x118/+0x130`). So the warning is a runtime spatial lookup returning 0, not a
+     config-parse failure. Remaining discriminator requires a debugger breakpoint (inspect
+     the tree and the queried position), blocked by Blocker #3. NOT fully resolved.
 - **Guard**: all runtime experiments must use `docs/gtr2-runtime-setup.md` UMU-Proton path.
 
 ### WS2 — rFactor 1 whole-game vehicle conversion (P1, active)
