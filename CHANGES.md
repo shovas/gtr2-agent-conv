@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Per-PID fault attribution: unique-thread fault loop inside the runtime
+
+Guarded launch with the debugger temporarily restored: 110/112 winedbg processes parented
+to `pv-adverb`; every fault was on a unique thread (~135 faults in 35 s); `+process`
+logging gave no process-creation lines. The faults come from a thread-spawn loop inside
+the container, not from one identifiable process. Debugger restored to the `/bin/true`
+no-op. WS1 updated.
+
 ## 2026-12-12 - GE lib-path injection ineffective; fault storm may be a 64-bit service crash-loop
 
 Injecting `LD_LIBRARY_PATH=/usr/lib/i386-linux-gnu` for GE-Proton did not change the

@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Per-PID fault attribution: 110/112 winedbg parented to pv-adverb; each fault on a unique
+  thread (~135 in 35 s); no process-creation lines -> thread-spawn loop inside the runtime
+  container. Recorded in WS1.
+
+## 2026-12-12
 - GE lib-path injection ineffective (still kernel32 c0000135). Reinterpretation: the
   decoded fault was 64-bit gdi32 in prefix services, so the null+0x36E storm may be a
   64-bit service crash-loop separate from the 32-bit GTR2 process. Recorded in WS1.
