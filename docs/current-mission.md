@@ -102,7 +102,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
   F12000 and F1CS2000 are now `vrl` family roots in `batch_convert.py` (regression test).
 - **NASCAR SimRacing**: MTS 4.10/4.20 readers; 1,506 `.hdr`/`.dat` MP3 pairs decoded.
 - **SCGT**: 61 type-2 `.mas`; VRL→GTR2 converter verified (13,292/13,293 batch members).
-- **GTR1 (GTR1Vanilla)**: 430 `.gtr` archives; batch 34,816/36,128 members. Probe
+- **GTR1 (GTR1Vanilla)**: 430 `.gtr` archives; batch 34,816/36,128 members. Vehicle-side
+  (2026-12-12): `convert_car()` on `GameData/Teams` (1,837 files, 232 `.car`/`.veh`) ->
+  232 car stubs, 960 archive members, 960 textures, 0 failed meshes. Probe
   (2026-12-12, 3 GMTs per archive): 367 probed, 355 convertible (173 via the
   object-mesh path); the 12 failures are descriptor-bearing meshes whose index lists
   yield no valid triangles (IGA_Barcelona/IGA_ENNA/IGA_OSCHERSLEBEN track meshes,
