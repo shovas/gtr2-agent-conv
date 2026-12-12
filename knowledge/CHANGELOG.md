@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Lexus carryover review (WS14): carryover_to_gtr2.py carried 1,573 members
+  (validated), counted 1,590 old-layout GMTs for conversion, 377 duplicates, 0
+  mismatches. Recorded in `docs/current-mission.md` WS14.
+
+## 2026-12-12
 - SCGT full VRL corpus run (WS13): 13,292 written + 1 no_vrl_geometry (EXIT=0). The
   invalid member is Mas/VEGA.MAS/FNCE02.VRL, failing 'vertex map out of bounds'.
   Recorded in `docs/current-mission.md` WS13.

@@ -377,8 +377,11 @@ long-term; bounded investigation budgets per step).
   conversion needed). The `oldgmt` family was added this session (plain old-layout ISI
   GMT members -> `old_to_new_semantic`). Vehicle-side (2026-12-12): 11 archive members,
   11 textures, 0 failed meshes.
-- **Next steps**: review the 98 already-new-layout members (carryover candidates);
-  runtime validation where the UMU-Proton harness is available.
+- **Carryover review DONE (2026-12-12)**: `carryover_to_gtr2.py` on the Lexus corpus
+  carried **1,573 members validated** (already-GTR2 media + new-layout GMTs),
+  counted 1,590 old-layout GMTs as needing conversion, 377 duplicates, 0 invalid,
+  0 byte mismatches. Complementary to the oldgmt run (1,614 converted).
+- **Next steps**: runtime validation where the UMU-Proton harness is available.
 
 ---
 

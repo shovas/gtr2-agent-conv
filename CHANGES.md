@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Lexus carryover review (WS14)
+
+`carryover_to_gtr2.py` on the Lexus corpus: 1,573 members carried and byte-validated
+(already-GTR2 media + new-layout GMTs), 1,590 old-layout GMTs counted as needing
+conversion, 377 duplicates, 0 invalid, 0 mismatches. Complementary to the oldgmt run
+(1,614 converted). WS14 updated.
+
 ## 2026-12-12 - SCGT full VRL corpus run: 13,292/13,293, single invalid member classified (WS13)
 
 Full `batch_convert --family vrl` run over SportsCarGtUsa: 13,292 written +
