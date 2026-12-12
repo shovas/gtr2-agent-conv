@@ -33,7 +33,10 @@ Legend: `[x]` done, `[~]` partial (verified slice done, remainder open), `[ ]` o
 - [~] Inventory RF1 variants/mod layouts (Locations/Vehicles/Teams, encryption, custom shaders); produce compatibility matrix. `docs/sim-inventory.md` has dry-run observations; vehicle inventory complete (272 `.veh`, 23 `.hdv`, 18 `.pm`, 47 `.gen`, 42 `.scn`).
 - [x] Tracks/locations: `rf1_whole_game.py` converted 16/16 locations with 0 invalid/errors; SCN->TRK, AIW/GDB/TDF normalization, sky/weather/fog/light mapping, HAT/vis handling implemented; unresolved-ref handling evidence-backed; tree/material/AIW validators run. Runtime load on capable host remains under WS1.
 - [~] Vehicles: GEN/VEH/HDV/TBC/PM/INI/CAS/skins handled by the shared `convert_car()`; 12/12 top-level dirs convert (0 failed meshes), manifest recorded, 23/23 `.hdv` pairs keep identical key sets; physics key map documented (single fidelity gap: `missing .eng or .hdc`, RF1 uses `.hdv`). Audio/UI/talent packaging remains open.
-- [ ] Audio/media/UI: sounds, UI/icons/menu entries, talent/RCD where applicable.
+- [~] Audio/media/UI: sounds, UI/icons/menu entries, talent/RCD where applicable.
+  Inventory (2026-12-12): Sounds = 517 `.wav` + 4 `.sfx` + 1 `.txt`; UIData = 9 `.wav`,
+  7 `.txt`, 6 `.mas`, 4 `.uit`, 4 `.ico`, 3 `.bik`; corpus 23 `.sfx`, 0 `.aud`, 526 `.wav`.
+  `.sfx`->`.aud` mapping needed for GTR2 packaging (not implemented).
 - [x] Whole-game batch: resumable manifest, per-item status, dry-run, bounded parallelism, failure taxonomy; regression corpus from representative samples.
 - [ ] **DoD:** selected RF1 sample set offline-clean; at least one track and one car load/run in GTR2 on capable host with evidence.
 
