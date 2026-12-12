@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GE-Proton failure narrowed: direct run needs GLIBC_2.38 (host 2.34), but steamrt4 has
+  up to 2.41 -> the umu-run kernel32 c0000135 is a DLL-path/pairing issue, not glibc.
+  Recorded in WS1.
+
+## 2026-12-12
 - Runtime pairings characterized: UMU-Proton reaches the menu but faults in gdi32;
   host Wine 11.21 is fault-free but built without Vulkan (DXVK impossible) and wined3d
   exits early; GE-Proton 11-15 fails to init (`kernel32.dll c0000135`, it only has

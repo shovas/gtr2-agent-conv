@@ -720,10 +720,14 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      vulkan_init_once Wine was built without Vulkan support`) - so DXVK cannot run under
      host Wine at all in this env. GE-Proton 11-15 retried on a fresh prefix: still
      `could not load kernel32.dll, status c0000135` (0 faults), with only steamrt4
-     available. All three runtime pairings are now characterized: UMU-Proton reaches the
-     menu but faults in gdi32; host Wine is fault-free but has no Vulkan and wined3d
-     exits early; GE-Proton does not initialize. Next: debug GE-Proton's kernel32 load
-     (DLL path/runtime pairing) or patch the UMU-Proton GDI issue.
+     available. GE's wine run directly reports `could not load ntdll.so: GLIBC_2.38 not
+     found` (host glibc 2.34); the steamrt4 runtime provides glibc up to 2.41, so the
+     glibc requirement is satisfiable inside the runtime and the umu-run GE failure is a
+     DLL-path/pairing issue, not glibc. All three runtime pairings are now
+     characterized: UMU-Proton reaches the menu but faults in gdi32; host Wine is
+     fault-free but has no Vulkan and wined3d exits early; GE-Proton does not
+     initialize under umu. Next: debug GE's WINEDLLPATH under umu or patch the
+     UMU-Proton GDI issue.
      GE-Proton 11-15 could not initialize (kernel32 load failure) with the current
      runtime, so it was not a usable alternative. Host Wine 11.21 is clean for both the
      64-bit and the `syswow64` reg.exe (0 faults). A pure 32-bit test under UMU-Proton is

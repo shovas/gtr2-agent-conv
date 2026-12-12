@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GE-Proton failure narrowed: glibc satisfiable in runtime, so it is a DLL-path issue
+
+GE-Proton's wine run directly reports `could not load ntdll.so: GLIBC_2.38 not found`
+(host glibc 2.34), but the steamrt4 runtime ships glibc up to 2.41 - so the umu-run
+`kernel32 c0000135` failure is a DLL-path/pairing issue, not glibc. WS1 updated.
+
 ## 2026-12-12 - Runtime pairings characterized: host Wine has no Vulkan; GE-Proton won't init
 
 Host Wine 11.21 is built without Vulkan support (`vulkan_init_once Wine was built without
