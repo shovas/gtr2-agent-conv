@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `gsc_survey` incremental run: +200 members in 45.1 s, cache 29,233 (354 archives),
+  now covering the 7-corpus family (200 Top Race members classified).
+
+## 2026-12-12
 - `gsc_survey.CORPORA` extended to all seven GSC-family corpora (adds Top Race 2009,
   Superleague F2009, TC 2000); regression test added.
 

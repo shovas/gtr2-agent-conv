@@ -229,6 +229,9 @@ long-term; bounded investigation budgets per step).
   --family gsc` across all four roots. Full-corpus enumeration (91,962 GMTs, ~55 GB) is a
   multi-hour job and remains open. Evidence: `$HOME/tmp/opencode/gsc_full/MEASUREMENT.md`.
   Added `--family` CLI option to `batch_convert.py` with regression test.
+  Incremental `gsc_survey.py` run (2026-12-12, quick mode): 200 new members classified
+  in 45.1 s; cache now 29,233 members (354 archives), including 200 Top Race members
+  (`sig=Top Race Simulador 2009`).
 - **Next steps**:
   1. **Full corpus coverage measurement**: `batch_convert.py --jobs 4 --limit 0` (4 original
      roots) writing to `$HOME/tmp/opencode/gsc_full/`. Done-when: report with

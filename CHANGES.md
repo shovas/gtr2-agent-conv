@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GSC survey cache advanced (+200 members)
+
+Incremental `gsc_survey.py --mode quick` run: 200 new MAS members classified in 45.1 s;
+cache now 29,233 members across 354 archives, including 200 Top Race members
+(`sig=Top Race Simulador 2009`). The survey follows the expanded 7-corpus family.
+
 ## 2026-12-12 - gsc_survey follows the expanded GSC family
 
 `gsc_survey.CORPORA` now covers all seven GSC-family corpora (the four original titles
