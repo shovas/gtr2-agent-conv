@@ -336,6 +336,12 @@ long-term; bounded investigation budgets per step).
      `simbin_text_tool`, `.fxm/.lma` via `fxm_tool.read_header`. `.hdc/.svm/.ini/.tyr/.scn`
      are handled by the vehicle/text pipeline (`.hdc` via `convert_car`, `.svm` via the
      TC2000 validator, `.ini/.tyr` text, `.scn` by the text tools).
+     Key-level compatibility (JCA decrypted, 2026-12-12; RR files / GTR2 files):
+     `.aiw` 52/53 keys with **51 shared** (1 RR-only, 2 GTR2-only) -> directly
+     compatible; `.cam` 26/21 keys with **20 shared** -> compatible; `.gdb` 149/99
+     keys with **86 shared**, 63 RR-only (RaceRoom extensions: aero, brakes,
+     applicationid, category...) and 13 GTR2-only -> needs an adapter for the
+     RaceRoom-specific keys.
   3. **HAT generation for converted tracks** where a GTR2 reference layout exists.
      Checked 2026-12-12: the corpus ships only 11 source `.hat` files across the three
      RaceRoom games (Race07 has 93), and the generator needs a same-stem source `.hat`

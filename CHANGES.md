@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - RaceRoom config compatibility measured at key level (WS6)
+
+After JCA decryption: `.aiw` 52 vs 53 GTR2 keys with 51 shared (directly compatible);
+`.cam` 26 vs 21 with 20 shared (compatible); `.gdb` 149 vs 99 with 86 shared, 63
+RaceRoom-only extensions (aero, brakes, applicationid, category...) and 13 GTR2-only
+(needs an adapter). WS6 compatibility table completed.
+
 ## 2026-12-12 - Cross-family .hdv -> .hdc batch: 102 converted, 5 binary-variant failures
 
 `convert_hdv_to_hdc()` against a stock GTR2 template converted 102 `.hdv` files across
