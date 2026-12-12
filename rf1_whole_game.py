@@ -32,6 +32,48 @@ _PIPELINE_ROOTS = ("rf1_whole_game", "text_convert", "rf1_to_gtr2",
 _TEMPLATE_LAYOUT = "Anderstorp"
 
 
+def _run_deltas(prior: dict, results: list[dict]) -> dict:
+    """Highlight problems newly introduced by this run's converted items.
+
+    Mirrors race07_whole_game._run_deltas: skipped items are carried forward
+    unchanged and produce no delta; new items are reported as such rather than
+    as regressions.
+    """
+    def snapshot(result: dict) -> dict:
+        report = result.get("report") or {}
+        validation = result.get("validation") or {}
+        return {
+            "status": result.get("status"),
+            "unresolved": set(report.get("unresolved_refs") or []) |
+            set(report.get("unresolved_cas_refs") or []),
+            "failed_meshes": set(report.get("failed_meshes") or []),
+            "errors": set(validation.get("errors") or []),
+            "warnings": set((report.get("physics") or {}).get("warnings") or []),
+        }
+
+    deltas = {}
+    for result in results:
+        if result.get("status") == "skipped":
+            continue
+        key = result["key"]
+        before = prior.get(key)
+        old, new = snapshot(before or {}), snapshot(result)
+        delta = {
+            "validation_errors": sorted(new["errors"] - old["errors"]),
+            "unresolved_refs": sorted(new["unresolved"] - old["unresolved"]),
+            "failed_meshes": sorted(new["failed_meshes"] - old["failed_meshes"]),
+            "physics_warnings": sorted(new["warnings"] - old["warnings"]),
+        }
+        if (new["status"] in ("invalid", "error") and
+                old["status"] not in ("invalid", "error")):
+            delta["status"] = (f"{old['status']}->{new['status']}"
+                               if old["status"] else new["status"])
+        if before is None:
+            delta["new_item"] = True
+        deltas[key] = {k: v for k, v in delta.items() if v}
+    return deltas
+
+
 def discover(root: str | Path) -> list[Path]:
     """Enumerate location directories containing ``.scn`` or ``.trk`` files.
 
@@ -247,6 +289,14 @@ def main(argv=None) -> int:
         report_path = target / _REPORT
         manifest = (json.loads(manifest_path.read_text())
                     if manifest_path.is_file() else {})
+        prior = {}
+        if report_path.is_file():
+            try:
+                prior = {r["key"]: r for r in
+                         json.loads(report_path.read_text()).get("results", [])
+                         if r.get("key")}
+            except json.JSONDecodeError:
+                prior = {}
         version, modules = _pipeline_fingerprint()
         items = discover(source_root)
         if args.only:
@@ -311,13 +361,28 @@ def main(argv=None) -> int:
                 results, manifest, known, invalid, converted)
             _atomic_write_json(manifest_path, manifest)
 
+        deltas = _run_deltas(prior, results)
+        regressions = [key for key, delta in deltas.items()
+                       if not delta.get("new_item") and any(delta.values())]
         summary = {"source": str(source_root), "target": str(target),
                    "version": version[:16], "pipeline_modules": modules,
                    "items": len(items), "converted": converted, "skipped": skipped,
                    "invalid": invalid, "errors": errors,
-                   "duration_s": round(time.time() - started, 1)}
+                   "duration_s": round(time.time() - started, 1),
+                   "run_delta": {
+                       "items_with_new_problems": len(regressions),
+                       "new_items": sum(1 for d in deltas.values() if d.get("new_item")),
+                       "new_unresolved_refs": sum(len(d.get("unresolved_refs", []))
+                                                  for d in deltas.values()),
+                       "new_validation_errors": sum(len(d.get("validation_errors", []))
+                                                    for d in deltas.values()),
+                       "new_failed_meshes": sum(len(d.get("failed_meshes", []))
+                                                for d in deltas.values()),
+                       "regressed_items": regressions,
+                   }}
         if not args.dry_run:
-            _atomic_write_json(report_path, {"summary": summary, "results": results})
+            _atomic_write_json(report_path, {"summary": summary, "results": results,
+                                             "run_deltas": deltas})
         print(json.dumps(summary, indent=2))
         return 0 if invalid == 0 and errors == 0 else 1
     except (OSError, json.JSONDecodeError) as exc:

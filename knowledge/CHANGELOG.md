@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Per-run deltas extended: `_run_deltas()` in `rf1_whole_game.py`, reused by
+  `gtl_whole_game.py`; both reports now include `run_delta` + per-item `run_deltas`.
+  Regression test in `tests/test_rf1_whole_game.py`.
+
+## 2026-12-12
 - GSC main full run: first attempt aborted after ~78 min (`unknown ISI signature
   0x3fb527af3ffd5c10`, EXIT=2, 0 outputs; pre-fix code). `decode_gsc_member` hardening
   (9767995) covers it; relaunched 2026-12-12 on the four original roots.

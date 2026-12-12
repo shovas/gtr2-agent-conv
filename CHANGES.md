@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Per-run deltas extended to the rF1 and GTL whole-game drivers
+
+`rf1_whole_game._run_deltas()` mirrors the Race07 implementation and is now used by both
+`rf1_whole_game.py` and `gtl_whole_game.py`: each run loads the prior report and records a
+`run_delta` summary plus per-item `run_deltas` (new validation errors, unresolved refs,
+failed meshes, physics warnings, status regressions; new items are marked, not counted as
+regressions). Regression test `test_run_deltas_highlight_new_problems` in
+`tests/test_rf1_whole_game.py`. Quick tier 250/0.
+
 ## 2026-12-12 - GSC main full run aborted on a pre-fix crash; relaunched with the fix
 
 The first GSC main full-corpus run (4 original roots, ~78 min) aborted with

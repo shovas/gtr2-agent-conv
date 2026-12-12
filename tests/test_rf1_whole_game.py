@@ -16,6 +16,31 @@ import rf1_whole_game as driver  # noqa: E402
 
 
 class Rf1WholeGameTest(unittest.TestCase):
+    def test_run_deltas_highlight_new_problems(self):
+        prior = {"track:Alpha": {"status": "converted",
+                                "report": {"unresolved_refs": ["old.dds"]},
+                                "validation": {"errors": []}}}
+        results = [
+            {"key": "track:Alpha", "status": "converted",
+             "report": {"unresolved_refs": ["old.dds", "new.dds"],
+                        "failed_meshes": ["bad.gmt"]},
+             "validation": {"errors": []}},
+            {"key": "track:Alpha", "status": "skipped"},
+            {"key": "track:Beta", "status": "invalid", "report": {},
+             "validation": {"errors": ["bad GMT"]}},
+            {"key": "track:Gamma", "status": "converted", "report": {},
+             "validation": {"errors": []}},
+        ]
+        deltas = driver._run_deltas(prior, results)
+        self.assertEqual(deltas["track:Alpha"]["unresolved_refs"], ["new.dds"])
+        self.assertEqual(deltas["track:Alpha"]["failed_meshes"], ["bad.gmt"])
+        self.assertEqual(deltas["track:Beta"]["validation_errors"], ["bad GMT"])
+        self.assertEqual(deltas["track:Beta"]["status"], "invalid")
+        self.assertTrue(deltas["track:Beta"]["new_item"])
+        self.assertEqual(deltas["track:Gamma"], {"new_item": True})
+        self.assertNotIn("track:Alpha", [k for k, d in deltas.items()
+                                        if d.get("new_item")])
+
     def test_discovery_and_stamp(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "Locations"

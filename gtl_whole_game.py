@@ -21,7 +21,7 @@ from pathlib import Path
 
 import gtl_to_gtr2 as gtl
 
-from rf1_whole_game import (_atomic_write_json, _known_archives,
+from rf1_whole_game import (_atomic_write_json, _known_archives, _run_deltas,
                             _postpass_cross_track_masfiles, _corpus_root,
                             _source_stamp)
 
@@ -115,6 +115,14 @@ def main(argv=None) -> int:
         report_path = target / _REPORT
         manifest = (json.loads(manifest_path.read_text())
                     if manifest_path.is_file() else {})
+        prior = {}
+        if report_path.is_file():
+            try:
+                prior = {r["key"]: r for r in
+                         json.loads(report_path.read_text()).get("results", [])
+                         if r.get("key")}
+            except json.JSONDecodeError:
+                prior = {}
         version, modules = _fingerprint()
         items = discover(source_root)
         if args.only:
@@ -171,13 +179,28 @@ def main(argv=None) -> int:
                 results, manifest, known, invalid, converted)
             _atomic_write_json(manifest_path, manifest)
 
+        deltas = _run_deltas(prior, results)
+        regressions = [key for key, delta in deltas.items()
+                       if not delta.get("new_item") and any(delta.values())]
         summary = {"source": str(source_root), "target": str(target),
                    "version": version[:16], "pipeline_modules": modules,
                    "items": len(items), "converted": converted, "skipped": skipped,
                    "invalid": invalid, "errors": errors,
-                   "duration_s": round(time.time() - started, 1)}
+                   "duration_s": round(time.time() - started, 1),
+                   "run_delta": {
+                       "items_with_new_problems": len(regressions),
+                       "new_items": sum(1 for d in deltas.values() if d.get("new_item")),
+                       "new_unresolved_refs": sum(len(d.get("unresolved_refs", []))
+                                                  for d in deltas.values()),
+                       "new_validation_errors": sum(len(d.get("validation_errors", []))
+                                                    for d in deltas.values()),
+                       "new_failed_meshes": sum(len(d.get("failed_meshes", []))
+                                                for d in deltas.values()),
+                       "regressed_items": regressions,
+                   }}
         if not args.dry_run:
-            _atomic_write_json(report_path, {"summary": summary, "results": results})
+            _atomic_write_json(report_path, {"summary": summary, "results": results,
+                                             "run_deltas": deltas})
         print(json.dumps(summary, indent=2))
         return 0 if invalid == 0 and errors == 0 else 1
     except (OSError, json.JSONDecodeError) as exc:

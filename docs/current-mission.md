@@ -532,9 +532,10 @@ is decisively rejected.
    (4-job cap, atomic writes). P2.
 7. **HAT lateral coverage** — negatively narrowed (±wp_width insufficient); could use stock-HAT
    height transfer for same-layout tracks rather than AIW terrain synthesis. P2, only with new data.
-8. **Per-run deltas in cumulative report** — `conversion-report.json` accumulates; add a diff
-   against the previous run to highlight newly introduced failures. Already implemented in
-   `race07_whole_game.py` (`test_run_deltas_highlight_new_problems`); extend to other drivers.
+8. ~~**Per-run deltas in cumulative report**~~ — **DONE 2026-12-12**: `_run_deltas()` now also
+   runs in `rf1_whole_game.py` (shared with `gtl_whole_game.py` via import); both reports
+   include a `run_delta` summary and per-item `run_deltas`; regression test in
+   `tests/test_rf1_whole_game.py`.
 9. **Metamorphic HAT regressions** — perturb AIW heights/positions; assert midpoint fields,
    shared-edge fraction, validator invariants (seeded rotating samples). P2.
 
