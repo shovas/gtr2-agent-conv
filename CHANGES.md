@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GameStockCar vehicle-side conversion measured (WS4)
+
+`convert_car()` on `GameStockCar/GameData/Vehicles` (281 source files, 35 `.veh`):
+206 archive members / 206 textures, 0 failed meshes, 0 unresolved refs (single
+documented warning `missing .eng or .hdc`). Added to
+`$HOME/tmp/opencode/veh_family_batch/manifest.json`. WS4 updated.
+
 ## 2026-12-12 - Top Race 2009 full corpus coverage complete (WS7)
 
 18,311 scanned -> **18,190 written** (99.3%); skips classified: 1 `no_gsc_geometry`,

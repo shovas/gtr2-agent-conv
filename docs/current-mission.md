@@ -190,8 +190,13 @@ long-term; bounded investigation budgets per step).
   with 0 invalid items + classified limitations).
 
 ### WS4 — GameStockCar whole-game conversion (P2, active)
-- **Status**: 10/10 locations converted and validated.
-- **Next steps**: Vehicle-side inventory and physics mapping (reuse WS2 methods); batch report.
+- **Status**: 10/10 locations converted and validated. Vehicle-side (2026-12-12):
+  `convert_car()` on `GameData/Vehicles` (281 source files, 35 `.veh`) converted
+  206 archive members / 206 textures, 0 failed meshes, 0 unresolved refs (single
+  documented warning `missing .eng or .hdc`); manifest
+  `$HOME/tmp/opencode/veh_family_batch/manifest.json`.
+- **Next steps**: physics mapping detail (reuse WS2 key-map method); runtime checks
+  where the UMU-Proton harness is available.
 
 ### WS5 — Automobilista / GSC full corpus coverage (P1, active)
 - **Status**: GSC batch converter verified 20/20 sampled; task #7 (2026-12-11) raised this

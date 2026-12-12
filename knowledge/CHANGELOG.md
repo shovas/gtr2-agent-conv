@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GameStockCar vehicle-side (WS4): `convert_car()` on GameData/Vehicles (281 files,
+  35 .veh) -> 206 archive members/206 textures, 0 failed meshes, 0 unresolved refs,
+  single documented warning. Recorded in `docs/current-mission.md` WS4.
+
+## 2026-12-12
 - Top Race 2009 full corpus coverage (WS7): 18,311 scanned -> 18,190 written; 1
   no_gsc_geometry; 120 material-verification notes (BLACKDIRT lacks a SimBin prefix,
   suggest DIRT). Report in `$HOME/tmp/opencode/gsc_family_full/`.
