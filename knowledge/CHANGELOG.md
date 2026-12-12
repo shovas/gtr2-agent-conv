@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GSC main full run: first attempt aborted after ~78 min (`unknown ISI signature
+  0x3fb527af3ffd5c10`, EXIT=2, 0 outputs; pre-fix code). `decode_gsc_member` hardening
+  (9767995) covers it; relaunched 2026-12-12 on the four original roots.
+
+## 2026-12-12
 - NT2003/NT2004 vehicle-side (WS15): NT2003 760 archive members/760 textures (70 .veh);
   NT2004 236/239; 0 failed meshes.
 

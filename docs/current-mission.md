@@ -225,10 +225,14 @@ long-term; bounded investigation budgets per step).
   multi-hour job and remains open. Evidence: `$HOME/tmp/opencode/gsc_full/MEASUREMENT.md`.
   Added `--family` CLI option to `batch_convert.py` with regression test.
 - **Next steps**:
-  1. **Full corpus coverage measurement**: `batch_convert.py --jobs 4 --limit 0 --family gsc`
-     writing to `$HOME/tmp/opencode/gsc_full/`. Done-when: report with scanned/written/skip
-     reasons. Budget: multi-hour; schedule in a dedicated long-running session, not a
-     bounded turn (converter writes its report only at completion).
+  1. **Full corpus coverage measurement**: `batch_convert.py --jobs 4 --limit 0` (4 original
+     roots) writing to `$HOME/tmp/opencode/gsc_full/`. Done-when: report with
+     scanned/written/skip reasons. Budget: multi-hour; schedule in a dedicated long-running
+     session, not a bounded turn (converter writes its report only at completion).
+     First attempt (2026-12-12, ~78 min) ABORTED with `unknown ISI signature
+     0x3fb527af3ffd5c10` (EXIT=2, 0 outputs) because it ran pre-fix code;
+     `decode_gsc_member` now returns `None` for unknown signatures (commit 9767995) and
+     the run was relaunched 2026-12-12 with the fixed code.
   2. **Dependency-resolution validation at scale**: resolved vs unresolved texture refs,
      material preservation, with classified reasons. Done-when: numeric report.
      Bounded evidence (2026-12-12) on the 500 converted GSC sample outputs: 500/500 parse

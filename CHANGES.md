@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GSC main full run aborted on a pre-fix crash; relaunched with the fix
+
+The first GSC main full-corpus run (4 original roots, ~78 min) aborted with
+`unknown ISI signature 0x3fb527af3ffd5c10` (EXIT=2, 0 outputs) because it started before
+`decode_gsc_member` was hardened to return `None` for unknown signatures (commit 9767995).
+The run was relaunched 2026-12-12 with the fixed code, restricted to the four original
+GSC roots (the three newer gsc-family corpora already have full runs).
+
 ## 2026-12-12 - NT2003/NT2004 vehicle-side conversion (WS15)
 
 `convert_car()` on NT2003/Vehicles (70 `.veh`) converted 760 archive members/760
