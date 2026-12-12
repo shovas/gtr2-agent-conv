@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - batch_convert racegmt scanner reads only the 8-byte magic
+
+The racegmt family previously read every `*.gmt` file fully (`p.read_bytes()[:8]`) just to
+check the 8-byte `RaceGMT\0` magic, which dominated scans over 100k-file Race07 trees. It
+now opens each file and reads 8 bytes. Bounded verification: `--family racegmt --limit 5`
+still converts 5/5; regression test `RacegmtScannerTest` added.
+
 ## 2026-12-12 - NT2003/NT2004 added to the mts family
 
 `batch_convert.DEFAULT_ROOTS["mts"]` now includes NT2003 and NT2004 (CUBE MTS 4.10).

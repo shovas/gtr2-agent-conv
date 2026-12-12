@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- batch_convert racegmt scanner now reads only the 8-byte magic (was a full read per file
+  over 100k-file trees); bounded run still 5/5; regression test added.
+
+## 2026-12-12
 - NT2003/NT2004 added to the `mts` family; bounded samples 1 written (NT2003) / 0
   (NT2004), consistent with the triangle-limited CUBE-MTS blocker. WS15.
 

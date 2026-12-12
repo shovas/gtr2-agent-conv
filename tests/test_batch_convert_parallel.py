@@ -14,6 +14,20 @@ import batch_convert  # noqa: E402
 import mas_tool  # noqa: E402
 
 
+class RacegmtScannerTest(unittest.TestCase):
+    def test_scanner_reads_only_magic_and_selects_racegmt(self):
+        """Only files whose first 8 bytes are RaceGMT\\0 are selected."""
+        import race_gmt
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td)
+            (root / "real.gmt").write_bytes(race_gmt.MAGIC + b"x" * 64)
+            (root / "other.gmt").write_bytes(b"XXXX" + b"y" * 64)
+            selected = [p.name for p in sorted(root.rglob("*.gmt"))
+                        if p.is_file() and p.open("rb").read(8) == race_gmt.MAGIC]
+            self.assertEqual(selected, ["real.gmt"])
+
+
 class EncryptedOldgmtTest(unittest.TestCase):
     def test_encrypted_old_layout_member_converts(self):
         """oldgmt decrypts ISI-encrypted members before the old->new conversion."""

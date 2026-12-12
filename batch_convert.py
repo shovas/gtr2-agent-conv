@@ -286,8 +286,15 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
         for root in selected:
             if kind == "racegmt":
                 source_root = Path(root)
+                def _is_racegmt(path: Path) -> bool:
+                    # Read only the 8-byte magic: full reads dominated the
+                    # scan over 100k-file Race07 trees.
+                    if not path.is_file():
+                        return False
+                    with path.open("rb") as handle:
+                        return handle.read(8) == race_gmt.MAGIC
                 candidates = sorted(p for p in source_root.rglob("*.gmt")
-                                    if p.is_file() and p.read_bytes()[:8] == race_gmt.MAGIC)
+                                    if _is_racegmt(p))
                 for path in candidates:
                     safe = path.relative_to(source_root).with_suffix(".gmt")
                     tasks.append((kind, str(path), (), (str(safe),)))
