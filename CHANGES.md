@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Runtime probes: host Wine clean for 32-bit too; wow64 hypothesis untested
+
+Host Wine 11.21 runs both the 64-bit and `syswow64` reg.exe with 0 faults, while UMU-Proton
+11.0-2e faults on a fresh prefix. Proton ignores `WINEARCH=win32` (the prefix still has
+`syswow64`), so the wow64 hypothesis for the bogus `[TEB+0x30]` cannot be tested that way.
+WS1 §12.1.1 updated.
+
 ## 2026-12-12 - null+0x36E fault localized to gdi32 GetTextExtentExPointW (bogus PEB pointer)
 
 `WINEDEBUG=+module` on a guarded probe maps the fault address `0x6FFFFDD0661E` inside

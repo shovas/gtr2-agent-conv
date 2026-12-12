@@ -705,8 +705,12 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      `0x356+0x18 = 0x36E` faults. I.e. a **bogus PEB pointer in 32-bit threads under
      this UMU-Proton build** (wow64cpu.dll is loaded), hit on every text-extent call.
      GE-Proton 11-15 could not initialize (kernel32 load failure) with the current
-     runtime, so it was not a usable alternative. Next: inspect the TEB/PEB setup for
-     32-bit threads (wow64) or try another Proton build/runtime pairing.
+     runtime, so it was not a usable alternative. Host Wine 11.21 is clean for both the
+     64-bit and the `syswow64` reg.exe (0 faults). A pure 32-bit test under UMU-Proton is
+     not possible: Proton ignores `WINEARCH=win32` (the fresh prefix still has
+     `syswow64`), so the **wow64 hypothesis remains untested**. Next: inspect the TEB/PEB
+     of the faulting 32-bit thread (winedbg/gdb break on the exception) or try another
+     Proton build/runtime pairing.
 2. **GTR2 bounded launch** [OPEN; ≤4 attempts, 1 used in the current cycle]
    - Use `docs/gtr2-runtime-setup.md` recipe (guarded, no `+skipoptions`).
    - Success criterion: reaches `VidMan::Enter()` and stays alive 60 s **without**

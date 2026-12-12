@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Runtime probes: host Wine 11.21 clean for 64-bit and syswow64 reg.exe (0 faults);
+  Proton ignores WINEARCH=win32, so the wow64 hypothesis for the bogus PEB is untested.
+  Recorded in `docs/current-mission.md` WS1.
+
+## 2026-12-12
 - null+0x36E fault localized (+module): inside gdi32.dll GetTextExtentExPointW, RVA
   0x2661B; [TEB+0x30] (PEB) = 0x356 -> read at 0x36E faults. Bogus PEB pointer in 32-bit
   threads under UMU-Proton 11.0-2e (wow64); GE-Proton 11-15 failed to initialize.
