@@ -61,7 +61,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 ### 2.2 Per-family verified milestones
 
-- **Race07**: 67/67 tracks + 33/33 cars converted & validated whole-game (100/100 items, 0 errors).
+- **Race07**: 67/67 tracks + 33/33 cars converted & validated whole-game (100/100 items, 0 errors;
+  Race07Vanilla's 32 locations are a subset of Race07Complete's 78, so the run covers both).
   FootController crash fixed at converter source 2026-12-11 (6 HDC keys). Full-lap driving +
   pit-in on converted BMW 320si documented. 107 distinct unresolved texture names
   (44 missing source, 61 ambiguous cross-track, 2 fragment artifacts; 150 instances,

@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Race07Vanilla confirmed a subset of Race07Complete
+
+Race07Vanilla has 32 location folders, all present in Race07Complete's 78, so the
+whole-game run over Complete covers both corpora (`docs/current-mission.md` §2.2).
+
 ## 2026-12-12 - Regression test for the encrypted oldgmt path
 
 `EncryptedOldgmtTest.test_encrypted_old_layout_member_converts` encrypts a real
