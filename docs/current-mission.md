@@ -189,6 +189,11 @@ long-term; bounded investigation budgets per step).
   all `gtr2-layout`; write-enabled bounded sample, limit 150 per game — each
   150/150 files written, 0 errors, all `gtr2-layout`. Outputs under
   `$HOME/tmp/opencode/rr_sample_out/`.
+  Full-corpus run launched in the background (2026-12-11) into
+  `$HOME/tmp/opencode/rr_full/` (RaceRoomTheGame 4,226 GMTs, RaceRoomTheGame2
+  10,377, VolvoTheGame 2,026; ~3.7 h at ~0.8 s/file; launcher
+  `$HOME/tmp/opencode/run_rr_full.sh`; reports per game in
+  `$HOME/tmp/opencode/rr_full/*_report.txt`).
 - **Next steps**:
   1. **Full corpus run**: `raceroom_to_gtr2.py` on both RaceRoom games (14,525 GMTs) and
      VolvoTheGame (2,026 GMTs) into `$HOME/tmp/opencode/rr_full/`. Done-when: manifest with
