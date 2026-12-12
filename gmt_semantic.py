@@ -331,7 +331,12 @@ def decode_gsc_member(encrypted: bytes) -> dict | None:
     positions and faces.  Returns ``None`` if any quality gate fails.
     """
     from isi_crypt import decrypt_bytes  # local import avoids module cycles
-    data = decrypt_bytes(encrypted, 4)
+    try:
+        data = decrypt_bytes(encrypted, 4)
+    except ValueError:
+        # Not ISI-encrypted (e.g. plain old-layout members): a quality-gate
+        # failure, not an error.
+        return None
     try:
         info = read_gmt(data)
         quality = read_gsc_geometry(data)

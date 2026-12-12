@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - TC 2000 full corpus 18,574/18,888; non-ISI members no longer crash the batch pool
+
+TC 2000 full run: 18,888 scanned -> **18,574 written**; skips 1 `no_gsc_geometry` + 313
+material-prefix notes (BLACKDIRT 310 plus 3 unique names). Separately, running the gsc
+family over Lexus (plain members) exposed `decode_gsc_member` raising
+`ValueError: unknown ISI signature` and killing the worker pool; it now catches that and
+returns `None`. 592 sampled Lexus GMTs return `None` with 0 crashes; regression test
+`test_non_isi_member_returns_none_without_crashing`. WS10/WS14 updated.
+
 ## 2026-12-12 - Lexus carryover review (WS14)
 
 `carryover_to_gtr2.py` on the Lexus corpus: 1,573 members carried and byte-validated

@@ -1,6 +1,13 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- TC 2000 full corpus (WS10): 18,888 scanned -> 18,574 written; 1 no_gsc_geometry; 313
+  material-prefix notes (BLACKDIRT 310 + 3 unique names).
+- `decode_gsc_member` hardened: unknown ISI signature returns None instead of raising
+  (running gsc over Lexus plain members previously killed the pool); 592 Lexus samples
+  return None, 0 crashes; regression test in tests/test_gsc_gmt_xor.py.
+
+## 2026-12-12
 - Lexus carryover review (WS14): carryover_to_gtr2.py carried 1,573 members
   (validated), counted 1,590 old-layout GMTs for conversion, 377 duplicates, 0
   mismatches. Recorded in `docs/current-mission.md` WS14.

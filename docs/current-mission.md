@@ -320,8 +320,10 @@ long-term; bounded investigation budgets per step).
   1,143 tga, 132 bmp, 58 psh, 37 vsh, 189 mp3); GMTs are ISI-encrypted with **skip=4**
   (old-layout after decryption on 20/20 sampled); 100/100 batch sample converted through
   the GSC family (`reason[ok]=100`); `TC2000` added as a `gsc` family root (regression test).
-- **Next steps**: full corpus coverage (18,888 GMTs); vehicle conversion via `convert_car()`
-  (reuse WS2) — vehicle-side (2026-12-12): 156 archive members, 186 textures, 0 failed meshes.
+- **Full corpus coverage DONE (2026-12-12)**: 18,888 scanned -> **18,574 written**;
+  skips: 1 `no_gsc_geometry`, 313 material-prefix notes (BLACKDIRT 310 plus 3 unique
+  names). Vehicle-side (2026-12-12): 156 archive members, 186 textures, 0 failed meshes.
+- **Next steps**: review material-prefix notes (naming gap, not a converter bug).
 
 ### WS11 — F1 2000/2001/2002 full corpus (P2, active)
 - **Status**: MAS readers verified (type 2/5/6; 261 archives); textures decoded (315 + 5,243).
@@ -381,6 +383,10 @@ long-term; bounded investigation budgets per step).
   carried **1,573 members validated** (already-GTR2 media + new-layout GMTs),
   counted 1,590 old-layout GMTs as needing conversion, 377 duplicates, 0 invalid,
   0 byte mismatches. Complementary to the oldgmt run (1,614 converted).
+- **Robustness fix (2026-12-12)**: running the gsc family over Lexus (plain members)
+  crashed the worker pool with `ValueError: unknown ISI signature`; `decode_gsc_member`
+  now catches that and returns `None` (quality-gate miss). 592 sampled Lexus GMTs then
+  returned `None` with 0 crashes; regression test `test_non_isi_member_returns_none_without_crashing`.
 - **Next steps**: runtime validation where the UMU-Proton harness is available.
 
 ---

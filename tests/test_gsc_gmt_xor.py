@@ -78,6 +78,23 @@ class GscGmtXorTest(unittest.TestCase):
                 break
             self.assertTrue(found, f"{root}/{name} not found")
 
+    def test_non_isi_member_returns_none_without_crashing(self):
+        """Plain (unencrypted) old-layout members are a quality-gate miss, not an error."""
+        root = CORPUS_ROOT / "LexusIsfTrackTime"
+        if not root.is_dir():
+            self.skipTest("Lexus corpus not present")
+        import mas_tool
+        seen = 0
+        for archive in sorted(root.rglob("*.mas")):
+            _mtype, entries = mas_tool.read_archive(archive)
+            for entry in entries:
+                if entry.data and entry.name.lower().endswith(".gmt"):
+                    self.assertIsNone(gmt_semantic.decode_gsc_member(entry.data))
+                    seen += 1
+                    if seen >= 5:
+                        return
+        self.skipTest("no GMT members found")
+
     def test_whole_file_xor_decodes_subset(self):
         """Magic-derived masks restore GMT structure in 4 corpora (not geometry)."""
         cases = (
