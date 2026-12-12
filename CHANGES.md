@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-11 20:31:47 -0500 - Full mission plan documented; AGENTS.md points to it
+
+`docs/current-mission.md` rewritten as the authoritative evidence-first plan covering all
+35 isiMotor-lineage simulators: verified state, detailed per-workstream status/next steps/
+done-when/budgets (WS1–WS14), blocker table with reconsider conditions, documented dead ends,
+problems to fix (stale dashboard/changelog/summary/plan), improvement/new-idea backlog,
+operating rules, acceleration sequence, and an ordered 15-item task execution queue. WS8
+records the tractable BMW M3 path (`.bmw` = GMOTORMAS10 with GTR2-layout GMTs; discovery
+blocked by `.scn`-only lookup), and WS6 records the new RaceRoom converter. `AGENTS.md`
+"Current mission" now directs agents to read the doc before any task and mandates the
+UMU-Proton+DXVK runtime path (not plain Wine 11.21). No converter code changed.
+
 ## 2026-12-10 - Current mission doc converted into a detailed plan
 
 `docs/current-mission.md` restructured into a plan: verified facts, measured reality (post-fix track corpus numbers, test tiers), per-workstream status/verified/next steps/done-when, an identified-problems list, and operating notes; stale baseline lines corrected (quick tier 242 tests/63.1 s, normal 359/~900 s, disk ~285 G). `AGENTS.md` now points to the full plan and its stale testing budget bullets were replaced with a pointer to `docs/testing-protocol.md`; `docs/status-handoff.md` "What to do next" points to the plan and its repo-count line corrected (8 commits ahead).
