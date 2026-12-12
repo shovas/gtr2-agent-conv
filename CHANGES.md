@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Regression test for the encrypted oldgmt path
+
+`EncryptedOldgmtTest.test_encrypted_old_layout_member_converts` encrypts a real
+old-layout Lexus member with the ISI skip=4 scheme and asserts the oldgmt family converts
+it to a non-old-layout output. Quick tier 250/0.
+
 ## 2026-12-12 - GTL vehicle-side conversion measured (WS3)
 
 `convert_car()` on `GTLSteam/GameData/Teams` (1,307 files): 96 car stubs, 201 archive

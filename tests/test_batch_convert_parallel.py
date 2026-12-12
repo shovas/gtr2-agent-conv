@@ -14,6 +14,44 @@ import batch_convert  # noqa: E402
 import mas_tool  # noqa: E402
 
 
+class EncryptedOldgmtTest(unittest.TestCase):
+    def test_encrypted_old_layout_member_converts(self):
+        """oldgmt decrypts ISI-encrypted members before the old->new conversion."""
+        import isi_crypt
+        import gmt_layout
+        lexus = CORPUS_ROOT / "LexusIsfTrackTime"
+        if not lexus.is_dir():
+            self.skipTest("Lexus corpus not present")
+        member = None
+        for a in sorted(lexus.rglob("*.mas")):
+            _t, entries = mas_tool.read_archive(a)
+            member = next((e.data for e in entries
+                           if getattr(e, "data", None)
+                           and e.name.lower().endswith(".gmt")
+                           and gmt_layout.is_old(e.data)), None)
+            if member:
+                break
+        if not member:
+            self.skipTest("no plain old-layout member found")
+        encrypted = isi_crypt.encrypt_bytes(member, 4)
+        template = _template()
+        if not template:
+            self.skipTest("GTR2 template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td) / "src"
+            root.mkdir()
+            e = mas_tool.Entry(name="ENC.GMT", offset=0,
+                               size=len(encrypted), zsize=0, data=encrypted)
+            mas_tool.write_archive(root / "ARCH.MAS", [e], mas_type=0)
+            out = Path(td) / "out"
+            report = batch_convert.batch_convert(
+                template, out, limit=0, roots={"oldgmt": (root,)}, jobs=1)
+            self.assertEqual(report.get("oldgmt_written"), 1, report)
+            written = next((out / "oldgmt").glob("*.gmt"))
+            self.assertFalse(gmt_layout.is_old(written.read_bytes()))
+
+
 class DestinationCollisionTest(unittest.TestCase):
     def test_same_stem_archives_keep_distinct_outputs(self):
         """Two archives with the same stem must not overwrite each other's output."""

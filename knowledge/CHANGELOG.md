@@ -1,6 +1,9 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Regression test for the encrypted oldgmt path (ISI skip=4 encrypted member converts).
+
+## 2026-12-12
 - GTL vehicle-side (WS3): Teams 1,307 files -> 96 car stubs, 201 archive members/201
   textures, 2 meshes, 0 failed.
 
