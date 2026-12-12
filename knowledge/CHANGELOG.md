@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- F1 2000 VRL path (WS11): `batch_convert --family vrl` on F12000 gives 100/100
+  no_vrl_geometry (0 written) vs SCGT 20/20 written -> F1 2000 .vrl is a different
+  variant (or non-geometry); needs separate investigation. Recorded in
+  `docs/current-mission.md` WS11.
+
+## 2026-12-12
 - GameStockCar vehicle-side (WS4): `convert_car()` on GameData/Vehicles (281 files,
   35 .veh) -> 206 archive members/206 textures, 0 failed meshes, 0 unresolved refs,
   single documented warning. Recorded in `docs/current-mission.md` WS4.

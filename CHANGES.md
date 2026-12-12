@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - F1 2000 VRL path checked: different variant (WS11)
+
+`batch_convert --family vrl` on F12000: 100/100 `no_vrl_geometry` (0 written); the same
+path on SCGT gives 20/20 written. F1 2000's `.vrl` payloads are a different variant (or
+non-geometry), so the 25,392 `.vrl` entries need a separate investigation before they
+can be converted. WS11 updated.
+
 ## 2026-12-12 - GameStockCar vehicle-side conversion measured (WS4)
 
 `convert_car()` on `GameStockCar/GameData/Vehicles` (281 source files, 35 `.veh`):

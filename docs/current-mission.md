@@ -310,8 +310,11 @@ long-term; bounded investigation budgets per step).
   1. ~~Full corpus coverage measurement on all 261 MAS archives~~ **DONE 2026-12-11**.
   2. MTS 4.10 conversion: 355/12,632 F12002 meshes convert to GTR2 GMT (745 have triangles) —
      do NOT attempt 4.20 geometry (hard blocker, §4).
-  3. Vehicle/texture conversion where feasible; F12000 VRL path (25,392 .vrl entries) via
-     the verified `vrl_to_gmt.py` converter.
+  3. Vehicle/texture conversion where feasible. F12000 VRL path checked 2026-12-12:
+     `batch_convert --family vrl` on F12000 gave 100/100 `no_vrl_geometry` (0 written),
+     while the same path on SCGT gives 20/20 written — F1 2000's `.vrl` payloads are a
+     different variant (or non-geometry), requiring a separate investigation before
+     the 25,392 `.vrl` entries can be converted.
 
 ### WS12 — NASCAR SimRacing (P2, active)
 - **Status**: MTS 4.10/4.20 readers; 1,506 MP3 pairs decoded. Full corpus coverage
