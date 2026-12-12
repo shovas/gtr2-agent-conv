@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-11 23:20:00 -0500 - F1 2000/01/02 full MAS corpus coverage measured (task #12)
+
+261/261 F1 MAS archives read OK with 0 failures (F12000 118, F12001 80, F12002 63).
+Structural finding: F12001's 11,365 `.mts` payloads are nested MAS type-2 archives,
+not CUBE MTS (F12002: 12,640 true CUBE MTS 4.10 + 460 nested MAS). F12002 MTS:
+12,632 geometry-decoded, 745 with triangles, 355 converted to GTR2 GMT (supersedes
+the earlier 389/~1,715 estimate that spanned F12002/F1C/NascarSimRacing). Evidence:
+`$HOME/tmp/opencode/f1_coverage/MEASUREMENT.md`; measured with
+`f1_coverage.py` + `f1_mts_coverage.py`. WS11, §2.2 and the task queue updated.
+
 ## 2026-12-11 23:05:00 -0500 - RaceRoomTheGame full corpus result recorded
 
 Full run of RaceRoomTheGame (4,226 GMTs) into `$HOME/tmp/opencode/rr_full/RaceRoomTheGame/`:

@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-11 23:20:00 -0500
+- F1 2000/01/02 full MAS corpus coverage (task #12, 2026-12-11): 261/261 archives read OK,
+  0 failures. F12001's `.mts` payloads are nested MAS type-2 archives (not CUBE MTS);
+  F12002 has 12,640 true CUBE MTS 4.10 + 460 nested MAS. F12002 MTS: mesh table/geometry
+  12,632, triangles 745, GTR2 GMTs 355. Evidence in `$HOME/tmp/opencode/f1_coverage/`;
+  recorded in `docs/current-mission.md` WS11/§2.2/queue.
+
 ## 2026-12-11 23:05:00 -0500
 - RaceRoomTheGame full-corpus result (2026-12-11): 4,226/4,226 written, 0 errors,
   all gtr2-layout (report `$HOME/tmp/opencode/rr_full/RaceRoomTheGame_report.txt`); the

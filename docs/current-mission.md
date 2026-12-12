@@ -90,6 +90,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
   3 `.cam`, 6 `.scn` — all parse successfully.
 - **TC 2000**: 34 `.mas`, 36 `.veh`, 35 `.rcd` with distinct 12-key talent family; parser implemented.
 - **F1 2000/2001/2002**: MAS type-2/5/6 readers verified (118/80/63 archives); MTS partial.
+  Task #12 (2026-12-11): 261/261 archives read OK; F12001 `.mts` = nested MAS type-2;
+  F12002 MTS 12,632 geometry-decoded, 745 with triangles, 355 GTR2 GMTs written.
 - **NASCAR SimRacing**: MTS 4.10/4.20 readers; 1,506 `.hdr`/`.dat` MP3 pairs decoded.
 - **SCGT**: 61 type-2 `.mas`; VRL→GTR2 converter verified (13,292/13,293 batch members).
 
@@ -242,10 +244,19 @@ long-term; bounded investigation budgets per step).
 
 ### WS11 — F1 2000/2001/2002 full corpus (P2, active)
 - **Status**: MAS readers verified (type 2/5/6; 261 archives); textures decoded (315 + 5,243).
+  Task #12 full-coverage measurement (2026-12-11): **261/261 MAS archives read OK, 0 failures**
+  (F12000 118: 25,392 .vrl + 5,517 .bmp; F12001 80: 11,365 .mts; F12002 63: 13,100 .mts).
+  Structural finding: F12001's `.mts` payloads are **nested MAS type-2 archives**, not CUBE
+  MTS (F12002: 12,640 true CUBE MTS 4.10 + 460 nested MAS). F12002 MTS: mesh table 12,632,
+  geometry decoded 12,632, **triangles present 745, GTR2 GMT written 355** (supersedes the
+  earlier 389/~1,715 estimate, which spanned F12002/F1C/NascarSimRacing). Evidence:
+  `$HOME/tmp/opencode/f1_coverage/MEASUREMENT.md`.
 - **Next steps**:
-  1. Full corpus coverage measurement on all 261 MAS archives.
-  2. MTS 4.10 conversion (389/~1,715 with triangles) — do NOT attempt 4.20 geometry (hard blocker, §4).
-  3. Vehicle/texture conversion where feasible.
+  1. ~~Full corpus coverage measurement on all 261 MAS archives~~ **DONE 2026-12-11**.
+  2. MTS 4.10 conversion: 355/12,632 F12002 meshes convert to GTR2 GMT (745 have triangles) —
+     do NOT attempt 4.20 geometry (hard blocker, §4).
+  3. Vehicle/texture conversion where feasible; F12000 VRL path (25,392 .vrl entries) via
+     the verified `vrl_to_gmt.py` converter.
 
 ### WS12 — NASCAR SimRacing (P2, active)
 - **Status**: MTS 4.10/4.20 readers; 1,506 MP3 pairs decoded.
@@ -424,7 +435,7 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 9 | Whole RF1 vehicle batch manifest + physics fidelity table (WS2) | P1 | ≤30 min | Manifest + documented key map | OPEN |
 | 10 | Inertia −inf trace `arr244` writer (blocker #2) | P0 | ≤8 attempts | Root cause + converter fix or exact blocker | OPEN |
 | 11 | Pit-spot warning classification (blocker #5) | P2 | ≤4 attempts | Evidence-backed source identified | OPEN |
-| 12 | F1 2000/01/02 full MAS corpus coverage (WS11) | P2 | background | Numeric report | OPEN |
+| 12 | F1 2000/01/02 full MAS corpus coverage (WS11) | P2 | background | Numeric report | DONE (MAS 261/261; MTS 355/12,632) |
 | 13 | Top Race 2009 decoder integration (WS7) | P2 | one session | Batch report | OPEN |
 | 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | OPEN |
 | 15 | Hard blockers (f0, column 4, small_b, MTS 4.20, HAT) — consumer tracing only (§5) | P3 | ≤8 attempts each | Decoder or documented blocker | DEAD END (do not repeat) |
@@ -493,9 +504,10 @@ they disagree, this section is the execution plan.
 - **Steps**: compare stock vs converted `.gdb`/`.car` PitGroup keys; `_fix_car_keys` already clears `PITGROUP_UPDATE_ME`; classify the warning source (grid/track selection vs car config).
 - **Done-when**: classified with evidence.
 
-#### Task #12 — F1 2000/01/02 full MAS corpus coverage (WS11) [OPEN]
+#### Task #12 — F1 2000/01/02 full MAS corpus coverage (WS11) [MAS DONE 2026-12-11; MTS partial]
 - **Objective**: full coverage measurement on 261 MAS archives; MTS 4.10 conversion where triangles exist (do NOT attempt 4.20 geometry — hard blocker); vehicle/texture conversion where feasible.
-- **Budget**: background.
+- **Result**: 261/261 archives read OK (0 failures). F12001 `.mts` payloads are nested MAS type-2 archives, not CUBE MTS. F12002: 12,632 MTS geometry decoded, 745 with triangles, 355 GTR2 GMTs written. Evidence: `$HOME/tmp/opencode/f1_coverage/MEASUREMENT.md`.
+- **Remaining**: vehicle/texture conversion; F12000 VRL path (25,392 .vrl entries) via `vrl_to_gmt.py`.
 
 #### Task #13 — Top Race 2009 decoder integration (WS7) [OPEN]
 - **Objective**: integrate the decoder into a batch pipeline; vehicle/texture conversion; full corpus coverage (118 GMTs).
