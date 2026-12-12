@@ -110,7 +110,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 243 (0 failures, 3 skipped) | 27–81 s (load-dependent; ≤60 s guideline stale) | First for any scoped change |
+| Quick | 250 (0 failures, 3 skipped) | 27–132 s (load-dependent; ≤60 s guideline stale) | First for any scoped change |
 | Normal | ~431 (0 failures) | ~658 s | Shared/risky code |
 | Full | ~921 (0 failures, 1 skipped) | ~1,306 s at 4 workers | **Explicit prompt only** — never automatic |
 
@@ -745,9 +745,10 @@ they disagree, this section is the execution plan.
 
 ## Commit history (this session)
 
-- `f42e01a` — FootController HDC fix (6 keys) + workstream doc updates
-- `7400691` — `/tmp/opencode` symlink fix in docs
-- `090f5e5` — WS5 Automobilista batch verification
-- `c882fe0` — Blocker 6 `local_dir` fix
-- `0343ce8` / `bdd2ed7` — WS2 batch conversion + failure taxonomy
-- `ebb55f8` — WS6 RaceRoom converter + regression tests
+The 2026-12-11/12 session added ~57 local commits on top of `origin/master`
+(`f88813d` at the last push). Highlights: `vehicle_to_gtr2.py` facade,
+`carryover_to_gtr2.py`, batch_convert `--family`/collision-safe names,
+parallel RaceRoom `--jobs`, F1 2000 VRL variant, per-run deltas for
+rF1/GTL, and full-corpus measurements for RaceRoom/Volvo (16,629/16,629),
+Top Race, Superleague, TC 2000, F1 2000 VRL, Lexus and SCGT. Run
+`git log --oneline origin/master..HEAD` for the exact list.
