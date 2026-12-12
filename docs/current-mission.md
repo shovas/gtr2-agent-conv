@@ -358,8 +358,13 @@ long-term; bounded investigation budgets per step).
   vehicle config conversion remain.
 
 ### WS13 — SCGT/VRL conversion (P2, active)
-- **Status**: VRL→GTR2 converter verified; 13,292/13,293 batch members.
-- **Next steps**: full corpus coverage; classify the single invalid table.
+- **Status**: VRL→GTR2 converter verified; full corpus run (2026-12-12):
+  **13,292 written + 1 `no_vrl_geometry` = 13,293 members** (`EXIT=0`). The single
+  invalid member is `Mas/VEGA.MAS/FNCE02.VRL` (3,344 B): it fails the standard table
+  invariant `vertex map out of bounds` (structurally normal 24-vertex table, but the
+  vertex-map block contains indices >= vertex count).
+- **Next steps**: decide whether FNCE02.VRL is corrupt or a further variant (bounded
+  inspection of its vertex-map block); runtime validation where the harness is available.
 
 ### WS14 — Lexus IS F Track Time (P2, active)
 - **Status**: 21 `.mas`, 11 `.veh`, 5 `.scn`/`.cam`, no loose GMTs; single-car conversion

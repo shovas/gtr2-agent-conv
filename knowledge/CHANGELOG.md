@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- SCGT full VRL corpus run (WS13): 13,292 written + 1 no_vrl_geometry (EXIT=0). The
+  invalid member is Mas/VEGA.MAS/FNCE02.VRL, failing 'vertex map out of bounds'.
+  Recorded in `docs/current-mission.md` WS13.
+
+## 2026-12-12
 - RaceRoom config compatibility (WS6): 532 config files across the three games; all
   .aiw/.aud/.cam/.car/.eng/.fxm/.gdb/.lma/.rcs/.trk parse with existing tools (0 failures).
   Recorded in `docs/current-mission.md` WS6.

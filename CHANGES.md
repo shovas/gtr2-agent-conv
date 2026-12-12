@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - SCGT full VRL corpus run: 13,292/13,293, single invalid member classified (WS13)
+
+Full `batch_convert --family vrl` run over SportsCarGtUsa: 13,292 written +
+1 `no_vrl_geometry` (`EXIT=0`). The invalid member is `Mas/VEGA.MAS/FNCE02.VRL`
+(3,344 B), failing the `vertex map out of bounds` invariant. WS13 updated.
+
 ## 2026-12-12 - RaceRoom config-mapping compatibility table (WS6)
 
 Measured across RaceRoomTheGame (144 configs), RaceRoomTheGame2 (262) and VolvoTheGame
