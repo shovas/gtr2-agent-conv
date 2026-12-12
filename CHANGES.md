@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - PEB differential: UMU-Proton never creates the GDI table or loads winex11
+
+gdb PEB reads for notepad.exe: host Wine `[PEB+0xF8] = 0xd50000` (GDI table created) vs
+UMU-Proton `0` (never created). The UMU process loaded ntdll/win32u/gdi32/user32 but not
+`winex11.so`, while host Wine initializes the X11 driver. WS1 updated.
+
 ## 2026-12-12 - Per-PID fault attribution: unique-thread fault loop inside the runtime
 
 Guarded launch with the debugger temporarily restored: 110/112 winedbg processes parented

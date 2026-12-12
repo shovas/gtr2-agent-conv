@@ -754,7 +754,12 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      (inside the runtime), each fault was on a **unique thread** (~135 faults in 35 s),
      and `+process` logging produced no process-creation lines -- so the faults come
      from a thread-spawn loop inside the container, not from one identifiable process.
-     Debugger restored to the `/bin/true` no-op afterwards. Launching GE's wine outside the container cannot locate its own
+     Debugger restored to the `/bin/true` no-op afterwards.
+     PEB differential (gdb, 2026-12-12, notepad.exe): **host Wine [PEB+0xF8] =
+     0xd50000 (GDI table created) vs UMU-Proton 0 (never created)**; the UMU process
+     had loaded `ntdll/win32u/gdi32/user32` but **not `winex11.so`**, while host Wine
+     initializes the X11 driver. Next: determine why win32u never loads/initializes
+     winex11 under UMU (dependency or driver-open failure). Launching GE's wine outside the container cannot locate its own
      DLLs (wine derives the DLL dir from the loader path), so a faithful test needs the
      pressure-vessel path. Both runtime options are now documented blockers: UMU-Proton
      (GDI-init fault storm) and GE-Proton (earliest-loader failure under umu). Next: a
