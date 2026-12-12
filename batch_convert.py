@@ -43,12 +43,15 @@ DEFAULT_ROOTS = {
     # sampled conversions from each pass geometry/UV validation 20/20.
     # Top Race 2009 joined the family 2026-12-12 (200/200 sampled members
     # decode with the same skip=4 decoder; 18,311 GMT members in 26 MAS).
+    # Superleague Formula 2009 joined 2026-12-12 (skip=4 verified; 100/100
+    # batch sample written; 3,773 GMT members in 28 MAS).
     "gsc": (
         CORPUS_ROOT / "CopaPetrobrasdeMarcas",
         CORPUS_ROOT / "GameStockCar",
         CORPUS_ROOT / "StockCarExtreme",
         CORPUS_ROOT / "Automobilista",
         CORPUS_ROOT / "SimuladorTopRace2009",
+        CORPUS_ROOT / "SuperleagueFormula2009",
     ),
 }
 

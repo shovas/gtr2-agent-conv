@@ -21,6 +21,12 @@ class FamilyFilterTest(unittest.TestCase):
         gsc_roots = batch_convert.DEFAULT_ROOTS["gsc"]
         self.assertIn(CORPUS_ROOT / "SimuladorTopRace2009", tuple(gsc_roots))
 
+    def test_superleague_in_gsc_family(self):
+        """Superleague shares the ISI skip=4 decoder, so it is a gsc root."""
+        from corpus_paths import CORPUS_ROOT
+        gsc_roots = batch_convert.DEFAULT_ROOTS["gsc"]
+        self.assertIn(CORPUS_ROOT / "SuperleagueFormula2009", tuple(gsc_roots))
+
     def test_roots_subset_limits_families(self):
         """batch_convert with a roots subset only processes requested families."""
         template = _template()

@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Superleague Formula 2009 (WS9): 28/28 MAS archives read OK; 3,773 GMT members; GMTs are
+  ISI-encrypted with skip=4 (old-layout after decryption, `is_old=True`); 100/100 batch
+  sample converted through the GSC family; added as a `gsc` family root (regression test).
+  Recorded in `docs/current-mission.md` WS9.
+
+## 2026-12-12
 - Lexus IS F Track Time dry-run (WS14): 21/21 MAS archives read OK; 1,712 GMT members
   (+897 dds, 651 tga, 143 bmp, 64 psh, 39 vsh, 25 jpg, 8 gfx, 1 bik); 200/200 sampled
   GMTs parse; 100/100 sampled old-layout GMTs convert to GTR2 layout and re-parse.

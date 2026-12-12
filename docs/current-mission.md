@@ -245,7 +245,12 @@ long-term; bounded investigation budgets per step).
 
 ### WS9 — Superleague F2009 conversion (P2, active)
 - **Status**: Config parsers verified (6 locations, 19 `.veh`, 18 `.rcd`, 3 `.cam`, 6 `.scn`).
-- **Next steps**: vehicle/track conversion, full corpus coverage (28 MAS archives). Done-when:
+  Task #14 (2026-12-12): 28/28 MAS archives read OK; **3,773 GMT members** (+2,285 dds,
+  993 tga, 92 bmp, 58 psh, 37 vsh, 27 jpg, 7 gfx); GMTs are ISI-encrypted with **skip=4**
+  (old-layout after decryption, verified `is_old=True`); 100/100 batch sample converted
+  through the GSC family (`reason[ok]=100`); `SuperleagueFormula2009` added as a `gsc`
+  family root (regression test).
+- **Next steps**: full corpus coverage (3,773 GMTs); vehicle/track conversion. Done-when:
   numeric coverage report.
 
 ### WS10 — TC 2000 conversion (P2, active)
@@ -451,7 +456,7 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 11 | Pit-spot warning classification (blocker #5) | P2 | ≤4 attempts | Evidence-backed source identified | OPEN |
 | 12 | F1 2000/01/02 full MAS corpus coverage (WS11) | P2 | background | Numeric report | DONE (MAS 261/261; MTS 355/12,632) |
 | 13 | Top Race 2009 decoder integration (WS7) | P2 | one session | Batch report | PARTIAL (integrated; 100/100 batch sample; full corpus open) |
-| 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | PARTIAL (Lexus dry-run done: 1,712 GMTs, 100/100 convert) |
+| 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | PARTIAL (Lexus 100/100; Superleague 100/100; TC2000 open) |
 | 15 | Hard blockers (f0, column 4, small_b, MTS 4.20, HAT) — consumer tracing only (§5) | P3 | ≤8 attempts each | Decoder or documented blocker | DEAD END (do not repeat) |
 
 ---
@@ -532,7 +537,8 @@ they disagree, this section is the execution plan.
 - **Done-when**: report with decoded count + classified gaps.
 
 #### Task #14 — Superleague/TC2000/Lexus full coverage (WS9/10/14) [PARTIAL]
-- **WS9**: full coverage (28 MAS archives) — OPEN.
+- **WS9**: PARTIAL 2026-12-12 — 28/28 MAS OK; 3,773 GMTs (skip=4); 100/100 batch sample
+  converted; added as a `gsc` family root. Remaining: full corpus coverage.
 - **WS10**: full coverage; vehicle conversion via `convert_car()` (reuse WS2) — OPEN.
 - **WS14**: dry-run DONE 2026-12-12 (21/21 MAS OK; 1,712 GMT members; 200/200 parse;
   100/100 old→new conversion OK). Remaining: batch family wiring, vehicle-side

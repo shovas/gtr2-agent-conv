@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Superleague F2009 integrated into the GSC batch family (WS9)
+
+`batch_convert.py` now treats `SuperleagueFormula2009` as a `gsc` family root: 28/28 MAS
+archives read OK with 3,773 GMT members (+2,285 dds, 993 tga, 92 bmp, 58 psh, 37 vsh,
+27 jpg, 7 gfx); GMTs are ISI-encrypted with skip=4 (old-layout after decryption) and a
+100/100 batch sample converted with 0 failures (`reason[ok]=100`). Regression test
+`FamilyFilterTest.test_superleague_in_gsc_family`. WS9, queue row 14 and §12 task #14
+updated.
+
 ## 2026-12-12 - Lexus IS F Track Time dry-run (WS14)
 
 21/21 Lexus MAS archives read OK; full member inventory is 1,712 GMTs (+897 dds,
