@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - F1CS2000 surveyed; F1 2000 + F1CS2000 added to the vrl family (WS11)
+
+F1 Championship Season 2000: 118 type-5 MAS archives all read OK with the same profile as
+F1 2000 (25,392 `.vrl` + 5,517 `.bmp`); 100/100 sampled VRLs decode with the f1_2000
+variant reader. `batch_convert.DEFAULT_ROOTS["vrl"]` now covers SportsCarGtUsa, F12000
+and F1CS2000 (regression test `test_f1_corpora_in_vrl_family`).
+
 ## 2026-12-12 - NASCAR Thunder 2003/2004 first coverage (WS15)
 
 NT2003: 179 MAS type-3 archives all read OK (10,397 `.mts`, 4,486 `.tga`, 3,437 `.bmp`,

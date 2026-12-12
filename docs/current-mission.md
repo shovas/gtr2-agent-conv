@@ -95,6 +95,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 - **F1 2000/2001/2002**: MAS type-2/5/6 readers verified (118/80/63 archives); MTS partial.
   Task #12 (2026-12-11): 261/261 archives read OK; F12001 `.mts` = nested MAS type-2;
   F12002 MTS 12,632 geometry-decoded, 745 with triangles, 355 GTR2 GMTs written.
+  F1CS2000 (2026-12-12): 118 type-5 MAS all read OK, same profile as F12000 (25,392
+  `.vrl` + 5,517 `.bmp`); 100/100 sampled VRLs decode with the f1_2000 variant. Both
+  F12000 and F1CS2000 are now `vrl` family roots in `batch_convert.py` (regression test).
 - **NASCAR SimRacing**: MTS 4.10/4.20 readers; 1,506 `.hdr`/`.dat` MP3 pairs decoded.
 - **SCGT**: 61 type-2 `.mas`; VRL→GTR2 converter verified (13,292/13,293 batch members).
 

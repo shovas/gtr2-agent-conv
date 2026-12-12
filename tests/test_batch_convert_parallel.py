@@ -33,6 +33,14 @@ class FamilyFilterTest(unittest.TestCase):
         gsc_roots = batch_convert.DEFAULT_ROOTS["gsc"]
         self.assertIn(CORPUS_ROOT / "TC2000", tuple(gsc_roots))
 
+    def test_f1_corpora_in_vrl_family(self):
+        """F1 2000 and F1CS2000 use the F1 2000 VRL variant, so they are vrl roots."""
+        from corpus_paths import CORPUS_ROOT
+        roots = batch_convert.DEFAULT_ROOTS["vrl"]
+        self.assertIn(CORPUS_ROOT / "SportsCarGtUsa", tuple(roots))
+        self.assertIn(CORPUS_ROOT / "F12000", tuple(roots))
+        self.assertIn(CORPUS_ROOT / "F1CS2000", tuple(roots))
+
     def test_lexus_in_oldgmt_family(self):
         """Lexus ships plain old-layout GMT members, handled by the oldgmt family."""
         from corpus_paths import CORPUS_ROOT

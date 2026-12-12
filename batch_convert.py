@@ -32,7 +32,11 @@ import vrl_to_gmt
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_ROOTS = {
-    "vrl": CORPUS_ROOT / "SportsCarGtUsa",
+    # F1 2000 and F1CS2000 share the F1 2000 VRL variant (100/100 sampled in
+    # F1CS2000 decode with read_vrl's fallback); SCGT is the canonical source.
+    "vrl": (CORPUS_ROOT / "SportsCarGtUsa",
+            CORPUS_ROOT / "F12000",
+            CORPUS_ROOT / "F1CS2000"),
     "gtr1": CORPUS_ROOT / "GTR1Vanilla",
     # Race 07 DLC meshes are loose `RaceGMT\0` files, not archive members.
     "racegmt": CORPUS_ROOT / "Race07Complete",

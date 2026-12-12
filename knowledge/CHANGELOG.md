@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- F1CS2000 surveyed (WS11): 118 type-5 MAS all OK, 25,392 .vrl + 5,517 .bmp (same as
+  F12000); 100/100 sampled VRLs decode with the f1_2000 variant. F12000 + F1CS2000 added
+  to `batch_convert` vrl roots.
+
+## 2026-12-12
 - NT2003/NT2004 first coverage (WS15): all MAS readable (179 + 136 type-3); MTS sample
   300 each -> NT2003 296 v4.10/296 geometry/20 triangles/8 GMTs; NT2004 300 v4.10/299
   geometry/0 triangles/0 GMTs. Recorded in `docs/current-mission.md` WS15.
