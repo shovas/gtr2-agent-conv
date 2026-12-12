@@ -515,13 +515,12 @@ is decisively rejected.
 
 ## 7. Improvements & new ideas (backlog)
 
-1. **Volvo reuse of RaceRoom converter** — Volvo GMTs decrypt with `volvo` key to GTR2 layout;
-   generalize `raceroom_to_gtr2.py` with source-path/key options to cover 2,026 Volvo GMTs. P1.
-2. **Generalize `convert_car()`** — it already converts RF1 dirs unchanged (12/12); rename into a
-   shared `vehicle_to_gtr2.convert_car()` used by Race07/RF1/Volvo/RaceRoom. Avoid four parallel
-   pipelines. P1.
-3. **`carryover_to_gtr2.py`** — byte-preserving archive carryover for GTR1/BMW/Volvo same-name
-   assets, with `mas_tool.read_archive` validation. P1 (unblocks WS8).
+1. ~~**Volvo reuse of RaceRoom converter**~~ — **DONE** (task #5; the converter was already
+   source-agnostic; VolvoTheGame 2,026/2,026 converted in the full race-room run).
+2. ~~**Generalize `convert_car()`**~~ — **DONE** (task #6): `vehicle_to_gtr2.py` facade
+   re-exports the family-agnostic implementation used by Race07/RF1/BMW/Volvo/GSC.
+3. ~~**`carryover_to_gtr2.py`**~~ — **DONE 2026-12-12**: byte-preserving carryover tool with
+   `mas_tool.read_archive` validation and `--reference` classification.
 4. **Telemetry blocker may already be solved** — `gtr2_drive_linux.py` reads the correct shared
    map; verify vehicle-name field on converted cars. P0 (mission gate).
 5. **Producer/consumer tracing for hard blockers** — the only productive path for `f0`,
@@ -536,8 +535,9 @@ is decisively rejected.
    runs in `rf1_whole_game.py` (shared with `gtl_whole_game.py` via import); both reports
    include a `run_delta` summary and per-item `run_deltas`; regression test in
    `tests/test_rf1_whole_game.py`.
-9. **Metamorphic HAT regressions** — perturb AIW heights/positions; assert midpoint fields,
-   shared-edge fraction, validator invariants (seeded rotating samples). P2.
+9. ~~**Metamorphic HAT regressions**~~ — **DONE**: `tests/test_hat_metamorphic.py` covers
+   xz translation, uniform scaling (topology preserved) and uniform height shift with
+   auto-fit; seeded rotating samples remain a nice-to-have.
 
 ---
 
