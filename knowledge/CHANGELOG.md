@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- F12001 `.mts` nested-MAS structure quantified (WS11): 50/50 payloads read as nested MAS
+  type-2, 169 inner entries (143 extension-less, 25 .bmp).
+
+## 2026-12-12
 - Cross-family physics key map (WS2/WS4): RF1 .hdv 396 keys, GSC .hdv 314, GTR2 .hdc 236,
   GTL .hdc 255, Race07 .hdc 247 (35/127 non-empty, binary). RF1+GSC .hdv vs GTR2 .hdc:
   234 shared, 165 .hdv-only, 2 .hdc-only (bbodyleft, undertray11). In

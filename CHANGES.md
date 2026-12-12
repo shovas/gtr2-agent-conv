@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - F12001 nested-MAS structure quantified (WS11)
+
+A 50-payload sample of F12001 `.mts` members read 50/50 as nested MAS type-2 archives with
+169 inner entries (143 extension-less, 25 `.bmp`) — confirming they are containers, not
+CUBE MTS meshes. WS11 updated.
+
 ## 2026-12-12 - Cross-family physics key map measured (WS2/WS4)
 
 Key sets across reference corpora: RF1 `.hdv` 23/23 non-empty (396 keys), GSC `.hdv`

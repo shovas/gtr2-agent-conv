@@ -338,7 +338,8 @@ long-term; bounded investigation budgets per step).
   Task #12 full-coverage measurement (2026-12-11): **261/261 MAS archives read OK, 0 failures**
   (F12000 118: 25,392 .vrl + 5,517 .bmp; F12001 80: 11,365 .mts; F12002 63: 13,100 .mts).
   Structural finding: F12001's `.mts` payloads are **nested MAS type-2 archives**, not CUBE
-  MTS (F12002: 12,640 true CUBE MTS 4.10 + 460 nested MAS). F12002 MTS: mesh table 12,632,
+  MTS (F12002: 12,640 true CUBE MTS 4.10 + 460 nested MAS); a 50-payload F12001 sample read
+  50/50 as nested MAS with 169 inner entries (143 extension-less, 25 `.bmp`). F12002 MTS: mesh table 12,632,
   geometry decoded 12,632, **triangles present 745, GTR2 GMT written 355** (supersedes the
   earlier 389/~1,715 estimate, which spanned F12002/F1C/NascarSimRacing). Evidence:
   `$HOME/tmp/opencode/f1_coverage/MEASUREMENT.md`.
