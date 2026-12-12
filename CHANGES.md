@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Top Race 2009 full corpus coverage complete (WS7)
+
+18,311 scanned -> **18,190 written** (99.3%); skips classified: 1 `no_gsc_geometry`,
+120 material-verification notes (`BLACKDIRT` looks like terrain but lacks a SimBin
+prefix; suggest prefix `DIRT`). Report:
+`$HOME/tmp/opencode/gsc_family_full/SimuladorTopRace2009_report.txt`. WS7 updated.
+
 ## 2026-12-12 - NASCAR SimRacing full MTS corpus coverage (WS12)
 
 26,541 MTS members (loose + 311 MAS): 25,757 are version 4.20 (hard-blocked: needs

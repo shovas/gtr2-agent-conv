@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Top Race 2009 full corpus coverage (WS7): 18,311 scanned -> 18,190 written; 1
+  no_gsc_geometry; 120 material-verification notes (BLACKDIRT lacks a SimBin prefix,
+  suggest DIRT). Report in `$HOME/tmp/opencode/gsc_family_full/`.
+
+## 2026-12-12
 - NASCAR SimRacing full MTS corpus coverage (WS12): 26,541 MTS members (loose + 311 MAS),
   25,757 version 4.20 (hard-blocked) + 784 version 4.10; mesh table/geometry decode on
   26,458; triangles on only 22; 0 GTR2 GMTs written with the M-FPDriver2 template.

@@ -242,11 +242,15 @@ long-term; bounded investigation budgets per step).
   GSC skip=4 decoder (`decode_gsc_member`); `SimuladorTopRace2009` is now a `gsc`
   family root in `batch_convert.py` (regression test) and a 100/100 batch sample
   converted with 0 failures (`reason[ok]=100`).
-- **Next steps**: full corpus coverage (18,311 GMTs); vehicle/texture conversion.
+- **Full corpus coverage DONE (2026-12-12)**: 18,311 scanned -> **18,190 written**;
+  skips classified: 1 `no_gsc_geometry`, 120 material-verification notes
+  (`BLACKDIRT` looks like terrain but lacks a SimBin prefix; suggest prefix `DIRT`).
+  Report: `$HOME/tmp/opencode/gsc_family_full/SimuladorTopRace2009_report.txt`.
   Vehicle-side (2026-12-12): `convert_car()` on `GameData/Vehicles` converted 118 meshes,
   359 archive members, 241 textures, 0 failed meshes (manifest
   `$HOME/tmp/opencode/veh_family_batch/manifest.json`).
-  Done-when: report with decoded count + classified gaps.
+- **Next steps**: review the 120 BLACKDIRT prefix notes (material naming gap, not a
+  converter bug); texture/sound conversion.
 
 ### WS8 — BMW M3 Challenge conversion (P1, active — track path DONE 2026-12-11)
 - **Status** (task #4): `.bmw` archives are GMOTORMAS10 (= GTR2 `.gtr`) with GTR2-layout
