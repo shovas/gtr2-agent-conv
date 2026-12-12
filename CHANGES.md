@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - TC 2000 integrated into the GSC batch family (WS10)
+
+`batch_convert.py` now treats `TC2000` as a `gsc` family root: 34/34 MAS archives read
+OK with 18,888 GMT members (+3,150 dds, 1,143 tga, 132 bmp, 58 psh, 37 vsh, 189 mp3);
+GMTs are ISI-encrypted with skip=4 (old-layout after decryption, 20/20 sampled) and a
+100/100 batch sample converted with 0 failures (`reason[ok]=100`). Regression test
+`FamilyFilterTest.test_tc2000_in_gsc_family`. WS10, queue row 14 and §12 task #14
+updated.
+
 ## 2026-12-12 - Superleague F2009 integrated into the GSC batch family (WS9)
 
 `batch_convert.py` now treats `SuperleagueFormula2009` as a `gsc` family root: 28/28 MAS

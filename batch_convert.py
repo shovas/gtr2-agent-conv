@@ -45,6 +45,8 @@ DEFAULT_ROOTS = {
     # decode with the same skip=4 decoder; 18,311 GMT members in 26 MAS).
     # Superleague Formula 2009 joined 2026-12-12 (skip=4 verified; 100/100
     # batch sample written; 3,773 GMT members in 28 MAS).
+    # TC 2000 joined 2026-12-12 (skip=4 verified; 100/100 batch sample
+    # written; 18,888 GMT members in 34 MAS).
     "gsc": (
         CORPUS_ROOT / "CopaPetrobrasdeMarcas",
         CORPUS_ROOT / "GameStockCar",
@@ -52,6 +54,7 @@ DEFAULT_ROOTS = {
         CORPUS_ROOT / "Automobilista",
         CORPUS_ROOT / "SimuladorTopRace2009",
         CORPUS_ROOT / "SuperleagueFormula2009",
+        CORPUS_ROOT / "TC2000",
     ),
 }
 
