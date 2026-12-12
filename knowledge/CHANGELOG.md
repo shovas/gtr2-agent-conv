@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-11 22:12:00 -0500
+- Task #6 (shared vehicle conversion): `vehicle_to_gtr2.py` facade re-exports the family-agnostic `convert_car()`/`validate_output()`/`_fix_hdc_tire_settings()` from `race07_vehicle_to_gtr2.py` (no new conversion logic); verified the implementation was already generic across 4 families — Race07 33/33 cars, RF1 12/12 vehicle dirs, BMW M3 Challenge (Safetycar + BMW M3, 0 failed meshes; BMW M3 35 archives/33 textures), Volvo The Game (S40 + SafetyCar, 0 failed meshes; 78/41 meshes) — with facade CLI + 2 regression tests (`tests/test_vehicle_to_gtr2.py`).
+- Task #7 (batch_convert family filter): `batch_convert.py` gained repeatable `--family` CLI option and `batch_convert(roots=...)` subset filtering, enabling per-family measurements (e.g. `--family gsc`); regression test `FamilyFilterTest`. Bounded stratified samples recorded: GSC 500/500 written (0 failures); RaceRoom/Volvo 500/500 files each check mode (0 errors, all gtr2-layout) and 150/150 written each write mode. Recorded in `docs/current-mission.md` (§2.2, WS5/WS6), `CHANGES.md`; evidence in `$HOME/tmp/opencode/gsc_full/MEASUREMENT.md` and `$HOME/tmp/opencode/rr_full/MEASUREMENT.md`.
+
 ## 2026-12-10 16:30:00 -0500
 - Current mission plan (2026-12-10): `docs/current-mission.md` restructured into a plan (verified facts, measured reality, per-workstream status/verified/next steps/done-when, problems list, operating notes); `AGENTS.md` current-mission line now refers to the full plan and its stale testing budget bullets were replaced with a pointer to `docs/testing-protocol.md`; `docs/status-handoff.md` "What to do next" points to the plan and the repo-count line corrected (8 commits ahead).
 

@@ -111,6 +111,8 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 python3 batch_convert.py --template template.gmt --out /tmp/gtr2_meshes --limit 10
 ```
 
+To measure a single family (e.g. the GSC-family roots), add `--family gsc` (repeatable).
+
 ## 1. Inspect MAS archives (`.gtr`, `.gtl`, `.mas`)
 
 **What it does**: Lists, extracts, creates, and modifies GMOTORMAS10 MAS archives used by GTR2/GT Legends.

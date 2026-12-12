@@ -222,6 +222,9 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
 
     for kind, ext in (("vrl", ".vrl"), ("gtr1", ".gmt"), ("gsc", ".gmt"),
                       ("racegmt", ".gmt"), ("mts", ".mts")):
+        # ``roots`` may select a family subset; skip kinds not requested.
+        if roots is not None and kind not in roots:
+            continue
         (out_dir / kind).mkdir(exist_ok=True)
         scanned = 0
         selected = roots.get(kind, DEFAULT_ROOTS[kind])
@@ -294,13 +297,18 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int, default=0, help="max members per family (0 = all)")
     ap.add_argument("--jobs", type=int, default=1,
                     help="parallel workers (1 = serial, default; max 4)")
+    ap.add_argument("--family", action="append", default=[],
+                    choices=sorted(DEFAULT_ROOTS),
+                    help="only convert this family (repeatable; default: all)")
     args = ap.parse_args(argv)
     try:
         template = Path(args.template).read_bytes()
         gmt_format.parse_gmt("template.gmt", data=template)  # fail early on bad template
         reasons: dict[str, int] = {}
+        roots = ({k: v for k, v in DEFAULT_ROOTS.items() if k in args.family}
+                 if args.family else None)
         report = batch_convert(template, Path(args.out), args.limit,
-                               reasons=reasons, jobs=args.jobs)
+                               roots=roots, reasons=reasons, jobs=args.jobs)
     except OSError as exc:
         print(f"batch_convert: {exc}", file=sys.stderr)
         return 2

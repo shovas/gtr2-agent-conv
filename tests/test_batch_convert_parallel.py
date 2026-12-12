@@ -14,6 +14,22 @@ import batch_convert  # noqa: E402
 import mas_tool  # noqa: E402
 
 
+class FamilyFilterTest(unittest.TestCase):
+    def test_roots_subset_limits_families(self):
+        """batch_convert with a roots subset only processes requested families."""
+        template = _template()
+        if not template:
+            self.skipTest("GTR2 template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            roots = {"gsc": (CORPUS_ROOT / "GameStockCar",)}
+            report = batch_convert.batch_convert(
+                template, Path(td), limit=2, roots=roots, jobs=1)
+            families = {k.split("_")[0] for k in report
+                        if k.endswith(("_scanned", "_written"))}
+            self.assertEqual(families, {"gsc"}, report)
+
+
 def _template() -> bytes:
     archive = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/Brno/Brno.gtr")
     if not archive.is_file():

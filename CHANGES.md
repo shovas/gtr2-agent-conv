@@ -2,6 +2,23 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-11 22:09:43 -0500 - Shared vehicle conversion facade + batch_convert --family + bounded corpus samples
+
+Task #6: add `vehicle_to_gtr2.py`, a thin shared facade re-exporting the family-agnostic
+`convert_car()`, `validate_output()` and `_fix_hdc_tire_settings` implementation (no new
+conversion logic) with a CLI (`vehicle_to_gtr2.py <src> <dst>`). Verified that the
+implementation was already generic across four families: Race07 33/33 cars,
+RF1 12/12 vehicle dirs, BMW M3 Challenge (Safetycar + BMW M3: 0 failed meshes,
+35 archives/33 textures on BMW M3), Volvo The Game (S40 + SafetyCar: 0 failed
+meshes, 78/41 meshes); facade smoke on BMW M3 validation passes. New regression
+tests `tests/test_vehicle_to_gtr2.py` (2). Task #7: add `--family` (repeatable) to
+`batch_convert.py` so a single family (e.g. `gsc`) can be measured without touching
+unrelated vrl/gtr1/racegmt/mts families; `batch_convert()` gained a `roots` subset
+filter with regression test `FamilyFilterTest`. Bounded stratified samples recorded:
+GSC 500/500 converted (0 failures); RaceRoom/Volvo 500/500 files each (0 errors,
+all gtr2-layout) check mode and 150/150 written each (0 errors) write mode. Docs:
+`docs/current-mission.md` (WS5/WS6 status, verified state), `FEATURES.md` (`--family`).
+
 ## 2026-12-11 20:31:47 -0500 - Full mission plan documented; AGENTS.md points to it
 
 `docs/current-mission.md` rewritten as the authoritative evidence-first plan covering all

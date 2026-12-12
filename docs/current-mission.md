@@ -54,7 +54,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | CUBE MTS 4.10/4.20 | `mts_format.py` | Geometry table, submesh records, triangle records |
 | Text config parsing | `simbin_text_tool.py` | `.veh/.svm/.gdb/.car/.aiw/.cam/.hdv/.eng/.tyr/.hdc/.dmg/.rcd/.scn/.plr/...` |
 | Batch mesh conversion | `batch_convert.py` | SCGT/GTR1/GSC/RaceGMT/CUBE MTS families; verified outputs only |
-| Vehicle conversion | `race07_vehicle_to_gtr2.py` | Race07 33/33 cars; RF1 12/12 vehicle dirs; HDC key fix |
+| Vehicle conversion | `race07_vehicle_to_gtr2.py` (shared facade `vehicle_to_gtr2.py`) | Race07 33/33 cars; RF1 12/12 vehicle dirs; HDC key fix; cross-family check (Race07 33/33, RF1 12/12, BMW M3 Challenge, Volvo The Game — 0 failed meshes) |
 | RaceRoom conversion | `raceroom_to_gtr2.py` | 60/60 sampled GMTs across both RaceRoom games |
 | Validation | `validate_conversion.py`/`validate_materials.py`/`validate_runtime_safety.py` | Structural + semantic validators |
 | Status dashboard | `conversion_status.py` | Per-family report (needs refresh — see §6) |
@@ -72,11 +72,15 @@ corpus, and all remaining limitations explicitly justified with evidence.
   single class `physics_warning=missing .eng or .hdc`, a documented fidelity gap — RF1 uses `.hdv`).
 - **GTL**: 11/11 locations; whole-game driver verified; HAT generation operational.
 - **GameStockCar**: 10/10 locations; whole-game driver verified.
-- **Automobilista/GSC family**: GSC batch converter verified 20/20 sampled; 91,974 old-layout
-  GMTs (91,962 GSC-encrypted) inventoried, coverage not measured at scale.
+- **Automobilista/GSC family**: GSC batch converter verified 20/20 sampled; task #7
+  (2026-12-11) raised this to a 500/500 stratified sample (0 failures) via
+  `batch_convert.py --limit 500 --jobs 4 --family gsc`; 91,974 old-layout GMTs
+  (91,962 GSC-encrypted) inventoried, full-corpus coverage still open.
 - **RaceRoom**: `raceroom_to_gtr2.py` converts loose JCA GMTs via `volvo` key to GTR2 layout
   (write as-is) or `RaceGMT\0` variant (via `race_gmt.to_gtr2_gmt`); 14,525 GMTs across
-  both games, 60/60 sampled clean; regression tests in `tests/test_raceroom_to_gtr2.py`.
+  both games, 60/60 sampled clean; task #7 bounded samples (2026-12-11): 500/500 files
+  each game (0 errors, all gtr2-layout) check mode; 150/150 written each game (0 errors)
+  write mode; regression tests in `tests/test_raceroom_to_gtr2.py`.
 - **Top Race 2009**: 118/118 GMTs decodable via `read_gsc_geometry()` with `skip=4`.
 - **BMW M3 Challenge**: 26/26 same-name GMTs byte-identical to GTR2; `.bmw` = GMOTORMAS10
   (identical to `.gtr`); GSM discovery blocked by `.scn`-only discovery (see §3 WS8).
@@ -161,12 +165,16 @@ long-term; bounded investigation budgets per step).
 - **Next steps**: Vehicle-side inventory and physics mapping (reuse WS2 methods); batch report.
 
 ### WS5 — Automobilista / GSC full corpus coverage (P1, active)
-- **Status**: GSC batch converter verified 20/20 sampled; 91,962 old-layout GMTs unmeasured.
+- **Status**: GSC batch converter verified 20/20 sampled; task #7 (2026-12-11) raised this
+  to a 500/500 stratified sample (0 failures) via `batch_convert.py --limit 500 --jobs 4
+  --family gsc` across all four roots. Full-corpus enumeration (91,962 GMTs, ~55 GB) is a
+  multi-hour job and remains open. Evidence: `$HOME/tmp/opencode/gsc_full/MEASUREMENT.md`.
+  Added `--family` CLI option to `batch_convert.py` with regression test.
 - **Next steps**:
-  1. **Full corpus coverage measurement**: `batch_convert.py --jobs 4 --limit 0` on GSC roots
-     (Automobilista 470 MAS, StockCarExtreme 196, GameStockCar 48, Copa 50) writing to
-     `$HOME/tmp/opencode/gsc_full/`. Done-when: report with scanned/written/skip reasons.
-     Budget: long-running; schedule in background, do not poll; check every ~10 min only.
+  1. **Full corpus coverage measurement**: `batch_convert.py --jobs 4 --limit 0 --family gsc`
+     writing to `$HOME/tmp/opencode/gsc_full/`. Done-when: report with scanned/written/skip
+     reasons. Budget: multi-hour; schedule in a dedicated long-running session, not a
+     bounded turn (converter writes its report only at completion).
   2. **Dependency-resolution validation at scale**: resolved vs unresolved texture refs,
      material preservation, with classified reasons. Done-when: numeric report.
 
@@ -176,6 +184,11 @@ long-term; bounded investigation budgets per step).
   (auto-detected key + arbitrary source dir), so VolvoTheGame's 2,026 JCA GMTs
   convert with **no functional change** — 30/30 sampled convert (all `gtr2-layout`).
   `python3 raceroom_to_gtr2.py --check ../isimotor/VolvoTheGame` works as-is.
+  Bounded stratified samples (2026-12-11): check mode, limit 500 per game —
+  RaceRoomTheGame / RaceRoomTheGame2 / VolvoTheGame each 500/500 files, 0 errors,
+  all `gtr2-layout`; write-enabled bounded sample, limit 150 per game — each
+  150/150 files written, 0 errors, all `gtr2-layout`. Outputs under
+  `$HOME/tmp/opencode/rr_sample_out/`.
 - **Next steps**:
   1. **Full corpus run**: `raceroom_to_gtr2.py` on both RaceRoom games (14,525 GMTs) and
      VolvoTheGame (2,026 GMTs) into `$HOME/tmp/opencode/rr_full/`. Done-when: manifest with
