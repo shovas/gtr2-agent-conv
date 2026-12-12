@@ -410,7 +410,9 @@ long-term; bounded investigation budgets per step).
      12,285 `mts_no_plausible_geometry`, EXIT=0** (outputs under
      `$HOME/tmp/opencode/f12002_mts_full/`). F1 Challenge measured 2026-12-12: 14,834
      `.mts` members (13,769 v4.10 + 1,065 nested-MAS), 13,766 geometry-decoded, 955 with
-     triangles, **470 converted**. Do NOT attempt 4.20 geometry (hard blocker, §4).
+     triangles, **470 converted**; full F1C MTS run DONE: 13,769 scanned -> 470 written,
+     13,299 `mts_no_plausible_geometry`, EXIT=0 (outputs in
+     `$HOME/tmp/opencode/f1c_mts_full/`). Do NOT attempt 4.20 geometry (hard blocker, §4).
   3. Vehicle/texture conversion where feasible. Vehicle-side (2026-12-12): `convert_car()` on
      the three F1 Vehicles trees converted F12000 50/50, F12001 29/29, F12002 115 archive
      members / 129 textures, 0 failed meshes (manifest

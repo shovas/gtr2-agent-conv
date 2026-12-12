@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - F1 Challenge MTS full run: 470/13,769 written
+
+Full `mts` conversion run on F1C: 13,769 scanned -> **470 written**, 13,299
+`mts_no_plausible_geometry`, EXIT=0; outputs in `$HOME/tmp/opencode/f1c_mts_full/`.
+Matches the earlier measurement. WS11 updated.
+
 ## 2026-12-12 - GDI trace: container device-creation failures (c0000022) plus null+0x18 variant
 
 A `+win32u,+gdi` notepad trace under UMU-Proton shows MountMgr/winebus/nsi device creation

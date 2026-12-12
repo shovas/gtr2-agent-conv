@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- F1 Challenge MTS full run: 13,769 scanned -> 470 written (13,299 no plausible
+  geometry), EXIT=0, outputs in `$HOME/tmp/opencode/f1c_mts_full/`. WS11.
+
+## 2026-12-12
 - GDI trace under UMU-Proton: device creation fails c0000022 (MountMgr/winebus/nsi) and a
   null+0x18 fault variant appears (0x6FFFFEA4DCF6) besides null+0x36E. Recorded in WS1.
 
