@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GDI trace under UMU-Proton: device creation fails c0000022 (MountMgr/winebus/nsi) and a
+  null+0x18 fault variant appears (0x6FFFFEA4DCF6) besides null+0x36E. Recorded in WS1.
+
+## 2026-12-12
 - GDI under UMU-Proton unreliable even with X: notepad.exe gets a 10x10 window and 140
   faults. GE-Proton comparison: identical WINEDLLPATH logic and same wine binary arch.
   Recorded in WS1.

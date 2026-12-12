@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GDI trace: container device-creation failures (c0000022) plus null+0x18 variant
+
+A `+win32u,+gdi` notepad trace under UMU-Proton shows MountMgr/winebus/nsi device creation
+failing with `c0000022` (access denied) and a second fault variant at `null+0x18`
+(`0x6FFFFEA4DCF6`). Recorded as a runtime blocker with exact evidence; deeper Wine
+debugging belongs in a dedicated session. WS1 updated.
+
 ## 2026-12-12 - GDI under UMU-Proton is unreliable even with X available
 
 With Xvfb :79 running, `notepad.exe` under UMU-Proton creates only a 10x10 window and still
