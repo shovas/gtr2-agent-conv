@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Blocker #3 bounded attempt 1: crash reproduced with the exact env
+
+Repointed `start_gtr2.sh` to the existing `gtr2_full_sandbox` and ran one bounded launch
+with the exact UMU-Proton+DXVK env (no `+skipoptions`). Result: 3,609 page-fault lines at
+`null+0x36E`; the trace reaches `VidMan::Enter()` (menu) but never `PlayerFile::Restart`.
+Same signature as 2026-12-11, so the crash is not a launcher-path artifact. Evidence:
+`$HOME/tmp/opencode/gtr2_blocker3_attempt_20261212/RESULTS.md`. Next discriminator: a
+debugger backtrace of the faulting thread.
+
 ## 2026-12-12 - Runtime readiness check: start_gtr2.sh points at a missing sandbox
 
 Checked the UMU-Proton runtime prerequisites before a bounded Blocker-3 attempt: the env is

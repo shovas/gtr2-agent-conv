@@ -140,10 +140,16 @@ long-term; bounded investigation budgets per step).
      use the exact successful-run env from `start_gtr2.sh`, no `+skipoptions`, then menu
      navigation to a valid car+track session. Done-when: telemetry shows nonzero vehicle
      name + gear changes + ≥5 m movement. Budget: ≤4 entry attempts per retry cycle.
-     Readiness check 2026-12-12: `git`-level env is intact (Xvfb :79 socket present,
-     `umu-gtr2` prefix present) BUT `start_gtr2.sh` cd's into
-     `gtr2_gpu_probe/sandbox`, which no longer exists; the actual sandbox is
-     `gtr2_full_sandbox` (2.6 GB). Fix the script path before the next attempt.
+     Readiness check 2026-12-12: `start_gtr2.sh` cd'd into
+     `gtr2_gpu_probe/sandbox`, which no longer exists; repointed to
+     `gtr2_full_sandbox` (backup kept). Bounded attempt 1 of a new cycle
+     (2026-12-12): the exact UMU env (no `+skipoptions`) reproduced
+     **3,609 page-fault lines at null+0x36E**; trace reaches
+     `VidMan::Enter()` (menu) with no `PlayerFile::Restart`. Same signature as
+     2026-12-11 -> not a launcher-path artifact. Evidence:
+     `$HOME/tmp/opencode/gtr2_blocker3_attempt_20261212/RESULTS.md`.
+     Next discriminator: debugger backtrace of the faulting thread to identify
+     the object accessed at +0x36E.
   2. **Bounded Blocker-6 measurement** — **DONE 2026-12-11 (task #3)**: reconverted
      Brno and Brno_2007 with the `local_dir` fix; unresolved refs dropped 1→0 and
      3→0 (total 4→0), 0 failed meshes, ~5 min. This is a single-track verification,
