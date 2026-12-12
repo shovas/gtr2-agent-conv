@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GE lib-path injection ineffective; fault storm may be a 64-bit service crash-loop
+
+Injecting `LD_LIBRARY_PATH=/usr/lib/i386-linux-gnu` for GE-Proton did not change the
+kernel32 c0000135 outcome. Reinterpretation recorded: the decoded faulting module was the
+64-bit gdi32 in 64-bit prefix-service processes, so the null+0x36E storm may be a service
+crash-loop separate from the 32-bit GTR2 process - to be checked per-PID in a dedicated
+session. WS1 updated.
+
 ## 2026-12-12 - GE-Proton loader failure pinpointed: 32-bit loader gets host ld.so.cache
 
 `openat` tracing shows GE's 32-bit wine loader searching pressure-vessel override paths

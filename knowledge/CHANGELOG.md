@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GE lib-path injection ineffective (still kernel32 c0000135). Reinterpretation: the
+  decoded fault was 64-bit gdi32 in prefix services, so the null+0x36E storm may be a
+  64-bit service crash-loop separate from the 32-bit GTR2 process. Recorded in WS1.
+
+## 2026-12-12
 - GE-Proton loader failure pinpointed (openat trace): the 32-bit wine loader reads the
   host /etc/ld.so.cache and loads host 64-bit libc, exiting 53; steamrt4's 32-bit libs
   are not in its search path. Recorded in WS1.

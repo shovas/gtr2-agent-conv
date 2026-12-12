@@ -743,7 +743,12 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      the runtime's glibc. An `openat` trace pinpoints it: GE's 32-bit wine loader searches
      the pressure-vessel override paths (all ENOENT), then reads the **host
      `/etc/ld.so.cache`** and loads the **host 64-bit `/lib64/libc.so.6`**, exiting 53
-     (kernel32 c0000135). The runtime's 32-bit libs are never in its search path. Launching GE's wine outside the container cannot locate its own
+     (kernel32 c0000135). The runtime's 32-bit libs are never in its search path;
+     injecting `LD_LIBRARY_PATH=/usr/lib/i386-linux-gnu` did not change the outcome.
+     Reinterpretation note (2026-12-12): the identified faulting module was the **64-bit**
+     gdi32 in 64-bit prefix-service processes (wineboot/services/winedevice), so the
+     fault storm may be a service crash-loop separate from the 32-bit GTR2 process --
+     this should be checked first in a dedicated session (e.g. count faults per PID). Launching GE's wine outside the container cannot locate its own
      DLLs (wine derives the DLL dir from the loader path), so a faithful test needs the
      pressure-vessel path. Both runtime options are now documented blockers: UMU-Proton
      (GDI-init fault storm) and GE-Proton (earliest-loader failure under umu). Next: a
