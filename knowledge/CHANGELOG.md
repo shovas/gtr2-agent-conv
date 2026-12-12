@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Runtime pairings characterized: UMU-Proton reaches the menu but faults in gdi32;
+  host Wine 11.21 is fault-free but built without Vulkan (DXVK impossible) and wined3d
+  exits early; GE-Proton 11-15 fails to init (`kernel32.dll c0000135`, it only has
+  steamrt4). Recorded in WS1.
+
+## 2026-12-12
 - Host Wine GTR2 with wined3d+llvmpipe: reaches d3d init (llvmpipe guessed), exits EXIT=0
   before writing a trace (0 page faults). Host-Wine setup incomplete; 32-bit Vulkan ICD
   for DXVK missing. Recorded in WS1.

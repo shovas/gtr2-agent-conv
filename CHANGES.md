@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Runtime pairings characterized: host Wine has no Vulkan; GE-Proton won't init
+
+Host Wine 11.21 is built without Vulkan support (`vulkan_init_once Wine was built without
+Vulkan support`), so DXVK cannot run there even with the 32-bit ICD env; wined3d exits
+early. GE-Proton 11-15 retried on a fresh prefix still fails with `could not load
+kernel32.dll, status c0000135` (0 faults; only steamrt4 available). Three pairings are
+now characterized. WS1 updated.
+
 ## 2026-12-12 - Host Wine GTR2 with wined3d+llvmpipe exits before writing a trace
 
 The host Wine 11.21 run reaches d3d init (wined3d guesses llvmpipe, 0 page faults) and

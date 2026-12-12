@@ -715,9 +715,15 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      builtin wined3d + software GL it exits cleanly (EXIT=0) without a window because the
      fresh prefix is not configured for GTR2 (no Config.ini/PLR/native DLLs). A
      wined3d + llvmpipe run reaches d3d init (wined3d guesses llvmpipe) then exits
-     (EXIT=0) **before writing a trace** - host Wine needs more setup (32-bit Vulkan ICD
-     for DXVK is missing; wined3d exits early). Next: either finish the host-Wine prefix
-     setup, or fix a Proton build/runtime pairing (GE-Proton needs a matching runtime).
+     (EXIT=0) **before writing a trace**. With the 32-bit ICD env set, DXVK still fails
+     because **host Wine 11.21 was built without Vulkan support** (`err:vulkan:
+     vulkan_init_once Wine was built without Vulkan support`) - so DXVK cannot run under
+     host Wine at all in this env. GE-Proton 11-15 retried on a fresh prefix: still
+     `could not load kernel32.dll, status c0000135` (0 faults), with only steamrt4
+     available. All three runtime pairings are now characterized: UMU-Proton reaches the
+     menu but faults in gdi32; host Wine is fault-free but has no Vulkan and wined3d
+     exits early; GE-Proton does not initialize. Next: debug GE-Proton's kernel32 load
+     (DLL path/runtime pairing) or patch the UMU-Proton GDI issue.
      GE-Proton 11-15 could not initialize (kernel32 load failure) with the current
      runtime, so it was not a usable alternative. Host Wine 11.21 is clean for both the
      64-bit and the `syswow64` reg.exe (0 faults). A pure 32-bit test under UMU-Proton is
