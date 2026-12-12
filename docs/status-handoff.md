@@ -6,8 +6,8 @@ Snapshot for clean-context resumption. Canonical setup recipe:
 
 ## Repository state
 
-- Branch `master`, 8 commits ahead of `origin/master` (push only on explicit
-  prompt after `python3 pre_push_check.py` passes).
+- Branch `master`, 51 commits ahead of `origin/master` as of 2026-12-12 (push only on
+  explicit prompt after `python3 pre_push_check.py` passes).
 - Driver exits GTR2 gracefully via menus by default (`--no-exit-game` opts out); the 7200 s launch timeout is only a safety net (verified 2026-12-05: process gone after menu exit).
 
 Scratch runtime sandbox (disposable, full copy — never symlink assembly):
@@ -17,7 +17,7 @@ Scratch runtime sandbox (disposable, full copy — never symlink assembly):
   `GTR2.exe.bak` kept). Prefix:
   `$HOME/tmp/opencode/gtr2_gpu_probe/pfx`. Launch script (scratch,
   canonical copy in setup doc): `/tmp/run_gtr2_menu.sh`. Xvfb `:79`.
-- Disk: `/home` ~78% full (~399G free at 2026-12-09).
+- Disk: `/home` ~85% full (271G free at 2026-12-12).
 
 ## Current verified state
 
@@ -112,17 +112,19 @@ Scratch runtime sandbox (disposable, full copy — never symlink assembly):
 
 ## What to do next
 
-The full plan (next steps per workstream) is
-`docs/current-mission.md`. Open items: Brno visual sky
-confirmation (converter now skips the shadow-busting 8x8
-`skyboxi.dds` placeholder; visual cockpit confirmation still
-blocked by the FootController session-start race), the Brno
-pit-box wedge (CollTarget/CROWD/twall variants), the session-start
-race rate, WS7 breadth spot-checks, the remaining doc/tooling
-contradictions (budget claims, diK typo, missing PLR-bindings
-tests), and the sandbox minidump. Scratch staging dirs
-(`cleanup-20261207.deleteme` 56 G + the 9.3 G `wholegame_full1`,
-now staged there) await user review.
+The full plan (next steps per workstream) is `docs/current-mission.md` §12
+(detailed next-steps plan) and its ordered task queue. As of 2026-12-12:
+
+- **Runtime**: blockers #3 (page faults at menu), #4 (telemetry name field),
+  #5 (pit-spot warning), #2/#7 (inertia −inf) and #13 (global-material
+  rejection) remain open; the FootController crash is fixed at converter source
+  (6 HDC keys). Use the UMU-Proton+DXVK path, never plain Wine.
+- **Corpus runs**: GSC main full run relaunched (in flight); everything else
+  re-measured (RaceRoom/Volvo, Top Race, Superleague, TC 2000, Lexus, F1 2000
+  VRL, SCGT, F1 MTS, NT2003/04 first coverage).
+- **Docs**: keep `docs/current-mission.md` authoritative; full-conversion-plan
+  is reconciled; corpus-reference carries the measured numbers.
+- Scratch staging dirs (`cleanup-20261207.deleteme` 56 G) await user review.
 
 ## Session handoff — 2026-12-06 late (pilots 119–168, PAUSED)
 
