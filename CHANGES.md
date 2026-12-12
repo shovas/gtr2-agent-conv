@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GTR1 skipped members classified (GTR1Vanilla)
+
+Probe of 3 GMTs per archive across 430 GTR1 `.gtr` archives: 367 probed, 355 convertible
+(173 via the object-mesh path); the 12 failures are descriptor-bearing meshes whose index
+lists yield no valid triangles (IGA_Barcelona/IGA_ENNA/IGA_OSCHERSLEBEN track meshes,
+Viper brake-light meshes) - degenerate index data, not a decoder gap.
+
 ## 2026-12-12 - F1CS2000 surveyed; F1 2000 + F1CS2000 added to the vrl family (WS11)
 
 F1 Championship Season 2000: 118 type-5 MAS archives all read OK with the same profile as

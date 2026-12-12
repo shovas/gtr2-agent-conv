@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GTR1 skipped members classified: 430 .gtr archives; probe 367/355 convertible; 12
+  failures are descriptor-bearing meshes with no valid triangles (IGA track meshes,
+  Viper brake lights) -> degenerate index data.
+
+## 2026-12-12
 - F1CS2000 surveyed (WS11): 118 type-5 MAS all OK, 25,392 .vrl + 5,517 .bmp (same as
   F12000); 100/100 sampled VRLs decode with the f1_2000 variant. F12000 + F1CS2000 added
   to `batch_convert` vrl roots.
