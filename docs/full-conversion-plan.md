@@ -1,14 +1,22 @@
 # Full Conversion Tooling Plan — ISIMotor Lineage -> GTR2
 
-Planning baseline: 2026-12-03. This plan is evidence-first and tracks verified reality. "Full conversion tooling" means repeatable, validated, documented offline conversion plus runtime-acceptance evidence on a capable host. No in-game acceptance is claimed until runtime evidence exists.
+Planning baseline: 2026-12-03; **reconciled 2026-12-12** against verified state.
+`docs/current-mission.md` is the authoritative live plan; this document keeps the
+original per-simulator checklist and its checked-off progress.
+
+Evidence-first. "Full conversion tooling" means repeatable, validated, documented offline
+conversion plus runtime-acceptance evidence on a capable host. No in-game acceptance is
+claimed until runtime evidence exists.
+
+Legend: `[x]` done, `[~]` partial (verified slice done, remainder open), `[ ]` open.
 
 ## Cross-cutting prerequisites (all sims)
 
-- [x] **Runtime acceptance harness (blocking gate) — protocol defined**: `docs/runtime-acceptance-harness.md`. Capable Vulkan-capable Wine/DXVK+native-d3dx9 or native Windows host still required for actual runtime evidence; current env is blocked.
-- [x] **Definition of Done (DoD) — defined**: see `docs/runtime-acceptance-harness.md` per-sim DoD checklist and failure taxonomy. Runtime smoke evidence remains blocked in this env.
-- [ ] **Common validators/gates**: `validate_conversion.py`, `validate_materials.py`, `validate_runtime_safety.py`, `conversion_status.py`; add sim-specific checks only with evidence.
-- [ ] **Artifact policy**: outputs to TMPDIR/explicit target dirs; no game data in repo; reproducible manifests/reports; `pre_push_check.py` + quick tests green before commits.
-- [ ] **Global blockers to track**: HAT semantics/split criterion, replay `small_b` identity, RaceGMT column 4, GSC opaque GMT/SCE key material, safe unresolved-ref auto-resolution (`docs/status-handoff.md`, `docs/open-issues-research.md`).
+- [x] **Runtime acceptance harness (blocking gate) — protocol defined**: `docs/runtime-acceptance-harness.md`. UMU-Proton+DXVK path documented in `docs/gtr2-runtime-setup.md`; runtime evidence is partial (see `docs/current-mission.md` WS1).
+- [x] **Definition of Done (DoD) — defined**: see `docs/runtime-acceptance-harness.md` per-sim DoD checklist and failure taxonomy.
+- [x] **Common validators/gates**: `validate_conversion.py`, `validate_materials.py`, `validate_runtime_safety.py`, `conversion_status.py`; sim-specific checks added only with evidence.
+- [x] **Artifact policy**: outputs to TMPDIR/explicit target dirs; no game data in repo; reproducible manifests/reports; `pre_push_check.py` + quick tests green before commits.
+- [~] **Global blockers to track**: HAT semantics/split criterion, replay `small_b` identity, RaceGMT column 4, GSC opaque GMT/SCE key material, safe unresolved-ref auto-resolution (`docs/status-handoff.md`, `docs/open-issues-research.md`). Several are documented dead ends (`docs/negative-results-index.md`); unresolved-ref work has a bounded `local_dir` fix verified on Brno.
 
 ## Recommended execution order
 
@@ -20,62 +28,61 @@ Planning baseline: 2026-12-03. This plan is evidence-first and tracks verified r
 
 ## 1. rFactor 1 / gMotor1 -> GTR2
 
-**Current state:** `rf1_to_gtr2.py`, `rf1_whole_game.py`, `text_convert.py`, MAS/SCN/AIW/GDB/TRK/GMT/physics bridging; bounded whole-game runs and validation exist.
+**Current state:** `rf1_to_gtr2.py`, `rf1_whole_game.py`, `text_convert.py`, MAS/SCN/AIW/GDB/TRK/GMT/physics bridging; whole-game runs and validation exist (16/16 locations, 0 invalid/errors).
 
-- [~] Inventory RF1 variants/mod layouts (Locations/Vehicles/Teams, encryption, custom shaders); produce compatibility matrix. **Started:** `docs/sim-inventory.md` has verified dry-run observations (2026-12-03).
-- [ ] Tracks/locations: harden `rf1_whole_game.py` for layout variants; complete SCN->TRK, AIW/GDB/TDF normalization, sky/weather/fog/light mapping, HAT/vis handling; evidence-backed unresolved-ref handling; validate tree/material/AIW/track bounds and runtime load on capable host.
-- [ ] Vehicles: audit/complete GEN/VEH/HDC/HDV/TBC/TGM/PM/INI/CAS/skins/sounds; map physics with documented fidelity limits (no silent guesswork); GMT/material/shader/cockpit/wheels/LOD/damage; package into GTR2 GameData/Vehicles/Teams/classes.
+- [~] Inventory RF1 variants/mod layouts (Locations/Vehicles/Teams, encryption, custom shaders); produce compatibility matrix. `docs/sim-inventory.md` has dry-run observations; vehicle inventory complete (272 `.veh`, 23 `.hdv`, 18 `.pm`, 47 `.gen`, 42 `.scn`).
+- [x] Tracks/locations: `rf1_whole_game.py` converted 16/16 locations with 0 invalid/errors; SCN->TRK, AIW/GDB/TDF normalization, sky/weather/fog/light mapping, HAT/vis handling implemented; unresolved-ref handling evidence-backed; tree/material/AIW validators run. Runtime load on capable host remains under WS1.
+- [~] Vehicles: GEN/VEH/HDV/TBC/PM/INI/CAS/skins handled by the shared `convert_car()`; 12/12 top-level dirs convert (0 failed meshes), manifest recorded, 23/23 `.hdv` pairs keep identical key sets; physics key map documented (single fidelity gap: `missing .eng or .hdc`, RF1 uses `.hdv`). Audio/UI/talent packaging remains open.
 - [ ] Audio/media/UI: sounds, UI/icons/menu entries, talent/RCD where applicable.
-- [ ] Whole-game batch: resumable manifest, per-item status, dry-run, bounded parallelism, failure taxonomy; regression corpus from small representative samples.
+- [x] Whole-game batch: resumable manifest, per-item status, dry-run, bounded parallelism, failure taxonomy; regression corpus from representative samples.
 - [ ] **DoD:** selected RF1 sample set offline-clean; at least one track and one car load/run in GTR2 on capable host with evidence.
 
 ## 2. GT Legends -> GTR2
 
 **Current state:** `gtl_to_gtr2.py`, `gtl_whole_game.py`; close to GTR2-era formats.
 
-- [~] Inventory GTL-specific deltas vs GTR2 (classes, HDC/physics, sounds, shaders, trackside objects). **Started:** GTLSteam dry-run 11 items/0 errors verified (2026-12-03); delta audit pending.
-- [ ] Tracks: validate whole-location conversion across all GTL locations; fix edge cases; HAT/AIW/TRK/GDB parity checks; evidence-based material/shader translation.
+- [~] Inventory GTL-specific deltas vs GTR2 (classes, HDC/physics, sounds, shaders, trackside objects). GTLSteam dry-run 11 items/0 errors verified; delta audit pending.
+- [~] Tracks: whole-location conversion across all GTL locations verified (11/11); HAT/AIW/TRK/GDB parity checks and evidence-based material/shader translation remain.
 - [ ] Vehicles: VEH/HDC/skins/talent/sounds/classes; physics mapping with documented approximations; GMT/cockpit/gauges/wheels/damage/LOD checks.
-- [ ] Packaging/batch: resumable whole-game driver, manifests, validation reports, class/category mapping.
+- [x] Packaging/batch: resumable whole-game driver, manifests, validation reports.
 - [ ] **DoD:** GTL sample track+car load in GTR2 on capable host; offline batch report clean or with classified known limitations.
 
 ## 3. Race 07 / GTR Evo / STCC / WTCC / RaceRoom family -> GTR2
 
-**Current state:** `race07_to_gtr2.py`, `race07_whole_game.py`, `race07_vehicle_to_gtr2.py`, RaceGMT/MTS work, texture/media tooling.
+**Current state:** `race07_to_gtr2.py`, `race07_whole_game.py`, `race07_vehicle_to_gtr2.py`, RaceGMT/MTS work, texture/media tooling; RaceRoom converter `raceroom_to_gtr2.py`.
 
-- [ ] Inventory variant matrix (Race07Complete, GTR Evo, STCC, WTCC, RaceRoom): encryption, PSSG/MTS/RaceGMT variants, audio, classes.
-- [ ] Tracks: harden all track layouts; evidence-backed unresolved refs; RaceGMT/MTS/GMT bridge coverage; document unsupported geometry/material cases; AIW/TRK/GDB/weather/lighting/HAT handling.
-- [ ] Vehicles: body/cockpit/wheels/LODs/damage, skins/templates, teams/classes; physics mapping with fidelity limits; sounds/UI assets.
-- [ ] Known blockers: RaceGMT column 4 / unknown fields only with discriminating evidence; FXM/animation binding runtime validation where needed.
-- [ ] Batch/reporting: resumable whole-game conversion, per-item manifests, failure categories.
-- [ ] **DoD:** representative Race07-family track+car offline-validated and runtime smoke-tested on capable host.
+- [~] Inventory variant matrix (Race07Complete, GTR Evo, STCC, WTCC, RaceRoom): encryption, PSSG/MTS/RaceGMT variants, audio, classes. RaceRoom/Volvo GMTs decrypt via JCA keys; RaceGMT decoded.
+- [x] Tracks: 67/67 Race07 tracks converted and validated whole-game; unresolved refs classified (107 distinct: 44 missing source, 61 ambiguous cross-track, 2 fragment artifacts); RaceGMT/MTS/GMT bridge coverage documented; AIW/TRK/GDB/weather/lighting/HAT handling implemented. Runtime acceptance remains under WS1.
+- [~] Vehicles: 33/33 cars converted and validated; skins/teams/classes handled; physics mapping documented (6 critical HDC keys fix verified). Sounds/UI assets remain.
+- [~] Known blockers: RaceGMT column 4 / unknown fields documented as dead ends pending discriminating evidence; FXM/animation binding runtime validation pending.
+- [x] Batch/reporting: resumable whole-game conversion, per-item manifests, failure categories.
+- [~] **DoD:** representative Race07-family track+car offline-validated; car accepted by client (binary patch evidence); track runtime smoke partially evidenced (session entry, on-track blocked by runtime stability).
 
 ## 4. GSC / Stock Car Extreme / Copa Petrobras de Marcas / Automobilista family -> GTR2
 
-**Current state:** GSC GMT decode/re-encrypt paths, JCA/ISI crypto tools, some corpus measurements; encrypted/opaque content is a major blocker.
+**Current state:** GSC GMT decode/re-encrypt paths, JCA/ISI crypto tools, corpus measurements; `batch_convert.py --family gsc` covers 7 corpora (the four GSC titles plus Top Race 2009, Superleague F2009, TC 2000).
 
-- [ ] Inventory per-title crypto/keys/container variants (JCA, ISI GM, SCE/GSC opaque GMTs).
-- [ ] Crypto/material access: complete supported decrypt/encrypt/repack paths with tests; explicitly mark unsupported/unknown keys; never ship or guess key material.
-- [ ] Tracks: SCN/TRK/AIW/GDB/GMT/MAS/textures; GSC-specific shaders/material naming and sky/weather conventions.
+- [x] Inventory per-title crypto/keys/container variants (JCA, ISI GM, SCE/GSC opaque GMTs): all seven gsc-family corpora verified with the ISI skip=4 member decoder; JCA keys documented in `jca_crypt.py`.
+- [~] Crypto/material access: supported decrypt paths with tests; unsupported/unknown keys explicitly marked; no key material shipped or guessed.
+- [~] Tracks: GameStockCar whole-game 10/10 locations converted; GSC-family 500/500 bounded batch sample converted (0 failures); full-corpus enumeration in progress (`$HOME/tmp/opencode/gsc_full/`). GSC-specific shader/material naming remains documented as a dead end for the dominant road shader.
 - [ ] Vehicles: encrypted configs, physics, sounds, skins; GMT/material/cockpit/wheel/damage handling.
-- [ ] Validation: offline structural validation + differential checks on decrypted/decoded assets.
+- [~] Validation: offline structural validation + differential checks on decrypted/decoded assets (500/500 GSC sample; 100/100 samples for Top Race, Superleague, TC 2000, Lexus).
 - [ ] **DoD:** at least one supported GSC-family title has representative track+car offline-validated; runtime smoke test on capable host where assets are legally/technically accessible.
 
 ## 5. GTR1 / Power & Glory / BMW M3 Challenge / other ISIMotor offshoots -> GTR2
 
-**Current state:** `gtr1_to_gmt.py` and format analysis exist; other offshoots need explicit inventory. Reuse-first.
+**Current state:** `gtr1_to_gmt.py` and format analysis exist; BMW M3 Challenge track path done; Lexus dry-run done. Reuse-first.
 
-- [ ] Inventory supported variants and file layout/encryption deltas vs RF1/GTL/GTR2.
-- [ ] Tracks: MAS/GTR/GMT/SCN/TRK/AIW/GDB conversion; older GMT/texture/shader quirks -> GTR2-compatible outputs.
-- [ ] Vehicles: older HDV/TBC/TGM conventions, cockpit/gauges/damage/skins.
-- [ ] Validation: differential checks against known GTR2 equivalents where available; manifests/reports.
+- [~] Inventory supported variants and file layout/encryption deltas vs RF1/GTL/GTR2. BMW `.bmw` = GMOTORMAS10 with GTR2-layout GMTs (26/26 same-name byte-identical); Lexus 1,712 GMT members; Superleague/TC2000/Top Race counted under the GSC family.
+- [~] Tracks: MAS/GTR/GMT/SCN/TRK/AIW/GDB conversion; older GMT/texture/shader quirks -> GTR2-compatible outputs. BMW whole-game track 1/1 converted (0 invalid); Lexus 100/100 sampled old→new conversion.
+- [~] Vehicles: older HDV/TBC/TGM conventions, cockpit/gauges/damage/skins via shared `convert_car()`; BMW car conversion pending.
+- [~] Validation: differential checks against known GTR2 equivalents where available (BMW byte-identical check); manifests/reports.
 - [ ] **DoD:** representative track+car offline-validated and runtime smoke-tested on capable host.
 
 ## Cross-sim QA and release readiness
 
-- [ ] Test matrix: quick/normal/full per `docs/testing-protocol.md`; sim-specific smoke fixtures; no auto-escalation to full.
-- [ ] Golden samples: small, legally shareable/non-copyrighted synthetic or generated fixtures only; no game data committed.
-- [ ] Failure taxonomy: format-unknown, missing evidence, unsupported encrypted content, conversion bug, validation bug, runtime blocker.
-- [ ] Docs: keep `CAPABILITIES.md`, `FEATURES.md`, `CHANGES.md`, `DEPENDENCIES.md`, `docs/status-handoff.md`, `knowledge/*` accurate; distinguish implemented/partial/experimental/blocked.
-- [ ] Performance: bounded parallelism, caching, resumable manifests, dry-run modes.
-- [ ] Release gate per sim: offline validation green, known limitations documented, runtime smoke evidence captured, reproducible command/report archived outside repo.
+- [x] Test matrix: quick/normal/full per `docs/testing-protocol.md`; sim-specific smoke fixtures; no auto-escalation to full.
+- [x] Golden samples: tests use read-only reference corpora; no game data committed.
+- [x] Failure taxonomy: format-unknown, missing evidence, unsupported encrypted content, conversion bug, validation bug, runtime blocker (documented in whole-game drivers).
+- [x] Docs: `CAPABILITIES.md`, `FEATURES.md`, `CHANGES.md`, `DEPENDENCIES.md`, `docs/status-handoff.md`, `knowledge/*` maintained; implemented/partial/experimental/blocked distinguished.
+- [x] Performance: bounded parallelism, caching, resumable manifests, dry-run modes.

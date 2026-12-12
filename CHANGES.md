@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Reconciled docs/full-conversion-plan.md with verified state
+
+The 2026-12-03 conversion plan had 2/37 boxes checked despite much completed work.
+Reconciled 2026-12-12 against `docs/current-mission.md`: cross-cutting prerequisites
+marked done (validators, artifact policy), per-family checklists now use `[x]`/`[~]`/`[ ]`
+with evidence-based status (RF1 16/16 tracks + 12/12 vehicles; GTL 11/11; Race07 67/67
+tracks + 33/33 cars; GSC 10/10 + 500/500 sample; BMW track 1/1; Lexus dry-run), and
+runtime DoD items remain open. `docs/current-mission.md` stays authoritative.
+
 ## 2026-12-12 - TC 2000 integrated into the GSC batch family (WS10)
 
 `batch_convert.py` now treats `TC2000` as a `gsc` family root: 34/34 MAS archives read

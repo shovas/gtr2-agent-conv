@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `docs/full-conversion-plan.md` reconciled with verified state (was 2/37 checked):
+  `[x]`/`[~]`/`[ ]` per item, runtime DoD items kept open; `docs/current-mission.md`
+  remains authoritative.
+
+## 2026-12-12
 - TC 2000 (WS10): 34/34 MAS archives read OK; 18,888 GMT members; GMTs are ISI-encrypted
   with skip=4 (old-layout after decryption, 20/20 sampled); 100/100 batch sample converted
   through the GSC family; added as a `gsc` family root (regression test). Recorded in
