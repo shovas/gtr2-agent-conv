@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - F1 vehicle-side conversion measured; RaceRoom HAT path assessed (WS11/WS6)
+
+`convert_car()` on the three F1 Vehicles trees: F12000 50/50, F12001 29/29, F12002 115
+archive members / 129 textures, all with 0 failed meshes (manifest
+`$HOME/tmp/opencode/veh_family_batch/manifest.json`). WS6 HAT generation assessed: the
+RaceRoom corpus ships only 11 source `.hat` files (Race07: 93) and no RaceRoom track
+pipeline exists, so the step is blocked on track-level conversion, not HAT tooling.
+
 ## 2026-12-12 - F1 Challenge MTS coverage measured (WS11)
 
 F1C: 14,834 `.mts` members = 13,769 CUBE MTS 4.10 + 1,065 nested-MAS payloads; 13,766

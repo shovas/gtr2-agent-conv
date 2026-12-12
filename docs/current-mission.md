@@ -269,6 +269,10 @@ long-term; bounded investigation budgets per step).
      are handled by the vehicle/text pipeline (`.hdc` via `convert_car`, `.svm` via the
      TC2000 validator, `.ini/.tyr` text, `.scn` by the text tools).
   3. **HAT generation for converted tracks** where a GTR2 reference layout exists.
+     Checked 2026-12-12: the corpus ships only 11 source `.hat` files across the three
+     RaceRoom games (Race07 has 93), and the generator needs a same-stem source `.hat`
+     plus a converted track tree; no RaceRoom track pipeline exists yet, so this step is
+     blocked on track-level conversion, not on HAT tooling.
 
 ### WS7 — Top Race 2009 conversion (P2, active)
 - **Status**: 26 `.mas`, 41 `.veh`, 40 `.rcd`, 27 `.cam` inventoried. Task #13
@@ -352,7 +356,10 @@ long-term; bounded investigation budgets per step).
      F1 Challenge measured 2026-12-12: 14,834 `.mts` members (13,769 v4.10 + 1,065
      nested-MAS), 13,766 geometry-decoded, 955 with triangles, **470 converted**.
      Do NOT attempt 4.20 geometry (hard blocker, §4).
-  3. Vehicle/texture conversion where feasible. F12000 VRL variant DECODED 2026-12-12:
+  3. Vehicle/texture conversion where feasible. Vehicle-side (2026-12-12): `convert_car()` on
+     the three F1 Vehicles trees converted F12000 50/50, F12001 29/29, F12002 115 archive
+     members / 129 textures, 0 failed meshes (manifest
+     `$HOME/tmp/opencode/veh_family_batch/manifest.json`). F12000 VRL variant DECODED 2026-12-12:
      `read_vrl()` now falls back to the F1 2000 layout (measured on 200/200 sampled VRLs:
      per-vertex sections 32/16/16/4/4, M count at table[8], index block at table[9], M-float
      coordinate arrays at table[10]/[11]; nonzero 60-byte prefix allowed; accepted only

@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- F1 vehicle-side (WS11): F12000 50/50, F12001 29/29, F12002 115 archive members/129
+  textures; 0 failed meshes.
+- RaceRoom HAT path (WS6) assessed: only 11 source .hat files (Race07: 93) and no
+  RaceRoom track pipeline -> blocked on track-level conversion, not HAT tooling.
+
+## 2026-12-12
 - F1 Challenge MTS coverage (WS11): 14,834 members (13,769 v4.10 + 1,065 nested-MAS),
   13,766 geometry-decoded, 955 with triangles, 470 converted to GTR2 GMT (F12002: 355;
   F1-family total 825).
