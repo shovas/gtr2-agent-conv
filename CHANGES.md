@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - New oldgmt batch family for plain old-layout GMT members (WS14)
+
+`batch_convert.py` gained an `oldgmt` family that converts plain (unencrypted) old-layout
+ISI GMT members via `gmt_layout.old_to_new_semantic`, rooted at Lexus IS F Track Time.
+Bounded sample: **100/100 members written** (`reason[ok]=100`). Regression test
+`FamilyFilterTest.test_lexus_in_oldgmt_family`. WS14 updated.
+
 ## 2026-12-12 - F1 2000 VRL variant decoded; VRL batch now converts it (WS11)
 
 `read_vrl()` gained a strict fallback for the F1 2000 VRL variant, measured on 200/200

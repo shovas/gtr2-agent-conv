@@ -56,6 +56,9 @@ DEFAULT_ROOTS = {
         CORPUS_ROOT / "SuperleagueFormula2009",
         CORPUS_ROOT / "TC2000",
     ),
+    # Plain (unencrypted) old-layout ISI GMT members, e.g. Lexus IS F Track Time
+    # (100/100 sampled members convert via gmt_layout.old_to_new_semantic).
+    "oldgmt": CORPUS_ROOT / "LexusIsfTrackTime",
 }
 
 
@@ -112,6 +115,22 @@ def convert_member(kind: str, data: bytes, template: bytes, name: str,
         parsed = gmt_format.parse_gmt("out.gmt", output)
         if not parsed.meshes or parsed.meshes[0].record.vertex_count == 0:
             skip("empty_mts_output")
+            return None
+        if reasons is not None:
+            reasons["ok"] = reasons.get("ok", 0) + 1
+        return output
+    if kind == "oldgmt":
+        if not gmt_layout.is_old(data):
+            skip("not_old_layout")
+            return None
+        try:
+            output = gmt_layout.old_to_new_semantic(data)
+        except (ValueError, struct.error) as exc:
+            skip(f"oldgmt_build:{type(exc).__name__}:{exc}")
+            return None
+        parsed = gmt_format.parse_gmt("out.gmt", output)
+        if not parsed.meshes:
+            skip("no_oldgmt_meshes")
             return None
         if reasons is not None:
             reasons["ok"] = reasons.get("ok", 0) + 1
@@ -230,7 +249,7 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
     scanned_by_kind: dict[str, int] = {}
 
     for kind, ext in (("vrl", ".vrl"), ("gtr1", ".gmt"), ("gsc", ".gmt"),
-                      ("racegmt", ".gmt"), ("mts", ".mts")):
+                      ("oldgmt", ".gmt"), ("racegmt", ".gmt"), ("mts", ".mts")):
         # ``roots`` may select a family subset; skip kinds not requested.
         if roots is not None and kind not in roots:
             continue

@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `oldgmt` batch family (WS14): converts plain old-layout ISI GMT members via
+  `old_to_new_semantic`; rooted at Lexus IS F Track Time. Bounded sample 100/100 written.
+  Regression test added; recorded in `docs/current-mission.md` WS14.
+
+## 2026-12-12
 - F1 2000 VRL variant decoded (WS11): measured 200/200 sampled members with per-vertex
   sections 32/16/16/4/4, M count at table[8], index block at table[9], M-float coord arrays
   at table[10]/[11]. `read_vrl()` strict fallback added (SCGT path untouched); F12000 vrl

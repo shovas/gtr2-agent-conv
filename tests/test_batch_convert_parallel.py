@@ -33,6 +33,13 @@ class FamilyFilterTest(unittest.TestCase):
         gsc_roots = batch_convert.DEFAULT_ROOTS["gsc"]
         self.assertIn(CORPUS_ROOT / "TC2000", tuple(gsc_roots))
 
+    def test_lexus_in_oldgmt_family(self):
+        """Lexus ships plain old-layout GMT members, handled by the oldgmt family."""
+        from corpus_paths import CORPUS_ROOT
+        root = batch_convert.DEFAULT_ROOTS["oldgmt"]
+        roots = root if isinstance(root, (list, tuple)) else (root,)
+        self.assertIn(CORPUS_ROOT / "LexusIsfTrackTime", tuple(roots))
+
     def test_roots_subset_limits_families(self):
         """batch_convert with a roots subset only processes requested families."""
         template = _template()
