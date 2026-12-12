@@ -60,6 +60,22 @@ class WholeGameSummaryTest(unittest.TestCase):
         self.assertIn("Brno", cs.RUNTIME_BANNER)
         self.assertEqual(cs.runtime_banner(), cs.RUNTIME_BANNER)
 
+    def test_dashboard_reflects_current_workstreams(self):
+        """Dashboard includes new families and no longer claims FootController open."""
+        import conversion_status as cs
+        tools = {f["tool"] for f in cs.FAMILIES}
+        self.assertIn("raceroom_to_gtr2.py", tools)
+        families = {(f["family"], f["format"]) for f in cs.FAMILIES}
+        self.assertIn(("rFactor 1", "vehicle batch conversion"), families)
+        self.assertIn(("Top Race 2009", "GMT meshes"), families)
+        self.assertIn(("Superleague F2009", "config parsers"), families)
+        self.assertIn(("TC 2000", "RCD/talent configs"), families)
+        # FootController is resolved, never listed as an open blocker claim.
+        all_text = cs.RUNTIME_BANNER + " ".join(
+            b["detail"] for b in cs.BLOCKERS)
+        self.assertNotIn("FootController session-start race", all_text)
+        self.assertIn("FootController", all_text)
+
     def test_missing_manifest_reports_error(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             self.assertIn("no whole-game manifest",
