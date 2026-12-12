@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - .sfx -> .aud mapping wired into convert_car
+
+`race07_vehicle_to_gtr2.convert_car()` now writes a car's `.sfx` as a GTR2 `.aud`
+(shared sound keys kept, RF1-only tuning parameters dropped) and reports it as
+`.sfx->.aud`. Verified on RF1 Hammer: `Hammer.aud` is produced. Quick tier 250/0.
+
 ## 2026-12-12 - batch_convert racegmt scanner reads only the 8-byte magic
 
 The racegmt family previously read every `*.gmt` file fully (`p.read_bytes()[:8]`) just to

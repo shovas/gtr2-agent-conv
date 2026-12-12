@@ -192,6 +192,8 @@ long-term; bounded investigation budgets per step).
   `VS_*` sound keys, drops RF1-only engine-model parameters, fills missing GTR2 template
   keys (verified on `default.sfx` + a stock `.aud`: 91 kept, 73 filled, 0 missing);
   131/166 keys are shared between the formats. Regression tests in `tests/test_text_convert.py`.
+  WIRED into `convert_car()` 2026-12-12: a car's `.sfx` is written as `.aud`
+  (report key `.sfx->.aud`; verified on RF1 Hammer -> `Hammer.aud`).
 - **Next steps**:
   1. **Integrate the HDC FootController fix into the vehicle pipeline**: the 6-key fallback
      lives in `_fix_hdc_tire_settings()`; RF1 uses `.hdv`, not `.hdc`, so confirm whether

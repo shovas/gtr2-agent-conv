@@ -753,11 +753,21 @@ def convert_car(source: str | Path, target: str | Path,
     for rel, data in configs.items():
         if rel.suffix.lower() == ".car" or rel.suffix.lower() == ".cas":
             continue
+        suffix = rel.suffix.lower()
+        if suffix == ".sfx":
+            # GTR2 uses .aud sound configs; map RF1-style .sfx keys onto them
+            # (shared sound keys kept, RF1-only tuning parameters dropped).
+            import text_convert
+            out, change = text_convert.convert_sfx_to_aud(data)
+            report["adapted"][".sfx->.aud"] = {
+                "kept": change["kept"], "dropped": change["dropped"]}
+            _write(dst / rel.with_suffix(".aud"), out)
+            continue
         try:
-            out, change = _adapt_config(rel.name, data, templates.get(rel.suffix.lower()))
+            out, change = _adapt_config(rel.name, data, templates.get(suffix))
         except Exception as exc:
             out, change = data, {"error": str(exc)}
-        report["adapted"][rel.suffix.lower()] = change
+        report["adapted"][suffix] = change
         _write(dst / rel, out)
 
     for rel, data in car_files.items():

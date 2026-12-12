@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `.sfx`->`.aud` mapping wired into `convert_car()` (report key `.sfx->.aud`; RF1 Hammer
+  produces `Hammer.aud`). Quick tier 250/0.
+
+## 2026-12-12
 - batch_convert racegmt scanner now reads only the 8-byte magic (was a full read per file
   over 100k-file trees); bounded run still 5/5; regression test added.
 
