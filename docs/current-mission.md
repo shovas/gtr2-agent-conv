@@ -223,8 +223,11 @@ long-term; bounded investigation budgets per step).
   all of them; only the pit sections and session scheduling look potentially meaningful.
   Material-name parity (2026-12-12): converted GTL Hockenheim has 2,117 material instances
   (397 distinct names); **384/397 exist in the stock GTR2 material index** (4,080 names).
-  The 13 missing are GTL-specific (`DMSB01`, `DMSB_GLASS`, `DOORLIGHT`, `FENCE1/2`,
-  `GLASS_EMAP`, `PUBLIEK_A..D`, ...), so the shader-translation gap is small and bounded.
+  The 13 missing are GTL-specific; 9 have close stock counterparts measured 2026-12-12:
+  `DMSB01`->DMSB02/03, `DMSB_GLASS`->DMSB*, `DOORLIGHT`->DOOR*, `FENCE1/2`->FENCE*,
+  `GLASS_EMAP`->GLASS*, `STANDLOW3`->STAND*, `STLIT`->STLITA; the 5 `PUBLIEK_A..E` crowd
+  materials (Dutch "public") have no same-name stock match but GTR2 uses `CROWD*` /
+  `PEOPLEA-B`. So the shader-translation gap is small and bounded.
 - **Next steps**: map the 13 GTL-only material names to stock equivalents (or document them
   as intentional); decide whether to copy the `Practice*`/pit keys from the GTR2 template
   into converted GTL GDBs; whole-game batch report (done-when: report with 0 invalid items
