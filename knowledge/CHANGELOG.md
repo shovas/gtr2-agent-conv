@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- F1C (42 archive members/132 textures) and F1CS2000 (50/50) vehicle-side conversion,
+  0 failed meshes; the whole F1 family is vehicle-side measured. WS11.
+
+## 2026-12-12
 - c0000022 hypotheses ruled out: wineserver/Wine processes share one user namespace;
   /dev/shm is a writable 16 GB tmpfs inside the container. Cause unidentified (WS1).
 

@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - F1C and F1CS2000 vehicle-side conversion (WS11)
+
+`convert_car()` on F1C/SeasonData/Vehicles (42 archive members, 132 textures) and
+F1CS2000/SEASON00/VEHICLES (50/50): both 0 failed meshes. The whole F1 family is now
+vehicle-side measured (F12000 50, F12001 29, F12002 115/129, F1C 42/132, F1CS2000 50).
+WS11 updated.
+
 ## 2026-12-12 - c0000022 hypotheses ruled out: userns mismatch and /dev/shm
 
 Checked two candidate causes of the container's `c0000022` device/section creation

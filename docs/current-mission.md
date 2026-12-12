@@ -418,7 +418,8 @@ long-term; bounded investigation budgets per step).
      `$HOME/tmp/opencode/f1c_mts_full/`). Do NOT attempt 4.20 geometry (hard blocker, §4).
   3. Vehicle/texture conversion where feasible. Vehicle-side (2026-12-12): `convert_car()` on
      the three F1 Vehicles trees converted F12000 50/50, F12001 29/29, F12002 115 archive
-     members / 129 textures, 0 failed meshes (manifest
+     members / 129 textures, 0 failed meshes; F1C 42 archive members / 132 textures and
+     F1CS2000 50/50 also convert, 0 failed meshes (manifest
      `$HOME/tmp/opencode/veh_family_batch/manifest.json`). F12000 VRL variant DECODED 2026-12-12:
      `read_vrl()` now falls back to the F1 2000 layout (measured on 200/200 sampled VRLs:
      per-vertex sections 32/16/16/4/4, M count at table[8], index block at table[9], M-float
