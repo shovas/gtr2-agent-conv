@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GE-Proton ntdll.so resolves fully against steamrt4 (offline --list) -> GE failure is in
+  the umu launch path, not glibc. Both runtime options are documented blockers now.
+  Recorded in WS1.
+
+## 2026-12-12
 - F1 Challenge MTS full run: 13,769 scanned -> 470 written (13,299 no plausible
   geometry), EXIT=0, outputs in `$HOME/tmp/opencode/f1c_mts_full/`. WS11.
 

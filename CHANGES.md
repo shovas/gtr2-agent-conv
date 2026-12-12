@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GE-Proton ntdll resolves against steamrt4; runtime line documented as blocked
+
+Offline loader check: GE-Pros ton `ntdll.so` resolves fully against steamrt4's loader and
+libraries (no missing symbols), so the GE failure is in the umu launch path rather than
+glibc. Both runtime options are now documented blockers with exact evidence (UMU-Proton:
+GDI-init fault storm; GE-Proton: earliest-loader failure). WS1 updated.
+
 ## 2026-12-12 - F1 Challenge MTS full run: 470/13,769 written
 
 Full `mts` conversion run on F1C: 13,769 scanned -> **470 written**, 13,299

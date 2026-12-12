@@ -738,8 +738,14 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      `c0000022` (MountMgr, winebus, nsi: access denied inside the container) and a second
      fault variant at `null+0x18` (`0x6FFFFEA4DCF6`). This needs deeper Wine debugging
      than a bounded session allows; recorded as a runtime blocker with exact evidence.
-     Next: debug GE's runtime pairing (newer runtime) or patch the UMU-Proton GDI/win32u
-     init in a dedicated session.
+     Offline check 2026-12-12: GE's `ntdll.so` resolves fully against steamrt4's loader
+     and libraries (no missing symbols), so the GE failure is in the umu launch path, not
+     the runtime's glibc. Launching GE's wine outside the container cannot locate its own
+     DLLs (wine derives the DLL dir from the loader path), so a faithful test needs the
+     pressure-vessel path. Both runtime options are now documented blockers: UMU-Proton
+     (GDI-init fault storm) and GE-Proton (earliest-loader failure under umu). Next: a
+     dedicated Wine-debugging session on the UMU-Proton GDI/win32u init (c0000022 device
+     creation) or a manual pressure-vessel GE invocation.
      GE-Proton 11-15 could not initialize (kernel32 load failure) with the current
      runtime, so it was not a usable alternative. Host Wine 11.21 is clean for both the
      64-bit and the `syswow64` reg.exe (0 faults). A pure 32-bit test under UMU-Proton is
