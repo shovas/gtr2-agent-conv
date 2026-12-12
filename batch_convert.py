@@ -41,9 +41,10 @@ DEFAULT_ROOTS = {
     "gtr1": CORPUS_ROOT / "GTR1Vanilla",
     # Race 07 DLC meshes are loose `RaceGMT\0` files, not archive members.
     "racegmt": CORPUS_ROOT / "Race07Complete",
-    # CUBE MTS 4.10 meshes in F1 2002 / F1C / NASCAR SimRacing.
+    # CUBE MTS 4.10 meshes in F1 2002 / F1C / NASCAR SimRacing / NASCAR Thunder.
     "mts": (CORPUS_ROOT / "F12002", CORPUS_ROOT / "F1C",
-            CORPUS_ROOT / "NascarSimRacing"),
+            CORPUS_ROOT / "NascarSimRacing",
+            CORPUS_ROOT / "NT2003", CORPUS_ROOT / "NT2004"),
     # All ISI-encrypted GSC-family corpora use the same member decoder;
     # sampled conversions from each pass geometry/UV validation 20/20.
     # Top Race 2009 joined the family 2026-12-12 (200/200 sampled members

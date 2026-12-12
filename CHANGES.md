@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - NT2003/NT2004 added to the mts family
+
+`batch_convert.DEFAULT_ROOTS["mts"]` now includes NT2003 and NT2004 (CUBE MTS 4.10).
+Bounded 200-member samples: NT2003 1 written (199 no plausible geometry), NT2004 0
+written - consistent with the triangle-limited CUBE-MTS blocker. Regression test
+`test_nascar_thunder_in_mts_family`. WS15 updated.
+
 ## 2026-12-12 - Race07Vanilla confirmed a subset of Race07Complete
 
 Race07Vanilla has 32 location folders, all present in Race07Complete's 78, so the

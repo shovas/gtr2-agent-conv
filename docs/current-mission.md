@@ -467,6 +467,9 @@ long-term; bounded investigation budgets per step).
 - **Next steps**: triangle-limited conversion is the same CUBE-MTS pattern as F1/NASCAR
   SimRacing (skinned meshes need external bone data); text/config conversion and a
   vehicle-side batch remain. Done-when: per-game numeric coverage report.
+  Bounded 200-member MTS samples (2026-12-12): NT2003 1 written (199 no plausible
+  geometry), NT2004 0 written; NT2003/NT2004 are now `mts` family roots in
+  `batch_convert.py` (regression test) so those few convertible members are included.
 
 ### WS14 — Lexus IS F Track Time (P2, active)
 - **Status**: 21 `.mas`, 11 `.veh`, 5 `.scn`/`.cam`, no loose GMTs; single-car conversion

@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- NT2003/NT2004 added to the `mts` family; bounded samples 1 written (NT2003) / 0
+  (NT2004), consistent with the triangle-limited CUBE-MTS blocker. WS15.
+
+## 2026-12-12
 - negative-results-index §6 extended with the 2026-12-12 runtime rejections (prefix
   corruption, X access, userns mismatch, /dev/shm, GE-Proton and host Wine as workaround
   runtimes), each with its discriminating measurement.

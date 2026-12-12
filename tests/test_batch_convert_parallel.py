@@ -125,6 +125,13 @@ class FamilyFilterTest(unittest.TestCase):
         roots = root if isinstance(root, (list, tuple)) else (root,)
         self.assertIn(CORPUS_ROOT / "LexusIsfTrackTime", tuple(roots))
 
+    def test_nascar_thunder_in_mts_family(self):
+        """NT2003/NT2004 ship CUBE MTS 4.10 meshes, so they are mts roots."""
+        from corpus_paths import CORPUS_ROOT
+        roots = batch_convert.DEFAULT_ROOTS["mts"]
+        self.assertIn(CORPUS_ROOT / "NT2003", tuple(roots))
+        self.assertIn(CORPUS_ROOT / "NT2004", tuple(roots))
+
     def test_roots_subset_limits_families(self):
         """batch_convert with a roots subset only processes requested families."""
         template = _template()
