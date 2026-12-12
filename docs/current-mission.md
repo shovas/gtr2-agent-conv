@@ -155,6 +155,11 @@ long-term; bounded investigation budgets per step).
      Brno and Brno_2007 with the `local_dir` fix; unresolved refs dropped 1→0 and
      3→0 (total 4→0), 0 failed meshes, ~5 min. This is a single-track verification,
      NOT a full-corpus re-measurement — the 176/211 corpus baseline remains untouched.
+     Follow-up bounded re-measurement (2026-12-12) on the tracks with the most
+     unresolved refs (Karlskoga, Karlskoga_10, Imola_2007): 3/3 converted, 0 invalid,
+     0 errors, but **71 unresolved instances across 45 distinct names** remain
+     (old report: 69 instances for the same three) -> the `local_dir` fix helps some
+     tracks (Brno) but not these; a full-corpus run is still needed for the true count.
      Evidence: `$HOME/tmp/opencode/blocker6_verify/RESULTS.md`. Do NOT run the full
      67-track sweep in a bounded session (previous run >2 h, 3.4 GB RAM).
   3. **Pit-spot warning**: offline classification (2026-12-12, bounded ≤4 attempts) found
