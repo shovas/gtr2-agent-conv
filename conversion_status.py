@@ -56,8 +56,8 @@ FAMILIES = (
             "loads intermittently (CUBE FLAG_TOT registration race, sky "
             "whiteout, pit-box wedge); FootController crash fixed at "
             "converter source 2026-12-11; 107 distinct unresolved texture "
-            "names remain (44 missing source, 61 ambiguous cross-track, "
-            "2 fragment artifacts)"},
+            "names remain (150 instances; 44 missing source, 61 ambiguous "
+            "cross-track, 2 fragment artifacts)"},
     {"family": "Race 07 DLC", "source": "Race07Complete", "format": "car tree",
      "status": "partial", "coverage": "33 cars converted, 0 validation failures",
      "validation": "validate_output (archive/GMT/keys/CAS linkage)",

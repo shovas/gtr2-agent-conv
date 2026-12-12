@@ -64,8 +64,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 - **Race07**: 67/67 tracks + 33/33 cars converted & validated whole-game (100/100 items, 0 errors).
   FootController crash fixed at converter source 2026-12-11 (6 HDC keys). Full-lap driving +
   pit-in on converted BMW 320si documented. 107 distinct unresolved texture names
-  (44 missing source, 61 ambiguous cross-track, 2 fragment artifacts); Blocker-6 `local_dir`
-  fix applied 2026-12-11, not yet re-measured at scale.
+  (44 missing source, 61 ambiguous cross-track, 2 fragment artifacts; 150 instances,
+  reconciled 2026-12-12 against `wholegame_tracks2/conversion-report.json`); Blocker-6
+  `local_dir` fix applied 2026-12-11, not yet re-measured at scale.
 - **rFactor 1**: 16/16 locations, 0 invalid/errors; whole-game driver verified. Vehicle inventory
   complete: 272 `.veh`, 23 `.hdv` (all 12 critical Bip01/suspension/inertia keys in 96–100%),
   18 `.pm`, 47 `.gen`, 42 `.scn`; 12/12 top-level vehicle dirs convert cleanly (failure taxonomy:
