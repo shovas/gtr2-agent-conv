@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - batch_convert: collision-safe output names
+
+Output names are `archive_stem_member_stem.gmt`, so archives with the same stem in
+different folders overwrote each other's outputs (24 F1 2000 VRL outputs were lost this
+way). The scanner now de-duplicates destinations (`_2`, `_3`, ...) and a regression test
+builds two same-stem archives from a real old-layout member and asserts both outputs
+(`ARCH_SAME.gmt`, `ARCH_SAME_2.gmt`). Quick tier 250/0.
+
 ## 2026-12-12 - Parallel RaceRoom conversion (--jobs)
 
 `raceroom_to_gtr2.convert_tree(..., jobs=N)` now converts in a bounded process pool

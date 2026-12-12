@@ -252,6 +252,7 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
     tasks: list[tuple[str, str, tuple[str, ...], tuple[str, ...]]] = []
     scanned_by_kind: dict[str, int] = {}
 
+    used_destinations: dict[str, int] = {}
     for kind, ext in (("vrl", ".vrl"), ("gtr1", ".gmt"), ("gsc", ".gmt"),
                       ("oldgmt", ".gmt"), ("racegmt", ".gmt"), ("mts", ".mts")):
         # ``roots`` may select a family subset; skip kinds not requested.
@@ -278,6 +279,12 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
                     if kind == "mts" and not (entry.data or b"").startswith(b"CUBE_MTS_4.10"):
                         continue
                     safe = arc.stem + "_" + Path(entry.name).stem + ".gmt"
+                    # Archives with the same stem in different folders would
+                    # otherwise overwrite each other's outputs.
+                    count = used_destinations.get(safe, 0) + 1
+                    used_destinations[safe] = count
+                    if count > 1:
+                        safe = f"{Path(safe).stem}_{count}.gmt"
                     tasks.append((kind, str(arc), (entry.name,), (safe,)))
                     scanned += 1
                     if limit and scanned >= limit:

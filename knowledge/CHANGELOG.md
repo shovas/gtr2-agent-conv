@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `batch_convert` output names are now collision-safe across same-stem archives
+  (`ARCH_SAME.gmt`, `ARCH_SAME_2.gmt`); regression test
+  `DestinationCollisionTest.test_same_stem_archives_keep_distinct_outputs`.
+
+## 2026-12-12
 - `raceroom_to_gtr2.convert_tree` gained `jobs` (bounded process pool, parent writes in
   order); CLI `--jobs`. Serial vs parallel outputs are byte-identical (regression test).
 

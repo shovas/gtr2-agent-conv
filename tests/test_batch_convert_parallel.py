@@ -14,6 +14,45 @@ import batch_convert  # noqa: E402
 import mas_tool  # noqa: E402
 
 
+class DestinationCollisionTest(unittest.TestCase):
+    def test_same_stem_archives_keep_distinct_outputs(self):
+        """Two archives with the same stem must not overwrite each other's output."""
+        lexus = CORPUS_ROOT / "LexusIsfTrackTime"
+        if not lexus.is_dir():
+            self.skipTest("Lexus corpus not present")
+        gmt_bytes = None
+        for a in sorted(lexus.rglob("*.mas")):
+            _t, entries = mas_tool.read_archive(a)
+            gmt_bytes = next((e.data for e in entries
+                              if getattr(e, "data", None)
+                              and e.name.lower().endswith(".gmt")), None)
+            if gmt_bytes:
+                break
+        if not gmt_bytes:
+            self.skipTest("no GMT member in Lexus corpus")
+        import gmt_layout
+        if not gmt_layout.is_old(gmt_bytes):
+            self.skipTest("sample member is not old-layout")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td) / "src"
+            for sub in ("a", "b"):
+                d = root / sub
+                d.mkdir(parents=True)
+                e = mas_tool.Entry(name="SAME.GMT", offset=0,
+                                   size=len(gmt_bytes), zsize=0, data=gmt_bytes)
+                mas_tool.write_archive(d / "ARCH.MAS", [e], mas_type=0)
+            template = _template()
+            if not template:
+                self.skipTest("GTR2 template corpus not present")
+            out = Path(td) / "out"
+            report = batch_convert.batch_convert(
+                template, out, limit=0, roots={"oldgmt": (root,)}, jobs=1)
+            self.assertEqual(report.get("oldgmt_written"), 2)
+            names = sorted(p.name for p in (out / "oldgmt").glob("*.gmt"))
+            self.assertEqual(names, ["ARCH_SAME.gmt", "ARCH_SAME_2.gmt"])
+
+
 class FamilyFilterTest(unittest.TestCase):
     def test_top_race_in_gsc_family(self):
         """Top Race 2009 uses the same ISI skip=4 decoder, so it is a gsc root."""
