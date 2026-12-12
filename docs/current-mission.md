@@ -217,6 +217,10 @@ long-term; bounded investigation budgets per step).
      bounded turn (converter writes its report only at completion).
   2. **Dependency-resolution validation at scale**: resolved vs unresolved texture refs,
      material preservation, with classified reasons. Done-when: numeric report.
+     Bounded evidence (2026-12-12) on the 500 converted GSC sample outputs: 500/500 parse
+     with `gmt_format`, 775 meshes / 775 materials, **0 material-validation problems**
+     (`validate_materials.check_gmt`). Remaining: source-aided unresolved texture-ref
+     matching (needs the source archive index).
 
 ### WS6 — RaceRoom conversion (P1, active)
 - **Status**: `raceroom_to_gtr2.py` implemented; 60/60 sampled RaceRoom GMTs convert;

@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GSC sample outputs validated at scale (WS5): 500/500 parse, 775 meshes/775 materials,
+  0 material-validation problems. Recorded in `docs/current-mission.md` WS5.
+
+## 2026-12-12
 - Lexus full oldgmt run (WS14): 1,712 scanned -> 1,614 written; 98 not_old_layout
   (already GTR2-layout). Recorded in `docs/current-mission.md` WS14.
 

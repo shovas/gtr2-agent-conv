@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GSC sample outputs validated at scale (WS5)
+
+500 converted GSC sample GMTs: 500/500 parse with `gmt_format`, 775 meshes / 775
+materials, 0 material-validation problems (`validate_materials.check_gmt`). WS5 updated;
+source-aided unresolved texture-ref matching remains open.
+
 ## 2026-12-12 - Lexus full oldgmt run: 1,614/1,712 written (WS14)
 
 Full `batch_convert --family oldgmt` run on Lexus IS F Track Time: 1,712 scanned ->
