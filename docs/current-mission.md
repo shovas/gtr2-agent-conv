@@ -818,8 +818,9 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
    real GTR2 names (now exempt). Decide rename-vs-accept for BLACKDIRT and the
    `RGED_*`/`RDCP_*` grass names; do NOT repeat name-only shader substitution
    (documented dead end).
-3. **BMW vehicle-side conversion** (WS8) [OPEN] — `convert_car()` on the BMW car teams;
-   `carryover_to_gtr2.py` is available for the same-name assets.
+3. **BMW vehicle-side conversion** (WS8) [DONE 2026-12-12] — `convert_car()` on
+   `Teams/BMW/BMW M3`: 16 car stubs, 35 archive members, 33 textures, 0 failed meshes;
+   `carryover_to_gtr2.py` remains available for same-name assets.
 4. **GTL GTL-only materials** (WS3) [OPEN] — map or document the 13 names missing from
    the stock GTR2 index.
 5. **GSC vehicle-side + physics mapping** (WS4) [PARTIAL] — batch measured (206 members,
