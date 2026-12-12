@@ -183,19 +183,19 @@ long-term; bounded investigation budgets per step).
 - **Next steps**: integrate decoder into batch pipeline; vehicle/texture conversion;
   full corpus coverage. Done-when: report with decoded count + classified gaps.
 
-### WS8 — BMW M3 Challenge conversion (P1, active — tractable path found)
-- **Status**: `.bmw` archives are GMOTORMAS10 (= GTR2 `.gtr`) with GTR2-layout GMTs;
-  26/26 same-name GMTs byte-identical to GTR2; discovery returns 0 because `discover()`
-  requires `.scn` but BMW has 2 `.trk` files.
+### WS8 — BMW M3 Challenge conversion (P1, active — track path DONE 2026-12-11)
+- **Status** (task #4): `.bmw` archives are GMOTORMAS10 (= GTR2 `.gtr`) with GTR2-layout
+  GMTs; 26/26 same-name GMTs byte-identical to GTR2. Whole-game track conversion now
+  works: `discover()` accepts `.trk` (BMW has 1 location dir with GP+SP TRKs),
+  `_shared_archives()` includes `.bmw`, `text_convert.convert_tree()` converts
+  `.bmw`→`.gtr`, TRK MASFile `.bmw`→`.gtr` rewrite + teammaps2/Misc conventions applied,
+  and `teammaps.bmw`→`teammaps2.gtr` renamed. Real run: **1/1 item converted, 0 invalid,
+  0 errors** (13.7 s), 7 valid `.gtr` archives. RF1=16/GSC=10/GTL=11 locations unchanged.
 - **Next steps**:
-  1. **Fix discovery**: extend `rf1_whole_game.py::discover()` to accept `.trk` as well as
-     `.scn`. Done-when: discovers `Nuerburgring` (GP + SP layouts), 2 locations.
-  2. **Archive carryover path**: teach `_shared_archives()` to include `.bmw`; rename/copy
-     `.bmw`→`.gtr` (byte-preserving, validated with `mas_tool.read_archive`). Done-when:
-     converted tree has valid `.gtr` archives + plain configs.
-  3. **Whole-game driver dry-run then real run** on BMW corpus. Done-when: 2/2 locations
-     converted, 0 validation failures.
-  4. **Generalize as `carryover_to_gtr2.py`** for GTR1/BMW/Volvo same-name assets (new idea).
+  1. **Vehicle-side conversion**: BMW ships 2 `.car`-family teams with `.hdc/.eng/.tyr`;
+     reuse `convert_car()` (WS2) to convert the BMW M3 car. Done-when: car tree converts
+     with 0 failures.
+  2. **Generalize as `carryover_to_gtr2.py`** for GTR1/BMW/Volvo same-name assets (new idea).
 
 ### WS9 — Superleague F2009 conversion (P2, active)
 - **Status**: Config parsers verified (6 locations, 19 `.veh`, 18 `.rcd`, 3 `.cam`, 6 `.scn`).

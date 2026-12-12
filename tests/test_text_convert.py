@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT))
 from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import text_convert as tc  # noqa: E402
+import gtl_to_gtr2 as gt  # noqa: E402
 
 SCN = """CUBEASF
 
@@ -55,6 +56,23 @@ class TextConvertTest(unittest.TestCase):
             self.assertEqual(report.get("shared_mas_added"), 3)
             text = (out / "Chayka.trk").read_text(encoding="latin-1")
             self.assertIn("MASFile=Misc.gtr", text)
+
+    def test_bmw_style_trk_masfile_extensions(self):
+        """BMW M3 .trk MASFile .bmw references become GTR2 .gtr names."""
+        trk = ("CUBEASF\r\n"
+               "SearchPath=GAMEDATA\\LOCATIONS\\SHARED\r\n"
+               "MASFile=teammaps.bmw\r\n"
+               "MASFile=Nuerburgring.bmw\r\n")
+        out = tc.trk_extensions_to_gtr2(trk)
+        self.assertIn("MASFile=teammaps.gtr", out)
+        self.assertIn("MASFile=Nuerburgring.gtr", out)
+        self.assertNotIn(".bmw", out)
+        # convert_trk_bytes then applies the GTR2 teammaps2/Misc conventions.
+        data, changes = gt.convert_trk_bytes(out.encode("latin-1"))
+        self.assertEqual(changes["teammaps2"], 1)
+        self.assertTrue(changes["misc_added"])
+        self.assertIn(b"MASFile=teammaps2.gtr", data)
+        self.assertIn(b"MASFile=Misc.gtr", data)
 
     def test_ensure_shared_masfiles_and_session_keys(self):
         trk = "CUBEASF\r\nSearchPath=GAMEDATA\\LOCATIONS\\SHARED\r\n"

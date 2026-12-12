@@ -29,6 +29,32 @@ class Rf1WholeGameTest(unittest.TestCase):
             (first / "b.txt").write_bytes(b"y")
             self.assertNotEqual(driver._source_stamp(first), stamp_a)
 
+    def test_discovery_accepts_trk_locations(self):
+        """GTR2-era locations declare .trk directly (GTL, BMW M3 Challenge)."""
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td) / "Locations"
+            trk_dir = root / "Nuerburgring"
+            trk_dir.mkdir(parents=True)
+            (trk_dir / "GPNuerburgring.trk").write_bytes(b"x")
+            scn_dir = root / "Joesville"
+            scn_dir.mkdir()
+            (scn_dir / "Joesville.SCN").write_bytes(b"y")
+            self.assertEqual({p.name for p in driver.discover(root)},
+                             {"Nuerburgring", "Joesville"})
+
+    def test_shared_archives_include_bmw_archives(self):
+        """BMW M3 Challenge stores shared assets as .bmw archives."""
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td) / "Locations"
+            root.mkdir(parents=True)
+            (root / "teammaps.bmw").write_bytes(b"x")
+            (root / "commonmaps.mas").write_bytes(b"y")
+            trk_dir = root / "Track"
+            trk_dir.mkdir()
+            (trk_dir / "Track.trk").write_bytes(b"z")
+            found = {p.name.lower() for p in driver._shared_archives(root)}
+            self.assertEqual(found, {"teammaps.bmw", "commonmaps.mas"})
+
     def test_shared_archives_include_sibling_folders(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "Locations"

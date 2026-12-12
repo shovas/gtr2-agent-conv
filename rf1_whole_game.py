@@ -33,12 +33,19 @@ _TEMPLATE_LAYOUT = "Anderstorp"
 
 
 def discover(root: str | Path) -> list[Path]:
-    """Enumerate location directories containing at least one ``.scn``."""
+    """Enumerate location directories containing ``.scn`` or ``.trk`` files.
+
+    rFactor-lineage titles declare a layout through ``.scn`` (converted to TRK
+    by :mod:`text_convert`), while GTR2-era titles such as GT Legends and BMW M3
+    Challenge ship ``.trk`` directly. Accepting both keeps one driver usable
+    across the lineage; no existing rF1/GSC directory gains a second match
+    (verified across RF1Vanilla, GameStockCar, GTLSteam, BMWM3Challenge).
+    """
     base = Path(root)
     if not base.is_dir():
         return []
     return [p for p in sorted(base.iterdir())
-            if p.is_dir() and any(f.suffix.lower() == ".scn"
+            if p.is_dir() and any(f.suffix.lower() in (".scn", ".trk")
                                   for f in p.rglob("*") if f.is_file())]
 
 
@@ -151,16 +158,19 @@ def _shared_archives(source_root: Path) -> tuple[Path, ...]:
     """
     if not source_root.is_dir():
         return ()
+    # GTR2-era archives use .bmw (BMW M3 Challenge) or .gtr (GTL); rF1 uses
+    # .mas. All are GMOTORMAS10-family archives handled by convert_archive.
+    extensions = (".mas", ".bmw")
     found = [p for p in source_root.iterdir()
-             if p.is_file() and p.suffix.lower() == ".mas"]
+             if p.is_file() and p.suffix.lower() in extensions]
     for directory in sorted(source_root.iterdir()):
         if not directory.is_dir():
             continue
-        if any(f.suffix.lower() == ".scn"
+        if any(f.suffix.lower() in (".scn", ".trk")
                for f in directory.rglob("*") if f.is_file()):
             continue
         found.extend(p for p in directory.iterdir()
-                     if p.is_file() and p.suffix.lower() == ".mas")
+                     if p.is_file() and p.suffix.lower() in extensions)
     return tuple(found)
 
 

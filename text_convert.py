@@ -354,7 +354,12 @@ def scn_to_trk(data: str, track_name: str = "") -> str:
 
 
 def trk_extensions_to_gtr2(data: str) -> str:
-    """Rewrite GTL MASFile `.gtl` references to GTR2 `.gtr` (data-driven rule)."""
+    """Rewrite GTL/BMW MASFile references to GTR2 `.gtr` (data-driven rule).
+
+    ``.gtl`` is GT Legends' archive suffix; ``.bmw`` is BMW M3 Challenge's
+    (GMOTORMAS10, already GTR2 layout). Both are converted to ``.gtr`` by the
+    whole-game driver, so the TRK must name the converted archive.
+    """
     out = []
     for line in data.splitlines(keepends=True):
         body = line.rstrip("\r\n")
@@ -362,7 +367,9 @@ def trk_extensions_to_gtr2(data: str) -> str:
         stripped = body.strip()
         code, separator, comment = stripped.partition("//")
         code = code.strip()
-        if code.lower().startswith("masfile=") and code.lower().endswith(".gtl"):
+        lowered = code.lower()
+        if (lowered.startswith("masfile=")
+                and (lowered.endswith(".gtl") or lowered.endswith(".bmw"))):
             prefix = body[:len(body) - len(body.lstrip())]
             name = code.split("=", 1)[1].strip().strip('"')
             suffix = f" //{comment}" if separator else ""
@@ -440,7 +447,9 @@ def convert_tree(source: str | Path, target: str | Path, check: bool = False,
         shared = Path(shared)
         if not shared.is_file():
             continue
-        out = dst / (shared.stem + ".gtr")
+        # GTR2's TRK refers to teammaps2.gtr (GTL/BMW ship teammaps.gtl/.bmw).
+        stem = "teammaps2" if shared.stem.lower() == "teammaps" else shared.stem
+        out = dst / (stem + ".gtr")
         if not check:
             out.parent.mkdir(parents=True, exist_ok=True)
             convert_archive(shared, out, relayout=True)
@@ -450,7 +459,7 @@ def convert_tree(source: str | Path, target: str | Path, check: bool = False,
             continue
         rel = path.relative_to(src)
         ext = path.suffix.lower()
-        if ext in (".mas", ".gtr", ".gtl"):
+        if ext in (".mas", ".gtr", ".gtl", ".bmw"):
             out = rel.with_suffix(".gtr")
             if not check:
                 (dst / out).parent.mkdir(parents=True, exist_ok=True)
@@ -529,13 +538,23 @@ def convert_tree(source: str | Path, target: str | Path, check: bool = False,
                 out.write_bytes(text.encode("latin-1"))
             report["scn"] += 1
         elif ext == ".trk":
-            # VolvoTheGame ships .trk directly (no .scn); still needs GTR2's
-            # shared MASFile declarations.
+            # VolvoTheGame/GTL/BMW ship .trk directly (no .scn). Apply the
+            # GTR2 MASFile conventions: .gtl/.bmw -> .gtr, teammaps2 rename
+            # and Misc.gtr declaration, then the shared-MAS fallback.
             if not check:
                 out = dst / rel
                 out.parent.mkdir(parents=True, exist_ok=True)
-                text, added = ensure_shared_masfiles(
+                from gtl_to_gtr2 import convert_trk_bytes
+                rewritten = trk_extensions_to_gtr2(
                     decode_config_bytes(path.read_bytes()))
+                data, trk_changes = convert_trk_bytes(rewritten.encode("latin-1"))
+                report["trk_converted"] = (
+                    report.get("trk_converted", 0) + 1)
+                report["teammaps2_renames"] = (
+                    report.get("teammaps2_renames", 0)
+                    + trk_changes.get("teammaps2", 0))
+                text, added = ensure_shared_masfiles(
+                    decode_config_bytes(data))
                 report["shared_mas_added"] = (
                     report.get("shared_mas_added", 0) + added)
                 out.write_bytes(text.encode("latin-1"))
