@@ -344,7 +344,10 @@ long-term; bounded investigation budgets per step).
      **0 of the 63** RaceRoom-only `.gdb` keys with a GTR2 counterpart (they are
      RaceRoom runtime extensions: aero, brakes, category, fog multipliers, difficulty,
      driver...), so the adapter is simply: keep the 86 shared keys, drop the rest, fill
-     the 13 GTR2-only keys from the template (what `_adapt_config` already does).
+     the 13 GTR2-only keys from the template (what `_adapt_config` already does). The 13
+     GTR2-only keys are `ambienttemp`, `conditions`, `minute`, `qualify2day/start`,
+     `rainnightfogin`, `roadbumpamp/len`, `tracktemp`, `trackwetness`,
+     `unlockgold/pass/points` (weather, second qualifying session, unlocks).
   3. **HAT generation for converted tracks** where a GTR2 reference layout exists.
      Checked 2026-12-12: the corpus ships only 11 source `.hat` files across the three
      RaceRoom games (Race07 has 93), and the generator needs a same-stem source `.hat`
