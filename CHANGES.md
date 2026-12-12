@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Vehicle-side conversion measured for Top Race 2009, Superleague, TC 2000, Lexus
+
+`convert_car()` on each newly counted family's `GameData/Vehicles` tree: Top Race 2009
+118 meshes / 359 archive members / 241 textures; Superleague F2009 91/91; TC 2000 156
+archive members / 186 textures; Lexus 11/11. All four: 0 failed meshes, each carrying
+the single documented physics warning `missing .eng or .hdc`. Manifest:
+`$HOME/tmp/opencode/veh_family_batch/manifest.json`. WS7/WS9/WS10/WS14 updated.
+
 ## 2026-12-12 - Pit-spot warning: offline classification recorded (no track-data anomaly)
 
 Bounded offline investigation of the "No pit-spot assigned" warning found no anomaly in

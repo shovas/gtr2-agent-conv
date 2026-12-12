@@ -1,6 +1,13 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Vehicle-side conversion for the newly counted families (2026-12-12): Top Race 2009
+  118 meshes/359 archive members/241 textures; Superleague 91/91; TC 2000 156 archive
+  members/186 textures; Lexus 11/11. All 0 failed meshes (single documented warning
+  `missing .eng or .hdc`). Manifest `$HOME/tmp/opencode/veh_family_batch/manifest.json`;
+  recorded in `docs/current-mission.md` WS7/WS9/WS10/WS14.
+
+## 2026-12-12
 - Pit-spot warning offline classification (task #11): no track-data anomaly found.
   Converted Brno AIW: 19 pitpos/57 garpos; stock Donington: 16/48; pit spots map
   monotonically to the pit-lane tail of waypoints in both; GDB PitOrder/sharing counts

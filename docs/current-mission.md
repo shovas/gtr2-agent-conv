@@ -234,6 +234,9 @@ long-term; bounded investigation budgets per step).
   family root in `batch_convert.py` (regression test) and a 100/100 batch sample
   converted with 0 failures (`reason[ok]=100`).
 - **Next steps**: full corpus coverage (18,311 GMTs); vehicle/texture conversion.
+  Vehicle-side (2026-12-12): `convert_car()` on `GameData/Vehicles` converted 118 meshes,
+  359 archive members, 241 textures, 0 failed meshes (manifest
+  `$HOME/tmp/opencode/veh_family_batch/manifest.json`).
   Done-when: report with decoded count + classified gaps.
 
 ### WS8 — BMW M3 Challenge conversion (P1, active — track path DONE 2026-12-11)
@@ -263,8 +266,9 @@ long-term; bounded investigation budgets per step).
   (old-layout after decryption, verified `is_old=True`); 100/100 batch sample converted
   through the GSC family (`reason[ok]=100`); `SuperleagueFormula2009` added as a `gsc`
   family root (regression test).
-- **Next steps**: full corpus coverage (3,773 GMTs); vehicle/track conversion. Done-when:
-  numeric coverage report.
+- **Next steps**: full corpus coverage (3,773 GMTs); vehicle/track conversion.
+  Vehicle-side (2026-12-12): `convert_car()` on `GameData/Vehicles` converted 91 archive
+  members, 91 textures, 0 failed meshes. Done-when: numeric coverage report.
 
 ### WS10 — TC 2000 conversion (P2, active)
 - **Status**: RCD/talent parser implemented; 34 `.mas`, 36 `.veh`, 35 `.rcd`, 14 `.hdv`, 12 `.svm`.
@@ -273,7 +277,7 @@ long-term; bounded investigation budgets per step).
   (old-layout after decryption on 20/20 sampled); 100/100 batch sample converted through
   the GSC family (`reason[ok]=100`); `TC2000` added as a `gsc` family root (regression test).
 - **Next steps**: full corpus coverage (18,888 GMTs); vehicle conversion via `convert_car()`
-  (reuse WS2).
+  (reuse WS2) — vehicle-side (2026-12-12): 156 archive members, 186 textures, 0 failed meshes.
 
 ### WS11 — F1 2000/2001/2002 full corpus (P2, active)
 - **Status**: MAS readers verified (type 2/5/6; 261 archives); textures decoded (315 + 5,243).
@@ -306,7 +310,8 @@ long-term; bounded investigation budgets per step).
   200/200 sampled GMTs parse; 100/100 sampled old-layout GMTs convert to GTR2 layout
   (`gmt_layout.old_to_new`) and re-parse OK.
 - **Next steps**: wire Lexus into a batch family path for full-corpus conversion;
-  vehicle-side conversion; coverage report.
+  vehicle-side conversion (2026-12-12: 11 archive members, 11 textures, 0 failed meshes);
+  coverage report.
 
 ---
 
