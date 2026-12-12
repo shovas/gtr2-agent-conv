@@ -547,9 +547,10 @@ is decisively rejected.
 6. ~~**Runtime path note**: add explicit "use UMU-Proton+DXVK, not plain Wine" to AGENTS.md and
    `docs/current-mission.md` WS1 (plain Wine 11.21 crashes with DXVK Vulkan errors).
    **DONE 2026-12-11**.
-7. **Process hygiene**: verify no runaway conversion processes remain (one 3.4 GB / 115 min
-   process was killed this session); always `kill -9` + `ps` verify after aborting a background
-   conversion. **OPEN**.
+7. ~~**Process hygiene**~~: the winedbg/conhost storm (2026-12-12) was killed and the policy
+   is documented in `docs/resource-limits.md` (process caps, nice/ionice, jobs caps);
+   always `kill -9` the whole tree and verify by cwd/env, not only command name.
+   **ADDRESSED 2026-12-12**.
 8. **Disk hygiene**: `/home` 85% full (272 GB free); `$HOME/tmp/opencode` ~25.7 GB plus
    56 G staged in `cleanup-*.deleteme`. Follow `docs/tmpdir-policy.md`; never delete staged
    `.deleteme` dirs without user confirmation. **OPEN**.
