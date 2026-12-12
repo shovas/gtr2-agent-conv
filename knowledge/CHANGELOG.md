@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- F1 Challenge MTS coverage (WS11): 14,834 members (13,769 v4.10 + 1,065 nested-MAS),
+  13,766 geometry-decoded, 955 with triangles, 470 converted to GTR2 GMT (F12002: 355;
+  F1-family total 825).
+
+## 2026-12-12
 - GSC source-aided texture resolution (WS5): 764 archives / 55,032 names indexed; 86
   distinct referenced textures in the 500 sample outputs, 85 resolved, 1 missing
   (DUFRY.DDS). Recorded in `docs/current-mission.md` WS5.

@@ -348,8 +348,10 @@ long-term; bounded investigation budgets per step).
   `$HOME/tmp/opencode/f1_coverage/MEASUREMENT.md`.
 - **Next steps**:
   1. ~~Full corpus coverage measurement on all 261 MAS archives~~ **DONE 2026-12-11**.
-  2. MTS 4.10 conversion: 355/12,632 F12002 meshes convert to GTR2 GMT (745 have triangles) —
-     do NOT attempt 4.20 geometry (hard blocker, §4).
+  2. MTS 4.10 conversion: 355/12,632 F12002 meshes convert to GTR2 GMT (745 have triangles);
+     F1 Challenge measured 2026-12-12: 14,834 `.mts` members (13,769 v4.10 + 1,065
+     nested-MAS), 13,766 geometry-decoded, 955 with triangles, **470 converted**.
+     Do NOT attempt 4.20 geometry (hard blocker, §4).
   3. Vehicle/texture conversion where feasible. F12000 VRL variant DECODED 2026-12-12:
      `read_vrl()` now falls back to the F1 2000 layout (measured on 200/200 sampled VRLs:
      per-vertex sections 32/16/16/4/4, M count at table[8], index block at table[9], M-float

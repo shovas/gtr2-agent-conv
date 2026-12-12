@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - F1 Challenge MTS coverage measured (WS11)
+
+F1C: 14,834 `.mts` members = 13,769 CUBE MTS 4.10 + 1,065 nested-MAS payloads; 13,766
+geometry-decoded; 955 with triangles; **470 converted to GTR2 GMT**. Combined with
+F12002 (355), the F1-family MTS convertible total is 825 GMTs. WS11 updated.
+
 ## 2026-12-12 - GSC source-aided texture resolution measured (WS5)
 
 Indexed 764 source MAS directory tables (55,032 member names). The 500 converted GSC
