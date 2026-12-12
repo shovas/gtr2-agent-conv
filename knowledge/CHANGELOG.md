@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `conversion_status.py` dashboard refreshed: RaceRoom full corpus complete (16,629/16,629),
+  Top Race/Superleague/TC 2000 full results, SCGT invalid member classified, BMW track path
+  done, RF1 manifest, MTS measured numbers, Race07 unresolved textures 107 distinct.
+
+## 2026-12-12
 - Material-prefix heuristic review: stock GTR2 index (78 archives, 13,526 GMTs, 4,080
   names) contains PITDIRTY1/PITDIRTY2/TARMAC (now exempt) but not BLACKDIRT, RGED_*/RDCP_*
   grass variants, JUPILER_GRASS, TORRE WALL DIRT, BARANDAS WHITE DIRT, BRICKSBLUE_DIRT.

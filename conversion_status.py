@@ -55,8 +55,9 @@ FAMILIES = (
      "gap": "structural + partial runtime: Curitiba drives cleanly; Brno "
             "loads intermittently (CUBE FLAG_TOT registration race, sky "
             "whiteout, pit-box wedge); FootController crash fixed at "
-            "converter source 2026-12-11; 60 distinct unresolved texture "
-            "names remain (Brno_2010 def_iga_brandsign_8x1.dds etc.)"},
+            "converter source 2026-12-11; 107 distinct unresolved texture "
+            "names remain (44 missing source, 61 ambiguous cross-track, "
+            "2 fragment artifacts)"},
     {"family": "Race 07 DLC", "source": "Race07Complete", "format": "car tree",
      "status": "partial", "coverage": "33 cars converted, 0 validation failures",
      "validation": "validate_output (archive/GMT/keys/CAS linkage)",
@@ -74,13 +75,13 @@ FAMILIES = (
      "gap": "no in-game physics validation; other physics formats unmapped"},
     {"family": "F1 2002 / F1C / NASCAR", "source": "F12002,F1C,NascarSimRacing",
      "format": "CUBE MTS 4.10 meshes", "status": "partial",
-     "coverage": "389 convertible of ~1,715 with triangles",
+     "coverage": "F12002 measured: 12,632 geometry-decoded, 745 with triangles, 355 converted; NASCAR 26,541 members (25,757 v4.20 hard-blocked, 784 v4.10)",
      "validation": "parse + index bounds", "tool": "mts_format.to_gtr2_gmt",
      "gap": "skinned meshes need external bone data; 4.20 variant undecoded"},
     {"family": "Sports Car GT", "source": "SportsCarGtUsa", "format": "VRL meshes",
      "status": "partial", "coverage": "13,292/13,293 batch members",
      "validation": "parse + material tail", "tool": "vrl_to_gmt / batch_convert.py",
-     "gap": "one invalid table; in-game acceptance"},
+     "gap": "single invalid member classified (VEGA.MAS/FNCE02.VRL internally inconsistent); in-game acceptance"},
     {"family": "F1 2000 / 2001", "source": "F12000,F12001", "format": "textures",
      "status": "validated", "coverage": "315 + 5,243 sampled textures",
      "validation": "valid BMP headers", "tool": "mas_tool.py extract --as-bmp",
@@ -88,31 +89,30 @@ FAMILIES = (
     {"family": "BMW M3 Challenge", "source": "BMWM3Challenge", "format": "mesh carry-over",
      "status": "partial", "coverage": "26/26 same-name GMTs byte-identical to GTR2",
      "validation": "hash comparison", "tool": "corpus_diff.py",
-     "gap": "no whole-game pipeline; .bmw=GMOTORMAS10 (GTR2-identical); "
-            "discovery blocked by .scn-only lookup (2 .trk files present)"},
+     "gap": ".bmw=GMOTORMAS10 (GTR2-identical); whole-game track path done (1/1 item, 0 invalid); vehicle-side conversion pending"},
     {"family": "RaceRoom", "source": "RaceRoomTheGame,RaceRoomTheGame2",
      "format": "loose JCA GMT meshes", "status": "partial",
-     "coverage": "60/60 sampled GMTs decrypt+convert across both games; 14,525 total",
+     "coverage": "full corpus COMPLETE: 16,629/16,629 GMTs written, 0 errors (includes VolvoTheGame)",
      "validation": "parse_gmt meshes + material tail", "tool": "raceroom_to_gtr2.py",
-     "gap": "full corpus run pending; vehicle/track config compatibility unmapped; "
+     "gap": "vehicle-side packaging; "
             "RaceGMT\\0 variants via race_gmt.to_gtr2_gmt"},
     {"family": "rFactor 1", "source": "RF1Vanilla", "format": "vehicle batch conversion",
      "status": "validated", "coverage": "12/12 top-level vehicle dirs convert, 0 failures",
      "validation": "convert_car + failure taxonomy", "tool": "race07_vehicle_to_gtr2.py",
      "gap": "single documented warning class (missing .eng/.hdc — RF1 uses .hdv); "
-            "whole-game vehicle manifest pending"},
+            "manifest recorded (23/23 .hdv pairs keep identical key sets)"},
     {"family": "Top Race 2009", "source": "SimuladorTopRace2009", "format": "GMT meshes",
-     "status": "partial", "coverage": "118/118 GMTs decodable via read_gsc_geometry skip=4",
-     "validation": "finite+plausible geometry", "tool": "gmt_semantic.read_gsc_geometry",
-     "gap": "decoder not yet integrated into batch pipeline; vehicle/texture conversion pending"},
+     "status": "partial", "coverage": "full corpus: 18,311 scanned -> 18,190 written (gsc family)",
+     "validation": "finite+plausible geometry", "tool": "batch_convert.py --family gsc",
+     "gap": "120 material-prefix notes (BLACKDIRT); 1 no_gsc_geometry"},
     {"family": "Superleague F2009", "source": "SuperleagueFormula2009", "format": "config parsers",
      "status": "partial", "coverage": "6 locations, 19 .veh, 18 .rcd, 3 .cam, 6 .scn all parse",
      "validation": "simbin_text_tool parse_veh/rcd/cam/scn", "tool": "simbin_text_tool.py",
-     "gap": "vehicle/track conversion pending; full MAS corpus coverage pending"},
+     "gap": "full corpus: 3,773 -> 3,734 written; 39 terrain material-prefix notes"},
     {"family": "TC 2000", "source": "TC2000", "format": "RCD/talent configs",
      "status": "partial", "coverage": "35 .rcd (12-key talent family), 36 .veh parsed",
      "validation": "parse_rcd + validate_rcd", "tool": "simbin_text_tool.py",
-     "gap": "full corpus coverage and vehicle conversion pending"},
+     "gap": "full corpus: 18,888 -> 18,574 written; 313 material-prefix notes"},
 )
 
 RUNTIME_BANNER = (

@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - conversion_status dashboard refreshed to current verified state
+
+Updated stale entries: RaceRoom full corpus COMPLETE (16,629/16,629, 0 errors, includes
+VolvoTheGame; old 14,525 count removed), Top Race/Superleague/TC 2000 full-corpus results,
+SCGT invalid-member classification, BMW whole-game track path done, RF1 vehicle manifest
+recorded, F1/NASCAR MTS measured numbers, and the Race07 unresolved-texture count
+(107 distinct: 44 missing source, 61 ambiguous cross-track, 2 fragment artifacts).
+`tests/test_conversion_status.py` 6/6 OK.
+
 ## 2026-12-12 - Material-prefix heuristic: stock-verified names exempted
 
 Built a stock GTR2 material-name index (78 track archives, 13,526 GMTs, 4,080 distinct
