@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `raceroom_to_gtr2.convert_tree` gained `jobs` (bounded process pool, parent writes in
+  order); CLI `--jobs`. Serial vs parallel outputs are byte-identical (regression test).
+
+## 2026-12-12
 - Per-run deltas extended: `_run_deltas()` in `rf1_whole_game.py`, reused by
   `gtl_whole_game.py`; both reports now include `run_delta` + per-item `run_deltas`.
   Regression test in `tests/test_rf1_whole_game.py`.

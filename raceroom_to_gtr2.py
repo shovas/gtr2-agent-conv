@@ -22,7 +22,9 @@ the repo (TMPDIR).
 from __future__ import annotations
 
 import argparse
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import gmt_format
@@ -87,13 +89,62 @@ def convert_bytes(data: bytes, template: bytes) -> tuple[bytes | None, str]:
     return None, "unknown-magic"
 
 
+_WORKER_TEMPLATE: bytes | None = None
+
+
+def _init_worker(template: bytes) -> None:
+    global _WORKER_TEMPLATE
+    _WORKER_TEMPLATE = template
+
+
+def _convert_one(task: tuple[str, str]) -> tuple[str, bytes | None, str]:
+    """Worker: convert one file; returns (relative path, output or None, action)."""
+    rel, path = task
+    try:
+        dec = decrypt_gmt(Path(path).read_bytes())
+        if dec is None:
+            return rel, None, "decrypt-failed"
+        out, action = convert_bytes(dec, _WORKER_TEMPLATE)
+        return rel, out, action
+    except Exception as exc:  # keep converting other files
+        return rel, None, f"{type(exc).__name__}: {exc}"
+
+
+def _convert_parallel(files: list[Path], src: Path, dst: Path | None,
+                      template: bytes, check: bool, jobs: int) -> dict:
+    """Convert ``files`` in a bounded process pool; the parent writes outputs."""
+    reports: dict[str, int] = {}
+    errors: list[tuple[str, str]] = []
+    written = 0
+    tasks = [(str(path.relative_to(src)), str(path)) for path in files]
+    workers = max(1, min(jobs, os.cpu_count() or 2, 4))
+    with ProcessPoolExecutor(max_workers=workers,
+                             initializer=_init_worker,
+                             initargs=(template,)) as pool:
+        outcomes = list(pool.map(_convert_one, tasks))
+    for rel, out, action in outcomes:
+        reports[action] = reports.get(action, 0) + 1
+        if out is None:
+            errors.append((rel, action))
+            continue
+        if not check and dst is not None:
+            destination = dst / Path(rel).with_suffix(".gmt")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(out)
+            written += 1
+    return {"files": len(files), "written": written, "actions": reports,
+            "errors": errors[:10], "error_count": len(errors)}
+
+
 def convert_tree(source: str | Path, target: str | Path,
                  template: bytes | None = None, check: bool = False,
-                 limit: int = 0) -> dict:
+                 limit: int = 0, jobs: int = 1) -> dict:
     """Walk a RaceRoom source tree, decrypt and convert every GMT.
 
     ``check=True`` runs validation without writing output. ``limit`` caps the
-    number of files processed (0 = all).
+    number of files processed (0 = all). ``jobs > 1`` converts in a bounded
+    process pool (parent writes results in collection order, so output is
+    identical to a serial run).
     """
     src = Path(source)
     dst = Path(target) if not check else None
@@ -103,12 +154,15 @@ def convert_tree(source: str | Path, target: str | Path,
         template = DEFAULT_TEMPLATE.read_bytes()
     gmt_format.parse_gmt("template.gmt", data=template)  # fail early on bad template
 
-    reports: dict[str, int] = {}
-    errors: list[tuple[str, str]] = []
-    written = 0
     files = sorted(src.rglob("*.gmt")) + sorted(src.rglob("*.GMT"))
     if limit:
         files = files[:limit]
+    if jobs > 1 and len(files) > 1:
+        return _convert_parallel(files, src, dst, template, check, jobs)
+
+    reports: dict[str, int] = {}
+    errors: list[tuple[str, str]] = []
+    written = 0
 
     for path in files:
         rel = path.relative_to(src)
@@ -154,6 +208,8 @@ def main(argv=None) -> int:
                     help="validate without writing output")
     ap.add_argument("--limit", type=int, default=0,
                     help="max GMT files to process (0 = all)")
+    ap.add_argument("--jobs", type=int, default=1,
+                    help="parallel workers (1 = serial, default; max 4)")
     args = ap.parse_args(argv)
 
     if args.check and args.target:
@@ -164,7 +220,7 @@ def main(argv=None) -> int:
     try:
         report = convert_tree(args.source, args.target or "",
                               template=Path(args.template).read_bytes(),
-                              check=args.check, limit=args.limit)
+                              check=args.check, limit=args.limit, jobs=args.jobs)
     except (OSError, ValueError) as exc:
         print(f"raceroom_to_gtr2: {exc}", file=sys.stderr)
         return 2

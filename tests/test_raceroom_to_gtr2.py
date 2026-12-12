@@ -58,6 +58,30 @@ class RaceRoomConversionTest(unittest.TestCase):
             converted += 1
         self.assertEqual(converted, len(sample))
 
+    def test_parallel_run_matches_serial(self):
+        """jobs>1 produces the same report and identical output bytes."""
+        import os
+        import tempfile
+        from raceroom_to_gtr2 import convert_tree
+        root = CORPUS_ROOT / "VolvoTheGame"
+        if not root.is_dir():
+            self.skipTest("Volvo corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            serial = convert_tree(root, Path(td) / "serial", limit=12, jobs=1)
+            parallel = convert_tree(root, Path(td) / "parallel", limit=12, jobs=2)
+            self.assertEqual(serial["files"], parallel["files"])
+            self.assertEqual(serial["written"], parallel["written"])
+            self.assertEqual(serial["actions"], parallel["actions"])
+            self.assertEqual(serial["error_count"], parallel["error_count"])
+            serial_files = sorted((Path(td) / "serial").rglob("*.gmt"))
+            parallel_files = sorted((Path(td) / "parallel").rglob("*.gmt"))
+            self.assertEqual(len(serial_files), len(parallel_files))
+            for a, b in zip(serial_files, parallel_files):
+                self.assertEqual(a.relative_to(Path(td) / "serial"),
+                                 b.relative_to(Path(td) / "parallel"))
+                self.assertEqual(a.read_bytes(), b.read_bytes())
+
     def test_racegmt_variant_converts(self):
         """RaceGMT\\0 payloads convert to parseable GTR2 GMTs."""
         import race_gmt

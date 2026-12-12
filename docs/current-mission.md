@@ -723,7 +723,7 @@ they disagree, this section is the execution plan.
 ### 12.4 New ideas (prioritized)
 
 1. **Per-family sampling workflow** via the new `batch_convert.py --family <kind>` option (cheap bounded samples for every family without multi-hour full runs).
-2. **Parallelize `raceroom_to_gtr2.py`** with a `--jobs` mode using the parent-owned ProcessPoolExecutor design from `race07_whole_game.py`.
+2. ~~**Parallelize `raceroom_to_gtr2.py`** with a `--jobs` mode using the parent-owned ProcessPoolExecutor design from `race07_whole_game.py`.~~ **DONE 2026-12-12** (`convert_tree(..., jobs=N)` + CLI `--jobs`; serial-vs-parallel equivalence test).
 3. ~~**`carryover_to_gtr2.py`** for byte-preserving same-name assets (GTR1/BMW/Volvo).~~
    **DONE 2026-12-12** (see WS8).
 4. **HAT stock height transfer** for same-layout tracks (needs new terrain data).

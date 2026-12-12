@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Parallel RaceRoom conversion (--jobs)
+
+`raceroom_to_gtr2.convert_tree(..., jobs=N)` now converts in a bounded process pool
+(worker initializer carries the template; the parent writes results in collection
+order), and the CLI gained `--jobs` (1 = serial default, max 4). Equivalence verified:
+serial vs parallel runs on a Volvo sample produce identical reports and byte-identical
+outputs (regression test `test_parallel_run_matches_serial`).
+
 ## 2026-12-12 - Per-run deltas extended to the rF1 and GTL whole-game drivers
 
 `rf1_whole_game._run_deltas()` mirrors the Race07 implementation and is now used by both
