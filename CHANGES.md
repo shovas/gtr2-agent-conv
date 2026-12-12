@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Host Wine GTR2 with wined3d+llvmpipe exits before writing a trace
+
+The host Wine 11.21 run reaches d3d init (wined3d guesses llvmpipe, 0 page faults) and
+exits EXIT=0 without a window or trace update. Host Wine needs more setup (a 32-bit
+Vulkan ICD for DXVK is missing; wined3d exits early). WS1 updated.
+
 ## 2026-12-12 - Host Wine GTR2 launch: 0 page faults, needs a configured prefix
 
 Under host Wine 11.21 GTR2.exe produced **0 page faults** (vs the UMU-Proton storm), but

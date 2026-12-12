@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Host Wine GTR2 with wined3d+llvmpipe: reaches d3d init (llvmpipe guessed), exits EXIT=0
+  before writing a trace (0 page faults). Host-Wine setup incomplete; 32-bit Vulkan ICD
+  for DXVK missing. Recorded in WS1.
+
+## 2026-12-12
 - Host Wine GTR2 launch: 0 page faults (vs UMU-Proton storm); DXVK Vulkan init fails in
   this env; wined3d+software GL exits cleanly without a window (unconfigured fresh
   prefix). Next: configure a host-Wine prefix for GTR2. Recorded in WS1.

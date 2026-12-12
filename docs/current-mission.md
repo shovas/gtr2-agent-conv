@@ -713,9 +713,11 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      runtime on this host. Host Wine experiment (2026-12-12): GTR2.exe launched with
      **0 page faults** but DXVK cannot create a Vulkan instance in this env, and with
      builtin wined3d + software GL it exits cleanly (EXIT=0) without a window because the
-     fresh prefix is not configured for GTR2 (no Config.ini/PLR/native DLLs). Next:
-     configure a host-Wine prefix for GTR2 and retry, or fix a Proton build/runtime
-     pairing (GE-Proton needs a matching runtime).
+     fresh prefix is not configured for GTR2 (no Config.ini/PLR/native DLLs). A
+     wined3d + llvmpipe run reaches d3d init (wined3d guesses llvmpipe) then exits
+     (EXIT=0) **before writing a trace** - host Wine needs more setup (32-bit Vulkan ICD
+     for DXVK is missing; wined3d exits early). Next: either finish the host-Wine prefix
+     setup, or fix a Proton build/runtime pairing (GE-Proton needs a matching runtime).
      GE-Proton 11-15 could not initialize (kernel32 load failure) with the current
      runtime, so it was not a usable alternative. Host Wine 11.21 is clean for both the
      64-bit and the `syswow64` reg.exe (0 faults). A pure 32-bit test under UMU-Proton is
