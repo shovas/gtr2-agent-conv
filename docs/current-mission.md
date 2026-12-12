@@ -105,14 +105,21 @@ long-term; bounded investigation budgets per step).
 
 ### WS1 — Race07 track/car acceptance (P0, active)
 - **Status**: Wedge/sky fixed; session entry 6/6 each Brno/Monza/Hill under DISPLAY:79;
-  FootController crash FIXED at converter source 2026-12-11; on-track driving on converted
-  cars not yet confirmed; telemetry all zeros; pit-spot warning persists.
-- **Verified**: 67/67 tracks, 33/33 cars; full-lap driving on BMW 320si (stock harness).
+  FootController crash FIXED at converter source 2026-12-11 (verified at file level);
+  on-track driving on converted cars not confirmed — runtime blocked by page faults at
+  null+0x36E at menu (Blocker #3); telemetry all zeros; pit-spot warning persists.
+- **Verified**: 67/67 tracks, 33/33 cars; full-lap driving on BMW 320si (stock harness);
+  task #2 (2026-12-11): `_fix_hdc_tire_settings` appends all 6 critical keys to binary
+  Race07 `.hdc` (6/6 verified); 51/52 sandbox HDCs have all keys (exception: stock SafetyCar).
 - **Next steps**:
-  1. **Re-run one converted car in the UMU-Proton+DXVK harness** (NOT plain Wine — see §5.2)
-     using `gtr2_drive_linux.py`; confirm vehicle name in shared memory (offset 12–76),
-     lap@4, gear@240. Done-when: telemetry packet shows nonzero vehicle name + gear changes
-     + ≥5 m movement. Budget: ≤4 entry attempts.
+  1. **Runtime confirmation of converted car** — task #2 attempted 4 bounded launches
+     (details: `$HOME/tmp/opencode/gtr2_fc_fix_verify2/RESULTS.md`). Converter-level fix
+     PASS; in-game confirmation BLOCKED by unrelated runtime instability (page faults at
+     menu, no `PlayerFile::Restart` in trace). Do NOT claim in-game FootController
+     verification. Resolve Blocker #3 (runtime stability) before retrying telemetry:
+     use the exact successful-run env from `start_gtr2.sh`, no `+skipoptions`, then menu
+     navigation to a valid car+track session. Done-when: telemetry shows nonzero vehicle
+     name + gear changes + ≥5 m movement. Budget: ≤4 entry attempts per retry cycle.
   2. **Bounded Blocker-6 measurement**: reconvert ONE track (Brno) with `local_dir` fix;
      compare unresolved refs to baseline 176/211. Done-when: report shows drop or a clear
      no-effect finding. Budget: one track, ≤10 min. Do NOT run the full 67-track sweep
