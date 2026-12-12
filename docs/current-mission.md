@@ -684,7 +684,7 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
 
 ### 12.1 Runtime acceptance (P0) — critical path
 
-1. **Prefix hygiene test (offline-ish, bounded)** [OPEN]
+1. **Prefix hygiene test (offline-ish, bounded)** [DONE 2026-12-12]
    - Since `reg.exe` faults too, the prefix is suspect. Probe order: (a) current
      `umu-gtr2/prefix`, (b) `gtr2_gpu_probe/pfx`, (c) a fresh prefix created by
      `umu-run wineboot`.
@@ -692,6 +692,13 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      `ulimit -u 400`, `nice 10`, `ionice -c 3`; count `page fault` lines.
    - Done-when: fault reproduced or absent per prefix; a prefix without the fault is
      preferred for all later work. Budget: 3 probes.
+   - **Results (2026-12-12):** current prefix faults; `gtr2_gpu_probe/pfx`
+     **144 faults**; a fresh prefix **144 faults**; host Wine 11.21
+     (`$HOME/wine/bin/wine`) on a fresh prefix: **0 faults, EXIT=0**;
+     GE-Proton 11-15: inconclusive (kernel32 load failure).
+   - **Conclusion:** the `null+0x36E` fault is **runtime-level** (UMU-Proton 11.0-2e
+     environment), not prefix corruption; host Wine is clean. Next idea: retry
+     GE-Proton with a matching runtime, or inspect modules live at fault time with gdb.
 2. **GTR2 bounded launch** [OPEN; ≤4 attempts, 1 used in the current cycle]
    - Use `docs/gtr2-runtime-setup.md` recipe (guarded, no `+skipoptions`).
    - Success criterion: reaches `VidMan::Enter()` and stays alive 60 s **without**

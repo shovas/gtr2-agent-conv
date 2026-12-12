@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Prefix-hygiene probes (WS1): `null+0x36E` faults in the current prefix, in
+  `gtr2_gpu_probe/pfx` (144) and in a fresh prefix (144), but host Wine 11.21 is clean
+  (0 faults, EXIT=0); GE-Proton inconclusive (kernel32 load failure) -> the fault is
+  runtime-level (UMU-Proton 11.0-2e), not prefix corruption.
+
+## 2026-12-12
 - Mission plan re-planned: `docs/current-mission.md` §12 rewritten (runtime critical path,
   offline completion, tooling/docs, dead ends, queue status) and §10 queue statuses updated;
   `AGENTS.md` Current mission points at §12 and `docs/resource-limits.md`.

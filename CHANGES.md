@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Prefix-hygiene probes: null+0x36E fault is UMU-runtime-level, not prefix corruption
+
+Bounded probes of `umu-run reg.exe query` (guarded: `ulimit -u 400`, nice 10, ionice idle):
+current prefix faults, `gtr2_gpu_probe/pfx` faults (144), a **fresh prefix faults (144)**,
+while **host Wine 11.21 runs clean (0 faults, EXIT=0)**; GE-Proton 11-15 was inconclusive
+(kernel32 load failure). The fault is therefore runtime-level in the UMU-Proton 11.0-2e
+environment, not prefix corruption. WS1 §12.1.1 updated.
+
 ## 2026-12-12 - Mission plan re-planned: §12 execution plan updated; queue statuses current
 
 `docs/current-mission.md` §12 rewritten as the current execution plan: 12.0 current state,
