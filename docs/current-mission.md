@@ -353,11 +353,13 @@ long-term; bounded investigation budgets per step).
   members** (+897 dds, 651 tga, 143 bmp, 64 psh, 39 vsh, 25 jpg, 8 gfx, 1 bik);
   200/200 sampled GMTs parse; 100/100 sampled old-layout GMTs convert to GTR2 layout
   (`gmt_layout.old_to_new`) and re-parse OK.
-- **Next steps**: batch family path WIRED 2026-12-12: new `oldgmt` family in
-  `batch_convert.py` (plain old-layout ISI GMT members -> `old_to_new_semantic`) with
-  Lexus as its root; 100/100 sampled members written. Vehicle-side (2026-12-12):
-  11 archive members, 11 textures, 0 failed meshes. Remaining: full-corpus run
-  (1,712 GMTs) and coverage report.
+- **Full corpus run DONE (2026-12-12)**: `batch_convert --family oldgmt` on Lexus:
+  1,712 scanned -> **1,614 written**; 98 `not_old_layout` (already GTR2-layout, no
+  conversion needed). The `oldgmt` family was added this session (plain old-layout ISI
+  GMT members -> `old_to_new_semantic`). Vehicle-side (2026-12-12): 11 archive members,
+  11 textures, 0 failed meshes.
+- **Next steps**: review the 98 already-new-layout members (carryover candidates);
+  runtime validation where the UMU-Proton harness is available.
 
 ---
 

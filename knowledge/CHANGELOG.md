@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Lexus full oldgmt run (WS14): 1,712 scanned -> 1,614 written; 98 not_old_layout
+  (already GTR2-layout). Recorded in `docs/current-mission.md` WS14.
+
+## 2026-12-12
 - F1 2000 VRL full corpus run (WS11): 25,392 scanned -> 25,392 written, all ok, EXIT=0
   (25,368 files on disk; 24 output-name collisions overwrite). Report in
   `$HOME/tmp/opencode/f12000_vrl_full/`.

@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Lexus full oldgmt run: 1,614/1,712 written (WS14)
+
+Full `batch_convert --family oldgmt` run on Lexus IS F Track Time: 1,712 scanned ->
+**1,614 written**; 98 `not_old_layout` (already GTR2-layout, no conversion needed).
+WS14 updated.
+
 ## 2026-12-12 - F1 2000 VRL full corpus run: 25,392/25,392 written (WS11)
 
 Full `batch_convert --family vrl` run over F12000: **25,392 scanned -> 25,392 written**,
