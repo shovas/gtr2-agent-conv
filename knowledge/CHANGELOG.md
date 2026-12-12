@@ -1,6 +1,13 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GSC main full run complete: 182,709 scanned -> 177,599 written (EXIT=0); 4,826
+  no_gsc_geometry + small material-prefix classes. Pre-collision-fix run -> 115,527 unique
+  files; re-run launched with the fix.
+- RaceRoom vehicle-side batch complete: 202/469/454 meshes, 840/1,385/856 archive members,
+  680/1,034/440 textures, 38/102/16 car stubs (RR1/RR2/Volvo), all 0 failed meshes.
+
+## 2026-12-12
 - Pit-spot warning static analysis (GTR2.exe via objdump): both driver.cpp sites log when
   the assignment returns 0 and [0x944608] != 5; spot stored at driver+0x4f90; assignment
   (0x403620) is a nearest-position query over a pit-spot tree -> runtime lookup miss, not

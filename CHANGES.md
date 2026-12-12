@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GSC main full run complete (182,709 scanned -> 177,599 written); RaceRoom vehicle batch complete
+
+GSC main full-corpus run (four original roots): **182,709 scanned -> 177,599 written,
+EXIT=0**; skips 4,826 `no_gsc_geometry` plus small material-prefix classes (GRDIRTB 98,
+ASPHALTROOF 52, F_DIRT_MISC 44, F_DIRT_TYRE 40, ...). It ran before the collision-safe
+naming fix, so 177,599 conversions occupy 115,527 unique files (9.3 GB); a re-run with the
+fix was launched. RaceRoom vehicle-side batch finished: RaceRoomTheGame 202 meshes /
+840 archive members / 680 textures / 38 car stubs; RaceRoomTheGame2 469 / 1,385 / 1,034 /
+102; VolvoTheGame 454 / 856 / 440 / 16; all 0 failed meshes; manifest recorded.
+
 ## 2026-12-12 - Pit-spot warning statically classified in GTR2.exe
 
 objdump analysis of `GTR2.exe`: both "No pit-spot assigned" sites (driver.cpp:898 @

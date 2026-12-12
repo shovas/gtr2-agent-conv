@@ -246,6 +246,13 @@ long-term; bounded investigation budgets per step).
      0x3fb527af3ffd5c10` (EXIT=2, 0 outputs) because it ran pre-fix code;
      `decode_gsc_member` now returns `None` for unknown signatures (commit 9767995) and
      the run was relaunched 2026-12-12 with the fixed code.
+     **Relaunched run COMPLETE (2026-12-12): 182,709 scanned -> 177,599 written, EXIT=0.**
+     Skips: 4,826 `no_gsc_geometry` plus small material-prefix classes (GRDIRTB 98,
+     ASPHALTROOF 52, F_DIRT_MISC 44, F_DIRT_TYRE 40, ...). The run started before the
+     collision-safe naming fix, so 177,599 conversions landed in 115,527 unique files
+     (9.3 GB); the fix is committed and a re-run with it was launched to materialize
+     the complete output set. Report: `$HOME/tmp/opencode/gsc_full/report.txt`
+     (first-run copy: `report_run1_prefix_collisions.txt`).
   2. **Dependency-resolution validation at scale**: resolved vs unresolved texture refs,
      material preservation, with classified reasons. Done-when: numeric report.
      Bounded evidence (2026-12-12) on the 500 converted GSC sample outputs: 500/500 parse
@@ -280,6 +287,10 @@ long-term; bounded investigation budgets per step).
   Full run COMPLETE (2026-12-12): 16,629/16,629 GMTs written, 0 errors
   (RaceRoomTheGame 4,226 all gtr2-layout; RaceRoomTheGame2 10,377 = 9,405
   gtr2-layout + 972 racegmt-converted; VolvoTheGame 2,026 all gtr2-layout).
+  Vehicle-side batch COMPLETE (2026-12-12, `$HOME/tmp/opencode/veh_family_batch/manifest.json`):
+  RaceRoomTheGame 202 meshes / 840 archive members / 680 textures / 38 car stubs;
+  RaceRoomTheGame2 469 / 1,385 / 1,034 / 102; VolvoTheGame 454 / 856 / 440 / 16 — all
+  0 failed meshes (2,149 s + 3,553 s + 1,789 s).
   Independent validation of the outputs (2026-12-12): 16,629/16,629 re-parse,
   28,755 meshes / 28,756 materials, 0 hard material problems (only advisory
   terrain-prefix notes).
