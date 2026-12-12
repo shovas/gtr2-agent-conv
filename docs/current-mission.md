@@ -272,6 +272,9 @@ long-term; bounded investigation budgets per step).
   Full run COMPLETE (2026-12-12): 16,629/16,629 GMTs written, 0 errors
   (RaceRoomTheGame 4,226 all gtr2-layout; RaceRoomTheGame2 10,377 = 9,405
   gtr2-layout + 972 racegmt-converted; VolvoTheGame 2,026 all gtr2-layout).
+  Independent validation of the outputs (2026-12-12): 16,629/16,629 re-parse,
+  28,755 meshes / 28,756 materials, 0 hard material problems (only advisory
+  terrain-prefix notes).
 - **Next steps**:
   1. **Full corpus run**: **DONE 2026-12-12** — `raceroom_to_gtr2.py` on both RaceRoom
      games (14,603 GMTs) and VolvoTheGame (2,026 GMTs) into `$HOME/tmp/opencode/rr_full/`:

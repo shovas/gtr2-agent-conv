@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- RaceRoom full-run outputs independently validated: 16,629/16,629 re-parse,
+  28,755 meshes / 28,756 materials, 0 hard material problems (advisory notes only).
+
+## 2026-12-12
 - GTL material-name parity (WS3): converted Hockenheim 397 distinct names, 384 in the
   stock GTR2 index (4,080); 13 GTL-only names (glass/fence/crowd/DMSB). Recorded in
   `docs/current-mission.md` WS3.

@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - RaceRoom full-run outputs independently validated
+
+All 16,629 GMTs written by the full RaceRoom/Volvo run re-parse with `gmt_format`
+(0 failures): 28,755 meshes, 28,756 materials, and no hard material problems (only
+advisory terrain-prefix notes). WS6 updated.
+
 ## 2026-12-12 - GTL material-name parity measured (WS3)
 
 Converted GTL Hockenheim: 2,117 material instances / 397 distinct names; **384/397 exist
