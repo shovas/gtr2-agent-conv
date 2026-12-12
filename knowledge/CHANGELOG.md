@@ -1,5 +1,16 @@
 # Knowledge changelog
 
+## 2026-12-11 22:32:56 -0500
+- RF1 .hdv vs .hdc decision (2026-12-11): the 6 critical HDC keys (SpringMult, CGOffsetX,
+  DamperMult, CorrectedInnerSuspHeight, AllowNoAntiSway, RearAntiSwayRate) are present in
+  22/23 RF1 .hdv files; only rF3.hdv lacks CorrectedInnerSuspHeight -> no explicit .hdv
+  emission needed; Race07 .hdc binary fix was Race07-specific. Recorded in
+  knowledge/topics/vehicles.md; docs/current-mission.md WS2 next step 1 marked DECISION.
+- §6 problems list updated: items 1/2/3/6 struck through DONE (dashboard refresh, CHANGES
+  entries, SUMMARY telemetry claim, runtime path note); items 4 OPEN, 5 PARTIAL, 7/8 OPEN.
+- knowledge/SUMMARY.md telemetry claim corrected (Telem reads correct offsets; Blocker #4
+  remains: verify vehicle-name field on a converted car).
+
 ## 2026-12-11 22:28:58 -0500
 - Mission doc expanded with §12 "Next steps plan (detailed execution plan)": per-task
   detail (objective/commands/done-when/budget/evidence) for every remaining task, condensed

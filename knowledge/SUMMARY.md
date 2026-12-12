@@ -11,7 +11,11 @@ Binary patch at `GTR2.exe` `0x458080` (`push edi`/`call 0x447c00`/`pop edi`)
 preserves callee-saved `edi` through `0x447c00`, fixing crash at `0x458085`.
 Remaining: `arr244` element tails `+0x38..+0x57` `+Inf`/NaN → "zero or
 negative inertia" warning; `[object+0x1864]` float bits at `0x458087`;
-car not yet confirmed on track; telemetry offsets wrong for our GTR2 version.
+car not yet confirmed on track.
+Telemetry offsets are correct for our GTR2 version (`gtr2_drive_linux.py::Telem` reads
+lap@4, name@12-76, pos@140, rpm@244); the earlier "all zeros" report came from reading a
+wrong 40960-byte map. Remaining telemetry open item: verify the vehicle-name field on a
+converted car (Blocker #4).
 See `docs/status-handoff.md` (2026-12-07).*
 - **Prior-art review (2026-12-06):** `<decomp-recomp-root>`
   surveyed and consolidated in `docs/prior-art-review-decomp-recomp.md`

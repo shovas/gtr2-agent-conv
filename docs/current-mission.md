@@ -147,7 +147,12 @@ long-term; bounded investigation budgets per step).
   1. **Integrate the HDC FootController fix into the vehicle pipeline**: the 6-key fallback
      lives in `_fix_hdc_tire_settings()`; RF1 uses `.hdv`, not `.hdc`, so confirm whether
      converted RF1 vehicles need an explicit `.hdc` emitted or whether the fix is Race07-only.
-     Done-when: decision recorded in `knowledge/topics/vehicles.md`.
+     **DECISION 2026-12-11** (recorded in `knowledge/topics/vehicles.md`): the 6
+     critical HDC keys (SpringMult, CGOffsetX, DamperMult, CorrectedInnerSuspHeight,
+     AllowNoAntiSway, RearAntiSwayRate) are already present in RF1 `.hdv`
+     files (22/23; only `rF3.hdv` lacks `CorrectedInnerSuspHeight`), so no explicit
+     `.hdv` emission is needed; the Race07 `.hdc` binary fix was required because
+     those binary files lacked the keys.
   2. **Whole RF1 vehicle batch report**: run `convert_car()` on all 12 top-level dirs (already
      done ad hoc) into a resumable manifest like `race07_whole_game.py`; record per-item
      status. Done-when: manifest + report under `$HOME/tmp/opencode/`. Budget: ≤30 min.
@@ -298,26 +303,32 @@ is decisively rejected.
 
 ## 6. Problems to fix (documentation & hygiene — one coherent commit each)
 
-1. **`conversion_status.py` dashboard stale**: no RaceRoom entry; still says "FootController
+1. ~~**`conversion_status.py` dashboard stale**: no RaceRoom entry; still says "FootController
    session-start race" (fixed); lacks RF1 vehicle batch, WS5/WS7/WS9 findings. Add entries;
    remove fixed-claim. Test: `tests/test_conversion_status.py` (quick tier) must pass.
-2. **`CHANGES.md` stale**: newest entry 2026-12-10; 7+ commits from 2026-12-11 undocumented.
+   **DONE 2026-12-11** (task #1: dashboard refreshed; regression tests added).
+2. ~~**`CHANGES.md` stale**: newest entry 2026-10; 7+ commits from 2026-12-11 undocumented.
    Append newest-first entries with `YYYY-MM-DD HH:MM:SS ±HHMM`.
-3. **`knowledge/SUMMARY.md` stale**: says "telemetry offsets wrong" — driver now reads correct
+   **DONE 2026-12-11** (entries added per task).
+3. ~~**`knowledge/SUMMARY.md` stale**: says "telemetry offsets wrong" — driver now reads correct
    offsets. Update to reflect `gtr2_drive_linux.py` capabilities.
+   **DONE 2026-12-11** (telemetry offsets corrected; remaining open item: verify vehicle-name
+   field on a converted car, Blocker #4).
 4. **`docs/full-conversion-plan.md` stale** (2026-12-03): nearly all boxes unchecked though
-   many are done. Reconcile with §2 verified state; check off completed items, keep blockers.
+   many are done (2/37 checked). Reconcile with §2 verified state; check off completed items,
+   keep blockers. **OPEN**.
 5. **`docs/testing-protocol.md` / `AGENTS.md` budget drift**: quick ≤60 s guideline called stale
-   in the protocol; reconcile text and measured values.
-6. **Runtime path note**: add explicit "use UMU-Proton+DXVK, not plain Wine" to AGENTS.md and
+   in the protocol; reconcile text and measured values. **PARTIAL** (testing-protocol notes
+   the ≤60 s guideline stale; measured values re-baselined).
+6. ~~**Runtime path note**: add explicit "use UMU-Proton+DXVK, not plain Wine" to AGENTS.md and
    `docs/current-mission.md` WS1 (plain Wine 11.21 crashes with DXVK Vulkan errors).
+   **DONE 2026-12-11**.
 7. **Process hygiene**: verify no runaway conversion processes remain (one 3.4 GB / 115 min
    process was killed this session); always `kill -9` + `ps` verify after aborting a background
-   conversion.
+   conversion. **OPEN**.
 8. **Disk hygiene**: `/home` 85% full (272 GB free); `$HOME/tmp/opencode` ~25.7 GB plus
    56 G staged in `cleanup-*.deleteme`. Follow `docs/tmpdir-policy.md`; never delete staged
-   `.deleteme` dirs without user confirmation.
-
+   `.deleteme` dirs without user confirmation. **OPEN**.
 ---
 
 ## 7. Improvements & new ideas (backlog)

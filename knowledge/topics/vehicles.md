@@ -33,3 +33,18 @@
 
 Sources: `text_convert.py`, `simbin_text_tool.py`, `anm_format.py`,
 `vehicle_physics_checks.py`.
+
+## FootController 6-key fix vs RF1 `.hdv` (2026-12-11)
+
+The 6 critical HDC keys appended by `_fix_hdc_tire_settings()` are:
+`SpringMult`, `CGOffsetX`, `DamperMult`, `CorrectedInnerSuspHeight`,
+`AllowNoAntiSway`, `RearAntiSwayRate`.
+
+- RF1 `.hdv` files: 22/23 contain all 6 keys; `GameData/Vehicles/rF3/rF3.hdv`
+  is missing only `CorrectedInnerSuspHeight`.
+- Therefore no explicit `.hdc` emission is needed for the RF1 vehicle pipeline;
+  the Race07 `.hdc` binary fix was required because those binary `.hdc` files
+  lacked the keys (`gdb_key_values` returned 0 keys).
+- RF1 vehicle batch (12 top-level dirs) converts cleanly (0 failed meshes);
+  documented failure taxonomy: single class `physics_warning=missing .eng or
+  .hdc` (RF1 uses `.hdv`).

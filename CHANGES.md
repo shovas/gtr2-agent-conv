@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-11 22:32:56 -0500 - Mission doc: record RF1 .hdv FootController decision; update §6 and SUMMARY telemetry claim
+
+`knowledge/topics/vehicles.md` records the decision that the 6 critical HDC keys
+(SpringMult, CGOffsetX, DamperMult, CorrectedInnerSuspHeight, AllowNoAntiSway,
+RearAntiSwayRate) are already present in RF1 `.hdv` files (22/23; only
+`rF3.hdv` lacks `CorrectedInnerSuspHeight`), so no explicit `.hdv` emission is
+needed and the Race07 `.hdc` binary fix was Race07-specific.
+`docs/current-mission.md` WS2 next step 1 now carries the decision; §6 problems
+list updated (items 1, 2, 3, 6 struck through as DONE; 4 open, 5 partial, 7/8 open).
+`knowledge/SUMMARY.md` telemetry claim corrected (Telem reads the correct
+offsets; remaining open item: verify vehicle-name field on a converted car).
+
 ## 2026-12-11 22:28:58 -0500 - Mission doc: detailed next-steps plan; queue status; RaceRoom count corrected
 
 `docs/current-mission.md` gained §12 "Next steps plan (detailed execution plan)": step-by-step
