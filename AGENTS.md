@@ -25,7 +25,8 @@ Automatically Git commit each successful, verified, logically coherent change us
 - Pre-push: `python3 pre_push_check.py` must pass (allowlists `shovas` + noreply email).
 - Tools: `mas_tool.py`, `isi_crypt.py`, `isi_gm_crypt.py`, `gsc_exe_tool.py`,
   `jca_crypt.py`, `gmt_tool.py`/`gmt_format.py`, `gmt_layout.py`/`gmt_semantic.py`,
-  `mts_format.py`, `race_gmt.py`, `phs_tool.py`, `rf1_to_gtr2.py`/`gtl_to_gtr2.py`/`raceroom_to_gtr2.py`,
+  `mts_format.py`, `race_gmt.py`, `phs_tool.py`, `vehicle_to_gtr2.py` (shared facade),
+  `rf1_to_gtr2.py`/`gtl_to_gtr2.py`/`raceroom_to_gtr2.py`,
   `text_convert.py`, `simbin_text_tool.py`, `simbin_events_tool.py`,
   `ghost_align.py`, `gzip_simbin_tool.py`, `fxm_tool.py`, `media_tool.py`,
   `anm_format.py`, `vrl_to_gmt.py`, `gtr1_to_gmt.py`, `batch_convert.py`,

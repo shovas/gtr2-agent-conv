@@ -134,7 +134,11 @@ long-term; bounded investigation budgets per step).
 ### WS2 — rFactor 1 whole-game vehicle conversion (P1, active)
 - **Status**: 16/16 locations converted; vehicle inventory + 12/12 batch verified.
 - **Verified**: 272 `.veh`, 23 `.hdv`, 18 `.pm`; MAS archives convert (structural + semantic);
-  failure taxonomy complete (single fidelity-gap warning).
+  failure taxonomy complete (single fidelity-gap warning). Task #6: `vehicle_to_gtr2.py`
+  shared facade re-exports the family-agnostic `convert_car()` implementation; verified
+  across 4 families (Race07 33/33, RF1 12/12, BMW M3 + Safetycar, Volvo S40 + SafetyCar —
+  all 0 failed meshes). No refactor was needed — the implementation was already generic;
+  the facade gives one stable import point + CLI and 2 regression tests.
 - **Next steps**:
   1. **Integrate the HDC FootController fix into the vehicle pipeline**: the 6-key fallback
      lives in `_fix_hdc_tire_settings()`; RF1 uses `.hdv`, not `.hdc`, so confirm whether
