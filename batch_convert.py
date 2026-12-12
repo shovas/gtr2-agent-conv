@@ -39,13 +39,16 @@ DEFAULT_ROOTS = {
     # CUBE MTS 4.10 meshes in F1 2002 / F1C / NASCAR SimRacing.
     "mts": (CORPUS_ROOT / "F12002", CORPUS_ROOT / "F1C",
             CORPUS_ROOT / "NascarSimRacing"),
-    # All four ISI-encrypted GSC-family corpora use the same member decoder;
+    # All ISI-encrypted GSC-family corpora use the same member decoder;
     # sampled conversions from each pass geometry/UV validation 20/20.
+    # Top Race 2009 joined the family 2026-12-12 (200/200 sampled members
+    # decode with the same skip=4 decoder; 18,311 GMT members in 26 MAS).
     "gsc": (
         CORPUS_ROOT / "CopaPetrobrasdeMarcas",
         CORPUS_ROOT / "GameStockCar",
         CORPUS_ROOT / "StockCarExtreme",
         CORPUS_ROOT / "Automobilista",
+        CORPUS_ROOT / "SimuladorTopRace2009",
     ),
 }
 

@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Top Race 2009 integrated into the GSC batch family (task #13)
+
+`batch_convert.py` now treats `SimuladorTopRace2009` as a `gsc` family root: its full
+MAS inventory is 18,311 `.gmt` members (24,807 members in 26 archives; the earlier 118
+figure was a subset), 200/200 sampled GMTs decode with the shared ISI skip=4 decoder,
+and a 100/100 batch sample converted with 0 failures (`reason[ok]=100`). Regression
+test `FamilyFilterTest.test_top_race_in_gsc_family`. WS7, queue row 13 and §12 task
+#13 updated.
+
 ## 2026-12-12 - RaceRoom/Volvo full corpus run complete (task #8)
 
 Full run of `raceroom_to_gtr2.py` over all three games finished:

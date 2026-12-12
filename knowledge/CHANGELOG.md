@@ -1,6 +1,13 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Top Race 2009 (task #13): full MAS inventory is 18,311 `.gmt` members (24,807 total
+  members in 26 MAS; earlier 118 figure was a subset). 200/200 sampled GMTs decode with
+  the shared GSC skip=4 decoder; added as a `gsc` family root in `batch_convert.py`
+  (regression test) and 100/100 batch sample written (`reason[ok]=100`). Recorded in
+  `docs/current-mission.md` WS7.
+
+## 2026-12-12
 - RaceRoom/Volvo full corpus run complete (task #8): 16,629/16,629 GMTs written, 0 errors
   (RaceRoomTheGame 4,226 all gtr2-layout; RaceRoomTheGame2 10,377 = 9,405 gtr2-layout +
   972 racegmt-converted; VolvoTheGame 2,026 all gtr2-layout). Manifest

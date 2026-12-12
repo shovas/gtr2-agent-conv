@@ -219,9 +219,15 @@ long-term; bounded investigation budgets per step).
   3. **HAT generation for converted tracks** where a GTR2 reference layout exists.
 
 ### WS7 — Top Race 2009 conversion (P2, active)
-- **Status**: 118/118 GMTs decodable; 26 `.mas`, 41 `.veh`, 40 `.rcd`, 27 `.cam` inventoried.
-- **Next steps**: integrate decoder into batch pipeline; vehicle/texture conversion;
-  full corpus coverage. Done-when: report with decoded count + classified gaps.
+- **Status**: 26 `.mas`, 41 `.veh`, 40 `.rcd`, 27 `.cam` inventoried. Task #13
+  (2026-12-12): full MAS inventory is **18,311 `.gmt` members** (plus 5,100 `.dds`,
+  972 `.tga`, 189 `.mp3`, 132 `.bmp`, 58 `.psh`, 37 `.vsh` in 24,807 members / 26 MAS).
+  The earlier 118 figure was a subset. 200/200 sampled GMTs decode with the shared
+  GSC skip=4 decoder (`decode_gsc_member`); `SimuladorTopRace2009` is now a `gsc`
+  family root in `batch_convert.py` (regression test) and a 100/100 batch sample
+  converted with 0 failures (`reason[ok]=100`).
+- **Next steps**: full corpus coverage (18,311 GMTs); vehicle/texture conversion.
+  Done-when: report with decoded count + classified gaps.
 
 ### WS8 — BMW M3 Challenge conversion (P1, active — track path DONE 2026-12-11)
 - **Status** (task #4): `.bmw` archives are GMOTORMAS10 (= GTR2 `.gtr`) with GTR2-layout
@@ -440,7 +446,7 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 10 | Inertia −inf trace `arr244` writer (blocker #2) | P0 | ≤8 attempts | Root cause + converter fix or exact blocker | OPEN |
 | 11 | Pit-spot warning classification (blocker #5) | P2 | ≤4 attempts | Evidence-backed source identified | OPEN |
 | 12 | F1 2000/01/02 full MAS corpus coverage (WS11) | P2 | background | Numeric report | DONE (MAS 261/261; MTS 355/12,632) |
-| 13 | Top Race 2009 decoder integration (WS7) | P2 | one session | Batch report | OPEN |
+| 13 | Top Race 2009 decoder integration (WS7) | P2 | one session | Batch report | PARTIAL (integrated; 100/100 batch sample; full corpus open) |
 | 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | OPEN |
 | 15 | Hard blockers (f0, column 4, small_b, MTS 4.20, HAT) — consumer tracing only (§5) | P3 | ≤8 attempts each | Decoder or documented blocker | DEAD END (do not repeat) |
 
@@ -515,8 +521,10 @@ they disagree, this section is the execution plan.
 - **Result**: 261/261 archives read OK (0 failures). F12001 `.mts` payloads are nested MAS type-2 archives, not CUBE MTS. F12002: 12,632 MTS geometry decoded, 745 with triangles, 355 GTR2 GMTs written. Evidence: `$HOME/tmp/opencode/f1_coverage/MEASUREMENT.md`.
 - **Remaining**: vehicle/texture conversion; F12000 VRL path (25,392 .vrl entries) via `vrl_to_gmt.py`.
 
-#### Task #13 — Top Race 2009 decoder integration (WS7) [OPEN]
-- **Objective**: integrate the decoder into a batch pipeline; vehicle/texture conversion; full corpus coverage (118 GMTs).
+#### Task #13 — Top Race 2009 decoder integration (WS7) [PARTIAL 2026-12-12]
+- **Objective**: integrate the decoder into a batch pipeline; vehicle/texture conversion; full corpus coverage.
+- **Result**: full MAS inventory 18,311 `.gmt` members; 200/200 sampled decodable with the shared skip=4 decoder; added as a `gsc` family root (regression test); 100/100 batch sample written (`reason[ok]=100`).
+- **Remaining**: full corpus coverage (18,311 GMTs); vehicle/texture conversion.
 - **Done-when**: report with decoded count + classified gaps.
 
 #### Task #14 — Superleague/TC2000/Lexus full coverage (WS9/10/14) [OPEN]
