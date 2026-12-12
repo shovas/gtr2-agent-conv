@@ -227,6 +227,11 @@ long-term; bounded investigation budgets per step).
      with `gmt_format`, 775 meshes / 775 materials, **0 material-validation problems**
      (`validate_materials.check_gmt`). Remaining: source-aided unresolved texture-ref
      matching (needs the source archive index).
+     Material-prefix notes reviewed (2026-12-12): the stock GTR2 material-name index
+     (78 track archives, 13,526 GMTs, 4,080 distinct names) contains `PITDIRTY1`,
+     `PITDIRTY2` and `TARMAC` (now exempt from the heuristic in `validate_materials`)
+     but not `BLACKDIRT`, the `RGED_*`/`RDCP_*` grass variants, `JUPILER_GRASS`,
+     `TORRE WALL DIRT`, `BARANDAS WHITE DIRT` or `BRICKSBLUE_DIRT`.
 
 ### WS6 — RaceRoom conversion (P1, active)
 - **Status**: `raceroom_to_gtr2.py` implemented; 60/60 sampled RaceRoom GMTs convert;

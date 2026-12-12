@@ -18,6 +18,10 @@ import gmt_format
 # terrain-related ones are surface prefixes; the rest (wall, logo, brick,
 # drain, marbles, ...) are non-terrain effects and are not treated as valid
 # surface prefixes here.
+# Exact material names verified present in stock GTR2 track archives
+# (see check_gmt); they are exempt from the terrain-prefix heuristic.
+_STOCK_VERIFIED_NAMES = frozenset({"PITDIRTY1", "PITDIRTY2", "TARMAC"})
+
 SURFACE_PREFIXES = (
     "GRAS", "GRVL", "GRAV", "ROAD",
     "B1ROAD", "B2ROAD", "B3ROAD", "BSAND", "CEMA", "CMWL", "CWAL",
@@ -56,7 +60,12 @@ def check_gmt(data: bytes, name: str = "") -> list[str]:
                 continue
         # Heuristic: name beginning with a known surface prefix is fine;
         # otherwise flag only names that look like terrain surfaces.
+        # Exempt names measured in stock GTR2 itself (78 archives, 13,526 GMTs,
+        # 4,080 distinct material names, 2026-12-12): if GTR2 ships the exact
+        # name, the heuristic cannot indicate incompatibility.
         head = mat.name.strip().upper()
+        if head in _STOCK_VERIFIED_NAMES:
+            continue
         if head and head[:4] not in SURFACE_PREFIXES and any(
             word in head for word in ("GRASS", "GRAVEL", "ASPHALT", "TARMAC", "DIRT", "SAND")
         ):

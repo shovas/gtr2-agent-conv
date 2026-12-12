@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Material-prefix heuristic review: stock GTR2 index (78 archives, 13,526 GMTs, 4,080
+  names) contains PITDIRTY1/PITDIRTY2/TARMAC (now exempt) but not BLACKDIRT, RGED_*/RDCP_*
+  grass variants, JUPILER_GRASS, TORRE WALL DIRT, BARANDAS WHITE DIRT, BRICKSBLUE_DIRT.
+  Recorded in `docs/current-mission.md` WS5.
+
+## 2026-12-12
 - `.sfx`->`.aud` mapping (WS2): `text_convert.convert_sfx_to_aud()` keeps shared VS_* keys,
   drops RF1-only engine-model parameters, fills GTR2 template keys. 131/166 keys shared;
   default.sfx -> 91 kept / 73 filled / 0 missing. Tests in tests/test_text_convert.py.

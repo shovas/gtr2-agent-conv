@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Material-prefix heuristic: stock-verified names exempted
+
+Built a stock GTR2 material-name index (78 track archives, 13,526 GMTs, 4,080 distinct
+names). It contains `PITDIRTY1`, `PITDIRTY2` and `TARMAC` — exact names the terrain-prefix
+heuristic was flagging in converted GSC-family output — so those names are now exempt
+(`validate_materials._STOCK_VERIFIED_NAMES`, regression test). `BLACKDIRT`, the
+`RGED_*`/`RDCP_*` grass variants, `JUPILER_GRASS`, `TORRE WALL DIRT`, `BARANDAS WHITE DIRT`
+and `BRICKSBLUE_DIRT` are not in stock GTR2 and stay flagged. WS5 updated.
+
 ## 2026-12-12 - .sfx -> .aud sound-config mapping (WS2)
 
 `text_convert.convert_sfx_to_aud()` maps an rFactor `.sfx` onto a GTR2 `.aud`: keeps the

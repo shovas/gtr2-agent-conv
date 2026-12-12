@@ -87,6 +87,11 @@ class MaterialValidatorTest(unittest.TestCase):
         for name, expected in cases.items():
             self.assertEqual(vm.suggest_surface_prefix(name), expected, name)
 
+    def test_stock_verified_names_exempt_from_terrain_heuristic(self):
+        """Names measured in stock GTR2 (PITDIRTY1/2, TARMAC) are not flagged."""
+        self.assertEqual(vm._STOCK_VERIFIED_NAMES,
+                         frozenset({"PITDIRTY1", "PITDIRTY2", "TARMAC"}))
+
     def test_prefix_constants(self):
         self.assertTrue(set(("GRAS", "GRVL", "GRAV", "ROAD")) <= set(vm.SURFACE_PREFIXES))
         self.assertIn("DIRT", vm.SURFACE_PREFIXES)
