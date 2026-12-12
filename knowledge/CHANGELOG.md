@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- X is reachable inside the UMU container (DISPLAY=:79, X79 socket visible through the
+  process root) but winex11 is never opened -> win32u fails before driver load,
+  consistent with c0000022 section/device creation failures. Recorded in WS1.
+
+## 2026-12-12
 - x11drv never attempted under UMU-Proton (+x11drv gives no output; no Drivers Graphics
   registry key); container X-visibility check inconclusive due to startup faults.
   Recorded in WS1.

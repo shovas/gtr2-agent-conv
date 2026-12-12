@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - X is reachable inside the runtime container; winex11 still never opened
+
+Verified that notepad's DISPLAY=:79 is set and `/tmp/.X11-unix/X79` is visible through the
+container process root, yet `winex11` never appears in a `+module` log - win32u fails
+before driver load, consistent with the c0000022 section/device-creation failures. WS1
+updated.
+
 ## 2026-12-12 - x11drv is never attempted under UMU-Proton; driver key absent
 
 `+x11drv,+module` produced no x11drv output (the X11 driver is never attempted) and the

@@ -763,7 +763,11 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      Graphics key. A direct check of X visibility inside the container (`Z:` = host `/`)
      was confounded by the startup faults and is inconclusive. Next in a dedicated
      session: instrument win32u's driver load (why winex11 is never tried) - the GDI
-     table is only created once an X11 driver initializes. Launching GE's wine outside the container cannot locate its own
+     table is only created once an X11 driver initializes. Verified 2026-12-12: X *is*
+     reachable inside the container (notepad's DISPLAY=:79 is set and `/tmp/.X11-unix/X79`
+     is visible via the process root), yet `winex11` is never even opened (0 mentions in
+     a `+module` log) -> win32u fails before driver load, consistent with the
+     `c0000022` section/device-creation failures. Launching GE's wine outside the container cannot locate its own
      DLLs (wine derives the DLL dir from the loader path), so a faithful test needs the
      pressure-vessel path. Both runtime options are now documented blockers: UMU-Proton
      (GDI-init fault storm) and GE-Proton (earliest-loader failure under umu). Next: a
