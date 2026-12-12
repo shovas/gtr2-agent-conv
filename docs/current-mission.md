@@ -120,10 +120,12 @@ long-term; bounded investigation budgets per step).
      use the exact successful-run env from `start_gtr2.sh`, no `+skipoptions`, then menu
      navigation to a valid car+track session. Done-when: telemetry shows nonzero vehicle
      name + gear changes + ≥5 m movement. Budget: ≤4 entry attempts per retry cycle.
-  2. **Bounded Blocker-6 measurement**: reconvert ONE track (Brno) with `local_dir` fix;
-     compare unresolved refs to baseline 176/211. Done-when: report shows drop or a clear
-     no-effect finding. Budget: one track, ≤10 min. Do NOT run the full 67-track sweep
-     (previous run >2 h, 3.4 GB RAM).
+  2. **Bounded Blocker-6 measurement** — **DONE 2026-12-11 (task #3)**: reconverted
+     Brno and Brno_2007 with the `local_dir` fix; unresolved refs dropped 1→0 and
+     3→0 (total 4→0), 0 failed meshes, ~5 min. This is a single-track verification,
+     NOT a full-corpus re-measurement — the 176/211 corpus baseline remains untouched.
+     Evidence: `$HOME/tmp/opencode/blocker6_verify/RESULTS.md`. Do NOT run the full
+     67-track sweep in a bounded session (previous run >2 h, 3.4 GB RAM).
   3. **Pit-spot warning**: compare stock vs converted `.gdb`/`.car` PitGroup keys;
      `_fix_car_keys` already clears `PITGROUP_UPDATE_ME` — verify the warning source is
      grid/track selection, not car config. Done-when: classified with evidence.
