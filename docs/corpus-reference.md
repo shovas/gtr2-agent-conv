@@ -31,17 +31,17 @@ the quick-lookup index. Sizes/counts are approximate (surveyed 2026-11-23/24).
 
 | Folder | Size / files | Key facts |
 |---|---|---|
-| `RaceRoomTheGame/` | 497M / 6,756 | Early RaceRoom sim; 4,226 loose GMTs all **JCA-wrapped** (v1) and decryptable with the **volvo** key (not the `raceroom` keys) to plain ISI-magic@8 GMTs; `gmt_semantic.read_gmt()` finds real submeshes. 1,218 DDS, 645 TGA, 245 WAV, `.car/.gdb/.aiw/.cam/.aud/.lma/.fxm/.psh/.vsh`, `.rcs` control configs (text). |
-| `RaceRoomTheGame2/` | 1.1G / 15,163 | Later RaceRoom sim; 10,377 loose JCA v1 GMTs, also **volvo** key, decrypting to ISI-magic@8 GMTs with submeshes. 3,209 DDS, 681 TGA, 319 WAV, 102 `.car`, 21 `.svm`, `.skn`-like skin assets, `.rcs` configs. |
-| `LexusIsfTrackTime/` | 233M / 412 | rF1-era single-car time-trial: 21 type-1 `.mas` archives (e.g. `commonmaps.mas`, 44 members), 148 WAV, 116 JPG, 11 `.veh`, 5 `.scn`/`.cam`, `.rfm` mod file, plugins (RealFeel, Internals). No loose GMTs. |
-| `TC2000/` | 1.4G / 938 | rF1-era Argentine touring-car sim: 34 type-1 `.mas`, 188 DDS, 158 WAV, 36 `.veh`, **35 `.rcd` with a distinct 12-key "talent" driver family** (no `reputation`/`courtesy`/`recovery`) now handled by `parse_rcd()`/`validate_rcd()`, 26 `.cam`/`.gdb`/`.aiw`, 14 `.hdv`, 12 `.svm`, `.tdf` text. |
-| `SimuladorTopRace2009/` | 2.1G / 1,084 | rF1-era: 26 type-1 `.mas`, 241 DDS, 158 WAV, 118 **uppercase `.GMT`** files carrying the known Top Race 2009 ISI signature (`0xde4139f961fa2817`, enctype 0); `isi_crypt` decrypts all 118 but none expose the standard GMT magic/submeshes (same unresolved post-decryption pattern as GSC GMTs). 41 `.veh`, 40 `.rcd`, 27 `.cam`, `.tdf`, Qt DLLs. |
+| `RaceRoomTheGame/` | 497M / 6,756 | Early RaceRoom sim; 4,226 loose GMTs all **JCA-wrapped** (v1) and decryptable with the **volvo** key (not the `raceroom` keys) to plain ISI-magic@8 GMTs; `gmt_semantic.read_gmt()` finds real submeshes. 1,218 DDS, 645 TGA, 245 WAV, `.car/.gdb/.aiw/.cam/.aud/.lma/.fxm/.psh/.vsh`, `.rcs` control configs (text). Full corpus converted 2026-12-12: 4,226/4,226 GMTs written, 0 errors. |
+| `RaceRoomTheGame2/` | 1.1G / 15,163 | Later RaceRoom sim; 10,377 loose JCA v1 GMTs, also **volvo** key, decrypting to ISI-magic@8 GMTs with submeshes. 3,209 DDS, 681 TGA, 319 WAV, 102 `.car`, 21 `.svm`, `.skn`-like skin assets, `.rcs` configs. Full corpus converted 2026-12-12: 10,377/10,377 written (9,405 gtr2-layout + 972 racegmt-converted), 0 errors. |
+| `LexusIsfTrackTime/` | 233M / 412 | rF1-era single-car time-trial: 21 type-1 `.mas` archives (e.g. `commonmaps.mas`, 44 members), 148 WAV, 116 JPG, 11 `.veh`, 5 `.scn`/`.cam`, `.rfm` mod file, plugins (RealFeel, Internals). No loose GMTs. 2026-12-12: 21/21 MAS read OK, 1,712 GMT members; `oldgmt` full run 1,614 written (98 already GTR2-layout); carryover 1,573 validated. |
+| `TC2000/` | 1.4G / 938 | rF1-era Argentine touring-car sim: 34 type-1 `.mas`, 188 DDS, 158 WAV, 36 `.veh`, **35 `.rcd` with a distinct 12-key "talent" driver family** (no `reputation`/`courtesy`/`recovery`) now handled by `parse_rcd()`/`validate_rcd()`, 26 `.cam`/`.gdb`/`.aiw`, 14 `.hdv`, 12 `.svm`, `.tdf` text. 2026-12-12: 18,888 GMT members; full run 18,574 written (313 material-prefix notes). |
+| `SimuladorTopRace2009/` | 2.1G / 1,084 | rF1-era: 26 type-1 `.mas`, 241 DDS, 158 WAV, 118 **uppercase `.GMT`** files carrying the known Top Race 2009 ISI signature (`0xde4139f961fa2817`, enctype 0); `isi_crypt` decrypts all 118 but none expose the standard GMT magic/submeshes (same unresolved post-decryption pattern as GSC GMTs). 41 `.veh`, 40 `.rcd`, 27 `.cam`, `.tdf`, Qt DLLs. 2026-12-12: 24,807 MAS members incl 18,311 GMTs; full run 18,190 written (120 material-prefix notes, 1 no geometry). |
 
 ## Additional rF1-era series folders (reviewed 2026-11-25)
 
 | Folder | Size / files | Key facts |
 |---|---|---|
-| `SuperleagueFormula2009/` | 717M / 568 | rF1-era sim; 28 type-1 MAS archives, 19 `.veh`, 18 `.rcd`, 9 `.cam`, 8 `.scn`, 6 `.vcr` replays / `.aiw`, `.gdb`, `.tdf`; ISI signature `0x38af3150902cc55b` is a known enctype-1 game in `isi_crypt.GAMES`. |
+| `SuperleagueFormula2009/` | 717M / 568 | rF1-era sim; 28 type-1 MAS archives, 19 `.veh`, 18 `.rcd`, 9 `.cam`, 8 `.scn`, 6 `.vcr` replays / `.aiw`, `.gdb`, `.tdf`; ISI signature `0x38af3150902cc55b` is a known enctype-1 game in `isi_crypt.GAMES`. 2026-12-12: 3,773 GMT members; full run 3,734 written (39 terrain material-prefix notes). |
 
 ## Additional reference tool (reviewed 2026-11-25)
 
@@ -58,10 +58,10 @@ the quick-lookup index. Sizes/counts are approximate (surveyed 2026-11-23/24).
 | `F12001/` | 453M / 647 | 80 type-6 (`CUBEMAS4.00/4.01`) archives, 16,720 members; CUBE MTS meshes. |
 | `F12002/` | 600M / 1,065 | 63 type-3 (`CUBEMAS4.10`) archives, 19,235 members, 13,100 MTS meshes; `.anm` corpus. |
 | `F1C/` | 591M / 798 | 197 type-3 archives, 21,977 members, 14,834 MTS meshes; `.anm` (unparsed originally, now decoded); direct rFactor predecessor. |
-| `F1CS2000/` | 471M / 570 | Byte-identical copy of `F12000` — no new format work needed. |
-| `NT2003/` | 722M / 2,968 | 179 type-3 archives, 19,006 members, 10,397 MTS; `.hdr/.dat` audio, `.veh/.hdv` text. |
-| `NT2004/` | 632M / 2,108 | 136 type-3 archives, 20,414 members, 14,250 MTS; `.hdr` audio, `.skn`, `.djs`. |
-| `GTR1Vanilla/` | 1.2G / 3,613 | 430 type-0 `.gtr`; 33,477 GMTs with third magic at +0x04 (decoder coverage proven 8,109/8,109); 3 use `OR_GMT_1.00`. |
+| `F1CS2000/` | 471M / 570 | Byte-identical copy of `F12000` — no new format work needed. 2026-12-12: 118 type-5 MAS all read OK; 100/100 sampled VRLs decode with the F1 2000 variant. |
+| `NT2003/` | 722M / 2,968 | 179 type-3 archives, 19,006 members, 10,397 MTS; `.hdr/.dat` audio, `.veh/.hdv` text. 2026-12-12: 179/179 MAS read OK; MTS sample 296 v4.10 geometry, 20 triangles, 8 GMTs. |
+| `NT2004/` | 632M / 2,108 | 136 type-3 archives, 20,414 members, 14,250 MTS; `.hdr` audio, `.skn`, `.djs`. 2026-12-12: 136/136 MAS read OK; MTS sample 300 v4.10, 0 triangles. |
+| `GTR1Vanilla/` | 1.2G / 3,613 | 430 type-0 `.gtr`; 33,477 GMTs with third magic at +0x04 (decoder coverage proven 8,109/8,109); 3 use `OR_GMT_1.00`. 2026-12-12: skip probe 367/355 convertible; 12 failures are degenerate index data. |
 
 ## Reference tools / code (reference only — check licenses, do not copy)
 

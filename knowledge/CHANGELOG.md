@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `docs/corpus-reference.md` updated with this session's verified measurements for
+  RaceRoomTheGame/2, Lexus, TC 2000, Top Race 2009, Superleague, F1CS2000, NT2003/04 and
+  GTR1Vanilla.
+
+## 2026-12-12
 - GTR1 skipped members classified: 430 .gtr archives; probe 367/355 convertible; 12
   failures are descriptor-bearing meshes with no valid triangles (IGA track meshes,
   Viper brake lights) -> degenerate index data.

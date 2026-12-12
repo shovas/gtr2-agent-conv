@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - docs/corpus-reference.md updated with this session's measurements
+
+Per-folder index entries for RaceRoomTheGame/2, Lexus, TC 2000, Top Race 2009,
+Superleague, F1CS2000, NT2003/NT2004 and GTR1Vanilla now carry the 2026-12-12 verified
+numbers (full-corpus runs, MAS counts, samples).
+
 ## 2026-12-12 - GTR1 skipped members classified (GTR1Vanilla)
 
 Probe of 3 GMTs per archive across 430 GTR1 `.gtr` archives: 367 probed, 355 convertible
