@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GE-Proton loader failure pinpointed: 32-bit loader gets host ld.so.cache
+
+`openat` tracing shows GE's 32-bit wine loader searching pressure-vessel override paths
+(all ENOENT), then reading the host `/etc/ld.so.cache` and loading the host 64-bit
+`/lib64/libc.so.6` before exiting 53 (kernel32 c0000135). The steamrt4 32-bit libraries
+are never in its search path. WS1 updated.
+
 ## 2026-12-12 - GE-Proton ntdll resolves against steamrt4; runtime line documented as blocked
 
 Offline loader check: GE-Pros ton `ntdll.so` resolves fully against steamrt4's loader and

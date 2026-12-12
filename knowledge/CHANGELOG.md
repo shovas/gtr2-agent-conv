@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GE-Proton loader failure pinpointed (openat trace): the 32-bit wine loader reads the
+  host /etc/ld.so.cache and loads host 64-bit libc, exiting 53; steamrt4's 32-bit libs
+  are not in its search path. Recorded in WS1.
+
+## 2026-12-12
 - GE-Proton ntdll.so resolves fully against steamrt4 (offline --list) -> GE failure is in
   the umu launch path, not glibc. Both runtime options are documented blockers now.
   Recorded in WS1.

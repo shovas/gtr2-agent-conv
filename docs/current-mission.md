@@ -740,7 +740,10 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      than a bounded session allows; recorded as a runtime blocker with exact evidence.
      Offline check 2026-12-12: GE's `ntdll.so` resolves fully against steamrt4's loader
      and libraries (no missing symbols), so the GE failure is in the umu launch path, not
-     the runtime's glibc. Launching GE's wine outside the container cannot locate its own
+     the runtime's glibc. An `openat` trace pinpoints it: GE's 32-bit wine loader searches
+     the pressure-vessel override paths (all ENOENT), then reads the **host
+     `/etc/ld.so.cache`** and loads the **host 64-bit `/lib64/libc.so.6`**, exiting 53
+     (kernel32 c0000135). The runtime's 32-bit libs are never in its search path. Launching GE's wine outside the container cannot locate its own
      DLLs (wine derives the DLL dir from the loader path), so a faithful test needs the
      pressure-vessel path. Both runtime options are now documented blockers: UMU-Proton
      (GDI-init fault storm) and GE-Proton (earliest-loader failure under umu). Next: a
