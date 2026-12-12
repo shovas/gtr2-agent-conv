@@ -75,7 +75,7 @@ FAMILIES = (
      "gap": "no in-game physics validation; other physics formats unmapped"},
     {"family": "F1 2002 / F1C / NASCAR", "source": "F12002,F1C,NascarSimRacing",
      "format": "CUBE MTS 4.10 meshes", "status": "partial",
-     "coverage": "F12002 measured: 12,632 geometry-decoded, 745 with triangles, 355 converted; NASCAR 26,541 members (25,757 v4.20 hard-blocked, 784 v4.10)",
+     "coverage": "F12002 355 and F1C 470 converted (825 validated); NASCAR 26,541 members (25,757 v4.20 hard-blocked, 784 v4.10)",
      "validation": "parse + index bounds", "tool": "mts_format.to_gtr2_gmt",
      "gap": "skinned meshes need external bone data; 4.20 variant undecoded"},
     {"family": "Sports Car GT", "source": "SportsCarGtUsa", "format": "VRL meshes",
@@ -113,6 +113,15 @@ FAMILIES = (
      "status": "partial", "coverage": "35 .rcd (12-key talent family), 36 .veh parsed",
      "validation": "parse_rcd + validate_rcd", "tool": "simbin_text_tool.py",
      "gap": "full corpus: 18,888 -> 18,574 written; 313 material-prefix notes"},
+    {"family": "GSC family", "source": "GameStockCar,StockCarExtreme,Automobilista,CopaPetrobrasdeMarcas",
+     "format": "batch GMT conversion", "status": "partial",
+     "coverage": "main run 182,709 scanned -> 177,599 written (EXIT=0; pre-naming-fix, 115,527 unique files); bounded sample 500/500",
+     "validation": "re-parse + material checks + byte-exact UVs", "tool": "batch_convert.py --family gsc",
+     "gap": "4,826 no_gsc_geometry (post-decrypt, no usable submeshes); complete artifact set re-run in progress"},
+    {"family": "Lexus IS F Track Time", "source": "LexusIsfTrackTime", "format": "old-layout GMTs",
+     "status": "validated", "coverage": "oldgmt full run 1,712/1,712 written; carryover 1,573 validated",
+     "validation": "old_to_new_semantic re-parse", "tool": "batch_convert.py --family oldgmt",
+     "gap": "runtime acceptance"},
 )
 
 RUNTIME_BANNER = (
