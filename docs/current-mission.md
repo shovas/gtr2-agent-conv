@@ -475,7 +475,10 @@ long-term; bounded investigation budgets per step).
   20 with triangles, 8 GTR2 GMTs written; NT2004 = 300 v4.10, 299 geometry-decoded,
   0 with triangles, 0 written. Vehicle-side (2026-12-12): `convert_car()` on
   NT2003/Vehicles (70 `.veh`) = 760 archive members/760 textures; NT2004/Season04/Vehicles
-  = 236 archive members/239 textures; both 0 failed meshes.
+  = 236 archive members/239 textures; both 0 failed meshes. Physics configs (2026-12-12): all 70 NT2003 `.hdv`
+  files convert to GTR2 `.hdc` with `text_convert.convert_hdv_to_hdc()` against a stock
+  GTR2 template (0 failures; outputs in `$HOME/tmp/opencode/nt2003_hdc/`); NT2004 ships no
+  `.hdv`.
 - **Next steps**: triangle-limited conversion is the same CUBE-MTS pattern as F1/NASCAR
   SimRacing (skinned meshes need external bone data); text/config conversion and a
   vehicle-side batch remain. Done-when: per-game numeric coverage report.

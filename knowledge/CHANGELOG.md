@@ -1,6 +1,9 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- NT2003 physics configs (WS15): 70/70 `.hdv` convert to GTR2 `.hdc`; NT2004 has none.
+
+## 2026-12-12
 - `.sfx`->`.aud` mapping wired into `convert_car()` (report key `.sfx->.aud`; RF1 Hammer
   produces `Hammer.aud`). Quick tier 250/0.
 

@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - NT2003 physics configs convert to GTR2 .hdc (WS15)
+
+All 70 NT2003 `.hdv` files convert with `text_convert.convert_hdv_to_hdc()` against a
+stock GTR2 `.hdc` template (0 failures; outputs in `$HOME/tmp/opencode/nt2003_hdc/`).
+NT2004 ships no `.hdv`. WS15 updated.
+
 ## 2026-12-12 - .sfx -> .aud mapping wired into convert_car
 
 `race07_vehicle_to_gtr2.convert_car()` now writes a car's `.sfx` as a GTR2 `.aud`
