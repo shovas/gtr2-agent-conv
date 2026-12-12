@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Cross-family .hdv->.hdc batch: 102 converted, 5 failed (all one binary `gMb1.002f`
+  variant, not JCA). Recorded in `knowledge/topics/vehicles.md`.
+
+## 2026-12-12
 - NT2003 physics configs (WS15): 70/70 `.hdv` convert to GTR2 `.hdc`; NT2004 has none.
 
 ## 2026-12-12

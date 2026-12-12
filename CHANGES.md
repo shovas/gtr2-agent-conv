@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Cross-family .hdv -> .hdc batch: 102 converted, 5 binary-variant failures
+
+`convert_hdv_to_hdc()` against a stock GTR2 template converted 102 `.hdv` files across
+TC 2000 (11/14), Superleague (1/2), Top Race (1/2), F1 2001 (2/2), F1 2002 (15/15), GSC
+(2/2) and NT2003 (70/70). The 5 failures are one binary `.hdv` variant with a
+`//[[gMb1.002f (c)2007]]` header and binary payload (not JCA) that the text converter
+does not support. Documented in `knowledge/topics/vehicles.md`.
+
 ## 2026-12-12 - NT2003 physics configs convert to GTR2 .hdc (WS15)
 
 All 70 NT2003 `.hdv` files convert with `text_convert.convert_hdv_to_hdc()` against a
