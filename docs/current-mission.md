@@ -726,8 +726,11 @@ prefix-wide, not GTR2-specific. The debugger storm is suppressed
      DLL-path/pairing issue, not glibc. All three runtime pairings are now
      characterized: UMU-Proton reaches the menu but faults in gdi32; host Wine is
      fault-free but has no Vulkan and wined3d exits early; GE-Proton does not
-     initialize under umu. Next: debug GE's WINEDLLPATH under umu or patch the
-     UMU-Proton GDI issue.
+     initialize under umu. A `+loaddll` probe produced no channel output at all, i.e.
+     the failure is in the earliest loader stage (before debug channels); GE's wine
+     cannot find kernel32 despite the file being present in `files/lib/wine`. Next:
+     either compare GE's proton script wine invocation with the working UMU-Proton one,
+     or patch the UMU-Proton GDI issue.
      GE-Proton 11-15 could not initialize (kernel32 load failure) with the current
      runtime, so it was not a usable alternative. Host Wine 11.21 is clean for both the
      64-bit and the `syswow64` reg.exe (0 faults). A pure 32-bit test under UMU-Proton is

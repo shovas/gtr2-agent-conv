@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- GE-Proton +loaddll probe: no channel output before kernel32 c0000135 -> failure is in
+  the earliest loader stage despite kernel32.dll being present. Recorded in WS1.
+
+## 2026-12-12
 - GE-Proton failure narrowed: direct run needs GLIBC_2.38 (host 2.34), but steamrt4 has
   up to 2.41 -> the umu-run kernel32 c0000135 is a DLL-path/pairing issue, not glibc.
   Recorded in WS1.

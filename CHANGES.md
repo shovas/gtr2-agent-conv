@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - GE-Proton loaddll probe: failure is in the earliest loader stage
+
+A `WINEDEBUG=+loaddll` GE-Proton probe produced no channel output before
+`could not load kernel32.dll, status c0000135` - the loader fails before debug channels even
+initialize, despite kernel32.dll being present in `files/lib/wine`. WS1 updated.
+
 ## 2026-12-12 - GE-Proton failure narrowed: glibc satisfiable in runtime, so it is a DLL-path issue
 
 GE-Proton's wine run directly reports `could not load ntdll.so: GLIBC_2.38 not found`
