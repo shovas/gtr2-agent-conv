@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Runtime readiness check: start_gtr2.sh points at a missing sandbox
+
+Checked the UMU-Proton runtime prerequisites before a bounded Blocker-3 attempt: the env is
+intact (Xvfb :79 socket, `umu-gtr2` prefix), but `start_gtr2.sh` cd's into
+`gtr2_gpu_probe/sandbox`, which no longer exists; the actual sandbox is
+`gtr2_full_sandbox` (2.6 GB). Recorded in WS1 so the next attempt starts from a working
+script rather than burning a bounded launch.
+
 ## 2026-12-12 - no_gsc_geometry class classified
 
 Sampled 2 GMTs per archive across all 764 GSC-family MAS: 916 sampled, 12 failing

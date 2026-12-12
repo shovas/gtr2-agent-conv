@@ -140,6 +140,10 @@ long-term; bounded investigation budgets per step).
      use the exact successful-run env from `start_gtr2.sh`, no `+skipoptions`, then menu
      navigation to a valid car+track session. Done-when: telemetry shows nonzero vehicle
      name + gear changes + ≥5 m movement. Budget: ≤4 entry attempts per retry cycle.
+     Readiness check 2026-12-12: `git`-level env is intact (Xvfb :79 socket present,
+     `umu-gtr2` prefix present) BUT `start_gtr2.sh` cd's into
+     `gtr2_gpu_probe/sandbox`, which no longer exists; the actual sandbox is
+     `gtr2_full_sandbox` (2.6 GB). Fix the script path before the next attempt.
   2. **Bounded Blocker-6 measurement** — **DONE 2026-12-11 (task #3)**: reconverted
      Brno and Brno_2007 with the `local_dir` fix; unresolved refs dropped 1→0 and
      3→0 (total 4→0), 0 failed meshes, ~5 min. This is a single-track verification,
