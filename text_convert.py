@@ -306,6 +306,71 @@ def convert_phys_config(source: bytes | str, template: bytes | str) -> bytes | N
     return result.encode("latin-1")
 
 
+# RF1 .sfx keys that are engine-model tuning parameters, not sound paths; they
+# have no GTR2 .aud counterpart (measured: 131/166 keys are shared, these 35 are
+# RF1-only).
+_SFX_PARAM_KEYS = frozenset({
+    "BrakeBlendSpeeds", "BrakeFadeSpeeds", "BrakePressure", "BrakeRampSpeed",
+    "EngRPMCoastInside", "EngRPMCoastOutside",
+    "EngRPMPowerInside", "EngRPMPowerOutside",
+})
+
+
+def convert_sfx_to_aud(data: bytes | str, template: bytes | str | None = None
+                       ) -> tuple[bytes, dict]:
+    """Map an rFactor ``.sfx`` sound config onto a GTR2 ``.aud`` file.
+
+    RF1 and GTR2 share 131 of 166 sound keys (same ``KEY=path\\file.wav``
+    syntax). This keeps every shared ``VS_*`` sound key, drops RF1-only
+    engine-model parameters (``_SFX_PARAM_KEYS`` plus any other non-``VS_``
+    RF1-only key), and, when a GTR2 template ``.aud`` is given, appends the
+    template's keys that are still missing.
+
+    Returns ``(output_bytes, report)`` where report has ``kept``, ``dropped``,
+    ``filled_from_template`` and ``missing_template_keys`` counts/lists.
+    """
+    text = data.decode("latin-1") if isinstance(data, (bytes, bytearray)) else data
+    template_text = (template.decode("latin-1")
+                     if isinstance(template, (bytes, bytearray)) else template)
+    template_keys = set()
+    if template_text:
+        for line in template_text.splitlines():
+            line = line.strip()
+            if "=" in line and not line.startswith("//"):
+                template_keys.add(line.split("=", 1)[0].strip())
+
+    kept, dropped = [], []
+    seen = set()
+    for line in text.splitlines():
+        stripped = line.strip()
+        if "=" not in stripped or stripped.startswith("//"):
+            continue
+        key = stripped.split("=", 1)[0].strip()
+        if key in _SFX_PARAM_KEYS or (key not in template_keys and not key.startswith("VS_")):
+            dropped.append(key)
+            continue
+        kept.append(stripped)
+        seen.add(key)
+
+    filled = []
+    if template_text:
+        for line in template_text.splitlines():
+            stripped = line.strip()
+            if "=" not in stripped or stripped.startswith("//"):
+                continue
+            key = stripped.split("=", 1)[0].strip()
+            if key not in seen:
+                kept.append(stripped)
+                seen.add(key)
+                filled.append(key)
+
+    output = ("\n".join(kept) + "\n").encode("latin-1") if kept else b""
+    report = {"kept": len(kept) - len(filled), "dropped": len(dropped),
+              "dropped_keys": dropped, "filled_from_template": len(filled),
+              "missing_template_keys": sorted(template_keys - seen)}
+    return output, report
+
+
 def scn_to_trk(data: str, track_name: str = "") -> str:
     """Rewrite an rFactor .scn as a SimBin .trk (text level)."""
     out = []

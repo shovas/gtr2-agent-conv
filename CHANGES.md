@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - .sfx -> .aud sound-config mapping (WS2)
+
+`text_convert.convert_sfx_to_aud()` maps an rFactor `.sfx` onto a GTR2 `.aud`: keeps the
+shared `VS_*` sound keys, drops RF1-only engine-model parameters, and fills missing keys
+from a GTR2 template. Measured key overlap: 131/166 shared. Verified on `default.sfx` +
+a stock `.aud`: 91 kept, 73 filled, 0 missing. Regression tests added. WS2 updated.
+
 ## 2026-12-12 - FNCE02.VRL classified as internally inconsistent (WS13)
 
 The single invalid SCGT VRL member (`Mas/VEGA.MAS/FNCE02.VRL`) has a monotonic vertex-map

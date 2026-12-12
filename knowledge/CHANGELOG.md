@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `.sfx`->`.aud` mapping (WS2): `text_convert.convert_sfx_to_aud()` keeps shared VS_* keys,
+  drops RF1-only engine-model parameters, fills GTR2 template keys. 131/166 keys shared;
+  default.sfx -> 91 kept / 73 filled / 0 missing. Tests in tests/test_text_convert.py.
+
+## 2026-12-12
 - FNCE02.VRL (SCGT, WS13) classified as internally inconsistent: vertex map references up
   to 57 while header declares 24 vertices (15/24 out of bounds) -> corrupt/truncated, not
   a variant. Left unsupported. Recorded in `docs/current-mission.md` WS13.

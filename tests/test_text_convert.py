@@ -352,6 +352,30 @@ class TextConvertTest(unittest.TestCase):
             checked += 1
         self.assertGreaterEqual(checked, 5)
 
+    def test_sfx_to_aud_maps_shared_keys_and_fills_template(self):
+        sfx = (b"VS_INSIDE_COAST_ENGINE_1=default\\idle.wav\n"
+               b"EngRPMCoastInside=(1000, 2000)\n"
+               b"SOME_RF1_ONLY_KEY=1\n")
+        aud = (b"VS_INSIDE_COAST_ENGINE_1=GTR\\idle.wav\n"
+               b"VS_INSIDE_ENGINE_STARTER=GTR\\start.wav\n")
+        out, report = tc.convert_sfx_to_aud(sfx, aud)
+        text = out.decode("latin-1")
+        self.assertIn("VS_INSIDE_COAST_ENGINE_1=default\\idle.wav", text)
+        self.assertNotIn("EngRPMCoastInside", text)
+        self.assertNotIn("SOME_RF1_ONLY_KEY", text)
+        self.assertIn("VS_INSIDE_ENGINE_STARTER=GTR\\start.wav", text)
+        self.assertEqual(report["dropped"], 2)
+        self.assertEqual(report["filled_from_template"], 1)
+        self.assertEqual(report["missing_template_keys"], [])
+
+    def test_sfx_to_aud_without_template_keeps_vs_keys(self):
+        sfx = b"VS_OUTSIDE_SKID_DRY=default\\skid.wav\nBrakePressure=(1, 2)\n"
+        out, report = tc.convert_sfx_to_aud(sfx)
+        self.assertIn(b"VS_OUTSIDE_SKID_DRY", out)
+        self.assertNotIn(b"BrakePressure", out)
+        self.assertEqual(report["dropped"], 1)
+        self.assertEqual(report["filled_from_template"], 0)
+
     def test_cli_unwritable_target_returns_clear_error(self):
         import subprocess, tempfile
         with tempfile.TemporaryDirectory() as td:

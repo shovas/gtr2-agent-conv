@@ -158,8 +158,11 @@ long-term; bounded investigation budgets per step).
   all 0 failed meshes). No refactor was needed — the implementation was already generic;
   the facade gives one stable import point + CLI and 2 regression tests.
   Audio/UI inventory (2026-12-12): Sounds 517 `.wav` + 4 `.sfx` + 1 `.txt`; UIData 9 `.wav`,
-  7 `.txt`, 6 `.mas`, 4 `.uit`, 4 `.ico`, 3 `.bik`; corpus 23 `.sfx` / 0 `.aud` / 526 `.wav` —
-  GTR2 expects `.aud` configs, so a `.sfx`->`.aud` mapping is needed before packaging.
+  7 `.txt`, 6 `.mas`, 4 `.uit`, 4 `.ico`, 3 `.bik`; corpus 23 `.sfx` / 0 `.aud` / 526 `.wav`.
+  `.sfx`->`.aud` mapping IMPLEMENTED (`text_convert.convert_sfx_to_aud`): keeps shared
+  `VS_*` sound keys, drops RF1-only engine-model parameters, fills missing GTR2 template
+  keys (verified on `default.sfx` + a stock `.aud`: 91 kept, 73 filled, 0 missing);
+  131/166 keys are shared between the formats. Regression tests in `tests/test_text_convert.py`.
 - **Next steps**:
   1. **Integrate the HDC FootController fix into the vehicle pipeline**: the 6-key fallback
      lives in `_fix_hdc_tire_settings()`; RF1 uses `.hdv`, not `.hdc`, so confirm whether
