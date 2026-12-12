@@ -120,6 +120,7 @@ validity nor byte preservation.
 | UMU-Proton GDI fault explained by missing X access (2026-12-12) | `DISPLAY=:79` is set and `/tmp/.X11-unix/X79` is visible inside the container; `winex11` is still never opened (0 mentions in `+module`) | Evidence that the driver is attempted and fails |
 | UMU-Proton GDI fault explained by wineserver user-namespace mismatch (2026-12-12) | All Wine processes and the wineserver share one user namespace | New namespace-level evidence |
 | UMU-Proton GDI fault explained by `/dev/shm` restrictions (2026-12-12) | `/dev/shm` is a writable 16 GB tmpfs inside the container | New mount evidence |
+| Seccomp filtering explains `c0000022` (2026-12-12) | Wine processes inside the container report `Seccomp: 0` / `Seccomp_filters: 0` (no filter installed) | Evidence of an active seccomp policy |
 | GE-Proton 11-15 as the workaround runtime (2026-12-12) | 32-bit loader resolves host `/lib64/libc.so.6` (exit 53, kernel32 c0000135); `ntdll.so` itself resolves against steamrt4; lib-path injection did not change it | A manual pressure-vessel invocation or a newer runtime |
 | Host Wine 11.21 as the workaround runtime (2026-12-12) | 0 page faults, but built without Vulkan (`vulkan_init_once Wine was built without Vulkan support`) and wined3d+llvmpipe exits before a trace is written | A Vulkan-enabled host Wine build |
 
