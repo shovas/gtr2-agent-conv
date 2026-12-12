@@ -253,6 +253,10 @@ long-term; bounded investigation budgets per step).
      (9.3 GB); the fix is committed and a re-run with it was launched to materialize
      the complete output set. Report: `$HOME/tmp/opencode/gsc_full/report.txt`
      (first-run copy: `report_run1_prefix_collisions.txt`).
+     `no_gsc_geometry` classified (2026-12-12, 2 GMTs sampled per archive across all 764):
+     916 sampled, 12 failing -> `no_submeshes` 10, `unknown_signature` 2 (decryptable but
+     the GMT has no decodable submesh). So the class is dominated by members whose
+     post-decryption GMT carries no usable geometry, not by key problems.
   2. **Dependency-resolution validation at scale**: resolved vs unresolved texture refs,
      material preservation, with classified reasons. Done-when: numeric report.
      Bounded evidence (2026-12-12) on the 500 converted GSC sample outputs: 500/500 parse

@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - no_gsc_geometry class classified
+
+Sampled 2 GMTs per archive across all 764 GSC-family MAS: 916 sampled, 12 failing
+members -> `no_submeshes` 10, `unknown_signature` 2. The skip class is dominated by
+post-decryption GMTs with no usable submesh geometry, not key/decryption problems. WS5
+updated.
+
 ## 2026-12-12 - GSC main full run complete (182,709 scanned -> 177,599 written); RaceRoom vehicle batch complete
 
 GSC main full-corpus run (four original roots): **182,709 scanned -> 177,599 written,

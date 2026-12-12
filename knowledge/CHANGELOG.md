@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- `no_gsc_geometry` classified: 916 sampled members across 764 archives, 12 failing ->
+  no_submeshes 10, unknown_signature 2. Recorded in `docs/current-mission.md` WS5.
+
+## 2026-12-12
 - GSC main full run complete: 182,709 scanned -> 177,599 written (EXIT=0); 4,826
   no_gsc_geometry + small material-prefix classes. Pre-collision-fix run -> 115,527 unique
   files; re-run launched with the fix.
