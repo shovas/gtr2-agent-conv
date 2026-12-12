@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- NT2003/NT2004 vehicle-side (WS15): NT2003 760 archive members/760 textures (70 .veh);
+  NT2004 236/239; 0 failed meshes.
+
+## 2026-12-12
 - `docs/corpus-reference.md` updated with this session's verified measurements for
   RaceRoomTheGame/2, Lexus, TC 2000, Top Race 2009, Superleague, F1CS2000, NT2003/04 and
   GTR1Vanilla.

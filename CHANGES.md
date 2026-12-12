@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - NT2003/NT2004 vehicle-side conversion (WS15)
+
+`convert_car()` on NT2003/Vehicles (70 `.veh`) converted 760 archive members/760
+textures; NT2004/Season04/Vehicles converted 236 archive members/239 textures; both with
+0 failed meshes (single documented warning class). Added to
+`$HOME/tmp/opencode/veh_family_batch/manifest.json`. WS15 updated.
+
 ## 2026-12-12 - docs/corpus-reference.md updated with this session's measurements
 
 Per-folder index entries for RaceRoomTheGame/2, Lexus, TC 2000, Top Race 2009,

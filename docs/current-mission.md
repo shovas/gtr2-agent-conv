@@ -405,7 +405,9 @@ long-term; bounded investigation budgets per step).
   all OK; 14,250 `.mts`, 3,966 `.dds`, 1,199 `.tga`, 674 `.anm`, 324 `.bmp`.
   MTS sample (300 each): NT2003 = 296 v4.10 + 4 unparsed, 296 geometry-decoded,
   20 with triangles, 8 GTR2 GMTs written; NT2004 = 300 v4.10, 299 geometry-decoded,
-  0 with triangles, 0 written.
+  0 with triangles, 0 written. Vehicle-side (2026-12-12): `convert_car()` on
+  NT2003/Vehicles (70 `.veh`) = 760 archive members/760 textures; NT2004/Season04/Vehicles
+  = 236 archive members/239 textures; both 0 failed meshes.
 - **Next steps**: triangle-limited conversion is the same CUBE-MTS pattern as F1/NASCAR
   SimRacing (skinned meshes need external bone data); text/config conversion and a
   vehicle-side batch remain. Done-when: per-game numeric coverage report.
