@@ -391,6 +391,17 @@ long-term; bounded investigation budgets per step).
   internally inconsistent (corrupt/truncated), not a decoder variant. Left unsupported.
 - **Next steps**: runtime validation where the harness is available.
 
+### WS15 — NASCAR Thunder 2003 / 2004 (P2, new 2026-12-12)
+- **Status**: first coverage measured. NT2003: 179 MAS type-3 archives all read OK;
+  10,397 `.mts`, 4,486 `.tga`, 3,437 `.bmp`, 668 `.anm` members. NT2004: 136 MAS type-3
+  all OK; 14,250 `.mts`, 3,966 `.dds`, 1,199 `.tga`, 674 `.anm`, 324 `.bmp`.
+  MTS sample (300 each): NT2003 = 296 v4.10 + 4 unparsed, 296 geometry-decoded,
+  20 with triangles, 8 GTR2 GMTs written; NT2004 = 300 v4.10, 299 geometry-decoded,
+  0 with triangles, 0 written.
+- **Next steps**: triangle-limited conversion is the same CUBE-MTS pattern as F1/NASCAR
+  SimRacing (skinned meshes need external bone data); text/config conversion and a
+  vehicle-side batch remain. Done-when: per-game numeric coverage report.
+
 ### WS14 — Lexus IS F Track Time (P2, active)
 - **Status**: 21 `.mas`, 11 `.veh`, 5 `.scn`/`.cam`, no loose GMTs; single-car conversion
   infrastructure exists. Dry-run (2026-12-12): 21/21 MAS archives read OK; **1,712 GMT

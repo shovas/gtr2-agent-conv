@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- NT2003/NT2004 first coverage (WS15): all MAS readable (179 + 136 type-3); MTS sample
+  300 each -> NT2003 296 v4.10/296 geometry/20 triangles/8 GMTs; NT2004 300 v4.10/299
+  geometry/0 triangles/0 GMTs. Recorded in `docs/current-mission.md` WS15.
+
+## 2026-12-12
 - `knowledge/SUMMARY.md` gained a "Full-corpus coverage (2026-12-12)" table consolidating
   the RaceRoom/Volvo, Top Race, Superleague, TC 2000, F1 2000 VRL, SCGT, Lexus and MTS/MAS
   results.

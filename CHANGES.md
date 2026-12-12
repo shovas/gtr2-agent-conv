@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - NASCAR Thunder 2003/2004 first coverage (WS15)
+
+NT2003: 179 MAS type-3 archives all read OK (10,397 `.mts`, 4,486 `.tga`, 3,437 `.bmp`,
+668 `.anm`); NT2004: 136 MAS all OK (14,250 `.mts`, 3,966 `.dds`, 1,199 `.tga`, 674 `.anm`).
+MTS sample 300 each: NT2003 296 v4.10 / 296 geometry / 20 triangles / 8 GMTs;
+NT2004 300 v4.10 / 299 geometry / 0 triangles / 0 GMTs. WS15 added.
+
 ## 2026-12-12 - knowledge/SUMMARY.md: full-corpus coverage table added
 
 Compact 2026-12-12 coverage table (RaceRoom/Volvo 16,629/16,629; Top Race 18,190/18,311;
