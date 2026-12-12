@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-12
+- Cross-family physics key map (WS2/WS4): RF1 .hdv 396 keys, GSC .hdv 314, GTR2 .hdc 236,
+  GTL .hdc 255, Race07 .hdc 247 (35/127 non-empty, binary). RF1+GSC .hdv vs GTR2 .hdc:
+  234 shared, 165 .hdv-only, 2 .hdc-only (bbodyleft, undertray11). In
+  `knowledge/topics/vehicles.md`.
+
+## 2026-12-12
 - `conversion_status.py` dashboard refreshed: RaceRoom full corpus complete (16,629/16,629),
   Top Race/Superleague/TC 2000 full results, SCGT invalid member classified, BMW track path
   done, RF1 manifest, MTS measured numbers, Race07 unresolved textures 107 distinct.

@@ -58,3 +58,20 @@ documented fidelity-gap warning `missing .eng or .hdc`.
 
 Physics fidelity: all 23 source `.hdv` files have matching converted `.hdc` outputs
 with identical key sets (0 dropped, 0 added).
+
+## Physics key map across families (measured 2026-12-12)
+
+Key sets read with `gtl.gdb_key_values` over the reference corpora:
+
+| Family | Files | Non-empty | Distinct keys |
+|---|---|---|---|
+| RF1 `.hdv` | 23 | 23 | 396 |
+| GSC `.hdv` | 2 | 2 | 314 |
+| GTR2 `.hdc` | 44 | 44 | 236 |
+| GTL `.hdc` | 42 | 42 | 255 |
+| Race07 `.hdc` | 127 | 35 (binary format) | 247 |
+
+RF1+GSC `.hdv` union (399 keys) vs GTR2 `.hdc` (236): **234 shared**, 165
+`.hdv`-only (AI tuning: `abs`, `aiaimspeedsperwp`, `aicornerreductionbase`, ...),
+2 `.hdc`-only (`bbodyleft`, `undertray11`). So `convert_hdv_to_hdc()` transfers
+the shared keys and fills only the two GTR2-only keys from the template.

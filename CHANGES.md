@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-12 - Cross-family physics key map measured (WS2/WS4)
+
+Key sets across reference corpora: RF1 `.hdv` 23/23 non-empty (396 keys), GSC `.hdv`
+2/2 (314), GTR2 `.hdc` 44/44 (236), GTL `.hdc` 42/42 (255), Race07 `.hdc` 127 files
+(35 non-empty, binary; 247). RF1+GSC `.hdv` (399) vs GTR2 `.hdc` (236): **234 shared**,
+165 `.hdv`-only (AI tuning), 2 `.hdc`-only (`bbodyleft`, `undertray11`). Recorded in
+`knowledge/topics/vehicles.md`.
+
 ## 2026-12-12 - conversion_status dashboard refreshed to current verified state
 
 Updated stale entries: RaceRoom full corpus COMPLETE (16,629/16,629, 0 errors, includes
