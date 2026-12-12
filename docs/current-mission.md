@@ -340,8 +340,11 @@ long-term; bounded investigation budgets per step).
      `.aiw` 52/53 keys with **51 shared** (1 RR-only, 2 GTR2-only) -> directly
      compatible; `.cam` 26/21 keys with **20 shared** -> compatible; `.gdb` 149/99
      keys with **86 shared**, 63 RR-only (RaceRoom extensions: aero, brakes,
-     applicationid, category...) and 13 GTR2-only -> needs an adapter for the
-     RaceRoom-specific keys.
+     applicationid, category...) and 13 GTR2-only. Normalized-name matching found
+     **0 of the 63** RaceRoom-only `.gdb` keys with a GTR2 counterpart (they are
+     RaceRoom runtime extensions: aero, brakes, category, fog multipliers, difficulty,
+     driver...), so the adapter is simply: keep the 86 shared keys, drop the rest, fill
+     the 13 GTR2-only keys from the template (what `_adapt_config` already does).
   3. **HAT generation for converted tracks** where a GTR2 reference layout exists.
      Checked 2026-12-12: the corpus ships only 11 source `.hat` files across the three
      RaceRoom games (Race07 has 93), and the generator needs a same-stem source `.hat`
