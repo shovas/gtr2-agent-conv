@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - RaceRoom Hockenheim: National and Short layouts packaged
+
+Both remaining Hockenheim layouts completed with 4 workers: each 4,009 GMTs converted,
+0 failed, 546 media copied, 24 configs, 4,009 files on disk. All three Hockenheim layouts
+are now packaged. WS6 updated.
+
 ## 2026-12-13 - raceroom_to_gtr2: parallel mode writes incrementally
 
 The bounded process pool now consumes `Executor.map` as an ordered iterator and writes
