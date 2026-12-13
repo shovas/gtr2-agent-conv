@@ -73,7 +73,10 @@ corpus, and all remaining limitations explicitly justified with evidence.
   18 `.pm`, 47 `.gen`, 42 `.scn`; 12/12 top-level vehicle dirs convert cleanly (failure taxonomy:
   single class `physics_warning=missing .eng or .hdc`, a documented fidelity gap — RF1 uses `.hdv`).
 - **GTL**: 11/11 locations; whole-game driver verified; HAT generation operational.
-- **GameStockCar**: 10/10 locations; whole-game driver verified.
+- **GameStockCar**: 10/10 locations; whole-game driver verified. Track packages
+  (2026-12-13): 13/13 layouts COMPLETE - 58 archives, **21,799 GMTs converted**,
+  4,111 copied, **0 failed**, 25,910 members written; every package's written count
+  matches its archive members on disk (`$HOME/tmp/opencode/gsc_tracks/`).
 - **Automobilista/GSC family**: GSC batch converter verified 20/20 sampled; task #7
   (2026-12-11) raised this to a 500/500 stratified sample (0 failures) via
   `batch_convert.py --limit 500 --jobs 4 --family gsc`; 91,974 old-layout GMTs

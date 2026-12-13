@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - GameStockCar: all 13 track layouts packaged
+
+13/13 layouts, 58 archives, 21,799 GMTs converted, 4,111 copied, 0 failed, 25,910
+members written; written counts match archive members on disk for every package.
+
 ## 2026-12-13 - VolvoTheGame track packages complete
 
 Both Volvo track layouts packaged: Chayka 1,161 GMTs and Gothenburg 396 GMTs converted,
