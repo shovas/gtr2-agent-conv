@@ -24,7 +24,7 @@ simulator can advance past 4 until that changes.
 | RaceRoom The Game 2 | 3 - 10,377/10,377 written (9,405 as-is + 972 racegmt-converted), 0 errors; Imola/Laguna/Nurburgring packages running | 3 - 469 meshes, 1,385 archive members, 0 failed | |
 | Game Stock Car | 4 - 10/10 locations whole-game | 3 - 206 archive members, 0 failed | |
 | Stock Car Extreme | 3 - in GSC batch family; 70 track layouts running (2026-12-13) | ? | Shares the ISI skip=4 decoder. |
-| Automobilista | 3 - `gsc_track_to_gtr2.py` assembles a GTR2-style package (MAS converted + TRK synthesized + SimBin AIW); full Ibarra package: 1,176 converted, 297 copied, 114 rejected by the quality gate, 1,473 written | ? | Corpus has no SCN/TRK; per-title full runs and reject review remain open. |
+| Automobilista | 3 - `gsc_track_to_gtr2.py` packages tracks (MAS converted + TRK synthesized + SimBin AIW); Ibarra full package 1,473 written (114 quality-gate rejects reviewed: all `no_submeshes`); full-corpus shared-content run in progress | ? | `--content-dir` converts each archive once; runtime acceptance still open. |
 | Copa Petrobras de Marcas | 3 - 6/6 track layouts packaged (12,038 converted, 28 failed) | ? | GSC batch family. |
 | Top Race 2009 | 3 - 18,190/18,311 GMTs written; 24/24 track layouts packaged (36,588 converted, 2 failed, 24 TRKs) | 3 - 118 meshes, 359 archive members, 0 failed | |
 | Superleague Formula 2009 | 3 - 3,734/3,773 GMTs written; 6/6 track layouts packaged (3,636 converted, 0 failed) | 3 - 91 archive members, 0 failed | |
