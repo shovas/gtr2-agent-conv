@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- Case-sensitivity sweep: `gsc_survey` now matches `.mas` archives case-insensitively
+  (GSC corpora: 852 archives, only ~356 lowercase; full survey restarted) and
+  `simbin_text_tool.validate_ani_assets` matches `.gtr` case-insensitively (GTR1Vanilla
+  has 84 uppercase .GTR). Regression test added.
+
+## 2026-12-13
 - batch_convert racegmt scan is case-insensitive (Race07 has 11,429 uppercase .GMT files);
   regression test added.
 

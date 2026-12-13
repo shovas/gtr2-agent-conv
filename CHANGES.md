@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - gsc_survey and simbin_text_tool: case-insensitive archive scans
+
+Two more case-sensitivity gaps found in the sweep: `gsc_survey` scanned `rglob("*.mas")`
+while the GSC corpora hold 852 archives of which only ~356 are lowercase `.mas` (e.g.
+Automobilista 470 vs 265) - it now matches case-insensitively and the full survey was
+restarted; `simbin_text_tool.validate_ani_assets` scanned `rglob("*.gtr")` and missed 84
+uppercase `.GTR` archives in GTR1Vanilla - fixed with a regression test (an uppercase
+`.GTR` archive satisfies an ANI reference). Quick tier 253/0.
+
 ## 2026-12-13 - batch_convert: racegmt scan is case-insensitive
 
 Race07 ships both `.gmt` and `.GMT` (11,429 uppercase files in Race07Complete), but the

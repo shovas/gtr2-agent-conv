@@ -107,7 +107,9 @@ def survey(corpora: tuple[str, ...] = CORPORA, budget: float = 0.0,
         base = CORPUS_ROOT / root
         if not base.is_dir():
             continue
-        for arc in sorted(base.rglob("*.mas")):
+        # Case-insensitive: many GSC archives are uppercase .MAS.
+        for arc in sorted(arc for arc in base.rglob("*")
+                          if arc.suffix.lower() == ".mas"):
             archives += 1
             try:
                 _mtype, entries = mas_tool.read_archive(arc, read_data=False)

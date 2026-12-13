@@ -294,6 +294,28 @@ class SimbinTextToolTest(unittest.TestCase):
         self.assertGreater(report["references"], 1000)
         self.assertEqual(report["missing"], {}, report["missing"])
 
+    def test_ani_assets_resolve_through_uppercase_archive(self):
+        """An uppercase .GTR archive must satisfy ANI references."""
+        import shutil
+        import tempfile
+        import mas_tool
+        base = CORPUS_ROOT / "GTR2Steam"
+        if not base.is_dir():
+            self.skipTest("GTR2 corpus not present")
+        ani_path = next((p for p in base.rglob("*.ani") if p.is_file()), None)
+        if ani_path is None:
+            self.skipTest("no ANI file found")
+        parsed = stt.parse_ani(ani_path.read_bytes())
+        ref = parsed["objects"][0]["meshfile"]
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            d = Path(td)
+            shutil.copy(ani_path, d / ani_path.name)
+            e = mas_tool.Entry(name=ref, offset=0, size=4, zsize=0, data=b"abcd")
+            mas_tool.write_archive(d / "UPPER.GTR", [e], mas_type=0)
+            report = stt.validate_ani_assets(d)
+            self.assertNotIn(ref.lower(), report["missing"])
+
     def test_ani_validator_rejects_incomplete_bindings(self):
         """Missing object fields and empty motion groups are flagged."""
         base = {"motions": {"walk": ["a.lma", "b.lma"]},

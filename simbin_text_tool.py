@@ -348,7 +348,9 @@ def validate_ani_assets(root: str | Path) -> dict:
     try:
         import mas_tool
 
-        for archive in base.rglob("*.gtr"):
+        # Case-insensitive: GTR1 uses uppercase .GTR archives.
+        for archive in (a for a in base.rglob("*")
+                        if a.suffix.lower() == ".gtr"):
             try:
                 entries = mas_tool.read_archive(str(archive))[1]
             except Exception:
