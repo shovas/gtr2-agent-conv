@@ -303,6 +303,9 @@ long-term; bounded investigation budgets per step).
      `PITDIRTY2` and `TARMAC` (now exempt from the heuristic in `validate_materials`)
      but not `BLACKDIRT`, the `RGED_*`/`RDCP_*` grass variants, `JUPILER_GRASS`,
      `TORRE WALL DIRT`, `BARANDAS WHITE DIRT` or `BRICKSBLUE_DIRT`.
+     **Decision 2026-12-13: accept the notes (advisory), no rename.** Material names are
+     referenced by texture/material bindings, there is no stock GTR2 equivalent for these
+     names, and the notes are warnings only (the outputs parse and validate).
 
 ### WS6 — RaceRoom conversion (P1, active)
 - **Status**: `raceroom_to_gtr2.py` implemented; 60/60 sampled RaceRoom GMTs convert;
