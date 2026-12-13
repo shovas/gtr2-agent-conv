@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - gsc_track_to_gtr2 resolves archives from the SCN's MASFile list
+
+Previously only MAS archives inside the track folder were converted, so a TRK could
+reference shared archives (e.g. Commonmaps.MAS at the Locations root, Misc.gtr from GTR2)
+that were never produced. The tool now parses the layout SCN's MASFile entries and resolves
+each one across the layout, track, Locations, Shared and GameData folders, recording any
+unresolved name. Bahia verified: Commonmaps.mas + Bahia.mas converted, 0 unresolved.
+Module tests 2/2 pass.
+
 ## 2026-12-13 - gsc_track_to_gtr2 generalizes to the GSC family; full Ibarra package built
 
 The AMS track builder was renamed to `gsc_track_to_gtr2.py` and now uses a layout's own

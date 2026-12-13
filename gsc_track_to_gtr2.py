@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -83,11 +84,54 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     target = Path(target)
     target.mkdir(parents=True, exist_ok=True)
     report: dict = {"location": location.name, "layout": layout.name,
-                    "mas": {}, "configs": [], "trk": None}
+                    "mas": {}, "configs": [], "trk": None, "unresolved_mas": []}
+
+    # Read the layout SCN first (if any) so its MASFile list can drive which
+    # archives to convert - shared archives such as Commonmaps.MAS live at the
+    # Locations root, not inside the track folder.
+    source_scn = next((p for p in sorted(layout.iterdir())
+                       if p.suffix.lower() == ".scn"), None)
+    scn_text = (_config_bytes(source_scn).decode("latin-1")
+                if source_scn is not None else None)
+    report["scn_source"] = source_scn.name if source_scn is not None else "synthesized"
+
+    search_dirs = [layout, location, location.parent,
+                   location.parent / "Shared", location.parent.parent]
+    referenced = []
+    if scn_text is not None:
+        for line in scn_text.splitlines():
+            m = re.match(r"^\s*MASFile\s*=\s*(.+?)\s*$", line, re.I)
+            if m:
+                referenced.append(Path(m.group(1).replace("\\", "/")).stem)
+
+    archives = []
+    if referenced:
+        for stem in referenced:
+            found = None
+            for directory in search_dirs:
+                if not directory.is_dir():
+                    continue
+                for candidate in sorted(directory.iterdir()):
+                    if (candidate.is_file() and candidate.suffix.lower() == ".mas"
+                            and candidate.stem.lower() == stem.lower()):
+                        found = candidate
+                        break
+                if found:
+                    break
+            if found:
+                archives.append(found)
+            else:
+                report["unresolved_mas"].append(stem)
+    else:
+        archives = sorted(p for p in location.rglob("*")
+                          if p.is_file() and p.suffix.lower() == ".mas")
+
     gtr_names = []
-    archives = sorted(p for p in location.rglob("*")
-                      if p.is_file() and p.suffix.lower() == ".mas")
+    seen = set()
     for source in archives:
+        if source.name.lower() in seen:
+            continue
+        seen.add(source.name.lower())
         destination = target / (source.stem + ".gtr")
         report["mas"][source.name] = convert_mas(source, destination, limit=limit)
         gtr_names.append(destination.name)
@@ -103,19 +147,11 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 stt.aiw_for_simbin(text).encode("latin-1"))
             report["configs"].append(path.name)
 
-    # Prefer the layout's own SCN when it ships one (TC 2000, Top Race,
-    # Superleague, Lexus all do); Automobilista has essentially none.
-    source_scn = next((p for p in sorted(layout.iterdir())
-                       if p.suffix.lower() == ".scn"), None)
-    if source_scn is not None:
-        scn_text = _config_bytes(source_scn).decode("latin-1")
-        report["scn_source"] = source_scn.name
-    else:
+    if scn_text is None:
         scn_lines = ["CUBEASF", "", "SearchPath=."]
         scn_lines += [f"MASFile={name}" for name in gtr_names]
         scn_lines += ["", "View=mainview", ""]
         scn_text = "\r\n".join(scn_lines)
-        report["scn_source"] = "synthesized"
     trk = text_convert.scn_to_trk(scn_text, track_name=location.name)
     trk_path = target / f"{layout.name}.trk"
     trk_path.write_text(trk, encoding="latin-1")
