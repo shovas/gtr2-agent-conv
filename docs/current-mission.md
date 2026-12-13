@@ -411,6 +411,9 @@ long-term; bounded investigation budgets per step).
      1,149 + 3,137), **0 failed**, disk matches exactly, 904 media decrypted
      (`$HOME/tmp/opencode/rr2_tracks/`). The Hockenheim RR2 packages predate the media
      decryption fix (their DDS are JCA-wrapped) and can be regenerated on demand.
+     VolvoTheGame track packages COMPLETE (2026-12-13): Chayka 1,161 GMTs + Gothenburg
+     396 GMTs converted, **0 failed**, 870 media decrypted, disk matches
+     (`$HOME/tmp/opencode/volvo_tracks/`).
      Checked 2026-12-12: the corpus ships only 11 source `.hat` files across the three
      RaceRoom games (Race07 has 93), and the generator needs a same-stem source `.hat`
      plus a converted track tree; no RaceRoom track pipeline exists yet, so this step is

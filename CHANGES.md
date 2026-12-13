@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - VolvoTheGame track packages complete
+
+Both Volvo track layouts packaged: Chayka 1,161 GMTs and Gothenburg 396 GMTs converted,
+0 failed, 870 media decrypted, disk matches. WS6 updated.
+
 ## 2026-12-13 - RaceRoomTheGame2 Imola/Laguna/Nurburgring packages complete
 
 Rerun with the corrected location path: 5,878 GMTs converted (1,592 + 1,149 + 3,137),
