@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - Lexus: all 3 track layouts packaged; convert_mas accepts plain members
+
+`convert_mas` now tries already-GTR2 passthrough, then plain old-layout -> GTR2, then the
+ISI skip=4 GSC path, so mixed corpora (Lexus ships plain GMTs) convert instead of being
+rejected. Full Lexus track run: 3/3 layouts EXIT=0, 9 archives, **1,603 GMTs converted**,
+891 copied, **0 failed**, 2,494 members written. WS14 updated; quick tier 253/0.
+
 ## 2026-12-13 - Superleague F2009: all 6 track layouts packaged
 
 Full `gsc_track_to_gtr2.py` run: 6/6 layouts EXIT=0, 19 archives, **3,636 GMTs

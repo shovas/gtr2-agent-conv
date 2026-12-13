@@ -53,10 +53,22 @@ def convert_mas(source: Path, target: Path, limit: int = 0) -> dict:
         if limit and report["converted"] >= limit:
             break
         if Path(entry.name).suffix.lower() == ".gmt":
+            data = entry.data
+            converted = None
             try:
-                converted = gmt_layout.gsc_member_to_gtr2(entry.data)
-                if converted is not None:
+                if gmt_layout.is_new(data):
+                    # Already GTR2 layout (e.g. mixed archives).
+                    converted = data
                     gmt_format.parse_gmt(entry.name, data=converted)
+                elif gmt_layout.is_old(data):
+                    # Plain old-layout member (e.g. Lexus).
+                    converted = gmt_layout.old_to_new_semantic(data)
+                    gmt_format.parse_gmt(entry.name, data=converted)
+                else:
+                    # ISI-encrypted member (GSC family).
+                    converted = gmt_layout.gsc_member_to_gtr2(data)
+                    if converted is not None:
+                        gmt_format.parse_gmt(entry.name, data=converted)
             except Exception:
                 converted = None
             if converted is not None:

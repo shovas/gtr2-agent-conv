@@ -568,6 +568,10 @@ long-term; bounded investigation budgets per step).
   1,712 scanned -> **1,712 written** (100%). The `oldgmt` family was added this session
   and now handles plain old-layout, ISI-encrypted (skip=4) and already-GTR2-layout
   members. Vehicle-side (2026-12-12): 11 archive members, 11 textures, 0 failed meshes.
+- **Track packages (2026-12-13)**: all 3 track layouts COMPLETE (EXIT=0) - 9 archives,
+  **1,603 GMTs converted**, 891 copied, **0 failed**, 2,494 members written. This needed
+  `convert_mas` to accept plain old-layout members (it now tries already-GTR2 passthrough,
+  then plain old->new, then the ISI skip=4 GSC path).
 - **Carryover review DONE (2026-12-12)**: `carryover_to_gtr2.py` on the Lexus corpus
   carried **1,573 members validated** (already-GTR2 media + new-layout GMTs),
   counted 1,590 old-layout GMTs as needing conversion, 377 duplicates, 0 invalid,
