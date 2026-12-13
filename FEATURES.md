@@ -150,6 +150,14 @@ python3 raceroom_track_to_gtr2.py <location-dir> <layout-dir> <output-dir> [--li
 ```
 A runner for whole titles lives in scratch: `run_track_packages.sh <CorpusName> <output-name>`.
 
+Verify a run directory (both report shapes, shared-content aware):
+
+```bash
+python3 track_package_report.py <run-dir> [--content-dir DIR]
+```
+It prints per-layout converted/failed/written and flags any written count that
+does not match the archive members on disk.
+
 ## 1. Inspect MAS archives (`.gtr`, `.gtl`, `.mas`)
 
 **What it does**: Lists, extracts, creates, and modifies GMOTORMAS10 MAS archives used by GTR2/GT Legends.
