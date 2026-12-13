@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- race07_vehicle_to_gtr2._find_gtr2_templates() is case-insensitive (stock GTR2 has
+  uppercase .CAR files).
+
+## 2026-12-13
 - batch_convert writes outputs atomically (tmp + rename) so a killed run cannot leave a
   half-written GMT.
 

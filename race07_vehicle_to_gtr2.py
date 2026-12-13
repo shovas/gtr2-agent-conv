@@ -1221,11 +1221,12 @@ def _find_gtr2_templates() -> dict[str, bytes]:
     found: dict[str, bytes] = {}
     if not root.is_dir():
         return found
-    for suffix in (".car", ".hdc", ".aud", ".eng", ".grb"):
-        for path in sorted(root.rglob("*" + suffix)):
-            if path.is_file():
-                found[suffix] = path.read_bytes()
-                break
+    # Case-insensitive: stock GTR2 ships uppercase extensions too (e.g. .CAR).
+    for path in sorted(root.rglob("*"), key=lambda p: str(p)):
+        suffix = path.suffix.lower()
+        if suffix in (".car", ".hdc", ".aud", ".eng", ".grb") \
+                and suffix not in found and path.is_file():
+            found[suffix] = path.read_bytes()
     return found
 
 

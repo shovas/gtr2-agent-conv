@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - race07_vehicle_to_gtr2: template finder is case-insensitive
+
+`_find_gtr2_templates()` used case-sensitive globs; stock GTR2 ships uppercase extensions
+too (14 `.CAR` files in Teams). It now matches suffixes case-insensitively in one pass.
+Quick tier 253/0.
+
 ## 2026-12-13 - batch_convert writes outputs atomically
 
 Outputs are written to `<name>.tmp` and renamed into place, so a killed run can never leave
