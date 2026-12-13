@@ -483,8 +483,9 @@ long-term; bounded investigation budgets per step).
   `.veh`) -> 823 archive members, 1,533 textures, 0 failed meshes (manifest
   `$HOME/tmp/opencode/veh_family_batch/manifest.json`).
 - **Next steps**: 4.20 geometry is hard-blocked (needs external bone data, §4 blocker 11);
-  the few 4.10 members with triangles are the only convertible slice; MP3/audio
-  packaging remains.
+  the few 4.10 members with triangles are the only convertible slice. Audio: the
+  1,506 `.hdr`/`.dat` pairs are Miles sound banks; no Miles decoder exists in the
+  toolset, so audio packaging is documented as out of scope.
 
 ### WS13 — SCGT/VRL conversion (P2, active)
 - **Status**: VRL→GTR2 converter verified; full corpus run (2026-12-12):
