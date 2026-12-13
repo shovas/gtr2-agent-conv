@@ -64,6 +64,7 @@ def carryover(source: Path, target: Path, reference: Path | None = None,
     report = {"carried": 0, "needs_conversion": 0, "invalid": 0,
               "duplicates": 0, "same_name_identical": 0,
               "same_name_different": 0, "other": 0, "archives": 0}
+    reference_table: dict[str, dict] = {}
     ref = reference_index(reference)
     carried: list[mas_tool.Entry] = []
     seen: set[str] = set()
@@ -97,10 +98,15 @@ def carryover(source: Path, target: Path, reference: Path | None = None,
                     continue
             ref_data = ref.get(key)
             if ref_data is not None:
-                if ref_data == data:
+                identical = ref_data == data
+                if identical:
                     report["same_name_identical"] += 1
                 else:
                     report["same_name_different"] += 1
+                reference_table[entry.name] = {
+                    "result": "identical" if identical else "different",
+                    "source_size": len(data),
+                    "reference_size": len(ref_data)}
             carried.append(mas_tool.Entry(
                 name=entry.name, offset=0, size=len(data), zsize=0,
                 type=entry.type, flags=entry.flags, data=data))
@@ -118,6 +124,7 @@ def carryover(source: Path, target: Path, reference: Path | None = None,
     report["validated"] = len(carried) - len(mismatches)
     report["mismatches"] = mismatches[:10]
     report["target"] = str(target)
+    report["reference_table"] = reference_table
     return report
 
 
@@ -141,7 +148,7 @@ def main(argv=None) -> int:
     if args.report:
         Path(args.report).write_text(json.dumps(report, indent=2))
     print(" ".join(f"{k}={v}" for k, v in report.items()
-                   if k != "mismatches"))
+                   if k not in ("mismatches", "reference_table")))
     return 0 if not report["mismatches"] else 1
 
 

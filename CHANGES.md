@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - carryover_to_gtr2: reference table in the JSON report
+
+With `--reference`, the JSON report now includes `reference_table`
+(`{name: {result: identical|different, source_size, reference_size}}`) for every
+same-name member, so material reconciliation can consume it. Verified on BMW
+teammaps.bmw vs stock GTR2 (18 entries: 2 identical, 16 different). Regression test
+extended. Quick tier 250/0.
+
 ## 2026-12-13 - batch_convert: unique output names by construction + collision invariant
 
 The de-duplicator now tracks the set of all used final names and bumps the suffix until

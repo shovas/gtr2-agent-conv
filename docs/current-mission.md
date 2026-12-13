@@ -779,8 +779,9 @@ userns mismatch, `/dev/shm`, seccomp, uid mismatch, syscall-level EPERM.
 3. **Binary `.hdv` variant** (`gMb1.002f`) [DONE 2026-12-12, bounded] - payload IoC
    0.0041 (random-like), no single-byte XOR key reveals HDV plaintext, no zlib stream ->
    compressed/encrypted with a non-trivial scheme; unsupported and documented.
-4. **`carryover_to_gtr2 --reference` JSON output** [OPEN] - emit the same-name-different
-   table so material reconciliation can consume it.
+4. ~~**`carryover_to_gtr2 --reference` JSON output**~~ [DONE 2026-12-13] - the report now
+   includes `reference_table` ({name: {result, source_size, reference_size}}) for every
+   same-name member; the test asserts its shape.
 5. **Material-prefix decisions** [PARTIAL] - the stock index shows only PITDIRTY1/2 and
    TARMAC are real GTR2 names (exempted). BLACKDIRT and the `RGED_*`/`RDCP_*` grass names
    are not in stock GTR2: decide accept-vs-opt-in-rename (do NOT repeat name-only shader

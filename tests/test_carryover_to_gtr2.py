@@ -48,6 +48,12 @@ class CarryoverTest(unittest.TestCase):
             matched = report["same_name_identical"] + report["same_name_different"]
             self.assertGreater(matched, 0)
             self.assertLessEqual(matched, report["carried"])
+            table = report["reference_table"]
+            self.assertEqual(len(table), matched)
+            for name, info in table.items():
+                self.assertIn(info["result"], ("identical", "different"), name)
+                self.assertGreater(info["source_size"], 0, name)
+                self.assertGreater(info["reference_size"], 0, name)
 
 
 if __name__ == "__main__":

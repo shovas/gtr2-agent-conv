@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- `carryover_to_gtr2 --reference` report now includes `reference_table`
+  ({name: {result, source_size, reference_size}}); test asserts its shape.
+
+## 2026-12-13
 - batch_convert de-duplication now guarantees unique final names (suffix bumped until
   unused) and reports `lost_to_collisions`; fixes the 3-file loss in the GSC artifact-set
   re-run. Regression test extended.
