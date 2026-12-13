@@ -747,15 +747,15 @@ idea backlog. Work top-down.
 ### 12.0 Where we are (2026-12-13)
 
 Offline conversion is broadly measured and committed. The collision-safe GSC artifact-set
-re-run COMPLETED: 182,709 scanned -> 177,599 written (EXIT=0) with 45,077 `_2` and 13,777
-`_3` de-duplicated outputs, but the disk holds 177,596 files: **3 outputs were lost to a
-residual name-collision edge case** (the de-duplicator tracks counts per base name, so a
-renamed `X_2.gmt` can overwrite a natural `X_2.gmt`; 51 source members already have `_2`
-stems). The runtime critical path is a fully documented blocker: the wineserver returns
-`create_device_manager() = ACCESS_DENIED`, win32u never loads `winex11`, the GDI shared
-handle table stays null, and 64-bit gdi32 faults at `null+0x36E`; GE-Proton fails in its
-loader and host Wine was built without Vulkan. The repo is 53+ commits ahead of
-`origin/master` with no push.
+re-run COMPLETED after the de-duplication fix: 182,709 scanned -> 177,599 written and
+**177,599 unique files on disk** (EXIT=0). The full Race07 sweep confirmed the Blocker-6
+number at **107 distinct unresolved names / 150 instances** (67/67 tracks, 0 invalid,
+0 errors), and the full GSC survey classified **223,668 members** (~3.1% decodable).
+The runtime critical path is a fully documented blocker: the wineserver returns
+`create_device_manager() = ACCESS_DENIED` via `check_object_access`, win32u never loads
+`winex11`, the GDI shared handle table stays null, and 64-bit gdi32 faults at `null+0x36E`;
+GE-Proton fails in its loader and host Wine was built without Vulkan. The repo is pushed
+(origin/master = a6c13a7).
 
 ### 12.1 Correctness & data integrity (P0, offline, do first)
 
@@ -769,8 +769,8 @@ loader and host Wine was built without Vulkan. The repo is 53+ commits ahead of
    - The write loop de-duplicates destinations and reports `lost_to_collisions` (only
      when non-zero); the collision test asserts it is absent.
 3. **Record the gsc_full2 manifest** [DONE in this revision, WS5]
-4. **Re-run the GSC artifact set only if 12.1.1 changes the outcome** [OPEN, optional]
-   - The previous re-run's report is valid; the 3 lost files are the only gap.
+4. ~~**Re-run the GSC artifact set only if 12.1.1 changes the outcome**~~ [DONE 2026-12-13]
+   - Re-run with the fix: 177,599 written == 177,599 unique files on disk.
 
 ### 12.2 Runtime acceptance (P0, BLOCKED - needs a dedicated session)
 
@@ -809,10 +809,10 @@ userns mismatch, `/dev/shm`, seccomp, uid mismatch, syscall-level EPERM.
    substitution - dead end).
 6. **Remaining asset packaging** [OPEN] - F1 textures -> BMP, NASCAR MP3/audio,
    Race07 car sounds/UI.
-7. **`gsc_survey --mode full`** [OPEN, long session] - the incremental cache (29,233
-   members) can classify the full GSC family in a dedicated long session.
-8. **Race07 Blocker-6 full-corpus count** [OPEN, long session] - bounded sample done
-   (Karlskoga x2 + Imola_2007: 71 instances); the full 67-track sweep needs >2 h.
+7. ~~**`gsc_survey --mode full`**~~ [DONE 2026-12-13] - 223,668 members classified in
+   15,873 s (~3.1% decodable).
+8. ~~**Race07 Blocker-6 full-corpus count**~~ [DONE 2026-12-13] - 67/67 tracks
+   (9,549 s): 107 distinct / 150 instances, matching the earlier report.
 
 ### 12.4 Tooling, docs and hygiene (P2)
 
