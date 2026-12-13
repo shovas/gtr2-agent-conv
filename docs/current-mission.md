@@ -262,6 +262,9 @@ long-term; bounded investigation budgets per step).
   Incremental `gsc_survey.py` runs: 200 new members in 45.1 s (2026-12-12, quick) and
   2x2,000 new in ~58 s each (2026-12-13, normal); cache now 33,233 members (356 archives),
   including Top Race members (`sig=Top Race Simulador 2009`).
+  Track-level note (2026-12-13): Automobilista locations ship no `.scn` (checked Adelaide:
+  none loose and none inside its three MAS), so `rf1_whole_game` discovers 0 items for
+  Automobilista; only GMT-level batch conversion applies there for now.
 - **Next steps**:
   1. **Full corpus coverage measurement**: `batch_convert.py --jobs 4 --limit 0` (4 original
      roots) writing to `$HOME/tmp/opencode/gsc_full/`. Done-when: report with
