@@ -864,8 +864,13 @@ userns mismatch, `/dev/shm`, seccomp, uid mismatch, syscall-level EPERM.
    `no_submeshes`: after skip=4 decryption the GMT carries no usable submesh geometry
    (the same dominant class as the GSC `no_gsc_geometry` sample). Not decodable with
    current knowledge; classified, not guessed.
-11. **GTL GDB `Practice*`/pit keys** [OPEN] - decide whether to copy them from the GTR2
-   template into converted GTL GDBs (they are universal in stock GTR2).
+11. ~~**GTL GDB `Practice*`/pit keys**~~ [DONE 2026-12-13] - measured on Hockenheim:
+   GTL source 138 keys vs GTR2 template 94; `adapt_gdb_from_template` applies the 15
+   session keys (`Practice*`, `Qualify*`, `Warmup*`, `Race*`) when a same-track template
+   exists, and the remaining 47 template keys are optional weather/pit/AI extensions
+   (`aiwetgrip`, `pitgroup`, `playertirewear`, rain/fog keys) that GTL does not define.
+   DECISION: keep the current same-name-template policy (no unverified value copying);
+   the adapted GDB validates cleanly.
 
 ### 12.4 Tooling, docs and hygiene (P2)
 
