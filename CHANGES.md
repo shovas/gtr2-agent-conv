@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - RaceRoom Hockenheim GP: full track package complete
+
+Full `raceroom_track_to_gtr2` run (4 workers): **4,009 GMTs converted, 0 failed**, 546 media
+copied, 24 configs decrypted, 0 errors - the 4,009 files on disk match the written count
+(219 MB). WS6 updated.
+
 ## 2026-12-13 - raceroom_track_to_gtr2: --jobs for GMT conversion
 
 The RaceRoom track packager reuses `raceroom_to_gtr2`'s bounded process pool

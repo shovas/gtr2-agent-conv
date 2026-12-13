@@ -397,6 +397,9 @@ long-term; bounded investigation budgets per step).
      SearchPaths, with no MASFile entries). Bounded HockenheimGP run: 100 GMTs
      converted, 0 failed, 546 media copied, 24 configs decrypted (TRK 17,489 lines;
      AIW 1,162 waypoints); regression test `tests/test_raceroom_track_to_gtr2.py`.
+     **Full HockenheimGP package COMPLETE (2026-12-13, --jobs 4)**: 4,009 GMTs converted,
+     **0 failed**, 546 media copied, 24 configs, 0 errors - 4,009 files on disk match the
+     written count (219 MB).
      Checked 2026-12-12: the corpus ships only 11 source `.hat` files across the three
      RaceRoom games (Race07 has 93), and the generator needs a same-stem source `.hat`
      plus a converted track tree; no RaceRoom track pipeline exists yet, so this step is
