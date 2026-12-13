@@ -290,6 +290,7 @@ python3 rf1_to_gtr2.py <directory> <target-dir> --tree   # write .gtr archives
 python3 rf1_to_gtr2.py <directory> <target-dir> --tree   # write .gtr archives
 python3 rf1_to_gtr2.py <archive.mas> <out.gtr> --structural   # legacy single-submesh bridge
 python3 raceroom_to_gtr2.py <source-dir> <target-dir>          # convert loose RaceRoom JCA GMTs
+python3 raceroom_to_gtr2.py <source-dir> <target-dir> --jobs 4 # parallel (bounded, identical output)
 python3 raceroom_to_gtr2.py <source-dir> --check --limit 50   # validate without writing
 ```
 **Complete rF1 track tree (offline-validated):** `text_convert.py <rF1-location-dir> <out-dir> --templates <GTR2-dir> --shared <parent>/commonmaps.mas` converts every archive to `.gtr` (including rF1's shared parent-folder archive), SCN to TRK, AIW to SimBin rules, and copies the rest; with GTR2 `.gdb`/`.aiw` templates it also adds the SimBin-only session/AIW keys. The Joesville track converts to a tree with **0 GTR2 validator problems** (with shared GTR2 archives known). Values copied from templates for a different track are unverified, and in-game behaviour is NOT validated.
@@ -345,7 +346,7 @@ python3 -c "import simbin_text_tool as s; print(s.parse_veh(open('car.veh','rb')
 ```bash
 python3 corpus_diff.py <dirA> <dirB> --ext gmt --archives
 python3 validate_materials.py <file.gmt>
-python3 validate_materials.py --archive <file.mas> [--json]
+python3 validate_materials.py --archive <file.mas> [--json] [--jobs N]
 ```
 
 Reproducing the runtime checks under Wine (Xvfb, prefix setup, D3D and config fixes, known limits) is documented in `docs/wine-runtime-guide.md`.
