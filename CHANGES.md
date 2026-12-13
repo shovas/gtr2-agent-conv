@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - RaceGMT full corpus: 643/643 written
+
+`batch_convert --family racegmt` over Race07Complete: 643 scanned -> 643 written,
+0 failures (also confirms the case-insensitive scanner finds every RaceGMT file).
+
 ## 2026-12-13 - batch_convert: dedup keyed per family
 
 The unique-name tracking was keyed on the file name alone, so same-named outputs from
