@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - Top Race 2009: all 24 track layouts packaged
+
+Full `gsc_track_to_gtr2.py` run over Top Race 2009: 24/24 layouts EXIT=0, 52 archives,
+**36,588 GMTs converted**, 12,618 copied, **2 failed**, **49,206 members written**, 72
+configs, **24 TRKs**. Reports: `$HOME/tmp/opencode/tr2009_tracks/`. WS7 updated; quick
+tier 253/0.
+
 ## 2026-12-13 - gsc_track_to_gtr2 resolves archives from the SCN's MASFile list
 
 Previously only MAS archives inside the track folder were converted, so a TRK could

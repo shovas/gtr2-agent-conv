@@ -410,6 +410,10 @@ long-term; bounded investigation budgets per step).
   `$HOME/tmp/opencode/veh_family_batch/manifest.json`).
 - **Next steps**: review the 120 BLACKDIRT prefix notes (material naming gap, not a
   converter bug); texture/sound conversion.
+  Track packages (2026-12-13): full run over all 24 Top Race layouts with
+  `gsc_track_to_gtr2.py` COMPLETE - 24/24 EXIT=0, 52 archives, **36,588 GMTs converted**,
+  12,618 copied, **2 failed**, **49,206 members written**, 72 configs and **24 TRKs**.
+  Reports: `$HOME/tmp/opencode/tr2009_tracks/` (per-layout JSON + run.log).
 
 ### WS8 — BMW M3 Challenge conversion (P1, active — track path DONE 2026-12-11)
 - **Status** (task #4): `.bmw` archives are GMOTORMAS10 (= GTR2 `.gtr`) with GTR2-layout
