@@ -79,9 +79,10 @@ Wineserver disassembly (2026-12-13, unstripped binary): `req_create_device_manag
 just allocates the object and calls `alloc_handle(current->process, obj, access,
 handle)`. `alloc_handle` reads the object's security descriptor (vtable `+0x50`), masks
 the access (`0xf3ffffff`) and calls `check_object_access(obj, token=NULL, &access)`;
-on failure it sets `global_error = 0xc0000022` and returns 0. So the **default SD of the
-device-manager object denies the requested access for the current process token** - the
-next step would be to inspect the token's user SID live in the wineserver.
+on failure it sets `global_error = 0xc0000022` and returns 0. A `+token` trace shows the
+process token's user SID is normal (`S-1-5-21-3987300898-2457619554-1022-1000`, the
+`isiconv` user), so the denial is an **access-mask/security-descriptor mismatch inside
+Wine's object code**, not a broken token.
 
 Ruled out with measurements: prefix corruption (fresh prefix faults too), X
 access (DISPLAY and the X79 socket are visible inside the container), user
