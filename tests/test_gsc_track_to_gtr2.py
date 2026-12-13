@@ -79,6 +79,25 @@ class AmsTrackPackageTest(unittest.TestCase):
                 {f.relative_to(a): f.read_bytes() for f in a.rglob("*.gmt")},
                 {f.relative_to(b): f.read_bytes() for f in b.rglob("*.gmt")})
 
+    def test_shared_content_dir_converts_once(self):
+        """A second layout reuses the archives converted for the first."""
+        loc = (CORPUS_ROOT / "Automobilista" / "GameData" / "Locations"
+               / "InterlagosHistoric")
+        first = loc / "Interlagos76"
+        second = loc / "InterlagosOuter"
+        if not (first / "Interlagos76.AIW").is_file() or not (second / "InterlagosOuter.AIW").is_file():
+            self.skipTest("Automobilista InterlagosHistoric corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            content = Path(td) / "content"
+            a, b = Path(td) / "a", Path(td) / "b"
+            r1 = gsc_track_to_gtr2.build(loc, first, a, limit=2, content_dir=content)
+            r2 = gsc_track_to_gtr2.build(loc, second, b, limit=2, content_dir=content)
+            self.assertGreater(r1["mas"][next(iter(r1["mas"]))].get("written", 0), 0)
+            self.assertEqual(r2["archives_reused"], len(r2["mas"]))
+            self.assertEqual(list(b.glob("*.gtr")), [])
+            self.assertTrue(list(content.glob("*.gtr")))
+
 
 if __name__ == "__main__":
     unittest.main()
