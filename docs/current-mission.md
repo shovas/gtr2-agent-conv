@@ -820,8 +820,8 @@ userns mismatch, `/dev/shm`, seccomp, uid mismatch, syscall-level EPERM.
    `knowledge/topics/runtime-wine.md`; keep §12 as the plan.
 2. **Disk hygiene** [BLOCKED on user] - 66.7 GB staged in `cleanup-20261207.deleteme`;
    never delete without user confirmation.
-3. **Push** [BLOCKED on user] - 53+ commits ready, pre-push PASS; push only on a fresh
-   explicit prompt.
+3. ~~**Push**~~ [DONE 2026-12-13] - 97 commits pushed (`21e9c8a..a6c13a7`), pre-push PASS;
+   later commits are pushed on a fresh explicit prompt only.
 
 ### 12.5 Documented dead ends (do not repeat)
 
