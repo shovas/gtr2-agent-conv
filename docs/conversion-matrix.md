@@ -24,7 +24,7 @@ simulator can advance past 4 until that changes.
 | RaceRoom The Game 2 | 2 - 10,377/10,377 written (9,405 as-is + 972 racegmt-converted), 0 errors | 3 - 469 meshes, 1,385 archive members, 0 failed | |
 | Game Stock Car | 4 - 10/10 locations whole-game | 3 - 206 archive members, 0 failed | |
 | Stock Car Extreme | 2 - in GSC batch family (case-insensitive scan) | ? | Shares the ISI skip=4 decoder. |
-| Automobilista | 2 - GSC family batch; locations ship **no `.scn`** (Adelaide verified), so the track driver discovers 0 items | ? | Needs MAS-member discovery for track-level conversion. |
+| Automobilista | 3 - `ams_track_to_gtr2.py` assembles a GTR2-style package (MAS converted + TRK synthesized + SimBin AIW); bounded Ibarra run 0 failed | ? | Corpus has no SCN/TRK; full AMS track-corpus run remains open. |
 | Copa Petrobras de Marcas | 2 - GSC batch family | ? | |
 | Top Race 2009 | 2 - 18,190/18,311 written (121 classified skips) | 3 - 118 meshes, 359 archive members, 0 failed | |
 | Superleague Formula 2009 | 2 - 3,734/3,773 written (39 material-prefix notes) | 3 - 91 archive members, 0 failed | |

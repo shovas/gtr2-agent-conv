@@ -277,8 +277,13 @@ long-term; bounded investigation budgets per step).
   (2026-12-13): of 470 AMS MAS archives, **none packs** `.scn/.trk/.aiw/.gdb/.cam/.grd`;
   those stay loose (AIW 145, GDB 173, CAM 174 files) while only 2 `.scn` and 0 `.trk` exist
   in the whole corpus. So a GTR2 track package for AMS needs the TRK/SCN synthesized from
-  GDB + AIW + the mesh archives rather than converted - a new pipeline feature, recorded
-  here as the concrete next step for AMS tracks.
+  GDB + AIW + the mesh archives rather than converted - **implemented 2026-12-13** as
+  `ams_track_to_gtr2.py` (MAS -> validated GTR2 archives with GSC GMT decoding,
+  JCA-decrypted GDB/CAM/CIN, SimBin AIW, synthesized TRK). Bounded Ibarra run
+  (`--limit 40`): 4 archives, 80 GMTs converted, 291 files copied, 0 failed, 371 members
+  written; `Ibarra.trk` references all four `.gtr` archives + Misc.gtr; AIW parses with
+  954 waypoints; all archives are MAS type 0. Regression test
+  `tests/test_ams_track_to_gtr2.py`. Full-corpus AMS track run remains open.
 - **Next steps**:
   1. **Full corpus coverage measurement**: `batch_convert.py --jobs 4 --limit 0` (4 original
      roots) writing to `$HOME/tmp/opencode/gsc_full/`. Done-when: report with
