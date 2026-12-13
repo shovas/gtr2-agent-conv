@@ -108,3 +108,10 @@ sane values for the target format. Its single warning (`missing/invalid tire rad
 is legitimate: that car directory ships no `.tyr` (tire radius is only checked when a
 `.tyr` is present). `.tyr` files have no uppercase variants in the GTR2 corpus, so the
 case-sensitive glob is safe.
+
+## Audio configs in the vehicle pipeline (2026-12-13)
+
+`convert_car()` carries `.aud` sound configs: Race07 Teams contain 137 `.aud` and no
+`.wav` (the wave payloads live in shared sound archives, as in GTR2), and converted
+outputs include them (RaceRoomTheGame 4, BMW 1, GTL 31 in the batch outputs). RF1 `.sfx`
+is mapped to `.aud` on the way (see the `.sfx`->`.aud` section).
