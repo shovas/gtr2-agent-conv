@@ -14,9 +14,10 @@ conditions; documented dead ends (do NOT repeat — see also
 `docs/negative-results-index.md`); problems to fix (stale docs); improvement/new-idea
 backlog; operating rules; the acceleration prompt sequence (Step 1→5); the
 **ordered task execution queue (§10, work top-down, per-task status)**; and the
-**detailed next-steps plan (§12, updated 2026-12-12)** — the execution plan for every
-remaining task (runtime acceptance critical path, offline completion, tooling/docs),
-with objective, commands, done-when, budget and evidence locations. Runtime experiments
+**detailed next-steps plan (§12, updated 2026-12-13)** — the execution plan for every
+remaining task, starting with correctness/data-integrity work, then the blocked runtime
+critical path, offline completion and tooling/docs, with objective, commands, done-when,
+budget and evidence locations. Runtime experiments
 must use the UMU-Proton+DXVK path in `docs/gtr2-runtime-setup.md` (guarded per
 `docs/resource-limits.md`: process cap, nice/ionice, no-op debugger), NOT plain Wine.
 

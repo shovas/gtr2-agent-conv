@@ -280,6 +280,11 @@ long-term; bounded investigation budgets per step).
      (first-run copy: `report_run1_prefix_collisions.txt`). Stratified validation of
      the first-run outputs (every 100th file): 1,156/1,156 re-parse, 2,100 meshes /
      2,121 materials, 0 material-validation problems.
+     **Collision-safe re-run COMPLETE (2026-12-13)**: 182,709 scanned -> 177,599 written
+     (EXIT=0); 45,077 `_2` and 13,777 `_3` de-duplicated outputs, 14 GB. On disk:
+     **177,596** - 3 outputs lost to a residual edge case (the de-duplicator counts per
+     base name, so a renamed `X_2.gmt` can overwrite a natural `X_2.gmt`; 51 source
+     members already carry `_2` stems). Fix planned in §12.1.
      `no_gsc_geometry` classified (2026-12-12, 2 GMTs sampled per archive across all 764):
      916 sampled, 12 failing -> `no_submeshes` 10, `unknown_signature` 2 (decryptable but
      the GMT has no decodable submesh). So the class is dominated by members whose
@@ -600,6 +605,9 @@ is decisively rejected.
 8. **Disk hygiene**: `/home` 85% full (272 GB free); `$HOME/tmp/opencode` ~25.7 GB plus
    56 G staged in `cleanup-*.deleteme`. Follow `docs/tmpdir-policy.md`; never delete staged
    `.deleteme` dirs without user confirmation. **OPEN**.
+9. **batch_convert residual name collision (2026-12-13)**: 3 of 177,599 outputs were
+   lost because de-duplication counts per base name; a renamed `X_2.gmt` can overwrite a
+   natural `X_2.gmt`. Fix + written-vs-disk invariant planned in §12.1. **OPEN**.
 ---
 
 ## 7. Improvements & new ideas (backlog)
@@ -709,196 +717,112 @@ No single simulator needs to reach perfection before progressing on others.
 
 ---
 
-## 12. Next steps plan (detailed execution plan) — updated 2026-12-12
+## 12. Next steps plan (detailed execution plan) — updated 2026-12-13
 
 Status key: **DONE**, **PARTIAL**, **OPEN**, **BLOCKED** (needs runtime or user input),
 **DEAD END**. This is the execution plan; §3 holds workstream status, §4 blockers, §7 the
 idea backlog. Work top-down.
 
-### 12.0 Where we are
+### 12.0 Where we are (2026-12-13)
 
-Offline conversion is broadly measured: RaceRoom/Volvo 16,629/16,629 (0 errors), Top
-Race 18,190/18,311, Superleague 3,734/3,773, TC 2000 18,574/18,888, Lexus 1,712/1,712,
-F1 2000 VRL 25,392/25,392, SCGT 13,292/13,293, F1 2002 MTS 355/12,640, F1 MAS 261/261,
-NASCAR SimRacing MTS 26,541 members. The GSC main run completed 182,709 -> 177,599
-written (EXIT=0) but on pre-collision-fix code (115,527 unique files); its re-run was
-stopped. The critical path is now **runtime acceptance**: every Wine process in the
-runtime prefix faults at `null+0x36E` (including `reg.exe`), so the fault is
-prefix-wide, not GTR2-specific. The debugger storm is suppressed
-(`AeDebug Debugger=/bin/true`) and capped (`ulimit -u`, environment 500/1000) per
-`docs/resource-limits.md`.
+Offline conversion is broadly measured and committed. The collision-safe GSC artifact-set
+re-run COMPLETED: 182,709 scanned -> 177,599 written (EXIT=0) with 45,077 `_2` and 13,777
+`_3` de-duplicated outputs, but the disk holds 177,596 files: **3 outputs were lost to a
+residual name-collision edge case** (the de-duplicator tracks counts per base name, so a
+renamed `X_2.gmt` can overwrite a natural `X_2.gmt`; 51 source members already have `_2`
+stems). The runtime critical path is a fully documented blocker: the wineserver returns
+`create_device_manager() = ACCESS_DENIED`, win32u never loads `winex11`, the GDI shared
+handle table stays null, and 64-bit gdi32 faults at `null+0x36E`; GE-Proton fails in its
+loader and host Wine was built without Vulkan. The repo is 53+ commits ahead of
+`origin/master` with no push.
 
-### 12.1 Runtime acceptance (P0) — critical path
+### 12.1 Correctness & data integrity (P0, offline, do first)
 
-1. **Prefix hygiene test (offline-ish, bounded)** [DONE 2026-12-12]
-   - Since `reg.exe` faults too, the prefix is suspect. Probe order: (a) current
-     `umu-gtr2/prefix`, (b) `gtr2_gpu_probe/pfx`, (c) a fresh prefix created by
-     `umu-run wineboot`.
-   - Probe command: `umu-run reg.exe query 'HKCU\\Software\\Wine'` under
-     `ulimit -u 400`, `nice 10`, `ionice -c 3`; count `page fault` lines.
-   - Done-when: fault reproduced or absent per prefix; a prefix without the fault is
-     preferred for all later work. Budget: 3 probes.
-   - **Results (2026-12-12):** current prefix faults; `gtr2_gpu_probe/pfx`
-     **144 faults**; a fresh prefix **144 faults**; host Wine 11.21
-     (`$HOME/wine/bin/wine`) on a fresh prefix: **0 faults, EXIT=0**;
-     GE-Proton 11-15: inconclusive (kernel32 load failure).
-   - **Conclusion:** the `null+0x36E` fault is **runtime-level** (UMU-Proton 11.0-2e
-     environment), not prefix corruption; host Wine is clean.
-   - **Module identified and instruction decoded (2026-12-12, `WINEDEBUG=+module` +
-     objdump):** the fault address `0x6FFFFDD0661E` maps inside the **64-bit
-     `gdi32.dll`** (0x6ffffdce0000-0x6ffffdf97000), at RVA `0x2661E` in
-     `GetStockObject`: `mov %gs:0x30,%rax` (TEB64) -> `mov 0x60(%rax),%rax` (PEB) ->
-     `mov 0xf8(%rax),%rdx` (PEB->GdiSharedHandleTable) -> `cmpb $0x0,0xe(%rdx)`.
-     The fault at `0x36E` means the GDI shared handle table entry is `0x360`, i.e.
-     **`GdiSharedHandleTable` is null/uninitialized** in the faulting process, so every
-     GDI handle lookup faults. Live PEB reads (gdb, 2026-12-12): `services.exe`
-     TEB64=`0x7ffc0000`, PEB=`0x7ffd0000`, `[PEB+0xF8]=0`. Differential test with a GUI
-     app (`notepad.exe`): **UMU-Proton 11.0-2e faults in gdi32** (147 faults with no X
-     display; 16+ with Xvfb :79 running) while **host Wine 11.21 runs notepad for 30 s
-     with 0 faults**. So GDI initialization fails specifically under the UMU-Proton
-     runtime on this host. Host Wine experiment (2026-12-12): GTR2.exe launched with
-     **0 page faults** but DXVK cannot create a Vulkan instance in this env, and with
-     builtin wined3d + software GL it exits cleanly (EXIT=0) without a window because the
-     fresh prefix is not configured for GTR2 (no Config.ini/PLR/native DLLs). A
-     wined3d + llvmpipe run reaches d3d init (wined3d guesses llvmpipe) then exits
-     (EXIT=0) **before writing a trace**. With the 32-bit ICD env set, DXVK still fails
-     because **host Wine 11.21 was built without Vulkan support** (`err:vulkan:
-     vulkan_init_once Wine was built without Vulkan support`) - so DXVK cannot run under
-     host Wine at all in this env. GE-Proton 11-15 retried on a fresh prefix: still
-     `could not load kernel32.dll, status c0000135` (0 faults), with only steamrt4
-     available. GE's wine run directly reports `could not load ntdll.so: GLIBC_2.38 not
-     found` (host glibc 2.34); the steamrt4 runtime provides glibc up to 2.41, so the
-     glibc requirement is satisfiable inside the runtime and the umu-run GE failure is a
-     DLL-path/pairing issue, not glibc. All three runtime pairings are now
-     characterized: UMU-Proton reaches the menu but faults in gdi32; host Wine is
-     fault-free but has no Vulkan and wined3d exits early; GE-Proton does not
-     initialize under umu. A `+loaddll` probe produced no channel output at all, i.e.
-     the failure is in the earliest loader stage (before debug channels); GE's wine
-     cannot find kernel32 despite the file being present in `files/lib/wine` (both
-     proton scripts set `WINEDLLPATH` identically and their `wine` binaries are the same
-     size/arch). A final GDI check under UMU-Proton with Xvfb :79 available: notepad.exe
-     creates only a 10x10 window and still faults 140 times -> GDI init is genuinely
-     unreliable under UMU-Proton. A `+win32u,+gdi` trace adds: device creation fails with
-     `c0000022` (MountMgr, winebus, nsi: access denied inside the container) and a second
-     fault variant at `null+0x18` (`0x6FFFFEA4DCF6`). This needs deeper Wine debugging
-     than a bounded session allows; recorded as a runtime blocker with exact evidence.
-     Offline check 2026-12-12: GE's `ntdll.so` resolves fully against steamrt4's loader
-     and libraries (no missing symbols), so the GE failure is in the umu launch path, not
-     the runtime's glibc. An `openat` trace pinpoints it: GE's 32-bit wine loader searches
-     the pressure-vessel override paths (all ENOENT), then reads the **host
-     `/etc/ld.so.cache`** and loads the **host 64-bit `/lib64/libc.so.6`**, exiting 53
-     (kernel32 c0000135). The runtime's 32-bit libs are never in its search path;
-     injecting `LD_LIBRARY_PATH=/usr/lib/i386-linux-gnu` did not change the outcome.
-     Reinterpretation note (2026-12-12): the identified faulting module was the **64-bit**
-     gdi32 in 64-bit prefix-service processes (wineboot/services/winedevice), so the
-     fault storm may be a service crash-loop separate from the 32-bit GTR2 process --
-     this should be checked first in a dedicated session (e.g. count faults per PID).
-     Per-PID attribution attempt (2026-12-12, guarded launch with the debugger
-     temporarily restored): 110/112 winedbg processes were parented to `pv-adverb`
-     (inside the runtime), each fault was on a **unique thread** (~135 faults in 35 s),
-     and `+process` logging produced no process-creation lines -- so the faults come
-     from a thread-spawn loop inside the container, not from one identifiable process.
-     Debugger restored to the `/bin/true` no-op afterwards.
-     PEB differential (gdb, 2026-12-12, notepad.exe): **host Wine [PEB+0xF8] =
-     0xd50000 (GDI table created) vs UMU-Proton 0 (never created)**; the UMU process
-     had loaded `ntdll/win32u/gdi32/user32` but **not `winex11.so`**, while host Wine
-     initializes the X11 driver. `+x11drv,+module` produced no x11drv output at all (the
-     driver is never attempted) and the prefix registry has no `Software\\Wine\\Drivers`
-     Graphics key. A direct check of X visibility inside the container (`Z:` = host `/`)
-     was confounded by the startup faults and is inconclusive. Next in a dedicated
-     session: instrument win32u's driver load (why winex11 is never tried) - the GDI
-     table is only created once an X11 driver initializes. Verified 2026-12-12: X *is*
-     reachable inside the container (notepad's DISPLAY=:79 is set and `/tmp/.X11-unix/X79`
-     is visible via the process root), yet `winex11` is never even opened (0 mentions in
-     a `+module` log) -> win32u fails before driver load, consistent with the
-     `c0000022` section/device-creation failures. Container hypotheses RULED OUT
-     2026-12-12: a stale wineserver in a different user namespace (all Wine processes
-     and the wineserver share one userns), and `/dev/shm` restrictions (16 GB tmpfs,
-     writable from inside). The c0000022 cause remains unidentified. Launching GE's wine outside the container cannot locate its own
-     DLLs (wine derives the DLL dir from the loader path), so a faithful test needs the
-     pressure-vessel path. Both runtime options are now documented blockers: UMU-Proton
-     (GDI-init fault storm) and GE-Proton (earliest-loader failure under umu). Next: a
-     dedicated Wine-debugging session on the UMU-Proton GDI/win32u init (c0000022 device
-     creation) or a manual pressure-vessel GE invocation.
-     GE-Proton 11-15 could not initialize (kernel32 load failure) with the current
-     runtime, so it was not a usable alternative. Host Wine 11.21 is clean for both the
-     64-bit and the `syswow64` reg.exe (0 faults). A pure 32-bit test under UMU-Proton is
-     not possible: Proton ignores `WINEARCH=win32` (the fresh prefix still has
-     `syswow64`), so the **wow64 hypothesis remains untested**. Next: inspect the TEB/PEB
-     of the faulting 32-bit thread (winedbg/gdb break on the exception) or try another
-     Proton build/runtime pairing.
-2. **GTR2 bounded launch** [OPEN; ≤4 attempts, 1 used in the current cycle]
-   - Use `docs/gtr2-runtime-setup.md` recipe (guarded, no `+skipoptions`).
-   - Success criterion: reaches `VidMan::Enter()` and stays alive 60 s **without**
-     page-fault lines. Done-when: page-fault-free menu.
-3. **Session entry + telemetry** (task #2) [BLOCKED on 12.1.2]
-   - Navigate to a converted car + track; read `gtr2_drive_linux.py::Telem`
-     (name@12-76, gear, pos@140).
-   - Done-when: nonzero vehicle name + gear changes + ≥5 m movement.
-4. **Pit-spot runtime discriminator** (task #11) [BLOCKED on 12.1.2]
-   - Break at `0x42a218` / assign fn `0x4236b2`; inspect the pit-spot tree and the
-     queried position when the assignment returns 0.
-5. **Inertia −inf trace** (task #10, blocker #2) [BLOCKED on 12.1.2]
-   - Trace the `arr244` writer chain (`0x62e700`) stock vs converted; check converted
-     `.hdc` output; ≤8 attempts.
+1. **Fix the batch_convert de-duplicator** [OPEN]
+   - Track the set of ALL used final names (not a count per base name) and bump the suffix
+     until the name is unused (`X.gmt`, `X_2.gmt`, `X_3.gmt`, ...).
+   - Done-when: a regression test with a natural `X_2.gmt` member plus two `X.gmt` members
+     from same-stem archives keeps all three outputs distinct.
+2. **Add a written-vs-disk invariant** [OPEN]
+   - At the end of `batch_convert`, compare the written counter with the number of output
+     files and report `lost_to_collisions` (must be 0 after 12.1.1).
+   - Done-when: report field + test; the 3-file leak would have been caught automatically.
+3. **Record the gsc_full2 manifest** [DONE in this revision, WS5]
+4. **Re-run the GSC artifact set only if 12.1.1 changes the outcome** [OPEN, optional]
+   - The previous re-run's report is valid; the 3 lost files are the only gap.
 
-### 12.2 Offline conversion completion (P1)
+### 12.2 Runtime acceptance (P0, BLOCKED - needs a dedicated session)
 
-1. **GSC complete output set** [OPEN, optional] — the recorded report is valid
-   (182,709/177,599) but the pre-fix run left 115,527 unique files. Re-run with the
-   collision-safe naming (`--jobs 4`, ~1 h) if the full artifact set is wanted.
-2. **Material-prefix review** [PARTIAL] — 469 GSC-family members were skipped for
-   terrain-like material names; the stock index shows only PITDIRTY1/2 and TARMAC are
-   real GTR2 names (now exempt). Decide rename-vs-accept for BLACKDIRT and the
-   `RGED_*`/`RDCP_*` grass names; do NOT repeat name-only shader substitution
-   (documented dead end).
-3. **BMW vehicle-side conversion** (WS8) [DONE 2026-12-12] — `convert_car()` on
-   `Teams/BMW/BMW M3`: 16 car stubs, 35 archive members, 33 textures, 0 failed meshes;
-   `carryover_to_gtr2.py` remains available for same-name assets.
-4. **GTL GTL-only materials** (WS3) [OPEN] — map or document the 13 names missing from
-   the stock GTR2 index.
-5. **GSC vehicle-side + physics mapping** (WS4) [PARTIAL] — batch measured (206 members,
-   0 failed); physics key-map detail open.
-6. **NT2003/NT2004 config conversion** (WS15) [OPEN] — `.veh/.hdv/.ini` text conversion
-   and `.mts` triangle-limited conversion.
+Established chain (all committed in WS1 and `docs/negative-results-index.md`):
+`create_device_manager() = ACCESS_DENIED` -> no `winex11` -> `[PEB+0xF8]=0` ->
+gdi32 `GetStockObject` faults at `null+0x36E`. Ruled out: prefix corruption, X access,
+userns mismatch, `/dev/shm`, seccomp, uid mismatch, syscall-level EPERM.
 
-### 12.3 Tooling, docs and hygiene (P2)
+1. **Inspect the wineserver-side denial** [OPEN]
+   - Next idea: `UMU_CONTAINER_NSENTER` (an umu option found in its source) to attach to
+     the container's namespaces, then inspect the wineserver's `\Device` object ACLs
+     or run the server under `WINEDEBUG=+server` with object tracing.
+2. **Alternative runtime pairing** [BLOCKED on user input]
+   - GE-Proton needs a newer runtime than the available steamrt4; downloading one is a
+     user decision. A native Windows host is likewise user-provided.
+3. **After a page-fault-free menu** [BLOCKED on 12.2.1/12.2.2]
+   - Session entry + telemetry (task #2), pit-spot breakpoint at `0x42a218` (task #11),
+     inertia `arr244` trace (task #10).
+4. **Do not repeat** the rejected hypotheses listed in `docs/negative-results-index.md` §6.
 
-1. **Resource limits** [DONE 2026-12-12, `docs/resource-limits.md`] — remaining idea:
-   pin down the exact Wine switch for `winedbg` (the `/bin/true` Debugger works but is a
-   workaround); add a launcher self-check that `ulimit -u` was actually lowered.
-2. **`conversion_status.py`** [PARTIAL] — add the newest full-run numbers (GSC main,
-   Lexus 1,712, Top Race/Superleague/TC 2000) when convenient.
-3. **`knowledge/SUMMARY.md`** [PARTIAL] — coverage table needs the GSC main run and the
-   Lexus 1,712 result.
-4. **`docs/corpus-reference.md`** [PARTIAL] — add the GSC main run result.
-5. **Disk hygiene** [OPEN] — 66.7 G staged in `cleanup-20261207.deleteme` awaits user
-   review; `/home` ~86% used.
+### 12.3 Conversion completion (P1, offline)
 
-### 12.4 Documented dead ends (do not repeat)
+1. **Pack the RaceRoom vehicle-side outputs into MAS** [OPEN] - RR1/RR2/Volvo car trees
+   exist as loose outputs; package with `mas_tool.write_archive`.
+2. **`oldgmt` fast path** [OPEN] - skip writing when the member is already GTR2 layout.
+3. **Binary `.hdv` variant** (`gMb1.002f`) [OPEN, bounded] - 5 files; no zlib stream;
+   inspect the header structure once before declaring it unsupported.
+4. **`carryover_to_gtr2 --reference` JSON output** [OPEN] - emit the same-name-different
+   table so material reconciliation can consume it.
+5. **Material-prefix decisions** [PARTIAL] - the stock index shows only PITDIRTY1/2 and
+   TARMAC are real GTR2 names (exempted). BLACKDIRT and the `RGED_*`/`RDCP_*` grass names
+   are not in stock GTR2: decide accept-vs-opt-in-rename (do NOT repeat name-only shader
+   substitution - dead end).
+6. **Remaining asset packaging** [OPEN] - F1 textures -> BMP, NASCAR MP3/audio,
+   Race07 car sounds/UI.
+7. **`gsc_survey --mode full`** [OPEN, long session] - the incremental cache (29,233
+   members) can classify the full GSC family in a dedicated long session.
+8. **Race07 Blocker-6 full-corpus count** [OPEN, long session] - bounded sample done
+   (Karlskoga x2 + Imola_2007: 71 instances); the full 67-track sweep needs >2 h.
+
+### 12.4 Tooling, docs and hygiene (P2)
+
+1. **Trim mission doc** [OPEN] - move the long WS1 runtime evidence into
+   `knowledge/topics/runtime-wine.md`; keep §12 as the plan.
+2. **Disk hygiene** [BLOCKED on user] - 66.7 GB staged in `cleanup-20261207.deleteme`;
+   never delete without user confirmation.
+3. **Push** [BLOCKED on user] - 53+ commits ready, pre-push PASS; push only on a fresh
+   explicit prompt.
+
+### 12.5 Documented dead ends (do not repeat)
 
 GMT `f0`, RaceGMT column 4, replay `small_b`, CUBE MTS 4.20 geometry, HAT lateral
-criteria, GSC dominant road shader name substitution, runtime UI paths (zink/lavapipe/
-XTEST/WM_COMMAND/VIDEOMODE). Full list: `docs/negative-results-index.md`.
+criteria, GSC dominant road shader name substitution, runtime UI paths, and the
+runtime hypotheses rejected on 2026-12-12 (see `docs/negative-results-index.md` §6).
 
-### 12.5 Remaining queue status
+### 12.6 Remaining queue status
 
 | Queue item | Status |
 |---|---|
-| #1 dashboard refresh | DONE (further refresh in 12.3) |
-| #2 FootController runtime | BLOCKED (12.1) |
-| #3 Blocker-6 bounded | DONE |
+| #1 dashboard refresh | DONE |
+| #2 FootController runtime | BLOCKED (12.2) |
+| #3 Blocker-6 bounded | DONE (full count open) |
 | #4 BMW track path | DONE |
 | #5 Volvo reuse | DONE |
 | #6 shared vehicle module / carryover | DONE |
-| #7 GSC full | PARTIAL (report recorded; complete artifacts optional) |
+| #7 GSC full | DONE (report 182,709->177,599; 3-file dedup leak to fix) |
 | #8 RaceRoom full | DONE |
 | #9 RF1 manifest + key map | DONE |
-| #10 inertia arr244 | BLOCKED (12.1) |
+| #10 inertia arr244 | BLOCKED (12.2) |
 | #11 pit-spot | PARTIAL (static classified; runtime discriminator blocked) |
 | #12 F1 corpus | DONE (MAS/VRL/MTS/vehicle); texture conversion open |
-| #13 Top Race | DONE (full run recorded) |
-| #14 Superleague/TC2000/Lexus | DONE (full runs recorded) |
+| #13 Top Race | DONE |
+| #14 Superleague/TC2000/Lexus | DONE |
 | #15 hard blockers | DEAD END |
 
 ---
