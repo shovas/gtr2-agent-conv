@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Assemble an Automobilista track layout into a GTR2-style track directory.
+"""Assemble a GSC-family track layout into a GTR2-style track directory.
 
-Automobilista ships mesh/texture MAS archives plus loose AIW/GDB/CAM/CIN per
-layout and no SCN/TRK at all (corpus-wide: 2 SCN, 0 TRK; nothing scene-like is
-packed in any of the 470 MAS archives). This tool bridges that gap:
+Covers Automobilista, Game Stock Car, Stock Car Extreme, Copa Petrobras,
+Top Race 2009, Superleague F2009, TC 2000 and Lexus - all share the ISI
+skip=4 GMT encoding. Automobilista ships mesh/texture MAS archives plus loose
+AIW/GDB/CAM/CIN per layout and no SCN/TRK at all (corpus-wide: 2 SCN, 0 TRK);
+other titles ship an SCN per layout (used when present). This tool bridges the
+gap:
 
 * every MAS archive of the location is converted into a GTR2 MAS (``.gtr``):
   GSC-family GMT members are decoded and rebuilt as GTR2-layout GMTs, other
   members (textures, ...) are carried over unchanged;
 * loose ``.gdb/.cam/.cin`` of the layout are copied after JCA decryption, and
   the layout ``.AIW`` is rewritten to SimBin conventions;
-* a ``.trk`` is synthesized from a minimal SCN (SearchPath + MASFile list) via
+* a ``.trk`` is produced from the layout's own SCN when it has one, else
+  synthesized from a minimal SCN (SearchPath + MASFile list), via
   ``text_convert.scn_to_trk``.
 
 This produces an offline-validated GTR2 directory tree, not in-game acceptance.
@@ -99,11 +103,20 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 stt.aiw_for_simbin(text).encode("latin-1"))
             report["configs"].append(path.name)
 
-    scn_lines = ["CUBEASF", "", "SearchPath=."]
-    scn_lines += [f"MASFile={name}" for name in gtr_names]
-    scn_lines += ["", "View=mainview", ""]
-    trk = text_convert.scn_to_trk("\r\n".join(scn_lines),
-                                 track_name=location.name)
+    # Prefer the layout's own SCN when it ships one (TC 2000, Top Race,
+    # Superleague, Lexus all do); Automobilista has essentially none.
+    source_scn = next((p for p in sorted(layout.iterdir())
+                       if p.suffix.lower() == ".scn"), None)
+    if source_scn is not None:
+        scn_text = _config_bytes(source_scn).decode("latin-1")
+        report["scn_source"] = source_scn.name
+    else:
+        scn_lines = ["CUBEASF", "", "SearchPath=."]
+        scn_lines += [f"MASFile={name}" for name in gtr_names]
+        scn_lines += ["", "View=mainview", ""]
+        scn_text = "\r\n".join(scn_lines)
+        report["scn_source"] = "synthesized"
+    trk = text_convert.scn_to_trk(scn_text, track_name=location.name)
     trk_path = target / f"{layout.name}.trk"
     trk_path.write_text(trk, encoding="latin-1")
     report["trk"] = trk_path.name
@@ -122,7 +135,7 @@ def main(argv=None) -> int:
     try:
         report = build(args.location, args.layout, args.target, limit=args.limit)
     except OSError as exc:
-        print(f"ams_track_to_gtr2: {exc}", file=sys.stderr)
+        print(f"gsc_track_to_gtr2: {exc}", file=sys.stderr)
         return 2
     if args.report:
         Path(args.report).write_text(json.dumps(report, indent=2))

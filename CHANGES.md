@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - gsc_track_to_gtr2 generalizes to the GSC family; full Ibarra package built
+
+The AMS track builder was renamed to `gsc_track_to_gtr2.py` and now uses a layout's own
+SCN when present (TC 2000, Top Race, Superleague, Lexus ship one) instead of always
+synthesizing it. Verified on TC 2000 Viedma (`scn_source=Viedma.SCN`, valid TRK) and with
+a full Ibarra package (no limit): 1,176 GMTs converted, 297 copied, 114 rejected by the
+geometry quality gate, 1,473 members written. Tests: 2 in
+`tests/test_gsc_track_to_gtr2.py`. Quick tier 253/0.
+
 ## 2026-12-13 - Host-Wine attempt 2: GTR2Config renders blank under wined3d
 
 Under fault-free host Wine 11.21, GTR2.exe starts the GTR2Config configurator (small

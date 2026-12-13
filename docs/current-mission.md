@@ -278,12 +278,16 @@ long-term; bounded investigation budgets per step).
   those stay loose (AIW 145, GDB 173, CAM 174 files) while only 2 `.scn` and 0 `.trk` exist
   in the whole corpus. So a GTR2 track package for AMS needs the TRK/SCN synthesized from
   GDB + AIW + the mesh archives rather than converted - **implemented 2026-12-13** as
-  `ams_track_to_gtr2.py` (MAS -> validated GTR2 archives with GSC GMT decoding,
+  `gsc_track_to_gtr2.py` (MAS -> validated GTR2 archives with GSC GMT decoding,
   JCA-decrypted GDB/CAM/CIN, SimBin AIW, synthesized TRK). Bounded Ibarra run
   (`--limit 40`): 4 archives, 80 GMTs converted, 291 files copied, 0 failed, 371 members
   written; `Ibarra.trk` references all four `.gtr` archives + Misc.gtr; AIW parses with
-  954 waypoints; all archives are MAS type 0. Regression test
-  `tests/test_ams_track_to_gtr2.py`. Full-corpus AMS track run remains open.
+  954 waypoints; all archives are MAS type 0. The tool is general to the GSC family:
+  TC 2000 `Viedma` uses its own SCN (`scn_source=Viedma.SCN`) and produces a valid TRK.
+  Full Ibarra package (no limit) COMPLETE: 1,176 GMTs converted, 297 copied,
+  **114 failed** (members the geometry quality gate rejects), 1,473 members written.
+  Regression test `tests/test_gsc_track_to_gtr2.py` (2 tests). Remaining: full-corpus
+  runs per title and review of the 114 rejects.
 - **Next steps**:
   1. **Full corpus coverage measurement**: `batch_convert.py --jobs 4 --limit 0` (4 original
      roots) writing to `$HOME/tmp/opencode/gsc_full/`. Done-when: report with
