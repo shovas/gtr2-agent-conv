@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - Superleague F2009: all 6 track layouts packaged
+
+Full `gsc_track_to_gtr2.py` run: 6/6 layouts EXIT=0, 19 archives, **3,636 GMTs
+converted**, 2,325 copied, **0 failed**, 5,961 members written. Includes `Magny Cours`
+after fixing the runner to iterate find output NUL-safely (spaces in track names).
+Reports: `$HOME/tmp/opencode/superleague_tracks/`. WS9 updated.
+
 ## 2026-12-13 - TC 2000: all 24 track layouts packaged
 
 Full `gsc_track_to_gtr2.py` run over TC 2000: 24/24 layouts EXIT=0, 71 archives,

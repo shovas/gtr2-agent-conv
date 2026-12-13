@@ -452,6 +452,9 @@ long-term; bounded investigation budgets per step).
   `$HOME/tmp/opencode/gsc_family_full/SuperleagueFormula2009_report.txt`.
   Vehicle-side (2026-12-12): `convert_car()` on `GameData/Vehicles` converted 91 archive
   members, 91 textures, 0 failed meshes.
+  Track packages (2026-12-13): all 6 layouts COMPLETE (EXIT=0) - 19 archives,
+  **3,636 GMTs converted**, 2,325 copied, **0 failed**, 5,961 members written,
+  including `Magny Cours` (space in the name fixed in the runner by NUL-safe iteration).
 - **Next steps**: review the terrain-material prefix notes (naming gap, not a converter
   bug); track/vehicle runtime conversion.
 
