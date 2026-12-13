@@ -826,9 +826,12 @@ idea backlog. Work top-down.
 
 ### 12.0 Where we are (2026-12-13)
 
-Offline conversion is broadly measured and committed. The collision-safe GSC artifact-set
-re-run COMPLETED after the de-duplication fix: 182,709 scanned -> 177,599 written and
-**177,599 unique files on disk** (EXIT=0). The full Race07 sweep confirmed the Blocker-6
+Offline conversion is broadly measured and committed. Track packages now exist for every
+title in the corpus (GSC family complete: Top Race 24/24, TC 2000 24/24, GSC 13/13,
+Superleague 6/6, Lexus 3/3, Copa 6/6, SCE 70/70; Automobilista 122 layouts with shared
+content; RaceRoom-family 8 layouts incl. full Hockenheim). The collision-safe GSC
+artifact-set re-run COMPLETED after the de-duplication fix: 182,709 scanned -> 177,599
+written and **177,599 unique files on disk** (EXIT=0). The full Race07 sweep confirmed the Blocker-6
 number at **107 distinct unresolved names / 150 instances** (67/67 tracks, 0 invalid,
 0 errors). The old survey's low decodable ratio was withdrawn (stale cache; the batch
 runs at 97.2% are the verified truth). Track packaging is now a working converter
