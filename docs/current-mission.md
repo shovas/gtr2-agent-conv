@@ -835,11 +835,11 @@ runtime hypotheses rejected on 2026-12-12 (see `docs/negative-results-index.md` 
 |---|---|
 | #1 dashboard refresh | DONE |
 | #2 FootController runtime | BLOCKED (12.2) |
-| #3 Blocker-6 bounded | DONE (full count open) |
+| #3 Blocker-6 bounded | DONE (full-corpus count 107 distinct / 150 instances confirmed 2026-12-13) |
 | #4 BMW track path | DONE |
 | #5 Volvo reuse | DONE |
 | #6 shared vehicle module / carryover | DONE |
-| #7 GSC full | DONE (report 182,709->177,599; 3-file dedup leak to fix) |
+| #7 GSC full | DONE (182,709->177,599; complete artifact set verified: 177,599 unique files; dedup leak fixed) |
 | #8 RaceRoom full | DONE |
 | #9 RF1 manifest + key map | DONE |
 | #10 inertia arr244 | BLOCKED (12.2) |
