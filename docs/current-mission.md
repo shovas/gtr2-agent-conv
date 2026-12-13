@@ -401,7 +401,10 @@ long-term; bounded investigation budgets per step).
      **0 failed**, 546 media copied, 24 configs, 0 errors - 4,009 files on disk match the
      written count (219 MB). The National and Short layouts also COMPLETE (each 4,009
      converted / 0 failed / 24 configs / 4,009 on disk), so all 3 Hockenheim layouts are
-     packaged (`$HOME/tmp/opencode/rr_hockenheim_layouts/`).
+     packaged (`$HOME/tmp/opencode/rr_hockenheim_layouts/`). SearchPath audit of a package
+     TRK (14 entries): the 4 track-specific paths resolve inside the package, while
+     10 `GAMEDATA\LOCATIONS\SHARED\*` entries come from the GTR2 installation (as with
+     stock tracks).
      Checked 2026-12-12: the corpus ships only 11 source `.hat` files across the three
      RaceRoom games (Race07 has 93), and the generator needs a same-stem source `.hat`
      plus a converted track tree; no RaceRoom track pipeline exists yet, so this step is
