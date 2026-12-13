@@ -272,7 +272,7 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
     tasks: list[tuple[str, str, tuple[str, ...], tuple[str, ...]]] = []
     scanned_by_kind: dict[str, int] = {}
 
-    used_destinations: dict[str, int] = {}
+    used_destinations: set[str] = set()
     for kind, ext in (("vrl", ".vrl"), ("gtr1", ".gmt"), ("gsc", ".gmt"),
                       ("oldgmt", ".gmt"), ("racegmt", ".gmt"), ("mts", ".mts")):
         # ``roots`` may select a family subset; skip kinds not requested.
@@ -307,11 +307,16 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
                         continue
                     safe = arc.stem + "_" + Path(entry.name).stem + ".gmt"
                     # Archives with the same stem in different folders would
-                    # otherwise overwrite each other's outputs.
-                    count = used_destinations.get(safe, 0) + 1
-                    used_destinations[safe] = count
-                    if count > 1:
-                        safe = f"{Path(safe).stem}_{count}.gmt"
+                    # otherwise overwrite each other's outputs; a natural
+                    # ``X_2.gmt`` member must not be overwritten either, so bump
+                    # the suffix until the final name is unused.
+                    candidate = safe
+                    bump = 2
+                    while candidate in used_destinations:
+                        candidate = f"{Path(safe).stem}_{bump}.gmt"
+                        bump += 1
+                    safe = candidate
+                    used_destinations.add(safe)
                     tasks.append((kind, str(arc), (entry.name,), (safe,)))
                     scanned += 1
                     if limit and scanned >= limit:
@@ -340,11 +345,19 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
         with ProcessPoolExecutor(max_workers=workers) as pool:
             results = list(pool.map(_convert_task, full_tasks))
 
+    lost_to_collisions = 0
+    written_names: set[tuple[str, str]] = set()
     for (kind, _source, _names, _destinations), (outputs, local) in zip(
             groups, results):
         for reason, count in local.items():
             reasons[reason] = reasons.get(reason, 0) + count
         for name, data in outputs:
+            if (kind, name) in written_names:
+                # Invariant: destinations are unique by construction; a repeat
+                # would silently overwrite an earlier output.
+                lost_to_collisions += 1
+                continue
+            written_names.add((kind, name))
             destination = out_dir / kind / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(data)
@@ -353,6 +366,8 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
     for kind, scanned in scanned_by_kind.items():
         report[f"{kind}_scanned"] = scanned
         report[f"{kind}_written"] = written[kind]
+    if lost_to_collisions:
+        report["lost_to_collisions"] = lost_to_collisions
     return report
 
 

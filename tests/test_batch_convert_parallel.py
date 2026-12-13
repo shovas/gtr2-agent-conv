@@ -88,10 +88,14 @@ class DestinationCollisionTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR", "/tmp")) as td:
             root = Path(td) / "src"
-            for sub in ("a", "b"):
+            # a/ARCH.MAS SAME.GMT, b/ARCH.MAS SAME_2.GMT (natural "_2" stem),
+            # c/ARCH.MAS SAME.GMT: the second SAME must not overwrite the
+            # natural SAME_2 output.
+            for sub, member in (("a", "SAME.GMT"), ("b", "SAME_2.GMT"),
+                                ("c", "SAME.GMT")):
                 d = root / sub
                 d.mkdir(parents=True)
-                e = mas_tool.Entry(name="SAME.GMT", offset=0,
+                e = mas_tool.Entry(name=member, offset=0,
                                    size=len(gmt_bytes), zsize=0, data=gmt_bytes)
                 mas_tool.write_archive(d / "ARCH.MAS", [e], mas_type=0)
             template = _template()
@@ -100,9 +104,11 @@ class DestinationCollisionTest(unittest.TestCase):
             out = Path(td) / "out"
             report = batch_convert.batch_convert(
                 template, out, limit=0, roots={"oldgmt": (root,)}, jobs=1)
-            self.assertEqual(report.get("oldgmt_written"), 2)
+            self.assertEqual(report.get("oldgmt_written"), 3)
+            self.assertNotIn("lost_to_collisions", report)
             names = sorted(p.name for p in (out / "oldgmt").glob("*.gmt"))
-            self.assertEqual(names, ["ARCH_SAME.gmt", "ARCH_SAME_2.gmt"])
+            self.assertEqual(names, ["ARCH_SAME.gmt", "ARCH_SAME_2.gmt",
+                                     "ARCH_SAME_3.gmt"])
 
 
 class FamilyFilterTest(unittest.TestCase):

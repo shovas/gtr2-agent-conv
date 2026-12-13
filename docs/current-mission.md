@@ -605,9 +605,9 @@ is decisively rejected.
 8. **Disk hygiene**: `/home` 85% full (272 GB free); `$HOME/tmp/opencode` ~25.7 GB plus
    56 G staged in `cleanup-*.deleteme`. Follow `docs/tmpdir-policy.md`; never delete staged
    `.deleteme` dirs without user confirmation. **OPEN**.
-9. **batch_convert residual name collision (2026-12-13)**: 3 of 177,599 outputs were
-   lost because de-duplication counts per base name; a renamed `X_2.gmt` can overwrite a
-   natural `X_2.gmt`. Fix + written-vs-disk invariant planned in §12.1. **OPEN**.
+9. ~~**batch_convert residual name collision (2026-12-13)**~~: 3 of 177,599 outputs were
+   lost because de-duplication counted per base name. **FIXED 2026-12-13**: unique final
+   names by construction + a `lost_to_collisions` invariant, with a regression test.
 ---
 
 ## 7. Improvements & new ideas (backlog)
@@ -738,15 +738,15 @@ loader and host Wine was built without Vulkan. The repo is 53+ commits ahead of
 
 ### 12.1 Correctness & data integrity (P0, offline, do first)
 
-1. **Fix the batch_convert de-duplicator** [OPEN]
-   - Track the set of ALL used final names (not a count per base name) and bump the suffix
-     until the name is unused (`X.gmt`, `X_2.gmt`, `X_3.gmt`, ...).
-   - Done-when: a regression test with a natural `X_2.gmt` member plus two `X.gmt` members
-     from same-stem archives keeps all three outputs distinct.
-2. **Add a written-vs-disk invariant** [OPEN]
-   - At the end of `batch_convert`, compare the written counter with the number of output
-     files and report `lost_to_collisions` (must be 0 after 12.1.1).
-   - Done-when: report field + test; the 3-file leak would have been caught automatically.
+1. ~~**Fix the batch_convert de-duplicator**~~ [DONE 2026-12-13]
+   - Now tracks the set of ALL used final names and bumps the suffix until unused
+     (`X.gmt`, `X_2.gmt`, `X_3.gmt`, ...).
+   - Regression test: a natural `SAME_2.GMT` member plus two `SAME.GMT` members from
+     same-stem archives keep all three outputs distinct
+     (`ARCH_SAME`, `ARCH_SAME_2`, `ARCH_SAME_3`).
+2. ~~**Add a written-vs-disk invariant**~~ [DONE 2026-12-13]
+   - The write loop de-duplicates destinations and reports `lost_to_collisions` (only
+     when non-zero); the collision test asserts it is absent.
 3. **Record the gsc_full2 manifest** [DONE in this revision, WS5]
 4. **Re-run the GSC artifact set only if 12.1.1 changes the outcome** [OPEN, optional]
    - The previous re-run's report is valid; the 3 lost files are the only gap.

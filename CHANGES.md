@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - batch_convert: unique output names by construction + collision invariant
+
+The de-duplicator now tracks the set of all used final names and bumps the suffix until
+unused, so a renamed `X_2.gmt` can no longer overwrite a natural `X_2.gmt` (the cause of 3
+lost outputs in the GSC artifact-set re-run). The write loop also de-duplicates
+destinations and reports `lost_to_collisions` when non-zero. Regression test extended:
+a natural `SAME_2.GMT` plus two `SAME.GMT` members yield three distinct outputs. Quick
+tier 250/0.
+
 ## 2026-12-12 - RaceRoom config compatibility measured at key level (WS6)
 
 After JCA decryption: `.aiw` 52 vs 53 GTR2 keys with 51 shared (directly compatible);

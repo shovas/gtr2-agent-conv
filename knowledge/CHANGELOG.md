@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-13
+- batch_convert de-duplication now guarantees unique final names (suffix bumped until
+  unused) and reports `lost_to_collisions`; fixes the 3-file loss in the GSC artifact-set
+  re-run. Regression test extended.
+
 ## 2026-12-12
 - RaceRoom config compatibility (WS6) key-level: .aiw 51/53 shared, .cam 20/21 shared,
   .gdb 86 shared with 63 RaceRoom-only and 13 GTR2-only keys.
