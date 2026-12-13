@@ -392,6 +392,11 @@ long-term; bounded investigation budgets per step).
      `rainnightfogin`, `roadbumpamp/len`, `tracktemp`, `trackwetness`,
      `unlockgold/pass/points` (weather, second qualifying session, unlocks).
   3. **HAT generation for converted tracks** where a GTR2 reference layout exists.
+     Track packaging (2026-12-13): `raceroom_track_to_gtr2.py` assembles a GTR2-style
+     loose-file track tree (RaceRoom keeps content loose and references it via TRK
+     SearchPaths, with no MASFile entries). Bounded HockenheimGP run: 100 GMTs
+     converted, 0 failed, 546 media copied, 24 configs decrypted (TRK 17,489 lines;
+     AIW 1,162 waypoints); regression test `tests/test_raceroom_track_to_gtr2.py`.
      Checked 2026-12-12: the corpus ships only 11 source `.hat` files across the three
      RaceRoom games (Race07 has 93), and the generator needs a same-stem source `.hat`
      plus a converted track tree; no RaceRoom track pipeline exists yet, so this step is
