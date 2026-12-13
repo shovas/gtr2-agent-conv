@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - docs/runtime-fault-debugging.md: consolidated runtime debugging guide
+
+New guide for the `null+0x36E` investigation: the decoded fault chain (wineserver
+`check_object_access` denial -> win32u never loads winex11 -> null GdiSharedHandleTable ->
+64-bit gdi32 GetStockObject fault), exact reproduction commands for each probe (fault
+probe, `+server`, `+module` address mapping, live PEB read, `+token`), the ruled-out
+hypotheses with their measurements, and the next options. Linked from the README map.
+
 ## 2026-12-13 - RaceGMT full corpus: 643/643 written
 
 `batch_convert --family racegmt` over Race07Complete: 643 scanned -> 643 written,
