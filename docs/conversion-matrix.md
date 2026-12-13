@@ -23,13 +23,13 @@ simulator can advance past 4 until that changes.
 | RaceRoom The Game | 2 - 4,226/4,226 GMTs written, 0 errors | 3 - 202 meshes, 840 archive members, 0 failed | Track/config mapping measured (`.aiw` 51/53 shared keys, `.cam` 20/21, `.gdb` 86 shared). |
 | RaceRoom The Game 2 | 2 - 10,377/10,377 written (9,405 as-is + 972 racegmt-converted), 0 errors | 3 - 469 meshes, 1,385 archive members, 0 failed | |
 | Game Stock Car | 4 - 10/10 locations whole-game | 3 - 206 archive members, 0 failed | |
-| Stock Car Extreme | 2 - in GSC batch family (case-insensitive scan) | ? | Shares the ISI skip=4 decoder. |
+| Stock Car Extreme | 3 - in GSC batch family; 70 track layouts running (2026-12-13) | ? | Shares the ISI skip=4 decoder. |
 | Automobilista | 3 - `gsc_track_to_gtr2.py` assembles a GTR2-style package (MAS converted + TRK synthesized + SimBin AIW); full Ibarra package: 1,176 converted, 297 copied, 114 rejected by the quality gate, 1,473 written | ? | Corpus has no SCN/TRK; per-title full runs and reject review remain open. |
-| Copa Petrobras de Marcas | 2 - GSC batch family | ? | |
-| Top Race 2009 | 2 - 18,190/18,311 written (121 classified skips) | 3 - 118 meshes, 359 archive members, 0 failed | |
-| Superleague Formula 2009 | 2 - 3,734/3,773 written (39 material-prefix notes) | 3 - 91 archive members, 0 failed | |
-| TC 2000 | 2 - 18,574/18,888 written (313 material-prefix notes + 1 no-geometry) | 3 - 156 archive members, 0 failed | 14 `.hdv`: 11 convert to `.hdc`, 3 binary variant unsupported. |
-| Lexus IS F Track Time | 4 - 1/1 location; oldgmt 1,712/1,712 written; carryover 1,573 validated | 3 - 11 archive members, 0 failed | Mixed plain/encrypted MAS members handled. |
+| Copa Petrobras de Marcas | 3 - 6/6 track layouts packaged (12,038 converted, 28 failed) | ? | GSC batch family. |
+| Top Race 2009 | 3 - 18,190/18,311 GMTs written; 24/24 track layouts packaged (36,588 converted, 2 failed, 24 TRKs) | 3 - 118 meshes, 359 archive members, 0 failed | |
+| Superleague Formula 2009 | 3 - 3,734/3,773 GMTs written; 6/6 track layouts packaged (3,636 converted, 0 failed) | 3 - 91 archive members, 0 failed | |
+| TC 2000 | 3 - 18,574/18,888 GMTs written; 24/24 track layouts packaged (30,332 converted, 2 failed) | 3 - 156 archive members, 0 failed | 14 `.hdv`: 11 convert to `.hdc`, 3 binary variant unsupported. |
+| Lexus IS F Track Time | 4 - oldgmt 1,712/1,712 written; 3/3 track layouts packaged (1,603 converted, 0 failed); carryover 1,573 validated | 3 - 11 archive members, 0 failed | Mixed plain/encrypted MAS members handled. |
 | Sports Car GT | 2 - 13,292/13,293 VRL members | ? | Single invalid member classified (internally inconsistent). |
 | F1 2000 | 2 - 118/118 MAS read; 25,392 VRL members converted | 3 - 50 archive members, 0 failed | Textures extract as BMP (1,355 in a 40-archive sample). |
 | F1 Championship Season 2000 | 2 - 118 type-5 MAS read OK; VRL variant decoded (100/100) | 3 - vehicle batch | Subset of the F1 2000 format family. |
