@@ -99,3 +99,12 @@ not silently dropped). Bounded analysis (2026-12-12): the payload after the text
 has an index of coincidence of 0.0041 (random-like; English text is ~0.066), no single-byte
 XOR key reveals known HDV plaintext, and there is no zlib stream - so it is compressed
 or encrypted with a non-trivial scheme, not a simple transform.
+
+## Physics checker on stock GTR2 data (2026-12-13)
+
+`vehicle_physics_checks.py` on a stock GTR2 car (`GT/Ferrari 550 Teams`) derives
+620.7 hp peak power from the torque curve, 1,180 kg mass and a six-gear ratio list -
+sane values for the target format. Its single warning (`missing/invalid tire radius`)
+is legitimate: that car directory ships no `.tyr` (tire radius is only checked when a
+`.tyr` is present). `.tyr` files have no uppercase variants in the GTR2 corpus, so the
+case-sensitive glob is safe.

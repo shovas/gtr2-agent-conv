@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - Physics checker validated on a stock GTR2 car
+
+`vehicle_physics_checks.py` on a stock `GT/Ferrari 550 Teams` tree derives 620.7 hp from
+the torque curve, 1,180 kg mass and six gear ratios; its single tire-radius warning is
+legitimate (no `.tyr` in that directory). Recorded in `knowledge/topics/vehicles.md`.
+
 ## 2026-12-13 - race07_vehicle_to_gtr2: template finder is case-insensitive
 
 `_find_gtr2_templates()` used case-sensitive globs; stock GTR2 ships uppercase extensions
