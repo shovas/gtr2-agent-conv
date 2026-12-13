@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- Case-sensitivity audit complete: fixed globs for .HDV (F12001), .GMT (racegmt),
+  .MAS (gsc_survey) and .GTR (ANI asset lookup); verified .gdb/.ani/.trk/.car/.inccar/.hat
+  have no uppercase variants in the source corpora, so remaining globs are safe.
+
+## 2026-12-13
 - Case-sensitivity sweep: `gsc_survey` now matches `.mas` archives case-insensitively
   (GSC corpora: 852 archives, only ~356 lowercase; full survey restarted) and
   `simbin_text_tool.validate_ani_assets` matches `.gtr` case-insensitively (GTR1Vanilla
