@@ -129,6 +129,27 @@ byte-compared.
 python3 carryover_to_gtr2.py <source-archive-or-dir> <target.gtr> [--reference <gtr2-dir>] [--limit N] [--report report.json]
 ```
 
+## Assemble complete track packages
+
+**What it does**: Turns a whole track location into a GTR2-style track directory.
+For the GSC family (`gsc_track_to_gtr2.py`) it converts the MAS archives (GSC GMTs
+decoded, textures carried), decrypts and copies the GDB/CAM/CIN configs, rewrites the
+AIW to SimBin conventions and produces the TRK from the layout's own SCN (or synthesizes
+one). For RaceRoom (`raceroom_track_to_gtr2.py`) it converts the loose GMT tree,
+carries media, decrypts the TRK/GDB/CAM/AIW/GRD/HAT/CIN configs and keeps the TRK's
+SearchPath structure.
+
+**How to ask**:
+- "Build a GTR2 track package for Top Race's Interlagos layout."
+- "Package RaceRoom's Hockenheim GP layout as a GTR2 track."
+
+**Commands**:
+```bash
+python3 gsc_track_to_gtr2.py <location-dir> <layout-dir> <output-dir> [--limit N] [--report report.json]
+python3 raceroom_track_to_gtr2.py <location-dir> <layout-dir> <output-dir> [--limit N] [--report report.json]
+```
+A runner for whole titles lives in scratch: `run_track_packages.sh <CorpusName> <output-name>`.
+
 ## 1. Inspect MAS archives (`.gtr`, `.gtl`, `.mas`)
 
 **What it does**: Lists, extracts, creates, and modifies GMOTORMAS10 MAS archives used by GTR2/GT Legends.

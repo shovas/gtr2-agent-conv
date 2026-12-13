@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - Document the track-packaging tools
+
+`AGENTS.md` lists `gsc_track_to_gtr2.py`/`raceroom_track_to_gtr2.py`, and `FEATURES.md`
+gains an "Assemble complete track packages" section with commands and examples.
+
 ## 2026-12-13 - Copa tracks packaged; track runner hardened
 
 The track-package runner now discovers layouts by SCN **or AIW**, resolves
