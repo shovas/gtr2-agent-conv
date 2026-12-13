@@ -6,6 +6,14 @@ setup without rediscovering it. It is a **runtime validation** guide, not a
 conversion guide: it does not claim that converted content is accepted in
 game.
 
+> **2026-12-13 update:** the current runtime path is the UMU-Proton+DXVK
+> sandbox in `docs/gtr2-runtime-setup.md`. It reaches the GTR2 menu but hits a
+> GDI fault chain (`create_device_manager() = ACCESS_DENIED` -> `winex11`
+> never loads -> GDI handle table null -> page faults at `null+0x36E`), see
+> `docs/current-mission.md` WS1 and `knowledge/topics/runtime-wine.md`.
+> Earlier statements in this guide about the "only usable runtime" predate
+> that finding.
+
 Status at time of writing (see `docs/runtime-validation.md` for the full
 experiment log):
 
