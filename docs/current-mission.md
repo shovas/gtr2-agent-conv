@@ -161,7 +161,11 @@ long-term; bounded investigation budgets per step).
      unresolved refs (Karlskoga, Karlskoga_10, Imola_2007): 3/3 converted, 0 invalid,
      0 errors, but **71 unresolved instances across 45 distinct names** remain
      (old report: 69 instances for the same three) -> the `local_dir` fix helps some
-     tracks (Brno) but not these; a full-corpus run is still needed for the true count.
+     tracks (Brno) but not these.
+     **FULL-CORPUS COUNT COMPLETE (2026-12-13)**: 67 items, 67 converted, 0 invalid,
+     0 errors (9,549 s / 2.65 h) -> **107 distinct unresolved names / 150 instances**,
+     exactly matching the earlier `wholegame_tracks2` report. The corpus number is now
+     confirmed at full scale.
      Evidence: `$HOME/tmp/opencode/blocker6_verify/RESULTS.md`. Do NOT run the full
      67-track sweep in a bounded session (previous run >2 h, 3.4 GB RAM).
   3. **Pit-spot warning**: offline classification (2026-12-12, bounded ≤4 attempts) found
@@ -259,9 +263,11 @@ long-term; bounded investigation budgets per step).
   --family gsc` across all four roots. Full-corpus enumeration (91,962 GMTs, ~55 GB) is a
   multi-hour job and remains open. Evidence: `$HOME/tmp/opencode/gsc_full/MEASUREMENT.md`.
   Added `--family` CLI option to `batch_convert.py` with regression test.
-  Incremental `gsc_survey.py` runs: 200 new members in 45.1 s (2026-12-12, quick) and
-  2x2,000 new in ~58 s each (2026-12-13, normal); cache now 33,233 members (356 archives),
-  including Top Race members (`sig=Top Race Simulador 2009`).
+  Incremental `gsc_survey.py` runs advanced the cache, then a **FULL survey COMPLETE
+  (2026-12-13)**: 15,873 s (4.4 h), EXIT=0, 223,668 members classified - decrypt ok on
+  223,668; decodable True 7,033 / False 216,635; face_count > 0 on 5,562; plausible
+  positions on 2,836. Signatures: Game Stock Car 182,696, Top Race 2009 37,199.
+  So only ~3.1% of the GSC family's members are geometrically decodable.
   Track-level note (2026-12-13): Automobilista locations ship no `.scn` (checked Adelaide:
   none loose and none inside its three MAS), so `rf1_whole_game` discovers 0 items for
   Automobilista; only GMT-level batch conversion applies there for now.
@@ -274,7 +280,10 @@ long-term; bounded investigation budgets per step).
      0x3fb527af3ffd5c10` (EXIT=2, 0 outputs) because it ran pre-fix code;
      `decode_gsc_member` now returns `None` for unknown signatures (commit 9767995) and
      the run was relaunched 2026-12-12 with the fixed code.
-     **Relaunched run COMPLETE (2026-12-12): 182,709 scanned -> 177,599 written, EXIT=0.**
+     **Relaunched run COMPLETE: 182,709 scanned -> 177,599 written, EXIT=0. COLLISION-FIX
+     RE-RUN COMPLETE (2026-12-13): 182,709 scanned -> 177,599 written and
+     **177,599 unique files on disk** - written count equals unique files, confirming
+     the de-duplication fix.**
      Skips: 4,826 `no_gsc_geometry` plus small material-prefix classes (GRDIRTB 98,
      ASPHALTROOF 52, F_DIRT_MISC 44, F_DIRT_TYRE 40, ...). The run started before the
      collision-safe naming fix, so 177,599 conversions landed in 115,527 unique files
