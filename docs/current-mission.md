@@ -455,7 +455,10 @@ long-term; bounded investigation budgets per step).
      `$HOME/tmp/opencode/f1c_mts_full/`); all 825 written MTS GMTs (355 F12002 +
      470 F1C) re-parse with 0 material problems. Do NOT attempt 4.20 geometry
      (hard blocker, §4).
-  3. Vehicle/texture conversion where feasible. Vehicle-side (2026-12-12): `convert_car()` on
+  3. Vehicle/texture conversion where feasible. Texture extraction demonstrated 2026-12-13:
+     40 F1 2000 MAS archives -> 10,773 files (1,355 BMPs) in 178 MB via
+     `mas_tool.py extract --as-bmp` (`$HOME/tmp/opencode/f1_textures_bmp/`).
+     Vehicle-side (2026-12-12): `convert_car()` on
      the three F1 Vehicles trees converted F12000 50/50, F12001 29/29, F12002 115 archive
      members / 129 textures, 0 failed meshes; F1C 42 archive members / 132 textures and
      F1CS2000 50/50 also convert, 0 failed meshes (manifest
