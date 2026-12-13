@@ -853,10 +853,11 @@ runtime hypotheses rejected on 2026-12-12 (see `docs/negative-results-index.md` 
 
 ## Commit history (this session)
 
-The 2026-12-11/12 session added ~57 local commits on top of `origin/master`
-(`f88813d` at the last push). Highlights: `vehicle_to_gtr2.py` facade,
-`carryover_to_gtr2.py`, batch_convert `--family`/collision-safe names,
-parallel RaceRoom `--jobs`, F1 2000 VRL variant, per-run deltas for
-rF1/GTL, and full-corpus measurements for RaceRoom/Volvo (16,629/16,629),
-Top Race, Superleague, TC 2000, F1 2000 VRL, Lexus and SCGT. Run
-`git log --oneline origin/master..HEAD` for the exact list.
+The 2026-12-11/13 session is pushed through `a6c13a7` (97 commits over
+`21e9c8a`), with a few follow-up commits (plan refresh, push status, normal-tier
+record) on top. Highlights: `vehicle_to_gtr2.py` facade, `carryover_to_gtr2.py`,
+batch_convert `--family`/`--jobs`/collision-safe atomic outputs, parallel RaceRoom,
+F1 2000 VRL variant, per-run deltas, case-insensitivity fixes, and full-corpus
+measurements for RaceRoom/Volvo, Top Race, Superleague, TC 2000, Lexus,
+F1 2000 VRL, RaceGMT, F1C/F12002 MTS, GSC and Race07 (unresolved-ref count).
+Run `git log --oneline origin/master..HEAD` for the exact list.
