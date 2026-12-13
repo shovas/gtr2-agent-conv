@@ -821,6 +821,13 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   have plausible positions and rebuild as parseable GTR2 GMTs (full runs
   2026-12-12: F12002 355/12,640, F1C 470/13,769, NASCAR SimRacing 22/26,541,
   all re-parsed with 0 material problems).
+- **MAS archives can mix plain and ISI-encrypted GMT members** (2026-12-12):
+  Lexus IS F Track Time's archives hold 1,614 plain old-layout GMTs and 98 members
+  encrypted with the ISI skip=4 scheme (e.g. `pits.mas` PIT_HELMET/STARTBOX/
+  TRACKWORKERLEFT/RIGHT, `LISF.mas` LX_DIGITAL). Classification must be per member,
+  not per archive: `batch_convert`'s `oldgmt` family tries the plain layout first,
+  then the skip=4 decryption, and passes already-GTR2 members through after
+  structural verification (Lexus full run: 1,712/1,712 written).
 - **`.mts` members are sometimes nested MAS archives, not CUBE MTS** (2026-12-12):
   F1 2001's 11,365 `.mts` payloads all start with a u32 entry count + 8-char names
   (`PEOPLEA`, `ROADA`, ...) and read as MAS type-2 archives with `mas_tool`;
