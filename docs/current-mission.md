@@ -349,6 +349,10 @@ long-term; bounded investigation budgets per step).
      **Decision 2026-12-13: accept the notes (advisory), no rename.** Material names are
      referenced by texture/material bindings, there is no stock GTR2 equivalent for these
      names, and the notes are warnings only (the outputs parse and validate).
+     StockCarExtreme track packages IN PROGRESS (2026-12-13): the full 70-layout run is
+     detached and at 39/70; its 38 completed reports aggregate to **81,229 GMTs converted,
+     538 failed (0.66%), 9,200 copied, 90,429 members written, 205 archives**. The final
+     manifest will be recorded when the runner prints ALL_DONE.
 
 ### WS6 — RaceRoom conversion (P1, active)
 - **Status**: `raceroom_to_gtr2.py` implemented; 60/60 sampled RaceRoom GMTs convert;
