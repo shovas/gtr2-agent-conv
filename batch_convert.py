@@ -362,7 +362,10 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
             written_names.add((kind, name))
             destination = out_dir / kind / name
             destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(data)
+            # Atomic write: a killed run must never leave a half-written GMT.
+            tmp = destination.with_name(destination.name + ".tmp")
+            tmp.write_bytes(data)
+            tmp.replace(destination)
             written[kind] += 1
 
     for kind, scanned in scanned_by_kind.items():

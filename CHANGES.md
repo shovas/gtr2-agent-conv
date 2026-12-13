@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - batch_convert writes outputs atomically
+
+Outputs are written to `<name>.tmp` and renamed into place, so a killed run can never leave
+a half-written GMT (the earlier runs were stopped mid-flight several times). Verified: a
+bounded run still converts 5/5 and leaves no `.tmp` files. Quick tier 253/0.
+
 ## 2026-12-13 - gsc_survey and simbin_text_tool: case-insensitive archive scans
 
 Two more case-sensitivity gaps found in the sweep: `gsc_survey` scanned `rglob("*.mas")`

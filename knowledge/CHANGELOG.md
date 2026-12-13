@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- batch_convert writes outputs atomically (tmp + rename) so a killed run cannot leave a
+  half-written GMT.
+
+## 2026-12-13
 - Case-sensitivity audit complete: fixed globs for .HDV (F12001), .GMT (racegmt),
   .MAS (gsc_survey) and .GTR (ANI asset lookup); verified .gdb/.ani/.trk/.car/.inccar/.hat
   have no uppercase variants in the source corpora, so remaining globs are safe.
