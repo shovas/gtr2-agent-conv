@@ -87,6 +87,34 @@ class MaterialValidatorTest(unittest.TestCase):
         for name, expected in cases.items():
             self.assertEqual(vm.suggest_surface_prefix(name), expected, name)
 
+    def test_parallel_matches_serial(self):
+        """--jobs N produces the same warnings as a serial scan."""
+        import contextlib
+        import io
+        root = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations" / "Hockenheim"
+        archives = sorted(root.glob("*.gtr"))[:4] if root.is_dir() else []
+        if not archives:
+            self.skipTest("GTR2 Hockenheim corpus not present")
+        def scan(*extra):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                code = vm.main(["--archive", "--json", *extra] + [str(a) for a in archives])
+            return code, buf.getvalue()
+        serial_code, serial_out = scan()
+        parallel_code, parallel_out = scan("--jobs", "3")
+        self.assertEqual(serial_code, 0)
+        self.assertEqual(parallel_code, 0)
+        self.assertEqual(serial_out, parallel_out)
+
+    def test_parallel_error_path_returns_two(self):
+        import contextlib
+        import io
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            code = vm.main(["--archive", "--jobs", "2", "/nonexistent.mas"])
+        self.assertEqual(code, 2)
+        self.assertIn("validate_materials:", err.getvalue())
+
     def test_stock_verified_names_exempt_from_terrain_heuristic(self):
         """Names measured in stock GTR2 (PITDIRTY1/2, TARMAC) are not flagged."""
         self.assertEqual(vm._STOCK_VERIFIED_NAMES,

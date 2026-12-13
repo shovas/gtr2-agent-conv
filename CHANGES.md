@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - validate_materials: --jobs for multi-archive scans
+
+`validate_materials.py` gained `--jobs N` (bounded process pool, max 4) for scanning
+multiple files/archives; serial and parallel outputs are byte-identical on stock GTR2
+archives and the error path still exits 2 with the message. Regression tests added
+(`test_parallel_matches_serial`, `test_parallel_error_path_returns_two`). Quick tier
+252/0.
+
 ## 2026-12-13 - carryover_to_gtr2: reference table in the JSON report
 
 With `--reference`, the JSON report now includes `reference_table`

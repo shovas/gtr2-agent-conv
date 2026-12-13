@@ -96,6 +96,18 @@ def check_archive(path: str | Path) -> list[tuple[str, str]]:
     return out
 
 
+def _check_one(task: tuple[str, bool]) -> tuple[list[tuple[str, str]], str | None]:
+    """Worker: validate one file or archive; returns (warnings, error text)."""
+    f, archive = task
+    try:
+        if archive:
+            return [(f"{f}::{entry}", warning)
+                    for entry, warning in check_archive(f)], None
+        return [(f, w) for w in check_gmt(Path(f).read_bytes(), f)], None
+    except (OSError, ValueError) as exc:
+        return [], str(exc)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("files", nargs="*")
@@ -103,7 +115,30 @@ def main(argv=None) -> int:
                     help="treat inputs as MAS archives and scan their GMT members")
     ap.add_argument("--json", action="store_true",
                     help="emit warnings as JSON")
+    ap.add_argument("--jobs", type=int, default=1,
+                    help="parallel workers for multi-file scans (1 = serial, max 4)")
     args = ap.parse_args(argv)
+    if args.jobs > 1 and len(args.files) > 1:
+        import os
+        from concurrent.futures import ProcessPoolExecutor
+        workers = max(1, min(args.jobs, len(args.files), os.cpu_count() or 1, 4))
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            outcomes = list(pool.map(_check_one,
+                                     [(f, args.archive) for f in args.files]))
+        warnings = [w for chunk, _err in outcomes for w in chunk]
+        errors = [err for _chunk, err in outcomes if err]
+        if errors:
+            for err in errors:
+                print(f"validate_materials: {err}", file=sys.stderr)
+            return 2
+        if args.json:
+            import json
+            print(json.dumps(warnings, indent=2))
+        else:
+            for name, warning in warnings:
+                print(f"{name}: {warning}")
+            print(f"warnings={len(warnings)}")
+        return 0
     warnings = []
     for f in args.files:
         try:

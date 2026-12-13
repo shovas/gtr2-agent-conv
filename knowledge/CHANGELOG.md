@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- `validate_materials.py --jobs N` (bounded pool, max 4); serial/parallel outputs identical;
+  error path preserved (exit 2). Regression tests added.
+
+## 2026-12-13
 - `carryover_to_gtr2 --reference` report now includes `reference_table`
   ({name: {result, source_size, reference_size}}); test asserts its shape.
 
