@@ -111,7 +111,19 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             destination.write_bytes(data)
             report["configs"].append(str(rel))
         else:
-            destination.write_bytes(path.read_bytes())
+            data = path.read_bytes()
+            if data[:4] == b"\x0f\xb1\xff\xff":
+                # Textures and other media are JCA-wrapped too; GTR2 cannot
+                # read the wrapped form, so decrypt them.
+                try:
+                    # RaceRoom media uses the `volvo` custom key (verified:
+                    # DDS payloads decrypt to their DDS magic with it).
+                    data = media_tool.decrypt_jca_bytes(data, key_name="volvo")
+                    report["media_decrypted"] = report.get("media_decrypted", 0) + 1
+                except Exception as exc:
+                    report["errors"].append(
+                        f"{rel}: jca decrypt failed: {type(exc).__name__}: {exc}"[:160])
+            destination.write_bytes(data)
             report["copied"] += 1
     return report
 

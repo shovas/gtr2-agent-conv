@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - raceroom_track_to_gtr2: decrypt JCA-wrapped media (volvo key)
+
+RaceRoom textures and other media are JCA-wrapped; the packager previously copied them
+wrapped, which GTR2 cannot read. It now decrypts them with the `volvo` custom key
+(verified: DDS payloads decrypt to their DDS magic). Bounded run: 542 media decrypted,
+0 errors, no wrapped files left; the regression test asserts it. Quick tier 253/0.
+
 ## 2026-12-13 - gsc_track_to_gtr2: --jobs for GMT conversion
 
 `gsc_track_to_gtr2.py` gained `--jobs N` (bounded pool, max 4) for converting a MAS

@@ -38,6 +38,11 @@ class RaceRoomTrackPackageTest(unittest.TestCase):
             aiw = next(target.rglob("*.AIW"))
             self.assertGreater(
                 len(stt.parse_aiw(aiw.read_text(errors="replace")).waypoints), 100)
+            self.assertEqual(report["errors"], [])
+            self.assertGreater(report.get("media_decrypted", 0), 0)
+            wrapped = [f for f in target.rglob("*") if f.is_file()
+                       and f.read_bytes()[:4] == b"\x0f\xb1\xff\xff"]
+            self.assertEqual(wrapped, [], "JCA-wrapped media left in the package")
             gmts = list(target.rglob("*.gmt")) + list(target.rglob("*.GMT"))
             self.assertTrue(gmts, "no converted GMTs written")
             for g in gmts:

@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- raceroom_track_to_gtr2 decrypts JCA-wrapped media with the `volvo` key (DDS payloads
+  decrypt to their DDS magic); no wrapped media left in packages, regression-tested.
+
+## 2026-12-13
 - gsc_track_to_gtr2 gained `--jobs` (bounded pool, max 4); serial/parallel reports and
   GMT bytes are identical (regression test).
 
