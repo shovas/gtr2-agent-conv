@@ -292,7 +292,10 @@ long-term; bounded investigation budgets per step).
   954 waypoints; all archives are MAS type 0. Second layout (2026-12-13):
   InterlagosHistoric/Interlagos76 with `--jobs 4` and `--limit 300`: 5 archives,
   628 GMTs converted, 0 failed, 810 members written, `Interlagos76.trk` produced
-  (parallel path verified in a real run). The tool is general to the GSC family:
+  (parallel path verified in a real run). A bounded 5-layout AMS loop (limit 200,
+  `--jobs 4`) added Ascurra (243 converted / 47 failed), Brasilia + BrasiliaAlt
+  (305 / 75 each) and BuenosAires12 (206 / 0): 1,059 converted, 197 failed
+  (the known `no_submeshes` class), 2,145 members written. The tool is general to the GSC family:
   TC 2000 `Viedma` uses its own SCN (`scn_source=Viedma.SCN`) and produces a valid TRK.
   Full Ibarra package (no limit) COMPLETE: 1,176 GMTs converted, 297 copied,
   **114 failed** (members the geometry quality gate rejects), 1,473 members written.
