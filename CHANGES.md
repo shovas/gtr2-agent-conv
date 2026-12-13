@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - carryover_to_gtr2: distinguish non-archives from invalid archives
+
+Directory sources can contain `.sp`/`.gfx` files that are plain configs, not MAS archives.
+They are now counted as `not_archive` (checked via the signature) instead of `invalid`;
+a corrupt MAS still counts as invalid. Regression test added. Quick tier 252/0.
+
 ## 2026-12-13 - validate_materials: --jobs for multi-archive scans
 
 `validate_materials.py` gained `--jobs N` (bounded process pool, max 4) for scanning

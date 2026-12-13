@@ -55,6 +55,22 @@ class CarryoverTest(unittest.TestCase):
                 self.assertGreater(info["source_size"], 0, name)
                 self.assertGreater(info["reference_size"], 0, name)
 
+    def test_non_archive_suffix_file_is_not_counted_invalid(self):
+        """A .sp setup text file is classified not_archive, not invalid."""
+        source = BMW / "GameData" / "Teams" / "TrackVehicles" / "Safetycar" / "SAFETYCAR.bmw"
+        if not source.is_file():
+            self.skipTest("BMW M3 Challenge corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=__import__("os").environ.get("TMPDIR", "/tmp")) as td:
+            tree = Path(td) / "Teams"
+            tree.mkdir()
+            (tree / "fake.sp").write_bytes(b"//[[gMb1.000f (c)2007]]\n[SETUP]\n")
+            (tree / "real.bmw").write_bytes(source.read_bytes())
+            report = carryover_to_gtr2.carryover(tree, Path(td) / "out.gtr")
+            self.assertEqual(report["not_archive"], 1)
+            self.assertEqual(report["invalid"], 0)
+            self.assertEqual(report["archives"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

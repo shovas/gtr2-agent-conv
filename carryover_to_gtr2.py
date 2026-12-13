@@ -62,6 +62,7 @@ def carryover(source: Path, target: Path, reference: Path | None = None,
               limit: int = 0) -> dict:
     """Carry GTR2-compatible members from ``source`` into ``target``."""
     report = {"carried": 0, "needs_conversion": 0, "invalid": 0,
+              "not_archive": 0,
               "duplicates": 0, "same_name_identical": 0,
               "same_name_different": 0, "other": 0, "archives": 0}
     reference_table: dict[str, dict] = {}
@@ -72,6 +73,13 @@ def carryover(source: Path, target: Path, reference: Path | None = None,
         try:
             _mtype, entries = mas_tool.read_archive(archive)
         except Exception:
+            # ``.sp``/``.gfx`` can be plain configs, not archives: only count a
+            # file as invalid when its signature claims to be a MAS.
+            try:
+                mas_tool._mas_type(mas_tool.read_signature(archive))
+            except Exception:
+                report["not_archive"] += 1
+                continue
             report["invalid"] += 1
             continue
         report["archives"] += 1

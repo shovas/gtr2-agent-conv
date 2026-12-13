@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- carryover_to_gtr2: `.sp`/`.gfx` non-archives are counted `not_archive` (signature-checked)
+  instead of `invalid`; corrupt MAS still invalid. Regression test added.
+
+## 2026-12-13
 - `validate_materials.py --jobs N` (bounded pool, max 4); serial/parallel outputs identical;
   error path preserved (exit 2). Regression tests added.
 
