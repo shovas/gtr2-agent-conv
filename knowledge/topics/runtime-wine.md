@@ -75,6 +75,11 @@ Decoded chain (evidence in `docs/current-mission.md` WS1 and
 3. 64-bit `gdi32.GetStockObject` dereferences the null table and faults at
    `null+0x36E`.
 
+Wineserver disassembly (2026-12-13, unstripped binary): `req_create_device_manager`
+just allocates the object and calls `alloc_handle(current->process, obj, access,
+handle)` - the `ACCESS_DENIED` comes from the access check in `alloc_handle` against the
+process token, not from a special device code path.
+
 Ruled out with measurements: prefix corruption (fresh prefix faults too), X
 access (DISPLAY and the X79 socket are visible inside the container), user
 namespace mismatch, `/dev/shm` restrictions, seccomp filters, uid mismatch,
