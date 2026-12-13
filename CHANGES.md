@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - RaceRoomTheGame2 Imola/Laguna/Nurburgring packages complete
+
+Rerun with the corrected location path: 5,878 GMTs converted (1,592 + 1,149 + 3,137),
+0 failed, disk matches exactly, 904 media decrypted. WS6 updated.
+
 ## 2026-12-13 - raceroom_track_to_gtr2: decrypt JCA-wrapped media (volvo key)
 
 RaceRoom textures and other media are JCA-wrapped; the packager previously copied them

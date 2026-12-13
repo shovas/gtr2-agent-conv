@@ -407,8 +407,10 @@ long-term; bounded investigation budgets per step).
      stock tracks).
      RaceRoomTheGame2 track packages (2026-12-13): Hockenheim GP/National/Short COMPLETE
      (each 4,015 GMTs converted, 0 failed, verified against disk) - 12,045 GMTs total;
-     Imola_2008/Laguna_Seca/Nurburgring are being rerun (the first pass passed a
-     nonexistent location path because their layouts sit directly under Locations).
+     Imola_2008/Laguna_Seca/Nurburgring rerun COMPLETE: 5,878 GMTs converted (1,592 +
+     1,149 + 3,137), **0 failed**, disk matches exactly, 904 media decrypted
+     (`$HOME/tmp/opencode/rr2_tracks/`). The Hockenheim RR2 packages predate the media
+     decryption fix (their DDS are JCA-wrapped) and can be regenerated on demand.
      Checked 2026-12-12: the corpus ships only 11 source `.hat` files across the three
      RaceRoom games (Race07 has 93), and the generator needs a same-stem source `.hat`
      plus a converted track tree; no RaceRoom track pipeline exists yet, so this step is
