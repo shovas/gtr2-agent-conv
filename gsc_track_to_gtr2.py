@@ -42,11 +42,66 @@ def _config_bytes(path: Path) -> bytes:
     return data
 
 
-def convert_mas(source: Path, target: Path, limit: int = 0) -> dict:
+def _convert_gmt(task: tuple[str, bytes]) -> bytes | None:
+    """Worker: convert one GMT member (new -> old -> ISI skip=4), or None."""
+    name, data = task
+    try:
+        if gmt_layout.is_new(data):
+            converted = data
+        elif gmt_layout.is_old(data):
+            converted = gmt_layout.old_to_new_semantic(data)
+        else:
+            converted = gmt_layout.gsc_member_to_gtr2(data)
+        if converted is not None:
+            gmt_format.parse_gmt(name, data=converted)
+        return converted
+    except Exception:
+        return None
+
+
+def convert_mas(source: Path, target: Path, limit: int = 0,
+                jobs: int = 1) -> dict:
     """Convert one AMS MAS archive into a GTR2 MAS archive."""
     _mtype, entries = mas_tool.read_archive(source)
     out_entries = []
     report = {"converted": 0, "copied": 0, "failed": 0}
+    if jobs > 1:
+        gmt_entries = [e for e in entries
+                       if e.data is not None
+                       and Path(e.name).suffix.lower() == ".gmt"]
+        if limit:
+            gmt_entries = gmt_entries[:limit]
+        import os
+        from concurrent.futures import ProcessPoolExecutor
+        workers = max(1, min(jobs, os.cpu_count() or 1, 4))
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            outcomes = list(pool.map(
+                _convert_gmt, [(e.name, e.data) for e in gmt_entries]))
+        by_name = {e.name: out for e, out in zip(gmt_entries, outcomes)}
+        converted_count = 0
+        for entry in entries:
+            if entry.data is None:
+                continue
+            # Same semantics as the serial path: stop once the limit is hit.
+            if limit and converted_count >= limit:
+                break
+            if entry.name in by_name:
+                converted = by_name[entry.name]
+                if converted is None:
+                    report["failed"] += 1
+                    continue
+                entry = mas_tool.Entry(
+                    name=entry.name, offset=0, size=len(converted), zsize=0,
+                    type=entry.type, flags=entry.flags, data=converted)
+                report["converted"] += 1
+                converted_count += 1
+            else:
+                report["copied"] += 1
+            out_entries.append(entry)
+        mas_tool.write_archive(target, out_entries, mas_type=0)
+        _mtype, written = mas_tool.read_archive(target)
+        report["written"] = len(written)
+        return report
     for entry in entries:
         if entry.data is None:
             continue
@@ -89,7 +144,7 @@ def convert_mas(source: Path, target: Path, limit: int = 0) -> dict:
 
 
 def build(location: str | Path, layout: str | Path, target: str | Path,
-          limit: int = 0) -> dict:
+          limit: int = 0, jobs: int = 1) -> dict:
     """Assemble one AMS track layout into ``target`` (a GTR2 track directory)."""
     location = Path(location)
     layout = Path(layout)
@@ -145,7 +200,8 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             continue
         seen.add(source.name.lower())
         destination = target / (source.stem + ".gtr")
-        report["mas"][source.name] = convert_mas(source, destination, limit=limit)
+        report["mas"][source.name] = convert_mas(source, destination,
+                                                 limit=limit, jobs=jobs)
         gtr_names.append(destination.name)
 
     for path in sorted(layout.iterdir()):
@@ -178,10 +234,13 @@ def main(argv=None) -> int:
     ap.add_argument("target", help="writable output directory")
     ap.add_argument("--limit", type=int, default=0,
                     help="max GMT members converted per archive (0 = all)")
+    ap.add_argument("--jobs", type=int, default=1,
+                    help="parallel GMT workers per archive (1 = serial, max 4)")
     ap.add_argument("--report", default=None, help="write the JSON report here")
     args = ap.parse_args(argv)
     try:
-        report = build(args.location, args.layout, args.target, limit=args.limit)
+        report = build(args.location, args.layout, args.target, limit=args.limit,
+                       jobs=args.jobs)
     except OSError as exc:
         print(f"gsc_track_to_gtr2: {exc}", file=sys.stderr)
         return 2

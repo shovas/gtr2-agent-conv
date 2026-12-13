@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - gsc_track_to_gtr2: --jobs for GMT conversion
+
+`gsc_track_to_gtr2.py` gained `--jobs N` (bounded pool, max 4) for converting a MAS
+archive's GMT members in parallel; the serial and parallel paths share identical
+`--limit` semantics and produce identical reports and byte-identical GMTs (regression
+test `test_parallel_jobs_match_serial`). Quick tier 253/0.
+
 ## 2026-12-13 - RaceRoom Hockenheim: National and Short layouts packaged
 
 Both remaining Hockenheim layouts completed with 4 workers: each 4,009 GMTs converted,

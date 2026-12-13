@@ -60,6 +60,25 @@ class AmsTrackPackageTest(unittest.TestCase):
             self.assertIn("MASFile=Viedma.gtr", trk)
             self.assertIn("SearchPath=GameData\\Locations\\Viedma", trk)
 
+    def test_parallel_jobs_match_serial(self):
+        """jobs>1 produces the same report and GMT bytes as a serial run."""
+        loc = CORPUS_ROOT / "SimuladorTopRace2009" / "GameData" / "Locations" / "Concordia"
+        if not (loc / "Concordia" / "Concordia.SCN").is_file():
+            self.skipTest("Top Race Concordia corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            a, b = Path(td) / "a", Path(td) / "b"
+            r1 = gsc_track_to_gtr2.build(loc, loc / "Concordia", a, limit=4, jobs=1)
+            r2 = gsc_track_to_gtr2.build(loc, loc / "Concordia", b, limit=4, jobs=3)
+            t1 = {k: (v["converted"], v["copied"], v["failed"], v["written"])
+                  for k, v in r1["mas"].items()}
+            t2 = {k: (v["converted"], v["copied"], v["failed"], v["written"])
+                  for k, v in r2["mas"].items()}
+            self.assertEqual(t1, t2)
+            self.assertEqual(
+                {f.relative_to(a): f.read_bytes() for f in a.rglob("*.gmt")},
+                {f.relative_to(b): f.read_bytes() for f in b.rglob("*.gmt")})
+
 
 if __name__ == "__main__":
     unittest.main()
