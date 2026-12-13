@@ -289,7 +289,10 @@ long-term; bounded investigation budgets per step).
   JCA-decrypted GDB/CAM/CIN, SimBin AIW, synthesized TRK). Bounded Ibarra run
   (`--limit 40`): 4 archives, 80 GMTs converted, 291 files copied, 0 failed, 371 members
   written; `Ibarra.trk` references all four `.gtr` archives + Misc.gtr; AIW parses with
-  954 waypoints; all archives are MAS type 0. The tool is general to the GSC family:
+  954 waypoints; all archives are MAS type 0. Second layout (2026-12-13):
+  InterlagosHistoric/Interlagos76 with `--jobs 4` and `--limit 300`: 5 archives,
+  628 GMTs converted, 0 failed, 810 members written, `Interlagos76.trk` produced
+  (parallel path verified in a real run). The tool is general to the GSC family:
   TC 2000 `Viedma` uses its own SCN (`scn_source=Viedma.SCN`) and produces a valid TRK.
   Full Ibarra package (no limit) COMPLETE: 1,176 GMTs converted, 297 copied,
   **114 failed** (members the geometry quality gate rejects), 1,473 members written.
