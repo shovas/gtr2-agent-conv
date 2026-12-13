@@ -13,6 +13,10 @@ and references it from a JCA-wrapped ``.trk`` through ``SearchPath`` entries
 * leaves the TRK's SearchPath structure intact (paths rewritten to be
   relative to the output root).
 
+The TRK references content through ``SearchPath=GAMEDATA\LOCATIONS\<track>\...``
+entries, so the output tree is meant to be installed at
+``GameData/Locations/<track>`` for those paths to resolve.
+
 Offline structural validation only - not in-game acceptance.
 """
 from __future__ import annotations
