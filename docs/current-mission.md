@@ -296,7 +296,11 @@ long-term; bounded investigation budgets per step).
   `--jobs 4`) added Ascurra (243 converted / 47 failed), Brasilia + BrasiliaAlt
   (305 / 75 each) and BuenosAires12 (206 / 0), plus the BuenosAires 7/8/9/base variants:
   19 layouts total (added Buskerud, Cordoba, Curitiba and others), 5,433 converted,
-  298 failed (the known `no_submeshes` class), 11,573 members written. The tool is general to the GSC family:
+  298 failed (the known `no_submeshes` class), 11,573 members written.
+  Shared-content mode added (2026-12-13): `--content-dir` converts each location
+  archive ONCE (resumable by existence) instead of duplicating it per layout - verified
+  on InterlagosHistoric: Interlagos76 filled 115 MB (5 archives, 228 GMTs at limit 100)
+  and InterlagosOuter reused all 5 archives, writing only its 5 config files. The tool is general to the GSC family:
   TC 2000 `Viedma` uses its own SCN (`scn_source=Viedma.SCN`) and produces a valid TRK.
   Full Ibarra package (no limit) COMPLETE: 1,176 GMTs converted, 297 copied,
   **114 failed** (members the geometry quality gate rejects), 1,473 members written.

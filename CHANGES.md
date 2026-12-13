@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - gsc_track_to_gtr2: --content-dir for shared track content
+
+Location archives are converted once into a shared directory (resumable by existence)
+instead of being duplicated in every layout package. Verified on InterlagosHistoric:
+the first layout filled 115 MB (5 archives, 228 GMTs at limit 100) and the second reused
+all 5 archives and wrote only its 5 config files. Module tests 3/3, quick tier 253/0.
+
 ## 2026-12-13 - GameStockCar: all 13 track layouts packaged
 
 13/13 layouts, 58 archives, 21,799 GMTs converted, 4,111 copied, 0 failed, 25,910

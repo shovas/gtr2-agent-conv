@@ -144,7 +144,8 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
 
 
 def build(location: str | Path, layout: str | Path, target: str | Path,
-          limit: int = 0, jobs: int = 1) -> dict:
+          limit: int = 0, jobs: int = 1,
+          content_dir: str | Path | None = None) -> dict:
     """Assemble one AMS track layout into ``target`` (a GTR2 track directory)."""
     location = Path(location)
     layout = Path(layout)
@@ -195,14 +196,28 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
 
     gtr_names = []
     seen = set()
+    content = Path(content_dir) if content_dir is not None else None
+    if content is not None:
+        # Shared content: convert each location archive ONCE (resumable by
+        # existence) instead of duplicating it in every layout package.
+        content.mkdir(parents=True, exist_ok=True)
+        report["content_dir"] = str(content)
+    reused = 0
     for source in archives:
         if source.name.lower() in seen:
             continue
         seen.add(source.name.lower())
-        destination = target / (source.stem + ".gtr")
-        report["mas"][source.name] = convert_mas(source, destination,
-                                                 limit=limit, jobs=jobs)
+        destination = (content / (source.stem + ".gtr")
+                       if content is not None else target / (source.stem + ".gtr"))
+        if content is not None and destination.is_file() and destination.stat().st_size:
+            reused += 1
+            report["mas"][source.name] = {"reused": True}
+        else:
+            report["mas"][source.name] = convert_mas(source, destination,
+                                                     limit=limit, jobs=jobs)
         gtr_names.append(destination.name)
+    if content is not None:
+        report["archives_reused"] = reused
 
     for path in sorted(layout.iterdir()):
         suffix = path.suffix.lower()
@@ -236,17 +251,20 @@ def main(argv=None) -> int:
                     help="max GMT members converted per archive (0 = all)")
     ap.add_argument("--jobs", type=int, default=1,
                     help="parallel GMT workers per archive (1 = serial, max 4)")
+    ap.add_argument("--content-dir", default=None,
+                    help="shared archive directory: convert location archives "
+                         "once there instead of in every layout package")
     ap.add_argument("--report", default=None, help="write the JSON report here")
     args = ap.parse_args(argv)
     try:
         report = build(args.location, args.layout, args.target, limit=args.limit,
-                       jobs=args.jobs)
+                       jobs=args.jobs, content_dir=args.content_dir)
     except OSError as exc:
         print(f"gsc_track_to_gtr2: {exc}", file=sys.stderr)
         return 2
     if args.report:
         Path(args.report).write_text(json.dumps(report, indent=2))
-    total = {k: sum(m[k] for m in report["mas"].values())
+    total = {k: sum(m.get(k, 0) for m in report["mas"].values())
              for k in ("converted", "copied", "failed", "written")}
     print(f"archives={len(report['mas'])} converted={total['converted']} "
           f"copied={total['copied']} failed={total['failed']} "
