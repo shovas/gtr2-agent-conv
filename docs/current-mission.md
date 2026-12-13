@@ -300,7 +300,12 @@ long-term; bounded investigation budgets per step).
   Shared-content mode added (2026-12-13): `--content-dir` converts each location
   archive ONCE (resumable by existence) instead of duplicating it per layout - verified
   on InterlagosHistoric: Interlagos76 filled 115 MB (5 archives, 228 GMTs at limit 100)
-  and InterlagosOuter reused all 5 archives, writing only its 5 config files. The tool is general to the GSC family:
+  and InterlagosOuter reused all 5 archives, writing only its 5 config files.
+  Full Automobilista track run COMPLETE (2026-12-13): 122 layouts, all `EXIT=0` -
+  **50,873 GMTs converted, 2,445 failed (4.6%), 214,587 members written** with shared
+  content (6.6 GB of archives converted once). Verified with
+  `track_package_report.py --content-dir`: written counts match disk for every layout
+  (`$HOME/tmp/opencode/ams_full/`). The tool is general to the GSC family:
   TC 2000 `Viedma` uses its own SCN (`scn_source=Viedma.SCN`) and produces a valid TRK.
   Full Ibarra package (no limit) COMPLETE: 1,176 GMTs converted, 297 copied,
   **114 failed** (members the geometry quality gate rejects), 1,473 members written.
@@ -353,12 +358,10 @@ long-term; bounded investigation budgets per step).
      **Decision 2026-12-13: accept the notes (advisory), no rename.** Material names are
      referenced by texture/material bindings, there is no stock GTR2 equivalent for these
      names, and the notes are warnings only (the outputs parse and validate).
-     StockCarExtreme track packages IN PROGRESS (2026-12-13): the full 70-layout run is
-     detached and at 39/70; its 38 completed reports aggregate to **81,229 GMTs converted,
-     538 failed (0.66%), 9,200 copied, 90,429 members written, 205 archives**. A sample of
-     20 completed packages (86 archives) verified: all archives readable and every
-     written count matches its archive members on disk. The final manifest will be
-     recorded when the runner prints ALL_DONE.
+     StockCarExtreme track packages COMPLETE (2026-12-13): 70/70 layouts, all `EXIT=0` -
+     **140,126 GMTs converted, 1,485 failed (1.05%), 157,283 members written** (12 GB).
+     Verified with `track_package_report.py`: every package's written count matches its
+     archive members on disk (`$HOME/tmp/opencode/sce_tracks/`).
 
 ### WS6 — RaceRoom conversion (P1, active)
 - **Status**: `raceroom_to_gtr2.py` implemented; 60/60 sampled RaceRoom GMTs convert;
