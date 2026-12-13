@@ -595,9 +595,9 @@ is decisively rejected.
 4. **`docs/full-conversion-plan.md` stale** (2026-12-03): nearly all boxes unchecked though
    many are done (2/37 checked). Reconcile with §2 verified state; check off completed items,
    keep blockers. **OPEN**.
-5. **`docs/testing-protocol.md` / `AGENTS.md` budget drift**: quick ≤60 s guideline called stale
-   in the protocol; reconcile text and measured values. **PARTIAL** (testing-protocol notes
-   the ≤60 s guideline stale; measured values re-baselined).
+5. ~~**`docs/testing-protocol.md` / `AGENTS.md` budget drift**~~: reconciled 2026-12-13 - exact
+   counts (quick 250 / normal 450 / full 1,041) are consistent across the mission doc, the
+   testing protocol and AGENTS.md; the ≤60 s guideline is marked stale with measured ranges.
 6. ~~**Runtime path note**: add explicit "use UMU-Proton+DXVK, not plain Wine" to AGENTS.md and
    `docs/current-mission.md` WS1 (plain Wine 11.21 crashes with DXVK Vulkan errors).
    **DONE 2026-12-11**.
