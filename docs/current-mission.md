@@ -629,9 +629,9 @@ is decisively rejected.
 5. **Producer/consumer tracing for hard blockers** — the only productive path for `f0`,
    column 4, `small_b`. Use `topics/prior-art-decomp-recomp.md` techniques (vtable patching,
    oracle differential testing, MSVC6 idioms). Time-box ≤8 attempts each.
-6. **Parallel driver pattern elsewhere** — give `batch_convert.py` and corpus validators the
-   parent-owned/fork-inherited `ProcessPoolExecutor` design from `race07_whole_game.py`
-   (4-job cap, atomic writes). P2.
+6. ~~**Parallel driver pattern elsewhere**~~ — `batch_convert.py`, `raceroom_to_gtr2.py` and
+   `validate_materials.py` all have `--jobs` (bounded pools, verified equivalence; 2026-12-13).
+   Remaining: other validators if they get slow. P2.
 7. **HAT lateral coverage** — negatively narrowed (±wp_width insufficient); could use stock-HAT
    height transfer for same-layout tracks rather than AIW terrain synthesis. P2, only with new data.
 8. ~~**Per-run deltas in cumulative report**~~ — **DONE 2026-12-12**: `_run_deltas()` now also
