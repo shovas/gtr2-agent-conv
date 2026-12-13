@@ -212,6 +212,14 @@ characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.
 - VRL UVs are per corner, so `vrl_to_gmt.prepare_geometry_with_uvs()` expands
   shared vertices into one vertex per corner and rebases triangle indices.
   25/25 sampled conversions round-trip UVs exactly; shuffled UVs fail >90%.
+- **VRL has two layouts.** SCGT: per-vertex sections 32/4/4/4/4/4 bytes, M count at
+  table[9], indices at table[10], M-float coordinate arrays at table[11]/[12], and a
+  zero 60-byte prefix. F1 2000 / F1CS2000 (`gMb1` variant, 200/200 sampled in F1 2000):
+  per-vertex sections 32/16/16/4/4, M count at table[8], indices at table[9], M-float
+  coordinate arrays at table[10]/[11]; the 60-byte prefix is not required to be zero.
+  `simbin_text_tool.read_vrl()` accepts the F1 variant only when every arithmetic
+  invariant holds, indices are in range and coordinates are finite. Converting all
+  25,392 F1 2000 VRL members wrote 25,392 verified GTR2 GMTs.
 - `batch_convert.py` includes a `gsc` family; all written meshes are re-parsed
   and pass `validate_materials.check_gmt()`. Round-tripping 40 converted
   meshes through `gmt_format.relayout_gmt()` preserves vertex and stream bytes
