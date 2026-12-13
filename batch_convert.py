@@ -272,7 +272,7 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
     tasks: list[tuple[str, str, tuple[str, ...], tuple[str, ...]]] = []
     scanned_by_kind: dict[str, int] = {}
 
-    used_destinations: set[str] = set()
+    used_destinations: set[tuple[str, str]] = set()
     for kind, ext in (("vrl", ".vrl"), ("gtr1", ".gmt"), ("gsc", ".gmt"),
                       ("oldgmt", ".gmt"), ("racegmt", ".gmt"), ("mts", ".mts")):
         # ``roots`` may select a family subset; skip kinds not requested.
@@ -314,11 +314,11 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
                     # the suffix until the final name is unused.
                     candidate = safe
                     bump = 2
-                    while candidate in used_destinations:
+                    while (kind, candidate) in used_destinations:
                         candidate = f"{Path(safe).stem}_{bump}.gmt"
                         bump += 1
                     safe = candidate
-                    used_destinations.add(safe)
+                    used_destinations.add((kind, safe))
                     tasks.append((kind, str(arc), (entry.name,), (safe,)))
                     scanned += 1
                     if limit and scanned >= limit:

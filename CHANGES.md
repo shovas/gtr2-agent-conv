@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - batch_convert: dedup keyed per family
+
+The unique-name tracking was keyed on the file name alone, so same-named outputs from
+different families (which live in different directories) were needlessly renamed. It is
+now keyed on `(kind, name)`. Collision and encrypted-oldgmt tests pass; quick tier 253/0.
+
 ## 2026-12-13 - Physics checker validated on a stock GTR2 car
 
 `vehicle_physics_checks.py` on a stock `GT/Ferrari 550 Teams` tree derives 620.7 hp from
