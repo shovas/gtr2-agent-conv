@@ -767,12 +767,15 @@ Offline conversion is broadly measured and committed. The collision-safe GSC art
 re-run COMPLETED after the de-duplication fix: 182,709 scanned -> 177,599 written and
 **177,599 unique files on disk** (EXIT=0). The full Race07 sweep confirmed the Blocker-6
 number at **107 distinct unresolved names / 150 instances** (67/67 tracks, 0 invalid,
-0 errors), and the full GSC survey classified **223,668 members** (~3.1% decodable).
-The runtime critical path is a fully documented blocker: the wineserver returns
-`create_device_manager() = ACCESS_DENIED` via `check_object_access`, win32u never loads
-`winex11`, the GDI shared handle table stays null, and 64-bit gdi32 faults at `null+0x36E`;
-GE-Proton fails in its loader and host Wine was built without Vulkan. The repo is pushed
-(origin/master = a6c13a7).
+0 errors). The old survey's low decodable ratio was withdrawn (stale cache; the batch
+runs at 97.2% are the verified truth). Track packaging is now a working converter
+capability: `gsc_track_to_gtr2.py` builds GTR2-style track directories for the GSC family
+(real-SCN or synthesized TRK), with a complete Ibarra package and TC 2000 Viedma
+verified. The runtime critical path is a fully documented blocker: the wineserver
+returns `create_device_manager() = ACCESS_DENIED` via `check_object_access`, win32u
+never loads `winex11`, the GDI shared handle table stays null, and 64-bit gdi32 faults at
+`null+0x36E`; GE-Proton fails in its loader and host Wine was built without Vulkan.
+The repo is pushed.
 
 ### 12.1 Correctness & data integrity (P0, offline, do first)
 
@@ -796,10 +799,13 @@ Established chain (all committed in WS1 and `docs/negative-results-index.md`):
 gdi32 `GetStockObject` faults at `null+0x36E`. Ruled out: prefix corruption, X access,
 userns mismatch, `/dev/shm`, seccomp, uid mismatch, syscall-level EPERM.
 
-1. **Inspect the wineserver-side denial** [OPEN]
-   - Next idea: `UMU_CONTAINER_NSENTER` (an umu option found in its source) to attach to
-     the container's namespaces, then inspect the wineserver's `\Device` object ACLs
-     or run the server under `WINEDEBUG=+server` with object tracing.
+1. **Inspect the wineserver-side denial** [OPEN; in-container routes exhausted]
+   - `nsenter` into the container is denied (`/proc/<pid>/ns/user` permission denied);
+     ptrace of the wineserver/services is denied; the wineserver cannot run under gdb
+     outside the container (needs the runtime's glibc). `UMU_CONTAINER_NSENTER` only
+     re-enters an existing container, so it is not a bypass.
+   - Next idea: a manual pressure-vessel invocation that starts the debugger inside, or a
+     runtime that exposes its namespaces.
 2. **Alternative runtime pairing** [BLOCKED on user input]
    - GE-Proton needs a newer runtime than the available steamrt4; downloading one is a
      user decision. A native Windows host is likewise user-provided.
@@ -824,12 +830,22 @@ userns mismatch, `/dev/shm`, seccomp, uid mismatch, syscall-level EPERM.
    TARMAC are real GTR2 names (exempted). BLACKDIRT and the `RGED_*`/`RDCP_*` grass names
    are not in stock GTR2: decide accept-vs-opt-in-rename (do NOT repeat name-only shader
    substitution - dead end).
-6. **Remaining asset packaging** [OPEN] - F1 textures -> BMP, NASCAR MP3/audio,
-   Race07 car sounds/UI.
+6. **Remaining asset packaging** [PARTIAL] - F1 textures -> BMP demonstrated
+   (10,773 files, 1,355 BMPs from 40 archives); NASCAR `.hdr/.dat` are Miles banks with no
+   decoder available (documented out of scope); Race07 `.aud` configs are carried by
+   `convert_car` (137 in Teams, no `.wav` there).
 7. ~~**`gsc_survey --mode full`**~~ [DONE 2026-12-13] - 223,668 members classified in
-   15,873 s (~3.1% decodable).
+   15,873 s. Its low decodable ratio was later WITHDRAWN as stale-cache noise (sample
+   re-check: 100/100 now decode); a fresh survey can be rebuilt if wanted.
 8. ~~**Race07 Blocker-6 full-corpus count**~~ [DONE 2026-12-13] - 67/67 tracks
    (9,549 s): 107 distinct / 150 instances, matching the earlier report.
+9. **Full track-package runs per GSC-family title** [IN FLIGHT 2026-12-13] - Top Race
+   2009: 24 layouts converting into `$HOME/tmp/opencode/tr2009_tracks/`. Then
+   Superleague, TC 2000, Lexus, Copa, SCE (Automobilista full runs done for Ibarra).
+10. **Review the 114 Ibarra quality-gate rejects** [OPEN] - classify them with the
+   `no_gsc_geometry` sampling method before deciding whether they are decodable.
+11. **GTL GDB `Practice*`/pit keys** [OPEN] - decide whether to copy them from the GTR2
+   template into converted GTL GDBs (they are universal in stock GTR2).
 
 ### 12.4 Tooling, docs and hygiene (P2)
 
