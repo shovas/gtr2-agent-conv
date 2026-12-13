@@ -846,8 +846,10 @@ userns mismatch, `/dev/shm`, seccomp, uid mismatch, syscall-level EPERM.
 9. **Full track-package runs per GSC-family title** [IN FLIGHT 2026-12-13] - Top Race
    2009: 24 layouts converting into `$HOME/tmp/opencode/tr2009_tracks/`. Then
    Superleague, TC 2000, Lexus, Copa, SCE (Automobilista full runs done for Ibarra).
-10. **Review the 114 Ibarra quality-gate rejects** [OPEN] - classify them with the
-   `no_gsc_geometry` sampling method before deciding whether they are decodable.
+10. ~~**Review the 114 Ibarra quality-gate rejects**~~ [DONE 2026-12-13] - all 114 are
+   `no_submeshes`: after skip=4 decryption the GMT carries no usable submesh geometry
+   (the same dominant class as the GSC `no_gsc_geometry` sample). Not decodable with
+   current knowledge; classified, not guessed.
 11. **GTL GDB `Practice*`/pit keys** [OPEN] - decide whether to copy them from the GTR2
    template into converted GTL GDBs (they are universal in stock GTR2).
 
