@@ -211,7 +211,12 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                        if content is not None else target / (source.stem + ".gtr"))
         if content is not None and destination.is_file() and destination.stat().st_size:
             reused += 1
-            report["mas"][source.name] = {"reused": True}
+            try:
+                _mtype, existing = mas_tool.read_archive(destination, read_data=False)
+                members = len(existing)
+            except Exception:
+                members = 0
+            report["mas"][source.name] = {"reused": True, "written": members}
         else:
             report["mas"][source.name] = convert_mas(source, destination,
                                                      limit=limit, jobs=jobs)

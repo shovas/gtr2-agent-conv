@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - gsc_track_to_gtr2: reused archives report their written counts
+
+Shared-content reuse entries now carry `written` (the member count of the existing
+archive), so a run report is self-describing and per-layout written totals can be
+verified against the archives on disk. A scratch verifier
+(`aggregate_track_packages.py`) now passes for every AMS layout package. Module tests
+4/4, quick tier 253/0.
+
 ## 2026-12-13 - gsc_track_to_gtr2: --content-dir for shared track content
 
 Location archives are converted once into a shared directory (resumable by existence)
