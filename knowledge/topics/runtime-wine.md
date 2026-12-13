@@ -89,6 +89,11 @@ access (DISPLAY and the X79 socket are visible inside the container), user
 namespace mismatch, `/dev/shm` restrictions, seccomp filters, uid mismatch,
 and a failing syscall (strace shows no EPERM for the object creation).
 Alternatives: GE-Proton 11-15 fails in its 32-bit loader path; host Wine 11.21
-is fault-free but was built without Vulkan.
+is fault-free but was built without Vulkan. Host-Wine attempt 2 (2026-12-13):
+GTR2.exe starts the GTR2Config configurator (small windows at 615,602 rendering
+blank white under wined3d/llvmpipe) and never reaches the menu. Hand-editing
+Config.ini is not a workaround - its gMa header carries a content hash, so a hand
+edit makes GTR2 re-run the configurator. Next: copy a known-good Config.ini/UserData
+from a working prefix, or make the configurator render (needs a Vulkan-enabled Wine).
 
 Sources: `runtime_sandbox.py`, `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`, `docs/runtime-acceptance-plan.md`.

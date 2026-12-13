@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - Host-Wine attempt 2: GTR2Config renders blank under wined3d
+
+Under fault-free host Wine 11.21, GTR2.exe starts the GTR2Config configurator (small
+windows at 615,602, blank white under wined3d/llvmpipe) and never reaches the menu. Hand
+editing Config.ini is not a workaround because its gMa header carries a content hash.
+Recorded in `knowledge/topics/runtime-wine.md`.
+
 ## 2026-12-13 - docs/runtime-fault-debugging.md: consolidated runtime debugging guide
 
 New guide for the `null+0x36E` investigation: the decoded fault chain (wineserver
