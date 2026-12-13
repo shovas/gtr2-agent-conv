@@ -39,8 +39,12 @@ def _config_bytes(path: Path) -> bytes:
 
 
 def build(location: str | Path, layout: str | Path, target: str | Path,
-          limit: int = 0) -> dict:
-    """Convert one RaceRoom location into ``target`` keeping relative paths."""
+          limit: int = 0, jobs: int = 1) -> dict:
+    """Convert one RaceRoom location into ``target`` keeping relative paths.
+
+    ``jobs > 1`` converts the GMTs in a bounded process pool (the same worker
+    design as :func:`raceroom_to_gtr2.convert_tree`); the parent writes them.
+    """
     location = Path(location)
     layout = Path(layout)
     target = Path(target)
@@ -51,13 +55,37 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
               "gmt_converted": 0, "gmt_failed": 0, "copied": 0,
               "configs": [], "errors": []}
     files = [p for p in sorted(location.rglob("*")) if p.is_file()]
+    gmt_paths = [p for p in files if p.suffix.lower() == ".gmt"]
+    if limit:
+        gmt_paths = gmt_paths[:limit]
+    converted: dict[Path, bytes | None] = {}
+    if jobs > 1 and len(gmt_paths) > 1:
+        import os
+        from concurrent.futures import ProcessPoolExecutor
+        tasks = [(str(p.relative_to(location)), str(p)) for p in gmt_paths]
+        workers = max(1, min(jobs, os.cpu_count() or 1, 4))
+        with ProcessPoolExecutor(max_workers=workers,
+                                 initializer=raceroom_to_gtr2._init_worker,
+                                 initargs=(template,)) as pool:
+            for rel, out, action in pool.map(raceroom_to_gtr2._convert_one, tasks):
+                converted[location / rel] = out
+                if out is None:
+                    report["gmt_failed"] += 1
+                    report["errors"].append(f"{rel}: {action}"[:160])
     for path in files:
         rel = path.relative_to(location)
         suffix = path.suffix.lower()
         destination = target / rel
         destination.parent.mkdir(parents=True, exist_ok=True)
         if suffix == ".gmt":
-            if limit and report["gmt_converted"] >= limit:
+            if limit and path not in gmt_paths:
+                continue
+            if converted:
+                out = converted.get(path)
+                if out is None:
+                    continue
+                destination.write_bytes(out)
+                report["gmt_converted"] += 1
                 continue
             try:
                 dec = raceroom_to_gtr2.decrypt_gmt(path.read_bytes())
@@ -91,10 +119,13 @@ def main(argv=None) -> int:
     ap.add_argument("target", help="writable output directory")
     ap.add_argument("--limit", type=int, default=0,
                     help="max GMTs converted (0 = all)")
+    ap.add_argument("--jobs", type=int, default=1,
+                    help="parallel GMT workers (1 = serial, max 4)")
     ap.add_argument("--report", default=None, help="write the JSON report here")
     args = ap.parse_args(argv)
     try:
-        report = build(args.location, args.layout, args.target, limit=args.limit)
+        report = build(args.location, args.layout, args.target, limit=args.limit,
+                       jobs=args.jobs)
     except OSError as exc:
         print(f"raceroom_track_to_gtr2: {exc}", file=sys.stderr)
         return 2

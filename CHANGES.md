@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - raceroom_track_to_gtr2: --jobs for GMT conversion
+
+The RaceRoom track packager reuses `raceroom_to_gtr2`'s bounded process pool
+(`--jobs N`, max 4). Verified: serial and parallel runs produce byte-identical GMT
+outputs (regression test `test_parallel_jobs_match_serial`). Quick tier 253/0.
+
 ## 2026-12-13 - Document the track-packaging tools
 
 `AGENTS.md` lists `gsc_track_to_gtr2.py`/`raceroom_track_to_gtr2.py`, and `FEATURES.md`

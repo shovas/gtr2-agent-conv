@@ -43,6 +43,25 @@ class RaceRoomTrackPackageTest(unittest.TestCase):
             for g in gmts:
                 gmt_format.parse_gmt(g.name, data=g.read_bytes())
 
+    def test_parallel_jobs_match_serial(self):
+        """jobs>1 converts the same GMT outputs as a serial run."""
+        layout = RR / "HockenheimGP"
+        if not (layout / "HockenheimGP.trk").is_file():
+            self.skipTest("RaceRoom Hockenheim corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            serial = Path(td) / "serial"
+            parallel = Path(td) / "parallel"
+            r1 = raceroom_track_to_gtr2.build(RR, layout, serial, limit=4, jobs=1)
+            r2 = raceroom_track_to_gtr2.build(RR, layout, parallel, limit=4, jobs=3)
+            self.assertEqual(r1["gmt_converted"], r2["gmt_converted"])
+            self.assertEqual(r1["gmt_failed"], r2["gmt_failed"])
+            a = {f.relative_to(serial): f.read_bytes()
+                 for f in serial.rglob("*.gmt")}
+            b = {f.relative_to(parallel): f.read_bytes()
+                 for f in parallel.rglob("*.gmt")}
+            self.assertEqual(a, b)
+
 
 if __name__ == "__main__":
     unittest.main()
