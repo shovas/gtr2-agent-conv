@@ -294,8 +294,9 @@ long-term; bounded investigation budgets per step).
   628 GMTs converted, 0 failed, 810 members written, `Interlagos76.trk` produced
   (parallel path verified in a real run). A bounded 5-layout AMS loop (limit 200,
   `--jobs 4`) added Ascurra (243 converted / 47 failed), Brasilia + BrasiliaAlt
-  (305 / 75 each) and BuenosAires12 (206 / 0): 1,059 converted, 197 failed
-  (the known `no_submeshes` class), 2,145 members written. The tool is general to the GSC family:
+  (305 / 75 each) and BuenosAires12 (206 / 0), plus the BuenosAires 7/8/9/base variants:
+  9 layouts total, 2,089 converted, 197 failed (the known `no_submeshes` class),
+  4,210 members written. The tool is general to the GSC family:
   TC 2000 `Viedma` uses its own SCN (`scn_source=Viedma.SCN`) and produces a valid TRK.
   Full Ibarra package (no limit) COMPLETE: 1,176 GMTs converted, 297 copied,
   **114 failed** (members the geometry quality gate rejects), 1,473 members written.
