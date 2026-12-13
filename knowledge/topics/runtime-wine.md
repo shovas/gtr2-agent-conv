@@ -59,4 +59,27 @@ but GTR2 still fails on DLL imports; see `docs/wine-runtime-guide.md`.
   merge -> complete lap (~277 s, telemetry lap increment) -> pit-in to box
   (pit clipboard/crew) -> Return to Garage. See `docs/gtr2-runtime-setup.md`.
 
+## GDI fault chain under UMU-Proton (2026-12-12/13)
+
+Symptom: thousands of `Unhandled page fault ... 000000000000036E` lines and a
+winedbg/conhost storm on every launch (see `docs/resource-limits.md`).
+
+Decoded chain (evidence in `docs/current-mission.md` WS1 and
+`docs/negative-results-index.md` §6):
+
+1. `create_device_manager() = ACCESS_DENIED` in the wineserver (from a
+   `WINEDEBUG=+server` trace); MountMgr/winebus/nsi then fail with `c0000022`.
+2. `win32u` never loads `winex11` (0 mentions in a `+module` log; no x11drv
+   output at all), so `[PEB+0xF8]` (GdiSharedHandleTable) stays 0
+   (host Wine has `0xd50000` here).
+3. 64-bit `gdi32.GetStockObject` dereferences the null table and faults at
+   `null+0x36E`.
+
+Ruled out with measurements: prefix corruption (fresh prefix faults too), X
+access (DISPLAY and the X79 socket are visible inside the container), user
+namespace mismatch, `/dev/shm` restrictions, seccomp filters, uid mismatch,
+and a failing syscall (strace shows no EPERM for the object creation).
+Alternatives: GE-Proton 11-15 fails in its 32-bit loader path; host Wine 11.21
+is fault-free but was built without Vulkan.
+
 Sources: `runtime_sandbox.py`, `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`, `docs/runtime-acceptance-plan.md`.
