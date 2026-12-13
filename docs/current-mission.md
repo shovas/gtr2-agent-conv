@@ -405,6 +405,10 @@ long-term; bounded investigation budgets per step).
      TRK (14 entries): the 4 track-specific paths resolve inside the package, while
      10 `GAMEDATA\LOCATIONS\SHARED\*` entries come from the GTR2 installation (as with
      stock tracks).
+     RaceRoomTheGame2 track packages (2026-12-13): Hockenheim GP/National/Short COMPLETE
+     (each 4,015 GMTs converted, 0 failed, verified against disk) - 12,045 GMTs total;
+     Imola_2008/Laguna_Seca/Nurburgring are being rerun (the first pass passed a
+     nonexistent location path because their layouts sit directly under Locations).
      Checked 2026-12-12: the corpus ships only 11 source `.hat` files across the three
      RaceRoom games (Race07 has 93), and the generator needs a same-stem source `.hat`
      plus a converted track tree; no RaceRoom track pipeline exists yet, so this step is
