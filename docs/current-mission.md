@@ -464,6 +464,9 @@ long-term; bounded investigation budgets per step).
 - **Full corpus coverage DONE (2026-12-12)**: 18,888 scanned -> **18,574 written**;
   skips: 1 `no_gsc_geometry`, 313 material-prefix notes (BLACKDIRT 310 plus 3 unique
   names). Vehicle-side (2026-12-12): 156 archive members, 186 textures, 0 failed meshes.
+  Track packages (2026-12-13): full run over all 24 TC 2000 layouts COMPLETE - 24/24
+  EXIT=0, 71 archives, **30,332 GMTs converted**, 14,074 copied, **2 failed**,
+  **44,406 members written**, 72 configs and 24 TRKs (`$HOME/tmp/opencode/tc2000_tracks/`).
 - **Next steps**: review material-prefix notes (naming gap, not a converter bug).
 
 ### WS11 — F1 2000/2001/2002 full corpus (P2, active)

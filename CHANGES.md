@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - TC 2000: all 24 track layouts packaged
+
+Full `gsc_track_to_gtr2.py` run over TC 2000: 24/24 layouts EXIT=0, 71 archives,
+**30,332 GMTs converted**, 14,074 copied, **2 failed**, **44,406 members written**,
+72 configs, **24 TRKs**. Reports: `$HOME/tmp/opencode/tc2000_tracks/`. WS10 updated.
+
 ## 2026-12-13 - Top Race 2009: all 24 track layouts packaged
 
 Full `gsc_track_to_gtr2.py` run over Top Race 2009: 24/24 layouts EXIT=0, 52 archives,
