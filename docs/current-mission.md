@@ -263,11 +263,14 @@ long-term; bounded investigation budgets per step).
   --family gsc` across all four roots. Full-corpus enumeration (91,962 GMTs, ~55 GB) is a
   multi-hour job and remains open. Evidence: `$HOME/tmp/opencode/gsc_full/MEASUREMENT.md`.
   Added `--family` CLI option to `batch_convert.py` with regression test.
-  Incremental `gsc_survey.py` runs advanced the cache, then a **FULL survey COMPLETE
-  (2026-12-13)**: 15,873 s (4.4 h), EXIT=0, 223,668 members classified - decrypt ok on
-  223,668; decodable True 7,033 / False 216,635; face_count > 0 on 5,562; plausible
-  positions on 2,836. Signatures: Game Stock Car 182,696, Top Race 2009 37,199.
-  So only ~3.1% of the GSC family's members are geometrically decodable.
+  Incremental `gsc_survey.py` runs advanced the cache, then a full survey completed
+  (2026-12-13): 15,873 s (4.4 h), EXIT=0, 223,668 members classified. **Its "3.1%
+  decodable" figure is STALE**: re-checking a sample of cached-False members with the
+  current decoder now decodes **100/100**, so the cache was built by older decoder
+  versions and understates decodability. The current truth is the batch runs
+  (177,599/182,709 = 97.2% of the four original roots, each written mesh UV-verified
+  against its decoded source). The stale cache was moved out of the repo
+  (`$HOME/tmp/opencode/gsc_gmt_index_STALE_20261213.json`); a fresh survey rebuilds it.
   Track-level note (2026-12-13): Automobilista locations ship no `.scn` (checked Adelaide:
   none loose and none inside its three MAS), so `rf1_whole_game` discovers 0 items for
   Automobilista; only GMT-level batch conversion applies there for now.

@@ -1,0 +1,54 @@
+# Conversion maturity matrix (per simulator, per content type)
+
+Levels: **0** unsupported/not investigated, **1** source formats inventoried,
+**2** individual assets decoded/converted, **3** complete car or track package
+generated, **4** package passes offline dependency/structural/semantic validation,
+**5** content loads and renders in unmodified GTR2, **6** demonstrably playable
+(physics, AI, audio, sessions).
+
+Numbers are the verified measurements recorded in `docs/current-mission.md`;
+`?` means the corpus denominator has not been counted yet. Runtime levels (5–6)
+require a working GTR2 runtime, which is currently blocked (see WS1) - so no
+simulator can advance past 4 until that changes.
+
+| Simulator | Tracks | Cars | Evidence notes |
+|---|---|---|---|
+| GTR2 (target) | reference | reference | Stock content is the conversion target. |
+| GTR (2004) GTR1Vanilla | 2 - 34,816/36,128 archive GMTs convert; 430 `.gtr` archives | 3 - 232 car stubs, 960 archive members, 0 failed | Track-package driver not yet run for GTR1. |
+| GT Legends GTLSteam | 4 - 11/11 locations whole-game, 0 invalid; material parity 384/397 existing in stock GTR2 | 3 - 96 car stubs, 201 archive members, 0 failed | GTL track historically loaded and lapped in client (Level 5 evidence, 2026-12-06). |
+| Race 07 Race07Complete | 4 - 67/67 tracks converted, 0 validation failures; 107 distinct/150 instance unresolved refs (full corpus) | 4 - 33/33 cars converted, 0 validation failures | Cars accepted by client with a binary patch (Level 5 partial); tracks reach session entry, on-track blocked by runtime. |
+| rFactor 1 RF1Vanilla | 4 - 16/16 locations, 0 invalid/errors | 4 - 12/12 top-level vehicle dirs, 0 failed; manifest + key map | Audio: `.sfx`→`.aud` mapping wired (`.aud` emitted). |
+| BMW M3 Challenge | 4 - 1/1 track dir (GP+SP TRKs), 0 invalid | 4 - BMW M3 car: 16 stubs, 35 archive members, 0 failed | `.bmw` archives are GMOTORMAS10 with GTR2-layout GMTs. |
+| Volvo The Game | 2 - 2,026 GMTs convert (full run with RaceRoom) | 3 - 454 meshes, 856 archive members, 0 failed | Same JCA key and layout as RaceRoom. |
+| RaceRoom The Game | 2 - 4,226/4,226 GMTs written, 0 errors | 3 - 202 meshes, 840 archive members, 0 failed | Track/config mapping measured (`.aiw` 51/53 shared keys, `.cam` 20/21, `.gdb` 86 shared). |
+| RaceRoom The Game 2 | 2 - 10,377/10,377 written (9,405 as-is + 972 racegmt-converted), 0 errors | 3 - 469 meshes, 1,385 archive members, 0 failed | |
+| Game Stock Car | 4 - 10/10 locations whole-game | 3 - 206 archive members, 0 failed | |
+| Stock Car Extreme | 2 - in GSC batch family (case-insensitive scan) | ? | Shares the ISI skip=4 decoder. |
+| Automobilista | 2 - GSC family batch; locations ship **no `.scn`** (Adelaide verified), so the track driver discovers 0 items | ? | Needs MAS-member discovery for track-level conversion. |
+| Copa Petrobras de Marcas | 2 - GSC batch family | ? | |
+| Top Race 2009 | 2 - 18,190/18,311 written (121 classified skips) | 3 - 118 meshes, 359 archive members, 0 failed | |
+| Superleague Formula 2009 | 2 - 3,734/3,773 written (39 material-prefix notes) | 3 - 91 archive members, 0 failed | |
+| TC 2000 | 2 - 18,574/18,888 written (313 material-prefix notes + 1 no-geometry) | 3 - 156 archive members, 0 failed | 14 `.hdv`: 11 convert to `.hdc`, 3 binary variant unsupported. |
+| Lexus IS F Track Time | 4 - 1/1 location; oldgmt 1,712/1,712 written; carryover 1,573 validated | 3 - 11 archive members, 0 failed | Mixed plain/encrypted MAS members handled. |
+| Sports Car GT | 2 - 13,292/13,293 VRL members | ? | Single invalid member classified (internally inconsistent). |
+| F1 2000 | 2 - 118/118 MAS read; 25,392 VRL members converted | 3 - 50 archive members, 0 failed | Textures extract as BMP (1,355 in a 40-archive sample). |
+| F1 Championship Season 2000 | 2 - 118 type-5 MAS read OK; VRL variant decoded (100/100) | 3 - vehicle batch | Subset of the F1 2000 format family. |
+| F1 2001 | 2 - 80/80 MAS read; `.mts` payloads are nested MAS | 3 - 29 archive members | 17 `.hdv` → `.hdc` (15 uppercase `.HDV`, case fix). |
+| F1 2002 | 2 - 63/63 MAS read; MTS full run 355/12,640 written | 3 - 115 archive members, 129 textures | |
+| F1 Challenge 99-02 | 2 - MTS full run 470/13,769 written | 3 - 42 archive members, 132 textures | |
+| NASCAR Thunder 2003 | 2 - 179/179 MAS read; MTS sample 8 written; `.hdv`→`.hdc` 70/70 | 3 - 760 archive members, 760 textures, 0 failed | |
+| NASCAR Thunder 2004 | 2 - 136/136 MAS read; MTS sample 0 written | 3 - 236 archive members, 239 textures, 0 failed | 81 `.skn` skins parse. |
+| NASCAR SimRacing | 2 - 26,541 MTS members measured (25,757 v4.20 hard-blocked, 784 v4.10; 22 triangles) | 3 - 823 archive members, 1,533 textures, 0 failed | CUBE MTS 4.20 geometry needs external bone data (hard blocker). |
+
+## Shared blockers
+
+- **Runtime acceptance (Levels 5–6)**: no page-fault-free GTR2 launch in this
+  environment. `win32u` fails before loading `winex11` because the wineserver's
+  `check_object_access` denies `\\Device` creation (`c0000022`); the GDI shared handle
+  table is never created and 64-bit gdi32 faults at `null+0x36E`. GE-Proton fails in its
+  32-bit loader; host Wine was built without Vulkan. See `knowledge/topics/runtime-wine.md`
+  and `docs/runtime-fault-debugging.md`.
+- **CUBE MTS 4.20 / skinned geometry**: positions live in external bone data that the
+  corpus does not ship.
+- **Binary `.hdv` variant** (`gMb1.002f`): payload has random-like entropy, no zlib, no
+  single-byte XOR key.

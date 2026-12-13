@@ -1,6 +1,13 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- GSC survey vs batch discrepancy RECONCILED: the survey cache was stale (built by older
+  decoder versions) - 100/100 cached-False members now decode with the current code. The
+  "3.1% decodable" figure is withdrawn; the verified truth is the batch runs
+  (177,599/182,709 = 97.2%, UV-verified per written mesh). Stale cache moved out of the
+  repo.
+
+## 2026-12-13
 - race07_vehicle_to_gtr2._find_gtr2_templates() is case-insensitive (stock GTR2 has
   uppercase .CAR files).
 
