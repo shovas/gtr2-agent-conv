@@ -273,7 +273,12 @@ long-term; bounded investigation budgets per step).
   (`$HOME/tmp/opencode/gsc_gmt_index_STALE_20261213.json`); a fresh survey rebuilds it.
   Track-level note (2026-12-13): Automobilista locations ship no `.scn` (checked Adelaide:
   none loose and none inside its three MAS), so `rf1_whole_game` discovers 0 items for
-  Automobilista; only GMT-level batch conversion applies there for now.
+  Automobilista; only GMT-level batch conversion applies there for now. Corpus-wide check
+  (2026-12-13): of 470 AMS MAS archives, **none packs** `.scn/.trk/.aiw/.gdb/.cam/.grd`;
+  those stay loose (AIW 145, GDB 173, CAM 174 files) while only 2 `.scn` and 0 `.trk` exist
+  in the whole corpus. So a GTR2 track package for AMS needs the TRK/SCN synthesized from
+  GDB + AIW + the mesh archives rather than converted - a new pipeline feature, recorded
+  here as the concrete next step for AMS tracks.
 - **Next steps**:
   1. **Full corpus coverage measurement**: `batch_convert.py --jobs 4 --limit 0` (4 original
      roots) writing to `$HOME/tmp/opencode/gsc_full/`. Done-when: report with
