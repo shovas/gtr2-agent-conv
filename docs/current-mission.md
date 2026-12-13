@@ -271,7 +271,11 @@ long-term; bounded investigation budgets per step).
   (177,599/182,709 = 97.2% of the four original roots, each written mesh UV-verified
   against its decoded source). The stale cache was moved out of the repo
   (`$HOME/tmp/opencode/gsc_gmt_index_STALE_20261213.json`); a fresh survey rebuilds it.
-  Track-level note (2026-12-13): Automobilista locations ship no `.scn` (checked Adelaide:
+  Track packages (2026-12-13, `gsc_track_to_gtr2.py`): Top Race 24/24 layouts
+  (36,588 converted), TC 2000 24/24 (30,332), Superleague 6/6 (3,636), Lexus 3/3
+  (1,603), Copa 6/6 (12,038 converted, 28 failed). The runner discovers layouts by
+  SCN or AIW, resolves `GameData/Locations` case-insensitively and iterates NUL-safely.
+  Track-level note: Automobilista locations ship no `.scn` (checked Adelaide:
   none loose and none inside its three MAS), so `rf1_whole_game` discovers 0 items for
   Automobilista; only GMT-level batch conversion applies there for now. Corpus-wide check
   (2026-12-13): of 470 AMS MAS archives, **none packs** `.scn/.trk/.aiw/.gdb/.cam/.grd`;

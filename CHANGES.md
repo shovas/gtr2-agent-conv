@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - Copa tracks packaged; track runner hardened
+
+The track-package runner now discovers layouts by SCN **or AIW**, resolves
+`GameData/Locations` case-insensitively (Copa uses `Gamedata`), and iterates find output
+NUL-safely (track names with spaces). Copa Petrobras full run: 6/6 layouts EXIT=0,
+23 archives, **12,038 GMTs converted**, 1,389 copied, 28 failed, 13,427 members written.
+WS5 updated.
+
 ## 2026-12-13 - Lexus: all 3 track layouts packaged; convert_mas accepts plain members
 
 `convert_mas` now tries already-GTR2 passthrough, then plain old-layout -> GTR2, then the
