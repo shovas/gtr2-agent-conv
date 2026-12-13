@@ -260,8 +260,8 @@ long-term; bounded investigation budgets per step).
   multi-hour job and remains open. Evidence: `$HOME/tmp/opencode/gsc_full/MEASUREMENT.md`.
   Added `--family` CLI option to `batch_convert.py` with regression test.
   Incremental `gsc_survey.py` runs: 200 new members in 45.1 s (2026-12-12, quick) and
-  2,000 new in 57.2 s (2026-12-13, normal); cache now 31,233 members (355 archives),
-  including 2,200 Top Race members (`sig=Top Race Simulador 2009`).
+  2x2,000 new in ~58 s each (2026-12-13, normal); cache now 33,233 members (356 archives),
+  including Top Race members (`sig=Top Race Simulador 2009`).
 - **Next steps**:
   1. **Full corpus coverage measurement**: `batch_convert.py --jobs 4 --limit 0` (4 original
      roots) writing to `$HOME/tmp/opencode/gsc_full/`. Done-when: report with
