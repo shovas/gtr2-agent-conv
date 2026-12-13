@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - raceroom_to_gtr2: parallel mode writes incrementally
+
+The bounded process pool now consumes `Executor.map` as an ordered iterator and writes
+each converted GMT as it arrives, instead of buffering every result and writing at the end
+- a killed parallel run keeps its completed outputs. Verified byte-identical to the
+serial run on a Volvo sample (existing equivalence test). Quick tier 253/0.
+
 ## 2026-12-13 - RaceRoom Hockenheim GP: full track package complete
 
 Full `raceroom_track_to_gtr2` run (4 workers): **4,009 GMTs converted, 0 failed**, 546 media

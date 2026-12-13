@@ -121,17 +121,18 @@ def _convert_parallel(files: list[Path], src: Path, dst: Path | None,
     with ProcessPoolExecutor(max_workers=workers,
                              initializer=_init_worker,
                              initargs=(template,)) as pool:
-        outcomes = list(pool.map(_convert_one, tasks))
-    for rel, out, action in outcomes:
-        reports[action] = reports.get(action, 0) + 1
-        if out is None:
-            errors.append((rel, action))
-            continue
-        if not check and dst is not None:
-            destination = dst / Path(rel).with_suffix(".gmt")
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(out)
-            written += 1
+        # imap preserves order while letting the parent write each result as it
+        # arrives, so a killed run keeps its completed outputs.
+        for rel, out, action in pool.map(_convert_one, tasks):
+            reports[action] = reports.get(action, 0) + 1
+            if out is None:
+                errors.append((rel, action))
+                continue
+            if not check and dst is not None:
+                destination = dst / Path(rel).with_suffix(".gmt")
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(out)
+                written += 1
     return {"files": len(files), "written": written, "actions": reports,
             "errors": errors[:10], "error_count": len(errors)}
 

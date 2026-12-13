@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- raceroom_to_gtr2 parallel mode writes incrementally (ordered map iterator), so a killed
+  run keeps completed outputs; outputs remain byte-identical to serial.
+
+## 2026-12-13
 - raceroom_track_to_gtr2 gained `--jobs` (bounded pool, max 4); serial and parallel GMT
   outputs are byte-identical (regression test).
 
