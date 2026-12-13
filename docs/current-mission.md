@@ -772,11 +772,13 @@ userns mismatch, `/dev/shm`, seccomp, uid mismatch, syscall-level EPERM.
 
 ### 12.3 Conversion completion (P1, offline)
 
-1. **Pack the RaceRoom vehicle-side outputs into MAS** [OPEN] - RR1/RR2/Volvo car trees
-   exist as loose outputs; package with `mas_tool.write_archive`.
-2. **`oldgmt` fast path** [OPEN] - skip writing when the member is already GTR2 layout.
-3. **Binary `.hdv` variant** (`gMb1.002f`) [OPEN, bounded] - 5 files; no zlib stream;
-   inspect the header structure once before declaring it unsupported.
+1. ~~**Pack the RaceRoom vehicle-side outputs into MAS**~~ [DROPPED 2026-12-13] -
+   `convert_car` already emits the GTR2 layout (one `.gtr` archive plus loose configs).
+2. ~~**`oldgmt` fast path`**~~ [DROPPED 2026-12-13] - skipping already-new members would
+   leave incomplete output trees; copying them is correct.
+3. **Binary `.hdv` variant** (`gMb1.002f`) [DONE 2026-12-12, bounded] - payload IoC
+   0.0041 (random-like), no single-byte XOR key reveals HDV plaintext, no zlib stream ->
+   compressed/encrypted with a non-trivial scheme; unsupported and documented.
 4. **`carryover_to_gtr2 --reference` JSON output** [OPEN] - emit the same-name-different
    table so material reconciliation can consume it.
 5. **Material-prefix decisions** [PARTIAL] - the stock index shows only PITDIRTY1/2 and

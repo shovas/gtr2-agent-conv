@@ -94,4 +94,7 @@ Total 102 converted, 5 failed. All five failures are the same binary `.hdv`
 variant: a text-like `//[[gMb1.002f (c)2007    ]] [[...]]` header followed by a
 binary payload (not JCA - the first bytes are `//[[`). The text converter
 handles only `key=value` text, so this binary variant is unsupported (documented,
-not silently dropped).
+not silently dropped). Bounded analysis (2026-12-12): the payload after the text header
+has an index of coincidence of 0.0041 (random-like; English text is ~0.066), no single-byte
+XOR key reveals known HDV plaintext, and there is no zlib stream - so it is compressed
+or encrypted with a non-trivial scheme, not a simple transform.
