@@ -85,12 +85,13 @@ the shared keys and fills only the two GTR2-only keys from the template.
 | TC 2000 | 11 | 3 |
 | Superleague F2009 | 1 | 1 |
 | Top Race 2009 | 1 | 1 |
-| F1 2001 | 2 | 0 |
+| F1 2001 | 17 | 0 |
 | F1 2002 | 15 | 0 |
 | GameStockCar | 2 | 0 |
 | NT2003 | 70 | 0 |
 
-Total 102 converted, 5 failed. All five failures are the same binary `.hdv`
+Total 117 converted, 5 failed. (The first F1 2001 count of 2 was a
+case-sensitivity miss: 15 of its 17 `.hdv` files are uppercase `.HDV`.) All five failures are the same binary `.hdv`
 variant: a text-like `//[[gMb1.002f (c)2007    ]] [[...]]` header followed by a
 binary payload (not JCA - the first bytes are `//[[`). The text converter
 handles only `key=value` text, so this binary variant is unsupported (documented,

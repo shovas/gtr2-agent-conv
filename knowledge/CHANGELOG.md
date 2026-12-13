@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- Corrected .hdv->.hdc batch count: F1 2001 has 17 .hdv (15 uppercase .HDV); total now
+  117 converted, 5 failed (binary gMb1.002f variant). Case-sensitive globs were the cause.
+
+## 2026-12-13
 - carryover_to_gtr2: `.sp`/`.gfx` non-archives are counted `not_archive` (signature-checked)
   instead of `invalid`; corrupt MAS still invalid. Regression test added.
 

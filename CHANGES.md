@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - Corrected the .hdv batch count: 117 converted (F1 2001 had 15 uppercase .HDV)
+
+The earlier cross-family `.hdv` batch used case-sensitive matching and missed 15 uppercase
+`.HDV` files in F1 2001; re-run case-insensitively, F1 2001 converts 17/17. Corrected total:
+117 converted, 5 failed (all one binary `gMb1.002f` variant). Documented in
+`knowledge/topics/vehicles.md`.
+
 ## 2026-12-13 - carryover_to_gtr2: distinguish non-archives from invalid archives
 
 Directory sources can contain `.sp`/`.gfx` files that are plain configs, not MAS archives.
