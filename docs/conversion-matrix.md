@@ -20,8 +20,8 @@ simulator can advance past 4 until that changes.
 | rFactor 1 RF1Vanilla | 4 - 16/16 locations, 0 invalid/errors | 4 - 12/12 top-level vehicle dirs, 0 failed; manifest + key map | Audio: `.sfx`→`.aud` mapping wired (`.aud` emitted). |
 | BMW M3 Challenge | 4 - 1/1 track dir (GP+SP TRKs), 0 invalid | 4 - BMW M3 car: 16 stubs, 35 archive members, 0 failed | `.bmw` archives are GMOTORMAS10 with GTR2-layout GMTs. |
 | Volvo The Game | 2 - 2,026 GMTs convert (full run with RaceRoom) | 3 - 454 meshes, 856 archive members, 0 failed | Same JCA key and layout as RaceRoom. |
-| RaceRoom The Game | 2 - 4,226/4,226 GMTs written, 0 errors | 3 - 202 meshes, 840 archive members, 0 failed | Track/config mapping measured (`.aiw` 51/53 shared keys, `.cam` 20/21, `.gdb` 86 shared). |
-| RaceRoom The Game 2 | 2 - 10,377/10,377 written (9,405 as-is + 972 racegmt-converted), 0 errors | 3 - 469 meshes, 1,385 archive members, 0 failed | |
+| RaceRoom The Game | 3 - 4,226/4,226 GMTs written, 0 errors; Hockenheim GP/National/Short track packages complete (4,009 GMTs each, 0 failed) | 3 - 202 meshes, 840 archive members, 0 failed | Track/config mapping measured (`.aiw` 51/53 shared keys, `.cam` 20/21, `.gdb` 86 shared). |
+| RaceRoom The Game 2 | 3 - 10,377/10,377 written (9,405 as-is + 972 racegmt-converted), 0 errors; Imola/Laguna/Nurburgring packages running | 3 - 469 meshes, 1,385 archive members, 0 failed | |
 | Game Stock Car | 4 - 10/10 locations whole-game | 3 - 206 archive members, 0 failed | |
 | Stock Car Extreme | 3 - in GSC batch family; 70 track layouts running (2026-12-13) | ? | Shares the ISI skip=4 decoder. |
 | Automobilista | 3 - `gsc_track_to_gtr2.py` assembles a GTR2-style package (MAS converted + TRK synthesized + SimBin AIW); full Ibarra package: 1,176 converted, 297 copied, 114 rejected by the quality gate, 1,473 written | ? | Corpus has no SCN/TRK; per-title full runs and reject review remain open. |
