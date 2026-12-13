@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - batch_convert: racegmt scan is case-insensitive
+
+Race07 ships both `.gmt` and `.GMT` (11,429 uppercase files in Race07Complete), but the
+racegmt scanner used a case-sensitive glob. It now matches suffixes case-insensitively;
+a bounded run still converts 3/3 and a regression test writes a real RaceGMT member as
+`UPPER.GMT` and asserts it is scanned. Quick tier 252/0.
+
 ## 2026-12-13 - Corrected the .hdv batch count: 117 converted (F1 2001 had 15 uppercase .HDV)
 
 The earlier cross-family `.hdv` batch used case-sensitive matching and missed 15 uppercase

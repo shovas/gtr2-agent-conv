@@ -293,8 +293,10 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
                         return False
                     with path.open("rb") as handle:
                         return handle.read(8) == race_gmt.MAGIC
-                candidates = sorted(p for p in source_root.rglob("*.gmt")
-                                    if _is_racegmt(p))
+                # Case-insensitive: Race07 ships both .gmt and .GMT.
+                candidates = sorted((p for p in source_root.rglob("*")
+                                     if p.suffix.lower() == ".gmt" and _is_racegmt(p)),
+                                    key=lambda p: str(p))
                 for path in candidates:
                     safe = path.relative_to(source_root).with_suffix(".gmt")
                     tasks.append((kind, str(path), (), (str(safe),)))

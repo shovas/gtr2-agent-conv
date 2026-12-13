@@ -66,6 +66,36 @@ class EncryptedOldgmtTest(unittest.TestCase):
             self.assertFalse(gmt_layout.is_old(written.read_bytes()))
 
 
+class RacegmtCaseTest(unittest.TestCase):
+    def test_uppercase_gmt_extension_is_scanned(self):
+        """Race07 ships .GMT as well as .gmt; the scanner must be case-insensitive."""
+        import race_gmt
+        root = CORPUS_ROOT / "Race07Complete"
+        if not root.is_dir():
+            self.skipTest("Race07 corpus not present")
+        source = None
+        for f in root.rglob("*"):
+            if f.is_file() and f.suffix.lower() == ".gmt":
+                with f.open("rb") as handle:
+                    if handle.read(8) == race_gmt.MAGIC:
+                        source = f
+                        break
+        if source is None:
+            self.skipTest("no RaceGMT file found")
+        template = _template()
+        if not template:
+            self.skipTest("GTR2 template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            src = Path(td) / "src"
+            src.mkdir()
+            (src / "UPPER.GMT").write_bytes(source.read_bytes())
+            report = batch_convert.batch_convert(
+                template, Path(td) / "out", limit=0,
+                roots={"racegmt": (src,)}, jobs=1)
+            self.assertEqual(report.get("racegmt_scanned"), 1, report)
+
+
 class DestinationCollisionTest(unittest.TestCase):
     def test_same_stem_archives_keep_distinct_outputs(self):
         """Two archives with the same stem must not overwrite each other's output."""

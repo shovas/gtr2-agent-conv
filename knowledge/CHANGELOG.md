@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- batch_convert racegmt scan is case-insensitive (Race07 has 11,429 uppercase .GMT files);
+  regression test added.
+
+## 2026-12-13
 - Corrected .hdv->.hdc batch count: F1 2001 has 17 .hdv (15 uppercase .HDV); total now
   117 converted, 5 failed (binary gMb1.002f variant). Case-sensitive globs were the cause.
 
