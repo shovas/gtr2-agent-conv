@@ -818,7 +818,15 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   `test_material_records_are_triangle_indices`.
   `mts_format.to_gtr2_gmt()` feeds the decoded triangles and the first
   submesh's rig-indexed positions into `vrl_to_gmt.build_gmt()`; **389 files**
-  have plausible positions and rebuild as parseable GTR2 GMTs. The many
+  have plausible positions and rebuild as parseable GTR2 GMTs (full runs
+  2026-12-12: F12002 355/12,640, F1C 470/13,769, NASCAR SimRacing 22/26,541,
+  all re-parsed with 0 material problems).
+- **`.mts` members are sometimes nested MAS archives, not CUBE MTS** (2026-12-12):
+  F1 2001's 11,365 `.mts` payloads all start with a u32 entry count + 8-char names
+  (`PEOPLEA`, `ROADA`, ...) and read as MAS type-2 archives with `mas_tool`;
+  F1 2002 has 12,640 true CUBE MTS 4.10 plus 460 nested-MAS payloads. A 50-payload
+  F1 2001 sample read 50/50 as nested MAS (169 inner entries: 143 extension-less,
+  25 `.bmp`). Classify by the first 16 bytes before assuming CUBE MTS. The many
   skinned meshes with NaN/huge local coordinates require external bone data
   and are skipped. Full-tier test: `test_mts_converts_to_gtr2_gmt`.
 
