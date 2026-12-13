@@ -103,7 +103,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 - **NASCAR SimRacing**: MTS 4.10/4.20 readers; 1,506 `.hdr`/`.dat` MP3 pairs decoded.
 - **SCGT**: 61 type-2 `.mas`; VRL→GTR2 converter verified (13,292/13,293 batch members).
 - **RaceGMT**: full corpus run (2026-12-13) 643/643 written, 0 failures - also confirms
-  the case-insensitive scanner finds every RaceGMT file.
+  the case-insensitive scanner finds every RaceGMT file; all 643 outputs re-parse with
+  0 material problems.
 - **GTR1 (GTR1Vanilla)**: 430 `.gtr` archives; batch 34,816/36,128 members. Vehicle-side
   (2026-12-12): `convert_car()` on `GameData/Teams` (1,837 files, 232 `.car`/`.veh`) ->
   232 car stubs, 960 archive members, 960 textures, 0 failed meshes. Probe
