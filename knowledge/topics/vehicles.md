@@ -115,3 +115,10 @@ case-sensitive glob is safe.
 `.wav` (the wave payloads live in shared sound archives, as in GTR2), and converted
 outputs include them (RaceRoomTheGame 4, BMW 1, GTL 31 in the batch outputs). RF1 `.sfx`
 is mapped to `.aud` on the way (see the `.sfx`->`.aud` section).
+
+## NT2003 .hdv -> .hdc output check (2026-12-13)
+
+All 70 NT2003 outputs parse with 234 keys each - the same key count as a stock
+GTR2 `.hdc` (`CreationLister.hdc`). Note: `validate_gdb()` is a TRACK `.gdb`
+checker (session keys); applying it to `.hdc` flags stock GTR2 files too, so it
+must not be used for car physics files.
