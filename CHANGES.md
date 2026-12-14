@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - convert_car converts car MAS archive members
+
+Car `.mts`/`.gmt` meshes often live inside the car's MAS archives, which the vehicle
+pipeline previously copied without conversion. `convert_car` now unpacks each car archive,
+converts its mesh members via `track_to_gtr2.convert_mas` (relative output paths avoid
+stem collisions), records per-archive counts in `source_archives`, and references every
+produced `.gtr` from the `.cas`. `archive_members` is now additive instead of being
+overwritten. Verified on NASCAR SimRacing: 15 source archives converted (340 meshes,
+1,163 members, 0 failed), `archive_members` 823 -> 3,297. Vehicle-pipeline tests 20/20;
+quick tier 254/0.
+
 ## 2026-12-14 - NASCAR Thunder 2004 tracks packaged: 12,011 meshes
 
 NT2004 has no scene files, so its event directories are packaged directly: 21 event

@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-14
+- `convert_car` converts car MAS archive members (mesh conversion via
+  `track_to_gtr2.convert_mas`), references the produced `.gtr` files from the `.cas`,
+  and reports additive `archive_members` plus per-archive `source_archives` counts.
+
 ## 2026-12-13
 - Full MTS corpus recorded: 77,338/77,338 members converted (100%) across the five MTS
   titles, EXIT=0. The 4.20/skinned geometry blocker is formally closed.

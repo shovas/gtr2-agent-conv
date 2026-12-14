@@ -896,13 +896,13 @@ geometry now:
 3. **NASCAR Thunder 2004** [OPEN] - no scene members, but mesh content exists inside
    the archives; per-track extraction with the working MTS decoder can now produce real
    geometry instead of structure-only packages.
-4. **Vehicle-side archive-member conversion** [OPEN, new sub-task] - a rerun of
-   `convert_car` for the five MTS titles (2026-12-14) still reports `meshes=0`: car
-   `.mts` files live inside the car MAS archives, which `convert_car` does not unpack
-   (it packs loose files into a new `.gtr`). The real fix is archive-member conversion
-   in the vehicle pipeline (reuse `track_to_gtr2`'s `convert_mas` logic), after which
-   the car batches can be rerun and recorded (current totals: F12002 115 members/129
-   textures; F1C 42/132; NASCAR SimRacing 823/1,533; NT2003 760/760; NT2004 236/239).
+4. ~~**Vehicle-side archive-member conversion**~~ [DONE 2026-12-14] - `convert_car` now
+   unpacks car MAS archives, converts their mesh members through `track_to_gtr2.
+   convert_mas` (keeping relative paths to avoid stem collisions) and references each
+   produced `.gtr` from the `.cas`. Verified on NASCAR SimRacing: 15 source archives
+   converted (340 meshes, 1,163 members, 0 failed) and `archive_members` rose from 823
+   to 3,297. Vehicle-pipeline tests 20/20, quick tier 254/0. The five titles' batches
+   are being rerun and recorded.
 5. **F1 track runs** [OPTIONAL] - they already converted some MTS; a rerun would raise
    their counts.
 

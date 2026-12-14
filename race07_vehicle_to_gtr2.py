@@ -712,12 +712,33 @@ def convert_car(source: str | Path, target: str | Path,
 
     archive_entries: dict[str, tuple[str, bytes]] = {}
     configs: dict[Path, bytes] = {}
+    source_archives: list[str] = []
     for path in sorted(src.rglob("*")):
         if not path.is_file():
             continue
         data = _decrypt(path.read_bytes())
         suffix = path.suffix.lower()
-        if suffix == ".gmt":
+        if suffix in (".mas", ".gtr", ".gtl"):
+            # Car content is often packed in MAS archives: convert their mesh
+            # members (MTS/GMT/VRL) and keep each as a separate .gtr that the
+            # .cas references.
+            import track_to_gtr2
+            rel_dir = path.relative_to(src).parent
+            archive_target = dst / rel_dir / (path.stem + ".gtr")
+            if archive_target.parent == dst and \
+                    archive_target.name.lower() == f"{name}.gtr".lower():
+                archive_target = dst / (path.stem + "_src.gtr")
+            archive_target.parent.mkdir(parents=True, exist_ok=True)
+            arc_report = track_to_gtr2.convert_mas(path, archive_target)
+            report.setdefault("source_archives", {})[path.name] = {
+                "converted": arc_report["converted"],
+                "failed": arc_report["failed"],
+                "written": arc_report["written"]}
+            report["meshes"] += arc_report["converted"]
+            report["archive_members"] += arc_report["written"]
+            source_archives.append(
+                archive_target.relative_to(dst).as_posix().replace("/", "\\"))
+        elif suffix == ".gmt":
             try:
                 gmt = parse_gmt(path.name, data=data)
             except Exception:
@@ -796,6 +817,18 @@ def convert_car(source: str | Path, target: str | Path,
             lines.insert(idx, f" MASFile={name}.gtr\r\n")
             data = "".join(lines).encode("latin-1")
             text = data.decode("latin-1")
+        # Reference the archives converted from the car's own MAS files.
+        for extra in source_archives:
+            if f"MASFile={extra}" in text:
+                continue
+            lines = text.splitlines(keepends=True)
+            idx = 0
+            for i, line in enumerate(lines):
+                if re.match(r"^\s*SearchPath=", line, re.I):
+                    idx = i + 1
+            lines.insert(idx, f" MASFile={extra}\r\n")
+            text = "".join(lines)
+        data = text.encode("latin-1")
         # GTR2 showroom generation aborts on a literal Null shadow texture;
         # stock cars reference the shared AmbientShadA.dds instead.
         text = re.sub(r"(ShadowObject=\([^)]*?),\s*Null\s*,",
@@ -881,7 +914,7 @@ def convert_car(source: str | Path, target: str | Path,
     entries = [mas_tool.Entry(name=n, offset=0, size=len(d), zsize=0, data=d)
                for n, d in archive_entries.values()]
     mas_tool.write_archive(archive, entries, mas_type=0)
-    report["archive_members"] = len(entries)
+    report["archive_members"] += len(entries)
     _emit_loose_wheel_copies(dst, archive_entries, report)
     _resolve_shared_tires(src, dst, configs, report)
     _resolve_shared_gear_files(src, dst, configs, report)
