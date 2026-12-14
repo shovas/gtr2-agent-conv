@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - Five MTS titles' car batches rerun: 2,737 meshes, 0 failed
+
+With car-archive conversion in place: F1 2002 458 meshes / 913 members / 5 archives,
+F1 Challenge 1,396 / 2,367 / 4, NASCAR SimRacing 526 / 3,297 / 15, NASCAR Thunder 2003
+204 / 1,178 / 8, NASCAR Thunder 2004 153 / 819 / 9 - **2,737 meshes, 0 failed, 8,574
+members, 41 source archives** total.
+
 ## 2026-12-14 - convert_car converts car MAS archive members
 
 Car `.mts`/`.gmt` meshes often live inside the car's MAS archives, which the vehicle

@@ -901,8 +901,11 @@ geometry now:
    convert_mas` (keeping relative paths to avoid stem collisions) and references each
    produced `.gtr` from the `.cas`. Verified on NASCAR SimRacing: 15 source archives
    converted (340 meshes, 1,163 members, 0 failed) and `archive_members` rose from 823
-   to 3,297. Vehicle-pipeline tests 20/20, quick tier 254/0. The five titles' batches
-   are being rerun and recorded.
+   to 3,297. Vehicle-pipeline tests 20/20, quick tier 254/0. The five titles' rerun is
+   COMPLETE: **2,737 meshes converted, 0 failed, 8,574 members written, 41 source
+   archives** (F12002 458/913/5, F1C 1,396/2,367/4, NASCAR SimRacing 526/3,297/15,
+   NT2003 204/1,178/8, NT2004 153/819/9) - `manifest.json` in
+   `$HOME/tmp/opencode/veh_family_batch/`.
 5. **F1 track runs** [OPTIONAL] - they already converted some MTS; a rerun would raise
    their counts.
 
