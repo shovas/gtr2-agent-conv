@@ -77,7 +77,7 @@ FAMILIES = (
      "format": "CUBE MTS 4.10 meshes", "status": "partial",
      "coverage": "CUBE vertex-buffer decoder: full MTS corpus 77,338/77,338 converted (100%) across F1 2000/01/02, F1C, NASCAR SimRacing, NT2003/04",
      "validation": "parse + index bounds", "tool": "mts_format.to_gtr2_gmt",
-     "gap": "full-corpus reruns pending; material/UV fidelity per mesh still validated by re-parse"},
+     "gap": "material-name mapping still uses the template material; current-code full rerun 77,338/77,338 (200/200 sampled re-parse with UVs)"},
     {"family": "Sports Car GT", "source": "SportsCarGtUsa", "format": "VRL meshes",
      "status": "partial", "coverage": "13,292/13,293 batch members",
      "validation": "parse + material tail", "tool": "vrl_to_gmt / batch_convert.py",

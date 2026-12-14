@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - Full MTS corpus re-run with the rewritten decoder
+
+`batch_convert --family mts` on the current code: 77,338 scanned, 77,338 written,
+0 failures across F1 2002, F1 Challenge, NASCAR SimRacing, NT2003 and NT2004.
+A 200-output sample re-parses cleanly, all 200 carry a UV block, and 97 carry more
+than one mesh (per-submesh preservation). Outputs:
+`$HOME/tmp/opencode/mts_full_v2/`.
+
+
 ## 2026-12-14 - GTR (2004) tracks package into GTR2 directories
 
 `track_to_gtr2.py` was run on all 14 GTR (2004) locations: every location packaged
