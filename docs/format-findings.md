@@ -851,7 +851,10 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   submeshes are named `PEOPLEA`, `WALLA`, `ROAD`, `COLLISIONWALL`, ... - no name
   overlap - and the MTS records carry no per-vertex bone indices or weights. The
   per-rig u16 triples index descriptor vertices (0..442 vs 443 stream_a entries),
-  not bones. So the ANM skeleton alone does not supply the missing skinning.
+  not bones. Nearest-bone matching of submesh centroids against ANM rest
+  positions is meaningless too: bone offsets are all < 1 unit (local transforms)
+  while mesh centroids span about +/-10 units (median nearest-bone distance 5.3).
+  So the ANM skeleton alone does not supply the missing skinning.
 - **`.mts` members are sometimes nested MAS archives, not CUBE MTS** (2026-12-12):
   F1 2001's 11,365 `.mts` payloads all start with a u32 entry count + 8-char names
   (`PEOPLEA`, `ROADA`, ...) and read as MAS type-2 archives with `mas_tool`;
