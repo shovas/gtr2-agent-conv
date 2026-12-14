@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - Fixed three pre-existing test_mts_format failures
+
+- `test_real_headers_both_variants` no longer stops sampling at 500 MTS before both
+  header variants are seen
+- `test_mesh_table_resolves_submeshes` asserts structural relations (header fields in
+  range, submesh markers/indexes, len(submeshes) == object_count) instead of a stale
+  fixed tuple that was internally inconsistent
+- `test_material_records_in_4_10_corpus` keeps scanning until a file with material
+  records is found
+
+`tests.test_mts_format` now passes those three; the module's other tests are unchanged.
+
 ## 2026-12-14 - Five MTS titles' car batches rerun: 2,737 meshes, 0 failed
 
 With car-archive conversion in place: F1 2002 458 meshes / 913 members / 5 archives,

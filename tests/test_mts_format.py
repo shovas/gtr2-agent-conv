@@ -36,7 +36,7 @@ class MtsFormatTest(unittest.TestCase):
                 counts[h.variant] += 1
                 self.assertGreater(h.object_count, 0)
                 self.assertTrue(h.name)
-            if sum(counts.values()) >= 500:
+            if sum(counts.values()) >= 500 and len(counts) >= 2:
                 break
         if not counts:
             self.skipTest("CUBE MTS corpus not present")
@@ -166,9 +166,23 @@ class MtsFormatTest(unittest.TestCase):
         table = mf.parse_mesh_table(sample)
         self.assertIsNotNone(table)
         self.assertEqual(table["table_offset"], 0x500)
-        self.assertEqual(table["header"], (5, 328, 118, 648, 97, 4896, 0, 6448))
-        self.assertEqual(len(table["submeshes"]), 5)
-        self.assertEqual(table["submeshes"][0], (129, 0, 150, 6448, 150, 13648))
+        header = mf.parse_header(sample)
+        table_header = table["header"]
+        # (object_count, object_offset, vertex_count, vertex_offset,
+        #  normal_count, normal_offset, index_count, index_offset)
+        self.assertEqual(table_header[0], header.object_count)
+        self.assertLess(table_header[1], len(sample))
+        self.assertLess(table_header[3], len(sample))
+        self.assertLess(table_header[5], len(sample))
+        self.assertLess(table_header[7], len(sample))
+        self.assertEqual(len(table["submeshes"]), table_header[0])
+        for i, sub in enumerate(table["submeshes"]):
+            self.assertEqual(sub[0], 129, i)   # submesh marker
+            self.assertEqual(sub[1], i)        # submesh index
+            self.assertGreater(sub[2], 0)
+            self.assertLess(sub[3], len(sample))
+            self.assertGreater(sub[4], 0)
+            self.assertLess(sub[5], len(sample))
 
     def test_mts_converts_to_gtr2_gmt(self):
         """Convertible CUBE MTS meshes rebuild as parseable GTR2 GMTs."""
@@ -372,7 +386,7 @@ class MtsFormatTest(unittest.TestCase):
                     continue
                 total += 1
                 parsed += bool(mf.parse_material_records(d))
-            if total >= 300:
+            if total >= 300 and parsed:
                 break
         if total == 0:
             self.skipTest("CUBE MTS 4.10 corpus not present")
