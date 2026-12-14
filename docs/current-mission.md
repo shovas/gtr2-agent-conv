@@ -100,7 +100,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 - **F1 2000/2001/2002**: MAS type-2/5/6 readers verified (118/80/63 archives); MTS partial.
   Track packages (2026-12-13): F1 2000 17/17 layouts - **14,177 MTS meshes converted,
   0 failed, 17,898 written**; F1 2001 17/17 layouts - 20 converted, 10,471 failed
-  (its `.mts` are mostly nested MAS payloads), 3,825 written; both disk-verified.
+  (its `.mts` are mostly nested MAS payloads), 3,825 written; F1CS2000 17/17 layouts -
+  14,177 converted, 0 failed, 17,898 written (identical to F1 2000, the corpora are
+  byte-identical copies); all disk-verified.
   F1 2002 track packages COMPLETE (2026-12-13): 17/17 layouts, all `EXIT=0` -
   **316 MTS meshes converted, 11,920 rejected by the geometry quality gate, 4,691 members
   written**; verified with `track_package_report.py` (written counts match disk;
