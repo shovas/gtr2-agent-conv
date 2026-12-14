@@ -883,6 +883,10 @@ area (wineserver `\Device` denial -> no `winex11` -> `null+0x36E`).
    - `test_material_records_in_4_10_corpus`: 0 records from its sample; pick a
      corpus file that actually has 4.10 material records (or skip with a reason).
    - All three now assert structure instead of stale constants (commit `c34307f`) and pass.
+3. ~~**Fidelity: submeshes + UVs**~~ [DONE 2026-12-14] - `cube_scene_to_gtr2_gmt()`
+   emitted one flattened mesh and dropped normals/UVs. It now emits one GMT mesh per
+   CUBE submesh and passes source normals/UVs through; measured on 20 F1 2002 members:
+   4 multi-mesh outputs, 20/20 UVs byte-equal (commit `2ce52b6`).
 
 ### 12.2 Tooling robustness (P1)
 
@@ -904,9 +908,9 @@ meshes (a documented structural property). No further regeneration is worthwhile
 
 ### 12.4 Shared-archive resolution (P2) - DONE 2026-12-14
 
-1. **`CDB` / `CMAPS` unresolved** [OPEN] - F1 2002 TRKs reference them but they are not
-   in that corpus; search the other F1 titles (case-insensitively) and, if identical,
-   document where they come from or add them to the search path.
+1. ~~**`CDB` / `CMAPS` unresolved**~~ [DONE 2026-12-14] - `track_to_gtr2` now searches
+   `<GameData>/Vehicles` (where every F1 title keeps `CDB.MAS`/`CMAPS.MAS`); F1 2002
+   Malaysia reports `unresolved_mas: []` (commit `1e44191`).
 
 ### 12.5 Optional measurements (P2)
 
