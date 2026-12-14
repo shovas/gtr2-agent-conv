@@ -850,7 +850,10 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   (e.g. count_c=46 -> 23 floats -> 5 + 3x6). Records share x/z while y varies (a vertical
   chain) and several constants recur (0.799, 0.602, -1.0). The header's second float is a
   small integer per descriptor (1, 2, 0, 2, 4). This is a structured sub-record, not plain
-  normals/UVs, and it still carries no bone indices or weights.
+  normals/UVs, and it still carries no bone indices or weights. The record positions also
+  lie OUTSIDE the descriptor's stream_a bounding box (e.g. desc1 record x=11.61 vs bbox
+  x in [-41.9, 2.0]), so they are not pivots of those vertices - they are in another
+  (parent/rig) space. count_c is exactly 10 + 12*N u16 units, confirming the layout.
 - **ANM skeletons vs MTS submeshes: no linkage found** (2026-12-13): the F1-era
   ANMs decode (after the layout fix) to 3ds-Max Biped bone names (`BIP01`,
   `BIP01 HEAD`, `BIP01 L CALF`, ..., 127 names across sampled files), while CUBE MTS
