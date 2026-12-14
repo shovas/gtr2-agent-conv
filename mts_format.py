@@ -501,6 +501,8 @@ def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
     bones = read_cube_bones(data, scene)
     submeshes = read_cube_vertices(data, scene, bones)
     positions = [p for sub in submeshes for p in sub["positions"]]
+    normals = [n for sub in submeshes for n in sub["normals"]]
+    uvs = [uv for sub in submeshes for uv in sub["uvs"]]
     faces = read_cube_faces(data, scene)
     if not positions or not faces:
         return None
@@ -509,7 +511,9 @@ def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
     if max(max(face) for face in faces) >= len(positions):
         return None
     try:
-        return vrl_to_gmt.build_gmt(positions, faces, template)
+        # Preserve the source normals and UVs (previously discarded).
+        return vrl_to_gmt.build_gmt(positions, faces, template,
+                                   normals=normals, uvs=uvs)
     except (ValueError, struct.error):
         return None
 

@@ -221,7 +221,8 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
 
     search_dirs = [layout, location, location.parent,
                    location.parent / "Shared", location.parent / "Common",
-                   location.parent.parent, location.parent.parent / "Shared"]
+                   location.parent.parent, location.parent.parent / "Shared",
+                   location.parent.parent / "Vehicles"]
     referenced = []
     if scn_text is not None:
         for line in scn_text.splitlines():

@@ -902,7 +902,7 @@ was rerun with the fix (17 layouts, ALL_DONE): only 20 meshes converted and 13,7
 members were rejected because its track `.mts` are mostly nested-MAS payloads, not
 meshes (a documented structural property). No further regeneration is worthwhile.
 
-### 12.4 Shared-archive resolution (P2)
+### 12.4 Shared-archive resolution (P2) - DONE 2026-12-14
 
 1. **`CDB` / `CMAPS` unresolved** [OPEN] - F1 2002 TRKs reference them but they are not
    in that corpus; search the other F1 titles (case-insensitively) and, if identical,

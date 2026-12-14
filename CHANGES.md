@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - MTS keeps source normals/UVs; CDB/CMAPS resolved from F1 Vehicles
+
+`cube_scene_to_gtr2_gmt()` now passes the decoded normals and UVs into
+`vrl_to_gmt.build_gmt()` (measured: 20/20 sampled outputs carry a UV block byte-equal to
+the source). `track_to_gtr2` also searches `<GameData>/Vehicles`, where every F1 title
+keeps `CDB.MAS`/`CMAPS.MAS`; F1 2002 Malaysia now reports `unresolved_mas: []`.
+`test_mts_format` 36/36, track-tool module tests 4/4, quick tier 254/0.
+
 ## 2026-12-14 - batch_convert writes incrementally
 
 `batch_convert` consumed all pool results before writing anything; it now iterates the
