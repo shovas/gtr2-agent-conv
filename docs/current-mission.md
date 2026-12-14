@@ -282,14 +282,14 @@ long-term; bounded investigation budgets per step).
   --family gsc` across all four roots. Full-corpus enumeration (91,962 GMTs, ~55 GB) is a
   multi-hour job and remains open. Evidence: `$HOME/tmp/opencode/gsc_full/MEASUREMENT.md`.
   Added `--family` CLI option to `batch_convert.py` with regression test.
-  Incremental `gsc_survey.py` runs advanced the cache, then a full survey completed
-  (2026-12-13): 15,873 s (4.4 h), EXIT=0, 223,668 members classified. **Its "3.1%
-  decodable" figure is STALE**: re-checking a sample of cached-False members with the
-  current decoder now decodes **100/100**, so the cache was built by older decoder
-  versions and understates decodability. The current truth is the batch runs
-  (177,599/182,709 = 97.2% of the four original roots, each written mesh UV-verified
-  against its decoded source). The stale cache was moved out of the repo
-  (`$HOME/tmp/opencode/gsc_gmt_index_STALE_20261213.json`); a fresh survey rebuilds it.
+  `gsc_survey.py` classified the whole family; both full runs (2026-12-13 and the
+  fresh rebuild 2026-12-14: 852 archives, 223,681 members, 12,979 s, EXIT=0) reported
+  ~3.1% decodable. **Root cause found 2026-12-14: `classify()` decrypted with the
+  default skip=0 while GSC members need skip=4** - a parameter artifact, not staleness.
+  Fixed; a bounded re-check with the fix gives **150/150 decodable**. The batch runs
+  remain the verified truth (177,599/182,709 = 97.2% of the four original roots, each
+  written mesh UV-verified against its decoded source). A full corrected survey
+  (~3.6 h) is optional.
   Track packages (2026-12-13, `track_to_gtr2.py`): Top Race 24/24 layouts
   (36,588 converted), TC 2000 24/24 (30,332), Superleague 6/6 (3,636), Lexus 3/3
   (1,603), Copa 6/6 (12,038 converted, 28 failed). The runner discovers layouts by

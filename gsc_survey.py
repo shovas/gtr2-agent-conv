@@ -72,7 +72,8 @@ def classify(data: bytes) -> dict:
         return {"sig": hex(sign)}
     out: dict = {"sig": isi_crypt.GAMES[sign][0]}
     try:
-        plain = isi_crypt.decrypt_bytes(data)
+        # GSC members use the ISI skip=4 scheme (see gmt_semantic.decode_gsc_member).
+        plain = isi_crypt.decrypt_bytes(data, 4)
     except Exception:
         out["decrypt"] = "fail"
         return out
