@@ -20,7 +20,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 | Whole-game driver pattern | manifest/resume, fingerprints, template keys, validation, adding a game | Extending whole-game conversion to another source game | [docs/whole-game-drivers.md](../docs/whole-game-drivers.md) |
 | External ac2gtr2 converter | AC/rF1/SCE → GTR2, GMT v2.10 shaders, `specialfx.tec` prefixes, install verifier | Material/shader adaptation, validator ideas, GPLv3 reference | [topics/ac2gtr2.md](topics/ac2gtr2.md) |
 | Vehicle physics conversion | `.hdv` → `.hdc`, shared keys, ANI bindings | Converting car configs/animations | [topics/vehicles.md](topics/vehicles.md) |
-| Runtime under Wine | VIDEOMODE crash, Xvfb, mfc100, D3DX, DXVK, dedicated server, UI automation, GTR2Config save/cancel/WM_COMMAND | Any runtime validation or game-acceptance work | [topics/runtime-wine.md](topics/runtime-wine.md) |
+| Runtime under Wine | VIDEOMODE crash, Xvfb, mfc100, D3DX, DXVK, Vulkan (working: GTX 1060 device created), dedicated server, UI automation, GTR2Config save/cancel/WM_COMMAND, null+0x36E/check_object_access, GdiSharedHandleTable, create_device_manager | Any runtime validation or game-acceptance work | [topics/runtime-wine.md](topics/runtime-wine.md), [docs/runtime-fault-debugging.md](../docs/runtime-fault-debugging.md) |
 | gog2portable runtime reference | UMU-Proton, steamrt4, DXVK, Xvfb readiness, frame capture, NVIDIA 32-bit ICD, pitfalls | Reusing proven wine/proton/dxvk/xvfb patterns from agentshare/gog2portable | [topics/gog2portable-runtime-reference.md](topics/gog2portable-runtime-reference.md) |
 | gtr2.1 runtime reference | GE-Proton11-15, umu 1.4.0, steamrt4, DXVK v3.2 d3d9.dll, Xvfb :99, timeouts, B2B world | Comparing proven GTR2 Wine/Proton runtime setup from agentshare-gtr2.1 (read-only reference repo) | [topics/gtr2.1-runtime-reference.md](topics/gtr2.1-runtime-reference.md) |
 | External Linux rig notes | `tiw-agent-linux-folder`, GE-Proton prefix builder, CCGEP args, DI8 FFB protocol, shared `specialfx.tec` | Reusing external runtime observations; checking for game RE content | [topics/external-linux-runtime-notes.md](topics/external-linux-runtime-notes.md) |
@@ -28,6 +28,9 @@ original source listed in `SOURCES.md` for authoritative detail.
 | CUBE MTS 4.20 | skinned meshes, bone data, ANM, external resources | Converting early ISI meshes | [topics/mts.md](topics/mts.md) |
 | Replay / GTTF channels | VCR frames, `small_b`, telemetry hypotheses | Replay decoding | [topics/replay.md](topics/replay.md) |
 | Negative results | rejected hypotheses, permutation tests, dead ends | Before designing any new experiment | [topics/negative-results.md](topics/negative-results.md) |
+| Resource limits | ulimit -u, nproc 500/1000, nice, ionice, --jobs caps, winedbg/conhost storm, AeDebug | Bounding any long or parallel run; debugging process explosions | [docs/resource-limits.md](../docs/resource-limits.md) |
+| Conversion maturity matrix | per-simulator levels 0-6, tracks vs cars, corpus denominators, coverage | Deciding what to work on next; reporting coverage | [docs/conversion-matrix.md](../docs/conversion-matrix.md) |
+| Track packaging | `track_to_gtr2.py`, `raceroom_track_to_gtr2.py`, `track_package_report.py`, content-dir sharing, MAS→GTR2, TRK from SCN or synthesized | Assembling whole track packages from any isiMotor title | `track_to_gtr2.py`, `raceroom_track_to_gtr2.py` |
 | Testing & tooling | tier policy, run_tests.py, validators, corpus index | Running tests, adding regressions | [topics/testing-tooling.md](topics/testing-tooling.md) |
 | Open-rFactor reference | rF1 recreation, GMT/MAS/vehgen, .hdv parsing, suspension formulas, creation refusals, telemetry plugin offsets | Format/physics/layout questions answered from rF1 evidence; converter checklist | [topics/open-rfactor.md](topics/open-rfactor.md), [../docs/open-rfactor-review.md](../docs/open-rfactor-review.md) |
 | Prior-art review: decomp/recomp/RE corpus | `decomp-recomp`, `prior-art`, `recompilation`, `MSVC`, `RTTI`, `oracle`, `static recomp`, `vtable` | Applying accumulated community expertise from `<decomp-recomp-root>` to our GTR2/isiMotor RE + conversion work | [topics/prior-art-decomp-recomp.md](topics/prior-art-decomp-recomp.md) |
@@ -46,7 +49,9 @@ original source listed in `SOURCES.md` for authoritative detail.
 ## Quick navigation by question
 
 - "Can this format be converted?" → `conversion-rf1.md`, `racegmt.md`, `hat.md`, `mts.md`
-- "Why does the client crash/not start a session?" → `runtime-wine.md`
+- "Why does the client crash/not start a session?" → `runtime-wine.md` + `docs/runtime-fault-debugging.md` (null+0x36E chain)
+- "What is left to convert / how complete is each sim?" → `docs/conversion-matrix.md`, `docs/current-mission.md` §12
+- "How do I bound a long or parallel run?" → `docs/resource-limits.md`
 - "Has this hypothesis already failed?" → `negative-results.md`
 - "What does the dashboard actually claim?" → `conversion_status.py`, `SUMMARY.md`
 - "How do I reproduce runtime validation?" → `docs/wine-runtime-guide.md`, `runtime-wine.md`
