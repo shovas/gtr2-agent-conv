@@ -2,6 +2,26 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - Prefixed CUBE MTS payloads convert; F1 2001/2002 tracks fixed
+
+CUBE MTS payloads often start with a material/name prefix, with the `CUBE_MTS`
+header hundreds or thousands of bytes in (F1 2002 `cdb.mas` wheels, F1 2001 track
+meshes). `track_to_gtr2.py` and `batch_convert.py` previously required the header
+at offset 0, so these were skipped. Detection now validates the scene via
+`parse_cube_scene`, which locates the header anywhere.
+
+- Full MTS family run: **79,054 scanned -> 79,054 written, 0 failures** (up from
+  77,338; 200/200 sampled outputs re-parse, all carry UVs, 95 multi-mesh).
+- F1 2002 track packages: 17/17 layouts, **16,180 converted / 0 failed / 23,325
+  written** (was 316 converted / 11,920 rejected).
+- F1 2001 track packages: 17/17 layouts, **13,803 converted / 3 failed / 19,172
+  written** (was 20 converted / 13,786 rejected).
+- Corrects the earlier "nested MAS archive" reading: the prefix is MTS metadata,
+  not an archive.
+
+Outputs: `$HOME/tmp/opencode/mts_full_v3/`, `f12001_tracks_v3/`, `f12002_tracks_v3/`.
+
+
 ## 2026-12-14 - Full MTS corpus re-run with the rewritten decoder
 
 `batch_convert --family mts` on the current code: 77,338 scanned, 77,338 written,

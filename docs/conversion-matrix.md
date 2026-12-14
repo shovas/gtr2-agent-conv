@@ -33,12 +33,12 @@ simulator can advance past 4 until that changes.
 | Sports Car GT | 2 - 13,292/13,293 VRL members | ? | Single invalid member classified (internally inconsistent). |
 | F1 2000 | 2 - 118/118 MAS read; 25,392 VRL members converted | 3 - 50 archive members, 0 failed | Textures extract as BMP (1,355 in a 40-archive sample). |
 | F1 Championship Season 2000 | 2 - 118 type-5 MAS read OK; VRL variant decoded (100/100) | 3 - vehicle batch | Subset of the F1 2000 format family. |
-| F1 2001 | 2 - 80/80 MAS read; `.mts` payloads are nested MAS | 3 - 29 archive members | 17 `.hdv` → `.hdc` (15 uppercase `.HDV`, case fix). |
-| F1 2002 | 2 - 63/63 MAS read; 13,100 MTS members; full MTS-family run wrote 77,338/77,338 | 3 - 115 archive members, 129 textures | |
-| F1 Challenge 99-02 | 2 - 14,834 MTS members; full MTS-family run wrote 77,338/77,338 | 3 - 42 archive members, 132 textures | |
+| F1 2001 | 3 - 80/80 MAS read; 17/17 layouts packaged, 13,803 converted / 3 failed, 19,172 written | 3 - 29 archive members | 17 `.hdv` → `.hdc` (15 uppercase `.HDV`, case fix). |
+| F1 2002 | 3 - 63/63 MAS read; 13,100 MTS members; 17/17 layouts packaged, 16,180 converted / 0 failed, 23,325 written | 3 - 115 archive members, 129 textures | |
+| F1 Challenge 99-02 | 2 - 14,834 MTS members; full MTS-family run wrote 79,054/79,054 | 3 - 42 archive members, 132 textures | |
 | NASCAR Thunder 2003 | 2 - 179/179 MAS read; MTS sample 8 written; `.hdv`→`.hdc` 70/70 | 3 - 760 archive members, 760 textures, 0 failed | |
 | NASCAR Thunder 2004 | 2 - 136/136 MAS read; MTS sample 0 written | 3 - 236 archive members, 239 textures, 0 failed | 81 `.skn` skins parse. |
-| NASCAR SimRacing | 4 - full MTS corpus converts (77,338/77,338 across the five MTS titles) | 3 - 823 archive members, 1,533 textures, 0 failed | Vertex buffer + bind-matrix bone table decoded 2026-12-13. |
+| NASCAR SimRacing | 4 - full MTS corpus converts (79,054/79,054 across the five MTS titles) | 3 - 823 archive members, 1,533 textures, 0 failed | Vertex buffer + bind-matrix bone table decoded 2026-12-13. |
 
 ## Shared blockers
 

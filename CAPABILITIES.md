@@ -426,5 +426,5 @@ records; HAT output remains structural, not in-game validated. `--jobs N` (1 def
   records (u32 -1, 16-float D3D row-vector bind matrix, 68-byte name). Exposed as
   `parse_cube_scene()`, `read_cube_bones()`, `read_cube_vertices()`,
   `read_cube_faces()` and `cube_scene_to_gtr2_gmt()`; `to_gtr2_gmt()` uses them for
-  every version. Full corpus: **77,338/77,338 members converted (100%)** across F1
+  every version (including prefixed payloads). Full corpus: **79,054/79,054 members converted (100%)** across F1
   2000/2001/2002, F1 Challenge, NASCAR SimRacing and NASCAR Thunder 2003/2004.

@@ -107,7 +107,10 @@ def convert_member(kind: str, data: bytes, template: bytes, name: str,
             reasons[reason] = reasons.get(reason, 0) + 1
 
     if kind == "mts":
-        if not data.startswith(b"CUBE_MTS"):
+        # Some archives prefix the CUBE MTS payload (F1 2002 `cdb.mas` wheels,
+        # F1 2001 track meshes), so locate the header instead of requiring it
+        # at offset 0; `parse_cube_scene` validates the submesh table.
+        if b"CUBE_MTS" not in data or mts_format.parse_cube_scene(data) is None:
             skip("not_cube_mts")
             return None
         try:
@@ -305,7 +308,7 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
                         break
             else:
                 for arc, entry in archive_members(Path(root), ext, kind):
-                    if kind == "mts" and not (entry.data or b"").startswith(b"CUBE_MTS"):
+                    if kind == "mts" and b"CUBE_MTS" not in (entry.data or b""):
                         continue
                     safe = arc.stem + "_" + Path(entry.name).stem + ".gmt"
                     # Archives with the same stem in different folders would

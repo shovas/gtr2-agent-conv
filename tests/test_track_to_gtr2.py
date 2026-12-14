@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 from corpus_paths import CORPUS_ROOT  # noqa: E402
 import track_to_gtr2  # noqa: E402
 import mas_tool  # noqa: E402
+import gmt_format  # noqa: E402
 import simbin_text_tool as stt  # noqa: E402
 
 AMS = CORPUS_ROOT / "Automobilista" / "GameData" / "Locations" / "Ibarra"
@@ -98,6 +99,23 @@ class AmsTrackPackageTest(unittest.TestCase):
             self.assertEqual(list(b.glob("*.gtr")), [])
             self.assertTrue(list(content.glob("*.gtr")))
 
+
+    def test_prefixed_cube_mts_members_convert(self):
+        """F1 2002 wheels carry ~3.3 KB before `CUBE_MTS`; detection must not need a prefix."""
+        cdb = CORPUS_ROOT / "F12002" / "Season02" / "Vehicles" / "cdb.mas"
+        if not cdb.is_file():
+            self.skipTest("F1 2002 cdb.mas not present")
+        _mt, entries = mas_tool.read_archive(cdb)
+        prefixed = [e for e in entries if e.data
+                    and Path(e.name).suffix.lower() == ".mts"
+                    and not e.data.startswith(b"CUBE_MTS")]
+        self.assertTrue(prefixed, "corpus no longer has prefixed MTS members")
+        entry = prefixed[0]
+        self.assertIsNotNone(track_to_gtr2._cube_mts_scene(entry.data))
+        converted = track_to_gtr2._convert_member_bytes(entry.name, entry.data)
+        self.assertIsNotNone(converted, entry.name)
+        gmt = gmt_format.parse_gmt(entry.name, data=converted)
+        self.assertTrue(gmt.meshes)
 
 if __name__ == "__main__":
     unittest.main()

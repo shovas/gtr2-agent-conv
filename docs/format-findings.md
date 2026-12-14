@@ -831,7 +831,9 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   (F12002 355/12,640, F1C 470/13,769, NASCAR SimRacing 22/26,541) rejected most
   members through an over-strict triangle plausibility gate; the rewritten
   decoder converts every member - full family run 77,338 scanned -> 77,338
-  written, 0 failures (400/400 re-sampled 2026-12-14).
+  written, 0 failures (400/400 re-sampled 2026-12-14); with prefixed-payload
+  detection (2026-12-14) 79,054 scanned -> 79,054 written, 0 failures
+  (`$HOME/tmp/opencode/mts_full_v3/`, 200/200 sampled re-parse with UVs).
 - **MAS archives can mix plain and ISI-encrypted GMT members** (2026-12-12):
   Lexus IS F Track Time's archives hold 1,614 plain old-layout GMTs and 98 members
   encrypted with the ISI skip=4 scheme (e.g. `pits.mas` PIT_HELMET/STARTBOX/
@@ -896,17 +898,23 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   positions is meaningless too: bone offsets are all < 1 unit (local transforms)
   while mesh centroids span about +/-10 units (median nearest-bone distance 5.3).
   So the ANM skeleton alone does not supply the missing skinning.
-- **`.mts` members are sometimes nested MAS archives, not CUBE MTS** (2026-12-12):
-  F1 2001's 11,365 `.mts` payloads all start with a u32 entry count + 8-char names
-  (`PEOPLEA`, `ROADA`, ...) and read as MAS type-2 archives with `mas_tool`;
-  F1 2002 has 12,640 true CUBE MTS 4.10 plus 460 nested-MAS payloads. A 50-payload
-  F1 2001 sample read 50/50 as nested MAS (169 inner entries: 143 extension-less,
-  25 `.bmp`). Classify by the first 16 bytes before assuming CUBE MTS. The
-  inner members are small numeric/name fragments (1.0f patterns, zeros, a
-  `VALSCONE` token across a 20-archive probe), not meshes - so unpacking nested
-  MAS does not yield additional convertible geometry. The many
-  skinned meshes with NaN/huge local coordinates require external bone data
-  and are skipped. Full-tier test: `test_mts_converts_to_gtr2_gmt`.
+- **CUBE MTS payloads are often prefixed; the header is not at offset 0**
+  (corrected 2026-12-14, supersedes the 2026-12-12 "nested MAS" reading):
+  F1 2001 and F1 2002 `.mts` members usually start with a material/name table
+  (u32 count + 8-char names such as `TYRESB`, `ROADA`, floats, texture refs)
+  and the `CUBE_MTS_4.01` header sits hundreds or thousands of bytes in.
+  Treating that prefix as a MAS type-2 archive produced plausible-looking but
+  meaningless "inner entries"; the prefix is MTS metadata, not an archive.
+  `parse_cube_scene` already locates the header anywhere and validates the
+  submesh table, so detection must use it instead of `startswith(b"CUBE_MTS")`.
+  Evidence: F1 2001 6,030/6,032 `.mts` parse and 17/17 track layouts package
+  with 3 failed members (`$HOME/tmp/opencode/f12001_tracks_v3/`); F1 2002
+  `cdb.mas` 232/232 wheels convert, and 17/17 layouts package with 0 failures
+  (`$HOME/tmp/opencode/f12002_tracks_v3/`); `batch_convert --family mts`
+  now includes prefixed members. Residual: the 2 F1 2001 members whose submesh
+  table fails validation remain unconverted. Full-tier test:
+  `test_mts_converts_to_gtr2_gmt`, plus the prefixed-member regression in
+  `tests/test_track_to_gtr2.py`.
 
 - **Material validator uses canonical `specialfx.tec` tokens**: the 29
   `Materials=` tokens in GTR2's own `specialfx.tec` were adopted as the valid

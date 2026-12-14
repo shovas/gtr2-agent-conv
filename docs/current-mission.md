@@ -51,7 +51,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Media round-trip | `media_tool.py` | WAV/TGA/BMP/DDS/PNG identify + round-trip |
 | AIW/SCN/TRK semantics | `simbin_text_tool.py` | Waypoints, SearchPath/MASFile/SkyBoxI, rF1→SimBin AIW rules |
 | GTTF/IRSR replay | `simbin_events_tool.py` | Magic/version/TRK/AIW, 63-byte frame grid, steering channel |
-| CUBE MTS 4.10/4.20 | `mts_format.py` | Vertex buffer (stride 48/64, positions at +0), skinned weights + bone indices, bind-matrix bone table; **full corpus 77,338/77,338 converted (100%)**; per-submesh meshes (97/200 sampled outputs carry >1 mesh) and source normals/UVs (200/200 sampled outputs have a UV block) are preserved; current-code full rerun 77,338/77,338 |
+| CUBE MTS 4.10/4.20 | `mts_format.py` | Vertex buffer (stride 48/64, positions at +0), skinned weights + bone indices, bind-matrix bone table; **full corpus 79,054/79,054 converted (100%)** (includes prefixed `CUBE_MTS` payloads); per-submesh meshes (95/200 sampled outputs carry >1 mesh) and source normals/UVs (200/200 sampled outputs have a UV block) are preserved; current-code full rerun 79,054/79,054 |
 | Text config parsing | `simbin_text_tool.py` | `.veh/.svm/.gdb/.car/.aiw/.cam/.hdv/.eng/.tyr/.hdc/.dmg/.rcd/.scn/.plr/...` |
 | Batch mesh conversion | `batch_convert.py` | SCGT/GTR1/GSC/RaceGMT/CUBE MTS families; verified outputs only |
 | Vehicle conversion | `race07_vehicle_to_gtr2.py` (shared facade `vehicle_to_gtr2.py`) | Race07 33/33 cars; RF1 12/12 vehicle dirs; HDC key fix; cross-family check (Race07 33/33, RF1 12/12, BMW M3 Challenge, Volvo The Game — 0 failed meshes) |
@@ -97,21 +97,24 @@ corpus, and all remaining limitations explicitly justified with evidence.
 - **Superleague F2009**: 6 locations, 19 `.veh` (27 keys), 18 `.rcd` (talent, 15 values),
   3 `.cam`, 6 `.scn` — all parse successfully.
 - **TC 2000**: 34 `.mas`, 36 `.veh`, 35 `.rcd` with distinct 12-key talent family; parser implemented.
-- **F1 2000/2001/2002**: MAS type-2/5/6 readers verified (118/80/63 archives); MTS partial.
-  Track packages (2026-12-13): F1 2000 17/17 layouts - **14,177 MTS meshes converted,
-  0 failed, 17,898 written**; F1 2001 17/17 layouts - 20 converted, 10,471 failed
-  (its `.mts` are mostly nested MAS payloads), 3,825 written; F1CS2000 17/17 layouts -
-  14,177 converted, 0 failed, 17,898 written (identical to F1 2000, the corpora are
-  byte-identical copies); all disk-verified.
-  Full MTS corpus (shared `mts_format`): 77,338/77,338 members converted, EXIT=0
-  (2026-12-13). F1 2002 track packages COMPLETE (2026-12-13): 17/17 layouts, all `EXIT=0` -
-  **316 MTS meshes converted, 11,920 rejected by the geometry quality gate, 4,691 members
-  written**; verified with `track_package_report.py` (written counts match disk;
-  `$HOME/tmp/opencode/f12002_tracks/`). The track tool now routes `.mts` members through
-  the MTS decoder. Shared archives `CDB`/`CMAPS` remain unresolved.
-  Task #12 (2026-12-11): 261/261 archives read OK; F12001 `.mts` = nested MAS type-2.
-  The old "745 with triangles / 355 written" figure came from the pre-rewrite decoder;
-  after the 2026-12-13 MTS rewrite the full family run wrote all 77,338 members.
+- **F1 2000/2001/2002**: MAS type-2/5/6 readers verified (118/80/63 archives); MTS
+  fully decoded (the 2026-12-12 "nested MAS" reading of prefixed `.mts` was wrong:
+  the prefix is MTS material/name metadata, the CUBE header sits inside).
+  Track packages (2026-12-14, current decoder): F1 2000 17/17 layouts - **14,177 MTS
+  meshes converted, 0 failed, 17,898 written**; F1 2001 17/17 layouts -
+  **13,803 converted, 3 failed members, 19,172 written** (was 20 converted /
+  10,471 failed under the `startswith` check); F1 2002 17/17 layouts -
+  **16,180 converted, 0 failed, 23,325 written** (was 316 converted / 11,920
+  rejected); F1CS2000 17/17 layouts - 14,177 converted, 0 failed, 17,898 written
+  (identical to F1 2000, the corpora are byte-identical copies); all disk-verified
+  (`$HOME/tmp/opencode/f12002_tracks_v3/`, `f12001_tracks_v3/`).
+  Full MTS corpus (shared `mts_format`): 79,054/79,054 members converted, EXIT=0
+  (2026-12-14; +1,716 prefixed `CUBE_MTS` members vs the 77,338 of 2026-12-13).
+  The track tool routes `.mts` members through the MTS decoder and no longer
+  requires the header at offset 0. Shared archives `CDB`/`CMAPS` remain unresolved.
+  Task #12 (2026-12-11): 261/261 archives read OK. The old "745 with triangles /
+  355 written" figure came from the pre-rewrite decoder; after the 2026-12-13 MTS
+  rewrite the full family run wrote all 77,338 members (79,054 from 2026-12-14).
   F1CS2000 (2026-12-12): 118 type-5 MAS all read OK, same profile as F12000 (25,392
   `.vrl` + 5,517 `.bmp`); 100/100 sampled VRLs decode with the f1_2000 variant. Both
   F12000 and F1CS2000 are now `vrl` family roots in `batch_convert.py` (regression test).
@@ -553,15 +556,16 @@ long-term; bounded investigation budgets per step).
 - **Status**: MAS readers verified (type 2/5/6; 261 archives); textures decoded (315 + 5,243).
   Task #12 full-coverage measurement (2026-12-11): **261/261 MAS archives read OK, 0 failures**
   (F12000 118: 25,392 .vrl + 5,517 .bmp; F12001 80: 11,365 .mts; F12002 63: 13,100 .mts).
-    Structural finding: F12001's `.mts` payloads are **nested MAS type-2 archives**, not CUBE
-  MTS (F12002: 13,100 `.mts`: 12,640 true CUBE MTS 4.10 + 460 nested MAS); a 50-payload
-  F12001 sample read 50/50 as nested MAS with 169 inner entries (143 extension-less,
-  25 `.bmp`). The pre-rewrite "745 with triangles / 355 written" figure is superseded:
+  Structural finding (corrected 2026-12-14): F12001's `.mts` payloads are CUBE MTS
+  **behind a material/name prefix** (all 6,032 start with a prefix; 6,030 validate),
+  not nested MAS - the 2026-12-12 reading mistook the prefix for a type-2 archive.
+  F12002 has 13,100 `.mts` (12,640 plain + 460 prefixed/nested-container members).
+  The pre-rewrite "745 with triangles / 355 written" figure is superseded:
   the decoder now recovers geometry for every member (400/400 re-sampled 2026-12-14),
-  and the 2026-12-13 full family run wrote **77,338/77,338** members with 0 failures
-  (`$HOME/tmp/opencode/mts_full/report.txt`; per-title `.mts` counts: F1 2002 13,100,
-  F1C 14,834, NASCAR SimRacing 26,473, NT2003 10,397, NT2004 14,250 — the batch scans
-  77,338 after nested/duplicate-member handling). Evidence for the original measurement:
+  and the 2026-12-14 full family run wrote **79,054/79,054** members with 0 failures
+  (`$HOME/tmp/opencode/mts_full_v3/`; 2026-12-13 run: 77,338, `mts_full/report.txt`;
+  per-title `.mts` counts: F1 2002 13,100, F1C 14,834, NASCAR SimRacing 26,473,
+  NT2003 10,397, NT2004 14,250). Evidence for the original measurement:
   `$HOME/tmp/opencode/f1_coverage/MEASUREMENT.md`.
 - **Next steps**:
   1. ~~Full corpus coverage measurement on all 261 MAS archives~~ **DONE 2026-12-11**.
@@ -570,7 +574,9 @@ long-term; bounded investigation budgets per step).
      `$HOME/tmp/opencode/f12002_mts_full/` and `f1c_mts_full/`) only converted members
      that passed a strict triangle plausibility check. The rewritten decoder
      (`parse_cube_scene` + strip handling) converts every member: full family run
-     **77,338 scanned -> 77,338 written, 0 failures**. Do NOT attempt 4.20 geometry
+     **77,338 scanned -> 77,338 written, 0 failures**; 2026-12-14 broadened
+     detection (prefixed payloads) -> **79,054 scanned -> 79,054 written, 0 failures**.
+     Do NOT attempt 4.20 geometry
      (hard blocker, §4).
   3. Vehicle/texture conversion where feasible. Texture extraction demonstrated 2026-12-13:
      40 F1 2000 MAS archives -> 10,773 files (1,355 BMPs) in 178 MB via
@@ -843,7 +849,7 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 9 | Whole RF1 vehicle batch manifest + physics fidelity table (WS2) | P1 | ≤30 min | Manifest + documented key map | DONE |
 | 10 | Inertia −inf trace `arr244` writer (blocker #2) | P0 | ≤8 attempts | Root cause + converter fix or exact blocker | BLOCKED (needs stable runtime) |
 | 11 | Pit-spot warning classification (blocker #5) | P2 | ≤4 attempts | Evidence-backed source identified | PARTIAL (static: runtime lookup miss at driver.cpp; discriminator blocked) |
-| 12 | F1 2000/01/02 full MAS corpus coverage (WS11) | P2 | background | Numeric report | DONE (MAS 261/261; full MTS family 77,338/77,338 written; VRL 25,392; vehicles all) |
+| 12 | F1 2000/01/02 full MAS corpus coverage (WS11) | P2 | background | Numeric report | DONE (MAS 261/261; full MTS family 79,054/79,054 written; VRL 25,392; vehicles all) |
 | 13 | Top Race 2009 decoder integration (WS7) | P2 | one session | Batch report | DONE (full run 18,190/18,311 recorded) |
 | 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | DONE (Lexus 1,712/1,712; Superleague 3,734/3,773; TC 2000 18,574/18,888) |
 | 15 | Hard blockers (f0, column 4, small_b, MTS 4.20, HAT) — consumer tracing only (§5) | P3 | ≤8 attempts each | Decoder or documented blocker | DEAD END (do not repeat) |
@@ -870,7 +876,7 @@ Work top-down.
 ### 12.0 Where we are
 
 The last major format blocker fell: **CUBE MTS geometry is decoded** and the full
-corpus converts **77,338/77,338 (100%)** across F1 2000/2001/2002, F1 Challenge,
+corpus converts **79,054/79,054 (100%)** across F1 2000/2001/2002, F1 Challenge,
 NASCAR SimRacing and NASCAR Thunder 2003/2004 (vertex buffer at `vo`, stride 48/64,
 positions at +0, skinned weights + bone indices, bind-matrix bone table). MTS-dependent
 track packages were regenerated (NASCAR SimRacing 92,022 meshes, NT2003 21,061,
@@ -910,10 +916,11 @@ area (wineserver `\Device` denial -> no `winex11` -> `null+0x36E`).
 
 Reassessed: the GSC-family titles (Top Race, TC 2000, Copa, Superleague, Lexus) hold
 ISI-encrypted GMTs, not CUBE MTS, so the MTS fix cannot improve them; their failure
-counts are the documented `no_submeshes` class. F1 2000 already had 0 failed. F1 2001
-was rerun with the fix (17 layouts, ALL_DONE): only 20 meshes converted and 13,786
-members were rejected because its track `.mts` are mostly nested-MAS payloads, not
-meshes (a documented structural property). No further regeneration is worthwhile.
+counts are the documented `no_submeshes` class. F1 2000 already had 0 failed. F1 2001's
+prefix misread as "nested MAS" was fixed 2026-12-14: rerun 17/17 layouts now gives
+13,803 converted / **3 failed members** / 19,172 written (was 20 / 13,786 / 3,825).
+F1 2002 rerun gives 16,180 converted / **0 failed** / 23,325 written (was 316 / 11,920).
+Only 2 F1 2001 track meshes still fail submesh-table validation.
 
 ### 12.4 Shared-archive resolution (P2) - DONE 2026-12-14
 

@@ -244,5 +244,22 @@ class BatchParallelTest(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
 
 
+    def test_prefixed_cube_mts_member_converts(self):
+        """F1 2002 cdb.mas wheels prefix the CUBE_MTS header; must still convert."""
+        cdb = CORPUS_ROOT / "F12002" / "Season02" / "Vehicles" / "cdb.mas"
+        template = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+                    / "M-FPDriver2.gmt")
+        if not (cdb.is_file() and template.is_file()):
+            self.skipTest("F1 2002 cdb.mas / GTR2 template not present")
+        _mt, entries = mas_tool.read_archive(cdb)
+        entry = next(e for e in entries
+                     if e.data and Path(e.name).suffix.lower() == ".mts"
+                     and not e.data.startswith(b"CUBE_MTS"))
+        reasons = {}
+        out = batch_convert.convert_member(
+            "mts", entry.data, template.read_bytes(), entry.name, reasons)
+        self.assertIsNotNone(out, reasons)
+        self.assertEqual(reasons, {"ok": 1})
+
 if __name__ == "__main__":
     unittest.main()

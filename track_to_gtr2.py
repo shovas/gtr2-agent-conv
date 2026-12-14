@@ -61,11 +61,28 @@ def _gtr2_template() -> bytes | None:
     return _TEMPLATE or None
 
 
+def _cube_mts_scene(data: bytes) -> dict | None:
+    """Return the MTS scene when ``data`` holds a CUBE MTS payload.
+
+    Some archives prefix the payload (F1 2002 `cdb.mas` wheels carry ~3.3 KB
+    of material/name data before `CUBE_MTS_4.01`), so a ``startswith`` check
+    misses most of them. `parse_cube_scene` locates the header anywhere and
+    validates the submesh table, which keeps the test cheap and safe.
+    """
+    if b"CUBE_MTS" not in data:
+        return None
+    import mts_format
+    try:
+        return mts_format.parse_cube_scene(data)
+    except Exception:
+        return None
+
+
 def _convert_member_bytes(name: str, data: bytes) -> bytes | None:
     """Convert one mesh member: GTR2 -> plain old -> ISI skip=4 -> MTS -> GTR1."""
     try:
-        if data.startswith(b"CUBE_MTS"):
-            # F1-era titles pack CUBE MTS meshes.
+        if _cube_mts_scene(data) is not None:
+            # F1-era titles pack CUBE MTS meshes (sometimes behind a prefix).
             template = _gtr2_template()
             if template is None:
                 return None

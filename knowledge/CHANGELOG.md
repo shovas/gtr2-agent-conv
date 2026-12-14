@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-14
+- CUBE MTS payloads with a material/name prefix now convert (detection via
+  `parse_cube_scene` instead of `startswith(b"CUBE_MTS")`) in `track_to_gtr2.py`
+  and `batch_convert.py`. This corrects the 2026-12-12 "nested MAS" misreading.
+  Full MTS family: 79,054/79,054 written; F1 2001 tracks 13,803 converted / 3
+  failed, F1 2002 tracks 16,180 converted / 0 failed.
 - `convert_car` converts car MAS archive members (mesh conversion via
   `track_to_gtr2.convert_mas`), references the produced `.gtr` files from the `.cas`,
   and reports additive `archive_members` plus per-archive `source_archives` counts.
