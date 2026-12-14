@@ -342,10 +342,13 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
     full_tasks = [group + (template,) for group in groups]
     workers = max(1, min(jobs, len(full_tasks), max(1, (os.cpu_count() or 2) // 2), 4))
     if workers == 1:
-        results = [_convert_task(task) for task in full_tasks]
+        results = iter([_convert_task(task) for task in full_tasks])
+        pool = None
     else:
-        with ProcessPoolExecutor(max_workers=workers) as pool:
-            results = list(pool.map(_convert_task, full_tasks))
+        pool = ProcessPoolExecutor(max_workers=workers)
+        # Consume the ordered iterator so completed outputs are written as they
+        # arrive: a killed run keeps its finished work.
+        results = pool.map(_convert_task, full_tasks)
 
     lost_to_collisions = 0
     written_names: set[tuple[str, str]] = set()
@@ -367,6 +370,8 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
             tmp.write_bytes(data)
             tmp.replace(destination)
             written[kind] += 1
+    if pool is not None:
+        pool.shutdown()
 
     for kind, scanned in scanned_by_kind.items():
         report[f"{kind}_scanned"] = scanned

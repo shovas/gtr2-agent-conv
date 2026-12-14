@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - batch_convert writes incrementally
+
+`batch_convert` consumed all pool results before writing anything; it now iterates the
+ordered `pool.map` results and writes each converted output as it arrives (atomic
+tmp+rename), so a killed run keeps its finished work. Batch-parallel tests 13/13; quick
+tier 254/0.
+
 ## 2026-12-14 - Fixed three pre-existing test_mts_format failures
 
 - `test_real_headers_both_variants` no longer stops sampling at 500 MTS before both

@@ -886,9 +886,9 @@ area (wineserver `\Device` denial -> no `winex11` -> `null+0x36E`).
 
 ### 12.2 Tooling robustness (P1)
 
-1. **`batch_convert` incremental writes** [OPEN] - it buffers `pool.map` results and
-   writes at the end; consume the iterator and write per result (same change already
-   made in `raceroom_to_gtr2`), so a killed run keeps completed outputs.
+1. ~~**`batch_convert` incremental writes**~~ [DONE 2026-12-14] - it consumes the ordered
+   `pool.map` iterator and writes each result as it arrives, so a killed run keeps its
+   completed outputs (the pool is shut down explicitly afterwards).
 2. **Surface vehicle `source_archives` in the dashboard** [OPEN] - `convert_car` now
    reports per-archive conversions; add a `conversion_status.py` line for it.
 
