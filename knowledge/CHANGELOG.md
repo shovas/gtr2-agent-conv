@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- Full MTS corpus recorded: 77,338/77,338 members converted (100%) across the five MTS
+  titles, EXIT=0. The 4.20/skinned geometry blocker is formally closed.
+
+## 2026-12-13
 - CUBE MTS geometry SOLVED: vertex buffer at `vo` (stride 48/64) with positions at +0,
   weights/bone indices for skinned records, and a bind-matrix bone table. 200/200 sampled
   MTS convert in every corpus; the 4.20 and skinned "hard blockers" are resolved. The

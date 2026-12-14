@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - Full MTS corpus recorded: 77,338/77,338 converted (100%)
+
+The full MTS run over F1 2000/2001/2002, F1 Challenge, NASCAR SimRacing and NASCAR
+Thunder 2003/2004 finished with `mts_scanned=77338, mts_written=77338, reason[ok]=77338,
+EXIT=0` (976 MB). Recorded in `docs/current-mission.md` (§2.1/§2.2/§12.0), the conversion
+matrix, the dashboard and `CAPABILITIES.md`.
+
 ## 2026-12-13 - batch_convert: the mts family accepts 4.20 too
 
 The `mts` family and its conversion gate no longer require the 4.10 magic; any

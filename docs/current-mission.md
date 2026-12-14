@@ -51,7 +51,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Media round-trip | `media_tool.py` | WAV/TGA/BMP/DDS/PNG identify + round-trip |
 | AIW/SCN/TRK semantics | `simbin_text_tool.py` | Waypoints, SearchPath/MASFile/SkyBoxI, rF1→SimBin AIW rules |
 | GTTF/IRSR replay | `simbin_events_tool.py` | Magic/version/TRK/AIW, 63-byte frame grid, steering channel |
-| CUBE MTS 4.10/4.20 | `mts_format.py` | Geometry table, submesh records, triangle records |
+| CUBE MTS 4.10/4.20 | `mts_format.py` | Vertex buffer (stride 48/64, positions at +0), skinned weights + bone indices, bind-matrix bone table; **full corpus 77,338/77,338 converted (100%)** |
 | Text config parsing | `simbin_text_tool.py` | `.veh/.svm/.gdb/.car/.aiw/.cam/.hdv/.eng/.tyr/.hdc/.dmg/.rcd/.scn/.plr/...` |
 | Batch mesh conversion | `batch_convert.py` | SCGT/GTR1/GSC/RaceGMT/CUBE MTS families; verified outputs only |
 | Vehicle conversion | `race07_vehicle_to_gtr2.py` (shared facade `vehicle_to_gtr2.py`) | Race07 33/33 cars; RF1 12/12 vehicle dirs; HDC key fix; cross-family check (Race07 33/33, RF1 12/12, BMW M3 Challenge, Volvo The Game — 0 failed meshes) |
@@ -103,7 +103,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
   (its `.mts` are mostly nested MAS payloads), 3,825 written; F1CS2000 17/17 layouts -
   14,177 converted, 0 failed, 17,898 written (identical to F1 2000, the corpora are
   byte-identical copies); all disk-verified.
-  F1 2002 track packages COMPLETE (2026-12-13): 17/17 layouts, all `EXIT=0` -
+  Full MTS corpus (shared `mts_format`): 77,338/77,338 members converted, EXIT=0
+  (2026-12-13). F1 2002 track packages COMPLETE (2026-12-13): 17/17 layouts, all `EXIT=0` -
   **316 MTS meshes converted, 11,920 rejected by the geometry quality gate, 4,691 members
   written**; verified with `track_package_report.py` (written counts match disk;
   `$HOME/tmp/opencode/f12002_tracks/`). The track tool now routes `.mts` members through

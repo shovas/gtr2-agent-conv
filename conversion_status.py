@@ -75,7 +75,7 @@ FAMILIES = (
      "gap": "no in-game physics validation; other physics formats unmapped"},
     {"family": "F1 2002 / F1C / NASCAR", "source": "F12002,F1C,NascarSimRacing",
      "format": "CUBE MTS 4.10 meshes", "status": "partial",
-     "coverage": "CUBE vertex-buffer decoder: 200/200 sampled MTS convert in every corpus (F1 2000/01/02, F1C, NASCAR SimRacing, NT2003/04); earlier batch runs 825 validated",
+     "coverage": "CUBE vertex-buffer decoder: full MTS corpus 77,338/77,338 converted (100%) across F1 2000/01/02, F1C, NASCAR SimRacing, NT2003/04",
      "validation": "parse + index bounds", "tool": "mts_format.to_gtr2_gmt",
      "gap": "full-corpus reruns pending; material/UV fidelity per mesh still validated by re-parse"},
     {"family": "Sports Car GT", "source": "SportsCarGtUsa", "format": "VRL meshes",

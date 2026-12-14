@@ -38,7 +38,7 @@ simulator can advance past 4 until that changes.
 | F1 Challenge 99-02 | 2 - MTS full run 470/13,769 written | 3 - 42 archive members, 132 textures | |
 | NASCAR Thunder 2003 | 2 - 179/179 MAS read; MTS sample 8 written; `.hdv`→`.hdc` 70/70 | 3 - 760 archive members, 760 textures, 0 failed | |
 | NASCAR Thunder 2004 | 2 - 136/136 MAS read; MTS sample 0 written | 3 - 236 archive members, 239 textures, 0 failed | 81 `.skn` skins parse. |
-| NASCAR SimRacing | 4 - 200/200 sampled MTS convert (CUBE vertex buffer decoder); full-corpus run pending | 3 - 823 archive members, 1,533 textures, 0 failed | CUBE MTS 4.20 geometry needs external bone data (hard blocker). |
+| NASCAR SimRacing | 4 - full MTS corpus converts (77,338/77,338 across the five MTS titles) | 3 - 823 archive members, 1,533 textures, 0 failed | Vertex buffer + bind-matrix bone table decoded 2026-12-13. |
 
 ## Shared blockers
 
