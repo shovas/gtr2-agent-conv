@@ -59,7 +59,7 @@ def _gtr2_template() -> bytes | None:
 def _convert_member_bytes(name: str, data: bytes) -> bytes | None:
     """Convert one mesh member: GTR2 -> plain old -> ISI skip=4 -> MTS -> GTR1."""
     try:
-        if data[:13] == b"CUBE_MTS_4.10":
+        if data.startswith(b"CUBE_MTS"):
             # F1-era titles pack CUBE MTS meshes.
             template = _gtr2_template()
             if template is None:
@@ -220,7 +220,8 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     report["scn_source"] = source_scn.name if source_scn is not None else "synthesized"
 
     search_dirs = [layout, location, location.parent,
-                   location.parent / "Shared", location.parent.parent]
+                   location.parent / "Shared", location.parent / "Common",
+                   location.parent.parent, location.parent.parent / "Shared"]
     referenced = []
     if scn_text is not None:
         for line in scn_text.splitlines():
@@ -235,7 +236,7 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             for directory in search_dirs:
                 if not directory.is_dir():
                     continue
-                for candidate in sorted(directory.iterdir()):
+                for candidate in sorted(directory.rglob("*")):
                     if (candidate.is_file()
                             and candidate.suffix.lower() in (".mas", ".gtr", ".gtl")
                             and candidate.stem.lower() == stem.lower()):

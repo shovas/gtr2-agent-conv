@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - track_to_gtr2: recursive archive resolution; MTS gate accepts 4.20
+
+Two gaps found while regenerating the NASCAR SimRacing packages: (1) SCN MASFile
+references were only resolved in the first level of a few directories, so archives in
+nested folders (e.g. `Phoenix/Checker500/`) or `Tracks/Common/` were never converted -
+resolution is now recursive over the layout, track, Locations, Shared, Common, GameData
+and Shared dirs; (2) the mesh gate still required the 4.10 magic, so 4.20 members fell
+through to the generic path and failed - it now accepts any `CUBE_MTS`. Result on the
+first layouts: 0 failed and hundreds-to-thousands of MTS converted per layout. Module
+tests 4/4; quick tier 254/0.
+
 ## 2026-12-13 - Full MTS corpus recorded: 77,338/77,338 converted (100%)
 
 The full MTS run over F1 2000/2001/2002, F1 Challenge, NASCAR SimRacing and NASCAR
