@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - anm_format: decode the F1-era ANM layout (correct bone names)
+
+`read_anm()` now detects two verified layouts by scoring candidate parses: the
+GTR2/SimBin `[pos, quat, time]` keys with the first header at +36, and the F1-era
+`[time, pos, quat]` keys with the header at +32 (F1 2002 files fit exactly:
+32 + bones x (40 + declared x 32) == file size, and every bone runs t=0..~9.97).
+Previously the F1 files were parsed with the wrong layout: truncated names (`ULDER`
+instead of `RSHOULDER`) and absurd times (8.6e11). Now 35/35 bones decode with real
+names. Regression test added; quick tier 254/0.
+
 ## 2026-12-13 - track_to_gtr2: archive-aware assembly; SCGT track packages complete
 
 Scene/config members (`.scn/.aiw/.gdb/.cam/.cin`) found inside MAS archives are now

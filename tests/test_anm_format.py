@@ -99,5 +99,38 @@ class AnmFormatTest(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
 
 
+class AnmF1EraLayoutTest(unittest.TestCase):
+    """F1-era ANMs use [time, pos, quat] with the first header at +32."""
+
+    def test_f1_2002_anm_names_and_times(self):
+        from corpus_paths import CORPUS_ROOT
+        import mas_tool
+        root = CORPUS_ROOT / "F12002"
+        if not root.is_dir():
+            self.skipTest("F1 2002 corpus not present")
+        data = None
+        for archive in sorted(root.rglob("*")):
+            if not (archive.is_file() and archive.suffix.lower() == ".mas"):
+                continue
+            _mtype, entries = mas_tool.read_archive(archive)
+            for entry in entries:
+                if (getattr(entry, "data", None)
+                        and entry.name.upper() == "F0PRRJZCAA.ANM"):
+                    data = entry.data
+                    break
+            if data:
+                break
+        if data is None:
+            self.skipTest("sample ANM not found")
+        anm = anm_format.read_anm(data)
+        self.assertEqual(len(anm.bones), anm.bone_count)
+        self.assertIn("RSHOULDER", [b.name for b in anm.bones])
+        self.assertNotIn("", [b.name for b in anm.bones][:8])
+        last = anm.bones[0].keys[-1].time
+        self.assertGreater(last, 0.0)
+        self.assertLess(last, anm.duration + 1.0)
+        self.assertEqual(anm_format.validate_anm(anm), [])
+
+
 if __name__ == "__main__":
     unittest.main()

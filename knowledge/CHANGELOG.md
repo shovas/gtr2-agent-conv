@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- anm_format: F1-era ANM layout decoded - header at +32, keys `[time, pos, quat]`; the
+  layout is auto-detected by scoring candidate parses. F1 2002: 35/35 bones with real
+  names, times 0..9.97 (previously truncated names and 8.6e11 times).
+
+## 2026-12-13
 - raceroom_track_to_gtr2 decrypts JCA-wrapped media with the `volvo` key (DDS payloads
   decrypt to their DDS magic); no wrapped media left in packages, regression-tested.
 

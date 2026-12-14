@@ -47,6 +47,37 @@ class AnmFile:
     bones: list[AnmBone]
 
 
+def _score_layout(data: bytes, header_off: int, time_index: int,
+                  duration: float = 0.0) -> int:
+    """Count keys that look valid for a candidate layout (higher = better)."""
+    if len(data) < 108:
+        return -1
+    bone_count = struct.unpack_from("<I", data, 28)[0]
+    declared = struct.unpack_from("<I", data, 68)[0]
+    if not (0 < declared < 100000 and 0 < bone_count < 10000):
+        return -1
+    stride = 40 + declared * 32
+    if header_off + bone_count * stride > len(data) + 64:
+        return -1
+    valid = 0
+    for bi in range(min(bone_count, 8)):
+        base = header_off + bi * stride
+        previous = -1.0
+        for i in range(declared):
+            off = base + 40 + i * 32
+            if off + 32 > len(data):
+                break
+            values = struct.unpack_from("<8f", data, off)
+            quat = values[3:7] if time_index == 7 else values[4:8]
+            norm = math.sqrt(sum(x * x for x in quat))
+            when = values[time_index]
+            bounded = duration <= 0 or when <= duration + 1.0
+            if 0.9 < norm < 1.1 and math.isfinite(when) and when >= previous and bounded:
+                valid += 1
+                previous = when
+    return valid
+
+
 def read_anm(data: bytes) -> AnmFile:
     if len(data) < 108:
         raise ValueError("ANM too small")
@@ -55,6 +86,12 @@ def read_anm(data: bytes) -> AnmFile:
     if version != 1:
         raise ValueError(f"unsupported ANM version {version}")
     bone = data[32:40].split(b"\0", 1)[0].decode("latin-1", "replace")
+    # Two verified layouts: GTR2/SimBin [pos, quat, time] with the first header at
+    # +36, and F1-era [time, pos, quat] with the header at +32 (F1 2002 files fit
+    # the latter exactly: 32 + bones * (40 + declared * 32) == file size).
+    header_off, time_index = max(((36, 7), (32, 0)),
+                                 key=lambda candidate: _score_layout(data, *candidate,
+                                                                    duration))
     declared = struct.unpack_from("<I", data, 68)[0]
     if declared == 0 or bone_count == 0:
         raise ValueError("ANM has no keyframes")
@@ -66,7 +103,7 @@ def read_anm(data: bytes) -> AnmFile:
         raise ValueError("invalid ANM stride")
     bones = []
     for bi in range(bone_count):
-        header = 36 + bi * stride
+        header = header_off + bi * stride
         key_start = header + 40
         if key_start + 32 > len(data):
             break
@@ -75,13 +112,17 @@ def read_anm(data: bytes) -> AnmFile:
         keys = []
         for i in range(count):
             f = struct.unpack_from("<8f", data, key_start + i * 32)
-            qn = math.sqrt(sum(x * x for x in f[3:7]))
-            if not (0.9 < qn < 1.1 and math.isfinite(f[7])):
+            if time_index == 7:
+                position, quat, when = f[:3], f[3:7], f[7]
+            else:
+                position, quat, when = f[1:4], f[4:8], f[0]
+            qn = math.sqrt(sum(x * x for x in quat))
+            if not (0.9 < qn < 1.1 and math.isfinite(when)):
                 raise ValueError(f"bone {bi} key {i}: quaternion norm {qn}")
             # Some files carry a trailing time=0 sentinel key; stop there.
-            if keys and f[7] <= keys[-1].time:
+            if keys and when <= keys[-1].time:
                 break
-            keys.append(AnmKey(f[:3], f[3:7], f[7]))
+            keys.append(AnmKey(position, quat, when))
         if keys:
             bones.append(AnmBone(bone_name, keys))
     if not bones:
