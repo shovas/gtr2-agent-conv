@@ -27,8 +27,8 @@ Automatically Git commit each successful, verified, logically coherent change us
 - **Before any test run read `docs/testing-protocol.md`** (tiers, sampling, budgets).
 - **Before launching long, parallel or Wine runs, check limits** (`ulimit -a`, `df -h`) - see `docs/resource-limits.md`; bound workers instead of raising limits.
 - Tests: `python3 run_tests.py --mode quick|normal|full` (default normal;
-  `--list`, `--coverage` optional). Plain: `python3 -m unittest discover -s tests -v`.
-- Pre-push: `python3 pre_push_check.py` must pass.
+  `--list`, `--coverage` optional). Plain suite: `python3 -m unittest discover -s tests -v`.
+- Pre-push: `python3 pre_push_check.py` must pass (allowlists `shovas` + noreply email).
 - Tools: `mas_tool.py`, `isi_crypt.py`, `isi_gm_crypt.py`, `gsc_exe_tool.py`,
   `jca_crypt.py`, `gmt_tool.py`/`gmt_format.py`, `gmt_layout.py`/`gmt_semantic.py`,
   `mts_format.py`, `race_gmt.py`, `phs_tool.py`, `vehicle_to_gtr2.py` (shared facade),
@@ -45,7 +45,7 @@ Automatically Git commit each successful, verified, logically coherent change us
 All `../` game installs are **read-only references**: never copy game data,
 binaries, or third-party code into this repo. Verification uses an isolated
 sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
-- Corpora live as siblings of `project/` or under `../isimotor/`;
+- Reference corpora live as siblings of `project/` or under `../isimotor/`;
   `corpus_paths.CORPUS_ROOT` resolves both. Never symlink or copy game data to
   bridge layouts. Scratch runtime sandboxes: check disk space, copy the whole
   source folder into TMPDIR/named scratch (never assemble via symlinks), keep
@@ -65,13 +65,14 @@ sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
 Maintain accurate, concise, user-oriented Markdown; document verified reality
 (implemented / experimental / partial / unsupported / planned), keep claims
 consistent across files, preserve history, append changelog entries newest-first
-with `YYYY-MM-DD HH:MM:SS ±HHMM`, omitting housekeeping. Accuracy completes a task.
+with `YYYY-MM-DD HH:MM:SS ±HHMM`; omit housekeeping from the changelog unless
+user-meaningful. Documentation accuracy completes a task.
 - `CHANGES.md`: release-note-ready user-visible changes.
 - `FEATURES.md`: brief user-facing value; no implementation detail.
 - `CAPABILITIES.md`: technical scope, limits, prerequisites.
 - `DEPENDENCIES.md`: external tools/versions/install/config, required vs optional.
 - `docs/format-findings.md`: verified format/RE findings (check first for similar
-  formats). Also `docs/open-issues-research.md` (log), `docs/reverse-engineering-playbook.md`
+  formats). Also: `docs/open-issues-research.md` (log), `docs/reverse-engineering-playbook.md`
   (techniques), `docs/negative-results-index.md` (negatives), `docs/runtime-validation.md`
   + `docs/wine-runtime-guide.md` (runtime), `docs/testing-protocol.md` (tests).
 
@@ -84,7 +85,7 @@ a nested document (a new `knowledge/topics/*.md`, or a `docs/*.md` guide that fu
 work depends on), also update `knowledge/INDEX.md` in the same change: add a topic row
 (keywords/aliases, use-for, relative link) and, if it answers a recurring question, a
 quick-navigation line. Prefer linking from an existing row over duplicating content,
-keep the index ≤16 KiB, with relative links.
+keep the index ≤16 KiB, and make links relative to the index file.
 At the start of substantive tasks consult `knowledge/INDEX.md`, identify direct
 and adjacent topics, read topic docs, then original sources for authoritative
 detail — never rely solely on summaries when originals exist. Use targeted
@@ -102,13 +103,15 @@ logic. Verify with tests, measurements and independent evidence; distinguish fac
 inferences, unknowns. Persist until verified or genuinely blocked, then report exact
 blockers. Use bounded adaptive search (bisection/bracketed optimization, ~1%
 tolerance), record bounds and best result. Prefer simple, robust, maintainable
-solutions. Before starting a workstream, establish its project-wide benefit, consider
-competing approaches and success criteria, set a bounded budget and state done-when.
+solutions. Before starting a workstream: establish its project-wide benefit (how many
+simulators, how much unsupported content becomes convertible), consider competing
+approaches and success criteria, set a bounded budget (quick → normal → full), and
+document scope, blockers and done-when criteria.
 
 ## Testing
-`python3 run_tests.py --mode quick|normal|full` (default normal; independently
-runnable, nested without duplicate execution). Tiers/budgets/counts:
-`docs/testing-protocol.md`.
+Recurring automation supports `--mode quick|normal|full` (default normal),
+independently runnable and nested without duplicate execution:
+- Tiers, budgets and current counts: `docs/testing-protocol.md`.
 - Full unrestricted: linear exhaustive sweep/stress; **explicit prompt required**,
   never hooks/commits/pre-push/fallback/generic test requests.
 Budgets include setup. Risk-based selection: run **quick first, always** for
@@ -121,13 +124,19 @@ distinguish passing from untested. Test design rules (sampling, invariants,
 regressions, caching, concurrency bounds) are in `docs/testing-protocol.md`; on
 budget limits report uncertainty instead of escalating.
 
-## Full Simulator Inventory, Status and Matrix
+## Full Simulator Inventory
 Project scope: convert content from **every isiMotor-lineage racing simulator**
-into functional GTR2 content; declared list `knowledge/topics/simulator-inventory.md`,
-live status `docs/current-mission.md` (§2/§3) + `docs/conversion-matrix.md`, 2026-12-12
-snapshot `knowledge/topics/workstream-status.md` (indexed).
-Per-sim task lists: `docs/full-conversion-plan.md`; corpus inventory: `knowledge/SOURCES.md`.
-The matrix covers every conversion dimension across all known simulators:
+into functional GTR2 content. The full declared list lives in
+`knowledge/topics/simulator-inventory.md` (indexed); reconcile it against the
+corpora under `../isimotor/` and report coverage in `docs/conversion-matrix.md`.
+
+## Workstream Status
+Live status is `docs/current-mission.md` (§2 verified state, §3 workstreams)
+and `docs/conversion-matrix.md`. The 2026-12-12 snapshot that used to live here
+is preserved verbatim in `knowledge/topics/workstream-status.md` (indexed).
+
+## Simulator Conversion Matrix
+See `docs/full-conversion-plan.md` for the per-sim conversion task lists, and `knowledge/SOURCES.md` for the complete corpus inventory. The matrix covers every conversion dimension across all known simulators:
 
 0. Uninvestigated.
 1. Inventoried and understood.

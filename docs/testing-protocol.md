@@ -216,4 +216,4 @@ Optimize for verified progress, regression prevention, reproducibility, and conf
 
 ## Test design rules
 
-Classify new tests by cost and importance; periodically rebalance. Use fixed seeds, stratified or rotating samples, boundaries, metamorphic and differential checks, round-trips and property invariants; add permanent regressions for sampled failures. Cache unchanged fixtures and intermediates, bound concurrency by CPU/RAM/IO, and avoid redundant runs.
+Classify new tests by cost and importance; periodically rebalance. Use fixed seeds, stratified or rotating samples, boundaries, metamorphic and differential checks, round-trips and property invariants; add permanent regressions for sampled failures. Cache unchanged fixtures and intermediates, batch initialization, bound concurrency by CPU/RAM/IO, and avoid redundant runs.
