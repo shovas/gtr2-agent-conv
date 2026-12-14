@@ -13,8 +13,9 @@ reconsider conditions, dead ends (do NOT repeat; see `docs/negative-results-inde
 problems to fix, the idea backlog, operating rules, the acceleration sequence, the
 **ordered task queue (§10, work top-down)** and the **detailed next-steps plan (§12,
 re-read it before choosing what to do next)** — the execution plan for every
-remaining task, starting with correctness/data-integrity work, then the blocked runtime
-critical path, offline completion and tooling/docs, with objective, commands, done-when,
+remaining task (updated 2026-12-14: first validate the MTS rewrite, then tooling
+robustness, stale package regeneration and shared-archive resolution, with the runtime
+critical path blocked on a capable environment), with objective, commands, done-when,
 budget and evidence locations. Runtime experiments
 must use the UMU-Proton+DXVK path in `docs/gtr2-runtime-setup.md` (guarded per
 `docs/resource-limits.md`: process cap, nice/ionice, no-op debugger), NOT plain Wine.
