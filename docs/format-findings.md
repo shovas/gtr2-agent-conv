@@ -845,6 +845,12 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   bytes/keys) or a second array per bone (44-byte header + 2x304 32-byte keys +
   36-byte trailer = the observed 19,536 two-bone span). Next step: scan every
   name-like token position in the file and fit the record-size sequence.
+- **MTS descriptor stream_c structure** (2026-12-13): stream_c spans exactly
+  `count_c x 2` bytes and decodes as a **5-float header followed by N 6-float records**
+  (e.g. count_c=46 -> 23 floats -> 5 + 3x6). Records share x/z while y varies (a vertical
+  chain) and several constants recur (0.799, 0.602, -1.0). The header's second float is a
+  small integer per descriptor (1, 2, 0, 2, 4). This is a structured sub-record, not plain
+  normals/UVs, and it still carries no bone indices or weights.
 - **ANM skeletons vs MTS submeshes: no linkage found** (2026-12-13): the F1-era
   ANMs decode (after the layout fix) to 3ds-Max Biped bone names (`BIP01`,
   `BIP01 HEAD`, `BIP01 L CALF`, ..., 127 names across sampled files), while CUBE MTS
