@@ -826,11 +826,12 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   triples remain stable across same-name files, so the earlier rig-signature
   observations are not invalidated. Full-tier test:
   `test_material_records_are_triangle_indices`.
-  `mts_format.to_gtr2_gmt()` feeds the decoded triangles and the first
-  submesh's rig-indexed positions into `vrl_to_gmt.build_gmt()`; **389 files**
-  have plausible positions and rebuild as parseable GTR2 GMTs (full runs
-  2026-12-12: F12002 355/12,640, F1C 470/13,769, NASCAR SimRacing 22/26,541,
-  all re-parsed with 0 material problems).
+  `mts_format.to_gtr2_gmt()` builds one GTR2 mesh per submesh from the decoded
+  positions/normals/UVs. **Superseded 2026-12-13/14:** the 2026-12-12 runs
+  (F12002 355/12,640, F1C 470/13,769, NASCAR SimRacing 22/26,541) rejected most
+  members through an over-strict triangle plausibility gate; the rewritten
+  decoder converts every member - full family run 77,338 scanned -> 77,338
+  written, 0 failures (400/400 re-sampled 2026-12-14).
 - **MAS archives can mix plain and ISI-encrypted GMT members** (2026-12-12):
   Lexus IS F Track Time's archives hold 1,614 plain old-layout GMTs and 98 members
   encrypted with the ISI skip=4 scheme (e.g. `pits.mas` PIT_HELMET/STARTBOX/

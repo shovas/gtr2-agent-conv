@@ -109,8 +109,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
   written**; verified with `track_package_report.py` (written counts match disk;
   `$HOME/tmp/opencode/f12002_tracks/`). The track tool now routes `.mts` members through
   the MTS decoder. Shared archives `CDB`/`CMAPS` remain unresolved.
-  Task #12 (2026-12-11): 261/261 archives read OK; F12001 `.mts` = nested MAS type-2;
-  F12002 MTS 12,632 geometry-decoded, 745 with triangles, 355 GTR2 GMTs written.
+  Task #12 (2026-12-11): 261/261 archives read OK; F12001 `.mts` = nested MAS type-2.
+  The old "745 with triangles / 355 written" figure came from the pre-rewrite decoder;
+  after the 2026-12-13 MTS rewrite the full family run wrote all 77,338 members.
   F1CS2000 (2026-12-12): 118 type-5 MAS all read OK, same profile as F12000 (25,392
   `.vrl` + 5,517 `.bmp`); 100/100 sampled VRLs decode with the f1_2000 variant. Both
   F12000 and F1CS2000 are now `vrl` family roots in `batch_convert.py` (regression test).
@@ -547,23 +548,24 @@ long-term; bounded investigation budgets per step).
 - **Status**: MAS readers verified (type 2/5/6; 261 archives); textures decoded (315 + 5,243).
   Task #12 full-coverage measurement (2026-12-11): **261/261 MAS archives read OK, 0 failures**
   (F12000 118: 25,392 .vrl + 5,517 .bmp; F12001 80: 11,365 .mts; F12002 63: 13,100 .mts).
-  Structural finding: F12001's `.mts` payloads are **nested MAS type-2 archives**, not CUBE
-  MTS (F12002: 12,640 true CUBE MTS 4.10 + 460 nested MAS); a 50-payload F12001 sample read
-  50/50 as nested MAS with 169 inner entries (143 extension-less, 25 `.bmp`). F12002 MTS: mesh table 12,632,
-  geometry decoded 12,632, **triangles present 745, GTR2 GMT written 355** (supersedes the
-  earlier 389/~1,715 estimate, which spanned F12002/F1C/NascarSimRacing). Evidence:
+    Structural finding: F12001's `.mts` payloads are **nested MAS type-2 archives**, not CUBE
+  MTS (F12002: 13,100 `.mts`: 12,640 true CUBE MTS 4.10 + 460 nested MAS); a 50-payload
+  F12001 sample read 50/50 as nested MAS with 169 inner entries (143 extension-less,
+  25 `.bmp`). The pre-rewrite "745 with triangles / 355 written" figure is superseded:
+  the decoder now recovers geometry for every member (400/400 re-sampled 2026-12-14),
+  and the 2026-12-13 full family run wrote **77,338/77,338** members with 0 failures
+  (`$HOME/tmp/opencode/mts_full/report.txt`; per-title `.mts` counts: F1 2002 13,100,
+  F1C 14,834, NASCAR SimRacing 26,473, NT2003 10,397, NT2004 14,250 — the batch scans
+  77,338 after nested/duplicate-member handling). Evidence for the original measurement:
   `$HOME/tmp/opencode/f1_coverage/MEASUREMENT.md`.
 - **Next steps**:
   1. ~~Full corpus coverage measurement on all 261 MAS archives~~ **DONE 2026-12-11**.
-  2. MTS 4.10 conversion: 355/12,632 F12002 meshes convert to GTR2 GMT (745 have triangles);
-     **full F12002 MTS run DONE (2026-12-12): 12,640 scanned -> 355 written,
-     12,285 `mts_no_plausible_geometry`, EXIT=0** (outputs under
-     `$HOME/tmp/opencode/f12002_mts_full/`). F1 Challenge measured 2026-12-12: 14,834
-     `.mts` members (13,769 v4.10 + 1,065 nested-MAS), 13,766 geometry-decoded, 955 with
-     triangles, **470 converted**; full F1C MTS run DONE: 13,769 scanned -> 470 written,
-     13,299 `mts_no_plausible_geometry`, EXIT=0 (outputs in
-     `$HOME/tmp/opencode/f1c_mts_full/`); all 825 written MTS GMTs (355 F12002 +
-     470 F1C) re-parse with 0 material problems. Do NOT attempt 4.20 geometry
+  2. ~~MTS conversion~~ **DONE 2026-12-13, re-verified 2026-12-14**: the pre-rewrite runs
+     (F1 2002 355/12,640, F1C 470/13,769, both EXIT=0 under
+     `$HOME/tmp/opencode/f12002_mts_full/` and `f1c_mts_full/`) only converted members
+     that passed a strict triangle plausibility check. The rewritten decoder
+     (`parse_cube_scene` + strip handling) converts every member: full family run
+     **77,338 scanned -> 77,338 written, 0 failures**. Do NOT attempt 4.20 geometry
      (hard blocker, §4).
   3. Vehicle/texture conversion where feasible. Texture extraction demonstrated 2026-12-13:
      40 F1 2000 MAS archives -> 10,773 files (1,355 BMPs) in 178 MB via
@@ -836,7 +838,7 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 9 | Whole RF1 vehicle batch manifest + physics fidelity table (WS2) | P1 | ≤30 min | Manifest + documented key map | DONE |
 | 10 | Inertia −inf trace `arr244` writer (blocker #2) | P0 | ≤8 attempts | Root cause + converter fix or exact blocker | BLOCKED (needs stable runtime) |
 | 11 | Pit-spot warning classification (blocker #5) | P2 | ≤4 attempts | Evidence-backed source identified | PARTIAL (static: runtime lookup miss at driver.cpp; discriminator blocked) |
-| 12 | F1 2000/01/02 full MAS corpus coverage (WS11) | P2 | background | Numeric report | DONE (MAS 261/261; MTS F12002 355, F1C 470; VRL 25,392; vehicles all) |
+| 12 | F1 2000/01/02 full MAS corpus coverage (WS11) | P2 | background | Numeric report | DONE (MAS 261/261; full MTS family 77,338/77,338 written; VRL 25,392; vehicles all) |
 | 13 | Top Race 2009 decoder integration (WS7) | P2 | one session | Batch report | DONE (full run 18,190/18,311 recorded) |
 | 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | DONE (Lexus 1,712/1,712; Superleague 3,734/3,773; TC 2000 18,574/18,888) |
 | 15 | Hard blockers (f0, column 4, small_b, MTS 4.20, HAT) — consumer tracing only (§5) | P3 | ≤8 attempts each | Decoder or documented blocker | DEAD END (do not repeat) |
