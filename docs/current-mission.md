@@ -129,7 +129,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
   degenerate (all zeros, formerly the "placeholder" failures such as Monza fences and
   the Viper brake lights) now fall back to their rF1-style object mesh; only 3
   `GMOTOR_GMT_1.00` files (Barcelona `HOUSERED`/`TOWERCONTROL`, Spa `TRACK`) carry no
-  decodable table at all. Bounded 500-member conversion sample: 500/500 written.
+  decodable table at all. Full-corpus batch rerun: 36,128 scanned -> 36,125 written,
+  0 failures.
   Vehicle-side (2026-12-12): `convert_car()` on `GameData/Teams` (1,837 files,
   232 `.car`/`.veh`) -> 232 car stubs, 960 archive members, 960 textures, 0 failed.
 

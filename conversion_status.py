@@ -41,7 +41,7 @@ FAMILIES = (
      "tool": "media_tool.py hat-transfer-heights",
      "gap": "in-game acceptance; 1/2 layouts lack a stock HAT reference"},
     {"family": "GTR 2004", "source": "GTR1Vanilla", "format": "third-magic GMT meshes",
-     "status": "partial", "coverage": "36,125/36,128 archive GMTs decode (500/500 sampled convert)",
+     "status": "partial", "coverage": "full corpus: 36,128 scanned -> 36,125 written, 0 failures",
      "validation": "parse + material tail", "tool": "gtr1_to_gmt.py / batch_convert.py",
      "gap": "3 `GMOTOR_GMT_1.00` files undecodable; in-game acceptance"},
     {"family": "Race 07 DLC", "source": "Race07Complete", "format": "RaceGMT meshes",

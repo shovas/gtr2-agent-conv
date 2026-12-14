@@ -8,9 +8,9 @@ Some GTR1 meshes carry a placeholder descriptor whose index list is degenerate
 (`0, 0, 0`) while their real geometry lives in the rF1-style object mesh; the
 converter treated those as failures. `geometry_from_gtr1()` now falls back to the
 object mesh whenever the descriptor path yields no valid triangle, taking decodable
-archive member coverage from 34,816 to 36,125 of 36,128 (full corpus; a 500-member
-conversion sample wrote 500/500). The remaining 3 files use the `GMOTOR_GMT_1.00`
-container with no mesh table.
+archive member coverage from 34,816 to 36,125 of 36,128. A full-corpus batch rerun
+scanned 36,128 members and wrote 36,125 with 0 failures; the remaining 3 files use the
+`GMOTOR_GMT_1.00` container with no mesh table.
 
 
 ## 2026-12-14 - MTS conversion preserves submeshes

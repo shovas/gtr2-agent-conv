@@ -14,7 +14,7 @@ simulator can advance past 4 until that changes.
 | Simulator | Tracks | Cars | Evidence notes |
 |---|---|---|---|
 | GTR2 (target) | reference | reference | Stock content is the conversion target. |
-| GTR (2004) GTR1Vanilla | 2 - 36,125/36,128 archive GMTs decode (500/500 sampled convert); 430 `.gtr` archives | 3 - 232 car stubs, 960 archive members, 0 failed | Track-package driver not yet run for GTR1. |
+| GTR (2004) GTR1Vanilla | 2 - full corpus 36,128 scanned -> 36,125 written; 430 `.gtr` archives | 3 - 232 car stubs, 960 archive members, 0 failed | Track-package driver not yet run for GTR1. |
 | GT Legends GTLSteam | 4 - 11/11 locations whole-game, 0 invalid; material parity 384/397 existing in stock GTR2 | 3 - 96 car stubs, 201 archive members, 0 failed | GTL track historically loaded and lapped in client (Level 5 evidence, 2026-12-06). |
 | Race 07 Race07Complete | 4 - 67/67 tracks converted, 0 validation failures; 107 distinct/150 instance unresolved refs (full corpus) | 4 - 33/33 cars converted, 0 validation failures | Cars accepted by client with a binary patch (Level 5 partial); tracks reach session entry, on-track blocked by runtime. |
 | rFactor 1 RF1Vanilla | 4 - 16/16 locations, 0 invalid/errors | 4 - 12/12 top-level vehicle dirs, 0 failed; manifest + key map | Audio: `.sfx`→`.aud` mapping wired (`.aud` emitted). |
