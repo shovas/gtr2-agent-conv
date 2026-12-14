@@ -137,7 +137,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 250 (0 failures, 3 skipped) | 27–132 s (load-dependent; ≤60 s guideline stale) | First for any scoped change |
-| Normal | 458 (0 failures, 5 skipped) | 564 s (2026-12-13 run, 52 modules) | Shared/risky code |
+| Normal | 459 (0 failures, 5 skipped) | 718 s (2026-12-14 run, 52 modules, after the MTS rewrite) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -872,7 +872,7 @@ area (wineserver `\Device` denial -> no `winex11` -> `null+0x36E`).
 
 ### 12.1 Validate the MTS rewrite (P0, do first)
 
-1. **Normal test tier** [OPEN] - the last normal run predates the MTS rewrite.
+1. ~~**Normal test tier**~~ [DONE 2026-12-14] - 459 tests, 0 failures, 5 skipped (718 s).
    - Command: `python3 run_tests.py --mode normal`; record `mode=`, `duration=`,
      `tests=`, `failures=` in §2.3.
 2. ~~**Fix the three pre-existing `test_mts_format` failures**~~ [DONE 2026-12-14]
