@@ -579,7 +579,7 @@ long-term; bounded investigation budgets per step).
 - Vehicle-side (2026-12-12): `convert_car()` on `GameData/Vehicles` (2,664 files, 181
   `.veh`) -> 823 archive members, 1,533 textures, 0 failed meshes (manifest
   `$HOME/tmp/opencode/veh_family_batch/manifest.json`).
-- Track assembly (2026-12-13, `track_to_gtr2.py`): 42 layouts, all `EXIT=0` -
+- Track assembly (2026-12-13, `track_to_gtr2.py`): 125 layouts, all `EXIT=0` -
   **0 meshes converted, 82,880 MTS rejects** (the 4.20 skinned-geometry hard blocker),
   23,543 members written (textures/configs/TRKs); disk-verified
   (`$HOME/tmp/opencode/nascar_sr_tracks/`). A package with 0 geometry is assembled
