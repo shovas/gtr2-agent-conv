@@ -852,106 +852,100 @@ No single simulator needs to reach perfection before progressing on others.
 
 ---
 
-## 12. Next steps plan (detailed execution plan) — updated 2026-12-13 (MTS solved)
+## 12. Next steps plan (detailed execution plan) — updated 2026-12-14
 
-Status key: **DONE**, **PARTIAL**, **OPEN**, **BLOCKED** (needs runtime or user input),
-**DEAD END**. This is the execution plan; §3 holds workstream status, §4 blockers, §7 the
-idea backlog. Work top-down.
+Status key: **DONE**, **PARTIAL**, **OPEN**, **BLOCKED** (needs runtime or user input).
+This is the execution plan; §3 holds workstream status, §4 blockers, §7 the idea backlog.
+Work top-down.
 
 ### 12.0 Where we are
 
-The last major format blocker fell: **CUBE MTS geometry is decoded** (vertex buffer at
-`vo`, stride 48/64, positions at +0, skinned weights/bone indices, bind-matrix bone
-table). The full MTS corpus run converted **77,338/77,338 members (100%)** across F1
-2000/2001/2002, F1 Challenge, NASCAR SimRacing, NASCAR Thunder 2003 and 2004, and all
-track-package titles are complete (SCE 70/70, Top Race 24/24, TC 2000 24/24, GSC 13/13,
-Superleague 6/6, Lexus 3/3, Copa 6/6, Automobilista 122 layouts, RaceRoom family 9
-layouts, Volvo 2, GTR 2004 18 layouts, F1 titles 17 each, NASCAR Thunder 2003 60,
-NASCAR SimRacing 125, SCGT 61 archives). The runtime critical path remains the only
-blocked area (wineserver `\Device` denial -> no `winex11` -> `null+0x36E`). The repo is
-pushed and the working tree is clean.
+The last major format blocker fell: **CUBE MTS geometry is decoded** and the full
+corpus converts **77,338/77,338 (100%)** across F1 2000/2001/2002, F1 Challenge,
+NASCAR SimRacing and NASCAR Thunder 2003/2004 (vertex buffer at `vo`, stride 48/64,
+positions at +0, skinned weights + bone indices, bind-matrix bone table). MTS-dependent
+track packages were regenerated (NASCAR SimRacing 92,022 meshes, NT2003 21,061,
+NT2004 12,011) and car-archive conversion added 2,737 vehicle meshes. Track packages
+exist for every title. A survey decrypt-parameter bug (`skip=0` instead of 4) was found
+and fixed. The repo is pushed and clean. The runtime critical path is the only blocked
+area (wineserver `\Device` denial -> no `winex11` -> `null+0x36E`).
 
-### 12.1 Record and validate the MTS breakthrough (P0, offline, do first)
+### 12.1 Validate the MTS rewrite (P0, do first)
 
-1. **Record the full-run manifest** [OPEN]
-   - `mts_scanned=77338`, `mts_written=77338`, `reason[ok]=77338`, `EXIT=0`
-     (`$HOME/tmp/opencode/mts_full/report.txt`, 976 MB of GMTs).
-   - Update `docs/current-mission.md`, `docs/conversion-matrix.md` (NASCAR SimRacing and
-     F1 rows), `conversion_status.py` and `CAPABILITIES.md`.
-2. ~~**Stratified validation of the outputs**~~ [DONE 2026-12-13/14] - two disjoint
-   every-100th samples (offset 0 and 50): **1,547/1,547 re-parse, 0 material-validation
-   problems**.
-3. **Keep the 4.20 hard-blocker entry closed** [DONE]
-   - `docs/negative-results-index.md` §4 already records the resolution; no further
-     entries for MTS should be added except genuinely new negatives.
+1. **Normal test tier** [OPEN] - the last normal run predates the MTS rewrite.
+   - Command: `python3 run_tests.py --mode normal`; record `mode=`, `duration=`,
+     `tests=`, `failures=` in §2.3.
+2. **Fix the three pre-existing `test_mts_format` failures** [OPEN]
+   - `test_real_headers_both_variants`: expects a 4.10 header among the first sampled
+     archives; derive the sample from the corpus instead.
+   - `test_mesh_table_resolves_submeshes`: asserts a fixed 8-tuple; compare fields
+     against the archive's own entries.
+   - `test_material_records_in_4_10_corpus`: 0 records from its sample; pick a
+     corpus file that actually has 4.10 material records (or skip with a reason).
 
-### 12.2 Regenerate MTS-dependent packages (P1, offline)
+### 12.2 Tooling robustness (P1)
 
-These packages were built while MTS conversion was broken, so they can gain real
-geometry now:
+1. **`batch_convert` incremental writes** [OPEN] - it buffers `pool.map` results and
+   writes at the end; consume the iterator and write per result (same change already
+   made in `raceroom_to_gtr2`), so a killed run keeps completed outputs.
+2. **Surface vehicle `source_archives` in the dashboard** [OPEN] - `convert_car` now
+   reports per-archive conversions; add a `conversion_status.py` line for it.
 
-1. ~~**NASCAR SimRacing track packages**~~ [DONE 2026-12-14] - regenerated: 125/125 layouts, 92,022 meshes (was 0), 0 failed, disk-verified.
-2. ~~**NASCAR Thunder 2003 track packages**~~ [DONE 2026-12-14] - regenerated: 60/60, 21,061 meshes (was 406), 0 failed, disk-verified.
-3. ~~**NASCAR Thunder 2004**~~ [DONE 2026-12-14] - 21 event packages, 12,011 meshes, 0 failed, TRKs synthesized, disk-verified.
-4. ~~**Vehicle-side archive-member conversion**~~ [DONE 2026-12-14] - `convert_car` now
-   unpacks car MAS archives, converts their mesh members through `track_to_gtr2.
-   convert_mas` (keeping relative paths to avoid stem collisions) and references each
-   produced `.gtr` from the `.cas`. Verified on NASCAR SimRacing: 15 source archives
-   converted (340 meshes, 1,163 members, 0 failed) and `archive_members` rose from 823
-   to 3,297. Vehicle-pipeline tests 20/20, quick tier 254/0. The five titles' rerun is
-   COMPLETE: **2,737 meshes converted, 0 failed, 8,574 members written, 41 source
-   archives** (F12002 458/913/5, F1C 1,396/2,367/4, NASCAR SimRacing 526/3,297/15,
-   NT2003 204/1,178/8, NT2004 153/819/9) - `manifest.json` in
-   `$HOME/tmp/opencode/veh_family_batch/`.
-5. **F1 track runs** [OPTIONAL] - they already converted some MTS; a rerun would raise
-   their counts.
+### 12.3 Regenerate stale track packages (P1)
 
-Each rerun goes to a new output directory and is recorded with
-`track_package_report.py` (written vs archive members).
+These were built with the previous decoder. Rerun each with the current code, verify
+with `track_package_report.py`, and update §2 manifests:
+1. Top Race 2009 (2 failed), TC 2000 (2), Copa (28) [OPEN]
+2. F1 2000 (0 failed) and F1 2001 (10,471 failed - nested MAS, not meshes) [OPEN]
+3. Superleague and Lexus (0 failed; MTS now converts more meshes) [OPEN]
 
-### 12.3 Runtime acceptance (P0, BLOCKED - needs a capable environment)
+### 12.4 Shared-archive resolution (P2)
 
-Established chain: `create_device_manager() = ACCESS_DENIED` -> no `winex11` ->
-`[PEB+0xF8]=0` -> gdi32 `GetStockObject` faults at `null+0x36E`. Vulkan itself works
-under UMU-Proton+DXVK (GTX 1060 device created). Ruled out: prefix corruption, X access,
-userns mismatch, `/dev/shm`, seccomp, uid mismatch, syscall-level EPERM, gdb attach,
-nsenter, wineserver-under-gdb, `winedbg --gdb` stub.
+1. **`CDB` / `CMAPS` unresolved** [OPEN] - F1 2002 TRKs reference them but they are not
+   in that corpus; search the other F1 titles (case-insensitively) and, if identical,
+   document where they come from or add them to the search path.
 
-- Needs from the user: an in-container debugger, a Vulkan-enabled host Wine, or a newer
-  Proton with a matching runtime.
-- After a page-fault-free menu: session entry + telemetry (task #2), pit-spot breakpoint
-  at `0x42a218` (task #11), inertia `arr244` trace (task #10).
+### 12.5 Optional measurements (P2)
 
-### 12.4 Remaining offline backlog (P2)
+1. **Corrected full survey** [OPTIONAL, ~3.6 h] - rerun `gsc_survey --mode full` with the
+   `skip=4` fix if a trustworthy decodability ratio is wanted.
+2. **MTS visual oracle** [BLOCKED] - comparing against the GPLv3 Blender importer would
+   need Blender, which is not installed.
 
-1. **`gsc_survey` rebuild** [OPTIONAL, ~4.4 h] - the old cache was stale and cleared.
-2. **Material-prefix policy** [DECIDED 2026-12-13] - accept the advisory notes, no rename.
-3. **Binary `.hdv` variant** (`gMb1.002f`) [OPEN, bounded] - random-like payload, no zlib,
-   no single-byte XOR key; unsupported unless new evidence appears.
-4. **Texture/audio packaging** [PARTIAL] - F1 textures demonstrated; NASCAR Miles audio
-   has no decoder (out of scope); Race07 `.aud` configs are carried.
-5. **GTL GDB extras** [DECIDED] - keep the same-name-template policy.
+### 12.6 Disk and hygiene (P2)
 
-### 12.5 Disk and hygiene (P2)
+`/home` is at ~88% (220 GB free). Staged in
+`$HOME/tmp/opencode/cleanup-20261213.deleteme/` (15 GB) awaiting review: the pre-fix
+`gsc_full` tree and `wholegame_tracks2`. Older output trees (`gsc_full2`, old track
+packages) can be staged on request; nothing is deleted without the user's confirmation.
 
-`/home` is at ~92% (149 GB free). Staged for review in
-`$HOME/tmp/opencode/cleanup-20261213.deleteme/` (15 GB: the pre-fix `gsc_full` tree and
-`wholegame_tracks2`). Further trees (`gsc_full2`, older track/NT packages) can be staged
-on request. Nothing is deleted without the user's confirmation.
+### 12.7 Runtime acceptance (P0, BLOCKED - needs a capable environment)
 
-### 12.6 Documented dead ends (do not repeat)
+Established chain: `create_device_manager() = ACCESS_DENIED` (wineserver
+`check_object_access`) -> `winex11` never loads -> `[PEB+0xF8]=0` -> 64-bit gdi32
+`GetStockObject` faults at `null+0x36E`. Vulkan itself works under UMU-Proton+DXVK
+(GTX 1060 device created). Ruled out: prefix corruption, X access, userns mismatch,
+`/dev/shm`, seccomp, uid mismatch, syscall-level EPERM, gdb attach, nsenter,
+wineserver-under-gdb, `winedbg --gdb` stub.
+
+- Needs from the user: an in-container debugger, a Vulkan-enabled host Wine, or a
+  newer Proton with a matching runtime.
+- After a page-fault-free menu: session entry + telemetry (task #2), pit-spot
+  breakpoint at `0x42a218` (task #11), inertia `arr244` trace (task #10).
+
+### 12.8 Documented dead ends (do not repeat)
 
 GMT `f0`, RaceGMT column 4, replay `small_b`, HAT lateral criteria, GSC dominant road
 shader name substitution, runtime UI paths, and the runtime hypotheses rejected on
 2026-12-12/13. **CUBE MTS 4.20/skinned geometry is no longer a dead end** - it is
 solved; do not treat it as blocked.
 
-### 12.7 Queue status
+### 12.9 Queue status
 
 | Queue item | Status |
 |---|---|
-| #1 dashboard refresh | DONE (refresh again after the MTS record) |
-| #2 FootController runtime | BLOCKED (12.3) |
+| #1 dashboard refresh | DONE |
+| #2 FootController runtime | BLOCKED (12.7) |
 | #3 Blocker-6 bounded | DONE (full count 107/150) |
 | #4 BMW track path | DONE |
 | #5 Volvo reuse | DONE |
@@ -959,9 +953,9 @@ solved; do not treat it as blocked.
 | #7 GSC full | DONE (177,599 == 177,599 on disk) |
 | #8 RaceRoom full | DONE |
 | #9 RF1 manifest + key map | DONE |
-| #10 inertia arr244 | BLOCKED (12.3) |
+| #10 inertia arr244 | BLOCKED (12.7) |
 | #11 pit-spot | PARTIAL (static classified; runtime discriminator blocked) |
-| #12 F1 corpus | DONE (MAS/VRL/MTS/vehicle) |
+| #12 F1 corpus | DONE |
 | #13 Top Race | DONE |
 | #14 Superleague/TC2000/Lexus | DONE |
 | #15 hard blockers | MTS SOLVED; others remain dead ends |
