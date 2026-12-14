@@ -57,20 +57,29 @@ def _gtr2_template() -> bytes | None:
 
 
 def _convert_member_bytes(name: str, data: bytes) -> bytes | None:
-    """Convert one GMT member: GTR2 passthrough -> plain old -> ISI skip=4 -> GTR1."""
+    """Convert one mesh member: GTR2 -> plain old -> ISI skip=4 -> MTS -> GTR1."""
     try:
+        if data[:13] == b"CUBE_MTS_4.10":
+            # F1-era titles pack CUBE MTS meshes.
+            template = _gtr2_template()
+            if template is None:
+                return None
+            import mts_format
+            converted = mts_format.to_gtr2_gmt(data, template)
+            if converted is not None:
+                gmt_format.parse_gmt(name, data=converted)
+            return converted
         if gmt_layout.is_new(data):
             converted = data
         elif gmt_layout.is_old(data):
             converted = gmt_layout.old_to_new_semantic(data)
         else:
             converted = gmt_layout.gsc_member_to_gtr2(data)
-            if converted is None:
-                template = _gtr2_template()
-                if template is not None:
-                    # GTR (2004) uses the third-magic descriptor layout.
-                    import gtr1_to_gmt
-                    converted = gtr1_to_gmt.gtr1_to_gmt(data, template)
+            template = _gtr2_template() if converted is None else None
+            if converted is None and template is not None:
+                # GTR (2004) uses the third-magic descriptor layout.
+                import gtr1_to_gmt
+                converted = gtr1_to_gmt.gtr1_to_gmt(data, template)
         if converted is not None:
             gmt_format.parse_gmt(name, data=converted)
         return converted
@@ -92,7 +101,7 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
     if jobs > 1:
         gmt_entries = [e for e in entries
                        if e.data is not None
-                       and Path(e.name).suffix.lower() == ".gmt"]
+                       and Path(e.name).suffix.lower() in (".gmt", ".mts")]
         if limit:
             gmt_entries = gmt_entries[:limit]
         import os
@@ -131,7 +140,7 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
             continue
         if limit and report["converted"] >= limit:
             break
-        if Path(entry.name).suffix.lower() == ".gmt":
+        if Path(entry.name).suffix.lower() in (".gmt", ".mts"):
             converted = _convert_member_bytes(entry.name, entry.data)
             if converted is not None:
                 entry = mas_tool.Entry(
