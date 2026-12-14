@@ -889,13 +889,9 @@ pushed and the working tree is clean.
 These packages were built while MTS conversion was broken, so they can gain real
 geometry now:
 
-1. **NASCAR SimRacing track packages** [OPEN] - 125 layouts previously converted
-   **0 meshes**; rerun `run_isi_tracks.sh` for `GameData/Tracks` and compare.
-2. **NASCAR Thunder 2003 track packages** [OPEN] - 60 layouts with 406 converted;
-   rerun and compare.
-3. **NASCAR Thunder 2004** [OPEN] - no scene members, but mesh content exists inside
-   the archives; per-track extraction with the working MTS decoder can now produce real
-   geometry instead of structure-only packages.
+1. ~~**NASCAR SimRacing track packages**~~ [DONE 2026-12-14] - regenerated: 125/125 layouts, 92,022 meshes (was 0), 0 failed, disk-verified.
+2. ~~**NASCAR Thunder 2003 track packages**~~ [DONE 2026-12-14] - regenerated: 60/60, 21,061 meshes (was 406), 0 failed, disk-verified.
+3. ~~**NASCAR Thunder 2004**~~ [DONE 2026-12-14] - 21 event packages, 12,011 meshes, 0 failed, TRKs synthesized, disk-verified.
 4. ~~**Vehicle-side archive-member conversion**~~ [DONE 2026-12-14] - `convert_car` now
    unpacks car MAS archives, converts their mesh members through `track_to_gtr2.
    convert_mas` (keeping relative paths to avoid stem collisions) and references each
