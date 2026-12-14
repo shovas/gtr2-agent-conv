@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - NASCAR Thunder 2004 tracks packaged: 12,011 meshes
+
+NT2004 has no scene files, so its event directories are packaged directly: 21 event
+packages, all EXIT=0, **12,011 MTS meshes converted, 0 failed, 15,547 members written**
+(TRKs synthesized), disk-verified.
+
 ## 2026-12-14 - NASCAR Thunder 2003 tracks regenerated: 21,061 meshes (was 406)
 
 125-layout NASCAR SimRacing and 60-layout NT2003 track sets rerun with the working MTS

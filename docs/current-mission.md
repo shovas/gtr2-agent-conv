@@ -617,8 +617,10 @@ long-term; bounded investigation budgets per step).
   2026-12-14 after the MTS decoder: 60/60 layouts, all `EXIT=0` - 21,061 MTS meshes
   converted, 0 failed, 47,745 members written**, disk-verified
   (`$HOME/tmp/opencode/nt2003b_tracks/`). NT2004 has no loose scene files and its
-  archives carry no `.scn/.aiw/.gdb/.cam/.cin` members (checked Atlanta: 0 extracted,
-  30 skinned MTS rejects, TRK synthesized), so NT2004 tracks are structure-only.
+  archives carry no `.scn/.aiw/.gdb/.cam/.cin` members, so it is packaged per event
+  directory: **21 event packages, all EXIT=0 - 12,011 MTS meshes converted, 0 failed,
+  15,547 members written** (TRKs synthesized), disk-verified
+  (`$HOME/tmp/opencode/nt2004_tracks/`).
 - **Status**: first coverage measured. NT2003: 179 MAS type-3 archives all read OK;
   10,397 `.mts`, 4,486 `.tga`, 3,437 `.bmp`, 668 `.anm` members. NT2004: 136 MAS type-3
   all OK; 14,250 `.mts`, 3,966 `.dds`, 1,199 `.tga`, 674 `.anm`, 324 `.bmp`.
