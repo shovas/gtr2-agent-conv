@@ -230,6 +230,34 @@ Before designing an experiment, check `docs/negative-results-index.md` for
 rejected hypotheses in the same area; do not rerun substantially equivalent
 tests without materially new evidence.
 
+## Explaining a trace message from a stripped binary (2026-12-13)
+
+When a runtime trace line needs an explanation and no source is available:
+
+1. **Find the string** in the executable: `data.find(b"<message text>")`.
+   Readable text survives in any binary.
+2. **Map file offset to virtual address** using the section table
+   (`objdump -h exe`): `va = section_vma + (offset - section_file_offset)`.
+3. **Find the code that references it**: scan the code section for the
+   address as a little-endian 4-byte immediate (`struct.pack("<I", va)`).
+   Each message should yield a small cluster of hits in one function.
+4. **Disassemble around the hits** (`objdump -d --start-address=...
+   --stop-address=... exe`) and read the branch structure like a flowchart
+   (compare, test bits, jump, push string, call logger).
+5. **Corroborate with neighbours**: the same block usually pushes the source
+   file name (`..\Source\vehload.cpp`) and line numbers, which tie the
+   assembly to the trace line.
+6. **Cross-check with an open-source same-family recreation** if one exists
+   (`$AGENTSHARE/isimotor/Open-rFactor` is a source recreation of rFactor,
+   same ISI engine family). It documented the RPM-torque warning directly;
+   for other messages it has no code, so the binary reading stands alone.
+7. **State only what the assembly supports**, and label inferences as such.
+   Worked example: `vehload.cpp 387/392` are debug-level direction
+   indicators - the code compares a per-axis float to zero and prints the
+   `+axis` or `-axis` message accordingly. An earlier claim that they were a
+   "sign-convention self-check" was inference, not code behaviour, and was
+   withdrawn after reading the disassembly.
+
 ## Repeatable loop
 
 1. Pick a source format and a target field the writer needs.
