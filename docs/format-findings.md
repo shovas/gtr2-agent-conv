@@ -845,6 +845,13 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   bytes/keys) or a second array per bone (44-byte header + 2x304 32-byte keys +
   36-byte trailer = the observed 19,536 two-bone span). Next step: scan every
   name-like token position in the file and fit the record-size sequence.
+- **ANM skeletons vs MTS submeshes: no linkage found** (2026-12-13): the F1-era
+  ANMs decode (after the layout fix) to 3ds-Max Biped bone names (`BIP01`,
+  `BIP01 HEAD`, `BIP01 L CALF`, ..., 127 names across sampled files), while CUBE MTS
+  submeshes are named `PEOPLEA`, `WALLA`, `ROAD`, `COLLISIONWALL`, ... - no name
+  overlap - and the MTS records carry no per-vertex bone indices or weights. The
+  per-rig u16 triples index descriptor vertices (0..442 vs 443 stream_a entries),
+  not bones. So the ANM skeleton alone does not supply the missing skinning.
 - **`.mts` members are sometimes nested MAS archives, not CUBE MTS** (2026-12-12):
   F1 2001's 11,365 `.mts` payloads all start with a u32 entry count + 8-char names
   (`PEOPLEA`, `ROADA`, ...) and read as MAS type-2 archives with `mas_tool`;
