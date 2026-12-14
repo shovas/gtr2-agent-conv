@@ -611,6 +611,10 @@ long-term; bounded investigation budgets per step).
 - **Next steps**: runtime validation where the harness is available.
 
 ### WS15 — NASCAR Thunder 2003 / 2004 (P2, new 2026-12-12)
+- Track assembly (2026-12-13): NT2003 60 layouts COMPLETE (ALL_DONE) - **406 MTS meshes
+  converted, 20,655 rejects** (skinned geometry), 14,260 members written, disk-verified
+  (`$HOME/tmp/opencode/nt2003_tracks/`). NT2004 has no loose scene files (fully packed);
+  packaging needs per-track archive extraction.
 - **Status**: first coverage measured. NT2003: 179 MAS type-3 archives all read OK;
   10,397 `.mts`, 4,486 `.tga`, 3,437 `.bmp`, 668 `.anm` members. NT2004: 136 MAS type-3
   all OK; 14,250 `.mts`, 3,966 `.dds`, 1,199 `.tga`, 674 `.anm`, 324 `.bmp`.
