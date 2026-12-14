@@ -875,13 +875,14 @@ area (wineserver `\Device` denial -> no `winex11` -> `null+0x36E`).
 1. **Normal test tier** [OPEN] - the last normal run predates the MTS rewrite.
    - Command: `python3 run_tests.py --mode normal`; record `mode=`, `duration=`,
      `tests=`, `failures=` in §2.3.
-2. **Fix the three pre-existing `test_mts_format` failures** [OPEN]
+2. ~~**Fix the three pre-existing `test_mts_format` failures**~~ [DONE 2026-12-14]
    - `test_real_headers_both_variants`: expects a 4.10 header among the first sampled
      archives; derive the sample from the corpus instead.
    - `test_mesh_table_resolves_submeshes`: asserts a fixed 8-tuple; compare fields
      against the archive's own entries.
    - `test_material_records_in_4_10_corpus`: 0 records from its sample; pick a
      corpus file that actually has 4.10 material records (or skip with a reason).
+   - All three now assert structure instead of stale constants (commit `c34307f`) and pass.
 
 ### 12.2 Tooling robustness (P1)
 
