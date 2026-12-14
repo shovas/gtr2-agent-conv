@@ -301,10 +301,10 @@ long-term; bounded investigation budgets per step).
   archive ONCE (resumable by existence) instead of duplicating it per layout - verified
   on InterlagosHistoric: Interlagos76 filled 115 MB (5 archives, 228 GMTs at limit 100)
   and InterlagosOuter reused all 5 archives, writing only its 5 config files.
-  GTR 2004 track packaging works too (2026-12-13): `track_to_gtr2.py` now falls back to
-  the GTR1 member converter and accepts `.gtr`/`.gtl` archives; a layout's own TRK is
-  preferred over SCN/synthesis. Bounded `OvalHM` run: 2 archives, 40 GMTs converted,
-  0 failed.
+  GTR 2004 track packaging COMPLETE (2026-12-13): 18/18 layouts, all `EXIT=0` -
+  **47,999 GMTs converted, 2,715 failed (5.4%), 59,702 members written**; verified with
+  `track_package_report.py` (written counts match disk for every package;
+  `$HOME/tmp/opencode/gtr1_tracks/`).
   Full Automobilista track run COMPLETE (2026-12-13): 122 layouts, all `EXIT=0` -
   **50,873 GMTs converted, 2,445 failed (4.6%), 214,587 members written** with shared
   content (6.6 GB of archives converted once). Verified with
