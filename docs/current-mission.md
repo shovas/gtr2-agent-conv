@@ -51,7 +51,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Media round-trip | `media_tool.py` | WAV/TGA/BMP/DDS/PNG identify + round-trip |
 | AIW/SCN/TRK semantics | `simbin_text_tool.py` | Waypoints, SearchPath/MASFile/SkyBoxI, rF1→SimBin AIW rules |
 | GTTF/IRSR replay | `simbin_events_tool.py` | Magic/version/TRK/AIW, 63-byte frame grid, steering channel |
-| CUBE MTS 4.10/4.20 | `mts_format.py` | Vertex buffer (stride 48/64, positions at +0), skinned weights + bone indices, bind-matrix bone table; **full corpus 77,338/77,338 converted (100%)** |
+| CUBE MTS 4.10/4.20 | `mts_format.py` | Vertex buffer (stride 48/64, positions at +0), skinned weights + bone indices, bind-matrix bone table; **full corpus 77,338/77,338 converted (100%)**; per-submesh meshes (4/20 sampled outputs carry >1 mesh) and source normals/UVs (20/20 byte-equal) are preserved |
 | Text config parsing | `simbin_text_tool.py` | `.veh/.svm/.gdb/.car/.aiw/.cam/.hdv/.eng/.tyr/.hdc/.dmg/.rcd/.scn/.plr/...` |
 | Batch mesh conversion | `batch_convert.py` | SCGT/GTR1/GSC/RaceGMT/CUBE MTS families; verified outputs only |
 | Vehicle conversion | `race07_vehicle_to_gtr2.py` (shared facade `vehicle_to_gtr2.py`) | Race07 33/33 cars; RF1 12/12 vehicle dirs; HDC key fix; cross-family check (Race07 33/33, RF1 12/12, BMW M3 Challenge, Volvo The Game — 0 failed meshes) |

@@ -809,5 +809,52 @@ class MtsFormatTest(unittest.TestCase):
             self.assertGreater(sub["index_count"], 0)
 
 
+    def test_cube_scene_converts_per_submesh_with_uvs(self):
+        """Conversion emits one GMT mesh per non-empty submesh and keeps UVs."""
+        import gmt_format
+        template_path = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams" / "M-FPDriver2.gmt"
+        if not template_path.is_file():
+            self.skipTest("GTR2 template not present")
+        template = template_path.read_bytes()
+        checked = multi = uv_ok = 0
+        for archive in sorted((CORPUS_ROOT / "F12002").rglob("*.mas")):
+            _mtype, entries = mas_tool.read_archive(archive)
+            for entry in entries:
+                if not (getattr(entry, "data", None)
+                        and Path(entry.name).suffix.lower() == ".mts"):
+                    continue
+                try:
+                    mf.parse_header(entry.data)
+                except Exception:
+                    continue
+                out = mf.to_gtr2_gmt(entry.data, template)
+                if out is None:
+                    continue
+                g = gmt_format.parse_gmt(entry.name, data=out)
+                scene = mf.parse_cube_scene(entry.data)
+                per_sub = mf.read_cube_faces_per_submesh(entry.data, scene)
+                expected = sum(1 for faces in per_sub if faces)
+                self.assertEqual(len(g.meshes), expected)
+                if len(g.meshes) > 1:
+                    multi += 1
+                subs = mf.read_cube_vertices(entry.data, scene,
+                                             mf.read_cube_bones(entry.data, scene))
+                src_uv = [tuple(uv) for sub in subs for uv in sub["uvs"]]
+                out_uv = []
+                for mesh in g.meshes:
+                    out_uv.extend(gmt_format.read_mesh_uvs(mesh) or [])
+                if out_uv == src_uv:
+                    uv_ok += 1
+                checked += 1
+                if checked >= 20:
+                    break
+            if checked >= 20:
+                break
+        if checked == 0:
+            self.skipTest("F1 2002 corpus not present")
+        self.assertGreater(multi, 0)
+        self.assertEqual(uv_ok, checked)
+
+
 if __name__ == "__main__":
     unittest.main()

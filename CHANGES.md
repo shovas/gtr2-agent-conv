@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - MTS conversion preserves submeshes
+
+`cube_scene_to_gtr2_gmt()` now emits one GMT mesh per CUBE submesh (previously all
+submeshes were flattened into a single mesh). Measured on 20 sampled F1 2002 members:
+4 outputs now carry multiple meshes, and all 20 keep UVs byte-equal to the source.
+
 ## 2026-12-14 - MTS keeps source normals/UVs; CDB/CMAPS resolved from F1 Vehicles
 
 `cube_scene_to_gtr2_gmt()` now passes the decoded normals and UVs into

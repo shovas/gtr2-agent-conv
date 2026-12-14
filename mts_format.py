@@ -472,10 +472,9 @@ def _strip_triangles(indices: list[int]) -> list[tuple[int, int, int]]:
     return triangles
 
 
-def read_cube_faces(data: bytes, scene: dict) -> list[tuple[int, int, int]]:
-    """Faces per submesh from the face table or the D3D strip index buffer."""
-    faces = []
-    vertex_base = 0
+def read_cube_faces_per_submesh(data: bytes, scene: dict) -> list[list[tuple[int, int, int]]]:
+    """Per-submesh faces (local vertex indices) from the index buffer."""
+    out = []
     for sub in scene["submeshes"]:
         count = sub["index_count"]
         indices = list(struct.unpack_from(f"<{count}H", data, sub["face_offset"]))
@@ -485,6 +484,16 @@ def read_cube_faces(data: bytes, scene: dict) -> list[tuple[int, int, int]]:
             triangles = [tuple(indices[i:i + 3]) for i in range(0, count, 3)]
         else:
             triangles = _strip_triangles(indices)
+        out.append(triangles)
+    return out
+
+
+def read_cube_faces(data: bytes, scene: dict) -> list[tuple[int, int, int]]:
+    """Faces per submesh from the face table or the D3D strip index buffer."""
+    faces = []
+    vertex_base = 0
+    for sub, triangles in zip(scene["submeshes"],
+                              read_cube_faces_per_submesh(data, scene)):
         faces.extend((a + vertex_base, b + vertex_base, c + vertex_base)
                      for a, b, c in triangles)
         vertex_base += sub["vertex_count"]
@@ -503,17 +512,44 @@ def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
     positions = [p for sub in submeshes for p in sub["positions"]]
     normals = [n for sub in submeshes for n in sub["normals"]]
     uvs = [uv for sub in submeshes for uv in sub["uvs"]]
-    faces = read_cube_faces(data, scene)
-    if not positions or not faces:
+    import gmt_format
+
+    per_sub_faces = read_cube_faces_per_submesh(data, scene)
+    if not any(per_sub_faces):
         return None
-    if not all(math.isfinite(v) and abs(v) < 1e5 for p in positions for v in p):
+    base = gmt_format.parse_gmt("template.gmt", data=template)
+    if not base.meshes:
         return None
-    if max(max(face) for face in faces) >= len(positions):
+    template_record = list(base.meshes[0].record.raw)
+    meshes = []
+    for sub, triangles in zip(submeshes, per_sub_faces):
+        if not triangles:
+            continue
+        verts, norms, tex = sub["positions"], sub["normals"], sub["uvs"]
+        if not verts or not all(math.isfinite(v) and abs(v) < 1e5 for p in verts for v in p):
+            continue
+        if max(max(face) for face in triangles) >= len(verts):
+            continue
+        record = template_record[:27]
+        record[3] = len(verts)
+        record[4] = 0
+        record[10] = len(triangles) * 3
+        record[11] = 0
+        stream = b"".join(bytes(4) + struct.pack("<2f", u, v) + bytes(20) for u, v in tex)
+        meshes.append(gmt_format.GmtMesh(
+            record=gmt_format.GmtMeshRecord(raw=record),
+            vertex_data=vrl_to_gmt._vertex_blob(verts, norms),
+            index_data=vrl_to_gmt._index_blob(triangles),
+            stream2_data=stream))
+    if not meshes:
         return None
+    assembled = gmt_format.GmtFile(
+        source_path=base.source_path, original=base.original,
+        obj_list_offset=base.obj_list_offset, flags=base.flags, magic=base.magic,
+        header_18_16c=base.header_18_16c, mesh_first=base.mesh_first,
+        meshes=meshes, tail=base.tail, materials=base.materials)
     try:
-        # Preserve the source normals and UVs (previously discarded).
-        return vrl_to_gmt.build_gmt(positions, faces, template,
-                                   normals=normals, uvs=uvs)
+        return gmt_format.relayout_gmt(assembled)
     except (ValueError, struct.error):
         return None
 
