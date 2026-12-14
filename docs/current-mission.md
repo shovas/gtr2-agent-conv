@@ -893,13 +893,14 @@ area (wineserver `\Device` denial -> no `winex11` -> `null+0x36E`).
    vehicle-side dashboard entry now reports the 41 converted car MAS archives and the
    updated mesh/texture totals.
 
-### 12.3 Regenerate stale track packages (P1)
+### 12.3 Regenerate stale track packages (P1) - RESOLVED 2026-12-14
 
-These were built with the previous decoder. Rerun each with the current code, verify
-with `track_package_report.py`, and update §2 manifests:
-1. Top Race 2009 (2 failed), TC 2000 (2), Copa (28) [OPEN]
-2. F1 2000 (0 failed) and F1 2001 (10,471 failed - nested MAS, not meshes) [OPEN]
-3. Superleague and Lexus (0 failed; MTS now converts more meshes) [OPEN]
+Reassessed: the GSC-family titles (Top Race, TC 2000, Copa, Superleague, Lexus) hold
+ISI-encrypted GMTs, not CUBE MTS, so the MTS fix cannot improve them; their failure
+counts are the documented `no_submeshes` class. F1 2000 already had 0 failed. F1 2001
+was rerun with the fix (17 layouts, ALL_DONE): only 20 meshes converted and 13,786
+members were rejected because its track `.mts` are mostly nested-MAS payloads, not
+meshes (a documented structural property). No further regeneration is worthwhile.
 
 ### 12.4 Shared-archive resolution (P2)
 
