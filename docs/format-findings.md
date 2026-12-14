@@ -835,8 +835,11 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   late (`ULDER`), and the assumed fixed per-bone stride (40-byte header + `declared`
   32-byte keys) does not hold for every bone - consistent with per-bone key counts
   rather than one global count. `anm_format.read_anm()` therefore decodes bone
-  transforms but may mis-name/mis-align later bones. Next step: locate a per-bone
-  count field (or a separate name table) in the file.
+  transforms but may mis-name/mis-align later bones. Hexdump follow-up: the stored
+  names are complete (`LTOE_END`, `RTOE_END`, `RSHOULDER`) and the parser's 12-byte
+  window begins 3-4 bytes late; each name is followed by a constant trailer
+  (`4b 00 00 14 f4 12 00 db 80 fb 77 18 44 f9 77 ff ff ff ff 24 f4 12 00`). Next step:
+  locate the exact field boundary (and any per-bone count) in the file.
 - **`.mts` members are sometimes nested MAS archives, not CUBE MTS** (2026-12-12):
   F1 2001's 11,365 `.mts` payloads all start with a u32 entry count + 8-char names
   (`PEOPLEA`, `ROADA`, ...) and read as MAS type-2 archives with `mas_tool`;
