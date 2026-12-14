@@ -1,5 +1,42 @@
 # Runtime under Wine
 
+## Working runtime method (verified: UMU-Proton + DXVK + Vulkan)
+
+This stack HAS produced a working GTR2 client (menus, cockpit, laps) and
+Vulkan device creation on this host. Do not conclude "no Vulkan" from the
+plain host wine binary - that build lacks Vulkan, but this one works.
+
+- Runtime: `UMU-Proton-11.0-2e-x86_64` via `umu-run` (umu 1.4.0, steamrt4).
+- Graphics: DXVK x86 `d3d9.dll` (and native `d3dx9_*`) copied into the game
+  directory; WineD3D overrides: `d3d9=n;d3dx9_31=n;d3dx9_41=n;d3dx9_42=n;
+  d3dx9_43=n;mfc42=n,b`.
+- Vulkan ICD: `VK_ICD_FILENAMES=$HOME/tmp/opencode/nvidia_icd.i686.json:
+  /usr/share/vulkan/icd.d/nvidia_icd.x86_64.json` plus
+  `LD_LIBRARY_PATH=$HOME/tmp/opencode/nvidia-580.196.07-extract/32`.
+- Display: Xvfb `:79` (1280x1024x24); `DISPLAY=:79`.
+- Prefix/env: `WINEPREFIX=$HOME/tmp/opencode/umu-gtr2/prefix`,
+  `GAMEID=gtr2-smoke`, `PROTONPATH=.../UMU-Proton-11.0-2e-x86_64`,
+  `UMU_RUNTIME_UPDATE=0`, the `XDG_*`/`UMU_FOLDERS_PATH` vars, and
+  `PRESSURE_VESSEL_FILESYSTEMS_RO=/sb4tbusb`.
+- Guards: `ulimit -u 400`, `nice -n 5 ionice -c 2 -n 6`; the prefix's
+  `AeDebug Debugger` is a no-op (see `docs/resource-limits.md`).
+
+Evidence that Vulkan works in this stack (`$HOME/tmp/opencode/
+gtr2_proton_dxvk32_debug/GTR2_d3d9.log`):
+
+```
+info:  Vulkan: Found vkGetInstanceProcAddr in winevulkan.dll @ 0x7906c2b0
+info:  Found device: NVIDIA GeForce GTX 1060 (NVIDIA 580.196.7)
+GTR2Config_d3d9.log: info:  Creating device:
+```
+
+What is still broken is NOT Vulkan: the wineserver denies `\Device` creation
+(`check_object_access`), so `win32u` never loads `winex11`, the GDI shared
+handle table stays null and 64-bit gdi32 faults at `null+0x36E`
+(`docs/runtime-fault-debugging.md`).
+
+Full recipe and UI details: `docs/gtr2-runtime-setup.md`.
+
 - **Client startup fixed**: `VIDEOMODE=0`. Root cause: index `0x6FCD44`, written
   from the VIDEOMODE config key, was dereferenced unchecked at `0x59D46C` in
   `TvOverlayMan::CreateOverlays`. Re-check Config.ini — dialogs can rewrite it.
