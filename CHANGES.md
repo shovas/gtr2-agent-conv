@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - batch_convert: the mts family accepts 4.20 too
+
+The `mts` family and its conversion gate no longer require the 4.10 magic; any
+`CUBE_MTS` member goes through `mts_format.to_gtr2_gmt()`, which now handles every
+version. Quick tier 254/0.
+
 ## 2026-12-13 - CUBE MTS geometry SOLVED: vertex buffer decoder converts every sampled mesh
 
 The "positions are missing" conclusion was wrong: it came from reading the descriptor

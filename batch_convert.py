@@ -107,8 +107,8 @@ def convert_member(kind: str, data: bytes, template: bytes, name: str,
             reasons[reason] = reasons.get(reason, 0) + 1
 
     if kind == "mts":
-        if data[:13] != b"CUBE_MTS_4.10":
-            skip("not_mts_410")
+        if not data.startswith(b"CUBE_MTS"):
+            skip("not_cube_mts")
             return None
         try:
             output = mts_format.to_gtr2_gmt(data, template)
@@ -305,7 +305,7 @@ def batch_convert(template: bytes, out_dir: Path, limit: int = 0,
                         break
             else:
                 for arc, entry in archive_members(Path(root), ext, kind):
-                    if kind == "mts" and not (entry.data or b"").startswith(b"CUBE_MTS_4.10"):
+                    if kind == "mts" and not (entry.data or b"").startswith(b"CUBE_MTS"):
                         continue
                     safe = arc.stem + "_" + Path(entry.name).stem + ".gmt"
                     # Archives with the same stem in different folders would
