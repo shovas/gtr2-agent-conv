@@ -590,11 +590,12 @@ long-term; bounded investigation budgets per step).
 - Vehicle-side (2026-12-12): `convert_car()` on `GameData/Vehicles` (2,664 files, 181
   `.veh`) -> 823 archive members, 1,533 textures, 0 failed meshes (manifest
   `$HOME/tmp/opencode/veh_family_batch/manifest.json`).
-- Track assembly (2026-12-13, `track_to_gtr2.py`): 125 layouts, all `EXIT=0` -
-  **0 meshes converted, 82,880 MTS rejects** (the 4.20 skinned-geometry hard blocker),
-  23,543 members written (textures/configs/TRKs); disk-verified
-  (`$HOME/tmp/opencode/nascar_sr_tracks/`). A package with 0 geometry is assembled
-  structure only, not usable content.
+- Track assembly (2026-12-13, `track_to_gtr2.py`): first run 125 layouts with 0 meshes
+  converted (before the MTS fix). **REGENERATED 2026-12-14 after the CUBE vertex-buffer
+  decoder and two resolver fixes: 125/125 layouts, all `EXIT=0` - 92,022 MTS meshes
+  converted (was 0), 0 failed, 133,635 members written**; `track_package_report.py`
+  confirms written counts match archive members on disk for every package
+  (`$HOME/tmp/opencode/nascar_sr2_tracks/`).
 - **Next steps**: 4.20 geometry is hard-blocked (needs external bone data, §4 blocker 11);
   the few 4.10 members with triangles are the only convertible slice. Audio: the
   1,506 `.hdr`/`.dat` pairs are Miles sound banks; no Miles decoder exists in the

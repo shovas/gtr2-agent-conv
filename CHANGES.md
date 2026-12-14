@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - NASCAR SimRacing tracks regenerated: 92,022 meshes (was 0)
+
+After the CUBE vertex-buffer decoder and the resolver/MTS-gate fixes, the full NASCAR
+SimRacing track set converts: 125/125 layouts, all EXIT=0, **92,022 MTS meshes converted
+(was 0), 0 failed, 133,635 members written**, every package disk-verified.
+
 ## 2026-12-13 - track_to_gtr2: recursive archive resolution; MTS gate accepts 4.20
 
 Two gaps found while regenerating the NASCAR SimRacing packages: (1) SCN MASFile
