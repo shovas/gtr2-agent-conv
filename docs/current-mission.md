@@ -847,143 +847,116 @@ No single simulator needs to reach perfection before progressing on others.
 
 ---
 
-## 12. Next steps plan (detailed execution plan) — updated 2026-12-13
+## 12. Next steps plan (detailed execution plan) — updated 2026-12-13 (MTS solved)
 
 Status key: **DONE**, **PARTIAL**, **OPEN**, **BLOCKED** (needs runtime or user input),
 **DEAD END**. This is the execution plan; §3 holds workstream status, §4 blockers, §7 the
 idea backlog. Work top-down.
 
-### 12.0 Where we are (2026-12-13)
+### 12.0 Where we are
 
-Offline conversion is broadly measured and committed. Track packages now exist for every
-title in the corpus (GSC family complete: Top Race 24/24, TC 2000 24/24, GSC 13/13,
-Superleague 6/6, Lexus 3/3, Copa 6/6, SCE 70/70; Automobilista 122 layouts with shared
-content; RaceRoom-family 8 layouts incl. full Hockenheim). The collision-safe GSC
-artifact-set re-run COMPLETED after the de-duplication fix: 182,709 scanned -> 177,599
-written and **177,599 unique files on disk** (EXIT=0). The full Race07 sweep confirmed the Blocker-6
-number at **107 distinct unresolved names / 150 instances** (67/67 tracks, 0 invalid,
-0 errors). The old survey's low decodable ratio was withdrawn (stale cache; the batch
-runs at 97.2% are the verified truth). Track packaging is now a working converter
-capability: `track_to_gtr2.py` builds GTR2-style track directories for the GSC family
-(real-SCN or synthesized TRK), with a complete Ibarra package and TC 2000 Viedma
-verified. The runtime critical path is a fully documented blocker: the wineserver
-returns `create_device_manager() = ACCESS_DENIED` via `check_object_access`, win32u
-never loads `winex11`, the GDI shared handle table stays null, and 64-bit gdi32 faults at
-`null+0x36E`; GE-Proton fails in its loader and host Wine was built without Vulkan.
-The repo is pushed.
+The last major format blocker fell: **CUBE MTS geometry is decoded** (vertex buffer at
+`vo`, stride 48/64, positions at +0, skinned weights/bone indices, bind-matrix bone
+table). The full MTS corpus run converted **77,338/77,338 members (100%)** across F1
+2000/2001/2002, F1 Challenge, NASCAR SimRacing, NASCAR Thunder 2003 and 2004, and all
+track-package titles are complete (SCE 70/70, Top Race 24/24, TC 2000 24/24, GSC 13/13,
+Superleague 6/6, Lexus 3/3, Copa 6/6, Automobilista 122 layouts, RaceRoom family 9
+layouts, Volvo 2, GTR 2004 18 layouts, F1 titles 17 each, NASCAR Thunder 2003 60,
+NASCAR SimRacing 125, SCGT 61 archives). The runtime critical path remains the only
+blocked area (wineserver `\Device` denial -> no `winex11` -> `null+0x36E`). The repo is
+pushed and the working tree is clean.
 
-### 12.1 Correctness & data integrity (P0, offline, do first)
+### 12.1 Record and validate the MTS breakthrough (P0, offline, do first)
 
-1. ~~**Fix the batch_convert de-duplicator**~~ [DONE 2026-12-13]
-   - Now tracks the set of ALL used final names and bumps the suffix until unused
-     (`X.gmt`, `X_2.gmt`, `X_3.gmt`, ...).
-   - Regression test: a natural `SAME_2.GMT` member plus two `SAME.GMT` members from
-     same-stem archives keep all three outputs distinct
-     (`ARCH_SAME`, `ARCH_SAME_2`, `ARCH_SAME_3`).
-2. ~~**Add a written-vs-disk invariant**~~ [DONE 2026-12-13]
-   - The write loop de-duplicates destinations and reports `lost_to_collisions` (only
-     when non-zero); the collision test asserts it is absent.
-3. **Record the gsc_full2 manifest** [DONE in this revision, WS5]
-4. ~~**Re-run the GSC artifact set only if 12.1.1 changes the outcome**~~ [DONE 2026-12-13]
-   - Re-run with the fix: 177,599 written == 177,599 unique files on disk.
+1. **Record the full-run manifest** [OPEN]
+   - `mts_scanned=77338`, `mts_written=77338`, `reason[ok]=77338`, `EXIT=0`
+     (`$HOME/tmp/opencode/mts_full/report.txt`, 976 MB of GMTs).
+   - Update `docs/current-mission.md`, `docs/conversion-matrix.md` (NASCAR SimRacing and
+     F1 rows), `conversion_status.py` and `CAPABILITIES.md`.
+2. **Stratified validation of the outputs** [OPEN]
+   - Re-parse every 100th written GMT and run `validate_materials.check_gmt`; report
+     counts as done for the RaceRoom and GSC batches.
+3. **Keep the 4.20 hard-blocker entry closed** [DONE]
+   - `docs/negative-results-index.md` §4 already records the resolution; no further
+     entries for MTS should be added except genuinely new negatives.
 
-### 12.2 Runtime acceptance (P0, BLOCKED - needs a dedicated session)
+### 12.2 Regenerate MTS-dependent packages (P1, offline)
 
-Established chain (all committed in WS1 and `docs/negative-results-index.md`):
-`create_device_manager() = ACCESS_DENIED` -> no `winex11` -> `[PEB+0xF8]=0` ->
-gdi32 `GetStockObject` faults at `null+0x36E`. Ruled out: prefix corruption, X access,
-userns mismatch, `/dev/shm`, seccomp, uid mismatch, syscall-level EPERM.
+These packages were built while MTS conversion was broken, so they can gain real
+geometry now:
 
-1. **Inspect the wineserver-side denial** [OPEN; in-container routes exhausted]
-   - `nsenter` into the container is denied (`/proc/<pid>/ns/user` permission denied);
-     ptrace of the wineserver/services is denied; the wineserver cannot run under gdb
-     outside the container (needs the runtime's glibc). `UMU_CONTAINER_NSENTER` only
-     re-enters an existing container, so it is not a bypass.
-   - Next idea: a manual pressure-vessel invocation that starts the debugger inside, or a
-     runtime that exposes its namespaces.
-2. **Alternative runtime pairing** [BLOCKED on user input]
-   - GE-Proton needs a newer runtime than the available steamrt4; downloading one is a
-     user decision. A native Windows host is likewise user-provided.
-3. **After a page-fault-free menu** [BLOCKED on 12.2.1/12.2.2]
-   - Session entry + telemetry (task #2), pit-spot breakpoint at `0x42a218` (task #11),
-     inertia `arr244` trace (task #10).
-4. **Do not repeat** the rejected hypotheses listed in `docs/negative-results-index.md` §6.
+1. **NASCAR SimRacing track packages** [OPEN] - 125 layouts previously converted
+   **0 meshes**; rerun `run_isi_tracks.sh` for `GameData/Tracks` and compare.
+2. **NASCAR Thunder 2003 track packages** [OPEN] - 60 layouts with 406 converted;
+   rerun and compare.
+3. **NASCAR Thunder 2004** [OPEN] - no scene members, but mesh content exists inside
+   the archives; per-track extraction with the working MTS decoder can now produce real
+   geometry instead of structure-only packages.
+4. **Vehicle-side batches for the five MTS titles** [OPEN] - `convert_car` outputs for
+   NASCAR SimRacing / NT2003 / NT2004 / F1 2002 / F1C were dominated by rejected MTS;
+   rerun and record the new totals.
+5. **F1 track runs** [OPTIONAL] - they already converted some MTS; a rerun would raise
+   their counts.
 
-### 12.3 Conversion completion (P1, offline)
+Each rerun goes to a new output directory and is recorded with
+`track_package_report.py` (written vs archive members).
 
-1. ~~**Pack the RaceRoom vehicle-side outputs into MAS**~~ [DROPPED 2026-12-13] -
-   `convert_car` already emits the GTR2 layout (one `.gtr` archive plus loose configs).
-2. ~~**`oldgmt` fast path`**~~ [DROPPED 2026-12-13] - skipping already-new members would
-   leave incomplete output trees; copying them is correct.
-3. **Binary `.hdv` variant** (`gMb1.002f`) [DONE 2026-12-12, bounded] - payload IoC
-   0.0041 (random-like), no single-byte XOR key reveals HDV plaintext, no zlib stream ->
-   compressed/encrypted with a non-trivial scheme; unsupported and documented.
-4. ~~**`carryover_to_gtr2 --reference` JSON output**~~ [DONE 2026-12-13] - the report now
-   includes `reference_table` ({name: {result, source_size, reference_size}}) for every
-   same-name member; the test asserts its shape.
-5. **Material-prefix decisions** [PARTIAL] - the stock index shows only PITDIRTY1/2 and
-   TARMAC are real GTR2 names (exempted). BLACKDIRT and the `RGED_*`/`RDCP_*` grass names
-   are not in stock GTR2: decide accept-vs-opt-in-rename (do NOT repeat name-only shader
-   substitution - dead end).
-6. **Remaining asset packaging** [PARTIAL] - F1 textures -> BMP demonstrated
-   (10,773 files, 1,355 BMPs from 40 archives); NASCAR `.hdr/.dat` are Miles banks with no
-   decoder available (documented out of scope); Race07 `.aud` configs are carried by
-   `convert_car` (137 in Teams, no `.wav` there).
-7. ~~**`gsc_survey --mode full`**~~ [DONE 2026-12-13, result WITHDRAWN] - 223,668 members
-   classified in 15,873 s, but its low decodable ratio is stale-cache noise (sample
-   re-check: 100/100 now decode) and the cache was cleared. A fresh survey (~4.4 h) is
-   optional; the batch runs are the verified decodability measure (177,599/182,709).
-8. ~~**Race07 Blocker-6 full-corpus count**~~ [DONE 2026-12-13] - 67/67 tracks
-   (9,549 s): 107 distinct / 150 instances, matching the earlier report.
-9. **Full track-package runs per GSC-family title** [IN FLIGHT 2026-12-13] - Top Race
-   2009: 24 layouts converting into `$HOME/tmp/opencode/tr2009_tracks/`. Then
-   Superleague, TC 2000, Lexus, Copa, SCE (Automobilista full runs done for Ibarra).
-10. ~~**Review the 114 Ibarra quality-gate rejects**~~ [DONE 2026-12-13] - all 114 are
-   `no_submeshes`: after skip=4 decryption the GMT carries no usable submesh geometry
-   (the same dominant class as the GSC `no_gsc_geometry` sample). Not decodable with
-   current knowledge; classified, not guessed.
-11. ~~**GTL GDB `Practice*`/pit keys**~~ [DONE 2026-12-13] - measured on Hockenheim:
-   GTL source 138 keys vs GTR2 template 94; `adapt_gdb_from_template` applies the 15
-   session keys (`Practice*`, `Qualify*`, `Warmup*`, `Race*`) when a same-track template
-   exists, and the remaining 47 template keys are optional weather/pit/AI extensions
-   (`aiwetgrip`, `pitgroup`, `playertirewear`, rain/fog keys) that GTL does not define.
-   DECISION: keep the current same-name-template policy (no unverified value copying);
-   the adapted GDB validates cleanly.
+### 12.3 Runtime acceptance (P0, BLOCKED - needs a capable environment)
 
-### 12.4 Tooling, docs and hygiene (P2)
+Established chain: `create_device_manager() = ACCESS_DENIED` -> no `winex11` ->
+`[PEB+0xF8]=0` -> gdi32 `GetStockObject` faults at `null+0x36E`. Vulkan itself works
+under UMU-Proton+DXVK (GTX 1060 device created). Ruled out: prefix corruption, X access,
+userns mismatch, `/dev/shm`, seccomp, uid mismatch, syscall-level EPERM, gdb attach,
+nsenter, wineserver-under-gdb, `winedbg --gdb` stub.
 
-1. **Trim mission doc** [OPEN] - move the long WS1 runtime evidence into
-   `knowledge/topics/runtime-wine.md`; keep §12 as the plan.
-2. **Disk hygiene** [BLOCKED on user] - 66.7 GB staged in `cleanup-20261207.deleteme`;
-   never delete without user confirmation.
-3. ~~**Push**~~ [DONE 2026-12-13] - 97 commits pushed (`21e9c8a..a6c13a7`), pre-push PASS;
-   later commits are pushed on a fresh explicit prompt only.
+- Needs from the user: an in-container debugger, a Vulkan-enabled host Wine, or a newer
+  Proton with a matching runtime.
+- After a page-fault-free menu: session entry + telemetry (task #2), pit-spot breakpoint
+  at `0x42a218` (task #11), inertia `arr244` trace (task #10).
 
-### 12.5 Documented dead ends (do not repeat)
+### 12.4 Remaining offline backlog (P2)
 
-GMT `f0`, RaceGMT column 4, replay `small_b`, CUBE MTS 4.20 geometry, HAT lateral
-criteria, GSC dominant road shader name substitution, runtime UI paths, and the
-runtime hypotheses rejected on 2026-12-12 (see `docs/negative-results-index.md` §6).
+1. **`gsc_survey` rebuild** [OPTIONAL, ~4.4 h] - the old cache was stale and cleared.
+2. **Material-prefix policy** [DECIDED 2026-12-13] - accept the advisory notes, no rename.
+3. **Binary `.hdv` variant** (`gMb1.002f`) [OPEN, bounded] - random-like payload, no zlib,
+   no single-byte XOR key; unsupported unless new evidence appears.
+4. **Texture/audio packaging** [PARTIAL] - F1 textures demonstrated; NASCAR Miles audio
+   has no decoder (out of scope); Race07 `.aud` configs are carried.
+5. **GTL GDB extras** [DECIDED] - keep the same-name-template policy.
 
-### 12.6 Remaining queue status
+### 12.5 Disk and hygiene (P2)
+
+`/home` is at ~92% (149 GB free). Staged for review in
+`$HOME/tmp/opencode/cleanup-20261213.deleteme/` (15 GB: the pre-fix `gsc_full` tree and
+`wholegame_tracks2`). Further trees (`gsc_full2`, older track/NT packages) can be staged
+on request. Nothing is deleted without the user's confirmation.
+
+### 12.6 Documented dead ends (do not repeat)
+
+GMT `f0`, RaceGMT column 4, replay `small_b`, HAT lateral criteria, GSC dominant road
+shader name substitution, runtime UI paths, and the runtime hypotheses rejected on
+2026-12-12/13. **CUBE MTS 4.20/skinned geometry is no longer a dead end** - it is
+solved; do not treat it as blocked.
+
+### 12.7 Queue status
 
 | Queue item | Status |
 |---|---|
-| #1 dashboard refresh | DONE |
-| #2 FootController runtime | BLOCKED (12.2) |
-| #3 Blocker-6 bounded | DONE (full-corpus count 107 distinct / 150 instances confirmed 2026-12-13) |
+| #1 dashboard refresh | DONE (refresh again after the MTS record) |
+| #2 FootController runtime | BLOCKED (12.3) |
+| #3 Blocker-6 bounded | DONE (full count 107/150) |
 | #4 BMW track path | DONE |
 | #5 Volvo reuse | DONE |
 | #6 shared vehicle module / carryover | DONE |
-| #7 GSC full | DONE (182,709->177,599; complete artifact set verified: 177,599 unique files; dedup leak fixed) |
+| #7 GSC full | DONE (177,599 == 177,599 on disk) |
 | #8 RaceRoom full | DONE |
 | #9 RF1 manifest + key map | DONE |
-| #10 inertia arr244 | BLOCKED (12.2) |
+| #10 inertia arr244 | BLOCKED (12.3) |
 | #11 pit-spot | PARTIAL (static classified; runtime discriminator blocked) |
-| #12 F1 corpus | DONE (MAS/VRL/MTS/vehicle); texture conversion open |
+| #12 F1 corpus | DONE (MAS/VRL/MTS/vehicle) |
 | #13 Top Race | DONE |
 | #14 Superleague/TC2000/Lexus | DONE |
-| #15 hard blockers | DEAD END |
+| #15 hard blockers | MTS SOLVED; others remain dead ends |
 
 ---
 
