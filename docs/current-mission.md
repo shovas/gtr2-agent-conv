@@ -900,9 +900,10 @@ userns mismatch, `/dev/shm`, seccomp, uid mismatch, syscall-level EPERM.
    (10,773 files, 1,355 BMPs from 40 archives); NASCAR `.hdr/.dat` are Miles banks with no
    decoder available (documented out of scope); Race07 `.aud` configs are carried by
    `convert_car` (137 in Teams, no `.wav` there).
-7. ~~**`gsc_survey --mode full`**~~ [DONE 2026-12-13] - 223,668 members classified in
-   15,873 s. Its low decodable ratio was later WITHDRAWN as stale-cache noise (sample
-   re-check: 100/100 now decode); a fresh survey can be rebuilt if wanted.
+7. ~~**`gsc_survey --mode full`**~~ [DONE 2026-12-13, result WITHDRAWN] - 223,668 members
+   classified in 15,873 s, but its low decodable ratio is stale-cache noise (sample
+   re-check: 100/100 now decode) and the cache was cleared. A fresh survey (~4.4 h) is
+   optional; the batch runs are the verified decodability measure (177,599/182,709).
 8. ~~**Race07 Blocker-6 full-corpus count**~~ [DONE 2026-12-13] - 67/67 tracks
    (9,549 s): 107 distinct / 150 instances, matching the earlier report.
 9. **Full track-package runs per GSC-family title** [IN FLIGHT 2026-12-13] - Top Race
