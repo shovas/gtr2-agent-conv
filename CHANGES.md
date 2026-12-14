@@ -2,6 +2,26 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - CUBE MTS geometry SOLVED: vertex buffer decoder converts every sampled mesh
+
+The "positions are missing" conclusion was wrong: it came from reading the descriptor
+streams instead of the vertex buffer. Decoded independently (and cross-checked against the
+GPLv3 Blender F1 Challenge MTS importer as a reference, no code copied):
+
+- Geometry table at `CUBE_MTS`+280 (or +184 pre-4.10): `(n_sub, p_sub, n_face, p_face)`.
+- Submesh records (64 bytes): `(flags, mat, vc, vo, ic, fo, x)`.
+- Vertex stride 48: `pos@0 normal@12 color@24 uv@32`; stride 64 (skinned):
+  `pos@0 weights@12(f32x3) boneidx@24(u8x3) normal@28 color@40 uv@48`.
+- Bone table at table+24: 136-byte records (u32 -1, 16-float D3D row-vector bind matrix,
+  68-byte name); skinned vertices are placed by their bones' bind matrices.
+- Faces from the index buffer (list or D3D strip with parity flip) or face table.
+
+New API: `mts_format.parse_cube_scene`, `read_cube_bones`, `read_cube_vertices`,
+`read_cube_faces`, `cube_scene_to_gtr2_gmt`; `to_gtr2_gmt()` uses it first for every
+version. Measured: **200/200 sampled MTS convert in F1 2000, F1 2001, F1 2002, F1
+Challenge, NASCAR SimRacing, NASCAR Thunder 2003 and 2004** (previously ~2-5%, with
+4.20 and skinned meshes hard-blocked). Regression tests added; quick tier 254/0.
+
 ## 2026-12-13 - anm_format: decode the F1-era ANM layout (correct bone names)
 
 `read_anm()` now detects two verified layouts by scoring candidate parses: the

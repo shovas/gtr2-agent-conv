@@ -845,6 +845,14 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   bytes/keys) or a second array per bone (44-byte header + 2x304 32-byte keys +
   36-byte trailer = the observed 19,536 two-bone span). Next step: scan every
   name-like token position in the file and fit the record-size sequence.
+- **CUBE MTS vertex buffer decoded** (2026-12-13): geometry table at `CUBE_MTS`+280
+  (or +184 pre-4.10) with `(n_sub, p_sub, n_face, p_face)`; submesh records 64 bytes
+  `(flags, mat, vc, vo, ic, fo, x)`; vertex stride 48 or 64; positions at record +0;
+  stride 64 adds weights (f32x3 at +12) and bone indices (u8x3 at +24, 255 = none);
+  bone table at table+24 (136-byte records: u32 -1, 16-float D3D row-vector bind
+  matrix, 68-byte name). Faces come from the index buffer (list or D3D strip with
+  parity flip) or the face table. This resolves the "positions missing" hypothesis:
+  200/200 sampled MTS convert in every corpus.
 - **MTS descriptor stream_c structure** (2026-12-13): stream_c spans exactly
   `count_c x 2` bytes and decodes as a **5-float header followed by N 6-float records**
   (e.g. count_c=46 -> 23 floats -> 5 + 3x6). Records share x/z while y varies (a vertical

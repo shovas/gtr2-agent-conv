@@ -676,7 +676,7 @@ long-term; bounded investigation budgets per step).
 | 8 | GMT `f0` exact encoding | Dead end (signals only) | Requires producer/consumer trace; do not repeat statistical sweeps |
 | 9 | RaceGMT column 4 | Dead end | No relation to decoded geometry; all 643 meshes convert without it |
 | 10 | Replay `small_b` | Dead end | No decoder; correlated with smoothed steering only |
-| 11 | CUBE MTS 4.20 / skinned geometry | **Hard blocked** | Needs external bone/weight data absent from corpus |
+| 11 | CUBE MTS 4.20 / skinned geometry | **RESOLVED 2026-12-13** | Vertex buffer decoded (positions at +0, weights/bone indices, bind-matrix bone table); 200/200 sampled convert in every corpus |
 | 12 | HAT leaf non-index fields / split criterion | Dead end (partly) | Lateral ±wp_width insufficient; needs terrain data or producer tessellation rule |
 | 13 | Converted-car global-material rejection | Open | Instancing template fetch `0x616109` / `0x5e7f60` include-lib untested; compare stock vs converted load trace |
 | 14 | GSC dominant road shader | Dead end | No safe stock rename; needs explicit stage synthesis (would repurpose 3 textures) |

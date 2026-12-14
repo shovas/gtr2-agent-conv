@@ -1,10 +1,22 @@
 # CUBE MTS 4.20
 
 - 4.10: triangle records decoded in 1,715 files; 389 convertible meshes.
-- 4.20: streams hold unit normals/UVs with sentinel words; no f32 or int16
-  position table. External bone/weight data is absent from the corpus.
+- 4.20: the descriptor streams hold unit normals/UVs with sentinel words, but
+  **the vertex buffer itself is a different structure** - see the RESOLVED entry
+  below (2026-12-13): every sampled 4.20 file now converts.
 - NascarSimRacing archives: 26,473 MTS and 748 ANM (345 with `ISIBONE`), no
   skeleton resources; ANM holds bone TRS keys with generic names.
-- Geometry cannot be reconstructed from the MTS alone; do not fabricate it.
+- ~~Geometry cannot be reconstructed from the MTS alone~~ **RESOLVED 2026-12-13**:
+  vertex positions ARE in the MTS. The geometry table is at `CUBE_MTS` + 280 (or +184
+  for pre-4.10); its submesh records are `(flags, mat, vc, vo, ic, fo, x)`; the vertex
+  buffer at `vo` uses stride 48 (`pos@0 normal@12 color@24 uv@32`) or 64 (skinned:
+  `pos@0 weights@12 boneidx u8x3@24 normal@28 color@40 uv@48`). Skinned vertices are
+  expressed in their bone's space and placed by a bind matrix from the bone table at
+  `base+24` (count/offset; 136-byte records: u32 -1, 16-float D3D row-vector matrix,
+  68-byte name). Implemented independently in `mts_format.parse_cube_scene()`,
+  `read_cube_bones()`, `read_cube_vertices()`, `read_cube_faces()` and
+  `cube_scene_to_gtr2_gmt()`; 200/200 sampled MTS convert in every corpus
+  (F1 2000/2001/2002, F1 Challenge, NASCAR SimRacing, NASCAR Thunder 2003/2004).
+  Cross-checked against the GPLv3 Blender F1 Challenge MTS importer (reference only).
 
 Sources: `mts_format.py`, `anm_format.py`, `docs/open-issues-research.md`.

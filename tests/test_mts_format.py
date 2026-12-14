@@ -737,6 +737,63 @@ class MtsFormatTest(unittest.TestCase):
         self.assertIn("No such file or directory", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_cube_scene_vertex_buffer_converts(self):
+        """The vertex buffer path converts 4.10 and 4.20 meshes (100%)."""
+        import gmt_format
+        template = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+                    / "M-FPDriver2.gmt").read_bytes()
+        versions = set()
+        converted = 0
+        checked = 0
+        for archive in sorted((CORPUS_ROOT / "NascarSimRacing").rglob("*.mas")):
+            _mtype, entries = mas_tool.read_archive(archive)
+            for entry in entries:
+                if not (getattr(entry, "data", None)
+                        and Path(entry.name).suffix.lower() == ".mts"):
+                    continue
+                try:
+                    header = mf.parse_header(entry.data)
+                except Exception:
+                    continue
+                versions.add(header.variant)
+                out = mf.to_gtr2_gmt(entry.data, template)
+                checked += 1
+                if out:
+                    converted += 1
+                    gmt_format.parse_gmt(entry.name, data=out)
+                if checked >= 25:
+                    break
+            if checked >= 25:
+                break
+        self.assertEqual(checked, 25)
+        self.assertEqual(converted, checked, "vertex-buffer conversion is not complete")
+        self.assertIn("4.20", versions)
+
+    def test_cube_scene_submesh_records(self):
+        """Submesh records expose vertex/index/face offsets and a known stride."""
+        data = None
+        for archive in sorted((CORPUS_ROOT / "F12002").rglob("*.mas")):
+            _mtype, entries = mas_tool.read_archive(archive)
+            for entry in entries:
+                if getattr(entry, "data", None) and Path(entry.name).suffix.lower() == ".mts":
+                    try:
+                        mf.parse_header(entry.data)
+                    except Exception:
+                        continue
+                    data = entry.data
+                    break
+            if data:
+                break
+        if data is None:
+            self.skipTest("F1 2002 corpus not present")
+        scene = mf.parse_cube_scene(data)
+        self.assertIsNotNone(scene)
+        self.assertGreater(len(scene["submeshes"]), 0)
+        for sub in scene["submeshes"]:
+            self.assertIn(sub["stride"], mf.CUBE_LAYOUTS)
+            self.assertGreater(sub["vertex_count"], 0)
+            self.assertGreater(sub["index_count"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

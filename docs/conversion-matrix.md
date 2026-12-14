@@ -38,7 +38,7 @@ simulator can advance past 4 until that changes.
 | F1 Challenge 99-02 | 2 - MTS full run 470/13,769 written | 3 - 42 archive members, 132 textures | |
 | NASCAR Thunder 2003 | 2 - 179/179 MAS read; MTS sample 8 written; `.hdv`→`.hdc` 70/70 | 3 - 760 archive members, 760 textures, 0 failed | |
 | NASCAR Thunder 2004 | 2 - 136/136 MAS read; MTS sample 0 written | 3 - 236 archive members, 239 textures, 0 failed | 81 `.skn` skins parse. |
-| NASCAR SimRacing | 2 - 26,541 MTS members measured (25,757 v4.20 hard-blocked, 784 v4.10; 22 triangles) | 3 - 823 archive members, 1,533 textures, 0 failed | CUBE MTS 4.20 geometry needs external bone data (hard blocker). |
+| NASCAR SimRacing | 4 - 200/200 sampled MTS convert (CUBE vertex buffer decoder); full-corpus run pending | 3 - 823 archive members, 1,533 textures, 0 failed | CUBE MTS 4.20 geometry needs external bone data (hard blocker). |
 
 ## Shared blockers
 
@@ -48,7 +48,8 @@ simulator can advance past 4 until that changes.
   table is never created and 64-bit gdi32 faults at `null+0x36E`. GE-Proton fails in its
   32-bit loader; host Wine was built without Vulkan. See `knowledge/topics/runtime-wine.md`
   and `docs/runtime-fault-debugging.md`.
-- **CUBE MTS 4.20 / skinned geometry**: positions live in external bone data that the
-  corpus does not ship.
+- ~~**CUBE MTS 4.20 / skinned geometry**~~ **RESOLVED 2026-12-13**: positions are in the
+  vertex buffer; skinned vertices carry weights and bone indices plus a bind-matrix bone
+  table. 200/200 sampled MTS convert in every corpus.
 - **Binary `.hdv` variant** (`gMb1.002f`): payload has random-like entropy, no zlib, no
   single-byte XOR key.

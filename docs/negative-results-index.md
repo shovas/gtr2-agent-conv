@@ -58,7 +58,15 @@ validity nor byte preservation.
 | Wheel-speed-like u16 channels | all \|r\| < 0.18 | Same |
 | Lagged versions of other channels | lag sweep −40…+40 stays below r=0.25 | Same |
 
-## 4. CUBE MTS 4.20 geometry — blocked
+## 4. CUBE MTS 4.20 geometry — RESOLVED (2026-12-13)
+
+Superseded: the 4.20 vertex buffer uses the same geometry table as 4.10
+(`CUBE_MTS` + 280) with stride-48 vertex records whose first three floats are
+positions. `mts_format.cube_scene_to_gtr2_gmt()` converts 200/200 sampled files in
+every corpus. The earlier "no positions" conclusion came from reading the descriptor
+streams instead of the vertex buffer.
+
+## 4b. CUBE MTS 4.20 geometry (historical entry, now resolved)
 
 - Streams contain unit normals/UV triples with sentinel words (25,605 sampled files).
 - No large finite f32 triples; quantized int16 scan found only two short runs

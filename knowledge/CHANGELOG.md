@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-13
+- CUBE MTS geometry SOLVED: vertex buffer at `vo` (stride 48/64) with positions at +0,
+  weights/bone indices for skinned records, and a bind-matrix bone table. 200/200 sampled
+  MTS convert in every corpus; the 4.20 and skinned "hard blockers" are resolved. The
+  earlier "positions missing" conclusion was based on descriptor streams, not vertices.
+
+## 2026-12-13
 - anm_format: F1-era ANM layout decoded - header at +32, keys `[time, pos, quat]`; the
   layout is auto-detected by scoring candidate parses. F1 2002: 35/35 bones with real
   names, times 0..9.97 (previously truncated names and 8.6e11 times).

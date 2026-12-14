@@ -198,6 +198,12 @@ def to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
     """
     import vrl_to_gmt
 
+    # Primary path: the CUBE scene parser (vertex buffer + bone table) works
+    # for every CUBE MTS version, including skinned and 4.20 files.
+    converted = cube_scene_to_gtr2_gmt(data, template)
+    if converted is not None:
+        return converted
+
     if data[:13] != b"CUBE_MTS_4.10":
         return None
     triangles = read_triangles(data)
@@ -319,6 +325,193 @@ def rig_table_triangles(data: bytes) -> dict:
         lengths = [math.dist(pts[tri[a]], pts[tri[b]]) for a, b in ((0, 1), (1, 2), (2, 0))]
         edges.append(max(lengths))
     return {"valid": len(edges), "total": len(triples), "edges": edges}
+
+
+# ---------------------------------------------------------------------------
+# CUBE scene parsing (vertex buffer + bone table)
+# ---------------------------------------------------------------------------
+# Derived independently from the published structure of CUBE MTS files and
+# cross-checked against an existing open-source importer's documented layout
+# (F1 Challenge MTS importer, GPLv3 - read as reference only, no code copied).
+# The per-submesh record is (flags, mat, vc, vo, ic, fo, x) and the vertex
+# records live at ``vo`` with stride 48 or 64:
+#   48: position@0 normal@12 color@24 uv@32
+#   64: position@0 weights@12 (3 floats) bone indices@24 (u8 x3, 255 = none)
+#       normal@28 color@40 uv@48
+# Positions are stored per vertex; skinned vertices are expressed in their
+# bone's space and are placed by the bone's bind matrix.
+CUBE_HEADER = b"CUBE_MTS"
+CUBE_LAYOUTS = {
+    48: {"normal": 12, "color": 24, "uv": 32},
+    64: {"normal": 28, "weights": 12, "bones": 24, "color": 40, "uv": 48},
+}
+CUBE_BONE_RECORD = 136
+
+
+def parse_cube_scene(data: bytes) -> dict | None:
+    """Locate the geometry table and submesh records of a CUBE MTS file."""
+    header = (data.find(CUBE_HEADER, 16) if data[:8] == CUBE_HEADER[:8]
+              else data.find(CUBE_HEADER, 0))
+    if header < 0:
+        return None
+    version = data[header:header + 16].split(b"\0")[0].decode("ascii", "ignore")
+    order = (280, 184) if version >= "CUBE_MTS_4.10" else (184, 280)
+    for offset in order:
+        base = header + offset
+        if base + 24 > len(data):
+            continue
+        sub_count, sub_offset, face_count, face_offset = struct.unpack_from(
+            "<4I", data, base)
+        if not (0 < sub_count < 4096):
+            continue
+        submeshes = []
+        ok = True
+        for i in range(sub_count):
+            record = header + sub_offset + i * 64
+            if record + 28 > len(data):
+                ok = False
+                break
+            flags, mat, vcount, voff, icount, foff, extra = struct.unpack_from(
+                "<7I", data, record)
+            voff += header
+            foff += header
+            extra += header
+            if vcount == 0 or vcount > 65536 or foff + icount * 2 > len(data):
+                ok = False
+                break
+            stride = 48
+            for end in (extra, foff):
+                if (voff < end <= foff and (end - voff) % vcount == 0
+                        and (end - voff) // vcount in CUBE_LAYOUTS):
+                    stride = (end - voff) // vcount
+                    break
+            if voff + vcount * stride > len(data):
+                ok = False
+                break
+            submeshes.append({"flags": flags, "material": mat,
+                              "vertex_count": vcount, "vertex_offset": voff,
+                              "index_count": icount, "face_offset": foff,
+                              "stride": stride})
+        if ok and submeshes:
+            return {"header": header, "base": base, "version": version,
+                    "submeshes": submeshes, "face_count": face_count,
+                    "face_offset": header + face_offset}
+    return None
+
+
+def read_cube_bones(data: bytes, scene: dict) -> list[dict]:
+    """Bone table (skinned meshes only): bind matrix + name per 136-byte record."""
+    count, offset = struct.unpack_from("<2I", data, scene["base"] + 24)
+    if not (0 < count < 256) or scene["header"] + offset + count * CUBE_BONE_RECORD > len(data):
+        return []
+    bones = []
+    for i in range(count):
+        record = scene["header"] + offset + i * CUBE_BONE_RECORD
+        matrix = struct.unpack_from("<16f", data, record + 4)
+        name = data[record + 68:record + CUBE_BONE_RECORD].split(b"\0")[0].decode(
+            "latin-1", "replace")
+        if not name or abs(matrix[15] - 1.0) > 1e-3:
+            return []
+        bones.append({"name": name,
+                      "rows": (matrix[0:3], matrix[4:7], matrix[8:11]),
+                      "translation": (matrix[12], matrix[13], matrix[14])})
+    return bones
+
+
+def _bone_point(rows, translation, point):
+    x, y, z = point
+    return (x * rows[0][0] + y * rows[1][0] + z * rows[2][0] + translation[0],
+            x * rows[0][1] + y * rows[1][1] + z * rows[2][1] + translation[1],
+            x * rows[0][2] + y * rows[1][2] + z * rows[2][2] + translation[2])
+
+
+def read_cube_vertices(data: bytes, scene: dict,
+                       bones: list[dict] | None = None) -> list[dict]:
+    """Decode per-submesh positions/normals/UVs with bone placement."""
+    bones = bones or []
+    out = []
+    for sub in scene["submeshes"]:
+        stride = sub["stride"]
+        layout = CUBE_LAYOUTS[stride]
+        base = sub["vertex_offset"]
+        positions, normals, uvs = [], [], []
+        for i in range(sub["vertex_count"]):
+            record = base + i * stride
+            point = struct.unpack_from("<3f", data, record)
+            if stride == 64 and bones:
+                weights = struct.unpack_from("<3f", data, record + layout["weights"])
+                indices = data[record + layout["bones"]:record + layout["bones"] + 3]
+                total = 0.0
+                acc = [0.0, 0.0, 0.0]
+                for weight, bone_index in zip(weights, indices):
+                    if bone_index >= len(bones) or weight <= 0:
+                        continue
+                    bone = bones[bone_index]
+                    moved = _bone_point(bone["rows"], bone["translation"], point)
+                    for k in range(3):
+                        acc[k] += weight * moved[k]
+                    total += weight
+                if total > 0:
+                    point = tuple(acc[k] / total for k in range(3))
+            positions.append(point)
+            normals.append(struct.unpack_from("<3f", data, record + layout["normal"]))
+            uvs.append(struct.unpack_from("<2f", data, record + layout["uv"]))
+        out.append({"submesh": sub, "positions": positions,
+                    "normals": normals, "uvs": uvs})
+    return out
+
+
+def _strip_triangles(indices: list[int]) -> list[tuple[int, int, int]]:
+    triangles = []
+    for i in range(len(indices) - 2):
+        a, b, c = indices[i], indices[i + 1], indices[i + 2]
+        if i & 1:
+            b, c = c, b
+        if a != b and b != c and a != c:
+            triangles.append((a, b, c))
+    return triangles
+
+
+def read_cube_faces(data: bytes, scene: dict) -> list[tuple[int, int, int]]:
+    """Faces per submesh from the face table or the D3D strip index buffer."""
+    faces = []
+    vertex_base = 0
+    for sub in scene["submeshes"]:
+        count = sub["index_count"]
+        indices = list(struct.unpack_from(f"<{count}H", data, sub["face_offset"]))
+        if any(index >= sub["vertex_count"] for index in indices):
+            triangles = []
+        elif count % 3 == 0:
+            triangles = [tuple(indices[i:i + 3]) for i in range(0, count, 3)]
+        else:
+            triangles = _strip_triangles(indices)
+        faces.extend((a + vertex_base, b + vertex_base, c + vertex_base)
+                     for a, b, c in triangles)
+        vertex_base += sub["vertex_count"]
+    return faces
+
+
+def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
+    """Build a GTR2 GMT from the CUBE scene parser (any CUBE MTS version)."""
+    import vrl_to_gmt
+
+    scene = parse_cube_scene(data)
+    if scene is None:
+        return None
+    bones = read_cube_bones(data, scene)
+    submeshes = read_cube_vertices(data, scene, bones)
+    positions = [p for sub in submeshes for p in sub["positions"]]
+    faces = read_cube_faces(data, scene)
+    if not positions or not faces:
+        return None
+    if not all(math.isfinite(v) and abs(v) < 1e5 for p in positions for v in p):
+        return None
+    if max(max(face) for face in faces) >= len(positions):
+        return None
+    try:
+        return vrl_to_gmt.build_gmt(positions, faces, template)
+    except (ValueError, struct.error):
+        return None
 
 
 def main(argv=None) -> int:
