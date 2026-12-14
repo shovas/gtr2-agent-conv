@@ -889,8 +889,9 @@ area (wineserver `\Device` denial -> no `winex11` -> `null+0x36E`).
 1. ~~**`batch_convert` incremental writes**~~ [DONE 2026-12-14] - it consumes the ordered
    `pool.map` iterator and writes each result as it arrives, so a killed run keeps its
    completed outputs (the pool is shut down explicitly afterwards).
-2. **Surface vehicle `source_archives` in the dashboard** [OPEN] - `convert_car` now
-   reports per-archive conversions; add a `conversion_status.py` line for it.
+2. ~~**Surface vehicle `source_archives` in the dashboard**~~ [DONE 2026-12-14] - the
+   vehicle-side dashboard entry now reports the 41 converted car MAS archives and the
+   updated mesh/texture totals.
 
 ### 12.3 Regenerate stale track packages (P1)
 

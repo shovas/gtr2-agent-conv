@@ -120,7 +120,7 @@ FAMILIES = (
      "gap": "4,826 no_gsc_geometry (post-decrypt, no usable submeshes); complete artifact set re-run in progress"},
     {"family": "Vehicle-side batch", "source": "19 corpora (see manifest)",
      "format": "convert_car batch", "status": "validated",
-     "coverage": "19 families: 7,205 archive members, 7,005 textures, 1,245 meshes, 500 car stubs, 0 failed meshes",
+     "coverage": "19 families: 7,205+ archive members, 7,005+ textures, 3,982+ meshes, 500 car stubs, 0 failed meshes; 41 car MAS archives converted (five MTS titles)",
      "validation": "per-car archive re-read + failure taxonomy",
      "tool": "vehicle_to_gtr2.py / race07_vehicle_to_gtr2.py",
      "gap": "single documented warning class (missing .eng or .hdc); no in-game acceptance"},
