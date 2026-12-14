@@ -98,6 +98,10 @@ corpus, and all remaining limitations explicitly justified with evidence.
   3 `.cam`, 6 `.scn` — all parse successfully.
 - **TC 2000**: 34 `.mas`, 36 `.veh`, 35 `.rcd` with distinct 12-key talent family; parser implemented.
 - **F1 2000/2001/2002**: MAS type-2/5/6 readers verified (118/80/63 archives); MTS partial.
+  F1 2002 track assembly (2026-12-13): 17/17 layouts, all `EXIT=0`, 16,611 members
+  written - but **0 GMTs converted**: the archives hold `.mts` meshes (copied raw) plus
+  textures, so mesh conversion needs the MTS decoder in the track tool. Shared archives
+  `CDB`/`CMAPS` also resolve as unresolved (`$HOME/tmp/opencode/f12002_tracks/`).
   Task #12 (2026-12-11): 261/261 archives read OK; F12001 `.mts` = nested MAS type-2;
   F12002 MTS 12,632 geometry-decoded, 745 with triangles, 355 GTR2 GMTs written.
   F1CS2000 (2026-12-12): 118 type-5 MAS all read OK, same profile as F12000 (25,392
