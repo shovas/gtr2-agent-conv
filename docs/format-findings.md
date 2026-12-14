@@ -854,6 +854,13 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   lie OUTSIDE the descriptor's stream_a bounding box (e.g. desc1 record x=11.61 vs bbox
   x in [-41.9, 2.0]), so they are not pivots of those vertices - they are in another
   (parent/rig) space. count_c is exactly 10 + 12*N u16 units, confirming the layout.
+- **CUBE MTS 4.20 descriptor tables differ from 4.10** (2026-12-13): a 4.20 sample
+  (`JNhead.MTS`, `SRhead.MTS`, `MWhead.MTS`) has descriptors like
+  `(130, 0, 493, 55276, 1384, 78940, 0, ...)`, `(130, 1, 68, ...)` and a fourth
+  descriptor with marker `0x10003`; the trailing field holds large values (e.g.
+  184023304, 444) that are not file offsets (the file is 93 KB). A scan for
+  weight-like u8 quadruples (two bone indices < 40 whose weights sum to 255) found
+  **0** in `WHEELGUN.MTS`. No skinning-weight stream exists in 4.20 either.
 - **ANM stores no bone hierarchy** (2026-12-13): each 40-byte bone header carries the
   sequential bone index (0, 1, 2, ...) at +28 plus constant fields
   (`0x12f414, 0x77fb80db, 0x77f94418, 0xffffffff, 0x12f424, declared`) - there is no
