@@ -21,14 +21,14 @@ must use the UMU-Proton+DXVK path in `docs/gtr2-runtime-setup.md` (guarded per
 `docs/resource-limits.md`: process cap, nice/ionice, no-op debugger), NOT plain Wine.
 
 ## Git tracking
-Automatically Git commit each successful, verified, logically coherent change using your best judgment. Use concise, descriptive commit messages. Exclude unrelated changes, temporary artifacts, and secrets. No user approval is required for commits. **Never `git push` automatically. Never `git push` based on an earlier/previous push approval — each push requires a fresh explicit user prompt in the current conversation for the exact current HEAD/range.** A push approval is consumed by a failed check or any later change (fixes, scrubs, rewrites, new commits): after remediation, report readiness and wait for a new prompt. Instructions to fix/scrub/rewrite/commit never authorize a push by themselves. Commits may be automatic; pushes are not. **Git push protocol:** on an explicit user request to push or "run git push protocol" (for that request only, and only while HEAD/range still match that prompt), run `python3 pre_push_check.py` first; only `git push` if it passes. Do not push on check failures, and do not push later fixes under an old prompt. On success, report the check result, number of commits pushed, ref range, and remote/branch.
+Automatically Git commit each successful, verified, logically coherent change using your best judgment. Use concise, descriptive commit messages. Exclude unrelated changes, temporary artifacts, and secrets. No user approval is required for commits. **End every turn with the working tree committed**: if verification for a change is still running or the change is known-broken, say so explicitly and commit immediately once the result is in - never leave a verified change uncommitted across turns. **Never `git push` automatically. Never `git push` based on an earlier/previous push approval — each push requires a fresh explicit user prompt in the current conversation for the exact current HEAD/range.** A push approval is consumed by a failed check or any later change (fixes, scrubs, rewrites, new commits): after remediation, report readiness and wait for a new prompt. Instructions to fix/scrub/rewrite/commit never authorize a push by themselves. Commits may be automatic; pushes are not. **Git push protocol:** on an explicit user request to push or "run git push protocol" (for that request only, and only while HEAD/range still match that prompt), run `python3 pre_push_check.py` first; only `git push` if it passes. Do not push on check failures, and do not push later fixes under an old prompt. On success, report the check result, number of commits pushed, ref range, and remote/branch.
 
 ## Commands
 - **Before any test run read `docs/testing-protocol.md`** (tiers, sampling, budgets).
 - **Before launching long, parallel or Wine runs, check limits** (`ulimit -a`, `df -h`) - see `docs/resource-limits.md`; bound workers instead of raising limits.
-- Tests: `python3 run_tests.py --mode quick|normal|full` (default normal; `--list`
-  tiers, `--coverage` optional). Plain suite: `python3 -m unittest discover -s tests -v`.
-- Pre-push: `python3 pre_push_check.py` must pass (allowlists `shovas` + noreply email).
+- Tests: `python3 run_tests.py --mode quick|normal|full` (default normal;
+  `--list`, `--coverage` optional). Plain: `python3 -m unittest discover -s tests -v`.
+- Pre-push: `python3 pre_push_check.py` must pass.
 - Tools: `mas_tool.py`, `isi_crypt.py`, `isi_gm_crypt.py`, `gsc_exe_tool.py`,
   `jca_crypt.py`, `gmt_tool.py`/`gmt_format.py`, `gmt_layout.py`/`gmt_semantic.py`,
   `mts_format.py`, `race_gmt.py`, `phs_tool.py`, `vehicle_to_gtr2.py` (shared facade),
@@ -45,12 +45,11 @@ Automatically Git commit each successful, verified, logically coherent change us
 All `../` game installs are **read-only references**: never copy game data,
 binaries, or third-party code into this repo. Verification uses an isolated
 sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
-- Reference corpora live as siblings of `project/` or under `../isimotor/`;
+- Corpora live as siblings of `project/` or under `../isimotor/`;
   `corpus_paths.CORPUS_ROOT` resolves both. Never symlink or copy game data to
-  bridge layouts.
-- Scratch runtime sandboxes: **never assemble from reference folders via
-  symlinks**; check disk space, then copy the whole source folder into scratch
-  (TMPDIR/named scratch), keep read-only sources untouched.
+  bridge layouts. Scratch runtime sandboxes: check disk space, copy the whole
+  source folder into TMPDIR/named scratch (never assemble via symlinks), keep
+  read-only sources untouched.
 - Quick per-folder index: `docs/corpus-reference.md`.
 - Per-folder facts, counts, licensing and reuse caveats: `knowledge/SOURCES.md`.
 - Read `../rfactortools/` before implementing conversions (reference API);
@@ -66,14 +65,13 @@ sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
 Maintain accurate, concise, user-oriented Markdown; document verified reality
 (implemented / experimental / partial / unsupported / planned), keep claims
 consistent across files, preserve history, append changelog entries newest-first
-with `YYYY-MM-DD HH:MM:SS ±HHMM`; omit housekeeping from the changelog unless
-user-meaningful. Documentation accuracy completes a task.
+with `YYYY-MM-DD HH:MM:SS ±HHMM`, omitting housekeeping. Accuracy completes a task.
 - `CHANGES.md`: release-note-ready user-visible changes.
 - `FEATURES.md`: brief user-facing value; no implementation detail.
 - `CAPABILITIES.md`: technical scope, limits, prerequisites.
 - `DEPENDENCIES.md`: external tools/versions/install/config, required vs optional.
 - `docs/format-findings.md`: verified format/RE findings (check first for similar
-  formats). Also: `docs/open-issues-research.md` (log), `docs/reverse-engineering-playbook.md`
+  formats). Also `docs/open-issues-research.md` (log), `docs/reverse-engineering-playbook.md`
   (techniques), `docs/negative-results-index.md` (negatives), `docs/runtime-validation.md`
   + `docs/wine-runtime-guide.md` (runtime), `docs/testing-protocol.md` (tests).
 
@@ -86,30 +84,31 @@ a nested document (a new `knowledge/topics/*.md`, or a `docs/*.md` guide that fu
 work depends on), also update `knowledge/INDEX.md` in the same change: add a topic row
 (keywords/aliases, use-for, relative link) and, if it answers a recurring question, a
 quick-navigation line. Prefer linking from an existing row over duplicating content,
-keep the index ≤16 KiB, and make links relative to the index file.
+keep the index ≤16 KiB, with relative links.
 At the start of substantive tasks consult `knowledge/INDEX.md`, identify direct
 and adjacent topics, read topic docs, then original sources for authoritative
 detail — never rely solely on summaries when originals exist. Use targeted
 search/partial reads; record new findings, stale claims, and exact retrieval
 context (paths, sections, symbols, offsets). Distinguish source facts from
 interpretation and experiments; report actual examination depth. Keep AGENTS.md
-≤12 KiB (soft target - never drop detail to hit it) and indexes ≤16 KiB; split detail into `topics/`.
+≤12 KiB (soft limit: warn only, never drop detail to hit it) and indexes ≤16 KiB; split detail into `topics/`.
 
 ## Research and working method
 Own problems autonomously from investigation to verified result. Decompose into
 testable parts; form competing hypotheses and discriminating experiments.
-Research existing solutions (web, GitHub, docs, open source, papers, Linux
-tools). Use scripts/instrumentation; encode successful reasoning as reusable
-executable logic. Verify with tests,
-measurements and independent evidence; distinguish facts, inferences, unknowns.
-Persist until verified or genuinely blocked, then report exact blockers. Use
-bounded adaptive search (bisection/bracketed optimization, ~1% tolerance),
-record bounds and best result. Prefer simple, robust, maintainable solutions.
+Research existing solutions (web, GitHub, docs, open source, papers, Linux tools)
+and use scripts/instrumentation; encode successful reasoning as reusable executable
+logic. Verify with tests, measurements and independent evidence; distinguish facts,
+inferences, unknowns. Persist until verified or genuinely blocked, then report exact
+blockers. Use bounded adaptive search (bisection/bracketed optimization, ~1%
+tolerance), record bounds and best result. Prefer simple, robust, maintainable
+solutions. Before starting a workstream, establish its project-wide benefit, consider
+competing approaches and success criteria, set a bounded budget and state done-when.
 
 ## Testing
-Recurring automation supports `--mode quick|normal|full` (default normal),
-independently runnable and nested without duplicate execution:
-- Tiers, budgets and current counts: `docs/testing-protocol.md`.
+`python3 run_tests.py --mode quick|normal|full` (default normal; independently
+runnable, nested without duplicate execution). Tiers/budgets/counts:
+`docs/testing-protocol.md`.
 - Full unrestricted: linear exhaustive sweep/stress; **explicit prompt required**,
   never hooks/commits/pre-push/fallback/generic test requests.
 Budgets include setup. Risk-based selection: run **quick first, always** for
@@ -117,27 +116,18 @@ scoped changes; escalate to **normal** for shared/risky code; run **full** only
 on explicit request or for unusually broad changes. Never auto-escalate. Finish
 the selected tier before running any refresh, generation or conversion script —
 tests are the evidence those scripts will behave — and never run them
-concurrently. Report mode, duration, tests run/skipped, failures and
-coverage; distinguish passing from untested. Classify new tests by cost and
-importance; periodically rebalance. Use fixed seeds, stratified/rotating samples,
-boundaries, metamorphic and differential checks, round-trips and property
-invariants; add permanent regressions for sampled failures. Cache unchanged
-fixtures/intermediates, batch initialization, bound concurrency by CPU/RAM/IO,
-avoid redundant runs. On budget limits report uncertainty instead of escalating.
+concurrently. Report mode, duration, tests run/skipped, failures and coverage;
+distinguish passing from untested. Test design rules (sampling, invariants,
+regressions, caching, concurrency bounds) are in `docs/testing-protocol.md`; on
+budget limits report uncertainty instead of escalating.
 
-## Full Simulator Inventory
+## Full Simulator Inventory, Status and Matrix
 Project scope: convert content from **every isiMotor-lineage racing simulator**
-into functional GTR2 content. The full declared list now lives in
-`knowledge/topics/simulator-inventory.md` (indexed); reconcile it against the
-corpora under `../isimotor/` and report coverage in `docs/conversion-matrix.md`.
-
-## Workstream Status
-Live status is `docs/current-mission.md` (§2 verified state, §3 workstreams)
-and `docs/conversion-matrix.md`. The 2026-12-12 snapshot that used to live here
-is preserved verbatim in `knowledge/topics/workstream-status.md` (indexed).
-
-## Simulator Conversion Matrix
-See `docs/full-conversion-plan.md` for the per-sim conversion task lists, and `knowledge/SOURCES.md` for the complete corpus inventory. The matrix covers every conversion dimension across all known simulators:
+into functional GTR2 content; declared list `knowledge/topics/simulator-inventory.md`,
+live status `docs/current-mission.md` (§2/§3) + `docs/conversion-matrix.md`, 2026-12-12
+snapshot `knowledge/topics/workstream-status.md` (indexed).
+Per-sim task lists: `docs/full-conversion-plan.md`; corpus inventory: `knowledge/SOURCES.md`.
+The matrix covers every conversion dimension across all known simulators:
 
 0. Uninvestigated.
 1. Inventoried and understood.
@@ -156,11 +146,6 @@ Report actual coverage against independently discovered source inventory counts,
 Never equate format decoding, passing unit tests, successful archive generation, or a successful isolated loading experiment with complete simulator conversion support.
 
 ## Working method — Prevent Tunnel Vision
-Before beginning any workstream: establish its project-wide benefit (how many
-simulators, how much unsupported content becomes convertible), consider competing
-approaches and success criteria, set a bounded budget (quick → normal → full), and
-document scope, blockers and done-when criteria.
-
 Periodically reconsider when repeated experiments stop improving, a problem
 becomes narrow or speculative, work centers on one vehicle/track/file/crash/offset,
 tooling grows without conversion gains, or other simulators stay untouched despite
@@ -176,7 +161,7 @@ Do not repeatedly rediscover documented knowledge or repeat failed experiments w
 ## Execution roadmap
 1. **Tier selection**: quick first, always; normal for shared/risky code; full only on an explicit prompt. Never auto-escalate. Counts and budgets: `docs/testing-protocol.md`.
 2. **Prefer shipping a small, verified converter improvement** over another series of failed experiments.
-3. **Commit one coherent change at a time** (auto-commit per protocol, concise messages).
+3. **Commit one coherent change at a time** (end every turn committed per protocol, concise messages).
 4. **Never `git push` without a fresh explicit prompt** + `python3 pre_push_check.py` passing.
 
 The project is substantially complete only when every identified applicable simulator has been systematically addressed, conversion coverage has been measured against its available corpus, and all remaining limitations are explicitly justified with evidence.

@@ -213,3 +213,7 @@ Always select the smallest sufficient test scope. Do not automatically escalate 
 Respect wall-clock budgets and avoid silently escalating computational costs. If adequate validation requires exceeding the normal-tier budget, report the remaining uncertainty and continue other productive work rather than automatically launching the full suite.
 
 Optimize for verified progress, regression prevention, reproducibility, and confidence per unit of time and computational resources.
+
+## Test design rules
+
+Classify new tests by cost and importance; periodically rebalance. Use fixed seeds, stratified or rotating samples, boundaries, metamorphic and differential checks, round-trips and property invariants; add permanent regressions for sampled failures. Cache unchanged fixtures and intermediates, bound concurrency by CPU/RAM/IO, and avoid redundant runs.
