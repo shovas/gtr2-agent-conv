@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - GTR (2004) tracks package into GTR2 directories
+
+`track_to_gtr2.py` was run on all 14 GTR (2004) locations: every location packaged
+(39,934 output files across 69 GTR2 MAS archives and 14 reused TRKs), with only the
+3 known `GMOTOR_GMT_1.00` members rejected. A 40-member sample of the packaged GMTs
+re-parses with meshes. Outputs: `$HOME/tmp/opencode/gtr1_tracks_20261214/`.
+
+
 ## 2026-12-14 - GTR (2004) mesh coverage rises to 36,125/36,128
 
 Some GTR1 meshes carry a placeholder descriptor whose index list is degenerate

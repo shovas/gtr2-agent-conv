@@ -134,6 +134,11 @@ corpus, and all remaining limitations explicitly justified with evidence.
   0 failures.
   Vehicle-side (2026-12-12): `convert_car()` on `GameData/Teams` (1,837 files,
   232 `.car`/`.veh`) -> 232 car stubs, 960 archive members, 960 textures, 0 failed.
+  Track packaging (2026-12-14): `track_to_gtr2.py` run on all 14 GTR1 locations
+  (Brno, Monza, Spa, Barcelona, ...) -> 14/14 packaged, 39,934 output files, 3
+  failed members (exactly the `GMOTOR_GMT_1.00` files), 14 TRKs reused verbatim;
+  40/40 sampled output GMT members re-parse with meshes. Outputs:
+  `$HOME/tmp/opencode/gtr1_tracks_20261214/`.
 
 ### 2.3 Test tiers (measured)
 
