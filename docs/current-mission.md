@@ -110,6 +110,11 @@ corpus, and all remaining limitations explicitly justified with evidence.
   F12000 and F1CS2000 are now `vrl` family roots in `batch_convert.py` (regression test).
 - **NASCAR SimRacing**: MTS 4.10/4.20 readers; 1,506 `.hdr`/`.dat` MP3 pairs decoded.
 - **SCGT**: 61 type-2 `.mas`; VRL→GTR2 converter verified (13,292/13,293 batch members).
+  Track packages COMPLETE (2026-12-13, per-archive): 61/61 archives - **13,292 VRL
+  meshes converted, 1 failed** (the known invalid member), 2,588 copied, 15,880 members
+  written, **189 SCN/AIW configs extracted** from the archives (`$HOME/tmp/opencode/
+  scgt_tracks/`). The tool now extracts scene/config members from archives and falls
+  back to the VRL converter in isolated attempts.
 - **RaceGMT**: full corpus run (2026-12-13) 643/643 written, 0 failures - also confirms
   the case-insensitive scanner finds every RaceGMT file; all 643 outputs re-parse with
   0 material problems.

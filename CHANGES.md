@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-13 - track_to_gtr2: archive-aware assembly; SCGT track packages complete
+
+Scene/config members (`.scn/.aiw/.gdb/.cam/.cin`) found inside MAS archives are now
+extracted to the package directory (GTR2 reads them loose; AIW is rewritten to SimBin
+conventions), `.vrl` members are routed to the converter, and the GTR1/VRL fallback
+attempts are isolated so a raising attempt no longer prevents the next one. A `--name`
+option sets the TRK base name. Full SCGT run (one package per archive): 61/61 archives,
+**13,292 VRL meshes converted, 1 failed** (the known invalid member), 2,588 copied,
+15,880 written, 189 SCN/AIW extracted. Quick tier 253/0.
+
 ## 2026-12-13 - track_to_gtr2: GTR (2004) support; renamed from gsc_track_to_gtr2
 
 The track packager is now `track_to_gtr2.py` (it covers the GSC family, RaceRoom-style

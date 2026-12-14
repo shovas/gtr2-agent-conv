@@ -79,7 +79,19 @@ def _convert_member_bytes(name: str, data: bytes) -> bytes | None:
             if converted is None and template is not None:
                 # GTR (2004) uses the third-magic descriptor layout.
                 import gtr1_to_gmt
-                converted = gtr1_to_gmt.gtr1_to_gmt(data, template)
+                try:
+                    converted = gtr1_to_gmt.gtr1_to_gmt(data, template)
+                except Exception:
+                    converted = None
+            if converted is None and template is not None:
+                # Sports Car GT packs VRL meshes.
+                vrl = stt.read_vrl(data)
+                if vrl and vrl["vertex_count"]:
+                    import vrl_to_gmt
+                    try:
+                        converted = vrl_to_gmt.vrl_to_gmt(vrl, template)
+                    except Exception:
+                        converted = None
         if converted is not None:
             gmt_format.parse_gmt(name, data=converted)
         return converted
@@ -92,16 +104,35 @@ def _convert_gmt(task: tuple[str, bytes]) -> bytes | None:
     return _convert_member_bytes(*task)
 
 
+# Scene/config members are extracted to the package directory (GTR2 reads
+# them as loose files), not kept inside the archive.
+_EXTRACT_SUFFIXES = (".scn", ".aiw", ".gdb", ".cam", ".cin")
+
+
+def _extract_member(package_dir: Path, name: str, data: bytes) -> bool:
+    """Write a scene/config member loose into the package; True if handled."""
+    suffix = Path(name).suffix.lower()
+    if suffix not in _EXTRACT_SUFFIXES:
+        return False
+    if data[:4] == b"\x0f\xb1\xff\xff":
+        data = media_tool.decrypt_jca_text(data)
+    if suffix == ".aiw":
+        data = stt.aiw_for_simbin(data.decode("latin-1")).encode("latin-1")
+    package_dir.mkdir(parents=True, exist_ok=True)
+    (package_dir / Path(name).name).write_bytes(data)
+    return True
+
+
 def convert_mas(source: Path, target: Path, limit: int = 0,
                 jobs: int = 1) -> dict:
     """Convert one AMS MAS archive into a GTR2 MAS archive."""
     _mtype, entries = mas_tool.read_archive(source)
     out_entries = []
-    report = {"converted": 0, "copied": 0, "failed": 0}
+    report = {"converted": 0, "copied": 0, "failed": 0, "extracted": 0}
     if jobs > 1:
         gmt_entries = [e for e in entries
                        if e.data is not None
-                       and Path(e.name).suffix.lower() in (".gmt", ".mts")]
+                       and Path(e.name).suffix.lower() in (".gmt", ".mts", ".vrl")]
         if limit:
             gmt_entries = gmt_entries[:limit]
         import os
@@ -128,6 +159,9 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                     type=entry.type, flags=entry.flags, data=converted)
                 report["converted"] += 1
                 converted_count += 1
+            elif _extract_member(target.parent, entry.name, entry.data):
+                report["extracted"] += 1
+                continue
             else:
                 report["copied"] += 1
             out_entries.append(entry)
@@ -140,7 +174,7 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
             continue
         if limit and report["converted"] >= limit:
             break
-        if Path(entry.name).suffix.lower() in (".gmt", ".mts"):
+        if Path(entry.name).suffix.lower() in (".gmt", ".mts", ".vrl"):
             converted = _convert_member_bytes(entry.name, entry.data)
             if converted is not None:
                 entry = mas_tool.Entry(
@@ -150,6 +184,9 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
             else:
                 report["failed"] += 1
                 continue
+        elif _extract_member(target.parent, entry.name, entry.data):
+            report["extracted"] += 1
+            continue
         else:
             report["copied"] += 1
         out_entries.append(entry)
@@ -161,7 +198,8 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
 
 def build(location: str | Path, layout: str | Path, target: str | Path,
           limit: int = 0, jobs: int = 1,
-          content_dir: str | Path | None = None) -> dict:
+          content_dir: str | Path | None = None,
+          name: str | None = None) -> dict:
     """Assemble one AMS track layout into ``target`` (a GTR2 track directory)."""
     location = Path(location)
     layout = Path(layout)
@@ -255,6 +293,12 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 stt.aiw_for_simbin(text).encode("latin-1"))
             report["configs"].append(path.name)
 
+    if source_scn is None and scn_text is None:
+        packed = next((p for p in sorted(target.iterdir())
+                       if p.suffix.lower() == ".scn"), None)
+        if packed is not None:
+            scn_text = packed.read_bytes().decode("latin-1")
+            report["scn_source"] = f"archive:{packed.name}"
     if source_trk is not None:
         # The title already ships a TRK (e.g. GTR 2004): keep it verbatim.
         trk = _config_bytes(source_trk).decode("latin-1")
@@ -267,7 +311,7 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             scn_text = "\r\n".join(scn_lines)
         trk = text_convert.scn_to_trk(scn_text, track_name=location.name)
         report["trk_source"] = "scn" if source_scn is not None else "synthesized" 
-    trk_path = target / f"{layout.name}.trk"
+    trk_path = target / f"{name or layout.name}.trk"
     trk_path.write_text(trk, encoding="latin-1")
     report["trk"] = trk_path.name
     return report
@@ -282,6 +326,8 @@ def main(argv=None) -> int:
                     help="max GMT members converted per archive (0 = all)")
     ap.add_argument("--jobs", type=int, default=1,
                     help="parallel GMT workers per archive (1 = serial, max 4)")
+    ap.add_argument("--name", default=None,
+                    help="TRK base name (default: the layout directory name)")
     ap.add_argument("--content-dir", default=None,
                     help="shared archive directory: convert location archives "
                          "once there instead of in every layout package")
@@ -289,7 +335,8 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     try:
         report = build(args.location, args.layout, args.target, limit=args.limit,
-                       jobs=args.jobs, content_dir=args.content_dir)
+                       jobs=args.jobs, content_dir=args.content_dir,
+                       name=args.name)
     except OSError as exc:
         print(f"gsc_track_to_gtr2: {exc}", file=sys.stderr)
         return 2
