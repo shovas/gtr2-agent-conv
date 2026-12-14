@@ -203,6 +203,16 @@ characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.
 - **Winding:** GSC, rF1 old-layout and GTR2 target meshes all show *inverted*
   face winding relative to stored normals (cross-product agreement ~0 forward,
   ~1 reversed). Do **not** flip indices during conversion.
+- **GTR1 placeholder descriptors.** Some GTR1 meshes carry a descriptor whose
+  index list is entirely `(0, 0, 0)` (Monza `FENCE6P*`, Viper brake lights) while
+  their real geometry sits in the rF1-style object mesh (8-u32 table at `0x11c`).
+  `gtr1_to_gmt.geometry_from_gtr1()` falls back to that object mesh when the
+  descriptor path yields no valid triangle; full-corpus result 36,125/36,128.
+  The last 3 (`Barcelona.gtr` `HOUSERED`/`TOWERCONTROL`, `Spa.gtr` `TRACK`) use
+  the `GMOTOR_GMT_1.00` container instead: header `GMOTOR_GMT_1.00\0`, then a u32
+  count and name table (`REDHOUSE02`, `TWRLB02`, `ROAD`), material records and
+  float blocks, but no rF1-style geometry table at `0x11c` nor a 0x194 descriptor
+  grid - undecoded, 0.008% of the corpus.
 - GTR1 48-byte vertices carry UV pairs in fields 9/10 (fields 8/11 are always
   zero in 20,017 sampled vertices). `gtr1_to_gmt.uvs_from_gtr1()` extracts
   them and `gtr1_to_gmt()` writes them into the GTR2 UV block; 30/30 sampled

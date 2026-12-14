@@ -124,13 +124,14 @@ corpus, and all remaining limitations explicitly justified with evidence.
 - **RaceGMT**: full corpus run (2026-12-13) 643/643 written, 0 failures - also confirms
   the case-insensitive scanner finds every RaceGMT file; all 643 outputs re-parse with
   0 material problems.
-- **GTR1 (GTR1Vanilla)**: 430 `.gtr` archives; batch 34,816/36,128 members. Vehicle-side
-  (2026-12-12): `convert_car()` on `GameData/Teams` (1,837 files, 232 `.car`/`.veh`) ->
-  232 car stubs, 960 archive members, 960 textures, 0 failed meshes. Probe
-  (2026-12-12, 3 GMTs per archive): 367 probed, 355 convertible (173 via the
-  object-mesh path); the 12 failures are descriptor-bearing meshes whose index lists
-  yield no valid triangles (IGA_Barcelona/IGA_ENNA/IGA_OSCHERSLEBEN track meshes,
-  Viper brake-light meshes) -> classified as degenerate index data, not a decoder gap.
+- **GTR1 (GTR1Vanilla)**: 430 `.gtr` archives; 36,125/36,128 GMTs decode after the
+  descriptor-fallback fix (was 34,816/36,128). Meshes whose descriptor index list is
+  degenerate (all zeros, formerly the "placeholder" failures such as Monza fences and
+  the Viper brake lights) now fall back to their rF1-style object mesh; only 3
+  `GMOTOR_GMT_1.00` files (Barcelona `HOUSERED`/`TOWERCONTROL`, Spa `TRACK`) carry no
+  decodable table at all. Bounded 500-member conversion sample: 500/500 written.
+  Vehicle-side (2026-12-12): `convert_car()` on `GameData/Teams` (1,837 files,
+  232 `.car`/`.veh`) -> 232 car stubs, 960 archive members, 960 textures, 0 failed.
 
 ### 2.3 Test tiers (measured)
 
