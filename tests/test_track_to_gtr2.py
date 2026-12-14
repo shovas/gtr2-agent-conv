@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from corpus_paths import CORPUS_ROOT  # noqa: E402
-import gsc_track_to_gtr2  # noqa: E402
+import track_to_gtr2  # noqa: E402
 import mas_tool  # noqa: E402
 import simbin_text_tool as stt  # noqa: E402
 
@@ -28,7 +28,7 @@ class AmsTrackPackageTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR", "/tmp")) as td:
             target = Path(td) / "out"
-            report = gsc_track_to_gtr2.build(
+            report = track_to_gtr2.build(
                 AMS, AMS / "Ibarra", target, limit=3)
             self.assertEqual(report["trk"], "Ibarra.trk")
             trk = (target / "Ibarra.trk").read_text(encoding="latin-1")
@@ -54,7 +54,7 @@ class AmsTrackPackageTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR", "/tmp")) as td:
             target = Path(td) / "out"
-            report = gsc_track_to_gtr2.build(loc, loc / "Viedma", target, limit=2)
+            report = track_to_gtr2.build(loc, loc / "Viedma", target, limit=2)
             self.assertEqual(report["scn_source"], "Viedma.SCN")
             trk = (target / "Viedma.trk").read_text(encoding="latin-1")
             self.assertIn("MASFile=Viedma.gtr", trk)
@@ -68,8 +68,8 @@ class AmsTrackPackageTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR", "/tmp")) as td:
             a, b = Path(td) / "a", Path(td) / "b"
-            r1 = gsc_track_to_gtr2.build(loc, loc / "Concordia", a, limit=4, jobs=1)
-            r2 = gsc_track_to_gtr2.build(loc, loc / "Concordia", b, limit=4, jobs=3)
+            r1 = track_to_gtr2.build(loc, loc / "Concordia", a, limit=4, jobs=1)
+            r2 = track_to_gtr2.build(loc, loc / "Concordia", b, limit=4, jobs=3)
             t1 = {k: (v["converted"], v["copied"], v["failed"], v["written"])
                   for k, v in r1["mas"].items()}
             t2 = {k: (v["converted"], v["copied"], v["failed"], v["written"])
@@ -91,8 +91,8 @@ class AmsTrackPackageTest(unittest.TestCase):
                 dir=os.environ.get("TMPDIR", "/tmp")) as td:
             content = Path(td) / "content"
             a, b = Path(td) / "a", Path(td) / "b"
-            r1 = gsc_track_to_gtr2.build(loc, first, a, limit=2, content_dir=content)
-            r2 = gsc_track_to_gtr2.build(loc, second, b, limit=2, content_dir=content)
+            r1 = track_to_gtr2.build(loc, first, a, limit=2, content_dir=content)
+            r2 = track_to_gtr2.build(loc, second, b, limit=2, content_dir=content)
             self.assertGreater(r1["mas"][next(iter(r1["mas"]))].get("written", 0), 0)
             self.assertEqual(r2["archives_reused"], len(r2["mas"]))
             self.assertEqual(list(b.glob("*.gtr")), [])

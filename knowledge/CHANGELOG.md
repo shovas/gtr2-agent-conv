@@ -5,7 +5,7 @@
   decrypt to their DDS magic); no wrapped media left in packages, regression-tested.
 
 ## 2026-12-13
-- gsc_track_to_gtr2 gained `--jobs` (bounded pool, max 4); serial/parallel reports and
+- track_to_gtr2 gained `--jobs` (bounded pool, max 4); serial/parallel reports and
   GMT bytes are identical (regression test).
 
 ## 2026-12-13
@@ -17,7 +17,7 @@
   outputs are byte-identical (regression test).
 
 ## 2026-12-13
-- `gsc_track_to_gtr2.py` (renamed from ams_track_to_gtr2): uses a layout's own SCN when
+- `track_to_gtr2.py` (renamed from ams_track_to_gtr2): uses a layout's own SCN when
   present, else synthesizes the TRK. Full Ibarra package: 1,176 converted / 297 copied /
   114 quality-gate rejects / 1,473 written; TC 2000 Viedma verified with its SCN.
 

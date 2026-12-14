@@ -274,7 +274,7 @@ long-term; bounded investigation budgets per step).
   (177,599/182,709 = 97.2% of the four original roots, each written mesh UV-verified
   against its decoded source). The stale cache was moved out of the repo
   (`$HOME/tmp/opencode/gsc_gmt_index_STALE_20261213.json`); a fresh survey rebuilds it.
-  Track packages (2026-12-13, `gsc_track_to_gtr2.py`): Top Race 24/24 layouts
+  Track packages (2026-12-13, `track_to_gtr2.py`): Top Race 24/24 layouts
   (36,588 converted), TC 2000 24/24 (30,332), Superleague 6/6 (3,636), Lexus 3/3
   (1,603), Copa 6/6 (12,038 converted, 28 failed). The runner discovers layouts by
   SCN or AIW, resolves `GameData/Locations` case-insensitively and iterates NUL-safely.
@@ -285,7 +285,7 @@ long-term; bounded investigation budgets per step).
   those stay loose (AIW 145, GDB 173, CAM 174 files) while only 2 `.scn` and 0 `.trk` exist
   in the whole corpus. So a GTR2 track package for AMS needs the TRK/SCN synthesized from
   GDB + AIW + the mesh archives rather than converted - **implemented 2026-12-13** as
-  `gsc_track_to_gtr2.py` (MAS -> validated GTR2 archives with GSC GMT decoding,
+  `track_to_gtr2.py` (MAS -> validated GTR2 archives with GSC GMT decoding,
   JCA-decrypted GDB/CAM/CIN, SimBin AIW, synthesized TRK). Bounded Ibarra run
   (`--limit 40`): 4 archives, 80 GMTs converted, 291 files copied, 0 failed, 371 members
   written; `Ibarra.trk` references all four `.gtr` archives + Misc.gtr; AIW parses with
@@ -301,6 +301,10 @@ long-term; bounded investigation budgets per step).
   archive ONCE (resumable by existence) instead of duplicating it per layout - verified
   on InterlagosHistoric: Interlagos76 filled 115 MB (5 archives, 228 GMTs at limit 100)
   and InterlagosOuter reused all 5 archives, writing only its 5 config files.
+  GTR 2004 track packaging works too (2026-12-13): `track_to_gtr2.py` now falls back to
+  the GTR1 member converter and accepts `.gtr`/`.gtl` archives; a layout's own TRK is
+  preferred over SCN/synthesis. Bounded `OvalHM` run: 2 archives, 40 GMTs converted,
+  0 failed.
   Full Automobilista track run COMPLETE (2026-12-13): 122 layouts, all `EXIT=0` -
   **50,873 GMTs converted, 2,445 failed (4.6%), 214,587 members written** with shared
   content (6.6 GB of archives converted once). Verified with
@@ -309,7 +313,7 @@ long-term; bounded investigation budgets per step).
   TC 2000 `Viedma` uses its own SCN (`scn_source=Viedma.SCN`) and produces a valid TRK.
   Full Ibarra package (no limit) COMPLETE: 1,176 GMTs converted, 297 copied,
   **114 failed** (members the geometry quality gate rejects), 1,473 members written.
-  Regression test `tests/test_gsc_track_to_gtr2.py` (2 tests). Remaining: full-corpus
+  Regression test `tests/test_track_to_gtr2.py` (2 tests). Remaining: full-corpus
   runs per title and review of the 114 rejects.
 - **Next steps**:
   1. **Full corpus coverage measurement**: `batch_convert.py --jobs 4 --limit 0` (4 original
@@ -460,7 +464,7 @@ long-term; bounded investigation budgets per step).
 - **Next steps**: review the 120 BLACKDIRT prefix notes (material naming gap, not a
   converter bug); texture/sound conversion.
   Track packages (2026-12-13): full run over all 24 Top Race layouts with
-  `gsc_track_to_gtr2.py` COMPLETE - 24/24 EXIT=0, 52 archives, **36,588 GMTs converted**,
+  `track_to_gtr2.py` COMPLETE - 24/24 EXIT=0, 52 archives, **36,588 GMTs converted**,
   12,618 copied, **2 failed**, **49,206 members written**, 72 configs and **24 TRKs**.
   Reports: `$HOME/tmp/opencode/tr2009_tracks/` (per-layout JSON + run.log).
 
@@ -835,7 +839,7 @@ written and **177,599 unique files on disk** (EXIT=0). The full Race07 sweep con
 number at **107 distinct unresolved names / 150 instances** (67/67 tracks, 0 invalid,
 0 errors). The old survey's low decodable ratio was withdrawn (stale cache; the batch
 runs at 97.2% are the verified truth). Track packaging is now a working converter
-capability: `gsc_track_to_gtr2.py` builds GTR2-style track directories for the GSC family
+capability: `track_to_gtr2.py` builds GTR2-style track directories for the GSC family
 (real-SCN or synthesized TRK), with a complete Ibarra package and TC 2000 Viedma
 verified. The runtime critical path is a fully documented blocker: the wineserver
 returns `create_device_manager() = ACCESS_DENIED` via `check_object_access`, win32u

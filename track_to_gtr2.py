@@ -42,9 +42,22 @@ def _config_bytes(path: Path) -> bytes:
     return data
 
 
-def _convert_gmt(task: tuple[str, bytes]) -> bytes | None:
-    """Worker: convert one GMT member (new -> old -> ISI skip=4), or None."""
-    name, data = task
+_TEMPLATE: bytes | None = None
+
+
+def _gtr2_template() -> bytes | None:
+    """A stock GTR2 GMT used as the structural template for GTR1 members."""
+    global _TEMPLATE
+    if _TEMPLATE is None:
+        from corpus_paths import CORPUS_ROOT
+        path = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+                / "M-FPDriver2.gmt")
+        _TEMPLATE = path.read_bytes() if path.is_file() else b""
+    return _TEMPLATE or None
+
+
+def _convert_member_bytes(name: str, data: bytes) -> bytes | None:
+    """Convert one GMT member: GTR2 passthrough -> plain old -> ISI skip=4 -> GTR1."""
     try:
         if gmt_layout.is_new(data):
             converted = data
@@ -52,11 +65,22 @@ def _convert_gmt(task: tuple[str, bytes]) -> bytes | None:
             converted = gmt_layout.old_to_new_semantic(data)
         else:
             converted = gmt_layout.gsc_member_to_gtr2(data)
+            if converted is None:
+                template = _gtr2_template()
+                if template is not None:
+                    # GTR (2004) uses the third-magic descriptor layout.
+                    import gtr1_to_gmt
+                    converted = gtr1_to_gmt.gtr1_to_gmt(data, template)
         if converted is not None:
             gmt_format.parse_gmt(name, data=converted)
         return converted
     except Exception:
         return None
+
+
+def _convert_gmt(task: tuple[str, bytes]) -> bytes | None:
+    """Worker: convert one GMT member, or None."""
+    return _convert_member_bytes(*task)
 
 
 def convert_mas(source: Path, target: Path, limit: int = 0,
@@ -108,24 +132,7 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
         if limit and report["converted"] >= limit:
             break
         if Path(entry.name).suffix.lower() == ".gmt":
-            data = entry.data
-            converted = None
-            try:
-                if gmt_layout.is_new(data):
-                    # Already GTR2 layout (e.g. mixed archives).
-                    converted = data
-                    gmt_format.parse_gmt(entry.name, data=converted)
-                elif gmt_layout.is_old(data):
-                    # Plain old-layout member (e.g. Lexus).
-                    converted = gmt_layout.old_to_new_semantic(data)
-                    gmt_format.parse_gmt(entry.name, data=converted)
-                else:
-                    # ISI-encrypted member (GSC family).
-                    converted = gmt_layout.gsc_member_to_gtr2(data)
-                    if converted is not None:
-                        gmt_format.parse_gmt(entry.name, data=converted)
-            except Exception:
-                converted = None
+            converted = _convert_member_bytes(entry.name, entry.data)
             if converted is not None:
                 entry = mas_tool.Entry(
                     name=entry.name, offset=0, size=len(converted), zsize=0,
@@ -157,6 +164,8 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     # Read the layout SCN first (if any) so its MASFile list can drive which
     # archives to convert - shared archives such as Commonmaps.MAS live at the
     # Locations root, not inside the track folder.
+    source_trk = next((p for p in sorted(layout.iterdir())
+                       if p.suffix.lower() == ".trk"), None)
     source_scn = next((p for p in sorted(layout.iterdir())
                        if p.suffix.lower() == ".scn"), None)
     scn_text = (_config_bytes(source_scn).decode("latin-1")
@@ -180,7 +189,8 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 if not directory.is_dir():
                     continue
                 for candidate in sorted(directory.iterdir()):
-                    if (candidate.is_file() and candidate.suffix.lower() == ".mas"
+                    if (candidate.is_file()
+                            and candidate.suffix.lower() in (".mas", ".gtr", ".gtl")
                             and candidate.stem.lower() == stem.lower()):
                         found = candidate
                         break
@@ -192,7 +202,8 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 report["unresolved_mas"].append(stem)
     else:
         archives = sorted(p for p in location.rglob("*")
-                          if p.is_file() and p.suffix.lower() == ".mas")
+                          if p.is_file()
+                          and p.suffix.lower() in (".mas", ".gtr", ".gtl"))
 
     gtr_names = []
     seen = set()
@@ -235,12 +246,18 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 stt.aiw_for_simbin(text).encode("latin-1"))
             report["configs"].append(path.name)
 
-    if scn_text is None:
-        scn_lines = ["CUBEASF", "", "SearchPath=."]
-        scn_lines += [f"MASFile={name}" for name in gtr_names]
-        scn_lines += ["", "View=mainview", ""]
-        scn_text = "\r\n".join(scn_lines)
-    trk = text_convert.scn_to_trk(scn_text, track_name=location.name)
+    if source_trk is not None:
+        # The title already ships a TRK (e.g. GTR 2004): keep it verbatim.
+        trk = _config_bytes(source_trk).decode("latin-1")
+        report["trk_source"] = source_trk.name
+    else:
+        if scn_text is None:
+            scn_lines = ["CUBEASF", "", "SearchPath=."]
+            scn_lines += [f"MASFile={name}" for name in gtr_names]
+            scn_lines += ["", "View=mainview", ""]
+            scn_text = "\r\n".join(scn_lines)
+        trk = text_convert.scn_to_trk(scn_text, track_name=location.name)
+        report["trk_source"] = "scn" if source_scn is not None else "synthesized" 
     trk_path = target / f"{layout.name}.trk"
     trk_path.write_text(trk, encoding="latin-1")
     report["trk"] = trk_path.name

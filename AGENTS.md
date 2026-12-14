@@ -34,7 +34,7 @@ Automatically Git commit each successful, verified, logically coherent change us
   `mts_format.py`, `race_gmt.py`, `phs_tool.py`, `vehicle_to_gtr2.py` (shared facade),
   `carryover_to_gtr2.py` (byte-preserving archive carryover),
   `rf1_to_gtr2.py`/`gtl_to_gtr2.py`/`raceroom_to_gtr2.py`,
-  `gsc_track_to_gtr2.py`/`raceroom_track_to_gtr2.py` (track packages),
+  `track_to_gtr2.py`/`raceroom_track_to_gtr2.py` (track packages),
   `text_convert.py`, `simbin_text_tool.py`, `simbin_events_tool.py`,
   `ghost_align.py`, `gzip_simbin_tool.py`, `fxm_tool.py`, `media_tool.py`,
   `anm_format.py`, `vrl_to_gmt.py`, `gtr1_to_gmt.py`, `batch_convert.py`,

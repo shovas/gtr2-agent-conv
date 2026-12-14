@@ -2,7 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
-## 2026-12-13 - gsc_track_to_gtr2: reused archives report their written counts
+## 2026-12-13 - track_to_gtr2: GTR (2004) support; renamed from gsc_track_to_gtr2
+
+The track packager is now `track_to_gtr2.py` (it covers the GSC family, RaceRoom-style
+loose trees and GTR 2004). New: a GTR1 fallback in the member converter (third-magic
+descriptor GMTs rebuilt with `gtr1_to_gmt` against a stock GTR2 template), archive
+discovery for `.gtr`/`.gtl` as well as `.mas`, and preference for a layout's own TRK
+over SCN/synthesis. Verified on GTR1 `OvalHM`: 2 archives, 40 GMTs converted (limit),
+0 failed, source TRK kept. Module tests 4/4, quick tier 253/0.
+
+## 2026-12-13 - track_to_gtr2: reused archives report their written counts
 
 Shared-content reuse entries now carry `written` (the member count of the existing
 archive), so a run report is self-describing and per-layout written totals can be
@@ -10,7 +19,7 @@ verified against the archives on disk. A scratch verifier
 (`aggregate_track_packages.py`) now passes for every AMS layout package. Module tests
 4/4, quick tier 253/0.
 
-## 2026-12-13 - gsc_track_to_gtr2: --content-dir for shared track content
+## 2026-12-13 - track_to_gtr2: --content-dir for shared track content
 
 Location archives are converted once into a shared directory (resumable by existence)
 instead of being duplicated in every layout package. Verified on InterlagosHistoric:
@@ -39,9 +48,9 @@ wrapped, which GTR2 cannot read. It now decrypts them with the `volvo` custom ke
 (verified: DDS payloads decrypt to their DDS magic). Bounded run: 542 media decrypted,
 0 errors, no wrapped files left; the regression test asserts it. Quick tier 253/0.
 
-## 2026-12-13 - gsc_track_to_gtr2: --jobs for GMT conversion
+## 2026-12-13 - track_to_gtr2: --jobs for GMT conversion
 
-`gsc_track_to_gtr2.py` gained `--jobs N` (bounded pool, max 4) for converting a MAS
+`track_to_gtr2.py` gained `--jobs N` (bounded pool, max 4) for converting a MAS
 archive's GMT members in parallel; the serial and parallel paths share identical
 `--limit` semantics and produce identical reports and byte-identical GMTs (regression
 test `test_parallel_jobs_match_serial`). Quick tier 253/0.
@@ -73,7 +82,7 @@ outputs (regression test `test_parallel_jobs_match_serial`). Quick tier 253/0.
 
 ## 2026-12-13 - Document the track-packaging tools
 
-`AGENTS.md` lists `gsc_track_to_gtr2.py`/`raceroom_track_to_gtr2.py`, and `FEATURES.md`
+`AGENTS.md` lists `track_to_gtr2.py`/`raceroom_track_to_gtr2.py`, and `FEATURES.md`
 gains an "Assemble complete track packages" section with commands and examples.
 
 ## 2026-12-13 - Copa tracks packaged; track runner hardened
@@ -93,25 +102,25 @@ rejected. Full Lexus track run: 3/3 layouts EXIT=0, 9 archives, **1,603 GMTs con
 
 ## 2026-12-13 - Superleague F2009: all 6 track layouts packaged
 
-Full `gsc_track_to_gtr2.py` run: 6/6 layouts EXIT=0, 19 archives, **3,636 GMTs
+Full `track_to_gtr2.py` run: 6/6 layouts EXIT=0, 19 archives, **3,636 GMTs
 converted**, 2,325 copied, **0 failed**, 5,961 members written. Includes `Magny Cours`
 after fixing the runner to iterate find output NUL-safely (spaces in track names).
 Reports: `$HOME/tmp/opencode/superleague_tracks/`. WS9 updated.
 
 ## 2026-12-13 - TC 2000: all 24 track layouts packaged
 
-Full `gsc_track_to_gtr2.py` run over TC 2000: 24/24 layouts EXIT=0, 71 archives,
+Full `track_to_gtr2.py` run over TC 2000: 24/24 layouts EXIT=0, 71 archives,
 **30,332 GMTs converted**, 14,074 copied, **2 failed**, **44,406 members written**,
 72 configs, **24 TRKs**. Reports: `$HOME/tmp/opencode/tc2000_tracks/`. WS10 updated.
 
 ## 2026-12-13 - Top Race 2009: all 24 track layouts packaged
 
-Full `gsc_track_to_gtr2.py` run over Top Race 2009: 24/24 layouts EXIT=0, 52 archives,
+Full `track_to_gtr2.py` run over Top Race 2009: 24/24 layouts EXIT=0, 52 archives,
 **36,588 GMTs converted**, 12,618 copied, **2 failed**, **49,206 members written**, 72
 configs, **24 TRKs**. Reports: `$HOME/tmp/opencode/tr2009_tracks/`. WS7 updated; quick
 tier 253/0.
 
-## 2026-12-13 - gsc_track_to_gtr2 resolves archives from the SCN's MASFile list
+## 2026-12-13 - track_to_gtr2 resolves archives from the SCN's MASFile list
 
 Previously only MAS archives inside the track folder were converted, so a TRK could
 reference shared archives (e.g. Commonmaps.MAS at the Locations root, Misc.gtr from GTR2)
@@ -120,14 +129,14 @@ each one across the layout, track, Locations, Shared and GameData folders, recor
 unresolved name. Bahia verified: Commonmaps.mas + Bahia.mas converted, 0 unresolved.
 Module tests 2/2 pass.
 
-## 2026-12-13 - gsc_track_to_gtr2 generalizes to the GSC family; full Ibarra package built
+## 2026-12-13 - track_to_gtr2 generalizes to the GSC family; full Ibarra package built
 
-The AMS track builder was renamed to `gsc_track_to_gtr2.py` and now uses a layout's own
+The AMS track builder was renamed to `track_to_gtr2.py` and now uses a layout's own
 SCN when present (TC 2000, Top Race, Superleague, Lexus ship one) instead of always
 synthesizing it. Verified on TC 2000 Viedma (`scn_source=Viedma.SCN`, valid TRK) and with
 a full Ibarra package (no limit): 1,176 GMTs converted, 297 copied, 114 rejected by the
 geometry quality gate, 1,473 members written. Tests: 2 in
-`tests/test_gsc_track_to_gtr2.py`. Quick tier 253/0.
+`tests/test_track_to_gtr2.py`. Quick tier 253/0.
 
 ## 2026-12-13 - Host-Wine attempt 2: GTR2Config renders blank under wined3d
 

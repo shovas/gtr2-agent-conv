@@ -132,7 +132,7 @@ python3 carryover_to_gtr2.py <source-archive-or-dir> <target.gtr> [--reference <
 ## Assemble complete track packages
 
 **What it does**: Turns a whole track location into a GTR2-style track directory.
-For the GSC family (`gsc_track_to_gtr2.py`) it converts the MAS archives (GSC GMTs
+For the GSC family (`track_to_gtr2.py`) it converts the MAS archives (GSC GMTs
 decoded, textures carried), decrypts and copies the GDB/CAM/CIN configs, rewrites the
 AIW to SimBin conventions and produces the TRK from the layout's own SCN (or synthesizes
 one). For RaceRoom (`raceroom_track_to_gtr2.py`) it converts the loose GMT tree,
@@ -145,7 +145,7 @@ SearchPath structure.
 
 **Commands**:
 ```bash
-python3 gsc_track_to_gtr2.py <location-dir> <layout-dir> <output-dir> [--limit N] [--report report.json]
+python3 track_to_gtr2.py <location-dir> <layout-dir> <output-dir> [--limit N] [--report report.json]
 python3 raceroom_track_to_gtr2.py <location-dir> <layout-dir> <output-dir> [--limit N] [--report report.json]
 ```
 A runner for whole titles lives in scratch: `run_track_packages.sh <CorpusName> <output-name>`.
