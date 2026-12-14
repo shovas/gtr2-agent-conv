@@ -85,6 +85,12 @@ user-meaningful. Documentation accuracy completes a task.
 Persistent memory in `knowledge/`: `INDEX.md` (topic/keyword discovery),
 `SUMMARY.md` (verified state), `SOURCES.md` (source inventory), `topics/`
 (details + exact source locations), `CHANGELOG.md`.
+**Every new doc/topic must be indexed or it is effectively invisible.** When you add
+a nested document (a new `knowledge/topics/*.md`, or a `docs/*.md` guide that future
+work depends on), also update `knowledge/INDEX.md` in the same change: add a topic row
+(keywords/aliases, use-for, relative link) and, if it answers a recurring question, a
+quick-navigation line. Prefer linking from an existing row over duplicating content,
+keep the index ≤16 KiB, and make links relative to the index file.
 At the start of substantive tasks consult `knowledge/INDEX.md`, identify direct
 and adjacent topics, read topic docs, then original sources for authoritative
 detail — never rely solely on summaries when originals exist. Use targeted
