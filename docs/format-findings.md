@@ -828,6 +828,15 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   not per archive: `batch_convert`'s `oldgmt` family tries the plain layout first,
   then the skip=4 decryption, and passes already-GTR2 members through after
   structural verification (Lexus full run: 1,712/1,712 written).
+- **ANM carries named bones with TRS keys, but the name offsets drift** (2026-12-13):
+  F1 2002 `.anm` members parse to multi-bone files (e.g. 35 bones with `_END`, `MB`,
+  `ULDER`, ...) whose keys hold position + quaternion + time. The raw file contains
+  the full names (`SHOULDER` at offset 58,641) while the parser reads them 3 bytes
+  late (`ULDER`), and the assumed fixed per-bone stride (40-byte header + `declared`
+  32-byte keys) does not hold for every bone - consistent with per-bone key counts
+  rather than one global count. `anm_format.read_anm()` therefore decodes bone
+  transforms but may mis-name/mis-align later bones. Next step: locate a per-bone
+  count field (or a separate name table) in the file.
 - **`.mts` members are sometimes nested MAS archives, not CUBE MTS** (2026-12-12):
   F1 2001's 11,365 `.mts` payloads all start with a u32 entry count + 8-char names
   (`PEOPLEA`, `ROADA`, ...) and read as MAS type-2 archives with `mas_tool`;
