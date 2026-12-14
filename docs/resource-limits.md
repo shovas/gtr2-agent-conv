@@ -36,6 +36,39 @@ machines. Applies to conversion jobs, test runs, and runtime launches.
 | `vehicle_to_gtr2.py` | single-threaded | 1 | inherits caller |
 | GTR2 runtime launch | see `docs/gtr2-runtime-setup.md` | `ulimit -u` | nice 5, ionice class 2 |
 
+## Check limits before creating or running a tool
+
+Always inspect the current limits before launching anything that can spawn many
+processes, open many files or hold large buffers:
+
+```bash
+ulimit -a            # everything at a glance
+ulimit -u            # max user processes (the storm guard)
+ulimit -n            # open files
+ulimit -s            # stack size per thread
+ulimit -v; ulimit -m # virtual / resident memory caps (unlimited here)
+```
+
+Measured in this environment (2026-12-13): `nproc` soft 500 / hard 1000,
+`nofile` 524,288, stack 8 MB, data/virtual memory unlimited, core dumps 0.
+
+What matters for which tool class:
+
+| Tool class | Limit to watch | Symptom when hit |
+|---|---|---|
+| Wine/GTR2 launches (any prefix) | `-u` (processes) | fork failures, `winedbg`/`conhost` storms (see the incident above) |
+| `batch_to_gtr2` / whole-game drivers with `--jobs` | `-u`, memory | fork failures; OOM under 4 workers on huge archives |
+| Conversions over 100k-file trees | `-n` (open files) | `Too many open files` |
+| Threaded runtimes (`run_tests.py`) | `-u`, stack `-s` | worker crashes on deep recursion |
+| Anything writing multi-GB output | disk (not ulimit) | see `df -h /home` first |
+
+Rules:
+- Lower `ulimit -u` for unattended Wine runs (never raise it); check the hard cap
+  with `ulimit -Hu` because raising the soft limit above it silently fails.
+- Check `df -h` before any full-corpus run that writes archives.
+- If a tool may exceed a limit, bound its workers (`--jobs`) instead of raising limits.
+- Record the measured limits in the run report when a job is long-lived.
+
 ## Rules
 
 - Every long-running launcher gets a **process cap** (`ulimit -u`), a **nice/ionice
