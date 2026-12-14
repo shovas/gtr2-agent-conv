@@ -67,6 +67,17 @@ validity nor byte preservation.
 - **Reconsider when:** bone/skeleton resources are located in related releases,
   exporters, SDKs, or an engine-side skinning consumer is traced.
 
+### CUBE skinning data search (2026-12-13)
+
+Exhausted sources for per-vertex bone indices/weights: the MTS streams
+(32-byte tails are zeros/unit basis, 16-byte tails are normals/sentinels, rig
+triples index descriptor vertices 0..442 vs 443 entries), the ANM skeletons
+(Biped bone names, local transforms <1 unit, no name overlap with MTS
+submeshes), `.gen`/`.pm` files (`.pm` is a text physics config), the reference
+projects (`open-rFactor`, `rfactortools`, `ac2gtr2`) and the ISI documentation
+archive (no CUBE MTS references). Skinned CUBE positions cannot be recovered
+from the available corpus data.
+
 ## 5. HAT leaf non-index fields — unresolved
 
 - Leaf triples are decoded and spatially interpreted (see `docs/format-findings.md`).
