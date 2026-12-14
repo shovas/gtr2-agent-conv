@@ -74,9 +74,9 @@ Exhausted sources for per-vertex bone indices/weights: the MTS streams
 triples index descriptor vertices 0..442 vs 443 entries), the ANM skeletons
 (Biped bone names, local transforms <1 unit, no name overlap with MTS
 submeshes), `.gen`/`.pm` files (`.pm` is a text physics config), the reference
-projects (`open-rFactor`, `rfactortools`, `ac2gtr2`) and the ISI documentation
-archive (no CUBE MTS references). Skinned CUBE positions cannot be recovered
-from the available corpus data.
+projects (`open-rFactor`, `rfactortools`, `ac2gtr2`), the ISI documentation
+archive and public web searches (no CUBE MTS references). Skinned CUBE positions
+cannot be recovered from the available corpus data.
 
 ## 5. HAT leaf non-index fields — unresolved
 
