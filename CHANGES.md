@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - NASCAR Thunder 2003 tracks regenerated: 21,061 meshes (was 406)
+
+125-layout NASCAR SimRacing and 60-layout NT2003 track sets rerun with the working MTS
+decoder: NT2003 60/60 layouts, EXIT=0, **21,061 MTS meshes converted (was 406), 0 failed,
+47,745 members written**, disk-verified.
+
 ## 2026-12-14 - NASCAR SimRacing tracks regenerated: 92,022 meshes (was 0)
 
 After the CUBE vertex-buffer decoder and the resolver/MTS-gate fixes, the full NASCAR
