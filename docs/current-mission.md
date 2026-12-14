@@ -874,9 +874,8 @@ pushed and the working tree is clean.
      (`$HOME/tmp/opencode/mts_full/report.txt`, 976 MB of GMTs).
    - Update `docs/current-mission.md`, `docs/conversion-matrix.md` (NASCAR SimRacing and
      F1 rows), `conversion_status.py` and `CAPABILITIES.md`.
-2. **Stratified validation of the outputs** [OPEN]
-   - Re-parse every 100th written GMT and run `validate_materials.check_gmt`; report
-     counts as done for the RaceRoom and GSC batches.
+2. ~~**Stratified validation of the outputs**~~ [DONE 2026-12-13] - every 100th written
+   GMT (774 of 77,338): 774/774 re-parse, 774 meshes, 0 material-validation problems.
 3. **Keep the 4.20 hard-blocker entry closed** [DONE]
    - `docs/negative-results-index.md` §4 already records the resolution; no further
      entries for MTS should be added except genuinely new negatives.
