@@ -890,7 +890,10 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   (`PEOPLEA`, `ROADA`, ...) and read as MAS type-2 archives with `mas_tool`;
   F1 2002 has 12,640 true CUBE MTS 4.10 plus 460 nested-MAS payloads. A 50-payload
   F1 2001 sample read 50/50 as nested MAS (169 inner entries: 143 extension-less,
-  25 `.bmp`). Classify by the first 16 bytes before assuming CUBE MTS. The many
+  25 `.bmp`). Classify by the first 16 bytes before assuming CUBE MTS. The
+  inner members are small numeric/name fragments (1.0f patterns, zeros, a
+  `VALSCONE` token across a 20-archive probe), not meshes - so unpacking nested
+  MAS does not yield additional convertible geometry. The many
   skinned meshes with NaN/huge local coordinates require external bone data
   and are skipped. Full-tier test: `test_mts_converts_to_gtr2_gmt`.
 
