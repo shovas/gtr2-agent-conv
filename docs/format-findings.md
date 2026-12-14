@@ -838,8 +838,13 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   transforms but may mis-name/mis-align later bones. Hexdump follow-up: the stored
   names are complete (`LTOE_END`, `RTOE_END`, `RSHOULDER`) and the parser's 12-byte
   window begins 3-4 bytes late; each name is followed by a constant trailer
-  (`4b 00 00 14 f4 12 00 db 80 fb 77 18 44 f9 77 ff ff ff ff 24 f4 12 00`). Next step:
-  locate the exact field boundary (and any per-bone count) in the file.
+  (`4b 00 00 14 f4 12 00 db 80 fb 77 18 44 f9 77 ff ff ff ff 24 f4 12 00`).
+  Established: the 32-byte key stride is right (evenly spaced times 0.0329, 0.0658,
+  ... with unit quaternions on all sampled keys), so the drift is NOT a wrong key
+  size - it must come from variable per-bone record sizes (some bones carry extra
+  bytes/keys) or a second array per bone (44-byte header + 2x304 32-byte keys +
+  36-byte trailer = the observed 19,536 two-bone span). Next step: scan every
+  name-like token position in the file and fit the record-size sequence.
 - **`.mts` members are sometimes nested MAS archives, not CUBE MTS** (2026-12-12):
   F1 2001's 11,365 `.mts` payloads all start with a u32 entry count + 8-char names
   (`PEOPLEA`, `ROADA`, ...) and read as MAS type-2 archives with `mas_tool`;
