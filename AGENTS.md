@@ -24,6 +24,7 @@ Automatically Git commit each successful, verified, logically coherent change us
 
 ## Commands
 - **Before any test run read `docs/testing-protocol.md`** (tiers, sampling, budgets).
+- **Before launching long, parallel or Wine runs, check limits** (`ulimit -a`, `df -h`) - see `docs/resource-limits.md`; bound workers instead of raising limits.
 - Tests: `python3 run_tests.py --mode quick|normal|full` (default normal; `--list`
   tiers, `--coverage` optional). Plain suite: `python3 -m unittest discover -s tests -v`.
 - Pre-push: `python3 pre_push_check.py` must pass (allowlists `shovas` + noreply email).
