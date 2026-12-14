@@ -17,6 +17,11 @@ gap:
   synthesized from a minimal SCN (SearchPath + MASFile list), via
   ``text_convert.scn_to_trk``.
 
+Also covers GTR (2004): its `.gtr` archives are GMOTORMAS10 and its members
+are third-magic GTR1 GMTs (converted through `gtr1_to_gmt`), and its existing
+TRKs are reused verbatim. Verified on all 14 GTR1 locations (39,934 files, only
+the 3 `GMOTOR_GMT_1.00` members rejected).
+
 This produces an offline-validated GTR2 directory tree, not in-game acceptance.
 """
 from __future__ import annotations
