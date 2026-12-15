@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 20:45:00 -0500
+- Added `track_metadata_delta_report.py` + tests; archived 4-family converted
+  track AIW/GDB/TRK/HAT delta report (all clean, only known design drops and
+  source-side optional stock gaps); §13 N15/N16 docs; quick 300/0/3 (44 modules,
+  33.7 s).
 ## 2026-12-15 20:15:00 -0500
 - Audited bounded converted track packages across GSC/GTR/GTL/RF1 (4 packages,
   6 TRKs, 3,248 mesh refs, 0 problems/material warnings) and archived report;

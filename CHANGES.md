@@ -2,6 +2,22 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 20:45:00 -0500 - Add track metadata delta report and classify source-vs-converted AIW/GDB/TRK/HAT gaps
+
+- Added `track_metadata_delta_report.py` + quick tests: compares source vs
+  converted AIW/GDB/TRK key sets, classifies known rFactor-only AIW drops and
+  SCN->TRK schema transitions vs unexplained drops, compares same-layout stock
+  GTR2 coverage and reports HAT presence/candidates. CLI/JSON.
+- Archived bounded sample `converted_track_metadata_delta_20261215.json` across
+  GSC Velopark, GTR Anderstorp, GTL Anderstorp, RF1 Joesville: 4/4 clean
+  (`unexplained_drops` empty). AIW GSC/RF1 drop only known RFACTOR_ONLY_AIW_TAGS
+  and add `wp_event`; GDB/TRK no drops; GTL/RF1 add template session keys;
+  GTR/GTL same-layout stock missing optional weather/lighting/pit keys are
+  source-side; TRK schema dropped keys empty; all converted HATs absent with
+  Anderstorp stock HAT candidates recorded. Updated §13 N15/N16,
+  CAPABILITIES/FEATURES/AGENTS/knowledge. Quick tier 300/0/3 (44 modules,
+  33.7 s).
+
 ## 2026-12-15 20:15:00 -0500 - Audit representative converted track packages across four families
 
 - Generated bounded scratch packages and audited with extended

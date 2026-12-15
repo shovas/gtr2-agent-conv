@@ -178,7 +178,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 298 (0 failures, 3 skipped, 43 modules) | 37.4 s (2026-12-15 run after combined install-tree audit) | First for any scoped change |
+| Quick | 300 (0 failures, 3 skipped, 44 modules) | 33.7 s (2026-12-15 run after track metadata delta report) | First for any scoped change |
 | Normal | 505 (0 failures, 5 skipped, 66 modules) | 524.8 s (2026-12-15 run after combined install-tree audit; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1016,7 +1016,7 @@ every verified change.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
-  date-named keep folders: now 1,628 files on disk; 1,627 manifest entries, 103.46 MB after 2026-12-15 reports;
+  date-named keep folders: now 1,629 files on disk; 1,628 manifest entries, 103.47 MB after 2026-12-15 reports;
   `MANIFEST.json`) per `docs/tmpdir-policy.md` and
   `docs/archive-reorganization-20261215.md` (includes input helpers
   `tools-and-scripts/tools/{win_click.py,xdotool,python-win32}`, scripts,
@@ -2312,8 +2312,7 @@ validation; stock GTR2 15-location control audit found 0 semantic problems
 (`stock_gtr2_semantic_control_20261215.json`) and a bounded converted-package
 sample across GSC/GTR/GTL/RF1 found 0 missing refs/0 AIW/GDB/GMT/material
 problems with HAT absent in all 4 samples (`converted_package_audit_sample_20261215.json`).
-Remaining: per-family source-vs-stock AIW/GDB/TRK/HAT delta table, template-derived
-optional key closure/HAT transfer, and converter bug fixes where proven.
+**Track metadata delta report 2026-12-15**: added `track_metadata_delta_report.py` + tests; bounded converted-source comparison over GSC Velopark, GTR Anderstorp, GTL Anderstorp, RF1 Joesville (`converted_track_metadata_delta_20261215.json`) is clean on all 4 (`unexplained_drops` empty). AIW drops are exactly known rFactor-only tags (9 GSC / 12 RF1) with `wp_event` added; GTL/GTR AIW key sets unchanged. GDB/TRK have no drops; GTL/RF1 add GTR2 template session keys; same-layout stock GTR2 comparisons show source-side optional weather/lighting/pit differences (GTR AIW missing `scrori/scrpos`; GTR GDB missing 10 lighting/weather keys; GTL GDB missing 16 optional keys) with no converter loss. TRK SCN->TRK schema drops are empty (GSC/RF1). All converted `.hat` absent; Anderstorp stock HAT candidates `3ANDERSTORP.hat`/`SANDERSTORP.hat` recorded for template follow-up. Remaining: broaden per-family delta table across all titles, optional template-key/HAT transfer decisions, and converter bug fixes where proven.
 
 **Steps**:
 1. Audit each track family's conversion vs stock GTR2 for AIW/GDB/TRK/HAT key

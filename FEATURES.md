@@ -91,6 +91,7 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 - `python3 install_tree.py <target-GameData> --car <car-pkg> --track <track-pkg> [--talent-source <source-Talent>] [--dry-run]`
 - `python3 vehicle_metadata_report.py <converted-car-or-talent-tree> [--kind car|talent] --json`
 - `python3 install_tree.py <GameData> --audit-existing [--sample-gmt 0]`
+- `python3 track_metadata_delta_report.py --case FAMILY,NAME,SOURCE_DIR,CONVERTED_DIR --json`
 - `python3 audio_ui_inventory.py --family <name> --json`
 - `python3 audio_ui_inventory.py <converted-car> --converted-root <source-car> --json`
 - `python3 physics_compat_report.py --family <name> --json`

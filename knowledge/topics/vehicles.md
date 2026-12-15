@@ -313,6 +313,13 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   omit `.hat` (normal; generated on first load), and RF1 whole-game archives
   live in parent location dir (audit with `content_dir=<location>`). Remaining:
   broader converted/combined-install audits and material fidelity diagnostics.
+- **Track metadata delta report (2026-12-15)**: `track_metadata_delta_report.py`
+  compares source vs converted AIW/GDB/TRK/HAT keys and classifies design drops
+  (rFactor-only AIW tags, SCN->TRK schema) vs unexplained drops, same-layout
+  stock gaps, and HAT candidates. Sample GSC/GTR/GTL/RF1 report
+  `converted_track_metadata_delta_20261215.json`: all 4 clean; no GDB/TRK drops;
+  GSC/RF1 AIW only design drops + `wp_event`; GTR/GTL source-side optional
+  stock missing weather/lighting keys; Anderstorp stock HAT candidates recorded.
 - **Physics checks**: `vehicle_physics_checks.py` now searches nested team paths
   recursively for `.eng/.grb/.hdc/.tyr` (multi-team trees such as Copa `Marcas`).
 - **Typical commands**:
