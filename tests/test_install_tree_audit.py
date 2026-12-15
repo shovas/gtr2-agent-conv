@@ -94,6 +94,43 @@ class InstallTreeAuditTest(unittest.TestCase):
             out3 = install_tree.audit_install_tree(root, sample_gmt=0)
             self.assertEqual(out3["status"], "ok", out3["problems"])
 
+    def test_class_matching_by_track_championship_and_session_inventory(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = self._target(Path(td))
+            car = root / "Teams" / "TestCar" / "Cars" / "Car.car"
+            car.write_text(
+                CAR.replace('classes="FULL, TestClass"',
+                            'classes="FULL, TrackOnlyClass, SeriesClass, AbsentClass"'),
+                encoding="latin-1")
+            # Remove TestClass from root global and place classes in track/champ.
+            (root / "SIM_OFFICIAL.gdb").write_text(
+                "Game Name = TEST\r\nSpecialClasses\r\n{\r\n FULL = Full\r\n}\r\n",
+                encoding="latin-1")
+            (root / "Locations" / "TrackA" / "Track.gdb").write_text(
+                GDB + "Classes=TrackOnlyClass\r\n", encoding="latin-1")
+            champ = root / "Championships" / "Series"
+            champ.mkdir(parents=True)
+            (champ / "Series.gdb").write_text(
+                "TrackName=\"Series\"\r\nSeriesClass=1\r\n",
+                encoding="latin-1")
+            ui = root.parent / "UIData"
+            ui.mkdir()
+            (ui / "screen.uit").write_text("x")
+            out = install_tree.audit_install_tree(root, sample_gmt=0)
+            self.assertIn("TrackOnlyClass", out["classes_matched_track_gdb"])
+            self.assertIn("SeriesClass",
+                          out["classes_matched_championship_gdb"])
+            self.assertNotIn("TrackOnlyClass", out["classes_matched_global"])
+            self.assertIn("AbsentClass", out["classes_not_in_any_gdb"])
+            self.assertEqual(out["class_match_sources"]["TrackOnlyClass"],
+                             ["track_gdb"])
+            sm = out["session_metadata"]
+            self.assertEqual(sm["track_gdb_files"], 1)
+            self.assertEqual(sm["championship_gdb_files"], 1)
+            self.assertEqual(sm["championship_files_total"], 1)
+            self.assertEqual(out["parent_ui_music"]["ui_data_files"], 1)
+
     def test_case_collision_detection(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR", "/tmp")) as td:

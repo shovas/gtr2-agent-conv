@@ -301,10 +301,14 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   `install_tree.audit_install_tree()` / `--audit-existing` inventories Team car
   metadata/class tags, audits track packages with `Locations/shared`, validates
   Talent `.rcd`, checks expected global/shared files, matches class tags against
-  root global `.gdb`, and reports case-insensitive collisions. Stock GTR2 control
-  (`install_tree_stock_control_20261215.json`): 4 car packages/145 cars/79
-  classes (56 matched root global `.gdb`), 15 tracks/34 TRKs/12,197 mesh refs,
-  Talent 223/223 valid, 0 track problems/collisions; global gaps `UIData`/`Music`.
+  root/track/championship `.gdb` with boundary-safe regex, inventories
+  session/championship/parent UIData/Music files, and reports case-insensitive
+  collisions. Stock GTR2 control (`install_tree_stock_control_20261215.json`):
+  4 car packages/145 cars/79 classes (root 48, track 22, championship 30; 14
+  tags not in those GDBs), 15 tracks/34 TRKs/12,197 mesh refs, session 9 root
+  GDBs/34 track GDBs/42 championship GDBs/126 files, Talent 223/223 valid,
+  parent UIData 16/Music 7, 0 track problems/collisions; global gaps `UIData`/
+  `Music` inside GameData (normal game-root siblings).
 - **Converted track package audit sample (2026-12-15)**: bounded audit of
   generated GSC Velopark, GTR Anderstorp, GTL Anderstorp and RF1 Joesville
   packages (scratch cleaned): 4 packages/6 TRKs/3,248 TRK mesh refs/6 AIWs/6

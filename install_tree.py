@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from collections import Counter
@@ -130,6 +131,10 @@ def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
         "global_files_present": [], "global_files_missing": [],
         "global_gdb_files": [], "classes_matched_global": [],
         "classes_not_in_global_gdb": [],
+        "classes_matched_track_gdb": [], "classes_matched_championship_gdb": [],
+        "classes_not_in_any_gdb": [], "class_match_sources": {},
+        "session_metadata": {},
+        "parent_ui_music": {},
         "collisions": [], "problems": [],
     }
     if not root.is_dir():
@@ -211,21 +216,81 @@ def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
     for rel in expected:
         (result["global_files_present"] if _exists_ci(root, rel)
          else result["global_files_missing"]).append(rel)
-    global_text = ""
-    gdb_dir = root
-    for gdb in sorted(p for p in gdb_dir.glob("*") if p.is_file()
-                      and p.suffix.lower() == ".gdb"):
+    root_gdbs = sorted(p for p in root.glob("*") if p.is_file() and p.suffix.lower() == ".gdb")
+    track_gdbs = sorted(locations.rglob("*.gdb")) if locations.is_dir() else []
+    champ_dir = root / "Championships"
+    champ_gdbs = sorted(champ_dir.rglob("*.gdb")) if champ_dir.is_dir() else []
+    for gdb in root_gdbs:
         result["global_gdb_files"].append(gdb.name)
-        try:
-            global_text += "\n" + gdb.read_text("latin-1", errors="replace")
-        except OSError:
-            pass
-    lowered = global_text.lower()
+
+    def _text_of(paths: list[Path]) -> str:
+        chunks = []
+        for p in paths:
+            try:
+                chunks.append(p.read_text("latin-1", errors="replace"))
+            except OSError:
+                pass
+        return "\n".join(chunks)
+
+    source_groups = [
+        ("root", _text_of(root_gdbs)),
+        ("track_gdb", _text_of(track_gdbs)),
+        ("championship_gdb", _text_of(champ_gdbs)),
+    ]
+    # Case-boundary regex avoids false substring hits (e.g. GT inside GTR2).
     for cls in sorted(classes):
-        if cls.lower() in lowered:
+        pattern = re.compile(
+            r"(?i)(?<![A-Za-z0-9_])" + re.escape(cls) + r"(?![A-Za-z0-9_])")
+        matched = [label for label, text in source_groups
+                   if text and pattern.search(text)]
+        result["class_match_sources"][cls] = matched
+        if "root" in matched:
             result["classes_matched_global"].append(cls)
         else:
             result["classes_not_in_global_gdb"].append(cls)
+        if "track_gdb" in matched:
+            result["classes_matched_track_gdb"].append(cls)
+        if "championship_gdb" in matched:
+            result["classes_matched_championship_gdb"].append(cls)
+        if not matched:
+            result["classes_not_in_any_gdb"].append(cls)
+    # Session/championship/UI inventory (files outside GameData parent included
+    # separately since GTR2 keeps UIData/Music as game-root siblings).
+    track_gdb_with_name = 0
+    for p in track_gdbs:
+        try:
+            if re.search(r"(?im)^\s*TrackName\s*=",
+                         p.read_text("latin-1", errors="replace")):
+                track_gdb_with_name += 1
+        except OSError:
+            pass
+    parent = root.parent
+
+    def _parent_count(dirname: str) -> int:
+        d = parent / dirname
+        if not d.is_dir():
+            return 0
+        return sum(1 for p in d.rglob("*") if p.is_file())
+
+    result["session_metadata"] = {
+        "root_gdb_files": len(root_gdbs),
+        "root_event_gdb_files": len(
+            [p for p in root_gdbs if not p.name.lower().startswith("sim_")]),
+        "track_gdb_files": len(track_gdbs),
+        "track_gdb_with_trackname": track_gdb_with_name,
+        "championship_gdb_files": len(champ_gdbs),
+        "championship_files_total": (
+            sum(1 for p in champ_dir.rglob("*") if p.is_file())
+            if champ_dir.is_dir() else 0),
+        "talent_files": (result["talent"] or {}).get("files", 0),
+        "talent_valid": (result["talent"] or {}).get("valid", 0),
+    }
+    result["parent_ui_music"] = {
+        "ui_data_present": (parent / "UIData").is_dir(),
+        "ui_data_files": _parent_count("UIData"),
+        "music_present": (parent / "Music").is_dir(),
+        "music_files": _parent_count("Music"),
+    }
     collisions = _case_name_collisions(root)
     # Limit collision reporting/cost to top-level package dirs and one level
     # below; converted installs are shallow Teams/<name>, Locations/<name>.

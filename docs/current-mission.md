@@ -178,7 +178,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 300 (0 failures, 3 skipped, 44 modules) | 33.7 s (2026-12-15 run after track metadata delta report) | First for any scoped change |
+| Quick | 301 (0 failures, 3 skipped, 44 modules) | 34.0 s (2026-12-15 run after install-tree class/session/UI audit) | First for any scoped change |
 | Normal | 507 (0 failures, 5 skipped, 67 modules) | 558.9 s (2026-12-15 run after track metadata delta report; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -2037,15 +2037,20 @@ scratch. Added combined install-tree audit
 (`install_tree.audit_install_tree` / `install_tree.py <GameData> --audit-existing`):
 Team car metadata/class tags, per-track audits using `Locations/shared`, Talent
 `.rcd` validation, expected global/shared dependency presence, class-tag matching
-against root global `.gdb` text, and case-insensitive collisions. Quick tests
-cover clean/gapped trees and CLI exit status. Stock GTR2 control
+against root global / track / championship `.gdb` text (boundary-safe regex),
+session/championship/UI/Music inventory, and case-insensitive collisions. Quick
+tests cover clean/gapped trees, CLI exit status, track/championship class-source
+matching, session inventory and collisions. Stock GTR2 control
 (`install_tree_stock_control_20261215.json`): status ok, 4 car packages/145 cars/
-79 classes (56 matched root global `.gdb`; 23 track/legacy tags classified
-outside), 15 track packages/34 TRKs/12,197 mesh refs/0 track problems, Talent
-223/223 valid, collisions 0, missing global inventory `UIData`/`Music` reported
-as gaps. Remaining: global class filter/series/championship/session `.gdb`
-templates and shared UI/sound metadata wiring for converted content; real
-runtime load remains N17/N18.
+79 classes (root `.gdb` matched 48, track `.gdb` matched 22, championship `.gdb`
+matched 30; 14 tags not in root/track/championship GDBs classified), 15 track
+packages/34 TRKs/12,197 mesh refs/0 track problems, session inventory 9 root
+GDBs (6 event), 34 track GDBs (34 with TrackName), 42 championship GDBs/126
+files, Talent 223/223 valid, parent UIData 16 files/Music 7 files, collisions 0;
+global inventory still flags `UIData`/`Music` as absent inside GameData (normal
+game-root siblings). Remaining: global class filter/series/championship/session
+`.gdb` templates and shared UI/sound metadata wiring for converted content;
+real runtime load remains N17/N18.
 
 **Steps**:
 1. Inventory GTR2 expectations for `Teams/`, `Talent/`, class GDB/filter tags,

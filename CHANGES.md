@@ -2,6 +2,23 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 22:45:00 -0500 - Extend install-tree class/session/UI metadata audit
+
+- Enhanced `install_tree.audit_install_tree`: class tags now matched with
+  boundary-safe regex against root, track (`Locations/**/*.gdb`) and
+  championship (`Championships/**/*.gdb`) GDBs, producing per-class match
+  sources (`classes_matched_global`/`track_gdb`/`championship_gdb` and
+  `classes_not_in_any_gdb`); added session/championship metadata inventory
+  (`session_metadata`) and parent-root UIData/Music inventory
+  (`parent_ui_music`). Added quick test for track/championship class matching,
+  session counts and UI asset inventory.
+- Refreshed stock GTR2 control (`install_tree_stock_control_20261215.json`):
+  status ok; 79 classes → root 48, track 22, championship 30, 14 not defined in
+  those GDBs; session inventory 9 root GDBs (6 event), 34 track GDBs (all
+  TrackName), 42 championship GDBs/126 files, Talent 223/223 valid, parent
+  UIData 16/Music 7, 0 track problems/collisions. Updated §13 N8/N15,
+  CAPABILITIES and knowledge topics. Quick tier 301/0/3 (44 modules, 34.0 s).
+
 ## 2026-12-15 21:45:00 -0500 - Extend converted track audit/delta to 13 families incl. Copa/TC2000/Top Race/AMS
 
 - Generated/audited 4 additional converted track packages: Copa `Velopark2`

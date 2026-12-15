@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 22:45:00 -0500
+- Install-tree audit: root/track/championship GDB boundary-safe class matching,
+  session/championship metadata inventory and parent UIData/Music counts; test
+  added; stock GTR2 control refreshed; §13 N8/N15 docs.
 ## 2026-12-15 21:45:00 -0500
 - Extended converted track audit/delta to 13 families (Copa/TC2000/Top Race/AMS
   added; 4/4 clean); combined 11/13 clean audit, 13/13 clean delta; source-side
