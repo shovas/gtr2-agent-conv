@@ -72,8 +72,8 @@ sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
   deleted or moved and where, commands, and outcome) so we can always remember
   what happened when, recording it in `docs/tmpdir-policy.md` and, for full
   cleanup passes, a dated `docs/tmp-cleanup-*.md` retrospective. Preserve the
-  restored runtime assets in `$HOME/tmp/opencode/` and the cleanup keep folder
-  `../tmpdir-cleanup-keeps-20261214/` unless the user directs otherwise. After
+  restored runtime assets in `$HOME/tmp/opencode/` and the project evidence/tool
+  archive `../gtr2-project-archive/` unless the user directs otherwise. After
   24h grace stage unneeded files into `$TMPDIR/*.deleteme` for the user to
   review; keep long-term artifacts in named `../` folders. See
   `docs/tmpdir-policy.md` and `docs/tmp-cleanup-20261214.md`.

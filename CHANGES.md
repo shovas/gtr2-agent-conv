@@ -2,11 +2,27 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 00:30:00 -0500 - Reorganized cleanup keep folders into project archive
+
+- Decided not to move curated keep folders back into disposable `~/tmp`
+  (32/64 GB policy); merged `../tmpdir-cleanup-keeps-20261201/`,
+  `../tmpdir-cleanup-keeps-20261210/` and `../tmpdir-cleanup-keeps-20261214/`
+  into descriptively organized `../gtr2-project-archive/`:
+  `conversion-reports/`, `runtime-evidence/`, `tools-and-scripts/`,
+  `cleanup-history/`, `plan-drafts/`, with `MANIFEST.json` (1,596 entries,
+  102.59 MB; SHA-256) and READMEs. Four exact duplicate root scripts were
+  consolidated; all other files moved unchanged and verified.
+- Documented process, old→new mapping, dedupe hashes and verification in
+  `docs/archive-reorganization-20261215.md`; updated all repo path references,
+  `AGENTS.md`, `docs/tmpdir-policy.md`, `docs/tmp-cleanup-20261214.md`,
+  `docs/current-mission.md`, runtime docs and `knowledge/INDEX.md`.
+
+
 ## 2026-12-15 00:11:02 -0500 - Final TMPDIR instruction audit clarifications
 
 - Added explicit protection note to `AGENTS.md` for the restored runtime under
   `$HOME/tmp/opencode/` and cleanup keep folder
-  `../tmpdir-cleanup-keeps-20261214/` unless the user directs otherwise.
+  `../gtr2-project-archive/` unless the user directs otherwise.
 - Added execution time (`2026-12-15 00:04 -0500`) to cleanup execution records
   in retrospective/policy/current-mission so date/time detail is complete.
 
@@ -82,7 +98,7 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 - Restore smoke verified (`umu-run cmd.exe /c ver` -> Windows 10.0.19045, exit 0);
   docs and manifest updated (`docs/gtr2-runtime-setup.md`,
   `docs/tmpdir-policy.md`, `docs/current-mission.md`,
-  `../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md`).
+  `../gtr2-project-archive/RESTORED_RUNTIME.md`).
 
 
 ## 2026-12-14 - Manifest cleanup, GSC-family physics gap and F1 2001 malformed MTS classification

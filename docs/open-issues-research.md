@@ -981,7 +981,7 @@ most payload bytes are shared but the stream encoding differs.
 ## Bounded Race07 refresh sample (2026-12-01, current code)
 
 66-track refresh into TMPDIR (`--generate-hat --hat-dry-run`, after quick 207/207).
-Compared to stale `race07_whole` keep copy (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`; stale `split_artifact_refs_ignored`/hat fields not recorded; NA = not in stale report).
+Compared to stale `race07_whole` keep copy (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/race07_whole/conversion-report.json`; stale `split_artifact_refs_ignored`/hat fields not recorded; NA = not in stale report).
 
 | Track | ur | split_ignored | HAT dry-run | Stale ur | Delta |
 |---|---:|---:|---|---:|---|
@@ -1056,7 +1056,7 @@ Sample only; not a whole-game refresh. 66-track sampled totals (from track repor
 
 ### Full Race07 track-only refresh measurement (2026-12-01, current code)
 
-Full `race07_whole_game.py --kind track --jobs 4 --generate-hat` into TMPDIR (`$HOME/tmp/opencode/race07_whole_refresh_20261201`), compared to stale keep report track entries (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`, 67 track items).
+Full `race07_whole_game.py --kind track --jobs 4 --generate-hat` into TMPDIR (`$HOME/tmp/opencode/race07_whole_refresh_20261201`), compared to stale keep report track entries (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/race07_whole/conversion-report.json`, 67 track items).
 
 | Metric | Stale track-only | Fresh track-only | Delta |
 |---|---:|---:|---:|
@@ -1072,7 +1072,7 @@ Gone distinct refs: 32 (0 new), all classified as `split_artifact` in stale `rac
 
 ### Full Race07 car-only refresh measurement (2026-12-01, current code)
 
-Full `race07_whole_game.py --kind car --jobs 4` into TMPDIR (`$HOME/tmp/opencode/race07_whole_refresh_cars_20261201`), compared to stale keep report car entries (`../tmpdir-cleanup-keeps-20261201/race07_whole/conversion-report.json`, 33 car items).
+Full `race07_whole_game.py --kind car --jobs 4` into TMPDIR (`$HOME/tmp/opencode/race07_whole_refresh_cars_20261201`), compared to stale keep report car entries (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/race07_whole/conversion-report.json`, 33 car items).
 
 | Metric | Stale car-only | Fresh car-only | Delta |
 |---|---:|---:|---:|
@@ -1086,7 +1086,7 @@ No unresolved/split-artifact regressions. Not in-game validated; TMPDIR output d
 
 ### Full GTL whole-game refresh measurement (2026-12-01, current code)
 
-Full `gtl_whole_game.py .../GTLSteam/GameData $HOME/tmp/opencode/gtl_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../tmpdir-cleanup-keeps-20261201/gtl_whole/gtl-conversion-report.json`, 11 items).
+Full `gtl_whole_game.py .../GTLSteam/GameData $HOME/tmp/opencode/gtl_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/gtl_whole/gtl-conversion-report.json`, 11 items).
 
 | Metric | Stale | Fresh | Delta |
 |---|---:|---:|---:|
@@ -1100,7 +1100,7 @@ No regressions. Not in-game validated; TMPDIR output disposable.
 
 ### Full RF1 whole-game refresh measurement (2026-12-01, current code)
 
-Full `rf1_whole_game.py .../RF1Vanilla/GameData $HOME/tmp/opencode/rf1_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../tmpdir-cleanup-keeps-20261201/rf1_whole/rf1-conversion-report.json`, 16 items).
+Full `rf1_whole_game.py .../RF1Vanilla/GameData $HOME/tmp/opencode/rf1_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/rf1_whole/rf1-conversion-report.json`, 16 items).
 
 | Metric | Stale | Fresh | Delta |
 |---|---:|---:|---:|
@@ -1114,7 +1114,7 @@ No regressions. Not in-game validated; TMPDIR output disposable.
 
 ### Full GSC whole-game refresh measurement (2026-12-01, current code)
 
-Full `rf1_whole_game.py .../GameStockCar/GameData $HOME/tmp/opencode/gsc_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../tmpdir-cleanup-keeps-20261201/gsc_whole/rf1-conversion-report.json`, 10 items).
+Full `rf1_whole_game.py .../GameStockCar/GameData $HOME/tmp/opencode/gsc_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/gsc_whole/rf1-conversion-report.json`, 10 items).
 
 | Metric | Stale | Fresh | Delta |
 |---|---:|---:|---:|

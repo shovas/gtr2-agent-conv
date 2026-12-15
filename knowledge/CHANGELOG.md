@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-15 00:30:00 -0500
+- Reorganized the three `../tmpdir-cleanup-keeps-*` folders into
+  `../gtr2-project-archive/` (semantic subdirs `conversion-reports/`,
+  `runtime-evidence/`, `tools-and-scripts/`, `cleanup-history/`,
+  `plan-drafts/`; `MANIFEST.json` 1,596 entries / 102.59 MB; old folders
+  removed). Kept outside `~/tmp` because TMPDIR is disposable scratch under the
+  32/64 GB policy. Full mapping/process: `docs/archive-reorganization-20261215.md`;
+  all repo path references updated; keep archive protected in `AGENTS.md`.
+
 ## 2026-12-15 00:11:02 -0500
 - Final session/instruction audit: recorded explicit preservation of restored
   runtime in `$HOME/tmp/opencode/` + keep folder in `AGENTS.md`, and added the
@@ -37,7 +46,7 @@
 
 ## 2026-12-14 23:39:51 -0500
 - Follow-up tool/source sweep of `~/tmp/deleteme/opencode`: most root scripts and
-  source files were already in `../tmpdir-cleanup-keeps-20261214/scripts/`; added
+  source files were already in `../gtr2-project-archive/tools-and-scripts/scripts/`; added
   `tools/win_click.py`, `tools/xdotool`, `tools/python-win32/`,
   `scripts/send_enter.vbs`, `scripts/cabextract`, `scripts/run_with_keyd.bat`,
   section-12 drafts and GTR2Config snapshots (keep set 1,576 files / 94.1 MB).
@@ -54,7 +63,7 @@
   Full `gtr2_full_sandbox` game copy and failed GE-Proton/old prefixes/duplicate
   caches remain regenerable. Recorded in `docs/tmpdir-policy.md`,
   `docs/gtr2-runtime-setup.md`, `docs/current-mission.md` §12.2, and
-  `../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md`.
+  `../gtr2-project-archive/RESTORED_RUNTIME.md`.
 
 ## 2026-12-14
 - Vehicle manifest cleaned (`manifest.json` 22 summaries; raw 29 entries in

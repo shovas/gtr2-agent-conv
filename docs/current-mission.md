@@ -985,18 +985,21 @@ every verified change.
   explicit prompt and passing `python3 pre_push_check.py`.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
-  `../tmpdir-cleanup-keeps-20261214/` (94.1 MB, 1,576 files, `KEEP_MANIFEST.json`)
-  per `docs/tmpdir-policy.md` (includes input helpers `tools/win_click.py` /
-  `xdotool` + Python runtime, `scripts/`, GDB/run scripts, and section-12 drafts).
+  `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
+  date-named keep folders: 1,597 files on disk; 1,596 manifest entries, 102.59 MB;
+  `MANIFEST.json`) per `docs/tmpdir-policy.md` and
+  `docs/archive-reorganization-20261215.md` (includes input helpers
+  `tools-and-scripts/tools/{win_click.py,xdotool,python-win32}`, scripts,
+  GDB/run tools, reports, runtime evidence, cleanup history and plan drafts).
   On user request, ~3.6 GB of reusable Wine/UMU-Proton/
   DXVK runtime assets (`umu-gtr2/`, `gtr2_gpu_probe/`, `nvidia-580.196.07-extract/32`,
   `nvidia_icd.i686.json`, `gtr2_runtime_overlay/`) were moved back to
   `$HOME/tmp/opencode/` and smoke-verified (`cmd.exe /c ver` -> Windows 10.0.19045,
   exit 0; log `umu-gtr2/smoke_umu_restore.log`). Manifest:
-  `../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md`; consolidated retrospective
+  `../gtr2-project-archive/RESTORED_RUNTIME.md`; consolidated retrospective
   and post-deletion recovery guide: `docs/tmp-cleanup-20261214.md`.
   **2026-12-15:** hard-limit policy executed with explicit permission after
-  re-verifying keep folder (1,576 files / 0 missing) and runtime paths;
+  re-verifying keep set (1,576 files / 0 missing) and runtime paths;
   `~/tmp/deleteme` (207 GB) deleted, `~/tmp` now 3.6 GB, `/home` 393 GB free
   (79% used).
 - **Runtime critical path remains blocked** (wineserver `\Device` denial -> no `winex11`
@@ -1055,7 +1058,7 @@ AeDebug no-op), `gtr2_gpu_probe/` 475 MB (pfx with `ALSAOutputDevices="null"` + 
 GTR2Steam plus overlay). `umu-run cmd.exe /c ver` -> `Microsoft Windows 10.0.19045`,
 exit 0. Full sandbox/GE-Proton/duplicate caches remain in `deleteme` (~207 GB pending
 user deletion). Details: `docs/tmpdir-policy.md`,
-`../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md`.
+`../gtr2-project-archive/RESTORED_RUNTIME.md`.
 
 **Steps**:
 1. In the next turn, tell the user the exact space situation and ask them to delete the two
@@ -1086,8 +1089,10 @@ permission.
 `deleteme`; user explicitly authorized deleting `~/tmp/deleteme`. Ran
 `nice -n 10 ionice -c 3 rm -rf -- $HOME/tmp/deleteme`. After: `/home`
 393 GB free (79% used), `~/tmp` 3.6 GB (under 32 GB soft limit; only restored
-runtime `opencode/` + three `.bun-*` caches ~21.6 MB left intact), keep folder
-and runtime verified intact. Details: `docs/tmp-cleanup-20261214.md`.
+runtime `opencode/` + three `.bun-*` caches ~21.6 MB left intact), existing
+keep set/archive and runtime verified intact (archive reorganized 2026-12-15
+into `../gtr2-project-archive/`). Details: `docs/tmp-cleanup-20261214.md`,
+`docs/archive-reorganization-20261215.md`.
 
 ### 12.3 Documentation and dashboard truth pass (P1 — one coherent commit per group)
 

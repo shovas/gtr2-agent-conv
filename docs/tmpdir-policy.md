@@ -46,7 +46,7 @@ Total ~25.7G, 916 entries under `$HOME/tmp/opencode/`.
 
 | Item | Size | Date | Decision | Rationale |
 |---|---:|---|---|---|
-| `../tmpdir-cleanup-keeps-20261201/` (parent of project directory, i.e. sibling of `project/`) | small | 2026-12-01 | Kept (extracted) | Small report/manifest files extracted from staged whole-game outputs (gsc_whole*, rf1_whole, race07_whole, gtl_whole, volvo_whole_proto) before staging. |
+| `../gtr2-project-archive/conversion-reports/whole-game/20261201-early/` (parent of project directory, i.e. sibling of `project/`) | small | 2026-12-01 | Kept (extracted) | Small report/manifest files extracted from staged whole-game outputs (gsc_whole*, rf1_whole, race07_whole, gtl_whole, volvo_whole_proto) before staging. |
 | *(no other moves)* | - | - | - | No other TMPDIR artifacts identified as irreplaceable long-term keepers; evidence is in committed repo docs/knowledge. |
 
 If a future artifact must be kept, create `../<descriptive-name>/`, copy only the needed files, document source/path/purpose/date here, and then allow the TMPDIR copy to age out.
@@ -97,7 +97,7 @@ their leisure. **Execution:** old candidates staged on 2026-12-01 into
 ### Execution (2026-12-01)
 
 - **Staging dir:** `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` (created via `mktemp -d -p "$TMPDIR" cleanup-$(date +%Y%m%d)-XXXX.deleteme`).
-- **Keep extraction before staging:** copied small report/manifest files from old whole-game outputs to `../tmpdir-cleanup-keeps-20261201/` (parent of project directory, sibling of `project/`) — gsc_whole*/rf1_whole/race07_whole reports+manifests initially; gtl_whole/volvo_whole_proto report+manifest pairs added during later staging review.
+- **Keep extraction before staging:** copied small report/manifest files from old whole-game outputs to `../gtr2-project-archive/conversion-reports/whole-game/20261201-early/` (parent of project directory, sibling of `project/`) — gsc_whole*/rf1_whole/race07_whole reports+manifests initially; gtl_whole/volvo_whole_proto report+manifest pairs added during later staging review.
 - **Staged:** 933 items total moved (old top-level TMPDIR scratch candidates + `$HOME/tmp/opencode/*` items older than 24h grace, including old whole-game dirs, logs, tmp dirs/files, `.chm*`). Move log: `$HOME/tmp/cleanup-20261201-Y3Um.deleteme/MOVED.txt`.
 - **Kept in place (<24h/recent/active):** `$HOME/tmp/opencode/` active workspace; recent audit jsons (`race07_ambig_*.json`, `race07_missing_ref_*.json`, `race07_unresolved_ctx_regen2.json`), `py_enc.gmt`, `dec_ref.gmt`, and `race07_refresh_sample3/`.
 - **No deletions performed.** End user should review `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` and delete at their leisure.
@@ -114,7 +114,7 @@ their leisure. **Execution:** old candidates staged on 2026-12-01 into
 
 **Scope:** `$HOME/tmp/opencode`. Inventory taken 2026-12-10.
 
-- **Keep folder:** `../tmpdir-cleanup-keeps-20261210/` (sibling of
+- **Keep folder:** `../gtr2-project-archive/conversion-reports/race07/20261210-wholegame-tracks2/` (sibling of
   `project/`) now holds `manifest.json`, `asset-cache.json`,
   `conversion-report.json` extracted from the whole-game outputs
   (`wholegame_full1`, superseded by the post-fix `wholegame_tracks2`
@@ -136,13 +136,14 @@ for anything that seems missing after deletion.
 `opencode/` 204 GB, 115 `tmp*` test dirs 5.5 GB, old cleanup 1.3 GB, etc.).
 Reviewed read-only; **no deletion performed**.
 
-- **Keep folder:** `../tmpdir-cleanup-keeps-20261214/` (94.1 MB, 1,576 files,
-  manifest at `KEEP_MANIFEST.json`) preserves the small unique evidence cited
+- **Project archive:** `../gtr2-project-archive/` (1,596 manifest entries /
+  102.59 MB after 2026-12-15 merge/reorg; original 2026-12-14 keep set was
+  94.1 MB / 1,576 files; manifest at `MANIFEST.json`) preserves the small unique evidence cited
   by repo docs: blocker/runtime `RESULTS.md` notes, coverage `MEASUREMENT.md`
   and batch reports/manifests (`f1_coverage`, `gsc_full*`, `rr_full`,
   `f12000_vrl_full`, `f12002/f1c_mts_full`, `gsc_family_full`,
   `veh_family_batch`, `rf1_vehicle_batch`, `race07_full_count` reports),
-  cleanup manifests, small measurement/run scripts + runtime configs (`Config.ini`, `Shovas.PLR`, `user.reg`), final package report JSON/logs (1,014 files, 0.66 MB), runtime session/launch logs, `race07_pilot_fix*`/lexus/volvo metadata, runtime debugging tools (`gtr2_gpu_probe/tools`), small reference MTS importer source (`f1c_mts_importer`), audit/diagnostic notes JSON+txt, all `gtr2_*_evidence` dirs, `gtr2_acceptance` docs-cited screenshot sequences (`pilot2*.png`, `pilot28b..55_*.png`, controls, acceptance/drive shots), `start_gtr2.sh*` launch wrappers, `Config.ini.bak*`, and a byte-level `GTR2.exe.patch-recipe.json` covering 97 patched exe snapshots vs stock (game binaries themselves not copied).
+  cleanup manifests, small measurement/run scripts + runtime configs (`Config.ini`, `Shovas.PLR`, `user.reg`), final package report JSON/logs (1,014 files, 0.66 MB), runtime session/launch logs, `race07_pilot_fix*`/lexus/volvo metadata, runtime debugging tools (`tools-and-scripts/runtime-debug-tools/`), small reference MTS importer source (`tools-and-scripts/reference-mts-importer/`), audit/diagnostic notes JSON+txt, all `gtr2_*_evidence` dirs, `gtr2_acceptance` docs-cited screenshot sequences (`pilot2*.png`, `pilot28b..55_*.png`, controls, acceptance/drive shots), `start_gtr2.sh*` launch wrappers, `Config.ini.bak*`, and a byte-level `GTR2.exe.patch-recipe.json` covering 97 patched exe snapshots vs stock (game binaries themselves not copied).
 - **Tool/source follow-up review:** checked all `~/tmp/deleteme/opencode` root
   `.py/.sh/.c/.cpp/.gdb/.vbs/.bat` and small doc/note files against the keep
   folder: 254 of 296 root code/doc files were already preserved from earlier
@@ -150,9 +151,11 @@ Reviewed read-only; **no deletion performed**.
   the remaining useful small items: `tools/win_click.py`, `tools/xdotool` shim,
   `tools/python-win32/` (19 MB Python 3.12 embeddable runtime so `win_click.py`
   runs under Wine; duplicate zip skipped), `scripts/send_enter.vbs`,
-  `scripts/cabextract` (7z shim), `scripts/run_with_keyd.bat` (from old
-  cleanup sandbox), 5 `drafts/` section-12 plan drafts (~32 KB), and
-  `notes/gtr2config_snapshots/` (raw Config.ini probes + control-map output).
+  `tools-and-scripts/scripts/cabextract` (7z shim),
+  `tools-and-scripts/scripts/run_with_keyd.bat` (from old cleanup sandbox),
+  5 `plan-drafts/` section-12 plan drafts (~32 KB), and
+  `runtime-evidence/configs/gtr2config-snapshots/` (raw Config.ini probes +
+  control-map output).
   Skipped compiled experiment binaries (`wmsg*.exe/.so`, `xclick*`, `send_key*`;
   C sources already kept), duplicate `f1c-mts-importer.zip`, stale 34 MB
   `gsc_gmt_index_STALE_20261213.json`, game `.tyr`/GMT samples, giant logs and
@@ -193,12 +196,12 @@ difficult to reconstruct and, if reusable and not excessively large, moved back.
 `umu-gtr2/smoke_umu_restore.log`). Full game copy `gtr2_full_sandbox` (~2.5 GB
 remaining) was not restored because it is a copy of read-only `GTR2Steam/` plus
 the small overlay; rebuild command is in
-`../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md` and
+`../gtr2-project-archive/RESTORED_RUNTIME.md` and
 `docs/gtr2-runtime-setup.md`.
 
 - **Decision:** end user may delete `$HOME/tmp/deleteme` (remaining ~207 GB,
   excluding the restored ~3.6 GB) and remaining `~/tmp/.bun-*` caches after
-  keeping `../tmpdir-cleanup-keeps-20261214/` and the restored runtime in
+  keeping `../gtr2-project-archive/` and the restored runtime in
   `$HOME/tmp/opencode/`. Deletion is expected to release ~207 GB (~14 GB ->
   ~221 GB free expected).
 
@@ -213,3 +216,24 @@ the small overlay; rebuild command is in
   ~21.6 MB, safe delete candidates left in place); `df /home`: 193 GB free ->
   393 GB free (90% -> 79% used). Keep folder and restored runtime verified
   intact. Details: `docs/tmp-cleanup-20261214.md` Execution section.
+
+### Archive reorganization (2026-12-15 00:27 -0500)
+
+- The three date-named sibling keep folders (`../tmpdir-cleanup-keeps-20261201/`,
+  `../tmpdir-cleanup-keeps-20261210/`, `../tmpdir-cleanup-keeps-20261214/`)
+  were merged and reorganized into `../gtr2-project-archive/` with semantic
+  subdirectories (`conversion-reports/`, `runtime-evidence/`,
+  `tools-and-scripts/`, `cleanup-history/`, `plan-drafts/`). **Not moved back
+  into `~/tmp`** because TMPDIR is disposable scratch under the 32/64 GB limits;
+  keep-worthy evidence stays outside TMPDIR.
+- Before: 3 folders, 1,594 files (~102.2 MB; 1,576 entries in the 2026-12-14
+  manifest). After: 1 folder, 1,597 files on disk / 1,596 manifest entries
+  (102,591,917 bytes / ~102.59 MB; old `KEEP_MANIFEST.json` and original README
+  preserved under `cleanup-history/`). Four exact duplicate root-script copies
+  were consolidated by SHA-256; all other files moved unchanged.
+- Verified all 1,576 old manifest entries mapped (0 missing, 0 unexpected size
+  mismatches), 14+3 files from earlier keep sets present, new `MANIFEST.json`
+  self-check 0 bad/unlisted; repo path references updated.
+- Full process/mapping/verification:
+  `docs/archive-reorganization-20261215.md`; archive guide:
+  `../gtr2-project-archive/README.md`.

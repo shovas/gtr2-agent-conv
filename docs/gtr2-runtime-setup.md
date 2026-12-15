@@ -18,7 +18,7 @@ cp -a "$HOME/tmp/opencode/gtr2_runtime_overlay/." "$DST/"
 ```
 
 ## Runtime deps (known working on this host)
-**Preserved environment (restored 2026-12-14, ~3.6 GB in `$HOME/tmp/opencode/`)**: `umu-gtr2/` (UMU-Proton-11.0-2e + pinned steamrt4 + `prefix`), `gtr2_gpu_probe/` (`pfx` with ALSA fix + tools), `nvidia-580.196.07-extract/32`, `nvidia_icd.i686.json`, and `gtr2_runtime_overlay/` (required DLLs + `Config.ini`/`UserData`). Keep `umu-gtr2/` at this path: `prefix` contains absolute symlinks to `$HOME/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64/...`. The full `gtr2_full_sandbox` game copy is not persisted; rebuild it above from read-only `GTR2Steam/` plus the overlay. `GE-Proton11-15` and historical failed/experimental prefixes were not restored. Manifest: `../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md`.
+**Preserved environment (restored 2026-12-14, ~3.6 GB in `$HOME/tmp/opencode/`)**: `umu-gtr2/` (UMU-Proton-11.0-2e + pinned steamrt4 + `prefix`), `gtr2_gpu_probe/` (`pfx` with ALSA fix + tools), `nvidia-580.196.07-extract/32`, `nvidia_icd.i686.json`, and `gtr2_runtime_overlay/` (required DLLs + `Config.ini`/`UserData`). Keep `umu-gtr2/` at this path: `prefix` contains absolute symlinks to `$HOME/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64/...`. The full `gtr2_full_sandbox` game copy is not persisted; rebuild it above from read-only `GTR2Steam/` plus the overlay. `GE-Proton11-15` and historical failed/experimental prefixes were not restored. Manifest: `../gtr2-project-archive/RESTORED_RUNTIME.md`.
 
 - UMU/Proton: `~/.local/bin/umu-run` (1.4.0), `PROTONPATH=$HOME/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64`, `UMU_RUNTIME_UPDATE=0`.
 - Prefix: `WINEPREFIX=$HOME/tmp/opencode/gtr2_gpu_probe/pfx` (reuse existing; do not recreate blindly; carries the `ALSAOutputDevices="null"` DRIVE/cockpit fix). The `start_gtr2.sh` wrapper uses `WINEPREFIX=$HOME/tmp/opencode/umu-gtr2/prefix` (carries `AeDebug Debugger=/bin/true` + `WineDbg AutoDebugger=0`; both prefixes are preserved).
@@ -91,7 +91,7 @@ Proven mechanism on Xvfb `:79`:
 - Send keys with `XTestFakeKeyEvent` (press + release + `XFlush`).
 - Capture evidence with `import -display :79 -window root shot.png` and OCR with `tesseract`.
 
-Preserved small navigation/input helpers (in `../tmpdir-cleanup-keeps-20261214/`): `scripts/gtr2_nav*.py`, `gtr2_xtest.py`, `xtest_send.py`, `xclick*.c`/`send_key*.c` sources; `tools/win_click.py` (Windows-side SendInput click helper with `tools/python-win32/` embeddable runtime) and `tools/xdotool` (XTest shim); plus `scripts/send_enter.vbs`, `scripts/cabextract` and `scripts/run_with_keyd.bat`.
+Preserved small navigation/input helpers (in `../gtr2-project-archive/tools-and-scripts/`): `scripts/gtr2_nav*.py`, `gtr2_xtest.py`, `xtest_send.py`, `xclick*.c`/`send_key*.c` sources; `tools/win_click.py` (Windows-side SendInput click helper with `tools/python-win32/` embeddable runtime) and `tools/xdotool` (XTest shim); plus `scripts/send_enter.vbs`, `scripts/cabextract` and `scripts/run_with_keyd.bat`. Runtime debug helpers are in `runtime-debug-tools/`.
 
 Helper: `/tmp/gtr2_menu_nav.py` (scratch) supports `focus|key|shot|text`.
 
