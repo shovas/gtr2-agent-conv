@@ -1,0 +1,100 @@
+"""Quick-tier consistency checks for simulator coverage reconciliation docs."""
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from corpus_paths import CORPUS_ROOT  # noqa: E402
+
+
+class SimulatorCoverageTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = (ROOT / "docs" / "simulator-coverage.md").read_text(encoding="utf-8")
+        cls.matrix = (ROOT / "docs" / "conversion-matrix.md").read_text(encoding="utf-8")
+        cls.inventory = (ROOT / "knowledge" / "topics" /
+                         "simulator-inventory.md").read_text(encoding="utf-8")
+
+    def _rows(self):
+        rows = {}
+        for line in self.doc.splitlines():
+            if not line.startswith("| ") or line.startswith("| Declared") or line.startswith("|---"):
+                continue
+            cols = [c.strip() for c in line.strip("|").split("|")]
+            if len(cols) == 6:
+                rows[cols[0]] = cols
+        return rows
+
+    def test_all_declared_simulators_present(self):
+        rows = self._rows()
+        required = [
+            "Sports Car GT", "F1 2000", "F1 Championship Season 2000",
+            "F1 2001", "F1 2002", "F1 Challenge 99-02",
+            "NASCAR Thunder 2003", "NASCAR Thunder 2004",
+            "NASCAR SimRacing", "GTR (2004)", "GT Legends",
+            "Race – The WTCC Game", "Race 07 and all expansions",
+            "GTR Evolution", "STCC titles", "Race On",
+            "BMW M3 Challenge", "Volvo – The Game",
+            "RaceRoom The Game", "RaceRoom The Game 2",
+            "rFactor", "ARCA Sim Racing",
+            "Game Stock Car and subsequent releases",
+            "Stock Car Extreme", "Copa Petrobras de Marcas",
+            "Automobilista", "Lexus IS F Track Time",
+            "Superleague Formula 2009", "Top Race 2009", "TC 2000",
+            "Turismo Carretera titles (incl. Simulador Turismo Carretera and STC 2012)",
+            "rFactor 2 and other later isiMotor-derived titles",
+            "Formula Truck", "GTR2 (target)",
+        ]
+        for name in required:
+            self.assertIn(name, rows, f"missing simulator row: {name}")
+
+    def test_local_corpus_folders_and_absences(self):
+        rows = self._rows()
+        absent = []
+        for name, cols in rows.items():
+            local = cols[1]
+            if local.startswith("ABSENT"):
+                absent.append(name)
+                continue
+            if "alias via" in local:
+                continue
+            if name == "GTR2 (target)":
+                self.assertIn("GTR2Steam", cols[2])
+                self.assertTrue((CORPUS_ROOT / "GTR2Steam").is_dir())
+                continue
+            folders = re.findall(r"`([A-Za-z0-9_]+)/`", local)
+            self.assertTrue(folders, f"no local corpus folder parsed for {name}")
+            for folder in folders:
+                self.assertTrue((CORPUS_ROOT / folder).is_dir(),
+                                f"declared local corpus missing: {folder} ({name})")
+        joined = " ".join(absent)
+        for expected in ("ARCA Sim Racing", "Turismo Carretera", "Formula Truck",
+                         "rFactor 2"):
+            self.assertIn(expected, joined)
+        # Matrix absent section and coverage page agree on the five titles.
+        for title in ("ARCA Sim", "Turismo Carretera", "STC 2012",
+                      "Formula Truck", "rFactor"):
+            self.assertIn(title, self.matrix)
+            self.assertIn(title, self.doc)
+
+    def test_alias_scope_is_explicit(self):
+        rows = self._rows()
+        for name in ("Race – The WTCC Game", "GTR Evolution", "STCC titles", "Race On"):
+            self.assertIn("alias", rows[name][1].lower())
+        # Every present local corpus folder appears in the matrix table text
+        # or in its absent-corpus paragraph.
+        for name, cols in rows.items():
+            if cols[1].startswith("ABSENT"):
+                continue
+            base = name.split(" and ")[0].split(" (")[0]
+            if base in ("GTR2", "Race – The WTCC Game", "GTR Evolution",
+                        "STCC titles", "Race On"):
+                continue
+            self.assertTrue(base.split()[0] in self.matrix,
+                            f"matrix lacks corpus mention for {name}")
+
+
+if __name__ == "__main__":
+    unittest.main()

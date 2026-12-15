@@ -50,6 +50,8 @@ QUICK = (
     "test_validate_runtime_safety", "test_vehicle_package_report",
     "test_vehicle_batch", "test_audio_ui_inventory", "test_scgt_vehicle",
     "test_install_tree", "test_physics_compat_report",
+    "test_simulator_coverage", "test_track_reject_triage",
+    "test_track_coverage_report",
 )
 
 # Medium-cost tests (corpora read but bounded); target total ≤5 min.

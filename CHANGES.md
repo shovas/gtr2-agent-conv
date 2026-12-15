@@ -2,6 +2,50 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 14:00:00 -0500 - Add track reject triage and archived track-report aggregation
+
+- Fixed `vehicle_batch.FAMILIES` legacy roots for F1 2000/2001/2002/F1C/
+  NT2003/NT2004 (season/Vehicles paths, added `f1cs2000`) and added a quick
+  family-root test; documented that descriptor-less F1C/NT2004 archive layouts
+  still need archive descriptor support.
+- Added `track_reject_triage.py` (bounded read-only sampling of source track MAS
+  mesh members, reuse of `track_to_gtr2` conversion check, structural failure
+  classes + samples, JSON/CLI) and `track_coverage_report.py` (aggregates
+  archived per-layout reports across 19 suites; archived summary JSON). Quick
+  tests added; smoke run on Copa/Lexus 27 members/0 failures.
+- Added `docs/simulator-coverage.md` reconciliation of all declared simulators
+  (local corpora, aliases, denominators/provenance, 4 absent-corpus rows / 5
+  titles with intake checklists), `tests/test_simulator_coverage.py`, archived
+  coverage report, and cross-links in matrix/INDEX; §13 N11/N12/N15 partial.
+- Bounded track reject triage sampled 1,983 source MAS mesh members across 9
+  families and 5 top-failing AMS/SCE layout roots: all 50 rejects classified as
+  `encrypted_no_submeshes`; no recoverable/quality-gate class observed, closed
+  sampled negative in `docs/negative-results-index.md` §10. Archived reports and
+  track coverage summary JSON.
+- Closed the old nice-level TODO in `docs/open-issues-research.md` with verified
+  `run_tests.py` default nice 10/ionice class 3 behavior; updated archive
+  manifest and pending docs truth-pass notes. Tests: quick 282/0/3 (38 modules,
+  33.9 s); normal 483/0/5 (58 modules, 567.7 s; 300 s warning).
+
+## 2026-12-15 13:45:00 -0500 - Reconcile all declared simulators and add missing-corpus intake checklist
+
+- Added `docs/simulator-coverage.md`: explicit per-declared-simulator table with
+  local corpus folder(s), measured denominators/coverage evidence, track/car
+  levels, alias mapping (Race WTCC/GTR Evo/STCC/Race On via Race07Complete) and
+  provenance; absent corpora (ARCA Sim Racing, Simulador Turismo Carretera/STC
+  2012, Formula Truck, rFactor 2) are marked unmeasured with intake checklist
+  (expected layout/likely formats marked verify, read-only/licensing rules,
+  first inventory commands, acceptance criteria).
+- Added `tests/test_simulator_coverage.py` consistency guard (row coverage, real
+  local folder existence, alias/absent/matrix agreement); cross-linked from
+  `docs/conversion-matrix.md` and `knowledge/INDEX.md`; §13 N11 marked partial
+  (denominator refinement for aggregate-GMT titles remains).
+- Completed the earlier pending documentation truth-pass updates (historical
+  banners/redirects, F1 current counts, GSC/SCGT vehicle rows, CAPABILITIES
+  `.veh`/overlay/fidelity wording, archive manifest counts and `knowledge/`
+  topic/SUMMARY/FEATURES updates). Archived reconciliation report
+  `../gtr2-project-archive/conversion-reports/coverage/simulator_coverage_20261215.json`.
+
 ## 2026-12-15 13:30:00 -0500 - Complete documentation truth-pass reconciliation for new vehicle/batch work
 
 - Updated `CAPABILITIES.md` `.veh` packaging bullet with GenString/upgrade

@@ -172,3 +172,56 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   AIUpgradeClass selection applies; per-vehicle `GenString` visual variants are
   future work. `.cam` files copied but `Cameras=` dropped; `Upgrades=` behavior
   not translated; no in-game visual/audio acceptance (runtime blocked).
+
+
+## Vehicle tooling expansion (2026-12-15)
+
+- **Source VFS/embedded overlay**: `source_vfs.py` supplies lazy loose-file
+  discovery, in-memory overlay mapping, auto/explicit GSC-family EXE embedded
+  vehicle-config discovery/cache, virtual paths relative to `GameData/Vehicles`,
+  provenance/collision reporting and a text sanity gate. `convert_car()` accepts
+  `content_root`, `source_overlays`, `embedded_exe`, `auto_embedded`,
+  `prefer_embedded`/`prefer_overlay`; both vehicle CLIs expose corresponding
+  flags. SCE embedded configs (131) and Copa (17) decode and overlay cleanly;
+  AMS embedded configs are encrypted/unsupported (text sanity rejects; QuickBMS
+  0.3.2a unsupported) and remain a documented blocker. `gsc_exe_tool.
+  decode_resources(container, predicate)` preserves key-index order for filtered
+  decoding.
+- **Per-vehicle visual `.cas`**: `convert_car` parses `UpgradeClass`/`AIList`/
+  `UpgradeType`/`UpgradeLevel` blocks and per-`.veh` `GenString` numeric tokens
+  (`<123>`/`<456>` etc; e.g. `CRUWHT` -> `CRU`/`WHT`), emits deduplicated
+  per-vehicle `.cas` variants and rewrites `.car` `Graphics=`. RF1 rTrainer
+  produces 6 `rtAdvanced` variants while `rtSchool` shares default gauges/standard;
+  Copa `Marcas` (17 cars/781 meshes/1,003 members) audit-clean with 0 unresolved
+  refs after numeric-token resolution. Upgrade `HDV=` physics lines and other
+  style/name token forms remain open.
+- **Batch/audit/install**: `vehicle_batch.py` supports resumable JSON
+  manifest/report batches by named family or explicit root (`--limit`, `--only`,
+  `--dry-run`, `--no-resume`, `--jobs`, `--output-dir`, overlay/content-root,
+  `--source-compare`). `vehicle_package_report.py` audits car/CAS/archive/mesh/
+  material closure plus physics parse/validators and source torque/gear/mass
+  preservation. `install_tree.py` validates and assembles car/track packages into
+  `GameData/Teams` / `GameData/Locations` with dry-run/conflict/manifest support
+  (class/talent/series metadata wiring remains open). Real bounded reports in
+  `../gtr2-project-archive/conversion-reports/vehicles/`: Copa `CamaroSS_SC`
+  1/129/231 clean; Copa `Marcas` 17/781/1,003 clean; SCE `F_Classic` 14/86/300
+  clean; RF1 `rTrainer` 24/51/167 clean; all source physics preserved.
+- **Inventory/compatibility tools**: `audio_ui_inventory.py` scans loose
+  `.aud/.sfx`, media/UI/UIData/Sounds counts and JCA-aware path-map validation
+  (archive report `audio_ui_inventory_20261215.json`); `physics_compat_report.py`
+  compares source key sets/numeric envelopes vs stock GTR2
+  `.hdc/.tyr/.dmg/.hed/.sp/.eng/.grb` (archive
+  `physics_compat_20261215.json`, flags many out-of-stock-envelope fields for
+  unit/range review; no speculative rescale); `scgt_vehicle.py` parses SCGT
+  `VEHICLE.MAS` `.VEH/.VHS` INI configs and pairs 56 cars x 6 CDB VRLs (0
+  structural problems; GTR2 conversion mapping open; archive
+  `scgt_vehicle_probe_20261215.json`).
+- **Physics checks**: `vehicle_physics_checks.py` now searches nested team paths
+  recursively for `.eng/.grb/.hdc/.tyr` (multi-team trees such as Copa `Marcas`).
+- **Typical commands**:
+  - `python3 vehicle_batch.py --family copa --source-compare --report out.json`
+  - `python3 vehicle_package_report.py <converted-tree> --source <source-dir> --json`
+  - `python3 install_tree.py <GameData> --car <car-pkg> --track <track-pkg> --dry-run`
+  - `python3 audio_ui_inventory.py --family rf1 --json`
+  - `python3 physics_compat_report.py --family rf1 --family gsc --json`
+  - `python3 scgt_vehicle.py ../isimotor/SportsCarGtUsa/dat/VEHICLE.MAS --cdb ../isimotor/SportsCarGtUsa/Mas/CDB.MAS`

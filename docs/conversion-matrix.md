@@ -48,6 +48,8 @@ Racing**, **Simulador Turismo Carretera**, **STC 2012**, **Formula Truck** and *
 2**; the Race 07 family is covered as present via `Race07Complete` (standalone Race – The
 WTCC Game / GTR Evolution / STCC / Race On are not separate local corpora). These remain
 unmeasured rather than failed; any future corpus addition needs the same inventory first.
+The per-title reconciliation table, alias mapping and missing-corpus intake checklists live in
+`docs/simulator-coverage.md` (guarded by `tests/test_simulator_coverage.py`).
 
 ## Shared blockers
 

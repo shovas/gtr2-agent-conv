@@ -178,8 +178,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 257 (0 failures, 3 skipped, 29 modules) | 125.6 s (2026-12-15 run; load-dependent) | First for any scoped change |
-| Normal | 464 (0 failures, 5 skipped) | 734.1 s (2026-12-15 run, 52 modules, after `.veh` packaging/strict validator) | Shared/risky code |
+| Quick | 282 (0 failures, 3 skipped, 38 modules) | 33.9 s (2026-12-15 run after coverage/triage tools) | First for any scoped change |
+| Normal | 483 (0 failures, 5 skipped, 58 modules) | 567.7 s (2026-12-15 run; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -1016,7 +1016,7 @@ every verified change.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
-  date-named keep folders: 1,598 files on disk; 1,597 manifest entries, 102.61 MB;
+  date-named keep folders: now 1,609 files on disk; 1,608 manifest entries, 102.76 MB after 2026-12-15 reports;
   `MANIFEST.json`) per `docs/tmpdir-policy.md` and
   `docs/archive-reorganization-20261215.md` (includes input helpers
   `tools-and-scripts/tools/{win_click.py,xdotool,python-win32}`, scripts,
@@ -1969,7 +1969,7 @@ stock files.
 assembled into an audited GTR2 install tree with explicit dependency/class/talent
 report and no unexplained missing refs; gaps documented. **Budget**: 1–2 sessions.
 
-#### N9 — Regression/coverage reruns for all legacy car families (P1)
+#### N9 — Regression/coverage reruns for all legacy car families (P1) — PARTIAL: family roots corrected/tested; legacy reruns pending
 
 **Why**: New strict validation/packaging can change outputs for `.car`-based and
 mixed families too; old `veh_family_batch` results must be refreshed.
@@ -1984,6 +1984,17 @@ mixed families too; old `veh_family_batch` results must be refreshed.
    residual failures; classify against old counts and flag regressions.
 3. Add family-specific regression tests for any fixed bug; keep outputs in
    scratch/archive reports only (no game data in repo).
+
+**Progress 2026-12-15**: corrected `vehicle_batch.FAMILIES` legacy roots for F1
+2000 (`SEASON00/Vehicles`, added `f1cs2000`), F1 2001
+(`Season01/Vehicles`), F1 2002 (`Season02/Vehicles`), F1C
+(`SeasonData/Vehicles`), NT2003 (`Vehicles`) and NT2004
+(`Season04/Vehicles`); added a quick test asserting every named family root
+exists and legacy roots discover models. F1C/NT2004 ship vehicle geometry in MAS
+archives/team MAS without loose `.veh` descriptors, so the descriptor-driven
+`vehicle_batch` yields 0 models there until an archive descriptor path is added;
+old-style archive `convert_car()` batches remain historical evidence. Remaining:
+rerun all legacy families with strict validation/audit and produce comparisons.
 
 **Done-when**: all legacy family reports refreshed and compared; regressions fixed
 or filed as N-task cards; matrix rows updated. **Budget**: bounded/background per
@@ -2018,12 +2029,28 @@ Archive report: `../gtr2-project-archive/conversion-reports/vehicles/scgt_vehicl
 converter or documented unsupported status; matrix SCGT car row updated.
 **Budget**: ≤30–60 min.
 
-#### N11 — 35-simulator coverage reconciliation + missing-corpus criteria (P2)
+#### N11 — 35-simulator coverage reconciliation + missing-corpus criteria (P2) — IMPLEMENTED/PARTIAL: `simulator-coverage.md` reconciliation + alias/absent checklist + consistency tests added
 
 **Why**: `AGENTS.md` requires all 35 declared simulators systematically addressed
 and coverage reported against independent corpus denominators. The inventory names
 some corpora with no local copy and some aliases (standalone Race/STCC/Race On/GTR
 Evolution covered only via Race07Complete).
+
+**Progress 2026-12-15**: added `docs/simulator-coverage.md` reconciling all 32
+declared inventory entries (+ GTR2 target and Formula Truck = 34 rows) against
+local `../isimotor` folders with explicit local folder(s), measured
+denominator/coverage evidence, track/car levels and provenance; alias rows
+(Race – WTCC Game, GTR Evolution, STCC titles, Race On) explicitly map to
+Race07Complete/Vanilla without inventing denominators; absent rows mark ARCA Sim
+Racing, Simulador Turismo Carretera/STC 2012, Formula Truck and rFactor 2 as
+`ABSENT`/unmeasured (not failed) with per-title expected-layout hypotheses
+(marked verify), likely format family, read-only/licensing constraints, first
+inventory commands and acceptance criteria. Cross-linked `docs/conversion-matrix.md`
+and `knowledge/INDEX.md`; added `tests/test_simulator_coverage.py` enforcing row
+presence, real local corpus folder existence, alias/absent consistency and matrix
+agreement. Remaining: refine denominators on titles that only have aggregate GMT
+counts (e.g. Volvo/GSC/AMS/SCE/Copa source vehicle totals) as new batches land;
+update when a missing corpus is added.
 
 **Steps**:
 1. Produce/refresh an explicit reconciliation table mapping every declared simulator
@@ -2043,7 +2070,7 @@ Evolution covered only via Race07Complete).
 denominator/provenance; absent-corpus intake checklist documented. **Budget**:
 ≤1 session plus targeted doc tests.
 
-#### N12 — Track quality-gate reject triage (AMS/SCE/GSC etc.) (P2)
+#### N12 — Track quality-gate reject triage (AMS/SCE/GSC etc.) (P2) — PARTIAL: bounded read-only triage tool added; corpus reject report pending
 
 **Why**: Track packages contain documented failed GMT counts: AMS 2,445, SCE 1,485,
 Top Race 2, TC 2000 2, GSC 0 after final v2, plus quality-gate/empty classes; these
@@ -2059,6 +2086,15 @@ may be genuinely empty/malformed or conservative decoder rejects.
    positives. Keep known malformed classes closed.
 3. Write per-class counts and source paths into archive report; update matrix/§2
    and add regression samples/tests.
+
+**Progress 2026-12-15 (partial)**: added `track_reject_triage.py` (read-only
+bounded sampling of source Locations MAS archives, matches `track_to_gtr2`
+member conversion check, classifies failures as unknown/unsupported signature,
+malformed old/new layout, missing submeshes, encrypted geometry quality gates
+(nonfinite/implausible/zero faces), MTS/VRL decode gaps, missing template) with
+sample member paths and JSON/CLI; quick test added. Tiny smoke run on Copa/Lexus
+sampled 27 members, 0 failures. Corpus AMS/SCE/GSC bounded run/report and
+evidence-backed gate recovery (if any) remain open.
 
 **Done-when**: reject classes quantified and sample-verified; any recovery is
 evidence-backed with no unexplained new invalid outputs; otherwise closed negative.
@@ -2110,7 +2146,7 @@ blind filename matching is unsafe.
 report; unresolved counts unchanged or reduced with evidence; no unreported new
 refs. **Budget**: bounded 1 session.
 
-#### N15 — Track package/install semantic audit + material/texture fidelity all titles (P2)
+#### N15 — Track package/install semantic audit + material/texture fidelity all titles (P2) — PARTIAL: archived report aggregation added; package-tree/semantic audit across titles pending
 
 **Why**: Track package audits currently check refs/GMT/AIW/GDB/material samples;
 we need consistent coverage across all titles and combined install trees, plus
@@ -2128,6 +2164,17 @@ material-prefix notes, Race07 ambiguous textures, F1/SCGT residual assets).
 3. Classify residuals into converter-fixable vs source-side vs expected stock
    lookalikes; add tests for audit rules; update `docs/conversion-matrix.md`,
    `docs/current-mission.md` and archive report manifest.
+
+**Progress 2026-12-15 (partial)**: added `track_coverage_report.py` + quick test
+and archived summary
+`../gtr2-project-archive/conversion-reports/coverage/track_coverage_archived_20261215.json`
+over 19 archived suite directories (612 layout reports; 594,361 converted /
+3,967 failed / 172,754 copied / 889,678 written aggregate, 3 unresolved MAS refs
+on AMS). Explicit limitation: archived reports include historical v4/v5 counts
+superseded by later matrix reruns and do not re-audit package trees (many
+scratch trees cleaned); they are an evidence inventory, not a fresh semantic
+audit. Remaining: regenerate/audit bounded package roots where available,
+extend install-tree audit, update per-title matrix/fidelity diagnostics.
 
 **Done-when**: every track title has a dated audit summary and no unexplained
 missing refs; source-side/fidelity gaps explicitly listed with counts and evidence.
@@ -2222,8 +2269,9 @@ protocol drift recur. Full tier is explicit-only; quick/normal counts change.
    `.veh`/physics/audio/install audit rules; ensure no game data/secrets in tests.
 3. Periodically update `docs/testing-protocol.md` counts/measurements, keep
    `AGENTS.md`/matrix/changelog consistent; run quick first, normal for shared/risky
-   changes; full only explicit prompt. Resolve tiny open TODO "nice level default"
-   in `docs/open-issues-research.md` with actual tool behavior check.
+   changes; full only explicit prompt. (Resolved 2026-12-15: `docs/open-issues-
+   research.md` nice-level TODO closed — `run_tests.py` applies `--nice` default
+   10 / ionice class 3 before workers; test guards it.)
 4. Before long/parallel runs check `ulimit -a`/`df -h` and obey TMPDIR/process caps.
 
 **Done-when**: new behavior covered by tests, all selected tiers recorded with

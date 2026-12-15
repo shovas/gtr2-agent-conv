@@ -32,6 +32,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 | Conversion maturity matrix | per-simulator levels 0-6, tracks vs cars, corpus denominators, coverage | Deciding what to work on next; reporting coverage | [docs/conversion-matrix.md](../docs/conversion-matrix.md) |
 | Track packaging | `track_to_gtr2.py`, `raceroom_track_to_gtr2.py`, `track_package_report.py`, content-dir sharing, MAS→GTR2, TRK from SCN or synthesized | Assembling whole track packages from any isiMotor title | `track_to_gtr2.py`, `raceroom_track_to_gtr2.py` |
 | Simulator inventory | project scope, 35 simulators, isiMotor lineage list, declared target set | Knowing the full project scope; reconciling against corpora | [topics/simulator-inventory.md](topics/simulator-inventory.md) |
+| Simulator coverage reconciliation | per-simulator local corpus mapping, aliases, denominators, missing-corpus intake checklist (ARCA, Turismo Carretera, STC 2012, Formula Truck, rFactor 2) | Checking declared-vs-present scope and intake prerequisites | [simulator-coverage.md](../docs/simulator-coverage.md) |
 | Workstream status snapshot | historical AGENTS status, 2026-12-12 snapshot | What AGENTS.md used to say; live status is docs/current-mission.md | [topics/workstream-status.md](topics/workstream-status.md) |
 | Formats & containers | `gmt-format.md`, `binary-formats.md`, `file-formats.md` | GMT layout deep dive, binary format inventory, early GTL->GTR2 map | [gmt-format.md](../docs/gmt-format.md), [binary-formats.md](../docs/binary-formats.md), [file-formats.md](../docs/file-formats.md) |
 | Runtime setup & acceptance | `gtr2-runtime-setup.md`, `runtime-validation.md`, `runtime-acceptance-harness.md`, `runtime-acceptance-plan.md`, `session-recovery-handoff.md` | Reproducing the working Wine/Proton/DXVK sandbox, runtime evidence log, acceptance DoD/harness, session recovery | [gtr2-runtime-setup.md](../docs/gtr2-runtime-setup.md), [runtime-validation.md](../docs/runtime-validation.md), [runtime-acceptance-harness.md](../docs/runtime-acceptance-harness.md), [runtime-acceptance-plan.md](../docs/runtime-acceptance-plan.md), [session-recovery-handoff.md](../docs/session-recovery-handoff.md) |
@@ -61,7 +62,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 
 - "Can this format be converted?" → `conversion-rf1.md`, `racegmt.md`, `hat.md`, `mts.md`
 - "Why does the client crash/not start a session?" → `runtime-wine.md` + `docs/runtime-fault-debugging.md` (null+0x36E chain)
-- "What is left to convert / how complete is each sim?" → `docs/conversion-matrix.md`, `docs/current-mission.md` §2/§12/§13
+- "What is left to convert / how complete is each sim?" → `docs/conversion-matrix.md`, `docs/simulator-coverage.md`, `docs/current-mission.md` §2/§12/§13
 - "How do I bound a long or parallel run?" → `docs/resource-limits.md`
 - "How do I reproduce the runtime sandbox?" → `docs/gtr2-runtime-setup.md`
 - "What should I work on next / how do we resume after cleanup?" → `docs/current-mission.md` §13 (comprehensive N1–N23 plan), §10 queue, §12 records (historical `docs/next-plan.md` redirects there)

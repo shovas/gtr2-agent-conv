@@ -99,6 +99,22 @@ class VehicleBatchTest(unittest.TestCase):
                 self.assertEqual(second["converted"], 1)
                 self.assertEqual(second["coverage"]["veh_converted"], 2)
 
+    def test_family_roots_resolve_existing_directories(self):
+        from corpus_paths import CORPUS_ROOT
+        if not CORPUS_ROOT.is_dir():
+            self.skipTest("local corpora not present")
+        for family in sorted(batch.FAMILIES):
+            root = batch.family_root(family)
+            self.assertTrue(root.exists(),
+                            f"{family}: missing root {root}")
+            self.assertTrue(root.is_dir(), f"{family}: not a dir {root}")
+        # Legacy F1/2003 roots use season subdirectories, not GameData/Vehicles.
+        self.assertGreater(len(batch.discover(batch.family_root("f12001"))), 0)
+        self.assertGreater(len(batch.discover(batch.family_root("f12002"))), 0)
+        self.assertGreater(len(batch.discover(batch.family_root("nt2003"))), 0)
+        self.assertTrue((CORPUS_ROOT / "F12000" / "SEASON00" / "VEHICLES").is_dir()
+                        or batch.family_root("f12000").is_dir())
+
     def test_cli_dry_run_and_bad_family(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR", "/tmp")) as td:

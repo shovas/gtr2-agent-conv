@@ -68,8 +68,14 @@ See `docs/status-handoff.md` (2026-12-07).*
   stale `.mas/.gtl` CAS refs. RF1 `rTrainer` (24 cars/51 meshes/3 archives) and
   GSC `VectraGT_SC` (117 meshes/4 archives, physics 302.4 hp/1,540 kg) validate
   cleanly; incomplete AMS/SCE source trees reject correctly (AMS 1,268/1,310 and
-  SCE 502/503 `.veh` refs lack `.hdv`). Upgrade visual tokens resolve to
-  first-defined defaults (reported); `.cam`/Upgrades not translated.
+  SCE 502/503 `.veh` refs lack `.hdv`). Visual tokens now resolve upgrade-class
+  selections and per-`.veh` `GenString` numeric tokens into per-vehicle `.cas`
+  variants (Copa `Marcas` clean, 0 unresolved); `.cam`/Upgrades/HDV upgrade lines
+  not translated. Added `source_vfs.py`, `vehicle_batch.py`,
+  `vehicle_package_report.py`, `install_tree.py`, `audio_ui_inventory.py`,
+  `physics_compat_report.py`, `scgt_vehicle.py`; embedded SCE/Copa EXE configs
+  overlay cleanly, AMS encrypted configs remain blocked; real batch audits clean
+  for Copa/SCE/RF1 samples.
 - **Whole-game driver:** `race07_whole_game.py` converts all 100 Race07
   locations/teams incrementally with a manifest and a shared content-addressed
   asset index (`corpus_assets.py`). A complete single-version pass converted

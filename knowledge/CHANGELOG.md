@@ -1,5 +1,19 @@
 # Knowledge changelog
 
+## 2026-12-15 14:00:00 -0500
+- Fixed legacy `vehicle_batch.FAMILIES` F1/NASCAR roots + quick test; added
+  `track_reject_triage.py` and `track_coverage_report.py` with tests and
+  archived coverage/triage summaries; triage sampled 50 rejects all
+  `encrypted_no_submeshes` (closed sampled negative); added
+  `simulator-coverage.md` + consistency test + archived report; closed nice-level
+  TODO; §13 N9/N11/N12/N15 updated. Tests: quick 282/0/3 (38 modules, 33.9 s),
+  normal 483/0/5 (58 modules, 567.7 s).
+## 2026-12-15 13:45:00 -0500
+- Added `docs/simulator-coverage.md` + `tests/test_simulator_coverage.py`:
+  every declared simulator mapped to local corpus folder(s)/alias/absent status
+  with denominators/provenance and missing-corpus intake checklists; §13 N11
+  progress; archived reconciliation JSON. Also completed pending docs truth-pass
+  updates and archive manifest counts (1,604 entries).
 ## 2026-12-15 13:30:00 -0500
 - Truth-pass reconciliation: CAPABILITIES `.veh`/overlay/fidelity counts,
   full-conversion-plan GSC/SCGT rows, conversion-matrix F1 counts,

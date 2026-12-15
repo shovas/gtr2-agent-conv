@@ -4239,8 +4239,15 @@ this closes the "add more decoded coordinates to the linear fit" variant of
 the already-rejected proxy family. No code change.
 
 
-## 2026-12-03 Nice level default (todo)
+## 2026-12-03 Nice level default (RESOLVED 2026-12-15)
 
 Investigate what is setting process nice level to 19 in tooling runs. Default
 should be 10 when nice is not specified as a CLI arg; tooling should
 automatically set nice level 10 for itself. No code change yet.
+
+**Resolution (verified 2026-12-15):** `run_tests.py` already applies
+`--nice` default 10 and `--ionice` class 3 through `apply_priority()` before
+spawning workers, and `tests/test_run_tests_modes.py` asserts runner niceness
+>=10. A direct Python check reports current niceness 10 (parent shell/process
+may carry higher niceness, but runner default behavior matches the requirement).
+No further change needed.
