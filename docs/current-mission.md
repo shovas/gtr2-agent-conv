@@ -281,12 +281,18 @@ long-term; bounded investigation budgets per step).
   `GLASS_EMAP`->GLASS*, `STANDLOW3`->STAND*, `STLIT`->STLITA; the 5 `PUBLIEK_A..E` crowd
   materials (Dutch "public") have no same-name stock match but GTR2 uses `CROWD*` /
   `PEOPLEA-B`. So the shader-translation gap is small and bounded.
-- **Next steps**: map the 13 GTL-only material names to stock equivalents (or document them
-  as intentional); decide whether to copy the `Practice*`/pit keys from the GTR2 template
-  into converted GTL GDBs; whole-game batch report (done-when: report with 0 invalid items
-  + classified limitations). Vehicle-side (2026-12-12): `convert_car()` on
-  `GTLSteam/GameData/Teams` (1,307 files) -> 96 car stubs, 201 archive members,
-  201 textures, 2 meshes, 0 failed meshes.
+- **Resolved 2026-12-14**: (a) the 13 GTL-only material names are **kept intentionally**
+  (source-specific names referenced by the converted GMTs/texture bindings; stock lookalikes
+  such as `PUBLIEK_A..E`->`CROWD*/PEOPLEA-B` are approximations with unverified runtime
+  semantics); (b) `Practice1Day`/`Practice1Start` are already supplied by
+  `adapt_gdb_from_template()` from the same-name GTR2 template — current converted
+  Hockenheim `gtl_pilot_fix2` has `practice1day=Friday` and `practice1start=10:00`;
+  `PitOrder`/`NumberSharingPit` are optional (32/34 stock; absent from the same-name
+  Hockenheim template) and left source-side; extra GTR2-only rain/weather keys are not
+  copied from generic templates (track-specific values would be wrong) — optional
+  differences documented; (c) whole-game batch report remains 11/11 valid (WS3 status).
+  Vehicle-side (2026-12-12): `convert_car()` on `GTLSteam/GameData/Teams` (1,307 files)
+  -> 96 car stubs, 201 archive members, 201 textures, 2 meshes, 0 failed meshes.
 
 ### WS4 — GameStockCar whole-game conversion (P2, active)
 - **Status**: 10/10 locations converted and validated. Vehicle-side (2026-12-12):
