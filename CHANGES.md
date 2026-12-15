@@ -23,7 +23,7 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   residual CAS refs resolved). Reports `sce_fextreme_batch_20261215.json` and
   `sce_camaross_sc_batch_20261215.json`. Updated §13 N1/N3, conversion matrix,
   CAPABILITIES/knowledge/changelogs. Quick tier 293/0/3 (41 modules,
-  39.3 s).
+  39.3 s); normal tier 500/0/5 (64 modules, 493.2 s, over 300 s guideline).
 
 ## 2026-12-15 17:00:00 -0500 - Add per-vehicle upgrade HDV/engine physics variants and preserve across full RF1 batch
 

@@ -179,7 +179,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 293 (0 failures, 3 skipped, 41 modules) | 39.3 s (2026-12-15 run after source-gap taxonomy) | First for any scoped change |
-| Normal | 499 (0 failures, 5 skipped, 63 modules) | 522.6 s (2026-12-15 run after upgrade HDV/engine variants; 300 s guideline warning) | Shared/risky code |
+| Normal | 500 (0 failures, 5 skipped, 64 modules) | 493.2 s (2026-12-15 run after source-gap taxonomy; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
