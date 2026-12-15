@@ -60,7 +60,7 @@ What matters for which tool class:
 | `batch_to_gtr2` / whole-game drivers with `--jobs` | `-u`, memory | fork failures; OOM under 4 workers on huge archives |
 | Conversions over 100k-file trees | `-n` (open files) | `Too many open files` |
 | Threaded runtimes (`run_tests.py`) | `-u`, stack `-s` | worker crashes on deep recursion |
-| Anything writing multi-GB output | disk (not ulimit) | see `df -h /home` first |
+| Anything writing multi-GB output | disk (not ulimit) | see `df -h /home "${TMPDIR:-/tmp}"` first; respect filesystem max |
 
 Rules:
 - Lower `ulimit -u` for unattended Wine runs (never raise it); check the hard cap
@@ -68,6 +68,27 @@ Rules:
 - Check `df -h` before any full-corpus run that writes archives.
 - If a tool may exceed a limit, bound its workers (`--jobs`) instead of raising limits.
 - Record the measured limits in the run report when a job is long-lived.
+
+## TMPDIR / shared scratch capacity (2026-12-15)
+
+`${TMPDIR:-/tmp}` (currently `/tmp`) is a **shared filesystem with a hard
+maximum size** (64 GB loop mount here). In addition to the process limits above:
+
+- **Monitor usage:** check `df -h "${TMPDIR:-/tmp}"` before starting long/parallel
+  runs and periodically during large writes; watch our own output with `du -sh`.
+- **Clean as you go:** remove your own unneeded/old scratch files and folders
+  during work and when free space starts running low; never delete other users'
+  files or unclear-ownership items. Full cleanup/staging rules are in
+  `docs/tmpdir-policy.md`.
+- **Respect filesystem maximum:** never let our usage approach the filesystem
+  cap (leave headroom for other users/system); bounded `--limit`/sample runs
+  first, extract small reports, then clean large regenerable outputs.
+- **Handle ENOSPC gracefully:** if space runs out, stop writes without corrupting
+  existing outputs, preserve small reports/evidence, clean your own scratch,
+  verify free space, then retry bounded (use documented resume/restart flags).
+- **Secure random names:** because TMPDIR is shared, create scratch files/dirs
+  with `mktemp` (`mktemp -d -p "${TMPDIR:-/tmp}" name.XXXXXX`) or Python
+  `tempfile` — avoid predictable names.
 
 ## Rules
 

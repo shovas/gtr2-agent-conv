@@ -86,7 +86,17 @@ sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
   hard limit, **stop everything and review `${TMPDIR:-/tmp}` immediately** for
   what can be safely deleted and what should be moved to a more permanent
   directory (same clean-out policy as the soft limit); never exceed the 64 GB
-  hard limit. **Thoroughly document every soft/hard-limit cleanup** (trigger,
+  hard limit. **Respect the TMPDIR filesystem maximum size** (currently 64 GB):
+  monitor free space with `df -h "${TMPDIR:-/tmp}"` before and during large
+  writes, and clean up your own unneeded files/folders as you go and when space
+  begins to run low (leave headroom for other users/system; never delete files
+  you do not own). **Handle running out of space gracefully** (stop writes,
+  preserve small reports/evidence, clean your own scratch, retry bounded only
+  after space is free; avoid corrupting existing outputs). Assume
+  `${TMPDIR:-/tmp}` is **shared with other users**: use secure random names via
+  `mktemp` (e.g. `mktemp -d -p "${TMPDIR:-/tmp}" name.XXXXXX`) or Python
+  `tempfile` for new scratch files/folders, never predictable names.
+  **Thoroughly document every soft/hard-limit cleanup** (trigger,
   date/time, before/after scratch-root and `/home` usage, reviewed/verified
   keeps, what was deleted or moved and where, commands, and outcome) so we can
   always remember what happened when, recording it in `docs/tmpdir-policy.md`

@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 17:03:00 -0500 - Record shared TMPDIR capacity, cleanup, ENOSPC and secure-naming instructions
+
+- Added instructions to `AGENTS.md`, `docs/tmpdir-policy.md`,
+  `docs/resource-limits.md`, and the cleanup-archive knowledge topic:
+  respect the `${TMPDIR:-/tmp}` filesystem maximum size; monitor disk usage
+  with `df -h` before/during large writes; clean our own old/unneeded files and
+  folders as we go and when space runs low; never delete other users' files;
+  handle ENOSPC gracefully (stop writes, preserve small evidence, clean own
+  scratch, retry bounded); assume shared TMPDIR and use secure random names via
+  `mktemp`/Python `tempfile` instead of predictable names. Quick tier 305 tests
+  / 0 failures / 3 skipped (46 modules, 31.7 s).
+
 ## 2026-12-15 16:55:00 -0500 - TMPDIR migration robustness review fixes
 
 - Documented `/tmp` durability/pinning caveats: `/tmp` is a shared 64 GB loop

@@ -96,6 +96,11 @@ PY
 - Preserve restored runtime (`/tmp/opencode/`, i.e. `${TMPDIR:-/tmp}/opencode/`
   with `TMPDIR` unset; 3.6 GB) unless user directs otherwise; it is protected in
   `AGENTS.md`.
+- Shared-TMPDIR rules (2026-12-15): respect the filesystem maximum size, monitor
+  `df -h "${TMPDIR:-/tmp}"`, clean our own old/unneeded scratch as we go and
+  when space runs low, handle ENOSPC gracefully (stop writes, preserve reports,
+  clean own scratch, retry bounded), and use secure random names with `mktemp`
+  / Python `tempfile` because `/tmp` is shared with other users.
 - If archive is reorganized again, update `MANIFEST.json`, archive README,
   `docs/archive-reorganization-20261215.md`, this topic and repo references in
   the same change.

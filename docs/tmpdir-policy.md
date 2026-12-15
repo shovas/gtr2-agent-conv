@@ -14,7 +14,10 @@ runtime and all scratch were moved from legacy `$HOME/tmp` to `/tmp` (the
 
 **Storage / durability note (2026-12-15):** `/tmp` is a shared 64 GB
 loop-backed filesystem (`/dev/loop0`, backed by the host's `var/fsimgs/tmpfile`
-image path), not private project storage. `systemd-tmpfiles-clean.timer` is active and
+image path), not private project storage. Its **filesystem maximum size is a
+hard cap** (currently 64 GB total; monitor with `df -h "${TMPDIR:-/tmp}"`,
+not just `du` of our files, because other users also consume it).
+`systemd-tmpfiles-clean.timer` is active and
 `/usr/lib/tmpfiles.d/tmp.conf` contains `q /tmp 1777 root root 10d`, so idle
 files/directories under `/tmp` older than 10 days can be removed automatically
 (the copied runtime files are new now but will age). The restored runtime is
@@ -33,6 +36,22 @@ if the runtime must survive long-term.
   anything that should be retained: reports, curated evidence exports, reusable
   datasets, or handoff artifacts. Do not move large regenerable whole-game
   outputs there by default.
+- **Respect the TMPDIR filesystem maximum size.** Monitor `/tmp` (or
+  `${TMPDIR:-/tmp}`) disk usage with `df -h` before and during large writes.
+  Clean out your own old/unneeded files and folders **as you go** and whenever
+  space begins to run low — do not wait for the 32/64 GB soft/hard triggers;
+  leave headroom for other users and system files. Never delete files you do
+  not own. **Gracefully handle running out of space (ENOSPC):** stop/abort
+  writes cleanly, preserve small reports/evidence, clean your own scratch,
+  avoid corrupting existing outputs/partial archives, and retry bounded only
+  after space is available (use resume/restart options such as `--no-resume`
+  where documented).
+- **Shared TMPDIR requires secure random names.** Assume `${TMPDIR:-/tmp}` is
+  shared with other users. Create new scratch files/folders with `mktemp`
+  (e.g. `mktemp -d -p "${TMPDIR:-/tmp}" name.XXXXXX`, `mktemp -p "${TMPDIR:-/tmp}" ...`)
+  or Python `tempfile` (`TemporaryDirectory`/`mkstemp`), with default
+  owner-only permissions; avoid predictable/fixed names for new scratch and
+  never touch other users' files.
 - **Size limits and review trigger.** Our scratch usage under
   `${TMPDIR:-/tmp}` (excluding other users'/system files when `/tmp` is
   shared) has a **soft limit of 32 GB** and a **hard limit of 64 GB**. When

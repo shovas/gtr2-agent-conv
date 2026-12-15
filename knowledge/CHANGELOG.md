@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-15 17:03:00 -0500
+- Recorded shared-TMPDIR operational instructions in `AGENTS.md`,
+  `docs/tmpdir-policy.md`, `docs/resource-limits.md`, and this archive topic:
+  respect filesystem maximum size, monitor `df -h "${TMPDIR:-/tmp}"`, clean our
+  own unneeded scratch as we go/when space runs low, handle ENOSPC gracefully,
+  and use secure random names via `mktemp`/Python `tempfile`. Quick 305/0/3
+  (46 modules, 31.7 s).
 ## 2026-12-15 16:55:00 -0500
 - TMPDIR migration robustness review: documented `/tmp` shared-loop +
   active `systemd-tmpfiles` 10-day cleanup risk and pinned `/tmp/opencode`
