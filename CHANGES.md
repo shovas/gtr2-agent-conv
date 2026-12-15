@@ -2,6 +2,20 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 23:32:10 -0500 - Preserved reusable Wine/UMU-Proton/DXVK runtime environment
+
+- Restored ~3.6 GB of reusable runtime assets from `~/tmp/deleteme` to `~/tmp/opencode/`:
+  pinned UMU-Proton 11.0-2e + Steam Runtime 4, two working Wine prefixes
+  (`gtr2_gpu_probe/pfx` with `ALSAOutputDevices=null`; `umu-gtr2/prefix` with
+  AeDebug no-op), NVIDIA 580.196.07 32-bit Vulkan libs + i686 ICD, and an 86 MB
+  game-directory overlay (DXVK/native DLLs + Config/UserData). Full sandbox game
+  copy and failed GE-Proton/old prefixes remain regenerable/not restored.
+- Restore smoke verified (`umu-run cmd.exe /c ver` -> Windows 10.0.19045, exit 0);
+  docs and manifest updated (`docs/gtr2-runtime-setup.md`,
+  `docs/tmpdir-policy.md`, `docs/current-mission.md`,
+  `../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md`).
+
+
 ## 2026-12-14 - Manifest cleanup, GSC-family physics gap and F1 2001 malformed MTS classification
 
 - `veh_family_batch/manifest.json` cleaned to 22 family summaries (19 original + 3

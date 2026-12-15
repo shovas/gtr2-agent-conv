@@ -923,7 +923,7 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 13 | Top Race 2009 decoder integration (WS7) | P2 | one session | Batch report | DONE (full run 18,190/18,311 recorded) |
 | 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | DONE (Lexus 1,712/1,712; Superleague 3,734/3,773; TC 2000 18,574/18,888) |
 | 15 | Hard blockers (f0, column 4, small_b, HAT; **MTS 4.20/skinned is SOLVED**, remove from dead-end scope) — consumer tracing only (§5) | P3 | ≤8 attempts each | Decoder or documented blocker | DEAD END (do not repeat) |
-| 16 | Disk hygiene: free space, review staged `.deleteme`, stage old scratch per policy (§12.2) | P0 (operational) | ≤15 min + user review | `/home` space recovered; policy followed | OPEN |
+| 16 | Disk hygiene: free space, review staged `.deleteme`, stage old scratch per policy (§12.2) | P0 (operational) | ≤15 min + user review | `/home` space recovered; policy followed | OPEN (runtime env ~3.6 GB restored to `$HOME/tmp/opencode/`; user deletion of ~207 GB `deleteme` pending) |
 | 17 | Documentation/dashboard truth pass: `conversion_status.py`, FEATURES/CAPABILITIES, SUMMARY/SOURCES/corpus-reference, full-conversion-plan, status-handoff/task-plan, matrix, testing counts (§12.3) | P1 | one session | No stale claims; grep/dashboard tests pass | DONE (2026-12-14; 19b9ae7 + follow-ups) |
 | 18 | Add F1 2001 to `batch_convert` `mts` family + full rerun + docs counts (§12.4) | P1 | ≤20 min code + ~15 min run | F12001 included; 90,416/90,419 written, 3 skipped; tests pass | DONE (2026-12-14) |
 | 19 | MTS material/texture parsing and GTR2 material emission + bounded validation (§12.5) | P1 | ≤1–2 h probe/code; rerun after | Sampled outputs preserve source material/texture names; fallback tested | DONE (2026-12-14; bounded 493/500 + full rerun v6) |
@@ -987,8 +987,13 @@ every verified change.
 - **Operational alert**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../tmpdir-cleanup-keeps-20261214/` (75.1 MB, `KEEP_MANIFEST.json`) per
-  `docs/tmpdir-policy.md`. Safe to delete `deleteme` after review (~226 GB free
-  expected).
+  `docs/tmpdir-policy.md`. On user request, ~3.6 GB of reusable Wine/UMU-Proton/
+  DXVK runtime assets (`umu-gtr2/`, `gtr2_gpu_probe/`, `nvidia-580.196.07-extract/32`,
+  `nvidia_icd.i686.json`, `gtr2_runtime_overlay/`) were moved back to
+  `$HOME/tmp/opencode/` and smoke-verified (`cmd.exe /c ver` -> Windows 10.0.19045,
+  exit 0; log `umu-gtr2/smoke_umu_restore.log`). Manifest:
+  `../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md`. Safe to delete the
+  remaining `deleteme` (~207 GB; expected ~221 GB free) after review.
 - **Runtime critical path remains blocked** (wineserver `\Device` denial -> no `winex11`
   -> `null+0x36E`); see §12.12. All runtime experiments must use the UMU-Proton+DXVK path
   in `docs/gtr2-runtime-setup.md` (plain Wine is excluded).
@@ -1036,6 +1041,17 @@ non-staged regenerable trees include `gsc_full2` 14 GB, `gsc_full3` 14 GB, `sce_
 12 GB, `ams_bounded` 3.1 GB, `probe_plain`/`probe_plain32` 3 GB, `mts_full` + `mts_full_v2`
 ~2.6 GB, plus superseded track-package directories.
 
+**Update 2026-12-14 (user runtime-preservation request)**: after review, ~3.6 GB of
+reusable, non-trivial runtime assets were moved from `deleteme/opencode/` back to
+`$HOME/tmp/opencode/`: `umu-gtr2/` 2.7 GB (UMU-Proton-11.0-2e + steamrt4 + prefix with
+AeDebug no-op), `gtr2_gpu_probe/` 475 MB (pfx with `ALSAOutputDevices="null"` + tools),
+`nvidia-580.196.07-extract/32` 393 MB + `nvidia_icd.i686.json`, and
+`gtr2_runtime_overlay/` 86 MB (DLLs + Config/UserData; game dir rebuilt from read-only
+GTR2Steam plus overlay). `umu-run cmd.exe /c ver` -> `Microsoft Windows 10.0.19045`,
+exit 0. Full sandbox/GE-Proton/duplicate caches remain in `deleteme` (~207 GB pending
+user deletion). Details: `docs/tmpdir-policy.md`,
+`../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md`.
+
 **Steps**:
 1. In the next turn, tell the user the exact space situation and ask them to delete the two
    staged `.deleteme` directories (or confirm staging more).
@@ -1043,7 +1059,9 @@ non-staged regenerable trees include `gsc_full2` 14 GB, `gsc_full3` 14 GB, `sce_
    candidate; keep current verified artifacts (`mts_full_v3`, `f12001_tracks_v3`,
    `f12002_tracks_v3`, `gtr1_tracks_20261214`, `nt2003b_tracks`, `nt2004_tracks`,
    `nascar_sr2_tracks`, `sce_tracks`, `tr2009_tracks`, `superleague_tracks`, `copa_tracks`,
-   `ams_full_content`, runtime sandbox/umu if still needed).
+   `ams_full_content`) and the restored runtime environment in `$HOME/tmp/opencode/`
+   (`umu-gtr2/`, `gtr2_gpu_probe/`, `nvidia-580.196.07-extract/32`,
+   `nvidia_icd.i686.json`, `gtr2_runtime_overlay/`; ~3.6 GB, do not delete).
 3. For old regenerable trees (not `.deleteme`), stage into a new
    `$HOME/tmp/opencode/cleanup-YYYYMMDD.deleteme` after the 24 h grace and only after
    confirming they are not referenced by active work; record candidates in
@@ -1455,7 +1473,7 @@ Do not rerun a rejected experiment without materially new evidence; add a row to
 | #13 Top Race | DONE |
 | #14 Superleague/TC2000/Lexus | DONE |
 | #15 hard blockers | MTS SOLVED; others remain dead ends |
-| #16 disk hygiene | OPEN (15 GB free; user review of staged `.deleteme` needed) |
+| #16 disk hygiene | OPEN (14 GB free; ~3.6 GB runtime env restored to `$HOME/tmp/opencode/`; user deletion of ~207 GB `deleteme` pending) |
 | #17 docs/dashboard truth pass | DONE 2026-12-14 (19b9ae7 + this pass) |
 | #18 F1 2001 MTS batch family | DONE (90,416/90,419 written) |
 | #19 MTS material/texture mapping | DONE (bounded 493/500; full rerun v6) |

@@ -1,5 +1,17 @@
 # Knowledge changelog
 
+## 2026-12-14 23:32:10 -0500
+- Restored reusable GTR2 Wine/UMU-Proton/DXVK runtime environment (~3.6 GB) from
+  `~/tmp/deleteme/opencode` back to `~/tmp/opencode/` per user request: `umu-gtr2/`
+  (UMU-Proton-11.0-2e + steamrt4 + prefix), `gtr2_gpu_probe/` (working pfx with
+  `ALSAOutputDevices=null` + tools), `nvidia-580.196.07-extract/32` +
+  `nvidia_icd.i686.json`, and `gtr2_runtime_overlay/` (DLLs + Config/UserData).
+  Smoke `umu-run cmd.exe /c ver` -> `Microsoft Windows 10.0.19045` (exit 0).
+  Full `gtr2_full_sandbox` game copy and failed GE-Proton/old prefixes/duplicate
+  caches remain regenerable. Recorded in `docs/tmpdir-policy.md`,
+  `docs/gtr2-runtime-setup.md`, `docs/current-mission.md` §12.2, and
+  `../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md`.
+
 ## 2026-12-14
 - Vehicle manifest cleaned (`manifest.json` 22 summaries; raw 29 entries in
   `manifest_all_raw_20261214.json`). GSC-family physics source model (`.veh`/`_engine.ini`,

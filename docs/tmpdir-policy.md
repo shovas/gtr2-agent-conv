@@ -128,11 +128,43 @@ Reviewed read-only; **no deletion performed**.
 - **Safe to delete (not kept):** all large converted output trees
   (`mts_full*`, `*_tracks*`, `gsc_tracks*`, `gsc_full2/3`, `sce_tracks`,
   `ams_full*`, `rr_full` output trees, `veh_family_batch` output trees,
-  `nsr_tracks*`, `gtr2_full_sandbox`, `umu-gtr2`, `nvidia-*`, old
-  `cleanup-2026*.deleteme` trees), 115 `tmp*` test scratch dirs, giant probe
-  logs (`srv_probe.log`, `token_probe.log`), and copied game binaries
-  (`GTR2.exe`). All are regenerable from read-only corpora with documented
-  tools, or superseded/summarized in `docs/current-mission.md` and reports.
-- **Decision:** end user may delete `$HOME/tmp/deleteme` (and remaining
-  `~/tmp/.bun-*` caches) after keeping `../tmpdir-cleanup-keeps-20261214/`.
-  Deleting releases ~211 GB (15 GB -> ~226 GB free expected).
+  `nsr_tracks*`, `gtr2_full_sandbox`), old `cleanup-2026*.deleteme` trees,
+  115 `tmp*` test scratch dirs, giant probe logs (`srv_probe.log`,
+  `token_probe.log`), and copied game binaries (`GTR2.exe`). Remaining runtime
+  leftovers in `deleteme/opencode`: duplicate Proton tree
+  `umu-gtr2/data/Steam/` (1.4 GB), downloaded Proton tarball `umu-gtr2/dl/`
+  (484 MB), failed/experimental `GE-Proton11-15-x86_64` + old prefixes
+  (~2.5 GB), nvidia-extract root 64-bit files (1.2 GB), `dxvk32`/`d3dx9_all`
+  duplicates, and old cleanup trees. All are regenerable from read-only corpora
+  with documented tools, re-downloadable, or superseded/summarized in
+  `docs/current-mission.md` and reports.
+
+### Runtime environment restored from `deleteme` (2026-12-14)
+
+User requested review of whether the built Wine/UMU-Proton/DXVK environment is
+difficult to reconstruct and, if reusable and not excessively large, moved back.
+~3.6 GB of unique/reusable runtime assets were moved (same filesystem) from
+`$HOME/tmp/deleteme/opencode/` back to their original paths in
+`$HOME/tmp/opencode/`:
+
+| Restored path | Size | Rationale |
+|---|---:|---|
+| `umu-gtr2/` (`UMU-Proton-11.0-2e-x86_64`, `data/umu/steamrt4`, `prefix`, logs) | 2.7 GB | Pinned Proton download + pinned SteamRT4 platform; active prefix has `AeDebug Debugger=/bin/true` + `WineDbg AutoDebugger=0`; absolute symlinks point at this exact path. |
+| `gtr2_gpu_probe/` (`pfx` + tools/dlls/logs) | 475 MB | Working GPU-probe prefix with `Graphics=x11` and `ALSAOutputDevices="null"` (DRIVE/cockpit fix); docs reference this path directly. |
+| `nvidia-580.196.07-extract/32/` + `nvidia_icd.i686.json` | 393 MB | Extracted NVIDIA 32-bit Vulkan/GL libs + SteamRT i386 X11 libs + absolute-path ICD; host lacks system 32-bit NVIDIA ICD. |
+| `gtr2_runtime_overlay/` | 86 MB / 37 files | Game-dir DLLs (DXVK v3.2 x86 `d3d9.dll`, native d3dx9/d3dxof/d3dcompiler/mfc/msvcr/msvcp, `DSETUP.dll`) plus active `Config.ini` and `UserData/Shovas/{Shovas.PLR,Shovas.gal}`, `UserData/DedicatedServer.ini`, small helper exes. |
+
+`~/.local/bin/umu-run` and `~/.local/lib/python3.11/site-packages/umu`
+(umu-launcher 1.4.0) remain installed outside `$HOME/tmp`. Restore smoke:
+`umu-run cmd.exe /c ver` returned `Microsoft Windows 10.0.19045` (exit 0; log
+`umu-gtr2/smoke_umu_restore.log`). Full game copy `gtr2_full_sandbox` (~2.5 GB
+remaining) was not restored because it is a copy of read-only `GTR2Steam/` plus
+the small overlay; rebuild command is in
+`../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md` and
+`docs/gtr2-runtime-setup.md`.
+
+- **Decision:** end user may delete `$HOME/tmp/deleteme` (remaining ~207 GB,
+  excluding the restored ~3.6 GB) and remaining `~/tmp/.bun-*` caches after
+  keeping `../tmpdir-cleanup-keeps-20261214/` and the restored runtime in
+  `$HOME/tmp/opencode/`. Deletion is expected to release ~207 GB (~14 GB ->
+  ~221 GB free expected).

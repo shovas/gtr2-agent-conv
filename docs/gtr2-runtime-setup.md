@@ -14,11 +14,14 @@ mkdir -p "$DST"
 rsync -a --delete "$SRC/" "$DST/"
 chmod -R u+w "$DST"
 cp -a "$DST/GTR2.exe" "$DST/GTR2.exe.bak"
+cp -a "$HOME/tmp/opencode/gtr2_runtime_overlay/." "$DST/"
 ```
 
 ## Runtime deps (known working on this host)
+**Preserved environment (restored 2026-12-14, ~3.6 GB in `$HOME/tmp/opencode/`)**: `umu-gtr2/` (UMU-Proton-11.0-2e + pinned steamrt4 + `prefix`), `gtr2_gpu_probe/` (`pfx` with ALSA fix + tools), `nvidia-580.196.07-extract/32`, `nvidia_icd.i686.json`, and `gtr2_runtime_overlay/` (required DLLs + `Config.ini`/`UserData`). Keep `umu-gtr2/` at this path: `prefix` contains absolute symlinks to `$HOME/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64/...`. The full `gtr2_full_sandbox` game copy is not persisted; rebuild it above from read-only `GTR2Steam/` plus the overlay. `GE-Proton11-15` and historical failed/experimental prefixes were not restored. Manifest: `../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md`.
+
 - UMU/Proton: `~/.local/bin/umu-run` (1.4.0), `PROTONPATH=$HOME/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64`, `UMU_RUNTIME_UPDATE=0`.
-- Prefix: `WINEPREFIX=$HOME/tmp/opencode/gtr2_gpu_probe/pfx` (reuse existing; do not recreate blindly).
+- Prefix: `WINEPREFIX=$HOME/tmp/opencode/gtr2_gpu_probe/pfx` (reuse existing; do not recreate blindly; carries the `ALSAOutputDevices="null"` DRIVE/cockpit fix). The `start_gtr2.sh` wrapper uses `WINEPREFIX=$HOME/tmp/opencode/umu-gtr2/prefix` (carries `AeDebug Debugger=/bin/true` + `WineDbg AutoDebugger=0`; both prefixes are preserved).
 - Display: Xvfb `:79` (`xdpyinfo -display :79` to confirm).
 - DXVK: copy `d3d9.dll` (DXVK x86) into sandbox; `DXVK_LOG_PATH` to a scratch dir; `DXVK_LOG_LEVEL=info`.
 - Vulkan ICD: `VK_ICD_FILENAMES=$HOME/tmp/opencode/nvidia_icd.i686.json:/usr/share/vulkan/icd.d/nvidia_icd.x86_64.json`.
@@ -27,12 +30,12 @@ cp -a "$DST/GTR2.exe" "$DST/GTR2.exe.bak"
 - `PROTON_USE_XALIA=0` (avoids Xalia "No displays available" failure).
 
 ## Required runtime DLLs (missing from stock GTR2Steam copy)
-Copy from the known-working sandbox (`$HOME/tmp/opencode/gtr2_gpu_probe/sandbox/`) into the new sandbox:
-`d3dx9_24..30,32..43.dll`, `d3dcompiler_43.dll`, `d3dxof.dll`, `mfc42.dll`, `mfc100.dll`, `msvcr80.dll`, `msvcr90.dll`, `msvcp80.dll`, `msvcp90.dll` (and DXVK `d3d9.dll`).
+Copy from the preserved overlay (`$HOME/tmp/opencode/gtr2_runtime_overlay/`) into the new sandbox (`cp -a "$HOME/tmp/opencode/gtr2_runtime_overlay/." "$DST/"`, or copy individual files):
+`d3dx9_24..30,32..43.dll`, `d3dcompiler_43.dll`, `d3dxof.dll`, `mfc42.dll`, `mfc100.dll`, `msvcr80.dll`, `msvcr90.dll`, `msvcp80.dll`, `msvcp90.dll`, `DSETUP.dll` (DirectX June 2010) and DXVK `d3d9.dll`.
 Without these, Proton may exit silently with no trace/minidump.
 
 ## Config/UserData
-- Stock GTR2Steam config may not boot cleanly with this harness; copy known-working `Config.ini` and `UserData/` from `$HOME/tmp/opencode/gtr2_gpu_probe/sandbox/` when needed.
+- Stock GTR2Steam config may not boot cleanly with this harness; the overlay copies the known-working `Config.ini` and `UserData/Shovas/{Shovas.PLR,Shovas.gal}` plus `UserData/DedicatedServer.ini` from `$HOME/tmp/opencode/gtr2_runtime_overlay/`.
 - Check PLR consistency before unattended runs: `Track File` and `AI Database File` must match the same track (mismatch found: Magny-Cours track + Hockenheim AIW).
 
 ## Minimal verified sandbox exe patches (rebuild from `GTR2.exe.bak`)
