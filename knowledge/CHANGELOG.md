@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-15 16:50:00 -0500
+- Post-migration `/tmp` sanity verified: TMPDIR unset/empty fallback and custom
+  value, 0 old-target symlinks/refs, quick 305/0/3 (46 modules, 31.1 s),
+  bounded GSC Brasilia track conversion (7 archives/12 converted/465 copied/
+  0 failed/477 written/4 configs; scratch cleaned), runtime smoke exit 0 with
+  Windows 10.0.19045 (`smoke_umu_tmpdir_sanity.log`), archive manifest clean.
+  Repointed archived canonical `start_gtr2.sh` to `${TMPDIR:-/tmp}/opencode`
+  and `$HOME/.local/bin/umu-run`; archive manifest total 103,621,252 bytes.
+  Historical archived probe scripts keep old hard-coded paths per README.
 ## 2026-12-15 16:35:00 -0500
 - Executed real migration back to `/tmp` (`${TMPDIR:-/tmp}`, `TMPDIR` unset):
   moved `$HOME/tmp` (`opencode/` runtime 3.6 GB, 65 `tmp*` dirs 3.9 GB,

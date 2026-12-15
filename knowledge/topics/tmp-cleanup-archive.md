@@ -29,7 +29,7 @@ curated artifacts as disposable scratch.
   2026-12-15 into **`../gtr2-project-archive/`**. Not moved back into `${TMPDIR:-/tmp}`
   because TMPDIR is disposable scratch under the 32/64 GB cleanup policy.
 - **Archive inventory:** 1,636 files on disk; updated `MANIFEST.json` lists **1,635
-  entries**, **103,621,424 bytes (~103.62 MB)** (incl. 2026-12-15 vehicle/
+  entries**, **103,621,252 bytes (~103.62 MB)** (incl. 2026-12-15 vehicle/
   batch/audit/physics/coverage reports) with relative path, bytes and
   SHA-256 (self-check: 0 bad/unlisted). Four exact duplicate root scripts were
   consolidated by SHA-256; all other files moved unchanged.
@@ -101,6 +101,14 @@ PY
   **1 scanned → 1 written/parsed**; bounded GSC Brasilia track package
   regeneration **7 archives, 5 converted, 358 copied, 0 failed, audit 0
   problems**; runtime `cmd.exe /c ver` smoke exit 0.
+- Post-migration `/tmp` sanity (2026-12-15 16:49 -0500): `TMPDIR` unset/empty
+  → `/tmp`, custom value honored; no old-path symlinks/refs; quick tests
+  **305/0/3 (46 modules, 31.1 s)**; bounded GSC Brasilia track conversion
+  **7 archives, 12 converted, 465 copied, 0 failed, 477 written, 4 configs**,
+  scratch cleaned; runtime smoke exit 0 with `Microsoft Windows 10.0.19045`;
+  archive manifest 1,635 entries / 103,621,252 bytes clean; archived canonical
+  `start_gtr2.sh` repointed to `${TMPDIR:-/tmp}` (historical probe scripts keep
+  old hard-coded paths per archive README).
 
 ## Source records
 

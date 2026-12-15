@@ -2,6 +2,25 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 16:50:00 -0500 - Post-migration /tmp sanity checks and archived launcher path fix
+
+- Sanity checks after the move to `/tmp`: TMPDIR unset/empty resolve to `/tmp`
+  and custom `TMPDIR` is honored; no old-target symlinks/literal refs under
+  `/tmp/opencode`, `umu-gtr2/prefix` 0 broken symlinks; quick tier
+  **305 tests / 0 failures / 3 skipped (46 modules, 31.1 s)**; bounded GSC
+  Brasilia track conversion in `/tmp/opencode/sanity_track_*` (cleaned):
+  **7 archives, 12 converted, 465 copied, 0 failed, 477 written, 4 configs,
+  `BrasiliaStockCar.trk`**; runtime smoke `umu-run cmd.exe /c ver` exit 0 with
+  `Microsoft Windows 10.0.19045` (log
+  `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_sanity.log`); archive manifest
+  unchanged in structure, SHA-256 self-check clean.
+- Repointed archived canonical `tools-and-scripts/scripts/start_gtr2.sh` from
+  literal `$HOME/tmp/opencode` to `${TMPDIR:-/tmp}/opencode` and
+  `$HOME/.local/bin/umu-run`; updated archive manifest total to
+  103,621,252 bytes. Recorded sanity results in `docs/tmpdir-policy.md` and
+  the cleanup-archive knowledge topic. Historical archived probe scripts retain
+  old hard-coded paths as documented in the archive README.
+
 ## 2026-12-15 16:35:00 -0500 - Migrate scratch and restored runtime from $HOME/tmp to /tmp
 
 - Moved all `$HOME/tmp` contents to `/tmp` (`opencode/` 3.6 GB, 65 `tmp*` scratch

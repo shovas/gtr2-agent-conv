@@ -86,6 +86,19 @@ runtime and all scratch were moved from legacy `$HOME/tmp` to `/tmp` (the
   printed `Microsoft Windows 10.0.19045` (log
   `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_move.log`); known `null+0x36E`
   faults still appear, runtime in-game acceptance remains blocked.
+- **Post-migration sanity (2026-12-15 16:49 -0500):** `TMPDIR` unset/empty
+  resolve to `/tmp` and a non-empty custom `TMPDIR` is honored; 0 old-target
+  symlinks/literal refs in `/tmp/opencode`, `umu-gtr2/prefix` 0 broken symlinks;
+  quick tier **305 tests / 0 failures / 3 skipped** (46 modules, 31.1 s);
+  bounded GSC Brasilia track conversion written under `/tmp/opencode/sanity_track_*`
+  and cleaned: **7 archives, 12 converted, 465 copied, 0 failed, 477 written,
+  4 configs, TRK `BrasiliaStockCar.trk`**; runtime smoke `umu-run cmd.exe /c ver`
+  exited 0 with `Microsoft Windows 10.0.19045` (log
+  `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_sanity.log`); archive manifest
+  1,635 entries / 103,621,252 bytes SHA-256-clean. Updated the archived
+  canonical `tools-and-scripts/scripts/start_gtr2.sh` launcher to
+  `${TMPDIR:-/tmp}`; other historical probe scripts keep old hard-coded paths
+  as documented in the archive README.
 
 ## Review (2026-12-01, re-processed)
 
