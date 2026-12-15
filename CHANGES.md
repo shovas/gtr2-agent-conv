@@ -15,7 +15,8 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   0 unresolved/failed, source torque/gears/mass preserved (report
   `bmw_full_batch_20261215.json`); matrix §13 N9 updated. A single RaceRoom model
   conversion was bounded-timed out (~120 s) with no report/leftover scratch.
-  Quick tier 288/0/3 (39 modules, 32.9 s).
+  Quick tier 288/0/3 (39 modules, 32.9 s); normal tier 495/0/5
+  (62 modules, 689.8 s, over 300 s guideline).
 
 ## 2026-12-15 15:00:00 -0500 - Add class/driver/talent metadata audit and validated Talent install
 

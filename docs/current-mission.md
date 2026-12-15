@@ -179,7 +179,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 288 (0 failures, 3 skipped, 39 modules) | 32.9 s (2026-12-15 run after .bmw/shared-archive fixes) | First for any scoped change |
-| Normal | 483 (0 failures, 5 skipped, 58 modules) | 567.7 s (2026-12-15 run; 300 s guideline warning) | Shared/risky code |
+| Normal | 495 (0 failures, 5 skipped, 62 modules) | 689.8 s (2026-12-15 run after all metadata/audio/BMW changes; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
