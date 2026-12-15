@@ -986,8 +986,10 @@ every verified change.
   explicit prompt and passing `python3 pre_push_check.py`.
 - **Operational alert**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
-  `../tmpdir-cleanup-keeps-20261214/` (75.1 MB, `KEEP_MANIFEST.json`) per
-  `docs/tmpdir-policy.md`. On user request, ~3.6 GB of reusable Wine/UMU-Proton/
+  `../tmpdir-cleanup-keeps-20261214/` (94.1 MB, 1,576 files, `KEEP_MANIFEST.json`)
+  per `docs/tmpdir-policy.md` (includes input helpers `tools/win_click.py` /
+  `xdotool` + Python runtime, `scripts/`, GDB/run scripts, and section-12 drafts).
+  On user request, ~3.6 GB of reusable Wine/UMU-Proton/
   DXVK runtime assets (`umu-gtr2/`, `gtr2_gpu_probe/`, `nvidia-580.196.07-extract/32`,
   `nvidia_icd.i686.json`, `gtr2_runtime_overlay/`) were moved back to
   `$HOME/tmp/opencode/` and smoke-verified (`cmd.exe /c ver` -> Windows 10.0.19045,

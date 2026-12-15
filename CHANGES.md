@@ -2,6 +2,19 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 23:39:51 -0500 - Preserved remaining tmp helper tools and source files
+
+- Completed a source/tool sweep of `~/tmp/deleteme/opencode` against the keep
+  folder: 254 of 296 root code/doc files were already preserved; added the
+  remaining useful small files (70 files, +19 MB; keep set 1,576 files / 94.1 MB):
+  `tools/win_click.py` + `tools/xdotool` XTest shim + `tools/python-win32/`
+  embeddable runtime, `scripts/send_enter.vbs`, `scripts/cabextract` 7z shim,
+  `scripts/run_with_keyd.bat`, section-12 plan drafts, and raw GTR2Config UI
+  probe snapshots/control-map output. Compiled experiment binaries, duplicate
+  importer zip, stale 34 MB index, game samples, giant logs and third-party
+  `winetricks` were skipped.
+
+
 ## 2026-12-14 23:32:10 -0500 - Preserved reusable Wine/UMU-Proton/DXVK runtime environment
 
 - Restored ~3.6 GB of reusable runtime assets from `~/tmp/deleteme` to `~/tmp/opencode/`:

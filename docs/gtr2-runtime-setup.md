@@ -91,6 +91,8 @@ Proven mechanism on Xvfb `:79`:
 - Send keys with `XTestFakeKeyEvent` (press + release + `XFlush`).
 - Capture evidence with `import -display :79 -window root shot.png` and OCR with `tesseract`.
 
+Preserved small navigation/input helpers (in `../tmpdir-cleanup-keeps-20261214/`): `scripts/gtr2_nav*.py`, `gtr2_xtest.py`, `xtest_send.py`, `xclick*.c`/`send_key*.c` sources; `tools/win_click.py` (Windows-side SendInput click helper with `tools/python-win32/` embeddable runtime) and `tools/xdotool` (XTest shim); plus `scripts/send_enter.vbs`, `scripts/cabextract` and `scripts/run_with_keyd.bat`.
+
 Helper: `/tmp/gtr2_menu_nav.py` (scratch) supports `focus|key|shot|text`.
 
 Evidence: sending `Down` after focus changed the screenshot hash (proved key delivery).

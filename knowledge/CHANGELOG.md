@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-14 23:39:51 -0500
+- Follow-up tool/source sweep of `~/tmp/deleteme/opencode`: most root scripts and
+  source files were already in `../tmpdir-cleanup-keeps-20261214/scripts/`; added
+  `tools/win_click.py`, `tools/xdotool`, `tools/python-win32/`,
+  `scripts/send_enter.vbs`, `scripts/cabextract`, `scripts/run_with_keyd.bat`,
+  section-12 drafts and GTR2Config snapshots (keep set 1,576 files / 94.1 MB).
+  Compiled experiment binaries and duplicate/giant artifacts skipped; see
+  `docs/tmpdir-policy.md` and `docs/gtr2-runtime-setup.md`.
+
 ## 2026-12-14 23:32:10 -0500
 - Restored reusable GTR2 Wine/UMU-Proton/DXVK runtime environment (~3.6 GB) from
   `~/tmp/deleteme/opencode` back to `~/tmp/opencode/` per user request: `umu-gtr2/`
