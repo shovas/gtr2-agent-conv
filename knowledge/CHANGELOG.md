@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-15 10:53:00 -0500
+- Added `docs/current-mission.md` §13 comprehensive next-steps plan (ordered
+  N1–N23 work-package queue + detailed task cards with evidence/steps/done-when/
+  budget/guards/evidence; §13.3 immediate order). Recorded read-only EXE probe:
+  AMS.exe covers 89/92 missing `.hdv` names (+84/84 `.gen`, 68/68 `.sfx`),
+  SCE GSC.exe 26/27 `.hdv`, Copa Marcas.exe 5/5 `.hdv`; N1 integrates this.
+- Updated `AGENTS.md` current-mission instructions to make §13 authoritative;
+  refreshed README / `knowledge/INDEX.md` navigation; marked `docs/next-plan.md`
+  as historical redirect to §13; synced CHANGES/knowledge changelog.
+
 ## 2026-12-15 01:33:00 -0500
 - Implemented `.veh`-family GTR2 vehicle packaging in `race07_vehicle_to_gtr2.py`
   (`.veh→.car`, `.hdv→.hdc`, `.ini→.eng/.grb/.dmg/.hed`, `.pm→.sp`, `.tbc→.tyr`,

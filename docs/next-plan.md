@@ -1,5 +1,14 @@
 # Next plan — resuming real conversion work after TMPDIR cleanup (2026-12-15)
 
+> **Historical transition note (superseded).** The authoritative living plan and
+> detailed comprehensive next-steps queue are in `docs/current-mission.md` —
+> particularly §10 (queue/status), §12 (execution records) and **§13 (N1–N23
+> ordered work-package queue + detailed task cards; see §13.3 immediate order)**.
+> Do not choose new work or treat the stale recommendations/starting-state claims
+> below as current; this file is retained only as the 2026-12-15 cleanup-to-conversion
+> transition record. In particular, Lane 1 (GSC `.ini` mapping) was implemented on
+> 2026-12-15 and the next active work is §13 N1/N2.
+
 This is the near-term execution plan for returning from the 2026-12-14/15
 TMPDIR cleanup detour to the conversion mission. `docs/current-mission.md`
 remains the authoritative full plan; this document turns its remaining open
@@ -245,14 +254,10 @@ session):
   scratch; use archive reports for old evidence and regenerate outputs fresh
   when needed (do not report old output paths as on-disk evidence).
 
-## Immediate recommendation
+## Immediate recommendation (superseded)
 
-Start with **Lane 1 (GSC-family `.ini` physics mapping, bounded probe)**. It is
-the highest-impact non-blocked fidelity gap and has clear read-only corpus
-samples plus existing `.eng/.grb/.hdc` tooling/tests to reuse. If the user
-supplies a capable runtime environment first, pivot to **Lane 0** because
-runtime acceptance gates Levels 5–6.
-
-Update this document (status/date/links) whenever a lane starts, finishes, or
-is reprioritized; record results in `docs/current-mission.md` and the relevant
-knowledge topic/changelog.
+Use `docs/current-mission.md` §13.3. The next work packages are N1 (integrated
+EXE-embedded vehicle configs for AMS/SCE/Copa) and N2 (explicit source/VFS
+resolver), followed by N3/N4 vehicle batch coverage + semantic/install audit.
+If a capable runtime host becomes available, use §13 N17/N18 because runtime
+acceptance gates Levels 5–6. This file remains a historical transition note.

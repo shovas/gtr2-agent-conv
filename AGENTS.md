@@ -6,21 +6,24 @@ etc.) → **GTR2** conversion scripts. Agent-driven research project (`README.md
 keep tooling lightweight and document additions here.
 
 ## Current mission
-**`docs/current-mission.md` is the authoritative living plan — read it before starting any
-task, choose work from its ordered task queue (§10) and detailed next-steps plan (§12),
-and update its status after every verified change.**
-It contains the verified state, per-workstream status (WS1–WS15), blockers with
-reconsider conditions, dead ends (do NOT repeat; see `docs/negative-results-index.md`),
-problems to fix, the idea backlog, operating rules, the acceleration sequence, the
-**ordered task queue (§10, work top-down)** and the **detailed next-steps plan (§12,
-re-read it before choosing what to do next)** — the execution plan for every remaining
-task (updated 2026-12-14: disk hygiene, documentation/dashboard truth pass, F1 2001 MTS
-batch coverage, MTS material/texture fidelity, track-package shared-ref fixes and
-validation, vehicle coverage AMS/SCE/Copa, GTL/physics residuals, with the runtime
-critical path blocked on a capable environment), with objective, commands, done-when,
-budget and evidence locations. Runtime experiments
-must use the UMU-Proton+DXVK path in `docs/gtr2-runtime-setup.md` (guarded per
-`docs/resource-limits.md`: process cap, nice/ionice, no-op debugger), NOT plain Wine.
+**`docs/current-mission.md` is the authoritative living plan — read it before starting
+any task, choose work from its ordered queues, and update its status/evidence after
+every verified change.**
+It is the single source for verified state, per-workstream status (WS1–WS15),
+blockers with reconsider conditions, documented dead ends (do NOT repeat; see
+`docs/negative-results-index.md`), problems to fix, the idea backlog, operating rules,
+the historical ordered queue (§10), detailed execution specs/results (§12), and the
+**current comprehensive next-steps plan (§13: ordered work-package queue N1–N23 plus
+detailed task cards with objective, evidence, steps, done-when, budget, guards and
+evidence locations — work through §13.1/§13.3 and re-read cards before choosing).**
+Current focus (2026-12-15, §13): embedded EXE-resource vehicle overlays for
+AMS/SCE/Copa, explicit source/VFS resolution for mods/archives, corpus-wide `.veh`
+packaging and semantic/install audits, per-vehicle visual fidelity, physics/range
+compatibility, audio/UI and talent/session wiring, track/HAT/media coverage, and
+documentation/dashboard truth passes; runtime acceptance (§13 N17–N18) is blocked on
+a capable host. Runtime experiments must use the UMU-Proton+DXVK path in
+`docs/gtr2-runtime-setup.md` (guarded per `docs/resource-limits.md`: process cap,
+nice/ionice, no-op debugger), NOT plain Wine.
 
 ## Git tracking
 Automatically Git commit each successful, verified, logically coherent change using your best judgment. Use concise, descriptive commit messages. Exclude unrelated changes, temporary artifacts, and secrets. No user approval is required for commits. **End every turn with the working tree committed**: if verification for a change is still running or the change is known-broken, say so explicitly and commit immediately once the result is in - never leave a verified change uncommitted across turns. **Never `git push` automatically. Never `git push` based on an earlier/previous push approval — each push requires a fresh explicit user prompt in the current conversation for the exact current HEAD/range.** A push approval is consumed by a failed check or any later change (fixes, scrubs, rewrites, new commits): after remediation, report readiness and wait for a new prompt. Instructions to fix/scrub/rewrite/commit never authorize a push by themselves. Commits may be automatic; pushes are not. **Git push protocol:** on an explicit user request to push or "run git push protocol" (for that request only, and only while HEAD/range still match that prompt), run `python3 pre_push_check.py` first; only `git push` if it passes. Do not push on check failures, and do not push later fixes under an old prompt. On success, report the check result, number of commits pushed, ref range, and remote/branch.
@@ -150,8 +153,9 @@ into functional GTR2 content. The full declared list lives in
 corpora under `../isimotor/` and report coverage in `docs/conversion-matrix.md`.
 
 ## Workstream Status
-Live status is `docs/current-mission.md` (§2 verified state, §3 workstreams)
-and `docs/conversion-matrix.md`. The 2026-12-12 snapshot that used to live here
+Live status and the active detailed task plan are `docs/current-mission.md`
+(§2 verified state, §3 workstreams, §10 queue, §12 execution records, §13
+comprehensive next-steps plan) and `docs/conversion-matrix.md`. The 2026-12-12 snapshot that used to live here
 is preserved verbatim in `knowledge/topics/workstream-status.md` (indexed).
 
 ## Simulator Conversion Matrix

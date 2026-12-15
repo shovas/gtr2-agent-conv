@@ -2,6 +2,24 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 10:53:00 -0500 - Add comprehensive §13 next-steps plan and point instructions to it
+
+- Expanded `docs/current-mission.md` with §13: an ordered N1–N23 work-package
+  queue and detailed task cards (evidence, steps, done-when, budget, guards,
+  evidence locations, immediate order). Covers embedded EXE vehicle-resource
+  overlays for AMS/SCE/Copa (89/92, 26/27 and 5/5 missing `.hdv` names available
+  in shipped EXEs), explicit source/VFS resolution, corpus-wide `.veh` batches,
+  semantic/install audits, per-vehicle `.cas` fidelity, physics/range
+  compatibility, audio/UI, talent/session wiring, track/HAT/media coverage,
+  runtime handoff/tasks (blocked), tests, docs truth pass, evidence hygiene and
+  evidence-gated optional residuals.
+- Updated `AGENTS.md` current-mission instructions to make §13 the authoritative
+  detailed next-steps plan and include the 2026-12-15 focus; refreshed README and
+  `knowledge/INDEX.md` navigation; marked `docs/next-plan.md` as a superseded
+  historical transition note pointing to §13.
+- Updated `docs/current-mission.md` §10/§12.0/§12.15 with the new queue pointer,
+  pushed baseline and EXE-resource probe evidence.
+
 ## 2026-12-15 01:33:00 -0500 - Package `.veh`-based vehicles for GTR2 and harden validation
 
 - `race07_vehicle_to_gtr2.convert_car()` now converts rFactor/GSC/AMS/SCE/Copa

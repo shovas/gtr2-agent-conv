@@ -3,7 +3,7 @@
 Status: **ACTIVE** — created 2026-12-11; comprehensive evidence-first plan for
 ISIMotor→GTR2 conversion across all 35 known isiMotor-lineage simulators.
 `AGENTS.md` points here. Pushes require an explicit fresh prompt; commits may be automatic.
-Post-cleanup near-term execution plan: `docs/next-plan.md` (2026-12-15).
+Superseded historical note: `docs/next-plan.md` (2026-12-15; the live comprehensive next-steps plan is §13 below).
 
 This document is the single authoritative source for: what is verified, what is
 open, what is blocked, what is a problem, what can be improved, new ideas, and
@@ -920,6 +920,9 @@ justified with evidence, OR deferred with a clear roadmap.
 
 The following is the concrete queue for future sessions. Work top-down; do not skip to later
 items while earlier P0 items are actionable. Each item links to its §3/§6/§7 detail.
+Items #1–#26 are the 2026-12-11/15 execution history/status; the **current detailed
+ordered work packages are §13 tasks N1–N23** (work through §13.3 order; keep this
+queue, §13 and §12 status aligned).
 
 | # | Task | Priority | Budget | Done-when | Status |
 |---|---|---|---|---|---|
@@ -949,6 +952,7 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 24 | Physics/audio fidelity follow-ups + vehicle manifest dedupe (§12.10) | P2 | 1–2 sessions bounded | Physics table/transfer; manifest clean; docs/tests updated | PARTIAL/DONE (manifest clean; GSC `.ini` mapping implemented 2026-12-15 — see #26) |
 | 25 | Residual cases/optional: classify F1 2001 invalid `.mts`; optional corrected `gsc_survey`; MTS visual oracle blocked (§12.11) | P3 | bounded ≤2 h / optional 3.6 h | Classified or documented blocker | DONE/PARTIAL (3 malformed `.mts` classified) |
 | 26 | Complete `.veh`-based vehicle packaging + strict multi-archive validator (§12.15) | P1 | one session code/tests + bounded samples | `.veh/.hdv/.ini/.pm/.tbc/.gen/.sfx` → validated GTR2 car package; multi-archive/stale-ref/no-car rejected; representative clean samples | DONE/PARTIAL 2026-12-15 (RF1 `rTrainer` and GSC `VectraGT_SC` clean; incomplete AMS/SCE sources rejected; full AMS/SCE/Copa corpus rerun and per-vehicle visual variants open) |
+| 27 | Execute §13 comprehensive next-steps plan (N1–N23, work through §13.3) | P0/P1/P2 | per task cards | Each card's Done-when/evidence; update §10/§12/§13 after each verified change | OPEN (next: N1 embedded EXE overlay + N2 VFS resolver) |
 
 ---
 
@@ -1007,8 +1011,8 @@ every verified change.
   Source-completeness measurement: AMS 1,268/1,310 and SCE 502/503 `.veh` refs lack
   their `.hdv` in the corpus; `ARC_Camaro` rejects as incomplete (missing
   HDVehicle/Graphics/Sounds/`.hdc`) rather than passing with zero unresolved refs.
-- **Working tree**: clean, commits are ahead of `origin/master`; pushes require a fresh
-  explicit prompt and passing `python3 pre_push_check.py`.
+- **Working tree**: pushed baseline `2b9f1b9` on 2026-12-15; future local commits require
+  a fresh explicit prompt and passing `python3 pre_push_check.py` before any push.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
@@ -1582,8 +1586,11 @@ structural validation from accepting zero-ref/multi-archive/incomplete car trees
 
 **Open/limits**:
 - Full AMS/SCE/Copa vehicle batches not rerun with packaging; source corpus lacks
-  `.hdv` for AMS 1,268/1,310 and SCE 502/503 `.veh` references, so those packages
-  cannot be complete from this corpus alone (need `.hdv`/physics base assets).
+  loose `.hdv` for AMS 1,268/1,310 and SCE 502/503 `.veh` references. Read-only
+  `gsc_exe_tool.py list` probe (2026-12-15) shows the missing configs are largely
+  already extractable from shipped EXEs: AMS.exe 637 resources / 89 `.hdv` (covers
+  89/92 missing names), SCE GSC.exe 218 / 28 `.hdv` (covers 26/27), Copa Marcas.exe
+  45 / 5 `.hdv` (covers 5/5); see §13 N1 for exact counts.
 - Upgrade GEN tokens use first-defined visual defaults (rTrainer `rtAdvanced` vs
   `rtSchool` visual variants both share one `.cas`); per-vehicle `.cas` variants are a
   future fidelity task.
@@ -1596,6 +1603,637 @@ structural validation from accepting zero-ref/multi-archive/incomplete car trees
 (rTrainer 2.58 s, VectraGT_SC 15.94 s, ARC_Camaro 40.27 s; final validation
 ok/clean, ok/clean, false/61 errors+1 warning respectively). Quick tier 257/0/3
 (125.6 s); normal tier 464/0/5 (734.1 s).
+
+---
+
+## 13. Comprehensive next-steps plan (2026-12-15)
+
+This is the **authoritative detailed execution plan for all remaining work**. Work
+top-down through the ordered queue in §13.1; task cards in §13.2 contain objective,
+verified evidence, steps, done-when, budget, guards and evidence locations. Priorities:
+**P0** mission gate, **P1** highest-value completeness/fidelity, **P2** breadth,
+**P3** optional/evidence-gated. Status key matches §12. After every verified change,
+update the relevant card/queue here, §10, §12, `docs/conversion-matrix.md`, the
+affected `knowledge/` material and changelogs. Runtime work remains blocked until a
+capable host is supplied; do not repeat rejected local Wine hypotheses.
+
+### 13.1 Ordered work-package queue
+
+| ID | Priority | Task | Depends on | Budget | Done-when |
+|---|---|---|---|---|---|
+| N1 | P0 | Integrate EXE-embedded vehicle configs for AMS/SCE/Copa | — | 1 session + bounded samples | Embedded overlay resolves missing loose configs; representative clean packages; leftovers classified |
+| N2 | P0 | Explicit source/VFS resolver for mods, archives, overlays and shared MAS | — | 1 session | Arbitrary mod layout and embedded resources resolve deterministically; tests |
+| N3 | P1 | Corpus-wide `.veh` packaging + resumable vehicle batch driver | N1, N2 | 1 session code + bounded/background runs | Per-family numeric manifest: cars, strict validation, unresolved taxonomy, outputs |
+| N4 | P1 | Vehicle package semantic/dependency auditor (`vehicle_package_report.py`) | N3 | 1 session | Physics/config parse + car→CAS→MAS→mesh/texture/material closure; tests; audit reports |
+| N5 | P1 | Per-vehicle `.cas`/upgrade/GenString visual fidelity | N3 | 1 session | Upgrade/token/GenString variants resolve per `.veh`; rTrainer variant regression; provenance |
+| N6 | P1 | GSC/AMS/SCE/Copa physics key/range/unit compatibility + provenance | N1, N3 | 1–2 sessions | Key table (safe transfer/rescale/template/unsupported); tests; no silent unit assumptions |
+| N7 | P1 | Audio/UI packaging inventory + low-risk conversion | N3 | 1–2 sessions | Per-family gap table; proven `.aud`/WAV/JCA path remaps wired; remaining gaps classified |
+| N8 | P1 | Talent/class/session metadata + end-to-end GTR2 install-tree assembly | N3, N4 | 1–2 sessions | Representative car+track install trees audited; class/talent/series/session refs wired or classified |
+| N9 | P1 | Regression/coverage reruns for all legacy car families | N2, N3 | bounded/background | GTL/Volvo/RaceRoom/BMW/GTR1/Race07/RF1 12-dir/TopRace/Superleague/TC2000/Lexus/F1/NASCAR rerun/reported |
+| N10 | P2 | SCGT legacy `.VHS/.VEH` car format bounded investigation | — | ≤30 min | `dat/VEHICLE.MAS` probed; converter or documented unsupported with evidence |
+| N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | Every simulator explicit status/denominator; missing-corpus prerequisites recorded |
+| N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | Failed GMT classes sampled/classified; evidence-backed recoveries only or closed negative |
+| N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | Off-line terrain samples from converted meshes/TRK instances improved/validated; safety tests |
+| N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | 107 distinct/150 instances triaged; only unique contextual resolutions added; report/tests |
+| N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | Every package/combined install audited; source-side vs converter residuals classified |
+| N16 | P2 | Track AIW/GDB/session/HAT-template gap closure | N8, N13 | 1 session | Converter gaps vs source-side deltas separated; source-only values not invented; report/tests |
+| N17 | P0 | External runtime harness + stock-control acceptance matrix (blocked) | Capable host | ≤4 attempts/when unblocked | Ready-to-run handoff; stock→converted matrix evidence; runtime logs archived |
+| N18 | P0 | Runtime follow-ups: FootController/telemetry, inertia, pit-spot, global-material, Brno/HAT (blocked) | N17 | bounded attempts when unblocked | Each item root-caused/fixed or exact blocker documented in current-mission/negative index |
+| N19 | P1 | Test-suite expansion + tier/measurement maintenance | Feature tasks | each change + periodic | New tests for each accepted behavior; quick/normal green; full only explicit prompt; counts current |
+| N20 | P1 | Documentation/dashboard/evidence truth pass + consistency guards | ongoing | 1 session + follow-ups | `conversion_status.py`, stale docs, scratch paths, archive pointers reconciled; tests guard drift |
+| N21 | P2 | Media/texture/audio/sound-bank gaps audit (F1/SportsCarGT/NASCAR etc.) | N7 | 1 session | Proven conversions wired; unsupported codecs/formats explicitly classified; reports |
+| N22 | P2 | Evidence/scratch/archive hygiene + report manifests | ongoing | bounded per task | New reports preserved/archived with SHA-256 manifest updates; no game data in git; TMPDIR policy met |
+| N23 | P3 | Optional/residual research + measurements (evidence-gated) | New evidence/explicit prompt | bounded | Only new-evidence work; dead ends remain closed; optional survey/Blender oracle recorded |
+
+### 13.2 Detailed task cards
+
+#### N1 — Integrate EXE-embedded vehicle resources for AMS/SCE/Copa (P0)
+
+**Why/evidence**: The new `.veh` packaging correctly rejects incomplete loose car
+trees. Read-only probe of `gsc_exe_tool.py list` confirms the missing configs are
+mostly already extractable from shipped EXEs:
+- `Automobilista/AMS.exe`: 637 resources, including 89 `.hdv`, 85 `.gen`, 70 `.sfx`,
+  63 `.pm`, 58 `.tbc`; covers 89/92 missing loose `.hdv`, 84/84 `.gen`, 68/68 `.sfx`.
+  Uncovered references: `f_ultimate_n.hdv`, `ultima_gamepad.hdv`,
+  `ultima_testphysics.hdv` and `kart_upgrades.ini`.
+- `StockCarExtreme/GSC.exe`: 218 resources, including 28 `.hdv`, 33 `.gen`,
+  23 `.sfx`, 23 `.pm`, 24 `.tbc`; covers 26/27 missing `.hdv`, 31/32 `.gen`,
+  22/22 `.sfx`; uncovered `f3/f3.hdv`/`.gen` and 5 upgrade files.
+- `CopaPetrobrasdeMarcas/Marcas.exe`: 45 resources, including 5 `.hdv`, 6 `.gen`,
+  2 `.sfx`, 2 `.pm`, 2 `.tbc`; covers 5/5 missing `.hdv`, 5/5 `.gen`, 2/2 `.sfx`.
+- `GameStockCar/GSC.exe` has no vehicle-config set (loose GSC vehicles are complete
+  in the current sample).
+
+**Steps**:
+1. Add a read-only helper/library API (reuse `gsc_exe_tool.read_container` /
+   `decode_resource`) that lists and decodes resources into an in-memory or scratch
+   virtual map keyed by normalized virtual path and basename, without writing into
+   read-only game installs.
+2. Map EXE virtual paths (e.g. `GameData\Vehicles\...\*.hdv`) onto the source tree
+   during conversion; preserve case-insensitive lookup and report provenance
+   (`embedded_exe`, virtual path).
+3. Integrate fallback into `convert_car`/batch driver (or an explicit
+   `source_overlay`/`embedded_exe` option; coordinate with N2 VFS interface).
+4. Handle known limits: raw/unsupported resource compression paths, AMS uncompressed
+   chunk behavior, duplicate/overlapping loose-vs-embedded files (loose wins unless
+   explicit update), and embedded `.mas` references (`AdPackStockcar` if needed).
+5. Run bounded Copa → SCE → AMS representative samples (`CamaroSS_SC`/`Lancer`,
+   `F_Classic`/`PaceCar`, `ARC_Camaro`/`PaceCar`) with strict validation, then
+   record per-family counts and remaining uncovered names.
+6. Add tests with synthetic/extracted fixtures (no game data committed) and update
+   `CAPABILITIES.md`, `knowledge/topics/vehicles.md`, `docs/current-mission.md`
+   §12.15/§13, matrix, changelog.
+
+**Done-when**: extracted overlay resolves all available missing vehicle configs;
+bounded samples formerly rejected now pass strict validation with zero unresolved
+refs or have an explicit missing-source classification; uncovered names documented.
+**Evidence**: `../gtr2-project-archive/conversion-reports/vehicles/` report plus
+tests; `gsc_exe_tool.py` provenance counts.
+
+#### N2 — Explicit source/VFS resolver for mods, archives and overlays (P0)
+
+**Why**: `convert_car()` currently walks ancestors to find shared MAS files and
+assumes standard `GameData/Vehicles` layout. Mods, extracted trees, arbitrary
+working directories and embedded EXE resources need deterministic, case-insensitive
+resolution without hardcoded names.
+
+**Steps**:
+1. Introduce a small `SourceVFS`/resolver abstraction supporting loose dirs,
+   MAS/GTR/GTL archives, EXE overlays (N1), and explicit `--content-root`/overlay
+   arguments; return `(path/data, provenance, ambiguity)` rather than silently
+   picking by ancestor order.
+2. Route shared MAS, config-ref, texture/material and mesh lookups in
+   `race07_vehicle_to_gtr2.py` and related helpers through it; preserve current
+   behavior when only the old layout exists.
+3. Define canonical fallback order and report ambiguous multiple-basename cases;
+   add case-insensitive virtual path tests.
+4. Run mod-like synthetic test (arbitrary root, nested team dirs, shared archive,
+   overlay) and real RF1/GSC samples; ensure no absolute-path/corpus fallback leaks
+   into ordinary conversion.
+5. Document CLI/API and evidence workflow in `FEATURES.md`/`CAPABILITIES.md`.
+
+**Done-when**: conversions work from arbitrary source root plus explicit shared
+root/overlay; ambiguous refs are reported deterministically; tests cover loose,
+archive, EXE and mod layouts. **Budget**: 1 session.
+
+#### N3 — Corpus-wide `.veh` packaging + resumable vehicle batch driver (P1)
+
+**Why**: The `.veh` packaging change was verified on RF1 `rTrainer` and GSC
+`VectraGT_SC` only. `veh_family_batch` records predate it and old manifests had
+copied `.veh` warnings. Need a reproducible coverage measurement across all car
+families and mods.
+
+**Steps**:
+1. Add/refresh a resumable `vehicle_batch`/manifest driver (or extend existing
+   sample runner) with per-family source-root discovery, source hashes/stamps,
+   `--limit`, `--only`, `--jobs <= 4`, temp/scratch output cleanup, and per-car
+   report capture.
+2. Run in order: Copa/SCE/AMS after N1; GSC; RF1 all 12 top-level dirs; Top Race,
+   Superleague, TC2000, Lexus; F1 2000/2001/2002/F1C; NASCAR SimRacing, NT2003,
+   NT2004; GTL, Volvo, RaceRoom, BMW, GTR1, Race07. Record car dirs/`.veh`/stubs,
+   meshes, archive members, strict validation ok/errors/warnings, unresolved
+   refs, failed configs, source completeness, and physics warnings.
+3. Preserve per-family compact JSON reports under
+   `../gtr2-project-archive/conversion-reports/vehicles/`, update archive
+   manifest/README; update matrix and §2 verified state.
+4. Classify every exception (missing source asset, unsupported format, converter
+   bug, validation bug) and link follow-up task IDs.
+5. Add regression tests for manifest/resume/collision-safe naming/failure taxonomy.
+
+**Done-when**: every car corpus has a fresh post-packaging report (bounded/sampled
+where full is unbounded) with denominators and failure taxonomy; no stale old
+warning class remains unclassified. **Budget**: code 1 session; runs background/
+bounded per family (check disk and resource limits).
+
+#### N4 — Vehicle package semantic/dependency auditor (P1)
+
+**Why**: `validate_output()` is structural; it does not parse physics values or
+verify car→CAS→MAS→mesh/texture/material closure, nor compare source/converted
+physics across multi-car trees.
+
+**Steps**:
+1. Add `vehicle_package_report.py` (or shared audit module) that, per car output
+   tree, parses `.car/.cas/.hdc/.eng/.grb/.tyr/.dmg/.hed/.sp/.aud`, validates
+   required keys/corpus invariants and checks referenced files/archives/members.
+2. Verify every local `.cas` `MASFile`/mesh ref resolves to local/converted or
+   explicitly classified stock-shared archives; count material/texture membership
+   and report unresolved names with context (distinguish stock-shared vs missing).
+3. Compare source and converted physics for `convert_phys_config`/`.hdv→.hdc`
+   outputs (torque curves, gear pools, selected ratios, mass/values), and flag
+   template-fallback/approximated keys; expose summary JSON/`--audit`.
+4. Add synthetic/regression tests and audit representative multi-car outputs
+   (RF1 `rTrainer`, GSC `VectraGT_SC`, Clean Copa/AMS after N1); wire a compact
+   summary into whole-game/batch reports and `conversion_status.py`.
+5. Avoid treating stock-shared/external names as zero-ref success: report them in
+   warnings or separate unresolved taxonomy.
+
+**Done-when**: audit reports zero unexplained missing refs on validated samples,
+catches synthetic broken `.cas`/`.hdc`/archive fixtures, and preserves source-vs-
+converted physics values in machine-readable form. **Budget**: 1 session.
+
+#### N5 — Per-vehicle `.cas` / upgrade / GenString visual fidelity (P1)
+
+**Why**: Shared `.gen→.cas` currently resolves upgrade `GEN=<TOKEN>` tokens to the
+first definition in the tree; e.g. RF1 rTrainer `rtAdvanced` and `rtSchool` share
+one visual configuration. Source `.veh` `AIUpgradeClass`/`UpgradeLevel`, `GenString`
+and filename tokens can select different meshes.
+
+**Steps**:
+1. Map each `.veh`'s upgrade class/levels (from `Upgrades`/AIList/UpgradeType/
+   UpgradeLevel entries) and parse token overrides; generate a per-vehicle `.cas`
+   when resolution differs from the shared default, naming deterministically and
+   updating the corresponding `.car` `Graphics` ref.
+2. Handle style/numeric/name tokens in `MeshFile` where source semantics are known;
+   leave unsupported tokens reported, not silently guessed.
+3. Preserve `Spinner` behavior (skip unreferenced spinner/generate only if desired
+   future GTR2 showroom support exists); ensure archive/MAS refs are deduplicated.
+4. Add RF1 rTrainer `rtAdvanced` vs `rtSchool` regression fixture and synthetic
+   multi-`.veh` token test; report per-car chosen token map/provenance.
+
+**Done-when**: representative multi-variant `.veh` trees produce distinct correct
+`.cas` references, shared file count is controlled, and tests cover both same and
+differing token resolutions. **Budget**: 1 session.
+
+#### N6 — GSC/AMS/SCE/Copa physics key/range/unit compatibility (P1)
+
+**Why**: New packaging emits `.eng/.grb/.tyr/.dmg/.hed/.sp/.hdc`, but source
+parameterizations are not proved equal to GTR2 units/scales. `CAPABILITIES.md` and
+`docs/open-issues-research.md` note incompatible ranges for embedded Marcas/SCE
+config fields (e.g. pressure, friction, spring, slip step; 13/19 shared `.hdc`
+ranges and 8/15 `.tyr` ranges incompatible in measured samples). Vectra/rTrainer
+physics plausibility is necessary, not sufficient.
+
+**Steps**:
+1. Parse indexed ISI docs (`../isimotor/ISI-Documentation-Archive/HDV File.md`,
+   `Engine File`, `SFX File`, `Gen File`) and compare source vocabularies with
+   GTR2 `.hdc/.eng/.grb/.tyr/.dmg/.hed/.sp` corpus ranges/units.
+2. Build a compatibility table per source family/key: **safe direct transfer**,
+   **explicit rescale/formula**, **template default** (recorded fallback), or
+   **unsupported/unknown**; include embedded Copa/SCE configs after N1.
+3. Implement only verified conversions/rescales with tests; do not fabricate
+   curves or silently copy unit-incompatible numeric fields. Surface provenance and
+   fallback counts per output.
+4. Add cross-family physics comparison tests and update `vehicle_physics_checks`
+   where needed (without asserting in-game equivalence).
+
+**Done-when**: machine-readable + markdown compatibility matrix; implemented safe
+mappings/rescales tested; remaining mappings explicitly classified and visible in
+converter reports. **Budget**: 1–2 sessions.
+
+#### N7 — Audio/UI packaging inventory + low-risk conversion (P1)
+
+**Why**: RF1 `.sfx→.aud` is wired, but Race07/GTL/Volvo/BMW/RaceRoom/GSC-family
+audio/UI packaging is incomplete. Known partial reference gaps are documented in
+`CAPABILITIES.md` (Race07Complete 7,147/7,264 WAV refs; Volvo 453/483; Race07Vanilla
+4,783/4,830; plus sound banks/UI assets not packaged).
+
+**Steps**:
+1. Per family inventory source `.sfx/.aud`, WAVs/sound banks/archives, `Sounds/`,
+   `UIData/`, `.uit`, icons/gauges/.cam, and what `convert_car` emits. Classify
+   missing-source vs convertible vs unknown; include GTR2 target conventions.
+2. Wire proven low-risk conversions: `.aud` path/prefix normalization, JCA WAV
+   decryption/copy where justified, template key fill (already for some), sound
+   archive dependencies, gauge/display key pass-through; keep unproven UI formats
+   documented.
+3. Add tests with synthetic/real fixtures; avoid copying huge shared sound trees
+   blindly—emit/report dependency references and only include legally/technically
+   appropriate payloads.
+4. Update per-family compatibility table in `knowledge/topics/vehicles.md` and
+   `docs/current-mission.md` §12.10/§13; link remaining open gaps.
+
+**Done-when**: complete per-family audio/UI gap table; low-risk conversions tested
+and emitted; unresolved source issues listed with counts/reasons. **Budget**: 1–2
+sessions.
+
+#### N8 — Talent/class/session metadata + end-to-end GTR2 install-tree assembly (P1)
+
+**Why**: A converted car directory and track tree are not yet assembled into a
+functional GTR2 `GameData` layout with class/talent/session metadata, stock-shared
+dependency handling and conflict-free installation. Mission completion requires
+functional playable sessions, not just per-directory trees.
+
+**Steps**:
+1. Inventory GTR2 expectations for `Teams/`, `Talent/`, class GDB/filter tags,
+   `.rcd` driver files, series/championship/session files and shared stock files
+   (`.tyr/.aud/.dmg/.hed/headphysics`, `STEX/TALENT`, etc.).
+2. Implement an offline assembler for representative simulator pairs (initially
+   GSC `VectraGT_SC` + GSC track; RF1 `rTrainer` + RF1 track; then Race07/GTL/etc.)
+   that lays out cars/tracks/shared assets under a target `GameData` tree, rewrites
+   relative refs/classes, detects basename/class collisions, and writes an install
+   manifest. Do not copy game binaries/data into git; target outputs stay in
+   scratch/archive allowed locations.
+3. Audit class/filter/talent consistency and report missing global/session/UI
+   pieces; map or classify source `rcd`/talent fields using existing
+   `simbin_text_tool` validators and adapters.
+4. Provide a combined audit command and tests (synthetic tree + real samples).
+   Runtime load remains N17/N18 when a host exists.
+
+**Done-when**: at least one representative car+track pair per major family can be
+assembled into an audited GTR2 install tree with explicit dependency/class/talent
+report and no unexplained missing refs; gaps documented. **Budget**: 1–2 sessions.
+
+#### N9 — Regression/coverage reruns for all legacy car families (P1)
+
+**Why**: New strict validation/packaging can change outputs for `.car`-based and
+mixed families too; old `veh_family_batch` results must be refreshed.
+
+**Steps**:
+1. Rerun with strict validation and archive comparison: GTL (96 stubs/teams),
+   Volvo, RaceRoom1/2, BMW, GTR1 (232 car stubs), Race07/Race07Complete (33 cars),
+   plus RF1 all 12 top-level dirs, Top Race, Superleague, TC2000, Lexus,
+   F1 2000/2001/2002/F1C, NASCAR SimRacing/NT2003/NT2004.
+2. For each family record source `.veh/.car` denominators, output cars, strict
+   validation errors/warnings, missing refs, physics files, formats converted,
+   residual failures; classify against old counts and flag regressions.
+3. Add family-specific regression tests for any fixed bug; keep outputs in
+   scratch/archive reports only (no game data in repo).
+
+**Done-when**: all legacy family reports refreshed and compared; regressions fixed
+or filed as N-task cards; matrix rows updated. **Budget**: bounded/background per
+family; obey resource/disk caps.
+
+#### N10 — SCGT legacy `.VHS/.VEH` car-format bounded investigation (P2)
+
+**Why**: SCGT tracks are level 4, but cars remain level 0/1: `dat/VEHICLE.MAS`
+contains legacy `.VHS/.VEH` records, not rF1 `.veh`. It is the largest ancestral
+car-format hole.
+
+**Steps**:
+1. Bounded read-only probe of `../isimotor/SportsCarGtUsa/dat/VEHICLE.MAS` and
+   related archives: list member names/sizes/magic/strings, compare with known
+   ISIMotor/SCGT track structure and reference tools/docs.
+2. Decide whether a safe parser/converter path is visible; if yes, implement small
+   parser + tests for bounding/refs; if not, record exact format evidence, sample
+   counts and reconsider conditions in `docs/negative-results-index.md`/format docs.
+3. Do not speculate fields or ship guessed outputs; preserve compact evidence.
+
+**Done-when**: source format classified with evidence and either a tested parser/
+converter or documented unsupported status; matrix SCGT car row updated.
+**Budget**: ≤30–60 min.
+
+#### N11 — 35-simulator coverage reconciliation + missing-corpus criteria (P2)
+
+**Why**: `AGENTS.md` requires all 35 declared simulators systematically addressed
+and coverage reported against independent corpus denominators. The inventory names
+some corpora with no local copy and some aliases (standalone Race/STCC/Race On/GTR
+Evolution covered only via Race07Complete).
+
+**Steps**:
+1. Produce/refresh an explicit reconciliation table mapping every declared simulator
+   to local corpus folder(s), aliases, tracks/cars denominators, converter/driver,
+   maturity level, and evidence link. Include absent corpora: ARCA Sim Racing,
+   Simulador Turismo Carretera, STC 2012, Formula Truck, rFactor 2.
+2. For absent corpora, document intake prerequisites: expected directory layout,
+   source format families likely present, licensing/read-only constraints, first
+   inventory command, acceptance criteria; do not claim conversion or test results.
+3. Audit `docs/conversion-matrix.md`, `knowledge/SOURCES.md`,
+   `docs/corpus-reference.md` for stale denominators/missing rows; add a consistency
+   test or generated check where practical.
+4. Record measurable “coverage vs source denominator” ratios per title and classify
+   unknown/missing/unmeasured rather than conflating with failures.
+
+**Done-when**: no simulator is implicit or `?`; every row has explicit status and
+denominator/provenance; absent-corpus intake checklist documented. **Budget**:
+≤1 session plus targeted doc tests.
+
+#### N12 — Track quality-gate reject triage (AMS/SCE/GSC etc.) (P2)
+
+**Why**: Track packages contain documented failed GMT counts: AMS 2,445, SCE 1,485,
+Top Race 2, TC 2000 2, GSC 0 after final v2, plus quality-gate/empty classes; these
+may be genuinely empty/malformed or conservative decoder rejects.
+
+**Steps**:
+1. Sample/aggregate failed members from final package reports across AMS/SCE/other
+   GSC-family roots; classify by reason (`no_submeshes`, `no_gsc_geometry`,
+   malformed/truncated, unknown signature, quality-gate plausibility thresholds).
+2. Inspect representative source bytes with existing `gmt_semantic`/layout readers;
+   only adjust quality gate/decoder if independent invariants (finite positions,
+   valid indices, plausible UVs/faces) show recoverable geometry without false
+   positives. Keep known malformed classes closed.
+3. Write per-class counts and source paths into archive report; update matrix/§2
+   and add regression samples/tests.
+
+**Done-when**: reject classes quantified and sample-verified; any recovery is
+evidence-backed with no unexplained new invalid outputs; otherwise closed negative.
+**Budget**: 1 bounded session.
+
+#### N13 — Mesh-derived HAT terrain sampling + HAT safety filters (P2)
+
+**Why**: Generated HATs sample only the AIW racing line; earlier probes showed
+`±wp_width` lateral sampling cannot reproduce real long-tail terrain, and `ac2gtr2`
+notes degenerate/needle/sliver triangles can crash GTR2 `SpecialFX::Init()` while
+stock HATs also contain some long edges. No mesh-derived terrain idea is recorded
+as tested in the dead-end index.
+
+**Steps**:
+1. Probe converted track mesh geometry (`GMT` vertices/instances/`HATTarget=True`
+   flags) and/or TRK object transforms to derive lateral/off-line terrain samples;
+   compare candidate generated HATs to stock GTR2 HATs on same-layout tracks
+   (height error, coverage, leaf distribution, long-triangle metrics).
+2. Add explicit HAT triangle safety validation/filtering (zero-area/needle/sliver
+   thresholds calibrated against stock HATs and `ac2gtr2` notes, never blindly
+   remove all long leaves); tests for degenerate geometry rejection/handling.
+3. Keep generation opt-in unless evidence supports default; update HAT docs/
+   capabilities/negative-results as appropriate.
+
+**Done-when**: measured improvement on lateral terrain coverage over AIW-only
+where feasible, or documented negative with exact limits; safety validator/tests
+pass on synthetic and stock HAT samples. **Budget**: 1 session probe + targeted
+implementation; no in-game claim without runtime.
+
+#### N14 — Race07 unresolved texture/material/shader evidence-based resolution (P2)
+
+**Why**: Race07 whole-track corpus still reports 107 distinct unresolved names /
+150 instances (44 missing source, 61 ambiguous cross-track, 2 fragment artifacts)
+from the full 2026-12-13 sweep. Prior resolver fixes and classifications exist;
+blind filename matching is unsafe.
+
+**Steps**:
+1. Reuse archived `race07-unresolved-ref-context.json` and audit docs to group
+   remaining refs by track/extension/material; check alternate archives, casing,
+   SearchPath and material-context evidence.
+2. Resolve only refs with unique contextual/material/archive evidence; add
+   regression tests; leave ambiguous/missing explicitly counted rather than
+   guessing stock lookalikes. Do not rerun the 2.65 h full sweep without concrete
+   resolver changes + budget/explicit need.
+3. Classify material-prefix advisory notes (GSC/GTL/Race07) as accepted/source-side
+   or action if new semantic evidence; update docs.
+
+**Done-when**: bounded resolver improvement with tests or updated classification
+report; unresolved counts unchanged or reduced with evidence; no unreported new
+refs. **Budget**: bounded 1 session.
+
+#### N15 — Track package/install semantic audit + material/texture fidelity all titles (P2)
+
+**Why**: Track package audits currently check refs/GMT/AIW/GDB/material samples;
+we need consistent coverage across all titles and combined install trees, plus
+explicit classification of source-side material/texture residuals (e.g. GSC
+material-prefix notes, Race07 ambiguous textures, F1/SCGT residual assets).
+
+**Steps**:
+1. Re-run/refine `track_package_report.py --audit` semantics over all available
+   package roots (GSC/AMS/SCE/TopRace/TC2000/Superleague/Copa/Lexus/F1/NASCAR/
+   GTR1/SCGT/BMW/Race07/GTL/Volvo/RR) using archived final packages where still
+   available or bounded representative regeneration if absent; record versions.
+2. Extend audit to combined install tree layout from N8: TRK `SearchPath`/`MASFile`
+   closure, track shared assets, AIW/GDB consistency, material/texture name coverage
+   vs source/stock, HAT presence/format validity, and duplicate/collision checks.
+3. Classify residuals into converter-fixable vs source-side vs expected stock
+   lookalikes; add tests for audit rules; update `docs/conversion-matrix.md`,
+   `docs/current-mission.md` and archive report manifest.
+
+**Done-when**: every track title has a dated audit summary and no unexplained
+missing refs; source-side/fidelity gaps explicitly listed with counts and evidence.
+**Budget**: 1 session + bounded audits.
+
+#### N16 — Track AIW/GDB/session/HAT-template gap closure (P2)
+
+**Why**: Several track deltas remain source-side or template-limited (GTL Hockenheim
+grid/pit/GDB keys vs stock; GSC/AMS synthesized TRK/SCN; weather/lighting/filter
+keys; HAT references limited to same-layout tracks; Race07 61 ambiguous refs).
+Some are intentionally not fabricated; need closure/report and tests.
+
+**Steps**:
+1. Audit each track family's conversion vs stock GTR2 for AIW/GDB/TRK/HAT key
+   coverage; separate converter omissions from source-only differences.
+2. Add missing template-derived keys only where a same-track/trusted template and
+   semantics are proven (never invent track-specific weather/pit values); document
+   optional-key deltas in capabilities/format docs.
+3. Add a track-level compatibility report per family (keys present/absent, source
+   deltas, HAT/reference status), tests for adapters; ensure `race07_to_gtr2`
+   runtime-safety checks remain consistent.
+4. Link any future new converter fields to N15 audit.
+
+**Done-when**: all track families have explicit AIW/GDB/TRK/HAT delta table; every
+converter bug fixed/tested and source-side/optional gaps accepted or tracked.
+**Budget**: 1 session bounded per family.
+
+#### N17 — External runtime harness + stock-control acceptance matrix (P0, BLOCKED)
+
+**Why**: Runtime tier is the universal gate to levels 5–6. Local UMU-Proton+DXVK
+is blocked by wineserver `\Device` denial → `winex11` missing → `null+0x36E`, and
+all listed local workarounds are documented negatives. Do not retry without new
+environment/evidence.
+
+**Steps (offline preparation now; execution when host exists)**:
+1. Maintain a one-page capable-host handoff: exact env/launch commands from
+   `docs/gtr2-runtime-setup.md`, `docs/runtime-acceptance-harness.md`,
+   `docs/runtime-acceptance-plan.md`, `docs/resource-limits.md`; reference
+   `../isimotor/gtr2-agent-tools` Windows automation notes (read-only, license-
+   respecting; no code copy).
+2. Define evidence bundle format for each acceptance run: env, GTR2 d3d9 log size,
+   xwininfo/screenshots, telemetry trace, process/log status, notes with smoke/
+   track/car/driving pass-fail.
+3. Establish four-condition matrix in order: stock car + stock track control;
+   converted car + stock track; stock car + converted track; converted car +
+   converted track. Run one bounded prompt-approved attempt per condition when a
+   capable host is available; stop if environment lacks readable UI/Vulkan.
+4. Archive logs/screenshots under `../gtr2-project-archive/runtime-evidence/`,
+   update manifest/current-mission; preserve "offline only" claims until evidence.
+
+**Done-when**: handoff ready now; when unblocked, stock control and matrix results
+recorded with exact pass/fail and one telemetry/screenshot evidence set per accepted
+combo. **Budget**: preparation 1 session; execution bounded attempts, no local
+dead-end reruns.
+
+#### N18 — Runtime follow-ups once unblocked (P0, BLOCKED)
+
+**Why**: Several P0/P1 fixes are static/offline-complete but need runtime proof.
+
+**Ordered substeps when runtime is stable**:
+1. Verify FootController 6-key fix + live telemetry on a converted car (nonzero
+   vehicle name, gear changes, ≥5 m movement).
+2. Trace inertia tensor `-inf` / `arr244` writer (`0x62e700` chain) stock vs
+   converted; fix converter normalization or document exact blocker.
+3. Confirm pit-spot assignment lookup (`0x403620`/`0x42a218`) with debugger
+   breakpoint; classify/clear "No pit-spot assigned".
+4. Resolve converted-car global-material rejection (`RPMLIGHT1`/`WHEEL_STYLE1`)
+   via instancing include-lib/template context (`0x5f……`/`0x616109` trace);
+   compare stock vs converted load trace.
+5. Revisit Race07 Brno `FLAG_TOT`/`0x200C8` race, sky whiteout, pit-box wedge,
+   Cadillac manual engagement, converted-track HAT/render checks; test representative
+   GSC/AMS/RF1 car+track packages assembled by N8/N15.
+6. Record every result/fix/blocker in `docs/current-mission.md`,
+   `knowledge/topics/runtime-wine.md`, `docs/format-findings.md`, and negative
+   results index.
+
+**Done-when**: each subtask either runtime-verified with telemetry/screenshot/log
+evidence or recorded as exact blocker with bounded attempt count; update matrix
+levels only with matching evidence. **Budget**: bounded ≤4 attempts per subtask
+when host available.
+
+#### N19 — Test-suite expansion + tier/measurement maintenance (P1)
+
+**Why**: Every new converter/auditor fix needs regression coverage; test counts and
+protocol drift recur. Full tier is explicit-only; quick/normal counts change.
+
+**Steps**:
+1. For each accepted task in N1–N16/N21, add focused synthetic + real-fixture tests
+   to appropriate quick/normal/full tier per `docs/testing-protocol.md`; keep
+   bounded sampling/caching.
+2. Add parser/validator metamorpic/negative tests for new VFS, embedded resources,
+   `.veh`/physics/audio/install audit rules; ensure no game data/secrets in tests.
+3. Periodically update `docs/testing-protocol.md` counts/measurements, keep
+   `AGENTS.md`/matrix/changelog consistent; run quick first, normal for shared/risky
+   changes; full only explicit prompt. Resolve tiny open TODO "nice level default"
+   in `docs/open-issues-research.md` with actual tool behavior check.
+4. Before long/parallel runs check `ulimit -a`/`df -h` and obey TMPDIR/process caps.
+
+**Done-when**: new behavior covered by tests, all selected tiers recorded with
+mode/duration/test/failure counts; no silent tier escalation; docs match actual
+counts. **Budget**: ongoing per task.
+
+#### N20 — Documentation/dashboard/evidence truth pass + consistency guards (P1)
+
+**Why**: Investigation found stale claims in current docs/dashboard and old
+scratch paths; docs accuracy completes tasks per `AGENTS.md`.
+
+**Steps**:
+1. Refresh `conversion_status.py` entries against current verified state:
+   Race07 unresolved count, F1 track-package shared resolver/material status,
+   NASCAR/NT2004 counts, vehicle-side `.veh` packaging/strict validator, RF1/GSC
+   representative results, source gaps and blockers; update
+   `tests/test_conversion_status.py` to assert absence/presence of stale claims.
+2. Reconcile `docs/full-conversion-plan.md`, `docs/sim-inventory.md`,
+   `docs/status-handoff.md`, `docs/session-recovery-handoff.md`,
+   `docs/open-issues-research.md` stale sections (e.g. early SCE embedded-resource
+   blocked text superseded by solved section), and mark historical snapshots clearly;
+   replace deleted scratch evidence references with archive paths or “regenerate”.
+3. Refresh `docs/next-plan.md` to a short historical redirect to this document's
+   §13 (remove stale recommendations/head assumptions); update README,
+   `knowledge/INDEX.md` navigation, `knowledge/SUMMARY.md` and topic links to point
+   to §13 as authoritative next-steps plan.
+4. Add/update docs consistency tests or lightweight checks where practical; record
+   documentation changes in changelogs; archive compact reports with manifest
+   updates.
+
+**Done-when**: dashboard matches verified state, tests guard known stale strings,
+all current-plan docs agree and historical files are clearly marked; no
+contradictory “next task” recommendations remain. **Budget**: 1 session plus
+follow-ups as tasks finish.
+
+#### N21 — Media/texture/audio/sound-bank gaps audit (P2)
+
+**Why**: Several titles still have incomplete media pipelines: F1 2000 VRL/texture
+extraction sampled 40 archives/10,773 files; NASCAR `.hdr/.dat` MP3 pairs decoded
+but sound-bank packaging not wired; SCGT `.mas` textures; RaceRoom/GSC/GTL/Volvo
+texture/audio formats and sound archive references; 4 tiny unknown transparency
+blobs remain in F1/SportsCarGT data.
+
+**Steps**:
+1. Inventory per corpus media members (GMT/VRL/MTS + textures DDS/TGA/BMP/JPG +
+audio WAV/MP3/HDR-DAT + icons/UI) versus converters; classify supported,
+convertible-with-low-risk, or unsupported codec/format (e.g. Miles audio).
+2. Wire proven conversions/reference resolution with tests (F1 full texture
+   extraction/report if bounded; SCGT textures; sound archive refs); document
+   binary-format limits rather than mimicking unsupported codecs.
+3. Update archive reports and capability/matrix evidence counts.
+
+**Done-when**: per-title media gap table and any implemented conversion have tested
+outputs with counts; unsupported formats explicitly documented. **Budget**:
+1 session inventory + bounded implementation.
+
+#### N22 — Evidence/scratch/archive hygiene + report manifests (P2)
+
+**Why**: Reports are the project's durable truth; scratch outputs were deleted in
+cleanup, and new tasks produce reports that must be reproducible and protected.
+
+**Steps**:
+1. For every task producing evidence, write compact JSON/Markdown report with
+   command/version/time/tool/durations/counts/limitations under
+   `../gtr2-project-archive/conversion-reports/` (or runtime-evidence for logs).
+2. Update `MANIFEST.json` (relative paths, bytes, SHA-256) and relevant README when
+   adding files; verify manifest self-check; keep game data/binaries/third-party
+   code out of git.
+3. Monitor `$HOME/tmp` vs 32/64 GB soft/hard limits and `/home` free space; preserve
+   restored runtime and archive unless user directs otherwise; clean temporary
+   outputs after extracting reports; record cleanups per `docs/tmpdir-policy.md`.
+4. Keep repo docs/changelogs synced with final verified results only.
+
+**Done-when**: each completed task has archived reproducible evidence and manifest
+entry; no untracked scratch/game data in git; policy compliance documented.
+**Budget**: small ongoing per task.
+
+#### N23 — Optional/residual research + measurements (P3, evidence-gated)
+
+**Why**: Some hard format unknowns remain explicitly classified; only revisit with
+new evidence or explicit prompt, not by repeating failed sweeps.
+
+**Closure/maintenance steps**:
+1. Keep documented dead ends closed: GMT `f0` exact encoding, RaceGMT column 4,
+   replay `small_b`, HAT leaf/extra-byte/split criteria, GSC road-shader rename,
+   runtime old UI hypotheses, binary `.hdv` `gMb1.002f` unless new key/spec/sample,
+   encrypted `.svm` unless new evidence. Update `docs/negative-results-index.md`
+   with any new rejects.
+2. Optional measurements requiring explicit approval: corrected full
+   `gsc_survey --mode full` (~3.6 h, skip=4 fix already verified 150/150); full
+   vehicle/track sweeps beyond bounded budgets; MTS visual oracle blocked on
+   Blender (not installed); other machine-learning/visual oracle only if external
+   tool becomes available.
+3. If a future corpus/format sample arrives, run a bounded intake probe first
+   (N11/N10/N12) and add new task cards with evidence before broad work.
+
+**Done-when**: no dead-end work is rerun; new evidence produces a concrete task
+card or documented closure; optional runs only with user approval. **Budget**:
+bounded/explicit only.
+
+### 13.3 Immediate execution order
+
+1. **N1 + N2** — embedded EXE overlay + explicit VFS/mod source resolver (unblocks
+   most incomplete AMS/SCE/Copa vehicles and mod robustness).
+2. **N3 + N4** — corpus-wide vehicle packaging batch manifest + semantic/dependency
+   auditor (replace old `veh_family_batch` claims with strict measurements).
+3. **N5 + N6 + N7** — per-vehicle visual variants, physics unit/range compatibility,
+   audio/UI inventory/wiring.
+4. **N8 + N15/N16** — end-to-end car+track install-tree assembly/audits and track
+   metadata/fidelity closure.
+5. **N9 + N11 + N12/N13/N14 + N21** — breadth/regression/legacy coverage, HAT and
+   media improvements; interleave **N19/N20/N22** as each change lands.
+6. **N17/N18** only when a capable runtime host exists; **N23** only with new
+   evidence or explicit prompt.
+
+No step should begin by repeating a documented dead end or treating offline
+structural validation as in-game acceptance.
 
 ---
 
