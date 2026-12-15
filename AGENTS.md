@@ -6,15 +6,17 @@ etc.) → **GTR2** conversion scripts. Agent-driven research project (`README.md
 keep tooling lightweight and document additions here.
 
 ## Current mission
-**`docs/current-mission.md` is the authoritative plan — read it before starting any task,
-and re-read §12 before choosing what to do next.**
+**`docs/current-mission.md` is the authoritative living plan — read it before starting any
+task, choose work from its ordered task queue (§10) and detailed next-steps plan (§12),
+and update its status after every verified change.**
 It contains the verified state, per-workstream status (WS1–WS15), blockers with
 reconsider conditions, dead ends (do NOT repeat; see `docs/negative-results-index.md`),
 problems to fix, the idea backlog, operating rules, the acceleration sequence, the
 **ordered task queue (§10, work top-down)** and the **detailed next-steps plan (§12,
-re-read it before choosing what to do next)** — the execution plan for every
-remaining task (updated 2026-12-14: first validate the MTS rewrite, then tooling
-robustness, stale package regeneration and shared-archive resolution, with the runtime
+re-read it before choosing what to do next)** — the execution plan for every remaining
+task (updated 2026-12-14: disk hygiene, documentation/dashboard truth pass, F1 2001 MTS
+batch coverage, MTS material/texture fidelity, track-package shared-ref fixes and
+validation, vehicle coverage AMS/SCE/Copa, GTL/physics residuals, with the runtime
 critical path blocked on a capable environment), with objective, commands, done-when,
 budget and evidence locations. Runtime experiments
 must use the UMU-Proton+DXVK path in `docs/gtr2-runtime-setup.md` (guarded per

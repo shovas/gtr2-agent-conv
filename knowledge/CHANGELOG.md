@@ -1,6 +1,11 @@
 # Knowledge changelog
 
 ## 2026-12-14
+- Mission plan refreshed (§12 rewritten with detailed tasks #16–#25): disk hygiene
+  (28 GB free), docs/dashboard truth pass, F1 2001 MTS batch root, MTS material/texture
+  mapping, stale track-package regeneration + GTR1 TRK conventions, track-package audit,
+  AMS/SCE/Copa vehicle coverage, GTL residual parity, physics/audio + manifest hygiene,
+  optional residual cases. AGENTS.md Current mission updated to match.
 - CUBE MTS payloads with a material/name prefix now convert (detection via
   `parse_cube_scene` instead of `startswith(b"CUBE_MTS")`) in `track_to_gtr2.py`
   and `batch_convert.py`. This corrects the 2026-12-12 "nested MAS" misreading.

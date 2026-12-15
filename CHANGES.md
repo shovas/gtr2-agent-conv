@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - Next-steps plan refreshed as the live mission document
+
+`docs/current-mission.md` §12 now plans every remaining task in detail: disk hygiene
+(28 GB free on `/home`), documentation/dashboard truth pass, F1 2001 inclusion in the
+MTS batch family (6,032 prefixed members, 6,030 valid), MTS material/texture fidelity
+mapping, stale track-package regeneration and GTR1 TRK shared-name conventions,
+semantic track-package auditing, AMS/SCE/Copa vehicle-side coverage, GTL residual
+parity, physics/audio and manifest hygiene, and optional residual cases. AGENTS.md
+current-mission instructions point at the refreshed plan.
+
+
 ## 2026-12-14 - Prefixed CUBE MTS payloads convert; F1 2001/2002 tracks fixed
 
 CUBE MTS payloads often start with a material/name prefix, with the `CUBE_MTS`
