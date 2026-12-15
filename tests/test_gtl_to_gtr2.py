@@ -695,7 +695,7 @@ class GtlToGtr2Test(unittest.TestCase):
         import subprocess
         result = subprocess.run(
             [sys.executable, str(ROOT / "gtl_to_gtr2.py"),
-             "/no/such/file.mas", "/tmp/out.gtr"],
+             "/no/such/file.mas", os.path.join(os.environ.get("TMPDIR") or "/tmp", "out.gtr")],
             capture_output=True, text=True)
         self.assertEqual(result.returncode, 2, result.stdout)
         self.assertIn("No such file or directory", result.stderr)

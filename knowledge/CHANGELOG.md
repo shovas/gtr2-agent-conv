@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-15 16:55:00 -0500
+- TMPDIR migration robustness review: documented `/tmp` shared-loop +
+  active `systemd-tmpfiles` 10-day cleanup risk and pinned `/tmp/opencode`
+  runtime location in repo/archive docs; fixed stale archive README byte total
+  (manifest now 1,635 entries / 103,621,882 bytes SHA-256-clean); normalized
+  remaining 8 literal `/tmp` test CLI paths to TMPDIR/`/tmp` fallback. Quick
+  305/0/3 (46 modules, 32.3 s).
 ## 2026-12-15 16:50:00 -0500
 - Post-migration `/tmp` sanity verified: TMPDIR unset/empty fallback and custom
   value, 0 old-target symlinks/refs, quick 305/0/3 (46 modules, 31.1 s),

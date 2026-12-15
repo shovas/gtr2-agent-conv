@@ -2,6 +2,23 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 16:55:00 -0500 - TMPDIR migration robustness review fixes
+
+- Documented `/tmp` durability/pinning caveats: `/tmp` is a shared 64 GB loop
+  filesystem with active `systemd-tmpfiles` (`q /tmp 1777 root root 10d`), so
+  idle files older than 10 days can be purged; restored runtime is pinned at
+  `/tmp/opencode/` (does not follow a custom `TMPDIR`). Added notes to
+  `AGENTS.md`, `docs/tmpdir-policy.md`, `docs/gtr2-runtime-setup.md`, the
+  cleanup-archive topic and archive runtime docs, and clarified scratch size
+  limits count our usage under `${TMPDIR:-/tmp}` when `/tmp` is shared.
+- Fixed stale archive README manifest byte total (103,620,330 →
+  103,621,882 after all doc/launcher updates; manifest SHA-256 self-check
+  clean, 1,635 entries).
+- Normalized remaining literal `/tmp/...` test CLI paths (8 test modules) to
+  `os.environ.get("TMPDIR") or "/tmp"`, so test code has no hard-coded `/tmp`
+  path strings outside the standard fallback expression. Quick tier 305 tests
+  / 0 failures / 3 skipped (46 modules, 32.3 s).
+
 ## 2026-12-15 16:50:00 -0500 - Post-migration /tmp sanity checks and archived launcher path fix
 
 - Sanity checks after the move to `/tmp`: TMPDIR unset/empty resolve to `/tmp`

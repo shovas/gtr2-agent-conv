@@ -22,14 +22,17 @@ curated artifacts as disposable scratch.
   `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_move.log`). `${TMPDIR:-/tmp}/deleteme`
   (207 GB) was deleted on 2026-12-15 with explicit user permission; `/home`
   went from 193 GB free (90% used) to ~392–393 GB free (79% used) after that
-  cleanup.
+  cleanup. **Durability caveat:** `/tmp` is a shared 64 GB loop and active
+  `systemd-tmpfiles` has `q /tmp 1777 root root 10d` (idle >10 days may be
+  cleaned); the restored runtime is pinned at `/tmp/opencode/` and needs a
+  durable copy outside `/tmp` for long-term preservation.
 - **Three old keep folders** (`../tmpdir-cleanup-keeps-20261201/`,
   `../tmpdir-cleanup-keeps-20261210/`, `../tmpdir-cleanup-keeps-20261214/`)
   no longer exist. Their contents were merged and semantically reorganized on
   2026-12-15 into **`../gtr2-project-archive/`**. Not moved back into `${TMPDIR:-/tmp}`
   because TMPDIR is disposable scratch under the 32/64 GB cleanup policy.
 - **Archive inventory:** 1,636 files on disk; updated `MANIFEST.json` lists **1,635
-  entries**, **103,621,252 bytes (~103.62 MB)** (incl. 2026-12-15 vehicle/
+  entries**, **103,621,882 bytes (~103.62 MB)** (incl. 2026-12-15 vehicle/
   batch/audit/physics/coverage reports) with relative path, bytes and
   SHA-256 (self-check: 0 bad/unlisted). Four exact duplicate root scripts were
   consolidated by SHA-256; all other files moved unchanged.
@@ -106,7 +109,7 @@ PY
   **305/0/3 (46 modules, 31.1 s)**; bounded GSC Brasilia track conversion
   **7 archives, 12 converted, 465 copied, 0 failed, 477 written, 4 configs**,
   scratch cleaned; runtime smoke exit 0 with `Microsoft Windows 10.0.19045`;
-  archive manifest 1,635 entries / 103,621,252 bytes clean; archived canonical
+  archive manifest 1,635 entries / 103,621,882 bytes clean; archived canonical
   `start_gtr2.sh` repointed to `${TMPDIR:-/tmp}` (historical probe scripts keep
   old hard-coded paths per archive README).
 

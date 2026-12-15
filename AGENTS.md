@@ -92,9 +92,11 @@ sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
   always remember what happened when, recording it in `docs/tmpdir-policy.md`
   and, for full cleanup passes, a dated `docs/tmp-cleanup-*.md` retrospective.
   Preserve the restored runtime assets in `${TMPDIR:-/tmp}/opencode/` (moved
-  to `/tmp/opencode/` on 2026-12-15; `TMPDIR` currently unset so fallback is
-  `/tmp`) and the project evidence/tool archive `../gtr2-project-archive/`
-  unless the user directs otherwise. After 24h grace stage unneeded files into
+  to `/tmp/opencode/` on 2026-12-15 and pinned there; `TMPDIR` currently unset
+  so the fallback is `/tmp`; note `/tmp` is subject to systemd-tmpfiles 10-day
+  cleanup, so keep a durable backup outside `/tmp` for long-term preservation)
+  and the project evidence/tool archive `../gtr2-project-archive/` unless the
+  user directs otherwise. After 24h grace stage unneeded files into
   `${TMPDIR:-/tmp}/*.deleteme` for the user to review; keep long-term artifacts
   in named `../` folders. See `docs/tmpdir-policy.md` and
   `docs/tmp-cleanup-20261214.md`.

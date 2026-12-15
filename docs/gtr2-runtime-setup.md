@@ -5,7 +5,7 @@ How to set up a runnable GTR2 sandbox for Wine/Proton/DXVK testing without modif
 ## Source and rule
 - Reference source: `../isimotor/GTR2Steam/` (read-only). **Never assemble game folders from reference via symlinks.** Check disk space, then copy the whole source folder into scratch.
 - Scratch location: `${TMPDIR:-/tmp}/opencode/` (preferred; standard `TMPDIR`, falling back to `/tmp` when unset/empty).
-- **Migration status:** moved 2026-12-15 from legacy `$HOME/tmp` to `/tmp/opencode/` (`${TMPDIR:-/tmp}/opencode/` while `TMPDIR` is unset); prefix absolute symlinks and ICD paths were updated and the runtime smoke passed.
+- **Migration status:** moved 2026-12-15 from legacy `$HOME/tmp` to `/tmp/opencode/` (`${TMPDIR:-/tmp}/opencode/` while `TMPDIR` is unset); prefix absolute symlinks and ICD paths were updated and the runtime smoke passed. The runtime is **pinned at `/tmp/opencode/`** (if a custom `TMPDIR` is later set, point runtime commands at `/tmp/opencode/` explicitly or move the runtime). `/tmp` is cleaned by active `systemd-tmpfiles` (`q /tmp ... 10d`); keep a durable copy outside `/tmp` for long-term preservation.
 
 ## Build sandbox
 ```bash

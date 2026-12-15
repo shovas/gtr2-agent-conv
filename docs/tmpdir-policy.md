@@ -12,6 +12,16 @@ runtime and all scratch were moved from legacy `$HOME/tmp` to `/tmp` (the
 `${TMPDIR:-/tmp}` fallback while `TMPDIR` is unset); the runtime is now at
 `/tmp/opencode/`. Details in "Migration execution" below.
 
+**Storage / durability note (2026-12-15):** `/tmp` is a shared 64 GB
+loop-backed filesystem (`/dev/loop0`, backed by the host's `var/fsimgs/tmpfile`
+image path), not private project storage. `systemd-tmpfiles-clean.timer` is active and
+`/usr/lib/tmpfiles.d/tmp.conf` contains `q /tmp 1777 root root 10d`, so idle
+files/directories under `/tmp` older than 10 days can be removed automatically
+(the copied runtime files are new now but will age). The restored runtime is
+**pinned at `/tmp/opencode/`** — it does not follow a custom `TMPDIR` value.
+Keep a durable copy outside `/tmp` (or coordinate a root tmpfiles exclusion)
+if the runtime must survive long-term.
+
 ## Policy
 
 - **Use TMPDIR for disposable scratch only.** Resolve the scratch root as
@@ -23,15 +33,16 @@ runtime and all scratch were moved from legacy `$HOME/tmp` to `/tmp` (the
   anything that should be retained: reports, curated evidence exports, reusable
   datasets, or handoff artifacts. Do not move large regenerable whole-game
   outputs there by default.
-- **Size limits and review trigger.** `${TMPDIR:-/tmp}` has a **soft limit of
-  32 GB** and a **hard limit of 64 GB**. When usage reaches 32 GB, begin
-  reviewing `${TMPDIR:-/tmp}` for what can be safely deleted and what should be
-  moved to a more permanent directory: very small files to the repo, other
-  assets to the project's `../` directory. When usage reaches 64 GB, **stop
-  everything and review `${TMPDIR:-/tmp}` immediately** for what can be safely
-  deleted and what should be moved to a more permanent directory (same
-  clean-out policy as the soft limit). Never let `${TMPDIR:-/tmp}` exceed
-  64 GB.
+- **Size limits and review trigger.** Our scratch usage under
+  `${TMPDIR:-/tmp}` (excluding other users'/system files when `/tmp` is
+  shared) has a **soft limit of 32 GB** and a **hard limit of 64 GB**. When
+  usage reaches 32 GB, begin reviewing `${TMPDIR:-/tmp}` for what can be safely
+  deleted and what should be moved to a more permanent directory: very small
+  files to the repo, other assets to the project's `../` directory. When usage
+  reaches 64 GB, **stop everything and review `${TMPDIR:-/tmp}` immediately**
+  for what can be safely deleted and what should be moved to a more permanent
+  directory (same clean-out policy as the soft limit). Never let our scratch
+  usage under `${TMPDIR:-/tmp}` exceed 64 GB.
 - **Document every limit cleanup.** Thoroughly document each soft- or hard-limit
   cleanup so we can always remember what happened when: record the trigger,
   date/time, before/after `${TMPDIR:-/tmp}` (and its filesystem) plus `/home`
@@ -95,7 +106,7 @@ runtime and all scratch were moved from legacy `$HOME/tmp` to `/tmp` (the
   4 configs, TRK `BrasiliaStockCar.trk`**; runtime smoke `umu-run cmd.exe /c ver`
   exited 0 with `Microsoft Windows 10.0.19045` (log
   `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_sanity.log`); archive manifest
-  1,635 entries / 103,621,252 bytes SHA-256-clean. Updated the archived
+  1,635 entries / 103,621,882 bytes SHA-256-clean. Updated the archived
   canonical `tools-and-scripts/scripts/start_gtr2.sh` launcher to
   `${TMPDIR:-/tmp}`; other historical probe scripts keep old hard-coded paths
   as documented in the archive README.
