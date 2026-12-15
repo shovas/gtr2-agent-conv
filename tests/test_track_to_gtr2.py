@@ -117,5 +117,27 @@ class AmsTrackPackageTest(unittest.TestCase):
         gmt = gmt_format.parse_gmt(entry.name, data=converted)
         self.assertTrue(gmt.meshes)
 
+    def test_gtr1_shared_trk_names_rewritten(self):
+        """GTR1 Skies/TeamMaps shared names become GTR2 conventions."""
+        src = ("CUBEASF\r\n"
+               "MASFile=Brno.gtr\r\n"
+               "MASFile=teammaps.gtr\r\n"
+               "MASFile=Misc.gtr\r\n"
+               "MASFile=Skies.gtr\r\n"
+               "MASFile=IGA_BRNO.gtr // <DM> from Track folder\r\n")
+        out = track_to_gtr2._rewrite_shared_trk(src, "Brno")
+        self.assertIn("MASFile=teammaps2.gtr\r\n", out)
+        self.assertIn("MASFile=Skies_central.gtr\r\n", out)
+        self.assertIn("MASFile=IGA_BRNO.gtr // <DM> from Track folder\r\n", out)
+        self.assertNotIn("Skies.gtr\r\n", out)
+        self.assertNotIn("teammaps.gtr", out)
+        # Track-specific sky (Enna = south) and weather variants fall back.
+        self.assertIn("skies_south.gtr",
+                      track_to_gtr2._rewrite_shared_trk("MASFile=Skies.gtr\n",
+                                                        "Enna"))
+        self.assertIn("skies_central.gtr",
+                      track_to_gtr2._rewrite_shared_trk(
+                          "MASFile=Skies_night.gtr\n", "Night_Spa").lower())
+
 if __name__ == "__main__":
     unittest.main()

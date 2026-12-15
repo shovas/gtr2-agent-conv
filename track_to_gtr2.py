@@ -40,6 +40,52 @@ import simbin_text_tool as stt
 import text_convert
 
 
+# GTR1 TRKs reference GTR1-only shared archive names; GTR2 ships different
+# names (verified in GTR2Steam/GameData/Locations/*/*.trk and shared/).
+_GTR2_SKY_BY_TRACK = {
+    "anderstorp": "skies_north.gtr",
+    "barcelona": "Skies_central.gtr",
+    "brno": "Skies_central.gtr",
+    "donington": "skies_north.gtr",
+    "enna": "skies_south.gtr",
+    "estoril": "skies_north.gtr",
+    "magny-cours": "SKIES_CENTRAL.GTR",
+    "monza": "skies_central.gtr",
+    "oschersleben": "skies_north.gtr",
+    "spa": "skies_central.gtr",
+}
+
+
+def _gtr2_sky_archive(location_name: str) -> str:
+    low = location_name.lower()
+    for key in sorted(_GTR2_SKY_BY_TRACK, key=len, reverse=True):
+        if key in low:
+            return _GTR2_SKY_BY_TRACK[key]
+    return "Skies_central.gtr"
+
+
+def _rewrite_shared_trk(trk_text: str, location_name: str = "") -> str:
+    """Rewrite GTR1-era shared MASFile names to GTR2 conventions.
+
+    Only the MASFile filename token is changed; indentation, line endings and
+    trailing comments are preserved.
+    """
+    sky = _gtr2_sky_archive(location_name)
+    out = []
+    for line in trk_text.splitlines(keepends=True):
+        m = re.match(r"^(\s*MASFile\s*=\s*)(\S+)(.*)$", line, re.I | re.S)
+        if m:
+            value = m.group(2)
+            low = value.lower()
+            if low == "teammaps.gtr":
+                value = "teammaps2.gtr"
+            elif low.startswith("skies") and low.endswith(".gtr"):
+                value = sky
+            line = m.group(1) + value + m.group(3)
+        out.append(line)
+    return "".join(out)
+
+
 def _config_bytes(path: Path) -> bytes:
     data = path.read_bytes()
     if data[:4] == b"\x0f\xb1\xff\xff":
@@ -324,8 +370,15 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             scn_text = packed.read_bytes().decode("latin-1")
             report["scn_source"] = f"archive:{packed.name}"
     if source_trk is not None:
-        # The title already ships a TRK (e.g. GTR 2004): keep it verbatim.
+        # The title already ships a TRK (e.g. GTR 2004): keep it, rewriting
+        # GTR1-only shared archive names to GTR2 conventions.
         trk = _config_bytes(source_trk).decode("latin-1")
+        rewritten = _rewrite_shared_trk(trk, location.name)
+        if rewritten != trk:
+            report["trk_shared_rewrites"] = sum(
+                1 for a, b in zip(trk.splitlines(), rewritten.splitlines())
+                if a != b)
+            trk = rewritten
         report["trk_source"] = source_trk.name
     else:
         if scn_text is None:
