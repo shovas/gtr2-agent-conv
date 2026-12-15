@@ -52,6 +52,7 @@ QUICK = (
     "test_install_tree", "test_physics_compat_report",
     "test_simulator_coverage", "test_track_reject_triage",
     "test_vehicle_metadata_report", "test_media_gap_report",
+    "test_vehicle_source_gap_report",
     "test_track_coverage_report",
 )
 

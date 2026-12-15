@@ -765,6 +765,12 @@ def _find_source_config_ref(configs: dict[Path, bytes], raw: str,
     base = ref.rsplit("/", 1)[-1].lower()
     matches = [r for r in configs if r.name.lower() == base]
     if not matches:
+        # Stem fallback is only for extension-less references (e.g. hdc
+        # Normal=Trainer_Engine or TireBrand=Trainer_Tires_lvl1). An explicit
+        # missing extension must not resolve to another config with the same
+        # stem (e.g. Missing.hdv must not match Missing.veh).
+        if Path(base).suffix:
+            return None
         stem = Path(base).stem.lower()
         ext = (".ini", ".hdv", ".veh", ".gen", ".sfx", ".pm", ".tbc",
                ".aud", ".dmg", ".hed", ".sp", ".tyr", ".eng", ".grb")

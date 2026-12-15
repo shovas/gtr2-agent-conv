@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 17:45:00 -0500
+- Added `vehicle_source_gap_report.py` + test; archived SCE/AMS/GSC/Copa/RF1
+  source taxonomy (SCE 503/503 core-complete via embedded overlay; AMS 42/1310;
+  365 AMS embedded decode failures); fixed explicit-extension ref resolution;
+  SCE F_Extreme batch clean via overlay; N1/N3/matrix updated.
 ## 2026-12-15 17:00:00 -0500
 - Implemented per-vehicle upgrade `HDV=` physics variants (hdv + engine .ini
   arithmetic, dedup `.hdc`/`.eng` outputs, ref rewrites, unresolved virtual key

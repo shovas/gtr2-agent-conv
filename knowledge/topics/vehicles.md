@@ -237,6 +237,16 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   for supported/partial/unsupported media categories); archived report
   `conversion-reports/media_gap_20261215.json`. Bink/video unsupported,
   NASCAR `.hdr/.dat` sound-bank packaging partial, UI mostly inventory-only.
+- **Vehicle source-gap taxonomy (2026-12-15)**: `vehicle_source_gap_report.py`
+  scans model roots via `SourceVFS` (loose + EXE overlays) and resolves per-.veh
+  core refs without conversion. Archived `vehicle_source_gaps_20261215.json`:
+  SCE 503/503 core-complete via 126 embedded overlay entries (502 embedded
+  hdv/gfx/snd, 1 loose, 0 decode failures), Copa 18/18 (17 embedded), GSC 35/35,
+  RF1 271/272; AMS 42/1,310 complete loose, 1,268 missing core refs and 365
+  AMS.exe resources decode-failed/unsupported. Fixed explicit-extension ref
+  resolution (`Missing.hdv` no longer matches `Missing.veh`). SCE representative
+  `F_Extreme` batch clean via embedded overlay: 24 cars/103 meshes/464 members/
+  193 textures/0 unresolved (report `sce_fextreme_batch_20261215.json`).
 - **Inventory/compatibility tools**: `audio_ui_inventory.py` scans loose
   `.aud/.sfx`, media/UI/UIData/Sounds counts and JCA-aware path-map validation
   (archive report `audio_ui_inventory_20261215.json`); `physics_compat_report.py`

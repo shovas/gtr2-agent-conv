@@ -2,6 +2,29 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 17:45:00 -0500 - Add vehicle source-gap taxonomy report; verify SCE embedded-overlay conversion
+
+- Added `vehicle_source_gap_report.py` + quick test: builds per-model `SourceVFS`
+  (loose + decoded EXE overlays), resolves `.veh` HDVehicle/Graphics/Sounds/
+  Cameras/Upgrades/Cockpit/HeadPhysics refs and reports gaps/provenance without
+  geometry conversion. Archived 5-family taxonomy
+  `vehicle_source_gaps_20261215.json`: SCE 503/503 core-complete via 126
+  embedded overlay entries (502 embedded hdv/gfx/snd, 1 loose, 0 decode
+  failures); Copa 18/18 (17 embedded); GSC 35/35; RF1 271/272; AMS 42/1,310
+  complete loose, 1,268 missing core refs and 365 unique AMS.exe embedded
+  resources decode-failed (encrypted/unsupported).
+- Fixed `_find_source_config_ref` explicit-extension fallback so missing
+  `X.hdv` no longer resolves to same-stem `X.veh` (regression discovered by
+  source-gap test); stem fallback remains for extension-less references.
+- SCE representative `F_Extreme` and `CamaroSS_SC` conversions via embedded
+  overlays are strict-valid + audit-clean + source-compare preserved: F_Extreme
+  24 cars/103 meshes/464 archive members/193 textures (51.3 s), CamaroSS_SC 11
+  cars/129 meshes/252 members/21 textures (31.4 s, 0 unresolved; prior 24
+  residual CAS refs resolved). Reports `sce_fextreme_batch_20261215.json` and
+  `sce_camaross_sc_batch_20261215.json`. Updated §13 N1/N3, conversion matrix,
+  CAPABILITIES/knowledge/changelogs. Quick tier 293/0/3 (41 modules,
+  39.3 s).
+
 ## 2026-12-15 17:00:00 -0500 - Add per-vehicle upgrade HDV/engine physics variants and preserve across full RF1 batch
 
 - `_parse_upgrade_file` now captures `HDV=` UpgradeLevel lines;

@@ -97,6 +97,7 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 - `python3 track_reject_triage.py --family ams --max-archives 5 --sample-per-archive 20 --json`
 - `python3 track_coverage_report.py --json`
 - `python3 media_gap_report.py --max-archives 5 --json`
+- `python3 vehicle_source_gap_report.py --family sce --family ams --json`
 
 ## Convert a Race07 track tree to GTR2 (partial)
 
