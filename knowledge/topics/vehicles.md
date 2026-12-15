@@ -347,11 +347,14 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   (`converted_package_audit_extended3_20261215.json` /
   `converted_track_metadata_delta_extended3_20261215.json`); combined sample
   now 15 packages/13 audit-clean/15 delta-clean.
-- **Track source-gap preflight (2026-12-15)**: `track_source_gap_report.py`
+- **Track source-gap preflight (2026-12-15/16)**: `track_source_gap_report.py`
   audited 21 track roots/662 layout dirs: 495 direct + 137 parent-AIW/CAM-
-  fallback convertible, 30 no-AIW, 52 locations with no loose configs; NT2004
-  and SCGT are archive-only/custom-handling; Race07 71/72 direct; NASCAR
-  SimRacing 98 fallback; NT2003 39 fallback+1 direct. Report
+  fallback convertible, 30 no-AIW, 52 locations with no loose configs; Race07
+  71/72 direct; NASCAR SimRacing 98 fallback; NT2003 39 fallback+1 direct.
+  Archive-only MAS member probe: NT2004 0 config members across 119 archives
+  (no loose/archive layout metadata); SCGT `dat/Scene.mas` 160 old `.scn`/29
+  old-format `.aiw`/5 `.prt` + `VEHICLE.MAS` 56 `.veh`/1 `.vhs` (custom
+  extraction/mapping required). Report
   `conversion-reports/tracks/track_source_gap_20261215.json`.
 - **Physics checks**: `vehicle_physics_checks.py` now searches nested team paths
   recursively for `.eng/.grb/.hdc/.tyr` (multi-team trees such as Copa `Marcas`).

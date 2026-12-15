@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 00:45:00 -0500 - Probe archive-only track configs for NT2004 and Sports Car GT
+
+- Extended `track_source_gap_report.py` to inspect MAS member names for titles
+  with no loose layout configs: NT2004 has 0 config-like members across 119
+  archives/26 locations (no source AIW/GDB/SCN/CAM/TRK metadata in loose files
+  or archives); SCGT `dat/Scene.mas` contains 160 `.scn` + 29 old-format `.aiw`
+  + 5 `.prt` (and `VEHICLE.MAS` 56 `.veh` + 1 `.vhs`) -> archive-only layout
+  configs needing custom extraction/mapping. Added test for archive config
+  probing; refreshed `track_source_gap_20261215.json` and §13 N15/N16 docs.
+  Quick tier 305/0/3 (46 modules, 30.3 s).
+
 ## 2026-12-16 00:15:00 -0500 - Add track source-gap preflight for remaining converted titles
 
 - Added `track_source_gap_report.py` + quick test: scans 21 configured title

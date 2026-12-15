@@ -18,8 +18,44 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from corpus_paths import CORPUS_ROOT  # noqa: E402
+import mas_tool  # noqa: E402
 
 CONFIG_EXTS = frozenset({".aiw", ".trk", ".scn", ".gdb", ".cam", ".cin"})
+_ARCHIVE_CONFIG_EXTS = frozenset({
+    ".scn", ".aiw", ".gdb", ".cam", ".trk", ".prt", ".veh", ".vhs",
+})
+
+
+def _probe_archive_configs(root: Path) -> dict:
+    """Inspect MAS member names for archive-only layout configs."""
+    counts: Counter = Counter()
+    sources = []
+    errors = 0
+    for p in sorted(root.rglob("*")):
+        if not (p.is_file() and p.suffix.lower() in (".mas", ".gtr", ".gtl")):
+            continue
+        try:
+            _mt, entries = mas_tool.read_archive(p, read_data=False)
+        except Exception:
+            errors += 1
+            continue
+        found: Counter = Counter()
+        for e in entries:
+            ext = Path(e.name).suffix.lower()
+            if ext in _ARCHIVE_CONFIG_EXTS:
+                found[ext] += 1
+        if found:
+            counts.update(found)
+            if len(sources) < 10:
+                sources.append({
+                    "archive": p.relative_to(root).as_posix(),
+                    "members": dict(sorted(found.items())),
+                })
+    return {
+        "archive_config_counts": dict(sorted(counts.items())),
+        "archive_config_sources": sources,
+        "archive_read_errors": errors,
+    }
 TRACK_ROOTS = {
     "f12000": ("F12000", "SEASON00/TRACKS"),
     "f1cs2000": ("F1CS2000", "SEASON00/TRACKS"),
@@ -80,7 +116,8 @@ def scan_root(root: str | Path) -> dict:
         "missing_counts": {}, "optional_missing_counts": {},
         "incomplete_samples": [],
         "first_level_dirs": 0, "no_loose_config_dirs": 0,
-        "archives": 0,
+        "archives": 0, "archive_config_counts": {},
+        "archive_config_sources": [], "archive_read_errors": 0,
     }
     if not root.is_dir():
         return result
@@ -152,6 +189,8 @@ def scan_root(root: str | Path) -> dict:
                 })
     result["missing_counts"] = dict(sorted(missing.items()))
     result["optional_missing_counts"] = dict(sorted(optional_missing.items()))
+    if result["layout_dirs"] == 0:
+        result.update(_probe_archive_configs(root))
     return result
 
 
@@ -171,7 +210,12 @@ def scan_titles(families: list[str] | None = None) -> dict:
         if not data["exists"]:
             classification = "missing-corpus/root"
         elif data["layout_dirs"] == 0:
-            classification = "no-loose-layout-configs (archive-only/custom handling required)"
+            counts = data.get("archive_config_counts") or {}
+            if counts:
+                classification = (
+                    "archive-only-layout-configs (custom extraction/mapping required)")
+            else:
+                classification = "no-configs-in-loose-or-archives"
         elif data["incomplete_no_aiw"] == 0 and data["convertible_direct"]:
             classification = "complete-loose-configs"
         elif data["incomplete_no_aiw"] == 0 and data["convertible_via_parent_fallback"]:
@@ -214,7 +258,8 @@ def main(argv: list[str] | None = None) -> int:
                   f"fallback={r['convertible_via_parent_fallback']:2d} "
                   f"no_aiw={r['incomplete_no_aiw']:2d} "
                   f"no_cfg_locs={r['no_loose_config_dirs']:2d} "
-                  f"archives={r['archives']:4d} :: {r['classification']}")
+                  f"archives={r['archives']:4d} "
+                  f"archive_cfg={r.get('archive_config_counts',{})} :: {r['classification']}")
         print("TOTAL", report["summary"])
     return 0
 

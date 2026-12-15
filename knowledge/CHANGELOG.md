@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-16 00:45:00 -0500
+- Track source-gap report probes archive member configs: NT2004 none across
+  119 archives; SCGT Scene.mas old SCN/AIW/PRT + VEHICLE.MAS evidenced as
+  archive-only custom-mapping task; test added; docs/report refreshed.
 ## 2026-12-16 00:15:00 -0500
 - Added `track_source_gap_report.py` + test; archived 21-title/662-layout loose
   track config availability report (NT2004/SCGT archive-only; Race07/NASCAR/

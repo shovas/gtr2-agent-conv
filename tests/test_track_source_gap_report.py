@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import track_source_gap_report as report  # noqa: E402
+import mas_tool  # noqa: E402
 
 
 class TrackSourceGapReportTest(unittest.TestCase):
@@ -52,6 +53,37 @@ class TrackSourceGapReportTest(unittest.TestCase):
             self.assertEqual(res["no_loose_config_dirs"], 1)
             self.assertEqual(res["archives"], 1)
             self.assertTrue(res["incomplete_samples"])
+
+    def test_archive_only_config_probe_and_no_configs(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td) / "Tracks"
+            loc = root / "SceneOnly"
+            loc.mkdir(parents=True)
+            entries = [
+                mas_tool.Entry(name="TRACK1.SCN", offset=0, size=4, zsize=0,
+                               data=b"SCN!"),
+                mas_tool.Entry(name="TRACK.AIW", offset=0, size=4, zsize=0,
+                               data=b"AIW!"),
+                mas_tool.Entry(name="body.mts", offset=0, size=4, zsize=0,
+                               data=b"MTS!"),
+            ]
+            mas_tool.write_archive(loc / "Scene.mas", entries, mas_type=2)
+            res = report.scan_root(root)
+            self.assertEqual(res["layout_dirs"], 0)
+            self.assertEqual(res["archive_config_counts"],
+                             {".aiw": 1, ".scn": 1})
+            self.assertEqual(res["archive_config_sources"][0]["archive"],
+                             "SceneOnly/Scene.mas")
+            # Archive without config members reports zero archive configs.
+            loc2 = root / "MeshOnly"
+            loc2.mkdir()
+            mas_tool.write_archive(
+                loc2 / "Mesh.mas", [mas_tool.Entry(
+                    name="body.mts", offset=0, size=4, zsize=0,
+                    data=b"MTS!")], mas_type=2)
+            res2 = report.scan_root(loc2)
+            self.assertEqual(res2["archive_config_counts"], {})
 
 
 if __name__ == "__main__":
