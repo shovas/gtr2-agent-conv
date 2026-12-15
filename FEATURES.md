@@ -101,7 +101,7 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 
 ## Batch-convert mesh archives
 
-**What it does**: Walks SportsCarGtUsa, GTR1Vanilla, GSC-family and F1 2002/F1C/NascarSimRacing CUBE MTS archives plus loose Race 07 DLC `RaceGMT\0` meshes, converts every decoded mesh with the converters above, verifies each output by re-parsing and material checks, and writes only verified GMTs to a directory you choose.
+**What it does**: Walks SportsCarGtUsa, GTR1Vanilla, GSC-family and F1 2002/F1 2001/F1C/NascarSimRacing/NASCAR Thunder 2003/2004 CUBE MTS archives plus loose Race 07 DLC `RaceGMT\0` meshes, converts every decoded mesh with the converters above, verifies each output by re-parsing and material checks, and writes only verified GMTs to a directory you choose.
 
 **How to ask**:
 - "Batch-convert the SCGT and GTR1 meshes into `/tmp/gtr2_meshes` using this GTR2 GMT as a template."
@@ -444,7 +444,7 @@ python3 mts_format.py <file.mts>
 python3 mts_format.py --detail <file.mts>
 ```
 
-**Decoded**: 8-u32 geometry table, two submesh-record layouts, 36-byte vertices / 16-byte normals, and 4.10 records formerly called "materials" but proven to be **triangle records** (three u16 vertex indices). `mts_format.to_gtr2_gmt()` converts 389 meshes with plausible local positions to GTR2 GMTs. **Limitations**: skinned meshes need external bone data; the 4.20 variant uses a different stream packing and is not yet decoded.
+**Decoded**: CUBE MTS 4.10/4.20 vertex buffer (stride 48/64, positions at +0, normals/UVs, skinned weights + bone indices + bind-matrix bone table), per-submesh records, triangle/index buffers and embedded material/name tables (including prefixed payloads). `mts_format.to_gtr2_gmt()` emits one GTR2 mesh per CUBE submesh with source normals/UVs; the full MTS batch family converts 79,054/79,054 members (100%). **Limitations**: material/texture records are not yet mapped to GTR2 material records (template material is reused); in-game acceptance untested.
 
 ## 17. Inspect `RaceGMT` material/stage blocks (Race 07 DLC)
 

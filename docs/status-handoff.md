@@ -1,5 +1,10 @@
 # Session handoff — 2026-12-10
 
+> **Historical snapshot.** The live verified state, ordered queue and detailed
+> execution plan are `docs/current-mission.md` (§10, §12, updated 2026-12-14).
+> Runtime/repository figures below (commit count, disk free, MTS state) predate
+> the 2026-12-12/14 work; use the mission doc before acting.
+
 Snapshot for clean-context resumption. Canonical setup recipe:
 `docs/gtr2-runtime-setup.md` (see its 2026-12-05 update section). History:
 `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/open-issues-research.md`.

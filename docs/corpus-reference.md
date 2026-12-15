@@ -55,13 +55,13 @@ the quick-lookup index. Sizes/counts are approximate (surveyed 2026-11-23/24).
 |---|---|---|
 | `SportsCarGtUsa/` | 338M / 993 | 61 signature-less type-2 `.mas` (16,070 members), `.vrl` meshes, 16-byte-header+zlib textures; **2 AMBC.BMP members decoded** as 16-byte header + 768 raw RGB (5 trailing bytes in inter-member gap). |
 | `F12000/` | 471M / 570 | 118 type-2.5 (`CUBEMAS2.50`) archives, 30,909 members; `.scn/.aiw/.veh/.tgq`. |
-| `F12001/` | 453M / 647 | 80 type-6 (`CUBEMAS4.00/4.01`) archives, 16,720 members; CUBE MTS meshes. |
+| `F12001/` | 453M / 647 | 80 type-6 (`CUBEMAS4.00/4.01`) archives, 16,720 members; CUBE MTS meshes (prefixed payloads). |
 | `F12002/` | 600M / 1,065 | 63 type-3 (`CUBEMAS4.10`) archives, 19,235 members, 13,100 MTS meshes; `.anm` corpus. |
 | `F1C/` | 591M / 798 | 197 type-3 archives, 21,977 members, 14,834 MTS meshes; `.anm` (unparsed originally, now decoded); direct rFactor predecessor. |
 | `F1CS2000/` | 471M / 570 | Byte-identical copy of `F12000` — no new format work needed. 2026-12-12: 118 type-5 MAS all read OK; 100/100 sampled VRLs decode with the F1 2000 variant. |
 | `NT2003/` | 722M / 2,968 | 179 type-3 archives, 19,006 members, 10,397 MTS; `.hdr/.dat` audio, `.veh/.hdv` text. 2026-12-12: 179/179 MAS read OK; MTS sample 296 v4.10 geometry, 20 triangles, 8 GMTs. |
 | `NT2004/` | 632M / 2,108 | 136 type-3 archives, 20,414 members, 14,250 MTS; `.hdr` audio, `.skn`, `.djs`. 2026-12-12: 136/136 MAS read OK; MTS sample 300 v4.10, 0 triangles. |
-| `GTR1Vanilla/` | 1.2G / 3,613 | 430 type-0 `.gtr`; 33,477 GMTs with third magic at +0x04 (decoder coverage proven 8,109/8,109); 3 use `OR_GMT_1.00`. 2026-12-12: skip probe 367/355 convertible; 12 failures are degenerate index data. |
+| `GTR1Vanilla/` | 1.2G / 3,613 | 430 type-0 `.gtr`; 36,125/36,128 archive GMT members decode (3 `GMOTOR_GMT_1.00` lack a table; 14/14 locations packaged 2026-12-14). |
 
 ## Reference tools / code (reference only — check licenses, do not copy)
 

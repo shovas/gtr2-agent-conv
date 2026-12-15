@@ -36,7 +36,8 @@ Legend: `[x]` done, `[~]` partial (verified slice done, remainder open), `[ ]` o
 - [~] Audio/media/UI: sounds, UI/icons/menu entries, talent/RCD where applicable.
   Inventory (2026-12-12): Sounds = 517 `.wav` + 4 `.sfx` + 1 `.txt`; UIData = 9 `.wav`,
   7 `.txt`, 6 `.mas`, 4 `.uit`, 4 `.ico`, 3 `.bik`; corpus 23 `.sfx`, 0 `.aud`, 526 `.wav`.
-  `.sfx`->`.aud` mapping needed for GTR2 packaging (not implemented).
+  `.sfx`->`.aud` mapping implemented (`text_convert.convert_sfx_to_aud`) and wired into
+  `convert_car()` (verified on RF1 Hammer -> `Hammer.aud`, 91 kept / 73 filled / 0 missing).
 - [x] Whole-game batch: resumable manifest, per-item status, dry-run, bounded parallelism, failure taxonomy; regression corpus from representative samples.
 - [ ] **DoD:** selected RF1 sample set offline-clean; at least one track and one car load/run in GTR2 on capable host with evidence.
 
@@ -67,8 +68,8 @@ Legend: `[x]` done, `[~]` partial (verified slice done, remainder open), `[ ]` o
 
 - [x] Inventory per-title crypto/keys/container variants (JCA, ISI GM, SCE/GSC opaque GMTs): all seven gsc-family corpora verified with the ISI skip=4 member decoder; JCA keys documented in `jca_crypt.py`.
 - [~] Crypto/material access: supported decrypt paths with tests; unsupported/unknown keys explicitly marked; no key material shipped or guessed.
-- [~] Tracks: GameStockCar whole-game 10/10 locations converted; GSC-family 500/500 bounded batch sample converted (0 failures); full-corpus enumeration in progress (`$HOME/tmp/opencode/gsc_full/`). GSC-specific shader/material naming remains documented as a dead end for the dominant road shader.
-- [ ] Vehicles: encrypted configs, physics, sounds, skins; GMT/material/cockpit/wheel/damage handling.
+- [x] Tracks: GameStockCar whole-game 10/10 locations converted; GSC-family full batch COMPLETE: 182,709 scanned -> 177,599 written, 177,599 unique files on disk (EXIT=0); track packages complete for AMS 122/122, SCE 70/70, Top Race 24/24, TC 2000 24/24, Superleague 6/6, Copa 6/6, Lexus 3/3. GSC-specific shader/material naming remains documented as a dead end for the dominant road shader.
+- [~] Vehicles: shared `convert_car()` verified on GSC (206 archive members, 0 failed); vehicle-side batches for AMS (1,310 `.veh`), SCE (503) and Copa (18) still to measure; sounds/skins/cockpit details remain.
 - [~] Validation: offline structural validation + differential checks on decrypted/decoded assets (500/500 GSC sample; 100/100 samples for Top Race, Superleague, TC 2000, Lexus).
 - [ ] **DoD:** at least one supported GSC-family title has representative track+car offline-validated; runtime smoke test on capable host where assets are legally/technically accessible.
 
@@ -77,8 +78,8 @@ Legend: `[x]` done, `[~]` partial (verified slice done, remainder open), `[ ]` o
 **Current state:** `gtr1_to_gmt.py` and format analysis exist; BMW M3 Challenge track path done; Lexus dry-run done. Reuse-first.
 
 - [~] Inventory supported variants and file layout/encryption deltas vs RF1/GTL/GTR2. BMW `.bmw` = GMOTORMAS10 with GTR2-layout GMTs (26/26 same-name byte-identical); Lexus 1,712 GMT members; Superleague/TC2000/Top Race counted under the GSC family.
-- [~] Tracks: MAS/GTR/GMT/SCN/TRK/AIW/GDB conversion; older GMT/texture/shader quirks -> GTR2-compatible outputs. BMW whole-game track 1/1 converted (0 invalid); Lexus 100/100 sampled old→new conversion.
-- [~] Vehicles: older HDV/TBC/TGM conventions, cockpit/gauges/damage/skins via shared `convert_car()`; BMW car conversion pending.
+- [~] Tracks: MAS/GTR/GMT/SCN/TRK/AIW/GDB conversion; older GMT/texture/shader quirks -> GTR2-compatible outputs. BMW whole-game track 1/1 converted (0 invalid); Lexus 3/3 packages (1,603 converted, 0 failed); GTR1 14/14 locations packaged (39,934 files, 3 known `GMOTOR_GMT_1.00` failures); reused GTR1 TRKs still need GTR2 shared-name conventions (`teammaps.gtr`/`Skies.gtr`).
+- [~] Vehicles: older HDV/TBC/TGM conventions, cockpit/gauges/damage/skins via shared `convert_car()`; BMW M3 + Safetycar 2/2 dirs convert (35 archives, 33 textures, 0 failed); GTR1 232 car stubs/960 archive members convert (2026-12-12).
 - [~] Validation: differential checks against known GTR2 equivalents where available (BMW byte-identical check); manifests/reports.
 - [ ] **DoD:** representative track+car offline-validated and runtime smoke-tested on capable host.
 

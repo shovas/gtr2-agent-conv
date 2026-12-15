@@ -1,5 +1,10 @@
 # Project summary (verified state)
 
+> **Historical snapshot (2026-12-07/12).** The live verified state and remaining
+> plan are in `docs/current-mission.md` (§2 and §12, updated 2026-12-14). Figures
+> below predate the 2026-12-13/14 MTS rewrite, GTR1/BMW packaging and coverage
+> audits; use the mission doc for current numbers.
+
 **Goal:** complete, functional, game-accepted ISIMotor → GTR2 conversions.
 **Status: partially met.** `python3 conversion_status.py` reports:
 *Partial runtime acceptance: converted TRK/AIW ran in a completed
@@ -103,7 +108,7 @@ See `docs/status-handoff.md` (2026-12-07).*
   **2026-12-06:** the mas_tool MAS file-type fix (`docs/format-findings.md` §14)
   unblocked converted content — reconverted GTL NTHockenheim loads and laps
   in the client with a stock car.
-- **Testing:** quick ≤60 s, normal ≤5 min, full only on explicit request.
+- **Testing (historical):** quick/normal tiers current counts are recorded in `docs/testing-protocol.md`; full only on explicit request.
 
 ### Full-corpus coverage (2026-12-12, selected results)
 
@@ -115,8 +120,8 @@ See `docs/status-handoff.md` (2026-12-07).*
 | TC 2000 | `batch_convert --family gsc` | 18,888 -> 18,574 written |
 | F1 2000 VRL | `batch_convert --family vrl` | 25,392/25,392 written |
 | Sports Car GT VRL | `batch_convert --family vrl` | 13,292/13,293 |
-| Lexus IS F Track Time | `--family oldgmt` + carryover | 1,614/1,712 written; 1,573 carried |
-| F1 2002 / F1 Challenge MTS | `mts_format` | 355 / 470 GTR2 GMTs |
+| Lexus IS F Track Time | `--family oldgmt` + carryover | 1,712/1,712 written; 1,573 carried |
+| MTS family (2026-12-14) | `batch_convert --family mts` | 79,054/79,054 written (incl. prefixed) |
 | F1 2000/2001/2002 MAS | `mas_tool` | 261/261 archives readable |
 
 ## Verified limits

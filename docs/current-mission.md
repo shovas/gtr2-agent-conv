@@ -57,7 +57,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Vehicle conversion | `race07_vehicle_to_gtr2.py` (shared facade `vehicle_to_gtr2.py`) | Race07 33/33 cars; RF1 12/12 vehicle dirs; HDC key fix; cross-family check (Race07 33/33, RF1 12/12, BMW M3 Challenge, Volvo The Game — 0 failed meshes) |
 | RaceRoom conversion | `raceroom_to_gtr2.py` | 60/60 sampled GMTs across both RaceRoom games |
 | Validation | `validate_conversion.py`/`validate_materials.py`/`validate_runtime_safety.py` | Structural + semantic validators |
-| Status dashboard | `conversion_status.py` | Per-family report (needs refresh — see §6) |
+| Status dashboard | `conversion_status.py` | Per-family report refreshed 2026-12-14 (stale-claim guards in `tests/test_conversion_status.py`) |
 
 ### 2.2 Per-family verified milestones
 

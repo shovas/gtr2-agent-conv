@@ -1,6 +1,6 @@
 # CUBE MTS 4.20
 
-- 4.10: triangle records decoded in 1,715 files; 389 convertible meshes.
+- 4.10: full geometry decoded via the vertex buffer (the old triangle-record count 745/355/470 is superseded); CUBE MTS payloads are often prefixed with a material/name table before the header. Batch family: 79,054/79,054 converted across F12002/F1C/NascarSimRacing/NT2003/NT2004; F12001 6,030/6,032 track members valid (batch root pending).
 - 4.20: the descriptor streams hold unit normals/UVs with sentinel words, but
   **the vertex buffer itself is a different structure** - see the RESOLVED entry
   below (2026-12-13): every sampled 4.20 file now converts.

@@ -26,12 +26,12 @@ Never copy game data, binaries, or third-party code into this repo.
 | `SimuladorTopRace2009/` | 2.1G / 1,084 | rF1-era: 26 type-1 `.mas`, 241 DDS, 158 WAV, 118 **uppercase `.GMT`** files carrying the known Top Race 2009 ISI signature (`0xde4139f961fa2817`, enctype 0); `isi_crypt` decrypts all 118 but none expose the standard GMT magic/submeshes (same unresolved post-decryption pattern as GSC GMTs) **— NOW DECODABLE via `read_gsc_geometry()` with `skip=4`. 41 `.veh`, 40 `.rcd`, 27 `.cam`, `.tdf`, Qt DLLs. | **GMT decoding now possible via GSC decoder path** (118/118 decodable, all finite+plausible) |
 | `SuperleagueFormula2009/` | 717M / 568 | rF1-era sim; 28 type-1 MAS archives, 19 `.veh`, 18 `.rcd`, 9 `.cam`, 8 `.scn`, 6 `.vcr` replays / `.aiw`, `.gdb`, `.tdf`; ISI signature `0x38af3150902cc55b` is a known enctype-1 game in `isi_crypt.GAMES`. | Config parsers implemented; limited conversion |
 | `F12000/` | 471M / 570 | 118 type-2.5 (`CUBEMAS2.50`) archives, 30,909 members; `.scn/.aiw/.veh/.tgq`. | MAS type-5 reader implemented |
-| `F12001/` | 453M / 647 | 80 type-6 (`CUBEMAS4.00/4.01`) archives, 16,720 members; CUBE MTS meshes. | MAS type-6 reader implemented; MTS decoding partial |
+| `F12001/` | 453M / 647 | 80 type-6 (`CUBEMAS4.00/4.01`) archives, 16,720 members; CUBE MTS meshes (prefixed payloads). | MAS type-6 reader implemented; MTS decoded (6,030/6,032 track .mts valid; F12001 batch root pending) |
 | `F12002/` | 600M / 1,065 | 63 type-3 (`CUBEMAS4.10`) archives, 19,235 members, 13,100 MTS meshes; `.anm` corpus. | MAS type-3 reader implemented; MTS partial |
 | `F1C/` | 591M / 798 | 197 type-3 archives, 21,977 members, 14,834 MTS meshes; `.anm` (unparsed originally, now decoded); direct rFactor predecessor. | MAS/MTS/ANM decoders implemented |
 | `NT2003/` | 722M / 2,968 | 179 type-3 archives, 19,006 members, 10,397 MTS; `.hdr/.dat` audio, `.veh/.hdv` text. | Full text/config decoders implemented |
 | `NT2004/` | 632M / 2,108 | 136 type-3 archives, 20,414 members, 14,250 MTS; `.hdr` audio, `.skn`, `.djs`. | Full text/config decoders implemented |
-| `GTR1Vanilla/` | 1.2G / 3,613 | 430 type-0 `.gtr`; 33,477 GMTs with third magic at +0x04 (decoder coverage proven 8,109/8,109); 3 use `OR_GMT_1.00`. | GTR1→GTR2 GMT converter implemented (25 round-trip tested) |
+| `GTR1Vanilla/` | 1.2G / 3,613 | 430 type-0 `.gtr`; 33,477 GMTs with third magic at +0x04 (decoder coverage proven 8,109/8,109); 3 use `OR_GMT_1.00`. | GTR1→GTR2 GMT converter implemented; descriptor fallback 36,125/36,128 written, 0 failures; 14/14 locations packaged |
 | `SportsCarGtUsa/` | 338M / 993 | 61 signature-less type-2 `.mas` (16,070 members), `.vrl` meshes, 16-byte-header+zlib textures; **2 AMBC.BMP members decoded** as 16-byte header + 768 raw RGB (5 trailing bytes in inter-member gap). | VRL→GTR2 GMT converter implemented (25 round-trip tested) |
 
 ## Secondary / Ancillary Reference Folders

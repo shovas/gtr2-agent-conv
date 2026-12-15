@@ -76,6 +76,24 @@ class WholeGameSummaryTest(unittest.TestCase):
         self.assertNotIn("FootController session-start race", all_text)
         self.assertIn("FootController", all_text)
 
+    def test_dashboard_has_no_stale_mts_or_progress_claims(self):
+        """Guard against re-introducing superseded MTS/progress claims."""
+        import conversion_status as cs
+        all_gaps = " ".join(f.get("gap", "") for f in cs.FAMILIES)
+        all_cov = " ".join(f.get("coverage", "") for f in cs.FAMILIES)
+        self.assertNotIn("complete artifact set re-run in progress", all_gaps)
+        self.assertNotIn("pre-naming-fix", all_cov)
+        self.assertNotIn("vehicle-side packaging", all_gaps)
+        blockers = " ".join(f"{b['issue']} {b['detail']}" for b in cs.BLOCKERS)
+        self.assertNotIn("CUBE MTS 4.20", blockers)
+        mts = [f for f in cs.FAMILIES
+               if "CUBE MTS" in f.get("format", "")]
+        self.assertTrue(mts)
+        self.assertIn("79,054/79,054", mts[0]["coverage"])
+        self.assertIn("F12001", mts[0]["source"])
+        self.assertTrue(any("F1 2000/2001/2002" == f["family"]
+                            for f in cs.FAMILIES))
+
     def test_missing_manifest_reports_error(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             self.assertIn("no whole-game manifest",
