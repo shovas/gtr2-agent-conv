@@ -17,7 +17,8 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   those GDBs; session inventory 9 root GDBs (6 event), 34 track GDBs (all
   TrackName), 42 championship GDBs/126 files, Talent 223/223 valid, parent
   UIData 16/Music 7, 0 track problems/collisions. Updated §13 N8/N15,
-  CAPABILITIES and knowledge topics. Quick tier 301/0/3 (44 modules, 34.0 s).
+  CAPABILITIES and knowledge topics. Quick tier 301/0/3 (44 modules,
+  34.0 s); normal tier 508/0/5 (67 modules, 770.7 s, over 300 s guideline).
 
 ## 2026-12-15 21:45:00 -0500 - Extend converted track audit/delta to 13 families incl. Copa/TC2000/Top Race/AMS
 
