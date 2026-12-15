@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 14:30:00 -0500
+- Audio/UI inventory: added source-vs-converted compare + bare `.sfx` media refs
+  fix + test; refreshed 24-family report and archived real RF1/GSC comparison
+  reports; §13 N7 progress.
 ## 2026-12-15 14:00:00 -0500
 - Fixed legacy `vehicle_batch.FAMILIES` F1/NASCAR roots + quick test; added
   `track_reject_triage.py` and `track_coverage_report.py` with tests and

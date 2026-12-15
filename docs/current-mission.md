@@ -178,7 +178,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 282 (0 failures, 3 skipped, 38 modules) | 33.9 s (2026-12-15 run after coverage/triage tools) | First for any scoped change |
+| Quick | 283 (0 failures, 3 skipped, 38 modules) | 36.4 s (2026-12-15 run after audio comparison test) | First for any scoped change |
 | Normal | 483 (0 failures, 5 skipped, 58 modules) | 567.7 s (2026-12-15 run; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1016,7 +1016,7 @@ every verified change.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
-  date-named keep folders: now 1,609 files on disk; 1,608 manifest entries, 102.76 MB after 2026-12-15 reports;
+  date-named keep folders: now 1,610 files on disk; 1,609 manifest entries, 102.77 MB after 2026-12-15 reports;
   `MANIFEST.json`) per `docs/tmpdir-policy.md` and
   `docs/archive-reorganization-20261215.md` (includes input helpers
   `tools-and-scripts/tools/{win_click.py,xdotool,python-win32}`, scripts,
@@ -1893,26 +1893,31 @@ conversion currently copies/renames with template/default adjustments.
 mappings/rescales tested; remaining mappings explicitly classified and visible in
 converter reports. **Budget**: 1–2 sessions.
 
-#### N7 — Audio/UI packaging inventory + low-risk conversion (P1) — PARTIAL: read-only inventory tool/report added; family gap table drafted; conversion wiring mostly remains
+#### N7 — Audio/UI packaging inventory + low-risk conversion (P1) — PARTIAL: inventory + emitted-vs-source comparison added for 24 families/2 real samples; UI/sound-bank wiring remains
 
 **Why**: RF1 `.sfx→.aud` is wired, but Race07/GTL/Volvo/BMW/RaceRoom/GSC-family
 audio/UI packaging is incomplete. Known partial reference gaps are documented in
 `CAPABILITIES.md` (Race07Complete 7,147/7,264 WAV refs; Volvo 453/483; Race07Vanilla
 4,783/4,830; plus sound banks/UI assets not packaged).
 
-**Progress 2026-12-15 (partial)**: added `audio_ui_inventory.py` (JCA-aware
+**Progress 2026-12-15**: added `audio_ui_inventory.py` (JCA-aware
 `.aud/.sfx` path-map validation, loose media/UI/UIData/Sounds counts, JSON/CLI)
-and quick test; generated archive report
-`../gtr2-project-archive/conversion-reports/vehicles/audio_ui_inventory_20261215.json`.
-Observed source roots: Race07 137 audio configs/12,131 path refs, RF1 19 configs/
-1,900 refs (WAVs external/archived), GTL 31 configs/1,374 refs + 95 UI assets,
+and `compare_trees()` for source-vs-converted counts/ref/warning deltas; quick
+tests added. Fixed family root discovery (all 24 `vehicle_batch.FAMILIES`,
+including F1 2000/2001/2002/F1CS2000/F1C and NT2003/NT2004) and count bare
+media-like `.sfx` values (F1/NASCAR path refs now counted: F1 2001 50, F1 2002
+79, NT2003 60 instead of 0). Regenerated archive report
+`../gtr2-project-archive/conversion-reports/vehicles/audio_ui_inventory_20261215.json`:
+Race07 137 configs/12,131 refs, RF1 19/1,900, GTL 31/1,374 + 95 UI assets,
 GTR1 19/796, Volvo 9/686, RaceRoom1/2 4/276 + 7/527, SCE/GSC/Copa/AMS 1–6
-configs; source `.wav` files are mostly outside the Vehicles/Teams roots or in
-sound archives, so path refs classify as external and require separate sound-bank
-inventory. AMS/Race07/GTL/etc `.sfx→.aud` conversion exists only for RF1-wired
-path; low-risk path/roadnoise rewrites are already run by `_adapt_config` for
-`.aud`; remaining UI/gauges/archive wiring open. Fix family path discovery for
-F1/NASCAR legacy roots and add per-family emitted-vs-source comparison next.
+configs; source `.wav` files are mostly outside Vehicles/Teams or in shared sound
+archives, so path refs classify external. Real emitted-vs-source comparison
+archived in `audio_ui_comparison_20261215.json`: RF1 `rTrainer` 1 config/115 refs
+in/out and GSC `VectraGT_SC` 1/42 in/out, both strict-valid with 0 converted-map
+warnings; `.aud` path/roadnoise rewrites are already wired through `_adapt_config`
+and `.sfx→.aud` through `convert_sfx_to_aud`. Remaining: UI/gauge/UIData and
+shared sound-bank packaging references, per-family tables for UI assets, and
+legacy-root families without loose audio configs (F1C/F12000/F1CS2000/NT2004).
 
 **Steps**:
 1. Per family inventory source `.sfx/.aud`, WAVs/sound banks/archives, `Sounds/`,

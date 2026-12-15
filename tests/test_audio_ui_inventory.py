@@ -39,6 +39,27 @@ class AudioUiInventoryTest(unittest.TestCase):
             self.assertEqual(rep["aud_external_refs"], 1)
             self.assertEqual(rep["aud_parse_errors"], [])
 
+    def test_compare_trees_reports_source_converted_delta(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            src = Path(td) / "src"
+            dst = Path(td) / "dst"
+            src.mkdir()
+            dst.mkdir()
+            (src / "Car.sfx").write_text(
+                "VS_INSIDE_COAST_ENGINE_1=GTR\\a.wav\n", encoding="latin-1")
+            (dst / "Car.aud").write_text(
+                "VS_INSIDE_COAST_ENGINE_1=GTR\\a.wav\n", encoding="latin-1")
+            result = inv.compare_trees(src, dst)
+            self.assertEqual(result["source"]["audio_configs"], 1)
+            self.assertEqual(result["converted"]["audio_configs"], 1)
+            self.assertEqual(result["converted"]["aud_maps"], 1)
+            self.assertEqual(result["converted"]["aud_path_refs"], 1)
+            self.assertEqual(
+                result["delta_converted_minus_source"]["aud_path_refs"], 0)
+            self.assertEqual(
+                result["delta_converted_minus_source"]["audio_media"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

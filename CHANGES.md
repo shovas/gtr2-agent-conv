@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 14:30:00 -0500 - Add audio/UI source-vs-converted comparison and refresh inventory
+
+- `audio_ui_inventory.py`: added `compare_trees()` and `--converted-root` for
+  source-vs-converted config/ref/warning deltas; count bare media-like `.sfx`
+  path values (F1/NASCAR) and added quick test.
+- Regenerated 24-family archive inventory report with fixed family roots
+  (F1 2001 50 refs, F1 2002 79, NT2003 60 now counted) and archived real
+  comparisons (`audio_ui_comparison_20261215.json`): RF1 `rTrainer` 115/115
+  refs and GSC `VectraGT_SC` 42/42 refs preserved with 0 converted-map
+  warnings. §13 N7 progress updated; UI/gauge/sound-bank wiring still open.
+  Quick tier 283/0/3 (38 modules, 36.4 s).
+
 ## 2026-12-15 14:00:00 -0500 - Add track reject triage and archived track-report aggregation
 
 - Fixed `vehicle_batch.FAMILIES` legacy roots for F1 2000/2001/2002/F1C/

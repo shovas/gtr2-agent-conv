@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -108,12 +109,20 @@ def scan_tree(root: str | Path) -> dict:
                 result["aud_validation_samples"].append({
                     "file": p.relative_to(root).as_posix(),
                     "problems": problems[:5]})
-        for key in info.path_keys:
-            for value in info.values.get(key, []):
+        for key, values in info.values.items():
+            for value in values:
+                # parse_aud classifies only backslash values as path keys;
+                # F1/NASCAR-era .sfx files use bare WAV filenames, so count
+                # those media-like values as path refs too.
+                clean = value.rsplit(",", 1)[-1].strip().strip('"')
+                media_like = bool(re.search(
+                    r"\.(?:wav|ogg|mp3|flac|wma)$", clean, re.I))
+                if key not in info.path_keys and "\\" not in clean \
+                        and "/" not in clean and not media_like:
+                    continue
                 result["aud_path_refs"] += 1
                 # Values may be "time,path" or bare path; basename check is
                 # informational (shared sound archives are often external).
-                clean = value.rsplit(",", 1)[-1].strip().strip('"')
                 base = Path(clean.replace("\\", "/")).name.lower()
                 if base in all_names:
                     result["aud_local_refs"] += 1
@@ -122,12 +131,53 @@ def scan_tree(root: str | Path) -> dict:
     return result
 
 
+_COMPARE_FIELDS = (
+    "files_total", "audio_configs", "audio_media", "ui_assets",
+    "uidata_files", "sounds_dir_files", "sound_archives", "aud_maps",
+    "aud_path_refs", "aud_local_refs", "aud_external_refs",
+    "aud_validation_warnings", "aud_parse_errors", "extensions",
+)
+
+
+def compare_trees(source_root: str | Path,
+                  converted_root: str | Path) -> dict:
+    """Compare source and converted audio/UI inventory counts/refs."""
+    source = scan_tree(source_root)
+    converted = scan_tree(converted_root)
+    def _view(scan: dict) -> dict:
+        return {key: (len(scan[key]) if key in
+                      ("aud_parse_errors", "aud_validation_samples") else scan[key])
+                for key in _COMPARE_FIELDS if key in scan}
+    src_view, dst_view = _view(source), _view(converted)
+    deltas = {}
+    for key in ("audio_configs", "audio_media", "ui_assets", "uidata_files",
+                "sounds_dir_files", "aud_maps", "aud_path_refs",
+                "aud_local_refs", "aud_external_refs",
+                "aud_validation_warnings"):
+        deltas[key] = dst_view.get(key, 0) - src_view.get(key, 0)
+    return {
+        "source_root": str(source_root),
+        "converted_root": str(converted_root),
+        "source": src_view,
+        "converted": dst_view,
+        "delta_converted_minus_source": deltas,
+        "notes": [
+            "Counts are loose-tree scans; audio media in external/shared sound "
+            "archives or game Sounds folders is not copied into car packages.",
+            "Converted .aud/.sfx maps are replays of source path refs; "
+            "external WAV refs are expected to remain external.",
+        ],
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("root", nargs="?", help="source/converted root directory")
     ap.add_argument("--family", action="append", default=[],
                     help="named corpus family from vehicle_batch.FAMILIES")
     ap.add_argument("--json", action="store_true", help="emit JSON")
+    ap.add_argument("--converted-root", default=None,
+                    help="optional converted tree to compare with root")
     args = ap.parse_args(argv)
     targets: list[tuple[str, Path]] = []
     if args.root:
@@ -138,7 +188,12 @@ def main(argv: list[str] | None = None) -> int:
             targets.append((name, family_root(name)))
     if not targets:
         ap.error("provide ROOT or --family")
+    if args.converted_root and (len(targets) != 1 or args.root is None):
+        ap.error("--converted-root requires exactly one positional ROOT")
     reports = [scan_tree(path) | {"family": name} for name, path in targets]
+    if args.converted_root:
+        reports[0]["comparison"] = compare_trees(
+            targets[0][1], args.converted_root)
     if args.json:
         print(json.dumps(reports if len(reports) > 1 else reports[0],
                          indent=2, sort_keys=True))

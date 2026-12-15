@@ -206,6 +206,17 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   `../gtr2-project-archive/conversion-reports/vehicles/`: Copa `CamaroSS_SC`
   1/129/231 clean; Copa `Marcas` 17/781/1,003 clean; SCE `F_Classic` 14/86/300
   clean; RF1 `rTrainer` 24/51/167 clean; all source physics preserved.
+- **Audio/UI inventory & comparison (2026-12-15)**: `audio_ui_inventory.py`
+  scans loose `.aud/.sfx` maps JCA-aware, counts WAV/MP3/UI/UIData/Sounds
+  assets and validates path/numeric rules; counts bare media-like `.sfx` refs
+  used by F1/NASCAR. `compare_trees()`/`--converted-root` report source vs
+  emitted config/ref/warning deltas. Archived reports:
+  `audio_ui_inventory_20261215.json` (24 families; Race07 137 configs/12,131
+  refs, RF1 19/1,900, GTL 31/1,374 + 95 UI) and
+  `audio_ui_comparison_20261215.json` (RF1 `rTrainer` 115/115 refs, GSC
+  `VectraGT_SC` 42/42 refs, both valid, 0 converted warnings). Source WAVs
+  mostly live in external/shared sound archives; UI/gauge/sound-bank packaging
+  remains open.
 - **Inventory/compatibility tools**: `audio_ui_inventory.py` scans loose
   `.aud/.sfx`, media/UI/UIData/Sounds counts and JCA-aware path-map validation
   (archive report `audio_ui_inventory_20261215.json`); `physics_compat_report.py`
