@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import re
 import struct
 import sys
 from dataclasses import dataclass
@@ -500,6 +501,170 @@ def read_cube_faces(data: bytes, scene: dict) -> list[tuple[int, int, int]]:
     return faces
 
 
+_MTS_ONE2 = b"\x00\x00\x80\x3f\x00\x00\x80\x3f"
+_MTS_IMAGE_EXTS = (".bmp", ".tga", ".dds", ".jpg", ".png")
+
+
+def _mts_cstr(data: bytes, pos: int, limit: int = 32) -> str:
+    raw = data[pos:pos + limit].split(b"\x00", 1)[0]
+    if not raw or any(c < 32 or c > 126 for c in raw):
+        return ""
+    return raw.decode("ascii")
+
+
+def _mts_strings(data: bytes, start: int, end: int) -> list[str]:
+    out = []
+    p = start
+    while p < end:
+        if 32 <= data[p] < 127:
+            q = p
+            while q < end and 32 <= data[q] < 127:
+                q += 1
+            if q - p >= 3:
+                out.append(data[p:q].decode("ascii"))
+            p = q
+        else:
+            p += 1
+    return out
+
+
+def _parse_mts_materials_410(data: bytes, header: int) -> list[dict]:
+    """Parse the material table before the geometry header of a plain 4.10 file.
+
+    4.10 layout: header[16] then u32 count; each record is name[32],
+    76 bytes of parameters, u32 texture_count, then texture_count fixed
+    80-byte texture entries (name[32] + 48 bytes). Returns [] unless the
+    table ends exactly at the geometry header.
+    """
+    if header < 20:
+        return []
+    count = struct.unpack_from("<I", data, 16)[0]
+    if not (0 < count < 2048):
+        return []
+    pos = 20
+    materials = []
+    for _ in range(count):
+        if pos + 112 > header:
+            return []
+        name = _mts_cstr(data, pos)
+        tex_count = struct.unpack_from("<I", data, pos + 108)[0]
+        if tex_count > 64 or pos + 112 + tex_count * 80 > header:
+            return []
+        textures = []
+        for i in range(tex_count):
+            tex = _mts_cstr(data, pos + 112 + i * 80)
+            if tex:
+                textures.append(tex)
+        end = pos + 112 + tex_count * 80
+        materials.append({"name": name, "textures": textures,
+                          "raw": data[pos:end]})
+        pos = end
+    return materials if pos == header else []
+
+
+def _parse_mts_materials_401(data: bytes, header: int) -> list[dict]:
+    """Parse the prefixed material table of a 4.01-payload file.
+
+    The table starts with u32 count; each material name is preceded by the
+    documented 1.0/1.0 terminator and two u16 flags. Textures are collected
+    from image-like strings in the material span.
+    """
+    if header < 4:
+        return []
+    count = struct.unpack_from("<I", data, 0)[0]
+    if not (0 < count < 4096):
+        return []
+    starts = [4]
+    q = 40
+    while len(starts) < count and q < header:
+        if (data[q - 8:q] == _MTS_ONE2
+                and 1 <= data[q] <= 8 and data[q + 1] == 0
+                and 1 <= data[q + 2] <= 8 and data[q + 3] == 0
+                and q + 12 < header and _mts_cstr(data, q + 12)):
+            starts.append(q + 12)
+            q += 48
+        else:
+            q += 4
+    if len(starts) != count:
+        return []
+    materials = []
+    for i, pos in enumerate(starts):
+        end = starts[i + 1] if i + 1 < len(starts) else header
+        strings = _mts_strings(data, pos + 32, end)
+        textures = [s for s in strings
+                    if s.lower().endswith(_MTS_IMAGE_EXTS)]
+        materials.append({"name": _mts_cstr(data, pos),
+                          "textures": textures or strings[:1],
+                          "raw": data[pos:end]})
+    return materials
+
+
+def read_cube_materials(data: bytes, scene: dict | None = None) -> list[dict]:
+    """Return embedded CUBE MTS materials (name + texture references).
+
+    Handles plain 4.10 files (material table between the opening magic and
+    the geometry header) and prefixed 4.01 payloads (material table from
+    offset 0 to the header). Returns [] when the table is absent or does not
+    validate; callers then keep the structural template material.
+    """
+    if scene is None:
+        scene = parse_cube_scene(data)
+    if scene is None:
+        return []
+    header = scene["header"]
+    version = scene["version"]
+    if data[:8] == CUBE_HEADER[:8]:
+        if version >= "CUBE_MTS_4.10":
+            return _parse_mts_materials_410(data, header)
+        return _parse_mts_materials_401(data, header)
+    return _parse_mts_materials_401(data, header)
+
+
+def build_material_tail(base, materials: list[dict]) -> bytes | None:
+    """Build a GTR2 material tail for source materials using a template record.
+
+    Reuses the template material's stage/shader layout (same byte length) and
+    patches the name and texture-name string fields in place; the material
+    count in the tail header is updated. Returns None if the template has no
+    usable material record.
+    """
+    if not materials or not base.materials:
+        return None
+    template_raw = base.materials[0].raw
+    if len(template_raw) < 64:
+        return None
+    image_slots = []
+    for match in re.finditer(rb"[ -~]{4,}", template_raw):
+        text = match.group().decode("latin-1", "ignore")
+        if not text.lower().endswith(_MTS_IMAGE_EXTS):
+            continue
+        nz = match.end()
+        while nz < len(template_raw) and template_raw[nz] == 0:
+            nz += 1
+        capacity = nz - match.start()
+        if 4 < capacity <= 128:
+            image_slots.append((match.start(), capacity))
+    if not image_slots:
+        return None
+
+    def put(buf: bytearray, off: int, cap: int, text: str) -> None:
+        raw = text.encode("ascii", "ignore")[:cap - 1]
+        buf[off:off + cap] = raw + b"\x00" * (cap - len(raw))
+
+    raws = []
+    for material in materials:
+        raw = bytearray(template_raw)
+        put(raw, 0, 64, material.get("name") or "MATERIAL")
+        textures = [x for x in material.get("textures") or [] if x]
+        for idx, (off, cap) in enumerate(image_slots):
+            put(raw, off, cap,
+                textures[idx] if idx < len(textures) else "MATH")
+        raws.append(bytes(raw))
+    header = bytearray(base.tail[:8].ljust(8, b"\x00"))
+    struct.pack_into("<I", header, 4, len(raws))
+    return bytes(header) + b"".join(raws)
+
+
 def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
     """Build a GTR2 GMT from the CUBE scene parser (any CUBE MTS version)."""
     import vrl_to_gmt
@@ -521,6 +686,14 @@ def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
     if not base.meshes:
         return None
     template_record = list(base.meshes[0].record.raw)
+    source_materials = read_cube_materials(data, scene)
+    material_tail = None
+    if source_materials:
+        mat_indices = [sub["submesh"]["material"] for sub in submeshes]
+        if (mat_indices and min(mat_indices) >= 0
+                and max(mat_indices) < len(source_materials)):
+            material_tail = build_material_tail(base, source_materials)
+    use_source_materials = material_tail is not None
     meshes = []
     for sub, triangles in zip(submeshes, per_sub_faces):
         if not triangles:
@@ -531,6 +704,8 @@ def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
         if max(max(face) for face in triangles) >= len(verts):
             continue
         record = template_record[:27]
+        record[2] = (sub["submesh"]["material"] if use_source_materials
+                     else template_record[2])
         record[3] = len(verts)
         record[4] = 0
         record[10] = len(triangles) * 3
@@ -547,7 +722,8 @@ def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
         source_path=base.source_path, original=base.original,
         obj_list_offset=base.obj_list_offset, flags=base.flags, magic=base.magic,
         header_18_16c=base.header_18_16c, mesh_first=base.mesh_first,
-        meshes=meshes, tail=base.tail, materials=base.materials)
+        meshes=meshes, tail=material_tail if use_source_materials else base.tail,
+        materials=base.materials)
     try:
         return gmt_format.relayout_gmt(assembled)
     except (ValueError, struct.error):
@@ -577,6 +753,11 @@ def main(argv=None) -> int:
                 if recs:
                     print("  materials:", len(recs), "first=",
                           decode_material_numbers(recs[0]))
+                cube_mats = read_cube_materials(data)
+                if cube_mats:
+                    print("  cube materials:", len(cube_mats),
+                          "first=", cube_mats[0]["name"],
+                          cube_mats[0]["textures"][:2])
         except ValueError as e:
             print(f, "ERROR", e)
         except OSError as exc:

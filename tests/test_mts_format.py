@@ -227,6 +227,84 @@ class MtsFormatTest(unittest.TestCase):
                 break
         self.assertGreaterEqual(converted, 20)
 
+    def test_cube_materials_parsed_and_emitted_into_gmt(self):
+        """Plain 4.10 and prefixed 4.01 material names/textures reach GMT output."""
+        import gmt_format
+
+        template_path = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+                         / "M-FPDriver2.gmt")
+        if not template_path.is_file():
+            self.skipTest("GTR2 M-FPDriver2 template not present")
+        template = template_path.read_bytes()
+
+        def find_member(archive):
+            if not Path(archive).is_file():
+                return None
+            try:
+                entries = mas_tool.read_archive(archive)[1]
+            except Exception:
+                return None
+            for entry in entries:
+                if entry.name.lower() == "track05.mts" and entry.data:
+                    return entry.data
+            return None
+
+        malaysia = CORPUS_ROOT / "F12002" / "Season02" / "Tracks" / "Malaysia" / "Malaysia.mas"
+        plane = None
+        if malaysia.is_file():
+            for entry in mas_tool.read_archive(malaysia)[1]:
+                if entry.name.upper() == "PLANE53.MTS" and entry.data:
+                    plane = entry.data
+                    break
+        albert = next(CORPUS_ROOT.glob("F1C/**/1999_Albert_Park.mas"), None)
+        cases = [
+            (plane, "TREEC", "TREEC.BMP"),
+            (find_member(albert), "WALLA", "WALLA.BMP"),
+        ]
+        checked = 0
+        for data, expected_name, expected_tex in cases:
+            if data is None:
+                continue
+            scene = mf.parse_cube_scene(data)
+            self.assertIsNotNone(scene)
+            materials = mf.read_cube_materials(data, scene)
+            self.assertTrue(materials)
+            self.assertEqual(materials[0]["name"], expected_name)
+            self.assertIn(expected_tex, materials[0]["textures"])
+            out = mf.to_gtr2_gmt(data, template)
+            self.assertIsNotNone(out)
+            parsed = gmt_format.parse_gmt("converted.gmt", out)
+            self.assertEqual(len(parsed.materials), len(materials))
+            self.assertEqual(parsed.materials[0].name, expected_name)
+            self.assertIn(expected_tex, parsed.materials[0].strings)
+            self.assertEqual(parsed.meshes[0].record.raw[2], 0)
+            checked += 1
+        if checked == 0:
+            self.skipTest("CUBE MTS material corpus not present")
+
+    def test_prefixed_4_01_materials_emitted_per_submesh(self):
+        """Prefixed F1 2002 cdb.mas material table produces per-material meshes."""
+        import gmt_format
+        template_path = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+                         / "M-FPDriver2.gmt")
+        cdb = CORPUS_ROOT / "F12002" / "Season02" / "Vehicles" / "cdb.mas"
+        if not (template_path.is_file() and cdb.is_file()):
+            self.skipTest("F1 2002 cdb.mas / GTR2 template not present")
+        _mtype, entries = mas_tool.read_archive(cdb)
+        data = next(e.data for e in entries
+                    if e.name.upper() == "LOWWHEEL.MTS" and e.data)
+        materials = mf.read_cube_materials(data)
+        self.assertEqual(len(materials), 15)
+        self.assertEqual(materials[0]["name"], "STEERING")
+        out = mf.to_gtr2_gmt(data, template_path.read_bytes())
+        self.assertIsNotNone(out)
+        parsed = gmt_format.parse_gmt("converted.gmt", out)
+        self.assertEqual(len(parsed.materials), 15)
+        self.assertEqual([m.record.raw[2] for m in parsed.meshes],
+                         list(range(15)))
+        self.assertIn("STEERING", parsed.materials[0].strings)
+        self.assertIn("STEERING.BMP", parsed.materials[0].strings)
+
     def test_material_records_are_triangle_indices(self):
         """The 36-byte 'material' records actually hold triangle indices."""
         found = 0
