@@ -232,6 +232,11 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   (17/57/305). Fixed `_classify_config` to ignore `SFX=...RPMTorque` in
   `*_Upgrades.ini` (was creating spurious `.eng` and false source-compare
   failures on Rayzor/Rhez/Venom). Reports under archive `vehicles/*_full_batch_20261215.json`.
+- **Media extension gap inventory (2026-12-15)**: `media_gap_report.py`
+  (loose + bounded sampled MAS member extensions across 25 titles, status notes
+  for supported/partial/unsupported media categories); archived report
+  `conversion-reports/media_gap_20261215.json`. Bink/video unsupported,
+  NASCAR `.hdr/.dat` sound-bank packaging partial, UI mostly inventory-only.
 - **Inventory/compatibility tools**: `audio_ui_inventory.py` scans loose
   `.aud/.sfx`, media/UI/UIData/Sounds counts and JCA-aware path-map validation
   (archive report `audio_ui_inventory_20261215.json`); `physics_compat_report.py`

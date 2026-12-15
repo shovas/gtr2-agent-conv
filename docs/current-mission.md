@@ -178,7 +178,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 289 (0 failures, 3 skipped, 39 modules) | 37.9 s (2026-12-15 run after upgrade .ini classification fix) | First for any scoped change |
+| Quick | 290 (0 failures, 3 skipped, 40 modules) | 32.5 s (2026-12-15 run after media gap inventory) | First for any scoped change |
 | Normal | 495 (0 failures, 5 skipped, 62 modules) | 689.8 s (2026-12-15 run after all metadata/audio/BMW changes; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1016,7 +1016,7 @@ every verified change.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
-  date-named keep folders: now 1,616 files on disk; 1,615 manifest entries, 102.89 MB after 2026-12-15 reports;
+  date-named keep folders: now 1,617 files on disk; 1,616 manifest entries, 103.00 MB after 2026-12-15 reports;
   `MANIFEST.json`) per `docs/tmpdir-policy.md` and
   `docs/archive-reorganization-20261215.md` (includes input helpers
   `tools-and-scripts/tools/{win_click.py,xdotool,python-win32}`, scripts,
@@ -2360,7 +2360,7 @@ all current-plan docs agree and historical files are clearly marked; no
 contradictory “next task” recommendations remain. **Budget**: 1 session plus
 follow-ups as tasks finish.
 
-#### N21 — Media/texture/audio/sound-bank gaps audit (P2)
+#### N21 — Media/texture/audio/sound-bank gaps audit (P2) — PARTIAL: bounded media extension gap inventory/report added; per-format conversion wiring remains
 
 **Why**: Several titles still have incomplete media pipelines: F1 2000 VRL/texture
 extraction sampled 40 archives/10,773 files; NASCAR `.hdr/.dat` MP3 pairs decoded
@@ -2377,7 +2377,20 @@ convertible-with-low-risk, or unsupported codec/format (e.g. Miles audio).
    binary-format limits rather than mimicking unsupported codecs.
 3. Update archive reports and capability/matrix evidence counts.
 
-**Done-when**: per-title media gap table and any implemented conversion have tested
+**Progress 2026-12-15 (partial)**: added `media_gap_report.py` + quick test:
+bounded inventory of loose files and sampled MAS header member extensions across
+25 titles, categorized into mesh/texture/audio_config/audio_media/NASCAR HDR-DAT
+pairs/video/animation/shader/config/UI/archive, with explicit status notes.
+Archived bounded report (`--max-archives 5`, 5.2 s):
+`../gtr2-project-archive/conversion-reports/media_gap_20261215.json`.
+Confirms unsupported video/Bink assets across F1/NASCAR/Race07 (e.g. F1 2001 67,
+F1 2002 68, NT2003 43 sampled members/loose; Race07 27 videos), NHL/NASCAR
+`.hdr/.dat` pairs present but sound-bank packaging unwired, UI assets mostly
+inventoried only, and large mesh/texture/GMT pools for all titles. Remaining:
+wire proven low-risk sound-bank/reference and UI/gauge conversion paths, and add
+full (non-sampled) per-title counts where needed.
+
+**Done-when**: per-title media gap table and any implemented conversion have tested**Done-when**: per-title media gap table and any implemented conversion have tested
 outputs with counts; unsupported formats explicitly documented. **Budget**:
 1 session inventory + bounded implementation.
 

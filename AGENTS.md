@@ -46,6 +46,7 @@ Automatically Git commit each successful, verified, logically coherent change us
   `physics_compat_report.py` (source-vs-GTR2 physics compatibility scan),
   `track_reject_triage.py` (bounded failed track mesh class triage),
   `track_coverage_report.py` (archived track report aggregation),
+  `media_gap_report.py` (bounded media extension gap inventory),
   `carryover_to_gtr2.py` (byte-preserving archive carryover),
   `rf1_to_gtr2.py`/`gtl_to_gtr2.py`/`raceroom_to_gtr2.py`,
   `track_to_gtr2.py`/`raceroom_track_to_gtr2.py` (track packages),

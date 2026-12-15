@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-15 16:15:00 -0500
+- Added `media_gap_report.py` + test and archived bounded 25-title media gap
+  report; §13 N21 partial (video/sound-bank/UI formats classified).
 ## 2026-12-15 16:00:00 -0500
 - Fixed upgrade `.ini` SFX RPMTorque misclassification (test added); full RF1
   (13/13), GSC (2/2), Copa (2/2) vehicle batches clean with source compare;

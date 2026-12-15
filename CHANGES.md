@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 16:15:00 -0500 - Add bounded media extension gap inventory across source titles
+
+- Added `media_gap_report.py` and quick test: scans loose files plus bounded,
+  evenly sampled MAS header members across 25 titles, categorizes media/config/
+  UI/archive extensions with explicit supported/partial/unsupported status notes;
+  CLI/JSON. Archived report
+  `../gtr2-project-archive/conversion-reports/media_gap_20261215.json`
+  (`--max-archives 5`, 5.2 s). Records Bink/video unsupported counts, NASCAR
+  `.hdr/.dat` sound-bank partial status, UI inventory-only status, and media
+  pools per title; §13 N21 partial. Quick test added; quick tier
+  290/0/3 (40 modules, 32.5 s).
+
 ## 2026-12-15 16:00:00 -0500 - Complete RF1/GSC/Copa full-batch coverage and fix upgrade .ini classification
 
 - Fixed `_classify_config` to detect `.ini` engine/gear/damage/head keys at
