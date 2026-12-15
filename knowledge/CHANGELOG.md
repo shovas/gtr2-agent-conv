@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-15 13:00:00 -0500
+- Added `install_tree.py` offline GameData assembler (audit-gated car/track
+  copy, conflict/dry-run/replace, manifest) + quick tests; §13 N8 partial.
 ## 2026-12-15 12:45:00 -0500
 - Implemented per-.veh GenString numeric token resolution for `.gen` MeshFile
   (`<123>/<456>`), making Copa `Marcas` 17 cars/781 meshes/1,003 members clean

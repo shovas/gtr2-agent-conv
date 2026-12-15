@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 13:00:00 -0500 - Add offline GameData package install assembler
+
+- Added `install_tree.py`: validates car/track packages with the semantic
+  auditors, detects duplicate/destination conflicts, supports `--dry-run` and
+  `--replace`, copies into `GameData/Teams/<name>` / `Locations/<name>` and
+  writes a compact JSON install manifest; CLI/JSON output. Quick tests cover
+  planned/installed/conflict and audit-failure blocking.
+- Updated §13 N8 partial (layout/dependency assembly implemented; class/talent/
+  session metadata wiring remains), AGENTS tool list, CAPABILITIES/FEATURES and
+  changelog; quick tier 273/0/3 (29.9 s).
+
 ## 2026-12-15 12:45:00 -0500 - Resolve GenString visual tokens, audit real batches cleanly
 
 - Added per-`.veh` `GenString` numeric token resolution (`<123>`, `<456>`, …;

@@ -41,6 +41,7 @@ Automatically Git commit each successful, verified, logically coherent change us
   `vehicle_batch.py` (resumable vehicle batch), `vehicle_package_report.py`
   (semantic car-package audit), `audio_ui_inventory.py` (audio/UI source scan),
   `scgt_vehicle.py` (SCGT `VEHICLE.MAS` parser/pairing),
+  `install_tree.py` (offline GameData car/track assembler),
   `carryover_to_gtr2.py` (byte-preserving archive carryover),
   `rf1_to_gtr2.py`/`gtl_to_gtr2.py`/`raceroom_to_gtr2.py`,
   `track_to_gtr2.py`/`raceroom_track_to_gtr2.py` (track packages),

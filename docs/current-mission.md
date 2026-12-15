@@ -1916,12 +1916,22 @@ F1/NASCAR legacy roots and add per-family emitted-vs-source comparison next.
 and emitted; unresolved source issues listed with counts/reasons. **Budget**: 1–2
 sessions.
 
-#### N8 — Talent/class/session metadata + end-to-end GTR2 install-tree assembly (P1)
+#### N8 — Talent/class/session metadata + end-to-end GTR2 install-tree assembly (P1) — PARTIAL: offline `install_tree.py` layout/audit/copy implemented; class/talent/session metadata wiring pending
 
 **Why**: A converted car directory and track tree are not yet assembled into a
 functional GTR2 `GameData` layout with class/talent/session metadata, stock-shared
 dependency handling and conflict-free installation. Mission completion requires
 functional playable sessions, not just per-directory trees.
+
+**Progress 2026-12-15 (partial)**: added `install_tree.py` offline assembler for
+converted car/track packages into `GameData/Teams/<name>` and
+`GameData/Locations/<name>` with audit gates (`vehicle_package_report` /
+`track_package_report`), dry-run, conflict detection, replace option, compact
+install manifest and CLI; Added quick tests (`tests/test_install_tree.py`).
+Class/talent/series/session/metadata conversion and real assembled runtime tests
+remain open. Remaining: inventory GTR2 expectations for `Teams/`, `Talent/`, class
+GDB/filter tags, `.rcd` driver files, series/championship/session files and shared
+stock files.
 
 **Steps**:
 1. Inventory GTR2 expectations for `Teams/`, `Talent/`, class GDB/filter tags,

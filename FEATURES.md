@@ -88,6 +88,7 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 - `python3 vehicle_to_gtr2.py <source-car-dir> <output-dir>`
 - `python3 vehicle_batch.py --family <name> [--limit N] [--report out.json]` (resumable batch)
 - `python3 vehicle_package_report.py <converted-car-tree> --source <source-dir> --json`
+- `python3 install_tree.py <target-GameData> --car <car-pkg> --track <track-pkg> [--dry-run]`
 
 ## Convert a Race07 track tree to GTR2 (partial)
 
