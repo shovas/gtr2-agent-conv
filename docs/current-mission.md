@@ -1016,7 +1016,7 @@ every verified change.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
-  date-named keep folders: now 1,623 files on disk; 1,622 manifest entries, 103.40 MB after 2026-12-15 reports;
+  date-named keep folders: now 1,625 files on disk; 1,624 manifest entries, 103.43 MB after 2026-12-15 reports;
   `MANIFEST.json`) per `docs/tmpdir-policy.md` and
   `docs/archive-reorganization-20261215.md` (includes input helpers
   `tools-and-scripts/tools/{win_click.py,xdotool,python-win32}`, scripts,
@@ -1693,7 +1693,11 @@ members/193 textures (51.3 s) and `CamaroSS_SC` 11 cars/129 meshes/252 members/2
 textures (31.4 s, 0 unresolved — prior 24 residual CAS refs resolved). Full SCE batch run subsequently completed: 21 roots/503 cars, 20 strict-valid+
 audit-clean, only `F_Vee` invalid due one zero-face source GMT member
 (`FVee.mas/F_VEE_CPIT_BODY_A.GMT`; report `sce_full_batch_20261215.json`).
-Remaining: full AMS batch reruns, AMS encryption scheme, helper-wide VFS routing.
+Bounded AMS complete-vehicle subset batch run: 4 roots/42 core-complete cars,
+2/4 clean (`CamaroSS_SC`, `F_Truck_SC`), 2 source-side invalid (glass GMT members
+`encrypted_no_submeshes`); remaining full AMS batch blocked by 1,268 missing loose
+core configs + 365 unsupported AMS.exe resources. Remaining: AMS encryption scheme,
+helper-wide VFS routing.
 
 **Steps (remaining)**:
 0. Verify SCE/Copa real samples across representative nested/top-level vehicles,
@@ -1791,7 +1795,19 @@ mesh refs (2 variant `.cas` × same missing member); 66 `<1>` wheel-style refs
 resolved after fixing duplicate empty `GenString=` placeholder parsing
 (per-`.veh` GenString 1/0 -> `<1>` resolves 1/0). Physics warnings (non-blocking):
 2 selected-gear-ratio-decreasing, 1 suspension 4.04 Hz. Fixed `convert_car` report
-to expose source archive failures (`failed_archive_members`/`failed_meshes`). Fixed `.ini` engine misclassification (`SFX=...RPMTorque`
+to expose source archive failures (`failed_archive_members`/`failed_meshes`).
+**AMS complete-vehicle subset bounded batch 2026-12-15**
+(`ams_complete_subset_batch_20261215.json`, --jobs 2, 126.9 s): 4 model roots /
+42 core-complete vehicles (`CART_Extreme/1998` 29, `PaceCar/CamaroSS_SC` 11,
+`PaceCar/F_Truck_SC` 1, `PaceCar/Mini_SC` 1), 891 meshes, 1,781 archive members,
+207 textures, 0 converter unresolved refs, source-compare preserved; 2/4 models
+strict-valid + audit-clean (`CamaroSS_SC` 11 cars/136 meshes/346 members;
+`F_Truck_SC` 1/45/84). Residual invalid models are source-side: `CART_Extreme/1998`
+(34 unresolved CAS glass refs from 11 failed `encrypted_no_submeshes` members) and
+`Mini_SC` (3 glass refs from 3 failed members); all 15 failed members across 5
+archives classify as `encrypted_no_submeshes` (`ams_subset_failure_triage_20261215.json`).
+Full AMS remains blocked by 1,268/1,310 missing loose core configs + 365 unsupported
+AMS.exe embedded resources. Fixed `.ini` engine misclassification (`SFX=...RPMTorque`
 in `*_Upgrades.ini` no longer creates spurious `.eng`) and `.bmw`/shared-archive
 handling. Remaining: full SCE/AMS reruns (incomplete source), RaceRoom
 performance profiling (pure-Python JCA slow), and descriptor-less F1C/NT2004

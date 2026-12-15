@@ -2,6 +2,23 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 18:45:00 -0500 - Run bounded AMS complete-vehicle subset and triage glass-member failures
+
+- Ran bounded `vehicle_batch --family ams --source-compare --jobs 2` over all 4
+  core-complete model roots (42 vehicles): 891 meshes, 1,781 archive members,
+  207 textures, 0 converter unresolved refs, source physics preserved, 126.9 s
+  (`ams_complete_subset_batch_20261215.json`). 2/4 models strict-valid +
+  audit-clean: `PaceCar/CamaroSS_SC` 11 cars/136 meshes/346 members and
+  `PaceCar/F_Truck_SC` 1/45/84. Residual invalid `CART_Extreme/1998` (29 cars,
+  34 unresolved CAS glass/cockpit-glass refs) and `PaceCar/Mini_SC` (1 car, 3
+  glass refs) are source-side: all 15 failed members across 5 archives classify
+  as `encrypted_no_submeshes` (glass/cockpit-glass GMTs + one unreferenced
+  Camaro body member; triage `ams_subset_failure_triage_20261215.json`).
+- Updated §13 N1/N3/N9, conversion matrix, CAPABILITIES and knowledge topics;
+  AMS full coverage remains blocked by 1,268/1,310 missing loose core configs and
+  365 unsupported AMS.exe embedded resources. Quick tier recheck 294/0/3
+  (41 modules, 37.4 s); normal tier last green 501/0/5 on unchanged code.
+
 ## 2026-12-15 18:15:00 -0500 - Complete full SCE vehicle batch; fix GenString placeholder and archive-failure reporting
 
 - Fixed `.veh` field parsing to ignore empty duplicate lines: `FVee_1.veh`

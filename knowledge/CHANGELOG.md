@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 18:45:00 -0500
+- Bounded AMS core-complete subset batch (42 cars, 4 roots): 2 clean
+  (CamaroSS_SC/F_Truck_SC), 2 source-side invalid from 15
+  `encrypted_no_submeshes` glass/body members; archived batch + failure triage
+  reports; matrix/§13 updated.
 ## 2026-12-15 18:15:00 -0500
 - Fixed duplicate empty GenString placeholder parsing (+ test, 66 F_Vee refs);
   source archive failure reporting; full SCE batch 21 roots/503 cars/3,617

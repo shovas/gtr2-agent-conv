@@ -19,8 +19,8 @@ curated artifacts as disposable scratch.
   no longer exist. Their contents were merged and semantically reorganized on
   2026-12-15 into **`../gtr2-project-archive/`**. Not moved back into `~/tmp`
   because TMPDIR is disposable scratch under the 32/64 GB cleanup policy.
-- **Archive inventory:** 1,623 files on disk; updated `MANIFEST.json` lists **1,622
-  entries**, **103,400,406 bytes (~103.40 MB)** (incl. 2026-12-15 vehicle/
+- **Archive inventory:** 1,625 files on disk; updated `MANIFEST.json` lists **1,624
+  entries**, **103,427,135 bytes (~103.43 MB)** (incl. 2026-12-15 vehicle/
   batch/audit/physics/coverage reports) with relative path, bytes and
   SHA-256 (self-check: 0 bad/unlisted). Four exact duplicate root scripts were
   consolidated by SHA-256; all other files moved unchanged.

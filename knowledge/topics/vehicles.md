@@ -287,6 +287,16 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   Duplicate empty `GenString=` placeholder parsing fix resolved 66 `<1>`
   wheel-token refs; `failed_archive_members`/`failed_meshes` now report source
   archive conversion failures.
+- **AMS complete-vehicle subset batch (2026-12-15)**: 4 roots/42 core-complete
+  cars (CART_Extreme/1998 29, PaceCar/CamaroSS_SC 11, F_Truck_SC 1, Mini_SC 1)
+  converted with `--source-compare --jobs 2` (126.9 s): 891 meshes/1,781 archive
+  members/207 textures, 0 converter unresolved refs; 2/4 clean (`CamaroSS_SC`
+  11 cars/136 meshes/346 members; `F_Truck_SC` 1/45/84), 2 source-side invalid
+  (CART_Extreme 34 unresolved glass refs from 11 failed members; Mini_SC 3 glass
+  refs from 3 failed members). All 15 failed source members across 5 archives
+  classify `encrypted_no_submeshes` in `ams_subset_failure_triage_20261215.json`.
+  Full AMS remains blocked by 1,268 missing loose core configs + 365 unsupported
+  AMS.exe embedded resources.
 - **Physics checks**: `vehicle_physics_checks.py` now searches nested team paths
   recursively for `.eng/.grb/.hdc/.tyr` (multi-team trees such as Copa `Marcas`).
 - **Typical commands**:
