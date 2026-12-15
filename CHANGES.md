@@ -16,7 +16,7 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   source-side; TRK schema dropped keys empty; all converted HATs absent with
   Anderstorp stock HAT candidates recorded. Updated §13 N15/N16,
   CAPABILITIES/FEATURES/AGENTS/knowledge. Quick tier 300/0/3 (44 modules,
-  33.7 s).
+  33.7 s); normal tier 507/0/5 (67 modules, 558.9 s, over 300 s guideline).
 
 ## 2026-12-15 20:15:00 -0500 - Audit representative converted track packages across four families
 
