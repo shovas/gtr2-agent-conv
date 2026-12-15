@@ -178,7 +178,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 286 (0 failures, 3 skipped, 39 modules) | 30.6 s (2026-12-15 run after metadata/talent install task) | First for any scoped change |
+| Quick | 288 (0 failures, 3 skipped, 39 modules) | 32.9 s (2026-12-15 run after .bmw/shared-archive fixes) | First for any scoped change |
 | Normal | 483 (0 failures, 5 skipped, 58 modules) | 567.7 s (2026-12-15 run; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1016,7 +1016,7 @@ every verified change.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
-  date-named keep folders: now 1,612 files on disk; 1,611 manifest entries, 102.81 MB after 2026-12-15 reports;
+  date-named keep folders: now 1,613 files on disk; 1,612 manifest entries, 102.82 MB after 2026-12-15 reports;
   `MANIFEST.json`) per `docs/tmpdir-policy.md` and
   `docs/archive-reorganization-20261215.md` (includes input helpers
   `tools-and-scripts/tools/{win_click.py,xdotool,python-win32}`, scripts,
@@ -2009,8 +2009,19 @@ mixed families too; old `veh_family_batch` results must be refreshed.
 exists and legacy roots discover models. F1C/NT2004 ship vehicle geometry in MAS
 archives/team MAS without loose `.veh` descriptors, so the descriptor-driven
 `vehicle_batch` yields 0 models there until an archive descriptor path is added;
-old-style archive `convert_car()` batches remain historical evidence. Remaining:
-rerun all legacy families with strict validation/audit and produce comparisons.
+old-style archive `convert_car()` batches remain historical evidence.
+Legacy rerun: BMW M3 Challenge full `vehicle_batch --source-compare` now clean
+(2/2 dirs, 17 `.car`, 57 meshes, 305 members across 6 `.gtr`, 0 unresolved/
+failed, source torque/gears/mass preserved; report `bmw_full_batch_20261215.json`).
+This fixed two real bugs: `.bmw`/`.gtl`-style archive refs were not in the
+convert/rewrite path (`.bmw` now converts to `.gtr` and `.cas` `MASFile=`
+rewrites; test added), and `vehicle_package_report` skipped local `STEX.gtr`/
+`TALENT.gtr` shared archives when resolving meshes (now resolves local shared
+archives and classifies missing shared archives as external; test added). A
+single RaceRoom model conversion was bounded-timed out (~2 min) and left no
+report; treat RaceRoom vehicle batch as heavy/optional until profiled. Remaining:
+rerun remaining legacy families with strict validation/audit and produce
+comparisons.
 
 **Done-when**: all legacy family reports refreshed and compared; regressions fixed
 or filed as N-task cards; matrix rows updated. **Budget**: bounded/background per

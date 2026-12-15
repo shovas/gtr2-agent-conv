@@ -694,6 +694,37 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                 "gen_token_choices": {}, "resolved_gen_tokens": {}}),
             "MeshFile=CRU_BODY_WHT_A.gmt\r\n")
 
+    def test_bmw_archive_cas_reference_is_rewritten_to_gtr(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            src = Path(td) / "source" / "BMWPackage"
+            src.mkdir(parents=True)
+            (src / "BMWCar.cas").write_bytes(
+                b" SearchPath=<TEAMDIR>\r\n"
+                b" MASFile=BMWCar.bmw\r\n"
+                b" MeshFile=body.gmt\r\n")
+            entries = [mas_tool.Entry(
+                name="body.gmt", offset=0, size=len(template), zsize=0,
+                type=0, flags=0, data=template)]
+            mas_tool.write_archive(src / "BMWCar.bmw", entries, mas_type=0)
+            (src / "BMWCar.hdc").write_bytes(b"ReplayQuality=1\r\n")
+            (src / "BMWCar.eng").write_bytes(
+                b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n")
+            (src / "BMWCar.car").write_bytes(
+                b"HDVehicle=BMWCar.hdc\r\nGraphics=BMWCar.cas\r\n"
+                b"Sounds=default.aud\r\nHeadPhysics=headphysics.hed\r\n")
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            self.assertEqual(report["unresolved_cas_refs"], [])
+            self.assertTrue((dst / "BMWCar.gtr").is_file())
+            cas = (dst / "BMWCar.cas").read_bytes().decode("latin-1")
+            self.assertIn("MASFile=BMWCar.gtr", cas)
+            self.assertNotIn(".bmw", cas.lower())
+
     def test_embedded_resource_relative_mapping(self):
         from source_vfs import embedded_resource_relative
         self.assertEqual(

@@ -195,6 +195,14 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   Copa `Marcas` (17 cars/781 meshes/1,003 members) audit-clean with 0 unresolved
   refs after numeric-token resolution. Upgrade `HDV=` physics lines and other
   style/name token forms remain open.
+- **BMW/legacy archive refs (2026-12-15)**: `.bmw` archives are now handled
+  like `.gtl`/`.mas` in the `.veh`/car conversion loop and `MASFile=` rewrites
+  (converted to `.gtr`; unresolved `.gtl`/`.bmw` extension fallback). Shared
+  local `STEX.gtr`/`TALENT.gtr` in a car package are included in semantic mesh
+  resolution (missing shared archives classify meshes external). BMW M3
+  Challenge full `vehicle_batch --source-compare` clean: 2/2 dirs, 17 `.car`,
+  57 meshes, 305 archive members (6 `.gtr`), 0 unresolved/failed; report
+  `bmw_full_batch_20261215.json`. Quick regression tests added.
 - **Batch/audit/install**: `vehicle_batch.py` supports resumable JSON
   manifest/report batches by named family or explicit root (`--limit`, `--only`,
   `--dry-run`, `--no-resume`, `--jobs`, `--output-dir`, overlay/content-root,

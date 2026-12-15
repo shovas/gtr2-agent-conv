@@ -1330,7 +1330,7 @@ def convert_car(source: str | Path, target: str | Path,
         rel = entry.rel
         data = _decrypt(entry.read())
         suffix = rel.suffix.lower()
-        if suffix in (".mas", ".gtr", ".gtl"):
+        if suffix in (".mas", ".gtr", ".gtl", ".bmw"):
             # Car content is often packed in MAS archives: convert their mesh
             # members (MTS/GMT/VRL) and keep each as a separate .gtr that the
             # .cas references.
@@ -1545,7 +1545,7 @@ def convert_car(source: str | Path, target: str | Path,
         for base_dir in search_roots:
             found = _ci_resolve(base_dir, clean)
             if found is not None and found.suffix.lower() in (
-                    ".mas", ".gtr", ".gtl"):
+                    ".mas", ".gtr", ".gtl", ".bmw"):
                 if base_dir == src or src in found.parents:
                     return None, found
                 return _convert_external_mas(found), found
@@ -1683,7 +1683,7 @@ def convert_car(source: str | Path, target: str | Path,
                 out.append(line)
                 continue
             suffix = Path(value.replace("\\", "/")).suffix.lower()
-            if suffix in (".mas", ".gtl"):
+            if suffix in (".mas", ".gtl", ".bmw"):
                 target_rel, resolved_path = _resolve_mas_ref(value, from_rel)
                 if target_rel is not None:
                     newval = target_rel.as_posix().replace("/", "\\")
@@ -1693,8 +1693,9 @@ def convert_car(source: str | Path, target: str | Path,
                     out.append(
                         f"{indent}{key}{eq}{newval}{trailing}{ending}")
                     continue
-                if suffix == ".gtl":
-                    newval = re.sub(r"\.gtl$", ".gtr", value, flags=re.I)
+                if suffix in (".gtl", ".bmw"):
+                    newval = re.sub(r"\.(gtl|bmw)$", ".gtr", value,
+                                    flags=re.I)
                     report["resolved_mas_refs"].append(
                         {"file": from_rel.as_posix(), "ref": value,
                          "target": newval, "source": "extension-only"})
@@ -2354,7 +2355,7 @@ def validate_output(target: str | Path) -> dict:
                 if not value:
                     continue
                 low = value.lower()
-                if low.endswith((".gtl", ".mas")):
+                if low.endswith((".gtl", ".mas", ".bmw")):
                     result["ok"] = False
                     result["errors"].append(
                         f"{p}: stale non-GTR2 MASFile reference: {value}")

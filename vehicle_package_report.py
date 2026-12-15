@@ -312,7 +312,7 @@ def audit_vehicle_package(package: str | Path, *,
             if not value:
                 continue
             low = value.lower()
-            if low.endswith((".mas", ".gtl")):
+            if low.endswith((".mas", ".gtl", ".bmw")):
                 result["stale_mas"].append(f"{rel}: {value}")
                 continue
             if not low.endswith(".gtr"):
@@ -320,6 +320,13 @@ def audit_vehicle_package(package: str | Path, *,
                 continue
             base = low.rsplit("/", 1)[-1]
             if base in _SHARED_ARCHIVES:
+                found = _resolve_file(package, cas.parent, value,
+                                      basename_index)
+                if found is not None and found.suffix.lower() == ".gtr":
+                    local_for_cas.add(found)
+                    local_archives_used.add(str(found.resolve()))
+                else:
+                    has_external = True
                 continue
             found = _resolve_file(package, cas.parent, value, basename_index)
             if found is not None and found.suffix.lower() == ".gtr":

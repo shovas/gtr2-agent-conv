@@ -71,6 +71,30 @@ class VehiclePackageReportTest(unittest.TestCase):
             self.assertTrue(res["source_compare"]["gear_pools_preserved"])
             self.assertTrue(res["source_compare"]["mass_preserved"])
 
+    def test_local_shared_archive_resolves_meshes(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            base = Path(td)
+            pkg = self._make_package(base)
+            # Add a local TALENT.gtr and reference one of its meshes from the
+            # .cas; it must be counted/resolved instead of treated unresolved.
+            members = [mas_tool.Entry(name="driver.gmt", offset=0,
+                                      size=len(template), zsize=0,
+                                      data=template)]
+            mas_tool.write_archive(pkg / "TALENT.gtr", members, mas_type=0)
+            cas = (pkg / "Car.cas").read_text(encoding="latin-1")
+            (pkg / "Car.cas").write_text(
+                cas + " MASFile=TALENT.gtr\r\n MeshFile=driver.gmt\r\n",
+                encoding="latin-1")
+            res = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertEqual(res["unresolved_meshes"], [])
+            self.assertEqual(res["local_archives"], 2)
+            self.assertEqual(report._problem_count(res), 0, res)
+
     def test_missing_mesh_and_stale_cas_ref_are_flagged(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR", "/tmp")) as td:

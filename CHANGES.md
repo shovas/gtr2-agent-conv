@@ -2,6 +2,21 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 15:30:00 -0500 - Fix legacy .bmw archive refs and shared-archive mesh audit; BMW batch clean
+
+- Fixed `race07_vehicle_to_gtr2.py` to treat `.bmw` archives like `.gtl`/`.mas`
+  in the vehicle conversion loop and `.cas` `MASFile=` rewrite/stale-reference
+  paths (extension fallback `.bmw` -> `.gtr`); added synthetic regression test.
+- Fixed `vehicle_package_report.py` to resolve meshes from local shared
+  `STEX.gtr`/`TALENT.gtr` archives and classify missing shared archives as
+  external rather than unresolved; added quick test.
+- BMW M3 Challenge full `vehicle_batch --source-compare` now clean: 2/2 dirs,
+  17 `.car`, 57 meshes, 305 archive members across 6 `.gtr`, 33 textures,
+  0 unresolved/failed, source torque/gears/mass preserved (report
+  `bmw_full_batch_20261215.json`); matrix §13 N9 updated. A single RaceRoom model
+  conversion was bounded-timed out (~120 s) with no report/leftover scratch.
+  Quick tier 288/0/3 (39 modules, 32.9 s).
+
 ## 2026-12-15 15:00:00 -0500 - Add class/driver/talent metadata audit and validated Talent install
 
 - Added `vehicle_metadata_report.py`: audits `.car/.veh` class/team/driver/

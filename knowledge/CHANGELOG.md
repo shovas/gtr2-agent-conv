@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 15:30:00 -0500
+- Legacy `.bmw` archive conversion/MASFile rewrite fix + local shared archive
+  mesh audit fix (tests added); BMW M3 full batch `--source-compare` clean
+  (2/2 dirs, 17 cars, 57 meshes, 305 members); §13 N9 progress.
 ## 2026-12-15 15:00:00 -0500
 - Added `vehicle_metadata_report.py` (car metadata + `.rcd` talent audit/install)
   and `install_tree.py` car metadata/`--talent-source`; archived 24-family audit
