@@ -182,6 +182,27 @@ class FamilyFilterTest(unittest.TestCase):
         self.assertIn(CORPUS_ROOT / "NT2003", tuple(roots))
         self.assertIn(CORPUS_ROOT / "NT2004", tuple(roots))
 
+    def test_f12001_in_mts_family_and_prefixed_member_converts(self):
+        """F1 2001 .mts are prefixed CUBE MTS; include the root and convert one."""
+        from corpus_paths import CORPUS_ROOT
+        self.assertIn(CORPUS_ROOT / "F12001",
+                      tuple(batch_convert.DEFAULT_ROOTS["mts"]))
+        arc = (CORPUS_ROOT / "F12001" / "Season01" / "Tracks" / "Australia"
+               / "Australia.mas")
+        template = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+                    / "M-FPDriver2.gmt")
+        if not (arc.is_file() and template.is_file()):
+            self.skipTest("F1 2001 Australia.mas / GTR2 template not present")
+        _mt, entries = mas_tool.read_archive(arc)
+        entry = next(e for e in entries
+                     if e.data and Path(e.name).suffix.lower() == ".mts"
+                     and not e.data.startswith(b"CUBE_MTS"))
+        reasons = {}
+        out = batch_convert.convert_member(
+            "mts", entry.data, template.read_bytes(), entry.name, reasons)
+        self.assertIsNotNone(out, reasons)
+        self.assertEqual(reasons, {"ok": 1})
+
     def test_roots_subset_limits_families(self):
         """batch_convert with a roots subset only processes requested families."""
         template = _template()
