@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 11:20:00 -0500
+- Added `vehicle_batch.py` (resumable vehicle batch driver/JSON report) and
+  `vehicle_package_report.py` (semantic car-package audit: car/CAS/archive/
+  mesh/material/physics closure + optional source torque/gear/mass comparison),
+  with quick tests; §13 N3/N4 marked implemented/partial. Quick 264/0/3 (33.2 s).
 ## 2026-12-15 11:05:00 -0500
 - Added `source_vfs.py` + `gsc_exe_tool.decode_resources()` and wired overlay/
   `content_root`/`embedded_exe` options into `convert_car()` and vehicle CLIs.

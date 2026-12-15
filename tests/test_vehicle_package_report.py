@@ -1,0 +1,90 @@
+"""Quick-tier tests for the semantic/dependency car-package auditor."""
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import mas_tool  # noqa: E402
+import vehicle_package_report as report  # noqa: E402
+
+
+class VehiclePackageReportTest(unittest.TestCase):
+    def _make_package(self, td: Path, *, missing_mesh: bool = False) -> Path:
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        pkg = td / "Car"
+        pkg.mkdir()
+        members = [mas_tool.Entry(name="body.gmt", offset=0,
+                                  size=len(template), zsize=0, data=template)]
+        mas_tool.write_archive(pkg / "Car.gtr", members, mas_type=0)
+        cas = " SearchPath=<TEAMDIR>\r\n MASFile=Car.gtr\r\n"
+        cas += (" MeshFile=missing.gmt\r\n" if missing_mesh
+                else " MeshFile=body.gmt\r\n")
+        (pkg / "Car.cas").write_text(cas, encoding="latin-1")
+        (pkg / "Car.hdc").write_text("mass=1000\r\n", encoding="latin-1")
+        (pkg / "Car.eng").write_text(
+            "RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n",
+            encoding="latin-1")
+        (pkg / "Car.grb").write_text(
+            "[GEAR_RATIOS]\r\nratio=(10,40)\r\n"
+            "[FINAL_DRIVE]\r\nbevel=(1,1)\r\nratio=(10,30)\r\n",
+            encoding="latin-1")
+        (pkg / "Car.car").write_text(
+            'HDVehicle=Car.hdc\r\nGraphics=Car.cas\r\n'
+            'Sounds=default.aud\r\nHeadPhysics=headphysics.hed\r\n'
+            'Driver="A"\r\nDriver1="A"\r\nDriver2=""\r\n'
+            'ExternalDriverPosition=(0,0,0)\r\n'
+            'SteeringWheelAxis=(0,0,1)\r\n', encoding="latin-1")
+        return pkg
+
+    def test_clean_package_and_source_compare(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            base = Path(td)
+            pkg = self._make_package(base)
+            src = base / "source"
+            src.mkdir()
+            (src / "Car_engine.ini").write_text(
+                "RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n",
+                encoding="latin-1")
+            (src / "Car_gears.ini").write_text(
+                "[GEAR_RATIOS]\r\nratio=(10,40)\r\n"
+                "[FINAL_DRIVE]\r\nbevel=(1,1)\r\nratio=(10,30)\r\n",
+                encoding="latin-1")
+            (src / "Car.hdv").write_text(
+                "[GENERAL]\r\nMass=1000\r\n", encoding="latin-1")
+            res = report.audit_vehicle_package(pkg, source=src, sample_gmt=1)
+            self.assertEqual(report._problem_count(res), 0, res)
+            self.assertEqual(res["cars"], 1)
+            self.assertEqual(res["cas_files"], 1)
+            self.assertEqual(res["local_archives"], 1)
+            self.assertEqual(res["gmt_sampled"], 1)
+            self.assertEqual(res["missing_car_refs"], [])
+            self.assertEqual(res["unresolved_meshes"], [])
+            self.assertTrue(res["source_compare"]["torque_curves_preserved"])
+            self.assertTrue(res["source_compare"]["gear_pools_preserved"])
+            self.assertTrue(res["source_compare"]["mass_preserved"])
+
+    def test_missing_mesh_and_stale_cas_ref_are_flagged(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            base = Path(td)
+            pkg = self._make_package(base, missing_mesh=True)
+            res = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertIn("Car.cas: missing.gmt", res["unresolved_meshes"])
+            self.assertGreater(report._problem_count(res), 0)
+            (pkg / "Car.cas").write_text(
+                " MASFile=Car.mas\r\n", encoding="latin-1")
+            res2 = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertIn("Car.cas: Car.mas", res2["stale_mas"])
+            self.assertGreater(report._problem_count(res2), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

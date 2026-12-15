@@ -1739,12 +1739,18 @@ driver/report (N3).
 root/overlay; ambiguous refs are reported deterministically; tests cover loose,
 archive, EXE and mod layouts. **Budget**: 1 session.
 
-#### N3 — Corpus-wide `.veh` packaging + resumable vehicle batch driver (P1)
+#### N3 — Corpus-wide `.veh` packaging + resumable vehicle batch driver (P1) — IMPLEMENTED/PARTIAL: `vehicle_batch.py` added; bounded corpus reruns pending
 
 **Why**: The `.veh` packaging change was verified on RF1 `rTrainer` and GSC
 `VectraGT_SC` only. `veh_family_batch` records predate it and old manifests had
 copied `.veh` warnings. Need a reproducible coverage measurement across all car
 families and mods.
+
+**Implemented 2026-12-15 (partial)**: `vehicle_batch.py` discovers flat/nested model
+roots, converts with `convert_car` (overlay/content-root options), validates and
+audits each package, supports `--family/--limit/--only/--dry-run/--no-resume/--jobs`
+and compact JSON manifest/report; synthetic discovery/resume/dry-run/CLI tests added.
+Remaining: bounded corpus reruns, archive reports, and broader family root verification.
 
 **Steps**:
 1. Add/refresh a resumable `vehicle_batch`/manifest driver (or extend existing
@@ -1768,11 +1774,18 @@ where full is unbounded) with denominators and failure taxonomy; no stale old
 warning class remains unclassified. **Budget**: code 1 session; runs background/
 bounded per family (check disk and resource limits).
 
-#### N4 — Vehicle package semantic/dependency auditor (P1)
+#### N4 — Vehicle package semantic/dependency auditor (P1) — IMPLEMENTED: `vehicle_package_report.py` + tests; corpus audit/install integration pending
 
 **Why**: `validate_output()` is structural; it does not parse physics values or
 verify car→CAS→MAS→mesh/texture/material closure, nor compare source/converted
 physics across multi-car trees.
+
+**Implemented 2026-12-15 (partial)**: `vehicle_package_report.py` audits `.car`
+required keys/refs, `.cas` MAS/MeshFile refs, local archive members, material/GMT
+sampling, physics/config parse + validators, optional source torque/gear/mass
+comparison, and supports single-package or package-root trees with JSON/CLI output.
+Synthetic clean/missing-mesh/stale-MAS/source-compare tests added. Remaining: run
+on corpus packages, integrate into install driver, tighten warning taxonomy.
 
 **Steps**:
 1. Add `vehicle_package_report.py` (or shared audit module) that, per car output

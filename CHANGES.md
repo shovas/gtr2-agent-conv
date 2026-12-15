@@ -2,6 +2,24 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 11:20:00 -0500 - Add resumable vehicle batch driver and semantic car-package auditor
+
+- Added `vehicle_batch.py`: flat/nested model-root discovery, resumable
+  manifest/stamp/version tracking, bounded `--jobs`/`--limit`/`--only`/
+  `--dry-run`, overlay/content-root options, compact per-package report and
+  coverage/failure/physics-warning summaries; temp output cleanup by default,
+  optional retained `--output-dir`, `--family` local corpus roots and JSON
+  `--report`/`--manifest`.
+- Added `vehicle_package_report.py`: checks `.car` required keys/refs, `.cas`
+  MAS/MeshFile closure, local archive members, GMT/material sampling, physics
+  config parsing/validation (`.eng/.grb/.hdc/.tyr/.dmg/.hed/.sp/.aud`) and
+  optional source-vs-converted torque/gear/mass comparison; package-root and
+  JSON/CLI modes with nonzero exit on hard problems.
+- Added quick-tier tests (`tests/test_vehicle_batch.py`,
+  `tests/test_vehicle_package_report.py`); registered in `run_tests.py`.
+  Quick tier 264 tests / 0 failures / 3 skipped (33.2 s). Updated §13 N3/N4
+  status, AGENTS tool list, CAPABILITIES/FEATURES and changelog.
+
 ## 2026-12-15 11:05:00 -0500 - Add source VFS/overlay and verify SCE/Copa embedded vehicle configs
 
 - Added `source_vfs.py`: lazy loose-file discovery, explicit overlay mapping,

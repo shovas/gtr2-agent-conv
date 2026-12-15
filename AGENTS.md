@@ -38,7 +38,8 @@ Automatically Git commit each successful, verified, logically coherent change us
   `jca_crypt.py`, `gmt_tool.py`/`gmt_format.py`, `gmt_layout.py`/`gmt_semantic.py`,
   `mts_format.py`, `race_gmt.py`, `phs_tool.py`, `vehicle_to_gtr2.py` (shared facade),
   `source_vfs.py` (loose/overlay/embedded source resolver),
-  `carryover_to_gtr2.py` (byte-preserving archive carryover),
+  `vehicle_batch.py` (resumable vehicle batch), `vehicle_package_report.py`
+  (semantic car-package audit), `carryover_to_gtr2.py` (byte-preserving archive carryover),
   `rf1_to_gtr2.py`/`gtl_to_gtr2.py`/`raceroom_to_gtr2.py`,
   `track_to_gtr2.py`/`raceroom_track_to_gtr2.py` (track packages),
   `text_convert.py`, `simbin_text_tool.py`, `simbin_events_tool.py`,
