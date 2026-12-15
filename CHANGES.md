@@ -2,6 +2,21 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - Manifest cleanup, GSC-family physics gap and F1 2001 malformed MTS classification
+
+- `veh_family_batch/manifest.json` cleaned to 22 family summaries (19 original + 3
+  bounded AMS/SCE/Copa); raw 29-entry history preserved as
+  `manifest_all_raw_20261214.json`.
+- GSC-family physics model measured: `.veh`/`_engine.ini` configs + 17 `.hdv`, zero
+  `.eng/.grb`; GTR2 `.hdc/.eng/.grb` transfer does not cover this model (documented
+  open; existing warning class remains).
+- F1 2001 invalid track `.mts` classified (TYRES09.MTS,
+  TRESHD11.MTS, PPL122.MTS): malformed/truncated `CUBE_MTS` headers with no valid
+  geometry table; documented unsupported.
+- Prior track-package `.mts/.vrl`→`.gmt` fix and all final package regeneration/audits
+  recorded in current-mission §12.6–§12.7 and conversion matrix.
+
+
 ## 2026-12-14 - Track-package `.mts/.vrl` -> `.gmt` fix; all packages regenerated and audited
 
 - Critical fix: `track_to_gtr2` converted CUBE MTS/VRL members to GTR2 GMT payloads but

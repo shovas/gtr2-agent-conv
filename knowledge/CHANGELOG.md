@@ -1,6 +1,10 @@
 # Knowledge changelog
 
 ## 2026-12-14
+- Vehicle manifest cleaned (`manifest.json` 22 summaries; raw 29 entries in
+  `manifest_all_raw_20261214.json`). GSC-family physics source model (`.veh`/`_engine.ini`,
+  17 `.hdv`, zero `.eng/.grb`) documented as not covered by GTR2 key transfer. F1 2001
+  malformed track `.mts` (`TYRES09`, `TRESHD11`, `PPL122`) classified unsupported.
 - Track-package `.mts`/`.vrl` members and TRK `MeshFile` renamed `.gmt` in
   `track_to_gtr2` (serial + parallel); shared/local archive union fixed (IGA_TEXTURES,
   LowTex, AdPackStockcar, CDB/CMAPS). All affected packages regenerated and audited

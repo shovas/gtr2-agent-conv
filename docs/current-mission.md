@@ -931,8 +931,8 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 21 | Extend `track_package_report.py` with semantic/dependency audit (TRK refs, AIW/GDB, materials, GMT reparse) + tests; audit all packages (§12.7) | P1 | one session + ≤30 min audit | 0 unresolved refs on regenerated packages; classified residuals | DONE (2026-12-14; source-side AIW warnings classified) |
 | 22 | Vehicle-side coverage: AMS/SCE/Copa `convert_car` batches, SCGT car-format bounded investigation (§12.8) | P2 | Copa min; SCE/AMS bounded ≤30 min; full optional background | Manifest/report per family; matrix `?` filled; SCGT documented | DONE/PARTIAL (bounded sample report 2026-12-14; SCGT legacy VHS documented) |
 | 23 | GTL residual parity: 13 material names, GDB Practice/pit keys (§12.9) | P2 | one session | Mapping or documented decision; GTL test clean | DONE (decisions documented 2026-12-14) |
-| 24 | Physics/audio fidelity follow-ups + vehicle manifest dedupe (§12.10) | P2 | 1–2 sessions bounded | Physics table/transfer; manifest clean; docs/tests updated | OPEN |
-| 25 | Residual cases/optional: classify F1 2001 2 invalid `.mts`; optional corrected `gsc_survey`; MTS visual oracle blocked (§12.11) | P3 | bounded ≤2 h / optional 3.6 h | Classified or documented blocker | OPEN |
+| 24 | Physics/audio fidelity follow-ups + vehicle manifest dedupe (§12.10) | P2 | 1–2 sessions bounded | Physics table/transfer; manifest clean; docs/tests updated | PARTIAL/DONE (manifest clean; GSC `.ini` engine model documented open) |
+| 25 | Residual cases/optional: classify F1 2001 invalid `.mts`; optional corrected `gsc_survey`; MTS visual oracle blocked (§12.11) | P3 | bounded ≤2 h / optional 3.6 h | Classified or documented blocker | DONE/PARTIAL (3 malformed `.mts` classified) |
 
 ---
 
@@ -1353,7 +1353,7 @@ improved with tests/validation; quick tests pass.
 **Budget**: <= 1 session.
 **Evidence**: GTL Hockenheim output diff/validation report, tests.
 
-### 12.10 Physics/audio fidelity and manifest hygiene (P2)
+### 12.10 Physics/audio fidelity and manifest hygiene (P2) - PARTIAL/DONE 2026-12-14
 
 **Objective**: improve cross-family physics/audio coverage and clean measurement records.
 
@@ -1373,18 +1373,32 @@ six original entries).
 3. Clean `veh_family_batch/manifest.json` structure: separate raw per-run measurements from
    summary entries (remove zero-stub duplicate `_mts` entries or move to a raw log) without
    changing documented totals; add a small validation/test if code changes.
+**Done 2026-12-14 (partial)**:
+- Physics compatibility measured: GSC-family vehicles use `.veh` + `_engine.ini`/
+  `_damage.ini` style configs and only 17 source `.hdv` (GSC 2, AMS 15) with **zero
+  `.eng`/`.grb`**; the existing `text_convert` physics key map covers Race07/GTL/RF1
+  `.hdv/.eng/.grb`, not this `.ini` engine model. `convert_car` therefore reports the
+  documented `missing .eng/.hdc` warning class; mapping the GSC-family `.ini` engine
+  model remains an open format task (no speculative mapping added).
+- Audio/UI gap inventory remains documented (RF1 `.sfx->.aud` wired; Race07/GTL/Volvo/
+  BMW/RaceRoom/GSC-family sound/UI packaging incomplete; no in-game audio validation).
+- Manifest hygiene: cleaned canonical `$HOME/tmp/opencode/veh_family_batch/manifest.json`
+  now has 22 family summary entries (19 original + 3 bounded AMS/SCE/Copa); all 29 raw
+  entries (including partial `_mts`/`_mts2` records) preserved in
+  `manifest_all_raw_20261214.json`; bounded report in `ams_sce_copa_20261214.json`.
+
 **Done-when**: physics compatibility report; audio/UI gap list documented; manifest has no
 double-counted partial entries; quick tests pass.
 **Budget**: 1–2 bounded sessions.
-**Evidence**: `$HOME/tmp/opencode/veh_family_batch/`, physics report, tests.
+**Evidence**: `$HOME/tmp/opencode/veh_family_batch/manifest*.json`, physics note above.
 
-### 12.11 Optional measurements and residual cases (P3)
+### 12.11 Optional measurements and residual cases (P3) - RESIDUALS CLASSIFIED 2026-12-14
 
-1. **F1 2001 2 invalid track MTS**: classify `TYRES09.MTS` (Austria) and `TRESHD11.MTS`
-   (Germany) — both have a `CUBE_MTS` header at offset 240 but fail submesh-table
-   validation; bounded investigation (≤1 h). If internally truncated, document; do not
-   weaken validation. (Reports show 3 failed members across Austria/Germany/Italy; identify
-   the Italy one.)
+1. ~~**F1 2001 invalid track MTS**~~ **CLASSIFIED 2026-12-14**: the three failed members
+   are `TYRES09.MTS` (Austria), `TRESHD11.MTS` (Germany) and `PPL122.MTS` (Italy).
+   Each has a 240-byte prefixed material table followed by a malformed/truncated
+   header (`CUBE_MTS\0` without a version string, or `CUBE_MTS1`) and no valid
+   geometry table; documented unsupported (not a decoder variant).
 2. **Corrected full `gsc_survey --mode full`** [optional, ~3.6 h]: the `skip=4` survey fix
    was verified on 150/150; a full corrected ratio is optional since full batch runs are
    the verified truth.
@@ -1447,8 +1461,8 @@ Do not rerun a rejected experiment without materially new evidence; add a row to
 | #21 track package semantic validator | DONE 2026-12-14 |
 | #22 vehicle coverage AMS/SCE/Copa + SCGT | PARTIAL/DONE (bounded sample; SCGT legacy VHS documented) |
 | #23 GTL residual parity | DONE (decisions documented) |
-| #24 physics/audio fidelity + manifest hygiene | OPEN (§12.10) |
-| #25 residual/optional cases | OPEN (§12.11) |
+| #24 physics/audio fidelity + manifest hygiene | PARTIAL/DONE (manifest cleaned; GSC `.ini` physics model mapped? no — documented open) |
+| #25 residual/optional cases | PARTIAL/DONE (F1 2001 malformed .mts classified; optional survey/visual oracle remain optional/blocked) |
 
 ---
 
