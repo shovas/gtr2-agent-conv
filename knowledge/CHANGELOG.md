@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-15 11:05:00 -0500
+- Added `source_vfs.py` + `gsc_exe_tool.decode_resources()` and wired overlay/
+  `content_root`/`embedded_exe` options into `convert_car()` and vehicle CLIs.
+  SCE (`F_Classic`, `CamaroSS_SC`) and Copa (`CamaroSS_SC`) embedded text configs
+  now resolve missing `.hdv/.gen/.sfx/.pm/.tbc`; AMS.exe embedded configs are
+  encrypted/unsupported and rejected by sanity gate. Added synthetic tests; quick
+  259/0/3 (85.5 s). Docs/capabilities/changelog updated; §13 N1/N2 marked partial.
+
 ## 2026-12-15 10:53:00 -0500
 - Added `docs/current-mission.md` §13 comprehensive next-steps plan (ordered
   N1–N23 work-package queue + detailed task cards with evidence/steps/done-when/

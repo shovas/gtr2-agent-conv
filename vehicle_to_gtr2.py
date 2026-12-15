@@ -9,9 +9,10 @@ and handles both Race07-style `.car/.cas` trees and rFactor/GSC-family
 * rFactor 1 — `.veh` → `.car`, `.hdv` → `.hdc`, `.ini` → `.eng/.grb/.dmg`,
   `.pm` → `.sp`, `.tbc` → `.tyr`, `.gen` → `.cas`, `.sfx` → `.aud`; rTrainer
   24 cars / 51 meshes validate cleanly.
-* GSC/AMS/SCE — `.veh` packaging with converted fuel/gears/tyres/damage/
-  suspension/head physics and shared MAS resolution (e.g. GSC VectraGT_SC
-  117 meshes in 4 archives, clean validation).
+* GSC/AMS/SCE/Copa — `.veh` packaging with converted fuel/gears/tyres/damage/
+  suspension/head physics and shared MAS resolution; embedded EXE vehicle
+  configs and explicit content roots/overlays are supported for relocated/mod
+  trees (e.g. GSC VectraGT_SC 117 meshes in 4 archives, clean validation).
 * BMW M3 Challenge — Safetycar, BMW M3 (35 archives, 33 textures), 0 failures.
 * Volvo The Game — Volvo_S40 (78 meshes, 151 archives), SafetyCar (41 meshes,
   88 archives), 0 failures.
@@ -43,8 +44,20 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("source", help="source vehicle directory (any ISIMotor family)")
     ap.add_argument("target", help="writable output directory")
+    ap.add_argument("--content-root", default=None,
+                    help="explicit vehicle-content root for shared MAS search")
+    ap.add_argument("--embedded-exe", default=None,
+                    help="explicit GSC-family EXE containing embedded configs")
+    ap.add_argument("--no-auto-embedded", action="store_true",
+                    help="disable automatic GSC-family embedded EXE discovery")
+    ap.add_argument("--prefer-embedded", action="store_true",
+                    help="use embedded configs when loose files also exist")
     args = ap.parse_args(argv)
-    report = convert_car(args.source, args.target)
+    report = convert_car(
+        args.source, args.target, content_root=args.content_root,
+        embedded_exe=args.embedded_exe,
+        auto_embedded=not args.no_auto_embedded,
+        prefer_embedded=args.prefer_embedded)
     if "error" in report:
         print(f"vehicle_to_gtr2: {report['error']}", file=sys.stderr)
         return 2

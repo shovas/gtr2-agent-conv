@@ -2,6 +2,26 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 11:05:00 -0500 - Add source VFS/overlay and verify SCE/Copa embedded vehicle configs
+
+- Added `source_vfs.py`: lazy loose-file discovery, explicit overlay mapping,
+  auto/explicit GSC-family EXE embedded vehicle-config discovery/cache, virtual
+  path mapping relative to `GameData/Vehicles`, provenance/collision reporting and
+  a text-config sanity gate that rejects unsupported/encrypted payloads.
+- Added `gsc_exe_tool.decode_resources()` filtered decoding preserving key-index
+  order; `extract_all()` now delegates to it.
+- `convert_car()` accepts `content_root`, `source_overlays`, `embedded_exe`,
+  `auto_embedded`, `prefer_embedded`, `prefer_overlay`; both vehicle CLIs expose
+  `--content-root`, `--embedded-exe`, `--no-auto-embedded`, `--prefer-embedded`.
+- Verified overlays: SCE `F_Classic` (14 cars/86 meshes/300 members, strict
+  validation clean), SCE `CamaroSS_SC` (11/129/252, strict validation ok with 24
+  residual CAS refs), Copa `CamaroSS_SC` (1/129/231, strict validation + physics
+  clean), GSC `VectraGT_SC` and RF1 `rTrainer` regressions unchanged. AMS
+  `AMS.exe` embedded vehicle configs are encrypted/unsupported by current decoder
+  (QuickBMS limitation; rejected by sanity gate rather than overlaid as garbage).
+- Added synthetic overlay + explicit `content_root` and mapping tests; quick tier
+  259 tests / 0 failures / 3 skipped (85.5 s). Docs/capabilities/changelog updated.
+
 ## 2026-12-15 10:53:00 -0500 - Add comprehensive §13 next-steps plan and point instructions to it
 
 - Expanded `docs/current-mission.md` with §13: an ordered N1–N23 work-package

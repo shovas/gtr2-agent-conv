@@ -37,6 +37,7 @@ Automatically Git commit each successful, verified, logically coherent change us
 - Tools: `mas_tool.py`, `isi_crypt.py`, `isi_gm_crypt.py`, `gsc_exe_tool.py`,
   `jca_crypt.py`, `gmt_tool.py`/`gmt_format.py`, `gmt_layout.py`/`gmt_semantic.py`,
   `mts_format.py`, `race_gmt.py`, `phs_tool.py`, `vehicle_to_gtr2.py` (shared facade),
+  `source_vfs.py` (loose/overlay/embedded source resolver),
   `carryover_to_gtr2.py` (byte-preserving archive carryover),
   `rf1_to_gtr2.py`/`gtl_to_gtr2.py`/`raceroom_to_gtr2.py`,
   `track_to_gtr2.py`/`raceroom_track_to_gtr2.py` (track packages),

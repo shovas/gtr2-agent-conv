@@ -350,15 +350,22 @@ def decode_resource(res: Resource, key: str | None, exe_name: str = "") -> tuple
     return bytes(out), True
 
 
-def extract_all(container: Container, output_dir: str | Path) -> list[tuple[str, bool]]:
-    """Decode every supported resource into ``output_dir``; return status list."""
-    out_dir = Path(output_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+def decode_resources(
+    container: Container,
+    predicate=None,
+) -> list[tuple[Resource, bytes, bool]]:
+    """Decode supported resources in directory order, optionally filtered.
+
+    ``predicate(resource)`` is evaluated after the key schedule indices for
+    that resource are accounted for, so filtered decoding preserves the same
+    key selection as :func:`extract_all` while skipping large unwanted
+    payloads (for example track resources when resolving vehicle configs).
+    """
     keys = container.key_list()
     key_index = 0
     sce_type1_index = 0
     sce = "stockcarextreme" in container.source.lower() and container.version == 2
-    results = []
+    results: list[tuple[Resource, bytes, bool]] = []
     for res in container.resources:
         key = None
         if resource_encrypted(res):
@@ -373,7 +380,19 @@ def extract_all(container: Container, output_dir: str | Path) -> list[tuple[str,
                 if keys:
                     key = keys[min(key_index, len(keys) - 1)]
                 key_index += 1
+        if predicate is not None and not predicate(res):
+            continue
         data, ok = decode_resource(res, key, container.exe_name)
+        results.append((res, data, ok))
+    return results
+
+
+def extract_all(container: Container, output_dir: str | Path) -> list[tuple[str, bool]]:
+    """Decode every supported resource into ``output_dir``; return status list."""
+    out_dir = Path(output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    results = []
+    for res, data, ok in decode_resources(container):
         name = res.name.replace("\\", "/")
         target = out_dir / name
         target.parent.mkdir(parents=True, exist_ok=True)

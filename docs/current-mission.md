@@ -1587,10 +1587,13 @@ structural validation from accepting zero-ref/multi-archive/incomplete car trees
 **Open/limits**:
 - Full AMS/SCE/Copa vehicle batches not rerun with packaging; source corpus lacks
   loose `.hdv` for AMS 1,268/1,310 and SCE 502/503 `.veh` references. Read-only
-  `gsc_exe_tool.py list` probe (2026-12-15) shows the missing configs are largely
-  already extractable from shipped EXEs: AMS.exe 637 resources / 89 `.hdv` (covers
-  89/92 missing names), SCE GSC.exe 218 / 28 `.hdv` (covers 26/27), Copa Marcas.exe
-  45 / 5 `.hdv` (covers 5/5); see §13 N1 for exact counts.
+  `gsc_exe_tool.py list` probe (2026-12-15) found embedded vehicle configs in shipped
+  EXEs: SCE GSC.exe 218 resources / 131 vehicle configs (28 `.hdv`, covers 26/27
+  missing `.hdv`, 31/32 `.gen`, 22/22 `.sfx`) and Copa Marcas.exe 45 / 17 vehicle
+  configs (5 `.hdv`, covers 5/5 missing `.hdv`, 5/5 `.gen`, 2/2 `.sfx`) decode to
+  valid text and are now used through `source_vfs.py`; AMS.exe has 637 resources /
+  89 embedded `.hdv` names but those vehicle configs are encrypted in an
+  unsupported AMS scheme (decoded bytes fail text sanity; see §13 N1).
 - Upgrade GEN tokens use first-defined visual defaults (rTrainer `rtAdvanced` vs
   `rtSchool` visual variants both share one `.cas`); per-vehicle `.cas` variants are a
   future fidelity task.
@@ -1647,42 +1650,52 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 
 ### 13.2 Detailed task cards
 
-#### N1 — Integrate EXE-embedded vehicle resources for AMS/SCE/Copa (P0)
+#### N1 — Integrate EXE-embedded vehicle resources for AMS/SCE/Copa (P0) — PARTIAL: SCE/Copa done; AMS EXE encryption blocked
 
 **Why/evidence**: The new `.veh` packaging correctly rejects incomplete loose car
-trees. Read-only probe of `gsc_exe_tool.py list` confirms the missing configs are
-mostly already extractable from shipped EXEs:
-- `Automobilista/AMS.exe`: 637 resources, including 89 `.hdv`, 85 `.gen`, 70 `.sfx`,
-  63 `.pm`, 58 `.tbc`; covers 89/92 missing loose `.hdv`, 84/84 `.gen`, 68/68 `.sfx`.
-  Uncovered references: `f_ultimate_n.hdv`, `ultima_gamepad.hdv`,
-  `ultima_testphysics.hdv` and `kart_upgrades.ini`.
+trees. Read-only probe of `gsc_exe_tool.py list` + decode/text-validation confirms:
+- `Automobilista/AMS.exe`: 637 resources / 89 embedded `.hdv` names (covers 89/92
+  loose missing names, 84/84 `.gen`, 68/68 `.sfx`), **but every vehicle config is
+  encrypted with an AMS scheme not supported by `gsc_exe_tool`** (current output is
+  high-entropy ciphertext and is rejected by the `source_vfs` text sanity gate;
+  QuickBMS script 0.3.2a also comments AMS encryption unsupported). Uncovered
+  names if the scheme is later solved: `f_ultimate_n.hdv`, `ultima_gamepad.hdv`,
+  `ultima_testphysics.hdv`, `kart_upgrades.ini`.
 - `StockCarExtreme/GSC.exe`: 218 resources, including 28 `.hdv`, 33 `.gen`,
-  23 `.sfx`, 23 `.pm`, 24 `.tbc`; covers 26/27 missing `.hdv`, 31/32 `.gen`,
-  22/22 `.sfx`; uncovered `f3/f3.hdv`/`.gen` and 5 upgrade files.
+  23 `.sfx`, 23 `.pm`, 24 `.tbc`; decrypted text configs are valid and cover
+  26/27 missing `.hdv`, 31/32 `.gen`, 22/22 `.sfx`; uncovered `f3/f3.hdv`/`.gen`
+  and 5 upgrade files. **Implemented and verified on `F_Classic` (14 cars/86
+  meshes/300 members, strict validation clean) and `CamaroSS_SC` (11 cars/129
+  meshes/252 members, strict validation ok; 24 unresolved CAS refs currently
+  reported for source/stock mesh names—follow-up).**
 - `CopaPetrobrasdeMarcas/Marcas.exe`: 45 resources, including 5 `.hdv`, 6 `.gen`,
-  2 `.sfx`, 2 `.pm`, 2 `.tbc`; covers 5/5 missing `.hdv`, 5/5 `.gen`, 2/2 `.sfx`.
+  2 `.sfx`, 2 `.pm`, 2 `.tbc`; all decode as valid text and cover 5/5 missing
+  `.hdv`, 5/5 `.gen`, 2/2 `.sfx`. **Implemented and verified on `CamaroSS_SC`
+  (1 car/129 meshes/231 members, strict validation clean, physics clean).**
 - `GameStockCar/GSC.exe` has no vehicle-config set (loose GSC vehicles are complete
   in the current sample).
+- **2026-12-15 implementation**: added `source_vfs.py` (`SourceVFS`,
+  embedded-EXE discovery/cache, decoded-text sanity gate, overlay/content-root
+  support) and wired it into `convert_car()` with CLI flags; added synthetic
+  overlay/content-root tests and `gsc_exe_tool.decode_resources()` filtered
+  decoding. AMS encryption remains a separate blocked probe (do not add garbage
+  overlays); test its key/cipher schedule only with a bounded new-evidence probe.
 
-**Steps**:
-1. Add a read-only helper/library API (reuse `gsc_exe_tool.read_container` /
-   `decode_resource`) that lists and decodes resources into an in-memory or scratch
-   virtual map keyed by normalized virtual path and basename, without writing into
-   read-only game installs.
-2. Map EXE virtual paths (e.g. `GameData\Vehicles\...\*.hdv`) onto the source tree
-   during conversion; preserve case-insensitive lookup and report provenance
-   (`embedded_exe`, virtual path).
-3. Integrate fallback into `convert_car`/batch driver (or an explicit
-   `source_overlay`/`embedded_exe` option; coordinate with N2 VFS interface).
-4. Handle known limits: raw/unsupported resource compression paths, AMS uncompressed
-   chunk behavior, duplicate/overlapping loose-vs-embedded files (loose wins unless
-   explicit update), and embedded `.mas` references (`AdPackStockcar` if needed).
-5. Run bounded Copa → SCE → AMS representative samples (`CamaroSS_SC`/`Lancer`,
-   `F_Classic`/`PaceCar`, `ARC_Camaro`/`PaceCar`) with strict validation, then
-   record per-family counts and remaining uncovered names.
-6. Add tests with synthetic/extracted fixtures (no game data committed) and update
-   `CAPABILITIES.md`, `knowledge/topics/vehicles.md`, `docs/current-mission.md`
-   §12.15/§13, matrix, changelog.
+**Steps (remaining)**:
+0. Verify SCE/Copa real samples across representative nested/top-level vehicles,
+   resolve remaining 24 SCE `CamaroSS_SC` CAS refs, and archive reports/manifests
+   (Copa/SCE bounded verification done in 2026-12-15 session; remaining refs
+   follow-up).
+0b. Bounded AMS encryption probe (new evidence only): compare ciphertext/key
+   schedules/known plaintext; if unsolved add negative-index entry + document
+   AMS embedded configs unsupported; never add garbage overlays.
+1. The original implementation steps (read-only decode helper, virtual-path
+   mapping, fallback in `convert_car`, duplicate/loose preference, synthetic
+   tests, provenance report) are implemented in `source_vfs.py`,
+   `gsc_exe_tool.decode_resources()` and `race07_vehicle_to_gtr2.py`; extend the
+   same overlay to the N3 batch driver and archive a compact per-family report.
+2. Re-run remaining SCE/Copa vehicle dirs after resolving CAS-ref residual and
+   update `CAPABILITIES.md`/`knowledge/topics/vehicles.md`/matrix/changelog.
 
 **Done-when**: extracted overlay resolves all available missing vehicle configs;
 bounded samples formerly rejected now pass strict validation with zero unresolved
@@ -1690,12 +1703,22 @@ refs or have an explicit missing-source classification; uncovered names document
 **Evidence**: `../gtr2-project-archive/conversion-reports/vehicles/` report plus
 tests; `gsc_exe_tool.py` provenance counts.
 
-#### N2 — Explicit source/VFS resolver for mods, archives and overlays (P0)
+#### N2 — Explicit source/VFS resolver for mods, archives and overlays (P0) — PARTIAL: `source_vfs.py` + `content_root`/overlay implemented; helper-wide VFS routing pending
 
 **Why**: `convert_car()` currently walks ancestors to find shared MAS files and
 assumes standard `GameData/Vehicles` layout. Mods, extracted trees, arbitrary
 working directories and embedded EXE resources need deterministic, case-insensitive
 resolution without hardcoded names.
+
+**Implemented 2026-12-15 (partial)**: `source_vfs.py` provides `SourceVFS`
+(loose files, in-memory overlays, auto/explicit GSC-family EXE vehicle-config
+overlays, case-insensitive provenance/collision tracking); `convert_car()` accepts
+`content_root`, `source_overlays`, `embedded_exe`, `auto_embedded`,
+`prefer_embedded`/`prefer_overlay`; CLI options added to both vehicle CLIs; synthetic
+overlay/content-root tests added and quick tier passed 259/0/3. Remaining: route
+texture/material/mesh helper lookups and every downstream driver through the VFS
+interface, add explicit archive ambiguity reporting/tests, and integrate batch
+driver/report (N3).
 
 **Steps**:
 1. Introduce a small `SourceVFS`/resolver abstraction supporting loose dirs,

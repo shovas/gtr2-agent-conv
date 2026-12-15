@@ -1101,14 +1101,33 @@ def _expand_includes(path: Path, data: bytes,
 
 
 def convert_car(source: str | Path, target: str | Path,
-                asset_index=None) -> dict:
-    """Convert one ISIMotor car directory into a GTR2 car directory."""
+                asset_index=None, *, content_root=None,
+                source_overlays=None, embedded_exe=None,
+                auto_embedded: bool = True,
+                prefer_embedded: bool = False,
+                prefer_overlay: bool = False) -> dict:
+    """Convert one ISIMotor car directory into a GTR2 car directory.
+
+    ``content_root`` optionally names an explicit vehicle-content root (for
+    example ``GameData/Vehicles``) used when resolving shared MAS archives in
+    relocated/mod layouts. ``embedded_exe``/``source_overlays`` supply missing
+    config payloads from a GSC-family EXE or caller overlay; embedded EXE
+    discovery is automatic for standard ``GameData/Vehicles`` source trees.
+    """
     src = Path(source)
     dst = Path(target)
     if not src.is_dir():
         return {"error": "source not a directory"}
     name = src.name
     dst.mkdir(parents=True, exist_ok=True)
+    from source_vfs import SourceVFS
+    try:
+        vfs = SourceVFS.from_source(
+            src, overlays=source_overlays, embedded_exe=embedded_exe,
+            auto_embedded=auto_embedded, prefer_embedded=prefer_embedded,
+            prefer_overlay=prefer_overlay)
+    except (OSError, ValueError) as exc:
+        return {"error": str(exc)}
     report = {"car": name, "meshes": 0, "failed_meshes": [],
               "archive_members": 0, "car_stubs": 0, "adapted": {},
               "resolved_corpus": [], "resolved_search": [],
@@ -1127,35 +1146,47 @@ def convert_car(source: str | Path, target: str | Path,
               "unresolved_veh_refs": [], "unresolved_mas_refs": [],
               "resolved_external_mas": [], "resolved_mas_refs": [],
               "failed_configs": [], "resolved_gen_tokens": {},
-              "gen_token_choices": {}, "skipped_unreferenced_gen": 0}
+              "gen_token_choices": {}, "skipped_unreferenced_gen": 0,
+              "source_overlays": vfs.provenance_summary()}
     materials: set[str] = set()
 
     archive_entries: dict[str, tuple[str, bytes]] = {}
     configs: dict[Path, bytes] = {}
+    source_paths: dict[Path, Path | None] = {}
     source_archives: list[str] = []
     mas_by_rel: dict[str, Path] = {}
     mas_by_name: dict[str, list[Path]] = {}
     mas_member_names: set[str] = set()
-    for path in sorted(src.rglob("*")):
-        if not path.is_file():
-            continue
-        data = _decrypt(path.read_bytes())
-        suffix = path.suffix.lower()
+    for entry in vfs.files():
+        path = entry.path
+        rel = entry.rel
+        data = _decrypt(entry.read())
+        suffix = rel.suffix.lower()
         if suffix in (".mas", ".gtr", ".gtl"):
             # Car content is often packed in MAS archives: convert their mesh
             # members (MTS/GMT/VRL) and keep each as a separate .gtr that the
             # .cas references.
             import track_to_gtr2
-            rel_dir = path.relative_to(src).parent
-            archive_target = dst / rel_dir / (path.stem + ".gtr")
+            import tempfile
+            rel_dir = rel.parent
+            archive_target = dst / rel_dir / (rel.stem + ".gtr")
             if archive_target.parent == dst and \
                     archive_target.name.lower() == f"{name}.gtr".lower():
-                archive_target = dst / (path.stem + "_src.gtr")
+                archive_target = dst / (rel.stem + "_src.gtr")
             archive_target.parent.mkdir(parents=True, exist_ok=True)
-            arc_report = track_to_gtr2.convert_mas(path, archive_target)
-            source_rel = path.relative_to(src)
+            if path is not None:
+                arc_report = track_to_gtr2.convert_mas(path, archive_target)
+                member_names = _collect_mas_member_names(path)
+            else:
+                with tempfile.TemporaryDirectory(prefix="gtr2_embedded_") as td:
+                    temp_path = Path(td) / (rel.name or "embedded.mas")
+                    temp_path.write_bytes(entry.read())
+                    arc_report = track_to_gtr2.convert_mas(
+                        temp_path, archive_target)
+                    member_names = _collect_mas_member_names(temp_path)
+            source_rel = rel
             target_rel = archive_target.relative_to(dst)
-            report.setdefault("source_archives", {})[path.name] = {
+            report.setdefault("source_archives", {})[rel.name] = {
                 "converted": arc_report["converted"],
                 "failed": arc_report["failed"],
                 "written": arc_report["written"]}
@@ -1164,22 +1195,23 @@ def convert_car(source: str | Path, target: str | Path,
             source_archives.append(
                 target_rel.as_posix().replace("/", "\\"))
             mas_by_rel[source_rel.as_posix().lower()] = target_rel
-            mas_by_name.setdefault(path.name.lower(), []).append(target_rel)
-            mas_member_names |= _collect_mas_member_names(path)
+            mas_by_name.setdefault(rel.name.lower(), []).append(target_rel)
+            mas_member_names |= member_names
         elif suffix == ".gmt":
             try:
-                gmt = parse_gmt(path.name, data=data)
+                gmt = parse_gmt(rel.name, data=data)
             except Exception:
-                report["failed_meshes"].append(str(path))
+                report["failed_meshes"].append(str(src / rel))
                 continue
             materials.update(m.name for m in gmt.materials if m.name)
             report["meshes"] += 1
-            _add_archive(archive_entries, path.name, data, report)
+            _add_archive(archive_entries, rel.name, data, report)
         elif suffix in _IMAGE_EXT:
             report["textures"] += 1
-            _add_archive(archive_entries, path.name, data, report)
+            _add_archive(archive_entries, rel.name, data, report)
         else:
-            configs[path.relative_to(src)] = data
+            configs[rel] = data
+            source_paths[rel] = path
             if suffix == ".ani":
                 report["animations"] += 1
     report["materials"] = len(materials)
@@ -1196,9 +1228,13 @@ def convert_car(source: str | Path, target: str | Path,
     for rel, data in configs.items():
         if rel.suffix.lower() != ".car":
             continue
-        source_file = (src / rel).resolve()
-        car_files[rel] = _expand_includes(
-            source_file, data, frozenset({source_file}))
+        source_file = source_paths.get(rel)
+        if source_file is not None and source_file.is_file():
+            source_file = source_file.resolve()
+            car_files[rel] = _expand_includes(
+                source_file, data, frozenset({source_file}))
+        else:
+            car_files[rel] = data
         report["car_stubs"] += 1
 
     # External shared MAS references (e.g. vehicle_commonmaps.mas) are
@@ -1214,6 +1250,12 @@ def convert_car(source: str | Path, target: str | Path,
         ancestors.append(cur)
         if cur.name.lower() == "gamedata":
             break
+    search_roots: list[Path] = []
+    if content_root is not None:
+        search_roots.append(Path(content_root))
+    for base_dir in ancestors:
+        if base_dir not in search_roots:
+            search_roots.append(base_dir)
 
     def _convert_external_mas(path: Path) -> Path:
         key = path.resolve().as_posix().lower()
@@ -1273,7 +1315,7 @@ def convert_car(source: str | Path, target: str | Path,
         if local is not None:
             return local, None
         clean = _clean_ref_value(ref).replace("\\", "/")
-        for base_dir in ancestors:
+        for base_dir in search_roots:
             found = _ci_resolve(base_dir, clean)
             if found is not None and found.suffix.lower() in (
                     ".mas", ".gtr", ".gtl"):
@@ -2118,8 +2160,20 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("source")
     ap.add_argument("target")
+    ap.add_argument("--content-root", default=None,
+                    help="explicit vehicle-content root for shared MAS search")
+    ap.add_argument("--embedded-exe", default=None,
+                    help="explicit GSC-family EXE containing embedded configs")
+    ap.add_argument("--no-auto-embedded", action="store_true",
+                    help="disable automatic GSC-family embedded EXE discovery")
+    ap.add_argument("--prefer-embedded", action="store_true",
+                    help="use embedded configs when loose files also exist")
     args = ap.parse_args(argv)
-    print(convert_car(args.source, args.target))
+    print(convert_car(
+        args.source, args.target, content_root=args.content_root,
+        embedded_exe=args.embedded_exe,
+        auto_embedded=not args.no_auto_embedded,
+        prefer_embedded=args.prefer_embedded))
     return 0
 
 

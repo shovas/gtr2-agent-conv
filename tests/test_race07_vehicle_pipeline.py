@@ -567,6 +567,91 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertTrue(result["ok"], result["errors"])
             self.assertEqual(report["physics"]["values"]["mass_kg"], 1000.0)
 
+    def test_veh_overlay_and_explicit_content_root(self):
+        """Missing configs can come from an overlay and shared MAS from a root."""
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            base = Path(td)
+            src = base / "mod" / "TinyOverlay"
+            src.mkdir(parents=True)
+            shared = base / "shared_root"
+            shared.mkdir()
+            mas_tool.write_archive(
+                shared / "parts.mas",
+                [mas_tool.Entry(name="body.gmt", offset=0,
+                                size=len(template), zsize=0, data=template)],
+                mas_type=0)
+            (src / "Tiny_cockpitinfo.ini").write_bytes(
+                b"Eyepoint=(0.10, 0.70, 0.20)\r\n"
+                b"CameraTarget=(0.0, 0.55, 0.35)\r\n"
+                b"SteeringWheelAxis=(0.0, 0.2, 1.0)\r\n")
+            (src / "Tiny_engine.ini").write_bytes(
+                b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n")
+            (src / "Tiny_gears.ini").write_bytes(
+                b"[GEAR_RATIOS]\r\nratio=(10,40)\r\nratio=(10,30)\r\n"
+                b"[FINAL_DRIVE]\r\nbevel=(1,1)\r\nratio=(10,30)\r\n")
+            (src / "Tiny_damage.ini").write_bytes(
+                b"[PHYSICAL]\r\nRadiusAdd=0.6\r\n[VERTEX]\r\n")
+            (src / "Tiny_susp.pm").write_bytes(
+                b"[BODY]\r\nname=body mass=(0) inertia=(0,0,0)\r\n")
+            (src / "Tiny_tyres.tbc").write_bytes(
+                b"radius=0.3\r\nspringbase=60000\r\n")
+            (src / "HeadPhysics.ini").write_bytes(
+                b"HeadMass=6.0\r\nHeadInertia=(0.032,0.028,0.029)\r\n")
+            (src / "Tiny.veh").write_bytes(
+                b'HDVehicle=Tiny.hdv\r\nGraphics=Tiny.gen\r\n'
+                b'Sounds=Tiny.sfx\r\nHeadPhysics=HeadPhysics.ini\r\n'
+                b'Cockpit=Tiny_cockpitinfo.ini\r\n'
+                b'Number=7\r\nTeam="Tiny"\r\nDriver="Test Driver"\r\n')
+            overlay = {
+                "Tiny.hdv": (
+                    b"[GENERAL]\r\nMass=1000\r\n"
+                    b"TireBrand=Tiny_tyres.tbc\r\n"
+                    b"DamageFile=Tiny_damage.ini\r\n"
+                    b"PhysicalModelFile=Tiny_susp.pm\r\n"
+                    b"Normal=Tiny_engine.ini\r\n"
+                    b"GearFile=Tiny_gears.ini\r\n"),
+                "Tiny.gen": (
+                    b"SearchPath=<VEHDIR>\r\nMasFile=parts.mas\r\n"
+                    b"Instance=SLOT<ID>\r\n{\r\nMeshFile=body.gmt\r\n}\r\n"),
+                "Tiny.sfx": b"VS_INSIDE_COAST_ENGINE_1=GTR\\idle.wav\r\n",
+            }
+            dst = base / "converted"
+            report = pipeline.convert_car(
+                src, dst, content_root=shared, auto_embedded=False,
+                source_overlays=overlay)
+            self.assertEqual(report["failed_meshes"], [])
+            self.assertEqual(report["failed_configs"], [])
+            self.assertEqual(report["unresolved_veh_refs"], [])
+            self.assertEqual(report["unresolved_mas_refs"], [])
+            self.assertEqual(
+                set(report["source_overlays"]["overlay_added"]),
+                {"Tiny.hdv", "Tiny.gen", "Tiny.sfx"})
+            self.assertTrue((dst / "parts.gtr").is_file())
+            car = (dst / "Tiny.car").read_text(encoding="latin-1")
+            self.assertIn("HDVehicle=Tiny.hdc", car)
+            self.assertIn("Graphics=Tiny.cas", car)
+            self.assertIn("Sounds=Tiny.aud", car)
+            cas = (dst / "Tiny.cas").read_text(encoding="latin-1")
+            self.assertIn("parts.gtr", cas.lower())
+            result = pipeline.validate_output(dst)
+            self.assertTrue(result["ok"], result["errors"])
+
+    def test_embedded_resource_relative_mapping(self):
+        from source_vfs import embedded_resource_relative
+        self.assertEqual(
+            embedded_resource_relative(
+                "GameData\\Vehicles\\PaceCar\\Foo\\a.hdv",
+                __import__("pathlib").Path("PaceCar/Foo")),
+            __import__("pathlib").Path("a.hdv"))
+        self.assertIsNone(
+            embedded_resource_relative(
+                "GameData\\Vehicles\\Other\\a.hdv",
+                __import__("pathlib").Path("PaceCar/Foo")))
+
     def test_validate_output_multi_archive_and_rejects_incomplete(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         template = _find_gtr2_gmt_template()
