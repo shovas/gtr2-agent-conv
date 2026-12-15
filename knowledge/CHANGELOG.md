@@ -1,5 +1,11 @@
 # Knowledge changelog
 
+## 2026-12-15 00:06:29 -0500
+- Added TMPDIR policy + agent instruction requirement: thoroughly document every
+  soft/hard-limit cleanup (trigger, date/time, before/after usage, keep/runtime
+  verification, deleted/moved items and destinations, commands, outcome) in
+  `docs/tmpdir-policy.md` and dated `docs/tmp-cleanup-*.md` retrospective.
+
 ## 2026-12-15 00:05:33 -0500
 - Executed the TMPDIR hard-limit policy with explicit user permission: verified
   keep folder (1,576 files / 0 missing) + restored runtime, deleted

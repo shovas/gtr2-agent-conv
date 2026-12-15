@@ -18,6 +18,12 @@
   review `$HOME/tmp` immediately** for what can be safely deleted and what
   should be moved to a more permanent directory (same clean-out policy as the
   soft limit). Never let `$HOME/tmp` exceed 64 GB.
+- **Document every limit cleanup.** Thoroughly document each soft- or hard-limit
+  cleanup so we can always remember what happened when: record the trigger,
+  date/time, before/after `$HOME/tmp` and `/home` usage, keep-set/runtime
+  verification, what was reviewed, what was safely deleted or moved (and where
+  it went), commands run, and outcome. Add an entry to this file's review log
+  and, for full cleanup passes, a dated `docs/tmp-cleanup-*.md` retrospective.
 - **Stage deletions, do not delete silently.** When our TMPDIR scratch is no
   longer needed, move deletion candidates into a staging directory under TMPDIR
   named like `$(mktemp -d -p "$TMPDIR" XXXX.deleteme)` (or

@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 00:06:29 -0500 - Require documentation of every TMPDIR limit cleanup
+
+- Updated `AGENTS.md` and `docs/tmpdir-policy.md` to require thorough
+  documentation of every soft/hard-limit cleanup: trigger, date/time,
+  before/after `$HOME/tmp` and `/home` usage, keep/runtime verification, what
+  was deleted or moved and where, commands, and outcome — in the policy review
+  log and a dated `docs/tmp-cleanup-*.md` retrospective for full passes.
+
+
 ## 2026-12-15 00:05:33 -0500 - Executed TMPDIR hard-limit cleanup (deleted deleteme)
 
 - Hard-limit policy invoked with `~/tmp` at 211 GB (`deleteme` 207 GB +
