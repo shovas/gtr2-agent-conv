@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-14 23:44:18 -0500
+- Recorded TMPDIR limits in `AGENTS.md` + `docs/tmpdir-policy.md`: soft limit
+  32 GB, hard limit 64 GB in `$HOME/tmp`; on reaching 32 GB review for safe
+  deletion or relocation (very small files to repo, other assets to `../`).
+
 ## 2026-12-14 23:43:30 -0500
 - Added `docs/tmp-cleanup-20261214.md` (indexed in `knowledge/INDEX.md`):
   retrospective + recovery guide for the whole `~/tmp` cleanup series through

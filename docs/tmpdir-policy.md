@@ -10,6 +10,11 @@
   anything that should be retained: reports, curated evidence exports, reusable
   datasets, or handoff artifacts. Do not move large regenerable whole-game
   outputs there by default.
+- **Size limits and review trigger.** `$HOME/tmp` has a **soft limit of 32 GB**
+  and a **hard limit of 64 GB**. When usage reaches 32 GB, begin reviewing
+  `$HOME/tmp` for what can be safely deleted and what should be moved to a more
+  permanent directory: very small files to the repo, other assets to the
+  project's `../` directory. Never let `$HOME/tmp` exceed 64 GB.
 - **Stage deletions, do not delete silently.** When our TMPDIR scratch is no
   longer needed, move deletion candidates into a staging directory under TMPDIR
   named like `$(mktemp -d -p "$TMPDIR" XXXX.deleteme)` (or

@@ -59,9 +59,14 @@ sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
   `../GTLSteam/`, `../Race07Complete/` are primary sources.
 - `../legacy/` and `../old-tmp-files/` are prior-attempt scratch (dead paths,
   missing imports): reference only; do not copy outputs back into git.
-- TMPDIR (`$HOME/tmp`, prefer `$HOME/tmp/opencode`) is disposable scratch: after
-  24h grace stage unneeded files into `$TMPDIR/*.deleteme` for the user to review;
-  keep long-term artifacts in named `../` folders. See `docs/tmpdir-policy.md`.
+- TMPDIR (`$HOME/tmp`, prefer `$HOME/tmp/opencode`) is disposable scratch with a
+  **soft limit of 32 GB** and a **hard limit of 64 GB**. When you reach the
+  soft limit, begin reviewing `$HOME/tmp` for what can be safely deleted and
+  what should be moved to a more permanent directory (very small files to the
+  repo, other assets to the project's `../` directory); never exceed the 64 GB
+  hard limit. After 24h grace stage unneeded files into `$TMPDIR/*.deleteme`
+  for the user to review; keep long-term artifacts in named `../` folders.
+  See `docs/tmpdir-policy.md` and `docs/tmp-cleanup-20261214.md`.
 
 ## Documentation
 Maintain accurate, concise, user-oriented Markdown; document verified reality

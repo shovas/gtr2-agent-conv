@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 23:44:18 -0500 - Record TMPDIR size limits and review policy
+
+- `AGENTS.md` now records the `$HOME/tmp` soft limit (32 GB) and hard limit
+  (64 GB), requiring review for safe deletion or relocation to permanent
+  storage (very small files to repo, other assets to `../`) upon reaching the
+  soft limit.
+- Synced the same rule into `docs/tmpdir-policy.md`.
+
+
 ## 2026-12-14 23:43:30 -0500 - Consolidated ~/tmp cleanup retrospective and recovery guide
 
 - Added `docs/tmp-cleanup-20261214.md`: full timeline of the 2026-12-01 →
