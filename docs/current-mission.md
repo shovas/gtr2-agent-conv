@@ -984,9 +984,11 @@ every verified change.
   records, documented unsupported (§12.8).
 - **Working tree**: clean, commits are ahead of `origin/master`; pushes require a fresh
   explicit prompt and passing `python3 pre_push_check.py`.
-- **Operational alert**: `/home` is **100% full (14 GB free)** and `$HOME/tmp/opencode`
-  holds the new package/scratch trees; staged `.deleteme` dirs total 81 GB awaiting user
-  review. Run §12.2 before any large regeneration.
+- **Operational alert**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
+  by the user on 2026-12-14; compact evidence keep set extracted to
+  `../tmpdir-cleanup-keeps-20261214/` (60 MB, `KEEP_MANIFEST.json`) per
+  `docs/tmpdir-policy.md`. Safe to delete `deleteme` after review (~226 GB free
+  expected).
 - **Runtime critical path remains blocked** (wineserver `\Device` denial -> no `winex11`
   -> `null+0x36E`); see §12.12. All runtime experiments must use the UMU-Proton+DXVK path
   in `docs/gtr2-runtime-setup.md` (plain Wine is excluded).

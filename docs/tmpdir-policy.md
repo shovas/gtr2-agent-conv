@@ -111,3 +111,29 @@ their leisure. **Execution:** old candidates staged on 2026-12-01 into
 - **Left in place:** `wholegame_tracks2/` (5.1 G, active work; its
   reports extracted to the keep folder).
 - **Minidumps:** none found under `$HOME/tmp/opencode` today.
+
+## Review (2026-12-14)
+
+**Scope:** `$HOME/tmp/deleteme` (everything moved from `$HOME/tmp`, 211 GB:
+`opencode/` 204 GB, 115 `tmp*` test dirs 5.5 GB, old cleanup 1.3 GB, etc.).
+Reviewed read-only; **no deletion performed**.
+
+- **Keep folder:** `../tmpdir-cleanup-keeps-20261214/` (60 MB, 148 files,
+  manifest at `KEEP_MANIFEST.json`) preserves the small unique evidence cited
+  by repo docs: blocker/runtime `RESULTS.md` notes, coverage `MEASUREMENT.md`
+  and batch reports/manifests (`f1_coverage`, `gsc_full*`, `rr_full`,
+  `f12000_vrl_full`, `f12002/f1c_mts_full`, `gsc_family_full`,
+  `veh_family_batch`, `rf1_vehicle_batch`, `race07_full_count` reports),
+  cleanup manifests, small evidence scripts, all `gtr2_*_evidence` dirs, and
+  the docs-cited `gtr2_acceptance` screenshots/logs.
+- **Safe to delete (not kept):** all large converted output trees
+  (`mts_full*`, `*_tracks*`, `gsc_tracks*`, `gsc_full2/3`, `sce_tracks`,
+  `ams_full*`, `rr_full` output trees, `veh_family_batch` output trees,
+  `nsr_tracks*`, `gtr2_full_sandbox`, `umu-gtr2`, `nvidia-*`, old
+  `cleanup-2026*.deleteme` trees), 115 `tmp*` test scratch dirs, giant probe
+  logs (`srv_probe.log`, `token_probe.log`), and copied game binaries
+  (`GTR2.exe`). All are regenerable from read-only corpora with documented
+  tools, or superseded/summarized in `docs/current-mission.md` and reports.
+- **Decision:** end user may delete `$HOME/tmp/deleteme` (and remaining
+  `~/tmp/.bun-*` caches) after keeping `../tmpdir-cleanup-keeps-20261214/`.
+  Deleting releases ~211 GB (15 GB -> ~226 GB free expected).
