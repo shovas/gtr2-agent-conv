@@ -681,6 +681,19 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                           (dst / "Tiny__AdvancedCar.cas").read_text(
                               encoding="latin-1"))
 
+    def test_genstring_numeric_token_resolution(self):
+        from pathlib import Path as _Path
+        veh = b"GenString=CRUWHT\r\nGraphics=Car.gen\r\n"
+        gen = "MeshFile=<123>_BODY_<456>_A.gmt\r\n"
+        resolved = pipeline._veh_token_map(
+            _Path("Teams/Car.veh"), veh, {}, {}, {}, gen_text=gen)
+        self.assertEqual(resolved.get("123"), "CRU")
+        self.assertEqual(resolved.get("456"), "WHT")
+        self.assertEqual(
+            pipeline._resolve_gen_tokens(gen, resolved, {
+                "gen_token_choices": {}, "resolved_gen_tokens": {}}),
+            "MeshFile=CRU_BODY_WHT_A.gmt\r\n")
+
     def test_embedded_resource_relative_mapping(self):
         from source_vfs import embedded_resource_relative
         self.assertEqual(

@@ -122,14 +122,26 @@ def _first(path: Path, names: tuple[str, ...]) -> Path | None:
     return None
 
 
+def _find_physics(root: Path, suffix: str,
+                  preferred: tuple[str, ...] = ()) -> Path | None:
+    found = _first(root, preferred)
+    if found is not None:
+        return found
+    direct = sorted(root.glob(f"*{suffix}"))
+    if direct:
+        return direct[0]
+    nested = sorted(root.rglob(f"*{suffix}"))
+    return nested[0] if nested else None
+
+
 def analyze(tree: str | Path) -> dict:
     """Derive physical quantities and plausibility warnings for a car tree."""
     root = Path(tree)
     result: dict = {"tree": str(root), "warnings": [], "values": {}}
-    eng = _first(root, ("car.eng",)) or next(iter(root.glob("*.eng")), None)
-    grb = next(iter(root.glob("*.grb")), None)
-    hdc = next(iter(root.glob("*.hdc")), None)
-    tyr = next(iter(root.glob("*.tyr")), None)
+    eng = _find_physics(root, ".eng", ("car.eng",))
+    grb = _find_physics(root, ".grb")
+    hdc = _find_physics(root, ".hdc")
+    tyr = _find_physics(root, ".tyr")
     if not eng or not hdc:
         result["warnings"].append("missing .eng or .hdc")
         return result
@@ -231,7 +243,7 @@ def compare(source: str | Path, converted: str | Path) -> dict:
     report: dict = {"preserved": True, "differences": []}
 
     def curve_of(root: Path):
-        path = next(iter(root.glob("*.eng")), None)
+        path = _find_physics(root, ".eng")
         return torque_curve(path) if path else []
 
     a, b = curve_of(src), curve_of(dst)
@@ -242,7 +254,7 @@ def compare(source: str | Path, converted: str | Path) -> dict:
         report["differences"].append("torque curve changed")
 
     def ratios_of(root: Path):
-        path = next(iter(root.glob("*.grb")), None)
+        path = _find_physics(root, ".grb")
         return gear_ratios(path) if path else {}
 
     a, b = ratios_of(src), ratios_of(dst)
@@ -251,8 +263,8 @@ def compare(source: str | Path, converted: str | Path) -> dict:
         report["differences"].append("gear ratio pools changed")
 
     def selected_of(root: Path):
-        hdc = next(iter(root.glob("*.hdc")), None)
-        grb = next(iter(root.glob("*.grb")), None)
+        hdc = _find_physics(root, ".hdc")
+        grb = _find_physics(root, ".grb")
         if not hdc or not grb:
             return None
         return active_gear_ratios(values(hdc), gear_ratios(grb))[0]

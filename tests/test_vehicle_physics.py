@@ -65,6 +65,25 @@ class VehiclePhysicsTest(unittest.TestCase):
             self.assertLess(values["theoretical_kmh_by_gear"][0],
                             values["theoretical_kmh_by_gear"][1])
 
+    def test_nested_physics_files_are_found_recursively(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td) / "car"
+            sub = root / "Teams" / "Car"
+            sub.mkdir(parents=True)
+            (sub / "Car.eng").write_text(
+                "RPMTorque=( 0, 0, 0)\n"
+                "RPMTorque=( 5000, 0, 300)\n")
+            (sub / "Car.grb").write_text(
+                "[GEAR_RATIOS]\nratio=(10,40)\n"
+                "[FINAL_DRIVE]\nbevel=(1,1)\nratio=(10,30)\n")
+            (sub / "Car.hdc").write_text("mass=1200\nspringmult=1.0\n")
+            (sub / "Car.tyr").write_text("radius=0.3\nspringbase=60000\n")
+            result = checks.analyze(root)
+            self.assertNotIn("missing .eng or .hdc", result["warnings"],
+                             result["warnings"])
+            self.assertEqual(result["values"]["mass_kg"], 1200.0)
+            self.assertTrue(result["values"]["gear_ratios"])
+
     def test_f3000_uses_fitted_gears_not_first_pool_entries(self):
         source = CORPUS_ROOT / "Race07Complete" / "GameData" / "Teams" / "F3000"
         if not source.is_dir():

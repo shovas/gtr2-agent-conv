@@ -1117,8 +1117,9 @@ def _build_gen_token_map(configs: dict[Path, bytes]) -> dict[str, str]:
 def _veh_token_map(veh_rel: Path, veh_data: bytes,
                    configs: dict[Path, bytes],
                    upgrade_cache: dict[Path, dict],
-                   default_map: dict[str, str]) -> dict[str, str]:
-    """Resolve upgrade-selected GEN tokens for one `.veh` descriptor."""
+                   default_map: dict[str, str],
+                   gen_text: str | None = None) -> dict[str, str]:
+    """Resolve upgrade-selected + GenString GEN tokens for one `.veh`."""
     src_vals: dict[str, str] = {}
     for line in veh_data.decode("latin-1", errors="replace").splitlines():
         body = line.split("//", 1)[0]
@@ -1126,6 +1127,23 @@ def _veh_token_map(veh_rel: Path, veh_data: bytes,
         if m:
             src_vals[m.group(1).lower()] = m.group(2).strip().strip('"')
     resolved = dict(default_map)
+    gen_string = src_vals.get("genstring", "")
+    if gen_string and gen_text is not None:
+        # Numeric tokens like <123>/<456> select GenString characters by
+        # 1-based positions (corpus-observed: CRUWHT -> CRU / WHT).
+        for token in _active_gen_tokens(gen_text):
+            if not token.isdigit():
+                continue
+            chars = []
+            for digit in token:
+                idx = int(digit) - 1
+                if 0 <= idx < len(gen_string):
+                    chars.append(gen_string[idx])
+                else:
+                    chars = []
+                    break
+            if chars:
+                resolved[token] = "".join(chars)
     upg_ref = src_vals.get("upgrades", "")
     if not upg_ref:
         return resolved
@@ -1395,9 +1413,10 @@ def convert_car(source: str | Path, target: str | Path,
         gen_rel = _find_source_config_ref(configs, graphics_ref, rel)
         if gen_rel is None or gen_rel.suffix.lower() != ".gen":
             continue
-        resolved = _veh_token_map(
-            rel, data, configs, upgrade_cache, default_gen_token_map)
         gen_text = configs[gen_rel].decode("latin-1", errors="replace")
+        resolved = _veh_token_map(
+            rel, data, configs, upgrade_cache, default_gen_token_map,
+            gen_text=gen_text)
         active = _active_gen_tokens(gen_text)
         differs = any(
             token in active and resolved.get(token) != default_gen_token_map.get(token)

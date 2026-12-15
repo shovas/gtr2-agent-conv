@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-15 12:45:00 -0500
+- Implemented per-.veh GenString numeric token resolution for `.gen` MeshFile
+  (`<123>/<456>`), making Copa `Marcas` 17 cars/781 meshes/1,003 members clean
+  with 0 unresolved refs; fixed recursive nested physics discovery in
+  `vehicle_physics_checks.py`; added tests. Real vehicle_batch/source-compare
+  reports archived for Copa `CamaroSS_SC`/`Marcas`, SCE `F_Classic`, RF1
+  `rTrainer`; all clean. Quick 271/0/3 (30.2 s); §13 N3/N4/N5 updated.
 ## 2026-12-15 12:20:00 -0500
 - Added `scgt_vehicle.py` parser/CDB pairing for SCGT `.VEH/.VHS` configs;
   probe: 57 configs/0 structural problems, 56 cars each pair with 6 CDB VRLs

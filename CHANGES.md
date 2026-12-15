@@ -2,6 +2,22 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 12:45:00 -0500 - Resolve GenString visual tokens, audit real batches cleanly
+
+- Added per-`.veh` `GenString` numeric token resolution (`<123>`, `<456>`, …;
+  corpus-observed `CRUWHT` -> `CRU`/`WHT`) to `_veh_token_map`, completing the
+  per-vehicle `.cas` variant path for Copa `Marcas`: 17 cars/781 meshes/1,003
+  members/6 archives now strict-validate + audit-clean with 0 unresolved refs
+  (previously 820 `<123>/<456>` unresolved refs).
+- Fixed `vehicle_physics_checks.py` to find nested `.eng/.grb/.hdc/.tyr`
+  recursively for multi-team trees; added quick regression test.
+- Ran real `vehicle_batch.py --source-compare` runs and archived reports:
+  Copa `CamaroSS_SC` 1/129/231 25.4 s; Copa `Marcas` 17/781/1,003 82.1 s;
+  SCE `F_Classic` 14/86/300 14.0 s; RF1 `rTrainer` 24/51/167 2.2 s — all
+  conversion+strict validation+semantic audit clean with source physics
+  torque/gear/mass preserved. Added GenString token and nested-physics tests;
+  quick tier 271/0/3 (30.2 s). Updated §13 N3/N4/N5, docs/capabilities/changelog.
+
 ## 2026-12-15 12:20:00 -0500 - Probe SCGT VEHICLE.MAS and add config/CDB pairing parser
 
 - Added `scgt_vehicle.py`: INI-like `.VEH/.VHS` parser (sections, repeated keys,

@@ -1750,7 +1750,12 @@ families and mods.
 roots, converts with `convert_car` (overlay/content-root options), validates and
 audits each package, supports `--family/--limit/--only/--dry-run/--no-resume/--jobs`
 and compact JSON manifest/report; synthetic discovery/resume/dry-run/CLI tests added.
-Remaining: bounded corpus reruns, archive reports, and broader family root verification.
+Real bounded runs saved to archive: Copa `CamaroSS_SC` 1 car/129 meshes/231 members
+25.4 s, `Marcas` 17 cars/781 meshes/1,003 members/0 unresolved 82.1 s, SCE `F_Classic`
+14 cars/86 meshes/300 members 14.0 s, RF1 `rTrainer` 24 cars/51 meshes/167 members
+2.2 s — all strict-valid + audit-clean + source-compare preserved. Remaining: broad
+full-family reruns, output retention/parallel cap tests, family-path corrections for
+legacy F1/NASCAR roots.
 
 **Steps**:
 1. Add/refresh a resumable `vehicle_batch`/manifest driver (or extend existing
@@ -1784,8 +1789,11 @@ physics across multi-car trees.
 required keys/refs, `.cas` MAS/MeshFile refs, local archive members, material/GMT
 sampling, physics/config parse + validators, optional source torque/gear/mass
 comparison, and supports single-package or package-root trees with JSON/CLI output.
-Synthetic clean/missing-mesh/stale-MAS/source-compare tests added. Remaining: run
-on corpus packages, integrate into install driver, tighten warning taxonomy.
+Synthetic clean/missing-mesh/stale-MAS/source-compare tests added; recursive nested
+physics discovery fixed in `vehicle_physics_checks.py` (root/team subdirs). Real
+bounded audits on the four archive batch reports clean (source torque/gear/mass
+preserved; 0 unresolved meshes). Remaining: integrate into install driver, tighten
+warning taxonomy (`.hdc` GTR2-key warnings vs binary), broader corpus audits.
 
 **Steps**:
 1. Add `vehicle_package_report.py` (or shared audit module) that, per car output
@@ -1807,7 +1815,7 @@ on corpus packages, integrate into install driver, tighten warning taxonomy.
 catches synthetic broken `.cas`/`.hdc`/archive fixtures, and preserves source-vs-
 converted physics values in machine-readable form. **Budget**: 1 session.
 
-#### N5 — Per-vehicle `.cas` / upgrade / GenString visual fidelity (P1) — PARTIAL: upgrade-selected GEN tokens per `.veh` implemented; GenString/numeric tokens pending
+#### N5 — Per-vehicle `.cas` / upgrade / GenString visual fidelity (P1) — PARTIAL: upgrade-selected + GenString numeric tokens implemented; upgrade HDV/other tokens pending
 
 **Why**: Shared `.gen→.cas` currently resolves upgrade `GEN=<TOKEN>` tokens to the
 first definition in the tree; e.g. RF1 rTrainer `rtAdvanced` and `rtSchool` share
@@ -1821,8 +1829,11 @@ level's `GEN=<TOKEN>=mesh` values per `.veh` `AIUpgradeClass`/`Upgrades`, dedupl
 identical variant signatures, writes per-vehicle `.cas` targets and rewrites the
 car `Graphics=` reference. RF1 `rTrainer` now emits 6 `rtAdvanced` variant `.cas`
 files (LCD/slick) while `rSchool` cars share the default gauge/standard `.cas`;
-synthetic upgrade-class test added. Remaining: GenString/numeric filename tokens,
-upgrade physics HDV lines (still intentionally unmapped), SCE/Copa/GSC variant audits.
+synthetic upgrade-class test added. GenString numeric tokens (`<123>`, `<456>`, …)
+now resolve from each `.veh` `GenString` (e.g. `CRUWHT` -> `CRU`/`WHT`); Copa `Marcas`
+17 cars now validate audit-clean with 0 unresolved refs (was 820 `<123>/<456>` refs).
+Remaining: upgrade physics HDV lines (still intentionally unmapped), style/name
+tokens beyond GenString/digit/upgrade forms, broader variant audits.
 
 **Steps**:
 1. Map each `.veh`'s upgrade class/levels (from `Upgrades`/AIList/UpgradeType/
