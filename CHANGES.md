@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 12:05:00 -0500 - Add audio/UI inventory scan and update §13 N7 evidence
+
+- Added `audio_ui_inventory.py` with JCA-aware `.aud/.sfx` map validation and
+  source tree counts for audio configs/media, UI assets, UIData/Sounds files and
+  sound archives; CLI/JSON and quick test (`tests/test_audio_ui_inventory.py`).
+- Generated archive inventory report
+  `../gtr2-project-archive/conversion-reports/vehicles/audio_ui_inventory_20261215.json`
+  across available family roots; documented external/shared sound-bank split and
+  remaining UI/gauge/sound-archive wiring in §13 N7/CAPABILITIES.
+- Registered module/test in run_tests; §13 N7 marked partial; changelog updated.
+
 ## 2026-12-15 11:50:00 -0500 - Refresh status dashboard claims and add stale-claim guards
 
 - Updated `conversion_status.py`: Race07 full-sweep 107 distinct/150 unresolved

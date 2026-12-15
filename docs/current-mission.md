@@ -1866,12 +1866,26 @@ physics plausibility is necessary, not sufficient.
 mappings/rescales tested; remaining mappings explicitly classified and visible in
 converter reports. **Budget**: 1–2 sessions.
 
-#### N7 — Audio/UI packaging inventory + low-risk conversion (P1)
+#### N7 — Audio/UI packaging inventory + low-risk conversion (P1) — PARTIAL: read-only inventory tool/report added; family gap table drafted; conversion wiring mostly remains
 
 **Why**: RF1 `.sfx→.aud` is wired, but Race07/GTL/Volvo/BMW/RaceRoom/GSC-family
 audio/UI packaging is incomplete. Known partial reference gaps are documented in
 `CAPABILITIES.md` (Race07Complete 7,147/7,264 WAV refs; Volvo 453/483; Race07Vanilla
 4,783/4,830; plus sound banks/UI assets not packaged).
+
+**Progress 2026-12-15 (partial)**: added `audio_ui_inventory.py` (JCA-aware
+`.aud/.sfx` path-map validation, loose media/UI/UIData/Sounds counts, JSON/CLI)
+and quick test; generated archive report
+`../gtr2-project-archive/conversion-reports/vehicles/audio_ui_inventory_20261215.json`.
+Observed source roots: Race07 137 audio configs/12,131 path refs, RF1 19 configs/
+1,900 refs (WAVs external/archived), GTL 31 configs/1,374 refs + 95 UI assets,
+GTR1 19/796, Volvo 9/686, RaceRoom1/2 4/276 + 7/527, SCE/GSC/Copa/AMS 1–6
+configs; source `.wav` files are mostly outside the Vehicles/Teams roots or in
+sound archives, so path refs classify as external and require separate sound-bank
+inventory. AMS/Race07/GTL/etc `.sfx→.aud` conversion exists only for RF1-wired
+path; low-risk path/roadnoise rewrites are already run by `_adapt_config` for
+`.aud`; remaining UI/gauges/archive wiring open. Fix family path discovery for
+F1/NASCAR legacy roots and add per-family emitted-vs-source comparison next.
 
 **Steps**:
 1. Per family inventory source `.sfx/.aud`, WAVs/sound banks/archives, `Sounds/`,

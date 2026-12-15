@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-15 12:05:00 -0500
+- Added `audio_ui_inventory.py` (source audio/UI scan + `.aud` validation) and
+  archive inventory report; §13 N7 partial. Quick test added.
 ## 2026-12-15 11:50:00 -0500
 - Refreshed `conversion_status.py` stale dashboard claims
   (Race07/F1/NASCAR/GSC/RF1/vehicle packaging + AMS blocker) and added test
