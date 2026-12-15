@@ -57,10 +57,19 @@ See `docs/status-handoff.md` (2026-12-07).*
   meshes; shared textures resolve via the source TRK's SearchPaths. Verified on
   Marrakech (1339 meshes, 65 RaceGMT, 0 failures), Macau_2008, Monza and
   Brands_Hatch_2008. Structural only — not in-game accepted.
-- **Race07 car-tree conversion:** `race07_vehicle_to_gtr2.py` expands `.car`
+- **Vehicle-tree conversion:** `race07_vehicle_to_gtr2.py` expands `.car`
   includes, adds only absent GTR2 keys (preserving Race07 values), packs
   meshes/textures into `.gtr`, transfers engine values and wires the archive
-  into `.cas`. Verified on Amazon, Charger, F3000 and WTCC_2006; structural only.
+  into `.cas`; verified on Amazon, Charger, F3000 and WTCC_2006; structural only.
+  **2026-12-15 `.veh` packaging**: `.veh→.car`, `.hdv→.hdc`, `.ini`
+  (engine/gears/damage/head) → `.eng/.grb/.dmg/.hed`, `.pm→.sp`, `.tbc→.tyr`,
+  `.gen→.cas`, `.sfx→.aud` with shared/local MAS conversion and file-ref
+  rewrites; multi-archive validator requires `.car/.cas/.hdc/.eng` and rejects
+  stale `.mas/.gtl` CAS refs. RF1 `rTrainer` (24 cars/51 meshes/3 archives) and
+  GSC `VectraGT_SC` (117 meshes/4 archives, physics 302.4 hp/1,540 kg) validate
+  cleanly; incomplete AMS/SCE source trees reject correctly (AMS 1,268/1,310 and
+  SCE 502/503 `.veh` refs lack `.hdv`). Upgrade visual tokens resolve to
+  first-defined defaults (reported); `.cam`/Upgrades not translated.
 - **Whole-game driver:** `race07_whole_game.py` converts all 100 Race07
   locations/teams incrementally with a manifest and a shared content-addressed
   asset index (`corpus_assets.py`). A complete single-version pass converted
@@ -92,7 +101,8 @@ See `docs/status-handoff.md` (2026-12-07).*
   `.eng`/`.grb` torque curves and gear tables transfer into GTR2 templates
   (JCA sources decrypted); 7,489 ANI bindings decode and 1,652/1,652 stock
   asset references resolve; conversion preserves the GTL Anderstorp reference
-  set.
+  set. `.veh`-based GSC/AMS/SCE/RF1 packaging added 2026-12-15 (see vehicle-tree
+  conversion above).
 - **Runtime:** `GTR2Dedicated.exe` runs a full session under Wine and consumed
   converted TRK/AIW (`Track Length=656.6953` vs stock `3685.7964`).
   Standalone `GTR2Config.exe` (Wine 11.21, Xvfb, no-hardware scratch) save/OK

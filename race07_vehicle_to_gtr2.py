@@ -666,6 +666,416 @@ def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
             {"brand": brand, "ref": name, "source": str(found.path)})
 
 
+def _clean_ref_value(raw) -> str:
+    """Strip GDB inline comments and optional quotes from a file reference."""
+    text = raw.decode("latin-1") if isinstance(raw, (bytes, bytearray)) else str(raw)
+    text = text.split("//", 1)[0].strip()
+    if len(text) >= 2 and text[0] == text[-1] == '"':
+        text = text[1:-1].strip()
+    return text
+
+
+def _split_gdb_parts(rest: str) -> tuple[str, str]:
+    """Split the part after ``=`` into (value, spacing+comment)."""
+    if "//" in rest:
+        code, comment = rest.split("//", 1)
+        spacing = code[len(code.rstrip()):]
+        return code.strip(), spacing + "//" + comment
+    return rest.strip(), ""
+
+
+def _ci_resolve(base: Path, rel: str) -> Path | None:
+    """Resolve a Windows-style relative path case-insensitively below base."""
+    parts = [p for p in rel.replace("\\", "/").split("/") if p not in ("", ".")]
+    cur = base
+    for part in parts:
+        if part == "..":
+            cur = cur.parent
+            continue
+        if not cur.is_dir():
+            return None
+        want = part.lower()
+        try:
+            nxt = next((c for c in cur.iterdir()
+                        if c.name.lower() == want), None)
+        except OSError:
+            return None
+        if nxt is None:
+            return None
+        cur = nxt
+    return cur if cur.is_file() else None
+
+
+_CONFIG_EXT_ROLES = (".dmg", ".eng", ".grb", ".hed", ".tyr", ".aud",
+                     ".hdc", ".car", ".cas", ".sp")
+
+
+def _classify_config(rel: Path, data: bytes) -> str:
+    """Return the GTR2 target suffix for one source config file."""
+    suffix = rel.suffix.lower()
+    direct = {".veh": ".car", ".hdv": ".hdc", ".gen": ".cas",
+              ".sfx": ".aud", ".pm": ".sp", ".tbc": ".tyr"}
+    if suffix in direct:
+        return direct[suffix]
+    if suffix == ".ini":
+        text = data.decode("latin-1", errors="replace").lower()
+        if "rpmtorque" in text:
+            return ".eng"
+        if "[gear_ratios]" in text and "[final_drive]" in text:
+            return ".grb"
+        if "[physical]" in text or "[vertex]" in text:
+            return ".dmg"
+        if "headmass" in text:
+            return ".hed"
+        if "eyepoint" in text and "cameratarget" in text:
+            return ".cockpit"
+        return ".ini"
+    return suffix
+
+
+def _target_rel_for_role(rel: Path, role: str) -> Path:
+    if role in _CONFIG_EXT_ROLES:
+        return rel.with_suffix(role)
+    return rel
+
+
+def _find_source_config_ref(configs: dict[Path, bytes], raw: str,
+                            from_rel: Path | None = None) -> Path | None:
+    """Find the source config file a GDB value refers to (case-insensitive)."""
+    ref = _clean_ref_value(raw).replace("\\", "/").lstrip("./")
+    if not ref:
+        return None
+    by_rel = {r.as_posix().lower(): r for r in configs}
+    candidates: list[str] = []
+    if from_rel is not None:
+        cur = from_rel.parent
+        while True:
+            candidates.append((cur / ref).as_posix().lower())
+            if cur.parent == cur or cur == Path("."):
+                break
+            cur = cur.parent
+    candidates.append(ref.lower())
+    for cand in candidates:
+        if cand in by_rel:
+            return by_rel[cand]
+    base = ref.rsplit("/", 1)[-1].lower()
+    matches = [r for r in configs if r.name.lower() == base]
+    if not matches:
+        stem = Path(base).stem.lower()
+        ext = (".ini", ".hdv", ".veh", ".gen", ".sfx", ".pm", ".tbc",
+               ".aud", ".dmg", ".hed", ".sp", ".tyr", ".eng", ".grb")
+        matches = [r for r in configs
+                   if r.suffix.lower() in ext and r.stem.lower() == stem]
+    if not matches:
+        return None
+    if len(matches) > 1 and from_rel is not None:
+        parent_parts = set(from_rel.parts[:-1])
+        matches.sort(key=lambda r: (-len(parent_parts & set(r.parts[:-1])),
+                                    r.as_posix().lower()))
+    return matches[0]
+
+
+def _collect_mas_member_names(path: Path) -> set[str]:
+    """Lowercase basenames of members converted from one MAS archive."""
+    names: set[str] = set()
+    try:
+        _mtype, entries = mas_tool.read_archive(path, read_data=False)
+    except Exception:
+        return names
+    for entry in entries:
+        raw = entry.name.replace("\\", "/").rsplit("/", 1)[-1].lower()
+        if raw.endswith((".mts", ".vrl")):
+            raw = Path(raw).stem + ".gmt"
+        names.add(raw)
+    return names
+
+
+def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
+                           source_rel: Path, target_rel: Path,
+                           configs: dict[Path, bytes],
+                           config_roles: dict[Path, str],
+                           target_rel_of: dict[Path, Path],
+                           report: dict) -> bytes:
+    """Point converted `.hdc` file references at converted companions."""
+    import gtl_to_gtr2 as gtl
+    src_vals = gtl.gdb_key_values(source_data)
+    src_clean = {k: _clean_ref_value(v) for k, v in src_vals.items()}
+    ref_roles = {
+        "damagefile": (".dmg", False),
+        "physicalmodelfile": (".sp", False),
+        "tirebrand": (".tyr", True),
+        "normal": (".eng", True),
+        "restrictorplate": (".eng", True),
+        "gearfile": (".grb", False),
+    }
+    text = data.decode("latin-1")
+    out: list[str] = []
+    for line in text.splitlines(keepends=True):
+        body = line.rstrip("\r\n")
+        ending = line[len(body):]
+        match = re.match(r"^(\s*)([A-Za-z_]\w*)(\s*=\s*)(.*)$", body)
+        if not match or match.group(2).lower() not in ref_roles:
+            out.append(line)
+            continue
+        indent, key, eq, rest = match.groups()
+        lk = key.lower()
+        expected_role, stem_only = ref_roles[lk]
+        _old, trailing = _split_gdb_parts(rest)
+        raw = src_clean.get(lk)
+        src_match = None
+        if raw:
+            if raw.lower() in ("none", "null"):
+                raw = ""
+            else:
+                src_match = _find_source_config_ref(configs, raw, source_rel)
+        if raw:
+            if src_match is not None and config_roles.get(src_match) == expected_role:
+                new_target = target_rel_of.get(src_match)
+                if new_target is not None:
+                    newval = (new_target.stem if stem_only
+                              else new_target.name)
+                    out.append(f"{indent}{key}{eq}{newval}{trailing}{ending}")
+                    continue
+            report["unresolved_hdc_refs"].append(
+                {"file": target_rel.name, "key": key, "ref": raw})
+            out.append(line)
+            continue
+        # The source HDV omitted the file reference; recover it only when
+        # exactly one converted companion of the expected kind exists.
+        matches = [r for r in configs
+                   if config_roles.get(r) == expected_role]
+        if len(matches) == 1 and target_rel_of.get(matches[0]) is not None:
+            new_target = target_rel_of[matches[0]]
+            newval = new_target.stem if stem_only else new_target.name
+            report["derived_hdc_keys"].append(
+                {"file": target_rel.name, "key": key, "ref": new_target.name})
+            out.append(f"{indent}{key}{eq}{newval}{trailing}{ending}")
+        else:
+            # Never leave a stock template reference pointing at a file the
+            # converted package does not ship.
+            report["dropped_hdc_keys"].append(
+                {"file": target_rel.name, "key": key})
+    return "".join(out).encode("latin-1")
+
+
+def _convert_veh_to_car(rel: Path, data: bytes,
+                        configs: dict[Path, bytes],
+                        config_roles: dict[Path, str],
+                        target_rel_of: dict[Path, Path],
+                        report: dict) -> bytes:
+    """Convert an rFactor/GSC-family `.veh` descriptor into a GTR2 `.car`.
+
+    References to converted companion files are rewritten to their GTR2
+    filenames; cockpit-info keys are merged when absent; GTR2-only keys that
+    have no source equivalent are emitted with explicit report tracking.
+    """
+    text = data.decode("latin-1")
+    newline = "\r\n" if "\r\n" in text else "\n"
+    src_vals: dict[str, str] = {}
+    for line in text.splitlines():
+        body = line.split("//", 1)[0]
+        m = re.match(r"^\s*([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
+        if m:
+            src_vals[m.group(1).lower()] = m.group(2).strip()
+
+    drop_keys = {"cockpit", "cameras", "spinner", "upgrades", "rims"}
+    ref_keys = {"hdvehicle": ".hdc", "graphics": ".cas",
+                "sounds": ".aud", "headphysics": ".hed"}
+    out_lines: list[str] = []
+    used_keys: set[str] = set()
+    for line in text.splitlines(keepends=True):
+        body = line.rstrip("\r\n")
+        ending = line[len(body):]
+        match = re.match(r"^(\s*)([A-Za-z_][\w]*)(\s*=\s*)(.*)$", body)
+        if not match:
+            out_lines.append(line)
+            continue
+        indent, key, eq, rest = match.groups()
+        lk = key.lower()
+        if lk in drop_keys:
+            report["dropped_keys"][lk] = report["dropped_keys"].get(lk, 0) + 1
+            continue
+        if lk in ref_keys:
+            _old, trailing = _split_gdb_parts(rest)
+            raw_ref = _clean_ref_value(rest)
+            src_match = _find_source_config_ref(configs, raw_ref, rel)
+            target = (target_rel_of.get(src_match)
+                      if src_match is not None else None)
+            if target is not None:
+                value = target.name
+            else:
+                value = Path(raw_ref).with_suffix(ref_keys[lk]).name
+                if lk == "headphysics":
+                    value = "headphysics.hed"
+                    report["fallback_keys"]["HeadPhysics"] = \
+                        report["fallback_keys"].get("HeadPhysics", 0) + 1
+                else:
+                    report["unresolved_veh_refs"].append(
+                        {"file": rel.with_suffix(".car").name,
+                         "key": key, "ref": raw_ref})
+            out_lines.append(
+                f"{indent}{key}{eq}{value}{trailing}{ending}")
+            used_keys.add(lk)
+            continue
+        out_lines.append(line)
+        used_keys.add(lk)
+
+    # Merge cockpit-info keys (Eyepoint, gauge layout, SteeringWheelAxis...)
+    cockpit_ref = src_vals.get("cockpit", "")
+    merged_cockpit = 0
+    if cockpit_ref:
+        cockpit_rel = _find_source_config_ref(configs, cockpit_ref, rel)
+        if cockpit_rel is not None:
+            for raw_line in configs[cockpit_rel].decode(
+                    "latin-1", errors="replace").splitlines():
+                body = raw_line.split("//", 1)[0].strip()
+                m = re.match(r"^([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
+                if not m:
+                    continue
+                key, value = m.group(1), m.group(2).strip()
+                lk = key.lower()
+                if lk in used_keys:
+                    continue
+                src_vals.setdefault(lk, value)
+                out_lines.append(f"{key}={value}{newline}")
+                used_keys.add(lk)
+                merged_cockpit += 1
+        else:
+            report["unresolved_veh_refs"].append(
+                {"file": rel.with_suffix(".car").name,
+                 "key": "Cockpit", "ref": cockpit_ref})
+    if merged_cockpit:
+        report["cockpit_keys_merged"] += merged_cockpit
+
+    def add_key(key: str, value: str, kind: str) -> None:
+        nonlocal out_lines
+        if out_lines and not out_lines[-1].endswith(("\n", "\r")):
+            out_lines.append(newline)
+        out_lines.append(f"{key}={value}{newline}")
+        used_keys.add(key.lower())
+        src_vals.setdefault(key.lower(), value)
+        report[kind][key] = report[kind].get(key, 0) + 1
+
+    driver = src_vals.get("driver")
+    if "driver" not in used_keys and "driver1" in src_vals:
+        add_key("Driver", src_vals["driver1"], "synthesized_keys")
+    if "driver1" not in used_keys:
+        add_key("Driver1", driver if driver is not None else '""',
+                "synthesized_keys" if driver is None else "derived_keys")
+    if "driver2" not in used_keys:
+        add_key("Driver2", '""', "synthesized_keys")
+
+    def _tuple3(raw: str) -> list[float] | None:
+        m = re.search(r"\(([^)]+)\)", raw or "")
+        if not m:
+            return None
+        parts = re.findall(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", m.group(1))
+        if len(parts) != 3:
+            return None
+        try:
+            return [float(p) for p in parts]
+        except ValueError:
+            return None
+
+    if "externaldriverposition" not in used_keys:
+        eye = _tuple3(src_vals.get("eyepoint", ""))
+        if eye:
+            # GTR2 stock corpus median offset from Eyepoint to external
+            # driver anchor: same lateral X, -0.800 Y, -0.094 Z.
+            ext = (eye[0], eye[1] - 0.800, eye[2] - 0.094)
+            add_key("ExternalDriverPosition",
+                    f"({ext[0]:.3f}, {ext[1]:.3f}, {ext[2]:.3f})",
+                    "derived_keys")
+        else:
+            add_key("ExternalDriverPosition", "(0.000, -0.200, 0.000)",
+                    "approximated_keys")
+    if "steeringwheelaxis" not in used_keys:
+        add_key("SteeringWheelAxis", "(0.0, 0.2, 1.0)",
+                "approximated_keys")
+    return "".join(out_lines).encode("latin-1")
+
+
+_GEN_MESHFILE_RE = re.compile(r"(\bMeshFile\s*=\s*)([^\s]+)", re.I)
+
+
+def _build_gen_token_map(configs: dict[Path, bytes]) -> dict[str, str]:
+    """Collect rFactor ``GEN=<TOKEN>=mesh`` defaults from upgrade configs.
+
+    Upgrade files define token replacements per upgrade level. GTR2 has no
+    rFactor upgrade UI, so the first definition in a car tree is chosen as
+    the static `.cas` mesh. The choice is reported via ``gen_token_choices``
+    so visual-variant approximation stays visible.
+    """
+    ordered = sorted(
+        (rel for rel in configs if rel.suffix.lower() == ".ini"),
+        key=lambda r: (0 if "upgrade" in r.name.lower() else 1,
+                       r.as_posix().lower()))
+    defs: dict[str, str] = {}
+    for rel in ordered:
+        text = configs[rel].decode("latin-1", errors="replace")
+        if "GEN=" not in text.upper():
+            continue
+        for line in text.splitlines():
+            m = re.match(r"^\s*GEN\s*=\s*<([^>]+)>\s*=\s*(.*)$", line, re.I)
+            if not m:
+                continue
+            raw = m.group(2).strip()
+            value = raw.split("//", 1)[0].strip().strip('"').strip()
+            if not value or value == "//":
+                continue
+            defs.setdefault(m.group(1).lower(), value)
+    return defs
+
+
+def _resolve_gen_tokens(text: str, token_map: dict[str, str],
+                        report: dict) -> str:
+    """Replace active ``MeshFile=<TOKEN>`` references with upgrade defaults."""
+    out: list[str] = []
+    in_block = False
+    for line in text.splitlines(keepends=True):
+        stripped = line.strip()
+        if in_block:
+            out.append(line)
+            if "*/" in stripped:
+                in_block = False
+            continue
+        if stripped.startswith("//"):
+            out.append(line)
+            continue
+        if stripped.startswith("/*"):
+            out.append(line)
+            if "*/" not in stripped:
+                in_block = True
+            continue
+
+        def replace_ref(match: re.Match) -> str:
+            prefix, ref = match.group(1), match.group(2)
+            if "<" not in ref:
+                return match.group(0)
+
+            def repl_token(tm: re.Match) -> str:
+                token = tm.group(1)
+                target = token_map.get(token.lower())
+                if not target:
+                    return tm.group(0)
+                used[token.lower()] = target
+                counts[token] = counts.get(token, 0) + 1
+                return target
+
+            counts: dict[str, int] = {}
+            used: dict[str, str] = {}
+            new_ref = re.sub(r"<([^>]+)>", repl_token, ref)
+            for token, count in counts.items():
+                report["resolved_gen_tokens"][token] = \
+                    report["resolved_gen_tokens"].get(token, 0) + count
+            report["gen_token_choices"].update(used)
+            return prefix + new_ref
+
+        out.append(_GEN_MESHFILE_RE.sub(
+            replace_ref, line))
+    return "".join(out)
+
+
 def _expand_includes(path: Path, data: bytes,
                      seen: frozenset[Path] = frozenset()) -> bytes:
     """Expand nested `.car`/`.inccar` include chains.
@@ -692,7 +1102,7 @@ def _expand_includes(path: Path, data: bytes,
 
 def convert_car(source: str | Path, target: str | Path,
                 asset_index=None) -> dict:
-    """Convert one Race07 car directory into a GTR2 car directory."""
+    """Convert one ISIMotor car directory into a GTR2 car directory."""
     src = Path(source)
     dst = Path(target)
     if not src.is_dir():
@@ -707,12 +1117,25 @@ def convert_car(source: str | Path, target: str | Path,
               "unresolved_textures": [], "unresolved_cas_refs": [],
               "conflicting_duplicates": [], "stage_name_fixes": 0,
               "texture_param_fixes": 0,
-              "textures": 0, "materials": 0, "animations": 0}
+              "textures": 0, "materials": 0, "animations": 0,
+              "converted_formats": {}, "configs_copied": 0,
+              "veh_converted": 0, "cockpit_keys_merged": 0,
+              "synthesized_keys": {}, "derived_keys": {},
+              "approximated_keys": {}, "fallback_keys": {},
+              "dropped_keys": {}, "unresolved_hdc_refs": [],
+              "derived_hdc_keys": [], "dropped_hdc_keys": [],
+              "unresolved_veh_refs": [], "unresolved_mas_refs": [],
+              "resolved_external_mas": [], "resolved_mas_refs": [],
+              "failed_configs": [], "resolved_gen_tokens": {},
+              "gen_token_choices": {}, "skipped_unreferenced_gen": 0}
     materials: set[str] = set()
 
     archive_entries: dict[str, tuple[str, bytes]] = {}
     configs: dict[Path, bytes] = {}
     source_archives: list[str] = []
+    mas_by_rel: dict[str, Path] = {}
+    mas_by_name: dict[str, list[Path]] = {}
+    mas_member_names: set[str] = set()
     for path in sorted(src.rglob("*")):
         if not path.is_file():
             continue
@@ -730,6 +1153,8 @@ def convert_car(source: str | Path, target: str | Path,
                 archive_target = dst / (path.stem + "_src.gtr")
             archive_target.parent.mkdir(parents=True, exist_ok=True)
             arc_report = track_to_gtr2.convert_mas(path, archive_target)
+            source_rel = path.relative_to(src)
+            target_rel = archive_target.relative_to(dst)
             report.setdefault("source_archives", {})[path.name] = {
                 "converted": arc_report["converted"],
                 "failed": arc_report["failed"],
@@ -737,7 +1162,10 @@ def convert_car(source: str | Path, target: str | Path,
             report["meshes"] += arc_report["converted"]
             report["archive_members"] += arc_report["written"]
             source_archives.append(
-                archive_target.relative_to(dst).as_posix().replace("/", "\\"))
+                target_rel.as_posix().replace("/", "\\"))
+            mas_by_rel[source_rel.as_posix().lower()] = target_rel
+            mas_by_name.setdefault(path.name.lower(), []).append(target_rel)
+            mas_member_names |= _collect_mas_member_names(path)
         elif suffix == ".gmt":
             try:
                 gmt = parse_gmt(path.name, data=data)
@@ -756,6 +1184,13 @@ def convert_car(source: str | Path, target: str | Path,
                 report["animations"] += 1
     report["materials"] = len(materials)
 
+    config_roles: dict[Path, str] = {}
+    target_rel_of: dict[Path, Path] = {}
+    for rel, data in configs.items():
+        role = _classify_config(rel, data)
+        config_roles[rel] = role
+        target_rel_of[rel] = _target_rel_for_role(rel, role)
+
     # Expand .car includes into standalone files.
     car_files = {}
     for rel, data in configs.items():
@@ -766,30 +1201,159 @@ def convert_car(source: str | Path, target: str | Path,
             source_file, data, frozenset({source_file}))
         report["car_stubs"] += 1
 
-    # Copy configs, applying template-free rewrites and adding only keys that
-    # are genuinely absent; Race07 files already carry many "GTR2-only" keys
-    # with real values that must not be overwritten.
-    import gtl_to_gtr2 as gtl
+    # External shared MAS references (e.g. vehicle_commonmaps.mas) are
+    # converted once per target tree and mapped to a local .gtr.
+    used_archive_rel = {p.as_posix().lower() for p in mas_by_rel.values()}
+    used_archive_rel.add(f"{name}.gtr".lower())
+    external_mas_cache: dict[str, Path] = {}
+    ancestors: list[Path] = [src]
+    cur = src
+    while cur.name.lower() != "gamedata" and cur.parent != cur \
+            and len(ancestors) < 7:
+        cur = cur.parent
+        ancestors.append(cur)
+        if cur.name.lower() == "gamedata":
+            break
+
+    def _convert_external_mas(path: Path) -> Path:
+        key = path.resolve().as_posix().lower()
+        if key in external_mas_cache:
+            return external_mas_cache[key]
+        import track_to_gtr2
+        stem = path.stem
+        target_rel = Path(stem + ".gtr")
+        n = 1
+        while target_rel.as_posix().lower() in used_archive_rel:
+            n += 1
+            target_rel = Path(f"{stem}_shared{n if n > 2 else ''}.gtr")
+        archive_target = dst / target_rel
+        archive_target.parent.mkdir(parents=True, exist_ok=True)
+        arc_report = track_to_gtr2.convert_mas(path, archive_target)
+        used_archive_rel.add(target_rel.as_posix().lower())
+        external_mas_cache[key] = target_rel
+        mas_member_names.update(_collect_mas_member_names(path))
+        report["resolved_external_mas"].append(
+            {"source": str(path), "target": target_rel.as_posix(),
+             "converted": arc_report["converted"],
+             "failed": arc_report["failed"],
+             "written": arc_report["written"]})
+        report["meshes"] += arc_report["converted"]
+        report["archive_members"] += arc_report["written"]
+        report.setdefault("source_archives", {})[
+            f"shared:{path.name}"] = {
+                "converted": arc_report["converted"],
+                "failed": arc_report["failed"],
+                "written": arc_report["written"]}
+        return target_rel
+
+    def _find_local_mas(ref: str, from_rel: Path | None) -> Path | None:
+        clean = _clean_ref_value(ref).replace("\\", "/").lstrip("./")
+        if not clean:
+            return None
+        low = clean.lower()
+        if low in mas_by_rel:
+            return mas_by_rel[low]
+        if from_rel is not None:
+            joined = (from_rel.parent / clean).as_posix().lower()
+            if joined in mas_by_rel:
+                return mas_by_rel[joined]
+        base = low.rsplit("/", 1)[-1]
+        matches = mas_by_name.get(base, [])
+        if len(matches) == 1:
+            return matches[0]
+        if len(matches) > 1:
+            for m in matches:
+                if m.as_posix().lower().endswith(low):
+                    return m
+            return matches[0]
+        return None
+
+    def _resolve_mas_ref(ref: str, from_rel: Path | None):
+        local = _find_local_mas(ref, from_rel)
+        if local is not None:
+            return local, None
+        clean = _clean_ref_value(ref).replace("\\", "/")
+        for base_dir in ancestors:
+            found = _ci_resolve(base_dir, clean)
+            if found is not None and found.suffix.lower() in (
+                    ".mas", ".gtr", ".gtl"):
+                if base_dir == src or src in found.parents:
+                    return None, found
+                return _convert_external_mas(found), found
+        return None, None
+
+    # Convert loose configs (except .cas/.gen which need MAS/ref handling).
     templates = _find_gtr2_templates()
     for rel, data in configs.items():
-        if rel.suffix.lower() == ".car" or rel.suffix.lower() == ".cas":
-            continue
         suffix = rel.suffix.lower()
+        if suffix in (".car", ".cas", ".gen"):
+            continue
+        role = config_roles[rel]
+        target_rel = target_rel_of[rel]
+        if suffix == ".veh":
+            converted = _convert_veh_to_car(
+                rel, data, configs, config_roles, target_rel_of, report)
+            try:
+                converted, change = _adapt_config(
+                    target_rel.name, converted, templates.get(".car"))
+            except Exception as exc:
+                change = {"error": str(exc)}
+            report["adapted"][".veh->.car"] = change
+            _write(dst / target_rel, converted)
+            report["veh_converted"] += 1
+            report["car_stubs"] += 1
+            report["converted_formats"][".veh->.car"] = \
+                report["converted_formats"].get(".veh->.car", 0) + 1
+            continue
+        if suffix == ".hdv":
+            from text_convert import convert_hdv_to_hdc
+            tpl = templates.get(".hdc")
+            out = convert_hdv_to_hdc(data, tpl) if tpl is not None else None
+            if out is None:
+                report["failed_configs"].append(
+                    {"file": rel.as_posix(), "target": target_rel.name,
+                     "reason": "hdv->hdc transfer failed"})
+                continue
+            out = _rewrite_hdc_file_refs(
+                out, data, rel, target_rel, configs, config_roles,
+                target_rel_of, report)
+            try:
+                out, change = _adapt_config(
+                    target_rel.name, out, tpl)
+            except Exception as exc:
+                change = {"error": str(exc)}
+            report["adapted"][".hdv->.hdc"] = change
+            _write(dst / target_rel, out)
+            report["converted_formats"][".hdv->.hdc"] = \
+                report["converted_formats"].get(".hdv->.hdc", 0) + 1
+            continue
         if suffix == ".sfx":
-            # GTR2 uses .aud sound configs; map RF1-style .sfx keys onto them
-            # (shared sound keys kept, RF1-only tuning parameters dropped).
             import text_convert
             out, change = text_convert.convert_sfx_to_aud(data)
             report["adapted"][".sfx->.aud"] = {
                 "kept": change["kept"], "dropped": change["dropped"]}
-            _write(dst / rel.with_suffix(".aud"), out)
+            _write(dst / target_rel, out)
+            report["converted_formats"][".sfx->.aud"] = \
+                report["converted_formats"].get(".sfx->.aud", 0) + 1
             continue
         try:
-            out, change = _adapt_config(rel.name, data, templates.get(suffix))
+            out, change = _adapt_config(
+                target_rel.name, data, templates.get(target_rel.suffix.lower()))
         except Exception as exc:
             out, change = data, {"error": str(exc)}
-        report["adapted"][suffix] = change
-        _write(dst / rel, out)
+        report["adapted"][target_rel.suffix.lower()] = change
+        if role in (".eng", ".grb") and suffix != target_rel.suffix.lower() \
+                and not change.get("phys_values_transferred", True):
+            report["failed_configs"].append(
+                {"file": rel.as_posix(), "target": target_rel.name,
+                 "reason": f"{suffix}->{role} transfer failed"})
+        _write(dst / target_rel, out)
+        if suffix != target_rel.suffix.lower():
+            key = f"{suffix}->{target_rel.suffix.lower()}"
+            report["converted_formats"][key] = \
+                report["converted_formats"].get(key, 0) + 1
+        else:
+            report["configs_copied"] += 1
 
     for rel, data in car_files.items():
         try:
@@ -799,36 +1363,134 @@ def convert_car(source: str | Path, target: str | Path,
         report["adapted"][".car"] = change
         _write(dst / rel, data)
 
-    # Reference the archive from every .cas, resolving shared meshes if needed.
+    def _ensure_searchpaths(text: str) -> str:
+        line_ending = "\r\n" if "\r\n" in text else "\n"
+        lines = text.splitlines(keepends=True)
+        existing = set()
+        last_sp = -1
+        for i, line in enumerate(lines):
+            m = re.match(r"^\s*SearchPath\s*=\s*(.*?)\s*$", line,
+                         re.I)
+            if m:
+                existing.add(m.group(1).strip().lower())
+                last_sp = i
+        additions = []
+        for token in ("<TEAMDIR>..\\", "<TEAMDIR>", "<VEHDIR>"):
+            if token.lower() not in existing:
+                additions.append(f" SearchPath={token}{line_ending}")
+        if not additions:
+            return text
+        at = last_sp + 1 if last_sp >= 0 else 0
+        lines[at:at] = additions
+        return "".join(lines)
+
+    def _insert_masfile(text: str, value: str) -> str:
+        if re.search(r"(?im)^\s*MASFile\s*=\s*" +
+                     re.escape(value) + r"\s*$", text):
+            return text
+        line_ending = "\r\n" if "\r\n" in text else "\n"
+        lines = text.splitlines(keepends=True)
+        idx = 0
+        for i, line in enumerate(lines):
+            if re.match(r"^\s*SearchPath=", line, re.I):
+                idx = i + 1
+        lines.insert(idx, f" MASFile={value}{line_ending}")
+        return "".join(lines)
+
+    def _rewrite_masfile_refs(text: str, from_rel: Path) -> str:
+        out: list[str] = []
+        for line in text.splitlines(keepends=True):
+            body = line.rstrip("\r\n")
+            ending = line[len(body):]
+            match = re.match(r"^(\s*)(MASFile)(\s*=\s*)(.*)$", body, re.I)
+            if not match:
+                out.append(line)
+                continue
+            indent, key, eq, rest = match.groups()
+            value, trailing = _split_gdb_parts(rest)
+            value = value.strip().strip('"')
+            if not value:
+                out.append(line)
+                continue
+            suffix = Path(value.replace("\\", "/")).suffix.lower()
+            if suffix in (".mas", ".gtl"):
+                target_rel, resolved_path = _resolve_mas_ref(value, from_rel)
+                if target_rel is not None:
+                    newval = target_rel.as_posix().replace("/", "\\")
+                    report["resolved_mas_refs"].append(
+                        {"file": from_rel.as_posix(), "ref": value,
+                         "target": newval})
+                    out.append(
+                        f"{indent}{key}{eq}{newval}{trailing}{ending}")
+                    continue
+                if suffix == ".gtl":
+                    newval = re.sub(r"\.gtl$", ".gtr", value, flags=re.I)
+                    report["resolved_mas_refs"].append(
+                        {"file": from_rel.as_posix(), "ref": value,
+                         "target": newval, "source": "extension-only"})
+                    out.append(
+                        f"{indent}{key}{eq}{newval}{trailing}{ending}")
+                    continue
+                report["unresolved_mas_refs"].append(
+                    {"file": from_rel.as_posix(), "ref": value})
+                out.append(line)
+                continue
+            out.append(line)
+        return "".join(out)
+
+    # Convert source .cas stubs and rFactor .gen files into GTR2 .cas files.
+    # `.gen` files referenced only as rFactor showroom `Spinner=` are skipped:
+    # GTR2 has no Spinner key and the converted spinner .cas would be unused.
     archive = dst / f"{name}.gtr"
     corpus_index = None
     search_indexes: list[dict[str, Path]] = []
-    for rel, data in configs.items():
-        if rel.suffix.lower() != ".cas":
-            continue
-        text = data.decode("latin-1")
-        search_index = _index_search_dirs(_cas_search_dirs(src, text))
-        if f"MASFile={name}.gtr" not in text:
-            lines = text.splitlines(keepends=True)
-            idx = 0
-            for i, line in enumerate(lines):
-                if re.match(r"^\s*SearchPath=", line, re.I):
-                    idx = i + 1
-            lines.insert(idx, f" MASFile={name}.gtr\r\n")
-            data = "".join(lines).encode("latin-1")
-            text = data.decode("latin-1")
-        # Reference the archives converted from the car's own MAS files.
-        for extra in source_archives:
-            if f"MASFile={extra}" in text:
+    has_veh = any(rel.suffix.lower() == ".veh" for rel in configs)
+    referenced_gens: set[Path] = set()
+    if has_veh:
+        for rel, data in configs.items():
+            if rel.suffix.lower() != ".veh":
                 continue
-            lines = text.splitlines(keepends=True)
-            idx = 0
-            for i, line in enumerate(lines):
-                if re.match(r"^\s*SearchPath=", line, re.I):
-                    idx = i + 1
-            lines.insert(idx, f" MASFile={extra}\r\n")
-            text = "".join(lines)
-        data = text.encode("latin-1")
+            text = data.decode("latin-1", errors="replace")
+            for line in text.splitlines():
+                body = line.split("//", 1)[0]
+                m = re.match(r"^\s*([A-Za-z_]\w*)\s*=\s*(.*)$", body)
+                if not m or m.group(1).lower() == "spinner":
+                    continue
+                value = _clean_ref_value(m.group(2))
+                if value.lower().endswith(".gen"):
+                    gen_rel = _find_source_config_ref(configs, value, rel)
+                    if gen_rel is not None:
+                        referenced_gens.add(gen_rel)
+    gen_token_map = _build_gen_token_map(configs)
+    cas_sources: list[tuple[Path, Path, bytes, bool]] = []
+    for rel, data in configs.items():
+        suffix = rel.suffix.lower()
+        if suffix == ".cas":
+            cas_sources.append((rel, rel, data, False))
+        elif suffix == ".gen":
+            if has_veh and referenced_gens and rel not in referenced_gens:
+                report["skipped_unreferenced_gen"] += 1
+                continue
+            cas_sources.append((rel, target_rel_of[rel], data, True))
+    for src_rel, target_rel, data, from_gen in cas_sources:
+        text = data.decode("latin-1")
+        if from_gen:
+            text = _resolve_gen_tokens(text, gen_token_map, report)
+        text = _rewrite_masfile_refs(text, src_rel)
+        text = _ensure_searchpaths(text)
+        search_index = _index_search_dirs(_cas_search_dirs(src, text))
+        if from_gen:
+            report["converted_formats"][".gen->.cas"] = \
+                report["converted_formats"].get(".gen->.cas", 0) + 1
+        if f"MASFile={name}.gtr" not in text:
+            text = _insert_masfile(text, f"{name}.gtr")
+        else:
+            # Keep old single-archive insertion semantics for source .cas.
+            pass
+        if not from_gen:
+            for extra in source_archives:
+                if f"MASFile={extra}" not in text:
+                    text = _insert_masfile(text, extra)
         # GTR2 showroom generation aborts on a literal Null shadow texture;
         # stock cars reference the shared AmbientShadA.dds instead.
         text = re.sub(r"(ShadowObject=\([^)]*?),\s*Null\s*,",
@@ -840,10 +1502,10 @@ def convert_car(source: str | Path, target: str | Path,
         # tokens from MeshFile lines to keep them in every mode.
         text = re.sub(r"(?im)^(\s*)<(?:NOTSPIN|SPIN)>\s+(MeshFile=)",
                       r"\1\2", text)
-        data = text.encode("latin-1")
         search_indexes.append(search_index)
         for ref in _active_mesh_refs(text):
-            if ref.lower() in archive_entries:
+            low_ref = ref.lower()
+            if low_ref in archive_entries or low_ref in mas_member_names:
                 continue
             if "<" in ref:
                 # Style selector: the engine substitutes <n> from the setup.
@@ -852,7 +1514,8 @@ def convert_car(source: str | Path, target: str | Path,
                 # `Zonda_ R_GT` ship no meshes of their own).
                 stem = ref.split("<", 1)[0].lower()
                 pattern = re.compile(r"^" + re.escape(stem) + r"\d+\.gmt$")
-                if any(pattern.match(name) for name in archive_entries):
+                if any(pattern.match(name) for name in archive_entries) \
+                        or any(pattern.match(name) for name in mas_member_names):
                     continue
                 if corpus_index is None:
                     if asset_index is not None:
@@ -906,15 +1569,31 @@ def convert_car(source: str | Path, target: str | Path,
                     {"ref": ref, "source": str(resolved.path)})
             else:
                 report["unresolved_cas_refs"].append(ref)
-        _write(dst / rel, data)
+        _write(dst / target_rel, text.encode("latin-1"))
 
     _resolve_material_textures(src, archive_entries, search_indexes, report)
 
-    # Rewrite the archive after corpus fallbacks were added.
+    # Rewrite the archive after corpus fallbacks were added. If the car's
+    # meshes live entirely in converted source MAS archives, do not write an
+    # empty main archive or leave a dangling reference to it.
     entries = [mas_tool.Entry(name=n, offset=0, size=len(d), zsize=0, data=d)
                for n, d in archive_entries.values()]
-    mas_tool.write_archive(archive, entries, mas_type=0)
-    report["archive_members"] += len(entries)
+    other_archives = [p for p in dst.rglob("*.gtr") if p.is_file()]
+    write_main = bool(entries) or not other_archives
+    if write_main:
+        mas_tool.write_archive(archive, entries, mas_type=0)
+        report["archive_members"] += len(entries)
+        report["main_archive"] = archive.name
+    else:
+        main_ref = re.compile(
+            r"(?im)^[ \t]*MASFile\s*=\s*" + re.escape(archive.name) +
+            r"[ \t]*(?://[^\r\n]*)?\r?\n?")
+        for cas_path in dst.rglob("*.cas"):
+            old = cas_path.read_text(encoding="latin-1", errors="replace")
+            new = main_ref.sub("", old)
+            if new != old:
+                cas_path.write_text(new, encoding="latin-1")
+        report["main_archive"] = None
     _emit_loose_wheel_copies(dst, archive_entries, report)
     _resolve_shared_tires(src, dst, configs, report)
     _resolve_shared_gear_files(src, dst, configs, report)
@@ -1263,64 +1942,175 @@ def _find_gtr2_templates() -> dict[str, bytes]:
     return found
 
 
+_GTR2_SHARED_CAR_FILES = frozenset({
+    "headphysics.hed", "default.aud", "stex.gtr", "talent.gtr",
+})
+
+
 def validate_output(target: str | Path) -> dict:
-    """Structural validation of a converted GTR2 car tree."""
+    """Structural validation of a converted GTR2 car tree.
+
+    Multi-archive car packages are valid (e.g. one ``.gtr`` per converted
+    source MAS plus a loose-file archive); every archive is validated. A car
+    tree with no ``.car`` files is rejected: generated meshes/archives alone
+    are not an installable car. ``.cas`` MASFile references must be GTR2
+    ``.gtr`` archives. Missing referenced car files are reported as warnings
+    because GTR2 cars may legally reference stock shared files outside the
+    converted tree.
+    """
     import struct
     import gtl_to_gtr2 as gtl
     dst = Path(target)
-    result = {"ok": True, "errors": [], "gmt_count": 0, "members": 0}
-    archives = list(dst.glob("*.gtr"))
-    if len(archives) != 1:
+    result = {"ok": True, "errors": [], "warnings": [], "gmt_count": 0,
+              "members": 0, "archives": []}
+    # Archives may sit in subdirectories for flattened or per-team trees.
+    archives = sorted(p for p in dst.rglob("*.gtr") if p.is_file())
+    if not archives:
         result["ok"] = False
-        result["errors"].append(f"expected one .gtr archive, found {len(archives)}")
+        result["errors"].append("expected at least one .gtr archive, found 0")
         return result
-    archive = archives[0]
-    result["archive"] = archive.name
-    mtype, entries = mas_tool.read_archive(archive)
-    if mtype != 0:
-        result["ok"] = False
-        result["errors"].append(f"archive type {mtype} != 0")
-    result["members"] = len(entries)
+    result["archives"] = [p.relative_to(dst).as_posix() for p in archives]
+    if len(archives) == 1:
+        result["archive"] = archives[0].name
     isi = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba7bf90")
-    for e in entries:
-        if e.data and e.data[:4] == _JCA_MAGIC:
+    for archive in archives:
+        try:
+            mtype, entries = mas_tool.read_archive(archive)
+        except Exception as exc:
             result["ok"] = False
-            result["errors"].append(f"encrypted member {e.name}")
-        if not e.name.lower().endswith(".gmt") or not e.data:
+            result["errors"].append(
+                f"{archive.relative_to(dst)}: unreadable archive ({exc})")
             continue
-        result["gmt_count"] += 1
-        if len(e.data) < 0x174 or e.data[8:24] != isi:
+        if mtype != 0:
             result["ok"] = False
-            result["errors"].append(f"bad GMT magic {e.name}")
-            continue
-        count, first = struct.unpack_from("<II", e.data, 0x16C)
-        if not (0 < count <= 256 and first >= 0x174 and first + count * 108 <= len(e.data)):
-            result["ok"] = False
-            result["errors"].append(f"bad GMT mesh table {e.name}")
+            result["errors"].append(
+                f"{archive.relative_to(dst)}: archive type {mtype} != 0")
+        result["members"] += len(entries)
+        for e in entries:
+            if e.data and e.data[:4] == _JCA_MAGIC:
+                result["ok"] = False
+                result["errors"].append(
+                    f"{archive.relative_to(dst)}:{e.name}: encrypted member")
+            if not e.name.lower().endswith(".gmt") or not e.data:
+                continue
+            result["gmt_count"] += 1
+            if len(e.data) < 0x174 or e.data[8:24] != isi:
+                result["ok"] = False
+                result["errors"].append(
+                    f"{archive.relative_to(dst)}:{e.name}: bad GMT magic")
+                continue
+            count, first = struct.unpack_from("<II", e.data, 0x16C)
+            if not (0 < count <= 256 and first >= 0x174
+                    and first + count * 108 <= len(e.data)):
+                result["ok"] = False
+                result["errors"].append(
+                    f"{archive.relative_to(dst)}:{e.name}: bad GMT mesh table")
+    archive_names = {p.relative_to(dst).as_posix().lower() for p in archives}
+    archive_names |= {p.name.lower() for p in archives}
+    all_files = {p.name.lower() for p in dst.rglob("*") if p.is_file()}
+
+    def _ref_name(raw: str) -> str:
+        value = raw.split("//", 1)[0].strip()
+        if len(value) >= 2 and value[0] == value[-1] == '"':
+            value = value[1:-1].strip()
+        return value.replace("\\", "/")
+
+    def _ref_exists(raw: str, car_dir: Path) -> bool:
+        ref = _ref_name(raw)
+        if not ref:
+            return True
+        for base in (car_dir, dst):
+            if (base / ref).is_file():
+                return True
+        return ref.rsplit("/", 1)[-1].lower() in all_files
+
     cars = 0
-    for p in dst.rglob("*"):
+    cas_files = 0
+    car_refs_missing: list[str] = []
+    for p in sorted(dst.rglob("*")):
         if not p.is_file():
             continue
         data = p.read_bytes()
-        if data[:4] == _JCA_MAGIC and p.suffix.lower() != ".gtr":
+        suffix = p.suffix.lower()
+        if data[:4] == _JCA_MAGIC and suffix != ".gtr":
             result["ok"] = False
             result["errors"].append(f"encrypted config {p}")
-        if p.suffix.lower() == ".car":
+        if suffix == ".car":
             cars += 1
-            text = data.decode("latin-1")
+            text = data.decode("latin-1", errors="replace")
             if re.search(r"(?mi)^\s*include\s*=", text):
                 result["ok"] = False
                 result["errors"].append(f"unexpanded include in {p}")
+            values = gtl.gdb_key_values(data)
             missing = [k for k in gtl.GTR2_CAR_ONLY_KEYS
-                       if k not in gtl.gdb_key_values(data)]
+                       if k not in values]
             if missing:
                 result["ok"] = False
                 result["errors"].append(f"{p}: missing car keys {missing}")
-        elif p.suffix.lower() == ".cas":
-            if f"MASFile={archive.name}" not in data.decode("latin-1"):
+            for key in ("hdvehicle", "graphics", "sounds", "headphysics"):
+                raw = values.get(key)
+                if not raw:
+                    continue
+                ref_name = _ref_name(raw)
+                if ref_name.lower() in _GTR2_SHARED_CAR_FILES:
+                    continue
+                if not _ref_exists(raw, p.parent):
+                    car_refs_missing.append(f"{p}: {key}={ref_name}")
+        elif suffix == ".cas":
+            cas_files += 1
+            text = data.decode("latin-1", errors="replace")
+            refs = [m.group(1) for m in re.finditer(
+                r"(?im)^\s*MASFile\s*=\s*([^\r\n]+)", text)]
+            if not refs:
                 result["ok"] = False
                 result["errors"].append(f"{p}: missing MASFile reference")
+            local_refs = set()
+            for raw in refs:
+                value = _ref_name(raw)
+                if not value:
+                    continue
+                low = value.lower()
+                if low.endswith((".gtl", ".mas")):
+                    result["ok"] = False
+                    result["errors"].append(
+                        f"{p}: stale non-GTR2 MASFile reference: {value}")
+                    continue
+                if not low.endswith(".gtr"):
+                    result["ok"] = False
+                    result["errors"].append(
+                        f"{p}: non-.gtr MASFile reference: {value}")
+                    continue
+                base = low.rsplit("/", 1)[-1]
+                local_refs.add(base)
+                if base not in archive_names:
+                    result["warnings"].append(
+                        f"{p}: external MASFile reference: {value}")
+            if len(archives) == 1:
+                only = archives[0].name.lower()
+                if only not in local_refs:
+                    result["ok"] = False
+                    result["errors"].append(
+                        f"{p}: missing MASFile reference to "
+                        f"{archives[0].name}")
+    if cars == 0:
+        result["ok"] = False
+        result["errors"].append("no .car files in converted car tree")
+    if cas_files == 0:
+        result["ok"] = False
+        result["errors"].append("no .cas files in converted car tree")
+    if car_refs_missing:
+        result["ok"] = False
+        result["errors"].extend(car_refs_missing)
+    if not list(dst.rglob("*.hdc")):
+        result["ok"] = False
+        result["errors"].append("no .hdc physics file in converted car tree")
+    if not list(dst.rglob("*.eng")):
+        result["ok"] = False
+        result["errors"].append("no .eng engine file in converted car tree")
+    if not list(dst.rglob("*.tyr")):
+        result["warnings"].append("no .tyr tire file in converted car tree")
     result["cars"] = cars
+    result["cas_files"] = cas_files
     return result
 
 

@@ -37,7 +37,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 ---
 
-## 2. Verified state (2026-12-11)
+## 2. Verified state (updated 2026-12-15)
 
 ### 2.1 Shared conversion infrastructure
 
@@ -55,7 +55,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | CUBE MTS 4.10/4.20 | `mts_format.py` | Vertex buffer (stride 48/64, positions at +0), skinned weights + bone indices, bind-matrix bone table; **full batch family 90,416/90,419 converted, 3 `not_cube_mts` skipped** (includes prefixed `CUBE_MTS` payloads and F1 2001); per-submesh meshes (114/200 sampled outputs >1 mesh), source normals/UVs (200/200 sampled have UVs) and embedded source material names/texture references are emitted (bounded 493/500; full `mts_full_v6` sample 195/200 source-material, 200/200 re-parse, 0 material warnings) |
 | Text config parsing | `simbin_text_tool.py` | `.veh/.svm/.gdb/.car/.aiw/.cam/.hdv/.eng/.tyr/.hdc/.dmg/.rcd/.scn/.plr/...` |
 | Batch mesh conversion | `batch_convert.py` | SCGT/GTR1/GSC/RaceGMT/CUBE MTS families; verified outputs only |
-| Vehicle conversion | `race07_vehicle_to_gtr2.py` (shared facade `vehicle_to_gtr2.py`) | Race07 33/33 cars; RF1 12/12 vehicle dirs; HDC key fix; cross-family check (Race07 33/33, RF1 12/12, BMW M3 Challenge, Volvo The Game — 0 failed meshes) |
+| Vehicle conversion | `race07_vehicle_to_gtr2.py` (shared facade `vehicle_to_gtr2.py`) | Race07 33/33 cars; **2026-12-15 `.veh` packaging added** (`.veh→.car`, `.hdv→.hdc`, `.ini→.eng/.grb/.dmg/.hed`, `.pm→.sp`, `.tbc→.tyr`, `.gen→.cas`, `.sfx→.aud`, shared MAS resolution); multi-archive validator requires `.car/.cas/.hdc/.eng` and GTR2-only MAS refs; RF1 `rTrainer` 24 cars and GSC `VectraGT_SC` clean offline validation; incomplete AMS `ARC_Camaro` source now correctly rejected |
 | RaceRoom conversion | `raceroom_to_gtr2.py` | 60/60 sampled GMTs across both RaceRoom games |
 | Validation | `validate_conversion.py`/`validate_materials.py`/`validate_runtime_safety.py` | Structural + semantic validators |
 | Status dashboard | `conversion_status.py` | Per-family report refreshed 2026-12-14 (stale-claim guards in `tests/test_conversion_status.py`) |
@@ -71,17 +71,33 @@ corpus, and all remaining limitations explicitly justified with evidence.
   `local_dir` fix applied 2026-12-11, not yet re-measured at scale.
 - **rFactor 1**: 16/16 locations, 0 invalid/errors; whole-game driver verified. Vehicle inventory
   complete: 272 `.veh`, 23 `.hdv` (all 12 critical Bip01/suspension/inertia keys in 96–100%),
-  18 `.pm`, 47 `.gen`, 42 `.scn`; 12/12 top-level vehicle dirs convert cleanly (failure taxonomy:
-  single class `physics_warning=missing .eng or .hdc`, a documented fidelity gap — RF1 uses `.hdv`).
+  18 `.pm`, 47 `.gen`, 42 `.scn`. 2026-12-15 `.veh` packaging verified on `rTrainer`:
+  24 `.veh` → 24 validated `.car`, 51 meshes, 167 archive members across 3 `.gtr`
+  archives, 6 `.cas`, 0 failed/unresolved, independent physics clean (115 hp derived,
+  573 kg, 185.7 km/h top gear); 13 upgrade GEN tokens resolved to first-defined visual
+  defaults, 6 unreferenced Spinner `.gen` files skipped. The older 12-directory batch
+  manifest predates `.veh` packaging and needs a rerun with the stricter validator.
 - **GTL**: 11/11 locations; whole-game driver verified; HAT generation operational.
 - **GameStockCar**: 10/10 locations; whole-game driver verified. Track packages
   (2026-12-13): 13/13 layouts COMPLETE - 58 archives, **21,799 GMTs converted**,
   4,111 copied, **0 failed**, 25,910 members written; every package's written count
   matches its archive members on disk (`$HOME/tmp/opencode/gsc_tracks/`).
+  Vehicle `.veh` packaging (2026-12-15): representative `PaceCar/VectraGT_SC` full
+  GTR2 package — 1 `.car`, 117 meshes, 243 members across 4 `.gtr` archives (2 local
+  source + StockV8/vectra_lights/vehicle_commonmaps shared), `.hdc/.eng/.grb/.dmg/.sp/.tyr/.hed/.aud/.cas`,
+  0 failed/unresolved, independent physics clean (302.4 hp, 1,540 kg, 0.34 m tire radius,
+  5 fitted gears).
 - **Automobilista/GSC family**: GSC batch converter verified 20/20 sampled; task #7
   (2026-12-11) raised this to a 500/500 stratified sample (0 failures) via
   `batch_convert.py --limit 500 --jobs 4 --family gsc`; 91,974 old-layout GMTs
   (91,962 GSC-encrypted) inventoried, full-corpus coverage still open.
+  Vehicle-side source completeness (2026-12-15): AMS 1,268/1,310 `.veh` and SCE
+  502/503 reference an `.hdv` absent from the installed corpus (92/27 unique
+  basenames); even AMS `ARC_Camaro` lacks `ARC_Camaro.hdv/.gen/.sfx` and has no
+  local `.tbc/.pm`. `.veh` packaging still converts every present config and
+  resolves 124 meshes/352 members/20 `.car` for `ARC_Camaro`, but strict validation
+  now correctly rejects it (missing HDVehicle/Graphics/Sounds and `.hdc`) instead of
+  reporting a zero-ref success. Copa corpus remains to be rechecked with the new path.
 - **RaceRoom**: `raceroom_to_gtr2.py` converts loose JCA GMTs via `volvo` key to GTR2 layout
   (write as-is) or `RaceGMT\0` variant (via `race_gmt.to_gtr2_gmt`); 14,603 GMTs across
   both games, 60/60 sampled clean; task #7 bounded samples (2026-12-11): 500/500 files
@@ -162,8 +178,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 255 (0 failures, 3 skipped, 29 modules) | 37–160 s (load-dependent; ≤60 s guideline stale) | First for any scoped change |
-| Normal | 462 (0 failures, 5 skipped) | 1,034 s (2026-12-14 run, 52 modules, after MTS material/track-package changes) | Shared/risky code |
+| Quick | 257 (0 failures, 3 skipped, 29 modules) | 125.6 s (2026-12-15 run; load-dependent) | First for any scoped change |
+| Normal | 464 (0 failures, 5 skipped) | 734.1 s (2026-12-15 run, 52 modules, after `.veh` packaging/strict validator) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -798,10 +814,9 @@ is decisively rejected.
 9. ~~**batch_convert residual name collision (2026-12-13)**~~: 3 of 177,599 outputs were
    lost because de-duplication counted per base name. **FIXED 2026-12-13**: unique final
    names by construction + a `lost_to_collisions` invariant, with a regression test.
-10. **Test-count drift**: `docs/current-mission.md` §2.3 now records quick 254 / normal 459
-    (52 modules) / full 1,041; `docs/testing-protocol.md` still says normal 450. Reconcile in
-    the §12.3 documentation commit with targeted tests.
-11. **AGENTS.md soft size**: 12,862 bytes vs 12 KiB soft limit (warn-only; never drop detail
+10. ~~**Test-count drift**~~: reconciled 2026-12-15 to quick 257 / normal 464 (52 modules) /
+    full 1,041 in `docs/current-mission.md` §2.3 and `docs/testing-protocol.md`.
+11. **AGENTS.md soft size**: 14,243 bytes vs 12 KiB soft limit (warn-only; never drop detail
     to hit it). Optional: relocate only if a natural split keeps detail.
 ---
 
@@ -931,8 +946,9 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 21 | Extend `track_package_report.py` with semantic/dependency audit (TRK refs, AIW/GDB, materials, GMT reparse) + tests; audit all packages (§12.7) | P1 | one session + ≤30 min audit | 0 unresolved refs on regenerated packages; classified residuals | DONE (2026-12-14; source-side AIW warnings classified) |
 | 22 | Vehicle-side coverage: AMS/SCE/Copa `convert_car` batches, SCGT car-format bounded investigation (§12.8) | P2 | Copa min; SCE/AMS bounded ≤30 min; full optional background | Manifest/report per family; matrix `?` filled; SCGT documented | DONE/PARTIAL (bounded sample report 2026-12-14; SCGT legacy VHS documented) |
 | 23 | GTL residual parity: 13 material names, GDB Practice/pit keys (§12.9) | P2 | one session | Mapping or documented decision; GTL test clean | DONE (decisions documented 2026-12-14) |
-| 24 | Physics/audio fidelity follow-ups + vehicle manifest dedupe (§12.10) | P2 | 1–2 sessions bounded | Physics table/transfer; manifest clean; docs/tests updated | PARTIAL/DONE (manifest clean; GSC `.ini` engine model documented open) |
+| 24 | Physics/audio fidelity follow-ups + vehicle manifest dedupe (§12.10) | P2 | 1–2 sessions bounded | Physics table/transfer; manifest clean; docs/tests updated | PARTIAL/DONE (manifest clean; GSC `.ini` mapping implemented 2026-12-15 — see #26) |
 | 25 | Residual cases/optional: classify F1 2001 invalid `.mts`; optional corrected `gsc_survey`; MTS visual oracle blocked (§12.11) | P3 | bounded ≤2 h / optional 3.6 h | Classified or documented blocker | DONE/PARTIAL (3 malformed `.mts` classified) |
+| 26 | Complete `.veh`-based vehicle packaging + strict multi-archive validator (§12.15) | P1 | one session code/tests + bounded samples | `.veh/.hdv/.ini/.pm/.tbc/.gen/.sfx` → validated GTR2 car package; multi-archive/stale-ref/no-car rejected; representative clean samples | DONE/PARTIAL 2026-12-15 (RF1 `rTrainer` and GSC `VectraGT_SC` clean; incomplete AMS/SCE sources rejected; full AMS/SCE/Copa corpus rerun and per-vehicle visual variants open) |
 
 ---
 
@@ -947,7 +963,7 @@ No single simulator needs to reach perfection before progressing on others.
 
 ---
 
-## 12. Next steps plan (detailed execution plan) — updated 2026-12-14
+## 12. Next steps plan (detailed execution plan) — updated 2026-12-15
 
 Status key: **DONE**, **PARTIAL**, **OPEN**, **BLOCKED** (needs runtime or user input).
 This is the execution plan; §3 holds workstream status, §4 blockers, §6 documentation/
@@ -956,7 +972,7 @@ below lists objective/evidence, steps and commands, done-when, budget and eviden
 Never claim in-game acceptance from offline validation. Update this section (and §10) after
 every verified change.
 
-### 12.0 Where we are (verified 2026-12-14)
+### 12.0 Where we are (verified 2026-12-15)
 
 - **CUBE MTS geometry is decoded** and the full `batch_convert` MTS family converts
   **90,416/90,419 (3 `not_cube_mts` skips)** across six roots (F1 2002 13,100;
@@ -982,12 +998,21 @@ every verified change.
   AMS/SCE/Copa samples (Copa full 920 meshes/1,358 members; SCE 434/977; AMS 460/1,010;
   0 failed meshes, 0 unresolved refs); SCGT `VEHICLE.MAS` holds legacy `.VHS`/`.VEH`
   records, documented unsupported (§12.8).
+- **Vehicle packaging 2026-12-15** (§12.15): `.veh`-based families now emit installable
+  `.car/.hdc/.eng/.grb/.dmg/.hed/.sp/.tyr/.aud/.cas` packages with converted/shared
+  `.gtr` archives and GTR2 file-reference rewrites; `validate_output()` audits every
+  archive and rejects no-car/stale-MAS/missing-physics packages. Verified clean on
+  RF1 `rTrainer` (24 cars, 51 meshes, 167 members, 3 archives) and GSC
+  `VectraGT_SC` (117 meshes, 243 members, 4 archives; physics 302.4 hp/1,540 kg).
+  Source-completeness measurement: AMS 1,268/1,310 and SCE 502/503 `.veh` refs lack
+  their `.hdv` in the corpus; `ARC_Camaro` rejects as incomplete (missing
+  HDVehicle/Graphics/Sounds/`.hdc`) rather than passing with zero unresolved refs.
 - **Working tree**: clean, commits are ahead of `origin/master`; pushes require a fresh
   explicit prompt and passing `python3 pre_push_check.py`.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
-  date-named keep folders: 1,597 files on disk; 1,596 manifest entries, 102.59 MB;
+  date-named keep folders: 1,598 files on disk; 1,597 manifest entries, 102.61 MB;
   `MANIFEST.json`) per `docs/tmpdir-policy.md` and
   `docs/archive-reorganization-20261215.md` (includes input helpers
   `tools-and-scripts/tools/{win_click.py,xdotool,python-win32}`, scripts,
@@ -1491,7 +1516,7 @@ Do not rerun a rejected experiment without materially new evidence; add a row to
 | #9 RF1 manifest + key map | DONE |
 | #10 inertia arr244 | BLOCKED (§12.12) |
 | #11 pit-spot | PARTIAL (static classified; runtime discriminator blocked) |
-| #12 F1 corpus | DONE for MTS 79,054; F12001 batch root OPEN (§12.4) |
+| #12 F1 corpus | DONE for MTS 90,416/90,419 (§12.4); F12001 root included |
 | #13 Top Race | DONE |
 | #14 Superleague/TC2000/Lexus | DONE |
 | #15 hard blockers | MTS SOLVED; others remain dead ends |
@@ -1503,8 +1528,74 @@ Do not rerun a rejected experiment without materially new evidence; add a row to
 | #21 track package semantic validator | DONE 2026-12-14 |
 | #22 vehicle coverage AMS/SCE/Copa + SCGT | PARTIAL/DONE (bounded sample; SCGT legacy VHS documented) |
 | #23 GTL residual parity | DONE (decisions documented) |
-| #24 physics/audio fidelity + manifest hygiene | PARTIAL/DONE (manifest cleaned; GSC `.ini` physics model mapped? no — documented open) |
+| #24 physics/audio fidelity + manifest hygiene | PARTIAL/DONE (manifest cleaned; GSC `.ini` physics mapping now implemented in #26) |
 | #25 residual/optional cases | PARTIAL/DONE (F1 2001 malformed .mts classified; optional survey/visual oracle remain optional/blocked) |
+| #26 `.veh` packaging + strict validator | DONE/PARTIAL 2026-12-15 (RF1 `rTrainer` + GSC `VectraGT_SC` clean; incomplete AMS/SCE sources rejected; full corpus/visual variants open) |
+
+---
+
+### 12.15 Vehicle `.veh` packaging + strict validation (P1) - DONE/PARTIAL 2026-12-15
+
+**Objective**: turn `.veh`-based car trees (RF1/GSC/AMS/SCE/Copa) into installable
+GTR2 car packages instead of copying unconverted `.veh/.hdv/.ini` files, and stop
+structural validation from accepting zero-ref/multi-archive/incomplete car trees.
+
+**Implemented**:
+- `race07_vehicle_to_gtr2.convert_car()` now classifies source configs and emits:
+  `.veh→.car` (through `_convert_veh_to_car`; cockpit keys merged, `Driver1` from
+  `Driver`, `Driver2=""`, `ExternalDriverPosition` derived from `Eyepoint` via stock
+  GTR2 median offset (-0.800 Y, -0.094 Z), `SteeringWheelAxis` default `(0.0,0.2,1.0)`
+  when absent/approximation reported), `.hdv→.hdc` (`convert_hdv_to_hdc` + file-ref
+  rewrite to converted companions), `.ini` content classification → `.eng`/`.grb`/
+  `.dmg`/`.hed` (torque/gear transfer via `convert_phys_config`, GTR2 defaults/
+  constants), `.pm→.sp`, `.tbc→.tyr`, `.sfx→.aud`, `.gen→.cas`.
+- `.cas`/`.gen` `MASFile=` references are rewritten to converted `.gtr` archives;
+  local source MAS archives and ancestor/shared MAS (`StockV8.mas`,
+  `vehicle_commonmaps.mas`, `cmaps.mas`, etc.) are converted once and mapped; CAS
+  `SearchPath` gets missing GTR2 tokens. `.gen` `MeshFile` refs are checked against
+  converted MAS member names (avoiding false unresolved refs), upgraded tokens
+  (`GEN=<TOKEN>=mesh` in upgrade `.ini`) resolve to first-defined visuals (reported in
+  `gen_token_choices`), and unreferenced Spinner `.gen` files are skipped (GTR2 has no
+  `Spinner` key). If all geometry comes from source MAS archives, the empty main `.gtr`
+  is omitted and its dangling CAS line removed.
+- `validate_output()` validates **every** `.gtr` archive (multi-archive packages are
+  valid), rejects trees with no `.car`, missing `.cas`, missing `.hdc`/`.eng`, missing
+  referenced `HDVehicle`/`Graphics`/`Sounds`/`HeadPhysics` (stock-shared names allowed),
+  and `.cas` references that are not `.gtr` (stale `.mas/.gtl` errors); external `.gtr`
+  refs are warnings.
+- Report now tracks converted formats, unresolved MAS/HDC/VEH refs, external MAS
+  conversions, synthesized/derived/approximated/fallback keys, dropped keys, skipped
+  spinner `.gen`, upgrade token choices.
+
+**Verified**:
+- RF1 `RF1Vanilla/GameData/Vehicles/rTrainer`: 24 `.car`, 51 meshes, 167 members,
+  3 archives (`TRAINER.gtr`, `cmaps.gtr`, `rTrainer.gtr`), 6 `.cas`, 0 failures/
+  unresolved; independent physics clean (115 hp, 573 kg, 0.2905 m tire, 185.7 km/h
+  top gear). HeadPhysics falls back to stock-shared `headphysics.hed` (reported).
+- GSC `GameStockCar/GameData/Vehicles/PaceCar/VectraGT_SC`: 1 `.car`, 117 meshes,
+  243 members, 4 archives, all converted physics/config formats, validation clean
+  (0 errors/warnings); physics clean (302.4 hp, 1,540 kg, 0.34 m tire, 5 gears).
+- AMS `Automobilista/GameData/Vehicles/ARC_Camaro`: source is incomplete (no
+  `.hdv/.gen/.sfx/.tbc/.pm`); conversion emits 20 `.car`/124 meshes/352 members but
+  validation now correctly **fails** for missing HDVehicle/Graphics/Sounds/`.hdc`
+  instead of ok-with-warnings.
+
+**Open/limits**:
+- Full AMS/SCE/Copa vehicle batches not rerun with packaging; source corpus lacks
+  `.hdv` for AMS 1,268/1,310 and SCE 502/503 `.veh` references, so those packages
+  cannot be complete from this corpus alone (need `.hdv`/physics base assets).
+- Upgrade GEN tokens use first-defined visual defaults (rTrainer `rtAdvanced` vs
+  `rtSchool` visual variants both share one `.cas`); per-vehicle `.cas` variants are a
+  future fidelity task.
+- `.cam` files are copied but `Cameras=`/`Upgrades=`/`Spinner=` references are dropped
+  (no GTR2 equivalents); no in-game visual/audio acceptance (runtime still blocked).
+
+**Evidence**: `tests/test_race07_vehicle_pipeline.py` (22 tests incl. synthetic
+`.veh` package, multi-archive/no-car/stale-MAS rejection); real-sample report
+`../gtr2-project-archive/conversion-reports/vehicles/veh_packaging_20261215.json`
+(rTrainer 2.58 s, VectraGT_SC 15.94 s, ARC_Camaro 40.27 s; final validation
+ok/clean, ok/clean, false/61 errors+1 warning respectively). Quick tier 257/0/3
+(125.6 s); normal tier 464/0/5 (734.1 s).
 
 ---
 

@@ -76,9 +76,9 @@ Vertex fields 9/10 are decoded as UV pairs and written into the GTR2 UV block; d
 **Commands**:
 - `python3 gtl_whole_game.py <GTLGameData> <output> [--only NAME] [--limit N] [--dry-run] [--no-resume]`
 
-## Convert a Race07 car tree to GTR2 (partial)
+## Convert a Race07 / rFactor-style car tree to GTR2 (partial)
 
-**What it does**: Converts a Race07 car directory into GTR2 layout. It decrypts JCA-wrapped configs/textures, expands `.car` include stubs into standalone files, preserves the car's own physics and cockpit values while adding only missing GTR2 keys, packages meshes and textures into a `.gtr` archive, and wires that archive into the `.cas`. Shared driver meshes are recovered from the corpus when uniquely identifiable. In-game acceptance verified for the Race07 BMW 320si 2008: the converted car loads in the pristine GTR2 client and completes a full lap (cockpit + live telemetry evidence); other cars are converted by the same pipeline but not individually driven.
+**What it does**: Converts a car directory into GTR2 layout. It decrypts JCA-wrapped configs/textures, expands `.car` include stubs into standalone files, preserves the car's own physics and cockpit values while adding only missing GTR2 keys, packages meshes and textures into `.gtr` archives (including shared source `.mas` archives), and wires them into `.cas`. For `.veh`-based families (rFactor/GSC/AMS/SCE/Copa) it converts `.veh`→`.car`, `.hdv`→`.hdc`, engine/gearbox/damage/head/suspension/tire/audio/graphics configs to `.eng/.grb/.dmg/.hed/.sp/.tyr/.aud/.cas`, and rewrites file references. Validation checks every archive, requires car/graphics/physics files and rejects stale source archive references. In-game acceptance verified for the Race07 BMW 320si 2008: the converted car loads in the pristine GTR2 client and completes a full lap (cockpit + live telemetry evidence); other cars are converted/offline-validated by the same pipeline but not individually driven, and some third-party corpora lack source `.hdv` physics files.
 
 **How to ask**:
 - "Convert the Race07 Amazon car into `/tmp/gtr2_amazon`."

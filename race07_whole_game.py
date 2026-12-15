@@ -199,7 +199,10 @@ def _coverage(report: dict, validation: dict) -> dict:
     """Per-dimension evidence recorded for one converted item."""
     physics = report.get("physics") or {}
     unresolved = (len(report.get("unresolved_refs") or []) +
-                  len(report.get("unresolved_cas_refs") or []))
+                  len(report.get("unresolved_cas_refs") or []) +
+                  len(report.get("unresolved_mas_refs") or []) +
+                  len(report.get("unresolved_hdc_refs") or []) +
+                  len(report.get("unresolved_veh_refs") or []))
     resolved_mesh_refs = sum(
         1 for item in ((report.get("resolved_corpus") or []) +
                        (report.get("resolved_search") or []))

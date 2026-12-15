@@ -32,7 +32,7 @@ Legend: `[x]` done, `[~]` partial (verified slice done, remainder open), `[ ]` o
 
 - [~] Inventory RF1 variants/mod layouts (Locations/Vehicles/Teams, encryption, custom shaders); produce compatibility matrix. `docs/sim-inventory.md` has dry-run observations; vehicle inventory complete (272 `.veh`, 23 `.hdv`, 18 `.pm`, 47 `.gen`, 42 `.scn`).
 - [x] Tracks/locations: `rf1_whole_game.py` converted 16/16 locations with 0 invalid/errors; SCN->TRK, AIW/GDB/TDF normalization, sky/weather/fog/light mapping, HAT/vis handling implemented; unresolved-ref handling evidence-backed; tree/material/AIW validators run. Runtime load on capable host remains under WS1.
-- [~] Vehicles: GEN/VEH/HDV/TBC/PM/INI/CAS/skins handled by the shared `convert_car()`; 12/12 top-level dirs convert (0 failed meshes), manifest recorded, 23/23 `.hdv` pairs keep identical key sets; physics key map documented (single fidelity gap: `missing .eng or .hdc`, RF1 uses `.hdv`). Audio/UI/talent packaging remains open.
+- [~] Vehicles: GEN/VEH/HDV/TBC/PM/INI/CAS/skins handled by the shared `convert_car()`; 12/12 top-level dirs originally converted (0 failed meshes), manifest recorded, 23/23 `.hdv` pairs keep identical key sets; 2026-12-15 `.veh` packaging converts `.veh/.hdv/.ini/.pm/.tbc/.gen/.sfx` to validated GTR2 car configs/archives (rTrainer 24 cars/51 meshes/3 archives clean; full 12-dir rerun pending). Audio/UI/talent packaging and per-vehicle upgrade visual variants remain open.
 - [~] Audio/media/UI: sounds, UI/icons/menu entries, talent/RCD where applicable.
   Inventory (2026-12-12): Sounds = 517 `.wav` + 4 `.sfx` + 1 `.txt`; UIData = 9 `.wav`,
   7 `.txt`, 6 `.mas`, 4 `.uit`, 4 `.ico`, 3 `.bik`; corpus 23 `.sfx`, 0 `.aud`, 526 `.wav`.
@@ -69,9 +69,9 @@ Legend: `[x]` done, `[~]` partial (verified slice done, remainder open), `[ ]` o
 - [x] Inventory per-title crypto/keys/container variants (JCA, ISI GM, SCE/GSC opaque GMTs): all seven gsc-family corpora verified with the ISI skip=4 member decoder; JCA keys documented in `jca_crypt.py`.
 - [~] Crypto/material access: supported decrypt paths with tests; unsupported/unknown keys explicitly marked; no key material shipped or guessed.
 - [x] Tracks: GameStockCar whole-game 10/10 locations converted; GSC-family full batch COMPLETE: 182,709 scanned -> 177,599 written, 177,599 unique files on disk (EXIT=0); track packages complete for AMS 122/122, SCE 70/70, Top Race 24/24, TC 2000 24/24, Superleague 6/6, Copa 6/6, Lexus 3/3. GSC-specific shader/material naming remains documented as a dead end for the dominant road shader.
-- [~] Vehicles: shared `convert_car()` verified on GSC (206 archive members, 0 failed); vehicle-side batches for AMS (1,310 `.veh`), SCE (503) and Copa (18) still to measure; sounds/skins/cockpit details remain.
-- [~] Validation: offline structural validation + differential checks on decrypted/decoded assets (500/500 GSC sample; 100/100 samples for Top Race, Superleague, TC 2000, Lexus).
-- [ ] **DoD:** at least one supported GSC-family title has representative track+car offline-validated; runtime smoke test on capable host where assets are legally/technically accessible.
+- [~] Vehicles: 2026-12-15 `.veh`/`.hdv`/`.ini`/`.gen`/`.pm`/`.tbc`/`.sfx` → GTR2 packaging implemented (`.car/.hdc/.eng/.grb/.dmg/.hed/.sp/.tyr/.aud/.cas` + shared `.gtr`); GSC `VectraGT_SC` representative package clean (117 meshes/243 members/4 archives; physics clean). AMS/SCE source corpora are incomplete (AMS 1,268/1,310 and SCE 502/503 `.veh` lack `.hdv`; ARC_Camaro rejects as missing HDVehicle/Graphics/Sounds/`.hdc`); full vehicle-side batches/rerun and visual variants remain open.
+- [~] Validation: offline structural validation + strict multi-archive/no-car/stale-MAS rejection + differential checks on decrypted/decoded assets (500/500 GSC sample; 100/100 samples for Top Race, Superleague, TC 2000, Lexus); representative GSC car+track offline validation now exists (VectraGT_SC car + GSC 10/10/13/13 track packages).
+- [~] **DoD:** representative GSC-family track+car offline-validated (VectraGT_SC + GSC track packages 2026-12-15); full-corpus vehicle completeness blocked on missing source `.hdv` assets; runtime smoke test pending capable host.
 
 ## 5. GTR1 / Power & Glory / BMW M3 Challenge / other ISIMotor offshoots -> GTR2
 

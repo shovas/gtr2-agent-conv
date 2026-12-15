@@ -35,6 +35,8 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             (src / "52" / "00052_TinyCar.car").write_bytes(
                 b"include=..\\TinyCar.inccar\r\nNumber=00052\r\n")
             (src / "TinyCar.hdc").write_bytes(b"ReplayQuality=1\r\n")
+            (src / "TinyCar.eng").write_bytes(
+                b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n")
 
             dst = Path(td) / "converted"
             report = pipeline.convert_car(src, dst)
@@ -87,6 +89,10 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             (src / "base.inccar").write_bytes(b"HDVehicle=base.hdc\r\n")
             (src / "outer.inccar").write_bytes(
                 b"include=base.inccar\r\nSounds=outer.aud\r\n")
+            (src / "base.hdc").write_bytes(b"mass=1000\r\n")
+            (src / "outer.aud").write_bytes(b"VS_INSIDE_COAST_ENGINE_1=a.wav\r\n")
+            (src / "TinyCar.eng").write_bytes(
+                b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n")
             (src / "TinyCar.cas").write_bytes(b"  MeshFile=body.gmt\r\n")
             (src / "TinyCar.car").write_bytes(
                 b"include=outer.inccar\r\nNumber=1\r\n")
@@ -466,6 +472,149 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             curve = lambda d: re.findall(rb"(?im)^\s*RPMTorque\s*=\s*\(([^)]*)\)", d)
             self.assertEqual(curve((dst / "Amazon.eng").read_bytes()),
                              curve((src / "Amazon.eng").read_bytes()))
+
+    def test_rf1_style_veh_packaging(self):
+        """A `.veh`-based car becomes a validated multi-format GTR2 package."""
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            src = Path(td) / "source" / "TinyVeh"
+            (src / "Teams").mkdir(parents=True)
+            (src / "TinyVeh_cockpitinfo.ini").write_bytes(
+                b"Eyepoint=(0.10, 0.70, 0.20)\r\n"
+                b"CameraTarget=(0.0, 0.55, 0.35)\r\n"
+                b"SteeringWheelAxis=(0.0, 0.2, 1.0)\r\n")
+            (src / "TinyVeh.hdv").write_bytes(
+                b"[GENERAL]\r\nMass=1000\r\n"
+                b"TireBrand=TinyVeh_tyres.tbc\r\n"
+                b"DamageFile=TinyVeh_damage.ini\r\n"
+                b"PhysicalModelFile=TinyVeh_susp.pm\r\n"
+                b"Normal=TinyVeh_engine.ini\r\n"
+                b"GearFile=TinyVeh_gears.ini\r\n")
+            (src / "TinyVeh_engine.ini").write_bytes(
+                b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n"
+                b"EngineInertia=0.2\r\n")
+            (src / "TinyVeh_gears.ini").write_bytes(
+                b"[GEAR_RATIOS]\r\nratio=(10,40)\r\nratio=(10,30)\r\n"
+                b"[FINAL_DRIVE]\r\nbevel=(1,1)\r\nratio=(10,30)\r\n")
+            (src / "TinyVeh_damage.ini").write_bytes(
+                b"[PHYSICAL]\r\nRadiusAdd=0.6\r\n[VERTEX]\r\n")
+            (src / "TinyVeh_susp.pm").write_bytes(
+                b"[BODY]\r\nname=body mass=(0) inertia=(0,0,0)\r\n"
+                b"pos=(0,0,0) ori=(0,0,0)\r\n")
+            (src / "TinyVeh_tyres.tbc").write_bytes(
+                b"radius=0.3\r\nspringbase=60000\r\n")
+            (src / "HeadPhysics.ini").write_bytes(
+                b"HeadMass=6.0\r\nHeadInertia=(0.032,0.028,0.029)\r\n")
+            (src / "TinyVeh.sfx").write_bytes(
+                b"VS_INSIDE_COAST_ENGINE_1=GTR\\idle.wav\r\n")
+            (src / "TinyVeh.gen").write_bytes(
+                b"SearchPath=<VEHDIR>\r\n"
+                b"MasFile=TinyVeh.mas\r\n"
+                b"Instance=SLOT<ID>\r\n{\r\n"
+                b"  MeshFile=body.gmt\r\n}\r\n")
+            (src / "TinyVeh.mas").write_bytes(b"")
+            mas_tool.write_archive(
+                src / "TinyVeh.mas",
+                [mas_tool.Entry(name="body.gmt", offset=0,
+                                size=len(template), zsize=0, data=template)],
+                mas_type=0)
+            (src / "Teams" / "Tiny Driver.veh").write_bytes(
+                b'HDVehicle=TinyVeh.hdv\r\nGraphics=TinyVeh.gen\r\n'
+                b'Sounds=TinyVeh.sfx\r\nHeadPhysics=HeadPhysics.ini\r\n'
+                b'Cockpit=TinyVeh_cockpitinfo.ini\r\n'
+                b'Number=7\r\nTeam="Tiny Team"\r\nDriver="Test Driver"\r\n'
+                b'Classes="Tinies"\r\n')
+
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            self.assertEqual(report["failed_meshes"], [])
+            self.assertEqual(report["failed_configs"], [])
+            self.assertEqual(report["unresolved_veh_refs"], [])
+            self.assertEqual(report["unresolved_hdc_refs"], [])
+            self.assertEqual(report["unresolved_mas_refs"], [])
+            self.assertEqual(report["veh_converted"], 1)
+            self.assertEqual(report["car_stubs"], 1)
+            car = dst / "Teams" / "Tiny Driver.car"
+            self.assertTrue(car.is_file())
+            self.assertTrue((dst / "TinyVeh.hdc").is_file())
+            self.assertTrue((dst / "TinyVeh_engine.eng").is_file())
+            self.assertTrue((dst / "TinyVeh_gears.grb").is_file())
+            self.assertTrue((dst / "TinyVeh_tyres.tyr").is_file())
+            self.assertTrue((dst / "TinyVeh_damage.dmg").is_file())
+            self.assertTrue((dst / "TinyVeh_susp.sp").is_file())
+            self.assertTrue((dst / "HeadPhysics.hed").is_file())
+            self.assertTrue((dst / "TinyVeh.aud").is_file())
+            self.assertTrue((dst / "TinyVeh.cas").is_file())
+            values = gtl_key_values(car.read_bytes())
+            self.assertEqual(values["driver1"], '"Test Driver"')
+            self.assertEqual(values["driver2"], '""')
+            self.assertEqual(values["externaldriverposition"],
+                             "(0.100, -0.100, 0.106)")
+            self.assertEqual(values["steeringwheelaxis"], "(0.0, 0.2, 1.0)")
+            hdc = (dst / "TinyVeh.hdc").read_text(encoding="latin-1")
+            self.assertIn("DamageFile=TinyVeh_damage.dmg", hdc)
+            self.assertIn("PhysicalModelFile=TinyVeh_susp.sp", hdc)
+            self.assertIn("TireBrand=TinyVeh_tyres", hdc)
+            self.assertIn("Normal=TinyVeh_engine", hdc)
+            self.assertIn("GearFile=TinyVeh_gears.grb", hdc)
+            cas = (dst / "TinyVeh.cas").read_text(encoding="latin-1")
+            self.assertIn("masfile=tinyveh_src.gtr", cas.lower())
+            self.assertNotIn(".mas", cas.lower())
+            result = pipeline.validate_output(dst)
+            self.assertTrue(result["ok"], result["errors"])
+            self.assertEqual(report["physics"]["values"]["mass_kg"], 1000.0)
+
+    def test_validate_output_multi_archive_and_rejects_incomplete(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            dst = Path(td) / "converted"
+            dst.mkdir()
+            for name in ("A.gtr", "B.gtr"):
+                mas_tool.write_archive(
+                    dst / name,
+                    [mas_tool.Entry(name=name[:-4] + ".gmt", offset=0,
+                                    size=len(template), zsize=0,
+                                    data=template)],
+                    mas_type=0)
+            (dst / "Car.hdc").write_bytes(b"mass=1000\r\n")
+            (dst / "Car.eng").write_bytes(
+                b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n")
+            (dst / "Car.cas").write_bytes(
+                b" SearchPath=<TEAMDIR>\r\n"
+                b" MASFile=A.gtr\r\n MASFile=B.gtr\r\n")
+            (dst / "Car.car").write_bytes(
+                b'HDVehicle=Car.hdc\r\nGraphics=Car.cas\r\n'
+                b'Sounds=default.aud\r\nHeadPhysics=headphysics.hed\r\n'
+                b'Driver="A"\r\nDriver1="A"\r\nDriver2=""\r\n'
+                b'ExternalDriverPosition=(0,0,0)\r\n'
+                b'SteeringWheelAxis=(0,0,1)\r\n')
+            result = pipeline.validate_output(dst)
+            self.assertTrue(result["ok"], result["errors"])
+            self.assertEqual(result["archives"], ["A.gtr", "B.gtr"])
+            self.assertEqual(result["cars"], 1)
+            self.assertEqual(result["members"], 2)
+            # A stale source-archive reference must fail validation.
+            (dst / "Car.cas").write_bytes(
+                b" MASFile=Car.mas\r\n")
+            self.assertFalse(pipeline.validate_output(dst)["ok"])
+            # A tree with no .car files is not an installable car.
+            (dst / "Car.cas").write_bytes(
+                b" MASFile=A.gtr\r\n MASFile=B.gtr\r\n")
+            (dst / "Car.car").unlink()
+            bad = pipeline.validate_output(dst)
+            self.assertFalse(bad["ok"])
+            self.assertIn("no .car files in converted car tree", bad["errors"])
+
+
+def gtl_key_values(data: bytes) -> dict:
+    import gtl_to_gtr2 as gtl
+    return gtl.gdb_key_values(data)
 
 
 if __name__ == "__main__":

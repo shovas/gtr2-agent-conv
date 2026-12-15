@@ -122,3 +122,47 @@ All 70 NT2003 outputs parse with 234 keys each - the same key count as a stock
 GTR2 `.hdc` (`CreationLister.hdc`). Note: `validate_gdb()` is a TRACK `.gdb`
 checker (session keys); applying it to `.hdc` flags stock GTR2 files too, so it
 must not be used for car physics files.
+
+
+## `.veh`-family GTR2 packaging (2026-12-15)
+
+`race07_vehicle_to_gtr2.convert_car()` now packages rFactor/GSC/AMS/SCE/Copa car
+trees instead of copying `.veh/.hdv/.ini` files unconverted:
+
+| Source | GTR2 output | Conversion rule |
+|---|---|---|
+| `.veh` | `.car` | merge referenced cockpitinfo keys (source keys win), rewrite HDVehicle/Graphics/Sounds/HeadPhysics refs, drop Cockpit/Cameras/Spinner/Upgrades/Rims refs; add `Driver1` from `Driver`, `Driver2=""`, derive `ExternalDriverPosition` from `Eyepoint` (stock median offset same X, Y−0.800, Z−0.094; reported), default `SteeringWheelAxis=(0.0,0.2,1.0)` when absent (reported) |
+| `.hdv` | `.hdc` | `convert_hdv_to_hdc()` against stock GTR2 `.hdc`; rewrite `DamageFile`/`PhysicalModelFile`/`GearFile` to converted filenames, `TireBrand`/`Normal`/`RestrictorPlate` to converted stems; missing GTR2-only keys filled from template; binary `.hdv` variant remains unsupported |
+| `*_engine.ini` | `.eng` | content classifies `RPMTorque` engine; `convert_phys_config()` transfers shared values + full torque curve into GTR2 `.eng` template |
+| `*gears*.ini` | `.grb` | content classifies `[GEAR_RATIOS]`+`[FINAL_DRIVE]`; `convert_phys_config()` transfers ratio/bevel pools |
+| `*damage*.ini` | `.dmg` | content classifies `[PHYSICAL]`/`[VERTEX]`; copied with GTR2 damage constants adapter |
+| `*HeadPhysics*.ini` | `.hed` | content classifies `HeadMass`; copied; missing source ref falls back to stock shared `headphysics.hed` (reported) |
+| `*susp*.pm` | `.sp` | same `[BODY]/[JOINT&HINGE]` syntax; renamed/adapted |
+| `*tyres*.tbc` | `.tyr` | same slipcurve/compound syntax; renamed/adapted + `WetWeather=1` default |
+| `.sfx` | `.aud` | existing `convert_sfx_to_aud()` mapping |
+| `.gen` | `.cas` | `MASFile` refs rewritten to local converted `.gtr`; source MAS under car tree + ancestor/shared MAS (e.g. `StockV8.mas`, `vehicle_commonmaps.mas`, `cmaps.mas`) converted once; `SearchPath` gets GTR2 tokens; active `MeshFile=<TOKEN>` upgrade tokens resolved via `GEN=<TOKEN>=mesh` first definition in upgrade `.ini` (choice recorded in `gen_token_choices`); unreferenced Spinner `.gen` skipped |
+
+- Source MAS member names are indexed (`.mts/.vrl` renamed `.gmt`) so CAS mesh
+  refs inside converted MAS archives do not produce false unresolved refs.
+- If no loose meshes/textures remain, the empty main `.gtr` is omitted and its
+  dangling `MASFile` line removed. Otherwise main archive still holds loose files.
+- `validate_output()` audits every `.gtr` archive, requires `.car/.cas/.hdc/.eng`,
+  checks `HDVehicle/Graphics/Sounds/HeadPhysics` refs (stock-shared names allowed),
+  and rejects stale `.mas/.gtl` or non-`.gtr` CAS references (external `.gtr`
+  refs are warnings).
+- **Verified samples**: RF1 `RF1Vanilla/GameData/Vehicles/rTrainer` — 24 cars,
+  51 meshes, 167 archive members, 3 archives, 6 cas, 0 failed/unresolved, physics
+  115 hp/573 kg/185.7 km/h top gear, 13 upgrade tokens (defaults reported), 6
+  spinner gens skipped. GSC `GameStockCar/GameData/Vehicles/PaceCar/VectraGT_SC`
+  — 117 meshes/243 members/4 archives, all physics/audio/graphics config formats
+  emitted, clean validation, physics 302.4 hp/1,540 kg/0.34 m tire/5 gears.
+  AMS `Automobilista/GameData/Vehicles/ARC_Camaro` source lacks `.hdv/.gen/.sfx/
+  .tbc/.pm`: 20 `.car`/124 meshes/352 members are emitted but validation properly
+  fails for missing HDVehicle/Graphics/Sounds/`.hdc`.
+- **Source corpus completeness**: AMS 1,268/1,310 and SCE 502/503 `.veh` reference
+  an `.hdv` absent from installed corpus (92/27 unique basenames); GSC/RF1
+  `.hdv` refs resolve (0 missing).
+- **Limits**: upgrade visual variants use first-defined level for a shared `.cas`
+  (rTrainer `rtAdvanced` vs `rtSchool` share visuals); per-vehicle `.cas` is
+  future work. `.cam` files copied but `Cameras=` dropped; `Upgrades=` behavior
+  not translated; no in-game visual/audio acceptance (runtime blocked).

@@ -5,13 +5,31 @@ TMPDIR cleanup detour to the conversion mission. `docs/current-mission.md`
 remains the authoritative full plan; this document turns its remaining open
 items into an ordered, bounded work queue with concrete first steps.
 
+## Progress 2026-12-15 (first active lane implemented)
+
+- **Vehicle packaging + validation (was Lane 1 / task #24): IMPLEMENTED/PARTIAL.**
+  `convert_car()` now converts `.veh/.hdv/.ini/.pm/.tbc/.gen/.sfx` into GTR2
+  `.car/.hdc/.eng/.grb/.dmg/.hed/.sp/.tyr/.aud/.cas` with converted/shared `.gtr`
+  archives and rewritten refs; multi-archive validator requires car/graphics/
+  physics and rejects stale source MAS refs. Verified clean on RF1 `rTrainer`
+  (24 cars/51 meshes/3 archives) and GSC `VectraGT_SC` (117 meshes/4 archives,
+  physics 302.4 hp/1,540 kg); AMS `ARC_Camaro` correctly rejected as incomplete
+  (missing `.hdv/.gen/.sfx`). Source gaps measured: AMS 1,268/1,310 and SCE
+  502/503 `.veh` lack `.hdv`. Details `docs/current-mission.md` §12.15.
+- **Next active lane:** full AMS/SCE/Copa vehicle rerun where sources are
+  complete + per-vehicle `.cas` visual variants (upgrade tokens currently use
+  first-defined default) + audio/UI packaging inventory. Runtime remains blocked.
+- Test counts: quick 257/0/3 (125.6 s, 29 modules); normal 464/0/5 (734.1 s,
+  52 modules).
+
 ## Starting state (verified)
 
 - **Repo:** clean working tree; last pushed HEAD `51e67c7`, with local doc
   commits `7581c70` (archive reorganization) and `57b7223` (knowledge topic)
   awaiting a fresh explicit push prompt + `pre_push_check.py`.
-- **Durable evidence/tools:** `../gtr2-project-archive/` — 1,597 files on disk,
-  1,596 manifest entries / 102,591,917 bytes (~102.59 MB), SHA-256-verified.
+- **Durable evidence/tools:** `../gtr2-project-archive/` — 1,598 files on disk,
+  1,597 manifest entries / 102,607,262 bytes (~102.61 MB), SHA-256-verified;
+  includes 2026-12-15 `conversion-reports/vehicles/veh_packaging_20261215.json`.
   Old `../tmpdir-cleanup-keeps-*` folders gone. See
   `knowledge/topics/tmp-cleanup-archive.md`, `docs/archive-reorganization-20261215.md`,
   `docs/tmp-cleanup-20261214.md`.
@@ -19,8 +37,9 @@ items into an ordered, bounded work queue with concrete first steps.
   + three old `.bun-*` caches); `/home` ~392 GB free (79% used). Old converted
   output trees were deleted as planned; reports/manifests live in the archive,
   and outputs are regenerable from read-only `../isimotor/` with repo tools.
-- **Post-cleanup sanity (2026-12-15):** quick tier 255 tests / 0 failures /
-  3 skipped (171 s); bounded F12002 MTS conversion 1→1 written+parsed; bounded
+- **Post-cleanup sanity (2026-12-15):** quick tier then 255 tests / 0 failures /
+  3 skipped (171 s); later packaging quick 257/0/3 (125.6 s), normal 464/0/5
+  (734.1 s); bounded F12002 MTS conversion 1→1 written+parsed; bounded
   GSC Brasilia track regen audit 0 problems; `umu-run cmd.exe /c ver` smoke
   exit 0 (`Microsoft Windows 10.0.19045`) with the known pre-existing
   `null+0x36E` page-fault blocker unchanged.

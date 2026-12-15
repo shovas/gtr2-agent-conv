@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Shared vehicle conversion facade for ISIMotor-lineage simulators → GTR2.
 
-The implementation lives in :mod:`race07_vehicle_to_gtr2`; despite its name it
-is already family-agnostic and has been verified on four families:
+The implementation lives in :mod:`race07_vehicle_to_gtr2`; it is family-agnostic
+and handles both Race07-style `.car/.cas` trees and rFactor/GSC-family
+`.veh/.hdv/.gen/.ini` trees:
 
 * Race07 — 33/33 cars converted and validated whole-game.
-* rFactor 1 — 12/12 top-level vehicle directories, 0 failures (failure taxonomy:
-  a single documented physics warning class, ``missing .eng/.hdc`` — RF1 uses
-  ``.hdv``).
+* rFactor 1 — `.veh` → `.car`, `.hdv` → `.hdc`, `.ini` → `.eng/.grb/.dmg`,
+  `.pm` → `.sp`, `.tbc` → `.tyr`, `.gen` → `.cas`, `.sfx` → `.aud`; rTrainer
+  24 cars / 51 meshes validate cleanly.
+* GSC/AMS/SCE — `.veh` packaging with converted fuel/gears/tyres/damage/
+  suspension/head physics and shared MAS resolution (e.g. GSC VectraGT_SC
+  117 meshes in 4 archives, clean validation).
 * BMW M3 Challenge — Safetycar, BMW M3 (35 archives, 33 textures), 0 failures.
 * Volvo The Game — Volvo_S40 (78 meshes, 151 archives), SafetyCar (41 meshes,
   88 archives), 0 failures.
@@ -30,7 +34,9 @@ from race07_vehicle_to_gtr2 import (  # noqa: F401
     _fix_hdc_tire_settings,
 )
 
-FAMILIES = ("Race07", "rFactor 1", "BMW M3 Challenge", "Volvo The Game")
+FAMILIES = ("Race07", "rFactor 1", "BMW M3 Challenge", "Volvo The Game",
+            "Game Stock Car", "Automobilista", "Stock Car Extreme",
+            "Copa Petrobras de Marcas")
 
 
 def main(argv=None) -> int:

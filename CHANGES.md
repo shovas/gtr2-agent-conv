@@ -2,6 +2,38 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 01:33:00 -0500 - Package `.veh`-based vehicles for GTR2 and harden validation
+
+- `race07_vehicle_to_gtr2.convert_car()` now converts rFactor/GSC/AMS/SCE/Copa
+  car trees into GTR2 packages: `.veh`→`.car`, `.hdv`→`.hdc`, content-classified
+  `.ini`→`.eng/.grb/.dmg/.hed`, `.pm`→`.sp`, `.tbc`→`.tyr`, `.gen`→`.cas`,
+  `.sfx`→`.aud`; rewrites file references and converts local/shared source MAS
+  archives to local `.gtr` archives.
+- Cockpit-info keys merge into `.car`; missing GTR2-only keys are reported as
+  derived/approximated/fallback (e.g. `ExternalDriverPosition` from `Eyepoint`,
+  `SteeringWheelAxis` default, `Driver2=""`). `.gen` upgrade tokens resolve to
+  first-defined visual meshes with choices reported; unreferenced Spinner `.gen`
+  files are skipped. Empty main archives are omitted when geometry comes from
+  source MAS archives.
+- `validate_output()` now audits every `.gtr` archive, requires `.car/.cas/.hdc/
+  .eng` and referenced car files, and rejects stale `.mas/.gtl` or non-`.gtr` CAS
+  references. Verified clean on RF1 `rTrainer` (24 cars, 51 meshes, 167 members,
+  3 archives; physics 115 hp/573 kg) and GSC `VectraGT_SC` (117 meshes, 243
+  members, 4 archives; physics 302.4 hp/1,540 kg). Incomplete AMS `ARC_Camaro`
+  correctly fails validation (61 errors) because source `.hdv/.gen/.sfx` are absent;
+  AMS 1,268/1,310 and SCE 502/503 `.veh` references lack `.hdv` in the corpus.
+- Added synthetic `.veh` packaging and multi-archive/stale-ref/no-car validator
+  regression tests. Quick tier 257/0/3 (125.6 s), normal 464/0/5 (734.1 s).
+- Recorded bounded sample report in
+  `../gtr2-project-archive/conversion-reports/vehicles/veh_packaging_20261215.json`
+  (archive manifest updated to 1,597 entries / 102,607,262 bytes).
+
+## 2026-12-15 01:22:35 -0500 - Make agent/index file-size guidance soft limits
+
+- Clarified in `AGENTS.md` and `knowledge/INDEX.md` that `AGENTS.md` ≤12 KiB and
+  knowledge indexes ≤16 KiB are soft limits (warn only — never drop detail to hit
+  them) rather than hard constraints.
+
 ## 2026-12-15 00:44:53 -0500 - Add post-cleanup next-plan document
 
 - Added `docs/next-plan.md`: verified starting state, work-session ground rules,

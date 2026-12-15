@@ -1,5 +1,22 @@
 # Knowledge changelog
 
+## 2026-12-15 01:33:00 -0500
+- Implemented `.veh`-family GTR2 vehicle packaging in `race07_vehicle_to_gtr2.py`
+  (`.veh→.car`, `.hdv→.hdc`, `.ini→.eng/.grb/.dmg/.hed`, `.pm→.sp`, `.tbc→.tyr`,
+  `.gen→.cas`, `.sfx→.aud`, local/shared MAS conversion + file-ref rewrites,
+  upgrade token default resolution, unreferenced spinner skip) and strict
+  multi-archive validation (requires `.car/.cas/.hdc/.eng` and valid car refs,
+  rejects stale `.mas/.gtl` CAS refs, audits every `.gtr`). Verified RF1 `rTrainer`
+  (24 cars/51 meshes/167 members/3 archives) and GSC `VectraGT_SC` (117 meshes/243
+  members/4 archives) clean; AMS `ARC_Camaro` correctly fails as incomplete
+  (missing `.hdv/.gen/.sfx`, 61 validation errors); AMS 1,268/1,310 and SCE
+  502/503 `.veh` refs lack `.hdv` in corpus. Quick 257/0/3 (125.6 s), normal
+  464/0/5 (734.1 s). Added tests; docs updated across current-mission §12.15,
+  matrix, features/capabilities, full-conversion-plan, vehicles topic, SUMMARY,
+  next-plan, protocol counts, and archive report/manifest (1,597 entries/102.61 MB).
+- Clarified `AGENTS.md` and `knowledge/INDEX.md` file-size guidance as soft limits
+  (warn only, never drop detail to hit them).
+
 ## 2026-12-15 00:44:53 -0500
 - Added `docs/next-plan.md` (linked from `current-mission.md` and indexed in
   `knowledge/INDEX.md` with quick-navigation question): verified post-cleanup
