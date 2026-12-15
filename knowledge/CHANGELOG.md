@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 11:50:00 -0500
+- Refreshed `conversion_status.py` stale dashboard claims
+  (Race07/F1/NASCAR/GSC/RF1/vehicle packaging + AMS blocker) and added test
+  guards; §13 N20 marked partial.
 ## 2026-12-15 11:35:00 -0500
 - Added per-vehicle `.cas` upgrade-token resolution (UpgradeClass/AIList/
   UpgradeLevel `GEN=` selections) in `race07_vehicle_to_gtr2.py`; RF1 rTrainer

@@ -2169,10 +2169,18 @@ protocol drift recur. Full tier is explicit-only; quick/normal counts change.
 mode/duration/test/failure counts; no silent tier escalation; docs match actual
 counts. **Budget**: ongoing per task.
 
-#### N20 — Documentation/dashboard/evidence truth pass + consistency guards (P1)
+#### N20 — Documentation/dashboard/evidence truth pass + consistency guards (P1) — PARTIAL: dashboard stale claims refreshed + guard tests added; remaining historical docs/path audit pending
 
 **Why**: Investigation found stale claims in current docs/dashboard and old
 scratch paths; docs accuracy completes tasks per `AGENTS.md`.
+
+**Progress 2026-12-15 (partial)**: refreshed `conversion_status.py`
+(Race07 107/150 unresolved gap, F1 current counts/gap, NASCAR 120,939/14,095
+coverage, GSC shared-ref note, RF1 representative rTrainer + strict packaging,
+new vehicle-side packaging/audit/batch entry, AMS embedded-EXE blocker) and
+added `test_dashboard_updated_for_vehicle_packaging_and_f1_counts` guard tests.
+Remaining: reconcile `full-conversion-plan`/`sim-inventory`/`status-handoff`/
+`session-recovery`/`open-issues-research` stale sections and archive-path audit.
 
 **Steps**:
 1. Refresh `conversion_status.py` entries against current verified state:

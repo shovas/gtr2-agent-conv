@@ -94,6 +94,38 @@ class WholeGameSummaryTest(unittest.TestCase):
         self.assertTrue(any("F1 2000/2001/2002" == f["family"]
                             for f in cs.FAMILIES))
 
+    def test_dashboard_updated_for_vehicle_packaging_and_f1_counts(self):
+        """Guard 2026-12-15 truth-pass updates against stale claims."""
+        import conversion_status as cs
+        races = [f for f in cs.FAMILIES
+                 if f["family"] == "Race 07"
+                 and f["format"] == "whole-game driver"]
+        self.assertTrue(races)
+        self.assertNotIn("44 unresolved texture refs", races[0]["gap"])
+        self.assertIn("107 distinct unresolved texture names", races[0]["gap"])
+        self.assertIn("150 instances", races[0]["gap"])
+        f1 = next(f for f in cs.FAMILIES
+                  if f["format"] == "track packages")
+        self.assertNotIn("predate shared-archive resolver", f1["gap"])
+        self.assertNotIn("MTS material mapping pending", f1["gap"])
+        self.assertIn("malformed .mts", f1["gap"])
+        nascar = next(f for f in cs.FAMILIES
+                      if f["family"] == "NASCAR family")
+        self.assertIn("120,939", nascar["coverage"])
+        self.assertIn("14,095", nascar["coverage"])
+        vehicle = next(f for f in cs.FAMILIES
+                       if f["format"] == "vehicle packaging + audit")
+        self.assertNotIn("missing .eng or .hdc", vehicle["gap"])
+        self.assertNotIn("multi-archive validate_output note", vehicle["gap"])
+        self.assertIn("vehicle_batch", vehicle["tool"])
+        rf1 = next(f for f in cs.FAMILIES
+                   if f["format"] == "vehicle batch conversion")
+        self.assertNotIn("missing .eng/.hdc", rf1["gap"])
+        self.assertIn("rTrainer", rf1["coverage"])
+        blockers = " ".join(f"{b['issue']} {b['detail']}" for b in cs.BLOCKERS)
+        self.assertIn("AMS embedded EXE vehicle configs", blockers)
+        self.assertIn("SCE/Copa", blockers)
+
     def test_missing_manifest_reports_error(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
             self.assertIn("no whole-game manifest",

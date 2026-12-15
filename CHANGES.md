@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 11:50:00 -0500 - Refresh status dashboard claims and add stale-claim guards
+
+- Updated `conversion_status.py`: Race07 full-sweep 107 distinct/150 unresolved
+  texture gap, F1 current track-package counts/shared-ref/MTS status, NASCAR
+  NSR/NT2003/NT2004 counts and source-side AIW warning, GSC shared-ref status,
+  RF1 representative rTrainer `.veh` packaging, new vehicle packaging/audit/batch
+  entry and AMS embedded-EXE encryption blocker.
+- Added `test_dashboard_updated_for_vehicle_packaging_and_f1_counts` assertions
+  preventing regression to stale 44-ref/F1-resolver/`.eng/.hdc`-warning text.
+- Updated §13 N20 status partial; changelog updated.
+
 ## 2026-12-15 11:35:00 -0500 - Resolve upgrade-selected GEN tokens to per-vehicle `.cas` files
 
 - Added upgrade-definition parser (`_parse_upgrade_file`), per-.veh token
