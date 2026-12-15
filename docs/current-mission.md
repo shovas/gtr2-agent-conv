@@ -1851,7 +1851,7 @@ tokens beyond GenString/digit/upgrade forms, broader variant audits.
 `.cas` references, shared file count is controlled, and tests cover both same and
 differing token resolutions. **Budget**: 1 session.
 
-#### N6 — GSC/AMS/SCE/Copa physics key/range/unit compatibility (P1)
+#### N6 — GSC/AMS/SCE/Copa physics key/range/unit compatibility (P1) — PARTIAL: compatibility/range analyzer + report added; rescale/unit verification pending
 
 **Why**: New packaging emits `.eng/.grb/.tyr/.dmg/.hed/.sp/.hdc`, but source
 parameterizations are not proved equal to GTR2 units/scales. `CAPABILITIES.md` and
@@ -1859,6 +1859,22 @@ parameterizations are not proved equal to GTR2 units/scales. `CAPABILITIES.md` a
 config fields (e.g. pressure, friction, spring, slip step; 13/19 shared `.hdc`
 ranges and 8/15 `.tyr` ranges incompatible in measured samples). Vectra/rTrainer
 physics plausibility is necessary, not sufficient.
+
+**Progress 2026-12-15 (partial)**: added `physics_compat_report.py` (classifies
+loose + embedded vehicle configs into target categories, compares key sets and
+numeric value envelopes against stock GTR2 `.hdc/.tyr/.dmg/.hed/.sp/.eng/.grb`
+corpus; JSON/CLI) + quick test. Report archived at
+`../gtr2-project-archive/conversion-reports/vehicles/physics_compat_20261215.json`:
+RF1/GSC/SCE/Copa source files 59 hdc/67 tyr/57 eng/44 grb/36 dmg/34 hed/48 sp;
+shared keys vs stock target: hdc 234/421, tyr 33/43, eng 30/66, grb 2/2,
+dmg 76/129, hed 11/11, sp 3/3; many source scalar values fall outside the
+compact stock-target envelopes (e.g. damage `engine` 5000-16500 vs 20000,
+tire/boost etc.), so direct-copy fields need documented capability/range review
+rather than assumed unit equivalence. This analyzer flags envelope differences,
+not a proven unit mismatch; rescale/formula implementation and per-key
+compatibility table remain open. Existing `.eng/.grb` transfer and `.hdv/.hdc`
+shared-key transfer are tested for value preservation; `.tbc/.dmg/.hed/.pm`
+conversion currently copies/renames with template/default adjustments.
 
 **Steps**:
 1. Parse indexed ISI docs (`../isimotor/ISI-Documentation-Archive/HDV File.md`,

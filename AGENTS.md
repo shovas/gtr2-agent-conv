@@ -42,6 +42,7 @@ Automatically Git commit each successful, verified, logically coherent change us
   (semantic car-package audit), `audio_ui_inventory.py` (audio/UI source scan),
   `scgt_vehicle.py` (SCGT `VEHICLE.MAS` parser/pairing),
   `install_tree.py` (offline GameData car/track assembler),
+  `physics_compat_report.py` (source-vs-GTR2 physics compatibility scan),
   `carryover_to_gtr2.py` (byte-preserving archive carryover),
   `rf1_to_gtr2.py`/`gtl_to_gtr2.py`/`raceroom_to_gtr2.py`,
   `track_to_gtr2.py`/`raceroom_track_to_gtr2.py` (track packages),

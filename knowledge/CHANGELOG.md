@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 13:15:00 -0500
+- Added `physics_compat_report.py` + quick test and archive
+  `physics_compat_20261215.json` (source key/range vs stock GTR2 envelopes;
+  shared-key and out-of-envelope counts; flags unverified direct-copy fields);
+  §13 N6 partial.
 ## 2026-12-15 13:00:00 -0500
 - Added `install_tree.py` offline GameData assembler (audit-gated car/track
   copy, conflict/dry-run/replace, manifest) + quick tests; §13 N8 partial.

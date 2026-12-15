@@ -2,6 +2,19 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 13:15:00 -0500 - Add source-vs-GTR2 physics compatibility analyzer and report
+
+- Added `physics_compat_report.py` (loose + embedded source config
+  classification, key sets and numeric range envelopes vs stock GTR2
+  `.hdc/.tyr/.dmg/.hed/.sp/.eng/.grb`; JSON/CLI) and quick test.
+- Generated archive report
+  `../gtr2-project-archive/conversion-reports/vehicles/physics_compat_20261215.json`
+  over RF1/GSC/SCE/Copa sources (59 hdc, 67 tyr, 57 eng, 44 grb, 36 dmg, 34
+  hed, 48 sp configs; shared-key/out-of-stock-envelope counts recorded).
+  Report explicitly flags range differences for unit/range review rather than
+  assuming direct-copy compatibility; §13 N6 marked partial; quick tier
+  275/0/3 (30.8 s). No speculative rescale implemented.
+
 ## 2026-12-15 13:00:00 -0500 - Add offline GameData package install assembler
 
 - Added `install_tree.py`: validates car/track packages with the semantic
