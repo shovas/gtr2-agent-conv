@@ -64,6 +64,44 @@ class InstallTreeTest(unittest.TestCase):
                 self.assertEqual(conflict["status"], "failed")
                 self.assertTrue(conflict["conflicts"])
 
+    def test_talent_install_and_car_metadata(self):
+        from tests.test_vehicle_metadata_report import CAR, RCD
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            base = Path(td)
+            car, track = self._packages(base)
+            (car / "Teams" / "Car.car").write_text(CAR, encoding="latin-1")
+            talent = base / "GameData" / "Talent" / "GT"
+            talent.mkdir(parents=True)
+            (talent / "Driver.rcd").write_text(RCD, encoding="latin-1")
+            target = base / "GameData/target"
+            manifest = base / "install.json"
+            with patch.object(installer, "audit_vehicle_package",
+                              side_effect=self._fake_car), \
+                    patch.object(installer, "audit_track_package",
+                                 side_effect=self._fake_track):
+                planned = installer.assemble_install(
+                    target, cars=[car], tracks=[track],
+                    talent=[base / "GameData" / "Talent"], dry_run=True)
+                self.assertEqual(planned["status"], "planned")
+                car_entry = next(p for p in planned["plan"]
+                                 if p["kind"] == "car")
+                self.assertIn("TestClass", car_entry["metadata"]["class_names"])
+                talent_entry = next(p for p in planned["plan"]
+                                    if p["kind"] == "talent")
+                self.assertEqual(talent_entry["audit"]["valid"], 1)
+                result = installer.assemble_install(
+                    target, cars=[car], tracks=[track],
+                    talent=[base / "GameData" / "Talent"],
+                    manifest_path=manifest)
+                self.assertEqual(result["status"], "installed")
+                installed_talent = next(p for p in result["plan"]
+                                        if p["kind"] == "talent")
+                self.assertEqual(installed_talent["copied"], 1)
+                self.assertTrue(
+                    (target / "Talent" / "GT" / "Driver.rcd").is_file())
+                self.assertTrue(manifest.is_file())
+
     def test_audit_failure_blocks_copy(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR", "/tmp")) as td:

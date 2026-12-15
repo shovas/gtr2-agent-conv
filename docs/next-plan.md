@@ -36,8 +36,8 @@ items into an ordered, bounded work queue with concrete first steps.
 - **Repo:** historical note written when HEAD was `51e67c7`; current pushed
   baseline at the time this file was superseded was `2b9f1b9` (with later
   vehicle/VFS/batch/audit/SCGT work in `docs/current-mission.md` §13).
-- **Durable evidence/tools:** `../gtr2-project-archive/` — 1,610 files on disk,
-  1,609 manifest entries / 102,766,623 bytes (~102.77 MB), SHA-256-verified;
+- **Durable evidence/tools:** `../gtr2-project-archive/` — 1,612 files on disk,
+  1,611 manifest entries / 102,809,969 bytes (~102.81 MB), SHA-256-verified;
   includes 2026-12-15 `conversion-reports/vehicles/veh_packaging_20261215.json`.
   Old `../tmpdir-cleanup-keeps-*` folders gone. See
   `knowledge/topics/tmp-cleanup-archive.md`, `docs/archive-reorganization-20261215.md`,

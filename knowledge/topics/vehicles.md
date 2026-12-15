@@ -227,6 +227,16 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   `VEHICLE.MAS` `.VEH/.VHS` INI configs and pairs 56 cars x 6 CDB VRLs (0
   structural problems; GTR2 conversion mapping open; archive
   `scgt_vehicle_probe_20261215.json`).
+- **Talent/class metadata + install (2026-12-15)**: `vehicle_metadata_report.py`
+  audits `.car/.veh` class/team/driver/number metadata and `.rcd` driver/talent
+  trees (`parse_rcd`/`validate_rcd`/`validate_rcd_numeric`, JCA-aware).
+  `install_tree.py --talent-source` validates and installs only valid `.rcd`
+  files into `GameData/Talent` preserving subdirs. Archived 24-family
+  `metadata_talent_audit_20261215.json` (all local `.rcd` valid; e.g. RF1 232,
+  Race07 342, GTL 98, AMS 1,082) and real GSC `VectraGT_SC` + `Velopark` +
+  `Talent/StockV8` install report `install_tree_gsc_20261215.json` (installed 3
+  items/59 files/167,080,508 bytes, 0 problems). Global class-filter/session/
+  series/championship `.gdb`, UI and shared stock dependencies remain open.
 - **Physics checks**: `vehicle_physics_checks.py` now searches nested team paths
   recursively for `.eng/.grb/.hdc/.tyr` (multi-team trees such as Copa `Marcas`).
 - **Typical commands**:

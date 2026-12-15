@@ -178,7 +178,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 283 (0 failures, 3 skipped, 38 modules) | 36.4 s (2026-12-15 run after audio comparison test) | First for any scoped change |
+| Quick | 286 (0 failures, 3 skipped, 39 modules) | 30.6 s (2026-12-15 run after metadata/talent install task) | First for any scoped change |
 | Normal | 483 (0 failures, 5 skipped, 58 modules) | 567.7 s (2026-12-15 run; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1016,7 +1016,7 @@ every verified change.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
-  date-named keep folders: now 1,610 files on disk; 1,609 manifest entries, 102.77 MB after 2026-12-15 reports;
+  date-named keep folders: now 1,612 files on disk; 1,611 manifest entries, 102.81 MB after 2026-12-15 reports;
   `MANIFEST.json`) per `docs/tmpdir-policy.md` and
   `docs/archive-reorganization-20261215.md` (includes input helpers
   `tools-and-scripts/tools/{win_click.py,xdotool,python-win32}`, scripts,
@@ -1937,22 +1937,33 @@ legacy-root families without loose audio configs (F1C/F12000/F1CS2000/NT2004).
 and emitted; unresolved source issues listed with counts/reasons. **Budget**: 1–2
 sessions.
 
-#### N8 — Talent/class/session metadata + end-to-end GTR2 install-tree assembly (P1) — PARTIAL: offline `install_tree.py` layout/audit/copy implemented; class/talent/session metadata wiring pending
+#### N8 — Talent/class/session metadata + end-to-end GTR2 install-tree assembly (P1) — PARTIAL: offline install + car metadata + validated `Talent/.rcd` install implemented and real GSC pair assembled; global class/session/series files pending
 
 **Why**: A converted car directory and track tree are not yet assembled into a
 functional GTR2 `GameData` layout with class/talent/session metadata, stock-shared
 dependency handling and conflict-free installation. Mission completion requires
 functional playable sessions, not just per-directory trees.
 
-**Progress 2026-12-15 (partial)**: added `install_tree.py` offline assembler for
-converted car/track packages into `GameData/Teams/<name>` and
-`GameData/Locations/<name>` with audit gates (`vehicle_package_report` /
-`track_package_report`), dry-run, conflict detection, replace option, compact
-install manifest and CLI; Added quick tests (`tests/test_install_tree.py`).
-Class/talent/series/session/metadata conversion and real assembled runtime tests
-remain open. Remaining: inventory GTR2 expectations for `Teams/`, `Talent/`, class
-GDB/filter tags, `.rcd` driver files, series/championship/session files and shared
-stock files.
+**Progress 2026-12-15**: added `install_tree.py` offline assembler for converted
+car/track packages into `GameData/Teams/<name>` / `Locations/<name>` with audit
+gates, dry-run, conflict detection, replace, compact manifest and CLI. Added
+`vehicle_metadata_report.py` for `.car/.veh` class/team/driver/number metadata
+(missing classes/fields, duplicate numbers) and JCA-aware `.rcd` talent/driver
+trees using `parse_rcd`/`validate_rcd`/`validate_rcd_numeric`; added
+`--talent-source` to `install_tree.py` (validates and copies only valid `.rcd`
+files preserving subdirectories, reports skipped invalid). Archived audit
+`metadata_talent_audit_20261215.json` across 24 families: e.g. Race07 342/342,
+GTL 98/98, GTR1 149/149, RF1 232/232, GSC 34/34, SCE 513/513, AMS 1,082/1,082,
+Copa 26/26, TC2000 35/35 (talent+driver families), Top Race 40/40, Superleague
+18/18, NT2003 64/64, NSR 114/114, F1 2001/2002 25/24 (event+fueluse); all valid.
+Real assembly archived in `install_tree_gsc_20261215.json`: GSC `VectraGT_SC`
+car package + `Velopark` track package + `Talent/StockV8` (34/34 `.rcd`) into a
+scratch `GameData` tree = installed 3 items/59 files/167,080,508 bytes, 0
+problems, car metadata classes `['PaceCar NO_AI']`/1 driver; outputs cleaned from
+scratch. Quick tests cover metadata audit, talent install, conflict/replace and
+install integration. Remaining: GTR2 global class filter/series/championship/
+session `.gdb` templates and shared stock dependency references (`STEX.GTR`,
+`TALENT.GTR`, UI) audit/wiring; real runtime load remains N17/N18.
 
 **Steps**:
 1. Inventory GTR2 expectations for `Teams/`, `Talent/`, class GDB/filter tags,

@@ -18,6 +18,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from track_package_report import audit_package as audit_track_package  # noqa: E402
+from vehicle_metadata_report import (  # noqa: E402
+    audit_car_metadata,
+    audit_talent_tree,
+    install_talent_tree,
+)
 from vehicle_package_report import (  # noqa: E402
     _problem_count as _car_problem_count,
     audit_vehicle_package,
@@ -36,18 +41,47 @@ def _track_problem_count(result: dict) -> int:
             + len(result.get("gmt_parse_errors", [])))
 
 
+def _compact_car_metadata(meta: dict) -> dict:
+    return {
+        "car_files": meta.get("car_files", 0),
+        "veh_files": meta.get("veh_files", 0),
+        "parsed": meta.get("parsed", 0),
+        "class_names": sorted((meta.get("classes") or {}).keys()),
+        "category_count": len(meta.get("categories") or {}),
+        "team_count": len(meta.get("teams") or {}),
+        "driver_count": len(meta.get("drivers") or {}),
+        "missing_fields": meta.get("missing_fields", {}),
+        "missing_classes_count": len(meta.get("missing_classes") or []),
+        "duplicate_numbers": meta.get("duplicate_numbers", []),
+        "rcd_files_in_tree": meta.get("rcd_files_in_tree", 0),
+    }
+
+
+def _compact_talent_audit(audit: dict) -> dict:
+    return {
+        "files": audit.get("files", 0),
+        "valid": audit.get("valid", 0),
+        "invalid": audit.get("invalid", 0),
+        "families": audit.get("families", {}),
+        "issues": audit.get("issues", [])[:10],
+        "parse_errors": audit.get("parse_errors", [])[:10],
+        "numeric_issues": audit.get("numeric_issues", [])[:10],
+    }
+
+
 def assemble_install(
     target: str | Path,
     *,
     cars: tuple[str | Path, ...] | list[str | Path] = (),
     tracks: tuple[str | Path, ...] | list[str | Path] = (),
+    talent: tuple[str | Path, ...] | list[str | Path] = (),
     dry_run: bool = False,
     replace: bool = False,
     source_compare: bool = False,
     sample_gmt: int = 5,
     manifest_path: str | Path | None = None,
 ) -> dict:
-    """Validate and assemble car/track package directories into GameData."""
+    """Validate and assemble car/track/talent metadata into GameData."""
     target = Path(target)
     plan: list[dict] = []
     seen_dests: set[str] = set()
@@ -82,6 +116,9 @@ def assemble_install(
                 entry["trks"] = audit.get("trks", 0)
                 entry["aiw_files"] = audit.get("aiw_files", 0)
                 entry["gdb_files"] = audit.get("gdb_files", 0)
+            if kind == "car":
+                entry["metadata"] = _compact_car_metadata(
+                    audit_car_metadata(src))
             entry["problems"] = problems
             files, nbytes = _tree_stats(src)
             entry["files"], entry["bytes"] = files, nbytes
@@ -104,6 +141,55 @@ def assemble_install(
                     failure = True
             plan.append(entry)
 
+    talent_plan = []
+    for raw in talent:
+        src = Path(raw)
+        base_name = ("" if src.name.lower() == "talent" else src.name)
+        dest_rel = (Path("Talent") / base_name) if base_name else Path("Talent")
+        entry = {
+            "kind": "talent", "source": str(src),
+            "dest": dest_rel.as_posix(), "status": "planned",
+            "problems": 0, "files": 0, "bytes": 0,
+        }
+        if not src.is_dir():
+            entry["status"] = "error"
+            entry["error"] = "source not a directory"
+            failure = True
+            talent_plan.append(entry)
+            continue
+        audit = audit_talent_tree(src)
+        entry["audit"] = _compact_talent_audit(audit)
+        if audit.get("files", 0) == 0:
+            entry["status"] = "error"
+            entry["error"] = "no .rcd files in source"
+            failure = True
+            talent_plan.append(entry)
+            continue
+        entry["problems"] = int(audit.get("invalid", 0))
+        rcd_paths = [p for p in src.rglob("*") if p.is_file()
+                     and p.suffix.lower() == ".rcd"]
+        entry["files"] = len(rcd_paths)
+        entry["bytes"] = sum(p.stat().st_size for p in rcd_paths)
+        dest_key = entry["dest"].lower()
+        if dest_key in seen_dests:
+            entry["status"] = "conflict"
+            entry["error"] = "duplicate destination in plan"
+            conflicts.append(entry["dest"])
+            failure = True
+        else:
+            seen_dests.add(dest_key)
+            dest = target / dest_rel
+            if dest.exists() and not replace:
+                entry["status"] = "conflict"
+                entry["error"] = f"destination exists: {dest}"
+                conflicts.append(entry["dest"])
+                failure = True
+            elif entry["problems"]:
+                entry["status"] = "warning"
+        talent_plan.append(entry)
+
+    plan.extend(talent_plan)
+
     if dry_run or failure:
         return {
             "target": str(target), "dry_run": bool(dry_run),
@@ -118,6 +204,21 @@ def assemble_install(
     total_bytes = 0
     for entry in plan:
         src = Path(entry["source"])
+        if entry["kind"] == "talent":
+            result = install_talent_tree(src, target / "Talent", replace=True)
+            entry["copied"] = result["copied"]
+            entry["skipped_invalid"] = result["skipped_invalid"]
+            entry["status"] = "installed"
+            entry["installed_path"] = result["dest"]
+            installed.append(entry)
+            total_files += result["copied"]
+            copied_bytes = 0
+            if result["skipped_invalid"] == 0 and Path(result["dest"]).is_dir():
+                copied_bytes = sum(
+                    p.stat().st_size for p in Path(result["dest"]).rglob("*.rcd")
+                    if p.is_file())
+            total_bytes += copied_bytes
+            continue
         dest_root = "Teams" if entry["kind"] == "car" else "Locations"
         dest = target / dest_root / src.name
         if dest.exists():
@@ -149,6 +250,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="converted car package directory (repeatable)")
     ap.add_argument("--track", action="append", default=[],
                     help="converted track package directory (repeatable)")
+    ap.add_argument("--talent-source", action="append", default=[],
+                    help="source Talent/.rcd tree to validate/install (repeatable)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--replace", action="store_true",
                     help="replace existing destination package directories")
@@ -157,10 +260,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--manifest", default=None,
                     help="install manifest JSON path")
     args = ap.parse_args(argv)
-    if not args.car and not args.track:
-        ap.error("provide at least one --car or --track package")
+    if not args.car and not args.track and not args.talent_source:
+        ap.error("provide at least one --car, --track or --talent-source")
     result = assemble_install(
         args.target, cars=tuple(args.car), tracks=tuple(args.track),
+        talent=tuple(args.talent_source),
         dry_run=args.dry_run, replace=args.replace,
         source_compare=args.source_compare, sample_gmt=args.sample_gmt,
         manifest_path=args.manifest)

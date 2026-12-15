@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 15:00:00 -0500
+- Added `vehicle_metadata_report.py` (car metadata + `.rcd` talent audit/install)
+  and `install_tree.py` car metadata/`--talent-source`; archived 24-family audit
+  and real GSC `VectraGT_SC`+`Velopark`+`StockV8` install report; quick 286/0/3
+  (39 modules, 30.6 s); §13 N8 progress.
 ## 2026-12-15 14:30:00 -0500
 - Audio/UI inventory: added source-vs-converted compare + bare `.sfx` media refs
   fix + test; refreshed 24-family report and archived real RF1/GSC comparison

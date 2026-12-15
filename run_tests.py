@@ -51,6 +51,7 @@ QUICK = (
     "test_vehicle_batch", "test_audio_ui_inventory", "test_scgt_vehicle",
     "test_install_tree", "test_physics_compat_report",
     "test_simulator_coverage", "test_track_reject_triage",
+    "test_vehicle_metadata_report",
     "test_track_coverage_report",
 )
 

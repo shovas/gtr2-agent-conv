@@ -2,6 +2,24 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 15:00:00 -0500 - Add class/driver/talent metadata audit and validated Talent install
+
+- Added `vehicle_metadata_report.py`: audits `.car/.veh` class/team/driver/
+  number metadata (missing classes/fields, duplicate numbers) and JCA-aware
+  `.rcd` driver/talent trees with `parse_rcd`/`validate_rcd`/
+  `validate_rcd_numeric`; archived 24-family audit
+  `metadata_talent_audit_20261215.json` (all local `.rcd` valid, e.g. RF1
+  232/232, Race07 342/342, GTL 98/98, AMS 1,082/1,082, SCE 513/513, TC2000
+  35/35 talent+driver).
+- Extended `install_tree.py` with car metadata summaries and `--talent-source`:
+  validates and installs only valid `.rcd` files into `GameData/Talent`
+  preserving subtrees, reports skipped invalid/conflicts. Archived real GSC
+  `VectraGT_SC` + `Velopark` + `Talent/StockV8` assembly
+  (`install_tree_gsc_20261215.json`): installed 3 items / 59 files /
+  167,080,508 bytes, 0 problems, 34/34 talent valid. Added quick tests; §13 N8
+  progress updated (global class filters/session/series/UI wiring still open).
+- Quick tier 286/0/3 (39 modules, 30.6 s).
+
 ## 2026-12-15 14:30:00 -0500 - Add audio/UI source-vs-converted comparison and refresh inventory
 
 - `audio_ui_inventory.py`: added `compare_trees()` and `--converted-root` for
