@@ -718,16 +718,20 @@ def _classify_config(rel: Path, data: bytes) -> str:
     if suffix in direct:
         return direct[suffix]
     if suffix == ".ini":
-        text = data.decode("latin-1", errors="replace").lower()
-        if "rpmtorque" in text:
+        text = data.decode("latin-1", errors="replace")
+        # Match active line-start keys, not SFX= upgrades such as
+        # ``SFX=TrannyPower1RPMTorqueInside=(...)`` in *_Upgrades.ini.
+        if re.search(r"(?im)^\s*RPMTorque\s*=", text):
             return ".eng"
-        if "[gear_ratios]" in text and "[final_drive]" in text:
+        if re.search(r"(?im)^\s*\[GEAR_RATIOS\]", text) and \
+                re.search(r"(?im)^\s*\[FINAL_DRIVE\]", text):
             return ".grb"
-        if "[physical]" in text or "[vertex]" in text:
+        if re.search(r"(?im)^\s*\[(?:PHYSICAL|VERTEX)\]", text):
             return ".dmg"
-        if "headmass" in text:
+        if re.search(r"(?im)^\s*HeadMass\s*=", text):
             return ".hed"
-        if "eyepoint" in text and "cameratarget" in text:
+        lower = text.lower()
+        if "eyepoint" in lower and "cameratarget" in lower:
             return ".cockpit"
         return ".ini"
     return suffix

@@ -178,7 +178,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 288 (0 failures, 3 skipped, 39 modules) | 32.9 s (2026-12-15 run after .bmw/shared-archive fixes) | First for any scoped change |
+| Quick | 289 (0 failures, 3 skipped, 39 modules) | 37.9 s (2026-12-15 run after upgrade .ini classification fix) | First for any scoped change |
 | Normal | 495 (0 failures, 5 skipped, 62 modules) | 689.8 s (2026-12-15 run after all metadata/audio/BMW changes; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1016,7 +1016,7 @@ every verified change.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
-  date-named keep folders: now 1,613 files on disk; 1,612 manifest entries, 102.82 MB after 2026-12-15 reports;
+  date-named keep folders: now 1,616 files on disk; 1,615 manifest entries, 102.89 MB after 2026-12-15 reports;
   `MANIFEST.json`) per `docs/tmpdir-policy.md` and
   `docs/archive-reorganization-20261215.md` (includes input helpers
   `tools-and-scripts/tools/{win_click.py,xdotool,python-win32}`, scripts,
@@ -1750,12 +1750,20 @@ families and mods.
 roots, converts with `convert_car` (overlay/content-root options), validates and
 audits each package, supports `--family/--limit/--only/--dry-run/--no-resume/--jobs`
 and compact JSON manifest/report; synthetic discovery/resume/dry-run/CLI tests added.
-Real bounded runs saved to archive: Copa `CamaroSS_SC` 1 car/129 meshes/231 members
-25.4 s, `Marcas` 17 cars/781 meshes/1,003 members/0 unresolved 82.1 s, SCE `F_Classic`
-14 cars/86 meshes/300 members 14.0 s, RF1 `rTrainer` 24 cars/51 meshes/167 members
-2.2 s — all strict-valid + audit-clean + source-compare preserved. Remaining: broad
-full-family reruns, output retention/parallel cap tests, family-path corrections for
-legacy F1/NASCAR roots.
+Real runs saved to archive: Copa **full** 2/2 models (18 cars/910 meshes/1,234
+members/52 textures/0 unresolved, 120.4 s, report `copa_full_batch_20261215.json`);
+GSC **full** 2/2 models (35 cars/221 meshes/669 members/204 textures, 40.4 s,
+`gsc_full_batch_20261215.json`); RF1 **full** 13/13 models (272 `.veh`→`.car`,
+1,535 meshes, 4,127 members, 527 textures, 0 invalid/failed/unresolved meshes,
+54.9 s, `rf1_full_batch_20261215.json`; 12 non-fatal unresolved `.hdc` refs + 1
+`.veh` ref + 1 gear-ratio warning reported); BMW full 2/2 models (17 cars/57
+meshes/305 members, 1.9 s, `bmw_full_batch_20261215.json`); samples SCE
+`F_Classic` 14/86/300 and RF1 `rTrainer` — all strict-valid + audit-clean +
+source-compare preserved. Fixed `.ini` engine misclassification (`SFX=...RPMTorque`
+in `*_Upgrades.ini` no longer creates spurious `.eng`) and `.bmw`/shared-archive
+handling. Remaining: full SCE/AMS reruns (incomplete source), RaceRoom
+performance profiling (pure-Python JCA slow), and descriptor-less F1C/NT2004
+archive paths.
 
 **Steps**:
 1. Add/refresh a resumable `vehicle_batch`/manifest driver (or extend existing
@@ -2010,9 +2018,15 @@ exists and legacy roots discover models. F1C/NT2004 ship vehicle geometry in MAS
 archives/team MAS without loose `.veh` descriptors, so the descriptor-driven
 `vehicle_batch` yields 0 models there until an archive descriptor path is added;
 old-style archive `convert_car()` batches remain historical evidence.
-Legacy rerun: BMW M3 Challenge full `vehicle_batch --source-compare` now clean
-(2/2 dirs, 17 `.car`, 57 meshes, 305 members across 6 `.gtr`, 0 unresolved/
-failed, source torque/gears/mass preserved; report `bmw_full_batch_20261215.json`).
+Legacy/vehicle-family reruns: BMW M3 Challenge full `vehicle_batch --source-compare`
+clean (2/2 dirs, 17 `.car`, 57 meshes, 305 members across 6 `.gtr`, 0 unresolved/
+failed); RF1 full 13/13 models clean (272 `.car`, 1,535 meshes, 4,127 members,
+527 textures, 0 invalid/failed/unresolved meshes, 12 non-fatal unresolved `.hdc`
+refs + 1 `.veh` ref + 1 gear-ratio warning); GSC full 2/2 models clean (35 cars/
+221 meshes/669 members/204 textures); Copa full 2/2 models clean (18 cars/910
+meshes/1,234 members/52 textures). Reports `bmw_full_batch_20261215.json`,
+`rf1_full_batch_20261215.json`, `gsc_full_batch_20261215.json`,
+`copa_full_batch_20261215.json`.
 This fixed two real bugs: `.bmw`/`.gtl`-style archive refs were not in the
 convert/rewrite path (`.bmw` now converts to `.gtr` and `.cas` `MASFile=`
 rewrites; test added), and `vehicle_package_report` skipped local `STEX.gtr`/

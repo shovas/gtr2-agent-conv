@@ -225,6 +225,13 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   `VectraGT_SC` 42/42 refs, both valid, 0 converted warnings). Source WAVs
   mostly live in external/shared sound archives; UI/gauge/sound-bank packaging
   remains open.
+- **Full RF1/GSC/Copa/BMW batches (2026-12-15)**: `vehicle_batch --source-compare`
+  clean on RF1 full 13/13 model roots (272 cars, 1,535 meshes, 4,127 members,
+  527 textures; 12 non-fatal hdc refs/1 veh ref/1 gear warning), GSC full 2/2
+  (35/221/669/204), Copa full 2/2 (18/910/1,234/52, 120.4 s), and BMW full 2/2
+  (17/57/305). Fixed `_classify_config` to ignore `SFX=...RPMTorque` in
+  `*_Upgrades.ini` (was creating spurious `.eng` and false source-compare
+  failures on Rayzor/Rhez/Venom). Reports under archive `vehicles/*_full_batch_20261215.json`.
 - **Inventory/compatibility tools**: `audio_ui_inventory.py` scans loose
   `.aud/.sfx`, media/UI/UIData/Sounds counts and JCA-aware path-map validation
   (archive report `audio_ui_inventory_20261215.json`); `physics_compat_report.py`

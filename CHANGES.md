@@ -2,6 +2,22 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 16:00:00 -0500 - Complete RF1/GSC/Copa full-batch coverage and fix upgrade .ini classification
+
+- Fixed `_classify_config` to detect `.ini` engine/gear/damage/head keys at
+  active line starts instead of substring matching: `SFX=...RPMTorque` lines in
+  `*_Upgrades.ini` no longer produce spurious `.eng` files or false
+  source-compare failures (Rayzor, Rhez/2005Rhez, Venom); synthetic regression
+  test added.
+- Full `vehicle_batch --source-compare` runs now clean: RF1 13/13 model roots
+  (272 cars, 1,535 meshes, 4,127 members, 527 textures, 0 invalid/failed/
+  unresolved meshes; reports 12 non-fatal `.hdc` refs/1 `.veh` ref/1 gear-ratio
+  warning), GSC 2/2 (35 cars, 221 meshes, 669 members, 204 textures), Copa 2/2
+  (18 cars, 910 meshes, 1,234 members, 52 textures, 120.4 s); archived reports
+  `rf1_full_batch_20261215.json`, `gsc_full_batch_20261215.json`,
+  `copa_full_batch_20261215.json`. Updated §13 N3/N9 and conversion matrix.
+  Quick tier 289/0/3 (39 modules, 37.9 s).
+
 ## 2026-12-15 15:30:00 -0500 - Fix legacy .bmw archive refs and shared-archive mesh audit; BMW batch clean
 
 - Fixed `race07_vehicle_to_gtr2.py` to treat `.bmw` archives like `.gtl`/`.mas`

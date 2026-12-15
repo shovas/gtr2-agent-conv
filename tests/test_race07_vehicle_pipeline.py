@@ -725,6 +725,20 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertIn("MASFile=BMWCar.gtr", cas)
             self.assertNotIn(".bmw", cas.lower())
 
+    def test_sfx_mentioning_rpmtorque_is_not_classified_as_engine(self):
+        from pathlib import Path as _Path
+        upgrade = (
+            b"UpgradeType=\"Engine\"\r\n{\r\n"
+            b"  UpgradeLevel=\"Stock\"\r\n  {\r\n"
+            b"    SFX=TrannyPower1RPMTorqueInside=(4294, 150.0)\r\n"
+            b"  }\r\n}\r\n")
+        self.assertNotEqual(
+            pipeline._classify_config(_Path("Car_Upgrades.ini"), upgrade),
+            ".eng")
+        engine = b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,-20,300)\r\n"
+        self.assertEqual(
+            pipeline._classify_config(_Path("Car_engine.ini"), engine), ".eng")
+
     def test_embedded_resource_relative_mapping(self):
         from source_vfs import embedded_resource_relative
         self.assertEqual(

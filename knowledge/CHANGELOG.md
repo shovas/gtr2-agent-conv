@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 16:00:00 -0500
+- Fixed upgrade `.ini` SFX RPMTorque misclassification (test added); full RF1
+  (13/13), GSC (2/2), Copa (2/2) vehicle batches clean with source compare;
+  archived reports; §13 N3/N9 and conversion-matrix updated.
 ## 2026-12-15 15:30:00 -0500
 - Legacy `.bmw` archive conversion/MASFile rewrite fix + local shared archive
   mesh audit fix (tests added); BMW M3 full batch `--source-compare` clean
