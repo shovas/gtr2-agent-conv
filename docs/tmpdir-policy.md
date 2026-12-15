@@ -136,8 +136,8 @@ for anything that seems missing after deletion.
 `opencode/` 204 GB, 115 `tmp*` test dirs 5.5 GB, old cleanup 1.3 GB, etc.).
 Reviewed read-only; **no deletion performed**.
 
-- **Project archive:** `../gtr2-project-archive/` (1,630 manifest entries /
-  103.57 MB after 2026-12-15 merge/reorg + vehicle/batch/audit/coverage reports; original 2026-12-14 keep set was
+- **Project archive:** `../gtr2-project-archive/` (1,632 manifest entries /
+  103.59 MB after 2026-12-15 merge/reorg + vehicle/batch/audit/coverage reports; original 2026-12-14 keep set was
   94.1 MB / 1,576 files; manifest at `MANIFEST.json`) preserves the small unique evidence cited
   by repo docs: blocker/runtime `RESULTS.md` notes, coverage `MEASUREMENT.md`
   and batch reports/manifests (`f1_coverage`, `gsc_full*`, `rr_full`,

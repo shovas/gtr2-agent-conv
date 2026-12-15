@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 21:45:00 -0500
+- Extended converted track audit/delta to 13 families (Copa/TC2000/Top Race/AMS
+  added; 4/4 clean); combined 11/13 clean audit, 13/13 clean delta; source-side
+  AMS geometry rejects/F1 residuals classified; archived reports.
 ## 2026-12-15 21:15:00 -0500
 - Broadened converted track package audit/delta to 9 families (F1 2000/2001/
   2002, Superleague, Lexus added): 7/9 packages clean, source-side F1 AIW

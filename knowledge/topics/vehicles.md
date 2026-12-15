@@ -328,6 +328,13 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   1,008 warnings; F1 2001 Austria missing `tyres09.gmt`. Reports
   `converted_package_audit_extended_20261215.json` and
   `converted_track_metadata_delta_extended_20261215.json`.
+- **Track audit/delta extension 2 (2026-12-15)**: added Copa Velopark2,
+  TC2000 Chaco, Top Race Interlagos, AMS Velopark converted samples; all 4
+  audit+delta clean. Combined 13-family sample: 15 TRKs/7,605 mesh refs/65 GMTs,
+  11/13 packages clean (source-side F1 2000 wp_score + F1 2001 tyres09 only),
+  13/13 metadata delta clean; AMS generation recorded 34 known source-member
+  geometry-gate rejects. Reports `converted_package_audit_extended2_20261215.json`
+  and `converted_track_metadata_delta_extended2_20261215.json`.
 - **Physics checks**: `vehicle_physics_checks.py` now searches nested team paths
   recursively for `.eng/.grb/.hdc/.tyr` (multi-team trees such as Copa `Marcas`).
 - **Typical commands**:

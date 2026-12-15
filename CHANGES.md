@@ -2,6 +2,22 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 21:45:00 -0500 - Extend converted track audit/delta to 13 families incl. Copa/TC2000/Top Race/AMS
+
+- Generated/audited 4 additional converted track packages: Copa `Velopark2`
+  (1,883 converted/2,056 written), TC2000 `Chaco` (717/1,184), Top Race 2009
+  `Interlagos` (3,659/4,265), AMS `Velopark` (1,362/1,598, 34 known
+  GSC-geometry-gate source-member rejects); scratch removed after audit.
+- Archived `converted_package_audit_extended2_20261215.json` and
+  `converted_track_metadata_delta_extended2_20261215.json`: all 4 new packages
+  audit+delta clean. Combined 13-package sample: 15 TRKs/79 MAS refs/30
+  SearchPaths/7,605 TRK mesh refs/16 AIWs (12,801 waypoints)/12 GDBs/65 sampled
+  GMTs; 11/13 packages clean, 13/13 metadata delta clean; source-side residuals
+  F1 2000 wp_score and F1 2001 missing tyres09; all 13 omit `.hat`. Updated §13
+  N15/N16, CAPABILITIES and knowledge topics. Quick tier recheck 300/0/3
+  (44 modules, 47.8 s, load-dependent); normal tier last green 507/0/5 on
+  unchanged code.
+
 ## 2026-12-15 21:15:00 -0500 - Broaden converted track audit and metadata delta across nine families
 
 - Generated/audited 5 additional converted track packages (F1 2000 `MONTREAL`,
