@@ -305,6 +305,47 @@ class MtsFormatTest(unittest.TestCase):
         self.assertIn("STEERING", parsed.materials[0].strings)
         self.assertIn("STEERING.BMP", parsed.materials[0].strings)
 
+    def test_4_20_and_variable_material_entries(self):
+        """4.20 (84-byte entries) and glow (112-byte) material tables parse."""
+        irp = CORPUS_ROOT / "NascarSimRacing" / "GameData" / "Tracks" / "IRP" / "IRP.mas"
+        if not irp.is_file():
+            # fall back to any NascarSimRacing archive with PBOX36.MTS
+            irp = None
+            for a in CORPUS_ROOT.glob("NascarSimRacing/**/*.mas"):
+                try:
+                    entries = mas_tool.read_archive(a)[1]
+                except Exception:
+                    continue
+                if any(e.name.upper() == "PBOX36.MTS" for e in entries):
+                    irp = a
+                    break
+        if irp is None:
+            self.skipTest("NascarSimRacing PBOX36.MTS corpus not present")
+        entries = mas_tool.read_archive(irp)[1]
+        data = next(e.data for e in entries
+                    if e.name.upper() == "PBOX36.MTS" and e.data)
+        mats = mf.read_cube_materials(data)
+        self.assertEqual(len(mats), 1)
+        self.assertEqual(mats[0]["name"], "PBOX36")
+        self.assertIn("PBOX.BMP", mats[0]["textures"])
+        # Variable-size special material (112-byte entries, 3 materials).
+        for a in CORPUS_ROOT.glob("NascarSimRacing/**/*.mas"):
+            try:
+                entries = mas_tool.read_archive(a)[1]
+            except Exception:
+                continue
+            glow = next((e for e in entries
+                         if e.name.upper() == "CAUTION_GLOW06.MTS" and e.data),
+                        None)
+            if glow is not None:
+                mats = mf.read_cube_materials(glow.data)
+                self.assertGreaterEqual(len(mats), 2)
+                self.assertTrue(all(name.endswith("_GLOW")
+                                    for name in (m["name"] for m in mats)))
+                self.assertTrue(all(m["textures"]
+                                    for m in mats))
+                break
+
     def test_material_records_are_triangle_indices(self):
         """The 36-byte 'material' records actually hold triangle indices."""
         found = 0

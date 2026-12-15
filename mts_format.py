@@ -528,13 +528,15 @@ def _mts_strings(data: bytes, start: int, end: int) -> list[str]:
     return out
 
 
-def _parse_mts_materials_410(data: bytes, header: int) -> list[dict]:
-    """Parse the material table before the geometry header of a plain 4.10 file.
+def _parse_mts_materials_410(data: bytes, header: int,
+                             tex_entry_size: int = 80) -> list[dict]:
+    """Parse the material table before the geometry header of a plain file.
 
-    4.10 layout: header[16] then u32 count; each record is name[32],
-    76 bytes of parameters, u32 texture_count, then texture_count fixed
-    80-byte texture entries (name[32] + 48 bytes). Returns [] unless the
-    table ends exactly at the geometry header.
+    Plain 4.10/4.20 layout: header[16] then u32 count; each record is
+    name[32], 76 bytes of parameters, u32 texture_count, then texture_count
+    fixed texture entries (name[32] + parameters): 80 bytes in 4.10, 84
+    bytes in 4.20. Returns [] unless the table ends exactly at the geometry
+    header, so callers can try both entry sizes safely.
     """
     if header < 20:
         return []
@@ -547,15 +549,18 @@ def _parse_mts_materials_410(data: bytes, header: int) -> list[dict]:
         if pos + 112 > header:
             return []
         name = _mts_cstr(data, pos)
+        if not name:
+            return []
         tex_count = struct.unpack_from("<I", data, pos + 108)[0]
-        if tex_count > 64 or pos + 112 + tex_count * 80 > header:
+        if (tex_count > 64
+                or pos + 112 + tex_count * tex_entry_size > header):
             return []
         textures = []
         for i in range(tex_count):
-            tex = _mts_cstr(data, pos + 112 + i * 80)
+            tex = _mts_cstr(data, pos + 112 + i * tex_entry_size)
             if tex:
                 textures.append(tex)
-        end = pos + 112 + tex_count * 80
+        end = pos + 112 + tex_count * tex_entry_size
         materials.append({"name": name, "textures": textures,
                           "raw": data[pos:end]})
         pos = end
@@ -614,9 +619,21 @@ def read_cube_materials(data: bytes, scene: dict | None = None) -> list[dict]:
     header = scene["header"]
     version = scene["version"]
     if data[:8] == CUBE_HEADER[:8]:
-        if version >= "CUBE_MTS_4.10":
-            return _parse_mts_materials_410(data, header)
-        return _parse_mts_materials_401(data, header)
+        if version >= "CUBE_MTS_4.20":
+            order = [84, 80]
+        else:
+            order = [80, 84]
+        # Texture entries are normally 80 (4.10) or 84 (4.20) bytes, but
+        # glow/light/special materials carry larger fixed entries (e.g. 108,
+        # 112). Try the common sizes first, then scan aligned sizes; a table
+        # must also end exactly at the geometry header.
+        for size in order + [s for s in range(64, 161, 4) if s not in order]:
+            materials = _parse_mts_materials_410(data, header, size)
+            if materials:
+                return materials
+        if version < "CUBE_MTS_4.10":
+            return _parse_mts_materials_401(data, header)
+        return []
     return _parse_mts_materials_401(data, header)
 
 
