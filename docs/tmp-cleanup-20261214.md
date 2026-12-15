@@ -6,7 +6,7 @@ something still exists, and how to rebuild anything that is gone. It was written
 on 2026-12-14 before `~/tmp/deleteme` was removed; the deletion was carried out
 on 2026-12-15 (see Execution below).
 
-> **Status update (2026-12-15):** the hard-limit policy was invoked while
+> **Status update (2026-12-15 00:04 -0500):** the hard-limit policy was invoked while
 > `~/tmp/deleteme` was ~207 GB (far above the 64 GB hard limit). After
 > re-verifying the keep folder (1,576 manifest files, 0 missing) and restored
 > runtime dirs (~3.6 GB), the user explicitly authorized deleting `deleteme`
@@ -85,7 +85,7 @@ built a compact keep folder:
    Keep set final: **94.1 MB / 1,576 manifest files** (plus manifest = 1,577
    directory files; 95 MB disk usage).
 
-### Execution 2026-12-15 (deletion)
+### Execution 2026-12-15 00:04 -0500 (deletion)
 
 - **Trigger:** user asked to run the `~/tmp` hard-limit policy and explicitly
   authorized deleting `~/tmp/deleteme`. Pre-deletion check: `/home` 1.6T used /

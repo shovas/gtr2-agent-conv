@@ -1080,7 +1080,7 @@ permission.
 **Budget**: <= 15 min investigation, then wait for user confirmation.
 **Evidence**: `df -h /home`, `du -sh` logs, `docs/tmpdir-policy.md`.
 
-**Executed 2026-12-15**: hard-limit policy triggered with `$HOME/tmp` at 211 GB
+**Executed 2026-12-15 00:04 -0500**: hard-limit policy triggered with `$HOME/tmp` at 211 GB
 (`deleteme` 207 GB + `opencode` 3.6 GB). Before deletion verified keep manifest
 1,576 files / 0 missing, all restored runtime dirs present, no process using
 `deleteme`; user explicitly authorized deleting `~/tmp/deleteme`. Ran

@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 00:11:02 -0500 - Final TMPDIR instruction audit clarifications
+
+- Added explicit protection note to `AGENTS.md` for the restored runtime under
+  `$HOME/tmp/opencode/` and cleanup keep folder
+  `../tmpdir-cleanup-keeps-20261214/` unless the user directs otherwise.
+- Added execution time (`2026-12-15 00:04 -0500`) to cleanup execution records
+  in retrospective/policy/current-mission so date/time detail is complete.
+
+
 ## 2026-12-15 00:06:29 -0500 - Require documentation of every TMPDIR limit cleanup
 
 - Updated `AGENTS.md` and `docs/tmpdir-policy.md` to require thorough

@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 00:11:02 -0500
+- Final session/instruction audit: recorded explicit preservation of restored
+  runtime in `$HOME/tmp/opencode/` + keep folder in `AGENTS.md`, and added the
+  deletion execution timestamp (`2026-12-15 00:04 -0500`) to cleanup records.
+
 ## 2026-12-15 00:06:29 -0500
 - Added TMPDIR policy + agent instruction requirement: thoroughly document every
   soft/hard-limit cleanup (trigger, date/time, before/after usage, keep/runtime

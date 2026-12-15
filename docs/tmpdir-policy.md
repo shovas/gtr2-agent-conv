@@ -202,7 +202,7 @@ the small overlay; rebuild command is in
   `$HOME/tmp/opencode/`. Deletion is expected to release ~207 GB (~14 GB ->
   ~221 GB free expected).
 
-### Execution (2026-12-15) — hard-limit cleanup completed
+### Execution (2026-12-15 00:04 -0500) — hard-limit cleanup completed
 
 - Triggered by the 64 GB hard-limit policy: `$HOME/tmp` was 211 GB total
   (`deleteme` 207 GB + `opencode` 3.6 GB). Before deletion: keep manifest 1,576
