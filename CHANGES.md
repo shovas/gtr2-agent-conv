@@ -18,7 +18,8 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   audit-clean + source-compare preserved; `F_Vee` is invalid solely due the one
   source-side zero-face member referenced by 2 variant CAS files. Updated §13
   N1/N3/N9, matrix, CAPABILITIES and knowledge topics. Quick tier
-  294/0/3 (41 modules, 38.3 s).
+  294/0/3 (41 modules, 38.3 s); normal tier 501/0/5 (64 modules,
+  554.9 s, over 300 s guideline).
 
 ## 2026-12-15 17:45:00 -0500 - Add vehicle source-gap taxonomy report; verify SCE embedded-overlay conversion
 
