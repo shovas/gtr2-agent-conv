@@ -2,6 +2,27 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - Track-package `.mts/.vrl` -> `.gmt` fix; all packages regenerated and audited
+
+- Critical fix: `track_to_gtr2` converted CUBE MTS/VRL members to GTR2 GMT payloads but
+  kept `.mts`/`.vrl` archive member names and TRK `MeshFile` extensions (and the parallel
+  `jobs>1` path missed the serial rename). Members and TRK `MeshFile` now use `.gmt`;
+  shared/local archive union keeps all location archives plus TRK/SCN shared references
+  (GTR1 `IGA_TEXTURES`, `LowTex`; GSC `AdPackStockcar`; F1 `CDB`/`CMAPS`).
+- Final packages regenerated and audited (`track_package_report.py --audit`): GTR1 v4
+  14/14 (33,127 conv/3 failed/40,002 written), GSC v2 13/13 (21,799/0/28,068),
+  F1 2000 & F1CS2000 v4 28,144/0/35,372 each, F1 2001 v5 13,894/3/19,378, F1 2002 v5
+  16,283/0/23,478, NSR v3 120,939/0/167,295, NT2003 v3 25,968/0/56,692, NT2004 v3
+  14,095/0/18,542, SCGT v3 13,292/1/15,880, TC2000 Potrero v2 7,917/0/9,135,
+  AMS Caruaru v2 751/25/1,213. Audit: 0 unresolved refs; residual AIW warnings are
+  source-side (F1 `wp_score`, NT2003 grid `bitfields`, SCGT scene).
+- Bounded vehicle batches: Copa full 920 meshes/1,358 members; SCE sample 434/977;
+  AMS sample 460/1,010; 0 failed meshes, 0 unresolved refs. SCGT `VEHICLE.MAS` uses
+  legacy `.VHS`/`.VEH`, documented unsupported.
+- GTL residual decisions documented (source-specific material names preserved;
+  Practice keys template-adapted; optional pit/rain keys documented).
+
+
 ## 2026-12-14 - F1 2001 MTS batch coverage, embedded material mapping, GTR1 TRK and package audit
 
 - F1 2001 added to the `batch_convert --family mts` roots: full MTS family run

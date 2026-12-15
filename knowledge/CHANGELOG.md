@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-14
+- Track-package `.mts`/`.vrl` members and TRK `MeshFile` renamed `.gmt` in
+  `track_to_gtr2` (serial + parallel); shared/local archive union fixed (IGA_TEXTURES,
+  LowTex, AdPackStockcar, CDB/CMAPS). All affected packages regenerated and audited
+  (`--audit`, 0 unresolved refs; source-side AIW warnings classified).
+- Vehicle samples AMS/SCE/Copa recorded (`veh_family_batch/ams_sce_copa_20261214.json`);
+  SCGT legacy VHS/VEH car data documented unsupported.
 - F12001 added to `batch_convert` `mts` roots: full MTS family 90,419 scanned ->
   90,416 written (3 not_cube_mts). Embedded MTS material tables parsed and emitted
   to GTR2 material records (`read_cube_materials`/`build_material_tail`; 4.10/4.20

@@ -100,14 +100,16 @@ corpus, and all remaining limitations explicitly justified with evidence.
 - **F1 2000/2001/2002**: MAS type-2/5/6 readers verified (118/80/63 archives); MTS
   fully decoded (the 2026-12-12 "nested MAS" reading of prefixed `.mts` was wrong:
   the prefix is MTS material/name metadata, the CUBE header sits inside).
-  Track packages (2026-12-14, current decoder): F1 2000 17/17 layouts - **14,177 MTS
-  meshes converted, 0 failed, 17,898 written**; F1 2001 17/17 layouts -
-  **13,803 converted, 3 failed members, 19,172 written** (was 20 converted /
-  10,471 failed under the `startswith` check); F1 2002 17/17 layouts -
-  **16,180 converted, 0 failed, 23,325 written** (was 316 converted / 11,920
-  rejected); F1CS2000 17/17 layouts - 14,177 converted, 0 failed, 17,898 written
-  (identical to F1 2000, the corpora are byte-identical copies); all disk-verified
-  (`$HOME/tmp/opencode/f12002_tracks_v3/`, `f12001_tracks_v3/`).
+  Track packages (2026-12-14 final v4/v5 with `.gmt` member renaming, TRK
+  MeshFile `.gmt`, material emission and complete local-archive sets): F1 2000
+  17/17 layouts - **28,144 converted, 0 failed, 35,372 written**; F1CS2000 17/17 -
+  28,144/0/35,372 (byte-identical copies); F1 2001 18 packages (17 race + Pits) -
+  **13,894 converted, 3 failed members, 19,378 written**; F1 2002 18 packages -
+  **16,283 converted, 0 failed, 23,478 written**. Audit reports 0 missing refs;
+  F1 2000/F1CS2000 AIW `wp_score` checkpoint warnings are source-side old-format
+  semantics (verified unchanged source->converted; §12.7). Evidence:
+  `$HOME/tmp/opencode/f12000_tracks_v4/`, `f1cs2000_tracks_v4/`,
+  `f12001_tracks_v5/`, `f12002_tracks_v5/`.
   Full MTS batch family (`batch_convert --family mts`): **90,419 scanned -> 90,416
   written, 3 `not_cube_mts`, EXIT=0** (`$HOME/tmp/opencode/mts_full_v4/`, F1 2001
   added as the sixth root; `mts_full_v5/` included the first material emitter;
@@ -130,11 +132,12 @@ corpus, and all remaining limitations explicitly justified with evidence.
   F12000 and F1CS2000 are now `vrl` family roots in `batch_convert.py` (regression test).
 - **NASCAR SimRacing**: MTS 4.10/4.20 readers; 1,506 `.hdr`/`.dat` MP3 pairs decoded.
 - **SCGT**: 61 type-2 `.mas`; VRL→GTR2 converter verified (13,292/13,293 batch members).
-  Track packages COMPLETE (2026-12-13, per-archive): 61/61 archives - **13,292 VRL
-  meshes converted, 1 failed** (the known invalid member), 2,588 copied, 15,880 members
-  written, **189 SCN/AIW configs extracted** from the archives (`$HOME/tmp/opencode/
-  scgt_tracks/`). The tool now extracts scene/config members from archives and falls
-  back to the VRL converter in isolated attempts.
+  Track packages COMPLETE (2026-12-14 v3, per-archive, 61/61 archives incl. `Mas/*.mas`
+  (59) + `dat/VEHICLE.MAS`, `dat/Scene.mas`): **13,292 VRL meshes converted, 1 failed**
+  (`VEGA.MAS/FNCE02.VRL` known invalid), 2,588 copied, 15,880 members written;
+  `.vrl` archive members and TRK `MeshFile` now renamed `.gmt`; audit 0 missing refs/
+  GMT parse problems (`Scene` AIW warnings are source-side SCGT AIW semantics).
+  Outputs: `$HOME/tmp/opencode/scgt_tracks_v3/`.
 - **RaceGMT**: full corpus run (2026-12-13) 643/643 written, 0 failures - also confirms
   the case-insensitive scanner finds every RaceGMT file; all 643 outputs re-parse with
   0 material problems.
@@ -147,11 +150,12 @@ corpus, and all remaining limitations explicitly justified with evidence.
   0 failures.
   Vehicle-side (2026-12-12): `convert_car()` on `GameData/Teams` (1,837 files,
   232 `.car`/`.veh`) -> 232 car stubs, 960 archive members, 960 textures, 0 failed.
-  Track packaging (2026-12-14): `track_to_gtr2.py` run on all 14 GTR1 locations
-  (Brno, Monza, Spa, Barcelona, ...) -> 14/14 packaged, 39,934 output files, 3
-  failed members (exactly the `GMOTOR_GMT_1.00` files), 14 TRKs reused verbatim;
-  40/40 sampled output GMT members re-parse with meshes. Outputs:
-  `$HOME/tmp/opencode/gtr1_tracks_20261214/`.
+  Track packaging (2026-12-14 final v4): all 14 locations -> **33,127 converted,
+  6,875 copied, 3 failed (the `GMOTOR_GMT_1.00` files), 40,002 written**; source
+  TRKs rewritten from GTR1 shared names (`teammaps.gtr`->`teammaps2.gtr`,
+  `Skies*.gtr`->layout stock sky), shared `IGA_TEXTURES.gtr` and all local
+  archives included; package audit reports 0 missing refs / 0 AIW/GDB/GMT
+  problems across 14 packages. Outputs: `$HOME/tmp/opencode/gtr1_tracks_v4/`.
 
 ### 2.3 Test tiers (measured)
 
@@ -358,6 +362,19 @@ long-term; bounded investigation budgets per step).
   **114 failed** (members the geometry quality gate rejects), 1,473 members written.
   Regression test `tests/test_track_to_gtr2.py` (2 tests). Remaining: full-corpus
   runs per title and review of the 114 rejects.
+  GSC v2 regeneration (2026-12-14): **13/13 layouts, 21,799 converted, 0 failed,
+  6,269 copied, 28,068 written**; `ReizaCommon/AdPackStockcar.MAS` now included,
+  audit 0 missing refs (`$HOME/tmp/opencode/gsc_tracks_v2/`). TC2000 `Potrero`/
+  `PotreroWet` v2 regenerated (7,917 converted, 0 failed, audit clean); AMS
+  `Caruaru` v2 regenerated (751 converted, 25 quality-gate rejects, unresolved refs
+  fixed, audit clean). Vehicle-side bounded batches (2026-12-14, `$HOME/tmp/opencode/veh_family_batch/ams_sce_copa_20261214.json`):
+  Copa full Vehicles 920 meshes / 1,358 archive members / 53 textures; SCE sample
+  (F_Classic, PaceCar, SuperV8) 434 meshes / 977 members / 127 textures; AMS sample
+  (PaceCar, F_Vee, ARC_Camaro) 460 meshes / 1,010 members / 210 textures; all 0
+  failed meshes, 0 unresolved refs/textures. `validate_output` reported 1 error on
+  multi-archive trees (helper expects one .gtr per single-car output, not a
+  conversion failure). SCGT `dat/VEHICLE.MAS` holds legacy `.VHS`/`.VEH` records
+  (not rF1 text `.veh`); car conversion remains unsupported/documented.
 - **Next steps**:
   1. **Full corpus coverage measurement**: `batch_convert.py --jobs 4 --limit 0` (4 original
      roots) writing to `$HOME/tmp/opencode/gsc_full/`. Done-when: report with
@@ -621,12 +638,11 @@ long-term; bounded investigation budgets per step).
 - Vehicle-side (2026-12-12): `convert_car()` on `GameData/Vehicles` (2,664 files, 181
   `.veh`) -> 823 archive members, 1,533 textures, 0 failed meshes (manifest
   `$HOME/tmp/opencode/veh_family_batch/manifest.json`).
-- Track assembly (2026-12-13, `track_to_gtr2.py`): first run 125 layouts with 0 meshes
-  converted (before the MTS fix). **REGENERATED 2026-12-14 after the CUBE vertex-buffer
-  decoder and two resolver fixes: 125/125 layouts, all `EXIT=0` - 92,022 MTS meshes
-  converted (was 0), 0 failed, 133,635 members written**; `track_package_report.py`
-  confirms written counts match archive members on disk for every package
-  (`$HOME/tmp/opencode/nascar_sr2_tracks/`).
+- Track assembly (2026-12-14 v3 final): **125/125 layouts, 120,939 converted,
+  46,356 copied, 0 failed, 167,295 members written**; `.mts` members and TRK
+  `MeshFile` renamed `.gmt`, embedded materials emitted; package audit reports 0
+  missing refs / 0 AIW/GDB/GMT problems across 125 packages
+  (`$HOME/tmp/opencode/nsr_tracks_v3/`).
 - **Next steps**: 4.20 geometry is hard-blocked (needs external bone data, §4 blocker 11);
   the few 4.10 members with triangles are the only convertible slice. Audio: the
   1,506 `.hdr`/`.dat` pairs are Miles sound banks; no Miles decoder exists in the
@@ -644,14 +660,13 @@ long-term; bounded investigation budgets per step).
 - **Next steps**: runtime validation where the harness is available.
 
 ### WS15 — NASCAR Thunder 2003 / 2004 (P2, new 2026-12-12)
-- Track assembly: first run (2026-12-13) converted only 406 meshes. **REGENERATED
-  2026-12-14 after the MTS decoder: 60/60 layouts, all `EXIT=0` - 21,061 MTS meshes
-  converted, 0 failed, 47,745 members written**, disk-verified
-  (`$HOME/tmp/opencode/nt2003b_tracks/`). NT2004 has no loose scene files and its
-  archives carry no `.scn/.aiw/.gdb/.cam/.cin` members, so it is packaged per event
-  directory: **21 event packages, all EXIT=0 - 12,011 MTS meshes converted, 0 failed,
-  15,547 members written** (TRKs synthesized), disk-verified
-  (`$HOME/tmp/opencode/nt2004_tracks/`).
+- Track assembly (2026-12-14 final): NT2003 v3 **60/60 layouts, 25,968 converted,
+  30,724 copied, 0 failed, 56,692 members written**; audit 0 missing refs; 2
+  source-side AIW `bitfields` warnings (Bristol, Sears_Point grid classes)
+  (`$HOME/tmp/opencode/nt2003_tracks_v3/`). NT2004 v3 **26 source track folders,
+  14,095 converted, 0 failed, 18,542 written**; audit 0 missing
+  (`$HOME/tmp/opencode/nt2004_tracks_v3/`). Both use `.mts`->`.gmt`, TRK
+  `MeshFile=.gmt` and embedded material emission.
 - **Status**: first coverage measured. NT2003: 179 MAS type-3 archives all read OK;
   10,397 `.mts`, 4,486 `.tga`, 3,437 `.bmp`, 668 `.anm` members. NT2004: 136 MAS type-3
   all OK; 14,250 `.mts`, 3,966 `.dds`, 1,199 `.tga`, 674 `.anm`, 324 `.bmp`.
@@ -909,13 +924,13 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | DONE (Lexus 1,712/1,712; Superleague 3,734/3,773; TC 2000 18,574/18,888) |
 | 15 | Hard blockers (f0, column 4, small_b, HAT; **MTS 4.20/skinned is SOLVED**, remove from dead-end scope) — consumer tracing only (§5) | P3 | ≤8 attempts each | Decoder or documented blocker | DEAD END (do not repeat) |
 | 16 | Disk hygiene: free space, review staged `.deleteme`, stage old scratch per policy (§12.2) | P0 (operational) | ≤15 min + user review | `/home` space recovered; policy followed | OPEN |
-| 17 | Documentation/dashboard truth pass: `conversion_status.py`, FEATURES/CAPABILITIES, SUMMARY/SOURCES/corpus-reference, full-conversion-plan, status-handoff/task-plan, matrix, testing counts (§12.3) | P1 | one session | No stale claims; grep/dashboard tests pass | OPEN |
+| 17 | Documentation/dashboard truth pass: `conversion_status.py`, FEATURES/CAPABILITIES, SUMMARY/SOURCES/corpus-reference, full-conversion-plan, status-handoff/task-plan, matrix, testing counts (§12.3) | P1 | one session | No stale claims; grep/dashboard tests pass | DONE (2026-12-14; 19b9ae7 + follow-ups) |
 | 18 | Add F1 2001 to `batch_convert` `mts` family + full rerun + docs counts (§12.4) | P1 | ≤20 min code + ~15 min run | F12001 included; 90,416/90,419 written, 3 skipped; tests pass | DONE (2026-12-14) |
 | 19 | MTS material/texture parsing and GTR2 material emission + bounded validation (§12.5) | P1 | ≤1–2 h probe/code; rerun after | Sampled outputs preserve source material/texture names; fallback tested | DONE (2026-12-14; bounded 493/500 + full rerun v6) |
-| 20 | Track-package shared-ref fixes & stale regeneration: GTR1 TRK conventions, GSC 13, F1 2000/F1CS2000 17+17, TC2000 SantaFe, AMS Caruaru (§12.6) | P1 | ≤1 session code + 20 min–2 h runs | `unresolved_mas == []`; all TRK refs resolve | OPEN |
-| 21 | Extend `track_package_report.py` with semantic/dependency audit (TRK refs, AIW/GDB, materials, GMT reparse) + tests; audit all packages (§12.7) | P1 | one session + ≤30 min audit | 0 unresolved refs on regenerated packages; classified residuals | OPEN |
-| 22 | Vehicle-side coverage: AMS/SCE/Copa `convert_car` batches, SCGT car-format bounded investigation (§12.8) | P2 | Copa min; SCE/AMS bounded ≤30 min; full optional background | Manifest/report per family; matrix `?` filled; SCGT documented | OPEN |
-| 23 | GTL residual parity: 13 material names, GDB Practice/pit keys (§12.9) | P2 | one session | Mapping or documented decision; GTL test clean | OPEN |
+| 20 | Track-package shared-ref fixes & stale regeneration: GTR1 TRK conventions, GSC 13, F1 2000/F1CS2000 17+17, TC2000 SantaFe, AMS Caruaru (§12.6) | P1 | ≤1 session code + 20 min–2 h runs | `unresolved_mas == []`; all TRK refs resolve | DONE (2026-12-14; all final packages regenerated, `.mts/.vrl`->`.gmt`) |
+| 21 | Extend `track_package_report.py` with semantic/dependency audit (TRK refs, AIW/GDB, materials, GMT reparse) + tests; audit all packages (§12.7) | P1 | one session + ≤30 min audit | 0 unresolved refs on regenerated packages; classified residuals | DONE (2026-12-14; source-side AIW warnings classified) |
+| 22 | Vehicle-side coverage: AMS/SCE/Copa `convert_car` batches, SCGT car-format bounded investigation (§12.8) | P2 | Copa min; SCE/AMS bounded ≤30 min; full optional background | Manifest/report per family; matrix `?` filled; SCGT documented | DONE/PARTIAL (bounded sample report 2026-12-14; SCGT legacy VHS documented) |
+| 23 | GTL residual parity: 13 material names, GDB Practice/pit keys (§12.9) | P2 | one session | Mapping or documented decision; GTL test clean | DONE (decisions documented 2026-12-14) |
 | 24 | Physics/audio fidelity follow-ups + vehicle manifest dedupe (§12.10) | P2 | 1–2 sessions bounded | Physics table/transfer; manifest clean; docs/tests updated | OPEN |
 | 25 | Residual cases/optional: classify F1 2001 2 invalid `.mts`; optional corrected `gsc_survey`; MTS visual oracle blocked (§12.11) | P3 | bounded ≤2 h / optional 3.6 h | Classified or documented blocker | OPEN |
 
@@ -953,22 +968,25 @@ every verified change.
   written); F1 2002 17/17 (16,180 converted, 0 failed, 23,325 written); F1CS2000 17/17
   (14,177/0/17,898). GSC 13/13 layouts, TC 2000 24/24, Top Race 24/24, Superleague 6/6,
   Copa 6/6, Lexus 3/3, AMS 122/122, SCE 70/70, NASCAR SimRacing 125/125, NT2003 60/60,
-  NT2004 21/21, GTR1 14/14 track packages exist. **Several early packages are stale**
-  because they predate the shared-archive resolver (§12.6), and reused GTR1 TRKs reference
-  GTR1-only shared names.
+  NT2004 26/26, GTR1 14/14 track packages exist. **All track packages were regenerated
+  2026-12-14** (§12.6): `.mts`/`.vrl` archive members and TRK `MeshFile` renamed `.gmt`,
+  shared archives resolved (GSC `AdPackStockcar`, F1 `CDB`/`CMAPS`, GTR1 `IGA_TEXTURES`/
+  shared names), embedded MTS materials emitted, and `track_package_report.py --audit`
+  reports 0 missing refs (source-side AIW warnings classified).
 - **MTS material/texture fidelity is implemented** (2026-12-14): embedded material tables
   are parsed for plain 4.10/4.20 and prefixed 4.01 and emitted as GTR2 material records
   with per-mesh indices; template fallback remains for malformed/absent tables. Full
   rerun `mts_full_v6/`: 90,416/90,419 written; 200/200 sampled outputs re-parse,
   195/200 carry source materials, 0 material warnings. (v5 was superseded by v6.)
-- **Vehicle-side**: `veh_family_batch` covers 19 families but not AMS (1,310 `.veh`),
-  SCE (503 `.veh`) or Copa (18 `.veh`); a bounded Copa probe converted `CamaroSS_SC`
-  (129 meshes, 231 archive members, 0 failed). SCGT has no loose `.veh/.car/.hdv` (§12.8).
-- **Working tree**: clean, **22 commits ahead of `origin/master`**; pushes require a fresh
+- **Vehicle-side**: `veh_family_batch` covers 19 families plus bounded 2026-12-14
+  AMS/SCE/Copa samples (Copa full 920 meshes/1,358 members; SCE 434/977; AMS 460/1,010;
+  0 failed meshes, 0 unresolved refs); SCGT `VEHICLE.MAS` holds legacy `.VHS`/`.VEH`
+  records, documented unsupported (§12.8).
+- **Working tree**: clean, commits are ahead of `origin/master`; pushes require a fresh
   explicit prompt and passing `python3 pre_push_check.py`.
-- **Operational alert**: `/home` is **99% full (28 GB free)** and `$HOME/tmp/opencode` is
-  **188 GB**; staged `.deleteme` dirs total 81 GB awaiting user review. Run §12.2 before
-  any large regeneration.
+- **Operational alert**: `/home` is **100% full (14 GB free)** and `$HOME/tmp/opencode`
+  holds the new package/scratch trees; staged `.deleteme` dirs total 81 GB awaiting user
+  review. Run §12.2 before any large regeneration.
 - **Runtime critical path remains blocked** (wineserver `\Device` denial -> no `winex11`
   -> `null+0x36E`); see §12.12. All runtime experiments must use the UMU-Proton+DXVK path
   in `docs/gtr2-runtime-setup.md` (plain Wine is excluded).
@@ -976,7 +994,7 @@ every verified change.
 ### 12.1 Completed baseline (do not redo)
 
 1. ~~**Normal test tier**~~ [DONE 2026-12-14] — 459 tests, 0 failures, 5 skipped (718 s);
-   quick is 254 tests, 0 failures, 3 skipped, 29 modules (37–160 s load-dependent).
+   quick is 255 tests, 0 failures, 3 skipped, 29 modules (37–66 s light / up to 160 s load-dependent).
    `tests/test_mts_format.py` pre-existing stale assertions were fixed structurally
    (`c34307f`).
 2. ~~**MTS fidelity: submeshes + normals/UVs**~~ [DONE 2026-12-14, `2ce52b6`] —
@@ -1181,7 +1199,7 @@ material type cannot be mapped.
 **Budget**: probe + parser/emitter/tests <= 1–2 h; full rerun ~5–15 min + disk.
 **Evidence**: `mts_materials_probe` notes inline in this section, `mts_full_v6/` outputs, tests.
 
-### 12.6 Track-package shared-ref fixes and stale package regeneration (P1)
+### 12.6 Track-package shared-ref fixes and stale package regeneration (P1) - DONE 2026-12-14
 
 **Objective**: fix missing shared-archive references in track packages and reuse GTR1 TRK
 conventions; regenerate packages produced before the current resolver.
@@ -1218,15 +1236,27 @@ conventions; regenerate packages produced before the current resolver.
 3. Run a quick disk-count + reference audit (`track_package_report.py` after §12.7) and
    sample GMT reparse; update docs/current-mission/matrix/CHANGES.
 
+**Done 2026-12-14**: fixed `track_to_gtr2` (a) GTR1 shared TRK rewrite, (b) shared
+archive discovery + full local archive union, (c) `.mts`/`.vrl` archive member and TRK
+`MeshFile` rename to `.gmt` in both serial and parallel paths (parallel bug fixed in
+`08d64c9`). Regenerated final packages and audited:
+GTR1 v4 14/14 (33,127 converted, 3 failed `GMOTOR`, 40,002 written; 0 missing refs);
+GSC v2 13/13 (21,799/0/28,068; `AdPackStockcar` included; 0 missing);
+F1 2000/F1CS2000 v4 28,144/0/35,372 each; F1 2001 v5 18 packages 13,894/3/19,378;
+F1 2002 v5 18 packages 16,283/0/23,478; NSR v3 125/125 120,939/0/167,295;
+NT2003 v3 60/60 25,968/0/56,692; NT2004 v3 26 folders 14,095/0/18,542; SCGT v3 61/61
+archives 13,292/1/15,880 (includes `dat/` archives); TC2000 Potrero/PotreroWet v2
+7,917/0/9,135; AMS Caruaru v2 751/25/1,213. Audit reports 0 unresolved MASFile refs
+everywhere. Evidence directories carry `_v2`/`_v3`/`_v4`/`_v5` suffixes.
+
 **Done-when**: regenerated package TRKs contain no unresolved `MASFile` references and
 `report["unresolved_mas"] == []`; GTR1 TRKs reference valid GTR2 shared conventions; tests
 pass; evidence report paths recorded.
 **Budget**: code/test <= 1 session; regeneration 20 min–2 h depending title/budget; do §12.2
 first.
-**Evidence**: `$HOME/tmp/opencode/gsc_tracks_v2/`, `f12000_tracks_v2/`,
-`f1cs2000_tracks_v2/`, `tc2000_santafe_v2/`, `ams_caruaru_v2/` (or documented equivalents).
+**Evidence**: `$HOME/tmp/opencode/` final dirs listed above.
 
-### 12.7 Track-package semantic/dependency validator (P1)
+### 12.7 Track-package semantic/dependency validator (P1) - DONE 2026-12-14
 
 **Objective**: replace count-only package verification with a reusable audit that catches
 missing TRK archives and structural/config problems before runtime.
@@ -1250,12 +1280,21 @@ checks.
    Lexus/etc.) and record a summary table (packages, TRK refs, missing, GMT samples
    parsed/material issues) in docs/evidence.
 
+**Done 2026-12-14**: `69b31b2` added `audit_package()` and `track_package_report.py
+--audit` (TRK refs case-insensitive against package/content/stock shared; AIW
+waypoints; GDB parse; sampled GMT parse/material checks) + tests. Final run results:
+GTR1 14/14 clean; GSC 13/13 clean; F1 2001/F1 2002 18/18 clean each; NSR 125/125
+clean; NT2004 26/26 clean; TC2000/AMS clean; F1 2000/F1CS2000 17/17 each have
+source-side `wp_score` checkpoint warnings (preserved source values); NT2003 2/60
+source-side grid `bitfields` warnings (Bristol, Sears_Point); SCGT `scene` AIW
+warnings source-side. No missing refs/GMT/GDB problems remain.
+
 **Done-when**: audit implemented, tested, and run across packages; regenerated packages
 report 0 missing refs; classified residual issues (e.g. shared stock-only names) explicit.
 **Budget**: one session code/tests + <= 30 min audit.
-**Evidence**: audit report under `$HOME/tmp/opencode/track_package_audit/` + tests.
+**Evidence**: `track_package_report.py --audit` output and tests.
 
-### 12.8 Vehicle-side coverage: AMS / SCE / Copa and SCGT car format (P2)
+### 12.8 Vehicle-side coverage: AMS / SCE / Copa and SCGT car format (P2) - PARTIAL/DONE 2026-12-14
 
 **Objective**: fill `?` car rows in the conversion matrix and verify the shared
 `convert_car()` path on all GSC-family vehicle corpora; resolve/doc SCGT car support.
@@ -1279,11 +1318,14 @@ members, 0 failed meshes, no unresolved refs. SCGT has no loose `.veh/.car/.hdv`
 3. SCGT: bounded investigation of car data inside `Mas/*.MAS` / `dat` / `.dal` (≤30 min);
    either decode/document a converter path or document unsupported with evidence (do not
    guess a format). Also note SCGT has no `.veh` (don't run convert_car blindly).
-**Done-when**: measured batch reports for AMS/SCE/Copa (0 crashes; failures classified),
-matrix rows updated, SCGT evidence-backed; tests/quick pass if code changes.
-**Budget**: Copa minutes; SCE/AMS bounded ≤30 min, full batches optional background;
-SCGT probe ≤30 min.
-**Evidence**: `$HOME/tmp/opencode/veh_family_batch/*`, matrix diff, SCGT note.
+**Done 2026-12-14**: bounded sample report written
+`$HOME/tmp/opencode/veh_family_batch/ams_sce_copa_20261214.json`: Copa full 920
+meshes/1,358 members/53 textures; SCE sample 434/977/127; AMS sample 460/1,010/210;
+0 failed meshes / 0 unresolved refs/textures; `validate_output` multi-archive note
+(helper expects one .gtr for single-car output). SCGT `VEHICLE.MAS` contains legacy
+`.VHS`/`.VEH` records, not rF1 `.veh`; documented unsupported. Remaining optional:
+full AMS/SCE batches if desired (bounded samples recorded in matrix/§2.2).
+**Evidence**: `$HOME/tmp/opencode/veh_family_batch/ams_sce_copa_20261214.json`.
 
 ### 12.9 GTL residual parity (P2)
 
@@ -1397,14 +1439,14 @@ Do not rerun a rejected experiment without materially new evidence; add a row to
 | #13 Top Race | DONE |
 | #14 Superleague/TC2000/Lexus | DONE |
 | #15 hard blockers | MTS SOLVED; others remain dead ends |
-| #16 disk hygiene | OPEN (§12.2) |
-| #17 docs/dashboard truth pass | OPEN (§12.3) |
+| #16 disk hygiene | OPEN (15 GB free; user review of staged `.deleteme` needed) |
+| #17 docs/dashboard truth pass | DONE 2026-12-14 (19b9ae7 + this pass) |
 | #18 F1 2001 MTS batch family | DONE (90,416/90,419 written) |
 | #19 MTS material/texture mapping | DONE (bounded 493/500; full rerun v6) |
-| #20 track package refs + stale regeneration | OPEN (§12.6) |
-| #21 track package semantic validator | OPEN (§12.7) |
-| #22 vehicle coverage AMS/SCE/Copa + SCGT | OPEN (§12.8) |
-| #23 GTL residual parity | OPEN (§12.9) |
+| #20 track package refs + stale regeneration | DONE 2026-12-14 (all final dirs audited) |
+| #21 track package semantic validator | DONE 2026-12-14 |
+| #22 vehicle coverage AMS/SCE/Copa + SCGT | PARTIAL/DONE (bounded sample; SCGT legacy VHS documented) |
+| #23 GTL residual parity | DONE (decisions documented) |
 | #24 physics/audio fidelity + manifest hygiene | OPEN (§12.10) |
 | #25 residual/optional cases | OPEN (§12.11) |
 
