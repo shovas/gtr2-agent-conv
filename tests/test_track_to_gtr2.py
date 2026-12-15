@@ -149,14 +149,15 @@ class AmsTrackPackageTest(unittest.TestCase):
                 dir=os.environ.get("TMPDIR", "/tmp")) as td:
             src = Path(td) / "small.mas"
             mas_tool.write_archive(src, [sample], mas_type=0)
-            out = Path(td) / "out.gtr"
-            rep = track_to_gtr2.convert_mas(src, out, jobs=1)
-            self.assertEqual(rep["converted"], 1)
-            _mtype, members = mas_tool.read_archive(out)
-            self.assertEqual([m.name for m in members], ["PLANE53.gmt"])
-            parsed = gmt_format.parse_gmt(members[0].name, members[0].data)
-            self.assertTrue(parsed.meshes)
-            self.assertEqual(parsed.materials[0].name, "TREEC")
+            for jobs in (1, 2):
+                out = Path(td) / f"out{jobs}.gtr"
+                rep = track_to_gtr2.convert_mas(src, out, jobs=jobs)
+                self.assertEqual(rep["converted"], 1)
+                _mtype, members = mas_tool.read_archive(out)
+                self.assertEqual([m.name for m in members], ["PLANE53.gmt"])
+                parsed = gmt_format.parse_gmt(members[0].name, members[0].data)
+                self.assertTrue(parsed.meshes)
+                self.assertEqual(parsed.materials[0].name, "TREEC")
 
     def test_gtr1_shared_trk_names_rewritten(self):
         """GTR1 Skies/TeamMaps shared names become GTR2 conventions."""

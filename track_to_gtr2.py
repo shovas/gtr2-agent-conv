@@ -248,7 +248,8 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                     report["failed"] += 1
                     continue
                 entry = mas_tool.Entry(
-                    name=entry.name, offset=0, size=len(converted), zsize=0,
+                    name=_mesh_member_name(entry.name), offset=0,
+                    size=len(converted), zsize=0,
                     type=entry.type, flags=entry.flags, data=converted)
                 report["converted"] += 1
                 converted_count += 1
