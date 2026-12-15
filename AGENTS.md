@@ -102,14 +102,16 @@ a nested document (a new `knowledge/topics/*.md`, or a `docs/*.md` guide that fu
 work depends on), also update `knowledge/INDEX.md` in the same change: add a topic row
 (keywords/aliases, use-for, relative link) and, if it answers a recurring question, a
 quick-navigation line. Prefer linking from an existing row over duplicating content,
-keep the index ≤16 KiB, and make links relative to the index file.
+keep the index ≤16 KiB (soft limit: warn only, never drop detail to hit it), and make
+links relative to the index file.
 At the start of substantive tasks consult `knowledge/INDEX.md`, identify direct
 and adjacent topics, read topic docs, then original sources for authoritative
 detail — never rely solely on summaries when originals exist. Use targeted
 search/partial reads; record new findings, stale claims, and exact retrieval
 context (paths, sections, symbols, offsets). Distinguish source facts from
 interpretation and experiments; report actual examination depth. Keep AGENTS.md
-≤12 KiB (soft limit: warn only, never drop detail to hit it) and indexes ≤16 KiB; split detail into `topics/`.
+≤12 KiB and indexes ≤16 KiB as **soft limits** (warn only — never drop detail to
+hit them); split detail into `topics/`.
 
 ## Research and working method
 Own problems autonomously from investigation to verified result. Decompose into

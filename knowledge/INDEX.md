@@ -79,4 +79,5 @@ original source listed in `SOURCES.md` for authoritative detail.
 
 Update the affected topic doc, `SUMMARY.md`, `SOURCES.md`, and `CHANGELOG.md`
 whenever a verified finding, capability, or limitation changes. Keep this index
-short; put detail in `topics/`. See `AGENTS.md` for authoritative rules.
+short (≤16 KiB is a soft guideline — warn only, never drop detail to hit it);
+put detail in `topics/`. See `AGENTS.md` for authoritative rules.
