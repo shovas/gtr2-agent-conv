@@ -10,7 +10,8 @@ normalized to `${TMPDIR:-/tmp}` and describe that former root. Prefer
 `${TMPDIR:-/tmp}/opencode` for scratch. On 2026-12-15 the restored GTR2
 runtime and all scratch were moved from legacy `$HOME/tmp` to `/tmp` (the
 `${TMPDIR:-/tmp}` fallback while `TMPDIR` is unset); the runtime is now at
-`/tmp/opencode/`. Details in "Migration execution" below.
+`/tmp/opencode/`. Details in "Migration execution" below; full session
+retrospective/runbook/pitfalls/follow-ups: `docs/tmpdir-migration-20261215.md`.
 
 **Storage / durability note (2026-12-15):** `/tmp` is a shared 64 GB
 loop-backed filesystem (`/dev/loop0`, backed by the host's `var/fsimgs/tmpfile`

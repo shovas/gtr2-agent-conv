@@ -2,6 +2,22 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 17:23:00 -0500 - Document full TMPDIR→/tmp migration retrospective and runbook
+
+- Added `docs/tmpdir-migration-20261215.md` (indexed in `knowledge/INDEX.md` and
+  linked from the cleanup-archive topic/policy): complete session timeline and
+  commit table, pre-migration inventory, standardization details, physical move
+  steps/commands/checksums, symlink/ICD fixes, runtime smoke and bounded
+  conversion verification, outside-git changes (`~/.bashrc`, archive docs),
+  pitfalls (PII path false positives, bulk-replace mistakes, archive manifest
+  drift, shared `/tmp` `df` vs `du`, lazy X11 import), reproduction commands,
+  and follow-ups (predictable default output names, 139 historical archive
+  scripts with old paths, durable runtime backup/tmpfiles risk, old scratch
+  cleanup, central TMPDIR helper/test, archive manifest consistency check,
+  pinned runtime vs custom `TMPDIR`).
+- Documentation only; no code behavior change. Quick tier 305 tests / 0
+  failures / 3 skipped (46 modules, 33.0 s).
+
 ## 2026-12-15 17:03:00 -0500 - Record shared TMPDIR capacity, cleanup, ENOSPC and secure-naming instructions
 
 - Added instructions to `AGENTS.md`, `docs/tmpdir-policy.md`,

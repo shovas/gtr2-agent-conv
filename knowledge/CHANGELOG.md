@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-15 17:23:00 -0500
+- Added indexed `docs/tmpdir-migration-20261215.md` documenting the complete
+  2026-12-15 TMPDIR/`/tmp` session: commits, before/after inventory, migration
+  commands/verification, runtime symlink/ICD fixes, sanity checks, outside-git
+  `.bashrc`/archive changes, pitfalls, reproduce commands, current state and
+  follow-ups; linked from policy and cleanup-archive topic. Quick 305/0/3
+  (46 modules, 33.0 s).
 ## 2026-12-15 17:03:00 -0500
 - Recorded shared-TMPDIR operational instructions in `AGENTS.md`,
   `docs/tmpdir-policy.md`, `docs/resource-limits.md`, and this archive topic:

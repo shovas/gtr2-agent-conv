@@ -120,6 +120,7 @@ PY
 
 ## Source records
 
+- `docs/tmpdir-migration-20261215.md` — full 2026-12-15 TMPDIR→`/tmp` migration retrospective/runbook: timeline, commits, inventory, commands, verification, pitfalls, outside-git changes, follow-ups.
 - `docs/tmp-cleanup-20261214.md` — cleanup retrospective, timeline, recovery guide.
 - `docs/archive-reorganization-20261215.md` — reorganization process, mapping, dedupe, verification.
 - `docs/tmpdir-policy.md` — scratch policy, 32/64 GB limits, per-date reviews/executions.
