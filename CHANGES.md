@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 17:48:00 -0500 - Clarify git push reporting instructions
+
+- Updated `AGENTS.md` git push protocol to require always reporting the check
+  result, explicitly stating the number of commits pushed (`0` when everything
+  was already up-to-date), ref range, and remote/branch.
+
 ## 2026-12-15 17:30:00 -0500 - Record TMPDIR migration session handoff
 
 - Updated `docs/handoff-20261215.md` with the current 17:30 handoff (HEAD
