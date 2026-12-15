@@ -66,5 +66,48 @@ class TrackPackageReportTest(unittest.TestCase):
             self.assertEqual(code, 0, out)
 
 
+    def test_audit_package_flags_missing_and_allows_shared_names(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            pkg = Path(td) / "Track_A"
+            pkg.mkdir()
+            _archive(pkg / "Track.GTR", 1)
+            (pkg / "Track.trk").write_text(
+                "CUBEASF\r\n"
+                "MASFile=track.gtr\r\n"
+                "MASFile=Track.gtr // comment\r\n"
+                "MASFile=Misc.gtr\r\n"
+                "MASFile=TeamMaps2.gtr\r\n"
+                "MASFile=Skies_central.gtr\r\n"
+                "MASFile=Missing.gtr\r\n", encoding="latin-1")
+            res = reporter.audit_package(pkg, sample_gmt=1)
+            self.assertIn("missing.gtr", res["missing_mas"])
+            self.assertNotIn("misc.gtr", res["missing_mas"])
+            self.assertNotIn("teammaps2.gtr", res["missing_mas"])
+            self.assertNotIn("skies_central.gtr", res["missing_mas"])
+            self.assertNotIn("track.gtr", res["missing_mas"])
+            self.assertEqual(res["trk_refs"], 6)
+            # Adding the missing archive resolves the audit.
+            _archive(pkg / "missing.GTR", 1)
+            res2 = reporter.audit_package(pkg, sample_gmt=1)
+            self.assertEqual(res2["missing_mas"], [])
+            code = reporter.main(["track_package_report.py", str(Path(td)),
+                                  "--audit"])
+            self.assertEqual(code, 0)
+
+    def test_audit_package_content_dir_resolves_shared_archives(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = Path(td)
+            content = root / "content"
+            pkg = root / "Track_B"
+            content.mkdir(); pkg.mkdir()
+            _archive(content / "SharedMesh.gtr", 1)
+            (pkg / "Track.trk").write_text("MASFile=SharedMesh.gtr\r\n",
+                                           encoding="latin-1")
+            res = reporter.audit_package(pkg, content_dir=content,
+                                         sample_gmt=1)
+            self.assertEqual(res["missing_mas"], [])
+
 if __name__ == "__main__":
     unittest.main()
