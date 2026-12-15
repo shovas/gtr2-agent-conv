@@ -179,7 +179,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 298 (0 failures, 3 skipped, 43 modules) | 37.4 s (2026-12-15 run after combined install-tree audit) | First for any scoped change |
-| Normal | 503 (0 failures, 5 skipped, 65 modules) | 592.5 s (2026-12-15 run after track audit extensions; 300 s guideline warning) | Shared/risky code |
+| Normal | 505 (0 failures, 5 skipped, 66 modules) | 524.8 s (2026-12-15 run after combined install-tree audit; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---

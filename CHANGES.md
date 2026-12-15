@@ -17,7 +17,8 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   track/legacy tags outside), 15 tracks/34 TRKs/12,197 TRK mesh refs/0 problems,
   Talent 223/223 valid, 0 collisions; missing `UIData`/`Music` reported as gaps.
   Updated §13 N8/N15, CAPABILITIES/FEATURES/AGENTS/knowledge/changelog.
-  Quick tier 298/0/3 (43 modules, 37.4 s).
+  Quick tier 298/0/3 (43 modules, 37.4 s); normal tier 505/0/5
+  (66 modules, 524.8 s, over 300 s guideline).
 
 ## 2026-12-15 19:15:00 -0500 - Extend track semantic audit with HAT/TRK mesh/AIW/GDB checks
 
