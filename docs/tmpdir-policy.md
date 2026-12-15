@@ -118,13 +118,13 @@ their leisure. **Execution:** old candidates staged on 2026-12-01 into
 `opencode/` 204 GB, 115 `tmp*` test dirs 5.5 GB, old cleanup 1.3 GB, etc.).
 Reviewed read-only; **no deletion performed**.
 
-- **Keep folder:** `../tmpdir-cleanup-keeps-20261214/` (46.7 MB, 1,346 files,
+- **Keep folder:** `../tmpdir-cleanup-keeps-20261214/` (47.5 MB, 1,451 files,
   manifest at `KEEP_MANIFEST.json`) preserves the small unique evidence cited
   by repo docs: blocker/runtime `RESULTS.md` notes, coverage `MEASUREMENT.md`
   and batch reports/manifests (`f1_coverage`, `gsc_full*`, `rr_full`,
   `f12000_vrl_full`, `f12002/f1c_mts_full`, `gsc_family_full`,
   `veh_family_batch`, `rf1_vehicle_batch`, `race07_full_count` reports),
-  cleanup manifests, small measurement/run scripts + runtime configs (`Config.ini`, `Shovas.PLR`, `user.reg`), final package report JSON/logs (1,014 files, 0.66 MB), runtime session/launch logs, `race07_pilot_fix*`/lexus/volvo metadata, all `gtr2_*_evidence` dirs, and the docs-cited `gtr2_acceptance` screenshots/logs (uncited duplicates trimmed).
+  cleanup manifests, small measurement/run scripts + runtime configs (`Config.ini`, `Shovas.PLR`, `user.reg`), final package report JSON/logs (1,014 files, 0.66 MB), runtime session/launch logs, `race07_pilot_fix*`/lexus/volvo metadata, runtime debugging tools (`gtr2_gpu_probe/tools`), small reference MTS importer source (`f1c_mts_importer`), audit/diagnostic notes JSON+txt (Race07 ref audits, material names, bisect/hang notes), all `gtr2_*_evidence` dirs, and the docs-cited `gtr2_acceptance` screenshots/logs (uncited duplicates trimmed).
 - **Safe to delete (not kept):** all large converted output trees
   (`mts_full*`, `*_tracks*`, `gsc_tracks*`, `gsc_full2/3`, `sce_tracks`,
   `ams_full*`, `rr_full` output trees, `veh_family_batch` output trees,
