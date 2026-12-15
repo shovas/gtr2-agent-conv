@@ -396,16 +396,32 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     if content is not None:
         report["archives_reused"] = reused
 
-    for path in sorted(layout.iterdir()):
-        suffix = path.suffix.lower()
-        if suffix in (".gdb", ".cam", ".cin"):
-            (target / path.name).write_bytes(_config_bytes(path))
-            report["configs"].append(path.name)
-        elif suffix == ".aiw":
-            text = _config_bytes(path).decode("latin-1")
-            (target / path.name).write_bytes(
-                stt.aiw_for_simbin(text).encode("latin-1"))
-            report["configs"].append(path.name)
+    # Per-layout config files; some titles (NASCAR SimRacing, NT2003/2004)
+    # keep one shared AIW/CAM at the location root while layout subdirs carry
+    # only SCN/GDB/CIN. Fall back to a unique parent-location file when the
+    # layout omits a suffix, without inventing or crossing layout identities.
+    fallback_used: list[str] = []
+    for suffix in (".gdb", ".cam", ".cin", ".aiw"):
+        paths = sorted(p for p in layout.iterdir()
+                       if p.is_file() and p.suffix.lower() == suffix)
+        if not paths:
+            parent_paths = sorted(
+                p for p in location.iterdir()
+                if p.is_file() and p.suffix.lower() == suffix)
+            if len(parent_paths) == 1:
+                paths = parent_paths
+                fallback_used.append(parent_paths[0].name)
+        for path in paths:
+            if suffix in (".gdb", ".cam", ".cin"):
+                (target / path.name).write_bytes(_config_bytes(path))
+                report["configs"].append(path.name)
+            elif suffix == ".aiw":
+                text = _config_bytes(path).decode("latin-1")
+                (target / path.name).write_bytes(
+                    stt.aiw_for_simbin(text).encode("latin-1"))
+                report["configs"].append(path.name)
+    if fallback_used:
+        report["parent_config_fallbacks"] = fallback_used
 
     if source_scn is None and scn_text is None:
         packed = next((p for p in sorted(target.iterdir())

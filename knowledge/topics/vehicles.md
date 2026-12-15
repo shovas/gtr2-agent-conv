@@ -339,6 +339,14 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   13/13 metadata delta clean; AMS generation recorded 34 known source-member
   geometry-gate rejects. Reports `converted_package_audit_extended2_20261215.json`
   and `converted_track_metadata_delta_extended2_20261215.json`.
+- **NASCAR/NT2003 parent-layout fallback (2026-12-15)**: `track_to_gtr2.py`
+  now falls back to a unique parent-location AIW/CAM when a layout subdir
+  ships only SCN/GDB/CIN (verified on NASCAR SimRacing Nazareth and NT2003
+  Homestead_Miami); layout-local configs always win, tests in
+  `test_track_to_gtr2_fallback.py`. Both converted packages audit+delta clean
+  (`converted_package_audit_extended3_20261215.json` /
+  `converted_track_metadata_delta_extended3_20261215.json`); combined sample
+  now 15 packages/13 audit-clean/15 delta-clean.
 - **Physics checks**: `vehicle_physics_checks.py` now searches nested team paths
   recursively for `.eng/.grb/.hdc/.tyr` (multi-team trees such as Copa `Marcas`).
 - **Typical commands**:

@@ -7,7 +7,7 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (301 tests in 44 modules; measured 2026-12-15: 0 failures, 3 skipped, 34.0 s):** Small, seeded random sample
+- **Quick (303 tests in 45 modules; measured 2026-12-15: 0 failures, 3 skipped, 33.9 s):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice.
 - **Normal (508 tests in 67 modules; measured 2026-12-15: 0 failures, 5 skipped, 770.7 s, warning over 300 s guideline):** Broader but still sampled validation — larger seeded

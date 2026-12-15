@@ -2,6 +2,22 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 23:15:00 -0500 - Add shared parent-location AIW/CAM fallback and audit NASCAR/NT2003 tracks
+
+- `track_to_gtr2.build()` now falls back to a unique parent-location
+  AIW/CAM/GDB/CIN when a layout subdirectory ships only SCN/GDB/CIN (NASCAR
+  SimRacing/NT2003 layout pattern); layout-local configs always take priority.
+  Added quick tests (`tests/test_track_to_gtr2_fallback.py`).
+- Generated/audited NASCAR SimRacing `Nazareth` (568 converted/873 written) and
+  NT2003 `Homestead_Miami` (498/960) converted packages using the fallback;
+  both audit+delta clean (`converted_package_audit_extended3_20261215.json`,
+  `converted_track_metadata_delta_extended3_20261215.json`; scratch cleaned).
+  Combined sample now 15 packages/17 TRKs/87 MAS refs/8,930 TRK mesh refs/
+  18 AIWs (14,500 waypoints)/14 GDBs/75 sampled GMTs: 13/15 audit-clean,
+  15/15 metadata-delta-clean; residual source-side F1 findings unchanged; all
+  15 converted packages omit `.hat`. Updated §13 N15/N16, CAPABILITIES and
+  knowledge topics. Quick tier 303/0/3 (45 modules, 33.9 s).
+
 ## 2026-12-15 22:45:00 -0500 - Extend install-tree class/session/UI metadata audit
 
 - Enhanced `install_tree.audit_install_tree`: class tags now matched with

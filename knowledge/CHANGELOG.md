@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 23:15:00 -0500
+- Added `track_to_gtr2.py` shared parent-location AIW/CAM/GDB/CIN fallback + tests;
+  audited NASCAR SimRacing Nazareth and NT2003 Homestead_Miami (both clean);
+  combined 15-package track audit/delta reports archived.
 ## 2026-12-15 22:45:00 -0500
 - Install-tree audit: root/track/championship GDB boundary-safe class matching,
   session/championship metadata inventory and parent UIData/Music counts; test
