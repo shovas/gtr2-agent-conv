@@ -890,8 +890,8 @@ is decisively rejected.
   into the repo; never symlink/copy game data to bridge layouts.
 - **Scratch**: `${TMPDIR:-/tmp}` (standard `TMPDIR`, `/tmp` fallback when unset/empty; prefer
   `${TMPDIR:-/tmp}/opencode`); stage unneeded files into `${TMPDIR:-/tmp}/*.deleteme` after 24h grace;
-  user reviews/deletes. Keep long-term artifacts in named `../` folders. The restored runtime is still
-  physically at legacy `$HOME/tmp/opencode/` pending relocation to `${TMPDIR:-/tmp}/opencode/`.
+  user reviews/deletes. Keep long-term artifacts in named `../` folders. The restored runtime was
+  moved to `${TMPDIR:-/tmp}/opencode/` (`/tmp/opencode/` with `TMPDIR` unset) on 2026-12-15.
 - **Evidence**: screenshots + logs under `${TMPDIR:-/tmp}/opencode/gtr2_<track>_evidence/`; numbers into this doc.
 - **Bounded experiments**: ≤8 attempts per hypothesis, one variable at a time, measurable success
   criteria, prefer reusable fixes, dead ends stay dead.

@@ -3,8 +3,9 @@
 > **Path convention note (2026-12-15 migration):** during this cleanup series
 > the scratch root was `$HOME/tmp`. Records below use the current standard
 > scratch-root expression `${TMPDIR:-/tmp}` (`TMPDIR` if non-empty, else `/tmp`)
-> for that same scratch root. The restored runtime currently still lives under
-> `$HOME/tmp/opencode/` pending relocation to `${TMPDIR:-/tmp}/opencode/`.
+> for that same scratch root. The restored runtime was moved to
+> `${TMPDIR:-/tmp}/opencode/` (`/tmp/opencode/` with `TMPDIR` unset) on
+> 2026-12-15.
 
 This is the memory aid for the scratch cleanup series. It records what was
 retained where, what was deliberately left for deletion, how to check whether
@@ -211,8 +212,8 @@ cp -a "${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay/." "$DST/"
 ```
 
 Note: this restore destination is now standardized as `${TMPDIR:-/tmp}/opencode/`
-(the restored runtime is still physically at legacy `$HOME/tmp/opencode/` pending
-relocation). Future cleanup rules say the scratch root is disposable, so treat
+and the preserved runtime was moved there (`/tmp/opencode/`, `TMPDIR` unset) on
+2026-12-15. Future cleanup rules say the scratch root is disposable, so treat
 these protected paths specially and update this doc if moved.
 
 ### 3. Data never in `${TMPDIR:-/tmp}` (safe from this cleanup)

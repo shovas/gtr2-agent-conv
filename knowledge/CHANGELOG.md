@@ -1,5 +1,16 @@
 # Knowledge changelog
 
+## 2026-12-15 16:35:00 -0500
+- Executed real migration back to `/tmp` (`${TMPDIR:-/tmp}`, `TMPDIR` unset):
+  moved `$HOME/tmp` (`opencode/` runtime 3.6 GB, 65 `tmp*` dirs 3.9 GB,
+  `audio_ui_compare_20261215/` 37 MB) to `/tmp`, removed `$HOME/tmp`, deduped
+  three identical `.bun-1022-*` caches against active `/tmp` copies. Verified
+  checksum-identical before source removal; updated 2,668 symlinks + ICD/config
+  paths (0 old-path refs); smoke `umu-run cmd.exe /c ver` exit 0 with Windows
+  10.0.19045 (log `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_move.log`).
+  Updated docs, `docs/tmpdir-policy.md` migration record, archive manifest
+  (1,635 entries / 103,621,424 bytes), and repo archive docs. Quick 305/0/3
+  (46 modules, 31.6 s).
 ## 2026-12-15 16:20:00 -0500
 - Standardized scratch paths on standard `TMPDIR` with `/tmp` fallback when
   unset/empty: updated `AGENTS.md`, policy/cleanup/runtime docs, knowledge

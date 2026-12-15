@@ -7,9 +7,10 @@ scratch root is the standard `TMPDIR` environment variable, falling back to
 currently unset, so the effective root is `/tmp`. Historically (2026-12-01 →
 2026-12-15) the scratch root was `$HOME/tmp`; dated records below have been
 normalized to `${TMPDIR:-/tmp}` and describe that former root. Prefer
-`${TMPDIR:-/tmp}/opencode` for scratch. The restored GTR2 runtime is still
-physically under `$HOME/tmp/opencode/` and is scheduled to move to
-`${TMPDIR:-/tmp}/opencode/`.
+`${TMPDIR:-/tmp}/opencode` for scratch. On 2026-12-15 the restored GTR2
+runtime and all scratch were moved from legacy `$HOME/tmp` to `/tmp` (the
+`${TMPDIR:-/tmp}` fallback while `TMPDIR` is unset); the runtime is now at
+`/tmp/opencode/`. Details in "Migration execution" below.
 
 ## Policy
 
@@ -51,6 +52,41 @@ physically under `$HOME/tmp/opencode/` and is scheduled to move to
   create/identify as scratch, files with unclear ownership, active lock/temp
   files in use, or anything the user asked to keep. When in doubt, list
   candidates first and document them here.
+
+### Migration execution (2026-12-15 16:31 -0500) — `$HOME/tmp` → `/tmp`
+
+- **Trigger:** user requested moving all `$HOME/tmp` files/folders to `/tmp` as
+  the real migration test. `TMPDIR` is unset so `${TMPDIR:-/tmp}` resolves to
+  `/tmp`.
+- **Pre-move:** `/home` 1.5T used / 317G free (83%); `/tmp` 519M used / 64G
+  free (1%); `$HOME/tmp` 7.5G disk (~8.0 GB apparent): `opencode/` 3.6G, 65
+  `tmp*` scratch dirs 3.9G, `audio_ui_compare_20261215/` 37M, three `.bun-*`
+  caches ~21.6M. No running processes referenced `$HOME/tmp`.
+- **Collisions handled:** empty `/tmp/opencode` removed; the three old
+  `.bun-1022-*` source caches were byte-identical (SHA-256) to the active
+  `/tmp/.bun-1022-*` files, so destination files were left untouched and
+  source duplicates removed.
+- **Copy/verification/removal:** `rsync -aH` copied `opencode`, `audio_ui...`
+  and all 65 `tmp*` dirs to `/tmp/`; `rsync -aHnc --delete --itemize-changes`
+  against each source/destination pair confirmed 0 checksum differences; then
+  source copies removed with `nice -n 10 ionice -c 3 rm -rf`, and empty
+  `$HOME/tmp` removed.
+- **Runtime path fixes:** 2,668 absolute symlinks under `/tmp/opencode` updated
+  from `$HOME/tmp/...` to `/tmp/...` (0 old-target symlinks remain;
+  `umu-gtr2/prefix` has 0 broken symlinks; `gtr2_gpu_probe/pfx` retains only
+  the 4 stale `/dev/sdd*` DOS-device links). Both `nvidia_icd.i686.json`
+  copies, 3 `config_info` files and other text references updated (54 text
+  files; 0 literal `$HOME/tmp` refs in `/tmp/opencode`); 16 stale
+  Proton `__pycache__` dirs with old source paths removed.
+- **After:** `/home` 324G free (83%); `/tmp` 8.0G used / 56–57G free (13%);
+  `/tmp/opencode` 3.6G; `$HOME/tmp` absent.
+- **Smoke:** `umu-run cmd.exe /c ver` with `WINEPREFIX=/tmp/opencode/umu-gtr2/prefix`,
+  `PROTONPATH=/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64`,
+  `XDG_DATA_HOME/UMU_FOLDERS_PATH=/tmp/opencode/umu-gtr2/data` exited 0 and
+  printed `Microsoft Windows 10.0.19045` (log
+  `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_move.log`); known `null+0x36E`
+  faults still appear, runtime in-game acceptance remains blocked.
+
 ## Review (2026-12-01, re-processed)
 
 **Scope:** `${TMPDIR:-/tmp}` (scratch root; historically `$HOME/tmp`). Inventory

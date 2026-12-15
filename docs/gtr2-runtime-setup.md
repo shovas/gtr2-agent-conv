@@ -5,7 +5,7 @@ How to set up a runnable GTR2 sandbox for Wine/Proton/DXVK testing without modif
 ## Source and rule
 - Reference source: `../isimotor/GTR2Steam/` (read-only). **Never assemble game folders from reference via symlinks.** Check disk space, then copy the whole source folder into scratch.
 - Scratch location: `${TMPDIR:-/tmp}/opencode/` (preferred; standard `TMPDIR`, falling back to `/tmp` when unset/empty).
-- **Migration status:** the preserved runtime below is still physically at legacy `$HOME/tmp/opencode/` pending relocation to `${TMPDIR:-/tmp}/opencode/`; commands/paths here use the standard `${TMPDIR:-/tmp}` form.
+- **Migration status:** moved 2026-12-15 from legacy `$HOME/tmp` to `/tmp/opencode/` (`${TMPDIR:-/tmp}/opencode/` while `TMPDIR` is unset); prefix absolute symlinks and ICD paths were updated and the runtime smoke passed.
 
 ## Build sandbox
 ```bash
@@ -19,7 +19,7 @@ cp -a "${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay/." "$DST/"
 ```
 
 ## Runtime deps (known working on this host)
-**Preserved environment (restored 2026-12-14, ~3.6 GB; target `${TMPDIR:-/tmp}/opencode/`, currently legacy `$HOME/tmp/opencode/`)**: `umu-gtr2/` (UMU-Proton-11.0-2e + pinned steamrt4 + `prefix`), `gtr2_gpu_probe/` (`pfx` with ALSA fix + tools), `nvidia-580.196.07-extract/32`, `nvidia_icd.i686.json`, and `gtr2_runtime_overlay/` (required DLLs + `Config.ini`/`UserData`). Keep `umu-gtr2/` at this path: `prefix` contains absolute symlinks to `${TMPDIR:-/tmp}/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64/...`. The full `gtr2_full_sandbox` game copy is not persisted; rebuild it above from read-only `GTR2Steam/` plus the overlay. `GE-Proton11-15` and historical failed/experimental prefixes were not restored. Manifest: `../gtr2-project-archive/RESTORED_RUNTIME.md`.
+**Preserved environment (restored 2026-12-14, moved to `/tmp/opencode/` 2026-12-15, ~3.6 GB; `${TMPDIR:-/tmp}/opencode/` with `TMPDIR` unset)**: `umu-gtr2/` (UMU-Proton-11.0-2e + pinned steamrt4 + `prefix`), `gtr2_gpu_probe/` (`pfx` with ALSA fix + tools), `nvidia-580.196.07-extract/32`, `nvidia_icd.i686.json`, and `gtr2_runtime_overlay/` (required DLLs + `Config.ini`/`UserData`). Keep `umu-gtr2/` at this path: `prefix` contains absolute symlinks to `${TMPDIR:-/tmp}/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64/...`. The full `gtr2_full_sandbox` game copy is not persisted; rebuild it above from read-only `GTR2Steam/` plus the overlay. `GE-Proton11-15` and historical failed/experimental prefixes were not restored. Manifest: `../gtr2-project-archive/RESTORED_RUNTIME.md`.
 
 - UMU/Proton: `~/.local/bin/umu-run` (1.4.0), `PROTONPATH=${TMPDIR:-/tmp}/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64`, `UMU_RUNTIME_UPDATE=0`.
 - Prefix: `WINEPREFIX=${TMPDIR:-/tmp}/opencode/gtr2_gpu_probe/pfx` (reuse existing; do not recreate blindly; carries the `ALSAOutputDevices="null"` DRIVE/cockpit fix). The `start_gtr2.sh` wrapper uses `WINEPREFIX=${TMPDIR:-/tmp}/opencode/umu-gtr2/prefix` (carries `AeDebug Debugger=/bin/true` + `WineDbg AutoDebugger=0`; both prefixes are preserved).

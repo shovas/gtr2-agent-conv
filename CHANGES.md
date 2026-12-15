@@ -2,6 +2,30 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 16:35:00 -0500 - Migrate scratch and restored runtime from $HOME/tmp to /tmp
+
+- Moved all `$HOME/tmp` contents to `/tmp` (`opencode/` 3.6 GB, 65 `tmp*` scratch
+  dirs 3.9 GB, `audio_ui_compare_20261215/` 37 MB) and removed `$HOME/tmp`;
+  three old `.bun-1022-*` caches were byte-identical SHA-256 duplicates of the
+  active `/tmp` copies, so the source duplicates were removed and destination
+  files left untouched. Source/destination pairs verified checksum-identical
+  (`rsync -aHnc --delete`) before removing source copies.
+- Updated 2,668 absolute symlinks under `/tmp/opencode` from
+  `$HOME/tmp/...` to `/tmp/...`, both `nvidia_icd.i686.json` copies,
+  `config_info` files, 54 text files total (0 old-path refs remain), and
+  removed 16 stale Proton `__pycache__` directories. `umu-gtr2/prefix` has
+  0 broken symlinks; `gtr2_gpu_probe/pfx` keeps only its 4 stale `/dev/sdd*`
+  links.
+- Verified with `umu-run cmd.exe /c ver` under
+  `WINEPREFIX=/tmp/opencode/umu-gtr2/prefix` -> exit 0,
+  `Microsoft Windows 10.0.19045` (log
+  `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_move.log`); known `null+0x36E`
+  faults/in-game acceptance blocker unchanged. `/home` 324 GB free (83%),
+  `/tmp` 8.0 GB used / 56–57 GB free (13%).
+- Updated repo/archive docs, migration record in `docs/tmpdir-policy.md`, and
+  `../gtr2-project-archive/MANIFEST.json` (1,635 entries / 103,621,424 bytes).
+  Quick tier 305 tests / 0 failures / 3 skipped (46 modules, 31.6 s).
+
 ## 2026-12-15 16:20:00 -0500 - Standardize scratch paths on TMPDIR with /tmp fallback
 
 - Reviewed instructions, tools, tests and documentation for scratch-path use:

@@ -37,7 +37,7 @@ items into an ordered, bounded work queue with concrete first steps.
   baseline at the time this file was superseded was `2b9f1b9` (with later
   vehicle/VFS/batch/audit/SCGT work in `docs/current-mission.md` §13).
 - **Durable evidence/tools:** `../gtr2-project-archive/` — 1,636 files on disk,
-  1,635 manifest entries / 103,621,263 bytes (~103.62 MB), SHA-256-verified;
+  1,635 manifest entries / 103,621,424 bytes (~103.62 MB), SHA-256-verified;
   includes 2026-12-15 `conversion-reports/vehicles/veh_packaging_20261215.json`.
   Old `../tmpdir-cleanup-keeps-*` folders gone. See
   `knowledge/topics/tmp-cleanup-archive.md`, `docs/archive-reorganization-20261215.md`,
@@ -69,10 +69,10 @@ items into an ordered, bounded work queue with concrete first steps.
    long-term reports/evidence in `../gtr2-project-archive/` (update
    `MANIFEST.json`/README if adding files) and very small docs in the repo.
    Never copy game data/binaries/third-party code into git.
-5. Keep archived runtime protected (`$HOME/tmp/opencode/` currently, pending
-   relocation to `${TMPDIR:-/tmp}/opencode/`) and archive protected; all runtime
-   experiments use the UMU-Proton+DXVK path in `docs/gtr2-runtime-setup.md`,
-   never plain Wine.
+5. Keep archived runtime protected (`${TMPDIR:-/tmp}/opencode/`, at
+   `/tmp/opencode/` with `TMPDIR` unset, moved there 2026-12-15) and archive
+   protected; all runtime experiments use the UMU-Proton+DXVK path in
+   `docs/gtr2-runtime-setup.md`, never plain Wine.
 6. Commit coherent verified changes automatically; update
    `docs/current-mission.md` status + relevant docs/topics/changelogs. Push only
    on a fresh explicit prompt after `python3 pre_push_check.py`.

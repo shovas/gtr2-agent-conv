@@ -34,9 +34,10 @@ sibling archive:
 
 The old `../tmpdir-cleanup-keeps-20261201/`, `../tmpdir-cleanup-keeps-20261210/`
 and `../tmpdir-cleanup-keeps-20261214/` folders no longer exist. The live
-reusable runtime (~3.6 GB) is still physically under legacy `$HOME/tmp/opencode/`
-(target after migration: `${TMPDIR:-/tmp}/opencode/`) and is **not** part
-of this archive; see `../gtr2-project-archive/RESTORED_RUNTIME.md`.
+reusable runtime (~3.6 GB) was moved on 2026-12-15 from legacy `$HOME/tmp/opencode/`
+to `/tmp/opencode/` (the `${TMPDIR:-/tmp}` fallback root while `TMPDIR` is
+unset) and is **not** part of this archive; see
+`../gtr2-project-archive/RESTORED_RUNTIME.md`.
 
 | Metric | Before (3 keep folders) | After (`../gtr2-project-archive/`) |
 |---|---:|---:|

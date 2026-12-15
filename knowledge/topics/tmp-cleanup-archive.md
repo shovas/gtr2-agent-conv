@@ -3,34 +3,38 @@
 ## What this is
 
 Quick reference for the 2026-12-01 → 2026-12-15 scratch cleanup series (root
-was `$HOME/tmp`, now migrating to standard `TMPDIR`/`/tmp`) and the
+was `$HOME/tmp`, migrated to standard `TMPDIR`/`/tmp` on 2026-12-15) and the
 resulting permanent sibling archive at **`../gtr2-project-archive/`**. Use this
 topic to find preserved evidence/tools/runtime manifests and avoid treating
 curated artifacts as disposable scratch.
 
-## Current state (verified 2026-12-15)
+## Current state (verified 2026-12-15, after migration back to `/tmp`)
 
 - **Scratch root:** use `${TMPDIR:-/tmp}` (standard `TMPDIR`, `/tmp` fallback
-  when unset/empty). At cleanup completion the root was **3.6 GB** (restored
-  Wine runtime + three old `.bun-*` caches ~21.6 MB); the restored runtime
-  (3.6 GB) is still physically under legacy `$HOME/tmp/opencode/` pending the
-  move to `${TMPDIR:-/tmp}/opencode/`. The legacy root also still has ~3.9 GB
-  of recent `tmp*` scratch leftovers (total ~7.5 GB, under the 32 GB soft
-  limit). `${TMPDIR:-/tmp}/deleteme` (207 GB) was deleted on 2026-12-15 with
-  explicit user permission; `/home` went from 193 GB free (90% used) to
-  ~392–393 GB free (79% used).
+  when unset/empty). `$HOME/tmp` was moved to `/tmp` and removed on 2026-12-15
+  16:31 -0500: `/tmp/opencode/` holds the restored Wine runtime (3.6 GB), and
+  `/tmp/` also has the 65 `tmp*` scratch dirs (3.9 GB), `audio_ui_compare_20261215/`
+  (37 MB), and the active `.bun-1022-*` caches (identical old source duplicates
+  deduped). `/tmp` is 8.0 GB used / 56–57 GB free (13%); `/home` is 324 GB free
+  (83%). The restored runtime's 2,668 absolute symlinks and ICD/config paths
+  were updated to `/tmp/...`; smoke `umu-run cmd.exe /c ver` exited 0
+  (`Microsoft Windows 10.0.19045`, log
+  `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_move.log`). `${TMPDIR:-/tmp}/deleteme`
+  (207 GB) was deleted on 2026-12-15 with explicit user permission; `/home`
+  went from 193 GB free (90% used) to ~392–393 GB free (79% used) after that
+  cleanup.
 - **Three old keep folders** (`../tmpdir-cleanup-keeps-20261201/`,
   `../tmpdir-cleanup-keeps-20261210/`, `../tmpdir-cleanup-keeps-20261214/`)
   no longer exist. Their contents were merged and semantically reorganized on
   2026-12-15 into **`../gtr2-project-archive/`**. Not moved back into `${TMPDIR:-/tmp}`
   because TMPDIR is disposable scratch under the 32/64 GB cleanup policy.
 - **Archive inventory:** 1,636 files on disk; updated `MANIFEST.json` lists **1,635
-  entries**, **103,621,263 bytes (~103.62 MB)** (incl. 2026-12-15 vehicle/
+  entries**, **103,621,424 bytes (~103.62 MB)** (incl. 2026-12-15 vehicle/
   batch/audit/physics/coverage reports) with relative path, bytes and
   SHA-256 (self-check: 0 bad/unlisted). Four exact duplicate root scripts were
   consolidated by SHA-256; all other files moved unchanged.
-- **Restored runtime:** currently still at legacy **`$HOME/tmp/opencode/`**
-  (target after migration: **`${TMPDIR:-/tmp}/opencode/`**):
+- **Restored runtime:** now at **`/tmp/opencode/`** (standard
+  **`${TMPDIR:-/tmp}/opencode/`** with `TMPDIR` unset):
   - `umu-gtr2/` (UMU-Proton-11.0-2e + pinned steamrt4 + `prefix` with
     `AeDebug Debugger=/bin/true` + `WineDbg AutoDebugger=0`)
   - `gtr2_gpu_probe/` (`pfx` with `Graphics=x11`, `ALSAOutputDevices="null"`
@@ -86,8 +90,8 @@ PY
 - Archive is **outside git** intentionally (game-derived screenshots/configs/
   patch diffs, read-only reference MTS importer source, third-party Python 3.12
   embeddable runtime with license). Do not copy those into the repo.
-- Preserve restored runtime (`$HOME/tmp/opencode/` now, `${TMPDIR:-/tmp}/opencode/`
-  after the move; 3.6 GB) unless user directs otherwise; it is protected in
+- Preserve restored runtime (`/tmp/opencode/`, i.e. `${TMPDIR:-/tmp}/opencode/`
+  with `TMPDIR` unset; 3.6 GB) unless user directs otherwise; it is protected in
   `AGENTS.md`.
 - If archive is reorganized again, update `MANIFEST.json`, archive README,
   `docs/archive-reorganization-20261215.md`, this topic and repo references in
