@@ -93,7 +93,7 @@ built a compact keep folder:
   1,576 files / 0 missing; all five restored runtime paths present; no process
   referencing `deleteme`; 286 top-level entries in `deleteme` (previously
   reviewed).
-- **Command:** `nice -n 10 ionice -c 3 rm -rf -- /home/isiconv/tmp/deleteme`.
+- **Command:** `nice -n 10 ionice -c 3 rm -rf -- $HOME/tmp/deleteme`.
 - **Result:** `deleteme` removed. `/home` is now 1.4T used / 393G free (79%);
   `~/tmp` is 3.6G (under 32 GB soft limit): `opencode/` runtime plus the three
   `.bun-*` caches (~21.6 MB, left in place, still safe delete candidates).
@@ -106,8 +106,7 @@ built a compact keep folder:
 
 ### 1. Curated keep folder — outside the repo
 
-Path: `/home/isiconv/rfactortools2gtr2/tmpdir-cleanup-keeps-20261214/`
-(`../tmpdir-cleanup-keeps-20261214/` from `project/`).
+Path: `../tmpdir-cleanup-keeps-20261214/` (sibling of `project/`).
 
 This folder is **not in git** (it contains game-derived screenshots/configs,
 reference source and a third-party Python runtime, kept outside the repo per
@@ -204,7 +203,7 @@ disposable, so treat these paths as protected and update this doc if moved.
 - Read-only reference corpora: `../isimotor/` (e.g. `GTR2Steam`, `F12001`,
   `F12002`, `GameStockCar`, `Automobilista`, `Race07Complete`, `GTLSteam`, …)
   and sibling `../rfactortools/`. **Never modified by cleanup.**
-- Repo code/tools/tests/docs under `/home/isiconv/rfactortools2gtr2/project/`
+- Repo code/tools/tests/docs under the repo root (`project/`)
   (Git history retains converter code at every commit). Do not expect scratch
   outputs in Git.
 - Earlier keep folders `../tmpdir-cleanup-keeps-20261201/` (~896 KB) and
@@ -313,7 +312,7 @@ Paths below are relative to `../tmpdir-cleanup-keeps-20261214/`:
 - `scripts/run_*.sh`, `run_vehicle_samples.py`, `run_rf1_vehicle_batch.py`,
   `regen_batch2.sh`, `aggregate_track_packages.py`, `f1_coverage.py`,
   `f1_mts_coverage.py`, `gsc_layouts.txt` etc. — conversion/measurement runners
-  and manifests (many hard-code old `/home/isiconv/tmp/opencode` output paths).
+  and manifests (many hard-code old `~/tmp/opencode` output paths).
 - `scripts/cabextract` — `7z`-backed fake cabextract.
 
 ## Caveats and known limitations
@@ -322,13 +321,15 @@ Paths below are relative to `../tmpdir-cleanup-keeps-20261214/`:
   repo; runtime is under `~/tmp/opencode` and can be removed by future scratch
   cleanup unless remembered. Copy them to durable storage if they matter long
   term.
-- **No agent deletions.** User reviewed/deleted `deleteme`; agent only moved
-  selected runtime dirs and copied files.
+- **Deletion authorization.** The agent did not delete `deleteme` during review
+  passes; on 2026-12-15 it deleted `deleteme` only after explicit user
+  authorization (moving runtime dirs/copying keep files were the earlier
+  review actions).
 - **Runtime blocker unchanged.** Smoke `cmd.exe /c ver` works, but full GTR2
   menu/session acceptance is still blocked by wineserver `\Device` denial
   (`null+0x36E`); do not treat restore as runtime acceptance.
-- **Scripts have hard-coded paths** (`/home/isiconv/tmp/opencode/...`,
-  `/home/isiconv/rfactortools2gtr2/project`); adjust when relocating, and
+- **Scripts have hard-coded paths** (`~/tmp/opencode/...`,
+  repo root); adjust when relocating, and
   rebuild sandbox directory before running `start_gtr2.sh`.
 - **Outputs are version-sensitive.** Re-running tools from a newer commit may
   produce different bytes/materials than kept reports; reports record the exact

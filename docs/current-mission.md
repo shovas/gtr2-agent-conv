@@ -1084,7 +1084,7 @@ permission.
 (`deleteme` 207 GB + `opencode` 3.6 GB). Before deletion verified keep manifest
 1,576 files / 0 missing, all restored runtime dirs present, no process using
 `deleteme`; user explicitly authorized deleting `~/tmp/deleteme`. Ran
-`nice -n 10 ionice -c 3 rm -rf -- /home/isiconv/tmp/deleteme`. After: `/home`
+`nice -n 10 ionice -c 3 rm -rf -- $HOME/tmp/deleteme`. After: `/home`
 393 GB free (79% used), `~/tmp` 3.6 GB (under 32 GB soft limit; only restored
 runtime `opencode/` + three `.bun-*` caches ~21.6 MB left intact), keep folder
 and runtime verified intact. Details: `docs/tmp-cleanup-20261214.md`.
