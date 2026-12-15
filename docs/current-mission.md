@@ -179,7 +179,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 303 (0 failures, 3 skipped, 45 modules) | 33.9 s (2026-12-15 run after NASCAR parent-config fallback) | First for any scoped change |
-| Normal | 508 (0 failures, 5 skipped, 67 modules) | 770.7 s (2026-12-15 run after install-tree class/session/UI audit; 300 s guideline warning) | Shared/risky code |
+| Normal | 510 (0 failures, 5 skipped, 68 modules) | 597.2 s (2026-12-15 run after NASCAR parent-config fallback; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---

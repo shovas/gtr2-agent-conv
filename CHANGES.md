@@ -16,7 +16,8 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   18 AIWs (14,500 waypoints)/14 GDBs/75 sampled GMTs: 13/15 audit-clean,
   15/15 metadata-delta-clean; residual source-side F1 findings unchanged; all
   15 converted packages omit `.hat`. Updated §13 N15/N16, CAPABILITIES and
-  knowledge topics. Quick tier 303/0/3 (45 modules, 33.9 s).
+  knowledge topics. Quick tier 303/0/3 (45 modules, 33.9 s); normal tier
+  510/0/5 (68 modules, 597.2 s, over 300 s guideline).
 
 ## 2026-12-15 22:45:00 -0500 - Extend install-tree class/session/UI metadata audit
 
