@@ -162,7 +162,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 255 (0 failures, 3 skipped, 29 modules) | 37–160 s (load-dependent; ≤60 s guideline stale) | First for any scoped change |
-| Normal | 459 (0 failures, 5 skipped) | 718 s (2026-12-14 run, 52 modules, after the MTS rewrite) | Shared/risky code |
+| Normal | 462 (0 failures, 5 skipped) | 1,034 s (2026-12-14 run, 52 modules, after MTS material/track-package changes) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
