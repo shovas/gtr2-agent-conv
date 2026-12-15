@@ -1,8 +1,11 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **ACTIVE** — created 2026-12-11; comprehensive evidence-first plan for
-ISIMotor→GTR2 conversion across all 35 known isiMotor-lineage simulators.
-`AGENTS.md` points here. Pushes require an explicit fresh prompt; commits may be automatic.
+Status: **PAUSED (2026-12-15 15:25 -0500)** — paused by user request; exact stop
+state, interrupted normal-tier run, test counts and resume steps are in
+`docs/handoff-20261215.md`. Created 2026-12-11; comprehensive evidence-first
+plan for ISIMotor→GTR2 conversion across all 35 known isiMotor-lineage
+simulators. `AGENTS.md` points here. Pushes require an explicit fresh prompt;
+commits may be automatic.
 Superseded historical note: `docs/next-plan.md` (2026-12-15; the live comprehensive next-steps plan is §13 below).
 
 This document is the single authoritative source for: what is verified, what is

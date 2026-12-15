@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 15:25:00 -0500 - Pause session and record handoff
+
+- Paused all work on user request: terminated the in-progress normal-tier
+  regression after `841e11e` (SIGTERM, no result claimed); no background tests
+  or conversions left running; scratch cleaned.
+- Added `docs/handoff-20261215.md` with exact repo state (`master` at `841e11e`,
+  `origin/master` at `184b890`, one commit ahead before handoff commit), test
+  state (quick 305/0/3 in 30.3 s after `841e11e`; latest completed normal
+  510/0/5 in 597.2 s after `868ce82`/`9f21668`), archive counts, blockers,
+  remaining §13 work and resume instructions. Marked `docs/current-mission.md`
+  status PAUSED and indexed the handoff in `knowledge/INDEX.md`.
+
 ## 2026-12-16 00:45:00 -0500 - Probe archive-only track configs for NT2004 and Sports Car GT
 
 - Extended `track_source_gap_report.py` to inspect MAS member names for titles

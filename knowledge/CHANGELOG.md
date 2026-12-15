@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 15:25:00 -0500
+- User-requested pause: added `docs/handoff-20261215.md` (exact HEAD/tests/
+  blocked state/resume steps); marked current-mission PAUSED; indexed handoff;
+  interrupted normal-tier run terminated with no result claimed.
 ## 2026-12-16 00:45:00 -0500
 - Track source-gap report probes archive member configs: NT2004 none across
   119 archives; SCGT Scene.mas old SCN/AIW/PRT + VEHICLE.MAS evidenced as
