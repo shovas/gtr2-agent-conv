@@ -2,6 +2,22 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 00:15:00 -0500 - Add track source-gap preflight for remaining converted titles
+
+- Added `track_source_gap_report.py` + quick test: scans 21 configured title
+  track roots for loose layout configs (excluding location containers with only
+  shared parent AIW/CAM + child layouts), classifies direct/fallback-convertible
+  layouts vs no-AIW/no-loose-config gaps and optional GDB/CAM/SCN counts.
+- Archived `conversion-reports/tracks/track_source_gap_20261215.json`: 662
+  layout dirs / 21 roots / 1,514 archives → 495 direct + 137 parent-fallback
+  convertible, 30 no-AIW, 52 first-level locations without loose configs.
+  Classifies remaining titles: NT2004 (26 locations) and SCGT (12 dirs) are
+  archive-only/custom handling; Race07 71/72 direct; NASCAR SimRacing 98
+  fallback; NT2003 39 fallback+1 direct; F1/F1CS2000 17/17 direct; AMS 122/150
+  direct + 28 no-AIW. Updated §13 N15/N16, CAPABILITIES/FEATURES/AGENTS/knowledge.
+  Quick tier 304/0/3 (46 modules, 35.8 s); normal last green 510/0/5 on
+  unchanged shared code.
+
 ## 2026-12-15 23:15:00 -0500 - Add shared parent-location AIW/CAM fallback and audit NASCAR/NT2003 tracks
 
 - `track_to_gtr2.build()` now falls back to a unique parent-location

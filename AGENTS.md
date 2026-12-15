@@ -48,6 +48,7 @@ Automatically Git commit each successful, verified, logically coherent change us
   `track_reject_triage.py` (bounded failed track mesh class triage),
   `track_coverage_report.py` (archived track report aggregation),
   `track_metadata_delta_report.py` (source-vs-converted track AIW/GDB/TRK/HAT delta),
+  `track_source_gap_report.py` (loose track layout config availability audit),
   `media_gap_report.py` (bounded media extension gap inventory),
   `carryover_to_gtr2.py` (byte-preserving archive carryover),
   `rf1_to_gtr2.py`/`gtl_to_gtr2.py`/`raceroom_to_gtr2.py`,

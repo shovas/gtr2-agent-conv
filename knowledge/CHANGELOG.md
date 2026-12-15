@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-16 00:15:00 -0500
+- Added `track_source_gap_report.py` + test; archived 21-title/662-layout loose
+  track config availability report (NT2004/SCGT archive-only; Race07/NASCAR/
+  NT2003/F1/AMS gaps classified); §13 N15/N16 docs.
 ## 2026-12-15 23:15:00 -0500
 - Added `track_to_gtr2.py` shared parent-location AIW/CAM/GDB/CIN fallback + tests;
   audited NASCAR SimRacing Nazareth and NT2003 Homestead_Miami (both clean);
