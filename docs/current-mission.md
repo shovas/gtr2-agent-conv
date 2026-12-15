@@ -178,7 +178,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 296 (0 failures, 3 skipped, 42 modules) | 33.5 s (2026-12-15 run after track audit extensions) | First for any scoped change |
+| Quick | 298 (0 failures, 3 skipped, 43 modules) | 37.4 s (2026-12-15 run after combined install-tree audit) | First for any scoped change |
 | Normal | 503 (0 failures, 5 skipped, 65 modules) | 592.5 s (2026-12-15 run after track audit extensions; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1016,7 +1016,7 @@ every verified change.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
-  date-named keep folders: now 1,626 files on disk; 1,625 manifest entries, 103.43 MB after 2026-12-15 reports;
+  date-named keep folders: now 1,627 files on disk; 1,626 manifest entries, 103.45 MB after 2026-12-15 reports;
   `MANIFEST.json`) per `docs/tmpdir-policy.md` and
   `docs/archive-reorganization-20261215.md` (includes input helpers
   `tools-and-scripts/tools/{win_click.py,xdotool,python-win32}`, scripts,
@@ -2033,10 +2033,19 @@ Real assembly archived in `install_tree_gsc_20261215.json`: GSC `VectraGT_SC`
 car package + `Velopark` track package + `Talent/StockV8` (34/34 `.rcd`) into a
 scratch `GameData` tree = installed 3 items/59 files/167,080,508 bytes, 0
 problems, car metadata classes `['PaceCar NO_AI']`/1 driver; outputs cleaned from
-scratch. Quick tests cover metadata audit, talent install, conflict/replace and
-install integration. Remaining: GTR2 global class filter/series/championship/
-session `.gdb` templates and shared stock dependency references (`STEX.GTR`,
-`TALENT.GTR`, UI) audit/wiring; real runtime load remains N17/N18.
+scratch. Added combined install-tree audit
+(`install_tree.audit_install_tree` / `install_tree.py <GameData> --audit-existing`):
+Team car metadata/class tags, per-track audits using `Locations/shared`, Talent
+`.rcd` validation, expected global/shared dependency presence, class-tag matching
+against root global `.gdb` text, and case-insensitive collisions. Quick tests
+cover clean/gapped trees and CLI exit status. Stock GTR2 control
+(`install_tree_stock_control_20261215.json`): status ok, 4 car packages/145 cars/
+79 classes (56 matched root global `.gdb`; 23 track/legacy tags classified
+outside), 15 track packages/34 TRKs/12,197 mesh refs/0 track problems, Talent
+223/223 valid, collisions 0, missing global inventory `UIData`/`Music` reported
+as gaps. Remaining: global class filter/series/championship/session `.gdb`
+templates and shared UI/sound metadata wiring for converted content; real
+runtime load remains N17/N18.
 
 **Steps**:
 1. Inventory GTR2 expectations for `Teams/`, `Talent/`, class GDB/filter tags,
@@ -2283,7 +2292,7 @@ on AMS). Explicit limitation: archived reports include historical v4/v5 counts
 superseded by later matrix reruns and do not re-audit package trees (many
 scratch trees cleaned); they are an evidence inventory, not a fresh semantic
 audit. **Extended audit 2026-12-15**: `track_package_report.audit_package` now also:
-validates present `.hat` files (`media_tool.hat_decompress` for gzip + `validate_hat` framing, reports `hat_files`/`hat_valid`/`hat_problems`; absence is normal), parses TRK `SearchPath` metadata (`trk_searchpaths`) and `HATTarget=True` mesh counts, resolves TRK `MeshFile` references against local/content/stock-shared archive members (`trk_mesh_refs`/`missing_trk_meshes`), and records AIW features/waypoint/grid counts plus GDB track/session metadata (`aiw_features`/`aiw_total_waypoints`/`aiw_grid_entries`/`gdb_metadata`). `install_tree.py` includes new track problem counts (missing TRK meshes/hat problems) and stores extended track audit fields in install manifests. Quick tests in `tests/test_track_audit_extensions.py` cover missing/resolved TRK meshes, HAT corrupt/valid stock validation, metadata extraction. Stock GTR2 control audit over 15 locations/34 TRKs/187 MAS refs/68 SearchPaths/12,197 mesh refs/34 AIWs (36,651 waypoints, 4,938 grid entries)/34 GDBs found 0 problems (`../gtr2-project-archive/conversion-reports/tracks/stock_gtr2_semantic_control_20261215.json`). Remaining: regenerate/audit bounded converted package roots across titles, combined install-tree audit command/report, material/texture fidelity diagnostics.
+validates present `.hat` files (`media_tool.hat_decompress` for gzip + `validate_hat` framing, reports `hat_files`/`hat_valid`/`hat_problems`; absence is normal), parses TRK `SearchPath` metadata (`trk_searchpaths`) and `HATTarget=True` mesh counts, resolves TRK `MeshFile` references against local/content/stock-shared archive members (`trk_mesh_refs`/`missing_trk_meshes`), and records AIW features/waypoint/grid counts plus GDB track/session metadata (`aiw_features`/`aiw_total_waypoints`/`aiw_grid_entries`/`gdb_metadata`). `install_tree.py` includes new track problem counts (missing TRK meshes/hat problems) and stores extended track audit fields in install manifests. Quick tests in `tests/test_track_audit_extensions.py` cover missing/resolved TRK meshes, HAT corrupt/valid stock validation, metadata extraction. Stock GTR2 control audit over 15 locations/34 TRKs/187 MAS refs/68 SearchPaths/12,197 mesh refs/34 AIWs (36,651 waypoints, 4,938 grid entries)/34 GDBs found 0 problems (`../gtr2-project-archive/conversion-reports/tracks/stock_gtr2_semantic_control_20261215.json`). Combined install-tree audit command/report added in §N8 (`install_tree.py --audit-existing`, stock GTR2 control 15 locations/0 problems). Remaining: regenerate/audit bounded converted package roots across titles, converted combined-install audit reports, material/texture fidelity diagnostics.
 
 **Done-when**: every track title has a dated audit summary and no unexplained
 missing refs; source-side/fidelity gaps explicitly listed with counts and evidence.

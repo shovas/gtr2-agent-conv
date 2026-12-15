@@ -13,6 +13,7 @@ import argparse
 import json
 import shutil
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -69,6 +70,172 @@ def _compact_talent_audit(audit: dict) -> dict:
         "parse_errors": audit.get("parse_errors", [])[:10],
         "numeric_issues": audit.get("numeric_issues", [])[:10],
     }
+
+
+def _exists_ci(base: Path, relative: str) -> bool:
+    cur = base
+    for part in Path(relative).parts:
+        if not cur.is_dir():
+            return False
+        match = None
+        for child in cur.iterdir():
+            if child.name.lower() == part.lower():
+                match = child
+                break
+        if match is None:
+            return False
+        cur = match
+    return cur.exists()
+
+
+def _case_name_collisions(root: Path) -> list[str]:
+    collisions = []
+    for base in [root, *[p for p in root.rglob("*") if p.is_dir()]]:
+        try:
+            children = list(base.iterdir())
+        except OSError:
+            continue
+        seen: dict[str, str] = {}
+        for child in children:
+            low = child.name.lower()
+            if low in seen and seen[low] != child.name:
+                collisions.append(
+                    f"{base.relative_to(root).as_posix()}: {seen[low]} vs {child.name}")
+            else:
+                seen[low] = child.name
+    return sorted(collisions)
+
+
+def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
+    """Audit a combined GTR2 ``GameData`` install tree.
+
+    Summarizes Teams car metadata/classes, Locations track semantic audits
+    (using ``Locations/shared`` as content dir), Talent .rcd validation, global
+    class-filter/session dependency presence, and case-insensitive collisions.
+    Read-only; does not load the game.
+    """
+    root = Path(target)
+    if root.name.lower() != "gamedata" and (root / "GameData").is_dir():
+        root = root / "GameData"
+    teams = root / "Teams"
+    locations = root / "Locations"
+    talent = root / "Talent"
+    result = {
+        "target": str(root), "exists": root.is_dir(),
+        "car_packages": [], "cars": 0, "classes": {},
+        "track_packages": [], "trk_total": 0, "trk_mesh_refs": 0,
+        "missing_trk_meshes": 0, "hat_files": 0, "hat_valid": 0,
+        "track_problems": [],
+        "talent": None,
+        "global_files_present": [], "global_files_missing": [],
+        "global_gdb_files": [], "classes_matched_global": [],
+        "classes_not_in_global_gdb": [],
+        "collisions": [], "problems": [],
+    }
+    if not root.is_dir():
+        result["problems"].append(f"target missing: {root}")
+        return result
+    # Car packages: first-level Teams directories containing any .car recursively.
+    classes: Counter = Counter()
+    if teams.is_dir():
+        for child in sorted(p for p in teams.iterdir() if p.is_dir()):
+            cars = [p for p in child.rglob("*") if p.is_file()
+                    and p.suffix.lower() == ".car"]
+            if not cars:
+                continue
+            meta = audit_car_metadata(child)
+            compact = _compact_car_metadata(meta)
+            result["car_packages"].append({
+                "package": child.name, "path": child.relative_to(root).as_posix(),
+                "metadata": compact,
+            })
+            result["cars"] += meta.get("car_files", 0)
+            for cls, n in (meta.get("classes") or {}).items():
+                classes[cls] += n
+    result["classes"] = dict(sorted(classes.items()))
+    # Track packages: first-level Locations directories with any .trk/.TRK.
+    shared_dir = locations / "shared" if locations.is_dir() else None
+    if locations.is_dir():
+        for child in sorted(p for p in locations.iterdir() if p.is_dir()):
+            if not any(p.is_file() and p.suffix.lower() == ".trk"
+                       for p in child.rglob("*")):
+                continue
+            audit = audit_track_package(
+                child, content_dir=shared_dir if shared_dir and shared_dir.is_dir()
+                else None, sample_gmt=sample_gmt)
+            problems = _track_problem_count(audit)
+            entry = {"package": child.name,
+                     "path": child.relative_to(root).as_posix(),
+                     "trks": audit.get("trks", 0),
+                     "trk_refs": audit.get("trk_refs", 0),
+                     "trk_searchpaths": audit.get("trk_searchpaths", 0),
+                     "trk_mesh_refs": audit.get("trk_mesh_refs", 0),
+                     "aiw_files": audit.get("aiw_files", 0),
+                     "aiw_total_waypoints": audit.get("aiw_total_waypoints", 0),
+                     "gdb_files": audit.get("gdb_files", 0),
+                     "hat_files": audit.get("hat_files", 0),
+                     "hat_valid": audit.get("hat_valid", 0),
+                     "problems": problems,
+                     "missing_mas": audit.get("missing_mas", [])[:10],
+                     "missing_trk_meshes": audit.get("missing_trk_meshes", [])[:10],
+                     "aiw_problems": audit.get("aiw_problems", [])[:10],
+                     "gdb_problems": audit.get("gdb_problems", [])[:10],
+                     "gmt_parse_errors": audit.get("gmt_parse_errors", [])[:10],
+                     "hat_problems": audit.get("hat_problems", [])[:10]}
+            result["track_packages"].append(entry)
+            result["trk_total"] += entry["trks"]
+            result["trk_mesh_refs"] += entry["trk_mesh_refs"]
+            result["missing_trk_meshes"] += len(
+                audit.get("missing_trk_meshes", []))
+            result["hat_files"] += entry["hat_files"]
+            result["hat_valid"] += entry["hat_valid"]
+            if problems:
+                result["track_problems"].append(
+                    {"package": child.name, "problems": problems})
+    # Talent driver tree.
+    if talent.is_dir():
+        ta = audit_talent_tree(talent)
+        result["talent"] = {
+            "files": ta.get("files", 0), "valid": ta.get("valid", 0),
+            "invalid": ta.get("invalid", 0),
+            "families": ta.get("families", {}),
+        }
+    # Global metadata / shared stock dependency presence.
+    expected = (
+        "SIM_OFFICIAL.gdb", "SIM_Specials.gdb",
+        "Teams/STEX.GTR", "Teams/TALENT.GTR", "Teams/headphysics.hed",
+        "Teams/default.aud", "Teams/damage.dmg",
+        "Locations/shared", "Talent", "Championships", "UIData",
+        "Sounds", "Music",
+    )
+    for rel in expected:
+        (result["global_files_present"] if _exists_ci(root, rel)
+         else result["global_files_missing"]).append(rel)
+    global_text = ""
+    gdb_dir = root
+    for gdb in sorted(p for p in gdb_dir.glob("*") if p.is_file()
+                      and p.suffix.lower() == ".gdb"):
+        result["global_gdb_files"].append(gdb.name)
+        try:
+            global_text += "\n" + gdb.read_text("latin-1", errors="replace")
+        except OSError:
+            pass
+    lowered = global_text.lower()
+    for cls in sorted(classes):
+        if cls.lower() in lowered:
+            result["classes_matched_global"].append(cls)
+        else:
+            result["classes_not_in_global_gdb"].append(cls)
+    collisions = _case_name_collisions(root)
+    # Limit collision reporting/cost to top-level package dirs and one level
+    # below; converted installs are shallow Teams/<name>, Locations/<name>.
+    result["collisions"] = collisions[:100]
+    result["problems"].extend(collisions[:100])
+    result["problems"].extend(
+        f"track:{p['package']}: {p['problems']} problems"
+        for p in result["track_problems"])
+    result["status"] = "ok" if not result["problems"] else "problems"
+    return result
 
 
 def assemble_install(
@@ -268,7 +435,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sample-gmt", type=int, default=5)
     ap.add_argument("--manifest", default=None,
                     help="install manifest JSON path")
+    ap.add_argument("--audit-existing", action="store_true",
+                    help="audit an existing GameData tree instead of installing")
     args = ap.parse_args(argv)
+    if args.audit_existing:
+        report = audit_install_tree(args.target, sample_gmt=args.sample_gmt)
+        print(json.dumps(report, indent=2, sort_keys=True))
+        return 0 if report.get("status") == "ok" else 1
     if not args.car and not args.track and not args.talent_source:
         ap.error("provide at least one --car, --track or --talent-source")
     result = assemble_install(

@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 19:45:00 -0500
+- Added combined GameData install-tree audit (`install_tree.py
+  --audit-existing`) + quick tests; archived stock GTR2 control audit; §13
+  N8/N15 and capabilities/features updated.
 ## 2026-12-15 19:15:00 -0500
 - Track semantic audit extended: HAT validation, TRK SearchPath/HATTarget/mesh
   closure, AIW/GDB metadata; install_tree diagnostics; quick tests; stock GTR2

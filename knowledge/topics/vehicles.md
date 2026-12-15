@@ -297,6 +297,14 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   classify `encrypted_no_submeshes` in `ams_subset_failure_triage_20261215.json`.
   Full AMS remains blocked by 1,268 missing loose core configs + 365 unsupported
   AMS.exe embedded resources.
+- **Combined GameData install-tree audit (2026-12-15)**:
+  `install_tree.audit_install_tree()` / `--audit-existing` inventories Team car
+  metadata/class tags, audits track packages with `Locations/shared`, validates
+  Talent `.rcd`, checks expected global/shared files, matches class tags against
+  root global `.gdb`, and reports case-insensitive collisions. Stock GTR2 control
+  (`install_tree_stock_control_20261215.json`): 4 car packages/145 cars/79
+  classes (56 matched root global `.gdb`), 15 tracks/34 TRKs/12,197 mesh refs,
+  Talent 223/223 valid, 0 track problems/collisions; global gaps `UIData`/`Music`.
 - **Physics checks**: `vehicle_physics_checks.py` now searches nested team paths
   recursively for `.eng/.grb/.hdc/.tyr` (multi-team trees such as Copa `Marcas`).
 - **Typical commands**:

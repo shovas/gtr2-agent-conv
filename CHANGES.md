@@ -2,6 +2,23 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 19:45:00 -0500 - Add combined GameData install-tree audit and stock control validation
+
+- Added `install_tree.audit_install_tree()` and CLI `--audit-existing`: reports
+  Team car metadata/classes, per-track semantic audit with `Locations/shared`,
+  Talent `.rcd` validity, expected global/shared file presence, class-tag
+  matching against root global `.gdb`, and case-insensitive collisions.
+- Added quick tests (`tests/test_install_tree_audit.py`) for clean/gapped trees,
+  corrupt HAT/missing TRK mesh propagation, global class matching/missing gaps,
+  CLI exit code and collision detection.
+- Archived stock GTR2 GameData control
+  (`conversion-reports/tracks/install_tree_stock_control_20261215.json`): status
+  ok, 4 car packages/145 cars/79 classes (56 matched root global `.gdb`; 23
+  track/legacy tags outside), 15 tracks/34 TRKs/12,197 TRK mesh refs/0 problems,
+  Talent 223/223 valid, 0 collisions; missing `UIData`/`Music` reported as gaps.
+  Updated §13 N8/N15, CAPABILITIES/FEATURES/AGENTS/knowledge/changelog.
+  Quick tier 298/0/3 (43 modules, 37.4 s).
+
 ## 2026-12-15 19:15:00 -0500 - Extend track semantic audit with HAT/TRK mesh/AIW/GDB checks
 
 - Extended `track_package_report.audit_package` with HAT presence/format

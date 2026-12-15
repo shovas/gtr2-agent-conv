@@ -41,7 +41,7 @@ Automatically Git commit each successful, verified, logically coherent change us
   `vehicle_batch.py` (resumable vehicle batch), `vehicle_package_report.py`
   (semantic car-package audit), `audio_ui_inventory.py` (audio/UI source scan),
   `scgt_vehicle.py` (SCGT `VEHICLE.MAS` parser/pairing),
-  `install_tree.py` (offline GameData car/track/talent assembler),
+  `install_tree.py` (offline GameData car/track/talent assembler + combined tree audit),
   `vehicle_metadata_report.py` (car class/driver/talent .rcd audit+install),
   `vehicle_source_gap_report.py` (per-family vehicle config source-gap taxonomy),
   `physics_compat_report.py` (source-vs-GTR2 physics compatibility scan),

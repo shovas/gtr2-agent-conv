@@ -1,0 +1,110 @@
+"""Quick-tier tests for combined GameData install-tree semantic audit."""
+import contextlib
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import install_tree  # noqa: E402
+import mas_tool  # noqa: E402
+from tests.test_vehicle_metadata_report import CAR, RCD  # noqa: E402
+
+TRK = (
+    "CUBEASF\r\n"
+    "SearchPath=GAMEDATA\\LOCATIONS\\TRACKA\r\n"
+    "MASFile=Track.gtr\r\n"
+    "  MeshFile=body.gmt HATTarget=True\r\n")
+AIW = (
+    "//[[gMa1.000f (c)2004]]\r\n"
+    "[Features]\r\nstartinggrid=1\r\n[Waypoint]\r\n"
+    "wp_pos=(0,0,0)\r\nwp_branchID=(0)\r\nwp_bitfields=(0)\r\n"
+    "WP_PTRS=(1,2,3,0)\r\n[GRID]\r\nGridIndex=0\r\nPos=(0,0,0)\r\nOri=(0,0,0)\r\n")
+GDB = 'TrackName="Track A"\r\nLength=1.2\r\nRaceLaps=12\r\n'
+
+
+class InstallTreeAuditTest(unittest.TestCase):
+    def _target(self, td: Path) -> Path:
+        root = td / "GameData"
+        (root / "Teams" / "TestCar" / "Cars").mkdir(parents=True)
+        (root / "Teams" / "TestCar" / "Cars" / "Car.car").write_text(
+            CAR, encoding="latin-1")
+        for name in ("STEX.GTR", "TALENT.GTR", "headphysics.hed",
+                     "default.aud", "damage.dmg"):
+            (root / "Teams" / name).write_bytes(b"x")
+        (root / "SIM_OFFICIAL.gdb").write_text(
+            "Game Name = TEST\r\nSpecialClasses\r\n{\r\n TestClass = Test\r\n}\r\n",
+            encoding="latin-1")
+        track = root / "Locations" / "TrackA"
+        track.mkdir(parents=True)
+        entries = [mas_tool.Entry(name="body.gmt", offset=0, size=4,
+                                  zsize=0, data=b"GMT!")]
+        mas_tool.write_archive(track / "Track.gtr", entries, mas_type=0)
+        (track / "Track.trk").write_text(TRK, encoding="latin-1")
+        (track / "Track.AIW").write_text(AIW, encoding="latin-1")
+        (track / "Track.gdb").write_text(GDB, encoding="latin-1")
+        talent = root / "Talent" / "GT"
+        talent.mkdir(parents=True)
+        (talent / "Driver.rcd").write_text(RCD, encoding="latin-1")
+        return root
+
+    def test_audit_combined_tree_clean_and_gaps(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = self._target(Path(td))
+            out = install_tree.audit_install_tree(root, sample_gmt=0)
+            self.assertEqual(out["status"], "ok", out["problems"])
+            self.assertEqual(out["cars"], 1)
+            self.assertEqual(out["car_packages"][0]["metadata"]["class_names"],
+                             ["FULL", "TestClass"])
+            self.assertEqual(out["track_packages"][0]["problems"], 0)
+            self.assertEqual(out["trk_total"], 1)
+            self.assertEqual(out["talent"]["valid"], 1)
+            self.assertIn("SIM_OFFICIAL.gdb", out["global_files_present"])
+            self.assertIn("TestClass", out["classes_matched_global"])
+            self.assertNotIn("TestClass", out["classes_not_in_global_gdb"])
+            self.assertIn("UIData", out["global_files_missing"])
+            self.assertIn("Championships", out["global_files_missing"])
+            # Add a missing mesh reference and corrupt HAT -> problems reported.
+            (root / "Locations" / "TrackA" / "Track.trk").write_text(
+                TRK + "  MeshFile=missing.gmt HATTarget=True\r\n",
+                encoding="latin-1")
+            (root / "Locations" / "TrackA" / "Track.hat").write_bytes(
+                b"bad hat")
+            out2 = install_tree.audit_install_tree(root, sample_gmt=0)
+            self.assertEqual(out2["status"], "problems")
+            self.assertTrue(out2["track_problems"])
+            self.assertEqual(out2["missing_trk_meshes"], 1)
+            self.assertEqual(out2["hat_files"], 1)
+            # CLI audit-existing path returns nonzero on problems, zero when fixed.
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                code = install_tree.main([
+                    str(root), "--audit-existing", "--sample-gmt", "0"])
+            self.assertEqual(code, 1)
+            self.assertEqual(json.loads(buf.getvalue())["status"], "problems")
+            (root / "Locations" / "TrackA" / "Track.hat").unlink()
+            (root / "Locations" / "TrackA" / "Track.trk").write_text(
+                TRK, encoding="latin-1")
+            out3 = install_tree.audit_install_tree(root, sample_gmt=0)
+            self.assertEqual(out3["status"], "ok", out3["problems"])
+
+    def test_case_collision_detection(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            root = self._target(Path(td))
+            dup = root / "Teams" / "testcar"
+            dup.mkdir()
+            out = install_tree.audit_install_tree(root, sample_gmt=0)
+            self.assertTrue(any("TestCar" in c and "testcar" in c
+                                for c in out["collisions"]), out["collisions"])
+            self.assertEqual(out["status"], "problems")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -54,6 +54,7 @@ QUICK = (
     "test_vehicle_metadata_report", "test_media_gap_report",
     "test_vehicle_source_gap_report",
     "test_track_coverage_report", "test_track_audit_extensions",
+    "test_install_tree_audit",
 )
 
 # Medium-cost tests (corpora read but bounded); target total ≤5 min.
