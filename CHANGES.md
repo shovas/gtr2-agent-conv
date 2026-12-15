@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 23:43:30 -0500 - Consolidated ~/tmp cleanup retrospective and recovery guide
+
+- Added `docs/tmp-cleanup-20261214.md`: full timeline of the 2026-12-01 →
+  2026-12-14 TMPDIR cleanup series, exact preserved locations (94 MB keep folder
+  + 3.6 GB restored runtime under `~/tmp/opencode`), detailed inventory of what
+  was left in `deleteme` and why, reconstruction recipes, and a post-deletion
+  missing-file checklist. Linked from `docs/tmpdir-policy.md`,
+  `docs/current-mission.md` and `knowledge/INDEX.md`.
+
+
 ## 2026-12-14 23:39:51 -0500 - Preserved remaining tmp helper tools and source files
 
 - Completed a source/tool sweep of `~/tmp/deleteme/opencode` against the keep

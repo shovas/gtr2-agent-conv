@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-14 23:43:30 -0500
+- Added `docs/tmp-cleanup-20261214.md` (indexed in `knowledge/INDEX.md`):
+  retrospective + recovery guide for the whole `~/tmp` cleanup series through
+  2026-12-14 — timeline/commits, preserved keep folder + restored runtime paths,
+  intentional omissions and rebuild recipes, and a checklist if something is
+  missing after deletion.
+
 ## 2026-12-14 23:39:51 -0500
 - Follow-up tool/source sweep of `~/tmp/deleteme/opencode`: most root scripts and
   source files were already in `../tmpdir-cleanup-keeps-20261214/scripts/`; added

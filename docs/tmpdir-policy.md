@@ -114,6 +114,10 @@ their leisure. **Execution:** old candidates staged on 2026-12-01 into
 
 ## Review (2026-12-14)
 
+See `docs/tmp-cleanup-20261214.md` for the consolidated retrospective, timeline,
+preserved-vs-deleted inventory, recovery/reconstruction recipes and checklist
+for anything that seems missing after deletion.
+
 **Scope:** `$HOME/tmp/deleteme` (everything moved from `$HOME/tmp`, 211 GB:
 `opencode/` 204 GB, 115 `tmp*` test dirs 5.5 GB, old cleanup 1.3 GB, etc.).
 Reviewed read-only; **no deletion performed**.

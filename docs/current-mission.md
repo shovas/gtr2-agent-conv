@@ -994,8 +994,9 @@ every verified change.
   `nvidia_icd.i686.json`, `gtr2_runtime_overlay/`) were moved back to
   `$HOME/tmp/opencode/` and smoke-verified (`cmd.exe /c ver` -> Windows 10.0.19045,
   exit 0; log `umu-gtr2/smoke_umu_restore.log`). Manifest:
-  `../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md`. Safe to delete the
-  remaining `deleteme` (~207 GB; expected ~221 GB free) after review.
+  `../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md`; consolidated retrospective
+  and post-deletion recovery guide: `docs/tmp-cleanup-20261214.md`. Safe to delete
+  the remaining `deleteme` (~207 GB; expected ~221 GB free) after review.
 - **Runtime critical path remains blocked** (wineserver `\Device` denial -> no `winex11`
   -> `null+0x36E`); see §12.12. All runtime experiments must use the UMU-Proton+DXVK path
   in `docs/gtr2-runtime-setup.md` (plain Wine is excluded).
