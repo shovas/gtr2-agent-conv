@@ -2,6 +2,26 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 21:15:00 -0500 - Broaden converted track audit and metadata delta across nine families
+
+- Generated/audited 5 additional converted track packages (F1 2000 `MONTREAL`,
+  F1 2001 `Austria`, F1 2002 `Hungary`, Superleague 2009 `Jarama`, Lexus
+  `OrchardLake`) and archived extended reports
+  `converted_package_audit_extended_20261215.json` /
+  `converted_track_metadata_delta_extended_20261215.json`; scratch packages
+  removed.
+- Combined 9-package sample: 11 TRKs, 60 MAS refs, 22 SearchPaths, 4,498 TRK
+  mesh refs, 12 AIWs (9,475 waypoints), 8 GDBs, 45 sampled GMTs; 7/9 packages
+  clean, 0 missing MAS, 0 GDB/GMT/HAT/material problems. Source-side residuals
+  classified: F1 2000 `MONTREAL` 1,008 AIW `wp_score` outside 0..2 warnings;
+  F1 2001 `Austria` missing `tyres09.gmt` source asset (referenced by source
+  SCN/TRK, absent from source MAS). Metadata delta 9/9 clean (AIW drops only
+  known rFactor-only tags; GDB/TRK no drops; SCN schema drops empty); all 9
+  converted packages omit `.hat` (normal; only Anderstorp stock candidates).
+- Updated §13 N15/N16, CAPABILITIES and knowledge topics. Quick tier recheck
+  300/0/3 (44 modules, 49.7 s, load-dependent); normal tier last green 507/0/5
+  on unchanged code.
+
 ## 2026-12-15 20:45:00 -0500 - Add track metadata delta report and classify source-vs-converted AIW/GDB/TRK/HAT gaps
 
 - Added `track_metadata_delta_report.py` + quick tests: compares source vs

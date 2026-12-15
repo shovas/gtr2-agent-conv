@@ -320,6 +320,14 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   `converted_track_metadata_delta_20261215.json`: all 4 clean; no GDB/TRK drops;
   GSC/RF1 AIW only design drops + `wp_event`; GTR/GTL source-side optional
   stock missing weather/lighting keys; Anderstorp stock HAT candidates recorded.
+- **Extended track audit/delta 9-family sample (2026-12-15)**: additional
+  F1 2000 MONTREAL, F1 2001 Austria, F1 2002 Hungary, Superleague Jarama,
+  Lexus OrchardLake packages audited/compared; combined with prior 4 families
+  = 9 packages/11 TRKs/4,498 mesh refs/45 sampled GMTs, 7/9 packages clean,
+  9/9 metadata delta clean. Source-side residuals: F1 2000 AIW `wp_score`
+  1,008 warnings; F1 2001 Austria missing `tyres09.gmt`. Reports
+  `converted_package_audit_extended_20261215.json` and
+  `converted_track_metadata_delta_extended_20261215.json`.
 - **Physics checks**: `vehicle_physics_checks.py` now searches nested team paths
   recursively for `.eng/.grb/.hdc/.tyr` (multi-team trees such as Copa `Marcas`).
 - **Typical commands**:

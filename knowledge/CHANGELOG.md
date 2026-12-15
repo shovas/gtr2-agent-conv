@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 21:15:00 -0500
+- Broadened converted track package audit/delta to 9 families (F1 2000/2001/
+  2002, Superleague, Lexus added): 7/9 packages clean, source-side F1 AIW
+  wp_score and missing tyres09 classified; delta 9/9 clean; archived extended
+  reports; §13 N15/N16 docs.
 ## 2026-12-15 20:45:00 -0500
 - Added `track_metadata_delta_report.py` + tests; archived 4-family converted
   track AIW/GDB/TRK/HAT delta report (all clean, only known design drops and
