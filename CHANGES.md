@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 00:44:53 -0500 - Add post-cleanup next-plan document
+
+- Added `docs/next-plan.md`: verified starting state, work-session ground rules,
+  prioritized lanes (runtime blocked; GSC-family `.ini` physics mapping first;
+  audio/UI inventory; full AMS/SCE/Copa vehicle batches; optional/residual
+  items), detailed bounded steps/done-when/evidence, and immediate
+  recommendation. Linked from `docs/current-mission.md` and
+  `knowledge/INDEX.md` (Ops row + quick navigation). Notes small stale status
+  rows to reconcile with the first change.
+
+
 ## 2026-12-15 00:38:17 -0500 - Add knowledge-base topic for TMPDIR cleanup archive
 
 - Added `knowledge/topics/tmp-cleanup-archive.md` (indexed in

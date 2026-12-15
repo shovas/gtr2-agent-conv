@@ -3,6 +3,7 @@
 Status: **ACTIVE** — created 2026-12-11; comprehensive evidence-first plan for
 ISIMotor→GTR2 conversion across all 35 known isiMotor-lineage simulators.
 `AGENTS.md` points here. Pushes require an explicit fresh prompt; commits may be automatic.
+Post-cleanup near-term execution plan: `docs/next-plan.md` (2026-12-15).
 
 This document is the single authoritative source for: what is verified, what is
 open, what is blocked, what is a problem, what can be improved, new ideas, and

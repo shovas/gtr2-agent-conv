@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-15 00:44:53 -0500
+- Added `docs/next-plan.md` (linked from `current-mission.md` and indexed in
+  `knowledge/INDEX.md` with quick-navigation question): verified post-cleanup
+  state, session ground rules, prioritized lanes, bounded steps/Done-when/
+  evidence, and immediate recommendation (GSC-family `.ini` physics mapping
+  first; runtime lane blocked). Includes small stale-status reconciliation
+  checklist for first coding change.
+
 ## 2026-12-15 00:38:17 -0500
 - Added `knowledge/topics/tmp-cleanup-archive.md` and indexed it in
   `knowledge/INDEX.md` (Ops row + quick-navigation questions): quick reference
