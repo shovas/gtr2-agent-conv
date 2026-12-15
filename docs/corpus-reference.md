@@ -89,7 +89,7 @@ the quick-lookup index. Sizes/counts are approximate (surveyed 2026-11-23/24).
 | `hand_selected/` | 29G / 24,943 | Curated samples (`.aud`, `.gtr`, `.car`, xval trees). Large generated output trees live here, outside the repo. |
 | `legacy/` | 50M / 168 | Prior-attempt ad-hoc scripts/fixtures; hardcoded dead paths, imports absent from current `rfactortools`. |
 | `old-tmp-files/` | 49M / 68 | More prior-attempt scratch: probes, GUI screenshots, `gMa1.002f` AIW fixture. Not ruled out — revisit for field-level work. |
-| `tools.unsorted/` | — | Remaining large/irrelevant items (moved to `~/tmp/tools.unsorted.irrelevant/`). |
+| `tools.unsorted/` | — | Remaining large/irrelevant items (moved to `${TMPDIR:-/tmp}/tools.unsorted.irrelevant/`). |
 
 ## Verified format-identification coverage (2026-11-24)
 

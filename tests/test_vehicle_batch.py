@@ -18,7 +18,7 @@ import vehicle_batch as batch  # noqa: E402
 class VehicleBatchTest(unittest.TestCase):
     def test_discover_flat_and_nested_model_roots(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td)
             flat = root / "ModelA"
             (flat / "Teams").mkdir(parents=True)
@@ -37,7 +37,7 @@ class VehicleBatchTest(unittest.TestCase):
 
     def test_batch_resume_skip_and_audit_summary(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "Vehicles"
             for name in ("Alpha", "Beta"):
                 d = root / name
@@ -117,7 +117,7 @@ class VehicleBatchTest(unittest.TestCase):
 
     def test_cli_dry_run_and_bad_family(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "Vehicles"
             d = root / "Alpha"
             d.mkdir(parents=True)

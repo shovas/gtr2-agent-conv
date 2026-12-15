@@ -84,7 +84,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 - **GameStockCar**: 10/10 locations; whole-game driver verified. Track packages
   (2026-12-13): 13/13 layouts COMPLETE - 58 archives, **21,799 GMTs converted**,
   4,111 copied, **0 failed**, 25,910 members written; every package's written count
-  matches its archive members on disk (`$HOME/tmp/opencode/gsc_tracks/`).
+  matches its archive members on disk (`${TMPDIR:-/tmp}/opencode/gsc_tracks/`).
   Vehicle `.veh` packaging (2026-12-15): representative `PaceCar/VectraGT_SC` full
   GTR2 package — 1 `.car`, 117 meshes, 243 members across 4 `.gtr` archives (2 local
   source + StockV8/vectra_lights/vehicle_commonmaps shared), `.hdc/.eng/.grb/.dmg/.sp/.tyr/.hed/.aud/.cas`,
@@ -108,8 +108,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
   write mode; **full corpus run COMPLETE (2026-12-12): 16,629/16,629 GMTs
   written, 0 errors** (RaceRoomTheGame 4,226 all gtr2-layout; RaceRoomTheGame2
   10,377 = 9,405 gtr2-layout + 972 racegmt-converted; VolvoTheGame 2,026 all
-  gtr2-layout); reports `$HOME/tmp/opencode/rr_full/*_report.txt`, summary
-  `$HOME/tmp/opencode/rr_full/MEASUREMENT.md`; regression tests in
+  gtr2-layout); reports `${TMPDIR:-/tmp}/opencode/rr_full/*_report.txt`, summary
+  `${TMPDIR:-/tmp}/opencode/rr_full/MEASUREMENT.md`; regression tests in
   `tests/test_raceroom_to_gtr2.py`.
 - **Top Race 2009**: 118/118 GMTs decodable via `read_gsc_geometry()` with `skip=4`.
 - **BMW M3 Challenge**: 26/26 same-name GMTs byte-identical to GTR2; `.bmw` = GMOTORMAS10
@@ -128,10 +128,10 @@ corpus, and all remaining limitations explicitly justified with evidence.
   **16,283 converted, 0 failed, 23,478 written**. Audit reports 0 missing refs;
   F1 2000/F1CS2000 AIW `wp_score` checkpoint warnings are source-side old-format
   semantics (verified unchanged source->converted; §12.7). Evidence:
-  `$HOME/tmp/opencode/f12000_tracks_v4/`, `f1cs2000_tracks_v4/`,
+  `${TMPDIR:-/tmp}/opencode/f12000_tracks_v4/`, `f1cs2000_tracks_v4/`,
   `f12001_tracks_v5/`, `f12002_tracks_v5/`.
   Full MTS batch family (`batch_convert --family mts`): **90,419 scanned -> 90,416
-  written, 3 `not_cube_mts`, EXIT=0** (`$HOME/tmp/opencode/mts_full_v4/`, F1 2001
+  written, 3 `not_cube_mts`, EXIT=0** (`${TMPDIR:-/tmp}/opencode/mts_full_v4/`, F1 2001
   added as the sixth root; `mts_full_v5/` included the first material emitter;
   `mts_full_v6/` includes 4.20/variable material-table parsing). F1 2001's 11,365
   `.mts` include 6,032 track meshes (6,030 valid; 2 invalid submesh tables) plus
@@ -157,7 +157,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
   (`VEGA.MAS/FNCE02.VRL` known invalid), 2,588 copied, 15,880 members written;
   `.vrl` archive members and TRK `MeshFile` now renamed `.gmt`; audit 0 missing refs/
   GMT parse problems (`Scene` AIW warnings are source-side SCGT AIW semantics).
-  Outputs: `$HOME/tmp/opencode/scgt_tracks_v3/`.
+  Outputs: `${TMPDIR:-/tmp}/opencode/scgt_tracks_v3/`.
 - **RaceGMT**: full corpus run (2026-12-13) 643/643 written, 0 failures - also confirms
   the case-insensitive scanner finds every RaceGMT file; all 643 outputs re-parse with
   0 material problems.
@@ -175,7 +175,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
   TRKs rewritten from GTR1 shared names (`teammaps.gtr`->`teammaps2.gtr`,
   `Skies*.gtr`->layout stock sky), shared `IGA_TEXTURES.gtr` and all local
   archives included; package audit reports 0 missing refs / 0 AIW/GDB/GMT
-  problems across 14 packages. Outputs: `$HOME/tmp/opencode/gtr1_tracks_v4/`.
+  problems across 14 packages. Outputs: `${TMPDIR:-/tmp}/opencode/gtr1_tracks_v4/`.
 
 ### 2.3 Test tiers (measured)
 
@@ -203,7 +203,7 @@ long-term; bounded investigation budgets per step).
   Race07 `.hdc` (6/6 verified); 51/52 sandbox HDCs have all keys (exception: stock SafetyCar).
 - **Next steps**:
   1. **Runtime confirmation of converted car** — task #2 attempted 4 bounded launches
-     (details: `$HOME/tmp/opencode/gtr2_fc_fix_verify2/RESULTS.md`). Converter-level fix
+     (details: `${TMPDIR:-/tmp}/opencode/gtr2_fc_fix_verify2/RESULTS.md`). Converter-level fix
      PASS; in-game confirmation BLOCKED by unrelated runtime instability (page faults at
      menu, no `PlayerFile::Restart` in trace). Do NOT claim in-game FootController
      verification. Resolve Blocker #3 (runtime stability) before retrying telemetry:
@@ -215,7 +215,7 @@ long-term; bounded investigation budgets per step).
      lines at null+0x36E** (menu reached via `VidMan::Enter()`, no
      `PlayerFile::Restart`). Root-cause chain and all ruled-out hypotheses:
      `knowledge/topics/runtime-wine.md`; evidence in
-     `$HOME/tmp/opencode/gtr2_blocker3_attempt_20261212/RESULTS.md`. Next discriminator:
+     `${TMPDIR:-/tmp}/opencode/gtr2_blocker3_attempt_20261212/RESULTS.md`. Next discriminator:
      debugger backtrace of the faulting thread.
   2. **Bounded Blocker-6 measurement** — **DONE 2026-12-11 (task #3)**: reconverted
      Brno and Brno_2007 with the `local_dir` fix; unresolved refs dropped 1→0 and
@@ -230,7 +230,7 @@ long-term; bounded investigation budgets per step).
      0 errors (9,549 s / 2.65 h) -> **107 distinct unresolved names / 150 instances**,
      exactly matching the earlier `wholegame_tracks2` report. The corpus number is now
      confirmed at full scale.
-     Evidence: `$HOME/tmp/opencode/blocker6_verify/RESULTS.md`. Do NOT run the full
+     Evidence: `${TMPDIR:-/tmp}/opencode/blocker6_verify/RESULTS.md`. Do NOT run the full
      67-track sweep in a bounded session (previous run >2 h, 3.4 GB RAM).
   3. **Pit-spot warning**: offline classification (2026-12-12, bounded ≤4 attempts) found
      no track-data anomaly: converted Brno AIW has 19 pitpos / 57 garpos (stock Donington
@@ -275,7 +275,7 @@ long-term; bounded investigation budgets per step).
      `.hdv` emission is needed; the Race07 `.hdc` binary fix was required because
      those binary files lacked the keys.
   2. **Whole RF1 vehicle batch report**: DONE (2026-12-11) — manifest at
-     `$HOME/tmp/opencode/rf1_vehicle_batch/manifest.json` (12 items: FormulaIS, Hammer,
+     `${TMPDIR:-/tmp}/opencode/rf1_vehicle_batch/manifest.json` (12 items: FormulaIS, Hammer,
      Howston, NationalStockCar, PaceCar, Panoz, Rayzor, RebeZ, Venom, ZR, rF3, rTrainer;
      all 0 failed meshes; each carries the single documented physics warning class
      `missing .eng or .hdc`).
@@ -323,7 +323,7 @@ long-term; bounded investigation budgets per step).
   `convert_car()` on `GameData/Vehicles` (281 source files, 35 `.veh`) converted
   206 archive members / 206 textures, 0 failed meshes, 0 unresolved refs (single
   documented warning `missing .eng or .hdc`); manifest
-  `$HOME/tmp/opencode/veh_family_batch/manifest.json`.
+  `${TMPDIR:-/tmp}/opencode/veh_family_batch/manifest.json`.
 - **Next steps**: physics mapping detail (reuse WS2 key-map method); runtime checks
   where the UMU-Proton harness is available.
 
@@ -331,7 +331,7 @@ long-term; bounded investigation budgets per step).
 - **Status**: GSC batch converter verified 20/20 sampled; task #7 (2026-12-11) raised this
   to a 500/500 stratified sample (0 failures) via `batch_convert.py --limit 500 --jobs 4
   --family gsc` across all four roots. Full-corpus enumeration (91,962 GMTs, ~55 GB) is a
-  multi-hour job and remains open. Evidence: `$HOME/tmp/opencode/gsc_full/MEASUREMENT.md`.
+  multi-hour job and remains open. Evidence: `${TMPDIR:-/tmp}/opencode/gsc_full/MEASUREMENT.md`.
   Added `--family` CLI option to `batch_convert.py` with regression test.
   `gsc_survey.py` classified the whole family; both full runs (2026-12-13 and the
   fresh rebuild 2026-12-14: 852 archives, 223,681 members, 12,979 s, EXIT=0) reported
@@ -371,12 +371,12 @@ long-term; bounded investigation budgets per step).
   GTR 2004 track packaging COMPLETE (2026-12-13): 18/18 layouts, all `EXIT=0` -
   **47,999 GMTs converted, 2,715 failed (5.4%), 59,702 members written**; verified with
   `track_package_report.py` (written counts match disk for every package;
-  `$HOME/tmp/opencode/gtr1_tracks/`).
+  `${TMPDIR:-/tmp}/opencode/gtr1_tracks/`).
   Full Automobilista track run COMPLETE (2026-12-13): 122 layouts, all `EXIT=0` -
   **50,873 GMTs converted, 2,445 failed (4.6%), 214,587 members written** with shared
   content (6.6 GB of archives converted once). Verified with
   `track_package_report.py --content-dir`: written counts match disk for every layout
-  (`$HOME/tmp/opencode/ams_full/`). The tool is general to the GSC family:
+  (`${TMPDIR:-/tmp}/opencode/ams_full/`). The tool is general to the GSC family:
   TC 2000 `Viedma` uses its own SCN (`scn_source=Viedma.SCN`) and produces a valid TRK.
   Full Ibarra package (no limit) COMPLETE: 1,176 GMTs converted, 297 copied,
   **114 failed** (members the geometry quality gate rejects), 1,473 members written.
@@ -384,10 +384,10 @@ long-term; bounded investigation budgets per step).
   runs per title and review of the 114 rejects.
   GSC v2 regeneration (2026-12-14): **13/13 layouts, 21,799 converted, 0 failed,
   6,269 copied, 28,068 written**; `ReizaCommon/AdPackStockcar.MAS` now included,
-  audit 0 missing refs (`$HOME/tmp/opencode/gsc_tracks_v2/`). TC2000 `Potrero`/
+  audit 0 missing refs (`${TMPDIR:-/tmp}/opencode/gsc_tracks_v2/`). TC2000 `Potrero`/
   `PotreroWet` v2 regenerated (7,917 converted, 0 failed, audit clean); AMS
   `Caruaru` v2 regenerated (751 converted, 25 quality-gate rejects, unresolved refs
-  fixed, audit clean). Vehicle-side bounded batches (2026-12-14, `$HOME/tmp/opencode/veh_family_batch/ams_sce_copa_20261214.json`):
+  fixed, audit clean). Vehicle-side bounded batches (2026-12-14, `${TMPDIR:-/tmp}/opencode/veh_family_batch/ams_sce_copa_20261214.json`):
   Copa full Vehicles 920 meshes / 1,358 archive members / 53 textures; SCE sample
   (F_Classic, PaceCar, SuperV8) 434 meshes / 977 members / 127 textures; AMS sample
   (PaceCar, F_Vee, ARC_Camaro) 460 meshes / 1,010 members / 210 textures; all 0
@@ -397,7 +397,7 @@ long-term; bounded investigation budgets per step).
   (not rF1 text `.veh`); car conversion remains unsupported/documented.
 - **Next steps**:
   1. **Full corpus coverage measurement**: `batch_convert.py --jobs 4 --limit 0` (4 original
-     roots) writing to `$HOME/tmp/opencode/gsc_full/`. Done-when: report with
+     roots) writing to `${TMPDIR:-/tmp}/opencode/gsc_full/`. Done-when: report with
      scanned/written/skip reasons. Budget: multi-hour; schedule in a dedicated long-running
      session, not a bounded turn (converter writes its report only at completion).
      First attempt (2026-12-12, ~78 min) ABORTED with `unknown ISI signature
@@ -412,7 +412,7 @@ long-term; bounded investigation budgets per step).
      ASPHALTROOF 52, F_DIRT_MISC 44, F_DIRT_TYRE 40, ...). The run started before the
      collision-safe naming fix, so 177,599 conversions landed in 115,527 unique files
      (9.3 GB); the fix is committed and a re-run with it was launched to materialize
-     the complete output set. Report: `$HOME/tmp/opencode/gsc_full/report.txt`
+     the complete output set. Report: `${TMPDIR:-/tmp}/opencode/gsc_full/report.txt`
      (first-run copy: `report_run1_prefix_collisions.txt`). Stratified validation of
      the first-run outputs (every 100th file): 1,156/1,156 re-parse, 2,100 meshes /
      2,121 materials, 0 material-validation problems.
@@ -445,7 +445,7 @@ long-term; bounded investigation budgets per step).
      StockCarExtreme track packages COMPLETE (2026-12-13): 70/70 layouts, all `EXIT=0` -
      **140,126 GMTs converted, 1,485 failed (1.05%), 157,283 members written** (12 GB).
      Verified with `track_package_report.py`: every package's written count matches its
-     archive members on disk (`$HOME/tmp/opencode/sce_tracks/`).
+     archive members on disk (`${TMPDIR:-/tmp}/opencode/sce_tracks/`).
 
 ### WS6 — RaceRoom conversion (P1, active)
 - **Status**: `raceroom_to_gtr2.py` implemented; 60/60 sampled RaceRoom GMTs convert;
@@ -457,16 +457,16 @@ long-term; bounded investigation budgets per step).
   RaceRoomTheGame / RaceRoomTheGame2 / VolvoTheGame each 500/500 files, 0 errors,
   all `gtr2-layout`; write-enabled bounded sample, limit 150 per game — each
   150/150 files written, 0 errors, all `gtr2-layout`. Outputs under
-  `$HOME/tmp/opencode/rr_sample_out/`.
+  `${TMPDIR:-/tmp}/opencode/rr_sample_out/`.
   Full-corpus run launched in the background (2026-12-11) into
-  `$HOME/tmp/opencode/rr_full/` (RaceRoomTheGame 4,226 GMTs, RaceRoomTheGame2
+  `${TMPDIR:-/tmp}/opencode/rr_full/` (RaceRoomTheGame 4,226 GMTs, RaceRoomTheGame2
   10,377, VolvoTheGame 2,026; ~3.7 h at ~0.8 s/file; launcher
-  `$HOME/tmp/opencode/run_rr_full.sh`; reports per game in
-  `$HOME/tmp/opencode/rr_full/*_report.txt`).
+  `${TMPDIR:-/tmp}/opencode/run_rr_full.sh`; reports per game in
+  `${TMPDIR:-/tmp}/opencode/rr_full/*_report.txt`).
   Full run COMPLETE (2026-12-12): 16,629/16,629 GMTs written, 0 errors
   (RaceRoomTheGame 4,226 all gtr2-layout; RaceRoomTheGame2 10,377 = 9,405
   gtr2-layout + 972 racegmt-converted; VolvoTheGame 2,026 all gtr2-layout).
-  Vehicle-side batch COMPLETE (2026-12-12, `$HOME/tmp/opencode/veh_family_batch/manifest.json`):
+  Vehicle-side batch COMPLETE (2026-12-12, `${TMPDIR:-/tmp}/opencode/veh_family_batch/manifest.json`):
   RaceRoomTheGame 202 meshes / 840 archive members / 680 textures / 38 car stubs;
   RaceRoomTheGame2 469 / 1,385 / 1,034 / 102; VolvoTheGame 454 / 856 / 440 / 16 — all
   0 failed meshes (2,149 s + 3,553 s + 1,789 s).
@@ -475,8 +475,8 @@ long-term; bounded investigation budgets per step).
   terrain-prefix notes).
 - **Next steps**:
   1. **Full corpus run**: **DONE 2026-12-12** — `raceroom_to_gtr2.py` on both RaceRoom
-     games (14,603 GMTs) and VolvoTheGame (2,026 GMTs) into `$HOME/tmp/opencode/rr_full/`:
-     16,629/16,629 written, 0 errors (manifest: `$HOME/tmp/opencode/rr_full/MEASUREMENT.md`).
+     games (14,603 GMTs) and VolvoTheGame (2,026 GMTs) into `${TMPDIR:-/tmp}/opencode/rr_full/`:
+     16,629/16,629 written, 0 errors (manifest: `${TMPDIR:-/tmp}/opencode/rr_full/MEASUREMENT.md`).
   2. **Vehicle/track config mapping**: RaceRoom ships `.car/.gdb/.aiw/.cam/.aud/.lma/.fxm/.rcs`;
      determine which are GTR2-compatible as-is vs need adapters. Done-when: compatibility table.
      **Compatibility table measured 2026-12-12** across RaceRoomTheGame (144 configs),
@@ -508,7 +508,7 @@ long-term; bounded investigation budgets per step).
      **0 failed**, 546 media copied, 24 configs, 0 errors - 4,009 files on disk match the
      written count (219 MB). The National and Short layouts also COMPLETE (each 4,009
      converted / 0 failed / 24 configs / 4,009 on disk), so all 3 Hockenheim layouts are
-     packaged (`$HOME/tmp/opencode/rr_hockenheim_layouts/`). SearchPath audit of a package
+     packaged (`${TMPDIR:-/tmp}/opencode/rr_hockenheim_layouts/`). SearchPath audit of a package
      TRK (14 entries): the 4 track-specific paths resolve inside the package, while
      10 `GAMEDATA\LOCATIONS\SHARED\*` entries come from the GTR2 installation (as with
      stock tracks).
@@ -516,11 +516,11 @@ long-term; bounded investigation budgets per step).
      (each 4,015 GMTs converted, 0 failed, verified against disk) - 12,045 GMTs total;
      Imola_2008/Laguna_Seca/Nurburgring rerun COMPLETE: 5,878 GMTs converted (1,592 +
      1,149 + 3,137), **0 failed**, disk matches exactly, 904 media decrypted
-     (`$HOME/tmp/opencode/rr2_tracks/`). The Hockenheim RR2 packages predate the media
+     (`${TMPDIR:-/tmp}/opencode/rr2_tracks/`). The Hockenheim RR2 packages predate the media
      decryption fix (their DDS are JCA-wrapped) and can be regenerated on demand.
      VolvoTheGame track packages COMPLETE (2026-12-13): Chayka 1,161 GMTs + Gothenburg
      396 GMTs converted, **0 failed**, 870 media decrypted, disk matches
-     (`$HOME/tmp/opencode/volvo_tracks/`).
+     (`${TMPDIR:-/tmp}/opencode/volvo_tracks/`).
      Checked 2026-12-12: the corpus ships only 11 source `.hat` files across the three
      RaceRoom games (Race07 has 93), and the generator needs a same-stem source `.hat`
      plus a converted track tree; no RaceRoom track pipeline exists yet, so this step is
@@ -537,16 +537,16 @@ long-term; bounded investigation budgets per step).
 - **Full corpus coverage DONE (2026-12-12)**: 18,311 scanned -> **18,190 written**;
   skips classified: 1 `no_gsc_geometry`, 120 material-verification notes
   (`BLACKDIRT` looks like terrain but lacks a SimBin prefix; suggest prefix `DIRT`).
-  Report: `$HOME/tmp/opencode/gsc_family_full/SimuladorTopRace2009_report.txt`.
+  Report: `${TMPDIR:-/tmp}/opencode/gsc_family_full/SimuladorTopRace2009_report.txt`.
   Vehicle-side (2026-12-12): `convert_car()` on `GameData/Vehicles` converted 118 meshes,
   359 archive members, 241 textures, 0 failed meshes (manifest
-  `$HOME/tmp/opencode/veh_family_batch/manifest.json`).
+  `${TMPDIR:-/tmp}/opencode/veh_family_batch/manifest.json`).
 - **Next steps**: review the 120 BLACKDIRT prefix notes (material naming gap, not a
   converter bug); texture/sound conversion.
   Track packages (2026-12-13): full run over all 24 Top Race layouts with
   `track_to_gtr2.py` COMPLETE - 24/24 EXIT=0, 52 archives, **36,588 GMTs converted**,
   12,618 copied, **2 failed**, **49,206 members written**, 72 configs and **24 TRKs**.
-  Reports: `$HOME/tmp/opencode/tr2009_tracks/` (per-layout JSON + run.log).
+  Reports: `${TMPDIR:-/tmp}/opencode/tr2009_tracks/` (per-layout JSON + run.log).
 
 ### WS8 — BMW M3 Challenge conversion (P1, active — track path DONE 2026-12-11)
 - **Status** (task #4): `.bmw` archives are GMOTORMAS10 (= GTR2 `.gtr`) with GTR2-layout
@@ -562,7 +562,7 @@ long-term; bounded investigation budgets per step).
      with 0 failures. **DONE 2026-12-12**: `convert_car()` on `Teams/BMW/BMW M3`
      (109 files) -> 16 car stubs, 35 archive members, 33 textures, 0 failed meshes,
      0 unresolved refs, no physics warnings (manifest
-     `$HOME/tmp/opencode/veh_family_batch/manifest.json`).
+     `${TMPDIR:-/tmp}/opencode/veh_family_batch/manifest.json`).
   2. **Generalize as `carryover_to_gtr2.py`**: DONE 2026-12-12 — byte-preserving carryover
      tool for GTR1/BMW/Volvo/GSC source archives into validated GTR2 MAS archives
      (GTR2-layout GMTs + media carried as-is; old-layout counted and skipped; duplicates
@@ -582,7 +582,7 @@ long-term; bounded investigation budgets per step).
   39 skips all of one class (terrain material names lacking a SimBin prefix:
   GRASS/DIRT/ROAD suggestions, e.g. RGED_TRACK2GRASSNS 13, RDCP_RUMCAP2GRASS 9,
   RGED_OVAL2GRASS 6). Report:
-  `$HOME/tmp/opencode/gsc_family_full/SuperleagueFormula2009_report.txt`.
+  `${TMPDIR:-/tmp}/opencode/gsc_family_full/SuperleagueFormula2009_report.txt`.
   Vehicle-side (2026-12-12): `convert_car()` on `GameData/Vehicles` converted 91 archive
   members, 91 textures, 0 failed meshes.
   Track packages (2026-12-13): all 6 layouts COMPLETE (EXIT=0) - 19 archives,
@@ -602,7 +602,7 @@ long-term; bounded investigation budgets per step).
   names). Vehicle-side (2026-12-12): 156 archive members, 186 textures, 0 failed meshes.
   Track packages (2026-12-13): full run over all 24 TC 2000 layouts COMPLETE - 24/24
   EXIT=0, 71 archives, **30,332 GMTs converted**, 14,074 copied, **2 failed**,
-  **44,406 members written**, 72 configs and 24 TRKs (`$HOME/tmp/opencode/tc2000_tracks/`).
+  **44,406 members written**, 72 configs and 24 TRKs (`${TMPDIR:-/tmp}/opencode/tc2000_tracks/`).
 - **Next steps**: review material-prefix notes (naming gap, not a converter bug).
 
 ### WS11 — F1 2000/2001/2002 full corpus (P2, active)
@@ -616,15 +616,15 @@ long-term; bounded investigation budgets per step).
   The pre-rewrite "745 with triangles / 355 written" figure is superseded:
   the decoder now recovers geometry for every member (400/400 re-sampled 2026-12-14),
   and the 2026-12-14 full family run wrote **79,054/79,054** members with 0 failures
-  (`$HOME/tmp/opencode/mts_full_v3/`; 2026-12-13 run: 77,338, `mts_full/report.txt`;
+  (`${TMPDIR:-/tmp}/opencode/mts_full_v3/`; 2026-12-13 run: 77,338, `mts_full/report.txt`;
   per-title `.mts` counts: F1 2002 13,100, F1C 14,834, NASCAR SimRacing 26,473,
   NT2003 10,397, NT2004 14,250). Evidence for the original measurement:
-  `$HOME/tmp/opencode/f1_coverage/MEASUREMENT.md`.
+  `${TMPDIR:-/tmp}/opencode/f1_coverage/MEASUREMENT.md`.
 - **Next steps**:
   1. ~~Full corpus coverage measurement on all 261 MAS archives~~ **DONE 2026-12-11**.
   2. ~~MTS conversion~~ **DONE 2026-12-13, re-verified 2026-12-14**: the pre-rewrite runs
      (F1 2002 355/12,640, F1C 470/13,769, both EXIT=0 under
-     `$HOME/tmp/opencode/f12002_mts_full/` and `f1c_mts_full/`) only converted members
+     `${TMPDIR:-/tmp}/opencode/f12002_mts_full/` and `f1c_mts_full/`) only converted members
      that passed a strict triangle plausibility check. The rewritten decoder
      (`parse_cube_scene` + strip handling) converts every member: full family run
      **77,338 scanned -> 77,338 written, 0 failures**; 2026-12-14 broadened
@@ -633,12 +633,12 @@ long-term; bounded investigation budgets per step).
      (hard blocker, §4).
   3. Vehicle/texture conversion where feasible. Texture extraction demonstrated 2026-12-13:
      40 F1 2000 MAS archives -> 10,773 files (1,355 BMPs) in 178 MB via
-     `mas_tool.py extract --as-bmp` (`$HOME/tmp/opencode/f1_textures_bmp/`).
+     `mas_tool.py extract --as-bmp` (`${TMPDIR:-/tmp}/opencode/f1_textures_bmp/`).
      Vehicle-side (2026-12-12): `convert_car()` on
      the three F1 Vehicles trees converted F12000 50/50, F12001 29/29, F12002 115 archive
      members / 129 textures, 0 failed meshes; F1C 42 archive members / 132 textures and
      F1CS2000 50/50 also convert, 0 failed meshes (manifest
-     `$HOME/tmp/opencode/veh_family_batch/manifest.json`). F12000 VRL variant DECODED 2026-12-12:
+     `${TMPDIR:-/tmp}/opencode/veh_family_batch/manifest.json`). F12000 VRL variant DECODED 2026-12-12:
      `read_vrl()` now falls back to the F1 2000 layout (measured on 200/200 sampled VRLs:
      per-vertex sections 32/16/16/4/4, M count at table[8], index block at table[9], M-float
      coordinate arrays at table[10]/[11]; nonzero 60-byte prefix allowed; accepted only
@@ -648,7 +648,7 @@ long-term; bounded investigation budgets per step).
      **Full corpus run DONE (2026-12-12)**: 25,392 scanned -> **25,392 written**, all
      `ok`, `EXIT=0` (25,368 files on disk; 24 output-name collisions overwrite, since
      names are `archive_stem_member_stem.gmt`). Report:
-     `$HOME/tmp/opencode/f12000_vrl_full/report.txt`.
+     `${TMPDIR:-/tmp}/opencode/f12000_vrl_full/report.txt`.
 
 ### WS12 — NASCAR SimRacing (P2, active)
 - **Status**: MTS 4.10/4.20 readers; 1,506 MP3 pairs decoded. Full corpus coverage
@@ -657,12 +657,12 @@ long-term; bounded investigation budgets per step).
   22**; 0 convert to GTR2 GMT with the M-FPDriver2 template (no triangle data).
 - Vehicle-side (2026-12-12): `convert_car()` on `GameData/Vehicles` (2,664 files, 181
   `.veh`) -> 823 archive members, 1,533 textures, 0 failed meshes (manifest
-  `$HOME/tmp/opencode/veh_family_batch/manifest.json`).
+  `${TMPDIR:-/tmp}/opencode/veh_family_batch/manifest.json`).
 - Track assembly (2026-12-14 v3 final): **125/125 layouts, 120,939 converted,
   46,356 copied, 0 failed, 167,295 members written**; `.mts` members and TRK
   `MeshFile` renamed `.gmt`, embedded materials emitted; package audit reports 0
   missing refs / 0 AIW/GDB/GMT problems across 125 packages
-  (`$HOME/tmp/opencode/nsr_tracks_v3/`).
+  (`${TMPDIR:-/tmp}/opencode/nsr_tracks_v3/`).
 - **Next steps**: 4.20 geometry is hard-blocked (needs external bone data, §4 blocker 11);
   the few 4.10 members with triangles are the only convertible slice. Audio: the
   1,506 `.hdr`/`.dat` pairs are Miles sound banks; no Miles decoder exists in the
@@ -683,9 +683,9 @@ long-term; bounded investigation budgets per step).
 - Track assembly (2026-12-14 final): NT2003 v3 **60/60 layouts, 25,968 converted,
   30,724 copied, 0 failed, 56,692 members written**; audit 0 missing refs; 2
   source-side AIW `bitfields` warnings (Bristol, Sears_Point grid classes)
-  (`$HOME/tmp/opencode/nt2003_tracks_v3/`). NT2004 v3 **26 source track folders,
+  (`${TMPDIR:-/tmp}/opencode/nt2003_tracks_v3/`). NT2004 v3 **26 source track folders,
   14,095 converted, 0 failed, 18,542 written**; audit 0 missing
-  (`$HOME/tmp/opencode/nt2004_tracks_v3/`). Both use `.mts`->`.gmt`, TRK
+  (`${TMPDIR:-/tmp}/opencode/nt2004_tracks_v3/`). Both use `.mts`->`.gmt`, TRK
   `MeshFile=.gmt` and embedded material emission.
 - **Status**: first coverage measured. NT2003: 179 MAS type-3 archives all read OK;
   10,397 `.mts`, 4,486 `.tga`, 3,437 `.bmp`, 668 `.anm` members. NT2004: 136 MAS type-3
@@ -698,7 +698,7 @@ long-term; bounded investigation budgets per step).
   files parse with the existing SKN parser (20/20 sampled: name/model/style/stamps/
   decals/layers). Physics configs (2026-12-12): all 70 NT2003 `.hdv`
   files convert to GTR2 `.hdc` with `text_convert.convert_hdv_to_hdc()` against a stock
-  GTR2 template (0 failures; outputs in `$HOME/tmp/opencode/nt2003_hdc/`); NT2004 ships no
+  GTR2 template (0 failures; outputs in `${TMPDIR:-/tmp}/opencode/nt2003_hdc/`); NT2004 ships no
   `.hdv`.
 - **Next steps**: triangle-limited conversion is the same CUBE-MTS pattern as F1/NASCAR
   SimRacing (skinned meshes need external bone data); text/config conversion and a
@@ -812,7 +812,7 @@ is decisively rejected.
    **ADDRESSED 2026-12-12**.
 8. ~~**Disk hygiene (URGENT — 2026-12-14 audit)**~~ **DONE 2026-12-15**: hard-limit
    policy invoked; after verifying keep set + restored runtime, user authorized
-   deleting `~/tmp/deleteme` (207 GB). `~/tmp` is now 3.6 GB (under 32 GB soft limit);
+   deleting `${TMPDIR:-/tmp}/deleteme` (207 GB). `${TMPDIR:-/tmp}` is now 3.6 GB (under 32 GB soft limit);
    `/home` 393 GB free (79% used). See §12.2 and `docs/tmp-cleanup-20261214.md`.
 9. ~~**batch_convert residual name collision (2026-12-13)**~~: 3 of 177,599 outputs were
    lost because de-duplication counted per base name. **FIXED 2026-12-13**: unique final
@@ -888,10 +888,11 @@ is decisively rejected.
   A push approval is consumed by any later change or failed check.
 - **All `../` game installs are read-only**; never copy game data, binaries, or third-party code
   into the repo; never symlink/copy game data to bridge layouts.
-- **Scratch**: TMPDIR (`$HOME/tmp`, prefer `$HOME/tmp/opencode`); stage unneeded files into
-  `$TMPDIR/*.deleteme` after 24h grace; user reviews/deletes. Keep long-term artifacts in named
-  `../` folders.
-- **Evidence**: screenshots + logs under `~/tmp/opencode/gtr2_<track>_evidence/`; numbers into this doc.
+- **Scratch**: `${TMPDIR:-/tmp}` (standard `TMPDIR`, `/tmp` fallback when unset/empty; prefer
+  `${TMPDIR:-/tmp}/opencode`); stage unneeded files into `${TMPDIR:-/tmp}/*.deleteme` after 24h grace;
+  user reviews/deletes. Keep long-term artifacts in named `../` folders. The restored runtime is still
+  physically at legacy `$HOME/tmp/opencode/` pending relocation to `${TMPDIR:-/tmp}/opencode/`.
+- **Evidence**: screenshots + logs under `${TMPDIR:-/tmp}/opencode/gtr2_<track>_evidence/`; numbers into this doc.
 - **Bounded experiments**: ≤8 attempts per hypothesis, one variable at a time, measurable success
   criteria, prefer reusable fixes, dead ends stay dead.
 - **Knowledge maintenance**: consult `knowledge/INDEX.md` at task start, read topic docs then
@@ -944,7 +945,7 @@ queue, §13 and §12 status aligned).
 | 13 | Top Race 2009 decoder integration (WS7) | P2 | one session | Batch report | DONE (full run 18,190/18,311 recorded) |
 | 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | DONE (Lexus 1,712/1,712; Superleague 3,734/3,773; TC 2000 18,574/18,888) |
 | 15 | Hard blockers (f0, column 4, small_b, HAT; **MTS 4.20/skinned is SOLVED**, remove from dead-end scope) — consumer tracing only (§5) | P3 | ≤8 attempts each | Decoder or documented blocker | DEAD END (do not repeat) |
-| 16 | Disk hygiene: free space, review staged `.deleteme`, stage old scratch per policy (§12.2) | P0 (operational) | ≤15 min + user review | `/home` space recovered; policy followed | DONE (2026-12-15: `~/tmp/deleteme` 207 GB deleted with permission; `~/tmp` 3.6 GB, `/home` 393 GB free; keep folder + runtime preserved) |
+| 16 | Disk hygiene: free space, review staged `.deleteme`, stage old scratch per policy (§12.2) | P0 (operational) | ≤15 min + user review | `/home` space recovered; policy followed | DONE (2026-12-15: `${TMPDIR:-/tmp}/deleteme` 207 GB deleted with permission; `${TMPDIR:-/tmp}` 3.6 GB, `/home` 393 GB free; keep folder + runtime preserved) |
 | 17 | Documentation/dashboard truth pass: `conversion_status.py`, FEATURES/CAPABILITIES, SUMMARY/SOURCES/corpus-reference, full-conversion-plan, status-handoff/task-plan, matrix, testing counts (§12.3) | P1 | one session | No stale claims; grep/dashboard tests pass | DONE (2026-12-14; 19b9ae7 + follow-ups) |
 | 18 | Add F1 2001 to `batch_convert` `mts` family + full rerun + docs counts (§12.4) | P1 | ≤20 min code + ~15 min run | F12001 included; 90,416/90,419 written, 3 skipped; tests pass | DONE (2026-12-14) |
 | 19 | MTS material/texture parsing and GTR2 material emission + bounded validation (§12.5) | P1 | ≤1–2 h probe/code; rerun after | Sampled outputs preserve source material/texture names; fallback tested | DONE (2026-12-14; bounded 493/500 + full rerun v6) |
@@ -1016,7 +1017,7 @@ every verified change.
   HDVehicle/Graphics/Sounds/`.hdc`) rather than passing with zero unresolved refs.
 - **Working tree**: pushed baseline `2b9f1b9` on 2026-12-15; future local commits require
   a fresh explicit prompt and passing `python3 pre_push_check.py` before any push.
-- **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
+- **Operational note (resolved 2026-12-15)**: `${TMPDIR:-/tmp}` was moved to `${TMPDIR:-/tmp}/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
   date-named keep folders: now 1,636 files on disk; 1,635 manifest entries, 103.62 MB after 2026-12-15 reports;
@@ -1027,13 +1028,13 @@ every verified change.
   On user request, ~3.6 GB of reusable Wine/UMU-Proton/
   DXVK runtime assets (`umu-gtr2/`, `gtr2_gpu_probe/`, `nvidia-580.196.07-extract/32`,
   `nvidia_icd.i686.json`, `gtr2_runtime_overlay/`) were moved back to
-  `$HOME/tmp/opencode/` and smoke-verified (`cmd.exe /c ver` -> Windows 10.0.19045,
+  `${TMPDIR:-/tmp}/opencode/` and smoke-verified (`cmd.exe /c ver` -> Windows 10.0.19045,
   exit 0; log `umu-gtr2/smoke_umu_restore.log`). Manifest:
   `../gtr2-project-archive/RESTORED_RUNTIME.md`; consolidated retrospective
   and post-deletion recovery guide: `docs/tmp-cleanup-20261214.md`.
   **2026-12-15:** hard-limit policy executed with explicit permission after
   re-verifying keep set (1,576 files / 0 missing) and runtime paths;
-  `~/tmp/deleteme` (207 GB) deleted, `~/tmp` now 3.6 GB, `/home` 393 GB free
+  `${TMPDIR:-/tmp}/deleteme` (207 GB) deleted, `${TMPDIR:-/tmp}` now 3.6 GB, `/home` 393 GB free
   (79% used).
 - **Runtime critical path remains blocked** (wineserver `\Device` denial -> no `winex11`
   -> `null+0x36E`); see §12.12. All runtime experiments must use the UMU-Proton+DXVK path
@@ -1052,7 +1053,7 @@ every verified change.
 3. ~~**MTS prefixed payloads**~~ [DONE 2026-12-14, `7a5fdb0`] — detection uses
    `parse_cube_scene()` instead of `startswith(b"CUBE_MTS")`; corrects the 2026-12-12
    "nested MAS" misreading. Full family rerun: 79,054 scanned -> 79,054 written, EXIT=0
-   (`$HOME/tmp/opencode/mts_full_v3/`), 200/200 sampled re-parse with UVs. F1 2001 tracks
+   (`${TMPDIR:-/tmp}/opencode/mts_full_v3/`), 200/200 sampled re-parse with UVs. F1 2001 tracks
    17/17 now 13,803 converted / 3 failed / 19,172 written; F1 2002 16,180 / 0 / 23,325.
 4. ~~**Track tooling robustness**~~ [DONE 2026-12-14] — `batch_convert` incremental writes
    (survives kills), collision-safe output names with `lost_to_collisions` invariant
@@ -1076,7 +1077,7 @@ every verified change.
 **Objective**: recover free space before any large conversion/test run; keep the scratch
 policy and never delete `.deleteme` without user confirmation.
 
-**Evidence**: `/home` 99% full / 28 GB free (2026-12-14); `$HOME/tmp/opencode` 188 GB;
+**Evidence**: `/home` 99% full / 28 GB free (2026-12-14); `${TMPDIR:-/tmp}/opencode` 188 GB;
 staged `cleanup-20261207.deleteme` 66 GB + `cleanup-20261213.deleteme` 15 GB. Large
 non-staged regenerable trees include `gsc_full2` 14 GB, `gsc_full3` 14 GB, `sce_tracks`
 12 GB, `ams_bounded` 3.1 GB, `probe_plain`/`probe_plain32` 3 GB, `mts_full` + `mts_full_v2`
@@ -1084,7 +1085,7 @@ non-staged regenerable trees include `gsc_full2` 14 GB, `gsc_full3` 14 GB, `sce_
 
 **Update 2026-12-14 (user runtime-preservation request)**: after review, ~3.6 GB of
 reusable, non-trivial runtime assets were moved from `deleteme/opencode/` back to
-`$HOME/tmp/opencode/`: `umu-gtr2/` 2.7 GB (UMU-Proton-11.0-2e + steamrt4 + prefix with
+`${TMPDIR:-/tmp}/opencode/`: `umu-gtr2/` 2.7 GB (UMU-Proton-11.0-2e + steamrt4 + prefix with
 AeDebug no-op), `gtr2_gpu_probe/` 475 MB (pfx with `ALSAOutputDevices="null"` + tools),
 `nvidia-580.196.07-extract/32` 393 MB + `nvidia_icd.i686.json`, and
 `gtr2_runtime_overlay/` 86 MB (DLLs + Config/UserData; game dir rebuilt from read-only
@@ -1096,15 +1097,15 @@ user deletion). Details: `docs/tmpdir-policy.md`,
 **Steps**:
 1. In the next turn, tell the user the exact space situation and ask them to delete the two
    staged `.deleteme` directories (or confirm staging more).
-2. Inventory with `du -sh $HOME/tmp/opencode/* | sort -h`; verify no active job uses a
+2. Inventory with `du -sh ${TMPDIR:-/tmp}/opencode/* | sort -h`; verify no active job uses a
    candidate; keep current verified artifacts (`mts_full_v3`, `f12001_tracks_v3`,
    `f12002_tracks_v3`, `gtr1_tracks_20261214`, `nt2003b_tracks`, `nt2004_tracks`,
    `nascar_sr2_tracks`, `sce_tracks`, `tr2009_tracks`, `superleague_tracks`, `copa_tracks`,
-   `ams_full_content`) and the restored runtime environment in `$HOME/tmp/opencode/`
+   `ams_full_content`) and the restored runtime environment in `${TMPDIR:-/tmp}/opencode/`
    (`umu-gtr2/`, `gtr2_gpu_probe/`, `nvidia-580.196.07-extract/32`,
    `nvidia_icd.i686.json`, `gtr2_runtime_overlay/`; ~3.6 GB, do not delete).
 3. For old regenerable trees (not `.deleteme`), stage into a new
-   `$HOME/tmp/opencode/cleanup-YYYYMMDD.deleteme` after the 24 h grace and only after
+   `${TMPDIR:-/tmp}/opencode/cleanup-YYYYMMDD.deleteme` after the 24 h grace and only after
    confirming they are not referenced by active work; record candidates in
    `docs/tmpdir-policy.md`. Never run `rm -rf` on a `.deleteme` directory
    without explicit user permission.
@@ -1116,12 +1117,12 @@ permission.
 **Budget**: <= 15 min investigation, then wait for user confirmation.
 **Evidence**: `df -h /home`, `du -sh` logs, `docs/tmpdir-policy.md`.
 
-**Executed 2026-12-15 00:04 -0500**: hard-limit policy triggered with `$HOME/tmp` at 211 GB
+**Executed 2026-12-15 00:04 -0500**: hard-limit policy triggered with `${TMPDIR:-/tmp}` at 211 GB
 (`deleteme` 207 GB + `opencode` 3.6 GB). Before deletion verified keep manifest
 1,576 files / 0 missing, all restored runtime dirs present, no process using
-`deleteme`; user explicitly authorized deleting `~/tmp/deleteme`. Ran
-`nice -n 10 ionice -c 3 rm -rf -- $HOME/tmp/deleteme`. After: `/home`
-393 GB free (79% used), `~/tmp` 3.6 GB (under 32 GB soft limit; only restored
+`deleteme`; user explicitly authorized deleting `${TMPDIR:-/tmp}/deleteme`. Ran
+`nice -n 10 ionice -c 3 rm -rf -- ${TMPDIR:-/tmp}/deleteme`. After: `/home`
+393 GB free (79% used), `${TMPDIR:-/tmp}` 3.6 GB (under 32 GB soft limit; only restored
 runtime `opencode/` + three `.bun-*` caches ~21.6 MB left intact), existing
 keep set/archive and runtime verified intact (archive reorganized 2026-12-15
 into `../gtr2-project-archive/`). Details: `docs/tmp-cleanup-20261214.md`,
@@ -1209,21 +1210,21 @@ NascarSimRacing, NT2003, NT2004)` and omits `F12001`; probe over
    stays.
 3. Run `python3 -m unittest tests.test_batch_convert_parallel -v` and quick tier.
 4. After §12.2 disk check, run:
-   `nice -n 10 ionice -c3 python3 batch_convert.py --family mts --out $HOME/tmp/opencode/mts_full_v4 --jobs 4 --template ../isimotor/GTR2Steam/GameData/Teams/M-FPDriver2.gmt`
+   `nice -n 10 ionice -c3 python3 batch_convert.py --family mts --out ${TMPDIR:-/tmp}/opencode/mts_full_v4 --jobs 4 --template ../isimotor/GTR2Steam/GameData/Teams/M-FPDriver2.gmt`
    Expected ~85,086 scanned / ~85,084 written with 2 skipped (verify; classify reason).
 5. Sample-reparse 200 outputs (`gmt_format.parse_gmt`, UVs); record report; update §2.2,
    §12.0, matrix/CAPABILITIES/FEATURES/CHANGES to the new total (only after verified).
 
 **Done 2026-12-14**: `78cfd45` added F12001 to `DEFAULT_ROOTS["mts"]` + tests;
 `batch_convert --family mts` full rerun: **90,419 scanned -> 90,416 written, 3
-`not_cube_mts`, EXIT=0** (`$HOME/tmp/opencode/mts_full_v4/`; expected ~85,084 was
+`not_cube_mts`, EXIT=0** (`${TMPDIR:-/tmp}/opencode/mts_full_v4/`; expected ~85,084 was
 based on track `.mts` only — full F12001 corpus has 11,365 `.mts`, including vehicle
 meshes). Tests and quick tier pass.
 
 **Done-when**: F12001 included in `mts` family; full run report classified and disk-verified;
 docs/changelog record the new total with evidence path.
 **Budget**: <= 20 min code/tests; run ~5–15 min (4 workers).
-**Evidence**: `$HOME/tmp/opencode/mts_full_v4/` + report; test log.
+**Evidence**: `${TMPDIR:-/tmp}/opencode/mts_full_v4/` + report; test log.
 
 ### 12.5 MTS material/texture fidelity mapping (P1) - DONE 2026-12-14
 
@@ -1243,7 +1244,7 @@ the geometry table at `header+280`.
 1. Write a bounded probe script over ~200 members (F12001/F12002/F1C, plain + prefixed) to
    determine one validated record layout (count vs submesh material indices, name/texture
    fields, padding/floats); save findings to
-   `$HOME/tmp/opencode/mts_materials_probe/NOTES.md`. If no layout validates across the
+   `${TMPDIR:-/tmp}/opencode/mts_materials_probe/NOTES.md`. If no layout validates across the
    sample, record the negative result and stop (do not guess).
 2. Implement `read_cube_materials(data, scene)` in `mts_format.py` returning a list of
    material dicts (name, texture references, flags/params); be tolerant only with structural
@@ -1328,7 +1329,7 @@ everywhere. Evidence directories carry `_v2`/`_v3`/`_v4`/`_v5` suffixes.
 pass; evidence report paths recorded.
 **Budget**: code/test <= 1 session; regeneration 20 min–2 h depending title/budget; do §12.2
 first.
-**Evidence**: `$HOME/tmp/opencode/` final dirs listed above.
+**Evidence**: `${TMPDIR:-/tmp}/opencode/` final dirs listed above.
 
 ### 12.7 Track-package semantic/dependency validator (P1) - DONE 2026-12-14
 
@@ -1384,7 +1385,7 @@ members, 0 failed meshes, no unresolved refs. SCGT has no loose `.veh/.car/.hdv`
 1. Run bounded `convert_car()` batches for Copa (all cars, small), SCE and AMS (start with
    a deterministic sample/whole small folders; record per-car report/taxonomy; background
    full runs only if bounded and disk-checked) using `vehicle_to_gtr2.convert_car`; write
-   manifest/report under `$HOME/tmp/opencode/veh_family_batch/` (keep existing entries;
+   manifest/report under `${TMPDIR:-/tmp}/opencode/veh_family_batch/` (keep existing entries;
    add new separated entries, see §12.10).
 2. Record per-family counts (car dirs/stubs, archive members, meshes, textures, failed,
    warnings) in `docs/current-mission.md` §2.2 and `docs/conversion-matrix.md` (replace
@@ -1393,13 +1394,13 @@ members, 0 failed meshes, no unresolved refs. SCGT has no loose `.veh/.car/.hdv`
    either decode/document a converter path or document unsupported with evidence (do not
    guess a format). Also note SCGT has no `.veh` (don't run convert_car blindly).
 **Done 2026-12-14**: bounded sample report written
-`$HOME/tmp/opencode/veh_family_batch/ams_sce_copa_20261214.json`: Copa full 920
+`${TMPDIR:-/tmp}/opencode/veh_family_batch/ams_sce_copa_20261214.json`: Copa full 920
 meshes/1,358 members/53 textures; SCE sample 434/977/127; AMS sample 460/1,010/210;
 0 failed meshes / 0 unresolved refs/textures; `validate_output` multi-archive note
 (helper expects one .gtr for single-car output). SCGT `VEHICLE.MAS` contains legacy
 `.VHS`/`.VEH` records, not rF1 `.veh`; documented unsupported. Remaining optional:
 full AMS/SCE batches if desired (bounded samples recorded in matrix/§2.2).
-**Evidence**: `$HOME/tmp/opencode/veh_family_batch/ams_sce_copa_20261214.json`.
+**Evidence**: `${TMPDIR:-/tmp}/opencode/veh_family_batch/ams_sce_copa_20261214.json`.
 
 ### 12.9 GTL residual parity (P2)
 
@@ -1456,7 +1457,7 @@ six original entries).
   model remains an open format task (no speculative mapping added).
 - Audio/UI gap inventory remains documented (RF1 `.sfx->.aud` wired; Race07/GTL/Volvo/
   BMW/RaceRoom/GSC-family sound/UI packaging incomplete; no in-game audio validation).
-- Manifest hygiene: cleaned canonical `$HOME/tmp/opencode/veh_family_batch/manifest.json`
+- Manifest hygiene: cleaned canonical `${TMPDIR:-/tmp}/opencode/veh_family_batch/manifest.json`
   now has 22 family summary entries (19 original + 3 bounded AMS/SCE/Copa); all 29 raw
   entries (including partial `_mts`/`_mts2` records) preserved in
   `manifest_all_raw_20261214.json`; bounded report in `ams_sce_copa_20261214.json`.
@@ -1464,7 +1465,7 @@ six original entries).
 **Done-when**: physics compatibility report; audio/UI gap list documented; manifest has no
 double-counted partial entries; quick tests pass.
 **Budget**: 1–2 bounded sessions.
-**Evidence**: `$HOME/tmp/opencode/veh_family_batch/manifest*.json`, physics note above.
+**Evidence**: `${TMPDIR:-/tmp}/opencode/veh_family_batch/manifest*.json`, physics note above.
 
 ### 12.11 Optional measurements and residual cases (P3) - RESIDUALS CLASSIFIED 2026-12-14
 
@@ -1527,7 +1528,7 @@ Do not rerun a rejected experiment without materially new evidence; add a row to
 | #13 Top Race | DONE |
 | #14 Superleague/TC2000/Lexus | DONE |
 | #15 hard blockers | MTS SOLVED; others remain dead ends |
-| #16 disk hygiene | DONE 2026-12-15 (`~/tmp/deleteme` 207 GB deleted with permission; `~/tmp` 3.6 GB; `/home` 393 GB free) |
+| #16 disk hygiene | DONE 2026-12-15 (`${TMPDIR:-/tmp}/deleteme` 207 GB deleted with permission; `${TMPDIR:-/tmp}` 3.6 GB; `/home` 393 GB free) |
 | #17 docs/dashboard truth pass | DONE 2026-12-14 (19b9ae7 + this pass) |
 | #18 F1 2001 MTS batch family | DONE (90,416/90,419 written) |
 | #19 MTS material/texture mapping | DONE (bounded 493/500; full rerun v6) |
@@ -2430,7 +2431,7 @@ historical, updated `full-conversion-plan.md` GSC/SCGT vehicle rows and
 `conversion-matrix.md` F1 current counts, added superseded marker to stale
 SCE-blocked paragraph in `open-issues-research.md`, and refreshed `next-plan.md`
 baseline note/redirect. Remaining: thorough archive-path rewrite of old
-`$HOME/tmp/opencode` evidence references and optional docs consistency checks.
+`${TMPDIR:-/tmp}/opencode` evidence references and optional docs consistency checks.
 
 **Steps**:
 1. Refresh `conversion_status.py` entries against current verified state:
@@ -2502,7 +2503,7 @@ cleanup, and new tasks produce reports that must be reproducible and protected.
 2. Update `MANIFEST.json` (relative paths, bytes, SHA-256) and relevant README when
    adding files; verify manifest self-check; keep game data/binaries/third-party
    code out of git.
-3. Monitor `$HOME/tmp` vs 32/64 GB soft/hard limits and `/home` free space; preserve
+3. Monitor `${TMPDIR:-/tmp}` vs 32/64 GB soft/hard limits and `/home` free space; preserve
    restored runtime and archive unless user directs otherwise; clean temporary
    outputs after extracting reports; record cleanups per `docs/tmpdir-policy.md`.
 4. Keep repo docs/changelogs synced with final verified results only.

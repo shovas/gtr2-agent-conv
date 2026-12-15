@@ -173,7 +173,7 @@ def main():
             print('top',hex(top),'client',hex(client),'geom',g)
             return
         if args.cmd=='shot':
-            out=args.args[0] if args.args else '/tmp/gtr2.png'
+            out=args.args[0] if args.args else os.path.join(os.environ.get("TMPDIR") or "/tmp", 'gtr2.png')
             shot(args.display,out)
             print(out)
             for l in ocr(out)[:10]: print(l)

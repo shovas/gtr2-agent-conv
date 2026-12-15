@@ -67,7 +67,7 @@ class RaceRoomConversionTest(unittest.TestCase):
         if not root.is_dir():
             self.skipTest("Volvo corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             serial = convert_tree(root, Path(td) / "serial", limit=12, jobs=1)
             parallel = convert_tree(root, Path(td) / "parallel", limit=12, jobs=2)
             self.assertEqual(serial["files"], parallel["files"])

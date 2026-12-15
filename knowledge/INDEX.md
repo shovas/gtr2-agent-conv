@@ -67,7 +67,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 - "How do I bound a long or parallel run?" → `docs/resource-limits.md`
 - "How do I reproduce the runtime sandbox?" → `docs/gtr2-runtime-setup.md`
 - "What should I work on next / how do we resume after cleanup?" → `docs/current-mission.md` §13 (comprehensive N1–N23 plan), §10 queue, §12 records (historical `docs/next-plan.md` redirects there)
-- "What happened to ~/tmp scratch / was a deleted file kept, and how do I rebuild it?" → `tmp-cleanup-archive.md`, `docs/tmp-cleanup-20261214.md`, `docs/tmpdir-policy.md`
+- "What happened to ${TMPDIR:-/tmp} scratch / was a deleted file kept, and how do I rebuild it?" → `tmp-cleanup-archive.md`, `docs/tmp-cleanup-20261214.md`, `docs/tmpdir-policy.md`
 - "Where did the cleanup keep folders go / how is `../gtr2-project-archive` organized?" → `tmp-cleanup-archive.md`, `docs/archive-reorganization-20261215.md`, `../gtr2-project-archive/README.md`
 - "How should I approach a hard problem strategically?" → `docs/AGENT_EXECUTION_DISCIPLINE.md`
 - "Has this hypothesis already failed?" → `negative-results.md`

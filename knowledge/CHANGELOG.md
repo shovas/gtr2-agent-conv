@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-15 16:20:00 -0500
+- Standardized scratch paths on standard `TMPDIR` with `/tmp` fallback when
+  unset/empty: updated `AGENTS.md`, policy/cleanup/runtime docs, knowledge
+  topics, archive guide/RESTORED_RUNTIME/README + `MANIFEST.json` bytes
+  (103,621,263), and all Python test/tool TMPDIR expressions to
+  `os.environ.get("TMPDIR") or "/tmp"`. Restored runtime remains physically
+  under legacy `$HOME/tmp/opencode/` pending move to `${TMPDIR:-/tmp}/opencode/`.
+  Also made `gtr2_drive_linux.py` X11 init lazy (headless PLR/`--check-bindings`
+  no longer segfault; self-contained PLR test). Quick 305/0/3 (46 modules,
+  30.4 s final run); targeted PLR tests pass for unset/empty/custom TMPDIR.
 ## 2026-12-15 15:25:00 -0500
 - User-requested pause: added `docs/handoff-20261215.md` (exact HEAD/tests/
   blocked state/resume steps); marked current-mission PAUSED; indexed handoff;

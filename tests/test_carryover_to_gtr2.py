@@ -25,7 +25,7 @@ class CarryoverTest(unittest.TestCase):
         if not source.is_file():
             self.skipTest("BMW M3 Challenge corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=__import__("os").environ.get("TMPDIR", "/tmp")) as td:
+                dir=__import__("os").environ.get("TMPDIR") or "/tmp") as td:
             target = Path(td) / "SAFETYCAR.gtr"
             report = carryover_to_gtr2.carryover(source, target)
             self.assertGreater(report["carried"], 0)
@@ -41,7 +41,7 @@ class CarryoverTest(unittest.TestCase):
         if not source.is_file() or not reference.is_dir():
             self.skipTest("BMW/GTR2 corpora not present")
         with tempfile.TemporaryDirectory(
-                dir=__import__("os").environ.get("TMPDIR", "/tmp")) as td:
+                dir=__import__("os").environ.get("TMPDIR") or "/tmp") as td:
             report = carryover_to_gtr2.carryover(
                 source, Path(td) / "teammaps.gtr", reference=reference)
             self.assertEqual(report["mismatches"], [])
@@ -61,7 +61,7 @@ class CarryoverTest(unittest.TestCase):
         if not source.is_file():
             self.skipTest("BMW M3 Challenge corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=__import__("os").environ.get("TMPDIR", "/tmp")) as td:
+                dir=__import__("os").environ.get("TMPDIR") or "/tmp") as td:
             tree = Path(td) / "Teams"
             tree.mkdir()
             (tree / "fake.sp").write_bytes(b"//[[gMb1.000f (c)2007]]\n[SETUP]\n")

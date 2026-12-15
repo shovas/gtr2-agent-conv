@@ -1,35 +1,49 @@
 # TMPDIR / scratch cleanup policy
 
+**Path convention (migration back to standard `TMPDIR`, 2026-12-15).** The
+scratch root is the standard `TMPDIR` environment variable, falling back to
+`/tmp` when `TMPDIR` is unset or empty: use `${TMPDIR:-/tmp}` in shell and
+`os.environ.get("TMPDIR") or "/tmp"` in Python. In this environment `TMPDIR` is
+currently unset, so the effective root is `/tmp`. Historically (2026-12-01 →
+2026-12-15) the scratch root was `$HOME/tmp`; dated records below have been
+normalized to `${TMPDIR:-/tmp}` and describe that former root. Prefer
+`${TMPDIR:-/tmp}/opencode` for scratch. The restored GTR2 runtime is still
+physically under `$HOME/tmp/opencode/` and is scheduled to move to
+`${TMPDIR:-/tmp}/opencode/`.
+
 ## Policy
 
-- **Use TMPDIR for disposable scratch only.** For this environment, prefer
-  `$HOME/tmp` / `$HOME/tmp/opencode` (as configured in AGENTS). Do not use
-  TMPDIR for artifacts we intend to keep across sessions.
+- **Use TMPDIR for disposable scratch only.** Resolve the scratch root as
+  `${TMPDIR:-/tmp}` (`TMPDIR` if set and non-empty, otherwise `/tmp`) and
+  prefer `${TMPDIR:-/tmp}/opencode`. Do not hard-code `$HOME/tmp`. Do not use
+  the scratch root for artifacts we intend to keep across sessions.
 - **Keep-worthy artifacts go outside TMPDIR.** Create a descriptive folder under
   `../` (repo-adjacent, outside the git worktree unless explicitly intended) for
   anything that should be retained: reports, curated evidence exports, reusable
   datasets, or handoff artifacts. Do not move large regenerable whole-game
   outputs there by default.
-- **Size limits and review trigger.** `$HOME/tmp` has a **soft limit of 32 GB**
-  and a **hard limit of 64 GB**. When usage reaches 32 GB, begin reviewing
-  `$HOME/tmp` for what can be safely deleted and what should be moved to a more
-  permanent directory: very small files to the repo, other assets to the
-  project's `../` directory. When usage reaches 64 GB, **stop everything and
-  review `$HOME/tmp` immediately** for what can be safely deleted and what
-  should be moved to a more permanent directory (same clean-out policy as the
-  soft limit). Never let `$HOME/tmp` exceed 64 GB.
+- **Size limits and review trigger.** `${TMPDIR:-/tmp}` has a **soft limit of
+  32 GB** and a **hard limit of 64 GB**. When usage reaches 32 GB, begin
+  reviewing `${TMPDIR:-/tmp}` for what can be safely deleted and what should be
+  moved to a more permanent directory: very small files to the repo, other
+  assets to the project's `../` directory. When usage reaches 64 GB, **stop
+  everything and review `${TMPDIR:-/tmp}` immediately** for what can be safely
+  deleted and what should be moved to a more permanent directory (same
+  clean-out policy as the soft limit). Never let `${TMPDIR:-/tmp}` exceed
+  64 GB.
 - **Document every limit cleanup.** Thoroughly document each soft- or hard-limit
   cleanup so we can always remember what happened when: record the trigger,
-  date/time, before/after `$HOME/tmp` and `/home` usage, keep-set/runtime
-  verification, what was reviewed, what was safely deleted or moved (and where
-  it went), commands run, and outcome. Add an entry to this file's review log
-  and, for full cleanup passes, a dated `docs/tmp-cleanup-*.md` retrospective.
-- **Stage deletions, do not delete silently.** When our TMPDIR scratch is no
-  longer needed, move deletion candidates into a staging directory under TMPDIR
-  named like `$(mktemp -d -p "$TMPDIR" XXXX.deleteme)` (or
-  `$HOME/tmp/<timestamp-or-random>.deleteme`) after a 24-hour grace period.
-  Confirm candidates are not referenced by active work, running jobs, or
-  documented handoff paths that still need them before moving.
+  date/time, before/after `${TMPDIR:-/tmp}` (and its filesystem) plus `/home`
+  usage, keep-set/runtime verification, what was reviewed, what was safely
+  deleted or moved (and where it went), commands run, and outcome. Add an entry
+  to this file's review log and, for full cleanup passes, a dated
+  `docs/tmp-cleanup-*.md` retrospective.
+- **Stage deletions, do not delete silently.** When our scratch is no longer
+  needed, move deletion candidates into a staging directory under the scratch
+  root named like `$(mktemp -d -p "${TMPDIR:-/tmp}" XXXX.deleteme)` (or
+  `${TMPDIR:-/tmp}/<timestamp-or-random>.deleteme`) after a 24-hour grace
+  period. Confirm candidates are not referenced by active work, running jobs,
+  or documented handoff paths that still need them before moving.
 - **End-user review/deletion.** After staging, instruct the end user to review
   the `*.deleteme` directory and delete it at their leisure. Agents should not
   delete staged `*.deleteme` contents unless the user explicitly asks.
@@ -39,8 +53,9 @@
   candidates first and document them here.
 ## Review (2026-12-01, re-processed)
 
-**Scope:** `$HOME/tmp` (TMPDIR root). Inventory taken 2026-12-01 ~14:10 local.
-Total ~25.7G, 916 entries under `$HOME/tmp/opencode/`.
+**Scope:** `${TMPDIR:-/tmp}` (scratch root; historically `$HOME/tmp`). Inventory
+taken 2026-12-01 ~14:10 local. Total ~25.7G, 916 entries under
+`${TMPDIR:-/tmp}/opencode/`.
 
 ### Keep/move to `../` (documented)
 
@@ -51,7 +66,7 @@ Total ~25.7G, 916 entries under `$HOME/tmp/opencode/`.
 
 If a future artifact must be kept, create `../<descriptive-name>/`, copy only the needed files, document source/path/purpose/date here, and then allow the TMPDIR copy to age out.
 
-### Top-level `$HOME/tmp` inventory
+### Top-level `${TMPDIR:-/tmp}` inventory
 
 | Item | Type | Size | Mtime | Age | Disposition | Rationale |
 |---|---|---:|---|---:|---|---|
@@ -67,13 +82,13 @@ If a future artifact must be kept, create `../<descriptive-name>/`, copy only th
 | `git-ssh-config-for-github-gtr2-agent-conv` | file | 135B | 2026-11-22 19:21 | ~211h | Delete candidate | Temp ssh config; verify not needed by active git config. |
 | `tmp.bSN3bM0iUE/` | dir | 0 | 2026-11-22 00:23 | ~230h | Delete candidate | Empty old temp dir. |
 
-### `$HOME/tmp/opencode/` major items (by size, top entries)
+### `${TMPDIR:-/tmp}/opencode/` major items (by size, top entries)
 
 All items below are scratch unless noted. "Delete candidate" means eligible for
-staging into a `$TMPDIR/*.deleteme` directory after 24h grace and after
+staging into a `${TMPDIR:-/tmp}/*.deleteme` directory after 24h grace and after
 confirming no active process/handoff dependency; end user reviews/deletes at
 their leisure. **Execution:** old candidates staged on 2026-12-01 into
-`$HOME/tmp/cleanup-20261201-Y3Um.deleteme`; see Execution section.
+`${TMPDIR:-/tmp}/cleanup-20261201-Y3Um.deleteme`; see Execution section.
 
 | Item | Type | Size | Mtime | Age | Disposition | Rationale |
 |---|---|---:|---|---:|---|---|
@@ -96,15 +111,15 @@ their leisure. **Execution:** old candidates staged on 2026-12-01 into
 
 ### Execution (2026-12-01)
 
-- **Staging dir:** `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` (created via `mktemp -d -p "$TMPDIR" cleanup-$(date +%Y%m%d)-XXXX.deleteme`).
+- **Staging dir:** `${TMPDIR:-/tmp}/cleanup-20261201-Y3Um.deleteme` (created via `mktemp -d -p "${TMPDIR:-/tmp}" cleanup-$(date +%Y%m%d)-XXXX.deleteme`).
 - **Keep extraction before staging:** copied small report/manifest files from old whole-game outputs to `../gtr2-project-archive/conversion-reports/whole-game/20261201-early/` (parent of project directory, sibling of `project/`) — gsc_whole*/rf1_whole/race07_whole reports+manifests initially; gtl_whole/volvo_whole_proto report+manifest pairs added during later staging review.
-- **Staged:** 933 items total moved (old top-level TMPDIR scratch candidates + `$HOME/tmp/opencode/*` items older than 24h grace, including old whole-game dirs, logs, tmp dirs/files, `.chm*`). Move log: `$HOME/tmp/cleanup-20261201-Y3Um.deleteme/MOVED.txt`.
-- **Kept in place (<24h/recent/active):** `$HOME/tmp/opencode/` active workspace; recent audit jsons (`race07_ambig_*.json`, `race07_missing_ref_*.json`, `race07_unresolved_ctx_regen2.json`), `py_enc.gmt`, `dec_ref.gmt`, and `race07_refresh_sample3/`.
-- **No deletions performed.** End user should review `$HOME/tmp/cleanup-20261201-Y3Um.deleteme` and delete at their leisure.
+- **Staged:** 933 items total moved (old top-level TMPDIR scratch candidates + `${TMPDIR:-/tmp}/opencode/*` items older than 24h grace, including old whole-game dirs, logs, tmp dirs/files, `.chm*`). Move log: `${TMPDIR:-/tmp}/cleanup-20261201-Y3Um.deleteme/MOVED.txt`.
+- **Kept in place (<24h/recent/active):** `${TMPDIR:-/tmp}/opencode/` active workspace; recent audit jsons (`race07_ambig_*.json`, `race07_missing_ref_*.json`, `race07_unresolved_ctx_regen2.json`), `py_enc.gmt`, `dec_ref.gmt`, and `race07_refresh_sample3/`.
+- **No deletions performed.** End user should review `${TMPDIR:-/tmp}/cleanup-20261201-Y3Um.deleteme` and delete at their leisure.
 
 ### Notes
 
-- Deletion candidates should be staged into a `$TMPDIR/*.deleteme` directory (e.g. `mktemp -d -p "$TMPDIR" XXXX.deleteme`) after 24h grace and dependency checks, then the end user should be instructed to review and delete at their leisure.
+- Deletion candidates should be staged into a `${TMPDIR:-/tmp}/*.deleteme` directory (e.g. `mktemp -d -p "${TMPDIR:-/tmp}" XXXX.deleteme`) after 24h grace and dependency checks, then the end user should be instructed to review and delete at their leisure.
 - Before staging `race07_whole/`, `rf1_whole/`, `gtl_whole/`, or `gsc_whole/`,
   check whether any active handoff/doc still treats them as baseline evidence;
   extract only small report/manifest files if needed.
@@ -112,7 +127,7 @@ their leisure. **Execution:** old candidates staged on 2026-12-01 into
 
 ## Review (2026-12-10)
 
-**Scope:** `$HOME/tmp/opencode`. Inventory taken 2026-12-10.
+**Scope:** `${TMPDIR:-/tmp}/opencode`. Inventory taken 2026-12-10.
 
 - **Keep folder:** `../gtr2-project-archive/conversion-reports/race07/20261210-wholegame-tracks2/` (sibling of
   `project/`) now holds `manifest.json`, `asset-cache.json`,
@@ -120,11 +135,11 @@ their leisure. **Execution:** old candidates staged on 2026-12-01 into
   (`wholegame_full1`, superseded by the post-fix `wholegame_tracks2`
   run; the `wholegame_tracks2` report versions are kept).
 - **Staged:** the superseded `wholegame_full1/` (9.3 G) moved into
-  `~/tmp/opencode/cleanup-20261207.deleteme/` (staging dir now ~66 G).
+  `${TMPDIR:-/tmp}/opencode/cleanup-20261207.deleteme/` (staging dir now ~66 G).
   No deletions performed; end user should review that directory.
 - **Left in place:** `wholegame_tracks2/` (5.1 G, active work; its
   reports extracted to the keep folder).
-- **Minidumps:** none found under `$HOME/tmp/opencode` today.
+- **Minidumps:** none found under `${TMPDIR:-/tmp}/opencode` today.
 
 ## Review (2026-12-14)
 
@@ -132,7 +147,7 @@ See `docs/tmp-cleanup-20261214.md` for the consolidated retrospective, timeline,
 preserved-vs-deleted inventory, recovery/reconstruction recipes and checklist
 for anything that seems missing after deletion.
 
-**Scope:** `$HOME/tmp/deleteme` (everything moved from `$HOME/tmp`, 211 GB:
+**Scope:** `${TMPDIR:-/tmp}/deleteme` (everything moved from `${TMPDIR:-/tmp}`, 211 GB:
 `opencode/` 204 GB, 115 `tmp*` test dirs 5.5 GB, old cleanup 1.3 GB, etc.).
 Reviewed read-only; **no deletion performed**.
 
@@ -144,7 +159,7 @@ Reviewed read-only; **no deletion performed**.
   `f12000_vrl_full`, `f12002/f1c_mts_full`, `gsc_family_full`,
   `veh_family_batch`, `rf1_vehicle_batch`, `race07_full_count` reports),
   cleanup manifests, small measurement/run scripts + runtime configs (`Config.ini`, `Shovas.PLR`, `user.reg`), final package report JSON/logs (1,014 files, 0.66 MB), runtime session/launch logs, `race07_pilot_fix*`/lexus/volvo metadata, runtime debugging tools (`tools-and-scripts/runtime-debug-tools/`), small reference MTS importer source (`tools-and-scripts/reference-mts-importer/`), audit/diagnostic notes JSON+txt, all `gtr2_*_evidence` dirs, `gtr2_acceptance` docs-cited screenshot sequences (`pilot2*.png`, `pilot28b..55_*.png`, controls, acceptance/drive shots), `start_gtr2.sh*` launch wrappers, `Config.ini.bak*`, and a byte-level `GTR2.exe.patch-recipe.json` covering 97 patched exe snapshots vs stock (game binaries themselves not copied).
-- **Tool/source follow-up review:** checked all `~/tmp/deleteme/opencode` root
+- **Tool/source follow-up review:** checked all `${TMPDIR:-/tmp}/deleteme/opencode` root
   `.py/.sh/.c/.cpp/.gdb/.vbs/.bat` and small doc/note files against the keep
   folder: 254 of 296 root code/doc files were already preserved from earlier
   passes (originals remain in `deleteme` only because they were copied). Added
@@ -180,8 +195,8 @@ Reviewed read-only; **no deletion performed**.
 User requested review of whether the built Wine/UMU-Proton/DXVK environment is
 difficult to reconstruct and, if reusable and not excessively large, moved back.
 ~3.6 GB of unique/reusable runtime assets were moved (same filesystem) from
-`$HOME/tmp/deleteme/opencode/` back to their original paths in
-`$HOME/tmp/opencode/`:
+`${TMPDIR:-/tmp}/deleteme/opencode/` back to their original paths in
+`${TMPDIR:-/tmp}/opencode/`:
 
 | Restored path | Size | Rationale |
 |---|---:|---|
@@ -191,7 +206,7 @@ difficult to reconstruct and, if reusable and not excessively large, moved back.
 | `gtr2_runtime_overlay/` | 86 MB / 37 files | Game-dir DLLs (DXVK v3.2 x86 `d3d9.dll`, native d3dx9/d3dxof/d3dcompiler/mfc/msvcr/msvcp, `DSETUP.dll`) plus active `Config.ini` and `UserData/Shovas/{Shovas.PLR,Shovas.gal}`, `UserData/DedicatedServer.ini`, small helper exes. |
 
 `~/.local/bin/umu-run` and `~/.local/lib/python3.11/site-packages/umu`
-(umu-launcher 1.4.0) remain installed outside `$HOME/tmp`. Restore smoke:
+(umu-launcher 1.4.0) remain installed outside `${TMPDIR:-/tmp}`. Restore smoke:
 `umu-run cmd.exe /c ver` returned `Microsoft Windows 10.0.19045` (exit 0; log
 `umu-gtr2/smoke_umu_restore.log`). Full game copy `gtr2_full_sandbox` (~2.5 GB
 remaining) was not restored because it is a copy of read-only `GTR2Steam/` plus
@@ -199,20 +214,20 @@ the small overlay; rebuild command is in
 `../gtr2-project-archive/RESTORED_RUNTIME.md` and
 `docs/gtr2-runtime-setup.md`.
 
-- **Decision:** end user may delete `$HOME/tmp/deleteme` (remaining ~207 GB,
-  excluding the restored ~3.6 GB) and remaining `~/tmp/.bun-*` caches after
+- **Decision:** end user may delete `${TMPDIR:-/tmp}/deleteme` (remaining ~207 GB,
+  excluding the restored ~3.6 GB) and remaining `${TMPDIR:-/tmp}/.bun-*` caches after
   keeping `../gtr2-project-archive/` and the restored runtime in
-  `$HOME/tmp/opencode/`. Deletion is expected to release ~207 GB (~14 GB ->
+  `${TMPDIR:-/tmp}/opencode/`. Deletion is expected to release ~207 GB (~14 GB ->
   ~221 GB free expected).
 
 ### Execution (2026-12-15 00:04 -0500) — hard-limit cleanup completed
 
-- Triggered by the 64 GB hard-limit policy: `$HOME/tmp` was 211 GB total
+- Triggered by the 64 GB hard-limit policy: `${TMPDIR:-/tmp}` was 211 GB total
   (`deleteme` 207 GB + `opencode` 3.6 GB). Before deletion: keep manifest 1,576
   files / 0 missing, all restored runtime dirs present, no process referencing
-  `deleteme`; user explicitly authorized deleting `~/tmp/deleteme`.
-- Ran `nice -n 10 ionice -c 3 rm -rf -- $HOME/tmp/deleteme`.
-- **After:** `~/tmp` is 3.6 GB (`opencode` runtime + three `.bun-*` caches
+  `deleteme`; user explicitly authorized deleting `${TMPDIR:-/tmp}/deleteme`.
+- Ran `nice -n 10 ionice -c 3 rm -rf -- ${TMPDIR:-/tmp}/deleteme`.
+- **After:** `${TMPDIR:-/tmp}` is 3.6 GB (`opencode` runtime + three `.bun-*` caches
   ~21.6 MB, safe delete candidates left in place); `df /home`: 193 GB free ->
   393 GB free (90% -> 79% used). Keep folder and restored runtime verified
   intact. Details: `docs/tmp-cleanup-20261214.md` Execution section.
@@ -224,7 +239,7 @@ the small overlay; rebuild command is in
   were merged and reorganized into `../gtr2-project-archive/` with semantic
   subdirectories (`conversion-reports/`, `runtime-evidence/`,
   `tools-and-scripts/`, `cleanup-history/`, `plan-drafts/`). **Not moved back
-  into `~/tmp`** because TMPDIR is disposable scratch under the 32/64 GB limits;
+  into `${TMPDIR:-/tmp}`** because TMPDIR is disposable scratch under the 32/64 GB limits;
   keep-worthy evidence stays outside TMPDIR.
 - Before: 3 folders, 1,594 files (~102.2 MB; 1,576 entries in the 2026-12-14
   manifest). After: 1 folder, 1,597 files on disk / 1,596 manifest entries

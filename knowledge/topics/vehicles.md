@@ -51,7 +51,7 @@ The 6 critical HDC keys appended by `_fix_hdc_tire_settings()` are:
 
 ## RF1 vehicle batch manifest (task #9, 2026-12-11)
 
-Manifest: `$HOME/tmp/opencode/rf1_vehicle_batch/manifest.json` (12 top-level dirs:
+Manifest: `${TMPDIR:-/tmp}/opencode/rf1_vehicle_batch/manifest.json` (12 top-level dirs:
 FormulaIS, Hammer, Howston, NationalStockCar, PaceCar, Panoz, Rayzor, RebeZ, Venom,
 ZR, rF3, rTrainer). All 12 convert cleanly (0 failed meshes); each carries the single
 documented fidelity-gap warning `missing .eng or .hdc`.

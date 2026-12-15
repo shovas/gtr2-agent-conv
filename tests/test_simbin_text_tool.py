@@ -308,7 +308,7 @@ class SimbinTextToolTest(unittest.TestCase):
         parsed = stt.parse_ani(ani_path.read_bytes())
         ref = parsed["objects"][0]["meshfile"]
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             d = Path(td)
             shutil.copy(ani_path, d / ani_path.name)
             e = mas_tool.Entry(name=ref, offset=0, size=4, zsize=0, data=b"abcd")

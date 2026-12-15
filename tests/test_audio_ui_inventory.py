@@ -14,7 +14,7 @@ import audio_ui_inventory as inv  # noqa: E402
 class AudioUiInventoryTest(unittest.TestCase):
     def test_scan_tree_counts_and_aud_refs(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "Car"
             (root / "Sounds").mkdir(parents=True)
             (root / "uiData").mkdir()
@@ -41,7 +41,7 @@ class AudioUiInventoryTest(unittest.TestCase):
 
     def test_compare_trees_reports_source_converted_delta(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             src = Path(td) / "src"
             dst = Path(td) / "dst"
             src.mkdir()

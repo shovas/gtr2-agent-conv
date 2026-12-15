@@ -1,17 +1,23 @@
 # TMPDIR cleanup retrospective and recovery guide (2026-12-01 → 2026-12-14)
 
-This is the memory aid for the `~/tmp` cleanup series. It records what was
+> **Path convention note (2026-12-15 migration):** during this cleanup series
+> the scratch root was `$HOME/tmp`. Records below use the current standard
+> scratch-root expression `${TMPDIR:-/tmp}` (`TMPDIR` if non-empty, else `/tmp`)
+> for that same scratch root. The restored runtime currently still lives under
+> `$HOME/tmp/opencode/` pending relocation to `${TMPDIR:-/tmp}/opencode/`.
+
+This is the memory aid for the scratch cleanup series. It records what was
 retained where, what was deliberately left for deletion, how to check whether
 something still exists, and how to rebuild anything that is gone. It was written
-on 2026-12-14 before `~/tmp/deleteme` was removed; the deletion was carried out
+on 2026-12-14 before `${TMPDIR:-/tmp}/deleteme` was removed; the deletion was carried out
 on 2026-12-15 (see Execution below).
 
 > **Status update (2026-12-15 00:04 -0500):** the hard-limit policy was invoked while
-> `~/tmp/deleteme` was ~207 GB (far above the 64 GB hard limit). After
+> `${TMPDIR:-/tmp}/deleteme` was ~207 GB (far above the 64 GB hard limit). After
 > re-verifying the keep folder (1,576 manifest files, 0 missing) and restored
 > runtime dirs (~3.6 GB), the user explicitly authorized deleting `deleteme`
 > and it was removed. `/home` went from 193 GB free (90% used) to 393 GB free
-> (79% used); `~/tmp` is now 3.6 GB (`opencode/` runtime + three `.bun-*`
+> (79% used); `${TMPDIR:-/tmp}` is now 3.6 GB (`opencode/` runtime + three `.bun-*`
 > caches, well under the 32 GB soft limit). See "Execution 2026-12-15" below.
 > The original pre-deletion snapshot follows as historical context.
 >
@@ -37,10 +43,10 @@ Related records:
 
 | If you are missing… | Look here / recovery |
 |---|---|
-| A script, probe, report, screenshot, config or note from `~/tmp` | Project archive `../gtr2-project-archive/`; search `MANIFEST.json` |
-| The Wine/UMU-Proton/DXVK environment | Restored under `~/tmp/opencode/`; see `RESTORED_RUNTIME.md` below |
+| A script, probe, report, screenshot, config or note from `${TMPDIR:-/tmp}` | Project archive `../gtr2-project-archive/`; search `MANIFEST.json` |
+| The Wine/UMU-Proton/DXVK environment | Restored under `${TMPDIR:-/tmp}/opencode/`; see `RESTORED_RUNTIME.md` below |
 | A converted track/car/MTS output tree | Intentionally deleted; regenerate from read-only `../isimotor/` with repo tools; reports in archive/docs give expected counts |
-| The full playable `gtr2_full_sandbox` | Rebuild from read-only `../isimotor/GTR2Steam/` + `~/tmp/opencode/gtr2_runtime_overlay/` |
+| The full playable `gtr2_full_sandbox` | Rebuild from read-only `../isimotor/GTR2Steam/` + `${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay/` |
 | A patched `GTR2.exe` experiment binary | Recreate from stock exe using `../gtr2-project-archive/runtime-evidence/configs/gtr2_full_sandbox/GTR2.exe.patch-recipe.json` |
 | GE-Proton / duplicate caches / installers | Intentionally not kept; re-download or reconstruct from documented versions |
 | An uncited probe screenshot or giant log | Intentionally omitted; conclusions are in committed docs and kept cited screenshots/logs |
@@ -51,7 +57,7 @@ Related records:
 
 - **2026-12-01** (`dc66490`, `4ca5731`, `b94a749`, `261b8b1`, `40bbad6`):
   `/home` was full; ~25.7 GB TMPDIR inventory taken. 933 old items staged into
-  `~/tmp/cleanup-20261201-Y3Um.deleteme/` (move log `MOVED.txt`). Small
+  `${TMPDIR:-/tmp}/cleanup-20261201-Y3Um.deleteme/` (move log `MOVED.txt`). Small
   whole-game reports/manifests extracted to `../gtr2-project-archive/conversion-reports/whole-game/20261201-early/`
   (~896 KB). No deletions by agent.
 - **2026-12-07** (`b48678f`): `cleanup-20261207.deleteme/` staged (~56 GB, later
@@ -67,11 +73,11 @@ Related records:
 - **2026-12-13**: `cleanup-20261213.deleteme/` (~15 GB) staged for old
   `wholegame_tracks2`/refresh scratch (see `docs/tmpdir-policy.md` review notes).
 
-### 2026-12-14: user moved `~/tmp` to `~/tmp/deleteme`
+### 2026-12-14: user moved `${TMPDIR:-/tmp}` to `${TMPDIR:-/tmp}/deleteme`
 
-The user moved the whole scratch tree to `~/tmp/deleteme` (211 GB total:
+The user moved the whole scratch tree to `${TMPDIR:-/tmp}/deleteme` (211 GB total:
 `opencode/` ~204 GB, 115 `tmp*` test dirs ~5.5 GB, old cleanup ~1.3 GB, etc.).
-`~/tmp/opencode` was empty initially. The agent reviewed `deleteme` read-only and
+`${TMPDIR:-/tmp}/opencode` was empty initially. The agent reviewed `deleteme` read-only and
 built a compact keep folder:
 
 1. `e5252d3` — record review + first evidence keep set.
@@ -83,7 +89,7 @@ built a compact keep folder:
    docs-cited `pilot2*.png` + `pilot28b..55_*.png` screenshots,
    `start_gtr2.sh*` wrappers, `Config.ini.bak*`; total 75.1 MB / 1,505 files.
 6. **User asked about the Wine environment** (`07dd715`): ~3.6 GB of reusable
-   runtime assets moved back (same filesystem) to `~/tmp/opencode/`:
+   runtime assets moved back (same filesystem) to `${TMPDIR:-/tmp}/opencode/`:
    `umu-gtr2/`, `gtr2_gpu_probe/`, `nvidia-580.196.07-extract/32`,
    `nvidia_icd.i686.json`, `gtr2_runtime_overlay/`. Restore smoke test passed.
 7. **User asked about scripts/source** (`628bde8`): 254/296 root code/doc files
@@ -96,15 +102,15 @@ built a compact keep folder:
 
 ### Execution 2026-12-15 00:04 -0500 (deletion)
 
-- **Trigger:** user asked to run the `~/tmp` hard-limit policy and explicitly
-  authorized deleting `~/tmp/deleteme`. Pre-deletion check: `/home` 1.6T used /
-  193G free (90%), `~/tmp/deleteme` 207G, `~/tmp/opencode` 3.6G; keep manifest
+- **Trigger:** user asked to run the `${TMPDIR:-/tmp}` hard-limit policy and explicitly
+  authorized deleting `${TMPDIR:-/tmp}/deleteme`. Pre-deletion check: `/home` 1.6T used /
+  193G free (90%), `${TMPDIR:-/tmp}/deleteme` 207G, `${TMPDIR:-/tmp}/opencode` 3.6G; keep manifest
   1,576 files / 0 missing; all five restored runtime paths present; no process
   referencing `deleteme`; 286 top-level entries in `deleteme` (previously
   reviewed).
-- **Command:** `nice -n 10 ionice -c 3 rm -rf -- $HOME/tmp/deleteme`.
+- **Command:** `nice -n 10 ionice -c 3 rm -rf -- ${TMPDIR:-/tmp}/deleteme`.
 - **Result:** `deleteme` removed. `/home` is now 1.4T used / 393G free (79%);
-  `~/tmp` is 3.6G (under 32 GB soft limit): `opencode/` runtime plus the three
+  `${TMPDIR:-/tmp}` is 3.6G (under 32 GB soft limit): `opencode/` runtime plus the three
   `.bun-*` caches (~21.6 MB, left in place, still safe delete candidates).
 - **Post-check:** keep folder manifest still 1,576 files / 0 missing; restored
   runtime dirs `umu-gtr2`, `gtr2_gpu_probe`, `nvidia-580.196.07-extract/32`,
@@ -164,7 +170,7 @@ print(len(m['files']), 'manifest files; missing:', missing)
 PY
 ```
 
-### 2. Restored runtime environment — inside `~/tmp/opencode/` (3.6 GB)
+### 2. Restored runtime environment — inside `${TMPDIR:-/tmp}/opencode/` (3.6 GB)
 
 Moved back from `deleteme` at the user's request because pins, registry tweaks
 and absolute symlinks are hard to reconstruct. Full details and rebuild
@@ -172,13 +178,13 @@ commands are in `../gtr2-project-archive/RESTORED_RUNTIME.md`.
 
 | Path | Size | Why kept |
 |---|---:|---|
-| `~/tmp/opencode/umu-gtr2/` | 2.7 GB | `UMU-Proton-11.0-2e-x86_64` (pinned), `data/umu/steamrt4` platform `4.0.20261110.268882`, active `prefix` with `WineDbg AutoDebugger=0` + `AeDebug Debugger=/bin/true %ld %ld`, logs. Prefix symlinks are absolute to this exact path. |
-| `~/tmp/opencode/gtr2_gpu_probe/` | 475 MB | Working prefix `pfx` (444 MB) with `Graphics=x11` and `winealsa.drv ALSAOutputDevices=null` (DRIVE/cockpit sound fix), tools/dlls/logs. |
-| `~/tmp/opencode/nvidia-580.196.07-extract/32/` | 393 MB | Extracted NVIDIA 580.196.07 32-bit Vulkan/GL libs + SteamRT i386 X11 libs; host lacks system 32-bit NVIDIA ICD. |
-| `~/tmp/opencode/nvidia_icd.i686.json` | 234 B | Absolute-path i686 ICD pointing at `.../32/libGLX_nvidia.so.0`. |
-| `~/tmp/opencode/gtr2_runtime_overlay/` | 86 MB / 37 files | Game-dir overlay: DXVK v3.2 x86 `d3d9.dll`, native d3dx9/d3dxof/d3dcompiler/mfc/msvcr/msvcp + `DSETUP.dll`, `Config.ini`, `UserData/DedicatedServer.ini`, `UserData/Shovas/{Shovas.PLR,Shovas.gal}`, small helper exes. |
+| `${TMPDIR:-/tmp}/opencode/umu-gtr2/` | 2.7 GB | `UMU-Proton-11.0-2e-x86_64` (pinned), `data/umu/steamrt4` platform `4.0.20261110.268882`, active `prefix` with `WineDbg AutoDebugger=0` + `AeDebug Debugger=/bin/true %ld %ld`, logs. Prefix symlinks are absolute to this exact path. |
+| `${TMPDIR:-/tmp}/opencode/gtr2_gpu_probe/` | 475 MB | Working prefix `pfx` (444 MB) with `Graphics=x11` and `winealsa.drv ALSAOutputDevices=null` (DRIVE/cockpit sound fix), tools/dlls/logs. |
+| `${TMPDIR:-/tmp}/opencode/nvidia-580.196.07-extract/32/` | 393 MB | Extracted NVIDIA 580.196.07 32-bit Vulkan/GL libs + SteamRT i386 X11 libs; host lacks system 32-bit NVIDIA ICD. |
+| `${TMPDIR:-/tmp}/opencode/nvidia_icd.i686.json` | 234 B | Absolute-path i686 ICD pointing at `.../32/libGLX_nvidia.so.0`. |
+| `${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay/` | 86 MB / 37 files | Game-dir overlay: DXVK v3.2 x86 `d3d9.dll`, native d3dx9/d3dxof/d3dcompiler/mfc/msvcr/msvcp + `DSETUP.dll`, `Config.ini`, `UserData/DedicatedServer.ini`, `UserData/Shovas/{Shovas.PLR,Shovas.gal}`, small helper exes. |
 
-Outside `~/tmp` (still installed): `~/.local/bin/umu-run` and
+Outside `${TMPDIR:-/tmp}` (still installed): `~/.local/bin/umu-run` and
 `~/.local/lib/python3.11/site-packages/umu` (umu-launcher 1.4.0).
 
 Verification performed during restore:
@@ -187,7 +193,7 @@ Verification performed during restore:
 umu-run cmd.exe /c ver -> Microsoft Windows 10.0.19045 (exit 0)
 ```
 
-Log: `~/tmp/opencode/umu-gtr2/smoke_umu_restore.log`. Known runtime blocker
+Log: `${TMPDIR:-/tmp}/opencode/umu-gtr2/smoke_umu_restore.log`. Known runtime blocker
 (wineserver `\Device` denial → `winex11` never loads → `null+0x36E` faults)
 remains; in-game acceptance is still blocked. `umu-gtr2/prefix` has 0 broken
 symlinks; `gtr2_gpu_probe/pfx` has only stale `/dev/sdd*` DOS-link targets.
@@ -196,18 +202,20 @@ Full sandbox `gtr2_full_sandbox` was **not** restored (game copy is regenerable)
 
 ```bash
 SRC=$HOME/rfactortools2gtr2/isimotor/GTR2Steam
-DST=$HOME/tmp/opencode/gtr2_full_sandbox
+DST=${TMPDIR:-/tmp}/opencode/gtr2_full_sandbox
 mkdir -p "$DST"
 rsync -a --delete "$SRC/" "$DST/"
 chmod -R u+w "$DST"
 cp -a "$DST/GTR2.exe" "$DST/GTR2.exe.bak"
-cp -a "$HOME/tmp/opencode/gtr2_runtime_overlay/." "$DST/"
+cp -a "${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay/." "$DST/"
 ```
 
-Note: `~/tmp/opencode` is still under TMPDIR. Future cleanup rules say TMPDIR is
-disposable, so treat these paths as protected and update this doc if moved.
+Note: this restore destination is now standardized as `${TMPDIR:-/tmp}/opencode/`
+(the restored runtime is still physically at legacy `$HOME/tmp/opencode/` pending
+relocation). Future cleanup rules say the scratch root is disposable, so treat
+these protected paths specially and update this doc if moved.
 
-### 3. Data never in `~/tmp` (safe from this cleanup)
+### 3. Data never in `${TMPDIR:-/tmp}` (safe from this cleanup)
 
 - Read-only reference corpora: `../isimotor/` (e.g. `GTR2Steam`, `F12001`,
   `F12002`, `GameStockCar`, `Automobilista`, `Race07Complete`, `GTLSteam`, …)
@@ -221,7 +229,7 @@ disposable, so treat these paths as protected and update this doc if moved.
   `../gtr2-project-archive/conversion-reports/race07/20261210-wholegame-tracks2/`
   (~7.2 MB, 3 files); they were not modified by the 2026-12-14 review.
 
-## Intentionally left in `~/tmp/deleteme` (safe to delete)
+## Intentionally left in `${TMPDIR:-/tmp}/deleteme` (safe to delete)
 
 At time of writing (pre-deletion), ~207 GB remained after moving the 3.6 GB runtime back.
 Categories and recovery notes:
@@ -231,7 +239,7 @@ Categories and recovery notes:
 | Old staged cleanup trees: `cleanup-20261207.deleteme/` (old full sandbox ~30 GB, old Wine prefixes ~8 GB, refresh/whole-game outputs ~14 GB, NVIDIA `.run` installer, loose probes), `cleanup-20261213.deleteme/` (~15 GB), plus any surviving `cleanup-20261201-Y3Um.deleteme/` | Tens of GB | Explicitly staged earlier as regenerable; see `docs/tmpdir-cleanup-20261207.md` and `docs/tmpdir-policy.md`. Recreate with whole-game/batch drivers or ignore. Reports kept in 20261201/20261210 folders. |
 | Converted output trees: `mts_full*`, `gsc_full2/3`, `sce_tracks`, `ams_full*`, `rr_full` output trees, `veh_family_batch` outputs, `nsr_tracks*`, `rf1_vehicle_batch`, final track package dirs (`gtr1_tracks_v4`, `f12000_tracks_v4`, `f12001_tracks_v5`, `f12002_tracks_v5`, `gsc_tracks_v2`, etc.), older versioned dirs | Most of remaining | Game-derived/regenerable from read-only corpora using repo tools; per-run reports + audits preserved in archive and docs. Rerun commands in `docs/current-mission.md` §12.4–§12.8 and archived `tools-and-scripts/scripts/run_*.sh` / `run_vehicle_samples.py`. Outputs may differ across code commits; use reported counts in current-mission/matrix. |
 | Full game sandbox `gtr2_full_sandbox/` (remaining ~2.5 GB) and all patched `GTR2.exe.bak-*` / `.patched_full` binaries | ~2.5 GB + ~350 MB | Copy of read-only `GTR2Steam`; rebuild with command above. Old exe experiment diffs are captured in `runtime-evidence/configs/gtr2_full_sandbox/GTR2.exe.patch-recipe.json` (97 snapshots vs stock `GTR2.exe.bak`). Stock exe remains in read-only corpus. |
-| Duplicate Proton tree `umu-gtr2/data/Steam/compatibilitytools.d/` | 1.4 GB | Unused duplicate; active PROTONPATH is absolute `~/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64`. Re-download/re-extract if ever needed. |
+| Duplicate Proton tree `umu-gtr2/data/Steam/compatibilitytools.d/` | 1.4 GB | Unused duplicate; active PROTONPATH is absolute `${TMPDIR:-/tmp}/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64`. Re-download/re-extract if ever needed. |
 | `umu-gtr2/dl/` Proton tarball (484 MB), `cache/` (~30 MB shader/font caches) | ~0.5 GB | Re-download/cache regenerates. |
 | `GE-Proton11-15-x86_64` (1.6 GB) + old prefixes `prefix_ge15`, `prefix.bak_ge`, `prefix_fresh_bad`, `prefix_gtr2config` (~0.9 GB) | ~2.5 GB | Experimental/failed alternative on this host (GLIBC/32-bit loader negative results); not part of working UMU-Proton stack. Re-download release if testing again; recreate prefix per docs. |
 | 64-bit/root extracted NVIDIA files (1.2 GB) and original `NVIDIA-Linux-x86_64-580.196.07.run` (~379 MB in old cleanup) | ~1.6 GB | Host already has 64-bit driver/ICD; 32-bit extract + ICD needed for Wine is preserved. Re-download matching `.run` and extract 32-bit libs; re-add SteamRT i386 X11 libs per `docs/runtime-acceptance-harness.md`/runtime notes. |
@@ -240,7 +248,7 @@ Categories and recovery notes:
 | 115 `tmp*` test scratch dirs (~5.5 GB), old load/probe prefixes (`probe_*`, `gtr2_*_dxvk`, old `.deleteme` scratch), loose test files (`py_enc.gmt`, `dec_ref.gmt`, `*.tyr`, `*.strace`, etc.) | Several GB | Retry/bisect scratch; regenerate with commands/docs. |
 | Stale `gsc_gmt_index_STALE_20261213.json` (34 MB), duplicate `f1c-mts-importer.zip` (25 KB), compiled experiment helpers (`wmsg*.exe/.so`, `win_*`, `send_key*`, `xclick*`, etc.), third-party `winetricks`, `python-embed.zip` (9.5 MB), `vcredist_x86.exe` (5 MB) | ~50 MB+ | Stale index superseded; importer source extracted in keep; C sources kept in `scripts/` so binaries regenerable; Python runtime kept extracted in `tools/python-win32/` (zip duplicate skipped); third-party tools re-downloadable. |
 
-Also considered safe: `~/tmp/.bun-*` caches (~21 MB) from the 2026-12-01/14
+Also considered safe: `${TMPDIR:-/tmp}/.bun-*` caches (~21 MB) from the 2026-12-01/14
 inventories; comment-only Bun runtime temp files, not part of project data.
 
 ## Explicit omissions — if something seems "missing"
@@ -282,7 +290,7 @@ Check in this order:
 1. **Project archive manifest** — `grep -i '<name>' MANIFEST.json` or JSON
    search; confirm file exists under `../gtr2-project-archive/`. `README.md`
    explains category locations; `RESTORED_RUNTIME.md` explains runtime.
-2. **Restored runtime** — `ls -l ~/tmp/opencode`; compare sizes from table.
+2. **Restored runtime** — `ls -l ${TMPDIR:-/tmp}/opencode`; compare sizes from table.
    Re-run the `cmd.exe /c ver` smoke command (env in `docs/gtr2-runtime-setup.md`
    or `RESTORED_RUNTIME.md`). Check prefix symlinks (`find ... -xtype l`) if
    you moved directories.
@@ -309,7 +317,7 @@ Check in this order:
 Paths below are relative to `../gtr2-project-archive/`:
 
 - `tools-and-scripts/scripts/start_gtr2.sh` — canonical sandbox launcher
-  (expects `$HOME/tmp/opencode/gtr2_full_sandbox`; uses `umu-gtr2/prefix`).
+  (expects `${TMPDIR:-/tmp}/opencode/gtr2_full_sandbox`; uses `umu-gtr2/prefix`).
 - `tools-and-scripts/scripts/gtr2_nav.py`, `gtr2_nav2.py`, `gtr2_xtest.py`,
   `xtest_send.py`, `send_key*.c`, `xclick*.c`, `xkey*.c`, `xsend*.c`,
   `focus_send.c` — X11/XTest input automation/probes.
@@ -329,14 +337,14 @@ Paths below are relative to `../gtr2-project-archive/`:
 - `tools-and-scripts/scripts/run_*.sh`, `run_vehicle_samples.py`,
   `run_rf1_vehicle_batch.py`, `regen_batch2.sh`,
   `aggregate_track_packages.py`, `f1_coverage.py`, `f1_mts_coverage.py` —
-  conversion/measurement runners (many hard-code old `~/tmp/opencode` output
+  conversion/measurement runners (many hard-code old `${TMPDIR:-/tmp}/opencode` output
   paths); layout lists are under `conversion-reports/tracks/layout-lists/`.
 - `tools-and-scripts/scripts/cabextract` — `7z`-backed fake cabextract.
 
 ## Caveats and known limitations
 
 - **Project archive and restored runtime are not in git.** The archive is
-  outside repo; runtime is under `~/tmp/opencode` and can be removed by future
+  outside repo; runtime is under `${TMPDIR:-/tmp}/opencode` and can be removed by future
   scratch cleanup unless remembered. Copy them to durable storage if they
   matter long term.
 - **Deletion authorization.** The agent did not delete `deleteme` during review
@@ -346,7 +354,7 @@ Paths below are relative to `../gtr2-project-archive/`:
 - **Runtime blocker unchanged.** Smoke `cmd.exe /c ver` works, but full GTR2
   menu/session acceptance is still blocked by wineserver `\Device` denial
   (`null+0x36E`); do not treat restore as runtime acceptance.
-- **Scripts have hard-coded paths** (`~/tmp/opencode/...`,
+- **Scripts have hard-coded paths** (`${TMPDIR:-/tmp}/opencode/...`,
   repo root); adjust when relocating, and
   rebuild sandbox directory before running `start_gtr2.sh`.
 - **Outputs are version-sensitive.** Re-running tools from a newer commit may

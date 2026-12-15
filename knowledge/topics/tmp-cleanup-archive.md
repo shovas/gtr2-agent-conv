@@ -2,29 +2,35 @@
 
 ## What this is
 
-Quick reference for the 2026-12-01 → 2026-12-15 `~/tmp` cleanup series and the
+Quick reference for the 2026-12-01 → 2026-12-15 scratch cleanup series (root
+was `$HOME/tmp`, now migrating to standard `TMPDIR`/`/tmp`) and the
 resulting permanent sibling archive at **`../gtr2-project-archive/`**. Use this
 topic to find preserved evidence/tools/runtime manifests and avoid treating
 curated artifacts as disposable scratch.
 
 ## Current state (verified 2026-12-15)
 
-- **`~/tmp`** is **3.6 GB** (well under the 32 GB soft / 64 GB hard policy):
-  `opencode/` restored Wine runtime (~3.6 GB) + three old `.bun-*` cache files
-  (~21.6 MB, untouched). `~/tmp/deleteme` (207 GB) was deleted on 2026-12-15
-  with explicit user permission; `/home` went from 193 GB free (90% used) to
+- **Scratch root:** use `${TMPDIR:-/tmp}` (standard `TMPDIR`, `/tmp` fallback
+  when unset/empty). At cleanup completion the root was **3.6 GB** (restored
+  Wine runtime + three old `.bun-*` caches ~21.6 MB); the restored runtime
+  (3.6 GB) is still physically under legacy `$HOME/tmp/opencode/` pending the
+  move to `${TMPDIR:-/tmp}/opencode/`. The legacy root also still has ~3.9 GB
+  of recent `tmp*` scratch leftovers (total ~7.5 GB, under the 32 GB soft
+  limit). `${TMPDIR:-/tmp}/deleteme` (207 GB) was deleted on 2026-12-15 with
+  explicit user permission; `/home` went from 193 GB free (90% used) to
   ~392–393 GB free (79% used).
 - **Three old keep folders** (`../tmpdir-cleanup-keeps-20261201/`,
   `../tmpdir-cleanup-keeps-20261210/`, `../tmpdir-cleanup-keeps-20261214/`)
   no longer exist. Their contents were merged and semantically reorganized on
-  2026-12-15 into **`../gtr2-project-archive/`**. Not moved back into `~/tmp`
+  2026-12-15 into **`../gtr2-project-archive/`**. Not moved back into `${TMPDIR:-/tmp}`
   because TMPDIR is disposable scratch under the 32/64 GB cleanup policy.
 - **Archive inventory:** 1,636 files on disk; updated `MANIFEST.json` lists **1,635
-  entries**, **103,620,330 bytes (~103.62 MB)** (incl. 2026-12-15 vehicle/
+  entries**, **103,621,263 bytes (~103.62 MB)** (incl. 2026-12-15 vehicle/
   batch/audit/physics/coverage reports) with relative path, bytes and
   SHA-256 (self-check: 0 bad/unlisted). Four exact duplicate root scripts were
   consolidated by SHA-256; all other files moved unchanged.
-- **Restored runtime:** still under **`~/tmp/opencode/`**:
+- **Restored runtime:** currently still at legacy **`$HOME/tmp/opencode/`**
+  (target after migration: **`${TMPDIR:-/tmp}/opencode/`**):
   - `umu-gtr2/` (UMU-Proton-11.0-2e + pinned steamrt4 + `prefix` with
     `AeDebug Debugger=/bin/true` + `WineDbg AutoDebugger=0`)
   - `gtr2_gpu_probe/` (`pfx` with `Graphics=x11`, `ALSAOutputDevices="null"`
@@ -75,13 +81,14 @@ PY
 
 ## Rules going forward
 
-- **Do not move `../gtr2-project-archive/` back into `~/tmp`.** TMPDIR is
+- **Do not move `../gtr2-project-archive/` back into `${TMPDIR:-/tmp}`.** TMPDIR is
   disposable scratch; keep-worthy evidence/tools live outside TMPDIR (`../`).
 - Archive is **outside git** intentionally (game-derived screenshots/configs/
   patch diffs, read-only reference MTS importer source, third-party Python 3.12
   embeddable runtime with license). Do not copy those into the repo.
-- Preserve restored runtime `~/tmp/opencode/` (3.6 GB) unless user directs
-  otherwise; it is protected in `AGENTS.md`.
+- Preserve restored runtime (`$HOME/tmp/opencode/` now, `${TMPDIR:-/tmp}/opencode/`
+  after the move; 3.6 GB) unless user directs otherwise; it is protected in
+  `AGENTS.md`.
 - If archive is reorganized again, update `MANIFEST.json`, archive README,
   `docs/archive-reorganization-20261215.md`, this topic and repo references in
   the same change.

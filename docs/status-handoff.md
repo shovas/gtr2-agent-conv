@@ -22,11 +22,11 @@ Snapshot for clean-context resumption. Canonical setup recipe:
 - Driver exits GTR2 gracefully via menus by default (`--no-exit-game` opts out); the 7200 s launch timeout is only a safety net (verified 2026-12-05: process gone after menu exit).
 
 Scratch runtime sandbox (disposable, full copy — never symlink assembly):
-  `$HOME/tmp/opencode/gtr2_full_sandbox` (copy of
+  `${TMPDIR:-/tmp}/opencode/gtr2_full_sandbox` (copy of
   `../isimotor/GTR2Steam`; `GTR2.exe` original, SHA256
   `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`,
   `GTR2.exe.bak` kept). Prefix:
-  `$HOME/tmp/opencode/gtr2_gpu_probe/pfx`. Launch script (scratch,
+  `${TMPDIR:-/tmp}/opencode/gtr2_gpu_probe/pfx`. Launch script (scratch,
   canonical copy in setup doc): `/tmp/run_gtr2_menu.sh`. Xvfb `:79`.
 - Disk: `/home` ~85% full (271G free at 2026-12-12).
 
@@ -35,7 +35,7 @@ Scratch runtime sandbox (disposable, full copy — never symlink assembly):
 - **Menu, GTR2Config, monitor, cockpit entry all work** under
   UMU-Proton-11.0-2e + steamrt4 + DXVK (native `d3dx9_*` overrides) on Xvfb :79,
   NVIDIA GTX 1060. Evidence: screenshots in
-  `$HOME/tmp/opencode/gtr2_acceptance/` (`accept_00_main.png`,
+  `${TMPDIR:-/tmp}/opencode/gtr2_acceptance/` (`accept_00_main.png`,
   `accept_01_summary.png`, `accept_02_monitor.png`,
   `accept_04_cockpit_garage.png`, `controls_*.png`), growing
   `GTR2_d3d9.log` at load, trace Restart chain to `PlayerFile::Restart`,
@@ -74,7 +74,7 @@ Scratch runtime sandbox (disposable, full copy — never symlink assembly):
   names (`%02d` counter forms + split-field aliases), split-field
   join for alternate-family records, and alternate-family gate
   normalization (see `docs/format-findings.md` §16). Evidence:
-  `$HOME/tmp/opencode/gtr2_bmw_evidence/` (`p508_lap6.png`,
+  `${TMPDIR:-/tmp}/opencode/gtr2_bmw_evidence/` (`p508_lap6.png`,
   `p505_gate2.png`, `p487_lap.png`), `/tmp/bmw_drive_log7.csv`.
 
 - **Post-2026-12-05 progress (missions complete):** full-corpus
@@ -96,7 +96,7 @@ Scratch runtime sandbox (disposable, full copy — never symlink assembly):
   mouse-steering preload -> gear 1 -> pit-stop point -> merge -> pit lane ->
   pit exit -> main lap -> `LAP COMPLETE` (~277 s) -> `--bonus` pit-in to box
   (pit clipboard/crew screenshots) -> ESC/Return to Garage (monitor).
-  Evidence: `$HOME/tmp/opencode/gtr2_acceptance/` (a5/a12/a18/a19/a20/a23
+  Evidence: `${TMPDIR:-/tmp}/opencode/gtr2_acceptance/` (a5/a12/a18/a19/a20/a23
   screenshots; `drive_v3_1.log`, `drive_bonus2.log`, `drive_log.csv`).
 - **Reliable input channels under Wine/Xvfb:** mouse steering (positional
   warp), mouse left-button throttle (steady hold = full), keyboard pulses
@@ -151,7 +151,7 @@ Monitor load crashes in DynMan vehicle setup before
 - Repo `master` at `35799ac` (+ this doc commit), **18 commits ahead of
   origin, unpushed** (last push `904d819`; AGENTS.md push protocol applies).
 - Game stopped; minidumps deleted. Sandbox root:
-  `~/tmp/opencode/gtr2_full_sandbox/` (49G free on `/home`).
+  `${TMPDIR:-/tmp}/opencode/gtr2_full_sandbox/` (49G free on `/home`).
 - Sandbox `GTR2.exe` md5 prefix `64a778114ac5032f`: post-pilot100 guards +
   VAL v4 (`0x66af68`) + site cave `0x557b1e` (31B, stack-range reject) +
   cave `0x5dcf8d` ecx-save (18B). Backups in sandbox root:
@@ -362,7 +362,7 @@ Patch verified via capstone disassembly:
 - Repo `master` at `cd7d785` (+ this doc commit), **22 commits ahead of
   origin, unpushed** (last push `904d819`; AGENTS.md push protocol applies).
 - Game stopped; minidumps cleaned. Sandbox root:
-  `~/tmp/opencode/gtr2_full_sandbox/` (~38G free on `/home`).
+  `${TMPDIR:-/tmp}/opencode/gtr2_full_sandbox/` (~38G free on `/home`).
 - Sandbox `GTR2.exe` md5 prefix `64a778114ac5032f` + **binary patch at
   `0x458080`** (verified). Backups:
   `GTR2.exe.bak-pilot172-edi-preserve` (pre-patch),
@@ -432,7 +432,7 @@ Patch verified via capstone disassembly:
 - `GTR2.exe` = original `0x458070..0x4580b0` bytes + **one defensive patch**:
   `0x62dcc9..0x62dcd4` discards sqrt result (`fstp st(0); nop; mov eax,[edi+0x10]; pop edi; nop; nop; pop esi; ret; nop`) so Inf is not stored to `+0x38`. This removes +0x38 Inf but does NOT resolve the inertia warning/minidump (tail +0x40/+0x48/+0x50 still NaN).
 - Backups: `GTR2.exe.bak-pilot172-edi-preserve` (pre-458080), `GTR2.exe.bak-pilot180-arr244-sanitize2` (original 0x62da10 area), `GTR2.exe.bak-pilot181-pre-dcd0`, `GTR2.exe.bak-pilot185-pre-nandisc`, `GTR2.exe.bak-pilot186-pre-447c00noop`.
-- TMPDIR cleaned: ~56G staged into `~/tmp/opencode/cleanup-20261207.deleteme/` (delete to reclaim; manifest `docs/tmpdir-cleanup-20261207.md`).
+- TMPDIR cleaned: ~56G staged into `${TMPDIR:-/tmp}/opencode/cleanup-20261207.deleteme/` (delete to reclaim; manifest `docs/tmpdir-cleanup-20261207.md`).
 
 ### Next (concrete)
 1. Identify the actual NaN writer for arr244 element tail `+0x40/+0x48/+0x50` (the element that ends up NaN in dump, not just element 0 of the first DCC9 hit). Use gdb `watch` with a PC filter (`$pc < 0x10000000`) and set the watch on the NaN-bearing element address after locating it in-process (break late, scan arr244 objects for NaN, then watch that address in a second run or via gdb python). Candidates not yet watched in practice: `0x44d13e`, `0x43c007/43c00f/43c019`, `0x44f009/44f022`, `0x455e6c/455e84/455e72/455e8c`, `0x4704xx`, `0x4484b1/448767`, `0x62c9ed/62cfd3`.

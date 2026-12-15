@@ -692,7 +692,7 @@ def main(argv=None) -> int:
                 ap.error("--templates requires a directory")
             templates = {p.name.lower(): p for p in root.rglob("*")
                          if p.is_file() and p.suffix.lower() in (".gdb", ".aiw")}
-        report = convert_tree(args.source, args.target or os.path.join(os.environ.get("TMPDIR","/tmp"), "unused"),
+        report = convert_tree(args.source, args.target or os.path.join(os.environ.get("TMPDIR") or "/tmp", "unused"),
                               args.check, templates=templates,
                               shared_archives=tuple(args.shared))
     except OSError as exc:

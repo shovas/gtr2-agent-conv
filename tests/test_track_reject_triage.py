@@ -26,7 +26,7 @@ class TrackRejectTriageTest(unittest.TestCase):
     def test_scan_counts_and_cli_json(self):
         import mas_tool
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "Locations" / "Track"
             root.mkdir(parents=True)
             entries = [

@@ -188,7 +188,7 @@ class RaceGmtTest(unittest.TestCase):
                          if e.name.lower().endswith(".gmt") and e.data), None)
         if template is None:
             self.skipTest("no GTR2 GMT template")
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             tpl = Path(td) / "template.gmt"
             tpl.write_bytes(template)
             out = Path(td) / "out.gmt"
@@ -219,7 +219,7 @@ class RaceGmtTest(unittest.TestCase):
                          if e.name.lower().endswith(".gmt") and e.data), None)
         if template is None:
             self.skipTest("no GTR2 GMT template")
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "src"
             (root / "a/b").mkdir(parents=True)
             (root / "a/b/MESH.GMT").write_bytes(source.read_bytes())

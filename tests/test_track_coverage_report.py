@@ -15,7 +15,7 @@ import track_coverage_report as report  # noqa: E402
 class TrackCoverageReportTest(unittest.TestCase):
     def test_aggregates_mas_and_top_level_schemas(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             base = Path(td)
             gsc = base / "gsc_tracks_v2"
             gsc.mkdir()

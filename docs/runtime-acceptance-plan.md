@@ -12,7 +12,7 @@
 4. **Deterministic session-load path**. Fix same-session keyd bat; or persistent Win32 input daemon; calibrated pixel/template click; PLR/profile minimal steps; replay via in-game REPLAYS menu. Capture checkpoint screenshots.
 5. **Plain Wine 11.21+DXVK32 controlled comparison**. Clean Wine prefix, explicit DXVK v3.2 d3d9.dll native override, same 32-bit NVIDIA ICD env; debug capture if silent exit.
 
-## Evidence bundle per run ($TMPDIR/gtr2-evidence/<ts>/)
+## Evidence bundle per run (${TMPDIR:-/tmp}/gtr2-evidence/<ts>/)
 `env.txt`, `GTR2_d3d9.log`+size timeline, `xwininfo.txt`, screenshots, steam/proton/wine logs, `process.txt`, `notes.md` with smoke/track/car/driving pass-fail.
 
 ## Rules
@@ -36,14 +36,14 @@ Isolated scratch sandbox; read-only GTR2 source; Xvfb; `WINEDEBUG=-all` normal; 
 
 - **Root cause of converted-track client failure:** `mas_tool` wrote 0 in the MAS type-0 directory file-type field (and discarded it on read). The client aborts at the first GMT with `Wrong GMT version (...) for file SKYBOXI.GMT`; A/B patching the field to 17 on a recreated stock archive loads (see `docs/format-findings.md` §14).
 - **Fix:** type-0/3 read/write now preserve the field (`Entry.type`), fresh entries infer GMT=17/BMP=18/TGA=20/DDS=55. Regression tests in `tests/test_mas_tool.py`; normal tier 410 tests, 0 failures (649 s — over the 300 s budget, driven by pre-existing corpus-walk modules).
-- **Verified:** reconverted GTL NTHockenheim (`$TMPDIR/gtl_pilot_fix2`, stock Ferrari 360) loads in the client with no CUBE error, cockpit renders converted pit building/skybox, and `gtr2_drive_linux.py --aiw <converted NT AIW>` drives box → merge → pit lane → main → `LAP COMPLETE 0->1` (t=238.2 s) with graceful menu exit. Evidence: `pilot_fix_monitor.png`, `pilot_fix_cockpit.png`, `drive_pilotfix1.log` under `$TMPDIR/gtr2_acceptance`.
+- **Verified:** reconverted GTL NTHockenheim (`${TMPDIR:-/tmp}/gtl_pilot_fix2`, stock Ferrari 360) loads in the client with no CUBE error, cockpit renders converted pit building/skybox, and `gtr2_drive_linux.py --aiw <converted NT AIW>` drives box → merge → pit lane → main → `LAP COMPLETE 0->1` (t=238.2 s) with graceful menu exit. Evidence: `pilot_fix_monitor.png`, `pilot_fix_cockpit.png`, `drive_pilotfix1.log` under `${TMPDIR:-/tmp}/gtr2_acceptance`.
 - **Next:** Phase 2 — converted Race07 car selected and driven in the client (physics checked against the converted `.hdc`); then breadth across families and the Phase 3 format gaps.
 
 ## 2026-12-06 status (Phase 2 partial: car graphics load, physics crashes)
 
-- **Done:** reconverted Race07 BMW 320si 2008 (`race07_whole_game.py --kind car --only 320si`, `$TMPDIR/race07_pilot_fix1`) installed in the sandbox; after supplying shared driver/gear/tire assets and bypassing rejected material instances in the sandbox `.cas` (tires, lights, helmet, steering wheel), the car passes `tmpvehicle.scn` and showroom `vehgen` generation with no CUBE errors (evidence: `pilot2s_monitor.png` sequence in `$TMPDIR/gtr2_acceptance`).
+- **Done:** reconverted Race07 BMW 320si 2008 (`race07_whole_game.py --kind car --only 320si`, `${TMPDIR:-/tmp}/race07_pilot_fix1`) installed in the sandbox; after supplying shared driver/gear/tire assets and bypassing rejected material instances in the sandbox `.cas` (tires, lights, helmet, steering wheel), the car passes `tmpvehicle.scn` and showroom `vehgen` generation with no CUBE errors (evidence: `pilot2s_monitor.png` sequence in `${TMPDIR:-/tmp}/gtr2_acceptance`).
 - **Blocker:** physics setup crashes after `hdvehicle.cp 3509: Vehicle has zero or negative inertia in at least one direction` (`0xc0000005` at `0x4432b6`); persists with a stock tire brand swapped in, so converted `.hdc` mass/inertia data is at fault. A sandbox-only exe null-guard (`0x5d50c0`) was needed even to reach inertia validation.
-- **Converter fixes implemented** (`race07_vehicle_to_gtr2.py`, tests in `tests/test_race07_vehicle_pipeline.py`): shared `.tyr`/`.grb` emission at GTR2 locations, GMT material-texture resolution into the archive (23 resolved, 0 unresolved on the pilot car), `.car` Driver/PitGroup/Engine fixes, `.hdc` per-axle tire settings, cas shadow texture, stage-name fix. Reconversion verified (`$TMPDIR/race07_pilot_fix3`).
+- **Converter fixes implemented** (`race07_vehicle_to_gtr2.py`, tests in `tests/test_race07_vehicle_pipeline.py`): shared `.tyr`/`.grb` emission at GTR2 locations, GMT material-texture resolution into the archive (23 resolved, 0 unresolved on the pilot car), `.car` Driver/PitGroup/Engine fixes, `.hdc` per-axle tire settings, cas shadow texture, stage-name fix. Reconversion verified (`${TMPDIR:-/tmp}/race07_pilot_fix3`).
 - **Remaining blockers:** texture-record params (6,6)→(3,3) normalization fixed rim-material loading in the converter, but tire-instance GMTs then throw a C++ exception during graphics setup (isolated to rim GMTs), and the `.hdc` inertia crash persists. Both are Phase 3 converter-fidelity research (race_gmt material records, Race07 physics conversion), not sandbox workarounds. See §15 for tested/rejected hypotheses.
 - **Next:** Phase 3 material/physics fidelity work, then retry the converted-car drive.
 

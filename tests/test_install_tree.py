@@ -37,7 +37,7 @@ class InstallTreeTest(unittest.TestCase):
 
     def test_dry_run_install_and_conflict(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             base = Path(td)
             car, track = self._packages(base)
             target = base / "GameData"
@@ -67,7 +67,7 @@ class InstallTreeTest(unittest.TestCase):
     def test_talent_install_and_car_metadata(self):
         from tests.test_vehicle_metadata_report import CAR, RCD
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             base = Path(td)
             car, track = self._packages(base)
             (car / "Teams" / "Car.car").write_text(CAR, encoding="latin-1")
@@ -104,7 +104,7 @@ class InstallTreeTest(unittest.TestCase):
 
     def test_audit_failure_blocks_copy(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             base = Path(td)
             car, _ = self._packages(base)
             target = base / "GameData"

@@ -24,25 +24,25 @@ guarded per `docs/resource-limits.md` (`ulimit -u`, nice/ionice); clean up by sc
 ### 1. The fault with the simplest subject
 
 ```bash
-cat > /tmp/probe.sh << 'SH'
+cat > ${TMPDIR:-/tmp}/probe.sh << 'SH'
 #!/bin/bash
-export TMPDIR=$HOME/tmp/opencode
-export XDG_DATA_HOME=$TMPDIR/umu-gtr2/data XDG_CACHE_HOME=$TMPDIR/umu-gtr2/cache
-export UMU_FOLDERS_PATH=$TMPDIR/umu-gtr2/data
-export WINEPREFIX=$TMPDIR/probe_runtime
+SCRATCH=${TMPDIR:-/tmp}
+export XDG_DATA_HOME=$SCRATCH/opencode/umu-gtr2/data XDG_CACHE_HOME=$SCRATCH/opencode/umu-gtr2/cache
+export UMU_FOLDERS_PATH=$SCRATCH/opencode/umu-gtr2/data
+export WINEPREFIX=$SCRATCH/opencode/probe_runtime
 export GAMEID=gtr2-smoke
-export PROTONPATH=$TMPDIR/umu-gtr2/UMU-Proton-11.0-2e-x86_64
+export PROTONPATH=$SCRATCH/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64
 export UMU_RUNTIME_UPDATE=0 DISPLAY=:79 WINEDEBUG=-all
 ulimit -u 400 2>/dev/null || true
-cd $TMPDIR/gtr2_full_sandbox
+cd $SCRATCH/opencode/gtr2_full_sandbox
 timeout 60 nice -n 10 ionice -c 3 $HOME/.local/bin/umu-run notepad.exe
 SH
-chmod +x /tmp/probe.sh
+chmod +x ${TMPDIR:-/tmp}/probe.sh
 # X must be alive: Xvfb :79 -screen 0 1280x1024x24 -nolisten tcp &
-/tmp/probe.sh 2>&1 | grep -c "page fault"
+${TMPDIR:-/tmp}/probe.sh 2>&1 | grep -c "page fault"
 ```
 
-Host Wine comparison (0 faults): `WINEPREFIX=$TMPDIR/probe_plain DISPLAY=:79 wine notepad.exe`.
+Host Wine comparison (0 faults): `WINEPREFIX=${TMPDIR:-/tmp}/opencode/probe_plain DISPLAY=:79 wine notepad.exe`.
 
 ### 2. `+server` trace (names the denied operation)
 

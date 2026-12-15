@@ -10,18 +10,18 @@ plain host wine binary - that build lacks Vulkan, but this one works.
 - Graphics: DXVK x86 `d3d9.dll` (and native `d3dx9_*`) copied into the game
   directory; WineD3D overrides: `d3d9=n;d3dx9_31=n;d3dx9_41=n;d3dx9_42=n;
   d3dx9_43=n;mfc42=n,b`.
-- Vulkan ICD: `VK_ICD_FILENAMES=$HOME/tmp/opencode/nvidia_icd.i686.json:
+- Vulkan ICD: `VK_ICD_FILENAMES=${TMPDIR:-/tmp}/opencode/nvidia_icd.i686.json:
   /usr/share/vulkan/icd.d/nvidia_icd.x86_64.json` plus
-  `LD_LIBRARY_PATH=$HOME/tmp/opencode/nvidia-580.196.07-extract/32`.
+  `LD_LIBRARY_PATH=${TMPDIR:-/tmp}/opencode/nvidia-580.196.07-extract/32`.
 - Display: Xvfb `:79` (1280x1024x24); `DISPLAY=:79`.
-- Prefix/env: `WINEPREFIX=$HOME/tmp/opencode/umu-gtr2/prefix`,
+- Prefix/env: `WINEPREFIX=${TMPDIR:-/tmp}/opencode/umu-gtr2/prefix`,
   `GAMEID=gtr2-smoke`, `PROTONPATH=.../UMU-Proton-11.0-2e-x86_64`,
   `UMU_RUNTIME_UPDATE=0`, the `XDG_*`/`UMU_FOLDERS_PATH` vars, and
   `PRESSURE_VESSEL_FILESYSTEMS_RO=/sb4tbusb`.
 - Guards: `ulimit -u 400`, `nice -n 5 ionice -c 2 -n 6`; the prefix's
   `AeDebug Debugger` is a no-op (see `docs/resource-limits.md`).
 
-Evidence that Vulkan works in this stack (`$HOME/tmp/opencode/
+Evidence that Vulkan works in this stack (`${TMPDIR:-/tmp}/opencode/
 gtr2_proton_dxvk32_debug/GTR2_d3d9.log`):
 
 ```

@@ -35,7 +35,7 @@ class SharedVehicleConversionTest(unittest.TestCase):
             if not src.is_dir():
                 self.skipTest(f"corpus not present: {src}")
             with tempfile.TemporaryDirectory(
-                    dir=__import__("os").environ.get("TMPDIR", "/tmp")) as td:
+                    dir=__import__("os").environ.get("TMPDIR") or "/tmp") as td:
                 report = facade.convert_car(src, td)
                 self.assertNotIn("error", report, src)
                 self.assertEqual(report["failed_meshes"], [], src)

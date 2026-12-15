@@ -27,7 +27,7 @@ class AmsTrackPackageTest(unittest.TestCase):
         if not (AMS / "Ibarra" / "Ibarra.AIW").is_file():
             self.skipTest("Automobilista Ibarra corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             target = Path(td) / "out"
             report = track_to_gtr2.build(
                 AMS, AMS / "Ibarra", target, limit=3)
@@ -53,7 +53,7 @@ class AmsTrackPackageTest(unittest.TestCase):
         if not (loc / "Viedma" / "Viedma.SCN").is_file():
             self.skipTest("TC 2000 Viedma corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             target = Path(td) / "out"
             report = track_to_gtr2.build(loc, loc / "Viedma", target, limit=2)
             self.assertEqual(report["scn_source"], "Viedma.SCN")
@@ -67,7 +67,7 @@ class AmsTrackPackageTest(unittest.TestCase):
         if not (loc / "Concordia" / "Concordia.SCN").is_file():
             self.skipTest("Top Race Concordia corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             a, b = Path(td) / "a", Path(td) / "b"
             r1 = track_to_gtr2.build(loc, loc / "Concordia", a, limit=4, jobs=1)
             r2 = track_to_gtr2.build(loc, loc / "Concordia", b, limit=4, jobs=3)
@@ -89,7 +89,7 @@ class AmsTrackPackageTest(unittest.TestCase):
         if not (first / "Interlagos76.AIW").is_file() or not (second / "InterlagosOuter.AIW").is_file():
             self.skipTest("Automobilista InterlagosHistoric corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             content = Path(td) / "content"
             a, b = Path(td) / "a", Path(td) / "b"
             r1 = track_to_gtr2.build(loc, first, a, limit=2, content_dir=content)
@@ -146,7 +146,7 @@ class AmsTrackPackageTest(unittest.TestCase):
         entries = mas_tool.read_archive(malaysia)[1]
         sample = next(e for e in entries if e.name.upper() == "PLANE53.MTS" and e.data)
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             src = Path(td) / "small.mas"
             mas_tool.write_archive(src, [sample], mas_type=0)
             for jobs in (1, 2):

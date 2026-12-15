@@ -236,7 +236,7 @@ are not predictive — check converted output.
 
 ## Race07 unresolved-ref artifact audit (2026-11-30, corrected 2026-12-01)
 
-Read-only scan of the stale `~/tmp/opencode/race07_whole/` converted GMTs
+Read-only scan of the stale `${TMPDIR:-/tmp}/opencode/race07_whole/` converted GMTs
 against the 158 distinct unresolved basenames in `conversion-report.json`.
 Classification: a basename is a **split-boundary artifact** when no bounded
 whole-filename occurrence exists in any converted GMT but unbounded mid-token
@@ -1056,7 +1056,7 @@ Sample only; not a whole-game refresh. 66-track sampled totals (from track repor
 
 ### Full Race07 track-only refresh measurement (2026-12-01, current code)
 
-Full `race07_whole_game.py --kind track --jobs 4 --generate-hat` into TMPDIR (`$HOME/tmp/opencode/race07_whole_refresh_20261201`), compared to stale keep report track entries (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/race07_whole/conversion-report.json`, 67 track items).
+Full `race07_whole_game.py --kind track --jobs 4 --generate-hat` into TMPDIR (`${TMPDIR:-/tmp}/opencode/race07_whole_refresh_20261201`), compared to stale keep report track entries (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/race07_whole/conversion-report.json`, 67 track items).
 
 | Metric | Stale track-only | Fresh track-only | Delta |
 |---|---:|---:|---:|
@@ -1072,7 +1072,7 @@ Gone distinct refs: 32 (0 new), all classified as `split_artifact` in stale `rac
 
 ### Full Race07 car-only refresh measurement (2026-12-01, current code)
 
-Full `race07_whole_game.py --kind car --jobs 4` into TMPDIR (`$HOME/tmp/opencode/race07_whole_refresh_cars_20261201`), compared to stale keep report car entries (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/race07_whole/conversion-report.json`, 33 car items).
+Full `race07_whole_game.py --kind car --jobs 4` into TMPDIR (`${TMPDIR:-/tmp}/opencode/race07_whole_refresh_cars_20261201`), compared to stale keep report car entries (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/race07_whole/conversion-report.json`, 33 car items).
 
 | Metric | Stale car-only | Fresh car-only | Delta |
 |---|---:|---:|---:|
@@ -1086,7 +1086,7 @@ No unresolved/split-artifact regressions. Not in-game validated; TMPDIR output d
 
 ### Full GTL whole-game refresh measurement (2026-12-01, current code)
 
-Full `gtl_whole_game.py .../GTLSteam/GameData $HOME/tmp/opencode/gtl_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/gtl_whole/gtl-conversion-report.json`, 11 items).
+Full `gtl_whole_game.py .../GTLSteam/GameData ${TMPDIR:-/tmp}/opencode/gtl_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/gtl_whole/gtl-conversion-report.json`, 11 items).
 
 | Metric | Stale | Fresh | Delta |
 |---|---:|---:|---:|
@@ -1100,7 +1100,7 @@ No regressions. Not in-game validated; TMPDIR output disposable.
 
 ### Full RF1 whole-game refresh measurement (2026-12-01, current code)
 
-Full `rf1_whole_game.py .../RF1Vanilla/GameData $HOME/tmp/opencode/rf1_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/rf1_whole/rf1-conversion-report.json`, 16 items).
+Full `rf1_whole_game.py .../RF1Vanilla/GameData ${TMPDIR:-/tmp}/opencode/rf1_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/rf1_whole/rf1-conversion-report.json`, 16 items).
 
 | Metric | Stale | Fresh | Delta |
 |---|---:|---:|---:|
@@ -1114,7 +1114,7 @@ No regressions. Not in-game validated; TMPDIR output disposable.
 
 ### Full GSC whole-game refresh measurement (2026-12-01, current code)
 
-Full `rf1_whole_game.py .../GameStockCar/GameData $HOME/tmp/opencode/gsc_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/gsc_whole/rf1-conversion-report.json`, 10 items).
+Full `rf1_whole_game.py .../GameStockCar/GameData ${TMPDIR:-/tmp}/opencode/gsc_whole_refresh_20261201` (locations-only driver), compared to stale keep report (`../gtr2-project-archive/conversion-reports/whole-game/20261201-early/gsc_whole/rf1-conversion-report.json`, 10 items).
 
 | Metric | Stale | Fresh | Delta |
 |---|---:|---:|---:|
@@ -1128,7 +1128,7 @@ No regressions. Not in-game validated; TMPDIR output disposable.
 
 ### Full Race07Vanilla track-only refresh measurement (2026-12-01, current code)
 
-Full `race07_whole_game.py .../Race07Vanilla/GameData $HOME/tmp/opencode/race07vanilla_whole_refresh_20261201 --kind track --jobs 4 --generate-hat` (TMPDIR). No stale keep report in repo.
+Full `race07_whole_game.py .../Race07Vanilla/GameData ${TMPDIR:-/tmp}/opencode/race07vanilla_whole_refresh_20261201 --kind track --jobs 4 --generate-hat` (TMPDIR). No stale keep report in repo.
 
 | Metric | Fresh |
 |---|---:|
@@ -1141,7 +1141,7 @@ Full `race07_whole_game.py .../Race07Vanilla/GameData $HOME/tmp/opencode/race07v
 
 ### Full Race07Vanilla car-only refresh measurement (2026-12-01, current code)
 
-Full `race07_whole_game.py .../Race07Vanilla/GameData $HOME/tmp/opencode/race07vanilla_whole_refresh_cars_20261201 --kind car --jobs 4` (TMPDIR).
+Full `race07_whole_game.py .../Race07Vanilla/GameData ${TMPDIR:-/tmp}/opencode/race07vanilla_whole_refresh_cars_20261201 --kind car --jobs 4` (TMPDIR).
 
 | Metric | Fresh |
 |---|---:|
@@ -4125,7 +4125,7 @@ order so a fresh session can pick one. Duplicated in `docs/status-handoff.md`.
 ## 2026-12-01 small format-audit evidence
 
 - **GMT f0 preservation sample (Race07):** compared 20 sampled GMTs from stale
-  `~/tmp/opencode/race07_whole/Locations` against matching Race07 source GMTs
+  `${TMPDIR:-/tmp}/opencode/race07_whole/Locations` against matching Race07 source GMTs
   (same mesh count). Result: **0 f0 mismatches** across all meshes in the
   sample. Evidence supports f0 preservation in the conversion pipeline; sample
   only, not an exhaustive proof.

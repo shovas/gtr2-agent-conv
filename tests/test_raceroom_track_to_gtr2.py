@@ -27,7 +27,7 @@ class RaceRoomTrackPackageTest(unittest.TestCase):
         if not (layout / "HockenheimGP.trk").is_file():
             self.skipTest("RaceRoom Hockenheim corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             target = Path(td) / "out"
             report = raceroom_track_to_gtr2.build(RR, layout, target, limit=5)
             self.assertEqual(report["gmt_failed"], 0)
@@ -54,7 +54,7 @@ class RaceRoomTrackPackageTest(unittest.TestCase):
         if not (layout / "HockenheimGP.trk").is_file():
             self.skipTest("RaceRoom Hockenheim corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             serial = Path(td) / "serial"
             parallel = Path(td) / "parallel"
             r1 = raceroom_track_to_gtr2.build(RR, layout, serial, limit=4, jobs=1)

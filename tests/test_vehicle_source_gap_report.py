@@ -17,7 +17,7 @@ import vehicle_source_gap_report as report  # noqa: E402
 class VehicleSourceGapReportTest(unittest.TestCase):
     def test_scans_model_refs_and_gaps(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "Vehicles"
             model = root / "CarClass" / "ModelA"
             (model / "Teams").mkdir(parents=True)

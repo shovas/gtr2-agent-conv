@@ -66,8 +66,8 @@ sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
 - Reference corpora live as siblings of `project/` or under `../isimotor/`;
   `corpus_paths.CORPUS_ROOT` resolves both. Never symlink or copy game data to
   bridge layouts. Scratch runtime sandboxes: check disk space, copy the whole
-  source folder into TMPDIR/named scratch (never assemble via symlinks), keep
-  read-only sources untouched.
+  source folder into `${TMPDIR:-/tmp}/named scratch` (never assemble via
+  symlinks), keep read-only sources untouched.
 - Quick per-folder index: `docs/corpus-reference.md`.
 - Per-folder facts, counts, licensing and reuse caveats: `knowledge/SOURCES.md`.
 - Read `../rfactortools/` before implementing conversions (reference API);
@@ -75,24 +75,29 @@ sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
   `../GTLSteam/`, `../Race07Complete/` are primary sources.
 - `../legacy/` and `../old-tmp-files/` are prior-attempt scratch (dead paths,
   missing imports): reference only; do not copy outputs back into git.
-- TMPDIR (`$HOME/tmp`, prefer `$HOME/tmp/opencode`) is disposable scratch with a
+- **Scratch root = standard `TMPDIR`**: use `${TMPDIR:-/tmp}` (the `TMPDIR`
+  environment variable when set and non-empty, otherwise `/tmp`; in Python
+  `os.environ.get("TMPDIR") or "/tmp"`). Prefer `${TMPDIR:-/tmp}/opencode` for
+  scratch; never hard-code `$HOME/tmp`. This root is disposable scratch with a
   **soft limit of 32 GB** and a **hard limit of 64 GB**. When you reach the
-  soft limit, begin reviewing `$HOME/tmp` for what can be safely deleted and
-  what should be moved to a more permanent directory (very small files to the
-  repo, other assets to the project's `../` directory). When you reach the hard
-  limit, **stop everything and review `$HOME/tmp` immediately** for what can be
-  safely deleted and what should be moved to a more permanent directory (same
-  clean-out policy as the soft limit); never exceed the 64 GB hard limit.
-  **Thoroughly document every soft/hard-limit cleanup** (trigger, date/time,
-  before/after `$HOME/tmp` and `/home` usage, reviewed/verified keeps, what was
-  deleted or moved and where, commands, and outcome) so we can always remember
-  what happened when, recording it in `docs/tmpdir-policy.md` and, for full
-  cleanup passes, a dated `docs/tmp-cleanup-*.md` retrospective. Preserve the
-  restored runtime assets in `$HOME/tmp/opencode/` and the project evidence/tool
-  archive `../gtr2-project-archive/` unless the user directs otherwise. After
-  24h grace stage unneeded files into `$TMPDIR/*.deleteme` for the user to
-  review; keep long-term artifacts in named `../` folders. See
-  `docs/tmpdir-policy.md` and `docs/tmp-cleanup-20261214.md`.
+  soft limit, begin reviewing `${TMPDIR:-/tmp}` for what can be safely deleted
+  and what should be moved to a more permanent directory (very small files to
+  the repo, other assets to the project's `../` directory). When you reach the
+  hard limit, **stop everything and review `${TMPDIR:-/tmp}` immediately** for
+  what can be safely deleted and what should be moved to a more permanent
+  directory (same clean-out policy as the soft limit); never exceed the 64 GB
+  hard limit. **Thoroughly document every soft/hard-limit cleanup** (trigger,
+  date/time, before/after scratch-root and `/home` usage, reviewed/verified
+  keeps, what was deleted or moved and where, commands, and outcome) so we can
+  always remember what happened when, recording it in `docs/tmpdir-policy.md`
+  and, for full cleanup passes, a dated `docs/tmp-cleanup-*.md` retrospective.
+  Preserve the restored runtime assets (`${TMPDIR:-/tmp}/opencode/` target;
+  currently still at legacy `$HOME/tmp/opencode/` pending the move back to
+  `/tmp`) and the project evidence/tool archive `../gtr2-project-archive/`
+  unless the user directs otherwise. After 24h grace stage unneeded files into
+  `${TMPDIR:-/tmp}/*.deleteme` for the user to review; keep long-term artifacts
+  in named `../` folders. See `docs/tmpdir-policy.md` and
+  `docs/tmp-cleanup-20261214.md`.
 
 ## Documentation
 Maintain accurate, concise, user-oriented Markdown; document verified reality

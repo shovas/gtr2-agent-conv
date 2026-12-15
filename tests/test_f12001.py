@@ -53,7 +53,7 @@ class F12001Test(unittest.TestCase):
         if archive is None:
             self.skipTest("F12001 font archive not present")
         import tempfile
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             result = subprocess.run(
                 [sys.executable, str(ROOT / "mas_tool.py"), "extract",
                  str(archive), "-o", td, "--as-bmp"],

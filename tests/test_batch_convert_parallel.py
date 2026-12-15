@@ -19,7 +19,7 @@ class RacegmtScannerTest(unittest.TestCase):
         """Only files whose first 8 bytes are RaceGMT\\0 are selected."""
         import race_gmt
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td)
             (root / "real.gmt").write_bytes(race_gmt.MAGIC + b"x" * 64)
             (root / "other.gmt").write_bytes(b"XXXX" + b"y" * 64)
@@ -52,7 +52,7 @@ class EncryptedOldgmtTest(unittest.TestCase):
         if not template:
             self.skipTest("GTR2 template corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "src"
             root.mkdir()
             e = mas_tool.Entry(name="ENC.GMT", offset=0,
@@ -86,7 +86,7 @@ class RacegmtCaseTest(unittest.TestCase):
         if not template:
             self.skipTest("GTR2 template corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             src = Path(td) / "src"
             src.mkdir()
             (src / "UPPER.GMT").write_bytes(source.read_bytes())
@@ -116,7 +116,7 @@ class DestinationCollisionTest(unittest.TestCase):
         if not gmt_layout.is_old(gmt_bytes):
             self.skipTest("sample member is not old-layout")
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "src"
             # a/ARCH.MAS SAME.GMT, b/ARCH.MAS SAME_2.GMT (natural "_2" stem),
             # c/ARCH.MAS SAME.GMT: the second SAME must not overwrite the
@@ -209,7 +209,7 @@ class FamilyFilterTest(unittest.TestCase):
         if not template:
             self.skipTest("GTR2 template corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             roots = {"gsc": (CORPUS_ROOT / "GameStockCar",)}
             report = batch_convert.batch_convert(
                 template, Path(td), limit=2, roots=roots, jobs=1)
@@ -241,7 +241,7 @@ class BatchParallelTest(unittest.TestCase):
         missing = Path("/nonexistent")
         roots = {"vrl": vrl_root, "gtr1": missing, "gsc": missing,
                  "racegmt": missing, "mts": missing}
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             outputs = []
             reports = []
             for jobs, folder in ((1, "serial"), (2, "parallel")):
@@ -255,7 +255,7 @@ class BatchParallelTest(unittest.TestCase):
 
     def test_cli_missing_template_returns_clear_error(self):
         import subprocess
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             result = subprocess.run(
                 [sys.executable, str(ROOT / "batch_convert.py"),
                  "--template", "/no/such/template.gmt", "--out", td],

@@ -14,7 +14,7 @@ import conversion_status as status  # noqa: E402
 
 class WholeGameSummaryTest(unittest.TestCase):
     def _check(self, filename, entry):
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             (Path(td) / filename).write_text(
                 json.dumps({"track:A": entry}))
             result = status.whole_game_summary(td)
@@ -23,7 +23,7 @@ class WholeGameSummaryTest(unittest.TestCase):
             return result
 
     def test_race07_manifest(self):
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             (Path(td) / "manifest.json").write_text(json.dumps({
                 "track:A": {"ok": True, "version": "abcdef0123456789",
                             "coverage": {"meshes": 3, "unresolved": 1,
@@ -127,7 +127,7 @@ class WholeGameSummaryTest(unittest.TestCase):
         self.assertIn("SCE/Copa", blockers)
 
     def test_missing_manifest_reports_error(self):
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             self.assertIn("no whole-game manifest",
                           status.whole_game_summary(td)["error"])
 

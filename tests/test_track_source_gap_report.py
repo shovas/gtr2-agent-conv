@@ -18,7 +18,7 @@ import mas_tool  # noqa: E402
 class TrackSourceGapReportTest(unittest.TestCase):
     def test_classifies_direct_fallback_incomplete_and_archive_only(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "Tracks"
             # Direct complete layout
             direct = root / "LocA" / "LayoutA"
@@ -56,7 +56,7 @@ class TrackSourceGapReportTest(unittest.TestCase):
 
     def test_archive_only_config_probe_and_no_configs(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "Tracks"
             loc = root / "SceneOnly"
             loc.mkdir(parents=True)

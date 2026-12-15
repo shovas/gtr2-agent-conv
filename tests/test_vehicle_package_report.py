@@ -45,7 +45,7 @@ class VehiclePackageReportTest(unittest.TestCase):
 
     def test_clean_package_and_source_compare(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             base = Path(td)
             pkg = self._make_package(base)
             src = base / "source"
@@ -73,7 +73,7 @@ class VehiclePackageReportTest(unittest.TestCase):
 
     def test_source_compare_includes_upgrade_modified_mass(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             src = Path(td) / "source"
             (src / "Teams").mkdir(parents=True)
             (src / "Car.hdv").write_bytes(
@@ -105,7 +105,7 @@ class VehiclePackageReportTest(unittest.TestCase):
         if template is None:
             self.skipTest("GTR2 GMT template corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             base = Path(td)
             pkg = self._make_package(base)
             # Add a local TALENT.gtr and reference one of its meshes from the
@@ -125,7 +125,7 @@ class VehiclePackageReportTest(unittest.TestCase):
 
     def test_missing_mesh_and_stale_cas_ref_are_flagged(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             base = Path(td)
             pkg = self._make_package(base, missing_mesh=True)
             res = report.audit_vehicle_package(pkg, sample_gmt=1)

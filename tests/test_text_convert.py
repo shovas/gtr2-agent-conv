@@ -29,7 +29,7 @@ class TextConvertTest(unittest.TestCase):
         import os
         import tempfile
 
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             src = Path(td) / "src" / "Chayka"
             src.mkdir(parents=True)
             (src / "Chayka.ani").write_bytes(
@@ -46,7 +46,7 @@ class TextConvertTest(unittest.TestCase):
     def test_volvo_style_trk_gets_shared_masfiles(self):
         import tempfile
 
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             src = Path(td) / "src" / "Chayka"
             src.mkdir(parents=True)
             (src / "Chayka.trk").write_bytes(
@@ -154,8 +154,8 @@ class TextConvertTest(unittest.TestCase):
     def test_remap_gsc_cubemap_shaders_gated(self):
         import mas_tool
 
-        archive = (ROOT.parent.parent / "tmp/opencode/gsc_whole/Locations/Brasilia/"
-                   "BrasiliaMesh.gtr")
+        archive = (Path(os.environ.get("TMPDIR") or "/tmp") /
+                   "opencode/gsc_whole/Locations/Brasilia/BrasiliaMesh.gtr")
         if not archive.is_file():
             self.skipTest("converted GameStockCar sample not present")
         _mtype, entries = mas_tool.read_archive(archive)
@@ -230,7 +230,7 @@ class TextConvertTest(unittest.TestCase):
         src = CORPUS_ROOT / "RF1Vanilla/GameData/Locations/Joesville"
         if not src.is_dir():
             self.skipTest("RF1Vanilla sample track not present")
-        report = tc.convert_tree(src, Path(os.environ.get("TMPDIR","/tmp"))/"unused", check=True)
+        report = tc.convert_tree(src, Path(os.environ.get("TMPDIR") or "/tmp")/"unused", check=True)
         self.assertGreater(report["archives"], 0)
         self.assertGreater(report["scn"], 0)
         self.assertGreater(report["copy"], 0)
@@ -277,7 +277,7 @@ class TextConvertTest(unittest.TestCase):
         import io
         import tempfile
 
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             src = Path(td) / "source.hdv"
             tpl = Path(td) / "template.hdc"
             out = Path(td) / "out.hdc"
@@ -320,7 +320,7 @@ class TextConvertTest(unittest.TestCase):
         self.assertTrue(templates)
         gtr_shared = {p.name.lower() for p in (CORPUS_ROOT / "GTR2Steam/GameData").rglob("*")
                       if p.is_file() and p.suffix.lower() == ".gtr"}
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             out = Path(td) / "converted"
             report = tc.convert_tree(src, out, templates=templates,
                                      shared_archives=shared)

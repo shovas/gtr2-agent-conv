@@ -21,7 +21,7 @@ def make_entries():
 
 class MasToolTest(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp"))
+        self.tmp = tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp")
         self.dir = Path(self.tmp.name)
 
     def tearDown(self):

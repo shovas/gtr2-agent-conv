@@ -35,7 +35,7 @@ CAR = (
 class VehicleMetadataReportTest(unittest.TestCase):
     def test_car_metadata_counts_missing_and_duplicates(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "Car"
             root.mkdir()
             (root / "a.car").write_text(CAR, encoding="latin-1")
@@ -53,7 +53,7 @@ class VehicleMetadataReportTest(unittest.TestCase):
 
     def test_talent_audit_and_install(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             base = Path(td)
             talent = base / "GameData" / "Talent"
             sub = talent / "GT"

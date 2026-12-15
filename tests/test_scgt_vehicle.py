@@ -47,7 +47,7 @@ class ScgtVehicleTest(unittest.TestCase):
 
     def test_vehicle_mas_roundtrip_fixture(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             arc = Path(td) / "VEHICLE.MAS"
             mas_tool.write_archive(arc, [
                 mas_tool.Entry(name="DEFAULT.VHS", offset=0,

@@ -4,38 +4,39 @@ How to set up a runnable GTR2 sandbox for Wine/Proton/DXVK testing without modif
 
 ## Source and rule
 - Reference source: `../isimotor/GTR2Steam/` (read-only). **Never assemble game folders from reference via symlinks.** Check disk space, then copy the whole source folder into scratch.
-- Scratch location: `$HOME/tmp/opencode/` (preferred).
+- Scratch location: `${TMPDIR:-/tmp}/opencode/` (preferred; standard `TMPDIR`, falling back to `/tmp` when unset/empty).
+- **Migration status:** the preserved runtime below is still physically at legacy `$HOME/tmp/opencode/` pending relocation to `${TMPDIR:-/tmp}/opencode/`; commands/paths here use the standard `${TMPDIR:-/tmp}` form.
 
 ## Build sandbox
 ```bash
 SRC=$HOME/rfactortools2gtr2/isimotor/GTR2Steam
-DST=$HOME/tmp/opencode/gtr2_full_sandbox
+DST=${TMPDIR:-/tmp}/opencode/gtr2_full_sandbox
 mkdir -p "$DST"
 rsync -a --delete "$SRC/" "$DST/"
 chmod -R u+w "$DST"
 cp -a "$DST/GTR2.exe" "$DST/GTR2.exe.bak"
-cp -a "$HOME/tmp/opencode/gtr2_runtime_overlay/." "$DST/"
+cp -a "${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay/." "$DST/"
 ```
 
 ## Runtime deps (known working on this host)
-**Preserved environment (restored 2026-12-14, ~3.6 GB in `$HOME/tmp/opencode/`)**: `umu-gtr2/` (UMU-Proton-11.0-2e + pinned steamrt4 + `prefix`), `gtr2_gpu_probe/` (`pfx` with ALSA fix + tools), `nvidia-580.196.07-extract/32`, `nvidia_icd.i686.json`, and `gtr2_runtime_overlay/` (required DLLs + `Config.ini`/`UserData`). Keep `umu-gtr2/` at this path: `prefix` contains absolute symlinks to `$HOME/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64/...`. The full `gtr2_full_sandbox` game copy is not persisted; rebuild it above from read-only `GTR2Steam/` plus the overlay. `GE-Proton11-15` and historical failed/experimental prefixes were not restored. Manifest: `../gtr2-project-archive/RESTORED_RUNTIME.md`.
+**Preserved environment (restored 2026-12-14, ~3.6 GB; target `${TMPDIR:-/tmp}/opencode/`, currently legacy `$HOME/tmp/opencode/`)**: `umu-gtr2/` (UMU-Proton-11.0-2e + pinned steamrt4 + `prefix`), `gtr2_gpu_probe/` (`pfx` with ALSA fix + tools), `nvidia-580.196.07-extract/32`, `nvidia_icd.i686.json`, and `gtr2_runtime_overlay/` (required DLLs + `Config.ini`/`UserData`). Keep `umu-gtr2/` at this path: `prefix` contains absolute symlinks to `${TMPDIR:-/tmp}/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64/...`. The full `gtr2_full_sandbox` game copy is not persisted; rebuild it above from read-only `GTR2Steam/` plus the overlay. `GE-Proton11-15` and historical failed/experimental prefixes were not restored. Manifest: `../gtr2-project-archive/RESTORED_RUNTIME.md`.
 
-- UMU/Proton: `~/.local/bin/umu-run` (1.4.0), `PROTONPATH=$HOME/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64`, `UMU_RUNTIME_UPDATE=0`.
-- Prefix: `WINEPREFIX=$HOME/tmp/opencode/gtr2_gpu_probe/pfx` (reuse existing; do not recreate blindly; carries the `ALSAOutputDevices="null"` DRIVE/cockpit fix). The `start_gtr2.sh` wrapper uses `WINEPREFIX=$HOME/tmp/opencode/umu-gtr2/prefix` (carries `AeDebug Debugger=/bin/true` + `WineDbg AutoDebugger=0`; both prefixes are preserved).
+- UMU/Proton: `~/.local/bin/umu-run` (1.4.0), `PROTONPATH=${TMPDIR:-/tmp}/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64`, `UMU_RUNTIME_UPDATE=0`.
+- Prefix: `WINEPREFIX=${TMPDIR:-/tmp}/opencode/gtr2_gpu_probe/pfx` (reuse existing; do not recreate blindly; carries the `ALSAOutputDevices="null"` DRIVE/cockpit fix). The `start_gtr2.sh` wrapper uses `WINEPREFIX=${TMPDIR:-/tmp}/opencode/umu-gtr2/prefix` (carries `AeDebug Debugger=/bin/true` + `WineDbg AutoDebugger=0`; both prefixes are preserved).
 - Display: Xvfb `:79` (`xdpyinfo -display :79` to confirm).
 - DXVK: copy `d3d9.dll` (DXVK x86) into sandbox; `DXVK_LOG_PATH` to a scratch dir; `DXVK_LOG_LEVEL=info`.
-- Vulkan ICD: `VK_ICD_FILENAMES=$HOME/tmp/opencode/nvidia_icd.i686.json:/usr/share/vulkan/icd.d/nvidia_icd.x86_64.json`.
-- 32-bit NVIDIA libs: `LD_LIBRARY_PATH=$HOME/tmp/opencode/nvidia-580.196.07-extract/32`.
+- Vulkan ICD: `VK_ICD_FILENAMES=${TMPDIR:-/tmp}/opencode/nvidia_icd.i686.json:/usr/share/vulkan/icd.d/nvidia_icd.x86_64.json`.
+- 32-bit NVIDIA libs: `LD_LIBRARY_PATH=${TMPDIR:-/tmp}/opencode/nvidia-580.196.07-extract/32`.
 - `PRESSURE_VESSEL_FILESYSTEMS_RO=/sb4tbusb`.
 - `PROTON_USE_XALIA=0` (avoids Xalia "No displays available" failure).
 
 ## Required runtime DLLs (missing from stock GTR2Steam copy)
-Copy from the preserved overlay (`$HOME/tmp/opencode/gtr2_runtime_overlay/`) into the new sandbox (`cp -a "$HOME/tmp/opencode/gtr2_runtime_overlay/." "$DST/"`, or copy individual files):
+Copy from the preserved overlay (`${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay/`) into the new sandbox (`cp -a "${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay/." "$DST/"`, or copy individual files):
 `d3dx9_24..30,32..43.dll`, `d3dcompiler_43.dll`, `d3dxof.dll`, `mfc42.dll`, `mfc100.dll`, `msvcr80.dll`, `msvcr90.dll`, `msvcp80.dll`, `msvcp90.dll`, `DSETUP.dll` (DirectX June 2010) and DXVK `d3d9.dll`.
 Without these, Proton may exit silently with no trace/minidump.
 
 ## Config/UserData
-- Stock GTR2Steam config may not boot cleanly with this harness; the overlay copies the known-working `Config.ini` and `UserData/Shovas/{Shovas.PLR,Shovas.gal}` plus `UserData/DedicatedServer.ini` from `$HOME/tmp/opencode/gtr2_runtime_overlay/`.
+- Stock GTR2Steam config may not boot cleanly with this harness; the overlay copies the known-working `Config.ini` and `UserData/Shovas/{Shovas.PLR,Shovas.gal}` plus `UserData/DedicatedServer.ini` from `${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay/`.
 - Check PLR consistency before unattended runs: `Track File` and `AI Database File` must match the same track (mismatch found: Magny-Cours track + Hockenheim AIW).
 
 ## Minimal verified sandbox exe patches (rebuild from `GTR2.exe.bak`)
@@ -43,31 +44,31 @@ Applied in scratch sandbox only (reversible): `0x44ae0a` mbr14 reset, `0x53a21e`
 
 ## Run (menu)
 ```bash
-cat > /tmp/run_gtr2_menu.sh << 'BASH'
+cat > ${TMPDIR:-/tmp}/run_gtr2_menu.sh << 'BASH'
 #!/bin/bash
 set -euo pipefail
 export DISPLAY=:79
-export PROTONPATH=$HOME/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64
+export PROTONPATH=${TMPDIR:-/tmp}/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64
 export UMU_RUNTIME_UPDATE=0
-export WINEPREFIX=$HOME/tmp/opencode/gtr2_gpu_probe/pfx
-export DXVK_LOG_PATH=$HOME/tmp/opencode/gtr2_debug2_dxvk
+export WINEPREFIX=${TMPDIR:-/tmp}/opencode/gtr2_gpu_probe/pfx
+export DXVK_LOG_PATH=${TMPDIR:-/tmp}/opencode/gtr2_debug2_dxvk
 export DXVK_LOG_LEVEL=info
 export DXVK_FRAME_RATE=60
-export VK_ICD_FILENAMES=$HOME/tmp/opencode/nvidia_icd.i686.json:/usr/share/vulkan/icd.d/nvidia_icd.x86_64.json
-export LD_LIBRARY_PATH=$HOME/tmp/opencode/nvidia-580.196.07-extract/32
+export VK_ICD_FILENAMES=${TMPDIR:-/tmp}/opencode/nvidia_icd.i686.json:/usr/share/vulkan/icd.d/nvidia_icd.x86_64.json
+export LD_LIBRARY_PATH=${TMPDIR:-/tmp}/opencode/nvidia-580.196.07-extract/32
 export PRESSURE_VESSEL_FILESYSTEMS_RO=/sb4tbusb
 export WINEDEBUG=warn+alsa
 export WINEDLLOVERRIDES='d3d9=n;d3dx9_31=n;d3dx9_41=n;d3dx9_42=n;d3dx9_43=n;mfc42=n,b;mscoree=b;mshtml=d'
-export PROTON_LOG=0 PROTON_LOG_DIR=$HOME/tmp/opencode PROTON_USE_XALIA=0
+export PROTON_LOG=0 PROTON_LOG_DIR=${TMPDIR:-/tmp}/opencode PROTON_USE_XALIA=0
 rm -rf "$DXVK_LOG_PATH"; mkdir -p "$DXVK_LOG_PATH"
-cd $HOME/tmp/opencode/gtr2_full_sandbox
+cd ${TMPDIR:-/tmp}/opencode/gtr2_full_sandbox
 # Resource guards (see docs/resource-limits.md): the null+0x36E crash storm once
 # spawned a winedbg+conhost pair per fault (~1,500 tasks from one launch). Cap the
 # process count and run at polite CPU/IO priority.
 ulimit -u 400   # lower only: values above the hard limit silently fail
 exec timeout 7200 nice -n 5 ionice -c 2 -n 6 $HOME/.local/bin/umu-run ./GTR2.exe +trace=1000
 BASH
-chmod +x /tmp/run_gtr2_menu.sh
+chmod +x ${TMPDIR:-/tmp}/run_gtr2_menu.sh
 ```
 
 **Auto-debugger note (2026-12-12):** removing `AeDebug Auto` alone was not sufficient;
@@ -93,7 +94,7 @@ Proven mechanism on Xvfb `:79`:
 
 Preserved small navigation/input helpers (in `../gtr2-project-archive/tools-and-scripts/`): `scripts/gtr2_nav*.py`, `gtr2_xtest.py`, `xtest_send.py`, `xclick*.c`/`send_key*.c` sources; `tools/win_click.py` (Windows-side SendInput click helper with `tools/python-win32/` embeddable runtime) and `tools/xdotool` (XTest shim); plus `scripts/send_enter.vbs`, `scripts/cabextract` and `scripts/run_with_keyd.bat`. Runtime debug helpers are in `runtime-debug-tools/`.
 
-Helper: `/tmp/gtr2_menu_nav.py` (scratch) supports `focus|key|shot|text`.
+Helper: `${TMPDIR:-/tmp}/gtr2_menu_nav.py` (scratch) supports `focus|key|shot|text`.
 
 Evidence: sending `Down` after focus changed the screenshot hash (proved key delivery).
 
@@ -175,7 +176,7 @@ Same-session Windows SendInput works via `steamrt4/run -- proton wine ...` with 
 - No visible error dialog was observed on failure; use `WINEDEBUG=+loaddll,+err` to diagnose import/startup failures.
 
 ### Config file behavior (important)
-- GTR2Config reads/writes the **game-folder `Config.ini`** (same file GTR2.exe uses in this sandbox/setup). Verified by toggling a setting and clicking OK: `$HOME/tmp/opencode/gtr2_full_sandbox/Config.ini` changed.
+- GTR2Config reads/writes the **game-folder `Config.ini`** (same file GTR2.exe uses in this sandbox/setup). Verified by toggling a setting and clicking OK: `${TMPDIR:-/tmp}/opencode/gtr2_full_sandbox/Config.ini` changed.
 - **GTR2Config can rewrite/reset values based on what it detects.** In one controlled test (toggle VSync, click OK), it also rewrote unrelated fields: `VIDEORAM=256 -> -10`, `OBJDETAIL=0 -> 2`, `TEXDETAIL=0 -> 1`, uppercased some path values (`REPLAYDATA`, `TIMETRIAL`, `USERDATA\LOG`), and dropped `[AUTOLAUNCH]` while keeping `[VERSION]`. It did **not** persist the toggled VSYNC value as expected in that run. Treat GTR2Config-written `Config.ini` as potentially lossy/destructive in this Wine env; keep a backup and diff after saving.
 - GTR2.exe and GTR2Config.exe are therefore coupled through the same `Config.ini`, but GTR2Config's detected mode list/values may not match what DXVK/Proton actually needs. Manual `Config.ini` edits (backed up) were safer for this environment.
 
@@ -204,7 +205,7 @@ This confirms `VIDEOMODE`/`WINDOWEDMODE` are honored by GTR2.exe; incompatible v
 
 ## GTR2 session-load permutation results (2026-12-05, DXVK/Proton/Xvfb :79)
 
-**Reference match (part 1):** sandbox `$HOME/tmp/opencode/gtr2_full_sandbox` is NOT an exact copy of reference `$HOME/rfactortools2gtr2/isimotor/GTR2Steam`.
+**Reference match (part 1):** sandbox `${TMPDIR:-/tmp}/opencode/gtr2_full_sandbox` is NOT an exact copy of reference `$HOME/rfactortools2gtr2/isimotor/GTR2Steam`.
 - Matching: `GTR2.exe.bak` SHA256 matches reference GTR2.exe (`0d355d96...`); no differing common files reported in game-content dirs (GameData/Locations/Teams/Sounds/etc.).
 - Different: active `GTR2.exe` was patched (`before_nullguard`, different hash); `Config.ini` modified; many extra DLLs added (DXVK `d3d9.dll`, `d3dx9_24-43`, `d3dcompiler_43`, `d3dxof`, duplicate `DSETUP.dll`, `mfc100/mfc42/msvcr80/90/msvcp80/90`); `UserData/Shovas/Shovas.PLR+gal`, `sysinfo.txt`, `UserData/DedicatedServer.ini` differ; runtime logs/minidumps present.
 
@@ -309,7 +310,7 @@ the confirmation-popup tick after CONTINUE (above), and the sound-device fix bel
   fallback). Do not patch `GTR2.exe` for this; keep the exe original (SHA256 in
   `docs/status-handoff.md`).
 - Re-apply/verify at any time with:
-  `grep -a ALSAOutputDevices $HOME/tmp/opencode/gtr2_gpu_probe/pfx/pfx/user.reg`
+  `grep -a ALSAOutputDevices ${TMPDIR:-/tmp}/opencode/gtr2_gpu_probe/pfx/pfx/user.reg`
   and by counting dumps before/after a DRIVE click.
 
 ### Canonical launch notes (deltas from the script above)
@@ -393,7 +394,7 @@ about which gear to use. Ignore them for input automation.
 | Menu + GTR2Config operation | ✅ | Screenshots, `GTR2_d3d9.log`, Config.ini diffs |
 | Track + car load (monitor) | ✅ | Trace Restart chain to `PlayerFile::Restart`, monitor screenshots (Anderstorp GP 2003, Ferrari 360) |
 | Cockpit entry via DRIVE | ✅ | Cockpit screenshots, no new minidump, `vehicledata.spt` growing in-session |
-| Sustained driving (car movement) | ✅ full lap + pit-in bonus | `gtr2_drive_linux.py` (repo root): garage exit (mouse-steering preload), pit lane, merge, complete lap (~277 s, telemetry lap increment), pit-in to box (pit clipboard + crew service screenshots), Return to Garage to monitor. Evidence in `$HOME/tmp/opencode/gtr2_acceptance/` (`a5_drive_1.png`, `a12_pitlane.png`, `a18_main.png`, `a19_pitin.png`, `a20_garage_menu.png`, `a23_garage.png`; logs `drive_v3_1.log`, `drive_bonus2.log`) |
+| Sustained driving (car movement) | ✅ full lap + pit-in bonus | `gtr2_drive_linux.py` (repo root): garage exit (mouse-steering preload), pit lane, merge, complete lap (~277 s, telemetry lap increment), pit-in to box (pit clipboard + crew service screenshots), Return to Garage to monitor. Evidence in `${TMPDIR:-/tmp}/opencode/gtr2_acceptance/` (`a5_drive_1.png`, `a12_pitlane.png`, `a18_main.png`, `a19_pitin.png`, `a20_garage_menu.png`, `a23_garage.png`; logs `drive_v3_1.log`, `drive_bonus2.log`) |
 
 ### Driving the car in the sandbox (verified 2026-12-05)
 
@@ -402,7 +403,7 @@ monitor), PLR preset `Basic Controls="1"`, `Shift Mode="0"`, `Auto Clutch="0"`,
 `Mouse Steering="1"`, `Mouse Throttle="1"`, keyboard drive bindings
 (Accelerate UP / Brake DOWN / Steer arrows / Shift Up `G` / Shift Down `J` /
 First Gear `F` / Clutch `Q` / Ignition `W` / Starter `S`). Run:
-`python3 gtr2_drive_linux.py --seconds 1300 [--bonus] --log /tmp/drive_log.csv`
+`python3 gtr2_drive_linux.py --seconds 1300 [--bonus] --log ${TMPDIR:-/tmp}/drive_log.csv`
 (add `--stop-after-merge` for a garage-exit-only test). It reads
 `$rFactorShared$` telemetry via `/proc/<pid>/mem`, parses the AIW pit/main
 chains (structure after agentshare `trackmap.py`; box exit via nearest
@@ -542,5 +543,5 @@ reading — dumps are ~500 MB and `/home` is ~97% full. Kill by exact
 PID (`kill -9 $(pgrep -x GTR2.exe)`); never pattern-kill.
 Setup also logs `tire_manager 1172: Non-existent tire brand ""` x4
 for the converted car (uninvestigated). Evidence screenshots:
-`$TMPDIR/gtr2_acceptance/pilot{28b,32,33,34,35,36b,37,38,39,40,41,42,43,44,45,46b,47b,48,49,50b,51,52,53,54,54b,54c,55}_*.png`;
+`${TMPDIR:-/tmp}/gtr2_acceptance/pilot{28b,32,33,34,35,36b,37,38,39,40,41,42,43,44,45,46b,47b,48,49,50b,51,52,53,54,54b,54c,55}_*.png`;
 fault-by-fault RE detail in `docs/format-findings.md` §15 Addenda 10–13.

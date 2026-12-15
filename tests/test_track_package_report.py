@@ -34,7 +34,7 @@ class TrackPackageReportTest(unittest.TestCase):
 
     def test_nested_shape_match_and_mismatch(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             run = Path(td)
             pkg = run / "Track_A"
             pkg.mkdir()
@@ -54,7 +54,7 @@ class TrackPackageReportTest(unittest.TestCase):
 
     def test_flat_shape(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             run = Path(td)
             pkg = run / "L"
             pkg.mkdir()
@@ -68,7 +68,7 @@ class TrackPackageReportTest(unittest.TestCase):
 
     def test_audit_package_flags_missing_and_allows_shared_names(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             pkg = Path(td) / "Track_A"
             pkg.mkdir()
             _archive(pkg / "Track.GTR", 1)
@@ -97,7 +97,7 @@ class TrackPackageReportTest(unittest.TestCase):
 
     def test_audit_package_content_dir_resolves_shared_archives(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td)
             content = root / "content"
             pkg = root / "Track_B"

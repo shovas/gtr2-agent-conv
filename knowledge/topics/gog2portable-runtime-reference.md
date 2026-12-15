@@ -24,9 +24,9 @@ gog2portable runs Windows games on this same host (NVIDIA GTX 1060 6GB, driver 5
 
 - GPU: NVIDIA GeForce GTX 1060 6GB, driver 580.196.07, Vulkan 1.4.312. `vulkaninfo --summary` sees GTX 1060 and llvmpipe. Managed sandboxes may hide `/dev/nvidia*` and `/dev/dri` - check in allowed context.
 - Xvfb: `/bin/Xvfb`, `/bin/xvfb-run` present. X11 sockets are under `/tmp/.X11-unix`; `TMPDIR` does not relocate them.
-- Wine: no system wine installed; gog2portable used local Wine 11.17 build under `.wine-lab/runtime`. Our repo has `~/wine/bin/wine` (Wine 11.21) and other builds under `$HOME/tmp/opencode/gogwine`, `geproton*`.
+- Wine: no system wine installed; gog2portable used local Wine 11.17 build under `.wine-lab/runtime`. Our repo has `~/wine/bin/wine` (Wine 11.21) and other builds under `${TMPDIR:-/tmp}/opencode/gogwine`, `geproton*`.
 - UMU-Proton: UMU Launcher 1.4.0 (zipapp, Python 3.11) used successfully; UMU-Proton 11.0-2e with Steam Runtime 4 and DXVK 2.7.1 rendered Night Lights x64 and Tcheco x86 on GTX 1060. GE-Proton 11-15 also referenced in GTR2.1 notes.
-- Existing local GTR2 UMU artifacts: `$HOME/tmp/opencode/umu-gtr2/` contains `GE-Proton11-15-x86_64/`, `data/umu/steamrt4/` (Steam Runtime 4 platform 4.0.20261110.268882), `prefix/`, `prefix_gtr2config/`, dl/cache, and umu logs ending at "fsync: up and running". No `umu-run` binary in that dir; logs show umu-launcher 1.4.0 was used.
+- Existing local GTR2 UMU artifacts: `${TMPDIR:-/tmp}/opencode/umu-gtr2/` contains `GE-Proton11-15-x86_64/`, `data/umu/steamrt4/` (Steam Runtime 4 platform 4.0.20261110.268882), `prefix/`, `prefix_gtr2config/`, dl/cache, and umu logs ending at "fsync: up and running". No `umu-run` binary in that dir; logs show umu-launcher 1.4.0 was used.
 
 ## Critical patterns to reuse
 
@@ -69,7 +69,7 @@ gog2portable runs Windows games on this same host (NVIDIA GTX 1060 6GB, driver 5
 ### 6. UMU-Proton scratch setup (from wine-validation.md)
 
 - UMU Launcher 1.4.0 zipapp needs Python 3.11 on this host (`python3` is 3.9). Invoke `umu-run-py311`/`python3.11 .../umu-run`.
-- Set explicit `TMPDIR="$HOME/tmp"`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`, `UMU_FOLDERS_PATH`, `WINEPREFIX`, `GAMEID`, `PROTONPATH`, `UMU_RUNTIME_UPDATE=0` (if runtime already present/verified).
+- Set explicit `TMPDIR` (standard variable; `${TMPDIR:-/tmp}`, falling back to `/tmp`), `XDG_DATA_HOME`, `XDG_CACHE_HOME`, `UMU_FOLDERS_PATH`, `WINEPREFIX`, `GAMEID`, `PROTONPATH`, `UMU_RUNTIME_UPDATE=0` (if runtime already present/verified).
 - UMU 1.4.0 auto-Proton download had selector issue against multi-arch release assets; workaround: manually download x86_64 archive + matching SHA-512, verify, extract to `.../Steam/compatibilitytools.d/`, set absolute `PROTONPATH`.
 - For prefix executables use absolute Windows path (e.g. `C:\windows\system32\cmd.exe`); expect UMU host-path warning but Proton may say "Executable is inside wine prefix, launching normally" - check exit/output.
 - Headless UMU command smoke can hang without DISPLAY; use Xvfb. Command smoke != GUI startup.

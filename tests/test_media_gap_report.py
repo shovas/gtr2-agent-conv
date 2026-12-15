@@ -18,7 +18,7 @@ import media_gap_report as report  # noqa: E402
 class MediaGapReportTest(unittest.TestCase):
     def test_scan_loose_and_archive_extensions(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td)
             (root / "a.tga").write_bytes(b"TGA")
             (root / "b.wav").write_bytes(b"RIFF")

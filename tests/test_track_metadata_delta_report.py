@@ -23,7 +23,7 @@ TRK = "SearchPath=GameData\\Locations\\T\nMASFile=T.gtr\nMeshFile=a.gmt\n"
 class TrackMetadataDeltaReportTest(unittest.TestCase):
     def test_clean_and_unexplained_drops(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             base = Path(td)
             src = base / "src"
             dst = base / "dst"
@@ -53,7 +53,7 @@ class TrackMetadataDeltaReportTest(unittest.TestCase):
 
     def test_scn_schema_source_reports_transition(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             base = Path(td)
             src = base / "src"; dst = base / "dst"
             src.mkdir(); dst.mkdir()

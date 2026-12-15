@@ -59,7 +59,7 @@ these corpora. Refs are either missing or ambiguous (multiple distinct hashes).
 ## Full regenerated genuine-set extension (2026-12-01)
 
 `docs/race07-unresolved-ref-context.json` was regenerated from the current
-stale whole-game report (`~/tmp/opencode/race07_whole/conversion-report.json`)
+stale whole-game report (`${TMPDIR:-/tmp}/opencode/race07_whole/conversion-report.json`)
 and converted GTR GMT scans. Validation: report distinct 158 / instances 211 ==
 regen distinct 158 / instances 211; no missing/extra refs; 2 mixed refs
 (`2.dds`, `d.dds`) have both bounded and unbounded-only track instances.

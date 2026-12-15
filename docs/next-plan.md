@@ -37,12 +37,12 @@ items into an ordered, bounded work queue with concrete first steps.
   baseline at the time this file was superseded was `2b9f1b9` (with later
   vehicle/VFS/batch/audit/SCGT work in `docs/current-mission.md` §13).
 - **Durable evidence/tools:** `../gtr2-project-archive/` — 1,636 files on disk,
-  1,635 manifest entries / 103,620,330 bytes (~103.62 MB), SHA-256-verified;
+  1,635 manifest entries / 103,621,263 bytes (~103.62 MB), SHA-256-verified;
   includes 2026-12-15 `conversion-reports/vehicles/veh_packaging_20261215.json`.
   Old `../tmpdir-cleanup-keeps-*` folders gone. See
   `knowledge/topics/tmp-cleanup-archive.md`, `docs/archive-reorganization-20261215.md`,
   `docs/tmp-cleanup-20261214.md`.
-- **Scratch:** `~/tmp` = 3.6 GB (restored Wine runtime under `~/tmp/opencode/`
+- **Scratch:** `${TMPDIR:-/tmp}` = 3.6 GB (restored Wine runtime under `${TMPDIR:-/tmp}/opencode/`
   + three old `.bun-*` caches); `/home` ~392 GB free (79% used). Old converted
   output trees were deleted as planned; reports/manifests live in the archive,
   and outputs are regenerable from read-only `../isimotor/` with repo tools.
@@ -65,11 +65,12 @@ items into an ordered, bounded work queue with concrete first steps.
 3. Finish the selected test tier before any conversion/generation script; never
    run tests and bulk conversions concurrently. Bound workers (`--jobs ≤ 4`),
    nice/ionice long runs, and check `df -h`/`ulimit`.
-4. TMPDIR limits: keep `~/tmp` below 32 GB soft / never above 64 GB hard; keep
+4. TMPDIR limits: keep `${TMPDIR:-/tmp}` below 32 GB soft / never above 64 GB hard; keep
    long-term reports/evidence in `../gtr2-project-archive/` (update
    `MANIFEST.json`/README if adding files) and very small docs in the repo.
    Never copy game data/binaries/third-party code into git.
-5. Keep restored runtime `~/tmp/opencode/` and archive protected; all runtime
+5. Keep archived runtime protected (`$HOME/tmp/opencode/` currently, pending
+   relocation to `${TMPDIR:-/tmp}/opencode/`) and archive protected; all runtime
    experiments use the UMU-Proton+DXVK path in `docs/gtr2-runtime-setup.md`,
    never plain Wine.
 6. Commit coherent verified changes automatically; update
@@ -108,7 +109,7 @@ Wine, or newer Proton matching runtime. Do not retry rejected hypotheses
 3. Trace inertia `arr244` writer (task #10) and fix or document exact blocker.
 4. Pit-spot breakpoint `0x42a218` / warning classification (task #11/#5);
    global-material rejection (#13).
-Guard: runtime smoke already added `~/tmp/opencode/sanity_runtime_smoke.log`;
+Guard: runtime smoke already added `${TMPDIR:-/tmp}/opencode/sanity_runtime_smoke.log`;
 new evidence belongs in `../gtr2-project-archive/runtime-evidence/` (update
 manifest) or docs as appropriate.
 
@@ -143,7 +144,7 @@ to GTR2 `.eng`/`.grb`/`.hdc` templates.
      (`parse_grb`/`validate_grb`), `.hdc` keys and existing
      `vehicle_physics_checks.py` expectations. Reuse `simbin_text_tool` +
      `text_convert` helpers rather than new ad-hoc parsers where possible.
-   - Save probe notes/report under `~/tmp/opencode/gsc_physics_probe/` while
+   - Save probe notes/report under `${TMPDIR:-/tmp}/opencode/gsc_physics_probe/` while
      active; if long-term useful, copy concise report to
      `../gtr2-project-archive/conversion-reports/vehicles/` and update
      `MANIFEST.json`.
@@ -162,7 +163,7 @@ to GTR2 `.eng`/`.grb`/`.hdc` templates.
    shared converter paths changed, run normal tier (never full without prompt).
 4. **Bounded sample verification:** run `convert_car()` on representative
    GSC/AMS/SCE samples (can use `run_vehicle_samples.py` pattern with
-   `TemporaryDirectory` under `~/tmp/opencode`), compare report warnings and
+   `TemporaryDirectory` under `${TMPDIR:-/tmp}/opencode`), compare report warnings and
    `vehicle_physics_checks`; no mass full-corpus run until tests pass and disk
    check done.
 5. **Record:** update `docs/current-mission.md` §12.10/§12.0, matrix if
@@ -210,7 +211,7 @@ meshes / 0 unresolved refs. Corpus denominators: AMS 1,310 `.veh`, SCE 503
 **Steps (after Lanes 1/2 code changes or if user requests broad coverage):**
 - Ensure quick tier passes first; run full per-family `convert_car` batches with
   per-car `TemporaryDirectory` cleanup (or scratch output under
-  `~/tmp/opencode/veh_family_batch_full...`, monitor disk/limits; delete
+  `${TMPDIR:-/tmp}/opencode/veh_family_batch_full...`, monitor disk/limits; delete
   temporary outputs after extracting reports) and record:
   car dirs/stubs, archive members, meshes, textures, failed meshes, unresolved
   refs, warning taxonomy.
@@ -250,7 +251,7 @@ session):
   quick 254/normal 459 while §2.3 records quick 255/normal 462; reconcile
   wording/counts; `AGENTS.md` soft-size line is stale (warn-only; do not drop
   detail).
-- Any `$HOME/tmp/opencode/...` evidence paths in old sections refer to deleted
+- Any `${TMPDIR:-/tmp}/opencode/...` evidence paths in old sections refer to deleted
   scratch; use archive reports for old evidence and regenerate outputs fresh
   when needed (do not report old output paths as on-disk evidence).
 

@@ -3,11 +3,11 @@
 ## Purpose and decision
 
 The user asked to either move the sibling `../tmpdir-cleanup-keeps-*` folders
-back to `~/tmp` in their old layout, or — if files in `~/tmp` would just be
+back to `${TMPDIR:-/tmp}` in their old layout, or — if files in `${TMPDIR:-/tmp}` would just be
 ignored/disposable — thoroughly organize them under `../` in directories that
 describe what they actually contain. We chose the second option.
 
-**Why not `~/tmp`:** `~/tmp` is disposable scratch subject to the 32 GB soft /
+**Why not `${TMPDIR:-/tmp}`:** `${TMPDIR:-/tmp}` is disposable scratch subject to the 32 GB soft /
 64 GB hard limit and review/staging policy in `AGENTS.md` and
 `docs/tmpdir-policy.md`. The keep sets are curated evidence, reports, scripts,
 source and runtime-adjacent tools collected during the 2026-12-01 → 2026-12-14
@@ -24,7 +24,7 @@ sibling archive:
 ../gtr2-project-archive/
 ├── README.md                         archive guide + counts/rules
 ├── MANIFEST.json                     master manifest (1,596 entries, SHA-256)
-├── RESTORED_RUNTIME.md               ~/tmp/opencode runtime env manifest
+├── RESTORED_RUNTIME.md               ${TMPDIR:-/tmp}/opencode runtime env manifest
 ├── conversion-reports/               JSON/TXT reports, audits, measurements
 ├── runtime-evidence/                 screenshots/logs/traces/configs
 ├── tools-and-scripts/                scripts, input helpers, ref MTS importer
@@ -34,7 +34,8 @@ sibling archive:
 
 The old `../tmpdir-cleanup-keeps-20261201/`, `../tmpdir-cleanup-keeps-20261210/`
 and `../tmpdir-cleanup-keeps-20261214/` folders no longer exist. The live
-reusable runtime (~3.6 GB) remains under `~/tmp/opencode/` and is **not** part
+reusable runtime (~3.6 GB) is still physically under legacy `$HOME/tmp/opencode/`
+(target after migration: `${TMPDIR:-/tmp}/opencode/`) and is **not** part
 of this archive; see `../gtr2-project-archive/RESTORED_RUNTIME.md`.
 
 | Metric | Before (3 keep folders) | After (`../gtr2-project-archive/`) |
@@ -181,7 +182,7 @@ were **kept in place** to preserve per-run/per-title context.
    sibling keep folders, computed SHA-256 duplicate map (59 duplicate-content
    groups), inspected report/README/manifest metadata and old 2026-12-01/10
    folder purposes.
-2. **Decided against returning to `~/tmp`:** applied the TMPDIR policy (soft
+2. **Decided against returning to `${TMPDIR:-/tmp}`:** applied the TMPDIR policy (soft
    32 GB / hard 64 GB, disposable scratch); chose `../gtr2-project-archive/`
    with semantic top-level directories instead.
 3. **Moved on the same filesystem** using Python `shutil.move` (no copies
@@ -244,13 +245,13 @@ Knowledge-base quick reference / finding guide: `knowledge/topics/tmp-cleanup-ar
 
 ## Notes / rules going forward
 
-- **Do not move this archive back into `~/tmp`**; TMPDIR remains disposable
+- **Do not move this archive back into `${TMPDIR:-/tmp}`**; TMPDIR remains disposable
   scratch. If temporary copies are needed, copy them out without deleting the
   archive.
 - Archive is outside git intentionally (game-derived screenshots/configs/diffs,
   read-only reference MTS importer source, third-party Python embeddable runtime
   with license); don't copy those files into the repo.
-- The restored Wine/UMU-Proton/DXVK environment stays at `~/tmp/opencode/`
+- The restored Wine/UMU-Proton/DXVK environment stays at `${TMPDIR:-/tmp}/opencode/`
   (~3.6 GB); see `../gtr2-project-archive/RESTORED_RUNTIME.md` and
   `docs/gtr2-runtime-setup.md`.
 - Scripts inside `tools-and-scripts/` may still contain old hard-coded scratch

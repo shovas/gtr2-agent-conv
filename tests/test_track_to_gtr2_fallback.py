@@ -20,7 +20,7 @@ SCN = "SearchPath=Locations\\Shared\r\nSearchPath=Locations\\Test\r\n"
 class TrackToGtr2FallbackTest(unittest.TestCase):
     def test_parent_aiw_cam_fallback(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             base = Path(td)
             loc = base / "Locations" / "TestTrack"
             layout = loc / "LayoutA"
@@ -43,7 +43,7 @@ class TrackToGtr2FallbackTest(unittest.TestCase):
 
     def test_layout_aiw_wins_over_parent(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             base = Path(td)
             loc = base / "Locations" / "TestTrack"
             layout = loc / "LayoutB"

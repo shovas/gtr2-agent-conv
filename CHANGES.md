@@ -2,6 +2,26 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 16:20:00 -0500 - Standardize scratch paths on TMPDIR with /tmp fallback
+
+- Reviewed instructions, tools, tests and documentation for scratch-path use:
+  standardized back on the `TMPDIR` environment variable with `/tmp` fallback
+  when `TMPDIR` is unset or empty (`${TMPDIR:-/tmp}` in shell,
+  `os.environ.get("TMPDIR") or "/tmp"` in Python).
+- Updated `AGENTS.md`, `docs/tmpdir-policy.md`, cleanup/runtime docs, knowledge
+  topics, and the sibling archive guide/manifest with migration notes (restored
+  runtime still physically under legacy `$HOME/tmp/opencode/` pending move to
+  `${TMPDIR:-/tmp}/opencode/`).
+- Updated 48 Python files/tests to handle empty `TMPDIR` (previously
+  `os.environ.get("TMPDIR", "/tmp")` returned `""` when set empty); updated
+  `text_convert.py`, `gtr2_drive_linux.py`/`gtr2_*_nav.py` defaults, and made
+  the PLR bindings test self-contained under `TMPDIR`. Also made
+  `gtr2_drive_linux.py` X11 display connection lazy so `--check-bindings` and
+  PLR parsing work headlessly (import previously segfaulted without X `:79`).
+  Quick tier 305 tests / 0 failures / 3 skipped (46 modules, 30.4 s final run;
+  an earlier run under load took 157.9 s); targeted `test_plr_bindings` passes
+  with TMPDIR unset, empty, and custom.
+
 ## 2026-12-15 15:25:00 -0500 - Pause session and record handoff
 
 - Paused all work on user request: terminated the in-progress normal-tier

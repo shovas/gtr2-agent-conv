@@ -55,7 +55,7 @@ class InstallTreeAuditTest(unittest.TestCase):
 
     def test_audit_combined_tree_clean_and_gaps(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = self._target(Path(td))
             out = install_tree.audit_install_tree(root, sample_gmt=0)
             self.assertEqual(out["status"], "ok", out["problems"])
@@ -96,7 +96,7 @@ class InstallTreeAuditTest(unittest.TestCase):
 
     def test_class_matching_by_track_championship_and_session_inventory(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = self._target(Path(td))
             car = root / "Teams" / "TestCar" / "Cars" / "Car.car"
             car.write_text(
@@ -133,7 +133,7 @@ class InstallTreeAuditTest(unittest.TestCase):
 
     def test_case_collision_detection(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = self._target(Path(td))
             dup = root / "Teams" / "testcar"
             dup.mkdir()

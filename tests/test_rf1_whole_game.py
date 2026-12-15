@@ -42,7 +42,7 @@ class Rf1WholeGameTest(unittest.TestCase):
                                         if d.get("new_item")])
 
     def test_discovery_and_stamp(self):
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "Locations"
             first = root / "One" / "Variant"
             first.mkdir(parents=True)
@@ -56,7 +56,7 @@ class Rf1WholeGameTest(unittest.TestCase):
 
     def test_discovery_accepts_trk_locations(self):
         """GTR2-era locations declare .trk directly (GTL, BMW M3 Challenge)."""
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "Locations"
             trk_dir = root / "Nuerburgring"
             trk_dir.mkdir(parents=True)
@@ -69,7 +69,7 @@ class Rf1WholeGameTest(unittest.TestCase):
 
     def test_shared_archives_include_bmw_archives(self):
         """BMW M3 Challenge stores shared assets as .bmw archives."""
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "Locations"
             root.mkdir(parents=True)
             (root / "teammaps.bmw").write_bytes(b"x")
@@ -81,7 +81,7 @@ class Rf1WholeGameTest(unittest.TestCase):
             self.assertEqual(found, {"teammaps.bmw", "commonmaps.mas"})
 
     def test_shared_archives_include_sibling_folders(self):
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             root = Path(td) / "Locations"
             root.mkdir(parents=True)
             (root / "commonmaps.mas").write_bytes(b"x")
@@ -95,7 +95,7 @@ class Rf1WholeGameTest(unittest.TestCase):
             self.assertEqual(found, {"commonmaps.mas", "adpackstockcar.mas"})
 
     def test_shared_archives_missing_root_returns_empty(self):
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             missing = Path(td) / "Locations"
             self.assertEqual(driver._shared_archives(missing), ())
 
@@ -142,7 +142,7 @@ class Rf1WholeGameTest(unittest.TestCase):
         source = CORPUS_ROOT / "RF1Vanilla" / "GameData"
         if not (Path(source) / "Locations" / "Joesville").is_dir():
             self.skipTest("RF1Vanilla corpus not present")
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             target = Path(td) / "out"
             first = io.StringIO()
             with contextlib.redirect_stdout(first):
@@ -176,7 +176,7 @@ class Rf1WholeGameTest(unittest.TestCase):
 
     def test_cli_corrupt_manifest_returns_clear_error(self):
         import subprocess
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             src = Path(td) / "src" / "Locations"
             src.mkdir(parents=True)
             out = Path(td) / "out"

@@ -152,7 +152,8 @@ for fn,args,rest in [('XOpenDisplay',[ctypes.c_char_p],ctypes.c_void_p),
     f=getattr(X11,fn); f.argtypes=args; f.restype=rest
 Xtst.XTestFakeKeyEvent.argtypes=[ctypes.c_void_p,ctypes.c_uint,ctypes.c_int,ctypes.c_ulong]
 Xtst.XTestFakeKeyEvent.restype=ctypes.c_int
-_disp=X11.XOpenDisplay(b':79')
+_disp=None
+_x_ready=False
 def _read_plr_bindings(path):
     """Parse the PLR's Control - * keys into {label: DIK code}.
 
@@ -162,7 +163,8 @@ def _read_plr_bindings(path):
     """
     out = {}
     try:
-        text = open(path, errors='ignore').read()
+        with open(path, errors='ignore') as fh:
+            text = fh.read()
     except OSError:
         return out
     for line in text.splitlines():
@@ -190,23 +192,42 @@ def _find_top():
             if name.strip().upper()=='GTR2': found=w
     if ch: X11.XFree(ch)
     return found or 0x1c00001
-TOP=int(os.environ.get('GTR2_TOP','0'),0) or _find_top()
-def _kc(name): return X11.XKeysymToKeycode(_disp,X11.XStringToKeysym(name.encode()))
-KEYS={n:_kc(n) for n in ['Up','Down','Left','Right','q','g','j','f','w','s']}
+TOP=int(os.environ.get('GTR2_TOP','0'),0)
+KEYS={}
+def _init_x():
+    global _disp, TOP, KEYS, _x_ready
+    if _x_ready:
+        return
+    _disp = X11.XOpenDisplay(b':79')
+    if not _disp:
+        raise RuntimeError('cannot open X display :79')
+    if not TOP:
+        TOP = _find_top()
+    KEYS = {n: X11.XKeysymToKeycode(_disp, X11.XStringToKeysym(n.encode()))
+            for n in ['Up','Down','Left','Right','q','g','j','f','w','s']}
+    _x_ready = True
+def _kc(name):
+    _init_x()
+    return X11.XKeysymToKeycode(_disp,X11.XStringToKeysym(name.encode()))
 _keystate={}
 def set_key(name,down):
+    _init_x()
     if _keystate.get(name)==down: return
     _keystate[name]=down
     Xtst.XTestFakeKeyEvent(_disp,KEYS[name],1 if down else 0,0)
-def keys_flush(): X11.XSync(_disp,0)
+def keys_flush():
+    _init_x()
+    X11.XSync(_disp,0)
 Xtst.XTestFakeMotionEvent.argtypes=[ctypes.c_void_p,ctypes.c_int,ctypes.c_int,ctypes.c_int,ctypes.c_ulong]
 Xtst.XTestFakeButtonEvent.argtypes=[ctypes.c_void_p,ctypes.c_uint,ctypes.c_int,ctypes.c_ulong]
 _btnstate={}
 def set_button(btn,down):
+    _init_x()
     if _btnstate.get(btn)==down: return
     _btnstate[btn]=down
     Xtst.XTestFakeButtonEvent(_disp,btn,1 if down else 0,0)
 def warp_mouse(x,y=512):
+    _init_x()
     Xtst.XTestFakeMotionEvent(_disp,-1,int(x),int(y),0)
 X11.XQueryTree.argtypes=[ctypes.c_void_p,ctypes.c_ulong,ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.POINTER(ctypes.c_ulong)),ctypes.POINTER(ctypes.c_uint)]
 X11.XGetGeometry.argtypes=[ctypes.c_void_p,ctypes.c_ulong,ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_uint),ctypes.POINTER(ctypes.c_uint)]
@@ -216,6 +237,7 @@ X11.XFree.argtypes=[ctypes.c_void_p]
 _client=None
 def find_client():
     global _client
+    _init_x()
     if _client: return _client
     rr=ctypes.c_ulong(); pr=ctypes.c_ulong(); ch=ctypes.POINTER(ctypes.c_ulong)(); n=ctypes.c_uint()
     if X11.XQueryTree(_disp,TOP,ctypes.byref(rr),ctypes.byref(pr),ctypes.byref(ch),ctypes.byref(n)):
@@ -224,6 +246,7 @@ def find_client():
 def click_canvas(cx,cy):
     # Verified fixed mapping (all sessions): 800x600 canvas letterboxed in 1280x1024 window,
     # client 1280x960 at root (0,32): root = (cx*1.6, cy*1.6+32). Avoid XGetGeometry (crashes here).
+    _init_x()
     rx=int(cx*1.6); ry=int(cy*1.6+32)
     Xtst.XTestFakeMotionEvent(_disp,-1,5,5,0); X11.XSync(_disp,0); time.sleep(0.08)
     Xtst.XTestFakeMotionEvent(_disp,-1,rx,ry,0); X11.XSync(_disp,0); time.sleep(0.06)
@@ -234,6 +257,7 @@ def tap_key(name,hold=0.15):
     Xtst.XTestFakeKeyEvent(_disp,kc,1,0); X11.XSync(_disp,0); time.sleep(hold)
     Xtst.XTestFakeKeyEvent(_disp,kc,0,0); X11.XSync(_disp,0)
 def focus_top():
+    _init_x()
     X11.XSetInputFocus(_disp,ctypes.c_ulong(TOP),1,0); X11.XSync(_disp,0)
 
 def exit_game(telem):
@@ -266,9 +290,10 @@ def main():
     ap.add_argument('--bonus',action='store_true',help='after lap, pit in to box and stop')
     ap.add_argument('--exit-game',action='store_true',default=True,help='gracefully exit GTR2 via menus at end (default)')
     ap.add_argument('--no-exit-game',dest='exit_game',action='store_false')
-    ap.add_argument('--log',default='/tmp/drive_log.csv')
-    ap.add_argument('--aiw',default=os.path.expanduser('~/tmp/opencode/gtr2_full_sandbox/GameData/Locations/Anderstorp/3Anderstorp.AIW'))
-    ap.add_argument('--plr',default=os.path.expanduser('~/tmp/opencode/gtr2_full_sandbox/UserData/Shovas/Shovas.PLR'))
+    scratch = os.path.join(os.environ.get("TMPDIR") or "/tmp", 'opencode')
+    ap.add_argument('--log',default=os.path.join(os.environ.get("TMPDIR") or "/tmp", 'drive_log.csv'))
+    ap.add_argument('--aiw',default=os.path.join(scratch, 'gtr2_full_sandbox', 'GameData', 'Locations', 'Anderstorp', '3Anderstorp.AIW'))
+    ap.add_argument('--plr',default=os.path.join(scratch, 'gtr2_full_sandbox', 'UserData', 'Shovas', 'Shovas.PLR'))
     ap.add_argument('--check-bindings',action='store_true',help='print PLR key bindings and exit')
     args=ap.parse_args()
     # Introspect PLR bindings so key-name assumptions (q/g/j/...) are
@@ -279,6 +304,10 @@ def main():
                    'f': 'First Gear', 'w': 'Ignition', 's': 'Starter'}
     if plr_bindings:
         print('PLR bindings:', ' '.join(f"{k}={v}" for k,v in plr_bindings.items()), flush=True)
+    if args.check_bindings:
+        return
+    _init_x()
+    if plr_bindings:
         for k, label in KEY_LABELS.items():
             plr_dik = plr_bindings.get(label)
             if plr_dik is None:
@@ -288,8 +317,6 @@ def main():
                     print(f'WARNING: PLR {label!r} DIK={plr_dik} != hardcoded {KEYS[k]} ({label}); '
                           f'using PLR DIK', flush=True)
                 KEYS[k] = plr_dik
-    if args.check_bindings:
-        return
     track=Track(args.aiw)
     prof=track.speed_profile()
     print(f'main={len(track.main)} pit={len(track.pit)} lap={track.lap:.0f}',flush=True)

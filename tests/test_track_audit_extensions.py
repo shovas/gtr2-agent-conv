@@ -56,7 +56,7 @@ class TrackAuditExtensionsTest(unittest.TestCase):
 
     def test_extended_track_audit_fields_and_problems(self):
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             pkg = self._package(Path(td))
             res = reporter.audit_package(pkg, sample_gmt=0)
             self.assertEqual(res["trk_searchpaths"], 1)
@@ -89,7 +89,7 @@ class TrackAuditExtensionsTest(unittest.TestCase):
         if not hats:
             self.skipTest("stock GTR2 HAT corpus not present")
         with tempfile.TemporaryDirectory(
-                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
             pkg = Path(td) / "HatPkg"
             pkg.mkdir()
             shutil.copyfile(hats[0], pkg / "Test.hat")

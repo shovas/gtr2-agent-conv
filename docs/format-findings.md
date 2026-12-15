@@ -833,7 +833,7 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   decoder converts every member - full family run 77,338 scanned -> 77,338
   written, 0 failures (400/400 re-sampled 2026-12-14); with prefixed-payload
   detection (2026-12-14) 79,054 scanned -> 79,054 written, 0 failures
-  (`$HOME/tmp/opencode/mts_full_v3/`, 200/200 sampled re-parse with UVs).
+  (`${TMPDIR:-/tmp}/opencode/mts_full_v3/`, 200/200 sampled re-parse with UVs).
 - **MAS archives can mix plain and ISI-encrypted GMT members** (2026-12-12):
   Lexus IS F Track Time's archives hold 1,614 plain old-layout GMTs and 98 members
   encrypted with the ISI skip=4 scheme (e.g. `pits.mas` PIT_HELMET/STARTBOX/
@@ -908,9 +908,9 @@ still ruled out. Full-tier tests: `test_hat_header_bytes_4_to_16_are_track_stabl
   `parse_cube_scene` already locates the header anywhere and validates the
   submesh table, so detection must use it instead of `startswith(b"CUBE_MTS")`.
   Evidence: F1 2001 6,030/6,032 `.mts` parse and 17/17 track layouts package
-  with 3 failed members (`$HOME/tmp/opencode/f12001_tracks_v3/`); F1 2002
+  with 3 failed members (`${TMPDIR:-/tmp}/opencode/f12001_tracks_v3/`); F1 2002
   `cdb.mas` 232/232 wheels convert, and 17/17 layouts package with 0 failures
-  (`$HOME/tmp/opencode/f12002_tracks_v3/`); `batch_convert --family mts`
+  (`${TMPDIR:-/tmp}/opencode/f12002_tracks_v3/`); `batch_convert --family mts`
   now includes prefixed members. Residual: the 2 F1 2001 members whose submesh
   table fails validation remain unconverted. Full-tier test:
   `test_mts_converts_to_gtr2_gmt`, plus the prefixed-member regression in
@@ -1437,8 +1437,8 @@ validation missed (the converted tree reported 0 problems/unresolved):
   remains when tire instances are bypassed in the sandbox `.cas` —
   graphics completeness, not physics.
 
-Evidence: `$TMPDIR/gtr2_acceptance/pilot2*.png`,
-`$TMPDIR/race07_pilot_fix1`; see `docs/runtime-acceptance-plan.md`.
+Evidence: `${TMPDIR:-/tmp}/gtr2_acceptance/pilot2*.png`,
+`${TMPDIR:-/tmp}/race07_pilot_fix1`; see `docs/runtime-acceptance-plan.md`.
 
 **Fixes implemented and verified by reconversion (BMW 320si 2008):**
 converter now emits shared `.tyr` at the Teams root (and series dir),
@@ -2143,7 +2143,7 @@ at `0x443380`.
 MAS patches) loads in the pristine GTR2 client, enters a session,
 exits the pits, and completes a lap (`LAP COMPLETE 0->1`, t≈268 s on
 GP Hockenheim; cockpit + telemetry evidence in
-`~/tmp/opencode/gtr2_bmw_evidence/`). Client loading of converted
+`${TMPDIR:-/tmp}/opencode/gtr2_bmw_evidence/`). Client loading of converted
 Race07 GMTs required fixing three texture-record issues beyond §15:
 
 - **Split texture-name fields have two loader behaviors.** Race07 GMTs

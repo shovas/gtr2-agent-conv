@@ -169,7 +169,7 @@ def main():
     ap.add_argument('--hover', type=float, default=0.4)
     ap.add_argument('--hold', type=float, default=0.1)
     ap.add_argument('--after', type=float, default=2.0)
-    ap.add_argument('--out', default='/tmp/gtr2_screen.png')
+    ap.add_argument('--out', default=os.path.join(os.environ.get("TMPDIR") or "/tmp", 'gtr2_screen.png'))
     ap.add_argument('--min-score', type=float, default=0.55)
     args=ap.parse_args()
 

@@ -21,7 +21,7 @@ Requested 8 absent undefined GSC shader names (from prior archive scan):
 
 ## Current gsc_whole heuristic undefineds (byte scan, 2026-12-01)
 
-Scanned `~/tmp/opencode/gsc_whole` GMTs for `L[012][A-Z0-9_]+` shader-like tokens
+Scanned `${TMPDIR:-/tmp}/opencode/gsc_whole` GMTs for `L[012][A-Z0-9_]+` shader-like tokens
 not in `GTR2Steam/gfx.gtr` 143 ShaderName defs. Result: 7 names / 1463 instances.
 
 | Name | Instances | Notes |
