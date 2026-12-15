@@ -195,3 +195,15 @@ the small overlay; rebuild command is in
   keeping `../tmpdir-cleanup-keeps-20261214/` and the restored runtime in
   `$HOME/tmp/opencode/`. Deletion is expected to release ~207 GB (~14 GB ->
   ~221 GB free expected).
+
+### Execution (2026-12-15) — hard-limit cleanup completed
+
+- Triggered by the 64 GB hard-limit policy: `$HOME/tmp` was 211 GB total
+  (`deleteme` 207 GB + `opencode` 3.6 GB). Before deletion: keep manifest 1,576
+  files / 0 missing, all restored runtime dirs present, no process referencing
+  `deleteme`; user explicitly authorized deleting `~/tmp/deleteme`.
+- Ran `nice -n 10 ionice -c 3 rm -rf -- /home/isiconv/tmp/deleteme`.
+- **After:** `~/tmp` is 3.6 GB (`opencode` runtime + three `.bun-*` caches
+  ~21.6 MB, safe delete candidates left in place); `df /home`: 193 GB free ->
+  393 GB free (90% -> 79% used). Keep folder and restored runtime verified
+  intact. Details: `docs/tmp-cleanup-20261214.md` Execution section.

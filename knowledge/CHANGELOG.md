@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-15 00:05:33 -0500
+- Executed the TMPDIR hard-limit policy with explicit user permission: verified
+  keep folder (1,576 files / 0 missing) + restored runtime, deleted
+  `~/tmp/deleteme` (207 GB). `~/tmp` now 3.6 GB; `/home` 393 GB free (79% used).
+  Recorded in `docs/tmp-cleanup-20261214.md`, `docs/tmpdir-policy.md`,
+  `docs/current-mission.md` §12.2 and CHANGES.
+
 ## 2026-12-14 23:49:12 -0500
 - Clarified TMPDIR hard limit in `AGENTS.md` + `docs/tmpdir-policy.md`: at
   64 GB stop everything and review `$HOME/tmp` immediately for safe deletion

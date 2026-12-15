@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 00:05:33 -0500 - Executed TMPDIR hard-limit cleanup (deleted deleteme)
+
+- Hard-limit policy invoked with `~/tmp` at 211 GB (`deleteme` 207 GB +
+  `opencode` 3.6 GB). Verified keep folder (1,576 manifest files / 0 missing),
+  all restored runtime paths and no processes using `deleteme`; with explicit
+  user permission deleted `~/tmp/deleteme`.
+- After: `~/tmp` is 3.6 GB (under 32 GB soft limit; restored runtime plus three
+  small `.bun-*` caches), `/home` has 393 GB free (79% used, up from 193 GB free).
+  Docs/retrospective/policy/current-mission updated; keep folder/runtime intact.
+
+
 ## 2026-12-14 23:49:12 -0500 - Clarify hard-limit TMPDIR response
 
 - Updated `AGENTS.md` and `docs/tmpdir-policy.md`: reaching the 64 GB hard

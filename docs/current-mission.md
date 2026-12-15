@@ -790,11 +790,10 @@ is decisively rejected.
    is documented in `docs/resource-limits.md` (process caps, nice/ionice, jobs caps);
    always `kill -9` the whole tree and verify by cwd/env, not only command name.
    **ADDRESSED 2026-12-12**.
-8. **Disk hygiene (URGENT — 2026-12-14 audit)**: `/home` is **99% full (28 GB free)**;
-   `$HOME/tmp/opencode` is **188 GB**, including staged `cleanup-20261207.deleteme` 66 GB and
-   `cleanup-20261213.deleteme` 15 GB awaiting user review. Do not run large generation until
-   space is recovered; follow `docs/tmpdir-policy.md` and never delete staged `.deleteme`
-   dirs without user confirmation. **OPEN — execute §12.2 first.**
+8. ~~**Disk hygiene (URGENT — 2026-12-14 audit)**~~ **DONE 2026-12-15**: hard-limit
+   policy invoked; after verifying keep set + restored runtime, user authorized
+   deleting `~/tmp/deleteme` (207 GB). `~/tmp` is now 3.6 GB (under 32 GB soft limit);
+   `/home` 393 GB free (79% used). See §12.2 and `docs/tmp-cleanup-20261214.md`.
 9. ~~**batch_convert residual name collision (2026-12-13)**~~: 3 of 177,599 outputs were
    lost because de-duplication counted per base name. **FIXED 2026-12-13**: unique final
    names by construction + a `lost_to_collisions` invariant, with a regression test.
@@ -923,7 +922,7 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 13 | Top Race 2009 decoder integration (WS7) | P2 | one session | Batch report | DONE (full run 18,190/18,311 recorded) |
 | 14 | Superleague/TC2000/Lexus full coverage (WS9/10/14) | P2 | background | Per-sim reports | DONE (Lexus 1,712/1,712; Superleague 3,734/3,773; TC 2000 18,574/18,888) |
 | 15 | Hard blockers (f0, column 4, small_b, HAT; **MTS 4.20/skinned is SOLVED**, remove from dead-end scope) — consumer tracing only (§5) | P3 | ≤8 attempts each | Decoder or documented blocker | DEAD END (do not repeat) |
-| 16 | Disk hygiene: free space, review staged `.deleteme`, stage old scratch per policy (§12.2) | P0 (operational) | ≤15 min + user review | `/home` space recovered; policy followed | OPEN (runtime env ~3.6 GB restored to `$HOME/tmp/opencode/`; user deletion of ~207 GB `deleteme` pending) |
+| 16 | Disk hygiene: free space, review staged `.deleteme`, stage old scratch per policy (§12.2) | P0 (operational) | ≤15 min + user review | `/home` space recovered; policy followed | DONE (2026-12-15: `~/tmp/deleteme` 207 GB deleted with permission; `~/tmp` 3.6 GB, `/home` 393 GB free; keep folder + runtime preserved) |
 | 17 | Documentation/dashboard truth pass: `conversion_status.py`, FEATURES/CAPABILITIES, SUMMARY/SOURCES/corpus-reference, full-conversion-plan, status-handoff/task-plan, matrix, testing counts (§12.3) | P1 | one session | No stale claims; grep/dashboard tests pass | DONE (2026-12-14; 19b9ae7 + follow-ups) |
 | 18 | Add F1 2001 to `batch_convert` `mts` family + full rerun + docs counts (§12.4) | P1 | ≤20 min code + ~15 min run | F12001 included; 90,416/90,419 written, 3 skipped; tests pass | DONE (2026-12-14) |
 | 19 | MTS material/texture parsing and GTR2 material emission + bounded validation (§12.5) | P1 | ≤1–2 h probe/code; rerun after | Sampled outputs preserve source material/texture names; fallback tested | DONE (2026-12-14; bounded 493/500 + full rerun v6) |
@@ -984,7 +983,7 @@ every verified change.
   records, documented unsupported (§12.8).
 - **Working tree**: clean, commits are ahead of `origin/master`; pushes require a fresh
   explicit prompt and passing `python3 pre_push_check.py`.
-- **Operational alert**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
+- **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../tmpdir-cleanup-keeps-20261214/` (94.1 MB, 1,576 files, `KEEP_MANIFEST.json`)
   per `docs/tmpdir-policy.md` (includes input helpers `tools/win_click.py` /
@@ -995,8 +994,11 @@ every verified change.
   `$HOME/tmp/opencode/` and smoke-verified (`cmd.exe /c ver` -> Windows 10.0.19045,
   exit 0; log `umu-gtr2/smoke_umu_restore.log`). Manifest:
   `../tmpdir-cleanup-keeps-20261214/RESTORED_RUNTIME.md`; consolidated retrospective
-  and post-deletion recovery guide: `docs/tmp-cleanup-20261214.md`. Safe to delete
-  the remaining `deleteme` (~207 GB; expected ~221 GB free) after review.
+  and post-deletion recovery guide: `docs/tmp-cleanup-20261214.md`.
+  **2026-12-15:** hard-limit policy executed with explicit permission after
+  re-verifying keep folder (1,576 files / 0 missing) and runtime paths;
+  `~/tmp/deleteme` (207 GB) deleted, `~/tmp` now 3.6 GB, `/home` 393 GB free
+  (79% used).
 - **Runtime critical path remains blocked** (wineserver `\Device` denial -> no `winex11`
   -> `null+0x36E`); see §12.12. All runtime experiments must use the UMU-Proton+DXVK path
   in `docs/gtr2-runtime-setup.md` (plain Wine is excluded).
@@ -1033,7 +1035,7 @@ every verified change.
 8. ~~**BMW M3 Challenge vehicle-side**~~ [DONE, `3cee773`] — 2/2 vehicle dirs, 26/26
    same-name GMTs byte-identical to GTR2.
 
-### 12.2 Disk and hygiene (P0 operational — do first)
+### 12.2 Disk and hygiene (P0 operational — DONE 2026-12-15)
 
 **Objective**: recover free space before any large conversion/test run; keep the scratch
 policy and never delete `.deleteme` without user confirmation.
@@ -1068,13 +1070,24 @@ user deletion). Details: `docs/tmpdir-policy.md`,
 3. For old regenerable trees (not `.deleteme`), stage into a new
    `$HOME/tmp/opencode/cleanup-YYYYMMDD.deleteme` after the 24 h grace and only after
    confirming they are not referenced by active work; record candidates in
-   `docs/tmpdir-policy.md`. Never run `rm -rf` on a `.deleteme` directory.
+   `docs/tmpdir-policy.md`. Never run `rm -rf` on a `.deleteme` directory
+   without explicit user permission.
 4. Only after space is recovered run §12.4–§12.7 generation commands; monitor disk usage.
 
 **Done-when**: free space is sufficient for planned runs (target >= 100 GB free or user
-confirms deletion); staging documented; no `.deleteme` deleted by agent.
+confirms deletion); staging documented; no `.deleteme` deleted without explicit user
+permission.
 **Budget**: <= 15 min investigation, then wait for user confirmation.
 **Evidence**: `df -h /home`, `du -sh` logs, `docs/tmpdir-policy.md`.
+
+**Executed 2026-12-15**: hard-limit policy triggered with `$HOME/tmp` at 211 GB
+(`deleteme` 207 GB + `opencode` 3.6 GB). Before deletion verified keep manifest
+1,576 files / 0 missing, all restored runtime dirs present, no process using
+`deleteme`; user explicitly authorized deleting `~/tmp/deleteme`. Ran
+`nice -n 10 ionice -c 3 rm -rf -- /home/isiconv/tmp/deleteme`. After: `/home`
+393 GB free (79% used), `~/tmp` 3.6 GB (under 32 GB soft limit; only restored
+runtime `opencode/` + three `.bun-*` caches ~21.6 MB left intact), keep folder
+and runtime verified intact. Details: `docs/tmp-cleanup-20261214.md`.
 
 ### 12.3 Documentation and dashboard truth pass (P1 — one coherent commit per group)
 
@@ -1476,7 +1489,7 @@ Do not rerun a rejected experiment without materially new evidence; add a row to
 | #13 Top Race | DONE |
 | #14 Superleague/TC2000/Lexus | DONE |
 | #15 hard blockers | MTS SOLVED; others remain dead ends |
-| #16 disk hygiene | OPEN (14 GB free; ~3.6 GB runtime env restored to `$HOME/tmp/opencode/`; user deletion of ~207 GB `deleteme` pending) |
+| #16 disk hygiene | DONE 2026-12-15 (`~/tmp/deleteme` 207 GB deleted with permission; `~/tmp` 3.6 GB; `/home` 393 GB free) |
 | #17 docs/dashboard truth pass | DONE 2026-12-14 (19b9ae7 + this pass) |
 | #18 F1 2001 MTS batch family | DONE (90,416/90,419 written) |
 | #19 MTS material/texture mapping | DONE (bounded 493/500; full rerun v6) |

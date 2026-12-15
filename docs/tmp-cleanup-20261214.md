@@ -3,12 +3,17 @@
 This is the memory aid for the `~/tmp` cleanup series. It records what was
 retained where, what was deliberately left for deletion, how to check whether
 something still exists, and how to rebuild anything that is gone. It was written
-on 2026-12-14 **before** the user deleted `~/tmp/deleteme`.
+on 2026-12-14 before `~/tmp/deleteme` was removed; the deletion was carried out
+on 2026-12-15 (see Execution below).
 
-> **Status at time of writing:** `~/tmp/deleteme` still exists (~207 GB remaining;
-> `/home` had ~14 GB free). The agent did not delete it. When reading this after
-> deletion, assume the deletion was the user action described here, not an agent
-> deletion.
+> **Status update (2026-12-15):** the hard-limit policy was invoked while
+> `~/tmp/deleteme` was ~207 GB (far above the 64 GB hard limit). After
+> re-verifying the keep folder (1,576 manifest files, 0 missing) and restored
+> runtime dirs (~3.6 GB), the user explicitly authorized deleting `deleteme`
+> and it was removed. `/home` went from 193 GB free (90% used) to 393 GB free
+> (79% used); `~/tmp` is now 3.6 GB (`opencode/` runtime + three `.bun-*`
+> caches, well under the 32 GB soft limit). See "Execution 2026-12-15" below.
+> The original pre-deletion snapshot follows as historical context.
 
 Related records:
 - `docs/tmpdir-policy.md` — scratch policy and detailed per-date inventory/review.
@@ -79,6 +84,23 @@ built a compact keep folder:
    `scripts/run_with_keyd.bat`, 5 `drafts/`, `notes/gtr2config_snapshots/`.
    Keep set final: **94.1 MB / 1,576 manifest files** (plus manifest = 1,577
    directory files; 95 MB disk usage).
+
+### Execution 2026-12-15 (deletion)
+
+- **Trigger:** user asked to run the `~/tmp` hard-limit policy and explicitly
+  authorized deleting `~/tmp/deleteme`. Pre-deletion check: `/home` 1.6T used /
+  193G free (90%), `~/tmp/deleteme` 207G, `~/tmp/opencode` 3.6G; keep manifest
+  1,576 files / 0 missing; all five restored runtime paths present; no process
+  referencing `deleteme`; 286 top-level entries in `deleteme` (previously
+  reviewed).
+- **Command:** `nice -n 10 ionice -c 3 rm -rf -- /home/isiconv/tmp/deleteme`.
+- **Result:** `deleteme` removed. `/home` is now 1.4T used / 393G free (79%);
+  `~/tmp` is 3.6G (under 32 GB soft limit): `opencode/` runtime plus the three
+  `.bun-*` caches (~21.6 MB, left in place, still safe delete candidates).
+- **Post-check:** keep folder manifest still 1,576 files / 0 missing; restored
+  runtime dirs `umu-gtr2`, `gtr2_gpu_probe`, `nvidia-580.196.07-extract/32`,
+  `nvidia_icd.i686.json`, `gtr2_runtime_overlay` all present. No tests needed
+  (cleanup + docs only).
 
 ## Preserved artifacts (do not delete when cleaning TMPDIR)
 
@@ -191,7 +213,7 @@ disposable, so treat these paths as protected and update this doc if moved.
 
 ## Intentionally left in `~/tmp/deleteme` (safe to delete)
 
-At time of writing, ~207 GB remained after moving the 3.6 GB runtime back.
+At time of writing (pre-deletion), ~207 GB remained after moving the 3.6 GB runtime back.
 Categories and recovery notes:
 
 | Category / examples | Approx. scale | Why omitted / how to reconstruct |
