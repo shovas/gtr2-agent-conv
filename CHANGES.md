@@ -2,6 +2,23 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 20:15:00 -0500 - Audit representative converted track packages across four families
+
+- Generated bounded scratch packages and audited with extended
+  `track_package_report.audit_package`: GSC `Velopark` (`track_to_gtr2`,
+  1,467 converted/1,896 written), GTR (2004) `Anderstorp` (`track_to_gtr2`,
+  1,298/1,671), GTL `Anderstorp` (`gtl_whole_game`, 1 item clean), RF1
+  `Joesville` (`rf1_whole_game`, 1 item clean); scratch trees removed after.
+- Archived audit `converted_package_audit_sample_20261215.json`: 4 packages,
+  6 TRKs, 37 MAS refs, 12 SearchPaths, 3,248 TRK mesh refs, 6 AIWs (4,446
+  waypoints), 6 GDBs, 20 sampled GMTs → 0 missing MAS/meshes, 0 AIW/GDB/GMT/HAT
+  problems, 0 material warnings. Residual taxonomy: `.hat` absent in all 4
+  (runtime-generated; transfer remains N13/N16); RF1 whole-game layout requires
+  parent-location `content_dir` to resolve shared archives. Updated §13
+  N15/N16, CAPABILITIES and knowledge topics. Quick tier recheck 298/0/3
+  (43 modules, 57.9 s, load-dependent); normal tier last green 505/0/5 on
+  unchanged code.
+
 ## 2026-12-15 19:45:00 -0500 - Add combined GameData install-tree audit and stock control validation
 
 - Added `install_tree.audit_install_tree()` and CLI `--audit-existing`: reports

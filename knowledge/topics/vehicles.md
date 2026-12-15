@@ -305,6 +305,14 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   (`install_tree_stock_control_20261215.json`): 4 car packages/145 cars/79
   classes (56 matched root global `.gdb`), 15 tracks/34 TRKs/12,197 mesh refs,
   Talent 223/223 valid, 0 track problems/collisions; global gaps `UIData`/`Music`.
+- **Converted track package audit sample (2026-12-15)**: bounded audit of
+  generated GSC Velopark, GTR Anderstorp, GTL Anderstorp and RF1 Joesville
+  packages (scratch cleaned): 4 packages/6 TRKs/3,248 TRK mesh refs/6 AIWs/6
+  GDBs/20 sampled GMTs → 0 missing MAS/meshes, 0 AIW/GDB/GMT/HAT problems, 0
+  material warnings (`converted_package_audit_sample_20261215.json`). All 4
+  omit `.hat` (normal; generated on first load), and RF1 whole-game archives
+  live in parent location dir (audit with `content_dir=<location>`). Remaining:
+  broader converted/combined-install audits and material fidelity diagnostics.
 - **Physics checks**: `vehicle_physics_checks.py` now searches nested team paths
   recursively for `.eng/.grb/.hdc/.tyr` (multi-team trees such as Copa `Marcas`).
 - **Typical commands**:

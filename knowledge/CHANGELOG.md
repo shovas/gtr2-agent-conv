@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 20:15:00 -0500
+- Audited bounded converted track packages across GSC/GTR/GTL/RF1 (4 packages,
+  6 TRKs, 3,248 mesh refs, 0 problems/material warnings) and archived report;
+  residual HAT absence/RF1 parent-content layout classified; §13 N15/N16 docs.
 ## 2026-12-15 19:45:00 -0500
 - Added combined GameData install-tree audit (`install_tree.py
   --audit-existing`) + quick tests; archived stock GTR2 control audit; §13
