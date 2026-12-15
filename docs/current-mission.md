@@ -2240,8 +2240,12 @@ scratch paths; docs accuracy completes tasks per `AGENTS.md`.
 coverage, GSC shared-ref note, RF1 representative rTrainer + strict packaging,
 new vehicle-side packaging/audit/batch entry, AMS embedded-EXE blocker) and
 added `test_dashboard_updated_for_vehicle_packaging_and_f1_counts` guard tests.
-Remaining: reconcile `full-conversion-plan`/`sim-inventory`/`status-handoff`/
-`session-recovery`/`open-issues-research` stale sections and archive-path audit.
+Marked `sim-inventory.md`/`status-handoff.md`/`session-recovery-handoff.md` as
+historical, updated `full-conversion-plan.md` GSC/SCGT vehicle rows and
+`conversion-matrix.md` F1 current counts, added superseded marker to stale
+SCE-blocked paragraph in `open-issues-research.md`, and refreshed `next-plan.md`
+baseline note/redirect. Remaining: thorough archive-path rewrite of old
+`$HOME/tmp/opencode` evidence references and optional docs consistency checks.
 
 **Steps**:
 1. Refresh `conversion_status.py` entries against current verified state:

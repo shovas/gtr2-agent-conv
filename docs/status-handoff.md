@@ -1,5 +1,11 @@
 # Session handoff — 2026-12-10
 
+> **Historical handoff record.** Live status, task queue and detailed plan are
+> `docs/current-mission.md` (§2 verified state, §10 queue, §12 execution records,
+> §13 comprehensive N1–N23 plan); old scratch paths below refer to deleted TMPDIR
+> outputs and should be treated as historical evidence pointers only.
+
+
 > **Historical snapshot.** The live verified state, ordered queue and detailed
 > execution plan are `docs/current-mission.md` (§10, §12, updated 2026-12-14).
 > Runtime/repository figures below (commit count, disk free, MTS state) predate

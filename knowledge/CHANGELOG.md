@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 13:30:00 -0500
+- Truth-pass reconciliation: CAPABILITIES `.veh`/overlay/fidelity counts,
+  full-conversion-plan GSC/SCGT rows, conversion-matrix F1 counts,
+  open-issues SCE superseded marker, historical banners/redirects; §13 N20
+  progress updated.
 ## 2026-12-15 13:15:00 -0500
 - Added `physics_compat_report.py` + quick test and archive
   `physics_compat_20261215.json` (source key/range vs stock GTR2 envelopes;

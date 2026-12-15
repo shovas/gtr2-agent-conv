@@ -1,5 +1,10 @@
 # Sim Inventory / Driver-Fit Matrix (verified observations)
 
+> **Historical snapshot (2026-12-03).** Early dry-run discovery results are
+> superseded by the live per-workstream status and comprehensive next-steps plan
+> in `docs/current-mission.md` (§2/§10/§12/§13) and `docs/conversion-matrix.md`.
+> Do not use the old "0 items" dry-run rows below as current coverage.
+
 Snapshot: 2026-12-03. Evidence-first; records only verified observations. Sources are read-only corpora under `../isimotor/` (not in repo).
 
 ## Verified dry-run observations

@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 13:30:00 -0500 - Complete documentation truth-pass reconciliation for new vehicle/batch work
+
+- Updated `CAPABILITIES.md` `.veh` packaging bullet with GenString/upgrade
+  per-vehicle `.cas` variants, embedded SCE/Copa overlays, clean batch sample
+  counts and current AMS limitations.
+- Reconciled `docs/full-conversion-plan.md` (GSC/RF1 vehicle status, SCGT car
+  parser state), `docs/conversion-matrix.md` F1 2000/01/02/F1CS2000 current
+  counts, `docs/open-issues-research.md` stale SCE-blocked paragraph marker,
+  `docs/next-plan.md` historical baseline/redirect, and historical banners in
+  `sim-inventory.md`/`status-handoff.md`/`session-recovery-handoff.md`.
+- Updated §13 N20 progress; remaining old scratch-path archive rewrite still open.
+
 ## 2026-12-15 13:15:00 -0500 - Add source-vs-GTR2 physics compatibility analyzer and report
 
 - Added `physics_compat_report.py` (loose + embedded source config
