@@ -334,9 +334,18 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 stem = Path(value.replace("\\", "/")).stem
                 if stem and stem.lower() not in {"teammaps", "skies", "misc"}:
                     referenced.append(stem)
-    archives = []
+    # Always convert all archives inside the location folder (some, such as
+    # GTR1 Brno_LowTex.gtr, are not listed in the TRK); additionally resolve
+    # SCN/TRK-referenced archives from sibling/shared folders (ReizaCommon,
+    # Vehicles, GTR1 Locations/shared IGA_TEXTURES.GTR).
+    archives = sorted(p for p in location.rglob("*")
+                      if p.is_file()
+                      and p.suffix.lower() in (".mas", ".gtr", ".gtl"))
+    known_archives = {p.stem.lower() for p in archives}
     if referenced:
         for stem in referenced:
+            if stem.lower() in known_archives:
+                continue
             found = None
             for directory in search_dirs:
                 if not directory.is_dir():
@@ -350,13 +359,11 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 if found:
                     break
             if found:
-                archives.append(found)
+                if found.name.lower() not in {p.name.lower() for p in archives}:
+                    archives.append(found)
+                    known_archives.add(stem.lower())
             else:
                 report["unresolved_mas"].append(stem)
-    else:
-        archives = sorted(p for p in location.rglob("*")
-                          if p.is_file()
-                          and p.suffix.lower() in (".mas", ".gtr", ".gtl"))
 
     gtr_names = []
     seen = set()
