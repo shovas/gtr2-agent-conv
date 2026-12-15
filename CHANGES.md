@@ -12,7 +12,8 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   (`--max-archives 5`, 5.2 s). Records Bink/video unsupported counts, NASCAR
   `.hdr/.dat` sound-bank partial status, UI inventory-only status, and media
   pools per title; §13 N21 partial. Quick test added; quick tier
-  290/0/3 (40 modules, 32.5 s).
+  290/0/3 (40 modules, 32.5 s); normal tier 497/0/5 (63 modules, 527.0 s,
+  over 300 s guideline).
 
 ## 2026-12-15 16:00:00 -0500 - Complete RF1/GSC/Copa full-batch coverage and fix upgrade .ini classification
 

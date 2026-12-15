@@ -179,7 +179,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 290 (0 failures, 3 skipped, 40 modules) | 32.5 s (2026-12-15 run after media gap inventory) | First for any scoped change |
-| Normal | 495 (0 failures, 5 skipped, 62 modules) | 689.8 s (2026-12-15 run after all metadata/audio/BMW changes; 300 s guideline warning) | Shared/risky code |
+| Normal | 497 (0 failures, 5 skipped, 63 modules) | 527.0 s (2026-12-15 run after full-batch/media-gap changes; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
