@@ -51,7 +51,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Media round-trip | `media_tool.py` | WAV/TGA/BMP/DDS/PNG identify + round-trip |
 | AIW/SCN/TRK semantics | `simbin_text_tool.py` | Waypoints, SearchPath/MASFile/SkyBoxI, rF1→SimBin AIW rules |
 | GTTF/IRSR replay | `simbin_events_tool.py` | Magic/version/TRK/AIW, 63-byte frame grid, steering channel |
-| CUBE MTS 4.10/4.20 | `mts_format.py` | Vertex buffer (stride 48/64, positions at +0), skinned weights + bone indices, bind-matrix bone table; **full corpus 79,054/79,054 converted (100%)** (includes prefixed `CUBE_MTS` payloads); per-submesh meshes (95/200 sampled outputs carry >1 mesh) and source normals/UVs (200/200 sampled outputs have a UV block) are preserved; current-code full rerun 79,054/79,054 |
+| CUBE MTS 4.10/4.20 | `mts_format.py` | Vertex buffer (stride 48/64, positions at +0), skinned weights + bone indices, bind-matrix bone table; **full batch family 90,416/90,419 converted, 3 `not_cube_mts` skipped** (includes prefixed `CUBE_MTS` payloads and F1 2001); per-submesh meshes (114/200 sampled outputs >1 mesh), source normals/UVs (200/200 sampled have UVs) and embedded source material names/texture references are emitted (bounded 493/500; full `mts_full_v6` sample 195/200 source-material, 200/200 re-parse, 0 material warnings) |
 | Text config parsing | `simbin_text_tool.py` | `.veh/.svm/.gdb/.car/.aiw/.cam/.hdv/.eng/.tyr/.hdc/.dmg/.rcd/.scn/.plr/...` |
 | Batch mesh conversion | `batch_convert.py` | SCGT/GTR1/GSC/RaceGMT/CUBE MTS families; verified outputs only |
 | Vehicle conversion | `race07_vehicle_to_gtr2.py` (shared facade `vehicle_to_gtr2.py`) | Race07 33/33 cars; RF1 12/12 vehicle dirs; HDC key fix; cross-family check (Race07 33/33, RF1 12/12, BMW M3 Challenge, Volvo The Game — 0 failed meshes) |
@@ -108,20 +108,23 @@ corpus, and all remaining limitations explicitly justified with evidence.
   rejected); F1CS2000 17/17 layouts - 14,177 converted, 0 failed, 17,898 written
   (identical to F1 2000, the corpora are byte-identical copies); all disk-verified
   (`$HOME/tmp/opencode/f12002_tracks_v3/`, `f12001_tracks_v3/`).
-  Full MTS corpus (shared `mts_format`): 79,054/79,054 members converted, EXIT=0
-  (2026-12-14; +1,716 prefixed `CUBE_MTS` members vs the 77,338 of 2026-12-13;
-  this count covers the five `batch_convert` `mts` roots and **excludes F1 2001**,
-  whose 6,032 track `.mts` are prefixed CUBE MTS — 6,030 valid — and are converted
-  inside the F1 2001 track packages; F12001 is not yet in `DEFAULT_ROOTS["mts"]`,
-  see §12.4). The track tool routes `.mts` members through the MTS decoder and no
-  longer requires the header at offset 0. Shared archives `CDB`/`CMAPS` are resolved
-  by current code (§12.6) for F1 2002/F1 2001 track packages; F1 2000/F1CS2000 packages
-  predate that fix and are regenerated in §12.6.
+  Full MTS batch family (`batch_convert --family mts`): **90,419 scanned -> 90,416
+  written, 3 `not_cube_mts`, EXIT=0** (`$HOME/tmp/opencode/mts_full_v4/`, F1 2001
+  added as the sixth root; `mts_full_v5/` included the first material emitter;
+  `mts_full_v6/` includes 4.20/variable material-table parsing). F1 2001's 11,365
+  `.mts` include 6,032 track meshes (6,030 valid; 2 invalid submesh tables) plus
+  vehicle members. The track tool routes `.mts` members through the MTS decoder and
+  no longer requires the header at offset 0. Shared archives `CDB`/`CMAPS` are
+  resolved by current code (§12.6) for F1 2002/F1 2001 track packages; F1 2000/F1CS2000
+  packages predate that fix and are regenerated in §12.6.
   Task #12 (2026-12-11): 261/261 archives read OK. The old "745 with triangles /
   355 written" figure came from the pre-rewrite decoder; after the 2026-12-13 MTS
-  rewrite the full family run wrote all 77,338 members (79,054 from 2026-12-14).
-  MTS material/texture records are present in the payloads but not yet emitted
-  (every output uses the template material, §12.5).
+  rewrite the full family run wrote all 77,338 members (79,054 on 2026-12-14 without
+  F1 2001; 90,416 with F1 2001).
+  Embedded MTS material tables (plain 4.10/4.20 and prefixed 4.01) are parsed and
+  emitted as GTR2 material records with per-submesh material indices (§12.5; bounded
+  500-member sample: 493 source-material outputs, 500/500 reparse, 0 material-validation
+  warnings in the sample; template fallback for unparseable tables).
   F1CS2000 (2026-12-12): 118 type-5 MAS all read OK, same profile as F12000 (25,392
   `.vrl` + 5,517 `.bmp`); 100/100 sampled VRLs decode with the f1_2000 variant. Both
   F12000 and F1CS2000 are now `vrl` family roots in `batch_convert.py` (regression test).
@@ -154,7 +157,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 254 (0 failures, 3 skipped, 29 modules) | 37–160 s (load-dependent; ≤60 s guideline stale) | First for any scoped change |
+| Quick | 255 (0 failures, 3 skipped, 29 modules) | 37–160 s (load-dependent; ≤60 s guideline stale) | First for any scoped change |
 | Normal | 459 (0 failures, 5 skipped) | 718 s (2026-12-14 run, 52 modules, after the MTS rewrite) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -806,13 +809,13 @@ is decisively rejected.
 9. ~~**Metamorphic HAT regressions**~~ — **DONE**: `tests/test_hat_metamorphic.py` covers
    xz translation, uniform scaling (topology preserved) and uniform height shift with
    auto-fit; seeded rotating samples remain a nice-to-have.
-10. **MTS material/texture fidelity** — parse the material/name tables already present in
-    plain and prefixed CUBE MTS payloads and emit real GTR2 materials/texture references
-    instead of the template `WC_DRIVER_ARMS`/`DRIVER_ARMS.DDS`; probe evidence and plan in
-    §12.5. Highest offline fidelity payoff in the MTS corpus.
-11. **F1 2001 in the MTS batch family** — `DEFAULT_ROOTS["mts"]` omits F12001 though its
-    6,032 `.mts` (6,030 valid) are prefixed CUBE MTS; adding it raises full coverage to
-    ~85,084. Plan in §12.4.
+10. ~~**MTS material/texture fidelity**~~ — **DONE 2026-12-14** (`fa55398`/`c8d6e9f`):
+    plain 4.10/4.20 and prefixed 4.01 material tables parsed; GTR2 material records
+    emitted with source names/textures and per-submesh material indices; template
+    fallback retained for malformed/absent tables; tests + bounded sample (493/500).
+11. ~~**F1 2001 in the MTS batch family**~~ — **DONE 2026-12-14** (`78cfd45`):
+    F12001 added to `DEFAULT_ROOTS["mts"]`; full run 90,419 scanned -> 90,416 written
+    (3 `not_cube_mts` skips), EXIT=0.
 12. **Track-package dependency audit and stale regeneration** — current `track_to_gtr2`
     resolves GSC/F1 2000 shared archives, but old packages still reference missing
     `AdPackStockcar.gtr`, `CDB/CMAPS.gtr`; GTR1 reused TRKs reference GTR1-only shared names
@@ -901,8 +904,8 @@ items while earlier P0 items are actionable. Each item links to its §3/§6/§7 
 | 15 | Hard blockers (f0, column 4, small_b, HAT; **MTS 4.20/skinned is SOLVED**, remove from dead-end scope) — consumer tracing only (§5) | P3 | ≤8 attempts each | Decoder or documented blocker | DEAD END (do not repeat) |
 | 16 | Disk hygiene: free space, review staged `.deleteme`, stage old scratch per policy (§12.2) | P0 (operational) | ≤15 min + user review | `/home` space recovered; policy followed | OPEN |
 | 17 | Documentation/dashboard truth pass: `conversion_status.py`, FEATURES/CAPABILITIES, SUMMARY/SOURCES/corpus-reference, full-conversion-plan, status-handoff/task-plan, matrix, testing counts (§12.3) | P1 | one session | No stale claims; grep/dashboard tests pass | OPEN |
-| 18 | Add F1 2001 to `batch_convert` `mts` family + full rerun + docs counts (§12.4) | P1 | ≤20 min code + ~15 min run | F12001 included; ~85,084 written; tests pass | OPEN |
-| 19 | MTS material/texture parsing and GTR2 material emission + bounded validation (§12.5) | P1 | ≤1–2 h probe/code; rerun after | Sampled outputs preserve source material/texture names; fallback tested | OPEN |
+| 18 | Add F1 2001 to `batch_convert` `mts` family + full rerun + docs counts (§12.4) | P1 | ≤20 min code + ~15 min run | F12001 included; 90,416/90,419 written, 3 skipped; tests pass | DONE (2026-12-14) |
+| 19 | MTS material/texture parsing and GTR2 material emission + bounded validation (§12.5) | P1 | ≤1–2 h probe/code; rerun after | Sampled outputs preserve source material/texture names; fallback tested | DONE (2026-12-14; bounded 493/500 + full rerun v6) |
 | 20 | Track-package shared-ref fixes & stale regeneration: GTR1 TRK conventions, GSC 13, F1 2000/F1CS2000 17+17, TC2000 SantaFe, AMS Caruaru (§12.6) | P1 | ≤1 session code + 20 min–2 h runs | `unresolved_mas == []`; all TRK refs resolve | OPEN |
 | 21 | Extend `track_package_report.py` with semantic/dependency audit (TRK refs, AIW/GDB, materials, GMT reparse) + tests; audit all packages (§12.7) | P1 | one session + ≤30 min audit | 0 unresolved refs on regenerated packages; classified residuals | OPEN |
 | 22 | Vehicle-side coverage: AMS/SCE/Copa `convert_car` batches, SCGT car-format bounded investigation (§12.8) | P2 | Copa min; SCE/AMS bounded ≤30 min; full optional background | Manifest/report per family; matrix `?` filled; SCGT documented | OPEN |
@@ -935,11 +938,10 @@ every verified change.
 ### 12.0 Where we are (verified 2026-12-14)
 
 - **CUBE MTS geometry is decoded** and the full `batch_convert` MTS family converts
-  **79,054/79,054 (100%)** across the five roots (F1 2002 13,100; F1 Challenge 14,834;
-  NASCAR SimRacing 26,473; NT2003 10,397; NT2004 14,250), including prefixed payloads.
-  Per-submesh meshes and source normals/UVs are preserved (200/200 sampled outputs have UVs;
-  95–97/200 multi-submesh). **F1 2001's 6,032 prefixed `.mts` are not yet in the batch
-  family** — 6,030 are convertible and are covered by the track packages (§12.4).
+  **90,416/90,419 (3 `not_cube_mts` skips)** across six roots (F1 2002 13,100;
+  F1 2001 11,365; F1 Challenge 14,834; NASCAR SimRacing 26,473; NT2003 10,397;
+  NT2004 14,250), including prefixed payloads. Per-submesh meshes, source normals/UVs
+  and embedded material names/textures are emitted (§12.5; template fallback retained).
 - **F1 track packages** (2026-12-14, current decoder): F1 2000 17/17 (14,177 converted,
   0 failed, 17,898 written); F1 2001 17/17 (13,803 converted, 3 failed members, 19,172
   written); F1 2002 17/17 (16,180 converted, 0 failed, 23,325 written); F1CS2000 17/17
@@ -948,9 +950,11 @@ every verified change.
   NT2004 21/21, GTR1 14/14 track packages exist. **Several early packages are stale**
   because they predate the shared-archive resolver (§12.6), and reused GTR1 TRKs reference
   GTR1-only shared names.
-- **MTS material/texture fidelity is unimplemented**: every converted MTS GMT currently uses
-  the template material `WC_DRIVER_ARMS` / `DRIVER_ARMS.DDS` even though the source payload
-  contains material names and `.BMP`/`.DDS` texture references (§12.5).
+- **MTS material/texture fidelity is implemented** (2026-12-14): embedded material tables
+  are parsed for plain 4.10/4.20 and prefixed 4.01 and emitted as GTR2 material records
+  with per-mesh indices; template fallback remains for malformed/absent tables. Full
+  rerun `mts_full_v6/`: 90,416/90,419 written; 200/200 sampled outputs re-parse,
+  195/200 carry source materials, 0 material warnings. (v5 was superseded by v6.)
 - **Vehicle-side**: `veh_family_batch` covers 19 families but not AMS (1,310 `.veh`),
   SCE (503 `.veh`) or Copa (18 `.veh`); a bounded Copa probe converted `CamaroSS_SC`
   (129 meshes, 231 archive members, 0 failed). SCGT has no loose `.veh/.car/.hdv` (§12.8).
@@ -1088,7 +1092,7 @@ quick` passes after code/test changes (report mode/duration/tests/failures).
 **Budget**: one session, low risk.
 **Evidence**: diff + targeted tests + grep audit log.
 
-### 12.4 F1 2001 in the MTS batch family (P1)
+### 12.4 F1 2001 in the MTS batch family (P1) - DONE 2026-12-14
 
 **Objective**: include F1 2001's prefixed CUBE MTS track meshes in full-family batch
 coverage and make documented totals truthful.
@@ -1112,12 +1116,18 @@ NascarSimRacing, NT2003, NT2004)` and omits `F12001`; probe over
 5. Sample-reparse 200 outputs (`gmt_format.parse_gmt`, UVs); record report; update §2.2,
    §12.0, matrix/CAPABILITIES/FEATURES/CHANGES to the new total (only after verified).
 
+**Done 2026-12-14**: `78cfd45` added F12001 to `DEFAULT_ROOTS["mts"]` + tests;
+`batch_convert --family mts` full rerun: **90,419 scanned -> 90,416 written, 3
+`not_cube_mts`, EXIT=0** (`$HOME/tmp/opencode/mts_full_v4/`; expected ~85,084 was
+based on track `.mts` only — full F12001 corpus has 11,365 `.mts`, including vehicle
+meshes). Tests and quick tier pass.
+
 **Done-when**: F12001 included in `mts` family; full run report classified and disk-verified;
 docs/changelog record the new total with evidence path.
 **Budget**: <= 20 min code/tests; run ~5–15 min (4 workers).
 **Evidence**: `$HOME/tmp/opencode/mts_full_v4/` + report; test log.
 
-### 12.5 MTS material/texture fidelity mapping (P1 — highest offline fidelity win)
+### 12.5 MTS material/texture fidelity mapping (P1) - DONE 2026-12-14
 
 **Objective**: stop emitting the template GMT material for every MTS mesh; carry source
 material names/texture references into GTR2 GMT materials.
@@ -1151,11 +1161,19 @@ the geometry table at `header+280`.
 5. Bounded conversion of 100–200 sampled members: compare output material strings/texture
    refs with source and reparse with `gmt_format`; then (if disk permits) rerun
    `batch_convert --family mts` and sample-reparse; update docs/CHANGES.
+**Done 2026-12-14**: implemented `read_cube_materials()` (plain 4.10 80-byte entries,
+4.20 84-byte entries, variable-size 64..160 scan for glow/special materials, prefixed
+4.01 table scan) and `build_material_tail()` (clones template stage layout, patches
+material name + texture slots, updates material count; per-submesh `record[2]`).
+Bounded 500-member sample across five titles: 493 emit source materials, 500/500
+reparse, 0 material-validation warnings in sample; fallback template material for
+absent/malformed tables. `mts_full_v6/` full rerun verified (90,416/90,419 written; 200/200 re-parse, 195/200 source materials, 0 material warnings).
+
 **Done-when**: sampled corpus outputs carry source material names/texture references (not
 `WC_DRIVER_ARMS`), fallback is tested, tests/quick pass; documented limitation if any
 material type cannot be mapped.
 **Budget**: probe + parser/emitter/tests <= 1–2 h; full rerun ~5–15 min + disk.
-**Evidence**: `$HOME/tmp/opencode/mts_materials_probe/`, new `mts_full_*` outputs, tests.
+**Evidence**: `mts_materials_probe` notes inline in this section, `mts_full_v6/` outputs, tests.
 
 ### 12.6 Track-package shared-ref fixes and stale package regeneration (P1)
 
@@ -1375,8 +1393,8 @@ Do not rerun a rejected experiment without materially new evidence; add a row to
 | #15 hard blockers | MTS SOLVED; others remain dead ends |
 | #16 disk hygiene | OPEN (§12.2) |
 | #17 docs/dashboard truth pass | OPEN (§12.3) |
-| #18 F1 2001 MTS batch family | OPEN (§12.4) |
-| #19 MTS material/texture mapping | OPEN (§12.5) |
+| #18 F1 2001 MTS batch family | DONE (90,416/90,419 written) |
+| #19 MTS material/texture mapping | DONE (bounded 493/500; full rerun v6) |
 | #20 track package refs + stale regeneration | OPEN (§12.6) |
 | #21 track package semantic validator | OPEN (§12.7) |
 | #22 vehicle coverage AMS/SCE/Copa + SCGT | OPEN (§12.8) |

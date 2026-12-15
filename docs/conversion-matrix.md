@@ -33,12 +33,12 @@ simulator can advance past 4 until that changes.
 | Sports Car GT | 2 - 13,292/13,293 VRL members; 61/61 track archives packaged (13,292 converted, 1 failed) | 0/1 - no `.veh/.car` loose files; legacy car data uninvestigated | Single invalid member classified (internally inconsistent). |
 | F1 2000 | 2 - 118/118 MAS read; 25,392 VRL members converted | 3 - 50 archive members, 0 failed | Textures extract as BMP (1,355 in a 40-archive sample). |
 | F1 Championship Season 2000 | 2 - 118 type-5 MAS read OK; VRL variant decoded (100/100) | 3 - vehicle batch | Subset of the F1 2000 format family. |
-| F1 2001 | 3 - 80/80 MAS read; 17/17 layouts packaged, 13,803 converted / 3 failed, 19,172 written | 3 - 29 archive members | 17 `.hdv` → `.hdc` (15 uppercase `.HDV`, case fix); 6,032 prefixed `.mts` (6,030 valid) not yet in `batch_convert` `mts` root (§12.4). |
-| F1 2002 | 3 - 63/63 MAS read; 13,100 MTS members; 17/17 layouts packaged, 16,180 converted / 0 failed, 23,325 written | 3 - 115 archive members, 129 textures | MTS material/texture mapping pending (§12.5). |
-| F1 Challenge 99-02 | 3 - 14,834 MTS members; full MTS-family run wrote 79,054/79,054 (200/200 sampled re-parse) | 3 - 42 archive members, 132 textures | MTS material/texture mapping pending (§12.5). |
+| F1 2001 | 3 - 80/80 MAS read; 17/17 layouts packaged, 13,803 converted / 3 failed, 19,172 written; 11,365 `.mts` now in batch family (90,416/90,419 family total) | 3 - 29 archive members | 17 `.hdv` → `.hdc` (15 uppercase `.HDV`, case fix); 6,032 track `.mts` (6,030 valid), 3 `not_cube_mts` skips family-wide. |
+| F1 2002 | 3 - 63/63 MAS read; 13,100 MTS members; 17/17 layouts packaged, 16,180 converted / 0 failed, 23,325 written | 3 - 115 archive members, 129 textures | Embedded MTS materials parsed and emitted (template fallback for unparseable tables). |
+| F1 Challenge 99-02 | 3 - 14,834 MTS members; full MTS-family run wrote 90,416/90,419 (200/200 sampled re-parse) | 3 - 42 archive members, 132 textures | Embedded MTS materials parsed and emitted (template fallback for unparseable tables). |
 | NASCAR Thunder 2003 | 2 - 179/179 MAS read; MTS sample 8 written; `.hdv`→`.hdc` 70/70 | 3 - 760 archive members, 760 textures, 0 failed | |
 | NASCAR Thunder 2004 | 2 - 136/136 MAS read; MTS sample 0 written | 3 - 236 archive members, 239 textures, 0 failed | 81 `.skn` skins parse. |
-| NASCAR SimRacing | 4 - 125/125 layouts packaged: 92,022 MTS meshes converted, 0 failed, 133,635 written; MTS family 79,054/79,054 | 3 - 823 archive members, 1,533 textures, 0 failed | Vertex buffer + bind-matrix bone table decoded 2026-12-13. |
+| NASCAR SimRacing | 4 - 125/125 layouts packaged: 92,022 MTS meshes converted, 0 failed, 133,635 written; MTS family 90,416/90,419 | 3 - 823 archive members, 1,533 textures, 0 failed | Vertex buffer + bind-matrix bone table decoded 2026-12-13. |
 
 ## Declared simulators without a local corpus
 

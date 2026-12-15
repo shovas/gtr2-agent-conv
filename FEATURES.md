@@ -444,7 +444,7 @@ python3 mts_format.py <file.mts>
 python3 mts_format.py --detail <file.mts>
 ```
 
-**Decoded**: CUBE MTS 4.10/4.20 vertex buffer (stride 48/64, positions at +0, normals/UVs, skinned weights + bone indices + bind-matrix bone table), per-submesh records, triangle/index buffers and embedded material/name tables (including prefixed payloads). `mts_format.to_gtr2_gmt()` emits one GTR2 mesh per CUBE submesh with source normals/UVs; the full MTS batch family converts 79,054/79,054 members (100%). **Limitations**: material/texture records are not yet mapped to GTR2 material records (template material is reused); in-game acceptance untested.
+**Decoded**: CUBE MTS 4.10/4.20 vertex buffer (stride 48/64, positions at +0, normals/UVs, skinned weights + bone indices + bind-matrix bone table), per-submesh records, triangle/index buffers and embedded material/name tables (including prefixed payloads). `mts_format.to_gtr2_gmt()` emits one GTR2 mesh per CUBE submesh with source normals/UVs; the full MTS batch family converts 90,416/90,419 members (3 skips). Embedded material names/texture references are mapped to GTR2 material records (template fallback for unparseable tables). **Limitations**: in-game acceptance untested.
 
 ## 17. Inspect `RaceGMT` material/stage blocks (Race 07 DLC)
 

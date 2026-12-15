@@ -1,6 +1,12 @@
 # Knowledge changelog
 
 ## 2026-12-14
+- F12001 added to `batch_convert` `mts` roots: full MTS family 90,419 scanned ->
+  90,416 written (3 not_cube_mts). Embedded MTS material tables parsed and emitted
+  to GTR2 material records (`read_cube_materials`/`build_material_tail`; 4.10/4.20
+  variable entries + prefixed 4.01; template fallback). GTR1 shared TRK names
+  rewritten (teammaps2/Skies_*). `track_package_report.py --audit` added.
+  Docs/dashboard truth pass applied.
 - Mission plan refreshed (§12 rewritten with detailed tasks #16–#25): disk hygiene
   (28 GB free), docs/dashboard truth pass, F1 2001 MTS batch root, MTS material/texture
   mapping, stale track-package regeneration + GTR1 TRK conventions, track-package audit,

@@ -2,6 +2,27 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 - F1 2001 MTS batch coverage, embedded material mapping, GTR1 TRK and package audit
+
+- F1 2001 added to the `batch_convert --family mts` roots: full MTS family run
+  **90,419 scanned -> 90,416 written, 3 `not_cube_mts`**, EXIT=0 (includes all
+  11,365 F12001 `.mts`; 6,030/6,032 track members valid).
+- CUBE MTS embedded material tables are now parsed (plain 4.10 80-byte / 4.20
+  84-byte / variable special entries 64-160; prefixed 4.01) and emitted as GTR2
+  material records with source names/textures and per-submesh material indices;
+  template-material fallback retained for malformed/absent tables. Bounded
+  500-member sample: 493 emit source materials, 500/500 reparse, 0 validation
+  warnings; full rerun `mts_full_v6/` sample: 195/200 source materials, 200/200
+  re-parse, 0 material warnings.
+- Reused GTR1 source TRKs now rewrite GTR1-only shared names to GTR2 conventions
+  (`teammaps.gtr` -> `teammaps2.gtr`, `Skies*.gtr` -> layout stock sky archive).
+- `track_package_report.py --audit` checks TRK MASFile references (package,
+  content dir, stock shared names), AIW waypoints, GDB parse and sampled
+  GMT/material validity.
+- Documentation/dashboard truth pass (stale MTS/GSC/RaceRoom/F1 claims, matrix,
+  full-conversion-plan, testing counts) and refreshed mission plan.
+
+
 ## 2026-12-14 - Next-steps plan refreshed as the live mission document
 
 `docs/current-mission.md` §12 now plans every remaining task in detail: disk hygiene
