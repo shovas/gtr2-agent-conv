@@ -17,7 +17,8 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   15 locations, 34 TRKs, 187 MAS refs, 68 SearchPaths, 12,197 mesh refs, 34 AIWs
   (36,651 waypoints/4,938 grid entries), 34 GDBs → 0 problems. Updated §13
   N15/N16 (and refreshed stale N12 bounded-triage progress), CAPABILITIES,
-  knowledge changelog. Quick tier 296/0/3 (42 modules, 33.5 s).
+  knowledge changelog. Quick tier 296/0/3 (42 modules, 33.5 s); normal
+  tier 503/0/5 (65 modules, 592.5 s, over 300 s guideline).
 
 ## 2026-12-15 18:45:00 -0500 - Run bounded AMS complete-vehicle subset and triage glass-member failures
 
