@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-15 00:38:17 -0500
+- Added `knowledge/topics/tmp-cleanup-archive.md` and indexed it in
+  `knowledge/INDEX.md` (Ops row + quick-navigation questions): quick reference
+  for the `~/tmp` cleanup series, `../gtr2-project-archive/` layout/finding
+  guide, runtime state, manifest verification, rules and post-cleanup sanity
+  evidence. Cross-linked from `docs/archive-reorganization-20261215.md`.
+
 ## 2026-12-15 00:30:00 -0500
 - Reorganized the three `../tmpdir-cleanup-keeps-*` folders into
   `../gtr2-project-archive/` (semantic subdirs `conversion-reports/`,

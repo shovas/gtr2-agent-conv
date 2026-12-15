@@ -239,6 +239,9 @@ print(len(listed), 'listed;', len(actual), 'actual; bad:', bad,
 PY
 ```
 
+Knowledge-base quick reference / finding guide: `knowledge/topics/tmp-cleanup-archive.md`
+(indexed in `knowledge/INDEX.md`).
+
 ## Notes / rules going forward
 
 - **Do not move this archive back into `~/tmp`**; TMPDIR remains disposable

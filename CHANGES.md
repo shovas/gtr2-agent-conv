@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 00:38:17 -0500 - Add knowledge-base topic for TMPDIR cleanup archive
+
+- Added `knowledge/topics/tmp-cleanup-archive.md` (indexed in
+  `knowledge/INDEX.md` with quick-navigation question): quick reference for the
+  cleanup series, `../gtr2-project-archive/` layout/finding guide, restored
+  runtime state, verification/manifest commands, rules, and post-cleanup sanity
+  results. Linked from `docs/archive-reorganization-20261215.md`.
+
+
 ## 2026-12-15 00:30:00 -0500 - Reorganized cleanup keep folders into project archive
 
 - Decided not to move curated keep folders back into disposable `~/tmp`
