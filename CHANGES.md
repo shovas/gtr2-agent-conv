@@ -22,7 +22,7 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   members, 527 textures, 0 invalid/failed/unresolved meshes; GSC full 2/2 still
   clean; archived reports refreshed. Updated §13 N5/N3/N9, conversion matrix,
   CAPABILITIES and knowledge topics. Quick tier 292/0/3 (40 modules,
-  46.7 s).
+  46.7 s); normal tier 499/0/5 (63 modules, 522.6 s, over 300 s guideline).
 
 ## 2026-12-15 16:15:00 -0500 - Add bounded media extension gap inventory across source titles
 
