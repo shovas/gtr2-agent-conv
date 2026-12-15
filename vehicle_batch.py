@@ -192,6 +192,8 @@ def _compact_report(report: dict) -> dict:
         "error": report.get("error"),
         "meshes": report.get("meshes", 0),
         "failed_meshes": len(report.get("failed_meshes") or []),
+        "failed_archive_members": (
+            report.get("failed_archive_members") or [])[:10],
         "archive_members": report.get("archive_members", 0),
         "car_stubs": report.get("car_stubs", 0),
         "veh_converted": report.get("veh_converted", 0),

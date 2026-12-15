@@ -2,6 +2,24 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 18:15:00 -0500 - Complete full SCE vehicle batch; fix GenString placeholder and archive-failure reporting
+
+- Fixed `.veh` field parsing to ignore empty duplicate lines: `FVee_1.veh`
+  `GenString=1` followed by commented placeholder `GenString=` no longer loses
+  the value; numeric `<1>` tokens now resolve per vehicle (1/0), resolving 66
+  wheel-style refs in F_Vee (`FVee__FVee_*.cas`) and eliminating 68 converter
+  unresolved CAS refs. Added regression test.
+- `convert_car` now records source archive conversion failures in
+  `failed_archive_members` and `failed_meshes`, exposed in compact batch reports
+  (F_Vee: `FVee.mas/F_VEE_CPIT_BODY_A.GMT` zero-face GMT member).
+- Ran full SCE `vehicle_batch --source-compare --jobs 4`: 21/21 model roots,
+  503 `.veh`→`.car`, 3,617 meshes, 8,584 archive members, 2,473 textures,
+  250.1 s (`sce_full_batch_20261215.json`). 20/21 models strict-valid +
+  audit-clean + source-compare preserved; `F_Vee` is invalid solely due the one
+  source-side zero-face member referenced by 2 variant CAS files. Updated §13
+  N1/N3/N9, matrix, CAPABILITIES and knowledge topics. Quick tier
+  294/0/3 (41 modules, 38.3 s).
+
 ## 2026-12-15 17:45:00 -0500 - Add vehicle source-gap taxonomy report; verify SCE embedded-overlay conversion
 
 - Added `vehicle_source_gap_report.py` + quick test: builds per-model `SourceVFS`

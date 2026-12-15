@@ -178,7 +178,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 293 (0 failures, 3 skipped, 41 modules) | 39.3 s (2026-12-15 run after source-gap taxonomy) | First for any scoped change |
+| Quick | 294 (0 failures, 3 skipped, 41 modules) | 38.3 s (2026-12-15 run after full SCE batch fixes) | First for any scoped change |
 | Normal | 500 (0 failures, 5 skipped, 64 modules) | 493.2 s (2026-12-15 run after source-gap taxonomy; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1016,7 +1016,7 @@ every verified change.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
-  date-named keep folders: now 1,621 files on disk; 1,620 manifest entries, 103.30 MB after 2026-12-15 reports;
+  date-named keep folders: now 1,623 files on disk; 1,622 manifest entries, 103.40 MB after 2026-12-15 reports;
   `MANIFEST.json`) per `docs/tmpdir-policy.md` and
   `docs/archive-reorganization-20261215.md` (includes input helpers
   `tools-and-scripts/tools/{win_click.py,xdotool,python-win32}`, scripts,
@@ -1690,8 +1690,10 @@ hdv/graphics/sounds, 1 loose; 0 decode failures), Copa 18/18 (17 embedded), GSC
 added). SCE representative batches with embedded overlays are now all strict-valid
 + audit-clean + source-compare preserved: `F_Extreme` 24 cars/103 meshes/464
 members/193 textures (51.3 s) and `CamaroSS_SC` 11 cars/129 meshes/252 members/21
-textures (31.4 s, 0 unresolved — prior 24 residual CAS refs resolved). Remaining:
-full SCE/AMS batch reruns, AMS encryption scheme, helper-wide VFS routing.
+textures (31.4 s, 0 unresolved — prior 24 residual CAS refs resolved). Full SCE batch run subsequently completed: 21 roots/503 cars, 20 strict-valid+
+audit-clean, only `F_Vee` invalid due one zero-face source GMT member
+(`FVee.mas/F_VEE_CPIT_BODY_A.GMT`; report `sce_full_batch_20261215.json`).
+Remaining: full AMS batch reruns, AMS encryption scheme, helper-wide VFS routing.
 
 **Steps (remaining)**:
 0. Verify SCE/Copa real samples across representative nested/top-level vehicles,
@@ -1778,7 +1780,18 @@ overlays (0 unresolved; `sce_fextreme_batch_20261215.json`,
 RF1 `rTrainer` — all strict-valid + audit-clean + source-compare preserved. Source
 gap taxonomy (`vehicle_source_gaps_20261215.json`) now covers SCE 503/503 core
 complete through embedded overlays, AMS 42/1,310 complete with 1,268 missing core
-refs and 365 decode-failed AMS.exe resources, GSC 35/35, Copa 18/18, RF1 271/272. Fixed `.ini` engine misclassification (`SFX=...RPMTorque`
+refs and 365 decode-failed AMS.exe resources, GSC 35/35, Copa 18/18, RF1 271/272.
+**SCE full batch COMPLETE 2026-12-15** (`sce_full_batch_20261215.json`, --jobs 4,
+250.1 s): 21/21 model roots converted, 503 `.veh`→`.car`, 3,617 meshes, 8,584
+archive members, 2,473 textures, 0 converter unresolved refs and source-compare
+preserved; 20/21 models strict-valid + audit-clean. Residual: `F_Vee` invalid due
+one source archive member `FVee.mas/F_VEE_CPIT_BODY_A.GMT` failing geometry gate
+(decrypts skip=4 to old-layout GMT with 0 submeshes/0 faces) → 2 unresolved CAS
+mesh refs (2 variant `.cas` × same missing member); 66 `<1>` wheel-style refs
+resolved after fixing duplicate empty `GenString=` placeholder parsing
+(per-`.veh` GenString 1/0 -> `<1>` resolves 1/0). Physics warnings (non-blocking):
+2 selected-gear-ratio-decreasing, 1 suspension 4.04 Hz. Fixed `convert_car` report
+to expose source archive failures (`failed_archive_members`/`failed_meshes`). Fixed `.ini` engine misclassification (`SFX=...RPMTorque`
 in `*_Upgrades.ini` no longer creates spurious `.eng`) and `.bmw`/shared-archive
 handling. Remaining: full SCE/AMS reruns (incomplete source), RaceRoom
 performance profiling (pure-Python JCA slow), and descriptor-less F1C/NT2004
@@ -1872,9 +1885,12 @@ Synthetic test verifies duplicate `RPMTorque` lines are preserved. Full RF1
 Howston 2+2, Rayzor 3+3, rTrainer 1+1; virtual upgrade engine modifiers
 (`GeneralTorqueMult`, `GeneralPowerMult`, `GeneralEngineBrakeMult`,
 `TorqueCurveShift`) absent from source files are reported in
-`unresolved_upgrade_hdv` rather than invented. Remaining: those virtual engine
-modifiers/actual torque multiplication (not in GTR2 hdc transfer), style/name
-tokens beyond GenString/digit/upgrade forms, broader variant audits.
+`unresolved_upgrade_hdv` rather than invented. `GenString` parsing now ignores
+empty duplicate placeholder lines (`GenString=0` followed by `GenString= // ...`)
+so F_Vee `<1>` resolves per-vehicle GenString 0/1 (66 wheel refs resolved).
+Remaining: those virtual engine modifiers/actual torque multiplication (not in
+GTR2 hdc transfer), style/name tokens beyond GenString/digit/upgrade forms,
+broader variant audits.
 
 **Steps**:
 1. Map each `.veh`'s upgrade class/levels (from `Upgrades`/AIList/UpgradeType/
@@ -2057,7 +2073,9 @@ failed); RF1 full 13/13 models clean (272 `.car`, 1,535 meshes, 4,127 members,
 527 textures, 0 invalid/failed/unresolved meshes, 12 non-fatal unresolved `.hdc`
 refs + 1 `.veh` ref + 1 gear-ratio warning); GSC full 2/2 models clean (35 cars/
 221 meshes/669 members/204 textures); Copa full 2/2 models clean (18 cars/910
-meshes/1,234 members/52 textures). Reports `bmw_full_batch_20261215.json`,
+meshes/1,234 members/52 textures); SCE full 21/21 model roots (503 cars/3,617
+meshes/8,584 members/2,473 textures, 20/21 strict-valid+audit-clean; F_Vee
+residual one zero-face source GMT member). Reports `bmw_full_batch_20261215.json`,
 `rf1_full_batch_20261215.json`, `gsc_full_batch_20261215.json`,
 `copa_full_batch_20261215.json`.
 This fixed two real bugs: `.bmw`/`.gtl`-style archive refs were not in the

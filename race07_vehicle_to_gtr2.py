@@ -890,7 +890,10 @@ def _convert_veh_to_car(rel: Path, data: bytes,
         body = line.split("//", 1)[0]
         m = re.match(r"^\s*([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
         if m:
-            src_vals[m.group(1).lower()] = m.group(2).strip()
+            key = m.group(1).lower()
+            value = m.group(2).strip()
+            if value or key not in src_vals:
+                src_vals[key] = value
 
     drop_keys = {"cockpit", "cameras", "spinner", "upgrades", "rims"}
     ref_keys = {"hdvehicle": ".hdc", "graphics": ".cas",
@@ -1321,7 +1324,10 @@ def _veh_upgrade_hdv_lines(veh_rel: Path, veh_data: bytes,
         body = line.split("//", 1)[0]
         m = re.match(r"^\s*([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
         if m:
-            src_vals[m.group(1).lower()] = m.group(2).strip().strip('"')
+            key = m.group(1).lower()
+            value = m.group(2).strip().strip('"')
+            if value or key not in src_vals:
+                src_vals[key] = value
     upg_ref = src_vals.get("upgrades", "")
     if not upg_ref:
         return []
@@ -1389,7 +1395,10 @@ def _veh_token_map(veh_rel: Path, veh_data: bytes,
         body = line.split("//", 1)[0]
         m = re.match(r"^\s*([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
         if m:
-            src_vals[m.group(1).lower()] = m.group(2).strip().strip('"')
+            key = m.group(1).lower()
+            value = m.group(2).strip().strip('"')
+            if value or key not in src_vals:
+                src_vals[key] = value
     resolved = dict(default_map)
     gen_string = src_vals.get("genstring", "")
     if gen_string and gen_text is not None:
@@ -1624,6 +1633,13 @@ def convert_car(source: str | Path, target: str | Path,
                 "converted": arc_report["converted"],
                 "failed": arc_report["failed"],
                 "written": arc_report["written"]}
+            if arc_report.get("failed"):
+                report["failed_meshes"].append(
+                    f"{rel.as_posix()}: {arc_report['failed']} failed member(s)")
+                report.setdefault("failed_archive_members", []).append({
+                    "archive": rel.as_posix(),
+                    "failed": arc_report["failed"],
+                })
             report["meshes"] += arc_report["converted"]
             report["archive_members"] += arc_report["written"]
             source_archives.append(
@@ -1672,7 +1688,10 @@ def convert_car(source: str | Path, target: str | Path,
             body = line.split("//", 1)[0]
             m = re.match(r"^\s*([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
             if m:
-                veh_vals[m.group(1).lower()] = m.group(2).strip()
+                key = m.group(1).lower()
+                value = m.group(2).strip()
+                if value or key not in veh_vals:
+                    veh_vals[key] = value
         graphics_ref = veh_vals.get("graphics")
         if not graphics_ref:
             continue
@@ -1776,7 +1795,10 @@ def convert_car(source: str | Path, target: str | Path,
             body = line.split("//", 1)[0]
             m = re.match(r"^\s*([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
             if m:
-                veh_vals[m.group(1).lower()] = m.group(2).strip()
+                key = m.group(1).lower()
+                value = m.group(2).strip()
+                if value or key not in veh_vals:
+                    veh_vals[key] = value
         hdv_ref = veh_vals.get("hdvehicle")
         if not hdv_ref:
             continue

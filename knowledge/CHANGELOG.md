@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 18:15:00 -0500
+- Fixed duplicate empty GenString placeholder parsing (+ test, 66 F_Vee refs);
+  source archive failure reporting; full SCE batch 21 roots/503 cars/3,617
+  meshes/8,584 members (20/21 clean, F_Vee residual zero-face source GMT
+  member); §13 N1/N3/N9/matrix updated.
 ## 2026-12-15 17:45:00 -0500
 - Added `vehicle_source_gap_report.py` + test; archived SCE/AMS/GSC/Copa/RF1
   source taxonomy (SCE 503/503 core-complete via embedded overlay; AMS 42/1310;

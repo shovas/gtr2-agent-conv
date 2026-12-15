@@ -277,6 +277,16 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   rTrainer etc. Virtual engine keys absent from source (`GeneralTorqueMult`,
   `GeneralPowerMult`, `GeneralEngineBrakeMult`, `TorqueCurveShift`) are reported
   in `unresolved_upgrade_hdv`; duplicate physics lines (`RPMTorque`) preserved.
+- **Full SCE batch (2026-12-15)**: `vehicle_batch --family sce --source-compare
+  --jobs 4` completed 21/21 roots, 503 cars, 3,617 meshes, 8,584 archive
+  members, 2,473 textures in 250.1 s (`sce_full_batch_20261215.json`). 20/21
+  models strict-valid+audit-clean with source physics preserved and 0 converter
+  unresolved refs; `F_Vee` residual is source-side: `FVee.mas/F_VEE_CPIT_BODY_A.GMT`
+  fails geometry gate (skip=4 decrypt -> old-layout GMT, 0 submeshes/0 faces),
+  yielding 2 unresolved CAS refs in its 2 GenString variant `.cas` files.
+  Duplicate empty `GenString=` placeholder parsing fix resolved 66 `<1>`
+  wheel-token refs; `failed_archive_members`/`failed_meshes` now report source
+  archive conversion failures.
 - **Physics checks**: `vehicle_physics_checks.py` now searches nested team paths
   recursively for `.eng/.grb/.hdc/.tyr` (multi-team trees such as Copa `Marcas`).
 - **Typical commands**:

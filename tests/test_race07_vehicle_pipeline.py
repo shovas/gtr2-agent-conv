@@ -765,6 +765,20 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                 "gen_token_choices": {}, "resolved_gen_tokens": {}}),
             "MeshFile=CRU_BODY_WHT_A.gmt\r\n")
 
+    def test_genstring_numeric_token_ignores_empty_duplicate_line(self):
+        from pathlib import Path as _Path
+        veh = (b"GenString=0\r\n"
+               b"GenString=       // Used to generate GMT names\r\n"
+               b"Graphics=Car.gen\r\n")
+        gen = "MeshFile=F_VEE_LR_WH_0<1>_LOD_A.gmt\r\n"
+        resolved = pipeline._veh_token_map(
+            _Path("Teams/Car.veh"), veh, {}, {}, {}, gen_text=gen)
+        self.assertEqual(resolved.get("1"), "0")
+        self.assertTrue(
+            "F_VEE_LR_WH_00_LOD_A.gmt" in pipeline._resolve_gen_tokens(
+                gen, resolved,
+                {"gen_token_choices": {}, "resolved_gen_tokens": {}}))
+
     def test_bmw_archive_cas_reference_is_rewritten_to_gtr(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         template = _find_gtr2_gmt_template()
