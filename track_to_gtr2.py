@@ -107,6 +107,31 @@ def _gtr2_template() -> bytes | None:
     return _TEMPLATE or None
 
 
+def _mesh_member_name(name: str) -> str:
+    """Return the GTR2 archive member name for a converted mesh member.
+
+    CUBE MTS and VRL payloads are converted to GTR2 GMb data; their archive
+    member name must carry the ``.gmt`` extension so TRK MeshFile lookups and
+    GTR2's loader find them.
+    """
+    p = Path(name)
+    if p.suffix.lower() in (".mts", ".vrl"):
+        return p.stem + ".gmt"
+    return name
+
+
+def _rewrite_trk_meshfiles(trk_text: str) -> str:
+    """Rewrite TRK ``MeshFile=`` values ending in ``.mts``/``.vrl`` to ``.gmt``."""
+    out = []
+    for line in trk_text.splitlines(keepends=True):
+        m = re.match(r"^(\s*MeshFile\s*=\s*)(\S+)(.*)$", line, re.I | re.S)
+        if m and Path(m.group(2)).suffix.lower() in (".mts", ".vrl"):
+            value = Path(m.group(2)).stem + ".gmt"
+            line = m.group(1) + value + m.group(3)
+        out.append(line)
+    return "".join(out)
+
+
 def _cube_mts_scene(data: bytes) -> dict | None:
     """Return the MTS scene when ``data`` holds a CUBE MTS payload.
 
@@ -246,7 +271,8 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
             converted = _convert_member_bytes(entry.name, entry.data)
             if converted is not None:
                 entry = mas_tool.Entry(
-                    name=entry.name, offset=0, size=len(converted), zsize=0,
+                    name=_mesh_member_name(entry.name), offset=0,
+                    size=len(converted), zsize=0,
                     type=entry.type, flags=entry.flags, data=converted)
                 report["converted"] += 1
             else:
@@ -288,7 +314,8 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     report["scn_source"] = source_scn.name if source_scn is not None else "synthesized"
 
     search_dirs = [layout, location, location.parent,
-                   location.parent / "Shared", location.parent / "Common",
+                   location.parent / "shared", location.parent / "Shared",
+                   location.parent / "Common",
                    location.parent.parent, location.parent.parent / "Shared",
                    location.parent.parent / "Vehicles"]
     referenced = []
@@ -298,6 +325,15 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             if m:
                 referenced.append(Path(m.group(1).replace("\\", "/")).stem)
 
+    if not referenced and source_trk is not None:
+        trk_text = _config_bytes(source_trk).decode("latin-1")
+        for line in trk_text.splitlines():
+            m = re.match(r"^\s*MASFile\s*=\s*(.+?)\s*$", line, re.I)
+            if m:
+                value = m.group(1).split("//", 1)[0].strip().strip('"')
+                stem = Path(value.replace("\\", "/")).stem
+                if stem and stem.lower() not in {"teammaps", "skies", "misc"}:
+                    referenced.append(stem)
     archives = []
     if referenced:
         for stem in referenced:
@@ -388,6 +424,7 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             scn_text = "\r\n".join(scn_lines)
         trk = text_convert.scn_to_trk(scn_text, track_name=location.name)
         report["trk_source"] = "scn" if source_scn is not None else "synthesized" 
+    trk = _rewrite_trk_meshfiles(trk)
     trk_path = target / f"{name or layout.name}.trk"
     trk_path.write_text(trk, encoding="latin-1")
     report["trk"] = trk_path.name

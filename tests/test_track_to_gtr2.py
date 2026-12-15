@@ -117,6 +117,47 @@ class AmsTrackPackageTest(unittest.TestCase):
         gmt = gmt_format.parse_gmt(entry.name, data=converted)
         self.assertTrue(gmt.meshes)
 
+    def test_mesh_member_names_and_trk_meshfile_extensions(self):
+        """Converted MTS/VRL members become .gmt and TRK MeshFile matches."""
+        self.assertEqual(track_to_gtr2._mesh_member_name("PLANE53.MTS"),
+                         "PLANE53.gmt")
+        self.assertEqual(track_to_gtr2._mesh_member_name("TRACK.VRL"),
+                         "TRACK.gmt")
+        self.assertEqual(track_to_gtr2._mesh_member_name("ROAD.GMT"),
+                         "ROAD.GMT")
+        text = ("CUBEASF\r\n"
+                "  MeshFile=backdrop1.MTS CollTarget=True HATTarget=True \r\n"
+                "  MeshFile=road.VRL CollTarget=True HATTarget=True\r\n"
+                "  MeshFile=skyboxi.gmt CollTarget=False HATTarget=False\r\n")
+        out = track_to_gtr2._rewrite_trk_meshfiles(text)
+        self.assertIn("MeshFile=backdrop1.gmt CollTarget=True HATTarget=True ", out)
+        self.assertIn("MeshFile=road.gmt CollTarget=True HATTarget=True", out)
+        self.assertIn("MeshFile=skyboxi.gmt CollTarget=False", out)
+        self.assertNotIn(".MTS", out)
+        self.assertNotIn(".VRL", out)
+
+    def test_convert_mas_renames_mts_member_to_gmt_and_rewrites_trk(self):
+        """End-to-end: an archive with MTS becomes .gmt members + MeshFile .gmt."""
+        import gmt_format
+        malaysia = CORPUS_ROOT / "F12002" / "Season02" / "Tracks" / "Malaysia" / "Malaysia.mas"
+        if not malaysia.is_file():
+            self.skipTest("F1 2002 Malaysia.mas corpus not present")
+        import tempfile
+        entries = mas_tool.read_archive(malaysia)[1]
+        sample = next(e for e in entries if e.name.upper() == "PLANE53.MTS" and e.data)
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            src = Path(td) / "small.mas"
+            mas_tool.write_archive(src, [sample], mas_type=0)
+            out = Path(td) / "out.gtr"
+            rep = track_to_gtr2.convert_mas(src, out, jobs=1)
+            self.assertEqual(rep["converted"], 1)
+            _mtype, members = mas_tool.read_archive(out)
+            self.assertEqual([m.name for m in members], ["PLANE53.gmt"])
+            parsed = gmt_format.parse_gmt(members[0].name, members[0].data)
+            self.assertTrue(parsed.meshes)
+            self.assertEqual(parsed.materials[0].name, "TREEC")
+
     def test_gtr1_shared_trk_names_rewritten(self):
         """GTR1 Skies/TeamMaps shared names become GTR2 conventions."""
         src = ("CUBEASF\r\n"
