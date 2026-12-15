@@ -27,6 +27,52 @@ _STOCK_SHARED_MAS = {
     "skies_lowtex_central.gtr", "skies_lowtex_north.gtr",
     "skies_lowtex_south.gtr",
 }
+_MEMBER_CACHE: dict[tuple[str, int, int], set[str]] = {}
+_STOCK_SHARED_MESHES: set[str] | None = None
+
+
+def _archive_member_names(path: Path) -> set[str]:
+    """Lowercase member basenames (MTS/VRL renamed to .gmt) in one archive."""
+    try:
+        st = path.stat()
+        key = (str(path.resolve()), st.st_size, st.st_mtime_ns)
+    except OSError:
+        return set()
+    cached = _MEMBER_CACHE.get(key)
+    if cached is not None:
+        return cached
+    names: set[str] = set()
+    try:
+        _mt, entries = mas_tool.read_archive(path, read_data=False)
+        for entry in entries:
+            raw = entry.name.replace("\\", "/").rsplit("/", 1)[-1].lower()
+            if raw.endswith((".mts", ".vrl")):
+                raw = Path(raw).stem + ".gmt"
+            names.add(raw)
+    except Exception:
+        names = set()
+    _MEMBER_CACHE[key] = names
+    return names
+
+
+def _stock_shared_mesh_names() -> set[str]:
+    """Mesh member names in stock GTR2 shared location archives (cached)."""
+    global _STOCK_SHARED_MESHES
+    if _STOCK_SHARED_MESHES is not None:
+        return _STOCK_SHARED_MESHES
+    names: set[str] = set()
+    try:
+        from corpus_paths import CORPUS_ROOT
+        shared = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
+                  / "shared")
+        if shared.is_dir():
+            for p in shared.iterdir():
+                if p.is_file() and p.suffix.lower() in (".gtr", ".mas"):
+                    names |= _archive_member_names(p)
+    except Exception:
+        pass
+    _STOCK_SHARED_MESHES = names
+    return names
 
 
 def totals(report: dict) -> tuple[int, int, int]:
@@ -89,14 +135,28 @@ def audit_package(package: Path, content_dir: Path | None = None,
                    if p.is_file()}
     result = {
         "package": str(package), "trks": 0, "trk_refs": 0,
+        "trk_searchpaths": 0, "trk_searchpath_samples": [],
+        "trk_mesh_refs": 0, "missing_trk_meshes": [],
+        "trk_hat_target_meshes": 0,
         "missing_mas": [], "aiw_files": 0, "aiw_problems": [],
-        "gdb_files": 0, "gdb_problems": [],
+        "aiw_total_waypoints": 0, "aiw_grid_entries": 0,
+        "aiw_features": [],
+        "gdb_files": 0, "gdb_problems": [], "gdb_metadata": [],
+        "hat_files": 0, "hat_gzip": 0, "hat_valid": 0, "hat_problems": [],
         "gmt_sampled": 0, "gmt_parse_errors": [], "material_warnings": 0,
     }
+    trk_mesh_refs: set[str] = set()
     for trk in sorted(list(package.glob("*.trk")) + list(package.glob("*.TRK"))):
         result["trks"] += 1
         text = trk.read_text(encoding="latin-1", errors="replace")
         for line in text.splitlines():
+            sp = re.match(r"^\s*SearchPath\s*=\s*(.*?)\s*$", line, re.I)
+            if sp:
+                value = sp.group(1).split("//", 1)[0].strip().strip('"')
+                if value:
+                    result["trk_searchpaths"] += 1
+                    if len(result["trk_searchpath_samples"]) < 8:
+                        result["trk_searchpath_samples"].append(value)
             m = re.match(r"^\s*MASFile\s*=\s*(.+?)\s*$", line, re.I)
             if not m:
                 continue
@@ -109,6 +169,26 @@ def audit_package(package: Path, content_dir: Path | None = None,
                 continue
             if name not in result["missing_mas"]:
                 result["missing_mas"].append(name)
+        for ref in stt.parse_trk_refs(text)["mesh"]:
+            if ref:
+                trk_mesh_refs.add(ref)
+        result["trk_hat_target_meshes"] += len(re.findall(
+            r"(?im)^\s*MeshFile\s*=\s*\S+.*\bHATTarget\s*=\s*True\b",
+            text))
+    if trk_mesh_refs:
+        result["trk_mesh_refs"] = len(trk_mesh_refs)
+        member_names: set[str] = set()
+        for archive in sorted(list(package.rglob("*.gtr"))
+                              + list(package.rglob("*.GTR"))):
+            member_names |= _archive_member_names(archive)
+        if content_dir is not None and Path(content_dir).is_dir():
+            for archive in sorted(Path(content_dir).glob("*")):
+                if archive.is_file() and archive.suffix.lower() in (".gtr", ".mas"):
+                    member_names |= _archive_member_names(archive)
+        member_names |= _stock_shared_mesh_names()
+        result["missing_trk_meshes"] = sorted(
+            ref for ref in trk_mesh_refs if ref not in member_names
+            and ref not in local)
     for aiw in sorted(list(package.glob("*.AIW")) + list(package.glob("*.aiw"))):
         result["aiw_files"] += 1
         try:
@@ -117,6 +197,15 @@ def audit_package(package: Path, content_dir: Path | None = None,
             problems = stt.validate_aiw_waypoints(parsed)
             if not parsed.waypoints:
                 problems = list(problems) + ["no waypoints"]
+            result["aiw_total_waypoints"] += len(parsed.waypoints)
+            result["aiw_grid_entries"] += len(re.findall(
+                r"(?mi)^\s*GridIndex\s*=", text))
+            if parsed.features:
+                result["aiw_features"].append({
+                    "file": aiw.name,
+                    "features": {k: parsed.features[k]
+                                 for k in sorted(parsed.features)[:20]},
+                })
             for p in problems:
                 result["aiw_problems"].append(f"{aiw.name}: {p}")
         except Exception as exc:
@@ -134,8 +223,43 @@ def audit_package(package: Path, content_dir: Path | None = None,
                 # ConfigInfo exposes keys/values; only flag empty parses
                 if not getattr(parsed, "values", None):
                     result["gdb_problems"].append(f"{gdb.name}: empty parse")
+            values = getattr(parsed, "values", {}) or {}
+            meta = {k: values[k] for k in (
+                "trackname", "eventname", "grandprixname", "location",
+                "length", "racelaps", "racetime", "raceday", "racestart")
+                if k in values}
+            if meta:
+                result["gdb_metadata"].append({"file": gdb.name, "values": meta})
         except Exception as exc:
             result["gdb_problems"].append(f"{gdb.name}: parse error {exc}")
+    # HAT files: validate framing/format when present (absence is normal for
+    # converted packages because the client generates HAT on first load).
+    import media_tool
+    for hat in sorted(p for p in package.rglob("*")
+                      if p.is_file() and p.suffix.lower() == ".hat"):
+        result["hat_files"] += 1
+        rel = hat.relative_to(package).as_posix()
+        try:
+            raw = hat.read_bytes()
+            if raw[:2] == b"\x1f\x8b":
+                result["hat_gzip"] += 1
+                decompressed = media_tool.hat_decompress(hat)
+                if decompressed is None:
+                    result["hat_problems"].append(
+                        f"{rel}: invalid gzip/HAT container")
+                    continue
+                payload, _info = decompressed
+            else:
+                payload = raw
+            probs = media_tool.validate_hat(payload)
+            if probs:
+                for item in probs[:10]:
+                    result["hat_problems"].append(f"{rel}: {item}")
+            else:
+                result["hat_valid"] += 1
+        except Exception as exc:
+            result["hat_problems"].append(
+                f"{rel}: {type(exc).__name__}: {exc}")
     if sample_gmt:
         seen = set()
         archives = sorted(package.glob("*.gtr"))
@@ -185,20 +309,27 @@ def main(argv: list[str]) -> int:
                 continue
             audited += 1
             res = audit_package(pkg, content_dir=content)
-            problems = (len(res["missing_mas"]) + len(res["aiw_problems"])
+            problems = (len(res["missing_mas"])
+                        + len(res["missing_trk_meshes"])
+                        + len(res["aiw_problems"])
                         + len(res["gdb_problems"])
-                        + len(res["gmt_parse_errors"]))
+                        + len(res["gmt_parse_errors"])
+                        + len(res["hat_problems"]))
             if problems:
                 bad += 1
             print(f"{pkg.name:44s} trks={res['trks']} refs={res['trk_refs']} "
                   f"missing={len(res['missing_mas'])} "
+                  f"mesh={len(res['missing_trk_meshes'])} "
                   f"aiw={len(res['aiw_problems'])} gdb={len(res['gdb_problems'])} "
+                  f"hat={res['hat_files']}/{len(res['hat_problems'])} "
                   f"gmt={res['gmt_sampled']}/{len(res['gmt_parse_errors'])} "
                   f"matwarn={res['material_warnings']}"
-                  + (f" missing_refs={res['missing_mas'][:4]}" if res['missing_mas'] else ""))
+                  + (f" missing_refs={res['missing_mas'][:4]}" if res['missing_mas'] else "")
+                  + (f" missing_mesh={res['missing_trk_meshes'][:4]}" if res['missing_trk_meshes'] else ""))
             if problems:
-                for key in ("missing_mas", "aiw_problems", "gdb_problems",
-                            "gmt_parse_errors"):
+                for key in ("missing_mas", "missing_trk_meshes",
+                            "aiw_problems", "gdb_problems",
+                            "gmt_parse_errors", "hat_problems"):
                     for item in res[key][:3]:
                         print(f"    {key}: {item}")
         print(f"audited {audited} packages, {bad} with problems")

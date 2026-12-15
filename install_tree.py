@@ -36,9 +36,11 @@ def _tree_stats(root: Path) -> tuple[int, int]:
 
 def _track_problem_count(result: dict) -> int:
     return (len(result.get("missing_mas", []))
+            + len(result.get("missing_trk_meshes", []))
             + len(result.get("aiw_problems", []))
             + len(result.get("gdb_problems", []))
-            + len(result.get("gmt_parse_errors", [])))
+            + len(result.get("gmt_parse_errors", []))
+            + len(result.get("hat_problems", [])))
 
 
 def _compact_car_metadata(meta: dict) -> dict:
@@ -116,6 +118,13 @@ def assemble_install(
                 entry["trks"] = audit.get("trks", 0)
                 entry["aiw_files"] = audit.get("aiw_files", 0)
                 entry["gdb_files"] = audit.get("gdb_files", 0)
+                entry["trk_searchpaths"] = audit.get("trk_searchpaths", 0)
+                entry["trk_mesh_refs"] = audit.get("trk_mesh_refs", 0)
+                entry["hat_files"] = audit.get("hat_files", 0)
+                entry["hat_valid"] = audit.get("hat_valid", 0)
+                entry["missing_trk_meshes"] = len(
+                    audit.get("missing_trk_meshes", []))
+                entry["hat_problems"] = len(audit.get("hat_problems", []))
             if kind == "car":
                 entry["metadata"] = _compact_car_metadata(
                     audit_car_metadata(src))

@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 19:15:00 -0500
+- Track semantic audit extended: HAT validation, TRK SearchPath/HATTarget/mesh
+  closure, AIW/GDB metadata; install_tree diagnostics; quick tests; stock GTR2
+  15-location control 0 problems; §13 N15/N16 updated.
 ## 2026-12-15 18:45:00 -0500
 - Bounded AMS core-complete subset batch (42 cars, 4 roots): 2 clean
   (CamaroSS_SC/F_Truck_SC), 2 source-side invalid from 15

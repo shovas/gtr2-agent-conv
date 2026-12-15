@@ -2,6 +2,23 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 19:15:00 -0500 - Extend track semantic audit with HAT/TRK mesh/AIW/GDB checks
+
+- Extended `track_package_report.audit_package` with HAT presence/format
+  validation (gzip decompress + `validate_hat`, `hat_files`/`hat_gzip`/
+  `hat_valid`/`hat_problems`), TRK `SearchPath`/`HATTarget` metadata,
+  TRK `MeshFile` closure against local/content/stock-shared archive members
+  (`missing_trk_meshes`), and AIW features/waypoint/grid plus GDB metadata
+  fields. CLI audit and `install_tree` problem counts/entries include the new
+  track diagnostics.
+- Added quick tests (`tests/test_track_audit_extensions.py`) for corrupt vs
+  stock-valid HATs, missing/resolved TRK mesh refs, and AIW/GDB metadata.
+  Archived stock GTR2 control audit (`stock_gtr2_semantic_control_20261215.json`):
+  15 locations, 34 TRKs, 187 MAS refs, 68 SearchPaths, 12,197 mesh refs, 34 AIWs
+  (36,651 waypoints/4,938 grid entries), 34 GDBs → 0 problems. Updated §13
+  N15/N16 (and refreshed stale N12 bounded-triage progress), CAPABILITIES,
+  knowledge changelog. Quick tier 296/0/3 (42 modules, 33.5 s).
+
 ## 2026-12-15 18:45:00 -0500 - Run bounded AMS complete-vehicle subset and triage glass-member failures
 
 - Ran bounded `vehicle_batch --family ams --source-compare --jobs 2` over all 4

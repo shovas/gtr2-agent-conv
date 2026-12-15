@@ -178,7 +178,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 294 (0 failures, 3 skipped, 41 modules) | 38.3 s (2026-12-15 run after full SCE batch fixes) | First for any scoped change |
+| Quick | 296 (0 failures, 3 skipped, 42 modules) | 33.5 s (2026-12-15 run after track audit extensions) | First for any scoped change |
 | Normal | 501 (0 failures, 5 skipped, 64 modules) | 554.9 s (2026-12-15 run after full SCE batch fixes; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1016,7 +1016,7 @@ every verified change.
 - **Operational note (resolved 2026-12-15)**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
-  date-named keep folders: now 1,625 files on disk; 1,624 manifest entries, 103.43 MB after 2026-12-15 reports;
+  date-named keep folders: now 1,626 files on disk; 1,625 manifest entries, 103.43 MB after 2026-12-15 reports;
   `MANIFEST.json`) per `docs/tmpdir-policy.md` and
   `docs/archive-reorganization-20261215.md` (includes input helpers
   `tools-and-scripts/tools/{win_click.py,xdotool,python-win32}`, scripts,
@@ -2195,14 +2195,15 @@ may be genuinely empty/malformed or conservative decoder rejects.
 3. Write per-class counts and source paths into archive report; update matrix/§2
    and add regression samples/tests.
 
-**Progress 2026-12-15 (partial)**: added `track_reject_triage.py` (read-only
-bounded sampling of source Locations MAS archives, matches `track_to_gtr2`
-member conversion check, classifies failures as unknown/unsupported signature,
-malformed old/new layout, missing submeshes, encrypted geometry quality gates
-(nonfinite/implausible/zero faces), MTS/VRL decode gaps, missing template) with
-sample member paths and JSON/CLI; quick test added. Tiny smoke run on Copa/Lexus
-sampled 27 members, 0 failures. Corpus AMS/SCE/GSC bounded run/report and
-evidence-backed gate recovery (if any) remain open.
+**Progress 2026-12-15 (bounded triage complete)**: added `track_reject_triage.py`
+(read-only bounded sampling of source Locations MAS archives, same conversion
+check as `track_to_gtr2`, structural failure classes + samples, JSON/CLI) and
+quick test. Reports `track_reject_triage_20261215.json` and
+`track_reject_triage_targeted_20261215.json`: broad 9-family sample (946
+members, 5 rejects) + targeted top AMS/SCE layouts (1,037 members, 45 rejects) =
+50/50 `encrypted_no_submeshes`; no quality-gate/malformed recoverable class
+observed, closed sampled negative in `docs/negative-results-index.md` §10. Full
+per-member enumeration remains bounded; no decoder change justified.
 
 **Done-when**: reject classes quantified and sample-verified; any recovery is
 evidence-backed with no unexplained new invalid outputs; otherwise closed negative.
@@ -2254,7 +2255,7 @@ blind filename matching is unsafe.
 report; unresolved counts unchanged or reduced with evidence; no unreported new
 refs. **Budget**: bounded 1 session.
 
-#### N15 — Track package/install semantic audit + material/texture fidelity all titles (P2) — PARTIAL: archived report aggregation added; package-tree/semantic audit across titles pending
+#### N15 — Track package/install semantic audit + material/texture fidelity all titles (P2) — PARTIAL: extended package audit (HAT/TRK mesh/AIW/GDB metadata) + stock-control validation added; per-title/combined-install audits pending
 
 **Why**: Track package audits currently check refs/GMT/AIW/GDB/material samples;
 we need consistent coverage across all titles and combined install trees, plus
@@ -2281,19 +2282,27 @@ over 19 archived suite directories (612 layout reports; 594,361 converted /
 on AMS). Explicit limitation: archived reports include historical v4/v5 counts
 superseded by later matrix reruns and do not re-audit package trees (many
 scratch trees cleaned); they are an evidence inventory, not a fresh semantic
-audit. Remaining: regenerate/audit bounded package roots where available,
-extend install-tree audit, update per-title matrix/fidelity diagnostics.
+audit. **Extended audit 2026-12-15**: `track_package_report.audit_package` now also:
+validates present `.hat` files (`media_tool.hat_decompress` for gzip + `validate_hat` framing, reports `hat_files`/`hat_valid`/`hat_problems`; absence is normal), parses TRK `SearchPath` metadata (`trk_searchpaths`) and `HATTarget=True` mesh counts, resolves TRK `MeshFile` references against local/content/stock-shared archive members (`trk_mesh_refs`/`missing_trk_meshes`), and records AIW features/waypoint/grid counts plus GDB track/session metadata (`aiw_features`/`aiw_total_waypoints`/`aiw_grid_entries`/`gdb_metadata`). `install_tree.py` includes new track problem counts (missing TRK meshes/hat problems) and stores extended track audit fields in install manifests. Quick tests in `tests/test_track_audit_extensions.py` cover missing/resolved TRK meshes, HAT corrupt/valid stock validation, metadata extraction. Stock GTR2 control audit over 15 locations/34 TRKs/187 MAS refs/68 SearchPaths/12,197 mesh refs/34 AIWs (36,651 waypoints, 4,938 grid entries)/34 GDBs found 0 problems (`../gtr2-project-archive/conversion-reports/tracks/stock_gtr2_semantic_control_20261215.json`). Remaining: regenerate/audit bounded converted package roots across titles, combined install-tree audit command/report, material/texture fidelity diagnostics.
 
 **Done-when**: every track title has a dated audit summary and no unexplained
 missing refs; source-side/fidelity gaps explicitly listed with counts and evidence.
 **Budget**: 1 session + bounded audits.
 
-#### N16 — Track AIW/GDB/session/HAT-template gap closure (P2)
+#### N16 — Track AIW/GDB/session/HAT-template gap closure (P2) — PARTIAL: AIW/GDB/TRK/HAT audit metadata + stock-control validation added; per-family delta table/wiring pending
 
 **Why**: Several track deltas remain source-side or template-limited (GTL Hockenheim
 grid/pit/GDB keys vs stock; GSC/AMS synthesized TRK/SCN; weather/lighting/filter
 keys; HAT references limited to same-layout tracks; Race07 61 ambiguous refs).
 Some are intentionally not fabricated; need closure/report and tests.
+
+**Progress 2026-12-15 (partial)**: extended `track_package_report.py` (N15)
+now reports AIW features/waypoint/grid counts, GDB track/session metadata,
+TRK SearchPath/HATTarget/mesh-reference closure, and HAT presence/format
+validation; stock GTR2 15-location control audit found 0 semantic problems
+(`stock_gtr2_semantic_control_20261215.json`). Remaining: per-family source-vs-
+stock AIW/GDB/TRK/HAT delta table, template-derived optional key closure, and
+converter bug fixes where proven.
 
 **Steps**:
 1. Audit each track family's conversion vs stock GTR2 for AIW/GDB/TRK/HAT key

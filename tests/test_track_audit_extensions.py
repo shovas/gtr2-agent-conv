@@ -1,0 +1,104 @@
+"""Quick-tier tests for extended track AIW/GDB/TRK/HAT semantic audits."""
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from corpus_paths import CORPUS_ROOT  # noqa: E402
+import mas_tool  # noqa: E402
+import track_package_report as reporter  # noqa: E402
+
+TRK = (
+    "CUBEASF\r\n"
+    "SearchPath=GAMEDATA\\LOCATIONS\\TESTTRACK\r\n"
+    "MASFile=Track.gtr\r\n"
+    "  MeshFile=body.gmt HATTarget=True\r\n"
+    "  MeshFile=missing.gmt HATTarget=True\r\n")
+
+AIW = (
+    "//[[gMa1.000f (c)2004]]\r\n"
+    "[Features]\r\n"
+    "startinggrid=2\r\n"
+    "pitspots=1\r\n"
+    "[Waypoint]\r\n"
+    "wp_pos=(1.0,2.0,3.0)\r\n"
+    "wp_branchID=(0)\r\n"
+    "wp_bitfields=(0)\r\n"
+    "WP_PTRS=(1,2,3,0)\r\n"
+    "[GRID]\r\n"
+    "GridIndex=0\r\nPos=(0,0,0)\r\nOri=(0,0,0)\r\n"
+    "GridIndex=1\r\nPos=(1,0,0)\r\nOri=(0,0,0)\r\n")
+
+GDB = (
+    'TrackName="Test Track"\r\n'
+    "Length=1.5\r\n"
+    "RaceLaps=10\r\n"
+    "EventName=\"Test Event\"\r\n")
+
+
+class TrackAuditExtensionsTest(unittest.TestCase):
+    def _package(self, td: Path):
+        pkg = td / "TrackPkg"
+        pkg.mkdir()
+        entries = [mas_tool.Entry(name="body.gmt", offset=0, size=4,
+                                  zsize=0, data=b"GMT!")]
+        mas_tool.write_archive(pkg / "Track.gtr", entries, mas_type=0)
+        (pkg / "Track.trk").write_text(TRK, encoding="latin-1")
+        (pkg / "Track.AIW").write_text(AIW, encoding="latin-1")
+        (pkg / "Track.gdb").write_text(GDB, encoding="latin-1")
+        (pkg / "Track.hat").write_bytes(b"not a valid hat")
+        return pkg
+
+    def test_extended_track_audit_fields_and_problems(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            pkg = self._package(Path(td))
+            res = reporter.audit_package(pkg, sample_gmt=0)
+            self.assertEqual(res["trk_searchpaths"], 1)
+            self.assertEqual(res["trk_refs"], 1)
+            self.assertEqual(res["trk_mesh_refs"], 2)
+            self.assertEqual(res["missing_trk_meshes"], ["missing.gmt"])
+            self.assertEqual(res["trk_hat_target_meshes"], 2)
+            self.assertEqual(res["aiw_files"], 1)
+            self.assertEqual(res["aiw_total_waypoints"], 1)
+            self.assertEqual(res["aiw_grid_entries"], 2)
+            self.assertTrue(res["aiw_features"])
+            self.assertEqual(res["gdb_files"], 1)
+            self.assertEqual(res["gdb_problems"], [])
+            meta = res["gdb_metadata"][0]["values"]
+            self.assertEqual(meta["trackname"], "Test Track")
+            self.assertEqual(meta["length"], "1.5")
+            self.assertEqual(meta["racelaps"], "10")
+            self.assertEqual(res["hat_files"], 1)
+            self.assertTrue(res["hat_problems"])
+            # Adding an archive that supplies the missing mesh resolves it.
+            extra = [mas_tool.Entry(name="missing.gmt", offset=0, size=4,
+                                    zsize=0, data=b"GMT!")]
+            mas_tool.write_archive(pkg / "Extra.gtr", extra, mas_type=0)
+            res2 = reporter.audit_package(pkg, sample_gmt=0)
+            self.assertEqual(res2["missing_trk_meshes"], [])
+
+    def test_stock_hat_validates_when_corpus_present(self):
+        hdir = CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+        hats = sorted(hdir.glob("*.hat")) if hdir.is_dir() else []
+        if not hats:
+            self.skipTest("stock GTR2 HAT corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            pkg = Path(td) / "HatPkg"
+            pkg.mkdir()
+            shutil.copyfile(hats[0], pkg / "Test.hat")
+            res = reporter.audit_package(pkg, sample_gmt=0)
+            self.assertEqual(res["hat_files"], 1)
+            self.assertEqual(res["hat_gzip"], 1)
+            self.assertEqual(res["hat_valid"], 1)
+            self.assertEqual(res["hat_problems"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
