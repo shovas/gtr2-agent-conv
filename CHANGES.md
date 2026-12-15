@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 17:30:00 -0500 - Record TMPDIR migration session handoff
+
+- Updated `docs/handoff-20261215.md` with the current 17:30 handoff (HEAD
+  `6b8f935`, origin `b172505`, 6 local commits ahead + this handoff, clean
+  state), TMPDIR `/tmp` migration/scratch/durability state, quick/normal/full
+  test status, completed work, blocked gaps, next moves and key files; preserved
+  the earlier 15:25 pause handoff as an appendix. Updated
+  `docs/current-mission.md` status, `knowledge/INDEX.md` handoff rows, and
+  `docs/tmpdir-migration-20261215.md` commit table. Quick tier 305 tests / 0
+  failures / 3 skipped (46 modules, 33.9 s).
+
 ## 2026-12-15 17:23:00 -0500 - Document full TMPDIR→/tmp migration retrospective and runbook
 
 - Added `docs/tmpdir-migration-20261215.md` (indexed in `knowledge/INDEX.md` and

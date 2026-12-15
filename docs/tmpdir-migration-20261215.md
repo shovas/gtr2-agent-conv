@@ -22,6 +22,8 @@ Related records:
 | `b2f5c23` | Post-migration `/tmp` sanity checks, archived canonical `start_gtr2.sh` path fix, docs/changelog. |
 | `96e1c7b` | Robustness review: `/tmp` durability/systemd-tmpfiles + pinned-runtime caveats, stale archive count fix, remaining literal `/tmp` test paths normalized. |
 | `348c5a5` | Record shared-TMPDIR capacity/cleanup/ENOSPC/secure-naming instructions. |
+| `6b8f935` | Document full TMPDIR→/tmp migration retrospective and runbook (this file). |
+| handoff commit | Update `docs/handoff-20261215.md` (current handoff + preserved 15:25 appendix), current-mission status/index/changelogs. |
 
 No push was performed; pushing requires a fresh explicit user prompt and
 `python3 pre_push_check.py` passing.

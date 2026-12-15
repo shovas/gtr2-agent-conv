@@ -1,8 +1,9 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **PAUSED (2026-12-15 15:25 -0500)** — paused by user request; exact stop
-state, interrupted normal-tier run, test counts and resume steps are in
-`docs/handoff-20261215.md`. Created 2026-12-11; comprehensive evidence-first
+Status: **PAUSED (2026-12-15 17:30 -0500)** — exact stop state, TMPDIR→/tmp
+migration outcome, test counts and resume steps are in
+`docs/handoff-20261215.md` (earlier 15:25 pause snapshot preserved as appendix
+there). Created 2026-12-11; comprehensive evidence-first
 plan for ISIMotor→GTR2 conversion across all 35 known isiMotor-lineage
 simulators. `AGENTS.md` points here. Pushes require an explicit fresh prompt;
 commits may be automatic.

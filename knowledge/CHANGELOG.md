@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-15 17:30:00 -0500
+- Recorded current TMPDIR-migration session handoff in
+  `docs/handoff-20261215.md` (preserved 15:25 pause handoff as appendix):
+  repo/HEAD/origin state, clean `/tmp` runtime+scratch state, shared-TMPDIR
+  caveats, test status, completed work, blocked gaps, next moves, key files;
+  updated `docs/current-mission.md` status, INDEX handoff entries, and
+  migration doc commit table. Quick 305/0/3 (46 modules, 33.9 s).
 ## 2026-12-15 17:23:00 -0500
 - Added indexed `docs/tmpdir-migration-20261215.md` documenting the complete
   2026-12-15 TMPDIR/`/tmp` session: commits, before/after inventory, migration
