@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-14 23:49:12 -0500
+- Clarified TMPDIR hard limit in `AGENTS.md` + `docs/tmpdir-policy.md`: at
+  64 GB stop everything and review `$HOME/tmp` immediately for safe deletion
+  or relocation (same clean-out policy as the 32 GB soft-limit review).
+
 ## 2026-12-14 23:44:18 -0500
 - Recorded TMPDIR limits in `AGENTS.md` + `docs/tmpdir-policy.md`: soft limit
   32 GB, hard limit 64 GB in `$HOME/tmp`; on reaching 32 GB review for safe

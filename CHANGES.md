@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-14 23:49:12 -0500 - Clarify hard-limit TMPDIR response
+
+- Updated `AGENTS.md` and `docs/tmpdir-policy.md`: reaching the 64 GB hard
+  limit requires stopping everything and reviewing `$HOME/tmp` immediately for
+  safe deletion or relocation to permanent storage, using the same clean-out
+  policy as the 32 GB soft-limit review.
+
+
 ## 2026-12-14 23:44:18 -0500 - Record TMPDIR size limits and review policy
 
 - `AGENTS.md` now records the `$HOME/tmp` soft limit (32 GB) and hard limit

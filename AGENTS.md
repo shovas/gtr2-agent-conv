@@ -63,10 +63,13 @@ sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
   **soft limit of 32 GB** and a **hard limit of 64 GB**. When you reach the
   soft limit, begin reviewing `$HOME/tmp` for what can be safely deleted and
   what should be moved to a more permanent directory (very small files to the
-  repo, other assets to the project's `../` directory); never exceed the 64 GB
-  hard limit. After 24h grace stage unneeded files into `$TMPDIR/*.deleteme`
-  for the user to review; keep long-term artifacts in named `../` folders.
-  See `docs/tmpdir-policy.md` and `docs/tmp-cleanup-20261214.md`.
+  repo, other assets to the project's `../` directory). When you reach the hard
+  limit, **stop everything and review `$HOME/tmp` immediately** for what can be
+  safely deleted and what should be moved to a more permanent directory (same
+  clean-out policy as the soft limit); never exceed the 64 GB hard limit. After
+  24h grace stage unneeded files into `$TMPDIR/*.deleteme` for the user to
+  review; keep long-term artifacts in named `../` folders. See
+  `docs/tmpdir-policy.md` and `docs/tmp-cleanup-20261214.md`.
 
 ## Documentation
 Maintain accurate, concise, user-oriented Markdown; document verified reality

@@ -14,7 +14,10 @@
   and a **hard limit of 64 GB**. When usage reaches 32 GB, begin reviewing
   `$HOME/tmp` for what can be safely deleted and what should be moved to a more
   permanent directory: very small files to the repo, other assets to the
-  project's `../` directory. Never let `$HOME/tmp` exceed 64 GB.
+  project's `../` directory. When usage reaches 64 GB, **stop everything and
+  review `$HOME/tmp` immediately** for what can be safely deleted and what
+  should be moved to a more permanent directory (same clean-out policy as the
+  soft limit). Never let `$HOME/tmp` exceed 64 GB.
 - **Stage deletions, do not delete silently.** When our TMPDIR scratch is no
   longer needed, move deletion candidates into a staging directory under TMPDIR
   named like `$(mktemp -d -p "$TMPDIR" XXXX.deleteme)` (or
