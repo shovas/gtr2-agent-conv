@@ -986,7 +986,7 @@ every verified change.
   explicit prompt and passing `python3 pre_push_check.py`.
 - **Operational alert**: `$HOME/tmp` was moved to `$HOME/tmp/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
-  `../tmpdir-cleanup-keeps-20261214/` (60 MB, `KEEP_MANIFEST.json`) per
+  `../tmpdir-cleanup-keeps-20261214/` (43.6 MB, `KEEP_MANIFEST.json`) per
   `docs/tmpdir-policy.md`. Safe to delete `deleteme` after review (~226 GB free
   expected).
 - **Runtime critical path remains blocked** (wineserver `\Device` denial -> no `winex11`
