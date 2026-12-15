@@ -162,7 +162,13 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
 - **Source corpus completeness**: AMS 1,268/1,310 and SCE 502/503 `.veh` reference
   an `.hdv` absent from installed corpus (92/27 unique basenames); GSC/RF1
   `.hdv` refs resolve (0 missing).
-- **Limits**: upgrade visual variants use first-defined level for a shared `.cas`
-  (rTrainer `rtAdvanced` vs `rtSchool` share visuals); per-vehicle `.cas` is
+- **Upgrade visual variants (2026-12-15)**: `convert_car` parses upgrade
+  `UpgradeClass`/`AIList`/`UpgradeType`/`UpgradeLevel` blocks and emits
+  per-vehicle `.cas` files for differing `AIUpgradeClass` token selections
+  (RF1 rTrainer `rtAdvanced` gets LCD/slick variant `.cas`, `rtSchool` shares
+  default gauges/standard; 6 variants + 6 defaults). `GenString`/numeric tokens
+  and upgrade `HDV=` physics lines remain open/unmapped.
+- **Limits**: first-defined upgrade tokens still serve as fallback when no
+  AIUpgradeClass selection applies; per-vehicle `GenString` visual variants are
   future work. `.cam` files copied but `Cameras=` dropped; `Upgrades=` behavior
   not translated; no in-game visual/audio acceptance (runtime blocked).

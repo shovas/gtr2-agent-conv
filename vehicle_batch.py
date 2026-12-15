@@ -32,6 +32,9 @@ _MAX_JOBS = 4
 _MODEL_CONFIG_SUFFIXES = frozenset({
     ".hdv", ".gen", ".ini", ".sfx", ".pm", ".tbc", ".cas", ".inccar",
 })
+_GENERIC_ROOT_CONFIGS = frozenset({
+    "default.sfx", "headphysics.ini", "doublewishbone.pm", "damage.ini",
+})
 _PIPELINE_FILES = (
     "vehicle_batch.py", "race07_vehicle_to_gtr2.py", "source_vfs.py",
     "gsc_exe_tool.py", "vehicle_package_report.py",
@@ -119,7 +122,9 @@ def discover(root: str | Path) -> list[dict]:
         while True:
             try:
                 direct = any(
-                    p.is_file() and p.suffix.lower() in _MODEL_CONFIG_SUFFIXES
+                    p.is_file()
+                    and p.suffix.lower() in _MODEL_CONFIG_SUFFIXES
+                    and p.name.lower() not in _GENERIC_ROOT_CONFIGS
                     for p in cur.iterdir())
             except OSError:
                 direct = False

@@ -640,6 +640,47 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             result = pipeline.validate_output(dst)
             self.assertTrue(result["ok"], result["errors"])
 
+    def test_per_vehicle_upgrade_cas_variants(self):
+        """UpgradeClass AI selections produce per-vehicle `.cas` files."""
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            src = Path(td) / "source" / "TinyUpgrade"
+            (src / "Teams").mkdir(parents=True)
+            (src / "Tiny.gen").write_bytes(
+                b"SearchPath=<VEHDIR>\r\nInstance=SLOT<ID>\r\n{\r\n"
+                b"  MeshFile=<DASH>\r\n}\r\n")
+            (src / "Tiny_upgrades.ini").write_bytes(
+                b'UpgradeClass="School"\r\n{\r\n  AIList\r\n  {\r\n'
+                b"    Dashboard=0\r\n  }\r\n}\r\n"
+                b'UpgradeClass="Advanced"\r\n{\r\n  AIList\r\n  {\r\n'
+                b"    Dashboard=1\r\n  }\r\n}\r\n"
+                b'UpgradeType="Dashboard"\r\n{\r\n'
+                b'  UpgradeLevel="Gauge"\r\n  {\r\n'
+                b"    GEN=<DASH>=gauge.gmt\r\n  }\r\n"
+                b'  UpgradeLevel="LCD"\r\n  {\r\n'
+                b"    GEN=<DASH>=lcd.gmt\r\n  }\r\n}\r\n")
+            for name, ai_class in (("SchoolCar", "School"),
+                                   ("AdvancedCar", "Advanced")):
+                (src / "Teams" / f"{name}.veh").write_bytes(
+                    f"Graphics=Tiny.gen\r\nUpgrades=Tiny_upgrades.ini\r\n"
+                    f"AIUpgradeClass={ai_class}\r\nNumber=1\r\n"
+                    f"Team=\"T\"\r\nDriver=\"D\"\r\n".encode())
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            self.assertEqual(len(report["vehicle_cas_variants"]), 1)
+            school = (dst / "Teams" / "SchoolCar.car").read_text(
+                encoding="latin-1")
+            advanced = (dst / "Teams" / "AdvancedCar.car").read_text(
+                encoding="latin-1")
+            self.assertIn("Graphics=Tiny.cas", school)
+            self.assertIn("Graphics=Tiny__AdvancedCar.cas", advanced)
+            self.assertTrue((dst / "Tiny.cas").is_file())
+            self.assertTrue((dst / "Tiny__AdvancedCar.cas").is_file())
+            self.assertIn("gauge.gmt",
+                          (dst / "Tiny.cas").read_text(encoding="latin-1"))
+            self.assertIn("lcd.gmt",
+                          (dst / "Tiny__AdvancedCar.cas").read_text(
+                              encoding="latin-1"))
+
     def test_embedded_resource_relative_mapping(self):
         from source_vfs import embedded_resource_relative
         self.assertEqual(

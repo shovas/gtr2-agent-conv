@@ -2,6 +2,20 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 11:35:00 -0500 - Resolve upgrade-selected GEN tokens to per-vehicle `.cas` files
+
+- Added upgrade-definition parser (`_parse_upgrade_file`), per-.veh token
+  resolver (`_veh_token_map`) and active-token detection to `race07_vehicle_to_gtr2.py`.
+- `convert_car()` now parses `UpgradeClass`/`AIList`/`UpgradeType`/`UpgradeLevel`
+  blocks and creates deduplicated per-vehicle `.cas` variants when `AIUpgradeClass`
+  selects different `GEN=<TOKEN>=mesh` values; `.car` `Graphics=` references point
+  to the selected `.cas`, and report `vehicle_cas_variants` records source/vehicle/
+  target/token choices.
+- Verified RF1 rTrainer: 6 `rtAdvanced` variants emitted (LCD dashboard + slick
+  tires) while `rtSchool` uses the shared default `.cas` (24 cars/51 meshes, strict
+  validation clean, 0 unresolved). Added synthetic upgrade-class variant test.
+  Quick tier 265/0/3 (32.1 s); docs/§13 N5 updated partial.
+
 ## 2026-12-15 11:20:00 -0500 - Add resumable vehicle batch driver and semantic car-package auditor
 
 - Added `vehicle_batch.py`: flat/nested model-root discovery, resumable

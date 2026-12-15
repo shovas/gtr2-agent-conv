@@ -862,7 +862,8 @@ def _convert_veh_to_car(rel: Path, data: bytes,
                         configs: dict[Path, bytes],
                         config_roles: dict[Path, str],
                         target_rel_of: dict[Path, Path],
-                        report: dict) -> bytes:
+                        report: dict,
+                        cas_target: Path | None = None) -> bytes:
     """Convert an rFactor/GSC-family `.veh` descriptor into a GTR2 `.car`.
 
     References to converted companion files are rewritten to their GTR2
@@ -901,6 +902,8 @@ def _convert_veh_to_car(rel: Path, data: bytes,
             src_match = _find_source_config_ref(configs, raw_ref, rel)
             target = (target_rel_of.get(src_match)
                       if src_match is not None else None)
+            if lk == "graphics" and cas_target is not None:
+                target = cas_target
             if target is not None:
                 value = target.name
             else:
@@ -998,14 +1001,95 @@ def _convert_veh_to_car(rel: Path, data: bytes,
 _GEN_MESHFILE_RE = re.compile(r"(\bMeshFile\s*=\s*)([^\s]+)", re.I)
 
 
-def _build_gen_token_map(configs: dict[Path, bytes]) -> dict[str, str]:
-    """Collect rFactor ``GEN=<TOKEN>=mesh`` defaults from upgrade configs.
+def _parse_upgrade_file(data: bytes) -> dict:
+    """Parse rFactor UpgradeClass/AIList/UpgradeType/UpgradeLevel blocks.
 
-    Upgrade files define token replacements per upgrade level. GTR2 has no
-    rFactor upgrade UI, so the first definition in a car tree is chosen as
-    the static `.cas` mesh. The choice is reported via ``gen_token_choices``
-    so visual-variant approximation stays visible.
+    Returns ``{"classes": {class_lower: {"ai": {type_lower: int}}},
+    "types": {type_lower: {"name": str, "levels": [{"name", "gen": {}}]}},
+    "defaults": {token_lower: value}}``. Only token/GEN selections are used by
+    the static GTR2 `.cas` visual conversion; physics HDV upgrade lines remain
+    intentionally unmapped (reported as dropped upgrade behavior).
     """
+    text = data.decode("latin-1", errors="replace")
+    classes: dict[str, dict] = {}
+    types: dict[str, dict] = {}
+    defaults: dict[str, str] = {}
+    stack: list[dict] = []
+    pending: tuple[str, str | None] | None = None
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("//") or line.startswith(";"):
+            continue
+        if line == "{":
+            if pending is None:
+                stack.append({"kind": "unknown"})
+            else:
+                kind, name = pending
+                pending = None
+                if kind == "class":
+                    entry = {"kind": "class", "name": name or "", "ai": {}}
+                    stack.append(entry)
+                    classes[(name or "").lower()] = entry
+                elif kind == "ailist":
+                    stack.append({"kind": "ailist"})
+                elif kind == "type":
+                    entry = {"kind": "type", "name": name or "", "levels": []}
+                    stack.append(entry)
+                    types[(name or "").lower()] = entry
+                elif kind == "level":
+                    entry = {"kind": "level", "name": name or "", "gen": {}}
+                    stack.append(entry)
+                    # Attach to the nearest enclosing UpgradeType.
+                    for parent in reversed(stack[:-1]):
+                        if parent.get("kind") == "type":
+                            parent["levels"].append(entry)
+                            break
+                else:
+                    stack.append({"kind": kind})
+            continue
+        if line == "}":
+            if stack:
+                stack.pop()
+            pending = None
+            continue
+        m = re.match(r'^(UpgradeClass|UpgradeType|UpgradeLevel)\s*=\s*"([^"]*)"',
+                     line, re.I)
+        if m:
+            kind = {"upgradeclass": "class", "upgradetype": "type",
+                    "upgradelevel": "level"}[m.group(1).lower()]
+            pending = (kind, m.group(2))
+            continue
+        if re.match(r'^AIList\s*$', line, re.I):
+            pending = ("ailist", None)
+            continue
+        # Process simple key=value lines inside current context.
+        if any(e.get("kind") == "level" for e in stack):
+            gm = re.match(r"^GEN\s*=\s*<([^>]+)>\s*=\s*(.*)$", raw_line.strip(),
+                          re.I)
+            if gm:
+                raw_val = gm.group(2).strip()
+                if raw_val and raw_val.strip('"') != "//":
+                    value = raw_val.split("//", 1)[0].strip().strip('"').strip()
+                    if value and value != "//":
+                        level = next((e for e in reversed(stack)
+                                      if e.get("kind") == "level"), None)
+                        if level is not None:
+                            level["gen"][gm.group(1).lower()] = value
+                        defaults.setdefault(gm.group(1).lower(), value)
+        if any(e.get("kind") == "ailist" for e in stack):
+            km = re.match(r"^(.*?)\s*=\s*([0-9]+)\s*$", line)
+            if km:
+                cls = next((e for e in reversed(stack)
+                            if e.get("kind") == "class"), None)
+                if cls is not None:
+                    cls["ai"][km.group(1).strip().strip('"').lower()] =                         int(km.group(2))
+    # Some files may start type/level with braces on same line; simple parser
+    # handles the corpus' multi-line upgraded definitions. Fall back if needed.
+    return {"classes": classes, "types": types, "defaults": defaults}
+
+
+def _build_gen_token_map(configs: dict[Path, bytes]) -> dict[str, str]:
+    """Collect fallback ``GEN=<TOKEN>=mesh`` defs (first definition order)."""
     ordered = sorted(
         (rel for rel in configs if rel.suffix.lower() == ".ini"),
         key=lambda r: (0 if "upgrade" in r.name.lower() else 1,
@@ -1015,6 +1099,9 @@ def _build_gen_token_map(configs: dict[Path, bytes]) -> dict[str, str]:
         text = configs[rel].decode("latin-1", errors="replace")
         if "GEN=" not in text.upper():
             continue
+        parsed = _parse_upgrade_file(configs[rel])
+        for token, value in parsed["defaults"].items():
+            defs.setdefault(token, value)
         for line in text.splitlines():
             m = re.match(r"^\s*GEN\s*=\s*<([^>]+)>\s*=\s*(.*)$", line, re.I)
             if not m:
@@ -1025,6 +1112,68 @@ def _build_gen_token_map(configs: dict[Path, bytes]) -> dict[str, str]:
                 continue
             defs.setdefault(m.group(1).lower(), value)
     return defs
+
+
+def _veh_token_map(veh_rel: Path, veh_data: bytes,
+                   configs: dict[Path, bytes],
+                   upgrade_cache: dict[Path, dict],
+                   default_map: dict[str, str]) -> dict[str, str]:
+    """Resolve upgrade-selected GEN tokens for one `.veh` descriptor."""
+    src_vals: dict[str, str] = {}
+    for line in veh_data.decode("latin-1", errors="replace").splitlines():
+        body = line.split("//", 1)[0]
+        m = re.match(r"^\s*([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
+        if m:
+            src_vals[m.group(1).lower()] = m.group(2).strip().strip('"')
+    resolved = dict(default_map)
+    upg_ref = src_vals.get("upgrades", "")
+    if not upg_ref:
+        return resolved
+    upg_rel = _find_source_config_ref(configs, upg_ref, veh_rel)
+    if upg_rel is None:
+        return resolved
+    if upg_rel not in upgrade_cache:
+        upgrade_cache[upg_rel] = _parse_upgrade_file(configs[upg_rel])
+    parsed = upgrade_cache[upg_rel]
+    ai_class = (src_vals.get("aiupgradeclass")
+                or src_vals.get("upgradeclass") or "").strip().lower()
+    class_entry = parsed["classes"].get(ai_class) if ai_class else None
+    ai_values = class_entry["ai"] if class_entry else {}
+    for type_name, type_info in sorted(parsed["types"].items()):
+        levels = type_info.get("levels") or []
+        if not levels:
+            continue
+        index = ai_values.get(type_name, 0)
+        if not isinstance(index, int):
+            try:
+                index = int(index)
+            except (TypeError, ValueError):
+                index = 0
+        if not (0 <= index < len(levels)):
+            index = 0
+        resolved.update(levels[index].get("gen") or {})
+    return resolved
+
+
+def _active_gen_tokens(text: str) -> set[str]:
+    tokens: set[str] = set()
+    in_block = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if in_block:
+            if "*/" in stripped:
+                in_block = False
+            continue
+        if stripped.startswith("//"):
+            continue
+        if stripped.startswith("/*"):
+            if "*/" not in stripped:
+                in_block = True
+            continue
+        for m in _GEN_MESHFILE_RE.finditer(line):
+            for token in re.findall(r"<([^>]+)>", m.group(2)):
+                tokens.add(token.lower())
+    return tokens
 
 
 def _resolve_gen_tokens(text: str, token_map: dict[str, str],
@@ -1147,6 +1296,7 @@ def convert_car(source: str | Path, target: str | Path,
               "resolved_external_mas": [], "resolved_mas_refs": [],
               "failed_configs": [], "resolved_gen_tokens": {},
               "gen_token_choices": {}, "skipped_unreferenced_gen": 0,
+              "vehicle_cas_variants": [],
               "source_overlays": vfs.provenance_summary()}
     materials: set[str] = set()
 
@@ -1222,6 +1372,64 @@ def convert_car(source: str | Path, target: str | Path,
         role = _classify_config(rel, data)
         config_roles[rel] = role
         target_rel_of[rel] = _target_rel_for_role(rel, role)
+
+    # Plan per-vehicle `.cas` variants for upgrade-selected GEN tokens.
+    default_gen_token_map = _build_gen_token_map(configs)
+    upgrade_cache: dict[Path, dict] = {}
+    veh_cas_targets: dict[Path, Path] = {}
+    gen_cas_jobs: dict[Path, dict[Path, tuple[dict[str, str], Path | None]]] = {}
+    used_cas_paths: set[str] = set()
+    variant_cache: dict[Path, dict[tuple, Path]] = {}
+    for rel, data in configs.items():
+        if rel.suffix.lower() != ".veh":
+            continue
+        veh_vals: dict[str, str] = {}
+        for line in data.decode("latin-1", errors="replace").splitlines():
+            body = line.split("//", 1)[0]
+            m = re.match(r"^\s*([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
+            if m:
+                veh_vals[m.group(1).lower()] = m.group(2).strip()
+        graphics_ref = veh_vals.get("graphics")
+        if not graphics_ref:
+            continue
+        gen_rel = _find_source_config_ref(configs, graphics_ref, rel)
+        if gen_rel is None or gen_rel.suffix.lower() != ".gen":
+            continue
+        resolved = _veh_token_map(
+            rel, data, configs, upgrade_cache, default_gen_token_map)
+        gen_text = configs[gen_rel].decode("latin-1", errors="replace")
+        active = _active_gen_tokens(gen_text)
+        differs = any(
+            token in active and resolved.get(token) != default_gen_token_map.get(token)
+            for token in resolved) or any(
+            token in active and token not in default_gen_token_map
+            for token in resolved)
+        default_target = target_rel_of[gen_rel]
+        if not differs:
+            target_rel = default_target
+            veh_cas_targets[rel] = target_rel
+            used_cas_paths.add(target_rel.as_posix().lower())
+            gen_cas_jobs.setdefault(gen_rel, {}).setdefault(
+                target_rel, (default_gen_token_map, None))
+            continue
+        sig = tuple(sorted(resolved.items()))
+        cache = variant_cache.setdefault(gen_rel, {})
+        if sig in cache:
+            target_rel = cache[sig]
+        else:
+            base_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", rel.stem) or "veh"
+            candidate = default_target.with_name(
+                f"{default_target.stem}__{base_name}.cas")
+            n = 1
+            while candidate.as_posix().lower() in used_cas_paths:
+                n += 1
+                candidate = default_target.with_name(
+                    f"{default_target.stem}__{base_name}_{n}.cas")
+            target_rel = candidate
+            cache[sig] = target_rel
+            used_cas_paths.add(target_rel.as_posix().lower())
+            gen_cas_jobs.setdefault(gen_rel, {})[target_rel] = (resolved, rel)
+        veh_cas_targets[rel] = target_rel
 
     # Expand .car includes into standalone files.
     car_files = {}
@@ -1334,7 +1542,8 @@ def convert_car(source: str | Path, target: str | Path,
         target_rel = target_rel_of[rel]
         if suffix == ".veh":
             converted = _convert_veh_to_car(
-                rel, data, configs, config_roles, target_rel_of, report)
+                rel, data, configs, config_roles, target_rel_of, report,
+                cas_target=veh_cas_targets.get(rel))
             try:
                 converted, change = _adapt_config(
                     target_rel.name, converted, templates.get(".car"))
@@ -1503,21 +1712,35 @@ def convert_car(source: str | Path, target: str | Path,
                     gen_rel = _find_source_config_ref(configs, value, rel)
                     if gen_rel is not None:
                         referenced_gens.add(gen_rel)
-    gen_token_map = _build_gen_token_map(configs)
-    cas_sources: list[tuple[Path, Path, bytes, bool]] = []
+    gen_token_map = default_gen_token_map
+    cas_sources: list[tuple[Path, Path, bytes, bool, dict[str, str], Path | None]] = []
     for rel, data in configs.items():
         suffix = rel.suffix.lower()
         if suffix == ".cas":
-            cas_sources.append((rel, rel, data, False))
+            cas_sources.append((rel, rel, data, False, {}, None))
         elif suffix == ".gen":
             if has_veh and referenced_gens and rel not in referenced_gens:
                 report["skipped_unreferenced_gen"] += 1
                 continue
-            cas_sources.append((rel, target_rel_of[rel], data, True))
-    for src_rel, target_rel, data, from_gen in cas_sources:
+            jobs = gen_cas_jobs.get(rel)
+            if not jobs:
+                jobs = {target_rel_of[rel]: (default_gen_token_map, None)}
+            for target_rel, (token_map, veh_rel) in sorted(
+                    jobs.items(), key=lambda item: item[0].as_posix().lower()):
+                cas_sources.append(
+                    (rel, target_rel, data, True, token_map, veh_rel))
+    for src_rel, target_rel, data, from_gen, token_map, veh_rel in cas_sources:
         text = data.decode("latin-1")
         if from_gen:
-            text = _resolve_gen_tokens(text, gen_token_map, report)
+            text = _resolve_gen_tokens(text, token_map, report)
+            if veh_rel is not None:
+                report["vehicle_cas_variants"].append({
+                    "source": src_rel.as_posix(),
+                    "vehicle": veh_rel.as_posix(),
+                    "target": target_rel.as_posix(),
+                    "tokens": {k: v for k, v in sorted(token_map.items())
+                               if v != default_gen_token_map.get(k)},
+                })
         text = _rewrite_masfile_refs(text, src_rel)
         text = _ensure_searchpaths(text)
         search_index = _index_search_dirs(_cas_search_dirs(src, text))

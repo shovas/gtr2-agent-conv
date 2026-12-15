@@ -1807,12 +1807,22 @@ on corpus packages, integrate into install driver, tighten warning taxonomy.
 catches synthetic broken `.cas`/`.hdc`/archive fixtures, and preserves source-vs-
 converted physics values in machine-readable form. **Budget**: 1 session.
 
-#### N5 — Per-vehicle `.cas` / upgrade / GenString visual fidelity (P1)
+#### N5 — Per-vehicle `.cas` / upgrade / GenString visual fidelity (P1) — PARTIAL: upgrade-selected GEN tokens per `.veh` implemented; GenString/numeric tokens pending
 
 **Why**: Shared `.gen→.cas` currently resolves upgrade `GEN=<TOKEN>` tokens to the
 first definition in the tree; e.g. RF1 rTrainer `rtAdvanced` and `rtSchool` share
 one visual configuration. Source `.veh` `AIUpgradeClass`/`UpgradeLevel`, `GenString`
 and filename tokens can select different meshes.
+
+**Implemented 2026-12-15 (partial)**: added `_parse_upgrade_file()`,
+`_veh_token_map()` and per-vehicle `.cas` planning in `convert_car()`: parses
+`UpgradeClass`/`AIList`/`UpgradeType`/`UpgradeLevel` blocks, applies the selected
+level's `GEN=<TOKEN>=mesh` values per `.veh` `AIUpgradeClass`/`Upgrades`, deduplicates
+identical variant signatures, writes per-vehicle `.cas` targets and rewrites the
+car `Graphics=` reference. RF1 `rTrainer` now emits 6 `rtAdvanced` variant `.cas`
+files (LCD/slick) while `rSchool` cars share the default gauge/standard `.cas`;
+synthetic upgrade-class test added. Remaining: GenString/numeric filename tokens,
+upgrade physics HDV lines (still intentionally unmapped), SCE/Copa/GSC variant audits.
 
 **Steps**:
 1. Map each `.veh`'s upgrade class/levels (from `Upgrades`/AIList/UpgradeType/

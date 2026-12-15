@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 11:35:00 -0500
+- Added per-vehicle `.cas` upgrade-token resolution (UpgradeClass/AIList/
+  UpgradeLevel `GEN=` selections) in `race07_vehicle_to_gtr2.py`; RF1 rTrainer
+  emits 6 `rtAdvanced` variant `.cas` files while `rtSchool` shares defaults.
+  Synthetic variant test added; §13 N5 partial; docs/changelog updated.
 ## 2026-12-15 11:20:00 -0500
 - Added `vehicle_batch.py` (resumable vehicle batch driver/JSON report) and
   `vehicle_package_report.py` (semantic car-package audit: car/CAS/archive/
