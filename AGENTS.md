@@ -40,6 +40,7 @@ Automatically Git commit each successful, verified, logically coherent change us
   `source_vfs.py` (loose/overlay/embedded source resolver),
   `vehicle_batch.py` (resumable vehicle batch), `vehicle_package_report.py`
   (semantic car-package audit), `audio_ui_inventory.py` (audio/UI source scan),
+  `scgt_vehicle.py` (SCGT `VEHICLE.MAS` parser/pairing),
   `carryover_to_gtr2.py` (byte-preserving archive carryover),
   `rf1_to_gtr2.py`/`gtl_to_gtr2.py`/`raceroom_to_gtr2.py`,
   `track_to_gtr2.py`/`raceroom_track_to_gtr2.py` (track packages),

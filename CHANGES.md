@@ -2,6 +2,19 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 12:20:00 -0500 - Probe SCGT VEHICLE.MAS and add config/CDB pairing parser
+
+- Added `scgt_vehicle.py`: INI-like `.VEH/.VHS` parser (sections, repeated keys,
+  commented metadata), structural validator, `VEHICLE.MAS` loader, CDB VRL
+  pairing by four-character car code and CLI/JSON; quick tests
+  (`tests/test_scgt_vehicle.py`) registered.
+- Verified corpus probe: 57 configs (56 `.VEH`, 1 `DEFAULT.VHS`), 0 structural
+  problems; all 56 `.VEH` pair with exactly 6 `.VRL` entries in `Mas/CDB.MAS`
+  (336 refs of 1,038 members). Recorded report
+  `../gtr2-project-archive/conversion-reports/vehicles/scgt_vehicle_probe_20261215.json`;
+  §13 N10 marked probed/partial; GTR2 conversion mapping documented open
+  (quick tier 269/0/3, 31.2 s).
+
 ## 2026-12-15 12:05:00 -0500 - Add audio/UI inventory scan and update §13 N7 evidence
 
 - Added `audio_ui_inventory.py` with JCA-aware `.aud/.sfx` map validation and

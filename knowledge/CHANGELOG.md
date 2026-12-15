@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 12:20:00 -0500
+- Added `scgt_vehicle.py` parser/CDB pairing for SCGT `.VEH/.VHS` configs;
+  probe: 57 configs/0 structural problems, 56 cars each pair with 6 CDB VRLs
+  (336 refs); archive report written; §13 N10 partial.
 ## 2026-12-15 12:05:00 -0500
 - Added `audio_ui_inventory.py` (source audio/UI scan + `.aud` validation) and
   archive inventory report; §13 N7 partial. Quick test added.

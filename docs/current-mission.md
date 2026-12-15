@@ -1952,11 +1952,21 @@ mixed families too; old `veh_family_batch` results must be refreshed.
 or filed as N-task cards; matrix rows updated. **Budget**: bounded/background per
 family; obey resource/disk caps.
 
-#### N10 — SCGT legacy `.VHS/.VEH` car-format bounded investigation (P2)
+#### N10 — SCGT legacy `.VHS/.VEH` car-format bounded investigation (P2) — PROBED/PARTIAL: INI parser + CDB VRL pairing implemented; GTR2 conversion mapping open
 
 **Why**: SCGT tracks are level 4, but cars remain level 0/1: `dat/VEHICLE.MAS`
 contains legacy `.VHS/.VEH` records, not rF1 `.veh`. It is the largest ancestral
 car-format hole.
+
+**Progress 2026-12-15**: added `scgt_vehicle.py` (INI-like `.VEH/.VHS` parser,
+comment metadata, repeated-key values, structural validator, `VEHICLE.MAS`
+loader, CDB code/VRL pairing, CLI/JSON) + quick tests. Probe of
+`dat/VEHICLE.MAS`: 57 members (56 `.VEH`, 1 `DEFAULT.VHS`), all 57 parse with
+0 structural problems after treating `[AIBASIS]` as `DEFAULT.VHS` default;
+each 56 `.VEH` code pairs with exactly 6 VRLs in `Mas/CDB.MAS` (1,038 CDB
+members = 336 car VRL refs + shared parts); `CDB.MAS` VRL→GMT conversion and
+GTR2 config/physics mapping remain open (do not assume name-based physics map).
+Archive report: `../gtr2-project-archive/conversion-reports/vehicles/scgt_vehicle_probe_20261215.json`.
 
 **Steps**:
 1. Bounded read-only probe of `../isimotor/SportsCarGtUsa/dat/VEHICLE.MAS` and
