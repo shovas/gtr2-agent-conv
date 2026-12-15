@@ -2,6 +2,28 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 17:00:00 -0500 - Add per-vehicle upgrade HDV/engine physics variants and preserve across full RF1 batch
+
+- `_parse_upgrade_file` now captures `HDV=` UpgradeLevel lines;
+  `apply_hdv_upgrade()` applies section headers, direct assignments and numeric
+  `*=`/`+=`/`-=` scalar/tuple operators to base `.hdv` and referenced engine
+  `.ini` files while preserving duplicate keys (e.g. multiple `RPMTorque`).
+- `convert_car()` plans deduplicated per-vehicle `.hdc` and `.eng` variants and
+  rewrites `.car` `HDVehicle=` / `.hdc` engine refs (`Trainer__a_Trainer01.hdc`,
+  `Trainer_engine__a_Trainer01.eng` for RF1 rTrainer `rtAdvanced`), reporting
+  changed keys and `unresolved_upgrade_hdv` virtual engine modifiers
+  (`GeneralTorqueMult`/`GeneralPowerMult`/`GeneralEngineBrakeMult`/
+  `TorqueCurveShift`). Compact batch reports include variant counts/samples.
+- Extended `vehicle_package_report._source_compare` to include masses produced by
+  source upgrade HDV lines, preventing false invalid results (Hammer/Howston/
+  Rayzor/Rhez/ZR/Venom); added quick tests for upgrade variants and
+  upgrade-aware source comparison.
+- Full RF1 13/13 clean again including variants: 272 cars, 1,535 meshes, 4,127
+  members, 527 textures, 0 invalid/failed/unresolved meshes; GSC full 2/2 still
+  clean; archived reports refreshed. Updated §13 N5/N3/N9, conversion matrix,
+  CAPABILITIES and knowledge topics. Quick tier 292/0/3 (40 modules,
+  46.7 s).
+
 ## 2026-12-15 16:15:00 -0500 - Add bounded media extension gap inventory across source titles
 
 - Added `media_gap_report.py` and quick test: scans loose files plus bounded,

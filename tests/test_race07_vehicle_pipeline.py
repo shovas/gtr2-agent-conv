@@ -681,6 +681,77 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                           (dst / "Tiny__AdvancedCar.cas").read_text(
                               encoding="latin-1"))
 
+    def test_upgrade_hdv_physics_variants(self):
+        templates = pipeline._find_gtr2_templates()
+        if not templates.get(".hdc"):
+            self.skipTest("GTR2 HDC template corpus not present")
+        # Direct arithmetic helper checks (scalar and tuple operators).
+        base = (b"[GENERAL]\r\nMass=1000\r\n"
+                b"[ENGINE]\r\nRevLimitRange=(8000.0, 100.0, 2)\r\n")
+        out, detail = pipeline.apply_hdv_upgrade(
+            base, ["[GENERAL]", "Mass*=1.1", "[ENGINE]",
+                   "RevLimitRange+=(500.0, 0.0, 0)"])
+        self.assertEqual(detail["changed"], 2)
+        self.assertEqual(detail["unapplied"], [])
+        self.assertIn(b"Mass=1100", out)
+        self.assertIn(b"RevLimitRange=(8500, 100, 2)", out)
+
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            src = Path(td) / "source" / "TinyHDV"
+            (src / "Teams").mkdir(parents=True)
+            (src / "Tiny.gen").write_bytes(b"SearchPath=<VEHDIR>\r\n")
+            (src / "Car.hdv").write_bytes(
+                b"[GENERAL]\r\nMass=1000\r\n"
+                b"[ENGINE]\r\nNormal=Car_engine\r\n")
+            (src / "Car_engine.ini").write_bytes(
+                b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n"
+                b"EngineInertia=0.2\r\nRevLimitRange=(6500, 50, 11)\r\n")
+            (src / "Car_Upgrades.ini").write_bytes(
+                b'UpgradeClass="Stock"\r\n{\r\n  AIList\r\n  {\r\n'
+                b"    Engine=0\r\n  }\r\n}\r\n"
+                b'UpgradeClass="Built"\r\n{\r\n  AIList\r\n  {\r\n'
+                b"    Engine=1\r\n  }\r\n}\r\n"
+                b'UpgradeType="Engine"\r\n{\r\n'
+                b'  UpgradeLevel="Stock"\r\n  {\r\n'
+                b"    HDV=[GENERAL]\r\n    HDV=Mass=1000\r\n  }\r\n"
+                b'  UpgradeLevel="Built"\r\n  {\r\n'
+                b"    HDV=[GENERAL]\r\n    HDV=Mass*=1.1\r\n"
+                b"    HDV=[ENGINE]\r\n    HDV=EngineInertia*=0.5\r\n"
+                b"    HDV=RevLimitRange+=(500.0, 0.0, 0)\r\n  }\r\n"
+                b"}\r\n")
+            for name, ai_class in (("StockCar", "Stock"),
+                                   ("BuiltCar", "Built")):
+                (src / "Teams" / f"{name}.veh").write_bytes(
+                    f"HDVehicle=Car.hdv\r\nGraphics=Tiny.gen\r\n"
+                    f"Upgrades=Car_Upgrades.ini\r\n"
+                    f"AIUpgradeClass={ai_class}\r\nNumber=1\r\n"
+                    f"Team=\"T\"\r\nDriver=\"D\"\r\n".encode())
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            self.assertEqual(len(report["upgrade_hdv_variants"]), 1)
+            self.assertEqual(len(report["upgrade_engine_variants"]), 1)
+            stock = (dst / "Teams" / "StockCar.car").read_text(
+                encoding="latin-1")
+            built = (dst / "Teams" / "BuiltCar.car").read_text(
+                encoding="latin-1")
+            self.assertIn("HDVehicle=Car.hdc", stock)
+            self.assertIn("HDVehicle=Car__BuiltCar.hdc", built)
+            default_hdc = (dst / "Car.hdc").read_text(encoding="latin-1")
+            variant_hdc = (dst / "Car__BuiltCar.hdc").read_text(
+                encoding="latin-1")
+            self.assertIn("Mass=1000", default_hdc)
+            self.assertIn("Mass=1100", variant_hdc)
+            self.assertIn("Normal=Car_engine__BuiltCar", variant_hdc)
+            self.assertTrue((dst / "Car_engine__BuiltCar.eng").is_file())
+            variant_eng = (dst / "Car_engine__BuiltCar.eng").read_text(
+                encoding="latin-1")
+            self.assertIn("EngineInertia=0.1", variant_eng)
+            self.assertIn("RevLimitRange=(7000", variant_eng)
+            # Duplicate RPMTorque lines must remain distinct (not collapsed).
+            self.assertIn("RPMTorque=(0,0,0)", variant_eng)
+            self.assertIn("RPMTorque=(6000,0,300)", variant_eng)
+
     def test_genstring_numeric_token_resolution(self):
         from pathlib import Path as _Path
         veh = b"GenString=CRUWHT\r\nGraphics=Car.gen\r\n"

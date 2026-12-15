@@ -206,6 +206,17 @@ def _compact_report(report: dict) -> dict:
         "failed_config_details": (report.get("failed_configs") or [])[:10],
         "physics_warnings": [str(w) for w in (physics.get("warnings") or [])],
         "physics_values": physics.get("values") or {},
+        "upgrade_hdv_variant_count": len(
+            report.get("upgrade_hdv_variants") or []),
+        "upgrade_hdv_variants": (report.get("upgrade_hdv_variants") or [])[:10],
+        "upgrade_engine_variant_count": len(
+            report.get("upgrade_engine_variants") or []),
+        "upgrade_engine_variants": (
+            report.get("upgrade_engine_variants") or [])[:10],
+        "unresolved_upgrade_hdv_count": len(
+            report.get("unresolved_upgrade_hdv") or []),
+        "unresolved_upgrade_hdv": (
+            report.get("unresolved_upgrade_hdv") or [])[:5],
         "source_overlays": report.get("source_overlays", {}),
     }
 

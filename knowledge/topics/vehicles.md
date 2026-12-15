@@ -257,6 +257,16 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   `Talent/StockV8` install report `install_tree_gsc_20261215.json` (installed 3
   items/59 files/167,080,508 bytes, 0 problems). Global class-filter/session/
   series/championship `.gdb`, UI and shared stock dependencies remain open.
+- **Upgrade HDV physics variants (2026-12-15)**: `_parse_upgrade_file` captures
+  UpgradeLevel `HDV=` lines; `apply_hdv_upgrade` applies section assignments and
+  numeric `*=`/`+=`/`-=` scalar/tuple operators to base `.hdv` and referenced
+  engine `.ini`; `convert_car` emits deduplicated per-vehicle `.hdc`/`.eng`
+  variants and rewrites car/hdc refs. RF1 rTrainer `rtAdvanced` gets 1 hdc + 1
+  engine variant (TireBrand/setup/EngineInertia/RevLimitRange/Fuel/Lifetime);
+  full RF1 13/13 remains clean with variants for Hammer/Howston/Rayzor/Rhez/
+  rTrainer etc. Virtual engine keys absent from source (`GeneralTorqueMult`,
+  `GeneralPowerMult`, `GeneralEngineBrakeMult`, `TorqueCurveShift`) are reported
+  in `unresolved_upgrade_hdv`; duplicate physics lines (`RPMTorque`) preserved.
 - **Physics checks**: `vehicle_physics_checks.py` now searches nested team paths
   recursively for `.eng/.grb/.hdc/.tyr` (multi-team trees such as Copa `Marcas`).
 - **Typical commands**:

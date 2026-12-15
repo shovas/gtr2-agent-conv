@@ -178,7 +178,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 290 (0 failures, 3 skipped, 40 modules) | 32.5 s (2026-12-15 run after media gap inventory) | First for any scoped change |
+| Quick | 292 (0 failures, 3 skipped, 40 modules) | 46.7 s (2026-12-15 run after upgrade HDV/engine variants) | First for any scoped change |
 | Normal | 497 (0 failures, 5 skipped, 63 modules) | 527.0 s (2026-12-15 run after full-batch/media-gap changes; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1752,11 +1752,12 @@ audits each package, supports `--family/--limit/--only/--dry-run/--no-resume/--j
 and compact JSON manifest/report; synthetic discovery/resume/dry-run/CLI tests added.
 Real runs saved to archive: Copa **full** 2/2 models (18 cars/910 meshes/1,234
 members/52 textures/0 unresolved, 120.4 s, report `copa_full_batch_20261215.json`);
-GSC **full** 2/2 models (35 cars/221 meshes/669 members/204 textures, 40.4 s,
+GSC **full** 2/2 models (35 cars/221 meshes/669 members/204 textures, 38.4 s,
 `gsc_full_batch_20261215.json`); RF1 **full** 13/13 models (272 `.veh`→`.car`,
 1,535 meshes, 4,127 members, 527 textures, 0 invalid/failed/unresolved meshes,
-54.9 s, `rf1_full_batch_20261215.json`; 12 non-fatal unresolved `.hdc` refs + 1
-`.veh` ref + 1 gear-ratio warning reported); BMW full 2/2 models (17 cars/57
+52.4 s including per-vehicle upgrade `.hdc`/`.eng` variants,
+`rf1_full_batch_20261215.json`; 29 non-fatal unresolved `.hdc` refs + 1 `.veh`
+ref + 1 gear-ratio warning reported); BMW full 2/2 models (17 cars/57
 meshes/305 members, 1.9 s, `bmw_full_batch_20261215.json`); samples SCE
 `F_Classic` 14/86/300 and RF1 `rTrainer` — all strict-valid + audit-clean +
 source-compare preserved. Fixed `.ini` engine misclassification (`SFX=...RPMTorque`
@@ -1823,7 +1824,7 @@ warning taxonomy (`.hdc` GTR2-key warnings vs binary), broader corpus audits.
 catches synthetic broken `.cas`/`.hdc`/archive fixtures, and preserves source-vs-
 converted physics values in machine-readable form. **Budget**: 1 session.
 
-#### N5 — Per-vehicle `.cas` / upgrade / GenString visual fidelity (P1) — PARTIAL: upgrade-selected + GenString numeric tokens implemented; upgrade HDV/other tokens pending
+#### N5 — Per-vehicle `.cas` / upgrade / GenString visual fidelity (P1) — PARTIAL: upgrade/GenString visual tokens + upgrade HDV/engine physics variants implemented; unsupported virtual engine keys/style tokens remain
 
 **Why**: Shared `.gen→.cas` currently resolves upgrade `GEN=<TOKEN>` tokens to the
 first definition in the tree; e.g. RF1 rTrainer `rtAdvanced` and `rtSchool` share
@@ -1840,7 +1841,21 @@ files (LCD/slick) while `rSchool` cars share the default gauge/standard `.cas`;
 synthetic upgrade-class test added. GenString numeric tokens (`<123>`, `<456>`, …)
 now resolve from each `.veh` `GenString` (e.g. `CRUWHT` -> `CRU`/`WHT`); Copa `Marcas`
 17 cars now validate audit-clean with 0 unresolved refs (was 820 `<123>/<456>` refs).
-Remaining: upgrade physics HDV lines (still intentionally unmapped), style/name
+**Upgrade HDV physics variants added 2026-12-15**: `_parse_upgrade_file` now
+captures `HDV=` lines per UpgradeLevel; `apply_hdv_upgrade()` applies section
+headers, direct assignments and numeric `*=`/`+=`/`-=` operators on scalar/tuple
+values to base `.hdv` and referenced engine `.ini` files; `convert_car()` plans
+deduplicated per-vehicle `.hdc` and `.eng` variants and rewrites `.car`
+`HDVehicle=`/hdc engine refs (`Trainer__a_Trainer01.hdc` +
+`Trainer_engine__a_Trainer01.eng` for RF1 rTrainer `rtAdvanced`, with changed
+TireBrand/setup ranges/EngineInertia/RevLimitRange/Fuel*/Lifetime* values).
+Synthetic test verifies duplicate `RPMTorque` lines are preserved. Full RF1
+13/13 models remain clean with upgrade variants: e.g. Hammer 2 hdv+2 eng,
+Howston 2+2, Rayzor 3+3, rTrainer 1+1; virtual upgrade engine modifiers
+(`GeneralTorqueMult`, `GeneralPowerMult`, `GeneralEngineBrakeMult`,
+`TorqueCurveShift`) absent from source files are reported in
+`unresolved_upgrade_hdv` rather than invented. Remaining: those virtual engine
+modifiers/actual torque multiplication (not in GTR2 hdc transfer), style/name
 tokens beyond GenString/digit/upgrade forms, broader variant audits.
 
 **Steps**:

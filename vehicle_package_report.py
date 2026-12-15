@@ -185,8 +185,14 @@ def _source_compare(source: Path, physics: dict) -> dict:
     src_eng: set[tuple] = set()
     src_grb: set[tuple] = set()
     src_masses: list[float] = []
+    config_data: dict[Path, bytes] = {}
     for entry in vfs.files():
         suffix = entry.rel.suffix.lower()
+        if suffix in (".veh", ".hdv", ".ini"):
+            try:
+                config_data[entry.rel] = _plain(entry.read())
+            except Exception:
+                pass
         if suffix not in (".ini", ".eng", ".grb", ".hdv"):
             continue
         try:
@@ -216,6 +222,46 @@ def _source_compare(source: Path, physics: dict) -> dict:
                     src_masses.append(float(vals["mass"].split("//")[0].strip()))
             except ValueError:
                 pass
+    # Per-vehicle upgrade HDV lines can legitimately change physics values
+    # (e.g. Mass*=...) without changing the base source HDV file. Include the
+    # resulting upgrade-modified masses as valid source values.
+    if config_data:
+        try:
+            import race07_vehicle_to_gtr2 as r07
+            upgrade_cache: dict[Path, dict] = {}
+            for veh_rel, veh_data in sorted(config_data.items()):
+                if veh_rel.suffix.lower() != ".veh":
+                    continue
+                veh_vals: dict[str, str] = {}
+                for line in veh_data.decode("latin-1", errors="replace").splitlines():
+                    body = line.split("//", 1)[0]
+                    m = re.match(r"^\s*([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
+                    if m:
+                        veh_vals[m.group(1).lower()] = m.group(2).strip()
+                hdv_raw = veh_vals.get("hdvehicle")
+                if not hdv_raw:
+                    continue
+                hdv_rel = r07._find_source_config_ref(
+                    config_data, hdv_raw, veh_rel)
+                if hdv_rel is None or hdv_rel.suffix.lower() != ".hdv":
+                    continue
+                lines = r07._veh_upgrade_hdv_lines(
+                    veh_rel, veh_data, config_data, upgrade_cache)
+                if not lines:
+                    continue
+                new_hdv, _detail = r07.apply_hdv_upgrade(
+                    config_data[hdv_rel], lines, only_existing=True)
+                if new_hdv == config_data[hdv_rel]:
+                    continue
+                vals = gtl.gdb_key_values(new_hdv)
+                if vals.get("mass") is not None:
+                    try:
+                        src_masses.append(
+                            float(vals["mass"].split("//")[0].strip()))
+                    except ValueError:
+                        pass
+        except Exception:
+            pass
     conv_eng = set(physics["values"].get("eng_curves") or [])
     conv_grb = set(physics["values"].get("grb_pools") or [])
     conv_masses = {round(v, 4) for v in (physics["values"].get("hdc_masses") or [])}

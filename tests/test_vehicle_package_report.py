@@ -71,6 +71,34 @@ class VehiclePackageReportTest(unittest.TestCase):
             self.assertTrue(res["source_compare"]["gear_pools_preserved"])
             self.assertTrue(res["source_compare"]["mass_preserved"])
 
+    def test_source_compare_includes_upgrade_modified_mass(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR", "/tmp")) as td:
+            src = Path(td) / "source"
+            (src / "Teams").mkdir(parents=True)
+            (src / "Car.hdv").write_bytes(
+                b"[GENERAL]\r\nMass=1000\r\n")
+            (src / "Car_Upgrades.ini").write_bytes(
+                b'UpgradeClass="Stock"\r\n{\r\n AIList\r\n {\r\n'
+                b"  Engine=0\r\n }\r\n}\r\n"
+                b'UpgradeClass="Built"\r\n{\r\n AIList\r\n {\r\n'
+                b"  Engine=1\r\n }\r\n}\r\n"
+                b'UpgradeType="Engine"\r\n{\r\n'
+                b' UpgradeLevel="Stock"\r\n {\r\n'
+                b"  HDV=[GENERAL]\r\n  HDV=Mass=1000\r\n }\r\n"
+                b' UpgradeLevel="Built"\r\n {\r\n'
+                b"  HDV=[GENERAL]\r\n  HDV=Mass*=1.1\r\n }\r\n"
+                b"}\r\n")
+            for name, cls in (("Stock", "Stock"), ("Built", "Built")):
+                (src / "Teams" / f"{name}.veh").write_bytes(
+                    f"HDVehicle=Car.hdv\r\nUpgrades=Car_Upgrades.ini\r\n"
+                    f"AIUpgradeClass={cls}\r\n".encode())
+            physics = {"values": {"eng_curves": [], "grb_pools": [],
+                                  "hdc_masses": [1000.0, 1100.0]}}
+            result = report._source_compare(src, physics)
+            self.assertTrue(result["mass_preserved"], result)
+            self.assertEqual(result["differences"], [])
+
     def test_local_shared_archive_resolves_meshes(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         template = _find_gtr2_gmt_template()

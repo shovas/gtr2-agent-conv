@@ -799,7 +799,8 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
                            configs: dict[Path, bytes],
                            config_roles: dict[Path, str],
                            target_rel_of: dict[Path, Path],
-                           report: dict) -> bytes:
+                           report: dict,
+                           ref_overrides: dict[Path, Path] | None = None) -> bytes:
     """Point converted `.hdc` file references at converted companions."""
     import gtl_to_gtr2 as gtl
     src_vals = gtl.gdb_key_values(source_data)
@@ -834,7 +835,8 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
                 src_match = _find_source_config_ref(configs, raw, source_rel)
         if raw:
             if src_match is not None and config_roles.get(src_match) == expected_role:
-                new_target = target_rel_of.get(src_match)
+                new_target = ((ref_overrides or {}).get(src_match)
+                              or target_rel_of.get(src_match))
                 if new_target is not None:
                     newval = (new_target.stem if stem_only
                               else new_target.name)
@@ -867,7 +869,8 @@ def _convert_veh_to_car(rel: Path, data: bytes,
                         config_roles: dict[Path, str],
                         target_rel_of: dict[Path, Path],
                         report: dict,
-                        cas_target: Path | None = None) -> bytes:
+                        cas_target: Path | None = None,
+                        hdv_target: Path | None = None) -> bytes:
     """Convert an rFactor/GSC-family `.veh` descriptor into a GTR2 `.car`.
 
     References to converted companion files are rewritten to their GTR2
@@ -908,6 +911,8 @@ def _convert_veh_to_car(rel: Path, data: bytes,
                       if src_match is not None else None)
             if lk == "graphics" and cas_target is not None:
                 target = cas_target
+            if lk == "hdvehicle" and hdv_target is not None:
+                target = hdv_target
             if target is not None:
                 value = target.name
             else:
@@ -1009,10 +1014,10 @@ def _parse_upgrade_file(data: bytes) -> dict:
     """Parse rFactor UpgradeClass/AIList/UpgradeType/UpgradeLevel blocks.
 
     Returns ``{"classes": {class_lower: {"ai": {type_lower: int}}},
-    "types": {type_lower: {"name": str, "levels": [{"name", "gen": {}}]}},
-    "defaults": {token_lower: value}}``. Only token/GEN selections are used by
-    the static GTR2 `.cas` visual conversion; physics HDV upgrade lines remain
-    intentionally unmapped (reported as dropped upgrade behavior).
+    "types": {type_lower: {"name": str, "levels": [{"name", "gen": {},
+    "hdv": []}]}}, "defaults": {token_lower: value}}``. GEN tokens feed the
+    per-vehicle `.cas` conversion and HDV lines feed per-vehicle `.hdc`
+    physics variants (`apply_hdv_upgrade`).
     """
     text = data.decode("latin-1", errors="replace")
     classes: dict[str, dict] = {}
@@ -1041,7 +1046,8 @@ def _parse_upgrade_file(data: bytes) -> dict:
                     stack.append(entry)
                     types[(name or "").lower()] = entry
                 elif kind == "level":
-                    entry = {"kind": "level", "name": name or "", "gen": {}}
+                    entry = {"kind": "level", "name": name or "", "gen": {},
+                             "hdv": []}
                     stack.append(entry)
                     # Attach to the nearest enclosing UpgradeType.
                     for parent in reversed(stack[:-1]):
@@ -1068,6 +1074,13 @@ def _parse_upgrade_file(data: bytes) -> dict:
             continue
         # Process simple key=value lines inside current context.
         if any(e.get("kind") == "level" for e in stack):
+            level = next((e for e in reversed(stack)
+                          if e.get("kind") == "level"), None)
+            hdm = re.match(r"^HDV\s*=\s*(.*)$", line, re.I)
+            if hdm and level is not None:
+                hdv_value = hdm.group(1).split("//", 1)[0].strip()
+                if hdv_value:
+                    level["hdv"].append(hdv_value)
             gm = re.match(r"^GEN\s*=\s*<([^>]+)>\s*=\s*(.*)$", raw_line.strip(),
                           re.I)
             if gm:
@@ -1075,8 +1088,6 @@ def _parse_upgrade_file(data: bytes) -> dict:
                 if raw_val and raw_val.strip('"') != "//":
                     value = raw_val.split("//", 1)[0].strip().strip('"').strip()
                     if value and value != "//":
-                        level = next((e for e in reversed(stack)
-                                      if e.get("kind") == "level"), None)
                         if level is not None:
                             level["gen"][gm.group(1).lower()] = value
                         defaults.setdefault(gm.group(1).lower(), value)
@@ -1090,6 +1101,249 @@ def _parse_upgrade_file(data: bytes) -> dict:
     # Some files may start type/level with braces on same line; simple parser
     # handles the corpus' multi-line upgraded definitions. Fall back if needed.
     return {"classes": classes, "types": types, "defaults": defaults}
+
+
+_HDV_NUMBER_RE = re.compile(
+    r"^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$")
+_HDV_OP_RE = re.compile(
+    r"^([A-Za-z_][\w]*)\s*(\*|\+|\-)?\s*=\s*(.*)$", re.S)
+
+
+def _hdv_format_num(value: float) -> str:
+    if abs(value - round(value)) < 1e-9:
+        return str(int(round(value)))
+    return f"{value:.10g}"
+
+
+def _hdv_parse_operand(raw: str):
+    text = raw.strip().strip('"')
+    if _HDV_NUMBER_RE.match(text):
+        return float(text)
+    if text.startswith("(") and text.endswith(")"):
+        parts = [part.strip() for part in text[1:-1].split(",")]
+        if parts and all(_HDV_NUMBER_RE.match(p) for p in parts):
+            return tuple(float(p) for p in parts)
+    return None
+
+
+def _hdv_apply_op(old_raw: str, op: str, rhs_raw: str) -> str | None:
+    old = _hdv_parse_operand(old_raw)
+    rhs = _hdv_parse_operand(rhs_raw)
+    if old is None or rhs is None:
+        return None
+    if op == "*":
+        if isinstance(old, tuple) and isinstance(rhs, tuple) and \
+                len(old) == len(rhs):
+            return "(" + ", ".join(_hdv_format_num(a * b)
+                                   for a, b in zip(old, rhs)) + ")"
+        if isinstance(old, tuple) and isinstance(rhs, float):
+            return "(" + ", ".join(_hdv_format_num(a * rhs)
+                                   for a in old) + ")"
+        if isinstance(old, float) and isinstance(rhs, float):
+            return _hdv_format_num(old * rhs)
+        return None
+    if op in ("+", "-"):
+        fn = (lambda a, b: a + b) if op == "+" else (lambda a, b: a - b)
+        if isinstance(old, tuple) and isinstance(rhs, tuple) and \
+                len(old) == len(rhs):
+            return "(" + ", ".join(_hdv_format_num(fn(a, b))
+                                   for a, b in zip(old, rhs)) + ")"
+        if isinstance(old, float) and isinstance(rhs, float):
+            return _hdv_format_num(fn(old, rhs))
+        return None
+    return None
+
+
+def apply_hdv_upgrade(base_data: bytes | str,
+                      upgrade_lines: list[str], *,
+                      only_existing: bool = False) -> tuple[bytes, dict]:
+    """Apply rFactor UpgradeLevel ``HDV=`` lines to a base ``.hdv`` text.
+
+    Supports section headers, direct assignments (``Key=value``), and numeric
+    arithmetic operators ``*=``/``+=``/``-=`` on scalars and tuples. Returns
+    ``(modified_bytes, details)`` where details counts applied/changed keys and
+    lists lines that could not be applied (unknown syntax/non-numeric operands).
+    If no value changes, the original bytes are returned unchanged.
+    """
+    if isinstance(base_data, str):
+        base_bytes = base_data.encode("latin-1")
+    else:
+        base_bytes = base_data
+    text = base_bytes.decode("latin-1", errors="replace")
+    lines = text.splitlines(keepends=True)
+    section = ""
+    values: dict[tuple[str, str], str] = {}
+    key_lines: dict[tuple[str, str], list[int]] = {}
+    dirty: set[tuple[str, str]] = set()
+    section_order: list[str] = []
+    has_sections = any(re.match(r"^\s*\[[^\]]+\]", line)
+                       for line in lines)
+    for idx, raw in enumerate(lines):
+        stripped = raw.strip()
+        sec = re.match(r"^\[([^\]]+)\]", stripped)
+        if sec:
+            section = sec.group(1).strip().lower()
+            if section not in section_order:
+                section_order.append(section)
+            continue
+        body = stripped.split("//", 1)[0]
+        m = re.match(r"^([A-Za-z_][\w]*)\s*=\s*(.*?)\s*$", body)
+        if m:
+            key = m.group(1).lower()
+            target_sec = section if has_sections else ""
+            values[(target_sec, key)] = m.group(2).strip()
+            key_lines.setdefault((target_sec, key), []).append(idx)
+    newline = "\r\n" if "\r\n" in text else "\n"
+    changed_keys: list[str] = []
+    applied_lines: list[str] = []
+    applied = 0
+    unapplied: list[str] = []
+    pending: list[tuple[str, str, str]] = []  # (section, key, value)
+    pending_index: dict[tuple[str, str], int] = {}
+    for raw in upgrade_lines:
+        line = str(raw).strip().split("//", 1)[0].strip()
+        if not line:
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1].strip().lower()
+            if has_sections and section not in section_order:
+                section_order.append(section)
+            continue
+        match = _HDV_OP_RE.match(line)
+        if not match:
+            unapplied.append(line)
+            continue
+        key_raw, op, rhs = match.groups()
+        key = key_raw.lower()
+        lookup_section = section if has_sections else ""
+        target = (lookup_section, key)
+        old_raw = values.get(target)
+        if op is None or op == "":
+            new_val = rhs.strip()
+        else:
+            if old_raw is None:
+                unapplied.append(line)
+                continue
+            new_val = _hdv_apply_op(old_raw, op, rhs.strip())
+            if new_val is None:
+                unapplied.append(line)
+                continue
+        if old_raw is None:
+            if only_existing:
+                unapplied.append(line)
+                continue
+            if target in pending_index:
+                pending[pending_index[target]] = (lookup_section, key_raw,
+                                                   new_val)
+            else:
+                pending_index[target] = len(pending)
+                pending.append((lookup_section, key_raw, new_val))
+            values[target] = new_val
+            applied_lines.append(line)
+            applied += 1
+            changed_keys.append(f"[{section}]{key_raw}")
+            continue
+        applied_lines.append(line)
+        if old_raw == new_val:
+            continue
+        values[target] = new_val
+        dirty.add(target)
+        applied += 1
+        changed_keys.append(f"[{section}]{key_raw}")
+    if not changed_keys:
+        return base_bytes, {"applied": 0, "changed": 0, "changed_keys": [],
+                            "unapplied": unapplied,
+                            "applied_lines": applied_lines}
+    out_lines = list(lines)
+    for target in sorted(dirty):
+        if target not in key_lines or target not in values:
+            continue
+        idx = key_lines[target][-1]
+        original = out_lines[idx]
+        ending = "\r\n" if original.endswith("\r\n") else (
+            "\n" if original.endswith("\n") else "")
+        body = original.rstrip("\r\n")
+        m = re.match(
+            r"^(\s*)([A-Za-z_][\w]*)\s*(?:\*|\+|\-)?\s*=\s*(.*?)(\s*(?://[^\r\n]*)?)$",
+            body)
+        if not m:
+            continue
+        indent, key_txt, _old, trailing = m.groups()
+        val = values[target]
+        # Only rewrite lines whose parsed value changed.
+        old_clean = _old.strip()
+        if old_clean == val:
+            continue
+        out_lines[idx] = f"{indent}{key_txt}={val}{trailing}{ending}"
+    # Insert missing keys into their target sections (or append new sections).
+    inserts: dict[str, list[str]] = {}
+    for sec_name, key_raw, val in pending:
+        inserts.setdefault(sec_name, []).append(f"{key_raw}={val}{newline}")
+    for sec_name, new_lines in inserts.items():
+        header_idx = None
+        end_idx = len(out_lines)
+        for idx, raw in enumerate(out_lines):
+            m = re.match(r"^\s*\[([^\]]+)\]", raw)
+            if m and m.group(1).strip().lower() == sec_name:
+                header_idx = idx
+                for j in range(idx + 1, len(out_lines)):
+                    if re.match(r"^\s*\[([^\]]+)\]", out_lines[j]):
+                        end_idx = j
+                        break
+                break
+        if header_idx is None:
+            if out_lines and not out_lines[-1].endswith(("\n", "\r")):
+                out_lines[-1] += newline
+            out_lines.append(f"[{sec_name.upper()}]{newline}")
+            out_lines.extend(new_lines)
+        else:
+            if end_idx > 0 and not out_lines[end_idx - 1].endswith(("\n", "\r")):
+                out_lines[end_idx - 1] += newline
+            out_lines[end_idx:end_idx] = new_lines
+    result = "".join(out_lines).encode("latin-1")
+    return result, {"applied": applied, "changed": len(changed_keys),
+                    "changed_keys": changed_keys, "unapplied": unapplied,
+                    "applied_lines": applied_lines}
+
+
+def _veh_upgrade_hdv_lines(veh_rel: Path, veh_data: bytes,
+                           configs: dict[Path, bytes],
+                           upgrade_cache: dict[Path, dict]) -> list[str]:
+    """Return selected UpgradeLevel HDV lines for one `.veh` descriptor."""
+    src_vals: dict[str, str] = {}
+    for line in veh_data.decode("latin-1", errors="replace").splitlines():
+        body = line.split("//", 1)[0]
+        m = re.match(r"^\s*([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
+        if m:
+            src_vals[m.group(1).lower()] = m.group(2).strip().strip('"')
+    upg_ref = src_vals.get("upgrades", "")
+    if not upg_ref:
+        return []
+    upg_rel = _find_source_config_ref(configs, upg_ref, veh_rel)
+    if upg_rel is None:
+        return []
+    if upg_rel not in upgrade_cache:
+        upgrade_cache[upg_rel] = _parse_upgrade_file(configs[upg_rel])
+    parsed = upgrade_cache[upg_rel]
+    ai_class = (src_vals.get("aiupgradeclass")
+                or src_vals.get("upgradeclass") or "").strip().lower()
+    class_entry = parsed["classes"].get(ai_class) if ai_class else None
+    ai_values = class_entry["ai"] if class_entry else {}
+    out: list[str] = []
+    for type_name, type_info in parsed["types"].items():
+        levels = type_info.get("levels") or []
+        if not levels:
+            continue
+        index = ai_values.get(type_name, 0)
+        if not isinstance(index, int):
+            try:
+                index = int(index)
+            except (TypeError, ValueError):
+                index = 0
+        if not (0 <= index < len(levels)):
+            index = 0
+        out.extend(levels[index].get("hdv") or [])
+    return out
 
 
 def _build_gen_token_map(configs: dict[Path, bytes]) -> dict[str, str]:
@@ -1319,6 +1573,8 @@ def convert_car(source: str | Path, target: str | Path,
               "failed_configs": [], "resolved_gen_tokens": {},
               "gen_token_choices": {}, "skipped_unreferenced_gen": 0,
               "vehicle_cas_variants": [],
+              "upgrade_hdv_variants": [], "upgrade_engine_variants": [],
+              "unresolved_upgrade_hdv": [],
               "source_overlays": vfs.provenance_summary()}
     materials: set[str] = set()
 
@@ -1454,7 +1710,132 @@ def convert_car(source: str | Path, target: str | Path,
             gen_cas_jobs.setdefault(gen_rel, {})[target_rel] = (resolved, rel)
         veh_cas_targets[rel] = target_rel
 
+    # Plan per-vehicle `.hdc`/`.eng` physics variants for upgrade-selected HDV
+    # lines. Upgrade HDV blocks can touch base HDV sections and the referenced
+    # engine .ini keys (e.g. [ENGINE] EngineInertia/GeneralTorqueMult).
+    veh_hdc_targets: dict[Path, Path] = {}
+    hdv_variant_jobs: dict[
+        Path, dict[Path, tuple[bytes, dict, Path, dict[Path, Path]]]] = {}
+    eng_variant_jobs: dict[Path, dict[Path, tuple[bytes, dict, Path]]] = {}
+    used_hdc_paths = {
+        target_rel_of[r].as_posix().lower()
+        for r in configs if config_roles.get(r) == ".hdc"
+    }
+    used_eng_paths = {
+        target_rel_of[r].as_posix().lower()
+        for r in configs if config_roles.get(r) == ".eng"
+    }
+    hdv_variant_cache: dict[Path, dict[str, Path]] = {}
+    eng_variant_cache: dict[Path, dict[str, Path]] = {}
+
+    def _engine_configs_for_hdv(hdv_rel: Path, hdv_data: bytes) -> list[Path]:
+        vals: dict[str, str] = {}
+        for line in hdv_data.decode("latin-1", errors="replace").splitlines():
+            body = line.split("//", 1)[0]
+            m = re.match(r"^\s*([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
+            if m:
+                vals[m.group(1).lower()] = m.group(2).strip().strip('"')
+        out: list[Path] = []
+        for key in ("normal", "restrictorplate"):
+            raw = vals.get(key)
+            if not raw or raw.lower() in ("none", "null"):
+                continue
+            found = _find_source_config_ref(configs, raw, hdv_rel)
+            if found is not None and config_roles.get(found) == ".eng" \
+                    and found not in out:
+                out.append(found)
+        if not out:
+            engines = [r for r in configs if config_roles.get(r) == ".eng"]
+            if len(engines) == 1:
+                out.append(engines[0])
+        return out
+
+    def _variant_target(default_target: Path, veh_rel: Path,
+                        suffix: str, used: set[str]) -> Path:
+        base_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", veh_rel.stem) or "veh"
+        candidate = default_target.with_name(
+            f"{default_target.stem}__{base_name}{suffix}")
+        n = 1
+        while candidate.as_posix().lower() in used:
+            n += 1
+            candidate = default_target.with_name(
+                f"{default_target.stem}__{base_name}_{n}{suffix}")
+        return candidate
+
+    for rel, data in configs.items():
+        if rel.suffix.lower() != ".veh":
+            continue
+        veh_vals: dict[str, str] = {}
+        for line in data.decode("latin-1", errors="replace").splitlines():
+            body = line.split("//", 1)[0]
+            m = re.match(r"^\s*([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
+            if m:
+                veh_vals[m.group(1).lower()] = m.group(2).strip()
+        hdv_ref = veh_vals.get("hdvehicle")
+        if not hdv_ref:
+            continue
+        hdv_rel = _find_source_config_ref(configs, hdv_ref, rel)
+        if hdv_rel is None or hdv_rel.suffix.lower() != ".hdv":
+            continue
+        default_target = target_rel_of[hdv_rel]
+        hdv_lines = _veh_upgrade_hdv_lines(
+            rel, data, configs, upgrade_cache)
+        if not hdv_lines:
+            veh_hdc_targets[rel] = default_target
+            continue
+        new_hdv, hdv_detail = apply_hdv_upgrade(
+            configs[hdv_rel], hdv_lines, only_existing=True)
+        handled_lines = set(hdv_detail.get("applied_lines") or [])
+        eng_changes: dict[Path, Path] = {}
+        for eng_rel in _engine_configs_for_hdv(hdv_rel, configs[hdv_rel]):
+            new_eng, eng_detail = apply_hdv_upgrade(
+                configs[eng_rel], hdv_lines, only_existing=True)
+            handled_lines.update(eng_detail.get("applied_lines") or [])
+            if new_eng == configs[eng_rel] or not eng_detail.get("changed"):
+                continue
+            esig = hashlib.sha256(new_eng).hexdigest()
+            ecache = eng_variant_cache.setdefault(eng_rel, {})
+            if esig in ecache:
+                eng_target = ecache[esig]
+            else:
+                eng_target = _variant_target(
+                    target_rel_of[eng_rel], rel, ".eng", used_eng_paths)
+                ecache[esig] = eng_target
+                used_eng_paths.add(eng_target.as_posix().lower())
+                eng_variant_jobs.setdefault(eng_rel, {})[eng_target] = (
+                    new_eng, eng_detail, rel)
+            eng_changes[eng_rel] = eng_target
+        unhandled = [line for line in hdv_detail.get("unapplied", [])
+                     if line not in handled_lines]
+        if unhandled:
+            report["unresolved_upgrade_hdv"].append({
+                "vehicle": rel.as_posix(),
+                "lines": unhandled[:10],
+            })
+        hdv_changed = (new_hdv != configs[hdv_rel]
+                       and hdv_detail.get("changed"))
+        if not hdv_changed and not eng_changes:
+            veh_hdc_targets[rel] = default_target
+            continue
+        sig_parts = [hashlib.sha256(new_hdv).hexdigest()]
+        for eng_rel, eng_target in sorted(
+                eng_changes.items(), key=lambda item: item[0].as_posix().lower()):
+            sig_parts.append(f"{eng_rel.as_posix().lower()}={eng_target.as_posix().lower()}")
+        sig = "|".join(sig_parts)
+        cache = hdv_variant_cache.setdefault(hdv_rel, {})
+        if sig in cache:
+            target_rel = cache[sig]
+        else:
+            target_rel = _variant_target(
+                default_target, rel, ".hdc", used_hdc_paths)
+            cache[sig] = target_rel
+            used_hdc_paths.add(target_rel.as_posix().lower())
+            hdv_variant_jobs.setdefault(hdv_rel, {})[target_rel] = (
+                new_hdv, hdv_detail, rel, eng_changes)
+        veh_hdc_targets[rel] = target_rel
+
     # Expand .car includes into standalone files.
+    car_files = {}    # Expand .car includes into standalone files.
     car_files = {}
     for rel, data in configs.items():
         if rel.suffix.lower() != ".car":
@@ -1566,7 +1947,8 @@ def convert_car(source: str | Path, target: str | Path,
         if suffix == ".veh":
             converted = _convert_veh_to_car(
                 rel, data, configs, config_roles, target_rel_of, report,
-                cas_target=veh_cas_targets.get(rel))
+                cas_target=veh_cas_targets.get(rel),
+                hdv_target=veh_hdc_targets.get(rel))
             try:
                 converted, change = _adapt_config(
                     target_rel.name, converted, templates.get(".car"))
@@ -1600,6 +1982,44 @@ def convert_car(source: str | Path, target: str | Path,
             _write(dst / target_rel, out)
             report["converted_formats"][".hdv->.hdc"] = \
                 report["converted_formats"].get(".hdv->.hdc", 0) + 1
+            for var_target, (var_hdv, var_detail, veh_rel,
+                             eng_overrides) in sorted(
+                    hdv_variant_jobs.get(rel, {}).items(),
+                    key=lambda item: item[0].as_posix().lower()):
+                var_out = convert_hdv_to_hdc(var_hdv, tpl)
+                if var_out is None:
+                    report["failed_configs"].append(
+                        {"file": rel.as_posix(),
+                         "target": var_target.name,
+                         "reason": "upgrade hdv->hdc variant failed"})
+                    continue
+                var_out = _rewrite_hdc_file_refs(
+                    var_out, var_hdv, rel, var_target, configs,
+                    config_roles, target_rel_of, report,
+                    ref_overrides=eng_overrides)
+                try:
+                    var_out, _var_change = _adapt_config(
+                        var_target.name, var_out, tpl)
+                except Exception as exc:
+                    report["failed_configs"].append(
+                        {"file": rel.as_posix(), "target": var_target.name,
+                         "reason": f"upgrade hdc adapt failed: {exc}"})
+                    continue
+                _write(dst / var_target, var_out)
+                report["converted_formats"][".hdv->.hdc"] = \
+                    report["converted_formats"].get(".hdv->.hdc", 0) + 1
+                report["upgrade_hdv_variants"].append({
+                    "source": rel.as_posix(),
+                    "vehicle": veh_rel.as_posix(),
+                    "target": var_target.as_posix(),
+                    "changed": var_detail.get("changed", 0),
+                    "changed_keys": var_detail.get("changed_keys", [])[:20],
+                    "engine_targets": {
+                        k.as_posix(): v.as_posix()
+                        for k, v in sorted(
+                            eng_overrides.items(),
+                            key=lambda item: item[0].as_posix().lower())},
+                })
             continue
         if suffix == ".sfx":
             import text_convert
@@ -1628,6 +2048,31 @@ def convert_car(source: str | Path, target: str | Path,
                 report["converted_formats"].get(key, 0) + 1
         else:
             report["configs_copied"] += 1
+        if role == ".eng":
+            for var_target, (var_data, var_detail, veh_rel) in sorted(
+                    eng_variant_jobs.get(rel, {}).items(),
+                    key=lambda item: item[0].as_posix().lower()):
+                try:
+                    var_out, var_change = _adapt_config(
+                        var_target.name, var_data, templates.get(".eng"))
+                except Exception as exc:
+                    report["failed_configs"].append(
+                        {"file": rel.as_posix(), "target": var_target.name,
+                         "reason": f"upgrade engine adapt failed: {exc}"})
+                    continue
+                if not var_change.get("phys_values_transferred", True):
+                    report["failed_configs"].append(
+                        {"file": rel.as_posix(), "target": var_target.name,
+                         "reason": "upgrade engine transfer failed"})
+                    continue
+                _write(dst / var_target, var_out)
+                report["upgrade_engine_variants"].append({
+                    "source": rel.as_posix(),
+                    "vehicle": veh_rel.as_posix(),
+                    "target": var_target.as_posix(),
+                    "changed": var_detail.get("changed", 0),
+                    "changed_keys": var_detail.get("changed_keys", [])[:20],
+                })
 
     for rel, data in car_files.items():
         try:

@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 17:00:00 -0500
+- Implemented per-vehicle upgrade `HDV=` physics variants (hdv + engine .ini
+  arithmetic, dedup `.hdc`/`.eng` outputs, ref rewrites, unresolved virtual key
+  reporting, duplicate-line preservation) + upgrade-aware source-compare mass;
+  tests added; RF1 full 13/13 and GSC full 2/2 clean; §13 N5/N3/N9 updated.
 ## 2026-12-15 16:15:00 -0500
 - Added `media_gap_report.py` + test and archived bounded 25-title media gap
   report; §13 N21 partial (video/sound-bank/UI formats classified).
