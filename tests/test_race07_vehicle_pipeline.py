@@ -663,6 +663,84 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertTrue(result["ok"], result["errors"])
             self.assertEqual(report["physics"]["values"]["mass_kg"], 1000.0)
 
+    def test_hdv_engine_block_synthesizes_eng_and_hdc_ref(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        templates = pipeline._find_gtr2_templates()
+        if template is None or ".hdc" not in templates \
+                or ".eng" not in templates:
+            self.skipTest("GTR2 templates not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            src = Path(td) / "Tiny"
+            src.mkdir(parents=True)
+            (src / "body.gmt").write_bytes(template)
+            (src / "Tiny.cas").write_bytes(b"MeshFile=body.gmt\r\n")
+            (src / "Tiny.sfx").write_bytes(
+                b"VS_INSIDE_COAST_ENGINE_1=GTR\\idle.wav\r\n")
+            (src / "Tiny.hdv").write_bytes(
+                b"[GENERAL]\r\nMass=1000\r\n"
+                b"[ENGINE]\r\nEngineInertia=0.1\r\n"
+                b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n")
+            (src / "Tiny.veh").write_bytes(
+                b"HDVehicle=Tiny.hdv\r\nGraphics=Tiny.cas\r\n"
+                b"Sounds=Tiny.sfx\r\nNumber=1\r\nTeam=\"T\"\r\n"
+                b"Driver=\"D\"\r\n")
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(
+                src, dst, auto_embedded=False)
+            self.assertEqual(len(report["synthesized_engine_configs"]), 1)
+            eng = (dst / "Tiny.eng").read_text(encoding="latin-1")
+            self.assertIn("RPMTorque=(6000,0,300)", eng)
+            hdc = (dst / "Tiny.hdc").read_text(encoding="latin-1")
+            self.assertIn("Normal=Tiny", hdc)
+            result = pipeline.validate_output(dst)
+            self.assertTrue(result["ok"], result["errors"])
+
+    def test_per_vehicle_gen_masfile_resolves_team_dir(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        templates = pipeline._find_gtr2_templates()
+        if template is None or ".hdc" not in templates \
+                or ".eng" not in templates:
+            self.skipTest("GTR2 templates not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            src = Path(td) / "TinyFuel"
+            (src / "A").mkdir(parents=True)
+            (src / "B").mkdir(parents=True)
+            (src / "Shared.gen").write_bytes(
+                b"SearchPath=<TEAMDIR>\r\nMASFile=Team.mas\r\n"
+                b"Instance=SLOT<ID>\r\n{\r\n MeshFile=<12>body.gmt\r\n}\r\n")
+            (src / "Shared.hdv").write_bytes(
+                b"[GENERAL]\r\nMass=1000\r\n"
+                b"[ENGINE]\r\nRPMTorque=(0,0,0)\r\n"
+                b"RPMTorque=(6000,0,300)\r\n")
+            (src / "Shared.sfx").write_bytes(
+                b"VS_INSIDE_COAST_ENGINE_1=GTR\\idle.wav\r\n")
+            for team, stem in (("A", "A1"), ("B", "B2")):
+                (src / team / f"{stem}.veh").write_bytes(
+                    b"HDVehicle=..\\Shared.hdv\r\n"
+                    b"Graphics=..\\Shared.gen\r\n"
+                    b"Sounds=..\\Shared.sfx\r\n"
+                    b"Number=1\r\nTeam=\"T\"\r\nDriver=\"D\"\r\n")
+                mas_tool.write_archive(
+                    src / team / "TEAM.MAS",
+                    [mas_tool.Entry(
+                        name=f"{stem}body.gmt", offset=0,
+                        size=len(template), zsize=0, data=template)],
+                    mas_type=0)
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(
+                src, dst, auto_embedded=False)
+            self.assertEqual(report["unresolved_mas_refs"], [])
+            cas_a = (dst / "Shared__A1.cas").read_text(encoding="latin-1")
+            cas_b = (dst / "Shared__B2.cas").read_text(encoding="latin-1")
+            self.assertIn("MASFile=A\\TEAM.gtr", cas_a)
+            self.assertIn("MASFile=B\\TEAM.gtr", cas_b)
+            result = pipeline.validate_output(dst)
+            self.assertTrue(result["ok"], result["errors"])
+
     def test_veh_hdvehicle_trailing_quote_stripped(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         template = _find_gtr2_gmt_template()

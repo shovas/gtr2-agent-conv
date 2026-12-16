@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-16 05:00:00 -0500
+- F1 2001/F1 2002 vehicle batches clean (29 cars each): per-vehicle CAS
+  `Team.mas` resolves to team `TEAM.gtr`; HDV `[ENGINE]` blocks synthesize
+  per-team `.eng` and HDC `Normal`/`RestrictorPlate` references; reports
+  `f12001_full_batch_20261216.json`, `f12002_full_batch_20261216.json`.
 ## 2026-12-16 04:30:00 -0500
 - Full AMS vehicle batch: 43/45 model roots and 1,307/1,310 cars clean
   (12,026 meshes/27,469 members/6,529 textures; 2 roots/3 cars source-side

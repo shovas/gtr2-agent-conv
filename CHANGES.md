@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 05:00:00 -0500 - Complete F1 2001/F1 2002 vehicle batches
+
+- Resolve per-vehicle generated CAS `MASFile=Team.mas` references relative to
+  each team/vehicle directory; resolve HDV companion engine references from
+  the same source directory.
+- Synthesize per-team `.eng` files from HDV `[ENGINE]` torque blocks when no
+  standalone engine config exists, using the stock GTR2 template for remaining
+  keys and pointing HDC `Normal`/`RestrictorPlate` at it.
+- Full batches clean: F1 2001 1/1 model root, 29 cars, 770 meshes, 1,067
+  archive members, 29 textures (7.26 s); F1 2002 1/1, 29 cars, 748 meshes,
+  1,203 members, 129 textures (7.06 s); both 0 invalid/failed/unresolved.
+
 ## 2026-12-16 04:30:00 -0500 - Complete AMS full vehicle batch and recover 0x20004031 GMT meshes
 
 - Added submesh header magic `0x20004031` to `gmt_semantic.MAGIC_LO` (it was

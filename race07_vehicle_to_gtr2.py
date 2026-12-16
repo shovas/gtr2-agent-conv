@@ -960,6 +960,30 @@ def _collect_mas_member_names(path: Path) -> set[str]:
     return names
 
 
+def _hdv_engine_payload(data: bytes) -> bytes | None:
+    """Extract an HDV ``[ENGINE]`` block as a flat GTR2 `.eng` source."""
+    text = data.decode("latin-1", errors="replace")
+    in_engine = False
+    lines: list[str] = []
+    has_torque = False
+    for line in text.splitlines(keepends=True):
+        sec = re.match(r"^\s*\[([^\]]+)\]", line)
+        if sec:
+            in_engine = sec.group(1).strip().lower() == "engine"
+            continue
+        if not in_engine:
+            continue
+        body = line.split("//", 1)[0].strip()
+        if not body:
+            continue
+        if re.match(r"^RPMTorque\s*=", body, re.I):
+            has_torque = True
+        lines.append(line)
+    if not has_torque or not lines:
+        return None
+    return "".join(lines).encode("latin-1")
+
+
 def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
                            source_rel: Path, target_rel: Path,
                            configs: dict[Path, bytes],
@@ -1023,10 +1047,18 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
                 {"file": target_rel.name, "key": key, "ref": raw})
             out.append(line)
             continue
-        # The source HDV omitted the file reference; recover it only when
-        # exactly one converted companion of the expected kind exists.
+        # The source HDV omitted the file reference; recover it from the
+        # same source directory when unambiguous (e.g. Formula One HDVs
+        # embed [ENGINE] blocks and one synthesized .eng accompanies each
+        # team HDV), otherwise from a unique converted companion.
         matches = [r for r in configs
                    if config_roles.get(r) == expected_role]
+        if len(matches) > 1:
+            same_dir = [r for r in matches
+                        if r.parent.as_posix().lower()
+                        == source_rel.parent.as_posix().lower()]
+            if len(same_dir) == 1:
+                matches = same_dir
         if len(matches) == 1 and target_rel_of.get(matches[0]) is not None:
             new_target = target_rel_of[matches[0]]
             newval = new_target.stem if stem_only else new_target.name
@@ -1804,6 +1836,7 @@ def convert_car(source: str | Path, target: str | Path,
               "vehicle_cas_variants": [],
               "upgrade_hdv_variants": [], "upgrade_engine_variants": [],
               "unresolved_upgrade_hdv": [],
+              "synthesized_engine_configs": [],
               "source_overlays": vfs.provenance_summary()}
     materials: set[str] = set()
 
@@ -2084,6 +2117,32 @@ def convert_car(source: str | Path, target: str | Path,
                 f"{indent}{key}{eq}{target.name}{trailing}{ending}")
             changed += 1
         return "".join(out), changed
+
+    # Older rFactor-lineage cars (F1 2001/F1 2002) embed the engine torque
+    # curve in each vehicle's [ENGINE] HDV block and ship no standalone .eng.
+    # Extract each block as a synthetic engine source (the normal .eng adapter
+    # fills the remaining GTR2 keys from the stock template).
+    if not any(_classify_config(rel, data) == ".eng"
+               for rel, data in configs.items()):
+        used_rels = {r.as_posix().lower() for r in configs}
+        for rel in sorted(list(configs), key=lambda r: r.as_posix().lower()):
+            if rel.suffix.lower() != ".hdv":
+                continue
+            payload = _hdv_engine_payload(configs[rel])
+            if payload is None:
+                continue
+            target_rel = rel.with_suffix(".eng")
+            if target_rel.as_posix().lower() in used_rels:
+                continue
+            configs[target_rel] = payload
+            source_paths[target_rel] = None
+            used_rels.add(target_rel.as_posix().lower())
+            report["synthesized_engine_configs"].append({
+                "source": rel.as_posix(),
+                "target": target_rel.as_posix(),
+                "rpm_torque_points":
+                    payload.lower().count(b"rpmtorque="),
+            })
 
     config_roles: dict[Path, str] = {}
     target_rel_of: dict[Path, Path] = {}
@@ -2707,7 +2766,11 @@ def convert_car(source: str | Path, target: str | Path,
                     "tokens": {k: v for k, v in sorted(token_map.items())
                                if v != default_gen_token_map.get(k)},
                 })
-        text = _rewrite_masfile_refs(text, src_rel)
+        # Per-vehicle generated CAS files must resolve shared MAS references
+        # relative to the vehicle/team directory (e.g. F1 ``Team.mas`` in
+        # each team folder), not the common GEN file at the model root.
+        mas_context = veh_rel if veh_rel is not None else src_rel
+        text = _rewrite_masfile_refs(text, mas_context)
         text = _rewrite_mesh_extensions(text)
         text = _ensure_searchpaths(text)
         search_index = _index_search_dirs(_cas_search_dirs(src, text))
