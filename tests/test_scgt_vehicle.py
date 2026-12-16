@@ -86,6 +86,76 @@ class ScgtVehicleTest(unittest.TestCase):
             self.assertIn('Driver1="Bill Auberlen"', car)
             self.assertIn('classes="GT3"', car)
 
+    def test_scgt_scene_parsers_and_gdb_synthesis(self):
+        import simbin_text_tool as stt
+        import scgt_scene as scene
+        scn_data = (
+            b'CUBEASF\r\n//DescFile="Road Atlanta"\r\n'
+            b'//Location="Braselton, GA."\r\n//Length="2.52 miles"\r\n'
+            b'//TrackClass="GT3"\r\nDBMASFile=atln.mas\r\n'
+            b'DBMASFile=cdb.mas\r\nInstance=skyboxi\r\n{\r\n'
+            b'  InsStart=(0.0, 0.0, 0.0) InsOrient=(0.0, 0.0, 0.0)\r\n'
+            b'  ObjFile=skbox.vrl HatTarget=False\r\n'
+            b'  Child=clouds\r\n  {\r\n    ObjFile=cloudsa.vrl\r\n  }\r\n'
+            b'}\r\n')
+        scn = scene.parse_scn(scn_data, "ATLN1.SCN")
+        self.assertEqual(scn["metadata"]["descfile"], "Road Atlanta")
+        self.assertEqual(scn["metadata"]["trackclass"], "GT3")
+        self.assertEqual(scn["dbmas_files"], ["atln.mas", "cdb.mas"])
+        self.assertEqual(scn["instance_count"], 1)
+        self.assertEqual(scn["objfile_count"], 2)
+        gdb = scene.synthesize_gdb_from_scn(scn).decode("latin-1")
+        values = stt.parse_gdb(gdb).values
+        self.assertEqual(values["trackname"], "Road Atlanta")
+        self.assertIn("4.056 km", values["length"])
+        aiw_text = (
+            "[Slot00]\r\nAVPos=(1,2,3)\r\nAVOrient=(0,90,0)\r\n"
+            "AVPitPos=(4,2,5)\r\nAVPitOri=(0,89,0)\r\n"
+            "[Waypoint]\r\nnumber_waypoints=2\r\nlap_length=100.5\r\n"
+            "wp_pos=(0,-1,0)\r\nwp_ori=(0.0,0.1)\r\n"
+            "wp_width=(1,2,3,4)\r\nwp_score=(0,1.0,0,0)\r\n"
+            "wp_opt=(0,0,0)\r\nwp_depth=00\r\nwp_ins=SKYBOXI\r\n"
+            "wp_ptrs=(0,1,-1,-2)\r\n"
+            "wp_pos=(10,-1,0)\r\nwp_width=(1,2,3,4)\r\n"
+            "wp_score=(1,11.0,0,0)\r\nwp_ptrs=(1,0,-1,-2)\r\n")
+        aiw = scene.parse_scgt_aiw(aiw_text, "TEST.AIW")
+        self.assertEqual(aiw["kind"], "track_aiw")
+        self.assertEqual(aiw["slot_count"], 1)
+        self.assertEqual(aiw["waypoint_count"], 2)
+        self.assertTrue(aiw["waypoint_count_matches"])
+        self.assertIn("wp_perp", aiw["gtr2_fields_missing"])
+        self.assertEqual(aiw["wp_ins_references"], {"SKYBOXI": 1})
+        terrain = scene.parse_scgt_aiw(
+            b"[Terrain]\r\nTFID=0 TFName=gr1a TFSound=grass\r\n", "TERRAIN.AIW")
+        self.assertEqual(terrain["kind"], "terrain_table")
+        self.assertEqual(terrain["rows"], 1)
+        prt = scene.parse_prt(
+            b"Instance=SLOT\r\n{\r\n  ObjFile=VIRVC CollTarget=TRUE\r\n"
+            b"  Actor=CVEH\r\n}\r\n", "GENVEH00.PRT")
+        self.assertEqual(prt["kind"], "vehicle_visual_template")
+        self.assertEqual(prt["actors"], {"CVEH": 1})
+
+    def test_scgt_scene_mas_inventory_real_corpus(self):
+        from corpus_paths import CORPUS_ROOT
+        import scgt_scene as scene
+        root = CORPUS_ROOT / "SportsCarGtUsa"
+        mas = root / "dat" / "Scene.mas"
+        if not mas.is_file():
+            self.skipTest("SportsCarGtUsa Scene.mas not present")
+        rep = scene.inventory_scene_mas(mas, scgt_root=root)
+        self.assertEqual(rep["counts"]["scn"], 160)
+        self.assertEqual(rep["counts"]["aiw"], 29)
+        self.assertEqual(rep["counts"]["track_aiw"], 27)
+        self.assertEqual(rep["counts"]["terrain_aiw"], 2)
+        self.assertEqual(rep["counts"]["prt"], 5)
+        self.assertEqual(rep["layouts"]["unique_layouts"], 40)
+        self.assertEqual(rep["aiw"]["total_waypoints"], 13809)
+        self.assertEqual(rep["aiw"]["wp_ins_unmatched_scn_instance"], [])
+        self.assertEqual(rep["scn"]["dbmas_present"].values()
+                         and [k for k, v in rep["scn"]["dbmas_present"].items()
+                              if not v], [])
+        self.assertEqual(rep["gdb_synthesis"]["synthesizable_scn_files"], 160)
+
     def test_vehicle_mas_roundtrip_fixture(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

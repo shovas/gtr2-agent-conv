@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 347 (0 failures, 8 skipped, 51 modules) | 65.8 s under host load (2026-12-16 run after SCGT car-package conversion; 60 s guideline warning) | First for any scoped change |
+| Quick | 349 (0 failures, 8 skipped, 51 modules) | 48.1 s (2026-12-16 run after SCGT Scene.mas parser/classifier) | First for any scoped change |
 | Normal | 551 (0 failures, 10 skipped, 74 modules) | 552.7 s (2026-12-16 run with skip-detail reporting; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -927,7 +927,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,656 entries / 104,727,015 bytes, SHA-256 clean).
+the sync helper updated it to 1,657 entries / 104,766,918 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1813,7 +1813,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **PARTIAL/DONE 2026-12-15**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; remaining AMS subset encrypted-glass class already triaged archive-side |
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | Profile/gains recorded; bounded/full RaceRoom1/2/Volvo post-packaging batches complete or blocked with exact reason; reports archived |
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | Bink note corrected; proven low-risk NASCAR `.hdr/.dat`/UI/gauge/texture paths wired or explicitly classified; `.anm` packaging gap documented with counts |
-| N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PARTIAL 2026-12-16**: `scgt_car_to_gtr2.py` explicit `.VEH`→GTR2 template mapping with provenance, VRL→GMT archive, G01BMWA strict-valid/audit-clean (6 VRLs, 0 problems), report archived; old SCN/AIW/PRT track adapter remains |
+| N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PARTIAL 2026-12-16**: car path implemented (`scgt_car_to_gtr2.py`, G01BMWA strict-valid/audit-clean); `scgt_scene.py` parsed 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT, synthesized GTR2 GDB from SCN metadata, classified TRK/AIW blockers; reports archived |
 | N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | **DONE 2026-12-16**: normal 74 modules/551 tests/0 failures/10 skips (552.7 s), quick 51/342/0/8 (40.1 s); runner skip-detail bug fixed; exact names/reasons documented in `docs/testing-protocol.md` |
 | N34 | P0 | Bounded new-evidence AMS embedded-config cipher probe + `docs/tools-reference.md` AMS claim reconciliation | N1 | ≤1 bounded session | **DONE 2026-12-15**: `.index` path→GUID + `.keyMan` GUID→key + LZMA decodes all 365 AMS configs; tests/docs updated; source-gap 1,307/1,310; ARC_Camaro clean |
 
@@ -2577,7 +2577,7 @@ sample across GSC/GTR/GTL/RF1 found 0 missing refs/0 AIW/GDB/GMT/material
 problems with HAT absent in all 4 samples (`converted_package_audit_sample_20261215.json`).
 **Track metadata delta report 2026-12-15**: added `track_metadata_delta_report.py` + tests; bounded converted-source comparison over GSC Velopark, GTR Anderstorp, GTL Anderstorp, RF1 Joesville (`converted_track_metadata_delta_20261215.json`) is clean on all 4 (`unexplained_drops` empty). AIW drops are exactly known rFactor-only tags (9 GSC / 12 RF1) with `wp_event` added; GTL/GTR AIW key sets unchanged. GDB/TRK have no drops; GTL/RF1 add GTR2 template session keys; same-layout stock GTR2 comparisons show source-side optional weather/lighting/pit differences (GTR AIW missing `scrori/scrpos`; GTR GDB missing 10 lighting/weather keys; GTL GDB missing 16 optional keys) with no converter loss. TRK SCN->TRK schema drops are empty (GSC/RF1). All converted `.hat` absent; Anderstorp stock HAT candidates `3ANDERSTORP.hat`/`SANDERSTORP.hat` recorded for template follow-up.
 
-**Extended 15-family track audit/delta sample 2026-12-15**: generated/audited 5 additional converted packages — F1 2000 `MONTREAL`, F1 2001 `Austria`, F1 2002 `Hungary`, Superleague 2009 `Jarama`, Lexus `OrchardLake`; then 4 more — Copa `Velopark2`, TC2000 `Chaco`, Top Race 2009 `Interlagos`, AMS `Velopark`; then 2 NASCAR-layout packages — NASCAR SimRacing `Nazareth` (GouldsPumpsITT200) and NT2003 `Homestead_Miami` (Homestead400). Added `track_to_gtr2.py` shared parent-location AIW/CAM fallback for layouts that carry only SCN/GDB/CIN (NASCAR/NT2003 layout pattern; unique parent config only; tests added). Both NASCAR packages audit+delta clean: `converted_package_audit_extended3_20261215.json` / `converted_track_metadata_delta_extended3_20261215.json`. Combined 15-package sample: 17 TRKs/87 MAS refs/34 SearchPaths/8,930 TRK mesh refs/18 AIWs (14,500 waypoints)/14 GDBs/75 sampled GMTs → 0 missing MAS, 1 missing TRK mesh, 1,008 AIW warnings, 0 GDB/GMT/HAT/material problems; 13/15 packages clean. Residuals remain source-side F1 2000 `MONTREAL` 1,008 AIW `wp_score` warnings and F1 2001 `Austria` `tyres09.gmt` source asset absent; AMS Velopark generation reported 34 known GSC-geometry-gate failures (synthesized TRK has no MeshFile list); all 15 converted packages omit `.hat` (normal) and only Anderstorp has stock HAT candidates. Metadata delta 15/15 clean: AIW drops only `RFACTOR_ONLY_AIW_TAGS` (NASCAR/NT2003 mode: 10/5 tags + `wp_event`), GDB/TRK no drops, SCN schema drops empty; all 5 latest families (`copa`/`tc2000`/`toprace`/`ams`/`nsr`/`nt2003`) clean. **Track source-gap preflight 2026-12-15**: added `track_source_gap_report.py` + quick test and archived `conversion-reports/tracks/track_source_gap_20261215.json` across 21 title track roots (662 layout dirs: 495 direct + 137 parent-AIW/CAM-fallback convertible, 30 without loose AIW; 52 first-level locations without loose configs; 1,514 source archives indexed). This classifies remaining-title feasibility: NT2004 (26 locations, 119 archives) and Sports Car GT (12 dirs, 61 archives) have no loose layout configs and need archive-only/custom handling; Race07 71/72 direct (1 no-AIW), Race07Vanilla 23/24; NASCAR SimRacing 98/98 via parent fallback; NT2003 39 fallback + 1 direct (3 optional scn/trk missing); F1/F1CS2000 17/17 direct (optional GDB/CAM counts recorded); AMS 122/150 direct + 28 no-AIW. **Archive-only config probe 2026-12-16**: extended `track_source_gap_report.py` to inspect MAS member names only when a title has no loose layout configs. Findings: NT2004 (119 archives, 26 locations) contains **0** `.scn/.aiw/.gdb/.cam/.trk/.prt/.veh` members → no source layout metadata exists in loose files or archives (`no-configs-in-loose-or-archives`; earlier NT2004 packages were synthesized TRK only and need external/template metadata if pursued). SCGT `dat/Scene.mas` carries 160 `.scn` + 29 old-format `.aiw` (AVPos/Slot format, not SimBin waypoint AIW) + 5 `.prt`, and `dat/VEHICLE.MAS` 56 `.veh` + 1 `.vhs` → `archive-only-layout-configs (custom extraction/mapping required)`; extracting/mapping SCGT SCN/AIW to GTR2 TRK/AIW is a separate format task. Remaining: implement custom SCGT config mapping where justified, optional stock-key/HAT template transfer decisions, and converter bug fixes where source-side classification does not apply.
+**Extended 15-family track audit/delta sample 2026-12-15**: generated/audited 5 additional converted packages — F1 2000 `MONTREAL`, F1 2001 `Austria`, F1 2002 `Hungary`, Superleague 2009 `Jarama`, Lexus `OrchardLake`; then 4 more — Copa `Velopark2`, TC2000 `Chaco`, Top Race 2009 `Interlagos`, AMS `Velopark`; then 2 NASCAR-layout packages — NASCAR SimRacing `Nazareth` (GouldsPumpsITT200) and NT2003 `Homestead_Miami` (Homestead400). Added `track_to_gtr2.py` shared parent-location AIW/CAM fallback for layouts that carry only SCN/GDB/CIN (NASCAR/NT2003 layout pattern; unique parent config only; tests added). Both NASCAR packages audit+delta clean: `converted_package_audit_extended3_20261215.json` / `converted_track_metadata_delta_extended3_20261215.json`. Combined 15-package sample: 17 TRKs/87 MAS refs/34 SearchPaths/8,930 TRK mesh refs/18 AIWs (14,500 waypoints)/14 GDBs/75 sampled GMTs → 0 missing MAS, 1 missing TRK mesh, 1,008 AIW warnings, 0 GDB/GMT/HAT/material problems; 13/15 packages clean. Residuals remain source-side F1 2000 `MONTREAL` 1,008 AIW `wp_score` warnings and F1 2001 `Austria` `tyres09.gmt` source asset absent; AMS Velopark generation reported 34 known GSC-geometry-gate failures (synthesized TRK has no MeshFile list); all 15 converted packages omit `.hat` (normal) and only Anderstorp has stock HAT candidates. Metadata delta 15/15 clean: AIW drops only `RFACTOR_ONLY_AIW_TAGS` (NASCAR/NT2003 mode: 10/5 tags + `wp_event`), GDB/TRK no drops, SCN schema drops empty; all 5 latest families (`copa`/`tc2000`/`toprace`/`ams`/`nsr`/`nt2003`) clean. **Track source-gap preflight 2026-12-15**: added `track_source_gap_report.py` + quick test and archived `conversion-reports/tracks/track_source_gap_20261215.json` across 21 title track roots (662 layout dirs: 495 direct + 137 parent-AIW/CAM-fallback convertible, 30 without loose AIW; 52 first-level locations without loose configs; 1,514 source archives indexed). This classifies remaining-title feasibility: NT2004 (26 locations, 119 archives) and Sports Car GT (12 dirs, 61 archives) have no loose layout configs and need archive-only/custom handling; Race07 71/72 direct (1 no-AIW), Race07Vanilla 23/24; NASCAR SimRacing 98/98 via parent fallback; NT2003 39 fallback + 1 direct (3 optional scn/trk missing); F1/F1CS2000 17/17 direct (optional GDB/CAM counts recorded); AMS 122/150 direct + 28 no-AIW. **Archive-only config probe 2026-12-16**: extended `track_source_gap_report.py` to inspect MAS member names only when a title has no loose layout configs. Findings: NT2004 (119 archives, 26 locations) contains **0** `.scn/.aiw/.gdb/.cam/.trk/.prt/.veh` members → no source layout metadata exists in loose files or archives (`no-configs-in-loose-or-archives`; earlier NT2004 packages were synthesized TRK only and need external/template metadata if pursued). SCGT `dat/Scene.mas` carries 160 `.scn` + 29 `.aiw` (27 track AIWs with 13,809 waypoints, 2 terrain tables) + 5 `.prt`, and `dat/VEHICLE.MAS` 56 `.veh` + 1 `.vhs` → `archive-only-layout-configs`; **2026-12-16:** `scgt_scene.py` parses these (report `scgt_scene_mas_probe_20261216.json`), synthesizes GDB metadata from explicit SCN comments, and classifies remaining TRK/AIW synthesis blockers (missing GTR2 waypoint fields/sections and unverified VRL transform semantics). Remaining: implement custom SCGT TRK/AIW mapping once those format semantics are evidenced, optional stock-key/HAT template transfer decisions, and converter bug fixes where source-side classification does not apply.
 
 **Steps**:
 1. Audit each track family's conversion vs stock GTR2 for AIW/GDB/TRK/HAT key
@@ -3340,19 +3340,35 @@ below is an executable next step; update the matching card/queue when it lands.
   `Teams/TALENT.GTR` dependencies (source VRLs carry no texture names). Report
   archived at `../gtr2-project-archive/conversion-reports/vehicles/scgt_g01bmwa_car_20261216.json`.
   Quick test added in `tests/test_scgt_vehicle.py`.
-- **Track path remains open:** old `.scn`/slot-only `.aiw`/`.prt` mapping still needs a
-  custom adapter or documented negative; source `.VEH`/CDB path now converts offline.
-- **Probe 2026-12-15:** CDB.MAS 1,038 VRLs (car code pairs 6 VRLs/car, e.g.
-  `G01BVA..W.VRL`); `track_to_gtr2._convert_member_bytes("G01BVA.VRL", data)` already
-  converts a sample VRL (115,540 B -> 172,972 B GTR2 GMT; reparse/geometry check
-  still to add). `VEHICLE.MAS` sample `G01BMWA.VEH` has 66 unique lowercase keys
-  (mass/inertia/eyepoint/fuel/rpm_torque/gear/tyre/spring/shock/aero etc) but only
-  `mass` and `inertia` match stock GTR2 `.hdc` key names — an explicit section/key
-  mapping to `.hdc/.eng/.grb/.tyr` is required (do not name-copy). `dat/Scene.mas`
-  has 160 `CUBEASF` `.SCN` scripts, 29 old `.AIW` files containing only
-  `[SlotXX] AVPox/AVOrient/AVPitPos/AVPitOri` (plus `TERRAIND/W.AIW` terrain config)
-  with **no waypoint path**, and 5 `.PRT` scene files using `ObjFile=VIRVA...` names;
-  GTR2 AIW/TRK mapping needs an explicit old-AIW/SCN adapter or path synthesis rule.
+- **Track path (2026-12-16 parser/classification):** added `scgt_scene.py` + quick
+  tests and archived report
+  `../gtr2-project-archive/conversion-reports/tracks/scgt_scene_mas_probe_20261216.json`.
+  Parsed all **160 `CUBEASF` `.scn`** (40 unique layouts/descriptions, 68,773
+  instances, 68,891 ObjFile refs, all 54 distinct DBMAS refs present in `Mas/`/`patch/`),
+  **29 `.aiw`** = **27 track AIWs with full waypoint paths (13,809 waypoints total,
+  620 slots)** + 2 terrain tables (`TERRAIND/W.AIW`), and **5 `.prt`** (4 vehicle
+  visual prototypes + 1 effect scene, 940 instances/948 ObjFile refs). **Correction
+  to the earlier probe:** old SCGT AIWs are NOT slot/terrain-only; each track AIW
+  carries `[Waypoint]` `wp_pos/wp_ori/wp_width/wp_score/wp_opt/wp_depth/wp_ins/
+  wp_ptrs` and `lap_length`, with `wp_ins` matching SCN instance names 100%
+  (0 unmatched). However GTR2 AIW synthesis is blocked by missing
+  `wp_perp/wp_dwidth/wp_path/wp_galpha/wp_groove_lat/wp_event/wp_branchID/
+  wp_bitfields` and `[GRID]/[PITS]/[TELEPORT]` sections (old `wp_pts` fourth
+  field is `-2`, not branchID; slots use `AVPos/AVOrient/AVPitPos/AVPitOri`).
+  **GDB synthesis from explicit SCN metadata is implemented/tested**
+  (`synthesize_gdb_from_scn`: TrackName/VenueName/Location/Length with miles→km
+  conversion; 160/160 SCN candidates; no session/grip values invented). GTR2 TRK
+  synthesis remains blocked pending verified old VRL transform/orientation and
+  collision/HAT flag semantics; `.prt` files are vehicle prototypes/effects, not
+  track layout configs.
+- **Probe 2026-12-15 (superseded AIW detail corrected above):** CDB.MAS 1,038 VRLs
+  (car code pairs 6 VRLs/car, e.g. `G01BVA..W.VRL`);
+  `track_to_gtr2._convert_member_bytes("G01BVA.VRL", data)` converts to 172,972 B
+  GTR2 GMT. `VEHICLE.MAS` sample `G01BMWA.VEH` has 66 unique lowercase keys but only
+  `mass` and `inertia` match stock GTR2 `.hdc` key names — explicit mapping added in
+  `scgt_car_to_gtr2.py` (above). `dat/Scene.mas` has 160 `CUBEASF` `.SCN`, 27
+  track `.AIW` (waypoint format, see 2026-12-16 correction), 2 terrain tables and
+  5 `.PRT` files (`ObjFile=VIRV...` vehicle/effect prototypes).
 - **Why:** SCGT is the largest ancestral hole: cars level 0/1, tracks have archive-only
   configs (`dat/Scene.mas`: 160 `.scn`, 29 old-format `.aiw`, 5 `.prt`) and
   `dat/VEHICLE.MAS` 56 `.VEH` + `DEFAULT.VHS`; parser/pairing exists but no GTR2

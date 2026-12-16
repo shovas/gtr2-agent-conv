@@ -2,6 +2,19 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 01:25:00 -0500 - Parse and classify Sports Car GT Scene.mas layout configs
+
+- Added `scgt_scene.py` (+ CLI, quick tests) parsing 160 `CUBEASF` `.scn` scene
+  graphs, 27 track `.aiw` waypoint formats (13,809 waypoints, 620 slots), 2 terrain
+  tables and 5 `.prt` vehicle/effect prototypes. Corrected earlier slot-only AIW
+  probe: SCGT track AIWs carry complete waypoint paths; `wp_ins` matches SCN
+  instance names 100%.
+- Implemented `synthesize_gdb_from_scn()` from explicit SCN metadata
+  (TrackName/VenueName/Location/Length with miles→km), tested; TRK/AIW synthesis
+  classified blocked on missing GTR2 waypoint fields and unverified old VRL
+  transform semantics. Report archived
+  `conversion-reports/tracks/scgt_scene_mas_probe_20261216.json`; docs corrected.
+
 ## 2026-12-16 01:10:00 -0500 - Add Sports Car GT .VEH/CDB car-package conversion
 
 - Added `scgt_car_to_gtr2.py` (+ CLI) mapping explicit SCGT `.VEH` fields into

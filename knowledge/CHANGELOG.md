@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-16 01:25:00 -0500
+- Added `scgt_scene.py` Scene.mas parser/classifier (160 SCN/27 track AIWs with
+  13,809 waypoints/2 terrain/5 PRT), GDB metadata synthesis, quick tests and
+  archived report; corrected earlier slot-only AIW finding; documented TRK/AIW
+  blockers.
 ## 2026-12-16 01:10:00 -0500
 - Added SCGT `.VEH`/CDB car-package converter `scgt_car_to_gtr2.py` with explicit
   mapping provenance/units, VRL→GMT archive, representative G01BMWA strict-valid/

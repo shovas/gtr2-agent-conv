@@ -379,9 +379,11 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   fallback convertible, 30 no-AIW, 52 locations with no loose configs; Race07
   71/72 direct; NASCAR SimRacing 98 fallback; NT2003 39 fallback+1 direct.
   Archive-only MAS member probe: NT2004 0 config members across 119 archives
-  (no loose/archive layout metadata); SCGT `dat/Scene.mas` 160 old `.scn`/29
-  old-format `.aiw`/5 `.prt` + `VEHICLE.MAS` 56 `.veh`/1 `.vhs` (custom
-  extraction/mapping required). Report
+  (no loose/archive layout metadata); SCGT `dat/Scene.mas` 160 old `.scn`/27
+  track `.aiw` (13,809 waypoints; corrected from earlier slot-only probe) +2
+  terrain/5 `.prt` + `VEHICLE.MAS` 56 `.veh`/1 `.vhs` (custom extraction/mapping
+  required; `scgt_scene.py` parses/classifies and synthesizes GDB metadata;
+  report `conversion-reports/tracks/scgt_scene_mas_probe_20261216.json`). Report
   `conversion-reports/tracks/track_source_gap_20261215.json`.
 - **Legacy car conversion fixes + full batches (2026-12-15 evening)**: loose
   old-layout/GSC-encrypted `.gmt` car files now convert via `track_to_gtr2._convert_member_bytes`

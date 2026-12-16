@@ -49,7 +49,7 @@ Automatically Git commit each successful, verified, logically coherent change us
   `source_vfs.py` (loose/overlay/embedded source resolver),
   `vehicle_batch.py` (resumable vehicle batch), `vehicle_package_report.py`
   (semantic car-package audit), `audio_ui_inventory.py` (audio/UI source scan),
-  `scgt_vehicle.py` (SCGT `VEHICLE.MAS` parser/pairing), `scgt_car_to_gtr2.py` (SCGT `.VEH`/CDB car package),
+  `scgt_vehicle.py` (SCGT `VEHICLE.MAS` parser/pairing), `scgt_car_to_gtr2.py` (SCGT `.VEH`/CDB car package), `scgt_scene.py` (SCGT Scene.mas layout configs),
   `install_tree.py` (offline GameData car/track/talent assembler + combined tree audit),
   `vehicle_metadata_report.py` (car class/driver/talent .rcd audit+install),
   `vehicle_source_gap_report.py` (per-family vehicle config source-gap taxonomy),
