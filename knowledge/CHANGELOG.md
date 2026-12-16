@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-16 07:15:00 -0500
+- Added Volvo Gothenburg fresh harness audit/delta (clean: 406 meshes/891
+  members/485 textures, 0 problems); aggregate now 9 cases (6 clean/3 classified).
 ## 2026-12-16 07:00:00 -0500
 - N12 correction: previous GSC-family track mesh reject negative was resolved by
   adding `0x20004031` to `gmt_semantic.MAGIC_LO`; fresh 9-family triage

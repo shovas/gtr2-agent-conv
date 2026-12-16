@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 07:15:00 -0500 - Add Volvo Gothenburg fresh track audit case
+
+- `track_audit_harness.py --converter race07` on Volvo Gothenburg: 406 meshes,
+  891 archive members, 485 textures, 1 TRK/393 mesh refs, audit clean
+  (0 problems), metadata delta clean, scratch cleaned; aggregate report now 9
+  cases (6 clean, 3 classified residuals).
+
 ## 2026-12-16 07:00:00 -0500 - Reclassify GSC-family track mesh rejects (N12)
 
 - Fresh bounded `track_reject_triage.py` over 9 families: 746/746 sampled
