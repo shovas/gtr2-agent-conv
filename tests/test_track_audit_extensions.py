@@ -83,6 +83,23 @@ class TrackAuditExtensionsTest(unittest.TestCase):
             res2 = reporter.audit_package(pkg, sample_gmt=0)
             self.assertEqual(res2["missing_trk_meshes"], [])
 
+    def test_loose_gmt_files_are_sampled(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = Path(td) / "LoosePkg"
+            (pkg / "Models").mkdir(parents=True)
+            (pkg / "Models" / "body.gmt").write_bytes(b"GMT!")
+            (pkg / "Loose.trk").write_text(
+                "CUBEASF\r\nSearchPath=.\r\n  MeshFile=body.gmt\r\n",
+                encoding="latin-1")
+            skipped = reporter.audit_package(pkg, sample_gmt=0)
+            self.assertEqual(skipped["gmt_sampled"], 0)
+            sampled = reporter.audit_package(pkg, sample_gmt=1)
+            self.assertEqual(sampled["gmt_sampled"], 1)
+            self.assertEqual(len(sampled["gmt_parse_errors"]), 1)
+            self.assertIn("loose:Models/body.gmt",
+                          sampled["gmt_parse_errors"][0])
+
     def test_stock_hat_validates_when_corpus_present(self):
         hdir = CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
         hats = sorted(hdir.glob("*.hat")) if hdir.is_dir() else []

@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-16 10:30:00 -0500
+- N15/N28: harness adds `bmw`/`scgt` converters and loose `.gmt` audit
+  sampling; fresh RaceRoom2 Imola_2008/Laguna_Seca, BMW Nuerburgring and SCGT
+  ATLN1 cases all status clean (4/4, 0 audit problems; Imola 5 advisory material
+  warnings; delta clean where applicable), fresh NT2004 source-gap confirms
+  no-configs-in-loose-or-archives; aggregate
+  `track_audit_harness_remaining_20261216.json`; cumulative 14 harness cases
+  (11 clean + 3 classified residuals).
 ## 2026-12-16 10:00:00 -0500
 - N32: added `scgt_aiw_mapping.py` + quick tests; parsed 27 track AIWs
   (13,809 waypoints/620 slot records: 576 grid-capable, 599 pit-capable, 555

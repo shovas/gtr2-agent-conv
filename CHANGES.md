@@ -2,6 +2,23 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 10:30:00 -0500 - Extend track audit harness to BMW/SCGT and fresh RaceRoom2 cases (N15/N28)
+
+- `track_audit_harness.py` adds `bmw` (`.bmw` locations via `rf1_whole_game`)
+  and `scgt` (`Scene.mas` SCN layouts via `scgt_track_to_gtr2`) converters;
+  `track_package_report.audit_package` now also samples loose `.gmt` files
+  for RaceRoom-style packages (parse/material warnings).
+- Fresh bounded cases all **status clean (4/4, 0 audit problems)**:
+  RaceRoom2 `Imola_2008` (1,592 GMT, 1,584 mesh refs, delta clean; 5 advisory
+  material warnings on 5 sampled GMTs) and `Laguna_Seca` (1,149 GMT, 1,021 mesh
+  refs, delta clean, 0 warnings); BMW `Nuerburgring` (2 TRKs/7 archives/802
+  mesh refs/2,169 waypoints, delta clean); SCGT `ATLN1` (465 VRL/129 BMP/257
+  mesh refs, archive-only source classified, old-schema AIW blocked).
+- Fresh NT2004 source-gap report confirms 26 locations/119 archives with
+  0 config members (`no-configs-in-loose-or-archives`). Archived aggregate
+  `track_audit_harness_remaining_20261216.json`; cumulative harness coverage
+  14 cases (11 clean + 3 classified residuals) plus NT2004 classified.
+
 ## 2026-12-16 10:00:00 -0500 - Parse SCGT old-schema AIWs and classify GTR2 mappings (N32)
 
 - Added `scgt_aiw_mapping.py` + quick tests: parses all 29 `Scene.mas` AIWs

@@ -262,6 +262,24 @@ def audit_package(package: Path, content_dir: Path | None = None,
                 f"{rel}: {type(exc).__name__}: {exc}")
     if sample_gmt:
         seen = set()
+
+        def sample_gmt_payload(label: str, data: bytes) -> None:
+            key = label.lower()
+            if key in seen:
+                return
+            seen.add(key)
+            result["gmt_sampled"] += 1
+            try:
+                parsed = gmt_format.parse_gmt(label, data)
+                if not parsed.meshes:
+                    result["gmt_parse_errors"].append(f"{label}: no meshes")
+                else:
+                    result["material_warnings"] += len(
+                        validate_materials.check_gmt(data, label))
+            except Exception as exc:
+                result["gmt_parse_errors"].append(
+                    f"{label}: {type(exc).__name__}: {exc}")
+
         archives = sorted(package.glob("*.gtr"))
         if not archives and content_dir is not None and Path(content_dir).is_dir():
             archives = sorted(Path(content_dir).glob("*.gtr"))
@@ -273,25 +291,40 @@ def audit_package(package: Path, content_dir: Path | None = None,
             for entry in entries:
                 if not entry.name.lower().endswith(".gmt") or not entry.data:
                     continue
-                key = entry.name.lower()
-                if key in seen:
-                    continue
-                seen.add(key)
-                result["gmt_sampled"] += 1
-                try:
-                    parsed = gmt_format.parse_gmt(entry.name, entry.data)
-                    if not parsed.meshes:
-                        result["gmt_parse_errors"].append(f"{entry.name}: no meshes")
-                    else:
-                        result["material_warnings"] += len(
-                            validate_materials.check_gmt(entry.data, entry.name))
-                except Exception as exc:
-                    result["gmt_parse_errors"].append(
-                        f"{entry.name}: {type(exc).__name__}: {exc}")
+                sample_gmt_payload(entry.name, entry.data)
                 if result["gmt_sampled"] >= sample_gmt:
                     break
             if result["gmt_sampled"] >= sample_gmt:
                 break
+        # RaceRoom/loose-file packages store converted GMTs directly on disk
+        # rather than inside .gtr archives; sample those too.
+        if result["gmt_sampled"] < sample_gmt and package.is_dir():
+            loose = sorted(
+                p for p in package.rglob("*")
+                if p.is_file() and p.suffix.lower() == ".gmt")
+            for path in loose:
+                try:
+                    data = path.read_bytes()
+                except OSError:
+                    continue
+                rel = path.relative_to(package).as_posix()
+                sample_gmt_payload(f"loose:{rel}", data)
+                if result["gmt_sampled"] >= sample_gmt:
+                    break
+        if result["gmt_sampled"] < sample_gmt \
+                and content_dir is not None and Path(content_dir).is_dir():
+            loose = sorted(
+                p for p in Path(content_dir).rglob("*")
+                if p.is_file() and p.suffix.lower() == ".gmt")
+            for path in loose:
+                try:
+                    data = path.read_bytes()
+                except OSError:
+                    continue
+                rel = path.relative_to(Path(content_dir)).as_posix()
+                sample_gmt_payload(f"content:{rel}", data)
+                if result["gmt_sampled"] >= sample_gmt:
+                    break
     return result
 
 

@@ -22,7 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import track_metadata_delta_report as delta_report  # noqa: E402
 import track_package_report as package_report  # noqa: E402
 
-CONVERTERS = ("gsc", "race07", "raceroom", "gtl", "rf1", "existing")
+CONVERTERS = ("gsc", "race07", "raceroom", "gtl", "rf1", "bmw", "scgt",
+              "existing")
 _CONFIG_SUFFIXES = (".aiw", ".gdb", ".trk", ".scn")
 
 
@@ -70,15 +71,46 @@ def _conversion_summary(converter: str, report: dict) -> dict:
             "errors": len(report.get("errors", [])),
             "media_decrypted": report.get("media_decrypted", 0),
         })
-    elif converter in ("gtl", "rf1"):
-        for key in ("files", "archives", "trk", "config", "aiw", "scn",
-                    "copy", "adapted", "hat_skipped", "shaders_remapped"):
+    elif converter in ("gtl", "rf1", "bmw"):
+        for key in ("files", "archives", "trk", "trk_converted", "config",
+                    "aiw", "scn", "copy", "adapted", "hat_skipped",
+                    "shaders_remapped", "session_keys_added",
+                    "ani_blocks_added", "teammaps2_renames",
+                    "shared_mas_added"):
             if key in report:
                 out[key] = report[key]
         validation = report.get("validation") or {}
         out["validation_ok"] = validation.get("ok")
         out["validation_problems"] = validation.get("problem_count", 0)
         out["validation_samples"] = validation.get("problems", [])[:5]
+    elif converter == "scgt":
+        archives = report.get("archives") or {}
+        converted = sum(int(v.get("converted", 0)) for v in archives.values()
+                        if isinstance(v, dict))
+        copied = sum(int(v.get("copied", 0)) for v in archives.values()
+                     if isinstance(v, dict))
+        failed = sum(int(v.get("failed", 0)) for v in archives.values()
+                     if isinstance(v, dict))
+        adapt = report.get("trk_adaptation") or {}
+        out.update({
+            "scn": report.get("scn"),
+            "archives": len(archives),
+            "meshes_converted": converted,
+            "copied": copied,
+            "failed_members": failed,
+            "unresolved_dbmas": report.get("unresolved_dbmas", []),
+            "skipped_shared_archives": report.get(
+                "skipped_shared_archives", []),
+            "instances_emitted": adapt.get("instances_emitted", 0),
+            "instances_omitted_unresolved_objfile": adapt.get(
+                "instances_omitted_unresolved_objfile", 0),
+            "instances_skipped_nonzero_transform": adapt.get(
+                "instances_skipped_nonzero_transform", 0),
+            "trk": report.get("trk"),
+            "gdb": report.get("gdb"),
+            "aiw_status": (report.get("aiw") or {}).get("status"),
+            "errors": len(report.get("errors", [])),
+        })
     return out
 
 
@@ -133,6 +165,41 @@ def _run_converter(converter: str, source: Path | None,
             location_dir, target, templates, shared, known)
         result = dict(report)
         result["validation"] = validation
+        return result
+    if converter == "bmw":
+        if layout is None:
+            raise ValueError("bmw converter requires --layout (location dir)")
+        import rf1_whole_game
+        # BMW M3 Challenge stores .trk locations directly under
+        # GameData/Locations with .bmw archives and shared archives beside them.
+        location_dir = layout
+        locations_root = location_dir.parent
+        templates = rf1_whole_game._templates(locations_root, None)
+        shared = rf1_whole_game._shared_archives(locations_root)
+        known = rf1_whole_game._known_archives(target, locations_root)
+        report, validation = rf1_whole_game.convert_one(
+            location_dir, target, templates, shared, known)
+        result = dict(report)
+        result["validation"] = validation
+        return result
+    if converter == "scgt":
+        if source is None or layout is None:
+            raise ValueError("scgt converter requires --source (SCGT root or "
+                             "Scene.mas) and --layout SCN name")
+        import scgt_track_to_gtr2
+        if source.is_dir():
+            root = source
+            scene = root / "dat" / "Scene.mas"
+        else:
+            scene = source
+            root = scene.parent.parent
+        if not scene.is_file():
+            raise ValueError(f"Scene.mas not found at {scene}")
+        scn = layout.name if layout.suffix else str(layout)
+        result = scgt_track_to_gtr2.convert_layout(
+            scene, root, scn, target, name=name)
+        if result.get("status") != "converted":
+            result["error"] = "; ".join(result.get("errors") or ["SCGT failed"])
         return result
     raise ValueError(f"unsupported converter: {converter}")
 
@@ -230,7 +297,7 @@ def run_case(family: str, name: str, *, converter: str = "existing",
                 # subdirectory); audit the layout directory inside it.
                 audit_target = nested
         audit_content = content_p
-        if converter in ("raceroom", "rf1") and audit_content is None:
+        if converter in ("raceroom", "rf1", "bmw") and audit_content is None:
             # These converters keep Models/archives beside a nested layout
             # subdirectory; resolve relative references from the output root.
             audit_content = target
@@ -238,7 +305,7 @@ def run_case(family: str, name: str, *, converter: str = "existing",
             audit_target, content_dir=audit_content, sample_gmt=sample_gmt)
         a_summary = _audit_summary(audit)
         delta = None
-        if source_p is not None and source_p.is_dir():
+        if converter != "scgt" and source_p is not None and source_p.is_dir():
             delta_source = source_p
             if layout_p is not None and layout_p.is_dir():
                 # Prefer the layout directory when it carries its own metadata;
@@ -315,13 +382,17 @@ def main(argv: list[str] | None = None) -> int:
     if not name:
         if converter == "existing" and args.package:
             name = Path(args.package).name
+        elif converter == "scgt" and args.layout:
+            name = Path(args.layout).stem
         elif args.layout:
             name = Path(args.layout).name
         elif args.source:
             name = Path(args.source).name
     source_arg = args.source
-    if converter in ("gtl", "rf1") and source_arg is None:
+    if converter in ("gtl", "rf1", "bmw") and source_arg is None:
         source_arg = args.layout
+    if converter == "scgt" and name and name.lower().endswith(".scn"):
+        name = Path(name).stem
     try:
         result = run_case(
             args.family, name or "", converter=converter,

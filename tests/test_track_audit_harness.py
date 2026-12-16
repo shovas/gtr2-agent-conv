@@ -80,6 +80,52 @@ class TrackAuditHarnessTest(unittest.TestCase):
             self.assertEqual(saved["status"], "clean")
             self.assertEqual(saved["audit"]["trk_refs"], 1)
 
+    def test_conversion_summary_bmw_and_scgt(self):
+        scgt = harness._conversion_summary("scgt", {
+            "archives": {"A.mas": {"converted": 2, "copied": 1, "failed": 0}},
+            "trk_adaptation": {"instances_emitted": 3,
+                               "instances_omitted_unresolved_objfile": 1,
+                               "instances_skipped_nonzero_transform": 0},
+            "skipped_shared_archives": ["cdb.mas"],
+            "trk": "T.trk", "gdb": {"file": "T.gdb"}, "errors": [],
+            "aiw": {"status": "blocked_old_schema"},
+        })
+        self.assertEqual(scgt["meshes_converted"], 2)
+        self.assertEqual(scgt["copied"], 1)
+        self.assertEqual(scgt["instances_emitted"], 3)
+        self.assertEqual(scgt["instances_omitted_unresolved_objfile"], 1)
+        self.assertEqual(scgt["aiw_status"], "blocked_old_schema")
+        bmw = harness._conversion_summary("bmw", {
+            "archives": 7, "trk": 2, "trk_converted": 2, "copy": 16,
+            "validation": {"ok": True, "problem_count": 0, "problems": []},
+        })
+        self.assertEqual(bmw["trk_converted"], 2)
+        self.assertTrue(bmw["validation_ok"])
+
+    def test_scgt_converter_case_real_corpus(self):
+        from corpus_paths import CORPUS_ROOT
+        root = CORPUS_ROOT / "SportsCarGtUsa"
+        if not (root / "dat/Scene.mas").is_file():
+            self.skipTest("SportsCarGtUsa track corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            scratch = Path(td) / "scratch"
+            scratch.mkdir()
+            res = harness.run_case(
+                "scgt", "ATLN1", converter="scgt", source=root,
+                layout="ATLN1.SCN", sample_gmt=2, scratch_root=scratch)
+            self.assertEqual(res["status"], "clean", res["error"])
+            self.assertEqual(res["conversion"]["meshes_converted"], 465)
+            self.assertEqual(res["conversion"]["instances_emitted"], 257)
+            self.assertEqual(res["conversion"]["aiw_status"],
+                             "blocked_old_schema")
+            self.assertEqual(res["audit"]["trk_mesh_refs"], 257)
+            self.assertEqual(res["audit"]["gmt_sampled"], 2)
+            self.assertEqual(res["audit"]["problem_count"], 0)
+            self.assertIsNone(res["metadata_delta"])
+            self.assertIsNone(res["scratch_kept"])
+            self.assertFalse(Path(res["package"]).exists())
+
     def test_loose_nested_mesh_file_resolves(self):
         import track_package_report as reporter
         with tempfile.TemporaryDirectory(
