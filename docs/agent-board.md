@@ -67,10 +67,18 @@ not a second mission doc — verified state still lives in
   in mission; negative table `docs/negative-results-index.md` §11; evidence
   archived `../gtr2-project-archive/runtime-evidence/converted-velopark-20261216/`;
   archive synced **1,931 entries / 114,703,273 bytes (1,932 files on disk)**.
-- Status: DONE — §2 landed as `917168d`; board follow-ups `a3cbc2f`, `e863bb7`,
-  `6e9012e`; discriminators complete (3/4), cell 1 closed telemetry-only with
-  residual card N35, cell 2 gate satisfied pending N35 investigation; locks
-  released.
+- Status: ACTIVE — planner #7 (`b7fa604`) integrated: N35 cell 1 closure and
+  flags-kept load-reject validation of §2 flag-clearing endorsed; cell 2 gate
+  satisfied. Proceeding to reviewer-plan §4 cell 2: converted Race07 BMW 320si
+  on stock Anderstorp, telemetry criteria (session entry, nonzero vehicle name,
+  gear change, >=5 m movement), FootController verification, and record
+  whether unpatched GTR2.exe SHA-256 `0d355d...` supersedes historical
+  `0x458080` patch. N35 has 1/4 runtime attempts left: zero-attempt offline
+  diffs first (TRK skybox naming `Sky`/`CLOUDS` vs stock `day`/`night`,
+  view/camera state), spend final runtime attempt last. Locks: RUNTIME LOCK +
+  TEST LOCK for cell 2 (no conversion). Sandbox currently has converted BMW
+  320si 2008 installed (`matrix_car_race07`, 80 files) and `GTR2.exe` hash
+  matches stock reference (no binary patch). Started 2026-12-16 18:58 -0500.
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 

@@ -4235,13 +4235,17 @@ below is an executable next step; update the matching card/queue when it lands.
   `../gtr2-project-archive/runtime-evidence/converted-velopark-20261216/`
   (`velopark_renames_off_black_3d.png`, `velopark_flags_kept_trace.txt`,
   `velopark_variant_flags_kept_report.json`; archive 1,931 entries /
-  114,703,273 bytes).
+  114,703,273 bytes). Flags-kept load-reject independently validates the §2
+  flag-clearing requirement (global/local material check).
 - **Remaining hypotheses (bounded, evidence-first):** camera/projection or
   view state, material-tier normalization side effects, skybox child naming
   (`Sky`/`CLOUDS` vs stock `day`/`night`), converted-GMT render/material state;
   do not repeat renames-off/flags-kept/GDB `*RGB`->`*Colour`/`Clear=True`/
-  `FDirect01` removal. **Done-when:** cell 1 visual render (or new evidenced
-  negative), then proceed to cell 2.
+  `FDirect01` removal. **1 of 4 runtime attempts left:** do zero-attempt
+  offline diffs first (converted vs stock TRK skybox naming and view/camera
+  state), spend the final runtime attempt only on the surviving hypothesis.
+  Cell 2 gate satisfied (cell 1 closed telemetry-only with residual card).
+  **Done-when:** cell 1 visual render (or new evidenced negative).
 
 #### 13.4.3 Execution sprints and exact validation
 
