@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-16 07:45:00 -0500
+- N6 documented physics compatibility matrix: parsed 385 ISI HDV/Engine doc
+  keys; 24-family + 887-key matrix with explicit classifications/mappings;
+  `docs/physics-compatibility.md` and `physics_compat_matrix_20261216.json`;
+  tests added; no unproved rescale.
 ## 2026-12-16 07:30:00 -0500
 - Added NT2003 Homestead400 fresh harness audit/delta (clean: 498 meshes/960
   members/497 mesh refs); aggregate now 10 cases (7 clean/3 classified).

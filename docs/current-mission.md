@@ -206,8 +206,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 367 (0 failures, 8 skipped, 52 modules) | 39.3 s (2026-12-16 run after N28 track audit harness) | First for any scoped change |
-| Normal | 576 (0 failures, 10 skipped, 75 modules) | 320.1 s (2026-12-16 run after N28 track audit harness; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
+| Quick | 369 (0 failures, 8 skipped, 52 modules) | 44.8 s (2026-12-16 run after N6 documented physics matrix) | First for any scoped change |
+| Normal | 578 (0 failures, 10 skipped, 75 modules) | 566.6 s (2026-12-16 run after N6 documented physics matrix; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -945,7 +945,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,681 entries / 106,114,580 bytes, SHA-256 clean).
+the sync helper updated it to 1,682 entries / 107,075,575 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1805,7 +1805,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N3 | P1 | Corpus-wide `.veh` packaging + resumable vehicle batch driver | N1, N2 | 1 session code + bounded/background runs | Per-family numeric manifest: cars, strict validation, unresolved taxonomy, outputs |
 | N4 | P1 | Vehicle package semantic/dependency auditor (`vehicle_package_report.py`) | N3 | 1 session | Physics/config parse + car→CAS→MAS→mesh/texture/material closure; tests; audit reports |
 | N5 | P1 | Per-vehicle `.cas`/upgrade/GenString visual fidelity | N3 | 1 session | Upgrade/token/GenString variants resolve per `.veh`; rTrainer variant regression; provenance |
-| N6 | P1 | GSC/AMS/SCE/Copa physics key/range/unit compatibility + provenance | N1, N3 | 1–2 sessions | Key table (safe transfer/rescale/template/unsupported); tests; no silent unit assumptions |
+| N6 | P1 | GSC/AMS/SCE/Copa physics key/range/unit compatibility + provenance | N1, N3 | 1–2 sessions | **DONE/CLASSIFIED 2026-12-16**: parsed 385 ISI HDV/Engine doc keys into unit/comment registry; per-family (24) + 887-key matrix with safe-direct/range-review/undocumented-direct/explicit-constant/template-default/unsupported classes; 10 GTL `.dmg` constants surfaced as explicit evidence-backed mapping; no unproved numerical rescale applied; archived `physics_compat_matrix_20261216.json` + `docs/physics-compatibility.md`; tests |
 | N7 | P1 | Audio/UI packaging inventory + low-risk conversion | N3 | 1–2 sessions | Per-family gap table; proven `.aud`/WAV/JCA path remaps wired; remaining gaps classified |
 | N8 | P1 | Talent/class/session metadata + end-to-end GTR2 install-tree assembly | N3, N4 | 1–2 sessions | **DONE OFFLINE 2026-12-16**: root class-filter GDB + stock `FULL` tag; championship/root event GDB generation; `wire_shared_stock_metadata()` copies hash-manifested shared Teams metadata + optional Locations/shared, Sounds, parent UIData/Music; **representative full install** (`install_tree_gsc_full_20261216.json`): GSC VectraGT_SC car + Velopark track + 34/34 Talent + global/championship GDB + 729 shared files/449.9 MB (4 dirs) = 3 installed items/768 GameData files (+23 parent UI/Music)/500.6 MB, audit **ok / 0 problems**, 0 collisions; runtime load remains N17/N18 |
 | N9 | P1 | Regression/coverage reruns for all legacy car families | N2, N3 | bounded/background | **PARTIAL/DONE 2026-12-16**: GTL/Volvo/RaceRoom1-2/BMW/GTR1/Race07 (119/119)/RF1 12-dir/TopRace/Superleague/TC2000/Lexus/SCE/Copa/AMS (43/45, source-side 3 cars)/NSR/NT2003/F1 2001/2002 all rerun/reported clean; remaining F1 2000/F1CS2000 legacy `.VHS/.VEH`, F1C/NT2004 descriptor-less archives |
@@ -2191,7 +2191,7 @@ broader variant audits.
 `.cas` references, shared file count is controlled, and tests cover both same and
 differing token resolutions. **Budget**: 1 session.
 
-#### N6 — GSC/AMS/SCE/Copa physics key/range/unit compatibility (P1) — PARTIAL: compatibility/range analyzer + report added; rescale/unit verification pending
+#### N6 — GSC/AMS/SCE/Copa physics key/range/unit compatibility (P1) — DONE/CLASSIFIED 2026-12-16: documented per-family key/unit matrix + explicit mapping audit; no unproved rescale
 
 **Why**: New packaging emits `.eng/.grb/.tyr/.dmg/.hed/.sp/.hdc`, but source
 parameterizations are not proved equal to GTR2 units/scales. `CAPABILITIES.md` and
@@ -2199,6 +2199,28 @@ parameterizations are not proved equal to GTR2 units/scales. `CAPABILITIES.md` a
 config fields (e.g. pressure, friction, spring, slip step; 13/19 shared `.hdc`
 ranges and 8/15 `.tyr` ranges incompatible in measured samples). Vectra/rTrainer
 physics plausibility is necessary, not sufficient.
+
+**Progress 2026-12-16:** enhanced `physics_compat_report.py` with an ISI-doc
+parser (`load_documented_keys`: 385 keys across `HDV File.md` 374 + `Engine File
+(INI, ENG).md` 11, explicit unit hints e.g. `Mass=kg`, `Inertia=kg*m^2`,
+`RPMTorque=rpm+Nm`, `FuelConsumption=litres/radian`), stock target inline-comment
+capture, per-family source envelopes for all 24 families, and an 887-key
+`key_matrix` classification into `safe_direct_transfer` (17 documented shared
+keys), `safe_direct_transfer_range_review` (shared keys with out-of-envelope
+car-class ranges, e.g. hdc 217/eng 28/tyr 31/dmg 53/hed 10), explicit
+`GTR2_DMG_CONSTANTS` mappings (10 `.dmg` keys, old→new values surfaced),
+`direct_transfer_units_undocumented`, `template_default` (GTR2 target-only keys)
+and `unsupported_or_unmapped` (source-only keys). No numerical rescale was
+applied without document/corpus evidence; the matrix makes the remaining
+review/template/unsupported classes explicit. Markdown output now includes
+mapping-classification counts, per-family summary, explicit mappings and the
+documented key/unit table (`docs/physics-compatibility.md`, 84 KB); JSON
+archived at `../gtr2-project-archive/conversion-reports/vehicles/physics_compat_matrix_20261216.json`.
+Tests: `tests/test_physics_compat_report.py` now covers synthetic doc parsing,
+classification of every matrix class, family attribution, explicit constants
+and real ISI-doc registry. Remaining per-output converter provenance is already
+reported through `adapted` key-addition counts and `vehicle_physics_checks`
+source comparison; no claimed in-game physics equivalence.
 
 **Progress 2026-12-15 (partial)**: added `physics_compat_report.py` (classifies
 loose + embedded vehicle configs into target categories, compares key sets and

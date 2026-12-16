@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 07:45:00 -0500 - Build documented per-family physics compatibility matrix (N6)
+
+- `physics_compat_report.py` now parses ISI HDV/Engine documentation (385 keys
+  with unit/comment metadata), captures stock GTR2 key comments, reports
+  per-family envelopes for 24 families, and produces an 887-key classification
+  matrix (safe direct, range-review, undocumented direct, explicit constant
+  mapping, template default, unsupported/unmapped).
+- Archived `physics_compat_matrix_20261216.json` and regenerated
+  `docs/physics-compatibility.md` with classification counts, per-family table,
+  10 explicit `GTR2_DMG_CONSTANTS` mappings and documented key/unit table;
+  added matrix/parser/family tests. No unproved numerical rescale applied.
+
 ## 2026-12-16 07:30:00 -0500 - Add NT2003 Homestead fresh track audit case
 
 - `track_audit_harness.py --converter gsc` on NT2003 Homestead400: 498
