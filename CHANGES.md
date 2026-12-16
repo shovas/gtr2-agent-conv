@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 23:40:00 -0500 - Fix NASCAR CAS/loose MTS conversion and cross-directory car paths
+
+- Legacy car converter now rewrites `.mts/.vrl` CAS refs on lines with multiple
+  mode tokens/no whitespace (`<NOTSPIN><DASHHIGH> MeshFile=...`), converts loose
+  car-tree `.mts`/`.vrl` files into `.gmt` archive members, and preserves
+  package-relative paths for cross-directory `.car` refs (`Graphics=`).
+- Full NASCAR batches clean: NSR 181 cars/594 meshes/3,328 members/1,533
+  textures (0 failed/unresolved/invalid, down from 5,457 unresolved;
+  `nsr_post_loose_mts_20261215.json`); NT2003 69/391/1,365/760 (0 unresolved,
+  down from 69; `nt2003_post_token_fix_20261215.json`). Normal tier recorded
+  544 tests / 0 failures / 5 skipped in 74 modules (606.2 s); quick 338/0/3.
+
 ## 2026-12-15 23:20:00 -0500 - Add material-aware Race07 unresolved-texture context reporting
 
 - `race07_to_gtr2.convert_track()` now attaches `unresolved_ref_contexts` and

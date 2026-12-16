@@ -188,8 +188,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 335 (0 failures, 3 skipped, 51 modules) | 33.5 s (2026-12-15 run after Race07 unresolved context module/tests) | First for any scoped change |
-| Normal | 510 (0 failures, 5 skipped, 68 modules) | 597.2 s (2026-12-15 run after NASCAR parent-config fallback; 300 s guideline warning) | Shared/risky code |
+| Quick | 338 (0 failures, 3 skipped, 51 modules) | 35.4 s (2026-12-15 run after NASCAR MTS/CAS fixes) | First for any scoped change |
+| Normal | 544 (0 failures, 5 skipped, 74 modules) | 606.2 s (2026-12-15 run after Race07 unresolved-context module; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -670,6 +670,11 @@ long-term; bounded investigation budgets per step).
   `MeshFile` renamed `.gmt`, embedded materials emitted; package audit reports 0
   missing refs / 0 AIW/GDB/GMT problems across 125 packages
   (`${TMPDIR:-/tmp}/opencode/nsr_tracks_v3/`).
+- Vehicle batch clean (2026-12-15): **181 cars / 594 meshes / 3,328 members /
+  1,533 textures**, 0 failed/unresolved/invalid, 5 non-fatal physics validation
+  warnings (`nsr_post_loose_mts_20261215.json`); fixed multi-token/no-space CAS
+  `.mts` rewrite, loose `.mts` conversion (driver heads), cross-directory
+  `Graphics=` paths (`PaceCar`).
 - **Next steps**: 4.20 geometry is hard-blocked (needs external bone data, §4 blocker 11);
   the few 4.10 members with triangles are the only convertible slice. Audio: the
   1,506 `.hdr`/`.dat` pairs are Miles sound banks; no Miles decoder exists in the
@@ -707,9 +712,14 @@ long-term; bounded investigation budgets per step).
   files convert to GTR2 `.hdc` with `text_convert.convert_hdv_to_hdc()` against a stock
   GTR2 template (0 failures; outputs in `${TMPDIR:-/tmp}/opencode/nt2003_hdc/`); NT2004 ships no
   `.hdv`.
+- **Vehicle batch (2026-12-15):** clean: **69 cars / 391 meshes / 1,365 members /
+  760 textures**, 0 failed/unresolved/invalid, 3 non-fatal physics validation
+  warnings (`nt2003_post_token_fix_20261215.json`); CAS `.mts` refs resolved after
+  multi-token/no-space rewrite fix.
 - **Next steps**: triangle-limited conversion is the same CUBE-MTS pattern as F1/NASCAR
-  SimRacing (skinned meshes need external bone data); text/config conversion and a
-  vehicle-side batch remain. Done-when: per-game numeric coverage report.
+  SimRacing (skinned meshes need external bone data); NT2004 descriptor-less archive
+  path remains open; audio/fidelity/runtime acceptance pending. Done-when: per-game
+  numeric coverage report.
   Bounded 200-member MTS samples (2026-12-12): NT2003 1 written (199 no plausible
   geometry), NT2004 0 written; NT2003/NT2004 are now `mts` family roots in
   `batch_convert.py` (regression test) so those few convertible members are included.
@@ -886,9 +896,10 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
     Decide to track it (recommended) or move/remove the links.
 23. **Archive README byte drift** — `../gtr2-project-archive/README.md` still says
     103,621,252 bytes; manifest is 1,635 entries / **103,621,882 bytes** (SHA-256 clean).
-24. **Testing module count drift** — `docs/testing-protocol.md`/handoff say normal
-    510 tests in 68 modules; `run_tests.py --list` currently reports 69 normal modules.
-    Reconcile on the next normal run and update counts/notes.
+24. **Testing module count drift** — **resolved 2026-12-15**: `run_tests.py --list`
+    reports normal 74 modules; clean normal run 544 tests / 0 failures / 5 skipped
+    in 606.2 s (after Race07 unresolved-context module); quick 338 / 0 / 3 in 51
+    modules (35.4 s) after NASCAR fixes. `--list` now matches the runner counts.
 25. **Bink/media status contradiction** — `media_gap_report.py` says Bink/video is
     “unsupported: no converter”, while `media_tool.py` has ffmpeg `bink-decode` and
     external `libbink` `bink-encode` with tests; clarify “tooling exists, not wired into
@@ -911,7 +922,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,650 entries / 104,566,986 bytes, SHA-256 clean).
+the sync helper updated it to 1,653 entries / 104,586,890 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1869,6 +1880,11 @@ Bounded AMS complete-vehicle subset batch run: 4 roots/42 core-complete cars,
 core configs + 365 unsupported AMS.exe resources. (**Update 2026-12-15 later:** AMS
 embedded configs solved via `.index`+`.keyMan`+LZMA — 1,307/1,310 core-complete,
 `ARC_Camaro` clean 20/124/385/101.) Remaining: helper-wide VFS routing.
+**NASCAR batch fixes 2026-12-15:** multi-token/no-space CAS `.mts` rewrite,
+loose car-tree `.mts`/`.vrl` conversion, and cross-dir `Graphics=` path made NSR
+clean (181 cars/594 meshes/3,328 members/1,533 textures, 0 invalid/unresolved;
+`nsr_post_loose_mts_20261215.json`) and NT2003 clean (69/391/1,365/760, 0
+invalid/unresolved; `nt2003_post_token_fix_20261215.json`); quick 338/0/3.
 **Additional post-packaging batches 2026-12-15 evening:** GTL 29/29 model roots
 (96 cars, 3,607 meshes, 13,903 members, 201 textures, 0 invalid/failed/unresolved;
 mid-name style-token fix); GTR1 19/19 (232 cars, 2,855 meshes, 5,113 members, 960
@@ -2844,8 +2860,14 @@ below is an executable next step; update the matching card/queue when it lands.
     F12002 29/748/1,203 unresolved 117 (from 372), NSR 181 cars/526/3,297 unresolved
     5,457 (from 11,545), NT2003 69/391/1,365 unresolved 69 (from 571); F1C/NT2004 0
     discovered models (descriptor-less archive path). Converter added F1 filename
-    position tokens (`<1234>/<12>/<34>`) and `.mts/.vrl`->`.gmt` CAS rewrite; residual
-    F1/NASCAR refs and missing `.eng`/shared TEAM.gtr ambiguity remain.
+    position tokens (`<1234>/<12>/<34>`) and `.mts/.vrl`->`.gmt` CAS rewrite.
+    **Updated 2026-12-15 23:35:** fixed multi-token/no-space CAS `.mts` rewrite
+    (`<NOTSPIN><DASHHIGH> MeshFile=...`), loose car-tree `.mts`/`.vrl` conversion, and
+    cross-dir `Graphics=` paths -> **NSR 181 cars/594 meshes/3,328 members/1,533
+    textures 0 invalid/unresolved** (`nsr_post_loose_mts_20261215.json`); **NT2003
+    69/391/1,365/760 0 invalid/unresolved** (`nt2003_post_token_fix_20261215.json`).
+    F1/NASCAR residual refs and missing `.eng`/shared TEAM.gtr ambiguity remain only
+    on F1/NSR new gaps (0 NSR/NT2003 CAS unresolved).
   - Still needed: Volvo, RaceRoom1/2 (needs N30 profiling first), Race07/Complete
     (`Teams`; a full background run was started and terminated after ~8.5 min with
     no report claimed — retry in a dedicated longer/background session), F1/F1C/NASCAR
@@ -3267,7 +3289,7 @@ below is an executable next step; update the matching card/queue when it lands.
   validation and classified residuals, or exact unsupported evidence recorded. **Budget:**
   1–2 bounded sessions. **Evidence:** archive reports + tests.
 
-**N33 — Test-tier measurement reconciliation & skipped-test audit (P2)**
+**N33 — Test-tier measurement reconciliation & skipped-test audit (P2) — PARTIAL 2026-12-15: normal 544/0/5 in 74 modules (606.2 s) recorded; skip-name audit pending**
 - **Why:** quick/normal/full counts and module counts drift (quick 305/46, normal 510/
   68 vs `--list` 69, full 1,041; 3 quick skips).
 - **Steps:**

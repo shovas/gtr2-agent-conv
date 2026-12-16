@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 23:40:00 -0500
+- Fixed NASCAR CAS multi-token/no-space `.mts` rewrite, loose `.mts` conversion,
+  and cross-dir `.car` refs; NSR clean 181/594/3,328/1,533 (0 unresolved from
+  5,457), NT2003 clean 69/391/1,365/760 (0 unresolved from 69). Normal tier
+  recorded 544/0/5 in 74 modules (606.2 s); quick 338/0/3 (35.4 s).
 ## 2026-12-15 23:20:00 -0500
 - Completed Race07 N14 material-aware unresolved-context pass:
   `race07_to_gtr2` emits unresolved contexts; new `race07_unresolved_context.py`

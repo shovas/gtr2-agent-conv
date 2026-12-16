@@ -872,6 +872,79 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         self.assertIn("MeshFile=Bg03va.gmt", rewritten)
         self.assertIn("MeshFile=03helma.gmt", rewritten)
         self.assertNotIn(".MTS", rewritten)
+        # NASCAR CAS/GEN lines carry multiple mode tokens, with or without
+        # spaces between tokens, and sometimes none before MeshFile.
+        multi = ("<NOTSPIN>MeshFile=nascar.MTS Render=False\n"
+                 "<NOTSPIN><DASHHIGH>    MeshFile=chevcpit.MTS LODOut=(5.0)\n"
+                 "<NOTSPIN>   <LOW>      MeshFile=l_arm.MTS LODOut=(6.0)\n"
+                 "MeshFile=body.vrl\n")
+        out = pipeline._rewrite_mesh_extensions(multi)
+        self.assertIn("MeshFile=nascar.gmt Render=False", out)
+        self.assertIn("MeshFile=chevcpit.gmt LODOut=(5.0)", out)
+        self.assertIn("MeshFile=l_arm.gmt LODOut=(6.0)", out)
+        self.assertIn("MeshFile=body.gmt", out)
+        self.assertNotIn(".MTS", out)
+        self.assertNotIn(".vrl", out)
+
+    def test_windows_backslash_config_ref_resolves_exact_path(self):
+        cfg = {
+            Path("2004 CTS/PaceCar/pacecar.gen"): b"gen",
+            Path("2004 NNS/PaceCar/pacecar.gen"): b"gen",
+        }
+        found = pipeline._find_source_config_ref(
+            cfg, r"2004 CTS\PaceCar\pacecar.gen",
+            Path("2004 NNS/PaceCar/pacecar.veh"))
+        self.assertEqual(found, Path("2004 CTS/PaceCar/pacecar.gen"))
+
+    def test_veh_cross_directory_graphics_ref_keeps_relative_path(self):
+        configs = {
+            Path("2004 CTS/PaceCar/pacecar.gen"): b"gen",
+            Path("2004 NNS/PaceCar/pacecar.gen"): b"gen",
+            Path("2004 NNS/PaceCar/pacecar.veh"): b"Graphics=2004 CTS\\PaceCar\\pacecar.gen\n",
+        }
+        roles = {p: ".cas" if p.suffix == ".gen" else ".car"
+                 for p in configs}
+        targets = {p: p.with_suffix(".cas" if p.suffix == ".gen" else ".car")
+                   for p in configs}
+        report = {"dropped_keys": {}, "fallback_keys": {},
+                  "synthesized_keys": {}, "derived_keys": {},
+                  "approximated_keys": {},
+                  "unresolved_veh_refs": [], "resolved_hdc_keys": []}
+        out = pipeline._convert_veh_to_car(
+            Path("2004 NNS/PaceCar/pacecar.veh"),
+            configs[Path("2004 NNS/PaceCar/pacecar.veh")],
+            configs, roles, targets, report)
+        text = out.decode("latin-1")
+        self.assertIn(
+            "Graphics=2004 CTS/PaceCar/pacecar.cas", text)
+
+    def test_loose_mts_member_converts_and_resolves(self):
+        """Loose car-tree .MTS files (NASCAR driver heads) become .gmt members."""
+        mts = (CORPUS_ROOT / "NascarSimRacing" / "GameData" / "Vehicles"
+               / "2004 NEXTEL Cup" / "Chevy" / "01" / "JNhead.MTS")
+        if not mts.is_file():
+            self.skipTest("NascarSimRacing MTS fixture not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            src = Path(td) / "source" / "TinyCar"
+            src.mkdir(parents=True)
+            (src / "JNhead.MTS").write_bytes(mts.read_bytes())
+            (src / "TinyCar.eng").write_bytes(
+                b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n")
+            (src / "TinyCar.cas").write_bytes(
+                b" SearchPath=<TEAMDIR>\r\n"
+                b" <NOTSPIN><DASHHIGH> MeshFile=JNhead.MTS\r\n")
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            self.assertEqual(report["failed_meshes"], [])
+            self.assertEqual(report["unresolved_cas_refs"], [])
+            self.assertEqual(report["meshes"], 1)
+            names = {e.name.lower() for e in mas_tool.read_archive(
+                dst / "TinyCar.gtr")[1]}
+            self.assertIn("jnhead.gmt", names)
+            self.assertNotIn("jnhead.mts", names)
+            self.assertIn("MeshFile=JNhead.gmt",
+                          (dst / "TinyCar.cas").read_text(encoding="latin-1"))
 
     def test_gmb_encrypted_vehicle_configs_decrypt(self):
         """Top Race/TC2000/Superleague gMb1.002f configs decrypt in convert_car."""

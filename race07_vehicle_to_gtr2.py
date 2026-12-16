@@ -758,6 +758,10 @@ def _find_source_config_ref(configs: dict[Path, bytes], raw: str,
     if not ref:
         return None
     by_rel = {r.as_posix().lower(): r for r in configs}
+    # Source .veh/.gen refs use Windows backslashes (e.g. NASCAR
+    # ``Graphics=2004 CTS\PaceCar\pacecar.gen``); normalize before path
+    # matching so exact relative configs resolve instead of falling back.
+    ref = ref.replace("\\", "/")
     candidates: list[str] = []
     if from_rel is not None:
         cur = from_rel.parent
@@ -931,7 +935,12 @@ def _convert_veh_to_car(rel: Path, data: bytes,
             if lk == "hdvehicle" and hdv_target is not None:
                 target = hdv_target
             if target is not None:
-                value = target.name
+                # Keep package-relative paths for cross-directory refs (e.g.
+                # NASCAR NNS pacecar -> CTS PaceCar gen); bare basenames are
+                # ambiguous when several classes ship same-named configs.
+                car_rel = rel.with_suffix(".car")
+                value = (target.name if target.parent == car_rel.parent
+                         else target.as_posix())
             else:
                 value = Path(raw_ref).with_suffix(ref_keys[lk]).name
                 if lk == "headphysics":
@@ -1533,7 +1542,7 @@ def _rewrite_mesh_extensions(text: str) -> str:
     out: list[str] = []
     for line in text.splitlines(keepends=True):
         m = re.match(
-            r"^(\s*(?:<[^>]+>\s+)?MeshFile\s*=\s*)(\S+?)\.(?:mts|vrl)"
+            r"^(\s*(?:<[^>]+>\s*)*MeshFile\s*=\s*)(\S+?)\.(?:mts|vrl)"
             r"(?=\s|$|//)", line, re.I)
         if m:
             line = m.group(1) + m.group(2) + ".gmt" + line[m.end():]
@@ -1672,9 +1681,9 @@ def convert_car(source: str | Path, target: str | Path,
             mas_by_rel[source_rel.as_posix().lower()] = target_rel
             mas_by_name.setdefault(rel.name.lower(), []).append(target_rel)
             mas_member_names |= member_names
-        elif suffix == ".gmt":
+        elif suffix in (".gmt", ".mts", ".vrl"):
             import gmt_layout
-            if not gmt_layout.is_new(data):
+            if suffix != ".gmt" or not gmt_layout.is_new(data):
                 import track_to_gtr2
                 converted = track_to_gtr2._convert_member_bytes(rel.name, data)
                 if converted is None:
@@ -1688,7 +1697,9 @@ def convert_car(source: str | Path, target: str | Path,
                 continue
             materials.update(m.name for m in gmt.materials if m.name)
             report["meshes"] += 1
-            _add_archive(archive_entries, rel.name, data, report)
+            member_name = (Path(rel.name).stem + ".gmt"
+                           if suffix != ".gmt" else rel.name)
+            _add_archive(archive_entries, member_name, data, report)
         elif suffix in _IMAGE_EXT:
             report["textures"] += 1
             _add_archive(archive_entries, rel.name, data, report)
