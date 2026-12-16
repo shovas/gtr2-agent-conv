@@ -75,6 +75,8 @@ def convert_track(source: str | Path, target: str | Path,
               "resolved_shared": [], "resolved_corpus": [],
               "resolved_target": [], "resolved_stem": [],
               "unresolved_refs": [], "resolved_mesh_refs": [],
+              "unresolved_ref_contexts": {},
+              "unresolved_ref_context_summary": {},
               "unresolved_mesh_refs": [], "split_artifact_refs_ignored": 0,
               "duplicate_bytes": 0, "adapted": {}, "shortened_instances": 0,
               "clamped_garagespots": 0,
@@ -93,6 +95,7 @@ def convert_track(source: str | Path, target: str | Path,
 
     files: dict[str, tuple[str, bytes]] = {}  # lower basename -> (name, data)
     texture_refs: set[str] = set()
+    texture_contexts: dict[str, list[dict]] = {}
     materials: set[str] = set()
     # Texture refs attributed to the directory of the GMT referencing
     # them (shared sky GMTs carry their textures beside them; global
@@ -134,7 +137,8 @@ def convert_track(source: str | Path, target: str | Path,
             report["meshes"] += 1
             _local: set[str] = set()
             report["split_artifact_refs_ignored"] += _collect_texture_refs(
-                data, path.name, _local, materials)
+                data, path.name, _local, materials,
+                contexts=texture_contexts, source=str(path))
             texture_refs.update(_local)
             gmt_dir_refs.setdefault(path.parent, set()).update(_local)
             add_file(path, data)
@@ -214,7 +218,8 @@ def convert_track(source: str | Path, target: str | Path,
         report["meshes"] += 1
         _local = set()
         report["split_artifact_refs_ignored"] += _collect_texture_refs(
-            data, ref, _local, materials)
+            data, ref, _local, materials, contexts=texture_contexts,
+            source=source or (str(hit) if hit is not None else ""))
         texture_refs.update(_local)
         if hit is not None:
             gmt_dir_refs.setdefault(Path(hit).parent, set()).update(_local)
@@ -381,6 +386,26 @@ def convert_track(source: str | Path, target: str | Path,
                 }[origin]].append({"ref": ref, "source": source,
                                    "member": member_name})
 
+    # Attach material/stage context to unresolved refs so a summary alone
+    # never hides which GMT/shader asked for the missing texture.
+    unresolved_contexts: dict[str, list[dict]] = {}
+    unresolved_summary: dict[str, dict] = {}
+    for ref in sorted(set(report["unresolved_refs"])):
+        rows = texture_contexts.get(ref, [])
+        unresolved_contexts[ref] = rows[:50]
+        unresolved_summary[ref] = {
+            "context_count": len(rows),
+            "gmts": sorted({r["gmt"] for r in rows if r.get("gmt")})[:50],
+            "materials": sorted({r["material"] for r in rows
+                                 if r.get("material")})[:50],
+            "shaders": sorted({r["shader"] for r in rows
+                               if r.get("shader")})[:50],
+            "matched_strings": sorted({r["string"] for r in rows
+                                       if r.get("string")})[:50],
+        }
+    report["unresolved_ref_contexts"] = unresolved_contexts
+    report["unresolved_ref_context_summary"] = unresolved_summary
+
     entries = [mas_tool.Entry(name=n, offset=0, size=len(d), zsize=0, data=d)
                for n, d in files.values()]
     archive = dst / f"{name}.gtr"
@@ -496,30 +521,57 @@ def _image_ref_is_bounded(raw: bytes, token: bytes) -> bool:
 
 
 def _collect_texture_refs(data: bytes, name: str, out: set[str],
-                          materials: set[str] | None = None) -> int:
+                          materials: set[str] | None = None,
+                          contexts: dict[str, list[dict]] | None = None,
+                          source: str = "") -> int:
     """Collect image refs from GMT material/stage strings.
 
     Returns the number of split-boundary artifacts ignored (mid-token filename
-    fragments produced by fixed-size field extraction).
+    fragments produced by fixed-size field extraction). When *contexts* is
+    given, records the GMT/material/shader/stage provenance for every accepted
+    ref (deduplicated per material+stage+string).
     """
     try:
         g = parse_gmt(name, data=data)
     except Exception:
         return 0
     ignored = 0
+    seen_ctx: dict[str, set[tuple]] = {}
     for mat in g.materials:
         if materials is not None and mat.name:
             materials.add(mat.name)
-        strings = list(mat.strings)
-        for stage in mat.stages:
-            strings.extend(stage.strings)
-        for s in strings:
+        try:
+            shader = mat.shader
+        except Exception:
+            shader = None
+        entries: list[tuple[int | None, str | None, str]] = []
+        for s in mat.strings:
+            entries.append((None, None, s))
+        for si, stage in enumerate(mat.stages):
+            sname = getattr(stage, "name", "") or None
+            for s in getattr(stage, "strings", []) or []:
+                entries.append((si, sname, s))
+        for si, sname, s in entries:
             for tok in _IMAGE_RE.findall(s):
                 ref = tok.strip().replace("\\", "/").split("/")[-1].lower()
                 if not _image_ref_is_bounded(data, tok.encode("latin-1", "ignore")):
                     ignored += 1
                     continue
                 out.add(ref)
+                if contexts is not None:
+                    key = (name.lower(), mat.name, shader, si, sname, ref)
+                    seen = seen_ctx.setdefault(ref, set())
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    rec = {
+                        "gmt": name, "material": mat.name,
+                        "shader": shader, "stage_index": si,
+                        "stage": sname, "string": s,
+                    }
+                    if source:
+                        rec["source"] = source
+                    contexts.setdefault(ref, []).append(rec)
     return ignored
 
 

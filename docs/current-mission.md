@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 328 (0 failures, 3 skipped, 50 modules) | 31.0 s (2026-12-15 run after issue taxonomy + audio source-range tests) | First for any scoped change |
+| Quick | 335 (0 failures, 3 skipped, 51 modules) | 33.5 s (2026-12-15 run after Race07 unresolved context module/tests) | First for any scoped change |
 | Normal | 510 (0 failures, 5 skipped, 68 modules) | 597.2 s (2026-12-15 run after NASCAR parent-config fallback; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -893,11 +893,13 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
     “unsupported: no converter”, while `media_tool.py` has ffmpeg `bink-decode` and
     external `libbink` `bink-encode` with tests; clarify “tooling exists, not wired into
     packaging”.
-26. **Race07 unresolved-context evidence stale** — archived
-    `race07_unresolved_ctx_regen2.json` reports 119 distinct genuine / 169 instances
-    from a stale external scratch report path and every context `materials` list
-    is empty, while current `wholegame_tracks2` report has 150 unresolved instances
-    (107 distinct). Regenerate material-aware context before N14 resolution.
+26. **Race07 unresolved-context evidence stale** — regenerated 2026-12-15 as
+    `race07_unresolved_material_context_20261215.json` from the current
+    `wholegame_tracks2` report (107 distinct / 150 instances; 98 refs with
+    GMT/material/shader/stage contexts, 9 without historical GMT hints still
+    source-classified; classifications 32 missing_source / 61 ambiguous exact /
+    14 ambiguous stem). Current converter now emits `unresolved_ref_contexts` and
+    `unresolved_ref_context_summary`; `race07_unresolved_context.py` + tests added.
 27. **Non-fatal warning taxonomy open** — RF1 full batch has 29 unresolved `.hdc` refs
     + 1 `.veh` ref + 1 gear-ratio warning and 188 missing source HeadPhysics refs
     (stock fallback reported); AMS `.sfx` validation has 4 warnings (engine shape/max
@@ -909,10 +911,11 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,649 entries / 104,119,067 bytes, SHA-256 clean).
+the sync helper updated it to 1,650 entries / 104,566,986 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
-material-aware context remains open (N14); #27 warning taxonomy remains open (N29).
+material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
+#27 warning taxonomy remains open (N29).
 
 ---
 
@@ -1776,7 +1779,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | Every simulator explicit status/denominator; missing-corpus prerequisites recorded |
 | N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | Failed GMT classes sampled/classified; evidence-backed recoveries only or closed negative |
 | N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | **PARTIAL 2026-12-15**: `hat_safety.py` metrics/validator + `tests/test_hat_safety.py` added (degenerate/needle/long-edge reporting/thresholds; stock HAT tests); mesh-derived terrain sampling remaining |
-| N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | 107 distinct/150 instances triaged; only unique contextual resolutions added; report/tests |
+| N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | **DONE/CLASSIFIED 2026-12-15**: material-aware report 107 refs/150 instances -> 32 missing_source, 61 ambiguous exact payload, 14 ambiguous stem; 98 refs with GMT/material/shader contexts, 9 without historical hints; no unique source payload over whole GameData (resolver correct); converter records `unresolved_ref_contexts` + tests |
 | N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | Every package/combined install audited; source-side vs converter residuals classified |
 | N16 | P2 | Track AIW/GDB/session/HAT-template gap closure | N8, N13 | 1 session | Converter gaps vs source-side deltas separated; source-only values not invented; report/tests |
 | N17 | P0 | External runtime harness + stock-control acceptance matrix (blocked) | Capable host | ≤4 attempts/when unblocked | Ready-to-run handoff; stock→converted matrix evidence; runtime logs archived |
@@ -2433,7 +2436,26 @@ where feasible, or documented negative with exact limits; safety validator/tests
 pass on synthetic and stock HAT samples. **Budget**: 1 session probe + targeted
 implementation; no in-game claim without runtime.
 
-#### N14 — Race07 unresolved texture/material/shader evidence-based resolution (P2)
+#### N14 — Race07 unresolved texture/material/shader evidence-based resolution (P2) — CLASSIFIED 2026-12-15
+
+**Progress 2026-12-15:** `race07_to_gtr2.convert_track()` now records material-aware
+context per unresolved ref (`unresolved_ref_contexts` + compact
+`unresolved_ref_context_summary`: GMT/material name/shader/stage/matched string)
+with quick tests. Added `race07_unresolved_context.py` (+ CLI, quick tests) and
+archived bounded report
+`../gtr2-project-archive/conversion-reports/race07/unresolved-texture-audits/race07_unresolved_material_context_20261215.json`
+(37 tracks, 107 distinct refs / 150 instances; 98 refs with contexts, 9 without
+historical GMT hints listed explicitly). Source classification over the whole
+GameData index (matching resolver scope) found **0 unique-payload misses**: 32
+`missing_source`, 61 `ambiguous_source_multiple_payloads`, 14
+`ambiguous_source_stem_multiple_payloads`; all left unresolved (no fabrication).
+Material context shows most refs are diffuse/lighting shader slots (`L0DIFFUSET0` 59,
+`L0NOLIGHTING` 21, `L0DIFFUSET0T1` 11, `L0DIFFUSET0XT1` 4, etc.); e.g.
+`bh_asphalt_a.dds` is `ROAD_001_2`/`L0DIFFUSET0T1` in `TRACK06/07.GMT` but absent
+while only `_S`/`ROAD_ASPHALT_A` siblings exist; `cone.dds` has 4 distinct payloads
+across tracks. Material-prefix advisory notes remain accepted/source-side per
+existing GSC/GTL/Race07 decisions (names preserved; no stock lookalike renames);
+`validate_materials.py` diagnostics stay advisory. No full 2.65 h sweep rerun.
 
 **Why**: Race07 whole-track corpus still reports 107 distinct unresolved names /
 150 instances (44 missing source, 61 ambiguous cross-track, 2 fragment artifacts)
@@ -2951,18 +2973,16 @@ below is an executable next step; update the matching card/queue when it lands.
 - Done-when: measured improvement or documented limit + safety tests passing. Budget:
   1 session probe + targeted implementation.
 
-**N14 — Race07 unresolved refs (P2; partial)**
-- Remaining:
-  1. First regenerate a material-aware unresolved-context report from current
-     `20261210-wholegame_tracks2` report (150 instances / 107 distinct; do not use stale
-     119/169/empty-material JSON); capture track, GMT, material/stage names per ref.
-  2. Triage 44 missing source / 61 ambiguous cross-track / 2 fragment artifacts; resolve
-     only unique contextual evidence (SearchPaths/casing/archives/material context); add
-     regression tests; preserve counted unknowns; avoid full 2.65 h sweep without
-     concrete resolver changes.
-  3. Classify material-prefix advisory notes; update docs/plan.
-- Done-when: bounded resolver improvement with tests or updated classification report;
-  no unreported new refs. Budget: bounded 1 session.
+**N14 — Race07 unresolved refs (P2; classified 2026-12-15)**
+- Done 2026-12-15: material-aware unresolved-context report regenerated from current
+  `20261210-wholegame_tracks2` (107 distinct/150 instances; 98 with GMT/material/
+  shader/stage contexts, 9 unhinted listed); whole-GameData classification found 32
+  missing source / 61 ambiguous exact / 14 ambiguous stem and **0 unique-payload
+  resolver misses** (no fabrication added). Converter now emits unresolved contexts
+  for future runs; `race07_unresolved_context.py` + tests added. Material-prefix
+  advisory notes remain accepted/source-side (existing GSC/GTL/Race07 decisions).
+- Remaining: none required for bounded N14 closure; a future full whole-game rerun
+  can now persist context for all refs automatically.
 
 **N15 — Track package/install semantic audit all titles (P2; partial)**
 - Remaining: use N28 harness to generate/audit remaining titles and combined install

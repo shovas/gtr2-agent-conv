@@ -1,5 +1,11 @@
 # Knowledge changelog
 
+## 2026-12-15 23:20:00 -0500
+- Completed Race07 N14 material-aware unresolved-context pass:
+  `race07_to_gtr2` emits unresolved contexts; new `race07_unresolved_context.py`
+  + 7 quick tests; archived `race07_unresolved_material_context_20261215.json`
+  (107 refs/150 instances, 98 with contexts, 32 missing/61+14 ambiguous, 0 unique
+  resolver misses); quick 335/0/3 in 51 modules (33.5 s).
 ## 2026-12-15 22:50:00 -0500
 - Recorded SCGT N32 probe findings: CDB VRL sample converts via existing path;
   `.VEH` 66 keys only mass/inertia name-share `.hdc`; Scene.mas old AIW has

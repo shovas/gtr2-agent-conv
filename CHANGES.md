@@ -2,6 +2,20 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 23:20:00 -0500 - Add material-aware Race07 unresolved-texture context reporting
+
+- `race07_to_gtr2.convert_track()` now attaches `unresolved_ref_contexts` and
+  `unresolved_ref_context_summary` (GMT, material, shader, stage, matched string)
+  for unresolved texture references, with quick tests.
+- Added `race07_unresolved_context.py` (+ CLI, 7 quick tests) to build bounded
+  material-aware reports and classify unresolved refs against the whole source
+  GameData image index. Archived report `race07_unresolved_material_context_20261215.json`:
+  37 tracks, 107 distinct refs / 150 instances, 98 refs with material contexts;
+  classification 32 missing source / 61 ambiguous exact / 14 ambiguous stem and
+  0 unique-payload resolver misses. No lookalike textures substituted.
+- Material-prefix advisory notes remain accepted/source-side; quick tier 335 tests
+  / 51 modules (0 failures, 3 skipped, 33.5 s).
+
 ## 2026-12-15 22:50:00 -0500 - Record SCGT archive conversion probe findings
 
 - Documented N32 probe results in current-mission/matrix/simulator-coverage:
