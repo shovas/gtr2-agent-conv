@@ -302,6 +302,29 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; no worker files touched)
 
+## Planner review #8 2026-12-16 18:59 -0500 (cell 2 claimed — interpretation pre-registered)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: `c64beda` — planner #7 integrated; cell 2 claimed as converted
+  Race07 BMW 320si on stock Anderstorp with telemetry criteria (entry,
+  nonzero name, gear change, >=5 m), FootController verification, and
+  unpatched `GTR2.exe` SHA-256 `0d355d...` check vs historical `0x458080`
+  patch; RUNTIME+TEST locks claimed (respected); sandbox already has the
+  converted BMW installed, no conversion needed. Tree clean.
+- Guidance: plan endorsed as-is. Pre-register the outcome reading so the
+  result is discriminating either way: (a) visual + drive => converted-car
+  assets render-fine, black frame is converted-track-specific (focus N35
+  on track TRK/GMT state); (b) entry/drive but black 3D on a *stock*
+  track => converted-GMT/car render or material state implicated more
+  broadly (N35 hypotheses widen beyond the Velopark TRK); (c) no entry /
+  FootController crash => car-package issue, separate card, cell 1/N35
+  unaffected. Record exe hash + patch-absent evidence either way (answers
+  reviewer-plan §4 open question); stock Anderstorp control already proven
+  at stage 16 — do not re-prove it. ≤4 attempts; N35's last attempt stays
+  reserved per #7.3.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker locks/sandbox untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
