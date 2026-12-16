@@ -2,6 +2,22 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 04:30:00 -0500 - Complete AMS full vehicle batch and recover 0x20004031 GMT meshes
+
+- Added submesh header magic `0x20004031` to `gmt_semantic.MAGIC_LO` (it was
+  already in `SUBMESH_MAGICS`); decoded previously failed AMS glass/body
+  members and recovered missed submeshes, raising AMS clean roots from 21/45
+  to 43/45.
+- Preserved `&` in CAS MeshFile names and stripped stray trailing HDVehicle
+  quotes; shared `.tyr` names now resolve through source series ancestors
+  (clearing Race07 tire-radius warnings).
+- Full AMS batch: 45 roots / 1,310 cars converted; 43/45 roots and
+  1,307/1,310 cars clean, 12,026 meshes, 27,469 archive members, 6,529
+  textures, 0 failed/unresolved meshes/CAS/HDC/MAS, 900.14 s
+  (`ams_full_batch_20261216.json`); 2 roots/3 cars source-side missing HDV
+  names absent loose and in AMS.exe. Race07 rerun 119/119 clean in 185.23 s
+  with only 6 non-fatal derived-power warnings.
+
 ## 2026-12-16 04:00:00 -0500 - Complete Race07 full vehicle batch (119/119 model roots)
 
 - Fixed nested-series `.cas` search paths (`<VEHDIR>` = GameData/Teams root).

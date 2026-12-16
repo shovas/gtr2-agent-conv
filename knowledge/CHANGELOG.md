@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-16 04:30:00 -0500
+- Full AMS vehicle batch: 43/45 model roots and 1,307/1,310 cars clean
+  (12,026 meshes/27,469 members/6,529 textures; 2 roots/3 cars source-side
+  missing HDV absent loose+AMS.exe) after adding `0x20004031` to
+  `gmt_semantic.MAGIC_LO`, preserving `&` in MeshFile names, and stripping
+  stray trailing HDVehicle quotes; Race07 rerun clean 119/119 with tire
+  warnings cleared via series-ancestor `.tyr` resolution.
 ## 2026-12-16 04:00:00 -0500
 - Race07 full batch clean 119/119 model roots / 823 cars / 7,577 meshes /
   19,713 members / 5,547 textures (168.77 s); nested CAS search paths, external

@@ -79,7 +79,7 @@ def _active_meshes(text: str) -> list[str]:
             if "*/" not in stripped:
                 in_block = True
             continue
-        refs.extend(re.findall(r"MeshFile\s*=\s*([\w\-.<>]+)", line, re.I))
+        refs.extend(re.findall(r"MeshFile\s*=\s*([^\s]+)", line, re.I))
     return refs
 
 

@@ -197,6 +197,24 @@ class GmtSemanticTest(unittest.TestCase):
         self.assertTrue(sub["faces"])
         self.assertAlmostEqual(sub["positions"][0][0], -73.44, places=1)
 
+    def test_submesh_magic_4031_recognized(self):
+        import struct
+        size = 0x600
+        data = bytearray(size)
+        pos = 0x2E4
+        struct.pack_into("<I", data, pos, 0x20004031)
+        struct.pack_into("<I", data, pos + 4, 0x400)   # v_off
+        struct.pack_into("<I", data, pos + 0x0C, 0x480)  # uv_off
+        struct.pack_into("<I", data, pos + 0x18, 3)    # v_count
+        struct.pack_into("<I", data, pos + 0x20, 3)    # i_count
+        struct.pack_into("<I", data, pos + 0x24, 0x580)  # i_off
+        struct.pack_into("<I", data, 0x584, 0)
+        struct.pack_into("<HHH", data, 0x588, 0, 1, 2)
+        g = gmt_semantic.read_gmt(bytes(data))
+        self.assertEqual(len(g["submeshes"]), 1)
+        self.assertEqual(g["submeshes"][0]["offset"], pos)
+        self.assertEqual(g["vertex_count"], 3)
+
     def test_cli_missing_file_returns_clear_error(self):
         import subprocess
         result = subprocess.run(

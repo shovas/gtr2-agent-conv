@@ -222,6 +222,34 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertNotIn("missing/invalid tire radius",
                              report["physics"]["warnings"])
 
+    def test_shared_tirebrand_prefers_series_ancestor(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            teams = Path(td) / "Teams"
+            src = teams / "SeriesA" / "Car"
+            src.mkdir(parents=True)
+            (src / "body.gmt").write_bytes(template)
+            (src / "Car.cas").write_bytes(b"MeshFile=body.gmt\r\n")
+            (src / "Car.eng").write_bytes(
+                b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n")
+            (src / "Car.hdc").write_bytes(
+                b"mass=1000\r\nTireBrand=SeriesTire\r\n")
+            (teams / "SeriesA" / "SeriesTire.tyr").write_bytes(
+                b"radius=0.33\r\nspringbase=70000\r\n")
+            other = teams / "SeriesB" / "Other"
+            other.mkdir(parents=True)
+            (other / "SeriesTire.tyr").write_bytes(
+                b"radius=0.41\r\nspringbase=50000\r\n")
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst, auto_embedded=False)
+            self.assertEqual(report["physics"]["values"]["tire_radius_m"], 0.33)
+            self.assertTrue(any(
+                "SeriesA" in str(r.get("source"))
+                for r in report["resolved_tires"]))
+
     def test_corpus_fallback_decrypts_shared_mesh(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         import jca_crypt
@@ -635,6 +663,34 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertTrue(result["ok"], result["errors"])
             self.assertEqual(report["physics"]["values"]["mass_kg"], 1000.0)
 
+    def test_veh_hdvehicle_trailing_quote_stripped(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            src = base / "Tiny"
+            src.mkdir(parents=True)
+            (src / "body.gmt").write_bytes(template)
+            (src / "Tiny.cas").write_bytes(b"MeshFile=body.gmt\r\n")
+            (src / "Tiny.hdv").write_bytes(
+                b"[GENERAL]\r\nMass=1000\r\n")
+            (src / "Tiny.eng").write_bytes(
+                b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n")
+            (src / "Tiny.sfx").write_bytes(
+                b"VS_INSIDE_COAST_ENGINE_1=GTR\\idle.wav\r\n")
+            (src / "Tiny.veh").write_bytes(
+                b'HDVehicle=Tiny.hdv"\r\nGraphics=Tiny.cas\r\n'
+                b'Sounds=Tiny.sfx\r\nNumber=1\r\nTeam="T"\r\nDriver="D"\r\n')
+            report = pipeline.convert_car(
+                src, base / "converted", auto_embedded=False)
+            self.assertEqual(report["unresolved_veh_refs"], [])
+            car = (base / "converted" / "Tiny.car").read_text(
+                encoding="latin-1")
+            self.assertIn("HDVehicle=Tiny.hdc", car)
+
     def test_veh_overlay_and_explicit_content_root(self):
         """Missing configs can come from an overlay and shared MAS from a root."""
         from race07_to_gtr2 import _find_gtr2_gmt_template
@@ -723,6 +779,12 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             dirs = pipeline._cas_search_dirs(src, cas)
             self.assertEqual([d.resolve() for d in dirs],
                              [shared.resolve()])
+
+    def test_active_mesh_refs_preserve_ampersand_names(self):
+        refs = pipeline._active_mesh_refs(
+            "  MeshFile=FVIN_WH_S&B_LF_A.gmt CollTarget=False\r\n"
+            "// MeshFile=COMMENTED.gmt\r\n")
+        self.assertEqual(refs, ["FVIN_WH_S&B_LF_A.gmt"])
 
     def test_car_shared_ref_paths_normalized(self):
         data = (b'Driver1="A"\r\nDriver2="B"\r\n'

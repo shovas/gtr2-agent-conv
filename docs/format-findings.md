@@ -161,9 +161,19 @@ characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.
   `test_f32_columns_track_header_translation`.
 - `gmt_layout.is_old()/is_new()` detect layouts; `old_to_new_semantic()` rebuilds
   a new-layout mesh from decoded old-layout geometry. The semantic reader now
-  recognizes all eight observed mesh-record magic low words (`0x4001/11/13/15/35`
+  recognizes all observed mesh-record magic low words (`0x4001/11/13/15/31/35`
   and `0x6011/15/35`); previously `0x60xx` files (BRIDGE1, cameras, etc.) had
-  zero recognized submeshes.
+  zero recognized submeshes. **2026-12-16 AMS full batch:** `0x20004031` was
+  present in `gmt_semantic.SUBMESH_MAGICS` but omitted from `MAGIC_LO`; adding
+  it decoded previously failing AMS glass/body members (`RZ_GLASS_B`,
+  `STOCK_CHV_FRONT_D/E`, `MINI_BODY_A/C`, etc.) and also recovered missed
+  submeshes in existing files. AMS full conversion went from 21/45 clean model
+  roots (11,616 meshes, 38 failed members, 576 unresolved CAS refs) to 43/45
+  clean (12,026 meshes, 0 failed members, 0 unresolved CAS refs; remaining 2
+  roots have 3 source-side `.veh` descriptors referencing absent `.hdv` files).
+  Source files can also have `&` in mesh names (`FVIN_WH_S&B_LF_A.gmt`); CAS
+  MeshFile scanning now preserves non-whitespace names instead of truncating
+  at `&`.
 - A **template-free container** can be synthesized: `gmt_format.build_synthetic_gmt()`
   builds a valid new-layout GMT from mesh objects alone (zeroed 0x18..0x16C
   header, empty material tail). It parses, round-trips and passes

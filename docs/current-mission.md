@@ -61,7 +61,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | CUBE MTS 4.10/4.20 | `mts_format.py` | Vertex buffer (stride 48/64, positions at +0), skinned weights + bone indices, bind-matrix bone table; **full batch family 90,416/90,419 converted, 3 `not_cube_mts` skipped** (includes prefixed `CUBE_MTS` payloads and F1 2001); per-submesh meshes (114/200 sampled outputs >1 mesh), source normals/UVs (200/200 sampled have UVs) and embedded source material names/texture references are emitted (bounded 493/500; full `mts_full_v6` sample 195/200 source-material, 200/200 re-parse, 0 material warnings) |
 | Text config parsing | `simbin_text_tool.py` | `.veh/.svm/.gdb/.car/.aiw/.cam/.hdv/.eng/.tyr/.hdc/.dmg/.rcd/.scn/.plr/...` |
 | Batch mesh conversion | `batch_convert.py` | SCGT/GTR1/GSC/RaceGMT/CUBE MTS families; verified outputs only |
-| Vehicle conversion | `race07_vehicle_to_gtr2.py` (shared facade `vehicle_to_gtr2.py`) | Race07 33/33 cars; **2026-12-15 `.veh` packaging added** (`.veh→.car`, `.hdv→.hdc`, `.ini→.eng/.grb/.dmg/.hed`, `.pm→.sp`, `.tbc→.tyr`, `.gen→.cas`, `.sfx→.aud`, shared MAS resolution); multi-archive validator requires `.car/.cas/.hdc/.eng` and GTR2-only MAS refs; RF1 `rTrainer` 24 cars and GSC `VectraGT_SC` clean offline validation; incomplete AMS `ARC_Camaro` source now correctly rejected |
+| Vehicle conversion | `race07_vehicle_to_gtr2.py` (shared facade `vehicle_to_gtr2.py`) | Race07 33/33 cars and full batch 119/119 roots/823 cars clean; **2026-12-15 `.veh` packaging added** (`.veh→.car`, `.hdv→.hdc`, `.ini→.eng/.grb/.dmg/.hed`, `.pm→.sp`, `.tbc→.tyr`, `.gen→.cas`, `.sfx→.aud`, shared MAS resolution); multi-archive validator requires `.car/.cas/.hdc/.eng` and GTR2-only MAS refs; RF1 `rTrainer` 24 cars and GSC `VectraGT_SC` clean offline validation; full AMS batch 43/45 roots / 1,307/1,310 cars clean (2 roots/3 cars source-side missing HDV); `0x20004031` GMT magic, `&` mesh names, external shared configs and series-ancestor gear/tire resolution supported |
 | RaceRoom conversion | `raceroom_to_gtr2.py` | 60/60 sampled GMTs across both RaceRoom games |
 | Validation | `validate_conversion.py`/`validate_materials.py`/`validate_runtime_safety.py` | Structural + semantic validators |
 | Status dashboard | `conversion_status.py` | Per-family report refreshed 2026-12-14 (stale-claim guards in `tests/test_conversion_status.py`) |
@@ -106,8 +106,17 @@ corpus, and all remaining limitations explicitly justified with evidence.
   HDVehicle missing) alongside SCE 503/503, Copa 18/18, GSC 35/35, RF1 271/272.
   `ARC_Camaro` now converts cleanly with the overlay: 20 `.car`/124 meshes/385
   members/101 textures, strict-valid + audit-clean + source-compare preserved
-  (`ams_arc_camaro_overlay_batch_20261215.json`); full AMS corpus batch rerun remains
-  open (N1/N3/N9).
+  (`ams_arc_camaro_overlay_batch_20261215.json`). **Full AMS vehicle batch
+  2026-12-16** (`ams_full_batch_20261216.json`, 900.14 s): 45 model roots / 1,310
+  `.veh` converted; **43/45 roots and 1,307/1,310 cars strict-valid + audit-clean**
+  — 12,026 meshes / 27,469 archive members / 6,529 textures, 0 failed meshes, 0
+  unresolved CAS/HDC/MAS refs. Two roots remain source-side invalid: 3 `.veh`
+  descriptors name `F_Ultimate_N.hdv`, `Ultima_Gamepad.hdv`, and
+  `Ultima_testphysics.hdv`, absent from both loose `GameData/Vehicles` and
+  `AMS.exe` decoded resources. Decoder fixes: `gmt_semantic` submesh magic
+  `0x20004031` (recovered glass/body members and missed submeshes; AMS went from
+  21/45 to 43/45 clean), `&`-containing mesh names (`FVIN_WH_S&B...`), and stray
+  trailing HDVehicle quote (Caterham 24 false refs). N1/N3/N9 coverage complete.
 - **RaceRoom**: `raceroom_to_gtr2.py` converts loose JCA GMTs via `volvo` key to GTR2 layout
   (write as-is) or `RaceGMT\0` variant (via `race_gmt.to_gtr2_gmt`); 14,603 GMTs across
   both games, 60/60 sampled clean; task #7 bounded samples (2026-12-11): 500/500 files
@@ -188,8 +197,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 358 (0 failures, 8 skipped, 51 modules) | 31.9 s (2026-12-16 run after Race07 shared-ref fixes) | First for any scoped change |
-| Normal | 562 (0 failures, 10 skipped, 74 modules) | 550.2 s (2026-12-16 run after N8 shared-metadata wiring; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
+| Quick | 362 (0 failures, 8 skipped, 51 modules) | 34.1 s (2026-12-16 run after AMS full batch + decoder fixes) | First for any scoped change |
+| Normal | 571 (0 failures, 10 skipped, 74 modules) | 448.8 s (2026-12-16 run after AMS decoder + shared pipeline fixes; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -927,7 +936,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,664 entries / 105,409,462 bytes, SHA-256 clean).
+the sync helper updated it to 1,665 entries / 105,624,783 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1782,7 +1791,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 
 | ID | Priority | Task | Depends on | Budget | Done-when |
 |---|---|---|---|---|---|
-| N1 | P0 | Integrate EXE-embedded vehicle configs for AMS/SCE/Copa | — | 1 session + bounded samples | **CORE DONE 2026-12-15**: SCE/Copa/AMS overlays decode; AMS 1,307/1,310 core-complete via `.index` GUID key map + LZMA; ARC_Camaro clean. Remaining: full AMS batch/report + 3 missing hdv names |
+| N1 | P0 | Integrate EXE-embedded vehicle configs for AMS/SCE/Copa | — | 1 session + bounded samples | **DONE 2026-12-16**: SCE/Copa/AMS overlays decode; AMS 1,307/1,310 core-complete via `.index` GUID key map + LZMA; full AMS batch 45 roots: 43/45 roots and 1,307/1,310 cars clean (12,026/27,469/6,529, 0 failed/unresolved); remaining 3 missing HDV names confirmed absent loose+AMS.exe (source-side) |
 | N2 | P0 | Explicit source/VFS resolver for mods, archives, overlays and shared MAS | — | 1 session | **DONE 2026-12-16**: `SourceVFS.lookup()` deterministic relative/exact/basename + ambiguity; `.car/.inccar` includes, shared gear/tire helpers, material textures, local/shared MAS refs routed through VFS with `ambiguous_mas_refs`/`ambiguous_shared_refs` reporting; loose/archive/EXE/mod/overlay/content-root tests pass |
 | N3 | P1 | Corpus-wide `.veh` packaging + resumable vehicle batch driver | N1, N2 | 1 session code + bounded/background runs | Per-family numeric manifest: cars, strict validation, unresolved taxonomy, outputs |
 | N4 | P1 | Vehicle package semantic/dependency auditor (`vehicle_package_report.py`) | N3 | 1 session | Physics/config parse + car→CAS→MAS→mesh/texture/material closure; tests; audit reports |
@@ -1790,7 +1799,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N6 | P1 | GSC/AMS/SCE/Copa physics key/range/unit compatibility + provenance | N1, N3 | 1–2 sessions | Key table (safe transfer/rescale/template/unsupported); tests; no silent unit assumptions |
 | N7 | P1 | Audio/UI packaging inventory + low-risk conversion | N3 | 1–2 sessions | Per-family gap table; proven `.aud`/WAV/JCA path remaps wired; remaining gaps classified |
 | N8 | P1 | Talent/class/session metadata + end-to-end GTR2 install-tree assembly | N3, N4 | 1–2 sessions | **PARTIAL 2026-12-16**: root class-filter GDB + stock `FULL` tag; championship/root event GDB generation; `wire_shared_stock_metadata()`/`--wire-shared-metadata` copies hash-manifested shared Teams metadata and optional Locations/shared, Sounds, parent UIData/Music from a stock GTR2 tree; real probe wired 5 files/12.49 MB with 0 missing; runtime load remains |
-| N9 | P1 | Regression/coverage reruns for all legacy car families | N2, N3 | bounded/background | GTL/Volvo/RaceRoom/BMW/GTR1/Race07/RF1 12-dir/TopRace/Superleague/TC2000/Lexus/F1/NASCAR rerun/reported |
+| N9 | P1 | Regression/coverage reruns for all legacy car families | N2, N3 | bounded/background | **PARTIAL/DONE 2026-12-16**: GTL/Volvo/RaceRoom1-2/BMW/GTR1/Race07 (119/119)/RF1 12-dir/TopRace/Superleague/TC2000/Lexus/SCE/Copa/AMS (43/45, source-side 3 cars)/NSR/NT2003 all rerun/reported; remaining F1/F1C/NASCAR legacy-format mapping |
 | N10 | P2 | SCGT legacy `.VHS/.VEH` car format bounded investigation | — | ≤30 min | `dat/VEHICLE.MAS` probed; converter or documented unsupported with evidence |
 | N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | Every simulator explicit status/denominator; missing-corpus prerequisites recorded |
 | N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | Failed GMT classes sampled/classified; evidence-backed recoveries only or closed negative |
@@ -1810,7 +1819,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N26 | P2 | Central TMPDIR helper + randomized/private default output paths + scratch staging | N22 | 1 session | **CODE DONE 2026-12-15** (`tmp_paths.py` + 2 quick tests; `gtr2_drive_linux.py`/`gtr2_x11_nav.py`/`gtr2_screen_nav.py` defaults now random 0600 under `${TMPDIR:-/tmp}/opencode`); scratch staging waits 24h grace for 65 user-owned `/tmp/tmp*` dirs (2 other-user dirs untouched) |
 | N27 | P2 | Durable runtime backup / tmpfiles resilience | user decision | bounded session | **DONE 2026-12-15**: durable 3.6 GB backup at `../gtr2-restored-runtime-20261215/` (symlinks/text refs rewritten; 0 broken prefix links; `umu-run cmd.exe /c ver` exit 0 Windows 10.0.19045); restore steps documented |
 | N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | Script/process documented and tested; remaining titles have dated audits/deltas; scratch cleaned and reports archived |
-| N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **PARTIAL/DONE 2026-12-15**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; remaining AMS subset encrypted-glass class already triaged archive-side |
+| N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **DONE/CLASSIFIED 2026-12-16**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; AMS glass class resolved via `0x20004031` submesh magic (full AMS 43/45 clean, 0 failed members; remaining 3 cars source-side missing HDV) |
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | **DONE 2026-12-16**: NumPy Blowfish JCA (281 KB 0.597→0.020 s; cached 0.013 s) + schedule cache + fast XOR; **Volvo 8/8 models/16 cars/444 meshes/962 members/210 textures clean (50.23 s); RaceRoom1 3/3/38 cars/192/512/240 clean (35.29 s); RaceRoom2 6/6/102 cars/459/1,239/593 clean (73.62 s)**; shared HeadPhysics/Sounds stub refs normalized |
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | Bink note corrected; proven low-risk NASCAR `.hdr/.dat`/UI/gauge/texture paths wired or explicitly classified; `.anm` packaging gap documented with counts |
 | N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PARTIAL 2026-12-16**: **56/56 `.VEH` car packages converted/audit-clean** (336/336 CDB VRLs, report `scgt_all_vehicles_20261216.json`); `scgt_scene.py` parsed 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT, synthesized GTR2 GDB metadata, classified TRK/AIW blockers |
@@ -1825,8 +1834,15 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 > cards N24–N34 are in §13.4.2; execute in §13.4.3 order and re-read the relevant
 > card + §13.4.1/§13.4.2 entry before starting.
 
-#### N1 — Integrate EXE-embedded vehicle resources for AMS/SCE/Copa (P0) — DONE CORE 2026-12-15: SCE/Copa/AMS decode; full AMS batch + 3 missing names remain
+#### N1 — Integrate EXE-embedded vehicle resources for AMS/SCE/Copa (P0) — DONE 2026-12-16: full AMS batch 43/45 roots clean; 3 missing HDV source-side
 
+> **2026-12-16 update:** full AMS vehicle batch complete (`ams_full_batch_20261216.json`):
+> 45/45 model roots / 1,310 cars converted; 43 roots / 1,307 cars strict-valid+audit-clean
+> (12,026 meshes, 27,469 members, 6,529 textures, 0 failed/unresolved meshes/CAS/HDC/MAS).
+> The 3 remaining cars name `F_Ultimate_N.hdv`, `Ultima_Gamepad.hdv`, and
+> `Ultima_testphysics.hdv`, confirmed absent from loose `GameData/Vehicles` and the
+> decoded `AMS.exe` resources (source-side; no fabricated physics).
+>
 > **2026-12-15 update (supersedes “AMS blocked” below):** AMS embedded configs are
 > solved. `.index` maps 625 resources via GUIDs to `.keyMan` keys; path-based key
 > lookup + LZMA decompression decodes all 365 vehicle-config resources to valid
@@ -1895,13 +1911,24 @@ invalid/unresolved; `nt2003_post_token_fix_20261215.json`); quick 338/0/3.
 invalid, 50.23 s (`volvo_full_batch_20261216.json`).
 **Race07 full batch 2026-12-16:** all 119/119 model roots converted clean:
 823 cars / 7,577 meshes / 19,713 archive members / 5,547 textures, 0 invalid/
-errors/failed/unresolved, 168.77 s (`race07_full_batch_20261216.json`). Shared
+errors/failed/unresolved, 185.23 s (`race07_full_batch_20261216.json`). Shared
 fixes: nested `.cas` search paths resolve `<VEHDIR>`/relative series dirs to
 GameData/Teams; external `.inccar`/`.car` refs to other series (`WTCC_2007`/
 `WTCC_2006`/`STCC_2010` `.hdc`/`.aud`/`.cam`) are pulled package-local with
 their companion `.eng`/`.sp`; bare `.hdc` `GearFile` refs resolve from source
-series ancestors and are emitted into the package root (non-fatal derived-power
-warnings 6 + missing/invalid tire-radius warnings 4 recorded).
+series ancestors and are emitted into the package root; shared `.tyr` names now
+also resolve through the source series ancestor chain, clearing the 4
+missing/invalid tire-radius warnings. Only 6 non-fatal derived-power warnings
+remain.
+**AMS full batch 2026-12-16:** 45 model roots / 1,310 cars converted: 43/45
+roots and 1,307/1,310 cars clean, 12,026 meshes / 27,469 archive members / 6,529
+textures, 0 failed/unresolved meshes/CAS/HDC/MAS, 900.14 s
+(`ams_full_batch_20261216.json`); 2 roots/3 cars source-side invalid because
+their `.veh` names `F_Ultimate_N.hdv`, `Ultima_Gamepad.hdv`, and
+`Ultima_testphysics.hdv`, absent from loose files and `AMS.exe` resources.
+`gmt_semantic` now recognizes `0x20004031`; `&` mesh names and stray trailing
+HDVehicle quotes are handled. Remaining: 6 non-fatal gear-ratio and 1
+suspension-frequency physics warnings.
 **Additional post-packaging batches 2026-12-15 evening:** GTL 29/29 model roots
 (96 cars, 3,607 meshes, 13,903 members, 201 textures, 0 invalid/failed/unresolved;
 mid-name style-token fix); GTR1 19/19 (232 cars, 2,855 meshes, 5,113 members, 960
@@ -2950,16 +2977,15 @@ below is an executable next step; update the matching card/queue when it lands.
     69/391/1,365/760 0 invalid/unresolved** (`nt2003_post_token_fix_20261215.json`).
     F1/NASCAR residual refs and missing `.eng`/shared TEAM.gtr ambiguity remain only
     on F1/NSR new gaps (0 NSR/NT2003 CAS unresolved).
-  - Done 2026-12-16: Volvo, RaceRoom1/2, and Race07/Complete full batches all
-    clean (Reports `volvo_full_batch_20261216.json`,
+  - Done 2026-12-16: Volvo, RaceRoom1/2, Race07/Complete, and full AMS vehicle
+    batches all clean/classified (reports `volvo_full_batch_20261216.json`,
     `raceroom1_full_batch_20261216.json`,
-    `raceroom2_full_batch_20261216.json`, `race07_full_batch_20261216.json`).
-    Race07 119/119 model roots / 823 cars / 7,577 meshes / 19,713 members /
-    5,547 textures clean after nested CAS search-path and external shared
-    config resolution fixes.
-    (Earlier Race07 background run had been terminated after ~8.5 min with
-    no report claimed — retry in a dedicated longer/background session), F1/F1C/NASCAR
-    legacy vehicle format mapping/residual refs (N9/N29/N32).
+    `raceroom2_full_batch_20261216.json`, `race07_full_batch_20261216.json`,
+    `ams_full_batch_20261216.json`). Race07 119/119 roots/823 cars/7,577 meshes/
+    19,713 members/5,547 textures clean; AMS 43/45 roots and 1,307/1,310 cars clean
+    (12,026/27,469/6,529, 0 failed/unresolved; remaining 2 roots/3 cars source-side
+    missing HDV names absent loose+AMS.exe). Remaining pending: F1/F1C/NASCAR legacy
+    vehicle format mapping/residual refs (N9/N29/N32).
   - F1C/NT2004 discover 0 models because configs/geometry live in archives: add a
     bounded archive-descriptor path or record explicit unsupported/blocked status.
   - Verify manifest/resume/collision-safe naming/failure taxonomy tests; include
@@ -3036,14 +3062,15 @@ below is an executable next step; update the matching card/queue when it lands.
 - Progress 2026-12-15 evening: GTL/GTR1/TopRace/Superleague/TC2000/Lexus full batches
   done and clean/classified (see N3 progress above; bugfix tests in
   `tests/test_race07_vehicle_pipeline.py` and `tests/test_vehicle_package_report.py`).
-  Done 2026-12-16: Volvo, RaceRoom1/2 (N30), race07 full 119/119 model roots
-  (823 cars/7,577 meshes/19,713 members/5,547 textures clean). Remaining: F1/F1C/
-  NASCAR legacy-format mapping + residual unresolved refs (preliminary reports
-  archived; F1 filename tokens/`.mts` rewrite fixed a large portion of refs);
-  compare against old `veh_family_batch` counts;
-  RaceRoom via N30; F1C/NT2004 via archive descriptor path; update matrix/dashboard/
-  archive reports. Done-when: all legacy reports refreshed/compared; regressions fixed
-  or new cards filed. Budget: bounded/background per family.
+  Done 2026-12-16: Volvo, RaceRoom1/2 (N30), Race07 full 119/119 model roots
+  (823 cars/7,577 meshes/19,713 members/5,547 textures clean, tire-radius warnings
+  cleared), and AMS full 43/45 roots (1,307/1,310 cars clean; remaining 3 cars
+  source-side missing HDV). Remaining: F1/F1C/NASCAR legacy-format mapping +
+  residual unresolved refs (preliminary reports archived; F1 filename tokens/
+  `.mts` rewrite fixed a large portion of refs); compare against old
+  `veh_family_batch` counts; F1C/NT2004 via archive descriptor path; update
+  matrix/dashboard/archive reports. Done-when: all legacy reports refreshed/compared;
+  regressions fixed or new cards filed. Budget: bounded/background per family.
 
 **N10 — SCGT car format (P2; probed/partial)**
 - Remaining: map parsed `.VEH`/`.VHS` physics/body/aero/tire/gear values and CDB VRL
@@ -3291,7 +3318,16 @@ below is an executable next step; update the matching card/queue when it lands.
   audit/delta summary; scratch cleaned and reports archived. **Budget:** 1 session code
   + bounded per-family runs. **Evidence:** archive `conversion-reports/tracks/` reports.
 
-**N29 — Vehicle source-gap & warning taxonomy closure (P2) — PARTIAL/DONE: issue taxonomy buckets + RF1 stock-shared fallback 2026-12-15**
+**N29 — Vehicle source-gap & warning taxonomy closure (P2) — DONE/CLASSIFIED 2026-12-16: issue taxonomy buckets + RF1 stock-shared fallback + AMS glass magic resolved**
+- **Progress 2026-12-16:** AMS “source-side invalid encrypted glass/body” class
+  resolved: submesh header magic `0x20004031` was in `gmt_semantic.SUBMESH_MAGICS`
+  but omitted from `MAGIC_LO`; adding it decoded all previously failed AMS members
+  (full AMS batch 43/45 roots clean, 0 failed members, 0 unresolved CAS refs, 12,026
+  meshes vs 11,616 before). Also fixed `&` mesh names (`FVIN_WH_S&B...`) and stray
+  trailing HDVehicle quotes (Caterham). Remaining AMS 2 roots/3 cars classified
+  source-side missing HDV names (absent loose and in AMS.exe). Race07 shared-tire
+  ancestor resolution cleared 4 tire-radius warnings; only 6 non-fatal derived-power
+  warnings remain.
 - **Progress 2026-12-15 (later):** `_rewrite_hdc_file_refs` maps rFactor/GSC shared
   `DamageFile=damage` to GTR2's stock shared `damage.dmg` and records each mapping in
   `stock_shared_hdc_refs` (not hidden); `vehicle_batch` compact reports include

@@ -251,7 +251,7 @@ def _active_mesh_refs(text: str) -> list[str]:
             if "*/" not in stripped:
                 in_block = True
             continue
-        refs.extend(re.findall(r"MeshFile\s*=\s*([\w\-.<>]+)", line, re.I))
+        refs.extend(re.findall(r"MeshFile\s*=\s*([^\s]+)", line, re.I))
     return refs
 
 
@@ -744,13 +744,14 @@ def _resolve_shared_gear_files(src: Path, dst: Path,
 
 
 def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
-                          report: dict, vfs=None) -> None:
-    """Copy a uniquely resolvable `.tyr` named by `.hdc` `TireBrand`.
+                          report: dict, vfs=None,
+                          source_paths: dict[Path, Path | None] | None = None) -> None:
+    """Copy a resolvable `.tyr` named by `.hdc` `TireBrand`.
 
     Variant teams and several WTCC cars ship no local `.tyr` but name a shared
     tyre file; without it physics checks warn about a missing tire radius.
-    Accept only a basename with exactly one payload in the corpus. A
-    SourceVFS entry (overlay/embedded/relative path) is checked first.
+    A SourceVFS entry (overlay/embedded/relative path) and the source series
+    ancestor chain are checked first, then a unique corpus payload by basename.
     """
     brand_sources: dict[str, Path] = {}
     for rel, data in configs.items():
@@ -778,6 +779,24 @@ def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
                 if info.get("status") == "ambiguous":
                     report.setdefault("ambiguous_shared_refs", []).append(
                         {"ref": name, "candidates": info.get("candidates", [])})
+        if data is None:
+            cfg_source = (source_paths or {}).get(brand_sources[brand])
+            cur = (cfg_source.parent if cfg_source is not None else src)
+            want = Path(name).name.lower()
+            for _ in range(6):
+                try:
+                    nxt = next((x for x in cur.iterdir()
+                                if x.is_file()
+                                and x.name.lower() == want), None)
+                except OSError:
+                    nxt = None
+                if nxt is not None:
+                    data = _decrypt(nxt.read_bytes())
+                    found_source = nxt
+                    break
+                if cur.parent == cur or cur.name.lower() == "gamedata":
+                    break
+                cur = cur.parent
         if data is None:
             found = index.resolve(name, allow_corpus=True)
             if found.status != "unique":
@@ -1066,7 +1085,9 @@ def _convert_veh_to_car(rel: Path, data: bytes,
             continue
         if lk in ref_keys:
             _old, trailing = _split_gdb_parts(rest)
-            raw_ref = _clean_ref_value(rest)
+            # Source mods occasionally leave a stray trailing quote on a
+            # reference (e.g. Caterham ``HDVehicle=Cat_Academy.hdv"``).
+            raw_ref = _clean_ref_value(rest).strip('"')
             src_match = _find_source_config_ref(configs, raw_ref, rel)
             target = (target_rel_of.get(src_match)
                       if src_match is not None else None)
@@ -2811,7 +2832,8 @@ def convert_car(source: str | Path, target: str | Path,
                 cas_path.write_text(new, encoding="latin-1")
         report["main_archive"] = None
     _emit_loose_wheel_copies(dst, archive_entries, report)
-    _resolve_shared_tires(src, dst, configs, report, vfs=vfs)
+    _resolve_shared_tires(src, dst, configs, report, vfs=vfs,
+                          source_paths=source_paths)
     _resolve_shared_gear_files(src, dst, configs, report, vfs=vfs,
                                source_paths=source_paths)
     try:
