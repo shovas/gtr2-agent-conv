@@ -142,7 +142,7 @@ FAMILIES = (
      "gap": "313 material-prefix notes; audio/UI and runtime acceptance pending"},
     {"family": "GSC family", "source": "GameStockCar,StockCarExtreme,Automobilista,CopaPetrobrasdeMarcas",
      "format": "batch GMT conversion", "status": "partial",
-     "coverage": "full corpus COMPLETE: 182,709 scanned -> 177,599 written (EXIT=0; 177,599 unique files on disk); bounded sample 500/500; track packages AMS 122/122, SCE 70/70, Top Race 24/24, TC 2000 24/24, Superleague 6/6, Copa 6/6, Lexus 3/3, GSC 13/13 (21,799 converted, 0 failed)",
+     "coverage": "full corpus COMPLETE: 182,709 scanned -> 177,599 written (EXIT=0; 177,599 unique files on disk); bounded sample 500/500; track packages AMS 122/122, SCE 70/70, Top Race 24/24, TC 2000 24/24, Superleague 6/6, Copa 6/6, Lexus 3/3, GSC 13/13 (21,799 converted, 0 failed); AMS diverse vehicle sample 102 cars (3/4 models clean; StockV8_2015 source-side 4 failed encrypted GMT members)",
      "validation": "re-parse + material checks + byte-exact UVs", "tool": "batch_convert.py --family gsc / track_to_gtr2.py",
      "gap": "4,826 no_gsc_geometry (post-decrypt, no usable submeshes); material-prefix notes advisory; track packages regenerated 2026-12-14 with shared refs; full GSC/Copa/SCE/AMS vehicle packaging batches mostly verified (GSC 2/2 35 cars, Copa 2/2 18 cars, SCE 21/21 503 cars/20 clean, AMS ARC_Camaro 20 cars clean; full AMS batch pending); runtime acceptance"},
     {"family": "Vehicle-side batch", "source": "RF1, GSC, SCE, AMS, Copa, BMW + legacy corpora", "format": "vehicle packaging + audit", "status": "partial",

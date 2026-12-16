@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 03:15:00 -0500 - Record AMS diverse vehicle batch sample
+
+- Bounded AMS post-overlay batch (BoxerCup/F_Vee/Puma P052/StockV8_2015):
+  102 cars/562 meshes/1,864 members/614 textures, 3/4 models strict-valid/
+  audit-clean; StockV8_2015 source-side invalid from 4 undecodable encrypted
+  `FRONT_D/E` GMT members (120 repeated unresolved CAS refs). Report archived
+  `conversion-reports/vehicles/ams_diverse_sample_20261216.json`.
+
 ## 2026-12-16 03:05:00 -0500 - Convert all 56 Sports Car GT cars with audit-clean packages
 
 - Added `scgt_car_to_gtr2.convert_all_vehicles()` / `--all` (optional bounded

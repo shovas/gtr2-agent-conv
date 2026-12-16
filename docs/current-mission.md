@@ -2911,6 +2911,12 @@ below is an executable next step; update the matching card/queue when it lands.
   - RF1 full 13/13 already done (272 cars/1,535 meshes/4,127 members/527 textures);
     GSC 2/2 (35/221/669/204); Copa 2/2 (18/910/1,234/52); BMW 2/2 (17/57/305);
     SCE full 21/21 (503/3,617/8,584/2,473; 20 clean) — refresh stale docs.
+  - AMS diverse bounded batch 2026-12-16 (`ams_diverse_sample_20261216.json`,
+    3m06s): BoxerCup 24 cars, F_Vee 25, Puma/P052 20, StockV8_2015 33 = **102
+    cars / 562 meshes / 1,864 members / 614 textures**; 3/4 clean (67 cars),
+    StockV8_2015 source-side invalid: 4 undecodable encrypted `FRONT_D/E` GMT
+    members in `StockV8_2015.mas` cause 120 unresolved CAS refs (repeated
+    missing LOD refs); no new converter bug identified.
   - Completed evening 2026-12-15: GTL 29/29 (96 cars/3,607 meshes/13,903 members,
     0 invalid), GTR1 19/19 (232/2,855/5,113, 0 invalid; 152 external shared refs),
     Top Race 2/2 (41/154/592, 0 invalid), Superleague 2/2 (19/128/445, 0 invalid),

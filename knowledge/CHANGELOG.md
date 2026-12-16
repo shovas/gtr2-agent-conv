@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-16 03:15:00 -0500
+- AMS diverse vehicle sample (BoxerCup/F_Vee/Puma P052/StockV8_2015): 102 cars,
+  3/4 clean; StockV8_2015 source-side 4 failed encrypted GMT members causing 120
+  unresolved CAS refs; report archived.
 ## 2026-12-16 03:05:00 -0500
 - SCGT full car batch (`--all`): 56/56 `.VEH` strict-valid/audit-clean, 336/336
   CDB VRLs, 7.6 s; report `scgt_all_vehicles_20261216.json`; quick batch test.
