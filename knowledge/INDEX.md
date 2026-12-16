@@ -66,7 +66,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 - "What is left to convert / how complete is each sim?" → `docs/conversion-matrix.md`, `docs/simulator-coverage.md`, `docs/current-mission.md` §2/§12/§13
 - "How do I bound a long or parallel run?" → `docs/resource-limits.md`
 - "How do I reproduce the runtime sandbox?" → `docs/gtr2-runtime-setup.md`
-- "What should I work on next / how do we resume after cleanup?" → `docs/current-mission.md` §13 (comprehensive N1–N23 plan), §10 queue, §12 records (historical `docs/next-plan.md` redirects there)
+- "What should I work on next / how do we resume after cleanup?" → `docs/current-mission.md` §13 (comprehensive N1–N34 plan; §13.4.1 remaining N1–N23 work, §13.4.2 N24–N34 cards, §13.4.3 sprint order), §10 queue, §12 records (historical `docs/next-plan.md` redirects there)
 - "What happened to scratch / was a deleted file kept, and how do I rebuild it?" → `tmp-cleanup-archive.md`, `docs/tmp-cleanup-20261214.md`, `docs/tmpdir-policy.md`
 - "How did the 2026-12-15 TMPDIR→/tmp migration work / what changed outside git / what remains?" → `tmpdir-migration-20261215.md`, `tmpdir-policy.md`
 - "Where did the cleanup keep folders go / how is `../gtr2-project-archive` organized?" → `tmp-cleanup-archive.md`, `docs/archive-reorganization-20261215.md`, `../gtr2-project-archive/README.md`

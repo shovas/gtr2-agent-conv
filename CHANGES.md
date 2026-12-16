@@ -2,6 +2,23 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 21:30:00 -0500 - Expand authoritative mission plan and agent instructions
+
+- Updated `docs/current-mission.md` with the 2026-12-15 investigation-adjusted next-steps
+  plan: §6.1 concrete drift/hygiene findings (#12–#27), §7 new idea backlog entries,
+  §10 queue rows, §13.1 master N1–N34 queue, §13.4.1 detailed remaining work/acceptance
+  for existing N1–N23, full supplemental task cards N24–N34 (truth-pass round 2,
+  cross-doc/archive consistency automation, TMPDIR helper/randomized outputs/scratch
+  staging, durable runtime backup, track audit/regen harness, source-gap/warning
+  taxonomy closure, RaceRoom JCA profiling, media/animation/sound-bank wiring, SCGT
+  integrated archive conversion, test-tier reconciliation, AMS embedded cipher probe),
+  §13.4.3 executable sprints and §13.4.4 guards/no-go list.
+- Updated `AGENTS.md` Current mission/Workstream Status instructions to point sessions
+  at the `docs/current-mission.md` header/status, §13.4 current remaining work/order,
+  and relevant cards before choosing work; updated `knowledge/INDEX.md`, `README.md`,
+  and `docs/next-plan.md` references. Documentation only; quick tier 305 tests /
+  0 failures / 3 skipped (46 modules, 30.7 s) and `pre_push_check.py` PASS.
+
 ## 2026-12-15 21:15:00 -0500 - Refresh handoff after TMPDIR session pushes
 
 - Refreshed `docs/handoff-20261215.md` for the 21:15 stop point: repo now at

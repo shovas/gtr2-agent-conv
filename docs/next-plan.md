@@ -2,8 +2,9 @@
 
 > **Historical transition note (superseded).** The authoritative living plan and
 > detailed comprehensive next-steps queue are in `docs/current-mission.md` —
-> particularly §10 (queue/status), §12 (execution records) and **§13 (N1–N23
-> ordered work-package queue + detailed task cards; see §13.3 immediate order)**.
+> particularly §10 (queue/status), §12 (execution records) and **§13 (N1–N34
+> ordered work-package queue + detailed task cards; §13.4 investigation-adjusted
+> remaining work and §13.4.3 sprint order are current)**.
 > Do not choose new work or treat the stale recommendations/starting-state claims
 > below as current; this file is retained only as the 2026-12-15 cleanup-to-conversion
 > transition record. In particular, Lane 1 (GSC `.ini` mapping) was implemented on
@@ -257,8 +258,10 @@ session):
 
 ## Immediate recommendation (superseded)
 
-Use `docs/current-mission.md` §13.3. The next work packages are N1 (integrated
-EXE-embedded vehicle configs for AMS/SCE/Copa) and N2 (explicit source/VFS
-resolver), followed by N3/N4 vehicle batch coverage + semantic/install audit.
-If a capable runtime host becomes available, use §13 N17/N18 because runtime
-acceptance gates Levels 5–6. This file remains a historical transition note.
+Use `docs/current-mission.md` §13.4.3. The next work packages are N24/N25
+(documentation/dashboard truth pass + consistency automation), N34 (bounded AMS
+embedded-config cipher probe/reconciliation), N2 (explicit source/VFS resolver),
+then N3/N9/N30 legacy vehicle batches/RaceRoom profiling and N4 audit integration;
+N6/N5/N7/N8 and N28/N15/N16 follow per §13.4.3. If a capable runtime host becomes
+available, use §13 N17/N18 because runtime acceptance gates Levels 5–6. This file
+remains a historical transition note.

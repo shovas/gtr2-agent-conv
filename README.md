@@ -45,7 +45,7 @@ Thank you!
 | `docs/open-issues-research.md` | Offline research record for the five open issues (experiments, evidence, classification). |
 | `docs/runtime-validation.md` | Wine runtime status: DLL fixes, observed GTR2 GameData/HAT file access, D3D blocker, reproduction steps. |
 | `docs/reverse-engineering-playbook.md` | Reusable techniques that produced verified decoders, with worked examples and a repeatable investigation loop. |
-| `docs/current-mission.md` | **Authoritative mission plan**: verified state, per-workstream status, blockers, dead ends, execution records (§12), and the comprehensive current next-steps plan (§13: ordered N1–N23 queue + detailed task cards). |
+| `docs/current-mission.md` | **Authoritative mission plan**: verified state, per-workstream status, blockers, dead ends, execution records (§12), and the comprehensive current next-steps plan (§13: ordered N1–N34 queue + detailed task cards; §13.4 investigation-adjusted remaining work N1–N23, supplemental cards N24–N34, sprint order). |
 | `docs/resource-limits.md` | Process/jobs limits and nice/ionice policy for all tooling (after the 2026-12-12 winedbg storm). |
 | `docs/runtime-fault-debugging.md` | Reproducible guide to the `null+0x36E` GDI fault under UMU-Proton: decoded chain, probe commands, ruled-out hypotheses, next options. |
 | `docs/corpus-reference.md` | Quick per-folder index of the reference corpora with measured counts. |

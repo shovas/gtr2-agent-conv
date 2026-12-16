@@ -13,15 +13,24 @@ It is the single source for verified state, per-workstream status (WS1–WS15),
 blockers with reconsider conditions, documented dead ends (do NOT repeat; see
 `docs/negative-results-index.md`), problems to fix, the idea backlog, operating rules,
 the historical ordered queue (§10), detailed execution specs/results (§12), and the
-**current comprehensive next-steps plan (§13: ordered work-package queue N1–N23 plus
-detailed task cards with objective, evidence, steps, done-when, budget, guards and
-evidence locations — work through §13.1/§13.3 and re-read cards before choosing).**
-Current focus (2026-12-15, §13): embedded EXE-resource vehicle overlays for
-AMS/SCE/Copa, explicit source/VFS resolution for mods/archives, corpus-wide `.veh`
-packaging and semantic/install audits, per-vehicle visual fidelity, physics/range
-compatibility, audio/UI and talent/session wiring, track/HAT/media coverage, and
-documentation/dashboard truth passes; runtime acceptance (§13 N17–N18) is blocked on
-a capable host. Runtime experiments must use the UMU-Proton+DXVK path in
+**current comprehensive next-steps plan (§13: ordered work-package queue N1–N34,
+original detailed cards in §13.2, investigation-adjusted remaining work for N1–N23 in
+§13.4.1, supplemental detailed cards N24–N34 in §13.4.2, executable sprints in
+§13.4.3, guards/no-go list in §13.4.4, and concrete drift fix list in §6.1). Start a
+session by reading the `docs/current-mission.md` header/status, §13.4 (current
+remaining work/order) and the relevant card(s) before choosing; never rely on stale
+summaries or earlier cards where §13.4 gives updated remaining work.**
+Current focus (2026-12-15 21:30 -0500): truth-pass round 2 + cross-doc/archive
+consistency automation (N24/N25), bounded AMS embedded-config cipher probe/reconciliation
+(N34), explicit VFS/helper resolution (N2), corpus-wide legacy vehicle packaging
+reruns + RaceRoom JCA profiling (N3/N9/N30), warning-taxonomy closure (N29),
+physics/unit compatibility (N6), per-vehicle visual/audio/UI fidelity (N5/N7), global
+metadata/install-tree wiring (N8), repeatable track audit/regen harness + SCGT
+car/track archive mapping (N28/N10/N32), material-aware Race07 resolver pass (N14),
+mesh-derived HAT safety/terrain (N13), media/animation/sound-bank wiring (N21/N31),
+TMPDIR helper/scratch hygiene/runtime durability (N26/N27), and test-tier measurement
+reconciliation (N19/N33); runtime acceptance (§13 N17–N18) is blocked on a capable
+host. Runtime experiments must use the UMU-Proton+DXVK path in
 `docs/gtr2-runtime-setup.md` (guarded per `docs/resource-limits.md`: process cap,
 nice/ionice, no-op debugger), NOT plain Wine.
 
@@ -185,7 +194,8 @@ corpora under `../isimotor/` and report coverage in `docs/conversion-matrix.md`.
 ## Workstream Status
 Live status and the active detailed task plan are `docs/current-mission.md`
 (§2 verified state, §3 workstreams, §10 queue, §12 execution records, §13
-comprehensive next-steps plan) and `docs/conversion-matrix.md`. The 2026-12-12 snapshot that used to live here
+comprehensive next-steps plan with §13.4 investigation-adjusted plan/task cards
+N24–N34) and `docs/conversion-matrix.md`. The 2026-12-12 snapshot that used to live here
 is preserved verbatim in `knowledge/topics/workstream-status.md` (indexed).
 
 ## Simulator Conversion Matrix

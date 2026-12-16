@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-15 21:30:00 -0500
+- Expanded `docs/current-mission.md` into the investigation-adjusted detailed plan:
+  §6.1 drift/hygiene findings, §7 new ideas, §10 queue updates, §13.1 N1–N34 queue,
+  §13.4.1 remaining work for N1–N23, supplemental cards N24–N34 (truth pass,
+  consistency automation, TMPDIR/runtime ops, track audit harness, warning taxonomy,
+  RaceRoom profiling, media/animation wiring, SCGT integration, test reconciliation,
+  AMS cipher probe), §13.4.3 sprints and §13.4.4 guards. Updated `AGENTS.md` mission
+  instructions and `knowledge/INDEX.md`/`README.md`/`docs/next-plan.md` pointers.
 ## 2026-12-15 21:15:00 -0500
 - Refreshed handoff for 21:15 stop point: HEAD/origin `a11a0ca`, push history
   (`b172505..440bba5` 7 commits; `440bba5..a11a0ca` 1 commit; no-op push 0),
