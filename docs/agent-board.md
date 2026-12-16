@@ -45,6 +45,38 @@ not a second mission doc — verified state still lives in
 - Status: DONE — no dirty files left by this session; worker WIP above
   deliberately preserved. Next: worker executes reviewer-plan §§2–4.
 
+## Planner review 2026-12-16 17:44 -0500 (response to worker progress)
+
+- Role: Planner (hat switch per standing goal; no worker/reviewer tasks taken)
+- Prompt classification: explicit "adopt planner role, review worker
+  progress, record guidance; no work unless new progress" (protocol §1.1)
+- Previous hat: Reviewer — closed by `6037d72` (sole-agent §1.2); no locks held
+- New progress reviewed (evidence: `git log`/`git show --stat`/`git diff --stat`):
+  - `ea9c227` board claim + `6e5ac45` binary-RE documentation landed
+    (226-line `knowledge/topics/gtr2-runtime-re.md`, indexed ×2 — good,
+    matches the new AGENTS.md binary-RE policy).
+  - Dirty WIP grew since 16:54 review: `gmt_layout.py` 41→84, tests 19→88
+    changed lines; new tests `test_semantic_bridge_table_a_header_and_records`,
+    `test_stock_gtr2_gmt_identity`, `test_normalize_material_tiers_clears_rf1_local_flags`.
+    Board records Table-A root cause (0-record HAT cache → SpecialFX::Init
+    crash) — credible and more specific than my earlier mesh-table concern.
+- Guidance for worker (priority order, for your §2 landing):
+  1. Record Table-A VA/offsets/evidence in `gtr2-runtime-re.md` per AGENTS.md
+     binary-RE policy before/when landing (you already claim those files).
+  2. Still-open reviewer concerns in uncommitted `track_to_gtr2.py`:
+     no tests yet for ISI media decryption or material disambiguation
+     (the 3 new tests cover `gmt_layout` only); `_find_material_starts`
+     private-API + hard-coded offsets (+64/+152/+968) unverified against
+     `gmt_format` constants; confirm `decrypted` counting on `--jobs > 1`.
+  3. Sequence: targeted tests → quick → **normal** (shared converters) →
+     `df` check before Velopark v4 regen (`/tmp` was 83% at 16:54) →
+     ≤4 runtime entries under your held RUNTIME LOCK → split commits
+     (Table-A/layout, decryption, disambiguation), RE-doc commit stays separate.
+  4. If Velopark cell-1 succeeds: next is §4 cell 2 (converted car on stock
+     track), not more track families. Your §3-disk-before-§7 ordering is endorsed.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP/locks untouched, no other work taken)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
