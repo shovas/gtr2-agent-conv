@@ -173,16 +173,65 @@ class GscExeTest(unittest.TestCase):
                               os.path.basename(v.replace("\\", "/")).lower()
                               not in loose}), 2)
 
-    def test_ams_decrypts_without_decompression(self):
+    def test_ams_resources_decode_via_index_keys(self):
+        """AMS keys resolve through .index GUIDs + .keyMan, then LZMA-decompress."""
         exe = CORPUS_ROOT / "Automobilista" / "AMS.exe"
         if not exe.is_file():
             self.skipTest("AMS.exe not present")
         container = gsc.read_container(exe)
+        mapping = gsc.resource_key_map(container)
+        self.assertEqual(len(mapping), 625)
         res = container.get("GameData\\Locations\\Adelaide\\Adelaide\\Adelaide.AIW")
-        data, ok = gsc.decode_resource(res, container.key_list()[0], "AMS.exe")
+        key = mapping.get(gsc._norm_resource_name(res.name))
+        self.assertIsNotNone(key)
+        data, ok = gsc.decode_resource(res, key, "AMS.exe")
         self.assertTrue(ok)
-        self.assertEqual(len(data), 59955)
-        self.assertFalse(data.startswith(b"\x01\x00\x00\x00"))
+        self.assertTrue(data.startswith(b"//[[gMa1.002f"))
+        self.assertIn(b"[Features]", data)
+        self.assertEqual(len(data), 440129)
+
+    def test_ams_vehicle_configs_decode_text(self):
+        """All 365 AMS embedded vehicle config resources decode to valid text."""
+        exe = CORPUS_ROOT / "Automobilista" / "AMS.exe"
+        if not exe.is_file():
+            self.skipTest("AMS.exe not present")
+        container = gsc.read_container(exe)
+
+        def wanted(res):
+            name = res.name.replace("\\", "/").lower()
+            return ("/vehicles/" in ("/" + name + "/")
+                    and name.rsplit(".", 1)[-1] in
+                    ("hdv", "gen", "sfx", "pm", "tbc", "ini"))
+
+        results = gsc.decode_resources(container, wanted)
+        self.assertEqual(len(results), 365)
+        bad = [res.name for res, data, ok in results
+               if not ok or b"=" not in data[:2048] or b"\0" in data[:2048]]
+        self.assertEqual(bad, [])
+        hdv = next(data for res, data, ok in results
+                   if res.name.lower().endswith(".hdv"))
+        self.assertIn(b"[GENERAL]", hdv)
+
+    def test_index_key_map_matches_sce_and_marcas(self):
+        """Index-based path→key mapping is consistent across GSC-family EXEs."""
+        for title, exe_name, ci, ck in (
+                ("StockCarExtreme", "GSC.exe", 205, 215),
+                ("CopaPetrobrasdeMarcas", "Marcas.exe", 32, 32)):
+            exe = CORPUS_ROOT / title / exe_name
+            if not exe.is_file():
+                continue
+            with self.subTest(title=title):
+                container = gsc.read_container(exe)
+                self.assertEqual(len(container.key_list()), ck)
+                mapping = gsc.resource_key_map(container)
+                self.assertEqual(len(mapping), ci)
+                res = next(r for r in container.resources
+                           if r.name.lower().endswith(".scn"))
+                key = mapping.get(gsc._norm_resource_name(res.name))
+                self.assertIsNotNone(key)
+                data, ok = gsc.decode_resource(res, key)
+                self.assertTrue(ok)
+                self.assertTrue(data.startswith(b"CUBEASF"))
 
 
 if __name__ == "__main__":

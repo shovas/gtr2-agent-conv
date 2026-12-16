@@ -2,6 +2,26 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 21:50:00 -0500 - Solve AMS embedded vehicle config decoding via .index keys
+
+- Solved Automobilista EXE-embedded vehicle config decryption: `gsc_exe_tool.resource_key_map()`
+  parses the `.index` path→GUID table and maps each resource to its `.keyMan` GUID→key,
+  replacing sequential key consumption for AMS; removed the incorrect AMS no-decompression
+  special case so encrypted chunks use normal `lzma86head` (also verified SCE 205 / Copa 32
+  index mappings agree with existing decoding).
+- All **365 AMS vehicle-config resources** (`.hdv/.gen/.sfx/.pm/.tbc/.ini`) now decode to
+  valid text; `source_vfs` overlays them automatically. Local source-gap report
+  (`vehicle_source_gaps_post_ams_overlay_20261215.json`): AMS core-complete rises
+  **42 → 1,307/1,310** vehicles (364 embedded entries, 0 decode failures; 3 HDVehicle
+  missing). Real `vehicle_batch --family ams --only ARC_Camaro --source-compare` now
+  strict-valid + audit-clean: **20 cars/124 meshes/385 archive members/101 textures,
+  0 unresolved** (`ams_arc_camaro_overlay_batch_20261215.json`).
+- Updated `tests/test_gsc_exe.py` (index-key decoding, all 365 configs text, SCE/Copa map
+  consistency; 10 tests), `CAPABILITIES.md`, `FEATURES.md`, `docs/format-findings.md`,
+  `docs/tools-reference.md`, `knowledge/topics/vehicles.md`, and
+  `docs/current-mission.md` (N1 core/N34 done, source counts updated). Quick tier 305
+  tests / 0 failures / 3 skipped (46 modules, 33.0 s).
+
 ## 2026-12-15 21:30:00 -0500 - Expand authoritative mission plan and agent instructions
 
 - Updated `docs/current-mission.md` with the 2026-12-15 investigation-adjusted next-steps

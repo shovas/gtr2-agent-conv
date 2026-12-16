@@ -6,11 +6,14 @@ The container was documented by Luigi Auriemma's GPLv2 ``gamestockcar_exe.bms``
 independent Python implementation of the verified parts of that format:
 
 * the resource directory (ver 1 and ver 2 GSC / Marcas / SCE / AMS EXEs);
-* the ``.keyMan`` key table (SHA-1 key strings, one per encrypted resource);
+* the ``.index`` path→GUID table + ``.keyMan`` GUID→key table (with validated
+  sequential fallback / SCE ``key_list()[i+11]`` schedule);
 * Blowfish-CBC decryption (big-endian blocks, IV = BF-ECB of eight zero bytes);
-* ``lzma86head`` decompression (13-byte header followed by raw LZMA).
+* ``lzma86head`` decompression (13-byte header followed by raw LZMA) and LZ4.
 
-Other compression modes (snappy, jcalg, lz4, lzma86 without header) are not
+AMS.exe vehicle configs are supported since 2026-12-15 via path-based key lookup
+from ``.index`` + LZMA decompression (all 365 config resources decode valid text).
+Other compression modes (snappy, jcalg, lzma86 without header) are not
 implemented; those resources are returned raw and flagged as unsupported.
 No third-party code or binaries are stored in this repository.
 
@@ -24,6 +27,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import lzma
+import re
 import struct
 from dataclasses import dataclass
 from pathlib import Path
@@ -115,6 +119,59 @@ def keyman_name_pairs(data: bytes) -> list[tuple[str, str]]:
         off += len2
         pairs.append((name1, name2))
     return pairs
+
+
+_GUID_RE = re.compile(
+    rb"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    rb"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+
+
+def _norm_resource_name(name: str) -> str:
+    return name.replace("/", "\\").lower()
+
+
+def resource_key_map(container: Container) -> dict[str, str]:
+    """Map virtual resource paths to keys using the embedded ``.index`` table.
+
+    GSC-family directories carry a ``.index`` record table pairing each
+    virtual path with a key GUID; ``.keyMan`` maps that GUID (``name1``) to
+    the actual Blowfish passphrase (``name2``).  AMS.exe uses this mapping
+    rather than sequential key consumption (2026-12-15 verified: all 365
+    AMS embedded vehicle-config resources resolve and LZMA-decode with it).
+    """
+    index_res = container.get(".index")
+    keyman_res = next(
+        (res for res in container.resources
+         if res.name.lower().endswith(".keyman")), None)
+    if index_res is None or keyman_res is None:
+        return {}
+    guid_to_key: dict[str, str] = {}
+    for name1, name2 in keyman_name_pairs(keyman_res.data):
+        guid_to_key.setdefault(name1.lower(), name2)
+    data = index_res.data
+    mapping: dict[str, str] = {}
+    for match in _GUID_RE.finditer(data):
+        guid = match.group().decode("ascii").lower()
+        key = guid_to_key.get(guid)
+        if not key:
+            continue
+        end = match.end()
+        if end + 4 > len(data):
+            continue
+        path_len = struct.unpack_from("<I", data, end)[0]
+        if not 1 <= path_len <= 1024 or end + 4 + path_len > len(data):
+            continue
+        raw_path = data[end + 4:end + 4 + path_len]
+        if b"\0" in raw_path:
+            continue
+        try:
+            path = raw_path.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        if not all(32 <= ord(ch) < 127 for ch in path):
+            continue
+        mapping[_norm_resource_name(path)] = key
+    return mapping
 
 
 def parse_keyman(data: bytes, version: int, exe_name: str = "") -> list[str]:
@@ -295,11 +352,10 @@ def decode_resource(res: Resource, key: str | None, exe_name: str = "") -> tuple
         payload = res.data[header[2]:header[2] + zsize]
         if header[1] and key:
             chunk = _decrypt_chunk(payload, _BlowfishBE(key.encode("latin-1")))
-            if exe_name.lower() != "ams.exe":
-                try:
-                    chunk = bytearray(_lzma86head(bytes(chunk)))
-                except (ValueError, lzma.LZMAError):
-                    return res.data, False
+            try:
+                chunk = bytearray(_lzma86head(bytes(chunk)))
+            except (ValueError, lzma.LZMAError):
+                return res.data, False
             return bytes(chunk), True
         if not header[1] and compression == 6 and payload[:2] != b"JC":
             try:
@@ -338,7 +394,7 @@ def decode_resource(res: Resource, key: str | None, exe_name: str = "") -> tuple
         pos += zsize
         remaining -= zsize
         chunk = _decrypt_chunk(raw, cipher) if cipher is not None else bytearray(raw)
-        if compressed and exe_name.lower() != "ams.exe":
+        if compressed:
             if encrypted:
                 try:
                     chunk = bytearray(_lzma86head(bytes(chunk)))
@@ -362,6 +418,7 @@ def decode_resources(
     payloads (for example track resources when resolving vehicle configs).
     """
     keys = container.key_list()
+    index_keys = resource_key_map(container)
     key_index = 0
     sce_type1_index = 0
     sce = "stockcarextreme" in container.source.lower() and container.version == 2
@@ -369,17 +426,19 @@ def decode_resources(
     for res in container.resources:
         key = None
         if resource_encrypted(res):
-            if sce and res.kind == 1:
-                # Validated on 204/204 SCE type-1 resources: key at +11 in the
-                # .keyMan list, in encrypted-resource order.
-                pos = sce_type1_index + 11
-                if pos < len(keys):
-                    key = keys[pos]
-                sce_type1_index += 1
-            else:
-                if keys:
-                    key = keys[min(key_index, len(keys) - 1)]
-                key_index += 1
+            key = index_keys.get(_norm_resource_name(res.name))
+            if key is None:
+                if sce and res.kind == 1:
+                    # Validated on 204/204 SCE type-1 resources: key at +11 in the
+                    # .keyMan list, in encrypted-resource order.
+                    pos = sce_type1_index + 11
+                    if pos < len(keys):
+                        key = keys[pos]
+                    sce_type1_index += 1
+                else:
+                    if keys:
+                        key = keys[min(key_index, len(keys) - 1)]
+                    key_index += 1
         if predicate is not None and not predicate(res):
             continue
         data, ok = decode_resource(res, key, container.exe_name)

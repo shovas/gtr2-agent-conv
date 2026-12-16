@@ -93,11 +93,11 @@ By extension: `.bms` 2,758 · `.txt` 925 · `.zip` 461 · `.png` 69 · `.h` 62 �
 
 Documents the `AXS.GS.0` container in GSC-family EXEs. Local corpora confirm it in 6 EXEs (GSC2012, Marcas, SCE, AMS; up to 637 resources each, including `.scn`, `.AIW`, `.MAS`). Implemented independently as `gsc_exe_tool.py`:
 
-- `.keyMan` records hold SHA-1 key strings; one key is consumed per encrypted resource.
+- `.keyMan` records hold SHA-1 key strings; resources resolve keys via `.index` path→GUID + `.keyMan` GUID→key mapping (sequential `.keyMan` consumption is retained as fallback; SCE uses `key_list()[i+11]`).
 - Blowfish-CBC with big-endian blocks, IV = BF-ECB of eight zero bytes, plus the script's unaligned-tail XOR fix.
 - `lzma86head` (13-byte header + raw LZMA) and LZ4 block decompression (pure Python).
-- **Verified against QuickBMS 0.12.0 output** for `Marcas.exe`: 34 of 35 decoded files byte-identical; the 15.8 MB `.MAS` differs only in 7 final bytes plus 497 trailing padding bytes from QuickBMS's LZMA decoder. For `AMS.exe`: 626 of 627 decrypted files identical (one `.gen` differs in 19 bytes).
-- **StockCarExtreme solved separately (2026-11-26):** SCE type-1 resources use `.keyMan` key at index `i + 11`; 204/204 validate and 207/218 resources extract (e.g. `bolognahistoric.scn` → 212,880-byte `CUBEASF`). The earlier negative came from an LZMA-props filter that excluded the valid `0x5D` properties byte. QuickBMS's own script still fails on SCE. `AMS.EXE` encrypted chunks are decrypted but **not** compressed by design, so `gsc_exe_tool.py` mirrors that limitation.
+- **Verified against QuickBMS 0.12.0 output** for `Marcas.exe`: 34 of 35 decoded files byte-identical; the 15.8 MB `.MAS` differs only in 7 final bytes plus 497 trailing padding bytes from QuickBMS's LZMA decoder. **AMS.exe solved 2026-12-15:** QuickBMS 0.3.2a reports AMS unsupported, but `.index` maps 625 encrypted resources to `.keyMan` GUIDs and AMS chunks are LZMA-compressed; path-based key lookup + `lzma86head` decodes all 365 vehicle configs and all embedded resources (`gsc_exe_tool.resource_key_map()`). The earlier “626 of 627 decrypted files identical” note referred to raw decrypt comparison and is superseded.
+- **StockCarExtreme solved separately (2026-11-26):** SCE type-1 resources use `.keyMan` key at index `i + 11`; 204/204 validate and 207/218 resources extract (e.g. `bolognahistoric.scn` → 212,880-byte `CUBEASF`). The earlier negative came from an LZMA-props filter that excluded the valid `0x5D` properties byte.
 
 ### Cross-check: `jca_crypt.py` vs wtcced 0.3.5 (verified 2026-11-26)
 

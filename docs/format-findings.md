@@ -299,11 +299,15 @@ characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.
 
 ## 3. EXE / embedded-resource code
 
-- `gsc_exe_tool.py` reads the `AXS.GS.0` container in GSC-family EXEs: `.keyMan`
-  GUID keys, SHA-1 + Blowfish-CBC (big-endian, derived IV, unaligned-tail fix),
-  `lzma86head` and LZ4 in pure Python. Verified vs QuickBMS: Marcas 34/35 and
-  AMS 626/627 files byte-identical. SCE type-1 resources use the key at
-  `key_list()[i+11]` (204/204 valid headers, 207/218 resources extracted).
+- `gsc_exe_tool.py` reads the `AXS.GS.0` container in GSC-family EXEs: `.index`
+  path→GUID lookup + `.keyMan` GUID→key mapping, SHA-1 + Blowfish-CBC (big-endian,
+  derived IV, unaligned-tail fix), `lzma86head` and LZ4 in pure Python. Verified
+  vs QuickBMS: Marcas 34/35 files byte-identical. SCE type-1 resources use
+  `key_list()[i+11]` fallback (204/204 valid headers, 207/218 extracted).
+  **AMS solved 2026-12-15:** `.index` maps 625 encrypted resources to GUIDs in
+  `.keyMan`; using path-based keys and LZMA decompression decodes all 365 AMS
+  vehicle-config resources (the earlier 626/627 decrypted-comparison claim was
+  pre-decompression/unsupported-key-schedule evidence and is superseded).
 - `GameStockCar/GSC.exe` embeds five plain GMT images (file offsets
   `0x3a3980`…`0x3a5cb0`) with valid geometry — evidence that `a8` is a genuine
   GSC magic.

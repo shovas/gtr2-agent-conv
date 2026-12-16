@@ -98,12 +98,16 @@ corpus, and all remaining limitations explicitly justified with evidence.
   `batch_convert.py --limit 500 --jobs 4 --family gsc`; 91,974 old-layout GMTs
   (91,962 GSC-encrypted) inventoried, full-corpus coverage still open.
   Vehicle-side source completeness (2026-12-15): AMS 1,268/1,310 `.veh` and SCE
-  502/503 reference an `.hdv` absent from the installed corpus (92/27 unique
-  basenames); even AMS `ARC_Camaro` lacks `ARC_Camaro.hdv/.gen/.sfx` and has no
-  local `.tbc/.pm`. `.veh` packaging still converts every present config and
-  resolves 124 meshes/352 members/20 `.car` for `ARC_Camaro`, but strict validation
-  now correctly rejects it (missing HDVehicle/Graphics/Sounds and `.hdc`) instead of
-  reporting a zero-ref success. Copa corpus remains to be rechecked with the new path.
+  502/503 reference an `.hdv` absent from the loose installed corpus (92/27 unique
+  basenames), but embedded EXE overlays recover them. **AMS embedded configs solved
+  2026-12-15**: `.index` path→GUID + `.keyMan` GUID→key mapping plus LZMA decoding
+  gives 365/365 valid AMS vehicle configs; `vehicle_source_gaps_post_ams_overlay_20261215.json`
+  reports AMS 1,307/1,310 core-complete (364 embedded entries, 0 decode failures; 3
+  HDVehicle missing) alongside SCE 503/503, Copa 18/18, GSC 35/35, RF1 271/272.
+  `ARC_Camaro` now converts cleanly with the overlay: 20 `.car`/124 meshes/385
+  members/101 textures, strict-valid + audit-clean + source-compare preserved
+  (`ams_arc_camaro_overlay_batch_20261215.json`); full AMS corpus batch rerun remains
+  open (N1/N3/N9).
 - **RaceRoom**: `raceroom_to_gtr2.py` converts loose JCA GMTs via `volvo` key to GTR2 layout
   (write as-is) or `RaceGMT\0` variant (via `race_gmt.to_gtr2_gmt`); 14,603 GMTs across
   both games, 60/60 sampled clean; task #7 bounded samples (2026-12-11): 500/500 files
@@ -1688,21 +1692,22 @@ structural validation from accepting zero-ref/multi-archive/incomplete car trees
 - GSC `GameStockCar/GameData/Vehicles/PaceCar/VectraGT_SC`: 1 `.car`, 117 meshes,
   243 members, 4 archives, all converted physics/config formats, validation clean
   (0 errors/warnings); physics clean (302.4 hp, 1,540 kg, 0.34 m tire, 5 gears).
-- AMS `Automobilista/GameData/Vehicles/ARC_Camaro`: source is incomplete (no
-  `.hdv/.gen/.sfx/.tbc/.pm`); conversion emits 20 `.car`/124 meshes/352 members but
-  validation now correctly **fails** for missing HDVehicle/Graphics/Sounds/`.hdc`
-  instead of ok-with-warnings.
+- AMS `Automobilista/GameData/Vehicles/ARC_Camaro`: originally lacked loose
+  `.hdv/.gen/.sfx/.tbc/.pm` and failed validation; **update 2026-12-15:** AMS
+  embedded configs now decode via `.index` path→GUID + `.keyMan` key mapping + LZMA
+  (`gsc_exe_tool.resource_key_map()`), so the overlay supplies the missing configs
+  and bounded `vehicle_batch --family ams --only ARC_Camaro --source-compare` is
+  clean: 20 `.car`/124 meshes/385 members/101 textures, 0 unresolved/failed,
+  strict-valid + audit-clean (`ams_arc_camaro_overlay_batch_20261215.json`).
 
 **Open/limits**:
-- Full AMS/SCE/Copa vehicle batches not rerun with packaging; source corpus lacks
-  loose `.hdv` for AMS 1,268/1,310 and SCE 502/503 `.veh` references. Read-only
-  `gsc_exe_tool.py list` probe (2026-12-15) found embedded vehicle configs in shipped
-  EXEs: SCE GSC.exe 218 resources / 131 vehicle configs (28 `.hdv`, covers 26/27
-  missing `.hdv`, 31/32 `.gen`, 22/22 `.sfx`) and Copa Marcas.exe 45 / 17 vehicle
-  configs (5 `.hdv`, covers 5/5 missing `.hdv`, 5/5 `.gen`, 2/2 `.sfx`) decode to
-  valid text and are now used through `source_vfs.py`; AMS.exe has 637 resources /
-  89 embedded `.hdv` names but those vehicle configs are encrypted in an
-  unsupported AMS scheme (decoded bytes fail text sanity; see §13 N1).
+- Full AMS/SCE/Copa vehicle batches not all rerun with packaging; loose source
+  corpus still lacks `.hdv` for AMS 1,268/1,310 and SCE 502/503 `.veh` references,
+  now covered by valid embedded EXE overlays (SCE 503/503 core-complete via 126
+  entries; Copa 18/18 via 17; GSC 35/35; **AMS 1,307/1,310 via 364 entries, 0 decode
+  failures**; 3 AMS HDVehicle names remain missing). See
+  `vehicle_source_gaps_post_ams_overlay_20261215.json`; full AMS corpus batch rerun
+  remains open.
 - Upgrade GEN tokens use first-defined visual defaults (rTrainer `rtAdvanced` vs
   `rtSchool` visual variants both share one `.cas`); per-vehicle `.cas` variants are a
   future fidelity task.
@@ -1745,7 +1750,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 
 | ID | Priority | Task | Depends on | Budget | Done-when |
 |---|---|---|---|---|---|
-| N1 | P0 | Integrate EXE-embedded vehicle configs for AMS/SCE/Copa | — | 1 session + bounded samples | Embedded overlay resolves missing loose configs; representative clean packages; leftovers classified |
+| N1 | P0 | Integrate EXE-embedded vehicle configs for AMS/SCE/Copa | — | 1 session + bounded samples | **CORE DONE 2026-12-15**: SCE/Copa/AMS overlays decode; AMS 1,307/1,310 core-complete via `.index` GUID key map + LZMA; ARC_Camaro clean. Remaining: full AMS batch/report + 3 missing hdv names |
 | N2 | P0 | Explicit source/VFS resolver for mods, archives, overlays and shared MAS | — | 1 session | Arbitrary mod layout and embedded resources resolve deterministically; tests |
 | N3 | P1 | Corpus-wide `.veh` packaging + resumable vehicle batch driver | N1, N2 | 1 session code + bounded/background runs | Per-family numeric manifest: cars, strict validation, unresolved taxonomy, outputs |
 | N4 | P1 | Vehicle package semantic/dependency auditor (`vehicle_package_report.py`) | N3 | 1 session | Physics/config parse + car→CAS→MAS→mesh/texture/material closure; tests; audit reports |
@@ -1778,7 +1783,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | Bink note corrected; proven low-risk NASCAR `.hdr/.dat`/UI/gauge/texture paths wired or explicitly classified; `.anm` packaging gap documented with counts |
 | N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | Parser/mapping implemented for defensible fields; CDB VRLs convert and pair; track config extraction documented/converted or explicit negative; tests/report |
 | N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | Normal module count (68/69) reconciled, quick/normal/full counts refreshed, 3 quick skips explained, measurement docs consistent |
-| N34 | P0 | Bounded new-evidence AMS embedded-config cipher probe + `docs/tools-reference.md` AMS claim reconciliation | N1 | ≤1 bounded session | Exact ciphertext/key-schedule/known-plaintext observations recorded; either a valid decode path with tests or documented negative + truthful AMS claim (no garbage overlays) |
+| N34 | P0 | Bounded new-evidence AMS embedded-config cipher probe + `docs/tools-reference.md` AMS claim reconciliation | N1 | ≤1 bounded session | **DONE 2026-12-15**: `.index` path→GUID + `.keyMan` GUID→key + LZMA decodes all 365 AMS configs; tests/docs updated; source-gap 1,307/1,310; ARC_Camaro clean |
 
 ### 13.2 Detailed task cards
 
@@ -1788,10 +1793,21 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 > cards N24–N34 are in §13.4.2; execute in §13.4.3 order and re-read the relevant
 > card + §13.4.1/§13.4.2 entry before starting.
 
-#### N1 — Integrate EXE-embedded vehicle resources for AMS/SCE/Copa (P0) — PARTIAL: SCE/Copa done; AMS EXE encryption blocked
+#### N1 — Integrate EXE-embedded vehicle resources for AMS/SCE/Copa (P0) — DONE CORE 2026-12-15: SCE/Copa/AMS decode; full AMS batch + 3 missing names remain
 
-**Why/evidence**: The new `.veh` packaging correctly rejects incomplete loose car
-trees. Read-only probe of `gsc_exe_tool.py list` + decode/text-validation confirms:
+> **2026-12-15 update (supersedes “AMS blocked” below):** AMS embedded configs are
+> solved. `.index` maps 625 resources via GUIDs to `.keyMan` keys; path-based key
+> lookup + LZMA decompression decodes all 365 vehicle-config resources to valid
+> text (`gsc_exe_tool.resource_key_map()`; remove AMS no-decompression special
+> case). `source_vfs` now overlays AMS: 1,307/1,310 core-complete (364 embedded
+> entries, 0 decode failures; 3 HDVehicle missing). Real `ARC_Camaro` batch is
+> clean (20 cars/124 meshes/385 members/101 textures, 0 unresolved). Evidence:
+> `vehicle_source_gaps_post_ams_overlay_20261215.json`,
+> `ams_arc_camaro_overlay_batch_20261215.json`, `tests/test_gsc_exe.py`; see §13.4.1.
+
+**Historical baseline (pre-fix 2026-12-15; AMS superseded by the update above):**
+The new `.veh` packaging correctly rejects incomplete loose car trees. Read-only
+probe of `gsc_exe_tool.py list` + decode/text-validation confirmed:
 - `Automobilista/AMS.exe`: 637 resources / 89 embedded `.hdv` names (covers 89/92
   loose missing names, 84/84 `.gen`, 68/68 `.sfx`), **but every vehicle config is
   encrypted with an AMS scheme not supported by `gsc_exe_tool`** (current output is
@@ -1920,9 +1936,14 @@ meshes/305 members, 1.9 s, `bmw_full_batch_20261215.json`); SCE samples
 overlays (0 unresolved; `sce_fextreme_batch_20261215.json`,
 `sce_camaross_sc_batch_20261215.json`);
 RF1 `rTrainer` — all strict-valid + audit-clean + source-compare preserved. Source
-gap taxonomy (`vehicle_source_gaps_20261215.json`) now covers SCE 503/503 core
-complete through embedded overlays, AMS 42/1,310 complete with 1,268 missing core
-refs and 365 decode-failed AMS.exe resources, GSC 35/35, Copa 18/18, RF1 271/272.
+gap taxonomy (`vehicle_source_gaps_20261215.json`, pre-AMS-fix baseline) covered
+SCE 503/503 core-complete through embedded overlays, AMS 42/1,310 loose-complete
+with 1,268 missing core refs and 365 decode-failed AMS.exe resources, GSC 35/35,
+Copa 18/18, RF1 271/272. **Update 2026-12-15: AMS embedded configs solved**;
+`vehicle_source_gaps_post_ams_overlay_20261215.json` reports AMS 1,307/1,310
+core-complete (364 embedded entries, 0 decode failures; 3 HDVehicle missing) and
+`ams_arc_camaro_overlay_batch_20261215.json` is strict-valid + audit-clean
+(20 cars/124 meshes/385 members/101 textures).
 **SCE full batch COMPLETE 2026-12-15** (`sce_full_batch_20261215.json`, --jobs 4,
 250.1 s): 21/21 model roots converted, 503 `.veh`→`.car`, 3,617 meshes, 8,584
 archive members, 2,473 textures, 0 converter unresolved refs and source-compare
@@ -1944,12 +1965,13 @@ strict-valid + audit-clean (`CamaroSS_SC` 11 cars/136 meshes/346 members;
 (34 unresolved CAS glass refs from 11 failed `encrypted_no_submeshes` members) and
 `Mini_SC` (3 glass refs from 3 failed members); all 15 failed members across 5
 archives classify as `encrypted_no_submeshes` (`ams_subset_failure_triage_20261215.json`).
-Full AMS remains blocked by 1,268/1,310 missing loose core configs + 365 unsupported
-AMS.exe embedded resources. Fixed `.ini` engine misclassification (`SFX=...RPMTorque`
-in `*_Upgrades.ini` no longer creates spurious `.eng`) and `.bmw`/shared-archive
-handling. Remaining: full SCE/AMS reruns (incomplete source), RaceRoom
-performance profiling (pure-Python JCA slow), and descriptor-less F1C/NT2004
-archive paths.
+**AMS embedded config blocker solved later 2026-12-15** (`.index` GUID key map +
+LZMA; 1,307/1,310 core-complete; `ARC_Camaro` clean 20/124/385/101), so the full
+AMS corpus rerun is now unblocked. Fixed `.ini` engine misclassification
+(`SFX=...RPMTorque` in `*_Upgrades.ini` no longer creates spurious `.eng`) and
+`.bmw`/shared-archive handling. Remaining: full SCE/AMS reruns (source complete via
+overlays), RaceRoom performance profiling (pure-Python JCA slow), and descriptor-less
+F1C/NT2004 archive paths.
 
 **Steps**:
 1. Add/refresh a resumable `vehicle_batch`/manifest driver (or extend existing
@@ -2702,36 +2724,40 @@ together with the detailed remaining-work notes in §13.4.1 and new cards in §1
   mismatches (README byte total still stale — §6.1 #23).
 - Scratch: `/tmp` 20G used / 44G free; `/tmp/opencode` 3.6 GB; 67 `tmp*` directories
   total 3.9 GB; `/tmp/audio_ui_compare_20261215` 37 MB; no `*.deleteme` directories.
-- Read-only probes: AMS.exe 637 resources / 625 keys, 627 kind-1 (625 encrypted), all
-  365 vehicle-config resources decode to non-text/high-entropy; SCE 131/131 and Copa
-  17/17 configs decode text-valid; SCGT `VEHICLE.MAS` 57 members parse (56 `.VEH` +
-  `DEFAULT.VHS`), 6 CDB VRLs per car, sample `.VEH` carries explicit `rpm_torque`/
-  gear/tyre/body/aero fields; Race07 current report has 150 unresolved instances while
-  archived context JSON says 119/169 with empty material arrays.
+- Probes (updated 2026-12-15 later): **AMS embedded configs solved** — `.index`
+  path→GUID (625) + `.keyMan` GUID→key (625) + `lzma86head` decodes all 365
+  vehicle-config resources (the earlier no-decompression/sequential-key assumption
+  was wrong); SCE 131/131 and Copa 17/17 configs decode text-valid; SCGT
+  `VEHICLE.MAS` 57 members parse (56 `.VEH` + `DEFAULT.VHS`), 6 CDB VRLs per car,
+  sample `.VEH` carries explicit `rpm_torque`/gear/tyre/body/aero fields; Race07
+  current report has 150 unresolved instances while archived context JSON says
+  119/169 with empty material arrays.
 
 #### 13.4.1 Existing N1–N23 — verified remaining work, acceptance and evidence
 
 Status here complements (does not replace) the original cards in §13.2. Every item
 below is an executable next step; update the matching card/queue when it lands.
 
-**N1 — EXE-embedded vehicle resources (P0; SCE/Copa done, AMS blocked)**
+**N1 — EXE-embedded vehicle resources (P0; core solved 2026-12-15, full AMS batch pending)**
+- Done 2026-12-15: `.index` path→GUID + `.keyMan` key mapping + LZMA decoding solves
+  all 365 AMS config resources; `source_vfs` overlay gives AMS 1,307/1,310
+  core-complete (364 embedded entries, 0 decode failures; 3 HDVehicle missing);
+  SCE 503/503 and Copa 18/18 remain complete; `ARC_Camaro` bounded batch clean
+  (20/124/385/101) with source compare. Reports:
+  `vehicle_source_gaps_post_ams_overlay_20261215.json`,
+  `ams_arc_camaro_overlay_batch_20261215.json`; tests in `tests/test_gsc_exe.py`.
 - Remaining:
-  1. Record/clean SCE+Copa evidence in docs: SCE 21/21 roots, 503 cars, 20 clean,
-     `F_Vee` source-side zero-face `FVee.mas/F_VEE_CPIT_BODY_A.GMT`; Copa 2/2 roots,
-     18 cars, 17 embedded configs; AMS complete subset 4/45 roots / 42 cars (2 clean:
-     `CamaroSS_SC`, `F_Truck_SC`; 2 source-side invalid `CART_Extreme/1998` 29 cars,
-     `Mini_SC` 1 car; 15 failed members/5 archives all `encrypted_no_submeshes`).
-  2. Resolve the AMS documentation contradiction (`docs/tools-reference.md` claims
-     “AMS.exe: 626 of 627 decrypted files identical” vs current unsupported configs)
-     and execute **N34** bounded cipher probe; on success wire overlay and rerun AMS
-     source-gap + complete-subset/full batches; on failure add negative-index entry and
-     keep the text gate (never overlay ciphertext).
-  3. Classify uncovered names (`f_ultimate_n.hdv`, `ultima_gamepad.hdv`,
-     `ultima_testphysics.hdv`, `kart_upgrades.ini`) and remaining 1,268 missing loose
-     AMS core configs; archive compact report and update matrix/CAPABILITIES.
-- Done-when: all available SCE/Copa/AMS-complete configs resolve from loose or valid
-  embedded text; failures explicit; reports archived; tests cover overlay preference,
-  collision/provenance and text-sanity rejection. Budget: 1 bounded session (probe).
+  1. Classify the 3 remaining AMS HDVehicle names (and 52 HeadPhysics/131
+     upgrades gaps) and record exact missing source names/no-recovery decision.
+  2. Run full post-fix AMS vehicle batch (1310 cars; bounded/background `--jobs <=4`;
+     current full run would be lengthy) and archive compact report; compare against
+     pre-fix subset and update matrix/dashboard/source-gap docs.
+  3. Re-run any SCE/Copa evidence docs still showing pre-overlay counts; verify
+     `source_vfs` overlay provenance/preference tests remain green.
+- Done-when: available AMS/SCE/Copa configs resolve from loose/valid embedded text;
+  full AMS batch/report archived or bounded with exact residual taxonomy; tests cover
+  overlay preference/collision/text-sanity rejection. Budget: code done; batch
+  background/bounded.
 
 **N2 — Source/VFS resolver (P0; partial)**
 - Remaining:
@@ -3122,26 +3148,26 @@ below is an executable next step; update the matching card/queue when it lands.
   normal result recorded. **Budget:** one normal run (~10 min) + bounded doc/test edits.
   **Evidence:** test logs + doc update.
 
-**N34 — AMS embedded cipher bounded probe + tools-reference reconciliation (P0)**
-- **Why:** AMS embedded configs are the single largest remaining P0 source gap: 637
-  resources / 625 keys; all 365 vehicle-config resources reject the text gate; docs
-  conflict on AMS extraction success.
-- **Steps:**
-  1. Reconcile `docs/tools-reference.md` “AMS.exe 626/627 identical” claim with current
-     findings: determine which resource kinds/files that measurement covered and whether
-     it was container extraction vs vehicle configs/another AMS build; record evidence.
-  2. Bounded probe (≤1 session, new evidence only): compare ciphertext structure/key
-     schedule/IV/known plaintext across `.hdv/.gen/.sfx/.pm/.tbc` vs successfully
-     decoded SCE/Copa resources; inspect resource header flags/compression/length patterns
-     and `.keyMan` order; try only evidence-backed hypotheses (no brute-force noise), save
-     ciphertext/plaintext pairs/hashes safely; either produce a validated decoder path
-     with tests/source_vfs wiring and rerun AMS gap batch, or record a negative-index
-     entry and exact blocker.
-  3. Never add ciphertext/garbage overlays; preserve text-sanity gate and read-only corpora.
-- **Done-when:** claim reconciled; either AMS configs decode text-valid with tests +
-  improved source-gap coverage, or negative result recorded and docs/blockers updated.
-  **Budget:** ≤1 bounded session. **Evidence:** archived probe JSON/MD + tests/negative
-  index.
+**N34 — AMS embedded cipher bounded probe + tools-reference reconciliation (P0) — DONE 2026-12-15**
+
+- **Solved:** `.index` carries a length-prefixed path→GUID table (625 AMS entries)
+  and `.keyMan` maps GUID (`name1`)→actual Blowfish key (`name2`). Sequential key
+  consumption was wrong for AMS; resolving keys through the index and removing the
+  old AMS “no decompression” special case (chunks are standard `lzma86head`)
+  decodes **365/365** AMS vehicle-config resources to valid text. Implemented in
+  `gsc_exe_tool.resource_key_map()` + `decode_resources()`; also verified to agree
+  with SCE (205 mapped resources) and Copa (32). Tests: `tests/test_gsc_exe.py`
+  (10 tests including all 365 configs + SCE/Copa map consistency).
+- **Verified impact:** `vehicle_source_gap_report` AMS core-complete **42→1,307/1,310**
+  (364 embedded entries, 0 decode failures; report
+  `vehicle_source_gaps_post_ams_overlay_20261215.json`); `vehicle_batch --family ams
+  --only ARC_Camaro --source-compare` now clean (20 `.car`/124 meshes/385 members/101
+  textures, 0 unresolved); `vehicle_source_gaps_20261215.json` retained as pre-fix
+  baseline. `docs/tools-reference.md` / `docs/format-findings.md` AMS claims updated:
+  QuickBMS 0.3.2a’s “AMS unsupported” was due to unsupported key schedule/compression,
+  not absent decodability.
+- **Remaining:** full AMS corpus batch report (N1) and classify 3 missing HDVehicle
+  names. **Evidence:** tests + archived reports above.
 
 #### 13.4.3 Execution sprints and exact validation
 

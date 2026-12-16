@@ -156,12 +156,15 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   spinner gens skipped. GSC `GameStockCar/GameData/Vehicles/PaceCar/VectraGT_SC`
   — 117 meshes/243 members/4 archives, all physics/audio/graphics config formats
   emitted, clean validation, physics 302.4 hp/1,540 kg/0.34 m tire/5 gears.
-  AMS `Automobilista/GameData/Vehicles/ARC_Camaro` source lacks `.hdv/.gen/.sfx/
-  .tbc/.pm`: 20 `.car`/124 meshes/352 members are emitted but validation properly
-  fails for missing HDVehicle/Graphics/Sounds/`.hdc`.
+  AMS `Automobilista/GameData/Vehicles/ARC_Camaro` previously lacked loose
+  `.hdv/.gen/.sfx/.tbc/.pm` and failed validation; **2026-12-15 AMS embedded
+  EXE decoding fixed it** (`.index` GUID map + `.keyMan` + LZMA), and the
+  bounded `ARC_Camaro` batch is now clean: 20 `.car`/124 meshes/385 members/
+  101 textures, 0 unresolved, audit-clean.
 - **Source corpus completeness**: AMS 1,268/1,310 and SCE 502/503 `.veh` reference
-  an `.hdv` absent from installed corpus (92/27 unique basenames); GSC/RF1
-  `.hdv` refs resolve (0 missing).
+  an `.hdv` absent from the installed loose corpus (92/27 unique basenames);
+  GSC/RF1 `.hdv` refs resolve (0 missing). Embedded EXE overlays recover AMS
+  to 1,307/1,310 core-complete (3 HDVehicle missing) and SCE to 503/503.
 - **Upgrade visual variants (2026-12-15)**: `convert_car` parses upgrade
   `UpgradeClass`/`AIList`/`UpgradeType`/`UpgradeLevel` blocks and emits
   per-vehicle `.cas` files for differing `AIUpgradeClass` token selections
@@ -182,11 +185,18 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   provenance/collision reporting and a text sanity gate. `convert_car()` accepts
   `content_root`, `source_overlays`, `embedded_exe`, `auto_embedded`,
   `prefer_embedded`/`prefer_overlay`; both vehicle CLIs expose corresponding
-  flags. SCE embedded configs (131) and Copa (17) decode and overlay cleanly;
-  AMS embedded configs are encrypted/unsupported (text sanity rejects; QuickBMS
-  0.3.2a unsupported) and remain a documented blocker. `gsc_exe_tool.
-  decode_resources(container, predicate)` preserves key-index order for filtered
-  decoding.
+  flags. SCE embedded configs (131), Copa (17) and AMS (364 embedded entries
+  covering 1,307/1,310 vehicles) decode and overlay cleanly. **AMS solution
+  (2026-12-15):** `.index` contains a length-prefixed path↔GUID table (625
+  entries) and `.keyMan` maps GUID→key; `resource_key_map()` resolves path keys
+  and encrypted chunks are standard `lzma86head` (the old AMS no-decompression
+  special case was wrong). All 365 AMS vehicle-config resources decode text;
+  source_gap report `vehicle_source_gaps_post_ams_overlay_20261215.json`
+  shows AMS 1,307/1,310 complete, 0 decode failures; `vehicle_batch --family ams
+  --only ARC_Camaro` clean (20 cars/124/385/101) in
+  `ams_arc_camaro_overlay_batch_20261215.json`. `gsc_exe_tool.
+  decode_resources(container, predicate)` uses the index map with sequential
+  fallback.
 - **Per-vehicle visual `.cas`**: `convert_car` parses `UpgradeClass`/`AIList`/
   `UpgradeType`/`UpgradeLevel` blocks and per-`.veh` `GenString` numeric tokens
   (`<123>`/`<456>` etc; e.g. `CRUWHT` -> `CRU`/`WHT`), emits deduplicated
@@ -239,14 +249,15 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   NASCAR `.hdr/.dat` sound-bank packaging partial, UI mostly inventory-only.
 - **Vehicle source-gap taxonomy (2026-12-15)**: `vehicle_source_gap_report.py`
   scans model roots via `SourceVFS` (loose + EXE overlays) and resolves per-.veh
-  core refs without conversion. Archived `vehicle_source_gaps_20261215.json`:
-  SCE 503/503 core-complete via 126 embedded overlay entries (502 embedded
-  hdv/gfx/snd, 1 loose, 0 decode failures), Copa 18/18 (17 embedded), GSC 35/35,
-  RF1 271/272; AMS 42/1,310 complete loose, 1,268 missing core refs and 365
-  AMS.exe resources decode-failed/unsupported. Fixed explicit-extension ref
-  resolution (`Missing.hdv` no longer matches `Missing.veh`). SCE representative
-  `F_Extreme` batch clean via embedded overlay: 24 cars/103 meshes/464 members/
-  193 textures/0 unresolved (report `sce_fextreme_batch_20261215.json`).
+  core refs without conversion. Current archived report
+  `vehicle_source_gaps_post_ams_overlay_20261215.json`: SCE 503/503 core-complete
+  via 126 embedded entries, Copa 18/18 (17 embedded), GSC 35/35, RF1 271/272,
+  **AMS 1,307/1,310 via 364 embedded entries (0 decode failures)**; older
+  `vehicle_source_gaps_20261215.json` records the pre-fix AMS 42/1,310 baseline.
+  Fixed explicit-extension ref resolution (`Missing.hdv` no longer matches
+  `Missing.veh`). SCE representative `F_Extreme` batch clean via embedded overlay:
+  24 cars/103 meshes/464 members/193 textures/0 unresolved
+  (`sce_fextreme_batch_20261215.json`).
 - **Inventory/compatibility tools**: `audio_ui_inventory.py` scans loose
   `.aud/.sfx`, media/UI/UIData/Sounds counts and JCA-aware path-map validation
   (archive report `audio_ui_inventory_20261215.json`); `physics_compat_report.py`
@@ -295,8 +306,11 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   (CART_Extreme 34 unresolved glass refs from 11 failed members; Mini_SC 3 glass
   refs from 3 failed members). All 15 failed source members across 5 archives
   classify `encrypted_no_submeshes` in `ams_subset_failure_triage_20261215.json`.
-  Full AMS remains blocked by 1,268 missing loose core configs + 365 unsupported
-  AMS.exe embedded resources.
+  **AMS EXE config blocker solved later on 2026-12-15:** `.index` path→GUID +
+  `.keyMan` GUID→key + LZMA decoding recovers all 365 config resources (0 decode
+  failures), raising source-gap completeness to 1,307/1,310 and making
+  `ARC_Camaro` strict-valid/audit-clean (20 cars/124 meshes/385 members/101
+  textures, 0 unresolved). Full AMS corpus batch rerun remains the next step.
 - **Combined GameData install-tree audit (2026-12-15)**:
   `install_tree.audit_install_tree()` / `--audit-existing` inventories Team car
   metadata/class tags, audits track packages with `Locations/shared`, validates

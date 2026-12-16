@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-15 21:50:00 -0500
+- Solved AMS embedded EXE configs: `.index` path→GUID + `.keyMan` GUID→key mapping
+  plus `lzma86head` decoding resolves all 365 AMS vehicle-config resources; removed
+  old AMS no-decompression special case. `resource_key_map()` added; tests updated
+  (`test_gsc_exe.py`, 10 tests). Source-gap AMS 42→1,307/1,310 core-complete (364
+  embedded entries, 0 decode failures; report
+  `vehicle_source_gaps_post_ams_overlay_20261215.json`); `ARC_Camaro` batch clean
+  (20 cars/124 meshes/385 members/101 textures). Updated capabilities/features/
+  format-findings/tools-reference/vehicles topic/current-mission N1/N34.
 ## 2026-12-15 21:30:00 -0500
 - Expanded `docs/current-mission.md` into the investigation-adjusted detailed plan:
   §6.1 drift/hygiene findings, §7 new ideas, §10 queue updates, §13.1 N1–N34 queue,
