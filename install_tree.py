@@ -262,6 +262,152 @@ def write_global_class_gdb(target: str | Path, name: str = "Converted",
     return result
 
 
+def write_championship_gdb(target: str | Path, name: str = "Converted Series",
+                           *, classes: list[str] | tuple[str, ...] | None = None,
+                           tracks: list[str] | tuple[str, ...] | None = None,
+                           destination: str = "championships",
+                           overwrite: bool = False) -> dict:
+    """Generate a stock-schema championship/series GDB from installed metadata.
+
+    ``classes`` default to installed car class tags (excluding ``FULL``);
+    ``tracks`` default to installed TRK stems. ``destination='root'`` writes
+    ``<GameData>/<name>.gdb`` (event/series root GDB), otherwise
+    ``<GameData>/Championships/Custom/<name>.gdb``. Session/weather values are
+    structural stock-style defaults (reported), not source-specific claims.
+    """
+    root = Path(target)
+    if root.name.lower() != "gamedata" and (root / "GameData").is_dir():
+        root = root / "GameData"
+    result = {"root": str(root), "name": name, "path": None,
+              "status": "error", "classes": [], "tracks": [],
+              "structural_only": True}
+    if not root.is_dir():
+        result["error"] = "target GameData directory missing"
+        return result
+    if classes is None:
+        meta = audit_car_metadata(root / "Teams") if (root / "Teams").is_dir() else {}
+        classes = sorted(c for c in (meta.get("classes") or {})
+                         if c and c != "FULL")
+    else:
+        classes = sorted({str(c).strip() for c in classes if str(c).strip()})
+    if tracks is None:
+        tracks = sorted({
+            p.stem for p in (root / "Locations").rglob("*")
+            if p.is_file() and p.suffix.lower() == ".trk"
+        }) if (root / "Locations").is_dir() else []
+    else:
+        tracks = sorted({str(t).strip() for t in tracks if str(t).strip()})
+    if not classes:
+        result["error"] = "no installed car classes for championship filter"
+        return result
+    if destination == "root":
+        gdb_path = root / f"{name}.gdb"
+    else:
+        gdb_path = root / "Championships" / "Custom" / f"{name}.gdb"
+    if gdb_path.exists() and not overwrite:
+        result.update({"status": "exists", "path": str(gdb_path),
+                       "classes": classes, "tracks": tracks})
+        return result
+    lines = [
+        f"// Generated championship/series metadata for {name}",
+        f"Game Name = {name}",
+        "Game Filter = AND: FULL",
+        "IgnoreTrackFilter",
+        "",
+        "UnlockGold = 0",
+        "UnlockPass = 0",
+        "",
+        "Opponents = 7",
+        "AIStrength = 85",
+        "AIRealism = 0.70",
+        "MinPlacement = 4",
+        "Full Course Yellows = 0",
+        "Flag Rules = 3",
+        "Time Scaled Weather = 0",
+        "Time Scale Factor = 1.0",
+        "Safetycar Threshold = 2.0",
+        "Fuel Multiplier = 1",
+        "Tire Multiplier = 1",
+        "",
+        "SpecialClasses",
+        "{",
+    ]
+    for cls in classes:
+        lines.append(f"  {cls}")
+    lines.extend([
+        "}",
+        "",
+        "Drafting",
+        "{",
+        "  BaseDropoff=0.195",
+        "  LeadingExponent=2.0",
+        "  FollowingExponent=2.0",
+        "}",
+        "",
+        "CategoryLists = 0",
+        "",
+        "Category",
+        "{",
+    ])
+    for cls in classes:
+        lines.append(f"  {cls} = {cls}")
+    lines.extend([
+        "}",
+        "",
+        "DefaultScoring",
+        "{",
+        "  RacePitKPH = 60",
+        "  NormalPitKPH = 60",
+        "  Practice1Day = Friday",
+        "  Practice1Start = 9:00",
+        "  Practice1Duration = 60",
+        "  Qualify1Day = Saturday",
+        "  Qualify1Start = 9:00",
+        "  Qualify1Duration = 30",
+        "  WarmupDay = Sunday",
+        "  WarmupStart = 9:00",
+        "  WarmupDuration = 15",
+        "  RaceDay = Sunday",
+        "  RaceStart = 9:00",
+        "  RaceLaps = 3",
+        "  RaceTime = 12",
+        "  RaceTimeScaled = 12",
+        "}",
+        "",
+        "SeasonScoringInfo",
+        "{",
+        "  FirstPlace = 10",
+        "  SecondPlace = 8",
+        "  ThirdPlace = 6",
+        "  FourthPlace = 5",
+        "  FifthPlace = 4",
+        "  SixthPlace = 3",
+        "  SeventhPlace = 2",
+        "  EighthPlace = 1",
+        "}",
+    ])
+    if tracks:
+        lines.extend(["", "SceneOrder", "{"])
+        for track in tracks:
+            lines.extend([
+                f" {track}",
+                " {",
+                "  RaceStart = 9:00",
+                "  RaceLaps = 3",
+                "  RaceTime = 12",
+                "  Weather = 0",
+                "  StartMode = StandingStart",
+                " }",
+            ])
+        lines.append("}")
+    lines.append("")
+    gdb_path.parent.mkdir(parents=True, exist_ok=True)
+    gdb_path.write_text("\r\n".join(lines), encoding="latin-1")
+    result.update({"status": "written", "path": str(gdb_path),
+                   "classes": classes, "tracks": tracks})
+    return result
+
+
 def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
     """Audit a combined GTR2 ``GameData`` install tree.
 
@@ -470,6 +616,7 @@ def assemble_install(
     sample_gmt: int = 5,
     manifest_path: str | Path | None = None,
     global_class_gdb: str | None = None,
+    championship_gdb: str | None = None,
 ) -> dict:
     """Validate and assemble car/track/talent metadata into GameData."""
     target = Path(target)
@@ -636,6 +783,9 @@ def assemble_install(
     if global_class_gdb:
         result["global_class_gdb"] = write_global_class_gdb(
             target, global_class_gdb, add_full_tag=True, overwrite=True)
+    if championship_gdb:
+        result["championship_gdb"] = write_championship_gdb(
+            target, championship_gdb, overwrite=True)
     if manifest_path is not None:
         mp = Path(manifest_path)
         mp.parent.mkdir(parents=True, exist_ok=True)
@@ -662,6 +812,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--global-class-gdb", default=None,
                     help="generate a root class-filter GDB with this name "
                          "(e.g. Converted) and add the stock FULL class tag")
+    ap.add_argument("--championship-gdb", default=None,
+                    help="generate a Championships/Custom/<name>.gdb from "
+                         "installed classes and track stems")
     ap.add_argument("--audit-existing", action="store_true",
                     help="audit an existing GameData tree instead of installing")
     args = ap.parse_args(argv)
@@ -677,7 +830,8 @@ def main(argv: list[str] | None = None) -> int:
         dry_run=args.dry_run, replace=args.replace,
         source_compare=args.source_compare, sample_gmt=args.sample_gmt,
         manifest_path=args.manifest,
-        global_class_gdb=args.global_class_gdb)
+        global_class_gdb=args.global_class_gdb,
+        championship_gdb=args.championship_gdb)
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if result["status"] in ("installed", "planned") else 1
 

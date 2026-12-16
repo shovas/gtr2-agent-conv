@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-16 02:10:00 -0500
+- Added `install_tree.write_championship_gdb()` / `--championship-gdb` for
+  stock-schema championship/root event GDBs from installed classes/TRK stems
+  with SceneOrder, idempotence and audit matching; quick test added (N8).
 ## 2026-12-16 01:55:00 -0500
 - Fresh normal tier green after SCGT/N2: 560 tests / 74 modules / 0 failures /
   10 skipped / 584.0 s; quick 351 / 51 / 0 / 8 (91.6 s host load).

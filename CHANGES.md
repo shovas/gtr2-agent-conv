@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 02:10:00 -0500 - Add championship/series GDB generation to install assembler
+
+- Added `install_tree.write_championship_gdb()` and `--championship-gdb NAME`:
+  generates stock-schema `Championships/Custom/<name>.gdb` (or root event GDB
+  with `destination="root"`) from installed car classes and track TRK stems,
+  with `SpecialClasses`/`Category`, drafting/scoring defaults and `SceneOrder`;
+  idempotent, structural-only session defaults, and audit class matching tested.
+- Quick test added to `tests/test_install_tree_audit.py`.
+- N8 progress noted; shared UI/sound metadata and runtime load remain open.
+
 ## 2026-12-16 01:55:00 -0500 - Fresh normal-tier verification after SCGT/N2 changes
 
 - Normal tier passed clean: **560 tests / 74 modules / 0 failures / 10 skipped /

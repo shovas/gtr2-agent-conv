@@ -132,6 +132,39 @@ class InstallTreeAuditTest(unittest.TestCase):
             self.assertIn("Custom", audit["classes_matched_global"])
             self.assertIn("GT3", audit["classes_matched_global"])
 
+    def test_championship_gdb_generation_and_audit_matching(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = self._target(Path(td))
+            res = install_tree.write_championship_gdb(
+                root, "Test Series", overwrite=True)
+            self.assertEqual(res["status"], "written", res)
+            self.assertEqual(res["classes"], ["TestClass"])
+            self.assertEqual(res["tracks"], ["Track"])
+            path = root / "Championships" / "Custom" / "Test Series.gdb"
+            self.assertEqual(Path(res["path"]), path)
+            text = path.read_text(encoding="latin-1")
+            self.assertIn("Game Name = Test Series", text)
+            self.assertIn("Game Filter = AND: FULL", text)
+            self.assertIn("TestClass", text)
+            self.assertIn("SceneOrder", text)
+            self.assertIn("Track", text)
+            # Root event placement works with explicit classes/tracks.
+            root_res = install_tree.write_championship_gdb(
+                root, "TinyEvent", classes=["GT3"], tracks=["Track"],
+                destination="root", overwrite=True)
+            self.assertTrue((root / "TinyEvent.gdb").is_file())
+            self.assertIn("GT3", (root / "TinyEvent.gdb").read_text(
+                encoding="latin-1"))
+            audit = install_tree.audit_install_tree(root, sample_gmt=0)
+            self.assertIn("TestClass",
+                          audit["classes_matched_championship_gdb"])
+            self.assertGreaterEqual(audit["session_metadata"]
+                                    ["championship_gdb_files"], 1)
+            # Idempotent when overwrite is false.
+            res2 = install_tree.write_championship_gdb(root, "Test Series")
+            self.assertEqual(res2["status"], "exists")
+
     def test_class_matching_by_track_championship_and_session_inventory(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
