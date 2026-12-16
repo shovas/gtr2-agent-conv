@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-16 09:30:00 -0500
+- N32: added `scgt_track_to_gtr2.py` + quick tests converting SCGT archive-only
+  track geometry/TRK/GDB; probe 160 SCN/68,773 instances -> 4 non-rendered
+  nonzero transforms, 0 missing/only-shared ObjFile refs (53 archives);
+  representative ATLN1 465 VRL→GMT/129 BMP, 257 TRK instances, audit 0
+  problems, report `scgt_track_conversion_20261216.json`; old-schema AIW
+  synthesis remains blocked/classified.
 ## 2026-12-16 09:00:00 -0500
 - N13/N16: added `track_metadata_decision_report.py` + quick tests; 25 track
   title roots scanned, 147 valid source HATs -> 24 stock template-transfer

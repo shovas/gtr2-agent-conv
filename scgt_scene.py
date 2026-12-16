@@ -142,8 +142,9 @@ def parse_scn(data: bytes | str, name: str = "") -> dict:
                 "objfile": (objfile or "").replace("\\", "/").lower(),
                 "attrs": {k: attrs[k] for k in (
                     "insstart", "insorient", "instart", "inorient",
-                    "start", "orient", "inschange", "insrender",
-                    "hattarget", "colltarget", "response")
+                    "start", "orient", "objstart", "objorient",
+                    "inschange", "insrender", "hattarget", "colltarget",
+                    "response")
                     if k in attrs},
                 "child_count": len(block.get("children", [])),
             })

@@ -177,6 +177,99 @@ class ScgtVehicleTest(unittest.TestCase):
                               if not v], [])
         self.assertEqual(rep["gdb_synthesis"]["synthesizable_scn_files"], 160)
 
+    def test_scgt_scn_to_trk_adaptation_provenance(self):
+        import scgt_track_to_gtr2 as trackconv
+        scn = (
+            'CUBEASF\r\nDataBaseDir=foo\\db\r\nDBMASFile=track.mas\r\n'
+            'DBMASFile=cdb.mas\r\nIncludeFile=dat\\vehinc.scn\r\n'
+            'Instance=skyboxi\r\n{\r\n'
+            '  InsStart=(0.0,0.0,0.0) InsOrient=(0.0,0.0,0.0)\r\n'
+            '  ObjFile=skbox.vrl CollTarget=False HatTarget=False\r\n}\r\n'
+            'Instance=track01\r\n{\r\n'
+            '  InsStart=(0.0,0.0,0.0) InsOrient=(0.0,0.0,0.0)\r\n'
+            '  ObjFile=trk01.vrl LODIn=(0.0)\r\n'
+            '  Response=Vehicle,Terrain\r\n}\r\n'
+            'Instance=sharedobj\r\n{\r\n'
+            '  InsStart=(0,0,0) InsOrient=(0,0,0)\r\n'
+            '  ObjFile=cloud.vrl HatTarget=False\r\n}\r\n'
+            'Instance=pitmark\r\n{\r\n'
+            '  InsStart=(0,0,0) InsOrient=(0,180,0)\r\n'
+            '  ObjFile=pit.vrl HatTarget=False\r\n}\r\n')
+        trk, stats = trackconv.adapt_scn_to_trk(
+            scn, ["track.gtr"],
+            {"skbox": "SKBOX.gmt", "trk01": "TRK01.gmt", "pit": "PIT.gmt"},
+            "Track")
+        self.assertEqual(trk.count("CUBEASF"), 1)
+        self.assertIn("SearchPath=GameData\\Locations\\Track", trk)
+        self.assertIn("SearchPath=GameData\\Locations\\Shared", trk)
+        self.assertIn("MASFile=track.gtr", trk)
+        self.assertNotIn("MASFile=cdb.gtr", trk)
+        self.assertNotIn("DataBaseDir", trk)
+        self.assertNotIn("IncludeFile", trk)
+        self.assertIn(
+            "MeshFile=SKBOX.gmt CollTarget=False HATTarget=False", trk)
+        self.assertIn(
+            "MeshFile=TRK01.gmt CollTarget=True HATTarget=True", trk)
+        self.assertIn("Response=Vehicle,Terrain", trk)
+        self.assertNotIn("cloud", trk)
+        self.assertNotIn("pit.vrl", trk)
+        self.assertEqual(stats["instances_emitted"], 2)
+        self.assertEqual(stats["instances_omitted_unresolved_objfile"], 1)
+        self.assertEqual(stats["instances_skipped_nonzero_transform"], 1)
+        self.assertEqual(stats["colltarget_from_terrain_response"], 1)
+        self.assertEqual(stats["colltarget_explicit_false"], 1)
+        self.assertEqual(stats["hattarget_from_terrain_response"], 1)
+        self.assertEqual(stats["hattarget_explicit_false"], 1)
+        self.assertEqual(stats["masfile_rewritten"], 1)
+        self.assertEqual(stats["masfile_dropped"], 1)
+
+    def test_scgt_track_conversion_representative(self):
+        from corpus_paths import CORPUS_ROOT
+        import scgt_track_to_gtr2 as trackconv
+        import track_package_report
+        root = CORPUS_ROOT / "SportsCarGtUsa"
+        scene_mas = root / "dat" / "Scene.mas"
+        if not scene_mas.is_file() or not (root / "Mas" / "atln.mas").is_file():
+            self.skipTest("SportsCarGtUsa track corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            target = Path(td) / "ATLN1"
+            rep = trackconv.convert_layout(
+                scene_mas, root, "ATLN1.SCN", target)
+            self.assertEqual(rep["status"], "converted", rep["errors"])
+            self.assertEqual(rep["errors"], [])
+            self.assertEqual(rep["unresolved_dbmas"], [])
+            self.assertIn("cdb.mas",
+                          [x.lower() for x in rep["skipped_shared_archives"]])
+            converted = sum(v["converted"] for v in
+                            rep["archives"].values())
+            failed = sum(v["failed"] for v in rep["archives"].values())
+            self.assertEqual(converted, 465)
+            self.assertEqual(failed, 0)
+            adapt = rep["trk_adaptation"]
+            self.assertEqual(adapt["instances_emitted"], 257)
+            self.assertEqual(adapt["instances_omitted_unresolved_objfile"], 0)
+            self.assertEqual(adapt["instances_skipped_nonzero_transform"], 0)
+            self.assertEqual(adapt["hattarget_from_terrain_response"], 76)
+            self.assertFalse(rep["aiw"]["emitted"])
+            self.assertEqual(rep["aiw"]["status"], "blocked_old_schema")
+            self.assertTrue((target / "ATLN1.trk").is_file())
+            self.assertTrue((target / "ATLN1.gdb").is_file())
+            self.assertTrue((target / "atln.gtr").is_file())
+            self.assertTrue((target / "ATLNMAP.gtr").is_file())
+            self.assertEqual(list(target.rglob("*.AIW")), [])
+            audit = track_package_report.audit_package(
+                target, sample_gmt=2)
+            self.assertEqual(audit["trks"], 1)
+            self.assertEqual(audit["trk_refs"], 2)
+            self.assertEqual(audit["trk_mesh_refs"], 257)
+            self.assertEqual(audit["missing_trk_meshes"], [])
+            self.assertEqual(audit["missing_mas"], [])
+            self.assertEqual(audit["gdb_files"], 1)
+            self.assertEqual(audit["gdb_problems"], [])
+            self.assertEqual(audit["gmt_parse_errors"], [])
+            self.assertEqual(audit["material_warnings"], 0)
+
     def test_vehicle_mas_roundtrip_fixture(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

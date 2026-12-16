@@ -2,6 +2,25 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 09:30:00 -0500 - Convert SCGT archive-only track geometry, TRK and GDB (N32)
+
+- Added `scgt_track_to_gtr2.py` + quick tests: resolves SCGT `Scene.mas`
+  layout `DBMASFile` archives case-insensitively, converts layout-local
+  VRL/BMP archives to GTR2 `.gtr` archives (shared CDB/CMAPS/FONT/PATCH skipped
+  by default), adapts old CUBEASF SCN to GTR2 TRK (`DBMASFile`→`MASFile`,
+  `ObjFile`→`MeshFile`/`.gmt`, SearchPath, CollTarget/HATTarget mapping) and
+  synthesizes GDB metadata from explicit SCN comments.
+- `--probe` across all 160 SCNs/68,773 instances: only 4 non-identity
+  transforms exist (non-rendered `RMSP1..4`/`xpitin` markers); all 68,792
+  per-SCN ObjFile refs resolve inside listed DBMAS archives (0 missing/
+  only-shared; 53 archives). Old-schema SCGT AIW synthesis remains explicitly
+  blocked/classified (slot-based GRID/PITS/TELEPORT and old waypoint fields).
+- Representative `ATLN1.SCN` (Road Atlanta): **465/465 VRL→GMT + 129 BMP
+  copied**, 257 TRK instances emitted, GDB `Road Atlanta`/`2.52 mi/4.056 km`;
+  package audit 0 problems (1 TRK/2 MAS refs/257 mesh refs, 0 missing MAS or
+  meshes, 0 GDB/GMT/material problems). Archived combined report
+  `scgt_track_conversion_20261216.json`; offline structural validation only.
+
 ## 2026-12-16 09:00:00 -0500 - Classify track HAT and metadata decisions across 25 titles (N13/N16)
 
 - Added `track_metadata_decision_report.py` + quick tests: scans 25 source

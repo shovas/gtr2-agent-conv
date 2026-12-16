@@ -177,12 +177,15 @@ corpus, and all remaining limitations explicitly justified with evidence.
   legacy `.VHS/.VEH` and F1C/NT2004 archive-only layouts remain classified.
 - **NASCAR SimRacing**: MTS 4.10/4.20 readers; 1,506 `.hdr`/`.dat` MP3 pairs decoded.
 - **SCGT**: 61 type-2 `.mas`; VRL→GTR2 converter verified (13,292/13,293 batch members).
-  Track packages COMPLETE (2026-12-14 v3, per-archive, 61/61 archives incl. `Mas/*.mas`
-  (59) + `dat/VEHICLE.MAS`, `dat/Scene.mas`): **13,292 VRL meshes converted, 1 failed**
-  (`VEGA.MAS/FNCE02.VRL` known invalid), 2,588 copied, 15,880 members written;
-  `.vrl` archive members and TRK `MeshFile` now renamed `.gmt`; audit 0 missing refs/
-  GMT parse problems (`Scene` AIW warnings are source-side SCGT AIW semantics).
-  Outputs: `${TMPDIR:-/tmp}/opencode/scgt_tracks_v3/`.
+  Historical 2026-12-14 per-archive v3 packaging converted all 61 archives (13,292 VRL
+  meshes converted, 1 known-invalid `VEGA/FNCE02.VRL`, 2,588 copied, 15,880 members
+  written) but was not a playable layout package. **2026-12-16 track path**:
+  `scgt_scene.py` parses archive-only configs (160 SCN/27 track AIWs/13,809 waypoints/
+  2 terrain/5 PRT) and `scgt_track_to_gtr2.py` converts layout geometry/TRK/GDB
+  (probe 160 SCN/68,773 instances, 4 non-rendered nonzero transforms, 0 missing/
+  only-shared refs, 53 archives; representative `ATLN1.SCN` 465 VRL→GMT/129 BMP,
+  257 TRK instances, audit 0 problems; `scgt_track_conversion_20261216.json`).
+  Old-schema SCGT AIW synthesis remains explicitly blocked/classified; runtime open.
 - **RaceGMT**: full corpus run (2026-12-13) 643/643 written, 0 failures - also confirms
   the case-insensitive scanner finds every RaceGMT file; all 643 outputs re-parse with
   0 material problems.
@@ -206,8 +209,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 374 (0 failures, 8 skipped, 53 modules) | 31.7 s (2026-12-16 run after N13/N16 HAT/track metadata decision report) | First for any scoped change |
-| Normal | 583 (0 failures, 10 skipped, 76 modules) | 246.8 s (2026-12-16 run after N13/N16 HAT/track metadata decision report; 10 optional sample/binary skips) | Shared/risky code |
+| Quick | 376 (0 failures, 8 skipped, 53 modules) | 32.8 s (2026-12-16 run after N32 SCGT track geometry/TRK/GDB conversion) | First for any scoped change |
+| Normal | 585 (0 failures, 10 skipped, 76 modules) | 250.9 s (2026-12-16 run after N32 SCGT track geometry/TRK/GDB conversion; 10 optional sample/binary skips) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -945,7 +948,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,687 entries / 107,647,288 bytes, SHA-256 clean).
+the sync helper updated it to 1,688 entries / 107,653,471 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1831,7 +1834,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **DONE/CLASSIFIED 2026-12-16**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; AMS glass class resolved via `0x20004031` submesh magic (full AMS 43/45 clean, 0 failed members; remaining 3 cars source-side missing HDV) |
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | **DONE 2026-12-16**: NumPy Blowfish JCA (281 KB 0.597→0.020 s; cached 0.013 s) + schedule cache + fast XOR; **Volvo 8/8 models/16 cars/444 meshes/962 members/210 textures clean (50.23 s); RaceRoom1 3/3/38 cars/192/512/240 clean (35.29 s); RaceRoom2 6/6/102 cars/459/1,239/593 clean (73.62 s)**; shared HeadPhysics/Sounds stub refs normalized |
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | **DONE/CLASSIFIED 2026-12-16**: refreshed 25-title `media_gap_20261216.json` with accurate Bink (decode/encode tooling only, no packaging), ANM/FXM/FXA/LMA (parsed; `.ani` adapted; `.anm` unwired), NASCAR `.hdr/.dat` (helper/CLI validate/extract/decode; no auto sound-bank packaging), UI/audio notes; shared UI/Music/Sounds install wiring done in N8; unsupported integration explicitly classified |
-| N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PARTIAL 2026-12-16**: **56/56 `.VEH` car packages converted/audit-clean** (336/336 CDB VRLs, report `scgt_all_vehicles_20261216.json`); `scgt_scene.py` parsed 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT, synthesized GTR2 GDB metadata, classified TRK/AIW blockers |
+| N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PROGRESSED 2026-12-16**: **56/56 `.VEH` car packages converted/audit-clean** (336/336 CDB VRLs, report `scgt_all_vehicles_20261216.json`); `scgt_scene.py` parsed 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT; **SCGT track geometry/TRK/GDB conversion implemented** (`scgt_track_to_gtr2.py`, quick tests): probe 160 SCNs/68,773 instances, 4 nonzero transforms all invisible `xpitin` markers, 68,792 refs 0 missing/only-shared, 53 archives; representative `ATLN1.SCN` 465 VRL→GMT + 129 BMP copy, 257 TRK instances, GDB, **audit 0 problems** (`scgt_track_conversion_20261216.json`); old-schema AIW synthesis remains explicitly classified blocked (slot/waypoint schema), runtime unvalidated |
 | N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | **DONE 2026-12-16**: fresh normal 74 modules/562 tests/0 failures/10 skips (550.2 s), quick 51/353/0/8 (63.7 s host load); runner skip-detail bug fixed; exact names/reasons documented in `docs/testing-protocol.md` |
 | N34 | P0 | Bounded new-evidence AMS embedded-config cipher probe + `docs/tools-reference.md` AMS claim reconciliation | N1 | ≤1 bounded session | **DONE 2026-12-15**: `.index` path→GUID + `.keyMan` GUID→key + LZMA decodes all 365 AMS configs; tests/docs updated; source-gap 1,307/1,310; ARC_Camaro clean |
 
@@ -3593,7 +3596,7 @@ below is an executable next step; update the matching card/queue when it lands.
   formats classified with counts. **Budget:** 1 session + bounded runs. **Evidence:**
   updated media report/tests.
 
-**N32 — SCGT integrated archive conversion (P1/P2) — PARTIAL 2026-12-16: `.VEH`/CDB car package conversion implemented; track old-format AIW/SCN adapter open**
+**N32 — SCGT integrated archive conversion (P1/P2) — PARTIAL 2026-12-16: 56/56 car packages clean; track geometry/TRK/GDB conversion implemented (audit clean on ATLN1); old-schema AIW mapping open**
 - **Progress 2026-12-16 (car path):** added `scgt_car_to_gtr2.py` (+ CLI). Explicit mappings
   from SCGT `.VEH` sections into GTR2 stock-template configs with provenance:
   `body.mass`→`Mass`, `body.inertia`→`Inertia` (direct SI), `driveline.drive`→
@@ -3640,6 +3643,28 @@ below is an executable next step; update the matching card/queue when it lands.
   synthesis remains blocked pending verified old VRL transform/orientation and
   collision/HAT flag semantics; `.prt` files are vehicle prototypes/effects, not
   track layout configs.
+- **Track conversion 2026-12-16 (geometry/TRK/GDB path; AIW still blocked):**
+  added `scgt_track_to_gtr2.py` + quick tests. `--probe` over all 160 SCNs
+  checked 68,773 instances and all eight instance transform fields: only **4**
+  non-identity transforms exist, all non-rendered `RMSP1..4.SCN`/`xpitin`
+  pit-stop markers with `InsOrient=(0,180,0)`; no track geometry transform is
+  needed. Every unique ObjFile ref (68,792 per-SCN sum) resolves inside the
+  SCN's listed DBMAS archives (0 missing, 0 shared-only; 53 archives resolved).
+  The converter resolves DBMAS files case-insensitively, converts layout-local
+  VRL/BMP archives via `track_to_gtr2.convert_mas` (skipping shared CDB/CMAPS/
+  FONT/PATCH by default), adapts old CUBEASF SCN -> GTR2 TRK (`DBMASFile` ->
+  `MASFile` only for converted archives, `ObjFile` -> `MeshFile` `.vrl` -> `.gmt`,
+  SearchPath pair, explicit `CollTarget`/`HatTarget`; `Response=Vehicle,Terrain`
+  track meshes map to both True, non-zero-transform instances skipped),
+  synthesizes GDB from SCN comments, and explicitly records old-schema AIW
+  blockers without fabricating values. Representative `ATLN1.SCN` (Road Atlanta)
+  converted in 2.3 s: **465/465 VRL->GMT + 129 BMP copied**, 257 TRK instances
+  emitted (0 unresolved/skipped), `TrackName=Road Atlanta`/`2.52 mi/4.056 km` GDB;
+  `track_package_report.audit_package` reports 1 TRK/2 MAS refs/257 mesh refs,
+  0 missing MAS/meshes, 0 GDB/GMT/material problems. Archived combined probe/
+  conversion/audit report `../gtr2-project-archive/conversion-reports/tracks/
+  scgt_track_conversion_20261216.json`. Remaining: old slot/waypoint AIW schema
+  mapping (GRID/PITS/TELEPORT + waypoint fields) and runtime validation.
 - **Probe 2026-12-15 (superseded AIW detail corrected above):** CDB.MAS 1,038 VRLs
   (car code pairs 6 VRLs/car, e.g. `G01BVA..W.VRL`);
   `track_to_gtr2._convert_member_bytes("G01BVA.VRL", data)` converts to 172,972 B
