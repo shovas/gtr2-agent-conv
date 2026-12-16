@@ -107,6 +107,161 @@ def _case_name_collisions(root: Path) -> list[str]:
     return sorted(collisions)
 
 
+def ensure_full_class_tag(root: str | Path) -> dict:
+    """Ensure each converted ``.car`` carries GTR2's stock ``FULL`` class tag.
+
+    Observed in stock GTR2: 144/145 cars carry ``FULL`` in ``classes=`` and the
+    stock global filters use ``Game Filter = AND: FULL``. This preserves all
+    original class tags and only appends ``FULL`` where absent. Files without a
+    classes line are counted and left untouched (reported, not fabricated).
+    """
+    base = Path(root)
+    summary = {"cars_scanned": 0, "cars_tagged": [], "cars_already_full": 0,
+               "cars_missing_classes": []}
+    teams = base / "Teams" if (base / "Teams").is_dir() else base
+    if not teams.is_dir():
+        return summary
+    for car in sorted(p for p in teams.rglob("*")
+                      if p.is_file() and p.suffix.lower() == ".car"):
+        summary["cars_scanned"] += 1
+        text = car.read_bytes().decode("latin-1")
+        rel = car.relative_to(base).as_posix()
+        declared = False
+        changed = False
+        already = False
+        out = []
+        for line in text.splitlines(keepends=True):
+            body_line = line.rstrip("\r\n")
+            ending = line[len(body_line):]
+            match = re.match(r"^(\s*classes\s*=\s*)(.*)$", body_line, re.I)
+            if not match:
+                out.append(line)
+                continue
+            declared = True
+            prefix, value = match.groups()
+            value_part, sep, comment = value.partition("//")
+            stripped = value_part.strip()
+            quoted = (len(stripped) >= 2 and stripped[0] == '"'
+                      and stripped[-1] == '"')
+            inner = stripped[1:-1] if quoted else stripped
+            tokens = [t.strip() for t in inner.split(",") if t.strip()]
+            if any(t.lower() == "full" for t in tokens):
+                already = True
+                out.append(line)
+                continue
+            new_inner = inner.rstrip() + (", " if tokens else "") + "FULL"
+            lead = value_part[:len(value_part) - len(value_part.lstrip())]
+            tail = value_part[len(value_part.rstrip()):]
+            new_value = lead + ('"' + new_inner + '"' if quoted else new_inner) + tail
+            out.append(prefix + new_value + sep + comment + ending)
+            changed = True
+        if not declared:
+            summary["cars_missing_classes"].append(rel)
+            continue
+        if changed:
+            car.write_bytes("".join(out).encode("latin-1"))
+            summary["cars_tagged"].append(rel)
+        elif already:
+            summary["cars_already_full"] += 1
+    return summary
+
+
+def write_global_class_gdb(target: str | Path, name: str = "Converted",
+                           *, add_full_tag: bool = True,
+                           overwrite: bool = False) -> dict:
+    """Generate a minimal GTR2 global class-filter ``.gdb`` for installed cars.
+
+    Schema follows stock ``SIM_Official.gdb``/``SIM_SingleMakes.gdb``:
+    ``Game Name``, ``Game Filter = AND: FULL``, ``SpecialClasses`` mapped from
+    installed car class tags, ``DefaultClassIndex``, drafting/scoring defaults.
+    With *add_full_tag* car files get the stock ``FULL`` tag where absent.
+    Returns a compact report; does not load the game.
+    """
+    root = Path(target)
+    if root.name.lower() != "gamedata" and (root / "GameData").is_dir():
+        root = root / "GameData"
+    result = {"root": str(root), "name": name, "path": None,
+              "status": "error", "classes": [], "classes_in_filter": [],
+              "full_class_add": None}
+    if not root.is_dir():
+        result["error"] = "target GameData directory missing"
+        return result
+    if add_full_tag:
+        result["full_class_add"] = ensure_full_class_tag(root)
+    teams = root / "Teams"
+    meta = audit_car_metadata(teams) if teams.is_dir() else {}
+    classes = sorted(c for c in (meta.get("classes") or {}) if c and c != "FULL")
+    gdb_path = root / f"{name}.gdb"
+    if gdb_path.exists() and not overwrite:
+        existing = gdb_path.read_text("latin-1", errors="replace")
+        if "Game Filter" in existing and "SpecialClasses" in existing:
+            result["status"] = "exists"
+            result["path"] = str(gdb_path)
+            result["classes"] = classes
+            result["classes_in_filter"] = classes[:]
+            return result
+    lines = [
+        f"Game Name = {name}",
+        "Game Filter = AND: FULL",
+        "IgnoreTrackFilter",
+        "",
+        "SpecialClasses",
+        "{",
+    ]
+    for cls in classes:
+        lines.append(f"  {cls} = {cls}")
+    lines.extend([
+        "}",
+        "",
+        "DefaultClassIndex = 0",
+        "",
+        "Drafting",
+        "{",
+        "  BaseDropoff=0.195",
+        "  LeadingExponent=2.0",
+        "  FollowingExponent=2.0",
+        "}",
+        "",
+        "DefaultScoring",
+        "{",
+        "  RacePitKPH = 60",
+        "  NormalPitKPH = 60",
+        "  Practice1Day = Friday",
+        "  Practice1Start = 9:00",
+        "  Practice1Duration = 60",
+        "  Qualify1Day = Saturday",
+        "  Qualify1Start = 9:00",
+        "  Qualify1Duration = 30",
+        "  WarmupDay = Sunday",
+        "  WarmupStart = 9:00",
+        "  WarmupDuration = 15",
+        "  RaceDay = Sunday",
+        "  RaceStart = 9:00",
+        "  RaceLaps = 999",
+        "  RaceTime = 180",
+        "  RaceTimeScaled = 180",
+        "}",
+        "",
+        "SeasonScoringInfo",
+        "{",
+        "  FirstPlace = 10",
+        "  SecondPlace = 8",
+        "  ThirdPlace = 6",
+        "  FourthPlace = 5",
+        "  FifthPlace = 4",
+        "  SixthPlace = 3",
+        "  SeventhPlace = 2",
+        "  EighthPlace = 1",
+        "}",
+        "",
+    ])
+    gdb_path.write_text("\r\n".join(lines), encoding="latin-1")
+    result.update({"status": "written", "path": str(gdb_path),
+                   "classes": classes, "classes_in_filter": classes[:],
+                   "game_filter": "AND: FULL"})
+    return result
+
+
 def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
     """Audit a combined GTR2 ``GameData`` install tree.
 
@@ -314,6 +469,7 @@ def assemble_install(
     source_compare: bool = False,
     sample_gmt: int = 5,
     manifest_path: str | Path | None = None,
+    global_class_gdb: str | None = None,
 ) -> dict:
     """Validate and assemble car/track/talent metadata into GameData."""
     target = Path(target)
@@ -477,6 +633,9 @@ def assemble_install(
         "installed": len(installed), "files": total_files,
         "bytes": total_bytes,
     }
+    if global_class_gdb:
+        result["global_class_gdb"] = write_global_class_gdb(
+            target, global_class_gdb, add_full_tag=True, overwrite=True)
     if manifest_path is not None:
         mp = Path(manifest_path)
         mp.parent.mkdir(parents=True, exist_ok=True)
@@ -500,6 +659,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sample-gmt", type=int, default=5)
     ap.add_argument("--manifest", default=None,
                     help="install manifest JSON path")
+    ap.add_argument("--global-class-gdb", default=None,
+                    help="generate a root class-filter GDB with this name "
+                         "(e.g. Converted) and add the stock FULL class tag")
     ap.add_argument("--audit-existing", action="store_true",
                     help="audit an existing GameData tree instead of installing")
     args = ap.parse_args(argv)
@@ -514,7 +676,8 @@ def main(argv: list[str] | None = None) -> int:
         talent=tuple(args.talent_source),
         dry_run=args.dry_run, replace=args.replace,
         source_compare=args.source_compare, sample_gmt=args.sample_gmt,
-        manifest_path=args.manifest)
+        manifest_path=args.manifest,
+        global_class_gdb=args.global_class_gdb)
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if result["status"] in ("installed", "planned") else 1
 

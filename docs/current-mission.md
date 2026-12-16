@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 338 (0 failures, 3 skipped, 51 modules) | 35.4 s (2026-12-15 run after NASCAR MTS/CAS fixes) | First for any scoped change |
+| Quick | 339 (0 failures, 3 skipped, 51 modules) | 67.8 s under host load (2026-12-15 run after N8 global class-filter helper; 60 s guideline warning) | First for any scoped change |
 | Normal | 544 (0 failures, 5 skipped, 74 modules) | 606.2 s (2026-12-15 run after Race07 unresolved-context module; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1784,7 +1784,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N5 | P1 | Per-vehicle `.cas`/upgrade/GenString visual fidelity | N3 | 1 session | Upgrade/token/GenString variants resolve per `.veh`; rTrainer variant regression; provenance |
 | N6 | P1 | GSC/AMS/SCE/Copa physics key/range/unit compatibility + provenance | N1, N3 | 1–2 sessions | Key table (safe transfer/rescale/template/unsupported); tests; no silent unit assumptions |
 | N7 | P1 | Audio/UI packaging inventory + low-risk conversion | N3 | 1–2 sessions | Per-family gap table; proven `.aud`/WAV/JCA path remaps wired; remaining gaps classified |
-| N8 | P1 | Talent/class/session metadata + end-to-end GTR2 install-tree assembly | N3, N4 | 1–2 sessions | Representative car+track install trees audited; class/talent/series/session refs wired or classified |
+| N8 | P1 | Talent/class/session metadata + end-to-end GTR2 install-tree assembly | N3, N4 | 1–2 sessions | **PARTIAL 2026-12-15**: `install_tree.write_global_class_gdb()`/`--global-class-gdb` generates root class-filter GDB (`Game Filter=AND: FULL`, `SpecialClasses` map) and appends stock `FULL` tag (144/145 stock cars carry it) with idempotent normalization + audit; global series/championship templates and runtime load remain |
 | N9 | P1 | Regression/coverage reruns for all legacy car families | N2, N3 | bounded/background | GTL/Volvo/RaceRoom/BMW/GTR1/Race07/RF1 12-dir/TopRace/Superleague/TC2000/Lexus/F1/NASCAR rerun/reported |
 | N10 | P2 | SCGT legacy `.VHS/.VEH` car format bounded investigation | — | ≤30 min | `dat/VEHICLE.MAS` probed; converter or documented unsupported with evidence |
 | N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | Every simulator explicit status/denominator; missing-corpus prerequisites recorded |
@@ -2256,6 +2256,16 @@ global inventory still flags `UIData`/`Music` as absent inside GameData (normal
 game-root siblings). Remaining: global class filter/series/championship/session
 `.gdb` templates and shared UI/sound metadata wiring for converted content;
 real runtime load remains N17/N18.
+
+**Progress 2026-12-15 (global class filter):** `install_tree.ensure_full_class_tag()`
+adds GTR2's stock `FULL` tag to converted `.car` classes (preserving original tags,
+comments, line endings; reporting files with no classes line), and
+`write_global_class_gdb(root, name)` / CLI `--global-class-gdb NAME` generates a
+root `<name>.gdb` modeled on stock `SIM_SingleMakes.gdb`: `Game Filter = AND: FULL`,
+`SpecialClasses` class map, `DefaultClassIndex`, drafting/scoring blocks. Stock
+evidence: 144/145 GTR2 stock `.car` files carry `FULL`; quick test covers
+normalization, idempotence and `audit_install_tree` class matching. Structural
+only; series/championship/session `.gdb` templates and runtime load remain open.
 
 **Steps**:
 1. Inventory GTR2 expectations for `Teams/`, `Talent/`, class GDB/filter tags,

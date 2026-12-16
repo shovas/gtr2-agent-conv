@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 23:50:00 -0500
+- Added `install_tree.ensure_full_class_tag()` + `write_global_class_gdb()` /
+  `--global-class-gdb` (stock `FULL` tag 144/145 evidence, `SpecialClasses`
+  root filter GDB, idempotent, audit/test); quick 339/0/3 (67.8 s host load).
 ## 2026-12-15 23:40:00 -0500
 - Fixed NASCAR CAS multi-token/no-space `.mts` rewrite, loose `.mts` conversion,
   and cross-dir `.car` refs; NSR clean 181/594/3,328/1,533 (0 unresolved from

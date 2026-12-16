@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 23:50:00 -0500 - Add GTR2 global class-filter GDB generation to install assembler
+
+- `install_tree.ensure_full_class_tag()` appends the stock `FULL` class tag to
+  converted `.car` files (preserving comments/line endings and reporting missing
+  classes lines); stock evidence 144/145 GTR2 cars carry `FULL`.
+- `install_tree.write_global_class_gdb(root, name)` and
+  `--global-class-gdb NAME` generate a root class-filter `.gdb` (`Game Filter =
+  AND: FULL`, `SpecialClasses`, drafting/scoring defaults) after install;
+  idempotent and audited by `audit_install_tree`, quick test added. Quick tier
+  339 / 0 / 3 in 51 modules (67.8 s under host load; 60 s guideline warning).
+
 ## 2026-12-15 23:40:00 -0500 - Fix NASCAR CAS/loose MTS conversion and cross-directory car paths
 
 - Legacy car converter now rewrites `.mts/.vrl` CAS refs on lines with multiple

@@ -94,6 +94,44 @@ class InstallTreeAuditTest(unittest.TestCase):
             out3 = install_tree.audit_install_tree(root, sample_gmt=0)
             self.assertEqual(out3["status"], "ok", out3["problems"])
 
+    def test_global_class_gdb_and_full_tag_normalization(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = self._target(Path(td))
+            # Second car lacks FULL; add a third without any classes field.
+            other = root / "Teams" / "TestCar" / "Cars" / "Car2.car"
+            other.write_text(
+                CAR.replace('classes="FULL, TestClass"',
+                            'classes="GT3, Custom" // keep'),
+                encoding="latin-1")
+            no_cls = root / "Teams" / "TestCar" / "Cars" / "Car3.car"
+            no_cls.write_text(
+                "HDVehicle=Car.hdc\nGraphics=Car.cas\nNumber=8\n",
+                encoding="latin-1")
+            res = install_tree.write_global_class_gdb(
+                root, "Converted", add_full_tag=True)
+            self.assertEqual(res["status"], "written")
+            self.assertIn("Teams/TestCar/Cars/Car2.car",
+                          res["full_class_add"]["cars_tagged"])
+            self.assertEqual(res["full_class_add"]["cars_already_full"], 1)
+            self.assertEqual(res["full_class_add"]["cars_missing_classes"],
+                             ["Teams/TestCar/Cars/Car3.car"])
+            car2 = other.read_text(encoding="latin-1")
+            self.assertIn('classes="GT3, Custom, FULL" // keep', car2)
+            gdb = (root / "Converted.gdb").read_text(encoding="latin-1")
+            self.assertIn("Game Filter = AND: FULL", gdb)
+            self.assertIn("GT3 = GT3", gdb)
+            self.assertIn("Custom = Custom", gdb)
+            self.assertIn("TestClass = TestClass", gdb)
+            # Idempotent: rerun keeps existing GDB and does not double-add FULL.
+            res2 = install_tree.write_global_class_gdb(
+                root, "Converted", add_full_tag=True)
+            self.assertEqual(res2["status"], "exists")
+            self.assertEqual(res2["full_class_add"]["cars_tagged"], [])
+            audit = install_tree.audit_install_tree(root, sample_gmt=0)
+            self.assertIn("Custom", audit["classes_matched_global"])
+            self.assertIn("GT3", audit["classes_matched_global"])
+
     def test_class_matching_by_track_championship_and_session_inventory(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
