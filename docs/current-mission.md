@@ -206,8 +206,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 371 (0 failures, 8 skipped, 52 modules) | 32.9 s (2026-12-16 run after N7 audio staging + game-sound discovery) | First for any scoped change |
-| Normal | 580 (0 failures, 10 skipped, 75 modules) | 303.9 s (2026-12-16 run after N7 audio staging; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
+| Quick | 374 (0 failures, 8 skipped, 53 modules) | 31.7 s (2026-12-16 run after N13/N16 HAT/track metadata decision report) | First for any scoped change |
+| Normal | 583 (0 failures, 10 skipped, 76 modules) | 246.8 s (2026-12-16 run after N13/N16 HAT/track metadata decision report; 10 optional sample/binary skips) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -945,7 +945,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,686 entries / 107,389,064 bytes, SHA-256 clean).
+the sync helper updated it to 1,687 entries / 107,647,288 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1815,7 +1815,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | **PROBED 2026-12-15/16**: `hat_safety.py` metrics/validator + tests; `media_tool.terrain_triangles_from_*`/`TerrainSampler`/`hat_mesh_samples`/`generate_hat_from_mesh_triangles` + tests; Donington probe 412 terrain GMTs/223,979 tris, median 1.27 m vs stock HAT but p90 21.29 m -> documented limit, AIW remains default; generated probe validates/clean safety |
 | N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | **DONE/CLASSIFIED 2026-12-15**: material-aware report 107 refs/150 instances -> 32 missing_source, 61 ambiguous exact payload, 14 ambiguous stem; 98 refs with GMT/material/shader contexts, 9 without historical hints; no unique source payload over whole GameData (resolver correct); converter records `unresolved_ref_contexts` + tests |
 | N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | Every package/combined install audited; source-side vs converter residuals classified |
-| N16 | P2 | Track AIW/GDB/session/HAT-template gap closure | N8, N13 | 1 session | Converter gaps vs source-side deltas separated; source-only values not invented; report/tests |
+| N16 | P2 | Track AIW/GDB/session/HAT-template gap closure | N8, N13 | 1 session | **DONE OFFLINE 2026-12-16**: `track_metadata_decision_report.py` + quick tests; scanned 25 source title track roots (147 source HATs all valid: 24 same-layout stock template-transfer layouts with 12 bounded height matches, 84 regeneration layouts, 593 source-side omission layouts; runtime `UserData/LOG/HAT` caches excluded); aggregated 23 archived delta/harness cases (23 clean/0 review, 112 explained AIW drops, source-side missing keys classified); RaceRoom converter now omits source `ver008` HAT cache for regeneration; report `hat_track_metadata_decisions_20261216.json`; SCGT archive-only/NT2004 no-config remain under N32/source-gap, runtime HAT load under N17/N18 |
 | N17 | P0 | External runtime harness + stock-control acceptance matrix (blocked) | Capable host | ≤4 attempts/when unblocked | Ready-to-run handoff; stock→converted matrix evidence; runtime logs archived |
 | N18 | P0 | Runtime follow-ups: FootController/telemetry, inertia, pit-spot, global-material, Brno/HAT (blocked) | N17 | bounded attempts when unblocked | Each item root-caused/fixed or exact blocker documented in current-mission/negative index |
 | N19 | P1 | Test-suite expansion + tier/measurement maintenance | Feature tasks | each change + periodic | New tests for each accepted behavior; quick/normal green; full only explicit prompt; counts current |
@@ -2631,7 +2631,10 @@ background/off-track geometry), so mesh-derived sampling is **not promoted to
 default**; generated sample HAT (1,154 samples/2,000 polygons, max_samples=1200)
 validates structurally and passes default `hat_safety` checks, but coarse long
 edges (p50 23.95 m) need further work. Default `generate_hat_from_aiw` remains;
-documented exact limit rather than guessed improvements.
+documented exact limit rather than guessed improvements. Track-level HAT
+decisions are reported in N16 (`hat_track_metadata_decisions_20261216.json`):
+24 same-layout stock template-transfer layouts, 84 regeneration layouts, 593
+source-side omission layouts across 25 source title roots.
 
 **Why**: Generated HATs sample only the AIW racing line; earlier probes showed
 `±wp_width` lateral sampling cannot reproduce real long-tail terrain, and `ac2gtr2`
@@ -2730,7 +2733,7 @@ validates present `.hat` files (`media_tool.hat_decompress` for gzip + `validate
 missing refs; source-side/fidelity gaps explicitly listed with counts and evidence.
 **Budget**: 1 session + bounded audits.
 
-#### N16 — Track AIW/GDB/session/HAT-template gap closure (P2) — PARTIAL: AIW/GDB/TRK/HAT audit metadata + stock-control validation added; per-family delta table/wiring pending
+#### N16 — Track AIW/GDB/session/HAT-template gap closure (P2) — DONE OFFLINE 2026-12-16: 25-title HAT decisions + 23-case delta aggregation; RaceRoom source-HAT omission fixed
 
 **Why**: Several track deltas remain source-side or template-limited (GTL Hockenheim
 grid/pit/GDB keys vs stock; GSC/AMS synthesized TRK/SCN; weather/lighting/filter
@@ -2747,6 +2750,30 @@ problems with HAT absent in all 4 samples (`converted_package_audit_sample_20261
 **Track metadata delta report 2026-12-15**: added `track_metadata_delta_report.py` + tests; bounded converted-source comparison over GSC Velopark, GTR Anderstorp, GTL Anderstorp, RF1 Joesville (`converted_track_metadata_delta_20261215.json`) is clean on all 4 (`unexplained_drops` empty). AIW drops are exactly known rFactor-only tags (9 GSC / 12 RF1) with `wp_event` added; GTL/GTR AIW key sets unchanged. GDB/TRK have no drops; GTL/RF1 add GTR2 template session keys; same-layout stock GTR2 comparisons show source-side optional weather/lighting/pit differences (GTR AIW missing `scrori/scrpos`; GTR GDB missing 10 lighting/weather keys; GTL GDB missing 16 optional keys) with no converter loss. TRK SCN->TRK schema drops are empty (GSC/RF1). All converted `.hat` absent; Anderstorp stock HAT candidates `3ANDERSTORP.hat`/`SANDERSTORP.hat` recorded for template follow-up.
 
 **Extended 15-family track audit/delta sample 2026-12-15**: generated/audited 5 additional converted packages — F1 2000 `MONTREAL`, F1 2001 `Austria`, F1 2002 `Hungary`, Superleague 2009 `Jarama`, Lexus `OrchardLake`; then 4 more — Copa `Velopark2`, TC2000 `Chaco`, Top Race 2009 `Interlagos`, AMS `Velopark`; then 2 NASCAR-layout packages — NASCAR SimRacing `Nazareth` (GouldsPumpsITT200) and NT2003 `Homestead_Miami` (Homestead400). Added `track_to_gtr2.py` shared parent-location AIW/CAM fallback for layouts that carry only SCN/GDB/CIN (NASCAR/NT2003 layout pattern; unique parent config only; tests added). Both NASCAR packages audit+delta clean: `converted_package_audit_extended3_20261215.json` / `converted_track_metadata_delta_extended3_20261215.json`. Combined 15-package sample: 17 TRKs/87 MAS refs/34 SearchPaths/8,930 TRK mesh refs/18 AIWs (14,500 waypoints)/14 GDBs/75 sampled GMTs → 0 missing MAS, 1 missing TRK mesh, 1,008 AIW warnings, 0 GDB/GMT/HAT/material problems; 13/15 packages clean. Residuals remain source-side F1 2000 `MONTREAL` 1,008 AIW `wp_score` warnings and F1 2001 `Austria` `tyres09.gmt` source asset absent; AMS Velopark generation reported 34 known GSC-geometry-gate failures (synthesized TRK has no MeshFile list); all 15 converted packages omit `.hat` (normal) and only Anderstorp has stock HAT candidates. Metadata delta 15/15 clean: AIW drops only `RFACTOR_ONLY_AIW_TAGS` (NASCAR/NT2003 mode: 10/5 tags + `wp_event`), GDB/TRK no drops, SCN schema drops empty; all 5 latest families (`copa`/`tc2000`/`toprace`/`ams`/`nsr`/`nt2003`) clean. **Track source-gap preflight 2026-12-15**: added `track_source_gap_report.py` + quick test and archived `conversion-reports/tracks/track_source_gap_20261215.json` across 21 title track roots (662 layout dirs: 495 direct + 137 parent-AIW/CAM-fallback convertible, 30 without loose AIW; 52 first-level locations without loose configs; 1,514 source archives indexed). This classifies remaining-title feasibility: NT2004 (26 locations, 119 archives) and Sports Car GT (12 dirs, 61 archives) have no loose layout configs and need archive-only/custom handling; Race07 71/72 direct (1 no-AIW), Race07Vanilla 23/24; NASCAR SimRacing 98/98 via parent fallback; NT2003 39 fallback + 1 direct (3 optional scn/trk missing); F1/F1CS2000 17/17 direct (optional GDB/CAM counts recorded); AMS 122/150 direct + 28 no-AIW. **Archive-only config probe 2026-12-16**: extended `track_source_gap_report.py` to inspect MAS member names only when a title has no loose layout configs. Findings: NT2004 (119 archives, 26 locations) contains **0** `.scn/.aiw/.gdb/.cam/.trk/.prt/.veh` members → no source layout metadata exists in loose files or archives (`no-configs-in-loose-or-archives`; earlier NT2004 packages were synthesized TRK only and need external/template metadata if pursued). SCGT `dat/Scene.mas` carries 160 `.scn` + 29 `.aiw` (27 track AIWs with 13,809 waypoints, 2 terrain tables) + 5 `.prt`, and `dat/VEHICLE.MAS` 56 `.veh` + 1 `.vhs` → `archive-only-layout-configs`; **2026-12-16:** `scgt_scene.py` parses these (report `scgt_scene_mas_probe_20261216.json`), synthesizes GDB metadata from explicit SCN comments, and classifies remaining TRK/AIW synthesis blockers (missing GTR2 waypoint fields/sections and unverified VRL transform semantics). Remaining: implement custom SCGT TRK/AIW mapping once those format semantics are evidenced, optional stock-key/HAT template transfer decisions, and converter bug fixes where source-side classification does not apply.
+
+**HAT/track metadata decision report 2026-12-16 (N16 closure offline)**: added
+`track_metadata_decision_report.py` + quick `tests/test_track_metadata_decision_report.py`.
+It scans 25 source title track roots (TRACK_ROOTS + RaceRoom1/2, Volvo, BMW),
+validates/decompresses shipped layout `.hat` files, matches 32-byte layout
+signatures against the 34 stock GTR2 HATs (17 unique signatures), gives bounded
+height-match enrichment for up to 12 template-transfer layouts, and separates
+runtime `UserData/LOG/HAT` caches. Result in
+`../gtr2-project-archive/conversion-reports/tracks/hat_track_metadata_decisions_20261216.json`:
+147 source HATs all valid (`ver008` Race07/RaceRoom/Volvo + `gMb1.000f` BMW), 108
+layout dirs with source HATs -> **24 template-transfer layouts** (16 Race07 + 8
+Race07Vanilla: Anderstorp/Brno/Monza/Oschersleben/Valencia; height matches
+e.g. 91-99% positions, 0.00002-0.0022 m mean diff, 535-9416x shuffled enrichment),
+**84 regeneration layouts** (no same-layout stock signature; e.g. Brno 2006 and
+RaceRoom/Volvo/BMW), and **593 source-side omission layouts** (no shipped source
+HAT; GSC/RF1/AMS/SCGT/NT2004 included). The metadata-delta aggregator handles delta
+cases, harness single reports, and fresh harness aggregate sibling reports:
+**23 cases (23 clean, 0 review; 112 explained AIW rFactor-only drops)** with
+source-side missing-vs-stock keys classified for GTR1/GTL/Race07. RaceRoom
+converter now omits copied source `.hat` caches (`source_hats_omitted`,
+regeneration consistent with other track converters) and its real-corpus test
+asserts no `.hat` and the omission list. No source-only weather/pit values
+invented; SCGT archive-only and NT2004 no-config remain explicit N32/source-gap
+items; HAT loading remains runtime-unvalidated (N17/N18).
 
 **Steps**:
 1. Audit each track family's conversion vs stock GTR2 for AIW/GDB/TRK/HAT key
@@ -3254,15 +3281,16 @@ below is an executable next step; update the matching card/queue when it lands.
   rules. Done-when: no unexplained missing refs; residuals explicit with counts/evidence.
   Budget: 1 session + bounded audits.
 
-**N16 — Track AIW/GDB/session/HAT gap closure (P2; partial)**
-- Remaining: extend metadata-delta coverage beyond the 15-family sample; implement SCGT
-  archive-only config mapping (160 old `.scn`, 29 old-format `.aiw`, 5 `.prt`) via N32;
-  document NT2004 no-config finding (`no-configs-in-loose-or-archives`) and criteria
-  for external/template metadata; evaluate stock-key/HAT template transfer candidates
-  (`3ANDERSTORP.hat`/`SANDERSTORP.hat`) only where semantically proven; keep source-only
-  weather/pit values uninvented; tests/adapters for any new mapping. Done-when: all
-  track families have explicit delta table; converter bugs fixed/tested; source-side/
-  optional gaps tracked. Budget: 1–2 sessions bounded.
+**N16 — Track AIW/GDB/session/HAT gap closure (P2; DONE OFFLINE 2026-12-16)**
+- Closed offline with `track_metadata_decision_report.py` and archived
+  `hat_track_metadata_decisions_20261216.json`: 25 title roots, 147 valid source
+  HATs -> 24 template-transfer / 84 regeneration / 593 source-side omission
+  layouts; 23 metadata-delta/harness cases (23 clean, 112 explained AIW drops);
+  RaceRoom converter source `.hat` omission fixed/tested. SCGT archive-only
+  synthesis (160 old `.scn`, 29 old `.aiw`, 5 `.prt`) remains tracked under
+  N32 with format blockers; NT2004 no-config finding (`no-configs-in-loose-or-
+  archives`) recorded as source-side; source-only weather/pit values remain
+  uninvented. Runtime HAT loading remains N17/N18.
 
 **N17/N18 — Runtime harness/follow-ups (P0; BLOCKED)**
 - Remaining offline only: consolidate one-page capable-host handoff (env/launch commands,

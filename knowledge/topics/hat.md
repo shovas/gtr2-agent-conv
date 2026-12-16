@@ -83,4 +83,21 @@
   `validate_hat`. CLI:
   `media_tool.py hat-generate-from-aiw TEMPLATE.hat TRACK.AIW OUT.hat`.
 
-Sources: `media_tool.py`, `docs/format-findings.md`, `docs/open-issues-research.md`.
+- **Cross-title HAT decisions (2026-12-16):** `track_metadata_decision_report.py`
+  scans 25 source track title roots (`TRACK_ROOTS` + RaceRoom1/2/Volvo/BMW) and
+  validates 147/147 shipped layout HATs (Race07/RaceRoom/Volvo `ver008`, BMW
+  `gMb1.000f`). Matching 32-byte stock layout signatures classifies **24
+  template-transfer layouts** (16 Race07 + 8 Race07Vanilla: Anderstorp/Brno/
+  Monza/Oschersleben/Valencia; bounded height matches 91-99% positions,
+  0.00002-0.0022 m mean diff, 535-9416x shuffled enrichment), **84 regeneration
+  layouts** (no same-layout stock signature; Brno 2006, RaceRoom, Volvo, BMW),
+  and **593 source-side omission layouts** (no shipped source HAT). Runtime
+  `UserData/LOG/HAT` caches are excluded. Report
+  `conversion-reports/tracks/hat_track_metadata_decisions_20261216.json` also
+  aggregates 23 archived metadata-delta/harness cases (23 clean, 112 explained
+  AIW rFactor-only drops). RaceRoom converter now omits copied source `.hat`
+  caches (`source_hats_omitted`) for regeneration consistent with other track
+  converters; no template is applied automatically without same-layout proof,
+  and HAT loading remains runtime-unvalidated.
+
+Sources: `media_tool.py`, `track_metadata_decision_report.py`, `docs/format-findings.md`, `docs/open-issues-research.md`.

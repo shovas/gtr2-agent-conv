@@ -43,6 +43,10 @@ class RaceRoomTrackPackageTest(unittest.TestCase):
             wrapped = [f for f in target.rglob("*") if f.is_file()
                        and f.read_bytes()[:4] == b"\x0f\xb1\xff\xff"]
             self.assertEqual(wrapped, [], "JCA-wrapped media left in the package")
+            self.assertEqual(list(target.rglob("*.hat")), [],
+                             "source HAT cache must be omitted for regeneration")
+            self.assertTrue(any(x.endswith("HockenheimGP.hat")
+                                for x in report["source_hats_omitted"]))
             gmts = list(target.rglob("*.gmt")) + list(target.rglob("*.GMT"))
             self.assertTrue(gmts, "no converted GMTs written")
             for g in gmts:

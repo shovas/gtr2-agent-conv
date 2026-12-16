@@ -2,6 +2,21 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 09:00:00 -0500 - Classify track HAT and metadata decisions across 25 titles (N13/N16)
+
+- Added `track_metadata_decision_report.py` + quick tests: scans 25 source
+  track title roots, validates shipped `.hat` files, matches stock GTR2 layout
+  signatures, computes bounded height-match evidence, and classifies **24
+  template-transfer / 84 regeneration / 593 source-side omission** layouts
+  (147 source HATs all valid; runtime `UserData/LOG/HAT` caches excluded).
+- Fresh archived report `hat_track_metadata_decisions_20261216.json` aggregates
+  23 archived metadata-delta/harness cases (**23 clean, 0 review, 112 explained
+  AIW rFactor-only drops**) with source-side missing-stock-key counts by family.
+- RaceRoom track converter now omits copied source `ver008` `.hat` caches
+  (`source_hats_omitted` in its report) for regeneration consistent with other
+  track converters; real-corpus test asserts no `.hat` remains. Offline
+  structural validation only; HAT loading remains runtime-unvalidated.
+
 ## 2026-12-16 08:30:00 -0500 - Resolve game sound assets and add bounded audio staging (N7/N21)
 
 - `audio_ui_inventory.py` now discovers game-level Sounds/Audio/UIData roots,

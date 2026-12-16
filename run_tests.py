@@ -56,6 +56,7 @@ QUICK = (
     "test_track_coverage_report", "test_track_audit_extensions",
     "test_track_audit_harness",
     "test_install_tree_audit", "test_track_metadata_delta_report",
+    "test_track_metadata_decision_report",
     "test_track_to_gtr2_fallback", "test_track_source_gap_report",
     "test_docs_consistency", "test_tmp_paths", "test_hat_safety",
     "test_source_vfs", "test_race07_unresolved_context",

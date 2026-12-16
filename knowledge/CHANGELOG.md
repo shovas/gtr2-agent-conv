@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-16 09:00:00 -0500
+- N13/N16: added `track_metadata_decision_report.py` + quick tests; 25 track
+  title roots scanned, 147 valid source HATs -> 24 stock template-transfer
+  layouts/84 regeneration/593 source-side omission; aggregated 23 archived
+  metadata-delta/harness cases (23 clean, 112 explained AIW drops); report
+  `hat_track_metadata_decisions_20261216.json`; RaceRoom converter omits
+  source `.hat` caches for regeneration.
 ## 2026-12-16 08:30:00 -0500
 - N7/N21: audio_ui_inventory now scans game-level Sounds/Audio/UIData roots and
   resolves 26,337/27,881 `.aud/.sfx` refs against 9,663 game sound files;

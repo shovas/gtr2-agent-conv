@@ -8,8 +8,11 @@ and references it from a JCA-wrapped ``.trk`` through ``SearchPath`` entries
 * converts every loose GMT of the location with ``raceroom_to_gtr2`` and
   writes it at the same relative path (GTR2 finds loose files via SearchPath);
 * carries textures and other media unchanged;
-* decrypts the JCA-wrapped text configs (``.trk/.gdb/.cam/.aiw/.grd/.hat``)
+* decrypts the JCA-wrapped text configs (``.trk/.gdb/.cam/.aiw/.grd/.cin``)
   and rewrites the layout AIW to SimBin conventions;
+* omits source ``.hat`` caches (the shipped RaceRoom HATs are ``ver008``
+  caches with no same-layout stock GTR2 signature; let GTR2 regenerate the
+  HAT from the converted AIW/TRK like the other track converters);
 * leaves the TRK's SearchPath structure intact (paths rewritten to be
   relative to the output root).
 
@@ -32,7 +35,7 @@ import media_tool
 import raceroom_to_gtr2
 import simbin_text_tool as stt
 
-CONFIG_SUFFIXES = (".trk", ".gdb", ".cam", ".aiw", ".grd", ".hat", ".cin")
+CONFIG_SUFFIXES = (".trk", ".gdb", ".cam", ".aiw", ".grd", ".cin")
 
 
 def _config_bytes(path: Path) -> bytes:
@@ -57,7 +60,7 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     gmt_format.parse_gmt("template.gmt", data=template)
     report = {"location": location.name, "layout": layout.name,
               "gmt_converted": 0, "gmt_failed": 0, "copied": 0,
-              "configs": [], "errors": []}
+              "configs": [], "source_hats_omitted": [], "errors": []}
     files = [p for p in sorted(location.rglob("*")) if p.is_file()]
     gmt_paths = [p for p in files if p.suffix.lower() == ".gmt"]
     if limit:
@@ -104,6 +107,9 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             except Exception as exc:  # keep going; classify instead of crashing
                 report["gmt_failed"] += 1
                 report["errors"].append(f"{rel}: {type(exc).__name__}: {exc}"[:160])
+        elif suffix == ".hat":
+            report["source_hats_omitted"].append(str(rel))
+            continue
         elif suffix in CONFIG_SUFFIXES:
             data = _config_bytes(path)
             if suffix == ".aiw":
@@ -149,6 +155,7 @@ def main(argv=None) -> int:
         Path(args.report).write_text(json.dumps(report, indent=2))
     print(f"gmt_converted={report['gmt_converted']} gmt_failed={report['gmt_failed']} "
           f"copied={report['copied']} configs={len(report['configs'])} "
+          f"hats_omitted={len(report['source_hats_omitted'])} "
           f"errors={len(report['errors'])}")
     return 0
 
