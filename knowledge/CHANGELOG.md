@@ -1,5 +1,11 @@
 # Knowledge changelog
 
+## 2026-12-16 12:00:00 -0500
+- N32: `scgt_aiw_mapping.py` adds `partial_aiw_draft`/CLI draft adapter emitting
+  emit-ready-only wp_pos/wp_width/derived wp_perp (explicit non-valid GTR2 draft,
+  blocked zero-tangent comments, omitted sections/fields/blocker report/SHA-256);
+  ATLD.AIW draft 460 waypoints 460/460/460 emitted, 0 blocked tangents archived
+  (`scgt_aiw_partial_draft_ATLD_20261216.txt`); mapping report refreshed/tested.
 ## 2026-12-16 11:30:00 -0500
 - N8/N15: assembled fresh multi-title combined track install tree from RaceRoom2
   Imola_2008 + BMW Nuerburgring + SCGT ATLN1 plus 729 shared metadata files:

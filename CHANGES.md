@@ -2,6 +2,22 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 12:00:00 -0500 - Add SCGT partial AIW draft adapter for emit-ready fields (N32)
+
+- Added `partial_aiw_draft()` / `draft_from_scene_member()` and CLI
+  `--draft-member NAME --draft-out FILE` to `scgt_aiw_mapping.py`: emits a
+  clearly-marked **draft only / NOT A VALID GTR2 AIW** projection containing
+  only emit-ready `wp_pos`/`wp_width` and derived `wp_perp` from valid
+  prev→next tangents; zero/missing tangents emit blocked comments rather than
+  fabricated vectors. Report includes emitted/blocked counts, omitted sections
+  (GRID/PITS/TELEPORT/Features), blockers, decisions and SHA-256.
+- Representative `ATLD.AIW` draft: 460 waypoints, emitted `wp_pos`/`wp_width`/
+  `wp_perp` 460/460/460, 0 blocked tangents; unproven `wp_ptrs`, `wp_score` and
+  7 missing required fields explicitly omitted. Archived
+  `scgt_aiw_partial_draft_ATLD_20261216.txt` + refreshed
+  `scgt_aiw_mapping_20261216.json`; quick tests cover normal and zero-tangent
+  drafts. Full old-schema AIW synthesis remains blocked.
+
 ## 2026-12-16 11:30:00 -0500 - Assemble multi-title install tree and add SCGT AIW mapping decisions (N8/N15/N32)
 
 - Fresh combined install tree (`install_tree_multititle_20261216.json`) from

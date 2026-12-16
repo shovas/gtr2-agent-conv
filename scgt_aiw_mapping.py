@@ -438,6 +438,114 @@ def mapping_plan(parsed: dict | None = None) -> dict:
     }
 
 
+def _fmt_tuple(values: tuple[float, ...], digits: int = 4) -> str:
+    return "(" + ",".join(f"{v:.{digits}f}" for v in values) + ")"
+
+
+def partial_aiw_draft(parsed: dict, source_name: str = "") -> tuple[str, dict]:
+    """Emit a clearly-marked partial AIW draft for emit-ready fields only.
+
+    The draft is **not** a valid GTR2 AIW: it contains only direct
+    ``wp_pos``/``wp_width`` and derived ``wp_perp`` values plus top-level
+    blocker comments. ``[GRID]/[PITS]/[TELEPORT]/[Features]`` and unproven
+    waypoint fields are omitted and reported. Returns ``(draft_text, report)``.
+    """
+    import hashlib
+    waypoints = parsed.get("waypoints") or []
+    count = len(waypoints)
+    emitted_perp = 0
+    blocked_perp = 0
+    emitted_width = 0
+    lines = [
+        "// DRAFT ONLY - partial SCGT->GTR2 AIW projection; NOT A VALID GTR2 AIW",
+        f"// source: {source_name or parsed.get('name', '')}",
+        "// emit-ready fields: wp_pos, wp_width, derived wp_perp",
+        "// omitted/blocked: [GRID], [PITS], [TELEPORT], [Features],",
+        "// wp_score, wp_ptrs[3], wp_dwidth, wp_path, wp_galpha, "
+        "wp_groove_lat, wp_event, wp_branchID, wp_bitfields",
+        "// source-only: wp_ori, wp_opt, wp_depth, wp_ins",
+        "",
+        "[Waypoint]",
+        f"number_waypoints={count}",
+    ]
+    if parsed.get("lap_length") is not None:
+        lines.append(f"lap_length={parsed['lap_length']:.6f}")
+    for index, wp in enumerate(waypoints):
+        pos = wp.get("pos") or ()
+        width = wp.get("width") or ()
+        ptrs = wp.get("ptrs") or ()
+        if len(pos) == 3:
+            lines.append(f"// waypoint {index}")
+            lines.append(f"wp_pos={_fmt_tuple(pos)}")
+        if len(width) == 4:
+            lines.append(f"wp_width={_fmt_tuple(width)}")
+            emitted_width += 1
+        perp = None
+        if len(ptrs) == 4 and 0 <= ptrs[0] < count and 0 <= ptrs[1] < count:
+            prev_wp = waypoints[ptrs[0]]
+            next_wp = waypoints[ptrs[1]]
+            prev_pos = prev_wp.get("pos") or ()
+            next_pos = next_wp.get("pos") or ()
+            if len(prev_pos) == 3 and len(next_pos) == 3:
+                dx = next_pos[0] - prev_pos[0]
+                dz = next_pos[2] - prev_pos[2]
+                norm = math.hypot(dx, dz)
+                if norm > 1e-9:
+                    perp = (dz / norm, 0.0, -dx / norm)
+        if perp is not None:
+            lines.append(f"wp_perp={_fmt_tuple(perp)}")
+            emitted_perp += 1
+        else:
+            lines.append("// blocked wp_perp: no valid prev/next tangent")
+            blocked_perp += 1
+        lines.append("// blocked: wp_ptrs wp_score wp_dwidth wp_path wp_galpha "
+                     "wp_groove_lat wp_event wp_branchID wp_bitfields")
+    text = "\n".join(lines) + "\n"
+    plan = mapping_plan(parsed)
+    report = {
+        "source": source_name or parsed.get("name", ""),
+        "status": "partial_draft_emit_ready_only",
+        "valid_gtr2_aiw": False,
+        "waypoints": count,
+        "emitted": {
+            "wp_pos": sum(1 for wp in waypoints if len(wp.get("pos") or ()) == 3),
+            "wp_width": emitted_width,
+            "wp_perp": emitted_perp,
+        },
+        "blocked": {
+            "wp_perp_no_valid_tangent": blocked_perp,
+            "wp_ptrs_field3": count,
+            "wp_score": count,
+            "wp_dwidth": count,
+            "wp_path": count,
+            "wp_galpha": count,
+            "wp_groove_lat": count,
+            "wp_event": count,
+            "wp_branchid": count,
+            "wp_bitfields": count,
+        },
+        "omitted_sections": ["GRID", "PITS", "TELEPORT", "Features"],
+        "blockers": plan["blockers"],
+        "decision_report": plan["decision_report"],
+        "draft_sha256": hashlib.sha256(text.encode("latin-1")).hexdigest(),
+    }
+    return text, report
+
+
+def draft_from_scene_member(scene_mas: str | Path,
+                            member_name: str) -> tuple[str, dict]:
+    """Build a partial AIW draft from one named Scene.mas AIW member."""
+    _mt, entries = mas_tool.read_archive(scene_mas)
+    wanted = member_name.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    for entry in entries:
+        if (entry.data is not None
+                and entry.name.replace("\\", "/").rsplit("/", 1)[-1].lower()
+                == wanted):
+            parsed = parse_old_scgt_aiw(entry.data, entry.name)
+            return partial_aiw_draft(parsed, entry.name)
+    raise KeyError(f"AIW member {member_name!r} not found")
+
+
 def inventory_scene_aiw_mapping(scene_mas: str | Path) -> dict:
     """Parse all old AIWs in Scene.mas and aggregate mapping evidence."""
     path = Path(scene_mas)
@@ -607,13 +715,28 @@ def main(argv: list[str] | None = None) -> int:
                     help="SportsCarGtUsa/dat/Scene.mas")
     ap.add_argument("--calibrate", action="store_true",
                     help="include stock-corpus wp_perp calibration in report")
+    ap.add_argument("--draft-member", default=None,
+                    help="emit a partial AIW draft for this Scene.mas member")
+    ap.add_argument("--draft-out", default=None,
+                    help="write partial draft text here (with --draft-member)")
     ap.add_argument("--report", default=None, help="write JSON report here")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
+    if args.draft_out and not args.draft_member:
+        ap.error("--draft-out requires --draft-member")
     report = inventory_scene_aiw_mapping(args.scene_mas)
     report["generated_at"] = datetime.now(timezone.utc).isoformat()
     if args.calibrate:
         report["wp_perp_calibration"] = calibrate_wp_perp()
+    if args.draft_member:
+        draft_text, draft_report = draft_from_scene_member(
+            args.scene_mas, args.draft_member)
+        report["partial_aiw_draft"] = draft_report
+        if args.draft_out:
+            draft_path = Path(args.draft_out)
+            draft_path.parent.mkdir(parents=True, exist_ok=True)
+            draft_path.write_text(draft_text, encoding="latin-1")
+            draft_report["draft_path"] = str(draft_path)
     if args.report:
         out = Path(args.report)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -625,6 +748,7 @@ def main(argv: list[str] | None = None) -> int:
             "summary": report["summary"],
             "wp_perp_calibration": report.get("wp_perp_calibration"),
             "ready_for_full_aiw": report["mapping_plan"]["ready_for_full_aiw"],
+            "partial_aiw_draft": report.get("partial_aiw_draft"),
         }, indent=2, sort_keys=True))
     return 0
 

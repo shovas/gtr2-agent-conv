@@ -91,6 +91,42 @@ class ScgtAiwMappingTest(unittest.TestCase):
             decisions["missing_required_waypoint_fields"]["decision"],
             "blocked_no_fabrication")
 
+    def test_partial_aiw_draft_emit_ready_and_blockers(self):
+        aiw = (
+            "[Waypoint]\r\nnumber_waypoints=3\r\nlap_length=20.0\r\n"
+            "wp_pos=(0,0,0)\r\nwp_width=(1,2,3,4)\r\nwp_score=(0,0,0,0)\r\n"
+            "wp_ptrs=(2,1,-1,-2)\r\n"
+            "wp_pos=(10,0,0)\r\nwp_width=(1,2,3,4)\r\nwp_score=(0,10,0,0)\r\n"
+            "wp_ptrs=(0,2,-1,-2)\r\n"
+            "wp_pos=(20,0,0)\r\nwp_width=(1,2,3,4)\r\nwp_score=(0,20,0,0)\r\n"
+            "wp_ptrs=(1,0,-1,-2)\r\n")
+        parsed = mapping.parse_old_scgt_aiw(aiw, "DRAFT.AIW")
+        text, report = mapping.partial_aiw_draft(parsed, "DRAFT.AIW")
+        self.assertIn("DRAFT ONLY", text)
+        self.assertIn("NOT A VALID GTR2 AIW", text)
+        self.assertEqual(report["status"], "partial_draft_emit_ready_only")
+        self.assertFalse(report["valid_gtr2_aiw"])
+        self.assertEqual(report["emitted"]["wp_pos"], 3)
+        self.assertEqual(report["emitted"]["wp_width"], 3)
+        self.assertEqual(report["emitted"]["wp_perp"], 3)
+        self.assertEqual(report["blocked"]["wp_perp_no_valid_tangent"], 0)
+        self.assertEqual(report["blocked"]["wp_score"], 3)
+        self.assertEqual(report["blocked"]["wp_dwidth"], 3)
+        self.assertEqual(report["omitted_sections"],
+                         ["GRID", "PITS", "TELEPORT", "Features"])
+        self.assertIn("wp_perp=(0.0000,0.0000,-1.0000)", text)
+        self.assertNotIn("\nwp_score=", text)
+        self.assertTrue(report["blockers"])
+        decisions = {d["area"]: d for d in report["decision_report"]}
+        self.assertFalse(decisions["PITS"]["emit_ready"])
+        # Zero-tangent pointers yield blocked wp_perp lines, never fabricated perps.
+        bad = aiw.replace("wp_ptrs=(2,1,-1,-2)", "wp_ptrs=(0,0,-1,-2)")
+        parsed_bad = mapping.parse_old_scgt_aiw(bad, "BAD.AIW")
+        text_bad, report_bad = mapping.partial_aiw_draft(parsed_bad)
+        self.assertGreaterEqual(
+            report_bad["blocked"]["wp_perp_no_valid_tangent"], 1)
+        self.assertIn("blocked wp_perp", text_bad)
+
     def test_pointer_and_declared_mismatch_reported(self):
         bad = SYNTHETIC_AIW.replace(
             "number_waypoints=2", "number_waypoints=3").replace(
