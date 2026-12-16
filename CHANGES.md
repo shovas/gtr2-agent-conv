@@ -2,6 +2,22 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 10:00:00 -0500 - Parse SCGT old-schema AIWs and classify GTR2 mappings (N32)
+
+- Added `scgt_aiw_mapping.py` + quick tests: parses all 29 `Scene.mas` AIWs
+  (27 track AIWs/13,809 waypoints/620 slot records, 0 pointer or declared-count
+  problems, 2 terrain tables) and emits a GTR2 mapping evidence report.
+- Slot classification: 576 grid-capable (`AVPos/AVOrient`), 599 pit-capable
+  (`AVPitPos/AVPitOri`), 555 both, 21 grid-only, 44 pit-only records (old slot
+  list pads grid/pit independently); `[GRID]` schema candidate, `[PITS]`
+  partial (garage/SCR/TeamIndex missing), `[TELEPORT]`/`[Features]` blocked.
+- Waypoint classification: `wp_pos`/`wp_width` direct; `wp_perp` derived from
+  prev→next tangent and calibrated on 12 stock AIWs/8,553 points (median
+  `2.01e-4`, p99 `0.0174`); old 4-field `wp_score` partial; missing GTR2 fields
+  (`wp_dwidth/wp_path/wp_galpha/wp_groove_lat/wp_event/wp_branchID/
+  wp_bitfields`) explicitly blocked. Archived report
+  `scgt_aiw_mapping_20261216.json`; no unproven values fabricated.
+
 ## 2026-12-16 09:30:00 -0500 - Convert SCGT archive-only track geometry, TRK and GDB (N32)
 
 - Added `scgt_track_to_gtr2.py` + quick tests: resolves SCGT `Scene.mas`

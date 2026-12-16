@@ -1,0 +1,566 @@
+#!/usr/bin/env python3
+"""Bounded parser and GTR2-mapping planner for old slot-era SCGT AIWs.
+
+Sports Car GT (and F1 2000/F1CS2000) ship an older AIW schema: ``[SlotNN]``
+records with ``AVPos``/``AVOrient``/``AVPitPos``/``AVPitOri`` plus ``[Waypoint]``
+records carrying ``wp_pos/wp_ori/wp_width/wp_score/wp_opt/wp_depth/wp_ins/
+wp_ptrs``.  GTR2 expects ``[GRID]/[PITS]/[TELEPORT]`` and a different set of
+waypoint fields.
+
+This module parses the old records, validates structural invariants, and emits
+an explicit mapping plan that separates:
+
+* schema-direct fields (``wp_pos``/``wp_width``; old ``wp_ptrs`` first three
+  pointer fields);
+* corpus-calibrated derivation (``wp_perp`` from the prev->next tangent in XZ);
+* schema-compatible candidates needing runtime confirmation (old
+  ``AVPos``/``AVOrient`` -> GTR2 ``[GRID]`` Pos/Ori);
+* partial/blocked mappings (``PITS`` pit positions map but garage/SCR records
+  are absent; ``TELEPORT`` has a different GTR2 coordinate set; old 4-field
+  ``wp_score`` checkpoint schema differs; missing GTR2 waypoint fields cannot
+  be fabricated).
+
+No values are invented: the report exists to make the remaining blockers,
+their counts, and the proven mapping surface explicit and testable.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import math
+import re
+import statistics
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import mas_tool  # noqa: E402
+
+OLD_REQUIRED_FIELDS = (
+    "wp_pos", "wp_ori", "wp_width", "wp_score", "wp_opt", "wp_depth",
+    "wp_ins", "wp_ptrs",
+)
+GTR2_WAYPOINT_FIELDS = (
+    "wp_pos", "wp_perp", "wp_width", "wp_dwidth", "wp_path", "wp_galpha",
+    "wp_score", "wp_groove_lat", "wp_event", "wp_branchid", "wp_bitfields",
+    "wp_ptrs",
+)
+PERP_CALIBRATION = {
+    "formula": "dx=next.x-prev.x; dz=next.z-prev.z; perp=(dz/n, 0.0, -dx/n); "
+               "n=hypot(dx,dz)",
+    "verified_files": 12,
+    "verified_waypoints": 8553,
+    "median_abs_component_error": 0.00020112014175618302,
+    "p99_abs_component_error": 0.017446222053016245,
+    "max_abs_component_error": 0.026352887769111353,
+    "corpora": ["GTR2", "GTL", "Race07", "GTR1"],
+    "note": "computed on sampled stock track waypoints; requires valid "
+            "prev/next pointer positions with non-zero horizontal tangent",
+}
+
+
+def _float_tuple(raw: str | None, limit: int | None = None) -> tuple[float, ...]:
+    if not raw:
+        return ()
+    values = [float(x) for x in re.findall(
+        r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", raw)]
+    return tuple(values[:limit] if limit else values)
+
+
+def _int_tuple(raw: str | None) -> tuple[int, ...]:
+    if not raw:
+        return ()
+    return tuple(int(x) for x in re.findall(r"-?\d+", raw))
+
+
+def _slot_mapping_counts(slots: list[dict]) -> dict:
+    """Count old slot records that actually carry grid and/or pit fields."""
+    grid = sum(1 for slot in slots
+               if len(slot.get("AVPos", ())) == 3
+               and len(slot.get("AVOrient", ())) == 3)
+    pit = sum(1 for slot in slots
+              if len(slot.get("AVPitPos", ())) == 3
+              and len(slot.get("AVPitOri", ())) == 3)
+    complete = sum(1 for slot in slots if slot.get("complete"))
+    return {
+        "indexed_slot_records": len(slots),
+        "grid_slot_records": grid,
+        "pit_slot_records": pit,
+        "complete_both_records": complete,
+        "grid_only_records": grid - complete,
+        "pit_only_records": pit - complete,
+        "records_missing_all": max(0, len(slots) - grid - pit + complete),
+    }
+
+
+def parse_old_scgt_aiw(data: bytes | str, name: str = "") -> dict:
+    """Parse one old SCGT/F1-2000-style slot-era AIW into typed records."""
+    text = data.decode("latin-1") if isinstance(data, (bytes, bytearray)) else data
+    sections = re.findall(r"(?m)^\s*\[([^\]]+)\]", text)
+    slots = []
+    for match in re.finditer(
+            r"(?ims)^\s*\[Slot\s*(\d+)\]\s*\r?\n(.*?)(?=^\s*\[|\Z)", text):
+        attrs: dict[str, str] = {}
+        for line in match.group(2).splitlines():
+            code = line.split("//", 1)[0].strip()
+            if "=" in code:
+                key, value = code.split("=", 1)
+                attrs[key.strip().lower()] = value.strip()
+        avpos = _float_tuple(attrs.get("avpos"), 3)
+        avorient = _float_tuple(attrs.get("avorient"), 3)
+        avpitpos = _float_tuple(attrs.get("avpitpos"), 3)
+        avpitori = _float_tuple(attrs.get("avpitori"), 3)
+        slots.append({
+            "index": int(match.group(1)),
+            "AVPos": avpos,
+            "AVOrient": avorient,
+            "AVPitPos": avpitpos,
+            "AVPitOri": avpitori,
+            "fields_present": sorted(
+                k for k in ("avpos", "avorient", "avpitpos", "avpitori")
+                if k in attrs),
+            "complete": all(
+                k in attrs for k in
+                ("avpos", "avorient", "avpitpos", "avpitori"))
+            and len(avpos) == 3 and len(avorient) == 3
+            and len(avpitpos) == 3 and len(avpitori) == 3,
+        })
+    waypoint_section = re.search(
+        r"(?ims)^\s*\[Waypoint\]\s*\r?\n(.*?)(?=\r?\n\[|\Z)", text)
+    waypoints: list[dict] = []
+    declared = None
+    lap_length = None
+    field_counts: collections.Counter = collections.Counter()
+    if waypoint_section:
+        current: dict | None = None
+        for line in waypoint_section.group(1).splitlines():
+            code = line.split("//", 1)[0].strip()
+            if "=" not in code:
+                continue
+            key, value = code.split("=", 1)
+            key = key.strip().lower()
+            value = value.strip()
+            field_counts[key] += 1
+            if key == "number_waypoints":
+                declared = int(float(value))
+                continue
+            if key == "lap_length":
+                lap_length = float(value)
+                continue
+            if key == "wp_pos":
+                if current is not None:
+                    waypoints.append(current)
+                current = {"pos": _float_tuple(value, 3),
+                           "fields": ["wp_pos"]}
+                continue
+            if current is None:
+                continue
+            current["fields"].append(key)
+            if key in ("wp_ori", "wp_width", "wp_score", "wp_opt"):
+                current[key[3:]] = _float_tuple(value)
+            elif key in ("wp_ptrs",):
+                current["ptrs"] = _int_tuple(value)
+            elif key in ("wp_depth", "wp_ins"):
+                current[key[3:]] = value.strip().strip('"')
+            else:
+                current[key] = value
+        if current is not None:
+            waypoints.append(current)
+    ptr_problems = 0
+    for index, wp in enumerate(waypoints):
+        ptrs = wp.get("ptrs")
+        if not ptrs or len(ptrs) != 4:
+            ptr_problems += 1
+            continue
+        for value in ptrs[:3]:
+            if value != -1 and not (0 <= value < len(waypoints)):
+                ptr_problems += 1
+                break
+    return {
+        "name": name,
+        "sections": sections,
+        "slots": slots,
+        "slot_count": len(slots),
+        "declared_waypoints": declared,
+        "waypoint_count": len(waypoints),
+        "waypoint_count_matches": declared == len(waypoints),
+        "lap_length": lap_length,
+        "waypoints": waypoints,
+        "waypoint_field_counts": dict(sorted(field_counts.items())),
+        "pointer_problems": ptr_problems,
+        "has_waypoint_section": bool(waypoint_section),
+    }
+
+
+def mapping_plan(parsed: dict | None = None) -> dict:
+    """Return status classifications for old-AIW -> GTR2 mappings."""
+    parsed = parsed or {}
+    slots = parsed.get("slots", [])
+    waypoints = parsed.get("waypoints", [])
+    field_counts = parsed.get("waypoint_field_counts", {})
+    has_waypoints = bool(waypoints)
+    old_ptr4 = sorted({wp.get("ptrs", ())[3] for wp in waypoints
+                       if len(wp.get("ptrs", ())) == 4})
+    slot_counts = _slot_mapping_counts(slots)
+    return {
+        "schema": "old_scgt_slot_waypoint",
+        "target_schema": "gtr2_aiw",
+        "ready_for_full_aiw": False,
+        "status_definitions": {
+            "direct": "same field name, arity and semantics demonstrated on "
+                      "source/target; safe to copy",
+            "derived": "target field computable from source values by a "
+                       "corpus-calibrated formula",
+            "schema_candidate": "field names/shapes match target and geometry "
+                                "is consistent, but runtime confirmation is still "
+                                "required before claiming a full mapping",
+            "partial": "some subfields map directly while others remain "
+                       "unproven or missing",
+            "blocked": "required target data/semantics missing or unproven; "
+                       "values must not be fabricated",
+            "source_only": "source field has no proven GTR2 target and is "
+                           "dropped/reported only",
+        },
+        "waypoint_fields": {
+            "wp_pos": {
+                "status": "direct", "target": "wp_pos",
+                "evidence": "3-float world position shared by both schemas",
+            },
+            "wp_width": {
+                "status": "direct", "target": "wp_width",
+                "evidence": "same 4-float left/right/far-edge width vector",
+            },
+            "wp_ptrs": {
+                "status": "partial", "target": "wp_ptrs",
+                "direct_fields": [0, 1, 2],
+                "unproven_fields": [3],
+                "source_field3_observed_values": old_ptr4,
+                "evidence": "fields 0/1 are previous/next indices with branch "
+                            "continuation in field 2; field 3 is old-specific "
+                            "(-2 main path/-1/0..31 auxiliary index), not the "
+                            "GTR2 class/branch field",
+            },
+            "wp_perp": {
+                "status": "derived", "target": "wp_perp",
+                "formula": PERP_CALIBRATION["formula"],
+                "requires": "wp_pos + wp_ptrs[0:2]",
+                "calibration": {
+                    key: PERP_CALIBRATION[key] for key in (
+                        "verified_files", "verified_waypoints",
+                        "median_abs_component_error",
+                        "p99_abs_component_error",
+                        "max_abs_component_error", "corpora")}, 
+            },
+            "wp_score": {
+                "status": "partial", "target": "wp_score",
+                "subfields": {
+                    "lap_distance": "direct_candidate (source field 1 matches "
+                                    "lap distance ordering/ranges)",
+                    "checkpoint_sector": "blocked (old first field is -1..13; "
+                                         "GTR2 stock sector is 0..2; no verified "
+                                         "conversion)",
+                },
+                "source_field_count": 4 if not has_waypoints or any(
+                    len(wp.get("score", ())) >= 4 for wp in waypoints) else 2,
+                "evidence": "old F1-2000-derived 4-field score vs GTR2 "
+                            "2-field (sector, lap distance)",
+            },
+            "wp_dwidth": {
+                "status": "blocked", "reason": "absent in old SCGT AIW",
+            },
+            "wp_path": {
+                "status": "blocked", "reason": "absent in old SCGT AIW",
+            },
+            "wp_galpha": {
+                "status": "blocked", "reason": "absent in old SCGT AIW",
+            },
+            "wp_groove_lat": {
+                "status": "blocked", "reason": "absent in old SCGT AIW",
+            },
+            "wp_event": {
+                "status": "blocked", "reason": "absent in old SCGT AIW",
+            },
+            "wp_branchid": {
+                "status": "blocked",
+                "reason": "no proven mapping from old wp_ptrs[3] values",
+            },
+            "wp_bitfields": {
+                "status": "blocked",
+                "reason": "absent in old SCGT AIW; depends on unproven branch/"
+                          "class mapping",
+            },
+            "wp_ori": {
+                "status": "source_only", "reason": "old two-float tangent field; "
+                "no GTR2 waypoint key",
+            },
+            "wp_opt": {
+                "status": "source_only", "reason": "old three-float optimizer "
+                "field; no verified GTR2 equivalent",
+            },
+            "wp_depth": {
+                "status": "source_only", "reason": "old terrain/depth hex string; "
+                "no GTR2 waypoint key",
+            },
+            "wp_ins": {
+                "status": "source_only", "reason": "old SCN instance/object "
+                "reference (sound/visual anchor); no GTR2 waypoint key",
+            },
+        },
+        "sections": {
+            "GRID": {
+                "status": "schema_candidate",
+                "source": "Slot AVPos/AVOrient (numbered slot records)",
+                "target": "GridIndex/Pos/Ori",
+                "slot_count": len(slots),
+                "slot_record_counts": slot_counts,
+                "direct_fields": ["AVPos->Pos", "AVOrient->Ori"],
+                "evidence": "old slot records with 3-float AVPos + 3-float "
+                            "AVOrient orientation map to GTR2 GRID GridIndex/"
+                            "Pos/Ori; some indexed slots carry only pit fields "
+                            "and must not become empty GRID entries; observed "
+                            "positions lie near track start/finish; runtime "
+                            "confirmation pending",
+            },
+            "PITS": {
+                "status": "partial",
+                "source": "Slot AVPitPos/AVPitOri (numbered slot records)",
+                "direct_candidate_fields": ["AVPitPos->PitPos",
+                                            "AVPitOri->PitOri"],
+                "slot_record_counts": slot_counts,
+                "missing_required": ["GarPos", "GarOri", "ScrPos", "ScrOri",
+                                     "TeamIndex"],
+                "evidence": "old slots have only one pit position/orientation "
+                            "per pit record and some indexed slots are grid-only; "
+                            "GTR2 PITS needs indexed 4-float garage/SCR records "
+                            "and team indices not present in old AIW",
+            },
+            "TELEPORT": {
+                "status": "blocked",
+                "source": "no dedicated old field (Slot AVPos is not proven to "
+                          "be TELEPORT)",
+                "missing_required": ["GridIndex", "Pos", "Ori"],
+                "evidence": "stock GTR2 GRID and TELEPORT hold different "
+                            "coordinate sets/counts for the same track "
+                            "(e.g. 3Donington 43 vs 104 entries); mapping "
+                            "AVPos to TELEPORT is unproven",
+            },
+            "Features": {
+                "status": "blocked",
+                "reason": "old AIW has no [Features]; GTR2 capacities "
+                          "(pitlanes/startinggrid/pitspots/garagespots) are not "
+                          "simple slot counts",
+            },
+        },
+        "required_gtr2_waypoint_fields": list(GTR2_WAYPOINT_FIELDS),
+        "source_waypoint_fields_observed": sorted(
+            set(field_counts) - {"number_waypoints", "lap_length"}),
+        "blockers": [
+            "GTR2 required waypoint fields absent: wp_dwidth/wp_path/wp_galpha/"
+            "wp_groove_lat/wp_event/wp_branchID/wp_bitfields",
+            "old wp_score checkpoint/sector schema has no proven conversion",
+            "old wp_ptrs[3] auxiliary index is not the GTR2 branch/class field",
+            "old slot list pads grid and pit records independently: some slots "
+            "carry only AVPos/AVOrient and others only AVPitPos/AVPitOri",
+            "Slot AVPitPos/AVPitOri alone cannot populate GTR2 PITS garage/SCR "
+            "records",
+            "GTR2 TELEPORT coordinate set has no proven source mapping",
+        ],
+    }
+
+
+def inventory_scene_aiw_mapping(scene_mas: str | Path) -> dict:
+    """Parse all old AIWs in Scene.mas and aggregate mapping evidence."""
+    path = Path(scene_mas)
+    _mt, entries = mas_tool.read_archive(path)
+    per_file = []
+    totals = {
+        "aiw_members": 0, "track_aiw_files": 0, "terrain_or_config_files": 0,
+        "total_slots": 0, "slots_complete": 0, "total_waypoints": 0,
+        "all_declared_counts_match": True, "pointer_problems": 0,
+        "files_with_slot_sections": 0, "files_with_waypoint_sections": 0,
+        "grid_slot_records": 0, "pit_slot_records": 0,
+        "complete_both_slot_records": 0, "grid_only_slot_records": 0,
+        "pit_only_slot_records": 0,
+        "slot_count_distribution": {}, "slot_field_presence": {},
+        "waypoint_field_presence": {}, "score_field_count_distribution": {},
+    }
+    slot_dist: collections.Counter = collections.Counter()
+    slot_fields: collections.Counter = collections.Counter()
+    wp_fields: collections.Counter = collections.Counter()
+    score_counts: collections.Counter = collections.Counter()
+    for entry in entries:
+        if entry.data is None or Path(entry.name).suffix.lower() != ".aiw":
+            continue
+        totals["aiw_members"] += 1
+        parsed = parse_old_scgt_aiw(entry.data, entry.name)
+        is_track = parsed["has_waypoint_section"]
+        if not is_track:
+            totals["terrain_or_config_files"] += 1
+            per_file.append({
+                "file": entry.name, "kind": "terrain_or_config",
+                "slots": parsed["slot_count"],
+                "sections": parsed["sections"][:8],
+            })
+            continue
+        totals["track_aiw_files"] += 1
+        totals["total_slots"] += parsed["slot_count"]
+        totals["total_waypoints"] += parsed["waypoint_count"]
+        totals["pointer_problems"] += parsed["pointer_problems"]
+        totals["all_declared_counts_match"] = (
+            totals["all_declared_counts_match"]
+            and parsed["waypoint_count_matches"])
+        if parsed["slot_count"]:
+            totals["files_with_slot_sections"] += 1
+        totals["files_with_waypoint_sections"] += 1
+        slot_dist[str(parsed["slot_count"])] += 1
+        slot_counts = _slot_mapping_counts(parsed["slots"])
+        totals["slots_complete"] += sum(
+            1 for slot in parsed["slots"] if slot["complete"])
+        totals["grid_slot_records"] += slot_counts["grid_slot_records"]
+        totals["pit_slot_records"] += slot_counts["pit_slot_records"]
+        totals["complete_both_slot_records"] += slot_counts[
+            "complete_both_records"]
+        totals["grid_only_slot_records"] += slot_counts["grid_only_records"]
+        totals["pit_only_slot_records"] += slot_counts["pit_only_records"]
+        for slot in parsed["slots"]:
+            for field in slot["fields_present"]:
+                slot_fields[field] += 1
+        for field in parsed["waypoint_field_counts"]:
+            if field not in ("number_waypoints", "lap_length"):
+                wp_fields[field] += 1
+        score_widths = {len(wp.get("score", ())) for wp in parsed["waypoints"]}
+        for width in score_widths:
+            score_counts[str(width)] += 1
+        per_file.append({
+            "file": entry.name, "kind": "track_aiw",
+            "slot_count": parsed["slot_count"],
+            "slot_record_counts": slot_counts,
+            "waypoints": parsed["waypoint_count"],
+            "declared_waypoints": parsed["declared_waypoints"],
+            "waypoint_count_matches": parsed["waypoint_count_matches"],
+            "lap_length": parsed["lap_length"],
+            "has_slot_sections": parsed["slot_count"] > 0,
+            "sections": parsed["sections"][:40],
+            "pointer_problems": parsed["pointer_problems"],
+        })
+    totals["slot_count_distribution"] = dict(sorted(slot_dist.items()))
+    totals["slot_field_presence"] = dict(sorted(slot_fields.items()))
+    totals["waypoint_field_presence"] = dict(sorted(wp_fields.items()))
+    totals["score_field_count_distribution"] = dict(sorted(score_counts.items()))
+    plan = mapping_plan()
+    plan["sections"]["GRID"]["slot_count"] = totals["total_slots"]
+    plan["sections"]["GRID"]["slot_record_counts"] = {
+        "indexed_slot_records": totals["total_slots"],
+        "grid_slot_records": totals["grid_slot_records"],
+        "pit_slot_records": totals["pit_slot_records"],
+        "complete_both_records": totals["complete_both_slot_records"],
+        "grid_only_records": totals["grid_only_slot_records"],
+        "pit_only_records": totals["pit_only_slot_records"],
+    }
+    plan["sections"]["PITS"]["slot_record_counts"] = dict(
+        plan["sections"]["GRID"]["slot_record_counts"])
+    return {
+        "scene_mas": str(path),
+        "summary": totals,
+        "files": per_file,
+        "mapping_plan": plan,
+    }
+
+
+def calibrate_wp_perp(corpus_root: str | Path | None = None,
+                      max_files_per_corpus: int = 3) -> dict:
+    """Recompute wp_perp derivation agreement on stock SimBin AIWs."""
+    import simbin_text_tool as stt
+    from corpus_paths import CORPUS_ROOT
+    root = Path(corpus_root) if corpus_root is not None else CORPUS_ROOT
+    sources = [
+        ("GTR2", root / "GTR2Steam/GameData/Locations"),
+        ("GTL", root / "GTLSteam/GameData/Locations"),
+        ("Race07", root / "Race07Complete/GameData/Locations"),
+        ("GTR1", root / "GTR1Vanilla/GameData/Locations"),
+    ]
+    errors: list[float] = []
+    per_corpus = {}
+    for label, locations in sources:
+        if not locations.is_dir():
+            continue
+        files = sorted(list(locations.rglob("*.AIW"))
+                       + list(locations.rglob("*.aiw")))
+        checked = 0
+        corpus_errors: list[float] = []
+        for file_path in files[:max_files_per_corpus]:
+            aiw = stt.parse_aiw(file_path.read_text(
+                encoding="latin-1", errors="replace"))
+            checked += 1
+            for wp in aiw.waypoints:
+                if (wp.wp_class() != 0 or not wp.pos or not wp.perp
+                        or wp.ptrs is None):
+                    continue
+                if not (0 <= wp.ptrs[0] < len(aiw.waypoints)
+                        and 0 <= wp.ptrs[1] < len(aiw.waypoints)):
+                    continue
+                prv = aiw.waypoints[wp.ptrs[0]]
+                nxt = aiw.waypoints[wp.ptrs[1]]
+                if not prv.pos or not nxt.pos:
+                    continue
+                dx = nxt.pos[0] - prv.pos[0]
+                dz = nxt.pos[2] - prv.pos[2]
+                norm = math.hypot(dx, dz)
+                if norm < 1e-9:
+                    continue
+                pred = (dz / norm, -dx / norm)
+                corpus_errors.append(math.hypot(
+                    wp.perp[0] - pred[0], wp.perp[2] - pred[1]))
+        errors.extend(corpus_errors)
+        if corpus_errors:
+            per_corpus[label] = {
+                "files": checked, "waypoints": len(corpus_errors),
+                "median_abs_component_error": statistics.median(corpus_errors),
+            }
+    if not errors:
+        return {"error": "no stock AIW corpus files found"}
+    ordered = sorted(errors)
+    return {
+        "formula": PERP_CALIBRATION["formula"],
+        "files": sum(v["files"] for v in per_corpus.values()),
+        "waypoints": len(errors),
+        "median_abs_component_error": statistics.median(errors),
+        "p99_abs_component_error": ordered[int(0.99 * len(ordered))],
+        "max_abs_component_error": max(errors),
+        "per_corpus": per_corpus,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--scene-mas", required=True,
+                    help="SportsCarGtUsa/dat/Scene.mas")
+    ap.add_argument("--calibrate", action="store_true",
+                    help="include stock-corpus wp_perp calibration in report")
+    ap.add_argument("--report", default=None, help="write JSON report here")
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args(argv)
+    report = inventory_scene_aiw_mapping(args.scene_mas)
+    report["generated_at"] = datetime.now(timezone.utc).isoformat()
+    if args.calibrate:
+        report["wp_perp_calibration"] = calibrate_wp_perp()
+    if args.report:
+        out = Path(args.report)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    if args.json or not args.report:
+        print(json.dumps(report, indent=2, sort_keys=True))
+    else:
+        print(json.dumps({
+            "summary": report["summary"],
+            "wp_perp_calibration": report.get("wp_perp_calibration"),
+            "ready_for_full_aiw": report["mapping_plan"]["ready_for_full_aiw"],
+        }, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

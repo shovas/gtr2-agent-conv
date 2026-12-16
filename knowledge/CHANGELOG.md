@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-16 10:00:00 -0500
+- N32: added `scgt_aiw_mapping.py` + quick tests; parsed 27 track AIWs
+  (13,809 waypoints/620 slot records: 576 grid-capable, 599 pit-capable, 555
+  both, 21 grid-only, 44 pit-only; 0 pointer/count problems) with mapping plan
+  (GRID candidate; PITS partial; TELEPORT blocked; `wp_pos`/`wp_width` direct;
+  `wp_perp` derived calibrated 12 AIWs/8,553 points median 2.01e-4; `wp_score`
+  partial; 7 GTR2 required fields blocked); report
+  `scgt_aiw_mapping_20261216.json`; full AIW synthesis remains blocked.
 ## 2026-12-16 09:30:00 -0500
 - N32: added `scgt_track_to_gtr2.py` + quick tests converting SCGT archive-only
   track geometry/TRK/GDB; probe 160 SCN/68,773 instances -> 4 non-rendered
