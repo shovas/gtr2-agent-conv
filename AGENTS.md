@@ -147,6 +147,9 @@ user-meaningful. Documentation accuracy completes a task.
 Persistent memory in `knowledge/`: `INDEX.md` (topic/keyword discovery),
 `SUMMARY.md` (verified state), `SOURCES.md` (source inventory), `topics/`
 (details + exact source locations), `CHANGELOG.md`.
+`WISDOM.md` (repo root) holds durable agent-level principles, preferences,
+best practices, and aspirations; consult it alongside these instructions and
+update it when prompts or verified experience yield durable guidance.
 **Every new doc/topic must be indexed or it is effectively invisible.** When you add
 a nested document (a new `knowledge/topics/*.md`, or a `docs/*.md` guide that future
 work depends on), also update `knowledge/INDEX.md` in the same change: add a topic row
