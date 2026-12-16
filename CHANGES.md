@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 02:20:00 -0500 - Fresh normal-tier verification after N8 championship GDB
+
+- Normal tier passed clean on latest code: **561 tests / 74 modules / 0 failures /
+  10 skipped / 586.1 s** (10 documented optional sample/binary skips; 300 s
+  guideline warning). Quick 352 / 51 / 0 / 8 / 38.8 s.
+
 ## 2026-12-16 02:10:00 -0500 - Add championship/series GDB generation to install assembler
 
 - Added `install_tree.write_championship_gdb()` and `--championship-gdb NAME`:

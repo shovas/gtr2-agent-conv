@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-16 02:20:00 -0500
+- Fresh normal tier after N8 championship GDB: 561 tests / 74 modules / 0
+  failures / 10 skipped / 586.1 s; quick 352 / 51 / 0 / 8 / 38.8 s.
 ## 2026-12-16 02:10:00 -0500
 - Added `install_tree.write_championship_gdb()` / `--championship-gdb` for
   stock-schema championship/root event GDBs from installed classes/TRK stems
