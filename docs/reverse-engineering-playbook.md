@@ -258,6 +258,40 @@ When a runtime trace line needs an explanation and no source is available:
    "sign-convention self-check" was inference, not code behaviour, and was
    withdrawn after reading the disassembly.
 
+## Documenting binary debugging, RE, and disassembly (mandatory policy)
+
+Debugging, disassembly, and reverse-engineering knowledge about EXEs or other
+binaries is **cumulative project capital**: it should grow into a reference
+that future sessions can extend, potentially toward complete reverse
+engineering. Do not leave it only in scratch scripts, logs, minidumps, or chat.
+
+For every binary investigation, record in an indexed `knowledge/topics/` topic
+(for GTR2 runtime findings see [`gtr2-runtime-re.md`](../knowledge/topics/gtr2-runtime-re.md)) and
+cross-link `docs/format-findings.md` / `docs/negative-results-index.md`:
+
+1. **Target identity** — binary name/version/PE kind/image base/size/SHA-256 if
+   available; note exact source copy or read-only corpus location (never commit
+   game binaries).
+2. **Address convention and load base** — report PE VA/RVA and file offsets,
+   and the formula `loaded = module_base + (PE_VA - image_base)`. Do not assume
+   a fixed loaded base: GTR2/PE binaries can load at varying addresses (observed
+   GTR2 bases `0x650000`, `0x710000`, `0xb50000`, `0x2e0000`). Parse the
+   minidump module list or `/proc/<pid>/maps`; a wrong delta silently points at
+   the wrong function.
+3. **Method/tools and reproducibility** — exact helper/disassembler/minidump
+   commands or script paths, minidump/trace filenames, run conditions, and
+   stock-vs-converted controls.
+4. **Verified facts vs inference** — field offsets/types/formulas, function
+   sites and calling conventions, branch conditions, call chains, struct maps,
+   memory-layout diagrams, and matching stock/comparison evidence. Label
+   unknowns/open questions explicitly.
+5. **Experiments and negatives** — what was tried, constants/bounds, controls,
+   rejected hypotheses, and crash signatures; preserve reproducible evidence
+   and update `docs/negative-results-index.md` for dead ends.
+6. **Index and cross-link** — add/update the `knowledge/INDEX.md` row and
+   related format/runtime docs; keep a reusable helper or test if the analysis
+   encodes durable logic.
+
 ## Repeatable loop
 
 1. Pick a source format and a target field the writer needs.

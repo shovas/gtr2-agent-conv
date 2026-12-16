@@ -2205,3 +2205,20 @@ Race07 GMTs required fixing three texture-record issues beyond §15:
 GP line crosses an NT tyre wall at (366,185), producing a
 deterministic crash there. PLR `Track File`/`AI Database File` and the
 driver's `--aiw` must name the same layout.
+
+## 17. GTR2 runtime GMT/HAT reverse engineering (2026-12-16)
+
+Detailed addresses, structs, call chains, minidump methodology and open
+questions are in the indexed topic
+[`knowledge/topics/gtr2-runtime-re.md`](../knowledge/topics/gtr2-runtime-re.md).
+Key verified results: PE loaded base varies per run (report PE VA/RVA and
+module-base delta); GMT header has four `(count, offset)` pairs at file
+`0x16c..0x18c` (mesh table, 36-byte Table A triangles, 16-byte Table B
+plane/normal records, vertex-data base); wrong Table A pair makes fixup
+`0x5e9ab0` rewrite the mesh-entry array in 0x24-byte strides and corrupt
+entries (`ROAD01` `+0x08` pointer crash in uploader `0x6110b0`); Table A
+missing makes `SpecialFX::Init` (`0x45e6d0` -> `0x45dfd0`) build a 0-record
+`UserData/Log/HAT/<stem>.hat` then crash at `0x45c793` in the 33x33 HAT grid
+sampler `0x45d8a0`/`0x45c710`. Table A record formulas and accessor addresses
+(`0x5e7fd0`, `0x5e9640`, `0x5e9740`, `0x5e9820`, `0x6011f0`, `0x609a10`) are
+documented in the topic.

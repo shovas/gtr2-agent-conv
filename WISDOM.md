@@ -36,6 +36,13 @@ log: keep live plans, verified state, and task queues in
 - **Negative results are assets.** Record dead ends, failed hypotheses, and
   exact blockers so future work does not repeat them; preserve reproducible
   evidence and pivot when a local path is exhausted.
+- **Binary debugging and reverse engineering are cumulative project knowledge.**
+  Document every EXE/DLL/binary debugging, disassembly, or RE investigation
+  thoroughly — target identity/version/hash, load-base/ASLR caveats, exact file
+  offsets and PE VA/RVAs, structs/field maps, call chains, tools/method,
+  controls, negative results, confidence and open questions — in the indexed
+  knowledge base so future sessions can compound the understanding toward
+  deeper or near-complete reverse engineering.
 
 ## Engineering and conversion practice
 

@@ -1,0 +1,226 @@
+# GTR2.exe runtime GMT/HAT reverse engineering (2026-12-16)
+
+Verified runtime/debug/disassembly findings from the converted-GSC-track
+crash investigation. This is cumulative binary knowledge: keep offsets,
+call chains, field maps, evidence and open questions here (or in a linked
+topic) rather than only in scratch scripts or chat. Target binary:
+
+- `GTR2.exe` (unpacked PE32, image base `0x400000`, 3,541,504 bytes,
+  `GTR2_1.1000` minidump naming, SHA-256
+  `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`;
+  read-only reference copy in the scratch sandbox, no binary in git).
+- Tools/method: Python `capstone` linear/function disassembly, stock GMT
+  comparisons (`mas_tool`/`gmt_format`), standalone Wine 11.22 runtime
+  traces, and 32-bit minidump parsing (`UserData/Log/Minidump/*.dmp`).
+- PE VA = RVA + `0x400000`; loaded address = module base (from minidump
+  module list) + RVA = PE VA + (module base - `0x400000`).
+
+## 1. Load-base / ASLR caveat (methodology)
+
+`GTR2.exe` is loaded at a **different base on different runs**. Minidump
+module-list `BaseOfImage` observations: `0x650000`, `0x710000`, `0xb50000`,
+`0x2e0000` (deltas `+0x250000`, `+0x310000`, `+0x750000`, `-0x120000`).
+Earlier analysis that subtracted one assumed delta produced misleading
+addresses. Always resolve the module base from the minidump module list (or
+`/proc/<pid>/maps` + loaded module base) and report **PE VA/RVA** alongside
+loaded addresses. Example: exception `0x76c793` with module base `0x710000`
+is PE VA `0x45c793`, not `0x51c793`.
+
+Minidump parsing notes: `MINIDUMP_HEADER` stream directory; exception stream
+type 6 contains `ThreadId`, `ExceptionRecord` (152 bytes) and context
+descriptor at `+160`; memory list type 9 is a `(NumberRanges, BaseRva)` header
+followed by `(start_u64, size_u64)` descriptors with range data concatenated
+at ascending addresses. 32-bit `CONTEXT` register offsets: `Edi +0x9c`,
+`Esi +0xa0`, `Ebx +0xa4`, `Edx +0xa8`, `Ecx +0xac`, `Eax +0xb0`,
+`Ebp +0xb4`, `Eip +0xb8`, `Esp +0xc4`.
+
+## 2. GMT object memory layout and header tables
+
+Loader `0x5d68d0` (`Error reading mesh from GMT file`, string VA `0x6a915c`
+xref `0x5d6a72`) reads geometry into an allocated object buffer. Memory base
+maps **file offset 4** (magic file `+0x08` appears at object `+0x04`;
+header `mesh_count` file `0x16c` appears at object `+0x168`). The 108-byte
+mesh-record array is interpreted starting at raw field `[1]` (`raw[0]` is
+skipped); engine entry stride is `0x6c` from object `+0x210` (file `0x214`).
+Object header file `0x16c..0x18c` is **four `(count, offset)` pairs**;
+fixup `0x5e9ab0` relocates the four offsets (`obj+0x16c`, `obj+0x174`,
+`obj+0x17c`, `obj+0x184`, i.e. file `0x170/0x178/0x180/0x188`) by adding
+the object base:
+
+| File offset | Object offset | Meaning (verified in stock GMTs) |
+|---:|---:|---|
+| `0x16c` | `+0x168` | `mesh_count` |
+| `0x170` | `+0x16c` | mesh-record table offset (`0x210`, relocated -> entries) |
+| `0x174` | `+0x170` | triangle count (sum of mesh triangles; Table A count) |
+| `0x178` | `+0x174` | Table A offset (engine data starts at offset+4; relocated) |
+| `0x17c` | `+0x178` | Table B plane count |
+| `0x180` | `+0x17c` | Table B offset (data starts at offset+4; relocated) |
+| `0x184` | `+0x180` | Table C count (observed 0 in stock samples) |
+| `0x188` | `+0x184` | vertex data base offset (`rec[0].raw[4]` in stock; relocated) |
+| `0x190` | `+0x18c` | loader writes resource-manager pointer at runtime |
+| `0x194` | `+0x190` | 64-byte object name |
+
+Runtime mesh entry field map (entry base = object `+0x210`; corresponding raw
+record index `[k]` is raw `[k+1]` except `+0x68`):
+
+- `+0x00` flags (`raw[1]`; loader/fixup set bits `0x80000` material bound,
+  `0x40` single-stream packed path, `0x100` backend mode, etc.)
+- `+0x04` resolved material pointer (`raw[2]` index in file)
+- `+0x08` vertex count (`raw[3]`; **read by uploader `0x6110b0`**)
+- `+0x0c` vertex source pointer (`raw[4]`, relocated)
+- `+0x10` extra-block pointer (`raw[5]`, relocated when flag bit `0x2`)
+- `+0x14` UV stream pointer (`raw[6]`, relocated when bit `0x10`)
+- `+0x18` stream2 pointer (`raw[7]`, relocated when bit `0x20`)
+- `+0x1c` 24-byte stream pointer (`raw[8]`, relocated when bit `0x4`)
+- `+0x20` packed vertex buffer pointer (set after fixup packing)
+- `+0x24` index count (`raw[10]`)
+- `+0x28` index pointer (`raw[11]`, relocated; points past 4-byte count lead)
+- `+0x2c` vertex-buffer cache object (set by renderer upload `0x614cc0`)
+- `+0x30` index-buffer cache object (set by renderer upload `0x614e60`)
+- `+0x34`/`+0x38` vertex/index offsets into shared buffers
+- `+0x4c` face/render mode (2/3/4/5 from material flags)
+- `+0x50` 4 for triangle-list mode (set by fixup), 5 for strip path
+- `+0x54` triangle count (set by fixup)
+- `+0x58` shader/material-resource pointer
+- `+0x68` object base pointer (fixup overwrites next record's raw `[0]`)
+
+**Critical fixup pass at `0x5e9ab0`:** `0x5e9af3` loops
+`count=[obj+0x170]` and `table=[obj+0x174]` with stride `0x24`, reading field
+`+0x08` as a mesh index and rewriting it to `entry_array + index*0x6c`
+(`0x5e9b00..0x5e9b1d`). If a converter puts a wrong pair in the header (e.g.
+`mesh_count/mesh_first` copied into the Table A pair), this loop treats the
+mesh-entry array itself as Table A and overwrites entry fields spaced every
+`0x24` bytes (`entry0 +0x08, +0x2c, +0x50, entry1 +0x08, ...`); this was the
+root cause of the converted-track mesh-upload crash (minidump
+`GTR2_1.1000-20261216-140718-212-216.dmp`: `ROAD01` entry `+0x08` held a
+heap pointer `0x8fa0c50` instead of vertex count 612; crash in
+`0x6110b0 -> 0x5d0970 -> memcpy` at `0x63c36c` copying `[esi+8]<<6`).
+
+Other verified fixup/upload paths:
+
+- Fixed mesh-record flags in old→new conversion (`0x20004011` = bits `0x10`,
+  `0x01` present, bit `0x04`/`0x20` clear) select fixup branch
+  `0x5e9e9a` (single 64-byte packed stream: base vertex 32 bytes + UV block
+  32 bytes from `+0x0c`/`+0x14`; fixes entry flag `0x40`). Stock records
+  with bit `0x04` (e.g. `0x20004035`) take `0x5e9d7d`, pack base 32 +
+  stream2 32 + stream3 32 + 24-byte stream = 120 bytes/vertex, and set entry
+  flag `0x08`; uploader formats differ (`0x1000` = 64-byte copy in `0x6110b0`;
+  `0x8000` = `0x58`-byte copy).
+- Upload loop `0x611320` iterates entries, calls renderer vtable slots:
+  `+0x178 -> 0x614cc0` (vertex-buffer cache/output `entry+0x2c`/`+0x34`),
+  `+0x17c -> 0x614e60` (index-buffer cache/output `entry+0x30`/`+0x38`),
+  `+0x184 -> 0x6110b0` (pack/upload stream copy). The crash branch reads
+  resource format at `[entry+0x2c]+0x18`; format `0x1000` copies
+  `[entry+8] * 64` bytes from `[entry+0x20]`.
+- Material resolution happens earlier (`0x5e9c33..0x5e9cc8`) and stores the
+  material pointer in entry `+4`; global material lookup masks rF1 bits
+  (`0x5e67f0` path) which is why `gmt_layout.normalize_material_tiers`
+  clears `0x40000/0x2000/0x200`.
+
+## 3. Table A (per-triangle table) and Table B
+
+Decoded from stock `TRACK01.GMT` and `LISTER_STORM_DISK_LF.GMT`, using
+accessors `0x5e7fd0` (Table A record -> material/entry lookup),
+`0x5e9640` (triangle vertex fetch), `0x5e9740` (vertex-attribute fetch),
+`0x5e9820` (Table B lookup), `0x6011f0`/`0x609a10` (ray/collision helpers).
+
+Table A: `tri_count = [obj+0x170]` records at `[obj+0x174]`, **36 bytes
+(0x24) per triangle**:
+
+| Offset | Type | Meaning / formula |
+|---:|---|---|
+| `+0x00` | u16[3] `+0,+2,+4` | triangle vertex indices (mesh-local) |
+| `+0x06` | u16 | observed values vary (`2` on TRACK01, `0` on wheel, pairs/values on ANNOUNCERSOUND); accessor falls back to first 3 only; semantics open |
+| `+0x08` | u32 | mesh index in file; fixup rewrites to mesh-entry pointer |
+| `+0x0c` | u32 | index into Table B plane records (shared by coplanar triangles) |
+| `+0x10` | f32 | face plane constant `d = n · centroid`, where `n = normalize(cross(p2-p0, p1-p0))` (opposite of `cross(p1-p0,p2-p0)`; matches stock normals) |
+| `+0x14,+0x18,+0x1c` | f32 xyz | triangle centroid |
+| `+0x20` | f32 | bounding radius = max distance centroid to the 3 vertices |
+
+Table A data starts at header offset `+4` (e.g. stock header `0x27c` ->
+records at file `0x280`; count 2*0x24 ends `0x2c8`; table B header `0x2c4`
+points at `0x2c8` because offsets are relative to the engine's 4-byte
+shifted base convention). Accessor `0x5e9640` reads vertex positions via
+entry `+0x20` packed data: format 64 layout uses `vertex*0x40 + 0x20` for
+the attribute pointer and base `+0` for position; format 88/0x58 layouts use
+`vertex*0x58`.
+
+Table B: `[obj+0x178]` count records of **16 bytes** at `[obj+0x17c]`:
+first 3 floats are the unit face normal; the 4th dword is observed
+non-zero/bit-patterned (`0x40000064`, `0x21`, etc.) and is rewritten by
+`0x5e9820` with a computed dot product; exact 4th-word semantics remain
+open. Table A `+0x0c` indexes this table (TRACK01: 1629 unique plane rows
+for 1641 triangles; ANNOUNCERSOUND: 6 rows shared in pairs by 12 triangles).
+Table B was **not** emitted by the current converter at the time of the
+first fix (count 0; header pair zero); HAT/runtime entry needs Table A, while
+ray/collision helpers may exercise Table B later. `obj+0x184` points at the
+first mesh vertex block offset (`rec[0].raw[4]`), matching stock.
+
+## 4. Engine HAT cache build and SpecialFX::Init crash
+
+Immediately after fixing header/Table A corruption, converted Velopark
+reached `SpecialFX::Init()` and crashed at PE VA `0x45c793` (`fld dword
+ptr [edx]`, `edx=0`). Static + runtime tracing resolved it to a **missing
+Table A -> empty engine-generated HAT cache**:
+
+- `SpecialFX::Init` logs `Entered SpecialFX::Init()` at string VA `0x69e870`
+  (xref `0x551fad`) and calls HAT helper `0x45e6d0` from `0x552ad5` with
+  `ecx=0x948b70` (global HAT/height manager) and mode `2`.
+- HAT manager fields observed: `+0x1028` layout id `0xfaa07b26` (matches
+  generated/stock HAT body header), `+0x00`/`+0x04` record/point arrays,
+  `+0x08..+0x24` 8-byte grid/bounds fields, `+0x28..` 0x1000-byte table.
+  Reset helper `0x45b170` frees/zeros it; `0x45b1d0` precomputes sin/cos
+  tables at `0x948b2c`/`0x948b30`.
+- HAT path builder uses global TRK path `[0x94fc0c]`, appends `HAT\` string
+  `0x670188` and `.hat` `0x670180` under `UserData\Log\` (`0x6fccf8`):
+  **`UserData\Log\HAT\<trk stem>.hat`** (not `GameData/Locations/
+  HAT_Dedicated`; stock GTR2 ships HATs there for dedicated use). The client
+  rewrites/rebuilds this cache on track load (observed with stock Anderstorp
+  and Velopark). It checks file timestamps against TRK and a `.GTR` path
+  (`0x670170` = `.GTR`, `0x670178` = `.TRK`); missing `<track>.GTR`/
+  timestamp mismatch triggers rebuild.
+- Triangle collection `0x45dfd0(ecx=HAT manager, scene/object list [0xf3a444],
+  local HAT data)`: iterates scene objects via `0x5d5aa0`/`0x5d5ad0`, checks
+  `[eax]` bit `0x400000` (HATTarget instance flag from TRK), reads
+  `[eax+0x170]` Table A count, loops `0x5e7fd0`/`0x5e9640` for triangle
+  vertices, then `0x574dd0` rejects degenerate triangles and `0x45af90`
+  inserts into the HAT tree. With Table A count 0, no triangles are
+  collected.
+- HAT writer `0x45e3b0` serializes `Ver 0.08 This file is automatically
+  generated` (`0x670140`); empty output was 123-byte gzip / 139-byte body
+  with counts `(0,0,0)`. A valid 206 KB gzip / 952,113-byte body generated
+  offline from AIW had counts `(20000,23615,2977)`; for comparison stock
+  `3ANDERSTORP.hat` unzips to 2,693,176 bytes with counts
+  `(48427,64085,27357)`. Copying a valid HAT alone did not fix the client
+  because the client rebuilt the cache from geometry.
+- Grid builder `0x45d8a0` samples a 33x33 grid by calling `0x45c710` with
+  `ecx=[manager+4]`. `0x45c710` checks node type at `[edi+8]` and reads the
+  16-byte point record at `[edi+0xc]`; for an empty HAT the `malloc(0)`
+  arrays are non-null but contain zero records, so `[edi+0xc]` is null and
+  the read at `0x45c793` faults. **Fix path:** emit Table A in converted GMTs
+  so the engine's own HAT builder produces a non-empty cache.
+
+Runtime evidence from the fixed-pipeline intermediate build (before Table A):
+minidumps `GTR2_1.1000-20261216-161816...`/`164304...`/`164918...` showed
+173+396 Velopark GMT objects loaded, entries intact after the header-table
+fix (`ROAD01` entry `+0x08=0x264=612`, material/vertex/index counts correct),
+and trace reached `Game::Init -> VidMan::Init -> AIDatabase::Init ->
+Steward::Init -> HWInput::Init -> SpecialFX::Init` before the HAT crash.
+The separate converted-track mesh-upload crash (`ROAD01`/`ROAD10` entry `+8`
+pointer) disappeared once the header pairs were fixed.
+
+## 5. Open questions / next verification
+
+- Does generating Table A alone let GTR2 build a valid non-empty HAT and
+  enter a converted-track session? (In progress; bound runtime attempts per
+  reviewer plan §4.)
+- Table B generation: decode 4th dword and confirm which collision/raycast
+  helpers require B records rather than only Table A.
+- Table A `+0x06` u16 and `+0x0c` plane-index grouping semantics; stock Table
+  A ordering/ordinal rules (coplanar sharing in `d3`).
+- HAT `Ver 0.08` body beyond counts/records: engine writer vs offline
+  generator compatibility; whether client and dedicated server consume the
+  same cache path.
+- Worker/verifier split: the worker validated addresses/call chains via
+  static disassembly + minidump; reviewer/verifier should independently
+  re-measure any runtime acceptance claim.

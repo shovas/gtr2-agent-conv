@@ -153,6 +153,15 @@ user-meaningful. Documentation accuracy completes a task.
   formats). Also: `docs/open-issues-research.md` (log), `docs/reverse-engineering-playbook.md`
   (techniques), `docs/negative-results-index.md` (negatives), `docs/runtime-validation.md`
   + `docs/wine-runtime-guide.md` (runtime), `docs/testing-protocol.md` (tests).
+- **Binary debugging/RE/disassembly must be documented thoroughly and durably.**
+  Every EXE/DLL/binary debugging, disassembly, or reverse-engineering finding is
+  cumulative project knowledge: record target identity/version/hash, loaded-base
+  / ASLR caveat, exact file offsets and PE VA/RVAs, tools/method, function
+  addresses, field maps/call chains, experiments and controls, negative results,
+  confidence and open questions in an indexed `knowledge/topics/` topic (e.g.
+  `knowledge/topics/gtr2-runtime-re.md`) and keep `docs/format-findings.md`,
+  `docs/negative-results-index.md`, and `docs/reverse-engineering-playbook.md`
+  consistent. Never leave binary knowledge only in scratch scripts, logs, or chat.
 
 ## Reference knowledge
 Persistent memory in `knowledge/`: `INDEX.md` (topic/keyword discovery),
