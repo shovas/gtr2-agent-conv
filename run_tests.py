@@ -158,6 +158,8 @@ def _record(name: str, result, elapsed: float, shard: int = 0) -> dict:
             "failures": [(str(test), traceback) for test, traceback in result.failures],
             "errors": [(str(test), traceback) for test, traceback in result.errors],
             "skipped": len(result.skipped),
+            "skip_details": [
+                (str(test), str(reason)) for test, reason in result.skipped],
             "durations": getattr(result, "durations", {})}
 
 
@@ -221,13 +223,15 @@ class AggregatedResult:
             if name not in merged:
                 merged[name] = {"module": name, "shard": 0,
                                 "elapsed": 0.0, "tests_run": 0,
-                                "failures": [], "errors": [], "skipped": 0}
+                                "failures": [], "errors": [], "skipped": 0,
+                                "skip_details": []}
             target = merged[name]
             target["elapsed"] += part.get("elapsed", 0.0)
             target["tests_run"] += part["tests_run"]
             target["failures"].extend(part["failures"])
             target["errors"].extend(part["errors"])
             target["skipped"] += part["skipped"]
+            target["skip_details"].extend(part.get("skip_details", []))
         self.durations: dict[str, float] = {}
         for part in parts:
             self.durations.update(part.get("durations") or {})
@@ -238,8 +242,11 @@ class AggregatedResult:
                          for part in self.parts for test, tb in part["failures"]]
         self.errors = [(test, tb)
                        for part in self.parts for test, tb in part["errors"]]
-        self.skipped = [part["module"] for part in self.parts
-                        if part["skipped"]]
+        self.skip_details = [
+            (test, reason) for part in self.parts
+            for test, reason in part.get("skip_details", [])]
+        # Match unittest's result.skipped shape (test, reason) pairs.
+        self.skipped = list(self.skip_details)
 
     def wasSuccessful(self) -> bool:
         return not self.failures and not self.errors
@@ -445,6 +452,8 @@ def main(argv=None) -> int:
     elapsed = time.monotonic() - start
     for test, traceback in result.failures + result.errors:
         print(f"FAIL: {test}\n{traceback}")
+    for test, reason in result.skipped:
+        print(f"SKIP: {test} ({reason})")
     if jobs > 1 and result.parts:
         slowest = sorted(result.parts, key=lambda part: -part["elapsed"])[:5]
         print("slowest modules: " + ", ".join(

@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-16 00:35:00 -0500
+- Fixed run_tests skip accounting (actual skip events/details; SKIP lines) and
+  audited exact skips: 8 quick / 10 normal optional sample/binary skips;
+  normal 551/0/10 (74 modules, 552.7 s), quick 342/0/8 (51 modules, 40.1 s);
+  N33 closed; full skip list in docs/testing-protocol.md.
 ## 2026-12-16 00:10:00 -0500
 - Added experimental mesh-derived HAT terrain extraction/sampling/generation
   functions + quick tests; Donington probe archived (412 terrain GMTs/223,979

@@ -49,6 +49,7 @@ class TestModesTest(unittest.TestCase):
         self.assertEqual(serial.testsRun, parallel.testsRun)
         self.assertEqual(len(serial.failures), len(parallel.failures))
         self.assertEqual(len(serial.errors), len(parallel.errors))
+        self.assertEqual(len(serial.skipped), len(parallel.skipped))
         self.assertEqual(serial.wasSuccessful(), parallel.wasSuccessful())
 
     def test_sharding_preserves_counts(self):

@@ -7,10 +7,10 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (342 tests in 51 modules; measured 2026-12-16: 0 failures, 3 skipped, 38.7 s):** Small, seeded random sample
+- **Quick (342 tests in 51 modules; measured 2026-12-16: 0 failures, 8 skipped, 40.1 s):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice.
-- **Normal (551 tests in 74 modules; measured 2026-12-16: 0 failures, 5 skipped, 506.5 s, warning over 300 s guideline):** Broader but still sampled validation — larger seeded
+- **Normal (551 tests in 74 modules; measured 2026-12-16: 0 failures, 10 skipped, 552.7 s, warning over 300 s guideline):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
 - **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers; current count 1,041 tests in 79 modules).** Linear, complete sweep of everything the suite is designed to cover.
@@ -35,6 +35,26 @@ smallest tier that gives adequate evidence, and escalate only when risk warrants
 Use tiers in order when escalating (never start with full), and repair any
 failure before advancing; after a fix, restart at quick. Report mode, duration,
 tests run/skipped and failures for each tier actually run.
+
+### Skipped-test audit (2026-12-16)
+
+The parallel runner previously counted *modules containing skips* as `skipped`;
+`AggregatedResult.skipped` now carries the actual `(test, reason)` pairs and the
+runner prints `SKIP:` lines. Exact current skips (all optional samples/external
+binaries absent; none are failures):
+
+- **Quick (8):**
+  - `tests.test_gmt_tool.GmtToolTest.test_decode_gsc_command` (no GSC GMT sample)
+  - `tests.test_gmt_tool.GmtToolTest.test_f0_command` (no GTR2 GMT sample)
+  - `tests.test_gmt_tool.GmtToolTest.test_f0_command_warns_on_mesh0` (no GTR2 GMT sample)
+  - `tests.test_gmt_tool.GmtToolTest.test_info_reports_byte_pair_and_stream` (no ROADPITADDON sample)
+  - `tests.test_gmt_tool.GmtToolTest.test_split_f0_and_info_output` (no GTR2 GMT sample)
+  - `tests.test_gmt_tool.GmtToolTest.test_uv_command_reports_block` (no ROADPITADDON sample)
+  - `tests.test_isi_crypt.IsiCryptTest.test_matches_rfactordec_if_present` (rfactordec binary not present)
+  - `tests.test_text_convert.TextConvertTest.test_remap_gsc_cubemap_shaders_gated` (converted GameStockCar sample not present)
+- **Normal adds 2 more (10 total):**
+  - `tests.test_mas_tool.MasToolTest.test_member_cache_invalidates_on_update` (no GSC archive)
+  - `tests.test_race07.Race07Test.test_jca_decryption_with_external_wtcced_if_present` (wtcced binary or sample not present)
 
 **Tests before refresh/generation/conversion scripts:** run the tier selected
 above and let it pass before any whole-game refresh, bulk generation or corpus

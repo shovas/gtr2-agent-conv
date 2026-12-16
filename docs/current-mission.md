@@ -188,8 +188,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 342 (0 failures, 3 skipped, 51 modules) | 38.7 s (2026-12-16 run after mesh HAT sampling functions/tests) | First for any scoped change |
-| Normal | 551 (0 failures, 5 skipped, 74 modules) | 506.5 s (2026-12-16 run after NASCAR/RF1/N8/N13/N29 fixes; 300 s guideline warning) | Shared/risky code |
+| Quick | 342 (0 failures, 8 skipped, 51 modules) | 40.1 s (2026-12-16 run with skip-detail reporting; 8 optional sample/binary skips) | First for any scoped change |
+| Normal | 551 (0 failures, 10 skipped, 74 modules) | 552.7 s (2026-12-16 run with skip-detail reporting; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -897,9 +897,10 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 23. **Archive README byte drift** — `../gtr2-project-archive/README.md` still says
     103,621,252 bytes; manifest is 1,635 entries / **103,621,882 bytes** (SHA-256 clean).
 24. **Testing module count drift** — **resolved 2026-12-16**: `run_tests.py --list`
-    reports normal 74 modules; clean normal run 551 tests / 0 failures / 5 skipped
-    in 506.5 s (after NASCAR/RF1/N8/N13/N29 fixes); quick 342 / 0 / 3 in 51
-    modules (38.7 s). `--list` now matches the runner counts.
+    reports normal 74 modules; clean normal run 551 tests / 0 failures / 10 skipped
+    in 552.7 s; quick 342 / 0 / 8 in 51 modules (40.1 s). Fixed
+    `AggregatedResult.skipped` count (was modules-with-skips, now actual skip
+    events with names/reasons); full list in `docs/testing-protocol.md`.
 25. **Bink/media status contradiction** — `media_gap_report.py` says Bink/video is
     “unsupported: no converter”, while `media_tool.py` has ffmpeg `bink-decode` and
     external `libbink` `bink-encode` with tests; clarify “tooling exists, not wired into
@@ -1813,7 +1814,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | Profile/gains recorded; bounded/full RaceRoom1/2/Volvo post-packaging batches complete or blocked with exact reason; reports archived |
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | Bink note corrected; proven low-risk NASCAR `.hdr/.dat`/UI/gauge/texture paths wired or explicitly classified; `.anm` packaging gap documented with counts |
 | N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | Parser/mapping implemented for defensible fields; CDB VRLs convert and pair; track config extraction documented/converted or explicit negative; tests/report |
-| N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | Normal module count (68/69) reconciled, quick/normal/full counts refreshed, 3 quick skips explained, measurement docs consistent |
+| N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | **DONE 2026-12-16**: normal 74 modules/551 tests/0 failures/10 skips (552.7 s), quick 51/342/0/8 (40.1 s); runner skip-detail bug fixed; exact names/reasons documented in `docs/testing-protocol.md` |
 | N34 | P0 | Bounded new-evidence AMS embedded-config cipher probe + `docs/tools-reference.md` AMS claim reconciliation | N1 | ≤1 bounded session | **DONE 2026-12-15**: `.index` path→GUID + `.keyMan` GUID→key + LZMA decodes all 365 AMS configs; tests/docs updated; source-gap 1,307/1,310; ARC_Camaro clean |
 
 ### 13.2 Detailed task cards
@@ -3337,21 +3338,21 @@ below is an executable next step; update the matching card/queue when it lands.
   validation and classified residuals, or exact unsupported evidence recorded. **Budget:**
   1–2 bounded sessions. **Evidence:** archive reports + tests.
 
-**N33 — Test-tier measurement reconciliation & skipped-test audit (P2) — PARTIAL 2026-12-16: normal 551/0/5 in 74 modules (506.5 s), quick 342/0/3 in 51 modules; skip-name audit pending**
-- **Why:** quick/normal/full counts and module counts drift (quick 305/46, normal 510/
-  68 vs `--list` 69, full 1,041; 3 quick skips).
-- **Steps:**
-  1. For the 3 quick skips and normal run, identify exact module/test names/reasons
-     (corpus absent vs environmental) and document in `docs/testing-protocol.md`/
-     handoff/current-mission.
-  2. Run `python3 run_tests.py --mode normal` once when scoped code/doc state is stable
-     (within budget; not concurrently with conversions); record duration/counts/failures;
-     reconcile 68 vs 69 module discrepancy.
-  3. Add/refresh quick tests that assert doc counts/plan links if practical; run quick
-     first and report.
-- **Done-when:** tier counts/module numbers/skips consistent across docs and runner;
-  normal result recorded. **Budget:** one normal run (~10 min) + bounded doc/test edits.
-  **Evidence:** test logs + doc update.
+**N33 — Test-tier measurement reconciliation & skipped-test audit (P2) — DONE 2026-12-16**
+- **Result:** fixed a runner accounting bug: `AggregatedResult.skipped` counted
+  modules containing skips (3 quick / 5 normal) instead of skip events; worker
+  records now carry `skip_details`, aggregate exposes real `(test, reason)` pairs,
+  and `run_tests.py` prints `SKIP:` lines. Actual current skips are **8 quick /
+  10 normal**, all optional sample/external-binary conditions (no failures):
+  six `test_gmt_tool` tests (missing GSC/GTR2/ROADPITADDON samples), `isi_crypt`
+  rfactordec binary, `text_convert` converted GSC sample, plus normal-only
+  `mas_tool` GSC archive and `race07` wtcced binary/sample. Full list documented
+  in `docs/testing-protocol.md` (“Skipped-test audit 2026-12-16”). Final runs:
+  **quick 342 tests / 51 modules / 0 failures / 8 skipped / 40.1 s**; **normal 551
+  tests / 74 modules / 0 failures / 10 skipped / 552.7 s** (`--list` matches
+  74 normal modules; quick⊆normal⊆full preserved by `tests/test_run_tests_modes`).
+- **Evidence:** `run_tests.py` skip reporting + `tests/test_run_tests_modes.py`
+  parallel skip-count assertion; logs recorded above and in `docs/testing-protocol.md`.
 
 **N34 — AMS embedded cipher bounded probe + tools-reference reconciliation (P0) — DONE 2026-12-15**
 

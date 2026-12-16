@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 00:35:00 -0500 - Fix runner skip accounting and complete skipped-test audit
+
+- `run_tests.py` worker records now preserve `skip_details`; `AggregatedResult.skipped`
+  exposes actual `(test, reason)` skip pairs instead of module names, and the runner
+  prints `SKIP:` lines. Quick test asserts parallel/serial skip counts match.
+- Audited exact skips: **8 quick / 10 normal**, all optional samples/external
+  binaries (six `test_gmt_tool` sample skips, `rfactordec`, converted GSC sample,
+  plus normal `GSC archive` and `wtcced` skips); documented in
+  `docs/testing-protocol.md`. Final quick 342/0/8 (51 modules, 40.1 s) and normal
+  551/0/10 (74 modules, 552.7 s); N33 closed.
+
 ## 2026-12-16 00:20:00 -0500 - Record clean normal test tier after latest conversion fixes
 
 - Normal tier completed clean on latest code: 551 tests / 74 modules / 0 failures /
