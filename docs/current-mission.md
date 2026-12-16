@@ -206,8 +206,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 370 (0 failures, 8 skipped, 52 modules) | 32.5 s (2026-12-16 run after N5 upgrade/dropped-key classification) | First for any scoped change |
-| Normal | 579 (0 failures, 10 skipped, 75 modules) | 281.9 s (2026-12-16 run after N5 upgrade/dropped-key classification; 10 optional sample/binary skips) | Shared/risky code |
+| Quick | 371 (0 failures, 8 skipped, 52 modules) | 32.9 s (2026-12-16 run after N7 audio staging + game-sound discovery) | First for any scoped change |
+| Normal | 580 (0 failures, 10 skipped, 75 modules) | 303.9 s (2026-12-16 run after N7 audio staging; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -945,7 +945,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,683 entries / 107,235,248 bytes, SHA-256 clean).
+the sync helper updated it to 1,686 entries / 107,389,064 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1806,7 +1806,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N4 | P1 | Vehicle package semantic/dependency auditor (`vehicle_package_report.py`) | N3 | 1 session | Physics/config parse + car→CAS→MAS→mesh/texture/material closure; tests; audit reports |
 | N5 | P1 | Per-vehicle `.cas`/upgrade/GenString visual fidelity | N3 | 1 session | **DONE/CLASSIFIED 2026-12-16**: optional GTR2-template aero/diffuser/body upgrade keys now applied to per-vehicle HDC variants (25 RF1 variants); remaining unresolved lines classified (`virtual_engine_modifier` 708, `source_only_key_not_in_gtr2_template` 283); unresolved CAS refs classified (style/name token vs numeric token vs missing mesh); `.veh` dropped-key provenance (271 each `Cameras`/`Cockpit`/`Spinner`/`Upgrades`) surfaced with reasons and tests |
 | N6 | P1 | GSC/AMS/SCE/Copa physics key/range/unit compatibility + provenance | N1, N3 | 1–2 sessions | **DONE/CLASSIFIED 2026-12-16**: parsed 385 ISI HDV/Engine doc keys into unit/comment registry; per-family (24) + 887-key matrix with safe-direct/range-review/undocumented-direct/explicit-constant/template-default/unsupported classes; 10 GTL `.dmg` constants surfaced as explicit evidence-backed mapping; no unproved numerical rescale applied; archived `physics_compat_matrix_20261216.json` + `docs/physics-compatibility.md`; tests |
-| N7 | P1 | Audio/UI packaging inventory + low-risk conversion | N3 | 1–2 sessions | Per-family gap table; proven `.aud`/WAV/JCA path remaps wired; remaining gaps classified |
+| N7 | P1 | Audio/UI packaging inventory + low-risk conversion | N3 | 1–2 sessions | **DONE 2026-12-16**: 24-family inventory now scans game-level Sounds/Audio/UIData roots and resolves 26,337/27,881 `.aud/.sfx` refs; `stage_audio_assets()` / CLI `--stage-audio-to` emits only referenced WAV media into target `GameData/Sounds` with SHA-256, bounded files/bytes, duplicate/conflict/ambiguous/missing reporting; tests + real Race07 Amazon (64 files/48.6 MB copied, 61 duplicate refs, 0 missing) and GSC Vectra probes; UI metadata inventory-only + stock UIData/Music wiring via N8; remaining 1,544 external/missing refs classified |
 | N8 | P1 | Talent/class/session metadata + end-to-end GTR2 install-tree assembly | N3, N4 | 1–2 sessions | **DONE OFFLINE 2026-12-16**: root class-filter GDB + stock `FULL` tag; championship/root event GDB generation; `wire_shared_stock_metadata()` copies hash-manifested shared Teams metadata + optional Locations/shared, Sounds, parent UIData/Music; **representative full install** (`install_tree_gsc_full_20261216.json`): GSC VectraGT_SC car + Velopark track + 34/34 Talent + global/championship GDB + 729 shared files/449.9 MB (4 dirs) = 3 installed items/768 GameData files (+23 parent UI/Music)/500.6 MB, audit **ok / 0 problems**, 0 collisions; runtime load remains N17/N18 |
 | N9 | P1 | Regression/coverage reruns for all legacy car families | N2, N3 | bounded/background | **PARTIAL/DONE 2026-12-16**: GTL/Volvo/RaceRoom1-2/BMW/GTR1/Race07 (119/119)/RF1 12-dir/TopRace/Superleague/TC2000/Lexus/SCE/Copa/AMS (43/45, source-side 3 cars)/NSR/NT2003/F1 2001/2002 all rerun/reported clean; remaining F1 2000/F1CS2000 legacy `.VHS/.VEH`, F1C/NT2004 descriptor-less archives |
 | N10 | P2 | SCGT legacy `.VHS/.VEH` car format bounded investigation | — | ≤30 min | `dat/VEHICLE.MAS` probed; converter or documented unsupported with evidence |
@@ -1820,7 +1820,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N18 | P0 | Runtime follow-ups: FootController/telemetry, inertia, pit-spot, global-material, Brno/HAT (blocked) | N17 | bounded attempts when unblocked | Each item root-caused/fixed or exact blocker documented in current-mission/negative index |
 | N19 | P1 | Test-suite expansion + tier/measurement maintenance | Feature tasks | each change + periodic | New tests for each accepted behavior; quick/normal green; full only explicit prompt; counts current |
 | N20 | P1 | Documentation/dashboard/evidence truth pass + consistency guards | ongoing | 1 session + follow-ups | `conversion_status.py`, stale docs, scratch paths, archive pointers reconciled; tests guard drift |
-| N21 | P2 | Media/texture/audio/sound-bank gaps audit (F1/SportsCarGT/NASCAR etc.) | N7 | 1 session | Proven conversions wired; unsupported codecs/formats explicitly classified; reports |
+| N21 | P2 | Media/texture/audio/sound-bank gaps audit (F1/SportsCarGT/NASCAR etc.) | N7 | 1 session | **DONE/CLASSIFIED 2026-12-16**: 25-title media-gap report refreshed (`media_gap_20261216.json`); 24-family audio/UI inventory + game-sound resolution (26,337/27,881 refs) and bounded referenced-WAV staging wired (`audio_ui_inventory_20261216.json`, Race07 Amazon/GSC Vectra staging probes); `.hdr/.dat` pairs decoded via helper/CLI, Bink/.anm/UI explicitly classified |
 | N22 | P2 | Evidence/scratch/archive hygiene + report manifests | ongoing | bounded per task | New reports preserved/archived with SHA-256 manifest updates; no game data in git; TMPDIR policy met |
 | N23 | P3 | Optional/residual research + measurements (evidence-gated) | New evidence/explicit prompt | bounded | Only new-evidence work; dead ends remain closed; optional survey/Blender oracle recorded |
 | N24 | P1 | Documentation/dashboard truth pass round 2 (fix §6.1 drift + regenerated counts) | — | 1 session | **DONE 2026-12-15** (except #24 module-count pending N33): dashboard/matrix/coverage/full-plan/CAPABILITIES/README/FEATURES/summary/corpus/current-mission/archive README fixed; stale-claim tests updated |
@@ -2278,7 +2278,7 @@ conversion currently copies/renames with template/default adjustments.
 mappings/rescales tested; remaining mappings explicitly classified and visible in
 converter reports. **Budget**: 1–2 sessions.
 
-#### N7 — Audio/UI packaging inventory + low-risk conversion (P1) — PARTIAL: inventory + emitted-vs-source comparison added for 24 families/2 real samples; UI/sound-bank wiring remains
+#### N7 — Audio/UI packaging inventory + low-risk conversion (P1) — DONE 2026-12-16: 24-family game-level audio/UIData discovery + bounded referenced-WAV staging with hashes; UI conversion classified inventory-only/stock-wired
 
 **Why**: RF1 `.sfx→.aud` is wired, but Race07/GTL/Volvo/BMW/RaceRoom/GSC-family
 audio/UI packaging is incomplete. Known partial reference gaps are documented in
@@ -2303,6 +2303,27 @@ warnings; `.aud` path/roadnoise rewrites are already wired through `_adapt_confi
 and `.sfx→.aud` through `convert_sfx_to_aud`. Remaining: UI/gauge/UIData and
 shared sound-bank packaging references, per-family tables for UI assets, and
 legacy-root families without loose audio configs (F1C/F12000/F1CS2000/NT2004).
+
+**Progress 2026-12-16:** enhanced `audio_ui_inventory.py` with automatic
+game-level `Sounds`/`Audio`/`UIData` discovery (game root + GameData levels),
+sound-archive member indexing (`.mas/.gtr/.gtl/.bmw`), UI asset counts, and
+`:V=` path-modifier stripping for `.aud` values. Fresh 24-family report
+`audio_ui_inventory_20261216.json`: **27,881 refs (1,544 external/missing; 0
+local)** — 26,337 resolve against 9,663 game sound media files (+1,982
+`.hdr/.dat` pairs, 103 game UI assets); e.g. RF1 1,882/1,900, Race07
+16,073/16,120, GTL 3,165/3,166, GTR1 1,896/1,896, NSR 424/424. Added
+`stage_audio_assets()` / CLI `--stage-audio-to TARGET_GAMEDATA` to copy only
+referenced WAV media into `TARGET_GAMEDATA/Sounds` preserving normalized ref
+paths, with SHA-256 hashes, `max_files`/`max_bytes` bounds, duplicate/conflict/
+ambiguous/missing/archive-member reporting, overwrite control and UI inventory
+summary. Real probes: Race07 Amazon converted package staged **64 unique WAVs /
+48,599,276 bytes** (61 duplicate refs, 0 missing/conflicts; report
+`audio_ui_stage_race07_amazon_20261216.json`) and GSC VectraGT_SC staged 1 WAV /
+450,246 bytes with 40 missing source refs classified
+(`audio_ui_stage_gsc_vectra_20261216.json`). Quick test covers game-level
+sound/UI discovery, `:V=` path stripping, bounded staging, already-present,
+overwrite/conflict and limit behavior. UI/gauge source conversion remains
+explicitly inventory-only; stock GTR2 UIData/Music/Sounds install wiring is N8.
 
 **Steps**:
 1. Per family inventory source `.sfx/.aud`, WAVs/sound banks/archives, `Sounds/`,

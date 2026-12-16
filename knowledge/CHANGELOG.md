@@ -1,5 +1,11 @@
 # Knowledge changelog
 
+## 2026-12-16 08:30:00 -0500
+- N7/N21: audio_ui_inventory now scans game-level Sounds/Audio/UIData roots and
+  resolves 26,337/27,881 `.aud/.sfx` refs against 9,663 game sound files;
+  added bounded referenced-WAV staging into target `GameData/Sounds` with
+  hashes/limits/conflict reporting and real Race07 Amazon/GSC Vectra probes;
+  reports `audio_ui_inventory_20261216.json`, `audio_ui_stage_*_20261216.json`.
 ## 2026-12-16 08:00:00 -0500
 - N5: optional GTR2-template aero/diffuser upgrade keys applied to per-vehicle
   HDC variants (25 RF1 variants; 0 invalid); virtual engine modifiers (708) and

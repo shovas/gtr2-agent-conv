@@ -2,6 +2,21 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 08:30:00 -0500 - Resolve game sound assets and add bounded audio staging (N7/N21)
+
+- `audio_ui_inventory.py` now discovers game-level Sounds/Audio/UIData roots,
+  indexes sound media/archive members, strips `.aud` `:V=` modifiers, and
+  tracks `aud_game_sound_refs`: fresh 24-family report resolves **26,337 of
+  27,881 refs** against 9,663 game sound files, with 1,544 external/missing.
+- Added `stage_audio_assets()` / CLI `--stage-audio-to`: copies only referenced
+  WAV media into target `GameData/Sounds` preserving normalized ref paths with
+  SHA-256 hashes, bounded file/byte limits, duplicate/conflict/ambiguous/missing
+  reporting and overwrite control; includes UI inventory summary.
+- Real probes: Race07 Amazon 64 files/48,599,276 bytes copied (61 duplicate
+  refs, 0 missing); GSC VectraGT_SC 1 file/450,246 bytes with 40 missing source
+  refs classified. Reports archived; quick tests cover discovery, modifiers,
+  staging bounds/conflicts/overwrite.
+
 ## 2026-12-16 08:00:00 -0500 - Advance N5 upgrade, style-token and dropped-key provenance
 
 - Apply optional GTR2-template upgrade keys (wing/diffuser/body aero) via direct

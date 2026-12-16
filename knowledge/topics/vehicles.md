@@ -224,6 +224,23 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   `../gtr2-project-archive/conversion-reports/vehicles/`: Copa `CamaroSS_SC`
   1/129/231 clean; Copa `Marcas` 17/781/1,003 clean; SCE `F_Classic` 14/86/300
   clean; RF1 `rTrainer` 24/51/167 clean; all source physics preserved.
+- **Audio/UI game-sound resolution + bounded staging (2026-12-16)**: `audio_ui_inventory.py`
+  discovers game-level `Sounds`/`Audio`/`UIData` roots, indexes sound media and
+  archives, strips `.aud` `:V=` path modifiers, and classifies refs as
+  local/game-sound/external. Fresh 24-family report
+  `conversion-reports/vehicles/audio_ui_inventory_20261216.json`: 27,881 refs,
+  26,337 resolved against 9,663 game sound media files, 1,544 external/missing,
+  1,982 `.hdr/.dat` pairs, 103 game UI assets (RF1 1,882/1,900, Race07
+  16,073/16,120, GTL 3,165/3,166, GTR1 1,896/1,896, NSR 424/424).
+  `stage_audio_assets()` / CLI `--stage-audio-to TARGET_GAMEDATA` copies only
+  referenced WAV media into `TARGET_GAMEDATA/Sounds` preserving normalized ref
+  paths with SHA-256 hashes, max-files/max-bytes bounds, duplicate/conflict/
+  ambiguous/missing/archive-member reporting, overwrite control and UI summary.
+  Real probes: Race07 Amazon 64 files/48,599,276 bytes (61 duplicate refs, 0
+  missing; `audio_ui_stage_race07_amazon_20261216.json`), GSC VectraGT_SC 1
+  file/450,246 bytes + 40 missing source refs (`audio_ui_stage_gsc_vectra_20261216.json`).
+  UI/gauge conversion remains inventory-only; stock UIData/Music/Sounds install
+  wiring is N8.
 - **Audio/UI inventory & comparison (2026-12-15)**: `audio_ui_inventory.py`
   scans loose `.aud/.sfx` maps JCA-aware, counts WAV/MP3/UI/UIData/Sounds
   assets and validates path/numeric rules; counts bare media-like `.sfx` refs
