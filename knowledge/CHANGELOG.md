@@ -9,11 +9,13 @@
   shm, debug API, GTR2Config dialog, GTR2 menu). Stock Ferrari 360 + Anderstorp
   FREE PRACTICE session monitor/cockpit rendered via DXVK; telemetry map present
   (Ferrari 360 Modena/gear 0); evidence archived under
-  `runtime-evidence/standalone-wine-20261216/`; archive 1,914 entries/112,314,183
+  `runtime-evidence/standalone-wine-20261216/`; archive 1,916 entries/112,317,525
   bytes. Added `docs/windows-dependency-classification.md` A-E audit, corrected
   UMU-Proton device-manager access-check claim, rescoped negative-results/runtime
   docs and AGENTS plain-Wine rule to the old Vulkan-disabled 11.21 build only;
-  stage 16 motion telemetry + converted matrix remain next.
+  initial stage-16 25 s drive attempt left rpm 1926/gear 0/steer 0.00 (archived
+  input-delivery/focus investigation, not a converter defect); stage 16 motion
+  telemetry + converted matrix remain next.
 ## 2026-12-16 11:20:00 -0500
 - SCGT `.VEH` physics mappings: front_brake_distrib→RearBrakeRange/Setting,
   auto_shift_rpm→UpshiftAlgorithm exact RPM, explicit EngineInertia/IdleThrottle

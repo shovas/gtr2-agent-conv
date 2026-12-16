@@ -382,9 +382,14 @@ long-term; bounded investigation budgets per step).
   `/proc/<pid>/mem` exposed the 40,960-byte telemetry mapping (`Ferrari 360
   Modena`, gear 0). Evidence: `../gtr2-project-archive/runtime-evidence/
   standalone-wine-20261216/` (`summary.json`, probe JSONs, screenshots, DXVK log,
-  trace). Not yet completed: automated driving with nonzero motion telemetry
-  (stage 16) and the converted car/track matrix. Historical Wine runtime is
-  therefore restored locally; never report this as native-Windows validation.
+  trace). A follow-up bounded 25 s drive-script attempt on Xvfb :79 (1280x1024,
+  scratch PLR keyboard bindings patched) kept engine rpm 1926/gear 0/steer 0.00
+  and did not register synthetic shift/steer input; archived as
+  `stock_stage16_drive_attempt_20261216.out`/`.csv`, classified as input-delivery/
+  focus investigation under standalone Wine, not a converter defect. Not yet
+  completed: automated driving with nonzero motion telemetry (stage 16) and the
+  converted car/track matrix. Historical Wine runtime is therefore restored
+  locally; never report this as native-Windows validation.
 - **Runtime platform guard (2026-12-16):** N17/N18 are user-mode Wine-viable tasks (no established category-E native-Windows requirement); see `docs/windows-dependency-classification.md`. Use a probe-validated runtime (`docs/wine-runtime-bootstrap.md` for standalone Wine 11.22 or the preserved UMU-Proton recipe in `docs/gtr2-runtime-setup.md` when it works); keep process caps/nice/ionice/no-op debugger per `docs/resource-limits.md`. The old "NOT plain Wine" rule applies only to the Vulkan-disabled `~/wine` 11.21 build, not to all Wine.
 
 ### WS2 — rFactor 1 whole-game vehicle conversion (P1, active)
@@ -1105,7 +1110,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,914 entries / 112,314,183 bytes after the standalone-Wine runtime evidence was added, SHA-256 clean).
+the sync helper updated it to 1,916 entries / 112,317,525 bytes after the standalone-Wine runtime evidence was added, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);

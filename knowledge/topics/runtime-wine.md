@@ -16,9 +16,11 @@ monitor -> DRIVE` reached `Game::Restart`/`VehGraphics::Init`/`PlayerFile::Resta
 rendered monitor and cockpit via DXVK/Vulkan, and exposed the 40,960-byte
 telemetry map (`Ferrari 360 Modena`, gear 0). Evidence:
 `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/` (probe
-JSONs, summary, screenshots, DXVK log, trace). Automated motion telemetry
-(stage 16) and the converted car/track matrix remain next. This is Wine runtime
-validation, not native-Windows validation.
+JSONs, summary, screenshots, DXVK log, trace). An initial 25 s drive-script
+attempt on 1280x1024 kept gear 0/steer 0.00/rpm 1926 with no synthetic shift/steer
+registration; archived as an input-delivery/focus investigation, not a converter
+defect. Automated motion telemetry (stage 16) and the converted car/track matrix
+remain next. This is Wine runtime validation, not native-Windows validation.
 
 > **2026-12-16 platform reassessment:** Wine is a valid user-mode runtime and
 > reverse-engineering platform; no N17/N18 task is currently classified as

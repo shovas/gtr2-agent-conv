@@ -176,9 +176,13 @@ All 15 layered stages passed on a fresh prefix (`standalone_wine_11_22_probe_202
 ## Current limitations
 
 - **Stage 16 not completed in this pass:** automated driving with nonzero motion
-  telemetry/lap completion remains a bounded follow-up using `gtr2_drive_linux.py`
-  (its hard-coded 1280x1024 display mapping needs adapting to the 1024x768 probe
-  viewport); the converted-content four-condition matrix is likewise next.
+  telemetry/lap completion remains a bounded follow-up using `gtr2_drive_linux.py`.
+  An initial 25 s attempt on Xvfb :79 1280x1024 (scratch PLR keyboard bindings
+  patched) left engine rpm 1926, gear 0, steer 0.00, speed 0: synthetic
+  shift/steer events did not register. This is recorded as a Wine/standalone-prefix
+  input-delivery/focus investigation (`stock_stage16_drive_attempt_20261216.out`/
+  `.csv`), not a converter defect; converted-content four-condition matrix is
+  likewise next.
 - Manual stock-session PLR in the scratch sandbox had Track/AI patched to
   Anderstorp while its stale `Track Description` label still printed `3Barcelona`;
   the loaded HAT was `UserData/Log/HAT/3ANDERSTORP.hat`. This is a scratch PLR
