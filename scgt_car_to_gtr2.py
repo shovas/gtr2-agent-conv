@@ -163,6 +163,25 @@ def build_configs(vehicle: scgt.ScgtVehicle, templates: dict[str, bytes],
         report["unmapped_source_fields"].append({
             "field": "driveline.drive", "value": drive,
             "reason": "unknown wheel-drive enum"})
+    brake_distrib = _numbers(vehicle.first("controls", "front_brake_distrib"))
+    if brake_distrib and 0.0 <= brake_distrib[0] <= 1.0:
+        rear_fraction = 1.0 - brake_distrib[0]
+        hdc_values["RearBrakeRange"] = f"({_fmt(rear_fraction)}, 0.005, 1)"
+        hdc_values["RearBrakeSetting"] = "0"
+        report["applied_mappings"].append({
+            "source": "controls.front_brake_distrib",
+            "target": "hdc.RearBrakeRange/RearBrakeSetting",
+            "value": _fmt(rear_fraction),
+            "provenance": "front fraction -> rear fraction (1 - front); "
+                          "single-step GTR2 rear-brake range"})
+    auto_shift = _numbers(vehicle.first("engine", "auto_shift_rpm"))
+    if auto_shift and auto_shift[0] > 0:
+        hdc_values["UpshiftAlgorithm"] = f"(0.0, {_fmt(auto_shift[0])})"
+        report["applied_mappings"].append({
+            "source": "engine.auto_shift_rpm", "target": "hdc.UpshiftAlgorithm",
+            "value": hdc_values["UpshiftAlgorithm"],
+            "provenance": "exact shift RPM in GTR2 second-field semantics; "
+                          "first ratio field disabled (0.0)"})
     hdc_values.update({
         "TireBrand": f"{code}_tires",
         "DamageFile": f"{code}.dmg",
@@ -282,19 +301,27 @@ def build_configs(vehicle: scgt.ScgtVehicle, templates: dict[str, bytes],
     if not inserted:
         eng_lines = curve_lines + eng_lines
     eng_values: dict[str, str] = {}
+    report["applied_mappings"].append({
+        "source": "engine.rpm_torque", "target": "RPMTorque torque column",
+        "value": f"{len(curve_src)} points",
+        "provenance": "full-throttle torque Nm direct; closed-throttle "
+                      "back-torque column interpolated from stock template"})
+    report["template_fallbacks"].append(
+        "eng.RPMTorque[1] closed-throttle back-torque column")
     inertia_vals = _numbers(vehicle.first("engine", "engine_inertia"))
     if inertia_vals:
         eng_values["EngineInertia"] = _fmt(inertia_vals[0])
         report["applied_mappings"].append({
-            "source": "engine.rpm_torque", "target": "RPMTorque torque column",
-            "value": f"{len(curve_src)} points",
-            "provenance": "full-throttle torque Nm direct; closed-throttle "
-                          "back-torque column interpolated from stock template"})
-        report["template_fallbacks"].append(
-            "eng.RPMTorque[1] closed-throttle back-torque column")
+            "source": "engine.engine_inertia", "target": "eng.EngineInertia",
+            "value": _fmt(inertia_vals[0]),
+            "provenance": "direct SI kg*m^2"})
     idle_vals = _numbers(vehicle.first("engine", "idle_throttle"))
     if idle_vals:
         eng_values["IdleThrottle"] = _fmt(idle_vals[0])
+        report["applied_mappings"].append({
+            "source": "engine.idle_throttle", "target": "eng.IdleThrottle",
+            "value": _fmt(idle_vals[0]),
+            "provenance": "direct throttle multiplier"})
     max_rpm = _numbers(vehicle.first("engine", "maximum_rpm"))
     if max_rpm:
         eng_values["RevLimitRange"] = f"({_fmt(max_rpm[0])}, 100.0, 1)"
@@ -408,6 +435,24 @@ def build_configs(vehicle: scgt.ScgtVehicle, templates: dict[str, bytes],
         f"  MeshFile={code}VA.gmt CollTarget=True HATTarget=False "
         f"LODIn=(0.0) LODOut=(1000.0)\r\n"
         f"  Actor=VEHICLE\r\n}}\r\n").encode("latin-1")
+
+    mapped_source_fields = {
+        "body.mass", "body.inertia", "driveline.drive", "gears.gear",
+        "engine.rpm_torque", "engine.maximum_rpm", "engine.engine_inertia",
+        "engine.idle_throttle", "engine.auto_shift_rpm",
+        "driveline.final_drive_ratio", "frontwheels.tire_radius",
+        "rearwheels.tire_radius", "body.eyepoint",
+        "controls.front_brake_distrib",
+    }
+    filtered_unmapped = []
+    seen_unmapped = set()
+    for item in report["unmapped_source_fields"]:
+        field = item["field"]
+        if field in mapped_source_fields or field in seen_unmapped:
+            continue
+        seen_unmapped.add(field)
+        filtered_unmapped.append(item)
+    report["unmapped_source_fields"] = filtered_unmapped
 
     files = {
         f"{code}.hdc": hdc,

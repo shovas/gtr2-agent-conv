@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 11:20:00 -0500 - Add SCGT brake-balance/upshift physics mappings and fix mapping provenance
+
+- `scgt_car_to_gtr2.py` now maps `controls.front_brake_distrib` to GTR2 HDC `RearBrakeRange=(1-front, 0.005, 1)` / `RearBrakeSetting=0` (rear fraction 0.375-0.455 from source 0.545-0.625) and `engine.auto_shift_rpm` to `UpshiftAlgorithm=(0.0, exact RPM)` (5,750-7,700 rpm), with explicit `EngineInertia`/`IdleThrottle`/torque mapping provenance.
+- Fixed `unmapped_source_fields` to exclude already-mapped fields (`eyepoint`, `maximum_rpm`, `final_drive_ratio`, `front_brake_distrib`, `auto_shift_rpm`) and deduplicate `gear_reverse`: full 56/56 batch now has **13 applied mappings and 70 unmapped fields per car** (was 9/76), 56/56 strict-valid + audit-clean, 336/336 CDB VRLs converted.
+- Representative test asserts `RearBrakeRange=(0.44, 0.005, 1)`, `RearBrakeSetting=0`, `UpshiftAlgorithm=(0.0, 7400)`; archived reports `scgt_all_vehicles_physics_20261216.json`, `scgt_vehicle_physics_mappings_20261216.json`; archive synced 1,901 entries/110,203,747 bytes.
+
 ## 2026-12-16 11:05:00 -0500 - Fix GMT material-start false hits causing empty material names
 
 - Investigated the 143 empty material-name records in the resolved-package material scan: all were a `gmt_format._find_material_starts()` parser artifact, e.g. AMS JohannesburgHistoric `PITWAL01.GMT` material name `PTBRCKWAL01` contains `L0`, causing header starts to miss the exact count and fall back to equal splits.

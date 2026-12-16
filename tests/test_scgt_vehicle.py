@@ -76,11 +76,24 @@ class ScgtVehicleTest(unittest.TestCase):
             self.assertTrue(any("Mass" in t for t in mapped))
             self.assertTrue(any("RPMTorque" in t for t in mapped))
             self.assertTrue(any("GRB" in t for t in mapped))
+            self.assertTrue(any("RearBrakeRange" in t for t in mapped))
+            self.assertTrue(any("UpshiftAlgorithm" in t for t in mapped))
+            self.assertTrue(any("EngineInertia" in t for t in mapped))
+            unmapped_fields = {m["field"] for m in
+                               rep["mappings"]["unmapped_source_fields"]}
+            for applied in ("body.eyepoint", "engine.maximum_rpm",
+                            "driveline.final_drive_ratio",
+                            "controls.front_brake_distrib",
+                            "engine.auto_shift_rpm"):
+                self.assertNotIn(applied, unmapped_fields)
             self.assertTrue((dst / "G01B.gtr").is_file())
             self.assertTrue((dst / "G01B.car").is_file())
             hdc = (dst / "G01B.hdc").read_text(encoding="latin-1")
             self.assertIn("Mass=1190", hdc)
             self.assertIn("WheelDrive=REAR", hdc)
+            self.assertIn("RearBrakeRange=(0.44, 0.005, 1)", hdc)
+            self.assertIn("RearBrakeSetting=0", hdc)
+            self.assertIn("UpshiftAlgorithm=(0.0, 7400)", hdc)
             car = (dst / "G01B.car").read_text(encoding="latin-1")
             self.assertIn("HDVehicle=G01B.hdc", car)
             self.assertIn('Driver1="Bill Auberlen"', car)

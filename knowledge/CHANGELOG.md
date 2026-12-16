@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-16 11:20:00 -0500
+- SCGT `.VEH` physics mappings: front_brake_distrib→RearBrakeRange/Setting,
+  auto_shift_rpm→UpshiftAlgorithm exact RPM, explicit EngineInertia/IdleThrottle
+  provenance, mapped fields removed from unmapped list; 56/56 clean batch with
+  13 applied/70 unmapped per car (was 9/76); reports
+  `scgt_all_vehicles_physics_20261216.json`,
+  `scgt_vehicle_physics_mappings_20261216.json`; archive 1,901 entries/
+  110,203,747 bytes.
 ## 2026-12-16 11:05:00 -0500
 - Fixed GMT material-start heuristic (`PITWAL01.GMT` `PTBRCKWAL01` false L0 hit):
   empty material names 143 -> 0, unique names 5,223 -> 5,211, 85 advisory
