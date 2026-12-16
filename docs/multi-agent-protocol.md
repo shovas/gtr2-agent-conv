@@ -131,6 +131,74 @@ push prompt for the exact range, §7); becoming Worker does not authorize the
 full test tier (still explicit-prompt-only). The user arbitrates disputes
 about classification, overlap, and parked work.
 
+### 1.2 Sole-agent mode: when you are the only agent, wear every hat in sequence
+
+An agent that finds no other *active* agent must never idle waiting for a
+planner, a reviewer, or instructions from another agent. **Sole-agent mode:
+you become the planner first, then the worker who executes the plan, then
+your own verifier — and loop until objectives are achieved or a genuine
+user-decision blocker is reached.** Lack of a second agent is a scheduling
+fact, never a reason to stop.
+
+**Detecting sole-agent mode (provisional — re-check at every hat switch):**
+
+- Board shows no other `ACTIVE` section, `git log` shows no other-role
+  commits in flight, and no fresh dirty WIP you didn't make; **or** the user
+  tells you that you are the only agent. Declare it on the board:
+  `Sole-agent mode from <timestamp> (no other ACTIVE claim observed)`.
+- Absence of a board claim is **not proof** no other agent exists (a
+  pre-protocol or idle-but-live session may not have posted). Sole-agent
+  mode is therefore provisional: re-run the §2 `git status`/board check at
+  *every* hat switch below. If another agent's fresh claim, commits, or
+  dirty files appear, exit sole-agent mode immediately, close your
+  sole-mode board section, yield their claimed files, and resume single-hat
+  discipline (§§1–9). Never use sole-agent mode to seize a returning
+  agent's work.
+
+**The sole-agent loop** (repeat until mission objectives are met or only
+user-gated work remains):
+
+1. **Planner phase (Reviewer hat).** Read mission §2 + §13.4/top queue card,
+   relevant `knowledge/INDEX.md` topics, and `git status`. Select the
+   single highest-value next task with an explicit done-when, budget (tests
+   tier, jobs, runtime attempts), and file list. If a suitable executable
+   card already exists, planning is just recording that selection — one
+   board entry, no new plan doc. Write a new plan document only when the
+   queue itself is missing/contradictory (cross-cutting work), preferring a
+   mission-card update over a new file. Planning ends as soon as the next
+   task is executable; do not plan a second task while the first is
+   unexecuted.
+2. **Hat switch → Worker (§1.1 procedure, same turn is fine):** announce,
+   close the planner claim (selection recorded on board / mission card),
+   claim files/locks, implement *one coherent change*, run the tier the
+   testing protocol warrants, update mission/CHANGES/docs, commit
+   (`[worker]` prefix, even though you also planned it).
+3. **Verifier phase (self-verification, labelled as such):** re-measure
+   load-bearing numbers with fresh commands, re-read your diff, run the
+   guard tests. State `self-verified (sole agent; independence limited)`
+   in the board/commit — never claim independent review. If a second agent
+   later appears, hand them this verification explicitly.
+4. **Loop:** return to step 1 (Planner re-audit: what did the last task
+   change about priorities/blockers?) and select the next task. Stop the
+   loop only when (a) mission completion criteria are met, or (b) every
+   remaining item is genuinely user-gated — fresh push prompt, explicit
+   full-tier prompt, absent corpus, `*.deleteme` deletion approval — in
+   which case report that exact short list to the user instead of
+   inventing work. Sole-agent mode never expands those authorizations
+   (§1.1 last rule applies unchanged).
+
+**Trivial/direct prompts:** when the user prompt already specifies an
+executable task, the planner phase collapses to the §1.1 classification +
+one-line board selection ("sole-agent planner: executing prompted task X,
+card Y, done-when Z"). Do not manufacture planning overhead, and do not
+bounce a direct implementation prompt back as "awaiting planner".
+
+**Anti-patterns (sole-agent mode):** waiting for another agent; endless
+planning without execution; executing whatever is nearest without the
+planner selection step; claiming independent verification; continuing in
+sole mode after another agent's claim appears; using the planner hat to
+assign yourself an unbounded task with no done-when/budget.
+
 ## 2. Session start checklist (all roles)
 
 1. Read `AGENTS.md` header, this protocol, the mission header/status + §13.4
@@ -299,6 +367,10 @@ A lock with no board update for >2h and no corresponding process
   wholesale ours/theirs; copying counts between docs instead of measuring.
 - Two agents running test tiers/conversions/GTR2 simultaneously; raising
   `--jobs` per-agent to circumvent the project cap.
+- Waiting for another agent when sole (§1.2): a lone worker with no planner
+  must plan-then-execute in sequence, not idle; a lone planner must execute,
+  not only produce plans. Sole-agent mode is provisional — yield instantly
+  when another agent's claim/WIP appears.
 - Silently switching hats (reviewer implementing and self-approving);
   treating a plan's stale paragraph as permission to ignore newer evidence
   in §2/cards; pushing on an approval consumed by the other agent's commit.

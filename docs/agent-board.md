@@ -54,6 +54,7 @@ not a second mission doc — verified state still lives in
 - Role:
 - Prompt classification: \<explicit role / implied by request type / role-neutral (no switch)\> (protocol §1.1)
 - Previous hat: \<role closed out how (commits / parked files) — or "none (session start)"\>
+- Sole-agent mode: \<none / ACTIVE from \<timestamp\> per protocol §1.2 — planner→worker→verifier loop in this section's sequence\>
 - Task:
 - Claimed files:
 - Locks (TEST/RUNTIME/none):

@@ -9,8 +9,9 @@ keep tooling lightweight and document additions here.
 **Before any task, read `docs/multi-agent-protocol.md` and claim your entry on
 `docs/agent-board.md`.** Multiple agents may work in this tree concurrently.
 For every user prompt (explicit or implicit) you must classify the implied
-role hat — reviewer/worker/verifier/integrator/specialist (§1.1 of the
-protocol) — close out the previous hat, declare the new one, and only then
+role hat — reviewer/worker/verifier/integrator/specialist (§§1.1–1.2 of the
+protocol; §1.2: a sole agent plans first, then executes as worker in a loop,
+never idles awaiting another agent) — close out the previous hat, declare the new one, and only then
 act. One writer per file; dirty files you did not make are another agent's
 WIP (never stash/revert/commit them); commits are path-scoped. This section
 is the standing pointer every agent session receives via this file — the
