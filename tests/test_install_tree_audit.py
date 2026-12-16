@@ -165,6 +165,47 @@ class InstallTreeAuditTest(unittest.TestCase):
             res2 = install_tree.write_championship_gdb(root, "Test Series")
             self.assertEqual(res2["status"], "exists")
 
+    def test_wire_shared_stock_metadata_copies_and_reports(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            root = self._target(base)
+            stock_home = base / "stock"
+            stock = stock_home / "GameData"
+            (stock / "Teams").mkdir(parents=True)
+            for rel in ("STEX.GTR", "TALENT.GTR", "headphysics.hed",
+                        "default.aud", "damage.dmg"):
+                (stock / "Teams" / rel).write_bytes(b"stock-" + rel.encode())
+            (stock / "Locations" / "shared").mkdir(parents=True)
+            (stock / "Locations" / "shared" / "Misc.GTR").write_bytes(b"misc")
+            (stock / "Sounds").mkdir()
+            (stock / "Sounds" / "s.wav").write_bytes(b"wav")
+            (stock_home / "UIData").mkdir()
+            (stock_home / "UIData" / "gtr2ui.mnu").write_bytes(b"menu")
+            (stock_home / "Music").mkdir()
+            (stock_home / "Music" / "theme.mp3").write_bytes(b"mp3")
+            res = install_tree.wire_shared_stock_metadata(
+                root, stock_home, include_locations_shared=True,
+                include_ui_data=True, include_music=True,
+                include_sounds=True, overwrite=True)
+            self.assertEqual(res["status"], "wired", res)
+            self.assertTrue((root / "Teams" / "STEX.GTR").is_file())
+            self.assertTrue((root / "Locations" / "shared" / "Misc.GTR").is_file())
+            self.assertTrue((root.parent / "UIData" / "gtr2ui.mnu").is_file())
+            self.assertTrue((root.parent / "Music" / "theme.mp3").is_file())
+            self.assertTrue((root / "Sounds" / "s.wav").is_file())
+            self.assertTrue(Path(res["manifest"]).is_file())
+            self.assertEqual(res["total_files"], 9)
+            audit = install_tree.audit_install_tree(root, sample_gmt=0)
+            self.assertIn("Teams/STEX.GTR", audit["global_files_present"])
+            self.assertIn("Locations/shared", audit["global_files_present"])
+            self.assertTrue(audit["parent_ui_music"]["ui_data_present"])
+            self.assertTrue(audit["parent_ui_music"]["music_present"])
+            # Re-wiring without overwrite skips existing files cleanly.
+            res2 = install_tree.wire_shared_stock_metadata(root, stock_home)
+            self.assertTrue(res2["skipped"])
+            self.assertEqual(res2["status"], "wired")
+
     def test_class_matching_by_track_championship_and_session_inventory(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

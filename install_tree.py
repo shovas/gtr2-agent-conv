@@ -10,6 +10,7 @@ in-game acceptance remain separate tasks.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -405,6 +406,122 @@ def write_championship_gdb(target: str | Path, name: str = "Converted Series",
     gdb_path.write_text("\r\n".join(lines), encoding="latin-1")
     result.update({"status": "written", "path": str(gdb_path),
                    "classes": classes, "tracks": tracks})
+    return result
+
+
+_SHARED_STOCK_FILES = (
+    "Teams/STEX.GTR", "Teams/TALENT.GTR", "Teams/headphysics.hed",
+    "Teams/default.aud", "Teams/damage.dmg",
+)
+
+
+def wire_shared_stock_metadata(
+        target: str | Path, stock_root: str | Path, *,
+        include_locations_shared: bool = False,
+        include_ui_data: bool = False,
+        include_music: bool = False,
+        include_sounds: bool = False,
+        overwrite: bool = False,
+        manifest_name: str = "shared_metadata_manifest.json") -> dict:
+    """Copy stock shared metadata dependencies into a target install tree.
+
+    The target is treated as a scratch/install GameData tree outside the repo;
+    stock files are copied read-only-source -> target and hashed in a manifest.
+    Small required shared metadata files (Teams/STEX.GTR, TALENT.GTR,
+    headphysics.hed, default.aud, damage.dmg) are copied by default; larger
+    shared directories require explicit flags (Locations/shared, Sounds,
+    parent UIData, parent Music). Missing stock items remain reported rather
+    than fabricated. Returns a compact wiring report and writes the manifest.
+    """
+    root = Path(target)
+    if root.name.lower() != "gamedata" and (root / "GameData").is_dir():
+        root = root / "GameData"
+    stock = Path(stock_root)
+    if (stock / "GameData").is_dir() and stock.name.lower() != "gamedata":
+        stock_game = stock / "GameData"
+        stock_home = stock
+    else:
+        stock_game = stock
+        stock_home = stock.parent
+    result = {
+        "target": str(root), "stock_game_data": str(stock_game),
+        "status": "error", "files": [], "directories": [],
+        "missing": [], "skipped": [], "total_files": 0, "total_bytes": 0,
+        "manifest": None,
+    }
+    if not root.is_dir():
+        result["error"] = "target GameData directory missing"
+        return result
+    if not stock_game.is_dir():
+        result["error"] = "stock GameData directory missing"
+        return result
+
+    def _copy_file(src: Path, dst: Path, kind: str, rel_label: str) -> None:
+        if not src.is_file():
+            result["missing"].append({"kind": kind, "path": rel_label})
+            return
+        if dst.exists() and not overwrite:
+            result["skipped"].append({"kind": kind, "path": rel_label})
+            return
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+        data = dst.read_bytes()
+        result["files"].append({
+            "kind": kind, "path": rel_label, "source": str(src),
+            "dest": str(dst), "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+        })
+
+    for rel in _SHARED_STOCK_FILES:
+        _copy_file(stock_game / rel, root / rel, "shared_metadata", rel)
+
+    def _copy_tree(src_dir: Path, dst_dir: Path, label: str,
+                   kind: str) -> None:
+        if not src_dir.is_dir():
+            result["missing"].append({"kind": kind, "path": label})
+            return
+        copied = skipped = total_bytes = 0
+        for src in sorted(p for p in src_dir.rglob("*") if p.is_file()):
+            rel = src.relative_to(src_dir)
+            dst = dst_dir / rel
+            if dst.exists() and not overwrite:
+                skipped += 1
+                continue
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dst)
+            data = dst.read_bytes()
+            copied += 1
+            total_bytes += len(data)
+            result["files"].append({
+                "kind": kind, "path": f"{label}/{rel.as_posix()}",
+                "source": str(src), "dest": str(dst), "bytes": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+            })
+        result["directories"].append({
+            "kind": kind, "path": label, "source": str(src_dir),
+            "dest": str(dst_dir), "files": copied, "skipped": skipped,
+            "bytes": total_bytes,
+        })
+
+    if include_locations_shared:
+        _copy_tree(stock_game / "Locations" / "shared",
+                   root / "Locations" / "shared",
+                   "Locations/shared", "locations_shared")
+    if include_sounds:
+        _copy_tree(stock_game / "Sounds", root / "Sounds",
+                   "Sounds", "sounds")
+    if include_ui_data:
+        _copy_tree(stock_home / "UIData", root.parent / "UIData",
+                   "UIData", "ui_data")
+    if include_music:
+        _copy_tree(stock_home / "Music", root.parent / "Music",
+                   "Music", "music")
+    result["total_files"] = len(result["files"])
+    result["total_bytes"] = sum(f["bytes"] for f in result["files"])
+    manifest = root / manifest_name
+    result["manifest"] = str(manifest)
+    result["status"] = "wired" if not result["missing"] else "partial"
+    manifest.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     return result
 
 
@@ -817,11 +934,32 @@ def main(argv: list[str] | None = None) -> int:
                          "installed classes and track stems")
     ap.add_argument("--audit-existing", action="store_true",
                     help="audit an existing GameData tree instead of installing")
+    ap.add_argument("--wire-shared-metadata", action="store_true",
+                    help="copy stock shared metadata dependencies into target")
+    ap.add_argument("--stock-gamedata", default=None,
+                    help="source GTR2 GameData (or game root) for shared wiring")
+    ap.add_argument("--wire-locations-shared", action="store_true")
+    ap.add_argument("--wire-ui-data", action="store_true")
+    ap.add_argument("--wire-music", action="store_true")
+    ap.add_argument("--wire-sounds", action="store_true")
+    ap.add_argument("--wire-overwrite", action="store_true")
     args = ap.parse_args(argv)
     if args.audit_existing:
         report = audit_install_tree(args.target, sample_gmt=args.sample_gmt)
         print(json.dumps(report, indent=2, sort_keys=True))
         return 0 if report.get("status") == "ok" else 1
+    if args.wire_shared_metadata:
+        if not args.stock_gamedata:
+            ap.error("--wire-shared-metadata requires --stock-gamedata")
+        result = wire_shared_stock_metadata(
+            args.target, args.stock_gamedata,
+            include_locations_shared=args.wire_locations_shared,
+            include_ui_data=args.wire_ui_data,
+            include_music=args.wire_music,
+            include_sounds=args.wire_sounds,
+            overwrite=args.wire_overwrite)
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0 if result.get("status") in ("wired", "partial") else 1
     if not args.car and not args.track and not args.talent_source:
         ap.error("provide at least one --car, --track or --talent-source")
     result = assemble_install(

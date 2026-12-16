@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 352 (0 failures, 8 skipped, 51 modules) | 38.8 s (2026-12-16 run after N8 championship GDB generation) | First for any scoped change |
+| Quick | 353 (0 failures, 8 skipped, 51 modules) | 63.7 s under host load (2026-12-16 run after N8 shared metadata wiring; 60 s guideline warning) | First for any scoped change |
 | Normal | 561 (0 failures, 10 skipped, 74 modules) | 586.1 s (2026-12-16 run after N8 championship GDB; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -927,7 +927,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,657 entries / 104,766,918 bytes, SHA-256 clean).
+the sync helper updated it to 1,658 entries / 104,769,088 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1789,7 +1789,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N5 | P1 | Per-vehicle `.cas`/upgrade/GenString visual fidelity | N3 | 1 session | Upgrade/token/GenString variants resolve per `.veh`; rTrainer variant regression; provenance |
 | N6 | P1 | GSC/AMS/SCE/Copa physics key/range/unit compatibility + provenance | N1, N3 | 1–2 sessions | Key table (safe transfer/rescale/template/unsupported); tests; no silent unit assumptions |
 | N7 | P1 | Audio/UI packaging inventory + low-risk conversion | N3 | 1–2 sessions | Per-family gap table; proven `.aud`/WAV/JCA path remaps wired; remaining gaps classified |
-| N8 | P1 | Talent/class/session metadata + end-to-end GTR2 install-tree assembly | N3, N4 | 1–2 sessions | **PARTIAL 2026-12-16**: `write_global_class_gdb()` root filter + stock `FULL` tag; `write_championship_gdb()`/`--championship-gdb` generates stock-schema `Championships/Custom/<name>.gdb` (or root event GDB) from installed classes/TRK stems, idempotent, audit-matched; remaining shared UI/sound metadata and runtime load |
+| N8 | P1 | Talent/class/session metadata + end-to-end GTR2 install-tree assembly | N3, N4 | 1–2 sessions | **PARTIAL 2026-12-16**: root class-filter GDB + stock `FULL` tag; championship/root event GDB generation; `wire_shared_stock_metadata()`/`--wire-shared-metadata` copies hash-manifested shared Teams metadata and optional Locations/shared, Sounds, parent UIData/Music from a stock GTR2 tree; real probe wired 5 files/12.49 MB with 0 missing; runtime load remains |
 | N9 | P1 | Regression/coverage reruns for all legacy car families | N2, N3 | bounded/background | GTL/Volvo/RaceRoom/BMW/GTR1/Race07/RF1 12-dir/TopRace/Superleague/TC2000/Lexus/F1/NASCAR rerun/reported |
 | N10 | P2 | SCGT legacy `.VHS/.VEH` car format bounded investigation | — | ≤30 min | `dat/VEHICLE.MAS` probed; converter or documented unsupported with evidence |
 | N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | Every simulator explicit status/denominator; missing-corpus prerequisites recorded |
@@ -2263,6 +2263,19 @@ global inventory still flags `UIData`/`Music` as absent inside GameData (normal
 game-root siblings). Remaining: global class filter/series/championship/session
 `.gdb` templates and shared UI/sound metadata wiring for converted content;
 real runtime load remains N17/N18.
+
+**Progress 2026-12-16 (shared metadata wiring):**
+`install_tree.wire_shared_stock_metadata(target, stock_root, ...)` (CLI
+`--wire-shared-metadata --stock-gamedata DIR [--wire-locations-shared]
+[--wire-ui-data] [--wire-music] [--wire-sounds] [--wire-overwrite]`) copies
+stock shared dependency metadata into a scratch/install GameData tree with a
+hash manifest (`Teams/STEX.GTR`, `TALENT.GTR`, `headphysics.hed`,
+`default.aud`, `damage.dmg` by default; optional `Locations/shared`, `Sounds`,
+parent `UIData`, parent `Music`), skips existing files unless overwrite, and
+reports missing stock items instead of fabricating. Real probe report
+`conversion-reports/vehicles/install_tree_shared_wiring_probe_20261216.json`
+wired 5 files / 12,490,937 bytes, 0 missing; quick test covers all shared dirs,
+overwrite/skip behavior and audit visibility.
 
 **Progress 2026-12-16 (championship/series GDB):**
 `install_tree.write_championship_gdb(root, name, classes=..., tracks=...,

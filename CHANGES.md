@@ -2,6 +2,19 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 02:35:00 -0500 - Add N8 shared stock metadata wiring to install assembler
+
+- Added `install_tree.wire_shared_stock_metadata()` and CLI
+  `--wire-shared-metadata --stock-gamedata DIR` with optional
+  `--wire-locations-shared`, `--wire-ui-data`, `--wire-music`, `--wire-sounds`,
+  `--wire-overwrite`: copies stock shared metadata dependencies into an
+  install/scratch GameData tree with SHA-256 manifest, skipping existing files
+  unless overwrite and reporting missing stock items.
+- Real probe `install_tree_shared_wiring_probe_20261216.json`: 5 files /
+  12,490,937 bytes, 0 missing (`Teams/STEX.GTR`, `TALENT.GTR`,
+  `headphysics.hed`, `default.aud`, `damage.dmg`); quick test covers all
+  optional directories and audit visibility.
+
 ## 2026-12-16 02:20:00 -0500 - Fresh normal-tier verification after N8 championship GDB
 
 - Normal tier passed clean on latest code: **561 tests / 74 modules / 0 failures /

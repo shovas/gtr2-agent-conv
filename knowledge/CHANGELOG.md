@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-16 02:35:00 -0500
+- Added `install_tree.wire_shared_stock_metadata()` / CLI shared metadata wiring
+  (hash manifest, default shared Team files + optional Locations/shared, Sounds,
+  parent UIData/Music), quick test, real probe report (5 files/12.49 MB, 0 missing).
 ## 2026-12-16 02:20:00 -0500
 - Fresh normal tier after N8 championship GDB: 561 tests / 74 modules / 0
   failures / 10 skipped / 586.1 s; quick 352 / 51 / 0 / 8 / 38.8 s.
