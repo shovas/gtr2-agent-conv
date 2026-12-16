@@ -1114,6 +1114,15 @@ def _convert_veh_to_car(rel: Path, data: bytes,
         lk = key.lower()
         if lk in drop_keys:
             report["dropped_keys"][lk] = report["dropped_keys"].get(lk, 0) + 1
+            prov = report.setdefault("dropped_key_provenance", {})
+            pentry = prov.setdefault(lk, {
+                "key": lk,
+                "count": 0,
+                "classification": "dropped_no_gtr2_car_key",
+                "reason": _DROPPED_VEH_KEY_REASONS.get(
+                    lk, "no GTR2 .car equivalent"),
+            })
+            pentry["count"] += 1
             continue
         if lk in ref_keys:
             _old, trailing = _split_gdb_parts(rest)
@@ -1373,16 +1382,111 @@ def _hdv_apply_op(old_raw: str, op: str, rhs_raw: str) -> str | None:
     return None
 
 
+_VIRTUAL_ENGINE_MODIFIER_KEYS = {
+    "generaltorquemult": (
+        "rFactor engine-model virtual torque multiplier; no GTR2 .hdc/.eng "
+        "key"),
+    "generalpowermult": (
+        "rFactor engine-model virtual power multiplier; no GTR2 .hdc/.eng "
+        "key"),
+    "generalenginebrakemult": (
+        "rFactor engine-model virtual engine-brake multiplier; no GTR2 "
+        ".hdc/.eng key"),
+    "torquecurveshift": (
+        "rFactor engine-model torque-curve RPM shift multiplier; no GTR2 "
+        ".hdc/.eng key"),
+}
+_DROPPED_VEH_KEY_REASONS = {
+    "cockpit": (
+        "content merged into GTR2 .car/cockpit keys from the Cockpit= config"),
+    "cameras": (
+        "GTR2 .car has no Cameras= key; the source .cam file is still copied "
+        "as a package config when present"),
+    "spinner": (
+        "rFactor showroom spinner selector has no GTR2 .car equivalent"),
+    "upgrades": (
+        "upgrade selections are consumed into per-vehicle .cas variants and "
+        ".hdc/.eng physics variants; GTR2 has no .car Upgrades= key"),
+    "rims": (
+        "rFactor rim selector has no GTR2 .car equivalent"),
+}
+
+
+def _config_key_names(data: bytes) -> set[str]:
+    """Lowercased key names present in a text .hdc/.eng config/template."""
+    text = data.decode("latin-1", errors="replace")
+    return {m.group(1).lower() for m in re.finditer(
+        r"(?m)^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=", text)}
+
+
+def _classify_unresolved_upgrade_lines(
+        lines: list[str], target_keys: set[str]) -> dict:
+    """Bucket unapplied UpgradeLevel HDV lines by reason and sample them."""
+    by_class: dict[str, int] = {}
+    samples: dict[str, list[str]] = {}
+    for raw in lines:
+        line = str(raw).strip()
+        sec = re.match(r"^\[([^\]]+)\]$", line)
+        if sec:
+            cls = "section_header_only"
+            key = sec.group(1).strip().lower()
+        else:
+            m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*(\*|\+|\-)?\s*=",
+                         line.split("//", 1)[0].strip())
+            key = m.group(1).lower() if m else ""
+            op = m.group(2) if m else None
+            if key in _VIRTUAL_ENGINE_MODIFIER_KEYS:
+                cls = "virtual_engine_modifier"
+            elif key and key in target_keys:
+                cls = ("operator_on_missing_template_key"
+                       if op else "missing_template_key_unapplied")
+            elif key:
+                cls = "source_only_key_not_in_gtr2_template"
+            else:
+                cls = "unparsed_upgrade_line"
+        by_class[cls] = by_class.get(cls, 0) + 1
+        samples.setdefault(cls, []).append(line)
+    return {
+        "by_class": dict(sorted(by_class.items())),
+        "samples": {k: v[:5] for k, v in sorted(samples.items())},
+    }
+
+
+def _classify_unresolved_cas_refs(refs: list[str]) -> dict:
+    """Bucket unresolved CAS mesh references into style/token/missing classes."""
+    by_class: dict[str, int] = {}
+    samples: dict[str, list[str]] = {}
+    for ref in refs:
+        text = str(ref)
+        token = re.search(r"<([^>]+)>", text)
+        if token:
+            cls = ("unresolved_numeric_gen_token"
+                   if token.group(1).isdigit()
+                   else "unresolved_style_or_name_token")
+        else:
+            cls = "missing_mesh_member"
+        by_class[cls] = by_class.get(cls, 0) + 1
+        if len(samples.setdefault(cls, [])) < 5:
+            samples[cls].append(text)
+    return {"by_class": dict(sorted(by_class.items())),
+            "samples": dict(sorted(samples.items()))}
+
+
 def apply_hdv_upgrade(base_data: bytes | str,
                       upgrade_lines: list[str], *,
-                      only_existing: bool = False) -> tuple[bytes, dict]:
+                      only_existing: bool = False,
+                      allowed_new_keys: set[str] | None = None) -> tuple[bytes, dict]:
     """Apply rFactor UpgradeLevel ``HDV=`` lines to a base ``.hdv`` text.
 
     Supports section headers, direct assignments (``Key=value``), and numeric
     arithmetic operators ``*=``/``+=``/``-=`` on scalars and tuples. Returns
     ``(modified_bytes, details)`` where details counts applied/changed keys and
     lists lines that could not be applied (unknown syntax/non-numeric operands).
-    If no value changes, the original bytes are returned unchanged.
+    ``allowed_new_keys`` permits direct assignments that add absent keys when
+    the corresponding GTR2 output template supports those keys (optional aero
+    wing/diffuser upgrade blocks); arithmetic operations on absent keys still
+    require a base value. If no value changes, the original bytes are returned
+    unchanged.
     """
     if isinstance(base_data, str):
         base_bytes = base_data.encode("latin-1")
@@ -1449,8 +1553,12 @@ def apply_hdv_upgrade(base_data: bytes | str,
                 continue
         if old_raw is None:
             if only_existing:
-                unapplied.append(line)
-                continue
+                allow_add = (allowed_new_keys is not None
+                             and key in allowed_new_keys
+                             and (op is None or op == ""))
+                if not allow_add:
+                    unapplied.append(line)
+                    continue
             if target in pending_index:
                 pending[pending_index[target]] = (lookup_section, key_raw,
                                                    new_val)
@@ -1836,6 +1944,9 @@ def convert_car(source: str | Path, target: str | Path,
               "vehicle_cas_variants": [],
               "upgrade_hdv_variants": [], "upgrade_engine_variants": [],
               "unresolved_upgrade_hdv": [],
+              "unresolved_upgrade_hdv_by_class": {},
+              "unresolved_cas_ref_classes": {},
+              "dropped_key_provenance": {},
               "synthesized_engine_configs": [],
               "source_overlays": vfs.provenance_summary()}
     materials: set[str] = set()
@@ -2265,6 +2376,12 @@ def convert_car(source: str | Path, target: str | Path,
                 f"{default_target.stem}__{base_name}_{n}{suffix}")
         return candidate
 
+    templates = _find_gtr2_templates()
+    template_key_sets = {suffix: _config_key_names(data)
+                         for suffix, data in templates.items()}
+    allowed_hdc_keys = template_key_sets.get(".hdc", set())
+    allowed_eng_keys = template_key_sets.get(".eng", set())
+
     for rel, data in configs.items():
         if rel.suffix.lower() != ".veh":
             continue
@@ -2290,12 +2407,14 @@ def convert_car(source: str | Path, target: str | Path,
             veh_hdc_targets[rel] = default_target
             continue
         new_hdv, hdv_detail = apply_hdv_upgrade(
-            configs[hdv_rel], hdv_lines, only_existing=True)
+            configs[hdv_rel], hdv_lines, only_existing=True,
+            allowed_new_keys=allowed_hdc_keys)
         handled_lines = set(hdv_detail.get("applied_lines") or [])
         eng_changes: dict[Path, Path] = {}
         for eng_rel in _engine_configs_for_hdv(hdv_rel, configs[hdv_rel]):
             new_eng, eng_detail = apply_hdv_upgrade(
-                configs[eng_rel], hdv_lines, only_existing=True)
+                configs[eng_rel], hdv_lines, only_existing=True,
+                allowed_new_keys=allowed_eng_keys)
             handled_lines.update(eng_detail.get("applied_lines") or [])
             if new_eng == configs[eng_rel] or not eng_detail.get("changed"):
                 continue
@@ -2314,10 +2433,18 @@ def convert_car(source: str | Path, target: str | Path,
         unhandled = [line for line in hdv_detail.get("unapplied", [])
                      if line not in handled_lines]
         if unhandled:
+            classified = _classify_unresolved_upgrade_lines(
+                unhandled, allowed_hdc_keys | allowed_eng_keys)
             report["unresolved_upgrade_hdv"].append({
                 "vehicle": rel.as_posix(),
+                "line_count": len(unhandled),
                 "lines": unhandled[:10],
+                "by_class": classified["by_class"],
+                "samples": classified["samples"],
             })
+            for cls_name, count in classified["by_class"].items():
+                agg = report["unresolved_upgrade_hdv_by_class"]
+                agg[cls_name] = agg.get(cls_name, 0) + count
         hdv_changed = (new_hdv != configs[hdv_rel]
                        and hdv_detail.get("changed"))
         if not hdv_changed and not eng_changes:
@@ -2487,7 +2614,6 @@ def convert_car(source: str | Path, target: str | Path,
         return None, None
 
     # Convert loose configs (except .cas/.gen which need MAS/ref handling).
-    templates = _find_gtr2_templates()
     for rel, data in configs.items():
         suffix = rel.suffix.lower()
         if suffix in (".car", ".cas", ".gen"):
@@ -2899,6 +3025,9 @@ def convert_car(source: str | Path, target: str | Path,
                           source_paths=source_paths)
     _resolve_shared_gear_files(src, dst, configs, report, vfs=vfs,
                                source_paths=source_paths)
+    cas_classes = _classify_unresolved_cas_refs(report["unresolved_cas_refs"])
+    report["unresolved_cas_ref_classes"] = cas_classes["by_class"]
+    report["unresolved_cas_ref_class_samples"] = cas_classes["samples"]
     try:
         from vehicle_physics_checks import analyze
         report["physics"] = analyze(dst)

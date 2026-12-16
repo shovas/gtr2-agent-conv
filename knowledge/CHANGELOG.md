@@ -1,5 +1,11 @@
 # Knowledge changelog
 
+## 2026-12-16 08:00:00 -0500
+- N5: optional GTR2-template aero/diffuser upgrade keys applied to per-vehicle
+  HDC variants (25 RF1 variants; 0 invalid); virtual engine modifiers (708) and
+  target-absent keys (283) classified; unresolved CAS style/token/missing-mesh
+  classes and dropped `.veh` key provenance surfaced with tests; report
+  `rf1_n5_upgrade_classification_20261216.json`.
 ## 2026-12-16 07:45:00 -0500
 - N6 documented physics compatibility matrix: parsed 385 ISI HDV/Engine doc
   keys; 24-family + 887-key matrix with explicit classifications/mappings;

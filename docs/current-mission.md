@@ -206,8 +206,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 369 (0 failures, 8 skipped, 52 modules) | 44.8 s (2026-12-16 run after N6 documented physics matrix) | First for any scoped change |
-| Normal | 578 (0 failures, 10 skipped, 75 modules) | 566.6 s (2026-12-16 run after N6 documented physics matrix; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
+| Quick | 370 (0 failures, 8 skipped, 52 modules) | 32.5 s (2026-12-16 run after N5 upgrade/dropped-key classification) | First for any scoped change |
+| Normal | 579 (0 failures, 10 skipped, 75 modules) | 281.9 s (2026-12-16 run after N5 upgrade/dropped-key classification; 10 optional sample/binary skips) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -945,7 +945,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,682 entries / 107,075,575 bytes, SHA-256 clean).
+the sync helper updated it to 1,683 entries / 107,235,248 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1804,7 +1804,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N2 | P0 | Explicit source/VFS resolver for mods, archives, overlays and shared MAS | — | 1 session | **DONE 2026-12-16**: `SourceVFS.lookup()` deterministic relative/exact/basename + ambiguity; `.car/.inccar` includes, shared gear/tire helpers, material textures, local/shared MAS refs routed through VFS with `ambiguous_mas_refs`/`ambiguous_shared_refs` reporting; loose/archive/EXE/mod/overlay/content-root tests pass |
 | N3 | P1 | Corpus-wide `.veh` packaging + resumable vehicle batch driver | N1, N2 | 1 session code + bounded/background runs | Per-family numeric manifest: cars, strict validation, unresolved taxonomy, outputs |
 | N4 | P1 | Vehicle package semantic/dependency auditor (`vehicle_package_report.py`) | N3 | 1 session | Physics/config parse + car→CAS→MAS→mesh/texture/material closure; tests; audit reports |
-| N5 | P1 | Per-vehicle `.cas`/upgrade/GenString visual fidelity | N3 | 1 session | Upgrade/token/GenString variants resolve per `.veh`; rTrainer variant regression; provenance |
+| N5 | P1 | Per-vehicle `.cas`/upgrade/GenString visual fidelity | N3 | 1 session | **DONE/CLASSIFIED 2026-12-16**: optional GTR2-template aero/diffuser/body upgrade keys now applied to per-vehicle HDC variants (25 RF1 variants); remaining unresolved lines classified (`virtual_engine_modifier` 708, `source_only_key_not_in_gtr2_template` 283); unresolved CAS refs classified (style/name token vs numeric token vs missing mesh); `.veh` dropped-key provenance (271 each `Cameras`/`Cockpit`/`Spinner`/`Upgrades`) surfaced with reasons and tests |
 | N6 | P1 | GSC/AMS/SCE/Copa physics key/range/unit compatibility + provenance | N1, N3 | 1–2 sessions | **DONE/CLASSIFIED 2026-12-16**: parsed 385 ISI HDV/Engine doc keys into unit/comment registry; per-family (24) + 887-key matrix with safe-direct/range-review/undocumented-direct/explicit-constant/template-default/unsupported classes; 10 GTL `.dmg` constants surfaced as explicit evidence-backed mapping; no unproved numerical rescale applied; archived `physics_compat_matrix_20261216.json` + `docs/physics-compatibility.md`; tests |
 | N7 | P1 | Audio/UI packaging inventory + low-risk conversion | N3 | 1–2 sessions | Per-family gap table; proven `.aud`/WAV/JCA path remaps wired; remaining gaps classified |
 | N8 | P1 | Talent/class/session metadata + end-to-end GTR2 install-tree assembly | N3, N4 | 1–2 sessions | **DONE OFFLINE 2026-12-16**: root class-filter GDB + stock `FULL` tag; championship/root event GDB generation; `wire_shared_stock_metadata()` copies hash-manifested shared Teams metadata + optional Locations/shared, Sounds, parent UIData/Music; **representative full install** (`install_tree_gsc_full_20261216.json`): GSC VectraGT_SC car + Velopark track + 34/34 Talent + global/championship GDB + 729 shared files/449.9 MB (4 dirs) = 3 installed items/768 GameData files (+23 parent UI/Music)/500.6 MB, audit **ok / 0 problems**, 0 collisions; runtime load remains N17/N18 |
@@ -2138,7 +2138,7 @@ warning taxonomy (`.hdc` GTR2-key warnings vs binary), broader corpus audits.
 catches synthetic broken `.cas`/`.hdc`/archive fixtures, and preserves source-vs-
 converted physics values in machine-readable form. **Budget**: 1 session.
 
-#### N5 — Per-vehicle `.cas` / upgrade / GenString visual fidelity (P1) — PARTIAL: upgrade/GenString visual tokens + upgrade HDV/engine physics variants implemented; unsupported virtual engine keys/style tokens remain
+#### N5 — Per-vehicle `.cas` / upgrade / GenString visual fidelity (P1) — DONE/CLASSIFIED 2026-12-16: upgrade visual tokens + optional aero/HDC variants; remaining keys and dropped refs classified with provenance
 
 **Why**: Shared `.gen→.cas` currently resolves upgrade `GEN=<TOKEN>` tokens to the
 first definition in the tree; e.g. RF1 rTrainer `rtAdvanced` and `rtSchool` share
@@ -2174,6 +2174,29 @@ so F_Vee `<1>` resolves per-vehicle GenString 0/1 (66 wheel refs resolved).
 Remaining: those virtual engine modifiers/actual torque multiplication (not in
 GTR2 hdc transfer), style/name tokens beyond GenString/digit/upgrade forms,
 broader variant audits.
+
+**Progress 2026-12-16 (N5 closure):** `apply_hdv_upgrade()` now accepts
+`allowed_new_keys` so direct `HDV=Key=value` assignments can add keys absent
+from the base HDV when the GTR2 output template supports them (optional
+wing/diffuser/body aero blocks; arithmetic on absent keys stays unapplied).
+RF1 full batch (`rf1_n5_upgrade_classification_20261216.json`) remains 13/13
+roots, 272 cars, 1,535 meshes, 4,127 archive members, 527 textures, 0
+invalid/unresolved; 25 HDC variants now carry optional aero/setup keys (e.g.
+Hammer 116 changed keys including `RWRange/RWSetting/RWDragParams/FWRange/
+FWDragParams/BodyFore`; Rayzor/Venom variants likewise). Remaining unapplied
+lines are explicitly bucketed in every report: `virtual_engine_modifier`
+(708 lines: `GeneralTorqueMult`/`GeneralPowerMult`/`GeneralEngineBrakeMult`/
+`TorqueCurveShift` — rFactor engine-model virtual keys with no GTR2
+`.hdc/.eng` equivalent; not implemented without a verified formula) and
+`source_only_key_not_in_gtr2_template` (283: e.g. `RWLiftPeakYaw`,
+`FWPeakYaw`, `DiffuserPeakYaw`, `Handbrake4WDRelease`). Unresolved CAS refs
+are bucketed (`unresolved_style_or_name_token` vs `unresolved_numeric_gen_token`
+vs `missing_mesh_member`) with samples. `.veh` dropped-key provenance now
+records counts/classification/reason for `Cameras`/`Cockpit`/`Spinner`/
+`Upgrades`/`Rims` (271 each in RF1, `.cam` file still copied as package config)
+and is included in compact batch reports. Synthetic tests cover allowed-new-key
+addition/operator rejection, variant HDC aero-key transfer, virtual/source-only
+classification, style-token classification and dropped-key provenance.
 
 **Steps**:
 1. Map each `.veh`'s upgrade class/levels (from `Upgrades`/AIList/UpgradeType/
@@ -3067,15 +3090,23 @@ below is an executable next step; update the matching card/queue when it lands.
   source-vs-converted physics. Done-when: zero unexplained missing refs on validated
   samples; reports include audit status. Budget: 1 session + bounded audits.
 
-**N5 — Per-vehicle visual/upgrade fidelity (P1; partial)**
-- Remaining: resolve or explicitly classify virtual engine modifiers
-  (`GeneralTorqueMult`, `GeneralPowerMult`, `GeneralEngineBrakeMult`,
-  `TorqueCurveShift` — currently reported in `unresolved_upgrade_hdv` rather than
-  implemented); handle non-digit style/name tokens where source semantics exist (leave
-  unsupported reported); document `.cam` dropped `Cameras=`/`Upgrades=`/`Spinner=`;
-  broaden multi-variant audits across RF1/Copa/SCE and add provenance tests. Done-when:
-  representative variants resolve correctly or have explicit classification; tests
-  cover same/different token resolutions. Budget: 1 session.
+**N5 — Per-vehicle visual/upgrade fidelity (P1; DONE/CLASSIFIED 2026-12-16)**
+- Progress: optional GTR2-template direct-assignment keys (wing/diffuser/body
+  aero) now materialize in per-vehicle HDC variants (25 RF1 variants; 0
+  invalid); virtual engine modifiers and target-absent keys are classified by
+  reason in `unresolved_upgrade_hdv_by_class`; unresolved CAS refs are bucketed
+  into style/name token, numeric gen token and missing mesh with samples;
+  dropped `.veh` `Cameras`/`Cockpit`/`Spinner`/`Upgrades`/`Rims` keys have
+  count/classification/reason provenance (`dropped_key_provenance`), surfacing
+  that `.cam` source config remains copied. Tests added in
+  `tests/test_race07_vehicle_pipeline.py`; RF1 full archive
+  `rf1_n5_upgrade_classification_20261216.json`.
+- Remaining limitation explicitly classified: `GeneralTorqueMult` /
+  `GeneralPowerMult` / `GeneralEngineBrakeMult` / `TorqueCurveShift` are
+  rFactor engine-model virtual multipliers with no GTR2 `.hdc/.eng` key and no
+  primary-formula proof; they stay reported as `virtual_engine_modifier` rather
+  than silently baked into torque curves. Non-digit style tokens without source
+  semantics are reported as `unresolved_style_or_name_token`.
 
 **N6 — Physics key/range/unit compatibility (P1; partial — source gMb/JCA decryption + Markdown summary added 2026-12-15)**
 - Progress: `physics_compat_report.py` now decrypts JCA/gMb-wrapped source configs

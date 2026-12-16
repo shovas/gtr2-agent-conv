@@ -621,6 +621,8 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                 b'HDVehicle=TinyVeh.hdv\r\nGraphics=TinyVeh.gen\r\n'
                 b'Sounds=TinyVeh.sfx\r\nHeadPhysics=HeadPhysics.ini\r\n'
                 b'Cockpit=TinyVeh_cockpitinfo.ini\r\n'
+                b'Cameras=TinyVeh_cams.cam\r\nUpgrades=TinyVeh_Upgrades.ini\r\n'
+                b'Spinner=TinyVeh_spinner.gen\r\n'
                 b'Number=7\r\nTeam="Tiny Team"\r\nDriver="Test Driver"\r\n'
                 b'Classes="Tinies"\r\n')
 
@@ -633,6 +635,12 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual(report["unresolved_mas_refs"], [])
             self.assertEqual(report["veh_converted"], 1)
             self.assertEqual(report["car_stubs"], 1)
+            self.assertEqual(report["dropped_keys"].get("cameras"), 1)
+            self.assertEqual(report["dropped_keys"].get("upgrades"), 1)
+            self.assertEqual(report["dropped_keys"].get("spinner"), 1)
+            prov = report["dropped_key_provenance"]["cameras"]
+            self.assertEqual(prov["classification"], "dropped_no_gtr2_car_key")
+            self.assertIn(".cam", prov["reason"])
             car = dst / "Teams" / "Tiny Driver.car"
             self.assertTrue(car.is_file())
             self.assertTrue((dst / "TinyVeh.hdc").is_file())
@@ -1056,6 +1064,20 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         self.assertEqual(detail["unapplied"], [])
         self.assertIn(b"Mass=1100", out)
         self.assertIn(b"RevLimitRange=(8500, 100, 2)", out)
+        # Direct assignment may add a key only when the GTR2 output template
+        # supports it; arithmetic on an absent key remains unapplied.
+        out_new, detail_new = pipeline.apply_hdv_upgrade(
+            base, ["[REARWING]", "RWRange=(0.0, 1.0, 3)",
+                   "RWSetting=2", "UnknownKey=4"],
+            only_existing=True,
+            allowed_new_keys={"rwrange", "rwsetting"})
+        self.assertIn(b"RWRange=(0.0, 1.0, 3)", out_new)
+        self.assertIn(b"RWSetting=2", out_new)
+        self.assertEqual(detail_new["unapplied"], ["UnknownKey=4"])
+        _out_op, detail_op = pipeline.apply_hdv_upgrade(
+            base, ["RWRange*=1.0"], only_existing=True,
+            allowed_new_keys={"rwrange"})
+        self.assertEqual(detail_op["unapplied"], ["RWRange*=1.0"])
 
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
@@ -1079,7 +1101,13 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                 b'  UpgradeLevel="Built"\r\n  {\r\n'
                 b"    HDV=[GENERAL]\r\n    HDV=Mass*=1.1\r\n"
                 b"    HDV=[ENGINE]\r\n    HDV=EngineInertia*=0.5\r\n"
-                b"    HDV=RevLimitRange+=(500.0, 0.0, 0)\r\n  }\r\n"
+                b"    HDV=RevLimitRange+=(500.0, 0.0, 0)\r\n"
+                b"    HDV=GeneralTorqueMult*=1.10\r\n"
+                b"    HDV=GeneralPowerMult*=1.05\r\n"
+                b"    HDV=[REARWING]\r\n"
+                b"    HDV=RWRange=(0.0, 1.0, 3)\r\n"
+                b"    HDV=RWSetting=2\r\n"
+                b"    HDV=UnknownAero=1\r\n  }\r\n"
                 b"}\r\n")
             for name, ai_class in (("StockCar", "Stock"),
                                    ("BuiltCar", "Built")):
@@ -1112,6 +1140,31 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             # Duplicate RPMTorque lines must remain distinct (not collapsed).
             self.assertIn("RPMTorque=(0,0,0)", variant_eng)
             self.assertIn("RPMTorque=(6000,0,300)", variant_eng)
+            # Optional GTR2-template aero keys are added by direct upgrade
+            # assignment even when absent from the base HDV.
+            self.assertIn("RWRange=(0.0, 1.0, 3)", variant_hdc)
+            self.assertIn("RWSetting=2", variant_hdc)
+            self.assertEqual(
+                report["unresolved_upgrade_hdv_by_class"].get(
+                    "virtual_engine_modifier"), 2)
+            self.assertEqual(
+                report["unresolved_upgrade_hdv_by_class"].get(
+                    "source_only_key_not_in_gtr2_template"), 1)
+            entry = report["unresolved_upgrade_hdv"][0]
+            self.assertEqual(entry["by_class"]["virtual_engine_modifier"], 2)
+            self.assertTrue(entry["samples"]["virtual_engine_modifier"])
+
+    def test_unresolved_cas_ref_classification(self):
+        cls = pipeline._classify_unresolved_cas_refs([
+            "BODY<STYLE>.gmt", "BODY<12>.gmt", "missing.gmt",
+        ])
+        self.assertEqual(cls["by_class"], {
+            "missing_mesh_member": 1,
+            "unresolved_numeric_gen_token": 1,
+            "unresolved_style_or_name_token": 1,
+        })
+        self.assertEqual(cls["samples"]["missing_mesh_member"],
+                         ["missing.gmt"])
 
     def test_genstring_numeric_token_resolution(self):
         from pathlib import Path as _Path

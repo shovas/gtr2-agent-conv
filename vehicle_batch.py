@@ -227,6 +227,15 @@ def _compact_report(report: dict) -> dict:
             report.get("unresolved_upgrade_hdv") or []),
         "unresolved_upgrade_hdv": (
             report.get("unresolved_upgrade_hdv") or [])[:5],
+        "unresolved_upgrade_hdv_by_class": (
+            report.get("unresolved_upgrade_hdv_by_class") or {}),
+        "unresolved_cas_ref_classes": (
+            report.get("unresolved_cas_ref_classes") or {}),
+        "unresolved_cas_ref_class_samples": (
+            report.get("unresolved_cas_ref_class_samples") or {}),
+        "dropped_keys": report.get("dropped_keys") or {},
+        "dropped_key_provenance": (
+            report.get("dropped_key_provenance") or {}),
         "source_overlays": report.get("source_overlays", {}),
     }
 

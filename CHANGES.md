@@ -2,6 +2,19 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 08:00:00 -0500 - Advance N5 upgrade, style-token and dropped-key provenance
+
+- Apply optional GTR2-template upgrade keys (wing/diffuser/body aero) via direct
+  `HDV=Key=value` assignments when absent from the base HDV; arithmetic on
+  absent keys remains unapplied. RF1 full rerun remains clean (13/13 roots,
+  272 cars, 1,535 meshes, 4,127 members, 527 textures, 0 invalid/unresolved);
+  25 HDC variants now carry optional aero/setup keys.
+- Classify remaining unapplied upgrade lines (`virtual_engine_modifier` 708,
+  `source_only_key_not_in_gtr2_template` 283), unresolved CAS refs
+  (style/name token vs numeric token vs missing mesh) and dropped `.veh` keys
+  with count/classification/reason provenance; surface all in compact batch
+  reports; add tests and archive `rf1_n5_upgrade_classification_20261216.json`.
+
 ## 2026-12-16 07:45:00 -0500 - Build documented per-family physics compatibility matrix (N6)
 
 - `physics_compat_report.py` now parses ISI HDV/Engine documentation (385 keys
