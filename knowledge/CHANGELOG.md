@@ -1,5 +1,11 @@
 # Knowledge changelog
 
+## 2026-12-16 06:00:00 -0500
+- N28 repeatable track audit/delta harness (`track_audit_harness.py`, tests);
+  `track_package_report.audit_package` resolves loose nested mesh files.
+  8 fresh dated cases: 5 clean (GSC/GTL/GTR1/NASCAR/RF1), 3 classified
+  residuals (F1 Austria, Race07 Monza stock-GTR2 archives, RaceRoom Hockenheim);
+  aggregate report `track_audit_harness_fresh_20261216.json`.
 ## 2026-12-16 05:30:00 -0500
 - N8 representative end-to-end install tree: GSC VectraGT_SC + Velopark +
   StockV8 Talent (34/34) + root global class GDB + championship GDB + full

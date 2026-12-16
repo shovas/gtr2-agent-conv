@@ -206,8 +206,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 364 (0 failures, 8 skipped, 51 modules) | 32.6 s (2026-12-16 run after F1 2001/2002 vehicle fixes) | First for any scoped change |
-| Normal | 573 (0 failures, 10 skipped, 74 modules) | 305.0 s (2026-12-16 run after F1 vehicle fixes; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
+| Quick | 367 (0 failures, 8 skipped, 52 modules) | 39.3 s (2026-12-16 run after N28 track audit harness) | First for any scoped change |
+| Normal | 576 (0 failures, 10 skipped, 75 modules) | 320.1 s (2026-12-16 run after N28 track audit harness; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -945,7 +945,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,668 entries / 105,934,489 bytes, SHA-256 clean).
+the sync helper updated it to 1,677 entries / 105,982,815 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1827,7 +1827,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N25 | P1 | Cross-document and archive consistency automation | — | one session | **DONE 2026-12-15**: `tests/test_docs_consistency.py` (7 tests, quick tier) guards dashboard/doc claims + archive MANIFEST/README hashes/bytes/counts; archive manifest/README synced |
 | N26 | P2 | Central TMPDIR helper + randomized/private default output paths + scratch staging | N22 | 1 session | **CODE DONE 2026-12-15** (`tmp_paths.py` + 2 quick tests; `gtr2_drive_linux.py`/`gtr2_x11_nav.py`/`gtr2_screen_nav.py` defaults now random 0600 under `${TMPDIR:-/tmp}/opencode`); scratch staging waits 24h grace for 65 user-owned `/tmp/tmp*` dirs (2 other-user dirs untouched) |
 | N27 | P2 | Durable runtime backup / tmpfiles resilience | user decision | bounded session | **DONE 2026-12-15**: durable 3.6 GB backup at `../gtr2-restored-runtime-20261215/` (symlinks/text refs rewritten; 0 broken prefix links; `umu-run cmd.exe /c ver` exit 0 Windows 10.0.19045); restore steps documented |
-| N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | Script/process documented and tested; remaining titles have dated audits/deltas; scratch cleaned and reports archived |
+| N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | **DONE 2026-12-16**: `track_audit_harness.py` + quick tests; converters gsc/race07/raceroom/gtl/rf1/existing; scratch auto-clean/`--keep`, audit + metadata delta + compact JSON; 8 fresh cases (5 clean, 3 classified residuals) archived in `track_audit_harness_fresh_20261216.json`; `track_package_report.audit_package` resolves loose nested mesh files |
 | N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **DONE/CLASSIFIED 2026-12-16**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; AMS glass class resolved via `0x20004031` submesh magic (full AMS 43/45 clean, 0 failed members; remaining 3 cars source-side missing HDV) |
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | **DONE 2026-12-16**: NumPy Blowfish JCA (281 KB 0.597→0.020 s; cached 0.013 s) + schedule cache + fast XOR; **Volvo 8/8 models/16 cars/444 meshes/962 members/210 textures clean (50.23 s); RaceRoom1 3/3/38 cars/192/512/240 clean (35.29 s); RaceRoom2 6/6/102 cars/459/1,239/593 clean (73.62 s)**; shared HeadPhysics/Sounds stub refs normalized |
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | Bink note corrected; proven low-risk NASCAR `.hdr/.dat`/UI/gauge/texture paths wired or explicitly classified; `.anm` packaging gap documented with counts |
@@ -3332,7 +3332,28 @@ below is an executable next step; update the matching card/queue when it lands.
   with checksums/smoke log. **Budget:** bounded session + user decision. **Evidence:**
   path/checksum/smoke logs and doc update.
 
-**N28 — Repeatable track regeneration→audit→metadata-delta harness (P1/P2)**
+**N28 — Repeatable track regeneration→audit→metadata-delta harness (P1/P2) — DONE 2026-12-16**
+- **Progress 2026-12-16:** added `track_audit_harness.py` (CLI/API `run_case`):
+  converts one sample via `gsc`/`race07`/`raceroom`/`gtl`/`rf1` or audits an
+  existing package, runs `track_package_report.audit_package` +
+  `track_metadata_delta_report.analyze_pair`, summarizes conversion/audit/delta
+  into compact JSON, and removes scratch unless `--keep` (RaceRoom/RF1 nested
+  layout trees are audited with output-root content resolution). Tests
+  `tests/test_track_audit_harness.py` cover existing-package CLI/report,
+  converter scratch cleanup/keep, and loose nested mesh resolution.
+  `track_package_report.audit_package` now recognizes loose nested mesh files in
+  package/content roots (RaceRoom-style loose track trees). Fresh dated runs
+  (`conversion-reports/tracks/harness_*_20261216.json`, aggregate
+  `track_audit_harness_fresh_20261216.json`): **5 clean** (GSC Velopark 1,467
+  meshes; GTL Anderstorp 3 TRKs/509 mesh refs; GTR1 OvalHM 507 meshes; NASCAR
+  Nazareth 568 meshes; RF1 Essington_Long 1 TRK/592 mesh refs) and **3 classified
+  residuals**: F1 Austria `tyres09.gmt` source-side failed/missing member
+  (530 converted/1 failed), Race07 Monza 5 stock-GTR2 location archives absent
+  from Race07 source (`3monza_lowtex.gtr`, `4monza_lowtex.gtr`,
+  `jnmonza_lowtex.gtr`, `jnmonza.gtr`, `monzamap.gtr`), and RaceRoom HockenheimGP
+  4,009 GMTs/0 failed/546 copied/542 media decrypted with 1 source-missing
+  `3d_l_people48.gmt`. BMW/SCGT/NT2004 remain explicitly classified
+  (existing converted tree / archive-only SCN probe / no-config-members).
 - **Why:** Extended track audits used ad-hoc scratch packages and were cleaned; many
   titles still lack a fresh audit/delta; archived coverage report is historical.
 - **Steps:**

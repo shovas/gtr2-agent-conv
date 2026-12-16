@@ -127,12 +127,12 @@ def audit_package(package: Path, content_dir: Path | None = None,
 
     package = Path(package)
     shared = _shared_mas_names()
-    local = {p.name.lower() for p in package.iterdir()
-             if p.is_file()} if package.is_dir() else set()
+    local = ({p.name.lower() for p in package.rglob("*") if p.is_file()}
+             if package.is_dir() else set())
     content = set()
     if content_dir is not None and Path(content_dir).is_dir():
-        content = {p.name.lower() for p in Path(content_dir).iterdir()
-                   if p.is_file()}
+        content = {p.name.lower()
+                   for p in Path(content_dir).rglob("*") if p.is_file()}
     result = {
         "package": str(package), "trks": 0, "trk_refs": 0,
         "trk_searchpaths": 0, "trk_searchpath_samples": [],
@@ -177,12 +177,12 @@ def audit_package(package: Path, content_dir: Path | None = None,
             text))
     if trk_mesh_refs:
         result["trk_mesh_refs"] = len(trk_mesh_refs)
-        member_names: set[str] = set()
+        member_names: set[str] = set(local) | set(content)
         for archive in sorted(list(package.rglob("*.gtr"))
                               + list(package.rglob("*.GTR"))):
             member_names |= _archive_member_names(archive)
         if content_dir is not None and Path(content_dir).is_dir():
-            for archive in sorted(Path(content_dir).glob("*")):
+            for archive in sorted(Path(content_dir).rglob("*")):
                 if archive.is_file() and archive.suffix.lower() in (".gtr", ".mas"):
                     member_names |= _archive_member_names(archive)
         member_names |= _stock_shared_mesh_names()

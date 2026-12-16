@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 06:00:00 -0500 - Add repeatable track audit/delta harness (N28)
+
+- Added `track_audit_harness.py` with gsc/race07/raceroom/gtl/rf1/existing
+  converters, scratch auto-cleanup/`--keep`, compact JSON reports, and quick
+  tests; `track_package_report.audit_package` now resolves loose nested mesh
+  files in package/content roots.
+- Fresh dated runs across GSC/GTL/GTR1/NASCAR/RF1/F1/Race07/RaceRoom: 5 clean
+  and 3 classified residuals (source-missing F1 Austria `tyres09.gmt`/RaceRoom
+  `3d_l_people48.gmt`; Race07 Monza 5 stock-GTR2 location archives absent from
+  Race07 source). Reports archived under `conversion-reports/tracks/`.
+
 ## 2026-12-16 05:30:00 -0500 - Validate full end-to-end GTR2 install tree (N8)
 
 - Verified representative offline install tree from converted GSC VectraGT_SC
