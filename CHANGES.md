@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 03:30:00 -0500 - Accelerate JCA decryption and complete Volvo vehicle batch
+
+- Added NumPy-vectorized Blowfish JCA blocks (with pure-Python fallback/Tests),
+  cached key schedules, and C-level XOR translation: 281 KB Volvo JCA DDS
+  0.597 s -> 0.020 s first / 0.013 s cached.
+- Full Volvo vehicle batch clean: 8/8 model roots, 16 cars, 444 meshes,
+  962 archive members, 210 textures, 0 failed/unresolved/invalid, 50.23 s
+  (`volvo_full_batch_20261216.json`).
+
 ## 2026-12-16 03:15:00 -0500 - Record AMS diverse vehicle batch sample
 
 - Bounded AMS post-overlay batch (BoxerCup/F_Vee/Puma P052/StockV8_2015):

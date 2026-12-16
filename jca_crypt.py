@@ -48,6 +48,8 @@ CUSTOM_KEYS = {
 }
 
 _MASK = 0xFFFFFFFF
+_XOR_TABLE = bytes(i ^ XOR_BYTE for i in range(256))
+_BLOWFISH_CACHE: dict[tuple[bytes, int], "Blowfish"] = {}
 
 
 class Blowfish:
@@ -103,11 +105,67 @@ class Blowfish:
         return left & _MASK, right & _MASK
 
     def crypt_blocks(self, data: bytearray, decrypt: bool) -> None:
-        """Process whole 8-byte blocks in place; leave any trailing bytes alone."""
+        """Process whole 8-byte blocks in place; leave any trailing bytes alone.
+
+        Uses vectorized NumPy Blowfish when available (orders of magnitude
+        faster for multi-megabyte JCA textures/GMTs), with exact pure-Python
+        fallback for environments without NumPy.
+        """
+        nblocks = len(data) // 8
+        if nblocks <= 0:
+            return
+        if nblocks >= 64:
+            try:
+                self._crypt_blocks_numpy(data, nblocks, decrypt)
+                return
+            except ImportError:
+                pass
+        self._crypt_blocks_python(data, decrypt)
+
+    def _crypt_blocks_python(self, data: bytearray, decrypt: bool) -> None:
         for off in range(0, len(data) - 7, 8):
             left, right = struct.unpack_from("<II", data, off)
             left, right = self._decipher(left, right) if decrypt else self._encipher(left, right)
             struct.pack_into("<II", data, off, left, right)
+
+    def _crypt_blocks_numpy(self, data: bytearray, nblocks: int,
+                            decrypt: bool) -> None:
+        import numpy as np
+        p = np.asarray(self.p, dtype=np.uint32)
+        s0 = np.asarray(self.s[0:256], dtype=np.uint32)
+        s1 = np.asarray(self.s[256:512], dtype=np.uint32)
+        s2 = np.asarray(self.s[512:768], dtype=np.uint32)
+        s3 = np.asarray(self.s[768:1024], dtype=np.uint32)
+        raw = np.frombuffer(data, dtype="<u4", count=nblocks * 2)
+        left = raw[0::2].astype(np.uint32)
+        right = raw[1::2].astype(np.uint32)
+        mask = np.uint32(_MASK)
+
+        def f(x):
+            return ((((s0[(x >> 24) & 255] + s1[(x >> 16) & 255]) & mask)
+                     ^ s2[(x >> 8) & 255]) + s3[x & 255]) & mask
+
+        with np.errstate(over="ignore"):
+            if decrypt:
+                for i in range(17, 1, -1):
+                    left = left ^ p[i]
+                    right = right ^ f(left)
+                    left, right = right, left
+                left, right = right, left
+                right = right ^ p[1]
+                left = left ^ p[0]
+            else:
+                for i in range(16):
+                    left = left ^ p[i]
+                    right = right ^ f(left)
+                    left, right = right, left
+                left, right = right, left
+                right = right ^ p[16]
+                left = left ^ p[17]
+        out = np.empty((nblocks, 2), dtype="<u4")
+        out[:, 0] = left
+        out[:, 1] = right
+        data[:nblocks * 8] = out.tobytes()
 
 
 def _key_for(version: int, custom: bytes | None = None):
@@ -117,6 +175,15 @@ def _key_for(version: int, custom: bytes | None = None):
     if custom is not None:
         key = custom
     return key, keytable, compressed
+
+
+def _blowfish_for(key: bytes, keytable: int) -> Blowfish:
+    cache_key = (bytes(key), keytable)
+    bf = _BLOWFISH_CACHE.get(cache_key)
+    if bf is None:
+        bf = Blowfish(key, keytable)
+        _BLOWFISH_CACHE[cache_key] = bf
+    return bf
 
 
 def decrypt_bytes(data: bytes, custom_key: bytes | None = None) -> bytes:
@@ -132,7 +199,7 @@ def decrypt_bytes(data: bytes, custom_key: bytes | None = None) -> bytes:
         zlen = 0
     payload = bytearray(data[16:])
     backup = bytes(payload[zlen & ~7:zlen]) if zlen and (zlen & 7) else b""
-    Blowfish(key, keytable).crypt_blocks(payload, decrypt=True)
+    _blowfish_for(key, keytable).crypt_blocks(payload, decrypt=True)
 
     if zlen:
         try:
@@ -146,13 +213,13 @@ def decrypt_bytes(data: bytes, custom_key: bytes | None = None) -> bytes:
             raise ValueError(f"size mismatch: {len(out)} != {data_size}")
     else:
         out = bytes(payload[:data_size])
-    return bytes(b ^ XOR_BYTE for b in out)
+    return out.translate(_XOR_TABLE)
 
 
 def encrypt_bytes(data: bytes, version: int = 3, custom_key: bytes | None = None) -> bytes:
     """Encrypt a payload into a JCA file (inverse of :func:`decrypt_bytes`)."""
     key, keytable, compressed = _key_for(version, custom_key)
-    body = bytes(b ^ XOR_BYTE for b in data)
+    body = data.translate(_XOR_TABLE)
     if compressed:
         zipped = zlib.compress(body, 9)
         zlen = len(zipped)
@@ -161,7 +228,7 @@ def encrypt_bytes(data: bytes, version: int = 3, custom_key: bytes | None = None
         zlen = 0
     bflen = (len(zipped) + 7) & ~7
     block = bytearray(zipped) + bytes(bflen - len(zipped))
-    Blowfish(key, keytable).crypt_blocks(block, decrypt=False)
+    _blowfish_for(key, keytable).crypt_blocks(block, decrypt=False)
     return struct.pack("<IIII", MAGIC, version, len(data), zlen) + bytes(block)
 
 

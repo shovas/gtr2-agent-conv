@@ -23,6 +23,22 @@ class IsiCryptTest(unittest.TestCase):
         dec = isi_crypt.decrypt_bytes(enc, skip=0)
         self.assertEqual(dec, raw)
 
+    def test_jca_numpy_matches_pure_python(self):
+        import jca_crypt
+        import os
+        key = jca_crypt.CUSTOM_KEYS["volvo"]
+        bf = jca_crypt.Blowfish(key, 0)
+        raw = os.urandom(512)  # 64 blocks -> vectorized path
+        pure = bytearray(raw)
+        bf._crypt_blocks_python(pure, True)
+        vec = bytearray(raw)
+        bf.crypt_blocks(vec, True)
+        self.assertEqual(pure, vec)
+        payload = os.urandom(10000)
+        enc = jca_crypt.encrypt_bytes(payload, version=3, custom_key=key)
+        self.assertEqual(
+            jca_crypt.decrypt_bytes(enc, key), payload)
+
     def test_matches_rfactordec_if_present(self):
         rfactordec = CORPUS_ROOT / "rfactortools" / "rfactordec.c"
         # only run if we have the compiled binary we used earlier
