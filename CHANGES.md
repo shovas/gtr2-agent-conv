@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 14:30:00 -0500 - Convert all 40 SCGT layouts at highest detail (N32)
+
+- Added `scgt_track_to_gtr2.layout_detail_groups()` to group the 160 Scene.mas SCNs into 40 layout/weather/time groups of trailing SCN1..4 detail variants (verified detail evidence: ATLN1 257 vs ATLN4 422 instances, ViewBPD 200→350; DNLD4 adds billboards).
+- Added `convert_all_layouts()` / CLI `--all-layouts --detail-level 4 --target-root`: converted **40/40 layouts** at SCN4 in 127.66 s, 27,061 VRL→GMT conversions across self-contained packages, 5,113 copied members, 21,359 TRK instances, **40/40 audit-clean** (0 missing MAS/meshes, 0 GDB/GMT/material problems, 0 parse errors).
+- Source-side residuals reported: known invalid `VEGA.MAS/FNCE02.VRL` omitted from VEGA4/VEGN4 (2 failed members/2 omitted instances); RMSP4 non-rendered `xpitin` nonzero transform skipped (1). Archived `conversion-reports/tracks/scgt_track_all_layouts_20261216.json`; quick tests added. Old-schema AIW synthesis remains blocked and runtime unvalidated.
+
 ## 2026-12-16 14:00:00 -0500 - Add SCGT AIW stock target-semantics evidence package (N32)
 
 - Added `stock_gtr2_target_evidence()` / CLI `--stock-evidence-report` and

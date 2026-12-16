@@ -195,7 +195,15 @@ corpus, and all remaining limitations explicitly justified with evidence.
   (probe 160 SCN/68,773 instances, 4 non-rendered nonzero transforms, 0 missing/
   only-shared refs, 53 archives; representative `ATLN1.SCN` 465 VRL→GMT/129 BMP,
   257 TRK instances, audit 0 problems; `scgt_track_conversion_20261216.json`).
-  Old-schema SCGT AIW synthesis remains explicitly blocked/classified; runtime open.
+  **2026-12-16 all-layout batch:** `layout_detail_groups()` documents 40 layout
+  groups × 4 trailing detail SCNs (160 variants, SCN4 highest detail) and
+  `convert_all_layouts()` / `--all-layouts` converted **40/40 layouts at SCN4**
+  in 127.66 s: 27,061 VRL→GMT conversions (per self-contained package), 5,113
+  copied members, 21,359 TRK instances, 40/40 audit-clean (0 missing MAS/meshes/
+  GDB/GMT/material problems), 2 source-side failed members (`VEGA.MAS/FNCE02.VRL`
+  omitted in VEGA4/VEGN4), 1 skipped RMSP4 `xpitin` marker; report
+  `scgt_track_all_layouts_20261216.json`. Old-schema SCGT AIW synthesis remains
+  explicitly blocked/classified; runtime open.
 - **RaceGMT**: full corpus run (2026-12-13) 643/643 written, 0 failures - also confirms
   the case-insensitive scanner finds every RaceGMT file; all 643 outputs re-parse with
   0 material problems.
@@ -219,8 +227,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 390 (0 failures, 8 skipped, 55 modules) | 33.4 s (2026-12-16 run after SCGT AIW stock target-semantics evidence) | First for any scoped change |
-| Normal | 599 (0 failures, 10 skipped, 78 modules) | 211.8 s (2026-12-16 run after SCGT AIW stock target-semantics evidence; 10 optional sample/binary skips) | Shared/risky code |
+| Quick | 392 (0 failures, 8 skipped, 55 modules) | 34.4 s (2026-12-16 run after SCGT all-layout batch conversion) | First for any scoped change |
+| Normal | 601 (0 failures, 10 skipped, 78 modules) | 275.4 s (2026-12-16 run after SCGT all-layout batch conversion; 10 optional sample/binary skips) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -958,7 +966,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,713 entries / 108,358,523 bytes, SHA-256 clean).
+the sync helper updated it to 1,714 entries / 108,501,014 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1844,7 +1852,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **DONE/CLASSIFIED 2026-12-16**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; AMS glass class resolved via `0x20004031` submesh magic (full AMS 43/45 clean, 0 failed members; remaining 3 cars source-side missing HDV) |
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | **DONE 2026-12-16**: NumPy Blowfish JCA (281 KB 0.597→0.020 s; cached 0.013 s) + schedule cache + fast XOR; **Volvo 8/8 models/16 cars/444 meshes/962 members/210 textures clean (50.23 s); RaceRoom1 3/3/38 cars/192/512/240 clean (35.29 s); RaceRoom2 6/6/102 cars/459/1,239/593 clean (73.62 s)**; shared HeadPhysics/Sounds stub refs normalized |
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | **DONE/CLASSIFIED 2026-12-16**: refreshed 25-title `media_gap_20261216.json` with accurate Bink (decode/encode tooling only, no packaging), ANM/FXM/FXA/LMA (parsed; `.ani` adapted; `.anm` unwired), NASCAR `.hdr/.dat` (helper/CLI validate/extract/decode; no auto sound-bank packaging), UI/audio notes; shared UI/Music/Sounds install wiring done in N8; unsupported integration explicitly classified |
-| N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PROGRESSED 2026-12-16**: **56/56 `.VEH` car packages converted/audit-clean** (336/336 CDB VRLs, report `scgt_all_vehicles_20261216.json`); `scgt_scene.py` parsed 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT; **SCGT track geometry/TRK/GDB conversion implemented** (`scgt_track_to_gtr2.py`, quick tests): probe 160 SCNs/68,773 instances, 4 nonzero transforms all invisible `xpitin` markers, 68,792 refs 0 missing/only-shared, 53 archives; representative `ATLN1.SCN` 465 VRL→GMT + 129 BMP copy, 257 TRK instances, GDB, **audit 0 problems** (`scgt_track_conversion_20261216.json`); **old-AIW mapping parser/decision report added** (`scgt_aiw_mapping.py`): 27 track AIWs/13,809 waypoints/620 slot records (576 grid-capable/599 pit-capable/555 both/21 grid-only/44 pit-only), 0 pointer problems; 8-item `decision_report`: GRID opt-in only, PITS blocked incomplete, TELEPORT blocked, `wp_pos/wp_width` direct, `wp_perp` derived formula calibrated 12 stock AIWs/8,553 pts (median 2.01e-4), `wp_score` blocked checkpoint, 7 required fields blocked/no-fabrication, source-only drop/report; **stock target evidence** (`scgt_aiw_target_semantics_20261216.json`): 34/34 GTR2 AIWs GRID⊆TELEPORT, TELEPORT 104 contiguous 0..103, same-index positions differ (median 129.3 m), PITS 3x garage/pit with 4-value Gar/Scr records, exact inline schema comments; **partial AIW draft adapter added**: `--draft-member ATLD.AIW` emits emit-ready-only 460-waypoint draft (`wp_pos`/`wp_width`/derived `wp_perp` 460/460/460, 0 blocked tangents; all sections/unproven fields omitted and reported; `valid_gtr2_aiw=false`, archived `scgt_aiw_partial_draft_ATLD_20261216.txt` + `scgt_aiw_mapping_20261216.json`); full old-schema AIW synthesis remains explicitly blocked, runtime unvalidated |
+| N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PROGRESSED 2026-12-16**: **56/56 `.VEH` car packages converted/audit-clean** (336/336 CDB VRLs, report `scgt_all_vehicles_20261216.json`); `scgt_scene.py` parsed 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT; **SCGT track geometry/TRK/GDB conversion implemented** (`scgt_track_to_gtr2.py`, quick tests): probe 160 SCNs/68,773 instances, 4 nonzero transforms all invisible `xpitin` markers, 68,792 refs 0 missing/only-shared, 53 archives; representative `ATLN1.SCN` 465 VRL→GMT + 129 BMP copy, 257 TRK instances, GDB, **audit 0 problems** (`scgt_track_conversion_20261216.json`); **old-AIW mapping parser/decision report added** (`scgt_aiw_mapping.py`): 27 track AIWs/13,809 waypoints/620 slot records (576 grid-capable/599 pit-capable/555 both/21 grid-only/44 pit-only), 0 pointer problems; 8-item `decision_report`: GRID opt-in only, PITS blocked incomplete, TELEPORT blocked, `wp_pos/wp_width` direct, `wp_perp` derived formula calibrated 12 stock AIWs/8,553 pts (median 2.01e-4), `wp_score` blocked checkpoint, 7 required fields blocked/no-fabrication, source-only drop/report; **stock target evidence** (`scgt_aiw_target_semantics_20261216.json`): 34/34 GTR2 AIWs GRID⊆TELEPORT, TELEPORT 104 contiguous 0..103, same-index positions differ (median 129.3 m), PITS 3x garage/pit with 4-value Gar/Scr records, exact inline schema comments; **partial AIW draft adapter added**: `--draft-member ATLD.AIW` emits emit-ready-only 460-waypoint draft (`wp_pos`/`wp_width`/derived `wp_perp` 460/460/460, 0 blocked tangents; all sections/unproven fields omitted and reported; `valid_gtr2_aiw=false`, archived `scgt_aiw_partial_draft_ATLD_20261216.txt` + `scgt_aiw_mapping_20261216.json`); **all-layout batch** (`layout_detail_groups` + `convert_all_layouts`/`--all-layouts`): 40 groups × 4 SCN detail variants (SCN4 highest detail), **40/40 SCN4 layouts converted in 127.66 s**, 27,061 VRL→GMT (per package), 5,113 copied members, 21,359 TRK instances, **40/40 audit-clean/0 problems** (0 missing MAS/meshes/GDB/GMT/material), 2 source-side failed `VEGA.MAS/FNCE02.VRL` members omitted in VEGA4/VEGN4, 1 RMSP4 `xpitin` skipped, report `scgt_track_all_layouts_20261216.json`; full old-schema AIW synthesis remains explicitly blocked, runtime unvalidated |
 | N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | **DONE 2026-12-16**: fresh normal 74 modules/562 tests/0 failures/10 skips (550.2 s), quick 51/353/0/8 (63.7 s host load); runner skip-detail bug fixed; exact names/reasons documented in `docs/testing-protocol.md` |
 | N34 | P0 | Bounded new-evidence AMS embedded-config cipher probe + `docs/tools-reference.md` AMS claim reconciliation | N1 | ≤1 bounded session | **DONE 2026-12-15**: `.index` path→GUID + `.keyMan` GUID→key + LZMA decodes all 365 AMS configs; tests/docs updated; source-gap 1,307/1,310; ARC_Camaro clean |
 
@@ -3766,6 +3774,24 @@ below is an executable next step; update the matching card/queue when it lands.
   conversion/audit report `../gtr2-project-archive/conversion-reports/tracks/
   scgt_track_conversion_20261216.json`. Remaining: old slot/waypoint AIW schema
   mapping (GRID/PITS/TELEPORT + waypoint fields) and runtime validation.
+- **All 40 SCGT layouts batch 2026-12-16 (highest-detail SCN4):** added
+  `layout_detail_groups()` (groups trailing SCN1..4 detail variants; documents
+  instance/ViewBPD evidence and fails loudly if a requested level is absent) and
+  `convert_all_layouts()` / CLI `--all-layouts --detail-level 4 --target-root`.
+  The trailing digits are verified detail-level variants: ATLN1 257 vs ATLN4
+  422 instances (ViewBPD 200→350), DNLD4 adds high-detail billboards, CHTA/SEBA
+  counts rise accordingly. Batch run converted **40/40 layouts** (40 groups/
+  160 variants/unmatched 0) in **127.66 s** with 27,061 VRL→GMT conversions
+  (self-contained per-layout archives; repeat conversion of shared source
+  archives), 5,113 copied texture members, 21,359 TRK instances emitted,
+  **40/40 audit-clean** (0 missing MAS/meshes, 0 GDB/GMT/material problems,
+  0 parse errors), 0 conversion errors. Source residuals: 2 failed members /
+  2 omitted instances are the known invalid `VEGA.MAS/FNCE02.VRL` in VEGA4 and
+  VEGN4 (classified source-side), and 1 skipped nonzero-transform instance is
+  RMSP4's non-rendered `xpitin` marker. Archived report
+  `../gtr2-project-archive/conversion-reports/tracks/
+  scgt_track_all_layouts_20261216.json`; synthetic batch + real detail-group
+  tests in `tests/test_scgt_vehicle.py`. Old-schema AIW blockers unchanged.
 - **AIW mapping parser/evidence 2026-12-16 (N32):** added `scgt_aiw_mapping.py`
   + quick `tests/test_scgt_aiw_mapping.py`. It parses all 29 Scene.mas `.aiw`
   members (27 track AIWs/13,809 waypoints, all declared counts match, 0 pointer

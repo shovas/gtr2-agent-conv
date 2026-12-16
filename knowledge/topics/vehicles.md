@@ -401,7 +401,13 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   terrain/5 `.prt` + `VEHICLE.MAS` 56 `.veh`/1 `.vhs` (custom extraction/mapping
   required; `scgt_scene.py` parses/classifies and synthesizes GDB metadata;
   report `conversion-reports/tracks/scgt_scene_mas_probe_20261216.json`). Report
-  `conversion-reports/tracks/track_source_gap_20261215.json`.
+  `conversion-reports/tracks/track_source_gap_20261215.json`. **All-layout batch
+  2026-12-16:** `layout_detail_groups()` documents 40 groups × 4 trailing detail
+  SCNs (SCN4 highest detail) and `convert_all_layouts()` / `--all-layouts`
+  converted 40/40 SCN4 layouts (27,061 VRL→GMT per self-contained package, 5,113
+  copied members, 21,359 TRK instances, 40/40 audit-clean, 127.66 s; source-side
+  VEGA/FNCE02 omitted in VEGA4/VEGN4, RMSP4 xpitin skipped;
+  `conversion-reports/tracks/scgt_track_all_layouts_20261216.json`).
 - **Legacy car conversion fixes + full batches (2026-12-15 evening)**: loose
   old-layout/GSC-encrypted `.gmt` car files now convert via `track_to_gtr2._convert_member_bytes`
   instead of being copied raw (fixed 118+ bad-magic members in Top Race); gMb1.002f

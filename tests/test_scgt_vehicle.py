@@ -223,6 +223,101 @@ class ScgtVehicleTest(unittest.TestCase):
         self.assertEqual(stats["masfile_rewritten"], 1)
         self.assertEqual(stats["masfile_dropped"], 1)
 
+    def test_scgt_layout_detail_groups_real_corpus(self):
+        from corpus_paths import CORPUS_ROOT
+        import scgt_track_to_gtr2 as trackconv
+        root = CORPUS_ROOT / "SportsCarGtUsa"
+        scene_mas = root / "dat" / "Scene.mas"
+        if not scene_mas.is_file():
+            self.skipTest("SportsCarGtUsa Scene.mas not present")
+        groups = trackconv.layout_detail_groups(scene_mas, detail_level=4)
+        self.assertEqual(groups["group_count"], 40)
+        self.assertEqual(groups["variant_count"], 160)
+        self.assertEqual(groups["unmatched_scns"], [])
+        by_base = {g["base"]: g for g in groups["groups"]}
+        self.assertIn("ATLN", by_base)
+        atln = by_base["ATLN"]
+        self.assertEqual(atln["selected"], "ATLN4.SCN")
+        levels = {v["level"]: v for v in atln["variants"]}
+        self.assertEqual(sorted(levels), [1, 2, 3, 4])
+        self.assertEqual(levels[1]["instances"], 257)
+        self.assertEqual(levels[4]["instances"], 422)
+        self.assertGreater(levels[4]["view_bpd"], levels[1]["view_bpd"])
+        self.assertTrue(all(
+            g["selected"] == f"{g['base']}4.SCN"
+            for g in groups["groups"]))
+        from types import SimpleNamespace
+        from unittest import mock
+        fake_entries = [
+            SimpleNamespace(name=f"TST{n}.SCN", data=(
+                b'CUBEASF\r\n//DescFile="Test"\r\nViewBPD=(100.0)\r\n'
+                + (b"Instance=x\r\n{\r\nObjFile=x.vrl\r\n}\r\n") * n
+            )) for n in (1, 3)]
+        with mock.patch.object(trackconv.mas_tool, "read_archive",
+                               return_value=(2, fake_entries)):
+            fake = trackconv.layout_detail_groups("fake.mas", detail_level=1)
+        self.assertEqual(fake["group_count"], 1)
+        self.assertEqual(fake["groups"][0]["selected"], "TST1.SCN")
+        self.assertEqual(fake["variant_count"], 2)
+
+    def test_convert_all_layouts_batch_reports_and_audits(self):
+        import scgt_track_to_gtr2 as trackconv
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            fake_groups = {
+                "scene_mas": "fake.mas", "detail_level": 4,
+                "group_count": 2, "variant_count": 2,
+                "unmatched_scns": [],
+                "groups": [
+                    {"base": "AAA", "selected": "AAA4.SCN",
+                     "selected_level": 4, "metadata": {"descfile": "A"},
+                     "variants": [{"level": 4, "scn": "AAA4.SCN"}]},
+                    {"base": "BBB", "selected": "BBB4.SCN",
+                     "selected_level": 4, "metadata": {"descfile": "B"},
+                     "variants": [{"level": 4, "scn": "BBB4.SCN"}]},
+                ]}
+            from unittest import mock
+
+            def fake_convert(scene, root, scn, target, **kwargs):
+                target = Path(target)
+                target.mkdir(parents=True, exist_ok=True)
+                (target / f"{Path(scn).stem}.trk").write_text("CUBEASF\r\n")
+                return {
+                    "status": "converted", "errors": [],
+                    "unresolved_dbmas": [], "skipped_shared_archives": [],
+                    "archives": {"a.mas": {"converted": 3, "copied": 1,
+                                           "failed": 1 if scn == "BBB4.SCN" else 0,
+                                           "written": 4, "output": "a.gtr"}},
+                    "trk_adaptation": {"instances_emitted": 2,
+                                       "instances_omitted_unresolved_objfile": 1,
+                                       "instances_skipped_nonzero_transform": 0},
+                    "gdb": {"file": "x.gdb"}, "trk": "x.trk",
+                    "aiw": {"status": "blocked_old_schema"}}
+
+            def fake_audit(package, **kwargs):
+                return {"trks": 1, "trk_refs": 1, "trk_mesh_refs": 2,
+                        "gdb_files": 1, "gmt_sampled": 1,
+                        "material_warnings": 0, "missing_mas": [],
+                        "missing_trk_meshes": [], "gdb_problems": [],
+                        "gmt_parse_errors": []}
+
+            with mock.patch.object(trackconv, "layout_detail_groups",
+                                   return_value=fake_groups), \
+                    mock.patch.object(trackconv, "convert_layout",
+                                      side_effect=fake_convert), \
+                    mock.patch("track_package_report.audit_package",
+                               side_effect=fake_audit):
+                rep = trackconv.convert_all_layouts(
+                    "fake.mas", Path(td), Path(td) / "out")
+            self.assertEqual(rep["summary"]["layouts"], 2)
+            self.assertEqual(rep["summary"]["converted"], 2)
+            self.assertEqual(rep["summary"]["converted_meshes"], 6)
+            self.assertEqual(rep["summary"]["failed_members"], 1)
+            self.assertEqual(rep["summary"]["audit_clean"], 2)
+            self.assertEqual(rep["summary"]["audit_problems"], 0)
+            self.assertEqual(
+                rep["layouts"][1]["failed_members"], 1)
+
     def test_scgt_track_conversion_representative(self):
         from corpus_paths import CORPUS_ROOT
         import scgt_track_to_gtr2 as trackconv

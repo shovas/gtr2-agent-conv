@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-16 14:30:00 -0500
+- N32: added SCGT all-layout batch conversion (`layout_detail_groups`,
+  `convert_all_layouts`, CLI `--all-layouts`): 40 groups/160 SCN1..4 detail
+  variants (SCN4 highest detail; ATLN 257→422 instances, ViewBPD 200→350);
+  40/40 SCN4 layouts converted in 127.66 s, 27,061 VRL→GMT (per self-contained
+  package), 5,113 copied members, 21,359 TRK instances, 40/40 audit-clean/0
+  problems; 2 source-side `VEGA.MAS/FNCE02.VRL` failed/omitted in VEGA4/VEGN4
+  and 1 RMSP4 `xpitin` nonzero transform skipped; report
+  `scgt_track_all_layouts_20261216.json`; quick tests updated. Old-schema AIW
+  synthesis still blocked; runtime unvalidated.
 ## 2026-12-16 14:00:00 -0500
 - N32: added stock GTR2 target-semantics evidence
   (`scgt_aiw_target_semantics_20261216.json`) over 34 stock AIWs: GRID⊆TELEPORT

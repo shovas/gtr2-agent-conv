@@ -344,6 +344,75 @@ def probe_scene_geometry(scene_mas: str | Path,
     return summary
 
 
+_DETAIL_SCN_RE = re.compile(r"^(?P<base>.+?)(?P<level>[1-4])\.scn$", re.I)
+
+
+def layout_detail_groups(scene_mas: str | Path,
+                         detail_level: int = 4) -> dict:
+    """Group SCGT SCNs by base name and document trailing 1..4 detail variants.
+
+    SCGT ships four scene files per layout/weather/time variant.  Higher
+    trailing digits contain the superset of scene objects and longer LOD/view
+    distances (e.g. ATLN4 422 instances vs ATLN1 257; DNLD4 adds billboards;
+    ViewBPD rises 300 -> 350).  This returns each group with the selected
+    highest-detail scene and explicit per-level evidence, failing loudly if a
+    requested level is absent rather than guessing a fallback.
+    """
+    path = Path(scene_mas)
+    _mt, entries = mas_tool.read_archive(path)
+    groups: dict[str, dict] = {}
+    unmatched: list[str] = []
+    for entry in entries:
+        if entry.data is None or Path(entry.name).suffix.lower() != ".scn":
+            continue
+        stem = Path(entry.name.replace("\\", "/")).stem
+        match = _DETAIL_SCN_RE.match(entry.name.replace("\\", "/"))
+        if not match:
+            unmatched.append(entry.name)
+            continue
+        base = match.group("base")
+        level = int(match.group("level"))
+        parsed = scgt_scene.parse_scn(entry.data, entry.name)
+        text = entry.data.decode("latin-1")
+        view_bpd = [float(x) for m in re.finditer(
+            r"(?i)\bViewBPD\s*=\s*\(([^)]*)\)", text)
+            for x in re.findall(r"[-+]?\d*\.?\d+", m.group(1))]
+        lod_out = [float(x) for x in re.findall(
+            r"(?i)\bLODOut\s*=\s*\(([^)]*)\)", text)
+            for x in re.findall(r"[-+]?\d*\.?\d+", x)]
+        group = groups.setdefault(base, {
+            "base": base, "metadata": parsed.get("metadata", {}),
+            "variants": []})
+        group["variants"].append({
+            "level": level, "scn": entry.name, "stem": stem,
+            "instances": parsed.get("instance_count", 0),
+            "objfiles": parsed.get("objfile_count", 0),
+            "unique_objfiles": len(parsed.get("unique_objfiles", [])),
+            "view_bpd": max(view_bpd) if view_bpd else None,
+            "max_lod_out": max(lod_out) if lod_out else None,
+        })
+    if detail_level not in (1, 2, 3, 4):
+        raise ValueError(f"detail_level must be 1..4 (got {detail_level})")
+    selected = []
+    for base in sorted(groups):
+        group = groups[base]
+        group["variants"].sort(key=lambda v: v["level"])
+        by_level = {v["level"]: v for v in group["variants"]}
+        chosen = by_level.get(detail_level)
+        if chosen is None:
+            raise ValueError(
+                f"layout group {base!r} lacks SCN detail level {detail_level}")
+        group["selected"] = chosen["scn"]
+        group["selected_level"] = detail_level
+        selected.append(group)
+    return {
+        "scene_mas": str(path), "detail_level": detail_level,
+        "groups": selected, "group_count": len(selected),
+        "variant_count": sum(len(g["variants"]) for g in selected),
+        "unmatched_scns": unmatched,
+    }
+
+
 def convert_layout(scene_mas: str | Path, scgt_root: str | Path,
                    scn_name: str, target: str | Path, *,
                    name: str | None = None, limit: int = 0,
@@ -432,6 +501,141 @@ def convert_layout(scene_mas: str | Path, scgt_root: str | Path,
     return report
 
 
+def convert_all_layouts(scene_mas: str | Path, scgt_root: str | Path,
+                        target_root: str | Path, *,
+                        detail_level: int = 4, limit: int = 0,
+                        include_shared: bool = False,
+                        audit: bool = True, sample_gmt: int = 5) -> dict:
+    """Convert every SCGT layout at one selected SCN detail level.
+
+    Each SCN detail group (e.g. ATLN/ATLW/CHTA/...) becomes one GTR2-style
+    directory named after the selected scene stem.  Shared archives are
+    converted per layout so every package is self-contained; source-side
+    invalid VRL members are reported rather than hidden.
+    """
+    groups_doc = layout_detail_groups(scene_mas, detail_level=detail_level)
+    root = Path(scgt_root)
+    out_root = Path(target_root)
+    out_root.mkdir(parents=True, exist_ok=True)
+    report: dict = {
+        "scene_mas": str(scene_mas), "scgt_root": str(root),
+        "target_root": str(out_root), "detail_level": detail_level,
+        "group_count": groups_doc["group_count"],
+        "variant_count": groups_doc["variant_count"],
+        "unmatched_scns": groups_doc["unmatched_scns"],
+        "layouts": [], "summary": {},
+        "scope": "SCGT archive-only track geometry/TRK/GDB all-layout batch "
+                 "(old-schema AIW remains blocked)",
+    }
+    if audit:
+        import track_package_report
+    for group in groups_doc["groups"]:
+        scn = group["selected"]
+        stem = Path(scn).stem
+        target = out_root / stem
+        rep = convert_layout(
+            scene_mas, root, scn, target, name=stem, limit=limit,
+            include_shared=include_shared)
+        archives = rep.get("archives", {})
+        adapt = rep.get("trk_adaptation") or {}
+        row = {
+            "base": group["base"], "scn": scn, "stem": stem,
+            "selected_level": group["selected_level"],
+            "metadata": group["metadata"],
+            "detail_variants": group["variants"],
+            "status": rep.get("status"),
+            "errors": rep.get("errors", []),
+            "unresolved_dbmas": rep.get("unresolved_dbmas", []),
+            "skipped_shared_archives": rep.get("skipped_shared_archives", []),
+            "archives": {
+                name: {key: info.get(key) for key in (
+                    "converted", "copied", "extracted", "failed", "written",
+                    "output")}
+                for name, info in sorted(archives.items())},
+            "converted_meshes": sum(
+                info.get("converted", 0) for info in archives.values()),
+            "failed_members": sum(
+                info.get("failed", 0) for info in archives.values()),
+            "copied_members": sum(
+                info.get("copied", 0) for info in archives.values()),
+            "instances_emitted": adapt.get("instances_emitted", 0),
+            "instances_omitted_unresolved_objfile": adapt.get(
+                "instances_omitted_unresolved_objfile", 0),
+            "instances_skipped_nonzero_transform": adapt.get(
+                "instances_skipped_nonzero_transform", 0),
+            "trk_adaptation": adapt,
+            "gdb": rep.get("gdb"),
+            "trk": rep.get("trk"),
+            "aiw_status": (rep.get("aiw") or {}).get("status"),
+            "package_bytes": sum(
+                p.stat().st_size for p in target.rglob("*")
+                if p.is_file()) if target.is_dir() else 0,
+        }
+        if audit:
+            if rep.get("status") == "converted":
+                aud = track_package_report.audit_package(
+                    target, sample_gmt=sample_gmt)
+                problems = (
+                    len(aud.get("missing_mas", []))
+                    + len(aud.get("missing_trk_meshes", []))
+                    + len(aud.get("aiw_problems", []))
+                    + len(aud.get("gdb_problems", []))
+                    + len(aud.get("gmt_parse_errors", []))
+                    + len(aud.get("hat_problems", [])))
+                row["audit"] = {
+                    "trks": aud.get("trks", 0),
+                    "trk_refs": aud.get("trk_refs", 0),
+                    "trk_mesh_refs": aud.get("trk_mesh_refs", 0),
+                    "gdb_files": aud.get("gdb_files", 0),
+                    "gmt_sampled": aud.get("gmt_sampled", 0),
+                    "material_warnings": aud.get("material_warnings", 0),
+                    "problem_count": problems,
+                    "missing_mas": aud.get("missing_mas", []),
+                    "missing_trk_meshes": aud.get("missing_trk_meshes", []),
+                    "gdb_problems": aud.get("gdb_problems", []),
+                    "gmt_parse_errors": aud.get("gmt_parse_errors", []),
+                    "problems": problems,
+                }
+            else:
+                row["audit"] = None
+        report["layouts"].append(row)
+    layouts = report["layouts"]
+    report["summary"] = {
+        "layouts": len(layouts),
+        "converted": sum(1 for x in layouts if x["status"] == "converted"),
+        "errors": sum(1 for x in layouts if x["status"] != "converted"),
+        "converted_meshes": sum(x["converted_meshes"] for x in layouts),
+        "failed_members": sum(x["failed_members"] for x in layouts),
+        "copied_members": sum(x["copied_members"] for x in layouts),
+        "instances_emitted": sum(x["instances_emitted"] for x in layouts),
+        "instances_omitted_unresolved_objfile": sum(
+            x["instances_omitted_unresolved_objfile"] for x in layouts),
+        "instances_skipped_nonzero_transform": sum(
+            x["instances_skipped_nonzero_transform"] for x in layouts),
+        "audited": sum(1 for x in layouts if x.get("audit")),
+        "audit_clean": sum(
+            1 for x in layouts
+            if x.get("audit") and x["audit"]["problem_count"] == 0),
+        "audit_problems": sum(
+            x["audit"]["problem_count"] for x in layouts
+            if x.get("audit")),
+        "material_warnings": sum(
+            x["audit"]["material_warnings"] for x in layouts
+            if x.get("audit")),
+        "gmt_parse_errors": sum(
+            len(x["audit"]["gmt_parse_errors"]) for x in layouts
+            if x.get("audit")),
+        "missing_mas": sum(
+            len(x["audit"]["missing_mas"]) for x in layouts
+            if x.get("audit")),
+        "missing_trk_meshes": sum(
+            len(x["audit"]["missing_trk_meshes"]) for x in layouts
+            if x.get("audit")),
+        "package_bytes": sum(x["package_bytes"] for x in layouts),
+    }
+    return report
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--scene-mas", required=True,
@@ -440,10 +644,17 @@ def main(argv: list[str] | None = None) -> int:
                     help="SportsCarGtUsa root for Mas/ archives")
     ap.add_argument("--probe", action="store_true",
                     help="inventory SCN transform/archive readiness only")
+    ap.add_argument("--all-layouts", action="store_true",
+                    help="batch-convert every layout group from Scene.mas")
+    ap.add_argument("--detail-level", type=int, default=4, choices=(1, 2, 3, 4),
+                    help="SCGT SCN trailing detail variant 1..4 (default 4, "
+                         "highest detail)")
     ap.add_argument("--scn", default=None,
                     help="layout SCN member name, e.g. ATLN1.SCN")
     ap.add_argument("--target", default=None,
                     help="output GTR2-style track directory")
+    ap.add_argument("--target-root", default=None,
+                    help="output root for --all-layouts")
     ap.add_argument("--name", default=None,
                     help="TRK/GDB basename (default: SCN stem)")
     ap.add_argument("--limit", type=int, default=0,
@@ -456,9 +667,17 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.probe:
             report = probe_scene_geometry(args.scene_mas, args.scgt_root)
+        elif args.all_layouts:
+            if not args.target_root:
+                ap.error("--all-layouts requires --target-root")
+            report = convert_all_layouts(
+                args.scene_mas, args.scgt_root, args.target_root,
+                detail_level=args.detail_level, limit=max(0, args.limit),
+                include_shared=args.include_shared)
         else:
             if not args.scn or not args.target:
-                ap.error("--scn and --target are required unless --probe")
+                ap.error("--scn and --target are required unless --probe or "
+                         "--all-layouts")
             report = convert_layout(
                 args.scene_mas, args.scgt_root, args.scn, args.target,
                 name=args.name, limit=max(0, args.limit),
@@ -475,6 +694,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, indent=2, sort_keys=True))
     if args.probe:
         return 0
+    if args.all_layouts:
+        return 0 if report["summary"]["errors"] == 0 else 1
     return 0 if report["status"] == "converted" else 1
 
 

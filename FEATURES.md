@@ -11,6 +11,13 @@ End-user guide to what you can ask an agent to do with this repository. This pro
 
 VRL per-corner UV coordinates are transferred by expanding shared vertices at seams into the GTR2 UV block.
 
+## Convert SCGT track layouts to GTR2-layout packages (partial)
+
+**What it does**: Converts Sports Car GT `Scene.mas` track layouts from SCN geometry + archive VRL/texture data into GTR2-style TRK/GDB/geometry packages (old-schema AIW metadata is reported as blocked, not fabricated). The batch mode converts all 40 layouts at the highest-detail SCN4 scene variant; audit checks report zero missing MAS/mesh refs and zero GDB/GMT/material problems, with the known invalid VEGA `FNCE02.VRL` omitted and reported. Runtime validation remains pending.
+
+**How to ask**:
+- "Convert all Sports Car GT track layouts at highest detail into GTR2-layout track packages."
+
 ## Convert GTR1 third-magic meshes to GTR2 GMT (partial)
 
 **What it does**: Converts GTR1 third-magic `.gmt` meshes (inside `.gtr` archives) into GTR2-layout GMTs, merging descriptor submeshes into one mesh. Positions and unit normals come from corpus-verified descriptor fields; triangles are rebuilt from the descriptor index lists.
