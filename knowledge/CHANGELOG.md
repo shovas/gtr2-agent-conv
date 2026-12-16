@@ -1,5 +1,16 @@
 # Knowledge changelog
 
+## 2026-12-16 15:30:00 -0500
+- N9/N16: added `rar_track_to_gtr2.py` + `track_to_gtr2.build` config overlay/
+  referenced-only/SearchPath-name support; full RAR-overlay track batches:
+  F1C 67/67 layouts (17 locations), 431 archives/43,129 converted/44,778 copied/
+  87,907 written, 72,723 AIW waypoints/37,630 TRK mesh refs, 0 audit problems
+  (417.45 s; 1 advisory material warning Malaysia/2002_Sepang;
+  `f1c_track_config_overlay_20261216.json`); NT2004 37/37 event layouts
+  (24 locations), 172 archives/19,079/10,146/29,225, 34,322 AIW waypoints/
+  17,701 mesh refs, 0 audit problems (80.75 s; 2 advisory material warnings
+  Pocono events; shared parent AIW/CAM fallback; `nt2004_track_config_overlay_20261216.json`).
+  Quick tests `tests/test_rar_track_to_gtr2.py`; docs corrected.
 ## 2026-12-16 15:00:00 -0500
 - N9: added `config_archive.py` + `vehicle_batch.py` auto RAR4 config-archive
   overlays (`main.dmp`, `unar` extraction to scratch, per-model SourceVFS

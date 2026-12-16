@@ -411,7 +411,13 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   and NT2004 68/68 roots/68 cars/9,540 meshes/18,279 members/1,058 textures
   (42.84 s; `nt2004_all_vehicles_20261216.json`), both 0 invalid/audit problems.
   Those RARs also carry track configs (F1C 68 AIW/71 GDB/68 SCN/67 CAM/67 CIN;
-  NT2004 26 AIW/42 GDB/38 SCN/25 CAM/37 CIN) for pending track overlay conversion. **All-layout batch
+  NT2004 26 AIW/42 GDB/38 SCN/25 CAM/37 CIN); `rar_track_to_gtr2.py` converts
+  the Circuits/Tracks subtrees: **F1C 67/67 layouts/431 archives/72,723 AIW
+  waypoints/37,630 mesh refs/0 audit problems** (417.45 s; 1 advisory material
+  warning; `f1c_track_config_overlay_20261216.json`) and **NT2004 37/37 event
+  layouts/172 archives/34,322 AIW waypoints/17,701 mesh refs/0 audit problems**
+  (80.75 s; 2 advisory material warnings; shared parent AIW/CAM fallback;
+  `nt2004_track_config_overlay_20261216.json`). **All-layout batch
   2026-12-16:** `layout_detail_groups()` documents 40 groups × 4 trailing detail
   SCNs (SCN4 highest detail) and `convert_all_layouts()` / `--all-layouts`
   converted 40/40 SCN4 layouts (27,061 VRL→GMT per self-contained package, 5,113

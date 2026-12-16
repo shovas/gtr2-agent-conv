@@ -294,21 +294,36 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
 def build(location: str | Path, layout: str | Path, target: str | Path,
           limit: int = 0, jobs: int = 1,
           content_dir: str | Path | None = None,
-          name: str | None = None) -> dict:
-    """Assemble one AMS track layout into ``target`` (a GTR2 track directory)."""
+          name: str | None = None,
+          config_location: str | Path | None = None,
+          config_layout: str | Path | None = None,
+          referenced_only: bool = False) -> dict:
+    """Assemble one puzzle layout into ``target`` (a GTR2 track directory).
+
+    ``config_location``/``config_layout`` optionally supply SCN/TRK/AIW/GDB/
+    CAM/CIN from a separate extracted config overlay while media/archives are
+    read from ``location``/``layout`` (for titles whose configs live in a RAR).
+    ``referenced_only`` limits archive conversion to SCN-referenced archives.
+    """
     location = Path(location)
     layout = Path(layout)
+    config_location = (Path(config_location) if config_location is not None
+                       else location)
+    config_layout = (Path(config_layout) if config_layout is not None
+                     else layout)
     target = Path(target)
     target.mkdir(parents=True, exist_ok=True)
     report: dict = {"location": location.name, "layout": layout.name,
+                    "config_location": str(config_location),
+                    "config_layout": str(config_layout),
                     "mas": {}, "configs": [], "trk": None, "unresolved_mas": []}
 
     # Read the layout SCN first (if any) so its MASFile list can drive which
     # archives to convert - shared archives such as Commonmaps.MAS live at the
     # Locations root, not inside the track folder.
-    source_trk = next((p for p in sorted(layout.iterdir())
+    source_trk = next((p for p in sorted(config_layout.iterdir())
                        if p.suffix.lower() == ".trk"), None)
-    source_scn = next((p for p in sorted(layout.iterdir())
+    source_scn = next((p for p in sorted(config_layout.iterdir())
                        if p.suffix.lower() == ".scn"), None)
     scn_text = (_config_bytes(source_scn).decode("latin-1")
                 if source_scn is not None else None)
@@ -342,6 +357,9 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     archives = sorted(p for p in location.rglob("*")
                       if p.is_file()
                       and p.suffix.lower() in (".mas", ".gtr", ".gtl"))
+    if referenced_only and referenced:
+        ref_set = {stem.lower() for stem in referenced}
+        archives = [p for p in archives if p.stem.lower() in ref_set]
     known_archives = {p.stem.lower() for p in archives}
     if referenced:
         for stem in referenced:
@@ -402,11 +420,11 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     # layout omits a suffix, without inventing or crossing layout identities.
     fallback_used: list[str] = []
     for suffix in (".gdb", ".cam", ".cin", ".aiw"):
-        paths = sorted(p for p in layout.iterdir()
+        paths = sorted(p for p in config_layout.iterdir()
                        if p.is_file() and p.suffix.lower() == suffix)
         if not paths:
             parent_paths = sorted(
-                p for p in location.iterdir()
+                p for p in config_location.iterdir()
                 if p.is_file() and p.suffix.lower() == suffix)
             if len(parent_paths) == 1:
                 paths = parent_paths
@@ -446,8 +464,9 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             scn_lines += [f"MASFile={name}" for name in gtr_names]
             scn_lines += ["", "View=mainview", ""]
             scn_text = "\r\n".join(scn_lines)
-        trk = text_convert.scn_to_trk(scn_text, track_name=location.name)
-        report["trk_source"] = "scn" if source_scn is not None else "synthesized" 
+        trk = text_convert.scn_to_trk(
+            scn_text, track_name=name or layout.name)
+        report["trk_source"] = "scn" if source_scn is not None else "synthesized"
     trk = _rewrite_trk_meshfiles(trk)
     trk_path = target / f"{name or layout.name}.trk"
     trk_path.write_text(trk, encoding="latin-1")
@@ -466,15 +485,24 @@ def main(argv=None) -> int:
                     help="parallel GMT workers per archive (1 = serial, max 4)")
     ap.add_argument("--name", default=None,
                     help="TRK base name (default: the layout directory name)")
+    ap.add_argument("--config-location", default=None,
+                    help="separate overlay directory holding parent AIW/CAM")
+    ap.add_argument("--config-layout", default=None,
+                    help="separate overlay directory holding layout SCN/configs")
+    ap.add_argument("--referenced-only", action="store_true",
+                    help="convert only archives referenced by the SCN")
     ap.add_argument("--content-dir", default=None,
                     help="shared archive directory: convert location archives "
                          "once there instead of in every layout package")
     ap.add_argument("--report", default=None, help="write the JSON report here")
     args = ap.parse_args(argv)
     try:
-        report = build(args.location, args.layout, args.target, limit=args.limit,
-                       jobs=args.jobs, content_dir=args.content_dir,
-                       name=args.name)
+        report = build(
+            args.location, args.layout, args.target, limit=args.limit,
+            jobs=args.jobs, content_dir=args.content_dir, name=args.name,
+            config_location=args.config_location,
+            config_layout=args.config_layout,
+            referenced_only=args.referenced_only)
     except OSError as exc:
         print(f"gsc_track_to_gtr2: {exc}", file=sys.stderr)
         return 2

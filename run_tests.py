@@ -59,6 +59,7 @@ QUICK = (
     "test_track_metadata_decision_report",
     "test_scgt_aiw_mapping", "test_f12000_car",
     "test_track_to_gtr2_fallback", "test_track_source_gap_report",
+    "test_rar_track_to_gtr2",
     "test_docs_consistency", "test_tmp_paths", "test_hat_safety",
     "test_source_vfs", "test_race07_unresolved_context",
 )

@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 15:30:00 -0500 - Convert F1C/NT2004 track layouts from RAR config overlays (N9/N16)
+
+- Extended `track_to_gtr2.build()` with `config_location`/`config_layout` overlay directories, `referenced_only` SCN archive filtering, and layout-name TRK SearchPath; added `rar_track_to_gtr2.py` to extract Circuits/Tracks config subtrees from the misnamed `main.dmp` RARs, discover layouts/events, pair with original media, convert referenced archives, and audit packages.
+- **F1C:** 67/67 layouts across 17 locations converted/audit-clean in 417.45 s — 431 archives, 43,129 converted/44,778 copied/87,907 written members, 268 configs (TRK/AIW/GDB/CAM/CIN), 72,723 AIW waypoints, 37,630 TRK mesh refs, 0 errors/failed/missing/GDB/AIW/GMT problems; 1 advisory material warning (`Malaysia/2002_Sepang`). Report `f1c_track_config_overlay_20261216.json`.
+- **NT2004:** 37/37 event layouts across 24 locations converted/audit-clean in 80.75 s — 172 archives, 19,079 converted/10,146 copied/29,225 written, 148 configs, 34,322 AIW waypoints, 17,701 TRK mesh refs, shared parent AIW/CAM fallback, 0 audit problems; 2 advisory material warnings (Pocono events). Report `nt2004_track_config_overlay_20261216.json`.
+- Added quick tests in `tests/test_rar_track_to_gtr2.py`; corrected docs that previously treated F1C/NT2004 track configs as absent (they are in the RAR `main.dmp` archives).
+
 ## 2026-12-16 15:00:00 -0500 - Unlock F1C/NT2004 config RAR archives and convert full vehicle batches (N9)
 
 - Added `config_archive.py` to detect RAR4 archives misnamed `main.dmp`, extract selected subtrees with `unar` into disposable scratch, and build per-model `SourceVFS` overlays (no game data copied into git). Wired auto-detection into `vehicle_batch.py` (`--config-archive`, `--no-auto-config-archive`, archive SHA-256/resume key, root-level shared `.gen` discovery fix so nested car models are no longer collapsed under the Vehicles root).
