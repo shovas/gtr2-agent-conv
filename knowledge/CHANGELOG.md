@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-16 13:00:00 -0500
+- N9: added `f12000_car_to_gtr2.py` + quick tests converting F1 2000/F1CS2000
+  legacy `.VEH` cars and team VRLs; full batches 25/25 clean in each corpus
+  (531 VRLs/corpus, 21/car, 0 audit problems, 136 unmapped/fallback fields/car
+  classified, residual stock TALENT driver_arms textures); reports
+  `f12000_all_vehicles_20261216.json`, `f1cs2000_all_vehicles_20261216.json`;
+  F1C/NT2004 archive-only gaps remain.
 ## 2026-12-16 12:30:00 -0500
 - N15/N8: audit_install_tree aggregates per-track material warning counts/names/
   samples; full scan of 2,938 GMTs in fresh combined RR2 Imola + BMW

@@ -2,6 +2,20 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 13:00:00 -0500 - Convert F1 2000/F1CS2000 legacy .VEH car packages (N9)
+
+- Added `f12000_car_to_gtr2.py` + quick tests: parses INI-like F1 `.VEH`
+  metadata/sections; maps explicit mass/inertia, nonzero `rear_drive`→REAR,
+  source 3-column `RPMTorque`, engine inertia/rev-limit, exact gear/final tooth
+  pairs, tire radii and metadata; converts 21 car-specific team `TEAM.MAS`
+  VRLs/car via the F1-2000 VRL→GMT path and classifies the remaining 136
+  source fields per car as unmapped/template fallback.
+- Full batches: **F12000 25/25 cars clean, 531 VRLs; F1CS2000 25/25 cars clean,
+  531 VRLs** (0 invalid/failed, audit problems 0, residual textures only
+  stock-shared `TALENT.GTR` `driver_arms*`; reports
+  `f12000_all_vehicles_20261216.json`, `f1cs2000_all_vehicles_20261216.json`).
+  F1C/NT2004 descriptor-less archives remain classified.
+
 ## 2026-12-16 12:30:00 -0500 - Scan combined-tree material fidelity and aggregate warning diagnostics (N15/N8)
 
 - `install_tree.audit_install_tree` now includes per-track and top-level
