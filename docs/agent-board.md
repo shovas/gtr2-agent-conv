@@ -37,6 +37,8 @@ not a second mission doc — verified state still lives in
 ## \<Role\> session \<YYYY-MM-DD\>
 
 - Role:
+- Prompt classification: \<explicit role / implied by request type / role-neutral (no switch)\> (protocol §1.1)
+- Previous hat: \<role closed out how (commits / parked files) — or "none (session start)"\>
 - Task:
 - Claimed files:
 - Locks (TEST/RUNTIME/none):

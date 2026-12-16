@@ -46,6 +46,90 @@ Rules:
   implementation prompts, **reviewer** for audit/plan prompts. When in
   doubt, ask via the board/user rather than silently assuming worker rights
   over a dirty tree.
+- **User prompts switch hats, explicit or implicit — see §1.1.** The agent,
+  not the user, is responsible for classifying the prompt's role.
+
+### 1.1 Prompt-driven role switching (implicit or explicit)
+
+The user may prompt at any time, may never say the word "role", and may
+address an agent currently wearing a different hat. The agent **must**
+classify each prompt's implied role before acting, finish its previous-hat
+responsibilities (§1.1 close-out), declare the new hat, and only then work
+under it. Role follows the *request type*, not the agent's history.
+
+**Classification heuristics** (classify the whole prompt, by its verb-object):
+
+| Prompt asks to… | Hat | Signal verbs/phrasings |
+|---|---|---|
+| Audit, review, plan, prioritise, check project state | Reviewer/Planner | "review", "refresh yourself", "write a plan", "what should…", "assess" |
+| Implement, fix, convert, build, regenerate | Worker | "fix", "implement", "convert", "add", "make it…" |
+| Re-run tests, re-measure, confirm a claim independently | Verifier | "verify", "run the tests", "measure", "confirm counts" |
+| Merge, resolve conflicts, prepare/execute a push | Integrator | "merge", "resolve", "push", "commit this range" |
+| Investigate a format/unknown, probe feasibility | Specialist/Explorer | "look into", "probe", "is it possible", "investigate" |
+| Explain, summarise, answer a question | *(no switch)* | Pure information requests are role-neutral: answer in the current hat; do not churn hats to reply |
+
+Examples from this project: *"Refresh yourself, review progress, write a
+plan; consider yourself the reviewer and the other agent the worker"*
+→ explicit Reviewer. *"Summarise the plan you wrote"* → no switch.
+*"Fix the failing test you found"* → Worker, even if discovered while
+verifying (a verifier **reports** failures; editing code to fix them is a
+hat switch). *"Probe whether X decodes"* → Specialist, until acting on the
+findings requires Worker.
+
+**Switch procedure** (every switch, in order):
+
+1. **Announce the classification** in the first line of work, e.g.
+   `Hat switch: Reviewer → Worker (prompt asks to implement/fix, not audit).`
+   Transparency lets the user correct a misclassification immediately.
+2. **Close out the previous hat** before touching anything under the new one:
+   - Commit any already-verified, coherent unit from the old hat. Do **not**
+     rush a half-verified change to commit just to switch — if in-flight work
+     is unverified, *park* it: leave the files dirty, board entry states exact
+     files, progress, next step, and `HANDED OFF (unverified)`, never
+     `DONE`. Parked ≠ abandoned: the new hat (or the other agent) resumes it
+     only by explicit board adoption (§4).
+   - Release test/runtime locks, or re-claim them under the new hat if the
+     same agent legitimately continues holding the resource.
+   - Board: close the old section (commits landed / parked files / locks
+     released), open a new section for the new hat (§3 template includes
+     `Prompt classification:` and `Previous hat:` fields).
+3. **Declare the new hat's claims**: files, locks, task card — checked
+   against `git status` and the board. A switch grants the new hat's rights
+   but **does not revoke another agent's live claim**: if the other agent is
+   mid-implementation on the overlapping task, adopt a non-conflicting scope
+   (or verifier stance toward their work) and flag the overlap to the user.
+   "Take over from the other agent" transfers ownership only via the §4
+   adoption path, never by editing their dirty files on prompt arrival.
+4. **Reset independence accounting**: hat history is remembered. Worker →
+   Reviewer over your own just-landed commits is *self-review, reduced
+   independence* — label it as such and prefer reviewing the other agent's
+   work. Reviewer → Worker implementing your own recommendation likewise
+   hands verification of that change to the other agent. Commit prefixes
+   always reflect the hat worn *when the change was made*.
+5. **Work under the new hat only.** Findings made under the new hat that
+   belong to the old one are recorded (board/mission) for the appropriate
+   role — e.g. a worker who spots a planning error notes it; it does not
+   silently re-plan the project, and a reviewer no longer fixes code it
+   reviews in the same hat.
+
+**Mixed prompts** (e.g. "review X and fix the blockers"): sequence the hats
+in the order the prompt implies, with a mini close-out/open (`§1.1` steps
+1–3) at each boundary and hat-prefixed commits per phase. Fix only what the
+prompt asks to fix; other findings become recommendations, not scope creep.
+
+**Ambiguity:** if classification is genuinely uncertain *and* the candidate
+hats carry materially different rights (edit vs. read-only, claim vs.
+report), adopt the most conservative hat that satisfies the prompt —
+read-only Reviewer/Verifier/Specialist — state the assumption in one line,
+and let the user correct it next prompt. Never assume worker rights on an
+ambiguous prompt over a dirty tree; a one-line clarifying question to the
+user is acceptable only when even the conservative hat cannot proceed.
+
+**Switches never expand standing authorizations:** becoming Integrator by
+classification does not authorize a push (still needs a fresh explicit user
+push prompt for the exact range, §7); becoming Worker does not authorize the
+full test tier (still explicit-prompt-only). The user arbitrates disputes
+about classification, overlap, and parked work.
 
 ## 2. Session start checklist (all roles)
 
