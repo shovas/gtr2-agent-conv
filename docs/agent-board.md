@@ -16,7 +16,10 @@ not a second mission doc — verified state still lives in
 - Claimed files: `gmt_layout.py`, `track_to_gtr2.py`, `tests/test_gmt_layout.py`,
   `docs/current-mission.md` (task hunks), `CHANGES.md` (new entry),
   `docs/format-findings.md` / `docs/negative-results-index.md` (evidence hunks),
-  `docs/agent-board.md` (this section)
+  `docs/agent-board.md` (this section), `docs/reverse-engineering-playbook.md`,
+  `knowledge/topics/gtr2-runtime-re.md`, `knowledge/INDEX.md` (own row), plus
+  narrow policy bullets in `AGENTS.md` / `WISDOM.md` (user-directed binary-RE
+  documentation policy, 2026-12-16 17:15 -0500)
 - Adopting WIP: yes — the dirty `gmt_layout.py` / `track_to_gtr2.py` /
   `tests/test_gmt_layout.py` observed by reviewer at 16:54 are this worker's
   in-progress §2 changes; owner is active.
