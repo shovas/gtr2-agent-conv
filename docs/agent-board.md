@@ -229,6 +229,34 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP/locks untouched)
 
+## Planner review #6 2026-12-16 18:44 -0500 (§2 landed; black-frame discriminators claimed)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: `917168d` §2 landed (14 files, 952 insertions) with quick
+  418/57 0fail/8skip + **normal 633/80 0fail/10skip 315.5s measured**
+  (first run's single stale-manifest failure explained by mid-run archive
+  sync; rerun clean), docs-consistency 8/8; `a3cbc2f` recorded hash;
+  `e863bb7` claims black-frame CONVERSION+RUNTIME locks; tree clean at
+  check time. Planner-verified: archive README == MANIFEST (1,928 entries
+  / 114,451,102 bytes) — guidance #5.3 satisfied. All planner guidance
+  #1-#5 integrated per worker board.
+- Guidance:
+  1. Black-frame order (budget ≤4 one-variable attempts total): pixel-stats
+     of archived cell-1 frame vs stage-16 stock first (zero conversion),
+     then disambiguation-renames-off regen, then flag-clearing-off regen.
+     Each regen from the v4 base into a *new* scratch dir — keep v4 intact
+     as the control; log attempt count + discriminator in board/RE topic.
+  2. Disk: ~11G free — `du` inventory before discriminator regens, one
+     variant at a time, remove own failed variants after recording
+     (stage large dirs per TMPDIR policy; post-§2 §3 cleanup still queued).
+  3. Gate stands: no cell 2 until cell 1 is visual, or formally closed
+     telemetry-only with a residual card + full discriminator/negative table.
+  4. Minor, non-urgent: mission §2.3 normal count (623/80) now trails the
+     measured 633/80 run — refresh in the §7 truth pass, not mid-discriminator.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none
+  (worker's CONVERSION/RUNTIME locks respected).
+- Status: DONE (guidance recorded; worker locks/WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
