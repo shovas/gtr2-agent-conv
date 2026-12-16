@@ -365,7 +365,7 @@ python3 -c "import simbin_text_tool as s; print(s.parse_veh(open('car.veh','rb')
 
 **Decoded**: `parse_veh()` (2,763 files, 57 keys; also handles 42 `.inccar` configs with 100 keys), `parse_hdv()` (156 files, 17 sections/496 keys), `parse_svm()` (21,141 setups classified), `parse_set()` (22 CUBEASF camera files), `parse_sp()` (172 suspension files with body-reference validation), `parse_hed()` (88 head-physics files, fixed 5-spring order), `parse_skn()` (262 skin descriptors with nested Layer/Word validation), `parse_rcd()` (5,047 race configs in 4 families), `parse_grb()` (248 gearbox files, b/a ratio semantics), `parse_eng()` (333 engine files, rising RPMTorque curves), `parse_cin()`/`parse_scr()` (409 cinematic + 123 scene scripts), `parse_gdb()`/`parse_car()` (4,672 race/vehicle configs, structural validation), `parse_aud()` (364 sound maps), `parse_dmg()` (200 damage configs, 43 universal keys), `parse_scn()` (also handles 417 `.cas` and 294 `.gen` descriptors), `hat_decompress()` (188 gzip files) and `hdr_dat_mp3()` (1,982 pairs). **Limitations**: 10 encrypted `.svm` payloads, the `.hdr` index table, and the GTTF/PHYSICS opaque fields remain undecoded.
 
-## 11. Consult format documentation
+## 12. Consult format documentation
 
 **What it does**: Provides evidence-based notes for GTL/GTR2 binary formats.
 
@@ -383,7 +383,7 @@ python3 -c "import simbin_text_tool as s; print(s.parse_veh(open('car.veh','rb')
 - `CAPABILITIES.md`
 - `CHANGES.md`
 
-## 12. Corpus comparison and diagnostics
+## 13. Corpus comparison and diagnostics
 
 **What it does**: Compare same-name files in two corpora (optionally inside MAS archives) to find safe carry-over candidates; check GMT material prefixes against SimBin conventions.
 **How to ask**: "Which GTL/GTR2 files are byte-identical?" / "Does this GMT have SimBin-safe surface names?"
@@ -406,7 +406,7 @@ python3 text_convert.py source.hdv out.hdc --hdv-to-hdc template.hdc
 converts one mesh; `--tree OUT_DIR` converts every RaceGMT mesh under an input
 directory, mirroring paths and ignoring non-mesh files.
 
-## 13. Review conversion status
+## 14. Review conversion status
 
 `python3 conversion_status.py [--json]` prints a compact per-family report of
 what converts to GTR2, how each path is validated, its measured coverage, and
@@ -426,7 +426,7 @@ safe overlay for runtime experiments: substituted files and `UserData` are
 real directories while untouched stock files are symlinks, so the read-only
 game install cannot be modified by mistake.
 
-## 14. Run pre-push safety/privacy checks
+## 15. Run pre-push safety/privacy checks
 
 **What it does**: Scans tracked files and commit metadata for secrets, personal home paths/emails, credentials in remote URLs, oversized/game-data files, untracked files, and commit identity mismatches.
 **How to ask**: "Check whether this repo is safe to push to GitHub."
@@ -436,7 +436,7 @@ python3 pre_push_check.py
 ```
 **Notes**: The username `shovas` and its GitHub noreply email are explicitly allowlisted. Editor swap files (`*.swp`) and `__pycache__` are ignored by `.gitignore`.
 
-## 15. Run tests
+## 16. Run tests
 
 **What it does**: Runs the unittest suite covering MAS, GMT, DSI/HAT/GTT/VCR, and FXM tools.
 
@@ -449,7 +449,7 @@ python3 pre_push_check.py
 python3 run_tests.py --mode quick|normal|full [--jobs N] [--nice N] [--ionice CLASS]
 ```
 
-## 16. Inspect CUBE MTS meshes (Nascar SimRacing / F1C lineage)
+## 17. Inspect CUBE MTS meshes (Nascar SimRacing / F1C lineage)
 
 **What it does**: Parses 4.10/4.20 mesh headers, geometry tables, submesh records, vertex/normal blocks and material records.
 
@@ -462,7 +462,7 @@ python3 mts_format.py --detail <file.mts>
 
 **Decoded**: CUBE MTS 4.10/4.20 vertex buffer (stride 48/64, positions at +0, normals/UVs, skinned weights + bone indices + bind-matrix bone table), per-submesh records, triangle/index buffers and embedded material/name tables (including prefixed payloads). `mts_format.to_gtr2_gmt()` emits one GTR2 mesh per CUBE submesh with source normals/UVs; the full MTS batch family converts 90,416/90,419 members (3 skips). Embedded material names/texture references are mapped to GTR2 material records (template fallback for unparseable tables). **Limitations**: in-game acceptance untested.
 
-## 17. Inspect `RaceGMT` material/stage blocks (Race 07 DLC)
+## 18. Inspect `RaceGMT` material/stage blocks (Race 07 DLC)
 
 **What it does**: Decodes 264-byte stage blocks into material groups with stage types and texture channels.
 

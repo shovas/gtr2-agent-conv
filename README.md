@@ -39,17 +39,24 @@ Thank you!
 | `docs/file-formats.md` | Early first-pass GTL→GTR2 file-format map (text chains, extensions, conversion priorities). |
 | `docs/reuse-rfactortools.md` | Ready-made patterns mined from `../rfactortools` and third-party tutorials. |
 | `docs/task-plan.md` | Prioritised task plan with completion/blocked status. |
-| `docs/status-handoff.md` | Session resume record: plan vs results, blockers, open items, detailed 2026-11-29 session log and next-step ideas. |
+| `docs/status-handoff.md` | Historical 2026-12-10 session handoff (superseded by `docs/current-mission.md` and `docs/handoff-20261215.md`). |
 | `docs/whole-game-drivers.md` | Shared pattern for the Race07/rF1/GTL whole-game drivers and how to add a game. |
 | `docs/phs-research.md` | Resolved PHS investigation: evidence table, ranked hypotheses, recommendation. |
 | `docs/open-issues-research.md` | Offline research record for the five open issues (experiments, evidence, classification). |
 | `docs/runtime-validation.md` | Wine runtime status: DLL fixes, observed GTR2 GameData/HAT file access, D3D blocker, reproduction steps. |
 | `docs/reverse-engineering-playbook.md` | Reusable techniques that produced verified decoders, with worked examples and a repeatable investigation loop. |
 | `docs/current-mission.md` | **Authoritative mission plan**: verified state, per-workstream status, blockers, dead ends, execution records (§12), and the comprehensive current next-steps plan (§13: ordered N1–N34 queue + detailed task cards; §13.4 investigation-adjusted remaining work N1–N23, supplemental cards N24–N34, sprint order). |
+| `docs/handoff-20261215.md` | Latest handoff record: TMPDIR→`/tmp` migration state, stop point, tests, remaining moves. |
+| `docs/conversion-matrix.md` | Per-simulator/per-content maturity levels with evidence notes. |
+| `docs/simulator-coverage.md` | 35-simulator reconciliation against local corpora, aliases and missing-corpus intake checklists. |
 | `docs/resource-limits.md` | Process/jobs limits and nice/ionice policy for all tooling (after the 2026-12-12 winedbg storm). |
 | `docs/runtime-fault-debugging.md` | Reproducible guide to the `null+0x36E` GDI fault under UMU-Proton: decoded chain, probe commands, ruled-out hypotheses, next options. |
+| `docs/gtr2-runtime-setup.md` | Working UMU-Proton+DXVK runtime sandbox setup and launch commands. |
+| `docs/negative-results-index.md` | Rejected hypotheses/dead ends with evidence and reconsider conditions. |
 | `docs/corpus-reference.md` | Quick per-folder index of the reference corpora with measured counts. |
 | `docs/full-conversion-plan.md` | Original per-simulator conversion checklist, reconciled against verified state. |
+| `docs/tmpdir-policy.md` / `docs/tmpdir-migration-20261215.md` | Scratch policy, review/cleanup history and TMPDIR→`/tmp` migration runbook. |
+| `docs/archive-reorganization-20261215.md` | Layout/mapping of the sibling `../gtr2-project-archive/` evidence archive. |
 
 ## Features
 

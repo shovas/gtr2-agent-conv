@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 305 (0 failures, 3 skipped, 46 modules) | 30.3 s (2026-12-16 run after archive-only track config probe) | First for any scoped change |
+| Quick | 312 (0 failures, 3 skipped, 47 modules) | 34.3 s (2026-12-15 run after docs consistency tests) | First for any scoped change |
 | Normal | 510 (0 failures, 5 skipped, 68 modules) | 597.2 s (2026-12-15 run after NASCAR parent-config fallback; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -824,12 +824,13 @@ is decisively rejected.
 9. ~~**batch_convert residual name collision (2026-12-13)**~~: 3 of 177,599 outputs were
    lost because de-duplication counted per base name. **FIXED 2026-12-13**: unique final
    names by construction + a `lost_to_collisions` invariant, with a regression test.
-10. ~~**Test-count drift**~~: reconciled 2026-12-15 to quick 257 / normal 464 (52 modules) /
-    full 1,041 in `docs/current-mission.md` §2.3 and `docs/testing-protocol.md`.
-11. **AGENTS.md soft size**: 14,243 bytes vs 12 KiB soft limit (warn-only; never drop detail
-    to hit it). Optional: relocate only if a natural split keeps detail.
-    **Update 2026-12-15 21:30:** actual size is 16,824 bytes after TMPDIR additions;
-    update this figure whenever doc edits land.
+10. ~~**Test-count drift**~~: current measured baseline is quick 305 (46 modules) /
+    normal 510 (reported 68 modules; `run_tests.py --list` says 69 — reconcile in
+    N33) / full 1,041, recorded in §2.3 and `docs/testing-protocol.md`.
+11. **AGENTS.md soft size**: 12 KiB soft limit (warn-only; never drop detail
+    to hit it). Optional: relocate only if a natural split keeps detail. Check
+    actual `wc -c AGENTS.md` when updating; it grew past 16 KiB after the
+    TMPDIR/mission-plan additions.
 
 ### 6.1 Investigation findings to fix (2026-12-15 21:30 -0500 — tracked by N20/N24/N25)
 
@@ -901,6 +902,16 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
     + 1 `.veh` ref + 1 gear-ratio warning and 188 missing source HeadPhysics refs
     (stock fallback reported); AMS `.sfx` validation has 4 warnings (engine shape/max
     rpm); classify these in N4/N7/N29 rather than leaving ambiguous counts.
+
+**Status 2026-12-15 21:55 -0500:** #12–#23 are fixed in the truth-pass commit
+(`conversion_status.py` + updated guard tests, `simulator-coverage.md`,
+`conversion-matrix.md`, `full-conversion-plan.md`, `CAPABILITIES.md`,
+`corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
+`docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
+archive README synchronized to current manifest 1,637 entries / 103,758,862 bytes).
+N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
+#24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
+material-aware context remains open (N14); #27 warning taxonomy remains open (N29).
 
 ---
 
@@ -1124,8 +1135,9 @@ every verified change.
   Source-completeness measurement: AMS 1,268/1,310 and SCE 502/503 `.veh` refs lack
   their `.hdv` in the corpus; `ARC_Camaro` rejects as incomplete (missing
   HDVehicle/Graphics/Sounds/`.hdc`) rather than passing with zero unresolved refs.
-- **Working tree**: pushed baseline `2b9f1b9` on 2026-12-15; future local commits require
-  a fresh explicit prompt and passing `python3 pre_push_check.py` before any push.
+- **Working tree**: pushed baseline `a11a0ca` on 2026-12-15; later local commits are
+  ahead of `origin/master` (see `docs/handoff-20261215.md` / `git log`); any future
+  push requires a fresh explicit prompt and passing `python3 pre_push_check.py`.
 - **Operational note (resolved 2026-12-15)**: `${TMPDIR:-/tmp}` was moved to `${TMPDIR:-/tmp}/deleteme` (211 GB)
   by the user on 2026-12-14; compact evidence keep set extracted to
   `../gtr2-project-archive/` (merged/reorganized 2026-12-15 from the three
@@ -1773,8 +1785,8 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N21 | P2 | Media/texture/audio/sound-bank gaps audit (F1/SportsCarGT/NASCAR etc.) | N7 | 1 session | Proven conversions wired; unsupported codecs/formats explicitly classified; reports |
 | N22 | P2 | Evidence/scratch/archive hygiene + report manifests | ongoing | bounded per task | New reports preserved/archived with SHA-256 manifest updates; no game data in git; TMPDIR policy met |
 | N23 | P3 | Optional/residual research + measurements (evidence-gated) | New evidence/explicit prompt | bounded | Only new-evidence work; dead ends remain closed; optional survey/Blender oracle recorded |
-| N24 | P1 | Documentation/dashboard truth pass round 2 (fix §6.1 drift + regenerated counts) | — | 1 session | `conversion_status.py`, matrix, simulator-coverage, full-plan, CAPABILITIES/README/FEATURES, summary/corpus-reference, archive README, current-mission internal counts all truth-consistent; stale-claim tests updated |
-| N25 | P1 | Cross-document and archive consistency automation | — | one session | Automated checks for archive MANIFEST vs README bytes/hashes and key dashboard/matrix/plan numeric claims; quick tests or script wired into checks |
+| N24 | P1 | Documentation/dashboard truth pass round 2 (fix §6.1 drift + regenerated counts) | — | 1 session | **DONE 2026-12-15** (except #24 module-count pending N33): dashboard/matrix/coverage/full-plan/CAPABILITIES/README/FEATURES/summary/corpus/current-mission/archive README fixed; stale-claim tests updated |
+| N25 | P1 | Cross-document and archive consistency automation | — | one session | **DONE 2026-12-15**: `tests/test_docs_consistency.py` (7 tests, quick tier) guards dashboard/doc claims + archive MANIFEST/README hashes/bytes/counts; archive manifest/README synced |
 | N26 | P2 | Central TMPDIR helper + randomized/private default output paths + scratch staging | N22 | 1 session | Shared helper/test covers unset/empty/custom TMPDIR; headless nav/log defaults avoid predictable shared `/tmp` names; old scratch reviewed/staged per policy |
 | N27 | P2 | Durable runtime backup / tmpfiles resilience | user decision | bounded session | Durable backup outside `/tmp` or documented root tmpfiles exclusion; restore/verification steps recorded; no loss of restored runtime |
 | N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | Script/process documented and tested; remaining titles have dated audits/deltas; scratch cleaned and reports archived |
@@ -2962,7 +2974,10 @@ below is an executable next step; update the matching card/queue when it lands.
 
 #### 13.4.2 New supplemental task cards (N24–N34)
 
-**N24 — Documentation/dashboard truth pass round 2 (P1)**
+**N24 — Documentation/dashboard truth pass round 2 (P1) — DONE 2026-12-15 (except #24 module-count -> N33)**
+- **Result:** fixed §6.1 #12–#23/#25; added guards in `tests/test_docs_consistency.py`
+  and updated `tests/test_conversion_status.py`; archive README/manifest synchronized
+  (see §6.1 status). Remaining N33 handles normal module count/skip measurements.
 - **Why/evidence:** §6.1 #12–#27 documents concrete live contradictions: stale
   `conversion_status.py` RF1/vehicle/RaceRoom/GSC/TopRace rows, stale
   `simulator-coverage.md`/`conversion-matrix.md`/`full-conversion-plan.md`/
@@ -2986,7 +3001,11 @@ below is an executable next step; update the matching card/queue when it lands.
   mentions; dashboard tests pass; quick tier green. **Budget:** one session, low risk,
   multiple coherent docs/test commits. **Evidence:** diffs + test logs + grep audit.
 
-**N25 — Cross-document and archive consistency automation (P1)**
+**N25 — Cross-document and archive consistency automation (P1) — DONE 2026-12-15**
+- **Result:** `tests/test_docs_consistency.py` (7 tests, added to quick tier) checks
+  dashboard current/stale claims, simulator-coverage/matrix/full-plan/CAPABILITIES/
+  corpus-reference/SUMMARY/README/FEATURES/discipline-doc consistency, and archive
+  MANIFEST SHA-256/byte/file-set + README count/bytes. Archive manifest/README synced.
 - **Why:** Repeated manual truth passes drift (archive bytes, test module counts,
   dashboard/doc numeric claims, INDEX links).
 - **Steps:**

@@ -2,6 +2,22 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 21:55:00 -0500 - Truth-pass dashboard/docs and add consistency guards
+
+- Refreshed `conversion_status.py` (full RF1/GSC/Copa/SCE/BMW/AMS overlay results,
+  AMS blocker resolved, track-package/legacy statuses; removed stale 12-dir/GenString/
+  encrypted-AMS/38-102-16 claims) and updated `tests/test_conversion_status.py`.
+- Reconciled `docs/simulator-coverage.md`, `docs/conversion-matrix.md`,
+  `docs/full-conversion-plan.md`, `CAPABILITIES.md`, `docs/corpus-reference.md`,
+  `knowledge/SUMMARY.md`, `README.md` doc map, `FEATURES.md` section numbering, and
+  `docs/current-mission.md` internal baseline/count references; tracked
+  `docs/AGENT_EXECUTION_DISCIPLINE.md` in git; corrected Bink/media status note.
+- Added `tests/test_docs_consistency.py` (7 quick tests; added to quick tier) checking
+  dashboard/doc claims and archive `MANIFEST.json` SHA-256/bytes/file-set + README
+  counts; synced archive README to the new manifest (1,637 entries / 103,758,862 bytes
+  including the AMS overlay reports).
+- Quick tier now 312 tests / 0 failures / 3 skipped (47 modules, 34.3 s).
+
 ## 2026-12-15 21:50:00 -0500 - Solve AMS embedded vehicle config decoding via .index keys
 
 - Solved Automobilista EXE-embedded vehicle config decryption: `gsc_exe_tool.resource_key_map()`

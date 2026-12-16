@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-15 21:55:00 -0500
+- Truth-pass round 2: refreshed conversion dashboard + stale docs/matrix/coverage/
+  full-plan/CAPABILITIES/corpus/SUMMARY/README/FEATURES/current-mission references,
+  tracked `AGENT_EXECUTION_DISCIPLINE.md`, fixed Bink status note, synced archive
+  manifest/README (1,637 entries / 103,758,862 bytes). Added quick-tier
+  `tests/test_docs_consistency.py` (7 tests) guarding docs + archive hash/bytes/counts.
+  Quick tier now 312/0/3 in 47 modules (34.3 s).
 ## 2026-12-15 21:50:00 -0500
 - Solved AMS embedded EXE configs: `.index` path→GUID + `.keyMan` GUID→key mapping
   plus `lzma86head` decoding resolves all 365 AMS vehicle-config resources; removed

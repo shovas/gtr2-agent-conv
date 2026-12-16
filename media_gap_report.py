@@ -53,7 +53,7 @@ STATUS_NOTES = {
     "audio_config": "supported maps: JCA-aware .aud parsing/path rewrites and RF1 .sfx->.aud via convert_sfx_to_aud.",
     "audio_media": "external/shared WAV/MP3 references are not copied blindly; loose WAV copy/decryption only where a converter wires it; codec support varies.",
     "nascar_audio_pair": "partial: .hdr/.dat Miles MP3 pairs decode via media_tool.hdr_dat_mp3(), but sound-bank packaging is not wired.",
-    "video": "unsupported: Bink (.bik) and video streams have no converter in this project.",
+    "video": "partial/tooling-only: media_tool.py decodes Bink (.bik) via ffmpeg and encodes Bink-1 via external libbink (TGQ decode via ffmpeg), but no video asset is wired into car/track packaging.",
     "animation": "partial/decoded: ANM/FXM/FXA/LMA formats have parsers/round-trip tests; not all animation assets are packaged into GTR2 cars/tracks.",
     "shader": "partial: JCA shader sources decrypt/parse as reference; GTR2 stage-name/shader remapping is conservative (no unsafe renames).",
     "shape_config": "supported text/config conversion where applicable (.veh/.hdv/.ini/.pm/.tbc/.tga etc); binary encrypted variants / unsupported families remain classified.",

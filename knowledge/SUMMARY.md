@@ -1,9 +1,10 @@
 # Project summary (verified state)
 
-> **Historical snapshot (2026-12-07/12).** The live verified state and remaining
-> plan are in `docs/current-mission.md` (§2 and §12, updated 2026-12-14). Figures
-> below predate the 2026-12-13/14 MTS rewrite, GTR1/BMW packaging and coverage
-> audits; use the mission doc for current numbers.
+> **Historical snapshot (2026-12-07/12; do not use for current status).** The
+> live verified state and remaining plan are in `docs/current-mission.md` (§2,
+> §12, §13/§13.4, updated 2026-12-15). Figures below predate the 2026-12-13/15
+> MTS rewrite/materials, GTR1/BMW/GSC/Copa/SCE/AMS packaging, track audits and
+> truth passes; use the mission doc and archived reports for current numbers.
 
 **Goal:** complete, functional, game-accepted ISIMotor → GTR2 conversions.
 **Status: partially met.** `python3 conversion_status.py` reports:
@@ -137,7 +138,7 @@ See `docs/status-handoff.md` (2026-12-07).*
 | F1 2000 VRL | `batch_convert --family vrl` | 25,392/25,392 written |
 | Sports Car GT VRL | `batch_convert --family vrl` | 13,292/13,293 |
 | Lexus IS F Track Time | `--family oldgmt` + carryover | 1,712/1,712 written; 1,573 carried |
-| MTS family (2026-12-14) | `batch_convert --family mts` | 79,054/79,054 written (incl. prefixed) |
+| MTS family (2026-12-15; current) | `batch_convert --family mts` | 90,416/90,419 written, 3 `not_cube_mts` skipped (incl. prefixed F1 2001; see mission §2) |
 | F1 2000/2001/2002 MAS | `mas_tool` | 261/261 archives readable |
 
 ## Verified limits
@@ -155,9 +156,11 @@ See `docs/status-handoff.md` (2026-12-07).*
   imports — recorded as a to-do in `docs/wine-runtime-guide.md`. A separate
   working GE-Proton 11 + DXVK + native d3dx9 stack is documented externally in
   `../tiw-agent-linux-folder/linux/` (reviewed, **not reproduced locally**).
-- Exact GMT `f0`, RaceGMT column 4, replay `small_b`, MTS 4.20 geometry, and
-  HAT non-index leaf fields remain unresolved; rejected hypotheses with
-  decisive evidence are in `docs/negative-results-index.md`.
+- Exact GMT `f0`, RaceGMT column 4, replay `small_b`, and HAT non-index leaf
+  fields remain unresolved; **CUBE MTS 4.20/skinned geometry was solved
+  2026-12-13** (vertex buffer + bind-matrix bone table; full MTS family
+  90,416/90,419 written — see `docs/current-mission.md` §2). Rejected hypotheses
+  with decisive evidence are in `docs/negative-results-index.md`.
 
 ## External reference inventory
 - `$AGENTSHARE` inventoried (2026-12-04): `ccgep_sample_scripts` (CCGEP launch/start/stop, linux+windows), `gtr2-agent-tools` (Windows GTR2 runtime/nav tools, CC BY-NC 4.0, own knowledge base), `gtr2-memory-operations-tool-wpf` (SHO memory tool/Cheat Engine table), `simwiki-files` (GTR2/ISI/RFE/SHO reference docs), plus `gog2portable`/`gtr2.1` already documented. See `topics/agentshare-inventory.md`.

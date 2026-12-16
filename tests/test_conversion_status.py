@@ -67,9 +67,12 @@ class WholeGameSummaryTest(unittest.TestCase):
         self.assertIn("raceroom_to_gtr2.py", tools)
         families = {(f["family"], f["format"]) for f in cs.FAMILIES}
         self.assertIn(("rFactor 1", "vehicle batch conversion"), families)
-        self.assertIn(("Top Race 2009", "GMT meshes"), families)
-        self.assertIn(("Superleague F2009", "config parsers"), families)
-        self.assertIn(("TC 2000", "RCD/talent configs"), families)
+        self.assertIn("Top Race 2009", {f for f, _ in families})
+        self.assertIn("Superleague F2009", {f for f, _ in families})
+        self.assertIn("TC 2000", {f for f, _ in families})
+        self.assertTrue(all("track packages" in fmt for fam, fmt in families
+                            if fam in {"Top Race 2009", "Superleague F2009",
+                                       "TC 2000"}))
         # FootController is resolved, never listed as an open blocker claim.
         all_text = cs.RUNTIME_BANNER + " ".join(
             b["detail"] for b in cs.BLOCKERS)
@@ -118,13 +121,26 @@ class WholeGameSummaryTest(unittest.TestCase):
         self.assertNotIn("missing .eng or .hdc", vehicle["gap"])
         self.assertNotIn("multi-archive validate_output note", vehicle["gap"])
         self.assertIn("vehicle_batch", vehicle["tool"])
+        self.assertIn("1,307/1,310", vehicle["coverage"])
+        self.assertNotIn("GenString tokens pending", vehicle["gap"])
         rf1 = next(f for f in cs.FAMILIES
                    if f["format"] == "vehicle batch conversion")
         self.assertNotIn("missing .eng/.hdc", rf1["gap"])
-        self.assertIn("rTrainer", rf1["coverage"])
-        blockers = " ".join(f"{b['issue']} {b['detail']}" for b in cs.BLOCKERS)
+        self.assertNotIn("12-dir rerun pending", rf1["coverage"])
+        self.assertNotIn("GenString/numeric visual tokens", rf1["gap"])
+        self.assertIn("13/13", rf1["coverage"])
+        self.assertIn("272", rf1["coverage"])
+        blockers = " ".join(
+            f"{b['issue']} {b['state']} {b['detail']}" for b in cs.BLOCKERS)
         self.assertIn("AMS embedded EXE vehicle configs", blockers)
-        self.assertIn("SCE/Copa", blockers)
+        self.assertIn("resolved", blockers.lower())
+        self.assertIn("1,307/1,310", blockers)
+        race = next(f for f in cs.FAMILIES if f["family"] == "RaceRoom")
+        self.assertNotIn("38/102/16 car stubs", race["coverage"])
+        self.assertIn("track packages", race["coverage"])
+        gsc = next(f for f in cs.FAMILIES if f["family"] == "GSC family")
+        self.assertIn("GSC 13/13", gsc["coverage"])
+        self.assertNotIn("representative vehicle packaging verified", gsc["gap"])
 
     def test_missing_manifest_reports_error(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
