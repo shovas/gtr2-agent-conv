@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 02:50:00 -0500 - Fresh normal-tier verification after N8 shared metadata wiring
+
+- Normal tier passed clean: **562 tests / 74 modules / 0 failures / 10 skipped /
+  550.2 s** (10 optional sample/binary skips; 300 s guideline warning); quick
+  353 / 51 / 0 / 8 / 63.7 s under host load.
+
 ## 2026-12-16 02:35:00 -0500 - Add N8 shared stock metadata wiring to install assembler
 
 - Added `install_tree.wire_shared_stock_metadata()` and CLI

@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-16 02:50:00 -0500
+- Fresh normal tier: 562 tests / 74 modules / 0 failures / 10 skipped / 550.2 s;
+  quick 353 / 51 / 0 / 8 / 63.7 s host load.
 ## 2026-12-16 02:35:00 -0500
 - Added `install_tree.wire_shared_stock_metadata()` / CLI shared metadata wiring
   (hash manifest, default shared Team files + optional Locations/shared, Sounds,

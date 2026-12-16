@@ -189,7 +189,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 353 (0 failures, 8 skipped, 51 modules) | 63.7 s under host load (2026-12-16 run after N8 shared metadata wiring; 60 s guideline warning) | First for any scoped change |
-| Normal | 561 (0 failures, 10 skipped, 74 modules) | 586.1 s (2026-12-16 run after N8 championship GDB; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
+| Normal | 562 (0 failures, 10 skipped, 74 modules) | 550.2 s (2026-12-16 run after N8 shared-metadata wiring; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
