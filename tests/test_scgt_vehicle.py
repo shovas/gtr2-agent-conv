@@ -45,6 +45,47 @@ class ScgtVehicleTest(unittest.TestCase):
         self.assertIn("missing section [engine]",
                       scgt.validate_scgt_vehicle(veh))
 
+    def test_scgt_car_package_conversion_representative(self):
+        from corpus_paths import CORPUS_ROOT
+        import scgt_car_to_gtr2 as carconv
+        root = CORPUS_ROOT / "SportsCarGtUsa"
+        vm = root / "dat" / "VEHICLE.MAS"
+        cdb = root / "Mas" / "CDB.MAS"
+        if not vm.is_file() or not cdb.is_file():
+            self.skipTest("SportsCarGtUsa car corpus not present")
+        templates = carconv._template_paths()
+        if not all(p.is_file() for p in templates.values()):
+            self.skipTest("GTR2 stock car templates not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            dst = Path(td) / "G01BMWA"
+            rep = carconv.convert_vehicle(vm, cdb, "G01BMWA", dst)
+            self.assertEqual(rep["status"], "converted", rep["errors"])
+            self.assertEqual(rep["vehicle"], "G01BMWA.VEH")
+            self.assertEqual(rep["code"], "G01B")
+            self.assertEqual(len(rep["vrl"]["converted"]), 6)
+            self.assertEqual(rep["audit"]["problems"], 0)
+            self.assertTrue(rep["validation"]["ok"])
+            self.assertEqual(rep["audit"]["archive_members"], 6)
+            self.assertEqual(rep["residuals"]["other_unresolved_texture_names"],
+                             [])
+            self.assertIn("driver_arms.dds",
+                          rep["residuals"]["stock_shared_texture_refs"])
+            mapped = [m["target"] for m in
+                      rep["mappings"]["applied_mappings"]]
+            self.assertTrue(any("Mass" in t for t in mapped))
+            self.assertTrue(any("RPMTorque" in t for t in mapped))
+            self.assertTrue(any("GRB" in t for t in mapped))
+            self.assertTrue((dst / "G01B.gtr").is_file())
+            self.assertTrue((dst / "G01B.car").is_file())
+            hdc = (dst / "G01B.hdc").read_text(encoding="latin-1")
+            self.assertIn("Mass=1190", hdc)
+            self.assertIn("WheelDrive=REAR", hdc)
+            car = (dst / "G01B.car").read_text(encoding="latin-1")
+            self.assertIn("HDVehicle=G01B.hdc", car)
+            self.assertIn('Driver1="Bill Auberlen"', car)
+            self.assertIn('classes="GT3"', car)
+
     def test_vehicle_mas_roundtrip_fixture(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

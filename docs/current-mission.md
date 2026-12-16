@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 346 (0 failures, 8 skipped, 51 modules) | 38.6 s (2026-12-16 run after VFS shared gear/tire + material texture routing) | First for any scoped change |
+| Quick | 347 (0 failures, 8 skipped, 51 modules) | 65.8 s under host load (2026-12-16 run after SCGT car-package conversion; 60 s guideline warning) | First for any scoped change |
 | Normal | 551 (0 failures, 10 skipped, 74 modules) | 552.7 s (2026-12-16 run with skip-detail reporting; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -927,7 +927,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,655 entries / 104,706,420 bytes, SHA-256 clean).
+the sync helper updated it to 1,656 entries / 104,727,015 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1813,7 +1813,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **PARTIAL/DONE 2026-12-15**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; remaining AMS subset encrypted-glass class already triaged archive-side |
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | Profile/gains recorded; bounded/full RaceRoom1/2/Volvo post-packaging batches complete or blocked with exact reason; reports archived |
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | Bink note corrected; proven low-risk NASCAR `.hdr/.dat`/UI/gauge/texture paths wired or explicitly classified; `.anm` packaging gap documented with counts |
-| N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | Parser/mapping implemented for defensible fields; CDB VRLs convert and pair; track config extraction documented/converted or explicit negative; tests/report |
+| N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PARTIAL 2026-12-16**: `scgt_car_to_gtr2.py` explicit `.VEH`→GTR2 template mapping with provenance, VRL→GMT archive, G01BMWA strict-valid/audit-clean (6 VRLs, 0 problems), report archived; old SCN/AIW/PRT track adapter remains |
 | N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | **DONE 2026-12-16**: normal 74 modules/551 tests/0 failures/10 skips (552.7 s), quick 51/342/0/8 (40.1 s); runner skip-detail bug fixed; exact names/reasons documented in `docs/testing-protocol.md` |
 | N34 | P0 | Bounded new-evidence AMS embedded-config cipher probe + `docs/tools-reference.md` AMS claim reconciliation | N1 | ≤1 bounded session | **DONE 2026-12-15**: `.index` path→GUID + `.keyMan` GUID→key + LZMA decodes all 365 AMS configs; tests/docs updated; source-gap 1,307/1,310; ARC_Camaro clean |
 
@@ -3320,7 +3320,28 @@ below is an executable next step; update the matching card/queue when it lands.
   formats classified with counts. **Budget:** 1 session + bounded runs. **Evidence:**
   updated media report/tests.
 
-**N32 — SCGT integrated archive conversion (P1/P2) — PROBED: CDB VRL geometry path works; VEH mapping + old AIW/SCN adapter open**
+**N32 — SCGT integrated archive conversion (P1/P2) — PARTIAL 2026-12-16: `.VEH`/CDB car package conversion implemented; track old-format AIW/SCN adapter open**
+- **Progress 2026-12-16 (car path):** added `scgt_car_to_gtr2.py` (+ CLI). Explicit mappings
+  from SCGT `.VEH` sections into GTR2 stock-template configs with provenance:
+  `body.mass`→`Mass`, `body.inertia`→`Inertia` (direct SI), `driveline.drive`→
+  `WheelDrive`, `engine.rpm_torque`→full-throttle `RPMTorque` column (source Nm;
+  closed-throttle back-torque column interpolated from stock template, reported),
+  `engine.engine_inertia`/`idle_throttle`/`maximum_rpm`→engine/rev-limit keys,
+  exact decimal `gears.gear`/`final_drive_ratio`→GTR2 `(den,num)` tooth pairs,
+  `front/rearwheels.tire_radius`→TYR first-compound `Radius` (direct m), metadata
+  (descfile/descclass/team/driver/engine/manufacturer) and `body.eyepoint`→car;
+  unsupported/unit-ambiguous fields (aero, suspension/wheel dynamics, reverse
+  ratio, etc.) explicitly listed in the report with stock template fallbacks.
+  CDB VRLs convert via existing `track_to_gtr2._convert_member_bytes()`/`vrl_to_gmt`
+  (`G01BVA..VW.VRL` → 6 `.gmt` members in `G01B.gtr`); representative **G01BMWA**
+  (BMW M3 GT3) package is strict-valid + audit-clean: 6/6 VRLs converted, 6 archive
+  members, 0 problems, 0 validation errors/warnings, 0 material warnings; residual
+  template material textures (`driver_arms*.dds`) classified as stock-shared
+  `Teams/TALENT.GTR` dependencies (source VRLs carry no texture names). Report
+  archived at `../gtr2-project-archive/conversion-reports/vehicles/scgt_g01bmwa_car_20261216.json`.
+  Quick test added in `tests/test_scgt_vehicle.py`.
+- **Track path remains open:** old `.scn`/slot-only `.aiw`/`.prt` mapping still needs a
+  custom adapter or documented negative; source `.VEH`/CDB path now converts offline.
 - **Probe 2026-12-15:** CDB.MAS 1,038 VRLs (car code pairs 6 VRLs/car, e.g.
   `G01BVA..W.VRL`); `track_to_gtr2._convert_member_bytes("G01BVA.VRL", data)` already
   converts a sample VRL (115,540 B -> 172,972 B GTR2 GMT; reparse/geometry check

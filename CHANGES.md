@@ -2,6 +2,20 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 01:10:00 -0500 - Add Sports Car GT .VEH/CDB car-package conversion
+
+- Added `scgt_car_to_gtr2.py` (+ CLI) mapping explicit SCGT `.VEH` fields into
+  GTR2 template configs with provenance and unit notes: mass/inertia, drivetrain
+  enum, torque curve (source Nm torque; template back-torque column reported),
+  engine inertia/rev-limit, exact decimal gear/final ratios, tire radius,
+  metadata/eyepoint; unsupported fields reported explicitly.
+- Converts all CDB VRLs per car code through existing `vrl_to_gmt` path into a
+  GTR2 `.gtr` archive and emits `.car/.cas/.hdc/.eng/.grb/.tyr/.dmg/.sp/.aud`.
+- Representative `G01BMWA` package: strict-valid + audit-clean (6/6 VRLs,
+  6 members, 0 problems; template texture residual classified stock `TALENT.GTR`);
+  report archived `conversion-reports/vehicles/scgt_g01bmwa_car_20261216.json`;
+  quick test added to `tests/test_scgt_vehicle.py`.
+
 ## 2026-12-16 00:55:00 -0500 - Route shared gear/tire and material texture lookup through SourceVFS
 
 - `_resolve_shared_gear_files()` / `_resolve_shared_tires()` now consult

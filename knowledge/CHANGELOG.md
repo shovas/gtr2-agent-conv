@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-16 01:10:00 -0500
+- Added SCGT `.VEH`/CDB car-package converter `scgt_car_to_gtr2.py` with explicit
+  mapping provenance/units, VRL→GMT archive, representative G01BMWA strict-valid/
+  audit-clean package, archived report and quick test; track SCN/AIW/PRT adapter
+  remains open.
 ## 2026-12-16 00:55:00 -0500
 - Routed shared gear/tire helpers through SourceVFS.lookup (overlay/embedded
   precedence, ambiguity reporting, CRLF GearFile fix) and material texture
