@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 09:15:00 -0500 - Regenerate F1 2001 track packages with fixed MTS decoder (v6)
+
+- Regenerated all 18 F1 2001 track packages (17 race layouts + Pits) using the fixed prefixed CUBE MTS 4.01 decoder: **13,897 converted, 5,484 copied, 0 failed, 19,381 written** (delta vs v5: +3 converted, -3 failed, +3 written).
+- Recovered members now present in packages: Austria `TYRES09.gmt` (11,156 bytes), Germany `TRESHD11.gmt` (8,244), Italy `PPL122.gmt` (6,008).
+- Package audit: **18/18 clean, 0 problems** — 18 TRKs, 10,245 TRK mesh refs, 17,822 AIW waypoints, 90 sampled GMTs with 0 parse errors and 0 material warnings; written counts match on-disk archive members for every package.
+- Archived per-layout reports/logs under `conversion-reports/tracks/f12001_tracks_v6/` plus aggregate `f12001_track_packages_v6_20261216.json`; refreshed `track_coverage_archived_20261216.json` (F1 2001 suite v6: 18/13,897/0/19,381).
+- Updated matrix/simulator-coverage/conversion-status/current-mission; quick tests and docs/status consistency pass.
+
 ## 2026-12-16 09:05:00 -0500 - Resolve F1 2001 prefixed CUBE MTS 4.01 embedded-marker header selection (N12/MTS)
 
 - Fixed `mts_format.parse_cube_scene()` for prefixed payloads: plain files keep skipping their initial material-table magic, while prefixed files now prefer the real versioned `CUBE_MTS_4.10`/4.20/4.01 header instead of an earlier embedded unversioned `CUBE_MTS`/`CUBE_MTS1` marker.

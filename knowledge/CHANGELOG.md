@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-16 09:15:00 -0500
+- F1 2001 v6 track packages regenerated with fixed MTS decoder: 18 packages
+  (17 race + Pits) 13,897 converted/5,484 copied/0 failed/19,381 written;
+  18/18 audit-clean/0 problems (18 TRKs/10,245 mesh refs/17,822 AIW waypoints/
+  90 sampled GMTs); recovered TYRES09/TRESHD11/PPL122 gmt members present;
+  reports `f12001_tracks_v6/`, `f12001_track_packages_v6_20261216.json`;
+  refreshed coverage `track_coverage_archived_20261216.json`.
 ## 2026-12-16 09:05:00 -0500
 - F1 2001 prefixed CUBE MTS 4.01 embedded-marker fix: `parse_cube_scene()` keeps
   plain-file material-magic skip and prefers versioned header for prefixed

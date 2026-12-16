@@ -25,7 +25,7 @@ SUITES = {
     "ams_full": "Automobilista",
     "copa_tracks": "Copa Petrobras de Marcas",
     "f12000_tracks_v4": "F1 2000",
-    "f12001_tracks_v5": "F1 2001",
+    "f12001_tracks_v6": "F1 2001",
     "f12002_tracks_v5": "F1 2002",
     "f1cs2000_tracks_v4": "F1 Championship Season 2000",
     "gsc_tracks_v2": "Game Stock Car",

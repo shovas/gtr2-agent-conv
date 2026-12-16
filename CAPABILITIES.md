@@ -466,5 +466,8 @@ records; HAT output remains structural, not in-game validated. `--jobs N` (1 def
   prefixed files so earlier embedded unversioned markers no longer misalign
   geometry offsets; the 3 formerly rejected F1 2001 track members (`TYRES09.MTS`,
   `TRESHD11.MTS`, `PPL122.MTS`) now convert with source materials/UVs and the F1 2001
-  full scan is 11,365/11,365 (report `f12001_prefixed_mts_20261216.json`). Embedded
+  full scan is 11,365/11,365 (report `f12001_prefixed_mts_20261216.json`). F1 2001
+  track packages were regenerated in v6: 18/18 packages audit-clean (13,897 converted/
+  5,484 copied/0 failed/19,381 written; 18 TRKs/10,245 mesh refs/17,822 AIW waypoints;
+  `f12001_track_packages_v6_20261216.json`). Embedded
   material tables are emitted as GTR2 material records with template fallback.

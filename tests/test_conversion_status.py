@@ -112,7 +112,10 @@ class WholeGameSummaryTest(unittest.TestCase):
         self.assertNotIn("predate shared-archive resolver", f1["gap"])
         self.assertNotIn("MTS material mapping pending", f1["gap"])
         self.assertNotIn("malformed .mts", f1["gap"])
-        self.assertIn("former failed .mts members now decode", f1["gap"])
+        self.assertNotIn("package regeneration pending", f1["gap"])
+        self.assertIn("track packages regenerated 2026-12-16", f1["gap"])
+        self.assertIn("13,897", f1["coverage"])
+        self.assertIn("19,381", f1["coverage"])
         nascar = next(f for f in cs.FAMILIES
                       if f["family"] == "NASCAR family")
         self.assertIn("120,939", nascar["coverage"])

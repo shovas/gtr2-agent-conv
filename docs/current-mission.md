@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **ACTIVE PLAN — updated 2026-12-16 09:05 -0500** — investigation complete
+Status: **ACTIVE PLAN — updated 2026-12-16 09:15 -0500** — investigation complete
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -136,16 +136,17 @@ corpus, and all remaining limitations explicitly justified with evidence.
 - **F1 2000/2001/2002**: MAS type-2/5/6 readers verified (118/80/63 archives); MTS
   fully decoded (the 2026-12-12 "nested MAS" reading of prefixed `.mts` was wrong:
   the prefix is MTS material/name metadata, the CUBE header sits inside).
-  Track packages (2026-12-14 final v4/v5 with `.gmt` member renaming, TRK
-  MeshFile `.gmt`, material emission and complete local-archive sets): F1 2000
-  17/17 layouts - **28,144 converted, 0 failed, 35,372 written**; F1CS2000 17/17 -
-  28,144/0/35,372 (byte-identical copies); F1 2001 18 packages (17 race + Pits) -
-  **13,894 converted, 3 failed members, 19,378 written**; F1 2002 18 packages -
-  **16,283 converted, 0 failed, 23,478 written**. Audit reports 0 missing refs;
-  F1 2000/F1CS2000 AIW `wp_score` checkpoint warnings are source-side old-format
-  semantics (verified unchanged source->converted; §12.7). Evidence:
-  `${TMPDIR:-/tmp}/opencode/f12000_tracks_v4/`, `f1cs2000_tracks_v4/`,
-  `f12001_tracks_v5/`, `f12002_tracks_v5/`.
+  Track packages: F1 2000 17/17 layouts - **28,144 converted, 0 failed, 35,372
+  written** (v4); F1CS2000 17/17 - 28,144/0/35,372 (byte-identical copies, v4);
+  F1 2001 **18 packages regenerated 2026-12-16 (v6, 17 race + Pits) - 13,897
+  converted, 5,484 copied, 0 failed, 19,381 written**, 18/18 audit-clean/0 problems
+  (18 TRKs/10,245 mesh refs/17,822 AIW waypoints; 90 sampled GMTs/0 errors/0
+  material warnings; `f12001_track_packages_v6_20261216.json`; historical v5
+  13,894/3/19,378); F1 2002 18 packages - **16,283 converted, 0 failed, 23,478
+  written** (v5). Audit reports 0 missing refs; F1 2000/F1CS2000 AIW `wp_score`
+  checkpoint warnings are source-side old-format semantics (verified unchanged
+  source->converted; §12.7). Evidence: `f12000_tracks_v4/`, `f1cs2000_tracks_v4/`,
+  archive report `f12001_track_packages_v6_20261216.json`, `f12002_tracks_v5/`.
   Full MTS batch family (`batch_convert --family mts`): **90,419/90,419 converted,
   0 skipped** after the 2026-12-16 prefixed-header fix. Historical full runs:
   90,419 scanned -> 90,416 written with 3 `not_cube_mts` skips (`mts_full_v4/`;
@@ -1058,7 +1059,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,727 entries / 109,821,097 bytes, SHA-256 clean).
+the sync helper updated it to 1,765 entries / 109,880,863 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1263,14 +1264,16 @@ every verified change.
   fixed prefixed 4.01 header selection when an earlier unversioned marker precedes
   the real versioned header: F1 2001 full scan 11,365/11,365, 0 failed
   (`f12001_prefixed_mts_20261216.json`).
-- **F1 track packages** (2026-12-14 run; MTS parser updated 2026-12-16): F1 2000 17/17
-  (14,177 converted, 0 failed, 17,898 written); F1 2001 17/17 (13,803 converted,
-  3 failed `.mts` members now decoded by the 2026-12-16 parser fix; package
-  regeneration pending; 19,172 written); F1 2002 17/17 (16,180 converted, 0 failed,
-  23,325 written); F1CS2000 17/17 (14,177/0/17,898). GSC 13/13 layouts, TC 2000 24/24, Top Race 24/24, Superleague 6/6,
+- **F1 track packages**: F1 2000 17/17 (14,177 converted, 0 failed, 17,898 written);
+  F1 2001 **18/18 packages regenerated 2026-12-16 (17 race + Pits): 13,897 converted,
+  5,484 copied, 0 failed, 19,381 written, 18/18 audit-clean/0 problems (18 TRKs/
+  10,245 mesh refs/17,822 AIW waypoints/90 sampled GMTs; `f12001_track_packages_v6_20261216.json`)**;
+  F1 2002 17/17 (16,180 converted, 0 failed, 23,325 written); F1CS2000 17/17
+  (14,177/0/17,898). GSC 13/13 layouts, TC 2000 24/24, Top Race 24/24, Superleague 6/6,
   Copa 6/6, Lexus 3/3, AMS 122/122, SCE 70/70, NASCAR SimRacing 125/125, NT2003 60/60,
-  NT2004 26/26, GTR1 14/14 track packages exist. **All track packages were regenerated
-  2026-12-14** (§12.6): `.mts`/`.vrl` archive members and TRK `MeshFile` renamed `.gmt`,
+  NT2004 26/26, GTR1 14/14 track packages exist. All track packages were regenerated
+  2026-12-14, and F1 2001 was regenerated again 2026-12-16 with the fixed MTS parser
+  (§12.6): `.mts`/`.vrl` archive members and TRK `MeshFile` renamed `.gmt`,
   shared archives resolved (GSC `AdPackStockcar`, F1 `CDB`/`CMAPS`, GTR1 `IGA_TEXTURES`/
   shared names), embedded MTS materials emitted, and `track_package_report.py --audit`
   reports 0 missing refs (source-side AIW warnings classified).
@@ -1333,8 +1336,9 @@ every verified change.
 3. ~~**MTS prefixed payloads**~~ [DONE 2026-12-14, `7a5fdb0`] — detection uses
    `parse_cube_scene()` instead of `startswith(b"CUBE_MTS")`; corrects the 2026-12-12
    "nested MAS" misreading. Full family rerun: 79,054 scanned -> 79,054 written, EXIT=0
-   (`${TMPDIR:-/tmp}/opencode/mts_full_v3/`), 200/200 sampled re-parse with UVs. F1 2001 tracks
-   17/17 now 13,803 converted / 3 failed / 19,172 written; F1 2002 16,180 / 0 / 23,325.
+   (`${TMPDIR:-/tmp}/opencode/mts_full_v3/`), 200/200 sampled re-parse with UVs. F1 2001
+   tracks were regenerated 2026-12-16 (v6): 18 packages 13,897 converted / 0 failed /
+   19,381 written, 18/18 audit-clean; F1 2002 16,180 / 0 / 23,325.
 4. ~~**Track tooling robustness**~~ [DONE 2026-12-14] — `batch_convert` incremental writes
    (survives kills), collision-safe output names with `lost_to_collisions` invariant
    (historical 3-file discrepancy from the pre-fix run is closed; §6 #9), dashboard vehicle
@@ -1602,7 +1606,8 @@ archive discovery + full local archive union, (c) `.mts`/`.vrl` archive member a
 `08d64c9`). Regenerated final packages and audited:
 GTR1 v4 14/14 (33,127 converted, 3 failed `GMOTOR`, 40,002 written; 0 missing refs);
 GSC v2 13/13 (21,799/0/28,068; `AdPackStockcar` included; 0 missing);
-F1 2000/F1CS2000 v4 28,144/0/35,372 each; F1 2001 v5 18 packages 13,894/3/19,378;
+F1 2000/F1CS2000 v4 28,144/0/35,372 each; F1 2001 v5 18 packages 13,894/3/19,378
+(historical; v6 regenerated 2026-12-16 13,897/0/19,381 with 18/18 audit-clean);
 F1 2002 v5 18 packages 16,283/0/23,478; NSR v3 125/125 120,939/0/167,295;
 NT2003 v3 60/60 25,968/0/56,692; NT2004 v3 26 folders 14,095/0/18,542; SCGT v3 61/61
 archives 13,292/1/15,880 (includes `dat/` archives); TC2000 Potrero/PotreroWet v2
@@ -1829,7 +1834,7 @@ Do not rerun a rejected experiment without materially new evidence; add a row to
 | #22 vehicle coverage AMS/SCE/Copa + SCGT | PARTIAL/DONE (bounded sample; SCGT legacy VHS documented) |
 | #23 GTL residual parity | DONE (decisions documented) |
 | #24 physics/audio fidelity + manifest hygiene | PARTIAL/DONE (manifest cleaned; GSC `.ini` physics mapping now implemented in #26) |
-| #25 residual/optional cases | PARTIAL/DONE (F1 2001 3 `.mts` resolved 2026-12-16; optional survey/visual oracle remain optional/blocked) |
+| #25 residual/optional cases | PARTIAL/DONE (F1 2001 3 `.mts` resolved and v6 track packages regenerated 18/18 audit-clean 2026-12-16; optional survey/visual oracle remain optional/blocked) |
 | #26 `.veh` packaging + strict validator | DONE/PARTIAL 2026-12-15 (RF1 `rTrainer` + GSC `VectraGT_SC` clean; incomplete AMS/SCE sources rejected; full corpus/visual variants open) |
 
 ---
@@ -1947,7 +1952,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | **DONE/REOPENED-THEN-RESOLVED 2026-12-16**: fresh 9-family triage `track_reject_triage_20261216.json` sampled 746 members (AMS/Copa/GSC/Lexus/RF1/SCE/Superleague/TC2000/Top Race) -> **746 ok / 0 failed**; prior `encrypted_no_submeshes` rejects were the omitted `0x20004031` magic (now in `gmt_semantic.MAGIC_LO`), not a quality-gate/decoder dead end; **Baires `JET.GMT`** old-layout rf1 descriptor at unaligned 0x2EE resolved by scanning all byte offsets -> both Top Race 2009 and TC 2000 Baires rerun **2,142/2,142 converted, 0 failed** (`toprace_tc2000_baires_jet_20261216.json`) |
 | N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | **PROBED 2026-12-15/16**: `hat_safety.py` metrics/validator + tests; `media_tool.terrain_triangles_from_*`/`TerrainSampler`/`hat_mesh_samples`/`generate_hat_from_mesh_triangles` + tests; Donington probe 412 terrain GMTs/223,979 tris, median 1.27 m vs stock HAT but p90 21.29 m -> documented limit, AIW remains default; generated probe validates/clean safety |
 | N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | **DONE/CLASSIFIED 2026-12-15**: material-aware report 107 refs/150 instances -> 32 missing_source, 61 ambiguous exact payload, 14 ambiguous stem; 98 refs with GMT/material/shader contexts, 9 without historical hints; no unique source payload over whole GameData (resolver correct); converter records `unresolved_ref_contexts` + tests |
-| N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | **PROGRESSED 2026-12-16**: `track_package_report.audit_package` samples loose `.gmt` files and captures material warning samples/names; **5 Imola warnings triaged** (`material_warning_triage_rr2_imola_20261216.json`): all 5 sampled `Models/08_WEED00..04.gmt` carry source material `LIGHT_GRASS_WEED` (suggest `GRAS`), advisory source-side naming, no rename, audit problems 0; **14 fresh remaining-title harness cases** (12 clean, 2 classified old F1 AIW `wp_score` warnings; AMS/Copa/SCE synthesized TRK mesh-list note) + NT2004 classified source-gap (`track_audit_harness_remaining_20261216.json`); cumulative 24 cases (19 clean/5 classified residuals); **multi-title combined track install audit** (`install_tree_multititle_20261216.json`): RR2 Imola + BMW Nuerburgring + SCGT ATLN1 + shared metadata = 3 track packages/4 TRKs/2,643 mesh refs/0 missing/0 collisions audit ok; **full material scan** (`combined_material_fidelity_20261216.json`): 2,938 GMTs/0 parse errors/91 advisory warnings (Imola 90: `LIGHT_GRASS_WEED`85 + `BLINN_TEXTURE_GRASS_DIRT_021_BAKE`5; Nuerburgring 1: `ÌÌÌÌGRASS1B`; ATLN1 0), all classified source-side no-rename, tree audit now aggregates warnings/names/samples; **F1C/NT2004 RAR track warnings triaged** (`material_warning_triage_f1c_nt2004_20261216.json`): `BLUE GRAVEL` (Malaysia/2002_Sepang, ALPHDT06.gmt, suggest GRVL) + `GREENTARMAC` (Pocono Pennsylvania500/Pocono500, BLDG11.gmt, suggest ROAD), all source-side advisory/no-rename/audit problem_count 0; remaining material-fidelity diagnostics and runtime open |
+| N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | **PROGRESSED 2026-12-16**: F1 2001 v6 track packages regenerated and audited **18/18 audit-clean/0 problems**: 18 TRKs/10,245 mesh refs/17,822 AIW waypoints/90 sampled GMTs with 0 errors/0 material warnings (`f12001_track_packages_v6_20261216.json`; historical Austria `tyres09.gmt` residual superseded); `track_package_report.audit_package` samples loose `.gmt` files and captures material warning samples/names; **5 Imola warnings triaged** (`material_warning_triage_rr2_imola_20261216.json`): all 5 sampled `Models/08_WEED00..04.gmt` carry source material `LIGHT_GRASS_WEED` (suggest `GRAS`), advisory source-side naming, no rename, audit problems 0; **14 fresh remaining-title harness cases** (12 clean, 2 classified old F1 AIW `wp_score` warnings; AMS/Copa/SCE synthesized TRK mesh-list note) + NT2004 classified source-gap (`track_audit_harness_remaining_20261216.json`); cumulative 24 cases (19 clean/5 classified residuals); **multi-title combined track install audit** (`install_tree_multititle_20261216.json`): RR2 Imola + BMW Nuerburgring + SCGT ATLN1 + shared metadata = 3 track packages/4 TRKs/2,643 mesh refs/0 missing/0 collisions audit ok; **full material scan** (`combined_material_fidelity_20261216.json`): 2,938 GMTs/0 parse errors/91 advisory warnings (Imola 90: `LIGHT_GRASS_WEED`85 + `BLINN_TEXTURE_GRASS_DIRT_021_BAKE`5; Nuerburgring 1: `ÌÌÌÌGRASS1B`; ATLN1 0), all classified source-side no-rename, tree audit now aggregates warnings/names/samples; **F1C/NT2004 RAR track warnings triaged** (`material_warning_triage_f1c_nt2004_20261216.json`): `BLUE GRAVEL` (Malaysia/2002_Sepang, ALPHDT06.gmt, suggest GRVL) + `GREENTARMAC` (Pocono Pennsylvania500/Pocono500, BLDG11.gmt, suggest ROAD), all source-side advisory/no-rename/audit problem_count 0; remaining material-fidelity diagnostics and runtime open |
 | N16 | P2 | Track AIW/GDB/session/HAT-template gap closure | N8, N13 | 1 session | **DONE OFFLINE 2026-12-16**: `track_metadata_decision_report.py` + quick tests; scanned 25 source title track roots (147 source HATs all valid: 24 same-layout stock template-transfer layouts with 12 bounded height matches, 84 regeneration layouts, 593 source-side omission layouts; runtime `UserData/LOG/HAT` caches excluded); aggregated 23 archived delta/harness cases (23 clean/0 review, 112 explained AIW drops, source-side missing keys classified); RaceRoom converter now omits source `ver008` HAT cache for regeneration; report `hat_track_metadata_decisions_20261216.json`; SCGT archive-only old-schema AIW remains under N32/source-gap; F1C/NT2004 track configs now converted via RAR overlay (F1C 67/67, NT2004 37/37 audit-clean), runtime HAT load under N17/N18 |
 | N17 | P0 | External runtime harness + stock-control acceptance matrix (blocked) | Capable host | ≤4 attempts/when unblocked | Ready-to-run handoff; stock→converted matrix evidence; runtime logs archived |
 | N18 | P0 | Runtime follow-ups: FootController/telemetry, inertia, pit-spot, global-material, Brno/HAT (blocked) | N17 | bounded attempts when unblocked | Each item root-caused/fixed or exact blocker documented in current-mission/negative index |
@@ -2872,7 +2877,11 @@ and archived summary
 `../gtr2-project-archive/conversion-reports/coverage/track_coverage_archived_20261215.json`
 over 19 archived suite directories (612 layout reports; 594,361 converted /
 3,967 failed / 172,754 copied / 889,678 written aggregate, 3 unresolved MAS refs
-on AMS). Explicit limitation: archived reports include historical v4/v5 counts
+on AMS). **Refreshed 2026-12-16** with F1 2001 v6 suite:
+`track_coverage_archived_20261216.json` (612 layout reports; **594,364 converted /
+3,964 failed / 172,754 copied / 889,681 written**, 3 unresolved MAS refs on AMS;
+F1 2001 suite f12001_tracks_v6 = 18 layouts/13,897 converted/0 failed/19,381
+written). Explicit limitation: archived reports include historical v4/v5 counts
 superseded by later matrix reruns and do not re-audit package trees (many
 scratch trees cleaned); they are an evidence inventory, not a fresh semantic
 audit. **Extended audit 2026-12-15**: `track_package_report.audit_package` now also:
@@ -2955,7 +2964,7 @@ sample across GSC/GTR/GTL/RF1 found 0 missing refs/0 AIW/GDB/GMT/material
 problems with HAT absent in all 4 samples (`converted_package_audit_sample_20261215.json`).
 **Track metadata delta report 2026-12-15**: added `track_metadata_delta_report.py` + tests; bounded converted-source comparison over GSC Velopark, GTR Anderstorp, GTL Anderstorp, RF1 Joesville (`converted_track_metadata_delta_20261215.json`) is clean on all 4 (`unexplained_drops` empty). AIW drops are exactly known rFactor-only tags (9 GSC / 12 RF1) with `wp_event` added; GTL/GTR AIW key sets unchanged. GDB/TRK have no drops; GTL/RF1 add GTR2 template session keys; same-layout stock GTR2 comparisons show source-side optional weather/lighting/pit differences (GTR AIW missing `scrori/scrpos`; GTR GDB missing 10 lighting/weather keys; GTL GDB missing 16 optional keys) with no converter loss. TRK SCN->TRK schema drops are empty (GSC/RF1). All converted `.hat` absent; Anderstorp stock HAT candidates `3ANDERSTORP.hat`/`SANDERSTORP.hat` recorded for template follow-up.
 
-**Extended 15-family track audit/delta sample 2026-12-15**: generated/audited 5 additional converted packages — F1 2000 `MONTREAL`, F1 2001 `Austria`, F1 2002 `Hungary`, Superleague 2009 `Jarama`, Lexus `OrchardLake`; then 4 more — Copa `Velopark2`, TC2000 `Chaco`, Top Race 2009 `Interlagos`, AMS `Velopark`; then 2 NASCAR-layout packages — NASCAR SimRacing `Nazareth` (GouldsPumpsITT200) and NT2003 `Homestead_Miami` (Homestead400). Added `track_to_gtr2.py` shared parent-location AIW/CAM fallback for layouts that carry only SCN/GDB/CIN (NASCAR/NT2003 layout pattern; unique parent config only; tests added). Both NASCAR packages audit+delta clean: `converted_package_audit_extended3_20261215.json` / `converted_track_metadata_delta_extended3_20261215.json`. Combined 15-package sample: 17 TRKs/87 MAS refs/34 SearchPaths/8,930 TRK mesh refs/18 AIWs (14,500 waypoints)/14 GDBs/75 sampled GMTs → 0 missing MAS, 1 missing TRK mesh, 1,008 AIW warnings, 0 GDB/GMT/HAT/material problems; 13/15 packages clean. Residuals remain source-side F1 2000 `MONTREAL` 1,008 AIW `wp_score` warnings and F1 2001 `Austria` `tyres09.gmt` source asset absent; AMS Velopark generation reported 34 known GSC-geometry-gate failures (synthesized TRK has no MeshFile list); all 15 converted packages omit `.hat` (normal) and only Anderstorp has stock HAT candidates. Metadata delta 15/15 clean: AIW drops only `RFACTOR_ONLY_AIW_TAGS` (NASCAR/NT2003 mode: 10/5 tags + `wp_event`), GDB/TRK no drops, SCN schema drops empty; all 5 latest families (`copa`/`tc2000`/`toprace`/`ams`/`nsr`/`nt2003`) clean. **Track source-gap preflight 2026-12-15**: added `track_source_gap_report.py` + quick test and archived `conversion-reports/tracks/track_source_gap_20261215.json` across 21 title track roots (662 layout dirs: 495 direct + 137 parent-AIW/CAM-fallback convertible, 30 without loose AIW; 52 first-level locations without loose configs; 1,514 source archives indexed). This classifies remaining-title feasibility: NT2004 (26 locations, 119 archives) and Sports Car GT (12 dirs, 61 archives) have no loose layout configs and need archive-only/custom handling; Race07 71/72 direct (1 no-AIW), Race07Vanilla 23/24; NASCAR SimRacing 98/98 via parent fallback; NT2003 39 fallback + 1 direct (3 optional scn/trk missing); F1/F1CS2000 17/17 direct (optional GDB/CAM counts recorded); AMS 122/150 direct + 28 no-AIW. **Archive-only config probe 2026-12-16**: extended `track_source_gap_report.py` to inspect MAS member names only when a title has no loose layout configs. Findings: NT2004 (119 archives, 26 locations) contains **0** `.scn/.aiw/.gdb/.cam/.trk/.prt/.veh` members → no source layout metadata exists in loose files or archives (`no-configs-in-loose-or-archives`; earlier NT2004 packages were synthesized TRK only and need external/template metadata if pursued). SCGT `dat/Scene.mas` carries 160 `.scn` + 29 `.aiw` (27 track AIWs with 13,809 waypoints, 2 terrain tables) + 5 `.prt`, and `dat/VEHICLE.MAS` 56 `.veh` + 1 `.vhs` → `archive-only-layout-configs`; **2026-12-16:** `scgt_scene.py` parses these (report `scgt_scene_mas_probe_20261216.json`), synthesizes GDB metadata from explicit SCN comments, and classifies remaining TRK/AIW synthesis blockers (missing GTR2 waypoint fields/sections and unverified VRL transform semantics). Remaining: implement custom SCGT TRK/AIW mapping once those format semantics are evidenced, optional stock-key/HAT template transfer decisions, and converter bug fixes where source-side classification does not apply.
+**Extended 15-family track audit/delta sample 2026-12-15**: generated/audited 5 additional converted packages — F1 2000 `MONTREAL`, F1 2001 `Austria`, F1 2002 `Hungary`, Superleague 2009 `Jarama`, Lexus `OrchardLake`; then 4 more — Copa `Velopark2`, TC2000 `Chaco`, Top Race 2009 `Interlagos`, AMS `Velopark`; then 2 NASCAR-layout packages — NASCAR SimRacing `Nazareth` (GouldsPumpsITT200) and NT2003 `Homestead_Miami` (Homestead400). Added `track_to_gtr2.py` shared parent-location AIW/CAM fallback for layouts that carry only SCN/GDB/CIN (NASCAR/NT2003 layout pattern; unique parent config only; tests added). Both NASCAR packages audit+delta clean: `converted_package_audit_extended3_20261215.json` / `converted_track_metadata_delta_extended3_20261215.json`. Combined 15-package sample: 17 TRKs/87 MAS refs/34 SearchPaths/8,930 TRK mesh refs/18 AIWs (14,500 waypoints)/14 GDBs/75 sampled GMTs → 0 missing MAS, 1 missing TRK mesh, 1,008 AIW warnings, 0 GDB/GMT/HAT/material problems; 13/15 packages clean. Residuals remain source-side F1 2000 `MONTREAL` 1,008 AIW `wp_score` warnings and F1 2001 `Austria` `tyres09.gmt` source asset absent (superseded 2026-12-16: TYRES09.MTS now decodes with the fixed prefix/versioned-header parser; Austria v6 package audit-clean 0 problems); AMS Velopark generation reported 34 known GSC-geometry-gate failures (synthesized TRK has no MeshFile list); all 15 converted packages omit `.hat` (normal) and only Anderstorp has stock HAT candidates. Metadata delta 15/15 clean: AIW drops only `RFACTOR_ONLY_AIW_TAGS` (NASCAR/NT2003 mode: 10/5 tags + `wp_event`), GDB/TRK no drops, SCN schema drops empty; all 5 latest families (`copa`/`tc2000`/`toprace`/`ams`/`nsr`/`nt2003`) clean. **Track source-gap preflight 2026-12-15**: added `track_source_gap_report.py` + quick test and archived `conversion-reports/tracks/track_source_gap_20261215.json` across 21 title track roots (662 layout dirs: 495 direct + 137 parent-AIW/CAM-fallback convertible, 30 without loose AIW; 52 first-level locations without loose configs; 1,514 source archives indexed). This classifies remaining-title feasibility: NT2004 (26 locations, 119 archives) and Sports Car GT (12 dirs, 61 archives) have no loose layout configs and need archive-only/custom handling; Race07 71/72 direct (1 no-AIW), Race07Vanilla 23/24; NASCAR SimRacing 98/98 via parent fallback; NT2003 39 fallback + 1 direct (3 optional scn/trk missing); F1/F1CS2000 17/17 direct (optional GDB/CAM counts recorded); AMS 122/150 direct + 28 no-AIW. **Archive-only config probe 2026-12-16**: extended `track_source_gap_report.py` to inspect MAS member names only when a title has no loose layout configs. Findings: NT2004 (119 archives, 26 locations) contains **0** `.scn/.aiw/.gdb/.cam/.trk/.prt/.veh` members → no source layout metadata exists in loose files or archives (`no-configs-in-loose-or-archives`; earlier NT2004 packages were synthesized TRK only and need external/template metadata if pursued). SCGT `dat/Scene.mas` carries 160 `.scn` + 29 `.aiw` (27 track AIWs with 13,809 waypoints, 2 terrain tables) + 5 `.prt`, and `dat/VEHICLE.MAS` 56 `.veh` + 1 `.vhs` → `archive-only-layout-configs`; **2026-12-16:** `scgt_scene.py` parses these (report `scgt_scene_mas_probe_20261216.json`), synthesizes GDB metadata from explicit SCN comments, and classifies remaining TRK/AIW synthesis blockers (missing GTR2 waypoint fields/sections and unverified VRL transform semantics). Remaining: implement custom SCGT TRK/AIW mapping once those format semantics are evidenced, optional stock-key/HAT template transfer decisions, and converter bug fixes where source-side classification does not apply.
 
 **HAT/track metadata decision report 2026-12-16 (N16 closure offline)**: added
 `track_metadata_decision_report.py` + quick `tests/test_track_metadata_decision_report.py`.
@@ -3673,7 +3682,8 @@ below is an executable next step; update the matching card/queue when it lands.
   406 meshes/891 archive members/485 textures; NT2003 Homestead400 498
   meshes/960 members/497 mesh refs) and **3 classified
   residuals**: F1 Austria `tyres09.gmt` source-side failed/missing member
-  (530 converted/1 failed), Race07 Monza 5 stock-GTR2 location archives absent
+  (530 converted/1 failed; superseded 2026-12-16 by fixed MTS header parser —
+  Austria v6 package 531 converted/0 failed/797 written, audit-clean), Race07 Monza 5 stock-GTR2 location archives absent
   from Race07 source (`3monza_lowtex.gtr`, `4monza_lowtex.gtr`,
   `jnmonza_lowtex.gtr`, `jnmonza.gtr`, `monzamap.gtr`), and RaceRoom HockenheimGP
   4,009 GMTs/0 failed/546 copied/542 media decrypted with 1 source-missing
