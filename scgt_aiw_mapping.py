@@ -32,6 +32,7 @@ import math
 import re
 import statistics
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -812,6 +813,349 @@ def stock_gtr2_target_evidence(
     return report
 
 
+def analyze_target_aiw_files(paths: list[str | Path]) -> dict:
+    """Collect waypoint/section invariants from a set of target-schema AIWs."""
+    import simbin_text_tool as stt
+
+    required = list(GTR2_WAYPOINT_FIELDS)
+    sections = ["Features", "GRID", "PITS", "TELEPORT", "Waypoint"]
+    field_present_files: collections.Counter = collections.Counter()
+    field_occurrences: collections.Counter = collections.Counter()
+    section_files: collections.Counter = collections.Counter()
+    files = slot_only = full = waypoints = 0
+    width = {"total": 0, "nonnegative": 0,
+             "far_left_ge_road_left": 0,
+             "far_right_ge_road_right": 0}
+    dwidth = {"total": 0, "left_ge_far_left": 0,
+              "right_ge_far_right": 0,
+              "d0_eq_w2": 0, "d1_eq_w3": 0,
+              "d2_eq_w1": 0, "d3_eq_w1": 0}
+    score_arity: collections.Counter = collections.Counter()
+    score_sector: collections.Counter = collections.Counter()
+    score_match = score_total = 0
+    score_mismatch_samples: list[dict] = []
+    perp_errors: list[float] = []
+    zero_tangents = nonzero_perp_y = 0
+    for raw_path in paths:
+        path = Path(raw_path)
+        try:
+            text = path.read_text(encoding="latin-1", errors="replace")
+        except OSError:
+            continue
+        files += 1
+        present_sections = {
+            sec for sec in sections
+            if re.search(r"(?mi)^\s*\[" + re.escape(sec) + r"\]\s*$", text)}
+        for sec in present_sections:
+            section_files[sec] += 1
+        if not re.search(r"(?mi)^\s*\[Waypoint\]", text) or \
+                not re.search(r"(?mi)^\s*wp_pos\s*=", text):
+            slot_only += 1
+            continue
+        full += 1
+        keys = {m.group(1).lower() for m in re.finditer(
+            r"(?mi)^\s*(wp_[A-Za-z0-9_]+)\s*=", text)}
+        counts = collections.Counter(
+            m.group(1).lower() for m in re.finditer(
+                r"(?mi)^\s*(wp_[A-Za-z0-9_]+)\s*=", text))
+        for key in required:
+            if key in keys:
+                field_present_files[key] += 1
+            field_occurrences[key] += counts.get(key, 0)
+        for m in re.finditer(
+                r"(?mi)^\s*wp_score\s*=\s*\(([^)]*)\)", text):
+            nums = re.findall(r"-?\d*\.?\d+(?:[eE][-+]?\d+)?",
+                              m.group(1))
+            score_arity[len(nums)] += 1
+        def _top_float(key: str) -> float | None:
+            m = re.search(r"(?mi)^\s*" + re.escape(key)
+                          + r"\s*=\s*\(?([-0-9.eE]+)", text)
+            if not m:
+                return None
+            try:
+                return float(m.group(1))
+            except ValueError:
+                return None
+        sec1 = _top_float("sector_1_length")
+        sec2 = _top_float("sector_2_length")
+        aiw = stt.parse_aiw(text)
+        for wp in aiw.waypoints:
+            waypoints += 1
+            if wp.width and len(wp.width) == 4:
+                a, b, c, d = wp.width
+                width["total"] += 1
+                width["nonnegative"] += int(min(wp.width) >= 0)
+                width["far_left_ge_road_left"] += int(c >= a)
+                width["far_right_ge_road_right"] += int(d >= b)
+            if wp.dwidth and len(wp.dwidth) == 4 and \
+                    wp.width and len(wp.width) == 4:
+                w = wp.width
+                dw = wp.dwidth
+                dwidth["total"] += 1
+                dwidth["left_ge_far_left"] += int(dw[0] >= w[2])
+                dwidth["right_ge_far_right"] += int(dw[1] >= w[3])
+                dwidth["d0_eq_w2"] += int(abs(dw[0] - w[2]) < 1e-4)
+                dwidth["d1_eq_w3"] += int(abs(dw[1] - w[3]) < 1e-4)
+                dwidth["d2_eq_w1"] += int(abs(dw[2] - w[1]) < 1e-4)
+                dwidth["d3_eq_w1"] += int(abs(dw[3] - w[1]) < 1e-4)
+            if (wp.score_checkpoint is not None
+                    and wp.score_distance is not None):
+                actual = int(wp.score_checkpoint)
+                score_sector[actual] += 1
+                if sec1 is not None and sec2 is not None:
+                    dist = wp.score_distance
+                    predicted = 0 if dist <= sec1 else (
+                        1 if dist <= sec2 else 2)
+                    score_total += 1
+                    if predicted == actual:
+                        score_match += 1
+                    elif len(score_mismatch_samples) < 5:
+                        score_mismatch_samples.append({
+                            "file": str(path.name),
+                            "distance": dist,
+                            "sector": actual,
+                            "predicted": predicted,
+                            "sector_1_length": sec1,
+                            "sector_2_length": sec2,
+                        })
+            if (wp.wp_class() == 0 and wp.pos and wp.perp
+                    and wp.ptrs is not None):
+                if abs(wp.perp[1]) > 1e-3:
+                    nonzero_perp_y += 1
+                i, j = wp.ptrs[0], wp.ptrs[1]
+                if 0 <= i < len(aiw.waypoints) and \
+                        0 <= j < len(aiw.waypoints):
+                    prev = aiw.waypoints[i].pos
+                    nxt = aiw.waypoints[j].pos
+                    if prev and nxt:
+                        dx = nxt[0] - prev[0]
+                        dz = nxt[2] - prev[2]
+                        norm = math.hypot(dx, dz)
+                        if norm > 1e-9:
+                            pred = (dz / norm, -dx / norm)
+                            perp_errors.append(math.hypot(
+                                wp.perp[0] - pred[0],
+                                wp.perp[2] - pred[1]))
+                        else:
+                            zero_tangents += 1
+    perp_stats: dict = {
+        "waypoints_checked": len(perp_errors),
+        "zero_horizontal_tangents": zero_tangents,
+        "nonzero_y_component_waypoints": nonzero_perp_y,
+    }
+    if perp_errors:
+        ordered = sorted(perp_errors)
+        perp_stats.update({
+            "median_abs_component_error": statistics.median(perp_errors),
+            "p99_abs_component_error": ordered[int(0.99 * len(ordered))],
+            "max_abs_component_error": max(perp_errors),
+        })
+    return {
+        "files": files, "full_track_aiws": full,
+        "slot_only_aiws": slot_only, "waypoints": waypoints,
+        "sections_file_counts": {
+            sec: section_files.get(sec, 0) for sec in sections},
+        "required_fields_file_counts": {
+            key: field_present_files.get(key, 0) for key in required},
+        "required_fields_waypoint_counts": {
+            key: field_occurrences.get(key, 0) for key in required},
+        "wp_width": width,
+        "wp_dwidth": dwidth,
+        "wp_score": {
+            "arity_distribution": {
+                str(k): v for k, v in sorted(score_arity.items())},
+            "sector_distribution": {
+                str(k): v for k, v in sorted(score_sector.items())},
+            "sector_length_formula": "0 if d<=sector_1_length; "
+                                    "1 if d<=sector_2_length; else 2",
+            "sector_formula_matches": score_match,
+            "sector_formula_total": score_total,
+            "sector_formula_rate": (
+                score_match / score_total if score_total else None),
+            "mismatch_samples": score_mismatch_samples,
+        },
+        "wp_perp_formula_check": perp_stats,
+    }
+
+
+def analyze_old_scgt_width_score(scene_mas: str | Path | None = None) -> dict:
+    """Summarize old SCGT width/score evidence against target invariants."""
+    from corpus_paths import CORPUS_ROOT
+    path = Path(scene_mas) if scene_mas is not None else (
+        CORPUS_ROOT / "SportsCarGtUsa/dat/Scene.mas")
+    if not path.is_file():
+        return {"error": "Scene.mas not found", "path": str(path)}
+    _mt, entries = mas_tool.read_archive(path)
+    files = waypoints = 0
+    width = {"total": 0, "nonnegative": 0,
+             "far_left_ge_road_left": 0,
+             "far_right_ge_road_right": 0}
+    score_arity: collections.Counter = collections.Counter()
+    field0: collections.Counter = collections.Counter()
+    field2_nonzero = field3_outside_0_2 = 0
+    field1_min = field1_max = None
+    max_distance_ratio = None
+    files_with_dwidth = 0
+    for entry in entries:
+        if entry.data is None or not entry.name.lower().endswith(".aiw"):
+            continue
+        text = entry.data.decode("latin-1", errors="replace")
+        if not re.search(r"(?mi)^\s*\[Waypoint\]", text):
+            continue
+        files += 1
+        if re.search(r"(?mi)^\s*wp_dwidth\s*=", text):
+            files_with_dwidth += 1
+        parsed = parse_old_scgt_aiw(entry.data, entry.name)
+        lap = parsed.get("lap_length")
+        file_waypoints = parsed.get("waypoints", [])
+        waypoints += len(file_waypoints)
+        for wp in file_waypoints:
+            vals = wp.get("width") or ()
+            if len(vals) == 4:
+                a, b, c, d = vals
+                width["total"] += 1
+                width["nonnegative"] += int(min(vals) >= 0)
+                width["far_left_ge_road_left"] += int(c >= a)
+                width["far_right_ge_road_right"] += int(d >= b)
+            score = wp.get("score") or ()
+            if len(score) == 4:
+                score_arity[4] += 1
+                field0[score[0]] += 1
+                field2_nonzero += int(abs(score[2]) > 1e-9)
+                field3_outside_0_2 += int(not (0 <= score[3] <= 2))
+                d = score[1]
+                field1_min = d if field1_min is None else min(field1_min, d)
+                field1_max = d if field1_max is None else max(field1_max, d)
+                if lap and lap > 0:
+                    ratio = d / lap
+                    max_distance_ratio = (
+                        ratio if max_distance_ratio is None
+                        else max(max_distance_ratio, ratio))
+    return {
+        "scene_mas": str(path), "files": files, "waypoints": waypoints,
+        "files_with_dwidth": files_with_dwidth,
+        "wp_width": width,
+        "wp_score": {
+            "arity_distribution": {
+                str(k): v for k, v in sorted(score_arity.items())},
+            "field0_values": {
+                str(k): v for k, v in sorted(field0.items())},
+            "field1_min": field1_min,
+            "field1_max": field1_max,
+            "field1_max_over_lap_length": max_distance_ratio,
+            "field2_nonzero": field2_nonzero,
+            "field3_outside_0_2": field3_outside_0_2,
+        },
+    }
+
+
+def expanded_aiw_target_evidence(corpus_root: str | Path | None = None,
+                                 max_files_per_family: int | None = None) -> dict:
+    """Build expanded target evidence from F1C/NT2004 RAR AIWs + old SCGT."""
+    import config_archive
+    from corpus_paths import CORPUS_ROOT
+    root = Path(corpus_root) if corpus_root is not None else CORPUS_ROOT
+    report: dict = {
+        "scope": "Expanded target AIW schema evidence from F1C/NT2004 RAR "
+                 "configs plus old SCGT width/score comparison",
+        "target_reference_corpora": {},
+        "old_scgt_evidence": analyze_old_scgt_width_score(
+            root / "SportsCarGtUsa/dat/Scene.mas"),
+        "conclusions": [],
+    }
+    families = (
+        ("F1C", "F1C", "SeasonData/Circuits"),
+        ("NT2004", "NT2004", "Season04/Tracks"),
+    )
+    with tempfile.TemporaryDirectory(prefix="gtr2_aiw_target_") as td:
+        for label, title, prefix in families:
+            track_root = root / title / prefix
+            archive = config_archive.find_config_archive(track_root)
+            if archive is None:
+                report["target_reference_corpora"][label] = {
+                    "error": f"no RAR config archive near {track_root}"}
+                continue
+            try:
+                info = config_archive.extract_subtree(
+                    archive, prefix, Path(td) / label)
+            except Exception as exc:
+                report["target_reference_corpora"][label] = {
+                    "error": f"{type(exc).__name__}: {exc}"}
+                continue
+            cfg_root = Path(info["extracted_family_root"])
+            files = sorted(
+                p for p in cfg_root.rglob("*")
+                if p.is_file() and p.suffix.lower() == ".aiw")
+            if max_files_per_family:
+                files = files[:max_files_per_family]
+            stats = analyze_target_aiw_files(files)
+            stats["archive"] = {
+                k: info.get(k) for k in (
+                    "archive_sha256", "rel_prefix", "files", "bytes")}
+            report["target_reference_corpora"][label] = stats
+    f1c = report["target_reference_corpora"].get("F1C", {})
+    nt = report["target_reference_corpora"].get("NT2004", {})
+    old = report["old_scgt_evidence"]
+    conclusions = []
+    if f1c.get("full_track_aiws") or nt.get("full_track_aiws"):
+        def _missing(stats: dict) -> list[str]:
+            return [k for k, v in stats.get(
+                "required_fields_waypoint_counts", {}).items()
+                if v < stats.get("waypoints", 0)]
+        f1c_missing = _missing(f1c)
+        nt_missing = _missing(nt)
+        conclusions.append(
+            f"F1C/NT2004 RAR AIWs confirm target waypoint schema coverage: F1C "
+            f"{f1c.get('full_track_aiws')} track AIWs/{f1c.get('waypoints')} "
+            f"waypoints (missing required fields: {f1c_missing or 'none'}); "
+            f"NT2004 {nt.get('full_track_aiws')} track AIWs/"
+            f"{nt.get('waypoints')} waypoints (missing required fields: "
+            f"{nt_missing or 'none'}; NT2004 adds wp_marks/wp_wpse/"
+            "wp_lockedlats/wp_pitlane extra fields); slot-only Blank.AIW in each.")
+        conclusions.append(
+            f"Target wp_score=(sector, lap_distance) sector-from-lengths formula "
+            f"matches F1C {f1c.get('wp_score', {}).get('sector_formula_matches')}"
+            f"/{f1c.get('wp_score', {}).get('sector_formula_total')} and NT2004 "
+            f"{nt.get('wp_score', {}).get('sector_formula_matches')}"
+            f"/{nt.get('wp_score', {}).get('sector_formula_total')}; old SCGT "
+            "4-field wp_score has field0 -1..13 and field3 mostly outside 0..2, "
+            "with field2 always 0 and field1 distance-like, so checkpoint/sector "
+            "mapping remains unproven.")
+        conclusions.append(
+            f"Old SCGT wp_width ordering matches target schema invariants at "
+            f"{old.get('wp_width', {}).get('far_left_ge_road_left')} and "
+            f"{old.get('wp_width', {}).get('far_right_ge_road_right')} of "
+            f"{old.get('wp_width', {}).get('total')} waypoints "
+            "(far-left>=road-left, far-right>=road-right), consistent with "
+            "direct wp_width mapping; old AIWs still contain no wp_dwidth field.")
+        f_dw = f1c.get("wp_dwidth", {})
+        nt_dw = nt.get("wp_dwidth", {})
+        conclusions.append(
+            "Expanded target wp_dwidth cannot be derived from wp_width by any "
+            f"single equality: F1C d0==w2 {f_dw.get('d0_eq_w2')}/"
+            f"{f_dw.get('total')} and NT2004 {nt_dw.get('d0_eq_w2')}/"
+            f"{nt_dw.get('total')}, with d0>=w2 and d1>=w3 nearly universal "
+            f"({f_dw.get('left_ge_far_left')}/{f_dw.get('total')} and "
+            f"{f_dw.get('right_ge_far_right')}/{f_dw.get('total')} F1C); old "
+            "SCGT lacks wp_dwidth, wp_path/wp_galpha/wp_groove_lat/wp_event/"
+            "wp_branchID/wp_bitfields, GRID/PITS/TELEPORT and Features "
+            "semantics, so full old-schema synthesis remains blocked.")
+        f_perp = f1c.get("wp_perp_formula_check", {})
+        nt_perp = nt.get("wp_perp_formula_check", {})
+        conclusions.append(
+            "wp_perp horizontal tangent formula confirms F1C target behavior "
+            f"(median error {f_perp.get('median_abs_component_error')}, "
+            f"p99 {f_perp.get('p99_abs_component_error')}); NT2004 includes "
+            "wp_normal/wp_vect slope fields and a nonzero Y component on many "
+            f"waypoints ({nt_perp.get('nonzero_y_component_waypoints')}/"
+            f"{nt_perp.get('waypoints_checked')}), with larger XZ-only error "
+            f"(median {nt_perp.get('median_abs_component_error')}, p99 "
+            f"{nt_perp.get('p99_abs_component_error')}), so horizontal-only "
+            "calibration is not universal across target variants.")
+    report["conclusions"] = conclusions
+    return report
+
+
 def calibrate_wp_perp(corpus_root: str | Path | None = None,
                       max_files_per_corpus: int = 3) -> dict:
     """Recompute wp_perp derivation agreement on stock SimBin AIWs."""
@@ -888,6 +1232,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--stock-evidence-report", default=None,
                     help="write stock GTR2 AIW target evidence JSON here "
                          "(scene-mas optional when only this report is needed)")
+    ap.add_argument("--expanded-evidence-report", default=None,
+                    help="write expanded F1C/NT2004 AIW target evidence JSON "
+                         "here (scene-mas optional when only this report is "
+                         "needed)")
     ap.add_argument("--draft-member", default=None,
                     help="emit a partial AIW draft for this Scene.mas member")
     ap.add_argument("--draft-out", default=None,
@@ -901,6 +1249,15 @@ def main(argv: list[str] | None = None) -> int:
         evidence = stock_gtr2_target_evidence()
         evidence["generated_at"] = datetime.now(timezone.utc).isoformat()
         out = Path(args.stock_evidence_report)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
+        if args.json:
+            print(json.dumps(evidence, indent=2, sort_keys=True))
+        return 0
+    if args.expanded_evidence_report and not args.scene_mas:
+        evidence = expanded_aiw_target_evidence()
+        evidence["generated_at"] = datetime.now(timezone.utc).isoformat()
+        out = Path(args.expanded_evidence_report)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
         if args.json:

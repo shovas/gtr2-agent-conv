@@ -119,7 +119,7 @@ FAMILIES = (
     {"family": "Sports Car GT", "source": "SportsCarGtUsa", "format": "VRL meshes + .VEH/CDB car package + Scene.mas layout configs",
      "status": "partial", "coverage": "13,292/13,293 batch members; `scgt_car_to_gtr2.py` representative G01BMWA package strict-valid/audit-clean (6 VRLs/0 problems); `scgt_scene.py` parses 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT; GDB synthesis from SCN metadata",
      "validation": "parse + material tail + validate_output/vehicle_package_report + scene parser tests", "tool": "vrl_to_gmt / batch_convert.py / scgt_car_to_gtr2.py / scgt_scene.py",
-     "gap": "single invalid member classified (VEGA.MAS/FNCE02.VRL internally inconsistent); SCGT GTR2 TRK/AIW synthesis blocked on missing GTR2 waypoint fields + unverified old VRL transforms; GDB metadata synthesis implemented; in-game acceptance"},
+     "gap": "single invalid member classified (VEGA.MAS/FNCE02.VRL internally inconsistent); SCGT GTR2 TRK/AIW synthesis blocked on missing GTR2 waypoint fields + unverified old VRL transforms; expanded target evidence (F1C/NT2004 RAR AIWs: wp_score sector formula, wp_perp F1C match, wp_width ordering 13,809/13,809, wp_dwidth non-derivable; scgt_aiw_expanded_target_evidence_20261216.json) does not resolve old 4-field wp_score/GRID/PITS/TELEPORT; GDB metadata synthesis implemented; in-game acceptance"},
     {"family": "F1 2000 / 2001", "source": "F12000,F12001", "format": "textures",
      "status": "validated", "coverage": "315 + 5,243 sampled textures",
      "validation": "valid BMP headers", "tool": "mas_tool.py extract --as-bmp",

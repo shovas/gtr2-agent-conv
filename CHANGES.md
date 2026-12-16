@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 17:00:00 -0500 - Add expanded F1C/NT2004 AIW target-schema evidence for SCGT mapping (N32)
+
+- Added `analyze_target_aiw_files()`, `analyze_old_scgt_width_score()`, `expanded_aiw_target_evidence()` and CLI `--expanded-evidence-report` to `scgt_aiw_mapping.py`; added a quick synthetic/real helper test.
+- Archived `scgt_aiw_expanded_target_evidence_20261216.json` over RAR-extracted F1C/NT2004 AIWs plus old SCGT Scene.mas:
+  - F1C 67 track AIWs / 72,723 waypoints (all 12 required fields); NT2004 25 track AIWs / 23,548 waypoints (11/12; `wp_event` absent, extra NT2004 fields).
+  - Target `wp_score=(sector,lap_distance)` sector-from-lengths formula matches 72,605/72,656 (F1C) and 23,440/23,548 (NT2004).
+  - `wp_perp` horizontal tangent formula confirms F1C (median 4.54e-5, p99 0.00632); NT2004 has `wp_normal`/`wp_vect` and nonzero-Y `wp_perp` on 11,222/12,635 checked (larger XZ-only error).
+  - Old SCGT `wp_width` ordering matches target invariants 13,809/13,809 (far-left>=road-left, far-right>=road-right; 13,800 nonnegative), supporting direct `wp_width` mapping.
+  - Target `wp_dwidth` has no single equality to `wp_width` (F1C d0==w2 28,818/72,723; NT2004 13,458/23,548; d0>=w2/d1>=w3 nearly universal).
+  - Old SCGT 4-field `wp_score` field0 -1..13, field2 always 0, field3 outside 0..2 in 10,743/13,809, field1 max/lap_length 1.124 -> checkpoint/sector mapping remains unproven; full old-schema synthesis remains blocked.
+
 ## 2026-12-16 16:30:00 -0500 - Extend track audit harness to F1C/NT2004 RAR-overlay tracks (N28/N16)
 
 - Added `f1c` and `nt2004` converters to `track_audit_harness.py`, including archive config extraction and a scoped metadata-delta source view (layout configs plus unique parent AIW/CAM for NT2004 events). Added focused quick tests for conversion summaries, overlay build, and delta-source scoping.

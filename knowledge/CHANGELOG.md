@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-16 17:00:00 -0500
+- N32: expanded target AIW evidence (`scgt_aiw_expanded_target_evidence_20261216.json`):
+  F1C 67 track AIWs/72,723 wps (all 12 fields), NT2004 25 track AIWs/23,548
+  wps (11/12; wp_event absent); target wp_score sector formula 72,605/72,656 &
+  23,440/23,548; wp_perp F1C median 4.54e-5, NT2004 normal-aware larger error;
+  old SCGT wp_width ordering 13,809/13,809 matches target invariants; target
+  wp_dwidth not reducible to single width equality; old 4-field wp_score
+  checkpoint/sector remains unproven (field0 -1..13, field2 always 0, field3
+  outside 0..2 10,743/13,809); full old-schema synthesis still blocked.
 ## 2026-12-16 16:30:00 -0500
 - N28/N16: extended `track_audit_harness.py` with `f1c`/`nt2004` RAR-overlay
   converters and scoped metadata-delta source view (layout configs + unique

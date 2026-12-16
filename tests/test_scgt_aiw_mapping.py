@@ -175,6 +175,47 @@ class ScgtAiwMappingTest(unittest.TestCase):
                          ["pit_slot_records"], 599)
         self.assertEqual(plan["sections"]["TELEPORT"]["status"], "blocked")
 
+    def test_expanded_target_aiw_helper_synthetic(self):
+        from corpus_paths import CORPUS_ROOT
+        aiw = (
+            "[Features]\r\nstartinggrid=2\r\n"
+            "[GRID]\r\nGridIndex=0\r\nPos=(0,0,0)\r\nOri=(0,0,0)\r\n"
+            "[PITS]\r\nTeamIndex=0\r\nPitPos=(0,0,0)\r\nPitOri=(0,0,0)\r\n"
+            "[Waypoint]\r\nnumber_waypoints=2\r\n"
+            "sector_1_length=10.0\r\nsector_2_length=20.0\r\n"
+            "wp_pos=(0,0,0)\r\nwp_perp=(0,0,-1)\r\n"
+            "wp_width=(2,3,4,5)\r\nwp_dwidth=(4,5,3,3)\r\n"
+            "wp_path=(0,0)\r\nwp_galpha=(0)\r\nwp_score=(0,5)\r\n"
+            "wp_groove_lat=(0)\r\nwp_event=(1,0,0)\r\n"
+            "wp_branchid=(0)\r\nwp_bitfields=(0)\r\nWP_PTRS=(0,1,0,0)\r\n"
+            "wp_pos=(10,0,0)\r\nwp_perp=(0,0,1)\r\n"
+            "wp_width=(2,3,4,5)\r\nwp_dwidth=(4,5,3,3)\r\n"
+            "wp_path=(0,0)\r\nwp_galpha=(0)\r\nwp_score=(2,25)\r\n"
+            "wp_groove_lat=(0)\r\nwp_event=(1,0,0)\r\n"
+            "wp_branchid=(0)\r\nwp_bitfields=(0)\r\nWP_PTRS=(1,0,0,0)\r\n")
+        import tempfile
+        from pathlib import Path as _Path
+        with tempfile.TemporaryDirectory(
+                dir=__import__("os").environ.get("TMPDIR") or "/tmp") as td:
+            p = _Path(td) / "TEST.AIW"
+            p.write_text(aiw, encoding="latin-1")
+            stats = mapping.analyze_target_aiw_files([p])
+        self.assertEqual(stats["full_track_aiws"], 1)
+        self.assertEqual(stats["waypoints"], 2)
+        self.assertEqual(stats["required_fields_waypoint_counts"]["wp_event"], 2)
+        self.assertEqual(stats["wp_width"]["far_left_ge_road_left"], 2)
+        self.assertEqual(stats["wp_dwidth"]["d0_eq_w2"], 2)
+        self.assertEqual(stats["wp_score"]["sector_formula_matches"], 2)
+        self.assertEqual(stats["wp_score"]["sector_formula_total"], 2)
+        self.assertEqual(stats["wp_perp_formula_check"]["waypoints_checked"], 2)
+        scene = CORPUS_ROOT / "SportsCarGtUsa/dat/Scene.mas"
+        if scene.is_file():
+            old = mapping.analyze_old_scgt_width_score(scene)
+            self.assertEqual(old["wp_width"]["total"], 13809)
+            self.assertEqual(old["wp_width"]["far_left_ge_road_left"], 13809)
+            self.assertEqual(old["wp_score"]["arity_distribution"], {"4": 13809})
+            self.assertEqual(old["wp_score"]["field2_nonzero"], 0)
+
     def test_stock_gtr2_target_evidence_real_corpus(self):
         from corpus_paths import CORPUS_ROOT
         root = CORPUS_ROOT / "GTR2Steam/GameData/Locations"
