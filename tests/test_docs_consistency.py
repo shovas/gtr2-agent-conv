@@ -117,7 +117,7 @@ class DocsTruthTest(unittest.TestCase):
             self.assertNotIn(stale, plan)
         self.assertIn("1,307/1,310", plan)
         caps = _read("CAPABILITIES.md")
-        for needle in ("90,416/90,419", "1,307/1,310", "resource_key_map"):
+        for needle in ("90,419/90,419", "1,307/1,310", "resource_key_map"):
             self.assertIn(needle, caps)
         for stale in ("pending inclusion in `batch_convert` roots",
                       "79,054/79,054", "WS4)."):
@@ -127,7 +127,7 @@ class DocsTruthTest(unittest.TestCase):
         for stale in ("1,614 written", "none expose the standard GMT magic"):
             self.assertNotIn(stale, corpus)
         summary = _read("knowledge/SUMMARY.md")
-        self.assertIn("90,416/90,419", summary)
+        self.assertIn("90,419/90,419", summary)
         self.assertNotIn("MTS 4.20 geometry, and", summary)
 
     def test_readme_features_and_tracked_discipline_doc(self):

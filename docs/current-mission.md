@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **ACTIVE PLAN — updated 2026-12-16 08:40 -0500** — investigation complete
+Status: **ACTIVE PLAN — updated 2026-12-16 09:05 -0500** — investigation complete
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -58,7 +58,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Media round-trip | `media_tool.py` | WAV/TGA/BMP/DDS/PNG identify + round-trip |
 | AIW/SCN/TRK semantics | `simbin_text_tool.py` | Waypoints, SearchPath/MASFile/SkyBoxI, rF1→SimBin AIW rules |
 | GTTF/IRSR replay | `simbin_events_tool.py` | Magic/version/TRK/AIW, 63-byte frame grid, steering channel |
-| CUBE MTS 4.10/4.20 | `mts_format.py` | Vertex buffer (stride 48/64, positions at +0), skinned weights + bone indices, bind-matrix bone table; **full batch family 90,416/90,419 converted, 3 `not_cube_mts` skipped** (includes prefixed `CUBE_MTS` payloads and F1 2001); per-submesh meshes (114/200 sampled outputs >1 mesh), source normals/UVs (200/200 sampled have UVs) and embedded source material names/texture references are emitted (bounded 493/500; full `mts_full_v6` sample 195/200 source-material, 200/200 re-parse, 0 material warnings) |
+| CUBE MTS 4.10/4.20 | `mts_format.py` | Vertex buffer (stride 48/64, positions at +0), skinned weights + bone indices, bind-matrix bone table; **full batch family 90,419/90,419 converted, 0 skipped** (includes prefixed `CUBE_MTS` payloads and F1 2001; 2026-12-16 versioned-header selection fixed the 3 former `not_cube_mts` F1 2001 members); per-submesh meshes (114/200 sampled outputs >1 mesh), source normals/UVs (200/200 sampled have UVs) and embedded source material names/texture references are emitted (bounded 493/500; full `mts_full_v6` sample 195/200 source-material, 200/200 re-parse, 0 material warnings) |
 | Text config parsing | `simbin_text_tool.py` | `.veh/.svm/.gdb/.car/.aiw/.cam/.hdv/.eng/.tyr/.hdc/.dmg/.rcd/.scn/.plr/...` |
 | Batch mesh conversion | `batch_convert.py` | SCGT/GTR1/GSC/RaceGMT/CUBE MTS families; verified outputs only |
 | Vehicle conversion | `race07_vehicle_to_gtr2.py` (shared facade `vehicle_to_gtr2.py`) | Race07 33/33 cars and full batch 119/119 roots/823 cars clean; **2026-12-15 `.veh` packaging added** (`.veh→.car`, `.hdv→.hdc`, `.ini→.eng/.grb/.dmg/.hed`, `.pm→.sp`, `.tbc→.tyr`, `.gen→.cas`, `.sfx→.aud`, shared MAS resolution); multi-archive validator requires `.car/.cas/.hdc/.eng` and GTR2-only MAS refs; RF1 `rTrainer` 24 cars and GSC `VectraGT_SC` clean offline validation; full AMS batch 43/45 roots / 1,307/1,310 cars clean (2 roots/3 cars source-side missing HDV); `0x20004031` GMT magic, `&` mesh names, external shared configs and series-ancestor gear/tire resolution supported |
@@ -146,19 +146,27 @@ corpus, and all remaining limitations explicitly justified with evidence.
   semantics (verified unchanged source->converted; §12.7). Evidence:
   `${TMPDIR:-/tmp}/opencode/f12000_tracks_v4/`, `f1cs2000_tracks_v4/`,
   `f12001_tracks_v5/`, `f12002_tracks_v5/`.
-  Full MTS batch family (`batch_convert --family mts`): **90,419 scanned -> 90,416
-  written, 3 `not_cube_mts`, EXIT=0** (`${TMPDIR:-/tmp}/opencode/mts_full_v4/`, F1 2001
-  added as the sixth root; `mts_full_v5/` included the first material emitter;
-  `mts_full_v6/` includes 4.20/variable material-table parsing). F1 2001's 11,365
-  `.mts` include 6,032 track meshes (6,030 valid; 2 invalid submesh tables) plus
-  vehicle members. The track tool routes `.mts` members through the MTS decoder and
+  Full MTS batch family (`batch_convert --family mts`): **90,419/90,419 converted,
+  0 skipped** after the 2026-12-16 prefixed-header fix. Historical full runs:
+  90,419 scanned -> 90,416 written with 3 `not_cube_mts` skips (`mts_full_v4/`;
+  `mts_full_v5/` first material emitter; `mts_full_v6/` 4.20/variable tables).
+  The 3 former skips were prefixed F1 2001 track members (`TYRES09.MTS`,
+  `TRESHD11.MTS`, `PPL122.MTS`) whose embedded material tables contain early
+  unversioned `CUBE_MTS`/`CUBE_MTS1` markers before the real `CUBE_MTS_4.01`
+  header; `mts_format.parse_cube_scene()` now prefers the versioned header for
+  prefixed files while preserving the plain-file material-magic skip. Fresh F1 2001
+  scan: **80 MAS / 11,365 `.mts` / 11,365 converted, 0 failed** (37,411 meshes,
+  2,235,508 vertices, 1,270,382 triangles, 34,958 materials; `f12001_prefixed_mts_20261216.json`);
+  cross-root 200-member samples (F12002/F1C/NascarSimRacing/NT2003/NT2004) all
+  convert. F1 2001's 11,365 `.mts` include 6,032 track meshes plus vehicle members. The track tool routes `.mts` members through the MTS decoder and
   no longer requires the header at offset 0. Shared archives `CDB`/`CMAPS` are
   resolved by current code (§12.6) for F1 2002/F1 2001 track packages; F1 2000/F1CS2000
   packages predate that fix and are regenerated in §12.6.
   Task #12 (2026-12-11): 261/261 archives read OK. The old "745 with triangles /
   355 written" figure came from the pre-rewrite decoder; after the 2026-12-13 MTS
   rewrite the full family run wrote all 77,338 members (79,054 on 2026-12-14 without
-  F1 2001; 90,416 with F1 2001).
+  79,054 without F1 2001; 90,416 with F1 2001 historically, now 90,419/90,419 after
+  the 2026-12-16 prefixed-header fix).
   Embedded MTS material tables (plain 4.10/4.20 and prefixed 4.01) are parsed and
   emitted as GTR2 material records with per-submesh material indices (§12.5; bounded
   500-member sample: 493 source-material outputs, 500/500 reparse, 0 material-validation
@@ -292,8 +300,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 401 (0 failures, 8 skipped, 56 modules) | 36.7 s (2026-12-16 run after Baires JET alignment fix) | First for any scoped change |
-| Normal | 612 (0 failures, 10 skipped, 79 modules) | 298.5 s (2026-12-16 run after Baires JET alignment fix; 10 optional sample/binary skips) | Shared/risky code |
+| Quick | 402 (0 failures, 8 skipped, 56 modules) | 36.9 s (2026-12-16 run after prefixed MTS header fix) | First for any scoped change |
+| Normal | 614 (0 failures, 10 skipped, 79 modules) | 233.4 s (2026-12-16 run after prefixed MTS header fix; 10 optional sample/binary skips) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -995,7 +1003,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
     GSC-family vehicle text omits full SCE/Copa/RF1/BMW results.
 16. **`CAPABILITIES.md` contradictions** — tail line ~447 still says batch family
     **79,054/79,054** and F1 2001 “pending inclusion in `batch_convert` roots (§12.4)”,
-    contradicting current **90,416/90,419** including F12001; Race07 vehicle status
+    contradicting current **90,419/90,419** including F12001; Race07 vehicle status
     line ~425 points at “current-mission.md WS4” instead of WS1.
 17. **`docs/corpus-reference.md` stale** — Lexus says oldgmt 1,614 written (current
     1,712; carryover 1,573); Top Race 2009 says 118 GMTs remain unresolved post-decrypt
@@ -1050,7 +1058,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,726 entries / 109,815,086 bytes, SHA-256 clean).
+the sync helper updated it to 1,727 entries / 109,821,097 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1088,8 +1096,10 @@ material-aware context regenerated 2026-12-15 (N14 partial/completed classificat
     emitted with source names/textures and per-submesh material indices; template
     fallback retained for malformed/absent tables; tests + bounded sample (493/500).
 11. ~~**F1 2001 in the MTS batch family**~~ — **DONE 2026-12-14** (`78cfd45`):
-    F12001 added to `DEFAULT_ROOTS["mts"]`; full run 90,419 scanned -> 90,416 written
-    (3 `not_cube_mts` skips), EXIT=0.
+    F12001 added to `DEFAULT_ROOTS["mts"]`; historical full run 90,419 scanned ->
+    90,416 written (3 `not_cube_mts` skips), EXIT=0. **Correction 2026-12-16:**
+    all 3 former skips now decode; F12001 full scan 11,365/11,365, family cumulative
+    90,419/90,419 (`f12001_prefixed_mts_20261216.json`).
 12. **Track-package dependency audit and stale regeneration** — current `track_to_gtr2`
     resolves GSC/F1 2000 shared archives, but old packages still reference missing
     `AdPackStockcar.gtr`, `CDB/CMAPS.gtr`; GTR1 reused TRKs reference GTR1-only shared names
@@ -1207,14 +1217,14 @@ N1–N23, §13.4.2 for N24–N34 cards, and §13.4.3 sprint order; keep this que
 | 15 | Hard blockers (f0, column 4, small_b, HAT; **MTS 4.20/skinned is SOLVED**, remove from dead-end scope) — consumer tracing only (§5) | P3 | ≤8 attempts each | Decoder or documented blocker | DEAD END (do not repeat) |
 | 16 | Disk hygiene: free space, review staged `.deleteme`, stage old scratch per policy (§12.2) | P0 (operational) | ≤15 min + user review | `/home` space recovered; policy followed | DONE (2026-12-15: `${TMPDIR:-/tmp}/deleteme` 207 GB deleted with permission; `${TMPDIR:-/tmp}` 3.6 GB, `/home` 393 GB free; keep folder + runtime preserved) |
 | 17 | Documentation/dashboard truth pass: `conversion_status.py`, FEATURES/CAPABILITIES, SUMMARY/SOURCES/corpus-reference, full-conversion-plan, status-handoff/task-plan, matrix, testing counts (§12.3) | P1 | one session | No stale claims; grep/dashboard tests pass | DONE (2026-12-14; 19b9ae7 + follow-ups) |
-| 18 | Add F1 2001 to `batch_convert` `mts` family + full rerun + docs counts (§12.4) | P1 | ≤20 min code + ~15 min run | F12001 included; 90,416/90,419 written, 3 skipped; tests pass | DONE (2026-12-14) |
+| 18 | Add F1 2001 to `batch_convert` `mts` family + full rerun + docs counts (§12.4) | P1 | ≤20 min code + ~15 min run | F12001 included; 90,416/90,419 written, 3 skipped at time; 3 former skips resolved 2026-12-16 → 90,419/90,419 | DONE (2026-12-14; 3 skips closed 2026-12-16) |
 | 19 | MTS material/texture parsing and GTR2 material emission + bounded validation (§12.5) | P1 | ≤1–2 h probe/code; rerun after | Sampled outputs preserve source material/texture names; fallback tested | DONE (2026-12-14; bounded 493/500 + full rerun v6) |
 | 20 | Track-package shared-ref fixes & stale regeneration: GTR1 TRK conventions, GSC 13, F1 2000/F1CS2000 17+17, TC2000 SantaFe, AMS Caruaru (§12.6) | P1 | ≤1 session code + 20 min–2 h runs | `unresolved_mas == []`; all TRK refs resolve | DONE (2026-12-14; all final packages regenerated, `.mts/.vrl`->`.gmt`) |
 | 21 | Extend `track_package_report.py` with semantic/dependency audit (TRK refs, AIW/GDB, materials, GMT reparse) + tests; audit all packages (§12.7) | P1 | one session + ≤30 min audit | 0 unresolved refs on regenerated packages; classified residuals | DONE (2026-12-14; source-side AIW warnings classified) |
 | 22 | Vehicle-side coverage: AMS/SCE/Copa `convert_car` batches, SCGT car-format bounded investigation (§12.8) | P2 | Copa min; SCE/AMS bounded ≤30 min; full optional background | Manifest/report per family; matrix `?` filled; SCGT documented | DONE/PARTIAL (bounded sample report 2026-12-14; SCGT legacy VHS documented) |
 | 23 | GTL residual parity: 13 material names, GDB Practice/pit keys (§12.9) | P2 | one session | Mapping or documented decision; GTL test clean | DONE (decisions documented 2026-12-14) |
 | 24 | Physics/audio fidelity follow-ups + vehicle manifest dedupe (§12.10) | P2 | 1–2 sessions bounded | Physics table/transfer; manifest clean; docs/tests updated | PARTIAL/DONE (manifest clean; GSC `.ini` mapping implemented 2026-12-15 — see #26) |
-| 25 | Residual cases/optional: classify F1 2001 invalid `.mts`; optional corrected `gsc_survey`; MTS visual oracle blocked (§12.11) | P3 | bounded ≤2 h / optional 3.6 h | Classified or documented blocker | DONE/PARTIAL (3 malformed `.mts` classified) |
+| 25 | Residual cases/optional: classify F1 2001 invalid `.mts`; optional corrected `gsc_survey`; MTS visual oracle blocked (§12.11) | P3 | bounded ≤2 h / optional 3.6 h | Classified or documented blocker | DONE/PARTIAL (3 F1 2001 `.mts` reclassified resolved 2026-12-16; optional survey/visual oracle remain) |
 | 26 | Complete `.veh`-based vehicle packaging + strict multi-archive validator (§12.15) | P1 | one session code/tests + bounded samples | `.veh/.hdv/.ini/.pm/.tbc/.gen/.sfx` → validated GTR2 car package; multi-archive/stale-ref/no-car rejected; representative clean samples | DONE/PARTIAL 2026-12-15 (RF1 `rTrainer` and GSC `VectraGT_SC` clean; incomplete AMS/SCE sources rejected; full AMS/SCE/Copa corpus rerun and per-vehicle visual variants open) |
 | 27 | Execute §13 comprehensive next-steps plan (N1–N34; investigation-adjusted remaining work in §13.4; work through §13.4.3 order) | P0/P1/P2 | per task cards | Each card's Done-when/evidence; update §10/§12/§13 after each verified change | OPEN (next: N24/N25 truth+consistency pass, N2 VFS routing, N34 AMS probe, then N3/N9/N30 legacy batches) |
 | 28 | Documentation/dashboard truth pass round 2 + cross-doc/archive consistency automation (N24/N25) | P1 | one session | All §6.1 drift fixed; guards/tests added; archive README matches manifest | OPEN |
@@ -1246,14 +1256,18 @@ every verified change.
 ### 12.0 Where we are (verified 2026-12-15)
 
 - **CUBE MTS geometry is decoded** and the full `batch_convert` MTS family converts
-  **90,416/90,419 (3 `not_cube_mts` skips)** across six roots (F1 2002 13,100;
-  F1 2001 11,365; F1 Challenge 14,834; NASCAR SimRacing 26,473; NT2003 10,397;
-  NT2004 14,250), including prefixed payloads. Per-submesh meshes, source normals/UVs
-  and embedded material names/textures are emitted (§12.5; template fallback retained).
-- **F1 track packages** (2026-12-14, current decoder): F1 2000 17/17 (14,177 converted,
-  0 failed, 17,898 written); F1 2001 17/17 (13,803 converted, 3 failed members, 19,172
-  written); F1 2002 17/17 (16,180 converted, 0 failed, 23,325 written); F1CS2000 17/17
-  (14,177/0/17,898). GSC 13/13 layouts, TC 2000 24/24, Top Race 24/24, Superleague 6/6,
+  **90,419/90,419 (0 skipped)** across six roots (F1 2002 13,100; F1 2001 11,365;
+  F1 Challenge 14,834; NASCAR SimRacing 26,473; NT2003 10,397; NT2004 14,250),
+  including prefixed payloads. Per-submesh meshes, source normals/UVs and embedded
+  material names/textures are emitted (§12.5; template fallback retained). 2026-12-16
+  fixed prefixed 4.01 header selection when an earlier unversioned marker precedes
+  the real versioned header: F1 2001 full scan 11,365/11,365, 0 failed
+  (`f12001_prefixed_mts_20261216.json`).
+- **F1 track packages** (2026-12-14 run; MTS parser updated 2026-12-16): F1 2000 17/17
+  (14,177 converted, 0 failed, 17,898 written); F1 2001 17/17 (13,803 converted,
+  3 failed `.mts` members now decoded by the 2026-12-16 parser fix; package
+  regeneration pending; 19,172 written); F1 2002 17/17 (16,180 converted, 0 failed,
+  23,325 written); F1CS2000 17/17 (14,177/0/17,898). GSC 13/13 layouts, TC 2000 24/24, Top Race 24/24, Superleague 6/6,
   Copa 6/6, Lexus 3/3, AMS 122/122, SCE 70/70, NASCAR SimRacing 125/125, NT2003 60/60,
   NT2004 26/26, GTR1 14/14 track packages exist. **All track packages were regenerated
   2026-12-14** (§12.6): `.mts`/`.vrl` archive members and TRK `MeshFile` renamed `.gmt`,
@@ -1263,8 +1277,10 @@ every verified change.
 - **MTS material/texture fidelity is implemented** (2026-12-14): embedded material tables
   are parsed for plain 4.10/4.20 and prefixed 4.01 and emitted as GTR2 material records
   with per-mesh indices; template fallback remains for malformed/absent tables. Full
-  rerun `mts_full_v6/`: 90,416/90,419 written; 200/200 sampled outputs re-parse,
-  195/200 carry source materials, 0 material warnings. (v5 was superseded by v6.)
+  rerun `mts_full_v6/`: 90,416/90,419 written at that time; 200/200 sampled outputs
+  re-parse, 195/200 carry source materials, 0 material warnings. Current family
+  cumulative after the 2026-12-16 prefixed-header fix is **90,419/90,419** (F1 2001
+  full scan 11,365/11,365). (v5 was superseded by v6.)
 - **Vehicle-side**: `veh_family_batch` covers 19 families plus bounded 2026-12-14
   AMS/SCE/Copa samples (Copa full 920 meshes/1,358 members; SCE 434/977; AMS 460/1,010;
   0 failed meshes, 0 unresolved refs); SCGT `VEHICLE.MAS` holds legacy `.VHS`/`.VEH`
@@ -1480,10 +1496,13 @@ NascarSimRacing, NT2003, NT2004)` and omits `F12001`; probe over
    §12.0, matrix/CAPABILITIES/FEATURES/CHANGES to the new total (only after verified).
 
 **Done 2026-12-14**: `78cfd45` added F12001 to `DEFAULT_ROOTS["mts"]` + tests;
-`batch_convert --family mts` full rerun: **90,419 scanned -> 90,416 written, 3
-`not_cube_mts`, EXIT=0** (`${TMPDIR:-/tmp}/opencode/mts_full_v4/`; expected ~85,084 was
+historical `batch_convert --family mts` full rerun: **90,419 scanned -> 90,416 written,
+3 `not_cube_mts`, EXIT=0** (`${TMPDIR:-/tmp}/opencode/mts_full_v4/`; expected ~85,084 was
 based on track `.mts` only — full F12001 corpus has 11,365 `.mts`, including vehicle
-meshes). Tests and quick tier pass.
+meshes). **Correction 2026-12-16**: those 3 skips were an embedded-marker header
+selection bug, not malformed geometry; fixed in `mts_format.parse_cube_scene()`.
+Fresh F1 2001 full scan 11,365/11,365 converted (0 failed) and family cumulative
+90,419/90,419; tests added; report `f12001_prefixed_mts_20261216.json`.
 
 **Done-when**: F12001 included in `mts` family; full run report classified and disk-verified;
 docs/changelog record the new total with evidence path.
@@ -1530,7 +1549,9 @@ the geometry table at `header+280`.
 material name + texture slots, updates material count; per-submesh `record[2]`).
 Bounded 500-member sample across five titles: 493 emit source materials, 500/500
 reparse, 0 material-validation warnings in sample; fallback template material for
-absent/malformed tables. `mts_full_v6/` full rerun verified (90,416/90,419 written; 200/200 re-parse, 195/200 source materials, 0 material warnings).
+absent/malformed tables. `mts_full_v6/` full rerun verified (90,416/90,419 written at the time; 200/200 re-parse,
+195/200 source materials, 0 material warnings). Current cumulative after the
+2026-12-16 prefixed-header fix: 90,419/90,419 (`f12001_prefixed_mts_20261216.json`).
 
 **Done-when**: sampled corpus outputs carry source material names/texture references (not
 `WC_DRIVER_ARMS`), fallback is tested, tests/quick pass; documented limitation if any
@@ -1733,11 +1754,18 @@ double-counted partial entries; quick tests pass.
 
 ### 12.11 Optional measurements and residual cases (P3) - RESIDUALS CLASSIFIED 2026-12-14
 
-1. ~~**F1 2001 invalid track MTS**~~ **CLASSIFIED 2026-12-14**: the three failed members
-   are `TYRES09.MTS` (Austria), `TRESHD11.MTS` (Germany) and `PPL122.MTS` (Italy).
-   Each has a 240-byte prefixed material table followed by a malformed/truncated
-   header (`CUBE_MTS\0` without a version string, or `CUBE_MTS1`) and no valid
-   geometry table; documented unsupported (not a decoder variant).
+1. ~~**F1 2001 invalid track MTS**~~ **CLASSIFIED 2026-12-14, RESOLVED 2026-12-16**:
+   the three failed members are `TYRES09.MTS` (Austria), `TRESHD11.MTS` (Germany) and
+   `PPL122.MTS` (Italy). Each has a 240-byte prefixed material table containing an
+   earlier **unversioned marker** (`CUBE_MTS` or `CUBE_MTS1`) followed by a valid
+   `CUBE_MTS_4.01` header at 356/532/388 bytes; `parse_cube_scene()` previously
+   selected the earlier marker and misaligned geometry offsets. Preferring a
+   versioned header for prefixed payloads decodes all 3 with source materials/UVs:
+   `TYRES09.MTS` 2 meshes (30/72 verts), `TRESHD11.MTS` 3 meshes (12/12/4),
+   `PPL122.MTS` 2 meshes (18/6). F1 2001 full MTS scan **11,365/11,365, 0 failed**;
+   tests in `test_f12001.py` and `test_track_to_gtr2_fallback.py`; report
+   `f12001_prefixed_mts_20261216.json`. The earlier malformed classification is
+   superseded.
 2. **Corrected full `gsc_survey --mode full`** [optional, ~3.6 h]: the `skip=4` survey fix
    was verified on 150/150; a full corrected ratio is optional since full batch runs are
    the verified truth.
@@ -1788,20 +1816,20 @@ Do not rerun a rejected experiment without materially new evidence; add a row to
 | #9 RF1 manifest + key map | DONE |
 | #10 inertia arr244 | BLOCKED (§12.12) |
 | #11 pit-spot | PARTIAL (static classified; runtime discriminator blocked) |
-| #12 F1 corpus | DONE for MTS 90,416/90,419 (§12.4); F12001 root included |
+| #12 F1 corpus | DONE for MTS 90,419/90,419 (§12.4); F12001 root included |
 | #13 Top Race | DONE |
 | #14 Superleague/TC2000/Lexus | DONE |
 | #15 hard blockers | MTS SOLVED; others remain dead ends |
 | #16 disk hygiene | DONE 2026-12-15 (`${TMPDIR:-/tmp}/deleteme` 207 GB deleted with permission; `${TMPDIR:-/tmp}` 3.6 GB; `/home` 393 GB free) |
 | #17 docs/dashboard truth pass | DONE 2026-12-14 (19b9ae7 + this pass) |
-| #18 F1 2001 MTS batch family | DONE (90,416/90,419 written) |
+| #18 F1 2001 MTS batch family | DONE (90,416/90,419 historical; 3 former skips closed 2026-12-16 → 90,419/90,419) |
 | #19 MTS material/texture mapping | DONE (bounded 493/500; full rerun v6) |
 | #20 track package refs + stale regeneration | DONE 2026-12-14 (all final dirs audited) |
 | #21 track package semantic validator | DONE 2026-12-14 |
 | #22 vehicle coverage AMS/SCE/Copa + SCGT | PARTIAL/DONE (bounded sample; SCGT legacy VHS documented) |
 | #23 GTL residual parity | DONE (decisions documented) |
 | #24 physics/audio fidelity + manifest hygiene | PARTIAL/DONE (manifest cleaned; GSC `.ini` physics mapping now implemented in #26) |
-| #25 residual/optional cases | PARTIAL/DONE (F1 2001 malformed .mts classified; optional survey/visual oracle remain optional/blocked) |
+| #25 residual/optional cases | PARTIAL/DONE (F1 2001 3 `.mts` resolved 2026-12-16; optional survey/visual oracle remain optional/blocked) |
 | #26 `.veh` packaging + strict validator | DONE/PARTIAL 2026-12-15 (RF1 `rTrainer` + GSC `VectraGT_SC` clean; incomplete AMS/SCE sources rejected; full corpus/visual variants open) |
 
 ---
@@ -3561,7 +3589,7 @@ below is an executable next step; update the matching card/queue when it lands.
   1. Add a small script/test (e.g. `tools/check_consistency.py` or quick test module)
      that verifies: archive `MANIFEST.json` bytes/entries/SHA-256 and README total;
      `conversion_status.py` key figures match machine-readable expectations; docs
-     contain non-stale markers (MTS 90,416/90,419, Race07 107/150, full RF1/GSC/Copa/
+     contain non-stale markers (MTS 90,419/90,419, Race07 107/150, full RF1/GSC/Copa/
      SCE counts, N1–N34 plan presence, FEATURES unique section numbers, linked docs exist).
      Keep it fast and stdlib-only; allow missing corpus only where already guarded.
   2. Add a machine-readable summary source (e.g. JSON/constants) if needed to avoid

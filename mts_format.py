@@ -351,8 +351,23 @@ CUBE_BONE_RECORD = 136
 
 def parse_cube_scene(data: bytes) -> dict | None:
     """Locate the geometry table and submesh records of a CUBE MTS file."""
-    header = (data.find(CUBE_HEADER, 16) if data[:8] == CUBE_HEADER[:8]
-              else data.find(CUBE_HEADER, 0))
+    if data[:8] == CUBE_HEADER[:8]:
+        # Plain files start with the material-table magic; the geometry
+        # header follows it.
+        header = data.find(CUBE_HEADER, 16)
+    else:
+        # A prefixed 4.01 payload can contain an earlier unversioned
+        # `CUBE_MTS` marker in its embedded material/texture section (e.g.
+        # F1 2001 TYRES09.MTS / TRESHD11.MTS / PPL122.MTS). Prefer a
+        # versioned header so relative geometry offsets use the real payload
+        # base rather than the earlier marker.
+        header = -1
+        for magic in (b"CUBE_MTS_4.10", b"CUBE_MTS_4.20", b"CUBE_MTS_4.01"):
+            header = data.find(magic)
+            if header >= 0:
+                break
+        if header < 0:
+            header = data.find(CUBE_HEADER, 0)
     if header < 0:
         return None
     version = data[header:header + 16].split(b"\0")[0].decode("ascii", "ignore")

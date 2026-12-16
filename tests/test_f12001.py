@@ -174,5 +174,38 @@ class F12001Test(unittest.TestCase):
                              (b.type, b.size, b.flags, b.data), a.name)
 
 
+    def test_prefixed_mts_uses_versioned_header(self):
+        """Previously rejected prefixed track MTS files now convert cleanly."""
+        import gmt_format
+        import mts_format
+        import track_to_gtr2
+
+        if not F1.is_dir():
+            self.skipTest("F12001 corpus not present")
+        cases = [
+            ("Austria", "Austria.mas", "TYRES09.MTS", 2, [30, 72], "TYRESB"),
+            ("Germany", "Germany.mas", "TRESHD11.MTS", 3, [12, 12, 4], "TRESHDD"),
+            ("Italy", "Italy.MAS", "PPL122.MTS", 2, [18, 6], "PEOPLEB"),
+        ]
+        for _, archive_name, member, n_meshes, verts, material in cases:
+            archive = next((p for p in F1.rglob(archive_name)
+                            if p.is_file()), None)
+            if archive is None:
+                self.skipTest(f"{archive_name} not present")
+            _mtype, entries = mas_tool.read_archive(archive)
+            entry = next(e for e in entries if e.name.upper() == member)
+            scene = mts_format.parse_cube_scene(entry.data)
+            self.assertIsNotNone(scene, member)
+            self.assertEqual(scene["version"], "CUBE_MTS_4.01")
+            self.assertGreater(scene["header"], 240)
+            out = track_to_gtr2._convert_member_bytes(member, entry.data)
+            self.assertIsNotNone(out, member)
+            parsed = gmt_format.parse_gmt(member, data=out)
+            self.assertEqual(len(parsed.meshes), n_meshes, member)
+            self.assertEqual([len(m.base_vertices) for m in parsed.meshes],
+                             verts, member)
+            self.assertEqual(parsed.materials[0].name, material, member)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -92,7 +92,7 @@ class WholeGameSummaryTest(unittest.TestCase):
         mts = [f for f in cs.FAMILIES
                if "CUBE MTS" in f.get("format", "")]
         self.assertTrue(mts)
-        self.assertIn("90,416/90,419", mts[0]["coverage"])
+        self.assertIn("90,419/90,419", mts[0]["coverage"])
         self.assertIn("F12001", mts[0]["source"])
         self.assertTrue(any("F1 2000/2001/2002" == f["family"]
                             for f in cs.FAMILIES))
@@ -111,7 +111,8 @@ class WholeGameSummaryTest(unittest.TestCase):
                   if f["format"] == "track packages")
         self.assertNotIn("predate shared-archive resolver", f1["gap"])
         self.assertNotIn("MTS material mapping pending", f1["gap"])
-        self.assertIn("malformed .mts", f1["gap"])
+        self.assertNotIn("malformed .mts", f1["gap"])
+        self.assertIn("former failed .mts members now decode", f1["gap"])
         nascar = next(f for f in cs.FAMILIES
                       if f["family"] == "NASCAR family")
         self.assertIn("120,939", nascar["coverage"])

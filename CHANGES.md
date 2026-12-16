@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 09:05:00 -0500 - Resolve F1 2001 prefixed CUBE MTS 4.01 embedded-marker header selection (N12/MTS)
+
+- Fixed `mts_format.parse_cube_scene()` for prefixed payloads: plain files keep skipping their initial material-table magic, while prefixed files now prefer the real versioned `CUBE_MTS_4.10`/4.20/4.01 header instead of an earlier embedded unversioned `CUBE_MTS`/`CUBE_MTS1` marker.
+- Reclassified and resolved the 3 former `not_cube_mts` skips (`TYRES09.MTS` Austria, `TRESHD11.MTS` Germany, `PPL122.MTS` Italy): all decode with source materials/UVs and multiple submeshes (2/3/2 meshes; output 11,156/8,244/6,008 bytes).
+- F1 2001 full MTS scan: **80 archives / 11,365 members / 11,365 converted, 0 failed** (37,411 meshes/2,235,508 verts/1,270,382 triangles/34,958 materials); 200-member samples from F12002/F1C/NascarSimRacing/NT2003/NT2004 all convert; cumulative MTS family now **90,419/90,419**.
+- Added synthetic quick regression (`test_track_to_gtr2_fallback.py`) and real corpus regression (`test_f12001.py`); full `test_mts_format` 40 tests OK; quick **402 tests**, normal **614 tests**, 0 failures; archived `f12001_prefixed_mts_20261216.json`.
+
 ## 2026-12-16 08:40:00 -0500 - Resolve Top Race / TC 2000 Baires JET old-layout track member (N12)
 
 - Removed the 4-byte alignment filter in `gmt_semantic.find_submeshes()` while keeping header-field and bounds validation; old-layout rf1 descriptors can sit on 2-byte boundaries (Baires `JET.GMT` descriptor at 0x2EE).

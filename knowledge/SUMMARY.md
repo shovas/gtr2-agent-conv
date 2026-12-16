@@ -138,7 +138,7 @@ See `docs/status-handoff.md` (2026-12-07).*
 | F1 2000 VRL | `batch_convert --family vrl` | 25,392/25,392 written |
 | Sports Car GT VRL | `batch_convert --family vrl` | 13,292/13,293 |
 | Lexus IS F Track Time | `--family oldgmt` + carryover | 1,712/1,712 written; 1,573 carried |
-| MTS family (2026-12-15; current) | `batch_convert --family mts` | 90,416/90,419 written, 3 `not_cube_mts` skipped (incl. prefixed F1 2001; see mission §2) |
+| MTS family (2026-12-16; current) | `batch_convert --family mts` | 90,419/90,419 converted, 0 skipped (prefixed F1 2001 embedded-marker header fix; F12001 11,365/11,365; see mission §2) |
 | F1 2000/2001/2002 MAS | `mas_tool` | 261/261 archives readable |
 
 ## Verified limits
@@ -159,7 +159,7 @@ See `docs/status-handoff.md` (2026-12-07).*
 - Exact GMT `f0`, RaceGMT column 4, replay `small_b`, and HAT non-index leaf
   fields remain unresolved; **CUBE MTS 4.20/skinned geometry was solved
   2026-12-13** (vertex buffer + bind-matrix bone table; full MTS family
-  90,416/90,419 written — see `docs/current-mission.md` §2). Rejected hypotheses
+  90,419/90,419 converted — see `docs/current-mission.md` §2). Rejected hypotheses
   with decisive evidence are in `docs/negative-results-index.md`.
 
 ## External reference inventory

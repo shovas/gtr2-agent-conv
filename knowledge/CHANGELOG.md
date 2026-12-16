@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-16 09:05:00 -0500
+- F1 2001 prefixed CUBE MTS 4.01 embedded-marker fix: `parse_cube_scene()` keeps
+  plain-file material-magic skip and prefers versioned header for prefixed
+  payloads; `TYRES09.MTS`/`TRESHD11.MTS`/`PPL122.MTS` now decode (2/3/2 meshes,
+  source materials/UVs); F12001 full scan 11,365/11,365 converted, 0 failed;
+  cumulative MTS family 90,419/90,419; report
+  `f12001_prefixed_mts_20261216.json`; quick 402/normal 614 tests pass.
 ## 2026-12-16 08:40:00 -0500
 - N12: resolved Top Race 2009 / TC 2000 Baires `JET.GMT` `no_gsc_geometry`
   skip (old-layout rf1 descriptor at 0x2EE, 2 mod 4) by scanning all byte

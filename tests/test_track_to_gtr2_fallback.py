@@ -41,6 +41,30 @@ class TrackToGtr2FallbackTest(unittest.TestCase):
                           (target / "Shared.AIW").read_text("latin-1"))
             self.assertTrue((target / "LayoutA.trk").is_file())
 
+    def test_prefixed_mts_versioned_header_beats_embedded_marker(self):
+        """Prefixed 4.01 files may contain an earlier unversioned marker."""
+        import struct
+        import mts_format
+
+        size = 1700
+        buf = bytearray(size)
+        buf[240:256] = b"CUBE_MTS" + bytes(8)
+        hdr = 356
+        buf[hdr:hdr + 16] = b"CUBE_MTS_4.01" + bytes(3)
+        base = hdr + 184
+        struct.pack_into("<4I", buf, base, 1, 232, 1, 360)
+        rec = hdr + 232
+        voff, foff = 1000, 1200
+        struct.pack_into("<7I", buf, rec, 129, 0, 3, voff, 3, foff, 0)
+        struct.pack_into("<3H", buf, hdr + foff, 0, 1, 2)
+        scene = mts_format.parse_cube_scene(bytes(buf))
+        self.assertIsNotNone(scene)
+        self.assertEqual(scene["header"], hdr)
+        self.assertEqual(scene["version"], "CUBE_MTS_4.01")
+        self.assertEqual(len(scene["submeshes"]), 1)
+        self.assertEqual(scene["submeshes"][0]["vertex_count"], 3)
+        self.assertEqual(scene["submeshes"][0]["stride"], 48)
+
     def test_layout_aiw_wins_over_parent(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
