@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-16 14:00:00 -0500
+- N32: added stock GTR2 target-semantics evidence
+  (`scgt_aiw_target_semantics_20261216.json`) over 34 stock AIWs: GRID⊆TELEPORT
+  34/34, TELEPORT 104 contiguous, same-index positions differ median 129.266 m;
+  PITS 3× garage/pit with 4-value Gar/Scr records; inline comments map wp_width/
+  wp_dwidth/wp_path/wp_galpha/wp_groove_lat/wp_event/wp_score/wp_branchid;
+  full old-schema AIW synthesis remains blocked; quick test added.
 ## 2026-12-16 13:30:00 -0500
 - N9/N32: `track_source_gap_report.py` adds F1C root + archive member/extension
   totals; fresh report confirms F1C 19 locations/143 archives/17,299 members and

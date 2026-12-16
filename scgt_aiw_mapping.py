@@ -645,6 +645,173 @@ def inventory_scene_aiw_mapping(scene_mas: str | Path) -> dict:
     }
 
 
+def _stock_section(text: str, name: str) -> str:
+    match = re.search(
+        r"(?ims)^\s*\[" + re.escape(name) + r"\]\s*\r?\n(.*?)(?=\r?\n\[|\Z)",
+        text)
+    return match.group(1) if match else ""
+
+
+def _stock_entries(body: str, id_key: str) -> list[dict]:
+    entries = []
+    current = None
+    for line in body.splitlines():
+        code = line.split("//", 1)[0].strip()
+        if "=" not in code:
+            continue
+        key, value = code.split("=", 1)
+        key = key.strip().lower()
+        value = value.strip()
+        if key == id_key.lower():
+            if current is not None:
+                entries.append(current)
+            current = {"index": int(float(value))}
+        elif current is not None:
+            nums = re.findall(r"-?\d*\.?\d+(?:[eE][-+]?\d+)?", value)
+            if nums:
+                current[key] = tuple(float(x) for x in nums)
+    if current is not None:
+        entries.append(current)
+    return entries
+
+
+def stock_gtr2_target_evidence(
+        locations_root: str | Path | None = None) -> dict:
+    """Extract stock GTR2 AIW section/field semantics and cross-file invariants."""
+    from corpus_paths import CORPUS_ROOT
+    root = (Path(locations_root) if locations_root is not None else
+            CORPUS_ROOT / "GTR2Steam/GameData/Locations")
+    files = sorted(list(root.rglob("*.AIW")) + list(root.rglob("*.aiw")))
+    report = {
+        "locations_root": str(root), "files_checked": 0,
+        "grid_teleport": {
+            "grid_index_subset_of_teleport_files": 0,
+            "teleport_contiguous_0_to_103_files": 0,
+            "teleport_count_distribution": {},
+            "grid_count_distribution": {},
+            "grid_has_index_103_files": 0,
+            "same_index_position_equal_files": 0,
+            "same_index_nearest_median_distance_m": None,
+        },
+        "pits": {
+            "files_with_pits": 0,
+            "team_index_contiguous_files": 0,
+            "pit_fields_arity": {},
+            "garage_to_pit_ratio_distribution": {},
+        },
+        "waypoint_fields": {
+            "required_fields_seen": {},
+            "inline_comments": {},
+        },
+        "conclusions": [],
+    }
+    if not files:
+        report["error"] = "no stock GTR2 AIW files found"
+        return report
+    tp_counts: collections.Counter = collections.Counter()
+    grid_counts: collections.Counter = collections.Counter()
+    ratios: collections.Counter = collections.Counter()
+    field_seen: collections.Counter = collections.Counter()
+    arity: collections.Counter = collections.Counter()
+    comments: dict[str, collections.Counter] = collections.defaultdict(
+        collections.Counter)
+    dist_samples: list[float] = []
+    for path in files:
+        try:
+            text = path.read_text(encoding="latin-1", errors="replace")
+        except OSError:
+            continue
+        report["files_checked"] += 1
+        # Inline waypoint field comments expose target semantics directly.
+        for m in re.finditer(
+                r"(?mi)^\s*(wp_[a-z0-9_]+)\s*=\s*\([^)]*\)\s*//\s*(.+?)\s*$",
+                text):
+            comments[m.group(1).lower()][m.group(2).strip()] += 1
+        for key in GTR2_WAYPOINT_FIELDS:
+            if re.search(r"(?mi)^\s*" + re.escape(key) + r"\s*=", text,
+                         re.I):
+                field_seen[key] += 1
+        grid_body = _stock_section(text, "GRID")
+        tele_body = _stock_section(text, "TELEPORT")
+        grid = _stock_entries(grid_body, "GridIndex")
+        tele = _stock_entries(tele_body, "GridIndex")
+        gi = {e["index"] for e in grid}
+        ti = {e["index"] for e in tele}
+        if gi and gi <= ti:
+            report["grid_teleport"]["grid_index_subset_of_teleport_files"] += 1
+        if ti == set(range(104)):
+            report["grid_teleport"]["teleport_contiguous_0_to_103_files"] += 1
+        tp_counts[len(tele)] += 1
+        grid_counts[len(grid)] += 1
+        if 103 in gi:
+            report["grid_teleport"]["grid_has_index_103_files"] += 1
+        tmap = {e["index"]: e.get("pos") for e in tele if e.get("pos")}
+        same_dists = []
+        for e in grid:
+            if e["index"] in tmap and e.get("pos"):
+                same_dists.append(math.dist(e["pos"], tmap[e["index"]]))
+        if same_dists and max(same_dists) < 1e-6:
+            report["grid_teleport"]["same_index_position_equal_files"] += 1
+        if same_dists:
+            dist_samples.append(statistics.median(same_dists))
+        pits_body = _stock_section(text, "PITS")
+        pits = _stock_entries(pits_body, "TeamIndex")
+        if pits:
+            report["pits"]["files_with_pits"] += 1
+            idxs = [e["index"] for e in pits]
+            if idxs == list(range(len(idxs))):
+                report["pits"]["team_index_contiguous_files"] += 1
+            pitpos = len(re.findall(r"(?mi)^\s*PitPos\s*=", pits_body))
+            garpos = len(re.findall(r"(?mi)^\s*GarPos\s*=", pits_body))
+            if pitpos:
+                ratios[garpos // pitpos if garpos % pitpos == 0
+                       else f"{garpos}/{pitpos}"] += 1
+        for key, label in (
+                ("PitPos", "PitPos"), ("PitOri", "PitOri"),
+                ("GarPos", "GarPos"), ("GarOri", "GarOri"),
+                ("ScrPos", "ScrPos"), ("ScrOri", "ScrOri")):
+            for m in re.finditer(
+                    r"(?mi)^\s*" + key + r"\s*=\s*\(([^)]*)\)", pits_body):
+                nums = re.findall(r"-?\d*\.?\d+(?:[eE][-+]?\d+)?",
+                                  m.group(1))
+                arity[f"{label}:{len(nums)}"] += 1
+    report["grid_teleport"]["teleport_count_distribution"] = dict(
+        sorted((str(k), v) for k, v in tp_counts.items()))
+    report["grid_teleport"]["grid_count_distribution"] = dict(
+        sorted((str(k), v) for k, v in grid_counts.items()))
+    report["grid_teleport"]["same_index_nearest_median_distance_m"] = (
+        round(statistics.median(dist_samples), 3) if dist_samples else None)
+    report["pits"]["garage_to_pit_ratio_distribution"] = dict(
+        sorted((str(k), v) for k, v in ratios.items()))
+    report["pits"]["pit_fields_arity"] = dict(sorted(arity.items()))
+    report["waypoint_fields"]["required_fields_seen"] = dict(
+        sorted(field_seen.items()))
+    report["waypoint_fields"]["inline_comments"] = {
+        key: dict(sorted(counter.items()))
+        for key, counter in sorted(comments.items())}
+    gt = report["grid_teleport"]
+    report["conclusions"] = [
+        f"Source GRID indices are a subset of TELEPORT indices in "
+        f"{gt['grid_index_subset_of_teleport_files']}/{report['files_checked']} "
+        f"stock AIWs; TELEPORT has 104 contiguous 0..103 entries in "
+        f"{gt['teleport_contiguous_0_to_103_files']}/{report['files_checked']}.",
+        "GRID and TELEPORT positions for the same index are not equal "
+        f"(equal-position files={gt['same_index_position_equal_files']}; "
+        f"median same-index distance={gt['same_index_nearest_median_distance_m']} m), "
+        "so old SCGT Slot AVPos cannot be proven to represent TELEPORT without "
+        "runtime/engine evidence.",
+        "Stock PITS uses indexed TeamIndex blocks with 3-float PitPos/PitOri and "
+        "indexed 4-value GarPos/GarOri/ScrPos/ScrOri records; old SCGT AIW "
+        "carries only one AVPitPos/AVPitOri pair per slot.",
+        "Inline stock AIW comments confirm wp_width=road left/right/far "
+        "left/far right, wp_dwidth=collision/cut-track widths, wp_path=dry/wet "
+        "line lateral offsets, wp_score=sector/lap distance; this supports "
+        "direct wp_width and confirms which GTR2 fields are absent/unproven "
+        "in old SCGT AIWs.",
+    ]
+    return report
+
+
 def calibrate_wp_perp(corpus_root: str | Path | None = None,
                       max_files_per_corpus: int = 3) -> dict:
     """Recompute wp_perp derivation agreement on stock SimBin AIWs."""
@@ -711,10 +878,16 @@ def calibrate_wp_perp(corpus_root: str | Path | None = None,
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--scene-mas", required=True,
-                    help="SportsCarGtUsa/dat/Scene.mas")
+    ap.add_argument("--scene-mas", default=None,
+                    help="SportsCarGtUsa/dat/Scene.mas (required unless only "
+                         "--stock-evidence-report is requested)")
     ap.add_argument("--calibrate", action="store_true",
                     help="include stock-corpus wp_perp calibration in report")
+    ap.add_argument("--stock-evidence", action="store_true",
+                    help="include stock GTR2 AIW target semantics/evidence")
+    ap.add_argument("--stock-evidence-report", default=None,
+                    help="write stock GTR2 AIW target evidence JSON here "
+                         "(scene-mas optional when only this report is needed)")
     ap.add_argument("--draft-member", default=None,
                     help="emit a partial AIW draft for this Scene.mas member")
     ap.add_argument("--draft-out", default=None,
@@ -724,10 +897,28 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.draft_out and not args.draft_member:
         ap.error("--draft-out requires --draft-member")
+    if args.stock_evidence_report and not args.scene_mas:
+        evidence = stock_gtr2_target_evidence()
+        evidence["generated_at"] = datetime.now(timezone.utc).isoformat()
+        out = Path(args.stock_evidence_report)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
+        if args.json:
+            print(json.dumps(evidence, indent=2, sort_keys=True))
+        return 0
+    if not args.scene_mas:
+        ap.error("--scene-mas is required")
     report = inventory_scene_aiw_mapping(args.scene_mas)
     report["generated_at"] = datetime.now(timezone.utc).isoformat()
     if args.calibrate:
         report["wp_perp_calibration"] = calibrate_wp_perp()
+    if args.stock_evidence:
+        evidence = stock_gtr2_target_evidence()
+        report["stock_gtr2_target_evidence"] = evidence
+        if args.stock_evidence_report:
+            out = Path(args.stock_evidence_report)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
     if args.draft_member:
         draft_text, draft_report = draft_from_scene_member(
             args.scene_mas, args.draft_member)

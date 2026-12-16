@@ -175,6 +175,38 @@ class ScgtAiwMappingTest(unittest.TestCase):
                          ["pit_slot_records"], 599)
         self.assertEqual(plan["sections"]["TELEPORT"]["status"], "blocked")
 
+    def test_stock_gtr2_target_evidence_real_corpus(self):
+        from corpus_paths import CORPUS_ROOT
+        root = CORPUS_ROOT / "GTR2Steam/GameData/Locations"
+        files = list(root.rglob("*.AIW")) + list(root.rglob("*.aiw"))
+        if not files:
+            self.skipTest("GTR2 AIW corpus not present")
+        ev = mapping.stock_gtr2_target_evidence(root)
+        self.assertGreaterEqual(ev["files_checked"], 30)
+        gt = ev["grid_teleport"]
+        self.assertEqual(gt["grid_index_subset_of_teleport_files"],
+                         ev["files_checked"])
+        self.assertEqual(gt["teleport_contiguous_0_to_103_files"],
+                         ev["files_checked"])
+        self.assertGreater(gt["grid_has_index_103_files"], 0)
+        self.assertEqual(gt["same_index_position_equal_files"], 0)
+        self.assertGreater(gt["same_index_nearest_median_distance_m"], 10)
+        self.assertGreater(ev["pits"]["files_with_pits"], 30)
+        self.assertIn("GarPos:4", ev["pits"]["pit_fields_arity"])
+        self.assertIn("PitPos:3", ev["pits"]["pit_fields_arity"])
+        self.assertGreater(
+            ev["pits"]["garage_to_pit_ratio_distribution"].get("3", 0), 0)
+        comments = ev["waypoint_fields"]["inline_comments"]
+        self.assertTrue(any("road left" in s for s in
+                            comments.get("wp_width", {})))
+        self.assertTrue(any("collision left" in s for s in
+                            comments.get("wp_dwidth", {})))
+        self.assertTrue(any("dry line" in s for s in
+                            comments.get("wp_path", {})))
+        self.assertTrue(any("sector" in s for s in
+                            comments.get("wp_score", {})))
+        self.assertTrue(ev["conclusions"])
+
     def test_perp_formula_matches_stock_gtr2_aiw(self):
         from corpus_paths import CORPUS_ROOT
         import simbin_text_tool as stt

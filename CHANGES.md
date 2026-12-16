@@ -2,6 +2,21 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 14:00:00 -0500 - Add SCGT AIW stock target-semantics evidence package (N32)
+
+- Added `stock_gtr2_target_evidence()` / CLI `--stock-evidence-report` and
+  archived `scgt_aiw_target_semantics_20261216.json` over all 34 stock GTR2 AIWs:
+  GRID indices subset of TELEPORT in 34/34; TELEPORT 104 contiguous 0..103;
+  GRID index 103 and counts 37/41/43/45/57; same-index GRID/TELEPORT positions
+  never equal (median distance 129.266 m). PITS 34/34 with 3× garage/pit ratio
+  (`PitPos`/`PitOri` 3-value 673 each; `GarPos`/`GarOri`/`ScrPos`/`ScrOri`
+  4-value 2,019 each).
+- Captured exact stock inline comments for required waypoint fields (wp_width
+  road/far widths, wp_dwidth collision/cut, wp_path dry/wet offsets, wp_galpha
+  groove darkness, wp_groove_lat offset, wp_event speed/event, wp_score
+  sector+laps, wp_branchid classes). Old SCGT slots lack TELEPORT and garage/SCR
+  records, so full synthesis remains explicitly blocked. Quick test added.
+
 ## 2026-12-16 13:30:00 -0500 - Classify F1C/NT2004 archive-only layout metadata gaps (N9/N32)
 
 - Extended `track_source_gap_report.py` with the F1C circuits root and archive
