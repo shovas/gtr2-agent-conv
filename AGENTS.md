@@ -5,6 +5,17 @@ ISIMotor-lineage games (rFactor, Race 07, GSC, BMW M3 Challenge, Automobilista,
 etc.) → **GTR2** conversion scripts. Agent-driven research project (`README.md`);
 keep tooling lightweight and document additions here.
 
+## Multi-agent protocol (mandatory — read first, every session)
+**Before any task, read `docs/multi-agent-protocol.md` and claim your entry on
+`docs/agent-board.md`.** Multiple agents may work in this tree concurrently.
+For every user prompt (explicit or implicit) you must classify the implied
+role hat — reviewer/worker/verifier/integrator/specialist (§1.1 of the
+protocol) — close out the previous hat, declare the new one, and only then
+act. One writer per file; dirty files you did not make are another agent's
+WIP (never stash/revert/commit them); commits are path-scoped. This section
+is the standing pointer every agent session receives via this file — the
+protocol itself is the binding detail.
+
 ## Current mission
 **`docs/current-mission.md` is the authoritative living plan — read it before starting
 any task, choose work from its ordered queues, and update its status/evidence after
@@ -150,11 +161,8 @@ Persistent memory in `knowledge/`: `INDEX.md` (topic/keyword discovery),
 `WISDOM.md` (repo root) holds durable agent-level principles, preferences,
 best practices, and aspirations; consult it alongside these instructions and
 update it when prompts or verified experience yield durable guidance.
-**Multi-agent work:** every session declares its role hat (reviewer/worker/
-verifier/integrator/specialist), claims files and shared-resource locks on
-`docs/agent-board.md`, and follows `docs/multi-agent-protocol.md` (path-scoped
-commits, hot-file rules, merge-conflict resolution, push protocol). Dirty
-files you did not make are another agent's WIP — never stash/revert/commit them.
+**Multi-agent work** is mandated at the top of this file; the binding detail
+is `docs/multi-agent-protocol.md` + `docs/agent-board.md`.
 **Every new doc/topic must be indexed or it is effectively invisible.** When you add
 a nested document (a new `knowledge/topics/*.md`, or a `docs/*.md` guide that future
 work depends on), also update `knowledge/INDEX.md` in the same change: add a topic row
