@@ -38,6 +38,25 @@ class GmtToolTest(unittest.TestCase):
         h = gmt_tool.read_header(p)
         self.assertFalse(h.known_magic)
 
+    def test_material_starts_ignore_l0_in_name_and_binary(self):
+        import struct
+
+        def record(name, stage=b"L0DIFFUSET0\x00", extra=b""):
+            raw = bytearray(600)
+            raw[:len(name)] = name
+            raw[100:100 + len(extra)] = extra
+            raw[152:152 + len(stage)] = stage
+            return bytes(raw)
+
+        tail = (struct.pack("<HHI", 0, 0, 2)
+                + record(b"PTBRCKWAL01", extra=b"\x00L0FAKE\x00")
+                + record(b"WALL_B", stage=b"L0CMAPT0\x00"))
+        mats = gmt_format._parse_materials(tail)
+        self.assertEqual([m.name for m in mats],
+                         ["PTBRCKWAL01", "WALL_B"])
+        self.assertEqual([m.stages[0].name for m in mats],
+                         ["L0DIFFUSET0", "L0CMAPT0"])
+
     def test_scan_and_diff(self):
         left = self.dir / "left"; right = self.dir / "right"
         left.mkdir(); right.mkdir()

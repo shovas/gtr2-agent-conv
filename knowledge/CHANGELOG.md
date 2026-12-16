@@ -1,5 +1,11 @@
 # Knowledge changelog
 
+## 2026-12-16 11:05:00 -0500
+- Fixed GMT material-start heuristic (`PITWAL01.GMT` `PTBRCKWAL01` false L0 hit):
+  empty material names 143 -> 0, unique names 5,223 -> 5,211, 85 advisory
+  warnings unchanged; quick `test_gmt_tool` synthetic regression; refreshed
+  report `resolved_packages_material_fidelity_20261216.json`; archive 1,899
+  entries/110,130,714 bytes.
 ## 2026-12-16 11:00:00 -0500
 - N15: added `validate_materials.inspect_gmt_materials/scan_material_tree` +
   CLI `--scan-tree` + quick tests; fixed full canonical prefix matching

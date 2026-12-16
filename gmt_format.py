@@ -349,17 +349,33 @@ def _detect_stride(d: bytes, rec: List[int]) -> int:
 
 
 def _find_material_starts(tail: bytes, count: int) -> List[int]:
-    # Heuristic: material records often have "L0..." stage string at +152.
-    starts = [m.start() - 152 for m in re.finditer(b'L0', tail) if m.start() >= 152]
-    starts = [s for s in starts if s >= 8]
-    # Prefer exact count match starting at 8
+    # Heuristic: material records have a NUL-terminated "L0..." shader string
+    # at +152. Match the full shader-like token rather than bare b"L0": a
+    # material name such as PTBRCKWAL01 contains "L0", and binary fields can
+    # contain the two bytes by chance; those false hits previously forced the
+    # equal-split fallback and shifted every material boundary (PITWAL01.GMT).
+    starts = []
+    for match in re.finditer(rb'L0[!-~]{2,}\x00', tail):
+        s = match.start() - 152
+        if s < 8:
+            continue
+        name_field = tail[s:s + 64]
+        name = name_field.split(b'\0', 1)[0]
+        if not name or any(b < 32 or b == 127 for b in name):
+            continue
+        if b'\0' not in name_field and len(name) >= 64:
+            continue
+        starts.append(s)
+    starts = sorted(set(starts))
     if len(starts) == count and starts[0] == 8:
         return starts
-    # Try filtering to those that look like aligned record starts (L0 at +152)
-    # by keeping starts where the name region looks plausible
-    cand = [s for s in starts if s >= 8 and all(0 < s2 - s for s2 in starts if s2 > s)]
-    if len(cand) == count and cand[0] == 8:
-        return cand
+    # Preserve the historical broad match for layouts where the L0 shader
+    # token is not a clean NUL-terminated printable string but still yields
+    # exactly the declared number of records.
+    legacy = sorted({m.start() - 152 for m in re.finditer(b'L0', tail)
+                     if m.start() >= 152 and m.start() - 152 >= 8})
+    if len(legacy) == count and legacy[0] == 8:
+        return legacy
     # Fallback: equal split
     rec_size = (len(tail) - 8) // count if count else 0
     if rec_size <= 0:

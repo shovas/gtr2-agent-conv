@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 11:05:00 -0500 - Fix GMT material-start false hits causing empty material names
+
+- Investigated the 143 empty material-name records in the resolved-package material scan: all were a `gmt_format._find_material_starts()` parser artifact, e.g. AMS JohannesburgHistoric `PITWAL01.GMT` material name `PTBRCKWAL01` contains `L0`, causing header starts to miss the exact count and fall back to equal splits.
+- Tightened material-start detection to NUL-terminated `L0...` shader tokens plus a non-empty printable 64-byte name region; added synthetic quick test in `tests/test_gmt_tool.py` (fake `L0` in name and binary fields ignored).
+- Re-ran full resolved-package material scan: **345 archives / 118,044 GMTs / 228,074 meshes / 5,211 distinct names**, 0 parse errors, 0 invalid indices, **0 empty material names** (was 143), same 85 advisory warnings across 11 packages; report `resolved_packages_material_fidelity_20261216.json` refreshed; archive synced 1,899 entries/110,130,714 bytes.
+
 ## 2026-12-16 11:00:00 -0500 - Add full-package material diagnostics and fix canonical long-prefix false positives
 
 - Added `validate_materials.inspect_gmt_materials()`, `scan_material_tree()` and CLI `--scan-tree DIR [--json] [--jobs N]`; quick tests cover material inventory/warning parity and tree aggregation.
