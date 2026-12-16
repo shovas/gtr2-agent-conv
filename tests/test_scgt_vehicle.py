@@ -86,6 +86,27 @@ class ScgtVehicleTest(unittest.TestCase):
             self.assertIn('Driver1="Bill Auberlen"', car)
             self.assertIn('classes="GT3"', car)
 
+    def test_scgt_all_vehicles_bounded_batch(self):
+        from corpus_paths import CORPUS_ROOT
+        import scgt_car_to_gtr2 as carconv
+        root = CORPUS_ROOT / "SportsCarGtUsa"
+        vm = root / "dat" / "VEHICLE.MAS"
+        cdb = root / "Mas" / "CDB.MAS"
+        if not vm.is_file() or not cdb.is_file():
+            self.skipTest("SportsCarGtUsa car corpus not present")
+        templates = carconv._template_paths()
+        if not all(p.is_file() for p in templates.values()):
+            self.skipTest("GTR2 stock car templates not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            rep = carconv.convert_all_vehicles(
+                vm, cdb, Path(td) / "cars", limit=3)
+            self.assertEqual(rep["status"], "converted", rep)
+            self.assertEqual(rep["summary"]["vehicles"], 3)
+            self.assertEqual(rep["summary"]["clean_audit"], 3)
+            self.assertTrue(all(r["vrl_converted"] == 6
+                                for r in rep["results"]))
+
     def test_scgt_scene_parsers_and_gdb_synthesis(self):
         import simbin_text_tool as stt
         import scgt_scene as scene

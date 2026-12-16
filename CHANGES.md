@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 03:05:00 -0500 - Convert all 56 Sports Car GT cars with audit-clean packages
+
+- Added `scgt_car_to_gtr2.convert_all_vehicles()` / `--all` (optional bounded
+  `--limit`) and quick batch test.
+- Full SCGT car batch: **56/56 `.VEH` packages strict-valid + audit-clean**,
+  336/336 CDB VRLs converted (6/car), 7.6 s, 0 unresolved non-stock textures;
+  report archived `conversion-reports/vehicles/scgt_all_vehicles_20261216.json`.
+
 ## 2026-12-16 02:50:00 -0500 - Fresh normal-tier verification after N8 shared metadata wiring
 
 - Normal tier passed clean: **562 tests / 74 modules / 0 failures / 10 skipped /

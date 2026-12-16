@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-16 03:05:00 -0500
+- SCGT full car batch (`--all`): 56/56 `.VEH` strict-valid/audit-clean, 336/336
+  CDB VRLs, 7.6 s; report `scgt_all_vehicles_20261216.json`; quick batch test.
 ## 2026-12-16 02:50:00 -0500
 - Fresh normal tier: 562 tests / 74 modules / 0 failures / 10 skipped / 550.2 s;
   quick 353 / 51 / 0 / 8 / 63.7 s host load.

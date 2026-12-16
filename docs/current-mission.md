@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 353 (0 failures, 8 skipped, 51 modules) | 63.7 s under host load (2026-12-16 run after N8 shared metadata wiring; 60 s guideline warning) | First for any scoped change |
+| Quick | 354 (0 failures, 8 skipped, 51 modules) | 40.6 s (2026-12-16 run after full SCGT car batch) | First for any scoped change |
 | Normal | 562 (0 failures, 10 skipped, 74 modules) | 550.2 s (2026-12-16 run after N8 shared-metadata wiring; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -927,7 +927,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,658 entries / 104,769,088 bytes, SHA-256 clean).
+the sync helper updated it to 1,659 entries / 104,827,644 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1813,7 +1813,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **PARTIAL/DONE 2026-12-15**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; remaining AMS subset encrypted-glass class already triaged archive-side |
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | Profile/gains recorded; bounded/full RaceRoom1/2/Volvo post-packaging batches complete or blocked with exact reason; reports archived |
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | Bink note corrected; proven low-risk NASCAR `.hdr/.dat`/UI/gauge/texture paths wired or explicitly classified; `.anm` packaging gap documented with counts |
-| N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PARTIAL 2026-12-16**: car path implemented (`scgt_car_to_gtr2.py`, G01BMWA strict-valid/audit-clean); `scgt_scene.py` parsed 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT, synthesized GTR2 GDB from SCN metadata, classified TRK/AIW blockers; reports archived |
+| N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PARTIAL 2026-12-16**: **56/56 `.VEH` car packages converted/audit-clean** (336/336 CDB VRLs, report `scgt_all_vehicles_20261216.json`); `scgt_scene.py` parsed 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT, synthesized GTR2 GDB metadata, classified TRK/AIW blockers |
 | N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | **DONE 2026-12-16**: fresh normal 74 modules/562 tests/0 failures/10 skips (550.2 s), quick 51/353/0/8 (63.7 s host load); runner skip-detail bug fixed; exact names/reasons documented in `docs/testing-protocol.md` |
 | N34 | P0 | Bounded new-evidence AMS embedded-config cipher probe + `docs/tools-reference.md` AMS claim reconciliation | N1 | ≤1 bounded session | **DONE 2026-12-15**: `.index` path→GUID + `.keyMan` GUID→key + LZMA decodes all 365 AMS configs; tests/docs updated; source-gap 1,307/1,310; ARC_Camaro clean |
 
@@ -3358,6 +3358,12 @@ below is an executable next step; update the matching card/queue when it lands.
   `Teams/TALENT.GTR` dependencies (source VRLs carry no texture names). Report
   archived at `../gtr2-project-archive/conversion-reports/vehicles/scgt_g01bmwa_car_20261216.json`.
   Quick test added in `tests/test_scgt_vehicle.py`.
+- **Full SCGT car batch 2026-12-16:** `scgt_car_to_gtr2.py --all` converted **56/56
+  `.VEH`** into separate packages in 7.6 s: 336/336 CDB VRLs converted (6/car),
+  56/56 strict-valid + audit-clean, 0 VRL failures, all template texture residuals
+  classified as stock `TALENT.GTR` (no other unresolved textures). Archived report
+  `../gtr2-project-archive/conversion-reports/vehicles/scgt_all_vehicles_20261216.json`;
+  bounded batch quick test added.
 - **Track path (2026-12-16 parser/classification):** added `scgt_scene.py` + quick
   tests and archived report
   `../gtr2-project-archive/conversion-reports/tracks/scgt_scene_mas_probe_20261216.json`.

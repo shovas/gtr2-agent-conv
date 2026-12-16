@@ -553,6 +553,67 @@ def convert_vehicle(vehicle_mas: str | Path, cdb_mas: str | Path,
     return result
 
 
+def convert_all_vehicles(vehicle_mas: str | Path, cdb_mas: str | Path,
+                         target: str | Path, *,
+                         limit: int | None = None) -> dict:
+    """Convert every ``.VEH`` in SCGT ``VEHICLE.MAS`` into its own package."""
+    vm, cm, root = Path(vehicle_mas), Path(cdb_mas), Path(target)
+    vehicles = scgt.load_vehicle_mas(vm)
+    names = [n for n in sorted(vehicles)
+             if Path(n).suffix.lower() == ".veh"]
+    if limit is not None and limit > 0:
+        names = names[:limit]
+    template_paths = _template_paths()
+    missing = [k for k, p in template_paths.items() if not p.is_file()]
+    if missing:
+        return {"status": "error", "errors": [
+            f"GTR2 stock templates missing: {missing}"], "results": [],
+            "summary": {}}
+    templates = {k: p.read_bytes() for k, p in template_paths.items()}
+    root.mkdir(parents=True, exist_ok=True)
+    results = []
+    counts: dict[str, int] = {}
+    total_vrl = 0
+    for name in names:
+        stem = Path(name).stem or vehicles[name].code
+        dst = root / stem
+        rep = convert_vehicle(vm, cm, name, dst, templates=templates)
+        counts[rep["status"]] = counts.get(rep["status"], 0) + 1
+        total_vrl += len(rep.get("vrl", {}).get("converted", []))
+        audit = rep.get("audit") or {}
+        results.append({
+            "vehicle": rep.get("vehicle"), "code": rep.get("code"),
+            "selector": name, "target": rep.get("target"),
+            "status": rep.get("status"), "errors": rep.get("errors", []),
+            "vrl_converted": len(rep.get("vrl", {}).get("converted", [])),
+            "vrl_failed": rep.get("vrl", {}).get("failed", []),
+            "validation_ok": (rep.get("validation") or {}).get("ok"),
+            "audit_problems": audit.get("problems"),
+            "audit_archive_members": audit.get("archive_members"),
+            "audit_material_warnings": audit.get("material_warnings"),
+            "residuals": rep.get("residuals", {}),
+            "applied_mapping_count": len(
+                rep.get("mappings", {}).get("applied_mappings", [])),
+            "template_fallback_count": len(
+                rep.get("mappings", {}).get("template_fallbacks", [])),
+            "unmapped_source_field_count": len(
+                rep.get("mappings", {}).get("unmapped_source_fields", [])),
+        })
+    status = "converted" if names and counts.get("converted") == len(names) else (
+        "partial" if counts.get("converted") else "failed")
+    return {
+        "source_vehicle_mas": str(vm), "source_cdb_mas": str(cm),
+        "target": str(root), "status": status, "results": results,
+        "summary": {
+            "vehicles": len(names), "counts": counts,
+            "vrl_converted_total": total_vrl,
+            "clean_audit": sum(1 for r in results
+                               if r["status"] == "converted"
+                               and r["audit_problems"] == 0),
+        },
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--vehicle-mas", default=None,
@@ -561,6 +622,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="path to Mas/CDB.MAS")
     ap.add_argument("--vehicle", default="G01BMWA",
                     help="vehicle filename/stem or four-char code")
+    ap.add_argument("--all", action="store_true",
+                    help="convert every .VEH into its own package directory")
+    ap.add_argument("--limit", type=int, default=None,
+                    help="limit vehicles with --all (bounded sample)")
     ap.add_argument("--output-dir", required=True,
                     help="target package directory (outside repo)")
     ap.add_argument("--report", default=None, help="JSON report output path")
@@ -569,8 +634,12 @@ def main(argv: list[str] | None = None) -> int:
     vehicle_mas = Path(args.vehicle_mas) if args.vehicle_mas else (
         root / "dat" / "VEHICLE.MAS")
     cdb_mas = Path(args.cdb_mas) if args.cdb_mas else (root / "Mas" / "CDB.MAS")
-    result = convert_vehicle(vehicle_mas, cdb_mas, args.vehicle,
-                             args.output_dir)
+    if args.all:
+        result = convert_all_vehicles(
+            vehicle_mas, cdb_mas, args.output_dir, limit=args.limit)
+    else:
+        result = convert_vehicle(vehicle_mas, cdb_mas, args.vehicle,
+                                 args.output_dir)
     if args.report:
         Path(args.report).parent.mkdir(parents=True, exist_ok=True)
         Path(args.report).write_text(json.dumps(result, indent=2, sort_keys=True))
