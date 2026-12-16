@@ -56,8 +56,8 @@ not a second mission doc — verified state still lives in
   `test_gmt_layout` process, killed); docs consistency 8/8 OK after final
   CHANGES/board edits; archive README/manifest verified 1,929 files on disk /
   1,928 entries / 114,451,102 bytes.
-- Status: DONE — §2 code/tests/docs/docs-consistency batch ready to commit
-  (single enumerating commit per planner #2/#3). Cell 1 runtime evidence
+- Status: DONE — §2 landed as `917168d` (single enumerating commit per
+  planner #2/#3); board status/hash follow-up only. Cell 1 runtime evidence
   telemetry passed with black-3D-frame residual (negative tests §11 + pixel
   stats recorded); planner #4 discriminators queued before cell 2; scratch
   cleanup logged in `docs/tmpdir-policy.md`; planner guidance #1–#5 integrated.
