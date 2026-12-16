@@ -189,7 +189,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 351 (0 failures, 8 skipped, 51 modules) | 91.6 s under host load (2026-12-16 run after N2 shared-MAS ambiguity routing; 60 s guideline warning) | First for any scoped change |
-| Normal | 551 (0 failures, 10 skipped, 74 modules) | 552.7 s (2026-12-16 run with skip-detail reporting; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
+| Normal | 560 (0 failures, 10 skipped, 74 modules) | 584.0 s (2026-12-16 run after SCGT/N2 changes; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -897,8 +897,8 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 23. **Archive README byte drift** — `../gtr2-project-archive/README.md` still says
     103,621,252 bytes; manifest is 1,635 entries / **103,621,882 bytes** (SHA-256 clean).
 24. **Testing module count drift** — **resolved 2026-12-16**: `run_tests.py --list`
-    reports normal 74 modules; clean normal run 551 tests / 0 failures / 10 skipped
-    in 552.7 s; quick 342 / 0 / 8 in 51 modules (40.1 s). Fixed
+    reports normal 74 modules; clean normal run 560 tests / 0 failures / 10 skipped
+    in 584.0 s; quick 351 / 0 / 8 in 51 modules (91.6 s under host load). Fixed
     `AggregatedResult.skipped` count (was modules-with-skips, now actual skip
     events with names/reasons); full list in `docs/testing-protocol.md`.
 25. **Bink/media status contradiction** — `media_gap_report.py` says Bink/video is
@@ -1814,7 +1814,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | Profile/gains recorded; bounded/full RaceRoom1/2/Volvo post-packaging batches complete or blocked with exact reason; reports archived |
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | Bink note corrected; proven low-risk NASCAR `.hdr/.dat`/UI/gauge/texture paths wired or explicitly classified; `.anm` packaging gap documented with counts |
 | N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PARTIAL 2026-12-16**: car path implemented (`scgt_car_to_gtr2.py`, G01BMWA strict-valid/audit-clean); `scgt_scene.py` parsed 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT, synthesized GTR2 GDB from SCN metadata, classified TRK/AIW blockers; reports archived |
-| N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | **DONE 2026-12-16**: normal 74 modules/551 tests/0 failures/10 skips (552.7 s), quick 51/342/0/8 (40.1 s); runner skip-detail bug fixed; exact names/reasons documented in `docs/testing-protocol.md` |
+| N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | **DONE 2026-12-16**: fresh normal 74 modules/560 tests/0 failures/10 skips (584.0 s), quick 51/351/0/8 (91.6 s host load); runner skip-detail bug fixed; exact names/reasons documented in `docs/testing-protocol.md` |
 | N34 | P0 | Bounded new-evidence AMS embedded-config cipher probe + `docs/tools-reference.md` AMS claim reconciliation | N1 | ≤1 bounded session | **DONE 2026-12-15**: `.index` path→GUID + `.keyMan` GUID→key + LZMA decodes all 365 AMS configs; tests/docs updated; source-gap 1,307/1,310; ARC_Camaro clean |
 
 ### 13.2 Detailed task cards
@@ -3392,8 +3392,9 @@ below is an executable next step; update the matching card/queue when it lands.
   rfactordec binary, `text_convert` converted GSC sample, plus normal-only
   `mas_tool` GSC archive and `race07` wtcced binary/sample. Full list documented
   in `docs/testing-protocol.md` (“Skipped-test audit 2026-12-16”). Final runs:
-  **quick 342 tests / 51 modules / 0 failures / 8 skipped / 40.1 s**; **normal 551
-  tests / 74 modules / 0 failures / 10 skipped / 552.7 s** (`--list` matches
+  **quick 351 tests / 51 modules / 0 failures / 8 skipped / 91.6 s under host
+  load**; **fresh normal 560 tests / 74 modules / 0 failures / 10 skipped /
+  584.0 s after SCGT/N2 changes** (`--list` matches
   74 normal modules; quick⊆normal⊆full preserved by `tests/test_run_tests_modes`).
 - **Evidence:** `run_tests.py` skip reporting + `tests/test_run_tests_modes.py`
   parallel skip-count assertion; logs recorded above and in `docs/testing-protocol.md`.

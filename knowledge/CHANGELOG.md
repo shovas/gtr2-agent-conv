@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-16 01:55:00 -0500
+- Fresh normal tier green after SCGT/N2: 560 tests / 74 modules / 0 failures /
+  10 skipped / 584.0 s; quick 351 / 51 / 0 / 8 (91.6 s host load).
 ## 2026-12-16 01:40:00 -0500
 - Finished N2: local/shared MAS refs use SourceVFS lookup + explicit
   `ambiguous_mas_refs` precedence/candidates; tests added; relative `..`

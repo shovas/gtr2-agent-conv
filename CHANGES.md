@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 01:55:00 -0500 - Fresh normal-tier verification after SCGT/N2 changes
+
+- Normal tier passed clean: **560 tests / 74 modules / 0 failures / 10 skipped /
+  584.0 s** (10 documented optional sample/binary skips; 300 s guideline warning).
+  Quick tier was 351 tests / 51 modules / 0 failures / 8 skipped / 91.6 s under
+  host load.
+
 ## 2026-12-16 01:40:00 -0500 - Finish N2 shared-MAS ambiguity routing
 
 - Local MAS refs resolve through `SourceVFS.lookup` with deterministic
