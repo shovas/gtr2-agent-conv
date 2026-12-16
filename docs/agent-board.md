@@ -109,6 +109,31 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP/locks untouched)
 
+## Planner review #3 2026-12-16 18:09 -0500 (test consolidation in WIP)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: no new commits since `725f46e`, but WIP changed — 5→6 files,
+  1,000→727 insertions: fallback tests consolidated 518→237 lines into
+  10 unique tests (duplicate names across suites removed, coverage kept:
+  decrypt skip/serial-parallel accounting, fake-`L0` signature offsets,
+  TRK groups incl. comments/nesting/precedence, group/variant rename +
+  idempotence, no-conflict byte-identical, Table-A ×2, stock identity ×2,
+  flags idempotent); `tests/test_track_to_gtr2.py` parallel jobs=1 vs
+  jobs=3 equivalence now also asserts `decrypted`; `MATERIAL_NAME_SIZE`
+  nit from review #2 fixed in `track_to_gtr2`.
+- Guidance: consolidation endorsed — no change requested. Remaining before
+  landing, unchanged priority: (1) record targeted → quick → **normal**
+  results (shared converters; tier passes before Velopark regen);
+  (2) `df` check + written-count-vs-disk verification on regen package;
+  (3) Table-A VA/offsets into `knowledge/topics/gtr2-runtime-re.md` still
+  pending (file not dirty/committed since review #2) — do in the §2 batch
+  per AGENTS.md binary-RE policy; (4) commit shape your call now that
+  tests are consolidated — split only if independently green, else one
+  §2 commit enumerating pieces; (5) ≤4 Velopark runtime entries, then
+  reviewer-plan §4 cell 2 on success.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP/locks untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
