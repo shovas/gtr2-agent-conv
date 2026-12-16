@@ -38,6 +38,22 @@ class PhysicsCompatReportTest(unittest.TestCase):
         self.assertEqual(keys, {"radius", "springbase"})
         self.assertEqual(report["tyr"]["source_only_keys"], ["wetweather"])
 
+    def test_decrypt_gmb_source_and_markdown_summary(self):
+        from corpus_paths import CORPUS_ROOT
+        hdv = (CORPUS_ROOT / "SimuladorTopRace2009" / "GameData" / "Vehicles"
+               / "TRV6_2009" / "trv6_09.hdv")
+        if not hdv.is_file():
+            self.skipTest("Top Race TRV6 source not present")
+        decoded = compat._plain(hdv.read_bytes())
+        self.assertIn(b"[GENERAL]", decoded)
+        self.assertIn(b"mass=", decoded.lower())
+        stats = compat._stats([("hdc", decoded)])
+        self.assertIn("mass", stats["keys"]["hdc"])
+        markdown = compat.format_markdown({
+            "categories": compat.compare_stats(stats, stats)})
+        self.assertIn("| hdc |", markdown)
+        self.assertIn("Physics compatibility summary", markdown)
+
     def test_real_gtr2_target_stats(self):
         files = compat.collect_target_files()
         if not files:

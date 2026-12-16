@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 314 (0 failures, 3 skipped, 48 modules) | 36.1 s (2026-12-15 run after tmp_paths helper tests) | First for any scoped change |
+| Quick | 325 (0 failures, 3 skipped, 50 modules) | 37.1 s (2026-12-15 run after legacy vehicle fixes + HAT safety/SourceVFS/physics/docs tests) | First for any scoped change |
 | Normal | 510 (0 failures, 5 skipped, 68 modules) | 597.2 s (2026-12-15 run after NASCAR parent-config fallback; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -908,7 +908,8 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `conversion-matrix.md`, `full-conversion-plan.md`, `CAPABILITIES.md`,
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
-archive README synchronized to current manifest 1,637 entries / 103,758,862 bytes).
+archive README synchronized to manifest; after the evening vehicle-batch reports
+the sync helper updated it to 1,643 entries / 104,020,371 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context remains open (N14); #27 warning taxonomy remains open (N29).
@@ -1774,7 +1775,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N10 | P2 | SCGT legacy `.VHS/.VEH` car format bounded investigation | — | ≤30 min | `dat/VEHICLE.MAS` probed; converter or documented unsupported with evidence |
 | N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | Every simulator explicit status/denominator; missing-corpus prerequisites recorded |
 | N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | Failed GMT classes sampled/classified; evidence-backed recoveries only or closed negative |
-| N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | Off-line terrain samples from converted meshes/TRK instances improved/validated; safety tests |
+| N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | **PARTIAL 2026-12-15**: `hat_safety.py` metrics/validator + `tests/test_hat_safety.py` added (degenerate/needle/long-edge reporting/thresholds; stock HAT tests); mesh-derived terrain sampling remaining |
 | N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | 107 distinct/150 instances triaged; only unique contextual resolutions added; report/tests |
 | N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | Every package/combined install audited; source-side vs converter residuals classified |
 | N16 | P2 | Track AIW/GDB/session/HAT-template gap closure | N8, N13 | 1 session | Converter gaps vs source-side deltas separated; source-only values not invented; report/tests |
@@ -1862,8 +1863,21 @@ audit-clean, only `F_Vee` invalid due one zero-face source GMT member
 Bounded AMS complete-vehicle subset batch run: 4 roots/42 core-complete cars,
 2/4 clean (`CamaroSS_SC`, `F_Truck_SC`), 2 source-side invalid (glass GMT members
 `encrypted_no_submeshes`); remaining full AMS batch blocked by 1,268 missing loose
-core configs + 365 unsupported AMS.exe resources. Remaining: AMS encryption scheme,
-helper-wide VFS routing.
+core configs + 365 unsupported AMS.exe resources. (**Update 2026-12-15 later:** AMS
+embedded configs solved via `.index`+`.keyMan`+LZMA — 1,307/1,310 core-complete,
+`ARC_Camaro` clean 20/124/385/101.) Remaining: helper-wide VFS routing.
+**Additional post-packaging batches 2026-12-15 evening:** GTL 29/29 model roots
+(96 cars, 3,607 meshes, 13,903 members, 201 textures, 0 invalid/failed/unresolved;
+mid-name style-token fix); GTR1 19/19 (232 cars, 2,855 meshes, 5,113 members, 960
+textures, 0 invalid; 214 report CAS refs classified as 152 external/shared mesh refs,
+0 package problems; 3 gear warnings); Top Race 2/2 (41 cars, 154 meshes, 592 members,
+241 textures, 0 invalid); Superleague 2/2 (19 cars, 128 meshes, 445 members, 91
+textures, 0 invalid, 3 non-fatal hdc refs); TC2000 1/1 (36 cars, 277 meshes, 685
+members, 185 textures, 0 invalid, 14/14 hdv converted); Lexus 1/1 (11 cars, 94
+meshes, 217 members, 11 textures, 0 invalid, 1 gear warning). Converter fixes:
+loose old-layout GMT conversion inside `convert_car`, gMb1.002f config decryption in
+`convert_car`/package auditor, mid-name `<N>` style token resolution in converter and
+auditor. Reports archived under `conversion-reports/vehicles/*_full_batch_20261215.json`.
 
 **Steps (remaining)**:
 0. Verify SCE/Copa real samples across representative nested/top-level vehicles,
@@ -2771,7 +2785,11 @@ below is an executable next step; update the matching card/queue when it lands.
   overlay preference/collision/text-sanity rejection. Budget: code done; batch
   background/bounded.
 
-**N2 — Source/VFS resolver (P0; partial)**
+**N2 — Source/VFS resolver (P0; partial — collisions/precedence reporting added 2026-12-15)**
+- Progress: `SourceVFS.from_source()` now tracks loose-case collisions and
+  overlay/embedded vs loose conflicts with explicit winner/provenance in
+  `vfs.collisions`/`provenance_summary()`; quick tests `tests/test_source_vfs.py`
+  cover loose-wins, prefer_overlay, case collision and case-insensitive lookup.
 - Remaining:
   1. Route texture/material/mesh/shared-MAS/config helper lookups and downstream
      drivers through `SourceVFS` (not only `convert_car()`); preserve old layout
@@ -2791,9 +2809,17 @@ below is an executable next step; update the matching card/queue when it lands.
   - RF1 full 13/13 already done (272 cars/1,535 meshes/4,127 members/527 textures);
     GSC 2/2 (35/221/669/204); Copa 2/2 (18/910/1,234/52); BMW 2/2 (17/57/305);
     SCE full 21/21 (503/3,617/8,584/2,473; 20 clean) — refresh stale docs.
-  - Still needed: GTL (`Teams`), Volvo, RaceRoom1/2 (needs N30 profiling first),
-    GTR1 (`Teams`), Race07/Complete (`Teams`), Top Race, Superleague, TC2000, Lexus,
-    F1 2000/2001/2002/F1C, NASCAR SimRacing/NT2003/NT2004.
+  - Completed evening 2026-12-15: GTL 29/29 (96 cars/3,607 meshes/13,903 members,
+    0 invalid), GTR1 19/19 (232/2,855/5,113, 0 invalid; 152 external shared refs),
+    Top Race 2/2 (41/154/592, 0 invalid), Superleague 2/2 (19/128/445, 0 invalid),
+    TC2000 1/1 (36/277/685, 0 invalid), Lexus 1/1 (11/94/217, 0 invalid); see tests
+    + reports `gtl_full_batch_20261215.json`, `gtr1_full_batch_20261215.json`,
+    `toprace_full_batch_20261215.json`, `superleague_full_batch_20261215.json`,
+    `tc2000_full_batch_20261215.json`, `lexus_full_batch_20261215.json`.
+  - Still needed: Volvo, RaceRoom1/2 (needs N30 profiling first), Race07/Complete
+    (`Teams`; a full background run was started and terminated after ~8.5 min with
+    no report claimed — retry in a dedicated longer/background session), F1
+    2000/2001/2002/F1C, NASCAR SimRacing/NT2003/NT2004.
   - F1C/NT2004 discover 0 models because configs/geometry live in archives: add a
     bounded archive-descriptor path or record explicit unsupported/blocked status.
   - Verify manifest/resume/collision-safe naming/failure taxonomy tests; include
@@ -2820,7 +2846,11 @@ below is an executable next step; update the matching card/queue when it lands.
   representative variants resolve correctly or have explicit classification; tests
   cover same/different token resolutions. Budget: 1 session.
 
-**N6 — Physics key/range/unit compatibility (P1; partial)**
+**N6 — Physics key/range/unit compatibility (P1; partial — source gMb/JCA decryption + Markdown summary added 2026-12-15)**
+- Progress: `physics_compat_report.py` now decrypts JCA/gMb-wrapped source configs
+  before parsing values (so TRV6/TC2000/Superleague/GTL/JCA sources are measured
+  accurately) and supports `--markdown` (`format_markdown()`), with quick test for
+  gMb decryption + Markdown table. Remaining:
 - Remaining:
   1. Parse `../isimotor/ISI-Documentation-Archive/` HDV/Engine/SFX/Gen docs and compare
      source vocabularies/units to stock GTR2 `.hdc/.tyr/.dmg/.hed/.sp/.eng/.grb`.
@@ -2854,12 +2884,15 @@ below is an executable next step; update the matching card/queue when it lands.
   unexplained missing refs. Budget: 1–2 sessions.
 
 **N9 — Legacy car-family reruns (P1; partial)**
-- Remaining: execute the outstanding N3 family list with strict validation/audit/source
-  compare; compare against old `veh_family_batch` counts and flag regressions; add
-  family-specific regression tests for fixed bugs; RaceRoom via N30; F1C/NT2004 via
-  archive descriptor path; update matrix rows/levels and archive reports. Done-when:
-  all legacy reports refreshed/compared; regressions fixed or new cards filed. Budget:
-  bounded/background per family.
+- Progress 2026-12-15 evening: GTL/GTR1/TopRace/Superleague/TC2000/Lexus full batches
+  done and clean/classified (see N3 progress above; bugfix tests in
+  `tests/test_race07_vehicle_pipeline.py` and `tests/test_vehicle_package_report.py`).
+  Remaining: Volvo, RaceRoom1/2 (N30), Race07 (background run terminated after ~8.5
+  min, retry dedicated), F1 2000/2001/2002/F1C, NASCAR SimRacing/NT2003/NT2004;
+  compare against old `veh_family_batch` counts;
+  RaceRoom via N30; F1C/NT2004 via archive descriptor path; update matrix/dashboard/
+  archive reports. Done-when: all legacy reports refreshed/compared; regressions fixed
+  or new cards filed. Budget: bounded/background per family.
 
 **N10 — SCGT car format (P2; probed/partial)**
 - Remaining: map parsed `.VEH`/`.VHS` physics/body/aero/tire/gear values and CDB VRL
@@ -2884,7 +2917,11 @@ below is an executable next step; update the matching card/queue when it lands.
   the sampled negative with exact counts/evidence in negative-results index and plan.
   No speculative decoder. Budget: optional bounded session.
 
-**N13 — Mesh-derived HAT terrain + safety (P2; not started)**
+**N13 — Mesh-derived HAT terrain + safety (P2; partial — safety metrics/validator added 2026-12-15)**
+- Progress: added `hat_safety.py` (`leaf_triangle_metrics`, `hat_safety_problems`,
+  `NEEDLE_SPAN_M=50`, `NEEDLE_WIDTH_M=10`) and quick `tests/test_hat_safety.py`;
+  stock GTR2 Anderstorp HAT passes default checks while reporting long/needle tail;
+  synthetic degenerate triangle is detected. Remaining:
 - Remaining:
   1. Probe converted GMT vertices/instances/`HATTarget=True` objects and TRK transforms
      for off-line lateral terrain samples; compare candidate HAT coverage/height/long-
@@ -3002,10 +3039,12 @@ below is an executable next step; update the matching card/queue when it lands.
   multiple coherent docs/test commits. **Evidence:** diffs + test logs + grep audit.
 
 **N25 — Cross-document and archive consistency automation (P1) — DONE 2026-12-15**
-- **Result:** `tests/test_docs_consistency.py` (7 tests, added to quick tier) checks
+- **Result:** `tests/test_docs_consistency.py` (now 8 tests, added to quick tier) checks
   dashboard current/stale claims, simulator-coverage/matrix/full-plan/CAPABILITIES/
-  corpus-reference/SUMMARY/README/FEATURES/discipline-doc consistency, and archive
-  MANIFEST SHA-256/byte/file-set + README count/bytes. Archive manifest/README synced.
+  corpus-reference/SUMMARY/README/FEATURES/discipline-doc consistency, archive
+  MANIFEST SHA-256/byte/file-set + README count/bytes, and `archive_manifest_sync.py`
+  (new reusable MANIFEST/README sync helper with test). Archive manifest/README synced
+  after each report batch.
 - **Why:** Repeated manual truth passes drift (archive bytes, test module counts,
   dashboard/doc numeric claims, INDEX links).
 - **Steps:**

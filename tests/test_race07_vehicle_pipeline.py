@@ -124,6 +124,23 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                 dst / "TinyCar.gtr")[1]}
             self.assertTrue({"wheel_style1.gmt", "wheel_style2.gmt"} <= names)
 
+    def test_style_token_midname_accepts_numbered_variants(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            src = Path(td) / "source" / "TinyCar"
+            src.mkdir(parents=True)
+            for n in (1, 2):
+                (src / f"LIGHT_STYLE{n}_LF_A.gmt").write_bytes(template)
+            (src / "TinyCar.cas").write_bytes(
+                b" SearchPath=<TEAMDIR>\r\n"
+                b"  MeshFile=LIGHT_STYLE<1>_LF_A.gmt\r\n")
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            self.assertEqual(report["unresolved_cas_refs"], [])
+
     def test_style_token_resolves_variants_from_corpus(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         template = _find_gtr2_gmt_template()
@@ -835,6 +852,19 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             embedded_resource_relative(
                 "GameData\\Vehicles\\Other\\a.hdv",
                 __import__("pathlib").Path("PaceCar/Foo")))
+
+    def test_gmb_encrypted_vehicle_configs_decrypt(self):
+        """Top Race/TC2000/Superleague gMb1.002f configs decrypt in convert_car."""
+        from corpus_paths import CORPUS_ROOT
+        hdv = (CORPUS_ROOT / "SimuladorTopRace2009" / "GameData" / "Vehicles"
+               / "TRV6_2009" / "trv6_09.hdv")
+        if not hdv.is_file():
+            self.skipTest("Top Race TRV6_2009 source not present")
+        data = hdv.read_bytes()
+        self.assertTrue(data.startswith(b"//[[gMb1.002f"))
+        decoded = pipeline._decrypt(data)
+        self.assertTrue(decoded.startswith(b"[GENERAL]"), decoded[:80])
+        self.assertIn(b"Mass=", decoded)
 
     def test_validate_output_multi_archive_and_rejects_incomplete(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template

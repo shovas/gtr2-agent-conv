@@ -16,6 +16,12 @@ import media_gap_report as report  # noqa: E402
 
 
 class MediaGapReportTest(unittest.TestCase):
+    def test_status_notes_reflect_decode_tooling(self):
+        note = report.STATUS_NOTES["video"]
+        self.assertIn("tooling-only", note)
+        self.assertIn("Bink", note)
+        self.assertNotIn("no converter", note)
+
     def test_scan_loose_and_archive_extensions(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

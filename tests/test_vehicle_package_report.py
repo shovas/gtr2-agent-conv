@@ -123,6 +123,27 @@ class VehiclePackageReportTest(unittest.TestCase):
             self.assertEqual(res["local_archives"], 2)
             self.assertEqual(report._problem_count(res), 0, res)
 
+    def test_midname_style_token_variants_resolve(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            pkg = self._make_package(base)
+            members = [mas_tool.Entry(name=f"LIGHT_STYLE{n}_LF_A.GMT",
+                                      offset=0, size=len(template), zsize=0,
+                                      data=template)
+                       for n in (1, 2)]
+            mas_tool.write_archive(pkg / "Car.gtr", members, mas_type=0)
+            (pkg / "Car.cas").write_text(
+                " SearchPath=<TEAMDIR>\r\n MASFile=Car.gtr\r\n"
+                " MeshFile=LIGHT_STYLE<1>_LF_A.gmt\r\n", encoding="latin-1")
+            res = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertEqual(res["unresolved_meshes"], [])
+            self.assertEqual(report._problem_count(res), 0, res)
+
     def test_missing_mesh_and_stale_cas_ref_are_flagged(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

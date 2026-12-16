@@ -105,14 +105,21 @@ class SourceVFS:
     ) -> "SourceVFS":
         root = Path(source)
         entries: dict[str, SourceEntry] = {}
+        vfs_collisions: list[str] = []
         if root.is_dir():
             for path in sorted(root.rglob("*")):
                 if not path.is_file():
                     continue
                 rel = path.relative_to(root)
-                entries[rel.as_posix().lower()] = SourceEntry(
+                key = rel.as_posix().lower()
+                if key in entries:
+                    vfs_collision_note = (
+                        f"{rel.as_posix()}: loose case collision "
+                        f"{entries[key].provenance} vs loose:{path}")
+                    vfs_collisions.append(vfs_collision_note)
+                entries[key] = SourceEntry(
                     rel=rel, path=path, provenance=f"loose:{path}")
-        vfs = cls(root=root, entries=entries)
+        vfs = cls(root=root, entries=entries, collisions=list(vfs_collisions))
 
         explicit_overlays = Path(overlays) if isinstance(overlays, (str, Path)) else overlays
         if explicit_overlays:
@@ -122,11 +129,14 @@ class SourceVFS:
                 entry = SourceEntry(
                     rel=rel, data=bytes(payload),
                     provenance=f"overlay:{rel.as_posix()}")
-                if key in entries and not prefer_overlay:
+                if key in entries:
                     vfs.overlay_overridden.append(rel.as_posix())
-                    continue
-                if key in entries and prefer_overlay:
-                    vfs.overlay_overridden.append(rel.as_posix())
+                    vfs.collisions.append(
+                        f"{rel.as_posix()}: {entries[key].provenance} vs "
+                        f"{entry.provenance} ("
+                        f"{'overlay wins' if prefer_overlay else 'loose wins'})")
+                    if not prefer_overlay:
+                        continue
                 else:
                     vfs.overlay_added.append(rel.as_posix())
                 entries[key] = entry
@@ -150,17 +160,20 @@ class SourceVFS:
                     continue
                 rel = local_rel
                 key = rel.as_posix().lower()
+                provenance = f"embedded:{exe_path.name}:{display}"
                 if key in entries:
-                    if prefer_embedded:
-                        vfs.embedded_overridden.append(rel.as_posix())
-                    else:
-                        vfs.embedded_overridden.append(rel.as_posix())
+                    vfs.embedded_overridden.append(rel.as_posix())
+                    vfs.collisions.append(
+                        f"{rel.as_posix()}: {entries[key].provenance} vs "
+                        f"{provenance} ("
+                        f"{'embedded wins' if prefer_embedded else 'loose wins'})")
+                    if not prefer_embedded:
                         continue
                 else:
                     vfs.embedded_added.append(rel.as_posix())
                 entries[key] = SourceEntry(
                     rel=rel, data=data,
-                    provenance=f"embedded:{exe_path.name}:{display}")
+                    provenance=provenance)
         return vfs
 
 

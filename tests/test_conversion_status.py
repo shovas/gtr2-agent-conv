@@ -124,7 +124,8 @@ class WholeGameSummaryTest(unittest.TestCase):
         self.assertIn("1,307/1,310", vehicle["coverage"])
         self.assertNotIn("GenString tokens pending", vehicle["gap"])
         rf1 = next(f for f in cs.FAMILIES
-                   if f["format"] == "vehicle batch conversion")
+                   if f["family"] == "rFactor 1"
+                   and f["format"] == "vehicle batch conversion")
         self.assertNotIn("missing .eng/.hdc", rf1["gap"])
         self.assertNotIn("12-dir rerun pending", rf1["coverage"])
         self.assertNotIn("GenString/numeric visual tokens", rf1["gap"])

@@ -27,6 +27,14 @@ _JCA_MAGIC = b"\x0f\xb1\xff\xff"
 
 
 def _decrypt(data: bytes) -> bytes:
+    if data.startswith(b"//[[gM") and data[6:7] != b"a":
+        import isi_gm_crypt
+        name = isi_gm_crypt.detect_keynum(data)
+        if name is not None:
+            dec = isi_gm_crypt.decrypt_gm_file(
+                data, isi_gm_crypt.GM_KEYNUMS[name])
+            if dec is not None and isi_gm_crypt.printability(dec) > 0.9:
+                return dec
     if data[:4] != _JCA_MAGIC:
         return data
     import jca_crypt
@@ -1648,6 +1656,14 @@ def convert_car(source: str | Path, target: str | Path,
             mas_by_name.setdefault(rel.name.lower(), []).append(target_rel)
             mas_member_names |= member_names
         elif suffix == ".gmt":
+            import gmt_layout
+            if not gmt_layout.is_new(data):
+                import track_to_gtr2
+                converted = track_to_gtr2._convert_member_bytes(rel.name, data)
+                if converted is None:
+                    report["failed_meshes"].append(str(src / rel))
+                    continue
+                data = converted
             try:
                 gmt = parse_gmt(rel.name, data=data)
             except Exception:
@@ -2271,11 +2287,15 @@ def convert_car(source: str | Path, target: str | Path,
                 continue
             if "<" in ref:
                 # Style selector: the engine substitutes <n> from the setup.
-                # Accept local numbered variants, otherwise resolve numbered
-                # variants from the shared corpus (variant cars such as
-                # `Zonda_ R_GT` ship no meshes of their own).
-                stem = ref.split("<", 1)[0].lower()
-                pattern = re.compile(r"^" + re.escape(stem) + r"\d+\.gmt$")
+                # Accept local numbered variants (token may occur anywhere in
+                # the name, e.g. `..._STYLE<1>_LF_A.gmt` in GTL), otherwise
+                # resolve numbered variants from the shared corpus (variant
+                # cars such as `Zonda_ R_GT` ship no meshes of their own).
+                before, _, rest = ref.partition("<")
+                after = rest.split(">", 1)[1] if ">" in rest else ""
+                pattern = re.compile(
+                    r"^" + re.escape(before.lower()) + r"\d+"
+                    + re.escape(after.lower()) + r"$")
                 if any(pattern.match(name) for name in archive_entries) \
                         or any(pattern.match(name) for name in mas_member_names):
                     continue

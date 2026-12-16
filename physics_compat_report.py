@@ -32,6 +32,27 @@ _TARGET_EXT_ROLES = {
 }
 
 
+def _plain(data: bytes) -> bytes:
+    """Decrypt JCA/gMb-wrapped physics configs before parsing values."""
+    if data[:4] == b"\x0f\xb1\xff\xff":
+        try:
+            from media_tool import decrypt_jca_text
+            return decrypt_jca_text(data)
+        except Exception:
+            return data
+    if data.startswith(b"//[[gM") and data[6:7] != b"a":
+        try:
+            import isi_gm_crypt as gm
+            name = gm.detect_keynum(data)
+            if name is not None:
+                dec = gm.decrypt_gm_file(data, gm.GM_KEYNUMS[name])
+                if dec is not None and gm.printability(dec) > 0.9:
+                    return dec
+        except Exception:
+            pass
+    return data
+
+
 def classify_source(rel: Path, data: bytes) -> str | None:
     """Classify a source physics/config file into a target category."""
     suffix = rel.suffix.lower()
@@ -52,7 +73,7 @@ def classify_source(rel: Path, data: bytes) -> str | None:
 
 
 def _parse_values(data: bytes) -> dict[str, list[str]]:
-    text = data.decode("latin-1", errors="replace")
+    text = _plain(data).decode("latin-1", errors="replace")
     out: dict[str, list[str]] = defaultdict(list)
     for m in _KV_RE.finditer(text):
         value = m.group(2).split("//", 1)[0].strip().strip('"')
@@ -124,7 +145,7 @@ def collect_source_files(roots: list[Path]) -> tuple[list[tuple[str, bytes]], di
             if suffix not in _SOURCE_EXT_ROLES and suffix != ".ini":
                 continue
             try:
-                data = p.read_bytes()
+                data = _plain(p.read_bytes())
             except OSError:
                 continue
             cat = classify_source(p, data)
@@ -183,6 +204,32 @@ def compare_stats(source: dict, target: dict) -> dict:
     return report
 
 
+def format_markdown(report: dict) -> str:
+    """Render a compact Markdown compatibility summary table."""
+    lines = [
+        "# Physics compatibility summary (source vs stock GTR2)",
+        "",
+        "Generated from local corpus envelopes; values require unit/range",
+        "review before rescaling (no silent equivalence is assumed).",
+        "",
+        "| Category | Source files | Target files | Shared/Source keys | "
+        "Out-of-range keys | Status |",
+        "|---|---:|---:|---:|---:|---|",
+    ]
+    for cat, row in sorted(report.get("categories", {}).items()):
+        lines.append(
+            f"| {cat} | {row.get('source_files', 0)} | "
+            f"{row.get('target_files', 0)} | "
+            f"{row.get('shared_keys', 0)}/{row.get('source_keys', 0)} | "
+            f"{row.get('numeric_out_of_target_range_count', 0)} | "
+            f"{row.get('compatibility_status', '')} |")
+    lines.append("")
+    lines.append("Out-of-envelope keys are reported as warnings, not as proven "
+                 "unit conversions; see `physics_compat_report.py --json` for "
+                 "per-key source/target ranges and source-only keys.")
+    return "\n".join(lines) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--family", action="append", default=[],
@@ -190,6 +237,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", action="append", default=[],
                     help="explicit source vehicle root")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--markdown", action="store_true",
+                    help="print a Markdown compatibility summary table")
     args = ap.parse_args(argv)
     from vehicle_batch import FAMILIES, family_root
     roots = [family_root(f) for f in args.family] if args.family else []
@@ -209,6 +258,8 @@ def main(argv: list[str] | None = None) -> int:
     }
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
+    elif args.markdown:
+        print(format_markdown(report), end="")
     else:
         print(f"source files: {sum(source_stats['counts'].values())} "
               f"target files: {sum(target_stats['counts'].values())}")

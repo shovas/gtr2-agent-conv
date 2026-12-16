@@ -41,6 +41,14 @@ _PHYSICS_SUFFIXES = (".eng", ".grb", ".hdc", ".tyr", ".dmg", ".hed", ".sp", ".au
 
 
 def _plain(data: bytes) -> bytes:
+    if data.startswith(b"//[[gM") and data[6:7] != b"a":
+        import isi_gm_crypt
+        name = isi_gm_crypt.detect_keynum(data)
+        if name is not None:
+            dec = isi_gm_crypt.decrypt_gm_file(
+                data, isi_gm_crypt.GM_KEYNUMS[name])
+            if dec is not None and isi_gm_crypt.printability(dec) > 0.9:
+                return dec
     if data[:4] == _JCA_MAGIC:
         try:
             return decrypt_jca_text(data)
@@ -390,8 +398,11 @@ def audit_vehicle_package(package: str | Path, *,
             if low in members or low in all_file_names:
                 continue
             if "<" in ref:
-                stem = ref.split("<", 1)[0].lower()
-                pattern = re.compile(r"^" + re.escape(stem) + r"\d+\.gmt$")
+                before, _, rest = ref.partition("<")
+                after = rest.split(">", 1)[1] if ">" in rest else ""
+                pattern = re.compile(
+                    r"^" + re.escape(before.lower()) + r"\d+"
+                    + re.escape(after.lower()) + r"$")
                 if any(pattern.match(m) for m in members) or any(
                         pattern.match(n) for n in all_archive_member_names):
                     continue

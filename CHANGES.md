@@ -2,6 +2,47 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 22:20:00 -0500 - Add HAT safety, SourceVFS collisions, physics markdown and archive sync helper
+
+- Added `hat_safety.py` (leaf-triangle geometry metrics + opt-in safety thresholds
+  based on ac2gtr2 notes; stock GTR2 HAT passes default checks while reporting the
+  long/needle tail; synthetic degenerate triangle detected) with quick
+  `tests/test_hat_safety.py`.
+- `source_vfs.py`: tracks case-insensitive loose collisions and overlay/embedded vs
+  loose conflicts with winner/provenance in `collisions`/`provenance_summary()`;
+  quick `tests/test_source_vfs.py` covers precedence/collision/case-insensitive lookup.
+- `physics_compat_report.py`: decrypts JCA/gMb-wrapped source configs before parsing,
+  and adds `--markdown`/`format_markdown()` summary table with test.
+- `archive_manifest_sync.py`: reusable MANIFEST/README count/byte/hash sync helper —
+  used to sync archive to **1,643 entries / 104,020,371 bytes** (SHA-256 clean) after
+  the evening vehicle reports; added test in `tests/test_docs_consistency.py`.
+- `media_gap_report.py`: Bink/video status note corrected to “tooling-only” (decode
+  via ffmpeg/libbink exists; packaging unwired) with test; `docs/current-mission.md`
+  N2/N6/N13/N25 statuses updated. Quick tier 325 tests / 0 failures / 3 skipped
+  (50 modules, 37.1 s).
+
+## 2026-12-15 22:15:00 -0500 - Fix legacy car conversion and run full GTL/GTR1/GSC-family vehicle batches
+
+- Legacy car converter fixes: (1) loose old-layout/GSC-encrypted `.gmt` files in car
+  trees convert through `track_to_gtr2._convert_member_bytes` instead of being copied
+  raw (fixed 118 bad-magic members in Top Race); (2) `gMb1.002f` encrypted
+  `.hdv/.ini/.pm/.tbc` configs decrypt via `isi_gm_crypt` in `convert_car` and
+  `vehicle_package_report` (fixed TRV6/TC2000/Superleague physics/source-compare);
+  (3) mid-name `<N>` style tokens (`..._STYLE<1>_LF_A.gmt`) resolve numbered
+  local/archive/corpus variants in converter and auditor (fixed GTL 1,230 unresolved
+  CAS refs -> 0).
+- Full post-packaging batches archived under `../gtr2-project-archive/conversion-reports/vehicles/`:
+  GTL 29/29 model roots (96 cars, 3,607 meshes, 13,903 members, 201 textures, 0
+  invalid); GTR1 19/19 (232 cars, 2,855 meshes, 5,113 members, 960 textures, 0
+  invalid; 214 report refs classified as 152 external/shared mesh refs, 3 gear
+  warnings); Top Race 2/2 (41/154/592/241, 0 invalid); Superleague 2/2 (19/128/445/
+  91, 0 invalid, 3 non-fatal `.hdc` refs); TC2000 1/1 (36/277/685/185, 0 invalid,
+  14/14 `.hdv`→`.hdc`); Lexus 1/1 (11/94/217/11, 0 invalid, 1 gear warning).
+- Tests added in `tests/test_race07_vehicle_pipeline.py` and
+  `tests/test_vehicle_package_report.py`; quick tier 317 tests / 0 failures / 3
+  skipped (48 modules, 35.9 s). Dashboard/coverage/matrix/plan updated; Race07 full
+  batch still in flight at entry time.
+
 ## 2026-12-15 22:05:00 -0500 - Centralize TMPDIR paths and randomize tool output defaults
 
 - Added `tmp_paths.py` (`scratch_root()`, `opencode_dir()`,

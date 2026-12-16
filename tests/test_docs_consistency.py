@@ -1,6 +1,7 @@
 """Quick-tier guards for cross-document, dashboard and archive truth consistency."""
 import hashlib
 import json
+import os
 import re
 import sys
 import unittest
@@ -36,6 +37,13 @@ class DashboardTruthTest(unittest.TestCase):
         gsc = next(f for f in fams if f["family"] == "GSC family")
         self.assertIn("GSC 13/13", gsc["coverage"])
         self.assertIn("Copa 2/2 (18/910/1,234/52 clean)", vehicle["coverage"])
+        by_fmt = {(f["family"], f["format"]): f for f in fams}
+        self.assertIn("29/29", by_fmt[("GT Legends", "vehicle batch conversion")]["coverage"])
+        self.assertIn("19/19", by_fmt[("GTR 2004", "vehicle batch conversion")]["coverage"])
+        self.assertIn("2/2", by_fmt[("Top Race 2009", "GMT meshes + track packages")]["coverage"])
+        self.assertIn("2/2", by_fmt[("Superleague F2009", "config parsers + track packages")]["coverage"])
+        self.assertIn("1/1", by_fmt[("TC 2000", "RCD/talent configs + track packages")]["coverage"])
+        self.assertIn("1/1", by_fmt[("Lexus IS F Track Time", "old-layout GMTs")]["coverage"])
         blockers = " ".join(
             f"{b['issue']} {b['state']} {b['detail']}" for b in cs.BLOCKERS)
         self.assertIn("AMS embedded EXE vehicle configs", blockers)
@@ -60,6 +68,8 @@ class DashboardTruthTest(unittest.TestCase):
                 "per-vehicle GenString tokens pending",
                 "representative vehicle packaging verified",
                 "38/102/16 car stubs",
+                "full post-packaging vehicle batch pending",
+                "full post-packaging vehicle batches pending",
                 "CUBE MTS 4.20 / skinned geometry",
                 "complete artifact set re-run in progress"):
             self.assertNotIn(stale, text)
@@ -80,19 +90,26 @@ class DocsTruthTest(unittest.TestCase):
         doc = _read("docs/simulator-coverage.md")
         for needle in ("1,307/1,310", "full 13/13 model roots",
                        "full 2/2 model roots", "21/21 model roots",
-                       "364 embedded entries", "VEHICLE.MAS"):
+                       "364 embedded entries", "VEHICLE.MAS",
+                       "29/29 model roots", "19/19 model roots",
+                       "tc2000_full_batch_20261215.json"):
             self.assertIn(needle, doc)
         for stale in ("older 12-dir batch rerun pending",
                       "source vehicle denominator and full batch pending",
                       "AMS embedded configs encrypted/unsupported",
                       "365 embedded resources decode-failed",
-                      "representative `PaceCar/VectraGT_SC`"):
+                      "representative `PaceCar/VectraGT_SC`",
+                      "full post-packaging vehicle batch pending (N3/N9)"):
             self.assertNotIn(stale, doc)
 
     def test_matrix_full_plan_capabilities_corpus_summary_current(self):
         matrix = _read("docs/conversion-matrix.md")
-        self.assertIn("1,307/1,310", matrix)
+        for needle in ("1,307/1,310", "29/29 model roots",
+                       "19/19 model roots", "toprace_full_batch_20261215.json",
+                       "tc2000_full_batch_20261215.json"):
+            self.assertIn(needle, matrix)
         self.assertNotIn("legacy car data uninvestigated", matrix)
+        self.assertNotIn("full post-packaging batch pending", matrix)
         plan = _read("docs/full-conversion-plan.md")
         for stale in ("full 12-dir rerun pending",
                       "reused GTR1 TRKs still need GTR2 shared-name conventions",
@@ -132,6 +149,25 @@ class DocsTruthTest(unittest.TestCase):
 
 
 class ArchiveConsistencyTest(unittest.TestCase):
+    def test_sync_archive_helper_updates_manifest_and_readme(self):
+        import tempfile
+        import archive_manifest_sync as sync
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            (root / "README.md").write_text(
+                "Archive holds **1 files on disk**; lists **0 entries**, "
+                "**0 bytes (~0.00 MB)**.\n", encoding="utf-8")
+            (root / "a.txt").write_bytes(b"abc")
+            result = sync.sync_archive(root)
+            self.assertEqual(result["files"], 2)
+            readme = (root / "README.md").read_text(encoding="utf-8")
+            self.assertIn("**3 files on disk**", readme)
+            self.assertIn("lists **2 entries**,", readme)
+            self.assertIn(f"**{result['bytes']:,} bytes", readme)
+            again = sync.sync_archive(root)
+            self.assertEqual(result, again)
+
     def test_manifest_and_readme_consistent(self):
         manifest_path = ARCHIVE / "MANIFEST.json"
         if not manifest_path.is_file():

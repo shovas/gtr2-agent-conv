@@ -370,6 +370,20 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   old-format `.aiw`/5 `.prt` + `VEHICLE.MAS` 56 `.veh`/1 `.vhs` (custom
   extraction/mapping required). Report
   `conversion-reports/tracks/track_source_gap_20261215.json`.
+- **Legacy car conversion fixes + full batches (2026-12-15 evening)**: loose
+  old-layout/GSC-encrypted `.gmt` car files now convert via `track_to_gtr2._convert_member_bytes`
+  instead of being copied raw (fixed 118+ bad-magic members in Top Race); gMb1.002f
+  encrypted `.hdv/.ini/.pm/.tbc` configs decrypt via `isi_gm_crypt` in `convert_car` and
+  `vehicle_package_report` (fixed TRV6/TC2000/Superleague physics); mid-name `<N>`
+  style tokens (`..._STYLE<1>_LF_A.gmt`) resolve numbered local/archive/corpus variants
+  in converter and auditor (GTL 0 unresolved). Full batch reports:
+  `gtl_full_batch_20261215.json` (29/29 roots, 96 cars, 3,607 meshes, 13,903 members,
+  201 textures, 0 invalid), `gtr1_full_batch_20261215.json` (19/19, 232 cars, 2,855
+  meshes, 5,113 members, 960 textures, 0 invalid; 152 external/shared mesh refs),
+  `toprace_full_batch_20261215.json` (2/2, 41/154/592/241, 0 invalid),
+  `superleague_full_batch_20261215.json` (2/2, 19/128/445/91, 0 invalid, 3 non-fatal
+  hdc refs), `tc2000_full_batch_20261215.json` (1/1, 36/277/685/185, 0 invalid),
+  `lexus_full_batch_20261215.json` (1/1, 11/94/217/11, 0 invalid, 1 gear warning).
 - **Physics checks**: `vehicle_physics_checks.py` now searches nested team paths
   recursively for `.eng/.grb/.hdc/.tyr` (multi-team trees such as Copa `Marcas`).
 - **Typical commands**:

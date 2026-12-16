@@ -1,5 +1,20 @@
 # Knowledge changelog
 
+## 2026-12-15 22:20:00 -0500
+- Added `hat_safety.py` metrics/validator + tests (N13 partial); `SourceVFS` collision
+  precedence/provenance reporting + `test_source_vfs.py` (N2 partial);
+  `physics_compat_report` JCA/gMb decrypt + `--markdown` table + test (N6 partial);
+  `archive_manifest_sync.py` reusable archive manifest/README sync helper (archive
+  now 1,643 entries / 104,020,371 bytes); corrected Bink status note + test.
+  Quick 325/0/3 in 50 modules (37.1 s).
+## 2026-12-15 22:15:00 -0500
+- Fixed legacy car conversion: loose old-layout/GSC GMTs convert in `convert_car`;
+  gMb1.002f encrypted configs decrypt in `convert_car`/package auditor; mid-name
+  `<N>` style tokens resolve numbered variants in converter/auditor. Full batches
+  archived: GTL 29/29 (96 cars/3,607 meshes/13,903 members/201 textures, 0 invalid),
+  GTR1 19/19 (232/2,855/5,113/960, 0 invalid; 152 external refs), Top Race 2/2
+  (41/154/592/241), Superleague 2/2 (19/128/445/91), TC2000 1/1 (36/277/685/185,
+  14/14 hdv), Lexus 1/1 (11/94/217/11). Quick 317/0/3 in 48 modules (35.9 s).
 ## 2026-12-15 22:05:00 -0500
 - Added `tmp_paths.py` central TMPDIR helpers + `tests/test_tmp_paths.py`; switched
   predictable output defaults in `gtr2_drive_linux.py`/`gtr2_x11_nav.py`/

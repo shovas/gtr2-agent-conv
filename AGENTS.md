@@ -67,7 +67,9 @@ Automatically Git commit each successful, verified, logically coherent change us
   `anm_format.py`, `vrl_to_gmt.py`, `gtr1_to_gmt.py`, `batch_convert.py`,
   `validate_conversion.py`, `corpus_diff.py`, `validate_materials.py`,
   `conversion_status.py`, `runtime_sandbox.py`, `tmp_paths.py` (central scratch
-  root/random output helpers). Usage: `FEATURES.md`.
+  root/random output helpers), `hat_safety.py` (HAT leaf-triangle safety metrics),
+  `archive_manifest_sync.py` (sync archive MANIFEST/README counts). Usage:
+  `FEATURES.md`.
 
 ## Key locations
 All `../` game installs are **read-only references**: never copy game data,

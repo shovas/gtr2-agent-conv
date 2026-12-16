@@ -1,6 +1,13 @@
 # HAT track data
 
 - Container: gzip + gMb; variants `gMb1.000f`, `gMb1.002f`, `Ver 0.08`.
+- Safety metrics (2026-12-15): `hat_safety.leaf_triangle_metrics()` reports
+  per-leaf degenerate/repeated/non-finite/needle/long-edge counts and edge/area
+  percentiles; `hat_safety.hat_safety_problems()` enforces hard degeneracy plus
+  optional strict `max_edge`/`max_needle_fraction` thresholds (`NEEDLE_SPAN_M=50`,
+  `NEEDLE_WIDTH_M=10` from ac2gtr2 notes). Stock GTR2 HATs pass default checks
+  while retaining a small long/needle tail; tests in `tests/test_hat_safety.py`.
+  Mesh-derived off-line terrain sampling remains open (N13).
 - Header: layout signature + grid params + three counts at body+36/40/44
   (polygons, bisection nodes, 16-byte records).
 - Node grammar from GTL.exe `0x451080`/`0x4503c0`: `[u32,u32,i8 control]`;
