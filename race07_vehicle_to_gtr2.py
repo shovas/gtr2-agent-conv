@@ -2633,6 +2633,16 @@ def _fix_car_keys(data: bytes) -> bytes:
         data = gtl._set_gdb_key(data, "Driver2", present["driver2"])
     if "UPDATE_ME" in present.get("pitgroup", ""):
         data = gtl._set_gdb_key(data, "PitGroup", '""')
+    # Source stubs may reference parent-directory stock shared files
+    # (e.g. RaceRoom2 RadicalSR3 ``HeadPhysics=../headphysics.hed``); GTR2
+    # resolves these shared files by basename in the Teams root.
+    for key, value in list(present.items()):
+        if key not in ("headphysics", "sounds"):
+            continue
+        clean = value.split("//", 1)[0].strip().strip('"')
+        base = clean.replace("\\", "/").rsplit("/", 1)[-1]
+        if base.lower() in _GTR2_SHARED_CAR_FILES and clean != base:
+            data = gtl._set_gdb_key(data, key, base)
     text = data.decode("latin-1")
     lines = text.splitlines(keepends=True)
     engines = [ln for ln in lines if re.match(r"\s*Engine\s*=", ln, re.I)]

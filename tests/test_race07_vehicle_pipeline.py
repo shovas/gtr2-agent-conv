@@ -708,6 +708,14 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             result = pipeline.validate_output(dst)
             self.assertTrue(result["ok"], result["errors"])
 
+    def test_car_shared_ref_paths_normalized(self):
+        data = (b'Driver1="A"\r\nDriver2="B"\r\n'
+                b"HeadPhysics=../headphysics.hed\r\n"
+                b"Sounds=..\\default.aud\r\n")
+        out = pipeline._fix_car_keys(data).decode("latin-1")
+        self.assertIn("headphysics = headphysics.hed", out)
+        self.assertIn("sounds = default.aud", out)
+
     def test_ambiguous_mas_basename_reported_via_vfs(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

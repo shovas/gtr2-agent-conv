@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-16 03:45:00 -0500
+- Completed N30: RaceRoom1 3/3 models/38 cars/192 meshes/512 members/240 textures
+  (35.29 s) and RaceRoom2 6/6/102/459/1,239/593 (73.62 s) clean after shared
+  HeadPhysics/Sounds stub normalization; Volvo clean; reports archived.
 ## 2026-12-16 03:30:00 -0500
 - NumPy-vectorized JCA Blowfish + schedule cache + fast XOR (281 KB 0.597→0.020 s);
   full Volvo vehicle batch clean 8/8 models/16 cars/444 meshes/962 members/210

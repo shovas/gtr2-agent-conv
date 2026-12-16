@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 03:45:00 -0500 - Complete RaceRoom1/2 vehicle batches and N30
+
+- Normalized source `.car` stub shared refs (`HeadPhysics=../headphysics.hed`,
+  `Sounds=../default.aud`) to stock shared basenames, clearing 20 RadicalSR3
+  validation errors (quick test added).
+- Full RaceRoom1 batch clean: 3/3 models, 38 cars, 192 meshes, 512 members,
+  240 textures, 35.29 s; RaceRoom2 clean: 6/6 models, 102 cars, 459 meshes,
+  1,239 members, 593 textures, 73.62 s; both 0 invalid (1 non-fatal derived-power
+  warning each). N30 completed alongside Volvo clean batch.
+
 ## 2026-12-16 03:30:00 -0500 - Accelerate JCA decryption and complete Volvo vehicle batch
 
 - Added NumPy-vectorized Blowfish JCA blocks (with pure-Python fallback/Tests),

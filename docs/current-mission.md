@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 355 (0 failures, 8 skipped, 51 modules) | 32.2 s (2026-12-16 run after NumPy JCA + Volvo batch) | First for any scoped change |
+| Quick | 356 (0 failures, 8 skipped, 51 modules) | 31.9 s (2026-12-16 run after RaceRoom1/2 full batches + N30) | First for any scoped change |
 | Normal | 562 (0 failures, 10 skipped, 74 modules) | 550.2 s (2026-12-16 run after N8 shared-metadata wiring; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -927,7 +927,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,661 entries / 104,879,919 bytes, SHA-256 clean).
+the sync helper updated it to 1,663 entries / 104,917,825 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1811,7 +1811,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N27 | P2 | Durable runtime backup / tmpfiles resilience | user decision | bounded session | **DONE 2026-12-15**: durable 3.6 GB backup at `../gtr2-restored-runtime-20261215/` (symlinks/text refs rewritten; 0 broken prefix links; `umu-run cmd.exe /c ver` exit 0 Windows 10.0.19045); restore steps documented |
 | N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | Script/process documented and tested; remaining titles have dated audits/deltas; scratch cleaned and reports archived |
 | N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **PARTIAL/DONE 2026-12-15**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; remaining AMS subset encrypted-glass class already triaged archive-side |
-| N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | **PARTIAL 2026-12-16**: NumPy Blowfish JCA (281 KB 0.597→0.020 s; cached 0.013 s) + schedule cache + fast XOR; **Volvo full batch clean 8/8 models/16 cars/444 meshes/962 members/210 textures in 50.23 s**; RaceRoom1/2 batches remaining |
+| N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | **DONE 2026-12-16**: NumPy Blowfish JCA (281 KB 0.597→0.020 s; cached 0.013 s) + schedule cache + fast XOR; **Volvo 8/8 models/16 cars/444 meshes/962 members/210 textures clean (50.23 s); RaceRoom1 3/3/38 cars/192/512/240 clean (35.29 s); RaceRoom2 6/6/102 cars/459/1,239/593 clean (73.62 s)**; shared HeadPhysics/Sounds stub refs normalized |
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | Bink note corrected; proven low-risk NASCAR `.hdr/.dat`/UI/gauge/texture paths wired or explicitly classified; `.anm` packaging gap documented with counts |
 | N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PARTIAL 2026-12-16**: **56/56 `.VEH` car packages converted/audit-clean** (336/336 CDB VRLs, report `scgt_all_vehicles_20261216.json`); `scgt_scene.py` parsed 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT, synthesized GTR2 GDB metadata, classified TRK/AIW blockers |
 | N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | **DONE 2026-12-16**: fresh normal 74 modules/562 tests/0 failures/10 skips (550.2 s), quick 51/353/0/8 (63.7 s host load); runner skip-detail bug fixed; exact names/reasons documented in `docs/testing-protocol.md` |
@@ -3314,7 +3314,7 @@ below is an executable next step; update the matching card/queue when it lands.
   safe fixes tested; no unexplained counts. **Budget:** 1 session. **Evidence:** updated
   archived reports/tests.
 
-**N30 — RaceRoom JCA performance profiling/caching + legacy RaceRoom/Volvo batches (P2) — PARTIAL/PROGRESS 2026-12-16: vectorized JCA + Volvo batch clean**
+**N30 — RaceRoom JCA performance profiling/caching + legacy RaceRoom/Volvo batches (P2) — DONE 2026-12-16**
 - **Progress 2026-12-16:** replaced the pure-Python per-block Blowfish hot loop in
   `jca_crypt` with a NumPy-vectorized path (exact parity vs pure Python tested in
   `tests/test_isi_crypt.py`), cached key schedules, and C-level XOR translation.
@@ -3323,7 +3323,13 @@ below is an executable next step; update the matching card/queue when it lands.
   path. Previously Volvo batch exceeded 15 min and was terminated; full Volvo batch
   now completes in **50.23 s**: **8/8 model roots, 16 cars, 444 meshes, 962 archive
   members, 210 textures, 0 failed/unresolved/invalid**, all audit problems 0
-  (`volvo_full_batch_20261216.json`). RaceRoom1/2 full batches remain to rerun.
+  (`volvo_full_batch_20261216.json`). **RaceRoom1/2 full batches also clean:**
+  RaceRoom1 3/3 models = 38 cars / 192 meshes / 512 members / 240 textures in
+  35.29 s (`raceroom1_full_batch_20261216.json`; 1 non-fatal derived-power warning);
+  RaceRoom2 6/6 models = 102 cars / 459 meshes / 1,239 members / 593 textures in
+  73.62 s (`raceroom2_full_batch_20261216.json`; 1 non-fatal derived-power warning);
+  fixed source stub `HeadPhysics=../headphysics.hed`/`Sounds=../default.aud` to
+  stock shared basenames (cleared 20 RadicalSR3 invalid refs). N30 done.
 - **Why:** `vehicle_batch` on one RaceRoom model timed out (~2 min); pure-Python JCA is
   slow; RaceRoom1/2 and Volvo legacy car/track batches remain stale.
 - **Steps:**
