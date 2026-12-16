@@ -1,5 +1,11 @@
 # Knowledge changelog
 
+## 2026-12-16 10:00:00 -0500
+- All 36 old-failed AMS track layouts regenerated/audited: 53,309 converted/
+  8,549 copied/0 failed/61,858 written (old 50,864/8,531/2,445/59,395);
+  36/36 audit-clean/0 problems (36 TRKs/657 mesh refs/44,751 AIW waypoints/47 GDB/
+  180 sampled GMTs); all 46/46 old AMS failed archive entries resolved; report
+  `ams_failed_layouts_resolved_20261216.json` + `ams_failed_layouts_resolved_v6_20261216/`.
 ## 2026-12-16 09:30:00 -0500
 - Re-audited archived AMS/SCE/Copa failed track archives with current decoder:
   21 archives/24,069 members all converted 0 failed (all 14 SCE 12,845; Copa

@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 10:00:00 -0500 - Regenerate all 36 old-failed AMS track layouts and resolve 46 failed archives
+
+- Regenerated all **36** Automobilista layouts with previously failed members using the current decoder (35 newly in 1,532.7 s with 4 concurrent layouts; Caruaru v6 from the representative pass): **53,309 converted, 8,549 copied, 0 failed, 61,858 written** (old 50,864 / 8,531 / 2,445 / 59,395; delta +2,445 converted, +2,463 written).
+- All **46/46** archived AMS failed archive entries resolved (`failed=0`); every package's written count matches on-disk archive members (0 mismatches).
+- Audited all 36 packages: **36/36 audit-clean, 0 problems** — 36 TRKs, 657 TRK mesh refs, 44,751 AIW waypoints, 47 GDB files, 180 sampled GMTs with 0 parse errors and 0 material warnings.
+- Archived `ams_failed_layouts_resolved_20261216.json` plus per-layout reports/logs under `ams_failed_layouts_resolved_v6_20261216/`; archive synced 1,848 entries/110,007,349 bytes; updated matrix/simulator-coverage/capabilities/current-mission.
+
 ## 2026-12-16 09:30:00 -0500 - Re-audit archived AMS/SCE/Copa failed track archives with current decoder
 
 - Fresh current-decoder scans: all 14 previously failed Stock Car Extreme archives **12,845/12,845 members converted, 0 failed**; Copa TarumaPatch **261/261, 0 failed**; 6 representative Automobilista failed archives **10,963/10,963, 0 failed** (plus prior CaruaruMesh 722/722) = **24,069/24,069 fresh members, 0 failed** across 21 archives. 40 other old AMS failed archives remain bounded-unscanned; no residual failure class observed in scanned archives.
