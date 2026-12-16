@@ -7,16 +7,28 @@ not a second mission doc — verified state still lives in
 
 ---
 
-## Worker session (other agent, active at protocol adoption)
+## Worker session 2026-12-16 (active)
 
 - Role: Worker / Executor
-- Task: reviewer-plan-20261216 §2 — land the material/mesh-table/ISI-media fix
-- Claimed (dirty in tree at 2026-12-16 17:00 -0500, do not touch):
-  `gmt_layout.py`, `tests/test_gmt_layout.py`, `track_to_gtr2.py`
-- Locks held: none recorded
-- Started: before 2026-12-16 16:54 -0500 (WIP observed by reviewer session)
-- Status: IN PROGRESS — reviewer committed around this WIP (`019ed6f`),
-  path-scoped; WIP untouched. Worker: please confirm/adopt this entry.
+- Task: reviewer-plan-20261216 §2 + §4 cell 1 — land material/mesh-table/ISI-media
+  fix (including GMT Table-A generation for engine HAT/raycast) and prove GSC
+  Velopark converted-track runtime entry
+- Claimed files: `gmt_layout.py`, `track_to_gtr2.py`, `tests/test_gmt_layout.py`,
+  `docs/current-mission.md` (task hunks), `CHANGES.md` (new entry),
+  `docs/format-findings.md` / `docs/negative-results-index.md` (evidence hunks),
+  `docs/agent-board.md` (this section)
+- Adopting WIP: yes — the dirty `gmt_layout.py` / `track_to_gtr2.py` /
+  `tests/test_gmt_layout.py` observed by reviewer at 16:54 are this worker's
+  in-progress §2 changes; owner is active.
+- Locks: CONVERSION LOCK (Velopark v4 regen), RUNTIME LOCK (standalone Wine
+  :79 cell 1 test) — released after each bounded run; TEST LOCK for targeted
+  / quick / normal tiers
+- Started: before 2026-12-16 16:54 -0500; active 2026-12-16 17:05 -0500
+- Budget/tests: targeted gmt_layout + new table/decrypt/disambiguation tests,
+  quick/normal per testing protocol, ≤4 runtime entry attempts
+- Status: ACTIVE — table-A root cause found (missing Table A made engine HAT
+  build write 0-record cache then crashed SpecialFX::Init); implementing and
+  validating next. Reviewer-plan §3 disk cleanup + §7 truth pass queued after §2.
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 
