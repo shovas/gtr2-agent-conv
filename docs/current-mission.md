@@ -3337,7 +3337,7 @@ below is an executable next step; update the matching card/queue when it lands.
   validation and classified residuals, or exact unsupported evidence recorded. **Budget:**
   1–2 bounded sessions. **Evidence:** archive reports + tests.
 
-**N33 — Test-tier measurement reconciliation & skipped-test audit (P2) — PARTIAL 2026-12-15: normal 544/0/5 in 74 modules (606.2 s) recorded; skip-name audit pending**
+**N33 — Test-tier measurement reconciliation & skipped-test audit (P2) — PARTIAL 2026-12-16: normal 551/0/5 in 74 modules (506.5 s), quick 342/0/3 in 51 modules; skip-name audit pending**
 - **Why:** quick/normal/full counts and module counts drift (quick 305/46, normal 510/
   68 vs `--list` 69, full 1,041; 3 quick skips).
 - **Steps:**
