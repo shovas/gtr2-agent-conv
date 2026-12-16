@@ -372,6 +372,161 @@ def read_gsc_geometry(data: bytes) -> dict | None:
     return result
 
 
+def read_gtr1_gmotor(data: bytes) -> dict | None:
+    """Decode the GTR1 ``GMOTOR_GMT_1.00`` container geometry variant.
+
+    Observed on the 3 remaining GTR1 archive members (Barcelona HOUSERED/
+    TOWERCONTROL, Spa TRACK): 48-byte vertex records carry pos xyz, normal xyz,
+    colour word 0x00ffffff, pad, then UV/extra floats at +32/+36.  Vertex runs
+    (identified by the white colour word at +24) are followed by u16 index
+    arrays up to the next run/EOF.  Housered's sequential 3-index triangle-list
+    buffers are distinguished from triangle-strip buffers with degenerate
+    separators by index length and vertex-normal agreement.
+    """
+    if not data.startswith(b"GMOTOR_GMT_1.00\x00"):
+        return None
+    color = b"\xff\xff\xff\x00"
+    positions_all = []
+    offsets = []
+    start = 0
+    while True:
+        idx = data.find(color, start)
+        if idx < 0:
+            break
+        offsets.append(idx)
+        start = idx + 1
+    if not offsets:
+        return None
+    raw_runs = []
+    run = [offsets[0]]
+    for off in offsets[1:]:
+        if off - run[-1] == 48:
+            run.append(off)
+        else:
+            raw_runs.append(run)
+            run = [off]
+    raw_runs.append(run)
+    valid_runs = []
+    for group in raw_runs:
+        if len(group) < 3:
+            continue
+        vstart = group[0] - 24
+        if vstart < 0 or vstart + len(group) * 48 > len(data):
+            continue
+        records = []
+        ok = True
+        for i in range(len(group)):
+            off = vstart + i * 48
+            x, y, z, nx, ny, nz = struct.unpack_from("<6f", data, off)
+            color_word, pad = struct.unpack_from("<II", data, off + 24)
+            u, v = struct.unpack_from("<2f", data, off + 32)
+            vals = (x, y, z, nx, ny, nz, u, v)
+            if not all(math.isfinite(val) for val in vals):
+                ok = False
+                break
+            if any(abs(val) >= 1e6 for val in (x, y, z)):
+                ok = False
+                break
+            if abs(math.sqrt(nx * nx + ny * ny + nz * nz) - 1.0) > 0.01:
+                ok = False
+                break
+            if color_word != 0x00FFFFFF or pad != 0:
+                ok = False
+                break
+            records.append(((x, y, z), (nx, ny, nz), (u, v)))
+        if ok:
+            valid_runs.append((vstart, records))
+    if not valid_runs:
+        return None
+    valid_runs.sort(key=lambda item: item[0])
+
+    def _normal_score(tris, verts):
+        if not tris:
+            return 0.0
+        total = 0.0
+        for a, b, c in tris:
+            pa, pb, pc = verts[a][0], verts[b][0], verts[c][0]
+            u = (pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2])
+            v = (pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2])
+            fn = (u[1] * v[2] - u[2] * v[1],
+                  u[2] * v[0] - u[0] * v[2],
+                  u[0] * v[1] - u[1] * v[0])
+            length = math.sqrt(sum(c * c for c in fn))
+            if length < 1e-12:
+                continue
+            dot = sum(fn[k] * verts[a][1][k] for k in range(3)) / length
+            total += abs(dot)
+        return total / len(tris)
+
+    def _valid_triangles(raw_tris, verts):
+        out = []
+        for a, b, c in raw_tris:
+            if len({a, b, c}) != 3:
+                continue
+            pa, pb, pc = verts[a][0], verts[b][0], verts[c][0]
+            u = (pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2])
+            v = (pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2])
+            fn = (u[1] * v[2] - u[2] * v[1],
+                  u[2] * v[0] - u[0] * v[2],
+                  u[0] * v[1] - u[1] * v[0])
+            if sum(c * c for c in fn) < 1e-18:
+                continue
+            out.append((a, b, c))
+        return out
+
+    positions = []
+    normals = []
+    uvs = []
+    triangles = []
+    submeshes = []
+    for index, (vstart, verts) in enumerate(valid_runs):
+        nverts = len(verts)
+        vend = vstart + nverts * 48
+        next_start = (valid_runs[index + 1][0] if index + 1 < len(valid_runs)
+                      else len(data))
+        gap = next_start - vend
+        if gap < 0 or gap % 2:
+            return None
+        indices = struct.unpack_from(f"<{gap // 2}H", data, vend)
+        if indices and max(indices) >= nverts:
+            return None
+        list_tris = [
+            (indices[i], indices[i + 1], indices[i + 2])
+            for i in range(0, len(indices) - 2, 3)]
+        strip_tris = [
+            (indices[i], indices[i + 1], indices[i + 2])
+            for i in range(len(indices) - 2)]
+        list_valid = _valid_triangles(list_tris, verts)
+        strip_valid = _valid_triangles(strip_tris, verts)
+        use_list = False
+        if len(indices) == nverts and nverts % 3 == 0 and list_valid:
+            use_list = (_normal_score(list_valid, verts)
+                        >= _normal_score(strip_valid, verts) - 0.05)
+        chosen = list_valid if use_list else strip_valid
+        if not chosen:
+            return None
+        base = len(positions)
+        for pos, normal, uv in verts:
+            positions.append(pos)
+            normals.append(normal)
+            uvs.append(uv)
+        local_tris = [(base + a, base + b, base + c)
+                      for a, b, c in chosen]
+        triangles.extend(local_tris)
+        submeshes.append({
+            "vertex_offset": vstart, "vertex_count": nverts,
+            "index_offset": vend, "index_count": len(indices),
+            "primitive": "triangle_list" if use_list else "triangle_strip",
+            "triangle_count": len(local_tris),
+        })
+    if not positions or not triangles:
+        return None
+    return {
+        "positions": positions, "normals": normals, "uvs": uvs,
+        "triangles": triangles, "submeshes": submeshes,
+    }
+
+
 def read_gtr1_object_mesh(data: bytes) -> dict | None:
     """Decode the GTR1 descriptor-less variant via the object-table streams.
 

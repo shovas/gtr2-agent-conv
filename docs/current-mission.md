@@ -262,13 +262,16 @@ corpus, and all remaining limitations explicitly justified with evidence.
 - **RaceGMT**: full corpus run (2026-12-13) 643/643 written, 0 failures - also confirms
   the case-insensitive scanner finds every RaceGMT file; all 643 outputs re-parse with
   0 material problems.
-- **GTR1 (GTR1Vanilla)**: 430 `.gtr` archives; 36,125/36,128 GMTs decode after the
-  descriptor-fallback fix (was 34,816/36,128). Meshes whose descriptor index list is
-  degenerate (all zeros, formerly the "placeholder" failures such as Monza fences and
-  the Viper brake lights) now fall back to their rF1-style object mesh; only 3
-  `GMOTOR_GMT_1.00` files (Barcelona `HOUSERED`/`TOWERCONTROL`, Spa `TRACK`) carry no
-  decodable table at all. Full-corpus batch rerun: 36,128 scanned -> 36,125 written,
-  0 failures.
+- **GTR1 (GTR1Vanilla)**: 430 `.gtr` archives; **36,128/36,128 GMTs decode** after
+  the descriptor-fallback fix and GMOTOR geometry decoding (was 34,816/36,128 then
+  36,125/36,128). Meshes whose descriptor index list is degenerate fall back to
+  their rF1-style object mesh; the final 3 `GMOTOR_GMT_1.00` files (Barcelona
+  `HOUSERED`/`TOWERCONTROL`, Spa `TRACK`) are decoded by `gmt_semantic.read_gtr1_gmotor()`
+  (48-byte vertex records pos/normal/color+UV; white color marker vertex runs;
+  u16 index buffers; triangle-list Housered vs triangle-strip Tower/Track; 240/80,
+  684/350, 2,997/3,337 vertices/triangles) via `gtr1_to_gmt`, verified geometry/UVs
+  and clean Barcelona/Spa package audits (`gtr1_gmotor_geometry_20261216.json`).
+  Full-corpus scan: 346 archives / 36,128 GMT members / 36,128 decoded (0 failed).
   Vehicle-side (2026-12-12): `convert_car()` on `GameData/Teams` (1,837 files,
   232 `.car`/`.veh`) -> 232 car stubs, 960 archive members, 960 textures, 0 failed.
   Track packaging (2026-12-14 final v4): all 14 locations -> **33,127 converted,
@@ -282,8 +285,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 399 (0 failures, 8 skipped, 56 modules) | 35.1 s (2026-12-16 run after expanded F1C/NT2004 AIW target evidence) | First for any scoped change |
-| Normal | 607 (0 failures, 10 skipped, 79 modules) | 242.6 s (2026-12-16 run after F1C/NT2004 RAR harness converter extension; 10 optional sample/binary skips) | Shared/risky code |
+| Quick | 400 (0 failures, 8 skipped, 56 modules) | 35.4 s (2026-12-16 run after GTR1 GMOTOR geometry decoding) | First for any scoped change |
+| Normal | 609 (0 failures, 10 skipped, 79 modules) | 222.2 s (2026-12-16 run after GTR1 GMOTOR geometry decoding; 10 optional sample/binary skips) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -1021,7 +1024,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,723 entries / 109,483,726 bytes, SHA-256 clean).
+the sync helper updated it to 1,724 entries / 109,495,188 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);

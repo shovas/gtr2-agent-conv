@@ -61,7 +61,7 @@ the quick-lookup index. Sizes/counts are approximate (surveyed 2026-11-23/24).
 | `F1CS2000/` | 471M / 570 | Byte-identical copy of `F12000` — no new format work needed. 2026-12-12: 118 type-5 MAS all read OK; 100/100 sampled VRLs decode with the F1 2000 variant. |
 | `NT2003/` | 722M / 2,968 | 179 type-3 archives, 19,006 members, 10,397 MTS; `.hdr/.dat` audio, `.veh/.hdv` text. 2026-12-12: 179/179 MAS read OK; MTS sample 296 v4.10 geometry, 20 triangles, 8 GMTs. |
 | `NT2004/` | 632M / 2,108 | 136 type-3 archives, 20,414 members, 14,250 MTS; `.hdr` audio, `.skn`, `.djs`. 2026-12-12: 136/136 MAS read OK; MTS sample 300 v4.10, 0 triangles. |
-| `GTR1Vanilla/` | 1.2G / 3,613 | 430 type-0 `.gtr`; 36,125/36,128 archive GMT members decode (3 `GMOTOR_GMT_1.00` lack a table; 14/14 locations packaged 2026-12-14). |
+| `GTR1Vanilla/` | 1.2G / 3,613 | 430 type-0 `.gtr`; **36,128/36,128 archive GMT members decode** (descriptor, object-mesh fallback, and 3 `GMOTOR_GMT_1.00` geometry containers; 14/14 locations packaged; `gtr1_gmotor_geometry_20261216.json`). |
 
 ## Reference tools / code (reference only — check licenses, do not copy)
 

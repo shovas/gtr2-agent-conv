@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 17:30:00 -0500 - Decode GTR1 GMOTOR_GMT_1.00 geometry containers (N9/N12)
+
+- Added `gmt_semantic.read_gtr1_gmotor()` and `gtr1_to_gmt` fallback for the 3 remaining GTR1 geometry containers: 48-byte vertex records (pos/normal/color/UV) in white-color-marker runs plus u16 triangle-list or triangle-strip index buffers. Decoded Barcelona `HOUSERED` (240 verts/80 tris/5 submeshes), `TOWERCONTROL` (684/350/10), Spa `TRACK` (2,997/3,337/8), with UVs preserved and geometry/UV verification passing.
+- Full GTR1 corpus scan: **36,128/36,128 archive GMT members decoded (0 failures)**; Barcelona and Spa packages regenerated with 0 failed members and audit 0 problems (`gtr1_gmotor_geometry_20261216.json`). Updated quick GTR1 tests and docs; `conversion_status` GTR1 track row now validated.
+
 ## 2026-12-16 17:00:00 -0500 - Add expanded F1C/NT2004 AIW target-schema evidence for SCGT mapping (N32)
 
 - Added `analyze_target_aiw_files()`, `analyze_old_scgt_width_score()`, `expanded_aiw_target_evidence()` and CLI `--expanded-evidence-report` to `scgt_aiw_mapping.py`; added a quick synthetic/real helper test.

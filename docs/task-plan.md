@@ -39,7 +39,7 @@ named tests/docs/tools.
 |---|---|---|---|
 | 16 | In-game validation | Requires running GTR2 with converted content | Converter output validates structurally only |
 | 17 | Residual field semantics | Authoritative spec or runtime-validated reference | GTTF frame fields beyond position/time, FXM key_count meaning, new-layout GMT f0/f7/extra streams, CUBE MTS per-rig table, `PHYSICS.PHS` opaque blob |
-| 18 | GTR (2004) full layout | done (structural; superseded) | `gmt_semantic.read_gtr1_descriptors()` + `read_gtr1_object_mesh()` decode 33,477 loose-style records (superseded by 36,125/36,128 archive members after descriptor fallback; 3 `GMOTOR_GMT_1.00` lack a table). In-game validation still needs GTR2 runtime (task 16). |
+| 18 | GTR (2004) full layout | done (structural; superseded) | `gmt_semantic.read_gtr1_descriptors()` + `read_gtr1_object_mesh()` + `read_gtr1_gmotor()` decode all **36,128/36,128** archive GMT members (including 3 `GMOTOR_GMT_1.00`; `gtr1_gmotor_geometry_20261216.json`). In-game validation still needs GTR2 runtime (task 16). |
 | 19 | PHS runtime consumer | Wine trace blocked by missing MFC42.dll | No `.phs`/PAR2 strings in GTL executables; `docs/phs-research.md` |
 
 ## PHS — resolved

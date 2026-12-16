@@ -38,6 +38,13 @@ def _object_mesh_geometry(data: bytes) -> tuple[list, list, list] | None:
     return positions, vrl_to_gmt._normals(positions, triangles), triangles
 
 
+def _gmotor_geometry(data: bytes) -> tuple[list, list, list] | None:
+    obj = gmt_semantic.read_gtr1_gmotor(data)
+    if not obj or not obj["positions"] or not obj["triangles"]:
+        return None
+    return obj["positions"], obj["normals"], obj["triangles"]
+
+
 def geometry_from_gtr1(data: bytes) -> tuple[list, list, list] | None:
     """Return (positions, normals, triangles) from all GTR1 descriptors.
 
@@ -47,7 +54,10 @@ def geometry_from_gtr1(data: bytes) -> tuple[list, list, list] | None:
     """
     descriptors = gmt_semantic.read_gtr1_geometry(data)
     if not descriptors:
-        return _object_mesh_geometry(data)
+        geometry = _object_mesh_geometry(data)
+        if geometry is not None:
+            return geometry
+        return _gmotor_geometry(data)
     positions: list = []
     normals: list = []
     triangles: list = []
@@ -82,7 +92,8 @@ def uvs_from_gtr1(data: bytes) -> list[tuple[float, float]] | None:
     """
     descriptors = gmt_semantic.read_gtr1_geometry(data)
     if not descriptors:
-        return None
+        obj = gmt_semantic.read_gtr1_gmotor(data)
+        return obj["uvs"] if obj and obj.get("uvs") else None
     uvs = []
     for item in descriptors:
         for vertex in item["vertices"]:

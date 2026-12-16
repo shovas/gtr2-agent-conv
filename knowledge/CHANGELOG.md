@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-16 17:30:00 -0500
+- GTR1 GMOTOR_GMT_1.00 geometry decoded via `gmt_semantic.read_gtr1_gmotor()` +
+  `gtr1_to_gmt` fallback: Barcelona HOUSERED 240v/80t/5 submeshes,
+  TOWERCONTROL 684v/350t/10, Spa TRACK 2997v/3337t/8; UV/geometry verified.
+  Full GTR1 archive coverage now 36,128/36,128 decoded (0 failures); Barcelona/Spa
+  packages 0 failed/0 audit problems; report `gtr1_gmotor_geometry_20261216.json`;
+  quick tests updated.
 ## 2026-12-16 17:00:00 -0500
 - N32: expanded target AIW evidence (`scgt_aiw_expanded_target_evidence_20261216.json`):
   F1C 67 track AIWs/72,723 wps (all 12 fields), NT2004 25 track AIWs/23,548

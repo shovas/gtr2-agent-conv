@@ -217,12 +217,19 @@ characters deterministically. Full table and caveats: `knowledge/topics/ac2gtr2.
   index list is entirely `(0, 0, 0)` (Monza `FENCE6P*`, Viper brake lights) while
   their real geometry sits in the rF1-style object mesh (8-u32 table at `0x11c`).
   `gtr1_to_gmt.geometry_from_gtr1()` falls back to that object mesh when the
-  descriptor path yields no valid triangle; full-corpus result 36,125/36,128.
-  The last 3 (`Barcelona.gtr` `HOUSERED`/`TOWERCONTROL`, `Spa.gtr` `TRACK`) use
-  the `GMOTOR_GMT_1.00` container instead: header `GMOTOR_GMT_1.00\0`, then a u32
-  count and name table (`REDHOUSE02`, `TWRLB02`, `ROAD`), material records and
-  float blocks, but no rF1-style geometry table at `0x11c` nor a 0x194 descriptor
-  grid - undecoded, 0.008% of the corpus.
+  descriptor path yields no valid triangle. The last 3 (`Barcelona.gtr`
+  `HOUSERED`/`TOWERCONTROL`, `Spa.gtr` `TRACK`) use the `GMOTOR_GMT_1.00`
+  container with header `GMOTOR_GMT_1.00\0`, a u32 material count/name table,
+  material records, and no `0x11c`/`0x194` table: `gmt_semantic.read_gtr1_gmotor()`
+  decodes them from 48-byte vertex records (pos xyz at +0, normal xyz at +12,
+  color word `0x00ffffff` at +24, UV/extra floats at +32/+36) and u16 index
+  buffers after each vertex run (white-color-marker runs of 48-byte records).
+  Housered's sequential 3-index triangle-list buffers (80 tris/240 verts) are
+  distinguished from Tower/Track triangle-strip buffers with degenerate
+  separators (Tower 350 tris/684 verts; Track 3,337 tris/2,997 verts);
+  `gtr1_to_gmt` writes them with UVs, verified geometry/UV round-trip. Result:
+  **36,128/36,128 GTR1 archive GMT members decoded (0 failures)**; Barcelona and
+  Spa packages rebuild with 0 failed members and audit 0 problems.
 - GTR1 48-byte vertices carry UV pairs in fields 9/10 (fields 8/11 are always
   zero in 20,017 sampled vertices). `gtr1_to_gmt.uvs_from_gtr1()` extracts
   them and `gtr1_to_gmt()` writes them into the GTR2 UV block; 30/30 sampled

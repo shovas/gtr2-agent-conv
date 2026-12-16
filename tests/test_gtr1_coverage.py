@@ -30,6 +30,14 @@ class Gtr1CoverageTest(unittest.TestCase):
                 continue
             for entry in entries:
                 data = entry.data or b""
+                if data.startswith(b"GMOTOR_GMT_1.00\x00"):
+                    total += 1
+                    try:
+                        if gmt_semantic.read_gtr1_gmotor(data):
+                            decoded += 1
+                    except Exception:
+                        pass
+                    continue
                 if data[4:20] != GTR1_MAGIC:
                     continue
                 total += 1

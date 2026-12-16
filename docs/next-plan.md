@@ -232,7 +232,7 @@ Lane 1.
   user request or idle-time approval; document if run.
 - **MTS visual oracle:** blocked on Blender not installed; do not chase until
   available.
-- **Classified residuals:** keep 3 GTR1 `GMOTOR_GMT_1.00`, 3 F1 2001 malformed
+- **Classified residuals:** keep 3 F1 2001 malformed (GTR1 `GMOTOR_GMT_1.00` resolved 2026-12-16)
   `.mts`, SCGT `VEGA/FNCE02.VRL` and legacy `.VHS/.VEH` documented
   unsupported; no speculative decoders without new evidence.
 - **Dead ends:** GMT `f0`, RaceGMT column 4, replay `small_b`, HAT lateral
