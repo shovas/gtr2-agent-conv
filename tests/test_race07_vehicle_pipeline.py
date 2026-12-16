@@ -453,6 +453,57 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         self.assertIsNone(
             pipeline._archive_suffix_alias(entries, "windows_d.dds"))
 
+    def test_material_texture_resolves_from_vfs_archived_image(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            entries = {
+                "mesh.gmt": ("mesh.gmt", b"\x00\x00BODY.TGA\x00TAIL"),
+                "body.dds": ("body.dds", b"vfs-image"),
+            }
+            report = {"unresolved_textures": [], "resolved_textures": []}
+            src = Path(td) / "GameData" / "Teams" / "Car"
+            pipeline._resolve_material_textures(src, entries, [{}], report)
+            self.assertIn("body.tga", entries)
+            self.assertEqual(entries["body.tga"][1], b"vfs-image")
+            self.assertTrue(any("archive-stem" in str(r.get("source"))
+                                for r in report["resolved_textures"]))
+
+    def test_shared_gear_and_tire_resolve_via_vfs_overlay(self):
+        from source_vfs import SourceVFS
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            src = base / "Teams" / "Car"
+            src.mkdir(parents=True)
+            overlay = {
+                "../Series/Ratios.grb": b"gear-table",
+                "OverlayTires.tyr": b"tire-def",
+            }
+            vfs = SourceVFS.from_source(
+                src, overlays=overlay, auto_embedded=False)
+            configs = {Path("Car.hdc"): (
+                b"GearFile=..\\Series\\Ratios.grb\r\n"
+                b"TireBrand=OverlayTires\r\n")}
+            dst = base / "converted" / "Car"
+            dst.mkdir(parents=True)
+            report = {"resolved_shared_refs": [],
+                      "unresolved_shared_refs": [], "resolved_tires": []}
+            pipeline._resolve_shared_gear_files(
+                src, dst, configs, report, vfs=vfs)
+            pipeline._resolve_shared_tires(
+                src, dst, configs, report, vfs=vfs)
+            self.assertEqual(report["unresolved_shared_refs"], [])
+            gear = base / "converted" / "Series" / "Ratios.grb"
+            self.assertEqual(gear.read_bytes(), b"gear-table")
+            self.assertTrue(any(r["ref"].lower().endswith("ratios.grb")
+                                for r in report["resolved_shared_refs"]))
+            self.assertEqual((dst / "OverlayTires.tyr").read_bytes(),
+                             b"tire-def")
+            self.assertEqual(
+                (dst.parent / "OverlayTires.tyr").read_bytes(), b"tire-def")
+            self.assertEqual(report["resolved_tires"][0]["brand"],
+                             "OverlayTires")
+
     def test_constructed_name_aliases_archived_prefixed_copy(self):
         """Bare texture name satisfied by an archived prefixed copy
         (2002_Windows_D.dds archived, WINDOWS_D.DDS referenced)."""

@@ -347,10 +347,39 @@ def _emit_loose_wheel_copies(dst: Path,
     report["loose_wheel_copies"] = written
 
 
+def _archive_image_lookup(archive_entries: dict[str, tuple[str, bytes]],
+                          low: str, *, constructed: bool = False
+                          ) -> tuple[str, bytes] | None:
+    """Find an already-archived image by exact name or unique same-stem ext.
+
+    Images from loose/overlay/embedded SourceVFS entries are already in
+    ``archive_entries``; this makes material resolution see them even when a
+    material names ``TEX.TGA`` while the VFS supplied ``TEX.DDS``.
+    """
+    entry = archive_entries.get(low)
+    if entry is not None and Path(entry[0]).suffix.lower() in _IMAGE_EXT:
+        return entry
+    stem = low.rsplit(".", 1)[0]
+    if constructed:
+        want = re.compile(r"^\d{5}_" + re.escape(low) + r"$")
+        for key, entry in archive_entries.items():
+            if want.match(key) and Path(entry[0]).suffix.lower() in _IMAGE_EXT:
+                return entry
+    matches = []
+    for key, entry in archive_entries.items():
+        name = entry[0]
+        if (Path(name).suffix.lower() in _IMAGE_EXT
+                and Path(name).stem.lower() == stem):
+            matches.append((key, entry))
+    if len(matches) == 1:
+        return matches[0][1]
+    return None
+
+
 def _resolve_material_textures(src: Path,
                                archive_entries: dict[str, tuple[str, bytes]],
                                search_indexes: list[dict[str, Path]],
-                               report: dict) -> None:
+                               report: dict, vfs=None) -> None:
     """Add textures referenced by packaged GMT materials but not yet archived.
 
     Shared meshes resolved from cas SearchPaths (and corpus fallbacks) bring
@@ -384,11 +413,16 @@ def _resolve_material_textures(src: Path,
         found_path = None
         data = None
         source = None
-        for index in search_indexes:
-            found_path = index.get(low)
-            if found_path is not None:
-                break
-        if found_path is None:
+        archived = _archive_image_lookup(archive_entries, low)
+        if archived is not None:
+            data = archived[1]
+            source = f"archive-stem:{archived[0]}"
+        if data is None:
+            for index in search_indexes:
+                found_path = index.get(low)
+                if found_path is not None:
+                    break
+        if data is None and found_path is None:
             stem = low.rsplit(".", 1)[0]
             for index in search_indexes:
                 for ext in _IMAGE_EXT:
@@ -397,10 +431,16 @@ def _resolve_material_textures(src: Path,
                         break
                 if found_path is not None:
                     break
-        if found_path is not None:
+        if data is None and found_path is not None:
             data = _decrypt(found_path.read_bytes())
             source = str(found_path)
-        else:
+        if data is None and vfs is not None:
+            entry, _info = vfs.lookup(low)
+            if entry is not None:
+                data = _decrypt(entry.read())
+                source = (str(entry.path) if entry.path is not None
+                          else entry.provenance)
+        if data is None:
             if corpus_index is None:
                 from corpus_assets import AssetIndex
                 try:
@@ -487,18 +527,24 @@ def _resolve_material_textures(src: Path,
         found_path = None
         data = None
         source = None
-        for index in search_indexes:
-            found_path = index.get(low)
-            if found_path is not None:
-                break
-            want = re.compile(r"^\d{5}_" + re.escape(low) + r"$")
-            for key, path in index.items():
-                if want.match(key):
-                    found_path = path
+        archived = _archive_image_lookup(archive_entries, low,
+                                         constructed=True)
+        if archived is not None:
+            data = archived[1]
+            source = f"archive-stem:{archived[0]}"
+        if data is None:
+            for index in search_indexes:
+                found_path = index.get(low)
+                if found_path is not None:
                     break
-            if found_path is not None:
-                break
-        if found_path is None:
+                want = re.compile(r"^\d{5}_" + re.escape(low) + r"$")
+                for key, path in index.items():
+                    if want.match(key):
+                        found_path = path
+                        break
+                if found_path is not None:
+                    break
+        if data is None and found_path is None:
             stem = low.rsplit(".", 1)[0]
             for index in search_indexes:
                 for ext in _IMAGE_EXT:
@@ -507,10 +553,16 @@ def _resolve_material_textures(src: Path,
                         break
                 if found_path is not None:
                     break
-        if found_path is not None:
+        if data is None and found_path is not None:
             data = _decrypt(found_path.read_bytes())
             source = str(found_path)
-        else:
+        if data is None and vfs is not None:
+            entry, _info = vfs.lookup(low)
+            if entry is not None:
+                data = _decrypt(entry.read())
+                source = (str(entry.path) if entry.path is not None
+                          else entry.provenance)
+        if data is None:
             if corpus_index is None:
                 from corpus_assets import AssetIndex
                 try:
@@ -565,7 +617,7 @@ def _resolve_material_textures(src: Path,
 
 def _resolve_shared_gear_files(src: Path, dst: Path,
                                configs: dict[Path, bytes],
-                               report: dict) -> None:
+                               report: dict, vfs=None) -> None:
     """Copy shared files referenced by relative quoted paths in configs.
 
     Race07 .hdc files name shared gear tables as e.g.
@@ -573,25 +625,27 @@ def _resolve_shared_gear_files(src: Path, dst: Path,
     to the series folder under Teams/, so emit the decrypted payload at
     the same relative location in the target tree (Teams is dst.parent).
     Bare basenames fall back to a unique corpus payload at the Teams root.
+    SourceVFS entries (overlay/embedded, including relative ``..`` paths) are
+    consulted before disk/corpus lookup.
     """
-    refs: set[str] = set()
+    ref_sources: dict[str, Path] = {}
     for rel, data in configs.items():
         if rel.suffix.lower() not in (".hdc", ".eng", ".car"):
             continue
         text = data.decode("latin-1")
         for raw in re.findall(r'"([^"]+)"', text):
             if "\\" in raw and raw.lower().endswith((".grb", ".tyr", ".eng")):
-                refs.add(raw)
-        for raw in re.findall(r"(?im)^\s*GearFile\s*=\s*([^\s;]+)$", text):
-            refs.add(raw.strip('"'))
-    if not refs:
+                ref_sources.setdefault(raw, rel)
+        for raw in re.findall(r"(?im)^\s*GearFile\s*=\s*([^\s;]+)\s*$", text):
+            ref_sources.setdefault(raw.strip('"'), rel)
+    if not ref_sources:
         return
     from corpus_assets import AssetIndex
     index = AssetIndex([src.parent.parent], suffixes=(".grb", ".tyr", ".eng"),
                        decrypt=_decrypt)
     teams_root_dst = dst.parent
     teams_root_src = src.parent
-    for raw in sorted(refs):
+    for raw in sorted(ref_sources):
         parts = [p for p in raw.replace("\\", "/").split("/")
                  if p and p != "."]
         # Path relative to the Teams root, starting inside the series folder;
@@ -606,27 +660,37 @@ def _resolve_shared_gear_files(src: Path, dst: Path,
         rel_parts = list(resolved_parts)
         data = None
         found_path = None
-        cur = teams_root_src
-        ok = True
-        for part in resolved_parts:
-            try:
-                nxt = next((x for x in cur.iterdir()
-                            if x.name.lower() == part.lower()), None)
-            except OSError:
-                nxt = None
-            if nxt is None:
-                ok = False
-                break
-            cur = nxt
-        if ok and cur.is_file():
-            data = _decrypt(cur.read_bytes())
-            found_path = cur
-        else:
-            found = index.resolve(Path(raw).name, allow_corpus=True)
-            if found.status == "unique":
-                data = found.data
-                found_path = found.path
-                rel_parts = [Path(raw).name]
+        if vfs is not None:
+            entry, info = vfs.lookup(raw, from_rel=ref_sources[raw])
+            if entry is not None:
+                data = _decrypt(entry.read())
+                found_path = (str(entry.path) if entry.path is not None
+                              else entry.provenance)
+                if info.get("status") == "ambiguous":
+                    report.setdefault("ambiguous_shared_refs", []).append(
+                        {"ref": raw, "candidates": info.get("candidates", [])})
+        if data is None:
+            cur = teams_root_src
+            ok = True
+            for part in resolved_parts:
+                try:
+                    nxt = next((x for x in cur.iterdir()
+                                if x.name.lower() == part.lower()), None)
+                except OSError:
+                    nxt = None
+                if nxt is None:
+                    ok = False
+                    break
+                cur = nxt
+            if ok and cur.is_file():
+                data = _decrypt(cur.read_bytes())
+                found_path = cur
+            else:
+                found = index.resolve(Path(raw).name, allow_corpus=True)
+                if found.status == "unique":
+                    data = found.data
+                    found_path = found.path
+                    rel_parts = [Path(raw).name]
         if data is None:
             report["unresolved_shared_refs"].append(raw)
             continue
@@ -639,14 +703,15 @@ def _resolve_shared_gear_files(src: Path, dst: Path,
 
 
 def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
-                          report: dict) -> None:
+                          report: dict, vfs=None) -> None:
     """Copy a uniquely resolvable `.tyr` named by `.hdc` `TireBrand`.
 
     Variant teams and several WTCC cars ship no local `.tyr` but name a shared
     tyre file; without it physics checks warn about a missing tire radius.
-    Accept only a basename with exactly one payload in the corpus.
+    Accept only a basename with exactly one payload in the corpus. A
+    SourceVFS entry (overlay/embedded/relative path) is checked first.
     """
-    brands: set[str] = set()
+    brand_sources: dict[str, Path] = {}
     for rel, data in configs.items():
         if rel.suffix.lower() != ".hdc":
             continue
@@ -654,24 +719,38 @@ def _resolve_shared_tires(src: Path, dst: Path, configs: dict[Path, bytes],
         for raw in re.findall(r"(?im)^\s*TireBrand\s*=\s*(.+)$", text):
             token = re.match(r"[\w\-.]+", raw.split("//")[0].strip())
             if token:
-                brands.add(token.group())
-    if not brands:
+                brand_sources.setdefault(token.group(), rel)
+    if not brand_sources:
         return
     from corpus_assets import AssetIndex
     index = AssetIndex([src.parent.parent], suffixes=(".tyr",), decrypt=_decrypt)
-    for brand in sorted(brands):
+    for brand in sorted(brand_sources):
         name = brand if brand.lower().endswith(".tyr") else brand + ".tyr"
-        found = index.resolve(name, allow_corpus=True)
-        if found.status != "unique":
-            continue
+        data = None
+        found_source = None
+        if vfs is not None:
+            entry, info = vfs.lookup(name, from_rel=brand_sources[brand])
+            if entry is not None:
+                data = _decrypt(entry.read())
+                found_source = (str(entry.path) if entry.path is not None
+                                else entry.provenance)
+                if info.get("status") == "ambiguous":
+                    report.setdefault("ambiguous_shared_refs", []).append(
+                        {"ref": name, "candidates": info.get("candidates", [])})
+        if data is None:
+            found = index.resolve(name, allow_corpus=True)
+            if found.status != "unique":
+                continue
+            data = found.data
+            found_source = found.path
         # GTR2's tire manager searches the Teams root; physics checks look
         # in the series folder. Emit at both locations.
         for target in (dst / Path(name).name, dst.parent / Path(name).name):
             if not target.is_file():
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(found.data)
+                target.write_bytes(data)
         report["resolved_tires"].append(
-            {"brand": brand, "ref": name, "source": str(found.path)})
+            {"brand": brand, "ref": name, "source": str(found_source)})
 
 
 def _clean_ref_value(raw) -> str:
@@ -1633,6 +1712,7 @@ def convert_car(source: str | Path, target: str | Path,
               "archive_members": 0, "car_stubs": 0, "adapted": {},
               "resolved_corpus": [], "resolved_search": [],
               "resolved_tires": [], "resolved_shared_refs": [],
+              "ambiguous_shared_refs": [],
               "resolved_textures": [], "unresolved_shared_refs": [],
               "unresolved_textures": [], "unresolved_cas_refs": [],
               "conflicting_duplicates": [], "stage_name_fixes": 0,
@@ -2413,7 +2493,8 @@ def convert_car(source: str | Path, target: str | Path,
                 report["unresolved_cas_refs"].append(ref)
         _write(dst / target_rel, text.encode("latin-1"))
 
-    _resolve_material_textures(src, archive_entries, search_indexes, report)
+    _resolve_material_textures(src, archive_entries, search_indexes, report,
+                                vfs=vfs)
 
     # Rewrite the archive after corpus fallbacks were added. If the car's
     # meshes live entirely in converted source MAS archives, do not write an
@@ -2437,8 +2518,8 @@ def convert_car(source: str | Path, target: str | Path,
                 cas_path.write_text(new, encoding="latin-1")
         report["main_archive"] = None
     _emit_loose_wheel_copies(dst, archive_entries, report)
-    _resolve_shared_tires(src, dst, configs, report)
-    _resolve_shared_gear_files(src, dst, configs, report)
+    _resolve_shared_tires(src, dst, configs, report, vfs=vfs)
+    _resolve_shared_gear_files(src, dst, configs, report, vfs=vfs)
     try:
         from vehicle_physics_checks import analyze
         report["physics"] = analyze(dst)

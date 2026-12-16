@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-16 00:55:00 -0500
+- Routed shared gear/tire helpers through SourceVFS.lookup (overlay/embedded
+  precedence, ambiguity reporting, CRLF GearFile fix) and material texture
+  resolution through VFS-archived image entries (same-stem/constructed aliases);
+  tests added.
 ## 2026-12-16 00:45:00 -0500
 - Added `SourceVFS.lookup()` deterministic relative/exact/basename lookup with
   ambiguity reporting and routed `.car/.inccar` include expansion through VFS

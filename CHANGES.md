@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 00:55:00 -0500 - Route shared gear/tire and material texture lookup through SourceVFS
+
+- `_resolve_shared_gear_files()` / `_resolve_shared_tires()` now consult
+  `SourceVFS.lookup()` (overlay/embedded/relative paths) before disk/corpus,
+  record ambiguous candidates in `ambiguous_shared_refs`, and match CRLF
+  unquoted `GearFile` lines correctly.
+- `_resolve_material_textures()` now resolves VFS-archived images by exact,
+  unique same-stem extension, or constructed-number name with `archive-stem`
+  provenance; tests cover overlay shared gear/tire and VFS image fallback.
+
 ## 2026-12-16 00:45:00 -0500 - Route car include chains through SourceVFS lookup
 
 - Added `SourceVFS.lookup()` with deterministic relative/exact/basename
