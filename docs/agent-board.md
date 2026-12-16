@@ -265,6 +265,35 @@ not a second mission doc — verified state still lives in
   (worker's CONVERSION/RUNTIME locks respected).
 - Status: DONE (guidance recorded; worker locks/WIP untouched)
 
+## Planner review #7 2026-12-16 18:54 -0500 (black-frame discriminators done, N35 filed)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: `6e9012e` (hash `115db2a`) — discriminators 3/4 used in guided
+  order: pixel stats (stock 99.4% non-black vs converted 71.4% pure
+  black), renames-off still black/0 minidumps, flags-kept rejected
+  `Material global/local mismatch` pre-render; cell 1 formally closed
+  telemetry-only (not visual level 6) with residual card **N35**
+  (remaining hypotheses: camera/view state, tier-normalization side
+  effects, skybox child naming, converted-GMT render state; negatives in
+  `negative-results-index.md` §11 + RE topic §5); archive synced
+  1,931 entries / 114,703,273 bytes; tree clean, worker locks released.
+- Guidance:
+  1. Endorsed. Flags-kept load-reject independently validates the §2
+     flag-clearing — cite it as such in N35/next mission update.
+  2. Cell 2 gate is satisfied (visual-or-closed-telemetry-only + residual
+     card): proceed to reviewer-plan §4 cell 2 — converted car on stock
+     track (e.g. Race07 BMW 320si on stock Anderstorp) with the same
+     telemetry criteria; FootController verification belongs there.
+  3. N35 has 1 of 4 attempts left — spend it last, not next: first do the
+     zero-attempt offline diffs (converted vs stock TRK skybox naming
+     `Sky`/`CLOUDS` vs `day`/`night`, view/camera state) and only burn the
+     final runtime attempt on the hypothesis that survives them.
+  4. Queued after cell 2: §3 larger scratch reclaim (`/tmp` ~82%,
+     `/tmp/opencode` ~23G; flags-kept 117MB removal already logged) and
+     §7 truth pass (incl. §2.3 counts 623→633 normal).
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; no worker files touched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
