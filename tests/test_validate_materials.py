@@ -73,6 +73,63 @@ class MaterialValidatorTest(unittest.TestCase):
         # small number of flagged native materials.
         self.assertGreaterEqual(warnings, 0)
 
+    def test_inspect_gmt_materials_and_scan_tree(self):
+        import json
+        import os
+        import tempfile
+
+        import mas_tool
+
+        sample = None
+        for p in (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations").rglob("*.gtr"):
+            _mt, entries = mas_tool.read_archive(p)
+            sample = next((e.data for e in entries
+                           if e.name.lower().endswith(".gmt") and e.data), None)
+            if sample:
+                break
+        if sample is None:
+            self.skipTest("GTR2 GMT sample not present")
+        info = vm.inspect_gmt_materials(sample, "sample.gmt")
+        self.assertEqual(info["warnings"], vm.check_gmt(sample, "sample.gmt"))
+        self.assertEqual(info["material_count"], len(info["materials"]))
+        self.assertGreaterEqual(info["invalid_material_indices"], 0)
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = Path(td) / "pkg"
+            pkg.mkdir()
+            arc = pkg / "Sample.gtr"
+            mas_tool.write_archive(arc, [mas_tool.Entry(
+                name="SAMPLE.GMT", offset=0, size=len(sample), zsize=0,
+                data=sample)], mas_type=0)
+            summary = vm.scan_material_tree(td, jobs=2)
+            self.assertEqual(summary["archives"], 1)
+            row = summary["packages"]["pkg"]
+            self.assertEqual(row["archives"], 1)
+            self.assertEqual(row["gmt_scanned"], 1)
+            self.assertEqual(row["parse_errors"], 0)
+            self.assertEqual(row["material_warnings"], len(info["warnings"]))
+            self.assertIn("material_names", row)
+            # CLI --scan-tree emits the same machine-readable summary shape.
+            import contextlib
+            import io
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                code = vm.main(["--scan-tree", td, "--json", "--jobs", "2"])
+            self.assertEqual(code, 0)
+            parsed = json.loads(buf.getvalue())
+            self.assertEqual(parsed["total"]["gmt_scanned"], 1)
+
+    def test_long_surface_prefix_tokens_are_not_flagged(self):
+        """Full canonical prefix tokens (RDGRASS/FLDGRASS) are valid."""
+        from types import SimpleNamespace
+        for name in ("RDGRASS", "RDGRASS02", "FLDGRASS", "FLDGRASS_A",
+                     "GRAS", "LGROAD02"):
+            g = SimpleNamespace(materials=[SimpleNamespace(name=name, strings=[])])
+            self.assertEqual(vm._material_warnings(g), [], name)
+        for name in ("HILLGRASS", "ASPHALTROOF", "GRDIRTB"):
+            g = SimpleNamespace(materials=[SimpleNamespace(name=name, strings=[])])
+            self.assertEqual(len(vm._material_warnings(g)), 1, name)
+
     def test_suggest_surface_prefix_for_rf1_suffix_names(self):
         """rF1-style suffix materials get an actionable canonical prefix."""
         cases = {

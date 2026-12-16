@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 11:00:00 -0500 - Add full-package material diagnostics and fix canonical long-prefix false positives
+
+- Added `validate_materials.inspect_gmt_materials()`, `scan_material_tree()` and CLI `--scan-tree DIR [--json] [--jobs N]`; quick tests cover material inventory/warning parity and tree aggregation.
+- Fixed `check_gmt()` prefix matching so full canonical tokens in `SURFACE_PREFIXES` (`RDGRASS`, `FLDGRASS`) are accepted; removed 232 false-positive warnings from the resolved-package scan.
+- Full material-fidelity scan of **79 regenerated packages** (AMS 36 + SCE 24 + Copa 1 + F1 2001 v6 18): **345 archives, 118,044 GMTs / 228,074 meshes, 5,223 distinct material names, 0 parse errors, 0 invalid material indices**; **85 advisory warnings** across 11 packages (`ASPHALTROOF` 38, `GRDIRTB` 40, `HILLGRASS` 5, `RDGRAVELC` 2), all source-side advisory/no-rename; 143 empty material-name records noted as diagnostic residual.
+- Archived report `resolved_packages_material_fidelity_20261216.json`; archive synced 1,899 entries/110,130,402 bytes; docs updated.
+
 ## 2026-12-16 10:50:00 -0500 - Independently validate mesh-derived HAT terrain against GTR2 AIW elevations (N13)
 
 - Added `media_tool.terrain_sampler_aiw_error()` comparing `TerrainSampler` mesh heights at AIW waypoint `(x,z)` with `wp_pos.y`, with synthetic flat-plane/missing-point and real Donington tests in `tests/test_hat_safety.py`.

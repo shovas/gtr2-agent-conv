@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-16 11:00:00 -0500
+- N15: added `validate_materials.inspect_gmt_materials/scan_material_tree` +
+  CLI `--scan-tree` + quick tests; fixed full canonical prefix matching
+  (`RDGRASS`/`FLDGRASS` false positives removed, -232 warnings); full scan of
+  79 regenerated AMS/SCE/Copa/F1 2001 packages: 345 archives/118,044 GMTs/
+  228,074 meshes/5,223 materials, 0 parse errors/invalid indices, 85 advisory
+  warnings (ASPHALTROOF 38, GRDIRTB 40, HILLGRASS 5, RDGRAVELC 2), 143 empty
+  material-name records; report `resolved_packages_material_fidelity_20261216.json`.
 ## 2026-12-16 10:50:00 -0500
 - N13: added `media_tool.terrain_sampler_aiw_error()` + synthetic/Donington
   tests; 6-track GTR2 validation mesh-vs-AIW median 0.10 m, 5/6 p90 0.102-0.110 m
