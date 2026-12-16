@@ -301,8 +301,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 402 (0 failures, 8 skipped, 56 modules) | 36.9 s (2026-12-16 run after prefixed MTS header fix) | First for any scoped change |
-| Normal | 614 (0 failures, 10 skipped, 79 modules) | 233.4 s (2026-12-16 run after prefixed MTS header fix; 10 optional sample/binary skips) | Shared/risky code |
+| Quick | 404 (0 failures, 8 skipped, 56 modules) | 37.3 s (2026-12-16 run after HAT mesh/AIW validation) | First for any scoped change |
+| Normal | 616 (0 failures, 10 skipped, 79 modules) | 283.3 s (2026-12-16 run after HAT mesh/AIW validation; 10 optional sample/binary skips) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
