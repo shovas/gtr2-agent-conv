@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 326 (0 failures, 3 skipped, 50 modules) | 30.9 s (2026-12-15 run after F1 filename-token tests) | First for any scoped change |
+| Quick | 326 (0 failures, 3 skipped, 50 modules) | 31.1 s (2026-12-15 run after F1 filename-token + physics/audio docs) | First for any scoped change |
 | Normal | 510 (0 failures, 5 skipped, 68 modules) | 597.2 s (2026-12-15 run after NASCAR parent-config fallback; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -909,7 +909,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,648 entries / 104,082,541 bytes, SHA-256 clean).
+the sync helper updated it to 1,649 entries / 104,118,006 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context remains open (N14); #27 warning taxonomy remains open (N29).
@@ -2858,7 +2858,11 @@ below is an executable next step; update the matching card/queue when it lands.
 - Progress: `physics_compat_report.py` now decrypts JCA/gMb-wrapped source configs
   before parsing values (so TRV6/TC2000/Superleague/GTL/JCA sources are measured
   accurately) and supports `--markdown` (`format_markdown()`), with quick test for
-  gMb decryption + Markdown table. Remaining:
+  gMb decryption + Markdown table; generated `docs/physics-compatibility.md` and
+  archived refreshed `physics_compat_post_decrypt_20261215.json` (all 24 families:
+  dmg 231 src/26 tgt 76/150 shared 63 out-of-range; eng 489/30 30/111 28; grb
+  286/25 2/3 2; hdc 287/44 235/532 217; hed 196/1 11/11 10; sp 325/26 3/3 0; tyr
+  291/15 36/75 31). Remaining:
 - Remaining:
   1. Parse `../isimotor/ISI-Documentation-Archive/` HDV/Engine/SFX/Gen docs and compare
      source vocabularies/units to stock GTR2 `.hdc/.tyr/.dmg/.hed/.sp/.eng/.grb`.

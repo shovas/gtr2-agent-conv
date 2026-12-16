@@ -54,6 +54,7 @@ Thank you!
 | `docs/gtr2-runtime-setup.md` | Working UMU-Proton+DXVK runtime sandbox setup and launch commands. |
 | `docs/negative-results-index.md` | Rejected hypotheses/dead ends with evidence and reconsider conditions. |
 | `docs/corpus-reference.md` | Quick per-folder index of the reference corpora with measured counts. |
+| `docs/physics-compatibility.md` | Generated source-vs-GTR2 physics key/envelope summary (`physics_compat_report.py --markdown`). |
 | `docs/full-conversion-plan.md` | Original per-simulator conversion checklist, reconciled against verified state. |
 | `docs/tmpdir-policy.md` / `docs/tmpdir-migration-20261215.md` | Scratch policy, review/cleanup history and TMPDIR→`/tmp` migration runbook. |
 | `docs/archive-reorganization-20261215.md` | Layout/mapping of the sibling `../gtr2-project-archive/` evidence archive. |

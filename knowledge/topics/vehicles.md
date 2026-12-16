@@ -258,12 +258,25 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   `Missing.veh`). SCE representative `F_Extreme` batch clean via embedded overlay:
   24 cars/103 meshes/464 members/193 textures/0 unresolved
   (`sce_fextreme_batch_20261215.json`).
+- **Audio/UI per-family gap table (2026-12-15, archived report; counts before some
+  later batches)**: `audio_ui_inventory.py` measured 24 families: Race07 137
+  configs/16,120 refs, GTL 31/3,166 (+95 UI), RF1 19/1,900, GTR1 19/1,896, Volvo
+  9/963, RaceRoom1 4/355, RaceRoom2 7/713, AMS 6/532, NSR 5/424, Superleague 3/191,
+  TC2000 2/153, TopRace 3/193, Lexus 2/147, GSC 2/142, SCE 2/130, Copa 1/42, BMW
+  2/190, F1 2001/2002 1/50+79, NT2003 1/60, F1 2000/F1CS2000/F1C/NT2004 0; all path
+  refs classify external/shared (local 0), UI assets only GTL 95, F1 2002 26, NSR 4;
+  audit warnings for AMS 4, NSR 5, F1 2002 1, Lexus 1, Superleague 1, TopRace 1 from
+  strict `AUD_NUMERIC_BOUNDS` (source range differences e.g. engineshape 0.67-0.83,
+  engineambient 0.5, enginerange 105). Real converted RF1 `rTrainer` (115 refs) and
+  GSC `VectraGT_SC` (42 refs) preserve refs with 0 warnings
+  (`audio_ui_comparison_20261215.json`); UI/gauge/sound-bank wiring remains open.
 - **Inventory/compatibility tools**: `audio_ui_inventory.py` scans loose
   `.aud/.sfx`, media/UI/UIData/Sounds counts and JCA-aware path-map validation
   (archive report `audio_ui_inventory_20261215.json`); `physics_compat_report.py`
   compares source key sets/numeric envelopes vs stock GTR2
-  `.hdc/.tyr/.dmg/.hed/.sp/.eng/.grb` (archive
-  `physics_compat_20261215.json`, flags many out-of-stock-envelope fields for
+  `.hdc/.tyr/.dmg/.hed/.sp/.eng/.grb` (refreshed post-decrypt report
+  `physics_compat_post_decrypt_20261215.json`, generated summary
+  `docs/physics-compatibility.md`; flags many out-of-stock-envelope fields for
   unit/range review; no speculative rescale); `scgt_vehicle.py` parses SCGT
   `VEHICLE.MAS` `.VEH/.VHS` INI configs and pairs 56 cars x 6 CDB VRLs (0
   structural problems; GTR2 conversion mapping open; archive

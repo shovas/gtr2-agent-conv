@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 22:32:00 -0500 - Add physics compatibility summary and audio/UI gap table
+
+- Generated `docs/physics-compatibility.md` via `physics_compat_report.py --markdown`
+  and archived refreshed `physics_compat_post_decrypt_20261215.json` (all 24
+  families; source configs decrypted before parsing). Indexed in `knowledge/INDEX.md`,
+  `README.md`, `CAPABILITIES.md`, `knowledge/topics/vehicles.md`, plan N6.
+- Documented per-family audio/UI gap table in `knowledge/topics/vehicles.md`
+  (24 families, path-ref counts, UI assets, source-range validation warnings, real
+  RF1/GSC comparisons); N7/N31 wiring remains open.
+- Archive manifest/README synced to **1,649 entries / 104,118,006 bytes**; quick tier
+  326 tests / 0 failures / 3 skipped (50 modules, 31.1 s).
+
 ## 2026-12-15 22:30:00 -0500 - Resolve F1 filename tokens/MTS CAS refs; classify F1/NASCAR vehicle batches
 
 - `race07_vehicle_to_gtr2.py`: numeric filename position tokens (`<1234>`, `<12>`,

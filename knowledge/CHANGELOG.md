@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 22:32:00 -0500
+- Generated/indexed `docs/physics-compatibility.md` + refreshed archived
+  `physics_compat_post_decrypt_20261215.json`; documented audio/UI per-family gap
+  table in vehicles topic; archive synced to 1,649 entries / 104,118,006 bytes;
+  quick 326/0/3 in 50 modules (31.1 s).
 ## 2026-12-15 22:30:00 -0500
 - F1 filename position tokens (`<1234>/<12>/<34>`) + CAS `.mts/.vrl`→`.gmt` rewrite
   implemented and tested; preliminary F1/NASCAR vehicle batch reports archived
