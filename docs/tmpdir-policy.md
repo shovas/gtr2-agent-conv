@@ -23,8 +23,9 @@ not just `du` of our files, because other users also consume it).
 files/directories under `/tmp` older than 10 days can be removed automatically
 (the copied runtime files are new now but will age). The restored runtime is
 **pinned at `/tmp/opencode/`** — it does not follow a custom `TMPDIR` value.
-Keep a durable copy outside `/tmp` (or coordinate a root tmpfiles exclusion)
-if the runtime must survive long-term.
+A durable self-contained backup (~3.6 GB) was created 2026-12-15 at
+`../gtr2-restored-runtime-20261215/` (symlinks/text refs rewritten; backup
+`umu-run cmd.exe /c ver` smoke exit 0); see `RESTORED_RUNTIME.md` for restore steps.
 
 ## Policy
 

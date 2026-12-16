@@ -909,7 +909,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,649 entries / 104,118,006 bytes, SHA-256 clean).
+the sync helper updated it to 1,649 entries / 104,119,067 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context remains open (N14); #27 warning taxonomy remains open (N29).
@@ -1789,7 +1789,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N24 | P1 | Documentation/dashboard truth pass round 2 (fix §6.1 drift + regenerated counts) | — | 1 session | **DONE 2026-12-15** (except #24 module-count pending N33): dashboard/matrix/coverage/full-plan/CAPABILITIES/README/FEATURES/summary/corpus/current-mission/archive README fixed; stale-claim tests updated |
 | N25 | P1 | Cross-document and archive consistency automation | — | one session | **DONE 2026-12-15**: `tests/test_docs_consistency.py` (7 tests, quick tier) guards dashboard/doc claims + archive MANIFEST/README hashes/bytes/counts; archive manifest/README synced |
 | N26 | P2 | Central TMPDIR helper + randomized/private default output paths + scratch staging | N22 | 1 session | **CODE DONE 2026-12-15** (`tmp_paths.py` + 2 quick tests; `gtr2_drive_linux.py`/`gtr2_x11_nav.py`/`gtr2_screen_nav.py` defaults now random 0600 under `${TMPDIR:-/tmp}/opencode`); scratch staging waits 24h grace for 65 user-owned `/tmp/tmp*` dirs (2 other-user dirs untouched) |
-| N27 | P2 | Durable runtime backup / tmpfiles resilience | user decision | bounded session | Durable backup outside `/tmp` or documented root tmpfiles exclusion; restore/verification steps recorded; no loss of restored runtime |
+| N27 | P2 | Durable runtime backup / tmpfiles resilience | user decision | bounded session | **DONE 2026-12-15**: durable 3.6 GB backup at `../gtr2-restored-runtime-20261215/` (symlinks/text refs rewritten; 0 broken prefix links; `umu-run cmd.exe /c ver` exit 0 Windows 10.0.19045); restore steps documented |
 | N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | Script/process documented and tested; remaining titles have dated audits/deltas; scratch cleaned and reports archived |
 | N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | Each warning class classified converter-fixable/source-side/stock-shared; safe fixes tested; reports/plan updated |
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | Profile/gains recorded; bounded/full RaceRoom1/2/Volvo post-packaging batches complete or blocked with exact reason; reports archived |
@@ -3111,9 +3111,17 @@ below is an executable next step; update the matching card/queue when it lands.
   scratch reviewed/staged per policy. **Budget:** 1 session code + bounded cleanup +
   user review. **Evidence:** tests + policy log.
 
-**N27 — Durable runtime backup / tmpfiles resilience (P2; needs user decision)**
+**N27 — Durable runtime backup / tmpfiles resilience (P2) — DONE 2026-12-15**
+- **Result:** copied `/tmp/opencode` (3.6 GB) to `../gtr2-restored-runtime-20261215/`
+  via `rsync -aH`; rewrote 2,682 absolute symlinks and 57 text files from
+  `/tmp/opencode` to the backup path; `umu-gtr2/prefix` 0 broken symlinks (436
+  same-as-original broken links elsewhere; 4 stale `/dev/sdd*` probe links);
+  backup smoke `umu-run cmd.exe /c ver` exited 0 (`Microsoft Windows 10.0.19045`;
+  log `smoke_backup_umu_ver.log`), known null+0x36E warnings unchanged. Recorded
+  in archive `RESTORED_RUNTIME.md` and `docs/gtr2-runtime-setup.md`. Restore:
+  copy backup back to `/tmp/opencode` and rewrite backup path back if needed.
 - **Why:** `/tmp/opencode` (3.6 GB) is on shared 64 GB loop and subject to active
-  systemd-tmpfiles `q /tmp ... 10d`; no durable backup exists.
+  systemd-tmpfiles `q /tmp ... 10d`; no durable backup existed.
 - **Steps:**
   1. Present user options: durable copy outside `/tmp` (e.g. sibling `../` storage or
      `/home` location) vs root tmpfiles exclusion vs periodic touch/accept re-creation

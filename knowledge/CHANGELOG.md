@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 22:45:00 -0500
+- Created durable 3.6 GB restored-runtime backup at `../gtr2-restored-runtime-20261215/`
+  (symlinks/text refs rewritten; backup `umu-run cmd.exe /c ver` exit 0 Windows
+  10.0.19045); updated runtime/tmpdir docs, current-mission N27, archive
+  RESTORED_RUNTIME + manifest (1,649 entries / 104,119,067 bytes).
 ## 2026-12-15 22:40:00 -0500
 - Added vehicle package `issue_taxonomy` buckets + tests (N29 partial) and
   `AUD_SOURCE_NUMERIC_BOUNDS`/`aud_source_range_warnings` classification in

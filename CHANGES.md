@@ -2,6 +2,19 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 22:45:00 -0500 - Create durable backup of restored GTR2 runtime
+
+- Copied `/tmp/opencode` (~3.6 GB) to durable sibling backup
+  `../gtr2-restored-runtime-20261215/` (outside `/tmp` and outside git) for
+  systemd-tmpfiles 10-day cleanup resilience; rewritten 2,682 absolute symlinks
+  and 57 text files to backup path; prefix symlink check 0 broken (same 436
+  original broken links elsewhere; 4 stale `/dev/sdd*` probe links).
+- Backup smoke `umu-run cmd.exe /c ver` with backup `WINEPREFIX`/`PROTONPATH`/
+  `XDG_*` exited 0 and printed `Microsoft Windows 10.0.19045` (`smoke_backup_umu_ver.log`);
+  known null+0x36E warnings unchanged. Documented in `docs/gtr2-runtime-setup.md`,
+  `docs/tmpdir-policy.md`, `docs/current-mission.md` N27 and archive
+  `RESTORED_RUNTIME.md`; archive manifest synced (1,649 entries / 104,119,067 bytes).
+
 ## 2026-12-15 22:40:00 -0500 - Add vehicle issue taxonomy and source-range audio warning classification
 
 - `vehicle_package_report.classify_issues()` adds compact `issue_taxonomy` counts +
