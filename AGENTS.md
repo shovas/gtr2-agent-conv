@@ -66,7 +66,8 @@ Automatically Git commit each successful, verified, logically coherent change us
   `ghost_align.py`, `gzip_simbin_tool.py`, `fxm_tool.py`, `media_tool.py`,
   `anm_format.py`, `vrl_to_gmt.py`, `gtr1_to_gmt.py`, `batch_convert.py`,
   `validate_conversion.py`, `corpus_diff.py`, `validate_materials.py`,
-  `conversion_status.py`, `runtime_sandbox.py`. Usage: `FEATURES.md`.
+  `conversion_status.py`, `runtime_sandbox.py`, `tmp_paths.py` (central scratch
+  root/random output helpers). Usage: `FEATURES.md`.
 
 ## Key locations
 All `../` game installs are **read-only references**: never copy game data,

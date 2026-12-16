@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-15 22:05:00 -0500
+- Added `tmp_paths.py` central TMPDIR helpers + `tests/test_tmp_paths.py`; switched
+  predictable output defaults in `gtr2_drive_linux.py`/`gtr2_x11_nav.py`/
+  `gtr2_screen_nav.py` to random 0600 files under `${TMPDIR:-/tmp}/opencode`.
+  Documented scratch audit/staging grace in `docs/tmpdir-policy.md` (65 user-owned
+  candidates; other-user dirs untouched; 0 active proc refs). Quick 314/0/3 in 48
+  modules (36.1 s).
 ## 2026-12-15 21:55:00 -0500
 - Truth-pass round 2: refreshed conversion dashboard + stale docs/matrix/coverage/
   full-plan/CAPABILITIES/corpus/SUMMARY/README/FEATURES/current-mission references,

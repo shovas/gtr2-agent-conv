@@ -2,6 +2,20 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 22:05:00 -0500 - Centralize TMPDIR paths and randomize tool output defaults
+
+- Added `tmp_paths.py` (`scratch_root()`, `opencode_dir()`,
+  `unique_output_path()` creating 0600 random files under `${TMPDIR:-/tmp}/opencode`)
+  and quick tests `tests/test_tmp_paths.py` (unset/empty/custom TMPDIR, private random
+  output paths). `gtr2_drive_linux.py --log`, `gtr2_x11_nav.py shot` and
+  `gtr2_screen_nav.py --out` now use owner-only random defaults instead of predictable
+  shared-`/tmp` names (explicit paths still honored).
+- Documented scratch audit in `docs/tmpdir-policy.md`: 67 `/tmp/tmp*` dirs + 37 MB
+  audio compare; 65 `tmp*` dirs and the compare dir are user-owned staging candidates
+  after 24h grace; 2 other-user dirs (opengtr2/root) must not be touched; no active
+  proc cwd/fd references found. Quick tier 314 tests / 0 failures / 3 skipped
+  (48 modules, 36.1 s).
+
 ## 2026-12-15 21:55:00 -0500 - Truth-pass dashboard/docs and add consistency guards
 
 - Refreshed `conversion_status.py` (full RF1/GSC/Copa/SCE/BMW/AMS overlay results,

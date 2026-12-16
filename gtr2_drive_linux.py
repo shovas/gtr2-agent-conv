@@ -6,6 +6,7 @@ shifts = single 150 ms presses with pulsed clutch. Phases: gear1 -> preload stee
 """
 import ctypes, ctypes.util, math, os, re, struct, sys, time
 from pathlib import Path
+import tmp_paths
 
 class Telem:
     def __init__(self):
@@ -290,12 +291,14 @@ def main():
     ap.add_argument('--bonus',action='store_true',help='after lap, pit in to box and stop')
     ap.add_argument('--exit-game',action='store_true',default=True,help='gracefully exit GTR2 via menus at end (default)')
     ap.add_argument('--no-exit-game',dest='exit_game',action='store_false')
-    scratch = os.path.join(os.environ.get("TMPDIR") or "/tmp", 'opencode')
-    ap.add_argument('--log',default=os.path.join(os.environ.get("TMPDIR") or "/tmp", 'drive_log.csv'))
+    scratch = str(tmp_paths.opencode_dir())
+    ap.add_argument('--log',default=None,help='CSV log path (default: random 0600 file under ${TMPDIR:-/tmp}/opencode)')
     ap.add_argument('--aiw',default=os.path.join(scratch, 'gtr2_full_sandbox', 'GameData', 'Locations', 'Anderstorp', '3Anderstorp.AIW'))
     ap.add_argument('--plr',default=os.path.join(scratch, 'gtr2_full_sandbox', 'UserData', 'Shovas', 'Shovas.PLR'))
     ap.add_argument('--check-bindings',action='store_true',help='print PLR key bindings and exit')
     args=ap.parse_args()
+    if not args.log:
+        args.log=str(tmp_paths.unique_output_path('drive_log_', '.csv'))
     # Introspect PLR bindings so key-name assumptions (q/g/j/...) are
     # validated against the profile actually loaded by the client.
     plr_bindings = _read_plr_bindings(args.plr)

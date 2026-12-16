@@ -32,6 +32,12 @@ if the runtime must survive long-term.
   `${TMPDIR:-/tmp}` (`TMPDIR` if set and non-empty, otherwise `/tmp`) and
   prefer `${TMPDIR:-/tmp}/opencode`. Do not hard-code `$HOME/tmp`. Do not use
   the scratch root for artifacts we intend to keep across sessions.
+- **Central helper / private defaults (2026-12-15):** `tmp_paths.py` provides
+  `scratch_root()`, `opencode_dir()` and `unique_output_path()`; new tools should
+  use it rather than duplicating fallback expressions or predictable `/tmp`
+  filenames. `gtr2_drive_linux.py --log`, `gtr2_x11_nav.py shot` and
+  `gtr2_screen_nav.py --out` now default to random 0600 files under
+  `${TMPDIR:-/tmp}/opencode` (regression tests in `tests/test_tmp_paths.py`).
 - **Keep-worthy artifacts go outside TMPDIR.** Create a descriptive folder under
   `../` (repo-adjacent, outside the git worktree unless explicitly intended) for
   anything that should be retained: reports, curated evidence exports, reusable
@@ -117,6 +123,15 @@ if the runtime must survive long-term.
   printed `Microsoft Windows 10.0.19045` (log
   `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_move.log`); known `null+0x36E`
   faults still appear, runtime in-game acceptance remains blocked.
+- **Scratch inventory review (2026-12-15 22:00 -0500):** `/tmp` has 67 `tmp*`
+  directories (3.9 GB) + `/tmp/audio_ui_compare_20261215` (37 MB):
+  **65 `tmp*` dirs are owned by `isiconv`** (moved from `$HOME/tmp`, mtimes
+  01:19–12:45, old scratch); 1 is owned by `opengtr2` and 1 by `root` — never
+  touch those. The 65 user-owned dirs + `audio_ui_compare` are staging
+  candidates after the 24h grace period (not yet elapsed at review time); no
+  active process references found in a quick cwd/fd check. Stage only our own
+  candidates into a random `*.deleteme` and request user deletion; do not
+  delete directly.
 - **Post-migration sanity (2026-12-15 16:49 -0500):** `TMPDIR` unset/empty
   resolve to `/tmp` and a non-empty custom `TMPDIR` is honored; 0 old-target
   symlinks/literal refs in `/tmp/opencode`, `umu-gtr2/prefix` 0 broken symlinks;

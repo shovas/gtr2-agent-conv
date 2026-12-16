@@ -9,6 +9,7 @@ inside a 1280x1024 window => scale 1.6, y offset 32 (child) or 0 in child coords
 This is for the isolated scratch sandbox only.
 """
 import argparse, ctypes, ctypes.util, os, subprocess, sys, time
+import tmp_paths
 
 HOVER = 0.05
 HOLD = 0.05
@@ -173,7 +174,7 @@ def main():
             print('top',hex(top),'client',hex(client),'geom',g)
             return
         if args.cmd=='shot':
-            out=args.args[0] if args.args else os.path.join(os.environ.get("TMPDIR") or "/tmp", 'gtr2.png')
+            out=args.args[0] if args.args else str(tmp_paths.unique_output_path('gtr2_', '.png'))
             shot(args.display,out)
             print(out)
             for l in ocr(out)[:10]: print(l)

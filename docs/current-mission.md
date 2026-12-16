@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 312 (0 failures, 3 skipped, 47 modules) | 34.3 s (2026-12-15 run after docs consistency tests) | First for any scoped change |
+| Quick | 314 (0 failures, 3 skipped, 48 modules) | 36.1 s (2026-12-15 run after tmp_paths helper tests) | First for any scoped change |
 | Normal | 510 (0 failures, 5 skipped, 68 modules) | 597.2 s (2026-12-15 run after NASCAR parent-config fallback; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1787,7 +1787,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N23 | P3 | Optional/residual research + measurements (evidence-gated) | New evidence/explicit prompt | bounded | Only new-evidence work; dead ends remain closed; optional survey/Blender oracle recorded |
 | N24 | P1 | Documentation/dashboard truth pass round 2 (fix §6.1 drift + regenerated counts) | — | 1 session | **DONE 2026-12-15** (except #24 module-count pending N33): dashboard/matrix/coverage/full-plan/CAPABILITIES/README/FEATURES/summary/corpus/current-mission/archive README fixed; stale-claim tests updated |
 | N25 | P1 | Cross-document and archive consistency automation | — | one session | **DONE 2026-12-15**: `tests/test_docs_consistency.py` (7 tests, quick tier) guards dashboard/doc claims + archive MANIFEST/README hashes/bytes/counts; archive manifest/README synced |
-| N26 | P2 | Central TMPDIR helper + randomized/private default output paths + scratch staging | N22 | 1 session | Shared helper/test covers unset/empty/custom TMPDIR; headless nav/log defaults avoid predictable shared `/tmp` names; old scratch reviewed/staged per policy |
+| N26 | P2 | Central TMPDIR helper + randomized/private default output paths + scratch staging | N22 | 1 session | **CODE DONE 2026-12-15** (`tmp_paths.py` + 2 quick tests; `gtr2_drive_linux.py`/`gtr2_x11_nav.py`/`gtr2_screen_nav.py` defaults now random 0600 under `${TMPDIR:-/tmp}/opencode`); scratch staging waits 24h grace for 65 user-owned `/tmp/tmp*` dirs (2 other-user dirs untouched) |
 | N27 | P2 | Durable runtime backup / tmpfiles resilience | user decision | bounded session | Durable backup outside `/tmp` or documented root tmpfiles exclusion; restore/verification steps recorded; no loss of restored runtime |
 | N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | Script/process documented and tested; remaining titles have dated audits/deltas; scratch cleaned and reports archived |
 | N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | Each warning class classified converter-fixable/source-side/stock-shared; safe fixes tested; reports/plan updated |
@@ -3023,7 +3023,16 @@ below is an executable next step; update the matching card/queue when it lands.
 - **Done-when:** check fails on injected stale byte/claim and passes on current tree;
   quick tier green. **Budget:** one session. **Evidence:** tests/log.
 
-**N26 — Central TMPDIR helper + randomized/private defaults + scratch staging (P2)**
+**N26 — Central TMPDIR helper + randomized/private defaults + scratch staging (P2) — PARTIAL: code/tests done, staging after 24h grace**
+- **Progress 2026-12-15:** added `tmp_paths.py` (`scratch_root()`, `opencode_dir()`,
+  `unique_output_path()` creating 0600 random files under `${TMPDIR:-/tmp}/opencode`),
+  tests `tests/test_tmp_paths.py` (quick tier), and migrated the predictable defaults
+  of `gtr2_drive_linux.py --log`, `gtr2_x11_nav.py shot`, and
+  `gtr2_screen_nav.py --out` to random private files. Existing 169 inline TMPDIR
+  expressions remain for incremental migration. Scratch audit: `/tmp` has 67 `tmp*`
+  dirs + `audio_ui_compare_20261215`; **65 `tmp*` dirs are user-owned (isiconv)**,
+  1 owned by `opengtr2`, 1 by root — only user-owned ones may be staged, and the 24h
+  grace period has not elapsed yet (moved 2026-12-15 from `$HOME/tmp`).
 - **Why:** 165 inline TMPDIR fallbacks duplicate policy; tail tools default to
   predictable names directly in shared `/tmp`; 67 old `/tmp/tmp*` dirs (~3.9 GB) and
   37 MB audio compare remain.

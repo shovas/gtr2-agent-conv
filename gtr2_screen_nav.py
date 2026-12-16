@@ -7,6 +7,7 @@ Falls back to geometry-scaled canvas coords when no template is provided.
 import argparse, ctypes, ctypes.util, os, subprocess, sys, time
 import numpy as np
 from PIL import Image
+import tmp_paths
 
 # X11/XTest (same as gtr2_x11_nav.py)
 X11 = ctypes.cdll.LoadLibrary(ctypes.util.find_library('X11'))
@@ -169,9 +170,11 @@ def main():
     ap.add_argument('--hover', type=float, default=0.4)
     ap.add_argument('--hold', type=float, default=0.1)
     ap.add_argument('--after', type=float, default=2.0)
-    ap.add_argument('--out', default=os.path.join(os.environ.get("TMPDIR") or "/tmp", 'gtr2_screen.png'))
+    ap.add_argument('--out', default=None, help='screenshot path (default: random 0600 file under ${TMPDIR:-/tmp}/opencode)')
     ap.add_argument('--min-score', type=float, default=0.55)
     args=ap.parse_args()
+    if not args.out and args.cmd in ('shot', 'find-click', 'detect'):
+        args.out = str(tmp_paths.unique_output_path('gtr2_screen_', '.png'))
 
     d=od(args.display)
     try:
