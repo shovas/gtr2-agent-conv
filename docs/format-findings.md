@@ -2222,3 +2222,26 @@ missing makes `SpecialFX::Init` (`0x45e6d0` -> `0x45dfd0`) build a 0-record
 sampler `0x45d8a0`/`0x45c710`. Table A record formulas and accessor addresses
 (`0x5e7fd0`, `0x5e9640`, `0x5e9740`, `0x5e9820`, `0x6011f0`, `0x609a10`) are
 documented in the topic.
+
+**2026-12-16 converted-track v4 verification:** generating the four header
+pairs and 36-byte Table A records makes GTR2 rebuild a valid Velopark HAT from
+the converted GMTs (`1,967,796`-byte gzip / `2,721,718`-byte body, counts
+`(48241, 63713, 29757)`, `validate_hat()` clean) and enter the session
+(`SpecialFX::Init -> Game::Restart -> PlayerFile::Restart`); automated drive
+telemetry shows gear `0->1`, ~165 m movement, max 8.13 m/s, 0 minidumps.
+**Residual:** the Wine/DXVK 3D frame is black (2D HUD/PIT OUT still draw; stale
+GRID pixels visible through the windshield with TRK `Clear=False`, all-black
+with `Clear=True`); GSC GDB `*RGB`->`*Colour`/TestDay/`NorthDir` fixes and
+removing TRK `FDirect01` did not restore it — see `docs/negative-results-index.md`
+§11 and `knowledge/topics/gtr2-runtime-re.md`.
+
+**Track material disambiguation evidence:** the static/Moveable/Change=False
+material clutter is resolved offline by `track_to_gtr2._disambiguate_track_materials`
+(group suffix `_m`/`_nc`, variant `_v2...`). Stock GTR2 control: 34 TRKs,
+26,604 top-level instances excluding `skyboxi`; 1,667 moveable-only, 321
+`Change=False`-only and 23,937 static-only mesh-name groups, with **0 meshes
+shared** across static/moveable, static/Change=False, or moveable/Change=False.
+The overlap precedence (static wins over moveable; moveable wins over
+Change=False) therefore never fires on stock content; the renamed Velopark v4
+package (5 group + 15 variant renames) loaded through session init with no
+`Material global/local mismatch` trace error (per-class isolation not run).

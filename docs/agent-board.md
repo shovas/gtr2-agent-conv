@@ -13,25 +13,54 @@ not a second mission doc — verified state still lives in
 - Task: reviewer-plan-20261216 §2 + §4 cell 1 — land material/mesh-table/ISI-media
   fix (including GMT Table-A generation for engine HAT/raycast) and prove GSC
   Velopark converted-track runtime entry
-- Claimed files: `gmt_layout.py`, `track_to_gtr2.py`, `tests/test_gmt_layout.py`,
-  `docs/current-mission.md` (task hunks), `CHANGES.md` (new entry),
-  `docs/format-findings.md` / `docs/negative-results-index.md` (evidence hunks),
-  `docs/agent-board.md` (this section), `docs/reverse-engineering-playbook.md`,
-  `knowledge/topics/gtr2-runtime-re.md`, `knowledge/INDEX.md` (own row), plus
-  narrow policy bullets in `AGENTS.md` / `WISDOM.md` (user-directed binary-RE
-  documentation policy, 2026-12-16 17:15 -0500)
+- Prompt classification: standing worker objective + automation-triggered
+  planner-guidance checks (role-neutral check, no hat switch)
+- Sole-agent mode: not active (planner sessions provide guidance)
+- Claimed files: `gmt_format.py`, `gmt_layout.py`, `track_to_gtr2.py`,
+  `tests/test_gmt_layout.py`, `tests/test_track_to_gtr2.py`,
+  `tests/test_track_to_gtr2_fallback.py`, `docs/current-mission.md` (task hunks),
+  `CHANGES.md` (new entry), `docs/format-findings.md` /
+  `docs/negative-results-index.md` (evidence hunks), `docs/agent-board.md`
+  (this section), `docs/reverse-engineering-playbook.md`,
+  `knowledge/topics/gtr2-runtime-re.md`, `knowledge/CHANGELOG.md`,
+  `knowledge/INDEX.md` (own row), plus narrow policy bullets in `AGENTS.md` /
+  `WISDOM.md` (user-directed binary-RE documentation policy)
 - Adopting WIP: yes — the dirty `gmt_layout.py` / `track_to_gtr2.py` /
-  `tests/test_gmt_layout.py` observed by reviewer at 16:54 are this worker's
-  in-progress §2 changes; owner is active.
-- Locks: CONVERSION LOCK (Velopark v4 regen), RUNTIME LOCK (standalone Wine
-  :79 cell 1 test) — released after each bounded run; TEST LOCK for targeted
-  / quick / normal tiers
-- Started: before 2026-12-16 16:54 -0500; active 2026-12-16 17:05 -0500
-- Budget/tests: targeted gmt_layout + new table/decrypt/disambiguation tests,
-  quick/normal per testing protocol, ≤4 runtime entry attempts
-- Status: ACTIVE — table-A root cause found (missing Table A made engine HAT
-  build write 0-record cache then crashed SpecialFX::Init); implementing and
-  validating next. Reviewer-plan §3 disk cleanup + §7 truth pass queued after §2.
+  `tests/test_gmt_layout.py` were this worker's in-progress §2 changes.
+- Planner guidance integrated: review #1 (`a3f1273`), #2 (`725f46e`), #3
+  (`3c3a1c5`), #4 (`dcff7d4`), #5 (`9e4cb85`) — Table A VA/offsets/evidence recorded in
+  `knowledge/topics/gtr2-runtime-re.md` + v4 runtime outcome; constants pinned
+  in `gmt_format.MATERIAL_*`; `MATERIAL_NAME_SIZE` used for name-slot rewrites;
+  tests consolidated to 10 in fallback suite; single §2 commit chosen per
+  guidance #2/#3 (cross-coupled tests); CHANGES entry added before commit;
+  normal rerun held before commit (if timeout again, record `normal tier: NOT
+  measured (timeout x2); quick 418 OK`); df + written-count-vs-disk checked
+  (`/tmp` 11-12G free/82-84%, v4 1,896 members match written counts); archive
+  manifest synced 1,928 files/114,451,102 bytes in §2 batch. Guidance #4
+  black-frame next discriminators queued (≤4 one-variable attempts: pixel
+  stats cell-1 vs stock, disambiguation-off regen, flag-clearing-off regen;
+  hold cell 2 until visual or formally closed telemetry-only + residual card);
+  scratch cleanup before any further regen.
+- Latest automation check: new guidance `dcff7d4` (planner #4) integrated.
+- Locks: CONVERSION LOCK (Velopark v4 regen) released; RUNTIME LOCK
+  (standalone Wine :79 cell 1) released; TEST LOCK released after normal rerun
+- Started: before 2026-12-16 16:54 -0500; active 2026-12-16 17:05 -0500;
+  last updated 2026-12-16 18:42 -0500
+- Budget/tests: targeted `tests.test_track_to_gtr2_fallback` 10 tests OK +
+  `tests.test_gmt_layout` synthetic subset 4 tests OK; quick **418 tests / 57
+  modules, 0 failures / 0 errors / 8 skipped, 178.8 s** (over 60 s SMB budget);
+  normal rerun after archive sync **633 tests / 80 modules, 0 failures / 0
+  errors / 10 skipped, 315.5 s** (log
+  `/tmp/opencode/normal_tier_worker_c.log`; first normal run 496.9 s had the
+  single stale-manifest failure; prior 900 s timeout was due a stale
+  `test_gmt_layout` process, killed); docs consistency 8/8 OK after final
+  CHANGES/board edits; archive README/manifest verified 1,929 files on disk /
+  1,928 entries / 114,451,102 bytes.
+- Status: DONE — §2 code/tests/docs/docs-consistency batch ready to commit
+  (single enumerating commit per planner #2/#3). Cell 1 runtime evidence
+  telemetry passed with black-3D-frame residual (negative tests §11 + pixel
+  stats recorded); planner #4 discriminators queued before cell 2; scratch
+  cleanup logged in `docs/tmpdir-policy.md`; planner guidance #1–#5 integrated.
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 

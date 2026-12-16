@@ -348,3 +348,22 @@ the small overlay; rebuild command is in
 - Full process/mapping/verification:
   `docs/archive-reorganization-20261215.md`; archive guide:
   `../gtr2-project-archive/README.md`.
+
+### Worker §2 scratch cleanup (2026-12-16 18:38 -0500)
+
+- Trigger: reviewer-plan-20261216 §3 scratch hygiene before any further package
+  regeneration; `/tmp` was 53G used / 12G avail of 64G (82-84%) and
+  `/tmp/opencode` ~24 GB. No soft/hard limit was crossed.
+- Reviewed/kept: runtime keep set (`gtr2_standalone_prefix`,
+  `gtr2_standalone_sandbox`, `umu-gtr2`, `gtr2_gpu_probe`,
+  `nvidia-580.196.07-extract`, `gtr2_runtime_overlay`), project evidence archive
+  `../gtr2-project-archive/` (manifest synced 1,928 files / 114,451,102 bytes),
+  current Velopark v4 package/evidence, and other users' files untouched.
+- Deleted (worker-owned regenerable scratch): stale Velopark v1/v2/v3 packages
+  (`/tmp/opencode/matrix_track_velopark{,_v2,_v3}`, ~350 MB) and worker
+  diagnostic screenshots/logs (`velopark_v4b_*`, `velopark_v3*`,
+  `xvfb79_velopark*`, etc., ~20 MB + old gtr2 logs); v4 package kept.
+- Commands: `rm -rf` on only those named worker-owned paths; before
+  `/tmp` 54G used / 11G avail (84%) and `/tmp/opencode` ~24G; after
+  `/tmp/opencode` ~23G (same rounded `df` 11G avail). Outcome: ~0.4 GB
+  reclaimed, no shared/read-only corpus or runtime keep path touched.

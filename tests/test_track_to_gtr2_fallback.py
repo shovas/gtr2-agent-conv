@@ -1,5 +1,6 @@
-"""Quick-tier test for shared parent-location AIW/CAM fallback."""
+"""Quick-tier track_to_gtr2 tests: parent fallback, GMT Table A, ISI media, material disambiguation."""
 import os
+import struct
 import sys
 import tempfile
 import unittest
@@ -8,6 +9,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import gmt_format  # noqa: E402
+import gmt_layout  # noqa: E402
+import isi_crypt  # noqa: E402
+import mas_tool  # noqa: E402
 import track_to_gtr2  # noqa: E402
 
 AIW = (
@@ -80,6 +85,236 @@ class TrackToGtr2FallbackTest(unittest.TestCase):
             self.assertIn("LayoutB.AIW", report["configs"])
             self.assertNotIn("Shared.AIW", report["configs"])
             self.assertNotIn("parent_config_fallbacks", report)
+
+
+def _old_tri_gmt(name=b"SYNTH"):
+    buf = bytearray(0x500)
+    buf[gmt_layout.MAGIC_OFF_OLD:gmt_layout.MAGIC_OFF_OLD + 16] = gmt_layout.OLD_MAGIC
+    obj_off = 0x4C0
+    struct.pack_into("<II", buf, 0, obj_off, 0x04000020)
+    pos, vo, uo, io = 0x1F2, 0x240, 0x300, 0x380
+    struct.pack_into("<I", buf, pos, 0x20004011)
+    struct.pack_into("<I", buf, pos + 0x04, vo)
+    struct.pack_into("<I", buf, pos + 0x08, 0)
+    struct.pack_into("<I", buf, pos + 0x0C, uo)
+    struct.pack_into("<I", buf, pos + 0x18, 3)
+    struct.pack_into("<I", buf, pos + 0x20, 3)
+    struct.pack_into("<I", buf, pos + 0x24, io)
+    struct.pack_into("<I", buf, vo, 3)
+    for i, xyz in enumerate(((0., 0., 0.), (1., 0., 0.), (0., 1., 0.))):
+        o = vo + 4 + i * 32
+        struct.pack_into("<3f3f", buf, o, *xyz, 0., 0., 1.)
+        struct.pack_into("<II", buf, o + 24, 0xFFFFFFFF, 0)
+    struct.pack_into("<I", buf, uo, 3)
+    for i, uv in enumerate(((0., 0.), (1., 0.), (0., 1.))):
+        struct.pack_into("<2f", buf, uo + 4 + i * 32, *uv)
+    struct.pack_into("<I", buf, io, 3)
+    struct.pack_into("<3H", buf, io + 4, 0, 1, 2)
+    struct.pack_into("<HHI", buf, obj_off, 0, 0, 0)
+    buf[0x194:0x194 + len(name)] = name
+    return bytes(buf)
+
+
+def _new_gmt(materials):
+    header = bytearray(0x174)
+    struct.pack_into("<I", header, 0, 0x174)
+    header[gmt_layout.MAGIC_OFF_NEW:gmt_layout.MAGIC_OFF_NEW + 16] = gmt_format.GMT_MAGIC
+    struct.pack_into("<II", header, 0x16C, 0, 0x174)
+    tail = bytearray(struct.pack("<HHI", 0, 0, len(materials)))
+    for name, flags, shaders, ntex in materials:
+        rec = bytearray(0x400)
+        raw = name.encode("ascii")[:63]
+        rec[:len(raw)] = raw
+        struct.pack_into("<I", rec, gmt_format.MATERIAL_FLAGS_OFF, flags)
+        shaders = list(shaders)
+        for level in range(gmt_format.MATERIAL_SHADER_LEVELS):
+            text = (shaders[level] if level < len(shaders) else "").encode("ascii")[:63]
+            pos = gmt_format.MATERIAL_SHADER_OFF + level * gmt_format.MATERIAL_SHADER_STRIDE
+            rec[pos:pos + len(text)] = text
+        struct.pack_into("<I", rec, gmt_format.MATERIAL_TEXCOUNT_OFF, ntex)
+        tail += rec
+    return bytes(header) + bytes(tail)
+
+
+class GmtLayoutTableARegressionTest(unittest.TestCase):
+    def test_table_a_header_pairs_name_and_geometry(self):
+        out = gmt_layout.old_to_new_semantic(_old_tri_gmt(b"SYNTH_TRI"))
+        self.assertEqual(out[0x168:0x16C], bytes(4))
+        hdr = struct.unpack_from("<10I", out, 0x168)
+        self.assertEqual(hdr[1:3], (1, 0x210))
+        self.assertEqual(hdr[3], 1)
+        self.assertGreater(hdr[4], 0)
+        self.assertEqual(hdr[5:7], (0, 0))
+        self.assertEqual(hdr[7], 0)
+        self.assertEqual(hdr[8], struct.unpack_from("<27I", out, 0x210)[4])
+        self.assertEqual(out[0x194:0x194 + 9], b"SYNTH_TRI")
+        rec = struct.unpack_from("<4H2I5f", out, hdr[4] + 4)
+        self.assertEqual(rec[:5], (0, 1, 2, 0, 0))
+        self.assertEqual(rec[5], 0)
+        self.assertAlmostEqual(rec[6], 0.0, places=5)
+        for got, want in zip(rec[7:10], (1.0 / 3, 1.0 / 3, 0.0)):
+            self.assertAlmostEqual(got, want, places=5)
+        self.assertAlmostEqual(rec[10], (5.0 ** 0.5) / 3.0, places=5)
+        parsed = gmt_format.parse_gmt("SYNTH.GMT", out)
+        self.assertEqual(gmt_format.write_gmt(parsed), out)
+
+    def test_normalize_flags_idempotent_and_stock_identity(self):
+        rec = bytearray(0x400)
+        rec[0:4] = b"SKY\0"
+        struct.pack_into("<I", rec, gmt_layout.MAT_FLAGS_OFF,
+                         0x68940103 | gmt_layout.UNSUPPORTED_MAT_FLAGS)
+        struct.pack_into("<II", rec, gmt_layout.MAT_T1_OFF, 0, 1)
+        struct.pack_into("<II", rec, gmt_layout.MAT_T2_OFF, 1, 1)
+        struct.pack_into("<II", rec, gmt_layout.MAT_T3_OFF, 2, 1)
+        rec[152:152 + 11] = b"L0DIFFUSET0"
+        data = struct.pack("<I", 8) + bytes(4) + struct.pack("<HHI", 0, 0, 1) + bytes(rec) + bytes(64)
+        out = gmt_layout.normalize_material_tiers(data)
+        flags = struct.unpack_from("<I", out, 8 + 8 + gmt_layout.MAT_FLAGS_OFF)[0]
+        self.assertEqual(flags, 0x68900103)
+        self.assertEqual(gmt_layout.normalize_material_tiers(out), out)
+        from corpus_paths import CORPUS_ROOT
+        sample = CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams" / "M-FPDriver2.gmt"
+        if sample.is_file():
+            stock = sample.read_bytes()
+            self.assertEqual(gmt_layout.normalize_material_tiers(stock), stock)
+            self.assertEqual(track_to_gtr2._convert_member_bytes(sample.name, stock), stock)
+
+
+class IsiMediaDecryptTest(unittest.TestCase):
+    def test_decrypt_skip_rules_and_serial_parallel_accounting(self):
+        media = b"DDS " + bytes(range(128))
+        enc_media = isi_crypt.encrypt_bytes(media, skip=0)
+        self.assertEqual(track_to_gtr2._decrypt_isi_member("TEX.DDS", enc_media), media)
+        old = _old_tri_gmt(b"ENC")
+        enc_gmt = isi_crypt.encrypt_bytes(old, skip=4)
+        self.assertEqual(track_to_gtr2._decrypt_isi_member("ROAD.GMT", enc_gmt), old)
+        self.assertIsNone(track_to_gtr2._decrypt_isi_member("TEX.DDS", media))
+        self.assertIsNone(track_to_gtr2._decrypt_isi_member("X.GMT", b"short"))
+        converted = track_to_gtr2._convert_member_bytes("ROAD.GMT", enc_gmt)
+        self.assertEqual(gmt_format.parse_gmt("ROAD.GMT", converted).mesh_count, 1)
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            src = base / "src.mas"
+            mas_tool.write_archive(src, [
+                mas_tool.Entry(name="TEX.DDS", offset=0, size=len(enc_media), zsize=0, data=enc_media),
+                mas_tool.Entry(name="ROAD.GMT", offset=0, size=len(enc_gmt), zsize=0, data=enc_gmt),
+                mas_tool.Entry(name="PLAIN.TXT", offset=0, size=4, zsize=0, data=b"data"),
+            ], mas_type=0)
+            reports, outputs = {}, {}
+            for jobs in (1, 2):
+                outdir = base / f"out{jobs}"
+                outdir.mkdir()
+                out = outdir / "out.gtr"
+                reports[jobs] = track_to_gtr2.convert_mas(src, out, jobs=jobs)
+                _mt, members = mas_tool.read_archive(out)
+                outputs[jobs] = {m.name.lower(): m.data for m in members}
+            self.assertEqual(reports[1], reports[2])
+            self.assertEqual(reports[1]["converted"], 1)
+            self.assertEqual(reports[1]["copied"], 2)
+            self.assertEqual(reports[1]["failed"], 0)
+            self.assertEqual(reports[1]["decrypted"], 2)
+            self.assertEqual(outputs[1], outputs[2])
+            self.assertEqual(outputs[1]["tex.dds"], media)
+            self.assertEqual(outputs[1]["plain.txt"], b"data")
+            parsed = gmt_format.parse_gmt("ROAD.gmt", data=outputs[1]["road.gmt"])
+            self.assertEqual(parsed.mesh_count, 1)
+
+
+class MaterialDisambiguationRegressionTest(unittest.TestCase):
+    SIG_A = (0x68900103, ("L0DIFFUSET0", "L1BUMPMAPT0", "L2SPECULART0"), 1)
+    SIG_B = (0x68900103, ("L0NOLIGHTING", "L1USEVERTEXONLY", "L2BUMPSPECMAPT0"), 2)
+
+    def test_signature_offsets_pinned_with_fake_l0_name(self):
+        self.assertEqual(gmt_format.MATERIAL_NAME_SIZE, 64)
+        self.assertEqual(gmt_format.MATERIAL_FLAGS_OFF, 0x40)
+        self.assertEqual(gmt_format.MATERIAL_SHADER_OFF, 0x98)
+        self.assertEqual(gmt_format.MATERIAL_SHADER_STRIDE, 0x108)
+        self.assertEqual(gmt_format.MATERIAL_SHADER_LEVELS, 3)
+        self.assertEqual(gmt_format.MATERIAL_TEXCOUNT_OFF, 0x3C8)
+        data = _new_gmt([("PTL0BODY", *self.SIG_A)])
+        parsed = gmt_format.parse_gmt("PTL0.GMT", data)
+        self.assertEqual([m.name for m in parsed.materials], ["PTL0BODY"])
+        sigs = track_to_gtr2._gmt_material_signatures(data)
+        self.assertEqual(len(sigs), 1)
+        offset, name, sig = sigs[0]
+        self.assertEqual(offset, parsed.obj_list_offset + 8)
+        self.assertEqual(name, "PTL0BODY")
+        self.assertEqual(sig, self.SIG_A)
+
+    def test_trk_group_parsing_comments_nested_and_precedence(self):
+        text = (
+            "CUBEASF\r\n"
+            "Instance=Static1 { MeshFile=static.gmt CollTarget=True } // }\r\n"
+            "Instance=Move1 { Moveable=True MeshFile=move.gmt }\r\n"
+            "Instance=Change1 { Change=False MeshFile=nochange.gmt }\r\n"
+            "Instance=Overlap { Moveable=True MeshFile=both.gmt }\r\n"
+            "Instance=StaticBoth { MeshFile=both.gmt }\r\n"
+            "Instance=skyboxi { Moveable=True MeshFile=skyboxi.gmt { Instance=Sky { MeshFile=Sky.gmt } } }\r\n")
+        moveable, nochange, static = track_to_gtr2._trk_instance_groups(text)
+        self.assertIn("move.gmt", moveable)
+        self.assertIn("nochange.gmt", nochange)
+        self.assertIn("static.gmt", static)
+        self.assertIn("both.gmt", moveable & static)
+        self.assertNotIn("skyboxi.gmt", moveable | nochange | static)
+        self.assertNotIn("sky.gmt", moveable | nochange | static)
+
+    def test_group_variant_rename_and_idempotence(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            a, b = base / "a.gtr", base / "b.gtr"
+            mas_tool.write_archive(a, [
+                mas_tool.Entry(name="static.gmt", offset=0, size=0, zsize=0,
+                               data=_new_gmt([("SHARED", *self.SIG_A), ("BODY", *self.SIG_A)])),
+                mas_tool.Entry(name="move.gmt", offset=0, size=0, zsize=0,
+                               data=_new_gmt([("SHARED", *self.SIG_A)])),
+                mas_tool.Entry(name="nochange.gmt", offset=0, size=0, zsize=0,
+                               data=_new_gmt([("SHARED", *self.SIG_A)])),
+            ], mas_type=0)
+            mas_tool.write_archive(b, [
+                mas_tool.Entry(name="static2.gmt", offset=0, size=0, zsize=0,
+                               data=_new_gmt([("BODY", *self.SIG_B), ("UNIQUE", *self.SIG_A)])),
+            ], mas_type=0)
+            trk = (
+                "Instance=S1 { MeshFile=static.gmt CollTarget=True }\r\n"
+                "Instance=S2 { MeshFile=static2.gmt CollTarget=True }\r\n"
+                "Instance=M1 { Moveable=True MeshFile=move.gmt }\r\n"
+                "Instance=N1 { Change=False MeshFile=nochange.gmt }\r\n")
+            report = track_to_gtr2._disambiguate_track_materials(trk, [a, b])
+            self.assertEqual(report["group_renamed"], 2)
+            self.assertEqual(report["variant_renamed"], 1)
+            self.assertEqual(set(report["archives_rewritten"]), {"a.gtr", "b.gtr"})
+
+            def names(path, gmt_name):
+                _mt, entries = mas_tool.read_archive(path)
+                entry_data = next(e.data for e in entries if e.name == gmt_name)
+                return [n for _o, n, _s in track_to_gtr2._gmt_material_signatures(entry_data)]
+
+            self.assertEqual(names(a, "static.gmt"), ["SHARED", "BODY"])
+            self.assertEqual(names(a, "move.gmt"), ["SHARED_m"])
+            self.assertEqual(names(a, "nochange.gmt"), ["SHARED_nc"])
+            static2 = names(b, "static2.gmt")
+            self.assertIn("UNIQUE", static2)
+            self.assertNotIn("BODY", static2)
+            self.assertTrue(any(n.startswith("BODY_v") for n in static2))
+            before = {p.name: p.read_bytes() for p in (a, b)}
+            report2 = track_to_gtr2._disambiguate_track_materials(trk, [a, b])
+            self.assertEqual(report2["group_renamed"], 0)
+            self.assertEqual(report2["variant_renamed"], 0)
+            self.assertEqual(report2["archives_rewritten"], [])
+            self.assertEqual({p.name: p.read_bytes() for p in (a, b)}, before)
+
+    def test_no_conflict_archive_is_byte_identical(self):
+        raw = _new_gmt([("ONLY", *self.SIG_A)])
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            archive = Path(td) / "only.gtr"
+            mas_tool.write_archive(archive, [
+                mas_tool.Entry(name="only.gmt", offset=0, size=len(raw), zsize=0, data=raw)],
+                mas_type=0)
+            before = archive.read_bytes()
+            report = track_to_gtr2._disambiguate_track_materials(
+                "Instance=O { MeshFile=only.gmt }\r\n", [archive])
+            self.assertEqual(report["archives_rewritten"], [])
+            self.assertEqual(archive.read_bytes(), before)
 
 
 if __name__ == "__main__":

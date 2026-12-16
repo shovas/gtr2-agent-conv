@@ -60,8 +60,15 @@ def old_to_new(data: bytes) -> bytes:
     out[MAGIC_OFF_OLD:MAGIC_OFF_OLD + 16] = bytes(16)
     out[0x04:0x08] = struct.pack("<I", flags)
 
-    # Mesh table at 0x16C: (mesh_count, first_record) + the old 8-u32 table.
-    new_table = (obj_count, FIRST_RECORD) + table[:8]
+    # New-layout header at 0x16C holds four (count, offset) pairs:
+    #   mesh_count/mesh_first, triangle_table_count/tri_offset,
+    #   table_b_count/table_b_offset, table_c_count/vertex_base.
+    # The old 8-u32 table is not a new-layout table; leaving it here makes
+    # GTR2's fixup iterate the mesh-entry array as 0x24-byte triangle records
+    # and overwrite mesh entries.  Zero the optional tables we do not carry
+    # and record the first mesh vertex block as the data base.
+    out[0x168:MESH_TABLE_OFF] = bytes(MESH_TABLE_OFF - 0x168)
+    new_table = (obj_count, FIRST_RECORD, 0, 0, 0, 0, 0, voff, 0, 0)
     out[MESH_TABLE_OFF:NAME_OFF] = struct.pack("<10I", *new_table)
 
     # One 108-byte mesh record at 0x210, filled from the old object table.
@@ -148,7 +155,8 @@ def old_to_new_semantic(data: bytes) -> bytes:
 
     cursor = FIRST_RECORD + len(subs) * RECORD_SIZE
     records, blocks = [], bytearray()
-    for sub in subs:
+    table_a = bytearray()
+    for mesh_index, sub in enumerate(subs):
         vc = len(sub["positions"])
         indices = [idx for face in sub["faces"] for idx in face]
         ic = len(indices)
@@ -160,7 +168,6 @@ def old_to_new_semantic(data: bytes) -> bytes:
         cursor += vc * VERTEX_STRIDE
         io = cursor
         cursor += 4 + ic * 2
-        obj_off = cursor
 
         rec = [0] * 27
         rec[1] = 0x20004011
@@ -182,16 +189,63 @@ def old_to_new_semantic(data: bytes) -> bytes:
         blocks += struct.pack("<I", ic)
         blocks += struct.pack("<%dH" % ic, *indices) if ic else b""
 
+        # GTR2's per-triangle table (header 0x174/0x178) is consumed by the
+        # engine's HAT builder (0x45dfd0 -> 0x5e7fd0/0x5e9640) and by
+        # ray/collision helpers.  Each 36-byte record carries three u16 vertex
+        # indices, mesh index (rewritten to entry pointer on load), a Table-B
+        # plane index, plane constant, centroid xyz and bounding radius.
+        positions = sub["positions"]
+        for face in sub["faces"]:
+            a, b, c = (positions[i] for i in face)
+            cx = (a[0] + b[0] + c[0]) / 3.0
+            cy = (a[1] + b[1] + c[1]) / 3.0
+            cz = (a[2] + b[2] + c[2]) / 3.0
+            ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+            vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
+            # Engine face normal uses cross(v2-v0, v1-v0).
+            nx = vy * uz - vz * uy
+            ny = vz * ux - vx * uz
+            nz = vx * uy - vy * ux
+            nlen = (nx * nx + ny * ny + nz * nz) ** 0.5
+            if nlen > 1e-12:
+                nx, ny, nz = nx / nlen, ny / nlen, nz / nlen
+            else:
+                nx = ny = nz = 0.0
+            plane_d = nx * cx + ny * cy + nz * cz
+            radius = max(
+                ((p[0] - cx) ** 2 + (p[1] - cy) ** 2 + (p[2] - cz) ** 2) ** 0.5
+                for p in (a, b, c)
+            )
+            table_a += struct.pack(
+                "<4H2I5f", face[0], face[1], face[2], 0,
+                mesh_index, 0, plane_d, cx, cy, cz, radius)
+
+    tri_count = len(table_a) // 36
+    tri_offset = cursor
+    cursor += 4 + len(table_a) if table_a else 0
+    obj_off = cursor
+
     out = bytearray(obj_off + len(mat_tail))
     out[0x18:MESH_TABLE_OFF] = data[0x18:MESH_TABLE_OFF]
+    out[0x168:MESH_TABLE_OFF] = bytes(MESH_TABLE_OFF - 0x168)
+    # Copy the source object name if present (new-layout name field at 0x194).
+    if len(data) >= NAME_OFF + 64:
+        out[NAME_OFF:NAME_OFF + 64] = data[NAME_OFF:NAME_OFF + 64]
     struct.pack_into("<II16s", out, 0, obj_off, flags, NEW_MAGIC)
     first = FIRST_RECORD
+    # Four (count, offset) pairs: mesh table, triangle table (Table A),
+    # optional Table B (absent -> count 0), and the vertex data base offset.
+    vertex_base = records[0][4] if records else 0
     struct.pack_into("<10I", out, MESH_TABLE_OFF, len(subs), first,
-                     len(subs), first, 0, 0, 0, 0, 0, 0)
+                     tri_count, tri_offset if table_a else 0,
+                     0, 0, 0, vertex_base, 0, 0)
     for i, rec in enumerate(records):
         struct.pack_into("<27I", out, first + i * RECORD_SIZE, *rec)
     start = first + len(subs) * RECORD_SIZE
     out[start:start + len(blocks)] = blocks
+    if table_a:
+        struct.pack_into("<I", out, tri_offset, 0)
+        out[tri_offset + 4:tri_offset + 4 + len(table_a)] = table_a
     out[obj_off:] = mat_tail
     return normalize_material_tiers(bytes(out))
 
@@ -205,6 +259,19 @@ MAT_FLAGS_OFF = 0x40
 MAT_T1_OFF = 0x90
 MAT_T2_OFF = 0x198
 MAT_T3_OFF = 0x2A0
+
+# rFactor-era material flag bits with no GTR2 target equivalent. 0x40000 is
+# the rF1 "local material" bit: GTR2's global material lookup excludes entries
+# carrying 0x40000 (`0x5e67f0` mask), so leaving it set aborts scene loading
+# with "Material global/local mismatch." 0x2000/0x200 are the rF2 carbody and
+# unique-local flags; cleared together for the same reason. Stock GTR2 track
+# material flags contain none of these bits (0/39,394 sampled materials).
+MAT_FLAG_RF1_LOCAL = 0x00040000
+MAT_FLAG_RF2_CARBODY = 0x00002000
+MAT_FLAG_UNIQUE_LOCAL = 0x00000200
+UNSUPPORTED_MAT_FLAGS = (
+    MAT_FLAG_RF1_LOCAL | MAT_FLAG_RF2_CARBODY | MAT_FLAG_UNIQUE_LOCAL
+)
 
 
 def normalize_material_tiers(data: bytes) -> bytes:
@@ -252,9 +319,12 @@ def normalize_material_tiers(data: bytes) -> bytes:
         if t3_count and t3_start != want_t3:
             struct.pack_into("<I", out, base + MAT_T3_OFF, want_t3)
             changed = True
+        orig_flags = struct.unpack_from("<I", out, base + MAT_FLAGS_OFF)[0]
+        flags = orig_flags & ~UNSUPPORTED_MAT_FLAGS
         if changed and t3_count:
-            flags = struct.unpack_from("<I", out, base + MAT_FLAGS_OFF)[0]
-            struct.pack_into("<I", out, base + MAT_FLAGS_OFF, flags | 0x40)
+            flags |= 0x40
+        if flags != orig_flags:
+            struct.pack_into("<I", out, base + MAT_FLAGS_OFF, flags)
     return bytes(out)
 
 

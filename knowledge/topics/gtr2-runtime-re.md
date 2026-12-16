@@ -209,11 +209,52 @@ Steward::Init -> HWInput::Init -> SpecialFX::Init` before the HAT crash.
 The separate converted-track mesh-upload crash (`ROAD01`/`ROAD10` entry `+8`
 pointer) disappeared once the header pairs were fixed.
 
+**Verified outcome with Table A generated (Velopark v4, 2026-12-16):**
+`gmt_layout.old_to_new_semantic` now emits the four `(count, offset)` header
+pairs at `0x16c..0x18c` and 36-byte Table A records (`+0x00` u16 vertex
+indices, `+0x08` mesh index, `+0x0c` plane index 0, `+0x10` plane constant,
+`+0x14..+0x1c` centroid, `+0x20` bounding radius). With the regenerated
+1,467-GMT package the client builds its own non-empty cache at
+`UserData/Log/HAT/VeloparkStockCar.hat`: **1,967,796 bytes gzip /
+2,721,718 bytes uncompressed**, declared counts **`(48241, 63713, 29757)`**,
+grid params `(-158.025670, 0.073042, -567.849747, 0.032567)`,
+`media_tool.validate_hat()` clean, **0 minidumps**. The session then entered
+(`SpecialFX::Init -> Game::Restart -> PlayerFile::Restart`); automated drive
+with the stock Ferrari 360 NGT and converted `VeloparkStockCar.AIW`
+(`main=399 pit=262 lap=2019`) shifted gear `0 -> 1`, moved the car from
+`(38.5, 0.2, 238.1)` to `(19.8, 0.0, 73.5)` (about 165 m) at up to 8.13 m/s
+over 32 s with no crash (telemetry CSV/out and screenshots archived under
+`../gtr2-project-archive/runtime-evidence/converted-velopark-20261216/`).
+Table B count remains 0.
+
+**Residual rendering finding (same v4 runtime run):** the Wine/DXVK frame is
+missing its 3D world/cockpit render. The 2D HUD and `PIT OUT` overlay render,
+while the cockpit silhouette is pure black and the world behind it is never
+drawn. With the source GSC TRK `View=mainview Clear=False`, the previous GRID
+screen pixels remain visible through the windshield silhouette (stale-buffer
+evidence); replacing it with `Clear=True` clears the frame to black. On the
+GRID screen the monitor preview renders the pit-lane scene, so geometry/texture
+loading is at least partly working. Sandbox negative tests (recorded in
+`docs/negative-results-index.md` §11) did not restore the 3D frame:
+renaming GSC GDB `*RGB` lighting keys to GTR2 `*Colour` (including bright
+ambient/directional/fog values), adding `TestDayDay`/`TestDayStart=9:00` and
+`NorthDir`, removing the TRK `Light=FDirect01` directional block, and setting
+`View=mainview Clear=True` each left the output black (14 KB PNG with only the
+PIT OUT overlay). Trace/DXVK log show no material-load errors; `VeloparkStockCar.ani`
+is absent (warning only) and `STLITE`/`PTLIT01`/`PTLIT02` light names are
+missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
+(session entry, gear change, >=5 m movement), not visual level 6.
+
 ## 5. Open questions / next verification
 
-- Does generating Table A alone let GTR2 build a valid non-empty HAT and
-  enter a converted-track session? (In progress; bound runtime attempts per
-  reviewer plan §4.)
+- **Closed:** Generating Table A alone lets GTR2 build a valid non-empty HAT
+  and enter a converted-track session (verified above, v4 package).
+- **Open:** why the in-game 3D frame renders black under Wine despite HUD and
+  monitor preview drawing; isolate camera/projection, light setup, skybox
+  child naming (`Sky`/`CLOUDS` vs stock `day`/`night`), or a material/render
+  state triggered by converted GMTs. Do not retry `Clear=False`, GDB
+  `*RGB`/`*Colour` alone, `NorthDir`, or `FDirect01` removal without new
+  evidence.
 - Table B generation: decode 4th dword and confirm which collision/raycast
   helpers require B records rather than only Table A.
 - Table A `+0x06` u16 and `+0x0c` plane-index grouping semantics; stock Table

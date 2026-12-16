@@ -1,5 +1,17 @@
 # Knowledge changelog
 
+## 2026-12-16 18:32:00 -0500
+- GSC Velopark converted-track runtime cell 1: GMT new-layout header pairs +
+  Table A generation (36-byte triangle records) fixed GTR2 HAT/entry crash;
+  client rebuilt HAT `1,967,796` gzip / `2,721,718` bytes with counts
+  `(48241,63713,29757)` and valid framing; trace reached `PlayerFile::Restart`;
+  automated drive on converted AIW shifted gear 0->1, moved ~165 m, max
+  8.13 m/s, 0 minidumps. Residual Wine 3D frame renders black (HUD/PIT OUT
+  visible); `Clear=True`, GDB `*RGB`->`*Colour`/TestDay/`NorthDir`, and
+  `FDirect01` removal tested negative (`docs/negative-results-index.md` §11).
+  Evidence `runtime-evidence/converted-velopark-20261216/`; archive synced
+  1,928 files/114,451,102 bytes; details in `knowledge/topics/gtr2-runtime-re.md`.
+
 ## 2026-12-16 13:05:00 -0500
 - Stage 16 input fix: `gtr2_drive_linux.py` converts PLR DIK scan codes to X11
   keycodes (DIK+8), focuses top-level GTR2 window, and scratch PLR enables Mouse

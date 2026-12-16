@@ -256,3 +256,38 @@ of seeded samples across three GTR2 HATs (91/300 Anderstorp, 78/300 Barcelona,
 They are Delaunay-like but not Delaunay; a pure Delaunay generator cannot
 reproduce them. Reconsider only with evidence that the producer uses the
 bisection-node tree recorded in `docs/open-issues-research.md`.
+
+
+## 11. Converted GSC track 3D frame renders black in Wine — unresolved (2026-12-16)
+
+Context: after fixing GMT header tables + generating Table A, converted GSC
+Velopark loads a valid engine-generated HAT (`48,241/63,713/29,757`,
+`validate_hat` clean) and enters/drives a session (telemetry gear 0->1, ~165 m,
+0 minidumps; evidence `../gtr2-project-archive/runtime-evidence/converted-velopark-20261216/`).
+The 2D HUD/PIT OUT overlay renders, but the 3D world and cockpit silhouette are
+black. On the GRID screen the monitor preview shows the pit-lane scene.
+
+| Rejected hypothesis | Evidence | Reconsider when |
+|---|---|---|
+| Only missing Table A / header pairs caused the failure | v4 package rebuilds real HAT and enters session with telemetry; residual is rendering only | — |
+| TRK `View=mainview Clear=False` leaves stale GRID UI visible through the windshield; setting it to `Clear=True` fixes rendering | `Clear=True` clears to black (screenshot only PIT OUT overlay; 14 KB PNG) — does not restore world/cockpit; only removes stale-buffer evidence | Camera/renderer state trace |
+| GSC GDB lighting keys (`*RGB`) are ignored by GTR2; renaming to `*Colour` restores lighting | Renamed all ambient/directional/fog keys (also set bright values), added `TestDayDay`/`TestDayStart=9:00` and `NorthDir`; screenshot still black | Shader state or light upload trace |
+| TRK `Light=FDirect01 Type=Directional` corrupts light setup | Removed the block in sandbox; still black | In-game light list trace |
+| Missing `VeloparkStockCar.ani` or missing light names `STLITE`/`PTLIT01`/`PTLIT02` explain black render | Warnings also occur in non-fatal loads; removing/isolating not yet shown; DXVK/trace show no material errors | Runtime trace showing world render skipped |
+| Material disambiguation renames rejected by client | Velopark v4 with 5 group + 15 variant renames reaches session init with no `Material global/local mismatch` error | Per-class isolated runtime fixture |
+
+**Pixel-stats discriminator (planner #4):** stock stage-16 screenshot
+(`stock_stage16_drive_success_20261216.png`, 1280x1024) has mean 79.4,
+52,731 unique RGB colors, 99.4% non-black pixels; converted Velopark v4
+session screenshot has mean 25.4, 11,903 colors, 71.4% pure black pixels
+(non-black 28.6%), and with `Clear=True` 99.4% pure black / 697 colors (only
+the PIT OUT overlay); the GRID monitor preview screenshot has mean 77.9,
+32,601 colors, 93.2% non-black. This confirms the converted session frame is
+not merely a dark render but missing the 3D world/cockpit pass.
+
+**Still standing:** isolate camera/projection, skybox child naming
+(`Sky`/`CLOUDS` vs stock `day`/`night`), or material/render state using the
+converted GMTs; record each bounded attempt and its screenshot/log. Next
+one-variable regens per planner #4: (b) material disambiguation renames off,
+(c) without clearing material flags `0x40000|0x2000|0x200` (shader-selection
+side effects), each after scratch cleanup.

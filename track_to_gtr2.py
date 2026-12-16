@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -149,9 +150,42 @@ def _cube_mts_scene(data: bytes) -> dict | None:
         return None
 
 
+def _is_isi_encrypted(data: bytes) -> bool:
+    """Return True if ``data`` starts with a known ISI encryption header."""
+    if len(data) < 16:
+        return False
+    try:
+        import isi_crypt
+        sign, _key = isi_crypt.crypt_info(data)
+        return sign in isi_crypt.GAMES
+    except Exception:
+        return False
+
+
+def _decrypt_isi_member(name: str, data: bytes) -> bytes | None:
+    """Decrypt an ISI-encrypted archive member, or return None.
+
+    GSC-family archives wrap GMTs with the skip=4 cipher but textures/media
+    with skip=0.  Leaving media encrypted produced archives whose meshes
+    parsed offline yet failed in the client with
+    ``Error loading global material <name>`` on the first texture load.
+    """
+    if not _is_isi_encrypted(data):
+        return None
+    try:
+        import isi_crypt
+        skip = 4 if Path(name).suffix.lower() == ".gmt" else 0
+        return isi_crypt.decrypt_bytes(data, skip)
+    except Exception:
+        return None
+
+
 def _convert_member_bytes(name: str, data: bytes) -> bytes | None:
     """Convert one mesh member: GTR2 -> plain old -> ISI skip=4 -> MTS -> GTR1."""
     try:
+        decrypted = _decrypt_isi_member(name, data)
+        if decrypted is not None:
+            data = decrypted
         if _cube_mts_scene(data) is not None:
             # F1-era titles pack CUBE MTS meshes (sometimes behind a prefix).
             template = _gtr2_template()
@@ -221,7 +255,8 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
     """Convert one AMS MAS archive into a GTR2 MAS archive."""
     _mtype, entries = mas_tool.read_archive(source)
     out_entries = []
-    report = {"converted": 0, "copied": 0, "failed": 0, "extracted": 0}
+    report = {"converted": 0, "copied": 0, "failed": 0, "extracted": 0,
+              "decrypted": 0}
     if jobs > 1:
         gmt_entries = [e for e in entries
                        if e.data is not None
@@ -242,6 +277,8 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
             # Same semantics as the serial path: stop once the limit is hit.
             if limit and converted_count >= limit:
                 break
+            if _is_isi_encrypted(entry.data):
+                report["decrypted"] += 1
             if entry.name in by_name:
                 converted = by_name[entry.name]
                 if converted is None:
@@ -253,10 +290,16 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
                     type=entry.type, flags=entry.flags, data=converted)
                 report["converted"] += 1
                 converted_count += 1
-            elif _extract_member(target.parent, entry.name, entry.data):
-                report["extracted"] += 1
-                continue
             else:
+                decrypted = _decrypt_isi_member(entry.name, entry.data)
+                if decrypted is not None:
+                    entry = mas_tool.Entry(
+                        name=entry.name, offset=0, size=len(decrypted),
+                        zsize=0, type=entry.type, flags=entry.flags,
+                        data=decrypted)
+                if _extract_member(target.parent, entry.name, entry.data):
+                    report["extracted"] += 1
+                    continue
                 report["copied"] += 1
             out_entries.append(entry)
         mas_tool.write_archive(target, out_entries, mas_type=0)
@@ -268,6 +311,8 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
             continue
         if limit and report["converted"] >= limit:
             break
+        if _is_isi_encrypted(entry.data):
+            report["decrypted"] += 1
         if Path(entry.name).suffix.lower() in (".gmt", ".mts", ".vrl"):
             converted = _convert_member_bytes(entry.name, entry.data)
             if converted is not None:
@@ -279,16 +324,270 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
             else:
                 report["failed"] += 1
                 continue
-        elif _extract_member(target.parent, entry.name, entry.data):
-            report["extracted"] += 1
-            continue
         else:
+            decrypted = _decrypt_isi_member(entry.name, entry.data)
+            if decrypted is not None:
+                entry = mas_tool.Entry(
+                    name=entry.name, offset=0, size=len(decrypted),
+                    zsize=0, type=entry.type, flags=entry.flags,
+                    data=decrypted)
+            if _extract_member(target.parent, entry.name, entry.data):
+                report["extracted"] += 1
+                continue
             report["copied"] += 1
         out_entries.append(entry)
     mas_tool.write_archive(target, out_entries, mas_type=0)
     _mtype, written = mas_tool.read_archive(target)
     report["written"] = len(written)
     return report
+
+
+def _trk_top_level_instances(text: str) -> list[tuple[str, str]]:
+    """Return ``(name, block_text)`` for top-level TRK Instance blocks.
+
+    Comments are stripped before brace tracking so brace-like text in
+    comments cannot disturb nesting. Nested instances (e.g. the skybox
+    hierarchy) stay inside their parent block.
+    """
+    cleaned = re.sub(r"//[^\r\n]*", "", text)
+    token_re = re.compile(r"(?i)\bInstance\s*=\s*([^\s{]+)\s*\{|([{}])")
+    stack: list[int] = []
+    current: list | None = None
+    blocks: list[tuple[str, str]] = []
+    for match in token_re.finditer(cleaned):
+        if match.group(1) is not None:
+            if current is None and not stack:
+                current = [match.group(1).strip('"'), match.start(), None]
+            stack.append(match.start())
+        elif match.group(2) == "{":
+            stack.append(match.start())
+        else:
+            if not stack:
+                continue
+            start = stack.pop()
+            if current is not None and not stack:
+                current[2] = cleaned[start:match.end()]
+                blocks.append((current[0], current[2]))
+                current = None
+    return blocks
+
+
+def _trk_instance_groups(text: str) -> tuple[set[str], set[str], set[str]]:
+    """Partition TRK MeshFile names into moveable / Change=False / static.
+
+    GTR2 gives ``Moveable=True`` and ``Change=False`` instances different
+    material global/local semantics from normal static instances; sharing a
+    material name across those groups aborts scene loading with
+    ``Material global/local mismatch``. ``skyboxi`` is excluded because its
+    hierarchy is engine-managed.
+    """
+    moveable: set[str] = set()
+    nochange: set[str] = set()
+    static: set[str] = set()
+    mesh_re = re.compile(r"(?i)\bMeshFile\s*=\s*([^\s]+)")
+    for name, block in _trk_top_level_instances(text):
+        if name.lower() == "skyboxi":
+            continue
+        meshes = set()
+        for raw in mesh_re.findall(block):
+            token = raw.strip('"').replace("\\", "/")
+            meshes.add(token.rsplit("/", 1)[-1].lower())
+        if re.search(r"(?i)\bMoveable\s*=\s*True\b", block):
+            moveable |= meshes
+        elif re.search(r"(?i)\bChange\s*=\s*False\b", block):
+            nochange |= meshes
+        else:
+            static |= meshes
+    return moveable, nochange, static
+
+
+def _gmt_material_signatures(data: bytes) -> list[tuple[int, str, tuple]]:
+    """Return ``(absolute_offset, name, signature)`` for each GMT material.
+
+    The signature mirrors the fields that determine GTR2's global material
+    template identity: the material flag word, the three shader-level names,
+    and the texture count.
+    """
+    g = gmt_format.parse_gmt("", data=data)
+    tail = data[g.obj_list_offset:]
+    if len(tail) < 8:
+        return []
+    _h0, _h1, count = struct.unpack_from("<HHI", tail, 0)
+    if count <= 0 or count > 4096:
+        return []
+    starts = gmt_format._find_material_starts(tail, count)
+    name_size = gmt_format.MATERIAL_NAME_SIZE
+    flags_off = gmt_layout.MAT_FLAGS_OFF
+    shader_off = gmt_format.MATERIAL_SHADER_OFF
+    stage_size = gmt_format.MATERIAL_SHADER_STRIDE
+    tiers = gmt_format.MATERIAL_SHADER_LEVELS
+    texcount_off = gmt_format.MATERIAL_TEXCOUNT_OFF
+    out: list[tuple[int, str, tuple]] = []
+    for material, start in zip(g.materials, starts):
+        offset = g.obj_list_offset + start
+        flags = (struct.unpack_from("<I", data, offset + flags_off)[0]
+                 if offset + flags_off + 4 <= len(data) else 0)
+        shaders = []
+        for level in range(tiers):
+            s_off = offset + shader_off + level * stage_size
+            if s_off + name_size <= len(data):
+                shaders.append(
+                    data[s_off:s_off + name_size].split(b"\0", 1)[0]
+                    .decode("latin-1", "replace").upper())
+            else:
+                shaders.append("")
+        ntex = (struct.unpack_from("<I", data, offset + texcount_off)[0]
+                if offset + texcount_off + 4 <= len(data) else 0)
+        out.append((offset, material.name, (flags, tuple(shaders), ntex)))
+    return out
+
+
+def _disambiguate_track_materials(
+        trk_text: str, archive_paths: list[Path]) -> dict:
+    """Rename conflicting track material names across scene GMT archives.
+
+    Two conflict classes abort GTR2 loading with
+    ``Material global/local mismatch``:
+
+    * a material shared between ``Moveable=True`` / ``Change=False`` instances
+      and static instances (group suffix ``_m`` / ``_nc``);
+    * the same static material name carrying different shader/flag/texture
+      signatures in different GMTs (variant suffix ``_v2``, ``_v3``, ...).
+
+    Names are rewritten in place in the fixed 64-byte GMT material name slot;
+    mesh material indices and the TRK are untouched.
+    """
+    moveable_gmts, nochange_gmts, static_gmts = _trk_instance_groups(trk_text)
+    records: list[dict] = []
+    all_used_names: set[str] = set()
+    for path in archive_paths:
+        if not path.is_file():
+            continue
+        try:
+            _mtype, entries = mas_tool.read_archive(path)
+        except Exception:
+            continue
+        for entry_index, entry in enumerate(entries):
+            if not entry.data or Path(entry.name).suffix.lower() != ".gmt":
+                continue
+            try:
+                mats = _gmt_material_signatures(entry.data)
+            except Exception:
+                continue
+            if not mats:
+                continue
+            gmt_name = Path(entry.name.replace("\\", "/")).name.lower()
+            records.append({
+                "path": path, "entry_index": entry_index,
+                "gmt_name": gmt_name, "mats": mats,
+            })
+            for _off, name, _sig in mats:
+                all_used_names.add(name.lower())
+
+    static_mat_names: set[str] = set()
+    static_sigs: dict[str, dict[tuple, str]] = {}
+    for rec in records:
+        if rec["gmt_name"] not in static_gmts:
+            continue
+        for _off, name, sig in rec["mats"]:
+            low = name.lower()
+            static_mat_names.add(low)
+            sigs = static_sigs.setdefault(low, {})
+            if sig not in sigs:
+                sigs[sig] = name
+
+    name_size = gmt_format.MATERIAL_NAME_SIZE
+
+    def alloc_name(base_name: str, suffix: str) -> str:
+        limit = name_size - 1
+        cand = base_name[:max(1, limit - len(suffix))] + suffix
+        index = 2
+        while cand.lower() in all_used_names:
+            alt = f"{suffix}{index}"
+            cand = base_name[:max(1, limit - len(alt))] + alt
+            index += 1
+        all_used_names.add(cand.lower())
+        return cand
+
+    static_variant_map: dict[tuple[str, tuple], str] = {}
+    for low, sigs in static_sigs.items():
+        if len(sigs) <= 1:
+            continue
+        for index, (sig, original) in enumerate(sigs.items()):
+            if index == 0:
+                continue
+            static_variant_map[(low, sig)] = alloc_name(
+                original, f"_v{index + 1}")
+
+    moveable_map: dict[str, str] = {}
+    nochange_map: dict[str, str] = {}
+    group_renamed = 0
+    variant_renamed = 0
+    changes: dict[Path, dict[int, list[tuple[int, str, str, str]]]] = {}
+    for rec in records:
+        gmt_low = rec["gmt_name"]
+        is_static = gmt_low in static_gmts
+        is_move_only = gmt_low in moveable_gmts and not is_static
+        is_nc_only = (gmt_low in nochange_gmts and not is_static
+                      and gmt_low not in moveable_gmts)
+        if not is_static and not is_move_only and not is_nc_only:
+            continue
+        for offset, name, sig in rec["mats"]:
+            low = name.lower()
+            new_name = None
+            if is_move_only and low in static_mat_names:
+                if low not in moveable_map:
+                    moveable_map[low] = alloc_name(name, "_m")
+                new_name = moveable_map[low]
+                group_renamed += 1
+            elif is_nc_only and low in static_mat_names:
+                if low not in nochange_map:
+                    nochange_map[low] = alloc_name(name, "_nc")
+                new_name = nochange_map[low]
+                group_renamed += 1
+            elif is_static and (low, sig) in static_variant_map:
+                new_name = static_variant_map[(low, sig)]
+                variant_renamed += 1
+            if new_name and new_name != name:
+                changes.setdefault(rec["path"], {}).setdefault(
+                    rec["entry_index"], []).append(
+                        (offset, name, new_name, rec["gmt_name"]))
+
+    rewritten: list[str] = []
+    sample: list[dict] = []
+    for path, per_entry in sorted(changes.items(), key=lambda kv: str(kv[0])):
+        try:
+            _mtype, entries = mas_tool.read_archive(path)
+        except Exception:
+            continue
+        changed_entries = False
+        for entry_index, patches in per_entry.items():
+            if entry_index >= len(entries) or entries[entry_index].data is None:
+                continue
+            data = bytearray(entries[entry_index].data)
+            for offset, old_name, new_name, gmt_name in patches:
+                encoded = new_name.encode("ascii", "replace")[:name_size - 1]
+                if offset + name_size > len(data):
+                    continue
+                data[offset:offset + name_size] = encoded + b"\0" * (
+                    name_size - len(encoded))
+                if len(sample) < 40:
+                    sample.append({
+                        "archive": path.name, "gmt": gmt_name,
+                        "old": old_name, "new": new_name})
+            if per_entry[entry_index]:
+                entries[entry_index].data = bytes(data)
+                changed_entries = True
+        if changed_entries:
+            mas_tool.write_archive(path, entries, mas_type=0)
+            rewritten.append(path.name)
+    return {
+        "group_renamed": group_renamed,
+        "variant_renamed": variant_renamed,
+        "archives_rewritten": sorted(rewritten),
+        "samples": sample,
+    }
+
 
 
 def build(location: str | Path, layout: str | Path, target: str | Path,
@@ -385,6 +684,7 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 report["unresolved_mas"].append(stem)
 
     gtr_names = []
+    gtr_paths: list[Path] = []
     seen = set()
     content = Path(content_dir) if content_dir is not None else None
     if content is not None:
@@ -411,6 +711,7 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             report["mas"][source.name] = convert_mas(source, destination,
                                                      limit=limit, jobs=jobs)
         gtr_names.append(destination.name)
+        gtr_paths.append(destination)
     if content is not None:
         report["archives_reused"] = reused
 
@@ -471,6 +772,8 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     trk_path = target / f"{name or layout.name}.trk"
     trk_path.write_text(trk, encoding="latin-1")
     report["trk"] = trk_path.name
+    report["material_disambiguation"] = _disambiguate_track_materials(
+        trk, gtr_paths)
     return report
 
 

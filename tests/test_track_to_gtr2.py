@@ -71,9 +71,11 @@ class AmsTrackPackageTest(unittest.TestCase):
             a, b = Path(td) / "a", Path(td) / "b"
             r1 = track_to_gtr2.build(loc, loc / "Concordia", a, limit=4, jobs=1)
             r2 = track_to_gtr2.build(loc, loc / "Concordia", b, limit=4, jobs=3)
-            t1 = {k: (v["converted"], v["copied"], v["failed"], v["written"])
+            t1 = {k: (v["converted"], v["copied"], v["failed"], v["written"],
+                      v.get("decrypted", 0))
                   for k, v in r1["mas"].items()}
-            t2 = {k: (v["converted"], v["copied"], v["failed"], v["written"])
+            t2 = {k: (v["converted"], v["copied"], v["failed"], v["written"],
+                      v.get("decrypted", 0))
                   for k, v in r2["mas"].items()}
             self.assertEqual(t1, t2)
             self.assertEqual(

@@ -284,6 +284,18 @@ def _extract_ascii_strings(raw: bytes, min_len: int = 4) -> List[str]:
     return out
 
 
+# New-layout material record offsets verified from GTR2's material serializer
+# (`0x5e7350` file order; see docs/format-findings.md §17/addendum and
+# gmt_layout.MAT_* offsets). Three shader tiers are stored at
+# 0x98 + level * 0x108; the texture count is the u32 at 0x3c8 (968).
+MATERIAL_NAME_SIZE = 64
+MATERIAL_FLAGS_OFF = 0x40
+MATERIAL_SHADER_OFF = 0x98
+MATERIAL_SHADER_STRIDE = 0x108
+MATERIAL_SHADER_LEVELS = 3
+MATERIAL_TEXCOUNT_OFF = 0x3C8
+
+
 @dataclass
 class GmtStage:
     index: int

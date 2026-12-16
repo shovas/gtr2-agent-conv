@@ -40,7 +40,73 @@ def _all_old_gmts():
 def _old_gmts(limit=6):
     return _all_old_gmts()[:limit]
 
+def _synthetic_old_tri_gmt(name: bytes = b"SYNTH"):
+    """Old-layout GMT with one triangle in the unaligned-rf1 schema."""
+    size = 0x500
+    buf = bytearray(size)
+    buf[gmt_layout.MAGIC_OFF_OLD:gmt_layout.MAGIC_OFF_OLD + 16] = gmt_layout.OLD_MAGIC
+    obj_off = 0x4C0
+    struct.pack_into("<II", buf, 0, obj_off, 0x04000020)
+    pos, vo, uo, io = 0x1F2, 0x240, 0x300, 0x380
+    struct.pack_into("<I", buf, pos, 0x20004011)
+    struct.pack_into("<I", buf, pos + 0x04, vo)
+    struct.pack_into("<I", buf, pos + 0x08, 0)
+    struct.pack_into("<I", buf, pos + 0x0C, uo)
+    struct.pack_into("<I", buf, pos + 0x18, 3)
+    struct.pack_into("<I", buf, pos + 0x20, 3)
+    struct.pack_into("<I", buf, pos + 0x24, io)
+    struct.pack_into("<I", buf, vo, 3)
+    for i, xyz in enumerate(((0., 0., 0.), (1., 0., 0.), (0., 1., 0.))):
+        o = vo + 4 + i * 32
+        struct.pack_into("<3f3f", buf, o, *xyz, 0., 0., 1.)
+        struct.pack_into("<II", buf, o + 24, 0xFFFFFFFF, 0)
+    struct.pack_into("<I", buf, uo, 3)
+    for i, uv in enumerate(((0., 0.), (1., 0.), (0., 1.))):
+        struct.pack_into("<2f", buf, uo + 4 + i * 32, *uv)
+    struct.pack_into("<I", buf, io, 3)
+    struct.pack_into("<3H", buf, io + 4, 0, 1, 2)
+    struct.pack_into("<HHI", buf, obj_off, 0, 0, 0)
+    buf[0x194:0x194 + len(name)] = name
+    return bytes(buf)
+
+
 class GmtLayoutTest(unittest.TestCase):
+    def test_semantic_bridge_table_a_header_and_records(self):
+        """New-layout headers carry Table A and the name; records have exact geometry."""
+        old = _synthetic_old_tri_gmt(b"SYNTH_TRI")
+        out = gmt_layout.old_to_new_semantic(old)
+        self.assertEqual(out[0x168:0x16C], bytes(4))
+        hdr = struct.unpack_from("<10I", out, 0x168)
+        # 0x168 pad, mesh_count/first, tri_count/offset, tableB pair, data pair
+        self.assertEqual(hdr[1:3], (1, 0x210))
+        self.assertEqual(hdr[3], 1)
+        self.assertGreater(hdr[4], 0)
+        self.assertEqual(hdr[5:7], (0, 0))
+        self.assertEqual(hdr[7], 0)
+        self.assertEqual(hdr[8], struct.unpack_from("<27I", out, 0x210)[4])
+        self.assertEqual(out[0x194:0x194 + 9], b"SYNTH_TRI")
+        # Table A: 36-byte record with vertices, mesh index, plane/centroid/radius.
+        rec = struct.unpack_from("<4H2I5f", out, hdr[4] + 4)
+        self.assertEqual(rec[:5], (0, 1, 2, 0, 0))
+        self.assertEqual(rec[5], 0)
+        self.assertAlmostEqual(rec[6], 0.0, places=5)  # d = n . centroid (n=0,0,-1)
+        self.assertAlmostEqual(rec[7], 1.0 / 3.0, places=5)
+        self.assertAlmostEqual(rec[8], 1.0 / 3.0, places=5)
+        self.assertAlmostEqual(rec[9], 0.0, places=5)
+        self.assertAlmostEqual(rec[10], (5.0 ** 0.5) / 3.0, places=5)
+        parsed = gmt_format.parse_gmt("SYNTH.GMT", out)
+        self.assertEqual(gmt_format.write_gmt(parsed), out)
+
+    def test_stock_gtr2_gmt_identity(self):
+        """Stock GTR2 GMT survives the rF-era normalizer byte-for-byte."""
+        stock_path = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+                      / "M-FPDriver2.gmt")
+        if not stock_path.is_file():
+            self.skipTest("GTR2 stock sample not present")
+        stock = stock_path.read_bytes()
+        self.assertTrue(gmt_layout.is_new(stock))
+        self.assertEqual(gmt_layout.normalize_material_tiers(stock), stock)
+
     def test_semantic_bridge_preserves_geometry(self):
         import gmt_semantic as gs
         ok = 0
@@ -93,6 +159,25 @@ class GmtLayoutTest(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<II", out, base + gmt_layout.MAT_T3_OFF), (2, 3))
         self.assertEqual(struct.unpack_from("<I", out, base + gmt_layout.MAT_FLAGS_OFF)[0], 0x68900043)
         # Idempotent.
+        self.assertEqual(gmt_layout.normalize_material_tiers(out), out)
+
+    def test_normalize_material_tiers_clears_rf1_local_flags(self):
+        rec = bytearray(0x400)
+        rec[0:4] = b"SKY\0"
+        struct.pack_into("<I", rec, gmt_layout.MAT_FLAGS_OFF,
+                         0x68940103 | gmt_layout.MAT_FLAG_RF2_CARBODY
+                         | gmt_layout.MAT_FLAG_UNIQUE_LOCAL)
+        struct.pack_into("<II", rec, gmt_layout.MAT_T1_OFF, 0, 1)
+        struct.pack_into("<II", rec, gmt_layout.MAT_T2_OFF, 1, 1)
+        struct.pack_into("<II", rec, gmt_layout.MAT_T3_OFF, 2, 1)
+        rec[152:152 + 11] = b"L0DIFFUSET0"
+        tail = struct.pack("<HHI", 0, 0, 1) + bytes(rec)
+        data = struct.pack("<I", 8) + bytes(4) + tail + bytes(64)
+        out = gmt_layout.normalize_material_tiers(data)
+        base = 8 + 8
+        flags = struct.unpack_from("<I", out, base + gmt_layout.MAT_FLAGS_OFF)[0]
+        self.assertEqual(flags, 0x68900103)
+        self.assertFalse(flags & gmt_layout.UNSUPPORTED_MAT_FLAGS)
         self.assertEqual(gmt_layout.normalize_material_tiers(out), out)
 
     def test_magic_constants(self):
@@ -150,6 +235,9 @@ class GmtLayoutTest(unittest.TestCase):
                 self.assertTrue(gmt_layout.is_new(new))
                 self.assertEqual(len(new), len(old))
                 self.assertEqual(new[0x194:0x1D4], old[0x194:0x1D4])  # name preserved
+                # Optional triangle/aux table pairs are not filled from the old table.
+                self.assertEqual(struct.unpack_from("<5I", new, 0x174),
+                                 (0, 0, 0, 0, 0))
                 obj_count = struct.unpack_from("<I", old, 0x174)[0]
                 g = gmt_format.parse_gmt(name, new)
                 self.assertEqual(len(g.meshes), obj_count)
