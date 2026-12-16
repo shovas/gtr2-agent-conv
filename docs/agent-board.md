@@ -56,11 +56,13 @@ not a second mission doc — verified state still lives in
   `test_gmt_layout` process, killed); docs consistency 8/8 OK after final
   CHANGES/board edits; archive README/manifest verified 1,929 files on disk /
   1,928 entries / 114,451,102 bytes.
-- Status: DONE — §2 landed as `917168d` (single enumerating commit per
-  planner #2/#3); board status/hash follow-up only. Cell 1 runtime evidence
-  telemetry passed with black-3D-frame residual (negative tests §11 + pixel
-  stats recorded); planner #4 discriminators queued before cell 2; scratch
-  cleanup logged in `docs/tmpdir-policy.md`; planner guidance #1–#5 integrated.
+- Status: ACTIVE — §2 landed as `917168d`; continuing planner #4 black-frame
+  discriminators (≤4 one-variable attempts, no cell 2 until cell 1 visual or
+  formally closed telemetry-only with residual card). Current locks: RUNTIME
+  LOCK + CONVERSION LOCK for Velopark variant tests (scratch only, v4 package
+  preserved). Discriminator (a) pixel-stats done (recorded negative-results
+  §11); next (b) material-disambiguation renames-off, (c) material-flag
+  clearing-off; record outcome and release locks before any next step.
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 
