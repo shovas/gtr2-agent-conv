@@ -82,6 +82,49 @@ class HatSafetyTest(unittest.TestCase):
         self.assertEqual(media_tool.validate_hat(payload), [])
         self.assertEqual(hat_safety.hat_safety_problems(payload), [])
 
+    def test_mesh_terrain_validated_against_aiw_waypoints(self):
+        def y(x, z):
+            return 1.0 + 0.1 * x + 0.2 * z
+        a, b, c, d = ((-2000, y(-2000, -2000), -2000),
+                      (2000, y(2000, -2000), -2000),
+                      (2000, y(2000, 2000), 2000),
+                      (-2000, y(-2000, 2000), 2000))
+        tris = [(a, b, c), (a, c, d)]
+        aiw = (
+            "//[[gMa1.000f (c)2004]]\r\n"
+            "[Waypoint]\r\nwp_pos=(10,6,20)\r\n\r\n"
+            "[Waypoint]\r\nwp_pos=(-10,6,30)\r\n\r\n"
+            "[Waypoint]\r\nwp_pos=(50,2,-20)\r\n")
+        stats = media_tool.terrain_sampler_aiw_error(
+            tris, aiw, cell_size=50.0)
+        self.assertEqual(stats["waypoints"], 3)
+        self.assertEqual(stats["hits"], 3)
+        self.assertEqual(stats["missing"], 0)
+        self.assertLess(stats["median_abs_error"], 1e-3)
+        self.assertLess(stats["p90_abs_error"], 1e-3)
+        self.assertLess(stats["max_abs_error"], 1e-3)
+        # A point outside the mesh is reported as missing, not zero-filled.
+        outside = aiw + "[Waypoint]\r\nwp_pos=(3000,1,0)\r\n"
+        stats = media_tool.terrain_sampler_aiw_error(
+            tris, outside, cell_size=50.0)
+        self.assertEqual((stats["waypoints"], stats["hits"],
+                          stats["missing"]), (4, 3, 1))
+
+    def test_mesh_terrain_matches_donington_aiw(self):
+        arc = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/Donington"
+               / "Donington.gtr")
+        aiw = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/Donington"
+               / "4Donington.AIW")
+        if not (arc.is_file() and aiw.is_file()):
+            self.skipTest("GTR2 Donington corpus not present")
+        tris, _stats = media_tool.terrain_triangles_from_archive(arc)
+        stats = media_tool.terrain_sampler_aiw_error(tris, aiw)
+        self.assertGreater(stats["waypoints"], 900)
+        self.assertEqual(stats["missing"], 0)
+        self.assertLess(stats["median_abs_error"], 0.2)
+        self.assertLess(stats["p90_abs_error"], 0.2)
+        self.assertLess(stats["max_abs_error"], 3.0)
+
     def test_terrain_triangles_from_gmt(self):
         import mas_tool
         arc = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/Donington"

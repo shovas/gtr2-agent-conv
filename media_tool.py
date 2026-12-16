@@ -1231,6 +1231,65 @@ def hat_mesh_samples(template: bytes, triangles, *,
     }
 
 
+def terrain_sampler_aiw_error(triangles, aiw, *, selection: str = "median",
+                              cell_size: float = 25.0) -> dict:
+    """Compare sampled mesh terrain heights with AIW waypoint elevations.
+
+    The template HAT's height field is not a reliable independent ground truth
+    for every track (e.g. stock Donington HAT records flatten the -28 m dip),
+    while the source AIW waypoints and track mesh share the same coordinate
+    system. ``aiw`` may be a path or AIW text. Returns independent error stats
+    at the waypoint ``(x, z)`` positions; missing waypoints are counted but do
+    not abort the report.
+    """
+    import statistics
+    import simbin_text_tool
+
+    text = (Path(aiw).read_text(encoding="latin-1", errors="replace")
+            if isinstance(aiw, Path) else
+            Path(aiw).read_bytes().decode("latin-1", errors="replace")
+            if isinstance(aiw, str) and "\n" not in aiw and Path(aiw).is_file()
+            else str(aiw))
+    parsed = simbin_text_tool.parse_aiw(text)
+    sampler = TerrainSampler(triangles, cell_size=cell_size)
+    waypoints = hits = missing = 0
+    errors: list[float] = []
+    deltas: list[float] = []
+    for wp in parsed.waypoints:
+        if not wp.pos or not all(math.isfinite(v) for v in wp.pos):
+            continue
+        waypoints += 1
+        x, y, z = wp.pos
+        height = sampler.sample(x, z, selection=selection)
+        if height is None:
+            missing += 1
+            continue
+        hits += 1
+        delta = height - y
+        deltas.append(delta)
+        errors.append(abs(delta))
+    errors.sort()
+    deltas.sort()
+
+    def pct(values: list[float], q: float) -> float | None:
+        if not values:
+            return None
+        return round(values[min(len(values) - 1, int(len(values) * q))], 4)
+
+    return {
+        "waypoints": waypoints,
+        "hits": hits,
+        "missing": missing,
+        "selection": selection,
+        "cell_size": cell_size,
+        "median_abs_error": pct(errors, 0.5),
+        "p90_abs_error": pct(errors, 0.9),
+        "max_abs_error": round(errors[-1], 4) if errors else None,
+        "median_signed_delta": (
+            round(statistics.median(deltas), 4) if deltas else None),
+    }
+
+
 def generate_hat_from_mesh_triangles(template: bytes, triangles, *,
                                      selection: str = "median",
                                      cell_size: float = 25.0,

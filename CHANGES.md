@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 10:50:00 -0500 - Independently validate mesh-derived HAT terrain against GTR2 AIW elevations (N13)
+
+- Added `media_tool.terrain_sampler_aiw_error()` comparing `TerrainSampler` mesh heights at AIW waypoint `(x,z)` with `wp_pos.y`, with synthetic flat-plane/missing-point and real Donington tests in `tests/test_hat_safety.py`.
+- Six-track stock GTR2 validation (`hat_mesh_aiw_validation_20261216.json`, 69.65 s): mesh-vs-AIW **median 0.10 m on all 6** and **p90 0.102-0.110 m on 5/6** (Donington 0.105, Anderstorp 0.104, Spa 0.110, Imola 0.105, Monza 0.102; Enna 583/1,158 waypoints off packaged mesh, median 0.10 on hits). Stock `HAT_Dedicated` p90 exceeds 10 m on 4/6 tracks (Donington 16.82, Spa 42.14, Imola 24.99, Monza 25.16), correcting the earlier "overlapping geometry" interpretation of Donington p90 21.29 m.
+- Kept mesh-derived HAT generation opt-in pending runtime HAT load (N17/N18); archived report + docs/matrix/N13 updates.
+
 ## 2026-12-16 10:20:00 -0500 - Regenerate all 24 old-failed SCE track layouts and resolve failed archives
 
 - Regenerated all **24** Stock Car Extreme layouts with previously failed members (23 newly in 1,035.6 s with 4 concurrent layouts; BolognaHistoric v6 from the representative pass): **48,269 converted, 6,355 copied, 0 failed, 54,624 written** (old 46,784 / 6,355 / 1,485 / 53,139; delta +1,485 converted, +1,485 written).

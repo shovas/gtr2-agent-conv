@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **ACTIVE PLAN — updated 2026-12-16 10:20 -0500** — investigation complete
+Status: **ACTIVE PLAN — updated 2026-12-16 10:50 -0500** — investigation complete
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -1084,7 +1084,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,897 entries / 110,070,717 bytes, SHA-256 clean).
+the sync helper updated it to 1,898 entries / 110,077,021 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1975,7 +1975,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N10 | P2 | SCGT legacy `.VHS/.VEH` car format bounded investigation | — | ≤30 min | `dat/VEHICLE.MAS` probed; converter or documented unsupported with evidence |
 | N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | Every simulator explicit status/denominator; missing-corpus prerequisites recorded |
 | N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | **DONE/REOPENED-THEN-RESOLVED 2026-12-16**: fresh 9-family triage `track_reject_triage_20261216.json` sampled 746 members (AMS/Copa/GSC/Lexus/RF1/SCE/Superleague/TC2000/Top Race) -> **746 ok / 0 failed**; prior `encrypted_no_submeshes` rejects were the omitted `0x20004031` magic (now in `gmt_semantic.MAGIC_LO`), not a quality-gate/decoder dead end; **Baires `JET.GMT`** old-layout rf1 descriptor at unaligned 0x2EE resolved by scanning all byte offsets -> both Top Race 2009 and TC 2000 Baires rerun **2,142/2,142 converted, 0 failed** (`toprace_tc2000_baires_jet_20261216.json`); **failed-archive resolution 2026-12-16**: all 46 old AMS failed archives resolved across 36 regenerated AMS layouts (**53,309 converted, 0 failed, 61,858 written, 36/36 audit-clean**; `ams_failed_layouts_resolved_20261216.json`); all 26 SCE failed archive entries across 24 old-failed layouts resolved (**48,269 converted, 0 failed, 54,624 written, 24/24 audit-clean**; `sce_failed_layouts_resolved_20261216.json`); Copa TarumaPatch **261/261** 0 failed (`failed_track_archive_reaudit_20261216.json`) |
-| N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | **PROBED 2026-12-15/16**: `hat_safety.py` metrics/validator + tests; `media_tool.terrain_triangles_from_*`/`TerrainSampler`/`hat_mesh_samples`/`generate_hat_from_mesh_triangles` + tests; Donington probe 412 terrain GMTs/223,979 tris, median 1.27 m vs stock HAT but p90 21.29 m -> documented limit, AIW remains default; generated probe validates/clean safety |
+| N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | **PROBED/REFINED 2026-12-15/16**: `hat_safety.py` metrics/validator + tests; `media_tool.terrain_triangles_from_*`/`TerrainSampler`/`hat_mesh_samples`/`generate_hat_from_mesh_triangles` + tests; Donington stock-HAT probe median 1.27 m/p90 21.29 m; **independent AIW validation 2026-12-16** (`terrain_sampler_aiw_error` + synthetic/real Donington tests + `hat_mesh_aiw_validation_20261216.json`): 6 stock layouts mesh-vs-AIW median 0.10 m, 5/6 p90 ≤0.11 m (Enna 583 off-mesh missing waypoints; median 0.10 on hits), while stock HAT_Dedicated p90 exceeds 10 m on 4/6 tracks (Donington 16.8, Spa 42.1, Imola 25.0, Monza 25.2) -> previous p90 was template discrepancy, not mesh overlap; generation remains opt-in pending runtime HAT load |
 | N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | **DONE/CLASSIFIED 2026-12-15**: material-aware report 107 refs/150 instances -> 32 missing_source, 61 ambiguous exact payload, 14 ambiguous stem; 98 refs with GMT/material/shader contexts, 9 without historical hints; no unique source payload over whole GameData (resolver correct); converter records `unresolved_ref_contexts` + tests |
 | N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | **PROGRESSED 2026-12-16**: F1 2001 v6 track packages regenerated and audited **18/18 audit-clean/0 problems**: 18 TRKs/10,245 mesh refs/17,822 AIW waypoints/90 sampled GMTs with 0 errors/0 material warnings (`f12001_track_packages_v6_20261216.json`; historical Austria `tyres09.gmt` residual superseded); **all 36 old-failed AMS packages** regenerated+audited **36/36 clean/0 problems**: 53,309 converted/0 failed/61,858 written, 36 TRKs/657 mesh refs/44,751 AIW waypoints/47 GDB/180 sampled GMTs/0 material warnings, 46/46 old failed archive entries resolved (`ams_failed_layouts_resolved_20261216.json`); **all 24 old-failed SCE packages** regenerated+audited **24/24 clean/0 problems**: 48,269 converted/0 failed/54,624 written, 24 TRKs/24,162 AIW waypoints/24 GDB/120 sampled GMTs/0 material warnings, 26/26 failed archive entries resolved (`sce_failed_layouts_resolved_20261216.json`); Copa Taruma 2,569/0/2,817 clean (`failed_track_archive_reaudit_20261216.json`); `track_package_report.audit_package` samples loose `.gmt` files and captures material warning samples/names; **5 Imola warnings triaged** (`material_warning_triage_rr2_imola_20261216.json`): all 5 sampled `Models/08_WEED00..04.gmt` carry source material `LIGHT_GRASS_WEED` (suggest `GRAS`), advisory source-side naming, no rename, audit problems 0; **14 fresh remaining-title harness cases** (12 clean, 2 classified old F1 AIW `wp_score` warnings; AMS/Copa/SCE synthesized TRK mesh-list note) + NT2004 classified source-gap (`track_audit_harness_remaining_20261216.json`); cumulative 24 cases (19 clean/5 classified residuals); **multi-title combined track install audit** (`install_tree_multititle_20261216.json`): RR2 Imola + BMW Nuerburgring + SCGT ATLN1 + shared metadata = 3 track packages/4 TRKs/2,643 mesh refs/0 missing/0 collisions audit ok; **full material scan** (`combined_material_fidelity_20261216.json`): 2,938 GMTs/0 parse errors/91 advisory warnings (Imola 90: `LIGHT_GRASS_WEED`85 + `BLINN_TEXTURE_GRASS_DIRT_021_BAKE`5; Nuerburgring 1: `ÌÌÌÌGRASS1B`; ATLN1 0), all classified source-side no-rename, tree audit now aggregates warnings/names/samples; **F1C/NT2004 RAR track warnings triaged** (`material_warning_triage_f1c_nt2004_20261216.json`): `BLUE GRAVEL` (Malaysia/2002_Sepang, ALPHDT06.gmt, suggest GRVL) + `GREENTARMAC` (Pocono Pennsylvania500/Pocono500, BLDG11.gmt, suggest ROAD), all source-side advisory/no-rename/audit problem_count 0; remaining material-fidelity diagnostics and runtime open |
 | N16 | P2 | Track AIW/GDB/session/HAT-template gap closure | N8, N13 | 1 session | **DONE OFFLINE 2026-12-16**: `track_metadata_decision_report.py` + quick tests; scanned 25 source title track roots (147 source HATs all valid: 24 same-layout stock template-transfer layouts with 12 bounded height matches, 84 regeneration layouts, 593 source-side omission layouts; runtime `UserData/LOG/HAT` caches excluded); aggregated 23 archived delta/harness cases (23 clean/0 review, 112 explained AIW drops, source-side missing keys classified); RaceRoom converter now omits source `ver008` HAT cache for regeneration; report `hat_track_metadata_decisions_20261216.json`; SCGT archive-only old-schema AIW remains under N32/source-gap; F1C/NT2004 track configs now converted via RAR overlay (F1C 67/67, NT2004 37/37 audit-clean), runtime HAT load under N17/N18 |
@@ -2805,9 +2805,13 @@ heights). Quick tests in `tests/test_hat_safety.py`. Bounded probe archived at
 `../gtr2-project-archive/conversion-reports/tracks/hat_mesh_sampling_probe_20261215.json`:
 Donington `Donington.gtr` 746 GMTs -> 412 terrain GMTs / 223,979 triangles;
 28,985 HAT records sampled at step 10 (2,899 considered, 2,884 hits, 15 missing)
-gave median error 1.27 m vs stock HAT but p90 **21.29 m** / max 25.16 m (overlapping
-background/off-track geometry), so mesh-derived sampling is **not promoted to
-default**; generated sample HAT (1,154 samples/2,000 polygons, max_samples=1200)
+gave median error 1.27 m vs stock HAT but p90 **21.29 m** / max 25.16 m — **corrected
+2026-12-16**: independent AIW validation (`terrain_sampler_aiw_error`) shows
+mesh/AIW median 0.10 m and 5/6 tracks p90 ≤0.11 m, while stock HAT_Dedicated
+p90 is 16.8-42.1 m on 4/6 tracks (`hat_mesh_aiw_validation_20261216.json`), so the
+old p90 was a template-reference discrepancy, not mesh overlap; sampling is still
+**not promoted to default** pending runtime HAT load; generated sample HAT
+(1,154 samples/2,000 polygons, max_samples=1200)
 validates structurally and passes default `hat_safety` checks, but coarse long
 edges (p50 23.95 m) need further work. Default `generate_hat_from_aiw` remains;
 documented exact limit rather than guessed improvements. Track-level HAT
@@ -2836,6 +2840,19 @@ as tested in the dead-end index.
 where feasible, or documented negative with exact limits; safety validator/tests
 pass on synthetic and stock HAT samples. **Budget**: 1 session probe + targeted
 implementation; no in-game claim without runtime.
+
+**Refinement 2026-12-16**: added `media_tool.terrain_sampler_aiw_error()` to
+validate mesh heights at AIW waypoint `(x,z)` against `wp_pos.y`, plus synthetic
+and real Donington tests in `tests/test_hat_safety.py`. Six-track stock GTR2
+report (`hat_mesh_aiw_validation_20261216.json`, 69.65 s): mesh-vs-AIW median
+error **0.10 m on all 6** and p90 **0.104-0.110 m on 5/6** (Anderstorp 0.104,
+Donington 0.105, Imola 0.105, Monza 0.102, Spa 0.110; Enna has 583/1,158
+waypoints off the packaged terrain mesh, median 0.10 on hits / p90 16.47).
+The stock HAT_Dedicated reference itself disagrees strongly with AIW/mesh on
+4/6 tracks (p90: Donington 16.82, Spa 42.14, Imola 24.99, Monza 25.16 m),
+correcting the earlier "overlapping/background geometry" interpretation of the
+21.29 m p90; mesh extraction itself is consistent with source AIW elevations.
+Generation remains opt-in pending in-game HAT load (N17/N18).
 
 #### N14 — Race07 unresolved texture/material/shader evidence-based resolution (P2) — CLASSIFIED 2026-12-15
 

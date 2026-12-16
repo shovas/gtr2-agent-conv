@@ -1,5 +1,11 @@
 # Knowledge changelog
 
+## 2026-12-16 10:50:00 -0500
+- N13: added `media_tool.terrain_sampler_aiw_error()` + synthetic/Donington
+  tests; 6-track GTR2 validation mesh-vs-AIW median 0.10 m, 5/6 p90 0.102-0.110 m
+  (Enna 583 off-mesh missing); stock HAT_Dedicated p90 >10 m on 4/6 tracks
+  (Donington 16.82, Spa 42.14, Imola 24.99, Monza 25.16), correcting prior
+  overlapping-geometry interpretation; report `hat_mesh_aiw_validation_20261216.json`.
 ## 2026-12-16 10:20:00 -0500
 - All 24 old-failed SCE track layouts regenerated/audited: 48,269 converted/
   6,355 copied/0 failed/54,624 written (old 46,784/6,355/1,485/53,139); 24/24
