@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 04:00:00 -0500 - Complete Race07 full vehicle batch (119/119 model roots)
+
+- Fixed nested-series `.cas` search paths (`<VEHDIR>` = GameData/Teams root).
+- Resolve external `.inccar`/`.car` refs to shared series `.hdc/.aud/.cam`
+  files and bundle package-local copies with companion `.eng/.sp`; rewrite
+  expanded `.car` refs. Bare `.hdc` `GearFile` refs now resolve from source
+  series ancestors and emit into the package root.
+- Full Race07 batch clean: 119/119 model roots, 823 cars, 7,577 meshes,
+  19,713 archive members, 5,547 textures, 0 invalid/failed/unresolved, 168.77 s
+  (`race07_full_batch_20261216.json`).
+
 ## 2026-12-16 03:45:00 -0500 - Complete RaceRoom1/2 vehicle batches and N30
 
 - Normalized source `.car` stub shared refs (`HeadPhysics=../headphysics.hed`,

@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 356 (0 failures, 8 skipped, 51 modules) | 31.9 s (2026-12-16 run after RaceRoom1/2 full batches + N30) | First for any scoped change |
+| Quick | 358 (0 failures, 8 skipped, 51 modules) | 31.9 s (2026-12-16 run after Race07 shared-ref fixes) | First for any scoped change |
 | Normal | 562 (0 failures, 10 skipped, 74 modules) | 550.2 s (2026-12-16 run after N8 shared-metadata wiring; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -927,7 +927,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,663 entries / 104,917,825 bytes, SHA-256 clean).
+the sync helper updated it to 1,664 entries / 105,409,462 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1893,6 +1893,15 @@ invalid/unresolved; `nt2003_post_token_fix_20261215.json`); quick 338/0/3.
 **Volvo batch 2026-12-16:** full 8/8 model roots clean after vectorized JCA:
 16 cars / 444 meshes / 962 archive members / 210 textures, 0 failed/unresolved/
 invalid, 50.23 s (`volvo_full_batch_20261216.json`).
+**Race07 full batch 2026-12-16:** all 119/119 model roots converted clean:
+823 cars / 7,577 meshes / 19,713 archive members / 5,547 textures, 0 invalid/
+errors/failed/unresolved, 168.77 s (`race07_full_batch_20261216.json`). Shared
+fixes: nested `.cas` search paths resolve `<VEHDIR>`/relative series dirs to
+GameData/Teams; external `.inccar`/`.car` refs to other series (`WTCC_2007`/
+`WTCC_2006`/`STCC_2010` `.hdc`/`.aud`/`.cam`) are pulled package-local with
+their companion `.eng`/`.sp`; bare `.hdc` `GearFile` refs resolve from source
+series ancestors and are emitted into the package root (non-fatal derived-power
+warnings 6 + missing/invalid tire-radius warnings 4 recorded).
 **Additional post-packaging batches 2026-12-15 evening:** GTL 29/29 model roots
 (96 cars, 3,607 meshes, 13,903 members, 201 textures, 0 invalid/failed/unresolved;
 mid-name style-token fix); GTR1 19/19 (232 cars, 2,855 meshes, 5,113 members, 960
@@ -2941,8 +2950,14 @@ below is an executable next step; update the matching card/queue when it lands.
     69/391/1,365/760 0 invalid/unresolved** (`nt2003_post_token_fix_20261215.json`).
     F1/NASCAR residual refs and missing `.eng`/shared TEAM.gtr ambiguity remain only
     on F1/NSR new gaps (0 NSR/NT2003 CAS unresolved).
-  - Still needed: Volvo, RaceRoom1/2 (needs N30 profiling first), Race07/Complete
-    (`Teams`; a full background run was started and terminated after ~8.5 min with
+  - Done 2026-12-16: Volvo, RaceRoom1/2, and Race07/Complete full batches all
+    clean (Reports `volvo_full_batch_20261216.json`,
+    `raceroom1_full_batch_20261216.json`,
+    `raceroom2_full_batch_20261216.json`, `race07_full_batch_20261216.json`).
+    Race07 119/119 model roots / 823 cars / 7,577 meshes / 19,713 members /
+    5,547 textures clean after nested CAS search-path and external shared
+    config resolution fixes.
+    (Earlier Race07 background run had been terminated after ~8.5 min with
     no report claimed — retry in a dedicated longer/background session), F1/F1C/NASCAR
     legacy vehicle format mapping/residual refs (N9/N29/N32).
   - F1C/NT2004 discover 0 models because configs/geometry live in archives: add a
@@ -3021,10 +3036,11 @@ below is an executable next step; update the matching card/queue when it lands.
 - Progress 2026-12-15 evening: GTL/GTR1/TopRace/Superleague/TC2000/Lexus full batches
   done and clean/classified (see N3 progress above; bugfix tests in
   `tests/test_race07_vehicle_pipeline.py` and `tests/test_vehicle_package_report.py`).
-  Remaining: Volvo, RaceRoom1/2 (N30), Race07 (background run terminated after ~8.5
-  min, retry dedicated), F1/F1C/NASCAR legacy-format mapping + residual unresolved
-  refs (preliminary reports archived; F1 filename tokens/`.mts` rewrite fixed a large
-  portion of refs); compare against old `veh_family_batch` counts;
+  Done 2026-12-16: Volvo, RaceRoom1/2 (N30), race07 full 119/119 model roots
+  (823 cars/7,577 meshes/19,713 members/5,547 textures clean). Remaining: F1/F1C/
+  NASCAR legacy-format mapping + residual unresolved refs (preliminary reports
+  archived; F1 filename tokens/`.mts` rewrite fixed a large portion of refs);
+  compare against old `veh_family_batch` counts;
   RaceRoom via N30; F1C/NT2004 via archive descriptor path; update matrix/dashboard/
   archive reports. Done-when: all legacy reports refreshed/compared; regressions fixed
   or new cards filed. Budget: bounded/background per family.

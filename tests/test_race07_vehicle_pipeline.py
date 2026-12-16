@@ -708,6 +708,22 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             result = pipeline.validate_output(dst)
             self.assertTrue(result["ok"], result["errors"])
 
+    def test_nested_series_cas_searchpaths_resolve_teams_root(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td) / "GameData"
+            src = base / "Teams" / "STCC_2010" / "Car Team"
+            shared = base / "Teams" / "WTCC_2007" / "Shared Team"
+            src.mkdir(parents=True)
+            shared.mkdir(parents=True)
+            cas = (
+                r"SearchPath=GAMEDATA\Teams\WTCC_2007\Shared Team" "\r\n"
+                r"SearchPath=<VEHDIR>WTCC_2007\Shared Team" "\r\n"
+            )
+            dirs = pipeline._cas_search_dirs(src, cas)
+            self.assertEqual([d.resolve() for d in dirs],
+                             [shared.resolve()])
+
     def test_car_shared_ref_paths_normalized(self):
         data = (b'Driver1="A"\r\nDriver2="B"\r\n'
                 b"HeadPhysics=../headphysics.hed\r\n"
@@ -715,6 +731,55 @@ class Race07VehiclePipelineTest(unittest.TestCase):
         out = pipeline._fix_car_keys(data).decode("latin-1")
         self.assertIn("headphysics = headphysics.hed", out)
         self.assertIn("sounds = default.aud", out)
+
+    def test_external_series_config_refs_pulled_into_package(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            teams = Path(td) / "GameData" / "Teams"
+            src = teams / "SeriesA" / "CarTeam"
+            shared_car = teams / "SeriesB" / "Shared Car"
+            sound_dir = teams / "SeriesC" / "Sound"
+            (src / "Team A").mkdir(parents=True)
+            shared_car.mkdir(parents=True)
+            sound_dir.mkdir(parents=True)
+            (src / "body.gmt").write_bytes(template)
+            (src / "Car.cas").write_bytes(b"MeshFile=body.gmt\r\n")
+            (src / "Car.inccar").write_bytes(
+                b"HDVehicle=..\\..\\SeriesB\\Shared Car\\Shared.hdc\r\n"
+                b"Sounds=..\\..\\SeriesC\\Sound\\Shared.aud\r\n"
+                b"CameraFile=..\\..\\SeriesB\\Shared Car\\Shared.cam\r\n"
+                b"Graphics=Car.cas\r\n")
+            (src / "Team A" / "0001_Car.car").write_bytes(
+                b"include=..\\Car.inccar\r\nNumber=1\r\n")
+            (shared_car / "Shared.hdc").write_bytes(
+                b"ReplayQuality=1\r\nNormal=SharedEngine\r\n"
+                b"PhysicalModelFile=Shared.sp\r\n"
+                b"GearFile=Series_ratios.grb\r\n")
+            (shared_car / "SharedEngine.eng").write_bytes(
+                b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n")
+            (shared_car / "Shared.sp").write_bytes(b"[BODY]\r\nname=body\r\n")
+            (shared_car / "Shared.cam").write_bytes(b"")
+            (teams / "SeriesB" / "Series_ratios.grb").write_bytes(
+                b"[GEAR_RATIOS]\r\nratio=(10,40)\r\n")
+            (sound_dir / "Shared.aud").write_bytes(
+                b"VS_INSIDE_COAST_ENGINE_1=GTR\\idle.wav\r\n")
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst, auto_embedded=False)
+            self.assertEqual(report["unresolved_shared_refs"], [])
+            car = (dst / "Team A" / "0001_Car.car").read_text(
+                encoding="latin-1")
+            self.assertIn("HDVehicle=Shared.hdc", car)
+            self.assertIn("Sounds=Shared.aud", car)
+            self.assertIn("CameraFile=Shared.cam", car)
+            for name in ("Shared.hdc", "SharedEngine.eng", "Shared.sp",
+                         "Shared.aud", "Shared.cam", "Series_ratios.grb"):
+                self.assertTrue((dst / name).is_file(), name)
+            result = pipeline.validate_output(dst)
+            self.assertTrue(result["ok"], result["errors"])
 
     def test_ambiguous_mas_basename_reported_via_vfs(self):
         with tempfile.TemporaryDirectory(

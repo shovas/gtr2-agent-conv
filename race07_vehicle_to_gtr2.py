@@ -164,13 +164,22 @@ def _fix_gmt_texture_params(data: bytes) -> bytes:
 def _cas_search_dirs(src: Path, text: str) -> list[Path]:
     """Resolve a `.cas` SearchPath list in declaration order.
 
-    Variant teams (SEAT/Chevrolet 2008, Zonda GT) ship configs but almost no
-    meshes; their `.cas` declares where the engine must find shared ones, e.g.
-    ``GAMEDATA\\Teams\\WTCC_2007\\SEAT Leon Teams``. The converter previously
-    used only a corpus-wide unique-content rule, which rejected these refs as
-    ambiguous when several seasons ship the same basename.
+    Variant teams (SEAT/Chevrolet 2008, Zonda GT, STCC/WTCC/Extreme series)
+    ship configs but many meshes live in shared series folders; their `.cas`
+    declares where the engine must find them, e.g.
+    ``GAMEDATA\\Teams\\WTCC_2007\\SEAT Leon Teams`` or
+    ``<VEHDIR>WTCC_2007\\BMW 320si Teams``. In Race07/SimBin CAS files
+    ``<VEHDIR>`` is the GameData/Teams root (not the parent of a nested
+    series model root), so locate the real GameData ancestor instead of
+    assuming ``src.parent.parent``.
     """
-    game_data = src.parent.parent
+    cur_gd = src
+    while cur_gd.parent != cur_gd and cur_gd.name.lower() != "gamedata":
+        cur_gd = cur_gd.parent
+    game_data = cur_gd if cur_gd.name.lower() == "gamedata" else src.parent.parent
+    teams_root = game_data / "Teams"
+    if not teams_root.is_dir():
+        teams_root = src.parent
     dirs: list[Path] = []
     for raw in re.findall(r"^\s*SearchPath=(.+)$", text, re.I | re.M):
         parts = [p for p in raw.strip().replace("\\", "/").split("/") if p]
@@ -179,7 +188,7 @@ def _cas_search_dirs(src: Path, text: str) -> list[Path]:
         first = parts[0]
         upper = first.upper()
         cur = None
-        for token, base in (("<TEAMDIR>", src), ("<VEHDIR>", src.parent),
+        for token, base in (("<TEAMDIR>", src), ("<VEHDIR>", teams_root),
                             ("GAMEDATA", game_data)):
             if upper.startswith(token):
                 cur = base
@@ -617,7 +626,8 @@ def _resolve_material_textures(src: Path,
 
 def _resolve_shared_gear_files(src: Path, dst: Path,
                                configs: dict[Path, bytes],
-                               report: dict, vfs=None) -> None:
+                               report: dict, vfs=None,
+                               source_paths: dict[Path, Path | None] | None = None) -> None:
     """Copy shared files referenced by relative quoted paths in configs.
 
     Race07 .hdc files name shared gear tables as e.g.
@@ -658,6 +668,7 @@ def _resolve_shared_gear_files(src: Path, dst: Path,
             else:
                 resolved_parts.append(part)
         rel_parts = list(resolved_parts)
+        bare = "/" not in raw.replace("\\", "/")
         data = None
         found_path = None
         if vfs is not None:
@@ -685,6 +696,35 @@ def _resolve_shared_gear_files(src: Path, dst: Path,
             if ok and cur.is_file():
                 data = _decrypt(cur.read_bytes())
                 found_path = cur
+            elif bare:
+                # Bare references (e.g. GearFile=WTCC_ratios.grb) may
+                # resolve against the series/model folder chain; prefer the
+                # source config's real location when known.
+                cfg_source = ((source_paths or {}).get(ref_sources[raw]))
+                start = (cfg_source.parent
+                         if cfg_source is not None else src)
+                cur = start
+                want = Path(raw).name.lower()
+                for _ in range(6):
+                    try:
+                        nxt = next((x for x in cur.iterdir()
+                                    if x.is_file()
+                                    and x.name.lower() == want), None)
+                    except OSError:
+                        nxt = None
+                    if nxt is not None:
+                        data = _decrypt(nxt.read_bytes())
+                        found_path = nxt
+                        break
+                    if cur.parent == cur or cur.name.lower() == "gamedata":
+                        break
+                    cur = cur.parent
+                if data is None:
+                    found = index.resolve(Path(raw).name, allow_corpus=True)
+                    if found.status == "unique":
+                        data = found.data
+                        found_path = found.path
+                        rel_parts = [Path(raw).name]
             else:
                 found = index.resolve(Path(raw).name, allow_corpus=True)
                 if found.status == "unique":
@@ -694,7 +734,8 @@ def _resolve_shared_gear_files(src: Path, dst: Path,
         if data is None:
             report["unresolved_shared_refs"].append(raw)
             continue
-        target = teams_root_dst.joinpath(*rel_parts)
+        target = (dst / Path(raw).name if bare
+                  else teams_root_dst.joinpath(*rel_parts))
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.is_file():
             target.write_bytes(data)
@@ -1828,6 +1869,201 @@ def convert_car(source: str | Path, target: str | Path,
                 report["animations"] += 1
     report["materials"] = len(materials)
 
+    # Pull config files referenced outside the model root (e.g. STCC/WTCC
+    # variant teams whose .inccar points at a shared series .hdc/.aud/.cam,
+    # or an external .hdc that needs its companion .eng/.sp). Copy them to
+    # the converted car root and remember the source refs so expanded .car
+    # files point at the package-local copies.
+    external_ref_targets: dict[str, Path] = {}
+    external_source_targets: dict[str, Path] = {}
+    resolved_external_configs: list[dict] = []
+    report["resolved_external_configs"] = resolved_external_configs
+    report.setdefault("resolved_external_car_refs", [])
+    _CAR_REF_KEYS = {
+        "hdvehicle": (".hdc",),
+        "sounds": (".aud",),
+        "camerafile": (".cam",),
+        "headphysics": (".hed",),
+    }
+    _HDC_COMPANION_KEYS = {
+        "normal": (".eng", ".ini", ".hdv"),
+        "restrictorplate": (".eng", ".ini", ".hdv"),
+        "physicalmodelfile": (".sp", ".pm"),
+    }
+    initial_config_rels = set(configs)
+    external_rels: set[Path] = set()
+
+    def _ref_bases(from_rel: Path) -> list[Path]:
+        bases: list[Path] = []
+        srcfile = source_paths.get(from_rel)
+        if srcfile is not None:
+            bases.append(srcfile.parent)
+        bases.append(src / from_rel.parent)
+        bases.append(src)
+        uniq: list[Path] = []
+        for base in bases:
+            if base not in uniq:
+                uniq.append(base)
+        return uniq
+
+    def _find_external_file(raw: str, from_rel: Path,
+                            exts: tuple[str, ...]) -> Path | None:
+        clean = _clean_ref_value(raw).replace("\\", "/")
+        if not clean or clean.lower() in ("none", "null"):
+            return None
+        base_name = clean.rsplit("/", 1)[-1].lower()
+        if base_name in _GTR2_SHARED_CAR_FILES:
+            return None
+        candidates = [clean]
+        if not Path(clean).suffix:
+            candidates = [clean + ext for ext in exts]
+        elif exts and Path(clean).suffix.lower() not in exts:
+            candidates.extend(clean + ext for ext in exts)
+        for base in _ref_bases(from_rel):
+            for cand in candidates:
+                try:
+                    found = _ci_resolve(base, cand)
+                except OSError:
+                    found = None
+                if found is not None and found.is_file():
+                    return found
+        if "/" in clean:
+            return None
+        # Bare filenames (e.g. GearFile=WTCC_ratios.grb) may live in the
+        # series folder above a model root; search ancestors up to GameData.
+        want_names = {Path(clean).name.lower()}
+        if not Path(clean).suffix:
+            want_names |= {w + ext for w in list(want_names) for ext in exts}
+        cur = _ref_bases(from_rel)[0]
+        for _ in range(6):
+            try:
+                matches = [x for x in cur.iterdir()
+                           if x.is_file() and x.name.lower() in want_names]
+            except OSError:
+                matches = []
+            if matches:
+                return sorted(matches)[0]
+            if cur.parent == cur or cur.name.lower() == "gamedata":
+                break
+            cur = cur.parent
+        return None
+
+    def _register_external(found: Path, data: bytes) -> tuple[Path, bool]:
+        base_rel = Path(found.name)
+        existing_rel = None
+        for rel in configs:
+            if rel.as_posix().lower() == base_rel.as_posix().lower():
+                existing_rel = rel
+                break
+        if existing_rel is not None and configs[existing_rel] == data:
+            return existing_rel, False
+        target_rel = base_rel
+        n = 2
+        used = {r.as_posix().lower() for r in configs}
+        while target_rel.as_posix().lower() in used:
+            target_rel = Path(
+                f"{base_rel.stem}__shared{n}{base_rel.suffix}")
+            n += 1
+        configs[target_rel] = data
+        source_paths[target_rel] = found
+        used.add(target_rel.as_posix().lower())
+        return target_rel, True
+
+    scan_suffixes = {".car", ".inccar", ".veh", ".hdc", ".hdv"}
+    external_queue = [r for r in list(configs)
+                      if r.suffix.lower() in scan_suffixes]
+    processed_configs: set[Path] = set()
+    while external_queue:
+        from_rel = external_queue.pop(0)
+        if from_rel in processed_configs:
+            continue
+        processed_configs.add(from_rel)
+        suffix = from_rel.suffix.lower()
+        keys = (_CAR_REF_KEYS if suffix in (".car", ".inccar", ".veh")
+                else _HDC_COMPANION_KEYS)
+        text = configs[from_rel].decode("latin-1", errors="replace")
+        for line in text.splitlines():
+            body = line.split("//", 1)[0]
+            m = re.match(r"^\s*([A-Za-z_]\w*)\s*=\s*(.*)$", body)
+            if not m:
+                continue
+            key = m.group(1).lower()
+            if key not in keys:
+                continue
+            raw = _clean_ref_value(m.group(2))
+            if not raw or raw.lower() in ("none", "null"):
+                continue
+            if from_rel not in external_rels:
+                local_match = _find_source_config_ref(
+                    configs, raw, from_rel)
+                if local_match is not None and local_match in initial_config_rels:
+                    continue
+            exts = keys[key]
+            found = _find_external_file(raw, from_rel, exts)
+            if found is None:
+                continue
+            resolved_key = found.resolve().as_posix().lower()
+            target_rel = external_source_targets.get(resolved_key)
+            if target_rel is None:
+                ext_data = _decrypt(found.read_bytes())
+                target_rel, added = _register_external(found, ext_data)
+                external_source_targets[resolved_key] = target_rel
+                if added:
+                    external_rels.add(target_rel)
+                    resolved_external_configs.append({
+                        "from": from_rel.as_posix(),
+                        "key": key,
+                        "ref": raw,
+                        "source": str(found),
+                        "target": target_rel.as_posix(),
+                    })
+                    if target_rel.suffix.lower() in scan_suffixes:
+                        external_queue.append(target_rel)
+            norm = raw.replace("\\", "/").lstrip("./").lower()
+            external_ref_targets.setdefault(norm, target_rel)
+
+    def _lookup_external_target(raw: str, rel: Path) -> Path | None:
+        clean = _clean_ref_value(raw)
+        if not clean:
+            return None
+        norm = clean.replace("\\", "/").lstrip("./").lower()
+        mapped = external_ref_targets.get(norm)
+        if mapped is not None:
+            return mapped
+        for base in _ref_bases(rel):
+            try:
+                found = _ci_resolve(base, clean.replace("\\", "/"))
+            except OSError:
+                found = None
+            if found is not None and found.is_file():
+                return external_source_targets.get(
+                    found.resolve().as_posix().lower())
+        return None
+
+    def _rewrite_car_external_refs(text: str,
+                                   rel: Path) -> tuple[str, int]:
+        out: list[str] = []
+        changed = 0
+        for line in text.splitlines(keepends=True):
+            body = line.rstrip("\r\n")
+            ending = line[len(body):]
+            m = re.match(
+                r"^(\s*)([A-Za-z_]\w*)(\s*=\s*)(.*)$", body)
+            if not m or m.group(2).lower() not in _CAR_REF_KEYS:
+                out.append(line)
+                continue
+            indent, key, eq, rest = m.groups()
+            _val, trailing = _split_gdb_parts(rest)
+            raw = _clean_ref_value(rest)
+            target = _lookup_external_target(raw, rel)
+            if target is None:
+                out.append(line)
+                continue
+            out.append(
+                f"{indent}{key}{eq}{target.name}{trailing}{ending}")
+            changed += 1
+        return "".join(out), changed
+
     config_roles: dict[Path, str] = {}
     target_rel_of: dict[Path, Path] = {}
     for rel, data in configs.items():
@@ -2309,6 +2545,12 @@ def convert_car(source: str | Path, target: str | Path,
                 })
 
     for rel, data in car_files.items():
+        text_car = data.decode("latin-1", errors="replace")
+        text_car, ext_rewrites = _rewrite_car_external_refs(text_car, rel)
+        if ext_rewrites:
+            report["resolved_external_car_refs"].append({
+                "file": rel.as_posix(), "rewritten": ext_rewrites})
+            data = text_car.encode("latin-1")
         try:
             data, change = _adapt_config(rel.name, data, templates.get(".car"))
         except Exception as exc:
@@ -2570,7 +2812,8 @@ def convert_car(source: str | Path, target: str | Path,
         report["main_archive"] = None
     _emit_loose_wheel_copies(dst, archive_entries, report)
     _resolve_shared_tires(src, dst, configs, report, vfs=vfs)
-    _resolve_shared_gear_files(src, dst, configs, report, vfs=vfs)
+    _resolve_shared_gear_files(src, dst, configs, report, vfs=vfs,
+                               source_paths=source_paths)
     try:
         from vehicle_physics_checks import analyze
         report["physics"] = analyze(dst)

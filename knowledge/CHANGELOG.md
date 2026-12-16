@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-16 04:00:00 -0500
+- Race07 full batch clean 119/119 model roots / 823 cars / 7,577 meshes /
+  19,713 members / 5,547 textures (168.77 s); nested CAS search paths, external
+  shared series config bundling, and bare GearFile resolution fixed.
 ## 2026-12-16 03:45:00 -0500
 - Completed N30: RaceRoom1 3/3 models/38 cars/192 meshes/512 members/240 textures
   (35.29 s) and RaceRoom2 6/6/102/459/1,239/593 (73.62 s) clean after shared
