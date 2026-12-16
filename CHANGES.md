@@ -2,6 +2,16 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 06:30:00 -0500 - Refresh media/animation/sound-bank gap classification (N31)
+
+- Regenerated 25-title `media_gap_20261216.json` with reconciled status notes:
+  Bink decode/encode tooling exists but no car/track packaging; NASCAR
+  `.hdr/.dat` pairs validate/extract/decode via media_tool helper/CLI but no
+  automatic sound-bank packaging; `.anm` parsed but unwired, `.ani` adapted;
+  UI/audio categories classified (shared UI/Music/Sounds install wiring is N8).
+- Corrected stale archived report that still claimed Bink/video had no
+  converter; unsupported integration remains explicit.
+
 ## 2026-12-16 06:00:00 -0500 - Add repeatable track audit/delta harness (N28)
 
 - Added `track_audit_harness.py` with gsc/race07/raceroom/gtl/rf1/existing

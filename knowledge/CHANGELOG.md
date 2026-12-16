@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-16 06:30:00 -0500
+- N31: refreshed 25-title media gap report `media_gap_20261216.json` with
+  accurate Bink/ANM/NASCAR hdr-dat/UI status notes; stale “no Bink converter”
+  report replaced; unsupported packaging integration classified.
 ## 2026-12-16 06:00:00 -0500
 - N28 repeatable track audit/delta harness (`track_audit_harness.py`, tests);
   `track_package_report.audit_package` resolves loose nested mesh files.

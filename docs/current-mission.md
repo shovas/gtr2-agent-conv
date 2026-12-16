@@ -945,7 +945,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,677 entries / 105,982,815 bytes, SHA-256 clean).
+the sync helper updated it to 1,678 entries / 106,099,960 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1830,7 +1830,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | **DONE 2026-12-16**: `track_audit_harness.py` + quick tests; converters gsc/race07/raceroom/gtl/rf1/existing; scratch auto-clean/`--keep`, audit + metadata delta + compact JSON; 8 fresh cases (5 clean, 3 classified residuals) archived in `track_audit_harness_fresh_20261216.json`; `track_package_report.audit_package` resolves loose nested mesh files |
 | N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **DONE/CLASSIFIED 2026-12-16**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; AMS glass class resolved via `0x20004031` submesh magic (full AMS 43/45 clean, 0 failed members; remaining 3 cars source-side missing HDV) |
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | **DONE 2026-12-16**: NumPy Blowfish JCA (281 KB 0.597→0.020 s; cached 0.013 s) + schedule cache + fast XOR; **Volvo 8/8 models/16 cars/444 meshes/962 members/210 textures clean (50.23 s); RaceRoom1 3/3/38 cars/192/512/240 clean (35.29 s); RaceRoom2 6/6/102 cars/459/1,239/593 clean (73.62 s)**; shared HeadPhysics/Sounds stub refs normalized |
-| N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | Bink note corrected; proven low-risk NASCAR `.hdr/.dat`/UI/gauge/texture paths wired or explicitly classified; `.anm` packaging gap documented with counts |
+| N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | **DONE/CLASSIFIED 2026-12-16**: refreshed 25-title `media_gap_20261216.json` with accurate Bink (decode/encode tooling only, no packaging), ANM/FXM/FXA/LMA (parsed; `.ani` adapted; `.anm` unwired), NASCAR `.hdr/.dat` (helper/CLI validate/extract/decode; no auto sound-bank packaging), UI/audio notes; shared UI/Music/Sounds install wiring done in N8; unsupported integration explicitly classified |
 | N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PARTIAL 2026-12-16**: **56/56 `.VEH` car packages converted/audit-clean** (336/336 CDB VRLs, report `scgt_all_vehicles_20261216.json`); `scgt_scene.py` parsed 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT, synthesized GTR2 GDB metadata, classified TRK/AIW blockers |
 | N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | **DONE 2026-12-16**: fresh normal 74 modules/562 tests/0 failures/10 skips (550.2 s), quick 51/353/0/8 (63.7 s host load); runner skip-detail bug fixed; exact names/reasons documented in `docs/testing-protocol.md` |
 | N34 | P0 | Bounded new-evidence AMS embedded-config cipher probe + `docs/tools-reference.md` AMS claim reconciliation | N1 | ≤1 bounded session | **DONE 2026-12-15**: `.index` path→GUID + `.keyMan` GUID→key + LZMA decodes all 365 AMS configs; tests/docs updated; source-gap 1,307/1,310; ARC_Camaro clean |
@@ -3451,7 +3451,18 @@ below is an executable next step; update the matching card/queue when it lands.
   batches complete or exact blocker with timing; reports archived. **Budget:** 1–2
   sessions. **Evidence:** profile log + batch JSON reports.
 
-**N31 — Media/animation/sound-bank wiring + Bink status reconciliation (P2)**
+**N31 — Media/animation/sound-bank wiring + Bink status reconciliation (P2) — DONE/CLASSIFIED 2026-12-16**
+- **Progress 2026-12-16:** refreshed archived `media_gap_20261216.json` across 25
+  titles with accurate status notes: Bink `.bik` decode (ffmpeg) / encode (external
+  `libbink`) tooling exists but no car/track video packaging; `.anm/.lma/.fxm/.fxa`
+  parsers/round-trip tests exist and `.ani` blocks adapt in GTL/RF1 trees, while
+  `.anm` assets are not packaged into GTR2 animation tables; NASCAR `.hdr/.dat`
+  pairs validate/extract/decode via `media_tool.hdr_dat_mp3()` /
+  `validate_hdr_dat_pair()` / `mp3_decode()` / CLI `hdr-dat-decode` (e.g. sampled
+  NT2003 952, NT2004 1,286, NSR 3,015 pairs) but automatic sound-bank packaging is
+  not wired; UI/UIData/Music/Sounds shared install wiring is complete via N8, while
+  source UI conversion remains inventory-only. Unsupported codecs/integration stay
+  explicit rather than guessed.
 - **Why:** `media_gap_report` flags NASCAR `.hdr/.dat` pairs decoded but unwired, UI/
   gauge assets inventory-only, Bink note contradictory, `.anm` decoded but not packaged;
   low-risk paths can improve fidelity without unsafe guesses.
