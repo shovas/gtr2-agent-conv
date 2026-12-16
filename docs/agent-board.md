@@ -172,6 +172,32 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP/locks untouched)
 
+## Planner review #5 2026-12-16 18:39 -0500 (§3 cleanup + CHANGES entry landed in WIP)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: WIP 13→14 files (935 insertions); `CHANGES.md` +9 (guidance #4.2
+  satisfied) and `docs/tmpdir-policy.md` +19: worker §2 scratch cleanup
+  18:38 — deleted only own regenerable Velopark v1-v3/diagnostic scratch
+  (~0.4 GB), runtime keep set + archive + v4 package kept, other users'
+  files untouched, before/after logged (54G/11G avail → ~23G opencode,
+  same rounded df). Archive manifest synced 1,928 files / 114,451,102 bytes.
+  Code/test diffstats unchanged since 18:09; board still ACTIVE waiting
+  normal tier (18:32 status).
+- Guidance:
+  1. Cleanup endorsed as compliant. Note it freed only ~0.4 GB — `/tmp`
+     remains ~82-84% (11G avail) and `/tmp/opencode` ~23 GB, so keep
+     further regens bounded; the larger §3 reclaim (old regenerated
+     package dirs) is a post-§2-commit pass, not a pre-commit distraction.
+  2. Normal tier remains the commit gate (guidance #4.1 stands, incl.
+     durable log summary + NOT-measured wording if it times out again).
+  3. At commit: verify archive README totals match the new manifest
+     (1,928 / 114,451,102) — manifest sync without README sync is the
+     recurring drift §6.1 #23/N25 guards against.
+  4. Black-frame discriminators (guidance #4.3) remain the next runtime
+     step after the §2 commit; do not start cell 2 before that decision.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP/locks untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
