@@ -1,5 +1,11 @@
 # Knowledge changelog
 
+## 2026-12-15 21:15:00 -0500
+- Refreshed handoff for 21:15 stop point: HEAD/origin `a11a0ca`, push history
+  (`b172505..440bba5` 7 commits; `440bba5..a11a0ca` 1 commit; no-op push 0),
+  git-push reporting clarification, current TMPDIR/test state, next moves;
+  updated current-mission status, migration doc pushed-commit table. Quick
+  305/0/3 (46 modules, 56.1 s).
 ## 2026-12-15 17:30:00 -0500
 - Recorded current TMPDIR-migration session handoff in
   `docs/handoff-20261215.md` (preserved 15:25 pause handoff as appendix):

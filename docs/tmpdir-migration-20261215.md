@@ -13,7 +13,7 @@ Related records:
 - `../gtr2-project-archive/RESTORED_RUNTIME.md`, `../gtr2-project-archive/MANIFEST.json`.
 - `CHANGES.md`, `knowledge/CHANGELOG.md` — release/knowledge changelogs.
 
-## Session commits (local, not pushed)
+## Session commits (pushed to `origin/master`)
 
 | Commit | Change |
 |---|---|
@@ -23,10 +23,15 @@ Related records:
 | `96e1c7b` | Robustness review: `/tmp` durability/systemd-tmpfiles + pinned-runtime caveats, stale archive count fix, remaining literal `/tmp` test paths normalized. |
 | `348c5a5` | Record shared-TMPDIR capacity/cleanup/ENOSPC/secure-naming instructions. |
 | `6b8f935` | Document full TMPDIR→/tmp migration retrospective and runbook (this file). |
-| handoff commit | Update `docs/handoff-20261215.md` (current handoff + preserved 15:25 appendix), current-mission status/index/changelogs. |
+| `440bba5` | Update `docs/handoff-20261215.md` (current handoff + preserved 15:25 appendix), current-mission status/index/changelogs. |
+| `a11a0ca` | Clarify git push reporting instructions (`AGENTS.md`/`CHANGES.md`). |
 
-No push was performed; pushing requires a fresh explicit user prompt and
-`python3 pre_push_check.py` passing.
+During the migration session itself no push was performed; later on explicit user
+prompts `pre_push_check.py` passed and pushed `b172505..440bba5` (7 commits) and
+`440bba5..a11a0ca` (1 commit); separate no-op pushes reported 0 commits.
+Future pushes require a fresh explicit prompt and `python3 pre_push_check.py`
+passing. A later handoff-refresh commit is local/unpushed until explicitly
+requested.
 
 ## Starting state (before changes)
 

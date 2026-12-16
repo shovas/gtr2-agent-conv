@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **PAUSED (2026-12-15 17:30 -0500)** — exact stop state, TMPDIR→/tmp
+Status: **PAUSED (2026-12-15 21:15 -0500)** — exact stop state, TMPDIR→/tmp
 migration outcome, test counts and resume steps are in
 `docs/handoff-20261215.md` (earlier 15:25 pause snapshot preserved as appendix
 there). Created 2026-12-11; comprehensive evidence-first

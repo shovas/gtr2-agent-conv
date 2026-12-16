@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 21:15:00 -0500 - Refresh handoff after TMPDIR session pushes
+
+- Refreshed `docs/handoff-20261215.md` for the 21:15 stop point: repo now at
+  `a11a0ca` (matches `origin/master`); recorded push history (`b172505..440bba5`
+  7 commits and `440bba5..a11a0ca` 1 commit on explicit prompts, plus no-op
+  push 0), clarified `a11a0ca` git-push reporting change, current TMPDIR state,
+  test status, completed work, next moves and unpushed handoff-refresh note.
+  Updated `docs/current-mission.md` status timestamp,
+  `docs/tmpdir-migration-20261215.md` pushed-commit table/push history, and
+  changelogs. Quick tier 305 tests / 0 failures / 3 skipped (46 modules,
+  56.1 s).
+
 ## 2026-12-15 17:48:00 -0500 - Clarify git push reporting instructions
 
 - Updated `AGENTS.md` git push protocol to require always reporting the check
