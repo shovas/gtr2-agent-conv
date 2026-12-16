@@ -830,17 +830,26 @@ def _target_rel_for_role(rel: Path, role: str) -> Path:
     return rel
 
 
+def _clean_rel_ref(raw) -> str:
+    """Normalize a source relative reference without destroying ``..``."""
+    text = _clean_ref_value(raw).replace("\\", "/")
+    if text.startswith("/"):
+        text = text.lstrip("/")
+    while text.startswith("./"):
+        text = text[2:]
+    return text
+
+
 def _find_source_config_ref(configs: dict[Path, bytes], raw: str,
                             from_rel: Path | None = None) -> Path | None:
     """Find the source config file a GDB value refers to (case-insensitive)."""
-    ref = _clean_ref_value(raw).replace("\\", "/").lstrip("./")
+    ref = _clean_rel_ref(raw)
     if not ref:
         return None
     by_rel = {r.as_posix().lower(): r for r in configs}
     # Source .veh/.gen refs use Windows backslashes (e.g. NASCAR
     # ``Graphics=2004 CTS\PaceCar\pacecar.gen``); normalize before path
     # matching so exact relative configs resolve instead of falling back.
-    ref = ref.replace("\\", "/")
     candidates: list[str] = []
     if from_rel is not None:
         cur = from_rel.parent
@@ -1726,6 +1735,7 @@ def convert_car(source: str | Path, target: str | Path,
               "derived_hdc_keys": [], "dropped_hdc_keys": [],
               "stock_shared_hdc_refs": [],
               "unresolved_veh_refs": [], "unresolved_mas_refs": [],
+              "ambiguous_mas_refs": [],
               "resolved_external_mas": [], "resolved_mas_refs": [],
               "failed_configs": [], "resolved_gen_tokens": {},
               "gen_token_choices": {}, "skipped_unreferenced_gen": 0,
@@ -2084,9 +2094,24 @@ def convert_car(source: str | Path, target: str | Path,
         return target_rel
 
     def _find_local_mas(ref: str, from_rel: Path | None) -> Path | None:
-        clean = _clean_ref_value(ref).replace("\\", "/").lstrip("./")
+        clean = _clean_rel_ref(ref)
         if not clean:
             return None
+        # Route through SourceVFS first so loose/overlay/embedded archives use
+        # one deterministic virtual lookup and expose basename ambiguity.
+        entry, info = vfs.lookup(clean, from_rel=from_rel)
+        if entry is not None:
+            target = mas_by_rel.get(entry.rel.as_posix().lower())
+            if target is not None:
+                if info.get("status") == "ambiguous":
+                    report["ambiguous_mas_refs"].append({
+                        "file": from_rel.as_posix() if from_rel else None,
+                        "ref": ref,
+                        "candidates": info.get("candidates", []),
+                        "chosen": target.as_posix(),
+                    })
+                return target
+        # Compatibility fallback for caller-supplied maps not in the VFS.
         low = clean.lower()
         if low in mas_by_rel:
             return mas_by_rel[low]
@@ -2095,14 +2120,22 @@ def convert_car(source: str | Path, target: str | Path,
             if joined in mas_by_rel:
                 return mas_by_rel[joined]
         base = low.rsplit("/", 1)[-1]
-        matches = mas_by_name.get(base, [])
+        matches = sorted(mas_by_name.get(base, []),
+                         key=lambda p: p.as_posix().lower())
         if len(matches) == 1:
             return matches[0]
         if len(matches) > 1:
-            for m in matches:
-                if m.as_posix().lower().endswith(low):
-                    return m
-            return matches[0]
+            suffix_matches = [m for m in matches
+                              if m.as_posix().lower().endswith(low)]
+            chosen = (suffix_matches[0] if len(suffix_matches) == 1
+                      else matches[0])
+            report["ambiguous_mas_refs"].append({
+                "file": from_rel.as_posix() if from_rel else None,
+                "ref": ref,
+                "candidates": [m.as_posix() for m in matches[:10]],
+                "chosen": chosen.as_posix(),
+            })
+            return chosen
         return None
 
     def _resolve_mas_ref(ref: str, from_rel: Path | None):
@@ -2110,13 +2143,31 @@ def convert_car(source: str | Path, target: str | Path,
         if local is not None:
             return local, None
         clean = _clean_ref_value(ref).replace("\\", "/")
+        matches = []
+        seen_paths = set()
         for base_dir in search_roots:
             found = _ci_resolve(base_dir, clean)
-            if found is not None and found.suffix.lower() in (
+            if found is None or found.suffix.lower() not in (
                     ".mas", ".gtr", ".gtl", ".bmw"):
-                if base_dir == src or src in found.parents:
-                    return None, found
-                return _convert_external_mas(found), found
+                continue
+            resolved = found.resolve()
+            if resolved in seen_paths:
+                continue
+            seen_paths.add(resolved)
+            matches.append((base_dir, found))
+        if matches:
+            if len(matches) > 1:
+                report["ambiguous_mas_refs"].append({
+                    "file": from_rel.as_posix() if from_rel else None,
+                    "ref": ref,
+                    "candidates": [str(found) for _base, found in matches[:10]],
+                    "chosen": str(matches[0][1]),
+                    "precedence": "content_root then nearest ancestor",
+                })
+            base_dir, found = matches[0]
+            if base_dir == src or src in found.parents:
+                return None, found
+            return _convert_external_mas(found), found
         return None, None
 
     # Convert loose configs (except .cas/.gen which need MAS/ref handling).

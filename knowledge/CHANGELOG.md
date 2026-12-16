@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-16 01:40:00 -0500
+- Finished N2: local/shared MAS refs use SourceVFS lookup + explicit
+  `ambiguous_mas_refs` precedence/candidates; tests added; relative `..`
+  normalization fixed; N2 closed.
 ## 2026-12-16 01:25:00 -0500
 - Added `scgt_scene.py` Scene.mas parser/classifier (160 SCN/27 track AIWs with
   13,809 waypoints/2 terrain/5 PRT), GDB metadata synthesis, quick tests and

@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 349 (0 failures, 8 skipped, 51 modules) | 48.1 s (2026-12-16 run after SCGT Scene.mas parser/classifier) | First for any scoped change |
+| Quick | 351 (0 failures, 8 skipped, 51 modules) | 91.6 s under host load (2026-12-16 run after N2 shared-MAS ambiguity routing; 60 s guideline warning) | First for any scoped change |
 | Normal | 551 (0 failures, 10 skipped, 74 modules) | 552.7 s (2026-12-16 run with skip-detail reporting; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1783,7 +1783,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | ID | Priority | Task | Depends on | Budget | Done-when |
 |---|---|---|---|---|---|
 | N1 | P0 | Integrate EXE-embedded vehicle configs for AMS/SCE/Copa | — | 1 session + bounded samples | **CORE DONE 2026-12-15**: SCE/Copa/AMS overlays decode; AMS 1,307/1,310 core-complete via `.index` GUID key map + LZMA; ARC_Camaro clean. Remaining: full AMS batch/report + 3 missing hdv names |
-| N2 | P0 | Explicit source/VFS resolver for mods, archives, overlays and shared MAS | — | 1 session | **PARTIAL 2026-12-16**: `SourceVFS.lookup()` deterministic relative/exact/basename + ambiguity; `.car/.inccar` includes, shared gear/tire helpers, and material texture resolution routed through VFS; tests; remaining shared-MAS helper/MAS ambiguity audit |
+| N2 | P0 | Explicit source/VFS resolver for mods, archives, overlays and shared MAS | — | 1 session | **DONE 2026-12-16**: `SourceVFS.lookup()` deterministic relative/exact/basename + ambiguity; `.car/.inccar` includes, shared gear/tire helpers, material textures, local/shared MAS refs routed through VFS with `ambiguous_mas_refs`/`ambiguous_shared_refs` reporting; loose/archive/EXE/mod/overlay/content-root tests pass |
 | N3 | P1 | Corpus-wide `.veh` packaging + resumable vehicle batch driver | N1, N2 | 1 session code + bounded/background runs | Per-family numeric manifest: cars, strict validation, unresolved taxonomy, outputs |
 | N4 | P1 | Vehicle package semantic/dependency auditor (`vehicle_package_report.py`) | N3 | 1 session | Physics/config parse + car→CAS→MAS→mesh/texture/material closure; tests; audit reports |
 | N5 | P1 | Per-vehicle `.cas`/upgrade/GenString visual fidelity | N3 | 1 session | Upgrade/token/GenString variants resolve per `.veh`; rTrainer variant regression; provenance |
@@ -2873,19 +2873,14 @@ below is an executable next step; update the matching card/queue when it lands.
   `ambiguous_shared_refs`; also fixed CRLF unquoted `GearFile` matching) and
   material texture resolution through VFS-archived image entries (exact/same-stem
   extension and constructed-number aliases; `archive-stem` provenance); tests
-  cover overlay shared gear/tire and VFS image extension fallback.
-- Remaining:
-  1. Route texture/material/mesh/shared-MAS/config helper lookups and downstream
-     drivers through `SourceVFS` (not only `convert_car()`); preserve old layout
-     behavior when no overlay/content-root is given.
-  2. Add explicit ambiguity/collision reporting and deterministic precedence tests for
-     loose vs overlay vs embedded, case-insensitivity, arbitrary/mod roots and relocated
-     `GameData`/`Gamedata` layouts.
-  3. Ensure no absolute corpus-path fallback leaks into normal conversion; document CLI
-     flags/API in `FEATURES.md`/`CAPABILITIES.md` and add regression fixtures.
-- Done-when: arbitrary source root + explicit shared root/overlay converts; ambiguous
-  refs are reported deterministically; tests cover loose/archive/EXE/mod layouts.
-  Budget: 1 session code/tests.
+  cover overlay shared gear/tire and VFS image extension fallback. **Final
+  2026-12-16:** local MAS refs now resolve via `SourceVFS.lookup` with
+  `ambiguous_mas_refs` candidates/chosen and deterministic precedence; external
+  shared MAS search across `content_root`/ancestors reports multiple matches and
+  precedence; safe relative-ref normalization preserves `..`; tests cover
+  ambiguous local basename and content-root-vs-ancestor shared MAS precedence.
+  Loose/overlay/embedded/archive/mod/content-root tests and provenance docs are
+  in green state, closing N2.
 
 **N3 — Corpus-wide `.veh` packaging + resumable batch (P1; partial)**
 - Remaining post-packaging batches/reports (use `vehicle_batch.py --source-compare

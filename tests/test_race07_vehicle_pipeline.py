@@ -708,6 +708,61 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             result = pipeline.validate_output(dst)
             self.assertTrue(result["ok"], result["errors"])
 
+    def test_ambiguous_mas_basename_reported_via_vfs(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            src = base / "mod" / "TinyMas"
+            for sub in ("A", "B"):
+                (src / sub).mkdir(parents=True)
+                mas_tool.write_archive(
+                    src / sub / "common.mas",
+                    [mas_tool.Entry(name=f"{sub}.bin", offset=0, size=2,
+                                    zsize=0, data=b"x" * 2)],
+                    mas_type=0)
+            (src / "Tiny.cas").write_bytes(
+                b"SearchPath=<TEAMDIR>\r\nMASFile=common.mas\r\n"
+                b"Instance=SLOT<ID>\r\n{\r\n}\r\n")
+            report = pipeline.convert_car(
+                src, base / "converted", auto_embedded=False)
+            amb = report["ambiguous_mas_refs"]
+            self.assertTrue(amb)
+            self.assertEqual(amb[0]["ref"], "common.mas")
+            self.assertEqual(len(amb[0]["candidates"]), 2)
+            self.assertEqual(amb[0]["chosen"], "A/common.gtr")
+            self.assertTrue(any(
+                r["ref"] == "common.mas" for r in report["resolved_mas_refs"]))
+
+    def test_external_shared_mas_precedence_and_ambiguity_report(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            mod = base / "mod"
+            src = mod / "Car"
+            src.mkdir(parents=True)
+            shared = base / "shared_root"
+            shared.mkdir()
+            for path, tag in ((shared / "common.mas", b"shared"),
+                              (mod / "common.mas", b"ancestor")):
+                mas_tool.write_archive(
+                    path,
+                    [mas_tool.Entry(name="data.bin", offset=0,
+                                    size=len(tag), zsize=0, data=tag)],
+                    mas_type=0)
+            (src / "Tiny.cas").write_bytes(
+                b"SearchPath=<TEAMDIR>\r\nMASFile=common.mas\r\n"
+                b"Instance=SLOT<ID>\r\n{\r\n}\r\n")
+            report = pipeline.convert_car(
+                src, base / "converted", content_root=shared,
+                auto_embedded=False)
+            amb = report["ambiguous_mas_refs"]
+            self.assertTrue(amb)
+            self.assertEqual(amb[0]["ref"], "common.mas")
+            self.assertEqual(len(amb[0]["candidates"]), 2)
+            self.assertIn("content_root", amb[0]["precedence"])
+            self.assertTrue(any(
+                r["ref"] == "common.mas" for r in report["resolved_mas_refs"]))
+
     def test_overlay_car_include_chain_expands_via_vfs(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
