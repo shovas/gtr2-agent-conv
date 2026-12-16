@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 00:20:00 -0500 - Record clean normal test tier after latest conversion fixes
+
+- Normal tier completed clean on latest code: 551 tests / 74 modules / 0 failures /
+  5 skipped / 506.5 s (300 s guideline warning); quick 342 / 51 modules / 0 / 3.
+  Updated `docs/testing-protocol.md` and current-mission N33/tier table; `--list`
+  matches runner module counts.
+
 ## 2026-12-16 00:10:00 -0500 - Add experimental mesh-derived HAT terrain sampling with measured limits
 
 - `media_tool.terrain_triangles_from_gmt()`/`terrain_triangles_from_archive()`,

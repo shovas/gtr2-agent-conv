@@ -189,7 +189,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 342 (0 failures, 3 skipped, 51 modules) | 38.7 s (2026-12-16 run after mesh HAT sampling functions/tests) | First for any scoped change |
-| Normal | 544 (0 failures, 5 skipped, 74 modules) | 606.2 s (2026-12-15 run after Race07 unresolved-context module; 300 s guideline warning) | Shared/risky code |
+| Normal | 551 (0 failures, 5 skipped, 74 modules) | 506.5 s (2026-12-16 run after NASCAR/RF1/N8/N13/N29 fixes; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -896,10 +896,10 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
     Decide to track it (recommended) or move/remove the links.
 23. **Archive README byte drift** — `../gtr2-project-archive/README.md` still says
     103,621,252 bytes; manifest is 1,635 entries / **103,621,882 bytes** (SHA-256 clean).
-24. **Testing module count drift** — **resolved 2026-12-15**: `run_tests.py --list`
-    reports normal 74 modules; clean normal run 544 tests / 0 failures / 5 skipped
-    in 606.2 s (after Race07 unresolved-context module); quick 338 / 0 / 3 in 51
-    modules (35.4 s) after NASCAR fixes. `--list` now matches the runner counts.
+24. **Testing module count drift** — **resolved 2026-12-16**: `run_tests.py --list`
+    reports normal 74 modules; clean normal run 551 tests / 0 failures / 5 skipped
+    in 506.5 s (after NASCAR/RF1/N8/N13/N29 fixes); quick 342 / 0 / 3 in 51
+    modules (38.7 s). `--list` now matches the runner counts.
 25. **Bink/media status contradiction** — `media_gap_report.py` says Bink/video is
     “unsupported: no converter”, while `media_tool.py` has ffmpeg `bink-decode` and
     external `libbink` `bink-encode` with tests; clarify “tooling exists, not wired into
