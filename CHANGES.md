@@ -2,6 +2,19 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 13:30:00 -0500 - Classify F1C/NT2004 archive-only layout metadata gaps (N9/N32)
+
+- Extended `track_source_gap_report.py` with the F1C circuits root and archive
+  member-total/extension statistics. Fresh report
+  `track_source_gap_f1c_nt2004_20261216.json` confirms F1C (19 locations/143
+  archives/17,299 members) and NT2004 (26 locations/119 archives/19,126 members)
+  contain **0 layout config members** across archives (media-only MTS/textures/
+  animation), both `no-configs-in-loose-or-archives` with 0 read errors; SCGT
+  contrast has 61 archives/16,070 members with 160 SCN/29 AIW/5 PRT/56 VEH/1 VHS.
+- F1C/NT2004 layout conversion remains explicitly blocked on absent source
+  metadata (no AIW/GDB/TRK/SCN/CAM members); no values fabricated. Quick test
+  updated for F1C root/member statistics.
+
 ## 2026-12-16 13:00:00 -0500 - Convert F1 2000/F1CS2000 legacy .VEH car packages (N9)
 
 - Added `f12000_car_to_gtr2.py` + quick tests: parses INI-like F1 `.VEH`

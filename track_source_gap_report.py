@@ -27,8 +27,10 @@ _ARCHIVE_CONFIG_EXTS = frozenset({
 
 
 def _probe_archive_configs(root: Path) -> dict:
-    """Inspect MAS member names for archive-only layout configs."""
+    """Inspect MAS member names for archive-only layout configs/member stats."""
     counts: Counter = Counter()
+    member_exts: Counter = Counter()
+    total_members = 0
     sources = []
     errors = 0
     for p in sorted(root.rglob("*")):
@@ -41,7 +43,9 @@ def _probe_archive_configs(root: Path) -> dict:
             continue
         found: Counter = Counter()
         for e in entries:
-            ext = Path(e.name).suffix.lower()
+            total_members += 1
+            ext = Path(e.name).suffix.lower() or "<no-extension>"
+            member_exts[ext] += 1
             if ext in _ARCHIVE_CONFIG_EXTS:
                 found[ext] += 1
         if found:
@@ -52,6 +56,8 @@ def _probe_archive_configs(root: Path) -> dict:
                     "members": dict(sorted(found.items())),
                 })
     return {
+        "archive_member_total": total_members,
+        "archive_member_extensions": dict(sorted(member_exts.items())),
         "archive_config_counts": dict(sorted(counts.items())),
         "archive_config_sources": sources,
         "archive_read_errors": errors,
@@ -61,6 +67,7 @@ TRACK_ROOTS = {
     "f1cs2000": ("F1CS2000", "SEASON00/TRACKS"),
     "f12001": ("F12001", "Season01/Tracks"),
     "f12002": ("F12002", "Season02/Tracks"),
+    "f1c": ("F1C", "SeasonData/Circuits"),
     "nt2003": ("NT2003", "Tracks"),
     "nt2004": ("NT2004", "Season04/Tracks"),
     "nsr": ("NascarSimRacing", "GameData/Tracks"),
@@ -116,7 +123,8 @@ def scan_root(root: str | Path) -> dict:
         "missing_counts": {}, "optional_missing_counts": {},
         "incomplete_samples": [],
         "first_level_dirs": 0, "no_loose_config_dirs": 0,
-        "archives": 0, "archive_config_counts": {},
+        "archives": 0, "archive_member_total": 0,
+        "archive_member_extensions": {}, "archive_config_counts": {},
         "archive_config_sources": [], "archive_read_errors": 0,
     }
     if not root.is_dir():

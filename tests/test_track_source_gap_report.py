@@ -84,6 +84,11 @@ class TrackSourceGapReportTest(unittest.TestCase):
                     data=b"MTS!")], mas_type=2)
             res2 = report.scan_root(loc2)
             self.assertEqual(res2["archive_config_counts"], {})
+            self.assertEqual(res2["archive_member_total"], 1)
+            self.assertEqual(res2["archive_member_extensions"], {".mts": 1})
+            self.assertIn("f1c", report.TRACK_ROOTS)
+            self.assertEqual(report.TRACK_ROOTS["f1c"],
+                             ("F1C", "SeasonData/Circuits"))
 
 
 if __name__ == "__main__":

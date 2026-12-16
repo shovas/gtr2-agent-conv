@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-16 13:30:00 -0500
+- N9/N32: `track_source_gap_report.py` adds F1C root + archive member/extension
+  totals; fresh report confirms F1C 19 locations/143 archives/17,299 members and
+  NT2004 26/119/19,126 with 0 config members (media-only, no-configs-in-loose-or-
+  archives, 0 read errors); SCGT contrast 61/16,070 with 160 SCN/29 AIW/5 PRT/
+  56 VEH/1 VHS; report `track_source_gap_f1c_nt2004_20261216.json`; layout
+  conversion blocked source-side, no fabrication; test updated.
 ## 2026-12-16 13:00:00 -0500
 - N9: added `f12000_car_to_gtr2.py` + quick tests converting F1 2000/F1CS2000
   legacy `.VEH` cars and team VRLs; full batches 25/25 clean in each corpus
