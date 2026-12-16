@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-16 09:30:00 -0500
+- Re-audited archived AMS/SCE/Copa failed track archives with current decoder:
+  21 archives/24,069 members all converted 0 failed (all 14 SCE 12,845; Copa
+  TarumaPatch 261; 6 AMS representative 10,963; + prior CaruaruMesh 722);
+  representative v6 packages Caruaru 776/0/1,238, BolognaHistoric 1,663/0/1,923,
+  Taruma 2,569/0/2,817 all audit-clean 0 problems; 40 other AMS old failed archives
+  bounded-unscanned; reports `failed_track_archive_reaudit_20261216.json` +
+  `failed_track_reaudit_v6_20261216/`.
 ## 2026-12-16 09:15:00 -0500
 - F1 2001 v6 track packages regenerated with fixed MTS decoder: 18 packages
   (17 race + Pits) 13,897 converted/5,484 copied/0 failed/19,381 written;

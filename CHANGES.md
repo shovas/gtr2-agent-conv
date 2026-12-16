@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 09:30:00 -0500 - Re-audit archived AMS/SCE/Copa failed track archives with current decoder
+
+- Fresh current-decoder scans: all 14 previously failed Stock Car Extreme archives **12,845/12,845 members converted, 0 failed**; Copa TarumaPatch **261/261, 0 failed**; 6 representative Automobilista failed archives **10,963/10,963, 0 failed** (plus prior CaruaruMesh 722/722) = **24,069/24,069 fresh members, 0 failed** across 21 archives. 40 other old AMS failed archives remain bounded-unscanned; no residual failure class observed in scanned archives.
+- Regenerated representative affected packages with current decoder: AMS Caruaru **776/0/1,238** (old v2 751/25/1,213), SCE BolognaHistoric **1,663/0/1,923** (old 1,622/41/1,882), Copa Taruma **2,569/0/2,817** (old 2,541/28/2,789); **3/3 audit-clean/0 problems** (3 TRKs/657 mesh refs/3,663 AIW waypoints/15 sampled GMTs/0 material warnings; disk counts match).
+- Archived `failed_track_archive_reaudit_20261216.json` plus per-scan and package reports/logs under `failed_track_reaudit_v6_20261216/`; archive synced 1,775 entries/109,908,554 bytes; docs/matrix/simulator-coverage updated.
+
 ## 2026-12-16 09:15:00 -0500 - Regenerate F1 2001 track packages with fixed MTS decoder (v6)
 
 - Regenerated all 18 F1 2001 track packages (17 race layouts + Pits) using the fixed prefixed CUBE MTS 4.01 decoder: **13,897 converted, 5,484 copied, 0 failed, 19,381 written** (delta vs v5: +3 converted, -3 failed, +3 written).
