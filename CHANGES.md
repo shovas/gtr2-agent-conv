@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 08:40:00 -0500 - Resolve Top Race / TC 2000 Baires JET old-layout track member (N12)
+
+- Removed the 4-byte alignment filter in `gmt_semantic.find_submeshes()` while keeping header-field and bounds validation; old-layout rf1 descriptors can sit on 2-byte boundaries (Baires `JET.GMT` descriptor at 0x2EE).
+- JET.GMT now decodes as one mesh with 180 vertices / 612 indices / 204 faces and material `JET` (24,910 decrypted bytes -> 14,884 GTR2-layout bytes), resolving the sole `no_gsc_geometry` skip in each of Top Race 2009 and TC 2000.
+- Baires archive reruns: **2,142/2,142 members converted, 0 failed** in each title (previously 2,141/2,142); archived `toprace_tc2000_baires_jet_20261216.json`.
+- Added unaligned synthetic descriptor test and Baires corpus regression test in `tests/test_gmt_layout.py`; normal suite **612 tests / 79 modules / 0 failures / 10 skipped** (298.5 s); quick **401 tests / 0 failures**.
+
 ## 2026-12-16 18:00:00 -0500 - Extend combined install-tree workflow to F1C/NT2004 track packages (N8/N28)
 
 - Installed representative F1C (`1999_Albert_Park`, `Malaysia/2002_Sepang`) and NT2004 (`BassProShops500`, `Pennsylvania500`) RAR-overlay track packages plus stock shared metadata into one GTR2 GameData tree via `install_tree.assemble_install` + `wire_shared_stock_metadata`.

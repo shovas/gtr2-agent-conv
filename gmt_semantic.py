@@ -57,10 +57,12 @@ def find_submeshes(data: bytes) -> list[dict]:
     """Scan for valid per-submesh headers in either layout."""
     out = []
     size = len(data)
-    # Only six u32 magic values can start a submesh header. Searching for
-    # their byte patterns with bytes.find() is equivalent to testing every
-    # 4-aligned offset but runs at C speed (the old loop dominated the
-    # rf1_pipeline test at ~42 s of 72 s).
+    # Only a few u32 magic values can start a submesh header. Searching for
+    # their byte patterns with bytes.find() runs at C speed. Headers are
+    # normally 4-byte aligned, but a few old-layout members place all records
+    # on a 2-byte boundary (e.g. Top Race/TC 2000 Baires JET.GMT has its
+    # descriptor at 0x2EE), so scan every byte offset and rely on the strict
+    # field/bounds validation below to reject accidental matches.
     patterns = [struct.pack("<I", (hi << 16) | lo)
                 for hi in MAGIC_HI for lo in MAGIC_LO]
     positions = set()
@@ -70,7 +72,7 @@ def find_submeshes(data: bytes) -> list[dict]:
             index = data.find(pattern, start)
             if index < 0:
                 break
-            if index % 4 == 0 and index < max(0, size - 0x30):
+            if index < max(0, size - 0x30):
                 positions.add(index)
             start = index + 1
     for pos in sorted(positions):

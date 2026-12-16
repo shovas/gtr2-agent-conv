@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-16 08:40:00 -0500
+- N12: resolved Top Race 2009 / TC 2000 Baires `JET.GMT` `no_gsc_geometry`
+  skip (old-layout rf1 descriptor at 0x2EE, 2 mod 4) by scanning all byte
+  offsets in `gmt_semantic.find_submeshes()` with existing validation retained;
+  decodes 180 vertices/612 indices/204 faces/material JET; Baires archive rerun
+  2,142/2,142 per title, 0 failed; report
+  `toprace_tc2000_baires_jet_20261216.json`; synthetic + corpus tests added;
+  normal 612 tests / quick 401 tests pass.
 ## 2026-12-16 18:00:00 -0500
 - N8/N28: F1C/NT2004 track packages installed into combined GTR2 tree with
   shared metadata: 4 track packages (F1C 1999_Albert_Park/Malaysia 2002_Sepang,

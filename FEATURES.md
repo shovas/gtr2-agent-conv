@@ -158,7 +158,8 @@ python3 carryover_to_gtr2.py <source-archive-or-dir> <target.gtr> [--reference <
 For the GSC family (`track_to_gtr2.py`) it converts the MAS archives (GSC GMTs
 decoded, textures carried), decrypts and copies the GDB/CAM/CIN configs, rewrites the
 AIW to SimBin conventions and produces the TRK from the layout's own SCN (or synthesizes
-one). For RaceRoom (`raceroom_track_to_gtr2.py`) it converts the loose GMT tree,
+one). Old-layout GMT descriptors on 2-byte boundaries (e.g. Top Race / TC 2000 Baires
+`JET.GMT`) are decoded too. For RaceRoom (`raceroom_track_to_gtr2.py`) it converts the loose GMT tree,
 carries media, decrypts the TRK/GDB/CAM/AIW/GRD/HAT/CIN configs and keeps the TRK's
 SearchPath structure.
 

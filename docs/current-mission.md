@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **ACTIVE PLAN — updated 2026-12-15 21:30 -0500** — investigation complete
+Status: **ACTIVE PLAN — updated 2026-12-16 08:40 -0500** — investigation complete
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -127,12 +127,12 @@ corpus, and all remaining limitations explicitly justified with evidence.
   gtr2-layout); reports `${TMPDIR:-/tmp}/opencode/rr_full/*_report.txt`, summary
   `${TMPDIR:-/tmp}/opencode/rr_full/MEASUREMENT.md`; regression tests in
   `tests/test_raceroom_to_gtr2.py`.
-- **Top Race 2009**: 118/118 GMTs decodable via `read_gsc_geometry()` with `skip=4`.
+- **Top Race 2009**: 118/118 GMTs decodable via `read_gsc_geometry()` with `skip=4`; full corpus 18,190/18,311 written and 24/24 track layouts. 2026-12-16: unaligned old-layout descriptor fix resolves the sole `no_gsc_geometry` skip (`Baires.mas::JET.GMT`); Baires archive rerun 2,142/2,142 converted, 0 failed (`toprace_tc2000_baires_jet_20261216.json`).
 - **BMW M3 Challenge**: 26/26 same-name GMTs byte-identical to GTR2; `.bmw` = GMOTORMAS10
   (identical to `.gtr`); GSM discovery blocked by `.scn`-only discovery (see §3 WS8).
 - **Superleague F2009**: 6 locations, 19 `.veh` (27 keys), 18 `.rcd` (talent, 15 values),
   3 `.cam`, 6 `.scn` — all parse successfully.
-- **TC 2000**: 34 `.mas`, 36 `.veh`, 35 `.rcd` with distinct 12-key talent family; parser implemented.
+- **TC 2000**: 34 `.mas`, 36 `.veh`, 35 `.rcd` with distinct 12-key talent family; parser implemented; full corpus 18,574/18,888 written and 24/24 track layouts. 2026-12-16: the same `Baires.mas::JET.GMT` skip is resolved; Baires archive rerun 2,142/2,142 converted, 0 failed.
 - **F1 2000/2001/2002**: MAS type-2/5/6 readers verified (118/80/63 archives); MTS
   fully decoded (the 2026-12-12 "nested MAS" reading of prefixed `.mts` was wrong:
   the prefix is MTS material/name metadata, the CUBE header sits inside).
@@ -292,8 +292,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 401 (0 failures, 8 skipped, 56 modules) | 40.0 s (2026-12-16 run after F1C/NT2004 combined install-tree workflow) | First for any scoped change |
-| Normal | 609 (0 failures, 10 skipped, 79 modules) | 222.2 s (2026-12-16 run after GTR1 GMOTOR geometry decoding; 10 optional sample/binary skips) | Shared/risky code |
+| Quick | 401 (0 failures, 8 skipped, 56 modules) | 36.7 s (2026-12-16 run after Baires JET alignment fix) | First for any scoped change |
+| Normal | 612 (0 failures, 10 skipped, 79 modules) | 298.5 s (2026-12-16 run after Baires JET alignment fix; 10 optional sample/binary skips) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -454,7 +454,10 @@ long-term; bounded investigation budgets per step).
   (~3.6 h) is optional.
   Track packages (2026-12-13, `track_to_gtr2.py`): Top Race 24/24 layouts
   (36,588 converted), TC 2000 24/24 (30,332), Superleague 6/6 (3,636), Lexus 3/3
-  (1,603), Copa 6/6 (12,038 converted, 28 failed). The runner discovers layouts by
+  (1,603), Copa 6/6 (12,038 converted, 28 failed). The 2 failed members reported for
+  each of Top Race 2009 and TC 2000 were the same Baires `JET.GMT` member reused by
+  dry/wet layouts; resolved 2026-12-16 (Baires archive 2,142/2,142 converted per
+  title, 0 failed; full 24-layout packages not rerun in that pass). The runner discovers layouts by
   SCN or AIW, resolves `GameData/Locations` case-insensitively and iterates NUL-safely.
   Track-level note: Automobilista locations ship no `.scn` (checked Adelaide:
   none loose and none inside its three MAS), so `rf1_whole_game` discovers 0 items for
@@ -658,6 +661,15 @@ long-term; bounded investigation budgets per step).
   `track_to_gtr2.py` COMPLETE - 24/24 EXIT=0, 52 archives, **36,588 GMTs converted**,
   12,618 copied, **2 failed**, **49,206 members written**, 72 configs and **24 TRKs**.
   Reports: `${TMPDIR:-/tmp}/opencode/tr2009_tracks/` (per-layout JSON + run.log).
+- **Residual failed track member resolved (2026-12-16)**: full-corpus skip 1
+  `no_gsc_geometry` and 2 track-package failures were `GameData/Locations/Baires/
+  Baires.mas::JET.GMT` (24,926 bytes encrypted -> 24,910 bytes old-layout after
+  skip=4). Its rf1 submesh descriptor sits at 0x2EE (750, 2 mod 4), which
+  `gmt_semantic.find_submeshes()` rejected under its 4-byte alignment filter.
+  Scanning byte offsets with existing header/bounds validation decodes one mesh
+  (180 vertices, 612 indices, 204 faces, material `JET`; output 14,884 bytes).
+  Baires archive rerun: **2,142/2,142 members converted, 0 failed**. Report:
+  `toprace_tc2000_baires_jet_20261216.json`; tests in `tests/test_gmt_layout.py`.
 
 ### WS8 — BMW M3 Challenge conversion (P1, active — track path DONE 2026-12-11)
 - **Status** (task #4): `.bmw` archives are GMOTORMAS10 (= GTR2 `.gtr`) with GTR2-layout
@@ -714,6 +726,13 @@ long-term; bounded investigation budgets per step).
   Track packages (2026-12-13): full run over all 24 TC 2000 layouts COMPLETE - 24/24
   EXIT=0, 71 archives, **30,332 GMTs converted**, 14,074 copied, **2 failed**,
   **44,406 members written**, 72 configs and 24 TRKs (`${TMPDIR:-/tmp}/opencode/tc2000_tracks/`).
+- **Residual failed track member resolved (2026-12-16)**: the 1 `no_gsc_geometry`
+  skip and 2 track-package failures were `Baires.mas::JET.GMT`, sharing the same
+  decrypted old-layout bytes as Top Race 2009 (descriptor at 0x2EE, 2 mod 4).
+  Removing the 4-byte alignment filter in `gmt_semantic.find_submeshes()` yields
+  180 vertices / 612 indices / 204 faces / material `JET`; Baires archive rerun
+  **2,142/2,142 converted, 0 failed**. Report:
+  `toprace_tc2000_baires_jet_20261216.json`; tests in `tests/test_gmt_layout.py`.
 - **Next steps**: review material-prefix notes (naming gap, not a converter bug).
 
 ### WS11 — F1 2000/2001/2002 full corpus (P2, active)
@@ -1031,7 +1050,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,725 entries / 109,810,650 bytes, SHA-256 clean).
+the sync helper updated it to 1,726 entries / 109,815,086 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1897,7 +1916,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N9 | P1 | Regression/coverage reruns for all legacy car families | N2, N3 | bounded/background | **PARTIAL/DONE 2026-12-16**: GTL/Volvo/RaceRoom1-2/BMW/GTR1/Race07 (119/119)/RF1 12-dir/TopRace/Superleague/TC2000/Lexus/SCE/Copa/AMS (43/45, source-side 3 cars)/NSR/NT2003/F1 2001/2002 all rerun/reported clean; **F1 2000/F1CS2000 legacy `.VHS/.VEH` resolved** via `f12000_car_to_gtr2.py`: 25/25 cars clean in each corpus (531 team VRLs/corpus→GMT, 21/car, 0 invalid/audit problems, 136 unmapped/fallback fields per car classified, residual stock `TALENT.GTR` arm textures; reports `f12000_all_vehicles_20261216.json`, `f1cs2000_all_vehicles_20261216.json`); **F1C/NT2004 archive-config vehicle batches resolved**: `config_archive.py` + `vehicle_batch.py` RAR-overlay support unlocks configs inside misnamed `main.dmp` RARs; **F1C 44/44 roots/88 cars/5,154 meshes/18,174 members/352 textures, 0 invalid/audit problems** (33.36 s; `f1c_all_vehicles_20261216.json`); **NT2004 68/68 roots/68 cars/9,540 meshes/18,279 members/1,058 textures, 0 invalid/audit problems** (42.84 s; `nt2004_all_vehicles_20261216.json`); 21 F1C non-fatal gear-ratio warnings; track configs in RAR (`68 AIW/71 GDB/68 SCN` F1C; `26 AIW/42 GDB/38 SCN` NT2004) now converted via `rar_track_to_gtr2.py`: **F1C 67/67 track layouts/431 archives/72,723 AIW waypoints/37,630 mesh refs/0 audit problems** (417.45 s; 1 advisory material warning; `f1c_track_config_overlay_20261216.json`) and **NT2004 37/37 event layouts/172 archives/34,322 AIW waypoints/17,701 mesh refs/0 audit problems** (80.75 s; 2 advisory material warnings; `nt2004_track_config_overlay_20261216.json`) |
 | N10 | P2 | SCGT legacy `.VHS/.VEH` car format bounded investigation | — | ≤30 min | `dat/VEHICLE.MAS` probed; converter or documented unsupported with evidence |
 | N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | Every simulator explicit status/denominator; missing-corpus prerequisites recorded |
-| N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | **DONE/REOPENED-THEN-RESOLVED 2026-12-16**: fresh 9-family triage `track_reject_triage_20261216.json` sampled 746 members (AMS/Copa/GSC/Lexus/RF1/SCE/Superleague/TC2000/Top Race) -> **746 ok / 0 failed**; prior `encrypted_no_submeshes` rejects were the omitted `0x20004031` magic (now in `gmt_semantic.MAGIC_LO`), not a quality-gate/decoder dead end |
+| N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | **DONE/REOPENED-THEN-RESOLVED 2026-12-16**: fresh 9-family triage `track_reject_triage_20261216.json` sampled 746 members (AMS/Copa/GSC/Lexus/RF1/SCE/Superleague/TC2000/Top Race) -> **746 ok / 0 failed**; prior `encrypted_no_submeshes` rejects were the omitted `0x20004031` magic (now in `gmt_semantic.MAGIC_LO`), not a quality-gate/decoder dead end; **Baires `JET.GMT`** old-layout rf1 descriptor at unaligned 0x2EE resolved by scanning all byte offsets -> both Top Race 2009 and TC 2000 Baires rerun **2,142/2,142 converted, 0 failed** (`toprace_tc2000_baires_jet_20261216.json`) |
 | N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | **PROBED 2026-12-15/16**: `hat_safety.py` metrics/validator + tests; `media_tool.terrain_triangles_from_*`/`TerrainSampler`/`hat_mesh_samples`/`generate_hat_from_mesh_triangles` + tests; Donington probe 412 terrain GMTs/223,979 tris, median 1.27 m vs stock HAT but p90 21.29 m -> documented limit, AIW remains default; generated probe validates/clean safety |
 | N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | **DONE/CLASSIFIED 2026-12-15**: material-aware report 107 refs/150 instances -> 32 missing_source, 61 ambiguous exact payload, 14 ambiguous stem; 98 refs with GMT/material/shader contexts, 9 without historical hints; no unique source payload over whole GameData (resolver correct); converter records `unresolved_ref_contexts` + tests |
 | N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | **PROGRESSED 2026-12-16**: `track_package_report.audit_package` samples loose `.gmt` files and captures material warning samples/names; **5 Imola warnings triaged** (`material_warning_triage_rr2_imola_20261216.json`): all 5 sampled `Models/08_WEED00..04.gmt` carry source material `LIGHT_GRASS_WEED` (suggest `GRAS`), advisory source-side naming, no rename, audit problems 0; **14 fresh remaining-title harness cases** (12 clean, 2 classified old F1 AIW `wp_score` warnings; AMS/Copa/SCE synthesized TRK mesh-list note) + NT2004 classified source-gap (`track_audit_harness_remaining_20261216.json`); cumulative 24 cases (19 clean/5 classified residuals); **multi-title combined track install audit** (`install_tree_multititle_20261216.json`): RR2 Imola + BMW Nuerburgring + SCGT ATLN1 + shared metadata = 3 track packages/4 TRKs/2,643 mesh refs/0 missing/0 collisions audit ok; **full material scan** (`combined_material_fidelity_20261216.json`): 2,938 GMTs/0 parse errors/91 advisory warnings (Imola 90: `LIGHT_GRASS_WEED`85 + `BLINN_TEXTURE_GRASS_DIRT_021_BAKE`5; Nuerburgring 1: `ÌÌÌÌGRASS1B`; ATLN1 0), all classified source-side no-rename, tree audit now aggregates warnings/names/samples; **F1C/NT2004 RAR track warnings triaged** (`material_warning_triage_f1c_nt2004_20261216.json`): `BLUE GRAVEL` (Malaysia/2002_Sepang, ALPHDT06.gmt, suggest GRVL) + `GREENTARMAC` (Pocono Pennsylvania500/Pocono500, BLDG11.gmt, suggest ROAD), all source-side advisory/no-rename/audit problem_count 0; remaining material-fidelity diagnostics and runtime open |

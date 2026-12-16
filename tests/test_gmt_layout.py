@@ -263,6 +263,72 @@ class GmtLayoutTest(unittest.TestCase):
             self.assertEqual(sum(len(m.index_data) // 6 for m in parsed.meshes),
                              decoded["quality"]["face_count"])
 
+    def test_unaligned_old_submesh_header_converts(self):
+        """Old descriptors on a 2-byte boundary decode like aligned ones."""
+        size = 0x500
+        buf = bytearray(size)
+        buf[gmt_layout.MAGIC_OFF_OLD:gmt_layout.MAGIC_OFF_OLD + 16] = gmt_layout.OLD_MAGIC
+        obj_off = 0x4C0
+        struct.pack_into("<II", buf, 0, obj_off, 0x04000020)
+        pos, vo, uo, io = 0x1F2, 0x240, 0x300, 0x380
+        struct.pack_into("<I", buf, pos, 0x20004011)
+        struct.pack_into("<I", buf, pos + 0x04, vo)
+        struct.pack_into("<I", buf, pos + 0x08, 0)
+        struct.pack_into("<I", buf, pos + 0x0C, uo)
+        struct.pack_into("<I", buf, pos + 0x18, 3)
+        struct.pack_into("<I", buf, pos + 0x20, 3)
+        struct.pack_into("<I", buf, pos + 0x24, io)
+        struct.pack_into("<I", buf, vo, 3)
+        for i, xyz in enumerate(((0., 0., 0.), (1., 0., 0.), (0., 1., 0.))):
+            o = vo + 4 + i * 32
+            struct.pack_into("<3f3f", buf, o, *xyz, 0., 0., 1.)
+            struct.pack_into("<II", buf, o + 24, 0xFFFFFFFF, 0)
+        struct.pack_into("<I", buf, uo, 3)
+        for i, uv in enumerate(((0., 0.), (1., 0.), (0., 1.))):
+            struct.pack_into("<2f", buf, uo + 4 + i * 32, *uv)
+        struct.pack_into("<I", buf, io, 3)
+        struct.pack_into("<3H", buf, io + 4, 0, 1, 2)
+        struct.pack_into("<HHI", buf, obj_off, 0, 0, 0)
+        data = bytes(buf)
+        subs = gmt_semantic.find_submeshes(data)
+        self.assertEqual(len(subs), 1)
+        self.assertEqual((subs[0]["offset"], subs[0]["schema"]), (pos, "rf1"))
+        converted = gmt_layout.old_to_new_semantic(data)
+        parsed = gmt_format.parse_gmt("SYNTH.GMT", converted)
+        self.assertEqual(len(parsed.meshes), 1)
+        self.assertEqual(len(parsed.meshes[0].base_vertices), 3)
+        decoded = gmt_semantic.read_gmt(converted)["submeshes"][0]
+        self.assertEqual(decoded["positions"],
+                         [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)])
+        self.assertEqual(decoded["uvs"],
+                         [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0)])
+        self.assertEqual(decoded["faces"], [(0, 1, 2)])
+        self.assertEqual(gmt_format.write_gmt(parsed), converted)
+
+    def test_toprace_tc2000_baires_jet_converts(self):
+        """Baires JET.GMT old descriptor at 0x2EE is converted losslessly."""
+        for family in ("SimuladorTopRace2009", "TC2000"):
+            archive = (CORPUS_ROOT / family / "GameData" / "Locations" /
+                       "Baires" / "Baires.mas")
+            if not archive.is_file():
+                continue
+            _, entries = mas_tool.read_archive(archive)
+            raw = next(e.data for e in entries if e.name.upper() == "JET.GMT")
+            decoded = gmt_semantic.decode_gsc_member(raw)
+            self.assertIsNotNone(decoded, family)
+            self.assertEqual(len(decoded["submeshes"]), 1)
+            sub = decoded["submeshes"][0]
+            self.assertEqual((sub["offset"], sub["v_count"], sub["i_count"]),
+                             (750, 180, 612))
+            self.assertEqual(decoded["quality"]["face_count"], 204)
+            converted = gmt_layout.gsc_member_to_gtr2(raw)
+            self.assertIsNotNone(converted, family)
+            parsed = gmt_format.parse_gmt("JET.GMT", converted)
+            self.assertEqual(len(parsed.meshes), 1)
+            self.assertEqual(len(parsed.meshes[0].base_vertices), 180)
+            self.assertEqual(parsed.meshes[0].record.index_count, 612)
+            self.assertEqual([m.name for m in parsed.materials], ["JET"])
+
     def test_cli_missing_file_returns_clear_error(self):
         import subprocess
         result = subprocess.run(
