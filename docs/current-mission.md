@@ -945,7 +945,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,678 entries / 106,099,960 bytes, SHA-256 clean).
+the sync helper updated it to 1,679 entries / 106,103,104 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1811,7 +1811,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N9 | P1 | Regression/coverage reruns for all legacy car families | N2, N3 | bounded/background | **PARTIAL/DONE 2026-12-16**: GTL/Volvo/RaceRoom1-2/BMW/GTR1/Race07 (119/119)/RF1 12-dir/TopRace/Superleague/TC2000/Lexus/SCE/Copa/AMS (43/45, source-side 3 cars)/NSR/NT2003/F1 2001/2002 all rerun/reported clean; remaining F1 2000/F1CS2000 legacy `.VHS/.VEH`, F1C/NT2004 descriptor-less archives |
 | N10 | P2 | SCGT legacy `.VHS/.VEH` car format bounded investigation | — | ≤30 min | `dat/VEHICLE.MAS` probed; converter or documented unsupported with evidence |
 | N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | Every simulator explicit status/denominator; missing-corpus prerequisites recorded |
-| N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | Failed GMT classes sampled/classified; evidence-backed recoveries only or closed negative |
+| N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | **DONE/REOPENED-THEN-RESOLVED 2026-12-16**: fresh 9-family triage `track_reject_triage_20261216.json` sampled 746 members (AMS/Copa/GSC/Lexus/RF1/SCE/Superleague/TC2000/Top Race) -> **746 ok / 0 failed**; prior `encrypted_no_submeshes` rejects were the omitted `0x20004031` magic (now in `gmt_semantic.MAGIC_LO`), not a quality-gate/decoder dead end |
 | N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | **PROBED 2026-12-15/16**: `hat_safety.py` metrics/validator + tests; `media_tool.terrain_triangles_from_*`/`TerrainSampler`/`hat_mesh_samples`/`generate_hat_from_mesh_triangles` + tests; Donington probe 412 terrain GMTs/223,979 tris, median 1.27 m vs stock HAT but p90 21.29 m -> documented limit, AIW remains default; generated probe validates/clean safety |
 | N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | **DONE/CLASSIFIED 2026-12-15**: material-aware report 107 refs/150 instances -> 32 missing_source, 61 ambiguous exact payload, 14 ambiguous stem; 98 refs with GMT/material/shader contexts, 9 without historical hints; no unique source payload over whole GameData (resolver correct); converter records `unresolved_ref_contexts` + tests |
 | N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | Every package/combined install audited; source-side vs converter residuals classified |
@@ -2507,7 +2507,7 @@ update when a missing corpus is added.
 denominator/provenance; absent-corpus intake checklist documented. **Budget**:
 ≤1 session plus targeted doc tests.
 
-#### N12 — Track quality-gate reject triage (AMS/SCE/GSC etc.) (P2) — PARTIAL: bounded read-only triage tool added; corpus reject report pending
+#### N12 — Track quality-gate reject triage (AMS/SCE/GSC etc.) (P2) — DONE 2026-12-16: prior `encrypted_no_submeshes` rejects resolved by 0x20004031 magic
 
 **Why**: Track packages contain documented failed GMT counts: AMS 2,445, SCE 1,485,
 Top Race 2, TC 2000 2, GSC 0 after final v2, plus quality-gate/empty classes; these
@@ -2523,6 +2523,16 @@ may be genuinely empty/malformed or conservative decoder rejects.
    positives. Keep known malformed classes closed.
 3. Write per-class counts and source paths into archive report; update matrix/§2
    and add regression samples/tests.
+
+**Progress 2026-12-16 (correction — prior negative superseded):** adding the
+already-known `0x20004031` submesh-header magic to `gmt_semantic.MAGIC_LO`
+decoded the previously rejected `encrypted_no_submeshes` AMS members. Fresh
+bounded triage over the same 9 families (`track_reject_triage_20261216.json`):
+**746 sampled members, 746 converted_ok, 0 failed** (AMS 60, Copa 44, GSC 128,
+Lexus 61, RF1 101, SCE 105, Superleague 81, TC2000 183, Top Race 183); targeted
+AMS Mendig recheck 180 ok / 0 failed (previously 3 rejects). The old
+“closed sampled negative” below is retained as history but is superseded; see
+also `docs/negative-results-index.md` §10 correction.
 
 **Progress 2026-12-15 (bounded triage complete)**: added `track_reject_triage.py`
 (read-only bounded sampling of source Locations MAS archives, same conversion

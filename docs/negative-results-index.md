@@ -197,18 +197,22 @@ unless those `.cas` instances are bypassed in the sandbox.
 null) and the `0x5e7f60` GMT include-lib mechanism as the untested
 context. Next: compare a stock vehgen scene/load trace against converted.
 
-## 10. GSC-family track mesh rejects: sampled `encrypted_no_submeshes` negative (2026-12-15)
+## 10. GSC-family track mesh rejects: `encrypted_no_submeshes` (2026-12-15; superseded 2026-12-16 by 0x20004031 magic fix)
 
-Bounded read-only triage (`track_reject_triage.py`) sampled source track MAS
-mesh members across 9 families (946 members, 5 rejects) plus five top-failing
-AMS/SCE layout roots (1,037 members, 45 rejects): all 50 rejects decode as ISI
-Game Stock Car/GSC-family streams (skip=4) whose decrypted GMT has no submesh
-headers. No malformed/quality-gate recoverable class was observed in this
-sample; archive reports are under
-`../gtr2-project-archive/conversion-reports/coverage/track_reject_triage_20261215.json`
-and `..._targeted_20261215.json`. Do not relax quality gates or synthesize
-geometry for this class without new producer/decoder evidence showing geometry
-in these members; exhaustive per-member enumeration is still bounded.
+**Correction 2026-12-16:** the earlier negative below was caused by an omission
+from `gmt_semantic.MAGIC_LO` (`0x4031` / `0x20004031`), not by an undecodable
+quality-gate class. Re-running `track_reject_triage.py` after adding that magic
+(`../gtr2-project-archive/conversion-reports/coverage/track_reject_triage_20261216.json`)
+gave **746 converted_ok / 0 failed** across the 9 sampled families (AMS 60,
+Copa 44, GSC 128, Lexus 61, RF1 101, SCE 105, Superleague 81, TC2000 183, Top
+Race 183), and targeted AMS Mendig 180 ok / 0 failed. Do not root-cause future
+GSC-family mesh failures as a dead end without checking submesh-header magic
+coverage first. Historical 2026-12-15 evidence remains archived as
+`track_reject_triage_20261215.json` / `..._targeted_20261215.json`.
+
+**Historical (superseded) 2026-12-15 note:** bounded read-only triage sampled
+946 members (5 rejects) plus five top AMS/SCE layouts (1,037 members, 45
+rejects): all 50 rejected as decrypted GMTs without submesh headers.
 
 ## External documentation survey (2026-11-28)
 

@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 07:00:00 -0500 - Reclassify GSC-family track mesh rejects (N12)
+
+- Fresh bounded `track_reject_triage.py` over 9 families: 746/746 sampled
+  members convert (0 failed), including AMS 60/60 and targeted Mendig 180/180.
+- Prior `encrypted_no_submeshes` rejects were caused by missing submesh-header
+  magic `0x20004031` from `MAGIC_LO`, now fixed; archived
+  `track_reject_triage_20261216.json` and corrected negative-results entry.
+
 ## 2026-12-16 06:30:00 -0500 - Refresh media/animation/sound-bank gap classification (N31)
 
 - Regenerated 25-title `media_gap_20261216.json` with reconciled status notes:

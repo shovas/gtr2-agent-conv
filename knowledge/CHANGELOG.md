@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-16 07:00:00 -0500
+- N12 correction: previous GSC-family track mesh reject negative was resolved by
+  adding `0x20004031` to `gmt_semantic.MAGIC_LO`; fresh 9-family triage
+  `track_reject_triage_20261216.json` 746/746 converted, 0 failed.
 ## 2026-12-16 06:30:00 -0500
 - N31: refreshed 25-title media gap report `media_gap_20261216.json` with
   accurate Bink/ANM/NASCAR hdr-dat/UI status notes; stale “no Bink converter”
