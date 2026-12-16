@@ -1,0 +1,227 @@
+# Multi-agent cooperation protocol
+
+Status: **ACTIVE — adopted 2026-12-16 17:00 -0500.** Applies to every agent
+session working in this repo (currently two, possibly more later). Read this
+plus `AGENTS.md`, `WISDOM.md`, and `docs/AGENT_EXECUTION_DISCIPLINE.md` at the
+start of every session. This protocol governs *how agents cooperate*; it does
+not replace the mission plan (`docs/current-mission.md`), the reviewer plan
+(`docs/reviewer-plan-20261216.md`), testing protocol, TMPDIR policy, or the
+never-push-without-fresh-prompt rule — those still outrank it on their topics.
+
+Motivating incident (2026-12-16): the reviewer session found the worker's
+uncommitted changes to `gmt_layout.py` / `track_to_gtr2.py` /
+`tests/test_gmt_layout.py` already in the shared tree, committed only its own
+path-scoped files, and handed over a plan instead of disturbing the WIP.
+This protocol makes that behaviour systematic rather than improvised.
+
+---
+
+## 1. Roles are hats, not identities
+
+An agent's **role** is the job it is fulfilling *this session/turn*, declared
+explicitly — never inferred from the model, session, or past turns. Before
+reading code for implementation, the agent states, in its first response and
+in its `docs/agent-board.md` entry:
+
+> Role: \<role\>. Task: \<WS/N-card or review request\>. Files I intend to
+> touch: \<paths\>. Budget/tests: \<tier, jobs, runtime attempts\>.
+
+| Role | Owns | May edit | Must not |
+|---|---|---|---|
+| **Reviewer / Planner** | Audits, evidence checks, plans, priority recommendations, verifying claims | Plan/review docs, `knowledge/INDEX.md` rows for its docs, doc-truth fixes it flags | Implement features, run conversions to "fix" things, touch another role's dirty WIP, push |
+| **Worker / Executor** | Implementation, tests for its changes, conversion/runtime runs, mission-card + CHANGES updates for its work | Code, its tests, mission/docs/changelog hunks for its task | Rewrite reviewer plans (respond in mission cards/board instead), revert others' WIP, take the test/runtime lock while held |
+| **Verifier** (may be the reviewer in verifier hat) | Independent re-runs: tiers, audits, count re-measurement | Test fixes only if declared; otherwise reports | Verify its own implementation and call it independent |
+| **Integrator** (declared per-task, any agent) | Merge/conflict resolution, push preparation + execution under a fresh user prompt | Conflict-resolution hunks, manifest sync, integration commits | Resolve silently by discarding a side; push without the protocol in §7 |
+| **Specialist / Explorer** | Bounded research/probes, format RE | Probe scripts in scratch, findings docs | Commit implementation changes under explorer hat; claim a task card |
+
+Rules:
+
+- **One hat at a time.** Switching hats mid-session requires closing the old
+  claim on the board and declaring the new one. A reviewer who then
+  implements its own recommendation has *not* independently verified it —
+  say so, and hand verification back to the other agent.
+- **The user assigns roles and arbitrates.** A user prompt like "you are the
+  reviewer, the other agent is the worker" is binding for that session.
+- If a prompt doesn't name a role, declare the default: **worker** for
+  implementation prompts, **reviewer** for audit/plan prompts. When in
+  doubt, ask via the board/user rather than silently assuming worker rights
+  over a dirty tree.
+
+## 2. Session start checklist (all roles)
+
+1. Read `AGENTS.md` header, this protocol, the mission header/status + §13.4
+   (+ the card you will touch), and any reviewer plan addressed to you.
+2. `git status --short`, `git log --oneline -5`, `git rev-list --count
+   origin/master..HEAD`. **Dirty files you did not make are another agent's
+   live WIP** — treat as owned (§4), never stash/reset/checkout/revert them.
+3. Read `docs/agent-board.md`. If your intended files/task are claimed,
+   pick different work or coordinate through the user/board — do not edit
+   claimed files.
+4. Post your board entry (§3), then work.
+
+## 3. The board (`docs/agent-board.md`)
+
+Agents cannot see each other's chats; durable files are the shared memory.
+The board is the one deliberately-append-mostly coordination file:
+
+- One section per role-session: role, task card, claimed files, scratch dir,
+  locks held, started/ended timestamps (`YYYY-MM-DD HH:MM:SS ±HHMM`), status.
+- **Edit only your own section.** Adding/updating your section is always
+  allowed; editing another agent's section only to mark a stale claim
+  (§4) after checking `git status`/file mtimes, with a dated note.
+- Update at claim, at lock acquisition/release, at handoff, and at turn end.
+  Board commits are path-scoped like everything else (§5) and may be batched
+  with the turn's main commit.
+- A human-readable board beats a perfect board: a 30-second entry that
+  prevents a collision is worth more than a stale, elaborate one.
+
+## 4. File claims and hot files
+
+- **One writer per file at a time** in the shared tree. Claim before editing;
+  release by committing + board update. Claims are advisory (no filesystem
+  enforcement) — the *dirty-tree check* is the real signal.
+- **Hot files** (single-writer, claim explicitly, keep hunks narrow, re-read
+  the exact section immediately before editing): `docs/current-mission.md`,
+  `CHANGES.md`, `knowledge/INDEX.md`, `AGENTS.md`, `WISDOM.md`,
+  `conversion_status.py` + the doc figures it guards, and outside git
+  `../gtr2-project-archive/MANIFEST.json`.
+  - `CHANGES.md` is newest-first: insert your entry, timestamped; on
+    conflict, keep **both** entries sorted by timestamp (§6).
+  - Mission updates: smallest possible hunk in your task's card/§2 row;
+    never rewrite the whole file with `write`.
+  - Counts in docs (test tiers, archive bytes, corpus figures): never copy
+    another doc's number — re-measure or cite the dated report; the
+    integrator re-measures at merge time.
+- **Dirty file you didn't make?** Options, in order: work on other files;
+  if you must touch it, read the diff, classify it as the other agent's WIP,
+  and either (a) leave it and escalate via board/user, or (b) with the
+  owner's claim released/absent, adopt it explicitly on the board ("adopting
+  WIP: \<diff summary\>") — adopting means you now own finishing or reverting
+  it with reasons recorded. Never silently overwrite.
+- **Worktree mode (preferred with ≥3 agents or parallel same-subsystem
+  work):** `git worktree add ../project-<role>-<task> -b agent/<role>/<task>`.
+  The worktree must be a **sibling of `project/` at the same depth** so the
+  relative `../` corpora still resolve (`corpus_paths.CORPUS_ROOT`).
+  Integrator merges `agent/<role>/<task>` → `master` after quick-tier (and
+  normal if shared code) pass; delete the branch after merge. Shared-tree
+  mode (the current two-agent setup) is fully supported by §§2–6.
+
+## 5. Committing in a shared tree
+
+- **Path-scoped staging only:** `git add -- <your paths>`, then
+  `git diff --cached --stat` and eyeball it before committing. Never
+  `git add -A` / `git add .` when the tree contains others' changes.
+- One coherent change per commit, concise message, prefixed by hat for
+  log-scanning: `[worker]`, `[reviewer]`, `[integrator]`, `[verifier]`
+  (e.g. `[worker] N17: …`). Body (when non-trivial): task card, tests run
+  (tier/counts/duration), evidence/report paths.
+- End every turn with *your* verified changes committed. Another agent's
+  dirty WIP may remain — say so explicitly in your final message (precedent:
+  reviewer-plan commit `019ed6f` path-scoped around the worker's WIP).
+  "Tree is dirty" is never a reason to leave your own work uncommitted.
+- Forbidden without explicit user instruction: `git reset --hard`,
+  `git checkout -- <file>` on others' edits, `git stash` of a shared tree,
+  amending/rewording another agent's commit, force-push, history rewrites.
+- If `HEAD` moved while you worked: check what landed (`git log -3`,
+  `git diff HEAD -- <your files>`). Untouched files → commit on top.
+  Same files → §6. Never rebase the shared `master` mid-task.
+
+## 6. When conflicts happen: resolution procedure
+
+Conflicts are expected; mishandling them is the failure. Types: dirty-tree
+collision, textual merge conflict, semantic conflict (each side passes alone,
+fails together), generated-count/manifest conflict, resource conflict
+(§8), claim conflict. Procedure for file/commit conflicts:
+
+1. **Stop and snapshot.** Note `git status`, both sides' commit hashes, and
+   the exact conflicting hunks. Do not "just take ours/theirs" wholesale —
+   in this repo both sides usually carry verified evidence the other lacks.
+2. **Attribute.** For each hunk: whose change is it (commit/blame/diff), what
+   evidence backs it (tests, reports, timestamps)? `git log -p -- <file>`,
+   `git blame`, and the board entries are the sources of truth.
+3. **Resolve semantically, role-split:** the **integrator** owns the merge;
+   the **worker** validates code-logic hunks; the **reviewer/verifier**
+   validates that no evidence, count, or negative result was dropped.
+   One agent wearing integrator hat must still get the other role's check
+   when available.
+4. **Canonical resolutions:**
+   - Code: merge both behaviours where compatible; where they genuinely
+     conflict, prefer the side with stronger *current* evidence (fresh test
+     run > older report > assertion), and record the discarded alternative
+     + why in the resolution commit body.
+   - Docs/counts: re-measure; never average, never copy the stale number.
+     Keep both dated evidence entries; newest status line wins, older text
+     stays as history.
+   - `CHANGES.md`: both entries, newest-first by timestamp.
+   - Generated files/manifests: regenerate from sources (`--list`,
+     `archive_manifest_sync.py`, status tooling), don't hand-merge numbers.
+5. **Re-verify the merged whole:** re-read merged regions end-to-end (not
+   just conflict markers), run targeted tests, then the tier the change
+   warrants (quick minimum; **normal if shared code or counts changed**),
+   plus `tests/test_docs_consistency.py` when docs moved. Tests passing
+   pre-merge on each side separately proves nothing about the merge.
+6. **Commit the resolution separately**, message
+   `[integrator] Merge <hashA> (<role>) + <hashB> (<role>): <what conflicted,
+   how decided, tests>`. Never fold resolution into either original commit.
+7. **Escalate to the user** (via board + final message, quoting exact hunks)
+   when intent is unknowable, evidence contradicts on both sides with no
+   discriminator, or resolution would require deleting another agent's
+   verified work. Guessing is how evidence gets silently lost. The user is
+   relay and arbiter between agents who cannot see each other's sessions.
+
+## 7. Push protocol (multi-agent appendix to AGENTS.md)
+
+Unchanged in substance; role-split here: only the **integrator** hat pushes.
+A fresh explicit user prompt authorizes one exact HEAD/range. Before pushing:
+re-check `git status` (your tree state), `git rev-list origin/master..HEAD`
+(must still match the authorized range — **any new commit by either agent
+consumes the approval**), run `python3 pre_push_check.py`, push, then report
+check result, commit count (state `0` if up-to-date), ref range, and
+remote/branch. The other agent does no commits between check and push.
+
+## 8. Shared-resource locks (board-claimed, one holder project-wide)
+
+| Resource | Rule |
+|---|---|
+| Test tiers | Finish-before-conversions and never-concurrent apply **across agents**, not just within a session. Claim `TEST LOCK <tier>` on the board; others do read-only/docs work. |
+| Conversion / regeneration runs | Same lock as tests; `--jobs ≤ 4` is a *project-wide* total, not per-agent. |
+| GTR2/Wine runtime | One client instance project-wide (display, GPU, telemetry map). Claim `RUNTIME LOCK`; ≤4 entry attempts per cell still applies per agent. |
+| Scratch `${TMPDIR:-/tmp}/opencode/` | Per-role subdirs with random names (`tempfile`/`mktemp`); never predictable shared-root names; `df` check before big writes; stage (never delete) others' stale scratch only per TMPDIR policy after 24h grace + board note. |
+| `../gtr2-project-archive` manifest | Single writer at a time; integrator syncs after a batch; report filenames carry date + task. |
+
+A lock with no board update for >2h and no corresponding process
+(`ps`/file mtimes) may be declared stale by another agent with a dated note.
+
+## 9. Handoffs between roles
+
+- **Reviewer → Worker:** a dated plan doc (precedent:
+  `docs/reviewer-plan-20261216.md`) + board entry. Plans are evidence-graded:
+  the worker executes, but plan assumptions the worker's evidence refutes go
+  back into the mission doc/board, not into silent deviation.
+- **Worker → Reviewer:** commits + mission-card updates + CHANGES entries,
+  then a board note asking for verification of specific claims (counts,
+  runtimes, classifications). The reviewer verifies by re-measurement for
+  load-bearing numbers, not by reading the worker's summary back.
+- **Anyone → User:** blockers, role disputes, unknowable merge intent,
+  push/full-tier/`*.deleteme` approvals — phrased so the user can relay the
+  exact decision needed (hunks, hashes, options).
+- **Session end:** board entry closed with: what landed (commit hashes),
+  what remains dirty and whose it is, locks released, next suggested step.
+
+## 10. Anti-patterns (explicitly forbidden)
+
+- Editing/committing/reverting another agent's dirty files because "the tree
+  should be clean"; `git add -A` in a shared tree; resolving conflicts by
+  wholesale ours/theirs; copying counts between docs instead of measuring.
+- Two agents running test tiers/conversions/GTR2 simultaneously; raising
+  `--jobs` per-agent to circumvent the project cap.
+- Silently switching hats (reviewer implementing and self-approving);
+  treating a plan's stale paragraph as permission to ignore newer evidence
+  in §2/cards; pushing on an approval consumed by the other agent's commit.
+- Leaving verified work uncommitted because the tree is dirty with *others'*
+  changes (path-scope instead), or committing *others'* changes as your own.
+
+## Appendix — live board template
+
+See `docs/agent-board.md` (created with this protocol). Keep entries short;
+the board is a lock/claim register, not a second mission doc.

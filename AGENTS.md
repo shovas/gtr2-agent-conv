@@ -150,6 +150,11 @@ Persistent memory in `knowledge/`: `INDEX.md` (topic/keyword discovery),
 `WISDOM.md` (repo root) holds durable agent-level principles, preferences,
 best practices, and aspirations; consult it alongside these instructions and
 update it when prompts or verified experience yield durable guidance.
+**Multi-agent work:** every session declares its role hat (reviewer/worker/
+verifier/integrator/specialist), claims files and shared-resource locks on
+`docs/agent-board.md`, and follows `docs/multi-agent-protocol.md` (path-scoped
+commits, hot-file rules, merge-conflict resolution, push protocol). Dirty
+files you did not make are another agent's WIP — never stash/revert/commit them.
 **Every new doc/topic must be indexed or it is effectively invisible.** When you add
 a nested document (a new `knowledge/topics/*.md`, or a `docs/*.md` guide that future
 work depends on), also update `knowledge/INDEX.md` in the same change: add a topic row
