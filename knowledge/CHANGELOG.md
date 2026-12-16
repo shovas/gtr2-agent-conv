@@ -9,8 +9,13 @@
   8.13 m/s, 0 minidumps. Residual Wine 3D frame renders black (HUD/PIT OUT
   visible); `Clear=True`, GDB `*RGB`->`*Colour`/TestDay/`NorthDir`, and
   `FDirect01` removal tested negative (`docs/negative-results-index.md` §11).
-  Evidence `runtime-evidence/converted-velopark-20261216/`; archive synced
-  1,928 files/114,451,102 bytes; details in `knowledge/topics/gtr2-runtime-re.md`.
+  Discriminators (3/4): renames-off still black (mean 26.16, 12,036 colors, 0
+  minidumps); flag-clearing-off fails at `Material global/local mismatch`
+  before render; pixel stats confirm missing 3D pass. Cell 1 closed
+  telemetry-only with residual N35. Evidence
+  `runtime-evidence/converted-velopark-20261216/`; archive synced 1,931
+  entries / 114,703,273 bytes (1,932 files on disk); details in
+  `knowledge/topics/gtr2-runtime-re.md`.
 
 ## 2026-12-16 13:05:00 -0500
 - Stage 16 input fix: `gtr2_drive_linux.py` converts PLR DIK scan codes to X11

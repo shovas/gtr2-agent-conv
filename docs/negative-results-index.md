@@ -285,9 +285,34 @@ the PIT OUT overlay); the GRID monitor preview screenshot has mean 77.9,
 32,601 colors, 93.2% non-black. This confirms the converted session frame is
 not merely a dark render but missing the 3D world/cockpit pass.
 
+**Discriminator attempts (3/4 budget used, one variable each):**
+- **(a) pixel stats (zero conversion, no runtime):** stock stage-16 frame is
+  99.4% non-black / 52,731 colors; converted v4 session is 71.4% pure black /
+  11,903 colors; `Clear=True` is 99.4% pure black / 697 colors (only PIT OUT).
+  Confirms missing 3D render pass, not merely dark lighting.
+- **(b) material-disambiguation renames off (1 runtime attempt):** patched the
+  20 v4 renames back to source names in sandbox `VeloparkMesh.gtr` (5 `_nc`
+  group renames on `xfinish/xpitin/xpitout/xsector1/xsector2` `ROADA`; 15
+  `_v2` variant renames on `pitstand*` `TEAM_*`; v4 archive preserved intact),
+  rebuilt HAT cleared, session entered (`PlayerFile::Restart`, engine running,
+  0 minidumps) and screenshot remained black: mean 26.16, 12,036 colors, 70.6%
+  pure black (v4 control mean 25.38, 11,903 colors, 71.4% pure black) —
+  **renames are not the cause**. Evidence archived
+  `velopark_renames_off_black_3d.png`.
+- **(c) material-flag clearing off (1 conversion + runtime attempt):** rebuilt
+  Velopark with `gmt_layout.UNSUPPORTED_MAT_FLAGS=0` into new scratch
+  (`velopark_variant_flags_kept`, 117 MB; only `VeloparkMesh.gtr` and
+  `VeloparkStock.gtr` differ from v4; flags retained on `SKYBOXI.GMT` `BKA/BKB`
+  `0x68940103` and `TEMPSTAND_1.GMT` `TEMPSTAND_FENCE` `0x68940003`). Client
+  rejected the track before rendering with
+  `vidman.cpp 1354: CUBE error loading TRK file UserData\Log\tmp.TRK:
+  Material global/local mismatch.` then `Game::Exit`; 0 minidumps. Thus flag
+  clearing is required for load and cannot be the black-frame cause. Variant
+  dir removed after recording; report/trace archived
+  (`velopark_variant_flags_kept_report.json`, `velopark_flags_kept_trace.txt`).
+
 **Still standing:** isolate camera/projection, skybox child naming
-(`Sky`/`CLOUDS` vs stock `day`/`night`), or material/render state using the
-converted GMTs; record each bounded attempt and its screenshot/log. Next
-one-variable regens per planner #4: (b) material disambiguation renames off,
-(c) without clearing material flags `0x40000|0x2000|0x200` (shader-selection
-side effects), each after scratch cleanup.
+(`Sky`/`CLOUDS` vs stock `day`/`night`), material-tier normalization, or
+renderer state using converted GMTs; record each bounded attempt and its
+screenshot/log. Cell 1 is formally closed as telemetry-only with residual card
+N35 in `docs/current-mission.md`.

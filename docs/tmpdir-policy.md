@@ -357,7 +357,7 @@ the small overlay; rebuild command is in
 - Reviewed/kept: runtime keep set (`gtr2_standalone_prefix`,
   `gtr2_standalone_sandbox`, `umu-gtr2`, `gtr2_gpu_probe`,
   `nvidia-580.196.07-extract`, `gtr2_runtime_overlay`), project evidence archive
-  `../gtr2-project-archive/` (manifest synced 1,928 files / 114,451,102 bytes),
+  `../gtr2-project-archive/` (manifest synced 1,931 entries / 114,703,273 bytes (after discriminator evidence additions; 1,928 entries / 114,451,102 bytes at cleanup time)),
   current Velopark v4 package/evidence, and other users' files untouched.
 - Deleted (worker-owned regenerable scratch): stale Velopark v1/v2/v3 packages
   (`/tmp/opencode/matrix_track_velopark{,_v2,_v3}`, ~350 MB) and worker
@@ -367,3 +367,8 @@ the small overlay; rebuild command is in
   `/tmp` 54G used / 11G avail (84%) and `/tmp/opencode` ~24G; after
   `/tmp/opencode` ~23G (same rounded `df` 11G avail). Outcome: ~0.4 GB
   reclaimed, no shared/read-only corpus or runtime keep path touched.
+
+- Follow-up (2026-12-16 18:53 -0500): removed transient flags-kept Velopark
+  variant dir `/tmp/opencode/velopark_variant_flags_kept` (117 MB) after
+  recording its report/trace in the archive; kept v4 control package and
+  sandbox restored to v4. `/tmp` remained ~11G avail.

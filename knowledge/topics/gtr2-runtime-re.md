@@ -249,12 +249,20 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
 
 - **Closed:** Generating Table A alone lets GTR2 build a valid non-empty HAT
   and enter a converted-track session (verified above, v4 package).
-- **Open:** why the in-game 3D frame renders black under Wine despite HUD and
-  monitor preview drawing; isolate camera/projection, light setup, skybox
-  child naming (`Sky`/`CLOUDS` vs stock `day`/`night`), or a material/render
-  state triggered by converted GMTs. Do not retry `Clear=False`, GDB
-  `*RGB`/`*Colour` alone, `NorthDir`, or `FDirect01` removal without new
-  evidence.
+- **Open (residual N35):** why the in-game 3D frame renders black under Wine
+  despite HUD and monitor preview drawing. Discriminator results (3/4 budget):
+  pixel stats confirm missing 3D pass (stock 99.4% non-black vs converted
+  71.4% pure black); material-disambiguation renames off (reverted 20 names,
+  session entered, 0 minidumps) still black (mean 26.16 vs v4 25.38, 12,036
+  vs 11,903 colors -> renames not the cause); material-flag clearing off
+  (flags `0x68940103` on `SKYBOXI.BKA/BKB`, `0x68940003` on
+  `TEMPSTAND_FENCE`) fails earlier with `Material global/local mismatch` and
+  `Game::Exit` (-> flag clearing required for load). Cell 1 is closed as
+  telemetry-only with residual card N35; next evidence should isolate
+  camera/projection, material-tier normalization, skybox child naming
+  (`Sky`/`CLOUDS` vs stock `day`/`night`), or renderer state. Do not retry
+  `Clear=False`, GDB `*RGB`/`*Colour` alone, `NorthDir`, `FDirect01` removal,
+  renames-off, or flags-kept without new evidence.
 - Table B generation: decode 4th dword and confirm which collision/raycast
   helpers require B records rather than only Table A.
 - Table A `+0x06` u16 and `+0x0c` plane-index grouping semantics; stock Table

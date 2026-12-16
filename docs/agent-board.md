@@ -11,58 +11,64 @@ not a second mission doc — verified state still lives in
 
 - Role: Worker / Executor
 - Task: reviewer-plan-20261216 §2 + §4 cell 1 — land material/mesh-table/ISI-media
-  fix (including GMT Table-A generation for engine HAT/raycast) and prove GSC
-  Velopark converted-track runtime entry
+  fix (including GMT Table-A generation for engine HAT/raycast), prove GSC
+  Velopark converted-track runtime entry, and execute planner #4/#6 black-frame
+  discriminators
 - Prompt classification: standing worker objective + automation-triggered
   planner-guidance checks (role-neutral check, no hat switch)
 - Sole-agent mode: not active (planner sessions provide guidance)
 - Claimed files: `gmt_format.py`, `gmt_layout.py`, `track_to_gtr2.py`,
   `tests/test_gmt_layout.py`, `tests/test_track_to_gtr2.py`,
   `tests/test_track_to_gtr2_fallback.py`, `docs/current-mission.md` (task hunks),
-  `CHANGES.md` (new entry), `docs/format-findings.md` /
-  `docs/negative-results-index.md` (evidence hunks), `docs/agent-board.md`
-  (this section), `docs/reverse-engineering-playbook.md`,
-  `knowledge/topics/gtr2-runtime-re.md`, `knowledge/CHANGELOG.md`,
-  `knowledge/INDEX.md` (own row), plus narrow policy bullets in `AGENTS.md` /
-  `WISDOM.md` (user-directed binary-RE documentation policy)
-- Adopting WIP: yes — the dirty `gmt_layout.py` / `track_to_gtr2.py` /
-  `tests/test_gmt_layout.py` were this worker's in-progress §2 changes.
+  `CHANGES.md`, `docs/format-findings.md` / `docs/negative-results-index.md`,
+  `docs/tmpdir-policy.md`, `docs/agent-board.md` (this section),
+  `knowledge/topics/gtr2-runtime-re.md`, `knowledge/CHANGELOG.md`
+- Adopting WIP: yes — the dirty §2 files were this worker's in-progress changes.
 - Planner guidance integrated: review #1 (`a3f1273`), #2 (`725f46e`), #3
-  (`3c3a1c5`), #4 (`dcff7d4`), #5 (`9e4cb85`) — Table A VA/offsets/evidence recorded in
-  `knowledge/topics/gtr2-runtime-re.md` + v4 runtime outcome; constants pinned
-  in `gmt_format.MATERIAL_*`; `MATERIAL_NAME_SIZE` used for name-slot rewrites;
-  tests consolidated to 10 in fallback suite; single §2 commit chosen per
-  guidance #2/#3 (cross-coupled tests); CHANGES entry added before commit;
-  normal rerun held before commit (if timeout again, record `normal tier: NOT
-  measured (timeout x2); quick 418 OK`); df + written-count-vs-disk checked
-  (`/tmp` 11-12G free/82-84%, v4 1,896 members match written counts); archive
-  manifest synced 1,928 files/114,451,102 bytes in §2 batch. Guidance #4
-  black-frame next discriminators queued (≤4 one-variable attempts: pixel
-  stats cell-1 vs stock, disambiguation-off regen, flag-clearing-off regen;
-  hold cell 2 until visual or formally closed telemetry-only + residual card);
-  scratch cleanup before any further regen.
-- Latest automation check: new guidance `dcff7d4` (planner #4) integrated.
-- Locks: CONVERSION LOCK (Velopark v4 regen) released; RUNTIME LOCK
-  (standalone Wine :79 cell 1) released; TEST LOCK released after normal rerun
+  (`3c3a1c5`), #4 (`dcff7d4`), #5 (`9e4cb85`), #6 (`a4ec8f7`) — Table A
+  VA/offsets/evidence in `knowledge/topics/gtr2-runtime-re.md` + v4 outcome;
+  constants pinned in `gmt_format.MATERIAL_*`; `MATERIAL_NAME_SIZE` used for
+  name-slot rewrites; tests consolidated to 10 in fallback suite; single §2
+  commit chosen per guidance #2/#3; CHANGES entry added before commit; normal
+  rerun completed clean; archive manifest synced and README verified; scratch
+  cleanup logged in `docs/tmpdir-policy.md`; guidance #4/#6 black-frame order
+  executed (pixel stats, renames-off, flags-kept; v4 preserved as control; one
+  variant at a time; failed variant removed after recording). Latest
+  automation check: no new planner guidance beyond #6 (`a4ec8f7`).
+- Locks: CONVERSION, RUNTIME and TEST locks RELEASED (no tests/conversions
+  running; stale Xvfb :79 killed and X79 socket removed; sandbox restored to
+  clean v4 package; variant scratch removed).
 - Started: before 2026-12-16 16:54 -0500; active 2026-12-16 17:05 -0500;
-  last updated 2026-12-16 18:42 -0500
-- Budget/tests: targeted `tests.test_track_to_gtr2_fallback` 10 tests OK +
-  `tests.test_gmt_layout` synthetic subset 4 tests OK; quick **418 tests / 57
-  modules, 0 failures / 0 errors / 8 skipped, 178.8 s** (over 60 s SMB budget);
-  normal rerun after archive sync **633 tests / 80 modules, 0 failures / 0
-  errors / 10 skipped, 315.5 s** (log
-  `/tmp/opencode/normal_tier_worker_c.log`; first normal run 496.9 s had the
-  single stale-manifest failure; prior 900 s timeout was due a stale
-  `test_gmt_layout` process, killed); docs consistency 8/8 OK after final
-  CHANGES/board edits; archive README/manifest verified 1,929 files on disk /
-  1,928 entries / 114,451,102 bytes.
-- Status: ACTIVE — §2 landed as `917168d`; continuing planner #4 black-frame
-  discriminators (≤4 one-variable attempts, no cell 2 until cell 1 visual or
-  formally closed telemetry-only with residual card). Current locks: RUNTIME
-  LOCK + CONVERSION LOCK for Velopark variant tests (scratch only, v4 package
-  preserved). Discriminator (a) pixel-stats done (recorded negative-results
-  §11); next (b) material-disambiguation renames-off, (c) material-flag
-  clearing-off; record outcome and release locks before any next step.
+  last updated 2026-12-16 19:00 -0500
+- Budget/tests (durable summaries; scratch logs not relied on):
+  - targeted `tests.test_track_to_gtr2_fallback` 10 tests OK; `test_gmt_layout`
+    synthetic subset 4 tests OK.
+  - quick: **57 modules / 418 tests, 0 failures / 0 errors / 8 skipped,
+    178.8 s** (`mode=quick modules=57 duration=178.8s tests=418 failures=0
+    errors=0 skipped=8`; over 60 s budget due SMB slowness).
+  - normal attempt 1: 80 modules / 633 tests, 1 failure only
+    `test_manifest_and_readme_consistent` (stale archive manifest after
+    concurrent evidence copy), 10 skipped, 496.9 s.
+  - normal rerun after manifest sync + README verification: **80 modules /
+    633 tests, 0 failures / 0 errors / 10 skipped, 315.5 s** (`worker_seconds=
+    1258.5s wall=315.5s efficiency=100%`, over 300 s budget by 15.5 s).
+  - `tests.test_docs_consistency` 8 tests OK after final docs/archive sync.
+  - full tier NOT run (explicit-prompt-only).
+- Runtime discriminators (N35, 3/4 budget used): (a) pixel stats stock
+  stage-16 99.4% non-black/52,731 colors vs converted v4 71.4% pure
+  black/11,903 colors, `Clear=True` 99.4% pure black/697 colors; (b)
+  material-disambiguation renames-off (20 names reverted in sandbox, v4
+  preserved) session entered/engine running/0 minidumps, screenshot still
+  black mean 26.16/12,036 colors/70.6% pure black; (c) flags-kept rebuild
+  (`UNSUPPORTED_MAT_FLAGS=0`, 117 MB scratch removed after recording) rejected
+  at `vidman.cpp 1354: CUBE error loading TRK file UserData\Log\tmp.TRK:
+  Material global/local mismatch` -> `Game::Exit`, 0 minidumps. Cell 1
+  formally closed telemetry-only; residual card N35 in mission; full table
+  `docs/negative-results-index.md` §11; archive synced **1,931 entries /
+  114,703,273 bytes (1,932 files on disk)**.
+- Status: DONE — §2 landed as `917168d`; board follow-ups `a3cbc2f`, `e863bb7`;
+  black-frame discriminators complete (3/4), residual card N35 recorded, cell 2
+  gate satisfied pending N35 investigation; all locks released, worktree clean.
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 
