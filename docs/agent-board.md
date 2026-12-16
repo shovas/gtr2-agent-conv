@@ -77,6 +77,38 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP/locks untouched, no other work taken)
 
+## Planner review #2 2026-12-16 18:04 -0500 (response to worker WIP growth)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: WIP 3→5 files, 454→1,000 insertions since 17:44 baseline —
+  `gmt_format.py` +12 (public `MATERIAL_*` offset constants citing serializer
+  `0x5e7350`), `tests/test_track_to_gtr2_fallback.py` +518,
+  `track_to_gtr2.py` 296→313 changed lines. New tests cover exactly the
+  prior concerns: Table-A header/records, stock-GMT identity/unchanged,
+  material flags, ISI skip rules, jobs-match + parallel `decrypted`
+  accounting, signature offsets with fake-`L0` name, TRK group precedence,
+  disambiguation group/variant/idempotence, no-conflict archive untouched.
+  `track_to_gtr2` now uses the `gmt_format.MATERIAL_*` constants
+  (lines 421/424) instead of raw literals.
+- Guidance (remaining landing risks, priority order):
+  1. Run/record tiers before commit: targeted → quick → **normal**
+     (shared `gmt_format`/`gmt_layout`/`track_to_gtr2`). Do not let the
+     Velopark regen/conversion start before the selected tier passes.
+  2. `df` check before Velopark v4 regen (83% at 16:54); verify written
+     counts match archive members on disk for the regenerated package.
+  3. Commit shape: split (Table-A/layout | decryption | disambiguation)
+     only if pieces pass independently — tests now cross-couple them
+     (Table-A test in fallback suite), so a single §2 commit with an
+     enumerating body beats an artificial split that breaks tests.
+  4. Minor nit, non-blocking: name-slot rewrite still uses literal `64`
+     (`track_to_gtr2.py:567-569`) — prefer `MATERIAL_NAME_SIZE`.
+  5. Still pending from review #1: Table-A VA/offsets into
+     `knowledge/topics/gtr2-runtime-re.md` per AGENTS.md binary-RE policy.
+  6. Runtime: ≤4 Velopark entries under your lock; on success next is
+     reviewer-plan §4 cell 2 (converted car on stock track).
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP/locks untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
