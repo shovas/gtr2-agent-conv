@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-16 05:30:00 -0500
+- N8 representative end-to-end install tree: GSC VectraGT_SC + Velopark +
+  StockV8 Talent (34/34) + root global class GDB + championship GDB + full
+  shared metadata wiring (729 files/4 dirs/449.9 MB, 0 missing); combined
+  GameData audit status ok / 0 problems; report `install_tree_gsc_full_20261216.json`.
 ## 2026-12-16 05:00:00 -0500
 - F1 2001/F1 2002 vehicle batches clean (29 cars each): per-vehicle CAS
   `Team.mas` resolves to team `TEAM.gtr`; HDV `[ENGINE]` blocks synthesize

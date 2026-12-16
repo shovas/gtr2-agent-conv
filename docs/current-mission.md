@@ -945,7 +945,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,667 entries / 105,635,532 bytes, SHA-256 clean).
+the sync helper updated it to 1,668 entries / 105,934,489 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1807,7 +1807,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N5 | P1 | Per-vehicle `.cas`/upgrade/GenString visual fidelity | N3 | 1 session | Upgrade/token/GenString variants resolve per `.veh`; rTrainer variant regression; provenance |
 | N6 | P1 | GSC/AMS/SCE/Copa physics key/range/unit compatibility + provenance | N1, N3 | 1–2 sessions | Key table (safe transfer/rescale/template/unsupported); tests; no silent unit assumptions |
 | N7 | P1 | Audio/UI packaging inventory + low-risk conversion | N3 | 1–2 sessions | Per-family gap table; proven `.aud`/WAV/JCA path remaps wired; remaining gaps classified |
-| N8 | P1 | Talent/class/session metadata + end-to-end GTR2 install-tree assembly | N3, N4 | 1–2 sessions | **PARTIAL 2026-12-16**: root class-filter GDB + stock `FULL` tag; championship/root event GDB generation; `wire_shared_stock_metadata()`/`--wire-shared-metadata` copies hash-manifested shared Teams metadata and optional Locations/shared, Sounds, parent UIData/Music from a stock GTR2 tree; real probe wired 5 files/12.49 MB with 0 missing; runtime load remains |
+| N8 | P1 | Talent/class/session metadata + end-to-end GTR2 install-tree assembly | N3, N4 | 1–2 sessions | **DONE OFFLINE 2026-12-16**: root class-filter GDB + stock `FULL` tag; championship/root event GDB generation; `wire_shared_stock_metadata()` copies hash-manifested shared Teams metadata + optional Locations/shared, Sounds, parent UIData/Music; **representative full install** (`install_tree_gsc_full_20261216.json`): GSC VectraGT_SC car + Velopark track + 34/34 Talent + global/championship GDB + 729 shared files/449.9 MB (4 dirs) = 3 installed items/768 GameData files (+23 parent UI/Music)/500.6 MB, audit **ok / 0 problems**, 0 collisions; runtime load remains N17/N18 |
 | N9 | P1 | Regression/coverage reruns for all legacy car families | N2, N3 | bounded/background | **PARTIAL/DONE 2026-12-16**: GTL/Volvo/RaceRoom1-2/BMW/GTR1/Race07 (119/119)/RF1 12-dir/TopRace/Superleague/TC2000/Lexus/SCE/Copa/AMS (43/45, source-side 3 cars)/NSR/NT2003/F1 2001/2002 all rerun/reported clean; remaining F1 2000/F1CS2000 legacy `.VHS/.VEH`, F1C/NT2004 descriptor-less archives |
 | N10 | P2 | SCGT legacy `.VHS/.VEH` car format bounded investigation | — | ≤30 min | `dat/VEHICLE.MAS` probed; converter or documented unsupported with evidence |
 | N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | Every simulator explicit status/denominator; missing-corpus prerequisites recorded |
@@ -2277,7 +2277,7 @@ legacy-root families without loose audio configs (F1C/F12000/F1CS2000/NT2004).
 and emitted; unresolved source issues listed with counts/reasons. **Budget**: 1–2
 sessions.
 
-#### N8 — Talent/class/session metadata + end-to-end GTR2 install-tree assembly (P1) — PARTIAL: offline install + car metadata + validated `Talent/.rcd` install implemented and real GSC pair assembled; global class/session/series files pending
+#### N8 — Talent/class/session metadata + end-to-end GTR2 install-tree assembly (P1) — DONE OFFLINE 2026-12-16: global/championship GDB + full shared metadata + audited representative install; runtime load N17/N18
 
 **Why**: A converted car directory and track tree are not yet assembled into a
 functional GTR2 `GameData` layout with class/talent/session metadata, stock-shared
@@ -2339,8 +2339,23 @@ a stock-schema championship or root event `.gdb` from installed car classes and
 TRK stems: `Game Filter = AND: FULL`, `SpecialClasses`/`Category`,
 drafting/scoring defaults, and `SceneOrder` entries per installed track stem;
 idempotent when present, structural-only defaults reported, and covered by
-`audit_install_tree` class matching + quick tests. Shared UI/sound metadata
-wiring and runtime load remain.
+`audit_install_tree` class matching + quick tests.
+
+**Progress 2026-12-16 (representative end-to-end install):**
+Archived `conversion-reports/vehicles/install_tree_gsc_full_20261216.json`.
+Converted GSC `PaceCar/VectraGT_SC` car (15 files/25.2 MB), `Velopark` track
+(10 files/141.9 MB), and source `Talent/StockV8` (34/34 valid `.rcd`) were
+installed into a scratch `GameData` tree with `--global-class-gdb ConvertedGSC`
+(root `.gdb` + `FULL` tag), `--championship-gdb ConvertedGSC`
+(`Championships/Custom/ConvertedGSC.gdb`, classes `PaceCar NO_AI`, track stem
+`VeloparkStockCar`), `--source-compare --sample-gmt 5`, and full stock shared
+metadata wiring (`--wire-locations-shared --wire-ui-data --wire-music
+--wire-sounds`): 729 files/4 dirs/449,882,465 bytes with 0 missing. Combined
+tree 768 GameData files/500,633,294 bytes (plus 16 UIData + 7 Music siblings);
+`--audit-existing` returned **status ok / 0 problems**, classes matched global
+and championship GDBs, session metadata 1 root/1 championship/1 track GDB,
+Talent 34/34, UI/Music present, collisions 0. Scratch cleaned after archiving;
+runtime load remains N17/N18.
 
 **Progress 2026-12-15 (global class filter):** `install_tree.ensure_full_class_tag()`
 adds GTR2's stock `FULL` tag to converted `.car` classes (preserving original tags,

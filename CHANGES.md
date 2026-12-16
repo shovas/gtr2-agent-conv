@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 05:30:00 -0500 - Validate full end-to-end GTR2 install tree (N8)
+
+- Verified representative offline install tree from converted GSC VectraGT_SC
+  car + Velopark track + 34/34 StockV8 talent with generated root global class
+  and championship GDBs plus full shared stock metadata wiring (729 files/4
+  dirs/449.9 MB, 0 missing).
+- Combined tree 768 GameData files/500.6 MB (+16 UIData/7 Music siblings);
+  `audit_install_tree` status ok / 0 problems, classes matched global and
+  championship GDBs, session metadata complete, Talent 34/34, collisions 0
+  (`install_tree_gsc_full_20261216.json`).
+
 ## 2026-12-16 05:00:00 -0500 - Complete F1 2001/F1 2002 vehicle batches
 
 - Resolve per-vehicle generated CAS `MASFile=Team.mas` references relative to
