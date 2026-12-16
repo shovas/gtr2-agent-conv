@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 16:00:00 -0500 - Triage F1C/NT2004 RAR-overlay track material warnings (N15)
+
+- Added warning names/samples to `rar_track_to_gtr2.py` audit summaries and an `--only` layout filter for bounded reruns; extended quick assertions.
+- Archived `material_warning_triage_f1c_nt2004_20261216.json` covering the 3 advisory warnings across all 104 converted F1C/NT2004 track layouts: F1C `Malaysia/2002_Sepang` `BLUE GRAVEL` (`ALPHDT06.gmt`, suggest `GRVL`) and NT2004 `Pocono/Pennsylvania500` + `Pocono/Pocono500` `GREENTARMAC` (`BLDG11.gmt`, suggest `ROAD`). All are source-side `advisory_source_material_name_no_rename` with no converter defect, no rename, and audit problem_count 0.
+
 ## 2026-12-16 15:30:00 -0500 - Convert F1C/NT2004 track layouts from RAR config overlays (N9/N16)
 
 - Extended `track_to_gtr2.build()` with `config_location`/`config_layout` overlay directories, `referenced_only` SCN archive filtering, and layout-name TRK SearchPath; added `rar_track_to_gtr2.py` to extract Circuits/Tracks config subtrees from the misnamed `main.dmp` RARs, discover layouts/events, pair with original media, convert referenced archives, and audit packages.

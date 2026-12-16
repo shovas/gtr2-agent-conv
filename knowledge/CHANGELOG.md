@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-16 16:00:00 -0500
+- N15: triaged all 3 F1C/NT2004 RAR-overlay track material warnings
+  (`material_warning_triage_f1c_nt2004_20261216.json`): F1C BLUE GRAVEL
+  (ALPHDT06.gmt, Malaysia/2002_Sepang, suggest GRVL) and NT2004 GREENTARMAC
+  (BLDG11.gmt, Pocono Pennsylvania500/Pocono500, suggest ROAD), all source-side
+  advisory no-rename, audit problem_count 0. `rar_track_to_gtr2.py` retains
+  material warning names/samples and supports `--only`; quick assertions added.
 ## 2026-12-16 15:30:00 -0500
 - N9/N16: added `rar_track_to_gtr2.py` + `track_to_gtr2.build` config overlay/
   referenced-only/SearchPath-name support; full RAR-overlay track batches:

@@ -417,7 +417,9 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   warning; `f1c_track_config_overlay_20261216.json`) and **NT2004 37/37 event
   layouts/172 archives/34,322 AIW waypoints/17,701 mesh refs/0 audit problems**
   (80.75 s; 2 advisory material warnings; shared parent AIW/CAM fallback;
-  `nt2004_track_config_overlay_20261216.json`). **All-layout batch
+  `nt2004_track_config_overlay_20261216.json`). The 3 advisory material warnings
+  (F1C BLUE GRAVEL in ALPHDT06.gmt, NT2004 GREENTARMAC in BLDG11.gmt) are triaged
+  source-side no-rename in `material_warning_triage_f1c_nt2004_20261216.json`. **All-layout batch
   2026-12-16:** `layout_detail_groups()` documents 40 groups × 4 trailing detail
   SCNs (SCN4 highest detail) and `convert_all_layouts()` / `--all-layouts`
   converted 40/40 SCN4 layouts (27,061 VRL→GMT per self-contained package, 5,113

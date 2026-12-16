@@ -102,6 +102,9 @@ def _audit_summary(audit: dict) -> dict:
         "gmt_sampled": audit.get("gmt_sampled", 0),
         "gmt_parse_errors": audit.get("gmt_parse_errors", []),
         "material_warnings": audit.get("material_warnings", 0),
+        "material_warning_names": audit.get("material_warning_names", {}),
+        "material_warning_samples": audit.get(
+            "material_warning_samples", [])[:20],
         "hat_problems": audit.get("hat_problems", []),
         "problem_count": problems,
     }
@@ -173,6 +176,7 @@ def convert_layout(layout_row: dict, media_root: str | Path,
 def convert_all(family: str, target_root: str | Path, *,
                 archive: str | Path | None = None,
                 media_root: str | Path | None = None,
+                only: tuple[str, ...] = (),
                 limit: int = 0, jobs: int = 1,
                 sample_gmt: int = 5) -> dict:
     """Extract family RAR configs, convert all layouts, return a report."""
@@ -200,6 +204,12 @@ def convert_all(family: str, target_root: str | Path, *,
         config_root = Path(info["extracted_family_root"])
         report["config_archive"] = info
         layouts = discover_layouts(config_root)
+        if only:
+            tokens = tuple(t.lower() for t in only if t)
+            layouts = [
+                r for r in layouts
+                if any(t in r["key"].lower() or t in r["layout"].lower()
+                       for t in tokens)]
         report["layout_count"] = len(layouts)
         for row in layouts:
             report["layouts"].append(
@@ -236,6 +246,12 @@ def convert_all(family: str, target_root: str | Path, *,
         "gmt_parse_errors": sum(
             len(a["gmt_parse_errors"]) for a in audits),
         "material_warnings": sum(a["material_warnings"] for a in audits),
+        "material_warning_names": {
+            name: sum(a.get("material_warning_names", {}).get(name, 0)
+                      for a in audits)
+            for name in sorted({
+                n for a in audits
+                for n in a.get("material_warning_names", {})})},
         "package_bytes": sum(r.get("package_bytes", 0) for r in layouts),
         "elapsed_s": sum(r.get("elapsed_s", 0) for r in layouts),
     }
@@ -251,6 +267,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="RAR config archive (default: nearby main.dmp)")
     ap.add_argument("--media-root", default=None,
                     help="override source track root (default: named family)")
+    ap.add_argument("--only", action="append", default=[],
+                    help="filter layouts by key/name token (repeatable)")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--sample-gmt", type=int, default=5)
@@ -260,7 +278,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         report = convert_all(
             args.family, args.target_root, archive=args.archive,
-            media_root=args.media_root, limit=max(0, args.limit),
+            media_root=args.media_root, only=tuple(args.only),
+            limit=max(0, args.limit),
             jobs=max(1, min(args.jobs, 4)),
             sample_gmt=max(0, args.sample_gmt))
     except Exception as exc:

@@ -80,7 +80,6 @@ class RarTrackToGtr2Test(unittest.TestCase):
                 (d / f"{lay}.cin").write_text("x", encoding="latin-1")
             (cfg / "Loc" / "Loc.AIW").write_text("aiw", encoding="latin-1")
             (cfg / "Loc" / "Loc.cam").write_text("cam", encoding="latin-1")
-            (cfg / "Loc" / "Loc.AIW").write_text("aiw", encoding="latin-1")
             rows = rartrack.discover_layouts(cfg)
             self.assertEqual([r["key"] for r in rows],
                              ["Loc/RunA", "Loc/RunB"])
@@ -112,7 +111,10 @@ class RarTrackToGtr2Test(unittest.TestCase):
                     "gdb_files": 1, "gdb_problems": [],
                     "gdb_metadata": [],
                     "gmt_sampled": 1, "gmt_parse_errors": [],
-                    "material_warnings": 0, "hat_problems": []}
+                    "material_warnings": 1,
+                    "material_warning_names": {"TESTMAT": 1},
+                    "material_warning_samples": [{"gmt": "x.gmt"}],
+                    "hat_problems": []}
 
             with mock.patch.object(
                     rartrack.config_archive, "find_config_archive",
@@ -138,7 +140,30 @@ class RarTrackToGtr2Test(unittest.TestCase):
             self.assertEqual(summary["converted_members"], 4)
             self.assertEqual(summary["aiw_waypoints"], 20)
             self.assertEqual(summary["trks"], 2)
+            self.assertEqual(summary["material_warnings"], 2)
+            self.assertEqual(summary["material_warning_names"], {"TESTMAT": 2})
+            self.assertEqual(report["layouts"][0]["audit"]
+                             ["material_warning_samples"][0]["gmt"], "x.gmt")
             self.assertEqual(report["config_archive"]["files"], 10)
+            with mock.patch.object(
+                    rartrack.config_archive, "find_config_archive",
+                    return_value=Path("fake.dmp")), \
+                 mock.patch.object(rartrack.config_archive,
+                                   "is_rar_archive", return_value=True), \
+                 mock.patch.object(rartrack.config_archive,
+                                   "relative_prefix_for_root",
+                                   return_value="Tracks"), \
+                 mock.patch.object(rartrack.config_archive,
+                                   "extract_subtree", return_value=info), \
+                 mock.patch.object(rartrack.track_to_gtr2, "build",
+                                   side_effect=fake_build), \
+                 mock.patch.object(rartrack.track_package_report,
+                                   "audit_package", side_effect=fake_audit):
+                filtered = rartrack.convert_all(
+                    "f1c", base / "out2", media_root=media,
+                    only=("RunB",))
+            self.assertEqual(filtered["layout_count"], 1)
+            self.assertEqual(filtered["layouts"][0]["layout"], "RunB")
 
 
 if __name__ == "__main__":
