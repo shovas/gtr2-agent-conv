@@ -778,13 +778,29 @@ AUD_NUMERIC_BOUNDS = {
 }
 
 
-def validate_aud_map(info: AudInfo) -> list[str]:
+# Observed source-family envelopes (AMS/SCE/Copa/rF1-era embedded/loose .sfx)
+# that extend the target-oriented AUD_NUMERIC_BOUNDS.  Values outside target
+# bounds but inside these source envelopes are source-range differences, not
+# structural conversion errors.
+AUD_SOURCE_NUMERIC_BOUNDS = dict(AUD_NUMERIC_BOUNDS)
+AUD_SOURCE_NUMERIC_BOUNDS.update({
+    "engineshape": (0.6, 1.0),
+    "engineambient": (0.0, 14.0),
+    "enginerange": (40.0, 110.0),
+    "maximumrpm": (500.0, 30590.0),
+})
+
+
+def validate_aud_map(info: AudInfo, *,
+                     bounds: dict | None = None) -> list[str]:
     """Check corpus-verified .aud invariants; return a list of problems.
 
     Numeric bounds were derived from all .aud maps in the local corpora
     (GTR2/GTL/Race07/Volvo plus rF1-era and generated trees); the wider
-    envelopes accommodate modded setup variants.
+    envelopes accommodate modded setup variants. Pass ``bounds`` to use a
+    source-family envelope (``AUD_SOURCE_NUMERIC_BOUNDS``).
     """
+    limits = AUD_NUMERIC_BOUNDS if bounds is None else bounds
     problems: list[str] = []
     for key in sorted(info.path_keys & info.numeric_keys):
         problems.append(f"key {key} mixes path and numeric values")
@@ -792,7 +808,7 @@ def validate_aud_map(info: AudInfo) -> list[str]:
         for value in info.values[key]:
             if "/" in value and "\\" not in value:
                 problems.append(f"key {key}: forward-slash path {value}")
-    for key, (low, high) in sorted(AUD_NUMERIC_BOUNDS.items()):
+    for key, (low, high) in sorted(limits.items()):
         for value in info.values.get(key, []):
             try:
                 number = float(value)

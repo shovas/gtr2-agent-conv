@@ -123,6 +123,26 @@ class VehiclePackageReportTest(unittest.TestCase):
             self.assertEqual(res["local_archives"], 2)
             self.assertEqual(report._problem_count(res), 0, res)
 
+    def test_issue_taxonomy_classifies_mts_and_style_refs(self):
+        res = {
+            "unresolved_meshes": [
+                "Car.cas: body.MTS", "Car.cas: LIGHT_STYLE<1>_A.gmt",
+                "Car.cas: missing.gmt"],
+            "external_meshes": ["Car.cas: stockmesh.gmt"],
+            "stale_mas": ["Car.cas: old.mas"],
+            "physics": {"parse_errors": ["Car.hdc: boom"],
+                        "validation_warnings": [{"file": "Car.aud",
+                                                 "problems": ["x"]}]},
+        }
+        buckets = report.classify_issues(res)
+        self.assertEqual(len(buckets["unconverted_mesh_extension"]), 1)
+        self.assertEqual(len(buckets["unresolved_style_or_gen_token"]), 1)
+        self.assertEqual(len(buckets["missing_mesh_member"]), 1)
+        self.assertEqual(len(buckets["external_shared_mesh"]), 1)
+        self.assertEqual(len(buckets["archive_reference:stale_mas"]), 1)
+        self.assertEqual(len(buckets["physics_parse_error"]), 1)
+        self.assertEqual(len(buckets["physics_validation_warning"]), 1)
+
     def test_midname_style_token_variants_resolve(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         template = _find_gtr2_gmt_template()
@@ -151,11 +171,14 @@ class VehiclePackageReportTest(unittest.TestCase):
             pkg = self._make_package(base, missing_mesh=True)
             res = report.audit_vehicle_package(pkg, sample_gmt=1)
             self.assertIn("Car.cas: missing.gmt", res["unresolved_meshes"])
+            self.assertEqual(res["issue_taxonomy"].get("missing_mesh_member"), 1)
             self.assertGreater(report._problem_count(res), 0)
             (pkg / "Car.cas").write_text(
                 " MASFile=Car.mas\r\n", encoding="latin-1")
             res2 = report.audit_vehicle_package(pkg, sample_gmt=1)
             self.assertIn("Car.cas: Car.mas", res2["stale_mas"])
+            self.assertEqual(
+                res2["issue_taxonomy"].get("archive_reference:stale_mas"), 1)
             self.assertGreater(report._problem_count(res2), 0)
 
 

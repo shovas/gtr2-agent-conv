@@ -2,6 +2,18 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 22:40:00 -0500 - Add vehicle issue taxonomy and source-range audio warning classification
+
+- `vehicle_package_report.classify_issues()` adds compact `issue_taxonomy` counts +
+  samples (missing keys/refs, archive refs, `.mts/.vrl` unconverted extensions,
+  unresolved style/gen tokens, missing/external meshes, GMT/physics/material/source
+  compare issues) with quick tests.
+- `simbin_text_tool.AUD_SOURCE_NUMERIC_BOUNDS` + `validate_aud_map(bounds=...)` and
+  `audio_ui_inventory.py` separate source-range warnings (`aud_source_range_warnings`,
+  e.g. AMS engineshape 0.67-0.83 / engineambient 0.5 / enginerange 105) from
+  target-strict validation warnings, with quick test. Plan N7/N29 progress updated;
+  quick tier 328 tests / 0 failures / 3 skipped (50 modules, 31.0 s).
+
 ## 2026-12-15 22:32:00 -0500 - Add physics compatibility summary and audio/UI gap table
 
 - Generated `docs/physics-compatibility.md` via `physics_compat_report.py --markdown`

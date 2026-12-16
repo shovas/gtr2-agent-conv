@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 326 (0 failures, 3 skipped, 50 modules) | 31.1 s (2026-12-15 run after F1 filename-token + physics/audio docs) | First for any scoped change |
+| Quick | 328 (0 failures, 3 skipped, 50 modules) | 31.0 s (2026-12-15 run after issue taxonomy + audio source-range tests) | First for any scoped change |
 | Normal | 510 (0 failures, 5 skipped, 68 modules) | 597.2 s (2026-12-15 run after NASCAR parent-config fallback; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -2877,7 +2877,12 @@ below is an executable next step; update the matching card/queue when it lands.
 - Done-when: compatibility matrix + tested safe mappings; remaining keys classified and
   visible in converter reports. Budget: 1–2 sessions.
 
-**N7 — Audio/UI packaging (P1; partial)**
+**N7 — Audio/UI packaging (P1; partial — gap table + source-range classification added 2026-12-15)**
+- Progress 2026-12-15: per-family audio/UI gap table documented in
+  `knowledge/topics/vehicles.md`; `audio_ui_inventory.py` now separates observed
+  source-range warnings (`aud_source_range_warnings`, via
+  `AUD_SOURCE_NUMERIC_BOUNDS`) from target-strict `aud_validation_warnings`, with
+  quick test; remaining low-risk wiring below.
 - Remaining: finish per-family gap table from `audio_ui_inventory.py` (24 families);
   wire proven low-risk `.aud` path/prefix/JCA-WAV/template key handling and sound-bank/
   gauge/UIData dependency references; classify AMS `.sfx` validation warnings (engine
@@ -3141,7 +3146,18 @@ below is an executable next step; update the matching card/queue when it lands.
   audit/delta summary; scratch cleaned and reports archived. **Budget:** 1 session code
   + bounded per-family runs. **Evidence:** archive `conversion-reports/tracks/` reports.
 
-**N29 — Vehicle source-gap & warning taxonomy closure (P2)**
+**N29 — Vehicle source-gap & warning taxonomy closure (P2) — PARTIAL: issue taxonomy buckets added 2026-12-15**
+- **Progress 2026-12-15:** `vehicle_package_report.classify_issues()` now buckets
+  missing car keys/refs, archive refs, unconverted `.mts/.vrl` mesh extensions,
+  unresolved style/gen tokens, missing mesh members, external shared meshes, GMT/
+  physics parse/validation warnings and source-compare differences into
+  `issue_taxonomy` + samples (counts compact), with tests. Audio source-range
+  warnings (engineshape/engineambient/enginerange/maximumrpm observed in shipped
+  source families) are classified separately via `AUD_SOURCE_NUMERIC_BOUNDS` in
+  `audio_ui_inventory.py` (`aud_source_range_warnings` vs target-strict
+  `aud_validation_warnings`). Remaining: resolve/classify each residual family
+  report (F1/NASCAR unresolved refs, RF1 29 `.hdc`/HeadPhysics, AMS subset failures,
+  SCE F_Vee) and archive updated reports.
 - **Why:** Non-fatal warnings remain under-classified: RF1 29 unresolved `.hdc` refs +
   1 `.veh` ref + 1 gear-ratio warning + 188 missing source HeadPhysics refs (stock
   fallback), AMS subset 15 failed `encrypted_no_submeshes` members (CART_Extreme/Mini),

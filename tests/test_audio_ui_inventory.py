@@ -39,6 +39,25 @@ class AudioUiInventoryTest(unittest.TestCase):
             self.assertEqual(rep["aud_external_refs"], 1)
             self.assertEqual(rep["aud_parse_errors"], [])
 
+    def test_source_range_warning_classification(self):
+        import simbin_text_tool as stt
+        info = stt.parse_aud(b"engineshape=0.75\nengineambient=0.5\n")
+        self.assertTrue(stt.validate_aud_map(info))
+        self.assertEqual(stt.validate_aud_map(
+            info, bounds=stt.AUD_SOURCE_NUMERIC_BOUNDS), [])
+        bad = stt.parse_aud(b"engineshape=0.1\n")
+        self.assertTrue(stt.validate_aud_map(
+            bad, bounds=stt.AUD_SOURCE_NUMERIC_BOUNDS))
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td) / "Car"
+            root.mkdir()
+            (root / "Car.sfx").write_text(
+                "engineshape=0.75\n", encoding="latin-1")
+            rep = inv.scan_tree(root)
+            self.assertEqual(rep["aud_validation_warnings"], 0)
+            self.assertEqual(rep["aud_source_range_warnings"], 1)
+
     def test_compare_trees_reports_source_converted_delta(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

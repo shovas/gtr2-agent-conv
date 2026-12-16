@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-15 22:40:00 -0500
+- Added vehicle package `issue_taxonomy` buckets + tests (N29 partial) and
+  `AUD_SOURCE_NUMERIC_BOUNDS`/`aud_source_range_warnings` classification in
+  `audio_ui_inventory.py` with test (N7 partial); quick 328/0/3 in 50 modules
+  (31.0 s).
 ## 2026-12-15 22:32:00 -0500
 - Generated/indexed `docs/physics-compatibility.md` + refreshed archived
   `physics_compat_post_decrypt_20261215.json`; documented audio/UI per-family gap

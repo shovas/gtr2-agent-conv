@@ -295,6 +295,41 @@ def _source_compare(source: Path, physics: dict) -> dict:
     return result
 
 
+def classify_issues(result: dict) -> dict[str, list[str]]:
+    """Bucket package audit findings into remediation/taxonomy classes."""
+    buckets: dict[str, list[str]] = defaultdict(list)
+    for item in result.get("missing_car_keys", []):
+        buckets["missing_car_keys"].append(str(item))
+    for item in result.get("missing_car_refs", []):
+        buckets["missing_car_refs"].append(str(item))
+    for key in ("missing_mas", "stale_mas", "invalid_mas"):
+        for item in result.get(key, []):
+            buckets[f"archive_reference:{key}"].append(str(item))
+    for entry in result.get("unresolved_meshes", []):
+        ref = str(entry).split(": ", 1)[-1]
+        if re.search(r"\.(?:mts|vrl)$", ref, re.I):
+            buckets["unconverted_mesh_extension"].append(str(entry))
+        elif "<" in ref:
+            buckets["unresolved_style_or_gen_token"].append(str(entry))
+        else:
+            buckets["missing_mesh_member"].append(str(entry))
+    for entry in result.get("external_meshes", []):
+        buckets["external_shared_mesh"].append(str(entry))
+    for item in result.get("gmt_parse_errors", []):
+        buckets["gmt_parse_error"].append(str(item))
+    if result.get("material_warnings"):
+        buckets["material_warning"].append(str(result["material_warnings"]))
+    physics = result.get("physics") or {}
+    for item in physics.get("parse_errors", []):
+        buckets["physics_parse_error"].append(str(item))
+    for item in physics.get("validation_warnings", []):
+        buckets["physics_validation_warning"].append(str(item))
+    compare = result.get("source_compare") or {}
+    for item in compare.get("differences", []):
+        buckets["source_compare_difference"].append(str(item))
+    return {key: sorted(values) for key, values in sorted(buckets.items())}
+
+
 def audit_vehicle_package(package: str | Path, *,
                           source: str | Path | None = None,
                           sample_gmt: int = 5) -> dict:
@@ -311,9 +346,14 @@ def audit_vehicle_package(package: str | Path, *,
         "physics": {"files": {}, "parse_errors": [],
                     "validation_warnings": [], "values": {}},
         "source_compare": None,
+        "issue_taxonomy": {},
+        "issue_taxonomy_samples": {},
     }
     if not package.is_dir():
         result["missing_car_refs"].append(f"not a directory: {package}")
+        buckets = classify_issues(result)
+        result["issue_taxonomy"] = {k: len(v) for k, v in buckets.items()}
+        result["issue_taxonomy_samples"] = {k: v[:5] for k, v in buckets.items()}
         return result
     local_files = [p for p in package.rglob("*") if p.is_file()]
     basename_index: dict[str, list[Path]] = defaultdict(list)
@@ -465,6 +505,11 @@ def audit_vehicle_package(package: str | Path, *,
     if source is not None:
         result["source_compare"] = _source_compare(
             Path(source), result["physics"])
+    buckets = classify_issues(result)
+    result["issue_taxonomy"] = {key: len(values)
+                                for key, values in buckets.items()}
+    result["issue_taxonomy_samples"] = {
+        key: values[:5] for key, values in buckets.items()}
     return result
 
 

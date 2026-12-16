@@ -60,6 +60,8 @@ def scan_tree(root: str | Path) -> dict:
         "aud_external_refs": 0,
         "aud_validation_warnings": 0,
         "aud_validation_samples": [],
+        "aud_source_range_warnings": 0,
+        "aud_source_range_samples": [],
         "aud_parse_errors": [],
     }
     if not root.is_dir():
@@ -104,11 +106,20 @@ def scan_tree(root: str | Path) -> dict:
             continue
         problems = stt.validate_aud_map(info)
         if problems:
-            result["aud_validation_warnings"] += 1
-            if len(result["aud_validation_samples"]) < 10:
-                result["aud_validation_samples"].append({
-                    "file": p.relative_to(root).as_posix(),
-                    "problems": problems[:5]})
+            source_problems = stt.validate_aud_map(
+                info, bounds=stt.AUD_SOURCE_NUMERIC_BOUNDS)
+            if not source_problems:
+                result["aud_source_range_warnings"] += 1
+                if len(result["aud_source_range_samples"]) < 10:
+                    result["aud_source_range_samples"].append({
+                        "file": p.relative_to(root).as_posix(),
+                        "problems": problems[:5]})
+            else:
+                result["aud_validation_warnings"] += 1
+                if len(result["aud_validation_samples"]) < 10:
+                    result["aud_validation_samples"].append({
+                        "file": p.relative_to(root).as_posix(),
+                        "problems": source_problems[:5]})
         for key, values in info.values.items():
             for value in values:
                 # parse_aud classifies only backslash values as path keys;
@@ -135,7 +146,8 @@ _COMPARE_FIELDS = (
     "files_total", "audio_configs", "audio_media", "ui_assets",
     "uidata_files", "sounds_dir_files", "sound_archives", "aud_maps",
     "aud_path_refs", "aud_local_refs", "aud_external_refs",
-    "aud_validation_warnings", "aud_parse_errors", "extensions",
+    "aud_validation_warnings", "aud_source_range_warnings",
+    "aud_parse_errors", "extensions",
 )
 
 
@@ -146,14 +158,15 @@ def compare_trees(source_root: str | Path,
     converted = scan_tree(converted_root)
     def _view(scan: dict) -> dict:
         return {key: (len(scan[key]) if key in
-                      ("aud_parse_errors", "aud_validation_samples") else scan[key])
+                      ("aud_parse_errors", "aud_validation_samples",
+                       "aud_source_range_samples") else scan[key])
                 for key in _COMPARE_FIELDS if key in scan}
     src_view, dst_view = _view(source), _view(converted)
     deltas = {}
     for key in ("audio_configs", "audio_media", "ui_assets", "uidata_files",
                 "sounds_dir_files", "aud_maps", "aud_path_refs",
                 "aud_local_refs", "aud_external_refs",
-                "aud_validation_warnings"):
+                "aud_validation_warnings", "aud_source_range_warnings"):
         deltas[key] = dst_view.get(key, 0) - src_view.get(key, 0)
     return {
         "source_root": str(source_root),
