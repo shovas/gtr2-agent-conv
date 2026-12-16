@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 22:50:00 -0500 - Record SCGT archive conversion probe findings
+
+- Documented N32 probe results in current-mission/matrix/simulator-coverage:
+  CDB.MAS sample `G01BVA.VRL` converts via existing path to 172,972 B GTR2 GMT;
+  `.VEH` sample has 66 unique keys but only mass/inertia name-match stock GTR2 `.hdc`
+  (explicit mapping required); `dat/Scene.mas` old `.AIW` files contain only
+  `[Slot] AVPox/AVPitPos` + terrain config (no waypoint path), 160 old `CUBEASF`
+  `.SCN`, 5 `.PRT` with `ObjFile=VIRVA...` refs. No code changes.
+
 ## 2026-12-15 22:45:00 -0500 - Create durable backup of restored GTR2 runtime
 
 - Copied `/tmp/opencode` (~3.6 GB) to durable sibling backup

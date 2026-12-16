@@ -3217,7 +3217,18 @@ below is an executable next step; update the matching card/queue when it lands.
   formats classified with counts. **Budget:** 1 session + bounded runs. **Evidence:**
   updated media report/tests.
 
-**N32 — SCGT integrated archive conversion (P1/P2)**
+**N32 — SCGT integrated archive conversion (P1/P2) — PROBED: CDB VRL geometry path works; VEH mapping + old AIW/SCN adapter open**
+- **Probe 2026-12-15:** CDB.MAS 1,038 VRLs (car code pairs 6 VRLs/car, e.g.
+  `G01BVA..W.VRL`); `track_to_gtr2._convert_member_bytes("G01BVA.VRL", data)` already
+  converts a sample VRL (115,540 B -> 172,972 B GTR2 GMT; reparse/geometry check
+  still to add). `VEHICLE.MAS` sample `G01BMWA.VEH` has 66 unique lowercase keys
+  (mass/inertia/eyepoint/fuel/rpm_torque/gear/tyre/spring/shock/aero etc) but only
+  `mass` and `inertia` match stock GTR2 `.hdc` key names — an explicit section/key
+  mapping to `.hdc/.eng/.grb/.tyr` is required (do not name-copy). `dat/Scene.mas`
+  has 160 `CUBEASF` `.SCN` scripts, 29 old `.AIW` files containing only
+  `[SlotXX] AVPox/AVOrient/AVPitPos/AVPitOri` (plus `TERRAIND/W.AIW` terrain config)
+  with **no waypoint path**, and 5 `.PRT` scene files using `ObjFile=VIRVA...` names;
+  GTR2 AIW/TRK mapping needs an explicit old-AIW/SCN adapter or path synthesis rule.
 - **Why:** SCGT is the largest ancestral hole: cars level 0/1, tracks have archive-only
   configs (`dat/Scene.mas`: 160 `.scn`, 29 old-format `.aiw`, 5 `.prt`) and
   `dat/VEHICLE.MAS` 56 `.VEH` + `DEFAULT.VHS`; parser/pairing exists but no GTR2

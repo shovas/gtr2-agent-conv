@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-15 22:50:00 -0500
+- Recorded SCGT N32 probe findings: CDB VRL sample converts via existing path;
+  `.VEH` 66 keys only mass/inertia name-share `.hdc`; Scene.mas old AIW has
+  slot/terrain only (no waypoint path), 160 old SCN, 5 PRT ObjFile refs.
 ## 2026-12-15 22:45:00 -0500
 - Created durable 3.6 GB restored-runtime backup at `../gtr2-restored-runtime-20261215/`
   (symlinks/text refs rewritten; backup `umu-run cmd.exe /c ver` exit 0 Windows
