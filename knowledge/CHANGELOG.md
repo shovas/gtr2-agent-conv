@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-16 00:10:00 -0500
+- Added experimental mesh-derived HAT terrain extraction/sampling/generation
+  functions + quick tests; Donington probe archived (412 terrain GMTs/223,979
+  triangles; median 1.27 m, p90 21.29 m vs stock HAT) -> documented limit, AIW
+  default kept.
 ## 2026-12-16 00:00:00 -0500
 - Mapped RF1 `DamageFile=damage` to stock-shared `damage.dmg` (27x) with
   report samples; unresolved hdc 29→2 (parent-shared `doublewishbone.pm`);

@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 340 (0 failures, 3 skipped, 51 modules) | 37.3 s (2026-12-16 run after RF1 stock-shared damage fallback) | First for any scoped change |
+| Quick | 342 (0 failures, 3 skipped, 51 modules) | 38.7 s (2026-12-16 run after mesh HAT sampling functions/tests) | First for any scoped change |
 | Normal | 544 (0 failures, 5 skipped, 74 modules) | 606.2 s (2026-12-15 run after Race07 unresolved-context module; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -926,7 +926,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,654 entries / 104,704,556 bytes, SHA-256 clean).
+the sync helper updated it to 1,655 entries / 104,706,420 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1793,7 +1793,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N10 | P2 | SCGT legacy `.VHS/.VEH` car format bounded investigation | — | ≤30 min | `dat/VEHICLE.MAS` probed; converter or documented unsupported with evidence |
 | N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | Every simulator explicit status/denominator; missing-corpus prerequisites recorded |
 | N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | Failed GMT classes sampled/classified; evidence-backed recoveries only or closed negative |
-| N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | **PARTIAL 2026-12-15**: `hat_safety.py` metrics/validator + `tests/test_hat_safety.py` added (degenerate/needle/long-edge reporting/thresholds; stock HAT tests); mesh-derived terrain sampling remaining |
+| N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | **PROBED 2026-12-15/16**: `hat_safety.py` metrics/validator + tests; `media_tool.terrain_triangles_from_*`/`TerrainSampler`/`hat_mesh_samples`/`generate_hat_from_mesh_triangles` + tests; Donington probe 412 terrain GMTs/223,979 tris, median 1.27 m vs stock HAT but p90 21.29 m -> documented limit, AIW remains default; generated probe validates/clean safety |
 | N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | **DONE/CLASSIFIED 2026-12-15**: material-aware report 107 refs/150 instances -> 32 missing_source, 61 ambiguous exact payload, 14 ambiguous stem; 98 refs with GMT/material/shader contexts, 9 without historical hints; no unique source payload over whole GameData (resolver correct); converter records `unresolved_ref_contexts` + tests |
 | N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | Every package/combined install audited; source-side vs converter residuals classified |
 | N16 | P2 | Track AIW/GDB/session/HAT-template gap closure | N8, N13 | 1 session | Converter gaps vs source-side deltas separated; source-only values not invented; report/tests |
@@ -2444,7 +2444,24 @@ per-member enumeration remains bounded; no decoder change justified.
 evidence-backed with no unexplained new invalid outputs; otherwise closed negative.
 **Budget**: 1 bounded session.
 
-#### N13 — Mesh-derived HAT terrain sampling + HAT safety filters (P2)
+#### N13 — Mesh-derived HAT terrain sampling + HAT safety filters (P2) — PROBED 2026-12-15: functions + measured limits; AIW remains default
+
+**Progress 2026-12-16:** added to `media_tool.py`:
+`terrain_triangles_from_gmt()` / `terrain_triangles_from_archive()` (surface-prefix
+filter, optional normal-up filter, degenerate rejection), `TerrainSampler`
+(spatial grid + barycentric vertical height hits), `hat_mesh_samples()` (template
+record-grid resampling with selection/decimation/error stats), and
+`generate_hat_from_mesh_triangles()` (structural HAT generation from mesh
+heights). Quick tests in `tests/test_hat_safety.py`. Bounded probe archived at
+`../gtr2-project-archive/conversion-reports/tracks/hat_mesh_sampling_probe_20261215.json`:
+Donington `Donington.gtr` 746 GMTs -> 412 terrain GMTs / 223,979 triangles;
+28,985 HAT records sampled at step 10 (2,899 considered, 2,884 hits, 15 missing)
+gave median error 1.27 m vs stock HAT but p90 **21.29 m** / max 25.16 m (overlapping
+background/off-track geometry), so mesh-derived sampling is **not promoted to
+default**; generated sample HAT (1,154 samples/2,000 polygons, max_samples=1200)
+validates structurally and passes default `hat_safety` checks, but coarse long
+edges (p50 23.95 m) need further work. Default `generate_hat_from_aiw` remains;
+documented exact limit rather than guessed improvements.
 
 **Why**: Generated HATs sample only the AIW racing line; earlier probes showed
 `±wp_width` lateral sampling cannot reproduce real long-tail terrain, and `ac2gtr2`
@@ -2995,7 +3012,13 @@ below is an executable next step; update the matching card/queue when it lands.
   the sampled negative with exact counts/evidence in negative-results index and plan.
   No speculative decoder. Budget: optional bounded session.
 
-**N13 — Mesh-derived HAT terrain + safety (P2; partial — safety metrics/validator added 2026-12-15)**
+**N13 — Mesh-derived HAT terrain + safety (P2; probed 2026-12-15/16 — safety + sampling functions/report, AIW remains default)**
+- Progress 2026-12-16: `terrain_triangles_from_gmt/archive`, `TerrainSampler`,
+  `hat_mesh_samples`, `generate_hat_from_mesh_triangles` + quick tests; Donington
+  probe (412 terrain GMTs/223,979 tris) median 1.27 m/p90 21.29 m vs stock HAT;
+  generated probe validates structurally/safety clean; documented limit, not default.
+- Remaining: tolerance/clustering/overlay strategy to reduce p90/off-track
+  mismatches before any opt-in default; runtime HAT load still blocked (N17/N18).
 - Progress: added `hat_safety.py` (`leaf_triangle_metrics`, `hat_safety_problems`,
   `NEEDLE_SPAN_M=50`, `NEEDLE_WIDTH_M=10`) and quick `tests/test_hat_safety.py`;
   stock GTR2 Anderstorp HAT passes default checks while reporting long/needle tail;

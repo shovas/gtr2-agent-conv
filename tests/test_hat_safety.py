@@ -54,6 +54,56 @@ class HatSafetyTest(unittest.TestCase):
         problems = hat_safety.hat_safety_problems(bytes(payload))
         self.assertTrue(any("degenerate" in p for p in problems), problems)
 
+    def test_terrain_mesh_sampling_and_generation_limits(self):
+        # Flat plane: height = 1 + 0.1*x + 0.2*z (two large triangles).
+        def y(x, z):
+            return 1.0 + 0.1 * x + 0.2 * z
+        a, b, c, d = ((-2000, y(-2000, -2000), -2000),
+                      (2000, y(2000, -2000), -2000),
+                      (2000, y(2000, 2000), 2000),
+                      (-2000, y(-2000, 2000), 2000))
+        tris = [(a, b, c), (a, c, d)]
+        sampler = media_tool.TerrainSampler(tris, cell_size=50.0)
+        self.assertAlmostEqual(sampler.sample(10.0, 20.0), 6.0, places=3)
+        self.assertAlmostEqual(
+            sampler.sample(10.0, 20.0, selection="min"), 6.0, places=3)
+        samples, stats = media_tool.hat_mesh_samples(
+            self.payload, tris, selection="median", cell_size=50.0,
+            max_samples=200)
+        self.assertEqual(stats["considered_records"], 200)
+        self.assertEqual(stats["hits"], stats["considered_records"])
+        self.assertEqual(stats["missing"], 0)
+        self.assertEqual(len(samples), stats["considered_records"])
+        payload, gen_stats = media_tool.generate_hat_from_mesh_triangles(
+            self.payload, tris, cell_size=50.0, max_samples=200,
+            max_triangles=200)
+        self.assertTrue(gen_stats["generated"])
+        self.assertIsNotNone(payload)
+        self.assertEqual(media_tool.validate_hat(payload), [])
+        self.assertEqual(hat_safety.hat_safety_problems(payload), [])
+
+    def test_terrain_triangles_from_gmt(self):
+        import mas_tool
+        arc = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/Donington"
+               / "Donington.gtr")
+        if not arc.is_file():
+            self.skipTest("GTR2 Donington archive not present")
+        _mt, entries = mas_tool.read_archive(arc)
+        tris = []
+        for entry in entries[:10]:
+            if not entry.name.lower().endswith(".gmt"):
+                continue
+            tris = media_tool.terrain_triangles_from_gmt(
+                entry.data, entry.name)
+            if tris:
+                break
+        self.assertTrue(tris)
+        self.assertEqual(len(tris[0]), 3)
+        self.assertEqual(len(tris[0][0]), 3)
+        # Prefix filter rejects non-surface materials.
+        self.assertEqual(media_tool.terrain_triangles_from_gmt(
+            entries[0].data, entries[0].name, surface_prefixes=("ROAD",)), [])
+
     def test_optional_thresholds_enforced(self):
         # With thresholds sufficiently large, stock data passes; tiny limits
         # trigger the explicit edge/needle checks.

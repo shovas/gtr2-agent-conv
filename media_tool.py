@@ -1043,6 +1043,223 @@ def hat_samples_from_aiw(data: str | Path, subdivisions: int = 4,
     return samples
 
 
+def terrain_triangles_from_gmt(data: bytes, name: str = "",
+                               *, surface_prefixes: tuple[str, ...] | None = None,
+                               min_normal_up: float = 0.0) -> list:
+    """Extract world-space triangles from terrain-material GMT meshes.
+
+    Each triangle is a 3-tuple of ``(x, y, z)`` vertex positions. Material
+    selection uses the surface prefixes from ``validate_materials`` unless
+    *surface_prefixes* is supplied (an empty tuple disables filtering, useful
+    for synthetic tests). ``min_normal_up`` optionally rejects steep/side
+    triangles (normal |ny|/|n| >= threshold).
+    """
+    import gmt_format
+    if surface_prefixes is None:
+        from validate_materials import SURFACE_PREFIXES
+        prefixes = tuple(p.upper() for p in SURFACE_PREFIXES)
+    else:
+        prefixes = tuple(p.upper() for p in surface_prefixes)
+    g = gmt_format.parse_gmt(name or "terrain.gmt", data=data)
+    triangles = []
+    for mesh in g.meshes:
+        mi = mesh.record.material_index
+        mat_name = (g.materials[mi].name.upper()
+                    if 0 <= mi < len(g.materials) else "")
+        if prefixes and not any(mat_name.startswith(p) for p in prefixes):
+            continue
+        verts = [(v.x, v.y, v.z) for v in mesh.base_vertices]
+        if len(verts) < 3 or len(mesh.index_data) < 10:
+            continue
+        count = (len(mesh.index_data) - 4) // 2
+        indices = struct.unpack_from(f"<{count}H", mesh.index_data, 4)
+        for i in range(0, count - 2, 3):
+            a, b, c = indices[i], indices[i + 1], indices[i + 2]
+            if a >= len(verts) or b >= len(verts) or c >= len(verts):
+                continue
+            pa, pb, pc = verts[a], verts[b], verts[c]
+            ux, uy, uz = pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]
+            vx, vy, vz = pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2]
+            nx, ny, nz = (uy * vz - uz * vy, uz * vx - ux * vz,
+                          ux * vy - uy * vx)
+            length = math.sqrt(nx * nx + ny * ny + nz * nz)
+            if length < 1e-9:
+                continue
+            if min_normal_up > 0.0 and abs(ny) / length < min_normal_up:
+                continue
+            triangles.append((pa, pb, pc))
+    return triangles
+
+
+def terrain_triangles_from_archive(path: str | Path, *,
+                                   surface_prefixes: tuple[str, ...] | None = None,
+                                   min_normal_up: float = 0.0) -> tuple[list, dict]:
+    """Extract terrain triangles from every ``.gmt`` in a MAS/GTR archive."""
+    import mas_tool
+    _mtype, entries = mas_tool.read_archive(path)
+    triangles: list = []
+    stats = {"gmts": 0, "gmts_with_terrain": 0, "parse_errors": 0,
+             "triangles": 0}
+    for entry in entries:
+        if not entry.name.lower().endswith(".gmt"):
+            continue
+        stats["gmts"] += 1
+        try:
+            found = terrain_triangles_from_gmt(
+                entry.data, entry.name, surface_prefixes=surface_prefixes,
+                min_normal_up=min_normal_up)
+        except Exception:
+            stats["parse_errors"] += 1
+            continue
+        if found:
+            stats["gmts_with_terrain"] += 1
+            triangles.extend(found)
+    stats["triangles"] = len(triangles)
+    return triangles, stats
+
+
+class TerrainSampler:
+    """Spatial grid for vertical height sampling over terrain triangles."""
+
+    def __init__(self, triangles, cell_size: float = 25.0):
+        self.triangles = list(triangles)
+        self.cell_size = max(1e-3, float(cell_size))
+        self.grid: dict[tuple[int, int], list[int]] = {}
+        cell = self.cell_size
+        for ti, (a, b, c) in enumerate(self.triangles):
+            minx = min(a[0], b[0], c[0])
+            maxx = max(a[0], b[0], c[0])
+            minz = min(a[2], b[2], c[2])
+            maxz = max(a[2], b[2], c[2])
+            if not all(math.isfinite(v) for v in
+                       (minx, maxx, minz, maxz)):
+                continue
+            for gx in range(int(math.floor(minx / cell)),
+                            int(math.floor(maxx / cell)) + 1):
+                for gz in range(int(math.floor(minz / cell)),
+                                int(math.floor(maxz / cell)) + 1):
+                    self.grid.setdefault((gx, gz), []).append(ti)
+
+    def heights(self, x: float, z: float) -> list[float]:
+        cell = self.cell_size
+        hits = []
+        for ti in self.grid.get((int(math.floor(x / cell)),
+                                 int(math.floor(z / cell))), ()):
+            a, b, c = self.triangles[ti]
+            x1, z1 = a[0], a[2]
+            x2, z2 = b[0], b[2]
+            x3, z3 = c[0], c[2]
+            det = (z2 - z3) * (x1 - x3) + (x3 - x2) * (z1 - z3)
+            if abs(det) < 1e-12:
+                continue
+            l1 = ((z2 - z3) * (x - x3) + (x3 - x2) * (z - z3)) / det
+            l2 = ((z3 - z1) * (x - x3) + (x1 - x3) * (z - z3)) / det
+            l3 = 1.0 - l1 - l2
+            if l1 >= -1e-6 and l2 >= -1e-6 and l3 >= -1e-6:
+                hits.append(l1 * a[1] + l2 * b[1] + l3 * c[1])
+        return hits
+
+    def sample(self, x: float, z: float, selection: str = "median"):
+        hits = self.heights(x, z)
+        if not hits:
+            return None
+        if selection == "median":
+            hits.sort()
+            return hits[len(hits) // 2]
+        if selection == "min":
+            return min(hits)
+        if selection == "max":
+            return max(hits)
+        raise ValueError(f"unknown selection {selection!r}")
+
+
+def hat_mesh_samples(template: bytes, triangles, *,
+                     selection: str = "median",
+                     cell_size: float = 25.0,
+                     max_samples: int | None = None) -> tuple[list, dict]:
+    """Resample a template HAT's record grid from terrain mesh triangles.
+
+    Returns ``(samples, stats)`` where samples are ``(x, height, z)`` for each
+    template record covered by a mesh triangle and stats include hit/miss
+    counts and the error envelope against the template record heights. When
+    *max_samples* is set, records are decimated evenly (keeps triangulation
+    bounded; stats reports the count considered).
+    """
+    counts = hat_declared_counts(template)
+    marker = template.find(b"generated\x00")
+    if counts is None or marker < 0:
+        return [], {"error": "template is not a decodable HAT"}
+    body = template[marker + 10:]
+    total = counts[2]
+    if 48 + 16 * total > len(body):
+        return [], {"error": "template record table is truncated"}
+    sampler = TerrainSampler(triangles, cell_size=cell_size)
+    samples = []
+    errors = []
+    missing = 0
+    step = 1
+    if max_samples and max_samples > 0 and total > max_samples:
+        step = int(math.ceil(total / float(max_samples)))
+    considered = 0
+    for i in range(0, total, step):
+        considered += 1
+        x = struct.unpack_from("<f", body, 48 + 16 * i)[0]
+        template_h = struct.unpack_from("<f", body, 48 + 16 * i + 8)[0]
+        z = struct.unpack_from("<f", body, 48 + 16 * i + 12)[0]
+        height = sampler.sample(x, z, selection=selection)
+        if height is None:
+            missing += 1
+            continue
+        samples.append((x, height, z))
+        errors.append(abs(height - template_h))
+    errors.sort()
+    def pct(q: float) -> float | None:
+        if not errors:
+            return None
+        return round(errors[min(len(errors) - 1, int(len(errors) * q))], 4)
+    return samples, {
+        "records": total,
+        "considered_records": considered,
+        "record_step": step,
+        "hits": len(samples),
+        "missing": missing,
+        "selection": selection,
+        "median_abs_error_vs_template": pct(0.5),
+        "p90_abs_error_vs_template": pct(0.9),
+        "max_abs_error_vs_template": (
+            round(errors[-1], 4) if errors else None),
+    }
+
+
+def generate_hat_from_mesh_triangles(template: bytes, triangles, *,
+                                     selection: str = "median",
+                                     cell_size: float = 25.0,
+                                     max_samples: int | None = 1200,
+                                     max_triangles: int = 20000
+                                     ) -> tuple[bytes | None, dict]:
+    """Opt-in HAT generation from terrain mesh triangles at template records.
+
+    Experimental: the mesh-height envelope vs a stock same-layout HAT is
+    reported in stats; callers should keep AIW generation default unless the
+    measured coverage/error is acceptable for their layout.
+    """
+    samples, stats = hat_mesh_samples(
+        template, triangles, selection=selection, cell_size=cell_size,
+        max_samples=max_samples)
+    if len(samples) < 3:
+        stats["generated"] = False
+        return None, stats
+    tris = hat_adjacent_triangles(
+        samples, max_triangles=max_triangles)
+    payload = generate_hat_skeleton(
+        template, samples, triangles=tris)
+    stats.update({"generated": payload is not None,
+                  "polygons": len(tris),
+                  "sample_count": len(samples),
+                  "payload_bytes": len(payload) if payload else 0})
+    return payload, stats
+
+
 def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
                            neighbors: int = 6, edge_ratio: float = 2.0,
                            max_triangles: int = 20000

@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 00:10:00 -0500 - Add experimental mesh-derived HAT terrain sampling with measured limits
+
+- `media_tool.terrain_triangles_from_gmt()`/`terrain_triangles_from_archive()`,
+  `TerrainSampler`, `hat_mesh_samples()`, and
+  `generate_hat_from_mesh_triangles()` extract terrain-material GMT triangles and
+  resample template HAT grids; quick tests in `tests/test_hat_safety.py`.
+- Donington probe report `hat_mesh_sampling_probe_20261215.json`: 412 terrain
+  GMTs/223,979 triangles; median 1.27 m vs stock HAT but p90 21.29 m (overlapping/
+  off-track geometry), so AIW generation remains default; generated probe HAT
+  validates and passes default safety checks.
+
 ## 2026-12-16 00:00:00 -0500 - Classify RF1 Stock-shared damage refs and batch warning samples
 
 - `race07_vehicle_to_gtr2` now maps source `DamageFile=damage` to GTR2's stock
