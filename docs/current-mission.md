@@ -218,7 +218,16 @@ corpus, and all remaining limitations explicitly justified with evidence.
   F1C Malaysia/2002_Sepang `BLUE GRAVEL` (suggest GRVL) in `ALPHDT06.gmt` and
   NT2004 Pocono events `GREENTARMAC` (suggest ROAD) in `BLDG11.gmt`; all
   source-side `advisory_source_material_name_no_rename`, no converter defect,
-  no rename, audit problem_count 0. This supersedes the earlier MAS-only “no
+  no rename, audit problem_count 0. **N28 harness support:** added `f1c`/`nt2004`
+  RAR-overlay converters to `track_audit_harness.py` (scoped metadata-delta
+  source view combining layout configs + unique parent AIW/CAM). Representative
+  harness cases `harness_f1c_sepang_20261216.json` and
+  `harness_nt2004_pocono_20261216.json` are clean: F1C AIW/GDB keys 49/49 and
+  16/16 with 0 drops; NT2004 AIW 65->56 keys with 10 source-only fields (wp_cheat/
+  wp_normal/wp_vect/wp_pitlane/etc.) classified as design-dropped rFactor-only
+  tags and 0 unexplained drops, GDB 30/30; TRK SCN->TRK schema drops 0; aggregate
+  `track_audit_harness_f1c_nt2004_20261216.json` (cumulative harness cases 26:
+  21 clean + 5 classified residuals). This supersedes the earlier MAS-only “no
   config” classification (which missed the RAR `main.dmp` archives); SCGT
   old-schema AIW remains the distinct open blocker. Runtime acceptance remains
   N17/N18.
@@ -264,8 +273,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 396 (0 failures, 8 skipped, 56 modules) | 34.9 s (2026-12-16 run after F1C/NT2004 track material-warning triage) | First for any scoped change |
-| Normal | 605 (0 failures, 10 skipped, 79 modules) | 225.6 s (2026-12-16 run after F1C/NT2004 RAR-overlay track batches; 10 optional sample/binary skips) | Shared/risky code |
+| Quick | 398 (0 failures, 8 skipped, 56 modules) | 34.8 s (2026-12-16 run after F1C/NT2004 RAR harness converter extension) | First for any scoped change |
+| Normal | 607 (0 failures, 10 skipped, 79 modules) | 242.6 s (2026-12-16 run after F1C/NT2004 RAR harness converter extension; 10 optional sample/binary skips) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -1003,7 +1012,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,719 entries / 109,456,747 bytes, SHA-256 clean).
+the sync helper updated it to 1,722 entries / 109,473,782 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1885,7 +1894,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N25 | P1 | Cross-document and archive consistency automation | — | one session | **DONE 2026-12-15**: `tests/test_docs_consistency.py` (7 tests, quick tier) guards dashboard/doc claims + archive MANIFEST/README hashes/bytes/counts; archive manifest/README synced |
 | N26 | P2 | Central TMPDIR helper + randomized/private default output paths + scratch staging | N22 | 1 session | **CODE DONE 2026-12-15** (`tmp_paths.py` + 2 quick tests; `gtr2_drive_linux.py`/`gtr2_x11_nav.py`/`gtr2_screen_nav.py` defaults now random 0600 under `${TMPDIR:-/tmp}/opencode`); scratch staging waits 24h grace for 65 user-owned `/tmp/tmp*` dirs (2 other-user dirs untouched) |
 | N27 | P2 | Durable runtime backup / tmpfiles resilience | user decision | bounded session | **DONE 2026-12-15**: durable 3.6 GB backup at `../gtr2-restored-runtime-20261215/` (symlinks/text refs rewritten; 0 broken prefix links; `umu-run cmd.exe /c ver` exit 0 Windows 10.0.19045); restore steps documented |
-| N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | **DONE 2026-12-16**: `track_audit_harness.py` + quick tests; converters gsc/race07/raceroom/gtl/rf1/**bmw**/**scgt**/existing; scratch auto-clean/`--keep`, audit + metadata delta + compact JSON; **24 archived harness cases (19 clean + 5 classified residuals)** across `track_audit_harness_fresh_20261216.json` (10) + `track_audit_harness_remaining_20261216.json` (14 new: RaceRoom2 Imola/Laguna, BMW Nuerburgring, SCGT ATLN1, AMS Velopark1, Copa Velopark2, SCE Goiania, Lexus Orchard_Lake_Oval, Superleague jarama, TopRace Interlagos, TC2000 Chaco, F1 2002 Hungary clean; F1 2000/F1CS2000 MONTREAL classified source-side old AIW `wp_score` warnings) + fresh NT2004 source-gap `no-configs-in-loose-or-archives`; `track_package_report.audit_package` resolves loose mesh files, samples loose GMTs and records material-warning samples/names |
+| N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | **DONE 2026-12-16**: `track_audit_harness.py` + quick tests; converters gsc/race07/raceroom/gtl/rf1/**bmw**/**scgt**/**f1c**/**nt2004**/existing; scratch auto-clean/`--keep`, audit + metadata delta + compact JSON; **26 archived harness cases (21 clean + 5 classified residuals)** across `track_audit_harness_fresh_20261216.json` (10) + `track_audit_harness_remaining_20261216.json` (14 new: RaceRoom2 Imola/Laguna, BMW Nuerburgring, SCGT ATLN1, AMS Velopark1, Copa Velopark2, SCE Goiania, Lexus Orchard_Lake_Oval, Superleague jarama, TopRace Interlagos, TC2000 Chaco, F1 2002 Hungary clean; F1 2000/F1CS2000 MONTREAL classified source-side old AIW `wp_score` warnings) + fresh NT2004 source-gap `no-configs-in-loose-or-archives` + `track_audit_harness_f1c_nt2004_20261216.json` (F1C Sepang/NT2004 Pocono clean, scoped parent AIW/CAM metadata delta); `track_package_report.audit_package` resolves loose mesh files, samples loose GMTs and records material-warning samples/names |
 | N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **DONE/CLASSIFIED 2026-12-16**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; AMS glass class resolved via `0x20004031` submesh magic (full AMS 43/45 clean, 0 failed members; remaining 3 cars source-side missing HDV) |
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | **DONE 2026-12-16**: NumPy Blowfish JCA (281 KB 0.597→0.020 s; cached 0.013 s) + schedule cache + fast XOR; **Volvo 8/8 models/16 cars/444 meshes/962 members/210 textures clean (50.23 s); RaceRoom1 3/3/38 cars/192/512/240 clean (35.29 s); RaceRoom2 6/6/102 cars/459/1,239/593 clean (73.62 s)**; shared HeadPhysics/Sounds stub refs normalized |
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | **DONE/CLASSIFIED 2026-12-16**: refreshed 25-title `media_gap_20261216.json` with accurate Bink (decode/encode tooling only, no packaging), ANM/FXM/FXA/LMA (parsed; `.ani` adapted; `.anm` unwired), NASCAR `.hdr/.dat` (helper/CLI validate/extract/decode; no auto sound-bank packaging), UI/audio notes; shared UI/Music/Sounds install wiring done in N8; unsupported integration explicitly classified |

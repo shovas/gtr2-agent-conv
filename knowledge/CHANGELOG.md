@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-16 16:30:00 -0500
+- N28/N16: extended `track_audit_harness.py` with `f1c`/`nt2004` RAR-overlay
+  converters and scoped metadata-delta source view (layout configs + unique
+  parent AIW/CAM). F1C Sepang + NT2004 Pocono harness cases clean (AIW/GDB drops
+  0 unexplained; NT2004 10 source-only AIW tags design-dropped as rFactor-only;
+  TRK schema drops 0); reports `harness_f1c_sepang_20261216.json`,
+  `harness_nt2004_pocono_20261216.json`, aggregate
+  `track_audit_harness_f1c_nt2004_20261216.json` (cumulative 26 cases: 21 clean
+  + 5 classified); quick tests updated.
 ## 2026-12-16 16:00:00 -0500
 - N15: triaged all 3 F1C/NT2004 RAR-overlay track material warnings
   (`material_warning_triage_f1c_nt2004_20261216.json`): F1C BLUE GRAVEL

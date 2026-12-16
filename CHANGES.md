@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 16:30:00 -0500 - Extend track audit harness to F1C/NT2004 RAR-overlay tracks (N28/N16)
+
+- Added `f1c` and `nt2004` converters to `track_audit_harness.py`, including archive config extraction and a scoped metadata-delta source view (layout configs plus unique parent AIW/CAM for NT2004 events). Added focused quick tests for conversion summaries, overlay build, and delta-source scoping.
+- New archived harness cases `harness_f1c_sepang_20261216.json` and `harness_nt2004_pocono_20261216.json` are `clean`: F1C AIW/GDB 49/49 and 16/16 keys with 0 drops; NT2004 AIW 65->56 keys with 10 source-only fields classified as `RFACTOR_ONLY_AIW_TAGS` design drops (0 unexplained), GDB 30/30, TRK SCN->TRK schema drops 0 in both.
+- Aggregate `track_audit_harness_f1c_nt2004_20261216.json`: cumulative harness coverage now **26 cases (21 clean + 5 classified residuals)**.
+
 ## 2026-12-16 16:00:00 -0500 - Triage F1C/NT2004 RAR-overlay track material warnings (N15)
 
 - Added warning names/samples to `rar_track_to_gtr2.py` audit summaries and an `--only` layout filter for bounded reruns; extended quick assertions.

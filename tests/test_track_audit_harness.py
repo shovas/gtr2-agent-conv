@@ -102,6 +102,105 @@ class TrackAuditHarnessTest(unittest.TestCase):
         self.assertEqual(bmw["trk_converted"], 2)
         self.assertTrue(bmw["validation_ok"])
 
+    def test_conversion_summary_rar_f1c_nt2004(self):
+        rep = harness._conversion_summary("f1c", {
+            "mas": {"A.mas": {"converted": 2, "failed": 0, "written": 3}},
+            "unresolved_mas": [], "trk_source": "scn",
+            "scn_source": "A.SCN", "trk": "A.trk",
+            "configs": ["A.gdb", "A.AIW"],
+            "parent_config_fallbacks": [],
+            "config_archive": {"files": 10, "bytes": 100},
+        })
+        self.assertEqual(rep["mas_archives"], 1)
+        self.assertEqual(rep["meshes_converted"], 2)
+        self.assertEqual(rep["written_members"], 3)
+        self.assertEqual(rep["scn_source"], "A.SCN")
+        self.assertEqual(rep["config_archive"]["files"], 10)
+
+    def test_rar_converter_uses_archive_overlay_and_delta_source(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            td = Path(td)
+            scratch = td / "scratch"
+            scratch.mkdir()
+            media = td / "Tracks"
+            (media / "Loc" / "RunA").mkdir(parents=True)
+            cfg = td / "cfg_src"
+            (cfg / "Loc" / "RunA").mkdir(parents=True)
+            (cfg / "Loc" / "RunA" / "RunA.SCN").write_text(
+                "CUBEASF\r\n", encoding="latin-1")
+            info = {"archive": str(td / "main.dmp"),
+                    "archive_sha256": "abc", "rel_prefix": "Tracks",
+                    "pattern": "Tracks/*", "files": 3, "bytes": 30,
+                    "extracted_family_root": str(cfg)}
+
+            def fake_extract(archive, prefix, dest):
+                shutil.copytree(cfg, Path(dest) / "Tracks")
+                out = dict(info)
+                out["extracted_family_root"] = str(Path(dest) / "Tracks")
+                return out
+
+            captured = {}
+
+            def fake_build(loc, layout, target, **kwargs):
+                captured.update({"loc": loc, "layout": layout,
+                                 "target": target, **kwargs})
+                (target / "RunA.trk").write_text(
+                    "CUBEASF\r\n", encoding="latin-1")
+                return {
+                    "trk": "RunA.trk", "trk_source": "scn",
+                    "scn_source": "RunA.SCN",
+                    "configs": ["RunA.gdb"],
+                    "parent_config_fallbacks": [],
+                    "unresolved_mas": [],
+                    "mas": {"A.mas": {"converted": 1, "failed": 0,
+                                      "written": 1}}}
+
+            def fake_audit(package, **kwargs):
+                return {
+                    "trks": 1, "trk_refs": 1, "trk_searchpaths": 2,
+                    "trk_mesh_refs": 1, "missing_mas": [],
+                    "missing_trk_meshes": [], "aiw_files": 1,
+                    "aiw_problems": [], "aiw_total_waypoints": 1,
+                    "aiw_grid_entries": 1, "gdb_files": 1,
+                    "gdb_problems": [], "gdb_metadata": [],
+                    "gmt_sampled": 1, "gmt_parse_errors": [],
+                    "material_warnings": 0, "hat_problems": []}
+
+            delta_calls = []
+
+            def fake_delta(family, name, source_dir, converted_dir):
+                delta_calls.append((family, name, str(source_dir),
+                                    str(converted_dir)))
+                return {"status": "clean", "unexplained_drops": {
+                    "aiw": [], "gdb": [], "trk": []}}
+
+            with mock.patch.object(
+                    harness, "_run_converter", return_value={
+                        "trk": "RunA.trk", "trk_source": "scn",
+                        "scn_source": "RunA.SCN",
+                        "configs": ["RunA.gdb"],
+                        "parent_config_fallbacks": [],
+                        "unresolved_mas": [],
+                        "mas": {"A.mas": {"converted": 1, "failed": 0,
+                                          "written": 1}},
+                        "config_archive": info,
+                        "_config_source_layout": str(cfg / "Loc" / "RunA"),
+                    }), \
+                 mock.patch.object(
+                     harness.package_report, "audit_package",
+                     side_effect=fake_audit), \
+                 mock.patch.object(
+                     harness.delta_report, "analyze_pair",
+                     side_effect=fake_delta):
+                res = harness.run_case(
+                    "f1c", "RunA", converter="f1c",
+                    source=media, layout="Loc/RunA", sample_gmt=1,
+                    scratch_root=scratch)
+            self.assertEqual(res["status"], "clean", res["error"])
+            self.assertEqual(len(delta_calls), 1)
+            self.assertEqual(delta_calls[0][2], str(cfg / "Loc" / "RunA"))
+
     def test_scgt_converter_case_real_corpus(self):
         from corpus_paths import CORPUS_ROOT
         root = CORPUS_ROOT / "SportsCarGtUsa"

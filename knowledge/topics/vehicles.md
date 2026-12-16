@@ -419,7 +419,13 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   (80.75 s; 2 advisory material warnings; shared parent AIW/CAM fallback;
   `nt2004_track_config_overlay_20261216.json`). The 3 advisory material warnings
   (F1C BLUE GRAVEL in ALPHDT06.gmt, NT2004 GREENTARMAC in BLDG11.gmt) are triaged
-  source-side no-rename in `material_warning_triage_f1c_nt2004_20261216.json`. **All-layout batch
+  source-side no-rename in `material_warning_triage_f1c_nt2004_20261216.json`.
+  `track_audit_harness.py` now has `f1c`/`nt2004` converters with a scoped
+  metadata-delta source view (layout configs + unique parent AIW/CAM): F1C Sepang
+  and NT2004 Pocono harness cases are clean (AIW/GDB key drops 0 unexplained;
+  NT2004 10 source-only AIW tags classified as rFactor-only design drops; TRK
+  SCN->TRK schema drops 0); aggregate `track_audit_harness_f1c_nt2004_20261216.json`
+  (cumulative 26 cases: 21 clean + 5 classified residuals). **All-layout batch
   2026-12-16:** `layout_detail_groups()` documents 40 groups × 4 trailing detail
   SCNs (SCN4 highest detail) and `convert_all_layouts()` / `--all-layouts`
   converted 40/40 SCN4 layouts (27,061 VRL→GMT per self-contained package, 5,113

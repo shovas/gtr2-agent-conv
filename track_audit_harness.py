@@ -23,7 +23,7 @@ import track_metadata_delta_report as delta_report  # noqa: E402
 import track_package_report as package_report  # noqa: E402
 
 CONVERTERS = ("gsc", "race07", "raceroom", "gtl", "rf1", "bmw", "scgt",
-              "existing")
+              "f1c", "nt2004", "existing")
 _CONFIG_SUFFIXES = (".aiw", ".gdb", ".trk", ".scn")
 
 
@@ -83,6 +83,27 @@ def _conversion_summary(converter: str, report: dict) -> dict:
         out["validation_ok"] = validation.get("ok")
         out["validation_problems"] = validation.get("problem_count", 0)
         out["validation_samples"] = validation.get("problems", [])[:5]
+    elif converter in ("f1c", "nt2004"):
+        mas = report.get("mas") or {}
+        converted = failed = written = 0
+        for value in mas.values():
+            if isinstance(value, dict):
+                converted += int(value.get("converted", 0))
+                failed += int(value.get("failed", 0))
+                written += int(value.get("written", 0))
+        out.update({
+            "mas_archives": len(mas),
+            "meshes_converted": converted,
+            "failed_members": failed,
+            "written_members": written,
+            "unresolved_mas": report.get("unresolved_mas", []),
+            "trk_source": report.get("trk_source"),
+            "scn_source": report.get("scn_source"),
+            "trk": report.get("trk"),
+            "configs": report.get("configs", []),
+            "parent_config_fallbacks": report.get("parent_config_fallbacks", []),
+            "config_archive": report.get("config_archive"),
+        })
     elif converter == "scgt":
         archives = report.get("archives") or {}
         converted = sum(int(v.get("converted", 0)) for v in archives.values()
@@ -182,6 +203,10 @@ def _run_converter(converter: str, source: Path | None,
         result = dict(report)
         result["validation"] = validation
         return result
+    if converter in ("f1c", "nt2004"):
+        return _run_rar_track(
+            converter, source, layout, target,
+            limit=limit, jobs=jobs, name=name)
     if converter == "scgt":
         if source is None or layout is None:
             raise ValueError("scgt converter requires --source (SCGT root or "
@@ -202,6 +227,84 @@ def _run_converter(converter: str, source: Path | None,
             result["error"] = "; ".join(result.get("errors") or ["SCGT failed"])
         return result
     raise ValueError(f"unsupported converter: {converter}")
+
+
+def _rar_layout_key(media_root: Path, layout: Path | str) -> str:
+    raw = str(layout).replace("\\", "/").strip("/")
+    lp = Path(layout)
+    if lp.is_absolute():
+        try:
+            raw = lp.resolve().relative_to(media_root.resolve()).as_posix()
+        except ValueError:
+            raw = lp.name
+    for prefix in ("SeasonData/Circuits/", "Season04/Tracks/"):
+        if raw.lower().startswith(prefix.lower()):
+            raw = raw[len(prefix):]
+    return raw
+
+
+def _run_rar_track(converter: str, source: Path | None,
+                   layout: Path | None, target: Path,
+                   *, limit: int, jobs: int, name: str | None) -> dict:
+    if layout is None:
+        raise ValueError(f"{converter} converter requires --layout layout key")
+    import config_archive
+    import rar_track_to_gtr2
+    import track_to_gtr2
+    media_root = Path(source) if source is not None else Path(
+        rar_track_to_gtr2.family_track_root(converter))
+    if converter == "f1c" and (media_root / "SeasonData/Circuits").is_dir():
+        media_root = media_root / "SeasonData/Circuits"
+    elif converter == "nt2004" and (media_root / "Season04/Tracks").is_dir():
+        media_root = media_root / "Season04/Tracks"
+    archive = config_archive.find_config_archive(media_root)
+    if archive is None:
+        raise ValueError(f"no RAR config archive found near {media_root}")
+    if not config_archive.is_rar_archive(archive):
+        raise ValueError(f"not a RAR config archive: {archive}")
+    rel_prefix = config_archive.relative_prefix_for_root(archive, media_root)
+    cfg_base = target.parent / "rar_cfg"
+    info = config_archive.extract_subtree(archive, rel_prefix, cfg_base)
+    cfg_root = Path(info["extracted_family_root"])
+    key = _rar_layout_key(media_root, layout)
+    cfg_layout = cfg_root / Path(key)
+    if not cfg_layout.is_dir():
+        raise ValueError(f"layout {key!r} not found in extracted configs")
+    report = track_to_gtr2.build(
+        media_root / Path(key).parent, media_root / Path(key), target,
+        limit=limit, jobs=jobs, name=name or Path(key).name,
+        config_location=cfg_layout.parent, config_layout=cfg_layout,
+        referenced_only=True)
+    # Build a small metadata-only source view containing the layout configs
+    # plus a unique parent AIW/CAM when the layout omits them (NT2004 event
+    # dirs share location-level AIW/CAM). This keeps metadata-delta comparison
+    # scoped to this layout instead of sibling events.
+    delta_dir = target.parent / "rar_delta_source"
+    if delta_dir.exists():
+        shutil.rmtree(delta_dir)
+    delta_dir.mkdir(parents=True)
+    present_suffixes = set()
+    for path in sorted(cfg_layout.iterdir()):
+        if path.is_file() and path.suffix.lower() in (
+                ".scn", ".aiw", ".gdb", ".cam", ".cin", ".trk"):
+            shutil.copyfile(path, delta_dir / path.name)
+            present_suffixes.add(path.suffix.lower())
+    for suffix in (".aiw", ".cam", ".cin", ".gdb", ".scn", ".trk"):
+        if suffix in present_suffixes:
+            continue
+        parents = sorted(
+            p for p in cfg_layout.parent.iterdir()
+            if p.is_file() and p.suffix.lower() == suffix)
+        if len(parents) == 1:
+            shutil.copyfile(parents[0], delta_dir / parents[0].name)
+    report = dict(report)
+    report["config_archive"] = {
+        k: info.get(k) for k in (
+            "archive", "archive_sha256", "rel_prefix", "pattern",
+            "files", "bytes")}
+    report["_config_source_layout"] = str(delta_dir)
+    report["_config_source_location"] = str(cfg_layout.parent)
+    return report
 
 
 def _audit_problem_count(audit: dict) -> int:
@@ -268,6 +371,7 @@ def run_case(family: str, name: str, *, converter: str = "existing",
     package_p = Path(package) if package is not None else None
     work: Path | None = None
     conversion = None
+    conversion_report = None
     exit_error = None
     try:
         if converter == "existing":
@@ -286,6 +390,7 @@ def run_case(family: str, name: str, *, converter: str = "existing",
             report = _run_converter(
                 converter, source_p, layout_p, target,
                 limit=limit, jobs=jobs, content_dir=content_p, name=name)
+            conversion_report = report
             conversion = _conversion_summary(converter, report)
             conversion["duration_s"] = round(time.monotonic() - conv_started, 2)
             if report.get("error"):
@@ -308,7 +413,14 @@ def run_case(family: str, name: str, *, converter: str = "existing",
             audit_target, content_dir=audit_content, sample_gmt=sample_gmt)
         a_summary = _audit_summary(audit)
         delta = None
-        if converter != "scgt" and source_p is not None and source_p.is_dir():
+        rar_delta_source = None
+        if converter in ("f1c", "nt2004") and conversion_report:
+            rar_delta_source = conversion_report.get("_config_source_layout")
+        if converter in ("f1c", "nt2004"):
+            if rar_delta_source:
+                delta = delta_report.analyze_pair(
+                    family, name, rar_delta_source, audit_target)
+        elif converter != "scgt" and source_p is not None and source_p.is_dir():
             delta_source = source_p
             if layout_p is not None and layout_p.is_dir():
                 # Prefer the layout directory when it carries its own metadata;
@@ -394,6 +506,9 @@ def main(argv: list[str] | None = None) -> int:
     source_arg = args.source
     if converter in ("gtl", "rf1", "bmw") and source_arg is None:
         source_arg = args.layout
+    if converter in ("f1c", "nt2004") and source_arg is None:
+        import rar_track_to_gtr2
+        source_arg = str(rar_track_to_gtr2.family_track_root(converter))
     if converter == "scgt" and name and name.lower().endswith(".scn"):
         name = Path(name).stem
     try:
