@@ -2,6 +2,23 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 11:00:00 -0500 - Triage Imola material warnings and sweep remaining track titles (N15/N28)
+
+- `track_package_report.audit_package` now retains material-warning samples and
+  material-name counts; harness reports include them. Triage of RaceRoom2 Imola's
+  **5 warnings** (`material_warning_triage_rr2_imola_20261216.json`): all 5
+  sampled `Models/08_WEED00..04.gmt` use source material `LIGHT_GRASS_WEED`,
+  advisory terrain-prefix naming (`suggest prefix GRAS`), classified
+  source-side `advisory_source_material_name_no_rename`; audit problems 0.
+- Added **10 fresh harness cases** for remaining titles: AMS `Velopark1`, Copa
+  `Velopark2`, SCE `Goiania`, Lexus `Orchard_Lake_Oval`, Superleague `jarama`,
+  TopRace `Interlagos`, TC2000 `Chaco`, F1 2002 `Hungary` all **clean** (delta
+  clean); F1 2000/F1CS2000 `MONTREAL` classified source-side old-AIW `wp_score`
+  checkpoint warnings (1,008 each; mesh/delta clean). Aggregate
+  `track_audit_harness_remaining_20261216.json` now covers 14 new cases
+  (12 clean + 2 classified); cumulative harness coverage **24 cases (19 clean
+  + 5 classified residuals)** plus NT2004 classified source-gap.
+
 ## 2026-12-16 10:30:00 -0500 - Extend track audit harness to BMW/SCGT and fresh RaceRoom2 cases (N15/N28)
 
 - `track_audit_harness.py` adds `bmw` (`.bmw` locations via `rf1_whole_game`)

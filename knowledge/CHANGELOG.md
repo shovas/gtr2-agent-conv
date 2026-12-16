@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-16 11:00:00 -0500
+- N15/N28: audit_package captures material warning samples/names; triaged Imola
+  5 warnings as source-side `LIGHT_GRASS_WEED` advisory prefix naming (suggest
+  GRAS, no rename, problems 0; `material_warning_triage_rr2_imola_20261216.json`).
+  Added 10 fresh harness cases (AMS/Copa/SCE/Lexus/Superleague/TopRace/TC2000/
+  F1 2002 clean; F1 2000/F1CS2000 MONTREAL source-side old-AIW wp_score warnings),
+  aggregate remaining report now 14 new cases (12 clean/2 classified); cumulative
+  24 cases (19 clean/5 classified) + NT2004 classified source gap.
 ## 2026-12-16 10:30:00 -0500
 - N15/N28: harness adds `bmw`/`scgt` converters and loose `.gmt` audit
   sampling; fresh RaceRoom2 Imola_2008/Laguna_Seca, BMW Nuerburgring and SCGT

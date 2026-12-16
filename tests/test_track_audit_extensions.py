@@ -100,6 +100,33 @@ class TrackAuditExtensionsTest(unittest.TestCase):
             self.assertIn("loose:Models/body.gmt",
                           sampled["gmt_parse_errors"][0])
 
+    def test_material_warning_samples_and_names_captured(self):
+        import types
+        from unittest import mock
+        import gmt_format
+        import validate_materials
+        warning = ("material 'LIGHT_GRASS_WEED' looks like terrain but lacks "
+                   "a SimBin prefix; suggest prefix GRAS")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = Path(td) / "WarnPkg"
+            pkg.mkdir()
+            (pkg / "weed.gmt").write_bytes(b"fake")
+            with mock.patch.object(gmt_format, "parse_gmt",
+                                   return_value=types.SimpleNamespace(
+                                       meshes=[object()])), \
+                 mock.patch.object(validate_materials, "check_gmt",
+                                   return_value=[warning]):
+                res = reporter.audit_package(pkg, sample_gmt=1)
+            self.assertEqual(res["material_warnings"], 1)
+            self.assertEqual(res["material_warning_names"],
+                             {"LIGHT_GRASS_WEED": 1})
+            self.assertEqual(res["material_warning_samples"][0]["gmt"],
+                             "loose:weed.gmt")
+            self.assertIn("warning", res["material_warning_samples"][0])
+            self.assertIn("lacks a SimBin prefix",
+                          res["material_warning_samples"][0]["warning"])
+
     def test_stock_hat_validates_when_corpus_present(self):
         hdir = CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
         hats = sorted(hdir.glob("*.hat")) if hdir.is_dir() else []

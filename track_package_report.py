@@ -144,6 +144,7 @@ def audit_package(package: Path, content_dir: Path | None = None,
         "gdb_files": 0, "gdb_problems": [], "gdb_metadata": [],
         "hat_files": 0, "hat_gzip": 0, "hat_valid": 0, "hat_problems": [],
         "gmt_sampled": 0, "gmt_parse_errors": [], "material_warnings": 0,
+        "material_warning_samples": [], "material_warning_names": {},
     }
     trk_mesh_refs: set[str] = set()
     for trk in sorted(list(package.glob("*.trk")) + list(package.glob("*.TRK"))):
@@ -274,8 +275,17 @@ def audit_package(package: Path, content_dir: Path | None = None,
                 if not parsed.meshes:
                     result["gmt_parse_errors"].append(f"{label}: no meshes")
                 else:
-                    result["material_warnings"] += len(
-                        validate_materials.check_gmt(data, label))
+                    warnings = validate_materials.check_gmt(data, label)
+                    result["material_warnings"] += len(warnings)
+                    for warning in warnings:
+                        if len(result["material_warning_samples"]) < 20:
+                            result["material_warning_samples"].append({
+                                "gmt": label, "warning": warning})
+                        name_match = re.search(r"material '([^']+)'", warning)
+                        name = (name_match.group(1) if name_match
+                                else "unknown")
+                        names = result["material_warning_names"]
+                        names[name] = names.get(name, 0) + 1
             except Exception as exc:
                 result["gmt_parse_errors"].append(
                     f"{label}: {type(exc).__name__}: {exc}")

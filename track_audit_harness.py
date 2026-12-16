@@ -234,6 +234,9 @@ def _audit_summary(audit: dict) -> dict:
         "gdb_metadata": audit.get("gdb_metadata", []),
         "gmt_sampled": audit.get("gmt_sampled", 0),
         "material_warnings": audit.get("material_warnings", 0),
+        "material_warning_samples": audit.get(
+            "material_warning_samples", [])[:10],
+        "material_warning_names": audit.get("material_warning_names", {}),
         "hat_files": audit.get("hat_files", 0),
         "hat_valid": audit.get("hat_valid", 0),
         "problems": problems,

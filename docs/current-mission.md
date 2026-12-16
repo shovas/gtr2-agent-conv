@@ -209,8 +209,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 383 (0 failures, 8 skipped, 54 modules) | 35.2 s (2026-12-16 run after N15/N28 fresh harness cases + loose GMT audit sampling) | First for any scoped change |
-| Normal | 592 (0 failures, 10 skipped, 77 modules) | 217.9 s (2026-12-16 run after N15/N28 fresh harness cases + loose GMT audit sampling; 10 optional sample/binary skips) | Shared/risky code |
+| Quick | 384 (0 failures, 8 skipped, 54 modules) | 33.3 s (2026-12-16 run after material-warning triage + remaining fresh harness cases) | First for any scoped change |
+| Normal | 593 (0 failures, 10 skipped, 77 modules) | 347.1 s (2026-12-16 run after material-warning triage + remaining fresh harness cases; 10 optional sample/binary skips; 300 s budget warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -948,7 +948,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,695 entries / 107,711,328 bytes, SHA-256 clean).
+the sync helper updated it to 1,706 entries / 107,775,038 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1817,7 +1817,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | **DONE/REOPENED-THEN-RESOLVED 2026-12-16**: fresh 9-family triage `track_reject_triage_20261216.json` sampled 746 members (AMS/Copa/GSC/Lexus/RF1/SCE/Superleague/TC2000/Top Race) -> **746 ok / 0 failed**; prior `encrypted_no_submeshes` rejects were the omitted `0x20004031` magic (now in `gmt_semantic.MAGIC_LO`), not a quality-gate/decoder dead end |
 | N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | **PROBED 2026-12-15/16**: `hat_safety.py` metrics/validator + tests; `media_tool.terrain_triangles_from_*`/`TerrainSampler`/`hat_mesh_samples`/`generate_hat_from_mesh_triangles` + tests; Donington probe 412 terrain GMTs/223,979 tris, median 1.27 m vs stock HAT but p90 21.29 m -> documented limit, AIW remains default; generated probe validates/clean safety |
 | N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | **DONE/CLASSIFIED 2026-12-15**: material-aware report 107 refs/150 instances -> 32 missing_source, 61 ambiguous exact payload, 14 ambiguous stem; 98 refs with GMT/material/shader contexts, 9 without historical hints; no unique source payload over whole GameData (resolver correct); converter records `unresolved_ref_contexts` + tests |
-| N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | **PROGRESSED 2026-12-16**: `track_package_report.audit_package` now also samples loose `.gmt` files (RaceRoom-style packages) for parse/material warnings; fresh harness cases for RaceRoom2 `Imola_2008` (1,592 GMT/1,584 mesh refs/1,243 waypoints, 5 advisory material warnings on 5 sampled GMTs) and `Laguna_Seca` (1,149 GMT/1,021 mesh refs/1,045 waypoints), BMW `Nuerburgring` (2 TRKs/7 archives/802 mesh refs/2,169 waypoints), SCGT `ATLN1` (465 VRL/129 BMP/257 mesh refs, old-schema AIW classified blocked) and fresh NT2004 source-gap (26 locations/119 archives, 0 config members) **all clean/classified**; aggregate `track_audit_harness_remaining_20261216.json`; remaining combined-install/material-fidelity coverage open |
+| N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | **PROGRESSED 2026-12-16**: `track_package_report.audit_package` samples loose `.gmt` files and captures material warning samples/names; **5 Imola warnings triaged** (`material_warning_triage_rr2_imola_20261216.json`): all 5 sampled `Models/08_WEED00..04.gmt` carry source material `LIGHT_GRASS_WEED` (suggest `GRAS`), advisory source-side naming, no rename, audit problems 0; **14 fresh remaining-title harness cases** (12 clean, 2 classified old F1 AIW `wp_score` warnings; AMS/Copa/SCE synthesized TRK mesh-list note) + NT2004 classified source-gap (`track_audit_harness_remaining_20261216.json`); cumulative 24 cases (19 clean/5 classified residuals); remaining combined-install/material-fidelity coverage open |
 | N16 | P2 | Track AIW/GDB/session/HAT-template gap closure | N8, N13 | 1 session | **DONE OFFLINE 2026-12-16**: `track_metadata_decision_report.py` + quick tests; scanned 25 source title track roots (147 source HATs all valid: 24 same-layout stock template-transfer layouts with 12 bounded height matches, 84 regeneration layouts, 593 source-side omission layouts; runtime `UserData/LOG/HAT` caches excluded); aggregated 23 archived delta/harness cases (23 clean/0 review, 112 explained AIW drops, source-side missing keys classified); RaceRoom converter now omits source `ver008` HAT cache for regeneration; report `hat_track_metadata_decisions_20261216.json`; SCGT archive-only/NT2004 no-config remain under N32/source-gap, runtime HAT load under N17/N18 |
 | N17 | P0 | External runtime harness + stock-control acceptance matrix (blocked) | Capable host | ≤4 attempts/when unblocked | Ready-to-run handoff; stock→converted matrix evidence; runtime logs archived |
 | N18 | P0 | Runtime follow-ups: FootController/telemetry, inertia, pit-spot, global-material, Brno/HAT (blocked) | N17 | bounded attempts when unblocked | Each item root-caused/fixed or exact blocker documented in current-mission/negative index |
@@ -1830,7 +1830,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N25 | P1 | Cross-document and archive consistency automation | — | one session | **DONE 2026-12-15**: `tests/test_docs_consistency.py` (7 tests, quick tier) guards dashboard/doc claims + archive MANIFEST/README hashes/bytes/counts; archive manifest/README synced |
 | N26 | P2 | Central TMPDIR helper + randomized/private default output paths + scratch staging | N22 | 1 session | **CODE DONE 2026-12-15** (`tmp_paths.py` + 2 quick tests; `gtr2_drive_linux.py`/`gtr2_x11_nav.py`/`gtr2_screen_nav.py` defaults now random 0600 under `${TMPDIR:-/tmp}/opencode`); scratch staging waits 24h grace for 65 user-owned `/tmp/tmp*` dirs (2 other-user dirs untouched) |
 | N27 | P2 | Durable runtime backup / tmpfiles resilience | user decision | bounded session | **DONE 2026-12-15**: durable 3.6 GB backup at `../gtr2-restored-runtime-20261215/` (symlinks/text refs rewritten; 0 broken prefix links; `umu-run cmd.exe /c ver` exit 0 Windows 10.0.19045); restore steps documented |
-| N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | **DONE 2026-12-16**: `track_audit_harness.py` + quick tests; converters gsc/race07/raceroom/gtl/rf1/**bmw**/**scgt**/existing; scratch auto-clean/`--keep`, audit + metadata delta + compact JSON; **14 fresh harness cases** (11 clean, 3 classified residuals) archived in `track_audit_harness_fresh_20261216.json` + `track_audit_harness_remaining_20261216.json` (new RaceRoom2 Imola/Laguna, BMW Nuerburgring, SCGT ATLN1 all clean) + fresh NT2004 source-gap classification; `track_package_report.audit_package` resolves loose nested mesh files and samples loose GMTs |
+| N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | **DONE 2026-12-16**: `track_audit_harness.py` + quick tests; converters gsc/race07/raceroom/gtl/rf1/**bmw**/**scgt**/existing; scratch auto-clean/`--keep`, audit + metadata delta + compact JSON; **24 archived harness cases (19 clean + 5 classified residuals)** across `track_audit_harness_fresh_20261216.json` (10) + `track_audit_harness_remaining_20261216.json` (14 new: RaceRoom2 Imola/Laguna, BMW Nuerburgring, SCGT ATLN1, AMS Velopark1, Copa Velopark2, SCE Goiania, Lexus Orchard_Lake_Oval, Superleague jarama, TopRace Interlagos, TC2000 Chaco, F1 2002 Hungary clean; F1 2000/F1CS2000 MONTREAL classified source-side old AIW `wp_score` warnings) + fresh NT2004 source-gap `no-configs-in-loose-or-archives`; `track_package_report.audit_package` resolves loose mesh files, samples loose GMTs and records material-warning samples/names |
 | N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **DONE/CLASSIFIED 2026-12-16**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; AMS glass class resolved via `0x20004031` submesh magic (full AMS 43/45 clean, 0 failed members; remaining 3 cars source-side missing HDV) |
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | **DONE 2026-12-16**: NumPy Blowfish JCA (281 KB 0.597→0.020 s; cached 0.013 s) + schedule cache + fast XOR; **Volvo 8/8 models/16 cars/444 meshes/962 members/210 textures clean (50.23 s); RaceRoom1 3/3/38 cars/192/512/240 clean (35.29 s); RaceRoom2 6/6/102 cars/459/1,239/593 clean (73.62 s)**; shared HeadPhysics/Sounds stub refs normalized |
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | **DONE/CLASSIFIED 2026-12-16**: refreshed 25-title `media_gap_20261216.json` with accurate Bink (decode/encode tooling only, no packaging), ANM/FXM/FXA/LMA (parsed; `.ani` adapted; `.anm` unwired), NASCAR `.hdr/.dat` (helper/CLI validate/extract/decode; no auto sound-bank packaging), UI/audio notes; shared UI/Music/Sounds install wiring done in N8; unsupported integration explicitly classified |
@@ -2753,6 +2753,28 @@ archived config members, `no-configs-in-loose-or-archives`). All 4 harness cases
 status `clean`; new aggregate summary 4 cases/4 clean/0 problems, 1 classified
 source-gap case, 5 advisory material warnings on the Imola sample.
 
+**Remaining title sweep + Imola warning triage 2026-12-16**: added 10 more fresh
+harness cases to the aggregate: **8 clean** — AMS `Velopark1` (4 MAS/1,396
+mesh→GMT/0 failed, delta clean; synthesized TRK has no MeshFile list), Copa
+`Velopark2` (4 MAS/1,883/0 failed, delta clean; same TRK note), SCE `Goiania`
+(3 MAS/942/0 failed, delta clean; same TRK note), Lexus `Orchard_Lake_Oval`
+(333 meshes/275 mesh refs/delta clean), Superleague `jarama` (219/207/delta
+clean), TopRace `Interlagos` (3,659/2,713/delta clean), TC2000 `Chaco`
+(717/394/delta clean), F1 2002 `Hungary` (665/433/delta clean) — and **2
+classified residuals**: F1 2000 and F1CS2000 `MONTREAL` each convert 1,391
+meshes/0 failed with delta clean but audit reports 1,008 source-side old-AIW
+`wp_score` checkpoint warnings (`20`/`-1` outside `0..2`) across 2 AIWs. Aggregate
+`track_audit_harness_remaining_20261216.json` now covers **14 fresh cases
+(12 clean + 2 classified)**; with the original 10 that is **24 cases (19 clean +
+5 classified residuals)** plus NT2004 classified source-gap. Imola material
+warnings classified in `material_warning_triage_rr2_imola_20261216.json`: all 5
+samples (`loose:Models/08_WEED00..04.gmt`) share source material
+`LIGHT_GRASS_WEED`, warning `looks like terrain but lacks a SimBin prefix;
+suggest prefix GRAS`; classification `advisory_source_material_name_no_rename`
+(source-side, not a converter defect, no rename per existing policy; audit
+`problem_count=0`). `audit_package`/harness reports now retain
+`material_warning_samples` and `material_warning_names` for future triage.
+
 **Done-when**: every track title has a dated audit summary and no unexplained
 missing refs; source-side/fidelity gaps explicitly listed with counts and evidence.
 **Budget**: 1 session + bounded audits.
@@ -3492,12 +3514,19 @@ below is an executable next step; update the matching card/queue when it lands.
   4,009 GMTs/0 failed/546 copied/542 media decrypted with 1 source-missing
   `3d_l_people48.gmt`. **2026-12-16 additional fresh cases** (`harness_*_20261216.json`,
   aggregate `track_audit_harness_remaining_20261216.json`): added harness converters
-  `bmw` and `scgt` plus loose `.gmt` sampling in `track_package_report.audit_package`;
-  RaceRoom2 `Imola_2008`/`Laguna_Seca`, BMW `Nuerburgring`, SCGT `ATLN1` all status
-  **clean** (4/4, 0 audit problems; details in N15 section), and fresh NT2004
-  source-gap `track_source_gap_nt2004_20261216.json` confirms 0 config members across
-  119 archives (`no-configs-in-loose-or-archives`). Combined harness coverage is now
-  **14 cases: 11 clean + 3 classified residuals** plus NT2004 classified source gap.
+  `bmw` and `scgt` plus loose `.gmt` sampling and material-warning sample/name
+  capture in `track_package_report.audit_package`; **24 archived harness cases
+  (19 clean + 5 classified residuals)** total = original 10 + 14 new:
+  RaceRoom2 `Imola_2008`/`Laguna_Seca`, BMW `Nuerburgring`, SCGT `ATLN1`, AMS
+  `Velopark1`, Copa `Velopark2`, SCE `Goiania`, Lexus `Orchard_Lake_Oval`,
+  Superleague `jarama`, TopRace `Interlagos`, TC2000 `Chaco`, F1 2002 `Hungary`
+  all clean; F1 2000/F1CS2000 `MONTREAL` classified source-side old-AIW
+  `wp_score` checkpoint warnings (1,008 each; mesh/delta clean). Fresh NT2004
+  source-gap `track_source_gap_nt2004_20261216.json` confirms 0 config members
+  across 119 archives (`no-configs-in-loose-or-archives`). Imola's 5 advisory
+  material warnings triaged in `material_warning_triage_rr2_imola_20261216.json`
+  as source material `LIGHT_GRASS_WEED` advisory prefix naming (suggest GRAS; no
+  rename; audit problems 0).
 - **Why:** Extended track audits used ad-hoc scratch packages and were cleaned; many
   titles still lack a fresh audit/delta; archived coverage report is historical.
 - **Steps:**
