@@ -657,6 +657,31 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             result = pipeline.validate_output(dst)
             self.assertTrue(result["ok"], result["errors"])
 
+    def test_overlay_car_include_chain_expands_via_vfs(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            src = base / "mod" / "TinyInclude"
+            src.mkdir(parents=True)
+            (src / "Tiny.eng").write_bytes(
+                b"RPMTorque=(0,0,0)\r\nRPMTorque=(6000,0,300)\r\n")
+            overlay = {
+                "Tiny.car": b'include=inc\\Base.INCCAR\r\nNumber=7\r\n',
+                "Inc/Base.inccar": (
+                    b"HDVehicle=Tiny.hdc\r\n"
+                    b"classes=\"GT3, Custom\"\r\n"),
+                "Inc/Child.inccar": b"Team=\"Overlay Team\"\r\n",
+            }
+            dst = base / "converted"
+            report = pipeline.convert_car(
+                src, dst, source_overlays=overlay, auto_embedded=False)
+            car = (dst / "Tiny.car").read_text(encoding="latin-1")
+            self.assertEqual(report["car_stubs"], 1)
+            self.assertNotIn("include=", car)
+            self.assertIn("HDVehicle=Tiny.hdc", car)
+            self.assertIn('classes="GT3, Custom"', car)
+            self.assertIn("Number=7", car)
+
     def test_per_vehicle_upgrade_cas_variants(self):
         """UpgradeClass AI selections produce per-vehicle `.cas` files."""
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:

@@ -1561,25 +1561,41 @@ def _rewrite_mesh_extensions(text: str) -> str:
     return "".join(out)
 
 
-def _expand_includes(path: Path, data: bytes,
-                     seen: frozenset[Path] = frozenset()) -> bytes:
+def _expand_includes(path: Path | None, data: bytes,
+                     seen: frozenset = frozenset(), *,
+                     vfs=None, rel: Path | None = None) -> bytes:
     """Expand nested `.car`/`.inccar` include chains.
 
     Nine Race07 `.inccar` files (Caterham, RadicalSR3, RadicalSR4) include
     another `.inccar`; a single-pass expansion left a live `include=` line in
-    the converted `.car` and failed structural validation.
+    the converted `.car` and failed structural validation. With a
+    :class:`SourceVFS`, includes resolve through loose/overlay/embedded virtual
+    entries too (including case-insensitive and parent-relative paths).
     """
     lines = data.decode("latin-1").splitlines(keepends=True)
     out: list[str] = []
     for line in lines:
         match = re.match(r"^\s*include\s*=\s*(.+?)\s*$", line, re.I)
         if match:
-            included = (path.parent /
-                        match.group(1).replace("\\", "/")).resolve()
-            if included.is_file() and included not in seen:
-                child = frozenset(seen | {included})
-                out.append(_expand_includes(
-                    included, _decrypt(included.read_bytes()), child).decode("latin-1"))
+            include_ref = match.group(1)
+            if vfs is not None and rel is not None:
+                entry, _info = vfs.lookup(include_ref, from_rel=rel)
+                if entry is not None:
+                    key = ("vfs", entry.rel.as_posix().lower())
+                    if key not in seen:
+                        child = frozenset(seen | {key})
+                        out.append(_expand_includes(
+                            entry.path, _decrypt(entry.read()), child,
+                            vfs=vfs, rel=entry.rel).decode("latin-1"))
+                continue
+            if path is not None:
+                included = (path.parent /
+                            include_ref.replace("\\", "/")).resolve()
+                if included.is_file() and included not in seen:
+                    child = frozenset(seen | {included})
+                    out.append(_expand_includes(
+                        included, _decrypt(included.read_bytes()), child,
+                        vfs=vfs).decode("latin-1"))
             continue
         out.append(line)
     return "".join(out).encode("latin-1")
@@ -1928,9 +1944,12 @@ def convert_car(source: str | Path, target: str | Path,
         if source_file is not None and source_file.is_file():
             source_file = source_file.resolve()
             car_files[rel] = _expand_includes(
-                source_file, data, frozenset({source_file}))
+                source_file, data, frozenset({("disk", source_file)}),
+                vfs=vfs, rel=rel)
         else:
-            car_files[rel] = data
+            car_files[rel] = _expand_includes(
+                None, data, frozenset({("vfs", rel.as_posix().lower())}),
+                vfs=vfs, rel=rel)
         report["car_stubs"] += 1
 
     # External shared MAS references (e.g. vehicle_commonmaps.mas) are

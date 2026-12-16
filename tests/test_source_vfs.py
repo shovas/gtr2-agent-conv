@@ -36,6 +36,38 @@ class SourceVFSTest(unittest.TestCase):
             self.assertEqual(pref.get("car.hdv").read(), b"overlay-data")
             self.assertTrue(any("overlay wins" in c for c in pref.collisions))
 
+    def test_lookup_relative_root_and_ambiguous_basename(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td) / "Car"
+            (root / "Sub").mkdir(parents=True)
+            (root / "A").mkdir()
+            (root / "B").mkdir()
+            (root / "Sub" / "Base.inccar").write_bytes(b"base")
+            (root / "A" / "Shared.ini").write_bytes(b"a")
+            (root / "B" / "Shared.ini").write_bytes(b"b")
+            vfs = SourceVFS.from_source(
+                root, overlays={"Overlay/Extra.ini": b"overlay"},
+                auto_embedded=False)
+            # Relative Windows path, case-insensitive.
+            entry, info = vfs.lookup(
+                r"sub\BASE.INCCAR", from_rel="Sub/Child.car")
+            self.assertEqual(entry.read(), b"base")
+            self.assertEqual(info["status"], "relative")
+            # Root-relative exact path.
+            entry, info = vfs.lookup("overlay/extra.ini")
+            self.assertEqual(entry.read(), b"overlay")
+            self.assertEqual(info["status"], "exact")
+            # Ambiguous basename reports candidates and deterministic tie-break.
+            entry, info = vfs.lookup("shared.ini", from_rel="Other/Car.car")
+            self.assertEqual(entry.read(), b"a")
+            self.assertEqual(info["status"], "ambiguous")
+            self.assertEqual(info["candidate_count"], 2)
+            self.assertEqual(info["chosen"], "A/Shared.ini")
+            missing, info = vfs.lookup("nope.ini")
+            self.assertIsNone(missing)
+            self.assertEqual(info["status"], "missing")
+
     def test_loose_case_collision_tracked(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

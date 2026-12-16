@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 00:45:00 -0500 - Route car include chains through SourceVFS lookup
+
+- Added `SourceVFS.lookup()` with deterministic relative/exact/basename
+  precedence, case-insensitive virtual paths and ambiguity candidate reporting.
+- `race07_vehicle_to_gtr2._expand_includes()` now resolves `.car`/`.inccar`
+  include chains via SourceVFS, including overlay-only `.car` files and
+  Windows/case-insensitive paths; tests added. N2 helper routing continues.
+
 ## 2026-12-16 00:35:00 -0500 - Fix runner skip accounting and complete skipped-test audit
 
 - `run_tests.py` worker records now preserve `skip_details`; `AggregatedResult.skipped`

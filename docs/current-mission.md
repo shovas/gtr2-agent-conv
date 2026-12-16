@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 342 (0 failures, 8 skipped, 51 modules) | 40.1 s (2026-12-16 run with skip-detail reporting; 8 optional sample/binary skips) | First for any scoped change |
+| Quick | 344 (0 failures, 8 skipped, 51 modules) | 38.5 s (2026-12-16 run after VFS lookup/include routing tests) | First for any scoped change |
 | Normal | 551 (0 failures, 10 skipped, 74 modules) | 552.7 s (2026-12-16 run with skip-detail reporting; 10 optional sample/binary skips; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -1783,7 +1783,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | ID | Priority | Task | Depends on | Budget | Done-when |
 |---|---|---|---|---|---|
 | N1 | P0 | Integrate EXE-embedded vehicle configs for AMS/SCE/Copa | — | 1 session + bounded samples | **CORE DONE 2026-12-15**: SCE/Copa/AMS overlays decode; AMS 1,307/1,310 core-complete via `.index` GUID key map + LZMA; ARC_Camaro clean. Remaining: full AMS batch/report + 3 missing hdv names |
-| N2 | P0 | Explicit source/VFS resolver for mods, archives, overlays and shared MAS | — | 1 session | Arbitrary mod layout and embedded resources resolve deterministically; tests |
+| N2 | P0 | Explicit source/VFS resolver for mods, archives, overlays and shared MAS | — | 1 session | **PARTIAL 2026-12-16**: `SourceVFS.lookup()` deterministic relative/exact/basename resolution with ambiguity candidates; `.car/.inccar` include chains route through VFS (overlay/case-insensitive); tests; remaining helper-wide texture/shared-MAS routing |
 | N3 | P1 | Corpus-wide `.veh` packaging + resumable vehicle batch driver | N1, N2 | 1 session code + bounded/background runs | Per-family numeric manifest: cars, strict validation, unresolved taxonomy, outputs |
 | N4 | P1 | Vehicle package semantic/dependency auditor (`vehicle_package_report.py`) | N3 | 1 session | Physics/config parse + car→CAS→MAS→mesh/texture/material closure; tests; audit reports |
 | N5 | P1 | Per-vehicle `.cas`/upgrade/GenString visual fidelity | N3 | 1 session | Upgrade/token/GenString variants resolve per `.veh`; rTrainer variant regression; provenance |
@@ -2857,11 +2857,17 @@ below is an executable next step; update the matching card/queue when it lands.
   overlay preference/collision/text-sanity rejection. Budget: code done; batch
   background/bounded.
 
-**N2 — Source/VFS resolver (P0; partial — collisions/precedence reporting added 2026-12-15)**
+**N2 — Source/VFS resolver (P0; partial — collisions/precedence + VFS lookup/include routing added 2026-12-15/16)**
 - Progress: `SourceVFS.from_source()` now tracks loose-case collisions and
   overlay/embedded vs loose conflicts with explicit winner/provenance in
   `vfs.collisions`/`provenance_summary()`; quick tests `tests/test_source_vfs.py`
   cover loose-wins, prefer_overlay, case collision and case-insensitive lookup.
+  **2026-12-16:** added `SourceVFS.lookup(ref, from_rel)` with deterministic
+  precedence (relative ancestor path > root exact > unique basename; ambiguous
+  basename returns candidate list/chosen path) and routed `_expand_includes()`
+  through VFS so `.car`/`.inccar` chains resolve overlay/embedded/case-insensitive
+  entries even when the source `.car` itself is overlay-only; tests cover relative
+  Windows paths, root exact, ambiguity tie-break and overlay include expansion.
 - Remaining:
   1. Route texture/material/mesh/shared-MAS/config helper lookups and downstream
      drivers through `SourceVFS` (not only `convert_car()`); preserve old layout

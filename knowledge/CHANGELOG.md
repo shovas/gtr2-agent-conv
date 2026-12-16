@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-16 00:45:00 -0500
+- Added `SourceVFS.lookup()` deterministic relative/exact/basename lookup with
+  ambiguity reporting and routed `.car/.inccar` include expansion through VFS
+  (overlay-only/case-insensitive paths supported); tests added.
 ## 2026-12-16 00:35:00 -0500
 - Fixed run_tests skip accounting (actual skip events/details; SKIP lines) and
   audited exact skips: 8 quick / 10 normal optional sample/binary skips;

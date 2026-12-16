@@ -78,6 +78,71 @@ class SourceVFS:
         key = Path(rel).as_posix().lower()
         return self.entries.get(key)
 
+    def lookup(self, ref: str, from_rel: str | Path | None = None, *,
+               allow_basename_fallback: bool = True
+               ) -> tuple[SourceEntry | None, dict]:
+        """Resolve a loose/overlay/embedded virtual reference deterministically.
+
+        Precedence: exact relative path from ``from_rel``'s ancestors (nearest
+        first), root-relative exact path, then basename fallback. Ambiguous
+        basename matches are reported with candidate paths; deterministic
+        tie-breaking prefers the candidate sharing more parent components with
+        ``from_rel``, then lexical path order. All matching is case-insensitive.
+        """
+        import posixpath
+        clean = str(ref).replace("\\", "/").strip().strip('"').split("//", 1)[0].strip()
+        if not clean:
+            return None, {"status": "missing", "ref": clean}
+        base = (Path(str(from_rel).replace("\\", "/"))
+                if from_rel is not None else None)
+        candidates: list[tuple[str, str]] = []
+        if base is not None:
+            cur = base.parent
+            while True:
+                joined = posixpath.normpath((cur / clean).as_posix())
+                candidates.append(("relative", joined.lower()))
+                if cur.as_posix() in (".", "") or cur.parent == cur:
+                    break
+                cur = cur.parent
+        root_rel = posixpath.normpath(clean)
+        candidates.append(("root", root_rel.lower()))
+        seen = set()
+        for kind, key in candidates:
+            if key in seen:
+                continue
+            seen.add(key)
+            entry = self.entries.get(key)
+            if entry is not None:
+                return entry, {
+                    "status": "relative" if kind == "relative" else "exact",
+                    "path": entry.rel.as_posix(),
+                    "provenance": entry.provenance,
+                }
+        if not allow_basename_fallback:
+            return None, {"status": "missing", "ref": clean}
+        name = clean.rsplit("/", 1)[-1].lower()
+        matches = sorted(
+            (entry for entry in self.entries.values()
+             if entry.rel.name.lower() == name),
+            key=lambda entry: entry.rel.as_posix().lower())
+        if not matches:
+            return None, {"status": "missing", "ref": clean}
+        info = {"status": "basename" if len(matches) == 1 else "ambiguous",
+                "candidate_count": len(matches),
+                "candidates": [e.rel.as_posix() for e in matches[:10]]}
+        if len(matches) == 1:
+            entry = matches[0]
+            info.update({"path": entry.rel.as_posix(),
+                         "provenance": entry.provenance})
+            return entry, info
+        base_parts = set(base.parent.parts) if base is not None else set()
+        matches.sort(key=lambda e: (
+            -len(base_parts & set(e.rel.parent.parts)),
+            e.rel.as_posix().lower()))
+        chosen = matches[0]
+        info["chosen"] = chosen.rel.as_posix()
+        return chosen, info
+
     def provenance_summary(self) -> dict:
         return {
             "root": str(self.root),
