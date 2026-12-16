@@ -382,14 +382,18 @@ long-term; bounded investigation budgets per step).
   `/proc/<pid>/mem` exposed the 40,960-byte telemetry mapping (`Ferrari 360
   Modena`, gear 0). Evidence: `../gtr2-project-archive/runtime-evidence/
   standalone-wine-20261216/` (`summary.json`, probe JSONs, screenshots, DXVK log,
-  trace). A follow-up bounded 25 s drive-script attempt on Xvfb :79 (1280x1024,
-  scratch PLR keyboard bindings patched) kept engine rpm 1926/gear 0/steer 0.00
-  and did not register synthetic shift/steer input; archived as
-  `stock_stage16_drive_attempt_20261216.out`/`.csv`, classified as input-delivery/
-  focus investigation under standalone Wine, not a converter defect. Not yet
-  completed: automated driving with nonzero motion telemetry (stage 16) and the
-  converted car/track matrix. Historical Wine runtime is therefore restored
-  locally; never report this as native-Windows validation.
+  trace). **Stage 16 FIXED/VERIFIED 2026-12-16:** initial synthetic input failure
+  was diagnosed and fixed in `gtr2_drive_linux.py`: PLR DIK scan codes were
+  passed directly to XTest as X keycodes (now converted DIK+8; G 34->42, Q 16->24),
+  keyboard/DirectInput needs the top-level GTR2 window focused, and the scratch
+  PLR needed `Mouse Steering=1`/`Mouse Throttle=1`/`Mouse Brakes=1` (overlay PLR
+  had them 0) with keyboard shift bindings. Bounded 25 s run then shifted 0->1,
+  steered to -0.98, moved 113.87 m along pit lane at up to 7.73 m/s through
+  box->merge->pit phases with valid telemetry. Evidence archived
+  (`stock_stage16_drive_success_20261216.out`/`.csv`/`.png`). Not yet completed:
+  full-lap run and the converted car/track four-condition matrix. Historical
+  Wine runtime is therefore restored locally; never report this as
+  native-Windows validation.
 - **Runtime platform guard (2026-12-16):** N17/N18 are user-mode Wine-viable tasks (no established category-E native-Windows requirement); see `docs/windows-dependency-classification.md`. Use a probe-validated runtime (`docs/wine-runtime-bootstrap.md` for standalone Wine 11.22 or the preserved UMU-Proton recipe in `docs/gtr2-runtime-setup.md` when it works); keep process caps/nice/ionice/no-op debugger per `docs/resource-limits.md`. The old "NOT plain Wine" rule applies only to the Vulkan-disabled `~/wine` 11.21 build, not to all Wine.
 
 ### WS2 — rFactor 1 whole-game vehicle conversion (P1, active)
@@ -937,7 +941,7 @@ long-term; bounded investigation budgets per step).
 |---|---|---|---|
 | 1 | FootController null crash @ 0x432070 | **RESOLVED** 2026-12-11 | `_fix_hdc_tire_settings()` appends 6 GTR2-only HDC keys; verify on converted car in runtime (WS1.1) |
 | 2 | Inertia tensor −inf components | Open | RF1 `.hdv` corpus checked — all finite. Trace `arr244` writer `0x62e700` chain stock vs converted; source normalization needed on converter side, not a config-key issue |
-| 3 | On-track driving / cockpit confirmation | **UNBLOCKED 2026-12-16; converted-content matrix pending** | Standalone Vulkan Wine 11.22 now renders stock session monitor/cockpit with DXVK (`docs/wine-runtime-bootstrap.md`, evidence archive). Verify telemetry name/gear/movement and converted car/track matrix next (WS1.1) |
+| 3 | On-track driving / cockpit confirmation | **STOCK CONTROL VERIFIED 2026-12-16; converted-content matrix pending** | Standalone Vulkan Wine 11.22 renders stock session monitor/cockpit with DXVK and automated 25 s drive moved 113.87 m in gear 1 (max 7.73 m/s, steer -0.98; `docs/wine-runtime-bootstrap.md`, evidence archive). Run converted car/track matrix and full-lap confirmation next (WS1.1) |
 | 4 | Shared-memory telemetry all zeros | Open | `gtr2_drive_linux.py::Telem` already reads correct offsets (lap@4, name@12–76, pos@140, rpm@244); "all zeros" referred to a different memfd. Verify name field on converted car |
 | 5 | Pit-spot assignment warning | Open | Classify source: grid/track selection vs car config; `_fix_car_keys` already clears `PITGROUP_UPDATE_ME` |
 | 6 | 61 ambiguous unresolved texture refs | Fix applied, unverified at scale | `local_dir=src` added to `corpus_index.resolve()`; bounded single-track verification (WS1.2) |
@@ -1110,7 +1114,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,916 entries / 112,317,525 bytes after the standalone-Wine runtime evidence was added, SHA-256 clean).
+the sync helper updated it to 1,919 entries / 113,120,849 bytes after the standalone-Wine runtime evidence was added, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1855,8 +1859,9 @@ UMU-Proton+steamrt4; source/binary recheck corrected the old
 `create_device_manager` access-check explanation (`docs/runtime-fault-debugging.md`).
 It no longer blocks local runtime work.
 
-- Remaining runtime acceptance: automated driving/motion telemetry (stage 16) and
-  converted car/track matrix; then FootController/telemetry (task #2), inertia `arr244`
+- Remaining runtime acceptance: converted car/track matrix and full-lap confirmation;
+  stage 16 automated driving/motion telemetry is verified on stock control (25 s run:
+  gear 1, steer -0.98, 113.87 m, max 7.73 m/s). Then FootController/telemetry (task #2), inertia `arr244`
   trace (task #10), pit-spot breakpoint at `0x42a218` (task #11), pit-spot assignment
   warning (#5), global-material rejection (#13).
 - Guard: runtime experiments use a probe-validated runtime (`docs/wine-runtime-bootstrap.md`
@@ -2022,8 +2027,8 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 | N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | **DONE/CLASSIFIED 2026-12-15**: material-aware report 107 refs/150 instances -> 32 missing_source, 61 ambiguous exact payload, 14 ambiguous stem; 98 refs with GMT/material/shader contexts, 9 without historical hints; no unique source payload over whole GameData (resolver correct); converter records `unresolved_ref_contexts` + tests |
 | N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | **PROGRESSED 2026-12-16**: **full material-fidelity scan of 79 regenerated packages** (AMS 36 + SCE 24 + Copa 1 + F1 2001 v6 18): 345 archives, **118,044 GMTs / 228,074 meshes**, 5,211 distinct material names, **0 parse errors / 0 invalid material indices / 0 empty material names**, 85 advisory warnings across 11 packages (`ASPHALTROOF` 38, `GRDIRTB` 40, `HILLGRASS` 5, `RDGRAVELC` 2; all source-side advisory no-rename); fixed `validate_materials` long-prefix matching (`RDGRASS`/`FLDGRASS` false positives removed, 232 fewer warnings) and fixed `gmt_format._find_material_starts()` L0-marker false hits (material names/binary bytes, e.g. PITWAL01.GMT `PTBRCKWAL01`), resolving the 143 empty-name parser artifact to 0; report `resolved_packages_material_fidelity_20261216.json`; F1 2001 v6 track packages regenerated and audited **18/18 audit-clean/0 problems**: 18 TRKs/10,245 mesh refs/17,822 AIW waypoints/90 sampled GMTs with 0 errors/0 material warnings (`f12001_track_packages_v6_20261216.json`; historical Austria `tyres09.gmt` residual superseded); **all 36 old-failed AMS packages** regenerated+audited **36/36 clean/0 problems**: 53,309 converted/0 failed/61,858 written, 36 TRKs/657 mesh refs/44,751 AIW waypoints/47 GDB/180 sampled GMTs/0 material warnings, 46/46 old failed archive entries resolved (`ams_failed_layouts_resolved_20261216.json`); **all 24 old-failed SCE packages** regenerated+audited **24/24 clean/0 problems**: 48,269 converted/0 failed/54,624 written, 24 TRKs/24,162 AIW waypoints/24 GDB/120 sampled GMTs/0 material warnings, 26/26 failed archive entries resolved (`sce_failed_layouts_resolved_20261216.json`); Copa Taruma 2,569/0/2,817 clean (`failed_track_archive_reaudit_20261216.json`); `track_package_report.audit_package` samples loose `.gmt` files and captures material warning samples/names; **5 Imola warnings triaged** (`material_warning_triage_rr2_imola_20261216.json`): all 5 sampled `Models/08_WEED00..04.gmt` carry source material `LIGHT_GRASS_WEED` (suggest `GRAS`), advisory source-side naming, no rename, audit problems 0; **14 fresh remaining-title harness cases** (12 clean, 2 classified old F1 AIW `wp_score` warnings; AMS/Copa/SCE synthesized TRK mesh-list note) + NT2004 classified source-gap (`track_audit_harness_remaining_20261216.json`); cumulative 24 cases (19 clean/5 classified residuals); **multi-title combined track install audit** (`install_tree_multititle_20261216.json`): RR2 Imola + BMW Nuerburgring + SCGT ATLN1 + shared metadata = 3 track packages/4 TRKs/2,643 mesh refs/0 missing/0 collisions audit ok; **full material scan** (`combined_material_fidelity_20261216.json`): 2,938 GMTs/0 parse errors/91 advisory warnings (Imola 90: `LIGHT_GRASS_WEED`85 + `BLINN_TEXTURE_GRASS_DIRT_021_BAKE`5; Nuerburgring 1: `ÌÌÌÌGRASS1B`; ATLN1 0), all classified source-side no-rename, tree audit now aggregates warnings/names/samples; **F1C/NT2004 RAR track warnings triaged** (`material_warning_triage_f1c_nt2004_20261216.json`): `BLUE GRAVEL` (Malaysia/2002_Sepang, ALPHDT06.gmt, suggest GRVL) + `GREENTARMAC` (Pocono Pennsylvania500/Pocono500, BLDG11.gmt, suggest ROAD), all source-side advisory/no-rename/audit problem_count 0; remaining material-fidelity diagnostics and runtime open |
 | N16 | P2 | Track AIW/GDB/session/HAT-template gap closure | N8, N13 | 1 session | **DONE OFFLINE 2026-12-16**: `track_metadata_decision_report.py` + quick tests; scanned 25 source title track roots (147 source HATs all valid: 24 same-layout stock template-transfer layouts with 12 bounded height matches, 84 regeneration layouts, 593 source-side omission layouts; runtime `UserData/LOG/HAT` caches excluded); aggregated 23 archived delta/harness cases (23 clean/0 review, 112 explained AIW drops, source-side missing keys classified); RaceRoom converter now omits source `ver008` HAT cache for regeneration; report `hat_track_metadata_decisions_20261216.json`; SCGT archive-only old-schema AIW remains under N32/source-gap; F1C/NT2004 track configs now converted via RAR overlay (F1C 67/67, NT2004 37/37 audit-clean), runtime HAT load under N17/N18 |
-| N17 | P0 | External runtime harness + stock-control acceptance matrix | Standalone Wine 11.22 / native reference | ≤4 attempts per condition | **PROGRESSED 2026-12-16**: standalone Wine 11.22 modern-WoW64+Vulkan build + `wine_runtime_probe.py` **15/15 layers pass** (32/64 PE, GDI/X11, Vulkan GTX 1060, builtin + DXVK D3D9, D3DX9, DirectSound8, DirectInput8, shm, debug API, GTR2Config dialog, GTR2 main menu); **stock Ferrari 360 + Anderstorp session entered** (`FREE PRACTICE -> monitor -> DRIVE`), monitor + cockpit rendered, telemetry mapping present; evidence `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`; remaining: automated driving/motion telemetry (stage 16) + converted car/track matrix |
-| N18 | P0 | Runtime follow-ups: FootController/telemetry, inertia, pit-spot, global-material, Brno/HAT | N17 | bounded attempts | **UNBLOCKED/PROGRESSED 2026-12-16**: working stock Wine+DXVK session/cockpit restored and debug/shared-memory layers pass; FootController/inertia/pit-spot/global-material/Brno-HAT converted-content follow-ups remain to run |
+| N17 | P0 | External runtime harness + stock-control acceptance matrix | Standalone Wine 11.22 / native reference | ≤4 attempts per condition | **PROGRESSED 2026-12-16**: standalone Wine 11.22 modern-WoW64+Vulkan build + `wine_runtime_probe.py` **15/15 layers pass** (32/64 PE, GDI/X11, Vulkan GTX 1060, builtin + DXVK D3D9, D3DX9, DirectSound8, DirectInput8, shm, debug API, GTR2Config dialog, GTR2 main menu); **stock Ferrari 360 + Anderstorp session entered** (`FREE PRACTICE -> monitor -> DRIVE`), monitor + cockpit rendered; **stage 16 automated driving verified**: fixed DIK->X keycode mapping, top-window focus, mouse controls; 25 s run gear 1/steer -0.98/113.87 m/max 7.73 m/s; evidence `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`; remaining: converted car/track matrix |
+| N18 | P0 | Runtime follow-ups: FootController/telemetry, inertia, pit-spot, global-material, Brno/HAT | N17 | bounded attempts | **UNBLOCKED/PROGRESSED 2026-12-16**: stock Wine+DXVK session/cockpit + automated 25 s drive telemetry verified; debug/shared-memory layers pass; FootController/inertia/pit-spot/global-material/Brno-HAT converted-content follow-ups remain to run |
 | N19 | P1 | Test-suite expansion + tier/measurement maintenance | Feature tasks | each change + periodic | New tests for each accepted behavior; quick/normal green; full only explicit prompt; counts current |
 | N20 | P1 | Documentation/dashboard/evidence truth pass + consistency guards | ongoing | 1 session + follow-ups | `conversion_status.py`, stale docs, scratch paths, archive pointers reconciled; tests guard drift |
 | N21 | P2 | Media/texture/audio/sound-bank gaps audit (F1/SportsCarGT/NASCAR etc.) | N7 | 1 session | **DONE/CLASSIFIED 2026-12-16**: 25-title media-gap report refreshed (`media_gap_20261216.json`); 24-family audio/UI inventory + game-sound resolution (26,337/27,881 refs) and bounded referenced-WAV staging wired (`audio_ui_inventory_20261216.json`, Race07 Amazon/GSC Vectra staging probes); `.hdr/.dat` pairs decoded via helper/CLI, Bink/.anm/UI explicitly classified |
@@ -3100,10 +3105,12 @@ a standalone Vulkan-enabled Wine 11.22 build restored local runtime execution on
 **Progress 2026-12-16:** standalone Wine 11.22 (modern WoW64 `i386,x86_64` + Vulkan)
 built user-locally; `wine_runtime_probe.py` 15/15 layers pass on fresh prefix;
 GTR2Config dialog and GTR2 main menu render; stock Ferrari 360 + Anderstorp
-FREE PRACTICE session enters monitor and cockpit under DXVK/Vulkan; telemetry map
-present. Evidence archived at `../gtr2-project-archive/runtime-evidence/
-standalone-wine-20261216/`. Remaining: automated driving with nonzero motion
-telemetry (stage 16) and four-condition converted matrix.
+FREE PRACTICE session enters monitor and cockpit under DXVK/Vulkan; automated
+25 s stage-16 run verified gear 1, steer -0.98, 113.87 m movement, max 7.73 m/s
+after fixing PLR DIK->X keycode mapping, top-window focus and mouse controls.
+Evidence archived at `../gtr2-project-archive/runtime-evidence/
+standalone-wine-20261216/`. Remaining: four-condition converted matrix and
+full-lap confirmation.
 
 **Steps (platform restoration done; matrix still bounded)**:
 1. **DONE** Runtime handoff: `docs/wine-runtime-bootstrap.md`,
@@ -3114,10 +3121,10 @@ telemetry (stage 16) and four-condition converted matrix.
 2. **DONE** Evidence bundle format/extended probe output; archived probe JSONs,
    screenshots, DXVK log and session trace under
    `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`.
-3. **STOCK CONTROL DONE 2026-12-16:** stock car + stock track session/cockpit
-   rendered and telemetry map observed; finish stage 16 (automated driving/motion
-   telemetry) then run converted car + stock track, stock car + converted track,
-   converted car + converted track in bounded attempts. Isolate Wine-specific
+3. **STOCK CONTROL + STAGE 16 DONE 2026-12-16:** stock car + stock track
+   session/cockpit rendered; automated 25 s drive verified movement/steering/gear
+   telemetry after input fixes. Next run converted car + stock track, stock car +
+   converted track, converted car + converted track in bounded attempts. Isolate Wine-specific
    differences with stock control; record Wine vs native statuses separately.
 4. Archive each matrix run under `../gtr2-project-archive/runtime-evidence/`,
    sync manifest, update current-mission; preserve "offline only" claims for
@@ -3135,8 +3142,9 @@ debug/shared-memory probes, the runtime blocker is removed; these bounded
 subtasks can now run.
 
 **Progress 2026-12-16:** stock control session entry/cockpit/menu and telemetry
-map confirmed; debug API, shared memory, GDI/X11, Vulkan/D3D9 layers pass. Converted
-car/track matrix and substeps 1–5 below remain to execute.
+map confirmed; automated 25 s drive moved 113.87 m in gear 1 with steering -0.98
+(telemetry valid); debug API, shared memory, GDI/X11, Vulkan/D3D9 layers pass.
+Converted car/track matrix and substeps 1–5 below remain to execute.
 
 **Ordered substeps (runtime now stable)**:
 1. Verify FootController 6-key fix + live telemetry on a converted car (nonzero
@@ -3615,10 +3623,12 @@ below is an executable next step; update the matching card/queue when it lands.
 
 **N17/N18 — Runtime harness/follow-ups (P0; PROGRESSED/UNBLOCKED 2026-12-16)**
 - Runtime restored locally via standalone Wine 11.22 + Vulkan + DXVK; 15/15 capability
-  probes pass; stock Ferrari 360 + Anderstorp session monitor/cockpit rendered; evidence
-  in `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`.
-- Remaining: finish stage 16 automated driving/motion telemetry; run the converted
-  car/track matrix (stock→converted controls); then execute N18 subtasks:
+  probes pass; stock Ferrari 360 + Anderstorp session monitor/cockpit rendered and
+  stage-16 automated 25 s drive verified movement/steering/gear telemetry (after
+  DIK->X keycode, top-window focus, and mouse-control fixes); evidence in
+  `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`.
+- Remaining: run the converted car/track matrix (stock→converted controls) and
+  full-lap confirmation; then execute N18 subtasks:
   FootController/telemetry, inertia `arr244` trace, pit-spot breakpoint,
   global-material rejection, Brno/HAT/render checks, representative N8/N15 packages.
   Use standalone Wine / probe-validated runtime; do not repeat configuration-specific

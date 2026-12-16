@@ -16,7 +16,7 @@ Maintain three testing tiers with strict execution policies:
 - **Normal (623 tests in 80 modules; prior full measurement 619 tests/79 modules: 0 failures, 10 skipped, 639.3 s):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers; current count 1,045 tests in 80 modules).** Linear, complete sweep of everything the suite is designed to cover.
+- **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers; current count 1,046 tests in 110 modules; count refreshed by AST, full rerun explicit-only).** Linear, complete sweep of everything the suite is designed to cover.
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.

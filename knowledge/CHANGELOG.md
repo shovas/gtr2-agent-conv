@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-16 13:05:00 -0500
+- Stage 16 input fix: `gtr2_drive_linux.py` converts PLR DIK scan codes to X11
+  keycodes (DIK+8), focuses top-level GTR2 window, and scratch PLR enables Mouse
+  Steering/Throttle/Brakes=1 + keyboard bindings; 25 s automated stock run
+  verified gear 1, steer -0.98, 113.87 m movement, max 7.73 m/s with valid
+  telemetry; evidence `stock_stage16_drive_success_20261216.*` archived,
+  archive synced 1,919 entries/113,120,849 bytes; `tests/test_plr_bindings.py`
+  regression added; full-lap and converted matrix remain.
 ## 2026-12-16 12:50:00 -0500
 - Restored local runtime via standalone user-local Wine 11.22 modern-WoW64 +
   Vulkan (`docs/wine-runtime-bootstrap.md`, `tools/bootstrap_wine_runtime.sh`);

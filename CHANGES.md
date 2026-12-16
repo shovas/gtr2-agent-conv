@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 13:05:00 -0500 - Fix standalone Wine input delivery; verify stage-16 automated stock driving
+
+- Fixed `gtr2_drive_linux.py` PLR keyboard handling: PLR DIK scan codes were passed directly to XTest as X keycodes; now converted with `_plr_dik_to_x_keycode()` (`DIK+8`, e.g. G 34->42, Q 16->24) plus regression test in `tests/test_plr_bindings.py`.
+- Fixed input focus in `gtr2_drive_linux.py`: raise/focus the top-level GTR2 window for keyboard/DirectInput (render-child focus left gear selection inert); document scratch PLR requirements (`Mouse Steering/Throttle/Brakes=1`, keyboard Shift Up/Down/First/Clutch/Ignition/Starter bindings, `Shift Mode=0`, `Auto Clutch=0`).
+- Verified standalone Wine 11.22 + DXVK stock session stage 16: 25 s automated run shifted gear 0->1, steered to -0.98, moved **113.87 m** along pit lane at max **7.73 m/s** through box->merge->pit phases with valid telemetry; evidence `stock_stage16_drive_success_20261216.{out,csv,png}` archived under `runtime-evidence/standalone-wine-20261216/`; archive synced **1,919 entries / 113,120,849 bytes**.
+- Targeted tests `tests.test_plr_bindings` (3 tests) and runtime probe/docs/modes suite pass; full-lap confirmation and converted-content matrix remain next.
+
 ## 2026-12-16 12:50:00 -0500 - Restore local runtime on standalone Wine 11.22 + Vulkan; add layered capability probes
 
 - Built a user-local Wine 11.22 modern-WoW64 + Vulkan runtime (`~/wine-11.22-vulkan`, no root/system Wine changes; pinned source SHA-256; reproducible `tools/bootstrap_wine_runtime.sh` and `docs/wine-runtime-bootstrap.md`).

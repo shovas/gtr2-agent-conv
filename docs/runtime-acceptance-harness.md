@@ -76,9 +76,11 @@ notes: limitations/non-claims
 > stock Ferrari 360 Modena + Anderstorp session monitor/cockpit render with
 > telemetry mapping present (`Ferrari 360 Modena`, gear 0). Evidence:
 > `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`.
-> Remaining: automated driving/motion telemetry (stage 16) and converted-content
-> four-condition matrix. This is **Wine runtime validated** (stock control), not
-> native-Windows validation.
+> Stage 16 automated driving is now verified on stock control (25 s run: gear 1,
+> steer -0.98, 113.87 m, max 7.73 m/s after fixing DIK->X keycode mapping,
+> top-window focus and scratch PLR mouse controls). Remaining: full-lap
+> confirmation and converted-content four-condition matrix. This is **Wine runtime
+> validated** (stock control), not native-Windows validation.
 
 - **Host GPU/Vulkan:** NVIDIA GeForce GTX 1060 6GB, driver 580.196.07, Vulkan 1.4.312 (`vulkaninfo`), `/dev/dri` present. Capable for DXVK rendering (per gog2portable evidence on same host).
 - **Xvfb:** available (`/bin/Xvfb`); existing displays observed.

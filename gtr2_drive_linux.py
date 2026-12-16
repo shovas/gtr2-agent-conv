@@ -147,6 +147,7 @@ X11=ctypes.cdll.LoadLibrary(ctypes.util.find_library('X11'))
 Xtst=ctypes.cdll.LoadLibrary(ctypes.util.find_library('Xtst'))
 for fn,args,rest in [('XOpenDisplay',[ctypes.c_char_p],ctypes.c_void_p),
                      ('XSetInputFocus',[ctypes.c_void_p,ctypes.c_ulong,ctypes.c_int,ctypes.c_ulong],ctypes.c_int),
+                     ('XRaiseWindow',[ctypes.c_void_p,ctypes.c_ulong],ctypes.c_int),
                      ('XStringToKeysym',[ctypes.c_char_p],ctypes.c_ulong),
                      ('XKeysymToKeycode',[ctypes.c_void_p,ctypes.c_ulong],ctypes.c_uint),
                      ('XSync',[ctypes.c_void_p,ctypes.c_int],ctypes.c_int)]:
@@ -195,13 +196,26 @@ def _find_top():
     return found or 0x1c00001
 TOP=int(os.environ.get('GTR2_TOP','0'),0)
 KEYS={}
+def _plr_dik_to_x_keycode(dik):
+    """Convert a PLR keyboard DIK scan code to an X11 keycode.
+
+    Xorg evdev keycodes are Linux/evdev keycodes + 8, and for the standard
+    keyboard keys used here DIK scan codes match the evdev keycode (e.g.
+    DIK Q=16 -> X keycode 24, DIK G=34 -> X keycode 42).  Passing a DIK code
+    directly to XTestFakeKeyEvent sends the wrong key (or none).
+    """
+    if not isinstance(dik, int) or not (1 <= dik <= 88):
+        return None
+    return dik + 8
+
 def _init_x():
     global _disp, TOP, KEYS, _x_ready
     if _x_ready:
         return
-    _disp = X11.XOpenDisplay(b':79')
+    display = os.environ.get('GTR2_DISPLAY', ':79')
+    _disp = X11.XOpenDisplay(display.encode())
     if not _disp:
-        raise RuntimeError('cannot open X display :79')
+        raise RuntimeError(f'cannot open X display {display}')
     if not TOP:
         TOP = _find_top()
     KEYS = {n: X11.XKeysymToKeycode(_disp, X11.XStringToKeysym(n.encode()))
@@ -259,6 +273,10 @@ def tap_key(name,hold=0.15):
     Xtst.XTestFakeKeyEvent(_disp,kc,0,0); X11.XSync(_disp,0)
 def focus_top():
     _init_x()
+    X11.XRaiseWindow(_disp,ctypes.c_ulong(TOP))
+    # Keyboard/DirectInput requires the top-level GTR2 window focused; focusing
+    # only the render child left keyboard input inert in the cockpit. Pointer
+    # motion/buttons still go to the window under the pointer.
     X11.XSetInputFocus(_disp,ctypes.c_ulong(TOP),1,0); X11.XSync(_disp,0)
 
 def exit_game(telem):
@@ -315,11 +333,16 @@ def main():
             plr_dik = plr_bindings.get(label)
             if plr_dik is None:
                 print(f'WARNING: PLR has no {label!r}; keeping hardcoded keycode for {k}', flush=True)
-            else:
-                if KEYS.get(k) is not None and plr_dik != KEYS[k]:
-                    print(f'WARNING: PLR {label!r} DIK={plr_dik} != hardcoded {KEYS[k]} ({label}); '
-                          f'using PLR DIK', flush=True)
-                KEYS[k] = plr_dik
+                continue
+            plr_xkc = _plr_dik_to_x_keycode(plr_dik)
+            if plr_xkc is None:
+                print(f'WARNING: PLR {label!r} DIK={plr_dik} is not a keyboard scan code; '
+                      f'keeping hardcoded X keycode {KEYS[k]} for {k}', flush=True)
+                continue
+            if KEYS.get(k) is not None and plr_xkc != KEYS[k]:
+                print(f'WARNING: PLR {label!r} DIK={plr_dik} -> X keycode {plr_xkc} != '
+                      f'hardcoded {KEYS[k]} ({label}); using PLR X keycode', flush=True)
+            KEYS[k] = plr_xkc
     track=Track(args.aiw)
     prof=track.speed_profile()
     print(f'main={len(track.main)} pit={len(track.pit)} lap={track.lap:.0f}',flush=True)

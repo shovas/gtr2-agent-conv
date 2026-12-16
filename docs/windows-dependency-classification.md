@@ -108,6 +108,8 @@ present (`Ferrari 360 Modena`, gear 0). Evidence:
 (`standalone_wine_11_22_probe_20261216.json`, `summary.json`, screenshots,
 DXVK log, trace). This is a separately testable architecture, not another
 variation of the existing UMU-Proton container. **Status boundary:** this is
-**Wine runtime validated** for stock-control session/cockpit; converted-content
-matrix and automated motion telemetry (stage 16) remain open, and none of this
+**Wine runtime validated** for stock-control session/cockpit and stage-16
+automated 25 s driving (gear 1, steer -0.98, 113.87 m, max 7.73 m/s after fixing
+DIK->X keycode mapping, top-window focus and scratch PLR mouse controls);
+converted-content matrix and full-lap confirmation remain open, and none of this
 is claimed as **native Windows runtime validated**.

@@ -57,3 +57,16 @@ class TestPLRBindings(unittest.TestCase):
             for label, expected_dik in key_bindings.items():
                 actual = parsed.get(label)
                 self.assertEqual(actual, expected_dik, f"{label}: got {actual}, expected {expected_dik}")
+
+    def test_plr_dik_to_x_keycode(self):
+        """DIK scan codes must be converted to X keycodes for XTest."""
+        from gtr2_drive_linux import _plr_dik_to_x_keycode
+        # Standard US-Xvfb evdev mapping: Q=24, G=42, J=44, F=41, W=25, S=39
+        self.assertEqual(_plr_dik_to_x_keycode(16), 24)
+        self.assertEqual(_plr_dik_to_x_keycode(34), 42)
+        self.assertEqual(_plr_dik_to_x_keycode(36), 44)
+        self.assertEqual(_plr_dik_to_x_keycode(33), 41)
+        self.assertEqual(_plr_dik_to_x_keycode(17), 25)
+        self.assertEqual(_plr_dik_to_x_keycode(31), 39)
+        self.assertIsNone(_plr_dik_to_x_keycode(89))
+        self.assertIsNone(_plr_dik_to_x_keycode(0))

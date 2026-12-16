@@ -26,8 +26,11 @@ game.
 > Ferrari 360 Modena + Anderstorp session monitor and cockpit under DXVK. See
 > `docs/wine-runtime-bootstrap.md` and
 > `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`; stage
-> 16 automated driving/motion telemetry and the converted-content matrix remain
-> open. This is Wine-runtime evidence, not native-Windows validation.
+> 16 automated driving/motion telemetry is now verified on stock control
+> (25 s run: gear 1, steer -0.98, 113.87 m, max 7.73 m/s after DIK->X keycode,
+> top-window focus and scratch PLR mouse-control fixes), while full-lap
+> confirmation and the converted-content matrix remain open. This is
+> Wine-runtime evidence, not native-Windows validation.
 
 Status at time of writing (see `docs/runtime-validation.md` for the full
 experiment log):

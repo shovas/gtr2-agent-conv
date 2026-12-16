@@ -386,8 +386,21 @@ static int probe_dinput(void) {
         if (hr == DI_OK && dev) {
             hr = dev->SetDataFormat(&c_dfDIKeyboard);
             std::printf("dinput_format_hr=0x%08lx\n", (unsigned long)hr);
-            HWND hwnd = CreateWindowExA(0, "STATIC", "dinput", WS_OVERLAPPED, 0, 0, 10, 10,
-                                        nullptr, nullptr, hinst, nullptr);
+            HWND hwnd = CreateWindowExA(0, "STATIC", "dinput", WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+                                        50, 50, 200, 120, nullptr, nullptr, hinst, nullptr);
+            ShowWindow(hwnd, SW_SHOW);
+            SetForegroundWindow(hwnd);
+            SetActiveWindow(hwnd);
+            SetFocus(hwnd);
+            MSG msg;
+            for (int i = 0; i < 20; i++) {
+                while (PeekMessageA(&msg, nullptr, 0, 0, PM_REMOVE)) {
+                    TranslateMessage(&msg); DispatchMessageA(&msg);
+                }
+                Sleep(10);
+            }
+            int is_fg = (GetForegroundWindow() == hwnd) ? 1 : 0;
+            std::printf("dinput_foreground=%d\n", is_fg);
             hr = dev->SetCooperativeLevel(hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
             std::printf("dinput_coop_hr=0x%08lx\n", (unsigned long)hr);
             hr = dev->Acquire();
@@ -395,15 +408,84 @@ static int probe_dinput(void) {
             unsigned char state[256];
             std::memset(state, 0, sizeof(state));
             dev->Poll();
-            dev->GetDeviceState(sizeof(state), state);
+            HRESULT ghr = dev->GetDeviceState(sizeof(state), state);
+            std::printf("dinput_getstate_hr=0x%08lx\n", (unsigned long)ghr);
             if (hwnd) DestroyWindow(hwnd);
             dev->Release();
-            ok = 1; // device created; acquisition may depend on focus/display
+            ok = (hr == DI_OK) ? 1 : 0;
         }
         di->Release();
     }
     std::printf("dinput_ok=%d\n", ok);
     return ok ? 0 : 4;
+}
+
+static volatile int echo_keydown = 0;
+static LRESULT CALLBACK probe_dinput_echo_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+    if (msg == WM_KEYDOWN) echo_keydown++;
+    if (msg == WM_DESTROY) { PostQuitMessage(0); return 0; }
+    return DefWindowProcA(hwnd, msg, wp, lp);
+}
+
+static int probe_dinput_echo(int argc, char **argv) {
+    int hold_ms = 3000;
+    if (argc > 2) hold_ms = std::atoi(argv[2]);
+    HMODULE mod = LoadLibraryA("dinput8.dll");
+    if (!mod) return 2;
+    typedef HRESULT (WINAPI *DInputCreateFn)(HINSTANCE, DWORD, REFIID, LPVOID *, LPUNKNOWN);
+    DInputCreateFn create = (DInputCreateFn)GetProcAddress(mod, "DirectInput8Create");
+    if (!create) return 3;
+    HINSTANCE hinst = GetModuleHandleA(nullptr);
+    WNDCLASSA wc;
+    std::memset(&wc, 0, sizeof(wc));
+    wc.lpfnWndProc = probe_dinput_echo_wndproc;
+    wc.hInstance = hinst;
+    wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
+    wc.lpszClassName = "WineDInputEcho";
+    RegisterClassA(&wc);
+    HWND hwnd = CreateWindowExA(0, wc.lpszClassName, "WineDInputEcho",
+                                WS_OVERLAPPEDWINDOW | WS_VISIBLE, 100, 100, 320, 200,
+                                nullptr, nullptr, hinst, nullptr);
+    if (!hwnd) return 4;
+    ShowWindow(hwnd, SW_SHOW);
+    SetForegroundWindow(hwnd); SetActiveWindow(hwnd); SetFocus(hwnd);
+    IDirectInput8A *di = nullptr;
+    HRESULT hr = create(hinst, DIRECTINPUT_VERSION, IID_IDirectInput8A, (LPVOID *)&di, nullptr);
+    if (hr != DI_OK || !di) { std::printf("dinput_echo_error=create 0x%08lx\n", (unsigned long)hr); return 5; }
+    IDirectInputDevice8A *dev = nullptr;
+    hr = di->CreateDevice(GUID_SysKeyboard, &dev, nullptr);
+    if (hr != DI_OK || !dev) { std::printf("dinput_echo_error=device 0x%08lx\n", (unsigned long)hr); return 6; }
+    dev->SetDataFormat(&c_dfDIKeyboard);
+    hr = dev->SetCooperativeLevel(hwnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
+    HRESULT ahr = dev->Acquire();
+    std::printf("dinput_echo_foreground=%d\n", GetForegroundWindow() == hwnd ? 1 : 0);
+    std::printf("dinput_echo_coop_hr=0x%08lx\n", (unsigned long)hr);
+    std::printf("dinput_echo_acquire_hr=0x%08lx\n", (unsigned long)ahr);
+    unsigned char seen[256];
+    std::memset(seen, 0, sizeof(seen));
+    DWORD start = GetTickCount();
+    MSG msg;
+    int polls = 0;
+    while (GetTickCount() - start < (DWORD)hold_ms) {
+        while (PeekMessageA(&msg, nullptr, 0, 0, PM_REMOVE)) {
+            if (msg.message == WM_QUIT) break;
+            TranslateMessage(&msg); DispatchMessageA(&msg);
+        }
+        unsigned char state[256];
+        std::memset(state, 0, sizeof(state));
+        dev->Poll();
+        HRESULT ghr = dev->GetDeviceState(sizeof(state), state);
+        if (ghr == DI_OK) {
+            polls++;
+            for (int i = 0; i < 256; i++)
+                if ((state[i] & 0x80) && !seen[i]) { seen[i] = 1; std::printf("dinput_echo_key=%d\n", i); }
+        }
+        Sleep(5);
+    }
+    std::printf("dinput_echo_polls=%d\n", polls);
+    std::printf("dinput_echo_wm_keydown=%d\n", echo_keydown);
+    dev->Release(); di->Release(); DestroyWindow(hwnd);
+    return 0;
 }
 
 static int probe_shm_child(const char *name) {
@@ -448,6 +530,54 @@ static int probe_shm(int argc, char **argv) {
     CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
     UnmapViewOfFile((LPCVOID)view); CloseHandle(h);
     return ok ? 0 : 5;
+}
+
+static volatile int input_keydown = 0, input_lbuttondown = 0, input_mousemove = 0;
+static LRESULT CALLBACK probe_input_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+    if (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN) { input_keydown++; }
+    if (msg == WM_LBUTTONDOWN) { input_lbuttondown++; }
+    if (msg == WM_MOUSEMOVE) { input_mousemove++; }
+    if (msg == WM_DESTROY) { PostQuitMessage(0); return 0; }
+    return DefWindowProcA(hwnd, msg, wp, lp);
+}
+
+static int probe_input(int argc, char **argv) {
+    int hold_ms = 4000;
+    if (argc > 2) hold_ms = std::atoi(argv[2]);
+    HINSTANCE hinst = GetModuleHandleA(nullptr);
+    WNDCLASSA wc;
+    std::memset(&wc, 0, sizeof(wc));
+    wc.lpfnWndProc = probe_input_wndproc;
+    wc.hInstance = hinst;
+    wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
+    wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
+    wc.lpszClassName = "WineInputProbe";
+    RegisterClassA(&wc);
+    HWND hwnd = CreateWindowExA(0, wc.lpszClassName, "WineInputProbe",
+                                WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+                                100, 100, 320, 200, nullptr, nullptr, hinst, nullptr);
+    if (!hwnd) { std::printf("error=CreateWindow %lu\n", GetLastError()); return 2; }
+    ShowWindow(hwnd, SW_SHOW);
+    SetForegroundWindow(hwnd);
+    SetActiveWindow(hwnd);
+    SetFocus(hwnd);
+    std::printf("input_ready=1\n");
+    std::printf("input_foreground=%d\n", GetForegroundWindow() == hwnd ? 1 : 0);
+    DWORD start = GetTickCount();
+    MSG msg;
+    while (GetTickCount() - start < (DWORD)hold_ms) {
+        while (PeekMessageA(&msg, nullptr, 0, 0, PM_REMOVE)) {
+            if (msg.message == WM_QUIT) break;
+            TranslateMessage(&msg);
+            DispatchMessageA(&msg);
+        }
+        Sleep(5);
+    }
+    std::printf("input_keydown=%d\n", input_keydown);
+    std::printf("input_lbuttondown=%d\n", input_lbuttondown);
+    std::printf("input_mousemove=%d\n", input_mousemove);
+    DestroyWindow(hwnd);
+    return input_keydown > 0 ? 0 : 3;
 }
 
 static int probe_debug_child(void) {
@@ -524,8 +654,10 @@ int main(int argc, char **argv) {
     if (std::strcmp(mode, "d3dx9") == 0) return probe_d3dx9(argc, argv);
     if (std::strcmp(mode, "dsound") == 0) return probe_dsound();
     if (std::strcmp(mode, "dinput") == 0) return probe_dinput();
+    if (std::strcmp(mode, "dinput_echo") == 0) return probe_dinput_echo(argc, argv);
     if (std::strcmp(mode, "shm") == 0 || std::strcmp(mode, "shm_child") == 0) return probe_shm(argc, argv);
     if (std::strcmp(mode, "debug") == 0 || std::strcmp(mode, "debug_child") == 0) return probe_debug(argc, argv);
+    if (std::strcmp(mode, "input") == 0) return probe_input(argc, argv);
     std::printf("error=unknown mode %s\n", mode);
     return 1;
 }
