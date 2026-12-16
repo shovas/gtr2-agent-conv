@@ -72,8 +72,9 @@ items into an ordered, bounded work queue with concrete first steps.
    Never copy game data/binaries/third-party code into git.
 5. Keep archived runtime protected (`${TMPDIR:-/tmp}/opencode/`, at
    `/tmp/opencode/` with `TMPDIR` unset, moved there 2026-12-15) and archive
-   protected; all runtime experiments use the UMU-Proton+DXVK path in
-   `docs/gtr2-runtime-setup.md`, never plain Wine.
+   protected; runtime experiments use a probe-validated runtime
+   (`docs/wine-runtime-bootstrap.md` / `docs/windows-dependency-classification.md`);
+   the old "never plain Wine" rule applies only to the Vulkan-disabled host Wine 11.21 build.
 6. Commit coherent verified changes automatically; update
    `docs/current-mission.md` status + relevant docs/topics/changelogs. Push only
    on a fresh explicit prompt after `python3 pre_push_check.py`.

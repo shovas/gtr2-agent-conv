@@ -1,4 +1,4 @@
-# Runtime validation status (2026-11-27)
+# Runtime validation status (historical log, 2026-11-27 onward)
 
 Goal: observe GTR2 actually loading converted content. Status: **partial** —
 `GTR2Dedicated.exe` runs a full session that consumes converted TRK/AIW, and
@@ -6,6 +6,16 @@ Goal: observe GTR2 actually loading converted content. Status: **partial** —
 entered and converted geometry has not been loaded. Earlier notes in this
 file about "D3D window creation fails" were superseded by the persistent-Xvfb
 and `VIDEOMODE` findings below.
+
+> **2026-12-16 scope note:** this file is a chronological experiment log; early
+> entries (and the 2026-11-27 statements about no client renderer/input route)
+> describe the then-current Vulkan-disabled Wine 11.21 configuration. Later
+> Wine/Proton configurations on this host reached menus, cockpits, completed
+> laps and pit-in (`docs/status-handoff.md`). The later UMU-Proton GDI fault is
+> configuration-specific (`docs/runtime-fault-debugging.md`). A standalone
+> Vulkan-enabled Wine 11.22 build and capability probes are documented in
+> `docs/wine-runtime-bootstrap.md` / `docs/windows-dependency-classification.md`.
+> Do not use a Wine-specific failure here to conclude native Windows is required.
 
 For a reproducible, end-user-facing setup recipe, see `docs/wine-runtime-guide.md`.
 
@@ -382,8 +392,9 @@ the process exit quietly with no session and no `.gtr` opens — so the crash
 is one symptom of a broader D3D/renderer capability mismatch, not a single
 fixable instruction. Original game binaries were not modified.
 
-**Unblock:** a renderer supporting the D3D capabilities GTR2 expects (or a
-native Windows run). Do not continue binary-patching on llvmpipe.
+**Unblock:** a renderer supporting the D3D capabilities GTR2 expects (working
+Vulkan/Wine or native Windows reference). Do not continue binary-patching on
+llvmpipe; the 2026-12-16 standalone Wine 11.22 + DXVK path resolves this.
 
 ## Client crash call-site detail (2026-11-27)
 
@@ -582,8 +593,11 @@ handler was found by this route.
 - Breakpoints on four shared UI vtable slots after startup recorded 0 hits
   on XTEST clicks.
 
-**Conclusion:** no input/automation route found so far reaches a session in
-this environment. A readable UI or a native Windows run remains the unblock.
+**Conclusion (historical 2026-11-27 config):** no input/automation route found
+so far reached a session with the Vulkan-disabled Wine 11.21 build. A readable
+renderer under a working Vulkan/Wine configuration (or native Windows as a
+separate reference) was the unblock; standalone Wine 11.22 now passes that renderer
+check (see top scope note).
 
 
 

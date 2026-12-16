@@ -4,6 +4,27 @@ How to reproduce and continue the GDI-fault investigation (2026-12-12/13). All c
 guarded per `docs/resource-limits.md` (`ulimit -u`, nice/ionice); clean up by scanning
 `WINEPREFIX` in `/proc/<pid>/environ` and killing exact PIDs.
 
+> **2026-12-16 correction (configuration-specific, causation rechecked):** the
+> preserved UMU-Proton/steamrt4 failure remains real, but the earlier claim
+> that `create_device_manager()` specifically fails an access-mask/SD check is
+> **not established by source or binary inspection**. In both Wine 11.22 and
+> the UMU-Proton `UMU-Proton-11.0-2e` source, `create_device_manager()` allocates
+> a `device_manager` with `obj->sd = NULL`; `alloc_handle()` maps `SYNCHRONIZE`
+> to a non-zero access mask; and `check_object_access()` returns TRUE immediately
+> when `obj->sd` is NULL. Disassembly of the actual unstripped UMU-Proton
+> `files/bin/wineserver` (`req_create_device_manager` at `0x26b00`,
+> `alloc_handle` at `0x31ac0`, `alloc_object` at `0x3d420`,
+> `check_object_access` at `0x691d0`) matches that flow (`alloc_object` zeroes
+> the `name`/`sd` fields at offsets `0x20`/`0x28`; `check_object_access` tests
+> `0x28(%rbx)` for NULL). A fresh 2026-12-16 `WINEDEBUG=+server` trace of a
+> probe under the preserved prefix contained **no** `create_device_manager`
+> request, while `MountMgr` still failed driver creation with `c0000022` and
+> `win32u` faulted at `+0x18`/`+0x36e`. Treat the old `create_device_manager() =
+> ACCESS_DENIED` explanation as an unverified hypothesis; the precise rejection
+> point remains open and is not needed for the separate standalone Wine runtime
+> (`docs/wine-runtime-bootstrap.md`). Wine/Proton generally remains a viable
+> runtime path; the rejected result applies only to this configuration.
+
 ## The chain (decoded, in order)
 
 1. Wineserver: `create_device_manager()` returns `ACCESS_DENIED` for the `\Device`

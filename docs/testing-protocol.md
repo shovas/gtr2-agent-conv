@@ -7,13 +7,16 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (407 tests in 56 modules; measured 2026-12-16: 0 failures, 8 skipped, 59.6 s):** Small, seeded random sample
+- **Quick (411 tests in 57 modules; counts include `test_wine_runtime_probe` +4 tests/+1 module; previous full measurement 407 tests/56 modules: 0 failures, 8 skipped, 59.6 s):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
-  detection; do not run the whole quick suite when targeted tests suffice.
-- **Normal (619 tests in 79 modules; measured 2026-12-16: 0 failures, 10 skipped, 639.3 s):** Broader but still sampled validation — larger seeded
+  detection; do not run the whole quick suite when targeted tests suffice. On
+  2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
+  scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
+  OK**.
+- **Normal (623 tests in 80 modules; prior full measurement 619 tests/79 modules: 0 failures, 10 skipped, 639.3 s):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers; current count 1,041 tests in 79 modules).** Linear, complete sweep of everything the suite is designed to cover.
+- **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers; current count 1,045 tests in 80 modules).** Linear, complete sweep of everything the suite is designed to cover.
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.

@@ -6,13 +6,28 @@ setup without rediscovering it. It is a **runtime validation** guide, not a
 conversion guide: it does not claim that converted content is accepted in
 game.
 
-> **2026-12-13 update:** the current runtime path is the UMU-Proton+DXVK
-> sandbox in `docs/gtr2-runtime-setup.md`. It reaches the GTR2 menu but hits a
-> GDI fault chain (`create_device_manager() = ACCESS_DENIED` -> `winex11`
-> never loads -> GDI handle table null -> page faults at `null+0x36E`), see
-> `docs/current-mission.md` WS1 and `knowledge/topics/runtime-wine.md`.
-> Earlier statements in this guide about the "only usable runtime" predate
-> that finding.
+> **2026-12-16 reassessment:** historical sections below record earlier
+> configurations and must not be read as a blanket claim that Wine cannot run
+> GTR2. Earlier Wine/Proton configurations on this host rendered menus, cockpits
+> and completed laps; the later UMU-Proton+steamrt4 configuration hit a GDI
+> fault chain whose exact cause is still under investigation
+> (`docs/runtime-fault-debugging.md`), and the pre-existing host Wine 11.21 build
+> was compiled without Vulkan. A separately built, Vulkan-enabled Wine 11.22
+> modern-WoW64 runtime is documented in `docs/wine-runtime-bootstrap.md` and
+> checked layer by layer with `wine_runtime_probe.py`. The N17/N18 dependency
+> classification and the distinction between Wine-runtime and native-Windows
+> acceptance are in `docs/windows-dependency-classification.md`. The old
+> "only usable runtime" statements below apply only to the tested
+> Vulkan-disabled build at that time.
+>
+> **2026-12-16 verified restoration:** the standalone Wine 11.22 build passed
+> 15/15 layered probes (including Vulkan 1.4 GTX 1060 device creation, DXVK
+> D3D9, GTR2Config dialog and GTR2 main-menu rendering) and rendered the stock
+> Ferrari 360 Modena + Anderstorp session monitor and cockpit under DXVK. See
+> `docs/wine-runtime-bootstrap.md` and
+> `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`; stage
+> 16 automated driving/motion telemetry and the converted-content matrix remain
+> open. This is Wine-runtime evidence, not native-Windows validation.
 
 Status at time of writing (see `docs/runtime-validation.md` for the full
 experiment log):
@@ -330,8 +345,9 @@ native did not help — the client still crashed. This Wine build cannot provide
 a Vulkan instance, so DXVK cannot be used here. All copied DLLs were removed
 from the prefix afterwards.
 
-**Native Windows or a Wine build with working Vulkan/wined3d remains the only
-known route to client-side geometry acceptance.**
+**That specific host Wine 11.21 build lacked Vulkan; a Wine build with working
+Vulkan/wined3d (or native Windows as a separate reference platform) is required
+for client-side geometry acceptance.**
 
 ## External working GTR2/Linux stack (reference only, not reproduced here)
 
@@ -374,8 +390,10 @@ our own blocked client:
 - **GE-Proton 8-32**: Wine 8 runs (`wine64 --version` → wine-8.0-staging), but
   GTR2.exe is 32-bit and the host lacks `/lib/ld-linux.so.2`, so launch fails
   with `could not open`. The 32-bit loader would need a system-level install.
-- Therefore the custom Wine 11.21 WoW64 build remains the only usable runtime
-  here; it is the one used for all results in this guide.
+- Therefore, at that time, the custom Wine 11.21 WoW64 build was the only
+  tested runtime here; it is the one used for the historical results in this
+  guide. It is not a rejection of newer standalone Vulkan-enabled Wine builds
+  (`docs/wine-runtime-bootstrap.md`).
 
 ## To-do: 32-bit loader / Proton path (2026-11-28)
 
@@ -420,8 +438,9 @@ through its own launcher (`proton script`) which sets these up; retry DXVK +
 lavapipe and check whether the in-game `CUBERealtime` UI becomes readable.
 
 If a system-level `glibc-i386` install becomes possible (user action), the
-patchelf workaround is unnecessary. The existing Wine 11.21 WoW64 build
-remains the only fully working runtime in the meantime.
+patchelf workaround is unnecessary. The existing Wine 11.21 WoW64 build was the
+only tested fallback at the time; modern-WoW64 standalone builds avoid the
+32-bit Linux loader dependency entirely (`docs/wine-runtime-bootstrap.md`).
 
 ## 8. Troubleshooting quick reference
 

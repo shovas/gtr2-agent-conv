@@ -33,20 +33,28 @@ For Wine validation we used native `d3dx9_31/41/42/43.dll` and `mfc42`/`mfc100` 
 
 ## Runtime validation (optional, experimental)
 
-Not required for tests or conversions. Used only for the dedicated-server
-runtime checks documented in `docs/runtime-validation.md`:
+Not required for tests or conversions. Used only for runtime checks documented
+in `docs/runtime-validation.md` and `docs/wine-runtime-bootstrap.md`:
 
-- **Wine 11.21** with a fresh prefix; `HKCU\Software\Wine\Drivers\Graphics=x11`
-  and `mfc100.dll` in `system32`/`syswow64` are needed to start
-  `GTR2Dedicated.exe`. No bundled copy.
-- **Xvfb** with a *persistent* display (e.g. `Xvfb :77 ... &` and `DISPLAY=:77`).
-  `xvfb-run -a` did not reliably propagate `DISPLAY` to Wine.
-- **Mesa llvmpipe** (`LIBGL_ALWAYS_SOFTWARE=1`) or zink/lavapipe provides a GL
-  context; a full client session is **still blocked** by a crash in GTR2's
-  D3D capability lookup. Only the dedicated server reaches a session.
+- **Standalone Wine 11.22 modern-WoW64 + Vulkan** (user-local build, no root):
+  `tools/bootstrap_wine_runtime.sh` builds it from the pinned source tarball
+  with MinGW-w64, Vulkan, X11, ALSA/PulseAudio and Xcomposite/XF86VidMode.
+  `wine_runtime_probe.py` + `tools/wine_probes/wine_probe.cpp` run layered
+  capability probes. The older user-local Wine 11.21 (`~/wine/bin/wine`) was
+  built without Vulkan and cannot run DXVK.
+- **Xvfb** with a private/persistent display (e.g. `Xvfb :77 ... &` and
+  `DISPLAY=:77`). `xvfb-run -a` did not reliably propagate `DISPLAY` to Wine.
+  Mesa llvmpipe (`LIBGL_ALWAYS_SOFTWARE=1`) or zink/lavapipe provides a GL
+  context; a Vulkan-enabled Wine enables the DXVK path.
+- **Native DirectX/VC++ DLLs** as needed: `mfc100.dll` (VC++ 2010 x86) for
+  `GTR2Dedicated.exe`/GTR2, native `d3dx9_*.dll`, and DXVK `d3d9.dll` for the
+  DXVK path. Not bundled; keep provenance and do not commit DLLs.
 - **`runtime_sandbox.py`** builds a safe overlay for substituted track files:
   every written path is a real directory; untouched stock files stay symlinks.
   Never write through a symlinked game-install path.
+- Runtime dependency/status classification, including why Wine is sufficient
+  for user-mode debugging/instrumentation and when native Windows is still a
+  separate reference platform: `docs/windows-dependency-classification.md`.
 
 ## Development
 

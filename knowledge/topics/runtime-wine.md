@@ -1,5 +1,39 @@
 # Runtime under Wine
 
+## Standalone Wine 11.22 runtime restored (verified 2026-12-16)
+
+A user-local modern-WoW64 + Vulkan Wine 11.22 build (`~/wine-11.22-vulkan`) was
+built without root/system changes (`docs/wine-runtime-bootstrap.md`, pinned
+source SHA-256 and dependency prefix `~/wine-deps`). `wine_runtime_probe.py`
+passed all **15/15** layered stages on a fresh prefix: 32/64-bit PE, GDI/X11
+screenshot, Vulkan 1.4 instance + logical device on GTX 1060 (2 physical
+devices), built-in and native DXVK D3D9 (32+64, present HRESULT 0), D3DX9,
+DirectSound8 with ALSA null sink, DirectInput8, cross-process shared memory,
+CreateProcess debug events/ReadProcessMemory, `GTR2Config.exe` dialog (4,083
+colors), and GTR2 client menu screenshot (51,540 colors). Manual stock control:
+stock Ferrari 360 Modena + Anderstorp `FREE PRACTICE -> CONTINUE -> confirm ->
+monitor -> DRIVE` reached `Game::Restart`/`VehGraphics::Init`/`PlayerFile::Restart`,
+rendered monitor and cockpit via DXVK/Vulkan, and exposed the 40,960-byte
+telemetry map (`Ferrari 360 Modena`, gear 0). Evidence:
+`../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/` (probe
+JSONs, summary, screenshots, DXVK log, trace). Automated motion telemetry
+(stage 16) and the converted car/track matrix remain next. This is Wine runtime
+validation, not native-Windows validation.
+
+> **2026-12-16 platform reassessment:** Wine is a valid user-mode runtime and
+> reverse-engineering platform; no N17/N18 task is currently classified as
+> genuinely requiring native Windows (`docs/windows-dependency-classification.md`).
+> Historical Wine/Proton runs completed laps on this host. The later
+> UMU-Proton+steamrt4 GDI fault is configuration-specific; source/binary
+> inspection does not support the earlier claim that `create_device_manager()`
+> fails an access-mask/SD check (`docs/runtime-fault-debugging.md` correction),
+> and a fresh `+server` trace showed `MountMgr` failing driver creation
+> `c0000022` with `win32u` faulting at `+0x18`/`+0x36e` without that request.
+> A standalone, Vulkan-enabled modern-WoW64 Wine 11.22 build and layered
+> capability probes are the new test architecture (`docs/wine-runtime-bootstrap.md`,
+> `wine_runtime_probe.py`). The old host Wine 11.21 build was fault-free but
+> compiled without Vulkan; its failure does not reject all Wine builds.
+
 ## Working runtime method (verified: UMU-Proton + DXVK + Vulkan)
 
 This stack HAS produced a working GTR2 client (menus, cockpit, laps) and
@@ -96,12 +130,22 @@ but GTR2 still fails on DLL imports; see `docs/wine-runtime-guide.md`.
   merge -> complete lap (~277 s, telemetry lap increment) -> pit-in to box
   (pit clipboard/crew) -> Return to Garage. See `docs/gtr2-runtime-setup.md`.
 
-## GDI fault chain under UMU-Proton (2026-12-12/13)
+## GDI fault chain under UMU-Proton (2026-12-12/13; cause rechecked 2026-12-16)
 
 Symptom: thousands of `Unhandled page fault ... 000000000000036E` lines and a
 winedbg/conhost storm on every launch (see `docs/resource-limits.md`).
 
-Decoded chain (evidence in `docs/current-mission.md` WS1 and
+**Scope/correction (2026-12-16):** this is the preserved UMU-Proton+steamrt4
+configuration, not a general Wine failure. The earlier `create_device_manager()`
+access-mask/SD explanation is an unverified hypothesis: both upstream and
+UMU-Proton source allocate the manager with `sd=NULL`, and the unstripped
+wineserver disassembly matches (`alloc_object` zeroes offsets 0x20/0x28;
+`check_object_access` returns TRUE on NULL SD); a fresh `+server` trace showed no
+`create_device_manager` request while `MountMgr` driver creation failed
+`c0000022` and `win32u` faulted at `+0x18`/`+0x36e`. Treat the listed chain as
+historical observations; exact denial point remains open.
+
+Historical decoded chain (evidence in `docs/current-mission.md` WS1 and
 `docs/negative-results-index.md` §6):
 
 1. `create_device_manager() = ACCESS_DENIED` in the wineserver (from a

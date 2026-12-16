@@ -128,14 +128,23 @@ cannot be recovered from the available corpus data.
   tail is forbidden either. Sources: `knowledge/topics/ac2gtr2.md`,
   `docs/format-findings.md` §0b.
 
-## 6. Runtime / client UI — blocked in this environment
+## 6. Runtime / client UI — configuration-specific blockers
+
+**Scope note (2026-12-16):** these rows reject the **specific configurations and
+attempts tested**, not Wine as a technology and not every Wine/Proton build.
+Earlier Wine/Proton configurations on this host rendered menus, cockpits and
+completed laps (`docs/runtime-validation.md`); the later UMU-Proton
+pressure-vessel/steamrt4 GDI fault and the pre-existing host Wine 11.21 build
+lack of Vulkan are separate configuration facts. A standalone, Vulkan-enabled
+Wine build is a new test (`docs/wine-runtime-bootstrap.md`,
+`docs/windows-dependency-classification.md`).
 
 | Attempt | Result | Reconsider when |
 |---|---|---|
 | VRAM gate config sweep, native d3dx9_41, zink/lavapipe, null-deref patch | Client startup solved instead by `VIDEOMODE=0`; earlier attempts did not reach a session | Never as a startup fix — root cause is known |
-| XTEST clicks/keys, Win32 `WM_LBUTTONDOWN`, DirectInput polling, vtable breakpoints, `+auto`, `+connect`, `RUNBENCHMARKS`, PLR edits | No session entry; screenshot changes are hover/animation, not navigation | A readable UI or native Windows run |
+| XTEST clicks/keys, Win32 `WM_LBUTTONDOWN`, DirectInput polling, vtable breakpoints, `+auto`, `+connect`, `RUNBENCHMARKS`, PLR edits | No session entry; screenshot changes are hover/animation, not navigation | A readable renderer under Wine/Proton (or native Windows as a reference comparison) |
 | Dedicated server for geometry acceptance | Never opens track `.gtr` archives, even for stock tracks | Not applicable — harness property |
-| UMU-Proton GDI fault explained by prefix corruption (2026-12-12) | Current, alternate (`gtr2_gpu_probe/pfx`) and fresh prefixes all fault 144x at `null+0x36E` | A prefix-level fix that removes the faults |
+| UMU-Proton GDI fault explained by prefix corruption (2026-12-12) | Current UMU-Proton+steamrt4 configuration, alternate (`gtr2_gpu_probe/pfx`) and fresh prefixes all fault 144x at `null+0x36E` | A prefix-level or runtime-level fix that removes the faults |
 | UMU-Proton GDI fault explained by missing X access (2026-12-12) | `DISPLAY=:79` is set and `/tmp/.X11-unix/X79` is visible inside the container; `winex11` is still never opened (0 mentions in `+module`) | Evidence that the driver is attempted and fails |
 | UMU-Proton GDI fault explained by wineserver user-namespace mismatch (2026-12-12) | All Wine processes and the wineserver share one user namespace | New namespace-level evidence |
 | UMU-Proton GDI fault explained by `/dev/shm` restrictions (2026-12-12) | `/dev/shm` is a writable 16 GB tmpfs inside the container | New mount evidence |
@@ -145,8 +154,16 @@ cannot be recovered from the available corpus data.
 | A failing syscall explains `c0000022` (2026-12-12) | Full `strace -f` of the probe shows only 13 real EACCES/EPERM results, all benign (build-machine source paths, `/sys/class/dmi` serials, sysrq); no syscall returns EPERM for the Wine object/device creation. A `+server` trace names the operation: `create_device_manager() = ACCESS_DENIED { handle=0000 }` (wineserver refuses to create the `\Device` manager; MountMgr/winebus/nsi then fail with c0000022) | A trace showing the denied syscall or a wineserver-side reason for the denial |
 | A uid mismatch between wineserver and Wine processes explains the denial (2026-12-12) | wineserver and Wine processes share uid 1022 (checked via /proc/<pid>/status) | New credential-level evidence |
 | Seccomp filtering explains `c0000022` (2026-12-12) | Wine processes inside the container report `Seccomp: 0` / `Seccomp_filters: 0` (no filter installed) | Evidence of an active seccomp policy |
-| GE-Proton 11-15 as the workaround runtime (2026-12-12) | 32-bit loader resolves host `/lib64/libc.so.6` (exit 53, kernel32 c0000135); `ntdll.so` itself resolves against steamrt4; lib-path injection did not change it | A manual pressure-vessel invocation or a newer runtime |
-| Host Wine 11.21 as the workaround runtime (2026-12-12) | 0 page faults, but built without Vulkan (`vulkan_init_once Wine was built without Vulkan support`) and wined3d+llvmpipe exits before a trace is written | A Vulkan-enabled host Wine build |
+| GE-Proton 11-15 paired with the then-available steamrt4 (2026-12-12) | That build's 32-bit loader resolved host `/lib64/libc.so.6` (exit 53, kernel32 c0000135); lib-path injection did not change it | A properly matched runtime/Proton pair or a standalone build |
+| Host Wine 11.21 `~/wine` as the workaround runtime (2026-12-12) | That build has 0 GDI page faults but was compiled without Vulkan (`vulkan_init_once Wine was built without Vulkan support`); wined3d+llvmpipe exited before a trace was written | Any independently built Wine with Vulkan enabled and verified via capability probes — **tested 2026-12-16:** standalone Wine 11.22 + Vulkan passed 15/15 probes and rendered stock session/cockpit; this row rejects only the old Vulkan-disabled build |
+
+**2026-12-16 environment update:** the standalone Wine 11.22 architecture
+(`docs/wine-runtime-bootstrap.md`, `wine_runtime_probe.py`) removed the
+configuration-specific UMU-Proton GDI fault as a project-wide blocker: 15/15
+layers pass and stock client session/cockpit rendering works. Earlier rows in
+this section remain valid only for the configurations named; do not quote them
+as evidence that Wine generally cannot run GTR2 or that native Windows is
+required.
 
 ## External Linux rig notes are not GTR2.exe RE (2026-11-28)
 

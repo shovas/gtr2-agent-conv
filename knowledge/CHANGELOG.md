@@ -1,5 +1,19 @@
 # Knowledge changelog
 
+## 2026-12-16 12:50:00 -0500
+- Restored local runtime via standalone user-local Wine 11.22 modern-WoW64 +
+  Vulkan (`docs/wine-runtime-bootstrap.md`, `tools/bootstrap_wine_runtime.sh`);
+  added `wine_runtime_probe.py` + `tools/wine_probes/wine_probe.cpp` layered
+  capability probes; fresh-prefix 15/15 stages pass (32/64 PE, GDI/X11, Vulkan
+  GTX 1060 logical device, builtin+DXVK D3D9, D3DX9, DirectSound8, DirectInput8,
+  shm, debug API, GTR2Config dialog, GTR2 menu). Stock Ferrari 360 + Anderstorp
+  FREE PRACTICE session monitor/cockpit rendered via DXVK; telemetry map present
+  (Ferrari 360 Modena/gear 0); evidence archived under
+  `runtime-evidence/standalone-wine-20261216/`; archive 1,914 entries/112,314,183
+  bytes. Added `docs/windows-dependency-classification.md` A-E audit, corrected
+  UMU-Proton device-manager access-check claim, rescoped negative-results/runtime
+  docs and AGENTS plain-Wine rule to the old Vulkan-disabled 11.21 build only;
+  stage 16 motion telemetry + converted matrix remain next.
 ## 2026-12-16 11:20:00 -0500
 - SCGT `.VEH` physics mappings: front_brake_distrib→RearBrakeRange/Setting,
   auto_shift_rpm→UpshiftAlgorithm exact RPM, explicit EngineInertia/IdleThrottle

@@ -50,8 +50,10 @@ Thank you!
 | `docs/conversion-matrix.md` | Per-simulator/per-content maturity levels with evidence notes. |
 | `docs/simulator-coverage.md` | 35-simulator reconciliation against local corpora, aliases and missing-corpus intake checklists. |
 | `docs/resource-limits.md` | Process/jobs limits and nice/ionice policy for all tooling (after the 2026-12-12 winedbg storm). |
-| `docs/runtime-fault-debugging.md` | Reproducible guide to the `null+0x36E` GDI fault under UMU-Proton: decoded chain, probe commands, ruled-out hypotheses, next options. |
-| `docs/gtr2-runtime-setup.md` | Working UMU-Proton+DXVK runtime sandbox setup and launch commands. |
+| `docs/runtime-fault-debugging.md` | Reproducible guide to the `null+0x36E` GDI fault under UMU-Proton: historical observations, source/binary correction, probe commands, ruled-out hypotheses. |
+| `docs/gtr2-runtime-setup.md` | Preserved UMU-Proton+DXVK runtime sandbox recipe and launch commands (configuration-specific GDI fault documented). |
+| `docs/windows-dependency-classification.md` | A–E classification of N17/N18 runtime work; Wine-viable user-mode tasks vs native-Windows reference acceptance; status separation. |
+| `docs/wine-runtime-bootstrap.md` | Reproducible user-local standalone Wine 11.22 WoW64 + Vulkan build and layered capability probe workflow. |
 | `docs/negative-results-index.md` | Rejected hypotheses/dead ends with evidence and reconsider conditions. |
 | `docs/corpus-reference.md` | Quick per-folder index of the reference corpora with measured counts. |
 | `docs/physics-compatibility.md` | Generated source-vs-GTR2 physics key/envelope summary (`physics_compat_report.py --markdown`). |
@@ -70,6 +72,7 @@ Thank you!
 - Inspect and round-trip gzip-wrapped DSI/HAT/GTT/VCR files (`gzip_simbin_tool.py`).
 - Inspect, extract node names, and lossless round-trip FXM/FXA/LMA containers (`fxm_tool.py`).
 - Identify media formats, round-trip WAV PCM / TGA / BMP / DDS variants, decode Bink video (ffmpeg) and EA TGQ, and encode Bink-1 BIKi via an external LGPL tool (`media_tool.py`).
+- Standalone Wine runtime bootstrap and dependency-agnostic capability probes (`tools/bootstrap_wine_runtime.sh`, `wine_runtime_probe.py`, `tools/wine_probes/wine_probe.cpp`).
 - Format documentation in `docs/`.
 
 See `FEATURES.md` for example agent requests and `CAPABILITIES.md` for verification status and gaps.

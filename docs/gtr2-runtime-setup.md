@@ -2,6 +2,19 @@
 
 How to set up a runnable GTR2 sandbox for Wine/Proton/DXVK testing without modifying the reference install.
 
+> **2026-12-16 runtime reassessment:** this guide preserves the historical
+> UMU-Proton + steamrt4 + DXVK sandbox recipe (which earlier produced menus,
+> cockpits and completed laps on this host) and its later configuration-specific
+> GDI fault. It is not evidence that Wine generally cannot run GTR2. See
+> `docs/windows-dependency-classification.md` for the N17/N18 A–E classification
+> and `docs/wine-runtime-bootstrap.md` for the standalone Vulkan-enabled Wine 11.22
+> build and `wine_runtime_probe.py` capability workflow (verified 2026-12-16:
+> 15/15 probes pass; stock Ferrari 360 + Anderstorp monitor/cockpit rendered under
+> DXVK; evidence `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`).
+> Keep the UMU-Proton
+> recipe available for comparison, but do not treat its failure as a reason to
+> defer all runtime work to native Windows.
+
 ## Source and rule
 - Reference source: `../isimotor/GTR2Steam/` (read-only). **Never assemble game folders from reference via symlinks.** Check disk space, then copy the whole source folder into scratch.
 - Scratch location: `${TMPDIR:-/tmp}/opencode/` (preferred; standard `TMPDIR`, falling back to `/tmp` when unset/empty).

@@ -1,10 +1,12 @@
 # Runtime Acceptance Harness & Definition of Done
 
-This defines the **capable-host** runtime acceptance gate for converted ISIMotor-lineage content in GTR2. It is a checklist/protocol only; no in-game acceptance is claimed until evidence is captured on a capable host.
+This defines the runtime acceptance gate for converted ISIMotor-lineage content in GTR2. It is a checklist/protocol only; no in-game acceptance is claimed until evidence is captured. A working Wine runtime is a valid execution platform; native Windows is an additional reference platform, not a default prerequisite (see `docs/windows-dependency-classification.md`).
+
+**2026-12-16:** validate new runtimes layer-by-layer with `wine_runtime_probe.py` before launching GTR2. Standalone Vulkan-enabled Wine 11.22 build instructions are in `docs/wine-runtime-bootstrap.md`. Record separate statuses: **offline validated**, **Wine runtime validated**, **native Windows runtime validated**, **source-fidelity validated**.
 
 ## Host requirements (blocking gate)
 
-- **Capable host**: native Windows, or Linux with readable Vulkan-capable Wine/DXVK and native `d3dx9_*.dll` as needed. No-hardware Xvfb/software-only Wine is insufficient for GTR2 in-game acceptance.
+- **Runtime**: native Windows, or Linux with a working Vulkan-capable Wine (standalone modern-WoW64 or a functional Proton configuration) + compatible DXVK/WineD3D and native `d3dx9_*.dll` as needed. Xvfb/llvmpipe software rendering may be sufficient for some checks, but full in-game acceptance requires a readable UI/renderer and evidence of the tested path.
 - **Read-only source corpora**: never modify game installs/corpora. Use `runtime_sandbox.py` / isolated scratch dirs for mutable state.
 - **Evidence capture**: save logs, screenshots/xwininfo/OCR where applicable, Config.ini before/after diffs, command lines, commit hash, and timestamps. Store outside repo (`${TMPDIR:-/tmp}` or named `../` artifact dir).
 
@@ -44,7 +46,7 @@ Classify every failure/blocker; do not collapse unknowns into conversion bugs.
 | `unsupported-encrypted` | Key/material not available/decodable | Mark unsupported; never guess keys |
 | `conversion-bug` | Our tool produces wrong output given known spec | Fix with regression test |
 | `validation-bug` | Validator false positive/negative | Fix with evidence/regression |
-| `runtime-blocker` | Requires capable host/manual runtime check | Capture protocol; block acceptance claim |
+| `runtime-blocker` | Requires a working runtime configuration/manual runtime check | Capture protocol/probe result; block acceptance claim until evidence |
 
 ## Evidence report template
 
@@ -66,6 +68,17 @@ notes: limitations/non-claims
 ```
 
 ## Current env status (updated 2026-12-03)
+
+> **2026-12-16 update — runtime restored locally:** user-local standalone Wine
+> 11.22 modern-WoW64 + Vulkan (`docs/wine-runtime-bootstrap.md`) passed all 15
+> capability probes (`wine_runtime_probe.py`), including Vulkan GTX 1060 logical
+> device, DXVK D3D9, GTR2Config dialog, GTR2 main-menu screenshot, and manual
+> stock Ferrari 360 Modena + Anderstorp session monitor/cockpit render with
+> telemetry mapping present (`Ferrari 360 Modena`, gear 0). Evidence:
+> `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`.
+> Remaining: automated driving/motion telemetry (stage 16) and converted-content
+> four-condition matrix. This is **Wine runtime validated** (stock control), not
+> native-Windows validation.
 
 - **Host GPU/Vulkan:** NVIDIA GeForce GTX 1060 6GB, driver 580.196.07, Vulkan 1.4.312 (`vulkaninfo`), `/dev/dri` present. Capable for DXVK rendering (per gog2portable evidence on same host).
 - **Xvfb:** available (`/bin/Xvfb`); existing displays observed.
