@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-16 12:30:00 -0500
+- N15/N8: audit_install_tree aggregates per-track material warning counts/names/
+  samples; full scan of 2,938 GMTs in fresh combined RR2 Imola + BMW
+  Nuerburgring + SCGT ATLN1 tree found 0 parse errors and 91 advisory warnings
+  (Imola LIGHT_GRASS_WEED 85 + BLINN_TEXTURE_GRASS_DIRT_021_BAKE 5;
+  Nuerburgring ÌÌÌÌGRASS1B 1; ATLN1 0), all source-side no-rename suggest GRAS;
+  report `combined_material_fidelity_20261216.json`; quick aggregation test added.
 ## 2026-12-16 12:00:00 -0500
 - N32: `scgt_aiw_mapping.py` adds `partial_aiw_draft`/CLI draft adapter emitting
   emit-ready-only wp_pos/wp_width/derived wp_perp (explicit non-valid GTR2 draft,

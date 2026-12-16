@@ -127,6 +127,62 @@ class InstallTreeAuditTest(unittest.TestCase):
                 ["TrackA", "TrackB"])
             self.assertEqual(audit["track_problems"], [])
             self.assertEqual(audit["collisions"], [])
+            self.assertEqual(audit["track_material_warnings"], 0)
+            self.assertEqual(audit["track_material_warning_names"], {})
+            for pkg in audit["track_packages"]:
+                self.assertIn("gmt_sampled", pkg)
+                self.assertIn("material_warnings", pkg)
+                self.assertIn("material_warning_names", pkg)
+
+    def test_install_tree_material_warning_aggregation(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td) / "GameData"
+            for name in ("PkgA", "PkgB"):
+                d = root / "Locations" / name
+                d.mkdir(parents=True)
+                (d / f"{name}.trk").write_text("CUBEASF\r\n",
+                                               encoding="latin-1")
+
+            def fake_audit(package, **kwargs):
+                is_a = Path(package).name == "PkgA"
+                return {
+                    "trks": 1, "trk_refs": 0, "trk_searchpaths": 1,
+                    "trk_mesh_refs": 0, "aiw_files": 0,
+                    "aiw_total_waypoints": 0, "gdb_files": 0,
+                    "gmt_sampled": 2,
+                    "material_warnings": 2 if is_a else 1,
+                    "material_warning_names": (
+                        {"LIGHT_GRASS_WEED": 2} if is_a
+                        else {"BLINN_TEXTURE_GRASS_DIRT_021_BAKE": 1}),
+                    "material_warning_samples": [
+                        {"gmt": "loose:x.gmt",
+                         "warning": "material 'LIGHT_GRASS_WEED' ..."}
+                        if is_a else
+                        {"gmt": "loose:y.gmt",
+                         "warning": "material 'BLINN_TEXTURE_GRASS_DIRT_021_BAKE' ..."}
+                    ],
+                    "hat_files": 0, "hat_valid": 0,
+                    "missing_mas": [], "missing_trk_meshes": [],
+                    "aiw_problems": [], "gdb_problems": [],
+                    "gmt_parse_errors": [], "hat_problems": [],
+                }
+
+            with mock.patch.object(install_tree, "audit_track_package",
+                                   side_effect=fake_audit):
+                out = install_tree.audit_install_tree(root, sample_gmt=2)
+            self.assertEqual(out["status"], "ok")
+            self.assertEqual(out["track_gmt_sampled"], 4)
+            self.assertEqual(out["track_material_warnings"], 3)
+            self.assertEqual(out["track_material_warning_names"], {
+                "LIGHT_GRASS_WEED": 2,
+                "BLINN_TEXTURE_GRASS_DIRT_021_BAKE": 1,
+            })
+            self.assertEqual(len(out["track_material_warning_samples"]), 2)
+            self.assertEqual(
+                {s["package"] for s in out["track_material_warning_samples"]},
+                {"PkgA", "PkgB"})
 
     def test_global_class_gdb_and_full_tag_normalization(self):
         with tempfile.TemporaryDirectory(

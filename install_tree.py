@@ -544,6 +544,8 @@ def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
         "car_packages": [], "cars": 0, "classes": {},
         "track_packages": [], "trk_total": 0, "trk_mesh_refs": 0,
         "missing_trk_meshes": 0, "hat_files": 0, "hat_valid": 0,
+        "track_gmt_sampled": 0, "track_material_warnings": 0,
+        "track_material_warning_names": {}, "track_material_warning_samples": [],
         "track_problems": [],
         "talent": None,
         "global_files_present": [], "global_files_missing": [],
@@ -596,6 +598,12 @@ def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
                      "aiw_files": audit.get("aiw_files", 0),
                      "aiw_total_waypoints": audit.get("aiw_total_waypoints", 0),
                      "gdb_files": audit.get("gdb_files", 0),
+                     "gmt_sampled": audit.get("gmt_sampled", 0),
+                     "material_warnings": audit.get("material_warnings", 0),
+                     "material_warning_names": audit.get(
+                         "material_warning_names", {}),
+                     "material_warning_samples": audit.get(
+                         "material_warning_samples", [])[:10],
                      "hat_files": audit.get("hat_files", 0),
                      "hat_valid": audit.get("hat_valid", 0),
                      "problems": problems,
@@ -612,6 +620,15 @@ def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
                 audit.get("missing_trk_meshes", []))
             result["hat_files"] += entry["hat_files"]
             result["hat_valid"] += entry["hat_valid"]
+            result["track_gmt_sampled"] += entry["gmt_sampled"]
+            result["track_material_warnings"] += entry["material_warnings"]
+            for name, count in entry["material_warning_names"].items():
+                names = result["track_material_warning_names"]
+                names[name] = names.get(name, 0) + count
+            for sample in entry["material_warning_samples"]:
+                if len(result["track_material_warning_samples"]) < 20:
+                    result["track_material_warning_samples"].append({
+                        "package": child.name, **sample})
             if problems:
                 result["track_problems"].append(
                     {"package": child.name, "problems": problems})

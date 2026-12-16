@@ -2,6 +2,19 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 12:30:00 -0500 - Scan combined-tree material fidelity and aggregate warning diagnostics (N15/N8)
+
+- `install_tree.audit_install_tree` now includes per-track and top-level
+  `gmt_sampled`, `material_warnings`, `material_warning_names` and
+  `material_warning_samples`; quick test covers multi-package aggregation.
+- Full material-fidelity scan across the fresh combined RaceRoom2 Imola_2008 +
+  BMW Nuerburgring + SCGT ATLN1 tree: **2,938 GMTs scanned, 0 parse errors,
+  91 advisory warnings** — Imola 90 (`LIGHT_GRASS_WEED` 85,
+  `BLINN_TEXTURE_GRASS_DIRT_021_BAKE` 5), Nuerburgring 1 (`ÌÌÌÌGRASS1B`),
+  ATLN1 0. All classified source-side `advisory_source_material_name_no_rename`
+  (suggest `GRAS`; no rename; audit problems remain 0). Archived
+  `combined_material_fidelity_20261216.json`.
+
 ## 2026-12-16 12:00:00 -0500 - Add SCGT partial AIW draft adapter for emit-ready fields (N32)
 
 - Added `partial_aiw_draft()` / `draft_from_scene_member()` and CLI
