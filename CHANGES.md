@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 18:00:00 -0500 - Extend combined install-tree workflow to F1C/NT2004 track packages (N8/N28)
+
+- Installed representative F1C (`1999_Albert_Park`, `Malaysia/2002_Sepang`) and NT2004 (`BassProShops500`, `Pennsylvania500`) RAR-overlay track packages plus stock shared metadata into one GTR2 GameData tree via `install_tree.assemble_install` + `wire_shared_stock_metadata`.
+- Archived `install_tree_multititle_f1c_nt2004_20261216.json`: 4 track packages/43 files/86.8 MB + 729 shared metadata files/449.9 MB, **4 TRKs/2,085 mesh refs/0 missing/0 collisions, audit status ok / 0 problems**; triaged 2 advisory warnings (`BLUE GRAVEL`, `GREENTARMAC`); expected track-only global gaps (`SIM_OFFICIAL`, `SIM_Specials`, `Talent`, `Championships`) and parent UIData/Music present.
+- Added quick integration test `test_nt2004_rar_track_package_installs_into_tree` covering RAR extraction -> track package -> install tree -> audit.
+
 ## 2026-12-16 17:30:00 -0500 - Decode GTR1 GMOTOR_GMT_1.00 geometry containers (N9/N12)
 
 - Added `gmt_semantic.read_gtr1_gmotor()` and `gtr1_to_gmt` fallback for the 3 remaining GTR1 geometry containers: 48-byte vertex records (pos/normal/color/UV) in white-color-marker runs plus u16 triangle-list or triangle-strip index buffers. Decoded Barcelona `HOUSERED` (240 verts/80 tris/5 submeshes), `TOWERCONTROL` (684/350/10), Spa `TRACK` (2,997/3,337/8), with UVs preserved and geometry/UV verification passing.

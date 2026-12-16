@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-16 18:00:00 -0500
+- N8/N28: F1C/NT2004 track packages installed into combined GTR2 tree with
+  shared metadata: 4 track packages (F1C 1999_Albert_Park/Malaysia 2002_Sepang,
+  NT2004 BassProShops500/Pennsylvania500), 43 package files/86.8 MB + 729 shared
+  files/449.9 MB, 4 TRKs/2,085 mesh refs/0 missing/0 collisions, audit ok/0
+  problems (2 known source-side warnings); report
+  `install_tree_multititle_f1c_nt2004_20261216.json`; quick integration test.
 ## 2026-12-16 17:30:00 -0500
 - GTR1 GMOTOR_GMT_1.00 geometry decoded via `gmt_semantic.read_gtr1_gmotor()` +
   `gtr1_to_gmt` fallback: Barcelona HOUSERED 240v/80t/5 submeshes,

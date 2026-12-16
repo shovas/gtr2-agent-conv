@@ -166,5 +166,34 @@ class RarTrackToGtr2Test(unittest.TestCase):
             self.assertEqual(filtered["layouts"][0]["layout"], "RunB")
 
 
+    def test_nt2004_rar_track_package_installs_into_tree(self):
+        from corpus_paths import CORPUS_ROOT
+        import install_tree
+        root = CORPUS_ROOT / "NT2004"
+        if not (root / "main.dmp").is_file():
+            self.skipTest("NT2004 RAR corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            td = Path(td)
+            packages = td / "packages"
+            report = rartrack.convert_all(
+                "nt2004", packages, only=("Atlanta/BassProShops500",),
+                jobs=1, sample_gmt=1)
+            self.assertEqual(report["summary"]["converted"], 1)
+            self.assertEqual(report["summary"]["audit_problems"], 0)
+            pkg = packages / "BassProShops500"
+            self.assertTrue((pkg / "BassProShops500.trk").is_file())
+            tree = td / "GameData"
+            install = install_tree.assemble_install(
+                tree, tracks=[pkg], sample_gmt=1)
+            self.assertEqual(install["status"], "installed")
+            self.assertEqual(install["installed"], 1)
+            self.assertEqual(install["conflicts"], [])
+            audit = install_tree.audit_install_tree(tree, sample_gmt=0)
+            self.assertEqual(audit["status"], "ok", audit["problems"])
+            self.assertEqual(audit["trk_total"], 1)
+            self.assertEqual(audit["track_packages"][0]["problems"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
