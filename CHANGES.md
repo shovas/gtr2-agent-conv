@@ -2,6 +2,23 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 11:30:00 -0500 - Assemble multi-title install tree and add SCGT AIW mapping decisions (N8/N15/N32)
+
+- Fresh combined install tree (`install_tree_multititle_20261216.json`) from
+  clean RaceRoom2 `Imola_2008` + BMW `Nuerburgring` (2 TRKs) + SCGT `ATLN1`
+  packages plus full stock shared metadata (729 files/4 dirs/449,882,465 bytes):
+  3 track packages/1,936 files/315,477,340 bytes, **4 TRKs/2,643 mesh refs/
+  0 missing/0 collisions, audit status ok/0 track problems**. Expected
+  track-only global gaps recorded (`SIM_OFFICIAL.gdb`, `SIM_Specials.gdb`,
+  `Talent`, `Championships`); parent UIData 16/Music 7 present. Quick test
+  covers multi-track assembly/audit.
+- `scgt_aiw_mapping.py` report now includes an explicit 8-item
+  `decision_report` for PITS/GRID/TELEPORT/waypoint fields: only
+  `wp_pos`/`wp_width` direct and `wp_perp` derived+pointer-check are emit-ready;
+  GRID opt-in only, PITS blocked incomplete, TELEPORT/wp_score/missing required
+  fields blocked, source-only fields drop/report. Archived report refreshed
+  (`scgt_aiw_mapping_20261216.json`) and decision statuses tested.
+
 ## 2026-12-16 11:00:00 -0500 - Triage Imola material warnings and sweep remaining track titles (N15/N28)
 
 - `track_package_report.audit_package` now retains material-warning samples and

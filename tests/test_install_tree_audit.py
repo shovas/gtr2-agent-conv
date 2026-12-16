@@ -94,6 +94,40 @@ class InstallTreeAuditTest(unittest.TestCase):
             out3 = install_tree.audit_install_tree(root, sample_gmt=0)
             self.assertEqual(out3["status"], "ok", out3["problems"])
 
+    def test_multi_track_assembly_and_audit(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            packages = []
+            for label in ("TrackA", "TrackB"):
+                pkg = base / "src" / label
+                pkg.mkdir(parents=True)
+                entries = [mas_tool.Entry(
+                    name="body.gmt", offset=0, size=4, zsize=0,
+                    data=b"GMT!")]
+                mas_tool.write_archive(pkg / "Track.gtr", entries, mas_type=0)
+                (pkg / "Track.trk").write_text(
+                    TRK.replace("TRACKA", label.upper()),
+                    encoding="latin-1")
+                (pkg / "Track.AIW").write_text(AIW, encoding="latin-1")
+                (pkg / f"{label}.gdb").write_text(
+                    GDB.replace("Track A", f"Track {label[-1]}"),
+                    encoding="latin-1")
+                packages.append(pkg)
+            target = base / "GameData"
+            install = install_tree.assemble_install(
+                target, tracks=tuple(packages), sample_gmt=0)
+            self.assertEqual(install["status"], "installed", install)
+            self.assertEqual(install["installed"], 2)
+            audit = install_tree.audit_install_tree(target, sample_gmt=0)
+            self.assertEqual(audit["status"], "ok", audit["problems"])
+            self.assertEqual(audit["trk_total"], 2)
+            self.assertEqual(
+                sorted(p["package"] for p in audit["track_packages"]),
+                ["TrackA", "TrackB"])
+            self.assertEqual(audit["track_problems"], [])
+            self.assertEqual(audit["collisions"], [])
+
     def test_global_class_gdb_and_full_tag_normalization(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

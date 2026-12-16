@@ -70,6 +70,26 @@ class ScgtAiwMappingTest(unittest.TestCase):
         self.assertEqual(plan["sections"]["TELEPORT"]["status"], "blocked")
         self.assertEqual(plan["sections"]["Features"]["status"], "blocked")
         self.assertTrue(plan["blockers"])
+        decisions = {d["area"]: d for d in plan["decision_report"]}
+        self.assertEqual(decisions["GRID"]["decision"],
+                         "schema_candidate_opt_in_only")
+        self.assertFalse(decisions["GRID"]["emit_ready"])
+        self.assertEqual(decisions["GRID"]["source_count"], 2)
+        self.assertEqual(decisions["PITS"]["decision"],
+                         "blocked_incomplete_records")
+        self.assertIn("GarPos", decisions["PITS"]["missing_required"])
+        self.assertEqual(decisions["TELEPORT"]["decision"],
+                         "blocked_unproven_source")
+        self.assertEqual(decisions["wp_pos/wp_width"]["decision"],
+                         "direct_map_ready")
+        self.assertTrue(decisions["wp_pos/wp_width"]["emit_ready"])
+        self.assertEqual(decisions["wp_perp"]["decision"],
+                         "derived_ready_with_pointer_check")
+        self.assertEqual(decisions["wp_score"]["decision"],
+                         "partial_blocked_checkpoint")
+        self.assertEqual(
+            decisions["missing_required_waypoint_fields"]["decision"],
+            "blocked_no_fabrication")
 
     def test_pointer_and_declared_mismatch_reported(self):
         bad = SYNTHETIC_AIW.replace(

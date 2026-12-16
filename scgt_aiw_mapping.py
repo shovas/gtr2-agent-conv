@@ -368,6 +368,73 @@ def mapping_plan(parsed: dict | None = None) -> dict:
             "records",
             "GTR2 TELEPORT coordinate set has no proven source mapping",
         ],
+        "decision_report": [
+            {
+                "area": "GRID", "decision": "schema_candidate_opt_in_only",
+                "emit_ready": False, "confidence": "medium",
+                "mapping": "grid-capable Slot records (AVPos + AVOrient) -> "
+                           "GridIndex/Pos/Ori",
+                "source_count": slot_counts["grid_slot_records"],
+                "action": "do not emit until runtime syntax test; skip pit-only "
+                          "slots (no empty GRID entries)",
+            },
+            {
+                "area": "PITS", "decision": "blocked_incomplete_records",
+                "emit_ready": False, "confidence": "low",
+                "mapping": "pit-capable Slot records (AVPitPos + AVPitOri) -> "
+                           "PitPos/PitOri candidate only",
+                "source_count": slot_counts["pit_slot_records"],
+                "missing_required": ["GarPos", "GarOri", "ScrPos", "ScrOri",
+                                     "TeamIndex"],
+                "action": "do not synthesize garage/SCR quaternion/index "
+                          "records from pit positions",
+            },
+            {
+                "area": "TELEPORT", "decision": "blocked_unproven_source",
+                "emit_ready": False, "confidence": "none",
+                "mapping": "no dedicated old field; AVPos->TELEPORT is not "
+                           "equivalent (stock GRID/TELEPORT differ)",
+                "action": "do not reuse GRID coordinates as TELEPORT without "
+                          "engine/runtime evidence",
+            },
+            {
+                "area": "wp_pos/wp_width", "decision": "direct_map_ready",
+                "emit_ready": True, "confidence": "high",
+                "mapping": "wp_pos -> wp_pos; wp_width -> wp_width",
+                "action": "copy direct",
+            },
+            {
+                "area": "wp_perp", "decision": "derived_ready_with_pointer_check",
+                "emit_ready": True, "confidence": "high",
+                "mapping": PERP_CALIBRATION["formula"],
+                "action": "emit only when prev/next pointer positions exist and "
+                          "horizontal tangent norm > 0; else classify missing",
+            },
+            {
+                "area": "wp_score", "decision": "partial_blocked_checkpoint",
+                "emit_ready": False, "confidence": "low",
+                "mapping": "source field 1 lap-distance candidate; checkpoint/"
+                           "sector field has no proven conversion",
+                "action": "do not emit sector/checkpoint values; needs old schema "
+                          "or runtime evidence",
+            },
+            {
+                "area": "missing_required_waypoint_fields",
+                "decision": "blocked_no_fabrication",
+                "emit_ready": False, "confidence": "none",
+                "missing": ["wp_dwidth", "wp_path", "wp_galpha",
+                            "wp_groove_lat", "wp_event", "wp_branchid",
+                            "wp_bitfields"],
+                "action": "no defaults invented; full GTR2 AIW synthesis stays "
+                          "disabled",
+            },
+            {
+                "area": "source_only_fields", "decision": "drop_and_report",
+                "emit_ready": True, "confidence": "high",
+                "fields": ["wp_ori", "wp_opt", "wp_depth", "wp_ins"],
+                "action": "retain in source evidence/report only",
+            },
+        ],
     }
 
 

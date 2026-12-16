@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-16 11:30:00 -0500
+- N8/N15: assembled fresh multi-title combined track install tree from RaceRoom2
+  Imola_2008 + BMW Nuerburgring + SCGT ATLN1 plus 729 shared metadata files:
+  3 packages/1,936 files/315.5 MB, 4 TRKs/2,643 mesh refs/0 missing/0 collisions,
+  audit ok/0 problems; expected track-only global gaps recorded
+  (`install_tree_multititle_20261216.json`); quick multi-track test added.
+- N32: `scgt_aiw_mapping.py` decision_report (8 items) classifies GRID opt-in
+  only, PITS blocked incomplete, TELEPORT blocked, wp_pos/wp_width direct,
+  wp_perp derived+pointer-check, wp_score blocked checkpoint, missing fields
+  blocked/no-fabrication, source-only drop/report; report refreshed/tested.
 ## 2026-12-16 11:00:00 -0500
 - N15/N28: audit_package captures material warning samples/names; triaged Imola
   5 warnings as source-side `LIGHT_GRASS_WEED` advisory prefix naming (suggest
