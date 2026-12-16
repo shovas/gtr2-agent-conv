@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-16 07:30:00 -0500
+- Added NT2003 Homestead400 fresh harness audit/delta (clean: 498 meshes/960
+  members/497 mesh refs); aggregate now 10 cases (7 clean/3 classified).
 ## 2026-12-16 07:15:00 -0500
 - Added Volvo Gothenburg fresh harness audit/delta (clean: 406 meshes/891
   members/485 textures, 0 problems); aggregate now 9 cases (6 clean/3 classified).

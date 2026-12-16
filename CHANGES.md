@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 07:30:00 -0500 - Add NT2003 Homestead fresh track audit case
+
+- `track_audit_harness.py --converter gsc` on NT2003 Homestead400: 498
+  meshes, 960 archive members, 497 TRK mesh refs, audit clean (0 problems),
+  metadata delta clean; aggregate report now 10 cases (7 clean, 3 residuals).
+
 ## 2026-12-16 07:15:00 -0500 - Add Volvo Gothenburg fresh track audit case
 
 - `track_audit_harness.py --converter race07` on Volvo Gothenburg: 406 meshes,
