@@ -1,5 +1,16 @@
 # Knowledge changelog
 
+## 2026-12-16 15:00:00 -0500
+- N9: added `config_archive.py` + `vehicle_batch.py` auto RAR4 config-archive
+  overlays (`main.dmp`, `unar` extraction to scratch, per-model SourceVFS
+  overlay, root shared `.gen` discovery fix). Full clean batches: F1C 44/44
+  model roots/88 cars/5,154 meshes/18,174 members/352 textures (33.36 s;
+  21 non-fatal gear-ratio warnings; `f1c_all_vehicles_20261216.json`) and
+  NT2004 68/68 roots/68 cars/9,540 meshes/18,279 members/1,058 textures
+  (42.84 s; `nt2004_all_vehicles_20261216.json`), both 0 invalid/audit problems.
+  Corrected earlier MAS-only gap record: RARs carry F1C 68 AIW/71 GDB/68 SCN
+  and NT2004 26 AIW/42 GDB/38 SCN configs for pending track overlay conversion;
+  quick tests added.
 ## 2026-12-16 14:30:00 -0500
 - N32: added SCGT all-layout batch conversion (`layout_detail_groups`,
   `convert_all_layouts`, CLI `--all-layouts`): 40 groups/160 SCN1..4 detail

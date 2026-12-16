@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 15:00:00 -0500 - Unlock F1C/NT2004 config RAR archives and convert full vehicle batches (N9)
+
+- Added `config_archive.py` to detect RAR4 archives misnamed `main.dmp`, extract selected subtrees with `unar` into disposable scratch, and build per-model `SourceVFS` overlays (no game data copied into git). Wired auto-detection into `vehicle_batch.py` (`--config-archive`, `--no-auto-config-archive`, archive SHA-256/resume key, root-level shared `.gen` discovery fix so nested car models are no longer collapsed under the Vehicles root).
+- **F1C full batch:** 44/44 model roots, **88 cars**, 5,154 meshes, 18,174 archive members, 352 textures; 0 invalid/errors/failed/unresolved refs; 44/44 audit problems 0 (33.36 s; `f1c_all_vehicles_20261216.json`). 21 roots retain the existing non-fatal `selected gear ratios not decreasing` physics-check warning.
+- **NT2004 full batch:** 68/68 model roots, **68 cars**, 9,540 meshes, 18,279 archive members, 1,058 textures; 0 invalid/errors/failed/unresolved refs; 68/68 audit problems 0 (42.84 s; `nt2004_all_vehicles_20261216.json`).
+- Corrected the earlier MAS-only layout gap record: F1C/NT2004 track configs are present in those RARs (F1C 68 AIW/71 GDB/68 SCN/67 CAM/67 CIN; NT2004 26 AIW/42 GDB/38 SCN/25 CAM/37 CIN); track overlay conversion remains for the next package. Quick tests added in `tests/test_vehicle_batch.py`; `unar` documented as optional dependency for RAR config archives.
+
 ## 2026-12-16 14:30:00 -0500 - Convert all 40 SCGT layouts at highest detail (N32)
 
 - Added `scgt_track_to_gtr2.layout_detail_groups()` to group the 160 Scene.mas SCNs into 40 layout/weather/time groups of trailing SCN1..4 detail variants (verified detail evidence: ATLN1 257 vs ATLN4 422 instances, ViewBPD 200→350; DNLD4 adds billboards).

@@ -401,7 +401,17 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   terrain/5 `.prt` + `VEHICLE.MAS` 56 `.veh`/1 `.vhs` (custom extraction/mapping
   required; `scgt_scene.py` parses/classifies and synthesizes GDB metadata;
   report `conversion-reports/tracks/scgt_scene_mas_probe_20261216.json`). Report
-  `conversion-reports/tracks/track_source_gap_20261215.json`. **All-layout batch
+  `conversion-reports/tracks/track_source_gap_20261215.json`.
+  **F1C/NT2004 RAR config archives (2026-12-16):** `config_archive.py` detects
+  RAR4 archives misnamed `main.dmp`, extracts selected subtrees with `unar` to
+  disposable scratch, and builds per-model `SourceVFS` overlays;
+  `vehicle_batch.py` auto-detects them (`--config-archive` override). Full clean
+  batches: F1C 44/44 roots/88 cars/5,154 meshes/18,174 members/352 textures
+  (33.36 s; `f1c_all_vehicles_20261216.json`, 21 non-fatal gear-ratio warnings)
+  and NT2004 68/68 roots/68 cars/9,540 meshes/18,279 members/1,058 textures
+  (42.84 s; `nt2004_all_vehicles_20261216.json`), both 0 invalid/audit problems.
+  Those RARs also carry track configs (F1C 68 AIW/71 GDB/68 SCN/67 CAM/67 CIN;
+  NT2004 26 AIW/42 GDB/38 SCN/25 CAM/37 CIN) for pending track overlay conversion. **All-layout batch
   2026-12-16:** `layout_detail_groups()` documents 40 groups × 4 trailing detail
   SCNs (SCN4 highest detail) and `convert_all_layouts()` / `--all-layouts`
   converted 40/40 SCN4 layouts (27,061 VRL→GMT per self-contained package, 5,113

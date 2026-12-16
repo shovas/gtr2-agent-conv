@@ -46,7 +46,7 @@ Automatically Git commit each successful, verified, logically coherent change us
 - Tools: `mas_tool.py`, `isi_crypt.py`, `isi_gm_crypt.py`, `gsc_exe_tool.py`,
   `jca_crypt.py`, `gmt_tool.py`/`gmt_format.py`, `gmt_layout.py`/`gmt_semantic.py`,
   `mts_format.py`, `race_gmt.py`, `phs_tool.py`, `vehicle_to_gtr2.py` (shared facade),
-  `source_vfs.py` (loose/overlay/embedded source resolver),
+  `source_vfs.py` (loose/overlay/embedded source resolver), `config_archive.py` (RAR config-archive overlay extraction),
   `vehicle_batch.py` (resumable vehicle batch), `vehicle_package_report.py`
   (semantic car-package audit), `audio_ui_inventory.py` (audio/UI source scan),
   `scgt_vehicle.py` (SCGT `VEHICLE.MAS` parser/pairing), `scgt_car_to_gtr2.py` (SCGT `.VEH`/CDB car package), `scgt_scene.py` (SCGT Scene.mas layout configs),

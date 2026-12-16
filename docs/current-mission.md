@@ -180,11 +180,27 @@ corpus, and all remaining limitations explicitly justified with evidence.
   tire radii and metadata mapped with provenance; 136 other source fields classified
   as unmapped/template fallback; residual stock `TALENT.GTR` arm textures; reports
   `f12000_all_vehicles_20261216.json`, `f1cs2000_all_vehicles_20261216.json`).
-  F1C/NT2004 archive-only layouts remain classified source-side: archive/member
-  scans (F1C 143 archives/17,299 members; NT2004 119/19,126; 0 config members)
-  confirm media-only content without AIW/GDB/TRK/SCN/CAM metadata
-  (`track_source_gap_f1c_nt2004_20261216.json`); no geometry/config conversion
-  can be fabricated without external/template metadata.
+  **F1C/NT2004 configs unlocked 2026-12-16:** the earlier MAS-only scan found
+  0 config members in `.mas` archives, but the missing `.veh/.hdv/.ini/.gen/
+  .sfx/.tbc` and track-config payloads ship in a RAR4 archive misnamed
+  `F1C/main.dmp` (sha256 `6f5db465ee3ac02aab011f5f577048d2cefee3b795e40a7871877ecaec473033`;
+  360 files/4,401,285 bytes under `SeasonData/Vehicles`) and
+  `NT2004/main.dmp` (sha256 `f4d143872683f20268d1e40a3f95b3ce3939fa57ddd0132e43a334b97cfd2752`;
+  718 files/96,294,070 bytes under `Season04/Vehicles`). Added
+  `config_archive.py` (RAR detection, nearby-archive discovery, `unar` subtree
+  extraction to disposable scratch, per-model `SourceVFS` overlay) and wired it
+  into `vehicle_batch.py` (`--config-archive`/`--no-auto-config-archive`;
+  root-level shared `.gen` discovery fix). Full batches:
+  **F1C 44/44 model roots, 88 cars, 5,154 meshes, 18,174 archive members, 352
+  textures, 0 invalid/errors/failed/unresolved refs, 44/44 audit problems 0
+  (33.36 s; `f1c_all_vehicles_20261216.json`)** and **NT2004 68/68 roots, 68
+  cars, 9,540 meshes, 18,279 members, 1,058 textures, 0 invalid/errors/failed/
+  unresolved refs, 68/68 audit problems 0 (42.84 s;
+  `nt2004_all_vehicles_20261216.json`)**. Residuals: 21 F1C roots report the
+  existing non-fatal `selected gear ratios not decreasing` physics-check warning;
+  track configs are now accessible in the same RARs (F1C 68 AIW/71 GDB/68 SCN/
+  67 CAM/67 CIN; NT2004 26 AIW/42 GDB/38 SCN/25 CAM/37 CIN) but track-package
+  conversion from the RAR overlay remains a separate next package.
 - **NASCAR SimRacing**: MTS 4.10/4.20 readers; 1,506 `.hdr`/`.dat` MP3 pairs decoded.
 - **SCGT**: 61 type-2 `.mas`; VRL→GTR2 converter verified (13,292/13,293 batch members).
   Historical 2026-12-14 per-archive v3 packaging converted all 61 archives (13,292 VRL
@@ -227,8 +243,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 392 (0 failures, 8 skipped, 55 modules) | 34.4 s (2026-12-16 run after SCGT all-layout batch conversion) | First for any scoped change |
-| Normal | 601 (0 failures, 10 skipped, 78 modules) | 275.4 s (2026-12-16 run after SCGT all-layout batch conversion; 10 optional sample/binary skips) | Shared/risky code |
+| Quick | 394 (0 failures, 8 skipped, 55 modules) | 35.2 s (2026-12-16 run after F1C/NT2004 RAR config-overlay vehicle batches) | First for any scoped change |
+| Normal | 603 (0 failures, 10 skipped, 78 modules) | 236.4 s (2026-12-16 run after F1C/NT2004 RAR config-overlay vehicle batches; 10 optional sample/binary skips) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
 ---
@@ -966,7 +982,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,714 entries / 108,501,014 bytes, SHA-256 clean).
+the sync helper updated it to 1,716 entries / 109,158,268 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1829,7 +1845,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N6 | P1 | GSC/AMS/SCE/Copa physics key/range/unit compatibility + provenance | N1, N3 | 1–2 sessions | **DONE/CLASSIFIED 2026-12-16**: parsed 385 ISI HDV/Engine doc keys into unit/comment registry; per-family (24) + 887-key matrix with safe-direct/range-review/undocumented-direct/explicit-constant/template-default/unsupported classes; 10 GTL `.dmg` constants surfaced as explicit evidence-backed mapping; no unproved numerical rescale applied; archived `physics_compat_matrix_20261216.json` + `docs/physics-compatibility.md`; tests |
 | N7 | P1 | Audio/UI packaging inventory + low-risk conversion | N3 | 1–2 sessions | **DONE 2026-12-16**: 24-family inventory now scans game-level Sounds/Audio/UIData roots and resolves 26,337/27,881 `.aud/.sfx` refs; `stage_audio_assets()` / CLI `--stage-audio-to` emits only referenced WAV media into target `GameData/Sounds` with SHA-256, bounded files/bytes, duplicate/conflict/ambiguous/missing reporting; tests + real Race07 Amazon (64 files/48.6 MB copied, 61 duplicate refs, 0 missing) and GSC Vectra probes; UI metadata inventory-only + stock UIData/Music wiring via N8; remaining 1,544 external/missing refs classified |
 | N8 | P1 | Talent/class/session metadata + end-to-end GTR2 install-tree assembly | N3, N4 | 1–2 sessions | **DONE OFFLINE 2026-12-16**: root class-filter GDB + stock `FULL` tag; championship/root event GDB generation; `wire_shared_stock_metadata()` copies hash-manifested shared Teams metadata + optional Locations/shared, Sounds, parent UIData/Music; **representative full install** (`install_tree_gsc_full_20261216.json`): GSC VectraGT_SC car + Velopark track + 34/34 Talent + global/championship GDB + 729 shared files/449.9 MB (4 dirs) = 3 installed items/768 GameData files (+23 parent UI/Music)/500.6 MB, audit **ok / 0 problems**, 0 collisions; **multi-title combined track install** (`install_tree_multititle_20261216.json`): RaceRoom2 Imola_2008 + BMW Nuerburgring (2 TRKs) + SCGT ATLN1 (old-schema AIW blocked) + same 729 shared files/449.9 MB (4 dirs) = 3 track packages/1,936 files/315.5 MB + shared, **4 TRKs/2,643 mesh refs/0 missing/0 collisions, audit ok/0 track problems**; `audit_install_tree` now aggregates per-package `gmt_sampled`/material warnings/names/samples; full material scan report `combined_material_fidelity_20261216.json`; expected global gaps `SIM_OFFICIAL.gdb`, `SIM_Specials.gdb`, `Talent`, `Championships` (track-only tree; parent UIData 16/Music 7 present); runtime load remains N17/N18 |
-| N9 | P1 | Regression/coverage reruns for all legacy car families | N2, N3 | bounded/background | **PARTIAL/DONE 2026-12-16**: GTL/Volvo/RaceRoom1-2/BMW/GTR1/Race07 (119/119)/RF1 12-dir/TopRace/Superleague/TC2000/Lexus/SCE/Copa/AMS (43/45, source-side 3 cars)/NSR/NT2003/F1 2001/2002 all rerun/reported clean; **F1 2000/F1CS2000 legacy `.VHS/.VEH` resolved** via `f12000_car_to_gtr2.py`: 25/25 cars clean in each corpus (531 team VRLs/corpus→GMT, 21/car, 0 invalid/audit problems, 136 unmapped/fallback fields per car classified, residual stock `TALENT.GTR` arm textures; reports `f12000_all_vehicles_20261216.json`, `f1cs2000_all_vehicles_20261216.json`); remaining F1C/NT2004 archive-only layouts confirmed media-only (F1C 143 archives/17,299 members/0 configs; NT2004 119/19,126/0; `track_source_gap_f1c_nt2004_20261216.json`) |
+| N9 | P1 | Regression/coverage reruns for all legacy car families | N2, N3 | bounded/background | **PARTIAL/DONE 2026-12-16**: GTL/Volvo/RaceRoom1-2/BMW/GTR1/Race07 (119/119)/RF1 12-dir/TopRace/Superleague/TC2000/Lexus/SCE/Copa/AMS (43/45, source-side 3 cars)/NSR/NT2003/F1 2001/2002 all rerun/reported clean; **F1 2000/F1CS2000 legacy `.VHS/.VEH` resolved** via `f12000_car_to_gtr2.py`: 25/25 cars clean in each corpus (531 team VRLs/corpus→GMT, 21/car, 0 invalid/audit problems, 136 unmapped/fallback fields per car classified, residual stock `TALENT.GTR` arm textures; reports `f12000_all_vehicles_20261216.json`, `f1cs2000_all_vehicles_20261216.json`); **F1C/NT2004 archive-config vehicle batches resolved**: `config_archive.py` + `vehicle_batch.py` RAR-overlay support unlocks configs inside misnamed `main.dmp` RARs; **F1C 44/44 roots/88 cars/5,154 meshes/18,174 members/352 textures, 0 invalid/audit problems** (33.36 s; `f1c_all_vehicles_20261216.json`); **NT2004 68/68 roots/68 cars/9,540 meshes/18,279 members/1,058 textures, 0 invalid/audit problems** (42.84 s; `nt2004_all_vehicles_20261216.json`); 21 F1C non-fatal gear-ratio warnings; track configs present in RAR (`68 AIW/71 GDB/68 SCN` F1C; `26 AIW/42 GDB/38 SCN` NT2004) pending track-package overlay conversion |
 | N10 | P2 | SCGT legacy `.VHS/.VEH` car format bounded investigation | — | ≤30 min | `dat/VEHICLE.MAS` probed; converter or documented unsupported with evidence |
 | N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | Every simulator explicit status/denominator; missing-corpus prerequisites recorded |
 | N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | **DONE/REOPENED-THEN-RESOLVED 2026-12-16**: fresh 9-family triage `track_reject_triage_20261216.json` sampled 746 members (AMS/Copa/GSC/Lexus/RF1/SCE/Superleague/TC2000/Top Race) -> **746 ok / 0 failed**; prior `encrypted_no_submeshes` rejects were the omitted `0x20004031` magic (now in `gmt_semantic.MAGIC_LO`), not a quality-gate/decoder dead end |
@@ -3874,12 +3890,16 @@ below is an executable next step; update the matching card/queue when it lands.
   archives/19,126 members (14,096 MTS, 3,890 DDS, 672 ANM, 241 TGA, 226 BMP,
   1 THUMBS.DB; **0 config members**), both `no-configs-in-loose-or-archives` with
   0 read errors. By contrast SCGT has 61 archives/16,070 members including 160
-  SCN/29 AIW/5 PRT/56 VEH/1 VHS (`archive-only-layout-configs`). Conclusion: F1C/
-  NT2004 layout AIW/GDB/TRK/config metadata is absent from loose files and archives
-  (media-only MTS/textures/animation); no source-faithful layout conversion is
-  possible without external/template metadata or a non-ISI sidecar — classified
-  source-side blocked, no values fabricated. Quick test updated for member stats
-  and F1C root registration.
+  SCN/29 AIW/5 PRT/56 VEH/1 VHS (`archive-only-layout-configs`). **Correction
+  (2026-12-16):** that MAS-only probe missed the RAR4 archives misnamed
+  `F1C/main.dmp` and `NT2004/main.dmp`, which carry the layout/vehicle metadata
+  (F1C 68 AIW/71 GDB/68 SCN/67 CAM/67 CIN plus 88 `.veh`/44 `.hdv`;
+  NT2004 26 AIW/42 GDB/38 SCN/25 CAM/37 CIN plus 68 `.veh`/68 `.hdv`).
+  `config_archive.py` exposes these RARs to `vehicle_batch.py`: full car batches
+  are clean (F1C 44/44 roots/88 cars/5,154 meshes/18,174 members; NT2004 68/68
+  roots/68 cars/9,540 meshes/18,279 members; 0 invalid/audit problems), while
+  track-package overlay conversion remains pending. Quick test updated for
+  member stats and F1C root registration.
 - **Why:** SCGT is the largest ancestral hole: cars level 0/1, tracks have archive-only
   configs (`dat/Scene.mas`: 160 `.scn`, 29 old-format `.aiw`, 5 `.prt`) and
   `dat/VEHICLE.MAS` 56 `.VEH` + `DEFAULT.VHS`; parser/pairing exists but no GTR2

@@ -7,10 +7,10 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (392 tests in 55 modules; measured 2026-12-16: 0 failures, 8 skipped, 34.4 s):** Small, seeded random sample
+- **Quick (394 tests in 55 modules; measured 2026-12-16: 0 failures, 8 skipped, 35.2 s):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice.
-- **Normal (601 tests in 78 modules; measured 2026-12-16: 0 failures, 10 skipped, 275.4 s):** Broader but still sampled validation — larger seeded
+- **Normal (603 tests in 78 modules; measured 2026-12-16: 0 failures, 10 skipped, 236.4 s):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
 - **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers; current count 1,041 tests in 79 modules).** Linear, complete sweep of everything the suite is designed to cover.

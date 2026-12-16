@@ -16,6 +16,7 @@
 - **Pillow or other image libraries** - not currently required. Would be needed for semantic DDS/TGA/BMP/JPG read/write/edit beyond lossless copy/identification.
 - **ffmpeg** (optional) - `media_tool.py bink-decode` / `tgq-decode` call the `ffmpeg` binary for BIK and EA TGQ video decode. Tests skip if absent.
 - **`bink_build` from `raynorpat/libbink`** (optional, LGPL-2.1) - external encoder used by `media_tool.py bink-encode`; invoked as a separate executable (set `BINKBUILD` or put it on `PATH`), its code is not copied into this repo. Test skips if absent.
+- **`unar` / `lsar`** (The Unarchiver; optional for most tools, required for F1C/NT2004 RAR config archives) - `config_archive.py` invokes `unar` to extract missing `.veh/.hdv/.ini/.gen/.tbc` payloads from RAR4 archives misnamed `main.dmp` into disposable scratch; no game data is copied into the repo. Tests skip RAR extraction when `unar` is absent.
 - **Bink SDK/licensed tools** - not required: decode uses ffmpeg and BIKi encoding uses the external LGPL `libbink` (validated round-trip on real GTR2 BIK).
 
 Step-by-step setup for Wine, Xvfb, the `mfc100.dll` and `VIDEOMODE` fixes, the dedicated-server wizard and troubleshooting: `docs/wine-runtime-guide.md`.

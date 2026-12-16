@@ -37,7 +37,7 @@ _GENERIC_ROOT_CONFIGS = frozenset({
 })
 _PIPELINE_FILES = (
     "vehicle_batch.py", "race07_vehicle_to_gtr2.py", "source_vfs.py",
-    "gsc_exe_tool.py", "vehicle_package_report.py",
+    "config_archive.py", "gsc_exe_tool.py", "vehicle_package_report.py",
     "vehicle_physics_checks.py", "text_convert.py", "gtl_to_gtr2.py",
 )
 
@@ -129,6 +129,11 @@ def discover(root: str | Path) -> list[dict]:
                     for p in cur.iterdir())
             except OSError:
                 direct = False
+            # Shared root-level configs (.gen/.tbc) must not collapse every
+            # nested car under the Vehicles root itself; flat roots still
+            # fall back to desc.parent below.
+            if cur == root:
+                direct = False
             if direct:
                 chosen = cur
             if cur == root or cur.parent == cur:
@@ -144,6 +149,26 @@ def discover(root: str | Path) -> list[dict]:
             "path": chosen,
         }
     return [seen[key] for key in sorted(seen)]
+
+
+def _discover_with_overlay(root: Path, overlay_root: Path | None) -> list[dict]:
+    """Merge loose model discovery with an extracted config-overlay tree."""
+    items = {it["key"]: it for it in discover(root)}
+    if overlay_root is None:
+        return [items[key] for key in sorted(items)]
+    for overlay_item in discover(overlay_root):
+        key = overlay_item["key"]
+        if key in items:
+            continue
+        candidate = root / key
+        if candidate.is_dir():
+            items[key] = {
+                "key": key, "name": candidate.name, "path": candidate}
+        else:
+            # Overlay-only model directory (e.g. config-only pace car): keep
+            # the extracted directory as the source fallback.
+            items[key] = overlay_item
+    return [items[key] for key in sorted(items)]
 
 
 def _source_stamp(path: Path, embedded_exe: Path | None = None) -> str:
@@ -280,15 +305,22 @@ def _audit_problems(audit: dict) -> int:
 def _convert_item(item: dict, *, content_root: str | None,
                   embedded_exe: str | None, auto_embedded: bool,
                   prefer_embedded: bool, output_dir: str | None,
-                  sample_gmt: int, sample_physics: bool = False) -> dict:
+                  sample_gmt: int, sample_physics: bool = False,
+                  overlay_root: str | None = None) -> dict:
     src = Path(item["path"])
     started = time.monotonic()
+    source_overlays = None
+    if overlay_root is not None:
+        import config_archive
+        source_overlays = config_archive.build_model_overlay(
+            overlay_root, item["key"]) or None
     if output_dir is not None:
         dst = Path(output_dir) / item["key"]
         dst.parent.mkdir(parents=True, exist_ok=True)
         report = convert_car(
             src, dst, content_root=content_root, embedded_exe=embedded_exe,
-            auto_embedded=auto_embedded, prefer_embedded=prefer_embedded)
+            auto_embedded=auto_embedded, prefer_embedded=prefer_embedded,
+            source_overlays=source_overlays)
         validation = validate_output(dst)
         audit = audit_vehicle_package(
             dst, source=src if sample_physics else None,
@@ -309,7 +341,8 @@ def _convert_item(item: dict, *, content_root: str | None,
         dst = Path(td) / item["name"]
         report = convert_car(
             src, dst, content_root=content_root, embedded_exe=embedded_exe,
-            auto_embedded=auto_embedded, prefer_embedded=prefer_embedded)
+            auto_embedded=auto_embedded, prefer_embedded=prefer_embedded,
+            source_overlays=source_overlays)
         validation = validate_output(dst)
         audit = audit_vehicle_package(
             dst, source=src if sample_physics else None,
@@ -339,10 +372,60 @@ def run_batch(root: str | Path, *, limit: int | None = None,
               auto_embedded: bool = True,
               prefer_embedded: bool = False,
               sample_gmt: int = 5,
-              source_compare: bool = False) -> dict:
+              source_compare: bool = False,
+              config_archive: str | Path | None = None,
+              auto_config_archive: bool = True) -> dict:
+    """Run a batch with optional configs supplied by a nearby RAR archive."""
+    root = Path(root)
+    archive_path = (Path(config_archive) if config_archive is not None
+                    else None)
+    if archive_path is None and auto_config_archive:
+        import config_archive as archive_mod
+        archive_path = archive_mod.find_config_archive(root)
+    if archive_path is None:
+        return _run_batch_core(
+            root, limit=limit, only=only, dry_run=dry_run, resume=resume,
+            jobs=jobs, report_path=report_path,
+            manifest_path=manifest_path, output_dir=output_dir,
+            content_root=content_root, embedded_exe=embedded_exe,
+            auto_embedded=auto_embedded, prefer_embedded=prefer_embedded,
+            sample_gmt=sample_gmt, source_compare=source_compare,
+            overlay_root=None, archive_info=None)
+    import config_archive as archive_mod
+    if not archive_mod.is_rar_archive(archive_path):
+        raise ValueError(f"not a RAR config archive: {archive_path}")
+    rel_prefix = archive_mod.relative_prefix_for_root(archive_path, root)
+    with tempfile.TemporaryDirectory(
+            prefix="gtr2_config_archive_") as td:
+        info = archive_mod.extract_subtree(archive_path, rel_prefix, td)
+        return _run_batch_core(
+            root, limit=limit, only=only, dry_run=dry_run, resume=resume,
+            jobs=jobs, report_path=report_path,
+            manifest_path=manifest_path, output_dir=output_dir,
+            content_root=content_root, embedded_exe=embedded_exe,
+            auto_embedded=auto_embedded, prefer_embedded=prefer_embedded,
+            sample_gmt=sample_gmt, source_compare=source_compare,
+            overlay_root=Path(info["extracted_family_root"]),
+            archive_info=info)
+
+
+def _run_batch_core(root: Path, *, limit: int | None = None,
+                    only: tuple[str, ...] = (), dry_run: bool = False,
+                    resume: bool = True, jobs: int = 1,
+                    report_path: str | Path | None = None,
+                    manifest_path: str | Path | None = None,
+                    output_dir: str | Path | None = None,
+                    content_root: str | Path | None = None,
+                    embedded_exe: str | Path | None = None,
+                    auto_embedded: bool = True,
+                    prefer_embedded: bool = False,
+                    sample_gmt: int = 5,
+                    source_compare: bool = False,
+                    overlay_root: Path | None = None,
+                    archive_info: dict | None = None) -> dict:
     root = Path(root)
     started = time.monotonic()
-    items = discover(root)
+    items = _discover_with_overlay(root, overlay_root)
     if only:
         items = [it for it in items
                  if any(token.lower() in it["key"].lower()
@@ -374,12 +457,19 @@ def run_batch(root: str | Path, *, limit: int | None = None,
         "prefer_embedded": bool(prefer_embedded),
         "sample_gmt": sample_gmt,
         "source_compare": bool(source_compare),
+        "config_archive": ({
+            "archive": archive_info.get("archive"),
+            "sha256": archive_info.get("archive_sha256"),
+            "rel_prefix": archive_info.get("rel_prefix"),
+        } if archive_info else None),
     }, sort_keys=True)
     version = hashlib.sha256((version + options_key).encode()).hexdigest()
     if dry_run:
         return {"source": str(root), "items": len(items),
                 "converted": 0, "skipped": 0, "invalid": 0, "errors": 0,
-                "dry_run": True, "version": version[:16], "plan": [
+                "dry_run": True, "version": version[:16],
+                "config_archive": archive_info,
+                "plan": [
                     {"key": it["key"], "path": str(it["path"])} for it in items]}
     jobs = max(1, min(int(jobs or 1), _MAX_JOBS))
     results_by_key: dict[str, dict] = {}
@@ -408,7 +498,8 @@ def run_batch(root: str | Path, *, limit: int | None = None,
                 embedded_exe=str(embedded_path) if embedded_path else None,
                 auto_embedded=auto_embedded, prefer_embedded=prefer_embedded,
                 output_dir=str(output_dir) if output_dir else None,
-                sample_gmt=sample_gmt, sample_physics=source_compare)
+                sample_gmt=sample_gmt, sample_physics=source_compare,
+                overlay_root=str(overlay_root) if overlay_root else None)
             results_by_key[it["key"]] = res
             stamp = _source_stamp(it["path"], embedded_path)
             manifest[it["key"]] = {
@@ -428,7 +519,8 @@ def run_batch(root: str | Path, *, limit: int | None = None,
                     auto_embedded=auto_embedded,
                     prefer_embedded=prefer_embedded,
                     output_dir=str(output_dir) if output_dir else None,
-                    sample_gmt=sample_gmt, sample_physics=source_compare):
+                    sample_gmt=sample_gmt, sample_physics=source_compare,
+                    overlay_root=str(overlay_root) if overlay_root else None):
                     it
                 for it in pending
             }
@@ -465,6 +557,7 @@ def run_batch(root: str | Path, *, limit: int | None = None,
         "errors": status_counts.get("error", 0),
         "duration_s": round(time.monotonic() - started, 2),
         "version": version[:16],
+        "config_archive": archive_info,
         "embedded_exe": str(embedded_path) if embedded_path else None,
         "output_dir": str(output_dir) if output_dir else None,
         "report_path": str(report_path) if report_path else None,
@@ -524,6 +617,11 @@ def main(argv: list[str] | None = None) -> int:
                     help="explicit GSC-family EXE overlay")
     ap.add_argument("--no-auto-embedded", action="store_true")
     ap.add_argument("--prefer-embedded", action="store_true")
+    ap.add_argument("--config-archive", default=None,
+                    help="RAR archive supplying missing configs (default: "
+                         "auto-detect nearby main.dmp/*.rar)")
+    ap.add_argument("--no-auto-config-archive", action="store_true",
+                    help="disable automatic config RAR archive detection")
     ap.add_argument("--sample-gmt", type=int, default=5)
     ap.add_argument("--source-compare", action="store_true",
                     help="also compare source/converted physics values")
@@ -545,7 +643,9 @@ def main(argv: list[str] | None = None) -> int:
         embedded_exe=args.embedded_exe,
         auto_embedded=not args.no_auto_embedded,
         prefer_embedded=args.prefer_embedded, sample_gmt=args.sample_gmt,
-        source_compare=args.source_compare)
+        source_compare=args.source_compare,
+        config_archive=args.config_archive,
+        auto_config_archive=not args.no_auto_config_archive)
     print(json.dumps(summary, indent=2, sort_keys=True))
     return 0 if summary.get("errors", 0) == 0 and summary.get("invalid", 0) == 0 else 1
 

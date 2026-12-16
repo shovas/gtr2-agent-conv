@@ -99,6 +99,91 @@ class VehicleBatchTest(unittest.TestCase):
                 self.assertEqual(second["converted"], 1)
                 self.assertEqual(second["coverage"]["veh_converted"], 2)
 
+    def test_discover_ignores_root_shared_gen_and_keeps_nested_models(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td) / "Vehicles"
+            root.mkdir()
+            (root / "Shared.gen").write_text("x")
+            car = root / "Team" / "Car"
+            car.mkdir(parents=True)
+            (car / "Car.veh").write_text("x")
+            (car / "Car.hdv").write_text("x")
+            self.assertEqual([it["key"] for it in batch.discover(root)],
+                             ["Team/Car"])
+
+    def test_config_archive_overlay_and_f1c_auto_batch(self):
+        import config_archive as archive
+        import shutil
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            family = Path(td) / "Vehicles"
+            car = family / "Team" / "Car"
+            car.mkdir(parents=True)
+            (family / "Shared.gen").write_text("shared")
+            (car / "Car.veh").write_text("veh")
+            (car / "Car.hdv").write_text("hdv")
+            overlay = archive.build_model_overlay(family, "Team/Car")
+            self.assertEqual(overlay["Car.veh"], b"veh")
+            self.assertEqual(overlay["Shared.gen"], b"shared")
+            self.assertEqual(overlay["Car.hdv"], b"hdv")
+        from corpus_paths import CORPUS_ROOT
+        root = CORPUS_ROOT / "F1C" / "SeasonData" / "Vehicles"
+        rar = CORPUS_ROOT / "F1C" / "main.dmp"
+        if not rar.is_file() or not shutil.which("unar"):
+            self.skipTest("F1C RAR archive or unar not present")
+        self.assertTrue(archive.is_rar_archive(rar))
+        found = archive.find_config_archive(root)
+        self.assertIsNotNone(found)
+        self.assertEqual(found.name, "main.dmp")
+        self.assertEqual(
+            archive.relative_prefix_for_root(found, root),
+            "SeasonData/Vehicles")
+        dry = batch.run_batch(root, dry_run=True, only=("Arrows/1999_A20",))
+        self.assertEqual(dry["items"], 1)
+        self.assertEqual(dry["config_archive"]["rel_prefix"],
+                         "SeasonData/Vehicles")
+        self.assertEqual(dry["plan"][0]["key"], "Arrows/1999_A20")
+        captured = {}
+
+        def fake_convert(src, dst, **kwargs):
+            captured.update(kwargs)
+            dst.mkdir(parents=True, exist_ok=True)
+            return {"meshes": 1, "failed_meshes": [], "archive_members": 1,
+                    "car_stubs": 1, "veh_converted": 1, "textures": 0,
+                    "converted_formats": {}, "unresolved_cas_refs": [],
+                    "unresolved_mas_refs": [], "unresolved_hdc_refs": [],
+                    "unresolved_veh_refs": [], "failed_configs": [],
+                    "physics": {"warnings": []}, "source_overlays": {}}
+
+        def fake_validate(dst):
+            return {"ok": True, "errors": [], "warnings": []}
+
+        def fake_audit(dst, source=None, sample_gmt=5):
+            return {"cars": 1, "cas_files": 1, "local_archives": 1,
+                    "archive_members": 1, "gmt_sampled": 1,
+                    "gmt_parse_errors": [], "material_warnings": 0,
+                    "missing_car_keys": [], "missing_car_refs": [],
+                    "missing_mas": [], "stale_mas": [], "invalid_mas": [],
+                    "external_mas": [], "unresolved_meshes": [],
+                    "external_meshes": [],
+                    "physics": {"parse_errors": [],
+                                "validation_warnings": []},
+                    "source_compare": None}
+
+        with patch.object(batch, "convert_car", fake_convert), \
+                patch.object(batch, "validate_output", fake_validate), \
+                patch.object(batch, "audit_vehicle_package", fake_audit):
+            summary = batch.run_batch(
+                root, only=("Arrows/1999_A20",), limit=1,
+                sample_gmt=1, auto_config_archive=True)
+        self.assertEqual(summary["converted"], 1)
+        self.assertEqual(summary["config_archive"]["files"], 360)
+        overlays = captured.get("source_overlays") or {}
+        self.assertIn("1999_arrows14.veh", overlays)
+        self.assertIn("Generic_F1.gen", overlays)
+        self.assertIn("1999_Bridgestone.tbc", overlays)
+
     def test_family_roots_resolve_existing_directories(self):
         from corpus_paths import CORPUS_ROOT
         if not CORPUS_ROOT.is_dir():
