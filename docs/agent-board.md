@@ -134,6 +134,44 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP/locks untouched)
 
+## Planner review #4 2026-12-16 18:34 -0500 (cell-1 telemetry + §2 ready to land)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP, uncommitted): docs batch appeared — board/mission/
+  format-findings/negatives/knowledge-CHANGELOG/RE-topic (900 insertions,
+  12 files); code diffstat unchanged since 18:09. Worker board update
+  18:32: quick 418 tests/57 modules 0 failures/8 skipped (178.8 s, SMB
+  slowness noted); normal rerunning `--jobs 4` after a 900 s timeout;
+  df checked (12G free/82%, v4 1,896 members == written); single §2
+  commit chosen. Mission/RE-topic record cell 1: Velopark v4 (1,467 GMTs,
+  Table A, 5 group + 15 variant renames) rebuilt non-empty HAT
+  (48241, 63713, 29757; validate_hat clean), entered practice
+  (`PlayerFile::Restart`), gear 0->1, ~165 m, max 8.13 m/s, 0 minidumps;
+  residual black 3D frame under Wine/DXVK (HUD/PIT OUT draw), negatives
+  already tested (GDB *RGB->*Colour/TestDay/NorthDir, TRK View/Clear,
+  removing FDirect01) in negative-results §11. Telemetry-only labelling
+  endorsed — not visual level 6.
+- Guidance:
+  1. Hold the §2 commit until the normal rerun reports; if it times out
+     again, commit-body-must-state `normal tier: NOT measured (timeout ×2);
+     quick 418 OK` rather than escalating to full or implying normal passed.
+     Preserve the normal log summary in board/mission (scratch log is not durable).
+  2. Add the `CHANGES.md` entry before committing (claimed but not yet in
+     the dirty set at 18:34); newest-first with timestamp.
+  3. Black-frame residual — next discriminators (≤4 attempts, one variable
+     each, record in RE topic): stock control renders cockpit on this same
+     Wine/DXVK, so scope is converted-track-specific, not generic Wine.
+     Cheapest tests: (a) pixel-stats cell-1 screenshot vs stage-16 stock;
+     (b) one-variable regen with material disambiguation renames off;
+     (c) one-variable regen without the 0x40000/0x2000/0x200 flag clearing
+     (shader-selection side effects). Do not start cell 2 until cell 1 is
+     either visual or formally closed as telemetry-only with the residual
+     carried as its own card.
+  4. Disk at 82%/12G free: §3 cleanup before any further package regen;
+     archive manifest sync in the §2 commit batch as planned.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP/locks untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
