@@ -203,7 +203,15 @@ def _compact_report(report: dict) -> dict:
         "unresolved_cas_refs": len(report.get("unresolved_cas_refs") or []),
         "unresolved_mas_refs": len(report.get("unresolved_mas_refs") or []),
         "unresolved_hdc_refs": len(report.get("unresolved_hdc_refs") or []),
+        "unresolved_hdc_refs_sample": (
+            report.get("unresolved_hdc_refs") or [])[:5],
+        "stock_shared_hdc_refs": len(
+            report.get("stock_shared_hdc_refs") or []),
+        "stock_shared_hdc_refs_sample": (
+            report.get("stock_shared_hdc_refs") or [])[:5],
         "unresolved_veh_refs": len(report.get("unresolved_veh_refs") or []),
+        "unresolved_veh_refs_sample": (
+            report.get("unresolved_veh_refs") or [])[:5],
         "failed_configs": len(report.get("failed_configs") or []),
         "failed_config_details": (report.get("failed_configs") or [])[:10],
         "physics_warnings": [str(w) for w in (physics.get("warnings") or [])],

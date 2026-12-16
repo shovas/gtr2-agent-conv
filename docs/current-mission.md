@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 339 (0 failures, 3 skipped, 51 modules) | 67.8 s under host load (2026-12-15 run after N8 global class-filter helper; 60 s guideline warning) | First for any scoped change |
+| Quick | 340 (0 failures, 3 skipped, 51 modules) | 37.3 s (2026-12-16 run after RF1 stock-shared damage fallback) | First for any scoped change |
 | Normal | 544 (0 failures, 5 skipped, 74 modules) | 606.2 s (2026-12-15 run after Race07 unresolved-context module; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -911,10 +911,14 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
     source-classified; classifications 32 missing_source / 61 ambiguous exact /
     14 ambiguous stem). Current converter now emits `unresolved_ref_contexts` and
     `unresolved_ref_context_summary`; `race07_unresolved_context.py` + tests added.
-27. **Non-fatal warning taxonomy open** — RF1 full batch has 29 unresolved `.hdc` refs
-    + 1 `.veh` ref + 1 gear-ratio warning and 188 missing source HeadPhysics refs
-    (stock fallback reported); AMS `.sfx` validation has 4 warnings (engine shape/max
-    rpm); classify these in N4/N7/N29 rather than leaving ambiguous counts.
+27. **Non-fatal warning taxonomy** — **RF1 resolved/classified 2026-12-15**: 29 `.hdc`
+    refs reduced to 2 parent-shared `doublewishbone.pm` refs; 27 `DamageFile=damage`
+    now use stock-shared `damage.dmg` (reported in `stock_shared_hdc_refs`); 1 `.veh`
+    `Default.sfx` ref + 1 gear-ratio warning + 1 failed mesh group/30 source-side
+    `rF3.mas` members classified (`rf1_post_damage_fallback_20261215.json`). AMS
+    `.sfx` validation source-range class + vehicle issue taxonomy already added;
+    remaining RF1 virtual upgrade modifiers/AMS subset encrypted glass classes tracked
+    in N29/N1.
 
 **Status 2026-12-15 21:55 -0500:** #12–#23 are fixed in the truth-pass commit
 (`conversion_status.py` + updated guard tests, `simulator-coverage.md`,
@@ -922,7 +926,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,653 entries / 104,586,890 bytes, SHA-256 clean).
+the sync helper updated it to 1,654 entries / 104,704,556 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context regenerated 2026-12-15 (N14 partial/completed classification);
@@ -1805,7 +1809,7 @@ capable host is supplied; do not repeat rejected local Wine hypotheses.
 | N26 | P2 | Central TMPDIR helper + randomized/private default output paths + scratch staging | N22 | 1 session | **CODE DONE 2026-12-15** (`tmp_paths.py` + 2 quick tests; `gtr2_drive_linux.py`/`gtr2_x11_nav.py`/`gtr2_screen_nav.py` defaults now random 0600 under `${TMPDIR:-/tmp}/opencode`); scratch staging waits 24h grace for 65 user-owned `/tmp/tmp*` dirs (2 other-user dirs untouched) |
 | N27 | P2 | Durable runtime backup / tmpfiles resilience | user decision | bounded session | **DONE 2026-12-15**: durable 3.6 GB backup at `../gtr2-restored-runtime-20261215/` (symlinks/text refs rewritten; 0 broken prefix links; `umu-run cmd.exe /c ver` exit 0 Windows 10.0.19045); restore steps documented |
 | N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | Script/process documented and tested; remaining titles have dated audits/deltas; scratch cleaned and reports archived |
-| N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | Each warning class classified converter-fixable/source-side/stock-shared; safe fixes tested; reports/plan updated |
+| N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **PARTIAL/DONE 2026-12-15**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; remaining AMS subset encrypted-glass class already triaged archive-side |
 | N30 | P2 | RaceRoom JCA performance profiling/caching + complete legacy RaceRoom/Volvo vehicle batches | N3/N9 | 1–2 sessions | Profile/gains recorded; bounded/full RaceRoom1/2/Volvo post-packaging batches complete or blocked with exact reason; reports archived |
 | N31 | P2 | Media/animation/sound-bank wiring + Bink status reconciliation | N21 | 1 session | Bink note corrected; proven low-risk NASCAR `.hdr/.dat`/UI/gauge/texture paths wired or explicitly classified; `.anm` packaging gap documented with counts |
 | N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | Parser/mapping implemented for defensible fields; CDB VRLs convert and pair; track config extraction documented/converted or explicit negative; tests/report |
@@ -1973,8 +1977,10 @@ GSC **full** 2/2 models (35 cars/221 meshes/669 members/204 textures, 38.4 s,
 `gsc_full_batch_20261215.json`); RF1 **full** 13/13 models (272 `.veh`→`.car`,
 1,535 meshes, 4,127 members, 527 textures, 0 invalid/failed/unresolved meshes,
 52.4 s including per-vehicle upgrade `.hdc`/`.eng` variants,
-`rf1_full_batch_20261215.json`; 29 non-fatal unresolved `.hdc` refs + 1 `.veh`
-ref + 1 gear-ratio warning reported); BMW full 2/2 models (17 cars/57
+`rf1_post_damage_fallback_20261215.json`; stock-shared `DamageFile=damage`→
+`damage.dmg` fallback 27x, 2 parent-shared `.hdc` refs + 1 `.veh` ref + 1
+gear-ratio warning + 1 failed mesh group/30 source-side `rF3.mas` members
+classified); BMW full 2/2 models (17 cars/57
 meshes/305 members, 1.9 s, `bmw_full_batch_20261215.json`); SCE samples
 `F_Classic` 14/86/300, `F_Extreme` 24 cars/103 meshes/464 members/193 textures
 51.3 s and `CamaroSS_SC` 11 cars/129 meshes/252 members 31.4 s via embedded EXE
@@ -3206,7 +3212,16 @@ below is an executable next step; update the matching card/queue when it lands.
   audit/delta summary; scratch cleaned and reports archived. **Budget:** 1 session code
   + bounded per-family runs. **Evidence:** archive `conversion-reports/tracks/` reports.
 
-**N29 — Vehicle source-gap & warning taxonomy closure (P2) — PARTIAL: issue taxonomy buckets added 2026-12-15**
+**N29 — Vehicle source-gap & warning taxonomy closure (P2) — PARTIAL/DONE: issue taxonomy buckets + RF1 stock-shared fallback 2026-12-15**
+- **Progress 2026-12-15 (later):** `_rewrite_hdc_file_refs` maps rFactor/GSC shared
+  `DamageFile=damage` to GTR2's stock shared `damage.dmg` and records each mapping in
+  `stock_shared_hdc_refs` (not hidden); `vehicle_batch` compact reports include
+  HDC/Veh unresolved samples and stock-shared counts. RF1 full rerun:
+  `rf1_post_damage_fallback_20261215.json` — 272 cars/1,535 meshes/4,127 members/
+  527 textures, 0 invalid; unresolved `.hdc` refs 29→2 (only parent-shared
+  `doublewishbone.pm` in rF3, outside model root); 1 `.veh` `Default.sfx`; 1 gear
+  warning; 1 failed mesh group (30 source-side encrypted/non-decodable `rF3.mas`
+  GMT members) recorded explicitly; package audit problems 0.
 - **Progress 2026-12-15:** `vehicle_package_report.classify_issues()` now buckets
   missing car keys/refs, archive refs, unconverted `.mts/.vrl` mesh extensions,
   unresolved style/gen tokens, missing mesh members, external shared meshes, GMT/

@@ -2,6 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 00:00:00 -0500 - Classify RF1 Stock-shared damage refs and batch warning samples
+
+- `race07_vehicle_to_gtr2` now maps source `DamageFile=damage` to GTR2's stock
+  shared `damage.dmg` (reported in `stock_shared_hdc_refs`); `vehicle_batch`
+  compact reports include stock-shared/unresolved HDC/Veh samples.
+- RF1 full rerun (`rf1_post_damage_fallback_20261215.json`): 29→2 unresolved
+  `.hdc` refs (remaining parent-shared `doublewishbone.pm`), 1 `.veh` ref,
+  1 gear warning and 1 failed mesh group (30 source-side encrypted `rF3.mas`
+  members) classified; 272 cars/1,535 meshes/4,127 members/527 textures, 0
+  invalid. Quick tier 340 tests / 0 failures / 3 skipped (51 modules, 37.3 s).
+
 ## 2026-12-15 23:50:00 -0500 - Add GTR2 global class-filter GDB generation to install assembler
 
 - `install_tree.ensure_full_class_tag()` appends the stock `FULL` class tag to

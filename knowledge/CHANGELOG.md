@@ -1,5 +1,9 @@
 # Knowledge changelog
 
+## 2026-12-16 00:00:00 -0500
+- Mapped RF1 `DamageFile=damage` to stock-shared `damage.dmg` (27x) with
+  report samples; unresolved hdc 29→2 (parent-shared `doublewishbone.pm`);
+  rF3.mas 30 source-side members classified; RF1 rerun archived; quick 340/0/3.
 ## 2026-12-15 23:50:00 -0500
 - Added `install_tree.ensure_full_class_tag()` + `write_global_class_gdb()` /
   `--global-class-gdb` (stock `FULL` tag 144/145 evidence, `SpecialClasses`

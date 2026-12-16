@@ -860,6 +860,17 @@ def _rewrite_hdc_file_refs(data: bytes, source_data: bytes,
                               else new_target.name)
                     out.append(f"{indent}{key}{eq}{newval}{trailing}{ending}")
                     continue
+            # Stock-shared fallback: rFactor/GSC HDVs commonly name the
+            # generic ``DamageFile=damage`` (source Vehicles/damage.ini); GTR2
+            # ships the shared Teams/damage.dmg and stock cars reference it.
+            if (lk == "damagefile" and expected_role == ".dmg"
+                    and Path(raw).stem.lower() == "damage"):
+                newval = "damage.dmg"
+                report.setdefault("stock_shared_hdc_refs", []).append(
+                    {"file": target_rel.name, "key": key, "ref": raw,
+                     "target": newval})
+                out.append(f"{indent}{key}{eq}{newval}{trailing}{ending}")
+                continue
             report["unresolved_hdc_refs"].append(
                 {"file": target_rel.name, "key": key, "ref": raw})
             out.append(line)
@@ -1617,6 +1628,7 @@ def convert_car(source: str | Path, target: str | Path,
               "approximated_keys": {}, "fallback_keys": {},
               "dropped_keys": {}, "unresolved_hdc_refs": [],
               "derived_hdc_keys": [], "dropped_hdc_keys": [],
+              "stock_shared_hdc_refs": [],
               "unresolved_veh_refs": [], "unresolved_mas_refs": [],
               "resolved_external_mas": [], "resolved_mas_refs": [],
               "failed_configs": [], "resolved_gen_tokens": {},

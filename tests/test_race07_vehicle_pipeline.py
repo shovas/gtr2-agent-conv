@@ -896,6 +896,18 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             Path("2004 NNS/PaceCar/pacecar.veh"))
         self.assertEqual(found, Path("2004 CTS/PaceCar/pacecar.gen"))
 
+    def test_hdc_damagefile_stock_shared_fallback(self):
+        report = {"unresolved_hdc_refs": [], "derived_hdc_keys": [],
+                  "stock_shared_hdc_refs": []}
+        out = pipeline._rewrite_hdc_file_refs(
+            b"DamageFile=damage\r\n", b"DamageFile=damage\r\n",
+            Path("Car.hdv"), Path("Car.hdc"), {}, {}, {}, report)
+        self.assertEqual(out, b"DamageFile=damage.dmg\r\n")
+        self.assertEqual(report["unresolved_hdc_refs"], [])
+        self.assertEqual(report["stock_shared_hdc_refs"], [{
+            "file": "Car.hdc", "key": "DamageFile", "ref": "damage",
+            "target": "damage.dmg"}])
+
     def test_veh_cross_directory_graphics_ref_keeps_relative_path(self):
         configs = {
             Path("2004 CTS/PaceCar/pacecar.gen"): b"gen",
