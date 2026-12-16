@@ -188,7 +188,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 325 (0 failures, 3 skipped, 50 modules) | 37.1 s (2026-12-15 run after legacy vehicle fixes + HAT safety/SourceVFS/physics/docs tests) | First for any scoped change |
+| Quick | 326 (0 failures, 3 skipped, 50 modules) | 30.9 s (2026-12-15 run after F1 filename-token tests) | First for any scoped change |
 | Normal | 510 (0 failures, 5 skipped, 68 modules) | 597.2 s (2026-12-15 run after NASCAR parent-config fallback; 300 s guideline warning) | Shared/risky code |
 | Full | 1,041 | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -909,7 +909,7 @@ SHA-256 self-check clean; `pre_push_check.py` PASS):
 `corpus-reference.md`, `knowledge/SUMMARY.md`, `README.md`, `FEATURES.md`,
 `docs/current-mission.md` item #19, tracked `docs/AGENT_EXECUTION_DISCIPLINE.md`,
 archive README synchronized to manifest; after the evening vehicle-batch reports
-the sync helper updated it to 1,643 entries / 104,020,371 bytes, SHA-256 clean).
+the sync helper updated it to 1,648 entries / 104,082,541 bytes, SHA-256 clean).
 N25 `tests/test_docs_consistency.py` now guards dashboard/doc/archive consistency.
 #24 testing module count remains open for N33; #25 Bink status fixed; #26 Race07
 material-aware context remains open (N14); #27 warning taxonomy remains open (N29).
@@ -2816,10 +2816,18 @@ below is an executable next step; update the matching card/queue when it lands.
     + reports `gtl_full_batch_20261215.json`, `gtr1_full_batch_20261215.json`,
     `toprace_full_batch_20261215.json`, `superleague_full_batch_20261215.json`,
     `tc2000_full_batch_20261215.json`, `lexus_full_batch_20261215.json`.
+  - Preliminary reports archived (2026-12-15 22:30): F12000/F1CS2000 legacy
+    `.VHS/.VEH` probe 13 roots/25 cars invalid (no `.cas/.eng/.hdc`; old-format
+    mapping open), F12001 29 cars/770/1,067 unresolved 141 (from 371) missing `.eng`,
+    F12002 29/748/1,203 unresolved 117 (from 372), NSR 181 cars/526/3,297 unresolved
+    5,457 (from 11,545), NT2003 69/391/1,365 unresolved 69 (from 571); F1C/NT2004 0
+    discovered models (descriptor-less archive path). Converter added F1 filename
+    position tokens (`<1234>/<12>/<34>`) and `.mts/.vrl`->`.gmt` CAS rewrite; residual
+    F1/NASCAR refs and missing `.eng`/shared TEAM.gtr ambiguity remain.
   - Still needed: Volvo, RaceRoom1/2 (needs N30 profiling first), Race07/Complete
     (`Teams`; a full background run was started and terminated after ~8.5 min with
-    no report claimed — retry in a dedicated longer/background session), F1
-    2000/2001/2002/F1C, NASCAR SimRacing/NT2003/NT2004.
+    no report claimed — retry in a dedicated longer/background session), F1/F1C/NASCAR
+    legacy vehicle format mapping/residual refs (N9/N29/N32).
   - F1C/NT2004 discover 0 models because configs/geometry live in archives: add a
     bounded archive-descriptor path or record explicit unsupported/blocked status.
   - Verify manifest/resume/collision-safe naming/failure taxonomy tests; include
@@ -2888,8 +2896,9 @@ below is an executable next step; update the matching card/queue when it lands.
   done and clean/classified (see N3 progress above; bugfix tests in
   `tests/test_race07_vehicle_pipeline.py` and `tests/test_vehicle_package_report.py`).
   Remaining: Volvo, RaceRoom1/2 (N30), Race07 (background run terminated after ~8.5
-  min, retry dedicated), F1 2000/2001/2002/F1C, NASCAR SimRacing/NT2003/NT2004;
-  compare against old `veh_family_batch` counts;
+  min, retry dedicated), F1/F1C/NASCAR legacy-format mapping + residual unresolved
+  refs (preliminary reports archived; F1 filename tokens/`.mts` rewrite fixed a large
+  portion of refs); compare against old `veh_family_batch` counts;
   RaceRoom via N30; F1C/NT2004 via archive descriptor path; update matrix/dashboard/
   archive reports. Done-when: all legacy reports refreshed/compared; regressions fixed
   or new cards filed. Budget: bounded/background per family.

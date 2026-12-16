@@ -1409,17 +1409,21 @@ def _veh_token_map(veh_rel: Path, veh_data: bytes,
                 src_vals[key] = value
     resolved = dict(default_map)
     gen_string = src_vals.get("genstring", "")
-    if gen_string and gen_text is not None:
+    if gen_text is not None:
         # Numeric tokens like <123>/<456> select GenString characters by
-        # 1-based positions (corpus-observed: CRUWHT -> CRU / WHT).
+        # 1-based positions (corpus-observed: CRUWHT -> CRU / WHT).  F1-era
+        # GEN files have no GenString and use the same token syntax to select
+        # 1-based character positions from the vehicle filename stem
+        # (Bg03gpxa.veh: <1234> -> Bg03, <12> -> Bg, <34> -> 03).
+        fallback_text = gen_string or veh_rel.stem
         for token in _active_gen_tokens(gen_text):
             if not token.isdigit():
                 continue
             chars = []
             for digit in token:
                 idx = int(digit) - 1
-                if 0 <= idx < len(gen_string):
-                    chars.append(gen_string[idx])
+                if 0 <= idx < len(fallback_text):
+                    chars.append(fallback_text[idx])
                 else:
                     chars = []
                     break
@@ -1521,6 +1525,19 @@ def _resolve_gen_tokens(text: str, token_map: dict[str, str],
 
         out.append(_GEN_MESHFILE_RE.sub(
             replace_ref, line))
+    return "".join(out)
+
+
+def _rewrite_mesh_extensions(text: str) -> str:
+    """Rewrite CAS ``MeshFile=`` refs ending .mts/.vrl to converted .gmt."""
+    out: list[str] = []
+    for line in text.splitlines(keepends=True):
+        m = re.match(
+            r"^(\s*(?:<[^>]+>\s+)?MeshFile\s*=\s*)(\S+?)\.(?:mts|vrl)"
+            r"(?=\s|$|//)", line, re.I)
+        if m:
+            line = m.group(1) + m.group(2) + ".gmt" + line[m.end():]
+        out.append(line)
     return "".join(out)
 
 
@@ -2255,6 +2272,7 @@ def convert_car(source: str | Path, target: str | Path,
                                if v != default_gen_token_map.get(k)},
                 })
         text = _rewrite_masfile_refs(text, src_rel)
+        text = _rewrite_mesh_extensions(text)
         text = _ensure_searchpaths(text)
         search_index = _index_search_dirs(_cas_search_dirs(src, text))
         if from_gen:

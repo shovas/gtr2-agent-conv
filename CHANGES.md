@@ -2,6 +2,24 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-15 22:30:00 -0500 - Resolve F1 filename tokens/MTS CAS refs; classify F1/NASCAR vehicle batches
+
+- `race07_vehicle_to_gtr2.py`: numeric filename position tokens (`<1234>`, `<12>`,
+  `<34>`) resolve from `.veh` filename stem when no `GenString` is present (F1-era
+  GEN files), and CAS `MeshFile=` refs ending `.mts`/`.vrl` rewrite to converted
+  `.gmt` members. Test added in `tests/test_race07_vehicle_pipeline.py`.
+- Post-packaging probe reports archived under `../gtr2-project-archive/conversion-reports/vehicles/`:
+  F12001 unresolved CAS refs 371→141 (29 cars/770 meshes/1,067 members), F12002
+  372→117 (29/748/1,203/129 textures), NSR 11,545→5,457 (181 cars/526/3,297/1,533
+  textures), NT2003 571→69 (69/391/1,365/760); all still audit-invalid/missing `.eng`
+  or residual refs; F12000/F1CS2000 legacy `.VHS/.VEH` probe (13 roots/25 cars, no
+  `.cas/.eng/.hdc` emitted), F1C/NT2004 0 discovered models. Dashboard/matrix/
+  simulator-coverage/current-mission updated with exact residual counts.
+- Archive manifest/README synced via `archive_manifest_sync.py` to **1,648 entries /
+  104,082,541 bytes**; quick tier 326 tests / 0 failures / 3 skipped (50 modules,
+  30.9 s). Race07 full vehicle batch was terminated after ~8.5 min without report
+  and remains to retry in a dedicated long run.
+
 ## 2026-12-15 22:20:00 -0500 - Add HAT safety, SourceVFS collisions, physics markdown and archive sync helper
 
 - Added `hat_safety.py` (leaf-triangle geometry metrics + opt-in safety thresholds

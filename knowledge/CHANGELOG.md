@@ -1,5 +1,11 @@
 # Knowledge changelog
 
+## 2026-12-15 22:30:00 -0500
+- F1 filename position tokens (`<1234>/<12>/<34>`) + CAS `.mts/.vrl`→`.gmt` rewrite
+  implemented and tested; preliminary F1/NASCAR vehicle batch reports archived
+  (F12001 unresolved 371→141, F12002 372→117, NSR 11,545→5,457, NT2003 571→69;
+  F12000 legacy VHS 25 cars invalid, F1C/NT2004 0 models). Archive synced to
+  1,648 entries / 104,082,541 bytes; quick 326/0/3 (50 modules, 30.9 s).
 ## 2026-12-15 22:20:00 -0500
 - Added `hat_safety.py` metrics/validator + tests (N13 partial); `SourceVFS` collision
   precedence/provenance reporting + `test_source_vfs.py` (N2 partial);

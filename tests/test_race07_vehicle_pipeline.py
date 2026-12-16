@@ -853,6 +853,26 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                 "GameData\\Vehicles\\Other\\a.hdv",
                 __import__("pathlib").Path("PaceCar/Foo")))
 
+    def test_filename_position_tokens_and_mts_extension_rewrite(self):
+        gen_text = ("<LOW> MeshFile=<1234>va.MTS\n"
+                    "<LOW> MeshFile=<12>suspa.MTS\n"
+                    "<LOW> MeshFile=<34>helma.MTS\n")
+        token_map = pipeline._veh_token_map(
+            Path("MCLAREN/Bg03gpxa.veh"), b"Graphics=f1car.gen\n",
+            {}, {}, {}, gen_text=gen_text)
+        self.assertEqual(token_map["1234"], "Bg03")
+        self.assertEqual(token_map["12"], "Bg")
+        self.assertEqual(token_map["34"], "03")
+        report = {"resolved_gen_tokens": {}, "gen_token_choices": {}}
+        resolved = pipeline._resolve_gen_tokens(gen_text, token_map, report)
+        self.assertIn("MeshFile=Bg03va.MTS", resolved)
+        self.assertIn("MeshFile=Bgsuspa.MTS", resolved)
+        self.assertIn("MeshFile=03helma.MTS", resolved)
+        rewritten = pipeline._rewrite_mesh_extensions(resolved)
+        self.assertIn("MeshFile=Bg03va.gmt", rewritten)
+        self.assertIn("MeshFile=03helma.gmt", rewritten)
+        self.assertNotIn(".MTS", rewritten)
+
     def test_gmb_encrypted_vehicle_configs_decrypt(self):
         """Top Race/TC2000/Superleague gMb1.002f configs decrypt in convert_car."""
         from corpus_paths import CORPUS_ROOT
