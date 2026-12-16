@@ -1,5 +1,11 @@
 # Knowledge changelog
 
+## 2026-12-16 10:20:00 -0500
+- All 24 old-failed SCE track layouts regenerated/audited: 48,269 converted/
+  6,355 copied/0 failed/54,624 written (old 46,784/6,355/1,485/53,139); 24/24
+  audit-clean/0 problems (24 TRKs/24,162 AIW waypoints/24 GDB/120 sampled GMTs);
+  26/26 failed archive entries resolved across 14/14 unique location-archives;
+  report `sce_failed_layouts_resolved_20261216.json` + `sce_failed_layouts_resolved_v6_20261216/`.
 ## 2026-12-16 10:00:00 -0500
 - All 36 old-failed AMS track layouts regenerated/audited: 53,309 converted/
   8,549 copied/0 failed/61,858 written (old 50,864/8,531/2,445/59,395);

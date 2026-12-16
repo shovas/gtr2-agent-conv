@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 10:20:00 -0500 - Regenerate all 24 old-failed SCE track layouts and resolve failed archives
+
+- Regenerated all **24** Stock Car Extreme layouts with previously failed members (23 newly in 1,035.6 s with 4 concurrent layouts; BolognaHistoric v6 from the representative pass): **48,269 converted, 6,355 copied, 0 failed, 54,624 written** (old 46,784 / 6,355 / 1,485 / 53,139; delta +1,485 converted, +1,485 written).
+- All **26/26** layout-archive failed entries resolved across **14/14 unique location-archives**; written counts match expected members and 0 conversion errors.
+- Audited all 24 packages: **24/24 audit-clean, 0 problems** — 24 TRKs, 24,162 AIW waypoints, 24 GDB files, 120 sampled GMTs with 0 parse errors and 0 material warnings (synthesized TRKs carry no MeshFile list, so 0 TRK mesh refs).
+- Archived `sce_failed_layouts_resolved_20261216.json` plus per-layout reports/logs under `sce_failed_layouts_resolved_v6_20261216/`; archive synced 1,897 entries/110,070,717 bytes; updated matrix/simulator-coverage/capabilities/current-mission.
+
 ## 2026-12-16 10:00:00 -0500 - Regenerate all 36 old-failed AMS track layouts and resolve 46 failed archives
 
 - Regenerated all **36** Automobilista layouts with previously failed members using the current decoder (35 newly in 1,532.7 s with 4 concurrent layouts; Caruaru v6 from the representative pass): **53,309 converted, 8,549 copied, 0 failed, 61,858 written** (old 50,864 / 8,531 / 2,445 / 59,395; delta +2,445 converted, +2,463 written).
