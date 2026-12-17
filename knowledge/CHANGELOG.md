@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-17 17:01:16 -0500
+- Staged SCE/AMS embedded-scene regen batch 1 (6 layouts clean): SCE Ortona1-4
+  668/667/664/639 mesh refs (content-dir reuse, 75.8 s first / 4.4-6.9 s rest);
+  AMS Brasilia 1,036 mesh refs (98.1 s exact non-FT scene) + BrasiliaAlt 1,049
+  mesh refs (10.4 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/material
+  problems, skybox normalized (`reiza_track_regen_batch1_ortonai_brasilia_20261217.json`);
+  aggregate after 4,723 vs before baseline 0; progress SCE 5/70, AMS 4/122.
+
 ## 2026-12-17 16:50:39 -0500
 - Normal-tier verification for shared `source_vfs.py`/`track_to_gtr2.py`
   embedded-scene changes: `run_tests.py --mode normal` **80 modules/663 tests,

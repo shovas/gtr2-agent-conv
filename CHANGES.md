@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 17:01:16 -0500 - Staged SCE/AMS embedded-scene regeneration batch 1 (6 layouts clean)
+
+- Per planner #54/#55 staged full-regeneration work: regenerated and audited SCE `Ortona/Ortona1-4` (location-shared `content_dir` reuse; Ortona1 75.8 s, Ortona2-4 4.4-6.9 s each) -> **1 TRK / 9 MAS refs / 668, 667, 664, 639 mesh refs**; AMS `Brasilia/Brasilia` (exact non-FT embedded scene, 98.1 s) -> **1 TRK / 9 MAS refs / 1,036 mesh refs** and `Brasilia/BrasiliaAlt` (10.4 s content reuse) -> **1 TRK / 9 MAS refs / 1,049 mesh refs**. All 6 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 4,723 mesh refs vs 0 before baseline; scratch cleaned.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch1_ortonai_brasilia_20261217.json`; archive manifest/README synced (2,046 entries / 147,134,836 bytes; 2,047 files on disk). Progress: **SCE 5/70 layouts**, **AMS 4/122 layouts** regenerated/audited clean (earlier representative set + batch 1); updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 56.1 s**. Normal/full not rerun (normal green 663/80 recorded earlier; full explicit-only).
+
 ## 2026-12-17 16:50:39 -0500 - Normal-tier verification green for shared embedded-scene converter changes
 
 - Ran `python3 run_tests.py --mode normal` (nice/ionice): **80 modules / 663 tests, 0 failures / 0 errors / 10 skipped, 883.6 s wall** (over 300 s budget under host load avg ~6; slowest `test_gmt_layout` 772.2 s, `test_gsc_gmt_xor` 445.7 s, `test_simbin_text_tool` 322.7 s, `test_race07_pipeline_normal` 277.2 s, `test_race07` 244.9 s). Full tier not run (explicit-prompt-only). Planner #54 reviewed/accepted the bounded SCE/AMS regen set and confirmed normal green unlocks staged bounded full SCE/AMS regeneration.

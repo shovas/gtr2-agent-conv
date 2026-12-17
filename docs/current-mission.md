@@ -785,9 +785,17 @@ long-term; bounded investigation budgets per step).
   1 TRK/9 MAS refs/**1,036 mesh refs** (129.9 s, exact non-FT scene), and AMS
   `Caruaru/Caruaru` loose-scene control 1 TRK/9 MAS refs/**665 mesh refs**
   (`scn_source=Caruaru.scn`) — all 0 missing MAS/meshes/scene/GDB/AIW/material
-  problems, skybox normalized; old archived SCE/AMS packages remain
-  empty/synthesized TRKs (structural/archive only) until regenerated; full SCE/AMS
-  regeneration and runtime acceptance pending. Bounded Ibarra run
+  problems, skybox normalized. **Staged full regen batch 1
+  (`reiza_track_regen_batch1_ortonai_brasilia_20261217.json`):** SCE `Ortona/Ortona1-4`
+  668/667/664/639 mesh refs (location-shared content reuse; Ortona1 75.8 s,
+  Ortona2-4 4.4-6.9 s each) + AMS `Brasilia/Brasilia` 1,036 mesh refs (98.1 s) +
+  `BrasiliaAlt` 1,049 mesh refs (10.4 s reuse), all 6 clean, batch aggregate
+  4,723 after mesh refs vs 0 before baseline; progress **SCE 5/70 layouts**
+  (Ortona1-4 + SalvadorStockCar) and **AMS 4/122 layouts** (Ortona1, Brasilia,
+  BrasiliaAlt, Caruaru) regenerated/audited clean; remaining layouts staged next.
+  Old archived SCE/AMS packages remain empty/synthesized TRKs
+  (structural/archive only) until regenerated; full SCE/AMS regeneration and
+  runtime acceptance pending. Bounded Ibarra run
   (`--limit 40`): 4 archives, 80 GMTs converted, 291 files copied, 0 failed, 371 members
   written; `Ibarra.trk` references all four `.gtr` archives + Misc.gtr; AIW parses with
   954 waypoints; all archives are MAS type 0. Second layout (2026-12-13):
