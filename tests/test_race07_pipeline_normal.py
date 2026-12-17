@@ -1,6 +1,7 @@
 """Real-corpus Race07 -> GTR2 track-tree conversion (normal tier)."""
 import sys
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,11 +17,16 @@ SOURCE_ROOT = CORPUS_ROOT / "Race07Complete" / "GameData" / "Locations"
 
 
 class Race07PipelineNormalTest(unittest.TestCase):
+    def _temp_parent(self):
+        parent = Path(tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or "/tmp"))
+        self.addCleanup(shutil.rmtree, parent, ignore_errors=True)
+        return parent
+
     def _convert(self, name):
         source = SOURCE_ROOT / name
         if not source.is_dir():
             self.skipTest(f"Race07 track {name} not present")
-        outdir = Path(tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or "/tmp")) / name
+        outdir = self._temp_parent() / name
         report = pipeline.convert_track(source, outdir)
         self.assertNotIn("error", report, report)
         return outdir, report
@@ -130,7 +136,7 @@ class Race07PipelineNormalTest(unittest.TestCase):
             self.skipTest("Race07 Brno_2007 not present")
         if pipeline._gtr2_hat_corpus() is None:
             self.skipTest("GTR2 HAT corpus not present")
-        outdir = Path(tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or "/tmp")) / "Brno_2007"
+        outdir = self._temp_parent() / "Brno_2007"
         outdir.mkdir(parents=True)
         for aiw in source.glob("*.AIW"):
             (outdir / aiw.name).write_bytes(aiw.read_bytes())

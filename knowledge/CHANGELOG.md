@@ -1,5 +1,16 @@
 # Knowledge changelog
 
+## 2026-12-17 14:30:58 -0500
+- Scratch hygiene: fixed raw `tempfile.mkdtemp` leak in
+  `tests/test_race07_pipeline_normal.py` (302 user-owned `/tmp/tmp*` dirs /
+  19.65 GB accumulated; `_temp_parent()` registers `addCleanup(shutil.rmtree)`
+  plus quick regression test); staged 239 >=24h entries (238 dirs +
+  `audio_ui_compare_20261215`) / 15,795,464,538 bytes into
+  `/tmp/scratch-staging-oekavceo.deleteme` for user review; left 64 recent
+  (<24h) dirs and other users' files untouched; archived inventory
+  `cleanup-history/scratch_staging_20261217.json`, manifest/README synced;
+  recorded in `docs/tmpdir-policy.md` and mission N26.
+
 ## 2026-12-17 11:53:00 -0500
 - Non-vacuous track validation: `audit_package` flags TRKs with zero
   `MeshFile` scene references as `trk_scene_problems`, propagated through

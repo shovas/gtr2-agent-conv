@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 14:30:58 -0500 - Scratch hygiene: fix leaked test temp dirs, stage 15.80 GB old scratch
+
+- Fixed `tests/test_race07_pipeline_normal.py` leaking raw `tempfile.mkdtemp` track output directories on every normal-tier run (302 user-owned `/tmp/tmp*` dirs / 19.65 GB had accumulated); temp parents now clean up via `addCleanup(shutil.rmtree, ...)`, with quick regression coverage in `tests/test_tmp_paths.py`.
+- Staged (moved, not deleted) 238 user-owned `/tmp/tmp*` dirs at least 24h old plus `/tmp/audio_ui_compare_20261215` (239 entries / 15,795,464,538 bytes) into random owner-only `/tmp/scratch-staging-oekavceo.deleteme` for user review/deletion; 64 newer dirs (<24h) and other users' files left untouched. Evidence archived at `../gtr2-project-archive/cleanup-history/scratch_staging_20261217.json`; archive manifest/README synced (2,040 entries / 147,117,570 bytes); policy log updated in `docs/tmpdir-policy.md`. Tests: `tests.test_tmp_paths` 3 OK; docs consistency 8/8; quick **57 modules / 433 tests, 0 failures / 0 errors / 8 skipped, 42.1 s**.
+
 ## 2026-12-17 11:53:00 -0500 - Non-vacuous track validation: flag synthesized empty TRK scenes
 
 - Added `trk_scene_problems` guard in `track_package_report.audit_package`: any TRK with zero `MeshFile` scene references is now reported as an empty/synthesized scene problem rather than passing as audit-clean. Propagated through `track_audit_harness` (`problems.trk_scene_problems`, status `problems`), `install_tree` track audit totals, `rar_track_to_gtr2`, and `scgt_track_to_gtr2`; `track_package_report --audit` prints scene count and returns nonzero. Added regression tests for empty-scene packages plus harness/install checks.

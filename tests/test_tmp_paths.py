@@ -37,6 +37,23 @@ class TmpPathsTest(unittest.TestCase):
                 self.assertEqual(stat.S_IMODE(p1.stat().st_mode), 0o600)
                 self.assertEqual(stat.S_IMODE(p2.stat().st_mode), 0o600)
 
+    def test_race07_normal_test_temp_parents_cleanup(self):
+        from tests.test_race07_pipeline_normal import Race07PipelineNormalTest
+
+        class _Case(Race07PipelineNormalTest):
+            def runTest(self):
+                pass
+
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            case = _Case()
+            with mock.patch.dict(os.environ, {"TMPDIR": td}, clear=False):
+                parent = case._temp_parent()
+                (parent / "track").mkdir()
+                self.assertTrue(parent.exists())
+                self.assertEqual(parent.parent, Path(td))
+            case.doCleanups()
+            self.assertFalse(parent.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -397,3 +397,45 @@ the small overlay; rebuild command is in
 - Outcome: `/tmp` before 59G used / 5.3G avail (92%) -> after **48G used /
   17G avail (75%)**; `/tmp/opencode` ~23G -> **12G**. No shared/read-only
   corpus or runtime keep path touched.
+
+### N26 scratch staging — leaked test temp dirs + audio_ui_compare (2026-12-17 14:30:58 -0500)
+
+- Trigger: mission N26 remaining step 3 (automation worker fallback; no new
+  planner guidance since #48). `/tmp` was 54.87 GB used / 13.79 GB avail of
+  64 GB (80%). Inventory found **302 user-owned `/tmp/tmp*` dirs / 19.65 GB**
+  (not 67 / ~3.9 GB as recorded 2026-12-15) plus
+  `/tmp/audio_ui_compare_20261215` (37.8 MB).
+- Root cause / fix: `tests/test_race07_pipeline_normal.py` created raw
+  `tempfile.mkdtemp` output parents in `_convert()` and the Brno HAT test and
+  never removed them, leaking full Race07 Macau/Chayka/Marrakech/Brno track
+  conversions on every normal-tier run. Added `_temp_parent()` registering
+  `shutil.rmtree` via `addCleanup` and a quick regression test in
+  `tests/test_tmp_paths.py` confirming cleanup. No future leak from that module.
+- Reviewed/kept: runtime keep set under `/tmp/opencode` (12 GB, including the
+  standalone Wine/GTR2 prefixes/sandbox and restored runtime dirs), archive
+  `../gtr2-project-archive/`, and other users' files untouched:
+  `/tmp/tmp.tozrlTD2bO` (opengtr2, uid 1028), `/tmp/tmpvesn3q8b` (opengtr2),
+  `/tmp/tmp-468.xpi` (matt). Checked `/proc` cwd/fd: no active process
+  referenced any candidate; no candidate path is referenced by docs/handoff.
+- Left in place: **64 user-owned `tmp*` dirs younger than 24h (3.89 GB)** for
+  staging after their grace period; 1 other-user dir + 2 other-user files
+  untouched.
+- Staged (moved, **not deleted**, per policy): 238 user-owned `/tmp/tmp*` dirs
+  with newest content mtime >=24h old (117 Macau_2008, 59 Brno_2007, 57 Chayka,
+  57 Marrakech, etc.) plus `/tmp/audio_ui_compare_20261215` = **239 entries /
+  15,795,464,538 bytes (~15.80 GB)** into random owner-only staging directory
+  `/tmp/scratch-staging-oekavceo.deleteme` (`tempfile.mkdtemp(prefix=
+  'scratch-staging-', suffix='.deleteme', dir='/tmp')` + `os.rename`). Verified
+  all 239 originals absent and all 239 present in staging (0 missing).
+- Disk: before `/tmp` 54,866,862,080 bytes used / 13,785,505,792 avail (80%),
+  `/home` 79% used / 389G free. After staging same-filesystem move leaves
+  `/tmp` usage essentially unchanged (54,866,874,368 / 13,785,493,504, 80%)
+  because staged data is still on `/tmp`; deleting the staged directory (user
+  action) returns ~15.8 GB. Cleanup documented with archive inventory
+  `../gtr2-project-archive/cleanup-history/scratch_staging_20261217.json`
+  (per-dir names, mtimes, bytes, files, before/after df, staging path); archive
+  manifest/README synced (`archive_manifest_sync.py`) to 2,040 entries /
+  147,117,570 bytes (2,041 files on disk).
+- User action: review and delete `/tmp/scratch-staging-oekavceo.deleteme` at
+  leisure (agents do not delete staged `.deleteme` contents). Remaining
+  follow-up: stage the 64 recent dirs once >=24h old.
