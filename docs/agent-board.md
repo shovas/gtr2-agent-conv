@@ -2220,14 +2220,14 @@ unit is in progress (§3.1).
 - Previous hat: prior worker/planner sections closed; tree clean at `a28e159` on start
 - Sole-agent mode: ACTIVE (provisional) from 2026-12-17 14:28 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
 - Task: N26 remaining scratch hygiene — fix leaked temp dirs from `tests/test_race07_pipeline_normal.py`; stage >=24h user-owned leaked `/tmp/tmp*` scratch dirs per policy; document cleanup
-- Claimed files: `tests/test_race07_pipeline_normal.py`, `docs/tmpdir-policy.md`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); archive cleanup inventory under `../gtr2-project-archive/cleanup-history/`
+- Claimed files: `tests/test_race07_pipeline_normal.py`, `tests/test_tmp_paths.py`, `docs/tmpdir-policy.md`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); archive cleanup inventory under `../gtr2-project-archive/cleanup-history/`
 - Locks: TEST LOCK quick claimed; no conversion/runtime locks
-- Started: 2026-12-17 14:28 -0500
+- Started: 2026-12-17 14:28 -0500; updated 2026-12-17 14:32:46 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | N26 scratch hygiene: remove raw mkdtemp leak in race07 normal-tier tests (register cleanup via TemporaryDirectory/addCleanup); inventory and stage >=24h user-owned leaked `/tmp/tmp*` dirs into random `*.deleteme` (leave other users' and <24h dirs untouched); document before/after in `docs/tmpdir-policy.md`, update mission/changelogs/archive; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 14:28 -0500 |
-- Status: ACTIVE
+  | WU-1 | N26 scratch hygiene: remove raw mkdtemp leak in race07 normal-tier tests (register cleanup via TemporaryDirectory/addCleanup); inventory and stage >=24h user-owned leaked `/tmp/tmp*` dirs into random `*.deleteme` (leave other users' and <24h dirs untouched); document before/after in `docs/tmpdir-policy.md`, update mission/changelogs/archive; quick + docs-consistency green | COMPLETE (review-ready) | `ce448cd`, `08190fe` | `tests/test_race07_pipeline_normal.py` `_temp_parent()` registers `addCleanup(shutil.rmtree)` for `_convert()` + Brno HAT parent; new quick regression test in `tests/test_tmp_paths.py`; staged 239 entries / 15,795,464,538 bytes (238 user-owned /tmp/tmp* dirs >=24h + audio_ui_compare_20261215) into `/tmp/scratch-staging-oekavceo.deleteme` (moved not deleted; 64 recent <24h dirs and other users' tmp.tozrlTD2bO/tmpvesn3q8b/tmp-468.xpi untouched; /proc cwd/fd checked no refs); archive JSON `cleanup-history/scratch_staging_20261217.json` + manifest/README synced (2,040 entries / 147,117,570 bytes); docs/tmpdir-policy/current-mission N26/CHANGES/knowledge CHANGELOG updated; targeted `tests.test_tmp_paths` 3 OK; docs consistency 8/8 OK; quick **57 modules / 433 tests, 0 failures / 0 errors / 8 skipped, 42.1 s**; normal/full not rerun |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `08190fe`; no new planner guidance since #48 (worker fallback to current mission N26); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update; staged dir awaits user review/deletion
 
 ---
 
