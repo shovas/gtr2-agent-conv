@@ -2157,6 +2157,22 @@ unit is in progress (§3.1).
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (review recorded; WU-1/WU-2 accepted)
 
+## Worker session 2026-12-17 (planner-session switch, substantive development)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker/Executor directive for Dec 17 mission priorities (hat switch Planner → Worker; protocol §1.1)
+- Previous hat: Planner session 2026-12-16 protocol/timestamp updates closed; tree clean at `aa7f7ec` on resume (local HEAD after post-push planner guidance #47)
+- Sole-agent mode: not active (existing 2026-12-16 worker session idle; no active planner claim observed)
+- Task: user priority 4 — audit potential false-positive track validation (24 SCE audit-clean layouts with zero TRK mesh refs) and add non-vacuous scene validation guards; keep results distinct from runtime playability.
+- Claimed files: `track_package_report.py`, `track_audit_harness.py`, `install_tree.py`, `rar_track_to_gtr2.py`, `scgt_track_to_gtr2.py`, `tests/test_track_audit_extensions.py`, `tests/test_track_audit_harness.py`, `tests/test_install_tree_audit.py`, `docs/current-mission.md`, `CHANGES.md`, `docs/negative-results-index.md`, `docs/agent-board.md` (this section), `knowledge/CHANGELOG.md`
+- Locks: none (TEST LOCK quick claimed/released after tests; no runtime/conversion locks)
+- Started: 2026-12-17 11:49 -0500; updated 2026-12-17 12:04 -0500
+- Work units (source of truth for planner review readiness — protocol §3.1; updated 2026-12-17 12:04:00 -0500; worker-owned):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Non-vacuous TRK scene-reference validation: audit_package records/flags packages whose TRK(s) contain no MeshFile scene references; propagate through harness/install/rar/scgt problem counts; tests pin empty-scene package as problem and real-scene fixture clean; document SCE/AMS synthesized-TRK evidence and implications | COMPLETE (review-ready) | `22daeff` | `trk_scene_problems` guard + propagation + 4 new tests (empty-scene package/extension/harness/install); targeted 27+18 OK; docs consistency 8/8; quick 57 modules/432 tests, 0 failures/0 errors/8 skipped, 69.7 s (over 60 s budget); archived reports: 24/24 SCE old-failed + 35/36 AMS old-failed packages empty/synthesized TRKs (SCE 0 .scn/0 .trk across 70 layouts; AMS only Caruaru 2 .scn, 0 .trk across 151); docs updated to structural/archive conversion only; no runtime claim |
+- Status: DONE (WU-1 review-ready at `22daeff`; awaiting planner review)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
