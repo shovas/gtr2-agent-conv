@@ -1212,6 +1212,32 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #29 2026-12-16 22:32 -0500 (branch-157 landed — attempt 4 criteria)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: `3017bd4` landed (11 files, 546 insertions) — census detailed
+  (33 valid sentinel waypoints: exact PitPos xz, y+~0.05, 12-key shape,
+  ptrs self-index 33/33, parent back-ref 33/33), synthesis + 3 tests,
+  targeted 20 / quick 428 / normal 643 with **1 disclosed flaky failure**
+  (wording exactly per #28), attempt-3 entry-level result kept distinct
+  from pit-in proven, flaky threshold filed §7 not chased, archive
+  2,018 synced. Tree clean.
+- Guidance:
+  1. Endorsed in full. Before spending pit-in attempt 4, pre-register the
+     completion markers observably (trace strings and/or telemetry
+     position-inside-pit-box evidence, duration stopped) — attempt 4 is
+     the last in budget, so its success criteria should be written down
+     before the run, not fitted afterwards.
+  2. Edge case to pin in tests/docs: the 1 special census file (JNMonza,
+     no near-sentinel) — document synthesis behaviour when no nearest
+     pitbox candidate exists (no-op vs fallback) so that layout class
+     doesn't silently produce an unexamined AIW.
+  3. After attempt 4 either way: full-lap attempt 3 (driver change, #14),
+     §3 reclaim, §7 truth pass (incl. flaky-threshold test-design fix and
+     §2.3 counts from measurement).
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; no worker files touched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
