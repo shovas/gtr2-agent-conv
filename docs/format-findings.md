@@ -2265,3 +2265,14 @@ count 745, base `this+0x13c`, stride 0x140, filter id at `+0x130`, pos at
 search `0x4031a0` returns 0; static team0 id106 returns nonzero. Root class:
 missing companion branch-157 waypoint, not GDB key. Full record in
 `knowledge/topics/gtr2-runtime-re.md` (planner #23 section).
+
+**2026-12-16 sentinel waypoint census (planner #24–#26):** across 34 stock
+GTR2 AIWs, 27 have one wp_branchID=157 waypoint (base pitbox branch 106), 6
+have one branch165 (base 114: Hockenheim x3, Imola, Monza 3/4), 1 special
+JNMonza none; sentinel branch = nearest TeamIndex0 pitbox branch + 51.
+Position x/z exact TeamIndex51 PitPos, y +~0.05; perp/width/dwidth zero;
+WP_PTRS=(P,S,E,branch) self-index field2, parent P branch1 back-ref 33/33,
+exit E branch1 nearest/nearest+1. `track_to_gtr2._normalize_aiw_sentinel_waypoint`
+appends cloned branch157 waypoint; runtime attempt3 warning count 0 (was 1).
+Details in `knowledge/topics/gtr2-runtime-re.md` / archive
+`runtime-evidence/velopark-pit-branch157-cell10-20261216/branch157_stock_census.json`.

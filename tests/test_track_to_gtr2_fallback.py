@@ -536,6 +536,172 @@ class PitSentinelSynthesisTest(unittest.TestCase):
             aiw2 = (extracted / "Layout.AIW").read_text("latin-1")
             self.assertEqual(aiw2.count("TeamIndex=51"), 1)
 
+class SentinelWaypointNormalizationTest(unittest.TestCase):
+    AIW = (
+        "//[[gMa1.000f (c)2004]]\r\n"
+        "[PITS]\r\n"
+        "TeamIndex=0\r\n"
+        "PitPos=(10.000,1.000,20.000)\r\n"
+        "PitOri=(0.000,0.000,0.000)\r\n"
+        "TeamIndex=1\r\n"
+        "PitPos=(5.000,2.000,10.000)\r\n"
+        "PitOri=(0.000,0.000,0.000)\r\n"
+        "\r\n"
+        "[Waypoint]\r\n"
+        "number_waypoints=6\r\n"
+        "wp_pos=(10.0000,0.0000,20.0000)\r\n"
+        "wp_perp=(0.0000,0.0000,0.0000)\r\n"
+        "wp_width=(1.000,1.000,1.000,1.000)\r\n"
+        "wp_dwidth=(1.000,1.000,0.000,0.000)\r\n"
+        "wp_path=(0.0000,0.0000)\r\n"
+        "wp_galpha=(0.0000)\r\n"
+        "wp_score=(0,10.000)\r\n"
+        "wp_groove_lat=(0.000000)\r\n"
+        "wp_event=(1.000,0,0)\r\n"
+        "wp_branchID=(1)\r\n"
+        "wp_bitfields=(0)\r\n"
+        "WP_PTRS=(5,0,3,1)\r\n"
+        "wp_pos=(5.0000,0.0000,10.0000)\r\n"
+        "wp_perp=(0.0000,0.0000,0.0000)\r\n"
+        "wp_width=(1.000,1.000,1.000,1.000)\r\n"
+        "wp_dwidth=(1.000,1.000,0.000,0.000)\r\n"
+        "wp_path=(0.0000,0.0000)\r\n"
+        "wp_galpha=(0.0000)\r\n"
+        "wp_score=(0,20.000)\r\n"
+        "wp_groove_lat=(0.000000)\r\n"
+        "wp_event=(1.000,0,0)\r\n"
+        "wp_branchID=(1)\r\n"
+        "wp_bitfields=(0)\r\n"
+        "WP_PTRS=(0,1,4,1)\r\n"
+        "wp_pos=(0.0000,0.0000,0.0000)\r\n"
+        "wp_perp=(0.0000,0.0000,0.0000)\r\n"
+        "wp_width=(1.000,1.000,1.000,1.000)\r\n"
+        "wp_dwidth=(1.000,1.000,0.000,0.000)\r\n"
+        "wp_path=(0.0000,0.0000)\r\n"
+        "wp_galpha=(0.0000)\r\n"
+        "wp_score=(0,30.000)\r\n"
+        "wp_groove_lat=(0.000000)\r\n"
+        "wp_event=(1.000,0,0)\r\n"
+        "wp_branchID=(1)\r\n"
+        "wp_bitfields=(0)\r\n"
+        "WP_PTRS=(1,2,4,1)\r\n"
+        "wp_pos=(10.0000,1.0500,20.0000)\r\n"
+        "wp_perp=(-1.0000,0.0000,0.0000)\r\n"
+        "wp_width=(2.000,2.000,2.000,2.000)\r\n"
+        "wp_dwidth=(2.000,2.000,0.000,0.000)\r\n"
+        "wp_path=(-2.0000,0.0000)\r\n"
+        "wp_galpha=(0.0000)\r\n"
+        "wp_score=(0,40.000)\r\n"
+        "wp_groove_lat=(1.000000)\r\n"
+        "wp_event=(1.000,0,0)\r\n"
+        "wp_branchID=(106)\r\n"
+        "wp_bitfields=(1)\r\n"
+        "WP_PTRS=(0,3,2,106)\r\n"
+        "wp_pos=(-5.0000,0.0000,0.0000)\r\n"
+        "wp_perp=(0.0000,0.0000,0.0000)\r\n"
+        "wp_width=(1.000,1.000,1.000,1.000)\r\n"
+        "wp_dwidth=(1.000,1.000,0.000,0.000)\r\n"
+        "wp_path=(0.0000,0.0000)\r\n"
+        "wp_galpha=(0.0000)\r\n"
+        "wp_score=(0,50.000)\r\n"
+        "wp_groove_lat=(0.000000)\r\n"
+        "wp_event=(1.000,0,0)\r\n"
+        "wp_branchID=(1)\r\n"
+        "wp_bitfields=(0)\r\n"
+        "WP_PTRS=(2,4,0,1)\r\n"
+        "wp_pos=(5.0000,2.0500,10.0000)\r\n"
+        "wp_perp=(-1.0000,0.0000,0.0000)\r\n"
+        "wp_width=(3.000,3.000,3.000,3.000)\r\n"
+        "wp_dwidth=(3.000,3.000,0.000,0.000)\r\n"
+        "wp_path=(-3.0000,0.0000)\r\n"
+        "wp_galpha=(0.0000)\r\n"
+        "wp_score=(0,60.000)\r\n"
+        "wp_groove_lat=(0.000000)\r\n"
+        "wp_event=(1.000,0,0)\r\n"
+        "wp_branchID=(107)\r\n"
+        "wp_bitfields=(1)\r\n"
+        "WP_PTRS=(1,5,4,107)\r\n"
+        "\r\n")
+
+    def _prepared(self):
+        return track_to_gtr2._normalize_aiw_pit_sentinel(self.AIW)[0]
+
+    def test_adds_cloned_branch157_waypoint_stock_shape(self):
+        import simbin_text_tool as stt
+        before = self._prepared()
+        out, details = track_to_gtr2._normalize_aiw_sentinel_waypoint(before)
+        self.assertIsNotNone(details)
+        self.assertEqual(details["branch_id"], 157)
+        self.assertEqual(details["base_branch_id"], 106)
+        self.assertEqual(details["index"], 6)
+        self.assertEqual(details["cloned_from_branch"], 107)
+        self.assertEqual(details["wp_pos"], [5.0, 2.05, 10.0])
+        self.assertEqual(details["number_waypoints"], 7)
+        old_blocks = [b["stripped"] for b in track_to_gtr2._aiw_waypoint_blocks(before)]
+        new_blocks = track_to_gtr2._aiw_waypoint_blocks(out)
+        self.assertEqual(len(new_blocks), 7)
+        self.assertEqual([b["stripped"] for b in new_blocks[:6]], old_blocks)
+        b = new_blocks[6]
+        self.assertEqual(b["branch"], 157)
+        self.assertEqual(b["ptrs"], (1, 6, 4, 157))
+        self.assertTrue(0 <= b["ptrs"][0] < 7 and 0 <= b["ptrs"][2] < 7)
+        self.assertEqual(new_blocks[1]["branch"], 1)
+        self.assertEqual(new_blocks[4]["branch"], 1)
+        self.assertIn("wp_pos=(5.0000,2.0500,10.0000)", b["stripped"])
+        self.assertIn("wp_perp=(0.0000,0.0000,0.0000)", b["stripped"])
+        self.assertIn("wp_width=(0.000,0.000,0.000,0.000)", b["stripped"])
+        self.assertIn("wp_dwidth=(0.000,0.000,0.000,0.000)", b["stripped"])
+        self.assertIn("wp_bitfields=(1)", b["stripped"])
+        keys = [ln.split("=", 1)[0].strip() for ln in b["stripped"].splitlines() if "=" in ln]
+        self.assertEqual(keys, [
+            "wp_pos", "wp_perp", "wp_width", "wp_dwidth", "wp_path",
+            "wp_galpha", "wp_score", "wp_groove_lat", "wp_event",
+            "wp_branchID", "wp_bitfields", "WP_PTRS"])
+        self.assertIn("number_waypoints=7\r\n", out)
+        self.assertEqual(stt.validate_aiw_waypoints(stt.parse_aiw(out)), [])
+        again, details2 = track_to_gtr2._normalize_aiw_sentinel_waypoint(out)
+        self.assertIsNone(details2)
+        self.assertEqual(again, out)
+
+    def test_noop_without_sentinel_pits_or_existing_branch(self):
+        out, det = track_to_gtr2._normalize_aiw_sentinel_waypoint(self.AIW)
+        self.assertIsNone(det)
+        self.assertEqual(out, self.AIW)
+        before = self._prepared()
+        out2, det2 = track_to_gtr2._normalize_aiw_sentinel_waypoint(before)
+        self.assertIsNotNone(det2)
+        with157 = out2.replace("wp_branchID=(157)", "wp_branchID=(157)", 1)
+        out3, det3 = track_to_gtr2._normalize_aiw_sentinel_waypoint(with157)
+        self.assertIsNone(det3)
+        self.assertEqual(out3, with157)
+
+    def test_build_and_extract_report_waypoint_once(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            loc = base / "Locations" / "SentinelTrack"
+            layout = loc / "Layout"
+            layout.mkdir(parents=True)
+            (layout / "Layout.AIW").write_text(self.AIW, encoding="latin-1")
+            (layout / "Layout.gdb").write_text(
+                "SentinelTrack\r\n{\r\n  Max Vehicles = 4\r\n}\r\n",
+                encoding="latin-1")
+            (layout / "Layout.SCN").write_text(SCN, encoding="latin-1")
+            target = base / "Target" / "Layout"
+            report = track_to_gtr2.build(loc, layout, target, jobs=1)
+            self.assertTrue(report["aiw_pit_sentinel"]["added"])
+            self.assertTrue(report["aiw_sentinel_waypoint"]["added"])
+            aiw = (target / "Layout.AIW").read_bytes().decode("latin-1")
+            self.assertEqual(aiw.count("wp_branchID=(157)"), 1)
+            self.assertIn("number_waypoints=7\r\n", aiw)
+            extracted = base / "Extracted"
+            ok = track_to_gtr2._extract_member(
+                extracted, "Layout.AIW", self.AIW.encode("latin-1"))
+            self.assertTrue(ok)
+            aiw2 = (extracted / "Layout.AIW").read_bytes().decode("latin-1")
+            self.assertEqual(aiw2.count("wp_branchID=(157)"), 1)
+            self.assertIn("number_waypoints=7\r\n", aiw2)
+
 
 if __name__ == "__main__":
     unittest.main()

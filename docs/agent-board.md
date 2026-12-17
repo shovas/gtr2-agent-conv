@@ -339,6 +339,77 @@ not a second mission doc — verified state still lives in
   guidance integrated through #23 (`ba6b8a3`); no #24 found. Locks released;
   worktree committed; docs consistency 8/8 OK.
 
+### Worker planner #24–#26 integration update (2026-12-16 22:15 -0500)
+
+- Role/prompt: Worker / Executor; automation checks integrated planner
+  guidance #24 (`d0a4b7e`), #25 (`9e599f4`), #26 (`d464e8a`), role-neutral,
+  no hat switch.
+- Stock sentinel-waypoint census (#24.1/#25.1, archived
+  `runtime-evidence/velopark-pit-branch157-cell10-20261216/branch157_stock_census.json`):
+  - 34 stock GTR2 AIWs: **27 files base pitbox branch 106 -> sentinel
+    wp_branchID=157** (one each); **6 files base 114 -> sentinel 165**
+    (Hockenheim x3, Imola, Monza 3/4); **1 special** (Monza/JNMonza no
+    near-sentinel waypoint, nearest branch1 6.02m away). Formula:
+    sentinel branch = nearest-TeamIndex0-pitbox branch + 51 (evidenced stock
+    convention, not Velopark-tuned).
+  - Position: x/z exact match TeamIndex=51 PitPos; y offset +0.0496..0.0508
+    (~+0.05) across 33 valid sentinels. Shape: same 12-key set; wp_perp/
+    wp_width/wp_dwidth all zero 33/33; wp_event=(1.000,0,0); wp_bitfields=(1);
+    wp_galpha/path/groove/score non-constant.
+  - WP_PTRS 33/33: `(P,S,E,branch)` where field2==own index S, field4==branch,
+    parent P branchID=1 whose WP_PTRS[2]==S, E branchID=1 nearest or
+    nearest+1 pit-lane waypoint; P->E index offset 3(13),4(16),5(1),8(2),13(1).
+- Implementation (`track_to_gtr2._normalize_aiw_sentinel_waypoint()`): derives
+  base branch from branch>=106 waypoint nearest TeamIndex0 PitPos; sentinel
+  branch=base+51; clones highest-branch pitbox waypoint, appends at end with
+  wp_pos=(PitPos.x,PitPos.y+0.05,PitPos.z), zero perp/width/dwidth,
+  wp_branchID/sentinel branch, wp_bitfields=1, WP_PTRS=(clone P, new index,
+  clone E, sentinel branch) (P/E existing valid branch1 pitlane indices;
+  neighbor clone fields intentional/documented; parent back-reference not
+  modified so all existing waypoints stay byte-identical), increments
+  number_waypoints; idempotent/no-op when sentinel branch exists/no
+  TeamIndex51/no pitbox waypoint. Wired at loose build + archive-extraction
+  AIW call sites with `report["aiw_sentinel_waypoint"]`.
+- Tests (#25.2/#26): 3 new `SentinelWaypointNormalizationTest` tests (exactly
+  one append + all original blocks byte-identical + clone pos + ptrs in range
+  + stock 12-key shape + idempotent/no-op; build+extract report exactly once);
+  targeted `tests.test_track_to_gtr2_fallback` 20 OK; quick **57 modules /
+  428 tests, 0 fail / 0 errors / 8 skipped, 100.5 s** (over 60 s budget).
+- Velopark regen check (#25.3, scratch deleted; report archived
+  `velopark_regen_branch157_report.json`): `aiw_pit_sentinel` and
+  `aiw_sentinel_waypoint` both fired once; AIW TeamIndex=51 count 1,
+  branch157 count 1, number_waypoints=746 (was 745), original 745 waypoint
+  blocks byte-identical (verified on canonical CRLF bytes; initial false was
+  read_text universal-newline comparison artifact), `skybox_normalization`
+  retained; appended block shape/fields stock-matching.
+- **Pit-in runtime attempt 3** (#25.4/#26, own budget): sandbox Velopark AIW
+  with sentinel+aws branch157 sha `ab6182bd...` (pre `1ee1b9fd...`), GDB
+  source unchanged `8efc0222...` (no PitOrder), TRK `e533ea94...`; session
+  loaded (`PlayerFile::Restart` 1, 0 minidumps, cockpit 97.4% non-black /
+  25,700 colors) and trace **`No pit-spot assigned` count 0** (was 1 in
+  attempts 1-2) -> warning eliminated entry-level. Pit-in completion
+  markers were NOT evaluated (entry-level check; driver pit-in lap not run);
+  attempt 3 spent, attempt 4 reserved; debugger sessions remain 2/<=4;
+  full-lap remains 2/4. Evidence archived
+  `runtime-evidence/velopark-pit-branch157-cell10-20261216/`.
+- Archive sync: **2,018 entries / 138,940,907 bytes (2,019 files on disk)**.
+  Latest guidance integrated through #27 (`f088270`; wording kept as
+  "warning eliminated entry-level" distinct from "pit-in proven" on
+  board/mission/matrix; attempt 4 reserved for actual pit-in completion
+  markers; malformed/valid attempt accounting explicit). Landing gate normal
+  tier measured before commit: **80 modules / 643 tests, 1 failure (0
+  errors), 10 skipped, 697.7 s** — sole failure is the recorded
+  env-sensitive timing assertion `test_incremental_car_conversion` (`40.1
+  not less than 23.4`); isolated rerun OK; unchanged-code clean baseline
+  `874db42` passed 640/80. No code change can explain it (same flaky recorded
+  in testing-protocol). Flaky timing threshold degradation (22.5->40.1 vs
+  ~20-23 bounds) filed in mission §7 as a test-design fix (relax/remove
+  wall-clock assertion or mark load-sensitive); not chased in this batch
+  per planner #28. Normal wording exact:
+  `normal 643/80: 1 failure (env-sensitive timing test, isolated rerun OK,
+  baseline 874db42 clean)`. Latest planner guidance integrated through #28
+  (`6b522c4`). Locks released; worktree committed; docs consistency 8/8 OK.
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)

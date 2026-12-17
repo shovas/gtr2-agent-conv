@@ -343,6 +343,40 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   (summary.json, cell8/cell9 gdb logs/scripts/traces/run logs).
   Flaky `test_incremental_car_conversion` timing assertion recorded in
   `docs/testing-protocol.md`.
+
+### Branch-157 sentinel waypoint census and synthesis (2026-12-16, planner #24–#26)
+
+- **Stock census (34 GTR2 AIWs):** 27 files have exactly one waypoint with
+  wp_branchID=157 (base pitbox branch 106); 6 have one with branchID=165
+  (base 114: Hockenheim x3, Imola, Monza 3/4); 1 special Monza/JNMonza has no
+  near-sentinel waypoint (nearest branch1 6.02m away). Formula: sentinel
+  branch = nearest TeamIndex=0 pitbox waypoint branch + 51.
+- **33 valid sentinel waypoints:** x/z exactly equal TeamIndex=51 PitPos;
+  y offset +0.0496..0.0508 (~+0.05); 12-key block shape; wp_perp/wp_width/
+  wp_dwidth all zero; wp_event=(1.000,0,0); wp_bitfields=(1);
+  wp_galpha/path/groove/score track-derived; WP_PTRS=(P,S,E,branch) where
+  field2==own index S (33/33), field4==wp_branchID, parent P is branchID=1
+  with WP_PTRS[2]==S (33/33), exit E branchID=1 (33/33) nearest/nearest+1
+  pitlane waypoint; P->E offset 3(13),4(16),5(1),8(2),13(1).
+- **Implementation:** `track_to_gtr2._normalize_aiw_sentinel_waypoint()`
+  derives base branch nearest TeamIndex0 PitPos, sentinel branch=base+51,
+  clones highest-branch pitbox waypoint, appends at end with sentinel
+  PitPos (y+0.05), zero perp/width/dwidth, branch sentinel, WP_PTRS=(clone
+  P, new index, clone E, sentinel branch), bitfields1, increments
+  number_waypoints; existing waypoint blocks byte-identical; idempotent/no-op
+  when sentinel branch exists/no TeamIndex51/no pitbox waypoint; wired both
+  AIW call sites with report field. Velopark regen: both sentinel and
+  waypoint fired once, TeamIndex51=1, branch157=1, number_waypoints746,
+  745 original blocks byte-identical.
+- **Runtime attempt 3:** AIW sentinel+branch157 sha `ab6182bd...` (from
+  `1ee1b9fd...` pre-branch), GDB source `8efc0222...`, TRK `e533ea94...`;
+  session loaded (`PlayerFile::Restart`1, 0 minidumps, cockpit 97.4%
+  non-black/25,700 colors) and trace `No pit-spot assigned` count **0**
+  (was 1 in attempts 1-2): warning eliminated entry-level. Pit-in completion
+  markers not evaluated in entry-level check; attempt3 spent, attempt4
+  reserved; debugger sessions 2/<=4; full-lap 2/4. Evidence
+  `runtime-evidence/velopark-pit-branch157-cell10-20261216/` (summary,
+  branch157_stock_census.json, regen report, trace/screenshots).
   `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`,
   `velopark-pit-offline-diff-20261216/`,
   `velopark-full-lap-attempts-20261216/`.

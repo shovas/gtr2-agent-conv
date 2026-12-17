@@ -406,3 +406,16 @@ not empty/unbuilt tree, not player-index mismatch; missing companion branch157
 waypoint (b). Next fix class = companion sentinel waypoint registration, not
 another GDB key. Evidence
 `../gtr2-project-archive/runtime-evidence/velopark-pit-debugger-cell8-20261216/`.
+
+**Resolved entry-level by branch-157 waypoint synthesis (planner #24–#26,
+2026-12-16):** stock census pinned sentinel waypoint branch = base pitbox
+branch+51 (27 files 106->157, 6 files 114->165, 1 special); implementation
+`track_to_gtr2._normalize_aiw_sentinel_waypoint` appends cloned stock-shaped
+branch157 waypoint at sentinel PitPos (existing blocks byte-identical,
+number_waypoints+1, both AIW call sites); Velopark regen sentinel+waypoint
+both fired once. Runtime attempt 3 with sentinel+branch157 AIW (`ab6182bd...`),
+GDB source (`8efc0222...`), TRK skybox variant (`e533ea94...`): session
+loaded (0 minidumps, 97.4% non-black/25,700 colors) and `No pit-spot
+assigned` count **0** (was 1 in attempts 1-2). Pit-in completion markers not
+evaluated (entry-level check); attempt3 spent, attempt4 reserved.
+Evidence `../gtr2-project-archive/runtime-evidence/velopark-pit-branch157-cell10-20261216/`.

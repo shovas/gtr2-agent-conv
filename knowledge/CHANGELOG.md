@@ -1,5 +1,26 @@
 # Knowledge changelog
 
+## 2026-12-16 22:15:00 -0500
+- Planner #24-#26: stock sentinel waypoint census (27x base106->157, 6x
+  base114->165, 1 special JNMonza; branch=base+51; position/zero fields/
+  ptrs shape pinned) and `track_to_gtr2._normalize_aiw_sentinel_waypoint`
+  synthesis (clone last pitbox waypoint appended at sentinel pos, existing
+  blocks byte-identical, number_waypoints+1, both AIW call sites, report).
+  3 new tests; targeted 20 OK; quick 428/57 100.5 s. Velopark regen both
+  fields fired once, branch157=1, TeamIndex51=1, number_waypoints746.
+  Runtime attempt3: AIW `ab6182bd...`, GDB `8efc0222...`, TRK
+  `e533ea94...`; session loaded (0 minidumps, 97.4% non-black/25,700
+  colors) with `No pit-spot assigned` count 0 (was 1 attempts1-2); warning
+  eliminated entry-level; pit-in completion markers not evaluated (attempt3
+  spent, attempt4 reserved; debugger 2/<=4; full-lap 2/4). Evidence
+  `runtime-evidence/velopark-pit-branch157-cell10-20261216/`; archive synced
+  2,018 entries / 138,940,907 bytes (2,019 files on disk). Normal landing
+  gate: normal 643/80: 1 failure (env-sensitive timing test
+  `test_incremental_car_conversion` 40.1 not < 23.4; isolated rerun OK
+  53.1 s, baseline 874db42 clean), 0 errors, 10 skipped, 697.7 s; quick
+  428/57 100.5 s. Flaky threshold degradation filed mission §7 test-design
+  fix; not chased this batch.
+
 ## 2026-12-16 21:45:00 -0500
 - Planner #23 pit-spot debugger session (2 bounded sessions): Wine 11.22
   new-WoW64 PE relocation delta derived per run; breakpoints at

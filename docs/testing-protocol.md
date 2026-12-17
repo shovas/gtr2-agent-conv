@@ -249,4 +249,6 @@ Classify new tests by cost and importance; periodically rebalance. Use fixed see
   rerun OK `38.4 s`; unchanged-code clean baseline `874db42` passed). Treat a
   lone failure of this timing assertion as environment-sensitive, re-run the
   test isolated before investigating converter regressions, and do not chase
-  it as a functional regression without other failing invariants.
+  it as a functional regression without other failing invariants. Threshold
+  degradation (22.5 -> 40.1 vs ~20-23 bounds) filed in mission §7 as a
+  test-design fix (relax/remove wall-clock assertion or mark load-sensitive).

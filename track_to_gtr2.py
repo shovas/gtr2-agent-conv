@@ -382,6 +382,164 @@ def _normalize_aiw_pit_sentinel(text: str) -> tuple[str, dict | None]:
     }
 
 
+def _aiw_pits_team_positions(text: str) -> dict[int, tuple[float, float, float]]:
+    """Return {TeamIndex: PitPos} parsed from the AIW [PITS] section."""
+    sec = re.search(r"(?ms)^\[PITS\]\s*\r?\n(.*?)(?=^\[|\Z)", text)
+    if not sec:
+        return {}
+    out: dict[int, tuple[float, float, float]] = {}
+    for block in re.finditer(
+            r"(?ms)^TeamIndex\s*=\s*(\d+)[^\r\n]*\r?\n(.*?)(?=^TeamIndex\s*=|\Z)",
+            sec.group(1)):
+        idx = int(block.group(1))
+        m = re.search(r"(?im)^\s*PitPos\s*=\s*\(([^)]*)\)", block.group(2))
+        if not m:
+            continue
+        nums = [float(x) for x in re.findall(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", m.group(1))]
+        if len(nums) >= 3:
+            out[idx] = (nums[0], nums[1], nums[2])
+    return out
+
+
+def _aiw_waypoint_blocks(text: str) -> list[dict]:
+    """Parse waypoint blocks preserving exact byte spans and key lines."""
+    starts = [m.start() for m in re.finditer(r"(?m)^wp_pos\s*=", text)]
+    blocks = []
+    for k, start in enumerate(starts):
+        end = starts[k + 1] if k + 1 < len(starts) else len(text)
+        raw = text[start:end]
+        stripped = raw.rstrip("\r\n \t")
+        trail = raw[len(stripped):]
+        pos_m = re.search(r"(?m)^wp_pos\s*=\s*\(([^)]*)\)", stripped)
+        br_m = re.search(r"(?m)^wp_branchID\s*=\s*\((\d+)\)", stripped)
+        ptr_m = re.search(r"(?m)^WP_PTRS\s*=\s*\(([^)]*)\)", stripped, re.I)
+        pos = None
+        if pos_m:
+            nums = [float(x) for x in re.findall(
+                r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", pos_m.group(1))]
+            if len(nums) >= 3:
+                pos = (nums[0], nums[1], nums[2])
+        ptrs = None
+        if ptr_m:
+            vals = [int(float(x)) for x in re.findall(
+                r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", ptr_m.group(1))]
+            if len(vals) >= 4:
+                ptrs = tuple(vals[:4])
+        blocks.append({
+            "start": start, "end": end, "raw": raw,
+            "stripped": stripped, "trail": trail,
+            "pos": pos,
+            "branch": int(br_m.group(1)) if br_m else None,
+            "ptrs": ptrs,
+        })
+    return blocks
+
+
+def _normalize_aiw_sentinel_waypoint(text: str) -> tuple[str, dict | None]:
+    """Append a GTR2 stock-shaped sentinel waypoint (branch base+51).
+
+    Census of all 34 stock GTR2 AIWs (2026-12-16): 33 carry exactly one
+    sentinel waypoint (wp_branchID = base_pitbox_branch+51: 157 in 27 files
+    with base 106, 165 in 6 files with base 114); JNMonza is a special
+    no-sentinel variant.  The waypoint sits at TeamIndex=51 PitPos x/z with
+    y+0.05, has zero wp_perp/wp_width/wp_dwidth, wp_event=(1.000,0,0),
+    wp_bitfields=(1), and 4-field WP_PTRS where field 2 is the waypoint's own
+    index and field 4 equals wp_branchID; PIT box parent/exit fields reference
+    existing branchID=1 pitlane waypoints.  Conversion appends one cloned
+    last-pitbox waypoint (highest branch id) re-tagged to the sentinel branch
+    and sentinel position; existing waypoints stay byte-identical and
+    number_waypoints increments by one.  No-op when sentinel waypoint already
+    exists, no PITS TeamIndex=51/regular team waypoints exist, or there is no
+    pitbox waypoint to clone.  Returns (text, details|None).
+    """
+    pits = _aiw_pits_team_positions(text)
+    sentinel_pos = pits.get(51)
+    if sentinel_pos is None:
+        return text, None
+    team0_pos = pits.get(0)
+    blocks = _aiw_waypoint_blocks(text)
+    if not blocks or team0_pos is None:
+        return text, None
+    # base pitbox branch id from the waypoint nearest TeamIndex=0 PitPos.
+    base_candidates = []
+    for b in blocks:
+        if b["pos"] and b["branch"] is not None and b["branch"] >= 106:
+            d2 = ((b["pos"][0] - team0_pos[0]) ** 2
+                  + (b["pos"][2] - team0_pos[2]) ** 2)
+            base_candidates.append((d2, b["branch"]))
+    if not base_candidates:
+        return text, None
+    base_candidates.sort()
+    base_branch = base_candidates[0][1]
+    sentinel_branch = base_branch + 51
+    if any(b["branch"] == sentinel_branch for b in blocks):
+        return text, None
+    pitboxes = [b for b in blocks
+                if b["branch"] is not None and b["branch"] >= 106]
+    if not pitboxes:
+        return text, None
+    clone = max(pitboxes, key=lambda b: b["branch"])
+    if clone["ptrs"] is None or clone["pos"] is None:
+        return text, None
+    new_index = len(blocks)
+    newline = "\r\n" if "\r\n" in text else "\n"
+    x, sy, z = sentinel_pos
+    pos_line = f"wp_pos=({x:.4f},{sy + 0.05:.4f},{z:.4f})"
+    ptrs_line = (f"WP_PTRS=({clone['ptrs'][0]},{new_index},"
+                 f"{clone['ptrs'][2]},{sentinel_branch})")
+    lines = clone["stripped"].split("\n")
+    # Work with stripped line text and restore newline style at join time.
+    out_lines = []
+    for raw_line in lines:
+        line = raw_line.rstrip("\r")
+        low = line.lstrip().lower()
+        if low.startswith("wp_pos"):
+            out_lines.append(pos_line)
+        elif low.startswith("wp_perp"):
+            out_lines.append("wp_perp=(0.0000,0.0000,0.0000)")
+        elif low.startswith("wp_width"):
+            out_lines.append("wp_width=(0.000,0.000,0.000,0.000)")
+        elif low.startswith("wp_dwidth"):
+            out_lines.append("wp_dwidth=(0.000,0.000,0.000,0.000)")
+        elif low.startswith("wp_branchid"):
+            out_lines.append(f"wp_branchID=({sentinel_branch})")
+        elif low.startswith("wp_bitfields"):
+            out_lines.append("wp_bitfields=(1)")
+        elif low.startswith("wp_ptrs"):
+            out_lines.append(ptrs_line)
+        else:
+            out_lines.append(line)
+    new_block = newline.join(out_lines)
+    # Insert after the final waypoint block, before the trailing blank line.
+    last = blocks[-1]
+    trailing = last["trail"]
+    if trailing.startswith("\r\n"):
+        rest = trailing[2:]
+    elif trailing.startswith("\n"):
+        rest = trailing[1:]
+    else:
+        rest = newline + trailing
+    before = text[:last["start"]]
+    out = (before + last["stripped"] + newline + new_block + newline
+           + rest + text[last["end"]:])
+    # Update number_waypoints header count (one added waypoint).
+    m = re.search(r"(?m)^(\s*number_waypoints\s*=\s*)(\d+)", out)
+    if m:
+        out = out[:m.start(2)] + str(int(m.group(2)) + 1) + out[m.end(2):]
+    return out, {
+        "added": True, "branch_id": sentinel_branch,
+        "base_branch_id": base_branch, "index": new_index,
+        "cloned_from_index": blocks.index(clone),
+        "cloned_from_branch": clone["branch"],
+        "parent": clone["ptrs"][0], "exit": clone["ptrs"][2],
+        "pitpos": [x, sy, z], "wp_pos": [x, round(sy + 0.05, 4), z],
+        "number_waypoints": int(m.group(2)) + 1 if m else None,
+        "shape": {"perp_zero": True, "width_zero": True, "dwidth_zero": True,
+                  "bitfields": 1, "event": "(1.000,0,0)",
+                  "self_index": new_index, "branch_field": sentinel_branch},
+    }
+
+
 def _convert_member_bytes(name: str, data: bytes) -> bytes | None:
     """Convert one mesh member: GTR2 -> plain old -> ISI skip=4 -> MTS -> GTR1."""
     try:
@@ -448,6 +606,7 @@ def _extract_member(package_dir: Path, name: str, data: bytes) -> bool:
     if suffix == ".aiw":
         aiw_text = stt.aiw_for_simbin(data.decode("latin-1"))
         aiw_text, _sentinel = _normalize_aiw_pit_sentinel(aiw_text)
+        aiw_text, _waypoint = _normalize_aiw_sentinel_waypoint(aiw_text)
         data = aiw_text.encode("latin-1")
     package_dir.mkdir(parents=True, exist_ok=True)
     (package_dir / Path(name).name).write_bytes(data)
@@ -944,6 +1103,9 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 text, pit_sentinel = _normalize_aiw_pit_sentinel(text)
                 if pit_sentinel is not None:
                     report["aiw_pit_sentinel"] = pit_sentinel
+                text, pit_waypoint = _normalize_aiw_sentinel_waypoint(text)
+                if pit_waypoint is not None:
+                    report["aiw_sentinel_waypoint"] = pit_waypoint
                 (target / path.name).write_bytes(text.encode("latin-1"))
                 report["configs"].append(path.name)
     if fallback_used:
