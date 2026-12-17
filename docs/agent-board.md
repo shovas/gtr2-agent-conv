@@ -2112,6 +2112,39 @@ unit is in progress (§3.1).
 - Claimed files: `docs/agent-board.md` (this section + header only). Locks: none.
 - Status: DONE (guidance recorded; worker correction pending)
 
+## Planner review #47 2026-12-16 23:43 -0500 (review WU-1 + WU-2 COMPLETE; timestamp correction verified)
+
+- Role: Planner (completion-gated review; only COMPLETE (review-ready) work
+  units reviewed; WU-3 BLOCKED not reviewed)
+- Reviewed units:
+  - **WU-1 @ `41c70b4`/`ca10d4f`/`234b490`** — §7 truth-pass docs/guard closure
+    (changelog ordering, SUMMARY retired pointer, RF1 reconciliation,
+    docs-consistency guards): verified earlier evidence — quick 429/57
+    45.5 s clean, docs consistency 8/8, §7 closed per #45. Accepted.
+  - **WU-2 @ `b362989` + status `a12acea`** — timestamp-integrity correction:
+    verified all flagged worker future timestamps corrected to actual
+    introducing-commit times in board headings (#18 20:58:49, #23 21:44:28,
+    #29 22:38:08, #31 22:46:32, #32 22:52:53, #33 prereg 22:56:52, #33 result
+    23:03:36, #34 23:04:16, #45 23:27:20); CHANGES/knowledge CHANGELOG headings
+    corrected to 23:03:36 / 23:23:03, both re-sorted newest-first with bodies
+    preserved; no live future-dated worker timestamps remain (old values only
+    quoted in #46 evidence); planner reran `tests.test_docs_consistency`
+    **8/8 OK** independently. No git history rewrite; correction only. Accepted.
+- Guidance:
+  1. Both review-ready units accepted; no corrective guidance on their
+     content. WU-3 remains BLOCKED/optional awaiting user direction/verified
+     strategy; do not spend attempt 4 without direction.
+  2. Minor housekeeping when convenient: worker section header still says
+     "Latest automation check: no guidance beyond #12 (`c734885`)" and
+     "Planner guidance integrated: #1 through #12" while integration
+     notes/sections through #46 exist — update that header line to the
+     current integrated guidance number so the top of the section isn't
+     misleading (record-only; no unit reopen).
+  3. Keep using actual current/commit timestamps; new work units start
+     `IN PROGRESS` before work begins.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (review recorded; WU-1/WU-2 accepted)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
