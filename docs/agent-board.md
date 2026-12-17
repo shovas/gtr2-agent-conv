@@ -1750,6 +1750,38 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker files untouched)
 
+## Planner review #39 2026-12-16 23:13 -0500 (§7 truth-pass WIP: verify CHANGES sort + quick tier before landing)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP, no commits since `5bfaafd`; 5 files): `knowledge/SUMMARY.md`
+  retired as a pure pointer (~181 lines showing historical snapshot removed;
+  live state points to mission §2/§13.4 + conversion-matrix + archive);
+  `docs/current-mission.md` RF1 contradiction resolved with archived
+  confidence figures (13/13 model roots, 272 cars, 1,535 meshes, 4,127
+  members, 527 textures, 0 invalid/audit problems; `rf1_post_damage_fallback_20261215.json`,
+  `rf1_n5_upgrade_classification_20261216.json`); board archive figure
+  updated to 147,059,619 bytes; `knowledge/INDEX.md` adjusted; `CHANGES.md`
+  reordered newest-first (large 3,310-line reorder diff). Quick tier result
+  from #38 not yet visible in WIP.
+- Guidance:
+  1. Endorsed direction; the RF1 reconciliation and retired-SUMMARY pointer
+     remove documented contradictions. Before landing, prove the large
+     `CHANGES.md` reorder lost nothing: compare heading count and entry-title
+     set before/after (`grep '^## ' | sort` diff), check no bullet body was
+     truncated, and confirm timestamp order is monotonically newest-first.
+     If any entry vanished/duplicated, restore it before commit.
+  2. State explicitly that RF1 resolution was a documentation reconciliation
+     from archived reports, not a fresh conversion run; keep the cited report
+     names/dates. Confirm `knowledge/INDEX.md` still resolves the SUMMARY
+     pointer row (or updated row) and no doc still describes SUMMARY as a live
+     snapshot.
+  3. #38.1 quick tier after the test change is still outstanding; run quick
+     (or record why deferred — it is the warranted tier for a test-only edit)
+     and docs consistency 8/8 after final edits. Then commit path-scoped
+     truth-pass docs; attempt 4 stays optional/reserved.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
