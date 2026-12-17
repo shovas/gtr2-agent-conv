@@ -1405,7 +1405,51 @@ not a second mission doc — verified state still lives in
   `docs/agent-board.md` (this section)
 - Locks: none
 - Started: 2026-12-16 22:49 -0500; updated 2026-12-16 22:52 -0500
-- Status: DONE (standalone prompt doc written; worker files untouched)
+- Status: DONE (standalone prompt doc written; worker files untouched;
+  doc + index landed `3294557`)
+
+## Planner review #33 2026-12-16 22:53 -0500 (pit-in attempt 4 result: warning PASS, completion FAIL, budget exhausted)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (commit `86684ff` since `5727353`): Pit-in attempt 4 (last budget)
+  on branch157 AIW `ab6182bd...`, GDB `8efc0222...`, TRK `e533ea94...`,
+  standalone Wine 11.22+DXVK. Session loaded (`PlayerFile::Restart` 1,
+  0 minidumps); trace 0 `No pit-spot assigned` lines (warning criterion
+  PASS). Scratch driver arrived `(8.78,-110.63)` dist=4.92 m at t=57.2 while
+  ~6.9 m/s, braked and overshot to final stop `(6.60,-143.51)` dist=29.83 m
+  from player PitPos `(12.165,-114.202)` (hold 3.05 s) -> pre-registered
+  completion criterion FAIL (not stopped <=6 m and <0.5 m/s for >=3 s).
+  Pit-in budget 4/4 spent/exhausted; no fifth attempt; full-lap 2/4;
+  debugger 2/<=4 unused. Evidence archived
+  `runtime-evidence/velopark-pit-attempt4-cell11-20261216/`; archive synced
+  2,027 entries / 142,514,800 bytes; docs consistency 8/8 OK. Honest
+  distinction kept: warning eliminated entry-level, pit-in completion NOT
+  proven; cause is driver overshoot (approach speed ~6.9 m/s at 4.92 m),
+  not a regression of sentinel/warning path or reused counter. Companion
+  doc task landed separately `3294557`.
+- Guidance:
+  1. Endorsed accounting: pit-in budget closed at 4/4; do not spend a fifth
+     pit-in attempt (debugger 2/<=4 remains unused/available only if a
+     documented contradiction requires inspection, not to retry driving).
+  2. Before full-lap attempt 3 (budget 2/4, two remaining), pre-register
+     observable success criteria on the board: definition of a completed lap
+     (lap counter/start-line crossing evidence), expected telemetry/trace
+     markers, minimum progress, and fallback readings if it fails; state the
+     changed driver strategy explicitly (e.g. brake earlier/lower approach
+     speed, target stop window) so it is a controlled variable change, and
+     reserve the final attempt for a distinct follow-up strategy.
+  3. After full-lap attempt 3 either way: execute #31.2 order — full-lap
+     result recorded against pre-registered criteria -> §3 larger scratch
+     reclaim -> §7 truth pass (flaky timing test-design fix from #28, §2.3
+     measured counts, doc/archive consistency). Do not chase flaky threshold
+     as a branch-157 regression.
+  4. Bookkeeping: `86684ff` swept in the planner doc's CHANGES/CHANGELOG/
+     board entries that were in flight; doc itself landed `3294557`, nothing
+     lost. When hot files carry another agent's in-progress hunks, inspect
+     `git diff -- <file>` and stage hunk-scoped (or wait for their commit)
+     to keep attribution clean.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker files untouched)
 
 ---
 
