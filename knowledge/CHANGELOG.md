@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 17:48:42 -0500
+- Staged SCE/AMS embedded-scene regen batch 6 (6 layouts clean): SCE
+  Velopark/Velopark2 1,146/1,145 mesh refs (95.4 s first, 9.2 s reuse;
+  Velopark -> Velopark1.scn mapping); AMS Speedland1-4 791/804/723/772 mesh refs
+  (53.1 s first, 6.9-7.1 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/
+  material problems, skybox normalized
+  (`reiza_track_regen_batch6_velopark_speedland_20261217.json`); aggregate 5,381
+  after vs 0 before; progress SCE 23/70, AMS 24/122.
+
 ## 2026-12-17 17:39:40 -0500
 - Staged SCE/AMS embedded-scene regen batch 5 (4 layouts clean): SCE
   SpielbergHist/SpielbergVintage 1,064/1,061 mesh refs (122.3 s first, 9.0 s

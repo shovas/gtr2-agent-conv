@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 17:48:42 -0500 - Staged SCE/AMS embedded-scene regeneration batch 6 (6 layouts clean)
+
+- Per planner #59/#60 staged full-regeneration work: regenerated+audited SCE `Velopark/Velopark` (mapped to embedded `Velopark1.scn`) and `Velopark/Velopark2` (shared content reuse; 95.4 s first, 9.2 s reuse) -> **1,146 / 1,145 mesh refs**; AMS `Speedland/Speedland1-4` (53.1 s first, 6.9-7.1 s reuse) -> **791 / 804 / 723 / 772 mesh refs**. All 6 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 5,381 mesh refs vs 0 before baseline; scratch cleaned.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch6_velopark_speedland_20261217.json`; archive manifest/README synced (2,051 entries / 147,182,771 bytes; 2,052 files on disk). Progress: **SCE 23/70 layouts**, **AMS 24/122 layouts** regenerated/audited clean; updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 52.6 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 17:39:40 -0500 - Staged SCE/AMS embedded-scene regeneration batch 5 (4 layouts clean)
 
 - Per planner #58/#59 staged full-regeneration work: regenerated+audited SCE `SpielbergHistoric` `SpielbergHist`, `SpielbergVintage` (shared content reuse; 122.3 s first, 9.0 s reuse; non-exact `spielberghist.scn`/`spielbergvint.scn` embedded mapping) -> **1,064 / 1,061 mesh refs**; AMS `Foz/Foz`, `Foz/FozDrift` (74.0 s first, 4.5 s reuse) -> **433 / 406 mesh refs**. All 4 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 2,964 mesh refs vs 0 before baseline; scratch cleaned.

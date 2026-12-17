@@ -810,11 +810,14 @@ long-term; bounded investigation budgets per step).
   SpielbergHistoric SpielbergHist/SpielbergVintage 1,064/1,061 mesh refs (122.3 s
   first / 9.0 s reuse, non-exact `spielberghist.scn`/`spielbergvint.scn` mapping)
   + AMS Foz/FozDrift 433/406 mesh refs (74.0 s first / 4.5 s reuse), all 4 clean,
-  batch aggregate 2,964 after vs 0 baseline; progress **SCE 21/70 layouts**
-  (Ortona1-4, SalvadorStockCar, Granja1-6, VeloCitta/CD/TD, Londrina1/2+Kart1-3,
-  SpielbergHist/Vintage) and **AMS 20/122 layouts** (Ortona1, Brasilia,
-  BrasiliaAlt, Caruaru, Granja1-6, Goiania/Outer/ST/Short, Tykki1-4, Foz/FozDrift)
-  regenerated/audited clean; remaining layouts staged next.
+  batch aggregate 2,964 after vs 0 baseline. **Staged batch 6
+  (`reiza_track_regen_batch6_velopark_speedland_20261217.json`):** SCE
+  Velopark/Velopark2 1,146/1,145 mesh refs (95.4 s first / 9.2 s reuse;
+  non-exact `Velopark1.scn` mapping) + AMS Speedland1-4 791/804/723/772 mesh
+  refs (53.1 s first / 6.9-7.1 s reuse), all 6 clean, batch aggregate 5,381 after
+  vs 0 baseline; progress **SCE 23/70 layouts** (add Velopark/Velopark2) and
+  **AMS 24/122 layouts** (add Speedland1-4) regenerated/audited clean; remaining
+  layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run
