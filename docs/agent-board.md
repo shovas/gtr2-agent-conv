@@ -2350,12 +2350,12 @@ unit is in progress (§3.1).
 - Task: mission truth cleanup — align §13.4.1 stale N1/N2/N6/N7/N8/N12/N21/N22 entries and N2/N21 card headings with verified DONE/CLASSIFIED/current N26 evidence
 - Claimed files: `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
 - Locks: TEST LOCK quick claimed (docs consistency); no conversion/runtime locks
-- Started: 2026-12-17 15:32 -0500
+- Started: 2026-12-17 15:32 -0500; updated 2026-12-17 15:34:56 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | Mission stale-card closure: update N1/N2/N6/N7/N8/N12/N21 §13.4.1 headings/remaining -> DONE/CLASSIFIED with verified evidence; N2/N21 card headings; N22 scratch state to N26 staging; changelogs/board updated; docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 15:32:49 -0500 |
-- Status: ACTIVE
+  | WU-1 | Mission stale-card closure: update N1/N2/N6/N7/N8/N12/N21 §13.4.1 headings/remaining -> DONE/CLASSIFIED with verified evidence; N2/N21 card headings; N22 scratch state to N26 staging; changelogs/board updated; docs consistency green | COMPLETE (review-ready) | `2277701`, `b610b21` | `docs/current-mission.md` §13.4.1 N1 (full AMS batch 43/45 roots/1,307 of 1,310 cars; 3 source-side missing HDV), N2 DONE (VFS routing closure), N6 DONE/CLASSIFIED (385 docs keys/24-family+887-key matrix/no unproved rescale), N7 DONE/CLASSIFIED (24-family inventory/audio staging/UI stock wiring), N8 DONE OFFLINE (GSC/multi-title/F1C+NT2004 installs), N12 DONE (746 ok/0 failed triage + failed-archive resolutions), N21 DONE/CLASSIFIED via N31 (25-title media gap report/hdr-dat decode/Bink/.anm/UI classified), N22 scratch state updated to N26 staging (239 entries/15.80 GB in `/tmp/scratch-staging-oekavceo.deleteme`, 64 recent dirs await grace); N2/N21 card headings updated; historical details preserved; no code changes; targeted docs consistency + simulator coverage 12 OK; docs consistency 8/8; quick **57 modules / 442 tests, 0 failures / 0 errors / 8 skipped, 55.8 s** (under host load); normal/full not rerun |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `b610b21`; no new planner guidance since #48 (worker fallback to current mission); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update
 
 ---
 
