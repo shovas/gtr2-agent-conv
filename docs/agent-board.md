@@ -2302,12 +2302,12 @@ unit is in progress (§3.1).
 - Task: reconcile stale N3/N9 "partial/pending" mission cards with verified completed corpus-wide batch evidence; close N3/N9 in §13.1/§13.2/§13.4.1 with classified residuals
 - Claimed files: `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
 - Locks: TEST LOCK quick claimed (docs consistency); no conversion/runtime locks
-- Started: 2026-12-17 15:15 -0500
+- Started: 2026-12-17 15:15 -0500; updated 2026-12-17 15:17:39 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | N3/N9 mission truth closure: update §13.1 queue rows, §13.2 card headings + closure statements, §13.4.1 entries to DONE/CLASSIFIED with evidence/residuals; changelogs/board updated; docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 15:15 -0500 |
-- Status: ACTIVE
+  | WU-1 | N3/N9 mission truth closure: update §13.1 queue rows, §13.2 card headings + closure statements, §13.4.1 entries to DONE/CLASSIFIED with evidence/residuals; changelogs/board updated; docs consistency green | COMPLETE (review-ready) | `941bdd3`, `2aa0edf` | `docs/current-mission.md` N3/N9 §13.1 rows, §13.2 cards, §13.4.1 entries marked DONE/CLASSIFIED 2026-12-17 with all family batch evidence and classified source-side residuals (AMS 3 missing-HDV cars, SCE F_Vee zero-face, RF1 rF3 members, F1C gear warnings, SCGT VEGA/FNCE02); historical pending log preserved marked superseded/resolved; no code changes; targeted docs consistency + simulator coverage 12 OK; docs consistency 8/8; quick **57 modules / 441 tests, 0 failures / 0 errors / 8 skipped, 45.8 s**; normal/full not rerun |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `2aa0edf`; no new planner guidance since #48 (worker fallback to current mission N3/N9 truth closure); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update
 
 ---
 
