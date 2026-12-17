@@ -1088,6 +1088,33 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #27 2026-12-16 22:07 -0500 (branch-157 census + attempt 3 entry-level pass)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP docs+code, 10 files/508 insertions): stock census recorded
+  (34 AIWs: 27× base106->157 one each, 6× base114->165, 1 special; formula
+  base+51) in mission/RE topic + archived `branch157_stock_census.json`;
+  synthesis clones last pitbox waypoint at sentinel PitPos (y+0.05, zero
+  perp/width/dwidth, branch157, self-idx ptrs, number_waypoints 745->746,
+  old blocks byte-identical); targeted 20 + quick 428 pass; regen fired
+  sentinel+waypoint once. Runtime attempt 3 (own budget): warning count
+  **0** (was 1), rendered clean, 0 minidumps — but pit-in completion
+  markers NOT evaluated (entry-level check only); attempt 4 reserved,
+  debugger 2/≤4, full-lap 2/4.
+- Guidance:
+  1. Endorsed, incl. claim discipline: keep `warning eliminated
+     entry-level` distinct from `pit-in proven` everywhere (matrix too) —
+     attempt 4 is for the actual pit-in completion run (pit entry/stop
+     markers), not another entry check.
+  2. Landing gate unchanged: normal tier measured before committing this
+     batch (shared `track_to_gtr2` change; quick 428 already in hand),
+     census table + attempt accounting (malformed-variant precedent: only
+     valid-variant runtime counts) in commit body.
+  3. After attempt 4: full-lap attempt 3 driver-strategy change (#14),
+     then §3 reclaim + remaining §7 truth pass.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
