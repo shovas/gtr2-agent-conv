@@ -1293,7 +1293,7 @@ def terrain_sampler_aiw_error(triangles, aiw, *, selection: str = "median",
 def generate_hat_from_mesh_triangles(template: bytes, triangles, *,
                                      selection: str = "median",
                                      cell_size: float = 25.0,
-                                     max_samples: int | None = 1200,
+                                     max_samples: int | None = 4000,
                                      max_triangles: int = 20000
                                      ) -> tuple[bytes | None, dict]:
     """Opt-in HAT generation from terrain mesh triangles at template records.
@@ -1342,11 +1342,20 @@ def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
     found: set[tuple[int, int, int]] = set()
     for i, candidates in enumerate(nearest):
         limit = candidates[-1][0] * edge_ratio
+        xi, zi = samples[i][0], samples[i][2]
         for a in range(len(candidates)):
             for b in range(a + 1, len(candidates)):
                 j, m = candidates[a][1], candidates[b][1]
-                if math.dist((samples[j][0], samples[j][2]),
-                             (samples[m][0], samples[m][2])) > limit:
+                xj, zj = samples[j][0], samples[j][2]
+                xm, zm = samples[m][0], samples[m][2]
+                if math.dist((xj, zj), (xm, zm)) > limit:
+                    continue
+                # Regular template grids produce collinear sample triples;
+                # zero-area leaves are rejected by hat_safety and can break
+                # GTR2's HTree/SpecialFX setup.
+                area2 = abs((xj - xi) * (zm - zi) -
+                            (xm - xi) * (zj - zi))
+                if area2 <= 1e-6:
                     continue
                 found.add(tuple(sorted((i, j, m))))
     cap = max(3, int(max_triangles))

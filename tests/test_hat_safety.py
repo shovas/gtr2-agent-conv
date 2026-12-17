@@ -54,6 +54,21 @@ class HatSafetyTest(unittest.TestCase):
         problems = hat_safety.hat_safety_problems(bytes(payload))
         self.assertTrue(any("degenerate" in p for p in problems), problems)
 
+    def test_adjacent_triangles_reject_collinear_and_degenerate(self):
+        # A regular grid has many collinear triples; greedy triangulation must
+        # skip them so generated HATs never contain zero-area leaves.
+        samples = [(x * 10.0, 0.0, z * 10.0)
+                   for z in range(5) for x in range(5)]
+        tris = media_tool.hat_adjacent_triangles(
+            samples, neighbors=6, edge_ratio=2.0, max_triangles=200)
+        self.assertTrue(tris)
+        for a, b, c in tris:
+            self.assertEqual(len({a, b, c}), 3)
+            pa, pb, pc = samples[a], samples[b], samples[c]
+            area2 = abs((pb[0] - pa[0]) * (pc[2] - pa[2]) -
+                        (pc[0] - pa[0]) * (pb[2] - pa[2]))
+            self.assertGreater(area2, 1e-6, (a, b, c))
+
     def test_terrain_mesh_sampling_and_generation_limits(self):
         # Flat plane: height = 1 + 0.1*x + 0.2*z (two large triangles).
         def y(x, z):
@@ -81,6 +96,13 @@ class HatSafetyTest(unittest.TestCase):
         self.assertIsNotNone(payload)
         self.assertEqual(media_tool.validate_hat(payload), [])
         self.assertEqual(hat_safety.hat_safety_problems(payload), [])
+        # Default mesh sampling density is the denser 4000-record budget
+        # (Donington probe: 3604 samples/20,000 polygons, safety-clean).
+        import inspect
+        default = inspect.signature(
+            media_tool.generate_hat_from_mesh_triangles).parameters[
+            "max_samples"].default
+        self.assertEqual(default, 4000)
 
     def test_mesh_terrain_validated_against_aiw_waypoints(self):
         def y(x, z):

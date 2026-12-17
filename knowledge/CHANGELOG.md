@@ -1,5 +1,16 @@
 # Knowledge changelog
 
+## 2026-12-17 15:09:02 -0500
+- N13 HAT triangulation safety/density: `hat_adjacent_triangles` skips
+  collinear/zero-area sample triples (regular 5x5 grid 30/200 -> 0/200
+  degenerate; Donington 4000-sample probe 50 -> 0); default
+  `generate_hat_from_mesh_triangles.max_samples` 1200 -> 4000. Donington
+  offline probe 3,604 samples/20,000 polygons/962,145 bytes, `validate_hat` and
+  default `hat_safety` clean, edge p50 10.98 m/p90 24.92 m/max 147.25 m,
+  needle 0.002 (explicit 1200: 23.18/45.27/188.32/0.034); archived
+  `hat_mesh_triangulation_safety_20261217.json`; generation remains opt-in
+  pending runtime HAT load, AIW default unchanged.
+
 ## 2026-12-17 15:03:05 -0500
 - N11 coverage truth refresh: `docs/simulator-coverage.md` F1 2000/F1CS2000
   rows updated from "mapping open" to verified `f12000_car_to_gtr2.py` 25/25

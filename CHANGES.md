@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 15:09:02 -0500 - HAT mesh triangulation safety fix and denser default sampling
+
+- `media_tool.hat_adjacent_triangles` now skips collinear/zero-area sample triples, eliminating degenerate HAT leaves from regular template grids (synthetic 5x5 grid 30/200 -> 0/200 degenerate; Donington 4,000-sample probe previously 50 degenerate -> 0).
+- `generate_hat_from_mesh_triangles` default `max_samples` raised 1200 -> 4000; Donington offline probe: 3,604 samples/20,000 polygons/962,145 bytes, `validate_hat` and default `hat_safety` clean, leaf edge p50 10.98 m/p90 24.92 m/max 147.25 m, needle fraction 0.002 (explicit 1200: 1,154 samples/10,812 polygons, edge p50 23.18/p90 45.27/max 188.32, needle 0.034; generation 9.2 s vs 1.9 s). Mesh-derived HAT generation remains opt-in pending runtime HAT load; AIW default unchanged.
+- Evidence archived `../gtr2-project-archive/conversion-reports/tracks/hat_mesh_triangulation_safety_20261217.json`; archive manifest/README synced (2,041 entries / 147,121,040 bytes). Tests: targeted `tests.test_hat_safety` + `tests.test_docs_consistency` 16 OK; docs consistency 8/8; quick **57 modules / 441 tests, 0 failures / 0 errors / 8 skipped, 45.3 s**. Normal/full not rerun.
+
 ## 2026-12-17 15:03:05 -0500 - Refresh stale simulator coverage rows against verified evidence
 
 - Updated `docs/simulator-coverage.md`: F1 2000 and F1CS2000 car rows now report the verified `f12000_car_to_gtr2.py` 25/25 `.VEH` strict-valid/audit-clean results (and 4 partial car level) instead of "mapping open"; Race07 runtime provenance now records unpatched standalone-Wine cell 2/3 verification (full-lap cell open). Refreshed `docs/full-conversion-plan.md` GTR1 post-packaging rerun (19/19 roots, 232 cars, 0 invalid, external refs classified) and SCGT 56/56 batch evidence; reconciled `CAPABILITIES.md` and `knowledge/topics/vehicles.md` SCGT mapping status (56/56 clean, 13 applied/70 unmapped mappings per car) and added the 2026-12-17 audit integration note.
