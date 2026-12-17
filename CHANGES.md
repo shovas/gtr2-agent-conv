@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 17:11:43 -0500 - Staged SCE/AMS embedded-scene regeneration batch 2 (12 layouts clean)
+
+- Per planner #55/#56 staged full-regeneration work: regenerated+audited SCE `GranjaViana/Granja1-6` (location-shared content reuse; Granja1 142.1 s, Granja2-6 7.0-7.8 s each) -> 1 TRK/10-11 MAS refs/**822, 812, 818, 826, 832, 828 mesh refs**; AMS `GranjaViana/Granja1-6` (Granja1 88.3 s, Granja2-6 6.0-6.9 s reuse) -> 1 TRK/8-9 MAS refs/**817, 811, 817, 825, 827, 823 mesh refs**. All 12 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 9,858 mesh refs vs 0 before baseline; scratch cleaned.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch2_granjaviana_20261217.json`; archive manifest/README synced (2,047 entries / 147,149,812 bytes; 2,048 files on disk). Progress: **SCE 11/70 layouts**, **AMS 10/122 layouts** regenerated/audited clean; updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate. Planner #56 accepted batch 1 and directs continuing batches under shared-content/audit rules.
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 47.7 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 17:01:16 -0500 - Staged SCE/AMS embedded-scene regeneration batch 1 (6 layouts clean)
 
 - Per planner #54/#55 staged full-regeneration work: regenerated and audited SCE `Ortona/Ortona1-4` (location-shared `content_dir` reuse; Ortona1 75.8 s, Ortona2-4 4.4-6.9 s each) -> **1 TRK / 9 MAS refs / 668, 667, 664, 639 mesh refs**; AMS `Brasilia/Brasilia` (exact non-FT embedded scene, 98.1 s) -> **1 TRK / 9 MAS refs / 1,036 mesh refs** and `Brasilia/BrasiliaAlt` (10.4 s content reuse) -> **1 TRK / 9 MAS refs / 1,049 mesh refs**. All 6 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 4,723 mesh refs vs 0 before baseline; scratch cleaned.

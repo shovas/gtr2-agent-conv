@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-17 17:11:43 -0500
+- Staged SCE/AMS embedded-scene regen batch 2 (12 layouts clean): SCE Granja1-6
+  822/812/818/826/832/828 mesh refs (content reuse 7.0-142.1 s); AMS Granja1-6
+  817/811/817/825/827/823 mesh refs (content reuse 6.0-88.3 s); all 0 missing
+  MAS/meshes/scene/GDB/AIW/material problems, skybox normalized
+  (`reiza_track_regen_batch2_granjaviana_20261217.json`); aggregate 9,858 after
+  vs 0 before; progress SCE 11/70, AMS 10/122.
+
 ## 2026-12-17 17:01:16 -0500
 - Staged SCE/AMS embedded-scene regen batch 1 (6 layouts clean): SCE Ortona1-4
   668/667/664/639 mesh refs (content-dir reuse, 75.8 s first / 4.4-6.9 s rest);

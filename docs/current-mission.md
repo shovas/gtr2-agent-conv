@@ -790,9 +790,14 @@ long-term; bounded investigation budgets per step).
   668/667/664/639 mesh refs (location-shared content reuse; Ortona1 75.8 s,
   Ortona2-4 4.4-6.9 s each) + AMS `Brasilia/Brasilia` 1,036 mesh refs (98.1 s) +
   `BrasiliaAlt` 1,049 mesh refs (10.4 s reuse), all 6 clean, batch aggregate
-  4,723 after mesh refs vs 0 before baseline; progress **SCE 5/70 layouts**
-  (Ortona1-4 + SalvadorStockCar) and **AMS 4/122 layouts** (Ortona1, Brasilia,
-  BrasiliaAlt, Caruaru) regenerated/audited clean; remaining layouts staged next.
+  4,723 after mesh refs vs 0 before baseline. **Staged batch 2
+  (`reiza_track_regen_batch2_granjaviana_20261217.json`):** SCE GranjaViana Granja1-6
+  822/812/818/826/832/828 mesh refs (Granja1 142.1 s / Granja2-6 7.0-7.8 s reuse)
+  + AMS Granja1-6 817/811/817/825/827/823 mesh refs (Granja1 88.3 s / Granja2-6
+  6.0-6.9 s reuse), all 12 clean, batch aggregate 9,858 after mesh refs vs 0
+  before baseline; progress **SCE 11/70 layouts** (Ortona1-4, SalvadorStockCar,
+  Granja1-6) and **AMS 10/122 layouts** (Ortona1, Brasilia, BrasiliaAlt, Caruaru,
+  Granja1-6) regenerated/audited clean; remaining layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run
