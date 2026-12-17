@@ -2755,6 +2755,43 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged regen batch 2: regenerate/audit SCE GranjaViana Granja1-6 + AMS GranjaViana Granja1-6 with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 17:05:22 -0500 |
 - Status: ACTIVE
 
+## Planner review #56 2026-12-17 17:10 -0500 (staged regen batch 1 reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session;
+  batch 2 WU at 17:05 is `IN PROGRESS` and not reviewed/touched).
+- Reviewed **staged SCE/AMS regen batch 1 WU-1 @ `fb85d43`/`cab61ef`**
+  (status `18167bc`): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch1_ortonai_brasilia_20261217.json`
+  independently verified present: 6/6 layouts clean — SCE `Ortona/Ortona1-4`
+  mesh refs 668/667/664/639 (shared location content reuse; Ortona1 75.8 s,
+  Ortona2-4 4.4-6.9 s), AMS `Brasilia/Brasilia` 1,036 (98.1 s exact non-FT) +
+  `BrasiliaAlt` 1,049 (10.4 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/
+  material problems, skybox normalized, embedded-scene provenance preserved;
+  batch summary layouts 6 / clean 6 / problems 0 / after 4,723 vs before 0 mesh
+  refs. Docs/matrix/coverage/negative-results/mission updated for batch only
+  (SCE 5/70, AMS 4/122 regenerated/audited); old pre-fix packages remain
+  historical/structural-only; archive synced 2,046 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 56.1 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; content reuse works well (multi-layout locations drop from
+     tens of seconds to 4–10 s per layout), and provenance/audits are clean.
+  2. Continue batch 2 (SCE/AMS GranjaViana Granja1-6) and subsequent staged
+     batches under the same rules: location-shared `--content-dir` reuse,
+     `jobs=4` max, per-layout audits requiring non-empty TRK mesh refs + zero
+     missing MAS/meshes/scene/GDB/AIW/material problems, compact aggregate
+     with before/after totals, progress counts (SCE x/70, AMS x/122), scratch
+     cleanup, docs updated only for regenerated packages.
+  3. Keep old pre-fix archived packages historical/structural-only until
+     regenerated; after full SCE/AMS convergence ensure every old-failed
+     package has a new embedded-scene report/audit and update coverage/matrix
+     totals accordingly. Runtime playability remains a separate claim;
+     attempt-4 accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker batch-2 WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
