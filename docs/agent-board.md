@@ -2334,12 +2334,12 @@ unit is in progress (§3.1).
 - Task: N15 propagate sampled track texture diagnostics through `track_audit_harness` audit summary and `install_tree` plan/combined audit aggregation; tests, mission/changelogs
 - Claimed files: `track_audit_harness.py`, `install_tree.py`, `tests/test_track_audit_harness.py`, `tests/test_install_tree_audit.py`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
 - Locks: TEST LOCK quick claimed; no conversion/runtime locks
-- Started: 2026-12-17 15:25 -0500
+- Started: 2026-12-17 15:25 -0500; updated 2026-12-17 15:27:21 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | N15 texture-diagnostic propagation: harness `_audit_summary` carries texture refs/resolved/unresolved; `install_tree.audit_install_tree` and preflight plan carry per-package + top-level `track_texture_refs_sampled`/`track_resolved_texture_refs`/`track_unresolved_texture_names` aggregation; tests; mission/changelogs/board updated; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 15:25:24 -0500 |
-- Status: ACTIVE
+  | WU-1 | N15 texture-diagnostic propagation: harness `_audit_summary` carries texture refs/resolved/unresolved; `install_tree.audit_install_tree` and preflight plan carry per-package + top-level `track_texture_refs_sampled`/`track_resolved_texture_refs`/`track_unresolved_texture_names` aggregation; tests; mission/changelogs/board updated; quick + docs-consistency green | COMPLETE (review-ready) | `f52aa2f`, `ab89271` | `track_audit_harness._audit_summary` adds `texture_refs_sampled`/`resolved_texture_refs`/`unresolved_texture_names[:50]`; `install_tree.audit_install_tree` adds per-package fields + aggregate `track_texture_refs_sampled`/`track_resolved_texture_refs`/unique `track_unresolved_texture_names`; install preflight plan includes per-track counts/names; diagnostics stay outside hard problem counts; harness f1c fixture/real scgt and install aggregation/real fixtures tests updated (including dedupe across packages); targeted harness/install/track audit suites 28 OK; docs consistency 8/8; quick **57 modules / 442 tests, 0 failures / 0 errors / 8 skipped, 49.5 s**; normal/full not rerun |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `ab89271`; no new planner guidance since #48 (worker fallback to current mission N15); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update
 
 ---
 
