@@ -4315,8 +4315,20 @@ below is an executable next step; update the matching card/queue when it lands.
   stock Anderstorp rendered cockpit normally and drove (name `BMW 320si E90
   2008`, gear 0->1, 22.77 m, max 6.85 m/s, 0 minidumps; unpatched stock
   GTR2.exe `0d355d...`), so black frame is **converted-track-specific**, not
-  generic Wine or converted-car assets. **Done-when:** cell 1 visual
-  render (or new evidenced negative).
+  generic Wine or converted-car assets.
+- **Pre-registered combined N35 final (4th) attempt + cell-3 visual test
+  (planner #10, before spending):** sandbox Velopark variant with normalized
+  GTR2 skybox hierarchy only — replace GSC `skyboxi Render=False -> CLOUDS ->
+  Sky` block with stock Anderstorp `skyboxi` `day/night/sunrise/sunset/sun/
+  moon/dayR/nightR/sunriseR/sunsetR` block + `MASFile=skies_north.gtr`; v4
+  control preserved intact; converted Race07 BMW 320si (cell-2 proven) on
+  variant Velopark. **Success criterion:** screenshot pixel-stats in cell-2
+  range (>=95% non-black) AND drive telemetry (session entry, nonzero vehicle
+  name, gear change, >=5 m). One attempt counts as N35 verification + cell-3
+  visual. **If still black:** N35 attempts exhausted 4/4, close N35 negative
+  (extend only on new evidence/user decision), next hypothesis View/FOV/clip
+  group — no skybox retry. **Done-when:** visual render (or new evidenced
+  negative).
 
 #### 13.4.3 Execution sprints and exact validation
 

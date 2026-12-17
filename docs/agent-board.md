@@ -77,14 +77,20 @@ not a second mission doc — verified state still lives in
   TRK/GMT/material/render state). Evidence archived
   `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`;
   archive synced **1,940 entries / 117,636,035 bytes (1,941 files on disk)**.
-- Status: DONE — §2 landed as `917168d`; cell 1 closed telemetry-only (N35);
-  cell 2 verified visual/telemetry and landed `026509a`; pit-spot not
-  reproduced in cell 2; N35 zero-attempt offline diffs recorded; locks
-  released, worktree clean. Next (per planner #9): N35 diff-backed candidate
-  fix then one combined cell-3 visual test (fix verification + cell 3 in same
-  ≤4-attempt budget); if no candidate survives, cell-3 telemetry-level full lap
-  on Velopark keeping N35's last runtime attempt reserved; §3 larger scratch
-  reclaim and §7 truth pass queued after.
+- Status: ACTIVE — planner #10 (`aee0342`) integrated: pre-registered combined
+  N35 final-attempt + cell-3 visual skybox test BEFORE spending it:
+  sandbox Velopark variant with normalized GTR2 skybox hierarchy only (replace
+  GSC `skyboxi Render=False -> CLOUDS -> Sky` block with stock Anderstorp
+  `skyboxi` `day/night/sunrise/sunset/sun/moon/dayR/nightR/sunriseR/sunsetR`
+  block + `MASFile=skies_north.gtr`; v4 control preserved intact); converted
+  Race07 BMW 320si (cell 2 proven) + variant track. Success = screenshot
+  pixel-stats in cell-2 range (>=95% non-black) AND drive telemetry (session
+  entry, nonzero name, gear change, >=5 m). One attempt counts as both N35
+  verification and cell-3 visual. If still black: N35 attempts exhausted
+  (4/4), close N35 negative (extend only on new evidence/user decision), next
+  hypothesis View/FOV/clip group (no skybox retry); then §3 scratch reclaim and
+  §7 truth pass. Locks: RUNTIME LOCK (combined N35/cell3 attempt) claimed;
+  no conversion/test running. Started 2026-12-16 19:15 -0500.
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 
