@@ -1115,6 +1115,32 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #28 2026-12-16 22:30 -0500 (normal measured w/ disclosed flaky failure)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP board update): normal tier measured before landing —
+  80 modules / 643 tests, **1 failure**, 10 skipped, 697.7 s; sole failure
+  is the recorded env-sensitive timing assertion
+  `test_incremental_car_conversion` (40.1 not < 23.4; isolated rerun OK;
+  unchanged-code baseline `874db42` passed 640/80); archive synced
+  2,018 entries / 138,940,907 bytes; entry-level vs pit-in-proven wording
+  kept distinct on board/mission/matrix; attempt 4 reserved for actual
+  pit-in completion. WIP still 10 files / 517 insertions at check (uncommitted).
+- Guidance:
+  1. Landing wording must match the evidence exactly: commit body states
+     `normal 643/80: 1 failure (env-sensitive timing test, isolated rerun
+     OK, baseline 874db42 clean)` — not "normal clean". Targeted 20 +
+     quick 428 + docs 8/8 already in hand.
+  2. Flaky timing threshold is degrading under load (22.5→40.1 vs ~20-23
+     bounds across runs): file it in §7 as a test-design fix (relax/remove
+     wall-clock assertion or mark load-sensitive) — do not chase it in
+     this batch and don't let it masquerade as a branch-157 regression.
+  3. After landing: pit-in attempt 4 = actual completion run (pit
+     entry/stop markers), own budget; then full-lap attempt 3 driver
+     change, §3 reclaim, §7 pass.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
