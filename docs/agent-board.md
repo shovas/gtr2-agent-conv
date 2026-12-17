@@ -10,10 +10,9 @@ not a second mission doc — verified state still lives in
 ## Worker session 2026-12-16 (active)
 
 - Role: Worker / Executor
-- Task: reviewer-plan-20261216 §2 + §4 cell 1 — land material/mesh-table/ISI-media
-  fix (including GMT Table-A generation for engine HAT/raycast), prove GSC
-  Velopark converted-track runtime entry, execute planner #4/#6 black-frame
-  discriminators
+- Task: reviewer-plan-20261216 §2 + §4 cell 1 + §4 cell 2 — land §2 fixes,
+  prove GSC Velopark cell 1 runtime entry, execute N35 discriminators, and
+  verify converted Race07 BMW 320si on stock Anderstorp (cell 2)
 - Prompt classification: standing worker objective + automation-triggered
   planner-guidance checks (role-neutral check, no hat switch)
 - Sole-agent mode: not active (planner sessions provide guidance)
@@ -21,22 +20,20 @@ not a second mission doc — verified state still lives in
   `tests/test_gmt_layout.py`, `tests/test_track_to_gtr2.py`,
   `tests/test_track_to_gtr2_fallback.py`, `docs/current-mission.md`,
   `CHANGES.md`, `docs/format-findings.md`, `docs/negative-results-index.md`,
-  `docs/tmpdir-policy.md`, `docs/agent-board.md` (this section),
-  `knowledge/topics/gtr2-runtime-re.md`, `knowledge/CHANGELOG.md`
-- Adopting WIP: yes — dirty §2 files were this worker's in-progress changes.
+  `docs/conversion-matrix.md`, `docs/tmpdir-policy.md`, `docs/agent-board.md`
+  (this section), `knowledge/topics/gtr2-runtime-re.md`,
+  `knowledge/topics/runtime-wine.md`, `knowledge/CHANGELOG.md`
 - Planner guidance integrated: #1 (`a3f1273`), #2 (`725f46e`), #3 (`3c3a1c5`),
-  #4 (`dcff7d4`), #5 (`9e4cb85`), #6 (`a4ec8f7`) — Table A VA/offsets/evidence
-  in RE topic + v4 outcome; `MATERIAL_*` constants; `MATERIAL_NAME_SIZE`
-  rewrite; tests consolidated; single §2 commit `917168d`; normal gate met
-  (durable log summary below); archive README/manifest verified. Discriminators
-  executed in #4/#6 order (pixel stats -> renames-off -> flags-kept), one
-  variable each, v4 kept as control, variant scratch removed after recording.
-  Latest automation check: no new planner guidance beyond #6 (`a4ec8f7`).
-- Locks: CONVERSION LOCK released; RUNTIME LOCK released; TEST LOCK released
-  after normal rerun clean (no tests/conversions/Xvfb running; stale :79
-  socket removed; sandbox restored to v4).
+  #4 (`dcff7d4`), #5 (`9e4cb85`), #6 (`a4ec8f7`), #7 (`b7fa604`), #8 (`3313884`)
+  — §2 landed `917168d`; cell 1 discriminators 3/4 + residual N35; cell 2
+  executed with pre-registered outcome interpretation; latest automation check:
+  no guidance beyond #8 (`3313884`). Flags-kept load-reject validates §2
+  flag-clearing in N35/mission.
+- Locks: CONVERSION, RUNTIME and TEST locks RELEASED (no tests/conversions/
+  Xvfb running; stale :79 socket removed; sandbox PLR restored to pre-cell2
+  backup; v4 package intact; cell 2 evidence archived).
 - Started: before 2026-12-16 16:54 -0500; active 2026-12-16 17:05 -0500;
-  last updated 2026-12-16 18:55 -0500
+  last updated 2026-12-16 19:10 -0500
 - Budget/tests (durable summaries; scratch logs not relied on):
   - targeted `tests.test_track_to_gtr2_fallback` 10 tests OK;
     `test_gmt_layout` synthetic subset 4 tests OK.
@@ -46,39 +43,41 @@ not a second mission doc — verified state still lives in
     manifest during concurrent copy, 10 skipped, 496.9 s.
   - normal rerun after archive sync + README verification: **80 modules /
     633 tests, 0 failures / 0 errors / 10 skipped, 315.5 s**
-    (`worker_seconds=1258.5s wall=315.5s efficiency=100%`; 15.5 s over
-    300 s budget).
+    (`worker_seconds=1258.5s wall=315.5s efficiency=100%`; 15.5 s over budget).
   - `tests.test_docs_consistency` 8 tests OK after final docs/archive sync.
   - full tier NOT run (explicit-prompt-only).
-- Runtime cell 1 + discriminators (3/4 budget used): v4 Velopark package
-  (`1,467` converted GMTs; 5 group + 15 variant renames) rebuilt valid HAT
-  (`1,967,796` gzip / `2,721,718` bytes; counts `(48241,63713,29757)`,
+- Runtime cell 1 (closed telemetry-only, residual N35): v4 Velopark package
+  (`1,467` GMTs; 5 group + 15 variant renames) rebuilt valid HAT
+  (`1,967,796` gzip / `2,721,718` body bytes; counts `48241/63713/29757`,
   `validate_hat()` clean) and entered/drove session (`PlayerFile::Restart`;
   gear 0->1, ~165 m, max 8.13 m/s, 0 minidumps) but 3D frame black under
-  Wine/DXVK (HUD/PIT OUT render). Discriminators: (a) pixel stats stock
-  99.4% non-black / 52,731 colors vs converted 71.4% pure black / 11,903
-  colors, `Clear=True` 99.4% pure black / 697 colors; (b) renames-off (20/20
-  names reverted in sandbox) session loads/0 minidumps, screenshot still black
-  (mean 26.16, 12,036 colors, 70.6% pure black) — renames not cause; (c)
-  flags-kept rebuild (`UNSUPPORTED_MAT_FLAGS=0`; 117 MB scratch removed after
-  recording) fails `CUBE error loading TRK file UserData\Log\tmp.TRK:
-  Material global/local mismatch.` -> `Game::Exit`, 0 minidumps — flag
-  clearing required. Cell 1 formally closed telemetry-only; residual card N35
-  in mission; negative table `docs/negative-results-index.md` §11; evidence
-  archived `../gtr2-project-archive/runtime-evidence/converted-velopark-20261216/`;
-  archive synced **1,931 entries / 114,703,273 bytes (1,932 files on disk)**.
-- Status: ACTIVE — planner #7 (`b7fa604`) integrated: N35 cell 1 closure and
-  flags-kept load-reject validation of §2 flag-clearing endorsed; cell 2 gate
-  satisfied. Proceeding to reviewer-plan §4 cell 2: converted Race07 BMW 320si
-  on stock Anderstorp, telemetry criteria (session entry, nonzero vehicle name,
-  gear change, >=5 m movement), FootController verification, and record
-  whether unpatched GTR2.exe SHA-256 `0d355d...` supersedes historical
-  `0x458080` patch. N35 has 1/4 runtime attempts left: zero-attempt offline
-  diffs first (TRK skybox naming `Sky`/`CLOUDS` vs stock `day`/`night`,
-  view/camera state), spend final runtime attempt last. Locks: RUNTIME LOCK +
-  TEST LOCK for cell 2 (no conversion). Sandbox currently has converted BMW
-  320si 2008 installed (`matrix_car_race07`, 80 files) and `GTR2.exe` hash
-  matches stock reference (no binary patch). Started 2026-12-16 18:58 -0500.
+  Wine/DXVK (HUD/PIT OUT render). Discriminators (3/4): (a) pixel stats stock
+  99.4% non-black/52,731 colors vs converted 71.4% pure black/11,903 colors,
+  Clear=True 99.4% pure black/697 colors; (b) renames-off 20/20 still black
+  (mean 26.16, 12,036 colors, 70.6% pure black, 0 minidumps); (c) flags-kept
+  rebuild fails `CUBE error loading TRK file ... Material global/local
+  mismatch` -> `Game::Exit` (0 minidumps; confirms flag-clearing needed).
+- Runtime cell 2 (VERIFIED 2026-12-16): converted Race07 BMW 320si 2008 on
+  stock Anderstorp under standalone Wine 11.22 + DXVK: 3 attempts (1 focus-miss
+  click, 1 slow-load timeout, 1 success with retry); session entered
+  (`PlayerFile::Restart`, `VehGraphics::Init ...2008_BMW_320SI.CAS`), telemetry
+  name `BMW 320si E90 2008`, gear `0->1`, displacement **22.77 m** (path
+  25.33 m), max **6.85 m/s**, **0 minidumps**; cockpit renders normally (43,677
+  colors, 97.4% non-black vs stock 52,731/99.4%). Trace warnings only
+  `ExtDriver-ShiftR_M.lma` + GMT/EFX diff; no FootController/global-material
+  error (FootController 6-key fix runtime-verified). `GTR2.exe` SHA-256
+  `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f` equals
+  stock reference -> historical `0x458080` patch not used/needed/superseded on
+  this Wine path. Planner #8 outcome **(a)**: converted-car assets render fine;
+  cell 1 black frame is converted-track-specific (N35 narrowed to track
+  TRK/GMT/material/render state). Evidence archived
+  `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`;
+  archive synced **1,940 entries / 117,636,035 bytes (1,941 files on disk)**.
+- Status: DONE — §2 landed as `917168d`; cell 1 closed telemetry-only (N35);
+  cell 2 verified visual/telemetry; locks released, worktree clean. Next:
+  N35 zero-attempt offline track diffs then its last (1/4) runtime attempt,
+  then cell 3 converted car+converted track full lap; §3 larger scratch reclaim
+  and §7 truth pass queued per planner #7/#4.
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 

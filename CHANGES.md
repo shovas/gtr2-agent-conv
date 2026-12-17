@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 19:10:00 -0500 - Verify converted Race07 BMW 320si runtime cell 2 on stock Anderstorp (Wine)
+
+- Converted Race07 `BMW 320si 2008` on stock GTR2 Anderstorp under standalone Wine 11.22 + DXVK entered a session (`PlayerFile::Restart`, `VehGraphics::Init ...2008_BMW_320SI.CAS`), exposed telemetry vehicle name `BMW 320si E90 2008`, shifted gear `0->1`, moved 22.77 m displacement (25.33 m path) at max 6.85 m/s over ~10 s, and produced 0 minidumps. Cockpit rendered normally (43,677 colors, 97.4% non-black vs stock 52,731/99.4%).
+- FootController 6-key fix verified in runtime: no FootController/global-material error (`ExtDriver-ShiftR_M.lma` and GMT/EFX diff warnings only). `GTR2.exe` SHA-256 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f` matches the stock reference; the historical `0x458080` binary patch was not used or needed on the current Wine path (superseded).
+- Planner #8 outcome (a): converted-car assets render fine; the black 3D frame from cell 1 is converted-track-specific, narrowing residual card N35 to track TRK/GMT/material/render state. Cell 2 attempts: 3 (1 drive-click focus miss, 1 slow-load miss, 1 success with retry).
+- Evidence archived under `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/` (summary JSON, telemetry CSV/out, trace, grid/cockpit/end screenshots, exe hashes, car package report); archive synced **1,940 entries / 117,636,035 bytes (1,941 files on disk)**. Docs updated: mission WS1/blockers/N17/N18/N35, conversion matrix, runtime-wine topic, negative-results §11. No code changes; docs consistency 8/8 OK.
+
 ## 2026-12-16 18:35:00 -0500 - Fix converted-track GMT tables/Table A, ISI media decryption and material disambiguation; verify GSC Velopark runtime entry
 
 - New-layout GMT bridge now zeroes the optional `0x168..0x16c` header gap, writes the four `(count, offset)` pairs at `0x16c..0x18c` (mesh table, 36-byte Table A triangles, Table B pair 0, vertex-data base), copies the source object name and emits 36-byte Table A records (u16 vertices, mesh index, plane index, plane constant `d`, centroid, bounding radius) so GTR2's engine HAT builder gets real geometry instead of a 0-record cache. `normalize_material_tiers` also clears rF1/rF2 local material flags `0x40000|0x2000|0x200` (GTR2 global-material lookup mask) and keeps normalisation idempotent; stock GTR2 GMT bytes are unchanged.

@@ -1,5 +1,17 @@
 # Knowledge changelog
 
+## 2026-12-16 19:10:00 -0500
+- Runtime cell 2 verified on standalone Wine 11.22 + DXVK: converted Race07
+  BMW 320si 2008 on stock GTR2 Anderstorp entered session, telemetry name
+  `BMW 320si E90 2008`, gear 0->1, 22.77 m displacement (25.33 m path), max
+  6.85 m/s, 0 minidumps; cockpit rendered normally (43,677 colors, 97.4%
+  non-black). FootController 6-key fix runtime-confirmed (no error); GTR2.exe
+  SHA-256 `0d355d...` equals stock reference, historical `0x458080` patch not
+  used/needed. Outcome (planner #8 a): black 3D frame is converted-track-specific
+  (N35 narrowed); cell 2 gate/telemetry criteria met. Evidence
+  `runtime-evidence/converted-bmw-anderstorp-20261216/`; archive synced 1,940
+  entries / 117,636,035 bytes (1,941 files on disk).
+
 ## 2026-12-16 18:32:00 -0500
 - GSC Velopark converted-track runtime cell 1: GMT new-layout header pairs +
   Table A generation (36-byte triangle records) fixed GTR2 HAT/entry crash;

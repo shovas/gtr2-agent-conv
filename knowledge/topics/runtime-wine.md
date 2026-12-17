@@ -22,8 +22,26 @@ must be mapped DIK+8), plus focusing the render child instead of the top-level G
 window, plus scratch PLR `Mouse Steering/Throttle/Brakes=0`. After fixing all
 three, a 25 s automated run shifted 0->1, steered to -0.98 and moved 113.87 m along
 pit lane at max 7.73 m/s with valid telemetry (`stock_stage16_drive_success_20261216.*`).
-Full-lap confirmation and converted car/track matrix remain next. This is Wine
-runtime validation, not native-Windows validation.
+**Converted-content matrix 2026-12-16 (Wine runtime, not native Windows):**
+cell 1 (stock Ferrari 360 + converted GSC Velopark track) rebuilt a valid
+engine HAT (`48,241/63,713/29,757`, `validate_hat` clean) and entered/drove
+(gear 0->1, ~165 m, max 8.13 m/s, 0 minidumps) but the 3D frame was black
+(closed telemetry-only; residual card N35; discriminators 3/4 in
+`knowledge/topics/gtr2-runtime-re.md`). Cell 2 (converted Race07 BMW 320si on
+stock Anderstorp) entered the session (`PlayerFile::Restart`, BMW CAS loaded),
+reported telemetry name `BMW 320si E90 2008`, shifted gear 0->1, moved 22.77 m
+(path 25.33 m) at max 6.85 m/s, 0 minidumps, and rendered the cockpit normally
+(43,677 colors, 97.4% non-black; stock control 52,731/99.4%). Trace had only
+non-fatal `ExtDriver-ShiftR_M.lma`/GMT-EFX diff warnings; no FootController or
+global-material error. `GTR2.exe` SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f` equals the
+stock reference, so the historical `0x458080` binary patch was not used/needed
+on this path. Cell 2 outcome (planner #8 a): converted-car assets render fine;
+the black frame is converted-track-specific. Evidence:
+`../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`
+and `.../converted-velopark-20261216/`. Full-lap confirmation (cell 3) and N35
+track-frame offline diffs remain next. This is Wine runtime validation, not
+native-Windows validation.
 
 > **2026-12-16 platform reassessment:** Wine is a valid user-mode runtime and
 > reverse-engineering platform; no N17/N18 task is currently classified as

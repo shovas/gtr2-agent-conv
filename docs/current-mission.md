@@ -315,28 +315,25 @@ long-term; bounded investigation budgets per step).
 
 ### WS1 — Race07 track/car acceptance (P0, active)
 - **Status**: Wedge/sky fixed; session entry 6/6 each Brno/Monza/Hill under DISPLAY:79;
-  FootController crash FIXED at converter source 2026-12-11 (verified at file level);
-  on-track driving on converted cars not confirmed — runtime blocked by page faults at
-  null+0x36E at menu (Blocker #3); telemetry all zeros; pit-spot warning persists.
+  FootController crash fixed at converter source 2026-12-11 (6 HDC keys) and
+  **runtime-verified 2026-12-16 in cell 2** (converted `BMW 320si E90 2008` on stock
+  Anderstorp via standalone Wine 11.22: session entry, nonzero telemetry name, gear
+  0->1, 22.77 m displacement / 25.33 m path, max 6.85 m/s, 0 minidumps, cockpit
+  rendered; no FootController/global-material error). Historical 2026-12-12
+  page-fault blocker at null+0x36E belonged to the old runtime configuration and is
+  superseded by standalone Wine 11.22 + DXVK; pit-spot warning remains open.
 - **Verified**: 67/67 tracks, 33/33 cars; full-lap driving on BMW 320si (stock harness);
   task #2 (2026-12-11): `_fix_hdc_tire_settings` appends all 6 critical keys to binary
   Race07 `.hdc` (6/6 verified); 51/52 sandbox HDCs have all keys (exception: stock SafetyCar).
 - **Next steps**:
-  1. **Runtime confirmation of converted car** — task #2 attempted 4 bounded launches
-     (details: `${TMPDIR:-/tmp}/opencode/gtr2_fc_fix_verify2/RESULTS.md`). Converter-level fix
-     PASS; in-game confirmation BLOCKED by unrelated runtime instability (page faults at
-     menu, no `PlayerFile::Restart` in trace). Do NOT claim in-game FootController
-     verification. Resolve Blocker #3 (runtime stability) before retrying telemetry:
-     use the exact successful-run env from `start_gtr2.sh`, no `+skipoptions`, then menu
-     navigation to a valid car+track session. Done-when: telemetry shows nonzero vehicle
-     name + gear changes + ≥5 m movement. Budget: ≤4 entry attempts per retry cycle.
-     Runtime status 2026-12-12/13: `start_gtr2.sh` repointed to `gtr2_full_sandbox`
-     (backup kept); a bounded attempt with the exact env reproduced **3,609 page-fault
-     lines at null+0x36E** (menu reached via `VidMan::Enter()`, no
-     `PlayerFile::Restart`). Root-cause chain and all ruled-out hypotheses:
-     `knowledge/topics/runtime-wine.md`; evidence in
-     `${TMPDIR:-/tmp}/opencode/gtr2_blocker3_attempt_20261212/RESULTS.md`. Next discriminator:
-     debugger backtrace of the faulting thread.
+  1. **Runtime confirmation of converted car — DONE 2026-12-16 (cell 2).** Converted
+     Race07 BMW 320si on stock Anderstorp entered session and rendered/drove under
+     standalone Wine 11.22 (unpatched stock GTR2.exe SHA-256 `0d355d...`; historical
+     `0x458080` binary patch not used/needed on this path; telemetry name
+     `BMW 320si E90 2008`, gear 0->1, displacement 22.77 m, max 6.85 m/s, 0 minidumps;
+     evidence `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`).
+     Historical 2026-12-11/12 attempts were blocked by old runtime page faults at
+     null+0x36E and are retained as history in `knowledge/topics/runtime-wine.md`.
   2. **Bounded Blocker-6 measurement** — **DONE 2026-12-11 (task #3)**: reconverted
      Brno and Brno_2007 with the `local_dir` fix; unresolved refs dropped 1→0 and
      3→0 (total 4→0), 0 failed meshes, ~5 min. This is a single-track verification,
@@ -411,6 +408,19 @@ long-term; bounded investigation budgets per step).
   missing 3D pass, renames-off still black (0 minidumps), flags-kept fails
   `Material global/local mismatch` before render; archive synced 1,931 entries
   / 114,703,273 bytes (1,932 files on disk).
+- **Converted-car runtime cell 2 (2026-12-16):** converted Race07
+  `BMW 320si 2008` on stock GTR2 Anderstorp under standalone Wine 11.22/DXVK:
+  session entered (`PlayerFile::Restart`, `VehGraphics::Init ...2008_BMW_320SI.CAS`),
+  telemetry vehicle name `BMW 320si E90 2008`, gear `0->1`, displacement 22.77 m
+  (path 25.33 m), max 6.85 m/s, 0 minidumps; cockpit renders normally (43,677
+  colors, 97.4% non-black vs stock 52,731/99.4%). Trace has only non-fatal
+  `ExtDriver-ShiftR_M.lma`/GMT-EFX diff warnings; no FootController/global-material
+  error. GTR2.exe SHA-256 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`
+  equals stock reference -> historical `0x458080` patch not used/needed on current
+  Wine path. Planner #8 outcome **(a)**: converted-car assets render fine; cell 1
+  black 3D frame is converted-track-specific (N35 narrowed to track TRK/GMT state).
+  Evidence `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`;
+  archive synced 1,940 entries / 117,636,035 bytes (1,941 files on disk).
 - **Runtime platform guard (2026-12-16):** N17/N18 are user-mode Wine-viable tasks (no established category-E native-Windows requirement); see `docs/windows-dependency-classification.md`. Use a probe-validated runtime (`docs/wine-runtime-bootstrap.md` for standalone Wine 11.22 or the preserved UMU-Proton recipe in `docs/gtr2-runtime-setup.md` when it works); keep process caps/nice/ionice/no-op debugger per `docs/resource-limits.md`. The old "NOT plain Wine" rule applies only to the Vulkan-disabled `~/wine` 11.21 build, not to all Wine.
 
 ### WS2 — rFactor 1 whole-game vehicle conversion (P1, active)
@@ -956,9 +966,9 @@ long-term; bounded investigation budgets per step).
 
 | # | Blocker | State | Next step / reconsider condition |
 |---|---|---|---|
-| 1 | FootController null crash @ 0x432070 | **RESOLVED** 2026-12-11 | `_fix_hdc_tire_settings()` appends 6 GTR2-only HDC keys; verify on converted car in runtime (WS1.1) |
+| 1 | FootController null crash @ 0x432070 | **RESOLVED + RUNTIME VERIFIED 2026-12-16** | `_fix_hdc_tire_settings()` appends 6 GTR2-only HDC keys; cell 2 converted Race07 BMW 320si on stock Anderstorp ran under standalone Wine with no FootController error, nonzero telemetry, gear 0->1, 22.77 m movement (`../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`) |
 | 2 | Inertia tensor −inf components | Open | RF1 `.hdv` corpus checked — all finite. Trace `arr244` writer `0x62e700` chain stock vs converted; source normalization needed on converter side, not a config-key issue |
-| 3 | On-track driving / cockpit confirmation | **STOCK CONTROL VERIFIED; CONVERTED GSC VELOPARK CELL 1 TELEMETRY ENTERED (2026-12-16)** | Standalone Vulkan Wine 11.22 renders stock session monitor/cockpit; converted Velopark track loads valid HAT and drives (gear 0->1, ~165 m, max 8.13 m/s) with no minidump, but 3D frame is black in Wine (HUD/PIT OUT render; negative tests §11). Next: fix render residual, then cell 2 (converted car on stock track) and full-lap confirmation (WS1.1) |
+| 3 | On-track driving / cockpit confirmation | **STOCK CONTROL + CONVERTED CAR CELL 2 VISUAL/DRIVE VERIFIED; CONVERTED TRACK CELL 1 TELEMETRY + BLACK-3D RESIDUAL (2026-12-16)** | Standalone Wine 11.22+DXVK: stock Ferrari/Anderstorp stage 16 verified; converted Race07 BMW 320si on stock Anderstorp entered/drove (name `BMW 320si E90 2008`, gear 0->1, 22.77 m, max 6.85 m/s) and rendered cockpit normally without binary patch (GTR2.exe hash matches stock). Converted GSC Velopark track loaded valid HAT and drove (gear 0->1, ~165 m) but 3D frame black (cell 1 closed telemetry-only; residual N35 is converted-track-specific). Next: N35 track TRK/GMT offline diffs, then cell 3 converted car+converted track and full lap |
 | 4 | Shared-memory telemetry all zeros | Open | `gtr2_drive_linux.py::Telem` already reads correct offsets (lap@4, name@12–76, pos@140, rpm@244); "all zeros" referred to a different memfd. Verify name field on converted car |
 | 5 | Pit-spot assignment warning | Open | Classify source: grid/track selection vs car config; `_fix_car_keys` already clears `PITGROUP_UPDATE_ME` |
 | 6 | 61 ambiguous unresolved texture refs | Fix applied, unverified at scale | `local_dir=src` added to `corpus_index.resolve()`; bounded single-track verification (WS1.2) |
@@ -1274,7 +1284,7 @@ N1–N23, §13.4.2 for N24–N34 cards, and §13.4.3 sprint order; keep this que
 | # | Task | Priority | Budget | Done-when | Status |
 |---|---|---|---|---|---|
 | 1 | Refresh `conversion_status.py`, `CHANGES.md`, `knowledge/SUMMARY.md`, `full-conversion-plan.md`, runtime-path note (§6) | P0 | one session | Dashboard matches verified state; changelog current | DONE (2026-12-11) |
-| 2 | Verify FootController fix on converted car via runtime harness (WS1.1) | P0 | ≤4 attempts | Telemetry name/gear/movement nonzero | OPEN (runtime verification pending) |
+| 2 | Verify FootController fix on converted car via runtime harness (WS1.1) | P0 | ≤4 attempts | Telemetry name/gear/movement nonzero | DONE 2026-12-16 (cell 2: Race07 BMW 320si on stock Anderstorp; name `BMW 320si E90 2008`, gear 0->1, 22.77 m, max 6.85 m/s, 0 minidumps; unpatched GTR2.exe) |
 | 3 | Bounded Blocker-6 check on Brno (WS1.2) | P1 | ≤10 min | Unresolved-ref delta measured | DONE (bounded 2026-12-11; full-corpus 107 distinct/150 instances 2026-12-13) |
 | 4 | BMW M3 discovery + `.bmw` carryover driver (WS8) | P1 | one session | 2/2 locations converted, 0 invalid | DONE (2026-12-11) |
 | 5 | Volvo reuse of RaceRoom converter (§7.1) | P1 | one session | 20/20 Volvo GMTs convert | DONE (2026-12-11) |
@@ -2044,8 +2054,8 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 | N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | **DONE/CLASSIFIED 2026-12-15**: material-aware report 107 refs/150 instances -> 32 missing_source, 61 ambiguous exact payload, 14 ambiguous stem; 98 refs with GMT/material/shader contexts, 9 without historical hints; no unique source payload over whole GameData (resolver correct); converter records `unresolved_ref_contexts` + tests |
 | N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | **PROGRESSED 2026-12-16**: **full material-fidelity scan of 79 regenerated packages** (AMS 36 + SCE 24 + Copa 1 + F1 2001 v6 18): 345 archives, **118,044 GMTs / 228,074 meshes**, 5,211 distinct material names, **0 parse errors / 0 invalid material indices / 0 empty material names**, 85 advisory warnings across 11 packages (`ASPHALTROOF` 38, `GRDIRTB` 40, `HILLGRASS` 5, `RDGRAVELC` 2; all source-side advisory no-rename); fixed `validate_materials` long-prefix matching (`RDGRASS`/`FLDGRASS` false positives removed, 232 fewer warnings) and fixed `gmt_format._find_material_starts()` L0-marker false hits (material names/binary bytes, e.g. PITWAL01.GMT `PTBRCKWAL01`), resolving the 143 empty-name parser artifact to 0; report `resolved_packages_material_fidelity_20261216.json`; F1 2001 v6 track packages regenerated and audited **18/18 audit-clean/0 problems**: 18 TRKs/10,245 mesh refs/17,822 AIW waypoints/90 sampled GMTs with 0 errors/0 material warnings (`f12001_track_packages_v6_20261216.json`; historical Austria `tyres09.gmt` residual superseded); **all 36 old-failed AMS packages** regenerated+audited **36/36 clean/0 problems**: 53,309 converted/0 failed/61,858 written, 36 TRKs/657 mesh refs/44,751 AIW waypoints/47 GDB/180 sampled GMTs/0 material warnings, 46/46 old failed archive entries resolved (`ams_failed_layouts_resolved_20261216.json`); **all 24 old-failed SCE packages** regenerated+audited **24/24 clean/0 problems**: 48,269 converted/0 failed/54,624 written, 24 TRKs/24,162 AIW waypoints/24 GDB/120 sampled GMTs/0 material warnings, 26/26 failed archive entries resolved (`sce_failed_layouts_resolved_20261216.json`); Copa Taruma 2,569/0/2,817 clean (`failed_track_archive_reaudit_20261216.json`); `track_package_report.audit_package` samples loose `.gmt` files and captures material warning samples/names; **5 Imola warnings triaged** (`material_warning_triage_rr2_imola_20261216.json`): all 5 sampled `Models/08_WEED00..04.gmt` carry source material `LIGHT_GRASS_WEED` (suggest `GRAS`), advisory source-side naming, no rename, audit problems 0; **14 fresh remaining-title harness cases** (12 clean, 2 classified old F1 AIW `wp_score` warnings; AMS/Copa/SCE synthesized TRK mesh-list note) + NT2004 classified source-gap (`track_audit_harness_remaining_20261216.json`); cumulative 24 cases (19 clean/5 classified residuals); **multi-title combined track install audit** (`install_tree_multititle_20261216.json`): RR2 Imola + BMW Nuerburgring + SCGT ATLN1 + shared metadata = 3 track packages/4 TRKs/2,643 mesh refs/0 missing/0 collisions audit ok; **full material scan** (`combined_material_fidelity_20261216.json`): 2,938 GMTs/0 parse errors/91 advisory warnings (Imola 90: `LIGHT_GRASS_WEED`85 + `BLINN_TEXTURE_GRASS_DIRT_021_BAKE`5; Nuerburgring 1: `ÌÌÌÌGRASS1B`; ATLN1 0), all classified source-side no-rename, tree audit now aggregates warnings/names/samples; **F1C/NT2004 RAR track warnings triaged** (`material_warning_triage_f1c_nt2004_20261216.json`): `BLUE GRAVEL` (Malaysia/2002_Sepang, ALPHDT06.gmt, suggest GRVL) + `GREENTARMAC` (Pocono Pennsylvania500/Pocono500, BLDG11.gmt, suggest ROAD), all source-side advisory/no-rename/audit problem_count 0; remaining material-fidelity diagnostics and runtime open |
 | N16 | P2 | Track AIW/GDB/session/HAT-template gap closure | N8, N13 | 1 session | **DONE OFFLINE 2026-12-16**: `track_metadata_decision_report.py` + quick tests; scanned 25 source title track roots (147 source HATs all valid: 24 same-layout stock template-transfer layouts with 12 bounded height matches, 84 regeneration layouts, 593 source-side omission layouts; runtime `UserData/LOG/HAT` caches excluded); aggregated 23 archived delta/harness cases (23 clean/0 review, 112 explained AIW drops, source-side missing keys classified); RaceRoom converter now omits source `ver008` HAT cache for regeneration; report `hat_track_metadata_decisions_20261216.json`; SCGT archive-only old-schema AIW remains under N32/source-gap; F1C/NT2004 track configs now converted via RAR overlay (F1C 67/67, NT2004 37/37 audit-clean), runtime HAT load under N17/N18 |
-| N17 | P0 | External runtime harness + stock-control acceptance matrix | Standalone Wine 11.22 / native reference | ≤4 attempts per condition | **PROGRESSED 2026-12-16**: standalone Wine 11.22 modern-WoW64+Vulkan build + `wine_runtime_probe.py` **15/15 layers pass** (32/64 PE, GDI/X11, Vulkan GTX 1060, builtin + DXVK D3D9, D3DX9, DirectSound8, DirectInput8, shm, debug API, GTR2Config dialog, GTR2 main menu); **stock Ferrari 360 + Anderstorp session entered** (`FREE PRACTICE -> monitor -> DRIVE`), monitor + cockpit rendered; **stage 16 automated driving verified**: fixed DIK->X keycode mapping, top-window focus, mouse controls; 25 s run gear 1/steer -0.98/113.87 m/max 7.73 m/s; evidence `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`; **converted-track cell 1 telemetry (2026-12-16):** GSC Velopark package (`1,467` GMTs with Table A; 5 group + 15 variant renames) rebuilt a non-empty HAT (`(48241,63713,29757)`, `validate_hat` clean) and entered/drove a session (`PlayerFile::Restart`; gear 0->1, ~165 m, max 8.13 m/s, 0 minidumps); **residual:** Wine/DXVK 3D frame black (HUD/PIT OUT only; discriminators 3/4: pixel stats, renames-off still black, flags-kept load-reject; negative-results §11); cell 1 formally closed telemetry-only, residual card N35; evidence `../gtr2-project-archive/runtime-evidence/converted-velopark-20261216/`; remaining: N35 then converted car/cell 2 matrix + full lap |
-| N18 | P0 | Runtime follow-ups: FootController/telemetry, inertia, pit-spot, global-material, Brno/HAT | N17 | bounded attempts | **UNBLOCKED/PROGRESSED 2026-12-16**: stock Wine+DXVK session/cockpit + automated 25 s drive telemetry verified; debug/shared-memory layers pass; converted Velopark cell 1 telemetry entered/drove with valid HAT and no crash, exposing a black-3D-frame render residual (`negative-results-index` §11); FootController/inertia/pit-spot/global-material/Brno-HAT converted-content follow-ups remain to run |
+| N17 | P0 | External runtime harness + stock-control acceptance matrix | Standalone Wine 11.22 / native reference | ≤4 attempts per condition | **PROGRESSED 2026-12-16**: standalone Wine 11.22 modern-WoW64+Vulkan build + `wine_runtime_probe.py` **15/15 layers pass** (32/64 PE, GDI/X11, Vulkan GTX 1060, builtin + DXVK D3D9, D3DX9, DirectSound8, DirectInput8, shm, debug API, GTR2Config dialog, GTR2 main menu); **stock Ferrari 360 + Anderstorp session entered** (`FREE PRACTICE -> monitor -> DRIVE`), monitor + cockpit rendered; **stage 16 automated driving verified**: fixed DIK->X keycode mapping, top-window focus, mouse controls; 25 s run gear 1/steer -0.98/113.87 m/max 7.73 m/s; evidence `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`; **converted-track cell 1 telemetry (2026-12-16):** GSC Velopark package (`1,467` GMTs with Table A; 5 group + 15 variant renames) rebuilt a non-empty HAT (`(48241,63713,29757)`, `validate_hat` clean) and entered/drove a session (`PlayerFile::Restart`; gear 0->1, ~165 m, max 8.13 m/s, 0 minidumps); **residual:** Wine/DXVK 3D frame black (HUD/PIT OUT only; discriminators 3/4: pixel stats, renames-off still black, flags-kept load-reject; negative-results §11); cell 1 formally closed telemetry-only, residual card N35; **converted-car cell 2 visual+drive (2026-12-16):** Race07 BMW 320si on stock Anderstorp under standalone Wine 11.22: session entry/`PlayerFile::Restart`, telemetry name `BMW 320si E90 2008`, gear 0->1, 22.77 m displacement/25.33 m path, max 6.85 m/s, 0 minidumps, cockpit renders (43,677 colors/97.4% non-black); unpatched GTR2.exe SHA `0d355d...` = stock reference (historical `0x458080` patch not used/needed); planner #8 outcome (a): converted-car assets render-fine, black frame is converted-track-specific; evidence `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`; remaining: N35 offline track diffs -> cell 3 converted car+track + full lap |
+| N18 | P0 | Runtime follow-ups: FootController/telemetry, inertia, pit-spot, global-material, Brno/HAT | N17 | bounded attempts | **UNBLOCKED/PROGRESSED 2026-12-16**: stock Wine+DXVK session/cockpit + automated 25 s drive telemetry verified; debug/shared-memory layers pass; converted Velopark cell 1 telemetry entered/drove with valid HAT and no crash, exposing a black-3D-frame render residual (`negative-results-index` §11); **cell 2 converted Race07 BMW 320si on stock Anderstorp runtime-verified** (FootController 6-key fix drives without error, nonzero telemetry, gear 0->1, 22.77 m, cockpit rendered, 0 minidumps, unpatched stock GTR2.exe); inertia/pit-spot/global-material/Brno-HAT and N35 track-frame remain |
 | N19 | P1 | Test-suite expansion + tier/measurement maintenance | Feature tasks | each change + periodic | New tests for each accepted behavior; quick/normal green; full only explicit prompt; counts current |
 | N20 | P1 | Documentation/dashboard/evidence truth pass + consistency guards | ongoing | 1 session + follow-ups | `conversion_status.py`, stale docs, scratch paths, archive pointers reconciled; tests guard drift |
 | N21 | P2 | Media/texture/audio/sound-bank gaps audit (F1/SportsCarGT/NASCAR etc.) | N7 | 1 session | **DONE/CLASSIFIED 2026-12-16**: 25-title media-gap report refreshed (`media_gap_20261216.json`); 24-family audio/UI inventory + game-sound resolution (26,337/27,881 refs) and bounded referenced-WAV staging wired (`audio_ui_inventory_20261216.json`, Race07 Amazon/GSC Vectra staging probes); `.hdr/.dat` pairs decoded via helper/CLI, Bink/.anm/UI explicitly classified |
@@ -2062,7 +2072,7 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 | N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PROGRESSED 2026-12-16**: **56/56 `.VEH` car packages converted/audit-clean** (336/336 CDB VRLs); **physics mapping upgrade 2026-12-16**: 13 applied mappings/70 unmapped per car (was 9/76) — added `controls.front_brake_distrib`→`RearBrakeRange/RearBrakeSetting` (rear fraction 0.375-0.455 from front 0.545-0.625), `engine.auto_shift_rpm`→`UpshiftAlgorithm=(0.0, exact RPM)` (5,750-7,700 rpm), explicit `EngineInertia`/`IdleThrottle` mapping provenance, and removed 5 already-mapped fields from unmapped report; full 56/56 validation+audit-clean (`scgt_all_vehicles_physics_20261216.json`, `scgt_vehicle_physics_mappings_20261216.json`); `scgt_scene.py` parsed 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT; **SCGT track geometry/TRK/GDB conversion implemented** (`scgt_track_to_gtr2.py`, quick tests): probe 160 SCNs/68,773 instances, 4 nonzero transforms all invisible `xpitin` markers, 68,792 refs 0 missing/only-shared, 53 archives; representative `ATLN1.SCN` 465 VRL→GMT + 129 BMP copy, 257 TRK instances, GDB, **audit 0 problems** (`scgt_track_conversion_20261216.json`); **old-AIW mapping parser/decision report added** (`scgt_aiw_mapping.py`): 27 track AIWs/13,809 waypoints/620 slot records (576 grid-capable/599 pit-capable/555 both/21 grid-only/44 pit-only), 0 pointer problems; 8-item `decision_report`: GRID opt-in only, PITS blocked incomplete, TELEPORT blocked, `wp_pos/wp_width` direct, `wp_perp` derived formula calibrated 12 stock AIWs/8,553 pts (median 2.01e-4), `wp_score` blocked checkpoint, 7 required fields blocked/no-fabrication, source-only drop/report; **stock target evidence** (`scgt_aiw_target_semantics_20261216.json`): 34/34 GTR2 AIWs GRID⊆TELEPORT, TELEPORT 104 contiguous 0..103, same-index positions differ (median 129.3 m), PITS 3x garage/pit with 4-value Gar/Scr records, exact inline schema comments; **partial AIW draft adapter added**: `--draft-member ATLD.AIW` emits emit-ready-only 460-waypoint draft (`wp_pos`/`wp_width`/derived `wp_perp` 460/460/460, 0 blocked tangents; all sections/unproven fields omitted and reported; `valid_gtr2_aiw=false`, archived `scgt_aiw_partial_draft_ATLD_20261216.txt` + `scgt_aiw_mapping_20261216.json`); **all-layout batch** (`layout_detail_groups` + `convert_all_layouts`/`--all-layouts`): 40 groups × 4 SCN detail variants (SCN4 highest detail), **40/40 SCN4 layouts converted in 127.66 s**, 27,061 VRL→GMT (per package), 5,113 copied members, 21,359 TRK instances, **40/40 audit-clean/0 problems** (0 missing MAS/meshes/GDB/GMT/material), 2 source-side failed `VEGA.MAS/FNCE02.VRL` members omitted in VEGA4/VEGN4, 1 RMSP4 `xpitin` skipped, report `scgt_track_all_layouts_20261216.json`; **expanded target evidence** (`scgt_aiw_expanded_target_evidence_20261216.json`): 67 F1C track AIWs/72,723 wps (all 12 required fields) and 25 NT2004 track AIWs/23,548 wps (11/12; `wp_event` absent; extra NT2004 fields), target `wp_score=(sector,lap_distance)` sector-from-lengths formula 72,605/72,656 F1C + 23,440/23,548 NT2004, `wp_perp` tangent formula F1C median 4.54e-5 (NT2004 normal-aware larger error), old SCGT `wp_width` ordering 13,809/13,809 matching target invariants, target `wp_dwidth` not reducible to a single width equality (F1C d0==w2 28,818/72,723; NT2004 13,458/23,548), old 4-field `wp_score` checkpoint/sector remains unproven; full old-schema AIW synthesis remains explicitly blocked, runtime unvalidated |
 | N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | **DONE 2026-12-16**: fresh normal 74 modules/562 tests/0 failures/10 skips (550.2 s), quick 51/353/0/8 (63.7 s host load); runner skip-detail bug fixed; exact names/reasons documented in `docs/testing-protocol.md` |
 | N34 | P0 | Bounded new-evidence AMS embedded-config cipher probe + `docs/tools-reference.md` AMS claim reconciliation | N1 | ≤1 bounded session | **DONE 2026-12-15**: `.index` path→GUID + `.keyMan` GUID→key + LZMA decodes all 365 AMS configs; tests/docs updated; source-gap 1,307/1,310; ARC_Camaro clean |
-| N35 | P1 | Residual — converted-track Wine/DXVK 3D frame renders black (cell 1 formally closed telemetry-only) | N17/N18 | ≤4 one-variable attempts (3 used) | **OPEN RESIDUAL 2026-12-16**: v4 Velopark HAT/session telemetry passes but 3D frame black (HUD/PIT OUT only); pixel stats stock 99.4% non-black vs converted 71.4% pure black; renames-off still black (0 minidumps); flag-clearing-off fails `Material global/local mismatch` before render; evidence `../gtr2-project-archive/runtime-evidence/converted-velopark-20261216/`; cell 1 telemetry-only closed, cell 2 gate satisfied pending N35 investigation |
+| N35 | P1 | Residual — converted-track Wine/DXVK 3D frame renders black (cell 1 formally closed telemetry-only; track-specific per cell 2) | N17/N18 | ≤4 one-variable attempts (3 used) | **OPEN RESIDUAL 2026-12-16**: v4 Velopark HAT/session telemetry passes but 3D frame black (HUD/PIT OUT only); pixel stats stock 99.4% non-black vs converted 71.4% pure black; renames-off still black (0 minidumps); flag-clearing-off fails `Material global/local mismatch` before render; **cell 2 converted Race07 BMW on stock Anderstorp rendered cockpit normally** (43,677 colors/97.4% non-black) -> black frame is converted-track-specific, narrowing N35 to track TRK/GMT state; evidence `../gtr2-project-archive/runtime-evidence/converted-velopark-20261216/` + `converted-bmw-anderstorp-20261216/`; 1/4 runtime attempt reserved after offline diffs |
 
 ### 13.2 Detailed task cards
 
@@ -3139,7 +3149,21 @@ gear 0->1, moved ~165 m, max 8.13 m/s, 0 minidumps. 3D frame is black under
 Wine despite HUD/PIT OUT rendering; tested negatives recorded in
 `docs/negative-results-index.md` §11. Evidence archived at
 `../gtr2-project-archive/runtime-evidence/converted-velopark-20261216/`.
-Remaining: fix render residual, then converted car/cell 2 matrix and full lap.
+**Converted-car cell 2 progress 2026-12-16:** converted Race07 `BMW 320si 2008`
+on stock GTR2 Anderstorp under standalone Wine 11.22/DXVK: session entered
+(`PlayerFile::Restart`, BMW CAS loaded), telemetry name `BMW 320si E90 2008`,
+gear 0->1, displacement 22.77 m (path 25.33 m), max 6.85 m/s, 0 minidumps;
+cockpit screenshot renders normally (43,677 colors, 97.4% non-black vs stock
+52,731/99.4%). Trace only non-fatal `ExtDriver-ShiftR_M.lma` / GMT-EFX diff
+warnings; no FootController or global-material error. `GTR2.exe` SHA-256
+`0d355d...` equals stock reference, so historical `0x458080` patch is not used
+or needed on current Wine path. Planner #8 outcome (a): converted-car assets
+render fine; cell 1 black frame is converted-track-specific (N35 narrowed to
+track TRK/GMT state). Evidence archived
+`../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`.
+
+Remaining: fix render residual (N35 track TRK/GMT offline diffs then final
+runtime attempt), then cell 3 converted car+converted track matrix and full lap.
 
 **Steps (platform restoration done; matrix still bounded)**:
 1. **DONE** Runtime handoff: `docs/wine-runtime-bootstrap.md`,
@@ -3150,11 +3174,13 @@ Remaining: fix render residual, then converted car/cell 2 matrix and full lap.
 2. **DONE** Evidence bundle format/extended probe output; archived probe JSONs,
    screenshots, DXVK log and session trace under
    `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`.
-3. **STOCK CONTROL + STAGE 16 DONE 2026-12-16:** stock car + stock track
-   session/cockpit rendered; automated 25 s drive verified movement/steering/gear
-   telemetry after input fixes. Next run converted car + stock track, stock car +
-   converted track, converted car + converted track in bounded attempts. Isolate Wine-specific
-   differences with stock control; record Wine vs native statuses separately.
+3. **STOCK CONTROL + STAGE 16 + CELL 1 + CELL 2 DONE 2026-12-16:** stock
+   Ferrari 360/Anderstorp session/cockpit and 25 s drive verified; converted GSC
+   Velopark track cell 1 HAT/session telemetry verified (black 3D residual N35);
+   converted Race07 BMW 320si on stock Anderstorp cell 2 entered/drove and
+   rendered normally without binary patch. Next: N35 track-frame offline diffs,
+   then cell 3 converted car+converted track and full lap; isolate Wine vs native
+   statuses separately.
 4. Archive each matrix run under `../gtr2-project-archive/runtime-evidence/`,
    sync manifest, update current-mission; preserve "offline only" claims for
    untested combos.
@@ -3176,8 +3202,10 @@ map confirmed; automated 25 s drive moved 113.87 m in gear 1 with steering -0.98
 Converted car/track matrix and substeps 1–5 below remain to execute.
 
 **Ordered substeps (runtime now stable)**:
-1. Verify FootController 6-key fix + live telemetry on a converted car (nonzero
-   vehicle name, gear changes, ≥5 m movement).
+1. **DONE 2026-12-16 (cell 2):** FootController 6-key fix + live telemetry verified
+   on converted Race07 BMW 320si on stock Anderstorp (name `BMW 320si E90 2008`,
+   gear 0->1, 22.77 m, max 6.85 m/s, 0 minidumps, cockpit rendered; unpatched
+   stock GTR2.exe).
 2. Trace inertia tensor `-inf` / `arr244` writer (`0x62e700` chain) stock vs
    converted; fix converter normalization or document exact blocker.
 3. Confirm pit-spot assignment lookup (`0x403620`/`0x42a218`) with debugger
@@ -4245,7 +4273,13 @@ below is an executable next step; update the matching card/queue when it lands.
   offline diffs first (converted vs stock TRK skybox naming and view/camera
   state), spend the final runtime attempt only on the surviving hypothesis.
   Cell 2 gate satisfied (cell 1 closed telemetry-only with residual card).
-  **Done-when:** cell 1 visual render (or new evidenced negative).
+  **Cell 2 outcome 2026-12-16 (planner #8 a):** converted Race07 BMW 320si on
+  stock Anderstorp rendered cockpit normally and drove (name `BMW 320si E90
+  2008`, gear 0->1, 22.77 m, max 6.85 m/s, 0 minidumps; unpatched stock
+  GTR2.exe `0d355d...`), so black frame is **converted-track-specific**, not
+  generic Wine or converted-car assets; focus next N35 offline diffs on
+  converted track TRK/GMT/material/render state. **Done-when:** cell 1 visual
+  render (or new evidenced negative).
 
 #### 13.4.3 Execution sprints and exact validation
 

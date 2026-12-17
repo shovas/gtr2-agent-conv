@@ -311,8 +311,18 @@ not merely a dark render but missing the 3D world/cockpit pass.
   dir removed after recording; report/trace archived
   (`velopark_variant_flags_kept_report.json`, `velopark_flags_kept_trace.txt`).
 
+**Cell 2 narrowing (2026-12-16):** converted Race07 BMW 320si on stock
+Anderstorp under the same standalone Wine 11.22/DXVK rendered cockpit normally
+(43,677 colors, 97.4% non-black; vs stock 52,731/99.4%) and drove (telemetry
+name `BMW 320si E90 2008`, gear 0->1, 22.77 m displacement, max 6.85 m/s, 0
+minidumps; unpatched GTR2.exe SHA-256 `0d355d...`). Therefore the black frame is
+**converted-track-specific**, not generic Wine or converted-car assets; narrows
+remaining N35 hypotheses to track TRK/GMT/material/render state (camera/view,
+skybox naming, tier-normalization, converted-GMT render state).
+
 **Still standing:** isolate camera/projection, skybox child naming
 (`Sky`/`CLOUDS` vs stock `day`/`night`), material-tier normalization, or
 renderer state using converted GMTs; record each bounded attempt and its
 screenshot/log. Cell 1 is formally closed as telemetry-only with residual card
-N35 in `docs/current-mission.md`.
+N35 in `docs/current-mission.md` (1 of 4 runtime attempts remains; zero-attempt
+offline diffs first).
