@@ -70,7 +70,14 @@ AIW `TeamIndex=51` count 1 (sha `1ee1b9fd...`), GDB unchanged (no
 PitOrder/NumberSharingPit), session loaded (0 minidumps, 97.4% non-black) but
 trace still 1 `No pit-spot assigned` -> fallback triggered; next single
 variable is GDB `PitOrder`/`NumberSharingPit` alone; evidence
-`runtime-evidence/velopark-pit-sentinel-cell5-20261216/`. Evidence
+`runtime-evidence/velopark-pit-sentinel-cell5-20261216/`. Pit-in attempt 2
+(GDB PitOrder+NumberSharingPit paired synthesis prototype derived from AIW
+regular TeamIndex 0..16, stock parity 32/34 paired/32/32 co-occur/Vehicles=2)
+also failed: session loaded (0 minidumps, 97.4% non-black) but trace still 1
+`No pit-spot assigned`; per planner #19.4/#21 config synthesis stopped and
+prototype intentionally reverted/not shipped; next debugger breakpoint on
+0x403620 assignment; evidence `runtime-evidence/velopark-pit-order-cell6-20261216/`.
+Evidence
 `runtime-evidence/velopark-full-lap-attempts-20261216/` and
 `runtime-evidence/velopark-pit-offline-diff-20261216/`. This is This is
 Wine runtime validation, not native-Windows validation.

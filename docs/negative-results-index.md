@@ -381,3 +381,16 @@ GDB `PitOrder`/`NumberSharingPit` tested alone (not bundled); pit-in completion
 markers not evaluated (entry-level check). Pit-in/sentinel budget 1 attempt
 spent; full-lap stays 2/4. Evidence
 `../gtr2-project-archive/runtime-evidence/velopark-pit-sentinel-cell5-20261216/`.
+
+**Pit-in attempt 2 — paired GDB PitOrder/NumberSharingPit (planner #19–#21,
+2026-12-16):** source-derived paired keys (AIW regular TeamIndex 0..16 ->
+17 entries, Vehicles=2; stock parity 32/34 paired, 32/32 co-occur, equal
+PitGroup/Vehicles counts 32/32; Velopark regen PitOrder once, 17 entries,
+40 added/0 removed GDB lines, other bytes unchanged) on top of sentinel AIW:
+session loaded (`PlayerFile::Restart` 1, 0 minidumps, cockpit 97.4% non-black
+/ 23,953 colors) but trace still 1 `No pit-spot assigned` -> negative.
+Per planner #19.4/#21 config-key synthesis stopped; GDB prototype
+intentionally reverted/not shipped (disposition recorded on board per #22);
+next step WS1 debugger breakpoint on `0x403620` assignment, not a third
+guessed key. Pit-in budget 2/4 spent; full-lap 2/4. Evidence
+`../gtr2-project-archive/runtime-evidence/velopark-pit-order-cell6-20261216/`.

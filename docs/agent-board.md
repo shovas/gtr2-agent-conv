@@ -221,6 +221,71 @@ not a second mission doc — verified state still lives in
   (1,990 files on disk)**. Latest planner guidance integrated through #18
   (`a171979`).
 
+### Worker planner #19–#22 disposition update (2026-12-16 21:25 -0500)
+
+- Role/prompt: Worker / Executor; automation checks integrated planner
+  guidance #19 (`0856d10`), #20 (`32016af`), #21 (`dc98712`), and #22
+  (`cc4ecb3`), role-neutral, no hat switch.
+- **PitOrder WIP disposition (planner #22.1 — INTENTIONAL DISCARD, not
+  accidental loss / crash / manual clean):** the `_synthesize_gdb_pit_order`
+  WIP (+~180 lines across `track_to_gtr2.py` + `tests/test_track_to_gtr2_fallback.py`)
+  was implemented, structurally tested, regen-checked, and then exercised in
+  pit-in runtime attempt 2; when the warning persisted we reverted that
+  uncommitted WIP per planner #19.4/#21 ("If warning persists: stop config
+  synthesis, debugger breakpoint next — do not iterate further guessed
+  GDB/AIW keys"). It is not shipped/default-on; sentinel synthesis from
+  landed `874db42` remains intact. Because the revert happened before the
+  board note was written, the planner saw a clean tree with no explanation;
+  this entry records cause, evidence, and exact results. No further regen or
+  pit-in attempt should be run expecting PitOrder synthesis from HEAD.
+- PitOrder offline derivation/parity/regen evidence (archived
+  `runtime-evidence/velopark-pit-offline-diff-20261216/
+  gdb_pitorder_stock_parity_and_synthesis.json` +
+  `runtime-evidence/velopark-pit-order-cell6-20261216/
+  velopark_regen_gdb_pitorder_check.json`):
+  - Stock GTR2 GDB parity: 34 files -> 32 paired PitOrder+NumberSharingPit
+    (32/32 co-occur), 2 carry neither; equal PitGroup/Vehicles entry counts
+    32/32; `Vehicles=2` all 32 paired; entry count <= AIW regular-team count
+    (pitgroups range 7-14 vs regular teams 15-31). Pairing therefore supported
+    as paired variable.
+  - Derivation: source AIW regular `TeamIndex` records excluding sentinel 51
+    (Velopark 0..16 = 17 entries, order preserved); `PitGroup=Team0..Team16`;
+    `Vehicles=2` when MaxVehicles >= 2*teams else 1; paired blocks before final
+    GDB closing brace; other GDB bytes/line endings preserved; no-op when
+    either key exists/no brace/no teams. Tests (4 fallback/pin cases) passed
+    targeted 20 OK before revert; Velopark regen confirmed PitOrder exactly
+    once, entries 17 == AIW regular-team count, PitGroup/Vehicles 17/17,
+    added 40 lines / removed 0 (sha 3feb40ce...), sentinel also fired once,
+    scratch deleted. Quick with WIP: 428/57 pass.
+- **Pit-in runtime attempt 2 result (single variable = paired GDB keys on
+  top of sentinel), executed BEFORE the intentional revert** (archived
+  `runtime-evidence/velopark-pit-order-cell6-20261216/`): sandbox Velopark
+  AIW sentinel count 1 sha `1ee1b9fd...`; GDB pre sha `8efc0222...` -> post
+  sha `3feb40ce...` (PitOrder 1, NumberSharingPit 1, 17 Team groups,
+  Vehicles=2); TRK sha `e533ea94...`; session loaded (`PlayerFile::Restart`
+  1, 0 minidumps, cockpit rendered 97.4% non-black / 23,953 colors, mean
+  67.06) **but trace still has 1 `driver.cpp 898: Warning: No pit-spot
+  assigned` line**. Success criteria not met; no pit-in completion markers
+  evaluated (entry-level check). Config-key synthesis stopped per #19.4/#21;
+  next step is the WS1 debugger breakpoint on the `0x403620` assignment
+  (not a third guessed key).
+- Budgets: pit-in attempts spent **2/4** (attempt 1 sentinel-only; attempt 2
+  +GDB PitOrder/NumberSharingPit); full-lap stays **2/4** (attempt 3 separate
+  driver-strategy change; reserve attempt 4).
+- Docs/evidence: lane evidence archived; archive synced **1,999 entries /
+  135,824,895 bytes (2,000 files on disk)**.
+- Post-revert test state (HEAD code + docs): targeted
+  `tests.test_track_to_gtr2_fallback` 17 OK; quick **57 modules / 425 tests,
+  0 failures / 0 errors / 8 skipped, 43.0 s**; normal **80 modules / 640
+  tests, 1 failure (0 errors), 10 skipped, 407.0 s** — failure is
+  `test_race07_whole_game.WholeGameTest.test_incremental_car_conversion`
+  timing assertion (`22.5 not less than 20.1`) under host load; isolated
+  rerun **OK (38.4 s)**; superseded clean normal baseline for unchanged code
+  is `874db42` 640/80 0 fail 489.3 s. Full tier
+  not run (explicit-prompt-only).
+- Latest planner guidance integrated through #22 (`cc4ecb3`); no #23 found.
+- Locks released; worktree committed; docs consistency 8/8 OK.
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)

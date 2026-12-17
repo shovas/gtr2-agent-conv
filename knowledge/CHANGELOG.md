@@ -1,5 +1,20 @@
 # Knowledge changelog
 
+## 2026-12-16 21:25:00 -0500
+- Planner #19-#22: paired GDB PitOrder/NumberSharingPit synthesis prototype
+  derived from AIW regular TeamIndex 0..16 (17 entries, Vehicles=2; stock
+  parity 32/34 paired, 32/32 co-occur, equal counts 32/32, Vehicles=2 all;
+  Velopark regen keys once/17 entries/other bytes unchanged) tested in
+  pit-in runtime attempt 2: session loaded (0 minidumps, 97.4% non-black) but
+  trace still 1 `No pit-spot assigned`. Per #19.4/#21 config synthesis
+  stopped; prototype intentionally reverted/not shipped (disposition recorded
+  on board per #22; sentinel synthesis in 874db42 intact); next debugger
+  breakpoint on 0x403620 assignment. Pit-in budget 2/4; full-lap 2/4.
+  Evidence `runtime-evidence/velopark-pit-order-cell6-20261216/`; archive
+  synced 1,999 entries / 135,824,895 bytes (2,000 files on disk). Post-revert
+  targeted 17 OK; quick 425/57 43.0 s; normal 640/80 1 flaky timing failure
+  (isolated OK 38.4 s; unchanged-code clean baseline 874db42 489.3 s).
+
 ## 2026-12-16 21:05:00 -0500
 - Planner #18 pre-registered sentinel-only pit-in runtime attempt 1: sandbox
   AIW `TeamIndex=51` count 1 (sha `1ee1b9fd...`), GDB unchanged (no

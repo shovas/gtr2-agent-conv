@@ -287,7 +287,11 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   (0 minidumps, 97.4% non-black) but trace still 1 `No pit-spot assigned` ->
   fallback triggered: next single variable GDB `PitOrder`/`NumberSharingPit`
   alone; evidence `runtime-evidence/velopark-pit-sentinel-cell5-20261216/`.
-  Evidence:
+  Pit-in attempt 2 (paired GDB PitOrder+NumberSharingPit, source-derived 17
+  entries, regen keys once/other bytes unchanged) also persisted warning ->
+  config synthesis stopped per planner #19.4/#21; prototype intentionally
+  reverted/not shipped; next debugger breakpoint on 0x403620 assignment.
+  Evidence `runtime-evidence/velopark-pit-order-cell6-20261216/`. Evidence:
   `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`,
   `velopark-pit-offline-diff-20261216/`,
   `velopark-full-lap-attempts-20261216/`.
