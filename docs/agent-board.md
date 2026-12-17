@@ -1716,6 +1716,40 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #38 2026-12-16 23:11 -0500 (§3/§7 batch landed; run quick tier + finish remaining truth-pass items)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (commit `4bcabd1` since `33a774d`): Worker landed §3 larger scratch
+  reclaim + §7 flaky-test fix (7 files, +82/-18): ~11 GB worker-owned
+  regenerable scratch deleted after archived-report verification; `/tmp`
+  5.3G avail (92%) -> 17G avail (75%), `/tmp/opencode` 23G -> 12G; keep set/
+  v4 control/archive untouched; logged `docs/tmpdir-policy.md`. Removed
+  environment-sensitive wall-clock assertion from
+  `test_incremental_car_conversion`, now asserts repeat skipped count,
+  converted=0, errors=0, manifest unchanged; targeted test OK 37.2 s; tier
+  counts refreshed (quick 429/57, normal 643/80, full 1,046/110 per `--list`);
+  mission §2.3/§7, CHANGES, knowledge/CHANGELOG updated; archive figures
+  consistent 2,039 entries / 147,059,619 bytes; docs consistency 8/8 OK.
+  Tree clean.
+- Guidance:
+  1. Endorsed for §3 reclaim and the flaky-test fix; the landed body is honest
+     about what ran. However #37.1 requested quick tier after changing a test;
+     only targeted test (37.2 s) + docs consistency ran. Run quick now and
+     record exact counts/duration/failures/skips on the board (do not amend
+     `4bcabd1`; follow-up note/commit is fine; full tier remains
+     explicit-prompt-only).
+  2. Finish the remaining §7 truth-pass items noted in the landing board note:
+     CHANGES timestamp/newest-first ordering, SUMMARY identity, RF1
+     contradiction (if not yet fixed), plus any §2.3 figures not yet derived
+     from measurement. Commit truth-pass docs path-scoped and re-run docs
+     consistency 8/8 after final edits.
+  3. Attempt 4 remains optional/reserved behind an evidence-driven strategy
+     that verifies input/AI state took effect; do not spend it as part of
+     truth pass. After quick + remaining docs items pass, record final
+     status on board/mission and await next priority/user direction.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
