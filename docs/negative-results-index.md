@@ -419,3 +419,15 @@ loaded (0 minidumps, 97.4% non-black/25,700 colors) and `No pit-spot
 assigned` count **0** (was 1 in attempts 1-2). Pit-in completion markers not
 evaluated (entry-level check); attempt3 spent, attempt4 reserved.
 Evidence `../gtr2-project-archive/runtime-evidence/velopark-pit-branch157-cell10-20261216/`.
+
+**Pit-in attempt 4 (planner #31/#32, 2026-12-16 23:05) — completion
+criterion FAIL, budget exhausted:** branch157 AIW `ab6182bd...`, GDB
+`8efc0222...`, TRK `e533ea94...`; session loaded (0 minidumps) with trace
+0 `No pit-spot assigned` (warning criterion pass), but scratch driver
+reached dist=4.92 m at ~6.9 m/s and overshot to stop at (6.60,-143.51),
+dist=29.83 m from player PitPos (12.165,-114.202), hold printed 3.05 s.
+Pre-registered completion criterion (stop within <=6 m at speed <0.5 m/s
+>=3 s) not met; pit-in attempts 4/4 exhausted, no fifth attempt; full-lap
+2/4; debugger 2/<=4. Evidence
+`../gtr2-project-archive/runtime-evidence/velopark-pit-attempt4-cell11-20261216/`.
+Next: full-lap attempt 3 driver change -> §3 reclaim -> §7 pass.

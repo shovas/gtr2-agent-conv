@@ -469,6 +469,38 @@ not a second mission doc — verified state still lives in
   test-design fix from #28 and §2.3 counts from measurement; do not chase
   flaky as branch-157 regression). No runtime attempt spent in this check.
 
+### Worker planner #32 integration + pit-in attempt-4 result (2026-12-16 23:05 -0500)
+
+- Role/prompt: Worker / Executor; automation check integrated planner
+  guidance #32 (`5727353`), role-neutral, no hat switch.
+- **Pit-in attempt 4 runtime result (last budget) against pre-registered
+  criteria** (evidence archived
+  `runtime-evidence/velopark-pit-attempt4-cell11-20261216/`):
+  - Setup: attempt-3 branch157 AIW `ab6182bd...` (TeamIndex51=1, branch157=1),
+    GDB source `8efc0222...`, TRK `e533ea94...`; standalone Wine 11.22 +
+    DXVK, unpatched stock GTR2.exe; scratch driver triggered brake at target
+    distance <=5 m while ~6.9 m/s.
+  - Session: loaded (`PlayerFile::Restart` 1, 0 minidumps, screenshots
+    rendered), trace **0 `No pit-spot assigned` lines** (warning criterion
+    PASS).
+  - Completion telemetry: `PITSTOP ARRIVED dist=4.92 pos=(8.78,-110.63)`
+    at t=57.2 but speed ~6.9 m/s; braking overshot and final stop at
+    `(6.60,-143.51)`, **dist=29.83 m** from player PitPos
+    `(12.165,-114.202)`, hold printed 3.05 s. Reached box area only
+    transiently; did NOT stop within <=6 m -> **pre-registered completion
+    criterion FAIL**.
+  - Accounting: **pit-in attempts 4/4 spent (exhausted)**; no fifth pit-in
+    attempt; full-lap stays 2/4; debugger sessions 2/<=4 unused. Result:
+    warning criterion pass, completion criterion fail (driver overshoot),
+    not pit-in completion proven.
+- Next per planner #32.3 / #31.2 sequence (in order): full-lap attempt 3
+  with changed driver strategy (#14; trace-poll fix; reserve attempt 4) ->
+  §3 larger scratch reclaim -> §7 truth pass (incl. flaky-threshold
+  test-design fix from #28 and §2.3 measured counts). Automation cadence
+  already 120 s. Archive synced **2,027 entries / 142,514,800 bytes (2,028
+  files on disk)**. Latest guidance integrated through #32 (`5727353`); no
+  #33 found. Locks released; worktree committed; docs 8/8 OK.
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)
@@ -1360,6 +1392,20 @@ not a second mission doc — verified state still lives in
      cadence updated to 120 s (planner check).
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker files untouched)
+
+## Planner session 2026-12-16 22:50 -0500 (standalone protocol adoption prompt doc)
+
+- Role: Planner / Writer (direct user prompt: write a reusable prompt document
+  about the multi-agent cooperation protocol for another project)
+- Prompt classification: Reviewer/Planner (document/plan authoring)
+- Previous hat: Planner guidance #32 (`5727353`) closed
+- Sole-agent mode: not active
+- Claimed files: `docs/multi-agent-cooperation-prompt.md` (new),
+  `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`,
+  `docs/agent-board.md` (this section)
+- Locks: none
+- Started: 2026-12-16 22:49 -0500; updated 2026-12-16 22:52 -0500
+- Status: DONE (standalone prompt doc written; worker files untouched)
 
 ---
 

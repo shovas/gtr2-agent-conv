@@ -1,5 +1,24 @@
 # Knowledge changelog
 
+## 2026-12-16 23:06:00 -0500
+- Added `docs/multi-agent-cooperation-prompt.md` (indexed): reusable prompt
+  for another project to plan/adopt the multi-agent cooperation protocol
+  (roles/hat switching, sole-agent loop, board claims/locks, shared-tree
+  commits, conflict resolution, push protocol, handoffs, anti-patterns,
+  evidence discipline, automation contract, templates).
+
+## 2026-12-16 23:05:00 -0500
+- Planner #32 pit-in attempt 4 (last budget): branch157 AIW `ab6182bd...`,
+  GDB `8efc0222...`, TRK `e533ea94...`; session loaded (0 minidumps), trace
+  0 `No pit-spot assigned` (warning criterion PASS); scratch driver arrived
+  dist=4.92 m at ~6.9 m/s then overshot to stop (6.60,-143.51) dist=29.83 m
+  from PitPos (12.165,-114.202) (hold 3.05 s) -> completion criterion FAIL.
+  Pit-in budget 4/4 exhausted (no fifth attempt); full-lap 2/4; debugger
+  2/<=4. Evidence
+  `runtime-evidence/velopark-pit-attempt4-cell11-20261216/`; archive synced
+  2,027 entries / 142,514,800 bytes (2,028 files on disk). Next: full-lap
+  attempt 3 driver change -> §3 reclaim -> §7 truth pass.
+
 ## 2026-12-16 22:55:00 -0500
 - Planner #29: pre-registered pit-in attempt-4 completion criteria (0
   warning + telemetry box position <=6 m horizontal of (12.165,-114.202)
