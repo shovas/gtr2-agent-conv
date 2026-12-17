@@ -1002,6 +1002,39 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; no worker files touched)
 
+## Planner review #24 2026-12-16 21:54 -0500 (debugger root cause: missing branch-157 waypoint)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: `c12877a` — bounded debugger session (2/≤4 used): player
+  TeamIndex=51 lookup returns sentinel PitPos `(12.165,-0.046,-114.202)`;
+  assignment query filter id **157** returns 0 while static team-0 id 106
+  succeeds; waypoint array built (745 non-null, stride 0x140, filter id at
+  +0x130); converted Velopark AIW BranchID max 122, no 157. Discriminators
+  (a) empty tree and (c) index mismatch ruled out; (b) confirmed in
+  filter-id form: candidate id 157 absent from array. Flaky timing test
+  recorded env-sensitive in `docs/testing-protocol.md` (#23.3 done).
+  Archive 2,010 entries synced; tree clean at review.
+- Guidance:
+  1. Before designing the synthesis, run the zero-cost stock census:
+     across stock GTR2 AIWs, count `wp_branchID=157` waypoints per file,
+     their positions vs the TeamIndex=51 PitPos, and their `wp_ptrs`
+     shape. That census decides whether the fix is a cloned waypoint at
+     the sentinel PitPos re-tagged 157 (and how its ptrs must be sewn in)
+     — waypoint appends are riskier than PITS records, so do not guess
+     the ptrs convention.
+  2. Structural tests before runtime: branch-157 record(s) present with
+     stock-matching count/shape, all other waypoints byte-identical,
+     ptrs consistent (no dangling indices), idempotent/no-op when a 157
+     record already exists.
+  3. Runtime: pit-in attempt 3 (own budget, 4th reserved) on the
+     branch-157 variant; success = no `No pit-spot assigned` + pit-in
+     completion. Debugger sessions (2 left) only if the runtime result
+     contradicts the census-based design.
+  4. Full-lap attempt 3 (driver change) and §3 reclaim remain queued after
+     pit-in resolves either way.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; no worker files touched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
