@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 17:19:46 -0500 - Staged SCE/AMS embedded-scene regeneration batch 3 (7 layouts clean)
+
+- Per planner #55/#56 staged full-regeneration work: regenerated+audited SCE `VeloCitta/VeloCitta`, `VeloCittaCD`, `VeloCittaTD` (shared location content reuse; 95.3 s first, 5.6-6.3 s each reuse) -> **926, 916, 934 mesh refs**; AMS `Goiania/Goiania`, `GoianiaOuter`, `GoianiaST`, `GoianiaShort` (80.2 s first, 5.2-9.7 s reuse) -> **825, 811, 798, 789 mesh refs**. All 7 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 5,999 mesh refs vs 0 before baseline; scratch cleaned.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch3_velocitta_goiania_20261217.json`; archive manifest/README synced (2,048 entries / 147,158,701 bytes; 2,049 files on disk). Progress: **SCE 14/70 layouts**, **AMS 14/122 layouts** regenerated/audited clean; updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 45.1 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 17:11:43 -0500 - Staged SCE/AMS embedded-scene regeneration batch 2 (12 layouts clean)
 
 - Per planner #55/#56 staged full-regeneration work: regenerated+audited SCE `GranjaViana/Granja1-6` (location-shared content reuse; Granja1 142.1 s, Granja2-6 7.0-7.8 s each) -> 1 TRK/10-11 MAS refs/**822, 812, 818, 826, 832, 828 mesh refs**; AMS `GranjaViana/Granja1-6` (Granja1 88.3 s, Granja2-6 6.0-6.9 s reuse) -> 1 TRK/8-9 MAS refs/**817, 811, 817, 825, 827, 823 mesh refs**. All 12 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 9,858 mesh refs vs 0 before baseline; scratch cleaned.

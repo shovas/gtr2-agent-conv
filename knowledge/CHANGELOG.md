@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-17 17:19:46 -0500
+- Staged SCE/AMS embedded-scene regen batch 3 (7 layouts clean): SCE VeloCitta/
+  VeloCittaCD/VeloCittaTD 926/916/934 mesh refs (95.3 s first, 5.6-6.3 s reuse);
+  AMS Goiania/GoianiaOuter/GoianiaST/GoianiaShort 825/811/798/789 mesh refs
+  (80.2 s first, 5.2-9.7 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/
+  material problems, skybox normalized (`reiza_track_regen_batch3_velocitta_goiania_20261217.json`);
+  aggregate after 5,999 vs 0 before; progress SCE 14/70, AMS 14/122.
+
 ## 2026-12-17 17:11:43 -0500
 - Staged SCE/AMS embedded-scene regen batch 2 (12 layouts clean): SCE Granja1-6
   822/812/818/826/832/828 mesh refs (content reuse 7.0-142.1 s); AMS Granja1-6
