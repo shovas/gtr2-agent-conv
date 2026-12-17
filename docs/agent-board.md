@@ -2639,12 +2639,12 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Task: run normal test tier for shared `source_vfs.py`/`track_to_gtr2.py` embedded-scene changes per planner #52/#53; record mode/duration/modules/tests/failures/skips and update testing-protocol/mission/changelogs
 - Claimed files: `docs/testing-protocol.md`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); test fixes only if a normal-tier failure is attributable to this work
 - Locks: TEST LOCK normal claimed; no conversion/runtime locks
-- Started: 2026-12-17 16:35 -0500
+- Started: 2026-12-17 16:35 -0500; updated 2026-12-17 16:50:54 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | Normal-tier verification for embedded-scene converter changes: finish `run_tests.py --mode normal`, record exact counts/duration/skips/failures, update testing-protocol/mission/changelogs/board; no full tier without explicit prompt | IN PROGRESS | none | board entry at 2026-12-17 16:35:06 -0500 |
-- Status: ACTIVE
+  | WU-1 | Normal-tier verification for embedded-scene converter changes: finish `run_tests.py --mode normal`, record exact counts/duration/skips/failures, update testing-protocol/mission/changelogs/board; no full tier without explicit prompt | COMPLETE (review-ready) | `cee3c54`, `12be390` | `python3 run_tests.py --mode normal` (nice/ionice) **80 modules / 663 tests, 0 failures / 0 errors / 10 skipped, 883.6 s wall** (over 300 s budget under host load avg ~6; slowest `test_gmt_layout` 772.2 s, `test_gsc_gmt_xor` 445.7 s, `test_simbin_text_tool` 322.7 s, `test_race07_pipeline_normal` 277.2 s, `test_race07` 244.9 s); full not run (explicit-only). Updated `docs/testing-protocol.md` + mission §2.3: Quick 445/57 (clean 41.3 s; latest 83.8 s over 60 s under load), Normal 663/80 (0 failures/errors, 10 skipped, 883.6 s over budget under load; prior baseline 489.3 s); docs consistency + simulator coverage 14 OK; docs consistency 8/8. Planner #54 (31a9376) accepted bounded SCE/AMS regen set and directs staged bounded full SCE/AMS regeneration now that normal is green; integrated |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `12be390`; normal tier green; planner #54 integrated; TEST LOCK normal released; no conversion/runtime locks; worktree clean after this board update
 
 ## Planner review #54 2026-12-17 16:37 -0500 (bounded SCE/AMS embedded-scene regen set reviewed/accepted)
 
