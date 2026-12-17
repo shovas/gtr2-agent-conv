@@ -281,8 +281,13 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   source team blocks lack optional Scr fields so sentinel-only Scr affects
   `validate_aiw_grid_pits` SCR-count check; track audit does not use it).
   Full-lap attempts cell4/cell4b did not reach `LAP COMPLETE` (pit-exit turn;
-  main wp146 stop; not a converter claim); 2/4 attempts spent, pit-in own
-  budget next. Evidence:
+  main wp146 stop; not a converter claim); 2/4 attempts spent. Planner #18
+  sentinel-only runtime attempt 1: AIW TeamIndex=51 count 1 (sha
+  `1ee1b9fd...`), GDB unchanged (no PitOrder/NumberSharingPit), session loaded
+  (0 minidumps, 97.4% non-black) but trace still 1 `No pit-spot assigned` ->
+  fallback triggered: next single variable GDB `PitOrder`/`NumberSharingPit`
+  alone; evidence `runtime-evidence/velopark-pit-sentinel-cell5-20261216/`.
+  Evidence:
   `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`,
   `velopark-pit-offline-diff-20261216/`,
   `velopark-full-lap-attempts-20261216/`.

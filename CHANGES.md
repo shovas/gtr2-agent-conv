@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 21:05:00 -0500 - Integrate planner #18: sentinel-only pit-in runtime attempt 1 (warning persists; fallback triggered)
+
+- Pre-registered single-variable pit-in runtime test on converted Race07 BMW 320si + skybox-normalized GSC Velopark under standalone Wine 11.22 + DXVK: sandbox AIW received only `TeamIndex=51` sentinel (`track_to_gtr2._normalize_aiw_pit_sentinel`; AIW sha256 `1ee1b9fd...`, count 1; pre-sentinel `275c97c5...`), GDB unchanged (`8efc0222...`, no `PitOrder`/`NumberSharingPit`), TRK unchanged `e533ea94...`. Session loaded (`PlayerFile::Restart` 1, 0 minidumps, cockpit rendered 97.4% non-black / 22,418 colors) but trace still contains 1 `driver.cpp 898: Warning: No pit-spot assigned` line; success criteria not met, pre-registered fallback triggered.
+- Fallback reading per planner #18: next single variable is GDB `PitOrder`/`NumberSharingPit` tested alone (not bundled retroactively); pit-in completion markers were not evaluated in this entry-level check. Pit-in/sentinel budget 1 attempt spent; full-lap stays 2/4 (attempt 3 separate with changed driver strategy; reserve attempt 4). Evidence archived `runtime-evidence/velopark-pit-sentinel-cell5-20261216/` (summary, trace, screenshots, run log); archive synced **1,989 entries / 131,394,739 bytes (1,990 files on disk)**. Docs/board/mission updated; docs consistency 8/8 OK; no code changes this batch.
+
 ## 2026-12-16 20:45:00 -0500 - Synthesize stock-shaped TeamIndex=51 pit sentinel in converted AIWs (planner #14-#17)
 
 - Added `track_to_gtr2._normalize_aiw_pit_sentinel()`: appends GTR2's player pit sentinel `TeamIndex=51` to converted AIW `[PITS]` when absent, copying the highest team's `PitPos`/`PitOri` and emitting 3x zero `GarPos`/`GarOri`/`ScrPos`/`ScrOri` placeholders matching all 34 stock GTR2 `TeamIndex=51` records (1x PitPos/PitOri, 3x Gar/Scr keys); only the appended record changes, line endings preserved, idempotent when 51/no PITS present. Wired at loose build and archive-extraction AIW call sites with `report["aiw_pit_sentinel"]`.

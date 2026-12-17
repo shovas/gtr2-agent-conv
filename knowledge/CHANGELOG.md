@@ -1,5 +1,16 @@
 # Knowledge changelog
 
+## 2026-12-16 21:05:00 -0500
+- Planner #18 pre-registered sentinel-only pit-in runtime attempt 1: sandbox
+  AIW `TeamIndex=51` count 1 (sha `1ee1b9fd...`), GDB unchanged (no
+  PitOrder/NumberSharingPit), session loaded (`PlayerFile::Restart`, 0
+  minidumps, cockpit 97.4% non-black / 22,418 colors) but trace still 1
+  `No pit-spot assigned` -> success criteria not met; fallback triggered,
+  next single variable GDB `PitOrder`/`NumberSharingPit` alone. Pit-in/sentinel
+  budget 1 attempt spent; full-lap stays 2/4. Evidence archived
+  `runtime-evidence/velopark-pit-sentinel-cell5-20261216/`; archive synced
+  1,989 entries / 131,394,739 bytes (1,990 files on disk).
+
 ## 2026-12-16 20:45:00 -0500
 - Planner #14-#17: `track_to_gtr2._normalize_aiw_pit_sentinel()` synthesizes
   stock-shaped AIW `TeamIndex=51` player pit sentinel (last-team PitPos/PitOri

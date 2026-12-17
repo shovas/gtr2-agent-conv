@@ -370,3 +370,14 @@ wp146 stop); level 7 and pit-in runtime remain open (pit-in own budget;
 full-lap attempt 3 separate with changed driver strategy). Evidence
 `../gtr2-project-archive/runtime-evidence/velopark-pit-offline-diff-20261216/`,
 `velopark-full-lap-attempts-20261216/`.
+
+**Planner #18 sentinel-only pit-in attempt 1 (2026-12-16):** sandbox AIW
+`TeamIndex=51` count 1 (sha256 `1ee1b9fd...`), GDB unchanged (no
+`PitOrder`/`NumberSharingPit`), TRK unchanged `e533ea94...`; session loaded
+(`PlayerFile::Restart` 1, 0 minidumps, cockpit 97.4% non-black / 22,418
+colors) but trace still has 1 `No pit-spot assigned` warning -> success
+criteria not met; pre-registered fallback triggered: next single variable is
+GDB `PitOrder`/`NumberSharingPit` tested alone (not bundled); pit-in completion
+markers not evaluated (entry-level check). Pit-in/sentinel budget 1 attempt
+spent; full-lap stays 2/4. Evidence
+`../gtr2-project-archive/runtime-evidence/velopark-pit-sentinel-cell5-20261216/`.

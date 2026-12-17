@@ -65,8 +65,12 @@ confirmed sentinel fired once (`TeamIndex=51` count 1, AIW sha256
 on the cell-3 combo loaded/rendered and shifted gear but did not reach
 `LAP COMPLETE`: cell4 stalled at final pit-exit turn, cell4b exited pit at
 t=143.6 then stopped at main wp146 (123,-279) after 3 unstick cycles; level 7
-and pit-in runtime remain open (pit-in next own budget; full-lap attempt 3
-separate with changed driver strategy). Evidence
+and pit-in runtime remain open. Planner #18 sentinel-only attempt 1:
+AIW `TeamIndex=51` count 1 (sha `1ee1b9fd...`), GDB unchanged (no
+PitOrder/NumberSharingPit), session loaded (0 minidumps, 97.4% non-black) but
+trace still 1 `No pit-spot assigned` -> fallback triggered; next single
+variable is GDB `PitOrder`/`NumberSharingPit` alone; evidence
+`runtime-evidence/velopark-pit-sentinel-cell5-20261216/`. Evidence
 `runtime-evidence/velopark-full-lap-attempts-20261216/` and
 `runtime-evidence/velopark-pit-offline-diff-20261216/`. This is This is
 Wine runtime validation, not native-Windows validation.

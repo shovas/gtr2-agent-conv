@@ -175,6 +175,52 @@ not a second mission doc — verified state still lives in
   integrated through #17 (`5f7119f`); no guidance #18 found at final check.
 - Locks released; worktree committed; docs consistency 8/8 OK.
 
+### Worker planner #18 integration update (2026-12-16 21:00 -0500)
+
+- Role/prompt: Worker / Executor; automation-triggered check integrated
+  planner guidance #18 (`a171979`), role-neutral, no hat switch. Prior
+  commit `874db42`.
+- Pre-registered pit-in runtime test (guidance #18.1), single variable,
+  own budget:
+  - Setup: converted Race07 BMW 320si + skybox-normalized GSC Velopark
+    sandbox package; sandbox AIW receives ONLY the `TeamIndex=51` sentinel
+    via `track_to_gtr2._normalize_aiw_pit_sentinel` (GDB unchanged, no
+    `PitOrder`/`NumberSharingPit` bundled); standalone Wine 11.22 + DXVK,
+    unpatched stock GTR2.exe.
+  - Success criteria (pre-registered): trace contains **0** `No pit-spot
+    assigned` lines AND pit-in completion telemetry/trace markers (pit entry
+    + stop at box) recorded.
+  - Fallback reading pre-registered: if `No pit-spot assigned` persists with
+    the sentinel present, close this single-variable attempt and make GDB
+    `PitOrder`/`NumberSharingPit` the next single variable tested alone
+    (not bundled retroactively). If warning disappears but pit-in completion
+    telemetry is not demonstrated, record warning-fixed partial and keep
+    pit-in completion open; do not claim full pit-in success.
+- Full-lap attempt 3 (changed driver strategy per #14/#17: AI/autopilot or
+  grid-start; trace-poll false-match fixed) stays separate after pit-in
+  resolves either way; reserve attempt 4.
+- Housekeeping after runtime pair: §3 larger scratch reclaim, then §7 truth
+  pass with counts refreshed from `run_tests.py --list` + measured runs
+  (current measured quick 425/57, normal 640/80 from `874db42`).
+
+- RESULT of pre-registered sentinel-only pit-in single-variable attempt
+  (2026-12-16 21:05): sandbox Velopark AIW had `TeamIndex=51` count 1
+  (sha256 `1ee1b9fd...`, converted via `track_to_gtr2._normalize_aiw_pit_sentinel`;
+  pre-sentinel sha `275c97c5...`), GDB unchanged (sha `8efc0222...`, no
+  PitOrder/NumberSharingPit), TRK unchanged sha `e533ea94...`. Session loaded
+  (`PlayerFile::Restart` 1, 0 minidumps, cockpit rendered 97.4% non-black /
+  22,418 colors) BUT trace still has **1** `driver.cpp 898: Warning: No
+  pit-spot assigned` line; success criteria not met (pre-registered fallback
+  triggered). Per pre-registration next single variable is GDB
+  `PitOrder`/`NumberSharingPit` tested alone (not bundled retroactively);
+  pit-in completion markers were not evaluated in this entry-level check.
+  Pit-in/sentinel budget: 1 attempt spent; full-lap remains 2/4 attempts
+  (attempt 3 untouched). Evidence archived
+  `runtime-evidence/velopark-pit-sentinel-cell5-20261216/` (summary, trace,
+  screenshots, run log); archive synced **1,989 entries / 131,394,739 bytes
+  (1,990 files on disk)**. Latest planner guidance integrated through #18
+  (`a171979`).
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)
