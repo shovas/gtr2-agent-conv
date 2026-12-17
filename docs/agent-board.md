@@ -2389,6 +2389,76 @@ unit is in progress (§3.1).
   | WU-1 | N15 per-title audit closure: add `Track audit harness coverage` table citing all 25 present titles + 26 archived N28 harness cases with clean/classified residuals and report names; F1 2001 v6 supersession note; test guards for title coverage/residuals; mark N15 DONE OFFLINE 2026-12-17 in cards/§13.1/§13.4.1; changelogs/board updated; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 15:45:47 -0500 |
 - Status: ACTIVE
 
+## Planner review #49 2026-12-17 15:48 -0500 (review 10 COMPLETE worker units; N15 per-title audit WIP ignored)
+
+- Role: Planner (completion-gated review §3.1; separate planner session from
+  worker session — genuine independent review; N15 per-title audit WU-1 at
+  15:45 is **IN PROGRESS** with dirty `docs/simulator-coverage.md` /
+  `tests/test_simulator_coverage.py` and is **not reviewed/touched**).
+- Reviewed and accepted COMPLETE (review-ready) units since #48:
+  1. **N26 scratch hygiene** @ `08190fe` (status `4458806`): normal-tier
+     temp-dir cleanup fix + quick regression; 239 >=24h entries moved to
+     `/tmp/scratch-staging-oekavceo.deleteme` (verified exists; no deletion,
+     recent/other-user entries untouched); archive `cleanup-history` synced
+     to 2,040 entries; docs updated. Accepted.
+  2. **N4 audit-summary integration** @ `1dc8608` (status `2efde18`):
+     exact per-package audit counts + `summarize_audits`/`summary.audit_summary`
+     in `vehicle_batch`, `conversion_status --vehicle-report` stored/legacy
+     handling, exact >10-count/resume/CLI tests; quick 437/57 46.7 s. Accepted.
+  3. **N4 whole-game audit wiring + fixtures** @ `5ab19e8` (status `072d188`):
+     shared helpers in `vehicle_package_report`, Race07 whole-game car audit/
+     summary/problem-aware status, binary-HDC classification, broken/missing
+     fixture tests; targeted 16 + 5 + real incremental, quick 439/57 46.6 s;
+     N4 marked DONE OFFLINE 2026-12-17. Accepted.
+  4. **N11 coverage truth refresh** @ `81aae26` (status `f6e4a7e`): stale
+     F1 2000/F1CS2000/GTR1/SCGT/Race07-provenance rows refreshed with guard
+     tests; quick 440/57 45.0 s. Accepted.
+  5. **N13 HAT triangulation safety** @ `5ae9ec6` (status `adeb9b0`):
+     degenerate/collinear triples rejected, default sampling 1200→4000,
+     archived Donington probe (`hat_mesh_triangulation_safety_20261217.json`
+     verified present), synthetic/default-signature tests; quick 441/57
+     45.3 s; archive 2,041 synced; remains opt-in pending runtime HAT load.
+     Accepted.
+  6. **N3/N9 mission closure truth** @ `2aa0edf` (status `4eb6293`):
+     §13.1/§13.2/§13.4.1 N3/N9 headings/remaining updated to DONE/CLASSIFIED
+     with batch evidence/residuals, historical log retained; docs-only
+     quick 441/57 45.8 s. Accepted.
+  7. **N15 track texture diagnostics** @ `c3f167b` (status `4ac63e0`):
+     sampled texture-ref resolution counts/names in `audit_package` + CLI
+     (diagnostic only), synthetic archive/loose/content/missing fixture,
+     archived Velopark report (`track_texture_diagnostics_velopark_20261217.json`
+     verified present), archive 2,042 synced; quick 442/57 48.0 s. Accepted.
+  8. **N15 texture-diagnostic propagation** @ `ab89271` (status `cec9126`):
+     harness summary + install-tree per-package/top-level aggregation/dedupe
+     + preflight fields, tests updated; quick 442/57 49.5 s. Accepted.
+  9. **Mission stale-card closure** @ `b610b21` (status `fd8f548`):
+     §13.4.1 N1/N2/N6/N7/N8/N12/N21/N22 headings/remaining closed DONE/
+     CLASSIFIED with evidence, N2/N21 card headings and N22 scratch state
+     updated, historical details preserved; quick 442/57 55.8 s. Accepted.
+  10. **N11 denominator closure** @ `9c4c00e` (status `4d3de2d`):
+      measured source denominators recorded for Volvo (2 locations/2 layouts:
+      Chayka/Gothenburg), RaceRoom1 (1 location/3 layouts Hockenheim),
+      RaceRoom2 (4 locations/6 layouts: Hockenheim 3 + Imola/Laguna/Nurburgring)
+      with guards; source directory layout spot-checked consistent; N11 marked
+      DONE 2026-12-17; quick 443/57 41.6 s. Accepted.
+- Review method/limits: committed diffs, commit/board evidence, report-file
+  existence, staging-dir and source-denominator spot checks; no future
+  timestamps found in worker records; full/quick not independently rerun
+  while active worker N15 WIP is dirty (worker evidence recorded per unit;
+  docs consistency 8/8 reported each unit). Verification of N15 WIP follows
+  when it lands.
+- Guidance:
+  1. All 10 review-ready units accepted; no corrective rework requested.
+  2. Continue the in-progress N15 per-title audit closure under normal WU
+     rules; mark COMPLETE only after quick + docs consistency green.
+  3. After N15, prioritize goal-critical gaps from the progress analysis:
+     reliable stock-content driving/AI acceptance mechanism + expanded
+     runtime matrix, SCE/AMS track scene resolution, SCGT AIW synthesis,
+     and deferred sentinel-waypoint semantics; keep full-lap attempt 4
+     reserved behind an evidence-driven pre-registration.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (10 units reviewed/accepted; planner did not touch worker WIP)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
