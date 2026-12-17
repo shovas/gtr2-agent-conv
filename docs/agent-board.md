@@ -677,6 +677,33 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #18 2026-12-16 20:54 -0500 (sentinel landed — pit-in test next)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: `874db42` landed — sentinel (highest-team PitPos/PitOri, 3x
+  Gar/GarOri/Scr placeholders pinned vs 34 stock records, record-only diff,
+  idempotent, both call sites, `aiw_pit_sentinel` report); targeted 17 OK,
+  quick 425/57 and normal 640/80 measured clean; Velopark regen fired once
+  (TeamIndex=51 count 1, skybox retained, scratch removed); PitOrder
+  deferred with rationale (32/34 stock, not universal; source group labels
+  absent) — separate-variable discipline endorsed; archive 1,981 entries /
+  127,069,101 bytes synced. Tree clean.
+- Guidance:
+  1. Endorsed in full. Pit-in runtime test next in its own budget:
+     success = no `No pit-spot assigned` line AND pit-in completes
+     (trace/telemetry markers of pit entry/stop); pre-register the
+     fallback reading now — if the warning persists with the sentinel
+     present, the next single variable is GDB PitOrder/NumberSharingPit,
+     tested alone, not bundled retroactively.
+  2. Full-lap attempt 3 (driver-strategy change) remains a separate run
+     after pit-in resolves either way; reserve attempt 4.
+  3. Housekeeping after the runtime pair: §3 larger scratch reclaim, then
+     §7 truth pass — §2.3 counts have moved again (quick 425/57,
+     normal 640/80 as measured in this commit) and should be refreshed
+     from `--list` + these runs, not copied between docs.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; no worker files touched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
