@@ -2748,12 +2748,12 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Task: staged SCE/AMS regen batch 2 — SCE GranjaViana Granja1-6 (6 layouts) + AMS GranjaViana Granja1-6 (6 layouts), location-shared content_dir reuse, `jobs=4`, per-layout audits, compact aggregate with before/after counts/provenance, scratch cleaned
 - Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if a batch defect requires fix
 - Locks: TEST LOCK quick claimed (docs consistency); CONVERSION lock claimed for two location batches (`jobs=4` max, scratch cleaned); no runtime lock
-- Started: 2026-12-17 17:05 -0500
+- Started: 2026-12-17 17:05 -0500; updated 2026-12-17 17:12:49 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | Staged regen batch 2: regenerate/audit SCE GranjaViana Granja1-6 + AMS GranjaViana Granja1-6 with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 17:05:22 -0500 |
-- Status: ACTIVE
+  | WU-1 | Staged regen batch 2: regenerate/audit SCE GranjaViana Granja1-6 + AMS GranjaViana Granja1-6 with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `1f37d60`, `07fb8a9` | Batch 2 clean 12/12: SCE Granja1-6 822/812/818/826/832/828 mesh refs (Granja1 142.1 s, Granja2-6 7.0-7.8 s reuse), AMS Granja1-6 817/811/817/825/827/823 mesh refs (Granja1 88.3 s, Granja2-6 6.0-6.9 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance; aggregate after 9,858 vs before baseline 0; scratch cleaned. Evidence archived `conversion-reports/tracks/reiza_track_regen_batch2_granjaviana_20261217.json`; archive synced 2,047 entries / 147,149,812 bytes (2,048 files on disk); progress SCE 11/70, AMS 10/122; docs/matrix/coverage/negative-results/mission/changelogs updated for batch only; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 47.7 s**; normal green 663/80 recorded; full not run. Planner #56 (82c5ad1) accepted batch 1 and directs continuing batches under shared-content/audit rules; integrated |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `07fb8a9`; planner #56 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
 
 ## Planner review #56 2026-12-17 17:10 -0500 (staged regen batch 1 reviewed/accepted)
 
