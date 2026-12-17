@@ -95,6 +95,34 @@ class SimulatorCoverageTest(unittest.TestCase):
             self.assertTrue(base.split()[0] in self.matrix,
                             f"matrix lacks corpus mention for {name}")
 
+    def test_stale_f1_scgt_and_runtime_rows_refreshed(self):
+        rows = self._rows()
+        for name in ("F1 2000", "F1 Championship Season 2000"):
+            row = " ".join(rows[name])
+            self.assertIn("25/25", row)
+            self.assertIn("f12000_car_to_gtr2.py", row)
+            self.assertIn("audit-clean", row)
+            for stale in ("mapping open", "old-format mapping open",
+                          "batch probe 13 model roots"):
+                self.assertNotIn(stale, row)
+        race07 = " ".join(rows["Race 07 and all expansions"])
+        self.assertNotIn("with binary patch", race07)
+        self.assertIn("without binary patch", race07)
+        self.assertNotIn("mapping open", self.doc)
+        # Companion docs reconciled with the same verified batch evidence.
+        plan = (ROOT / "docs" / "full-conversion-plan.md").read_text(
+            encoding="utf-8")
+        self.assertNotIn("strict post-packaging rerun pending", plan)
+        self.assertIn("gtr1_full_batch_20261215.json", plan)
+        self.assertIn("56/56", plan)
+        caps = (ROOT / "CAPABILITIES.md").read_text(encoding="utf-8")
+        self.assertNotIn("GTR2 config/physics mapping remains open", caps)
+        self.assertIn("scgt_all_vehicles_20261216.json", caps)
+        vehicles = (ROOT / "knowledge" / "topics" /
+                    "vehicles.md").read_text(encoding="utf-8")
+        self.assertNotIn("GTR2 conversion mapping open", vehicles)
+        self.assertIn("scgt_all_vehicles_20261216.json", vehicles)
+
 
 if __name__ == "__main__":
     unittest.main()

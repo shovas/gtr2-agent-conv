@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 15:03:05 -0500
+- N11 coverage truth refresh: `docs/simulator-coverage.md` F1 2000/F1CS2000
+  rows updated from "mapping open" to verified `f12000_car_to_gtr2.py` 25/25
+  `.VEH` strict-valid/audit-clean (4 partial), Race07 provenance updated to
+  unpatched standalone-Wine cell 2/3; GTR1 post-packaging rerun and SCGT 56/56
+  batch captured in full-conversion-plan; CAPABILITIES/topic SCGT mapping
+  updated (13 applied/70 unmapped mappings per car) plus N4 audit-integration
+  note; mission N10 DONE/CLASSIFIED via N32, N11/N32 wording refreshed; stale
+  string guards added in simulator-coverage/docs-consistency tests.
+
 ## 2026-12-17 14:53:28 -0500
 - N4 completion: audit helpers centralized in `vehicle_package_report.py`
   (`audit_counts`, `audit_problem_count`, `compact_audit`, `summarize_audits`);

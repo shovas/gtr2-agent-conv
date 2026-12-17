@@ -106,7 +106,10 @@ class DocsTruthTest(unittest.TestCase):
                       "AMS embedded configs encrypted/unsupported",
                       "365 embedded resources decode-failed",
                       "representative `PaceCar/VectraGT_SC`",
-                      "full post-packaging vehicle batch pending (N3/N9)"):
+                      "full post-packaging vehicle batch pending (N3/N9)",
+                      "old-format mapping open",
+                      "mapping open",
+                      "cars accepted by client with binary patch"):
             self.assertNotIn(stale, doc)
 
     def test_matrix_full_plan_capabilities_corpus_summary_current(self):
@@ -120,14 +123,17 @@ class DocsTruthTest(unittest.TestCase):
         plan = _read("docs/full-conversion-plan.md")
         for stale in ("full 12-dir rerun pending",
                       "reused GTR1 TRKs still need GTR2 shared-name conventions",
-                      "12/12 top-level dirs"):
+                      "12/12 top-level dirs",
+                      "strict post-packaging rerun pending"):
             self.assertNotIn(stale, plan)
         self.assertIn("1,307/1,310", plan)
         caps = _read("CAPABILITIES.md")
-        for needle in ("90,419/90,419", "1,307/1,310", "resource_key_map"):
+        for needle in ("90,419/90,419", "1,307/1,310", "resource_key_map",
+                       "scgt_all_vehicles_20261216.json"):
             self.assertIn(needle, caps)
         for stale in ("pending inclusion in `batch_convert` roots",
-                      "79,054/79,054", "WS4)."):
+                      "79,054/79,054", "WS4).",
+                      "GTR2 config/physics mapping remains open"):
             self.assertNotIn(stale, caps)
         corpus = _read("docs/corpus-reference.md")
         self.assertIn("1,712/1,712", corpus)

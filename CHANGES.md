@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 15:03:05 -0500 - Refresh stale simulator coverage rows against verified evidence
+
+- Updated `docs/simulator-coverage.md`: F1 2000 and F1CS2000 car rows now report the verified `f12000_car_to_gtr2.py` 25/25 `.VEH` strict-valid/audit-clean results (and 4 partial car level) instead of "mapping open"; Race07 runtime provenance now records unpatched standalone-Wine cell 2/3 verification (full-lap cell open). Refreshed `docs/full-conversion-plan.md` GTR1 post-packaging rerun (19/19 roots, 232 cars, 0 invalid, external refs classified) and SCGT 56/56 batch evidence; reconciled `CAPABILITIES.md` and `knowledge/topics/vehicles.md` SCGT mapping status (56/56 clean, 13 applied/70 unmapped mappings per car) and added the 2026-12-17 audit integration note.
+- Updated mission N10 to DONE/CLASSIFIED via N32, N11 progress, N32 heading, and §13.1 queue rows; added quick stale-string guards in `tests/test_simulator_coverage.py` and `tests/test_docs_consistency.py`.
+- Tests: targeted `tests.test_simulator_coverage` + `tests.test_docs_consistency` 12 OK; docs consistency 8/8; quick **57 modules / 440 tests, 0 failures / 0 errors / 8 skipped, 45.0 s**. Normal/full not rerun.
+
 ## 2026-12-17 14:53:28 -0500 - Complete N4 vehicle audit wiring (whole-game + taxonomy fixtures)
 
 - Centralized package-audit helpers (`audit_counts`, `audit_problem_count`, `compact_audit`, `summarize_audits`) in `vehicle_package_report.py`; `vehicle_batch` keeps compatible private aliases.

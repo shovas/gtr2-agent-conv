@@ -296,7 +296,10 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   `docs/physics-compatibility.md`; flags many out-of-stock-envelope fields for
   unit/range review; no speculative rescale); `scgt_vehicle.py` parses SCGT
   `VEHICLE.MAS` `.VEH/.VHS` INI configs and pairs 56 cars x 6 CDB VRLs (0
-  structural problems; GTR2 conversion mapping open; archive
+  structural problems; `scgt_car_to_gtr2.py` maps explicit `.VEH` fields + CDB
+  VRLs to GTR2 templates and converts 56/56 packages strict-valid/audit-clean
+  with 13 applied/70 unmapped mappings per car; `scgt_all_vehicles_20261216.json`,
+  `scgt_vehicle_physics_mappings_20261216.json`; archive
   `scgt_vehicle_probe_20261215.json`).
 - **Talent/class metadata + install (2026-12-15)**: `vehicle_metadata_report.py`
   audits `.car/.veh` class/team/driver/number metadata and `.rcd` driver/talent
