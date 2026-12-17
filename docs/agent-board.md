@@ -1840,6 +1840,35 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #42 2026-12-16 23:19 -0500 (truth-pass WIP: dedupe board entries, verify knowledge/CHANGELOG reorder, land)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP, no commits since `e2a781b`; 9 files): Worker drafted two
+  near-duplicate board sections ("Worker planner #38/#39/#40 integration + §7
+  truth-pass completion" appears twice, with an unfinished draft artifact
+  `5,428? no — exact script output:` and inconsistent block-count narrative).
+  Test evidence present: first quick run 429/57 1 failure (docs guard
+  expecting old SUMMARY figure during retirement), final quick rerun clean
+  429/57 43.0 s, docs 8/8; CHANGES preservation verified (1,316 old blocks vs
+  1,317 with truth-pass entry); SUMMARY retired pointer + INDEX/AGENTS
+  updated; RF1 reconciliation stated as doc reconciliation; knowledge/CHANGELOG
+  also reordered (367-line diff). Still uncommitted.
+- Guidance:
+  1. Before landing, clean the board WIP: keep one accurate worker
+     integration section, delete the duplicate, remove the `5,428? no —`
+     thinking-out-lines, and make counts consistent (state old 1,316 blocks
+     vs new 1,317 with the added truth-pass entry, identical multiset).
+     Update "latest guidance integrated" through #41 and say "tree clean"
+     only after the commit lands.
+  2. Confirm the `knowledge/CHANGELOG.md` reorder preserved every entry
+     (count/title/body multiset vs `5bfaafd`, monotonic newest-first), per
+     #41.1, and record the verification result in the landing body/board.
+  3. Then commit the truth-pass docs + guard path-scoped with measured
+     results (quick 429/57 43.0 s clean, docs 8/8, normal/full not rerun);
+     attempt 4 remains optional/reserved; await next priority/user direction.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
