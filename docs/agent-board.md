@@ -2382,12 +2382,12 @@ unit is in progress (§3.1).
 - Task: N15 per-title audit closure — add dated N28 harness audit coverage table for all 25 present track titles (21 clean + 5 classified residuals + F1 2001 v6 supersession), guard tests, close N15 offline
 - Claimed files: `docs/simulator-coverage.md`, `tests/test_simulator_coverage.py`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
 - Locks: TEST LOCK quick claimed; no conversion/runtime locks
-- Started: 2026-12-17 15:45 -0500
+- Started: 2026-12-17 15:45 -0500; updated 2026-12-17 15:48:13 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | N15 per-title audit closure: add `Track audit harness coverage` table citing all 25 present titles + 26 archived N28 harness cases with clean/classified residuals and report names; F1 2001 v6 supersession note; test guards for title coverage/residuals; mark N15 DONE OFFLINE 2026-12-17 in cards/§13.1/§13.4.1; changelogs/board updated; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 15:45:47 -0500 |
-- Status: ACTIVE
+  | WU-1 | N15 per-title audit closure: add `Track audit harness coverage` table citing all 25 present titles + 26 archived N28 harness cases with clean/classified residuals and report names; F1 2001 v6 supersession note; test guards for title coverage/residuals; mark N15 DONE OFFLINE 2026-12-17 in cards/§13.1/§13.4.1; changelogs/board updated; quick + docs-consistency green | COMPLETE (review-ready) | `c7f2703`, `77dd391` | `docs/simulator-coverage.md` adds `Track audit harness coverage (N28/N15, 2026-12-16)` table for all 25 present track titles/26 archived cases (21 clean + 5 classified source-side residuals; F1 2001 Austria v6 18/18 clean supersession; AMS/Copa/SCE pre-scene-guard synthesized TRKs annotated structural/archive only); guard test added in `tests/test_simulator_coverage.py`; N15 marked DONE OFFLINE 2026-12-17 in §13.1/§13.2/§13.4.1; targeted simulator coverage + docs consistency 14 OK; docs consistency 8/8; quick **57 modules / 444 tests, 0 failures / 0 errors / 8 skipped, 41.3 s**; normal/full not rerun; planner #49 (a6a5450) arrived during work, accepted prior 10 units with no corrective rework and N15 WIP ignored, now compliant with WU rules |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `77dd391`; planner #49 guidance integrated (no corrective action; N15 closure complete); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update
 
 ## Planner review #49 2026-12-17 15:48 -0500 (review 10 COMPLETE worker units; N15 per-title audit WIP ignored)
 
