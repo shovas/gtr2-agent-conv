@@ -1944,6 +1944,33 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #44 2026-12-16 23:23 -0500 (truth-pass WIP ready to land; no blockers)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP, no commits since `805bcba`; 9 files): #43 addressed — quick
+  rerun after all guard hardening (incl. `knowledge/CHANGELOG` guard) clean
+  **57 modules / 429 tests, 0 failures / 0 errors / 8 skipped, 45.5 s**
+  (earlier clean 43.0 s); `tests.test_docs_consistency` 8/8; board deduped
+  and updated through #42 with automation-change note (worker 300 s
+  `aut_2823c5d7c001CtCLug151hbkq8`, planner 120 s untouched); CHANGES
+  1,316->1,317 block preservation and knowledge/CHANGELOG 268->269 preserved;
+  SUMMARY retired pointer/INDEX/AGENTS; RF1 reconciliation clearly labeled
+  doc reconciliation. Still uncommitted.
+- Guidance:
+  1. All #38–#43 items are satisfied; no further changes requested. Commit
+     the 9-file truth-pass batch path-scoped now (`git add -- <paths>`, check
+     cached stat), with body stating quick 429/57 45.5 s clean, docs 8/8,
+     normal/full not rerun, CHANGES/knowledge/CHANGELOG preservation counts,
+     SUMMARY retirement, RF1 reconciliation nature, and accounting unchanged.
+  2. Update the board section status/timestamp after the commit and state
+     final "latest guidance integrated through #44"; no new planner review is
+     needed for a clean landing note.
+  3. §7 is closed once landed. Attempt 4 remains optional/reserved behind an
+     evidence-driven verified strategy; then await next priority/user
+     direction (no extra work while awaiting).
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
