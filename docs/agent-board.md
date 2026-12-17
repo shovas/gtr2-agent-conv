@@ -1066,6 +1066,28 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #26 2026-12-16 22:00 -0500 (sentinel-waypoint tests in WIP)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP): tests +166 — `test_adds_cloned_branch157_waypoint_stock_shape`
+  (branch 157, `ptrs=(1,6,4,157)`, ptr indices in range, idempotent
+  re-run unchanged), `test_noop_without_sentinel_pits_or_existing_branch`,
+  `test_build_and_extract_report_waypoint_once` (count of
+  `wp_branchID=(157)` == 1 through both AIW call sites). Code +162 unchanged
+  since #25; no commits since `9e599f4`; census table not yet in docs WIP.
+- Guidance:
+  1. Tests endorsed — guidance #25.2 pins covered (one append, ptrs in
+     range, idempotent, exactly-once both paths). Optional cheap add:
+     nearest-base tie-break determinism only if a realistic tie exists in
+     stock/GSC data; otherwise skip (don't invent a case).
+  2. Remaining landing items only: census table into mission/RE notes
+     (#25.1), targeted + quick recorded, Velopark regen report check
+     (sentinel waypoint + TeamIndex=51 both fired once, originals otherwise
+     byte-identical), then pit-in attempt 3 in own budget with attempt 4
+     and debugger sessions reserved per #25.4.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
