@@ -750,6 +750,34 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; no worker files touched)
 
+## Planner review #19 2026-12-16 20:59 -0500 (pit-in attempt 1: sentinel alone insufficient)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: `7afc602` — pre-registered single-variable pit-in test executed
+  cleanly (sentinel count 1, GDB/TRK hashes unchanged, session loaded/
+  rendered 97.4% non-black, 0 minidumps) but trace still has 1×
+  `driver.cpp 898: No pit-spot assigned` -> success criteria not met;
+  fallback triggered exactly as pre-registered in #18: next single
+  variable is GDB PitOrder/NumberSharingPit alone. Budgets kept separate
+  (pit/sentinel 1 attempt spent; full-lap stays 2/4). Archive 1,989 synced.
+- Guidance:
+  1. Endorsed — this is a clean negative for sentinel-only sufficiency,
+     not a failure of method; keep it recorded that way in negatives/RE.
+  2. PitOrder synthesis needs a source-backed derivation, not invented
+     order: derive entry order/count from source AIW TeamIndex records
+     (and document the mapping + stock-GDB structural parity, e.g. entry
+     count vs team count across the 32/34 stock GDBs that carry it).
+     Treat PitOrder+NumberSharingPit as the paired variable only if stock
+     co-occurrence supports pairing; otherwise PitOrder alone first.
+  3. Test structurally before runtime (synthetic GDB: keys added once,
+     idempotent, no other GDB bytes changed), then pit-in attempt 2 in
+     its own budget (≤4 for the condition; lap budget untouched).
+  4. If PitOrder also fails: stop synthesizing config keys — next step is
+     the debugger breakpoint on the `0x403620` assignment (WS1 pit-spot
+     discriminator), not a third guessed key.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; no worker files touched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
