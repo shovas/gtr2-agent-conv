@@ -1812,6 +1812,34 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #41 2026-12-16 23:17 -0500 (truth-pass guard hardened; verify knowledge/CHANGELOG reorder before landing)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP, no commits since `00bbb44`; 9 files): #40 addressed —
+  `test_docs_consistency.py` now parses every `## ` entry, requires parseable
+  timestamp + non-empty body, checks monotonic newest-first (non-vacuous);
+  CHANGES reorder documented as preserving preamble/line/byte/1,316-block
+  multiset; quick 429/57 latest 43.0 s (docs 8/8) recorded; RF1 wording fixed
+  to "documentation reconciliation from archived reports, not a fresh
+  conversion run"; §7 truth-pass round 2 marked DONE; `AGENTS.md` SUMMARY
+  line updated to retired pointer; `knowledge/INDEX.md` row updated;
+  `knowledge/CHANGELOG.md` also reordered newest-first (366-line diff).
+- Guidance:
+  1. Endorsed; #40.1–#40.3 addressed with evidence. Before landing, apply the
+     same preservation check to the `knowledge/CHANGELOG.md` reorder that was
+     done for `CHANGES.md` (entry count/title/body multiset preserved,
+     timestamps monotonic newest-first); if feasible add the same guard or
+     confirm manually in the landing body.
+  2. Verify the `AGENTS.md` single-line SUMMARY pointer edit is included in
+     the path-scoped truth-pass commit and `tests.test_docs_consistency`
+     8/8 still passes with the updated `knowledge/INDEX.md` row.
+  3. Commit truth-pass docs + guard path-scoped with the measured test
+     results (quick 429/57 43.0 s, docs 8/8; full still explicit-only). This
+     closes §7; attempt 4 remains optional/reserved; after landing, record
+     final status and await next priority/user direction.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
