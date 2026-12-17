@@ -79,7 +79,8 @@ class TrackPackageReportTest(unittest.TestCase):
                 "MASFile=Misc.gtr\r\n"
                 "MASFile=TeamMaps2.gtr\r\n"
                 "MASFile=Skies_central.gtr\r\n"
-                "MASFile=Missing.gtr\r\n", encoding="latin-1")
+                "MASFile=Missing.gtr\r\n"
+                "  MeshFile=M0.GMT\r\n", encoding="latin-1")
             res = reporter.audit_package(pkg, sample_gmt=1)
             self.assertIn("missing.gtr", res["missing_mas"])
             self.assertNotIn("misc.gtr", res["missing_mas"])
@@ -87,6 +88,7 @@ class TrackPackageReportTest(unittest.TestCase):
             self.assertNotIn("skies_central.gtr", res["missing_mas"])
             self.assertNotIn("track.gtr", res["missing_mas"])
             self.assertEqual(res["trk_refs"], 6)
+            self.assertEqual(res["trk_scene_problems"], [])
             # Adding the missing archive resolves the audit.
             _archive(pkg / "missing.GTR", 1)
             res2 = reporter.audit_package(pkg, sample_gmt=1)
@@ -94,6 +96,25 @@ class TrackPackageReportTest(unittest.TestCase):
             code = reporter.main(["track_package_report.py", str(Path(td)),
                                   "--audit"])
             self.assertEqual(code, 0)
+
+    def test_empty_trk_scene_is_reported_as_problem(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = Path(td) / "EmptyScene"
+            pkg.mkdir()
+            _archive(pkg / "Track.gtr", 1)
+            (pkg / "Track.trk").write_text(
+                "CUBEASF\r\nSearchPath=.\r\nMASFile=Track.gtr\r\n",
+                encoding="latin-1")
+            res = reporter.audit_package(pkg, sample_gmt=0)
+            self.assertEqual(res["trks"], 1)
+            self.assertEqual(res["trk_mesh_refs"], 0)
+            self.assertTrue(res["trk_scene_problems"])
+            self.assertIn("no MeshFile scene references",
+                          res["trk_scene_problems"][0])
+            code = reporter.main(["track_package_report.py", str(Path(td)),
+                                  "--audit"])
+            self.assertEqual(code, 1)
 
     def test_audit_package_content_dir_resolves_shared_archives(self):
         with tempfile.TemporaryDirectory(

@@ -40,6 +40,7 @@ def _tree_stats(root: Path) -> tuple[int, int]:
 def _track_problem_count(result: dict) -> int:
     return (len(result.get("missing_mas", []))
             + len(result.get("missing_trk_meshes", []))
+            + len(result.get("trk_scene_problems", []))
             + len(result.get("aiw_problems", []))
             + len(result.get("gdb_problems", []))
             + len(result.get("gmt_parse_errors", []))
@@ -543,7 +544,8 @@ def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
         "target": str(root), "exists": root.is_dir(),
         "car_packages": [], "cars": 0, "classes": {},
         "track_packages": [], "trk_total": 0, "trk_mesh_refs": 0,
-        "missing_trk_meshes": 0, "hat_files": 0, "hat_valid": 0,
+        "missing_trk_meshes": 0, "trk_scene_problems": 0,
+        "hat_files": 0, "hat_valid": 0,
         "track_gmt_sampled": 0, "track_material_warnings": 0,
         "track_material_warning_names": {}, "track_material_warning_samples": [],
         "track_problems": [],
@@ -609,6 +611,8 @@ def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
                      "problems": problems,
                      "missing_mas": audit.get("missing_mas", [])[:10],
                      "missing_trk_meshes": audit.get("missing_trk_meshes", [])[:10],
+                     "trk_scene_problems": audit.get(
+                         "trk_scene_problems", [])[:10],
                      "aiw_problems": audit.get("aiw_problems", [])[:10],
                      "gdb_problems": audit.get("gdb_problems", [])[:10],
                      "gmt_parse_errors": audit.get("gmt_parse_errors", [])[:10],
@@ -618,6 +622,8 @@ def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
             result["trk_mesh_refs"] += entry["trk_mesh_refs"]
             result["missing_trk_meshes"] += len(
                 audit.get("missing_trk_meshes", []))
+            result["trk_scene_problems"] += len(
+                audit.get("trk_scene_problems", []))
             result["hat_files"] += entry["hat_files"]
             result["hat_valid"] += entry["hat_valid"]
             result["track_gmt_sampled"] += entry["gmt_sampled"]
@@ -793,6 +799,8 @@ def assemble_install(
                 entry["hat_valid"] = audit.get("hat_valid", 0)
                 entry["missing_trk_meshes"] = len(
                     audit.get("missing_trk_meshes", []))
+                entry["trk_scene_problems"] = len(
+                    audit.get("trk_scene_problems", []))
                 entry["hat_problems"] = len(audit.get("hat_problems", []))
             if kind == "car":
                 entry["metadata"] = _compact_car_metadata(

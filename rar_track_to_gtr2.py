@@ -81,6 +81,7 @@ def _audit_summary(audit: dict) -> dict:
     problems = (
         len(audit.get("missing_mas", []))
         + len(audit.get("missing_trk_meshes", []))
+        + len(audit.get("trk_scene_problems", []))
         + len(audit.get("aiw_problems", []))
         + len(audit.get("gdb_problems", []))
         + len(audit.get("gmt_parse_errors", []))
@@ -92,6 +93,7 @@ def _audit_summary(audit: dict) -> dict:
         "trk_mesh_refs": audit.get("trk_mesh_refs", 0),
         "missing_mas": audit.get("missing_mas", []),
         "missing_trk_meshes": audit.get("missing_trk_meshes", []),
+        "trk_scene_problems": audit.get("trk_scene_problems", []),
         "aiw_files": audit.get("aiw_files", 0),
         "aiw_problems": audit.get("aiw_problems", []),
         "aiw_total_waypoints": audit.get("aiw_total_waypoints", 0),
@@ -242,6 +244,8 @@ def convert_all(family: str, target_root: str | Path, *,
         "missing_mas": sum(len(a["missing_mas"]) for a in audits),
         "missing_trk_meshes": sum(
             len(a["missing_trk_meshes"]) for a in audits),
+        "trk_scene_problems": sum(
+            len(a.get("trk_scene_problems", [])) for a in audits),
         "gmt_sampled": sum(a["gmt_sampled"] for a in audits),
         "gmt_parse_errors": sum(
             len(a["gmt_parse_errors"]) for a in audits),

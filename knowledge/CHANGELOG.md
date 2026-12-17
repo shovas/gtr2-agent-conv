@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-17 11:53:00 -0500
+- Non-vacuous track validation: `audit_package` flags TRKs with zero
+  `MeshFile` scene references as `trk_scene_problems`, propagated through
+  harness/install/rar/scgt summaries; archived SCE 24/24 and AMS 35/36
+  old-failed packages contain synthesized empty TRKs (source lacks SCE
+  .scn/.trk; AMS only Caruaru .scn), so prior audit-clean was vacuous for
+  scene/playability; structural archive conversion only. Tests added.
+
 ## 2026-12-16 23:32:00 -0500
 - Multi-agent protocol timestamp integrity: timestamps must be actual current/
   commit times (never prefilled/guessed/future); invalid/future worker

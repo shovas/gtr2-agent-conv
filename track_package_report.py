@@ -137,7 +137,7 @@ def audit_package(package: Path, content_dir: Path | None = None,
         "package": str(package), "trks": 0, "trk_refs": 0,
         "trk_searchpaths": 0, "trk_searchpath_samples": [],
         "trk_mesh_refs": 0, "missing_trk_meshes": [],
-        "trk_hat_target_meshes": 0,
+        "trk_scene_problems": [], "trk_hat_target_meshes": 0,
         "missing_mas": [], "aiw_files": 0, "aiw_problems": [],
         "aiw_total_waypoints": 0, "aiw_grid_entries": 0,
         "aiw_features": [],
@@ -170,9 +170,16 @@ def audit_package(package: Path, content_dir: Path | None = None,
                 continue
             if name not in result["missing_mas"]:
                 result["missing_mas"].append(name)
-        for ref in stt.parse_trk_refs(text)["mesh"]:
-            if ref:
-                trk_mesh_refs.add(ref)
+        mesh_refs = [ref for ref in stt.parse_trk_refs(text)["mesh"] if ref]
+        trk_mesh_refs.update(mesh_refs)
+        if not mesh_refs:
+            # A valid-looking TRK with no MeshFile instances is an empty scene:
+            # archives may convert cleanly while the package cannot render.
+            # This guard catches synthesized placeholders and failed SCN->TRK
+            # extraction instead of reporting them audit-clean.
+            result["trk_scene_problems"].append(
+                f"{trk.name}: no MeshFile scene references "
+                "(empty/synthesized TRK)")
         result["trk_hat_target_meshes"] += len(re.findall(
             r"(?im)^\s*MeshFile\s*=\s*\S+.*\bHATTarget\s*=\s*True\b",
             text))
@@ -354,6 +361,7 @@ def main(argv: list[str]) -> int:
             res = audit_package(pkg, content_dir=content)
             problems = (len(res["missing_mas"])
                         + len(res["missing_trk_meshes"])
+                        + len(res["trk_scene_problems"])
                         + len(res["aiw_problems"])
                         + len(res["gdb_problems"])
                         + len(res["gmt_parse_errors"])
@@ -363,6 +371,7 @@ def main(argv: list[str]) -> int:
             print(f"{pkg.name:44s} trks={res['trks']} refs={res['trk_refs']} "
                   f"missing={len(res['missing_mas'])} "
                   f"mesh={len(res['missing_trk_meshes'])} "
+                  f"scene={len(res['trk_scene_problems'])} "
                   f"aiw={len(res['aiw_problems'])} gdb={len(res['gdb_problems'])} "
                   f"hat={res['hat_files']}/{len(res['hat_problems'])} "
                   f"gmt={res['gmt_sampled']}/{len(res['gmt_parse_errors'])} "
@@ -371,7 +380,7 @@ def main(argv: list[str]) -> int:
                   + (f" missing_mesh={res['missing_trk_meshes'][:4]}" if res['missing_trk_meshes'] else ""))
             if problems:
                 for key in ("missing_mas", "missing_trk_meshes",
-                            "aiw_problems", "gdb_problems",
+                            "trk_scene_problems", "aiw_problems", "gdb_problems",
                             "gmt_parse_errors", "hat_problems"):
                     for item in res[key][:3]:
                         print(f"    {key}: {item}")

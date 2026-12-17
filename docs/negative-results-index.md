@@ -442,3 +442,9 @@ counter increment. Full-lap budget 3/4 spent; attempt 4 reserved for a
 distinct strategy (grid-start/race-weekend AI or retuned scripted path);
 pit-in closed 4/4; debugger 2/<=4. Evidence
 `../gtr2-project-archive/runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`.
+
+## 12. Vacuous track-package validation — synthesized empty TRKs (2026-12-17)
+
+| Rejected hypothesis | Evidence | Reconsider when |
+|---|---|---|
+| "Audit reports 0 problems / written counts match disk" proves a complete playable converted track | `track_package_report.audit_package` counted missing references but treated TRKs with zero `MeshFile` scene references as clean; archived reports show 24/24 old-failed SCE packages and 35/36 old-failed AMS packages had 0 `trk_mesh_refs` because source `Locations` has only 0 `.scn`/0 `.trk` across 70 SCE layouts and 2 `.scn` (Caruaru)/0 `.trk` across 151 AMS layouts. Converter synthesized minimal SCN/TRK placeholders; archives convert but no scene instances reference geometry. | Guard added: any TRK with zero `MeshFile` references is now a `trk_scene_problems` problem propagated through audit/harness/install-tree/rar/scgt summaries. Revisit SCE/AMS tracks only with decoded source scene placement or a documented scene-generation pipeline plus runtime acceptance; archive/GMT conversion alone is structural only. |

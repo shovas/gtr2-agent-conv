@@ -310,6 +310,7 @@ def _run_rar_track(converter: str, source: Path | None,
 def _audit_problem_count(audit: dict) -> int:
     return (len(audit.get("missing_mas", []))
             + len(audit.get("missing_trk_meshes", []))
+            + len(audit.get("trk_scene_problems", []))
             + len(audit.get("aiw_problems", []))
             + len(audit.get("gdb_problems", []))
             + len(audit.get("gmt_parse_errors", []))
@@ -320,6 +321,7 @@ def _audit_summary(audit: dict) -> dict:
     problems = {
         "missing_mas": len(audit.get("missing_mas", [])),
         "missing_trk_meshes": len(audit.get("missing_trk_meshes", [])),
+        "trk_scene_problems": len(audit.get("trk_scene_problems", [])),
         "aiw_problems": len(audit.get("aiw_problems", [])),
         "gdb_problems": len(audit.get("gdb_problems", [])),
         "gmt_parse_errors": len(audit.get("gmt_parse_errors", [])),
@@ -330,6 +332,7 @@ def _audit_summary(audit: dict) -> dict:
         "trk_refs": audit.get("trk_refs", 0),
         "trk_searchpaths": audit.get("trk_searchpaths", 0),
         "trk_mesh_refs": audit.get("trk_mesh_refs", 0),
+        "trk_scene_problems": audit.get("trk_scene_problems", [])[:10],
         "aiw_files": audit.get("aiw_files", 0),
         "aiw_total_waypoints": audit.get("aiw_total_waypoints", 0),
         "aiw_grid_entries": audit.get("aiw_grid_entries", 0),

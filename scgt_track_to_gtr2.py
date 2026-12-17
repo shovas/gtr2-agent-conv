@@ -578,6 +578,7 @@ def convert_all_layouts(scene_mas: str | Path, scgt_root: str | Path,
                 problems = (
                     len(aud.get("missing_mas", []))
                     + len(aud.get("missing_trk_meshes", []))
+                    + len(aud.get("trk_scene_problems", []))
                     + len(aud.get("aiw_problems", []))
                     + len(aud.get("gdb_problems", []))
                     + len(aud.get("gmt_parse_errors", []))
@@ -592,6 +593,7 @@ def convert_all_layouts(scene_mas: str | Path, scgt_root: str | Path,
                     "problem_count": problems,
                     "missing_mas": aud.get("missing_mas", []),
                     "missing_trk_meshes": aud.get("missing_trk_meshes", []),
+                    "trk_scene_problems": aud.get("trk_scene_problems", []),
                     "gdb_problems": aud.get("gdb_problems", []),
                     "gmt_parse_errors": aud.get("gmt_parse_errors", []),
                     "problems": problems,
@@ -630,6 +632,9 @@ def convert_all_layouts(scene_mas: str | Path, scgt_root: str | Path,
             if x.get("audit")),
         "missing_trk_meshes": sum(
             len(x["audit"]["missing_trk_meshes"]) for x in layouts
+            if x.get("audit")),
+        "trk_scene_problems": sum(
+            len(x["audit"].get("trk_scene_problems", [])) for x in layouts
             if x.get("audit")),
         "package_bytes": sum(x["package_bytes"] for x in layouts),
     }

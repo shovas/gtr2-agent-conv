@@ -80,6 +80,22 @@ class TrackAuditHarnessTest(unittest.TestCase):
             self.assertEqual(saved["status"], "clean")
             self.assertEqual(saved["audit"]["trk_refs"], 1)
 
+    def test_empty_trk_scene_marks_case_problems(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            td = Path(td)
+            src, pkg = self._fixture(td)
+            (pkg / "Track.trk").write_text(
+                "CUBEASF\r\nSearchPath=.\r\nMASFile=Track.gtr\r\n",
+                encoding="latin-1")
+            res = harness.run_case(
+                "gsc", "EmptyScene", converter="existing",
+                source=src, package=pkg, sample_gmt=0)
+            self.assertEqual(res["status"], "problems")
+            self.assertEqual(res["audit"]["problem_count"], 1)
+            self.assertEqual(res["audit"]["problems"]["trk_scene_problems"], 1)
+            self.assertTrue(res["audit"]["trk_scene_problems"])
+
     def test_conversion_summary_bmw_and_scgt(self):
         scgt = harness._conversion_summary("scgt", {
             "archives": {"A.mas": {"converted": 2, "copied": 1, "failed": 0}},

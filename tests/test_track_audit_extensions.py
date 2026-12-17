@@ -83,6 +83,23 @@ class TrackAuditExtensionsTest(unittest.TestCase):
             res2 = reporter.audit_package(pkg, sample_gmt=0)
             self.assertEqual(res2["missing_trk_meshes"], [])
 
+    def test_empty_synthesized_trk_scene_is_flagged(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = Path(td) / "EmptyScenePkg"
+            pkg.mkdir()
+            entries = [mas_tool.Entry(name="body.gmt", offset=0, size=4,
+                                      zsize=0, data=b"GMT!")]
+            mas_tool.write_archive(pkg / "Track.gtr", entries, mas_type=0)
+            (pkg / "Track.trk").write_text(
+                "CUBEASF\r\nSearchPath=.\r\nMASFile=Track.gtr\r\n",
+                encoding="latin-1")
+            res = reporter.audit_package(pkg, sample_gmt=0)
+            self.assertEqual(res["trks"], 1)
+            self.assertEqual(res["trk_mesh_refs"], 0)
+            self.assertEqual(len(res["trk_scene_problems"]), 1)
+            self.assertIn("Track.trk", res["trk_scene_problems"][0])
+
     def test_loose_gmt_files_are_sampled(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

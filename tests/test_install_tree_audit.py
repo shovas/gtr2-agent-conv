@@ -94,6 +94,21 @@ class InstallTreeAuditTest(unittest.TestCase):
             out3 = install_tree.audit_install_tree(root, sample_gmt=0)
             self.assertEqual(out3["status"], "ok", out3["problems"])
 
+    def test_empty_trk_scene_marks_track_problems(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = self._target(Path(td))
+            (root / "Locations" / "TrackA" / "Track.trk").write_text(
+                "CUBEASF\r\nSearchPath=.\r\nMASFile=Track.gtr\r\n",
+                encoding="latin-1")
+            out = install_tree.audit_install_tree(root, sample_gmt=0)
+            self.assertEqual(out["status"], "problems")
+            self.assertEqual(out["trk_scene_problems"], 1)
+            self.assertEqual(len(out["track_problems"]), 1)
+            self.assertEqual(
+                out["track_packages"][0]["trk_scene_problems"],
+                ["Track.trk: no MeshFile scene references (empty/synthesized TRK)"])
+
     def test_multi_track_assembly_and_audit(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
