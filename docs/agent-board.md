@@ -501,6 +501,42 @@ not a second mission doc — verified state still lives in
   files on disk)**. Latest guidance integrated through #32 (`5727353`); no
   #33 found. Locks released; worktree committed; docs 8/8 OK.
 
+### Worker planner #33 integration + full-lap attempt-3 pre-registration (2026-12-16 23:20 -0500)
+
+- Role/prompt: Worker / Executor; automation check integrated planner
+  guidance #33 (`fc6c952`), role-neutral, no hat switch.
+- Accounting confirmed: pit-in budget closed **4/4** (no fifth pit-in
+  attempt); debugger **2/<=4** unused (only for documented contradiction);
+  full-lap **2/4** used, two attempts remain.
+- **Full-lap attempt 3 pre-registered BEFORE spending it** (#33.2):
+  - Setup fixed: converted Race07 BMW 320si + skybox-normalized GSC Velopark
+    with branch157 AIW `ab6182bd...` (TeamIndex51=1, branch157=1), GDB
+    source `8efc0222...`, TRK `e533ea94...`; standalone Wine 11.22 + DXVK;
+    unpatched stock GTR2.exe SHA `0d355d...`.
+  - Changed driver strategy (controlled variable vs attempts 1-2 scripted
+    throttle/steer): use **in-game AI control** toggled after DRIVE spawn
+    (PLR `Toggle AI Control` DIK 23 -> X key 'i'), with harness trace-poll
+    fixed to ignore nonfatal `Error loading ...lma` warning (abort only on
+    `CUBE error`/`Game::Exit`), max 240 s in-session observation, telemetry
+    sampled every 0.5 s into CSV. Attempt 4 reserved for a distinct
+    follow-up strategy (e.g., grid-start/retuned scripted path) if this
+    fails; no retry within attempt 3.
+  - Observable success criteria written before run:
+    1. session entry `PlayerFile::Restart`, 0 minidumps, cockpit rendered
+       (non-black screenshot), telemetry vehicle name `BMW 320si E90 2008`
+       (or nonzero), trace 0 `No pit-spot assigned`;
+    2. completed lap: telemetry `lap` counter increments >=+1 from session
+       start (start_lap -> end_lap), recorded with elapsed time, max speed,
+       displacement/path progress and screenshot; if lap counter does not
+       increment, attempt 3 is FAIL (record max progress/last state).
+  - Fallback readings if fail: record exact stall/position/minidump/trace
+    and continue to attempt 4 distinct strategy, then #33.3 sequence.
+- Next after attempt 3 either way (#33.3 / #31.2): full-lap attempt3 result
+  recorded against pre-registered criteria -> §3 larger scratch reclaim ->
+  §7 truth pass (flaky-threshold test-design fix from #28, §2.3 measured
+  counts, doc/archive consistency). Hot-file hunk discipline noted (#33.4):
+  other-agent WIP hunks left unstaged (knowledge/INDEX.md earlier).
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)

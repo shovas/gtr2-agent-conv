@@ -457,6 +457,18 @@ long-term; bounded investigation budgets per step).
   Evidence `../gtr2-project-archive/runtime-evidence/velopark-pit-attempt4-cell11-20261216/`.
   Next per #31.2/#32.3: full-lap attempt 3 driver change -> §3 reclaim ->
   §7 truth pass (incl. flaky-threshold test-design fix and measured counts).
+  **Full-lap attempt 3 pre-registered (planner #33, 2026-12-16 23:20):**
+  fixed setup = branch157 AIW `ab6182bd...`, GDB source `8efc0222...`, TRK
+  `e533ea94...`, standalone Wine 11.22+DXVK, unpatched stock GTR2.exe;
+  changed driver strategy = in-game AI control toggle after DRIVE spawn
+  (PLR key DIK 23/'i') + harness trace-poll fixed to ignore nonfatal `.lma`
+  warning (abort only `CUBE error`/`Game::Exit`), 240s telemetry CSV.
+  Success = session `PlayerFile::Restart`/0 minidumps/rendered/name nonzero/
+  trace 0 `No pit-spot assigned` AND telemetry lap counter increments >=+1
+  (record start/end lap, elapsed, max speed, progress, screenshot). Failure
+  = record last state/max progress; attempt4 reserved for distinct strategy;
+  no retry within attempt3. Pit-in budget closed 4/4 (no fifth attempt);
+  debugger 2/<=4 unused; full-lap 2/4 before attempt3.
 - **Verified**: 67/67 tracks, 33/33 cars; full-lap driving on BMW 320si (stock harness);
   task #2 (2026-12-11): `_fix_hdc_tire_settings` appends all 6 critical keys to binary
   Race07 `.hdc` (6/6 verified); 51/52 sandbox HDCs have all keys (exception: stock SafetyCar).
@@ -1135,7 +1147,7 @@ long-term; bounded investigation budgets per step).
 |---|---|---|---|
 | 1 | FootController null crash @ 0x432070 | **RESOLVED + RUNTIME VERIFIED 2026-12-16** | `_fix_hdc_tire_settings()` appends 6 GTR2-only HDC keys; cell 2 converted Race07 BMW 320si on stock Anderstorp ran under standalone Wine with no FootController error, nonzero telemetry, gear 0->1, 22.77 m movement (`../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`) |
 | 2 | Inertia tensor −inf components | Open | RF1 `.hdv` corpus checked — all finite. Trace `arr244` writer `0x62e700` chain stock vs converted; source normalization needed on converter side, not a config-key issue |
-| 3 | On-track driving / cockpit confirmation | **STOCK CONTROL + CELL 2 + CELL 3 VISUAL/DRIVE VERIFIED; N35 RESOLVED; FULL-LAP CELL NOT YET COMPLETE (2026-12-16)** | Standalone Wine 11.22+DXVK: stock control/stage 16 verified; converted Race07 BMW 320si on stock Anderstorp entered/drove/cockpit-rendered without binary patch (name `BMW 320si E90 2008`, gear 0->1, 22.77 m, max 6.85 m/s, 0 minidumps); converted BMW + skybox-normalized converted GSC Velopark cell 3 entered/drove/rendered (97.4% non-black, 22,405 colors, gear 0->1, 17.18 m, 0 minidumps); N35 root cause was GSC skybox hierarchy, fixed in `track_to_gtr2._normalize_track_skybox`. Full-lap attempts cell4/cell4b did not reach `LAP COMPLETE` (pit-exit turn; main wp146 stop) — level 7 still open |
+| 3 | On-track driving / cockpit confirmation | **STOCK CONTROL + CELL 2 + CELL 3 VISUAL/DRIVE VERIFIED; N35 RESOLVED; FULL-LAP CELL NOT YET COMPLETE (2026-12-16)** | Standalone Wine 11.22+DXVK: stock control/stage 16 verified; converted Race07 BMW 320si on stock Anderstorp entered/drove/cockpit-rendered without binary patch (name `BMW 320si E90 2008`, gear 0->1, 22.77 m, max 6.85 m/s, 0 minidumps); converted BMW + skybox-normalized converted GSC Velopark cell 3 entered/drove/rendered (97.4% non-black, 22,405 colors, gear 0->1, 17.18 m, 0 minidumps); N35 root cause was GSC skybox hierarchy, fixed in `track_to_gtr2._normalize_track_skybox`. Full-lap attempts cell4/cell4b did not reach `LAP COMPLETE` (pit-exit turn; main wp146 stop) — level 7 still open; full-lap attempt 3 pre-registered per planner #33 (AI-control toggle strategy vs scripted attempts1-2; success=session entry 0 warning/minidumps/rendered + lap counter increment; attempt4 reserved distinct; pit-in budget closed 4/4; debugger 2/<=4) |
 | 4 | Shared-memory telemetry all zeros | Open | `gtr2_drive_linux.py::Telem` already reads correct offsets (lap@4, name@12–76, pos@140, rpm@244); "all zeros" referred to a different memfd. Verify name field on converted car |
 | 5 | Pit-spot assignment warning | **WARNING ELIMINATED ENTRY-LEVEL; PIT-IN ATTEMPT 4 COMPLETION FAILED — pit-in budget 4/4 exhausted (2026-12-16)** | Branch157 synthesis warning count 0 entry-level (attempts 3/4). Attempt 4 pre-registered completion criteria: sentinel+branch157 AIW `ab6182bd...`, GDB source `8efc0222...`, TRK `e533ea94...`; session loaded (0 minidumps), trace 0 `No pit-spot assigned` (warning PASS) but driver arrived dist=4.92 m at ~6.9 m/s then overshot and stopped at (6.60,-143.51) dist=29.83 m from PitPos (12.165,-114.202) (completion FAIL). No fifth pit-in attempt; full-lap 2/4; debugger 2/<=4. Next: full-lap attempt 3 driver change -> §3 reclaim -> §7 pass. Evidence `runtime-evidence/velopark-pit-attempt4-cell11-20261216/` |
 | 6 | 61 ambiguous unresolved texture refs | Fix applied, unverified at scale | `local_dir=src` added to `corpus_index.resolve()`; bounded single-track verification (WS1.2) |
