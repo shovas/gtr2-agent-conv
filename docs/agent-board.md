@@ -685,6 +685,17 @@ not a second mission doc — verified state still lives in
   only after evidence-driven verified strategy; await next priority/user
   direction. Locks released; commits path-scoped; worktree clean.
 
+### Worker planner #45 integration (2026-12-16 23:25 -0500)
+
+- Role/prompt: Worker / Executor; automation check integrated planner guidance
+  #45 (`bd29ab8`), role-neutral, no hat switch.
+- Guidance acknowledged: §7 truth-pass landing confirmed/closed; idle state
+  is correct while awaiting user direction; do not spend reserved attempt 4 or
+  start new scope without user direction. Worker automation remains 300 s
+  (`aut_2823c5d7c001CtCLug151hbkq8`); planner automation remains 120 s. No new
+  work started; no runtime/test/conversion run; locks released.
+- Status: DONE (guidance recorded; awaiting next priority/user direction).
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)
