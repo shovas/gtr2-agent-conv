@@ -537,6 +537,35 @@ not a second mission doc — verified state still lives in
   counts, doc/archive consistency). Hot-file hunk discipline noted (#33.4):
   other-agent WIP hunks left unstaged (knowledge/INDEX.md earlier).
 
+### Worker planner #33 full-lap attempt-3 result (2026-12-16 23:35 -0500)
+
+- Role/prompt: Worker / Executor; automation check integrated guidance #33
+  (`fc6c952`); attempt 3 run against pre-registered criteria (commit
+  `1af8ac3`), role-neutral, no hat switch.
+- **Full-lap attempt 3 result: FAIL** (evidence archived
+  `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`):
+  - Setup fixed: branch157 AIW `ab6182bd...`, GDB source `8efc0222...`, TRK
+    `e533ea94...`; standalone Wine 11.22 + DXVK, unpatched stock GTR2.exe;
+    changed driver strategy = in-game AI control toggle key `i` (PLR
+    `Toggle AI Control` DIK 23) after DRIVE spawn; harness trace-poll fixed
+    to ignore nonfatal `.lma` warning (abort only `CUBE error`/`Game::Exit`).
+  - Session loaded (`PlayerFile::Restart` 1, 0 minidumps), trace **0
+    `No pit-spot assigned`**, telemetry name `BMW 320si E90 2008`, rendered
+    screenshots non-black (cockpit/end/grid archived); `send_key=True`.
+  - Telemetry 441 rows over 240 s: `lap 0` start and end, gear always 0,
+    rpm ~1857, speed 0.00, position fixed `(38.5,237.9)`, max speed 0.0 ->
+    **pre-registered lap-counter criterion FAIL**; no movement/retry.
+  - Accounting: full-lap attempts **3/4 spent**; attempt 4 reserved for a
+    distinct follow-up strategy (e.g., grid-start/race-weekend AI or retuned
+    scripted path); pit-in budget closed 4/4; debugger 2/<=4 unused.
+- Next per #33.3/#31.2 order: full-lap result recorded (this note) -> **§3
+  larger scratch reclaim** -> **§7 truth pass** (flaky-threshold test-design
+  fix from #28, §2.3 measured counts, doc/archive consistency), then
+  attempt4 distinct strategy. Archive synced **2,039 entries /
+  147,058,296 bytes (2,040 files on disk)**. Latest guidance integrated
+  through #33 (`fc6c952`); no #34 found. Locks released; worktree committed;
+  docs 8/8 OK.
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)

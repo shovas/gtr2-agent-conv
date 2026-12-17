@@ -469,6 +469,18 @@ long-term; bounded investigation budgets per step).
   = record last state/max progress; attempt4 reserved for distinct strategy;
   no retry within attempt3. Pit-in budget closed 4/4 (no fifth attempt);
   debugger 2/<=4 unused; full-lap 2/4 before attempt3.
+  **Full-lap attempt 3 RESULT (2026-12-16 23:35): FAIL.** Fixed setup
+  branch157 AIW `ab6182bd...`, GDB `8efc0222...`, TRK `e533ea94...`; AI
+  control toggle key `i` sent (`send_key=True`); session loaded
+  (`PlayerFile::Restart` 1, 0 minidumps, 0 `No pit-spot assigned`, telemetry
+  name `BMW 320si E90 2008`, screenshots rendered); 441 telemetry rows/240 s:
+  lap 0->0, gear 0, rpm ~1857, speed 0.00, pos fixed (38.5,237.9), max speed
+  0.0 -> lap-counter criterion FAIL. Full-lap budget **3/4 spent**; attempt4
+  reserved distinct strategy (grid-start/race-weekend AI or retuned scripted
+  path); pit-in 4/4 closed; debugger 2/<=4. Evidence
+  `../gtr2-project-archive/runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`.
+  Next per #33.3/#31.2: §3 larger scratch reclaim -> §7 truth pass (flaky
+  threshold test-design fix, §2.3 counts, doc/archive consistency).
 - **Verified**: 67/67 tracks, 33/33 cars; full-lap driving on BMW 320si (stock harness);
   task #2 (2026-12-11): `_fix_hdc_tire_settings` appends all 6 critical keys to binary
   Race07 `.hdc` (6/6 verified); 51/52 sandbox HDCs have all keys (exception: stock SafetyCar).
@@ -1147,7 +1159,7 @@ long-term; bounded investigation budgets per step).
 |---|---|---|---|
 | 1 | FootController null crash @ 0x432070 | **RESOLVED + RUNTIME VERIFIED 2026-12-16** | `_fix_hdc_tire_settings()` appends 6 GTR2-only HDC keys; cell 2 converted Race07 BMW 320si on stock Anderstorp ran under standalone Wine with no FootController error, nonzero telemetry, gear 0->1, 22.77 m movement (`../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`) |
 | 2 | Inertia tensor −inf components | Open | RF1 `.hdv` corpus checked — all finite. Trace `arr244` writer `0x62e700` chain stock vs converted; source normalization needed on converter side, not a config-key issue |
-| 3 | On-track driving / cockpit confirmation | **STOCK CONTROL + CELL 2 + CELL 3 VISUAL/DRIVE VERIFIED; N35 RESOLVED; FULL-LAP CELL NOT YET COMPLETE (2026-12-16)** | Standalone Wine 11.22+DXVK: stock control/stage 16 verified; converted Race07 BMW 320si on stock Anderstorp entered/drove/cockpit-rendered without binary patch (name `BMW 320si E90 2008`, gear 0->1, 22.77 m, max 6.85 m/s, 0 minidumps); converted BMW + skybox-normalized converted GSC Velopark cell 3 entered/drove/rendered (97.4% non-black, 22,405 colors, gear 0->1, 17.18 m, 0 minidumps); N35 root cause was GSC skybox hierarchy, fixed in `track_to_gtr2._normalize_track_skybox`. Full-lap attempts cell4/cell4b did not reach `LAP COMPLETE` (pit-exit turn; main wp146 stop) — level 7 still open; full-lap attempt 3 pre-registered per planner #33 (AI-control toggle strategy vs scripted attempts1-2; success=session entry 0 warning/minidumps/rendered + lap counter increment; attempt4 reserved distinct; pit-in budget closed 4/4; debugger 2/<=4) |
+| 3 | On-track driving / cockpit confirmation | **STOCK CONTROL + CELL 2 + CELL 3 VISUAL/DRIVE VERIFIED; N35 RESOLVED; FULL-LAP CELL NOT YET COMPLETE (2026-12-16)** | Standalone Wine 11.22+DXVK: stock control/stage 16 verified; converted Race07 BMW 320si on stock Anderstorp entered/drove/cockpit-rendered without binary patch (name `BMW 320si E90 2008`, gear 0->1, 22.77 m, max 6.85 m/s, 0 minidumps); converted BMW + skybox-normalized converted GSC Velopark cell 3 entered/drove/rendered (97.4% non-black, 22,405 colors, gear 0->1, 17.18 m, 0 minidumps); N35 root cause was GSC skybox hierarchy, fixed in `track_to_gtr2._normalize_track_skybox`. Full-lap attempts cell4/cell4b did not reach `LAP COMPLETE` (pit-exit turn; main wp146 stop) — level 7 still open; full-lap attempt 3 pre-registered per planner #33 (AI-control toggle strategy vs scripted attempts1-2; success=session entry 0 warning/minidumps/rendered + lap counter increment; attempt4 reserved distinct; pit-in budget closed 4/4; debugger 2/<=4); ****full-lap attempt 3 RESULT (2026-12-16 23:35) FAIL**: AI-control toggle key i sent (send_key=True), session loaded (PlayerFile::Restart 1, 0 minidumps, warning 0, name BMW 320si E90 2008), 441 telemetry rows/240 s lap 0->0 gear0 speed0 pos fixed (38.5,237.9) -> no lap counter increment. Full-lap budget 3/4 spent; attempt4 reserved distinct strategy; pit-in 4/4 closed; debugger 2/<=4; evidence `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`; next §3 reclaim -> §7 pass |
 | 4 | Shared-memory telemetry all zeros | Open | `gtr2_drive_linux.py::Telem` already reads correct offsets (lap@4, name@12–76, pos@140, rpm@244); "all zeros" referred to a different memfd. Verify name field on converted car |
 | 5 | Pit-spot assignment warning | **WARNING ELIMINATED ENTRY-LEVEL; PIT-IN ATTEMPT 4 COMPLETION FAILED — pit-in budget 4/4 exhausted (2026-12-16)** | Branch157 synthesis warning count 0 entry-level (attempts 3/4). Attempt 4 pre-registered completion criteria: sentinel+branch157 AIW `ab6182bd...`, GDB source `8efc0222...`, TRK `e533ea94...`; session loaded (0 minidumps), trace 0 `No pit-spot assigned` (warning PASS) but driver arrived dist=4.92 m at ~6.9 m/s then overshot and stopped at (6.60,-143.51) dist=29.83 m from PitPos (12.165,-114.202) (completion FAIL). No fifth pit-in attempt; full-lap 2/4; debugger 2/<=4. Next: full-lap attempt 3 driver change -> §3 reclaim -> §7 pass. Evidence `runtime-evidence/velopark-pit-attempt4-cell11-20261216/` |
 | 6 | 61 ambiguous unresolved texture refs | Fix applied, unverified at scale | `local_dir=src` added to `corpus_index.resolve()`; bounded single-track verification (WS1.2) |
@@ -4660,6 +4672,13 @@ elopark.tdf`) and stock-style `.ani`/`.grd`/loading
   2/4; debugger 2/<=4. Evidence
   `runtime-evidence/velopark-pit-attempt4-cell11-20261216/`. Next per #32.3:
   full-lap attempt 3 driver change -> §3 reclaim -> §7 truth pass.
+- **Planner #33 full-lap attempt 3 result (2026-12-16 23:35):** AI-control
+  toggle strategy sent but vehicle stayed gear0/rpm~1857/speed0 at spawn
+  (38.5,237.9) for 240 s; lap 0->0, max speed0, 0 minidumps, warning 0,
+  session/name/screenshots fine -> FAIL pre-registered lap-counter criterion.
+  Full-lap 3/4 spent; attempt4 reserved distinct strategy; pit-in closed 4/4;
+  debugger 2/<=4; evidence
+  `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`.
 - **Done-when met:** visual render + drive telemetry; N35 resolved 2026-12-16.
 
 #### 13.4.3 Execution sprints and exact validation

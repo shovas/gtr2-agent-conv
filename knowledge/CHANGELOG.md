@@ -7,6 +7,18 @@
   commits, conflict resolution, push protocol, handoffs, anti-patterns,
   evidence discipline, automation contract, templates).
 
+## 2026-12-16 23:35:00 -0500
+- Planner #33 full-lap attempt 3 (AI-control toggle key i strategy):
+  branch157 AIW `ab6182bd...`, GDB `8efc0222...`, TRK `e533ea94...`;
+  session loaded (PlayerFile::Restart 1, 0 minidumps, warning 0, name
+  BMW 320si E90 2008, rendered), send_key=True, but 441 telemetry rows/240 s
+  show lap 0->0, gear 0, rpm~1857, speed 0.00, fixed pos (38.5,237.9) ->
+  pre-registered lap-counter criterion FAIL. Full-lap 3/4 spent; attempt4
+  reserved distinct strategy; pit-in closed 4/4; debugger 2/<=4. Evidence
+  `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`; archive
+  synced 2,039 entries / 147,058,296 bytes (2,040 files on disk). Next:
+  §3 reclaim -> §7 truth pass.
+
 ## 2026-12-16 23:05:00 -0500
 - Planner #32 pit-in attempt 4 (last budget): branch157 AIW `ab6182bd...`,
   GDB `8efc0222...`, TRK `e533ea94...`; session loaded (0 minidumps), trace

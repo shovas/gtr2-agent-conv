@@ -431,3 +431,14 @@ Pre-registered completion criterion (stop within <=6 m at speed <0.5 m/s
 2/4; debugger 2/<=4. Evidence
 `../gtr2-project-archive/runtime-evidence/velopark-pit-attempt4-cell11-20261216/`.
 Next: full-lap attempt 3 driver change -> §3 reclaim -> §7 pass.
+
+**Full-lap attempt 3 (planner #33 pre-registered, 2026-12-16 23:35) — FAIL:**
+AI-control toggle key `i` strategy on branch157 AIW `ab6182bd...`, GDB
+`8efc0222...`, TRK `e533ea94...`: session loaded (`PlayerFile::Restart` 1,
+0 minidumps, 0 `No pit-spot assigned`, name `BMW 320si E90 2008`, rendered),
+`send_key=True`, but 441 telemetry rows over 240 s show lap 0->0, gear 0,
+rpm ~1857, speed 0.00, fixed pos (38.5,237.9), max speed 0.0 -> no lap
+counter increment. Full-lap budget 3/4 spent; attempt 4 reserved for a
+distinct strategy (grid-start/race-weekend AI or retuned scripted path);
+pit-in closed 4/4; debugger 2/<=4. Evidence
+`../gtr2-project-archive/runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`.
