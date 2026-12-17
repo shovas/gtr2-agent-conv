@@ -2581,6 +2581,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (unit accepted; worker files untouched)
 
+## Worker session 2026-12-17 16:25 -0500 (planner #52: bounded SCE/AMS embedded-scene regen set)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; planner #52 integrated; executing #52 next bounded-step guidance) (protocol §1.1)
+- Previous hat: prior worker session 16:20 closed (WU-1 COMPLETE at `8fabb45`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 16:25 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: planner #52 bounded representative SCE/AMS regeneration/audit set with embedded scenes — SCE Salvador/`SalvadorStockCar`, AMS `Caruaru/Caruaru` loose-scene control, AMS `Brasilia/Brasilia` exact-vs-FT mapping; audit TRK/mesh refs/missing MAS/scene problems, archive evidence, update docs only for regenerated packages
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); if a defect is found, `source_vfs.py`/`track_to_gtr2.py`/tests for it
+- Locks: TEST LOCK quick claimed; CONVERSION lock claimed for three bounded read-only-source layout builds (`jobs=4` max, scratch cleaned); no runtime lock
+- Started: 2026-12-17 16:25 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Bounded SCE/AMS regen set per planner #52: full build+audit for SCE SalvadorStockCar, AMS Caruaru (loose control), AMS Brasilia (exact non-FT), `jobs=4`; archive aggregate report; update mission/coverage/matrix/negative-results/changelogs/board for regenerated packages only; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 16:25:07 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
