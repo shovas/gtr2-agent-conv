@@ -2366,12 +2366,12 @@ unit is in progress (§3.1).
 - Task: N11 denominator closure — measure/count source locations/layouts for Volvo (2 locations/2 layouts) and RaceRoom1/2 (1/3 and 4/6 locations/layouts), update coverage rows, close N11, add guards
 - Claimed files: `docs/simulator-coverage.md`, `tests/test_simulator_coverage.py`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
 - Locks: TEST LOCK quick claimed; no conversion/runtime locks
-- Started: 2026-12-17 15:41 -0500
+- Started: 2026-12-17 15:41 -0500; updated 2026-12-17 15:43:37 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | N11 denominator closure: update Volvo/RaceRoom1/2 rows with measured source location/layout denominators and remove stale pending wording; mark N11 DONE 2026-12-17 in cards/§13.1/§13.4.1; add quick denominator guards; changelogs/board updated; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 15:41:56 -0500 |
-- Status: ACTIVE
+  | WU-1 | N11 denominator closure: update Volvo/RaceRoom1/2 rows with measured source location/layout denominators and remove stale pending wording; mark N11 DONE 2026-12-17 in cards/§13.1/§13.4.1; add quick denominator guards; changelogs/board updated; quick + docs-consistency green | COMPLETE (review-ready) | `ebe45df`, `9c4c00e` | measured source denominators: Volvo 2 locations/2 layouts (Chayka, Gothenburg), RaceRoom1 1 location/3 layouts (Hockenheim GP/National/Short), RaceRoom2 4 locations/6 layouts (Hockenheim 3 + Imola_2008/Laguna_Seca/Nurburgring); `docs/simulator-coverage.md` rows updated, stale "not yet counted" removed; N11 marked DONE 2026-12-17 in §13.1/§13.2/§13.4.1; denominator guards added `tests/test_simulator_coverage.py`; targeted simulator coverage + docs consistency 13 OK; docs consistency 8/8; quick **57 modules / 443 tests, 0 failures / 0 errors / 8 skipped, 41.6 s**; normal/full not rerun |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `9c4c00e`; no new planner guidance since #48 (worker fallback to current mission N11); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update
 
 ---
 
