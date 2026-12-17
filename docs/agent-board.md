@@ -2309,6 +2309,22 @@ unit is in progress (§3.1).
   | WU-1 | N3/N9 mission truth closure: update §13.1 queue rows, §13.2 card headings + closure statements, §13.4.1 entries to DONE/CLASSIFIED with evidence/residuals; changelogs/board updated; docs consistency green | COMPLETE (review-ready) | `941bdd3`, `2aa0edf` | `docs/current-mission.md` N3/N9 §13.1 rows, §13.2 cards, §13.4.1 entries marked DONE/CLASSIFIED 2026-12-17 with all family batch evidence and classified source-side residuals (AMS 3 missing-HDV cars, SCE F_Vee zero-face, RF1 rF3 members, F1C gear warnings, SCGT VEGA/FNCE02); historical pending log preserved marked superseded/resolved; no code changes; targeted docs consistency + simulator coverage 12 OK; docs consistency 8/8; quick **57 modules / 441 tests, 0 failures / 0 errors / 8 skipped, 45.8 s**; normal/full not rerun |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `2aa0edf`; no new planner guidance since #48 (worker fallback to current mission N3/N9 truth closure); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update
 
+## Worker session 2026-12-17 15:21 -0500 (automation fallback: N15 track texture diagnostics)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation-triggered planner-guidance check; no new planner guidance since #48, so fallback to current mission per prompt) (protocol §1.1)
+- Previous hat: prior worker session 15:15 closed (WU-1 COMPLETE at `4eb6293`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 15:21 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: N15 remaining material/texture fidelity diagnostics — add sampled GMT texture reference resolution diagnostics to `track_package_report.audit_package` (package/content loose files + archives + stock-shared), tests, mission/changelogs
+- Claimed files: `track_package_report.py`, `tests/test_track_audit_extensions.py`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
+- Locks: TEST LOCK quick claimed; no conversion/runtime locks
+- Started: 2026-12-17 15:21 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | N15 track texture diagnostics: `audit_package` counts sampled GMT texture refs, resolves basenames against local/content archives+loose+stock-shared members, reports unique unresolved names (diagnostic, not hard problem); CLI shows texture resolution; synthetic tests cover resolved/missing/archive/loose; mission/changelogs/board updated; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 15:20:59 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
