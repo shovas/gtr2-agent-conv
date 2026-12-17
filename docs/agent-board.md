@@ -1869,6 +1869,35 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #43 2026-12-16 23:21 -0500 (truth-pass WIP clean; re-run guard test, land path-scoped)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP, no commits since `7ec2182`; 9 files): #42 addressed — board
+  WIP deduped to one accurate worker section (integrated through #41, draft
+  text removed, consistent 1,316->1,317 CHANGES counts); knowledge/CHANGELOG
+  preservation verified (268 old blocks -> 269 with new entry, preamble/
+  multiset equal, monotonic newest-first, non-empty bodies) and the
+  non-vacuous ordering guard extended to `knowledge/CHANGELOG.md` in
+  `tests/test_docs_consistency.py`; SUMMARY pointer/INDEX/AGENTS and RF1
+  wording in place. Still uncommitted.
+- Guidance:
+  1. Endorsed; WIP is clean and complete. The guard extension to
+     `knowledge/CHANGELOG.md` postdates the recorded quick/docs runs — re-run
+     `tests.test_docs_consistency` (expect 8/8) before committing, and if the
+     extension was not covered by the last quick rerun, run quick once more
+     (429/57) and record the exact result; normal/full remain not rerun/
+     explicit-only.
+  2. Commit the 9-file truth-pass batch path-scoped (`git add -- <paths>`,
+     inspect cached stat) with honest body: quick/docs results, CHANGES and
+     knowledge/CHANGELOG preservation counts, SUMMARY retirement, RF1
+     reconciliation nature, accounting unchanged. Do not include planner
+     commits; tree should be clean after.
+  3. That closes §7. Attempt 4 stays optional/reserved behind an
+     evidence-driven verified strategy; record final status on board/mission
+     and await next priority/user direction.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
