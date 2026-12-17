@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 18:05:10 -0500 - Staged SCE/AMS embedded-scene regeneration batch 7 (14 layouts clean)
+
+- Per planner #61 staged full-regeneration work: regenerated+audited SCE `Interlagos` `Interlagos1`, `Interlagos2`, `InterlagosGP`, `InterlagosKart`, `InterlagosKart2`, `InterlagosKart3` (shared location content reuse; 141.3 s first, 9.6-17.4 s reuse) -> **1,495, 1,484, 1,482, 1,464, 1,454, 1,453 mesh refs**; AMS `Interlagos2015` `Interlagos`, `Interlagos17SC`, `InterlagosGP`, `InterlagosGP17`, `InterlagosKart`, `InterlagosKart2`, `InterlagosKart3`, `InterlagosSC` (203.6 s first, 11.8-27.3 s reuse; non-exact `Interlagos15.scn`/`Interlagos15Kart*.scn`/`Interlagos15sc.scn` mappings) -> **1,226, 1,232, 1,317, 1,313, 1,184, 1,174, 1,174, 1,233 mesh refs**. All 14 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 18,685 mesh refs vs 0 before baseline; scratch cleaned.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch7_interlagos_20261217.json`; archive manifest/README synced (2,052 entries / 147,200,363 bytes; 2,053 files on disk). Progress: **SCE 29/70 layouts**, **AMS 32/122 layouts** regenerated/audited clean; updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 50.2 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 17:48:42 -0500 - Staged SCE/AMS embedded-scene regeneration batch 6 (6 layouts clean)
 
 - Per planner #59/#60 staged full-regeneration work: regenerated+audited SCE `Velopark/Velopark` (mapped to embedded `Velopark1.scn`) and `Velopark/Velopark2` (shared content reuse; 95.4 s first, 9.2 s reuse) -> **1,146 / 1,145 mesh refs**; AMS `Speedland/Speedland1-4` (53.1 s first, 6.9-7.1 s reuse) -> **791 / 804 / 723 / 772 mesh refs**. All 6 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 5,381 mesh refs vs 0 before baseline; scratch cleaned.

@@ -815,9 +815,18 @@ long-term; bounded investigation budgets per step).
   Velopark/Velopark2 1,146/1,145 mesh refs (95.4 s first / 9.2 s reuse;
   non-exact `Velopark1.scn` mapping) + AMS Speedland1-4 791/804/723/772 mesh
   refs (53.1 s first / 6.9-7.1 s reuse), all 6 clean, batch aggregate 5,381 after
-  vs 0 baseline; progress **SCE 23/70 layouts** (add Velopark/Velopark2) and
-  **AMS 24/122 layouts** (add Speedland1-4) regenerated/audited clean; remaining
-  layouts staged next.
+  vs 0 baseline. **Staged batch 7
+  (`reiza_track_regen_batch7_interlagos_20261217.json`):** SCE Interlagos
+  Interlagos1/Interlagos2/InterlagosGP/InterlagosKart/InterlagosKart2/
+  InterlagosKart3 1,495/1,484/1,482/1,464/1,454/1,453 mesh refs (141.3 s first /
+  9.6-17.4 s reuse) + AMS Interlagos2015 Interlagos/Interlagos17SC/InterlagosGP/
+  InterlagosGP17/InterlagosKart/InterlagosKart2/InterlagosKart3/InterlagosSC
+  1,226/1,232/1,317/1,313/1,184/1,174/1,174/1,233 mesh refs (203.6 s first /
+  11.8-27.3 s reuse; non-exact `Interlagos15.scn`/`Interlagos15Kart*.scn`/
+  `Interlagos15sc.scn` mappings), all 14 clean, batch aggregate 18,685 after vs 0
+  baseline; progress **SCE 29/70 layouts** (add Interlagos1/2/GP/Kart1-3) and
+  **AMS 32/122 layouts** (add Interlagos/17SC/GP/GP17/Kart1-3/SC) regenerated/
+  audited clean; remaining layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run

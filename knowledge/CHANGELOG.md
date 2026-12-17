@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 18:05:10 -0500
+- Staged SCE/AMS embedded-scene regen batch 7 (14 layouts clean): SCE Interlagos
+  Interlagos1/2/GP/Kart1-3 1,495/1,484/1,482/1,464/1,454/1,453 mesh refs
+  (141.3 s first, 9.6-17.4 s reuse); AMS Interlagos2015 Interlagos/17SC/GP/
+  GP17/Kart1-3/SC 1,226/1,232/1,317/1,313/1,184/1,174/1,174/1,233 mesh refs
+  (203.6 s first, 11.8-27.3 s reuse; non-exact `Interlagos15*.scn` mappings);
+  all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized
+  (`reiza_track_regen_batch7_interlagos_20261217.json`); aggregate 18,685 after
+  vs 0 before; progress SCE 29/70, AMS 32/122.
+
 ## 2026-12-17 17:48:42 -0500
 - Staged SCE/AMS embedded-scene regen batch 6 (6 layouts clean): SCE
   Velopark/Velopark2 1,146/1,145 mesh refs (95.4 s first, 9.2 s reuse;
