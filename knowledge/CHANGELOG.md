@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-17 16:22:14 -0500
+- AMS embedded-scene representative verification: full Automobilista
+  `Ortona/Ortona1` conversion+audit (`jobs=4`, 64.8 s) used embedded
+  `AMS.exe` scene + loose ReizaCommon shared archives: 1 TRK/8 MAS refs/677
+  mesh refs/0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox
+  normalized (`ams_ortonai_embedded_scene_20261217.json`); complements SCE
+  Ortona1 668-mesh-ref clean evidence; full corpus regen/runtime pending.
+
 ## 2026-12-17 16:14:31 -0500
 - SCE/AMS embedded track-scene resolution (planner #49 priority): GSC.exe embeds
   70 `.scn` matching all 70 SCE layouts plus shared `ReizaCommon/AdPackStockcar.MAS`;

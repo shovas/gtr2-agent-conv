@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 16:22:14 -0500 - Verify Automobilista embedded-scene representative conversion
+
+- Full Automobilista `Ortona/Ortona1` conversion+audit with `track_to_gtr2.build(jobs=4)` now uses the embedded `AMS.exe` scene (`embedded:AMS.exe:GameData/Locations/Ortona/Ortona1/ortona1.scn`) and loose ReizaCommon shared archives: 64.8 s, **1 TRK / 8 MAS refs / 677 mesh refs / 0 missing MAS or mesh refs / 0 scene problems**, 0 GDB/AIW/material problems, skybox normalized.
+- Evidence archived `conversion-reports/tracks/ams_ortonai_embedded_scene_20261217.json`; archive manifest/README synced (2,044 entries / 147,123,666 bytes; 2,045 files on disk). Updated `docs/simulator-coverage.md`, `docs/negative-results-index.md` §12, and mission §2.2 with SCE+AMS representative scene-resolution evidence; old pre-fix archived packages remain structural only until full regeneration/runtime validation.
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 85.5 s** (over 60 s budget under host load; `test_simbin_text_tool` 83.3 s). Normal/full not rerun.
+
 ## 2026-12-17 16:14:31 -0500 - Resolve SCE/AMS embedded track scenes from game EXEs
 
 - Added `source_vfs.load_embedded_track_scenes` / `embedded_track_scene_for_layout` to decode `GameData/Locations/**/*.scn` resources from GSC-family EXEs (cached by EXE path/mtime/size; layout mapping prefers exact `<layout>.scn`, then unique non-FT scene). Verified **70 `.scn` in GSC.exe matching all 70 SCE layouts** and **171 `.scn` in AMS.exe matching 121/122 AIW-bearing AMS layouts** (Caruaru stays loose).
