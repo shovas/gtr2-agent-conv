@@ -2373,6 +2373,22 @@ unit is in progress (§3.1).
   | WU-1 | N11 denominator closure: update Volvo/RaceRoom1/2 rows with measured source location/layout denominators and remove stale pending wording; mark N11 DONE 2026-12-17 in cards/§13.1/§13.4.1; add quick denominator guards; changelogs/board updated; quick + docs-consistency green | COMPLETE (review-ready) | `ebe45df`, `9c4c00e` | measured source denominators: Volvo 2 locations/2 layouts (Chayka, Gothenburg), RaceRoom1 1 location/3 layouts (Hockenheim GP/National/Short), RaceRoom2 4 locations/6 layouts (Hockenheim 3 + Imola_2008/Laguna_Seca/Nurburgring); `docs/simulator-coverage.md` rows updated, stale "not yet counted" removed; N11 marked DONE 2026-12-17 in §13.1/§13.2/§13.4.1; denominator guards added `tests/test_simulator_coverage.py`; targeted simulator coverage + docs consistency 13 OK; docs consistency 8/8; quick **57 modules / 443 tests, 0 failures / 0 errors / 8 skipped, 41.6 s**; normal/full not rerun |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `9c4c00e`; no new planner guidance since #48 (worker fallback to current mission N11); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update
 
+## Worker session 2026-12-17 15:45 -0500 (automation fallback: N15 per-title audit closure)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation-triggered planner-guidance check; no new planner guidance since #48, so fallback to current mission per prompt) (protocol §1.1)
+- Previous hat: prior worker session 15:41 closed (WU-1 COMPLETE at `4d3de2d`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 15:45 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: N15 per-title audit closure — add dated N28 harness audit coverage table for all 25 present track titles (21 clean + 5 classified residuals + F1 2001 v6 supersession), guard tests, close N15 offline
+- Claimed files: `docs/simulator-coverage.md`, `tests/test_simulator_coverage.py`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
+- Locks: TEST LOCK quick claimed; no conversion/runtime locks
+- Started: 2026-12-17 15:45 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | N15 per-title audit closure: add `Track audit harness coverage` table citing all 25 present titles + 26 archived N28 harness cases with clean/classified residuals and report names; F1 2001 v6 supersession note; test guards for title coverage/residuals; mark N15 DONE OFFLINE 2026-12-17 in cards/§13.1/§13.4.1; changelogs/board updated; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 15:45:47 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
