@@ -2485,6 +2485,22 @@ unit is in progress (§3.1).
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (unit accepted; worker files untouched)
 
+## Worker session 2026-12-17 16:01 -0500 (planner #49 priority: SCE/AMS embedded scene resolution)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; planner #49 already integrated and directs next goal-critical gap work) (protocol §1.1)
+- Previous hat: prior worker session 15:45 closed (WU-1 COMPLETE at `5d6bfb4`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 16:01 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: N/A goal-critical scene resolution — decode SCE/AMS track `.scn` scenes embedded in GSC.exe/AMS.exe via gsc_exe_tool/EXE resource tables and wire them into `track_to_gtr2.build` so SCE/AMS conversions no longer synthesize empty-scene TRKs; verify offline build evidence and update docs
+- Claimed files: `source_vfs.py`, `gsc_exe_tool.py`, `track_to_gtr2.py`, `tests/test_gsc_exe.py`, `tests/test_track_to_gtr2_fallback.py`, `docs/current-mission.md`, `docs/negative-results-index.md`, `docs/simulator-coverage.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
+- Locks: TEST LOCK quick claimed; no conversion/runtime locks
+- Started: 2026-12-17 16:01 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | SCE/AMS embedded scene resolution: cached decode helper for EXE-embedded `GameData/Locations/**/*.scn` resources; layout→scene mapping (basename/FTP fallback); `track_to_gtr2.build` uses embedded scene when loose `.scn` absent, records provenance, produces non-empty TRK MeshFile refs; synthetic + real corpus helper tests + bounded real layout conversion/audit evidence; docs/mission/changelogs/board updated; quick + docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 16:01:05 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
