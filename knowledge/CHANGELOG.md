@@ -1,14 +1,5 @@
 # Knowledge changelog
 
-## 2026-12-16 23:36:00 -0500
-- Multi-agent protocol §3.1: work units + completion-gated planner review.
-  Worker maintains board `Work units` block with explicit statuses; planner
-  reviews only `COMPLETE (review-ready)` units, ignores in-progress/checkpoint
-  commits and idle-time inference, tracks coverage per unit so checkpoint
-  commits are reviewed when the unit completes, and takes no action when no
-  completed unreviewed unit exists. Updated board template, adoption prompt,
-  WISDOM, INDEX, and automation contract.
-
 ## 2026-12-16 23:35:00 -0500
 - Planner #33 full-lap attempt 3 (AI-control toggle key i strategy):
   branch157 AIW `ab6182bd...`, GDB `8efc0222...`, TRK `e533ea94...`;
@@ -22,6 +13,24 @@
   delivered, no autonomous motion) — not "AI drove but no lap"; attempt4
   must verify AI state or use distinct strategy; 240s clean stop and evidence
   preserved; summary criteria table added. Next: §3 reclaim -> §7 truth pass.
+
+## 2026-12-16 23:32:00 -0500
+- Multi-agent protocol timestamp integrity: timestamps must be actual current/
+  commit times (never prefilled/guessed/future); invalid/future worker
+  timestamps are planner-reviewable integrity guidance even while idle or
+  mid-unit, scoped to correcting the record without reviewing unfinished work.
+  Updated protocol §3/§3.1/§10, board header, adoption prompt, WISDOM, INDEX,
+  automation contract; own prior changelog heading corrected to commit time.
+  Planner guidance #46 flags worker future timestamps.
+
+## 2026-12-16 23:29:44 -0500
+- Multi-agent protocol §3.1: work units + completion-gated planner review.
+  Worker maintains board `Work units` block with explicit statuses; planner
+  reviews only `COMPLETE (review-ready)` units, ignores in-progress/checkpoint
+  commits and idle-time inference, tracks coverage per unit so checkpoint
+  commits are reviewed when the unit completes, and takes no action when no
+  completed unreviewed unit exists. Updated board template, adoption prompt,
+  WISDOM, INDEX, and automation contract.
 
 ## 2026-12-16 23:18:00 -0500
 - §7 truth pass round 2 (planner #38/#39/#40/#41): `CHANGES.md` and

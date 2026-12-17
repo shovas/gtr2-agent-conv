@@ -218,6 +218,10 @@ The board is the one deliberately-append-mostly coordination file:
 
 - One section per role-session: role, task card, claimed files, scratch dir,
   locks held, started/ended timestamps (`YYYY-MM-DD HH:MM:SS ±HHMM`), status.
+  Timestamps must be **valid and truthful**: use the actual current time (or
+  actual commit/event time when recording history), never a prefilled,
+  guessed, rounded-up, or future time. An invalid/malformed or future-dated
+  timestamp is a record-integrity issue reviewable by the planner (§3.1).
 - **Edit only your own section.** Adding/updating your section is always
   allowed; editing another agent's section only to mark a stale claim
   (§4) after checking `git status`/file mtimes, with a dated note.
@@ -269,6 +273,14 @@ Worker rules:
 - If a long unit produces a useful checkpoint, commit it if coherent/verified
   for that checkpoint, but keep the status `IN PROGRESS — checkpoint <hash>`;
   the planner will wait.
+- **Timestamps:** check the actual clock (`date`) or actual commit/event time
+  before writing any timestamp; do not prefill, guess, round up, copy another
+  entry's future time, or backdate. If the planner flags an invalid or
+  future-dated timestamp in your files, correct it in your own section/docs
+  (with a dated correction note if needed), preserve newest-first changelog
+  order, re-run docs-consistency checks, and do not rewrite git history to
+  change existing commit metadata. Correcting the record does not require
+  reopening a completed work unit unless content/evidence changed.
 
 Planner rules (completion-gated review):
 - The board's `Work units` statuses — not commit presence, clean/dirty tree,
@@ -295,6 +307,20 @@ Planner rules (completion-gated review):
   brief "no completed unreviewed work unit" (name the active unit if known).
   The worker continues independently into subsequent units while awaiting
   review.
+- **Record-integrity exception (independent of work-unit status):** invalid,
+  malformed, impossible, or future-dated timestamps recorded by the worker
+  (board section, changelog/docs entries, evidence/summary metadata) are a
+  reviewable integrity item even while the worker is idle or mid-unit and even
+  if no work unit is `COMPLETE (review-ready)`. The planner records one dated
+  `## Planner review #N ... (timestamp integrity)` section on the board naming
+  the exact file/line(s), recorded value(s), actual current time, and the
+  required correction (replace with truthful actual/commit time, keep
+  newest-first changelog order, re-run docs checks, don't rewrite git
+  history). This is scoped to the record correction only — the planner does
+  not review the in-progress unit's content, does not edit worker files/
+  fields, and does not advance work-unit review coverage; verification of the
+  correction may be noted on the next review. Repeated/unfixed invalid
+  timestamps may be escalated to the user.
 - Review outcomes are recorded in the planner's own section (e.g.
   `Reviewed: WU-3 @ <commit> — guidance #N`); the planner never edits the
   worker's work-unit fields. Emergency escalation (data loss, corruption,
@@ -460,6 +486,9 @@ A lock with no board update for >2h and no corresponding process
   automation cycle (§3.1). Worker marking a unit `COMPLETE` while its files/
   verification/docs are unfinished, or leaving work-unit status stale so the
   planner cannot tell what is reviewable.
+- Recording invalid or future-dated timestamps (guessed/prefilled/rounded
+  clocks); planner ignoring them instead of using the §3.1 record-integrity
+  exception to request correction.
 
 ## Appendix — live board template
 

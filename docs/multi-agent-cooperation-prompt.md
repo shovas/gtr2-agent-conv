@@ -184,7 +184,13 @@ other's evidence.
    guidance/commit/baseline advance; brief "no completed unreviewed work
    unit" reply). Scope guidance to completed units, never edit worker
    work-unit fields, and allow only labelled urgent safety/collision/user
-   escalation for in-flight work.
+   escalation for in-flight work. **Timestamp integrity exception:** workers
+   must use valid actual current/commit times (never prefilled, guessed,
+   rounded, or future); invalid/malformed/future-dated timestamps in worker
+   records are reviewable even when idle or mid-unit. The planner records
+   dated guidance naming exact file/line, recorded value, actual time, and
+   required correction (fix record, keep changelog order, re-run docs checks,
+   don't rewrite git history) without reviewing unfinished unit content.
 
    **f. File claims, hot files, dirty WIP.**
    One writer per file at a time; claim before editing and release by commit +
@@ -325,9 +331,10 @@ other's evidence.
      exists." The planner reads the worker `Work units` block, reviews only
      `COMPLETE (review-ready)` units, tracks per-unit coverage (including
      earlier checkpoint commits), appends one dated `## Planner review #N`
-     section only when a completed unit is reviewed, commits path-scoped as
-     `[planner] Guidance #N: ...`, and never edits worker files/WIP or advances
-     past in-progress units.
+     section only when a completed unit is reviewed (or when flagging an
+     invalid/future timestamp under the record-integrity exception), commits
+     path-scoped as `[planner] Guidance #N: ...`, and never edits worker
+     files/WIP or advances past in-progress units.
    - **Worker guidance check** (same or slower cadence): "Check for new Planner
      agent guidance (board planner sections, reviewer plans, or new planner
      docs/commits since the last check). Keep your Work units statuses current.

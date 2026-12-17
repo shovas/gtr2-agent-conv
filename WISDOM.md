@@ -97,7 +97,9 @@ log: keep live plans, verified state, and task queues in
   re-verify → separate resolution commit; escalate unknowable intent).
   Workers identify work units and statuses; planners review only explicitly
   `COMPLETE (review-ready)` units, never inferring completion from idle,
-  commit presence, or a clean tree (§3.1).
+  commit presence, or a clean tree (§3.1). Use truthful actual/commit
+  timestamps (never prefilled or future); invalid/future timestamps are
+  planner-reviewable integrity items requiring worker correction.
 - **Documentation accuracy completes the task.** Keep user-facing docs,
   verified findings, indexes, archive evidence, and changelogs consistent with
   reality, and preserve history rather than silently rewriting it.
