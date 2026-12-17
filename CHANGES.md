@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 16:03:00 -0500 - Record active worker guidance from project progress review
+
+- Added `docs/worker-guidance-20261217.md` (indexed in `knowledge/INDEX.md`, linked from `docs/agent-board.md` header and planner guidance note #51): prioritizes goal bottlenecks (stock driving/AI acceptance mechanism -> multi-family runtime matrix -> SCE/AMS track scene resolution -> SCGT old-schema AIW synthesis -> measurable fidelity -> deferred sentinel/attempt-4), work-unit discipline/status/timestamp rules, non-vacuous validation and evidence separation, fidelity/scope guardrails, and completion-gated planner cooperation.
+
 ## 2026-12-17 15:47:09 -0500 - Complete N15 per-title track audit coverage
 
 - Added `Track audit harness coverage (N28/N15, 2026-12-16)` to `docs/simulator-coverage.md`, citing dated N28 harness reports for all **25 present track titles** (26 archived cases: 21 clean + 5 classified source-side residuals) with exact report names, residual details, F1 2001 Austria v6 supersession, and the 2026-12-17 non-vacuous scene-guard caveat for AMS/Copa/SCE synthesized TRKs (structural/archive only, not playable).

@@ -7,7 +7,8 @@ not a second mission doc — verified state still lives in
 the planner reviews only units marked `COMPLETE (review-ready)` (§3.1).
 Timestamps must be actual current/commit times (never prefilled or future);
 invalid/future timestamps are planner-reviewable integrity items even while a
-unit is in progress (§3.1).
+unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
+[worker-guidance-20261217.md](worker-guidance-20261217.md).
 
 ---
 
@@ -2500,6 +2501,25 @@ unit is in progress (§3.1).
   |---|---|---|---|---|
   | WU-1 | SCE/AMS embedded scene resolution: cached decode helper for EXE-embedded `GameData/Locations/**/*.scn` resources; layout→scene mapping (basename/FTP fallback); `track_to_gtr2.build` uses embedded scene when loose `.scn` absent, records provenance, produces non-empty TRK MeshFile refs; synthetic + real corpus helper tests + bounded real layout conversion/audit evidence; docs/mission/changelogs/board updated; quick + docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 16:01:05 -0500 |
 - Status: ACTIVE
+
+## Planner guidance note #51 2026-12-17 16:03 -0500 (worker guidance document recorded)
+
+- Role: Planner (direct user request to record progress-review guidance where
+  workers discover it; not a completion-gated unit review).
+- Recorded `docs/worker-guidance-20261217.md` (indexed in `knowledge/INDEX.md`,
+  linked from the board header): goal bottlenecks (stock driving/AI acceptance
+  mechanism → multi-family runtime matrix → SCE/AMS scene resolution → SCGT AIW
+  synthesis → fidelity → deferred sentinel/attempt-4), work-unit discipline,
+  non-vacuous validation/evidence rules, fidelity/scope guardrails, and
+  cooperation expectations.
+- Worker action: read it at session start alongside `AGENTS.md`, the protocol,
+  `docs/current-mission.md`, and this board; adapt with evidence and record
+  durable principles in `WISDOM.md`. Current live mission/board claims still
+  outrank this note where they differ.
+- Claimed files: `docs/worker-guidance-20261217.md`, `docs/agent-board.md`
+  (header + this section), `knowledge/INDEX.md`, `CHANGES.md`,
+  `knowledge/CHANGELOG.md`. Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
 
 ---
 

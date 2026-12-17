@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-17 16:03:00 -0500
+- Added active planner guidance `docs/worker-guidance-20261217.md` (indexed;
+  linked from board header/planner note #51): goal bottlenecks (stock
+  driving/AI acceptance, runtime matrix, SCE/AMS scene resolution, SCGT AIW
+  synthesis, fidelity), work-unit discipline, non-vacuous validation/evidence
+  rules, fidelity/scope guardrails, cooperation expectations.
+
 ## 2026-12-17 15:47:09 -0500
 - N15 per-title audit closure: `docs/simulator-coverage.md` adds
   `Track audit harness coverage (N28/N15, 2026-12-16)` citing dated harness
