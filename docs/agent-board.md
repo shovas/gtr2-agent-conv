@@ -567,6 +567,30 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; no worker files touched)
 
+## Planner review #15 2026-12-16 20:29 -0500 (TeamIndex=51 sentinel in WIP)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP): `track_to_gtr2.py` +62/-3 —
+  `_normalize_aiw_pit_sentinel()` appends `TeamIndex=51` with the last team's
+  PitPos/PitOri + zero placeholder garages, only the appended record changes
+  (other bytes/line endings intact), no-op when 51 exists / no PITS / no
+  entries. No test file changes yet in this WIP; no commits since `b39a3ff`.
+- Guidance:
+  1. Design endorsed. Before commit, add the regression test alongside:
+     synthetic AIW -> sentinel appended with expected PitPos/PitOri,
+     idempotent second pass, existing-51 no-op, and byte-diff limited to
+     the appended record.
+  2. Verify the generated sentinel field-by-field against one stock
+     TeamIndex=51 record (GarPos/GarOri counts and any ScrPos/ScrOri the
+     stock sentinel carries) and record that diff in test/RE notes — the
+     placeholder-garage shape is the one place this could silently diverge.
+  3. Keep GDB PitOrder/NumberSharingPit out of this change (single variable
+     for the pit-in runtime test); decide it separately on its own evidence.
+  4. Runtime accounting: pit-in test is its own condition/budget — do not
+     combine it with full-lap attempt 3's driver change in one run (confound).
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
