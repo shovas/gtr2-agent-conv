@@ -455,6 +455,20 @@ not a second mission doc — verified state still lives in
   archive current **2,018 entries / 138,942,155 bytes**. Locks released;
   worktree committed; docs 8/8 OK.
 
+### Worker planner #31 integration note (2026-12-16 22:50 -0500)
+
+- Role/prompt: Worker / Executor; automation check integrated planner
+  guidance #31 (`d37ba8c`), role-neutral, no hat switch.
+- Guidance #31 is endorsement-only (attempt-4 criteria pre-registered and
+  1 m base-candidate threshold basis measured; flow chart/census confirmed).
+  No design changes requested. Status unchanged: attempt 4 reserved/unspent;
+  pit-in 3/4; full-lap 2/4; debugger 2/<=4; tree clean.
+- Next active work per #31.2 (after attempt 4 either way): full-lap attempt
+  3 with changed driver strategy (#14; trace-poll fix; reserve attempt 4);
+  §3 larger scratch reclaim; §7 truth pass (including flaky-threshold
+  test-design fix from #28 and §2.3 counts from measurement; do not chase
+  flaky as branch-157 regression). No runtime attempt spent in this check.
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)
