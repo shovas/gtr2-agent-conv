@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 15:16:37 -0500 - Mission truth closure: mark N3 and N9 complete/classified
+
+- Reconciled `docs/current-mission.md` N3/N9 cards, §13.1 queue rows and §13.4.1 entries to DONE/CLASSIFIED 2026-12-17 with verified completed-corpus evidence (GTL/GTR1/RF1/Race07/AMS/SCE/GSC/Copa/BMW/TopRace/Superleague/TC2000/Lexus/Volvo/RaceRoom1-2/F1 2000-2002/F1CS2000/F1C/NT2004/NSR/NT2003/SCGT) and source-side/classified residuals; historical batch log preserved and marked superseded/resolved. No code changes.
+- Tests: targeted docs consistency + simulator coverage 12 OK; docs consistency 8/8; quick **57 modules / 441 tests, 0 failures / 0 errors / 8 skipped, 45.8 s**. Normal/full not rerun.
+
 ## 2026-12-17 15:09:02 -0500 - HAT mesh triangulation safety fix and denser default sampling
 
 - `media_tool.hat_adjacent_triangles` now skips collinear/zero-area sample triples, eliminating degenerate HAT leaves from regular template grids (synthetic 5x5 grid 30/200 -> 0/200 degenerate; Donington 4,000-sample probe previously 50 degenerate -> 0).

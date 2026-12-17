@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-17 15:16:37 -0500
+- Mission N3/N9 truth closure: updated cards, §13.1 queue rows and §13.4.1
+  entries to DONE/CLASSIFIED 2026-12-17 with full per-family vehicle batch
+  evidence and classified source-side residuals (AMS 3 cars missing HDV, SCE
+  F_Vee zero-face, RF1 rF3 members, F1C gear warnings, SCGT VEGA/FNCE02);
+  marked historical pending log superseded/resolved; no code change.
+
 ## 2026-12-17 15:09:02 -0500
 - N13 HAT triangulation safety/density: `hat_adjacent_triangles` skips
   collinear/zero-area sample triples (regular 5x5 grid 30/200 -> 0/200
