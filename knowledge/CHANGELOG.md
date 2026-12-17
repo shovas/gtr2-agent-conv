@@ -1,5 +1,17 @@
 # Knowledge changelog
 
+## 2026-12-17 14:38:40 -0500
+- N4 audit integration: `vehicle_batch` compact audits retain exact issue
+  `counts`/`issue_taxonomy` past sample truncation; `summary.audit_summary`
+  aggregates packages/problems, cars/CAS/archives/members/GMT samples,
+  missing-vs-external counts, material/physics warnings, source-compare
+  compared/errors/differences, and taxonomy across results including resumed
+  items. `conversion_status --vehicle-report` reads stored summaries or falls
+  back to legacy reports (archived GTL 29 packages/96 cars/0 problems; AMS 45
+  packages/1,310 cars, 43 converted/2 invalid/3 source-side missing-HDV refs).
+  Tests added; mission N4 remains partial for legacy whole-game drivers and
+  further taxonomy/fixture audits.
+
 ## 2026-12-17 14:30:58 -0500
 - Scratch hygiene: fixed raw `tempfile.mkdtemp` leak in
   `tests/test_race07_pipeline_normal.py` (302 user-owned `/tmp/tmp*` dirs /

@@ -88,8 +88,12 @@ class VehicleBatchTest(unittest.TestCase):
                 self.assertEqual(first["items"], 1)
                 self.assertEqual(first["converted"], 1)
                 self.assertEqual(first["coverage"]["cars"], 1)
+                self.assertEqual(first["audit_summary"]["packages"], 1)
+                self.assertEqual(first["audit_summary"]["cars"], 1)
+                self.assertEqual(first["audit_summary"]["problems"], 0)
                 data = json.loads(report.read_text())
                 self.assertEqual(data["summary"]["items"], 1)
+                self.assertEqual(data["summary"]["audit_summary"]["packages"], 1)
                 self.assertEqual(data["results"][0]["status"], "converted")
                 second = batch.run_batch(
                     root, report_path=report, manifest_path=manifest,
@@ -98,6 +102,72 @@ class VehicleBatchTest(unittest.TestCase):
                 self.assertEqual(second["skipped"], 1)
                 self.assertEqual(second["converted"], 1)
                 self.assertEqual(second["coverage"]["veh_converted"], 2)
+                self.assertEqual(second["audit_summary"]["packages"], 2)
+                self.assertEqual(second["audit_summary"]["cars"], 2)
+
+    def test_compact_audit_preserves_exact_counts_past_sample_truncation(self):
+        audit = {
+            "cars": 1, "cas_files": 1, "local_archives": 1,
+            "archive_members": 3, "gmt_sampled": 2,
+            "unresolved_meshes": [f"Car.cas: missing{i}.gmt"
+                                  for i in range(12)],
+            "external_meshes": [f"Car.cas: shared{i}.gmt" for i in range(11)],
+            "gmt_parse_errors": ["x.gmt: boom"],
+            "material_warnings": 3,
+            "texture_refs_sampled": 7,
+            "unresolved_texture_names": [f"t{i}.dds" for i in range(11)],
+            "physics": {"parse_errors": ["Car.hdc: bad"],
+                        "validation_warnings": [{"file": "Car.aud",
+                                                 "problems": ["w"]}]},
+            "source_compare": {"differences": ["mass mismatch"]},
+            "issue_taxonomy": {"missing_mesh_member": 12,
+                               "external_shared_mesh": 11},
+            "issue_taxonomy_samples": {"missing_mesh_member": []},
+        }
+        compact = batch._compact_audit(audit)
+        self.assertEqual(len(compact["unresolved_meshes"]), 10)
+        self.assertEqual(compact["counts"]["unresolved_meshes"], 12)
+        self.assertEqual(compact["counts"]["external_meshes"], 11)
+        self.assertEqual(compact["counts"]["unresolved_texture_names"], 11)
+        self.assertEqual(compact["counts"]["physics_parse_errors"], 1)
+        self.assertEqual(compact["counts"]["physics_validation_warnings"], 1)
+        self.assertEqual(compact["counts"]["source_compare_differences"], 1)
+        self.assertEqual(compact["problems"], 12 + 1 + 1 + 1)
+        self.assertEqual(compact["issue_taxonomy"]["missing_mesh_member"], 12)
+
+    def test_summarize_audits_aggregates_compact_and_legacy_results(self):
+        results = [
+            {"status": "converted", "audit": {
+                "problems": 2, "cars": 2, "cas_files": 2,
+                "local_archives": 1, "archive_members": 4, "gmt_sampled": 1,
+                "counts": {"unresolved_meshes": 2, "material_warnings": 1,
+                           "external_meshes": 3, "source_compare_differences": 0},
+                "issue_taxonomy": {"missing_mesh_member": 2},
+                "source_compare": {"differences": [],
+                                   "mass_preserved": True}}},
+            {"status": "invalid", "audit": {
+                "problems": 1, "cars": 1, "cas_files": 1,
+                "local_archives": 2, "archive_members": 5, "gmt_sampled": 2,
+                # legacy compact audit without counts or taxonomy
+                "unresolved_meshes": ["Car.cas: missing.gmt"],
+                "missing_mas": ["Car.cas: no MASFile reference"],
+                "physics": {"parse_errors": [],
+                            "validation_warnings": []},
+                "source_compare": {"error": "unreadable source"}}},
+            {"status": "error", "audit": {}},
+        ]
+        summary = batch.summarize_audits(results)
+        self.assertEqual(summary["packages"], 2)
+        self.assertEqual(summary["packages_with_problems"], 2)
+        self.assertEqual(summary["problems"], 3)
+        self.assertEqual(summary["cars"], 3)
+        self.assertEqual(summary["archive_members"], 9)
+        self.assertEqual(summary["counts"]["unresolved_meshes"], 3)
+        self.assertEqual(summary["counts"]["external_meshes"], 3)
+        self.assertEqual(summary["counts"]["material_warnings"], 1)
+        self.assertEqual(summary["issue_taxonomy"]["missing_mesh_member"], 2)
+        self.assertEqual(summary["source_compare"],
+                         {"compared": 2, "errors": 1, "differences": 0})
 
     def test_discover_ignores_root_shared_gen_and_keeps_nested_models(self):
         with tempfile.TemporaryDirectory(

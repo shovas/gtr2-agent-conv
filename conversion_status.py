@@ -270,6 +270,30 @@ def whole_game_summary(directory: str | Path) -> dict:
     return result
 
 
+def vehicle_report_summary(report_path: str | Path) -> dict:
+    """Summarize statuses and aggregate package-audit findings from a batch report."""
+    path = Path(report_path)
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError) as exc:
+        return {"error": f"unreadable vehicle report: {exc}"}
+    if not isinstance(data, dict) or not isinstance(data.get("results"), list):
+        return {"error": "vehicle report has no results list"}
+    results = [r for r in data["results"] if isinstance(r, dict)]
+    from vehicle_batch import summarize_audits
+
+    summary = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+    audit_summary = summary.get("audit_summary")
+    if not isinstance(audit_summary, dict):
+        audit_summary = summarize_audits(results)
+    return {
+        "path": str(path),
+        "items": len(results),
+        "statuses": dict(Counter(r.get("status", "unknown") for r in results)),
+        "audit_summary": audit_summary,
+    }
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--json", action="store_true", help="emit JSON")
@@ -281,7 +305,42 @@ def main(argv=None) -> int:
                     help="expected track length for --runtime-results")
     ap.add_argument("--whole-game", metavar="DIR",
                     help="whole-game output dir; report manifest coverage")
+    ap.add_argument("--vehicle-report", metavar="JSON",
+                    help="vehicle_batch report JSON; summarize package audits")
     args = ap.parse_args(argv)
+    if args.vehicle_report:
+        result = vehicle_report_summary(args.vehicle_report)
+        if args.json:
+            print(json.dumps(result, indent=2))
+        elif "error" in result:
+            print("Vehicle report: " + result["error"])
+        else:
+            audit = result["audit_summary"]
+            print(f"Vehicle report: {result['path']}")
+            print("  statuses: " + ", ".join(
+                f"{key}={value}" for key, value in
+                sorted(result["statuses"].items())))
+            print(
+                f"  packages: {audit.get('packages', 0)} "
+                f"(with problems: {audit.get('packages_with_problems', 0)}), "
+                f"problems: {audit.get('problems', 0)}")
+            print(
+                f"  cars: {audit.get('cars', 0)}, "
+                f"cas: {audit.get('cas_files', 0)}, "
+                f"local archives: {audit.get('local_archives', 0)}, "
+                f"archive members: {audit.get('archive_members', 0)}, "
+                f"GMT sampled: {audit.get('gmt_sampled', 0)}")
+            issues = audit.get("counts") or {}
+            print("  issues: " + (", ".join(
+                f"{key}={value}" for key, value in issues.items()
+                if value) or "none"))
+            compare = audit.get("source_compare") or {}
+            print(
+                "  source compare: compared="
+                f"{compare.get('compared', 0)}, "
+                f"errors={compare.get('errors', 0)}, "
+                f"differences={compare.get('differences', 0)}")
+        return 0
     if args.runtime_results:
         from runtime_sandbox import parse_session_results, acceptance_report
 

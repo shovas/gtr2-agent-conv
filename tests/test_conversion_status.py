@@ -1,4 +1,6 @@
 """Status dashboard whole-game manifest aggregation (quick tier)."""
+import contextlib
+import io
 import json
 import sys
 import os
@@ -151,6 +153,80 @@ class WholeGameSummaryTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
             self.assertIn("no whole-game manifest",
                           status.whole_game_summary(td)["error"])
+
+
+class VehicleReportSummaryTest(unittest.TestCase):
+    def _report(self):
+        return {
+            "summary": {"items": 2},
+            "results": [
+                {"status": "converted", "audit": {
+                    "problems": 1, "cars": 1, "cas_files": 1,
+                    "local_archives": 1, "archive_members": 3,
+                    "gmt_sampled": 1,
+                    "counts": {"unresolved_meshes": 1,
+                               "material_warnings": 0,
+                               "source_compare_differences": 0},
+                    "issue_taxonomy": {"missing_mesh_member": 1},
+                    "source_compare": {"differences": [],
+                                       "mass_preserved": True}}},
+                {"status": "invalid", "audit": {
+                    "problems": 2, "cars": 1, "cas_files": 1,
+                    "local_archives": 2, "archive_members": 4,
+                    "gmt_sampled": 2,
+                    "counts": {"unresolved_meshes": 2,
+                               "external_meshes": 1,
+                               "material_warnings": 2,
+                               "source_compare_differences": 0},
+                    "issue_taxonomy": {"missing_mesh_member": 2,
+                                       "external_shared_mesh": 1},
+                    "source_compare": None}},
+            ],
+        }
+
+    def test_vehicle_report_summary_aggregates_existing_or_legacy(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            path = Path(td) / "vehicle-report.json"
+            # No stored audit_summary -> fallback aggregation from results.
+            path.write_text(json.dumps(self._report()))
+            result = status.vehicle_report_summary(path)
+            self.assertEqual(result["items"], 2)
+            self.assertEqual(result["statuses"],
+                             {"converted": 1, "invalid": 1})
+            audit = result["audit_summary"]
+            self.assertEqual(audit["packages"], 2)
+            self.assertEqual(audit["problems"], 3)
+            self.assertEqual(audit["cars"], 2)
+            self.assertEqual(audit["counts"]["unresolved_meshes"], 3)
+            self.assertEqual(audit["counts"]["external_meshes"], 1)
+            self.assertEqual(audit["issue_taxonomy"]["missing_mesh_member"], 3)
+            self.assertEqual(audit["source_compare"],
+                             {"compared": 1, "errors": 0, "differences": 0})
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                code = status.main(["--vehicle-report", str(path), "--json"])
+            self.assertEqual(code, 0)
+            payload = json.loads(buf.getvalue())
+            self.assertEqual(payload["audit_summary"]["problems"], 3)
+            text = io.StringIO()
+            with contextlib.redirect_stdout(text):
+                status.main(["--vehicle-report", str(path)])
+            out = text.getvalue()
+            self.assertIn("problems: 3", out)
+            self.assertIn("unresolved_meshes=3", out)
+            self.assertIn("compared=1", out)
+
+    def test_vehicle_report_summary_errors(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            missing = Path(td) / "missing.json"
+            self.assertIn("unreadable vehicle report",
+                          status.vehicle_report_summary(missing)["error"])
+            bad = Path(td) / "bad.json"
+            bad.write_text(json.dumps({"summary": {}}))
+            self.assertIn("no results list",
+                          status.vehicle_report_summary(bad)["error"])
 
 
 if __name__ == "__main__":

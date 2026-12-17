@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 14:38:40 -0500 - Vehicle batch audit summary and status report inspection
+
+- `vehicle_batch` compact audit results now preserve exact issue `counts` and `issue_taxonomy` independent of 10-item sample truncation; batch `summary.audit_summary` aggregates package/problem/car/CAS/local-archive/member/GMT-sample totals, missing-vs-external issue counts, material/physics warnings, source-compare compared/errors/differences, and taxonomy, including resumed/skipped items.
+- Added `conversion_status.py --vehicle-report JSON` to summarize stored `audit_summary` or fall back to aggregating legacy archived batch reports; checked archived GTL full batch (29 packages/96 cars/0 problems) and AMS full batch (45 packages/1,310 cars; 43 converted/2 invalid; 3 source-side missing-HDV car refs).
+- Tests: targeted `tests.test_vehicle_batch` + `tests.test_conversion_status` 18 OK; docs consistency 8/8; quick **57 modules / 437 tests, 0 failures / 0 errors / 8 skipped, 46.7 s**.
+
 ## 2026-12-17 14:30:58 -0500 - Scratch hygiene: fix leaked test temp dirs, stage 15.80 GB old scratch
 
 - Fixed `tests/test_race07_pipeline_normal.py` leaking raw `tempfile.mkdtemp` track output directories on every normal-tier run (302 user-owned `/tmp/tmp*` dirs / 19.65 GB had accumulated); temp parents now clean up via `addCleanup(shutil.rmtree, ...)`, with quick regression coverage in `tests/test_tmp_paths.py`.
