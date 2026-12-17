@@ -2801,12 +2801,12 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Task: staged SCE/AMS regen batch 3 — SCE VeloCitta VeloCitta/VeloCittaCD/VeloCittaTD (3 layouts) + AMS Goiania Goiania/GoianiaOuter/GoianiaST/GoianiaShort (4 layouts), location-shared content_dir reuse, `jobs=4`, per-layout audits, compact aggregate with before/after counts/provenance, scratch cleaned
 - Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if a batch defect requires fix
 - Locks: TEST LOCK quick claimed (docs consistency); CONVERSION lock claimed for two location batches (`jobs=4` max, scratch cleaned); no runtime lock
-- Started: 2026-12-17 17:15 -0500
+- Started: 2026-12-17 17:15 -0500; updated 2026-12-17 17:20:49 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | Staged regen batch 3: regenerate/audit SCE VeloCitta + AMS Goiania layouts with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 17:15:14 -0500 |
-- Status: ACTIVE
+  | WU-1 | Staged regen batch 3: regenerate/audit SCE VeloCitta + AMS Goiania layouts with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `0671d4d`, `9eecb96` | Batch 3 clean 7/7: SCE VeloCitta/VeloCittaCD/VeloCittaTD 926/916/934 mesh refs (95.3 s first / 5.6-6.3 s reuse), AMS Goiania/GoianiaOuter/GoianiaST/GoianiaShort 825/811/798/789 mesh refs (80.2 s first / 5.2-9.7 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance; aggregate after 5,999 vs before baseline 0; scratch cleaned. Evidence archived `conversion-reports/tracks/reiza_track_regen_batch3_velocitta_goiania_20261217.json`; archive synced 2,048 entries / 147,158,701 bytes (2,049 files on disk); progress SCE 14/70, AMS 14/122; docs/matrix/coverage/negative-results/mission/changelogs updated for batch only; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 45.1 s**; normal green 663/80 recorded; full not run. Planner #57 (d4eec40) accepted batch 2 and directs continuing batches; integrated |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `9eecb96`; planner #57 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
 
 ## Planner review #57 2026-12-17 17:19 -0500 (staged regen batch 2 reviewed/accepted)
 
