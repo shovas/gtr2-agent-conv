@@ -1,4 +1,5 @@
 """Quick-tier guards for cross-document, dashboard and archive truth consistency."""
+import datetime
 import hashlib
 import json
 import os
@@ -133,8 +134,34 @@ class DocsTruthTest(unittest.TestCase):
         for stale in ("1,614 written", "none expose the standard GMT magic"):
             self.assertNotIn(stale, corpus)
         summary = _read("knowledge/SUMMARY.md")
-        self.assertIn("90,419/90,419", summary)
-        self.assertNotIn("MTS 4.20 geometry, and", summary)
+        # SUMMARY was retired 2026-12-16 to a pure pointer (old mixed snapshot
+        # preserved in git history); guard the redirect and absence of stale
+        # snapshot claims rather than requiring retired figures.
+        self.assertIn("Retired 2026-12-16", summary)
+        self.assertIn("docs/current-mission.md", summary)
+        for stale in ("CONVERTED CAR ACCEPTED", "90,419/90,419",
+                      "MTS 4.20 geometry, and"):
+            self.assertNotIn(stale, summary)
+        for rel, doc in (("CHANGES.md", _read("CHANGES.md")),
+                         ("knowledge/CHANGELOG.md",
+                          _read("knowledge/CHANGELOG.md"))):
+            blocks = re.split(r"(?m)(?=^## )", doc)[1:]
+            self.assertTrue(blocks, f"{rel} must contain entries")
+            stamps = []
+            for block in blocks:
+                lines = block.splitlines()
+                m = re.match(
+                    r"^## (\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}:\d{2}))?\b",
+                    lines[0])
+                self.assertIsNotNone(
+                    m, f"unparseable {rel} heading: {lines[0]}")
+                stamps.append(datetime.datetime.strptime(
+                    m.group(1) + " " + (m.group(2) or "00:00:00"),
+                    "%Y-%m-%d %H:%M:%S"))
+                self.assertTrue(any(line.strip() for line in lines[1:]),
+                                f"empty {rel} entry: {lines[0]}")
+            self.assertEqual(stamps, sorted(stamps, reverse=True),
+                             f"{rel} entries must be newest-first")
 
     def test_readme_features_and_tracked_discipline_doc(self):
         readme = _read("README.md")

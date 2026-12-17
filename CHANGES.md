@@ -2,9 +2,17 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
-## 2026-12-16 23:06:00 -0500 - Multi-agent protocol adoption prompt for another project
+## 2026-12-16 23:35:00 -0500 - Planner #33: full-lap attempt 3 (AI-control strategy) FAIL; full-lap budget 3/4 spent
 
-- Added `docs/multi-agent-cooperation-prompt.md`: a self-contained, copy-paste prompt for planning and adopting this project's multi-agent cooperation protocol in another repository. Covers role hats and boundaries (Reviewer/Planner, Worker, Verifier, Integrator, Specialist), prompt-driven role classification and switch procedure, sole-agent mode loop, session start checklist, agent board claims/locks/handoffs, hot files and dirty-WIP handling, path-scoped commits and forbidden operations, semantic conflict-resolution procedure, integrator-only push protocol, shared-resource locks, automation contract (planner progress + worker guidance checks), evidence/truth discipline (pre-registered criteria, measured thresholds, flaky-test disclosure, entry-level vs proven), deliverables/adaptation checklist, acceptance criteria, and ready-to-adapt board/commit templates. Indexed in `knowledge/INDEX.md`; worker files untouched.
+- Pre-registered full-lap attempt 3 executed on branch157 AIW `ab6182bd...`, GDB source `8efc0222...`, TRK `e533ea94...` under standalone Wine 11.22 + DXVK: changed driver strategy = in-game AI control toggle key `i` after DRIVE spawn; harness trace-poll fixed to ignore nonfatal `.lma` warning. Session loaded (`PlayerFile::Restart` 1, 0 minidumps), trace 0 `No pit-spot assigned`, telemetry name `BMW 320si E90 2008`, screenshots rendered; `send_key=True` but 441 telemetry rows over 240 s show and lap 0->0, gear 0, rpm ~1857, speed 0.00, fixed pos (38.5,237.9), max speed 0.0 -> pre-registered lap-counter criterion FAIL. No retry within attempt.
+- Accounting: full-lap attempts **3/4 spent**; attempt 4 reserved for a distinct follow-up strategy (e.g., grid-start/race-weekend AI or retuned scripted path); pit-in budget closed 4/4; debugger 2/<=4 unused. Planner #34 classification: AI toggle engagement **UNVERIFIED / FAILED TO ENGAGE** (key delivered, no autonomous motion) — not "AI drove but did not complete a lap"; attempt 4 must verify AI state or use distinct evidence-driven strategy. 240 s timeout clean stop; telemetry CSV/trace/screenshots/last state preserved. Evidence archived `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/` (summary criteria table added); archive synced after summary update. Next per #33.3/#31.2: §3 larger scratch reclaim -> §7 truth pass (flaky-threshold test-design fix, §2.3 measured counts, doc/archive consistency). Docs/board/mission/matrix/negative-results updated; docs consistency 8/8 OK; no code changes.
+
+## 2026-12-16 23:18:00 -0500 - Finish §7 truth pass: CHANGES ordering, SUMMARY retirement, RF1 reconciliation
+
+- Re-sorted `CHANGES.md` entries newest-first by timestamp (preamble, line count, byte count, and 1,316-block multiset preserved; all 1,316 heading dates parsed and monotonically descending; fixes top 23:xx order and 2026-12-16 18:00/17:30/17:00/16:30/16:00 placement) and `knowledge/CHANGELOG.md` newest-first (268 old blocks vs 269 new, one new entry, old-vs-new-minus-entry multiset preserved, all headings date-parse and monotonic); docs-consistency guard hardened (planner #40/#41) to require a parseable date on every heading, at least one timestamped entry, non-empty entry bodies, and monotonic newest-first order for both changelogs.
+- Retired `knowledge/SUMMARY.md` to a pure pointer to `docs/current-mission.md` §2/§13 (historical snapshot preserved at git `5bfaafd:knowledge/SUMMARY.md`); updated `knowledge/INDEX.md` row/quick-nav, `AGENTS.md` knowledge description, and `tests/test_docs_consistency.py` guard accordingly.
+- RF1 contradiction in mission §2.2 reconciled from archived reports (documentation reconciliation, not a fresh conversion run): full 13/13 model roots, 272 cars, 1,535 meshes, 4,127 members, 527 textures, 0 invalid/audit problems (`rf1_post_damage_fallback_20261215.json`; `rf1_n5_upgrade_classification_20261216.json`).
+- Tests: quick tier **57 modules / 429 tests, 0 failures / 0 errors / 8 skipped, 45.5 s** latest (earlier clean 43.0 s; first WIP run failed 1 docs-consistency guard on retired SUMMARY before fix); docs consistency **8/8 OK** after final edits. Normal not rerun; full not run (explicit-prompt-only). Accounting unchanged: pit-in 4/4 closed; full-lap 3/4 with attempt4 optional/reserved; debugger 2/<=4; archive 2,039 entries / 147,059,619 bytes (2,040 files on disk).
 
 ## 2026-12-16 23:10:00 -0500 - Resume worker protocol: §3 scratch reclaim + §7 flaky-test truth-pass fix
 
@@ -12,10 +20,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 - §7 flaky timing test-design fix: `tests.test_race07_whole_game.WholeGameTest.test_incremental_car_conversion` no longer asserts wall-clock duration; asserts repeat skipped count, converted=0, errors=0, and unchanged manifest. Updated `docs/testing-protocol.md` tier counts/notes (quick 429/57, normal 643/80, full 1,046/110 per `run_tests.py --list`) and mission §2.3 counts/§7 backlog.
 - Plan/pre-registration and runtime accounting unchanged: pit-in 4/4 closed; full-lap 3/4 spent, attempt4 optional/reserved; debugger 2/<=4 unused; archive 2,039 entries / 147,059,619 bytes (2,040 files on disk). Targeted timing test + docs consistency run in this batch.
 
-## 2026-12-16 23:35:00 -0500 - Planner #33: full-lap attempt 3 (AI-control strategy) FAIL; full-lap budget 3/4 spent
+## 2026-12-16 23:06:00 -0500 - Multi-agent protocol adoption prompt for another project
 
-- Pre-registered full-lap attempt 3 executed on branch157 AIW `ab6182bd...`, GDB source `8efc0222...`, TRK `e533ea94...` under standalone Wine 11.22 + DXVK: changed driver strategy = in-game AI control toggle key `i` after DRIVE spawn; harness trace-poll fixed to ignore nonfatal `.lma` warning. Session loaded (`PlayerFile::Restart` 1, 0 minidumps), trace 0 `No pit-spot assigned`, telemetry name `BMW 320si E90 2008`, screenshots rendered; `send_key=True` but 441 telemetry rows over 240 s show and lap 0->0, gear 0, rpm ~1857, speed 0.00, fixed pos (38.5,237.9), max speed 0.0 -> pre-registered lap-counter criterion FAIL. No retry within attempt.
-- Accounting: full-lap attempts **3/4 spent**; attempt 4 reserved for a distinct follow-up strategy (e.g., grid-start/race-weekend AI or retuned scripted path); pit-in budget closed 4/4; debugger 2/<=4 unused. Planner #34 classification: AI toggle engagement **UNVERIFIED / FAILED TO ENGAGE** (key delivered, no autonomous motion) — not "AI drove but did not complete a lap"; attempt 4 must verify AI state or use distinct evidence-driven strategy. 240 s timeout clean stop; telemetry CSV/trace/screenshots/last state preserved. Evidence archived `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/` (summary criteria table added); archive synced after summary update. Next per #33.3/#31.2: §3 larger scratch reclaim -> §7 truth pass (flaky-threshold test-design fix, §2.3 measured counts, doc/archive consistency). Docs/board/mission/matrix/negative-results updated; docs consistency 8/8 OK; no code changes.
+- Added `docs/multi-agent-cooperation-prompt.md`: a self-contained, copy-paste prompt for planning and adopting this project's multi-agent cooperation protocol in another repository. Covers role hats and boundaries (Reviewer/Planner, Worker, Verifier, Integrator, Specialist), prompt-driven role classification and switch procedure, sole-agent mode loop, session start checklist, agent board claims/locks/handoffs, hot files and dirty-WIP handling, path-scoped commits and forbidden operations, semantic conflict-resolution procedure, integrator-only push protocol, shared-resource locks, automation contract (planner progress + worker guidance checks), evidence/truth discipline (pre-registered criteria, measured thresholds, flaky-test disclosure, entry-level vs proven), deliverables/adaptation checklist, acceptance criteria, and ready-to-adapt board/commit templates. Indexed in `knowledge/INDEX.md`; worker files untouched.
 
 ## 2026-12-16 23:05:00 -0500 - Planner #32: pit-in attempt 4 warning PASS but completion criterion FAIL (budget 4/4 exhausted)
 
@@ -93,88 +100,6 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 - **Residual (not level 6 visually):** the Wine/DXVK 3D frame is black while 2D HUD/PIT OUT renders; GRID-screen monitor preview renders the pit-lane scene. Tested negative: TRK `View=mainview Clear=True` (only clears stale GRID UI; still black), GSC GDB `*RGB`->`*Colour` with bright lighting + TestDay/`NorthDir`, and removing TRK `Light=FDirect01` (`docs/negative-results-index.md` §11). Cell 1 is telemetry-level acceptance only.
 - Residual discriminator follow-up (3/4 budget): pixel stats vs stock, material-disambiguation renames-off (still black, 0 minidumps), and material-flag-clearing-off (client rejects at `Material global/local mismatch` before render); cell 1 formally closed telemetry-only with residual card N35 (`docs/current-mission.md`, `docs/negative-results-index.md` §11).
 - Tests: `tests.test_track_to_gtr2_fallback` 10 tests OK (Table A/header/name, flags/idempotence/stock identity, ISI skip rules, serial-vs-parallel `decrypted`, fake-L0 material signature offsets, TRK groups/comments/nesting/precedence, group+variant rename/idempotence, no-conflict byte-identical); quick **418 tests / 57 modules, 0 failures / 0 errors / 8 skipped, 178.8 s** (over 60 s budget due SMB); normal **633 tests / 80 modules, 0 failures / 0 errors / 10 skipped, 315.5 s** (first normal run 496.9 s had 1 failure: stale archive manifest after concurrent evidence copy; synced (1,931 entries / 114,703,273 bytes after discriminator evidence; 1,928 entries / 114,451,102 bytes at rerun) then rerun clean; normal also exceeded its 300 s budget by 15.5 s).
-
-## 2026-12-16 13:05:00 -0500 - Fix standalone Wine input delivery; verify stage-16 automated stock driving
-
-- Fixed `gtr2_drive_linux.py` PLR keyboard handling: PLR DIK scan codes were passed directly to XTest as X keycodes; now converted with `_plr_dik_to_x_keycode()` (`DIK+8`, e.g. G 34->42, Q 16->24) plus regression test in `tests/test_plr_bindings.py`.
-- Fixed input focus in `gtr2_drive_linux.py`: raise/focus the top-level GTR2 window for keyboard/DirectInput (render-child focus left gear selection inert); document scratch PLR requirements (`Mouse Steering/Throttle/Brakes=1`, keyboard Shift Up/Down/First/Clutch/Ignition/Starter bindings, `Shift Mode=0`, `Auto Clutch=0`).
-- Verified standalone Wine 11.22 + DXVK stock session stage 16: 25 s automated run shifted gear 0->1, steered to -0.98, moved **113.87 m** along pit lane at max **7.73 m/s** through box->merge->pit phases with valid telemetry; evidence `stock_stage16_drive_success_20261216.{out,csv,png}` archived under `runtime-evidence/standalone-wine-20261216/`; archive synced **1,919 entries / 113,120,849 bytes**.
-- Targeted tests `tests.test_plr_bindings` (3 tests) and runtime probe/docs/modes suite pass; full-lap confirmation and converted-content matrix remain next.
-
-## 2026-12-16 12:50:00 -0500 - Restore local runtime on standalone Wine 11.22 + Vulkan; add layered capability probes
-
-- Built a user-local Wine 11.22 modern-WoW64 + Vulkan runtime (`~/wine-11.22-vulkan`, no root/system Wine changes; pinned source SHA-256; reproducible `tools/bootstrap_wine_runtime.sh` and `docs/wine-runtime-bootstrap.md`).
-- Added `wine_runtime_probe.py` + `tools/wine_probes/wine_probe.cpp` (MinGW-w64) implementing layered capability stages 1–15 plus optional `gtr2config`/`gtr2client` stages: loader/version/prefix, 32/64-bit PE, GDI, private-Xvfb X11 screenshot, Vulkan instance/physical/logical device, built-in and native DXVK D3D9, D3DX9, DirectSound8, DirectInput8, shared memory, CreateProcess debug/ReadProcessMemory, GTR2Config dialog, GTR2 client menu.
-- Fresh-prefix run passed **15/15 stages**: Vulkan 1.4 on 2 devices (`NVIDIA GeForce GTX 1060`, logical device `vk_device_result=0`) for 32+64; DXVK D3D9 clear/present `0x00000000`; GTR2Config dialog (4,083 colors); GTR2 menu screenshot (51,540 colors). Manual stock control (stock Ferrari 360 Modena + Anderstorp `FREE PRACTICE -> CONTINUE -> confirm -> monitor -> DRIVE`) entered the session and rendered monitor + cockpit via DXVK/Vulkan; telemetry map exposed `Ferrari 360 Modena`/gear 0.
-- Added `docs/windows-dependency-classification.md` (N17/N18 A–E audit; no established category-E native-Windows blocker; separate offline/Wine/native/source statuses), corrected the UMU-Proton `create_device_manager` access-check claim in `docs/runtime-fault-debugging.md` after source/binary/trace recheck, and rescoped `AGENTS.md`/runtime docs/negative results so only the old Vulkan-disabled Wine 11.21 build is excluded, not all Wine.
-- Archived probe JSONs, screenshots, stock trace/DXVK log and summary under `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`; archive synced to 1,916 entries / 112,317,525 bytes. Stage 16 automated motion telemetry and the converted car/track matrix remain next; this is Wine-runtime validation, not native-Windows validation.
-
-## 2026-12-16 11:20:00 -0500 - Add SCGT brake-balance/upshift physics mappings and fix mapping provenance
-
-- `scgt_car_to_gtr2.py` now maps `controls.front_brake_distrib` to GTR2 HDC `RearBrakeRange=(1-front, 0.005, 1)` / `RearBrakeSetting=0` (rear fraction 0.375-0.455 from source 0.545-0.625) and `engine.auto_shift_rpm` to `UpshiftAlgorithm=(0.0, exact RPM)` (5,750-7,700 rpm), with explicit `EngineInertia`/`IdleThrottle`/torque mapping provenance.
-- Fixed `unmapped_source_fields` to exclude already-mapped fields (`eyepoint`, `maximum_rpm`, `final_drive_ratio`, `front_brake_distrib`, `auto_shift_rpm`) and deduplicate `gear_reverse`: full 56/56 batch now has **13 applied mappings and 70 unmapped fields per car** (was 9/76), 56/56 strict-valid + audit-clean, 336/336 CDB VRLs converted.
-- Representative test asserts `RearBrakeRange=(0.44, 0.005, 1)`, `RearBrakeSetting=0`, `UpshiftAlgorithm=(0.0, 7400)`; archived reports `scgt_all_vehicles_physics_20261216.json`, `scgt_vehicle_physics_mappings_20261216.json`; archive synced 1,901 entries/110,203,747 bytes.
-
-## 2026-12-16 11:05:00 -0500 - Fix GMT material-start false hits causing empty material names
-
-- Investigated the 143 empty material-name records in the resolved-package material scan: all were a `gmt_format._find_material_starts()` parser artifact, e.g. AMS JohannesburgHistoric `PITWAL01.GMT` material name `PTBRCKWAL01` contains `L0`, causing header starts to miss the exact count and fall back to equal splits.
-- Tightened material-start detection to NUL-terminated `L0...` shader tokens plus a non-empty printable 64-byte name region; added synthetic quick test in `tests/test_gmt_tool.py` (fake `L0` in name and binary fields ignored).
-- Re-ran full resolved-package material scan: **345 archives / 118,044 GMTs / 228,074 meshes / 5,211 distinct names**, 0 parse errors, 0 invalid indices, **0 empty material names** (was 143), same 85 advisory warnings across 11 packages; report `resolved_packages_material_fidelity_20261216.json` refreshed; archive synced 1,899 entries/110,130,714 bytes.
-
-## 2026-12-16 11:00:00 -0500 - Add full-package material diagnostics and fix canonical long-prefix false positives
-
-- Added `validate_materials.inspect_gmt_materials()`, `scan_material_tree()` and CLI `--scan-tree DIR [--json] [--jobs N]`; quick tests cover material inventory/warning parity and tree aggregation.
-- Fixed `check_gmt()` prefix matching so full canonical tokens in `SURFACE_PREFIXES` (`RDGRASS`, `FLDGRASS`) are accepted; removed 232 false-positive warnings from the resolved-package scan.
-- Full material-fidelity scan of **79 regenerated packages** (AMS 36 + SCE 24 + Copa 1 + F1 2001 v6 18): **345 archives, 118,044 GMTs / 228,074 meshes, 5,223 distinct material names, 0 parse errors, 0 invalid material indices**; **85 advisory warnings** across 11 packages (`ASPHALTROOF` 38, `GRDIRTB` 40, `HILLGRASS` 5, `RDGRAVELC` 2), all source-side advisory/no-rename; 143 empty material-name records noted as diagnostic residual.
-- Archived report `resolved_packages_material_fidelity_20261216.json`; archive synced 1,899 entries/110,130,402 bytes; docs updated.
-
-## 2026-12-16 10:50:00 -0500 - Independently validate mesh-derived HAT terrain against GTR2 AIW elevations (N13)
-
-- Added `media_tool.terrain_sampler_aiw_error()` comparing `TerrainSampler` mesh heights at AIW waypoint `(x,z)` with `wp_pos.y`, with synthetic flat-plane/missing-point and real Donington tests in `tests/test_hat_safety.py`.
-- Six-track stock GTR2 validation (`hat_mesh_aiw_validation_20261216.json`, 69.65 s): mesh-vs-AIW **median 0.10 m on all 6** and **p90 0.102-0.110 m on 5/6** (Donington 0.105, Anderstorp 0.104, Spa 0.110, Imola 0.105, Monza 0.102; Enna 583/1,158 waypoints off packaged mesh, median 0.10 on hits). Stock `HAT_Dedicated` p90 exceeds 10 m on 4/6 tracks (Donington 16.82, Spa 42.14, Imola 24.99, Monza 25.16), correcting the earlier "overlapping geometry" interpretation of Donington p90 21.29 m.
-- Kept mesh-derived HAT generation opt-in pending runtime HAT load (N17/N18); archived report + docs/matrix/N13 updates.
-
-## 2026-12-16 10:20:00 -0500 - Regenerate all 24 old-failed SCE track layouts and resolve failed archives
-
-- Regenerated all **24** Stock Car Extreme layouts with previously failed members (23 newly in 1,035.6 s with 4 concurrent layouts; BolognaHistoric v6 from the representative pass): **48,269 converted, 6,355 copied, 0 failed, 54,624 written** (old 46,784 / 6,355 / 1,485 / 53,139; delta +1,485 converted, +1,485 written).
-- All **26/26** layout-archive failed entries resolved across **14/14 unique location-archives**; written counts match expected members and 0 conversion errors.
-- Audited all 24 packages: **24/24 audit-clean, 0 problems** — 24 TRKs, 24,162 AIW waypoints, 24 GDB files, 120 sampled GMTs with 0 parse errors and 0 material warnings (synthesized TRKs carry no MeshFile list, so 0 TRK mesh refs).
-- Archived `sce_failed_layouts_resolved_20261216.json` plus per-layout reports/logs under `sce_failed_layouts_resolved_v6_20261216/`; archive synced 1,897 entries/110,070,717 bytes; updated matrix/simulator-coverage/capabilities/current-mission.
-
-## 2026-12-16 10:00:00 -0500 - Regenerate all 36 old-failed AMS track layouts and resolve 46 failed archives
-
-- Regenerated all **36** Automobilista layouts with previously failed members using the current decoder (35 newly in 1,532.7 s with 4 concurrent layouts; Caruaru v6 from the representative pass): **53,309 converted, 8,549 copied, 0 failed, 61,858 written** (old 50,864 / 8,531 / 2,445 / 59,395; delta +2,445 converted, +2,463 written).
-- All **46/46** archived AMS failed archive entries resolved (`failed=0`); every package's written count matches on-disk archive members (0 mismatches).
-- Audited all 36 packages: **36/36 audit-clean, 0 problems** — 36 TRKs, 657 TRK mesh refs, 44,751 AIW waypoints, 47 GDB files, 180 sampled GMTs with 0 parse errors and 0 material warnings.
-- Archived `ams_failed_layouts_resolved_20261216.json` plus per-layout reports/logs under `ams_failed_layouts_resolved_v6_20261216/`; archive synced 1,848 entries/110,007,349 bytes; updated matrix/simulator-coverage/capabilities/current-mission.
-
-## 2026-12-16 09:30:00 -0500 - Re-audit archived AMS/SCE/Copa failed track archives with current decoder
-
-- Fresh current-decoder scans: all 14 previously failed Stock Car Extreme archives **12,845/12,845 members converted, 0 failed**; Copa TarumaPatch **261/261, 0 failed**; 6 representative Automobilista failed archives **10,963/10,963, 0 failed** (plus prior CaruaruMesh 722/722) = **24,069/24,069 fresh members, 0 failed** across 21 archives. 40 other old AMS failed archives remain bounded-unscanned; no residual failure class observed in scanned archives.
-- Regenerated representative affected packages with current decoder: AMS Caruaru **776/0/1,238** (old v2 751/25/1,213), SCE BolognaHistoric **1,663/0/1,923** (old 1,622/41/1,882), Copa Taruma **2,569/0/2,817** (old 2,541/28/2,789); **3/3 audit-clean/0 problems** (3 TRKs/657 mesh refs/3,663 AIW waypoints/15 sampled GMTs/0 material warnings; disk counts match).
-- Archived `failed_track_archive_reaudit_20261216.json` plus per-scan and package reports/logs under `failed_track_reaudit_v6_20261216/`; archive synced 1,775 entries/109,908,554 bytes; docs/matrix/simulator-coverage updated.
-
-## 2026-12-16 09:15:00 -0500 - Regenerate F1 2001 track packages with fixed MTS decoder (v6)
-
-- Regenerated all 18 F1 2001 track packages (17 race layouts + Pits) using the fixed prefixed CUBE MTS 4.01 decoder: **13,897 converted, 5,484 copied, 0 failed, 19,381 written** (delta vs v5: +3 converted, -3 failed, +3 written).
-- Recovered members now present in packages: Austria `TYRES09.gmt` (11,156 bytes), Germany `TRESHD11.gmt` (8,244), Italy `PPL122.gmt` (6,008).
-- Package audit: **18/18 clean, 0 problems** — 18 TRKs, 10,245 TRK mesh refs, 17,822 AIW waypoints, 90 sampled GMTs with 0 parse errors and 0 material warnings; written counts match on-disk archive members for every package.
-- Archived per-layout reports/logs under `conversion-reports/tracks/f12001_tracks_v6/` plus aggregate `f12001_track_packages_v6_20261216.json`; refreshed `track_coverage_archived_20261216.json` (F1 2001 suite v6: 18/13,897/0/19,381).
-- Updated matrix/simulator-coverage/conversion-status/current-mission; quick tests and docs/status consistency pass.
-
-## 2026-12-16 09:05:00 -0500 - Resolve F1 2001 prefixed CUBE MTS 4.01 embedded-marker header selection (N12/MTS)
-
-- Fixed `mts_format.parse_cube_scene()` for prefixed payloads: plain files keep skipping their initial material-table magic, while prefixed files now prefer the real versioned `CUBE_MTS_4.10`/4.20/4.01 header instead of an earlier embedded unversioned `CUBE_MTS`/`CUBE_MTS1` marker.
-- Reclassified and resolved the 3 former `not_cube_mts` skips (`TYRES09.MTS` Austria, `TRESHD11.MTS` Germany, `PPL122.MTS` Italy): all decode with source materials/UVs and multiple submeshes (2/3/2 meshes; output 11,156/8,244/6,008 bytes).
-- F1 2001 full MTS scan: **80 archives / 11,365 members / 11,365 converted, 0 failed** (37,411 meshes/2,235,508 verts/1,270,382 triangles/34,958 materials); 200-member samples from F12002/F1C/NascarSimRacing/NT2003/NT2004 all convert; cumulative MTS family now **90,419/90,419**.
-- Added synthetic quick regression (`test_track_to_gtr2_fallback.py`) and real corpus regression (`test_f12001.py`); full `test_mts_format` 40 tests OK; quick **402 tests**, normal **614 tests**, 0 failures; archived `f12001_prefixed_mts_20261216.json`.
-
-## 2026-12-16 08:40:00 -0500 - Resolve Top Race / TC 2000 Baires JET old-layout track member (N12)
-
-- Removed the 4-byte alignment filter in `gmt_semantic.find_submeshes()` while keeping header-field and bounds validation; old-layout rf1 descriptors can sit on 2-byte boundaries (Baires `JET.GMT` descriptor at 0x2EE).
-- JET.GMT now decodes as one mesh with 180 vertices / 612 indices / 204 faces and material `JET` (24,910 decrypted bytes -> 14,884 GTR2-layout bytes), resolving the sole `no_gsc_geometry` skip in each of Top Race 2009 and TC 2000.
-- Baires archive reruns: **2,142/2,142 members converted, 0 failed** in each title (previously 2,141/2,142); archived `toprace_tc2000_baires_jet_20261216.json`.
-- Added unaligned synthetic descriptor test and Baires corpus regression test in `tests/test_gmt_layout.py`; normal suite **612 tests / 79 modules / 0 failures / 10 skipped** (298.5 s); quick **401 tests / 0 failures**.
 
 ## 2026-12-16 18:00:00 -0500 - Extend combined install-tree workflow to F1C/NT2004 track packages (N8/N28)
 
@@ -257,6 +182,13 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   metadata (no AIW/GDB/TRK/SCN/CAM members); no values fabricated. Quick test
   updated for F1C root/member statistics.
 
+## 2026-12-16 13:05:00 -0500 - Fix standalone Wine input delivery; verify stage-16 automated stock driving
+
+- Fixed `gtr2_drive_linux.py` PLR keyboard handling: PLR DIK scan codes were passed directly to XTest as X keycodes; now converted with `_plr_dik_to_x_keycode()` (`DIK+8`, e.g. G 34->42, Q 16->24) plus regression test in `tests/test_plr_bindings.py`.
+- Fixed input focus in `gtr2_drive_linux.py`: raise/focus the top-level GTR2 window for keyboard/DirectInput (render-child focus left gear selection inert); document scratch PLR requirements (`Mouse Steering/Throttle/Brakes=1`, keyboard Shift Up/Down/First/Clutch/Ignition/Starter bindings, `Shift Mode=0`, `Auto Clutch=0`).
+- Verified standalone Wine 11.22 + DXVK stock session stage 16: 25 s automated run shifted gear 0->1, steered to -0.98, moved **113.87 m** along pit lane at max **7.73 m/s** through box->merge->pit phases with valid telemetry; evidence `stock_stage16_drive_success_20261216.{out,csv,png}` archived under `runtime-evidence/standalone-wine-20261216/`; archive synced **1,919 entries / 113,120,849 bytes**.
+- Targeted tests `tests.test_plr_bindings` (3 tests) and runtime probe/docs/modes suite pass; full-lap confirmation and converted-content matrix remain next.
+
 ## 2026-12-16 13:00:00 -0500 - Convert F1 2000/F1CS2000 legacy .VEH car packages (N9)
 
 - Added `f12000_car_to_gtr2.py` + quick tests: parses INI-like F1 `.VEH`
@@ -270,6 +202,14 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   stock-shared `TALENT.GTR` `driver_arms*`; reports
   `f12000_all_vehicles_20261216.json`, `f1cs2000_all_vehicles_20261216.json`).
   F1C/NT2004 descriptor-less archives remain classified.
+
+## 2026-12-16 12:50:00 -0500 - Restore local runtime on standalone Wine 11.22 + Vulkan; add layered capability probes
+
+- Built a user-local Wine 11.22 modern-WoW64 + Vulkan runtime (`~/wine-11.22-vulkan`, no root/system Wine changes; pinned source SHA-256; reproducible `tools/bootstrap_wine_runtime.sh` and `docs/wine-runtime-bootstrap.md`).
+- Added `wine_runtime_probe.py` + `tools/wine_probes/wine_probe.cpp` (MinGW-w64) implementing layered capability stages 1–15 plus optional `gtr2config`/`gtr2client` stages: loader/version/prefix, 32/64-bit PE, GDI, private-Xvfb X11 screenshot, Vulkan instance/physical/logical device, built-in and native DXVK D3D9, D3DX9, DirectSound8, DirectInput8, shared memory, CreateProcess debug/ReadProcessMemory, GTR2Config dialog, GTR2 client menu.
+- Fresh-prefix run passed **15/15 stages**: Vulkan 1.4 on 2 devices (`NVIDIA GeForce GTX 1060`, logical device `vk_device_result=0`) for 32+64; DXVK D3D9 clear/present `0x00000000`; GTR2Config dialog (4,083 colors); GTR2 menu screenshot (51,540 colors). Manual stock control (stock Ferrari 360 Modena + Anderstorp `FREE PRACTICE -> CONTINUE -> confirm -> monitor -> DRIVE`) entered the session and rendered monitor + cockpit via DXVK/Vulkan; telemetry map exposed `Ferrari 360 Modena`/gear 0.
+- Added `docs/windows-dependency-classification.md` (N17/N18 A–E audit; no established category-E native-Windows blocker; separate offline/Wine/native/source statuses), corrected the UMU-Proton `create_device_manager` access-check claim in `docs/runtime-fault-debugging.md` after source/binary/trace recheck, and rescoped `AGENTS.md`/runtime docs/negative results so only the old Vulkan-disabled Wine 11.21 build is excluded, not all Wine.
+- Archived probe JSONs, screenshots, stock trace/DXVK log and summary under `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`; archive synced to 1,916 entries / 112,317,525 bytes. Stage 16 automated motion telemetry and the converted car/track matrix remain next; this is Wine-runtime validation, not native-Windows validation.
 
 ## 2026-12-16 12:30:00 -0500 - Scan combined-tree material fidelity and aggregate warning diagnostics (N15/N8)
 
@@ -317,6 +257,25 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   fields blocked, source-only fields drop/report. Archived report refreshed
   (`scgt_aiw_mapping_20261216.json`) and decision statuses tested.
 
+## 2026-12-16 11:20:00 -0500 - Add SCGT brake-balance/upshift physics mappings and fix mapping provenance
+
+- `scgt_car_to_gtr2.py` now maps `controls.front_brake_distrib` to GTR2 HDC `RearBrakeRange=(1-front, 0.005, 1)` / `RearBrakeSetting=0` (rear fraction 0.375-0.455 from source 0.545-0.625) and `engine.auto_shift_rpm` to `UpshiftAlgorithm=(0.0, exact RPM)` (5,750-7,700 rpm), with explicit `EngineInertia`/`IdleThrottle`/torque mapping provenance.
+- Fixed `unmapped_source_fields` to exclude already-mapped fields (`eyepoint`, `maximum_rpm`, `final_drive_ratio`, `front_brake_distrib`, `auto_shift_rpm`) and deduplicate `gear_reverse`: full 56/56 batch now has **13 applied mappings and 70 unmapped fields per car** (was 9/76), 56/56 strict-valid + audit-clean, 336/336 CDB VRLs converted.
+- Representative test asserts `RearBrakeRange=(0.44, 0.005, 1)`, `RearBrakeSetting=0`, `UpshiftAlgorithm=(0.0, 7400)`; archived reports `scgt_all_vehicles_physics_20261216.json`, `scgt_vehicle_physics_mappings_20261216.json`; archive synced 1,901 entries/110,203,747 bytes.
+
+## 2026-12-16 11:05:00 -0500 - Fix GMT material-start false hits causing empty material names
+
+- Investigated the 143 empty material-name records in the resolved-package material scan: all were a `gmt_format._find_material_starts()` parser artifact, e.g. AMS JohannesburgHistoric `PITWAL01.GMT` material name `PTBRCKWAL01` contains `L0`, causing header starts to miss the exact count and fall back to equal splits.
+- Tightened material-start detection to NUL-terminated `L0...` shader tokens plus a non-empty printable 64-byte name region; added synthetic quick test in `tests/test_gmt_tool.py` (fake `L0` in name and binary fields ignored).
+- Re-ran full resolved-package material scan: **345 archives / 118,044 GMTs / 228,074 meshes / 5,211 distinct names**, 0 parse errors, 0 invalid indices, **0 empty material names** (was 143), same 85 advisory warnings across 11 packages; report `resolved_packages_material_fidelity_20261216.json` refreshed; archive synced 1,899 entries/110,130,714 bytes.
+
+## 2026-12-16 11:00:00 -0500 - Add full-package material diagnostics and fix canonical long-prefix false positives
+
+- Added `validate_materials.inspect_gmt_materials()`, `scan_material_tree()` and CLI `--scan-tree DIR [--json] [--jobs N]`; quick tests cover material inventory/warning parity and tree aggregation.
+- Fixed `check_gmt()` prefix matching so full canonical tokens in `SURFACE_PREFIXES` (`RDGRASS`, `FLDGRASS`) are accepted; removed 232 false-positive warnings from the resolved-package scan.
+- Full material-fidelity scan of **79 regenerated packages** (AMS 36 + SCE 24 + Copa 1 + F1 2001 v6 18): **345 archives, 118,044 GMTs / 228,074 meshes, 5,223 distinct material names, 0 parse errors, 0 invalid material indices**; **85 advisory warnings** across 11 packages (`ASPHALTROOF` 38, `GRDIRTB` 40, `HILLGRASS` 5, `RDGRAVELC` 2), all source-side advisory/no-rename; 143 empty material-name records noted as diagnostic residual.
+- Archived report `resolved_packages_material_fidelity_20261216.json`; archive synced 1,899 entries/110,130,402 bytes; docs updated.
+
 ## 2026-12-16 11:00:00 -0500 - Triage Imola material warnings and sweep remaining track titles (N15/N28)
 
 - `track_package_report.audit_package` now retains material-warning samples and
@@ -333,6 +292,12 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   `track_audit_harness_remaining_20261216.json` now covers 14 new cases
   (12 clean + 2 classified); cumulative harness coverage **24 cases (19 clean
   + 5 classified residuals)** plus NT2004 classified source-gap.
+
+## 2026-12-16 10:50:00 -0500 - Independently validate mesh-derived HAT terrain against GTR2 AIW elevations (N13)
+
+- Added `media_tool.terrain_sampler_aiw_error()` comparing `TerrainSampler` mesh heights at AIW waypoint `(x,z)` with `wp_pos.y`, with synthetic flat-plane/missing-point and real Donington tests in `tests/test_hat_safety.py`.
+- Six-track stock GTR2 validation (`hat_mesh_aiw_validation_20261216.json`, 69.65 s): mesh-vs-AIW **median 0.10 m on all 6** and **p90 0.102-0.110 m on 5/6** (Donington 0.105, Anderstorp 0.104, Spa 0.110, Imola 0.105, Monza 0.102; Enna 583/1,158 waypoints off packaged mesh, median 0.10 on hits). Stock `HAT_Dedicated` p90 exceeds 10 m on 4/6 tracks (Donington 16.82, Spa 42.14, Imola 24.99, Monza 25.16), correcting the earlier "overlapping geometry" interpretation of Donington p90 21.29 m.
+- Kept mesh-derived HAT generation opt-in pending runtime HAT load (N17/N18); archived report + docs/matrix/N13 updates.
 
 ## 2026-12-16 10:30:00 -0500 - Extend track audit harness to BMW/SCGT and fresh RaceRoom2 cases (N15/N28)
 
@@ -351,6 +316,20 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   `track_audit_harness_remaining_20261216.json`; cumulative harness coverage
   14 cases (11 clean + 3 classified residuals) plus NT2004 classified.
 
+## 2026-12-16 10:20:00 -0500 - Regenerate all 24 old-failed SCE track layouts and resolve failed archives
+
+- Regenerated all **24** Stock Car Extreme layouts with previously failed members (23 newly in 1,035.6 s with 4 concurrent layouts; BolognaHistoric v6 from the representative pass): **48,269 converted, 6,355 copied, 0 failed, 54,624 written** (old 46,784 / 6,355 / 1,485 / 53,139; delta +1,485 converted, +1,485 written).
+- All **26/26** layout-archive failed entries resolved across **14/14 unique location-archives**; written counts match expected members and 0 conversion errors.
+- Audited all 24 packages: **24/24 audit-clean, 0 problems** — 24 TRKs, 24,162 AIW waypoints, 24 GDB files, 120 sampled GMTs with 0 parse errors and 0 material warnings (synthesized TRKs carry no MeshFile list, so 0 TRK mesh refs).
+- Archived `sce_failed_layouts_resolved_20261216.json` plus per-layout reports/logs under `sce_failed_layouts_resolved_v6_20261216/`; archive synced 1,897 entries/110,070,717 bytes; updated matrix/simulator-coverage/capabilities/current-mission.
+
+## 2026-12-16 10:00:00 -0500 - Regenerate all 36 old-failed AMS track layouts and resolve 46 failed archives
+
+- Regenerated all **36** Automobilista layouts with previously failed members using the current decoder (35 newly in 1,532.7 s with 4 concurrent layouts; Caruaru v6 from the representative pass): **53,309 converted, 8,549 copied, 0 failed, 61,858 written** (old 50,864 / 8,531 / 2,445 / 59,395; delta +2,445 converted, +2,463 written).
+- All **46/46** archived AMS failed archive entries resolved (`failed=0`); every package's written count matches on-disk archive members (0 mismatches).
+- Audited all 36 packages: **36/36 audit-clean, 0 problems** — 36 TRKs, 657 TRK mesh refs, 44,751 AIW waypoints, 47 GDB files, 180 sampled GMTs with 0 parse errors and 0 material warnings.
+- Archived `ams_failed_layouts_resolved_20261216.json` plus per-layout reports/logs under `ams_failed_layouts_resolved_v6_20261216/`; archive synced 1,848 entries/110,007,349 bytes; updated matrix/simulator-coverage/capabilities/current-mission.
+
 ## 2026-12-16 10:00:00 -0500 - Parse SCGT old-schema AIWs and classify GTR2 mappings (N32)
 
 - Added `scgt_aiw_mapping.py` + quick tests: parses all 29 `Scene.mas` AIWs
@@ -366,6 +345,12 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   (`wp_dwidth/wp_path/wp_galpha/wp_groove_lat/wp_event/wp_branchID/
   wp_bitfields`) explicitly blocked. Archived report
   `scgt_aiw_mapping_20261216.json`; no unproven values fabricated.
+
+## 2026-12-16 09:30:00 -0500 - Re-audit archived AMS/SCE/Copa failed track archives with current decoder
+
+- Fresh current-decoder scans: all 14 previously failed Stock Car Extreme archives **12,845/12,845 members converted, 0 failed**; Copa TarumaPatch **261/261, 0 failed**; 6 representative Automobilista failed archives **10,963/10,963, 0 failed** (plus prior CaruaruMesh 722/722) = **24,069/24,069 fresh members, 0 failed** across 21 archives. 40 other old AMS failed archives remain bounded-unscanned; no residual failure class observed in scanned archives.
+- Regenerated representative affected packages with current decoder: AMS Caruaru **776/0/1,238** (old v2 751/25/1,213), SCE BolognaHistoric **1,663/0/1,923** (old 1,622/41/1,882), Copa Taruma **2,569/0/2,817** (old 2,541/28/2,789); **3/3 audit-clean/0 problems** (3 TRKs/657 mesh refs/3,663 AIW waypoints/15 sampled GMTs/0 material warnings; disk counts match).
+- Archived `failed_track_archive_reaudit_20261216.json` plus per-scan and package reports/logs under `failed_track_reaudit_v6_20261216/`; archive synced 1,775 entries/109,908,554 bytes; docs/matrix/simulator-coverage updated.
 
 ## 2026-12-16 09:30:00 -0500 - Convert SCGT archive-only track geometry, TRK and GDB (N32)
 
@@ -386,6 +371,21 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   meshes, 0 GDB/GMT/material problems). Archived combined report
   `scgt_track_conversion_20261216.json`; offline structural validation only.
 
+## 2026-12-16 09:15:00 -0500 - Regenerate F1 2001 track packages with fixed MTS decoder (v6)
+
+- Regenerated all 18 F1 2001 track packages (17 race layouts + Pits) using the fixed prefixed CUBE MTS 4.01 decoder: **13,897 converted, 5,484 copied, 0 failed, 19,381 written** (delta vs v5: +3 converted, -3 failed, +3 written).
+- Recovered members now present in packages: Austria `TYRES09.gmt` (11,156 bytes), Germany `TRESHD11.gmt` (8,244), Italy `PPL122.gmt` (6,008).
+- Package audit: **18/18 clean, 0 problems** — 18 TRKs, 10,245 TRK mesh refs, 17,822 AIW waypoints, 90 sampled GMTs with 0 parse errors and 0 material warnings; written counts match on-disk archive members for every package.
+- Archived per-layout reports/logs under `conversion-reports/tracks/f12001_tracks_v6/` plus aggregate `f12001_track_packages_v6_20261216.json`; refreshed `track_coverage_archived_20261216.json` (F1 2001 suite v6: 18/13,897/0/19,381).
+- Updated matrix/simulator-coverage/conversion-status/current-mission; quick tests and docs/status consistency pass.
+
+## 2026-12-16 09:05:00 -0500 - Resolve F1 2001 prefixed CUBE MTS 4.01 embedded-marker header selection (N12/MTS)
+
+- Fixed `mts_format.parse_cube_scene()` for prefixed payloads: plain files keep skipping their initial material-table magic, while prefixed files now prefer the real versioned `CUBE_MTS_4.10`/4.20/4.01 header instead of an earlier embedded unversioned `CUBE_MTS`/`CUBE_MTS1` marker.
+- Reclassified and resolved the 3 former `not_cube_mts` skips (`TYRES09.MTS` Austria, `TRESHD11.MTS` Germany, `PPL122.MTS` Italy): all decode with source materials/UVs and multiple submeshes (2/3/2 meshes; output 11,156/8,244/6,008 bytes).
+- F1 2001 full MTS scan: **80 archives / 11,365 members / 11,365 converted, 0 failed** (37,411 meshes/2,235,508 verts/1,270,382 triangles/34,958 materials); 200-member samples from F12002/F1C/NascarSimRacing/NT2003/NT2004 all convert; cumulative MTS family now **90,419/90,419**.
+- Added synthetic quick regression (`test_track_to_gtr2_fallback.py`) and real corpus regression (`test_f12001.py`); full `test_mts_format` 40 tests OK; quick **402 tests**, normal **614 tests**, 0 failures; archived `f12001_prefixed_mts_20261216.json`.
+
 ## 2026-12-16 09:00:00 -0500 - Classify track HAT and metadata decisions across 25 titles (N13/N16)
 
 - Added `track_metadata_decision_report.py` + quick tests: scans 25 source
@@ -400,6 +400,13 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   (`source_hats_omitted` in its report) for regeneration consistent with other
   track converters; real-corpus test asserts no `.hat` remains. Offline
   structural validation only; HAT loading remains runtime-unvalidated.
+
+## 2026-12-16 08:40:00 -0500 - Resolve Top Race / TC 2000 Baires JET old-layout track member (N12)
+
+- Removed the 4-byte alignment filter in `gmt_semantic.find_submeshes()` while keeping header-field and bounds validation; old-layout rf1 descriptors can sit on 2-byte boundaries (Baires `JET.GMT` descriptor at 0x2EE).
+- JET.GMT now decodes as one mesh with 180 vertices / 612 indices / 204 faces and material `JET` (24,910 decrypted bytes -> 14,884 GTR2-layout bytes), resolving the sole `no_gsc_geometry` skip in each of Top Race 2009 and TC 2000.
+- Baires archive reruns: **2,142/2,142 members converted, 0 failed** in each title (previously 2,141/2,142); archived `toprace_tc2000_baires_jet_20261216.json`.
+- Added unaligned synthetic descriptor test and Baires corpus regression test in `tests/test_gmt_layout.py`; normal suite **612 tests / 79 modules / 0 failures / 10 skipped** (298.5 s); quick **401 tests / 0 failures**.
 
 ## 2026-12-16 08:30:00 -0500 - Resolve game sound assets and add bounded audio staging (N7/N21)
 
@@ -664,6 +671,17 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   include chains via SourceVFS, including overlay-only `.car` files and
   Windows/case-insensitive paths; tests added. N2 helper routing continues.
 
+## 2026-12-16 00:45:00 -0500 - Probe archive-only track configs for NT2004 and Sports Car GT
+
+- Extended `track_source_gap_report.py` to inspect MAS member names for titles
+  with no loose layout configs: NT2004 has 0 config-like members across 119
+  archives/26 locations (no source AIW/GDB/SCN/CAM/TRK metadata in loose files
+  or archives); SCGT `dat/Scene.mas` contains 160 `.scn` + 29 old-format `.aiw`
+  + 5 `.prt` (and `VEHICLE.MAS` 56 `.veh` + 1 `.vhs`) -> archive-only layout
+  configs needing custom extraction/mapping. Added test for archive config
+  probing; refreshed `track_source_gap_20261215.json` and §13 N15/N16 docs.
+  Quick tier 305/0/3 (46 modules, 30.3 s).
+
 ## 2026-12-16 00:35:00 -0500 - Fix runner skip accounting and complete skipped-test audit
 
 - `run_tests.py` worker records now preserve `skip_details`; `AggregatedResult.skipped`
@@ -681,6 +699,22 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   5 skipped / 506.5 s (300 s guideline warning); quick 342 / 51 modules / 0 / 3.
   Updated `docs/testing-protocol.md` and current-mission N33/tier table; `--list`
   matches runner module counts.
+
+## 2026-12-16 00:15:00 -0500 - Add track source-gap preflight for remaining converted titles
+
+- Added `track_source_gap_report.py` + quick test: scans 21 configured title
+  track roots for loose layout configs (excluding location containers with only
+  shared parent AIW/CAM + child layouts), classifies direct/fallback-convertible
+  layouts vs no-AIW/no-loose-config gaps and optional GDB/CAM/SCN counts.
+- Archived `conversion-reports/tracks/track_source_gap_20261215.json`: 662
+  layout dirs / 21 roots / 1,514 archives → 495 direct + 137 parent-fallback
+  convertible, 30 no-AIW, 52 first-level locations without loose configs.
+  Classifies remaining titles: NT2004 (26 locations) and SCGT (12 dirs) are
+  archive-only/custom handling; Race07 71/72 direct; NASCAR SimRacing 98
+  fallback; NT2003 39 fallback+1 direct; F1/F1CS2000 17/17 direct; AMS 122/150
+  direct + 28 no-AIW. Updated §13 N15/N16, CAPABILITIES/FEATURES/AGENTS/knowledge.
+  Quick tier 304/0/3 (46 modules, 35.8 s); normal last green 510/0/5 on
+  unchanged shared code.
 
 ## 2026-12-16 00:10:00 -0500 - Add experimental mesh-derived HAT terrain sampling with measured limits
 
@@ -741,6 +775,23 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 - Material-prefix advisory notes remain accepted/source-side; quick tier 335 tests
   / 51 modules (0 failures, 3 skipped, 33.5 s).
 
+## 2026-12-15 23:15:00 -0500 - Add shared parent-location AIW/CAM fallback and audit NASCAR/NT2003 tracks
+
+- `track_to_gtr2.build()` now falls back to a unique parent-location
+  AIW/CAM/GDB/CIN when a layout subdirectory ships only SCN/GDB/CIN (NASCAR
+  SimRacing/NT2003 layout pattern); layout-local configs always take priority.
+  Added quick tests (`tests/test_track_to_gtr2_fallback.py`).
+- Generated/audited NASCAR SimRacing `Nazareth` (568 converted/873 written) and
+  NT2003 `Homestead_Miami` (498/960) converted packages using the fallback;
+  both audit+delta clean (`converted_package_audit_extended3_20261215.json`,
+  `converted_track_metadata_delta_extended3_20261215.json`; scratch cleaned).
+  Combined sample now 15 packages/17 TRKs/87 MAS refs/8,930 TRK mesh refs/
+  18 AIWs (14,500 waypoints)/14 GDBs/75 sampled GMTs: 13/15 audit-clean,
+  15/15 metadata-delta-clean; residual source-side F1 findings unchanged; all
+  15 converted packages omit `.hat`. Updated §13 N15/N16, CAPABILITIES and
+  knowledge topics. Quick tier 303/0/3 (45 modules, 33.9 s); normal tier
+  510/0/5 (68 modules, 597.2 s, over 300 s guideline).
+
 ## 2026-12-15 22:50:00 -0500 - Record SCGT archive conversion probe findings
 
 - Documented N32 probe results in current-mission/matrix/simulator-coverage:
@@ -762,6 +813,24 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   known null+0x36E warnings unchanged. Documented in `docs/gtr2-runtime-setup.md`,
   `docs/tmpdir-policy.md`, `docs/current-mission.md` N27 and archive
   `RESTORED_RUNTIME.md`; archive manifest synced (1,649 entries / 104,119,067 bytes).
+
+## 2026-12-15 22:45:00 -0500 - Extend install-tree class/session/UI metadata audit
+
+- Enhanced `install_tree.audit_install_tree`: class tags now matched with
+  boundary-safe regex against root, track (`Locations/**/*.gdb`) and
+  championship (`Championships/**/*.gdb`) GDBs, producing per-class match
+  sources (`classes_matched_global`/`track_gdb`/`championship_gdb` and
+  `classes_not_in_any_gdb`); added session/championship metadata inventory
+  (`session_metadata`) and parent-root UIData/Music inventory
+  (`parent_ui_music`). Added quick test for track/championship class matching,
+  session counts and UI asset inventory.
+- Refreshed stock GTR2 control (`install_tree_stock_control_20261215.json`):
+  status ok; 79 classes → root 48, track 22, championship 30, 14 not defined in
+  those GDBs; session inventory 9 root GDBs (6 event), 34 track GDBs (all
+  TrackName), 42 championship GDBs/126 files, Talent 223/223 valid, parent
+  UIData 16/Music 7, 0 track problems/collisions. Updated §13 N8/N15,
+  CAPABILITIES and knowledge topics. Quick tier 301/0/3 (44 modules,
+  34.0 s); normal tier 508/0/5 (67 modules, 770.7 s, over 300 s guideline).
 
 ## 2026-12-15 22:40:00 -0500 - Add vehicle issue taxonomy and source-range audio warning classification
 
@@ -896,6 +965,22 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   `docs/current-mission.md` (N1 core/N34 done, source counts updated). Quick tier 305
   tests / 0 failures / 3 skipped (46 modules, 33.0 s).
 
+## 2026-12-15 21:45:00 -0500 - Extend converted track audit/delta to 13 families incl. Copa/TC2000/Top Race/AMS
+
+- Generated/audited 4 additional converted track packages: Copa `Velopark2`
+  (1,883 converted/2,056 written), TC2000 `Chaco` (717/1,184), Top Race 2009
+  `Interlagos` (3,659/4,265), AMS `Velopark` (1,362/1,598, 34 known
+  GSC-geometry-gate source-member rejects); scratch removed after audit.
+- Archived `converted_package_audit_extended2_20261215.json` and
+  `converted_track_metadata_delta_extended2_20261215.json`: all 4 new packages
+  audit+delta clean. Combined 13-package sample: 15 TRKs/79 MAS refs/30
+  SearchPaths/7,605 TRK mesh refs/16 AIWs (12,801 waypoints)/12 GDBs/65 sampled
+  GMTs; 11/13 packages clean, 13/13 metadata delta clean; source-side residuals
+  F1 2000 wp_score and F1 2001 missing tyres09; all 13 omit `.hat`. Updated §13
+  N15/N16, CAPABILITIES and knowledge topics. Quick tier recheck 300/0/3
+  (44 modules, 47.8 s, load-dependent); normal tier last green 507/0/5 on
+  unchanged code.
+
 ## 2026-12-15 21:30:00 -0500 - Expand authoritative mission plan and agent instructions
 
 - Updated `docs/current-mission.md` with the 2026-12-15 investigation-adjusted next-steps
@@ -924,221 +1009,6 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   `docs/tmpdir-migration-20261215.md` pushed-commit table/push history, and
   changelogs. Quick tier 305 tests / 0 failures / 3 skipped (46 modules,
   56.1 s).
-
-## 2026-12-15 17:48:00 -0500 - Clarify git push reporting instructions
-
-- Updated `AGENTS.md` git push protocol to require always reporting the check
-  result, explicitly stating the number of commits pushed (`0` when everything
-  was already up-to-date), ref range, and remote/branch.
-
-## 2026-12-15 17:30:00 -0500 - Record TMPDIR migration session handoff
-
-- Updated `docs/handoff-20261215.md` with the current 17:30 handoff (HEAD
-  `6b8f935`, origin `b172505`, 6 local commits ahead + this handoff, clean
-  state), TMPDIR `/tmp` migration/scratch/durability state, quick/normal/full
-  test status, completed work, blocked gaps, next moves and key files; preserved
-  the earlier 15:25 pause handoff as an appendix. Updated
-  `docs/current-mission.md` status, `knowledge/INDEX.md` handoff rows, and
-  `docs/tmpdir-migration-20261215.md` commit table. Quick tier 305 tests / 0
-  failures / 3 skipped (46 modules, 33.9 s).
-
-## 2026-12-15 17:23:00 -0500 - Document full TMPDIR→/tmp migration retrospective and runbook
-
-- Added `docs/tmpdir-migration-20261215.md` (indexed in `knowledge/INDEX.md` and
-  linked from the cleanup-archive topic/policy): complete session timeline and
-  commit table, pre-migration inventory, standardization details, physical move
-  steps/commands/checksums, symlink/ICD fixes, runtime smoke and bounded
-  conversion verification, outside-git changes (`~/.bashrc`, archive docs),
-  pitfalls (PII path false positives, bulk-replace mistakes, archive manifest
-  drift, shared `/tmp` `df` vs `du`, lazy X11 import), reproduction commands,
-  and follow-ups (predictable default output names, 139 historical archive
-  scripts with old paths, durable runtime backup/tmpfiles risk, old scratch
-  cleanup, central TMPDIR helper/test, archive manifest consistency check,
-  pinned runtime vs custom `TMPDIR`).
-- Documentation only; no code behavior change. Quick tier 305 tests / 0
-  failures / 3 skipped (46 modules, 33.0 s).
-
-## 2026-12-15 17:03:00 -0500 - Record shared TMPDIR capacity, cleanup, ENOSPC and secure-naming instructions
-
-- Added instructions to `AGENTS.md`, `docs/tmpdir-policy.md`,
-  `docs/resource-limits.md`, and the cleanup-archive knowledge topic:
-  respect the `${TMPDIR:-/tmp}` filesystem maximum size; monitor disk usage
-  with `df -h` before/during large writes; clean our own old/unneeded files and
-  folders as we go and when space runs low; never delete other users' files;
-  handle ENOSPC gracefully (stop writes, preserve small evidence, clean own
-  scratch, retry bounded); assume shared TMPDIR and use secure random names via
-  `mktemp`/Python `tempfile` instead of predictable names. Quick tier 305 tests
-  / 0 failures / 3 skipped (46 modules, 31.7 s).
-
-## 2026-12-15 16:55:00 -0500 - TMPDIR migration robustness review fixes
-
-- Documented `/tmp` durability/pinning caveats: `/tmp` is a shared 64 GB loop
-  filesystem with active `systemd-tmpfiles` (`q /tmp 1777 root root 10d`), so
-  idle files older than 10 days can be purged; restored runtime is pinned at
-  `/tmp/opencode/` (does not follow a custom `TMPDIR`). Added notes to
-  `AGENTS.md`, `docs/tmpdir-policy.md`, `docs/gtr2-runtime-setup.md`, the
-  cleanup-archive topic and archive runtime docs, and clarified scratch size
-  limits count our usage under `${TMPDIR:-/tmp}` when `/tmp` is shared.
-- Fixed stale archive README manifest byte total (103,620,330 →
-  103,621,882 after all doc/launcher updates; manifest SHA-256 self-check
-  clean, 1,635 entries).
-- Normalized remaining literal `/tmp/...` test CLI paths (8 test modules) to
-  `os.environ.get("TMPDIR") or "/tmp"`, so test code has no hard-coded `/tmp`
-  path strings outside the standard fallback expression. Quick tier 305 tests
-  / 0 failures / 3 skipped (46 modules, 32.3 s).
-
-## 2026-12-15 16:50:00 -0500 - Post-migration /tmp sanity checks and archived launcher path fix
-
-- Sanity checks after the move to `/tmp`: TMPDIR unset/empty resolve to `/tmp`
-  and custom `TMPDIR` is honored; no old-target symlinks/literal refs under
-  `/tmp/opencode`, `umu-gtr2/prefix` 0 broken symlinks; quick tier
-  **305 tests / 0 failures / 3 skipped (46 modules, 31.1 s)**; bounded GSC
-  Brasilia track conversion in `/tmp/opencode/sanity_track_*` (cleaned):
-  **7 archives, 12 converted, 465 copied, 0 failed, 477 written, 4 configs,
-  `BrasiliaStockCar.trk`**; runtime smoke `umu-run cmd.exe /c ver` exit 0 with
-  `Microsoft Windows 10.0.19045` (log
-  `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_sanity.log`); archive manifest
-  unchanged in structure, SHA-256 self-check clean.
-- Repointed archived canonical `tools-and-scripts/scripts/start_gtr2.sh` from
-  literal `$HOME/tmp/opencode` to `${TMPDIR:-/tmp}/opencode` and
-  `$HOME/.local/bin/umu-run`; updated archive manifest total to
-  103,621,252 bytes. Recorded sanity results in `docs/tmpdir-policy.md` and
-  the cleanup-archive knowledge topic. Historical archived probe scripts retain
-  old hard-coded paths as documented in the archive README.
-
-## 2026-12-15 16:35:00 -0500 - Migrate scratch and restored runtime from $HOME/tmp to /tmp
-
-- Moved all `$HOME/tmp` contents to `/tmp` (`opencode/` 3.6 GB, 65 `tmp*` scratch
-  dirs 3.9 GB, `audio_ui_compare_20261215/` 37 MB) and removed `$HOME/tmp`;
-  three old `.bun-1022-*` caches were byte-identical SHA-256 duplicates of the
-  active `/tmp` copies, so the source duplicates were removed and destination
-  files left untouched. Source/destination pairs verified checksum-identical
-  (`rsync -aHnc --delete`) before removing source copies.
-- Updated 2,668 absolute symlinks under `/tmp/opencode` from
-  `$HOME/tmp/...` to `/tmp/...`, both `nvidia_icd.i686.json` copies,
-  `config_info` files, 54 text files total (0 old-path refs remain), and
-  removed 16 stale Proton `__pycache__` directories. `umu-gtr2/prefix` has
-  0 broken symlinks; `gtr2_gpu_probe/pfx` keeps only its 4 stale `/dev/sdd*`
-  links.
-- Verified with `umu-run cmd.exe /c ver` under
-  `WINEPREFIX=/tmp/opencode/umu-gtr2/prefix` -> exit 0,
-  `Microsoft Windows 10.0.19045` (log
-  `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_move.log`); known `null+0x36E`
-  faults/in-game acceptance blocker unchanged. `/home` 324 GB free (83%),
-  `/tmp` 8.0 GB used / 56–57 GB free (13%).
-- Updated repo/archive docs, migration record in `docs/tmpdir-policy.md`, and
-  `../gtr2-project-archive/MANIFEST.json` (1,635 entries / 103,621,424 bytes).
-  Quick tier 305 tests / 0 failures / 3 skipped (46 modules, 31.6 s).
-
-## 2026-12-15 16:20:00 -0500 - Standardize scratch paths on TMPDIR with /tmp fallback
-
-- Reviewed instructions, tools, tests and documentation for scratch-path use:
-  standardized back on the `TMPDIR` environment variable with `/tmp` fallback
-  when `TMPDIR` is unset or empty (`${TMPDIR:-/tmp}` in shell,
-  `os.environ.get("TMPDIR") or "/tmp"` in Python).
-- Updated `AGENTS.md`, `docs/tmpdir-policy.md`, cleanup/runtime docs, knowledge
-  topics, and the sibling archive guide/manifest with migration notes (restored
-  runtime still physically under legacy `$HOME/tmp/opencode/` pending move to
-  `${TMPDIR:-/tmp}/opencode/`).
-- Updated 48 Python files/tests to handle empty `TMPDIR` (previously
-  `os.environ.get("TMPDIR", "/tmp")` returned `""` when set empty); updated
-  `text_convert.py`, `gtr2_drive_linux.py`/`gtr2_*_nav.py` defaults, and made
-  the PLR bindings test self-contained under `TMPDIR`. Also made
-  `gtr2_drive_linux.py` X11 display connection lazy so `--check-bindings` and
-  PLR parsing work headlessly (import previously segfaulted without X `:79`).
-  Quick tier 305 tests / 0 failures / 3 skipped (46 modules, 30.4 s final run;
-  an earlier run under load took 157.9 s); targeted `test_plr_bindings` passes
-  with TMPDIR unset, empty, and custom.
-
-## 2026-12-15 15:25:00 -0500 - Pause session and record handoff
-
-- Paused all work on user request: terminated the in-progress normal-tier
-  regression after `841e11e` (SIGTERM, no result claimed); no background tests
-  or conversions left running; scratch cleaned.
-- Added `docs/handoff-20261215.md` with exact repo state (`master` at `841e11e`,
-  `origin/master` at `184b890`, one commit ahead before handoff commit), test
-  state (quick 305/0/3 in 30.3 s after `841e11e`; latest completed normal
-  510/0/5 in 597.2 s after `868ce82`/`9f21668`), archive counts, blockers,
-  remaining §13 work and resume instructions. Marked `docs/current-mission.md`
-  status PAUSED and indexed the handoff in `knowledge/INDEX.md`.
-
-## 2026-12-16 00:45:00 -0500 - Probe archive-only track configs for NT2004 and Sports Car GT
-
-- Extended `track_source_gap_report.py` to inspect MAS member names for titles
-  with no loose layout configs: NT2004 has 0 config-like members across 119
-  archives/26 locations (no source AIW/GDB/SCN/CAM/TRK metadata in loose files
-  or archives); SCGT `dat/Scene.mas` contains 160 `.scn` + 29 old-format `.aiw`
-  + 5 `.prt` (and `VEHICLE.MAS` 56 `.veh` + 1 `.vhs`) -> archive-only layout
-  configs needing custom extraction/mapping. Added test for archive config
-  probing; refreshed `track_source_gap_20261215.json` and §13 N15/N16 docs.
-  Quick tier 305/0/3 (46 modules, 30.3 s).
-
-## 2026-12-16 00:15:00 -0500 - Add track source-gap preflight for remaining converted titles
-
-- Added `track_source_gap_report.py` + quick test: scans 21 configured title
-  track roots for loose layout configs (excluding location containers with only
-  shared parent AIW/CAM + child layouts), classifies direct/fallback-convertible
-  layouts vs no-AIW/no-loose-config gaps and optional GDB/CAM/SCN counts.
-- Archived `conversion-reports/tracks/track_source_gap_20261215.json`: 662
-  layout dirs / 21 roots / 1,514 archives → 495 direct + 137 parent-fallback
-  convertible, 30 no-AIW, 52 first-level locations without loose configs.
-  Classifies remaining titles: NT2004 (26 locations) and SCGT (12 dirs) are
-  archive-only/custom handling; Race07 71/72 direct; NASCAR SimRacing 98
-  fallback; NT2003 39 fallback+1 direct; F1/F1CS2000 17/17 direct; AMS 122/150
-  direct + 28 no-AIW. Updated §13 N15/N16, CAPABILITIES/FEATURES/AGENTS/knowledge.
-  Quick tier 304/0/3 (46 modules, 35.8 s); normal last green 510/0/5 on
-  unchanged shared code.
-
-## 2026-12-15 23:15:00 -0500 - Add shared parent-location AIW/CAM fallback and audit NASCAR/NT2003 tracks
-
-- `track_to_gtr2.build()` now falls back to a unique parent-location
-  AIW/CAM/GDB/CIN when a layout subdirectory ships only SCN/GDB/CIN (NASCAR
-  SimRacing/NT2003 layout pattern); layout-local configs always take priority.
-  Added quick tests (`tests/test_track_to_gtr2_fallback.py`).
-- Generated/audited NASCAR SimRacing `Nazareth` (568 converted/873 written) and
-  NT2003 `Homestead_Miami` (498/960) converted packages using the fallback;
-  both audit+delta clean (`converted_package_audit_extended3_20261215.json`,
-  `converted_track_metadata_delta_extended3_20261215.json`; scratch cleaned).
-  Combined sample now 15 packages/17 TRKs/87 MAS refs/8,930 TRK mesh refs/
-  18 AIWs (14,500 waypoints)/14 GDBs/75 sampled GMTs: 13/15 audit-clean,
-  15/15 metadata-delta-clean; residual source-side F1 findings unchanged; all
-  15 converted packages omit `.hat`. Updated §13 N15/N16, CAPABILITIES and
-  knowledge topics. Quick tier 303/0/3 (45 modules, 33.9 s); normal tier
-  510/0/5 (68 modules, 597.2 s, over 300 s guideline).
-
-## 2026-12-15 22:45:00 -0500 - Extend install-tree class/session/UI metadata audit
-
-- Enhanced `install_tree.audit_install_tree`: class tags now matched with
-  boundary-safe regex against root, track (`Locations/**/*.gdb`) and
-  championship (`Championships/**/*.gdb`) GDBs, producing per-class match
-  sources (`classes_matched_global`/`track_gdb`/`championship_gdb` and
-  `classes_not_in_any_gdb`); added session/championship metadata inventory
-  (`session_metadata`) and parent-root UIData/Music inventory
-  (`parent_ui_music`). Added quick test for track/championship class matching,
-  session counts and UI asset inventory.
-- Refreshed stock GTR2 control (`install_tree_stock_control_20261215.json`):
-  status ok; 79 classes → root 48, track 22, championship 30, 14 not defined in
-  those GDBs; session inventory 9 root GDBs (6 event), 34 track GDBs (all
-  TrackName), 42 championship GDBs/126 files, Talent 223/223 valid, parent
-  UIData 16/Music 7, 0 track problems/collisions. Updated §13 N8/N15,
-  CAPABILITIES and knowledge topics. Quick tier 301/0/3 (44 modules,
-  34.0 s); normal tier 508/0/5 (67 modules, 770.7 s, over 300 s guideline).
-
-## 2026-12-15 21:45:00 -0500 - Extend converted track audit/delta to 13 families incl. Copa/TC2000/Top Race/AMS
-
-- Generated/audited 4 additional converted track packages: Copa `Velopark2`
-  (1,883 converted/2,056 written), TC2000 `Chaco` (717/1,184), Top Race 2009
-  `Interlagos` (3,659/4,265), AMS `Velopark` (1,362/1,598, 34 known
-  GSC-geometry-gate source-member rejects); scratch removed after audit.
-- Archived `converted_package_audit_extended2_20261215.json` and
-  `converted_track_metadata_delta_extended2_20261215.json`: all 4 new packages
-  audit+delta clean. Combined 13-package sample: 15 TRKs/79 MAS refs/30
-  SearchPaths/7,605 TRK mesh refs/16 AIWs (12,801 waypoints)/12 GDBs/65 sampled
-  GMTs; 11/13 packages clean, 13/13 metadata delta clean; source-side residuals
-  F1 2000 wp_score and F1 2001 missing tyres09; all 13 omit `.hat`. Updated §13
-  N15/N16, CAPABILITIES and knowledge topics. Quick tier recheck 300/0/3
-  (44 modules, 47.8 s, load-dependent); normal tier last green 507/0/5 on
-  unchanged code.
 
 ## 2026-12-15 21:15:00 -0500 - Broaden converted track audit and metadata delta across nine families
 
@@ -1265,6 +1135,12 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   294/0/3 (41 modules, 38.3 s); normal tier 501/0/5 (64 modules,
   554.9 s, over 300 s guideline).
 
+## 2026-12-15 17:48:00 -0500 - Clarify git push reporting instructions
+
+- Updated `AGENTS.md` git push protocol to require always reporting the check
+  result, explicitly stating the number of commits pushed (`0` when everything
+  was already up-to-date), ref range, and remote/branch.
+
 ## 2026-12-15 17:45:00 -0500 - Add vehicle source-gap taxonomy report; verify SCE embedded-overlay conversion
 
 - Added `vehicle_source_gap_report.py` + quick test: builds per-model `SourceVFS`
@@ -1288,6 +1164,45 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   CAPABILITIES/knowledge/changelogs. Quick tier 293/0/3 (41 modules,
   39.3 s); normal tier 500/0/5 (64 modules, 493.2 s, over 300 s guideline).
 
+## 2026-12-15 17:30:00 -0500 - Record TMPDIR migration session handoff
+
+- Updated `docs/handoff-20261215.md` with the current 17:30 handoff (HEAD
+  `6b8f935`, origin `b172505`, 6 local commits ahead + this handoff, clean
+  state), TMPDIR `/tmp` migration/scratch/durability state, quick/normal/full
+  test status, completed work, blocked gaps, next moves and key files; preserved
+  the earlier 15:25 pause handoff as an appendix. Updated
+  `docs/current-mission.md` status, `knowledge/INDEX.md` handoff rows, and
+  `docs/tmpdir-migration-20261215.md` commit table. Quick tier 305 tests / 0
+  failures / 3 skipped (46 modules, 33.9 s).
+
+## 2026-12-15 17:23:00 -0500 - Document full TMPDIR→/tmp migration retrospective and runbook
+
+- Added `docs/tmpdir-migration-20261215.md` (indexed in `knowledge/INDEX.md` and
+  linked from the cleanup-archive topic/policy): complete session timeline and
+  commit table, pre-migration inventory, standardization details, physical move
+  steps/commands/checksums, symlink/ICD fixes, runtime smoke and bounded
+  conversion verification, outside-git changes (`~/.bashrc`, archive docs),
+  pitfalls (PII path false positives, bulk-replace mistakes, archive manifest
+  drift, shared `/tmp` `df` vs `du`, lazy X11 import), reproduction commands,
+  and follow-ups (predictable default output names, 139 historical archive
+  scripts with old paths, durable runtime backup/tmpfiles risk, old scratch
+  cleanup, central TMPDIR helper/test, archive manifest consistency check,
+  pinned runtime vs custom `TMPDIR`).
+- Documentation only; no code behavior change. Quick tier 305 tests / 0
+  failures / 3 skipped (46 modules, 33.0 s).
+
+## 2026-12-15 17:03:00 -0500 - Record shared TMPDIR capacity, cleanup, ENOSPC and secure-naming instructions
+
+- Added instructions to `AGENTS.md`, `docs/tmpdir-policy.md`,
+  `docs/resource-limits.md`, and the cleanup-archive knowledge topic:
+  respect the `${TMPDIR:-/tmp}` filesystem maximum size; monitor disk usage
+  with `df -h` before/during large writes; clean our own old/unneeded files and
+  folders as we go and when space runs low; never delete other users' files;
+  handle ENOSPC gracefully (stop writes, preserve small evidence, clean own
+  scratch, retry bounded); assume shared TMPDIR and use secure random names via
+  `mktemp`/Python `tempfile` instead of predictable names. Quick tier 305 tests
+  / 0 failures / 3 skipped (46 modules, 31.7 s).
+
 ## 2026-12-15 17:00:00 -0500 - Add per-vehicle upgrade HDV/engine physics variants and preserve across full RF1 batch
 
 - `_parse_upgrade_file` now captures `HDV=` UpgradeLevel lines;
@@ -1309,6 +1224,86 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   clean; archived reports refreshed. Updated §13 N5/N3/N9, conversion matrix,
   CAPABILITIES and knowledge topics. Quick tier 292/0/3 (40 modules,
   46.7 s); normal tier 499/0/5 (63 modules, 522.6 s, over 300 s guideline).
+
+## 2026-12-15 16:55:00 -0500 - TMPDIR migration robustness review fixes
+
+- Documented `/tmp` durability/pinning caveats: `/tmp` is a shared 64 GB loop
+  filesystem with active `systemd-tmpfiles` (`q /tmp 1777 root root 10d`), so
+  idle files older than 10 days can be purged; restored runtime is pinned at
+  `/tmp/opencode/` (does not follow a custom `TMPDIR`). Added notes to
+  `AGENTS.md`, `docs/tmpdir-policy.md`, `docs/gtr2-runtime-setup.md`, the
+  cleanup-archive topic and archive runtime docs, and clarified scratch size
+  limits count our usage under `${TMPDIR:-/tmp}` when `/tmp` is shared.
+- Fixed stale archive README manifest byte total (103,620,330 →
+  103,621,882 after all doc/launcher updates; manifest SHA-256 self-check
+  clean, 1,635 entries).
+- Normalized remaining literal `/tmp/...` test CLI paths (8 test modules) to
+  `os.environ.get("TMPDIR") or "/tmp"`, so test code has no hard-coded `/tmp`
+  path strings outside the standard fallback expression. Quick tier 305 tests
+  / 0 failures / 3 skipped (46 modules, 32.3 s).
+
+## 2026-12-15 16:50:00 -0500 - Post-migration /tmp sanity checks and archived launcher path fix
+
+- Sanity checks after the move to `/tmp`: TMPDIR unset/empty resolve to `/tmp`
+  and custom `TMPDIR` is honored; no old-target symlinks/literal refs under
+  `/tmp/opencode`, `umu-gtr2/prefix` 0 broken symlinks; quick tier
+  **305 tests / 0 failures / 3 skipped (46 modules, 31.1 s)**; bounded GSC
+  Brasilia track conversion in `/tmp/opencode/sanity_track_*` (cleaned):
+  **7 archives, 12 converted, 465 copied, 0 failed, 477 written, 4 configs,
+  `BrasiliaStockCar.trk`**; runtime smoke `umu-run cmd.exe /c ver` exit 0 with
+  `Microsoft Windows 10.0.19045` (log
+  `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_sanity.log`); archive manifest
+  unchanged in structure, SHA-256 self-check clean.
+- Repointed archived canonical `tools-and-scripts/scripts/start_gtr2.sh` from
+  literal `$HOME/tmp/opencode` to `${TMPDIR:-/tmp}/opencode` and
+  `$HOME/.local/bin/umu-run`; updated archive manifest total to
+  103,621,252 bytes. Recorded sanity results in `docs/tmpdir-policy.md` and
+  the cleanup-archive knowledge topic. Historical archived probe scripts retain
+  old hard-coded paths as documented in the archive README.
+
+## 2026-12-15 16:35:00 -0500 - Migrate scratch and restored runtime from $HOME/tmp to /tmp
+
+- Moved all `$HOME/tmp` contents to `/tmp` (`opencode/` 3.6 GB, 65 `tmp*` scratch
+  dirs 3.9 GB, `audio_ui_compare_20261215/` 37 MB) and removed `$HOME/tmp`;
+  three old `.bun-1022-*` caches were byte-identical SHA-256 duplicates of the
+  active `/tmp` copies, so the source duplicates were removed and destination
+  files left untouched. Source/destination pairs verified checksum-identical
+  (`rsync -aHnc --delete`) before removing source copies.
+- Updated 2,668 absolute symlinks under `/tmp/opencode` from
+  `$HOME/tmp/...` to `/tmp/...`, both `nvidia_icd.i686.json` copies,
+  `config_info` files, 54 text files total (0 old-path refs remain), and
+  removed 16 stale Proton `__pycache__` directories. `umu-gtr2/prefix` has
+  0 broken symlinks; `gtr2_gpu_probe/pfx` keeps only its 4 stale `/dev/sdd*`
+  links.
+- Verified with `umu-run cmd.exe /c ver` under
+  `WINEPREFIX=/tmp/opencode/umu-gtr2/prefix` -> exit 0,
+  `Microsoft Windows 10.0.19045` (log
+  `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_move.log`); known `null+0x36E`
+  faults/in-game acceptance blocker unchanged. `/home` 324 GB free (83%),
+  `/tmp` 8.0 GB used / 56–57 GB free (13%).
+- Updated repo/archive docs, migration record in `docs/tmpdir-policy.md`, and
+  `../gtr2-project-archive/MANIFEST.json` (1,635 entries / 103,621,424 bytes).
+  Quick tier 305 tests / 0 failures / 3 skipped (46 modules, 31.6 s).
+
+## 2026-12-15 16:20:00 -0500 - Standardize scratch paths on TMPDIR with /tmp fallback
+
+- Reviewed instructions, tools, tests and documentation for scratch-path use:
+  standardized back on the `TMPDIR` environment variable with `/tmp` fallback
+  when `TMPDIR` is unset or empty (`${TMPDIR:-/tmp}` in shell,
+  `os.environ.get("TMPDIR") or "/tmp"` in Python).
+- Updated `AGENTS.md`, `docs/tmpdir-policy.md`, cleanup/runtime docs, knowledge
+  topics, and the sibling archive guide/manifest with migration notes (restored
+  runtime still physically under legacy `$HOME/tmp/opencode/` pending move to
+  `${TMPDIR:-/tmp}/opencode/`).
+- Updated 48 Python files/tests to handle empty `TMPDIR` (previously
+  `os.environ.get("TMPDIR", "/tmp")` returned `""` when set empty); updated
+  `text_convert.py`, `gtr2_drive_linux.py`/`gtr2_*_nav.py` defaults, and made
+  the PLR bindings test self-contained under `TMPDIR`. Also made
+  `gtr2_drive_linux.py` X11 display connection lazy so `--check-bindings` and
+  PLR parsing work headlessly (import previously segfaulted without X `:79`).
+  Quick tier 305 tests / 0 failures / 3 skipped (46 modules, 30.4 s final run;
+  an earlier run under load took 157.9 s); targeted `test_plr_bindings` passes
+  with TMPDIR unset, empty, and custom.
 
 ## 2026-12-15 16:15:00 -0500 - Add bounded media extension gap inventory across source titles
 
@@ -1354,6 +1349,18 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
   conversion was bounded-timed out (~120 s) with no report/leftover scratch.
   Quick tier 288/0/3 (39 modules, 32.9 s); normal tier 495/0/5
   (62 modules, 689.8 s, over 300 s guideline).
+
+## 2026-12-15 15:25:00 -0500 - Pause session and record handoff
+
+- Paused all work on user request: terminated the in-progress normal-tier
+  regression after `841e11e` (SIGTERM, no result claimed); no background tests
+  or conversions left running; scratch cleaned.
+- Added `docs/handoff-20261215.md` with exact repo state (`master` at `841e11e`,
+  `origin/master` at `184b890`, one commit ahead before handoff commit), test
+  state (quick 305/0/3 in 30.3 s after `841e11e`; latest completed normal
+  510/0/5 in 597.2 s after `868ce82`/`9f21668`), archive counts, blockers,
+  remaining §13 work and resume instructions. Marked `docs/current-mission.md`
+  status PAUSED and indexed the handoff in `knowledge/INDEX.md`.
 
 ## 2026-12-15 15:00:00 -0500 - Add class/driver/talent metadata audit and validated Talent install
 
@@ -3201,20 +3208,233 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 - Corpus-backed tests that assert on sample counts now skip with an explicit reason when their corpus is absent. GMT variant sampling (`tests/test_gmt_variants.py`) and two normal-tier tests (`tests/test_gtl_to_gtr2.py`, `tests/test_race07.py`) were made independent of filesystem glob order, so the same tests pass on both corpus layouts.
 - Verified on the nested-layout host: quick 207 tests, 0 failures, 3 skipped; normal 376 tests, 0 failures, 5 skipped (600.7 s, above the 300 s target because of competing host CPU load).
 
+## 2026-12-01 11:20:00 -0500 - Hat trailing stream periodicity
+- Measured the .hat trailing stream: byte-lag 8 agreement 7.5-10.7% vs 1.3-1.7% shuffled, with float-exponent bytes dominating; plain 8-byte f32 records excluded. Full-tier test added.
+
+## 2026-12-01 10:50:00 -0500 - Hat records not waypoints
+- Ruled out .hat record triples as AIW waypoint or CAM camera positions (zero near matches in Brno/Monza, shuffled control equal); full-tier test added.
+
+## 2026-12-01 10:20:00 -0500 - Hat body record table
+- Found a fixed 16-byte record table at .hat body offset 48: `[f32, u32, f32, f32]`, with layout-specific counts (7-61,412) that fingerprint byte-identical bodies under permutation (p<0.001). Full-tier test added; field semantics still undecoded.
+
+## 2026-12-01 09:50:00 -0500 - Hat signature across three games
+- Verified the 32-byte .hat layout signature also applies to Race07's Ver 0.08 variant: Race07 Anderstorp matches GTR2 Anderstorp, and the hat-layout CLI works unchanged across GTR2/GTL/Race07. Full-tier test added.
+
+## 2026-12-01 09:20:00 -0500 - Hat layout identification CLI
+- Added `media_tool.py hat-layout FILE CORPUS_DIR` to identify a .hat track layout from its verified 32-byte signature, including cross-game GTL/GTR2 matches. Full-tier test added.
+
+## 2026-12-01 08:50:00 -0500 - Driver u16 delta trend negative
+- Showed apparent u16-delta/speed correlations are shared slow trends: detrending collapses all four outlier-robust cases to |r|<=0.109. Full-tier regression test added.
+
+## 2026-12-01 08:20:00 -0500 - Batch GSC UV verification
+- `batch_convert.py` now verifies byte-exact UV preservation for GSC→GTR2 conversions before writing output (60/60 sampled members); a metamorphic test proves a corrupted UV is rejected.
+
+## 2026-12-01 07:45:00 -0500 - f0 material-string hash negative
+- Ruled out f0's two bytes as material/stage string hashes or indices under distribution-preserving controls; full-tier regression test added.
+
+## 2026-12-01 07:10:00 -0500 - Independent cross-check covers all submeshes
+- Strengthened `validate_conversion.py`: its schema-only reader now reads every submesh (100/100 agree with gmt_semantic) and the validator compares positions, UVs and exact triangles for all of them; a metamorphic test proves second-submesh corruption is caught.
+
+## 2026-12-01 06:35:00 -0500 - Validator guards f0 preservation
+- `validate_conversion.py` now checks exact per-mesh f0 marker preservation in addition to geometry, UVs and material tail; verified on 30 sampled conversions, with a metamorphic test proving f0 corruption is rejected.
+
+## 2026-12-01 06:00:00 -0500 - Cross-game hat signature
+- Verified the 32-byte .hat layout signature is identical between GTL and GTR2 for the same layout (p=0.003 under name permutation); bodies still diverge, so no cross-game body conversion. Full-tier test added.
+
+## 2026-12-01 05:25:00 -0500 - Hat ID hash negative
+- Ruled out the .hat track ID as a hash of track/asset filenames or file contents; raw-byte matches in media were coincidences under a distribution-preserving control. Full-tier test added.
+
+## 2026-12-01 04:55:00 -0500 - Hat body deterministic per layout
+- Extended the .hat finding: bodies are byte-identical after byte 4 within physical layouts (11 files in 5 classes, up to 3.78 MB identical), and body[16:36] is a 20-byte layout signature (17 values). Corrected the earlier "high-entropy random" reading. Full-tier test added.
+
+## 2026-12-01 04:20:00 -0500 - Hat header track identifier
+- Found a per-track identifier in the .hat header: bytes 4:16 match in 24/28 within-track pairs vs 1.2 by permutation (p<0.001); the 4 exceptions are different physical layouts. Body after the header remains undecoded. Full-tier test added.
+
+## 2026-12-01 03:45:00 -0500 - Driver u16 units negative
+- Cross-checked replay u16s against live per-wheel units: fixed-point temperature and half-float pressure interpretations both fail across cars; full-tier test guards the negative.
+
+## 2026-12-01 03:15:00 -0500 - GTTF units cross-check
+- Cross-checked GTTF frame ranges against live shared-memory units: +32/1024 is RPM-shaped (1177-5807, lag-1 0.992 vs shuffled ~0); +16/+8 are normalized controls. Permutation-controlled test added.
+
+## 2026-12-01 02:45:00 -0500 - External tool review documented
+- Reviewed the updated ../gtr2-agent-tools repo (commit b1c7f50): recorded its live GTR2 telemetry layout, independent parsers used as regression oracle, Driving School/GTT/HAT findings and CC BY-NC 4.0 reference-only status in docs/tools-reference.md.
+
+## 2026-12-01 02:15:00 -0500 - Replay time-shift CLI
+- Added `simbin_events_tool.py FILE --shift SECONDS --out OUT` to write a valid shifted replay container; CLI test added.
+
+## 2026-12-01 01:45:00 -0500 - Archive round-trip independent validation
+- Extended the rF1→GTR2 archive round-trip test to validate converted GMTs with the independent reference parser; tests pass.
+
+## 2026-12-01 01:15:00 -0500 - f0 direct-reuse negative
+- Ruled out f0 as a directly reused u32 in material records or an ASCII tag; matches were trivial common values. Consolidated negative list updated.
+
+## 2026-12-01 00:45:00 -0500 - Triangle-level independent validation
+- Strengthened the independent parser test to compare exact triangle lists: 20/20 converted meshes agree across 17,588 faces.
+
+## 2026-12-01 00:15:00 -0500 - Independent parser validation extended
+- Extended the independent gtr2-agent-tools validation to GTR1 conversions as well as GSC; full-tier test passes on both families.
+
 ## 2026-12-01 - rf1/gtl whole-game post-pass for cross-track MASFile refs
 - `rf1_whole_game.py` and `gtl_whole_game.py` now reclassify items invalid only for unresolved MASFile refs that become known after validation (cross-track/order-dependent false positives). Verified: TC2000 `--only Potrero --only SantaFe` went from Potrero invalid (`SantaFe.gtr` unresolved at validation time) to 2 converted, 0 invalid with post-pass revalidation. Regression tests added.
 
 ## 2026-12-01 - GMT semantic fallback for no-submesh old-layout edge case
 - `gmt_layout.old_to_new_semantic()` now falls back to the structural `old_to_new()` bridge when semantic submesh detection finds no submeshes but the old 0x174 table indicates objects. Fixes `ValueError: no decodable submeshes` on encrypted old-layout GMTs with 0 mesh records (verified: SimTopRace2009/TC2000 Baires `JET.GMT` now converts; SimTop Baires validates ok, TC2000 Baires converts but has unrelated unresolved `logos.gtr` validation issues). Regression test added.
 
-## 2026-11-30 - Ignore split GMT texture-name artifacts
-- Race07 texture-ref collection now ignores GMT strings that are mid-token truncations caused by fixed-size field/boundary splits (e.g. `GENERAL_S.DDS` extracted as `_S.DDS`). Bounded raw-byte checks keep real refs and drop false unresolved entries; conversion reports now include `split_artifact_refs_ignored`, whole-game coverage aggregates it, and `conversion_status.py` surfaces it. Regression added. Existing whole-game reports are not regenerated.
+## 2026-11-30 23:45:00 -0500 - f0 filename negative
+- Ruled out CRC32/byte-sum of GMT member filename as f0 source (chance-level across 21,481 markers). Added to consolidated f0 negative list.
+
+## 2026-11-30 23:15:00 -0500 - Independent parser validation
+- Validated 20/20 real and converted GMTs against the independent gtr2-agent-tools GMT reader (mesh/vertex counts agree); full-tier test added, skipping when the reference tree is absent.
+
+## 2026-11-30 23:15:00 -0500 - Feature docs refreshed
+- Updated FEATURES.md replay/container sections to describe the decoded frame stream, participant and time-editing capabilities, and the remaining .hat limitation. Final PHS EXE sweep recorded as blocked.
+
+## 2026-11-30 22:45:00 -0500 - CAM orientation negative
+- Recorded weak camera-yaw vs AIW-heading correlation (0.062 vs 0.031 shuffled); no orientation transform claimed. Quick tier: 125 tests, 0 failures, 27.1s.
+
+## 2026-11-30 22:15:00 -0500 - f0 findings consolidated
+- Corrected "external authoring identifier" from conclusion to working hypothesis and consolidated all rejected f0 hypotheses in `docs/format-findings.md`; added the object-list-offset negative to the research log.
+
+## 2026-11-30 21:45:00 -0500 - Driver u16 pairing observation
+- Verified the four driver-state u16s form wheel-like pairs (rear gap <1% of scale in Monza); no AIW-ordinal or curvature semantics found. Full-tier test added.
+
+## 2026-11-30 21:15:00 -0500 - Hat cipher negative and u16 curvature negative
+- Ruled out the three known gMb keys for .hat bodies (entropy rises to ~7.91). Recorded that driver-state u16 fields have no curvature association. Documentation-only.
+
+## 2026-11-30 20:45:00 -0500 - Hat payload characterization
+- Characterized .hat bodies as high-entropy (7.4-7.6 bits/byte), non-4-aligned packed data across 36 files; no decoder claimed. Full-tier test added.
+
+## 2026-11-30 20:15:00 -0500 - Archive read cache
+- Added a bounded 64MB decompressed-member cache in `mas_tool.read_archive()` keyed by path/mtime/offset. Normal tier 252s / 252 tests / 0 failures (was 263.5s). Invalidation regression test added.
+
+## 2026-11-30 19:45:00 -0500 - gMb container inventory
+- Verified byte-identical gzip round-trip for all 197 gMb files (.dsi/.gtt/.hat/.vcr); `.hat` payload remains undecoded (no periodicity). Full-tier test added.
+
+## 2026-11-30 19:15:00 -0500 - Full DSI corpus validation
+- Verified all 142 shipped .dsi files parse exactly to EOF (68,916 frames); full-tier test extended.
+
+## 2026-11-30 18:45:00 -0500 - DSI files share replay frame stream
+- Verified driving-school .dsi files parse with the replay decoders; their ghost polyline equals the decoded driver-state positions exactly (byte-exact). Full-tier test added.
+
+## 2026-11-30 18:15:00 -0500 - Semantic GMT reader magic fix
+- Fixed a parser gap: `find_submeshes()` now recognizes 0x60xx mesh magics (previously returning zero submeshes for BRIDGE1/camera meshes). Zero mismatches across 3,199 GMTs; full-tier test added.
+
+## 2026-11-30 17:45:00 -0500 - Replay CLI covers GTL v1.01
+- Extended the `--replay` CLI test to cover GTL v1.01 summaries (10564 frames, exact EOF); no code change needed since the decoder is version-aware.
+
+## 2026-11-30 17:15:00 -0500 - f0 material metadata negative
+- Recorded that f0 bytes do not encode material name/stage/string lengths (21,481 markers, all correlations below threshold). F0 remains opaque; preservation is sufficient for conversion.
+
+## 2026-11-30 16:45:00 -0500 - Replay time-shift editor
+- Added `simbin_events_tool.shift_replay_times()` to shift frame times and participant windows consistently; spans and sub-records unchanged. Full-tier test added.
+
+## 2026-11-30 16:15:00 -0500 - GTL v1.01 replay decoded
+- Resolved the GTL replay variant: v1.01 uses a -1e32 sentinel with zero-prefixed u24 counts and f32 duration. All 13 local replays (9 GTR2 + 4 GTL) now parse exactly to EOF. Full-tier tests updated.
+
+## 2026-11-30 15:45:00 -0500 - GTL replay variant guard
+- GTL v1.01 replays declare zero frames; added guards to reject phantom frames. All 9 GTR2 replays still parse exactly. Full-tier test added.
+
+## 2026-11-30 15:15:00 -0500 - Replay remaining fields negative
+- Tested u16 and small-f32 driver fields: no consistent semantics across files (fixed-point temperature hypothesis fails on Imola). Recorded as negative; replay CLI now prints first-driver position/angle and raw shorts.
+
+## 2026-11-30 14:45:00 -0500 - Replay driver angle field
+- Corrected the angle field label (byte 45, not 41) and validated its association with derived heading (|r| ~0.52 vs 0.05 shuffled). Full-tier test added.
+
+## 2026-11-30 14:15:00 -0500 - Replay driver-state alignment fixed
+- Corrected an off-by-one: the f32 block in 53-byte driver bodies starts at byte 29, not 28. `vcr_driver_state()` exposes four u16s plus six f32s; first three are confirmed smooth world positions. Full-tier test added.
+
+## 2026-11-30 13:45:00 -0500 - Replay sub-record tag classification
+- Classified sub-record low-byte tags: 0..N-2 driver state, 0x68 marshal, 0xff events (some carry texture names). Added `vcr_record_tag()` and a full-tier test; field-level body decoding remains unclaimed.
+
+## 2026-11-30 13:15:00 -0500 - Replay CLI reporting
+- Added `simbin_events_tool.py --replay` to report participants, summary and parsed frame stream; CLI test added. PHS producer/consumer revisited with no new evidence (no GTL.exe archive reference, no 0.9.01 updater found).
+
+## 2026-11-30 12:45:00 -0500 - All GTR2 replay variants parse
+- Resolved both replay exceptions: Anderstorp has a second 82-frame segment (203 total), and Dubai uses a Latin-1 accented participant name. All 9 GTR2 replay payloads now parse exactly to EOF; full-tier test updated.
+
+## 2026-11-30 12:15:00 -0500 - Replay frame decoder complete
+- Fixed a misread of the packed sub-record size (+1 only in the special branch) and added `parse_vcr_frames()`: 7/9 GTR2 replays parse exactly to payload end, sub-record totals equal count_b, frame time spans equal summary durations, and first frame times equal participant window starts. Full-tier test added.
+
+## 2026-11-30 11:45:00 -0500 - Replay frame layout from reader code
+- Disassembled the ghost reader: summary count_a frames, each a 6-byte header (u32 + u16 subcount) followed by u32-headed sub-records with a packed 10-bit size. Recorded as code-level layout; payload alignment remains unresolved. Test extended.
 
 ## 2026-11-30 11:25:24 -0500 - Opt-in HAT generation for Race07 conversions
 - `race07_to_gtr2.py --generate-hat` now writes GTR2 HATs for converted Race07 track layouts that have a same-signature stock GTR2 reference. `--hat-dry-run` plans generation (generate/skip reasons) without writing files. `race07_whole_game.py --hat-dry-run` reports per-track HAT generate/skip plans without writing files or manifests. The source AIW supplies track-space samples, the GTR2 HAT supplies the target layout/header, and output is named after the TRK stem under `HAT_Dedicated` (matching all 34 stock pairs). Opt-in and off by default; generation is skipped, with a reason, when no same-layout reference exists. `_generate_hats(..., dry_run=True)`/`convert_track(..., hat_dry_run=True)` report planned outputs without writing files.
 - AIW height alignment now fits a least-squares scale+offset instead of a constant offset. Across 25 same-layout Race07 AIWs the median nearest-record height error fell from 0.70-11.99 m to 0.01-1.46 m; Brno's 2007 layout improved from 4.22 m to 0.29 m.
 - A sweep of all 87 Race07 AIWs with a source HAT found 25 with same-signature GTR2 references; all 25 generated validator-clean payloads (20,000 leaves each, output height residual 0.000-0.823 m median), while 62 were skipped with a recorded reason. Regressions now cover uppercase HAT stems and negative-slope layouts. Generated Brno pairs with `2007_Brno.trk`. Conversion-time structural validation only: no in-game acceptance is claimed.
 - `race07_whole_game.py` now exposes `--generate-hat`/`--hat-template` for the same opt-in HAT path; the manifest version includes those options so resumed tracks rebuild when HAT generation is enabled or the template changes. Verified with a bounded Brno 2007 run: clean HAT, 5,213 records, paired with its TRK.
+
+## 2026-11-30 11:15:00 -0500 - ISI cipher performance optimization
+- Optimized `isi_crypt.isi_crypt()` with per-block precomputed stream values, removing tens of millions of redundant Python calls. Byte-exact equivalence verified on random vectors and real GSC members; GSC UV test 69s -> 24.6s. Full-tier reference test added.
+
+## 2026-11-30 10:45:00 -0500 - Per-frame replay negative
+- Recorded that the post-summary payload has no repeating frame record: variable lag peaks, non-integer count divisions, and a one-off header-like block. No per-frame decoder claimed.
+
+## 2026-11-30 10:15:00 -0500 - Replay post-object summary parser
+- Added `parse_replay_summary()` for the 13-byte structure after participant records (marker, two counts, duration); validated on 9 GTR2 replays with a full-tier test. Count semantics remain unclaimed.
+
+## 2026-11-30 09:45:00 -0500 - Replay activity window decoded
+- Decoded the object record's trailing f32 pair as an activity window with -1e32 (0xF49DC5AE) as "unbounded", confirmed by EXE comparison code at 0x5269c0 and by all finite windows being ordered. `parse_object_records()` exposes window_start/window_end. Full-tier test updated.
+
+## 2026-11-30 09:15:00 -0500 - Replay trailing-field characterization
+- Characterized object-record u32s: second field is the f32 unset sentinel (-1e32) or zero in 35/36 records; first is finite/non-negative but consumer and units remain unknown. Full-tier test added.
+
+## 2026-11-30 08:45:00 -0500 - Replay participant car/skin decoded
+- Decoded the object record's 64-byte blocks as .CAR filename (36/36 records) and .BMP skin name; exposed value/trailing fields in `parse_object_records()`. Test extended.
+
+## 2026-11-30 08:15:00 -0500 - Replay object-record parser
+- Implemented `simbin_events_tool.parse_object_records()` from the EXE-derived layout; it recovers participant chains (2-6 records) in all nine GTR2 replays vs ~1 for shuffled payloads. Full-tier permutation-controlled test added.
+
+## 2026-11-30 07:45:00 -0500 - Replay object record layout from code
+- Disassembled the per-object replay writer/reader: flags byte with top bit at +0xcc, two u8 length-prefixed strings, two 64-byte blocks, two u32 fields. Confirms variable-length object records; test extended.
+
+## 2026-11-30 07:15:00 -0500 - Ghost writer located in GTR2.exe
+- Statically identified the GTTF/IRSR writer at RVA 0x52a540 with a 105-object serialization loop, supporting variable-length replay records. Byte-pattern regression test added; no frame layout claimed.
+
+## 2026-11-30 06:45:00 -0500 - Stream parser regression fix
+- Scoped the vc*32 single-block stream check to the rec6-only fallback so two-stream meshes with declared blob sizes are preserved verbatim. Caught by `tests.test_gmt_relayout`; 40 module tests and the normal tier pass.
+
+## 2026-11-30 06:30:00 -0500 - Normal-tier performance optimizations
+- Optimized three test-suite bottlenecks without weakening assertions: `gmt_semantic.find_submeshes()` now searches the six magic byte patterns (15.7x faster, exact equivalence on 698 samples); `find_frame_grid()` uses the GTTF marker fast path (42s -> 17s module time, equivalent on all 42 event files); `test_gmt_layout` caches its fixture scan. Normal tier now 263.5s / 250 tests / 0 failures, back inside the 300s budget.
+
+## 2026-11-30 06:00:00 -0500 - Tiling ratios in material records
+- Found a modest material-record enrichment for UV tiling ratios (0.314 vs 0.160 distribution-preserving baseline) but no fixed material field. Full-tier test added; no decoder claimed.
+
+## 2026-11-30 05:30:00 -0500 - GTL replay coverage
+- Verified the four GTL .Vcr replays parse as IRSR v1.01 (vs GTR2 v1.05) and rewrap byte-identically. Full-tier test added.
+
+## 2026-11-30 05:00:00 -0500 - GTTF frame-time editor
+- Added `simbin_events_tool.shift_frame_times()`; verified a +64 s shift preserves all other frame fields with only f32 rounding error (≤7.6e-6 s). Full-tier test added.
+
+## 2026-11-30 04:30:00 -0500 - GTTF session-field editor
+- Added `simbin_events_tool.set_session_seconds()` to edit the header session f32 in place; verified on 29 ghosts that at most four bytes change and the container rewraps correctly. Full-tier test added.
+
+## 2026-11-30 04:00:00 -0500 - Byte-identical SimBin containers
+- Added `gzip_simbin_tool.compress_simbin()` which reproduces shipped GTT/VCR gzip containers byte-for-byte (29 ghosts + 9 replays). Removes the container barrier for a future ghost writer. Full-tier test added.
+
+## 2026-11-30 03:30:00 -0500 - GTTF path f3 vs AIW curvature
+- Found f3 tracks AIW-derived curvature (median |r| 0.142 vs 0.068 shuffled) while raw AIW attributes are chance-level. Full-tier permutation-controlled test added.
+
+## 2026-11-30 03:00:00 -0500 - GTTF path f4 vs AIW galpha
+- Found path control f4 correlates with AIW waypoint galpha (median |r| 0.276 vs 0.085 shuffled, 27 ghosts). Full-tier permutation-controlled test added; findings docs updated.
+
+## 2026-11-30 02:30:00 -0500 - GTTF tail final-state fields decoded
+- Decoded the remaining GTTF tail floats: float 3 ≈ final heading (0.0004 rad), float 4 ≈ final +16, float 2 tracks final slot48_low (|r| 0.993 vs 0.24 shuffled). Full-tier permutation-controlled test added.
+
+## 2026-11-30 02:00:00 -0500 - GTTF tail is a track point
+- Identified a 20-byte GTTF tail whose first two floats are a per-track fixed point (median 0.6 within track vs 178 random); full-tier test added. Remaining three floats undecoded.
+
+## 2026-11-30 01:30:00 -0500 - GTTF time field validated
+- Proved frame +20 is absolute session seconds: last-minus-first matches every ghost filename lap time (median error 0.0023 s, max 0.034 s, vs 23.59 s shuffled). Full-tier permutation-controlled test added.
+
+## 2026-11-30 01:00:00 -0500 - GTTF vs IRSR header flags
+- Documented that GTTF ghosts have a fixed header flag tuple (0,0,1,0) across all 29 files while IRSR replays vary; no flag semantics claimed. Full-tier test added.
+
+## 2026-11-30 00:30:00 -0500 - VCR frame-field negatives
+- Recorded that the 20-byte bulk stride has no smooth f32 field, no constant byte offsets, and only mild delta smoothing; replay frame decoding remains blocked. Findings log updated.
+
+## 2026-11-30 - Ignore split GMT texture-name artifacts
+- Race07 texture-ref collection now ignores GMT strings that are mid-token truncations caused by fixed-size field/boundary splits (e.g. `GENERAL_S.DDS` extracted as `_S.DDS`). Bounded raw-byte checks keep real refs and drop false unresolved entries; conversion reports now include `split_artifact_refs_ignored`, whole-game coverage aggregates it, and `conversion_status.py` surfaces it. Regression added. Existing whole-game reports are not regenerated.
 
 ## 2026-11-30 - GSC cubemap remap verified at scale
 - GSC refresh after enabling the cubemap remap: 10/10 items, 0 invalid/errors (1,618.6 s). Zero GMTs retain the old cubemap shader; seeded non-stock shader strings fell 310 → 256. Safety validator 0 errors. Remaining leaders: `L2BUMPSPECMAPT0MULT1MULT2CUSTOM` (106) and the mapped-but-not-in-our-stock `L1DIFFUSET0T1XT2T3` (81).
@@ -3231,230 +3451,8 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-30 - Full-tier scheduler measured, no wall-time gain
 - Explicit full-tier run with the adaptive scheduler at the default 4 workers: 1,305.9 s, 921 tests, 0 failures, 1 skipped, 5,183.6 worker-seconds (99% efficiency). That is inside the prior 1,053–1,391 s range, so cost-based scheduling did not speed up the suite — the pool was already saturated. Per-test timing and efficiency reporting are retained as diagnostics; the optimization to-do is closed.
 
-## 2026-11-29 - Physics warnings classified
-- The 7 advisory physics warnings are template/content gaps, not conversion defects: Race07 `.hdc` files contain no `Horsepower` key (0/42), so declared values come from GTR2 templates while derived values come from the transferred torque curves; replacing one with the other would be unsafe. Volvo_C30 ships no `.tyr`. No code change; recorded in `docs/open-issues-research.md`.
-
-## 2026-11-29 - HAT off-line extent measured
-- Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
-
-## 2026-11-29 - Volvo ANI and HAT adaptation
-- `text_convert.convert_tree()` now adds missing GTR2 ANI motion blocks from a stock template (7 added for Volvo Chayka) and skips source-game HAT caches that GTR2 regenerates. With the earlier TRK/GDB fixes, a Chayka conversion now validates with **0 problems** (previously 11 ANI + HAT + MASFile issues). Quick 196/196, normal 356/356; the full tier later passed 918/918 (0 failures, 1 skipped, 1,230.6 s).
-
-## 2026-11-29 - Volvo-adapt refreshes verified
-- Refreshed all three `text_convert`-based drivers after the adaptation: rF1 16/16 (157.6 s), GTL 11/11 (50.8 s), GSC 10/10 (1,902.4 s), all 0 invalid/errors. Shader scans show no regression (rF1/GTL old labels 0; GSC still 288 malformed old cubemap names). Runtime-safety validator: 0 errors on all three. No push without explicit prompt.
-
-## 2026-11-29 - Volvo-adapt ladder passed
-- Full tier passed after the Volvo-style TRK/GDB adaptation: quick 195/195, normal 355/355, full 917/917 (0 failures, 1 skipped, 1,391.4 s). Refreshes of the three `text_convert`-based whole-game drivers are running; no push without an explicit prompt.
-
-## 2026-11-29 - Bounded Volvo TRK/GDB adaptation
-- `text_convert.convert_tree()` now adds GTR2's shared `MASFile=` declarations when a source TRK has none (VolvoTheGame ships `.trk` directly) and appends missing GTR2 session keys to `.gdb` using stock template values. Chayka one-off: 3 MASFiles added, GDB validation clean; 11 ANI block mismatches remain (deferred). Quick 195/195, normal 355/355; full pending.
-
-## 2026-11-29 - Explicit --jobs values honoured
-- Correction to the previous note: the `--jobs` default is the physical-core count (4 here), but an explicitly supplied value is never overridden (only the free-memory guard applies). The user declines to run more than physical cores on this host; the 8-worker trial was removed from the plan as a usage decision, not an enforced cap.
-
-## 2026-11-29 - Adaptive full-tier scheduler implemented
-- `run_tests.py` now records per-test wall time (`_TimingResult`), persists EMA-smoothed durations to `.cache/test-durations.json` (`--timing-reset` clears it), weights tasks by measured cost, splits oversized modules into balanced shards, allows `--jobs` up to logical CPUs under the existing memory cap, and reports worker-seconds/efficiency. Runner tests 11/11; quick 199/199 (97% efficiency), normal 359/359 (79% efficiency). Full-tier comparison pending on explicit run.
-
-## 2026-11-29 - Testing policy made risk-based
-- Tier selection is now risk-based: quick first for scoped changes, normal for shared/risky code, full only on explicit prompt or unusually broad changes (never auto-escalated). Updated `AGENTS.md`, `docs/testing-protocol.md`, `docs/status-handoff.md`. Note: the recent Volvo-style edits touched `text_convert.py`, which is imported by the rF1 driver and six test modules, so normal/full were defensible; future truly scoped changes should stop at quick unless risk warrants escalation.
-
-## 2026-11-29 - Push policy tightened
-- Commits remain automatic for verified, coherent changes; `git push` now requires an explicit user prompt every time. `pre_push_check.py` may still run locally at any time. Updated `AGENTS.md` (already consistent in `docs/format-findings.md`).
-
-## 2026-11-29 - GTL shader remap verified at full scale
-- GTL refresh after the remap: 11/11 items, 0 invalid/errors (53.4 s), 0 GMTs retain `L1DIFFUSET0T1XT2` and 971 carry the stock label. Final seeded shader audit: rF1 0 non-stock strings, GTL 0, GSC 360 (down from 38/34/942 initially). Safety validator 0 errors. No refresh pending.
-
-## 2026-11-29 - GTL shader ladder passed
-- Full tier passed after the GTL shader remap: quick 193/193, normal 353/353, full 915/915 (0 failures, 1 skipped, 1,220.7 s). GTL driver refresh launched afterward; expected to remove the 34 previously non-stock shader strings.
-
-## 2026-11-29 - Stage-compatible GTL shader remap
-- Raw stage-block comparison showed GTL `L1DIFFUSET0T1XT2` is byte-identical to stock `L1DIFFUSET0XT1T2` apart from the name and one existing tail-field value; GTL already uses the stock name elsewhere. Added the name-only remap and applied it to decompressed GTL archive members (raw archive bytes are zlib-compressed). Dijon one-off: 29 GMTs remapped, 0 old labels left. Quick 193/193, normal 353/353; full pending.
-
-## 2026-11-29 - Gated GSC remap verified at full scale
-- GameStockCar refresh after the gated remap: 10/10 items, 0 invalid/errors (1,667.4 s). Output scan found 1,843 GMTs with the target `L2BUMPCMAPSPECMAPADDALPHAREFLECTT0` and exactly the predicted 288 malformed GMTs retaining the old name. Runtime-safety validator: 0 errors. No refresh pending.
-
-## 2026-11-29 - Gated GSC remap ladder passed
-- Full tier passed after the gated GSC cubemap remap: quick 193/193, normal 352/352 (1 skipped), full 914/914 (0 failures, 1 skipped, 1,290.5 s). GameStockCar refresh launched afterward to apply the remap; predicted remainder 288 malformed GMTs.
-
-## 2026-11-29 - Gated GSC cubemap shader remap
-- Added a gated GSC cubemap remap (`L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0` → `L2BUMPCMAPSPECMAPADDALPHAREFLECTT0`) applied only when every matching material level has the stock 8-string layout; malformed 18-string materials are left untouched. One-off Brasilia conversion remapped 221 GMTs and left 36 malformed ones with the old name. Quick 193/193 (1 skipped), normal 352/352 (1 skipped); full pending.
-
-## 2026-11-29 - Shader-remap driver refresh verified
-- Refreshed all drivers affected by the shader remap: rF1 16/16 (121.3 s), GTL 11/11 (31.2 s), GSC 10/10 (1,543.9 s), all with 0 invalid/errors. Output scans found 0 remaining `L0SPECULARMAPT0` strings and 1,799 rF1 / 5 GTL GMTs with the target `L0SPECULART0`; 2,038 GSC cubemap shader strings remain from the deferred remap. `validate_runtime_safety.py` reports 0 errors on all three trees. No refresh pending.
-
-## 2026-11-29 - Shader-remap ladder passed
-- Full tier passed after the stage-compatible shader remap: quick 192/192, normal 351/351, full 913/913 (0 failures, 1 skipped, 1,119.9 s). Refreshes of the rF1, GTL and GameStockCar whole-game drivers are running to apply the remap to their outputs.
-
-## 2026-11-29 - Stage-compatible rF1 shader remap
-- Added a stage-count-safe shader remap in `text_convert.convert_tree()`: `L0SPECULARMAPT0` → `L0SPECULART0` in output GMT material fields (same length, null-padded). Justified by corpus counts: stock `L0SPECULART0` and converted rF1 `L0SPECULARMAPT0` both have 0 L0 texture strings (576/719 materials), while the GSC cubemap candidate is not stage-compatible and is deferred. One-off Barcelona conversion remapped 47 GMTs with 0 old shader strings remaining. Quick 192/192, normal 351/351; full pending.
-
-## 2026-11-29 - Final ladder covers batch-convert parallelism
-- Full tier passed with the new `batch_convert --jobs` regression: quick 191/191, normal 350/350, full 912/912 (0 failures, 1 skipped, 1,053.7 s). Serial and parallel conversion produce identical reports and byte-identical outputs. The tree is fully ladder-verified with no refresh pending; in-game geometry acceptance remains the only hard blocker.
-
-## 2026-11-29 - Safety-validator ladder passed
-- Full tier verified `validate_runtime_safety.py`: quick 191/191, normal 349/349, full 911/911 (0 failures, 1 skipped, 1,053.0 s). The validator reports 0 errors and 88 advisories on the current Race07 output. A subsequent ladder for the batch-convert parallelism change is in progress.
-
-## 2026-11-29 - Bounded parallelism for batch_convert
-- Implemented the documented plan: `batch_convert.py` now collects task descriptors, groups consecutive members of the same archive, converts them in a bounded process pool (`--jobs`, 1 = serial default, max 4) with worker-local reason counters, and writes outputs in collection order. A normal-tier regression compares `--jobs 1` vs `--jobs 2` on a 4-member VRL sample: identical reports and byte-identical outputs. Full ladder pending.
-
-## 2026-11-29 - Runtime-safety validator
-- Added `validate_runtime_safety.py` with corpus-backed GTR2-target errors (`garagespots` ≤3, `Instance=` ≤31 chars, location folder ≤32 chars) and heuristic advisories (`pitspots` ≤60, empty GRID/TELEPORT, stock shared MASFile conventions). It never rewrites files. On the current 100-item Race07 output it reports 0 errors, 88 advisories (all missing `Skies_central.gtr`/`TeamMaps2.gtr` references) and checks 88 AIWs / 88 TRKs / 88,918 instance names. Quick-tier tests added; ladder pending.
-
-## 2026-11-29 - Final ladder passes with HAT metamorphic tests
-- Full tier with the three new HAT positional invariants passed: quick 189/189, normal 347/347, full 909/909 (0 failures, 1 skipped, 1,128.8 s). Combined with the verified limits-fix refresh (100/100 items, 0 garagespots >3, 0 Instance names >31), the current tree is fully ladder-verified. Game acceptance remains the unresolved blocker.
-
-## 2026-11-29 - HAT metamorphic tests pass after tie-free fixture
-- The first quick tier found 2 failures in the new HAT positional tests: the synthetic circuit was perfectly symmetric, so tiny float noise under x/z translation and scaling flipped nearest-neighbour choices and changed leaf triples. Made the fixture radius slightly irregular to remove distance ties; all three invariants now pass. Ladder restarted at quick (189/189) and normal (347/347); full pending.
-
-## 2026-11-29 - Measured shader-mismatch targets for adapter
-- Built the stock GTR2 shader inventory from all 623 GTR2 archives (56 distinct `L0/L1/L2*` labels) and sampled 10 converted archives per whole-game output: 38 non-stock rF1 strings (`L0SPECULARMAPT0`), 34 GTL (`L1DIFFUSET0T1XT2`) and 942 GSC across 9 labels (dominated by `L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0`, 636). Recorded as sampled evidence and a prioritized target list for an independently-written shader adapter; no code changed.
-
-## 2026-11-29 - Quick-tier metamorphic HAT positional tests
-- Added `tests/test_hat_metamorphic.py` (registered in QUICK) with three invariants on synthetic AIW circuits: x/z translation shifts HAT samples without changing heights or leaf triples; uniform x/z scaling scales positions while preserving topology; uniform height shift is invariant under auto height fitting. Compile and tier listing pass (quick 28 modules, normal 50, full 67). Test execution deferred until the currently running Race07 refresh finishes, per the test-before-refresh policy.
-
-## 2026-11-29 - Sharded full tier verified 2.5x faster
-- Full tier with the sharded runner passed: 906 tests, 0 failures, 1 skipped in 1,081.9 s, versus 2,705.2 s / 905 tests before sharding (~2.5× faster). Quick (186) and normal (344) also pass; `test_corpus_deep2`'s 285 methods are now spread across workers instead of blocking one. Doc/status updated; the Race07 refresh for the AIW/Instance fixes can now start.
-
-## 2026-11-29 - Test runner shards oversized modules
-- Implemented the documented parallelization plan in `run_tests.py`: per-module worker timing, contiguous method shards for modules over 40 tests (e.g. `test_corpus_deep2`'s 285 methods), longest-first task submission, and a free-memory worker cap. Module/report contract is unchanged — shard results merge into one record per module. Targeted runner tests pass (8/8); quick/normal/full ladder and wall-time comparison pending after the currently running full tier finishes.
-
-## 2026-11-29 - Clamp GTR2-target AIW/Instance limits
-- `race07_to_gtr2.py` now clamps `garagespots` to the actual `GarPos` slot count (1..3) in converted AIWs and shortens `Instance=` names longer than 31 characters deterministically (23 chars + `_` + 7-hex digest). Corpus-backed: 8 Race07 AIWs declared 6–40 garagespots while all GTR2/GTL/rF1/GSC/SCE/AMS AIWs cap at 3; one Race07 TRK had 17 names >31 (max 48), while all 26,944 GTR2 names are ≤25. One-off real-corpus check: Zandvoort_2007 converted with both AIWs clamped to 3; source TRK helper shortened all 17 long names to ≤31. Quick 185/185, normal 343/343; full tier pending.
-
-## 2026-11-29 15:26:40 -0500 - Encrypted-GMT fix verified at full scale
-- The post-test full refresh converted 100/100 items with 0 invalid/errors (3,402.4 s). Parsing decrypted GMTs exposed previously invisible material refs: textures 22,061→23,606, materials 4,834→18,728, resolved dependencies 925→2,470, reported unresolved refs 44→211 (the earlier 44 was an undercount). Re-running the end-to-end stem audit cut dangling material refs from 386 to 98 across 67 tracks. Manifest/report contain 100 entries and a dry-run skips all 100. Docs and summary numbers updated.
-
-## 2026-11-29 - Full tier passes; refresh started afterwards
-- Completed the fix-verification ladder for the encrypted-GMT fix: the first full run caught one stale f0 threshold, which was corrected; quick 183/183, normal 341/341 and full 903/903 (0 failures, 1 skipped, 2,693.1 s) then passed in order. Following the new policy, the full 100-item Race07 refresh was launched only after the full tier completed, applying the decrypted-GMT texture fix to every output.
-
-## 2026-11-29 14:19:37 -0500 - Cross-check ac2gtr2 rules against corpora
-- Verified ac2gtr2's safety limits against all local game corpora rather than assuming they are ISIMotor rules: `garagespots ≤3` is GTR2/GTL/rF1/GSC/SCE/AMS-consistent but 8 Race07 sources (and converted outputs) carry 6–40; `Instance=` ≤31 holds for all 26,944 GTR2 names but Race07 uses up to 48 (127 long names in converted TRKs); HAT needle triangles exist in stock GTR2 HATs (0.4–1.34% of leaves), so the crash rule is a converter heuristic. Location folders, pitspots and skybox MASFile counts also measured. Documented in `docs/format-findings.md` §0b, `knowledge/topics/ac2gtr2.md`, `docs/negative-results-index.md`, `docs/open-issues-research.md` and `docs/status-handoff.md`. No code changed.
-
-## 2026-11-29 14:14:33 -0500 - ac2gtr2 deep dive: runtime crash causes
-- Expanded `knowledge/topics/ac2gtr2.md` from the initial inventory to a source-level deep dive: GMT/shader remap tables with line references, rF1 AIW/TRK constraints, `parallel.py` bounded ordered-map pattern, and runtime hazards the first pass missed — GTR2 HTree memory explosion on needle/distant HAT triangles, AIW `pitspots`>60 and empty grid/teleport crashes, 32/31/16-char path and name limits, and coincident-face flicker. Recast our HAT long-triangle tail from a fidelity target to a likely runtime hazard. Cross-linked in `docs/format-findings.md`, `docs/negative-results-index.md`, `docs/open-issues-research.md` and `docs/status-handoff.md`. Reference only (GPLv3); no code copied.
-
-## 2026-11-29 14:06:27 -0500 - External ac2gtr2 reference inventoried
-- Read-only inventory of `../ac2gtr2` (GPLv3 AC/rF1/SCE → GTR2 converter): documented its GMT v2.10/`GFX.GTR`/`specialfx.tec` facts, rF1 prefix map, shared Reiza texture recovery and install verifier in `knowledge/topics/ac2gtr2.md`, `knowledge/SOURCES.md`, `knowledge/INDEX.md`, `docs/format-findings.md`, `docs/open-issues-research.md` and `docs/status-handoff.md`. Candidate work: independent material/shader adapter and stronger validators. No code or game data copied; no conversion script run.
-
-## 2026-11-29 - Stale f0 corpus threshold corrected
-- The first full-tier run under the new ladder failed one statistical guard: `test_f0_halves_family_stable` asserted >2,000 multi-member material families but the current corpus has 1,966 (verified with sorted and unsorted archive order, 25,001 sampled meshes). Threshold lowered to ≥1,900 with the measured count documented; both f0-half signals remain far above shuffled controls. Ladder restarted at quick (183/183) and normal (341/341); full re-run in progress.
-
-## 2026-11-29 - Test tiers must finish before data refreshes
-- Tests are the evidence that refresh, generation and conversion scripts will behave, so finish quick → normal → full before running any of them; never run them concurrently. Restart an interrupted refresh with `--no-resume`. Recorded in `AGENTS.md`, `docs/testing-protocol.md` and `docs/status-handoff.md` after an in-flight refresh was stopped to avoid concurrent verification and conversion.
-
-## 2026-11-29 - Fix-verification policy updated
-- Verifying a fix now follows quick → normal → full in that order: a small seeded random sample, then broader sampled regressions, then an exhaustive linear sweep. Failures are repaired before advancing. Full is authorized for this ladder but still never runs from hooks, commits, pre-push or generic test requests. Updated `AGENTS.md`, `docs/testing-protocol.md`, `README.md` and `docs/status-handoff.md`.
-
-## 2026-11-29 12:25:58 -0500 - Collect texture refs from encrypted GMTs
-- Fixed a converter bug where JCA-wrapped standard GMTs were parsed before decryption: `parse_gmt()` returns zero materials on encrypted bytes, so their material texture references were never resolved even though the decrypted GMT was shipped. Source GMT bytes are now decrypted before the magic check, parsing and reference collection. A quick regression confirms a referenced texture is copied from a JCA-wrapped synthetic GMT. Targeted real-track re-conversions resolve the newly visible refs; a full 100-item refresh is running. Normal tier 341 tests, 0 failures.
-
-## 2026-11-29 11:12:03 -0500 - Per-run deltas in whole-game report
-- `conversion-report.json` now carries a `run_deltas` section and a `summary.run_delta` block: for every converted item it lists newly added validation errors, unresolved refs, failed meshes and physics warnings versus the previous report, plus status regressions and new items. Skipped items produce no delta; new items are flagged separately from regressions on existing ones. `conversion_status.py --whole-game` now surfaces the last run's delta counts. Verified with unit, injected-regression and bounded-run tests; normal tier 340 tests, 0 failures. The bounded `--no-resume` verification run had reset the accumulated manifest/report; a full refresh restored 100 manifest entries and 100 report results (3,212.7 s, 0 invalid/errors), and a subsequent resume-only `--only Chayka` run preserved all 100 results with an empty delta.
-
-## 2026-11-29 11:04:31 -0500 - HAT generator height alignment fixed
-- `generate_hat_from_aiw()` applied its fitted height offset with the wrong sign, doubling uniform shifts of AIW elevations (+10 m in source produced +20 m in output). Now the negative median delta is used, so auto alignment maps AIW heights onto the reference HAT scale. Two metamorphic regressions (synthetic +7 m, real Anderstorp +10 m) confirm shift-invariant, validator-clean output with record heights matching within 1e-3; the real generated median is now within 0.5 of the template. Four whole-game manifests were restamped in place (dry-runs skip 100/16/10/11 items); normal tier 338 tests, 0 failures.
-
-## 2026-11-29 02:27:32 -0500 - GameStockCar whole-game verified
-- Full GameStockCar run through `rf1_whole_game.py`: **10/10 locations** converted and structurally validated with 0 invalid/errors (1,543.7 s): 55 archives, 13 AIWs, 13 SCN→TRK rewrites, 26 template adaptations and 195 TDF variables. Resume dry-run skips all 10. This brings whole-game offline-validated coverage to 100 Race07 items, 16 rF1, 11 GTL and 10 GameStockCar locations.
-
-## 2026-11-29 02:07:29 -0500 - Generalize shared archive discovery
-- `rf1_whole_game.py` now finds shared `.mas` archives case-insensitively at the Locations root and in sibling folders that contain no `.scn` (e.g. GameStockCar's `ReizaCommon/AdPackStockcar.MAS`). A one-location GameStockCar check went from invalid (`unresolved MASFile: AdPackStockcar.gtr`) to valid; a full 10-location run is in progress. Normal tier 338 tests, 0 failures.
-
-## 2026-11-29 - Independent GMT audit of whole-game outputs
-- Parsed all 32,410 GMT members in the converted rF1 (70 archives), GTL (53) and GameStockCar (55) trees with zero failures. Material-prefix diagnostics flag 263 rF1, 89 GTL and 5 GSC advisory naming issues inherited from source strings; no structural errors. Documented in `docs/open-issues-research.md`.
-
-## 2026-11-29 01:48:29 -0500 - Location-matched rF1 templates
-- `rf1_whole_game.py` now prefers GTR2 config templates from the same-named location folder (e.g. rFactor Barcelona layouts use `GTR2Steam/Locations/Barcelona/3Barcelona.gdb`) and falls back to generic Anderstorp templates by suffix. Full re-run still converts and validates 16/16 locations with 0 failures (112.1 s). Normal tier 337 tests, 0 failures.
-
-## 2026-11-29 01:33:57 -0500 - Dashboard covers all whole-game drivers
-- `conversion_status.py --whole-game DIR` now detects `manifest.json`, `rf1-manifest.json` and `gtl-manifest.json`, aggregates raw report counters for the rF1/GTL drivers, and uses a neutral heading. The static family table now lists the 16/16 rF1 and 11/11 GTL whole-game results. Quick-tier regressions added; normal tier 337 tests, 0 failures.
-
-## 2026-11-29 01:29:22 -0500 - Whole-game GT Legends driver
-- Added `gtl_whole_game.py`: discovers all 11 GTL location trees, converts them with same-name GTR2 config templates (3Anderstorp substitutes where no counterpart exists) and validates every tree. A full run converted **11/11 locations** with 0 invalid/errors (30.8 s): 53 archives, 25 TRKs, 75 config adaptations, 153 files; resume skips all 11 unchanged items. Fixed two self-caught issues (template key mapping and an empty-pipeline fingerprint). Normal tier now 333 tests, 0 failures. Docs and tests added.
-
-## 2026-11-29 01:21:22 -0500 - Whole-game rFactor driver
-- Added `rf1_whole_game.py`: discovers all 16 rFactor vanilla location trees (including layout variants), converts each with semantic GMT relayout, shared `commonmaps.mas`, GTR2 GDB/AIW template adaptation and TDF→GDB variables, then validates the tree. A full run converted **16/16 locations** with 0 invalid/errors (111.0 s): 70 archives, 39 AIWs, 39 SCN→TRK rewrites, 78 adaptations and 273 TDF variables; a manifest resumes by skipping all 16 unchanged items, and dry-runs no longer clobber the report. Normal-tier tests (330 total, 0 failures) and docs added. Structural/offline validation only.
-
-## 2026-11-29 - Physics preservation verified across all cars
-- Ran `vehicle_physics_checks.compare()` on all 33 converted Race07 teams against decrypted source configs: 33/33 preserved torque curves, gear-ratio pools and selected ratios with zero differences. Advisory template-horsepower warnings are unrelated to preservation. Documented in `docs/open-issues-research.md`.
-
-## 2026-11-29 00:59:55 -0500 - Full refresh confirms texture fix
-- Re-ran all 100 Race07 location/team conversions under the stem-tolerant converter fingerprint (`--no-resume --jobs 2`, 3,174.8 s): 100/100 converted, 0 invalid, 0 errors, 0 failed meshes. Unresolved texture references dropped from 99 (78 basenames) to 44 (41 basenames); textures rose to 22,061 and resolved dependencies to 925. Fixed an accounting gap where `resolved_stem` hits were omitted from the dashboard, recomputed manifest/report version and coverage in place from the unchanged conversion reports, and confirmed with a dry-run that all 100 entries are reusable (no second reconversion). Normal tier: 327 tests, 0 failures.
-
-## 2026-11-29 00:00:14 -0500 - Extension-insensitive texture resolution
-- Verified from 623 stock GTR2 archives that SimBin resolves material textures by stem: 1,295/1,327 (97.6%) distinct `.tga` references have a same-stem `.dds` archive member, only 20 (1.5%) have an exact `.tga` member. `corpus_assets` gained `resolve_stem()`/`resolve_archived_stem()` (content-unique, image-suffix-only) and the Race07 track converter now retries exact misses against same-stem images in the track's TRK SearchPath directories, the corpus, and the target archives, storing payloads under their real image names. Targeted re-conversion: Chayka 9→1, Okayama_2010 30→2, Karlskoga_10 27→25 unresolved references, all structurally valid with real image payloads. The remaining 45 are ambiguous or genuinely absent source data. Quick-tier regressions and documentation added; a full 100-item manifest refresh is still pending because converter code changed.
-
-## 2026-11-28 22:37:53 -0500 - HAT generator v2 from AIW terrain
-- Added `media_tool.py hat-generate-from-aiw`: builds a structurally valid HAT from a track's AIW waypoints and a reference HAT layout. Waypoints are densified 4x, triangle positions use a locally shared triangulation, heights are aligned to the reference record table, and cached leaf heights stay at the verified endpoint averages. Comparison on three matched GTR2 tracks: generated median perimeter 7.8 m, tree depth 13 and shared-edge fraction 0.72-0.74 are close to real HATs (8.5-11.7 m, depth 14-15, 0.68-0.83); all generated files pass `validate_hat()`. It samples only the racing line and lacks the long-triangle tail, so it is structurally valid and distributionally plausible, not a semantic equivalent or in-game-validated HAT. `generate_hat_skeleton()` now supports independent polygon and record counts; `hat_triangle_stats()` exposes the comparison metrics. Full-tier tests and documentation added.
-
-## 2026-11-28 21:56:06 -0500 - Parallel whole-game driver and full 100-item conversion
-- `race07_whole_game.py` now accepts `--jobs N` (default 1, max 4) to convert independent items in a bounded process pool while the parent owns the manifest, asset caches and deterministic result ordering. Workers inherit the parent's asset indexes copy-on-write; an early 4-job run that rebuilt a ~2.75 GB target index per worker was OOM-killed, so this is now a documented regression case. A two-car check ran in 28.4 s at 2 jobs vs 40.6 s at 1 with byte-identical output trees. `conversion-report.json` now accumulates results across bounded `--only`/`--limit` runs.
-- JCA media auto-detection now recognises BMP (`BM`) and colour-mapped TGA plaintexts. This fixed the only two invalid items in the first full-game pass — CrownePlazaRaceway's `MARSHAL1.BMP` and Sturup's `stretlight.tga`, which had remained JCA-wrapped inside their `.gtr` archives; both tracks now convert with 0 failures.
-- A complete single-version pass over **all 100 discovered Race07 items** finished with 100 converted, 0 invalid, 0 errors and 0 failed meshes (3,214 s at 2 jobs). Coverage: 55,899 meshes (55,830 valid), 22,055 textures, 4,834 materials, all 643 RaceGMT meshes, 88 animations and 919 resolved dependencies. The 99 unresolved references cover 78 distinct basenames, and 7 advisory physics warnings flag template-vs-derived horsepower or a missing source `.tyr`; none block structural validity. This is offline validation only — no in-game geometry acceptance.
-
-## 2026-11-28 19:24:15 -0500 - Scratch data relocated to new TMPDIR
-- All scratch data moved from `/tmp/opencode` to `$TMPDIR/opencode` (`~/tmp/opencode` here: 9,235 entries, ~6.9 GB, verified identical before deleting the source); eight loose RE artifacts moved to `legacy-tmp-root/` under the new location. `/tmp/opencode` remains as a compatibility symlink so existing tooling and tests keep working. `/tmp` usage dropped from 95% to 8%. No repo code changed; see `docs/status-handoff.md` for a resumable status snapshot.
-
-## 2026-11-28 17:34:20 -0500 - Verified whole-game refresh
-- A single-version refresh of all 24 converted Race07 items (11 tracks, 13 cars) finished with 0 invalid items, 0 physics warnings and 10,772 meshes / 4,935 textures / 1,403 materials / 175 RaceGMT meshes. All remaining unresolved references are 24 genuinely absent or ambiguous shared track textures; no car mesh dependencies remain. This is offline structural validation only.
-
-## 2026-11-28 17:06:25 -0500 - Whole-game coverage in the status dashboard
-- `conversion_status.py --whole-game DIR` summarises a driver manifest by items, tracks/cars, validity and per-dimension coverage (meshes, textures, materials, animations, physics, dependencies). Joined `<VEHDIR>WTCC_2007\...` search-path tokens are now parsed, recovering 75 shared meshes for the BMW 320si 2008 variant car.
-
-## 2026-11-28 17:05:00 -0500 - CAS search paths and shared tire files
-- Vehicle conversion now honours `.cas` `SearchPath` declarations (in order, case-insensitive) before corpus fallback, recovering 83/73 shared meshes for the Chevrolet Lacetti/SEAT Leon 2008 variant cars that previously reported them as ambiguous or missing. `.hdc` `TireBrand` values that resolve to a unique shared `.tyr` are copied in, restoring tire-radius physics checks for five teams that ship no local tire file.
-
-## 2026-11-28 16:41:00 -0500 - Nested includes and shared style variants
-- Vehicle conversion now expands nested `.car`/`.inccar` include chains (previously 9 files in Caterham/Radical teams left an unexpanded include and failed validation) and resolves numbered style variants from the shared corpus when a variant car ships no meshes of its own. Revalidated on Caterham and `Zonda_ R_GT`.
-
-## 2026-11-28 16:40:00 -0500 - Physics checks use fitted gear ratios
-- `vehicle_physics_checks.py` now selects gears via the `.hdc` `GearNSetting` indices into the flat `.grb` ratio pool instead of taking the first entries, with first-entry fallback for out-of-range final-drive settings. F3000 now derives 2.833 → 1.158 and a plausible 257 km/h top speed instead of six near-identical ratios. All 44 Race07 cars with gear files have in-range indices and strictly descending selected sets.
-
-## 2026-11-28 16:13:45 -0500 - CAS dependency false positives removed
-- Vehicle conversion now ignores commented-out `MeshFile=` lines and understands style selectors such as `WHEEL_STYLE<1>.gmt` (satisfied by the numbered variants already in the archive). In a six-item whole-game batch this removes all 19 Amazon and 22 Mini false missing-mesh reports and the eight F3000 style-token reports; genuinely absent meshes remain reported.
-
-## 2026-11-28 16:10:00 -0500 - Generated HATs carry midpoint heights
-- `generate_hat_skeleton()` now writes the three cached edge-midpoint heights (leaf offsets 4/12/20) from the endpoint heights of each supplied triangle instead of copying them from the template. Corpus evidence: the cached floats match endpoint averages within 1e-3 on 92-94% of sampled real leaves; they are not stored as extra record-table vertices. Added a regression for generated and real HATs.
-
-## 2026-11-28 16:03:18 -0500 - Reliable whole-game conversion cache
-- The resumable Race07 driver now invalidates cached items when converter code, shared assets or GTR2 templates change (hash of the local import closure plus corpus file stamps), uses path-aware source stamps instead of a collision-prone size/mtime sum, and reports per-dimension coverage for tracks, cars, meshes, textures, materials, animations, physics and dependencies.
-
-## 2026-11-28 13:40:00 -0500 - Physics checks in conversion reports
-- Vehicle conversion reports now include an independent physics analysis, and the whole-game report groups physics warnings across all converted cars. Converted Amazon reports 200.6 hp derived with no warnings.
-
-## 2026-11-28 13:25:00 -0500 - Independent physics validation
-- Added `vehicle_physics_checks.py`: derives peak power from the torque curve, gear ratios and final drive from `.grb` (handling selectable ratio tables and bevel entries), theoretical speed by gear, traction-limited first-gear acceleration, suspension frequency and brake deceleration, then cross-checks derived power against the declared `Horsepower`. Converted Amazon derives 200.6 hp vs 200 declared (0.3% error), 224.6 km/h top gear and no warnings; torque curve and gear ratios are verified preserved. CLI: `vehicle_physics_checks.py <tree> [--compare SOURCE]`. Quick-tier tests added.
-
-## 2026-11-28 13:05:00 - Archive-member index and stock-asset fallback
-- `corpus_assets.AssetIndex` now indexes archive members (`.gtr`/`.gtl`/`.mas`) with `resolve_archived()`, so references can be checked against stock target-game archives with the same unique-content rule. The track converter uses this as a last resort after source and target-corpus resolution; Marrakech now recovers `BLACKWHITE.TGA` from GTR2's `DrivingSchool.gtr`, leaving six genuinely absent/ambiguous references. `metal.dds` has multiple distinct payloads in GTR2 archives and is correctly left unresolved. The whole-game driver shares one target index across items and gained `--only NAME` filtering.
-
-## 2026-11-28 12:45:00 -0500 - Whole-game conversion driver and shared asset index
-- Added `corpus_assets.AssetIndex`: a content-addressed basename index with lazy on-disk hash caching and explicit confidence levels (`local`, `search`, `unique`, `ambiguous`, `missing`). Both Race07 converters now accept a shared index; local and TRK SearchPath matches still take precedence over corpus-wide unique-content matches.
-- Added `race07_whole_game.py`: discovers all 100 convertible locations/teams, converts them incrementally with a manifest, caches asset hashes, groups unresolved references by basename in a consolidated report, and supports `--kind`, `--limit`, `--no-resume` and `--dry-run`. Verified on bounded runs (2 locations, 2 cars) and resume (1.3 s vs 140 s). Quick and normal-tier regressions added. Structural/offline only — not in-game acceptance.
-
-## 2026-11-28 12:25:00 -0500 - Vehicle pipeline transfers engine values
-- The vehicle converter now transfers `.eng`/`.grb` values into GTR2 templates with `convert_phys_config()`, so torque curves and gear tables survive conversion instead of being copied as Race07 files. Verified on Amazon (33-point torque curve preserved, structurally valid output).
-
-## 2026-11-28 12:15:00 -0500 - Vehicle sampling fixes
-- Sampled four diverse Race07 cars: MoTeC_ADL2, Charger, F3000 and WTCC_2006 (1,435 JCA files, 736 meshes) all convert with 0 failed meshes and structurally valid output after two fixes. Corpus-fallback meshes are now decrypted before archiving (a JCA-wrapped `CHEVROLET_LACETTI_HEADLIGHT_RF.gmt` had leaked raw), conflicting duplicate basenames are reported instead of raising, and archive member case is preserved. Added a synthetic encrypted-fallback regression.
-
-## 2026-11-28 12:00:00 -0500 - Race07 vehicle-tree conversion
-- Added `race07_vehicle_to_gtr2.py`: decrypts a Race07 car tree, expands `.car` stub `include=` directives into standalone files, applies GTR2 config rewrites while adding only genuinely absent template keys (so Race07's own driver positions, steering axis and aerodynamic values are preserved), packages meshes/textures into a type-0 `.gtr`, and inserts the `MASFile=` reference into `.cas`. A conservative corpus fallback recovers four uniquely-identifiable shared driver meshes. Verified on Amazon (66 meshes, 5 car stubs, 0 failures, 20 genuinely absent mesh refs reported) with structural validator and quick-tier regressions. Not in-game validated.
-
-## 2026-11-28 11:40:00 -0500 - Strict Delaunay HAT generation rejected
-- Tested the Delaunay hypothesis directly via empty-circumcircle checks on seeded HAT leaves: only 27–33% of real leaves qualify across three GTR2 tracks (vs 2.5% for local-random controls). A pure Delaunay generator cannot reproduce HAT topology; the bisection-node grammar remains the more plausible producer model. Recorded with bounded method details in the negative-results index and research log.
-
-## 2026-11-28 11:20:00 -0500 - GTR2-only config keys added to Race07 trees
-- `race07_to_gtr2.py` now adapts copied `.gdb`, `.aiw` and `.ani` files with GTR2 templates, adding 15 session keys, `scrpos`/`scrori` and missing motion blocks, and references `Misc.gtr` in the rewritten TRK. `validate_gtr2_tree()` on converted Macau_2008 went from 9 problems to 0 (with shared archives accounted for). Normal-tier regression added.
-
-## 2026-11-28 11:05:00 -0500 - Corpus-wide texture fallback and track sampling
-- `race07_to_gtr2.py` now resolves texture references that remain after the TRK SearchPaths against all Race07 location folders, accepting a basename only when every copy has identical bytes (recovers 4 Chayka textures; ambiguous `01.dds` and 9 genuinely absent names stay reported). Sampled 8 additional tracks: all 8 produced structurally valid trees with 0 failed meshes; Zolder09 and MidOhio contributed 110 and 288 additional RaceGMT conversions. Normal-tier regression added.
-
-## 2026-11-28 10:45:00 -0500 - Physics config value transfer
-- `text_convert.convert_phys_config()` transfers values from `.eng`/`.grb` configs into a GTR2 template: single-occurrence keys are value-replaced while repeated keys (`RPMTorque` curves, per-section `ratio`/`bevel` gear tables) are block-replaced with the source's full set of lines. JCA-wrapped sources (146 Race07 `.eng`/`.grb` files) are decrypted transparently; template-only keys, comments, sections and line endings are preserved. CLI: `--phys-to-template`. Real-corpus and synthetic tests added.
-
-## 2026-11-28 10:28:28 -0500 - Race07 whole-track conversion pipeline
-- Added `race07_to_gtr2.py`: converts a Race07 location tree into a GTR2 tree with a real `.gtr` archive, a rewritten TRK, and copied config files. It decrypts JCA-wrapped configs (198 across 66 tracks) and DDS/TGA textures (40/40 in Macau_2008), converts all `RaceGMT\0` meshes via `race_gmt.to_gtr2_gmt()`, resolves texture references against the source TRK's `SearchPath` directories (13 shared textures recovered for Marrakech), deduplicates identical basenames, and reports unresolved references. `validate_output()` checks archive type, GMT magic/mesh tables, plaintext members, and the TRK MASFile reference. Verified on Marrakech (1339 meshes, 65 RaceGMT, 0 failures), Macau_2008, Monza and Brands_Hatch_2008; quick and normal-tier regressions added. This is structural conversion, not in-game acceptance.
+## 2026-11-30 00:00:00 -0500 - VCR bulk 20-byte lag excess
+- Found a 20-byte autocorrelation excess in replay bulk data (7/9 files, median +0.16 over neighbouring lags); full-tier test added. Frame semantics still undecoded.
 
 ## 2026-11-29 23:59:59 -0500 - Dashboard states runtime unblock
 - `conversion_status.py` now names the exact environment requirement for in-game acceptance: native Windows or newer-glibc Wine with Vulkan + 32-bit CRT/loader; all local renderers are documented as exhausted.
@@ -3620,813 +3618,71 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-29 23:30:00 -0500 - Expand material validator vocabulary
 - Adopted the 29 canonical terrain/material tokens from GTR2's `specialfx.tec` as `validate_materials.SURFACE_PREFIXES`. Native GTR2 archive warnings drop 433→66 (40 archives); rF1 470→416. Converted RaceGMT outputs remain clean. Tests updated.
 
-## 2026-11-29 23:00:00 -0500 - Documentation consistency fixes
-- Corrected stale claims: `FEATURES.md` CUBE MTS section now documents decoded triangle records and the 389-mesh converter instead of "no triangle block"; `docs/format-findings.md` RaceGMT section no longer shows the superseded 574/643 figure; `docs/phs-research.md` notes that MFC42 is now obtainable and GTR2's mfc100 blocker is resolved.
-
-## 2026-11-29 22:30:00 -0500 - MTS 4.20 near-duplicate and small_b negatives
-- Compared the exact-size SKIDOUT01.MTS 4.10/4.20 pair: table offset shifts by 4, stream_b count changes 16→14, and payload packing differs. Recorded the precise unblock (producer trace or larger near-duplicate set). Also recorded that replay `small_b` is not fixed-point quantized at any tested scale.
-
-## 2026-11-29 22:00:00 -0500 - Transfer rF1 TDF track variables to GDB
-- rF1 ships 12 per-track `.tdf` files that GTR2 does not read; GTR2 puts the same `[TRACKVARS]` names in the track GDB. `text_convert` now transfers them with canonical GTR2 spelling (10 keys for Joesville), skipping the two rF1-only grip keys. Full-tier test added; tree still validates with 0 problems.
-
-## 2026-11-29 21:30:00 -0500 - FXM/LMA mesh binding decoded from ANI files
-- `simbin_text_tool.parse_ani()` decodes 1,576 Motions blocks and 7,489 Object bindings across 240 `.ani` files, each linking a GMT mesh, LMA skeleton and named motion group. `validate_ani()` reports zero undeclared references; full-tier test added. Status dashboard updated.
-
-## 2026-11-29 21:00:00 -0500 - Conversion status dashboard
-- Added `conversion_status.py [--json]`: a reproducible per-family report of conversion status, measured coverage, validation method and remaining gaps, plus an explicit blocker list. Provides a single lookup for project scope instead of scanning multiple docs. Full-tier test added.
-
-## 2026-11-29 20:30:00 -0500 - AIW validator consistency
-- Aligned `validate_aiw_waypoints()` with `validate_aiw_path_perp()` on zero-norm and the known Lienz 0.946-norm WP_PERP vectors. All 39 converted rF1 AIWs now pass waypoint/path/TELEPORT validation. Documented that 22 rF1-only AIW keys survive conversion without a verified GTR2 mapping (no speculative drop).
-
-## 2026-11-29 20:00:00 -0500 - MTS family in batch converter and runtime findings
-- Added a fifth `mts` family to `batch_convert.py` (F12002/F1C/NascarSimRacing, 4.10 magic filter); CLI test updated. Documented that Xvfb provides working Mesa llvmpipe GLX but Wine still cannot create a D3D window at any depth, and that i686 Mesa GL libraries would need local RPM extraction (no passwordless sudo) — the runtime gap remains open.
-
-## 2026-11-29 19:30:00 -0500 - CUBE MTS to GTR2 mesh conversion
-- Added `mts_format.to_gtr2_gmt()`: decoded CUBE MTS triangle indices and rig-indexed positions feed `vrl_to_gmt.build_gmt()`. 389 F1 2002/F1C/NascarSimRacing meshes with plausible positions rebuild as parseable GTR2 GMTs; skinned meshes with non-finite/huge local coordinates are skipped. Full-tier test added.
-
-## 2026-11-29 19:00:00 -0500 - CUBE MTS triangles decoded
-- Overturned the earlier "no triangle block" conclusion: the 36-byte CUBE MTS 4.10 records previously called "material/rig records" store three u16 vertex indices at +24/+26/+28. `mts_format.read_triangles()` decodes them with in-range indices in 1,715 files across F12002/F1C/NascarSimRacing. Full-tier test added; docs updated.
-
-## 2026-11-29 18:30:00 -0500 - RaceGMT remaining-variant analysis
-- Characterized the last 2 unconvertible RaceGMT meshes: they use a distinct `0x2000403d` submesh type with a different post-vertex layout, not a stricter variant of the standard `0x20004051` format. Recorded the evidence and what would be needed to decode them.
-
-## 2026-11-29 18:00:00 -0500 - RaceGMT coverage raised to 641/643
-- Removed four unjustified decoder restrictions: vertex count capped at 4,096 (actual max 10,515), group indices forced to start at 0, four UV sets forced identical, and zero-normal vertices rejected. Coverage rose 574 → 641 of 643 DLC meshes, all converting to parseable GTR2 GMTs. The last two are a distinct simpler variant with no submesh table.
-
-## 2026-11-29 17:00:00 -0500 - Runtime validation progress under Wine
-- Found an existing Wine 11.21 install and resolved the `mfc100.dll` import blocker for `GTR2Dedicated.exe` by extracting it from the VC2010 redistributable CAB. The executable now starts and, under `WINEDEBUG=+file`, reads all track `.gdb`/`.trk` files and enumerates `HAT_Dedicated` `.hat` names — matching our validator's file set. Direct3D window creation still fails under Xvfb, so this is runtime *loading* evidence, not in-game acceptance. Steps, evidence and the remaining blocker recorded in `docs/runtime-validation.md`.
-
-## 2026-11-29 16:00:00 -0500 - Fix two full-tier stale expectations
-- `batch_convert()` now falls back to `DEFAULT_ROOTS` for families a caller's `roots` dict omits (custom 3-family callers no longer KeyError on `racegmt`). The rF1 `--tree` check-mode test now passes `--check`, matching the CLI's write-mode requirement. Both reproduced from the old full-tier run and are fixed.
-
-## 2026-11-29 15:30:00 -0500 - Corrected COMMONMAPS handling
-- Reverted the earlier decision to drop rF1's `COMMONMAPS` MASFile reference: its 44 shared assets (skies, smoke/skid textures, STARTBOX.GMT) have no equivalents in GTR2's stock archives, so dropping it would lose content. `text_convert.convert_tree()` now takes `shared_archives=` / `--shared` to convert the parent-folder `commonmaps.mas` into the target and keep the reference; Joesville still validates with 0 problems.
-
-## 2026-11-29 14:30:00 - HAT per-phase byte negative
-- Modal-byte fraction across all 34 phases of Brno's HAT tail matches a shuffled control (0.055 vs 0.0546), so no fixed 34-byte phase carries a constant field. Recorded with the other HAT framing negatives.
-
-## 2026-11-29 14:00:00 -0500 - f0 simple-name negatives
-- Recorded that f0's low byte does not derive from material name length, first character, character-code sum or vowel count (all at shuffled-control chance level ~3-4%).
-
-## 2026-11-29 13:30:00 -0500 - small_b smoothed-steering association
-- Found a controlled association: after detrending both channels, replay `small_b` correlates with the 20-frame-smoothed steering channel in 7/8 replays (mean r 0.23 vs 0.00 shuffled). Recorded as an association, not a decoder; full-tier permutation test added.
-
-## 2026-11-29 13:00:00 -0500 - Low-priority test runs and tier order
-- Added `--nice` (default 10) and `--ionice` (default class 3 / idle) to `run_tests.py`; workers inherit both. Documented the mandatory quick → normal → full order in `docs/testing-protocol.md`, with feature-focused selection for the first two tiers.
-
-## 2026-11-29 12:30:00 -0500 - Parallel test execution
-- `run_tests.py` now runs test modules in parallel worker processes, one per detected **physical** core (hyperthreads excluded via `/proc/cpuinfo`, affinity-aware, with macOS and heuristic fallbacks), with `--jobs` override and serial mode under `--coverage`. Quick tier 40s -> 13s; normal tier 300s -> 90s here (4 physical cores). Regression tests verify serial/parallel counts match.
-
-## 2026-11-29 12:00:00 -0500 - Fix synthetic TRK fixture
-- Updated the synthetic TRK fixture in the GTL converter tests to include a track instance with `HATTarget=True`, matching the new validator rule and real corpus TRKs.
-
-## 2026-11-29 11:30:00 -0500 - Content-based text-format survey
-- Scanned 261,308 files across all `../` folders by content (printable/no-NUL, not extension) and indexed 301 text groups. Added identification for `.plr`, `.dic`, `.sci`/`.prt`, `.tod` and `.tec`; survey and coverage recorded in `docs/corpus-reference.md`. Full-tier test added.
-
-## 2026-11-29 11:00:00 -0500 - Identify SimBin gzip containers
-- `media_tool.identify()` now classifies `.dsi`/`.gtt`/`.vcr` gzip containers as `simbin-gzip` with compressed/decompressed sizes and gMb variant, instead of "unknown". Full-tier test added.
-
-## 2026-11-29 10:30:00 -0500 - Processed rF2 HTML documentation
-- Re-processed HTML files across `../` reference folders: rF2 GMT Converter/UVW exporter/DDS formats, track cheat-sheet, AIW tutorial and ISI FAQs. The exporter documents four exported UV sets A-D, exactly matching the eight floats at +32 in each RaceGMT vertex; decoders now expose all four. Corpus index and findings updated.
-
-## 2026-11-29 10:00:00 -0500 - Identify HDV/ENG/AUD/ANI configs
-- `media_tool.identify()` now labels plain `.hdv`, `.eng`, `.aud` and `.ani` text configs by key signatures; previously all four were "unknown" despite having parsers. Corpus check: 60/60 `.hdv`, 60/60 `.ani`, 57/60 `.eng`, 59/60 `.aud`. Full-tier test added.
-
-## 2026-11-29 09:30:00 -0500 - Identify FXM/LMA and Driving School files
-- `media_tool.identify()` now classifies `FXM `/`LMA ` animation containers, plain `//[[gMa1.000f` configs on any extension (previously only `.svm`, so `.ds` scripts were unknown), and `DrivingSchool{` `.dst` files. Full-tier test added.
-
-## 2026-11-29 09:00:00 -0500 - HAT index-bound comparison
-- Compared b36/b40/b44 as bounds for HAT node index windows: all show strong shuffled-control enrichment (34.6x/32.1x/76.7x) but none yields a contiguous 34-byte-aligned node array. Choosing a different bound does not unblock the serializer.
-
-## 2026-11-29 08:30:00 -0500 - HAT tail indices are game-specific
-- Compared 34-byte index triples in same-layout GTR2/Race07 HAT tails: only 148 shared, identical to a shuffled control. Node-stream data cannot be copied across games; height transfer must preserve the target tree. Recorded as a negative.
-
-## 2026-11-29 08:00:00 -0500 - TRK validator requires HATTarget
-- Added a TRK validation rule from the archived ISI producer guide: at least one MeshFile line must declare `HATTarget=True` (34/34 GTR2 and 25/25 GTL TRKs do). The full GTR2 tree still validates clean; metamorphic test added.
-
-## 2026-11-29 07:30:00 -0500 - RaceGMT column 4 negative
-- Recorded that triangle column 4 cannot be fit from decoded x/y/z/U/axes/ordinal/group or submesh facing vectors (best max error 0.245 over 48 records). It remains unassigned.
-
-## 2026-11-29 07:00:00 -0500 - Canonical GTR2 material tokens found
-- Extracted 29 authoritative material tokens from GTR2's own `specialfx.tec`; 9/10 rF1-only names flagged by `validate_materials` contain one (e.g. PDRT_DIRT->dirt, SANDO->sand). Recorded as a candidate mapping, not an auto-rename, since stage strings reference originals. Full-tier controlled test added.
-
-## 2026-11-29 06:30:00 -0500 - Indexed seven new reference folders
-- Documented seven previously unindexed `../` folders in `docs/corpus-reference.md` and `AGENTS.md`: `hat-files/` and `rF2_onlineTools/` (HAT purpose, `HATTarget=True` generation), `race07-info/` (specialfx material mapping), `ISI-Documentation-Archive/` (HDV/ENG/SFX docs), plus three rF2/modding web archives. Added the externally verified HAT generation facts to `docs/format-findings.md`.
-
-## 2026-11-29 06:00:00 -0500 - f0 high-byte follow-up negative
-- Recorded that within the f0 mod-256 matching subset, `high == low+1` holds only 46.8% (vs 40.2% overall), so the high byte is not a simple successor. Stopped the hours-long full batch verification (GSC family, ~28k files written) since it is verification-only and consuming a full CPU core.
-
-## 2026-11-29 05:30:00 -0500 - HAT validator checks node stream
-- Strengthened `validate_hat()`: the trailing node stream must be at least `bisection_count * 34` bytes (verified 1.029-1.278x over 197 local HATs), rejecting header-and-table-only files. Metamorphic truncation test added.
-
-## 2026-11-29 05:00:00 -0500 - GTL tree conversion JSON report
-- `gtl_to_gtr2.py --tree --json` emits the conversion report as JSON for batch pipelines; full-tier CLI test updated.
-
-## 2026-11-29 04:30:00 -0500 - Aligned textures in extract CLI
-- `mas_tool.py extract --as-bmp` now also uses `f12001_texture_to_bmp()`, so F12001 font archives export real BMPs from aligned-scanline members (font.MAS: 13 valid BMPs). Full-tier test added.
-
-## 2026-11-29 04:00:00 -0500 - F12001 aligned-scanline textures
-- Found that F12001 24-bit textures store rows padded to 4-byte alignment (`stride = ceil(width*3/4)*4`), not tightly packed. `mas_tool.f12001_texture_to_bmp()` strips the padding; 5,243/5,245 sampled textures decode to valid BMPs. Full-tier test added.
-
-## 2026-11-29 03:30:00 -0500 - Replay small_b is a slow state channel
-- Characterized `small_b`: lag-1 autocorrelation 0.81-0.999 in five replays vs |r|<0.04 shuffled, with no monotonic time trend. Explains why instantaneous kinematic correlations failed. Full-tier permutation-controlled test added.
-
-## 2026-11-29 03:00:00 -0500 - HAT framing search negative
-- Recorded that no plausible `[u32,u32,control-byte]` tree framing exists at the expected HAT stream start or in the first 200 KB of the tail; the on-disk node-tree serializer remains blocked without new code evidence.
-
-## 2026-11-29 02:30:00 -0500 - HAT transfer coverage measured
-- Measured where the HAT height-transfer primitive applies: 1/2 GTL and 5/18 Race07Vanilla layout signatures have a same-layout GTR2 reference (Anderstorp, Brno, Monza, Oschersleben, Valencia). Full-tier scope test added.
-
-## 2026-11-29 02:00:00 -0500 - HAT height transfer primitive
-- Added `media_tool.hat_transfer_heights()` and `hat-transfer-heights GTL GTR2 OUT`: copies GTL terrain heights into a same-layout GTR2 HAT by (x,z) position (NANDERSTORP -> 3ANDERSTORP: 98.0% matched, mean diff 0.0006), preserving the target header/identifiers/node tree. Mismatched layouts are rejected. Full-tier test added.
-
-## 2026-11-29 01:30:00 -0500 - RaceGMT outputs pass material validation
-- Verified all 574 converted RaceGMT meshes are clean under `validate_materials.check_gmt()`; added that check to the batch converter's RaceGMT branch and to the corpus regression test.
-
-## 2026-11-29 01:00:00 -0500 - HAT position-match validator
-- Added `media_tool.hat_height_match()` and `hat-match FILE REF`, comparing HAT record tables by (x,z) position with a shuffled control, so a generated/converted HAT can be validated against a same-layout reference (Brno: 92.6% matched, 0.00025 mean height diff vs 2.43 shuffled). Full-tier test added.
-
-## 2026-11-29 00:30:00 -0500 - Negative follow-ups recorded
-- Recorded two negatives in `docs/open-issues-research.md`: the f0 mod-256 offset 1-vs-2 choice is not predictable from mesh properties, and HAT node-index windows under the strict b44 bound show 34 as the most common gap but no contiguous array. Both avenues remain blocked without new evidence.
-
-## 2026-11-29 00:00:00 -0500 - f0 low byte mod-256 signal
-- Found a controlled association for GMT f0: for meshes after mesh 0, `(prev_mesh.vertex_count - low_byte) % 256` is 1 or 2 in 81.4% of 4,005 samples vs 1.6% shuffled (51.7x). Recorded as a signal, not a decoder. Full-tier test added.
-
-## 2026-11-28 23:30:00 -0500 - HAT heights match by position cross-game
-- Found that same-layout GTR2/Race07 HAT record tables share sample positions and terrain heights despite different record order: 91.3% of Brno records match by (x,z), with mean height difference 0.00026 vs 2.41 for a shuffled control (9,417x). Enables position-based validation of generated HATs. Full-tier test added.
-
-## 2026-11-28 23:00:00 -0500 - RaceGMT in batch converter
-- Added a `racegmt` family to `batch_convert.py`, converting loose Race07 DLC `RaceGMT\0` meshes with relative paths preserved. `--limit 1` now writes one verified GMT for each of vrl/gtr1/gsc/racegmt; CLI test updated.
-
-## 2026-11-28 22:30:00 -0500 - RaceGMT conversion scales to corpus
-- Relaxed RaceGMT submesh validation: the per-vertex 3-word field is a unit normal (upward faces `(0,1,0)`), and index buffers are triangle lists rather than vertex-count strips. 574/643 DLC meshes now decode (350k vertices, 149k triangles) and all 574 rebuild as parseable GTR2 GMTs. Corpus-wide full-tier test added.
-
-## 2026-11-28 22:00:00 -0500 - RaceGMT to GTR2 mesh conversion
-- Added `race_gmt.py <file> --to-gtr2 <out> --template <gtr2.gmt>` and `to_gtr2_gmt()`: decoded submesh vertices/UVs/indices are rebuilt as a one-submesh GTR2 GMT via `vrl_to_gmt.build_gmt()` (PEOPLE_STAND_01 → 144 vertices/144 indices, re-parsed). In-game correctness untested. Full-tier test added.
-
-## 2026-11-28 21:30:00 -0500 - RaceGMT triangle indices resolved
-- Resolved the RaceGMT u16 index mystery: five `0x20004051` submesh sections hold 24/36/24/42/18 vertices (3x the 8/12/8/14/6 triangle records per group), and each triangle's indices address its group's vertex array. `race_gmt.read_racegmt_submeshes()` decodes them; CLI reports submesh counts. Full-tier test added.
-
-## 2026-11-28 21:00:00 -0500 - RaceGMT vertex array corrected
-- Corrected the RaceGMT vertex-table decoding: the leading word is not a count of 5; the region is a contiguous 24-vertex array of 64-byte records followed by a u32 count (24) and 24 u16 indices 0..23. `read_racegmt_indices()` added; test and docs updated.
-
-## 2026-11-28 20:30:00 -0500 - RaceGMT vertex/UV table decoded
-- Found a second table after the RaceGMT texture axes: five 64-byte vertices with world positions, per-vertex axes and UV corners (identical across the five PEOPLE_STAND variants). `race_gmt.read_racegmt_vertices()` decodes it; full-tier test added. The triangle u16 indices do not index this table, so the linkage remains unknown.
-
-## 2026-11-28 20:00:00 -0500 - RaceGMT CLI reports decoded triangles
-- `gmt_tool.py info FILE` now reports decoded RaceGMT triangle count, group list and texture-axis count for meshes carrying the table, instead of "geometry: not decoded" everywhere. CLI regression updated.
-
-## 2026-11-28 19:30:00 -0500 - RaceGMT texture U decoded exactly
-- Found the on-disk texture-axis table in `RaceGMT\0` meshes: a count word followed by one 16-byte `[cos,0,sin,0]` entry per triangle. `race_gmt.read_texture_axes()` plus `f0 = sin*x + cos*y` reproduces all 240 sampled records to <8e-6, upgrading the earlier fitted projection to an exact decoder. Full-tier test added.
-
-## 2026-11-28 19:00:00 -0500 - Material validator caveat
-- Recorded that `validate_materials` also flags native GTR2 meshes (69/3,000 sampled), so warnings are advisory. Only 10 distinct rF1-only material names are flagged; no automatic rewrite is claimed because stage strings reference original names. Full-tier test added.
-
-## 2026-11-28 18:30:00 -0500 - SimBin sibling carry-over matrix
-- Measured same-name `.gmt` identity against GTR2: BMW M3 Challenge 26/26, GTL 25/26, Race07Vanilla 0/26, Race07Complete 2/26, Volvo 0/6. BMW also shares identical `.cam`/`.hed`. Full-tier test added.
-
-## 2026-11-28 18:00:00 -0500 - GTL copy-vs-convert corpus rule
-- Established a corpus-backed copy rule for GTL→GTR2: 25/26 shared `.gmt` meshes are byte-identical (safe to copy), while every shared text config (`.aiw`, `.cam`, `.gdb`, `.trk`, `.aud`, `.car`, `.hdc`, `.tyr`, `.dmg`, `.rcd`) differs and must be converted. Full-tier test added.
-
-## 2026-11-28 17:30:00 -0500 - Tree validator checks HAT structure
-- `gtl_to_gtr2.py --validate` now runs the HAT structural validator on files under `HAT_Dedicated` (real GTR2 tree still reports 0 problems). Full-tier metamorphic test adds a corrupted HAT and confirms detection.
-
-## 2026-11-28 17:00:00 -0500 - HAT structural validator
-- Added `media_tool.validate_hat()` and `hat-validate FILE`, checking the version marker, bisection count, record-table extent and grid parameters. Verified clean on all 197 local HAT files; a flipped count byte is detected. Full-tier corpus + metamorphic test added.
-
-## 2026-11-28 16:30:00 -0500 - rF1 tree conversion write mode
-- `rf1_to_gtr2.py <source-dir> <target-dir> --tree` now writes every archive as a validated type-0 `.gtr` preserving relative paths; `--tree --check` remains write-free. Full-tier test added.
-
-## 2026-11-28 16:00:00 -0500 - Material-prefix archive audit
-- Added `validate_materials.py --archive [--json]` to report SimBin surface-prefix gaps across every GMT in an rF1 MAS archive (149 warnings in 2,001 sampled GMTs; Brianza.mas 78). Names are not rewritten — stage strings can reference them.
-
-## 2026-11-28 15:30:00 -0500 - RaceGMT column 0 decoded
-- Column 0 of RaceGMT's 36-byte triangle record is a unit-length horizontal projection of world (x,y): `0.180519*x + 0.983573*y`, 10.4 deg from +y, holding to <0.00045 across 240 records in five variants. Column 4 remains unassigned (linear fit residual 0.22). Full-tier test added.
-
-## 2026-11-28 15:00:00 -0500 - HAT on-disk node-array negative
-- Searched HAT tails with the corrected b40 index bound: valid node-index windows are 27-36x enriched over a shuffled control but uniformly distributed across all 34 byte phases (max/mean 1.05, longest stride-34 run 5). Rules out a contiguous on-disk 34-byte node array; the typed-tree framing transform remains undecoded. Permutation-controlled full-tier test added.
-
-## 2026-11-28 14:30:00 -0500 - HAT 34-byte node frame pinned from code
-- Pinned the HAT node frame field offsets from GTL.exe code evidence: exact 34-byte read, 21-bit field at +24, packed pair at +28, u16 at +32, six u32 child fields at +0..+23, three indices into the 16-byte record table, and a signed control byte dispatching node-count vs 16-byte-record branches at a 92-byte runtime stride. Full-tier code-evidence test added; the on-disk framing transform remains undecoded.
-
-## 2026-11-28 14:00:00 -0500 - Raw texture extraction CLI
-- Added `mas_tool.py extract --as-bmp`, writing 16-byte-header raw RGB members (SCGT/F12001) as real 24-bit BMP files instead of headerless blobs.
-
-## 2026-11-28 13:30:00 -0500 - F12001 raw textures decode
-- Verified all 279 `Entry.type == 2` members in `../F12001` are raw 16-byte-header 24-bit RGB textures and decode to valid BMPs via the shared `scgt_raw_texture_to_bmp()` helper; corpus-wide test added.
-
-## 2026-11-28 13:00:00 -0500 - Full-tier suite green
-- Verified `tests.test_corpus_deep2`: 264 tests, 0 failures (2,363 s, full tier), confirming the corrected full-tier expectations and all accumulated findings pass together. Normal tier also green: 263 tests, 0 failures in 239 s (within the 300 s budget).
-
-## 2026-11-28 12:30:00 -0500 - RaceGMT f32 columns are positional
-- Found that three per-triangle f32 columns in `RaceGMT\0` meshes track the per-file header bounding-box translation exactly (f32 precision across five `PEOPLE_STAND` variants); `(f3, f1, f2)` is a world-space position inside the header bbox for all records. Columns 0 and 4 remain unassigned. Full-tier test added.
-
-## 2026-11-28 12:00:00 -0500 - Fix stale full-tier expectations
-- Updated two full-tier tests whose expectations predated legitimate parser improvements: GTR2 extra-stream three-value rate is 20.4% (not 46.7%) after commit 29d6090 broadened stream extraction, still far above the 0% shuffled baseline; all 9 GTR2 replay summaries are well-formed after the v1.05 validation added in feb3fd4 (previously 8/9). Documentation figures synced.
-
-## 2026-11-28 11:30:00 -0500 - Replay u16 sum is not speed
-- Ruled out the sum/mean of the four replay u16 wheel-like values as a speed channel (correlations -0.21..+0.17, positive in 2/8 replays); full-tier guard added.
-
-## 2026-11-28 11:00:00 -0500 - GTL validator JSON output
-- `gtl_to_gtr2.py --validate --json` emits problems as a JSON array for batch pipelines; full-tier test added.
-
-## 2026-11-28 10:30:00 -0500 - RaceGMT triangle CLI
-- `race_gmt.py --triangles FILE` reports the decoded 36-byte record framing (count, groups, first records).
-
-## 2026-11-28 10:00:00 -0500 - RaceGMT triangle-record framing
-- Added `race_gmt.read_triangle_records()`: the 36-byte payload records decode as `3 u16 indices, u16 pad, u32 group, u32 ordinal, 5 f32` (refining the earlier "6 zero bytes" reading). Verified on 48 records in five groups for `PEOPLE_STAND_01..05`; f32 semantics remain unknown and no universal layout is claimed.
-
-## 2026-11-28 09:30:00 -0500 - Remaining CLI regression coverage
-- Added full-tier tests for `text_convert.py` (check mode writes nothing, write mode matches the API), `batch_convert.py --limit 1` (one member per family), and `simbin_events_tool.py --ghost-line`.
-
-## 2026-11-28 09:00:00 -0500 - Decode F1 2000 type-2.5 BMP members
-- `mas_tool.decode_type25_member()` decodes 315 of 319 previously undecoded `Entry.type == 2` BMPs in `../F12000`: a 14-byte overread past the declared `zsize` completes the zlib stream to exactly `size` pixels (power-of-two RGB dimensions). Pixels are exposed via `Entry.decoded`; raw blobs stay lossless for round-trips. Four tiny `TRANS.BMP` blobs are classified but not converted.
-
-## 2026-11-28 08:30:00 -0500 - GTL tree conversion CLI
-- Added `gtl_to_gtr2.py <source-dir> <target-dir> --tree [--templates DIR]` exposing the full `convert_tree()` path from the CLI; `--check` works in tree mode. Full-tier test confirms byte-identical output to the API and that check mode writes nothing.
-
-## 2026-11-28 08:00:00 -0500 - Fix JCA auto-detection for configs/shaders
-- Fixed `media_tool.py jca-decrypt --key auto`: auto-detection now recognises JCA-wrapped text configs and shaders (previously reported "no known JCA key matched" for valid `.gdb`/`.gfx` files). Heuristics are shared with `decrypt_jca_text()`/`decrypt_jca_shader()`; full-tier CLI regression test added.
-
-## 2026-11-28 07:30:00 -0500 - CLI smoke guard
-- Added a full-tier smoke test that all 28 documented CLI entrypoints import and respond to `--help`.
-
-## 2026-11-28 07:00:00 -0500 - Full-corpus JCA and GTL-tree audits
-- Verified all 1,895 JCA-wrapped text configs across five corpora decrypt successfully; added a deterministic stratified full-tier regression test.
-- Audited a whole GTL GameData tree conversion: 944 files / 493 archives converted with zero structural errors; all 2,188 validator complaints are the documented template-dependent key additions (no archive/TRK problems).
-
-## 2026-11-28 06:20:00 -0500 - Text CLI decrypts JCA configs
-- Fixed `simbin_text_tool.py scn|cam|aiw|aiw-convert` to transparently decrypt JCA-wrapped configs; JCA-wrapped Race07 `.scn` files now report real search paths. Added a full-tier CLI regression test.
-
-## 2026-11-28 05:50:00 -0500 - JSON validation report
-- `validate_conversion.py --json` now emits the offline validation report as machine-readable JSON for batch pipelines; full-tier test confirms it matches `validate()`.
-
-## 2026-11-28 05:20:00 -0500 - Packed replay u16 floats ruled out
-- Ruled out replay u16 pairs as packed floats (28.7%/36.8% small-f32 rate vs 50.8% random-u32 baseline); recorded that shuffle controls cannot test distributional specialness.
-
-## 2026-11-28 04:50:00 -0500 - HAT body[0] negative
-- Characterized the HAT u32 after the version string: per-layout stable but no tested hash of signature/name and no meaningful float reading; remains opaque.
-
-## 2026-11-28 04:20:00 -0500 - Validator CLI regression
-- Added a full-tier test that `gtl_to_gtr2.py --validate` exits 0 with zero problems on the real GTR2 GameData tree.
-
-## 2026-11-28 03:50:00 -0500 - External GMT exporter context
-- Recorded the official gMotor exporter note that vertex lists are capped at 65535, consistent with the format's 16-bit structures; f0 remains undecoded.
-
-## 2026-11-28 03:20:00 -0500 - Restore normal-tier budget
-- Moved `test_gmt_relayout` and `test_fixtures` to the full tier so the normal tier runs 259 tests in 284 s (within the 300 s budget) under load; both modules still pass in full tier.
-
-## 2026-11-28 02:50:00 -0500 - AIW plaintext coverage guard
-- Confirmed all 357 local AIW files across seven corpora are plain text (none JCA-wrapped); full-tier guard added.
-
-## 2026-11-28 02:20:00 -0500 - Fix JCA text decryption of section-only configs
-- Fixed `decrypt_jca_text()`: configs with sections but no key/value `=` (e.g. Volvo's `DefTweak.gdb`) now decrypt correctly; added a four-corpus regression test.
-
-## 2026-11-28 01:50:00 -0500 - rF1 archived GMT end-to-end validation
-- Verified 253/253 converted GMTs from five rF1 track archives pass the full validator with the semantic bridge; bounded full-tier regression test added.
-
-## 2026-11-28 01:20:00 -0500 - f0 signal is material-family level
-- Showed f0's material MI excess is essentially identical for exact names and 3-character prefixes (1.135 vs 1.094 bits), confirming a family-level rather than exact-name association. Permutation-controlled test added.
-
-## 2026-11-28 00:50:00 -0500 - Replay channel summary CLI
-- Added `simbin_events_tool.py <replay_dir> --summary`, printing per-replay steering/elevation channel correlations; full-tier CLI test added.
-
-## 2026-11-28 00:20:00 -0500 - HAT b40-record negative
-- Ruled out the on-disk 16-byte table as the source of GTL.exe's b40 stream records (table ends at b44; later entries implausible); the derived-stream origin remains open.
-
-## 2026-11-27 23:50:00 -0500 - HAT reader array strides
-- Confirmed GTL.exe's HAT reader allocates b44 x 92-byte runtime nodes and b40 x 16-byte stream records; no exact tail-length decomposition exists. Code-evidence test extended.
-
-## 2026-11-27 23:20:00 -0500 - HAT node stream is memory-backed
-- Clarified GTL.exe stream methods (0x570070 fwrite, 0x5700c0 fread) and that the 34-byte node parser receives a separate heap buffer, not the file stream — explaining why raw tail bytes do not match the node layout.
-
-## 2026-11-27 22:50:00 -0500 - Cross-format steering negative
-- Found replay pair-difference and GTTF +16 steering have incompatible standardized distributions (kurtosis 4.9 vs 635 with rare ±1 clamps); no joint calibration claimed.
-
-## 2026-11-27 22:20:00 -0500 - f0 association holdout validation
-- Confirmed the f0/material MI excess replicates on disjoint GTR2 archives (train 1.400 bits, holdout 1.486 bits vs shuffled baselines); independent-holdout regression test added.
-
-## 2026-11-27 21:50:00 -0500 - RaceGMT opening record layout
-- Decoded RaceGMT's opening 36-byte records as `[3x u16 indices][6 zero bytes][u32 ordinal][5 f32]` with ordinal == record index in four models; full-tier test extended.
-
-## 2026-11-27 21:20:00 -0500 - HAT virtual read is plain fread
-- Confirmed the HAT stream vtable read method is a plain `fread` (no transform), so the 34-byte node stream must originate at a different file/position than the raw tail; documented as the remaining framing question.
-
-## 2026-11-27 20:50:00 -0500 - Sync HAT tail status in FEATURES
-- Updated the HAT limitations to reflect the code-level findings: no runtime decoder for the per-record identifier, and the trailing stream is a typed 34-byte node tree whose framing/field semantics remain open.
-
-## 2026-11-27 20:20:00 -0500 - HAT CLI variant coverage
-- Extended the all-variants regression to check `media_tool.py hat-layout` on a Race07 `ver008` HAT, including grid parameters.
-
-## 2026-11-27 19:50:00 -0500 - GMT variant identification coverage
-- Extended the media-tool regression to assert all four loose/archived GMT variants: plain `gmt`, `gmt-jca`, `racegmt` and `gmt-gtr1`.
-
-## 2026-11-27 19:20:00 -0500 - All HAT header variants decode
-- Verified all three HAT header variants (gMb1.000f, gMb1.002f, ver008) expose the decoded grid parameters, declared counts, bisection relation and record count; full-tier coverage test added.
-
-## 2026-11-27 18:50:00 -0500 - Guard rf1 CLI structural opt-out
-- Verified `rf1_to_gtr2.py --structural` still selects the legacy bridge (`decrypt+layout`) while the default uses the semantic one; extended the CLI regression test.
-
-## 2026-11-27 18:20:00 -0500 - HAT node framing gap
-- Tried parsing real HAT tails with the code-derived 34-byte node layout: no raw phase yields valid record indices and no zlib framing exists, so an additional stream transform remains unresolved. Full-tier guard added.
-
-## 2026-11-27 17:50:00 -0500 - HAT 34-byte node records decoded
-- Traced GTL.exe node parser 0x4503c0: 34-byte on-disk nodes with 21-bit and packed 10/11-bit fields plus three references into the 16-byte record table, explaining the measured 34-byte tail periodicity. Code-evidence test extended.
-
-## 2026-11-27 17:20:00 -0500 - HAT tail is a typed node tree
-- Traced GTL.exe's tail parser (0x451080): two u32 words plus a signed type tag in -3..2, then recursive 92-byte child nodes (0x4503c0). Explains the variable-length tail and all failed fixed-stride hypotheses; code-evidence test extended.
-
-## 2026-11-27 16:50:00 -0500 - HAT u32 has no runtime decoder
-- Confirmed GTL.exe's HAT record loop copies 4+8+4 bytes at stride 16 verbatim into runtime structures without interpreting the opaque u32; neither shipped executable decodes that field. Code-evidence guard extended.
-
-## 2026-11-27 16:20:00 -0500 - Cross-EXE HAT reader confirmation
-- Confirmed the decoded HAT header roles in a second executable: GTL.exe's reader at RVA ~0x452a10 reads the same version string/u32/four doubles and allocates 92 bytes per record. Code-evidence test extended.
-
-## 2026-11-27 15:50:00 -0500 - f0 simple packing negative
-- Ruled out simple 16-bit packings of mesh/material counts, vertex/index counts and file size as GTR2 mesh-0 f0 markers (0 exact matches in 3,157 samples); consolidated with existing f0 negatives.
-
-## 2026-11-27 15:20:00 -0500 - Quantify f0 material association
-- Measured MI(material name, f0 low half) = 5.475 bits vs 4.249 permuted: a real ~1.2-bit excess, far from determining the marker. Permutation-controlled full-tier test added.
-
-## 2026-11-27 14:50:00 -0500 - Converted AIW semantic regression
-- Verified all 39 converted rF1 AIWs introduce no waypoint semantic problems; the only issue (Lienz_24H wp_perp norm) is source-side. Full-tier test added.
-
-## 2026-11-27 14:20:00 -0500 - PHS equivalent-data avenue closed
-- Verified no other local game generation ships a PHS-like physics container (text `.ini`/`.hed` instead); GTL's `Physics2.gtl` remains unique. Full-tier guard added.
-
-## 2026-11-27 13:50:00 -0500 - f0 mesh-0 filename-hash negative
-- Ruled out CRC32/adler32/MD5 of GMT member filenames as GTR2 mesh-0 f0 markers (0 exact matches in 3,157 sampled markers). Full-tier test added.
-
-## 2026-11-27 13:20:00 -0500 - Regression recheck and u32 enum negative
-- Normal-tier regression after the recent CLI/format changes: 266 tests, 0 failures (283 s). Ruled out a top-byte enum in the HAT u32 (all 256 values, exponent-style peaks); consolidated with existing u32 negatives.
-
-## 2026-11-27 12:50:00 -0500 - CAM header convention by generation
-- Documented that rF1/GTL CAMs carry a `gMa1` header while GTR2/Race07 CAMs start directly at StaticCam, whereas GTR2 AIWs retain the header; converters preserve source bytes until runtime evidence justifies stripping. Full-tier test added.
-
-## 2026-11-27 12:20:00 -0500 - small_a scale negative
-- Found no universal elevation-to-small_a scale (regression slopes vary ~91x across replays); consolidated into the existing elevation-channel test.
-
-## 2026-11-27 11:50:00 -0500 - RaceGMT opening record float check
-- Extended the RaceGMT payload regression: the first eight 36-byte records' five f32 fields are finite and bounded, while later records contain NaNs under the same stride, confirming the alignment is local.
-
-## 2026-11-27 11:20:00 -0500 - RaceGMT payload indexed-record start
-- Found a bounded RaceGMT payload structure: 36-byte records whose first eight u16 index triples are sequential (0,1,2)...(21,22,23) in four sampled models; later resets are model-dependent, so no full decoder claimed. Full-tier test added.
-
-## 2026-11-27 10:50:00 -0500 - rF1 SearchPath corpus regression
-- Verified all 15 rF1 track directories convert their SCNs to the exact GTR2 two-line SearchPath pair (`Shared` plus track folder); full-tier regression test added.
-
-## 2026-11-27 10:20:00 -0500 - JCA key corpus usage note
-- Documented that all four JCA keys have round-trip tests but a 1,200-file sample across four corpora detected only `default` and `volvo` in shipped files; `raceroom_plr` and `old_raceroom` remain corpus-unexercised.
-
-## 2026-11-27 09:50:00 -0500 - f0-compare empty-list fix
-- `gmt_tool.py f0-compare` now treats two marker-free GMTs as equal (exit 0) instead of failing; regression test extended.
-
-## 2026-11-27 09:20:00 -0500 - Add f0 comparison CLI
-- `gmt_tool.py f0-compare A B` reports same-length/tail/first-marker equality for two GMTs, exposing the verified cross-game f0 preservation rule. Full-tier CLI test added.
-
-## 2026-11-27 08:50:00 -0500 - Tree check mode for rF1 converter
-- Added `rf1_to_gtr2.py <directory> --tree`, which checks every MAS/GTR/GTL archive under a directory with the semantic bridge and reports per-archive failures. Full-tier CLI test added.
-
-## 2026-11-27 08:20:00 -0500 - small_b lag negative
-- Cross-correlated replay small_b against elevation and heading rate over lags -10..+10: no consistent peak (best |mean r| < 0.15). Consolidated into the existing small_b negative test.
-
-## 2026-11-27 07:50:00 -0500 - Document f0 absolute-delta trap
-- Clarified that `gmt_format.split_f0()` returns an absolute halfword delta; raw signed ordering is mixed. A spurious "nonnegative invariant" was caught and retracted before committing. Full-tier guard and methodology note added.
-
-## 2026-11-27 07:20:00 -0500 - Expose decoded HAT fields in media_tool info
-- `media_tool.py info <file.hat>` now reports the decoded polygon count, bisection-node count, record count and grid origin/inverse-cell parameters; regression test added.
-
-## 2026-11-27 06:50:00 -0500 - Steering channel lag negative
-- Cross-correlated the replay steering pair difference with heading rate over lags -5..+5: no sharp peak (best lag -1 only -0.180 vs -0.171 at lag 0). Consolidated into the existing steering signal test.
-
-## 2026-11-27 06:20:00 -0500 - HAT tail height-cache negative
-- Ruled out the HAT trailing stream as a flat copy of record-table heights (exact bit-pattern hits match shuffled controls). Consolidated into the existing tail test.
-
-## 2026-11-27 05:50:00 -0500 - User-facing conversion paths use semantic bridge
-- `rf1_to_gtr2.py` CLI now defaults to the semantic bridge (`--structural` opts out) and `text_convert.convert_tree()` passes `relayout=True`, so user-facing conversions preserve all submeshes. Full-tier CLI regression test added; docs updated.
-
-## 2026-11-27 05:20:00 -0500 - Prefer semantic bridge for rF1 GMTs
-- Verified that rF1 GMT conversions must use the semantic bridge (`relayout=True`): 150/150 pass full validator checks vs 0/150 for the default structural bridge on multi-submesh sources. Full-tier regression test added.
-
-## 2026-11-27 04:50:00 -0500 - Replay car-to-HDC negative
-- Ruled out per-car steering calibration from HDC files: replay car labels are 5-digit menu IDs absent from all shipped HDC configs. Full-tier guard added. Normal-tier regression after the recent module changes: 266 tests, 0 failures (270 s).
-
-## 2026-11-27 04:20:00 -0500 - HAT height scale negative
-- Ruled out a universal unit/normalisation law for the HAT height field (per-track B/elevation slopes vary >10x; no z-score or min-max fit). Consolidated into the existing elevation test.
-
-## 2026-11-27 03:50:00 -0500 - Extend JCA autodetection regression
-- Added RaceRoomTheGame and RaceRoomTheGame2 media files to the JCA key autodetection test; both resolve to the volvo key via `detect_jca_key()` and `identify()`.
-
-## 2026-11-27 03:20:00 -0500 - HAT polygon count scales with grid area
-- Verified the decoded HAT polygon count tracks grid-covered area across 34 layouts (r=0.553, seeded permutation p=0.001); waypoint count is not a proxy (p=0.098). Full-tier test added.
-
-## 2026-11-27 02:50:00 -0500 - GTL CAM/TRK conversion regression
-- Verified on the GTL Anderstorp tree that conversion preserves all CAM files byte-for-byte (CAM coordinates use a gMotor-wide negation convention) and emits GTR2-style TRK MASFile references (.gtr, teammaps2, Misc). Full-tier test added.
-
-## 2026-11-27 02:20:00 -0500 - HAT tail alignment negative
-- Ruled out 32-byte-aligned pointers in the HAT tail: the apparent 16.3% alignment enrichment matches a byte-shuffled control (16.6%). Consolidated into the existing tail test.
-
-## 2026-11-27 01:50:00 -0500 - HAT trailing stream writer evidence
-- Traced the post-record writer path (0x459610 / 0x45c3d0): 32-byte structures with 8-byte prefixes and variable linked-list metadata explain the trailing stream's lack of a fixed stride. Documented; no field-level decoder claimed.
-
-## 2026-11-27 01:20:00 -0500 - Decode both HAT auxiliary counts
-- Fully decoded the HAT header counts: body[36] is the input polygon count and body[40] is T(n), the recursive bisection-tree size from GTR2.exe function 0x45b1d0; verified 178/178 files with no saturation. Added `media_tool.hat_bisection_count()` and a full-tier test.
-
-## 2026-11-27 00:50:00 -0500 - HAT writer record loop traced
-- Traced the HAT writer's record loop: 16-byte records are emitted from runtime pointers as [x][opaque u32 + height f32][z], with the count computed by 0x459480 and records in runtime-list order. Documented with the existing code-evidence finding.
-
-## 2026-11-27 00:20:00 -0500 - HAT writer found in dedicated EXE
-- Located the HAT writer in GTR2Dedicated.exe (RVA ~0x45e430): it emits the decoded 46-byte version string, u32 and four grid doubles, then the aux counts. Producer strings confirm HAT polynomials are fitted from track polygons via Gaussian elimination. Full-tier code-evidence test added.
-
-## 2026-11-26 23:50:00 -0500 - GSC conversion normal quality check
-- Verified converted GSC normals are unit vectors for 130,853/130,855 sampled vertices; the two zero-length exceptions occur in one mesh at symmetric positions. Full-tier regression test added.
-
-## 2026-11-26 23:20:00 -0500 - small_b longitudinal negative
-- Tested replay `small_b` against longitudinal acceleration (raw and per-second): mean r ~0.003, permutation p=0.89. Consolidated into the existing small_b negative test.
-
-## 2026-11-26 22:50:00 -0500 - RaceGMT header triple invariant
-- Verified the 12 header floats in all 643 RaceGMT files are four finite f32 triples with the third repeated as the fourth; corrected `race_gmt.py` guidance and CLI reporting. Full-tier test extended.
-
-## 2026-11-26 22:20:00 -0500 - RaceGMT container validation and CLI
-- Full-tier validation of `race_gmt.parse_header()` across all 643 `RaceGMT\0` meshes in Race07Complete (magic, name, constant flags, 12 bounding-box floats); `gmt_tool.py info` now reports these fields instead of meaningless standard-GMT header values. Payload geometry remains undecoded (36-/72-byte index-triple strides in some models, but no universal record layout).
-
-## 2026-11-26 21:20:00 -0500 - HAT fields separated by mutual information
-- Showed the HAT u32 carries no grid-position information (MI 7.765 bits vs 7.740 shuffled) while height B carries 4.86 bits; consolidates the u32 negatives with a permutation-controlled test.
-
-## 2026-11-26 20:50:00 -0500 - Guard validator against GTR2 false positives
-- Added a corpus regression asserting `validate_gtr2_tree()` reports zero problems on the real GTR2 GameData tree (previously only checked on converted outputs). Full-tier test added.
-
-## 2026-11-26 20:20:00 -0500 - Replay cumulative-wheel trend negative
-- Confirmed that cumulative replay u16 totals track cumulative distance only as a shared monotonic trend; the per-frame four-wheel sum is at chance. Consolidated into the existing wheel-speed negative test.
-
-## 2026-11-26 19:50:00 -0500 - f0 preserved cross-game except mesh 0
-- Established that f0 markers for submeshes at index >=1 are identical across 2,261/2,589 (87.3%) same-named GTR2/GTL meshes (permutation mean ~5), with only the first marker differing in 1,311 cases. Strengthens byte-for-byte f0 preservation in conversion; the mesh-0 difference has no simple transform (287 distinct XORs). Full-tier test added.
-
-## 2026-11-26 19:20:00 -0500 - HAT grid extent negative
-- Tested grid extent as a HAT↔track pairing validator: AIW waypoints fall inside a matching HAT's extent 11/11 times but also inside a mismatched HAT ~10.9/11, so no rule is promoted. Consolidated with the existing HAT negatives.
-
-## 2026-11-26 18:50:00 -0500 - Replay channel CSV export
-- Added `simbin_events_tool.py FILE --channels`, which exports per-frame driver-state positions, heading and the verified steering-like/vertical-motion channels as CSV for cross-recording comparison. Full-tier CLI test added.
-
-## 2026-11-26 18:20:00 -0500 - Flag misplaced HAT files in conversion
-- `validate_gtr2_tree()` now flags `.hat` files outside `GameData/Locations/HAT_Dedicated`, since GTL/Race07 use different paths and cross-game HAT bodies are not compatible. Full-tier test added.
-
-## 2026-11-26 17:50:00 -0500 - Batch GSC covers four corpora
-- Extended `batch_convert.py`'s GSC family from Copa Petrobras to GameStockCar, Stock Car Extreme and Automobilista. Sampled conversions pass 20/20 per corpus with full-tier tests over all four roots.
-
-## 2026-11-26 17:20:00 -0500 - HAT tail 34/77-byte periodicity
-- Found strong, cross-track byte-lag periodicity in the HAT trailing stream at strides 34 and 77 (11-16% agreement vs ~1.4% shuffled); no fixed record layout claimed yet. Full-tier test added.
-
-## 2026-11-26 16:50:00 -0500 - GDB class mapping negative
-- Established that rF1 GDB `Filter Properties` (track/season descriptors) and SimBin `SpecialClasses` (car-class tags) are semantically different with <10% token overlap; no cross-era class-mapping rule is derivable. Full-tier test added.
-
-## 2026-11-26 16:20:00 -0500 - Hat u32 fractional negative
-- Characterized the HAT record u32 as a [0,1] fixed-point-like fraction with simple-fraction modes, but no universal quantization and no correlation with arc length or elevation; no decoder claimed. Full-tier test added.
-
-## 2026-11-26 15:50:00 -0500 - Decode HAT signature as spatial grid
-- Decoded the 32-byte HAT layout "signature" as four f64 spatial-grid parameters (origin_x, inv_cell_x, origin_z, inv_cell_z), matching GTR2.exe's 32x32 height-tree hash at RVA 0x45de40. Added `media_tool.hat_grid_params()` / `hat_grid_bucket()` and CLI `grid_params`; verified on 178 files (rF1/SCE use 64x64 grids). Full-tier test added.
-
-## 2026-11-26 15:20:00 -0500 - Guard against cross-game HAT reuse
-- Documented and regression-tested that matching HAT layout signatures do not make bodies reusable across games (Brno 40,189 vs 41,530 records; only 3 identical). Conversion must keep HAT files game-specific.
-
-## 2026-11-26 14:50:00 -0500 - Identify hat field B as local elevation
-- Established that the .hat record's field B follows local road elevation at the record's (x,z): r=0.65-0.93 across six tracks with shuffled and circular-shift controls at zero; near-exact affine fit on flat Dubai. Supports the "height tree / surface cache" interpretation from GTR2.exe disassembly; no unit mapping claimed. Full-tier test added.
-
-## 2026-11-26 14:20:00 -0500 - Fix hat record count from producer header
-- Corrected `media_tool.hat_record_count()`: it now reads the authoritative count declared in the HAT header (body offset 44) instead of a bounded scan that undercounted six GTR2 layouts by stopping at valid zero-valued records. The `hat-layout` CLI also reports all three declared header counts; verified on 178/178 files across nine corpora. Full-tier regression test added.
-
-## 2026-11-26 13:50:00 -0500 - Steering scale negative
-- Tested a fixed bicycle-model scale for the replay steering-like channel: median ratios vary by >3x across replays with inconsistent signs, so no universal calibration is claimed. Full-tier test added.
-
-## 2026-11-26 13:20:00 -0500 - GSC validator sample and hat u32 negative
-- Verified 150/150 GSC conversions pass the GSC-aware validator (40-member full-tier test added); ruled out LE/BE/byte-swapped/sign-flipped float readings of the .hat record u32.
-
-## 2026-11-26 12:50:00 -0500 - Test tier rebalanced
-- Moved two corpus-wide tests (extended AIW galpha, rF1 tree conversion) from quick-tier modules to full tier so quick (30 s) and normal (261 s, 265 tests, 0 failures) stay within their budgets.
-
-## 2026-11-26 12:20:00 -0500 - f0 stage-index negative
-- Ruled out f0 bytes as stage-string counts/indices (0.77% hit rate vs 0.78% chance). Full-tier test added.
-
-## 2026-11-26 11:50:00 -0500 - Hat tail float negative
-- Showed the trailing stream's float-likeness is entirely explained by its byte histogram (byte-shuffled control matches 48.5% vs 48.8% observed), so no float-record decoder applies. Full-tier test added.
-
-## 2026-11-26 11:20:00 -0500 - Document decoded replay channels
-- Refined small_a: raw per-frame elevation delta fits slightly better than per-second velocity; synced FEATURES/CAPABILITIES with the decoded steering-like and vertical-motion channels.
-
-## 2026-11-26 10:50:00 -0500 - Driver u16 wrap modulus negative
-- Searched wrap moduli 1024..65536 for a wheel-speed channel in the replay u16s; none produced a consistent speed correlation. Full-tier test added.
-
-## 2026-11-26 10:20:00 -0500 - f0 CRC16 negative
-- Ruled out CRC16-CCITT/IBM of material and stage names as f0 bytes (hit rates ~0.6% vs 0.78% chance). Full-tier test added.
-
-## 2026-11-26 09:50:00 -0500 - Driver small_b kinematics negative
-- Probed small_b against elevation, speed, heading rate and lateral acceleration (with lags): signs are inconsistent across replays and mean |r|<0.25, so it remains undecoded. Full-tier test added.
-
-## 2026-11-26 09:20:00 -0500 - Small_a gradient calibration caveat
-- Tested small_a against AIW-derived road gradient: correlations range from 0.98 (Brno) to 0.00 (Imola), so no universal scale conversion is claimed. Full-tier test added.
-
-## 2026-11-26 08:50:00 -0500 - Driver small_a tracks elevation
-- Found a second driver-state channel: small_a correlates with frame-to-frame elevation change in 8/8 replays (mean r=0.641, seeded permutation p<0.001). Full-tier test added.
-
-## 2026-11-26 08:20:00 -0500 - Steering channel primary association
-- Refined the replay steering-like channel: heading rate is the primary association (8/8 replays, mean r=-0.171) while lateral acceleration is weaker (7/8, mean -0.108). Full-tier test updated.
-
-## 2026-11-26 07:50:00 -0500 - Full rF1 tree conversion audit
-- Audited tree conversion on all 16 rF1 location directories: zero exceptions and zero structural TRK/MASFile violations (remaining gaps are template-only session/AIW keys and shared archives outside the subtree). Quick-tier regression test over two tracks added.
-
-## 2026-11-26 07:20:00 -0500 - Validator source detection guard
-- Confirmed the new GSC auto-detection in `validate_conversion` does not misclassify old-layout rF1 GMTs (300/300 correctly detected as plain sources with f0/tail checks enabled); regression assertions added.
-
-## 2026-11-26 06:50:00 -0500 - Expose steering-like replay channel
-- `vcr_driver_state()` now exposes the verified `short_pair_difference` channel (shorts[0]-shorts[1]) and the replay CLI reports `first_driver_pair_diff`. Full-tier test added.
-
-## 2026-11-26 06:20:00 -0500 - Driver short pair tracks heading
-- Found a consistent steering-like signal in replay driver state: shorts[0]-shorts[1] correlates with heading rate in 8/8 replays (mean r=-0.171, seeded permutation p=0.004). Full-tier test added.
-
-## 2026-11-26 05:50:00 -0500 - Hat field B width negative
-- Ruled out .hat field B as AIW track width or groove width (r=0.11/0.24 across 14 layouts, below permutation baselines). Full-tier test added.
-
-## 2026-11-26 05:20:00 -0500 - Hat u32 field negatives
-- Ruled out the .hat record u32 as a counter or position hash (correlation with ordinal <0.012; zero U reuse across 93 duplicate points in Brno). Full-tier test added.
-
-## 2026-11-26 04:50:00 -0500 - Hat records are track-space points
-- Showed .hat record (A,C) pairs lie near the AIW track polyline: median 18.2 m (Brno) and 6.2 m (Monza) vs 84.7/96.5 m under a C-column shuffle. Full-tier permutation-controlled test added.
-
-## 2026-11-26 04:20:00 -0500 - Validator supports GSC sources
-- `validate_conversion.py` now validates ISI-encrypted GSC→GTR2 conversions against decoded geometry, with explicit N/A flags for raw-container checks. Full-tier test added.
-
-## 2026-11-26 03:50:00 -0500 - Replay shift corpus validation
-- Verified the replay time editor on all 13 shipped replays for +64 s and -64 s: exact EOF, correct frame-time deltas, unchanged summary duration and valid containers. Full-tier test added.
-
-## 2026-11-26 03:20:00 -0500 - Hat field B weak trend caveat
-- Corrected an apparent r=0.66 correlation between .hat field B and AIW waypoint count: duplicate layouts were pseudo-replication. Independent layouts give r=0.495 (p~0.07, GTR2) and r=0.326 (p~0.04, Race07); no decoder claimed. Full-tier test added.
-
-## 2026-11-26 02:50:00 -0500 - f0 material-family association
-- Quantified the reverse f0/material association on 16,547 markers: equal f0 values share a material-name 3-char prefix 18.8% vs 3.5% permuted, but exact names only 6.7% — family-level, not an ID. Full-tier test added.
-
-## 2026-11-26 02:20:00 -0500 - Extended AIW corpus validation
-- Verified the CRLF-fixed converter on 223 additional rF1-lineage AIWs (Automobilista, Stock Car Extreme, BMW M3 Challenge, Superleague 2009): no key corruption and all galpha values <= 0.45. Full-tier regression test added.
-
-## 2026-11-26 01:50:00 -0500 - Correct SCN to TRK MASFile conventions
-- Fixed `text_convert.scn_to_trk()` to emit bare (unquoted) `.gtr` MASFile references and the corpus-universal `Misc.gtr` entry; all 16 GTR2 map archives use `.gtr`. End-to-end Joesville conversion validator problems dropped from 22 to 17 (remaining ones need template data or shared archives). Full-tier regression test added.
-
-## 2026-11-26 01:20:00 -0500 - Fix CRLF handling in TRK/SCN rewrites
-- Fixed the same CRLF normalization bug in `text_convert.scn_to_trk()` and `trk_extensions_to_gtr2()`: rewritten lines now keep CRLF endings and trailing comments. Verified on all 25 GTL TRK files (zero mixed-ending outputs); regression tests added.
-
-## 2026-11-26 00:45:00 -0500 - Fix CRLF handling in AIW conversion
-- Fixed a corpus-discovered bug in `aiw_for_simbin()`: CRLF line endings previously corrupted keys into `wpwp_galpha` and left commented `wp_galpha` values unscaled. Indentation, comments and line endings are preserved; already-SimBin inputs are left unchanged. Full-tier tests verify all 39 rF1 AIWs convert to galpha <= 0.45.
-
-## 2026-11-26 00:10:00 -0500 - Hat CLI reports record count
-- `media_tool.py hat-layout` now reports the verified 16-byte record-table count, distinguishing layouts that share a 32-byte signature (e.g. four Dubai variants). Full-tier test added.
-
-## 2026-12-01 11:20:00 -0500 - Hat trailing stream periodicity
-- Measured the .hat trailing stream: byte-lag 8 agreement 7.5-10.7% vs 1.3-1.7% shuffled, with float-exponent bytes dominating; plain 8-byte f32 records excluded. Full-tier test added.
-
-## 2026-12-01 10:50:00 -0500 - Hat records not waypoints
-- Ruled out .hat record triples as AIW waypoint or CAM camera positions (zero near matches in Brno/Monza, shuffled control equal); full-tier test added.
-
-## 2026-12-01 10:20:00 -0500 - Hat body record table
-- Found a fixed 16-byte record table at .hat body offset 48: `[f32, u32, f32, f32]`, with layout-specific counts (7-61,412) that fingerprint byte-identical bodies under permutation (p<0.001). Full-tier test added; field semantics still undecoded.
-
-## 2026-12-01 09:50:00 -0500 - Hat signature across three games
-- Verified the 32-byte .hat layout signature also applies to Race07's Ver 0.08 variant: Race07 Anderstorp matches GTR2 Anderstorp, and the hat-layout CLI works unchanged across GTR2/GTL/Race07. Full-tier test added.
-
-## 2026-12-01 09:20:00 -0500 - Hat layout identification CLI
-- Added `media_tool.py hat-layout FILE CORPUS_DIR` to identify a .hat track layout from its verified 32-byte signature, including cross-game GTL/GTR2 matches. Full-tier test added.
-
-## 2026-12-01 08:50:00 -0500 - Driver u16 delta trend negative
-- Showed apparent u16-delta/speed correlations are shared slow trends: detrending collapses all four outlier-robust cases to |r|<=0.109. Full-tier regression test added.
-
-## 2026-12-01 08:20:00 -0500 - Batch GSC UV verification
-- `batch_convert.py` now verifies byte-exact UV preservation for GSC→GTR2 conversions before writing output (60/60 sampled members); a metamorphic test proves a corrupted UV is rejected.
-
-## 2026-12-01 07:45:00 -0500 - f0 material-string hash negative
-- Ruled out f0's two bytes as material/stage string hashes or indices under distribution-preserving controls; full-tier regression test added.
-
-## 2026-12-01 07:10:00 -0500 - Independent cross-check covers all submeshes
-- Strengthened `validate_conversion.py`: its schema-only reader now reads every submesh (100/100 agree with gmt_semantic) and the validator compares positions, UVs and exact triangles for all of them; a metamorphic test proves second-submesh corruption is caught.
-
-## 2026-12-01 06:35:00 -0500 - Validator guards f0 preservation
-- `validate_conversion.py` now checks exact per-mesh f0 marker preservation in addition to geometry, UVs and material tail; verified on 30 sampled conversions, with a metamorphic test proving f0 corruption is rejected.
-
-## 2026-12-01 06:00:00 -0500 - Cross-game hat signature
-- Verified the 32-byte .hat layout signature is identical between GTL and GTR2 for the same layout (p=0.003 under name permutation); bodies still diverge, so no cross-game body conversion. Full-tier test added.
-
-## 2026-12-01 05:25:00 -0500 - Hat ID hash negative
-- Ruled out the .hat track ID as a hash of track/asset filenames or file contents; raw-byte matches in media were coincidences under a distribution-preserving control. Full-tier test added.
-
-## 2026-12-01 04:55:00 -0500 - Hat body deterministic per layout
-- Extended the .hat finding: bodies are byte-identical after byte 4 within physical layouts (11 files in 5 classes, up to 3.78 MB identical), and body[16:36] is a 20-byte layout signature (17 values). Corrected the earlier "high-entropy random" reading. Full-tier test added.
-
-## 2026-12-01 04:20:00 -0500 - Hat header track identifier
-- Found a per-track identifier in the .hat header: bytes 4:16 match in 24/28 within-track pairs vs 1.2 by permutation (p<0.001); the 4 exceptions are different physical layouts. Body after the header remains undecoded. Full-tier test added.
-
-## 2026-12-01 03:45:00 -0500 - Driver u16 units negative
-- Cross-checked replay u16s against live per-wheel units: fixed-point temperature and half-float pressure interpretations both fail across cars; full-tier test guards the negative.
-
-## 2026-12-01 03:15:00 -0500 - GTTF units cross-check
-- Cross-checked GTTF frame ranges against live shared-memory units: +32/1024 is RPM-shaped (1177-5807, lag-1 0.992 vs shuffled ~0); +16/+8 are normalized controls. Permutation-controlled test added.
-
-## 2026-12-01 02:45:00 -0500 - External tool review documented
-- Reviewed the updated ../gtr2-agent-tools repo (commit b1c7f50): recorded its live GTR2 telemetry layout, independent parsers used as regression oracle, Driving School/GTT/HAT findings and CC BY-NC 4.0 reference-only status in docs/tools-reference.md.
-
-## 2026-12-01 02:15:00 -0500 - Replay time-shift CLI
-- Added `simbin_events_tool.py FILE --shift SECONDS --out OUT` to write a valid shifted replay container; CLI test added.
-
-## 2026-12-01 01:45:00 -0500 - Archive round-trip independent validation
-- Extended the rF1→GTR2 archive round-trip test to validate converted GMTs with the independent reference parser; tests pass.
-
-## 2026-12-01 01:15:00 -0500 - f0 direct-reuse negative
-- Ruled out f0 as a directly reused u32 in material records or an ASCII tag; matches were trivial common values. Consolidated negative list updated.
-
-## 2026-12-01 00:45:00 -0500 - Triangle-level independent validation
-- Strengthened the independent parser test to compare exact triangle lists: 20/20 converted meshes agree across 17,588 faces.
-
-## 2026-12-01 00:15:00 -0500 - Independent parser validation extended
-- Extended the independent gtr2-agent-tools validation to GTR1 conversions as well as GSC; full-tier test passes on both families.
-
-## 2026-11-30 23:45:00 -0500 - f0 filename negative
-- Ruled out CRC32/byte-sum of GMT member filename as f0 source (chance-level across 21,481 markers). Added to consolidated f0 negative list.
-
-## 2026-11-30 23:15:00 -0500 - Independent parser validation
-- Validated 20/20 real and converted GMTs against the independent gtr2-agent-tools GMT reader (mesh/vertex counts agree); full-tier test added, skipping when the reference tree is absent.
-
-## 2026-11-30 23:15:00 -0500 - Feature docs refreshed
-- Updated FEATURES.md replay/container sections to describe the decoded frame stream, participant and time-editing capabilities, and the remaining .hat limitation. Final PHS EXE sweep recorded as blocked.
-
-## 2026-11-30 22:45:00 -0500 - CAM orientation negative
-- Recorded weak camera-yaw vs AIW-heading correlation (0.062 vs 0.031 shuffled); no orientation transform claimed. Quick tier: 125 tests, 0 failures, 27.1s.
-
-## 2026-11-30 22:15:00 -0500 - f0 findings consolidated
-- Corrected "external authoring identifier" from conclusion to working hypothesis and consolidated all rejected f0 hypotheses in `docs/format-findings.md`; added the object-list-offset negative to the research log.
-
-## 2026-11-30 21:45:00 -0500 - Driver u16 pairing observation
-- Verified the four driver-state u16s form wheel-like pairs (rear gap <1% of scale in Monza); no AIW-ordinal or curvature semantics found. Full-tier test added.
-
-## 2026-11-30 21:15:00 -0500 - Hat cipher negative and u16 curvature negative
-- Ruled out the three known gMb keys for .hat bodies (entropy rises to ~7.91). Recorded that driver-state u16 fields have no curvature association. Documentation-only.
-
-## 2026-11-30 20:45:00 -0500 - Hat payload characterization
-- Characterized .hat bodies as high-entropy (7.4-7.6 bits/byte), non-4-aligned packed data across 36 files; no decoder claimed. Full-tier test added.
-
-## 2026-11-30 20:15:00 -0500 - Archive read cache
-- Added a bounded 64MB decompressed-member cache in `mas_tool.read_archive()` keyed by path/mtime/offset. Normal tier 252s / 252 tests / 0 failures (was 263.5s). Invalidation regression test added.
-
-## 2026-11-30 19:45:00 -0500 - gMb container inventory
-- Verified byte-identical gzip round-trip for all 197 gMb files (.dsi/.gtt/.hat/.vcr); `.hat` payload remains undecoded (no periodicity). Full-tier test added.
-
-## 2026-11-30 19:15:00 -0500 - Full DSI corpus validation
-- Verified all 142 shipped .dsi files parse exactly to EOF (68,916 frames); full-tier test extended.
-
-## 2026-11-30 18:45:00 -0500 - DSI files share replay frame stream
-- Verified driving-school .dsi files parse with the replay decoders; their ghost polyline equals the decoded driver-state positions exactly (byte-exact). Full-tier test added.
-
-## 2026-11-30 18:15:00 -0500 - Semantic GMT reader magic fix
-- Fixed a parser gap: `find_submeshes()` now recognizes 0x60xx mesh magics (previously returning zero submeshes for BRIDGE1/camera meshes). Zero mismatches across 3,199 GMTs; full-tier test added.
-
-## 2026-11-30 17:45:00 -0500 - Replay CLI covers GTL v1.01
-- Extended the `--replay` CLI test to cover GTL v1.01 summaries (10564 frames, exact EOF); no code change needed since the decoder is version-aware.
-
-## 2026-11-30 17:15:00 -0500 - f0 material metadata negative
-- Recorded that f0 bytes do not encode material name/stage/string lengths (21,481 markers, all correlations below threshold). F0 remains opaque; preservation is sufficient for conversion.
-
-## 2026-11-30 16:45:00 -0500 - Replay time-shift editor
-- Added `simbin_events_tool.shift_replay_times()` to shift frame times and participant windows consistently; spans and sub-records unchanged. Full-tier test added.
-
-## 2026-11-30 16:15:00 -0500 - GTL v1.01 replay decoded
-- Resolved the GTL replay variant: v1.01 uses a -1e32 sentinel with zero-prefixed u24 counts and f32 duration. All 13 local replays (9 GTR2 + 4 GTL) now parse exactly to EOF. Full-tier tests updated.
-
-## 2026-11-30 15:45:00 -0500 - GTL replay variant guard
-- GTL v1.01 replays declare zero frames; added guards to reject phantom frames. All 9 GTR2 replays still parse exactly. Full-tier test added.
-
-## 2026-11-30 15:15:00 -0500 - Replay remaining fields negative
-- Tested u16 and small-f32 driver fields: no consistent semantics across files (fixed-point temperature hypothesis fails on Imola). Recorded as negative; replay CLI now prints first-driver position/angle and raw shorts.
-
-## 2026-11-30 14:45:00 -0500 - Replay driver angle field
-- Corrected the angle field label (byte 45, not 41) and validated its association with derived heading (|r| ~0.52 vs 0.05 shuffled). Full-tier test added.
-
-## 2026-11-30 14:15:00 -0500 - Replay driver-state alignment fixed
-- Corrected an off-by-one: the f32 block in 53-byte driver bodies starts at byte 29, not 28. `vcr_driver_state()` exposes four u16s plus six f32s; first three are confirmed smooth world positions. Full-tier test added.
-
-## 2026-11-30 13:45:00 -0500 - Replay sub-record tag classification
-- Classified sub-record low-byte tags: 0..N-2 driver state, 0x68 marshal, 0xff events (some carry texture names). Added `vcr_record_tag()` and a full-tier test; field-level body decoding remains unclaimed.
-
-## 2026-11-30 13:15:00 -0500 - Replay CLI reporting
-- Added `simbin_events_tool.py --replay` to report participants, summary and parsed frame stream; CLI test added. PHS producer/consumer revisited with no new evidence (no GTL.exe archive reference, no 0.9.01 updater found).
-
-## 2026-11-30 12:45:00 -0500 - All GTR2 replay variants parse
-- Resolved both replay exceptions: Anderstorp has a second 82-frame segment (203 total), and Dubai uses a Latin-1 accented participant name. All 9 GTR2 replay payloads now parse exactly to EOF; full-tier test updated.
-
-## 2026-11-30 12:15:00 -0500 - Replay frame decoder complete
-- Fixed a misread of the packed sub-record size (+1 only in the special branch) and added `parse_vcr_frames()`: 7/9 GTR2 replays parse exactly to payload end, sub-record totals equal count_b, frame time spans equal summary durations, and first frame times equal participant window starts. Full-tier test added.
-
-## 2026-11-30 11:45:00 -0500 - Replay frame layout from reader code
-- Disassembled the ghost reader: summary count_a frames, each a 6-byte header (u32 + u16 subcount) followed by u32-headed sub-records with a packed 10-bit size. Recorded as code-level layout; payload alignment remains unresolved. Test extended.
-
-## 2026-11-30 11:15:00 -0500 - ISI cipher performance optimization
-- Optimized `isi_crypt.isi_crypt()` with per-block precomputed stream values, removing tens of millions of redundant Python calls. Byte-exact equivalence verified on random vectors and real GSC members; GSC UV test 69s -> 24.6s. Full-tier reference test added.
-
-## 2026-11-30 10:45:00 -0500 - Per-frame replay negative
-- Recorded that the post-summary payload has no repeating frame record: variable lag peaks, non-integer count divisions, and a one-off header-like block. No per-frame decoder claimed.
-
-## 2026-11-30 10:15:00 -0500 - Replay post-object summary parser
-- Added `parse_replay_summary()` for the 13-byte structure after participant records (marker, two counts, duration); validated on 9 GTR2 replays with a full-tier test. Count semantics remain unclaimed.
-
-## 2026-11-30 09:45:00 -0500 - Replay activity window decoded
-- Decoded the object record's trailing f32 pair as an activity window with -1e32 (0xF49DC5AE) as "unbounded", confirmed by EXE comparison code at 0x5269c0 and by all finite windows being ordered. `parse_object_records()` exposes window_start/window_end. Full-tier test updated.
-
-## 2026-11-30 09:15:00 -0500 - Replay trailing-field characterization
-- Characterized object-record u32s: second field is the f32 unset sentinel (-1e32) or zero in 35/36 records; first is finite/non-negative but consumer and units remain unknown. Full-tier test added.
-
-## 2026-11-30 08:45:00 -0500 - Replay participant car/skin decoded
-- Decoded the object record's 64-byte blocks as .CAR filename (36/36 records) and .BMP skin name; exposed value/trailing fields in `parse_object_records()`. Test extended.
-
-## 2026-11-30 08:15:00 -0500 - Replay object-record parser
-- Implemented `simbin_events_tool.parse_object_records()` from the EXE-derived layout; it recovers participant chains (2-6 records) in all nine GTR2 replays vs ~1 for shuffled payloads. Full-tier permutation-controlled test added.
-
-## 2026-11-30 07:45:00 -0500 - Replay object record layout from code
-- Disassembled the per-object replay writer/reader: flags byte with top bit at +0xcc, two u8 length-prefixed strings, two 64-byte blocks, two u32 fields. Confirms variable-length object records; test extended.
-
-## 2026-11-30 07:15:00 -0500 - Ghost writer located in GTR2.exe
-- Statically identified the GTTF/IRSR writer at RVA 0x52a540 with a 105-object serialization loop, supporting variable-length replay records. Byte-pattern regression test added; no frame layout claimed.
-
-## 2026-11-30 06:45:00 -0500 - Stream parser regression fix
-- Scoped the vc*32 single-block stream check to the rec6-only fallback so two-stream meshes with declared blob sizes are preserved verbatim. Caught by `tests.test_gmt_relayout`; 40 module tests and the normal tier pass.
-
-## 2026-11-30 06:30:00 -0500 - Normal-tier performance optimizations
-- Optimized three test-suite bottlenecks without weakening assertions: `gmt_semantic.find_submeshes()` now searches the six magic byte patterns (15.7x faster, exact equivalence on 698 samples); `find_frame_grid()` uses the GTTF marker fast path (42s -> 17s module time, equivalent on all 42 event files); `test_gmt_layout` caches its fixture scan. Normal tier now 263.5s / 250 tests / 0 failures, back inside the 300s budget.
-
-## 2026-11-30 06:00:00 -0500 - Tiling ratios in material records
-- Found a modest material-record enrichment for UV tiling ratios (0.314 vs 0.160 distribution-preserving baseline) but no fixed material field. Full-tier test added; no decoder claimed.
-
-## 2026-11-30 05:30:00 -0500 - GTL replay coverage
-- Verified the four GTL .Vcr replays parse as IRSR v1.01 (vs GTR2 v1.05) and rewrap byte-identically. Full-tier test added.
-
-## 2026-11-30 05:00:00 -0500 - GTTF frame-time editor
-- Added `simbin_events_tool.shift_frame_times()`; verified a +64 s shift preserves all other frame fields with only f32 rounding error (≤7.6e-6 s). Full-tier test added.
-
-## 2026-11-30 04:30:00 -0500 - GTTF session-field editor
-- Added `simbin_events_tool.set_session_seconds()` to edit the header session f32 in place; verified on 29 ghosts that at most four bytes change and the container rewraps correctly. Full-tier test added.
-
-## 2026-11-30 04:00:00 -0500 - Byte-identical SimBin containers
-- Added `gzip_simbin_tool.compress_simbin()` which reproduces shipped GTT/VCR gzip containers byte-for-byte (29 ghosts + 9 replays). Removes the container barrier for a future ghost writer. Full-tier test added.
-
-## 2026-11-30 03:30:00 -0500 - GTTF path f3 vs AIW curvature
-- Found f3 tracks AIW-derived curvature (median |r| 0.142 vs 0.068 shuffled) while raw AIW attributes are chance-level. Full-tier permutation-controlled test added.
-
-## 2026-11-30 03:00:00 -0500 - GTTF path f4 vs AIW galpha
-- Found path control f4 correlates with AIW waypoint galpha (median |r| 0.276 vs 0.085 shuffled, 27 ghosts). Full-tier permutation-controlled test added; findings docs updated.
-
-## 2026-11-30 02:30:00 -0500 - GTTF tail final-state fields decoded
-- Decoded the remaining GTTF tail floats: float 3 ≈ final heading (0.0004 rad), float 4 ≈ final +16, float 2 tracks final slot48_low (|r| 0.993 vs 0.24 shuffled). Full-tier permutation-controlled test added.
-
-## 2026-11-30 02:00:00 -0500 - GTTF tail is a track point
-- Identified a 20-byte GTTF tail whose first two floats are a per-track fixed point (median 0.6 within track vs 178 random); full-tier test added. Remaining three floats undecoded.
-
-## 2026-11-30 01:30:00 -0500 - GTTF time field validated
-- Proved frame +20 is absolute session seconds: last-minus-first matches every ghost filename lap time (median error 0.0023 s, max 0.034 s, vs 23.59 s shuffled). Full-tier permutation-controlled test added.
-
-## 2026-11-30 01:00:00 -0500 - GTTF vs IRSR header flags
-- Documented that GTTF ghosts have a fixed header flag tuple (0,0,1,0) across all 29 files while IRSR replays vary; no flag semantics claimed. Full-tier test added.
-
-## 2026-11-30 00:30:00 -0500 - VCR frame-field negatives
-- Recorded that the 20-byte bulk stride has no smooth f32 field, no constant byte offsets, and only mild delta smoothing; replay frame decoding remains blocked. Findings log updated.
-
-## 2026-11-30 00:00:00 -0500 - VCR bulk 20-byte lag excess
-- Found a 20-byte autocorrelation excess in replay bulk data (7/9 files, median +0.16 over neighbouring lags); full-tier test added. Frame semantics still undecoded.
-
 ## 2026-11-29 23:30:00 -0500 - VCR 86-byte period scoped to header
 - Found an 86-byte period via byte-level autocorrelation (0.567 vs 0.127 shuffled), then localized it to the replay header (0.78) rather than bulk frame data (0.04). Corrected the initial too-broad interpretation; full-tier test scoped accordingly.
+
+## 2026-11-29 23:00:00 -0500 - Documentation consistency fixes
+- Corrected stale claims: `FEATURES.md` CUBE MTS section now documents decoded triangle records and the 389-mesh converter instead of "no triangle block"; `docs/format-findings.md` RaceGMT section no longer shows the superseded 574/643 figure; `docs/phs-research.md` notes that MFC42 is now obtainable and GTR2's mfc100 blocker is resolved.
 
 ## 2026-11-29 23:00:00 -0500 - Converted UV range characterization
 - Characterized converted UV ranges: source GSC/VRL UVs are much wider than shipped GTR2 UVs (median |u| ~0.99 vs 0.39); values remain finite and bounded. Documented as a visual-correctness caveat with a full-tier guard test.
 
+## 2026-11-29 22:30:00 -0500 - MTS 4.20 near-duplicate and small_b negatives
+- Compared the exact-size SKIDOUT01.MTS 4.10/4.20 pair: table offset shifts by 4, stream_b count changes 16→14, and payload packing differs. Recorded the precise unblock (producer trace or larger near-duplicate set). Also recorded that replay `small_b` is not fixed-point quantized at any tested scale.
+
 ## 2026-11-29 22:30:00 -0500 - UV tiling ratios in Race07
 - Confirmed the integer UV tiling-ratio rule decodes in JCA-decrypted Race07 meshes as well as GTR2; full-tier deterministic-sample test added.
+
+## 2026-11-29 22:00:00 -0500 - Transfer rF1 TDF track variables to GDB
+- rF1 ships 12 per-track `.tdf` files that GTR2 does not read; GTR2 puts the same `[TRACKVARS]` names in the track GDB. `text_convert` now transfers them with canonical GTR2 spelling (10 keys for Joesville), skipping the two rF1-only grip keys. Full-tier test added; tree still validates with 0 problems.
 
 ## 2026-11-29 22:00:00 -0500 - GSC UV preservation at scale
 - Verified source and converted UV pairs are exactly equal on 150/150 GSC members. Full-tier regression test added; findings doc updated.
 
+## 2026-11-29 21:30:00 -0500 - FXM/LMA mesh binding decoded from ANI files
+- `simbin_text_tool.parse_ani()` decodes 1,576 Motions blocks and 7,489 Object bindings across 240 `.ani` files, each linking a GMT mesh, LMA skeleton and named motion group. `validate_ani()` reports zero undeclared references; full-tier test added. Status dashboard updated.
+
 ## 2026-11-29 21:30:00 -0500 - PHS cipher-header negatives
 - Confirmed no ISI/JCA/gMb header in any of the five GTL PHS members at offsets 0..64; exactly one opaque member remains. Full-tier guard test added; no speculative decoder.
+
+## 2026-11-29 21:00:00 -0500 - Conversion status dashboard
+- Added `conversion_status.py [--json]`: a reproducible per-family report of conversion status, measured coverage, validation method and remaining gaps, plus an explicit blocker list. Provides a single lookup for project scope instead of scanning multiple docs. Full-tier test added.
 
 ## 2026-11-29 21:00:00 -0500 - CAM pass-through and f0 CRC negative
 - Verified the rF1→GTR2 pipeline leaves CAM files byte-identical (50/50), consistent with the cross-generation CAM/AIW convention. Recorded that f0 is not a CRC of geometry bytes. Full-tier pass-through test added.
 
+## 2026-11-29 20:30:00 -0500 - AIW validator consistency
+- Aligned `validate_aiw_waypoints()` with `validate_aiw_path_perp()` on zero-norm and the known Lienz 0.946-norm WP_PERP vectors. All 39 converted rF1 AIWs now pass waypoint/path/TELEPORT validation. Documented that 22 rF1-only AIW keys survive conversion without a verified GTR2 mapping (no speculative drop).
+
 ## 2026-11-29 20:30:00 -0500 - Unified GTR2 UV reader
 - Added `gmt_format.read_mesh_uvs()` returning UV pairs from both single-block and two-stream GTR2 meshes; verified identical to the semantic reader on 800/800 sampled meshes. Full-tier test added.
+
+## 2026-11-29 20:00:00 -0500 - MTS family in batch converter and runtime findings
+- Added a fifth `mts` family to `batch_convert.py` (F12002/F1C/NascarSimRacing, 4.10 magic filter); CLI test updated. Documented that Xvfb provides working Mesa llvmpipe GLX but Wine still cannot create a D3D window at any depth, and that i686 Mesa GL libraries would need local RPM extraction (no passwordless sudo) — the runtime gap remains open.
 
 ## 2026-11-29 20:00:00 -0500 - CAM inversion is cross-generation
 - Corrected the earlier implication that CAM negation is GTR2-specific: rF1 (594/684) and GTL (246/274) show the same inverted CAM-vs-AIW convention. No negation should be added by an rF1→GTR2 converter. Full-tier test added.
 
+## 2026-11-29 19:30:00 -0500 - CUBE MTS to GTR2 mesh conversion
+- Added `mts_format.to_gtr2_gmt()`: decoded CUBE MTS triangle indices and rig-indexed positions feed `vrl_to_gmt.build_gmt()`. 389 F1 2002/F1C/NascarSimRacing meshes with plausible positions rebuild as parseable GTR2 GMTs; skinned meshes with non-finite/huge local coordinates are skipped. Full-tier test added.
+
 ## 2026-11-29 19:30:00 -0500 - CAM activation points confirm inversion
 - Confirmed the CAM/AIW coordinate inversion at point level: negating ActivationLocation puts cameras 4.4x nearer to AIW waypoints (25.2 vs 110.2 units; 80% of 422 cameras). Full-tier test added.
+
+## 2026-11-29 19:00:00 -0500 - CUBE MTS triangles decoded
+- Overturned the earlier "no triangle block" conclusion: the 36-byte CUBE MTS 4.10 records previously called "material/rig records" store three u16 vertex indices at +24/+26/+28. `mts_format.read_triangles()` decodes them with in-range indices in 1,715 files across F12002/F1C/NascarSimRacing. Full-tier test added; docs updated.
 
 ## 2026-11-29 19:00:00 -0500 - CAM/AIW coordinate inversion verified
 - Confirmed empirically that GTR2 camera positions are inverted relative to AIW waypoints (x opposite-sign in 90% of 30 matched tracks vs 53.5% shuffled, r -0.842). Full-tier permutation-controlled test added.
 
+## 2026-11-29 18:30:00 -0500 - RaceGMT remaining-variant analysis
+- Characterized the last 2 unconvertible RaceGMT meshes: they use a distinct `0x2000403d` submesh type with a different post-vertex layout, not a stricter variant of the standard `0x20004051` format. Recorded the evidence and what would be needed to decode them.
+
 ## 2026-11-29 18:30:00 -0500 - UV tiling ratios are material properties
 - Found meshes sharing a material share UV tiling ratios (91.6% of 487 groups vs 4.8% shuffled). Full-tier permutation-controlled test added; findings docs updated.
+
+## 2026-11-29 18:00:00 -0500 - RaceGMT coverage raised to 641/643
+- Removed four unjustified decoder restrictions: vertex count capped at 4,096 (actual max 10,515), group indices forced to start at 0, four UV sets forced identical, and zero-normal vertices rejected. Coverage rose 574 → 641 of 643 DLC meshes, all converting to parseable GTR2 GMTs. The last two are a distinct simpler variant with no submesh table.
 
 ## 2026-11-29 18:00:00 -0500 - UV parser fallback fix
 - Fixed an overly broad single-block UV fallback that exposed misaligned streams on some meshes; the parser now requires exact vc*32 length. Scoped the stream column-7 invariant to two-stream meshes. All 35 gmt_format module tests and 5 affected full-tier tests pass.
@@ -4434,143 +3690,442 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-29 17:30:00 -0500 - Template-free GMT container
 - Added `gmt_format.build_synthetic_gmt()` to build a structurally valid GTR2 GMT without a game-data template. Parses, round-trips and passes material validation; full-tier test added. No materials/textures are included, so it is a fallback/test container only.
 
+## 2026-11-29 17:00:00 -0500 - Runtime validation progress under Wine
+- Found an existing Wine 11.21 install and resolved the `mfc100.dll` import blocker for `GTR2Dedicated.exe` by extracting it from the VC2010 redistributable CAB. The executable now starts and, under `WINEDEBUG=+file`, reads all track `.gdb`/`.trk` files and enumerates `HAT_Dedicated` `.hat` names — matching our validator's file set. Direct3D window creation still fails under Xvfb, so this is runtime *loading* evidence, not in-game acceptance. Steps, evidence and the remaining blocker recorded in `docs/runtime-validation.md`.
+
 ## 2026-11-29 17:00:00 -0500 - f0 stage-index negative
 - Recorded that f0 bytes are not material-stage indices (3,935 matches vs 3,937 shuffled); full-tier guard test added.
 
 ## 2026-11-29 16:30:00 -0500 - GTR2 UV tiling ratios
 - Found that many GTR2 UV streams encode constant integer tiling ratios (columns 4/6 vs column 2; 915/1,980 meshes vs 0/500 column-shuffled). Added `gmt_format.uv_tiling_factors()`, a full-tier test, and findings docs.
 
+## 2026-11-29 16:00:00 -0500 - Fix two full-tier stale expectations
+- `batch_convert()` now falls back to `DEFAULT_ROOTS` for families a caller's `roots` dict omits (custom 3-family callers no longer KeyError on `racegmt`). The rF1 `--tree` check-mode test now passes `--check`, matching the CLI's write-mode requirement. Both reproduced from the old full-tier run and are fixed.
+
 ## 2026-11-29 16:00:00 -0500 - GTTF control complementarity caveat
 - Found path-record f3/f4 only loosely complementary (sum 0.85, r -0.136 vs 0.009 shuffled) versus near-exact at frame level; documented as a caveat with a full-tier test.
+
+## 2026-11-29 15:30:00 -0500 - Corrected COMMONMAPS handling
+- Reverted the earlier decision to drop rF1's `COMMONMAPS` MASFile reference: its 44 shared assets (skies, smoke/skid textures, STARTBOX.GMT) have no equivalents in GTR2's stock archives, so dropping it would lose content. `text_convert.convert_tree()` now takes `shared_archives=` / `--shared` to convert the parent-folder `commonmaps.mas` into the target and keep the reference; Joesville still validates with 0 problems.
 
 ## 2026-11-29 15:30:00 -0500 - UV layout flag rule
 - Found a perfect structural rule: mesh flag bit 0x20 selects the two-stream UV layout (40,327/40,327 meshes agree). Verified all converter outputs are consistent. Full-tier test added; findings docs updated.
 
+## 2026-11-29 15:26:40 -0500 - Encrypted-GMT fix verified at full scale
+- The post-test full refresh converted 100/100 items with 0 invalid/errors (3,402.4 s). Parsing decrypted GMTs exposed previously invisible material refs: textures 22,061→23,606, materials 4,834→18,728, resolved dependencies 925→2,470, reported unresolved refs 44→211 (the earlier 44 was an undercount). Re-running the end-to-end stem audit cut dangling material refs from 386 to 98 across 67 tracks. Manifest/report contain 100 entries and a dry-run skips all 100. Docs and summary numbers updated.
+
 ## 2026-11-29 15:00:00 -0500 - GTTF byte 31 further negatives
 - Recorded that gear bands explain only 2.8% of byte +31 variance and that acceleration/heading-rate/speed-change correlations are at baseline; encoding remains unresolved. Findings log updated.
+
+## 2026-11-29 14:30:00 - HAT per-phase byte negative
+- Modal-byte fraction across all 34 phases of Brno's HAT tail matches a shuffled control (0.055 vs 0.0546), so no fixed 34-byte phase carries a constant field. Recorded with the other HAT framing negatives.
 
 ## 2026-11-29 14:30:00 -0500 - GTL mesh layout confirmed
 - Verified all 2,529 sampled GTL archive GMTs use the new layout, confirming GTL→GTR2 needs no mesh relayout. Full-tier test added. Note: the fresh full-suite run exceeded the 60-minute shell timeout and produced no result; it predates recent commits.
 
+## 2026-11-29 14:19:37 -0500 - Cross-check ac2gtr2 rules against corpora
+- Verified ac2gtr2's safety limits against all local game corpora rather than assuming they are ISIMotor rules: `garagespots ≤3` is GTR2/GTL/rF1/GSC/SCE/AMS-consistent but 8 Race07 sources (and converted outputs) carry 6–40; `Instance=` ≤31 holds for all 26,944 GTR2 names but Race07 uses up to 48 (127 long names in converted TRKs); HAT needle triangles exist in stock GTR2 HATs (0.4–1.34% of leaves), so the crash rule is a converter heuristic. Location folders, pitspots and skybox MASFile counts also measured. Documented in `docs/format-findings.md` §0b, `knowledge/topics/ac2gtr2.md`, `docs/negative-results-index.md`, `docs/open-issues-research.md` and `docs/status-handoff.md`. No code changed.
+
+## 2026-11-29 14:14:33 -0500 - ac2gtr2 deep dive: runtime crash causes
+- Expanded `knowledge/topics/ac2gtr2.md` from the initial inventory to a source-level deep dive: GMT/shader remap tables with line references, rF1 AIW/TRK constraints, `parallel.py` bounded ordered-map pattern, and runtime hazards the first pass missed — GTR2 HTree memory explosion on needle/distant HAT triangles, AIW `pitspots`>60 and empty grid/teleport crashes, 32/31/16-char path and name limits, and coincident-face flicker. Recast our HAT long-triangle tail from a fidelity target to a likely runtime hazard. Cross-linked in `docs/format-findings.md`, `docs/negative-results-index.md`, `docs/open-issues-research.md` and `docs/status-handoff.md`. Reference only (GPLv3); no code copied.
+
+## 2026-11-29 14:06:27 -0500 - External ac2gtr2 reference inventoried
+- Read-only inventory of `../ac2gtr2` (GPLv3 AC/rF1/SCE → GTR2 converter): documented its GMT v2.10/`GFX.GTR`/`specialfx.tec` facts, rF1 prefix map, shared Reiza texture recovery and install verifier in `knowledge/topics/ac2gtr2.md`, `knowledge/SOURCES.md`, `knowledge/INDEX.md`, `docs/format-findings.md`, `docs/open-issues-research.md` and `docs/status-handoff.md`. Candidate work: independent material/shader adapter and stronger validators. No code or game data copied; no conversion script run.
+
+## 2026-11-29 14:00:00 -0500 - f0 simple-name negatives
+- Recorded that f0's low byte does not derive from material name length, first character, character-code sum or vowel count (all at shuffled-control chance level ~3-4%).
+
 ## 2026-11-29 14:00:00 -0500 - f0 material-index artefact
 - Recorded that the apparent f0-high/material-index link (13.3% vs 4.2% shuffled) is a mesh-0 artefact (44.9% for mesh 0, 0.5–2.1% later). Full-tier guard test added; findings docs updated.
+
+## 2026-11-29 13:30:00 -0500 - small_b smoothed-steering association
+- Found a controlled association: after detrending both channels, replay `small_b` correlates with the 20-frame-smoothed steering channel in 7/8 replays (mean r 0.23 vs 0.00 shuffled). Recorded as an association, not a decoder; full-tier permutation test added.
 
 ## 2026-11-29 13:30:00 -0500 - VCR frame layout negative
 - Recorded that no fixed-stride monotonic time field exists in .Vcr payloads (strides 20..2040 scanned), so replay frame decoding remains blocked. Findings log updated.
 
+## 2026-11-29 13:00:00 -0500 - Low-priority test runs and tier order
+- Added `--nice` (default 10) and `--ionice` (default class 3 / idle) to `run_tests.py`; workers inherit both. Documented the mandatory quick → normal → full order in `docs/testing-protocol.md`, with feature-focused selection for the first two tiers.
+
 ## 2026-11-29 13:00:00 -0500 - VCR replay header coverage
 - Verified all nine shipped .Vcr replays parse as IRSR with the existing reader (driver/car/session fields); frame grid remains undetected and is documented as a distinct format. Full-tier test added.
+
+## 2026-11-29 12:30:00 -0500 - Parallel test execution
+- `run_tests.py` now runs test modules in parallel worker processes, one per detected **physical** core (hyperthreads excluded via `/proc/cpuinfo`, affinity-aware, with macOS and heuristic fallbacks), with `--jobs` override and serial mode under `--coverage`. Quick tier 40s -> 13s; normal tier 300s -> 90s here (4 physical cores). Regression tests verify serial/parallel counts match.
 
 ## 2026-11-29 12:30:00 -0500 - f0 scope boundary recorded
 - Recorded that GTR2/GTL f0 marker semantics do not apply to JCA-decrypted Volvo/Race07 GMTs (their rec[4] holds float-shaped data). No code change; findings docs updated.
 
+## 2026-11-29 12:25:58 -0500 - Collect texture refs from encrypted GMTs
+- Fixed a converter bug where JCA-wrapped standard GMTs were parsed before decryption: `parse_gmt()` returns zero materials on encrypted bytes, so their material texture references were never resolved even though the decrypted GMT was shipped. Source GMT bytes are now decrypted before the magic check, parsing and reference collection. A quick regression confirms a referenced texture is copied from a JCA-wrapped synthetic GMT. Targeted real-track re-conversions resolve the newly visible refs; a full 100-item refresh is running. Normal tier 341 tests, 0 failures.
+
+## 2026-11-29 12:00:00 -0500 - Fix synthetic TRK fixture
+- Updated the synthetic TRK fixture in the GTL converter tests to include a track instance with `HATTarget=True`, matching the new validator rule and real corpus TRKs.
+
 ## 2026-11-29 12:00:00 -0500 - UV inspection CLI
 - Added `gmt_tool.py uv FILE` to report UV block size, signature, decoded-triple status and sample UV pairs; regression test added.
+
+## 2026-11-29 11:30:00 -0500 - Content-based text-format survey
+- Scanned 261,308 files across all `../` folders by content (printable/no-NUL, not extension) and indexed 301 text groups. Added identification for `.plr`, `.dic`, `.sci`/`.prt`, `.tod` and `.tec`; survey and coverage recorded in `docs/corpus-reference.md`. Full-tier test added.
 
 ## 2026-11-29 11:30:00 -0500 - Cross-game UV layout confirmation
 - Confirmed the GTR2 UV block layout in JCA-decrypted Volvo and Race07 GMTs (300/300 each with UV blocks; 86%/88% matching dominant signatures vs 0% shuffled). Full-tier test added.
 
+## 2026-11-29 11:12:03 -0500 - Per-run deltas in whole-game report
+- `conversion-report.json` now carries a `run_deltas` section and a `summary.run_delta` block: for every converted item it lists newly added validation errors, unresolved refs, failed meshes and physics warnings versus the previous report, plus status regressions and new items. Skipped items produce no delta; new items are flagged separately from regressions on existing ones. `conversion_status.py --whole-game` now surfaces the last run's delta counts. Verified with unit, injected-regression and bounded-run tests; normal tier 340 tests, 0 failures. The bounded `--no-resume` verification run had reset the accumulated manifest/report; a full refresh restored 100 manifest entries and 100 report results (3,212.7 s, 0 invalid/errors), and a subsequent resume-only `--only Chayka` run preserved all 100 results with an empty delta.
+
+## 2026-11-29 11:04:31 -0500 - HAT generator height alignment fixed
+- `generate_hat_from_aiw()` applied its fitted height offset with the wrong sign, doubling uniform shifts of AIW elevations (+10 m in source produced +20 m in output). Now the negative median delta is used, so auto alignment maps AIW heights onto the reference HAT scale. Two metamorphic regressions (synthetic +7 m, real Anderstorp +10 m) confirm shift-invariant, validator-clean output with record heights matching within 1e-3; the real generated median is now within 0.5 of the template. Four whole-game manifests were restamped in place (dry-runs skip 100/16/10/11 items); normal tier 338 tests, 0 failures.
+
+## 2026-11-29 11:00:00 -0500 - Identify SimBin gzip containers
+- `media_tool.identify()` now classifies `.dsi`/`.gtt`/`.vcr` gzip containers as `simbin-gzip` with compressed/decompressed sizes and gMb variant, instead of "unknown". Full-tier test added.
+
 ## 2026-11-29 11:00:00 -0500 - Batch UV coverage verified
 - Stress-tested 300 conversions (100 per family) with 100% success: VRL and GSC outputs all carry UV blocks; GTR1 UVs appear on all 213 descriptor-based meshes and none of the 187 descriptor-less ones. Full-tier invariant test added.
+
+## 2026-11-29 10:30:00 -0500 - Processed rF2 HTML documentation
+- Re-processed HTML files across `../` reference folders: rF2 GMT Converter/UVW exporter/DDS formats, track cheat-sheet, AIW tutorial and ISI FAQs. The exporter documents four exported UV sets A-D, exactly matching the eight floats at +32 in each RaceGMT vertex; decoders now expose all four. Corpus index and findings updated.
 
 ## 2026-11-29 10:30:00 -0500 - VRL UV transfer implemented
 - VRL conversions now transfer per-corner UVs by expanding shared vertices at seams and rebasing triangle indices. 25/25 sampled conversions round-trip UVs exactly (shuffled UVs fail >90%); verification and docs updated.
 
+## 2026-11-29 10:00:00 -0500 - Identify HDV/ENG/AUD/ANI configs
+- `media_tool.identify()` now labels plain `.hdv`, `.eng`, `.aud` and `.ani` text configs by key signatures; previously all four were "unknown" despite having parsers. Corpus check: 60/60 `.hdv`, 60/60 `.ani`, 57/60 `.eng`, 59/60 `.aud`. Full-tier test added.
+
 ## 2026-11-29 10:00:00 -0500 - VRL UV transfer gap documented
 - Recorded why VRL UVs are still not transferred: coordinates are per-corner (only 36/300 files even match vertex count, none with identity indices), so correct transfer needs vertex splitting and index rebasing. No speculative decoder shipped.
+
+## 2026-11-29 09:30:00 -0500 - Identify FXM/LMA and Driving School files
+- `media_tool.identify()` now classifies `FXM `/`LMA ` animation containers, plain `//[[gMa1.000f` configs on any extension (previously only `.svm`, so `.ds` scripts were unknown), and `DrivingSchool{` `.dst` files. Full-tier test added.
 
 ## 2026-11-29 09:30:00 -0500 - GTR1 UV transfer enabled
 - Identified GTR1 vertex fields 9/10 as UVs (fields 8/11 always zero in 20,017 samples) and enabled their transfer into GTR2 UV blocks; 30/30 sampled conversions reproduce UVs exactly. Full-tier test added.
 
+## 2026-11-29 09:00:00 -0500 - HAT index-bound comparison
+- Compared b36/b40/b44 as bounds for HAT node index windows: all show strong shuffled-control enrichment (34.6x/32.1x/76.7x) but none yields a contiguous 34-byte-aligned node array. Choosing a different bound does not unblock the serializer.
+
 ## 2026-11-29 09:00:00 -0500 - Single-block UV round-trip guarantee
 - Verified repacking preserves vertex and UV bytes on 563 real GTR2 single-block meshes; full-tier regression test added.
+
+## 2026-11-29 08:30:00 -0500 - HAT tail indices are game-specific
+- Compared 34-byte index triples in same-layout GTR2/Race07 HAT tails: only 148 shared, identical to a shuffled control. Node-stream data cannot be copied across games; height transfer must preserve the target tree. Recorded as a negative.
 
 ## 2026-11-29 08:30:00 -0500 - GTR2 stream3/f0 sparsity artefact
 - Recorded a negative: stream3 column 0 and f0 both appear only at vertex 0, so their apparent per-vertex correlation of 1.0 is a sparsity artefact. Full-tier test added; methodology note in findings docs.
 
+## 2026-11-29 08:00:00 -0500 - TRK validator requires HATTarget
+- Added a TRK validation rule from the archived ISI producer guide: at least one MeshFile line must declare `HATTarget=True` (34/34 GTR2 and 25/25 GTL TRKs do). The full GTR2 tree still validates clean; metamorphic test added.
+
 ## 2026-11-29 08:00:00 -0500 - GTR2 two-stream UV duplication
 - Found that GTR2 two-stream meshes duplicate one UV-like pair (96% per-vertex agreement, 1.0 vs 0.023 shuffled; stream3 tail always zero). Added `gmt_format.stream_cross_agreement()`, a full-tier test, and findings docs updates.
+
+## 2026-11-29 07:30:00 -0500 - RaceGMT column 4 negative
+- Recorded that triangle column 4 cannot be fit from decoded x/y/z/U/axes/ordinal/group or submesh facing vectors (best max error 0.245 over 48 records). It remains unassigned.
 
 ## 2026-11-29 07:30:00 -0500 - GTTF byte 31 not an RPM code
 - Recorded a negative: the +31 byte is not a deterministic monotonic engine-RPM code (rank |rho| 0.311 vs 0.096 permuted; both byte clusters occur at similar RPM). Findings log updated.
 
+## 2026-11-29 07:00:00 -0500 - Canonical GTR2 material tokens found
+- Extracted 29 authoritative material tokens from GTR2's own `specialfx.tec`; 9/10 rF1-only names flagged by `validate_materials` contain one (e.g. PDRT_DIRT->dirt, SANDO->sand). Recorded as a candidate mapping, not an auto-rename, since stage strings reference originals. Full-tier controlled test added.
+
 ## 2026-11-29 07:00:00 -0500 - GTTF byte 31 engine link
 - Found GTTF byte +31 tracks engine speed (median |r| 0.263 vs 0.021 permuted; 0.198 after removing clamps), strengthening the case that it is track/vehicle state rather than a packing exponent. Full-tier test added; findings docs updated.
+
+## 2026-11-29 06:30:00 -0500 - Indexed seven new reference folders
+- Documented seven previously unindexed `../` folders in `docs/corpus-reference.md` and `AGENTS.md`: `hat-files/` and `rF2_onlineTools/` (HAT purpose, `HATTarget=True` generation), `race07-info/` (specialfx material mapping), `ISI-Documentation-Archive/` (HDV/ENG/SFX docs), plus three rF2/modding web archives. Added the externally verified HAT generation facts to `docs/format-findings.md`.
 
 ## 2026-11-29 06:30:00 -0500 - GTR2 UV block layouts + converter fix
 - Fixed a conversion-fidelity bug: converted GMTs wrote UVs at +8/+12 behind a 4-byte count lead, while real GTR2 uses a lead-free vc*32 block with UVs at +4/+8. Parser now exposes both single-block and two-stream layouts; converted UV blocks match real GTR2 exactly and offline UV validation passes again. Full-tier test added.
 
+## 2026-11-29 06:00:00 -0500 - f0 high-byte follow-up negative
+- Recorded that within the f0 mod-256 matching subset, `high == low+1` holds only 46.8% (vs 40.2% overall), so the high byte is not a simple successor. Stopped the hours-long full batch verification (GSC family, ~28k files written) since it is verification-only and consuming a full CPU core.
+
 ## 2026-11-29 06:00:00 -0500 - GMT inspect CLI shows new findings
 - `gmt_tool.py info --meshes` now reports f0 byte pairs, consecutive-pair flags, and extra-stream column signatures / decoded triples. Regression test added.
+
+## 2026-11-29 05:30:00 -0500 - HAT validator checks node stream
+- Strengthened `validate_hat()`: the trailing node stream must be at least `bisection_count * 34` bytes (verified 1.029-1.278x over 197 local HATs), rejecting header-and-table-only files. Metamorphic truncation test added.
 
 ## 2026-11-29 05:30:00 -0500 - GTR2 stream column invariant
 - Verified that stream column 7 repeats column 1 in 99.73% of 2,601 GTR2 meshes (exceptions are TRACKnn meshes). Added `gmt_format.stream_column_signature()` and a full-tier test; findings docs updated.
 
+## 2026-11-29 05:00:00 -0500 - GTL tree conversion JSON report
+- `gtl_to_gtr2.py --tree --json` emits the conversion report as JSON for batch pipelines; full-tier CLI test updated.
+
 ## 2026-11-29 05:00:00 -0500 - GSC conversion round-trip guarantee
 - Verified that repacking 40 converted GSC→GTR2 GMTs preserves vertex and stream bytes exactly; full-tier regression test added.
+
+## 2026-11-29 04:30:00 -0500 - Aligned textures in extract CLI
+- `mas_tool.py extract --as-bmp` now also uses `f12001_texture_to_bmp()`, so F12001 font archives export real BMPs from aligned-scanline members (font.MAS: 13 valid BMPs). Full-tier test added.
 
 ## 2026-11-29 04:30:00 -0500 - GTR2 extra vertex stream structure
 - Located a UV-candidate stream in GTR2 GMTs: meshes with extra 32-byte-per-vertex streams reduce to three distinct values in 46.7% of cases (vs 0% shuffled). Added `gmt_format.decode_stream_records()` and a full-tier test; semantics remain unassigned.
 
-## 2026-11-29 03:30:00 -0500 - f0 byte-pair structure
-- Resolved f0's "near-equal halves" to a concrete byte-pair rule: for even low bytes, the upper byte is low+1 in 60.3% of markers vs 0.8% shuffled. Added `gmt_format.f0_byte_pair()`, a full-tier regression test, and updated findings docs.
+## 2026-11-29 04:00:00 -0500 - F12001 aligned-scanline textures
+- Found that F12001 24-bit textures store rows padded to 4-byte alignment (`stride = ceil(width*3/4)*4`), not tightly packed. `mas_tool.f12001_texture_to_bmp()` strips the padding; 5,243/5,245 sampled textures decode to valid BMPs. Full-tier test added.
 
 ## 2026-11-29 04:00:00 -0500 - Full suite result
 - Full-tier run on an earlier HEAD completed: 591 tests, 0 failures, 0 errors, 2 skipped (3289 s).
 
+## 2026-11-29 03:30:00 -0500 - Replay small_b is a slow state channel
+- Characterized `small_b`: lag-1 autocorrelation 0.81-0.999 in five replays vs |r|<0.04 shuffled, with no monotonic time trend. Explains why instantaneous kinematic correlations failed. Full-tier permutation-controlled test added.
+
+## 2026-11-29 03:30:00 -0500 - f0 byte-pair structure
+- Resolved f0's "near-equal halves" to a concrete byte-pair rule: for even low bytes, the upper byte is low+1 in 60.3% of markers vs 0.8% shuffled. Added `gmt_format.f0_byte_pair()`, a full-tier regression test, and updated findings docs.
+
+## 2026-11-29 03:00:00 -0500 - HAT framing search negative
+- Recorded that no plausible `[u32,u32,control-byte]` tree framing exists at the expected HAT stream start or in the first 200 KB of the tail; the on-disk node-tree serializer remains blocked without new code evidence.
+
 ## 2026-11-29 03:00:00 -0500 - GSC conversion index integrity
 - Validated 56,273 converted triangles (40 meshes): no out-of-range indices or degenerate faces. Full-tier regression test added; findings doc updated.
+
+## 2026-11-29 02:30:00 -0500 - HAT transfer coverage measured
+- Measured where the HAT height-transfer primitive applies: 1/2 GTL and 5/18 Race07Vanilla layout signatures have a same-layout GTR2 reference (Anderstorp, Brno, Monza, Oschersleben, Valencia). Full-tier scope test added.
 
 ## 2026-11-29 02:30:00 -0500 - Debug artifact sweep negative
 - Searched all ISIMotor installs for PDBs/debug symbols: only RSDS references (GTR2 PDB path/GUID) with no PDB files, no COFF symbols, and no useful RTTI. Full-tier regression test added; findings docs updated.
 
+## 2026-11-29 02:27:32 -0500 - GameStockCar whole-game verified
+- Full GameStockCar run through `rf1_whole_game.py`: **10/10 locations** converted and structurally validated with 0 invalid/errors (1,543.7 s): 55 archives, 13 AIWs, 13 SCN→TRK rewrites, 26 template adaptations and 195 TDF variables. Resume dry-run skips all 10. This brings whole-game offline-validated coverage to 100 Race07 items, 16 rF1, 11 GTL and 10 GameStockCar locations.
+
+## 2026-11-29 02:07:29 -0500 - Generalize shared archive discovery
+- `rf1_whole_game.py` now finds shared `.mas` archives case-insensitively at the Locations root and in sibling folders that contain no `.scn` (e.g. GameStockCar's `ReizaCommon/AdPackStockcar.MAS`). A one-location GameStockCar check went from invalid (`unresolved MASFile: AdPackStockcar.gtr`) to valid; a full 10-location run is in progress. Normal tier 338 tests, 0 failures.
+
+## 2026-11-29 02:00:00 -0500 - HAT height transfer primitive
+- Added `media_tool.hat_transfer_heights()` and `hat-transfer-heights GTL GTR2 OUT`: copies GTL terrain heights into a same-layout GTR2 HAT by (x,z) position (NANDERSTORP -> 3ANDERSTORP: 98.0% matched, mean diff 0.0006), preserving the target header/identifiers/node tree. Mismatched layouts are rejected. Full-tier test added.
+
 ## 2026-11-29 02:00:00 -0500 - GTTF +36 exponent link
 - Found slot +36's quantization exponent tracks path f4 (median r 0.274 vs 0.016 permuted, positive in all 29 ghosts); exact units unresolved. Full-tier test added; findings docs updated.
+
+## 2026-11-29 01:48:29 -0500 - Location-matched rF1 templates
+- `rf1_whole_game.py` now prefers GTR2 config templates from the same-named location folder (e.g. rFactor Barcelona layouts use `GTR2Steam/Locations/Barcelona/3Barcelona.gdb`) and falls back to generic Anderstorp templates by suffix. Full re-run still converts and validates 16/16 locations with 0 failures (112.1 s). Normal tier 337 tests, 0 failures.
+
+## 2026-11-29 01:33:57 -0500 - Dashboard covers all whole-game drivers
+- `conversion_status.py --whole-game DIR` now detects `manifest.json`, `rf1-manifest.json` and `gtl-manifest.json`, aggregates raw report counters for the rF1/GTL drivers, and uses a neutral heading. The static family table now lists the 16/16 rF1 and 11/11 GTL whole-game results. Quick-tier regressions added; normal tier 337 tests, 0 failures.
+
+## 2026-11-29 01:30:00 -0500 - RaceGMT outputs pass material validation
+- Verified all 574 converted RaceGMT meshes are clean under `validate_materials.check_gmt()`; added that check to the batch converter's RaceGMT branch and to the corpus regression test.
 
 ## 2026-11-29 01:30:00 -0500 - Dedicated EXE serializer negative
 - Searched GTR2Dedicated.exe for GTTF frame serialization: same pointer-table structure as GTR2.exe, no 63-byte read sites. Full-tier negative test added; findings docs updated.
 
+## 2026-11-29 01:29:22 -0500 - Whole-game GT Legends driver
+- Added `gtl_whole_game.py`: discovers all 11 GTL location trees, converts them with same-name GTR2 config templates (3Anderstorp substitutes where no counterpart exists) and validates every tree. A full run converted **11/11 locations** with 0 invalid/errors (30.8 s): 53 archives, 25 TRKs, 75 config adaptations, 153 files; resume skips all 11 unchanged items. Fixed two self-caught issues (template key mapping and an empty-pipeline fingerprint). Normal tier now 333 tests, 0 failures. Docs and tests added.
+
+## 2026-11-29 01:21:22 -0500 - Whole-game rFactor driver
+- Added `rf1_whole_game.py`: discovers all 16 rFactor vanilla location trees (including layout variants), converts each with semantic GMT relayout, shared `commonmaps.mas`, GTR2 GDB/AIW template adaptation and TDF→GDB variables, then validates the tree. A full run converted **16/16 locations** with 0 invalid/errors (111.0 s): 70 archives, 39 AIWs, 39 SCN→TRK rewrites, 78 adaptations and 273 TDF variables; a manifest resumes by skipping all 16 unchanged items, and dry-runs no longer clobber the report. Normal-tier tests (330 total, 0 failures) and docs added. Structural/offline validation only.
+
+## 2026-11-29 01:00:00 -0500 - HAT position-match validator
+- Added `media_tool.hat_height_match()` and `hat-match FILE REF`, comparing HAT record tables by (x,z) position with a shuffled control, so a generated/converted HAT can be validated against a same-layout reference (Brno: 92.6% matched, 0.00025 mean height diff vs 2.43 shuffled). Full-tier test added.
+
 ## 2026-11-29 01:00:00 -0500 - GSC decode CLI
 - Added `gmt_tool.py decode-gsc` to decrypt and convert an encrypted GSC GMT member to GTR2 layout with validation; regression test added.
+
+## 2026-11-29 00:59:55 -0500 - Full refresh confirms texture fix
+- Re-ran all 100 Race07 location/team conversions under the stem-tolerant converter fingerprint (`--no-resume --jobs 2`, 3,174.8 s): 100/100 converted, 0 invalid, 0 errors, 0 failed meshes. Unresolved texture references dropped from 99 (78 basenames) to 44 (41 basenames); textures rose to 22,061 and resolved dependencies to 925. Fixed an accounting gap where `resolved_stem` hits were omitted from the dashboard, recomputed manifest/report version and coverage in place from the unchanged conversion reports, and confirmed with a dry-run that all 100 entries are reusable (no second reconversion). Normal tier: 327 tests, 0 failures.
+
+## 2026-11-29 00:30:00 -0500 - Negative follow-ups recorded
+- Recorded two negatives in `docs/open-issues-research.md`: the f0 mod-256 offset 1-vs-2 choice is not predictable from mesh properties, and HAT node-index windows under the strict b44 bound show 34 as the most common gap but no contiguous array. Both avenues remain blocked without new evidence.
 
 ## 2026-11-29 00:30:00 -0500 - GTTF complementary path controls
 - Verified path f3/f4 are complementary (median r -0.59 vs -0.001 permuted; median sum 1.0; f3 zero in 77% of frames). Full-tier test added; findings docs updated.
 
+## 2026-11-29 00:00:14 -0500 - Extension-insensitive texture resolution
+- Verified from 623 stock GTR2 archives that SimBin resolves material textures by stem: 1,295/1,327 (97.6%) distinct `.tga` references have a same-stem `.dds` archive member, only 20 (1.5%) have an exact `.tga` member. `corpus_assets` gained `resolve_stem()`/`resolve_archived_stem()` (content-unique, image-suffix-only) and the Race07 track converter now retries exact misses against same-stem images in the track's TRK SearchPath directories, the corpus, and the target archives, storing payloads under their real image names. Targeted re-conversion: Chayka 9→1, Okayama_2010 30→2, Karlskoga_10 27→25 unresolved references, all structurally valid with real image payloads. The remaining 45 are ambiguous or genuinely absent source data. Quick-tier regressions and documentation added; a full 100-item manifest refresh is still pending because converter code changed.
+
+## 2026-11-29 - Physics warnings classified
+- The 7 advisory physics warnings are template/content gaps, not conversion defects: Race07 `.hdc` files contain no `Horsepower` key (0/42), so declared values come from GTR2 templates while derived values come from the transferred torque curves; replacing one with the other would be unsafe. Volvo_C30 ships no `.tyr`. No code change; recorded in `docs/open-issues-research.md`.
+
+## 2026-11-29 - HAT off-line extent measured
+- Measured how far real HAT samples lie from the AIW corridor on 3Brno, 3ANDERSTORP and 3Barcelona: median `|lateral|/wp_width` 1.13–2.62 and p90 4.09–11.54, with only 15–29% inside one waypoint width. Long HAT triangles are not a shallow-tree artifact — leaves at the modal tree depth already have p90 perimeter 36–44 m. Narrow lateral sampling from `wp_width` cannot reproduce the terrain field or the long-triangle tail; indexed as a negative with the conditions that would reopen it.
+
+## 2026-11-29 - Volvo ANI and HAT adaptation
+- `text_convert.convert_tree()` now adds missing GTR2 ANI motion blocks from a stock template (7 added for Volvo Chayka) and skips source-game HAT caches that GTR2 regenerates. With the earlier TRK/GDB fixes, a Chayka conversion now validates with **0 problems** (previously 11 ANI + HAT + MASFile issues). Quick 196/196, normal 356/356; the full tier later passed 918/918 (0 failures, 1 skipped, 1,230.6 s).
+
+## 2026-11-29 - Volvo-adapt refreshes verified
+- Refreshed all three `text_convert`-based drivers after the adaptation: rF1 16/16 (157.6 s), GTL 11/11 (50.8 s), GSC 10/10 (1,902.4 s), all 0 invalid/errors. Shader scans show no regression (rF1/GTL old labels 0; GSC still 288 malformed old cubemap names). Runtime-safety validator: 0 errors on all three. No push without explicit prompt.
+
+## 2026-11-29 - Volvo-adapt ladder passed
+- Full tier passed after the Volvo-style TRK/GDB adaptation: quick 195/195, normal 355/355, full 917/917 (0 failures, 1 skipped, 1,391.4 s). Refreshes of the three `text_convert`-based whole-game drivers are running; no push without an explicit prompt.
+
+## 2026-11-29 - Bounded Volvo TRK/GDB adaptation
+- `text_convert.convert_tree()` now adds GTR2's shared `MASFile=` declarations when a source TRK has none (VolvoTheGame ships `.trk` directly) and appends missing GTR2 session keys to `.gdb` using stock template values. Chayka one-off: 3 MASFiles added, GDB validation clean; 11 ANI block mismatches remain (deferred). Quick 195/195, normal 355/355; full pending.
+
+## 2026-11-29 - Explicit --jobs values honoured
+- Correction to the previous note: the `--jobs` default is the physical-core count (4 here), but an explicitly supplied value is never overridden (only the free-memory guard applies). The user declines to run more than physical cores on this host; the 8-worker trial was removed from the plan as a usage decision, not an enforced cap.
+
+## 2026-11-29 - Adaptive full-tier scheduler implemented
+- `run_tests.py` now records per-test wall time (`_TimingResult`), persists EMA-smoothed durations to `.cache/test-durations.json` (`--timing-reset` clears it), weights tasks by measured cost, splits oversized modules into balanced shards, allows `--jobs` up to logical CPUs under the existing memory cap, and reports worker-seconds/efficiency. Runner tests 11/11; quick 199/199 (97% efficiency), normal 359/359 (79% efficiency). Full-tier comparison pending on explicit run.
+
+## 2026-11-29 - Testing policy made risk-based
+- Tier selection is now risk-based: quick first for scoped changes, normal for shared/risky code, full only on explicit prompt or unusually broad changes (never auto-escalated). Updated `AGENTS.md`, `docs/testing-protocol.md`, `docs/status-handoff.md`. Note: the recent Volvo-style edits touched `text_convert.py`, which is imported by the rF1 driver and six test modules, so normal/full were defensible; future truly scoped changes should stop at quick unless risk warrants escalation.
+
+## 2026-11-29 - Push policy tightened
+- Commits remain automatic for verified, coherent changes; `git push` now requires an explicit user prompt every time. `pre_push_check.py` may still run locally at any time. Updated `AGENTS.md` (already consistent in `docs/format-findings.md`).
+
+## 2026-11-29 - GTL shader remap verified at full scale
+- GTL refresh after the remap: 11/11 items, 0 invalid/errors (53.4 s), 0 GMTs retain `L1DIFFUSET0T1XT2` and 971 carry the stock label. Final seeded shader audit: rF1 0 non-stock strings, GTL 0, GSC 360 (down from 38/34/942 initially). Safety validator 0 errors. No refresh pending.
+
+## 2026-11-29 - GTL shader ladder passed
+- Full tier passed after the GTL shader remap: quick 193/193, normal 353/353, full 915/915 (0 failures, 1 skipped, 1,220.7 s). GTL driver refresh launched afterward; expected to remove the 34 previously non-stock shader strings.
+
+## 2026-11-29 - Stage-compatible GTL shader remap
+- Raw stage-block comparison showed GTL `L1DIFFUSET0T1XT2` is byte-identical to stock `L1DIFFUSET0XT1T2` apart from the name and one existing tail-field value; GTL already uses the stock name elsewhere. Added the name-only remap and applied it to decompressed GTL archive members (raw archive bytes are zlib-compressed). Dijon one-off: 29 GMTs remapped, 0 old labels left. Quick 193/193, normal 353/353; full pending.
+
+## 2026-11-29 - Gated GSC remap verified at full scale
+- GameStockCar refresh after the gated remap: 10/10 items, 0 invalid/errors (1,667.4 s). Output scan found 1,843 GMTs with the target `L2BUMPCMAPSPECMAPADDALPHAREFLECTT0` and exactly the predicted 288 malformed GMTs retaining the old name. Runtime-safety validator: 0 errors. No refresh pending.
+
+## 2026-11-29 - Gated GSC remap ladder passed
+- Full tier passed after the gated GSC cubemap remap: quick 193/193, normal 352/352 (1 skipped), full 914/914 (0 failures, 1 skipped, 1,290.5 s). GameStockCar refresh launched afterward to apply the remap; predicted remainder 288 malformed GMTs.
+
+## 2026-11-29 - Gated GSC cubemap shader remap
+- Added a gated GSC cubemap remap (`L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0` → `L2BUMPCMAPSPECMAPADDALPHAREFLECTT0`) applied only when every matching material level has the stock 8-string layout; malformed 18-string materials are left untouched. One-off Brasilia conversion remapped 221 GMTs and left 36 malformed ones with the old name. Quick 193/193 (1 skipped), normal 352/352 (1 skipped); full pending.
+
+## 2026-11-29 - Shader-remap driver refresh verified
+- Refreshed all drivers affected by the shader remap: rF1 16/16 (121.3 s), GTL 11/11 (31.2 s), GSC 10/10 (1,543.9 s), all with 0 invalid/errors. Output scans found 0 remaining `L0SPECULARMAPT0` strings and 1,799 rF1 / 5 GTL GMTs with the target `L0SPECULART0`; 2,038 GSC cubemap shader strings remain from the deferred remap. `validate_runtime_safety.py` reports 0 errors on all three trees. No refresh pending.
+
+## 2026-11-29 - Shader-remap ladder passed
+- Full tier passed after the stage-compatible shader remap: quick 192/192, normal 351/351, full 913/913 (0 failures, 1 skipped, 1,119.9 s). Refreshes of the rF1, GTL and GameStockCar whole-game drivers are running to apply the remap to their outputs.
+
+## 2026-11-29 - Stage-compatible rF1 shader remap
+- Added a stage-count-safe shader remap in `text_convert.convert_tree()`: `L0SPECULARMAPT0` → `L0SPECULART0` in output GMT material fields (same length, null-padded). Justified by corpus counts: stock `L0SPECULART0` and converted rF1 `L0SPECULARMAPT0` both have 0 L0 texture strings (576/719 materials), while the GSC cubemap candidate is not stage-compatible and is deferred. One-off Barcelona conversion remapped 47 GMTs with 0 old shader strings remaining. Quick 192/192, normal 351/351; full pending.
+
+## 2026-11-29 - Final ladder covers batch-convert parallelism
+- Full tier passed with the new `batch_convert --jobs` regression: quick 191/191, normal 350/350, full 912/912 (0 failures, 1 skipped, 1,053.7 s). Serial and parallel conversion produce identical reports and byte-identical outputs. The tree is fully ladder-verified with no refresh pending; in-game geometry acceptance remains the only hard blocker.
+
+## 2026-11-29 - Safety-validator ladder passed
+- Full tier verified `validate_runtime_safety.py`: quick 191/191, normal 349/349, full 911/911 (0 failures, 1 skipped, 1,053.0 s). The validator reports 0 errors and 88 advisories on the current Race07 output. A subsequent ladder for the batch-convert parallelism change is in progress.
+
+## 2026-11-29 - Bounded parallelism for batch_convert
+- Implemented the documented plan: `batch_convert.py` now collects task descriptors, groups consecutive members of the same archive, converts them in a bounded process pool (`--jobs`, 1 = serial default, max 4) with worker-local reason counters, and writes outputs in collection order. A normal-tier regression compares `--jobs 1` vs `--jobs 2` on a 4-member VRL sample: identical reports and byte-identical outputs. Full ladder pending.
+
+## 2026-11-29 - Runtime-safety validator
+- Added `validate_runtime_safety.py` with corpus-backed GTR2-target errors (`garagespots` ≤3, `Instance=` ≤31 chars, location folder ≤32 chars) and heuristic advisories (`pitspots` ≤60, empty GRID/TELEPORT, stock shared MASFile conventions). It never rewrites files. On the current 100-item Race07 output it reports 0 errors, 88 advisories (all missing `Skies_central.gtr`/`TeamMaps2.gtr` references) and checks 88 AIWs / 88 TRKs / 88,918 instance names. Quick-tier tests added; ladder pending.
+
+## 2026-11-29 - Final ladder passes with HAT metamorphic tests
+- Full tier with the three new HAT positional invariants passed: quick 189/189, normal 347/347, full 909/909 (0 failures, 1 skipped, 1,128.8 s). Combined with the verified limits-fix refresh (100/100 items, 0 garagespots >3, 0 Instance names >31), the current tree is fully ladder-verified. Game acceptance remains the unresolved blocker.
+
+## 2026-11-29 - HAT metamorphic tests pass after tie-free fixture
+- The first quick tier found 2 failures in the new HAT positional tests: the synthetic circuit was perfectly symmetric, so tiny float noise under x/z translation and scaling flipped nearest-neighbour choices and changed leaf triples. Made the fixture radius slightly irregular to remove distance ties; all three invariants now pass. Ladder restarted at quick (189/189) and normal (347/347); full pending.
+
+## 2026-11-29 - Measured shader-mismatch targets for adapter
+- Built the stock GTR2 shader inventory from all 623 GTR2 archives (56 distinct `L0/L1/L2*` labels) and sampled 10 converted archives per whole-game output: 38 non-stock rF1 strings (`L0SPECULARMAPT0`), 34 GTL (`L1DIFFUSET0T1XT2`) and 942 GSC across 9 labels (dominated by `L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0`, 636). Recorded as sampled evidence and a prioritized target list for an independently-written shader adapter; no code changed.
+
+## 2026-11-29 - Quick-tier metamorphic HAT positional tests
+- Added `tests/test_hat_metamorphic.py` (registered in QUICK) with three invariants on synthetic AIW circuits: x/z translation shifts HAT samples without changing heights or leaf triples; uniform x/z scaling scales positions while preserving topology; uniform height shift is invariant under auto height fitting. Compile and tier listing pass (quick 28 modules, normal 50, full 67). Test execution deferred until the currently running Race07 refresh finishes, per the test-before-refresh policy.
+
+## 2026-11-29 - Sharded full tier verified 2.5x faster
+- Full tier with the sharded runner passed: 906 tests, 0 failures, 1 skipped in 1,081.9 s, versus 2,705.2 s / 905 tests before sharding (~2.5× faster). Quick (186) and normal (344) also pass; `test_corpus_deep2`'s 285 methods are now spread across workers instead of blocking one. Doc/status updated; the Race07 refresh for the AIW/Instance fixes can now start.
+
+## 2026-11-29 - Test runner shards oversized modules
+- Implemented the documented parallelization plan in `run_tests.py`: per-module worker timing, contiguous method shards for modules over 40 tests (e.g. `test_corpus_deep2`'s 285 methods), longest-first task submission, and a free-memory worker cap. Module/report contract is unchanged — shard results merge into one record per module. Targeted runner tests pass (8/8); quick/normal/full ladder and wall-time comparison pending after the currently running full tier finishes.
+
+## 2026-11-29 - Clamp GTR2-target AIW/Instance limits
+- `race07_to_gtr2.py` now clamps `garagespots` to the actual `GarPos` slot count (1..3) in converted AIWs and shortens `Instance=` names longer than 31 characters deterministically (23 chars + `_` + 7-hex digest). Corpus-backed: 8 Race07 AIWs declared 6–40 garagespots while all GTR2/GTL/rF1/GSC/SCE/AMS AIWs cap at 3; one Race07 TRK had 17 names >31 (max 48), while all 26,944 GTR2 names are ≤25. One-off real-corpus check: Zandvoort_2007 converted with both AIWs clamped to 3; source TRK helper shortened all 17 long names to ≤31. Quick 185/185, normal 343/343; full tier pending.
+
+## 2026-11-29 - Full tier passes; refresh started afterwards
+- Completed the fix-verification ladder for the encrypted-GMT fix: the first full run caught one stale f0 threshold, which was corrected; quick 183/183, normal 341/341 and full 903/903 (0 failures, 1 skipped, 2,693.1 s) then passed in order. Following the new policy, the full 100-item Race07 refresh was launched only after the full tier completed, applying the decrypted-GMT texture fix to every output.
+
+## 2026-11-29 - Stale f0 corpus threshold corrected
+- The first full-tier run under the new ladder failed one statistical guard: `test_f0_halves_family_stable` asserted >2,000 multi-member material families but the current corpus has 1,966 (verified with sorted and unsorted archive order, 25,001 sampled meshes). Threshold lowered to ≥1,900 with the measured count documented; both f0-half signals remain far above shuffled controls. Ladder restarted at quick (183/183) and normal (341/341); full re-run in progress.
+
+## 2026-11-29 - Test tiers must finish before data refreshes
+- Tests are the evidence that refresh, generation and conversion scripts will behave, so finish quick → normal → full before running any of them; never run them concurrently. Restart an interrupted refresh with `--no-resume`. Recorded in `AGENTS.md`, `docs/testing-protocol.md` and `docs/status-handoff.md` after an in-flight refresh was stopped to avoid concurrent verification and conversion.
+
+## 2026-11-29 - Fix-verification policy updated
+- Verifying a fix now follows quick → normal → full in that order: a small seeded random sample, then broader sampled regressions, then an exhaustive linear sweep. Failures are repaired before advancing. Full is authorized for this ladder but still never runs from hooks, commits, pre-push or generic test requests. Updated `AGENTS.md`, `docs/testing-protocol.md`, `README.md` and `docs/status-handoff.md`.
+
+## 2026-11-29 - Independent GMT audit of whole-game outputs
+- Parsed all 32,410 GMT members in the converted rF1 (70 archives), GTL (53) and GameStockCar (55) trees with zero failures. Material-prefix diagnostics flag 263 rF1, 89 GTL and 5 GSC advisory naming issues inherited from source strings; no structural errors. Documented in `docs/open-issues-research.md`.
+
+## 2026-11-29 - Physics preservation verified across all cars
+- Ran `vehicle_physics_checks.compare()` on all 33 converted Race07 teams against decrypted source configs: 33/33 preserved torque curves, gear-ratio pools and selected ratios with zero differences. Advisory template-horsepower warnings are unrelated to preservation. Documented in `docs/open-issues-research.md`.
+
+## 2026-11-29 00:00:00 -0500 - f0 low byte mod-256 signal
+- Found a controlled association for GMT f0: for meshes after mesh 0, `(prev_mesh.vertex_count - low_byte) % 256` is 1 or 2 in 81.4% of 4,005 samples vs 1.6% shuffled (51.7x). Recorded as a signal, not a decoder. Full-tier test added.
+
 ## 2026-11-29 00:00:00 -0500 - GTTF marker prefix validator
 - Verified bytes +24..+30 are the fixed marker 01 00 00 34 00 20 00 across all 44,631 frames; full-tier validator added and findings docs updated.
+
+## 2026-11-28 23:30:00 -0500 - HAT heights match by position cross-game
+- Found that same-layout GTR2/Race07 HAT record tables share sample positions and terrain heights despite different record order: 91.3% of Brno records match by (x,z), with mean height difference 0.00026 vs 2.41 for a shuffled control (9,417x). Enables position-based validation of generated HATs. Full-tier test added.
 
 ## 2026-11-28 23:30:00 -0500 - GTTF byte 31 path elevation
 - Found the varying byte at GTTF frame +31 tracks path y (median |r| 0.164 vs 0.020 permuted), replacing the earlier "exponent artifact" interpretation. Full-tier test added; findings docs updated.
 
+## 2026-11-28 23:00:00 -0500 - RaceGMT in batch converter
+- Added a `racegmt` family to `batch_convert.py`, converting loose Race07 DLC `RaceGMT\0` meshes with relative paths preserved. `--limit 1` now writes one verified GMT for each of vrl/gtr1/gsc/racegmt; CLI test updated.
+
 ## 2026-11-28 23:00:00 -0500 - GTTF path f4 curvature link
 - Found path f4 tracks curvature (median |r| 0.072 vs 0.020 permuted, positive in 23/29); documented as an association without pedal semantics. Full-tier test added.
+
+## 2026-11-28 22:37:53 -0500 - HAT generator v2 from AIW terrain
+- Added `media_tool.py hat-generate-from-aiw`: builds a structurally valid HAT from a track's AIW waypoints and a reference HAT layout. Waypoints are densified 4x, triangle positions use a locally shared triangulation, heights are aligned to the reference record table, and cached leaf heights stay at the verified endpoint averages. Comparison on three matched GTR2 tracks: generated median perimeter 7.8 m, tree depth 13 and shared-edge fraction 0.72-0.74 are close to real HATs (8.5-11.7 m, depth 14-15, 0.68-0.83); all generated files pass `validate_hat()`. It samples only the racing line and lacks the long-triangle tail, so it is structurally valid and distributionally plausible, not a semantic equivalent or in-game-validated HAT. `generate_hat_skeleton()` now supports independent polygon and record counts; `hat_triangle_stats()` exposes the comparison metrics. Full-tier tests and documentation added.
+
+## 2026-11-28 22:30:00 -0500 - RaceGMT conversion scales to corpus
+- Relaxed RaceGMT submesh validation: the per-vertex 3-word field is a unit normal (upward faces `(0,1,0)`), and index buffers are triangle lists rather than vertex-count strips. 574/643 DLC meshes now decode (350k vertices, 149k triangles) and all 574 rebuild as parseable GTR2 GMTs. Corpus-wide full-tier test added.
 
 ## 2026-11-28 22:30:00 -0500 - GTTF path f3 curvature link
 - Found path f3 tracks racing-line curvature (median |r| 0.060 vs 0.019 permuted), supporting a brake-like interpretation. Full-tier test added; findings docs updated.
 
+## 2026-11-28 22:00:00 -0500 - RaceGMT to GTR2 mesh conversion
+- Added `race_gmt.py <file> --to-gtr2 <out> --template <gtr2.gmt>` and `to_gtr2_gmt()`: decoded submesh vertices/UVs/indices are rebuilt as a one-submesh GTR2 GMT via `vrl_to_gmt.build_gmt()` (PEOPLE_STAND_01 → 144 vertices/144 indices, re-parsed). In-game correctness untested. Full-tier test added.
+
 ## 2026-11-28 22:00:00 -0500 - mesh-0 f0 vs member size
 - Verified mesh-0 f0 half-sum tracks GMT member size (r 0.159 vs 0.009 permuted); full-tier test added and findings docs updated.
+
+## 2026-11-28 21:56:06 -0500 - Parallel whole-game driver and full 100-item conversion
+- `race07_whole_game.py` now accepts `--jobs N` (default 1, max 4) to convert independent items in a bounded process pool while the parent owns the manifest, asset caches and deterministic result ordering. Workers inherit the parent's asset indexes copy-on-write; an early 4-job run that rebuilt a ~2.75 GB target index per worker was OOM-killed, so this is now a documented regression case. A two-car check ran in 28.4 s at 2 jobs vs 40.6 s at 1 with byte-identical output trees. `conversion-report.json` now accumulates results across bounded `--only`/`--limit` runs.
+- JCA media auto-detection now recognises BMP (`BM`) and colour-mapped TGA plaintexts. This fixed the only two invalid items in the first full-game pass — CrownePlazaRaceway's `MARSHAL1.BMP` and Sturup's `stretlight.tga`, which had remained JCA-wrapped inside their `.gtr` archives; both tracks now convert with 0 failures.
+- A complete single-version pass over **all 100 discovered Race07 items** finished with 100 converted, 0 invalid, 0 errors and 0 failed meshes (3,214 s at 2 jobs). Coverage: 55,899 meshes (55,830 valid), 22,055 textures, 4,834 materials, all 643 RaceGMT meshes, 88 animations and 919 resolved dependencies. The 99 unresolved references cover 78 distinct basenames, and 7 advisory physics warnings flag template-vs-derived horsepower or a missing source `.tyr`; none block structural validity. This is offline validation only — no in-game geometry acceptance.
+
+## 2026-11-28 21:30:00 -0500 - RaceGMT triangle indices resolved
+- Resolved the RaceGMT u16 index mystery: five `0x20004051` submesh sections hold 24/36/24/42/18 vertices (3x the 8/12/8/14/6 triangle records per group), and each triangle's indices address its group's vertex array. `race_gmt.read_racegmt_submeshes()` decodes them; CLI reports submesh counts. Full-tier test added.
 
 ## 2026-11-28 21:30:00 -0500 - GTTF +48 low vs path f3
 - After removing clamped frames, slot +48's low half still tracks path f3 (median |r| 0.101 vs 0.022 permuted). Full-tier permutation-controlled test added.
 
+## 2026-11-28 21:00:00 -0500 - RaceGMT vertex array corrected
+- Corrected the RaceGMT vertex-table decoding: the leading word is not a count of 5; the region is a contiguous 24-vertex array of 64-byte records followed by a u32 count (24) and 24 u16 indices 0..23. `read_racegmt_indices()` added; test and docs updated.
+
 ## 2026-11-28 21:00:00 -0500 - GTTF time vs path x
 - A frame/path field matrix confirmed y/z/heading mappings and found frame time tracks path x (median |r| 0.568 vs 0.017 permuted), identifying x as longitudinal progress. Full-tier test added.
+
+## 2026-11-28 20:30:00 -0500 - RaceGMT vertex/UV table decoded
+- Found a second table after the RaceGMT texture axes: five 64-byte vertices with world positions, per-vertex axes and UV corners (identical across the five PEOPLE_STAND variants). `race_gmt.read_racegmt_vertices()` decodes it; full-tier test added. The triangle u16 indices do not index this table, so the linkage remains unknown.
 
 ## 2026-11-28 20:30:00 -0500 - GTTF heading from path records
 - Found ghost +12 heading matches the matched path record's heading with median coherence 0.992 vs 0.024 permuted across 29 ghosts. Full-tier permutation-controlled test added.
 
+## 2026-11-28 20:00:00 -0500 - RaceGMT CLI reports decoded triangles
+- `gmt_tool.py info FILE` now reports decoded RaceGMT triangle count, group list and texture-axis count for meshes carrying the table, instead of "geometry: not decoded" everywhere. CLI regression updated.
+
 ## 2026-11-28 20:00:00 -0500 - GTTF path count ratio
 - Verified frame/path-record count ratio is bounded (median 2.44, range 1.93–3.49) across 29 ghosts; full-tier validator added.
+
+## 2026-11-28 19:30:00 -0500 - RaceGMT texture U decoded exactly
+- Found the on-disk texture-axis table in `RaceGMT\0` meshes: a count word followed by one 16-byte `[cos,0,sin,0]` entry per triangle. `race_gmt.read_texture_axes()` plus `f0 = sin*x + cos*y` reproduces all 240 sampled records to <8e-6, upgrading the earlier fitted projection to an exact decoder. Full-tier test added.
 
 ## 2026-11-28 19:30:00 -0500 - f0 invariant warnings
 - `gmt_tool.py f0` now warns on unexpected mesh-0 near-equal markers and large later-mesh half-deltas; regression test added.
 
+## 2026-11-28 19:24:15 -0500 - Scratch data relocated to new TMPDIR
+- All scratch data moved from `/tmp/opencode` to `$TMPDIR/opencode` (`~/tmp/opencode` here: 9,235 entries, ~6.9 GB, verified identical before deleting the source); eight loose RE artifacts moved to `legacy-tmp-root/` under the new location. `/tmp/opencode` remains as a compatibility symlink so existing tooling and tests keep working. `/tmp` usage dropped from 95% to 8%. No repo code changed; see `docs/status-handoff.md` for a resumable status snapshot.
+
+## 2026-11-28 19:00:00 -0500 - Material validator caveat
+- Recorded that `validate_materials` also flags native GTR2 meshes (69/3,000 sampled), so warnings are advisory. Only 10 distinct rF1-only material names are flagged; no automatic rewrite is claimed because stage strings reference original names. Full-tier test added.
+
 ## 2026-11-28 19:00:00 -0500 - GTTF +16 engine coupling
 - Found frame +16's unclamped values couple weakly to engine +32 (median |r| 0.152 vs 0.020 permuted), unlike the +8/+16 clamp artifact. Full-tier permutation-controlled test added.
 
+## 2026-11-28 18:30:00 -0500 - SimBin sibling carry-over matrix
+- Measured same-name `.gmt` identity against GTR2: BMW M3 Challenge 26/26, GTL 25/26, Race07Vanilla 0/26, Race07Complete 2/26, Volvo 0/6. BMW also shares identical `.cam`/`.hed`. Full-tier test added.
+
 ## 2026-11-28 18:30:00 -0500 - GTR2 UV block negative
 - Documented that sampled GTR2 meshes lack a 16-byte extra UV vertex block, so converted UVs cannot be validated with current parser; full-tier regression test added.
+
+## 2026-11-28 18:00:00 -0500 - GTL copy-vs-convert corpus rule
+- Established a corpus-backed copy rule for GTL→GTR2: 25/26 shared `.gmt` meshes are byte-identical (safe to copy), while every shared text config (`.aiw`, `.cam`, `.gdb`, `.trk`, `.aud`, `.car`, `.hdc`, `.tyr`, `.dmg`, `.rcd`) differs and must be converted. Full-tier test added.
 
 ## 2026-11-28 18:00:00 -0500 - Full suite regression evidence
 - A full-tier run completed: **574 tests, 0 failures, 0 errors, 2 skipped, 3009 s** across 54 modules. Caveat: the run was started at the commit `b7fa803`-era tree; subsequent commits (f0/GTTF invariance work) have only quick-tier and targeted full-tier regression evidence, not a fresh full rerun.
@@ -4579,110 +4134,280 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-28 17:45:00 -0500 - mesh-0 f0 vs mesh count
 - Verified mesh-0 f0 half-sum tracks GMT mesh count (r≈0.13 vs 0.009 permuted); full-tier distribution-preserving test added.
 
+## 2026-11-28 17:34:20 -0500 - Verified whole-game refresh
+- A single-version refresh of all 24 converted Race07 items (11 tracks, 13 cars) finished with 0 invalid items, 0 physics warnings and 10,772 meshes / 4,935 textures / 1,403 materials / 175 RaceGMT meshes. All remaining unresolved references are 24 genuinely absent or ambiguous shared track textures; no car mesh dependencies remain. This is offline structural validation only.
+
+## 2026-11-28 17:30:00 -0500 - Tree validator checks HAT structure
+- `gtl_to_gtr2.py --validate` now runs the HAT structural validator on files under `HAT_Dedicated` (real GTR2 tree still reports 0 problems). Full-tier metamorphic test adds a corrupted HAT and confirms detection.
+
 ## 2026-11-28 17:15:00 -0500 - f0 CLI report
 - Added `gmt_tool.py f0 FILE` to report per-mesh marker halves, deltas and near-equal counts; regression test added.
+
+## 2026-11-28 17:06:25 -0500 - Whole-game coverage in the status dashboard
+- `conversion_status.py --whole-game DIR` summarises a driver manifest by items, tracks/cars, validity and per-dimension coverage (meshes, textures, materials, animations, physics, dependencies). Joined `<VEHDIR>WTCC_2007\...` search-path tokens are now parsed, recovering 75 shared meshes for the BMW 320si 2008 variant car.
+
+## 2026-11-28 17:05:00 -0500 - CAS search paths and shared tire files
+- Vehicle conversion now honours `.cas` `SearchPath` declarations (in order, case-insensitive) before corpus fallback, recovering 83/73 shared meshes for the Chevrolet Lacetti/SEAT Leon 2008 variant cars that previously reported them as ambiguous or missing. `.hdc` `TireBrand` values that resolve to a unique shared `.tyr` are copied in, restoring tire-radius physics checks for five teams that ship no local tire file.
+
+## 2026-11-28 17:00:00 -0500 - HAT structural validator
+- Added `media_tool.validate_hat()` and `hat-validate FILE`, checking the version marker, bisection count, record-table extent and grid parameters. Verified clean on all 197 local HAT files; a flipped count byte is detected. Full-tier corpus + metamorphic test added.
 
 ## 2026-11-28 16:45:00 -0500 - f0 mesh-0 distinctness
 - Found mesh 0's f0 halves/delta structurally distinct (median delta 314 vs 1 for later meshes; permutation baseline 0.1). Full-tier regression test added.
 
+## 2026-11-28 16:41:00 -0500 - Nested includes and shared style variants
+- Vehicle conversion now expands nested `.car`/`.inccar` include chains (previously 9 files in Caterham/Radical teams left an unexpanded include and failed validation) and resolves numbered style variants from the shared corpus when a variant car ships no meshes of its own. Revalidated on Caterham and `Zonda_ R_GT`.
+
+## 2026-11-28 16:40:00 -0500 - Physics checks use fitted gear ratios
+- `vehicle_physics_checks.py` now selects gears via the `.hdc` `GearNSetting` indices into the flat `.grb` ratio pool instead of taking the first entries, with first-entry fallback for out-of-range final-drive settings. F3000 now derives 2.833 → 1.158 and a plausible 257 km/h top speed instead of six near-identical ratios. All 44 Race07 cars with gear files have in-range indices and strictly descending selected sets.
+
+## 2026-11-28 16:30:00 -0500 - rF1 tree conversion write mode
+- `rf1_to_gtr2.py <source-dir> <target-dir> --tree` now writes every archive as a validated type-0 `.gtr` preserving relative paths; `--tree --check` remains write-free. Full-tier test added.
+
 ## 2026-11-28 16:15:00 -0500 - f0 index terminology clarified
 - Verified material_index equals mesh ordinal in 99.97% of meshes; f0 invariants are with respect to mesh position in the GMT. Regression test added.
+
+## 2026-11-28 16:13:45 -0500 - CAS dependency false positives removed
+- Vehicle conversion now ignores commented-out `MeshFile=` lines and understands style selectors such as `WHEEL_STYLE<1>.gmt` (satisfied by the numbered variants already in the archive). In a six-item whole-game batch this removes all 19 Amazon and 22 Mini false missing-mesh reports and the eight F3000 style-token reports; genuinely absent meshes remain reported.
+
+## 2026-11-28 16:10:00 -0500 - Generated HATs carry midpoint heights
+- `generate_hat_skeleton()` now writes the three cached edge-midpoint heights (leaf offsets 4/12/20) from the endpoint heights of each supplied triangle instead of copying them from the template. Corpus evidence: the cached floats match endpoint averages within 1e-3 on 92-94% of sampled real leaves; they are not stored as extra record-table vertices. Added a regression for generated and real HATs.
+
+## 2026-11-28 16:03:18 -0500 - Reliable whole-game conversion cache
+- The resumable Race07 driver now invalidates cached items when converter code, shared assets or GTR2 templates change (hash of the local import closure plus corpus file stamps), uses path-aware source stamps instead of a collision-prone size/mtime sum, and reports per-dimension coverage for tracks, cars, meshes, textures, materials, animations, physics and dependencies.
+
+## 2026-11-28 16:00:00 -0500 - Material-prefix archive audit
+- Added `validate_materials.py --archive [--json]` to report SimBin surface-prefix gaps across every GMT in an rF1 MAS archive (149 warnings in 2,001 sampled GMTs; Brianza.mas 78). Names are not rewritten — stage strings can reference them.
 
 ## 2026-11-28 15:45:00 -0500 - f0 half-sum invariant
 - Verified f0's paired-half mean inversely tracks material index (r -0.264 vs 0.006 permuted); full-tier distribution-preserving test added.
 
+## 2026-11-28 15:30:00 -0500 - RaceGMT column 0 decoded
+- Column 0 of RaceGMT's 36-byte triangle record is a unit-length horizontal projection of world (x,y): `0.180519*x + 0.983573*y`, 10.4 deg from +y, holding to <0.00045 across 240 records in five variants. Column 4 remains unassigned (linear fit residual 0.22). Full-tier test added.
+
 ## 2026-11-28 15:15:00 -0500 - f0 paired-ID sign invariant
 - Found f0 half-difference sign family-stable (53.4% vs 18.4% permuted) and skewed negative for material-index-0 meshes (−0.325 vs 0.007). Full-tier distribution-preserving test added.
+
+## 2026-11-28 15:00:00 -0500 - HAT on-disk node-array negative
+- Searched HAT tails with the corrected b40 index bound: valid node-index windows are 27-36x enriched over a shuffled control but uniformly distributed across all 34 byte phases (max/mean 1.05, longest stride-34 run 5). Rules out a contiguous on-disk 34-byte node array; the typed-tree framing transform remains undecoded. Permutation-controlled full-tier test added.
 
 ## 2026-11-28 14:45:00 -0500 - GSC material preservation
 - Verified converted GSC meshes keep a parseable material library with named materials (40/40); full-tier regression test added.
 
+## 2026-11-28 14:30:00 -0500 - HAT 34-byte node frame pinned from code
+- Pinned the HAT node frame field offsets from GTL.exe code evidence: exact 34-byte read, 21-bit field at +24, packed pair at +28, u16 at +32, six u32 child fields at +0..+23, three indices into the 16-byte record table, and a signed control byte dispatching node-count vs 16-byte-record branches at a 92-byte runtime stride. Full-tier code-evidence test added; the on-disk framing transform remains undecoded.
+
 ## 2026-11-28 14:15:00 -0500 - f0 index-0 threshold
 - Found a sharp f0 half-delta threshold: index-0 meshes have 13.8% near-equal halves vs 61.5% for higher material indices. Full-tier distribution-preserving permutation test added.
+
+## 2026-11-28 14:00:00 -0500 - Raw texture extraction CLI
+- Added `mas_tool.py extract --as-bmp`, writing 16-byte-header raw RGB members (SCGT/F12001) as real 24-bit BMP files instead of headerless blobs.
 
 ## 2026-11-28 13:45:00 -0500 - f0 half-delta invariant
 - Found f0's paired-half delta inversely tracks local material index (r -0.21 vs 0.004 permuted) in multi-material meshes. Full-tier permutation-controlled regression test added.
 
+## 2026-11-28 13:40:00 -0500 - Physics checks in conversion reports
+- Vehicle conversion reports now include an independent physics analysis, and the whole-game report groups physics warnings across all converted cars. Converted Amazon reports 200.6 hp derived with no warnings.
+
+## 2026-11-28 13:30:00 -0500 - F12001 raw textures decode
+- Verified all 279 `Entry.type == 2` members in `../F12001` are raw 16-byte-header 24-bit RGB textures and decode to valid BMPs via the shared `scgt_raw_texture_to_bmp()` helper; corpus-wide test added.
+
+## 2026-11-28 13:25:00 -0500 - Independent physics validation
+- Added `vehicle_physics_checks.py`: derives peak power from the torque curve, gear ratios and final drive from `.grb` (handling selectable ratio tables and bevel entries), theoretical speed by gear, traction-limited first-gear acceleration, suspension frequency and brake deceleration, then cross-checks derived power against the declared `Horsepower`. Converted Amazon derives 200.6 hp vs 200 declared (0.3% error), 224.6 km/h top gear and no warnings; torque curve and gear ratios are verified preserved. CLI: `vehicle_physics_checks.py <tree> [--compare SOURCE]`. Quick-tier tests added.
+
 ## 2026-11-28 13:15:00 -0500 - GTTF slot 44 packed signal
 - Decoded remaining GTTF slots as signed 16-bit halves: slot +44 tracks path_f4 (median |r| 0.071 vs 0.013 permuted); others at chance. Full-tier permutation-controlled test added.
+
+## 2026-11-28 13:05:00 - Archive-member index and stock-asset fallback
+- `corpus_assets.AssetIndex` now indexes archive members (`.gtr`/`.gtl`/`.mas`) with `resolve_archived()`, so references can be checked against stock target-game archives with the same unique-content rule. The track converter uses this as a last resort after source and target-corpus resolution; Marrakech now recovers `BLACKWHITE.TGA` from GTR2's `DrivingSchool.gtr`, leaving six genuinely absent/ambiguous references. `metal.dds` has multiple distinct payloads in GTR2 archives and is correctly left unresolved. The whole-game driver shares one target index across items and gained `--only NAME` filtering.
+
+## 2026-11-28 13:00:00 -0500 - Full-tier suite green
+- Verified `tests.test_corpus_deep2`: 264 tests, 0 failures (2,363 s, full tier), confirming the corrected full-tier expectations and all accumulated findings pass together. Normal tier also green: 263 tests, 0 failures in 239 s (within the 300 s budget).
+
+## 2026-11-28 12:45:00 -0500 - Whole-game conversion driver and shared asset index
+- Added `corpus_assets.AssetIndex`: a content-addressed basename index with lazy on-disk hash caching and explicit confidence levels (`local`, `search`, `unique`, `ambiguous`, `missing`). Both Race07 converters now accept a shared index; local and TRK SearchPath matches still take precedence over corpus-wide unique-content matches.
+- Added `race07_whole_game.py`: discovers all 100 convertible locations/teams, converts them incrementally with a manifest, caches asset hashes, groups unresolved references by basename in a consolidated report, and supports `--kind`, `--limit`, `--no-resume` and `--dry-run`. Verified on bounded runs (2 locations, 2 cars) and resume (1.3 s vs 140 s). Quick and normal-tier regressions added. Structural/offline only — not in-game acceptance.
 
 ## 2026-11-28 12:45:00 -0500 - f0 material index baseline corrected
 - A f0/material-index association was traced to a flawed permutation baseline (uniform instead of index-distribution-preserving); corrected baseline shows no signal. Probe discarded.
 
+## 2026-11-28 12:30:00 -0500 - RaceGMT f32 columns are positional
+- Found that three per-triangle f32 columns in `RaceGMT\0` meshes track the per-file header bounding-box translation exactly (f32 precision across five `PEOPLE_STAND` variants); `(f3, f1, f2)` is a world-space position inside the header bbox for all records. Columns 0 and 4 remain unassigned. Full-tier test added.
+
+## 2026-11-28 12:25:00 -0500 - Vehicle pipeline transfers engine values
+- The vehicle converter now transfers `.eng`/`.grb` values into GTR2 templates with `convert_phys_config()`, so torque curves and gear tables survive conversion instead of being copied as Race07 files. Verified on Amazon (33-point torque curve preserved, structurally valid output).
+
+## 2026-11-28 12:15:00 -0500 - Vehicle sampling fixes
+- Sampled four diverse Race07 cars: MoTeC_ADL2, Charger, F3000 and WTCC_2006 (1,435 JCA files, 736 meshes) all convert with 0 failed meshes and structurally valid output after two fixes. Corpus-fallback meshes are now decrypted before archiving (a JCA-wrapped `CHEVROLET_LACETTI_HEADLIGHT_RF.gmt` had leaked raw), conflicting duplicate basenames are reported instead of raising, and archive member case is preserved. Added a synthetic encrypted-fallback regression.
+
 ## 2026-11-28 12:15:00 -0500 - GTTF +8/+16 correlation corrected
 - Re-examined the +8/+16 steering correlation: median |r| 0.675 across all frames collapses to 0.146 when +16's clamped frames are removed. Earlier "steering coupling" and sign-vs-heading claims are marked superseded; regression test now asserts the artifact.
+
+## 2026-11-28 12:00:00 -0500 - Race07 vehicle-tree conversion
+- Added `race07_vehicle_to_gtr2.py`: decrypts a Race07 car tree, expands `.car` stub `include=` directives into standalone files, applies GTR2 config rewrites while adding only genuinely absent template keys (so Race07's own driver positions, steering axis and aerodynamic values are preserved), packages meshes/textures into a type-0 `.gtr`, and inserts the `MASFile=` reference into `.cas`. A conservative corpus fallback recovers four uniquely-identifiable shared driver meshes. Verified on Amazon (66 meshes, 5 car stubs, 0 failures, 20 genuinely absent mesh refs reported) with structural validator and quick-tier regressions. Not in-game validated.
+
+## 2026-11-28 12:00:00 -0500 - Fix stale full-tier expectations
+- Updated two full-tier tests whose expectations predated legitimate parser improvements: GTR2 extra-stream three-value rate is 20.4% (not 46.7%) after commit 29d6090 broadened stream extraction, still far above the 0% shuffled baseline; all 9 GTR2 replay summaries are well-formed after the v1.05 validation added in feb3fd4 (previously 8/9). Documentation figures synced.
 
 ## 2026-11-28 11:45:00 -0500 - GTTF path heading validation
 - Path-record heading follows atan2(dx,dz) using its own x/z fields (median coherence 0.973 vs 0.086 permuted), independently confirming reconstructed world x. Full-tier regression test added.
 
+## 2026-11-28 11:40:00 -0500 - Strict Delaunay HAT generation rejected
+- Tested the Delaunay hypothesis directly via empty-circumcircle checks on seeded HAT leaves: only 27–33% of real leaves qualify across three GTR2 tracks (vs 2.5% for local-random controls). A pure Delaunay generator cannot reproduce HAT topology; the bisection-node grammar remains the more plausible producer model. Recorded with bounded method details in the negative-results index and research log.
+
+## 2026-11-28 11:30:00 -0500 - Replay u16 sum is not speed
+- Ruled out the sum/mean of the four replay u16 wheel-like values as a speed channel (correlations -0.21..+0.17, positive in 2/8 replays); full-tier guard added.
+
+## 2026-11-28 11:20:00 -0500 - GTR2-only config keys added to Race07 trees
+- `race07_to_gtr2.py` now adapts copied `.gdb`, `.aiw` and `.ani` files with GTR2 templates, adding 15 session keys, `scrpos`/`scrori` and missing motion blocks, and references `Misc.gtr` in the rewritten TRK. `validate_gtr2_tree()` on converted Macau_2008 went from 9 problems to 0 (with shared archives accounted for). Normal-tier regression added.
+
 ## 2026-11-28 11:15:00 -0500 - f0 split accessors
 - Added `gmt_format.split_f0()` and `gmt_tool.py info --meshes` f0 reporting; regression test added.
+
+## 2026-11-28 11:05:00 -0500 - Corpus-wide texture fallback and track sampling
+- `race07_to_gtr2.py` now resolves texture references that remain after the TRK SearchPaths against all Race07 location folders, accepting a basename only when every copy has identical bytes (recovers 4 Chayka textures; ambiguous `01.dds` and 9 genuinely absent names stay reported). Sampled 8 additional tracks: all 8 produced structurally valid trees with 0 failed meshes; Zolder09 and MidOhio contributed 110 and 288 additional RaceGMT conversions. Normal-tier regression added.
+
+## 2026-11-28 11:00:00 -0500 - GTL validator JSON output
+- `gtl_to_gtr2.py --validate --json` emits problems as a JSON array for batch pipelines; full-tier test added.
+
+## 2026-11-28 10:45:00 -0500 - Physics config value transfer
+- `text_convert.convert_phys_config()` transfers values from `.eng`/`.grb` configs into a GTR2 template: single-occurrence keys are value-replaced while repeated keys (`RPMTorque` curves, per-section `ratio`/`bevel` gear tables) are block-replaced with the source's full set of lines. JCA-wrapped sources (146 Race07 `.eng`/`.grb` files) are decrypted transparently; template-only keys, comments, sections and line endings are preserved. CLI: `--phys-to-template`. Real-corpus and synthetic tests added.
 
 ## 2026-11-28 10:45:00 -0500 - GTTF CLI fields
 - The `--frames` CLI now reports reconstructed world position, engine speed, slot-48 channels and path control values; regression test added.
 
+## 2026-11-28 10:30:00 -0500 - RaceGMT triangle CLI
+- `race_gmt.py --triangles FILE` reports the decoded 36-byte record framing (count, groups, first records).
+
+## 2026-11-28 10:28:28 -0500 - Race07 whole-track conversion pipeline
+- Added `race07_to_gtr2.py`: converts a Race07 location tree into a GTR2 tree with a real `.gtr` archive, a rewritten TRK, and copied config files. It decrypts JCA-wrapped configs (198 across 66 tracks) and DDS/TGA textures (40/40 in Macau_2008), converts all `RaceGMT\0` meshes via `race_gmt.to_gtr2_gmt()`, resolves texture references against the source TRK's `SearchPath` directories (13 shared textures recovered for Marrakech), deduplicates identical basenames, and reports unresolved references. `validate_output()` checks archive type, GMT magic/mesh tables, plaintext members, and the TRK MASFile reference. Verified on Marrakech (1339 meshes, 65 RaceGMT, 0 failures), Macau_2008, Monza and Brands_Hatch_2008; quick and normal-tier regressions added. This is structural conversion, not in-game acceptance.
+
 ## 2026-11-28 10:15:00 -0500 - f0 halves family-stable
 - Both f0 halves repeat across cross-corpus material families (16.3% / 17.3% vs 0.2% / 0.5% permuted), supporting paired authoring IDs. Full-tier permutation-controlled test added.
+
+## 2026-11-28 10:00:00 -0500 - RaceGMT triangle-record framing
+- Added `race_gmt.read_triangle_records()`: the 36-byte payload records decode as `3 u16 indices, u16 pad, u32 group, u32 ordinal, 5 f32` (refining the earlier "6 zero bytes" reading). Verified on 48 records in five groups for `PEOPLE_STAND_01..05`; f32 semantics remain unknown and no universal layout is claimed.
 
 ## 2026-11-28 09:45:00 -0500 - f0 shader registry negative
 - Showed f0 halves cannot index the 94 shipped .psh/.vsh shaders (f0 spans >1,000 values) and stage-name hashes match at chance. Full-tier regression test added.
 
+## 2026-11-28 09:30:00 -0500 - Remaining CLI regression coverage
+- Added full-tier tests for `text_convert.py` (check mode writes nothing, write mode matches the API), `batch_convert.py --limit 1` (one member per family), and `simbin_events_tool.py --ghost-line`.
+
 ## 2026-11-28 09:15:00 -0500 - f0 packed halves
 - Found f0's two u16 halves are nearly equal in 49.2% of 20,005 markers (vs 1.4% permuted; <=4 in 74.8%), indicating two closely related identifiers rather than one arbitrary number. Full-tier permutation-controlled test added.
+
+## 2026-11-28 09:00:00 -0500 - Decode F1 2000 type-2.5 BMP members
+- `mas_tool.decode_type25_member()` decodes 315 of 319 previously undecoded `Entry.type == 2` BMPs in `../F12000`: a 14-byte overread past the declared `zsize` completes the zlib stream to exactly `size` pixels (power-of-two RGB dimensions). Pixels are exposed via `Entry.decoded`; raw blobs stay lossless for round-trips. Four tiny `TRANS.BMP` blobs are classified but not converted.
 
 ## 2026-11-28 08:45:00 -0500 - GTTF +48 accessors
 - Added `frame_slot48()` / frame fields `slot48_low` and `slot48_high` so the two packed signed channels are available to downstream tooling; regression test added.
 
+## 2026-11-28 08:30:00 -0500 - GTL tree conversion CLI
+- Added `gtl_to_gtr2.py <source-dir> <target-dir> --tree [--templates DIR]` exposing the full `convert_tree()` path from the CLI; `--check` works in tree mode. Full-tier test confirms byte-identical output to the API and that check mode writes nothing.
+
 ## 2026-11-28 08:15:00 -0500 - GTTF +48 high half engine
 - Found the high signed 16-bit half of slot +48 tracks engine +32 (median |r| 0.122 vs 0.021 permuted); +48 now reads as two packed signed control channels. Full-tier permutation-controlled test added.
+
+## 2026-11-28 08:00:00 -0500 - Fix JCA auto-detection for configs/shaders
+- Fixed `media_tool.py jca-decrypt --key auto`: auto-detection now recognises JCA-wrapped text configs and shaders (previously reported "no known JCA key matched" for valid `.gdb`/`.gfx` files). Heuristics are shared with `decrypt_jca_text()`/`decrypt_jca_shader()`; full-tier CLI regression test added.
 
 ## 2026-11-28 07:45:00 -0500 - path_f4 gear trend
 - path_f4 decreases with gear index (median r -0.200 vs -0.005 permuted), supporting a throttle/demand interpretation on the reference racing line; path_f3 is not a brake flag. Full-tier permutation-controlled test added.
 
+## 2026-11-28 07:30:00 -0500 - CLI smoke guard
+- Added a full-tier smoke test that all 28 documented CLI entrypoints import and respond to `--help`.
+
 ## 2026-11-28 07:15:00 -0500 - GTTF path control channels
 - Exposed 24-byte racing-line record fields f3/f4 as frame attributes; f4 tracks engine +32 (|r| 0.502 vs 0.020 permuted), f3 tracks steering +8 (0.097 vs 0.015). Full-tier permutation-controlled test added.
+
+## 2026-11-28 07:00:00 -0500 - Full-corpus JCA and GTL-tree audits
+- Verified all 1,895 JCA-wrapped text configs across five corpora decrypt successfully; added a deterministic stratified full-tier regression test.
+- Audited a whole GTL GameData tree conversion: 944 files / 493 archives converted with zero structural errors; all 2,188 validator complaints are the documented template-dependent key additions (no archive/TRK problems).
 
 ## 2026-11-28 06:45:00 -0500 - GMT winding convention verified
 - Verified that GSC, rF1 and GTR2 meshes all share inverted face winding vs stored normals (reversed agreement 1.0); conversion correctly preserves index order. Full-tier regression test added.
 
+## 2026-11-28 06:20:00 -0500 - Text CLI decrypts JCA configs
+- Fixed `simbin_text_tool.py scn|cam|aiw|aiw-convert` to transparently decrypt JCA-wrapped configs; JCA-wrapped Race07 `.scn` files now report real search paths. Added a full-tier CLI regression test.
+
 ## 2026-11-28 06:15:00 -0500 - GTTF +36 AIW negative
 - Slot +36 shows no relation to AIW waypoint galpha/width/index (median |r| ~0.01); session-time values remain an inference. Full-tier regression test added.
+
+## 2026-11-28 05:50:00 -0500 - JSON validation report
+- `validate_conversion.py --json` now emits the offline validation report as machine-readable JSON for batch pipelines; full-tier test confirms it matches `validate()`.
 
 ## 2026-11-28 05:45:00 -0500 - f0 archive scope negative
 - Archive stem + material name set explains f0 in only 16.2% of groups (vs 28.7% for name set alone); f0 is not archive-scoped. Full-tier regression test added.
 
+## 2026-11-28 05:20:00 -0500 - Packed replay u16 floats ruled out
+- Ruled out replay u16 pairs as packed floats (28.7%/36.8% small-f32 rate vs 50.8% random-u32 baseline); recorded that shuffle controls cannot test distributional specialness.
+
 ## 2026-11-28 05:15:00 -0500 - f0 shader-index hypothesis negated
 - Disassembled GTR2.exe shader lookup helpers (fcn.005e54e0/005e55e0): they use a 1/2/3/99 stage-type enum, not f0; f0 has 4,364 distinct values in 20,005 samples. Full-tier regression test added.
+
+## 2026-11-28 04:50:00 -0500 - HAT body[0] negative
+- Characterized the HAT u32 after the version string: per-layout stable but no tested hash of signature/name and no meaningful float reading; remains opaque.
 
 ## 2026-11-28 04:45:00 -0500 - GTTF +48 signed half
 - Decoded slot +48 as two signed 16-bit fields: the low half tracks steering +8 at median |r| 0.503 vs 0.021 permuted (~24x). Units/sign remain unknown; full-tier permutation-controlled test added.
 
+## 2026-11-28 04:20:00 -0500 - Validator CLI regression
+- Added a full-tier test that `gtl_to_gtr2.py --validate` exits 0 with zero problems on the real GTR2 GameData tree.
+
 ## 2026-11-28 04:15:00 -0500 - GSC EXE static trace blocked
 - Documented that GSC-family EXEs are packer stubs (or retain loader strings without code xrefs), so static mesh-loader tracing is blocked; skip=4 validation remains empirical. Full-tier regression test added.
+
+## 2026-11-28 03:50:00 -0500 - External GMT exporter context
+- Recorded the official gMotor exporter note that vertex lists are capped at 65535, consistent with the format's 16-bit structures; f0 remains undecoded.
 
 ## 2026-11-28 03:45:00 -0500 - GTTF remaining slots study
 - Permutation-controlled study of +40/+44/+48/+52/+56/+60 vs reconstructed speed/steering/engine: only +48 shows above-chance coupling to +8 (median |r| 0.193 vs 0.018 permuted); others at chance. Full-tier regression test added.
 
+## 2026-11-28 03:20:00 -0500 - Restore normal-tier budget
+- Moved `test_gmt_relayout` and `test_fixtures` to the full tier so the normal tier runs 259 tests in 284 s (within the 300 s budget) under load; both modules still pass in full tier.
+
 ## 2026-11-28 03:15:00 -0500 - PHS runtime consumer negative
 - Searched all 29 shipped GTL/GTR2 EXEs and DLLs (including unpacked GTL.exe) for PHS/PHYSICS strings in ASCII and UTF-16: zero matches. No runtime consumer found; full-tier regression test added.
+
+## 2026-11-28 02:50:00 -0500 - AIW plaintext coverage guard
+- Confirmed all 357 local AIW files across seven corpora are plain text (none JCA-wrapped); full-tier guard added.
 
 ## 2026-11-28 02:45:00 -0500 - f0 material association quantified
 - Traced GTR2.exe GMT loader/shader fixup without finding an f0 assignment path; quantified f0 association with material identity (P(f0 equal|raw material equal)=0.347 vs 0.036 otherwise). Full-tier regression test added.
 
+## 2026-11-28 02:20:00 -0500 - Fix JCA text decryption of section-only configs
+- Fixed `decrypt_jca_text()`: configs with sections but no key/value `=` (e.g. Volvo's `DefTweak.gdb`) now decrypt correctly; added a four-corpus regression test.
+
 ## 2026-11-28 02:15:00 -0500 - GTTF gear bands and +36 negative
 - Using reconstructed world speeds, +32/speed clusters near F550 gear-ratio bands derived from .grb/.hdc/.tyr (p≈0.01 vs random bands); +36 is not path curvature (|r|<0.01). Two full-tier tests added.
+
+## 2026-11-28 01:50:00 -0500 - rF1 archived GMT end-to-end validation
+- Verified 253/253 converted GMTs from five rF1 track archives pass the full validator with the semantic bridge; bounded full-tier regression test added.
 
 ## 2026-11-28 01:45:00 -0500 - GTTF heading convention resolved
 - With world x reconstructed, ghost heading aligns with AIW x/z tangents as `atan2(dx,dz)` (median coherence 0.858 vs 0.404 previously). Full-tier regression test added.
 
+## 2026-11-28 01:20:00 -0500 - f0 signal is material-family level
+- Showed f0's material MI excess is essentially identical for exact names and 3-character prefixes (1.135 vs 1.094 bits), confirming a family-level rather than exact-name association. Permutation-controlled test added.
+
 ## 2026-11-28 01:15:00 -0500 - GTTF missing x reconstructed
 - Found the missing world x in the 24-byte pre-frame racing-line records (6th f32). `read_frames()` now exposes `x`/`world_position`; reconstructed speeds are plausible in all 29 ghosts (median 30 m/s vs 0.1 m/s before). Full-tier regression test added.
+
+## 2026-11-28 00:50:00 -0500 - Replay channel summary CLI
+- Added `simbin_events_tool.py <replay_dir> --summary`, printing per-replay steering/elevation channel correlations; full-tier CLI test added.
 
 ## 2026-11-28 00:45:00 -0500 - GSC conversion preserves vertex attributes
 - `gmt_layout.old_to_new_semantic()` now copies original 32-byte vertex records instead of rebuilding them, so converted GTR2 meshes keep source f0 markers, normals and f7 colours. Normal-tier regression test added.
 
+## 2026-11-28 00:20:00 -0500 - HAT b40-record negative
+- Ruled out the on-disk 16-byte table as the source of GTL.exe's b40 stream records (table ends at b44; later entries implausible); the derived-stream origin remains open.
+
 ## 2026-11-28 00:15:00 -0500 - GTTF header fields from GTR2.exe code
 - Recovered the GTTF/IRSR header field order from the unpacked `GTR2.exe` reader (`u8,u8,f32,u8,u32`) and exposed it on `EventFile`; the f32 is 10h/12h/13h in seconds across all 42 local event files. Full-tier regression test added.
+
+## 2026-11-27 23:50:00 -0500 - HAT reader array strides
+- Confirmed GTL.exe's HAT reader allocates b44 x 92-byte runtime nodes and b40 x 16-byte stream records; no exact tail-length decomposition exists. Code-evidence test extended.
 
 ## 2026-11-27 23:45:00 -0500 - Batch GSC conversion
 - Added a `gsc` family to `batch_convert.py`: encrypted GSC MAS members are decoded and converted to verified GTR2 GMTs (8/8 in the full-tier regression run).
@@ -4690,258 +4415,540 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-27 23:30:00 -0500 - GSC to GTR2 mesh conversion
 - Added `gmt_layout.gsc_member_to_gtr2()` and a `--gsc` CLI mode: encrypted GSC GMT members convert directly to GTR2-layout meshes with geometry preserved (150/150 sampled members, plus a 4-game normal-tier test).
 
+## 2026-11-27 23:20:00 -0500 - HAT node stream is memory-backed
+- Clarified GTL.exe stream methods (0x570070 fwrite, 0x5700c0 fread) and that the 34-byte node parser receives a separate heap buffer, not the file stream — explaining why raw tail bytes do not match the node layout.
+
 ## 2026-11-27 23:00:00 -0500 - GSC GMT geometry solved (ISI skip=4)
 - **Major fix:** the long-standing "region-specific mask" blocker was caused by decrypting ISI-encrypted GSC GMT members with `skip=1`. With the correct `skip=4`, `gmt_semantic.decode_gsc_member()` yields full geometry (positions, indices, faces) on **150/150** sampled members across Automobilista, StockCarExtreme, GameStockCar and Copa Petrobras de Marcas. Added full-tier regression test and corrected the documentation; `decode_gsc_xor_gmt()` is retained only as a historical artifact path.
 
-## 2026-11-26 16:30:00 -0500 - AIW Features capacity negative
-- Documented that AIW `[Features]` numbers are capacity defaults rather than section counts (startinggrid 104 vs GRID 36 typical); full-tier corpus-fact regression test added.
+## 2026-11-27 22:50:00 -0500 - Cross-format steering negative
+- Found replay pair-difference and GTTF +16 steering have incompatible standardized distributions (kurtosis 4.9 vs 635 with rare ±1 clamps); no joint calibration claimed.
+
+## 2026-11-27 22:20:00 -0500 - f0 association holdout validation
+- Confirmed the f0/material MI excess replicates on disjoint GTR2 archives (train 1.400 bits, holdout 1.486 bits vs shuffled baselines); independent-holdout regression test added.
 
 ## 2026-11-27 22:00:00 -0500 - GTTF heading vs AIW chain tangents
 - Found above-chance alignment of ghost +12 with AIW pointer-chain tangents in the mapped y/z plane (median best coherence 0.404 vs ~0.05 permuted) across 27 ghosts; convention varies by track. Permutation-controlled full-tier test added.
 
+## 2026-11-27 21:50:00 -0500 - RaceGMT opening record layout
+- Decoded RaceGMT's opening 36-byte records as `[3x u16 indices][6 zero bytes][u32 ordinal][5 f32]` with ordinal == record index in four models; full-tier test extended.
+
+## 2026-11-27 21:20:00 -0500 - HAT virtual read is plain fread
+- Confirmed the HAT stream vtable read method is a plain `fread` (no transform), so the 34-byte node stream must originate at a different file/position than the raw tail; documented as the remaining framing question.
+
 ## 2026-11-27 21:00:00 -0500 - GSC mask not metadata-derived
 - Tested 120 masked GSC GMTs against member size/zsize/flags and compressed-byte CRCs/Adler/sums: all matches at permutation baseline. Full-tier regression test added.
+
+## 2026-11-27 20:50:00 -0500 - Sync HAT tail status in FEATURES
+- Updated the HAT limitations to reflect the code-level findings: no runtime decoder for the per-record identifier, and the trailing stream is a typed 34-byte node tree whose framing/field semantics remain open.
+
+## 2026-11-27 20:20:00 -0500 - HAT CLI variant coverage
+- Extended the all-variants regression to check `media_tool.py hat-layout` on a Race07 `ver008` HAT, including grid parameters.
 
 ## 2026-11-27 20:00:00 -0500 - GSC mask not name-derived
 - Tested 120 masked GSC GMTs: magic/submesh XOR keys match member-basename hashes/length/first/last bytes only at chance level. Full-tier regression test added.
 
+## 2026-11-27 19:50:00 -0500 - GMT variant identification coverage
+- Extended the media-tool regression to assert all four loose/archived GMT variants: plain `gmt`, `gmt-jca`, `racegmt` and `gmt-gtr1`.
+
+## 2026-11-27 19:20:00 -0500 - All HAT header variants decode
+- Verified all three HAT header variants (gMb1.000f, gMb1.002f, ver008) expose the decoded grid parameters, declared counts, bisection relation and record count; full-tier coverage test added.
+
 ## 2026-11-27 19:00:00 -0500 - f0 raw-record hashes negative
 - CRC32/Adler/FNV/MD5 over raw material and stage records match f0 halfwords only at chance level across 20,005 meshes. Full-tier regression test added.
+
+## 2026-11-27 18:50:00 -0500 - Guard rf1 CLI structural opt-out
+- Verified `rf1_to_gtr2.py --structural` still selects the legacy bridge (`decrypt+layout`) while the default uses the semantic one; extended the CLI regression test.
+
+## 2026-11-27 18:20:00 -0500 - HAT node framing gap
+- Tried parsing real HAT tails with the code-derived 34-byte node layout: no raw phase yields valid record indices and no zlib framing exists, so an additional stream transform remains unresolved. Full-tier guard added.
 
 ## 2026-11-27 18:00:00 -0500 - f0 set-hash negative
 - Tested sorted-concatenation CRC32/Adler/MD5 and XOR/sum of per-name CRC16 on 20,000 meshes: at most 4 matches to f0 halfwords, at chance level. The material-name group signal is not a simple set hash. Full-tier regression test added.
 
+## 2026-11-27 17:50:00 -0500 - HAT 34-byte node records decoded
+- Traced GTL.exe node parser 0x4503c0: 34-byte on-disk nodes with 21-bit and packed 10/11-bit fields plus three references into the 16-byte record table, explaining the measured 34-byte tail periodicity. Code-evidence test extended.
+
+## 2026-11-27 17:20:00 -0500 - HAT tail is a typed node tree
+- Traced GTL.exe's tail parser (0x451080): two u32 words plus a signed type tag in -3..2, then recursive 92-byte child nodes (0x4503c0). Explains the variable-length tail and all failed fixed-stride hypotheses; code-evidence test extended.
+
 ## 2026-11-27 17:00:00 -0500 - f0 material-name group signal
 - Permutation-controlled test over 74,547 meshes found same-f0 meshes share rare normalized material/stage name hashes 60× above baseline (8.06% vs 0.13%), though no simple hash reproduces the halfwords. f0 groups by material identity; encoding still unknown. Full-tier regression test added.
+
+## 2026-11-27 16:50:00 -0500 - HAT u32 has no runtime decoder
+- Confirmed GTL.exe's HAT record loop copies 4+8+4 bytes at stride 16 verbatim into runtime structures without interpreting the opaque u32; neither shipped executable decodes that field. Code-evidence guard extended.
+
+## 2026-11-27 16:20:00 -0500 - Cross-EXE HAT reader confirmation
+- Confirmed the decoded HAT header roles in a second executable: GTL.exe's reader at RVA ~0x452a10 reads the same version string/u32/four doubles and allocates 92 bytes per record. Code-evidence test extended.
 
 ## 2026-11-27 16:00:00 -0500 - GTTF +28 progress negative
 - Matched ghost frames to AIW waypoints in the mapped y/z frame: slot +28 shows median |r| 0.035–0.08 with waypoint index/chain rank/lap distance. It is not lap progress. Full-tier regression test added.
 
+## 2026-11-27 15:50:00 -0500 - f0 simple packing negative
+- Ruled out simple 16-bit packings of mesh/material counts, vertex/index counts and file size as GTR2 mesh-0 f0 markers (0 exact matches in 3,157 samples); consolidated with existing f0 negatives.
+
+## 2026-11-27 15:20:00 -0500 - Quantify f0 material association
+- Measured MI(material name, f0 low half) = 5.475 bits vs 4.249 permuted: a real ~1.2-bit excess, far from determining the marker. Permutation-controlled full-tier test added.
+
 ## 2026-11-27 15:00:00 -0500 - GTTF +32 peak-power RPM negative
 - Tested +32 ceilings against .eng peak-power RPM (6500 F550 / 8250 BMW): raw ratios 903.7 vs 768.1 differ by 15%, so no common engine-table RPM band explains the ceiling. Full-tier regression test added.
+
+## 2026-11-27 14:50:00 -0500 - Converted AIW semantic regression
+- Verified all 39 converted rF1 AIWs introduce no waypoint semantic problems; the only issue (Lienz_24H wp_perp norm) is source-side. Full-tier test added.
+
+## 2026-11-27 14:20:00 -0500 - PHS equivalent-data avenue closed
+- Verified no other local game generation ships a PHS-like physics container (text `.ini`/`.hed` instead); GTL's `Physics2.gtl` remains unique. Full-tier guard added.
 
 ## 2026-11-27 14:00:00 -0500 - f0 counts/bbox negative
 - Across 8,003 markers, f0 halfwords matching material/stage counts or bounding-box-derived values (1019) equal permutation chance (1057); no GMT-internal field explains the family-invariant marker. Full-tier regression test added.
 
+## 2026-11-27 13:50:00 -0500 - f0 mesh-0 filename-hash negative
+- Ruled out CRC32/adler32/MD5 of GMT member filenames as GTR2 mesh-0 f0 markers (0 exact matches in 3,157 sampled markers). Full-tier test added.
+
+## 2026-11-27 13:20:00 -0500 - Regression recheck and u32 enum negative
+- Normal-tier regression after the recent CLI/format changes: 266 tests, 0 failures (283 s). Ruled out a top-byte enum in the HAT u32 (all 256 values, exponent-style peaks); consolidated with existing u32 negatives.
+
 ## 2026-11-27 13:00:00 -0500 - SCE bounds vs GTR2 targets negative
 - Cross-checked SCE embedded physics bounds with GTR2 `.hdc`/`.tyr` validators: 16/19 shared HDV keys and 11/15 shared TBC keys have incompatible ranges; adapter must rescale/use templates. Full-tier regression test added.
+
+## 2026-11-27 12:50:00 -0500 - CAM header convention by generation
+- Documented that rF1/GTL CAMs carry a `gMa1` header while GTR2/Race07 CAMs start directly at StaticCam, whereas GTR2 AIWs retain the header; converters preserve source bytes until runtime evidence justifies stripping. Full-tier test added.
+
+## 2026-11-27 12:20:00 -0500 - small_a scale negative
+- Found no universal elevation-to-small_a scale (regression slopes vary ~91x across replays); consolidated into the existing elevation-channel test.
 
 ## 2026-11-27 12:00:00 -0500 - GTTF heading vs DSI tangent negative
 - Recomputed DSI tangents in the mapped y/z frame: best per-file coherence with ghost +12 is only 0.318 median across 27 tracks, with no dominant convention. Full-tier regression test added.
 
+## 2026-11-27 11:50:00 -0500 - RaceGMT opening record float check
+- Extended the RaceGMT payload regression: the first eight 36-byte records' five f32 fields are finite and bounded, while later records contain NaNs under the same stride, confirming the alignment is local.
+
+## 2026-11-27 11:20:00 -0500 - RaceGMT payload indexed-record start
+- Found a bounded RaceGMT payload structure: 36-byte records whose first eight u16 index triples are sequential (0,1,2)...(21,22,23) in four sampled models; later resets are model-dependent, so no full decoder claimed. Full-tier test added.
+
 ## 2026-11-27 11:00:00 -0500 - GTTF +16 steering-rate negative
 - Tested the +16 derivative across all 31 ghosts: median |correlation| 0.011 with +8 and 0.054 with heading rate — no steering-rate relationship. Full-tier regression test added.
+
+## 2026-11-27 10:50:00 -0500 - rF1 SearchPath corpus regression
+- Verified all 15 rF1 track directories convert their SCNs to the exact GTR2 two-line SearchPath pair (`Shared` plus track folder); full-tier regression test added.
+
+## 2026-11-27 10:20:00 -0500 - JCA key corpus usage note
+- Documented that all four JCA keys have round-trip tests but a 1,200-file sample across four corpora detected only `default` and `volvo` in shipped files; `raceroom_plr` and `old_raceroom` remain corpus-unexercised.
 
 ## 2026-11-27 10:00:00 -0500 - GTTF +16 pedal comparison negative
 - F550/M3 setups provide no 0..1 throttle/brake pedal ranges (only a blip value and mechanical settings), and +16 is negative in all 31 ghosts — not an unsigned pedal signal. Full-tier regression test added.
 
+## 2026-11-27 09:50:00 -0500 - f0-compare empty-list fix
+- `gmt_tool.py f0-compare` now treats two marker-free GMTs as equal (exit 0) instead of failing; regression test extended.
+
+## 2026-11-27 09:20:00 -0500 - Add f0 comparison CLI
+- `gmt_tool.py f0-compare A B` reports same-length/tail/first-marker equality for two GMTs, exposing the verified cross-game f0 preservation rule. Full-tier CLI test added.
+
 ## 2026-11-27 09:00:00 -0500 - GTTF +16 steer-lock negative
 - Both F550 and M3 .hdc setups imply a 15° (0.262 rad) steer lock; all 31 ghosts exceed it and 27 hit exactly 1.0, so +16 is not a raw steer angle. Full-tier regression test added.
+
+## 2026-11-27 08:50:00 -0500 - Tree check mode for rF1 converter
+- Added `rf1_to_gtr2.py <directory> --tree`, which checks every MAS/GTR/GTL archive under a directory with the semantic bridge and reports per-archive failures. Full-tier CLI test added.
+
+## 2026-11-27 08:20:00 -0500 - small_b lag negative
+- Cross-correlated replay small_b against elevation and heading rate over lags -10..+10: no consistent peak (best |mean r| < 0.15). Consolidated into the existing small_b negative test.
 
 ## 2026-11-27 08:00:00 -0500 - GSC GMT alignment approach blocked
 - Found zero same-name+same-size GMT pairs among 25,210 plain GTR2/GTL and 29,033 GSC members, so masked GSC meshes cannot be byte-aligned with plain counterparts to derive the bulk region mask. Full-tier regression test added.
 
+## 2026-11-27 07:50:00 -0500 - Document f0 absolute-delta trap
+- Clarified that `gmt_format.split_f0()` returns an absolute halfword delta; raw signed ordering is mixed. A spurious "nonnegative invariant" was caught and retracted before committing. Full-tier guard and methodology note added.
+
+## 2026-11-27 07:20:00 -0500 - Expose decoded HAT fields in media_tool info
+- `media_tool.py info <file.hat>` now reports the decoded polygon count, bisection-node count, record count and grid origin/inverse-cell parameters; regression test added.
+
 ## 2026-11-27 07:00:00 -0500 - GTTF steering vs DSI curvature
 - Correlated ghost +16 with DSI instructor-line curvature across 27 matched tracks: median r −0.171, median |r| 0.241, 17/27 above 0.2 — modest curvature relationship supporting steering semantics, exact units/sign unresolved. Full-tier regression test added.
+
+## 2026-11-27 06:50:00 -0500 - Steering channel lag negative
+- Cross-correlated the replay steering pair difference with heading rate over lags -5..+5: no sharp peak (best lag -1 only -0.180 vs -0.171 at lag 0). Consolidated into the existing steering signal test.
+
+## 2026-11-27 06:20:00 -0500 - HAT tail height-cache negative
+- Ruled out the HAT trailing stream as a flat copy of record-table heights (exact bit-pattern hits match shuffled controls). Consolidated into the existing tail test.
 
 ## 2026-11-27 06:00:00 -0500 - f0 stage-type matches refuted
 - Showed that f0 halfwords matching stage types (478/3006) is a small-integer artifact: permutation baseline 434 vs 440 observed. No stage-derived f0 semantics; full-tier regression test added.
 
+## 2026-11-27 05:50:00 -0500 - User-facing conversion paths use semantic bridge
+- `rf1_to_gtr2.py` CLI now defaults to the semantic bridge (`--structural` opts out) and `text_convert.convert_tree()` passes `relayout=True`, so user-facing conversions preserve all submeshes. Full-tier CLI regression test added; docs updated.
+
+## 2026-11-27 05:20:00 -0500 - Prefer semantic bridge for rF1 GMTs
+- Verified that rF1 GMT conversions must use the semantic bridge (`relayout=True`): 150/150 pass full validator checks vs 0/150 for the default structural bridge on multi-submesh sources. Full-tier regression test added.
+
 ## 2026-11-27 05:00:00 -0500 - GTTF steering-sign vs heading trend
 - Found the ± sign of the +8/+16 relation tracks net ghost heading trend (median 7.9 rad positive vs 4.74 rad negative; per-file r=0.583), while AIW waypoint order does not explain it. Full-tier regression test added; exact sign convention unresolved.
+
+## 2026-11-27 04:50:00 -0500 - Replay car-to-HDC negative
+- Ruled out per-car steering calibration from HDC files: replay car labels are 5-digit menu IDs absent from all shipped HDC configs. Full-tier guard added. Normal-tier regression after the recent module changes: 266 tests, 0 failures (270 s).
+
+## 2026-11-27 04:20:00 -0500 - HAT height scale negative
+- Ruled out a universal unit/normalisation law for the HAT height field (per-track B/elevation slopes vary >10x; no z-score or min-max fit). Consolidated into the existing elevation test.
 
 ## 2026-11-27 04:00:00 -0500 - GTTF +8 tracks steering
 - Detrended +8 and +16 on z/speed across 29 ghosts: median |correlation| 0.585 (24/29 >0.3), sign variable by track. +8 is steering/lateral-control-related; exact units/sign unresolved. Full-tier regression test added.
 
+## 2026-11-27 03:50:00 -0500 - Extend JCA autodetection regression
+- Added RaceRoomTheGame and RaceRoomTheGame2 media files to the JCA key autodetection test; both resolve to the volvo key via `detect_jca_key()` and `identify()`.
+
+## 2026-11-27 03:20:00 -0500 - HAT polygon count scales with grid area
+- Verified the decoded HAT polygon count tracks grid-covered area across 34 layouts (r=0.553, seeded permutation p=0.001); waypoint count is not a proxy (p=0.098). Full-tier test added.
+
 ## 2026-11-27 03:00:00 -0500 - GTTF missing-x reconstruction negative
 - Matched 773 Anderstorp ghost frames to DSI centerline points by y/z: +8 spans 1.56 m vs DSI x 685 m, with correlations −0.049 (x), 0.03 (z), −0.053 partial. No x reconstruction from +8; full-tier regression test added.
+
+## 2026-11-27 02:50:00 -0500 - GTL CAM/TRK conversion regression
+- Verified on the GTL Anderstorp tree that conversion preserves all CAM files byte-for-byte (CAM coordinates use a gMotor-wide negation convention) and emits GTR2-style TRK MASFile references (.gtr, teammaps2, Misc). Full-tier test added.
+
+## 2026-11-27 02:20:00 -0500 - HAT tail alignment negative
+- Ruled out 32-byte-aligned pointers in the HAT tail: the apparent 16.3% alignment enrichment matches a byte-shuffled control (16.6%). Consolidated into the existing tail test.
 
 ## 2026-11-27 02:00:00 -0500 - GTTF axes +0/+1 map to AIW y/z
 - Matched 27 GTR2 ghosts to AIW waypoints: ghost +0 reproduces AIW y endpoints within 0.4 m median (27/27 within 10 m), +1 reproduces z within 6.6 m median (21/27 within 10 m). AIW x has no counterpart in the frame; full-tier regression test added.
 
+## 2026-11-27 01:50:00 -0500 - HAT trailing stream writer evidence
+- Traced the post-record writer path (0x459610 / 0x45c3d0): 32-byte structures with 8-byte prefixes and variable linked-list metadata explain the trailing stream's lack of a fixed stride. Documented; no field-level decoder claimed.
+
+## 2026-11-27 01:20:00 -0500 - Decode both HAT auxiliary counts
+- Fully decoded the HAT header counts: body[36] is the input polygon count and body[40] is T(n), the recursive bisection-tree size from GTR2.exe function 0x45b1d0; verified 178/178 files with no saturation. Added `media_tool.hat_bisection_count()` and a full-tier test.
+
 ## 2026-11-27 01:00:00 -0500 - GTTF frame +8 bounded field
 - Verified frame +8 has a tightly bounded span (~1.66 m median) that does not match AIW elevation or lap progress, moderately smooth (lag-1 ~0.5); lateral-offset interpretation remains a hypothesis pending a coordinate transform. Full-tier regression test added.
+
+## 2026-11-27 00:50:00 -0500 - HAT writer record loop traced
+- Traced the HAT writer's record loop: 16-byte records are emitted from runtime pointers as [x][opaque u32 + height f32][z], with the count computed by 0x459480 and records in runtime-list order. Documented with the existing code-evidence finding.
+
+## 2026-11-27 00:20:00 -0500 - HAT writer found in dedicated EXE
+- Located the HAT writer in GTR2Dedicated.exe (RVA ~0x45e430): it emits the decoded 46-byte version string, u32 and four grid doubles, then the aux counts. Producer strings confirm HAT polynomials are fitted from track polygons via Gaussian elimination. Full-tier code-evidence test added.
 
 ## 2026-11-27 00:00:00 -0500 - GTL PHS reconstruction infeasible
 - Enumerated PAR2 packets in all five PHS members: only three RecvSlic bodies (384,004 bytes each, exponents 53/58/59, slice size 384,000) versus ~160 slices needed for the 61 MB updater (~1.9% coverage) with exponents 0–52 absent; reconstruction is infeasible from local data. Regression test added.
 
+## 2026-11-26 23:50:00 -0500 - GSC conversion normal quality check
+- Verified converted GSC normals are unit vectors for 130,853/130,855 sampled vertices; the two zero-length exceptions occur in one mesh at symmetric positions. Full-tier regression test added.
+
 ## 2026-11-26 23:30:00 -0500 - GTTF position transform negative
 - Fitted axis/scale/offset transforms of ghost positions to AIW waypoints (best median NN 10.3 m, no convincing fit) and found all 31 ghosts have one axis <2.71 m and one >307 m while AIW spans x≈685/y≈2/z≈395 m: ghost triples are track-local, not world XYZ. Full-tier regression test added.
+
+## 2026-11-26 23:20:00 -0500 - small_b longitudinal negative
+- Tested replay `small_b` against longitudinal acceleration (raw and per-second): mean r ~0.003, permutation p=0.89. Consolidated into the existing small_b negative test.
 
 ## 2026-11-26 23:00:00 -0500 - GTTF position-scale blocker
 - Found that position-derived speeds from GTTF frames are implausibly low in all 31 files (median of medians 0.53 m/s; all <2 m/s), so gear-ratio/wheel-speed cross-checks and AIW world-waypoint alignment cannot be performed from the +0/+4/+8 floats without a correct transform. Full-tier regression test added.
 
+## 2026-11-26 22:50:00 -0500 - RaceGMT header triple invariant
+- Verified the 12 header floats in all 643 RaceGMT files are four finite f32 triples with the third repeated as the fourth; corrected `race_gmt.py` guidance and CLI reporting. Full-tier test extended.
+
+## 2026-11-26 22:20:00 -0500 - RaceGMT container validation and CLI
+- Full-tier validation of `race_gmt.parse_header()` across all 643 `RaceGMT\0` meshes in Race07Complete (magic, name, constant flags, 12 bounding-box floats); `gmt_tool.py info` now reports these fields instead of meaningless standard-GMT header values. Payload geometry remains undecoded (36-/72-byte index-triple strides in some models, but no universal record layout).
+
 ## 2026-11-26 22:00:00 -0500 - f0 material-derived hypotheses negated
 - Tested 3,006 f0 markers against material offsets, stage-string offsets, name CRCs/sums and first-u16 words: only 2 chance matches (0.07%). f0 is family-invariant but not a direct GMT material offset/hash; full-tier regression test added.
+
+## 2026-11-26 21:20:00 -0500 - HAT fields separated by mutual information
+- Showed the HAT u32 carries no grid-position information (MI 7.765 bits vs 7.740 shuffled) while height B carries 4.86 bits; consolidates the u32 negatives with a permutation-controlled test.
 
 ## 2026-11-26 21:00:00 -0500 - f0 cross-corpus invariant
 - Compared 703 identically named mesh families across GTR2Steam/GTLSteam/BMWM3Challenge: 42.4% share byte-identical f0 marker lists (vs 1.1% random), often differing only in mesh-0's marker. Added full-tier regression test; halfword encoding still unresolved.
 
+## 2026-11-26 20:50:00 -0500 - Guard validator against GTR2 false positives
+- Added a corpus regression asserting `validate_gtr2_tree()` reports zero problems on the real GTR2 GameData tree (previously only checked on converted outputs). Full-tier test added.
+
+## 2026-11-26 20:20:00 -0500 - Replay cumulative-wheel trend negative
+- Confirmed that cumulative replay u16 totals track cumulative distance only as a shared monotonic trend; the per-frame four-wheel sum is at chance. Consolidated into the existing wheel-speed negative test.
+
 ## 2026-11-26 20:00:00 -0500 - GTR2 f0 LOD-family invariant
 - Full-corpus sweep (500 GTR2/GTL meshes) found 29.7% of multi-mesh LOD families share identical f0 marker lists vs 0% random baseline; exact material-index matches remain <25%. Added full-tier regression test; encoding still unresolved.
+
+## 2026-11-26 19:50:00 -0500 - f0 preserved cross-game except mesh 0
+- Established that f0 markers for submeshes at index >=1 are identical across 2,261/2,589 (87.3%) same-named GTR2/GTL meshes (permutation mean ~5), with only the first marker differing in 1,311 cases. Strengthens byte-for-byte f0 preservation in conversion; the mesh-0 difference has no simple transform (287 distinct XORs). Full-tier test added.
+
+## 2026-11-26 19:20:00 -0500 - HAT grid extent negative
+- Tested grid extent as a HAT↔track pairing validator: AIW waypoints fall inside a matching HAT's extent 11/11 times but also inside a mismatched HAT ~10.9/11, so no rule is promoted. Consolidated with the existing HAT negatives.
 
 ## 2026-11-26 19:00:00 -0500 - GTTF heading vs AIW negative
 - Cross-checked ghost `+12` heading against nearest AIW next-waypoint directions in all 29 GTR2 ghosts (3,606 samples): no coherent relation (R=0.026, median error 1.606 rad ≈ chance). Corrected the earlier single-sample cross-validation claim; full-tier regression test added.
 
+## 2026-11-26 18:50:00 -0500 - Replay channel CSV export
+- Added `simbin_events_tool.py FILE --channels`, which exports per-frame driver-state positions, heading and the verified steering-like/vertical-motion channels as CSV for cross-recording comparison. Full-tier CLI test added.
+
+## 2026-11-26 18:20:00 -0500 - Flag misplaced HAT files in conversion
+- `validate_gtr2_tree()` now flags `.hat` files outside `GameData/Locations/HAT_Dedicated`, since GTL/Race07 use different paths and cross-game HAT bodies are not compatible. Full-tier test added.
+
 ## 2026-11-26 18:00:00 -0500 - GTTF /1024 scale negated
 - Cross-checked the GTTF +32 ceilings with `.eng` rev limits: F550 7400 rpm vs BMW M3 8500 rpm give inconsistent raw/rev-limit factors (793.8 vs 745.5). The naive /1024 = RPM scale is negated; the signal stays engine-speed-like with unknown car-dependent normalization. Full-tier regression test and doc corrections.
+
+## 2026-11-26 17:50:00 -0500 - Batch GSC covers four corpora
+- Extended `batch_convert.py`'s GSC family from Copa Petrobras to GameStockCar, Stock Car Extreme and Automobilista. Sampled conversions pass 20/20 per corpus with full-tier tests over all four roots.
+
+## 2026-11-26 17:20:00 -0500 - HAT tail 34/77-byte periodicity
+- Found strong, cross-track byte-lag periodicity in the HAT trailing stream at strides 34 and 77 (11-16% agreement vs ~1.4% shuffled); no fixed record layout claimed yet. Full-tier test added.
 
 ## 2026-11-26 17:00:00 -0500 - SCE embedded numeric validators
 - Derived 245 numeric bounds from the 131 embedded StockCarExtreme vehicle configs and added `validate_sce_embedded_config()` with family-specific sentinel keys; all 131 files pass. Full-tier regression test.
 
+## 2026-11-26 16:50:00 -0500 - GDB class mapping negative
+- Established that rF1 GDB `Filter Properties` (track/season descriptors) and SimBin `SpecialClasses` (car-class tags) are semantically different with <10% token overlap; no cross-era class-mapping rule is derivable. Full-tier test added.
+
+## 2026-11-26 16:30:00 -0500 - AIW Features capacity negative
+- Documented that AIW `[Features]` numbers are capacity defaults rather than section counts (startinggrid 104 vs GRID 36 typical); full-tier corpus-fact regression test added.
+
+## 2026-11-26 16:20:00 -0500 - Hat u32 fractional negative
+- Characterized the HAT record u32 as a [0,1] fixed-point-like fraction with simple-fraction modes, but no universal quantization and no correlation with arc length or elevation; no decoder claimed. Full-tier test added.
+
 ## 2026-11-26 16:00:00 -0500 - SCE embedded reference/vocabulary checks
 - Parsed all 70 `.scn` files decoded from `StockCarExtreme/GSC.exe`: 543 MAS references all resolve (65 only via the EXE-embedded `AdPackStockcar.MAS`, with two capitalisations). Documented 131 embedded vehicle configs with family-specific vocabularies; added quick/full-tier regression tests.
-
-## 2026-11-26 15:00:00 -0500 - StockCarExtreme EXE cipher solved
-- Found the SCE `.keyMan` key schedule (type-1 resource *i* uses key `i + 11`; 204/204 valid LZMA headers) and added it to `gsc_exe_tool.py`; 207/218 SCE EXE resources now extract (`bolognahistoric.scn` → 212,880-byte `CUBEASF`). The prior "blocked" conclusion came from rejecting the valid LZMA props byte `0x5D`. Quick/full-tier regression tests.
-
-## 2026-11-26 14:00:00 -0500 - GSC GMT decoder geometry caveat
-- Corrected an overstatement: the XOR-masked GMT decoder restores file/submesh *structure* only — 0/150 sampled decodes had both plausible positions and faces. Added geometry-quality regression negative and updated decoder docs; no geometry should be used from these files without `read_gsc_geometry()` gating.
-
-## 2026-11-26 13:00:00 -0500 - GTTF slots 48/52/56/60 negatives
-- Verified sentinel-like full-range u32 values with no car-specific ceiling across all 31 files for slots +48/+52/+56/+60; +52's zero/sign clusters cover only ~17% of frames. Regression test added; no semantics promoted.
-
-## 2026-11-26 12:00:00 -0500 - GTTF slot +44 car-independence
-- Verified no car-specific ceiling or calibrated byte pattern in slot +44 across 31 files (all raw maxima >4.2B; byte44==byte46 fraction ~0.83 for both Ferrari and BMW); regression test added. No semantic promoted.
-
-## 2026-11-26 11:00:00 -0500 - GTTF slot +7 car-independence
-- Verified that slot +7's varying byte +31 has the same mode (0x40/0x41) and median (~64) for Ferrari F550 and BMW M3 files, with no car-specific invariant; regression test added. The exponent-artifact interpretation is corroborated; no semantic promoted.
-
-## 2026-11-26 10:00:00 -0500 - GTTF slot +40 negative
-- Verified across all 31 GTT files that slot +40 is not a counter or stable state (monotonic fraction ~0.56, time correlation ~0.025, cluster flips ~27% of frames); added raw accessor and regression test. No semantic promoted.
-
-## 2026-11-26 09:00:00 -0500 - GTTF slot +36 quantized-float shape
-- Verified that slot +36 is an exact quantized-float lattice (low 16 bits zero; mantissa high bits 8 or 12) in 98.5% of 47,239 frames, with a car-specific exponent shift; added detector and regression test. Physical semantics remain unresolved and earlier kinematic negatives stand.
-
-## 2026-11-26 08:00:00 -0500 - GTTF slot +32 engine-speed evidence
-- Found a car-specific ceiling in GTTF frame slot +32 (5,873,841 in 21/29 Ferrari F550 files, ~6.19M in BMW M3 files) with gear-shift-like drops; exposed as `frame_rpm()` / `read_frames()['rpm']` (≈5736/6190 at /1024). Ceiling and drops are regression-tested across all 31 GTT files; the interpretation remains labelled a hypothesis pending runtime confirmation.
-
-## 2026-11-26 07:00:00 -0500 - Partial decoder for XOR-masked GSC GMTs
-- Added `gmt_semantic.decode_gsc_xor_gmt()`: a magic-derived whole-file XOR mask now decodes 32/60 (Copa), 32/60 (GSC), 35/60 (SCE) and 39/60 (AMS) masked GMTs to real submesh geometry; region-specific-mask files remain blocked. Quick-tier regression test across four corpora.
-
-## 2026-11-26 06:00:00 -0500 - Opaque GSC GMT headers are XOR-masked
-- Refined the long-standing GMT blocker: 188/200 sampled opaque GSC GMTs carry the old-layout magic XORed with a constant byte; region-specific masks also reveal a `0x20004011` submesh header and a readable name/table in `PURCHASED.GMT`. Added deterministic detectors and a quick-tier regression test. No decoder is promoted — the mask schedule is still unknown.
-
-## 2026-11-26 05:00:00 -0500 - Embedded physics numeric validators
-- Added `validate_embedded_marcas_config()` with 174 corpus-derived numeric bounds and sentinel keys; all 17 EXE-embedded vehicle configs pass. Cross-check with GTR2 `.hdc`/`.tyr` bounds found incompatible ranges for 13/19 and 8/15 shared fields, documenting why direct name-based field copying cannot work. Quick-tier regression test.
-
-## 2026-11-26 04:00:00 -0500 - Embedded vehicle physics corpus
-- Decoded all 17 vehicle config resources embedded in `Marcas.exe` (`.hdv/.gen/.tbc/.pm/.sfx`), none of which have loose copies; documented their stable key vocabularies and added a quick-tier regression test.
-
-## 2026-11-26 03:00:00 -0500 - Embedded SCN reference invariant
-- Verified that all 6 `.scn` scripts embedded in `Marcas.exe` parse with the existing parser and contain 45 MAS references; the only references missing from loose game files point to `AdPackStockCar.MAS`, which exists solely as an EXE-embedded resource. Quick-tier regression test added.
-
-## 2026-11-26 02:00:00 -0500 - GSC EXE embedded resources decoded
-- Added `gsc_exe_tool.py` to list/extract resources embedded in GSC-family EXEs (`AXS.GS.0`): `.keyMan` GUID keys, Blowfish-CBC decryption, LZMA/LZ4 decompression. Verified against QuickBMS: 34/35 Marcas files and 626/627 AMS files byte-identical; StockCarExtreme's variant remains unsupported by both tools. New quick-tier and full-tier tests; mirror script documented in `docs/tools-reference.md`.
-
-## 2026-11-26 01:00:00 -0500 - Decrypted config invariants
-- Surveyed all 26 distinct decrypted gM configs and added `validate_decrypted_gm_config()`: 8 rFactor setups share 15 universal keys with tight gear/aero bounds; 18 GTR-family configs have per-family vocabularies and 24 bounded chassis/brake fields. Full-tier regression test, targeted run 1 s.
-
-## 2026-11-26 00:30:00 -0500 - Full tool-mirror accounting; JCA cross-check
-- Completed a full accounting of `../aluigi-mirror-261124/`: 4,405 files / 189.7 MiB indexed in `docs/aluigi-mirror-manifest.tsv` and 461 ZIPs in `docs/aluigi-mirror-archives.tsv`; HTML tool descriptions and techniques documented in `docs/tools-reference.md`. Cross-checked `jca_crypt.py`/`jca_tables.py` against wtcced 0.3.5 (magic, XOR byte, keys, version mapping, 3,090 identical Blowfish constants) with a regression test.
-
-## 2026-11-25 23:30:00 -0500 - Encrypted ISI configs decrypted; tool mirrors indexed
-- **Solved the encrypted `.svm` and gMb1.002f backlog**: added `isi_gm_crypt.py` implementing the rfactorgmdec stream cipher with documented game keynums; all 10 encrypted `.svm` files and all 18 gMb1.002f configs now decode to 100% printable text. Full-tier regression test over every encrypted file.
-- Indexed `../aluigi-mirror-261124/` (202M/4,405 files), `../quickbms-mirror/` (99M/1,025 files) and `../gtl-tools/` in new `docs/tools-reference.md`, plus `DEPENDENCIES.md`/`AGENTS.md`/`docs/corpus-reference.md`. Confirmed GTL's gMb 'Encryptomatic' cipher is distinct from rfactorgmdec and does not decrypt our files (nor vice versa).
 
 ## 2026-11-26 16:00:00 -0500 - AIW TELEPORT validator
 - Added `simbin_text_tool.validate_aiw_teleport()` covering index uniqueness, contiguous main runs, and optional pit-box indices >=100 across 447 AIWs. Full-tier regression test added.
 
+## 2026-11-26 15:50:00 -0500 - Decode HAT signature as spatial grid
+- Decoded the 32-byte HAT layout "signature" as four f64 spatial-grid parameters (origin_x, inv_cell_x, origin_z, inv_cell_z), matching GTR2.exe's 32x32 height-tree hash at RVA 0x45de40. Added `media_tool.hat_grid_params()` / `hat_grid_bucket()` and CLI `grid_params`; verified on 178 files (rF1/SCE use 64x64 grids). Full-tier test added.
+
 ## 2026-11-26 15:30:00 -0500 - AIW GRID/PITS validator
 - Added `simbin_text_tool.validate_aiw_grid_pits()` with GRID index/position parity and 2×/3× garage-to-pit ratios across 465 AIWs; documented single Brianza TeamIndex exception. Full-tier regression test added.
+
+## 2026-11-26 15:20:00 -0500 - Guard against cross-game HAT reuse
+- Documented and regression-tested that matching HAT layout signatures do not make bodies reusable across games (Brno 40,189 vs 41,530 records; only 3 identical). Conversion must keep HAT files game-specific.
+
+## 2026-11-26 15:00:00 -0500 - StockCarExtreme EXE cipher solved
+- Found the SCE `.keyMan` key schedule (type-1 resource *i* uses key `i + 11`; 204/204 valid LZMA headers) and added it to `gsc_exe_tool.py`; 207/218 SCE EXE resources now extract (`bolognahistoric.scn` → 212,880-byte `CUBEASF`). The prior "blocked" conclusion came from rejecting the valid LZMA props byte `0x5D`. Quick/full-tier regression tests.
 
 ## 2026-11-26 15:00:00 -0500 - GDB texture-reference negative
 - Documented that 252 GTR2/GTL/Race07 event GDB files contain no sky/texture/image references (Weather is a numeric 0–4 index). Full-tier corpus-fact regression test added.
 
+## 2026-11-26 14:50:00 -0500 - Identify hat field B as local elevation
+- Established that the .hat record's field B follows local road elevation at the record's (x,z): r=0.65-0.93 across six tracks with shuffled and circular-shift controls at zero; near-exact affine fit on flat Dubai. Supports the "height tree / surface cache" interpretation from GTR2.exe disassembly; no unit mapping claimed. Full-tier test added.
+
 ## 2026-11-26 14:30:00 -0500 - GDB race-setting bounds
 - Added `simbin_text_tool.validate_gdb_numeric()` with 17 corpus-observed race-setting bounds across 252 GTR2/GTL/Race07 event files. Full-tier regression test added.
+
+## 2026-11-26 14:20:00 -0500 - Fix hat record count from producer header
+- Corrected `media_tool.hat_record_count()`: it now reads the authoritative count declared in the HAT header (body offset 44) instead of a bounded scan that undercounted six GTR2 layouts by stopping at valid zero-valued records. The `hat-layout` CLI also reports all three declared header counts; verified on 178/178 files across nine corpora. Full-tier regression test added.
+
+## 2026-11-26 14:00:00 -0500 - GSC GMT decoder geometry caveat
+- Corrected an overstatement: the XOR-masked GMT decoder restores file/submesh *structure* only — 0/150 sampled decodes had both plausible positions and faces. Added geometry-quality regression negative and updated decoder docs; no geometry should be used from these files without `read_gsc_geometry()` gating.
 
 ## 2026-11-26 14:00:00 -0500 - TRK view-field validator
 - Added `simbin_text_tool.validate_trk_view_fields()` with FOV/clip/color/size bounds and TRUE/FALSE Clear validation across 152 GTR2/GTL/Race07 track scripts. Full-tier regression test added.
 
+## 2026-11-26 13:50:00 -0500 - Steering scale negative
+- Tested a fixed bicycle-model scale for the replay steering-like channel: median ratios vary by >3x across replays with inconsistent signs, so no universal calibration is claimed. Full-tier test added.
+
 ## 2026-11-26 13:30:00 -0500 - ANM bone-name negative
 - Documented that 13,005 ANM bone names across 904 archived animations resolve to mesh member names only twice (chance level); full-tier corpus-fact regression test added.
+
+## 2026-11-26 13:20:00 -0500 - GSC validator sample and hat u32 negative
+- Verified 150/150 GSC conversions pass the GSC-aware validator (40-member full-tier test added); ruled out LE/BE/byte-swapped/sign-flipped float readings of the .hat record u32.
+
+## 2026-11-26 13:00:00 -0500 - GTTF slots 48/52/56/60 negatives
+- Verified sentinel-like full-range u32 values with no car-specific ceiling across all 31 files for slots +48/+52/+56/+60; +52's zero/sign clusters cover only ~17% of frames. Regression test added; no semantics promoted.
 
 ## 2026-11-26 13:00:00 -0500 - TDF surface bounds
 - Added `simbin_text_tool.validate_tdf_numeric()` with 17 surface grip/bump bounds from 203 local `.tdf` files. Full-tier regression test added.
 
+## 2026-11-26 12:50:00 -0500 - Test tier rebalanced
+- Moved two corpus-wide tests (extended AIW galpha, rF1 tree conversion) from quick-tier modules to full tier so quick (30 s) and normal (261 s, 265 tests, 0 failures) stay within their budgets.
+
 ## 2026-11-26 12:30:00 -0500 - CAM numeric bounds
 - Added `simbin_text_tool.validate_cam_numeric()` with 14 corpus-observed field bounds across 258 GTR2/GTL/Race07 `.cam` files. Full-tier regression test added.
+
+## 2026-11-26 12:20:00 -0500 - f0 stage-index negative
+- Ruled out f0 bytes as stage-string counts/indices (0.77% hit rate vs 0.78% chance). Full-tier test added.
+
+## 2026-11-26 12:00:00 -0500 - GTTF slot +44 car-independence
+- Verified no car-specific ceiling or calibrated byte pattern in slot +44 across 31 files (all raw maxima >4.2B; byte44==byte46 fraction ~0.83 for both Ferrari and BMW); regression test added. No semantic promoted.
 
 ## 2026-11-26 12:00:00 -0500 - RCD numeric bounds
 - Added `simbin_text_tool.validate_rcd_numeric()` with 19 driver-stat bounds over 3,310 local `.rcd` files; widened envelopes to include generated/modded values. Full-tier regression test added.
 
+## 2026-11-26 11:50:00 -0500 - Hat tail float negative
+- Showed the trailing stream's float-likeness is entirely explained by its byte histogram (byte-shuffled control matches 48.5% vs 48.8% observed), so no float-record decoder applies. Full-tier test added.
+
 ## 2026-11-26 11:30:00 -0500 - CAM ControlPoint negative
 - Added `parse_cam_control_points()` and documented that 290 ControlPoint coordinates in GTR2/GTL/Race07 CAM files are camera-path spline nodes, not AIW waypoint references. Full-tier corpus-fact regression test added.
+
+## 2026-11-26 11:20:00 -0500 - Document decoded replay channels
+- Refined small_a: raw per-frame elevation delta fits slightly better than per-second velocity; synced FEATURES/CAPABILITIES with the decoded steering-like and vertical-motion channels.
+
+## 2026-11-26 11:00:00 -0500 - GTTF slot +7 car-independence
+- Verified that slot +7's varying byte +31 has the same mode (0x40/0x41) and median (~64) for Ferrari F550 and BMW M3 files, with no car-specific invariant; regression test added. The exponent-artifact interpretation is corroborated; no semantic promoted.
 
 ## 2026-11-26 11:00:00 -0500 - GEN mesh-config validator
 - Added `simbin_text_tool.validate_gen_numeric()` for LOD distance ranges and ReflectPlane unit/zero-fourth invariants across 272 rF1-era `.gen` files; documented that SimBin installs ship none. Full-tier regression test added.
 
+## 2026-11-26 10:50:00 -0500 - Driver u16 wrap modulus negative
+- Searched wrap moduli 1024..65536 for a wheel-speed channel in the replay u16s; none produced a consistent speed correlation. Full-tier test added.
+
 ## 2026-11-26 10:30:00 -0500 - VEH key/eyepoint validator
 - Added `simbin_text_tool.validate_veh_numeric()` covering seven universal keys and Eyepoint vector bounds across 371 rF1-era `.veh` files. Full-tier regression test added.
+
+## 2026-11-26 10:20:00 -0500 - f0 CRC16 negative
+- Ruled out CRC16-CCITT/IBM of material and stage names as f0 bytes (hit rates ~0.6% vs 0.78% chance). Full-tier test added.
+
+## 2026-11-26 10:00:00 -0500 - GTTF slot +40 negative
+- Verified across all 31 GTT files that slot +40 is not a counter or stable state (monotonic fraction ~0.56, time correlation ~0.025, cluster flips ~27% of frames); added raw accessor and regression test. No semantic promoted.
 
 ## 2026-11-26 10:00:00 -0500 - WAV chunk validator
 - Added `media_tool.wav_chunks()` and `validate_wav_chunks()` for fmt-first, single-data, known-trailing-chunk validation across four corpora; handled odd-sized final chunks without pad byte and `cue ` chunks. Full-tier regression test added.
 
+## 2026-11-26 09:50:00 -0500 - Driver small_b kinematics negative
+- Probed small_b against elevation, speed, heading rate and lateral acceleration (with lags): signs are inconsistent across replays and mean |r|<0.25, so it remains undecoded. Full-tier test added.
+
 ## 2026-11-26 09:30:00 -0500 - AIW event/checkpoint validator
 - Added WP_EVENT first-component parsing and `validate_aiw_event()` covering 198,932 SimBin event records and WP_SCORE checkpoints across 465 AIWs; documented garbage bit patterns in the other event fields. Full-tier regression test added.
+
+## 2026-11-26 09:20:00 -0500 - Small_a gradient calibration caveat
+- Tested small_a against AIW-derived road gradient: correlations range from 0.98 (Brno) to 0.00 (Imola), so no universal scale conversion is claimed. Full-tier test added.
+
+## 2026-11-26 09:00:00 -0500 - GTTF slot +36 quantized-float shape
+- Verified that slot +36 is an exact quantized-float lattice (low 16 bits zero; mantissa high bits 8 or 12) in 98.5% of 47,239 frames, with a car-specific exponent shift; added detector and regression test. Physical semantics remain unresolved and earlier kinematic negatives stand.
 
 ## 2026-11-26 09:00:00 -0500 - AIW path/perp validator
 - Added WP_PATH parsing and `validate_aiw_path_perp()` with corpus-observed bounds and unit-or-zero perpendicular invariant across 465 AIWs; one legacy outlier documented. Full-tier regression test added.
 
+## 2026-11-26 08:50:00 -0500 - Driver small_a tracks elevation
+- Found a second driver-state channel: small_a correlates with frame-to-frame elevation change in 8/8 replays (mean r=0.641, seeded permutation p<0.001). Full-tier test added.
+
 ## 2026-11-26 08:30:00 -0500 - AIW dwidth/groove validator
 - Added WP_DWIDTH/WP_GROOVE_LAT parsing and `validate_aiw_dwidth_groove()` with corpus-observed bounds; one corrupt StockCarExtreme file exempted. Full-tier regression test over 465 AIWs.
+
+## 2026-11-26 08:20:00 -0500 - Steering channel primary association
+- Refined the replay steering-like channel: heading rate is the primary association (8/8 replays, mean r=-0.171) while lateral acceleration is weaker (7/8, mean -0.108). Full-tier test updated.
+
+## 2026-11-26 08:00:00 -0500 - GTTF slot +32 engine-speed evidence
+- Found a car-specific ceiling in GTTF frame slot +32 (5,873,841 in 21/29 Ferrari F550 files, ~6.19M in BMW M3 files) with gear-shift-like drops; exposed as `frame_rpm()` / `read_frames()['rpm']` (≈5736/6190 at /1024). Ceiling and drops are regression-tested across all 31 GTT files; the interpretation remains labelled a hypothesis pending runtime confirmation.
 
 ## 2026-11-26 08:00:00 -0500 - AIW width/groove validator
 - Added WP_WIDTH/WP_GALPHA parsing to `parse_aiw()` and `validate_aiw_width_galpha()` with corpus-observed bounds; documented packed legacy GALPHA values in rF1Vanilla/F1 2002 as an explicit exception. Full-tier regression test over 465 AIWs.
 
+## 2026-11-26 07:50:00 -0500 - Full rF1 tree conversion audit
+- Audited tree conversion on all 16 rF1 location directories: zero exceptions and zero structural TRK/MASFile violations (remaining gaps are template-only session/AIW keys and shared archives outside the subtree). Quick-tier regression test over two tracks added.
+
 ## 2026-11-26 07:30:00 -0500 - HED head-physics validator
 - Added `simbin_text_tool.validate_hed_numeric()` covering vector ordering and component bounds for the two shipped GTR2/GTL `.hed` files. Full-tier regression test added.
+
+## 2026-11-26 07:20:00 -0500 - Validator source detection guard
+- Confirmed the new GSC auto-detection in `validate_conversion` does not misclassify old-layout rF1 GMTs (300/300 correctly detected as plain sources with f0/tail checks enabled); regression assertions added.
+
+## 2026-11-26 07:00:00 -0500 - Partial decoder for XOR-masked GSC GMTs
+- Added `gmt_semantic.decode_gsc_xor_gmt()`: a magic-derived whole-file XOR mask now decodes 32/60 (Copa), 32/60 (GSC), 35/60 (SCE) and 39/60 (AMS) masked GMTs to real submesh geometry; region-specific-mask files remain blocked. Quick-tier regression test across four corpora.
 
 ## 2026-11-26 07:00:00 -0500 - ENG/GRB bounds and AUD envelope fix
 - Added `validate_eng_numeric()` (12 fields, 66 GTR2/GTL `.eng` files) and `validate_grb_numeric()` (ratio/bevel, 60 `.grb` files). Widened `AUD_NUMERIC_BOUNDS` to the full corpus envelope after Full v114 exposed modded `.aud` values outside the initial four-corpus ranges. Full-tier tests green.
 
+## 2026-11-26 06:50:00 -0500 - Expose steering-like replay channel
+- `vcr_driver_state()` now exposes the verified `short_pair_difference` channel (shorts[0]-shorts[1]) and the replay CLI reports `first_driver_pair_diff`. Full-tier test added.
+
 ## 2026-11-26 06:30:00 -0500 - HDC numeric bounds
 - Added `simbin_text_tool.validate_hdc_numeric()` with 20 corpus-observed chassis/suspension/brake field bounds from 86 GTR2/GTL `.hdc` files. Full-tier regression test added.
+
+## 2026-11-26 06:20:00 -0500 - Driver short pair tracks heading
+- Found a consistent steering-like signal in replay driver state: shorts[0]-shorts[1] correlates with heading rate in 8/8 replays (mean r=-0.171, seeded permutation p=0.004). Full-tier test added.
+
+## 2026-11-26 06:00:00 -0500 - Opaque GSC GMT headers are XOR-masked
+- Refined the long-standing GMT blocker: 188/200 sampled opaque GSC GMTs carry the old-layout magic XORed with a constant byte; region-specific masks also reveal a `0x20004011` submesh header and a readable name/table in `PURCHASED.GMT`. Added deterministic detectors and a quick-tier regression test. No decoder is promoted — the mask schedule is still unknown.
 
 ## 2026-11-26 06:00:00 -0500 - TYR numeric bounds
 - Added `simbin_text_tool.validate_tyr_numeric()` with 18 corpus-observed field bounds from 41 GTR2/GTL tire files; documented near-zero non-zero constants and added a full-tier regression test.
 
+## 2026-11-26 05:50:00 -0500 - Hat field B width negative
+- Ruled out .hat field B as AIW track width or groove width (r=0.11/0.24 across 14 layouts, below permutation baselines). Full-tier test added.
+
 ## 2026-11-26 05:30:00 -0500 - AUD numeric event bounds
 - Extended `validate_aud_map()` with `AUD_NUMERIC_BOUNDS` for 20 high-frequency numeric keys, derived from all 202 GTR2/GTL/Race07/Volvo `.aud` maps. Full-tier regression test added.
+
+## 2026-11-26 05:20:00 -0500 - Hat u32 field negatives
+- Ruled out the .hat record u32 as a counter or position hash (correlation with ordinal <0.012; zero U reuse across 93 duplicate points in Brno). Full-tier test added.
+
+## 2026-11-26 05:00:00 -0500 - Embedded physics numeric validators
+- Added `validate_embedded_marcas_config()` with 174 corpus-derived numeric bounds and sentinel keys; all 17 EXE-embedded vehicle configs pass. Cross-check with GTR2 `.hdc`/`.tyr` bounds found incompatible ranges for 13/19 and 8/15 shared fields, documenting why direct name-based field copying cannot work. Quick-tier regression test.
 
 ## 2026-11-26 05:00:00 -0500 - SVM numeric bounds
 - Added `simbin_text_tool.validate_svm_numeric()` with corpus-observed inclusive bounds for 11 high-frequency setup keys; verified on all 21,183 plain `.svm` files with encrypted payloads skipped. Full-tier regression test added.
 
+## 2026-11-26 04:50:00 -0500 - Hat records are track-space points
+- Showed .hat record (A,C) pairs lie near the AIW track polyline: median 18.2 m (Brno) and 6.2 m (Monza) vs 84.7/96.5 m under a C-column shuffle. Full-tier permutation-controlled test added.
+
 ## 2026-11-26 04:30:00 -0500 - TRK/CAM namespace negative
 - Documented that TRK `View=`/`Instance=` names never match `.cam` camera names across 152 track scripts (288 and 135,196 references respectively). Full-tier corpus-fact regression test added.
+
+## 2026-11-26 04:20:00 -0500 - Validator supports GSC sources
+- `validate_conversion.py` now validates ISI-encrypted GSC→GTR2 conversions against decoded geometry, with explicit N/A flags for raw-container checks. Full-tier test added.
+
+## 2026-11-26 04:00:00 -0500 - Embedded vehicle physics corpus
+- Decoded all 17 vehicle config resources embedded in `Marcas.exe` (`.hdv/.gen/.tbc/.pm/.sfx`), none of which have loose copies; documented their stable key vocabularies and added a quick-tier regression test.
 
 ## 2026-11-26 04:00:00 -0500 - AIW camera-reference negative
 - Documented that no AIW in the eight validated corpora (465 files) contains ControlPoint/camera references; camera data is in .cam/.trk formats. Full-tier corpus-fact regression test added.
 
+## 2026-11-26 03:50:00 -0500 - Replay shift corpus validation
+- Verified the replay time editor on all 13 shipped replays for +64 s and -64 s: exact EOF, correct frame-time deltas, unchanged summary duration and valid containers. Full-tier test added.
+
 ## 2026-11-26 03:30:00 -0500 - GDB terrain data references
 - Added `parse_gdb_terrain_refs()` and a full-tier test: 26/26 RF1Vanilla `TerrainDataFile` references resolve to local `.tdf` files; F1C/F12002/NT2003 contain no such keys.
+
+## 2026-11-26 03:20:00 -0500 - Hat field B weak trend caveat
+- Corrected an apparent r=0.66 correlation between .hat field B and AIW waypoint count: duplicate layouts were pseudo-replication. Independent layouts give r=0.495 (p~0.07, GTR2) and r=0.326 (p~0.04, Race07); no decoder claimed. Full-tier test added.
+
+## 2026-11-26 03:00:00 -0500 - Embedded SCN reference invariant
+- Verified that all 6 `.scn` scripts embedded in `Marcas.exe` parse with the existing parser and contain 45 MAS references; the only references missing from loose game files point to `AdPackStockCar.MAS`, which exists solely as an EXE-embedded resource. Quick-tier regression test added.
 
 ## 2026-11-26 03:00:00 -0500 - WAV header validator
 - Added `media_tool.wav_header()` and `validate_wav_header()` with JCA key support (Volvo requires `volvo`). Corpus-verified PCM consistency across four installs; documented MPEG-in-WAVE (0x55) files as out of scope. Full-tier regression test added.
 
+## 2026-11-26 02:50:00 -0500 - f0 material-family association
+- Quantified the reverse f0/material association on 16,547 markers: equal f0 values share a material-name 3-char prefix 18.8% vs 3.5% permuted, but exact names only 6.7% — family-level, not an ID. Full-tier test added.
+
 ## 2026-11-26 02:30:00 -0500 - SCR actor references and GTL.exe RE
 - Added `parse_scr_move()` and a full-tier test: 1,177/1,177 SCR actor refs and 1,160/1,160 Parent refs resolve; animation tokens are internal mesh sequences, not `.anm` files. Documented a GTL.exe reverse-engineering pass: no PHS strings, no PHS extension dispatch, and all inline byte hits are coincidences — no PHS-specific loader exists in the binaries.
+
+## 2026-11-26 02:20:00 -0500 - Extended AIW corpus validation
+- Verified the CRLF-fixed converter on 223 additional rF1-lineage AIWs (Automobilista, Stock Car Extreme, BMW M3 Challenge, Superleague 2009): no key corruption and all galpha values <= 0.45. Full-tier regression test added.
+
+## 2026-11-26 02:00:00 -0500 - GSC EXE embedded resources decoded
+- Added `gsc_exe_tool.py` to list/extract resources embedded in GSC-family EXEs (`AXS.GS.0`): `.keyMan` GUID keys, Blowfish-CBC decryption, LZMA/LZ4 decompression. Verified against QuickBMS: 34/35 Marcas files and 626/627 AMS files byte-identical; StockCarExtreme's variant remains unsupported by both tools. New quick-tier and full-tier tests; mirror script documented in `docs/tools-reference.md`.
 
 ## 2026-11-26 02:00:00 -0500 - rF1 GDB format boundary
 - Documented that rF1-era GDBs have no SimBin class-filter sections; their 154 `Filter Properties` tokens do not match `.veh`/`.hdv` class tags. Full-tier corpus-fact test added; no cross-era class validator promoted.
 
+## 2026-11-26 01:50:00 -0500 - Correct SCN to TRK MASFile conventions
+- Fixed `text_convert.scn_to_trk()` to emit bare (unquoted) `.gtr` MASFile references and the corpus-universal `Misc.gtr` entry; all 16 GTR2 map archives use `.gtr`. End-to-end Joesville conversion validator problems dropped from 22 to 17 (remaining ones need template data or shared archives). Full-tier regression test added.
+
 ## 2026-11-26 01:30:00 -0500 - GDB SpecialClasses resolution
 - Added `parse_gdb_class_blocks()` and a full-tier test: 112/117 SpecialClasses keys resolve to local `.car` tags; five misses confined to one Race07 DLC event file. Documented alongside the existing GDB filter-class check.
+
+## 2026-11-26 01:20:00 -0500 - Fix CRLF handling in TRK/SCN rewrites
+- Fixed the same CRLF normalization bug in `text_convert.scn_to_trk()` and `trk_extensions_to_gtr2()`: rewritten lines now keep CRLF endings and trailing comments. Verified on all 25 GTL TRK files (zero mixed-ending outputs); regression tests added.
+
+## 2026-11-26 01:00:00 -0500 - Decrypted config invariants
+- Surveyed all 26 distinct decrypted gM configs and added `validate_decrypted_gm_config()`: 8 rFactor setups share 15 universal keys with tight gear/aero bounds; 18 GTR-family configs have per-family vocabularies and 24 bounded chassis/brake fields. Full-tier regression test, targeted run 1 s.
 
 ## 2026-11-26 01:00:00 -0500 - GDB filter class resolution
 - Added `parse_gdb_filter_tags()` and `car_class_tags()` with a full-tier test: 163/166 event filter tags resolve to local `.car` class declarations across 252 GTR2/GTL/Race07 GDB files. Three missing class tags documented as content gaps.
 
+## 2026-11-26 00:45:00 -0500 - Fix CRLF handling in AIW conversion
+- Fixed a corpus-discovered bug in `aiw_for_simbin()`: CRLF line endings previously corrupted keys into `wpwp_galpha` and left commented `wp_galpha` values unscaled. Indentation, comments and line endings are preserved; already-SimBin inputs are left unchanged. Full-tier tests verify all 39 rF1 AIWs convert to galpha <= 0.45.
+
+## 2026-11-26 00:30:00 -0500 - Full tool-mirror accounting; JCA cross-check
+- Completed a full accounting of `../aluigi-mirror-261124/`: 4,405 files / 189.7 MiB indexed in `docs/aluigi-mirror-manifest.tsv` and 461 ZIPs in `docs/aluigi-mirror-archives.tsv`; HTML tool descriptions and techniques documented in `docs/tools-reference.md`. Cross-checked `jca_crypt.py`/`jca_tables.py` against wtcced 0.3.5 (magic, XOR byte, keys, version mapping, 3,090 identical Blowfish constants) with a regression test.
+
 ## 2026-11-26 00:30:00 -0500 - SCN reference resolution
 - Corpus-verified 131/132 `.scn` MASFile references resolving across four rF1-era corpora and documented 13/83 SearchPath resolution (stale NT2003 Season03 paths). Full-tier regression test added.
 
+## 2026-11-26 00:10:00 -0500 - Hat CLI reports record count
+- `media_tool.py hat-layout` now reports the verified 16-byte record-table count, distinguishing layouts that share a 32-byte signature (e.g. four Dubai variants). Full-tier test added.
+
 ## 2026-11-26 00:00:00 -0500 - TRK reference resolution
 - Added `simbin_text_tool.parse_trk_refs()` and a full-tier test: 293/293 MASFile and 140,120/140,123 MeshFile references resolve across 152 GTR2/GTL/Race07 track scripts; three missing Race07 crowd-mesh references documented.
+
+## 2026-11-25 23:30:00 -0500 - Encrypted ISI configs decrypted; tool mirrors indexed
+- **Solved the encrypted `.svm` and gMb1.002f backlog**: added `isi_gm_crypt.py` implementing the rfactorgmdec stream cipher with documented game keynums; all 10 encrypted `.svm` files and all 18 gMb1.002f configs now decode to 100% printable text. Full-tier regression test over every encrypted file.
+- Indexed `../aluigi-mirror-261124/` (202M/4,405 files), `../quickbms-mirror/` (99M/1,025 files) and `../gtl-tools/` in new `docs/tools-reference.md`, plus `DEPENDENCIES.md`/`AGENTS.md`/`docs/corpus-reference.md`. Confirmed GTL's gMb 'Encryptomatic' cipher is distinct from rfactorgmdec and does not decrypt our files (nor vice versa).
 
 ## 2026-11-25 23:30:00 -0500 - AIW lap-distance coherence
 - Added `score_distance` parsing for `WP_SCORE` and `simbin_text_tool.aiw_lap_distance_coherence()`. Corpus-verified on 464 AIWs: 99.86% of adjacent class-0 lap-distance pairs are non-decreasing within contiguous runs; full-tier regression test. Documented as calibrated evidence rather than a strict ordering rule.
@@ -5189,209 +5196,53 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-24 16:00:00 -0500 - PNG and .veh identification
 - `media_tool.identify()` now reports PNG files (1,640 local, with IHDR metadata) and `.veh` descriptors (2,763) by format; prior sampled survey had shown both classes unidentified. Added a corpus regression test; all 59 media tests pass.
 
-## 2026-11-24 15:30:00 -0500 - SVM section-name invariant
-- Corpus verification extended: the 15 `.svm` section names are identical between rF1 (517 files) and GTR2 (20,614 files) setups, so rF1→GTR2 setup conversion needs no section renaming — only the header and optional GTR2-only keys differ. Added test assertions.
-
-## 2026-11-24 15:00:00 -0500 - Scene script identification
-- `media_tool.identify()` now labels 123 `.scr` and 409 `.cin` rFactor scene/cinematic scripts; 14 `.djs` files were confirmed as raw MP3. Added a corpus regression test; all 58 media tests pass.
-
-## 2026-11-24 14:30:00 -0500 - rFactor .gen identification
-- `media_tool.identify()` now labels all 294 `.gen` vehicle-graphics descriptors and they all parse with `simbin_text_tool.parse_scn()`. Added a corpus regression test; all 57 media tests pass.
-
-## 2026-11-24 14:00:00 -0500 - rFactor .hdv parser
-- Added `simbin_text_tool.parse_hdv()` for rFactor high-detail vehicle physics. Corpus-verified on 156 files: 17 sections / 496 keys, with nine sections and 81 keys universal. Values are de-commented and quoted strings preserved; added 2 regression tests. All 8 simbin text tests pass.
-
-## 2026-11-24 13:30:00 -0500 - rFactor .veh parser
-- Added `simbin_text_tool.parse_veh()` for rFactor vehicle descriptors. Corpus-verified on 2,763 files / 57 keys: `Graphics` is universal and six identifier keys appear in all but 2 files. Added a regression test; all 6 simbin text tests pass.
-
-## 2026-11-24 13:00:00 -0500 - CUBEASF family identification
-- `media_tool.identify()` now recognises plain CUBEASF scene files (`.scn/.clf/.set/.trk`) as `cubeasf`; all 69 `.clf` and 417 `.scn` files parse with `simbin_text_tool.parse_scn()`. Added a corpus regression test; all 56 media tests pass.
-
-## 2026-11-24 12:30:00 -0500 - SVM setup identification and key-subset rule
-- All 10 encrypted `.svm` setups share an 8-byte payload magic (`5b 79 6d 98 7f 80 a9 e0`) and resist standard decompression and ISI-crypt — recorded as an undecoded variant. Added `.svm` variant identification (all 21,141 local setups classified) and `simbin_text_tool.parse_svm()`. Corpus-verified that rF1 setup keys (77) are a strict subset of GTR2 keys (86), so no rF1-only setup key requires remapping; only `car`/`createdby` are near-universal GTR2 additions. Added 2 regression tests; all 60 media/text tests pass.
-
-## 2026-11-24 12:00:00 -0500 - Gzip .hat track-data reader
-- Added `media_tool.hat_decompress()`, `hat-gzip` identification and a `hat-decompress` CLI command. All 188 local `.hat` files are valid gzip streams; GTR2/GTL use a `gMb1.000f/1.002f` header and Race07 a bare `Ver 0.08` header. Added a corpus regression test; all 54 media tests pass.
-
-## 2026-11-24 11:30:00 -0500 - NASCAR-era .hdr/.dat audio decoder
-- Added `media_tool.hdr_dat_mp3()` and the `hdr-dat-decode` CLI command: the small `.hdr` is an index and its companion `.dat` is a plain MP3 stream, decodable to PCM WAV via the existing ffmpeg path. Corpus-verified on 1,982 pairs (476 NT2003 + 1,506 NascarSimRacing); the `.hdr` block count is exact for all 476 NT2003 pairs. `identify()` now reports such headers as `hdr-dat`. Added 2 regression tests; all 53 media tests pass.
-
-## 2026-11-24 11:00:00 -0500 - ANM corpus coverage verified
-- Surveyed all 2,436 archived `.anm` members across 21 `../` game folders: **2,435 decode**, with the sole exception (F12001 `CATSTEER.ANM`) carrying a genuinely degenerate quaternion that the decoder correctly rejects. Corrected the stale "single-bone only / 673 multi-bone unsupported" docstring, clarified that +28 is the bone count (version at +16 is always 1), and added a 7-corpus regression test. All 4 ANM tests pass.
-
-## 2026-11-24 10:30:00 -0500 - Fix stale BC write-back test expectations
-- Full v19 (tree `0707d88`) found 2 failures: the BC6H/BC7 DDS tests still asserted that `to_bytes()` raises, but the new byte-exact BC write-back makes it succeed. Updated both tests to assert byte-exact round-trip (including the DX10 header); all 21 BC tests pass.
-
-## 2026-11-24 10:00:00 -0500 - Tree validator decrypts JCA configs
-- `validate_gtr2_tree()` now decrypts JCA-wrapped config files before applying all per-format validators. On a Race07 subtree this removed 9 false validation problems and exposed genuine GTL-style DMG values in encrypted files. Added a corpus regression test; all 30 converter tests pass.
-
-## 2026-11-24 09:30:00 -0500 - Conversion-rule scoping on encrypted configs
-- Corpus-verified that the HDC clutch rewrite (0.6→0.8) is GTL-specific: decrypted JCA Race07/Volvo HDCs use 0.9/1.2, so applying it there would be wrong. TYR `WetWeather=1` is universal across all corpora including decrypted JCA files. Documented as rule-scoping evidence (no code change).
-
-## 2026-11-24 09:00:00 -0500 - Identify JCA-wrapped text configs
-- `media_tool.identify()` now recognises JCA-wrapped text configs (`.car/.gdb/.cam/.scn/.aud/...`) as `text-jca` with line counts, instead of the generic `jca` label; media payloads still report `dds-jca`/`wav-jca`/`tga-jca`. Added a corpus regression test; all 51 media tests pass.
-
-## 2026-11-24 08:30:00 -0500 - Byte-exact BC DDS write-back
-- `DdsImage.to_bytes()` now round-trips BC4/BC5/BC6H/BC7 DDS files byte-exactly by reusing original level-0 blocks, mip chains and the 20-byte DX10 header when RGBA is unchanged; edited images are rejected rather than silently mis-encoded. Added a 7-format synthetic regression test; all 50 media tests pass. Full v18 on the prior tree: 368 tests, 0 failures.
-
-## 2026-11-24 08:00:00 -0500 - GDB invariant re-verified on encrypted corpus
-- The existing `validate_gdb_times()` session invariant (racetime == racetimescaled) holds on all 89 decrypted JCA `.gdb` files (80 Race07Complete + 9 Volvo) as well as plain GTL/GTR2 files; 4 plain Race07 files differ legitimately via later event sections. Added a corpus regression test. All 29 converter tests pass.
-
-## 2026-11-24 07:30:00 -0500 - JCA-wrapped text configs across the corpus
-- Surveyed all text config formats: JCA-encrypted variants are common in Race07/Volvo (`.car` 68.7%, `.cam` 64.9%, `.aud` 62.4%, `.gdb` 44%, `.scn` 92.5%, plus `.hdc/.eng/.tyr/.trk/.dmg/.hed/.grb`), while `.aiw/.rcd/.txt/.ini/.svm` are always plain. Added `media_tool.decrypt_jca_text()` (key trial + text validation) and wired it into `text_convert.py` for `.aiw`/`.scn`; `gtl_to_gtr2.aud_plain()` now reuses it. Added a corpus regression test for encrypted `.scn`; all 32 text/converter tests pass.
-
-## 2026-11-24 07:00:00 -0500 - JCA-encrypted .aud conversion support
-- Found 153 JCA-wrapped `.aud` files (Race07/Volvo) whose decrypted key sets are a strict subset of plain-text audio maps. `gtl_to_gtr2.aud_plain()` now decrypts them transparently before the sound-path, road-noise and key rules run, converting them to plain GTR2 text. Added a corpus regression test; all 28 converter tests pass. Full v17 on the prior tree: 367 tests, 0 failures.
-
-## 2026-11-24 06:30:00 -0500 - FXM key_count semantics resolved
-- Corpus-verified that FXM `key_count` encodes the keyframe component count: **3** for every TRS node (46,242 across standard/length-prefixed/trailing-name/single-key layouts) and **1** for marker=2 rotation tracks (10,596), i.e. position/quaternion/scale vs quaternion alone. NUL-named nodes have no key_count field. Added `file_key_count` to the semantic output and a corpus regression test; all 17 FXM tests pass. Full v16 on the prior tree: 366 tests, 0 failures.
-
-## 2026-11-24 06:00:00 -0500 - SCGT AMBC.BMP decoded
-- Solved the 2 long-standing undecoded Sports Car GT members: they are not LZSS-compressed but a 16-byte header (32x8) plus 768 bytes of raw RGB. Their archive records store 5 bytes fewer than declared, with the remainder in the inter-member gap; `reconstruct_type2_member()` recovers the full 784 bytes and `scgt_raw_texture_to_bmp()` emits a valid, coherent 822-byte BMP. Added a corpus regression test; all 5 SCGT tests pass.
-
-## 2026-11-24 05:30:00 -0500 - AIW wp_perp unit-vector rule verified
-- Corpus-verified another Turbo Basic hint: `wp_perp` is a normalized, track-parallel vector. All 29,028 track/pit waypoints across 6 corpora have unit norm within 1%; grid/pitbox waypoints carry a zero vector in 1,591/1,682 cases. Added `perp` parsing, a validator rule, and corpus assertions; all 9 AIW/CAM tests pass.
-
-## 2026-11-24 05:00:00 -0500 - AIW wp_score checkpoint rule verified
-- Corpus-verified from the Turbo Basic source hints that `wp_score`'s first field is a checkpoint in 0..2 on all 30,710 local waypoints (10,983 / 9,135 / 10,592); added it to `validate_aiw_waypoints()`. `wp_event` showed no strict rule (first field 1.0 or 1.1 only) and was not promoted.
-
-## 2026-11-24 04:30:00 -0500 - AIW wp_bitfields rule verified
-- Corpus-verified a second waypoint rule from the Turbo Basic source hints: `wp_bitfields` is 0 for track/pit waypoints and 1 for grid/pitbox waypoints, holding on all 30,710 local waypoints with zero exceptions. Added it to `validate_aiw_waypoints()` and extended the regression tests.
-
-## 2026-11-24 04:00:00 -0500 - CAM deactivation invariant
-- Corpus-confirmed the camera deactivation encoding: an FLT_MAX `ActivationLocation` triplet holds exactly when `ActivationRadius=1` (23/23 local cameras, and no other camera has radius 1). The Turbo Basic reference documents a 99999 sentinel that does not occur locally; both are accepted by the new `validate_cam()`. Added a corpus regression test. Also recorded the excluded GTTF shared-memory-header hypothesis.
-
-## 2026-11-24 03:30:00 -0500 - CAM flags corpus check
-- Extended the CAM parser with Flags1/Flags2, MovementRate, ShakeRate and ShakeMagnitude. Corpus-verified that Flags2 is 0 in all 1,604 cameras, while the documented Flags1 movement/shaking bits only partially correlate with non-zero rates — recorded as observations, not enforced rules. Added a regression test.
-
-## 2026-11-24 03:00:00 -0500 - CAM file reader and negated-coordinate rule
-- Added `parse_cam()` / `cam` CLI using CAM field names documented in the vendored Turbo Basic source of the guitarmaen editor. Corpus-verified that CAM X/Z are negated relative to AIW waypoint coords on **8/8 paired tracks** (negation reduces mean nearest-waypoint distance by 1.4x-5.7x); exposed as `Camera.aiw_position()`. Added 2 regression tests, including a full corpus check.
-
-## 2026-11-24 02:30:00 -0500 - AIW waypoint WP_PTRS semantics verified
-- Corpus-verified the `WP_PTRS` waypoint-class rules from the newly added `../guitarmaen-aiw-cam-editor-gtr2-qt` reference: the 4th field buckets into 0=track (22,523), 1=pit (6,505), 2..105=grid (1,212) and ≥106=pitbox (470), and equals `wp_branchID` on **30,710/30,710** waypoints across 26 AIW files. Added `Waypoint.kind()`, `validate_aiw_waypoints()`, CLI output, and 2 regression tests.
-
-## 2026-11-24 02:00:00 -0500 - SCGT compressed BMP: RLE8 rejected
-- Tried a Microsoft RLE8 BMP token decoder on the 2 undecoded `AMBC.BMP` members in `../SportsCarGtUsa`: it terminated early with only 32 of the expected 256 indices. Recorded as another rejected hypothesis; the members remain preserved losslessly.
-
-## 2026-11-24 01:30:00 -0500 - Fifth FXM variant: single-key wipers
-- Decoded the final large FXM gap: marker=0 (FXA, 28-byte tail) and marker=1 (FXM, 40-byte tail) single-validated-key nodes with trailing names. Recovers 115 files / 280 nodes; 1,111 of 1,115 files now decode (28,422 nodes total), leaving 4 BMW E30 wiper files. Added a regression test; all 16 FXM tests pass.
-
-## 2026-11-24 01:00:00 -0500 - Fourth FXM variant: trailing names
-- Decoded the trailing-name FXM layout (`marker=1, size_hint, key_count=3, 2 TRS keys, name_len, name`) used by cockpit-wiper and driver animation files where the name follows the keyframes. Strict unit-quaternion/scale validation recovers 44 files (previously zero-node); 119 files remain unresolved, mostly `.fxa` wipers with non-unit scale keys. Added a regression test; all 15 FXM tests pass.
-
-## 2026-11-24 00:30:00 -0500 - FXM zero-node corpus survey
-- Surveyed all 1,115 FXM/FXA/LMA files: 952 decode at least one node (25,432 nodes total), 163 remain zero-node. The remainder is dominated by cockpit-wiper `*_cpitwiper.fxm/.fxa` files with NUL-terminated names and an unresolved frame layout; no speculative decoder was added. Documented as a bounded gap.
-
-## 2026-11-24 00:00:00 -0500 - FXM rotation-track variant decoded
-- Decoded the marker=2 length-prefixed FXM node variant: `frames` keyframes of `(float time, quaternion xyzw)`, with `size_hint == 8 + 20*frames`. Corpus-verified on 532 tracks / 12,955 keys in 26 GTR2 and Race 07 files (unit quaternions, finite times). `decode_fxm_semantic()` now reports them with `kind="rotation"`; added a regression test. Full v8 on the previous tree: 356 tests, 0 failures.
-
-## 2026-11-23 23:30:00 -0500 - Third FXM node variant decoded
-- Found a length-prefixed FXM node dialect in 22 GTR2 pit-animation files that the `Bip01\x01` anchor missed entirely (0 nodes decoded). `fxm_tool.parse_length_prefixed_nodes()` now decodes 1–4 TRS nodes per file with validated unit quaternions and identity scale; `decode_fxm_semantic()` reports variant `length-prefixed`. Added a regression test; all 14 existing FXM tests still pass.
-
-## 2026-11-23 23:00:00 -0500 - MAS-archived cube maps verified
-- Extended the cube-map survey to DDS members inside MAS archives: 40 archives / 1,872 DDS members revealed 27 cube maps (DXT1/DXT5, up to 9 mips) previously missed by loose-file scans. All 27 round-trip byte-identically; added a fast regression test using `showroom.mas`. Also documented that JCA re-encryption is semantically but not byte-exact.
-
-## 2026-11-23 22:30:00 -0500 - Byte-exact DDS header and BMP row padding
-- A mixed-format round-trip audit found two remaining same-length byte mismatches: DDS files with a zero linear-size field (header rewritten) and BMP files with non-zero row padding (padding zeroed). Both are now preserved; a 338-file mixed audit (DDS/TGA/BMP/WAV) shows zero mismatches for all supported variants. Added two regression tests.
-
-## 2026-11-23 22:00:00 -0500 - Complete JCA cube-map scan
-- Optimized the encrypted-DDS scan using the uncompressed size stored in the JCA header: 33,351 files filtered to 266 candidates, revealing **88 JCA cube maps** (vs 3 in the earlier partial scan). All 88 round-trip byte-identically, including DXT5 and 2 mipmapped samples. Added a mipmapped-cube regression test and corrected the corpus count.
-
-## 2026-11-23 21:30:00 -0500 - BC7 DDS decode
-- Added `bc7_format.py`, decoding all 8 BC7 modes from mechanically generated Khronos BPTC tables; `media_tool.py` reads DX10 BC7 (DXGI 97/98/99) DDS files. Verified against an independent spec transcription on 8,000 random blocks (1,000 per mode) and 8 synthetic tests. Confirmed the spec's rotation-channel convention against Microsoft's BC7 mode reference. No local BC7 samples exist.
-
-## 2026-11-23 21:00:00 -0500 - Complete BC6H mode coverage
-- `bc6h_format.py` now decodes all 14 valid BC6H modes (including delta-transformed endpoints) in UF16 and SF16, with tables generated mechanically from the spec-derived reference source. Verified against an independent spec port on 8,400 random blocks (14 modes × 2 variants, 300 each); 13 tests pass. BC7 remains the only unimplemented BCn format.
-
-## 2026-11-23 20:30:00 -0500 - Byte-lossless BMP round-trip
-- 24/32-bit BMP round-trips now preserve the original 54-byte header and trailing padding bytes instead of rebuilding a canonical header and dropping the tail. 29/29 supported corpus samples are byte-identical; added a regression test.
-
-## 2026-11-23 20:00:00 -0500 - Byte-lossless WAV round-trip
-- `wav_roundtrip()` no longer rewrites WAV files through stdlib `wave`, which silently dropped `LIST`/`PAD`/`fact` chunks and rewrote WAVEFORMATEX headers. All 30 sampled corpus files (24 with extra chunks) now round-trip byte-identically. Added a regression test.
-
-## 2026-11-23 19:30:00 -0500 - Preserve TGA v2.0 footer
-- `read_tga()`/`write_tga()` now preserve the optional 26-byte `TRUEVISION-XFILE.` footer instead of silently dropping it. 2,311 corpus TGA files carry one; a real 92 KB sample now round-trips byte-identically. Added a regression test.
-
-## 2026-11-23 19:00:00 -0500 - Signed BC6H (SF16) decode
-- `bc6h_format.py` now decodes signed BC6H (DXGI `BC6H_SF16`) alongside UF16 for the same two non-transformed modes; `media_tool.py` reads DXGI 96 DDS files. Fixed a Python sign-extension bug found during verification. Matched a corrected independent spec reference on 4,000/4,000 random signed blocks; 3 new tests.
-
-## 2026-11-23 18:30:00 -0500 - Cube-map DDS round-trip
-- `media_tool.py` now detects `DDSCAPS2_CUBEMAP`, decodes all six faces separately and reassembles them on write. All 24 plain local cube-map DDS files (previously silently downgraded to a single face) round-trip byte-identically, as do 3 JCA-encrypted cube maps including a DXT5 sample. Also fixed level-0 size accounting for DXT4. Added corpus regression tests.
-
-## 2026-11-23 18:00:00 -0500 - BC6H UF16 DDS decode
-- Added `bc6h_format.py`, decoding the two non-transformed BC6H UF16 modes (two-subset 6-bit and one-subset 10-bit) from spec-derived Khronos BPTC tables. `media_tool.py` now reads DX10 `BC6H_UF16` DDS files; write-back is intentionally unsupported. Verification: 4,000/4,000 random blocks match an independent spec-table reference, plus 8 synthetic-fixture tests. A 48,459-file loose-DDS scan confirmed no DX10 samples exist locally.
-
-## 2026-11-23 17:30:00 -0500 - Multi-bone ANM decoding
-- Extended `anm_format.py` to the corpus-verified multi-bone layout: 40-byte per-bone headers + TRS/time keys (32-byte stride), with time=0 sentinel handling. All 904 archived ANM files decode; tests updated.
-
-## 2026-11-23 17:00:00 -0500 - Single-bone ANM decoder
-- `anm_format.py` decodes the 162 single-bone ANM files in the corpus: 12-byte name + version + bone name + 32-byte TRS/time keys from +76 (position, unit quaternion, monotonic time). The 742 multi-bone files are reported as unsupported rather than decoded speculatively. Added CLI, tests and docs.
-
-## 2026-11-23 16:30:00 -0500 - DXT4 decode and corpus surveys
-- DXT4 DDS now decodes as a DXT5-alpha variant (alpha matches ffmpeg byte-exactly on the local sample). Documented the 2 undecoded SCGT compressed members, the 904-file `.anm` header survey, and corrected stale counts.
-
-## 2026-11-23 16:00:00 -0500 - 8-bit palettized BMP support
-- `read_bmp()` now handles 8-bit BI_RGB with palette/indices/trailer preservation; a real corpus sample (`legal256.bmp`, 512x384) round-trips byte-identically. Compressed DIB variants confirmed absent from the corpus.
-
-## 2026-11-23 15:30:00 -0500 - Final verification after BC4/BC5 decode
-- `python3 run_tests.py --mode full`: 47 modules / 320 tests / 794.3 s, 0 failures, 2 skips. Normal: 167 tests / 291.7 s, 0 failures. Quick: 96 tests, 0 failures. Pre-push check PASS.
-
-## 2026-11-23 15:00:00 -0500 - BC4/BC5 DDS decode
-- Native BC4/BC5 decode added (`BC4U`/`ATI1`/`BC5U`/`ATI2`) with known-palette synthetic fixtures; BC6H/BC7 and cube maps remain unimplemented (absent from the local corpus). Added regression test.
-
-## 2026-11-23 14:30:00 -0500 - TGA RLE encoder improved
-- `_encode_tga_rle()` now emits real run packets instead of raw-only packets; a corpus RLE TGA round-trips to 532,356 bytes (original 534,231) with identical decoded pixels. Added regression test.
-
-## 2026-11-23 14:00:00 -0500 - Lossless mipmapped DDS round-trip
-- `read_dds()` now preserves the full mip chain and level-0 payload; `to_bytes()` reuses original compressed bytes when RGBA is unchanged. Two mipmapped corpus files (DXT1 12 mips, uncompressed 11 mips) round-trip byte-identically. BC4/5/cube maps confirmed absent from 7,480 local DDS files.
-
-## 2026-11-23 13:30:00 -0500 - JPG/MP3 semantic decode/encode
-- `media_tool.py jpg-decode|jpg-encode` (Pillow) and `mp3-decode|mp3-encode` (ffmpeg) added with corpus round-trip tests on real GTR2 samples. Both produce valid identifiable output; conversion is lossy.
-
-## 2026-11-23 13:00:00 -0500 - Final verification after WAV encoding
-- `python3 run_tests.py --mode full`: 47 modules / 315 tests / 761.8 s, 0 failures, 2 skips. Normal: 167 tests / 289.4 s, 0 failures. Quick: 96 tests, 0 failures. Pre-push check PASS.
-
-## 2026-11-23 12:30:00 -0500 - WAV encoding and JCA key auto-detection
-- `wav-encode` converts PCM to ADPCM/MP3 via ffmpeg (round-trip verified); `detect_jca_key()` auto-detects the `default` and `volvo` JCA keys from payload magic (12 sampled files across 2 corpora). Added tests.
-
-## 2026-11-23 12:00:00 -0500 - Final verification after media capabilities
-- `python3 run_tests.py --mode full`: 47 modules / 313 tests / 840.4 s, 0 failures, 2 skips. Normal: 167 tests / 294.8 s, 0 failures. Quick: 96 tests, 0 failures. Pre-push check PASS.
-
-## 2026-11-23 11:30:00 -0500 - Test tier adjustment
-- Moved `test_phs_tool` to Full-only; Normal is 167 tests / 294.8 s within the 300 s budget, Full retains all 313 tests.
-
-## 2026-11-23 11:00:00 -0500 - JCA texture support
-- Survey found 33,351 JCA-encrypted DDS and 4,415 JCA-encrypted TGA files across 7 corpora. Generalized `decrypt_jca_bytes()` with `dds-jca`/`tga-jca` identification and `jca-decrypt` CLI; verified on Race07 samples (DDS 4x4, TGA 512x128 32-bit). Added tests.
-
-## 2026-11-23 10:30:00 -0500 - Compressed WAV decode
-- `media_tool.py wav-decode` converts ADPCM and MP3-in-WAV payloads to 16-bit PCM via ffmpeg; verified on the corpus IMA-ADPCM sample (78,047 frames) and MP3-in-WAV sample (17,280 frames). Added tests.
-
-## 2026-11-23 10:00:00 -0500 - JCA-encrypted WAV support
-- Survey found 4,112 `.wav` files with the JCA `0fb1ffff` header across 3 corpora. Added `media_tool.decrypt_jca_wav()`, `wav-jca` identification, and `wav-decrypt` CLI; default key decrypts Race07 samples to valid 48 kHz 16-bit PCM WAV. Added regression test.
-
 ## 2026-11-24 15:35:00 -0500 - Final verification after format surveys
 - `python3 run_tests.py --mode full`: 47 modules / 310 tests / 712.0 s, 0 failures, 2 skips. Normal: 170 tests / 287.2 s, 0 failures. Quick: 96 tests, 0 failures. Pre-push check PASS.
+
+## 2026-11-24 15:30:00 -0500 - SVM section-name invariant
+- Corpus verification extended: the 15 `.svm` section names are identical between rF1 (517 files) and GTR2 (20,614 files) setups, so rF1→GTR2 setup conversion needs no section renaming — only the header and optional GTR2-only keys differ. Added test assertions.
 
 ## 2026-11-24 15:05:00 -0500 - Final verification after unresolved-field experiments
 - `python3 run_tests.py --mode full`: 47 modules / 310 tests / 719.2 s, 0 failures, 2 skips. Normal: 170 tests / 285.5 s, 0 failures. Quick: 96 tests, 0 failures. Pre-push check PASS.
 
+## 2026-11-24 15:00:00 -0500 - Scene script identification
+- `media_tool.identify()` now labels 123 `.scr` and 409 `.cin` rFactor scene/cinematic scripts; 14 `.djs` files were confirmed as raw MP3. Added a corpus regression test; all 58 media tests pass.
+
 ## 2026-11-24 14:35:00 -0500 - Final verification after shared/archive survey
 - `python3 run_tests.py --mode full`: 47 modules / 310 tests / 743.7 s, 0 failures, 2 skips. Normal: 170 tests / 287.0 s, 0 failures. Quick: 96 tests, 0 failures. Pre-push check PASS.
+
+## 2026-11-24 14:30:00 -0500 - rFactor .gen identification
+- `media_tool.identify()` now labels all 294 `.gen` vehicle-graphics descriptors and they all parse with `simbin_text_tool.parse_scn()`. Added a corpus regression test; all 57 media tests pass.
 
 ## 2026-11-24 14:10:00 -0500 - Full GTL archive survey
 - Ran `convert_config_bytes` over all 497 readable `.gtl` archives (26,455 members): 0 exceptions. Config files are loose in GTL, so no archive members matched the validator-checked extensions.
 
+## 2026-11-24 14:00:00 -0500 - rFactor .hdv parser
+- Added `simbin_text_tool.parse_hdv()` for rFactor high-detail vehicle physics. Corpus-verified on 156 files: 17 sections / 496 keys, with nine sections and 81 keys universal. Values are de-commented and quoted strings preserved; added 2 regression tests. All 8 simbin text tests pass.
+
 ## 2026-11-24 13:45:00 -0500 - Shared-folder teammaps rename
 - `convert_tree()` now renames `teammaps.gtl` to `teammaps2.gtr` (matching the GTR2 archive name and the `.trk` MASFile rewrite). The GTL `Locations/shared` folder converts to 7 clean `.gtr` archives with 0 validator problems. Added regression test.
+
+## 2026-11-24 13:30:00 -0500 - rFactor .veh parser
+- Added `simbin_text_tool.parse_veh()` for rFactor vehicle descriptors. Corpus-verified on 2,763 files / 57 keys: `Graphics` is universal and six identifier keys appear in all but 2 files. Added a regression test; all 6 simbin text tests pass.
 
 ## 2026-11-24 13:20:00 -0500 - Final verification after multi-track validation
 - `python3 run_tests.py --mode full`: 47 modules / 309 tests / 735.2 s, 0 failures, 2 skips. Normal: 169 tests / 284.2 s, 0 failures. Quick: 95 tests, 0 failures. Pre-push check PASS.
 
+## 2026-11-24 13:00:00 -0500 - CUBEASF family identification
+- `media_tool.identify()` now recognises plain CUBEASF scene files (`.scn/.clf/.set/.trk`) as `cubeasf`; all 69 `.clf` and 417 `.scn` files parse with `simbin_text_tool.parse_scn()`. Added a corpus regression test; all 56 media tests pass.
+
 ## 2026-11-24 12:50:00 -0500 - Multi-track end-to-end validation
 - Extended `convert_tree` validation to all 7 GTL track folders with GTR2 counterparts (Anderstorp, Donington, Hockenheim, Imola, Magny-Cours, Monza, Spa): every converted subtree validates with 0 problems using same-extension templates. Added regression test; no new failures to triage.
 
+## 2026-11-24 12:30:00 -0500 - SVM setup identification and key-subset rule
+- All 10 encrypted `.svm` setups share an 8-byte payload magic (`5b 79 6d 98 7f 80 a9 e0`) and resist standard decompression and ISI-crypt — recorded as an undecoded variant. Added `.svm` variant identification (all 21,141 local setups classified) and `simbin_text_tool.parse_svm()`. Corpus-verified that rF1 setup keys (77) are a strict subset of GTR2 keys (86), so no rF1-only setup key requires remapping; only `car`/`createdby` are near-universal GTR2 additions. Added 2 regression tests; all 60 media/text tests pass.
+
 ## 2026-11-24 12:25:00 -0500 - Full rewrite integration in convert_tree
 - `gtl_to_gtr2.convert_tree()` now applies every corpus-confirmed rewrite (audio paths/road-noise, HDC clutch, tire default, damage constants, plus template-driven key additions) to loose files and archive members. An end-to-end converted Anderstorp subtree with templates validates with 0 problems; 2 new tests.
+
+## 2026-11-24 12:00:00 -0500 - Gzip .hat track-data reader
+- Added `media_tool.hat_decompress()`, `hat-gzip` identification and a `hat-decompress` CLI command. All 188 local `.hat` files are valid gzip streams; GTR2/GTL use a `gMb1.000f/1.002f` header and Race07 a bare `Ver 0.08` header. Added a corpus regression test; all 54 media tests pass.
 
 ## 2026-11-24 12:00:00 -0500 - Final verification after NUL parser fix
 - `python3 run_tests.py --mode full`: 47 modules / 306 tests / 698.2 s, 0 failures, 2 skips. Normal: 166 tests / 272.0 s, 0 failures. Quick: 92 tests, 0 failures. Pre-push check PASS.
@@ -5399,20 +5250,38 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-24 11:35:00 -0500 - NUL-variant FXM parser tightened
 - `parse_nul_name_nodes()` now requires +/-1 scale components when selecting among its 40/80/44/76 keyframe-offset candidates, rejecting false name matches inside strings. Corpus result: 0/8,148 nodes flagged (was 6.43%). Added regression test.
 
+## 2026-11-24 11:30:00 -0500 - NASCAR-era .hdr/.dat audio decoder
+- Added `media_tool.hdr_dat_mp3()` and the `hdr-dat-decode` CLI command: the small `.hdr` is an index and its companion `.dat` is a plain MP3 stream, decodable to PCM WAV via the existing ffmpeg path. Corpus-verified on 1,982 pairs (476 NT2003 + 1,506 NascarSimRacing); the `.hdr` block count is exact for all 476 NT2003 pairs. `identify()` now reports such headers as `hdr-dat`. Added 2 regression tests; all 53 media tests pass.
+
 ## 2026-11-24 11:10:00 -0500 - Final verification after quantization survey
 - `python3 run_tests.py --mode full`: 47 modules / 305 tests / 700.5 s, 0 failures, 2 skips. Normal: 166 tests / 265.9 s, 0 failures. Quick: 92 tests, 0 failures. Pre-push check PASS.
+
+## 2026-11-24 11:00:00 -0500 - ANM corpus coverage verified
+- Surveyed all 2,436 archived `.anm` members across 21 `../` game folders: **2,435 decode**, with the sole exception (F12001 `CATSTEER.ANM`) carrying a genuinely degenerate quaternion that the decoder correctly rejects. Corrected the stale "single-bone only / 673 multi-bone unsupported" docstring, clarified that +28 is the bone count (version at +16 is always 1), and added a 7-corpus regression test. All 4 ANM tests pass.
 
 ## 2026-11-24 10:45:00 -0500 - Final verification after FXM decoder
 - `python3 run_tests.py --mode full`: 47 modules / 305 tests / 706.6 s, 0 failures, 2 skips. Normal: 166 tests / 270.7 s, 0 failures. Quick: 92 tests, 0 failures. Pre-push check PASS.
 
+## 2026-11-24 10:30:00 -0500 - Fix stale BC write-back test expectations
+- Full v19 (tree `0707d88`) found 2 failures: the BC6H/BC7 DDS tests still asserted that `to_bytes()` raises, but the new byte-exact BC write-back makes it succeed. Updated both tests to assert byte-exact round-trip (including the DX10 header); all 21 BC tests pass.
+
 ## 2026-11-24 10:20:00 -0500 - FXM semantic decoder added
 - `decode_fxm_semantic()` / `fxm_tool.py semantic` normalise both FXM variants into validated node records. Corpus finding: all 148 standard nodes are static (two identical TRS keys); NUL nodes carry one key and suspect records are flagged rather than dropped. Added regression test.
+
+## 2026-11-24 10:00:00 -0500 - Tree validator decrypts JCA configs
+- `validate_gtr2_tree()` now decrypts JCA-wrapped config files before applying all per-format validators. On a Race07 subtree this removed 9 false validation problems and exposed genuine GTL-style DMG values in encrypted files. Added a corpus regression test; all 30 converter tests pass.
 
 ## 2026-11-24 09:55:00 -0500 - Final verification after FXM invariants
 - `python3 run_tests.py --mode full`: 47 modules / 304 tests / 704.4 s, 0 failures, 2 skips. Normal: 166 tests / 271.6 s, 0 failures. Quick: 92 tests, 0 failures. Pre-push check PASS.
 
+## 2026-11-24 09:30:00 -0500 - Conversion-rule scoping on encrypted configs
+- Corpus-verified that the HDC clutch rewrite (0.6→0.8) is GTL-specific: decrypted JCA Race07/Volvo HDCs use 0.9/1.2, so applying it there would be wrong. TYR `WetWeather=1` is universal across all corpora including decrypted JCA files. Documented as rule-scoping evidence (no code change).
+
 ## 2026-11-24 09:30:00 -0500 - FXM keyframe invariants codified
 - `fxm_tool.check_node_consistency()` validates 148/148 standard FXM nodes across 5 corpora: 84-byte keyframe blocks, unit quaternions, +/-1 scale components, and trailer == size_hint-84. Added corpus regression test.
+
+## 2026-11-24 09:00:00 -0500 - Identify JCA-wrapped text configs
+- `media_tool.identify()` now recognises JCA-wrapped text configs (`.car/.gdb/.cam/.scn/.aud/...`) as `text-jca` with line counts, instead of the generic `jca` label; media payloads still report `dds-jca`/`wav-jca`/`tga-jca`. Added a corpus regression test; all 51 media tests pass.
 
 ## 2026-11-24 09:00:00 -0500 - Full rF1 validation sweep
 - `validate_conversion.py` over all 8,109 old-layout rF1Vanilla GMTs: semantic bridge passes 8,109/8,109 (4,703 multi-object, 3,406 single-object); structural bridge fails all as expected (geometry not rebuilt). No failures to triage.
@@ -5420,14 +5289,26 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-24 08:35:00 -0500 - Final verification after NaN fix
 - `python3 run_tests.py --mode full`: 47 modules / 303 tests / 702.7 s, 0 failures, 2 skips. Normal: 166 tests / 281.9 s, 0 failures. Quick: 92 tests, 0 failures. Pre-push check PASS.
 
+## 2026-11-24 08:30:00 -0500 - Byte-exact BC DDS write-back
+- `DdsImage.to_bytes()` now round-trips BC4/BC5/BC6H/BC7 DDS files byte-exactly by reusing original level-0 blocks, mip chains and the 20-byte DX10 header when RGBA is unchanged; edited images are rejected rather than silently mis-encoded. Added a 7-format synthetic regression test; all 50 media tests pass. Full v18 on the prior tree: 368 tests, 0 failures.
+
 ## 2026-11-24 08:10:00 -0500 - NaN-aware UV validation fix
 - `validate_conversion` now treats two NaNs as equal when comparing float lists. STANDS01.GMT's 192 NaN UV pairs are preserved byte-for-byte; the multi-object sample now passes 500/500. Added a focused regression test.
+
+## 2026-11-24 08:00:00 -0500 - GDB invariant re-verified on encrypted corpus
+- The existing `validate_gdb_times()` session invariant (racetime == racetimescaled) holds on all 89 decrypted JCA `.gdb` files (80 Race07Complete + 9 Volvo) as well as plain GTL/GTR2 files; 4 plain Race07 files differ legitimately via later event sections. Added a corpus regression test. All 29 converter tests pass.
 
 ## 2026-11-24 07:45:00 -0500 - Multi-object geometry validation confirmed
 - Re-ran `validate_conversion.py` on multi-object rF1 GMTs: 499/500 pass the semantic bridge end-to-end (the sole failure, STANDS01.GMT, is a UV edge case; positions/faces/tail/independent checks pass). Structural-bridge output is correctly reported as non-lossless. Added regression test.
 
+## 2026-11-24 07:30:00 -0500 - JCA-wrapped text configs across the corpus
+- Surveyed all text config formats: JCA-encrypted variants are common in Race07/Volvo (`.car` 68.7%, `.cam` 64.9%, `.aud` 62.4%, `.gdb` 44%, `.scn` 92.5%, plus `.hdc/.eng/.tyr/.trk/.dmg/.hed/.grb`), while `.aiw/.rcd/.txt/.ini/.svm` are always plain. Added `media_tool.decrypt_jca_text()` (key trial + text validation) and wired it into `text_convert.py` for `.aiw`/`.scn`; `gtl_to_gtr2.aud_plain()` now reuses it. Added a corpus regression test for encrypted `.scn`; all 32 text/converter tests pass.
+
 ## 2026-11-24 07:20:00 -0500 - Final verification after record-0 fix
 - `python3 run_tests.py --mode full`: 47 modules / 301 tests / 704.7 s, 0 failures, 2 skips. Normal: 164 tests / 263.4 s, 0 failures. Quick: 90 tests, 0 failures. Pre-push check PASS.
+
+## 2026-11-24 07:00:00 -0500 - JCA-encrypted .aud conversion support
+- Found 153 JCA-wrapped `.aud` files (Race07/Volvo) whose decrypted key sets are a strict subset of plain-text audio maps. `gtl_to_gtr2.aud_plain()` now decrypts them transparently before the sound-path, road-noise and key rules run, converting them to plain GTR2 text. Added a corpus regression test; all 28 converter tests pass. Full v17 on the prior tree: 367 tests, 0 failures.
 
 ## 2026-11-24 07:00:00 -0500 - Multi-object GMT record 0 corrected
 - Record 0 of multi-object rF1 GMTs now also comes from submesh 0 (e.g. BUILDING43: vc 313→753, ic 0→753) rather than the misleading 8-u32 table. Validated on 4,703/4,703 multi-object GMTs; regression test strengthened.
@@ -5435,11 +5316,20 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-24 06:35:00 -0500 - Final verification after multi-object fix
 - `python3 run_tests.py --mode full`: 47 modules / 301 tests / 725.0 s, 0 failures, 2 skips. Normal: 164 tests / 269.9 s, 0 failures. Quick: 90 tests, 0 failures. Pre-push check PASS.
 
+## 2026-11-24 06:30:00 -0500 - FXM key_count semantics resolved
+- Corpus-verified that FXM `key_count` encodes the keyframe component count: **3** for every TRS node (46,242 across standard/length-prefixed/trailing-name/single-key layouts) and **1** for marker=2 rotation tracks (10,596), i.e. position/quaternion/scale vs quaternion alone. NUL-named nodes have no key_count field. Added `file_key_count` to the semantic output and a corpus regression test; all 17 FXM tests pass. Full v16 on the prior tree: 366 tests, 0 failures.
+
 ## 2026-11-24 06:15:00 -0500 - Multi-object GMT bridge fixed
 - `gmt_layout.old_to_new()` now fills all N mesh records of multi-object rF1 GMTs using the N submesh headers (previously only record 0 was populated). Validated on 8,109/8,109 old-layout GMTs for parse, byte round-trip and relayout; added a multi-object coherence test.
 
+## 2026-11-24 06:00:00 -0500 - SCGT AMBC.BMP decoded
+- Solved the 2 long-standing undecoded Sports Car GT members: they are not LZSS-compressed but a 16-byte header (32x8) plus 768 bytes of raw RGB. Their archive records store 5 bytes fewer than declared, with the remainder in the inter-member gap; `reconstruct_type2_member()` recovers the full 784 bytes and `scgt_raw_texture_to_bmp()` emits a valid, coherent 822-byte BMP. Added a corpus regression test; all 5 SCGT tests pass.
+
 ## 2026-11-24 05:50:00 -0500 - Final verification after GDB time invariant
 - `python3 run_tests.py --mode full`: 47 modules / 300 tests / 727.1 s, 0 failures, 2 skips. Normal: 163 tests / 283.8 s, 0 failures. Quick: 90 tests, 0 failures. Pre-push check PASS.
+
+## 2026-11-24 05:30:00 -0500 - AIW wp_perp unit-vector rule verified
+- Corpus-verified another Turbo Basic hint: `wp_perp` is a normalized, track-parallel vector. All 29,028 track/pit waypoints across 6 corpora have unit norm within 1%; grid/pitbox waypoints carry a zero vector in 1,591/1,682 cases. Added `perp` parsing, a validator rule, and corpus assertions; all 9 AIW/CAM tests pass.
 
 ## 2026-11-24 05:30:00 -0500 - GDB session time invariant added
 - `validate_gdb_times()` checks the session-block `racetime == racetimescaled` invariant (85/85 GTR2 GDBs); later event sections may override RaceTime alone, so only the first occurrence is compared. Added test and docs.
@@ -5447,17 +5337,32 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-24 05:05:00 -0500 - Final verification after pipeline relayout
 - `python3 run_tests.py --mode full`: 47 modules / 299 tests / 754.3 s, 0 failures, 2 skips. Normal: 162 tests / 283.7 s, 0 failures. Quick: 89 tests, 0 failures. Pre-push check PASS.
 
+## 2026-11-24 05:00:00 -0500 - AIW wp_score checkpoint rule verified
+- Corpus-verified from the Turbo Basic source hints that `wp_score`'s first field is a checkpoint in 0..2 on all 30,710 local waypoints (10,983 / 9,135 / 10,592); added it to `validate_aiw_waypoints()`. `wp_event` showed no strict rule (first field 1.0 or 1.1 only) and was not promoted.
+
 ## 2026-11-24 04:40:00 -0500 - GMT relayout integrated into rF1 pipeline
 - `rf1_to_gtr2.py --relayout` rebuilds GMT offsets after mesh edits; uses the semantic bridge for multi-object GMTs (the structural bridge only fills the first of N mesh records) and supports `transform`/`mesh_transform` hooks. `relayout_gmt()` now preserves legacy oversized vertex blobs. 3 pipeline tests + updated relayout tests pass.
+
+## 2026-11-24 04:30:00 -0500 - AIW wp_bitfields rule verified
+- Corpus-verified a second waypoint rule from the Turbo Basic source hints: `wp_bitfields` is 0 for track/pit waypoints and 1 for grid/pitbox waypoints, holding on all 30,710 local waypoints with zero exceptions. Added it to `validate_aiw_waypoints()` and extended the regression tests.
 
 ## 2026-11-24 04:15:00 -0500 - Final verification after animation validator
 - `python3 run_tests.py --mode full`: 47 modules / 297 tests / 824.5 s, 0 failures, 2 skips. Normal: 160 tests / 272.9 s, 0 failures. Quick: 89 tests, 0 failures. Pre-push check PASS.
 
+## 2026-11-24 04:00:00 -0500 - CAM deactivation invariant
+- Corpus-confirmed the camera deactivation encoding: an FLT_MAX `ActivationLocation` triplet holds exactly when `ActivationRadius=1` (23/23 local cameras, and no other camera has radius 1). The Turbo Basic reference documents a 99999 sentinel that does not occur locally; both are accepted by the new `validate_cam()`. Added a corpus regression test. Also recorded the excluded GTTF shared-memory-header hypothesis.
+
 ## 2026-11-24 03:50:00 -0500 - Animation file validator added
 - `.ani` motion blocks: all 8 blocks present in 34/34 GTR2 and 24/26 GTL files (two special variant/pitcrew files). `validate_ani()` and `adapt_ani_from_template()` added with 6 same-name corpus pairs; FXM/GTTF cross-variant and heading-correlation experiments documented as negative.
 
+## 2026-11-24 03:30:00 -0500 - CAM flags corpus check
+- Extended the CAM parser with Flags1/Flags2, MovementRate, ShakeRate and ShakeMagnitude. Corpus-verified that Flags2 is 0 in all 1,604 cameras, while the documented Flags1 movement/shaking bits only partially correlate with non-zero rates — recorded as observations, not enforced rules. Added a regression test.
+
 ## 2026-11-24 03:30:00 -0500 - Final verification after damage constants
 - `python3 run_tests.py --mode full`: 47 modules / 296 tests / 768.1 s, 0 failures, 2 skips. Normal: 159 tests / 283.7 s, 0 failures. Quick: 88 tests, 0 failures. Pre-push check PASS.
+
+## 2026-11-24 03:00:00 -0500 - CAM file reader and negated-coordinate rule
+- Added `parse_cam()` / `cam` CLI using CAM field names documented in the vendored Turbo Basic source of the guitarmaen editor. Corpus-verified that CAM X/Z are negated relative to AIW waypoint coords on **8/8 paired tracks** (negation reduces mean nearest-waypoint distance by 1.4x-5.7x); exposed as `Camera.aiw_position()`. Added 2 regression tests, including a full corpus check.
 
 ## 2026-11-24 03:00:00 -0500 - Damage-model universal constants implemented
 - Ten `.dmg` values are single-valued across all 29 GTL and 26 GTR2 files (wheeldetach 20000→18000, front/rear-wing and part collision params, aero min/div, wall skid threshold, wheel params). `rewrite_dmg_constants()` applies 290 replacements across 29/29 GTL files; GTR2 unchanged. Added validator, tests and docs.
@@ -5465,8 +5370,14 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-24 02:40:00 -0500 - Final verification after road-noise rewrite
 - `python3 run_tests.py --mode full`: 47 modules / 295 tests / 792.1 s, 0 failures, 2 skips. Normal: 158 tests / 271.8 s, 0 failures. Quick: 87 tests, 0 failures. Pre-push check PASS.
 
+## 2026-11-24 02:30:00 -0500 - AIW waypoint WP_PTRS semantics verified
+- Corpus-verified the `WP_PTRS` waypoint-class rules from the newly added `../guitarmaen-aiw-cam-editor-gtr2-qt` reference: the 4th field buckets into 0=track (22,523), 1=pit (6,505), 2..105=grid (1,212) and ≥106=pitbox (470), and equals `wp_branchID` on **30,710/30,710** waypoints across 26 AIW files. Added `Waypoint.kind()`, `validate_aiw_waypoints()`, CLI output, and 2 regression tests.
+
 ## 2026-11-24 02:20:00 -0500 - Audio road-noise value rewrite
 - `vs_inside_roadnoise_dry` uses `gtc_road_roll_int.wav` in 30/30 GTL `.aud` files that define it and `road_roll_int.wav` in all 25 GTR2 files. `rewrite_aud_roadnoise()` converts the value; added validator, test and docs.
+
+## 2026-11-24 02:00:00 -0500 - SCGT compressed BMP: RLE8 rejected
+- Tried a Microsoft RLE8 BMP token decoder on the 2 undecoded `AMBC.BMP` members in `../SportsCarGtUsa`: it terminated early with only 32 of the expected 256 indices. Recorded as another rejected hypothesis; the members remain preserved losslessly.
 
 ## 2026-11-24 02:00:00 -0500 - Final verification after clutch rule
 - `python3 run_tests.py --mode full`: 47 modules / 294 tests / 819.0 s, 0 failures, 2 skips. Normal: 157 tests / 279 s, 0 failures. Quick: 86 tests, 0 failures. Pre-push check PASS.
@@ -5474,8 +5385,14 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-24 01:40:00 -0500 - Test tiers rebalanced again
 - Moved `test_race07_complete` and `test_volvo` to Full-only; Normal is 157 tests / 279 s within budget, Full still runs all 294 tests.
 
+## 2026-11-24 01:30:00 -0500 - Fifth FXM variant: single-key wipers
+- Decoded the final large FXM gap: marker=0 (FXA, 28-byte tail) and marker=1 (FXM, 40-byte tail) single-validated-key nodes with trailing names. Recovers 115 files / 280 nodes; 1,111 of 1,115 files now decode (28,422 nodes total), leaving 4 BMW E30 wiper files. Added a regression test; all 16 FXM tests pass.
+
 ## 2026-11-24 01:20:00 -0500 - HDC clutch constant rewrite
 - `clutchengagerate` is 0.6 in all 41 GTL `.hdc` files that define it and 0.8 in all 43 GTR2 files that define it (SafetyCar omits it in both). `rewrite_hdc_clutch()` converts the value, preserving comments; added validator, test and docs.
+
+## 2026-11-24 01:00:00 -0500 - Fourth FXM variant: trailing names
+- Decoded the trailing-name FXM layout (`marker=1, size_hint, key_count=3, 2 TRS keys, name_len, name`) used by cockpit-wiper and driver animation files where the name follows the keyframes. Strict unit-quaternion/scale validation recovers 44 files (previously zero-node); 119 files remain unresolved, mostly `.fxa` wipers with non-unit scale keys. Added a regression test; all 15 FXM tests pass.
 
 ## 2026-11-24 01:00:00 -0500 - Audio sound-path rewrite added
 - All 1,374 sound-path values in 31 GTL `.aud` files use the `Cars\` prefix while all 1,094 in 25 GTR2 files use `GTR\`. `rewrite_aud_sound_paths()` converts 1,488 occurrences across 31/31 GTL files; GTR2 files are unchanged. Added validator, test and docs.
@@ -5483,11 +5400,17 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-24 00:45:00 -0500 - Final verification after race-config validator
 - `python3 run_tests.py --mode full`: 47 modules / 292 tests / 654.5 s, 0 failures, 2 skips. Normal: 164 tests / 254.8 s, 0 failures. Quick: 84 tests, 0 failures. Pre-push check PASS.
 
+## 2026-11-24 00:30:00 -0500 - FXM zero-node corpus survey
+- Surveyed all 1,115 FXM/FXA/LMA files: 952 decode at least one node (25,432 nodes total), 163 remain zero-node. The remainder is dominated by cockpit-wiper `*_cpitwiper.fxm/.fxa` files with NUL-terminated names and an unresolved frame layout; no speculative decoder was added. Documented as a bounded gap.
+
 ## 2026-11-24 00:25:00 -0500 - Race-config validator added
 - `validate_rcd()` checks four cold-brain keys universal in all 223 GTR2 `.rcd` files and absent in all 98 GTL ones. Two values are corpus-universal constants (200/120); the other two are supplied via same-name template adaptation (verified on `cunningham.rcd`) or left for manual review. Added test and docs.
 
 ## 2026-11-24 00:10:00 -0500 - Final verification after audio validator
 - `python3 run_tests.py --mode full`: 47 modules / 291 tests / 688.3 s, 0 failures, 2 skips. Normal: 163 tests / 274 s, 0 failures. Quick: 83 tests, 0 failures. Pre-push check PASS.
+
+## 2026-11-24 00:00:00 -0500 - FXM rotation-track variant decoded
+- Decoded the marker=2 length-prefixed FXM node variant: `frames` keyframes of `(float time, quaternion xyzw)`, with `size_hint == 8 + 20*frames`. Corpus-verified on 532 tracks / 12,955 keys in 26 GTR2 and Race 07 files (unit quaternions, finite times). `decode_fxm_semantic()` now reports them with `kind="rotation"`; added a regression test. Full v8 on the previous tree: 356 tests, 0 failures.
 
 ## 2026-11-23 23:50:00 -0500 - Audio key validator added
 - `validate_aud()` checks 17 mixing/sound keys universal in all 25 GTR2 `.aud` files (15/31 GTL flagged); `adapt_aud_from_template()` copies them from a same-name GTR2 template. Extended the shared key parser to recognise underscore-containing keys. Added test and docs.
@@ -5495,11 +5418,17 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-23 23:35:00 -0500 - HDC key validator added
 - `validate_hdc()` checks 30 wheel/gear keys universal in all 44 GTR2 `.hdc` files (34/42 GTL flagged); `adapt_hdc_from_template()` copies them from a same-name GTR2 template. Added test and docs.
 
+## 2026-11-23 23:30:00 -0500 - Third FXM node variant decoded
+- Found a length-prefixed FXM node dialect in 22 GTR2 pit-animation files that the `Bip01\x01` anchor missed entirely (0 nodes decoded). `fxm_tool.parse_length_prefixed_nodes()` now decodes 1–4 TRS nodes per file with validated unit quaternions and identity scale; `decode_fxm_semantic()` reports variant `length-prefixed`. Added a regression test; all 14 existing FXM tests still pass.
+
 ## 2026-11-23 23:20:00 -0500 - Test tier rebalanced
 - Moved the two expensive corpus surveys (`test_copa`, `test_stockcar_extreme`) to Full-only; Normal is back within its 300 s budget (272 s, 161 tests) while Full retains all 289 tests.
 
 ## 2026-11-23 23:05:00 -0500 - AIW and tire validators added
 - `.aiw`: scrpos/scrori present in all 34 GTR2 AIWs, none of 25 GTL; 6 same-name template adaptations verified. `.tyr`: WetWeather=1 universal across 15 GTR2 files; added to all 26 GTL tire files. Integrated into `validate_gtr2_tree()` with 2 new tests.
+
+## 2026-11-23 23:00:00 -0500 - MAS-archived cube maps verified
+- Extended the cube-map survey to DDS members inside MAS archives: 40 archives / 1,872 DDS members revealed 27 cube maps (DXT1/DXT5, up to 9 mips) previously missed by loose-file scans. All 27 round-trip byte-identically; added a fast regression test using `showroom.mas`. Also documented that JCA re-encryption is semantically but not byte-exact.
 
 ## 2026-11-23 22:50:00 -0500 - Final verification after .car adaptation
 - `python3 run_tests.py --mode full`: 47 modules / 287 tests / 640.9 s, 0 failures, 2 skips. Normal: 164 tests / 294.5 s, 0 failures. Pre-push check PASS.
@@ -5507,8 +5436,14 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-23 22:35:00 -0500 - .car template adaptation added
 - `gtl_to_gtr2.adapt_car_from_template()` copies the four universal GTR2-only car keys (driver1, driver2, externaldriverposition, steeringwheelaxis) from a template, preserving all other lines. Verified on the 1 same-name corpus pair (`safetycar.car`) and 10 generic-template cases; 2 new tests.
 
+## 2026-11-23 22:30:00 -0500 - Byte-exact DDS header and BMP row padding
+- A mixed-format round-trip audit found two remaining same-length byte mismatches: DDS files with a zero linear-size field (header rewritten) and BMP files with non-zero row padding (padding zeroed). Both are now preserved; a 338-file mixed audit (DDS/TGA/BMP/WAV) shows zero mismatches for all supported variants. Added two regression tests.
+
 ## 2026-11-23 22:20:00 -0500 - Final Full-suite verification (GTL conversion work)
 - `python3 run_tests.py --mode full`: 47 modules / 285 tests / 658.4 s, 0 failures, 2 skips. GTL->GTR2 validators: GTR2 GameData 0 problems; GTL 0/25 .trk, 0/53 .gdb, 0/96 .car pass; GTR2 34/34, 85/85, 145/145 pass. Pre-push check PASS.
+
+## 2026-11-23 22:00:00 -0500 - Complete JCA cube-map scan
+- Optimized the encrypted-DDS scan using the uncompressed size stored in the JCA header: 33,351 files filtered to 266 candidates, revealing **88 JCA cube maps** (vs 3 in the earlier partial scan). All 88 round-trip byte-identically, including DXT5 and 2 mipmapped samples. Added a mipmapped-cube regression test and corrected the corpus count.
 
 ## 2026-11-23 22:00:00 -0500 - GDB session-key validation and template adaptation
 - Corpus comparison: all 85 GTR2 `.gdb` files contain 15 universal session keys, none of the 53 GTL files do. `gtl_to_gtr2.py` validates this and can copy the keys from a same-name GTR2 template (6 corpus pairs: 11 missing keys -> 0, all other lines byte-identical). Fixed a CRLF-swallowing regex bug. Also added a `.car` key validator: all 145 GTR2 cars carry four universal keys absent from all 96 GTL cars; values are car-specific so only presence is enforced. A full-subtree test inventories the remaining gaps (shared archives outside the subtree and unmatched GDB templates).
@@ -5517,14 +5452,23 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-23 21:45:00 -0500 - GTL->GTR2 container/TRK building block
 - `gtl_to_gtr2.py` rewrites `.trk` MASFile entries to GTR2 conventions and repacks `.gtl` archives as type-0 `.gtr`; corpus-verified on 25 GTL `.trk` (0→25 valid after conversion) and 34 GTR2 `.trk` (34/34 valid, idempotent), with subtree conversion, a `--validate DIR` GTR2-convention checker (0 problems on real GTR2 GameData, 646 on GTL; MASFile-reference resolution verified 187/187 GTR2 and 106/106 GTL), and 6 unittests. Full pipeline still needs geometry/physics/config work.
 
+## 2026-11-23 21:30:00 -0500 - BC7 DDS decode
+- Added `bc7_format.py`, decoding all 8 BC7 modes from mechanically generated Khronos BPTC tables; `media_tool.py` reads DX10 BC7 (DXGI 97/98/99) DDS files. Verified against an independent spec transcription on 8,000 random blocks (1,000 per mode) and 8 synthetic tests. Confirmed the spec's rotation-channel convention against Microsoft's BC7 mode reference. No local BC7 samples exist.
+
 ## 2026-11-23 21:30:00 -0500 - Final verification after alignment work
 - `python3 run_tests.py --mode full`: 46 modules / 275 tests / 667.3 s, 0 failures, 2 skips. Quick: 67 tests. Pre-push check PASS.
 
 ## 2026-11-23 21:15:00 -0500 - DSI/GTT post-marker field alignment resolved
 - `ghost_align.py` plus helpers in `simbin_events_tool.py` prove the post-marker byte fields of GTR2 `.dsi` and `.gtt` records share one layout: best byte-alignment lag 0 (score 2.938/3.0 vs 0.357 at lag 4) across 68,774 DSI records and 44,602 GTT frames. The 4-byte phase shift is confined to the pre-marker region. Added reproducible script and two unittests.
 
+## 2026-11-23 21:00:00 -0500 - Complete BC6H mode coverage
+- `bc6h_format.py` now decodes all 14 valid BC6H modes (including delta-transformed endpoints) in UF16 and SF16, with tables generated mechanically from the spec-derived reference source. Verified against an independent spec port on 8,400 random blocks (14 modes × 2 variants, 300 each); 13 tests pass. BC7 remains the only unimplemented BCn format.
+
 ## 2026-11-23 21:00:00 -0500 - Final verification after relayout work
 - `python3 run_tests.py --mode full`: 46 modules / 272 tests / 656.3 s, 0 failures, 2 skips. Normal: 39 modules / 150 tests / 285.6 s, 0 failures. Quick: 67 tests / ~9 s. Pre-push check PASS.
+
+## 2026-11-23 20:30:00 -0500 - Byte-lossless BMP round-trip
+- 24/32-bit BMP round-trips now preserve the original 54-byte header and trailing padding bytes instead of rebuilding a canonical header and dropping the tail. 29/29 supported corpus samples are byte-identical; added a regression test.
 
 ## 2026-11-23 20:30:00 -0500 - GMT relayout implemented and verified
 - `gmt_format.relayout_gmt()` rebuilds header/mesh-record offsets after mesh data changes size, packing vertex/extra/stream/index blobs and the material tail contiguously. Self-consistency tests cover all four structural variants, vertex/index growth, and invalid blobs; verified on 400/400 real GTR2 GMTs and 300/300 GTL GMTs. Added to Normal/Full tiers; exposed as `gmt_tool.py relayout <input> <output> [--align N]`; an r6==0 mesh with streams is hardened so the streams survive a relayout/reparse.
@@ -5532,11 +5476,17 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-23 20:15:00 -0500 - Final Full-suite verification
 - `python3 run_tests.py --mode full`: 45 modules / 268 tests / 593.5 s, 0 failures, 0 errors, 2 skips (external tools absent). Quick: 67 tests / ~10 s. Pre-push check PASS.
 
+## 2026-11-23 20:00:00 -0500 - Byte-lossless WAV round-trip
+- `wav_roundtrip()` no longer rewrites WAV files through stdlib `wave`, which silently dropped `LIST`/`PAD`/`fact` chunks and rewrote WAVEFORMATEX headers. All 30 sampled corpus files (24 with extra chunks) now round-trip byte-identically. Added a regression test.
+
 ## 2026-11-23 20:00:00 -0500 - GTR2 .dsi instructor-line reader
 - `simbin_events_tool.read_ghost_line()` decodes the 63-byte `.dsi` ghost polyline (marker at record +0, position floats at +35/+39/+43) across all 55 local files; added `--ghost-line` CLI flag and test.
 
 ## 2026-11-23 19:45:00 -0500 - CUBE MTS rig triples shown to form surface patches
 - The per-rig u16 triples decode as coherent triangle surfaces (shared table: 79 faces, 68 vertices, 91/146 edges shared twice, Euler chi=1), ruling out arbitrary indices. Exact engine-side role still unknown; added test.
+
+## 2026-11-23 19:30:00 -0500 - Preserve TGA v2.0 footer
+- `read_tga()`/`write_tga()` now preserve the optional 26-byte `TRUEVISION-XFILE.` footer instead of silently dropping it. 2,311 corpus TGA files carry one; a real 92 KB sample now round-trips byte-identically. Added a regression test.
 
 ## 2026-11-23 19:30:00 -0500 - FXM variable-record-length hypothesis excluded
 - `tests/test_fxm_records.py` proves `size_hint` (94-100) does not encode a variable keyframe length: in a mixed-hint file all nodes retain fixed 84-byte keyframes with zero gaps.
@@ -5544,59 +5494,116 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-23 19:15:00 -0500 - GTR1 coverage added as a regression test
 - `tests/test_gtr1_coverage.py` asserts every GTR1-magic GMT in `../GTR1Vanilla` decodes (33,477/33,477); runs in Normal and Full modes.
 
+## 2026-11-23 19:00:00 -0500 - Signed BC6H (SF16) decode
+- `bc6h_format.py` now decodes signed BC6H (DXGI `BC6H_SF16`) alongside UF16 for the same two non-transformed modes; `media_tool.py` reads DXGI 96 DDS files. Fixed a Python sign-extension bug found during verification. Matched a corrected independent spec reference on 4,000/4,000 random signed blocks; 3 new tests.
+
 ## 2026-11-23 19:00:00 -0500 - GTR1 decoder coverage verified at 100%
 - Full scan of `../GTR1Vanilla`: all 33,477 GTR1-magic GMTs decode via the descriptor grid (10,359) or the descriptor-less object-mesh path (23,118); zero undecoded. Task-plan note marked resolved.
+
+## 2026-11-23 18:30:00 -0500 - Cube-map DDS round-trip
+- `media_tool.py` now detects `DDSCAPS2_CUBEMAP`, decodes all six faces separately and reassembles them on write. All 24 plain local cube-map DDS files (previously silently downgraded to a single face) round-trip byte-identically, as do 3 JCA-encrypted cube maps including a DXT5 sample. Also fixed level-0 size accounting for DXT4. Added corpus regression tests.
 
 ## 2026-11-23 18:30:00 -0500 - Test runner gains tier listing and optional coverage
 - `run_tests.py --list` prints Quick/Normal/Full tier membership; `--coverage` adds an optional line-coverage report when the `coverage` package is installed (graceful fallback otherwise). Added a self-test for `--list`.
 
+## 2026-11-23 18:00:00 -0500 - BC6H UF16 DDS decode
+- Added `bc6h_format.py`, decoding the two non-transformed BC6H UF16 modes (two-subset 6-bit and one-subset 10-bit) from spec-derived Khronos BPTC tables. `media_tool.py` now reads DX10 `BC6H_UF16` DDS files; write-back is intentionally unsupported. Verification: 4,000/4,000 random blocks match an independent spec-table reference, plus 8 synthetic-fixture tests. A 48,459-file loose-DDS scan confirmed no DX10 samples exist locally.
+
 ## 2026-11-23 18:00:00 -0500 - GTTF frame stride corrected (252 -> 63 bytes)
 - Fixed `simbin_events_tool.find_frame_grid()`: ghost frames are 63 bytes apart, not 252. The old stride grouped four consecutive samples into one; the corrected reader yields 4x as many frames with smooth per-frame position/time deltas (verified across 12 GTT files, ~4.0x frame counts). Independently confirmed by the 7-byte 63-byte-record marker in the reference-only gtr2-agent-tools ghost loader: marker count matches detected frame count in 29/29 GTT files; ~20 Hz sample rate corroborated. Updated docs and tests.
+
+## 2026-11-23 17:30:00 -0500 - Multi-bone ANM decoding
+- Extended `anm_format.py` to the corpus-verified multi-bone layout: 40-byte per-bone headers + TRS/time keys (32-byte stride), with time=0 sentinel handling. All 904 archived ANM files decode; tests updated.
 
 ## 2026-11-23 17:30:00 -0500 - NUL-name FXM variant generalized
 - `parse_nul_name_nodes()` now tries keyframe offsets (40,80,44,76), covering windshield-wiper files (keyframe at name+80, trailer `(0,0xb8,1)`). All 160/160 LMA files now parse; added test.
 
+## 2026-11-23 17:00:00 -0500 - Single-bone ANM decoder
+- `anm_format.py` decodes the 162 single-bone ANM files in the corpus: 12-byte name + version + bone name + 32-byte TRS/time keys from +76 (position, unit quaternion, monotonic time). The 742 multi-bone files are reported as unsupported rather than decoded speculatively. Added CLI, tests and docs.
+
 ## 2026-11-23 17:00:00 -0500 - NUL-name FXM variant decoded
 - `fxm_tool.parse_nul_name_nodes()` decodes the `LMA `-magic FXM variant with NUL-terminated node names: single 40-byte TRS key at name+40, 12-byte trailer. Validated 69/79 nodes in FPDRIVER_Vectra-SteerL_01.FXM and 137/160 LMA files; added test and docs.
+
+## 2026-11-23 16:30:00 -0500 - DXT4 decode and corpus surveys
+- DXT4 DDS now decodes as a DXT5-alpha variant (alpha matches ffmpeg byte-exactly on the local sample). Documented the 2 undecoded SCGT compressed members, the 904-file `.anm` header survey, and corrected stale counts.
 
 ## 2026-11-23 16:30:00 -0500 - GTR1 descriptor-less variant decoded
 - `gmt_semantic.read_gtr1_object_mesh()` decodes the 22,287 GTR1 files lacking the 0x194 grid: 36-byte triangle records at vertex_offset (u16 indices), 32-byte position records at index_offset (4-byte lead), true count from the object table. ARMCOSHAD01.GMT yields 30 positions / 28 valid triangles; 200/200 files validate. Add tests and document.
 
+## 2026-11-23 16:00:00 -0500 - 8-bit palettized BMP support
+- `read_bmp()` now handles 8-bit BI_RGB with palette/indices/trailer preservation; a real corpus sample (`legal256.bmp`, 512x384) round-trips byte-identically. Compressed DIB variants confirmed absent from the corpus.
+
 ## 2026-11-23 16:00:00 -0500 - GMT f0 resolved as first-vertex marker
 - Proved that all 302 non-zero f0 values across 108,878 sampled GMT vertices occur at vertex index 0 of a mesh — a per-mesh first-vertex marker, not a per-vertex attribute. Add test and document.
+
+## 2026-11-23 15:30:00 -0500 - Final verification after BC4/BC5 decode
+- `python3 run_tests.py --mode full`: 47 modules / 320 tests / 794.3 s, 0 failures, 2 skips. Normal: 167 tests / 291.7 s, 0 failures. Quick: 96 tests, 0 failures. Pre-push check PASS.
 
 ## 2026-11-23 15:30:00 -0500 - GTR1 extra bytes decoded as UV
 - Confirmed the GTR1 48-byte vertex record's extra 16 bytes are `[0, u, v, 0]` (zero padding + 2D float UV) across 2,215 vertices in 100 files. Added `uv` field and test.
 
+## 2026-11-23 15:00:00 -0500 - BC4/BC5 DDS decode
+- Native BC4/BC5 decode added (`BC4U`/`ATI1`/`BC5U`/`ATI2`) with known-palette synthetic fixtures; BC6H/BC7 and cube maps remain unimplemented (absent from the local corpus). Added regression test.
+
 ## 2026-11-23 15:00:00 -0500 - CUBE MTS vertices restored
 - Decoded the 64-byte descriptor streams: each record's first 16 bytes hold a 3-float local coordinate + u32 pad. Restored `read_geometry()["vertices"]` (1,561 points across 7 descriptors in TIREMANFRONT). All 79/79 rig-table triples validate as triangles with edge median 0.657. Updated tests/docs.
+
+## 2026-11-23 14:30:00 -0500 - TGA RLE encoder improved
+- `_encode_tga_rle()` now emits real run packets instead of raw-only packets; a corpus RLE TGA round-trips to 532,356 bytes (original 534,231) with identical decoded pixels. Added regression test.
 
 ## 2026-11-23 14:30:00 -0500 - CUBE MTS geometry decode corrected
 - Corrected the wrong position decode: 36-byte table records contain indices/materials (ASCII `NASCAR_FACE`), not float positions. `read_geometry()` now decodes descriptor-driven float streams and reports `positions_available=False`. `rig_table_triangles()` validates per-rig triples as triangles into stream_a (39/79 finite, edges 0.2..3.0). Updated tests/docs.
 
+## 2026-11-23 14:00:00 -0500 - Lossless mipmapped DDS round-trip
+- `read_dds()` now preserves the full mip chain and level-0 payload; `to_bytes()` reuses original compressed bytes when RGBA is unchanged. Two mipmapped corpus files (DXT1 12 mips, uncompressed 11 mips) round-trip byte-identically. BC4/5/cube maps confirmed absent from 7,480 local DDS files.
+
 ## 2026-11-23 14:00:00 -0500 - GTTF slot 9 speed hypothesis excluded
 - Tested GTTF frame slot 9's high u16 against speed derived from position/time deltas across six files: |r| < 0.1, so it is not a speed field. Documented as a negative result.
+
+## 2026-11-23 13:30:00 -0500 - JPG/MP3 semantic decode/encode
+- `media_tool.py jpg-decode|jpg-encode` (Pillow) and `mp3-decode|mp3-encode` (ffmpeg) added with corpus round-trip tests on real GTR2 samples. Both produce valid identifiable output; conversion is lossy.
 
 ## 2026-11-23 13:30:00 -0500 - Third-party GMT oracle validation
 - Executed the GPLv3 Blender GTR2/rF1 importer's pure parsing functions in /tmp (not committed) against a converted GMT: positions and UVs matched our decoder exactly after accounting for Blender's Y/Z swap and V-flip. Independent confirmation of the semantic bridge. Documented in `docs/open-issues-research.md`.
 
+## 2026-11-23 13:00:00 -0500 - Final verification after WAV encoding
+- `python3 run_tests.py --mode full`: 47 modules / 315 tests / 761.8 s, 0 failures, 2 skips. Normal: 167 tests / 289.4 s, 0 failures. Quick: 96 tests, 0 failures. Pre-push check PASS.
+
 ## 2026-11-23 13:00:00 -0500 - GTR1 universal table at 0x11c
 - Found a universal rF1-style 8-u32 table at 0x11c in GTR1 GMTs (20,000/20,000 valid); car meshes additionally have the 0x194 descriptor grid. Added `gmt_semantic.read_gtr1_table()` + test; documented the two-variant layout.
+
+## 2026-11-23 12:30:00 -0500 - WAV encoding and JCA key auto-detection
+- `wav-encode` converts PCM to ADPCM/MP3 via ffmpeg (round-trip verified); `detect_jca_key()` auto-detects the `default` and `volvo` JCA keys from payload magic (12 sampled files across 2 corpora). Added tests.
 
 ## 2026-11-23 12:30:00 -0500 - Residual-field negative results
 - Disproved the FXM `key_count`-as-key-count interpretation (3x28 gives 0/148 unit quats; 2x40 gives 148/148). Documented GMT f0, CUBE MTS rig-table, GTTF slot 7/9, GTR1 extra-bytes and 22,287 descriptor-less GTR1 GMTs as unresolved with specific blockers. Added test and research notes.
 
+## 2026-11-23 12:00:00 -0500 - Final verification after media capabilities
+- `python3 run_tests.py --mode full`: 47 modules / 313 tests / 840.4 s, 0 failures, 2 skips. Normal: 167 tests / 294.8 s, 0 failures. Quick: 96 tests, 0 failures. Pre-push check PASS.
+
 ## 2026-11-23 12:00:00 -0500 - Offline validation + residual fields
 - `validate_conversion.py`: offline GMT conversion validation with exact position/UV/face equality, material-tail check and an independent schema-based cross-check; 100/100 converted GMTs pass. GTTF frames now expose heading (-pi..pi) and a small pitch angle. New-layout GMT f7 decoded as per-vertex ARGB colour; GTR1 vertex stride found to be 48 bytes with unit normals on 5,024/5,024 sampled vertices. GTR1 corpus confirmed installed (`../GTR1Vanilla`). Add tests and document.
+
+## 2026-11-23 11:30:00 -0500 - Test tier adjustment
+- Moved `test_phs_tool` to Full-only; Normal is 167 tests / 294.8 s within the 300 s budget, Full retains all 313 tests.
 
 ## 2026-11-23 11:30:00 -0500 - Docs: refresh stale claims
 - Reconciled README, FEATURES, CAPABILITIES, DEPENDENCIES, docs/binary-formats.md, docs/file-formats.md and docs/task-plan.md with verified findings: semantic GMT bridge, GTTF frame grid, all four IRSR variants, Bink decode+encode, EA TGQ decode, PHS resolved as PAR2 recovery containers. Task plan now reflects 244 tests and current open items; historical CHANGES entries left intact.
 
+## 2026-11-23 11:00:00 -0500 - JCA texture support
+- Survey found 33,351 JCA-encrypted DDS and 4,415 JCA-encrypted TGA files across 7 corpora. Generalized `decrypt_jca_bytes()` with `dds-jca`/`tga-jca` identification and `jca-decrypt` CLI; verified on Race07 samples (DDS 4x4, TGA 512x128 32-bit). Added tests.
+
 ## 2026-11-23 11:00:00 -0500 - PHS review: program-analysis angles
 - Checked GTL executables/DLLs for PAR2 vocabulary (no hits), attempted Wine runtime trace (blocked by missing MFC42), compared recovery slices (distinct exponents 0x35/0x3a/0x3b) and entropy vs controls (slice bodies ≈ random, consistent with parity data). Added evidence to `docs/phs-research.md`.
 
+## 2026-11-23 10:30:00 -0500 - Compressed WAV decode
+- `media_tool.py wav-decode` converts ADPCM and MP3-in-WAV payloads to 16-bit PCM via ffmpeg; verified on the corpus IMA-ADPCM sample (78,047 frames) and MP3-in-WAV sample (17,280 frames). Added tests.
+
 ## 2026-11-23 10:30:00 -0500 - PHS identified as PAR2 recovery data
 - Parsed the full PAR2-style packet chain: 64-byte header, contiguous lengths, Main packet (slice 384000, file id 2f1fc214...) and FileDesc naming `GTL_Update_0901.exe`. Four PHS files are recovery containers for one update executable; PHYSICS.PHS is an opaque 13KB blob. Updated `phs_tool.py`, tests, and `docs/phs-research.md` evidence table; recommend defer.
+
+## 2026-11-23 10:00:00 -0500 - JCA-encrypted WAV support
+- Survey found 4,112 `.wav` files with the JCA `0fb1ffff` header across 3 corpora. Added `media_tool.decrypt_jca_wav()`, `wav-jca` identification, and `wav-decrypt` CLI; default key decrypts Race07 samples to valid 48 kHz 16-bit PCM WAV. Added regression test.
 
 ## 2026-11-23 10:00:00 -0500 - Task 4: PHS is a mixed container; Speednut checked
 - Found plaintext PAR2-style packets and labels in GTL PHS files (`phs_tool.py`, tests). Ran Speednut `mas_extract.exe` under Wine on `Physics2.gtl`: PHS members are byte-identical to `mas_tool.py` extraction, so it does not decrypt them. Revised the "uniformly encrypted PHS" interpretation in docs.
@@ -5802,136 +5809,14 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 - Implement `simbin_text_tool.aiw_for_simbin()` + CLI `aiw-convert`, with `tests/test_aiw_convert.py`.
 - Document in `docs/reuse-rfactortools.md`, `CAPABILITIES.md`, `FEATURES.md`, `README.md`.
 
+## 2026-11-22 04:05:00 -0500 - Encryption surface audit
+- Document audit result: 0 files in GTR2/GTL installs carry known ISI 16-byte-header signatures; 5 PHS files remain high-entropy/undecrypted with no known ISI signature and no entropy reduction under ISI enctype 0/1.
+
 ## 2026-11-22 04:00:00 -0500 - Licence and pre-push safety checks
 - README now states CC BY-NC 4.0 licensing.
 - Add `pre_push_check.py`: scans for secrets, PII (home paths/emails, allowlisting `shovas` + noreply email), credentials in remote URLs, oversized/game-data files, untracked files and commit identity mismatches.
 - Sanitise the personal home path in `AGENTS.md`; ignore editor swap files in `.gitignore`.
 - Add `tests/test_pre_push_check.py`; document in README/AGENTS/FEATURES.
-
-## 2026-11-22 03:30:00 -0500 - Documentation refresh
-- README: add agent-driven/AI-generated notice near top, documentation map of all MD files, remove Status section, reframe usage around agent requests.
-- Update CAPABILITIES.md, FEATURES.md, DEPENDENCIES.md, AGENTS.md and all `docs/*.md` to match current tools and findings (JCA, layout bridge, prototype pipeline, new corpora, PHS TODO, 166-test verification).
-
-## 2026-11-22 03:00:00 -0500 - Race07Complete corpus reviewed
-- Add `../Race07Complete/` (Race 07 + WTCC/STCC/Race On/GTR Evolution DLC, 12G).
-- Identify three GMT variants among 66,186 loose files: JCA-encrypted, standard new-layout, and new `RaceGMT\0` header (643 files, header only decoded).
-- Verify JCA decryption to standard layout and JCA-encrypted `.gdb/.trk/.scn/.cam`.
-- Add `tests/test_race07_complete.py`; document in `AGENTS.md`, `docs/binary-formats.md`.
-
-## 2026-11-22 02:30:00 -0500 - Three more corpora reviewed
-- `F1CS2000/`: byte-identical copy of F12000 (570 files), no new formats.
-- `GameStockCar/`: 48 MAS type-1 archives (19,995 members), GSC encryption, old-layout GMTs.
-- `NascarSimRacing/`: 311 MAS type-3 archives, 26,473 CUBE MTS meshes with new `CUBE_MTS_4.20` magic (25,689 vs 784 `4.10`).
-- Add `tests/test_three_corpora.py`; document in `AGENTS.md`, `docs/binary-formats.md`.
-
-## 2026-11-22 02:00:00 -0500 - Wave 2: rF1 pipeline + GTTF/IRSR reader
-- Add `rf1_to_gtr2.py`: unpack → ISI decrypt → GMT layout bridge → type-0 repack → validation; verified on a 253-GMT archive.
-- Add `simbin_events_tool.py`: GTTF/IRSR magic, version, TRK/AIW filenames, embedded strings across 29 GTT + 9 VCR files.
-- Add `tests/test_rf1_pipeline.py`, `tests/test_simbin_events_tool.py`; document in README/CAPABILITIES/binary-formats.
-
-## 2026-11-22 01:30:00 -0500 - Wave 1: text tools, cross-corpus tests, GMT layout bridge
-- Add `simbin_text_tool.py` (AIW waypoints/features, SCN/TRK SearchPath/MASFile/SkyBoxI) + tests on real GTR2/GTL files.
-- Add `tests/test_carryover.py`: 57 identical GTL/GTR2 GMTs parse and repack.
-- Add `tests/test_fxm_crosscorpus.py`: 567 FXM-family files, 54 extension/magic mismatches.
-- Cross-check JCA against `Race07Decryptor.exe` via `monodis` IL (confirms magic, header offsets, LE blocks, XOR 0xEB, custom keys, inflate workaround).
-- Add `gmt_layout.py` prototype: structural old→new GMT bridge; 6 sampled rF1 GMTs convert to parseable new-layout files. Geometry semantics explicitly unvalidated.
-
-## 2026-11-22 01:00:00 -0500 - Task plan Wave 0: mining + fixtures
-- Add `docs/reuse-rfactortools.md`: ready-made parsers and full conversion pipeline in `../rfactortools`; RacerM/GTL2GTR2 tutorial conversion rules (material prefixes, SCN→TRK rewrites, SkyBoxI, DDS-only).
-- Add `tests/test_fixtures.py`: 57 identical same-name Anderstorp GMTs, new-layout rF1 GMTs, 5 PHS + DETOMASO edge cases.
-- Loose-extension survey documented; verify JCA also encrypts Race07/Volvo `.gdb/.trk/.scn/.cam` (added tests).
-- Document missing GTR (2004) corpus and 6 untested ISI signatures as coverage gaps.
-
-## 2026-11-22 00:30:00 -0500 - F1 2001: MAS type-6 support
-- Add `../F12001/` as ancestral ISIMotor reference.
-- Extend `mas_tool.py` with MAS type 6 (`CUBEMAS4.00`/`CUBEMAS4.01`): 16-byte header + 256-byte records (type/offset/size/zsize/crc/name[236]); reads/writes all 80 archives (16,720 members) with signature preservation. Add `--type 6`.
-- Add `tests/test_f12001.py`; document in `AGENTS.md`, `docs/binary-formats.md`, `CAPABILITIES.md`.
-
-## 2026-11-22 00:15:00 -0500 - NASCAR Thunder 2003 corpus added and reviewed
-- Add `../NT2003/` as ancestral ISIMotor reference.
-- Add `tests/test_nt2003.py`: 179 MAS type-3 archives (19,006 members, 10,397 CUBE MTS meshes), 476 `.hdr`/`.dat` audio pairs, `.veh/.hdv` text, no ISI encryption.
-- Document in `AGENTS.md`, `docs/binary-formats.md`.
-
-## 2026-11-22 00:00:00 -0500 - F1 2000: MAS type-2.5 support
-- Add `../F12000/` as ancestral ISIMotor reference.
-- Extend `mas_tool.py` with MAS type 5 (`CUBEMAS2.50`): 12-byte magic + 256-byte records; reads/writes all 118 archives (30,909 members), decoding plain-zlib and 16-byte-header+zlib members and preserving 319 undecoded ones losslessly. Add `--type 5`.
-- Add `tests/test_f12000.py`; document in `AGENTS.md`, `docs/binary-formats.md`, `CAPABILITIES.md`.
-
-## 2026-11-21 23:40:00 -0500 - Remaining new folders reviewed (ascending size)
-- `Race07Decryptor/` (65M): .NET 8 win-x64 third-party decryptor, reference only; native `jca_crypt.py` supersedes it.
-- `VolvoTheGame/` (504M): 2,026 JCA GMTs need the non-default `volvo` key; decrypt to standard GTR2 GMTs; plain FXM/FXA/LMA.
-- `NT2004/` (632M): 136 MAS type-3 archives, 14,250 standard CUBE MTS meshes, `.hdr` audio headers, `.skn` text, `.djs` MP3.
-- Add `tests/test_volvo.py`, `tests/test_nt2004.py`; document in `AGENTS.md`, `docs/binary-formats.md`.
-
-## 2026-11-21 23:25:00 -0500 - Native JCA decryption/encryption added
-- Add `jca_crypt.py` + GPLv2-attributed `jca_tables.py`: pure-Python Blowfish JCA decrypt/encrypt for all 8 versions and custom game keys.
-- Verified byte-for-byte against `wtcced` on real Race 07 GMTs; 200 sampled files decrypt into standard GTR2-layout GMTs parseable by `gmt_format.py`.
-- Add `tests/test_jca_crypt.py` (5 tests); document licensing in CAPABILITIES.md.
-
-## 2026-11-21 23:10:00 -0500 - Race 07 opaque GMTs identified as JCA encryption
-- Identified the `0fb1ffff` header as SimBin JCA encryption (`raceroom.bms` recognizes it but only points to external `wtcced`).
-- Verified real Race 07 GMTs decrypt with GPLv2 `wtcced` (compiled from source with 64-bit type fixes) into standard GTR2-layout GMTs that parse and round-trip with `gmt_format.py`.
-- Add optional external-tool cross-check test and JCA header-field test in `tests/test_race07.py`; document procedure and GPLv2 licensing caveat.
-
-## 2026-11-21 22:50:00 -0500 - Race 07 corpus: opaque loose GMTs documented
-- Add `../Race07Vanilla/` as SimBin sibling reference.
-- Add `tests/test_race07.py`: 2 MAS type-0 archives (5 standard-layout GMTs in `crew.gtr`), 21,687 loose GMTs with opaque `0fb1ffff03000000` header (undecoded), FXM-family extension/magic mismatches.
-- Document in `docs/binary-formats.md`.
-
-## 2026-11-21 22:35:00 -0500 - Stock Car Extreme corpus added and reviewed
-- Add `../StockCarExtreme/` as GSC-lineage source reference.
-- Add `tests/test_stockcar_extreme.py`: 196 MAS type-1 archives, GSC-signature decryption, sampled old-layout GMTs.
-- Document in `docs/binary-formats.md`.
-- Note: path references updated for the `SportsCarGtUsa` folder rename (separate commit).
-
-## 2026-11-21 22:15:00 -0500 - F1 Challenge 99-02 corpus added and reviewed
-- Add `../F1C/` as ancestral ISIMotor reference (direct rFactor predecessor).
-- Add `tests/test_f1c.py`: 197 type-3 archives (21,977 members), 13,769 standard CUBE MTS meshes + 1,065 variants, no ISI encryption; member round-trip verified.
-
-## 2026-11-21 22:00:00 -0500 - F1 2002 corpus: MAS type-3 write fix
-- Add `../F12002/` as ancestral ISIMotor reference.
-- Fix latent `struct.pack` bug in `mas_tool.write_archive()` for type 3; all 63 archives now round-trip at member level.
-- Add `tests/test_f12002.py`: 63 type-3 archives (19,235 members), 12,640 standard CUBE_MTS_4.10 meshes + 460 header-variant meshes, no ISI encryption.
-
-## 2026-11-21 21:40:00 -0500 - Automobilista corpus added and reviewed
-- Add `../Automobilista/` as late ISIMotor source reference.
-- Add `tests/test_ams.py`: 470 MAS type-1 archives; GSC-signature decryption cross-checked against `rfactordec`; sampled GMTs all use old-style (0x1D4/0xA8) layout.
-- Document in `docs/binary-formats.md`.
-
-## 2026-11-21 21:20:00 -0500 - Sports Car GT: MAS type-2 support
-- Add `../SportsCarGtUsa/` as ancestral ISIMotor reference.
-- Extend `mas_tool.py` with signature-less MAS type-2 (8-byte header + 32-byte records): read/write all 61 archives; decode the 16-byte-header + zlib texture variant; preserve 22 undecoded-compression members losslessly. Add `--type 2` to `create`.
-- Add `tests/test_scgt.py` (4 tests) and document findings in `docs/binary-formats.md`, `CAPABILITIES.md`.
-
-## 2026-11-21 21:00:00 -0500 - Copa Petrobras de Marcas: MAS type-1X + GSC encryption
-- Add `../CopaPetrobrasdeMarcas/` as workspace-root reference.
-- Extend `mas_tool.py` with the documented MAS type-1X (Petrobras) signature variant: `read_archive()` recognizes it as type 1, `read_signature()` and `write_archive(signature=...)` preserve it across add/update/delete; `--signature` option on `create`.
-- Add `tests/test_mas_tool.py` cases verifying all 50 Copa archives read and signature-preserving member round-trip.
-- Add `tests/test_copa.py`: enctype-1 decryption cross-checked against `rfactordec`; all 12,990 GMTs are GSC-signature encrypted with old-style (0x1D4/0xA8) magic.
-
-## 2026-11-21 20:45:00 -0500 - RF1Vanilla corpus: rF1 encryption + GMT layouts
-- Add `../RF1Vanilla/` as workspace-root reference (AGENTS.md).
-- Add `tests/test_rf1_vanilla.py`: 85 MAS type-1 archives; 9,662 GMTs split 9,630 old-layout (magic at 0x1D4, byte 0xA8) / 32 GTR2-style (0x08, 0xA7); 120 ISI-encrypted GMTs decrypt with skip=4 (90 old + 30 new), cross-checked against `rfactordec`.
-- All 32 GTR2-style GMTs parse and round-trip with `gmt_format.py`.
-- Document in `docs/gmt-format.md`, `docs/binary-formats.md`.
-
-## 2026-11-21 20:30:00 -0500 - BMW corpus folder rename
-- Update path references for workspace-root folder rename `BMW M3 Challenge` -> `BMWM3Challenge` (AGENTS.md, tests, docs).
-
-## 2026-11-21 20:25:00 -0500 - BMW M3 Challenge corpus added and reviewed
-- Add `../BMWM3Challenge/` as workspace-root reference (AGENTS.md).
-- Add `tests/test_bmw_m3.py`: 17 `.bmw` archives are GMOTORMAS10 type 0 with lossless member round-trip; 976 GMTs all have normal magic; 75 FXM-family files use known magics with 5 extension/magic mismatches.
-- Document findings in `docs/binary-formats.md` and `CAPABILITIES.md`.
-
-## 2026-11-21 19:45:00 -0500 - FXM/LMA observed node-name evidence
-- Add verifiable assertions for observed node-name strings in `ExtDriver_A.LMA` (lossless round-trip unchanged).
-
-## 2026-11-21 20:05:00 -0500 - JPG/MP3 metadata parsing
-- Parse JPG SOF dimensions/bit depth and MP3 frame header metadata in `media_tool.py`.
-- Add real-file JPG/MP3 metadata tests.
-
-## 2026-11-22 04:05:00 -0500 - Encryption surface audit
-- Document audit result: 0 files in GTR2/GTL installs carry known ISI 16-byte-header signatures; 5 PHS files remain high-entropy/undecrypted with no known ISI signature and no entropy reduction under ISI enctype 0/1.
 
 ## 2026-11-22 03:55:00 -0500 - DSI real-file observation test
 - Add real-file DSI gzip/SimBin header observation test (all 142 DSI files match gMb1.000f header).
@@ -5942,6 +5827,10 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-22 03:35:00 -0500 - MP3 header observation
 - Add observed scan test: 23/24 GTR2/GTL MP3s start with ID3 or MPEG frame sync; 1 known null-padded file.
 
+## 2026-11-22 03:30:00 -0500 - Documentation refresh
+- README: add agent-driven/AI-generated notice near top, documentation map of all MD files, remove Status section, reframe usage around agent requests.
+- Update CAPABILITIES.md, FEATURES.md, DEPENDENCIES.md, AGENTS.md and all `docs/*.md` to match current tools and findings (JCA, layout bridge, prototype pipeline, new corpora, PHS TODO, 166-test verification).
+
 ## 2026-11-22 03:25:00 -0500 - JPG SOF observation
 - Add observed scan test: all 93 GTR2/GTL JPGs are baseline SOF0, 8-bit, 3 components.
 
@@ -5950,6 +5839,12 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 
 ## 2026-11-22 03:05:00 -0500 - BIK magic observation
 - Add observed scan test: all 137 GTR2/GTL `.bik` files start with `BIKi`.
+
+## 2026-11-22 03:00:00 -0500 - Race07Complete corpus reviewed
+- Add `../Race07Complete/` (Race 07 + WTCC/STCC/Race On/GTR Evolution DLC, 12G).
+- Identify three GMT variants among 66,186 loose files: JCA-encrypted, standard new-layout, and new `RaceGMT\0` header (643 files, header only decoded).
+- Verify JCA decryption to standard layout and JCA-encrypted `.gdb/.trk/.scn/.cam`.
+- Add `tests/test_race07_complete.py`; document in `AGENTS.md`, `docs/binary-formats.md`.
 
 ## 2026-11-22 02:55:00 -0500 - GMT extra-vertex observation
 - Add observed scan test: extra 16-byte vertex raw_u32 == [0, 0xFFFFFFFF, 0, 0] in 11 meshes/2918 verts.
@@ -5960,6 +5855,12 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-22 02:35:00 -0500 - BMP format observation
 - Add observed scan test: GTR2/GTL BMP files/MAS entries use BI_RGB bpp 8/24/32 in scanned samples.
 
+## 2026-11-22 02:30:00 -0500 - Three more corpora reviewed
+- `F1CS2000/`: byte-identical copy of F12000 (570 files), no new formats.
+- `GameStockCar/`: 48 MAS type-1 archives (19,995 members), GSC encryption, old-layout GMTs.
+- `NascarSimRacing/`: 311 MAS type-3 archives, 26,473 CUBE MTS meshes with new `CUBE_MTS_4.20` magic (25,689 vs 784 `4.10`).
+- Add `tests/test_three_corpora.py`; document in `AGENTS.md`, `docs/binary-formats.md`.
+
 ## 2026-11-22 02:25:00 -0500 - TGA type observation
 - Add observed scan test: GTR2/GTL TGA files/MAS entries use image types 2 and 10 only in scanned samples.
 
@@ -5968,6 +5869,11 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 
 ## 2026-11-22 02:05:00 -0500 - WAV format observation
 - Add observed scan test: GTR2/GTL WAV files are PCM (1) or MP3 (0x55) only in scanned installs.
+
+## 2026-11-22 02:00:00 -0500 - Wave 2: rF1 pipeline + GTTF/IRSR reader
+- Add `rf1_to_gtr2.py`: unpack → ISI decrypt → GMT layout bridge → type-0 repack → validation; verified on a 253-GMT archive.
+- Add `simbin_events_tool.py`: GTTF/IRSR magic, version, TRK/AIW filenames, embedded strings across 29 GTT + 9 VCR files.
+- Add `tests/test_rf1_pipeline.py`, `tests/test_simbin_events_tool.py`; document in README/CAPABILITIES/binary-formats.
 
 ## 2026-11-22 01:55:00 -0500 - DDS MAS pixel-format observation
 - Add observed scan test: MAS DDS headers contain only DXT1/DXT3/DXT5 and uncompressed RGB(A) (pf 0x41/0x40) in scanned samples.
@@ -5978,6 +5884,13 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-22 01:35:00 -0500 - GMT mesh table first_record observation
 - Add observed scan test: normal-magic GMT mesh table `first_record` is 528 (0x210) in scanned samples.
 
+## 2026-11-22 01:30:00 -0500 - Wave 1: text tools, cross-corpus tests, GMT layout bridge
+- Add `simbin_text_tool.py` (AIW waypoints/features, SCN/TRK SearchPath/MASFile/SkyBoxI) + tests on real GTR2/GTL files.
+- Add `tests/test_carryover.py`: 57 identical GTL/GTR2 GMTs parse and repack.
+- Add `tests/test_fxm_crosscorpus.py`: 567 FXM-family files, 54 extension/magic mismatches.
+- Cross-check JCA against `Race07Decryptor.exe` via `monodis` IL (confirms magic, header offsets, LE blocks, XOR 0xEB, custom keys, inflate workaround).
+- Add `gmt_layout.py` prototype: structural old→new GMT bridge; 6 sampled rF1 GMTs convert to parseable new-layout files. Geometry semantics explicitly unvalidated.
+
 ## 2026-11-22 01:25:00 -0500 - GMT header flags observed mask
 - Add observed scan test: normal-magic GMT file flags at offset 4 use only bits in 0x06000020.
 
@@ -5986,6 +5899,12 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 
 ## 2026-11-22 01:05:00 -0500 - FXM offset-19 header refinement
 - Refine observed offset-19 FXA/FXM/LMA header: BE u32[3] in {80,184}, BE u32[4]==1.
+
+## 2026-11-22 01:00:00 -0500 - Task plan Wave 0: mining + fixtures
+- Add `docs/reuse-rfactortools.md`: ready-made parsers and full conversion pipeline in `../rfactortools`; RacerM/GTL2GTR2 tutorial conversion rules (material prefixes, SCN→TRK rewrites, SkyBoxI, DDS-only).
+- Add `tests/test_fixtures.py`: 57 identical same-name Anderstorp GMTs, new-layout rF1 GMTs, 5 PHS + DETOMASO edge cases.
+- Loose-extension survey documented; verify JCA also encrypts Race07/Volvo `.gdb/.trk/.scn/.cam` (added tests).
+- Document missing GTR (2004) corpus and 6 untested ISI signatures as coverage gaps.
 
 ## 2026-11-22 00:55:00 -0500 - FXM offset-19 header observations
 - Add observed scan test: offset-19 FXA/FXM/LMA files have BE u16[1]==257, BE u32[2] in {1,256}, BE u32[5] in {65,66,67,77}.
@@ -5996,14 +5915,29 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-22 00:35:00 -0500 - GMT mesh record field observations
 - Add observed scan test: rec[0,9,12-23]==0, rec[24] in {0,0xFFFFFFFF}, material index in bounds in scanned GTR2/GTL samples.
 
+## 2026-11-22 00:30:00 -0500 - F1 2001: MAS type-6 support
+- Add `../F12001/` as ancestral ISIMotor reference.
+- Extend `mas_tool.py` with MAS type 6 (`CUBEMAS4.00`/`CUBEMAS4.01`): 16-byte header + 256-byte records (type/offset/size/zsize/crc/name[236]); reads/writes all 80 archives (16,720 members) with signature preservation. Add `--type 6`.
+- Add `tests/test_f12001.py`; document in `AGENTS.md`, `docs/binary-formats.md`, `CAPABILITIES.md`.
+
 ## 2026-11-22 00:25:00 -0500 - GMT index bounds/topology observation
 - Add observed scan test: GMT mesh index refs within vertex_count; index_count not always multiple of 3.
+
+## 2026-11-22 00:15:00 -0500 - NASCAR Thunder 2003 corpus added and reviewed
+- Add `../NT2003/` as ancestral ISIMotor reference.
+- Add `tests/test_nt2003.py`: 179 MAS type-3 archives (19,006 members, 10,397 CUBE MTS meshes), 476 `.hdr`/`.dat` audio pairs, `.veh/.hdv` text, no ISI encryption.
+- Document in `AGENTS.md`, `docs/binary-formats.md`.
 
 ## 2026-11-22 00:15:00 -0500 - PHS binary format identified
 - Identify 5 GTL `.phs` files in MAS archives as unknown/non-ISI-16byte-header binary; add observation test and docs.
 
 ## 2026-11-22 00:05:00 -0500 - GTTF/VCR header field observation
 - Add observed GTTF/IRSR header field test (magic, f32 version, TRK/AIW length-prefixed strings).
+
+## 2026-11-22 00:00:00 -0500 - F1 2000: MAS type-2.5 support
+- Add `../F12000/` as ancestral ISIMotor reference.
+- Extend `mas_tool.py` with MAS type 5 (`CUBEMAS2.50`): 12-byte magic + 256-byte records; reads/writes all 118 archives (30,909 members), decoding plain-zlib and 16-byte-header+zlib members and preserving 319 undecoded ones losslessly. Add `--type 5`.
+- Add `tests/test_f12000.py`; document in `AGENTS.md`, `docs/binary-formats.md`, `CAPABILITIES.md`.
 
 ## 2026-11-21 23:55:00 -0500 - VCR gzip container support
 - Recognize VCR as gzip-wrapped SimBin IRSR replay payload; content round-trip via `gzip_simbin_tool.py`.
@@ -6013,8 +5947,19 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 - Recognize GTT as gzip-wrapped SimBin GTTF payload; content round-trip via `gzip_simbin_tool.py`.
 - Add real-file GTT decompress/identify test.
 
+## 2026-11-21 23:40:00 -0500 - Remaining new folders reviewed (ascending size)
+- `Race07Decryptor/` (65M): .NET 8 win-x64 third-party decryptor, reference only; native `jca_crypt.py` supersedes it.
+- `VolvoTheGame/` (504M): 2,026 JCA GMTs need the non-default `volvo` key; decrypt to standard GTR2 GMTs; plain FXM/FXA/LMA.
+- `NT2004/` (632M): 136 MAS type-3 archives, 14,250 standard CUBE MTS meshes, `.hdr` audio headers, `.skn` text, `.djs` MP3.
+- Add `tests/test_volvo.py`, `tests/test_nt2004.py`; document in `AGENTS.md`, `docs/binary-formats.md`.
+
 ## 2026-11-21 23:35:00 -0500 - DDS mipmap identification test
 - Add real-file DDS mipmap identification test (reports mipmaps>1).
+
+## 2026-11-21 23:25:00 -0500 - Native JCA decryption/encryption added
+- Add `jca_crypt.py` + GPLv2-attributed `jca_tables.py`: pure-Python Blowfish JCA decrypt/encrypt for all 8 versions and custom game keys.
+- Verified byte-for-byte against `wtcced` on real Race 07 GMTs; 200 sampled files decrypt into standard GTR2-layout GMTs parseable by `gmt_format.py`.
+- Add `tests/test_jca_crypt.py` (5 tests); document licensing in CAPABILITIES.md.
 
 ## 2026-11-21 23:25:00 -0500 - FXM offset-30 source path observation
 - Add observed test: most offset-30 FXA/FXM/LMA files contain a source path string within 300 bytes after first string.
@@ -6022,20 +5967,40 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-21 23:15:00 -0500 - GMT mesh flag bit observations
 - Add observed scan tests: rec[1] bit 0x1/0x4000 always set, bit 0x2 correlates with 48-byte extra vertex block.
 
+## 2026-11-21 23:10:00 -0500 - Race 07 opaque GMTs identified as JCA encryption
+- Identified the `0fb1ffff` header as SimBin JCA encryption (`raceroom.bms` recognizes it but only points to external `wtcced`).
+- Verified real Race 07 GMTs decrypt with GPLv2 `wtcced` (compiled from source with 64-bit type fixes) into standard GTR2-layout GMTs that parse and round-trip with `gmt_format.py`.
+- Add optional external-tool cross-check test and JCA header-field test in `tests/test_race07.py`; document procedure and GPLv2 licensing caveat.
+
 ## 2026-11-21 23:05:00 -0500 - FXM offset-30 family signature observation
 - Add observed scan test: offset-30 FXA/FXM/LMA files have BE[2]==4096, BE[5]==528, first string contains "3D Studio Max".
 
 ## 2026-11-21 22:55:00 -0500 - GMT mesh flag bit 0x20 stream2/3 correlation
 - Add observed scan test: mesh rec[1] bit 0x20 correlates with stream2/3 presence in scanned GTR2/GTL samples.
 
+## 2026-11-21 22:50:00 -0500 - Race 07 corpus: opaque loose GMTs documented
+- Add `../Race07Vanilla/` as SimBin sibling reference.
+- Add `tests/test_race07.py`: 2 MAS type-0 archives (5 standard-layout GMTs in `crew.gtr`), 21,687 loose GMTs with opaque `0fb1ffff03000000` header (undecoded), FXM-family extension/magic mismatches.
+- Document in `docs/binary-formats.md`.
+
 ## 2026-11-21 22:45:00 -0500 - GMT vertex base f0 observed distribution
 - Add observed test: base vertex f0 is zero in vast majority of scanned samples; f7 varies. Semantics unconfirmed.
+
+## 2026-11-21 22:35:00 -0500 - Stock Car Extreme corpus added and reviewed
+- Add `../StockCarExtreme/` as GSC-lineage source reference.
+- Add `tests/test_stockcar_extreme.py`: 196 MAS type-1 archives, GSC-signature decryption, sampled old-layout GMTs.
+- Document in `docs/binary-formats.md`.
+- Note: path references updated for the `SportsCarGtUsa` folder rename (separate commit).
 
 ## 2026-11-21 22:35:00 -0500 - GMT mesh record invariants observed
 - Add observed scan test: mesh rec[0]==0 and vertex stride 32/48 in scanned GTR2/GTL samples.
 
 ## 2026-11-21 22:25:00 -0500 - GMT stream2/stream3 stride observation
 - Add observed test: when present, GMT mesh stream2/3 are 32 bytes/vertex (semantics unconfirmed).
+
+## 2026-11-21 22:15:00 -0500 - F1 Challenge 99-02 corpus added and reviewed
+- Add `../F1C/` as ancestral ISIMotor reference (direct rFactor predecessor).
+- Add `tests/test_f1c.py`: 197 type-3 archives (21,977 members), 13,769 standard CUBE MTS meshes + 1,065 variants, no ISI encryption; member round-trip verified.
 
 ## 2026-11-21 22:15:00 -0500 - WAV MP3-in-WAV lossless handling
 - Parse fmt chunk metadata when stdlib `wave` cannot read (e.g. format 0x55 MP3-in-WAV); fall back to lossless byte-copy round-trip.
@@ -6044,11 +6009,21 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-21 22:05:00 -0500 - GMT stage-3 observed param fields
 - Add observed stage-3 u32 offset 24/92 distribution test; semantics unconfirmed.
 
+## 2026-11-21 22:00:00 -0500 - F1 2002 corpus: MAS type-3 write fix
+- Add `../F12002/` as ancestral ISIMotor reference.
+- Fix latent `struct.pack` bug in `mas_tool.write_archive()` for type 3; all 63 archives now round-trip at member level.
+- Add `tests/test_f12002.py`: 63 type-3 archives (19,235 members), 12,640 standard CUBE_MTS_4.10 meshes + 460 header-variant meshes, no ISI encryption.
+
 ## 2026-11-21 21:55:00 -0500 - GMT common stage shader names observed
 - Add observed common stage 0-2 shader name catalog/test for L0-heuristic materials; note stage-3 offset-24 does not cleanly correlate with slot count.
 
 ## 2026-11-21 21:45:00 -0500 - GMT stage-3 texture slot pattern observation
 - Add observed test for stage-3 texture slot patterns (28,200)/(28,) across L0-heuristic materials.
+
+## 2026-11-21 21:40:00 -0500 - Automobilista corpus added and reviewed
+- Add `../Automobilista/` as late ISIMotor source reference.
+- Add `tests/test_ams.py`: 470 MAS type-1 archives; GSC-signature decryption cross-checked against `rfactordec`; sampled GMTs all use old-style (0x1D4/0xA8) layout.
+- Document in `docs/binary-formats.md`.
 
 ## 2026-11-21 21:35:00 -0500 - GMT stage-3 texture offset observation
 - Add observed test: stage-3 texture strings commonly at offsets 28 and 200 within 264-byte stage block.
@@ -6056,16 +6031,33 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-21 21:25:00 -0500 - GMT texture filename stage location observed
 - Add observed invariant test: texture filename strings (.DDS/.TGA/.BMP) appear in GMT stage block 3 for sampled L0-heuristic materials.
 
+## 2026-11-21 21:20:00 -0500 - Sports Car GT: MAS type-2 support
+- Add `../SportsCarGtUsa/` as ancestral ISIMotor reference.
+- Extend `mas_tool.py` with signature-less MAS type-2 (8-byte header + 32-byte records): read/write all 61 archives; decode the 16-byte-header + zlib texture variant; preserve 22 undecoded-compression members losslessly. Add `--type 2` to `create`.
+- Add `tests/test_scgt.py` (4 tests) and document findings in `docs/binary-formats.md`, `CAPABILITIES.md`.
+
 ## 2026-11-21 21:15:00 -0500 - FXM/LMA node prefix correlation
 - Add observed 12-byte Bip01 node prefix correlation test in GTR2 LMAs (LE u32 prefix: third==1, second==BE header u32@8; semantics unconfirmed).
 
 ## 2026-11-21 21:05:00 -0500 - FXM/LMA layout families observed
 - Add `first_string_offset` reporting and observed layout-family test: offset 19 (LMA driver/bone names) vs 30 (FXA/FXM pit/source string).
 
+## 2026-11-21 21:00:00 -0500 - Copa Petrobras de Marcas: MAS type-1X + GSC encryption
+- Add `../CopaPetrobrasdeMarcas/` as workspace-root reference.
+- Extend `mas_tool.py` with the documented MAS type-1X (Petrobras) signature variant: `read_archive()` recognizes it as type 1, `read_signature()` and `write_archive(signature=...)` preserve it across add/update/delete; `--signature` option on `create`.
+- Add `tests/test_mas_tool.py` cases verifying all 50 Copa archives read and signature-preserving member round-trip.
+- Add `tests/test_copa.py`: enctype-1 decryption cross-checked against `rfactordec`; all 12,990 GMTs are GSC-signature encrypted with old-style (0x1D4/0xA8) magic.
+
 ## 2026-11-21 20:55:00 -0500 - FXM/LMA node extraction and GMT header invariants
 - Add heuristic node/bone name extraction to `fxm_tool.py` (`nodes` command, `extract_strings`).
 - Add observed GMT material header invariants for L0-heuristic materials (u32[32]==1.0f, u32[36]==0) with scan test.
 - Document FXM/LMA header overlap caution and LMA magic observation.
+
+## 2026-11-21 20:45:00 -0500 - RF1Vanilla corpus: rF1 encryption + GMT layouts
+- Add `../RF1Vanilla/` as workspace-root reference (AGENTS.md).
+- Add `tests/test_rf1_vanilla.py`: 85 MAS type-1 archives; 9,662 GMTs split 9,630 old-layout (magic at 0x1D4, byte 0xA8) / 32 GTR2-style (0x08, 0xA7); 120 ISI-encrypted GMTs decrypt with skip=4 (90 old + 30 new), cross-checked against `rfactordec`.
+- All 32 GTR2-style GMTs parse and round-trip with `gmt_format.py`.
+- Document in `docs/gmt-format.md`, `docs/binary-formats.md`.
 
 ## 2026-11-21 20:45:00 -0500 - GMT stage tail u32 observed fields
 - Expose `GmtStage.tail_u32_64/65` (stage byte offsets 256,260) with large-sample name correlation documented as semantics-unconfirmed.
@@ -6073,15 +6065,30 @@ Recorded `docs/full-conversion-plan.md`: evidence-first task list for finishing 
 ## 2026-11-21 20:35:00 -0500 - GMT material header/stage observed fields
 - Expose `GmtMaterial.header_raw` (152 bytes) and add observed numeric field assertions for BUMPER_A material header/stage trailing params (semantics unconfirmed, lossless round-trip preserved).
 
+## 2026-11-21 20:30:00 -0500 - BMW corpus folder rename
+- Update path references for workspace-root folder rename `BMW M3 Challenge` -> `BMWM3Challenge` (AGENTS.md, tests, docs).
+
+## 2026-11-21 20:25:00 -0500 - BMW M3 Challenge corpus added and reviewed
+- Add `../BMWM3Challenge/` as workspace-root reference (AGENTS.md).
+- Add `tests/test_bmw_m3.py`: 17 `.bmw` archives are GMOTORMAS10 type 0 with lossless member round-trip; 976 GMTs all have normal magic; 75 FXM-family files use known magics with 5 extension/magic mismatches.
+- Document findings in `docs/binary-formats.md` and `CAPABILITIES.md`.
+
 ## 2026-11-21 20:25:00 -0500 - DDS R5G6B5 round-trip test
 - Add synthetic R5G6B5 uncompressed DDS round-trip test.
 
 ## 2026-11-21 20:15:00 -0500 - DDS 24-bit RGB round-trip test
 - Add synthetic R8G8B8 uncompressed DDS round-trip test (mask-based path).
 
+## 2026-11-21 20:05:00 -0500 - JPG/MP3 metadata parsing
+- Parse JPG SOF dimensions/bit depth and MP3 frame header metadata in `media_tool.py`.
+- Add real-file JPG/MP3 metadata tests.
+
 ## 2026-11-21 19:55:00 -0500 - DDS uncompressed RGB(A) mask-based support
 - Accept uncompressed RGB DDS with DDPF_RGB (with/without alpha) and preserve header masks on write.
 - Add X8R8G8B8 synthetic round-trip test.
+
+## 2026-11-21 19:45:00 -0500 - FXM/LMA observed node-name evidence
+- Add verifiable assertions for observed node-name strings in `ExtDriver_A.LMA` (lossless round-trip unchanged).
 
 ## 2026-11-21 19:45:00 -0500 - DDS uncompressed A8R8G8B8 decode/encode
 - Add uncompressed A8R8G8B8 DDS decode/encode in `media_tool.py`.

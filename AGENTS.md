@@ -166,7 +166,7 @@ user-meaningful. Documentation accuracy completes a task.
 
 ## Reference knowledge
 Persistent memory in `knowledge/`: `INDEX.md` (topic/keyword discovery),
-`SUMMARY.md` (verified state), `SOURCES.md` (source inventory), `topics/`
+`SUMMARY.md` (retired pointer; live verified state is `docs/current-mission.md`), `SOURCES.md` (source inventory), `topics/`
 (details + exact source locations), `CHANGELOG.md`.
 `WISDOM.md` (repo root) holds durable agent-level principles, preferences,
 best practices, and aspirations; consult it alongside these instructions and

@@ -81,8 +81,13 @@ corpus, and all remaining limitations explicitly justified with evidence.
   24 `.veh` → 24 validated `.car`, 51 meshes, 167 archive members across 3 `.gtr`
   archives, 6 `.cas`, 0 failed/unresolved, independent physics clean (115 hp derived,
   573 kg, 185.7 km/h top gear); 13 upgrade GEN tokens resolved to first-defined visual
-  defaults, 6 unreferenced Spinner `.gen` files skipped. The older 12-directory batch
-  manifest predates `.veh` packaging and needs a rerun with the stricter validator.
+  defaults, 6 unreferenced Spinner `.gen` files skipped. **RF1 contradiction resolved
+  2026-12-16 (documentation reconciliation from archived reports; not a fresh
+  conversion run):** the older 12-directory batch manifest predates `.veh` packaging,
+  but the archived full rerun is complete and clean — **13/13 model roots, 272 cars,
+  1,535 meshes, 4,127 members, 527 textures, 0 invalid/audit problems**
+  (`rf1_post_damage_fallback_20261215.json`; upgrade classification
+  `rf1_n5_upgrade_classification_20261216.json`); no stricter-validator rerun remains.
 - **GTL**: 11/11 locations; whole-game driver verified; HAT generation operational.
 - **GameStockCar**: 10/10 locations; whole-game driver verified. Track packages
   (2026-12-13): 13/13 layouts COMPLETE - 58 archives, **21,799 GMTs converted**,
@@ -301,7 +306,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 429 (57 modules; 0 failures / 0 errors / 8 skipped) | measured 39.2-140.0 s depending host load (latest 140.0 s over 60 s budget) | First for any scoped change |
+| Quick | 429 (57 modules; 0 failures / 0 errors / 8 skipped) | measured 39.2-140.0 s depending host load (latest 45.5 s; 140.0 s earlier over 60 s budget) | First for any scoped change |
 | Normal | 643 (80 modules; 0 errors / 10 skipped; latest pre-fix branch157 run 1 failure env-sensitive timing test, now removed by §7 truth-pass test-design fix; clean baseline `874db42` 640/80 489.3 s) | latest 697.7 s over 300 s budget; baseline 489.3 s | Shared/risky code |
 | Full | 1,046 (110 modules per `run_tests.py --list`; AST count) | ~1,306 s at 4 workers (last measured; explicit-only) | **Explicit prompt only** — never automatic |
 
@@ -1355,6 +1360,17 @@ material-aware context regenerated 2026-12-15 (N14 partial/completed classificat
   wall-clock assertion removed and replaced with direct incremental contract
   assertions (repeat skipped count, converted=0, errors=0, manifest unchanged);
   recorded in `docs/testing-protocol.md`.
+
+- **§7 truth pass round 2 (2026-12-16, planner #38/#39): DONE** — `CHANGES.md`
+  timestamp headings re-sorted newest-first (preamble/line/byte/1,316-block
+  multiset preserved; guard in `tests/test_docs_consistency.py`);
+  `knowledge/SUMMARY.md` retired to a pure pointer to `docs/current-mission.md`
+  §2/§13 (historical snapshot preserved at git `5bfaafd`; `knowledge/INDEX.md`
+  row updated; no live doc describes it as current); RF1 contradiction in §2.2
+  reconciled from archived reports (not a fresh run); §2.3 and
+  `docs/testing-protocol.md` counts refreshed from `run_tests.py --list` and
+  measurement (quick 429/57 latest 45.5 s, normal 643/80, full 1,046/110);
+  quick tier and docs consistency 8/8 verified after final edits.
 
 
 1. ~~**Volvo reuse of RaceRoom converter**~~ — **DONE** (task #5; the converter was already

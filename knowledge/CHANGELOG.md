@@ -1,23 +1,5 @@
 # Knowledge changelog
 
-## 2026-12-16 23:06:00 -0500
-- Added `docs/multi-agent-cooperation-prompt.md` (indexed): reusable prompt
-  for another project to plan/adopt the multi-agent cooperation protocol
-  (roles/hat switching, sole-agent loop, board claims/locks, shared-tree
-  commits, conflict resolution, push protocol, handoffs, anti-patterns,
-  evidence discipline, automation contract, templates).
-
-## 2026-12-16 23:10:00 -0500
-- Resumed worker protocol + planner #35 queue: §3 scratch reclaim freed ~11 GB
-  worker-owned regenerable scratch (/tmp 5.3G avail 92% -> 17G avail 75%;
-  /tmp/opencode 23G -> 12G; runtime keep set/v4/archive untouched; logged
-  tmpdir-policy). §7 truth pass: removed env-sensitive wall-clock assertion
-  from test_incremental_car_conversion (now checks incremental skip/converted/
-  errors/manifest contract); refreshed testing-protocol tier counts (quick
-  429/57, normal 643/80, full 1,046/110 per --list) and mission §2.3/§7 backlog.
-  Budgets unchanged: pit-in 4/4 closed; full-lap 3/4, attempt4 optional;
-  debugger 2/<=4; archive 2,039 entries / 147,059,619 bytes.
-
 ## 2026-12-16 23:35:00 -0500
 - Planner #33 full-lap attempt 3 (AI-control toggle key i strategy):
   branch157 AIW `ab6182bd...`, GDB `8efc0222...`, TRK `e533ea94...`;
@@ -31,6 +13,37 @@
   delivered, no autonomous motion) — not "AI drove but no lap"; attempt4
   must verify AI state or use distinct strategy; 240s clean stop and evidence
   preserved; summary criteria table added. Next: §3 reclaim -> §7 truth pass.
+
+## 2026-12-16 23:18:00 -0500
+- §7 truth pass round 2 (planner #38/#39/#40/#41): `CHANGES.md` and
+  `knowledge/CHANGELOG.md` re-sorted newest-first (both preservation-checked
+  block multisets; all headings date-parse, monotonic, non-empty bodies);
+  `knowledge/SUMMARY.md` retired to a pure pointer to
+  `docs/current-mission.md` §2/§13 (snapshot at git `5bfaafd`) with INDEX,
+  AGENTS description and hardening docs-consistency guard updated; RF1
+  contradiction reconciled from archived reports (not a fresh conversion
+  run); quick tier 57 modules/429 tests, 0 failures/0 errors/8 skipped,
+  45.5 s latest (43.0 s earlier); docs consistency 8/8 OK; accounting unchanged (pit-in 4/4,
+  full-lap 3/4 attempt4 reserved, debugger 2/<=4; archive 2,039 entries /
+  147,059,619 bytes).
+
+## 2026-12-16 23:10:00 -0500
+- Resumed worker protocol + planner #35 queue: §3 scratch reclaim freed ~11 GB
+  worker-owned regenerable scratch (/tmp 5.3G avail 92% -> 17G avail 75%;
+  /tmp/opencode 23G -> 12G; runtime keep set/v4/archive untouched; logged
+  tmpdir-policy). §7 truth pass: removed env-sensitive wall-clock assertion
+  from test_incremental_car_conversion (now checks incremental skip/converted/
+  errors/manifest contract); refreshed testing-protocol tier counts (quick
+  429/57, normal 643/80, full 1,046/110 per --list) and mission §2.3/§7 backlog.
+  Budgets unchanged: pit-in 4/4 closed; full-lap 3/4, attempt4 optional;
+  debugger 2/<=4; archive 2,039 entries / 147,059,619 bytes.
+
+## 2026-12-16 23:06:00 -0500
+- Added `docs/multi-agent-cooperation-prompt.md` (indexed): reusable prompt
+  for another project to plan/adopt the multi-agent cooperation protocol
+  (roles/hat switching, sole-agent loop, board claims/locks, shared-tree
+  commits, conflict resolution, push protocol, handoffs, anti-patterns,
+  evidence discipline, automation contract, templates).
 
 ## 2026-12-16 23:05:00 -0500
 - Planner #32 pit-in attempt 4 (last budget): branch157 AIW `ab6182bd...`,
@@ -192,100 +205,6 @@
   entries / 114,703,273 bytes (1,932 files on disk); details in
   `knowledge/topics/gtr2-runtime-re.md`.
 
-## 2026-12-16 13:05:00 -0500
-- Stage 16 input fix: `gtr2_drive_linux.py` converts PLR DIK scan codes to X11
-  keycodes (DIK+8), focuses top-level GTR2 window, and scratch PLR enables Mouse
-  Steering/Throttle/Brakes=1 + keyboard bindings; 25 s automated stock run
-  verified gear 1, steer -0.98, 113.87 m movement, max 7.73 m/s with valid
-  telemetry; evidence `stock_stage16_drive_success_20261216.*` archived,
-  archive synced 1,919 entries/113,120,849 bytes; `tests/test_plr_bindings.py`
-  regression added; full-lap and converted matrix remain.
-## 2026-12-16 12:50:00 -0500
-- Restored local runtime via standalone user-local Wine 11.22 modern-WoW64 +
-  Vulkan (`docs/wine-runtime-bootstrap.md`, `tools/bootstrap_wine_runtime.sh`);
-  added `wine_runtime_probe.py` + `tools/wine_probes/wine_probe.cpp` layered
-  capability probes; fresh-prefix 15/15 stages pass (32/64 PE, GDI/X11, Vulkan
-  GTX 1060 logical device, builtin+DXVK D3D9, D3DX9, DirectSound8, DirectInput8,
-  shm, debug API, GTR2Config dialog, GTR2 menu). Stock Ferrari 360 + Anderstorp
-  FREE PRACTICE session monitor/cockpit rendered via DXVK; telemetry map present
-  (Ferrari 360 Modena/gear 0); evidence archived under
-  `runtime-evidence/standalone-wine-20261216/`; archive 1,916 entries/112,317,525
-  bytes. Added `docs/windows-dependency-classification.md` A-E audit, corrected
-  UMU-Proton device-manager access-check claim, rescoped negative-results/runtime
-  docs and AGENTS plain-Wine rule to the old Vulkan-disabled 11.21 build only;
-  initial stage-16 25 s drive attempt left rpm 1926/gear 0/steer 0.00 (archived
-  input-delivery/focus investigation, not a converter defect); stage 16 motion
-  telemetry + converted matrix remain next.
-## 2026-12-16 11:20:00 -0500
-- SCGT `.VEH` physics mappings: front_brake_distrib→RearBrakeRange/Setting,
-  auto_shift_rpm→UpshiftAlgorithm exact RPM, explicit EngineInertia/IdleThrottle
-  provenance, mapped fields removed from unmapped list; 56/56 clean batch with
-  13 applied/70 unmapped per car (was 9/76); reports
-  `scgt_all_vehicles_physics_20261216.json`,
-  `scgt_vehicle_physics_mappings_20261216.json`; archive 1,901 entries/
-  110,203,747 bytes.
-## 2026-12-16 11:05:00 -0500
-- Fixed GMT material-start heuristic (`PITWAL01.GMT` `PTBRCKWAL01` false L0 hit):
-  empty material names 143 -> 0, unique names 5,223 -> 5,211, 85 advisory
-  warnings unchanged; quick `test_gmt_tool` synthetic regression; refreshed
-  report `resolved_packages_material_fidelity_20261216.json`; archive 1,899
-  entries/110,130,714 bytes.
-## 2026-12-16 11:00:00 -0500
-- N15: added `validate_materials.inspect_gmt_materials/scan_material_tree` +
-  CLI `--scan-tree` + quick tests; fixed full canonical prefix matching
-  (`RDGRASS`/`FLDGRASS` false positives removed, -232 warnings); full scan of
-  79 regenerated AMS/SCE/Copa/F1 2001 packages: 345 archives/118,044 GMTs/
-  228,074 meshes/5,223 materials, 0 parse errors/invalid indices, 85 advisory
-  warnings (ASPHALTROOF 38, GRDIRTB 40, HILLGRASS 5, RDGRAVELC 2), 143 empty
-  material-name records; report `resolved_packages_material_fidelity_20261216.json`.
-## 2026-12-16 10:50:00 -0500
-- N13: added `media_tool.terrain_sampler_aiw_error()` + synthetic/Donington
-  tests; 6-track GTR2 validation mesh-vs-AIW median 0.10 m, 5/6 p90 0.102-0.110 m
-  (Enna 583 off-mesh missing); stock HAT_Dedicated p90 >10 m on 4/6 tracks
-  (Donington 16.82, Spa 42.14, Imola 24.99, Monza 25.16), correcting prior
-  overlapping-geometry interpretation; report `hat_mesh_aiw_validation_20261216.json`.
-## 2026-12-16 10:20:00 -0500
-- All 24 old-failed SCE track layouts regenerated/audited: 48,269 converted/
-  6,355 copied/0 failed/54,624 written (old 46,784/6,355/1,485/53,139); 24/24
-  audit-clean/0 problems (24 TRKs/24,162 AIW waypoints/24 GDB/120 sampled GMTs);
-  26/26 failed archive entries resolved across 14/14 unique location-archives;
-  report `sce_failed_layouts_resolved_20261216.json` + `sce_failed_layouts_resolved_v6_20261216/`.
-## 2026-12-16 10:00:00 -0500
-- All 36 old-failed AMS track layouts regenerated/audited: 53,309 converted/
-  8,549 copied/0 failed/61,858 written (old 50,864/8,531/2,445/59,395);
-  36/36 audit-clean/0 problems (36 TRKs/657 mesh refs/44,751 AIW waypoints/47 GDB/
-  180 sampled GMTs); all 46/46 old AMS failed archive entries resolved; report
-  `ams_failed_layouts_resolved_20261216.json` + `ams_failed_layouts_resolved_v6_20261216/`.
-## 2026-12-16 09:30:00 -0500
-- Re-audited archived AMS/SCE/Copa failed track archives with current decoder:
-  21 archives/24,069 members all converted 0 failed (all 14 SCE 12,845; Copa
-  TarumaPatch 261; 6 AMS representative 10,963; + prior CaruaruMesh 722);
-  representative v6 packages Caruaru 776/0/1,238, BolognaHistoric 1,663/0/1,923,
-  Taruma 2,569/0/2,817 all audit-clean 0 problems; 40 other AMS old failed archives
-  bounded-unscanned; reports `failed_track_archive_reaudit_20261216.json` +
-  `failed_track_reaudit_v6_20261216/`.
-## 2026-12-16 09:15:00 -0500
-- F1 2001 v6 track packages regenerated with fixed MTS decoder: 18 packages
-  (17 race + Pits) 13,897 converted/5,484 copied/0 failed/19,381 written;
-  18/18 audit-clean/0 problems (18 TRKs/10,245 mesh refs/17,822 AIW waypoints/
-  90 sampled GMTs); recovered TYRES09/TRESHD11/PPL122 gmt members present;
-  reports `f12001_tracks_v6/`, `f12001_track_packages_v6_20261216.json`;
-  refreshed coverage `track_coverage_archived_20261216.json`.
-## 2026-12-16 09:05:00 -0500
-- F1 2001 prefixed CUBE MTS 4.01 embedded-marker fix: `parse_cube_scene()` keeps
-  plain-file material-magic skip and prefers versioned header for prefixed
-  payloads; `TYRES09.MTS`/`TRESHD11.MTS`/`PPL122.MTS` now decode (2/3/2 meshes,
-  source materials/UVs); F12001 full scan 11,365/11,365 converted, 0 failed;
-  cumulative MTS family 90,419/90,419; report
-  `f12001_prefixed_mts_20261216.json`; quick 402/normal 614 tests pass.
-## 2026-12-16 08:40:00 -0500
-- N12: resolved Top Race 2009 / TC 2000 Baires `JET.GMT` `no_gsc_geometry`
-  skip (old-layout rf1 descriptor at 0x2EE, 2 mod 4) by scanning all byte
-  offsets in `gmt_semantic.find_submeshes()` with existing validation retained;
-  decodes 180 vertices/612 indices/204 faces/material JET; Baires archive rerun
-  2,142/2,142 per title, 0 failed; report
-  `toprace_tc2000_baires_jet_20261216.json`; synthetic + corpus tests added;
-  normal 612 tests / quick 401 tests pass.
 ## 2026-12-16 18:00:00 -0500
 - N8/N28: F1C/NT2004 track packages installed into combined GTR2 tree with
   shared metadata: 4 track packages (F1C 1999_Albert_Park/Malaysia 2002_Sepang,
@@ -371,6 +290,14 @@
   archives, 0 read errors); SCGT contrast 61/16,070 with 160 SCN/29 AIW/5 PRT/
   56 VEH/1 VHS; report `track_source_gap_f1c_nt2004_20261216.json`; layout
   conversion blocked source-side, no fabrication; test updated.
+## 2026-12-16 13:05:00 -0500
+- Stage 16 input fix: `gtr2_drive_linux.py` converts PLR DIK scan codes to X11
+  keycodes (DIK+8), focuses top-level GTR2 window, and scratch PLR enables Mouse
+  Steering/Throttle/Brakes=1 + keyboard bindings; 25 s automated stock run
+  verified gear 1, steer -0.98, 113.87 m movement, max 7.73 m/s with valid
+  telemetry; evidence `stock_stage16_drive_success_20261216.*` archived,
+  archive synced 1,919 entries/113,120,849 bytes; `tests/test_plr_bindings.py`
+  regression added; full-lap and converted matrix remain.
 ## 2026-12-16 13:00:00 -0500
 - N9: added `f12000_car_to_gtr2.py` + quick tests converting F1 2000/F1CS2000
   legacy `.VEH` cars and team VRLs; full batches 25/25 clean in each corpus
@@ -378,6 +305,22 @@
   classified, residual stock TALENT driver_arms textures); reports
   `f12000_all_vehicles_20261216.json`, `f1cs2000_all_vehicles_20261216.json`;
   F1C/NT2004 archive-only gaps remain.
+## 2026-12-16 12:50:00 -0500
+- Restored local runtime via standalone user-local Wine 11.22 modern-WoW64 +
+  Vulkan (`docs/wine-runtime-bootstrap.md`, `tools/bootstrap_wine_runtime.sh`);
+  added `wine_runtime_probe.py` + `tools/wine_probes/wine_probe.cpp` layered
+  capability probes; fresh-prefix 15/15 stages pass (32/64 PE, GDI/X11, Vulkan
+  GTX 1060 logical device, builtin+DXVK D3D9, D3DX9, DirectSound8, DirectInput8,
+  shm, debug API, GTR2Config dialog, GTR2 menu). Stock Ferrari 360 + Anderstorp
+  FREE PRACTICE session monitor/cockpit rendered via DXVK; telemetry map present
+  (Ferrari 360 Modena/gear 0); evidence archived under
+  `runtime-evidence/standalone-wine-20261216/`; archive 1,916 entries/112,317,525
+  bytes. Added `docs/windows-dependency-classification.md` A-E audit, corrected
+  UMU-Proton device-manager access-check claim, rescoped negative-results/runtime
+  docs and AGENTS plain-Wine rule to the old Vulkan-disabled 11.21 build only;
+  initial stage-16 25 s drive attempt left rpm 1926/gear 0/steer 0.00 (archived
+  input-delivery/focus investigation, not a converter defect); stage 16 motion
+  telemetry + converted matrix remain next.
 ## 2026-12-16 12:30:00 -0500
 - N15/N8: audit_install_tree aggregates per-track material warning counts/names/
   samples; full scan of 2,938 GMTs in fresh combined RR2 Imola + BMW
@@ -401,6 +344,28 @@
   only, PITS blocked incomplete, TELEPORT blocked, wp_pos/wp_width direct,
   wp_perp derived+pointer-check, wp_score blocked checkpoint, missing fields
   blocked/no-fabrication, source-only drop/report; report refreshed/tested.
+## 2026-12-16 11:20:00 -0500
+- SCGT `.VEH` physics mappings: front_brake_distrib→RearBrakeRange/Setting,
+  auto_shift_rpm→UpshiftAlgorithm exact RPM, explicit EngineInertia/IdleThrottle
+  provenance, mapped fields removed from unmapped list; 56/56 clean batch with
+  13 applied/70 unmapped per car (was 9/76); reports
+  `scgt_all_vehicles_physics_20261216.json`,
+  `scgt_vehicle_physics_mappings_20261216.json`; archive 1,901 entries/
+  110,203,747 bytes.
+## 2026-12-16 11:05:00 -0500
+- Fixed GMT material-start heuristic (`PITWAL01.GMT` `PTBRCKWAL01` false L0 hit):
+  empty material names 143 -> 0, unique names 5,223 -> 5,211, 85 advisory
+  warnings unchanged; quick `test_gmt_tool` synthetic regression; refreshed
+  report `resolved_packages_material_fidelity_20261216.json`; archive 1,899
+  entries/110,130,714 bytes.
+## 2026-12-16 11:00:00 -0500
+- N15: added `validate_materials.inspect_gmt_materials/scan_material_tree` +
+  CLI `--scan-tree` + quick tests; fixed full canonical prefix matching
+  (`RDGRASS`/`FLDGRASS` false positives removed, -232 warnings); full scan of
+  79 regenerated AMS/SCE/Copa/F1 2001 packages: 345 archives/118,044 GMTs/
+  228,074 meshes/5,223 materials, 0 parse errors/invalid indices, 85 advisory
+  warnings (ASPHALTROOF 38, GRDIRTB 40, HILLGRASS 5, RDGRAVELC 2), 143 empty
+  material-name records; report `resolved_packages_material_fidelity_20261216.json`.
 ## 2026-12-16 11:00:00 -0500
 - N15/N28: audit_package captures material warning samples/names; triaged Imola
   5 warnings as source-side `LIGHT_GRASS_WEED` advisory prefix naming (suggest
@@ -409,6 +374,12 @@
   F1 2002 clean; F1 2000/F1CS2000 MONTREAL source-side old-AIW wp_score warnings),
   aggregate remaining report now 14 new cases (12 clean/2 classified); cumulative
   24 cases (19 clean/5 classified) + NT2004 classified source gap.
+## 2026-12-16 10:50:00 -0500
+- N13: added `media_tool.terrain_sampler_aiw_error()` + synthetic/Donington
+  tests; 6-track GTR2 validation mesh-vs-AIW median 0.10 m, 5/6 p90 0.102-0.110 m
+  (Enna 583 off-mesh missing); stock HAT_Dedicated p90 >10 m on 4/6 tracks
+  (Donington 16.82, Spa 42.14, Imola 24.99, Monza 25.16), correcting prior
+  overlapping-geometry interpretation; report `hat_mesh_aiw_validation_20261216.json`.
 ## 2026-12-16 10:30:00 -0500
 - N15/N28: harness adds `bmw`/`scgt` converters and loose `.gmt` audit
   sampling; fresh RaceRoom2 Imola_2008/Laguna_Seca, BMW Nuerburgring and SCGT
@@ -417,6 +388,18 @@
   no-configs-in-loose-or-archives; aggregate
   `track_audit_harness_remaining_20261216.json`; cumulative 14 harness cases
   (11 clean + 3 classified residuals).
+## 2026-12-16 10:20:00 -0500
+- All 24 old-failed SCE track layouts regenerated/audited: 48,269 converted/
+  6,355 copied/0 failed/54,624 written (old 46,784/6,355/1,485/53,139); 24/24
+  audit-clean/0 problems (24 TRKs/24,162 AIW waypoints/24 GDB/120 sampled GMTs);
+  26/26 failed archive entries resolved across 14/14 unique location-archives;
+  report `sce_failed_layouts_resolved_20261216.json` + `sce_failed_layouts_resolved_v6_20261216/`.
+## 2026-12-16 10:00:00 -0500
+- All 36 old-failed AMS track layouts regenerated/audited: 53,309 converted/
+  8,549 copied/0 failed/61,858 written (old 50,864/8,531/2,445/59,395);
+  36/36 audit-clean/0 problems (36 TRKs/657 mesh refs/44,751 AIW waypoints/47 GDB/
+  180 sampled GMTs); all 46/46 old AMS failed archive entries resolved; report
+  `ams_failed_layouts_resolved_20261216.json` + `ams_failed_layouts_resolved_v6_20261216/`.
 ## 2026-12-16 10:00:00 -0500
 - N32: added `scgt_aiw_mapping.py` + quick tests; parsed 27 track AIWs
   (13,809 waypoints/620 slot records: 576 grid-capable, 599 pit-capable, 555
@@ -426,12 +409,34 @@
   partial; 7 GTR2 required fields blocked); report
   `scgt_aiw_mapping_20261216.json`; full AIW synthesis remains blocked.
 ## 2026-12-16 09:30:00 -0500
+- Re-audited archived AMS/SCE/Copa failed track archives with current decoder:
+  21 archives/24,069 members all converted 0 failed (all 14 SCE 12,845; Copa
+  TarumaPatch 261; 6 AMS representative 10,963; + prior CaruaruMesh 722);
+  representative v6 packages Caruaru 776/0/1,238, BolognaHistoric 1,663/0/1,923,
+  Taruma 2,569/0/2,817 all audit-clean 0 problems; 40 other AMS old failed archives
+  bounded-unscanned; reports `failed_track_archive_reaudit_20261216.json` +
+  `failed_track_reaudit_v6_20261216/`.
+## 2026-12-16 09:30:00 -0500
 - N32: added `scgt_track_to_gtr2.py` + quick tests converting SCGT archive-only
   track geometry/TRK/GDB; probe 160 SCN/68,773 instances -> 4 non-rendered
   nonzero transforms, 0 missing/only-shared ObjFile refs (53 archives);
   representative ATLN1 465 VRL→GMT/129 BMP, 257 TRK instances, audit 0
   problems, report `scgt_track_conversion_20261216.json`; old-schema AIW
   synthesis remains blocked/classified.
+## 2026-12-16 09:15:00 -0500
+- F1 2001 v6 track packages regenerated with fixed MTS decoder: 18 packages
+  (17 race + Pits) 13,897 converted/5,484 copied/0 failed/19,381 written;
+  18/18 audit-clean/0 problems (18 TRKs/10,245 mesh refs/17,822 AIW waypoints/
+  90 sampled GMTs); recovered TYRES09/TRESHD11/PPL122 gmt members present;
+  reports `f12001_tracks_v6/`, `f12001_track_packages_v6_20261216.json`;
+  refreshed coverage `track_coverage_archived_20261216.json`.
+## 2026-12-16 09:05:00 -0500
+- F1 2001 prefixed CUBE MTS 4.01 embedded-marker fix: `parse_cube_scene()` keeps
+  plain-file material-magic skip and prefers versioned header for prefixed
+  payloads; `TYRES09.MTS`/`TRESHD11.MTS`/`PPL122.MTS` now decode (2/3/2 meshes,
+  source materials/UVs); F12001 full scan 11,365/11,365 converted, 0 failed;
+  cumulative MTS family 90,419/90,419; report
+  `f12001_prefixed_mts_20261216.json`; quick 402/normal 614 tests pass.
 ## 2026-12-16 09:00:00 -0500
 - N13/N16: added `track_metadata_decision_report.py` + quick tests; 25 track
   title roots scanned, 147 valid source HATs -> 24 stock template-transfer
@@ -439,6 +444,14 @@
   metadata-delta/harness cases (23 clean, 112 explained AIW drops); report
   `hat_track_metadata_decisions_20261216.json`; RaceRoom converter omits
   source `.hat` caches for regeneration.
+## 2026-12-16 08:40:00 -0500
+- N12: resolved Top Race 2009 / TC 2000 Baires `JET.GMT` `no_gsc_geometry`
+  skip (old-layout rf1 descriptor at 0x2EE, 2 mod 4) by scanning all byte
+  offsets in `gmt_semantic.find_submeshes()` with existing validation retained;
+  decodes 180 vertices/612 indices/204 faces/material JET; Baires archive rerun
+  2,142/2,142 per title, 0 failed; report
+  `toprace_tc2000_baires_jet_20261216.json`; synthetic + corpus tests added;
+  normal 612 tests / quick 401 tests pass.
 ## 2026-12-16 08:30:00 -0500
 - N7/N21: audio_ui_inventory now scans game-level Sounds/Audio/UIData roots and
   resolves 26,337/27,881 `.aud/.sfx` refs against 9,663 game sound files;
@@ -552,11 +565,19 @@
 - Added `SourceVFS.lookup()` deterministic relative/exact/basename lookup with
   ambiguity reporting and routed `.car/.inccar` include expansion through VFS
   (overlay-only/case-insensitive paths supported); tests added.
+## 2026-12-16 00:45:00 -0500
+- Track source-gap report probes archive member configs: NT2004 none across
+  119 archives; SCGT Scene.mas old SCN/AIW/PRT + VEHICLE.MAS evidenced as
+  archive-only custom-mapping task; test added; docs/report refreshed.
 ## 2026-12-16 00:35:00 -0500
 - Fixed run_tests skip accounting (actual skip events/details; SKIP lines) and
   audited exact skips: 8 quick / 10 normal optional sample/binary skips;
   normal 551/0/10 (74 modules, 552.7 s), quick 342/0/8 (51 modules, 40.1 s);
   N33 closed; full skip list in docs/testing-protocol.md.
+## 2026-12-16 00:15:00 -0500
+- Added `track_source_gap_report.py` + test; archived 21-title/662-layout loose
+  track config availability report (NT2004/SCGT archive-only; Race07/NASCAR/
+  NT2003/F1/AMS gaps classified); §13 N15/N16 docs.
 ## 2026-12-16 00:10:00 -0500
 - Added experimental mesh-derived HAT terrain extraction/sampling/generation
   functions + quick tests; Donington probe archived (412 terrain GMTs/223,979
@@ -581,6 +602,10 @@
   + 7 quick tests; archived `race07_unresolved_material_context_20261215.json`
   (107 refs/150 instances, 98 with contexts, 32 missing/61+14 ambiguous, 0 unique
   resolver misses); quick 335/0/3 in 51 modules (33.5 s).
+## 2026-12-15 23:15:00 -0500
+- Added `track_to_gtr2.py` shared parent-location AIW/CAM/GDB/CIN fallback + tests;
+  audited NASCAR SimRacing Nazareth and NT2003 Homestead_Miami (both clean);
+  combined 15-package track audit/delta reports archived.
 ## 2026-12-15 22:50:00 -0500
 - Recorded SCGT N32 probe findings: CDB VRL sample converts via existing path;
   `.VEH` 66 keys only mass/inertia name-share `.hdc`; Scene.mas old AIW has
@@ -590,6 +615,10 @@
   (symlinks/text refs rewritten; backup `umu-run cmd.exe /c ver` exit 0 Windows
   10.0.19045); updated runtime/tmpdir docs, current-mission N27, archive
   RESTORED_RUNTIME + manifest (1,649 entries / 104,119,067 bytes).
+## 2026-12-15 22:45:00 -0500
+- Install-tree audit: root/track/championship GDB boundary-safe class matching,
+  session/championship metadata inventory and parent UIData/Music counts; test
+  added; stock GTR2 control refreshed; §13 N8/N15 docs.
 ## 2026-12-15 22:40:00 -0500
 - Added vehicle package `issue_taxonomy` buckets + tests (N29 partial) and
   `AUD_SOURCE_NUMERIC_BOUNDS`/`aud_source_range_warnings` classification in
@@ -644,6 +673,10 @@
   `vehicle_source_gaps_post_ams_overlay_20261215.json`); `ARC_Camaro` batch clean
   (20 cars/124 meshes/385 members/101 textures). Updated capabilities/features/
   format-findings/tools-reference/vehicles topic/current-mission N1/N34.
+## 2026-12-15 21:45:00 -0500
+- Extended converted track audit/delta to 13 families (Copa/TC2000/Top Race/AMS
+  added; 4/4 clean); combined 11/13 clean audit, 13/13 clean delta; source-side
+  AMS geometry rejects/F1 residuals classified; archived reports.
 ## 2026-12-15 21:30:00 -0500
 - Expanded `docs/current-mission.md` into the investigation-adjusted detailed plan:
   §6.1 drift/hygiene findings, §7 new ideas, §10 queue updates, §13.1 N1–N34 queue,
@@ -658,88 +691,6 @@
   git-push reporting clarification, current TMPDIR/test state, next moves;
   updated current-mission status, migration doc pushed-commit table. Quick
   305/0/3 (46 modules, 56.1 s).
-## 2026-12-15 17:30:00 -0500
-- Recorded current TMPDIR-migration session handoff in
-  `docs/handoff-20261215.md` (preserved 15:25 pause handoff as appendix):
-  repo/HEAD/origin state, clean `/tmp` runtime+scratch state, shared-TMPDIR
-  caveats, test status, completed work, blocked gaps, next moves, key files;
-  updated `docs/current-mission.md` status, INDEX handoff entries, and
-  migration doc commit table. Quick 305/0/3 (46 modules, 33.9 s).
-## 2026-12-15 17:23:00 -0500
-- Added indexed `docs/tmpdir-migration-20261215.md` documenting the complete
-  2026-12-15 TMPDIR/`/tmp` session: commits, before/after inventory, migration
-  commands/verification, runtime symlink/ICD fixes, sanity checks, outside-git
-  `.bashrc`/archive changes, pitfalls, reproduce commands, current state and
-  follow-ups; linked from policy and cleanup-archive topic. Quick 305/0/3
-  (46 modules, 33.0 s).
-## 2026-12-15 17:03:00 -0500
-- Recorded shared-TMPDIR operational instructions in `AGENTS.md`,
-  `docs/tmpdir-policy.md`, `docs/resource-limits.md`, and this archive topic:
-  respect filesystem maximum size, monitor `df -h "${TMPDIR:-/tmp}"`, clean our
-  own unneeded scratch as we go/when space runs low, handle ENOSPC gracefully,
-  and use secure random names via `mktemp`/Python `tempfile`. Quick 305/0/3
-  (46 modules, 31.7 s).
-## 2026-12-15 16:55:00 -0500
-- TMPDIR migration robustness review: documented `/tmp` shared-loop +
-  active `systemd-tmpfiles` 10-day cleanup risk and pinned `/tmp/opencode`
-  runtime location in repo/archive docs; fixed stale archive README byte total
-  (manifest now 1,635 entries / 103,621,882 bytes SHA-256-clean); normalized
-  remaining 8 literal `/tmp` test CLI paths to TMPDIR/`/tmp` fallback. Quick
-  305/0/3 (46 modules, 32.3 s).
-## 2026-12-15 16:50:00 -0500
-- Post-migration `/tmp` sanity verified: TMPDIR unset/empty fallback and custom
-  value, 0 old-target symlinks/refs, quick 305/0/3 (46 modules, 31.1 s),
-  bounded GSC Brasilia track conversion (7 archives/12 converted/465 copied/
-  0 failed/477 written/4 configs; scratch cleaned), runtime smoke exit 0 with
-  Windows 10.0.19045 (`smoke_umu_tmpdir_sanity.log`), archive manifest clean.
-  Repointed archived canonical `start_gtr2.sh` to `${TMPDIR:-/tmp}/opencode`
-  and `$HOME/.local/bin/umu-run`; archive manifest total 103,621,252 bytes.
-  Historical archived probe scripts keep old hard-coded paths per README.
-## 2026-12-15 16:35:00 -0500
-- Executed real migration back to `/tmp` (`${TMPDIR:-/tmp}`, `TMPDIR` unset):
-  moved `$HOME/tmp` (`opencode/` runtime 3.6 GB, 65 `tmp*` dirs 3.9 GB,
-  `audio_ui_compare_20261215/` 37 MB) to `/tmp`, removed `$HOME/tmp`, deduped
-  three identical `.bun-1022-*` caches against active `/tmp` copies. Verified
-  checksum-identical before source removal; updated 2,668 symlinks + ICD/config
-  paths (0 old-path refs); smoke `umu-run cmd.exe /c ver` exit 0 with Windows
-  10.0.19045 (log `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_move.log`).
-  Updated docs, `docs/tmpdir-policy.md` migration record, archive manifest
-  (1,635 entries / 103,621,424 bytes), and repo archive docs. Quick 305/0/3
-  (46 modules, 31.6 s).
-## 2026-12-15 16:20:00 -0500
-- Standardized scratch paths on standard `TMPDIR` with `/tmp` fallback when
-  unset/empty: updated `AGENTS.md`, policy/cleanup/runtime docs, knowledge
-  topics, archive guide/RESTORED_RUNTIME/README + `MANIFEST.json` bytes
-  (103,621,263), and all Python test/tool TMPDIR expressions to
-  `os.environ.get("TMPDIR") or "/tmp"`. Restored runtime remains physically
-  under legacy `$HOME/tmp/opencode/` pending move to `${TMPDIR:-/tmp}/opencode/`.
-  Also made `gtr2_drive_linux.py` X11 init lazy (headless PLR/`--check-bindings`
-  no longer segfault; self-contained PLR test). Quick 305/0/3 (46 modules,
-  30.4 s final run); targeted PLR tests pass for unset/empty/custom TMPDIR.
-## 2026-12-15 15:25:00 -0500
-- User-requested pause: added `docs/handoff-20261215.md` (exact HEAD/tests/
-  blocked state/resume steps); marked current-mission PAUSED; indexed handoff;
-  interrupted normal-tier run terminated with no result claimed.
-## 2026-12-16 00:45:00 -0500
-- Track source-gap report probes archive member configs: NT2004 none across
-  119 archives; SCGT Scene.mas old SCN/AIW/PRT + VEHICLE.MAS evidenced as
-  archive-only custom-mapping task; test added; docs/report refreshed.
-## 2026-12-16 00:15:00 -0500
-- Added `track_source_gap_report.py` + test; archived 21-title/662-layout loose
-  track config availability report (NT2004/SCGT archive-only; Race07/NASCAR/
-  NT2003/F1/AMS gaps classified); §13 N15/N16 docs.
-## 2026-12-15 23:15:00 -0500
-- Added `track_to_gtr2.py` shared parent-location AIW/CAM/GDB/CIN fallback + tests;
-  audited NASCAR SimRacing Nazareth and NT2003 Homestead_Miami (both clean);
-  combined 15-package track audit/delta reports archived.
-## 2026-12-15 22:45:00 -0500
-- Install-tree audit: root/track/championship GDB boundary-safe class matching,
-  session/championship metadata inventory and parent UIData/Music counts; test
-  added; stock GTR2 control refreshed; §13 N8/N15 docs.
-## 2026-12-15 21:45:00 -0500
-- Extended converted track audit/delta to 13 families (Copa/TC2000/Top Race/AMS
-  added; 4/4 clean); combined 11/13 clean audit, 13/13 clean delta; source-side
-  AMS geometry rejects/F1 residuals classified; archived reports.
 ## 2026-12-15 21:15:00 -0500
 - Broadened converted track package audit/delta to 9 families (F1 2000/2001/
   2002, Superleague, Lexus added): 7/9 packages clean, source-side F1 AIW
@@ -777,11 +728,69 @@
   source taxonomy (SCE 503/503 core-complete via embedded overlay; AMS 42/1310;
   365 AMS embedded decode failures); fixed explicit-extension ref resolution;
   SCE F_Extreme batch clean via overlay; N1/N3/matrix updated.
+## 2026-12-15 17:30:00 -0500
+- Recorded current TMPDIR-migration session handoff in
+  `docs/handoff-20261215.md` (preserved 15:25 pause handoff as appendix):
+  repo/HEAD/origin state, clean `/tmp` runtime+scratch state, shared-TMPDIR
+  caveats, test status, completed work, blocked gaps, next moves, key files;
+  updated `docs/current-mission.md` status, INDEX handoff entries, and
+  migration doc commit table. Quick 305/0/3 (46 modules, 33.9 s).
+## 2026-12-15 17:23:00 -0500
+- Added indexed `docs/tmpdir-migration-20261215.md` documenting the complete
+  2026-12-15 TMPDIR/`/tmp` session: commits, before/after inventory, migration
+  commands/verification, runtime symlink/ICD fixes, sanity checks, outside-git
+  `.bashrc`/archive changes, pitfalls, reproduce commands, current state and
+  follow-ups; linked from policy and cleanup-archive topic. Quick 305/0/3
+  (46 modules, 33.0 s).
+## 2026-12-15 17:03:00 -0500
+- Recorded shared-TMPDIR operational instructions in `AGENTS.md`,
+  `docs/tmpdir-policy.md`, `docs/resource-limits.md`, and this archive topic:
+  respect filesystem maximum size, monitor `df -h "${TMPDIR:-/tmp}"`, clean our
+  own unneeded scratch as we go/when space runs low, handle ENOSPC gracefully,
+  and use secure random names via `mktemp`/Python `tempfile`. Quick 305/0/3
+  (46 modules, 31.7 s).
 ## 2026-12-15 17:00:00 -0500
 - Implemented per-vehicle upgrade `HDV=` physics variants (hdv + engine .ini
   arithmetic, dedup `.hdc`/`.eng` outputs, ref rewrites, unresolved virtual key
   reporting, duplicate-line preservation) + upgrade-aware source-compare mass;
   tests added; RF1 full 13/13 and GSC full 2/2 clean; §13 N5/N3/N9 updated.
+## 2026-12-15 16:55:00 -0500
+- TMPDIR migration robustness review: documented `/tmp` shared-loop +
+  active `systemd-tmpfiles` 10-day cleanup risk and pinned `/tmp/opencode`
+  runtime location in repo/archive docs; fixed stale archive README byte total
+  (manifest now 1,635 entries / 103,621,882 bytes SHA-256-clean); normalized
+  remaining 8 literal `/tmp` test CLI paths to TMPDIR/`/tmp` fallback. Quick
+  305/0/3 (46 modules, 32.3 s).
+## 2026-12-15 16:50:00 -0500
+- Post-migration `/tmp` sanity verified: TMPDIR unset/empty fallback and custom
+  value, 0 old-target symlinks/refs, quick 305/0/3 (46 modules, 31.1 s),
+  bounded GSC Brasilia track conversion (7 archives/12 converted/465 copied/
+  0 failed/477 written/4 configs; scratch cleaned), runtime smoke exit 0 with
+  Windows 10.0.19045 (`smoke_umu_tmpdir_sanity.log`), archive manifest clean.
+  Repointed archived canonical `start_gtr2.sh` to `${TMPDIR:-/tmp}/opencode`
+  and `$HOME/.local/bin/umu-run`; archive manifest total 103,621,252 bytes.
+  Historical archived probe scripts keep old hard-coded paths per README.
+## 2026-12-15 16:35:00 -0500
+- Executed real migration back to `/tmp` (`${TMPDIR:-/tmp}`, `TMPDIR` unset):
+  moved `$HOME/tmp` (`opencode/` runtime 3.6 GB, 65 `tmp*` dirs 3.9 GB,
+  `audio_ui_compare_20261215/` 37 MB) to `/tmp`, removed `$HOME/tmp`, deduped
+  three identical `.bun-1022-*` caches against active `/tmp` copies. Verified
+  checksum-identical before source removal; updated 2,668 symlinks + ICD/config
+  paths (0 old-path refs); smoke `umu-run cmd.exe /c ver` exit 0 with Windows
+  10.0.19045 (log `/tmp/opencode/umu-gtr2/smoke_umu_tmpdir_move.log`).
+  Updated docs, `docs/tmpdir-policy.md` migration record, archive manifest
+  (1,635 entries / 103,621,424 bytes), and repo archive docs. Quick 305/0/3
+  (46 modules, 31.6 s).
+## 2026-12-15 16:20:00 -0500
+- Standardized scratch paths on standard `TMPDIR` with `/tmp` fallback when
+  unset/empty: updated `AGENTS.md`, policy/cleanup/runtime docs, knowledge
+  topics, archive guide/RESTORED_RUNTIME/README + `MANIFEST.json` bytes
+  (103,621,263), and all Python test/tool TMPDIR expressions to
+  `os.environ.get("TMPDIR") or "/tmp"`. Restored runtime remains physically
+  under legacy `$HOME/tmp/opencode/` pending move to `${TMPDIR:-/tmp}/opencode/`.
+  Also made `gtr2_drive_linux.py` X11 init lazy (headless PLR/`--check-bindings`
+  no longer segfault; self-contained PLR test). Quick 305/0/3 (46 modules,
+  30.4 s final run); targeted PLR tests pass for unset/empty/custom TMPDIR.
 ## 2026-12-15 16:15:00 -0500
 - Added `media_gap_report.py` + test and archived bounded 25-title media gap
   report; §13 N21 partial (video/sound-bank/UI formats classified).
@@ -793,6 +802,10 @@
 - Legacy `.bmw` archive conversion/MASFile rewrite fix + local shared archive
   mesh audit fix (tests added); BMW M3 full batch `--source-compare` clean
   (2/2 dirs, 17 cars, 57 meshes, 305 members); §13 N9 progress.
+## 2026-12-15 15:25:00 -0500
+- User-requested pause: added `docs/handoff-20261215.md` (exact HEAD/tests/
+  blocked state/resume steps); marked current-mission PAUSED; indexed handoff;
+  interrupted normal-tier run terminated with no result claimed.
 ## 2026-12-15 15:00:00 -0500
 - Added `vehicle_metadata_report.py` (car metadata + `.rcd` talent audit/install)
   and `install_tree.py` car metadata/`--talent-source`; archived 24-family audit

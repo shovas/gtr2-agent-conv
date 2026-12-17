@@ -39,6 +39,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 | Simulator inventory | project scope, 35 simulators, isiMotor lineage list, declared target set | Knowing the full project scope; reconciling against corpora | [topics/simulator-inventory.md](topics/simulator-inventory.md) |
 | Simulator coverage reconciliation | per-simulator local corpus mapping, aliases, denominators, missing-corpus intake checklist (ARCA, Turismo Carretera, STC 2012, Formula Truck, rFactor 2) | Checking declared-vs-present scope and intake prerequisites | [simulator-coverage.md](../docs/simulator-coverage.md) |
 | Workstream status snapshot | historical AGENTS status, 2026-12-12 snapshot | What AGENTS.md used to say; live status is docs/current-mission.md | [topics/workstream-status.md](topics/workstream-status.md) |
+| Project summary (retired pointer) | `SUMMARY.md`, retired 2026-12-16, historical snapshot preserved in git | Redirecting from the old mixed-state summary to live verified state | [SUMMARY.md](SUMMARY.md), [current-mission.md](../docs/current-mission.md) |
 | Pause handoff 2026-12-15 | paused session, stop point, TMPDIR migration, `/tmp` runtime/scratch state, tests, commits ahead, next moves | Resuming after the TMPDIR migration session (earlier 15:25 pause snapshot preserved in appendix) | [handoff-20261215.md](../docs/handoff-20261215.md) |
 | Reviewer plan 2026-12-16 | reviewer→worker handoff, uncommitted material-fix WIP, runtime matrix N17/N18, SCGT AIW/HAT decisions, truth-pass round 3, sprint checklist | Starting work as the executor agent after the 2026-12-16 review; supersedes stale §13.4.1 "Remaining" lists (mission §2/cards still outrank it) | [reviewer-plan-20261216.md](../docs/reviewer-plan-20261216.md) |
 | Formats & containers | `gmt-format.md`, `binary-formats.md`, `file-formats.md` | GMT layout deep dive, binary format inventory, early GTL->GTR2 map | [gmt-format.md](../docs/gmt-format.md), [binary-formats.md](../docs/binary-formats.md), [file-formats.md](../docs/file-formats.md) |
@@ -86,7 +87,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 - "How should I approach a hard problem strategically?" → `docs/AGENT_EXECUTION_DISCIPLINE.md`
 - "What principles guide agent behavior, judgment, and work style?" → `WISDOM.md`, `docs/AGENT_EXECUTION_DISCIPLINE.md`
 - "Has this hypothesis already failed?" → `negative-results.md`
-- "What does the dashboard actually claim?" → `conversion_status.py`, `SUMMARY.md`
+- "What does the dashboard actually claim?" → `conversion_status.py`, `docs/current-mission.md` §2/§13 (SUMMARY.md retired pointer)
 - "How do I reproduce runtime validation?" → `docs/wine-runtime-guide.md`, `runtime-wine.md`, `docs/wine-runtime-bootstrap.md`
 - "Does this runtime task really need native Windows?" → `docs/windows-dependency-classification.md`, `wine_runtime_probe.py`
 - "How do I run tests safely?" → `testing-tooling.md`, `docs/testing-protocol.md`
@@ -98,7 +99,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 
 ## Maintenance
 
-Update the affected topic doc, `SUMMARY.md`, `SOURCES.md`, and `CHANGELOG.md`
+Update the affected topic doc, `docs/current-mission.md` (and note the retired `SUMMARY.md` pointer), `SOURCES.md`, and `CHANGELOG.md`
 whenever a verified finding, capability, or limitation changes. Keep this index
 short (≤16 KiB is a soft guideline — warn only, never drop detail to hit it);
 put detail in `topics/`. See `AGENTS.md` for authoritative rules.

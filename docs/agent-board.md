@@ -34,7 +34,7 @@ not a second mission doc — verified state still lives in
   Xvfb running; stale :79 socket removed; v4 control intact; malformed cell-3
   minidump and v5 scratch removed after verification).
 - Started: before 2026-12-16 16:54 -0500; active 2026-12-16 17:05 -0500;
-  last updated 2026-12-16 20:15 -0500
+  last updated 2026-12-16 23:20 -0500
 - Budget/tests (durable summaries):
   - targeted `tests.test_track_to_gtr2_fallback` 13 tests OK (incl. 3 new
     skybox tests); `test_gmt_layout` synthetic subset 4 tests OK.
@@ -562,7 +562,7 @@ not a second mission doc — verified state still lives in
   larger scratch reclaim** -> **§7 truth pass** (flaky-threshold test-design
   fix from #28, §2.3 measured counts, doc/archive consistency), then
   attempt4 distinct strategy. Archive synced **2,039 entries /
-  147,058,296 bytes (2,040 files on disk)**. Latest guidance integrated
+  147,059,619 bytes (2,040 files on disk)**. Latest guidance integrated
   through #33 (`fc6c952`); no #34 found. Locks released; worktree committed;
   docs 8/8 OK.
 
@@ -632,6 +632,52 @@ not a second mission doc — verified state still lives in
 - Accounting unchanged: pit-in 4/4 closed; full-lap 3/4 spent, attempt4
   optional/reserved; debugger 2/<=4; archive 2,039 entries / 147,059,619
   bytes (2,040 files on disk).
+
+### Worker planner #38/#39/#40/#41/#42 integration + §7 truth pass completion (2026-12-16 23:22 -0500)
+
+- Role/prompt: Worker / Executor; automation checks integrated planner guidance
+  #38 (`5bfaafd`), #39 (`32a2eb5`), #40 (`00bbb44`), #41 (`e2a781b`) and
+  #42 (`7ec2182`), role-neutral, no hat switch. Latest integrated through #42.
+- **Quick tier (guidance #38.1, #40.3):** first WIP run before SUMMARY/docs
+  guard repair: 57 modules / 429 tests, **1 failure** (docs-consistency
+  assertion requiring old SUMMARY `90,419/90,419` in retired pointer), 0
+  errors, 8 skipped, 45.8 s — not a converter regression; fixed by updating
+  the retirement guard. Final quick rerun after all guard hardening
+  (including knowledge/CHANGELOG guard): **57 modules / 429 tests, 0 failures /
+  0 errors / 8 skipped, 45.5 s** (earlier clean 43.0 s). `tests.test_docs_consistency`
+  **8/8 OK** after final edits. Normal not rerun; full tier NOT run
+  (explicit-only).
+- **CHANGES ordering verification (#39.1, #40.2):** before adding the new
+  23:18 entry, `CHANGES.md` had identical preamble, 1,316/1,316 block
+  multiset, 6,228 lines, 543,410 bytes vs `5bfaafd`; every date parsed and
+  order monotonic newest-first. After adding the truth-pass entry: 1,317
+  blocks, all headings date-parse, order monotonic descending, non-empty
+  bodies (guard in `tests/test_docs_consistency.py`; #40 hardening: all
+  headings date-parse, timestamped-entry count nonzero, non-empty bodies).
+- **#41 knowledge/CHANGELOG preservation verified:** against `5bfaafd`, 268
+  old blocks -> 269 new blocks (one new 23:18 entry); preamble equal;
+  old-vs-new-minus-entry block multiset equal; all 269 headings date-parse
+  and are monotonic newest-first (date-only historical entries at 00:00);
+  non-empty bodies. Guard extended to `knowledge/CHANGELOG.md` in
+  `tests/test_docs_consistency.py` (same non-vacuous checks as CHANGES).
+- **SUMMARY identity (#39.2):** `knowledge/SUMMARY.md` retired to pure pointer
+  to `docs/current-mission.md` §2/§13 (pre-retirement snapshot at git
+  `5bfaafd`); `knowledge/INDEX.md` pointer row resolves; `AGENTS.md` knowledge
+  description updated; historical handoff retains dated note; no live doc
+  describes SUMMARY as a live snapshot.
+- **RF1 reconciliation (#39.2):** documentation reconciliation from archived
+  reports, NOT a fresh conversion run — `rf1_post_damage_fallback_20261215.json`
+  (13/13 model roots, 272 cars, 1,535 meshes, 4,127 members, 527 textures, 0
+  invalid/audit problems) + `rf1_n5_upgrade_classification_20261216.json`.
+- **Automation update (user request):** replaced old 120 s worker automation
+  `aut_28219b2b6001etEtATPCVUYB3a` with **`aut_2823c5d7c001CtCLug151hbkq8`**
+  (same prompt/session, **every 300 s**, active); planner-owned automation
+  `aut_2821c1fef001JRFUVexxnxnxL5` (120 s) untouched.
+- Archive figures consistent 2,039 entries / 147,059,619 bytes (2,040 files on
+  disk). Accounting unchanged: pit-in 4/4 closed; full-lap 3/4 spent,
+  attempt4 optional/reserved; debugger 2/<=4 unused. Next: optional attempt4
+  only after evidence-driven verified strategy; await next priority/user
+  direction. Locks released; commit path-scoped; worktree clean after landing.
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 
