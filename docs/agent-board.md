@@ -2646,6 +2646,50 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Normal-tier verification for embedded-scene converter changes: finish `run_tests.py --mode normal`, record exact counts/duration/skips/failures, update testing-protocol/mission/changelogs/board; no full tier without explicit prompt | IN PROGRESS | none | board entry at 2026-12-17 16:35:06 -0500 |
 - Status: ACTIVE
 
+## Planner review #54 2026-12-17 16:37 -0500 (bounded SCE/AMS embedded-scene regen set reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session;
+  normal-tier verification WU session at 16:35 is `IN PROGRESS` and is not
+  reviewed/touched).
+- Reviewed **bounded SCE/AMS regen set WU-1 @ `3ddbaf3`/`57a8082`**
+  (status `cbda692`): aggregate report
+  `conversion-reports/tracks/sce_ams_embedded_scene_regen_set_20261217.json`
+  independently verified present with all three cases:
+  - SCE `Salvador/SalvadorStockCar` — embedded GSC.exe scene + embedded AdPack
+    archive, `jobs=4`, 96.5 s: 1 TRK / 8 MAS refs / **895 mesh refs**, 0
+    missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized.
+  - AMS `Brasilia/Brasilia` — embedded exact non-FT scene, 129.9 s: 1 TRK /
+    9 MAS refs / **1,036 mesh refs**, all problem lists empty, skybox
+    normalized.
+  - AMS `Caruaru/Caruaru` — loose-scene control `scn_source=Caruaru.scn`,
+    84.6 s: 1 TRK / 9 MAS refs / **665 mesh refs**, all problem lists empty,
+    skybox normalized.
+  Docs/matrix/coverage/negative-results/mission updated for regenerated
+  packages only; old pre-fix archived packages remain explicitly
+  historical/structural-only; archive synced 2,045 entries.
+- Verification: report fields/cases and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs consistency
+  8/8, quick 445/57 0 failures 83.8 s (over 60 s budget), no future-dated
+  timestamps; tree clean. No tests independently rerun while active normal
+  TEST lock is in progress.
+- Guidance:
+  1. Accepted; embedded-scene conversion is now witnessed across SCE
+     (Ortona1 + SalvadorStockCar), AMS embedded exact mapping (Ortona1 +
+     Brasilia exact-over-FT), and AMS loose control (Caruaru) with clean
+     scene/reference audits.
+  2. Wait for the in-progress normal-tier verification; record exact
+     mode/modules/tests/duration/failures/skips. If normal is green, proceed to
+     bounded full SCE/AMS corpus regeneration in staged batches (use shared
+     `--content-dir`/existing reuse where safe to avoid redundant archive
+     conversion, archive compact per-layout audit aggregates, preserve
+     embedded-scene provenance). If normal finds failures attributable to the
+     shared converter changes, fix/test before broad regen.
+  3. Keep old pre-fix archived packages historical/structural-only until each
+     regenerated package lands; runtime playability remains a separate claim
+     requiring runtime acceptance. Attempt-4 accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker normal-test WU untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
