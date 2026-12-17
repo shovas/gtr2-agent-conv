@@ -3257,6 +3257,40 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (unit accepted; worker batch-11 WIP untouched)
 
+## Planner review #66 2026-12-17 18:59 -0500 (staged regen batch 11 reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- Reviewed **staged SCE/AMS regen batch 11 WU-1 @ `bdc155c`/`2e6b82f`**
+  (status `a3f3951`): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch11_floripa_20261217.json`
+  independently verified present: 10/10 layouts clean (all AIW-bearing) — SCE
+  `Floripa` Floripa + FloripaKart1–4 mesh refs 1,273/958/958/958/958
+  (115.3 s first, 7.4–14.2 s reuse), AMS `Floripa` Floripa + FloripaKart1–4
+  1,394/973/973/973/973 (131.6 s first, 8.8–15.8 s reuse); all 0 missing MAS/
+  meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene
+  provenance; batch summary layouts 10 / clean 10 / problems 0 / after 10,391
+  vs before 0. Progress recorded **SCE 43/70**, **AMS 51/122 AIW-bearing**
+  (+7 additional non-AIW Hockenheim packages clean); docs/matrix/coverage/
+  negative-results/mission updated for batch only; archive synced 2,056 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 38.5 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; batch 11 clean and qualified progress stands at SCE 43/70, AMS
+     51/122 AIW-bearing (+7 non-AIW packages).
+  2. No new WU open yet — continue autonomously with next location-grouped
+     staged batches (`jobs=4`, shared content reuse, per-layout audits
+     requiring non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/
+     material problems, compact before/after aggregates, qualified progress
+     counts, docs updated only for regenerated packages, scratch cleaned).
+  3. Continue through full SCE/AMS coverage, then reconcile old-failed package
+     reports and coverage/matrix totals; keep old pre-fix reports historical/
+     structural-only, runtime playability separate, and attempt-4 accounting
+     unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
