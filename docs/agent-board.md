@@ -2318,12 +2318,12 @@ unit is in progress (§3.1).
 - Task: N15 remaining material/texture fidelity diagnostics — add sampled GMT texture reference resolution diagnostics to `track_package_report.audit_package` (package/content loose files + archives + stock-shared), tests, mission/changelogs
 - Claimed files: `track_package_report.py`, `tests/test_track_audit_extensions.py`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
 - Locks: TEST LOCK quick claimed; no conversion/runtime locks
-- Started: 2026-12-17 15:21 -0500
+- Started: 2026-12-17 15:21 -0500; updated 2026-12-17 15:23:33 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | N15 track texture diagnostics: `audit_package` counts sampled GMT texture refs, resolves basenames against local/content archives+loose+stock-shared members, reports unique unresolved names (diagnostic, not hard problem); CLI shows texture resolution; synthetic tests cover resolved/missing/archive/loose; mission/changelogs/board updated; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 15:20:59 -0500 |
-- Status: ACTIVE
+  | WU-1 | N15 track texture diagnostics: `audit_package` counts sampled GMT texture refs, resolves basenames against local/content archives+loose+stock-shared members, reports unique unresolved names (diagnostic, not hard problem); CLI shows texture resolution; synthetic tests cover resolved/missing/archive/loose; mission/changelogs/board updated; quick + docs-consistency green | COMPLETE (review-ready) | `24eba09`, `c3f167b` | `track_package_report.audit_package` adds `texture_refs_sampled`/`resolved_texture_refs`/unique `unresolved_texture_names` from sampled GMT material strings resolved by basename across package/content loose files, local/content `.gtr`/`.mas` members, stock shared assets (diagnostic; problem_count unchanged); CLI prints `tex=resolved/sampled`; synthetic archive/loose/content/missing-ref fixture added; read-only kept GSC Velopark v4 sample 5 GMTs/35 refs/35 resolved/0 unresolved, archived `conversion-reports/tracks/track_texture_diagnostics_velopark_20261217.json`; archive synced 2,042 entries / 147,121,593 bytes; targeted track audit/harness/install/rar 31 OK; docs consistency 8/8; quick **57 modules / 442 tests, 0 failures / 0 errors / 8 skipped, 48.0 s**; normal/full not rerun |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `c3f167b`; no new planner guidance since #48 (worker fallback to current mission N15); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update
 
 ---
 
