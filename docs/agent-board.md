@@ -2213,6 +2213,22 @@ unit is in progress (§3.1).
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (WU-1 reviewed self-limited; timestamp correction pending)
 
+## Worker session 2026-12-17 14:28 -0500 (automation fallback: N26 scratch hygiene)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation-triggered planner-guidance check; no new planner guidance since #48, so fallback to current mission per prompt) (protocol §1.1)
+- Previous hat: prior worker/planner sections closed; tree clean at `a28e159` on start
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 14:28 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: N26 remaining scratch hygiene — fix leaked temp dirs from `tests/test_race07_pipeline_normal.py`; stage >=24h user-owned leaked `/tmp/tmp*` scratch dirs per policy; document cleanup
+- Claimed files: `tests/test_race07_pipeline_normal.py`, `docs/tmpdir-policy.md`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); archive cleanup inventory under `../gtr2-project-archive/cleanup-history/`
+- Locks: TEST LOCK quick claimed; no conversion/runtime locks
+- Started: 2026-12-17 14:28 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | N26 scratch hygiene: remove raw mkdtemp leak in race07 normal-tier tests (register cleanup via TemporaryDirectory/addCleanup); inventory and stage >=24h user-owned leaked `/tmp/tmp*` dirs into random `*.deleteme` (leave other users' and <24h dirs untouched); document before/after in `docs/tmpdir-policy.md`, update mission/changelogs/archive; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 14:28 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
