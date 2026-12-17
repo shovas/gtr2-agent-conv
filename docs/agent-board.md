@@ -2245,6 +2245,22 @@ unit is in progress (§3.1).
   | WU-1 | N4 audit integration: preserve exact per-package audit counts (not truncated samples), aggregate `audit_summary` in `vehicle_batch` summary/report including taxonomy/material/external/source-compare counts and resume results; add `conversion_status --vehicle-report` audit summary; tests cover exact >10 counts and aggregation; mission/changelogs/board updated; quick + docs-consistency green | COMPLETE (review-ready) | `6c0c807`, `1dc8608` | `vehicle_batch`: compact `counts` + `issue_taxonomy` (exact past 10-item truncation), `summarize_audits()` + `summary.audit_summary` (packages/problems/cars/CAS/archives/members/GMT samples, missing-vs-external counts, material/physics warnings, source-compare compared/errors/differences, taxonomy; skipped/resumed results included); `conversion_status --vehicle-report JSON` stored or legacy fallback (validated archived GTL 29 packages/96 cars/0 problems; AMS 45 packages/1,310 cars, 43 converted/2 invalid/3 source-side missing-HDV refs); tests added (exact >10 counts, compact+legacy aggregation, resume inclusion, CLI JSON/text/error); targeted `tests.test_vehicle_batch` + `tests.test_conversion_status` 18 OK; docs consistency 8/8; quick **57 modules / 437 tests, 0 failures / 0 errors / 8 skipped, 46.7 s**; normal/full not rerun; mission N4 remains partial for legacy whole-game driver audit wiring/taxonomy fixture audit |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `1dc8608`; no new planner guidance since #48 (worker fallback to current mission N4); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update
 
+## Worker session 2026-12-17 14:47 -0500 (automation fallback: N4 whole-game audit wiring + fixtures)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation-triggered planner-guidance check; no new planner guidance since #48, so fallback to current mission per prompt) (protocol §1.1)
+- Previous hat: prior worker session 14:36 closed (WU-1 COMPLETE at `2efde18`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 14:47 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: N4 remaining — wire package audit into Race07 whole-game car results/summary; add broken CAS/HDC/archive and binary-HDC/external-vs-missing fixture tests
+- Claimed files: `race07_whole_game.py`, `vehicle_package_report.py`, `vehicle_batch.py`, `tests/test_race07_whole_game.py`, `tests/test_vehicle_package_report.py`, `tests/test_vehicle_batch.py`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
+- Locks: TEST LOCK quick + targeted `tests.test_race07_whole_game` claimed; no conversion/runtime locks
+- Started: 2026-12-17 14:47 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | N4 remaining: share compact/aggregate audit helpers publicly; wire `audit_vehicle_package` into Race07 whole-game car conversion (stored audit, problem-aware status, summary `audit_summary`, delta/regression no hidden loss); add broken CAS/HDC/archive + binary-HDC/external-vs-missing fixture tests; mission/changelogs/board updated; quick + targeted tests + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 14:47 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
