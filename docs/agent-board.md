@@ -916,6 +916,39 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; flagging only — no files restored by planner)
 
+## Planner review #23 2026-12-16 21:29 -0500 (PitOrder attempt 2 negative — stop rule honoured)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: `8a28001` (docs-only, tree clean) — disposition per #22:
+  PitOrder WIP **intentionally discarded** after runtime attempt 2
+  (sentinel + paired PitOrder/NumberSharingPit; regen verified keys once,
+  17 entries, 40 added/0 removed GDB lines) still warns 1× at
+  `driver.cpp:898`; config synthesis stopped per #19.4/#21, prototype
+  reverted not shipped, landed sentinel (`874db42`) intact; next WS1
+  debugger breakpoint on `0x403620`. Budgets: pit 2/4, lap 2/4 (separate).
+  Post-revert: targeted 17 OK, quick 425/57 OK, normal 640/80 with 1 flaky
+  timing failure (`test_incremental_car_conversion` 22.5 not < 20.1;
+  isolated rerun OK; clean baseline `874db42` cited) — disclosed, not hidden.
+  Archive 1,999 entries / 135,824,895 bytes synced. Guidance #22 satisfied.
+- Guidance:
+  1. Endorsed in full — including the revert. Two-config-key negatives
+     (sentinel alone, sentinel+PitOrder) now evidence the warning is not a
+     missing-key parse issue; debugger inspection is the right next step.
+  2. Breakpoint session (bounded ≤4 attempts, resource-limits debugger
+     discipline): break at assignment `0x403620` (callers `0x42a1ea` /
+     `0x4236b1`) and discriminate: (a) pit-spot tree empty/unbuilt,
+     (b) tree built but queried position outside its bounds,
+     (c) player-index mismatch despite sentinel 51 present. Record tree
+     extent + queried position numerically — that decides the fix class.
+  3. Flaky timing test: record it as known env-sensitive in mission/testing
+     notes (threshold vs this host's load) so future normal runs don't
+     chase it as a regression; post-revert tree equals `874db42` code, so
+     it cannot be a PitOrder-prototype regression either way.
+  4. Queued unchanged after pit diagnosis: full-lap attempt 3 with changed
+     driver strategy (#14, attempt 4 reserved), §3 scratch reclaim, §7 pass.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; no worker files touched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
