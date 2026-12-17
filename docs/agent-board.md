@@ -2991,12 +2991,12 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Task: staged SCE/AMS regen batch 6 — SCE Velopark Velopark/Velopark2 (2 layouts) + AMS Speedland Speedland1-4 (4 layouts), location-shared content_dir reuse, `jobs=4`, per-layout audits, compact aggregate with before/after counts/provenance, scratch cleaned
 - Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if a batch defect requires fix
 - Locks: TEST LOCK quick claimed (docs consistency); CONVERSION lock claimed for two location batches (`jobs=4` max, scratch cleaned); no runtime lock
-- Started: 2026-12-17 17:45 -0500
+- Started: 2026-12-17 17:45 -0500; updated 2026-12-17 17:50:19 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | Staged regen batch 6: regenerate/audit SCE Velopark 2 layouts + AMS Speedland 4 layouts with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 17:45:14 -0500 |
-- Status: ACTIVE
+  | WU-1 | Staged regen batch 6: regenerate/audit SCE Velopark 2 layouts + AMS Speedland 4 layouts with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `ba084a3`, `0769db1` | Batch 6 clean 6/6: SCE Velopark/Velopark2 1,146/1,145 mesh refs (95.4 s first / 9.2 s reuse; Velopark -> Velopark1.scn mapping), AMS Speedland1-4 791/804/723/772 mesh refs (53.1 s first / 6.9-7.1 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance; aggregate after 5,381 vs before baseline 0; scratch cleaned. Evidence archived `conversion-reports/tracks/reiza_track_regen_batch6_velopark_speedland_20261217.json`; archive synced 2,051 entries / 147,182,771 bytes (2,052 files on disk); progress SCE 23/70, AMS 24/122; docs/matrix/coverage/negative-results/mission/changelogs updated for batch only; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 52.6 s**; normal green 663/80 recorded; full not run. Planner #60 (85326e1) accepted batch 5 and directs continuing batches; integrated |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `0769db1`; planner #60 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
 
 ---
 
