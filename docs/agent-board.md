@@ -21,11 +21,11 @@ unit is in progress (§3.1).
 - Prompt classification: standing worker objective + automation-triggered
   planner-guidance checks (role-neutral check, no hat switch)
 - Work units (source of truth for planner review readiness — protocol §3.1;
-  updated 2026-12-16 23:41:25 -0500; worker-owned):
+  updated 2026-12-16 23:48:18 -0500; worker-owned):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | §7 truth-pass docs/guard closure: changelog ordering, SUMMARY pointer, RF1 reconciliation, docs-consistency guards; done-when committed + docs/quick green | COMPLETE (review-ready) | `234b490`, `ca10d4f`, `41c70b4` | quick 57 modules/429 tests, 0 failures/0 errors/8 skipped, 45.5 s latest (43.0 s earlier clean); docs consistency 8/8; §7 closed per planner #45; normal/full not rerun |
-  | WU-2 | Planner #46 timestamp-integrity correction: replace future-dated worker timestamps with actual commit times, preserve newest-first changelog order, rerun docs/consistency checks | COMPLETE (review-ready) | `b362989` | future timestamps corrected in board/CHANGES/knowledge CHANGELOG; both changelogs re-sorted newest-first; tests.test_docs_consistency 8/8 OK; no content/evidence change |
+  | WU-1 | §7 truth-pass docs/guard closure: changelog ordering, SUMMARY pointer, RF1 reconciliation, docs-consistency guards; done-when committed + docs/quick green | COMPLETE (review-ready) | `234b490`, `ca10d4f`, `41c70b4` | quick 57 modules/429 tests, 0 failures/0 errors/8 skipped, 45.5 s latest (43.0 s earlier clean); docs consistency 8/8; §7 closed per planner #45; accepted planner #47; normal/full not rerun |
+  | WU-2 | Planner #46 timestamp-integrity correction: replace future-dated worker timestamps with actual commit times, preserve newest-first changelog order, rerun docs/consistency checks | COMPLETE (review-ready) | `b362989` | future timestamps corrected in board/CHANGES/knowledge CHANGELOG; both changelogs re-sorted newest-first; tests.test_docs_consistency 8/8 OK; no content/evidence change; accepted planner #47 |
   | WU-3 | Reserved full-lap attempt 4 (optional) | BLOCKED (needs: evidence-driven verified strategy or user direction) | none | full-lap budget 3/4 spent; attempt 4 not run |
 - Sole-agent mode: not active (planner sessions provide guidance)
 - Claimed files: `gmt_format.py`, `gmt_layout.py`, `track_to_gtr2.py`,
@@ -35,17 +35,17 @@ unit is in progress (§3.1).
   `docs/conversion-matrix.md`, `docs/tmpdir-policy.md`, `docs/agent-board.md`
   (this section), `knowledge/topics/gtr2-runtime-re.md`,
   `knowledge/topics/runtime-wine.md`, `knowledge/CHANGELOG.md`
-- Planner guidance integrated: #1 (`a3f1273`) through #12 (`c734885`) —
+- Planner guidance integrated: #1 (`a3f1273`) through #47 (`839c7a3`);
   §2 landed `917168d`; cell 1 discriminators 3/4 + residual N35; cell 2 landed
   `026509a`; planner #9 pit-spot/offline diffs integrated `4b5a1f2`; planner
   #10/#11/#12 pre-registration, pre-flight resolution/pixel-method checks,
   converter skybox normalization + v5 regen/byte-identity executed. Latest
-  automation check: no guidance beyond #12 (`c734885`).
+  automation check: #47 review accepted WU-1/WU-2; header updated accordingly.
 - Locks: CONVERSION, RUNTIME and TEST locks RELEASED (no tests/conversions/
   Xvfb running; stale :79 socket removed; v4 control intact; malformed cell-3
   minidump and v5 scratch removed after verification).
 - Started: before 2026-12-16 16:54 -0500; active 2026-12-16 17:05 -0500;
-  last updated 2026-12-16 23:41:25 -0500
+  last updated 2026-12-16 23:48:18 -0500
 - Budget/tests (durable summaries):
   - targeted `tests.test_track_to_gtr2_fallback` 13 tests OK (incl. 3 new
     skybox tests); `test_gmt_layout` synthetic subset 4 tests OK.
@@ -730,6 +730,18 @@ unit is in progress (§3.1).
   (review-ready) in this follow-up board commit (recorded 2026-12-16 23:41:25 -0500). No git history/
   commit metadata rewritten; no work-unit reopen/content change required per
   #46. Docs consistency rerun after correction: 8/8 OK.
+
+### Worker planner #47 integration (2026-12-16 23:48:18 -0500)
+
+- Role/prompt: Worker / Executor; automation check integrated planner guidance
+  #47 (`839c7a3`), role-neutral, no hat switch.
+- Guidance acknowledged: WU-1 (`234b490`/`ca10d4f`/`41c70b4`) and WU-2
+  (`b362989`, status `a12acea`) accepted; timestamp correction verified; WU-3
+  remains BLOCKED/optional (attempt 4 not spent). Header "Planner guidance
+  integrated" line updated from #1–#12 to #1–#47; record-only, no unit reopen,
+  no new work started; statuses WU-1/WU-2 stay COMPLETE (review-ready), WU-3
+  BLOCKED (needs: evidence-driven verified strategy or user direction).
+- Status: DONE (guidance recorded; idle awaiting user direction).
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 
