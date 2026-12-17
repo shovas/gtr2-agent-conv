@@ -2459,7 +2459,7 @@ refs or have an explicit missing-source classification; uncovered names document
 **Evidence**: `../gtr2-project-archive/conversion-reports/vehicles/` report plus
 tests; `gsc_exe_tool.py` provenance counts.
 
-#### N2 — Explicit source/VFS resolver for mods, archives and overlays (P0) — PARTIAL: `source_vfs.py` + `content_root`/overlay implemented; helper-wide VFS routing pending
+#### N2 — Explicit source/VFS resolver for mods, archives and overlays (P0) — DONE 2026-12-15/16: lookup precedence, includes, shared helpers, material textures, local/shared MAS routed through SourceVFS with ambiguity/provenance tests (closing N2)
 
 **Why**: `convert_car()` currently walks ancestors to find shared MAS files and
 assumes standard `GameData/Vehicles` layout. Mods, extracted trees, arbitrary
@@ -3633,7 +3633,7 @@ all current-plan docs agree and historical files are clearly marked; no
 contradictory “next task” recommendations remain. **Budget**: 1 session plus
 follow-ups as tasks finish.
 
-#### N21 — Media/texture/audio/sound-bank gaps audit (P2) — PARTIAL: bounded media extension gap inventory/report added; per-format conversion wiring remains
+#### N21 — Media/texture/audio/sound-bank gaps audit (P2) — DONE/CLASSIFIED 2026-12-16 via N31: 25-title media gap report, hdr/dat decode helper, Bink/.anm/UI status classified
 
 **Why**: Several titles still have incomplete media pipelines: F1 2000 VRL/texture
 extraction sampled 40 archives/10,773 files; NASCAR `.hdr/.dat` MP3 pairs decoded
@@ -3758,7 +3758,7 @@ together with the detailed remaining-work notes in §13.4.1 and new cards in §1
 Status here complements (does not replace) the original cards in §13.2. Every item
 below is an executable next step; update the matching card/queue when it lands.
 
-**N1 — EXE-embedded vehicle resources (P0; core solved 2026-12-15, full AMS batch pending)**
+**N1 — EXE-embedded vehicle resources (P0; DONE 2026-12-16: full AMS batch 43/45 roots clean; 3 missing HDV source-side)**
 - Done 2026-12-15: `.index` path→GUID + `.keyMan` key mapping + LZMA decoding solves
   all 365 AMS config resources; `source_vfs` overlay gives AMS 1,307/1,310
   core-complete (364 embedded entries, 0 decode failures; 3 HDVehicle missing);
@@ -3766,20 +3766,19 @@ below is an executable next step; update the matching card/queue when it lands.
   (20/124/385/101) with source compare. Reports:
   `vehicle_source_gaps_post_ams_overlay_20261215.json`,
   `ams_arc_camaro_overlay_batch_20261215.json`; tests in `tests/test_gsc_exe.py`.
-- Remaining:
-  1. Classify the 3 remaining AMS HDVehicle names (and 52 HeadPhysics/131
-     upgrades gaps) and record exact missing source names/no-recovery decision.
-  2. Run full post-fix AMS vehicle batch (1310 cars; bounded/background `--jobs <=4`;
-     current full run would be lengthy) and archive compact report; compare against
-     pre-fix subset and update matrix/dashboard/source-gap docs.
-  3. Re-run any SCE/Copa evidence docs still showing pre-overlay counts; verify
-     `source_vfs` overlay provenance/preference tests remain green.
+- Closure 2026-12-16/17: full AMS vehicle batch archived (`ams_full_batch_20261216.json`):
+  43/45 roots and 1,307/1,310 cars clean (12,026 meshes/27,469 members/6,529
+  textures, 0 failed/unresolved); the 3 remaining cars (`F_Ultimate_N.hdv`,
+  `Ultima_Gamepad.hdv`, `Ultima_testphysics.hdv`) confirmed absent from loose
+  trees and AMS.exe (source-side, no recovery). SCE 21/21 (20 clean, F_Vee
+  source-side zero-face) and Copa 2/2 evidence refreshed; `source_vfs`
+  overlay/provenance/preference tests green.
 - Done-when: available AMS/SCE/Copa configs resolve from loose/valid embedded text;
   full AMS batch/report archived or bounded with exact residual taxonomy; tests cover
   overlay preference/collision/text-sanity rejection. Budget: code done; batch
   background/bounded.
 
-**N2 — Source/VFS resolver (P0; partial — collisions/precedence + VFS lookup/include/shared-helper routing added 2026-12-15/16)**
+**N2 — Source/VFS resolver (P0; DONE 2026-12-15/16 — closing N2)**
 - Progress: `SourceVFS.from_source()` now tracks loose-case collisions and
   overlay/embedded vs loose conflicts with explicit winner/provenance in
   `vfs.collisions`/`provenance_summary()`; quick tests `tests/test_source_vfs.py`
@@ -3911,7 +3910,7 @@ below is an executable next step; update the matching card/queue when it lands.
   than silently baked into torque curves. Non-digit style tokens without source
   semantics are reported as `unresolved_style_or_name_token`.
 
-**N6 — Physics key/range/unit compatibility (P1; partial — source gMb/JCA decryption + Markdown summary added 2026-12-15)**
+**N6 — Physics key/range/unit compatibility (P1; DONE/CLASSIFIED 2026-12-16)**
 - Progress: `physics_compat_report.py` now decrypts JCA/gMb-wrapped source configs
   before parsing values (so TRV6/TC2000/Superleague/GTL/JCA sources are measured
   accurately) and supports `--markdown` (`format_markdown()`), with quick test for
@@ -3919,43 +3918,41 @@ below is an executable next step; update the matching card/queue when it lands.
   archived refreshed `physics_compat_post_decrypt_20261215.json` (all 24 families:
   dmg 231 src/26 tgt 76/150 shared 63 out-of-range; eng 489/30 30/111 28; grb
   286/25 2/3 2; hdc 287/44 235/532 217; hed 196/1 11/11 10; sp 325/26 3/3 0; tyr
-  291/15 36/75 31). Remaining:
-- Remaining:
-  1. Parse `../isimotor/ISI-Documentation-Archive/` HDV/Engine/SFX/Gen docs and compare
-     source vocabularies/units to stock GTR2 `.hdc/.tyr/.dmg/.hed/.sp/.eng/.grb`.
-  2. Build machine-readable + Markdown compatibility matrix per source family/key:
-     safe direct transfer, explicit rescale/formula, template default (reported), or
-     unsupported. Current report flags many out-of-envelope values; earlier Marcas
-     measurement: 13/19 `.hdc` keys and 8/15 `.tyr` keys incompatible. Include AMS/SCE/
-     Copa embedded configs and GSC `.ini` mapping.
-  3. Implement only corpus/document-backed rescales with tests; surface provenance/
-     fallback counts; update `physics_compat_report.py`/`vehicle_physics_checks.py`
-     without claiming in-game equivalence.
-- Done-when: compatibility matrix + tested safe mappings; remaining keys classified and
-  visible in converter reports. Budget: 1–2 sessions.
+  291/15 36/75 31).
+- Closure 2026-12-16: parsed 385 ISI HDV/Engine doc keys into unit/comment
+  metadata; emitted per-family (24) + 887-key matrix with `safe_direct_transfer`,
+  `safe_direct_transfer_range_review`, `direct_transfer_units_undocumented`,
+  `explicit_constant_mapping` (10 GTL `.dmg` constants surfaced), `template_default`,
+  and `unsupported_or_unmapped` classes; generated `docs/physics-compatibility.md`
+  and archived `physics_compat_matrix_20261216.json`; no unproved numerical rescale
+  applied; tests cover gMb/JCA decryption + Markdown table. Done-when met offline;
+  in-game equivalence remains unproven (runtime N17/N18).
 
-**N7 — Audio/UI packaging (P1; partial — gap table + source-range classification added 2026-12-15)**
+**N7 — Audio/UI packaging (P1; DONE/CLASSIFIED 2026-12-16)**
 - Progress 2026-12-15: per-family audio/UI gap table documented in
-  `knowledge/topics/vehicles.md`; `audio_ui_inventory.py` now separates observed
-  source-range warnings (`aud_source_range_warnings`, via
-  `AUD_SOURCE_NUMERIC_BOUNDS`) from target-strict `aud_validation_warnings`, with
-  quick test; remaining low-risk wiring below.
-- Remaining: finish per-family gap table from `audio_ui_inventory.py` (24 families);
-  wire proven low-risk `.aud` path/prefix/JCA-WAV/template key handling and sound-bank/
-  gauge/UIData dependency references; classify AMS `.sfx` validation warnings (engine
-  shape/max rpm) and legacy-root families lacking loose configs; add real-source-vs-
-  converted comparisons beyond RF1 `rTrainer` and GSC `VectraGT_SC`; update
-  `knowledge/topics/vehicles.md`. Done-when: per-family gap table complete; proven
-  paths tested; remaining gaps explicit counts/reasons. Budget: 1–2 sessions.
+  `knowledge/topics/vehicles.md`; `audio_ui_inventory.py` separates observed
+  source-range warnings (`aud_source_range_warnings`) from target-strict
+  `aud_validation_warnings`, with quick test.
+- Closure 2026-12-16: 24-family game-level audio/UIData discovery resolves
+  26,337/27,881 `.aud/.sfx` refs; `stage_audio_assets()` / CLI `--stage-audio-to`
+  emits referenced WAV media with SHA-256 and bounded/duplicate/missing reporting
+  (Race07 Amazon 64 files/48.6 MB, GSC Vectra probes); UI source conversion is
+  inventory-only/stock-wired via N8; AMS `.sfx` source-range warnings and remaining
+  1,544 external/missing refs classified. Done-when met; runtime separate.
 
-**N8 — Talent/class/session metadata + install-tree assembly (P1; partial)**
-- Remaining: implement global class-filter/series/championship/session `.gdb` templates
-  and shared UI/sound metadata wiring for converted content; classify stock-control 14
-  class tags not found in root/track/championship GDBs; add tests and real install-tree
-  samples for GSC, RF1, Race07/GTL (bounded), including `UIData`/`Music`/`Talent`
-  dependency handling; runtime load remains N17/N18. Done-when: representative
-  car+track install trees audited with explicit dependency/class/talent report; no
-  unexplained missing refs. Budget: 1–2 sessions.
+**N8 — Talent/class/session metadata + install-tree assembly (P1; DONE OFFLINE 2026-12-16)**
+- Progress/closure: root class-filter GDB + stock `FULL` tag, championship/root
+  event GDB generation, `wire_shared_stock_metadata()` (hash-manifested shared
+  Teams metadata + optional Locations/shared, Sounds, parent UIData/Music), and
+  audited representative installs: GSC VectraGT_SC+Velopark full install (3
+  items/768 GameData files/500.6 MB, audit ok/0 problems, 0 collisions); multi-title
+  RR2 Imola+BMW Nuerburgring+SCGT ATLN1 combined tree (3 packages/4 TRKs/2,643 mesh
+  refs/0 missing/0 collisions); F1C/NT2004 combined tree (4 packages/4 TRKs/2,085
+  mesh refs/0 missing/0 collisions); 14 stock-control class tags not in GDBs
+  classified; combined material warnings triaged source-side. Done-when met
+  offline (reports `install_tree_gsc_full_20261216.json`,
+  `install_tree_multititle_20261216.json`,
+  `install_tree_multititle_f1c_nt2004_20261216.json`); runtime load N17/N18.
 
 **N9 — Legacy car-family reruns (P1; DONE/CLASSIFIED 2026-12-17)**
 - Progress 2026-12-15 evening: GTL/GTR1/TopRace/Superleague/TC2000/Lexus full batches
@@ -3993,11 +3990,17 @@ below is an executable next step; update the matching card/queue when it lands.
   update when a missing corpus appears. Done-when: every row current with provenance;
   no stale pending statements. Budget: remaining ≤1 session.
 
-**N12 — Track reject triage (P2; partial)**
-- Remaining: sampled 50/50 rejects are `encrypted_no_submeshes`; either run an optional
-  bounded stratified/exhaustive classification (without relaxing quality gates) or close
-  the sampled negative with exact counts/evidence in negative-results index and plan.
-  No speculative decoder. Budget: optional bounded session.
+**N12 — Track reject triage (P2; DONE 2026-12-16 — prior negative superseded)**
+- Closure: fresh 9-family triage sampled 746 members (AMS/Copa/GSC/Lexus/RF1/SCE/
+  Superleague/TC2000/Top Race) = **746 converted_ok / 0 failed**; prior
+  `encrypted_no_submeshes` rejects were the omitted `0x20004031` magic now in
+  `gmt_semantic.MAGIC_LO`, not a quality-gate/decoder dead end. Baires `JET.GMT`
+  unaligned rf1 descriptor resolved for Top Race/TC2000 (2,142/2,142 converted);
+  all 46 old AMS failed archives and both old SCE failed archives (26 entries)
+  regenerated/audit-clean; Copa TarumaPatch 261/261; reports
+  `track_reject_triage_20261216.json`, `ams_failed_layouts_resolved_20261216.json`,
+  `sce_failed_layouts_resolved_20261216.json`,
+  `failed_track_archive_reaudit_20261216.json`; negative-results index updated.
 
 **N13 — Mesh-derived HAT terrain + safety (P2; refined 2026-12-15/16/17 — safety/triangulation fixed, AIW remains default)**
 - Progress 2026-12-17: `hat_adjacent_triangles` now rejects collinear/zero-area
@@ -4099,22 +4102,26 @@ below is an executable next step; update the matching card/queue when it lands.
   with §2/§13.4 and tests guard drift. Budget: 1 session + follow-ups (split into
   N24/N25 for execution).
 
-**N21 — Media/texture/audio/sound-bank gaps (P2; partial)**
-- Remaining: wire proven low-risk paths (NASCAR `.hdr/.dat` MP3 pairs/sound-bank refs,
-  UI/gauge assets, SCGT textures, F1 texture extraction report, sound archive refs);
-  obtain full non-sampled per-title counts where needed; reconcile Bink/video status
-  (decode/encode tools exist, packaging not wired); document animation `.anm` decoding
-  vs packaging; archive reports/update capabilities. Done-when: per-title media gap
-  table + tested low-risk conversions/wiring; unsupported codecs classified. Budget:
-  1–2 sessions (implementation in N31).
+**N21 — Media/texture/audio/sound-bank gaps (P2; DONE/CLASSIFIED 2026-12-16 via N31)**
+- Closure: refreshed 25-title `media_gap_20261216.json` with truthful statuses;
+  Bink `.bik` decode (ffmpeg) / encode (external `libbink`) tooling exists but no
+  car/track video packaging; `.anm/.lma/.fxm/.fxa` parsers/round-trip tests exist
+  while `.anm` packaging remains absent; NASCAR `.hdr/.dat` pairs validate/extract/
+  decode via `media_tool.hdr_dat_mp3()` + CLI `hdr-dat-decode` (sampled NT2003 952,
+  NT2004 1,286, NSR 3,015 pairs) but automatic sound-bank packaging not wired;
+  UI/UIData/Music/Sounds shared install wiring complete via N8, source UI conversion
+  inventory-only. Unsupported codecs/integration explicit; no unexplained gaps.
 
 **N22 — Evidence/scratch/archive hygiene (P2; ongoing)**
 - Remaining: archive every new report under `../gtr2-project-archive/conversion-reports/`
   with command/version/time/counts/limitations; update `MANIFEST.json` + README counts/
-  hash self-check (N25); review/stage 67 `/tmp/tmp*` dirs (~3.9 GB) and 37 MB
-  `audio_ui_compare_20261215` per policy after ownership/reference check; preserve
-  restored runtime/archive; record cleanups in `docs/tmpdir-policy.md`. Done-when: each
-  task has reproducible archived evidence; no game data in git; policy compliant.
+  hash self-check (N25); N26 2026-12-17 staged 239 >=24h entries (238 leaked
+  `/tmp/tmp*` dirs + `audio_ui_compare_20261215`) / 15.80 GB into
+  `/tmp/scratch-staging-oekavceo.deleteme` for user review, with 64 recent (<24h)
+  dirs awaiting grace and other users' files untouched (`docs/tmpdir-policy.md`,
+  `cleanup-history/scratch_staging_20261217.json`); keep restored runtime/archive.
+  Done-when: each task has reproducible archived evidence; no game data in git;
+  policy compliant.
 
 **N23 — Optional/residual research (P3; evidence-gated)**
 - Remaining: keep dead ends closed; optional corrected `gsc_survey --mode full` (~3.6 h)

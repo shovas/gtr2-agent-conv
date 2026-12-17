@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-17 15:33:46 -0500
+- Mission stale-card closure: §13.4.1 N1/N2/N6/N7/N8/N12/N21 headings and
+  remaining lists reconciled to DONE/CLASSIFIED/OFFLINE with verified evidence;
+  N2/N21 card headings updated; N22 scratch state updated to N26 2026-12-17
+  staging (239 entries/15.80 GB in `/tmp/scratch-staging-oekavceo.deleteme`,
+  64 recent <24h dirs awaiting grace, other users' files untouched). No code
+  changes.
+
 ## 2026-12-17 15:26:15 -0500
 - N15 texture-diagnostic propagation: `track_audit_harness` audit summary and
   `install_tree` preflight/combined audit now carry per-package and top-level
