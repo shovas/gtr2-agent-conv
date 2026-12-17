@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-17 17:32:07 -0500
+- Staged SCE/AMS embedded-scene regen batch 4 (9 layouts clean): SCE Londrina1/2 +
+  LondrinaKart1-3 879/879/758/768/746 mesh refs (190.2 s first, 12.1-18.9 s
+  reuse); AMS Tykki1-4 719/706/736/791 mesh refs (78.6 s first, 9.1-9.3 s reuse);
+  all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized
+  (`reiza_track_regen_batch4_londrina_tykki_20261217.json`); aggregate 6,982 after
+  vs 0 before; progress SCE 19/70, AMS 18/122.
+
 ## 2026-12-17 17:19:46 -0500
 - Staged SCE/AMS embedded-scene regen batch 3 (7 layouts clean): SCE VeloCitta/
   VeloCittaCD/VeloCittaTD 926/916/934 mesh refs (95.3 s first, 5.6-6.3 s reuse);

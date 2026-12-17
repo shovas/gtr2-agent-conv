@@ -800,10 +800,16 @@ long-term; bounded investigation budgets per step).
   VeloCitta/VeloCittaCD/VeloCittaTD 926/916/934 mesh refs (95.3 s first / 5.6-6.3 s
   reuse) + AMS Goiania/GoianiaOuter/GoianiaST/GoianiaShort 825/811/798/789 mesh
   refs (80.2 s first / 5.2-9.7 s reuse), all 7 clean, batch aggregate 5,999 after
-  vs 0 baseline; progress **SCE 14/70 layouts** (Ortona1-4, SalvadorStockCar,
-  Granja1-6, VeloCitta/VeloCittaCD/VeloCittaTD) and **AMS 14/122 layouts**
-  (Ortona1, Brasilia, BrasiliaAlt, Caruaru, Granja1-6, Goiania/GoianiaOuter/
-  GoianiaST/GoianiaShort) regenerated/audited clean; remaining layouts staged next.
+  vs 0 baseline. **Staged batch 4
+  (`reiza_track_regen_batch4_londrina_tykki_20261217.json`):** SCE Londrina
+  Londrina1/Londrina2/LondrinaKart1/LondrinaKart2/LondrinaKart3 879/879/758/768/746
+  mesh refs (190.2 s first / 12.1-18.9 s reuse) + AMS Tykki1-4 719/706/736/791
+  mesh refs (78.6 s first / 9.1-9.3 s reuse), all 9 clean, batch aggregate 6,982
+  after vs 0 baseline; progress **SCE 19/70 layouts** (Ortona1-4, SalvadorStockCar,
+  Granja1-6, VeloCitta/VeloCittaCD/VeloCittaTD, Londrina1/2+Kart1-3) and
+  **AMS 18/122 layouts** (Ortona1, Brasilia, BrasiliaAlt, Caruaru, Granja1-6,
+  Goiania/Outer/ST/Short, Tykki1-4) regenerated/audited clean; remaining layouts
+  staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run
