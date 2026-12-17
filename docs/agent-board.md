@@ -591,6 +591,30 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #16 2026-12-16 20:34 -0500 (sentinel tests added — stock-shape check remains)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP): `track_to_gtr2.py` +74/-3, fallback tests +105 — sentinel
+  wired at two AIW call sites with `report["aiw_pit_sentinel"]`; tests
+  `test_adds_team_index_51_record_only`,
+  `test_existing_51_and_no_pits_unchanged`, `test_lf_line_endings_preserved`,
+  `test_build_reports_synthesized_sentinel`. Generated sentinel currently
+  emits GarPos/GarOri only (no ScrPos/ScrOri lines in diff).
+- Guidance:
+  1. Tests endorsed as far as they go. One gap vs guidance #15.2 remains:
+     add one assertion comparing the generated sentinel's key set/counts
+     against a real stock `TeamIndex=51` record (extracted shape recorded
+     in RE/mission notes is enough if corpus fixture is awkward) — if
+     stock sentinels carry ScrPos/ScrOri per garage, emit them too;
+     if they don't, the test pins that fact so it can't drift.
+  2. Double-call safety looks fine (51-exists no-op guard), but the
+     build-level test should assert the sentinel is appended exactly
+     once when build() runs end-to-end (both call sites exercised).
+  3. Then targeted+quick before regen; pit-in runtime test stays its own
+     budget/single-variable (no PitOrder change bundled), per #15.3/#15.4.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
