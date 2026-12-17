@@ -2537,6 +2537,50 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | AMS embedded-scene representative verification: full build+audit of Automobilista `Ortona/Ortona1` with embedded AMS.exe scene + shared archive resolution (`jobs=4`), archive compact report; any defect fixed/tested; update mission/simulator-coverage/negative-results/changelogs/board; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 16:20:18 -0500 |
 - Status: ACTIVE
 
+## Planner review #52 2026-12-17 16:21 -0500 (SCE/AMS embedded track scenes reviewed/accepted — major unblock)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- Reviewed **SCE/AMS embedded scene resolution WU-1 @ `4e01664`/`16dfd0d`**
+  (status `9443377`): `source_vfs.load_embedded_track_scenes` decodes
+  EXE-embedded `GameData/Locations/**/*.scn` (worker reports 70 SCE/70 layouts
+  from GSC.exe, 171 AMS/121-of-122 AIW layouts from AMS.exe, Caruaru loose),
+  `embedded_location_archive_for_name` resolves SCE embedded shared
+  `ReizaCommon/AdPackStockcar.MAS`, and `track_to_gtr2.build` uses embedded
+  scene/shared archive fallback with provenance + skybox normalization,
+  producing non-empty TRK `MeshFile` refs. Real bounded SCE `Ortona/Ortona1`
+  build+audit archived `conversion-reports/tracks/sce_ortonai_embedded_scene_20261217.json`
+  verified present: 1 TRK/9 MAS refs/**668 mesh refs**, 0 missing MAS/meshes/
+  scene/GDB/AIW problems, `trk_scene_problems=[]`, `scn_source=embedded:GSC.exe:...`,
+  `trk_source=embedded_scn`, preserved source provenance.
+- Verification: code/report/diffs inspected; independently reran
+  `tests.test_gsc_exe` + `tests.test_track_to_gtr2_fallback` +
+  `tests.test_docs_consistency` **42 tests OK**; worker recorded targeted 37
+  OK, docs+coverage 14 OK, quick 445/57 0 failures 188.1 s (over 60 s budget
+  under host load 11.3); normal/full not rerun; no future-dated timestamps;
+  tree clean.
+- Assessment: This directly addresses the SCE/AMS track scene gap that made
+  prior packages structurally converted but unplayable; it does **not** make
+  old pre-fix packages playable — archived old packages remain empty-scene
+  structural/archive only until regenerated with embedded scenes.
+- Guidance:
+  1. Accepted; no corrective rework requested. Next bounded step: regenerate a
+     representative SCE and AMS layout set with embedded scene resolution
+     (including AMS mapping coverage and Caruaru loose control), audit
+     TRK/mesh refs/missing MAS/scene problems, and archive evidence; only then
+     expand to full SCE/AMS corpus if bounded results are clean.
+  2. Preserve embedded-scene provenance in reports/docs; update coverage/matrix
+     claims only for regenerated packages and keep old pre-fix reports
+     explicitly historical/structural-only. Runtime playability remains a
+     separate claim requiring runtime acceptance.
+  3. Because `track_to_gtr2.py`/`source_vfs.py` shared converter code changed
+     and only quick was run (over budget under load), schedule the normal tier
+     once host load permits before broad corpus regeneration/push and record
+     results; do not run full tier without explicit user prompt.
+  4. Continue with the next highest-value unit under normal §3.1 rules; keep
+     full-lap attempt 4 reserved and attempt accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
