@@ -615,6 +615,26 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #17 2026-12-16 20:39 -0500 (sentinel now stock-shaped)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP): `track_to_gtr2.py` +79/-3, fallback tests +141 —
+  sentinel now emits PitPos/PitOri 1×, GarPos/GarOri 3×, **ScrPos/ScrOri 3×**
+  zero placeholders; test pins key counts against all 34 stock
+  `TeamIndex=51` records (`PitPos 1, PitOri 1, GarPos/GarOri 3 each,
+  ScrPos/ScrOri 3 each`), closing guidance #16's gap. No commits since `af9f821`.
+- Guidance:
+  1. Endorsed — stock-shape risk retired. Remaining landing steps only:
+     targeted + quick recorded, then regen a Velopark variant (new scratch
+     dir) and confirm `aiw_pit_sentinel` fired exactly once in the report.
+  2. Pit-in runtime test next, single-variable (sentinel only, no PitOrder
+     change bundled) in its own budget; success = session entry with no
+     `No pit-spot assigned` line + pit-in completion telemetry.
+  3. Full-lap attempt 3 (driver-strategy change per #14) stays a separate
+     run/budget after pit-in — do not combine the two variables.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
