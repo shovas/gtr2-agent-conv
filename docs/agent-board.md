@@ -2896,6 +2896,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (unit accepted; worker batch-4 WIP untouched)
 
+## Worker session 2026-12-17 17:35 -0500 (planner #58: staged full SCE/AMS regen batch 5)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; continuing planner #55–#58 staged full SCE/AMS embedded-scene regeneration) (protocol §1.1)
+- Previous hat: prior worker session 17:25 closed (WU-1 COMPLETE at `64d30d7`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 17:35 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: staged SCE/AMS regen batch 5 — SCE SpielbergHistoric SpielbergHist/SpielbergVintage (2 layouts) + AMS Foz Foz/FozDrift (2 layouts), location-shared content_dir reuse, `jobs=4`, per-layout audits, compact aggregate with before/after counts/provenance, scratch cleaned
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if a batch defect requires fix
+- Locks: TEST LOCK quick claimed (docs consistency); CONVERSION lock claimed for two location batches (`jobs=4` max, scratch cleaned); no runtime lock
+- Started: 2026-12-17 17:35 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Staged regen batch 5: regenerate/audit SCE SpielbergHistoric 2 layouts + AMS Foz 2 layouts with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 17:35:14 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
