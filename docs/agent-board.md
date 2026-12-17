@@ -2277,6 +2277,22 @@ unit is in progress (§3.1).
   | WU-1 | N11 coverage truth refresh: update stale F1 2000/F1CS2000 "mapping open" rows to verified 25/25 clean; refresh GTR1 pre-packaging pending, SCGT mapping-open, Race07 binary-patch provenance and mission N10/N11/N32 wording; add quick guards against stale strings; changelogs/board updated; quick + docs-consistency green | COMPLETE (review-ready) | `35fbd55`, `81aae26` | `docs/simulator-coverage.md` F1 2000/F1CS2000 rows now 25/25 `.VEH` strict-valid/audit-clean via `f12000_car_to_gtr2.py` (4 partial) and Race07 provenance unpatched standalone-Wine cell 2/3; `docs/full-conversion-plan.md` GTR1 19/19 post-packaging rerun + SCGT 56/56 batch; `CAPABILITIES.md`/`knowledge/topics/vehicles.md` SCGT mapping 56/56 + 13/70 mappings per car + 2026-12-17 audit integration note; mission N10 DONE/CLASSIFIED via N32, N11 progress, N32 heading, §13.1 rows; guards added in `tests/test_simulator_coverage.py` + `tests/test_docs_consistency.py`; targeted 12 OK; docs consistency 8/8; quick **57 modules / 440 tests, 0 failures / 0 errors / 8 skipped, 45.0 s**; normal/full not rerun |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `81aae26`; no new planner guidance since #48 (worker fallback to current mission N11); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update
 
+## Worker session 2026-12-17 15:07 -0500 (automation fallback: N13 HAT triangulation safety)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation-triggered planner-guidance check; no new planner guidance since #48, so fallback to current mission per prompt) (protocol §1.1)
+- Previous hat: prior worker session 15:01 closed (WU-1 COMPLETE at `f6e4a7e`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 15:07 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: N13 mesh-derived HAT generation — reject degenerate/collinear sample triples in `hat_adjacent_triangles`, improve default sample density, verify offline safety/edge metrics on Donington + synthetic grid, archive evidence and update mission
+- Claimed files: `media_tool.py`, `tests/test_hat_safety.py`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); archive report `../gtr2-project-archive/conversion-reports/tracks/hat_mesh_triangulation_safety_20261217.json`
+- Locks: TEST LOCK quick claimed; no conversion/runtime locks
+- Started: 2026-12-17 15:07 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | N13 HAT triangulation safety: skip degenerate/collinear triples in `hat_adjacent_triangles`; denser default sampling verified safety-clean with improved edge/needle metrics; synthetic regular-grid + template regression tests; archived Donington before/after probe; mission/changelogs/board updated; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 15:07 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
