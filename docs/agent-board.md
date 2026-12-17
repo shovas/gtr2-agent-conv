@@ -21,11 +21,11 @@ unit is in progress (§3.1).
 - Prompt classification: standing worker objective + automation-triggered
   planner-guidance checks (role-neutral check, no hat switch)
 - Work units (source of truth for planner review readiness — protocol §3.1;
-  updated 2026-12-16 23:40:23 -0500; worker-owned):
+  updated 2026-12-16 23:41:25 -0500; worker-owned):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
   | WU-1 | §7 truth-pass docs/guard closure: changelog ordering, SUMMARY pointer, RF1 reconciliation, docs-consistency guards; done-when committed + docs/quick green | COMPLETE (review-ready) | `234b490`, `ca10d4f`, `41c70b4` | quick 57 modules/429 tests, 0 failures/0 errors/8 skipped, 45.5 s latest (43.0 s earlier clean); docs consistency 8/8; §7 closed per planner #45; normal/full not rerun |
-  | WU-2 | Planner #46 timestamp-integrity correction: replace future-dated worker timestamps with actual commit times, preserve newest-first changelog order, rerun docs/consistency checks | IN PROGRESS | pending | planner #46 flags worker future timestamps; correction in this batch |
+  | WU-2 | Planner #46 timestamp-integrity correction: replace future-dated worker timestamps with actual commit times, preserve newest-first changelog order, rerun docs/consistency checks | COMPLETE (review-ready) | `b362989` | future timestamps corrected in board/CHANGES/knowledge CHANGELOG; both changelogs re-sorted newest-first; tests.test_docs_consistency 8/8 OK; no content/evidence change |
   | WU-3 | Reserved full-lap attempt 4 (optional) | BLOCKED (needs: evidence-driven verified strategy or user direction) | none | full-lap budget 3/4 spent; attempt 4 not run |
 - Sole-agent mode: not active (planner sessions provide guidance)
 - Claimed files: `gmt_format.py`, `gmt_layout.py`, `track_to_gtr2.py`,
@@ -45,7 +45,7 @@ unit is in progress (§3.1).
   Xvfb running; stale :79 socket removed; v4 control intact; malformed cell-3
   minidump and v5 scratch removed after verification).
 - Started: before 2026-12-16 16:54 -0500; active 2026-12-16 17:05 -0500;
-  last updated 2026-12-16 23:40:23 -0500
+  last updated 2026-12-16 23:41:25 -0500
 - Budget/tests (durable summaries):
   - targeted `tests.test_track_to_gtr2_fallback` 13 tests OK (incl. 3 new
     skybox tests); `test_gmt_layout` synthetic subset 4 tests OK.
@@ -726,7 +726,8 @@ unit is in progress (§3.1).
   - `knowledge/CHANGELOG.md`: Planner #33 heading `23:35:00 -> 23:03:36 -0500`;
     truth-pass heading `23:18:00 -> 23:23:03 -0500`; both files re-sorted
     newest-first preserving block/body content.
-- WU-2 status is IN PROGRESS until correction commit lands; no git history/
+- WU-2 correction committed `b362989`; status updated to COMPLETE
+  (review-ready) in this follow-up board commit (recorded 2026-12-16 23:41:25 -0500). No git history/
   commit metadata rewritten; no work-unit reopen/content change required per
   #46. Docs consistency rerun after correction: 8/8 OK.
 
