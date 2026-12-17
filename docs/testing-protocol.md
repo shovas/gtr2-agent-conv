@@ -7,13 +7,13 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (429 tests in 57 modules; measured 2026-12-16: 0 failures, 8 skipped; latest 429/57 45.5 s; earlier 429/57 43.0 s and 140.0 s, 428/57 100.5 s, 425/57 43.0 s, 421/57 39.2 s under varying load):** Small, seeded random sample
+- **Quick (445 tests in 57 modules; measured 2026-12-17: 0 failures, 0 errors, 8 skipped; clean 445/57 41.3 s earlier on 2026-12-17; latest 445/57 83.8 s over 60 s budget under host load; earlier 444/57 41.3 s, 443/57 41.6 s, 442/57 41.3-49.5 s, 441/57 41.6-55.8 s, 429/57 45.5-140.0 s under varying load):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (643 tests in 80 modules; measured 2026-12-16: 0 errors, 10 skipped; clean baseline `874db42` 640/80 489.3 s; branch157 run 643/80 with 1 pre-fix flaky timing failure now removed):** Broader but still sampled validation — larger seeded
+- **Normal (663 tests in 80 modules; measured 2026-12-17: 0 failures, 0 errors, 10 skipped, 883.6 s over 300 s budget under host load avg ~6; slowest `test_gmt_layout` 772.2 s, `test_gsc_gmt_xor` 445.7 s, `test_simbin_text_tool` 322.7 s, `test_race07_pipeline_normal` 277.2 s, `test_race07` 244.9 s; prior baseline 643/80 489.3 s, clean baseline `874db42` 640/80 489.3 s; branch157 run 643/80 with 1 pre-fix flaky timing failure now removed):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
 - **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers; current count 1,046 tests in 110 modules per `run_tests.py --list`; full rerun explicit-only).** Linear, complete sweep of everything the suite is designed to cover.

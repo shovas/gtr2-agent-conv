@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 16:50:39 -0500 - Normal-tier verification green for shared embedded-scene converter changes
+
+- Ran `python3 run_tests.py --mode normal` (nice/ionice): **80 modules / 663 tests, 0 failures / 0 errors / 10 skipped, 883.6 s wall** (over 300 s budget under host load avg ~6; slowest `test_gmt_layout` 772.2 s, `test_gsc_gmt_xor` 445.7 s, `test_simbin_text_tool` 322.7 s, `test_race07_pipeline_normal` 277.2 s, `test_race07` 244.9 s). Full tier not run (explicit-prompt-only). Planner #54 reviewed/accepted the bounded SCE/AMS regen set and confirmed normal green unlocks staged bounded full SCE/AMS regeneration.
+- Updated `docs/testing-protocol.md` and mission §2.3 tier table: Quick 445/57 (clean 41.3 s; latest 83.8 s over 60 s under load), Normal 663/80 (0 failures/errors, 10 skipped, 883.6 s over budget under load; prior baseline 489.3 s).
+
 ## 2026-12-17 16:31:43 -0500 - Bounded SCE/AMS embedded-scene regeneration set (planner #52)
 
 - Regenerated and audited three representative layouts with embedded scene resolution (`jobs=4`, scratch cleaned): SCE `Salvador/SalvadorStockCar` (embedded GSC.exe scene + embedded `ReizaCommon/AdPackStockcar.MAS`, 96.5 s) -> **1 TRK / 8 MAS refs / 895 mesh refs**; AMS `Brasilia/Brasilia` (embedded AMS.exe exact non-FT `Brasilia.scn` over `BrasiliaFT.scn`, 129.9 s) -> **1 TRK / 9 MAS refs / 1,036 mesh refs**; AMS `Caruaru/Caruaru` loose-scene control (`scn_source=Caruaru.scn`, 84.6 s) -> **1 TRK / 9 MAS refs / 665 mesh refs**. All three: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized.

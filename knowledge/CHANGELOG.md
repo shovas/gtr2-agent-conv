@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 16:50:39 -0500
+- Normal-tier verification for shared `source_vfs.py`/`track_to_gtr2.py`
+  embedded-scene changes: `run_tests.py --mode normal` **80 modules/663 tests,
+  0 failures/0 errors/10 skipped, 883.6 s** (over 300 s budget under host load
+  ~6; slowest `test_gmt_layout` 772.2 s); full tier not run. Updated
+  testing-protocol/mission §2.3 (Quick 445/57, Normal 663/80). Planner #54
+  accepted bounded SCE/AMS regen set and cleared staged bounded full SCE/AMS
+  regeneration.
+
 ## 2026-12-17 16:31:43 -0500
 - Planner #52 bounded embedded-scene regeneration set: SCE `Salvador/SalvadorStockCar`
   1 TRK/8 MAS refs/895 mesh refs (embedded scene + embedded AdPack, 96.5 s jobs=4);

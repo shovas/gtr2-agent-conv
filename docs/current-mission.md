@@ -306,8 +306,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 429 (57 modules; 0 failures / 0 errors / 8 skipped) | measured 39.2-140.0 s depending host load (latest 45.5 s; 140.0 s earlier over 60 s budget) | First for any scoped change |
-| Normal | 643 (80 modules; 0 errors / 10 skipped; latest pre-fix branch157 run 1 failure env-sensitive timing test, now removed by §7 truth-pass test-design fix; clean baseline `874db42` 640/80 489.3 s) | latest 697.7 s over 300 s budget; baseline 489.3 s | Shared/risky code |
+| Quick | 445 (57 modules; 0 failures / 0 errors / 8 skipped) | measured 41.3-83.8 s on 2026-12-17 depending host load (clean 41.3 s; latest 83.8 s over 60 s budget; 39.2-140.0 s historical) | First for any scoped change |
+| Normal | 663 (80 modules; 0 failures / 0 errors / 10 skipped) | measured 883.6 s on 2026-12-17 over 300 s budget under host load avg ~6 (`test_gmt_layout` 772.2 s; earlier baseline 489.3 s; pre-fix branch157 643/80 failure fixed) | Shared/risky code |
 | Full | 1,046 (110 modules per `run_tests.py --list`; AST count) | ~1,306 s at 4 workers (last measured; explicit-only) | **Explicit prompt only** — never automatic |
 
 ---
