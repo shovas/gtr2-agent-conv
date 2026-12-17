@@ -320,6 +320,18 @@ minidumps; unpatched GTR2.exe SHA-256 `0d355d...`). Therefore the black frame is
 remaining N35 hypotheses to track TRK/GMT/material/render state (camera/view,
 skybox naming, tier-normalization, converted-GMT render state).
 
+**Zero-attempt offline diffs (2026-12-16, after cell 2):** converted Velopark
+TRK differs from stock Anderstorp in View/camera (`Clear=False`, FOV 50.75/40.5
+vs 77.75/62.5, Clip 0.5/2000 vs 0.5/1500, rearview 512x64 vs 512x256),
+skybox child hierarchy (stock `day/night/sunrise/sunset/sun/moon/dayR/...`
+with `day.gmt`; converted `skyboxi.gmt Render=False` -> `CLOUDS` ->
+`Sky.gmt`), extra `GroupMethod=Dynamic`/`MaxShadowRange`/`AmbientColor`/
+`FogMode` lines, and packaging gaps (`Velopark.tdf` referenced by GDB,
+`.ani`/`.grd`/loading images absent; 0 `No pit-spot assigned` warnings in
+cell-2 trace). These give diff-backed candidates for the final N35 attempt
+(1/4 remaining) without spending runtime yet: skybox naming/hierarchy first,
+then View/clip/fog/ambient keys, then missing assets/GDB horizon keys.
+
 **Still standing:** isolate camera/projection, skybox child naming
 (`Sky`/`CLOUDS` vs stock `day`/`night`), material-tier normalization, or
 renderer state using converted GMTs; record each bounded attempt and its

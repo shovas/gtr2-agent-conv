@@ -24,11 +24,15 @@ not a second mission doc — verified state still lives in
   (this section), `knowledge/topics/gtr2-runtime-re.md`,
   `knowledge/topics/runtime-wine.md`, `knowledge/CHANGELOG.md`
 - Planner guidance integrated: #1 (`a3f1273`), #2 (`725f46e`), #3 (`3c3a1c5`),
-  #4 (`dcff7d4`), #5 (`9e4cb85`), #6 (`a4ec8f7`), #7 (`b7fa604`), #8 (`3313884`)
-  — §2 landed `917168d`; cell 1 discriminators 3/4 + residual N35; cell 2
-  executed with pre-registered outcome interpretation; latest automation check:
-  no guidance beyond #8 (`3313884`). Flags-kept load-reject validates §2
-  flag-clearing in N35/mission.
+  #4 (`dcff7d4`), #5 (`9e4cb85`), #6 (`a4ec8f7`), #7 (`b7fa604`), #8 (`3313884`),
+  #9 (`63710d6`) — §2 landed `917168d`; cell 1 discriminators 3/4 + residual
+  N35; cell 2 executed with pre-registered outcome interpretation and landed
+  in `026509a`; guidance #9 integrated: cell-2 trace has 0 `No pit-spot
+  assigned` lines (recorded not reproduced in cell 2), zero-attempt offline
+  TRK/GDB/package N35 diffs recorded (skybox hierarchy, View/FOV/clip/rearview,
+  fog/ambient/GroupMethod, missing TDF/ANI/GRD; final runtime attempt reserved
+  for a diff-backed candidate, preferably combined with cell 3 visual test).
+  Latest automation check: no guidance beyond #9 (`63710d6`).
 - Locks: CONVERSION, RUNTIME and TEST locks RELEASED (no tests/conversions/
   Xvfb running; stale :79 socket removed; sandbox PLR restored to pre-cell2
   backup; v4 package intact; cell 2 evidence archived).
@@ -74,10 +78,13 @@ not a second mission doc — verified state still lives in
   `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`;
   archive synced **1,940 entries / 117,636,035 bytes (1,941 files on disk)**.
 - Status: DONE — §2 landed as `917168d`; cell 1 closed telemetry-only (N35);
-  cell 2 verified visual/telemetry; locks released, worktree clean. Next:
-  N35 zero-attempt offline track diffs then its last (1/4) runtime attempt,
-  then cell 3 converted car+converted track full lap; §3 larger scratch reclaim
-  and §7 truth pass queued per planner #7/#4.
+  cell 2 verified visual/telemetry and landed `026509a`; pit-spot not
+  reproduced in cell 2; N35 zero-attempt offline diffs recorded; locks
+  released, worktree clean. Next (per planner #9): N35 diff-backed candidate
+  fix then one combined cell-3 visual test (fix verification + cell 3 in same
+  ≤4-attempt budget); if no candidate survives, cell-3 telemetry-level full lap
+  on Velopark keeping N35's last runtime attempt reserved; §3 larger scratch
+  reclaim and §7 truth pass queued after.
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 
