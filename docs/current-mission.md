@@ -836,7 +836,16 @@ long-term; bounded investigation budgets per step).
   AIW-bearing AMS denominator), all 10 clean, aggregate 12,487 after vs 0
   baseline; progress **SCE 32/70 layouts** (add Curitiba1/2/Alt) and **AMS
   32/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages
-  regenerated/audited clean); remaining AIW-bearing layouts staged next.
+  regenerated/audited clean). **Staged batch 9
+  (`reiza_track_regen_batch9_kansai_20261217.json`):** SCE Kansai/KansaiEast
+  1,807/1,193 mesh refs (160.4 s first / 15.9 s reuse) + AMS Kansai/KansaiClassic/
+  KansaiDrift/KansaiEast/KansaiGP/KansaiGP17/KansaiST/KansaiWest
+  1,924/1,912/1,318/1,295/1,926/1,926/1,310/1,521 mesh refs (195.5 s first /
+  12.3-21.3 s reuse; all 8 AIW-bearing), all 10 clean, aggregate 16,132 after vs 0
+  baseline; progress **SCE 34/70 layouts** (add Kansai/KansaiEast) and **AMS
+  40/122 AIW-bearing layouts** (add Kansai/Classic/Drift/East/GP/GP17/ST/West;
+  plus 7 additional non-AIW Hockenheim packages clean); remaining layouts staged
+  next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run

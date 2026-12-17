@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 18:33:49 -0500
+- Staged SCE/AMS embedded-scene regen batch 9 (10 layouts clean, AIW-bearing):
+  SCE Kansai/KansaiEast 1,807/1,193 mesh refs (160.4 s first, 15.9 s reuse);
+  AMS Kansai/Classic/Drift/East/GP/GP17/ST/West 1,924/1,912/1,318/1,295/1,926/
+  1,926/1,310/1,521 mesh refs (195.5 s first, 12.3-21.3 s reuse); all 0 missing
+  MAS/meshes/scene/GDB/AIW/material problems, skybox normalized
+  (`reiza_track_regen_batch9_kansai_20261217.json`); aggregate 16,132 after vs 0
+  before; progress SCE 34/70, AMS 40/122 AIW-bearing (+7 non-AIW Hockenheim).
+
 ## 2026-12-17 18:17:49 -0500
 - Staged SCE/AMS embedded-scene regen batch 8 (10 layouts clean; 7 AMS no-AIW):
   SCE Curitiba1/2/Alt 1,276/1,276/1,094 mesh refs (94.8 s first, 6.7-7.3 s

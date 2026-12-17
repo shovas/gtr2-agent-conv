@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 18:33:49 -0500 - Staged SCE/AMS embedded-scene regeneration batch 9 (10 layouts clean, AIW-bearing)
+
+- Per planner #63 staged full-regeneration work: regenerated+audited SCE `Kansai` `Kansai`, `KansaiEast` (shared location content reuse; 160.4 s first, 15.9 s reuse) -> **1,807, 1,193 mesh refs**; AMS `Kansai` `Kansai`, `KansaiClassic`, `KansaiDrift`, `KansaiEast`, `KansaiGP`, `KansaiGP17`, `KansaiST`, `KansaiWest` (195.5 s first, 12.3-21.3 s reuse; all 8 AIW-bearing) -> **1,924, 1,912, 1,318, 1,295, 1,926, 1,926, 1,310, 1,521 mesh refs**. All 10 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 16,132 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 34/70 layouts**, **AMS 40/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch9_kansai_20261217.json`; archive manifest/README synced (2,054 entries / 147,224,841 bytes; 2,055 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 40.7 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 18:17:49 -0500 - Staged SCE/AMS embedded-scene regeneration batch 8 (10 layouts clean; 7 AMS no-AIW)
 
 - Per planner #62 staged full-regeneration work: regenerated+audited SCE `Curitiba` `Curitiba1`, `Curitiba2`, `CuritibaAlt` (shared location content reuse; 94.8 s first, 6.7-7.3 s reuse) -> **1,276, 1,276, 1,094 mesh refs**; AMS `Hockenheim` `Hockenheim`, `HockenheimGP`, `HockenheimGP17`, `HockenheimNat`, `HockenheimRX`, `HockenheimShortA`, `HockenheimShortB` (203.6 s first, 12.8-23.3 s reuse) -> **1,416, 1,419, 1,419, 1,359, 710, 1,260, 1,258 mesh refs**. All 10 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 12,487 mesh refs vs 0 before baseline; scratch cleaned.
