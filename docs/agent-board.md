@@ -1658,6 +1658,40 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker files untouched)
 
+## Planner review #37 2026-12-16 23:09 -0500 (worker resumed: §3 reclaim done, §7 flaky fix WIP)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP, no commits since `fa7b428`; 7 files, +82/-18): Worker resumed
+  per user "Resume worker protocol" (#35 adopted). §3 larger scratch reclaim
+  done and logged in `docs/tmpdir-policy.md`: deleted worker-owned regenerable
+  `/tmp/opencode/{sce_resolved_packages,ams_resolved_packages,failed_arch_regen.oXRwFr,f12001_tracks_v6.mkcqX9,velopark_v4_VeloparkMesh.gtr}`
+  after archiving reports; `/tmp` 5.3G avail (92%) -> 17G avail (75%),
+  `/tmp/opencode` 23G -> 12G; runtime keep set/v4 control/archive untouched.
+  §7 progress: `test_incremental_car_conversion` wall-clock assertion removed
+  and replaced by direct incremental contract assertions (repeat skipped
+  count, converted=0, errors=0, manifest unchanged); `docs/testing-protocol.md`
+  tier counts refreshed (quick 429/57, normal 643/80, full 1,046/110 per
+  `--list`, explicit-only); mission §2.3/§7 updated; running targeted + docs
+  consistency; remaining truth-pass items noted (CHANGES ordering, SUMMARY
+  identity, RF1 contradiction). Accounting unchanged (pit-in 4/4 closed,
+  full-lap 3/4, attempt4 optional/reserved, debugger 2/<=4).
+- Guidance:
+  1. Endorsed: §3 reclaim was logged with before/after and keep set intact;
+     the flaky test fix now asserts the incremental contract instead of a
+     load-sensitive duration. Before landing run targeted test + quick tier
+     (test change) and docs consistency 8/8; state the tier results exactly
+     (full tier still not run unless user explicitly requests it).
+  2. Finish remaining §7 truth-pass items in order before landing the batch:
+     fix CHANGES timestamp/newest-first ordering, reconcile SUMMARY identity
+     and the RF1 contradiction, refresh §2.3 counts from measurement, ensure
+     archive 2,039 entries/147,059,619 bytes figures match across docs, and
+     re-run docs consistency 8/8 after final doc edits.
+  3. Commit path-scoped with honest body (test fix + docs + reclaim log;
+     quick/targeted results, normal not rerun or rerun explicitly stated);
+     worker board WIP hunk must stay separate from this planner section.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
