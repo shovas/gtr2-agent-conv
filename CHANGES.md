@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 14:53:28 -0500 - Complete N4 vehicle audit wiring (whole-game + taxonomy fixtures)
+
+- Centralized package-audit helpers (`audit_counts`, `audit_problem_count`, `compact_audit`, `summarize_audits`) in `vehicle_package_report.py`; `vehicle_batch` keeps compatible private aliases.
+- `race07_whole_game` now audits every converted car team with `audit_vehicle_package(out, source=...)`: stores compact audit/`audit_problems` in manifest entries and results, marks cars invalid on audit problems, and adds `summary.audit_summary`. Real Race07 `Amazon` whole-game audit: 5 cars / 1 CAS / 1 archive / 136 archive members / 0 problems / 0 source-compare differences. (`gtl_whole_game` and `rf1_whole_game` are track-only and need no car audit.)
+- `_physics_audit` classifies binary `.hdc` files via `physics.binary_hdc_files` separately from GTR2 text-key validation warnings; added synthetic broken/missing `.cas`, corrupt archive, missing HDV ref, malformed text HDC, binary HDC, and external-vs-missing classification tests.
+- Tests: targeted `tests.test_vehicle_package_report` + `tests.test_vehicle_batch` 16 OK; targeted `tests.test_race07_whole_game` audit tests 5 OK + real `test_incremental_car_conversion` OK (36.2 s); docs consistency 8/8; quick **57 modules / 439 tests, 0 failures / 0 errors / 8 skipped, 46.6 s**. Normal/full not rerun.
+
 ## 2026-12-17 14:38:40 -0500 - Vehicle batch audit summary and status report inspection
 
 - `vehicle_batch` compact audit results now preserve exact issue `counts` and `issue_taxonomy` independent of 10-item sample truncation; batch `summary.audit_summary` aggregates package/problem/car/CAS/local-archive/member/GMT-sample totals, missing-vs-external issue counts, material/physics warnings, source-compare compared/errors/differences, and taxonomy, including resumed/skipped items.

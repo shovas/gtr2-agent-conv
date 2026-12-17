@@ -181,6 +181,79 @@ class VehiclePackageReportTest(unittest.TestCase):
                 res2["issue_taxonomy"].get("archive_reference:stale_mas"), 1)
             self.assertGreater(report._problem_count(res2), 0)
 
+    def test_corrupt_archive_and_missing_cas_refs_are_flagged(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_package(Path(td))
+            (pkg / "Car.gtr").write_bytes(b"not a MAS archive")
+            res = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertTrue(any("archive error" in entry
+                                for entry in res["gmt_parse_errors"]), res)
+            self.assertIn("Car.cas: body.gmt", res["unresolved_meshes"])
+            self.assertGreater(report._problem_count(res), 0)
+            self.assertGreaterEqual(
+                res["issue_taxonomy"].get("gmt_parse_error", 0), 1)
+            self.assertEqual(
+                res["issue_taxonomy"].get("missing_mesh_member"), 1)
+
+            (pkg / "Car.cas").write_text(
+                " SearchPath=<TEAMDIR>\r\n", encoding="latin-1")
+            no_mas = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertIn("Car.cas: no MASFile reference",
+                          no_mas["missing_mas"])
+            self.assertEqual(
+                no_mas["issue_taxonomy"].get("archive_reference:missing_mas"),
+                1)
+
+            (pkg / "Car.cas").write_text(
+                " MASFile=External.gtr\r\n MeshFile=body.gmt\r\n",
+                encoding="latin-1")
+            external = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertIn("Car.cas: External.gtr", external["external_mas"])
+            self.assertIn("Car.cas: body.gmt", external["external_meshes"])
+            self.assertEqual(external["unresolved_meshes"], [])
+            self.assertEqual(
+                external["issue_taxonomy"].get("external_shared_mesh"), 1)
+            self.assertNotIn(
+                "missing_mesh_member", external["issue_taxonomy"])
+
+    def test_broken_and_binary_hdc_classification(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = self._make_package(Path(td))
+            car_text = (pkg / "Car.car").read_text(encoding="latin-1")
+            (pkg / "Car.car").write_text(
+                car_text.replace("Car.hdc", "Missing.hdc"), encoding="latin-1")
+            missing = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertIn("Car.car: hdvehicle=Missing.hdc",
+                          missing["missing_car_refs"])
+            self.assertEqual(
+                missing["issue_taxonomy"].get("missing_car_refs"), 1)
+
+            (pkg / "Car.car").write_text(car_text, encoding="latin-1")
+            (pkg / "Car.hdc").write_bytes(b"malformed hdc line without equals\n")
+            broken = report.audit_vehicle_package(pkg, sample_gmt=1)
+            hdc_warnings = [w for w in broken["physics"]["validation_warnings"]
+                            if w.get("file") == "Car.hdc"]
+            self.assertTrue(hdc_warnings, broken)
+            self.assertGreaterEqual(
+                broken["issue_taxonomy"].get("physics_validation_warning", 0), 1)
+            self.assertEqual(broken["physics"]["binary_hdc_files"], [])
+
+            (pkg / "Car.hdc").write_bytes(b"\x00\x01binary-hdc" + b"\x00" * 16)
+            binary = report.audit_vehicle_package(pkg, sample_gmt=1)
+            self.assertEqual(binary["physics"]["binary_hdc_files"],
+                             ["Car.hdc"])
+            self.assertEqual(
+                [w for w in binary["physics"]["validation_warnings"]
+                 if w.get("file") == "Car.hdc"], [])
+            compact = report.compact_audit(binary)
+            self.assertEqual(
+                compact["counts"]["physics_binary_hdc_files"], 1)
+            self.assertEqual(report.audit_problem_count(binary), 0)
+            self.assertEqual(
+                report.audit_counts(binary)["physics_binary_hdc_files"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

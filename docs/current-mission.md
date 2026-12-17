@@ -2281,7 +2281,7 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 | N1 | P0 | Integrate EXE-embedded vehicle configs for AMS/SCE/Copa | — | 1 session + bounded samples | **DONE 2026-12-16**: SCE/Copa/AMS overlays decode; AMS 1,307/1,310 core-complete via `.index` GUID key map + LZMA; full AMS batch 45 roots: 43/45 roots and 1,307/1,310 cars clean (12,026/27,469/6,529, 0 failed/unresolved); remaining 3 missing HDV names confirmed absent loose+AMS.exe (source-side) |
 | N2 | P0 | Explicit source/VFS resolver for mods, archives, overlays and shared MAS | — | 1 session | **DONE 2026-12-16**: `SourceVFS.lookup()` deterministic relative/exact/basename + ambiguity; `.car/.inccar` includes, shared gear/tire helpers, material textures, local/shared MAS refs routed through VFS with `ambiguous_mas_refs`/`ambiguous_shared_refs` reporting; loose/archive/EXE/mod/overlay/content-root tests pass |
 | N3 | P1 | Corpus-wide `.veh` packaging + resumable vehicle batch driver | N1, N2 | 1 session code + bounded/background runs | Per-family numeric manifest: cars, strict validation, unresolved taxonomy, outputs |
-| N4 | P1 | Vehicle package semantic/dependency auditor (`vehicle_package_report.py`) | N3 | 1 session | **PARTIAL 2026-12-17**: physics/config parse + car→CAS→MAS→mesh/texture/material closure, install_tree audit + tests; `vehicle_batch` exact per-package audit counts/taxonomy + aggregate `summary.audit_summary`; `conversion_status --vehicle-report` legacy/stored report summary (archived GTL 29/96 cars/0 problems; AMS 45/1,310; 43 converted/2 invalid/3 source-side missing HDV refs); legacy whole-game driver audit wiring/taxonomy fixture audit pending |
+| N4 | P1 | Vehicle package semantic/dependency auditor (`vehicle_package_report.py`) | N3 | 1 session | **DONE OFFLINE 2026-12-17**: physics/config parse + car→CAS→MAS→mesh/texture/material closure, install_tree audit + tests; `vehicle_batch` exact per-package audit counts/taxonomy + aggregate `summary.audit_summary`; `conversion_status --vehicle-report` legacy/stored report summary (archived GTL 29/96 cars/0 problems; AMS 45/1,310; 43 converted/2 invalid/3 source-side missing HDV refs); shared helpers in `vehicle_package_report.py`; `race07_whole_game` car audit wired (compact audit/`audit_problems`, invalid on problems, `summary.audit_summary`; real Amazon 5 cars/0 problems) and binary-HDC/broken-CAS/HDC/archive/external-vs-missing fixtures added; `gtl`/`rf1` whole-game are track-only |
 | N5 | P1 | Per-vehicle `.cas`/upgrade/GenString visual fidelity | N3 | 1 session | **DONE/CLASSIFIED 2026-12-16**: optional GTR2-template aero/diffuser/body upgrade keys now applied to per-vehicle HDC variants (25 RF1 variants); remaining unresolved lines classified (`virtual_engine_modifier` 708, `source_only_key_not_in_gtr2_template` 283); unresolved CAS refs classified (style/name token vs numeric token vs missing mesh); `.veh` dropped-key provenance (271 each `Cameras`/`Cockpit`/`Spinner`/`Upgrades`) surfaced with reasons and tests |
 | N6 | P1 | GSC/AMS/SCE/Copa physics key/range/unit compatibility + provenance | N1, N3 | 1–2 sessions | **DONE/CLASSIFIED 2026-12-16**: parsed 385 ISI HDV/Engine doc keys into unit/comment registry; per-family (24) + 887-key matrix with safe-direct/range-review/undocumented-direct/explicit-constant/template-default/unsupported classes; 10 GTL `.dmg` constants surfaced as explicit evidence-backed mapping; no unproved numerical rescale applied; archived `physics_compat_matrix_20261216.json` + `docs/physics-compatibility.md`; tests |
 | N7 | P1 | Audio/UI packaging inventory + low-risk conversion | N3 | 1–2 sessions | **DONE 2026-12-16**: 24-family inventory now scans game-level Sounds/Audio/UIData roots and resolves 26,337/27,881 `.aud/.sfx` refs; `stage_audio_assets()` / CLI `--stage-audio-to` emits only referenced WAV media into target `GameData/Sounds` with SHA-256, bounded files/bytes, duplicate/conflict/ambiguous/missing reporting; tests + real Race07 Amazon (64 files/48.6 MB copied, 61 duplicate refs, 0 missing) and GSC Vectra probes; UI metadata inventory-only + stock UIData/Music wiring via N8; remaining 1,544 external/missing refs classified |
@@ -2581,7 +2581,7 @@ where full is unbounded) with denominators and failure taxonomy; no stale old
 warning class remains unclassified. **Budget**: code 1 session; runs background/
 bounded per family (check disk and resource limits).
 
-#### N4 — Vehicle package semantic/dependency auditor (P1) — PARTIAL: aggregate batch audit summary + `conversion_status --vehicle-report` added 2026-12-17; legacy whole-game driver audit wiring/taxonomy audit pending
+#### N4 — Vehicle package semantic/dependency auditor (P1) — DONE OFFLINE 2026-12-17: batch + whole-game audit wiring, summary/status CLI, taxonomy/fixture tests
 
 **Why**: `validate_output()` is structural; it does not parse physics values or
 verify car→CAS→MAS→mesh/texture/material closure, nor compare source/converted
@@ -2609,9 +2609,27 @@ batch 29 packages/96 cars/0 problems; AMS full batch 45 packages/1,310 cars,
 43 converted/2 invalid, 3 source-side missing-HDV car refs. Tests added for
 exact counts >10, compact+legacy aggregation, resume inclusion, and status CLI
 errors; targeted `tests.test_vehicle_batch` + `tests.test_conversion_status`
-18 tests OK. Remaining: legacy whole-game driver reports (`race07_whole_game`/
-`gtl_whole_game`/`rf1_whole_game`) do not invoke `audit_vehicle_package`;
-warning taxonomy/fixture coverage beyond current tests and broader corpus audits.
+18 tests OK.
+
+**Progress 2026-12-17 (completion):** shared helpers moved to
+`vehicle_package_report.py` (`audit_counts`, `audit_problem_count`,
+`compact_audit`, `summarize_audits`; `vehicle_batch` aliases unchanged).
+`race07_whole_game` now audits each converted car team with
+`audit_vehicle_package(out, source=...)`: manifest entries and results store
+compact audit/`audit_problems`, audit problems mark the car invalid, and the
+summary includes `audit_summary`. `gtl_whole_game`/`rf1_whole_game` are
+location/track-only drivers (no car packages), so no car audit applies there.
+Real Race07 Amazon whole-game car audit result: 5 cars / 1 CAS / 1 archive /
+136 members / 0 problems / 0 source-compare differences; synthetic bad-audit
+test pins invalid status + taxonomy. `_physics_audit` now classifies binary
+`.hdc` files separately (`physics.binary_hdc_files`) without GTR2 text-key
+warnings; added synthetic broken/missing `.cas`, corrupt archive, missing
+HDV ref, malformed text HDC, and external-vs-missing classification fixtures.
+Targeted `tests.test_vehicle_package_report` + `tests.test_vehicle_batch`
+16 OK; targeted `tests.test_race07_whole_game` audit tests 5 OK + real
+`test_incremental_car_conversion` OK (36.2 s); docs consistency 8/8; quick
+tier recorded on board. Done-when met offline; runtime acceptance remains
+separate under N17/N18.
 
 **Steps**:
 1. Add `vehicle_package_report.py` (or shared audit module) that, per car output
@@ -3787,20 +3805,24 @@ below is an executable next step; update the matching card/queue when it lands.
   with denominators/failure taxonomy; matrix/dashboard/plan updated. Budget: code/tests
   one session; runs bounded/background per family with disk/process caps.
 
-**N4 — Vehicle semantic/dependency auditor (P1; partial — batch summary + status CLI added 2026-12-17)**
+**N4 — Vehicle semantic/dependency auditor (P1; DONE OFFLINE 2026-12-17)**
 - Progress 2026-12-17: `vehicle_batch` results retain exact audit `counts`/
   `issue_taxonomy`; `summary.audit_summary` aggregates package/problem/car/archive/
   member/GMT counts, missing-vs-external issue counts, material/physics warnings,
   source-compare compared/errors/differences and taxonomy including resumed items;
   `conversion_status.py --vehicle-report JSON` summarizes stored or legacy reports
   (validated archived GTL 29 packages/96 cars/0 problems; AMS 45/1,310 cars,
-  43 converted/2 invalid, 3 source-side missing-HDV refs). Tests added.
-- Remaining: legacy whole-game driver reports (`race07_whole_game`/`gtl_whole_game`/
-  `rf1_whole_game`) do not invoke `audit_vehicle_package`; tighten `.hdc`/warning
-  taxonomy (binary vs GTR2-key warnings, external stock-shared vs missing) and
-  synthetic broken car/CAS/HDC/archive fixture coverage beyond current tests;
-  broader corpus audits. Done-when: zero unexplained missing refs on validated
-  samples; reports include audit status. Budget: 1 session + bounded audits.
+  43 converted/2 invalid, 3 source-side missing-HDV refs); helpers centralized in
+  `vehicle_package_report.py`. `race07_whole_game` car conversions now call
+  `audit_vehicle_package(out, source=...)`, store compact audit/`audit_problems`
+  in manifest/results, mark audit-problem cars invalid, and aggregate
+  `summary.audit_summary` (real Amazon car: 5 cars/1 CAS/1 archive/136 members/
+  0 problems; 0 source-compare differences). `gtl_whole_game`/`rf1_whole_game` are
+  track/location-only drivers (no car audit applicable). `_physics_audit` records
+  `binary_hdc_files` separately from GTR2 text-key warnings; added broken/missing
+  CAS, corrupt archive, missing HDV ref, malformed text HDC, binary HDC, and
+  external-vs-missing fixtures. Done-when met offline; runtime validation separate
+  (N17/N18). Budget: complete.
 
 **N5 — Per-vehicle visual/upgrade fidelity (P1; DONE/CLASSIFIED 2026-12-16)**
 - Progress: optional GTR2-template direct-assignment keys (wing/diffuser/body

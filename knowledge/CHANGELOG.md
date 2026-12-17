@@ -1,5 +1,16 @@
 # Knowledge changelog
 
+## 2026-12-17 14:53:28 -0500
+- N4 completion: audit helpers centralized in `vehicle_package_report.py`
+  (`audit_counts`, `audit_problem_count`, `compact_audit`, `summarize_audits`);
+  `race07_whole_game` audits car teams with source compare, stores compact
+  audit/`audit_problems`, marks audit-problem cars invalid and aggregates
+  `summary.audit_summary` (real Amazon: 5 cars/1 CAS/1 archive/136 members/
+  0 problems; `gtl`/`rf1` whole-game are track-only). `_physics_audit` records
+  binary `.hdc` files separately from GTR2 text-key warnings; broken/missing
+  CAS, corrupt archive, missing HDV ref, malformed/binary HDC, and
+  external-vs-missing fixtures added. Targeted tests OK; N4 marked done offline.
+
 ## 2026-12-17 14:38:40 -0500
 - N4 audit integration: `vehicle_batch` compact audits retain exact issue
   `counts`/`issue_taxonomy` past sample truncation; `summary.audit_summary`

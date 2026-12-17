@@ -20,7 +20,7 @@ import argparse
 import json
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -127,6 +127,7 @@ def _resolve_file(package: Path, base: Path, ref: str,
 def _physics_audit(package: Path) -> dict:
     result = {
         "files": {}, "parse_errors": [], "validation_warnings": [],
+        "binary_hdc_files": [],
         "values": {"eng_curves": [], "grb_pools": [], "hdc_masses": []},
     }
     files: dict[str, list[Path]] = defaultdict(list)
@@ -158,7 +159,11 @@ def _physics_audit(package: Path) -> dict:
                                       vals["mass"])
                         if m:
                             result["values"]["hdc_masses"].append(float(m.group()))
-                    if b"\x00" not in data[:4096]:
+                    if b"\x00" in data[:4096]:
+                        # Binary HDC files carry binary keys, not GTR2 text
+                        # keys; classify them without text-validator warnings.
+                        result["binary_hdc_files"].append(rel)
+                    else:
                         problems = gtl.validate_hdc(data)
                 elif suffix == ".tyr":
                     problems = gtl.validate_tyr(data)
@@ -330,6 +335,126 @@ def classify_issues(result: dict) -> dict[str, list[str]]:
     return {key: sorted(values) for key, values in sorted(buckets.items())}
 
 
+_AUDIT_LIST_FIELDS = (
+    "missing_car_keys", "missing_car_refs", "missing_mas", "stale_mas",
+    "invalid_mas", "external_mas", "unresolved_meshes", "external_meshes",
+    "gmt_parse_errors", "unresolved_texture_names",
+)
+_AUDIT_PROBLEM_FIELDS = (
+    "missing_car_keys", "missing_car_refs", "missing_mas", "stale_mas",
+    "invalid_mas", "unresolved_meshes", "gmt_parse_errors",
+    "physics_parse_errors", "source_compare_differences",
+)
+
+
+def audit_counts(audit: dict) -> dict:
+    """Exact audit issue counts independent of compact-list truncation."""
+    physics = audit.get("physics") or {}
+    compare = audit.get("source_compare") or {}
+    counts = {key: len(audit.get(key) or []) for key in _AUDIT_LIST_FIELDS}
+    counts.update({
+        "physics_parse_errors": len(physics.get("parse_errors") or []),
+        "physics_validation_warnings": len(
+            physics.get("validation_warnings") or []),
+        "physics_binary_hdc_files": len(
+            physics.get("binary_hdc_files") or []),
+        "material_warnings": int(audit.get("material_warnings") or 0),
+        "texture_refs_sampled": int(audit.get("texture_refs_sampled") or 0),
+        "source_compare_differences": len(compare.get("differences") or []),
+    })
+    return counts
+
+
+def audit_problem_count(audit: dict) -> int:
+    """Number of blocking/unexplained problems in one audit result."""
+    counts = audit_counts(audit)
+    return sum(counts.get(key, 0) for key in _AUDIT_PROBLEM_FIELDS)
+
+
+def compact_audit(audit: dict) -> dict:
+    """Compact JSON-safe summary of one package audit result."""
+    return {
+        "problems": audit_problem_count(audit),
+        "cars": audit.get("cars", 0),
+        "cas_files": audit.get("cas_files", 0),
+        "local_archives": audit.get("local_archives", 0),
+        "archive_members": audit.get("archive_members", 0),
+        "gmt_sampled": audit.get("gmt_sampled", 0),
+        "counts": audit_counts(audit),
+        "issue_taxonomy": dict(audit.get("issue_taxonomy") or {}),
+        "issue_taxonomy_samples": dict(
+            audit.get("issue_taxonomy_samples") or {}),
+        "gmt_parse_errors": audit.get("gmt_parse_errors", [])[:10],
+        "material_warnings": audit.get("material_warnings", 0),
+        "texture_refs_sampled": audit.get("texture_refs_sampled", 0),
+        "unresolved_texture_names": audit.get(
+            "unresolved_texture_names", [])[:10],
+        "missing_car_keys": audit.get("missing_car_keys", [])[:10],
+        "missing_car_refs": audit.get("missing_car_refs", [])[:10],
+        "missing_mas": audit.get("missing_mas", [])[:10],
+        "stale_mas": audit.get("stale_mas", [])[:10],
+        "invalid_mas": audit.get("invalid_mas", [])[:10],
+        "external_mas": audit.get("external_mas", [])[:10],
+        "unresolved_meshes": audit.get("unresolved_meshes", [])[:10],
+        "external_meshes": audit.get("external_meshes", [])[:10],
+        "physics_parse_errors": audit.get("physics", {}).get("parse_errors", [])[:10],
+        "physics_validation_warnings": len(
+            audit.get("physics", {}).get("validation_warnings", [])),
+        "source_compare": audit.get("source_compare"),
+    }
+
+
+def summarize_audits(results: list[dict]) -> dict:
+    """Aggregate compact/full package audits across a batch result list."""
+    totals = {key: 0 for key in (
+        "cars", "cas_files", "local_archives", "archive_members",
+        "gmt_sampled")}
+    counts: Counter = Counter()
+    taxonomy: Counter = Counter()
+    packages = 0
+    packages_with_problems = 0
+    problems = 0
+    compared = 0
+    compare_errors = 0
+    for result in results:
+        audit = result.get("audit") or {}
+        if not audit:
+            continue
+        packages += 1
+        pkg_problems = int(audit.get("problems", 0) or 0)
+        problems += pkg_problems
+        if pkg_problems:
+            packages_with_problems += 1
+        for key in totals:
+            totals[key] += int(audit.get(key, 0) or 0)
+        pkg_counts = audit.get("counts")
+        if not isinstance(pkg_counts, dict):
+            pkg_counts = audit_counts(audit)
+        for key, value in pkg_counts.items():
+            counts[key] += int(value or 0)
+        for key, value in (audit.get("issue_taxonomy") or {}).items():
+            if isinstance(value, (int, float)):
+                taxonomy[key] += int(value)
+        compare = audit.get("source_compare")
+        if isinstance(compare, dict):
+            compared += 1
+            if compare.get("error"):
+                compare_errors += 1
+    return {
+        "packages": packages,
+        "packages_with_problems": packages_with_problems,
+        "problems": problems,
+        **totals,
+        "counts": dict(sorted(counts.items())),
+        "source_compare": {
+            "compared": compared,
+            "errors": compare_errors,
+            "differences": counts.get("source_compare_differences", 0),
+        },
+        "issue_taxonomy": dict(sorted(taxonomy.items())),
+    }
+
+
 def audit_vehicle_package(package: str | Path, *,
                           source: str | Path | None = None,
                           sample_gmt: int = 5) -> dict:
@@ -344,7 +469,8 @@ def audit_vehicle_package(package: str | Path, *,
         "gmt_sampled": 0, "gmt_parse_errors": [], "material_warnings": 0,
         "texture_refs_sampled": 0, "unresolved_texture_names": [],
         "physics": {"files": {}, "parse_errors": [],
-                    "validation_warnings": [], "values": {}},
+                    "validation_warnings": [], "binary_hdc_files": [],
+                    "values": {}},
         "source_compare": None,
         "issue_taxonomy": {},
         "issue_taxonomy_samples": {},
@@ -514,15 +640,7 @@ def audit_vehicle_package(package: str | Path, *,
 
 
 def _problem_count(res: dict) -> int:
-    return (len(res.get("missing_car_keys", []))
-            + len(res.get("missing_car_refs", []))
-            + len(res.get("missing_mas", []))
-            + len(res.get("stale_mas", []))
-            + len(res.get("invalid_mas", []))
-            + len(res.get("unresolved_meshes", []))
-            + len(res.get("gmt_parse_errors", []))
-            + len(res.get("physics", {}).get("parse_errors", []))
-            + len((res.get("source_compare") or {}).get("differences", [])))
+    return audit_problem_count(res)
 
 
 def _discover_packages(root: Path) -> list[Path]:

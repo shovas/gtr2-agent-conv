@@ -19,6 +19,16 @@ import race07_whole_game as driver  # noqa: E402
 GAME_DATA = CORPUS_ROOT / "Race07Complete" / "GameData"
 
 
+def _clean_audit(*args, **kwargs):
+    return {
+        "cars": 1, "cas_files": 1, "local_archives": 1,
+        "archive_members": 1, "gmt_sampled": 0,
+        "physics": {"parse_errors": [], "validation_warnings": [],
+                    "binary_hdc_files": []},
+        "source_compare": None, "issue_taxonomy": {},
+    }
+
+
 class WholeGameTest(unittest.TestCase):
     def test_discovery_and_dry_run(self):
         if not GAME_DATA.is_dir():
@@ -59,6 +69,13 @@ class WholeGameTest(unittest.TestCase):
             entry = manifest["car:Amazon"]
             self.assertTrue(entry["version"].startswith(summary["version"]))
             self.assertIn("coverage", entry)
+            self.assertEqual(summary["audit_summary"]["packages"], 1)
+            self.assertEqual(summary["audit_summary"]["problems"], 0)
+            self.assertEqual(repeat["audit_summary"]["packages"], 1)
+            self.assertEqual(entry["audit_problems"], 0)
+            self.assertEqual(entry["audit"]["counts"]["unresolved_meshes"], 0)
+            self.assertEqual(
+                report["results"][0]["audit"]["counts"]["missing_car_refs"], 0)
 
     def test_source_stamp_is_path_sensitive(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
@@ -154,13 +171,16 @@ class ParallelDriverTest(unittest.TestCase):
             target.mkdir(parents=True)
             out = Path(td) / "out"
             with patch.object(driver.cars, "convert_car", fake_car), \
-                    patch.object(driver.cars, "validate_output", fake_valid):
+                    patch.object(driver.cars, "validate_output", fake_valid), \
+                    patch.object(driver, "audit_vehicle_package", _clean_audit):
                 driver.convert_game(root, out, kinds=("car",), only=("Alpha",))
                 summary = driver.convert_game(root, out, kinds=("car",), only=("Beta",))
             report = json.loads((out / driver._REPORT).read_text())
             keys = {res["key"] for res in report["results"]}
             self.assertEqual(keys, {"car:Alpha", "car:Beta"})
             self.assertEqual(summary["report_items"], 2)
+            self.assertEqual(summary["audit_summary"]["packages"], 2)
+            self.assertEqual(summary["audit_summary"]["problems"], 0)
             self.assertEqual(set(report["summary"]["unresolved_refs"]),
                              {"Alpha.dds", "Beta.dds"})
             self.assertIn("run_deltas", report)
@@ -215,7 +235,8 @@ class ParallelDriverTest(unittest.TestCase):
             (root.parent / "GTR2Steam" / "GameData").mkdir(parents=True)
             out = Path(td) / "out"
             with patch.object(driver.cars, "convert_car", fake_car), \
-                    patch.object(driver.cars, "validate_output", fake_valid):
+                    patch.object(driver.cars, "validate_output", fake_valid), \
+                    patch.object(driver, "audit_vehicle_package", _clean_audit):
                 first = driver.convert_game(root, out, kinds=("car",),
                                             only=("Alpha",))
                 self.assertEqual(first["run_delta"]["items_with_new_problems"], 0)
@@ -252,11 +273,65 @@ class ParallelDriverTest(unittest.TestCase):
                                   side_effect=AssertionError("indexes rebuilt")), \
                         patch.object(driver.cars, "convert_car", fake_car), \
                         patch.object(driver.cars, "validate_output",
-                                     lambda out: {"ok": True}):
+                                     lambda out: {"ok": True}), \
+                        patch.object(driver, "audit_vehicle_package",
+                                     _clean_audit):
                     result = driver._convert_one(
                         {"kind": "car", "name": "Alpha", "path": folder},
                         str(root), str(dst), "v", 0)
                 self.assertEqual(result["status"], "converted")
+                self.assertEqual(result["audit"]["problems"], 0)
+                self.assertEqual(result["entry"]["audit_problems"], 0)
+            finally:
+                driver._WORKER_INDEXES = previous
+
+    def test_audit_problems_mark_car_invalid(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td) / "GameData"
+            folder = root / "Teams" / "Alpha"
+            folder.mkdir(parents=True)
+            (folder / "Alpha.car").write_text("fake")
+            dst = Path(td) / "out"
+            dst.mkdir()
+            previous = driver._WORKER_INDEXES
+
+            class _Index:
+                _hashes = {}
+
+            driver._WORKER_INDEXES = (_Index(), None)
+
+            def fake_car(src, out, asset_index=None):
+                out.mkdir(parents=True, exist_ok=True)
+                return {"meshes": 1}
+
+            bad_audit = {
+                "cars": 1, "cas_files": 1, "local_archives": 1,
+                "archive_members": 1, "gmt_sampled": 0,
+                "missing_car_refs": ["Alpha.car: HDVehicle=missing.hdc"],
+                "physics": {"parse_errors": [], "validation_warnings": [],
+                            "binary_hdc_files": []},
+                "source_compare": None,
+                "issue_taxonomy": {"missing_car_refs": 1},
+            }
+            try:
+                with patch.object(driver, "_build_indexes",
+                                  side_effect=AssertionError("indexes rebuilt")), \
+                        patch.object(driver.cars, "convert_car", fake_car), \
+                        patch.object(driver.cars, "validate_output",
+                                     lambda out: {"ok": True}), \
+                        patch.object(driver, "audit_vehicle_package",
+                                     lambda *a, **k: bad_audit):
+                    result = driver._convert_one(
+                        {"kind": "car", "name": "Alpha", "path": folder},
+                        str(root), str(dst), "v", 0)
+                self.assertEqual(result["status"], "invalid")
+                self.assertFalse(result["entry"]["ok"])
+                self.assertEqual(result["entry"]["audit_problems"], 1)
+                self.assertEqual(result["audit"]["problems"], 1)
+                self.assertEqual(
+                    result["audit"]["counts"]["missing_car_refs"], 1)
+                self.assertEqual(
+                    result["audit"]["issue_taxonomy"]["missing_car_refs"], 1)
             finally:
                 driver._WORKER_INDEXES = previous
 
@@ -341,6 +416,7 @@ class ParallelDriverTest(unittest.TestCase):
 
             with patch.object(driver.cars, "convert_car", fake_car), \
                     patch.object(driver.cars, "validate_output", fake_valid), \
+                    patch.object(driver, "audit_vehicle_package", _clean_audit), \
                     patch.object(corpus_assets.AssetIndex, "save_cache", counting_save):
                 seq = driver.convert_game(root, base / "seq", kinds=("car",), jobs=1)
                 par = driver.convert_game(root, base / "par", kinds=("car",), jobs=2)
@@ -348,6 +424,7 @@ class ParallelDriverTest(unittest.TestCase):
             for summary in (seq, par):
                 self.assertEqual((summary["converted"], summary["invalid"],
                                   summary["errors"]), (2, 0, 0))
+                self.assertEqual(summary["audit_summary"]["packages"], 2)
 
             seq_out, par_out = base / "seq", base / "par"
             self.assertEqual(tree_digest(seq_out / "Teams"),
@@ -356,7 +433,8 @@ class ParallelDriverTest(unittest.TestCase):
             par_report = json.loads((par_out / driver._REPORT).read_text())
             self.assertEqual(seq_report["results"], par_report["results"])
             for key in ("converted", "skipped", "invalid", "errors", "coverage",
-                        "unresolved_refs", "physics_warnings", "failure_groups"):
+                        "unresolved_refs", "physics_warnings", "failure_groups",
+                        "audit_summary"):
                 self.assertEqual(seq_report["summary"][key],
                                  par_report["summary"][key], key)
             seq_manifest = json.loads((seq_out / driver._MANIFEST).read_text())

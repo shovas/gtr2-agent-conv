@@ -27,6 +27,9 @@ from pathlib import Path
 import corpus_assets
 import race07_to_gtr2 as tracks
 import race07_vehicle_to_gtr2 as cars
+from vehicle_package_report import (audit_problem_count,
+                                    audit_vehicle_package, compact_audit,
+                                    summarize_audits)
 
 _MANIFEST = "manifest.json"
 _CACHE = "asset-cache.json"
@@ -38,6 +41,7 @@ _PIPELINE_ROOTS = ("race07_whole_game", "race07_to_gtr2",
                    "vehicle_physics_checks")
 _SUFFIXES = (".gmt", ".dds", ".tga", ".bmp", ".jpg")
 _MAX_JOBS = 4
+_AUDIT_SAMPLE_GMT = 5
 # Set by the parent just before forking; workers inherit these read-mostly
 # indexes copy-on-write instead of rebuilding multi-GB archive indexes.
 _WORKER_INDEXES = None
@@ -292,22 +296,32 @@ def _convert_one(item: dict, game_data: str, target: str, version: str,
     else:
         index, target_index = inherited
     try:
+        audit = None
         if item["kind"] == "track":
             report = tracks.convert_track(item["path"], out, asset_index=index,
                                           target_index=target_index,
                                           generate_hat=generate_hat,
                                           hat_template=hat_template)
             valid = tracks.validate_output(out)
+            audit_problems = 0
         else:
             report = cars.convert_car(item["path"], out, asset_index=index)
             valid = cars.validate_output(out)
-        ok = "error" not in report and valid["ok"]
+            audit = audit_vehicle_package(
+                out, source=item["path"], sample_gmt=_AUDIT_SAMPLE_GMT)
+            audit_problems = audit_problem_count(audit)
+        ok = "error" not in report and valid["ok"] and audit_problems == 0
         entry = {"stamp": stamp, "version": version, "ok": ok,
                  "converted_at": datetime.now(timezone.utc).isoformat(),
                  "archive_members": report.get("archive_members", 0),
                  "coverage": _coverage(report, valid)}
+        if audit is not None:
+            entry["audit_problems"] = audit_problems
+            entry["audit"] = compact_audit(audit)
         result = {"key": key, "status": "converted" if ok else "invalid",
                   "report": report, "validation": valid}
+        if audit is not None:
+            result["audit"] = compact_audit(audit)
     except Exception as exc:
         entry = {"stamp": stamp, "version": version,
                  "ok": False, "error": repr(exc)}
@@ -513,6 +527,7 @@ def convert_game(game_data: str | Path, target: str | Path,
             cause = message.split(":", 1)[-1].strip().split()[0] if ":" in message else message[:40]
             failures[cause].append(result["key"])
     summary["failure_groups"] = {k: len(v) for k, v in failures.items()}
+    summary["audit_summary"] = summarize_audits(all_results)
     if not dry_run:
         (dst / _REPORT).write_text(json.dumps(
             {"summary": summary, "results": all_results,
