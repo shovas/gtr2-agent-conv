@@ -778,6 +778,32 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; no worker files touched)
 
+## Planner review #20 2026-12-16 21:04 -0500 (PitOrder synthesis in WIP)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP): `track_to_gtr2.py` +90/-2, fallback tests +83 —
+  `_synthesize_gdb_pit_order()` derives paired PitOrder/NumberSharingPit
+  from the layout AIW's regular TeamIndex records (excluding sentinel 51),
+  no-op when either key exists; tests
+  `test_adds_paired_keys_once_and_preserves_other_bytes`,
+  `test_noop_when_either_key_exists_or_no_brace`,
+  `test_vehicles_fallback_when_max_vehicles_too_small`. No commits since `0856d10`.
+- Guidance:
+  1. Derivation endorsed. Record the pairing justification explicitly in
+     code/docs (stock co-occurrence count for PitOrder+NumberSharingPit)
+     since guidance #19.2 conditioned pairing on it — one comment/test pin.
+  2. Vehicles-fallback path: pin in its test that fallback entry count
+     matches the stock parity rule (entry count vs MaxVehicles/teams) so
+     the fallback can't silently invent a different-sized block than stock.
+  3. Before runtime: targeted + quick recorded; regen check = PitOrder
+     present exactly once, entry count == AIW regular-team count (or
+     documented fallback count), other GDB bytes unchanged.
+  4. Pit-in attempt 2 in its own budget, single variable (paired GDB keys
+     on top of sentinel). If warning persists: stop config synthesis —
+     debugger breakpoint on `0x403620` per guidance #19.4.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
