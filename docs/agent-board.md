@@ -2630,6 +2630,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (unit accepted; worker WIP/regen session untouched)
 
+## Worker session 2026-12-17 16:35 -0500 (planner #52/#53: normal-tier verification for shared converter changes)
+
+- Role: Verifier / Worker (own changes; normal-tier measurement + docs update)
+- Prompt classification: explicit Worker role prompt (automation fallback; planner #52/#53 directs normal tier for shared converter changes) (protocol §1.1)
+- Previous hat: prior worker session 16:25 closed (WU-1 COMPLETE at `cbda692`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 16:35 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: run normal test tier for shared `source_vfs.py`/`track_to_gtr2.py` embedded-scene changes per planner #52/#53; record mode/duration/modules/tests/failures/skips and update testing-protocol/mission/changelogs
+- Claimed files: `docs/testing-protocol.md`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); test fixes only if a normal-tier failure is attributable to this work
+- Locks: TEST LOCK normal claimed; no conversion/runtime locks
+- Started: 2026-12-17 16:35 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Normal-tier verification for embedded-scene converter changes: finish `run_tests.py --mode normal`, record exact counts/duration/skips/failures, update testing-protocol/mission/changelogs/board; no full tier without explicit prompt | IN PROGRESS | none | board entry at 2026-12-17 16:35:06 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
