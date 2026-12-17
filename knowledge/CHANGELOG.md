@@ -1,5 +1,16 @@
 # Knowledge changelog
 
+## 2026-12-17 18:17:49 -0500
+- Staged SCE/AMS embedded-scene regen batch 8 (10 layouts clean; 7 AMS no-AIW):
+  SCE Curitiba1/2/Alt 1,276/1,276/1,094 mesh refs (94.8 s first, 6.7-7.3 s
+  reuse); AMS Hockenheim/GP/GP17/Nat/RX/ShortA/ShortB 1,416/1,419/1,419/
+  1,359/710/1,260/1,258 mesh refs (203.6 s first, 12.8-23.3 s reuse; source
+  no-AIW `incomplete_no_aiw` layouts, 0 AIW files, outside 122 AIW-bearing
+  denominator); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox
+  normalized (`reiza_track_regen_batch8_curitiba_hockenheim_20261217.json`);
+  aggregate 12,487 after vs 0 before; progress SCE 32/70, AMS 32/122 AIW-bearing
+  (+7 non-AIW Hockenheim clean).
+
 ## 2026-12-17 18:05:10 -0500
 - Staged SCE/AMS embedded-scene regen batch 7 (14 layouts clean): SCE Interlagos
   Interlagos1/2/GP/Kart1-3 1,495/1,484/1,482/1,464/1,454/1,453 mesh refs

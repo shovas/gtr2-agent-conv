@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 18:17:49 -0500 - Staged SCE/AMS embedded-scene regeneration batch 8 (10 layouts clean; 7 AMS no-AIW)
+
+- Per planner #62 staged full-regeneration work: regenerated+audited SCE `Curitiba` `Curitiba1`, `Curitiba2`, `CuritibaAlt` (shared location content reuse; 94.8 s first, 6.7-7.3 s reuse) -> **1,276, 1,276, 1,094 mesh refs**; AMS `Hockenheim` `Hockenheim`, `HockenheimGP`, `HockenheimGP17`, `HockenheimNat`, `HockenheimRX`, `HockenheimShortA`, `HockenheimShortB` (203.6 s first, 12.8-23.3 s reuse) -> **1,416, 1,419, 1,419, 1,359, 710, 1,260, 1,258 mesh refs**. All 10 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 12,487 mesh refs vs 0 before baseline; scratch cleaned.
+- Qualified coverage: Hockenheim's 7 layouts are source-side no-AIW (`incomplete_no_aiw`, 0 AIW files), so **AMS progress remains 32/122 AIW-bearing layouts** plus 7 additional non-AIW packages clean; **SCE progress is 32/70 layouts**.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch8_curitiba_hockenheim_20261217.json`; archive manifest/README synced (2,053 entries / 147,212,750 bytes; 2,054 files on disk). Updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 42.5 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 18:05:10 -0500 - Staged SCE/AMS embedded-scene regeneration batch 7 (14 layouts clean)
 
 - Per planner #61 staged full-regeneration work: regenerated+audited SCE `Interlagos` `Interlagos1`, `Interlagos2`, `InterlagosGP`, `InterlagosKart`, `InterlagosKart2`, `InterlagosKart3` (shared location content reuse; 141.3 s first, 9.6-17.4 s reuse) -> **1,495, 1,484, 1,482, 1,464, 1,454, 1,453 mesh refs**; AMS `Interlagos2015` `Interlagos`, `Interlagos17SC`, `InterlagosGP`, `InterlagosGP17`, `InterlagosKart`, `InterlagosKart2`, `InterlagosKart3`, `InterlagosSC` (203.6 s first, 11.8-27.3 s reuse; non-exact `Interlagos15.scn`/`Interlagos15Kart*.scn`/`Interlagos15sc.scn` mappings) -> **1,226, 1,232, 1,317, 1,313, 1,184, 1,174, 1,174, 1,233 mesh refs**. All 14 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 18,685 mesh refs vs 0 before baseline; scratch cleaned.

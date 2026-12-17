@@ -826,7 +826,17 @@ long-term; bounded investigation budgets per step).
   `Interlagos15sc.scn` mappings), all 14 clean, batch aggregate 18,685 after vs 0
   baseline; progress **SCE 29/70 layouts** (add Interlagos1/2/GP/Kart1-3) and
   **AMS 32/122 layouts** (add Interlagos/17SC/GP/GP17/Kart1-3/SC) regenerated/
-  audited clean; remaining layouts staged next.
+  audited clean. **Staged batch 8
+  (`reiza_track_regen_batch8_curitiba_hockenheim_20261217.json`):** SCE Curitiba
+  Curitiba1/Curitiba2/CuritibaAlt 1,276/1,276/1,094 mesh refs (94.8 s first /
+  6.7-7.3 s reuse) + AMS Hockenheim Hockenheim/HockenheimGP/HockenheimGP17/
+  HockenheimNat/HockenheimRX/HockenheimShortA/HockenheimShortB
+  1,416/1,419/1,419/1,359/710/1,260/1,258 mesh refs (203.6 s first / 12.8-23.3 s
+  reuse; all 7 are source no-AIW `incomplete_no_aiw` layouts, outside the 122
+  AIW-bearing AMS denominator), all 10 clean, aggregate 12,487 after vs 0
+  baseline; progress **SCE 32/70 layouts** (add Curitiba1/2/Alt) and **AMS
+  32/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages
+  regenerated/audited clean); remaining AIW-bearing layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run
