@@ -33,6 +33,9 @@ _KNOWN_EMBEDDED_EXE_NAMES = ("ams.exe", "gsc.exe", "marcas.exe", "gsc2012.exe")
 
 # Cache decoded vehicle configs per executable path/mtime/size.
 _EMBEDDED_CACHE: dict[tuple[str, int, int], "EmbeddedVehicleResources"] = {}
+_EMBEDDED_SCENE_CACHE: dict[tuple[str, int, int], "EmbeddedTrackScenes"] = {}
+_EMBEDDED_ARCHIVE_CACHE: dict[tuple[str, int, int, str],
+                              tuple[Path, str, bytes] | None] = {}
 
 
 @dataclass
@@ -57,6 +60,42 @@ class EmbeddedVehicleResources:
     exe: Path
     resources: dict[str, tuple[str, bytes]] = field(default_factory=dict)
     decode_failed: list[str] = field(default_factory=list)
+
+
+@dataclass
+class EmbeddedTrackScenes:
+    """Decoded ``GameData/Locations/**/*.scn`` resources from one EXE."""
+    exe: Path
+    scenes: dict[str, tuple[str, bytes]] = field(default_factory=dict)
+    decode_failed: list[str] = field(default_factory=list)
+
+    def for_layout(self, location: str, layout: str
+                   ) -> tuple[str, str, bytes] | None:
+        """Return ``(display_name, password_key, data)`` for one layout scene.
+
+        Resource paths are case-insensitive. Prefer the exact
+        ``<layout>.scn`` name, then the non-``*FT.scn`` scene, then a
+        deterministic sorted fallback.
+        """
+        prefix = (f"gamedata/locations/{location.lower()}/"
+                  f"{layout.lower()}/")
+        candidates = [(display, data)
+                      for key, (display, data) in self.scenes.items()
+                      if key.startswith(prefix)]
+        if not candidates:
+            return None
+        exact = [c for c in candidates
+                 if Path(c[0].replace("\\", "/")).name.lower()
+                 == f"{layout.lower()}.scn"]
+        if exact:
+            display, data = exact[0]
+            return display, display.lower(), data
+        non_ft = [c for c in candidates
+                  if not Path(c[0].replace("\\", "/")).name.lower()
+                  .endswith("ft.scn")]
+        pool = non_ft if non_ft else candidates
+        display, data = sorted(pool, key=lambda c: c[0].lower())[0]
+        return display, display.lower(), data
 
 
 @dataclass
@@ -353,3 +392,95 @@ def load_embedded_vehicle_resources(exe_path: str | Path) -> EmbeddedVehicleReso
         result.resources[display.lower()] = (display, data)
     _EMBEDDED_CACHE[key] = result
     return result
+
+
+def load_embedded_track_scenes(exe_path: str | Path) -> EmbeddedTrackScenes:
+    """Decode and cache ``GameData/Locations/**/*.scn`` EXE resources.
+
+    Verified on StockCarExtreme/GSC.exe (70 scenes) and Automobilista/AMS.exe
+    (171 scenes, including FT variants); layout folders missing a loose `.scn`
+    use these embedded scenes rather than a synthesized empty TRK.
+    """
+    exe = Path(exe_path)
+    st = exe.stat()
+    key = (str(exe.resolve()), st.st_mtime_ns, st.st_size)
+    cached = _EMBEDDED_SCENE_CACHE.get(key)
+    if cached is not None:
+        return cached
+    container = gsc_exe_tool.read_container(exe)
+
+    def wanted(res: gsc_exe_tool.Resource) -> bool:
+        norm = res.name.replace("\\", "/").lower()
+        return norm.endswith(".scn") and "/locations/" in ("/" + norm + "/")
+
+    result = EmbeddedTrackScenes(exe=exe)
+    for res, data, ok in gsc_exe_tool.decode_resources(container, wanted):
+        display = res.name.replace("\\", "/")
+        if not ok or not data.startswith(b"CUBEASF"):
+            result.decode_failed.append(display)
+            continue
+        result.scenes[display.lower()] = (display, data)
+    _EMBEDDED_SCENE_CACHE[key] = result
+    return result
+
+
+def embedded_location_archive_for_name(
+        location: str | Path, name: str,
+        exe_path: str | Path | None = None
+) -> tuple[Path, str, bytes] | None:
+    """Decode one EXE-embedded ``GameData/Locations/**`` archive by basename.
+
+    Used for shared track archives absent from the loose tree (e.g. SCE
+    ``ReizaCommon/AdPackStockcar.MAS`` lives inside GSC.exe). Returns
+    ``(exe, display, decoded_bytes)`` or ``None`` when no matching resource
+    exists; callers convert the payload to a target ``.gtr`` in scratch.
+    """
+    exe = (Path(exe_path) if exe_path is not None
+           else find_embedded_exe(location))
+    if exe is None:
+        return None
+    wanted_name = Path(name.replace("\\", "/")).name.lower()
+    st = exe.stat()
+    key = (str(exe.resolve()), st.st_mtime_ns, st.st_size, wanted_name)
+    if key in _EMBEDDED_ARCHIVE_CACHE:
+        return _EMBEDDED_ARCHIVE_CACHE[key]
+    try:
+        container = gsc_exe_tool.read_container(exe)
+    except (OSError, ValueError):
+        _EMBEDDED_ARCHIVE_CACHE[key] = None
+        return None
+    match = next(
+        (res for res in container.resources
+         if "/locations/" in ("/" + res.name.replace("\\", "/").lower())
+         and Path(res.name.replace("\\", "/")).name.lower() == wanted_name),
+        None)
+    result = None
+    if match is not None:
+        for res, data, ok in gsc_exe_tool.decode_resources(
+                container, predicate=lambda r: r is match):
+            if ok and data:
+                result = (exe, res.name.replace("\\", "/"), data)
+    _EMBEDDED_ARCHIVE_CACHE[key] = result
+    return result
+
+
+def embedded_track_scene_for_layout(
+        location: str | Path, layout: str | Path,
+        exe_path: str | Path | None = None
+) -> tuple[Path, str, bytes] | None:
+    """Find an EXE-embedded scene matching one source layout directory."""
+    loc = Path(location).name
+    lay = Path(layout).name
+    exe = (Path(exe_path) if exe_path is not None
+           else find_embedded_exe(location))
+    if exe is None:
+        return None
+    try:
+        scenes = load_embedded_track_scenes(exe)
+    except (OSError, ValueError):
+        return None
+    found = scenes.for_layout(loc, lay)
+    if found is None:
+        return None
+    display, _key, data = found
+    return exe, display, data

@@ -31,6 +31,7 @@ import json
 import re
 import struct
 import sys
+import tempfile
 from pathlib import Path
 
 import gmt_format
@@ -38,6 +39,7 @@ import gmt_layout
 import mas_tool
 import media_tool
 import simbin_text_tool as stt
+import source_vfs
 import text_convert
 
 
@@ -988,15 +990,27 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                        if p.suffix.lower() == ".trk"), None)
     source_scn = next((p for p in sorted(config_layout.iterdir())
                        if p.suffix.lower() == ".scn"), None)
-    scn_text = (_config_bytes(source_scn).decode("latin-1")
-                if source_scn is not None else None)
-    report["scn_source"] = source_scn.name if source_scn is not None else "synthesized"
+    embedded_scene = None
+    if source_scn is None and config_layout == layout:
+        embedded_scene = source_vfs.embedded_track_scene_for_layout(
+            location, layout)
+    scn_text = None
+    if source_scn is not None:
+        scn_text = _config_bytes(source_scn).decode("latin-1")
+        report["scn_source"] = source_scn.name
+    elif embedded_scene is not None:
+        exe, display, data = embedded_scene
+        scn_text = data.decode("latin-1")
+        report["scn_source"] = f"embedded:{exe.name}:{display}"
+    else:
+        report["scn_source"] = "synthesized"
 
     search_dirs = [layout, location, location.parent,
                    location.parent / "shared", location.parent / "Shared",
                    location.parent / "Common",
                    location.parent.parent, location.parent.parent / "Shared",
                    location.parent.parent / "Vehicles"]
+    embedded_pending: list[tuple[str, bytes]] = []
     referenced = []
     if scn_text is not None:
         for line in scn_text.splitlines():
@@ -1045,7 +1059,16 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                     archives.append(found)
                     known_archives.add(stem.lower())
             else:
-                report["unresolved_mas"].append(stem)
+                embedded = source_vfs.embedded_location_archive_for_name(
+                    location, stem + ".MAS")
+                if embedded is not None:
+                    exe, display, data = embedded
+                    report.setdefault("embedded_archives", []).append(
+                        {"archive": display, "exe": exe.name,
+                         "bytes": len(data)})
+                    embedded_pending.append((display, data))
+                else:
+                    report["unresolved_mas"].append(stem)
 
     gtr_names = []
     gtr_paths: list[Path] = []
@@ -1057,25 +1080,38 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
         content.mkdir(parents=True, exist_ok=True)
         report["content_dir"] = str(content)
     reused = 0
-    for source in archives:
-        if source.name.lower() in seen:
-            continue
-        seen.add(source.name.lower())
-        destination = (content / (source.stem + ".gtr")
-                       if content is not None else target / (source.stem + ".gtr"))
-        if content is not None and destination.is_file() and destination.stat().st_size:
-            reused += 1
-            try:
-                _mtype, existing = mas_tool.read_archive(destination, read_data=False)
-                members = len(existing)
-            except Exception:
-                members = 0
-            report["mas"][source.name] = {"reused": True, "written": members}
-        else:
-            report["mas"][source.name] = convert_mas(source, destination,
-                                                     limit=limit, jobs=jobs)
-        gtr_names.append(destination.name)
-        gtr_paths.append(destination)
+    embedded_tmp = None
+    if embedded_pending:
+        embedded_tmp = tempfile.TemporaryDirectory(
+            prefix="gtr2_embedded_archives_")
+        for display, data in embedded_pending:
+            tmp_path = Path(embedded_tmp.name) / Path(
+                display.replace("\\", "/")).name
+            tmp_path.write_bytes(data)
+            archives.append(tmp_path)
+    try:
+        for source in archives:
+            if source.name.lower() in seen:
+                continue
+            seen.add(source.name.lower())
+            destination = (content / (source.stem + ".gtr")
+                           if content is not None else target / (source.stem + ".gtr"))
+            if content is not None and destination.is_file() and destination.stat().st_size:
+                reused += 1
+                try:
+                    _mtype, existing = mas_tool.read_archive(destination, read_data=False)
+                    members = len(existing)
+                except Exception:
+                    members = 0
+                report["mas"][source.name] = {"reused": True, "written": members}
+            else:
+                report["mas"][source.name] = convert_mas(source, destination,
+                                                         limit=limit, jobs=jobs)
+            gtr_names.append(destination.name)
+            gtr_paths.append(destination)
+    finally:
+        if embedded_tmp is not None:
+            embedded_tmp.cleanup()
     if content is not None:
         report["archives_reused"] = reused
 
@@ -1137,7 +1173,10 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             scn_text = "\r\n".join(scn_lines)
         trk = text_convert.scn_to_trk(
             scn_text, track_name=name or layout.name)
-        report["trk_source"] = "scn" if source_scn is not None else "synthesized"
+        report["trk_source"] = (
+            "scn" if source_scn is not None
+            else "embedded_scn" if embedded_scene is not None
+            else "synthesized")
     trk = _rewrite_trk_meshfiles(trk)
     trk, skybox_normalized = _normalize_track_skybox(trk)
     if skybox_normalized:

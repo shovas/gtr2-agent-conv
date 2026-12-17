@@ -70,6 +70,55 @@ class TrackToGtr2FallbackTest(unittest.TestCase):
         self.assertEqual(scene["submeshes"][0]["vertex_count"], 3)
         self.assertEqual(scene["submeshes"][0]["stride"], 48)
 
+    def test_embedded_scene_used_when_layout_lacks_loose_scn(self):
+        from unittest import mock
+        scn = (
+            "CUBEASF\r\nSearchPath=.\r\nMASFile=Test.MAS\r\n\r\n"
+            "Instance=road01\r\n{\r\n"
+            "  MeshFile=road01.gmt CollTarget=True HATTarget=True\r\n}\r\n")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            loc = base / "Locations" / "TestTrack"
+            layout = loc / "LayoutS"
+            layout.mkdir(parents=True)
+            (layout / "LayoutS.AIW").write_text(AIW, encoding="latin-1")
+            (layout / "LayoutS.gdb").write_text(
+                'TrackName="LayoutS"\r\n', encoding="latin-1")
+            template_mas = base / "template.mas"
+            mas_tool.write_archive(
+                template_mas,
+                [mas_tool.Entry(name="ad.dds", offset=0, size=4,
+                                zsize=0, data=b"DDS ")],
+                mas_type=0)
+            mas_bytes = template_mas.read_bytes()
+            target = base / "Target" / "LayoutS"
+            with mock.patch.object(
+                    track_to_gtr2.source_vfs,
+                    "embedded_track_scene_for_layout",
+                    return_value=(
+                        Path("AMS.exe"),
+                        "GameData/Locations/TestTrack/LayoutS/LayoutS.scn",
+                        scn.encode("latin-1"))), \
+                    mock.patch.object(
+                        track_to_gtr2.source_vfs,
+                        "embedded_location_archive_for_name",
+                        return_value=(
+                            Path("AMS.exe"),
+                            "GameData/Locations/ReizaCommon/Test.MAS",
+                            mas_bytes)):
+                report = track_to_gtr2.build(loc, layout, target, jobs=1)
+            self.assertEqual(report["trk_source"], "embedded_scn")
+            self.assertTrue(report["scn_source"].startswith(
+                "embedded:AMS.exe:GameData/Locations/TestTrack/LayoutS/"))
+            self.assertEqual(report["unresolved_mas"], [])
+            self.assertEqual(report["embedded_archives"][0]["archive"],
+                             "GameData/Locations/ReizaCommon/Test.MAS")
+            self.assertTrue((target / "Test.gtr").is_file())
+            trk = (target / "LayoutS.trk").read_text(encoding="latin-1")
+            self.assertIn("MeshFile=road01.gmt", trk)
+            self.assertIn("MASFile=Test.gtr", trk)
+
     def test_layout_aiw_wins_over_parent(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

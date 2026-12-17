@@ -1,5 +1,16 @@
 # Knowledge changelog
 
+## 2026-12-17 16:14:31 -0500
+- SCE/AMS embedded track-scene resolution (planner #49 priority): GSC.exe embeds
+  70 `.scn` matching all 70 SCE layouts plus shared `ReizaCommon/AdPackStockcar.MAS`;
+  AMS.exe embeds 171 `.scn` matching 121/122 AIW-bearing AMS layouts (Caruaru
+  loose). Added `source_vfs.load_embedded_track_scenes`/
+  `embedded_track_scene_for_layout`/`embedded_location_archive_for_name` and wired
+  `track_to_gtr2.build` to use embedded scenes/shared archives when loose `.scn`
+  is absent. Representative SCE Ortona1 full build+audit clean: 1 TRK/9 MAS/668
+  mesh refs/0 missing/scene problems (`sce_ortonai_embedded_scene_20261217.json`);
+  old archived packages need regeneration; full SCE/AMS regen/runtime pending.
+
 ## 2026-12-17 16:03:00 -0500
 - Added active planner guidance `docs/worker-guidance-20261217.md` (indexed;
   linked from board header/planner note #51): goal bottlenecks (stock

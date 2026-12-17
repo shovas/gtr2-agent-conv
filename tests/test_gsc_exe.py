@@ -173,6 +173,70 @@ class GscExeTest(unittest.TestCase):
                               os.path.basename(v.replace("\\", "/")).lower()
                               not in loose}), 2)
 
+    def test_embedded_track_scenes_map_sce_and_ams_layouts(self):
+        import source_vfs
+        sce_exe = CORPUS_ROOT / "StockCarExtreme" / "GSC.exe"
+        if sce_exe.is_file():
+            scenes = source_vfs.load_embedded_track_scenes(sce_exe)
+            self.assertEqual(len(scenes.scenes), 70)
+            self.assertEqual(scenes.decode_failed, [])
+            loc = CORPUS_ROOT / "StockCarExtreme" / "GameData" / "Locations"
+            # Exact stem, then unique non-FT fallback for divergent names.
+            found = source_vfs.embedded_track_scene_for_layout(
+                loc / "InterlagosHistoric", loc / "InterlagosHistoric" / "Interlagos76")
+            self.assertIsNotNone(found)
+            self.assertTrue(found[1].lower().endswith("interlagos76.scn"))
+            self.assertTrue(found[2].startswith(b"CUBEASF"))
+            fallback = source_vfs.embedded_track_scene_for_layout(
+                loc / "Curitiba", loc / "Curitiba" / "Curitiba1")
+            self.assertIsNotNone(fallback)
+            self.assertTrue(fallback[1].lower().endswith("curitiba.scn"))
+            self.assertFalse(fallback[1].lower().endswith("curitibaft.scn"))
+        else:
+            self.skipTest("StockCarExtreme GSC.exe not present")
+        ams_exe = CORPUS_ROOT / "Automobilista" / "AMS.exe"
+        if not ams_exe.is_file():
+            self.skipTest("AMS.exe not present")
+        scenes = source_vfs.load_embedded_track_scenes(ams_exe)
+        self.assertEqual(len(scenes.scenes), 171)
+        self.assertEqual(scenes.decode_failed, [])
+        loc = CORPUS_ROOT / "Automobilista" / "GameData" / "Locations"
+        found = source_vfs.embedded_track_scene_for_layout(
+            loc / "Interlagos2015", loc / "Interlagos2015" / "Interlagos")
+        self.assertIsNotNone(found)
+        self.assertTrue(found[1].lower().endswith("interlagos15.scn"))
+        self.assertIsNone(source_vfs.embedded_track_scene_for_layout(
+            loc / "Caruaru", loc / "Caruaru" / "Caruaru"))  # loose scene
+
+    def test_embedded_location_archive_adpack_stockcar(self):
+        import os
+        import tempfile
+        import mas_tool
+        import source_vfs
+        sce_exe = CORPUS_ROOT / "StockCarExtreme" / "GSC.exe"
+        if not sce_exe.is_file():
+            self.skipTest("StockCarExtreme GSC.exe not present")
+        loc = (CORPUS_ROOT / "StockCarExtreme" / "GameData" /
+               "Locations" / "InterlagosHistoric")
+        found = source_vfs.embedded_location_archive_for_name(
+            loc, "AdPackStockcar.MAS")
+        self.assertIsNotNone(found)
+        exe, display, data = found
+        self.assertEqual(exe.name, "GSC.exe")
+        self.assertIn("ReizaCommon", display)
+        self.assertGreater(len(data), 1_000_000)
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            path = Path(td) / "AdPackStockcar.MAS"
+            path.write_bytes(data)
+            _mt, entries = mas_tool.read_archive(path, read_data=False)
+            self.assertGreater(len(entries), 10)
+            names = {e.name.lower() for e in entries}
+            self.assertIn("advertisements.dds", names)
+        self.assertIsNone(source_vfs.embedded_location_archive_for_name(
+            CORPUS_ROOT / "Automobilista" / "GameData" / "Locations"
+            / "InterlagosHistoric", "AdPackStockcar.MAS"))
+
     def test_ams_resources_decode_via_index_keys(self):
         """AMS keys resolve through .index GUIDs + .keyMan, then LZMA-decompress."""
         exe = CORPUS_ROOT / "Automobilista" / "AMS.exe"

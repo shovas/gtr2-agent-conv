@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 16:14:31 -0500 - Resolve SCE/AMS embedded track scenes from game EXEs
+
+- Added `source_vfs.load_embedded_track_scenes` / `embedded_track_scene_for_layout` to decode `GameData/Locations/**/*.scn` resources from GSC-family EXEs (cached by EXE path/mtime/size; layout mapping prefers exact `<layout>.scn`, then unique non-FT scene). Verified **70 `.scn` in GSC.exe matching all 70 SCE layouts** and **171 `.scn` in AMS.exe matching 121/122 AIW-bearing AMS layouts** (Caruaru stays loose).
+- Added `source_vfs.embedded_location_archive_for_name` to decode EXE-embedded shared location archives (SCE `ReizaCommon/AdPackStockcar.MAS`); `track_to_gtr2.build` now uses the embedded scene when loose `.scn` is absent (`scn_source=embedded:<exe>:<path>`, `trk_source=embedded_scn`) and materializes embedded shared archives into scratch for `.gtr` conversion.
+- Representative SCE `Ortona/Ortona1` full build+audit evidence archived `conversion-reports/tracks/sce_ortonai_embedded_scene_20261217.json`: **1 TRK / 9 MAS refs / 668 mesh refs / 0 missing MAS or mesh refs / 0 scene problems**, 0 GDB/AIW/material problems, skybox normalized; old pre-fix SCE/AMS archived packages remain empty-scene structural only until regenerated; full-corpus regeneration and runtime acceptance remain pending.
+- Updated `docs/negative-results-index.md` §12, `docs/simulator-coverage.md`, mission §2.2/N15 and changelogs; archive manifest/README synced (2,043 entries / 147,122,666 bytes; 2,044 files on disk).
+- Tests: synthetic embedded-scene+archive build test in `tests/test_track_to_gtr2_fallback.py`; real SCE/AMS scene-mapping and AdPack archive tests in `tests/test_gsc_exe.py`; targeted `tests.test_gsc_exe` + `tests.test_track_to_gtr2_fallback` + `tests.test_source_vfs` **37 OK**; docs consistency + simulator coverage **14 OK**; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 188.1 s** (over 60 s budget under host load average 11.3; slowest `test_simbin_text_tool` 187.8 s). Normal/full not rerun.
+
 ## 2026-12-17 16:03:00 -0500 - Record active worker guidance from project progress review
 
 - Added `docs/worker-guidance-20261217.md` (indexed in `knowledge/INDEX.md`, linked from `docs/agent-board.md` header and planner guidance note #51): prioritizes goal bottlenecks (stock driving/AI acceptance mechanism -> multi-family runtime matrix -> SCE/AMS track scene resolution -> SCGT old-schema AIW synthesis -> measurable fidelity -> deferred sentinel/attempt-4), work-unit discipline/status/timestamp rules, non-vacuous validation and evidence separation, fidelity/scope guardrails, and completion-gated planner cooperation.

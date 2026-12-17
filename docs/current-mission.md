@@ -762,7 +762,22 @@ long-term; bounded investigation budgets per step).
   in the whole corpus. So a GTR2 track package for AMS needs the TRK/SCN synthesized from
   GDB + AIW + the mesh archives rather than converted - **implemented 2026-12-13** as
   `track_to_gtr2.py` (MAS -> validated GTR2 archives with GSC GMT decoding,
-  JCA-decrypted GDB/CAM/CIN, SimBin AIW, synthesized TRK). Bounded Ibarra run
+  JCA-decrypted GDB/CAM/CIN, SimBin AIW, synthesized TRK). **2026-12-17 embedded
+  scene resolution (planner #49 priority):** the missing SCE/AMS `.scn` scenes are
+  embedded in the game EXEs: `GSC.exe` carries 70 `.scn` resources matching all 70
+  SCE layouts (plus shared `ReizaCommon/AdPackStockcar.MAS`), and `AMS.exe` carries
+  171 `.scn` resources matching 121/122 AIW-bearing AMS layouts (Caruaru has a loose
+  scene). New `source_vfs.load_embedded_track_scenes` /
+  `embedded_track_scene_for_layout` decode them with the verified EXE key schedules;
+  `embedded_location_archive_for_name` decodes embedded shared location archives.
+  `track_to_gtr2.build` now falls back to the embedded scene when loose `.scn` is
+  absent (`scn_source=embedded:<exe>:<path>`, `trk_source=embedded_scn`) and
+  materializes embedded shared archives into scratch for `.gtr` conversion.
+  Representative SCE `Ortona/Ortona1` full build+audit
+  (`sce_ortonai_embedded_scene_20261217.json`): 1 TRK/9 MAS refs/**668 mesh refs**/
+  0 missing MAS/meshes/scene problems, 0 GDB/AIW/material problems, skybox normalized;
+  old archived SCE/AMS packages remain empty/synthesized TRKs (structural/archive
+  only) until regenerated; full SCE/AMS regeneration and runtime acceptance pending. Bounded Ibarra run
   (`--limit 40`): 4 archives, 80 GMTs converted, 291 files copied, 0 failed, 371 members
   written; `Ibarra.trk` references all four `.gtr` archives + Misc.gtr; AIW parses with
   954 waypoints; all archives are MAS type 0. Second layout (2026-12-13):
@@ -4052,6 +4067,13 @@ below is an executable next step; update the matching card/queue when it lands.
   can now persist context for all refs automatically.
 
 **N15 — Track package/install semantic audit all titles (P2; DONE OFFLINE 2026-12-17)**
+- Later 2026-12-17 (scene resolution): `source_vfs` decodes EXE-embedded
+  `GameData/Locations/**/*.scn` (SCE 70/70 layouts via GSC.exe; AMS 171 scenes
+  covering 121/122 AIW layouts via AMS.exe, Caruaru loose) and
+  `track_to_gtr2.build` uses them when loose `.scn` is absent, plus embedded
+  shared location archives (`AdPackStockcar.MAS`); representative SCE Ortona1
+  full build/audit clean with 668 mesh refs (`sce_ortonai_embedded_scene_20261217.json`);
+  full SCE/AMS package regeneration/runtime still pending.
 - Progress 2026-12-17: `track_package_report.audit_package` records
   `texture_refs_sampled`, `resolved_texture_refs`, and unique
   `unresolved_texture_names` from sampled GMT material strings against
