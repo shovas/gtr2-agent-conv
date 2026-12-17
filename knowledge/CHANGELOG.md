@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-16 23:36:00 -0500
+- Multi-agent protocol §3.1: work units + completion-gated planner review.
+  Worker maintains board `Work units` block with explicit statuses; planner
+  reviews only `COMPLETE (review-ready)` units, ignores in-progress/checkpoint
+  commits and idle-time inference, tracks coverage per unit so checkpoint
+  commits are reviewed when the unit completes, and takes no action when no
+  completed unreviewed unit exists. Updated board template, adoption prompt,
+  WISDOM, INDEX, and automation contract.
+
 ## 2026-12-16 23:35:00 -0500
 - Planner #33 full-lap attempt 3 (AI-control toggle key i strategy):
   branch157 AIW `ab6182bd...`, GDB `8efc0222...`, TRK `e533ea94...`;

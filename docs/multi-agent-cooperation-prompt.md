@@ -160,6 +160,32 @@ other's evidence.
      turn's main commit, but never include others' board edits.
    - A 30-second accurate entry beats a stale elaborate one.
 
+   **e2. Work units and completion-gated planner review.**
+   Commits and dirty WIP are progress checkpoints, not proof a task is done.
+   The worker maintains a `Work units` block at the top of its board section:
+   small reviewable `WU-<n>` items with scope/done-when, claimed files, status,
+   commit range/checkpoints, evidence, doc updates, residual. Status vocabulary:
+   `IN PROGRESS`; `IN PROGRESS — checkpoint <hash>` / `COMMITTED (checkpoint
+   <hash>)` (committed but NOT complete); `BLOCKED (needs: ...)`; `COMPLETE
+   (review-ready)` (done-when met, files committed and clean, verification and
+   docs complete, nothing pending for the unit); `HANDED OFF (unverified)` /
+   `PARKED` (not complete). Worker updates status on every turn/commit, splits
+   work into multiple small units rather than one giant unit, marks finished
+   units `COMPLETE` before opening the next, and reopens (or creates a fix
+   unit) if revised after review. Planner rules: the worker-owned `Work units`
+   statuses are the sole source of truth for review readiness — never infer
+   completion from commit presence, clean/dirty tree, silence, elapsed time,
+   or automation cycles (idle does not mean finished). Review only
+   `COMPLETE (review-ready)` units (or an explicit scoped `REVIEW REQUESTED`
+   question); leave in-progress/checkpoint commits unreviewed and do not
+   advance a single HEAD baseline past them; track coverage per work-unit ID
+   and declared range so earlier checkpoint commits are included when the unit
+   completes. If no completed unreviewed unit exists, take no action (no
+   guidance/commit/baseline advance; brief "no completed unreviewed work
+   unit" reply). Scope guidance to completed units, never edit worker
+   work-unit fields, and allow only labelled urgent safety/collision/user
+   escalation for in-flight work.
+
    **f. File claims, hot files, dirty WIP.**
    One writer per file at a time; claim before editing and release by commit +
    board update. Claims are advisory — the dirty-tree check is the real
@@ -291,23 +317,27 @@ other's evidence.
    If scheduled prompts are available, define exactly two responsibilities,
    each targeting its own session and role:
    - **Planner progress check** (periodic, e.g. every 120 s): "Adopt the
-     planner role. Review worker progress and record guidance to help the
-     worker make progress if it appears it could benefit from help. Do not do
-     any work unless there is new progress." The planner compares against a
-     recorded baseline hash, checks `git log`, `git status`, diffstat/board
-     changes; if nothing new, takes no action and posts nothing; if new
-     commits/WIP/board updates appear, inspects and appends one dated
-     `## Planner review #N` section to the board, commits it path-scoped as
-     `[planner] Guidance #N: ...`, updates its baseline, and never edits worker
-     files/WIP.
+     planner role. Review only worker work units marked COMPLETE
+     (review-ready) per the protocol; do not act on IN PROGRESS/checkpoint
+     commits or infer completion from idle/commits. If a completed unreviewed
+     work unit exists, review that unit and record guidance on the board;
+     otherwise take no action and reply that no completed unreviewed work unit
+     exists." The planner reads the worker `Work units` block, reviews only
+     `COMPLETE (review-ready)` units, tracks per-unit coverage (including
+     earlier checkpoint commits), appends one dated `## Planner review #N`
+     section only when a completed unit is reviewed, commits path-scoped as
+     `[planner] Guidance #N: ...`, and never edits worker files/WIP or advances
+     past in-progress units.
    - **Worker guidance check** (same or slower cadence): "Check for new Planner
      agent guidance (board planner sections, reviewer plans, or new planner
-     docs/commits since the last check). If there is new guidance, integrate it
-     into your current worker task using best judgment and record the
-     integration on the board/status. If nothing new, no action needed; reply
-     briefly with 'no new planner guidance'." Worker integrates with a
-     `[worker]` commit/board note; design changes requested by planner are
-     either executed or explicitly refuted with evidence.
+     docs/commits since the last check). Keep your Work units statuses current.
+     If there is new guidance, integrate it into your current worker task using
+     best judgment and record the integration on the board/status. If nothing
+     new, no action needed; reply briefly with 'no new planner guidance'."
+     Worker integrates with a `[worker]` commit/board note and marks the
+     resulting unit `COMPLETE (review-ready)` when finished; design changes
+     requested by planner are either executed or explicitly refuted with
+     evidence.
    Provide create/list/pause/resume/delete management instructions; when
    changing cadence, replace old timer with new one (no duplicate overlapping
    checks); verify current automations via list rather than assuming. Keep
@@ -360,6 +390,10 @@ other's evidence.
 - Claimed files:
 - Locks (TEST/RUNTIME/none):
 - Started:
+- Work units (source of truth for planner review readiness; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | <what, done-when> | IN PROGRESS / IN PROGRESS — checkpoint <hash> / BLOCKED (needs: ...) / COMPLETE (review-ready) / HANDED OFF (unverified) / PARKED | <hashes> | <tests/evidence/residual> |
 - Status: ACTIVE / DONE (commits: <hashes>) / BLOCKED (needs: <exact decision>)
 ```
 

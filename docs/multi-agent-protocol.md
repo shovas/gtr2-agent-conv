@@ -206,10 +206,10 @@ assign yourself an unbounded task with no done-when/budget.
 2. `git status --short`, `git log --oneline -5`, `git rev-list --count
    origin/master..HEAD`. **Dirty files you did not make are another agent's
    live WIP** — treat as owned (§4), never stash/reset/checkout/revert them.
-3. Read `docs/agent-board.md`. If your intended files/task are claimed,
-   pick different work or coordinate through the user/board — do not edit
-   claimed files.
-4. Post your board entry (§3), then work.
+3. Read `docs/agent-board.md` (including the other role's `Work units` status
+   block, §3.1). If your intended files/task are claimed, pick different work
+   or coordinate through the user/board — do not edit claimed files.
+4. Post your board entry (§3) with a `Work units` block (§3.1), then work.
 
 ## 3. The board (`docs/agent-board.md`)
 
@@ -226,6 +226,83 @@ The board is the one deliberately-append-mostly coordination file:
   with the turn's main commit.
 - A human-readable board beats a perfect board: a 30-second entry that
   prevents a collision is worth more than a stale, elaborate one.
+
+### 3.1 Work units and completion-gated planner review
+
+Commits and dirty WIP are progress checkpoints, **not** evidence that a task
+is finished. The planner reviews **only completed work units**, so it never
+comments on, builds on, or redirects work that is still in flight.
+
+**Worker identifies work units and their status.** At the top of its board
+section the worker maintains a short `Work units` block (template in the board
+appendix). Split a task into one or more `WU-<n>` units — each a reviewable,
+coherent change with an explicit scope/done-when, claimed files, status,
+commit range/checkpoints, verification evidence, doc/changelog updates, and
+residual blockers. Keep units small enough that one finishes within a work
+session; a task needing several commits/decisions is several work units. The
+worker owns every work-unit field; the planner never edits them.
+
+Status vocabulary (explicit and mutually exclusive):
+
+| Status | Meaning | Planner may review? |
+|---|---|---|
+| `IN PROGRESS` | Active unit; no checkpoint or only local WIP. | **No** |
+| `IN PROGRESS — checkpoint <hash>` / `COMMITTED (checkpoint <hash>)` | Intermediate commit(s) landed, unit still unfinished. | **No** — a commit is not completion |
+| `BLOCKED (needs: <decision>)` | Not finished; waiting on user/other role. | **No** (unless explicitly tagged `REVIEW REQUESTED — <question>`) |
+| `COMPLETE (review-ready)` | Done-when met; intended files committed and clean; verification/evidence run and recorded; docs/changelog updated; no pending edits for this unit. | **Yes** — the normal review-ready state |
+| `HANDED OFF (unverified)` / `PARKED` | Transferred or parked before completion (§1.1). | **No** — not done; review only if explicitly tagged `REVIEW REQUESTED` |
+
+Worker rules:
+- Declare `WU-<n>` on the board **before** starting it and update its status
+  on every turn/commit (claim, checkpoint, completion, block, handoff). An
+  `IN PROGRESS` unit may have committed checkpoints; do not mark it
+  `COMPLETE` until the full done-when, verification, and doc updates are
+  done and committed.
+- On completion, record `COMPLETE (review-ready)`, the final commit
+  range/hashes, exact test tier/counts, evidence paths, and any residual.
+  If you then start `WU-<n+1>`, mark `WU-<n>` complete **before** (or in the
+  same board update as) opening the next unit so the planner can review it
+  without touching the new active unit. Never batch late status updates.
+- A unit revised after planner review reopens (or a new `WU-<n>-fix` is
+  opened) with `IN PROGRESS`; it becomes reviewable again only when re-marked
+  `COMPLETE (review-ready)`.
+- If a long unit produces a useful checkpoint, commit it if coherent/verified
+  for that checkpoint, but keep the status `IN PROGRESS — checkpoint <hash>`;
+  the planner will wait.
+
+Planner rules (completion-gated review):
+- The board's `Work units` statuses — not commit presence, clean/dirty tree,
+  absence of new commits, literal silence, or elapsed automation cycles — are
+  the source of truth for review readiness. **Idle does not mean finished**:
+  a worker may be thinking, running a long test/tier, or between tool calls.
+  Never infer completion from timing or commit count; if status is missing or
+  ambiguous, do not review (at most add a one-line board note asking the
+  worker to state the unit status — that is coordination, not design
+  guidance).
+- Review **only** units marked `COMPLETE (review-ready)` (or an explicit
+  `REVIEW REQUESTED` scoped question). Leave `IN PROGRESS` / checkpointed
+  units unreviewed even when they have commits. Scope guidance to those
+  completed units; do not comment on the in-progress unit's files/WIP.
+- Track review coverage **per work unit** (unit ID + declared base/completion
+  commits), not by a single HEAD baseline. Do not advance the reviewed
+  baseline past an in-progress unit's checkpoint commits; keep completed
+  units queued until reviewed. When an in-progress unit later becomes
+  `COMPLETE`, review its **full declared range including earlier checkpoint
+  commits**. Multiple completed units may be reviewed together in order, but
+  trailing unfinished units are ignored.
+- If no completed, unreviewed work unit exists, the planner does nothing:
+  no guidance section, no board commit, no baseline advance; its reply is a
+  brief "no completed unreviewed work unit" (name the active unit if known).
+  The worker continues independently into subsequent units while awaiting
+  review.
+- Review outcomes are recorded in the planner's own section (e.g.
+  `Reviewed: WU-3 @ <commit> — guidance #N`); the planner never edits the
+  worker's work-unit fields. Emergency escalation (data loss, corruption,
+  security, lock collision, user-requested intervention) is always allowed,
+  clearly labelled urgent and not as design review of unfinished work.
+- After the worker integrates guidance, that is a new/reopened unit state;
+  the planner verifies it only when the worker marks the resulting unit
+  `COMPLETE (review-ready)` again.
 
 ## 4. File claims and hot files
 
@@ -350,9 +427,11 @@ A lock with no board update for >2h and no corresponding process
   `docs/reviewer-plan-20261216.md`) + board entry. Plans are evidence-graded:
   the worker executes, but plan assumptions the worker's evidence refutes go
   back into the mission doc/board, not into silent deviation.
-- **Worker → Reviewer:** commits + mission-card updates + CHANGES entries,
-  then a board note asking for verification of specific claims (counts,
-  runtimes, classifications). The reviewer verifies by re-measurement for
+- **Worker → Reviewer:** work units marked `COMPLETE (review-ready)` (§3.1)
+  with commits + mission-card updates + CHANGES entries + verification
+  evidence, and a board note asking for verification of specific claims
+  (counts, runtimes, classifications). In-progress/checkpoint commits are not
+  handoffs and are not reviewed. The reviewer verifies by re-measurement for
   load-bearing numbers, not by reading the worker's summary back.
 - **Anyone → User:** blockers, role disputes, unknowable merge intent,
   push/full-tier/`*.deleteme` approvals — phrased so the user can relay the
@@ -376,8 +455,15 @@ A lock with no board update for >2h and no corresponding process
   in §2/cards; pushing on an approval consumed by the other agent's commit.
 - Leaving verified work uncommitted because the tree is dirty with *others'*
   changes (path-scope instead), or committing *others'* changes as your own.
+- Planner reviewing an `IN PROGRESS`/checkpoint work unit, or inferring a
+  worker is finished from idle time, a commit landing, a clean tree, or an
+  automation cycle (§3.1). Worker marking a unit `COMPLETE` while its files/
+  verification/docs are unfinished, or leaving work-unit status stale so the
+  planner cannot tell what is reviewable.
 
 ## Appendix — live board template
 
 See `docs/agent-board.md` (created with this protocol). Keep entries short;
-the board is a lock/claim register, not a second mission doc.
+the board is a lock/claim register, not a second mission doc. Every worker
+section includes a `Work units` block whose statuses gate planner review
+(§3.1).

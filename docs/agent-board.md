@@ -3,7 +3,8 @@
 Protocol: `docs/multi-agent-protocol.md`. Edit **only your own section**.
 Timestamps: `YYYY-MM-DD HH:MM:SS ±HHMM`. This board is a claim/lock register,
 not a second mission doc — verified state still lives in
-`docs/current-mission.md`.
+`docs/current-mission.md`. Worker sections maintain a `Work units` block;
+the planner reviews only units marked `COMPLETE (review-ready)` (§3.1).
 
 ---
 
@@ -2010,6 +2011,29 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker files untouched)
 
+## Planner session 2026-12-16 23:25 -0500 (work-unit completion-gated review protocol update)
+
+- Role: Planner / Protocol editor (direct user prompt: add work-unit completion
+  gating so the planner reviews only completed worker work units)
+- Prompt classification: Reviewer/Planner (protocol/document authoring)
+- Previous hat: Planner guidance #45 (`bd29ab8`) closed
+- Sole-agent mode: not active
+- Task: define work units/statuses for the worker, completion-gated planner
+  review (never infer completion from idle or commit presence), per-unit
+  review baseline, automation contract updates, templates, and prompt doc.
+- Claimed files: `docs/multi-agent-protocol.md`, `docs/agent-board.md` (this
+  section + template only), `docs/multi-agent-cooperation-prompt.md`,
+  `WISDOM.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none
+- Started: 2026-12-16 23:25 -0500; updated 2026-12-16 23:29 -0500
+- Validation: `tests.test_docs_consistency` 8/8 OK; quick 57 modules /
+  429 tests, 0 failures / 0 errors / 8 skipped, 45.7 s.
+- Automations updated (recreated, same cadences/targets): planner
+  `aut_2824267ad001S2V2feoCywUY0P` (120 s, completion-gated review prompt);
+  worker `aut_2824267b1002TXSG5A0Tbk1DmL` (300 s, work-unit status reminder);
+  old `aut_2821c1fef001JRFUVexxnxnxL5` and `aut_2823c5d7c001CtCLug151hbkq8` deleted.
+- Status: DONE (protocol updated; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
@@ -2024,4 +2048,8 @@ not a second mission doc — verified state still lives in
 - Claimed files:
 - Locks (TEST/RUNTIME/none):
 - Started:
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | \<what, done-when\> | IN PROGRESS / IN PROGRESS — checkpoint \<hash\> / BLOCKED (needs: ...) / COMPLETE (review-ready) / HANDED OFF (unverified) / PARKED | \<hashes\> | \<tests/evidence/residual\> |
 - Status: ACTIVE / DONE (commits: \<hashes\>) / BLOCKED (needs: \<exact decision\>)

@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 23:36:00 -0500 - Multi-agent protocol: work units and completion-gated planner review
+
+- Added protocol §3.1: workers identify reviewable work units (`WU-<n>`) with explicit statuses in a board `Work units` block (`IN PROGRESS`, `IN PROGRESS — checkpoint <hash>` / `COMMITTED (checkpoint <hash>)`, `BLOCKED (needs: ...)`, `COMPLETE (review-ready)`, `HANDED OFF (unverified)` / `PARKED`). Planner reviews only `COMPLETE (review-ready)` units (or explicit scoped `REVIEW REQUESTED`); committed checkpoints and idle time are not completion evidence. Per-work-unit review coverage keeps earlier checkpoint commits queued until the unit completes; no action/board commit when no completed unreviewed unit exists; planner never edits worker work-unit fields. Updated protocol §2/§9/§10, board header/template, adoption prompt doc, WISDOM cooperation principle, knowledge index, and automation contract prompts for another project.
+
 ## 2026-12-16 23:35:00 -0500 - Planner #33: full-lap attempt 3 (AI-control strategy) FAIL; full-lap budget 3/4 spent
 
 - Pre-registered full-lap attempt 3 executed on branch157 AIW `ab6182bd...`, GDB source `8efc0222...`, TRK `e533ea94...` under standalone Wine 11.22 + DXVK: changed driver strategy = in-game AI control toggle key `i` after DRIVE spawn; harness trace-poll fixed to ignore nonfatal `.lma` warning. Session loaded (`PlayerFile::Restart` 1, 0 minidumps), trace 0 `No pit-spot assigned`, telemetry name `BMW 320si E90 2008`, screenshots rendered; `send_key=True` but 441 telemetry rows over 240 s show and lap 0->0, gear 0, rpm ~1857, speed 0.00, fixed pos (38.5,237.9), max speed 0.0 -> pre-registered lap-counter criterion FAIL. No retry within attempt.
