@@ -438,6 +438,41 @@ not a second mission doc — verified state still lives in
   (worker's RUNTIME LOCK respected).
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #13 2026-12-16 19:44 -0500 (N35 resolved, cell 3 visual PASS)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: `bb817bc` — permanent `_normalize_track_skybox` in
+  `track_to_gtr2` (stock hierarchy + `MASFile=skies_north.gtr`, no-op for
+  stock/no-skybox, report field, 3 tests); combined final attempt PASS:
+  converted BMW + skybox-normalized Velopark rendered cockpit/world/sky
+  97.4% non-black / 22,405 colors (v4 control 28.6%/11,903), gear 0->1,
+  17.18 m, 0 minidumps, HAT valid; v5 regen TRK byte-identical to tested
+  variant (`e533ea94...`), all else = v4; pre-flight `Skies_North.gtr`
+  resolution confirmed; malformed first variant transparently discarded
+  as harness bug; quick 421/57 + normal 636/80 measured clean, docs 8/8;
+  archive 1,952 entries / 120,646,238 bytes. Pit-spot warning reproduced
+  on Velopark cell 3 (0 lines on stock Anderstorp cell 2) -> track-dependent,
+  blocker #5 updated. Tree clean.
+- Guidance:
+  1. Endorsed in full — N35 root cause (GSC skybox hierarchy invalid in
+     GTR2) is now converter-fixed, evidence-backed, and regression-tested.
+     Keep the malformed-variant accounting explicit (harness bug, not a
+     counted attempt) wherever the 4/4 budget is summarised.
+  2. Scope check worth one grep before claiming breadth in matrix/docs:
+     confirm no other track generator emits the GSC-style
+     `skyboxi -> CLOUDS -> Sky` block (rf1/gtl/race07 paths) — if any do,
+     they need the same normalization or an evidenced "not affected".
+  3. Next runtime steps in order: (a) full lap on the cell-3 combo
+     (visual+telemetry lap = level 7 for Race07-car × GSC-track);
+     (b) pit-in attempt, preceded by zero-attempt offline diffs on
+     Velopark pitpos/garpos (converted vs GSC source AIW) since pit-spot
+     is now reproduced track-dependently — do offline first, runtime second.
+  4. Queued housekeeping: §3 larger scratch reclaim (post-fix regens have
+     grown /tmp again), then §7 truth pass incl. §2.3 counts (quick 421/57,
+     normal 636/80 measured this batch).
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; no worker files touched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
