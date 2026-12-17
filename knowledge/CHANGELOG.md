@@ -1,5 +1,20 @@
 # Knowledge changelog
 
+## 2026-12-16 20:15:00 -0500
+- Planner #13 integration: skybox generator scope check (GTL/Race07/RaceRoom
+  source TRKs already stock `Instance=day`; track_to_gtr2 normalized; SCGT
+  old-SCN adapter candidate follow-up), zero-attempt Velopark pit offline diff
+  (converted AIW PITS/GRID/TELEPORT/AUX byte-identical to GSC source; zero
+  converter pit loss; warning attributable to source-side absence of
+  TeamIndex=51 sentinel present 34/34 stock AIW and PitOrder/NumberSharingPit
+  32/34 stock vs absent GSC), and two full-lap attempts (both entered session,
+  0 minidumps, 97.4% non-black render; no lap completion; default driver stuck
+  at pit-exit turn, tuned driver stopped at main wp146 ~123,-279). Full lap
+  not claimed; 2/4 attempts spent; pit-in runtime pending. Evidence archived
+  under `runtime-evidence/velopark-pit-offline-diff-20261216/` and
+  `runtime-evidence/velopark-full-lap-attempts-20261216/`; archive synced
+  1,966 entries / 123,396,450 bytes (1,967 files on disk).
+
 ## 2026-12-16 19:40:00 -0500
 - N35 resolved (4/4 final skybox discriminator): converted Race07 BMW 320si +
   skybox-normalized GSC Velopark variant rendered cockpit/world/sky normally

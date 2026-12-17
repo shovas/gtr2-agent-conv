@@ -34,7 +34,7 @@ not a second mission doc — verified state still lives in
   Xvfb running; stale :79 socket removed; v4 control intact; malformed cell-3
   minidump and v5 scratch removed after verification).
 - Started: before 2026-12-16 16:54 -0500; active 2026-12-16 17:05 -0500;
-  last updated 2026-12-16 19:40 -0500
+  last updated 2026-12-16 20:15 -0500
 - Budget/tests (durable summaries):
   - targeted `tests.test_track_to_gtr2_fallback` 13 tests OK (incl. 3 new
     skybox tests); `test_gmt_layout` synthetic subset 4 tests OK.
@@ -76,6 +76,62 @@ not a second mission doc — verified state still lives in
   Locks released, worktree clean. Next per planner #10/#12: full-lap cell on
   fixed track state, §3 larger scratch reclaim, §7 truth pass (incl. §2.3
   counts 623→636 normal).
+
+### Worker planner #13 integration update (2026-12-16 20:15 -0500)
+
+- Role/prompt: Worker / Executor; evaluation of planner guidance #13
+  (`0def78d`) from automation-triggered check (role-neutral check, no hat
+  switch). Previous work committed at `bb817bc`; no code changes this batch.
+- Scope check (guidance #13.2), archived
+  `../gtr2-project-archive/conversion-reports/tracks/skybox_generator_scope_20261216.json`:
+  - `track_to_gtr2` SCN->TRK path (GSC/AMS/RF1/RAR etc) is normalized
+    (`13/13 GSC + 2/2 AMS` source SCNs contain CLOUDS->Sky; 1/1 RF1 has
+    skyboxi->Sky without CLOUDS).
+  - `gtl_to_gtr2` preserves GTL TRKs: 25/25 have stock `Instance=day` child,
+    0 CLOUDS -> not affected.
+  - `race07_to_gtr2` preserves Race07 TRKs (93 files; 27 skyboxi): 27/27
+    stock `Instance=day`, 0 CLOUDS -> not affected.
+  - `raceroom_track_to_gtr2` copies decrypted RaceRoom TRKs: 9/9 have
+    `Instance=day`, 0 CLOUDS -> not affected.
+  - `scgt_track_to_gtr2` old-SCN adapter emits top-level skyboxi + SKBOX.gmt,
+    not GSC CLOUDS->Sky; lacks stock day/night children and is not
+    runtime-validated yet -> documented candidate follow-up (not claiming
+    runtime breadth).
+- Offline pit diff done BEFORE runtime per guidance #13.3b, archived
+  `../gtr2-project-archive/runtime-evidence/velopark-pit-offline-diff-20261216/pitpos_garpos_offline_diff.json`:
+  converted Velopark AIW `Features/GRID/ALTGRID/TELEPORT/PITS/AUX` are
+  byte-identical to GSC source (PITS 4,534 bytes; 17 TeamIndex 0..16, 17
+  PitPos/PitOri, 51 GarPos/GarOri; only Waypoint schema trimmed). Stock GTR2
+  control: 34/34 AIW PITS have `TeamIndex=51` sentinel; GSC 0/13, AMS 0/145;
+  GDB source==converted; `PitOrder`/`NumberSharingPit` absent from GSC source
+  (0/34 GSC GDB) and present in 32/34 stock GDB. Matches prior RE: player
+  team-id 0x33 -> 0x401240 index 51 -> empty record -> assign 0x403620 returns
+  0 -> driver.cpp 898 warning. Root cause source-side schema gap, zero
+  converter PitPos/GarPos loss.
+- Full-lap runtime attempts (guidance #13.3a), archived
+  `../gtr2-project-archive/runtime-evidence/velopark-full-lap-attempts-20261216/`:
+  - cell4 (default driver harness, pit cap 8.0): loaded (`PlayerFile::Restart`,
+    `BMW 320si E90 2008`, 0 minidumps, No pit-spot warning present), box ->
+    merge -> pit lane, failed final pit-exit turn near k=248-251, never
+    reached `LAP COMPLETE`; ended phase=pit t=420.0; 97.4% non-black render.
+  - cell4b (scratch copy: pit cap 5.5 + shorter lookahead): loaded, exited pit
+    lane t=143.6 (`pit exit -> main lap=0`), drove main to ~(93.8,-287) at
+    19.2 m/s, stopped at ~(123,-279) near main wp146; 3 unstick cycles
+    returned to same spot; no `LAP COMPLETE`; 0 minidumps; 97.4% non-black;
+    pit warning reproduced.
+  - cell4c (AI toggle probe) aborted at harness trace poll false-match on
+    nonfatal `Error loading ExtDriver-ShiftR_M.lma`; not a runtime result,
+    not counted; own Xvfb/GTR2/wineserver cleaned up.
+  - Full lap NOT completed; 2 of <=4 full-lap entry attempts spent; level 7
+    not claimed. Next: AI-control or improved path-following/barrier check,
+    then runtime pit-in (offline diff already done).
+- Housekeeping (guidance #13.4): §2.3 counts corrected to measured quick
+  421/57 and normal 636/80; larger §3 scratch reclaim and full §7 truth pass
+  remain queued (not done this batch).
+- Planner guidance integrated: #1 through #13 (`0def78d`). Latest check:
+  no guidance beyond #13. Locks: conversion/test/runtime released; worktree
+  committed after docs-only checks; archive synced 1,966 entries /
+  123,396,450 bytes (1,967 files on disk).
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 

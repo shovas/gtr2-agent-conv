@@ -352,4 +352,15 @@ files identical to v4. Evidence
 `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`.
 Pit-spot `No pit-spot assigned` reproduced in cell 3 on Velopark (absent in
 cell 2 Anderstorp) -> track-dependent; recorded on blocker #5. N35 resolved
-2026-12-16 (4/4 discriminator budget used).
+2026-12-16 (4/4 valid discriminator budget used; malformed first variant
+build was a harness bug, not counted). Planner #13 post-resolution follow-up:
+skybox scope check found GTL/Race07/RaceRoom source TRKs already stock-style
+with `Instance=day`, while `track_to_gtr2` normalizes GSC/AMS/RF1/RAR; SCGT
+old-schema adapter emits top-level `skyboxi` only (runtime unvalidated).
+Velopark pit-spot warning offline root cause: converted PITS byte-identical
+to GSC source, source lacks `TeamIndex=51` (34/34 stock) and `PitOrder`/
+`NumberSharingPit` (32/34 stock). Full-lap attempts cell4/cell4b did not
+reach `LAP COMPLETE` (harness/path: pit-exit turn; main wp146 stop); level 7
+and pit-in runtime remain open. Evidence
+`../gtr2-project-archive/runtime-evidence/velopark-pit-offline-diff-20261216/`,
+`velopark-full-lap-attempts-20261216/`.

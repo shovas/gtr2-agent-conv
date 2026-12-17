@@ -266,8 +266,17 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   mismatch` before render (flag clearing required). A malformed variant build
   (TRK brace truncation) crashed pre-render at `0x45c793` empty HAT and was
   discarded. Pit-spot `No pit-spot assigned` warning reproduced on Velopark
-  cell 3 (track-dependent; absent cell 2 Anderstorp). Evidence:
-  `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`.
+  cell 3 (track-dependent; absent cell 2 Anderstorp). Planner #13 offline
+  diff: converted AIW PITS byte-identical to GSC source; source lacks
+  `TeamIndex=51` player sentinel (present 34/34 stock GTR2 AIW PITS; 0/13 GSC,
+  0/145 AMS, 5/39 RF1) and lacks `PitOrder`/`NumberSharingPit` (32/34 stock);
+  prior RE player id 0x33 lookup index 51 empty -> assign 0x403620 returns 0
+  -> driver.cpp 898 warning. Full-lap attempts cell4/cell4b did not reach
+  `LAP COMPLETE` (pit-exit turn; main wp146 stop; not a converter claim).
+  Evidence:
+  `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`,
+  `velopark-pit-offline-diff-20261216/`,
+  `velopark-full-lap-attempts-20261216/`.
 - Table B generation: decode 4th dword and confirm which collision/raycast
   helpers require B records rather than only Table A.
 - Table A `+0x06` u16 and `+0x0c` plane-index grouping semantics; stock Table

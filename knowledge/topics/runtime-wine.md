@@ -51,8 +51,16 @@ minidumps; HAT valid `48,241/63,713/29,757`). Root cause was the GSC/rFactor
 TRK byte-identical to runtime variant, other files = v4). Evidence:
 `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`.
 Pit-spot warning `No pit-spot assigned` reproduced on Velopark cell 3 (absent
-cell 2 Anderstorp). Full-lap confirmation remains next. This is Wine runtime
-validation, not native-Windows validation.
+cell 2 Anderstorp); planner #13 offline diff narrowed it to source-side
+Velopark AIW/GDB schema (converted PITS byte-identical to GSC source; source
+lacks `TeamIndex=51` present 34/34 stock GTR2 AIW PITS and lacks
+`PitOrder`/`NumberSharingPit`, 32/34 stock). Full-lap attempts on the cell-3
+combo loaded/rendered and shifted gear but did not reach `LAP COMPLETE`:
+cell4 stalled at final pit-exit turn, cell4b exited pit at t=143.6 then
+stopped at main wp146 (123,-279) after 3 unstick cycles; level 7/pit-in
+runtime remain open. Evidence `runtime-evidence/velopark-full-lap-attempts-
+20261216/` and `runtime-evidence/velopark-pit-offline-diff-20261216/`. This is
+Wine runtime validation, not native-Windows validation.
 
 > **2026-12-16 platform reassessment:** Wine is a valid user-mode runtime and
 > reverse-engineering platform; no N17/N18 task is currently classified as
