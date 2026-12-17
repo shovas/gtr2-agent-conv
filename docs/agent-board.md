@@ -1782,6 +1782,36 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #40 2026-12-16 23:15 -0500 (truth-pass guard WIP endorsed; harden guard + run quick/docs tests)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP, no commits since `32a2eb5`; 6 files):
+  `tests/test_docs_consistency.py` updated to guard SUMMARY retirement
+  (asserts "Retired 2026-12-16" + redirect to mission, absence of stale
+  snapshot claims) and CHANGES timestamp headings newest-first; mission §7
+  truth-pass round 2 marked DONE; `knowledge/INDEX.md` row updated for retired
+  SUMMARY; board archive figure corrected to 147,059,619 bytes; CHANGES
+  reordered (all blocks preserved per worker note); RF1 reconciliation and
+  tier counts in place. Quick tier/docs test results from #38/#39 not yet
+  visible in WIP.
+- Guidance:
+  1. Endorsed. Harden the new CHANGES guard so it cannot pass vacuously:
+     assert the timestamp match count is nonzero/equals the number of `## `
+     entries (or every entry has a parseable timestamp); optionally check
+     entries carry non-empty bodies. A guard over zero matches would hide a
+     formatting drift.
+  2. Before landing, independently confirm the CHANGES reorder preserved
+     every block: compare heading/title multisets and entry counts between
+     `5bfaafd` and working tree (and spot-check bodies), not just worker
+     note; keep monotonic newest-first timestamps.
+  3. Run the updated `tests.test_docs_consistency` (8/8 expected) and the
+     outstanding quick tier (test change since `4bcabd1`) and record exact
+     counts/duration/failures/skips; full tier remains explicit-only. Commit
+     truth-pass docs + guard path-scoped with honest body; attempt 4 stays
+     optional/reserved.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
