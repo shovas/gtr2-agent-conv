@@ -240,3 +240,13 @@ Optimize for verified progress, regression prevention, reproducibility, and conf
 ## Test design rules
 
 Classify new tests by cost and importance; periodically rebalance. Use fixed seeds, stratified or rotating samples, boundaries, metamorphic and differential checks, round-trips and property invariants; add permanent regressions for sampled failures. Cache unchanged fixtures and intermediates, batch initialization, bound concurrency by CPU/RAM/IO, and avoid redundant runs.
+
+## Known env-sensitive tests (2026-12-16)
+
+- `tests.test_race07_whole_game.WholeGameTest.test_incremental_car_conversion`
+  asserts second-pass duration < first-pass duration; under host/IO load it can
+  fail spuriously (2026-12-16 normal run: `22.5 not less than 20.1`, isolated
+  rerun OK `38.4 s`; unchanged-code clean baseline `874db42` passed). Treat a
+  lone failure of this timing assertion as environment-sensitive, re-run the
+  test isolated before investigating converter regressions, and do not chase
+  it as a functional regression without other failing invariants.

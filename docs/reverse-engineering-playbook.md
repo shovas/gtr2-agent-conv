@@ -326,3 +326,15 @@ subset (40.2% overall), so the high byte is not a simple successor of the low
 byte either. Simple material-name properties (name length, first character,
 character-code sum, vowel count) also match at chance level (~3-4%, same as
 shuffled controls), so f0 is not a trivial string-derived metric.
+
+## Wine 11.22 new-WoW64 GTR2 breakpoints (2026-12-16)
+
+Standalone Wine 11.22's new-WoW64 maps PE32 `GTR2.exe` sections at a
+randomized lower base (not PE ImageBase 0x400000). To attach host `gdb`:
+find the runtime delta per process by scanning `/proc/PID/mem` for the `.text`
+signature (file offset 0x400 == PE VA 0x401000), compute `runtime = PE VA +
+delta`, attach `gdb -p PID -batch -x script`, `set architecture i386:x64-32`,
+and handle `SIGUSR1/SIGUSR2/SIGCHLD/SIGPIPE/SIGWINCH/SIGALRM` `nostop noprint
+pass`. Put Python `gdb.Breakpoint` classes at `delta+PE_VA`; read registers/
+stack/memory in `stop()` and return False to continue. Observed deltas
+`-0x2a0000` and `-0x240000` in two runs — never hardcode runtime addresses.

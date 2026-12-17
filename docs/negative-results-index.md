@@ -394,3 +394,15 @@ intentionally reverted/not shipped (disposition recorded on board per #22);
 next step WS1 debugger breakpoint on `0x403620` assignment, not a third
 guessed key. Pit-in budget 2/4 spent; full-lap 2/4. Evidence
 `../gtr2-project-archive/runtime-evidence/velopark-pit-order-cell6-20261216/`.
+
+**Pit-spot debugger session (planner #23, 2026-12-16):** bounded breakpoints
+at `0x403620` / `0x42a1ea` on Wine 11.22 relocated PE (ASLR delta derived per
+run) showed player id 51 PITS record resolves (`PitPos=(12.165,-0.046,
+-114.202)`) and `0x4031a0` waypoint array is non-null count **745** (stride
+0x140; filter id at +0x130); query filter id **157** has no candidate because
+converted Velopark AIW `wp_branchID` max 122 (no 157); static team0 id106
+succeeds (`eax=0x08b41654`) while player returns 0 -> warning. Discriminator:
+not empty/unbuilt tree, not player-index mismatch; missing companion branch157
+waypoint (b). Next fix class = companion sentinel waypoint registration, not
+another GDB key. Evidence
+`../gtr2-project-archive/runtime-evidence/velopark-pit-debugger-cell8-20261216/`.

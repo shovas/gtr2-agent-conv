@@ -290,8 +290,59 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   Pit-in attempt 2 (paired GDB PitOrder+NumberSharingPit, source-derived 17
   entries, regen keys once/other bytes unchanged) also persisted warning ->
   config synthesis stopped per planner #19.4/#21; prototype intentionally
-  reverted/not shipped; next debugger breakpoint on 0x403620 assignment.
-  Evidence `runtime-evidence/velopark-pit-order-cell6-20261216/`. Evidence:
+  next debugger breakpoint on 0x403620 assignment.
+
+### Pit-spot assignment debugger session (2026-12-16, planner #23)
+
+- **Target/method:** unpatched stock `GTR2.exe` SHA-256
+  `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`
+  (3,541,504 bytes, PE ImageBase 0x400000) under standalone Wine 11.22
+  (new-WoW64) + DXVK, sandbox converted Race07 BMW 320si + GSC Velopark
+  sentinel AIW (`TeamIndex=51` sha `1ee1b9fd...`) and source GDB (no PitOrder,
+  sha `8efc0222...`). Host `gdb` attach `-p PID -batch -x`; set architecture
+  `i386:x64-32`; handle SIGUSR1/SIGUSR2/SIGCHLD/SIGPIPE/SIGWINCH/SIGALRM
+  `nostop noprint pass`. **ASLR caveat:** Wine 11.22 new-WoW64 maps PE32
+  sections at a randomized lower base (observed deltas `-0x2a0000` cell8,
+  `-0x240000` cell9); runtime address = PE VA + delta, delta found per run by
+  scanning `/proc/PID/mem` for `.text` signature (file offset 0x400 == PE VA
+  0x401000). Never hardcode runtime addresses.
+- **Call chain / breakpoints:** `0x42a1bf..0x42a1e5` (driver Restart) calls
+  PITS lookup `0x401240` with `ecx=0x6fbe80` (pit manager), index
+  `[driver+0x581c]`=0x33 (51); then calls `0x403620` at `0x42a1e5` and stores
+  `eax` at `[esi+0x4f90]` at `0x42a1ea`; warning at `0x42a217` if eax==0 and
+  global `[0x944608]!=5`. At player hit (`esi` driver, `edi`=51, `team=51`):
+  stack args at `0x403620` entry: a1=record ptr (floats `12.165,-0.046,
+  -114.202,-0.006` = our Team16-copied sentinel PitPos), a2=0, a3=`0x9d`=157,
+  a4=0; return `eax=0`. Static driver team0 hit: a1=TeamIndex0 PitPos
+  `(33.714,-0.048,229.294)`, a3=`0x6a`=106, returns nonzero `0x08b41654`.
+- **`0x403620`/`0x4031a0` semantics:** when arg2=0, `0x403620` tail-calls
+  `0x4031a0(ecx=pit manager, [esp+4]=query pos ptr, [esp+8]=filter id)`.
+  `0x4031a0` is a linear nearest-position search over the waypoint array:
+  count at `[this+0x138]`, base at `[this+0x13c]`, element stride `0x140`
+  (4 unrolled per loop `0x500`), position at element `+0x98/+0x9c/+0xa0`,
+  filter/branch id at element `+0x130`; matches `filter_id == [entry+0x130]`
+  and minimizes distance. At player hit runtime `this+0x138=745` (count
+  non-null; equals converted Velopark AIW waypoint count 745), base non-null;
+  first 320 slots scanned positions follow main path, ids 0; converted AIW
+  `wp_branchID` max 122, **no 157**. Result: search finds no candidate with
+  id 157 -> returns 0.
+- **Discriminator (a)/(b)/(c):** (a) tree/array empty or unbuilt = **NO**
+  (count 745, non-null base); (c) player-index mismatch = **NO** (PITS lookup
+  index 51 resolves sentinel record with PitPos; team id 51 passed); (b)
+  built array but query filter/branch id 157 outside candidate set = **YES**
+  — missing companion AIW waypoint with `wp_branchID=157` (stock 34/34
+  `TeamIndex=51` records correspond to branch157 waypoints at same PitPos).
+  Sentinel PITS record alone (and GDB PitOrder) cannot satisfy this.
+- **Confidence/open:** high confidence in array extent/filter/id mismatch
+  from live tokens; not yet verified how Wine/GTR2 registers branch157
+  waypoint (exact pointer fields/order) or whether adding a synthetic branch
+  157 waypoint removes warning. Next bounded fix class: companion sentinel
+  waypoint branch id 157 (not another GDB key); pending planner/new
+  hypothesis. Evidence
+  `../gtr2-project-archive/runtime-evidence/velopark-pit-debugger-cell8-20261216/`
+  (summary.json, cell8/cell9 gdb logs/scripts/traces/run logs).
+  Flaky `test_incremental_car_conversion` timing assertion recorded in
+  `docs/testing-protocol.md`.
   `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`,
   `velopark-pit-offline-diff-20261216/`,
   `velopark-full-lap-attempts-20261216/`.

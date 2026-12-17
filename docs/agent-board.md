@@ -286,6 +286,59 @@ not a second mission doc — verified state still lives in
 - Latest planner guidance integrated through #22 (`cc4ecb3`); no #23 found.
 - Locks released; worktree committed; docs consistency 8/8 OK.
 
+### Worker planner #23 integration update (2026-12-16 21:45 -0500)
+
+- Role/prompt: Worker / Executor; automation-triggered check integrated
+  planner guidance #23 (`ba6b8a3`), role-neutral, no hat switch.
+- Breakpoint session (guidance #23.2), bounded debugger attempts: 2 sessions
+  with breakpoints (cell8 full hit log; cell9 array/tree scan); earlier
+  arch/base probes were harness setup, not session attempts. Target unpatched
+  stock `GTR2.exe` SHA-256 `0d355d...` under standalone Wine 11.22 + DXVK.
+  - Wine 11.22 new-WoW64 maps the PE32 image at a randomized lower base;
+    runtime addr = PE VA + delta, delta computed per run by scanning
+    `/proc/PID/mem` for `.text` signature (file offset 0x400 == PE VA
+    0x401000): observed delta `-0x2a0000` (cell8) and `-0x240000` (cell9).
+    gdb attach: `set architecture i386:x64-32`, handle
+    SIGUSR1/SIGUSR2/SIGCHLD/SIGPIPE/SIGWINCH/SIGALRM nostop noprint pass,
+    Python `gdb.Breakpoint` at `delta+0x403620` and `delta+0x42a1ea`.
+  - Numeric findings (player driver Restart path): PITS lookup `0x401240`
+    with index `[driver+0x581c]=51` returns record with PitPos
+    `(12.165,-0.046,-114.202)` (our Team16-copied sentinel); caller
+    `0x42a1e5` calls `0x403620` with `ecx=0x6fbe80+delta` pit manager,
+    stack args a1=position-record ptr, a2=0, a3=`0x9d`=157, a4=0; returns
+    `eax=0` at `0x42a1ea` -> warning. Same function for static driver
+    team0: a1=TeamIndex0 PitPos `(33.714,-0.048,229.294)`, a3=`0x6a`=106,
+    returns nonzero `0x08b41654`.
+  - Array/tree extent from `this+0x138` = **745** elements (non-null base at
+    `this+0x13c`); element stride 0x140, position at `+0x98/+0x9c/+0xa0`,
+    filter/branch id at `+0x130`; first 320 slots scanned (positions follow
+    main track path; ids 0); converted Velopark AIW `wp_branchID` max 122,
+    **no branch 157**.
+  - Discriminator (a)/(b)/(c): **(a) empty/unbuilt = NO** (array non-null,
+    count 745); **(c) player-index mismatch = NO** (PITS index 51 returns
+    sentinel record and team id 51 passed); **(b) built tree/array but query
+    filter key outside available candidate set = YES** — `0x4031a0` linear
+    nearest-position search requires matching `[entry+0x130] == 157`; no
+    companion sentinel waypoint with `wp_branchID=157` exists (sentinel PITS
+    record alone insufficient; stock 34/34 TeamIndex=51 maps to a branch157
+    waypoint at same PitPos). Returns 0 -> `driver.cpp 898` warning.
+    Next fix class: companion sentinel waypoint/branch id 157 registration
+    (not another GDB key), pending planner/new bounded hypothesis.
+- Flaky timing note (#23.3): `tests.test_race07_whole_game.WholeGameTest.
+  test_incremental_car_conversion` recorded as known env-sensitive timing
+  assertion in `docs/testing-protocol.md` and mission (22.5 not < 20.1 s
+  under host load; isolated rerun OK 38.4 s; unchanged-code clean baseline
+  `874db42` passed). Not a PitOrder-prototype regression.
+- Queued unchanged (#23.4): full-lap attempt 3 with changed driver strategy
+  (AI/autopilot or grid-start; trace-poll fix; reserve attempt4); §3 larger
+  scratch reclaim; §7 truth pass. Budgets: pit-in 2/4; full-lap 2/4;
+  debugger breakpoint sessions 2/<=4.
+- Evidence archived `runtime-evidence/velopark-pit-debugger-cell8-20261216/`
+  (summary.json, cell8/cell9 gdb logs/scripts/traces/run logs); archive synced
+  **2,010 entries / 136,218,477 bytes (2,011 files on disk)**. Latest planner
+  guidance integrated through #23 (`ba6b8a3`); no #24 found. Locks released;
+  worktree committed; docs consistency 8/8 OK.
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)

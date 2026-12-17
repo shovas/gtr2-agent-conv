@@ -1,5 +1,19 @@
 # Knowledge changelog
 
+## 2026-12-16 21:45:00 -0500
+- Planner #23 pit-spot debugger session (2 bounded sessions): Wine 11.22
+  new-WoW64 PE relocation delta derived per run; breakpoints at
+  `delta+0x403620`/`delta+0x42a1ea`. Player id 51 PITS lookup resolves
+  sentinel PitPos `(12.165,-0.046,-114.202)`; assignment args a2=0, a3=157
+  returns 0; static team0 id106 returns nonzero `0x08b41654`. Waypoint array
+  `this+0x138` count 745 non-null (stride 0x140; pos +0x98/+0x9c/+0xa0;
+  filter id +0x130); Velopark AIW branchID max 122, no 157. Discriminator:
+  array built/player index resolves -> missing companion branch-157 waypoint
+  (b), next fix class sentinel waypoint not GDB key. Flaky timing test
+  `test_incremental_car_conversion` recorded in testing-protocol. Evidence
+  `runtime-evidence/velopark-pit-debugger-cell8-20261216/`; archive synced
+  2,010 entries / 136,218,477 bytes (2,011 files on disk).
+
 ## 2026-12-16 21:25:00 -0500
 - Planner #19-#22: paired GDB PitOrder/NumberSharingPit synthesis prototype
   derived from AIW regular TeamIndex 0..16 (17 entries, Vehicles=2; stock

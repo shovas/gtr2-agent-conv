@@ -2254,3 +2254,14 @@ The overlap precedence (static wins over moveable; moveable wins over
 Change=False) therefore never fires on stock content; the renamed Velopark v4
 package (5 group + 15 variant renames) loaded through session init with no
 `Material global/local mismatch` trace error (per-class isolation not run).
+
+**2026-12-16 pit-spot assignment debugger (`0x403620`/`0x4031a0`, GTR2.exe
+SHA-256 `0d355d...`):** standalone Wine 11.22 new-WoW64 relocates PE32 image
+at randomized base (delta per run; don't hardcode); breakpoints at
+`delta+0x403620`/`delta+0x42a1ea` showed player team index 51 resolves PITS
+record PitPos `(12.165,-0.046,-114.202)` but waypoint array (`this+0x138`
+count 745, base `this+0x13c`, stride 0x140, filter id at `+0x130`, pos at
+`+0x98/+0x9c/+0xa0`) has no branch id 157 (Velopark AIW max 122), so nearest
+search `0x4031a0` returns 0; static team0 id106 returns nonzero. Root class:
+missing companion branch-157 waypoint, not GDB key. Full record in
+`knowledge/topics/gtr2-runtime-re.md` (planner #23 section).

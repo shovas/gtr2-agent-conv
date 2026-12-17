@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 21:45:00 -0500 - Planner #23: pit-spot debugger breakpoint narrows to missing branch-157 waypoint; flaky timing note
+
+- Bounded debugger session (2 breakpoint sessions; target stock `GTR2.exe` SHA-256 `0d355d...` under Wine 11.22 new-WoW64 + DXVK; ASLR delta computed per run via `.text` signature scan; gdb `i386:x64-32` with Python breakpoints at `delta+0x403620`/`delta+0x42a1ea`):
+  - Player team id 51 PITS lookup returns sentinel record `PitPos=(12.165,-0.046,-114.202)`; assignment call args a1=position ptr, a2=0, a3=`0x9d`=157, a4=0; returns `eax=0` -> `driver.cpp 898` warning. Static team0 query a3=`0x6a`=106 returns nonzero `0x08b41654`.
+  - `0x4031a0` linear nearest-position search over waypoint array: `this+0x138` count **745** non-null (stride `0x140`; position `+0x98/+0x9c/+0xa0`, filter/branch id `+0x130`); converted Velopark AIW `wp_branchID` max 122, no 157. Discriminator: not (a) empty/unbuilt, not (c) player-index mismatch; it is (b) built array but filter id 157 outside candidate set — missing companion branch-157 waypoint. Next fix class: companion sentinel waypoint/branch id 157 registration, not another GDB key.
+- Flaky timing note: `tests.test_race07_whole_game.WholeGameTest.test_incremental_car_conversion` recorded as env-sensitive timing assertion in `docs/testing-protocol.md` (isolated rerun OK 38.4 s; unchanged-code clean baseline `874db42` passed).
+- Evidence archived `runtime-evidence/velopark-pit-debugger-cell8-20261216/` (summary, cell8/cell9 gdb scripts/logs/traces/run logs); archive synced **2,010 entries / 136,218,477 bytes (2,011 files on disk)**. Docs/board/mission/RE/playbook/negative-results updated; docs consistency 8/8 OK; no code changes. Budgets: pit-in 2/4; full-lap 2/4; debugger breakpoint sessions 2/<=4. Queued: companion branch-157 waypoint hypothesis, full-lap attempt 3, §3 scratch reclaim, §7 truth pass.
+
 ## 2026-12-16 21:25:00 -0500 - Planner #19-#22: PitOrder/NumberSharingPit attempt 2 negative; config synthesis stopped, prototype reverted
 
 - Implemented and structurally verified (then intentionally reverted) paired GDB `PitOrder`/`NumberSharingPit` synthesis derived from source AIW regular `TeamIndex` records excluding sentinel 51 (Velopark: 17 entries `Team0..Team16`, `Vehicles=2`). Stock parity evidence: 34 GTR2 GDBs -> 32 paired both keys (32/32 co-occur), 2 neither; equal PitGroup/Vehicles counts 32/32; `Vehicles=2` all 32 paired; entry count <= AIW regular-team count. Velopark regen confirmed PitOrder once, 17 entries, 40 added/0 removed GDB lines, other GDB bytes unchanged (scratch deleted). Fixed GDB/PitOrder code existed only as uncommitted WIP; it was intentionally discarded after the runtime result below (board disposition recorded per planner #22 — not accidental loss); sentinel synthesis from `874db42` remains intact.
