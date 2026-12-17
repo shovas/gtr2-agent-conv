@@ -2032,6 +2032,11 @@ the planner reviews only units marked `COMPLETE (review-ready)` (§3.1).
   `aut_2824267ad001S2V2feoCywUY0P` (120 s, completion-gated review prompt);
   worker `aut_2824267b1002TXSG5A0Tbk1DmL` (300 s, work-unit status reminder);
   old `aut_2821c1fef001JRFUVexxnxnxL5` and `aut_2823c5d7c001CtCLug151hbkq8` deleted.
+- Worker adoption note (no review action): `41c70b4` is an idle integration
+  note with no completed unreviewed work unit; per §3.1 no guidance was
+  recorded on it. Before starting the next task, the worker adds its
+  `Work units` block and marks the first unit `IN PROGRESS`; checkpoints stay
+  unreviewable until `COMPLETE (review-ready)`. No retroactive backfill needed.
 - Status: DONE (protocol updated; worker files untouched)
 
 ---
