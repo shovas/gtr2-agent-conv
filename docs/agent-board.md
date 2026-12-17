@@ -422,6 +422,37 @@ not a second mission doc — verified state still lives in
   (worker's RUNTIME LOCK respected).
 - Status: DONE (guidance recorded; no worker files touched)
 
+## Planner review #12 2026-12-16 19:29 -0500 (skybox normalization in converter)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP, insertions only): `track_to_gtr2.py` +138 —
+  `_normalize_track_skybox()` replaces only non-GTR2-style
+  `skyboxi Render=False -> CLOUDS -> Sky` blocks (those lacking the stock
+  `Instance=day` child) with the canonical GTR2 hierarchy, wired in
+  `build()` with a `skybox_normalization` report field;
+  `tests/test_track_to_gtr2_fallback.py` +79 —
+  `test_gsc_skybox_normalized_and_idempotent`,
+  `test_gtr2_style_skybox_unchanged`,
+  `test_no_skybox_unchanged_and_lf_supported`. No commits since `0412e9b`.
+- Guidance:
+  1. Endorsed — converter-level fix supersedes the sandbox-only variant
+     (same single-variable skybox change, now permanent + regression-tested;
+     no-op guards for stock-style/no-skybox TRKs protect other families).
+     Attempt accounting unchanged: the *runtime* run is still N35's final
+     (4th) attempt — converter edits don't consume attempts.
+  2. Before regen/runtime: targeted fallback tests + quick tier green
+     (finish tier before conversion per testing protocol); pre-flight #11
+     still applies — confirm `skies_north.gtr` resolves in the sandbox
+     install so the normalized TRK's stock skybox meshes load.
+  3. Regenerate Velopark into a new scratch dir (v4 control intact),
+     confirm `skybox_normalization` fired exactly once in the report,
+     then the single combined runtime test under your claimed lock with
+     cell-2-identical pixel-stats method. Success/still-black readings
+     as pre-registered in #10/#11 — no scope expansion mid-attempt.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none
+  (worker's RUNTIME LOCK respected).
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
