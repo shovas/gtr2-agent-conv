@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 18:46:18 -0500 - Staged SCE/AMS embedded-scene regeneration batch 10 (10 layouts clean, AIW-bearing)
+
+- Per planner #64 staged full-regeneration work: regenerated+audited SCE `BuenosAires` `BuenosAires`, `BuenosAires12`, `BuenosAires15`, `BuenosAires8` (shared location content reuse; 126.9 s first, 14.0-14.6 s reuse) -> **1,803, 1,807, 1,825, 1,750 mesh refs**; AMS `BuenosAires` `BuenosAires`, `BuenosAires12`, `BuenosAires15`, `BuenosAires7`, `BuenosAires8`, `BuenosAires9` (99.7 s first, 8.0-14.3 s reuse; all AIW-bearing) -> **1,719, 1,724, 1,743, 1,679, 1,666, 1,689 mesh refs**. All 10 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 17,405 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 38/70 layouts**, **AMS 46/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch10_buenosaires_20261217.json`; archive manifest/README synced (2,055 entries / 147,237,444 bytes; 2,056 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 38.9 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 18:33:49 -0500 - Staged SCE/AMS embedded-scene regeneration batch 9 (10 layouts clean, AIW-bearing)
 
 - Per planner #63 staged full-regeneration work: regenerated+audited SCE `Kansai` `Kansai`, `KansaiEast` (shared location content reuse; 160.4 s first, 15.9 s reuse) -> **1,807, 1,193 mesh refs**; AMS `Kansai` `Kansai`, `KansaiClassic`, `KansaiDrift`, `KansaiEast`, `KansaiGP`, `KansaiGP17`, `KansaiST`, `KansaiWest` (195.5 s first, 12.3-21.3 s reuse; all 8 AIW-bearing) -> **1,924, 1,912, 1,318, 1,295, 1,926, 1,926, 1,310, 1,521 mesh refs**. All 10 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 16,132 mesh refs vs 0 before baseline; scratch cleaned.
