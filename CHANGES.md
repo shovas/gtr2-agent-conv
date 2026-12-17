@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 15:22:02 -0500 - Track audit texture-reference diagnostics
+
+- `track_package_report.audit_package` now parses sampled GMT material strings for texture filenames, reporting `texture_refs_sampled`, `resolved_texture_refs`, and unique `unresolved_texture_names` resolved by basename across package/content loose files, local/content `.gtr`/`.mas` archive member names, and stock GTR2 shared assets. Diagnostics do not alter hard problem counts; CLI audit output prints `tex=resolved/sampled`.
+- Added synthetic archive/loose/content/missing-ref fixture test in `tests/test_track_audit_extensions.py`; read-only audit of kept GSC Velopark v4 sample: 5 sampled GMTs, 35/35 texture refs resolved, 0 unresolved, 0 material warnings.
+- Evidence archived `../gtr2-project-archive/conversion-reports/tracks/track_texture_diagnostics_velopark_20261217.json`; archive manifest/README synced (2,042 entries / 147,121,593 bytes). Tests: targeted track audit/harness/install/rar suites 31 OK; docs consistency 8/8; quick **57 modules / 442 tests, 0 failures / 0 errors / 8 skipped, 48.0 s**. Normal/full not rerun.
+
 ## 2026-12-17 15:16:37 -0500 - Mission truth closure: mark N3 and N9 complete/classified
 
 - Reconciled `docs/current-mission.md` N3/N9 cards, §13.1 queue rows and §13.4.1 entries to DONE/CLASSIFIED 2026-12-17 with verified completed-corpus evidence (GTL/GTR1/RF1/Race07/AMS/SCE/GSC/Copa/BMW/TopRace/Superleague/TC2000/Lexus/Volvo/RaceRoom1-2/F1 2000-2002/F1CS2000/F1C/NT2004/NSR/NT2003/SCGT) and source-side/classified residuals; historical batch log preserved and marked superseded/resolved. No code changes.

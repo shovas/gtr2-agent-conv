@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 15:22:02 -0500
+- N15 track texture diagnostics: `track_package_report.audit_package` parses
+  sampled GMT material texture refs and reports `texture_refs_sampled` /
+  `resolved_texture_refs` / unique `unresolved_texture_names`, resolved across
+  package/content loose files, local/content `.gtr`/`.mas` members and stock
+  GTR2 shared assets (diagnostic only, not hard problems); CLI prints
+  `tex=resolved/sampled`; synthetic archive/loose/content/missing fixture test
+  added; kept GSC Velopark v4 read-only sample 5 GMTs/35 refs/35 resolved/0
+  unresolved (`track_texture_diagnostics_velopark_20261217.json`).
+
 ## 2026-12-17 15:16:37 -0500
 - Mission N3/N9 truth closure: updated cards, §13.1 queue rows and §13.4.1
   entries to DONE/CLASSIFIED 2026-12-17 with full per-family vehicle batch

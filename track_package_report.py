@@ -145,6 +145,8 @@ def audit_package(package: Path, content_dir: Path | None = None,
         "hat_files": 0, "hat_gzip": 0, "hat_valid": 0, "hat_problems": [],
         "gmt_sampled": 0, "gmt_parse_errors": [], "material_warnings": 0,
         "material_warning_samples": [], "material_warning_names": {},
+        "texture_refs_sampled": 0, "resolved_texture_refs": 0,
+        "unresolved_texture_names": [],
     }
     trk_mesh_refs: set[str] = set()
     for trk in sorted(list(package.glob("*.trk")) + list(package.glob("*.TRK"))):
@@ -270,6 +272,18 @@ def audit_package(package: Path, content_dir: Path | None = None,
                 f"{rel}: {type(exc).__name__}: {exc}")
     if sample_gmt:
         seen = set()
+        # Diagnostic texture-name closure across package/content loose files,
+        # local/shared archives, and stock GTR2 shared location assets.
+        texture_index: set[str] = set(local) | set(content)
+        texture_index |= _stock_shared_mesh_names()
+        texture_roots = [package]
+        if content_dir is not None and Path(content_dir).is_dir():
+            texture_roots.append(Path(content_dir))
+        for texture_root in texture_roots:
+            for archive in texture_root.rglob("*"):
+                if (archive.is_file()
+                        and archive.suffix.lower() in (".gtr", ".mas")):
+                    texture_index |= _archive_member_names(archive)
 
         def sample_gmt_payload(label: str, data: bytes) -> None:
             key = label.lower()
@@ -293,6 +307,19 @@ def audit_package(package: Path, content_dir: Path | None = None,
                                 else "unknown")
                         names = result["material_warning_names"]
                         names[name] = names.get(name, 0) + 1
+                    for material in getattr(parsed, "materials", []):
+                        for text in getattr(material, "strings", []):
+                            if not re.search(
+                                    r"\.(?:dds|tga|bmp|jpe?g|png)$",
+                                    text, re.I):
+                                continue
+                            result["texture_refs_sampled"] += 1
+                            base = Path(
+                                text.replace("\\", "/")).name.lower()
+                            if base in texture_index:
+                                result["resolved_texture_refs"] += 1
+                            elif base not in result["unresolved_texture_names"]:
+                                result["unresolved_texture_names"].append(base)
             except Exception as exc:
                 result["gmt_parse_errors"].append(
                     f"{label}: {type(exc).__name__}: {exc}")
@@ -375,7 +402,9 @@ def main(argv: list[str]) -> int:
                   f"aiw={len(res['aiw_problems'])} gdb={len(res['gdb_problems'])} "
                   f"hat={res['hat_files']}/{len(res['hat_problems'])} "
                   f"gmt={res['gmt_sampled']}/{len(res['gmt_parse_errors'])} "
-                  f"matwarn={res['material_warnings']}"
+                  f"matwarn={res['material_warnings']} "
+                  f"tex={res['resolved_texture_refs']}/"
+                  f"{res['texture_refs_sampled']}"
                   + (f" missing_refs={res['missing_mas'][:4]}" if res['missing_mas'] else "")
                   + (f" missing_mesh={res['missing_trk_meshes'][:4]}" if res['missing_trk_meshes'] else ""))
             if problems:

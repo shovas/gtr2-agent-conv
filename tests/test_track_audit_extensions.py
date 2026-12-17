@@ -144,6 +144,51 @@ class TrackAuditExtensionsTest(unittest.TestCase):
             self.assertIn("lacks a SimBin prefix",
                           res["material_warning_samples"][0]["warning"])
 
+    def test_sampled_texture_refs_resolve_archive_loose_content_and_missing(self):
+        import types
+        from unittest import mock
+        import gmt_format
+        import validate_materials
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = root / "TexPkg"
+            content = root / "content"
+            pkg.mkdir()
+            content.mkdir()
+            entries = [
+                mas_tool.Entry(name="body.gmt", offset=0, size=4,
+                               zsize=0, data=b"fake"),
+                mas_tool.Entry(name="body.dds", offset=0, size=4,
+                               zsize=0, data=b"DDS "),
+            ]
+            mas_tool.write_archive(pkg / "Track.gtr", entries, mas_type=0)
+            (pkg / "loose.tga").write_bytes(b"TGA")
+            (content / "content.dds").write_bytes(b"DDS ")
+            parsed = types.SimpleNamespace(
+                meshes=[object()],
+                materials=[types.SimpleNamespace(strings=[
+                    "Textures\\Body.DDS", "loose.tga", "content.dds",
+                    "missing.tga", "missing.tga"])])
+            with mock.patch.object(gmt_format, "parse_gmt",
+                                   return_value=parsed), \
+                 mock.patch.object(validate_materials, "check_gmt",
+                                   return_value=[]):
+                res = reporter.audit_package(
+                    pkg, content_dir=content, sample_gmt=1)
+                self.assertEqual(res["gmt_sampled"], 1)
+                self.assertEqual(res["texture_refs_sampled"], 5)
+                self.assertEqual(res["resolved_texture_refs"], 3)
+                self.assertEqual(res["unresolved_texture_names"],
+                                 ["missing.tga"])
+                (pkg / "missing.tga").write_bytes(b"TGA")
+                res2 = reporter.audit_package(
+                    pkg, content_dir=content, sample_gmt=1)
+                self.assertEqual(res2["texture_refs_sampled"], 5)
+                self.assertEqual(res2["resolved_texture_refs"], 5)
+                self.assertEqual(res2["unresolved_texture_names"], [])
+                self.assertEqual(res2["gmt_parse_errors"], [])
+
     def test_stock_hat_validates_when_corpus_present(self):
         hdir = CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
         hats = sorted(hdir.glob("*.hat")) if hdir.is_dir() else []
