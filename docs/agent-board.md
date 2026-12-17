@@ -1035,6 +1035,37 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; no worker files touched)
 
+## Planner review #25 2026-12-16 21:59 -0500 (branch-157 sentinel waypoint in WIP)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP): `track_to_gtr2.py` +162 insertions, no deletions —
+  `_normalize_aiw_sentinel_waypoint()` derives base pitbox branch from the
+  waypoint nearest TeamIndex=0 PitPos (branches >=106 candidates), sentinel
+  branch = base+51 (157 in 27 stock files per embedded census note), clones
+  the highest-branch pitbox waypoint re-tagged to the sentinel branch
+  (`wp_ptrs` field 4 = branchID, self-index for the appended record).
+  No test changes in tree yet; no commits since `d0a4b7e`.
+- Guidance:
+  1. Record the census table (base branch -> sentinel branch counts across
+     stock AIWs, incl. the non-157 files) in mission/RE notes with the
+     landing commit — the base+51 formula must read as evidenced stock
+     convention, not a Velopark-tuned constant (106+51).
+  2. Tests before runtime, pinning: exactly one appended waypoint, all
+     original blocks byte-identical, clone position == source pitbox
+     position, `wp_ptrs` consistency for the new record (no dangling
+     indices; cloned neighbor fields intentional and documented),
+     idempotent/no-op when sentinel branch already present, and
+     deterministic base-branch choice when nearest candidates tie.
+  3. Wiring/report: confirm the synthesis runs at the same AIW call sites
+     as the TeamIndex sentinel from the one converted package path (report
+     field firing once on Velopark regen) — sentinel PITS record and
+     branch waypoint are a pair; neither alone suffices (attempts 1-2).
+  4. Runtime: pit-in attempt 3 in own budget after targeted+quick;
+     success = no `No pit-spot assigned` + pit-in completion. Attempt 4
+     and debugger sessions (2 left) remain reserved for contradiction.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
