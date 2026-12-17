@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 16:31:43 -0500
+- Planner #52 bounded embedded-scene regeneration set: SCE `Salvador/SalvadorStockCar`
+  1 TRK/8 MAS refs/895 mesh refs (embedded scene + embedded AdPack, 96.5 s jobs=4);
+  AMS `Brasilia/Brasilia` 1 TRK/9 MAS refs/1,036 mesh refs (exact non-FT embedded
+  scene over FT, 129.9 s); AMS `Caruaru/Caruaru` loose-scene control 1 TRK/9 MAS
+  refs/665 mesh refs (`scn_source=Caruaru.scn`, 84.6 s); all 0 missing
+  MAS/meshes/scene/GDB/AIW/material problems, skybox normalized
+  (`sce_ams_embedded_scene_regen_set_20261217.json`). Old pre-fix packages remain
+  structural/empty-scene; normal tier still to run before broad regen/push.
+
 ## 2026-12-17 16:22:14 -0500
 - AMS embedded-scene representative verification: full Automobilista
   `Ortona/Ortona1` conversion+audit (`jobs=4`, 64.8 s) used embedded

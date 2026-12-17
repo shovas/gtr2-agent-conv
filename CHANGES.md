@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 16:31:43 -0500 - Bounded SCE/AMS embedded-scene regeneration set (planner #52)
+
+- Regenerated and audited three representative layouts with embedded scene resolution (`jobs=4`, scratch cleaned): SCE `Salvador/SalvadorStockCar` (embedded GSC.exe scene + embedded `ReizaCommon/AdPackStockcar.MAS`, 96.5 s) -> **1 TRK / 8 MAS refs / 895 mesh refs**; AMS `Brasilia/Brasilia` (embedded AMS.exe exact non-FT `Brasilia.scn` over `BrasiliaFT.scn`, 129.9 s) -> **1 TRK / 9 MAS refs / 1,036 mesh refs**; AMS `Caruaru/Caruaru` loose-scene control (`scn_source=Caruaru.scn`, 84.6 s) -> **1 TRK / 9 MAS refs / 665 mesh refs**. All three: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized.
+- Evidence archived `conversion-reports/tracks/sce_ams_embedded_scene_regen_set_20261217.json`; archive manifest/README synced (2,045 entries / 147,126,986 bytes; 2,046 files on disk). Updated `docs/conversion-matrix.md`, `docs/simulator-coverage.md`, `docs/negative-results-index.md` §12, and mission §2.2 with regenerated-package results while old pre-fix archived packages remain explicitly structural/empty-scene until regenerated. Per planner #52, normal tier remains scheduled before broad corpus regeneration/push.
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 83.8 s** (over 60 s budget under host load; `test_simbin_text_tool` 71.0 s). Normal/full not rerun (normal tier still pending per #52).
+
 ## 2026-12-17 16:22:14 -0500 - Verify Automobilista embedded-scene representative conversion
 
 - Full Automobilista `Ortona/Ortona1` conversion+audit with `track_to_gtr2.build(jobs=4)` now uses the embedded `AMS.exe` scene (`embedded:AMS.exe:GameData/Locations/Ortona/Ortona1/ortona1.scn`) and loose ReizaCommon shared archives: 64.8 s, **1 TRK / 8 MAS refs / 677 mesh refs / 0 missing MAS or mesh refs / 0 scene problems**, 0 GDB/AIW/material problems, skybox normalized.
