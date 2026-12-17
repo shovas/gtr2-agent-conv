@@ -2238,12 +2238,12 @@ unit is in progress (§3.1).
 - Task: N4 audit integration — add aggregate audit summary to `vehicle_batch` reports and surface batch audit via `conversion_status --vehicle-report`
 - Claimed files: `vehicle_batch.py`, `conversion_status.py`, `tests/test_vehicle_batch.py`, `tests/test_conversion_status.py`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
 - Locks: TEST LOCK quick claimed; no conversion/runtime locks
-- Started: 2026-12-17 14:36 -0500
+- Started: 2026-12-17 14:36 -0500; updated 2026-12-17 14:40:12 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | N4 audit integration: preserve exact per-package audit counts (not truncated samples), aggregate `audit_summary` in `vehicle_batch` summary/report including taxonomy/material/external/source-compare counts and resume results; add `conversion_status --vehicle-report` audit summary; tests cover exact >10 counts and aggregation; mission/changelogs/board updated; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 14:36 -0500 |
-- Status: ACTIVE
+  | WU-1 | N4 audit integration: preserve exact per-package audit counts (not truncated samples), aggregate `audit_summary` in `vehicle_batch` summary/report including taxonomy/material/external/source-compare counts and resume results; add `conversion_status --vehicle-report` audit summary; tests cover exact >10 counts and aggregation; mission/changelogs/board updated; quick + docs-consistency green | COMPLETE (review-ready) | `6c0c807`, `1dc8608` | `vehicle_batch`: compact `counts` + `issue_taxonomy` (exact past 10-item truncation), `summarize_audits()` + `summary.audit_summary` (packages/problems/cars/CAS/archives/members/GMT samples, missing-vs-external counts, material/physics warnings, source-compare compared/errors/differences, taxonomy; skipped/resumed results included); `conversion_status --vehicle-report JSON` stored or legacy fallback (validated archived GTL 29 packages/96 cars/0 problems; AMS 45 packages/1,310 cars, 43 converted/2 invalid/3 source-side missing-HDV refs); tests added (exact >10 counts, compact+legacy aggregation, resume inclusion, CLI JSON/text/error); targeted `tests.test_vehicle_batch` + `tests.test_conversion_status` 18 OK; docs consistency 8/8; quick **57 modules / 437 tests, 0 failures / 0 errors / 8 skipped, 46.7 s**; normal/full not rerun; mission N4 remains partial for legacy whole-game driver audit wiring/taxonomy fixture audit |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `1dc8608`; no new planner guidance since #48 (worker fallback to current mission N4); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update
 
 ---
 
