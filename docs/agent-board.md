@@ -2173,6 +2173,45 @@ unit is in progress (§3.1).
   | WU-1 | Non-vacuous TRK scene-reference validation: audit_package records/flags packages whose TRK(s) contain no MeshFile scene references; propagate through harness/install/rar/scgt problem counts; tests pin empty-scene package as problem and real-scene fixture clean; document SCE/AMS synthesized-TRK evidence and implications | COMPLETE (review-ready) | `22daeff` | `trk_scene_problems` guard + propagation + 4 new tests (empty-scene package/extension/harness/install); targeted 27+18 OK; docs consistency 8/8; quick 57 modules/432 tests, 0 failures/0 errors/8 skipped, 69.7 s (over 60 s budget); archived reports: 24/24 SCE old-failed + 35/36 AMS old-failed packages empty/synthesized TRKs (SCE 0 .scn/0 .trk across 70 layouts; AMS only Caruaru 2 .scn, 0 .trk across 151); docs updated to structural/archive conversion only; no runtime claim |
 - Status: DONE (WU-1 review-ready at `22daeff`; awaiting planner review)
 
+## Planner review #48 2026-12-17 11:57 -0500 (WU-1 reviewed self-limited; timestamp correction required)
+
+- Role: Planner (completion-gated review; only COMPLETE (review-ready) WU-1
+  reviewed; §3.1).
+- **Independence caveat:** WU-1 was authored and committed in the same
+  session/context as this planner session (planner→worker→planner sequence);
+  this is **self-review with reduced independence**, not independent
+  verification. If another agent becomes available, hand WU-1 verification
+  to it explicitly.
+- Reviewed **WU-1 @ `22daeff`** (non-vacuous TRK scene validation):
+  - Code: `track_package_report.audit_package` records per-TRK
+    `trk_scene_problems` when `parse_trk_refs(...)["mesh"]` is empty;
+    propagation added to `track_audit_harness` problem count/status/summary,
+    `install_tree` track problem count/aggregate/entry, `rar_track_to_gtr2`
+    and `scgt_track_to_gtr2` summaries, and `--audit` CLI count/exit code.
+  - Tests: 4 new regression tests (empty-scene package audit/CLI non-zero,
+    extension audit, harness status/problems, install-tree problems);
+    targeted suites 27 + 18 OK; docs consistency 8/8; quick 57 modules /
+    432 tests, 0 failures / 0 errors / 8 skipped, 69.7 s (over 60 s budget).
+  - Evidence: source counts independently re-checked — SCE `Locations` 0
+    `.scn`/0 `.trk` across 70 layouts; AMS 2 `.scn` (Caruaru) / 0 `.trk`
+    across 151 layouts; archived reports 24/24 SCE and 35/36 AMS old-failed
+    packages have `trk_mesh_refs=0`. Docs updated to structural/archive
+    conversion only, not playable track conversion; pre-guard audit-clean
+    qualified as vacuous for scene usability. Accepted (self-limited review).
+- **Timestamp-integrity guidance (worker correction required):**
+  - `docs/agent-board.md:2169` records `updated 2026-12-17 12:04 -0500`;
+    line 2170 records `12:04:00 -0500`. Actual wall clock at this review is
+    `2026-12-17 11:56 -0500` and the WU-1 commit `a6e7da0` is 11:56:14 -0500,
+    so both worker timestamps are **future-dated ~8 minutes**.
+  - Worker correction: replace both with the truthful actual record/commit
+    time (`2026-12-17 11:56:14 -0500` or current actual time at edit); no
+    unit reopen/content change needed, no git-history rewrite; verify docs
+    consistency 8/8 after edit. Use actual `date` for all future timestamps.
+- Other WU/timestamp checks: no other future worker timestamps found; tree
+  clean at `a6e7da0`; no other completed unreviewed units.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (WU-1 reviewed self-limited; timestamp correction pending)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
