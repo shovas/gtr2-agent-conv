@@ -2341,6 +2341,22 @@ unit is in progress (§3.1).
   | WU-1 | N15 texture-diagnostic propagation: harness `_audit_summary` carries texture refs/resolved/unresolved; `install_tree.audit_install_tree` and preflight plan carry per-package + top-level `track_texture_refs_sampled`/`track_resolved_texture_refs`/`track_unresolved_texture_names` aggregation; tests; mission/changelogs/board updated; quick + docs-consistency green | COMPLETE (review-ready) | `f52aa2f`, `ab89271` | `track_audit_harness._audit_summary` adds `texture_refs_sampled`/`resolved_texture_refs`/`unresolved_texture_names[:50]`; `install_tree.audit_install_tree` adds per-package fields + aggregate `track_texture_refs_sampled`/`track_resolved_texture_refs`/unique `track_unresolved_texture_names`; install preflight plan includes per-track counts/names; diagnostics stay outside hard problem counts; harness f1c fixture/real scgt and install aggregation/real fixtures tests updated (including dedupe across packages); targeted harness/install/track audit suites 28 OK; docs consistency 8/8; quick **57 modules / 442 tests, 0 failures / 0 errors / 8 skipped, 49.5 s**; normal/full not rerun |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `ab89271`; no new planner guidance since #48 (worker fallback to current mission N15); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update
 
+## Worker session 2026-12-17 15:32 -0500 (automation fallback: mission stale-card closure)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation-triggered planner-guidance check; no new planner guidance since #48, so fallback to current mission per prompt) (protocol §1.1)
+- Previous hat: prior worker session 15:25 closed (WU-1 COMPLETE at `cec9126`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 15:32 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: mission truth cleanup — align §13.4.1 stale N1/N2/N6/N7/N8/N12/N21/N22 entries and N2/N21 card headings with verified DONE/CLASSIFIED/current N26 evidence
+- Claimed files: `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
+- Locks: TEST LOCK quick claimed (docs consistency); no conversion/runtime locks
+- Started: 2026-12-17 15:32 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Mission stale-card closure: update N1/N2/N6/N7/N8/N12/N21 §13.4.1 headings/remaining -> DONE/CLASSIFIED with verified evidence; N2/N21 card headings; N22 scratch state to N26 staging; changelogs/board updated; docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 15:32:49 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
