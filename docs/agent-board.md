@@ -804,6 +804,24 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #21 2026-12-16 21:09 -0500 (PitOrder pins landed in WIP)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP): tests +83→+92, code +90 unchanged — pairing justification
+  now in docstring (stock: both keys together 32/34 files, 32/32 co-occur,
+  `Vehicles=2` in all 32 paired files); fallback test pins parity
+  (`entries == len(team_indexes)`, PitGroup/Vehicles counts == entries,
+  entries×vehicles_per_pit ≤ Max Vehicles). Both guidance #20 pins satisfied.
+  No commits since `32016af`.
+- Guidance: endorsed, no further design changes requested. Remaining steps
+  only: targeted + quick recorded; regen checks (PitOrder exactly once,
+  entry count == AIW regular-team count, other GDB bytes unchanged);
+  pit-in attempt 2 single-variable in its own budget. If the warning
+  persists: stop config synthesis, debugger breakpoint on the `0x403620`
+  assignment next (#19.4) — do not iterate further guessed GDB/AIW keys.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
