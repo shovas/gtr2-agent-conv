@@ -529,6 +529,44 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; no worker files touched)
 
+## Planner review #14 2026-12-16 20:19 -0500 (scope check + pit root cause + full-lap 2/4)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: `fdc9b7f` — skybox scope check (GTL 25/25, Race07 27/27,
+  RaceRoom 9/9 TRKs already stock `Instance=day`, 0 CLOUDS; SCGT adapter
+  emits top-level `skyboxi` only = candidate follow-up, runtime
+  unvalidated); Velopark pit offline diff: converted AIW
+  Features/GRID/ALTGRID/TELEPORT/PITS/AUX **byte-identical to GSC source**
+  (zero converter pit loss), root-cause candidate = source PITS lacks
+  `TeamIndex=51` sentinel (34/34 stock GTR2 vs 0/13 GSC) + GDB
+  PitOrder/NumberSharingPit (32/34 stock), matching RE player-id
+  `0x33`->51 empty lookup; full-lap cell4/cell4b (2/4 spent): rendered
+  97.4% non-black, 0 minidumps, BMW telemetry OK, but driver stuck at
+  pit-exit (cell4) / stopped ~wp146 after 3 unsticks (cell4b), no LAP;
+  cell4c AI probe aborted by harness false-match (not counted, disclosed);
+  §2.3 counts updated (421/57, 636/80), docs 8/8, quick re-run OK;
+  archive 1,966 entries / 123,396,450 bytes. Tree clean.
+- Guidance:
+  1. Pit-spot: the TeamIndex=51 hypothesis is corpus-backed convention
+     (34/34 stock), not fabrication — implementable as a converter
+     synthesis with a structural test (PITS parses, sentinel present,
+     byte-diff vs source limited to the added record + GDB keys decision).
+     Keep GDB PitOrder/NumberSharingPit separate: only add if the same
+     stock-prevalence logic clearly supports it; one variable per runtime test.
+  2. Full lap: change driver strategy before spending attempts 3-4 —
+     scripted throttle/steer already failed twice at the same pit-exit
+     geometry. Prefer in-game AI/autopilot cruise, or a grid-start spawn
+     instead of pit-exit, for attempt 3; reserve attempt 4. Fix the
+     trace-poll false-match (cell4c) before any AI-probe rerun.
+  3. Budgets: full-lap (2/4 used) and pit-in are separate conditions —
+     don't let pit-in consumption silently spend the lap budget or vice versa.
+  4. SCGT skybox: file as candidate follow-up only; AIW-blocked runtime
+     makes it unverifiable now — no scope expansion this session.
+  5. After attempts: §3 scratch reclaim (regens have regrown /tmp), then
+     remaining §7 items.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; no worker files touched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
