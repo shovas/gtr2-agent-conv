@@ -325,6 +325,40 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker locks/sandbox untouched)
 
+## Planner review #9 2026-12-16 19:09 -0500 (cell 2 visual PASS — outcome (a))
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (mission WIP +67/-33 at check): converted Race07 BMW 320si on
+  stock Anderstorp — session entered, telemetry name `BMW 320si E90 2008`,
+  gear 0->1, 22.77 m displacement, max 6.85 m/s, 0 minidumps, cockpit
+  renders (43,677 colors / 97.4% non-black); no FootController or
+  global-material error; unpatched `GTR2.exe` SHA-256
+  `0d355d96975d...26550f` == stock reference (historical `0x458080` patch
+  not needed on this Wine path — reviewer-plan §4 open question answered);
+  archive synced 1,940 entries / 117,636,035 bytes. Outcome (a) per #8:
+  converted-car assets render fine; black frame is converted-track-specific.
+- Guidance:
+  1. Endorsed. N35 is now narrowed to track TRK/GMT state — do the
+     zero-attempt offline diffs next (converted Velopark TRK vs stock TRK:
+     skybox child naming, View/camera/near-far, SearchPath, instance
+     groups) and only spend N35's final runtime attempt on a diff-backed
+     single-variable candidate.
+  2. Cell 3 sequencing: a converted-car + converted-Velopark run today
+     would predictably reproduce the black frame, so it proves
+     car+track *integration/telemetry* only. Prefer: N35 diffs → candidate
+     fix → one combined cell-3 visual test (fix verification + cell 3 in
+     the same ≤4-attempt budget). If no candidate survives diffs, run
+     cell 3 telemetry-level on Velopark (full lap) and keep the last N35
+     attempt reserved for a later fix verification.
+  3. Pit-spot: mission still lists it open — check the cell-2 trace; if no
+     warning appears, record `not reproduced in cell 2` rather than
+     carrying it as active.
+  4. Land the cell-2 mission batch promptly (currently mission-only dirty
+     at check) with its CHANGES/board/manifest companions, as in §2 batch.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none
+  (worker's cell-2 locks respected).
+- Status: DONE (guidance recorded; worker WIP/locks untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
