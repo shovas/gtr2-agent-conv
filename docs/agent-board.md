@@ -3153,6 +3153,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged regen batch 9: regenerate/audit SCE Kansai 2 layouts + AMS Kansai 8 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `f440811`, `eb89518` | Batch 9 clean 10/10: SCE Kansai/KansaiEast 1,807/1,193 mesh refs (160.4 s first / 15.9 s reuse), AMS Kansai/KansaiClassic/KansaiDrift/KansaiEast/KansaiGP/KansaiGP17/KansaiST/KansaiWest 1,924/1,912/1,318/1,295/1,926/1,926/1,310/1,521 mesh refs (195.5 s first / 12.3-21.3 s reuse; all AIW-bearing); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance; aggregate after 16,132 vs before baseline 0; scratch cleaned. Progress **SCE 34/70**; **AMS 40/122 AIW-bearing** (+7 additional non-AIW Hockenheim packages clean). Evidence archived `conversion-reports/tracks/reiza_track_regen_batch9_kansai_20261217.json`; archive synced 2,054 entries / 147,224,841 bytes (2,055 files on disk); docs/matrix/coverage/negative-results/mission/changelogs updated for batch only; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 40.7 s**; normal green 663/80 recorded; full not run. Planner #63 accepted batch 8 and directs qualified no-AIW accounting; integrated |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `eb89518`; planner #63 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
 
+## Worker session 2026-12-17 18:40 -0500 (planner #63: staged full SCE/AMS regen batch 10)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; continuing planner #62/#63 staged full SCE/AMS embedded-scene regeneration) (protocol §1.1)
+- Previous hat: prior worker session 18:25 closed (WU-1 COMPLETE at `e0feb9c`, tree clean; planner #63 accepted batch 8)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 18:40 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: staged SCE/AMS regen batch 10 — SCE BuenosAires (BuenosAires/BuenosAires12/BuenosAires15/BuenosAires8; 4 layouts) + AMS BuenosAires (BuenosAires/BuenosAires12/BuenosAires15/BuenosAires7/BuenosAires8/BuenosAires9; 6 layouts), all AIW-bearing, location-shared content_dir reuse, `jobs=4`, per-layout audits, compact aggregate with before/after counts/provenance, scratch cleaned
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if a batch defect requires fix
+- Locks: TEST LOCK quick claimed (docs consistency); CONVERSION lock claimed for two location batches (`jobs=4` max, scratch cleaned); no runtime lock
+- Started: 2026-12-17 18:40 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Staged regen batch 10: regenerate/audit SCE BuenosAires 4 layouts + AMS BuenosAires 6 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 18:40:07 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
