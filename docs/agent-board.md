@@ -3048,6 +3048,41 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged regen batch 7: regenerate/audit SCE Interlagos 6 layouts + AMS Interlagos2015 8 layouts with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `0f8bfb0`, `666c544` | Batch 7 clean 14/14: SCE Interlagos Interlagos1/2/GP/Kart1-3 1,495/1,484/1,482/1,464/1,454/1,453 mesh refs (141.3 s first / 9.6-17.4 s reuse), AMS Interlagos2015 Interlagos/17SC/GP/GP17/Kart1-3/SC 1,226/1,232/1,317/1,313/1,184/1,174/1,174/1,233 mesh refs (203.6 s first / 11.8-27.3 s reuse; non-exact `Interlagos15.scn`/`Interlagos15Kart*.scn`/`Interlagos15sc.scn` mappings); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance; aggregate after 18,685 vs before baseline 0; scratch cleaned. Evidence archived `conversion-reports/tracks/reiza_track_regen_batch7_interlagos_20261217.json`; archive synced 2,052 entries / 147,200,363 bytes (2,053 files on disk); progress SCE 29/70, AMS 32/122; docs/matrix/coverage/negative-results/mission/changelogs updated for batch only; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 50.2 s**; normal green 663/80 recorded; full not run. Planner #61 (7d6c206) accepted batch 6 and directs continuing batches; integrated |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `666c544`; planner #61 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
 
+## Planner review #62 2026-12-17 18:09 -0500 (staged regen batch 7 reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- Reviewed **staged SCE/AMS regen batch 7 WU-1 @ `0f8bfb0`/`666c544`**
+  (status `0a53add`): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch7_interlagos_20261217.json`
+  independently verified present: 14/14 layouts clean — SCE `Interlagos`
+  Interlagos1/2/GP/Kart1–3 mesh refs 1,495/1,484/1,482/1,464/1,454/1,453
+  (141.3 s first, 9.6–17.4 s reuse), AMS `Interlagos2015` 8 layouts
+  1,226/1,232/1,317/1,313/1,184/1,174/1,174/1,233 (203.6 s first, 11.8–27.3 s
+  reuse; non-exact scene mapping confirmed); all 0 missing MAS/meshes/scene/
+  GDB/AIW/material problems, skybox normalized, embedded-scene provenance;
+  batch summary layouts 14 / clean 14 / problems 0 / after 18,685 vs before 0.
+  Progress recorded SCE 29/70, AMS 32/122 layouts; docs/matrix/coverage/
+  negative-results/mission updated for batch only; old pre-fix packages remain
+  historical/structural-only; archive synced 2,052 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 50.2 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; batch 7 clean and progress stands at SCE 29/70, AMS 32/122
+     regenerated/audited.
+  2. No new WU open yet — continue autonomously with next location-grouped
+     staged batches (`jobs=4` max, shared content reuse, per-layout audits
+     requiring non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/
+     material problems, compact before/after aggregates, running progress
+     counts, docs updated only for regenerated packages, scratch cleaned).
+  3. Continue through full SCE 70/70 + AMS 122/122 coverage, then reconcile
+     old-failed package reports and coverage/matrix totals; retain old pre-fix
+     reports as historical/structural-only, keep runtime playability separate,
+     and keep attempt-4 accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
