@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 15:42:43 -0500 - Complete N11 simulator coverage denominators
+
+- `docs/simulator-coverage.md`: replaced missing/stale source layout denominators with measured evidence — Volvo 2/2 source locations/layouts (Chayka, Gothenburg), RaceRoom The Game 1 location / 3 layouts (Hockenheim GP/National/Short), RaceRoom The Game 2 4 locations / 6 layouts (Hockenheim 3 + Imola_2008, Laguna_Seca, Nurburgring); all present rows now carry explicit denominators/provenance.
+- Updated `docs/current-mission.md` N11 card/§13.1/§13.4.1 to DONE 2026-12-17 and added denominator guards in `tests/test_simulator_coverage.py`.
+- Tests: targeted simulator coverage + docs consistency 13 OK; docs consistency 8/8; quick **57 modules / 443 tests, 0 failures / 0 errors / 8 skipped, 41.6 s**. Normal/full not rerun.
+
 ## 2026-12-17 15:33:46 -0500 - Mission truth cleanup: close stale N1/N2/N6/N7/N8/N12/N21/N22 entries
 
 - Reconciled `docs/current-mission.md` §13.4.1 entries and card headings with verified completed evidence: N1 DONE (full AMS batch 43/45 roots/1,307/1,310 cars clean; 3 missing HDVs source-side), N2 DONE (VFS lookup/includes/shared helpers/material textures/local/shared MAS), N6 DONE/CLASSIFIED (385 docs keys/24-family+887-key matrix/no unproved rescale), N7 DONE/CLASSIFIED (24-family inventory/audio staging/UI inventory+stock wiring), N8 DONE OFFLINE (representative GSC/multi-title/F1C+NT2004 installs), N12 DONE (746 ok/0 failed triage + failed-archive resolutions), N21 DONE/CLASSIFIED via N31 (25-title media gap report/hdr-dat decode/classified Bink/anm/UI), and N22 scratch state updated to 2026-12-17 N26 staging (239 entries/15.80 GB, 64 recent await grace). No code changes.

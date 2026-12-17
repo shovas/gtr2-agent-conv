@@ -95,6 +95,20 @@ class SimulatorCoverageTest(unittest.TestCase):
             self.assertTrue(base.split()[0] in self.matrix,
                             f"matrix lacks corpus mention for {name}")
 
+    def test_source_track_denominators_refreshed(self):
+        rows = self._rows()
+        volvo = " ".join(rows["Volvo – The Game"])
+        self.assertIn("2/2 layouts packaged", volvo)
+        self.assertIn("2/2 counted", volvo)
+        self.assertNotIn("layout denominator beyond packaged layouts", volvo)
+        rr1 = " ".join(rows["RaceRoom The Game"])
+        self.assertIn("1 location / 3 layouts", rr1)
+        self.assertIn("3/3 layouts packaged", rr1)
+        rr2 = " ".join(rows["RaceRoom The Game 2"])
+        self.assertIn("4 locations / 6 layouts", rr2)
+        self.assertIn("6/6 layouts packaged", rr2)
+        self.assertNotIn("not yet counted", self.doc)
+
     def test_stale_f1_scgt_and_runtime_rows_refreshed(self):
         rows = self._rows()
         for name in ("F1 2000", "F1 Championship Season 2000"):

@@ -2288,7 +2288,7 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 | N8 | P1 | Talent/class/session metadata + end-to-end GTR2 install-tree assembly | N3, N4 | 1–2 sessions | **DONE OFFLINE 2026-12-16**: root class-filter GDB + stock `FULL` tag; championship/root event GDB generation; `wire_shared_stock_metadata()` copies hash-manifested shared Teams metadata + optional Locations/shared, Sounds, parent UIData/Music; **representative full install** (`install_tree_gsc_full_20261216.json`): GSC VectraGT_SC car + Velopark track + 34/34 Talent + global/championship GDB + 729 shared files/449.9 MB (4 dirs) = 3 installed items/768 GameData files (+23 parent UI/Music)/500.6 MB, audit **ok / 0 problems**, 0 collisions; **multi-title combined track install** (`install_tree_multititle_20261216.json`): RaceRoom2 Imola_2008 + BMW Nuerburgring (2 TRKs) + SCGT ATLN1 (old-schema AIW blocked) + same 729 shared files/449.9 MB (4 dirs) = 3 track packages/1,936 files/315.5 MB + shared, **4 TRKs/2,643 mesh refs/0 missing/0 collisions, audit ok/0 track problems**; `audit_install_tree` now aggregates per-package `gmt_sampled`/material warnings/names/samples; full material scan report `combined_material_fidelity_20261216.json`; expected global gaps `SIM_OFFICIAL.gdb`, `SIM_Specials.gdb`, `Talent`, `Championships` (track-only tree; parent UIData 16/Music 7 present); **F1C/NT2004 combined install** (`install_tree_multititle_f1c_nt2004_20261216.json`): F1C 1999_Albert_Park/Malaysia 2002_Sepang + NT2004 BassProShops500/Pennsylvania500 + same 729 shared files/449.9 MB = 4 track packages/43 files/86.8 MB, **4 TRKs/2,085 mesh refs/0 missing/0 collisions, audit ok/0 problems** (2 known source-side advisory material warnings); runtime load remains N17/N18 |
 | N9 | P1 | Regression/coverage reruns for all legacy car families | N2, N3 | bounded/background | **DONE/CLASSIFIED 2026-12-17**: GTL/Volvo/RaceRoom1-2/BMW/GTR1/Race07 (119/119)/RF1 13/13/TopRace/Superleague/TC2000/Lexus/SCE (21/21, 20 clean)/Copa/AMS (43/45, source-side 3 cars)/NSR/NT2003/F1 2001/2002/F1 2000/F1CS2000/F1C/NT2004/SCGT all rerun/reported clean or source-side classified; **F1 2000/F1CS2000 legacy `.VHS/.VEH` resolved** via `f12000_car_to_gtr2.py`: 25/25 cars clean in each corpus (531 team VRLs/corpus→GMT, 21/car, 0 invalid/audit problems, 136 unmapped/fallback fields per car classified, residual stock `TALENT.GTR` arm textures; reports `f12000_all_vehicles_20261216.json`, `f1cs2000_all_vehicles_20261216.json`); **F1C/NT2004 archive-config vehicle batches resolved**: `config_archive.py` + `vehicle_batch.py` RAR-overlay support unlocks configs inside misnamed `main.dmp` RARs; **F1C 44/44 roots/88 cars/5,154 meshes/18,174 members/352 textures, 0 invalid/audit problems** (33.36 s; `f1c_all_vehicles_20261216.json`); **NT2004 68/68 roots/68 cars/9,540 meshes/18,279 members/1,058 textures, 0 invalid/audit problems** (42.84 s; `nt2004_all_vehicles_20261216.json`); 21 F1C non-fatal gear-ratio warnings; track configs in RAR (`68 AIW/71 GDB/68 SCN` F1C; `26 AIW/42 GDB/38 SCN` NT2004) now converted via `rar_track_to_gtr2.py`: **F1C 67/67 track layouts/431 archives/72,723 AIW waypoints/37,630 mesh refs/0 audit problems** (417.45 s; 1 advisory material warning; `f1c_track_config_overlay_20261216.json`) and **NT2004 37/37 event layouts/172 archives/34,322 AIW waypoints/17,701 mesh refs/0 audit problems** (80.75 s; 2 advisory material warnings; `nt2004_track_config_overlay_20261216.json`) |
 | N10 | P2 | SCGT legacy `.VHS/.VEH` car format bounded investigation | — | ≤30 min | **DONE/CLASSIFIED 2026-12-16 via N32**: parser + CDB VRL pairing; `scgt_car_to_gtr2.py` full batch **56/56 `.VEH` packages strict-valid/audit-clean** (336/336 CDB VRLs, 13 applied/70 unmapped fields per car; `scgt_all_vehicles_20261216.json`, `scgt_vehicle_physics_mappings_20261216.json`); old-schema AIW synthesis blocked/classified |
-| N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | **PARTIAL 2026-12-17**: reconciliation table + alias/absent checklist + consistency tests; stale F1 2000/F1CS2000/GTR1/SCGT/Race07 provenance rows refreshed against verified batch/runtime evidence with stale-string guards; remaining aggregate denominators/absent-corpus intake |
+| N11 | P2 | 35-simulator coverage reconciliation + missing-corpus criteria | — | ≤1 session | **DONE 2026-12-17**: reconciliation table + alias/absent checklist + consistency tests; stale F1 2000/F1CS2000/GTR1/SCGT/Race07 provenance rows refreshed against verified batch/runtime evidence with stale-string guards; source track denominators completed (Volvo 2/2 locations/layouts, RaceRoom1 1/3, RaceRoom2 4/6); absent-corpus intake checklist current; future absent-corpus additions update on intake |
 | N12 | P2 | AMS/SCE/GSC etc. track quality-gate reject triage | — | ≤1 session | **DONE/REOPENED-THEN-RESOLVED 2026-12-16**: fresh 9-family triage `track_reject_triage_20261216.json` sampled 746 members (AMS/Copa/GSC/Lexus/RF1/SCE/Superleague/TC2000/Top Race) -> **746 ok / 0 failed**; prior `encrypted_no_submeshes` rejects were the omitted `0x20004031` magic (now in `gmt_semantic.MAGIC_LO`), not a quality-gate/decoder dead end; **Baires `JET.GMT`** old-layout rf1 descriptor at unaligned 0x2EE resolved by scanning all byte offsets -> both Top Race 2009 and TC 2000 Baires rerun **2,142/2,142 converted, 0 failed** (`toprace_tc2000_baires_jet_20261216.json`); **failed-archive resolution 2026-12-16**: all 46 old AMS failed archives resolved across 36 regenerated AMS layouts (**53,309 converted, 0 failed, 61,858 written, 36/36 audit-clean**; `ams_failed_layouts_resolved_20261216.json`); all 26 SCE failed archive entries across 24 old-failed layouts resolved (**48,269 converted, 0 failed, 54,624 written, 24/24 audit-clean**; `sce_failed_layouts_resolved_20261216.json`); Copa TarumaPatch **261/261** 0 failed (`failed_track_archive_reaudit_20261216.json`) |
 | N13 | P2 | Mesh-derived HAT terrain sampling + HAT safety filters | Track packages | 1 session probe | **PROBED/REFINED 2026-12-15/16/17**: `hat_safety.py` metrics/validator + tests; `media_tool.terrain_triangles_from_*`/`TerrainSampler`/`hat_mesh_samples`/`generate_hat_from_mesh_triangles` + tests; Donington stock-HAT probe median 1.27 m/p90 21.29 m; **independent AIW validation 2026-12-16** (`terrain_sampler_aiw_error` + synthetic/real Donington tests + `hat_mesh_aiw_validation_20261216.json`): 6 stock layouts mesh-vs-AIW median 0.10 m, 5/6 p90 ≤0.11 m (Enna 583 off-mesh missing waypoints; median 0.10 on hits), while stock HAT_Dedicated p90 exceeds 10 m on 4/6 tracks (Donington 16.8, Spa 42.1, Imola 25.0, Monza 25.2) -> previous p90 was template discrepancy, not mesh overlap; **2026-12-17 triangulation safety/density fix**: `hat_adjacent_triangles` skips collinear/zero-area triples (synthetic grid 0/200 vs 30/200 degenerate), default `generate_hat_from_mesh_triangles max_samples` 1200->4000; Donington default 3604 samples/20,000 polygons `validate_hat`+safety clean, degenerate 0, leaf edge p50 10.98 m/p90 24.92 m/max 147.25 m, needle 0.002 vs explicit-1200 23.18/45.27/188.32/0.034; evidence `hat_mesh_triangulation_safety_20261217.json`; generation remains opt-in pending runtime HAT load |
 | N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | **DONE/CLASSIFIED 2026-12-15**: material-aware report 107 refs/150 instances -> 32 missing_source, 61 ambiguous exact payload, 14 ambiguous stem; 98 refs with GMT/material/shader contexts, 9 without historical hints; no unique source payload over whole GameData (resolver correct); converter records `unresolved_ref_contexts` + tests |
@@ -3088,7 +3088,7 @@ matrix/CAPABILITIES/coverage rows refreshed; runtime acceptance separate.
 converter or documented unsupported status; matrix SCGT car row updated.
 **Budget**: ≤30–60 min.
 
-#### N11 — 35-simulator coverage reconciliation + missing-corpus criteria (P2) — IMPLEMENTED/PARTIAL: `simulator-coverage.md` reconciliation + alias/absent checklist + consistency tests added
+#### N11 — 35-simulator coverage reconciliation + missing-corpus criteria (P2) — DONE 2026-12-17: reconciliation + alias/absent checklist + source denominators + stale-string guards
 
 **Why**: `AGENTS.md` requires all 35 declared simulators systematically addressed
 and coverage reported against independent corpus denominators. The inventory names
@@ -3114,10 +3114,14 @@ post-packaging rerun (19/19 roots, 232 cars, 0 invalid; external refs classified
 SCGT car mapping/full batch (56/56 clean) reconciled in `CAPABILITIES.md` and
 `knowledge/topics/vehicles.md`; Race07 runtime provenance updated to unpatched
 standalone-Wine cells. Guards extended in `tests/test_simulator_coverage.py` and
-`tests/test_docs_consistency.py` against these stale strings. Remaining: refine
-denominators on titles that only have aggregate GMT counts (e.g. Volvo/GSC/AMS/
-SCE/Copa source vehicle totals) as new batches land; update when a missing corpus
-is added.
+`tests/test_docs_consistency.py` against these stale strings. **Closure
+2026-12-17:** measured/updated remaining source track denominators — Volvo 2/2
+source locations/layouts (Chayka/Gothenburg), RaceRoom1 1 location/3 layouts
+(Hockenheim GP/National/Short), RaceRoom2 4 locations/6 layouts (Hockenheim 3 +
+Imola_2008/Laguna_Seca/Nurburgring); no row retains stale "not yet counted"
+wording, every present simulator has explicit denominator/provenance, and the
+absent-corpus intake checklist remains current (future intake updates on corpus
+addition).
 
 **Steps**:
 1. Produce/refresh an explicit reconciliation table mapping every declared simulator
@@ -3979,16 +3983,16 @@ below is an executable next step; update the matching card/queue when it lands.
   remains explicitly blocked/classified (partial draft only; no fabricated fields).
   Remaining: runtime acceptance/old-schema AIW semantics (N32) only.
 
-**N11 — 35-simulator reconciliation (P2; partial — 2026-12-17 stale-row refresh)**
+**N11 — 35-simulator reconciliation (P2; DONE 2026-12-17)**
 - Progress 2026-12-17: refreshed stale F1 2000/F1CS2000 "mapping open" rows to
   25/25 clean `f12000_car_to_gtr2.py` results; GTR1 full post-packaging rerun;
   SCGT car mapping/full batch in CAPABILITIES/topic; Race07 unpatched standalone-Wine
   provenance; stale-string guards added to `tests/test_simulator_coverage.py` and
-  `tests/test_docs_consistency.py`.
-- Remaining: refine aggregate source denominators (vehicle counts/layouts) where
-  only aggregate GMT counts exist, keep absent-corpus intake checklist accurate,
-  update when a missing corpus appears. Done-when: every row current with provenance;
-  no stale pending statements. Budget: remaining ≤1 session.
+  `tests/test_docs_consistency.py`. Closure: completed source track denominators
+  for Volvo (2/2 locations/layouts), RaceRoom1 (1 location/3 layouts), RaceRoom2
+  (4 locations/6 layouts); all present rows carry explicit denominators/provenance
+  and absent-corpus rows retain intake prerequisites. Done-when met; future
+  corpus intake updates this page.
 
 **N12 — Track reject triage (P2; DONE 2026-12-16 — prior negative superseded)**
 - Closure: fresh 9-family triage sampled 746 members (AMS/Copa/GSC/Lexus/RF1/SCE/

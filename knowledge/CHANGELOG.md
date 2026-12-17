@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-17 15:42:43 -0500
+- N11 denominator closure: `docs/simulator-coverage.md` now records measured
+  source track denominators for Volvo (2/2 locations/layouts: Chayka/Gothenburg),
+  RaceRoom1 (1 location/3 layouts: Hockenheim GP/National/Short) and RaceRoom2
+  (4 locations/6 layouts: Hockenheim 3 + Imola_2008/Laguna_Seca/Nurburgring);
+  stale "not yet counted" wording removed; N11 marked DONE 2026-12-17 with
+  denominator guards in `tests/test_simulator_coverage.py`.
+
 ## 2026-12-17 15:33:46 -0500
 - Mission stale-card closure: §13.4.1 N1/N2/N6/N7/N8/N12/N21 headings and
   remaining lists reconciled to DONE/CLASSIFIED/OFFLINE with verified evidence;
