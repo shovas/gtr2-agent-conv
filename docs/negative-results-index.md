@@ -258,7 +258,7 @@ reproduce them. Reconsider only with evidence that the producer uses the
 bisection-node tree recorded in `docs/open-issues-research.md`.
 
 
-## 11. Converted GSC track 3D frame renders black in Wine — unresolved (2026-12-16)
+## 11. Converted GSC track 3D frame rendered black in Wine — RESOLVED by skybox normalization (2026-12-16)
 
 Context: after fixing GMT header tables + generating Table A, converted GSC
 Velopark loads a valid engine-generated HAT (`48,241/63,713/29,757`,
@@ -332,9 +332,24 @@ cell-2 trace). These give diff-backed candidates for the final N35 attempt
 (1/4 remaining) without spending runtime yet: skybox naming/hierarchy first,
 then View/clip/fog/ambient keys, then missing assets/GDB horizon keys.
 
-**Still standing:** isolate camera/projection, skybox child naming
-(`Sky`/`CLOUDS` vs stock `day`/`night`), material-tier normalization, or
-renderer state using converted GMTs; record each bounded attempt and its
-screenshot/log. Cell 1 is formally closed as telemetry-only with residual card
-N35 in `docs/current-mission.md` (1 of 4 runtime attempts remains; zero-attempt
-offline diffs first).
+**Final (4th) discriminator — skybox hierarchy normalization: SUCCESS
+(2026-12-16).** Pre-flight confirmed `Skies_North.gtr` resolves via SearchPath
+Shared and cell-2-identical pixel-stats method. A malformed first variant build
+(TRK extraction truncation bug, unbalanced braces) crashed pre-render at
+`0x45c793` with empty 123-byte HAT and was discarded as a harness bug. The
+corrected variant replaced only the GSC `skyboxi Render=False -> CLOUDS -> Sky`
+block with the stock GTR2 `skyboxi day/night/sunrise/sunset/sun/moon/dayR/
+nightR/sunriseR/sunsetR` hierarchy and added `MASFile=skies_north.gtr`.
+Converted Race07 BMW 320si + variant Velopark: session entered, HAT valid
+`48241/63713/29757`, telemetry name `BMW 320si E90 2008`, gear 0->1, 17.18 m
+displacement (17.24 m path), max 2.73 m/s, 0 minidumps; cockpit/world/sky
+rendered **97.4% non-black / 22,405 colors** (mean 64.48) vs v4 control 28.6%
+non-black / 11,903 / 25.38. Root cause was the converted track's skybox
+hierarchy; permanent converter fix `track_to_gtr2._normalize_track_skybox`
+(no-op for stock/no-skybox TRKs) regenerated Velopark v5 with
+`skybox_normalization` fired; v5 TRK byte-identical to tested variant, other
+files identical to v4. Evidence
+`../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`.
+Pit-spot `No pit-spot assigned` reproduced in cell 3 on Velopark (absent in
+cell 2 Anderstorp) -> track-dependent; recorded on blocker #5. N35 resolved
+2026-12-16 (4/4 discriminator budget used).

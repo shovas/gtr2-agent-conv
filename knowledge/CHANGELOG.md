@@ -1,5 +1,21 @@
 # Knowledge changelog
 
+## 2026-12-16 19:40:00 -0500
+- N35 resolved (4/4 final skybox discriminator): converted Race07 BMW 320si +
+  skybox-normalized GSC Velopark variant rendered cockpit/world/sky normally
+  (97.4% non-black / 22,405 colors vs v4 black 28.6%/11,903) and drove (name
+  `BMW 320si E90 2008`, gear 0->1, 17.18 m, max 2.73 m/s, 0 minidumps; HAT
+  valid). Root cause: GSC/rFactor `skyboxi Render=False -> CLOUDS -> Sky`
+  hierarchy invalid in GTR2; permanent fix
+  `track_to_gtr2._normalize_track_skybox` (stock GTR2 skybox hierarchy +
+  `MASFile=skies_north.gtr`, no-op for stock/no-skybox). v5 regen
+  `skybox_normalization` fired; TRK byte-identical to tested variant
+  `e533ea94...`, other files = v4. Tests: targeted 13 OK, quick 421/57 0 fail
+  8 skip 39.2 s, normal 636/80 0 fail 10 skip 581.7 s. Pit-spot warning
+  reproduced on Velopark cell 3 (track-dependent). Evidence
+  `runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`; archive
+  synced 1,952 entries / 120,646,238 bytes (1,953 files on disk).
+
 ## 2026-12-16 19:10:00 -0500
 - Runtime cell 2 verified on standalone Wine 11.22 + DXVK: converted Race07
   BMW 320si 2008 on stock GTR2 Anderstorp entered session, telemetry name

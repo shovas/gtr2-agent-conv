@@ -322,9 +322,11 @@ long-term; bounded investigation budgets per step).
   rendered; no FootController/global-material error). Historical 2026-12-12
   page-fault blocker at null+0x36E belonged to the old runtime configuration and is
   superseded by standalone Wine 11.22 + DXVK; pit-spot warning was **not
-  reproduced in cell 2** (0 `No pit-spot assigned` lines in cell-2 trace;
-  driver.cpp emitted only Race Ability lines), kept open for a dedicated
-  track/event reproduction.
+  reproduced in cell 2** (0 `No pit-spot assigned` lines in cell-2
+  Anderstorp trace) but **reproduced in cell 3 on the converted Velopark
+  variant** (`driver.cpp 898: Warning: No pit-spot assigned`), confirming
+  track-dependent pit-spot lookup; remains open for a dedicated
+  reproducing-track/event breakpoint.
 - **Verified**: 67/67 tracks, 33/33 cars; full-lap driving on BMW 320si (stock harness);
   task #2 (2026-12-11): `_fix_hdc_tire_settings` appends all 6 critical keys to binary
   Race07 `.hdc` (6/6 verified); 51/52 sandbox HDCs have all keys (exception: stock SafetyCar).
@@ -424,6 +426,27 @@ long-term; bounded investigation budgets per step).
   black 3D frame is converted-track-specific (N35 narrowed to track TRK/GMT state).
   Evidence `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`;
   archive synced 1,940 entries / 117,636,035 bytes (1,941 files on disk).
+- **Converted car + converted track cell 3 / N35 RESOLVED (2026-12-16):**
+  pre-registered final N35 attempt (4/4) with skybox-normalized Velopark
+  variant TRK (stock GTR2 `skyboxi` `day/night/sunrise/sunset/sun/moon/dayR/
+  nightR/sunriseR/sunsetR` hierarchy + `MASFile=skies_north.gtr`, v4 control
+  intact) and converted Race07 BMW 320si: session entered (`PlayerFile::Restart`,
+  HAT rebuilt `48,241/63,713/29,757` valid, 0 minidumps), telemetry name
+  `BMW 320si E90 2008`, gear `0->1`, 17.18 m displacement (17.24 m path), max
+  2.73 m/s; cockpit/world/sky rendered normally (**97.4% non-black / 22,405
+  colors**, mean 64.48 vs v4 black frame 28.6% non-black / 11,903 colors /
+  mean 25.38). Root cause: GSC/rFactor `skyboxi Render=False -> CLOUDS ->
+  Sky` hierarchy must be normalized to GTR2's stock skybox hierarchy using
+  shared `skies_north.gtr`. Implemented permanent converter fix
+  `track_to_gtr2._normalize_track_skybox` (no-op for stock-style/no-skybox
+  TRKs; canonical output byte-identical to tested variant TRK; v5 regen report
+  `skybox_normalization` fired with exact TRK sha256 `e533ea94...` and all
+  other files identical to v4). Evidence
+  `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`;
+  archive synced 1,952 entries / 120,646,238 bytes (1,953 files on disk).
+  An earlier malformed variant build (TRK skybox block truncation bug,
+  unbalanced braces) crashed pre-render at `0x45c793` with empty 123-byte HAT;
+  discarded as invalid harness build, not a hypothesis result.
 - **Runtime platform guard (2026-12-16):** N17/N18 are user-mode Wine-viable tasks (no established category-E native-Windows requirement); see `docs/windows-dependency-classification.md`. Use a probe-validated runtime (`docs/wine-runtime-bootstrap.md` for standalone Wine 11.22 or the preserved UMU-Proton recipe in `docs/gtr2-runtime-setup.md` when it works); keep process caps/nice/ionice/no-op debugger per `docs/resource-limits.md`. The old "NOT plain Wine" rule applies only to the Vulkan-disabled `~/wine` 11.21 build, not to all Wine.
 
 ### WS2 — rFactor 1 whole-game vehicle conversion (P1, active)
@@ -971,9 +994,9 @@ long-term; bounded investigation budgets per step).
 |---|---|---|---|
 | 1 | FootController null crash @ 0x432070 | **RESOLVED + RUNTIME VERIFIED 2026-12-16** | `_fix_hdc_tire_settings()` appends 6 GTR2-only HDC keys; cell 2 converted Race07 BMW 320si on stock Anderstorp ran under standalone Wine with no FootController error, nonzero telemetry, gear 0->1, 22.77 m movement (`../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`) |
 | 2 | Inertia tensor −inf components | Open | RF1 `.hdv` corpus checked — all finite. Trace `arr244` writer `0x62e700` chain stock vs converted; source normalization needed on converter side, not a config-key issue |
-| 3 | On-track driving / cockpit confirmation | **STOCK CONTROL + CONVERTED CAR CELL 2 VISUAL/DRIVE VERIFIED; CONVERTED TRACK CELL 1 TELEMETRY + BLACK-3D RESIDUAL (2026-12-16)** | Standalone Wine 11.22+DXVK: stock Ferrari/Anderstorp stage 16 verified; converted Race07 BMW 320si on stock Anderstorp entered/drove (name `BMW 320si E90 2008`, gear 0->1, 22.77 m, max 6.85 m/s) and rendered cockpit normally without binary patch (GTR2.exe hash matches stock). Converted GSC Velopark track loaded valid HAT and drove (gear 0->1, ~165 m) but 3D frame black (cell 1 closed telemetry-only; residual N35 is converted-track-specific). Next: N35 track TRK/GMT offline diffs, then cell 3 converted car+converted track and full lap |
+| 3 | On-track driving / cockpit confirmation | **STOCK CONTROL + CELL 2 + CELL 3 VISUAL/DRIVE VERIFIED; N35 RESOLVED BY SKYBOX NORMALIZATION (2026-12-16)** | Standalone Wine 11.22+DXVK: stock control/stage 16 verified; converted Race07 BMW 320si on stock Anderstorp entered/drove/cockpit-rendered without binary patch (name `BMW 320si E90 2008`, gear 0->1, 22.77 m, max 6.85 m/s, 0 minidumps); converted BMW + skybox-normalized converted GSC Velopark cell 3 entered/drove/rendered (97.4% non-black, 22,405 colors, gear 0->1, 17.18 m, 0 minidumps); N35 root cause was GSC skybox hierarchy, fixed in `track_to_gtr2._normalize_track_skybox`. Remaining: full-lap cell on fixed track state |
 | 4 | Shared-memory telemetry all zeros | Open | `gtr2_drive_linux.py::Telem` already reads correct offsets (lap@4, name@12–76, pos@140, rpm@244); "all zeros" referred to a different memfd. Verify name field on converted car |
-| 5 | Pit-spot assignment warning | **PARTIAL — not reproduced in cell 2 (2026-12-16)** | Cell 2 converted Race07 BMW 320si + stock Anderstorp trace had 0 `No pit-spot assigned` lines; classifier static analysis remains (driver.cpp 898/6082 @ `0x42a1ea`/`0x4236b1` -> `0x403620` pit tree; `_fix_car_keys` clears `PITGROUP_UPDATE_ME`). Revisit only on a reproducing track/event |
+| 5 | Pit-spot assignment warning | **PARTIAL — reproduced on Velopark cell 3, absent in cell 2 (2026-12-16)** | Cell 2 (BMW + stock Anderstorp) trace had 0 `No pit-spot assigned` lines; cell 3 (BMW + skybox-normalized Velopark variant) trace has `driver.cpp 898: Warning: No pit-spot assigned` -> track-dependent assignment lookup. Static analysis: driver.cpp 898/6082 @ `0x42a1ea`/`0x4236b1` -> `0x403620` pit tree; `_fix_car_keys` clears `PITGROUP_UPDATE_ME`. Dedicated reproducing-track breakpoint remains |
 | 6 | 61 ambiguous unresolved texture refs | Fix applied, unverified at scale | `local_dir=src` added to `corpus_index.resolve()`; bounded single-track verification (WS1.2) |
 | 7 | Inertia investigation for converted cars | Open | Same as #2 — converter-side normalization |
 | 8 | GMT `f0` exact encoding | Dead end (signals only) | Requires producer/consumer trace; do not repeat statistical sweeps |
@@ -2057,8 +2080,8 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 | N14 | P2 | Race07 unresolved texture/material/shader evidence-based resolution | — | 1 session | **DONE/CLASSIFIED 2026-12-15**: material-aware report 107 refs/150 instances -> 32 missing_source, 61 ambiguous exact payload, 14 ambiguous stem; 98 refs with GMT/material/shader contexts, 9 without historical hints; no unique source payload over whole GameData (resolver correct); converter records `unresolved_ref_contexts` + tests |
 | N15 | P2 | Track package/install semantic audit + material/texture fidelity all titles | N4, N8 | 1 session + bounded audit | **PROGRESSED 2026-12-16**: **full material-fidelity scan of 79 regenerated packages** (AMS 36 + SCE 24 + Copa 1 + F1 2001 v6 18): 345 archives, **118,044 GMTs / 228,074 meshes**, 5,211 distinct material names, **0 parse errors / 0 invalid material indices / 0 empty material names**, 85 advisory warnings across 11 packages (`ASPHALTROOF` 38, `GRDIRTB` 40, `HILLGRASS` 5, `RDGRAVELC` 2; all source-side advisory no-rename); fixed `validate_materials` long-prefix matching (`RDGRASS`/`FLDGRASS` false positives removed, 232 fewer warnings) and fixed `gmt_format._find_material_starts()` L0-marker false hits (material names/binary bytes, e.g. PITWAL01.GMT `PTBRCKWAL01`), resolving the 143 empty-name parser artifact to 0; report `resolved_packages_material_fidelity_20261216.json`; F1 2001 v6 track packages regenerated and audited **18/18 audit-clean/0 problems**: 18 TRKs/10,245 mesh refs/17,822 AIW waypoints/90 sampled GMTs with 0 errors/0 material warnings (`f12001_track_packages_v6_20261216.json`; historical Austria `tyres09.gmt` residual superseded); **all 36 old-failed AMS packages** regenerated+audited **36/36 clean/0 problems**: 53,309 converted/0 failed/61,858 written, 36 TRKs/657 mesh refs/44,751 AIW waypoints/47 GDB/180 sampled GMTs/0 material warnings, 46/46 old failed archive entries resolved (`ams_failed_layouts_resolved_20261216.json`); **all 24 old-failed SCE packages** regenerated+audited **24/24 clean/0 problems**: 48,269 converted/0 failed/54,624 written, 24 TRKs/24,162 AIW waypoints/24 GDB/120 sampled GMTs/0 material warnings, 26/26 failed archive entries resolved (`sce_failed_layouts_resolved_20261216.json`); Copa Taruma 2,569/0/2,817 clean (`failed_track_archive_reaudit_20261216.json`); `track_package_report.audit_package` samples loose `.gmt` files and captures material warning samples/names; **5 Imola warnings triaged** (`material_warning_triage_rr2_imola_20261216.json`): all 5 sampled `Models/08_WEED00..04.gmt` carry source material `LIGHT_GRASS_WEED` (suggest `GRAS`), advisory source-side naming, no rename, audit problems 0; **14 fresh remaining-title harness cases** (12 clean, 2 classified old F1 AIW `wp_score` warnings; AMS/Copa/SCE synthesized TRK mesh-list note) + NT2004 classified source-gap (`track_audit_harness_remaining_20261216.json`); cumulative 24 cases (19 clean/5 classified residuals); **multi-title combined track install audit** (`install_tree_multititle_20261216.json`): RR2 Imola + BMW Nuerburgring + SCGT ATLN1 + shared metadata = 3 track packages/4 TRKs/2,643 mesh refs/0 missing/0 collisions audit ok; **full material scan** (`combined_material_fidelity_20261216.json`): 2,938 GMTs/0 parse errors/91 advisory warnings (Imola 90: `LIGHT_GRASS_WEED`85 + `BLINN_TEXTURE_GRASS_DIRT_021_BAKE`5; Nuerburgring 1: `ÌÌÌÌGRASS1B`; ATLN1 0), all classified source-side no-rename, tree audit now aggregates warnings/names/samples; **F1C/NT2004 RAR track warnings triaged** (`material_warning_triage_f1c_nt2004_20261216.json`): `BLUE GRAVEL` (Malaysia/2002_Sepang, ALPHDT06.gmt, suggest GRVL) + `GREENTARMAC` (Pocono Pennsylvania500/Pocono500, BLDG11.gmt, suggest ROAD), all source-side advisory/no-rename/audit problem_count 0; remaining material-fidelity diagnostics and runtime open |
 | N16 | P2 | Track AIW/GDB/session/HAT-template gap closure | N8, N13 | 1 session | **DONE OFFLINE 2026-12-16**: `track_metadata_decision_report.py` + quick tests; scanned 25 source title track roots (147 source HATs all valid: 24 same-layout stock template-transfer layouts with 12 bounded height matches, 84 regeneration layouts, 593 source-side omission layouts; runtime `UserData/LOG/HAT` caches excluded); aggregated 23 archived delta/harness cases (23 clean/0 review, 112 explained AIW drops, source-side missing keys classified); RaceRoom converter now omits source `ver008` HAT cache for regeneration; report `hat_track_metadata_decisions_20261216.json`; SCGT archive-only old-schema AIW remains under N32/source-gap; F1C/NT2004 track configs now converted via RAR overlay (F1C 67/67, NT2004 37/37 audit-clean), runtime HAT load under N17/N18 |
-| N17 | P0 | External runtime harness + stock-control acceptance matrix | Standalone Wine 11.22 / native reference | ≤4 attempts per condition | **PROGRESSED 2026-12-16**: standalone Wine 11.22 modern-WoW64+Vulkan build + `wine_runtime_probe.py` **15/15 layers pass** (32/64 PE, GDI/X11, Vulkan GTX 1060, builtin + DXVK D3D9, D3DX9, DirectSound8, DirectInput8, shm, debug API, GTR2Config dialog, GTR2 main menu); **stock Ferrari 360 + Anderstorp session entered** (`FREE PRACTICE -> monitor -> DRIVE`), monitor + cockpit rendered; **stage 16 automated driving verified**: fixed DIK->X keycode mapping, top-window focus, mouse controls; 25 s run gear 1/steer -0.98/113.87 m/max 7.73 m/s; evidence `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`; **converted-track cell 1 telemetry (2026-12-16):** GSC Velopark package (`1,467` GMTs with Table A; 5 group + 15 variant renames) rebuilt a non-empty HAT (`(48241,63713,29757)`, `validate_hat` clean) and entered/drove a session (`PlayerFile::Restart`; gear 0->1, ~165 m, max 8.13 m/s, 0 minidumps); **residual:** Wine/DXVK 3D frame black (HUD/PIT OUT only; discriminators 3/4: pixel stats, renames-off still black, flags-kept load-reject; negative-results §11); cell 1 formally closed telemetry-only, residual card N35; **converted-car cell 2 visual+drive (2026-12-16):** Race07 BMW 320si on stock Anderstorp under standalone Wine 11.22: session entry/`PlayerFile::Restart`, telemetry name `BMW 320si E90 2008`, gear 0->1, 22.77 m displacement/25.33 m path, max 6.85 m/s, 0 minidumps, cockpit renders (43,677 colors/97.4% non-black); unpatched GTR2.exe SHA `0d355d...` = stock reference (historical `0x458080` patch not used/needed); planner #8 outcome (a): converted-car assets render-fine, black frame is converted-track-specific; evidence `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`; remaining: N35 offline track diffs -> cell 3 converted car+track + full lap |
-| N18 | P0 | Runtime follow-ups: FootController/telemetry, inertia, pit-spot, global-material, Brno/HAT | N17 | bounded attempts | **UNBLOCKED/PROGRESSED 2026-12-16**: stock Wine+DXVK session/cockpit + automated 25 s drive telemetry verified; debug/shared-memory layers pass; converted Velopark cell 1 telemetry entered/drove with valid HAT and no crash, exposing a black-3D-frame render residual (`negative-results-index` §11); **cell 2 converted Race07 BMW 320si on stock Anderstorp runtime-verified** (FootController 6-key fix drives without error, nonzero telemetry, gear 0->1, 22.77 m, cockpit rendered, 0 minidumps, unpatched stock GTR2.exe); inertia/pit-spot/global-material/Brno-HAT and N35 track-frame remain |
+| N17 | P0 | External runtime harness + stock-control acceptance matrix | Standalone Wine 11.22 / native reference | ≤4 attempts per condition | **PROGRESSED 2026-12-16**: standalone Wine 11.22 modern-WoW64+Vulkan build + `wine_runtime_probe.py` **15/15 layers pass** (32/64 PE, GDI/X11, Vulkan GTX 1060, builtin + DXVK D3D9, D3DX9, DirectSound8, DirectInput8, shm, debug API, GTR2Config dialog, GTR2 main menu); **stock Ferrari 360 + Anderstorp session entered** (`FREE PRACTICE -> monitor -> DRIVE`), monitor + cockpit rendered; **stage 16 automated driving verified**: fixed DIK->X keycode mapping, top-window focus, mouse controls; 25 s run gear 1/steer -0.98/113.87 m/max 7.73 m/s; evidence `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`; **converted-track cell 1 telemetry (2026-12-16):** GSC Velopark package (`1,467` GMTs with Table A; 5 group + 15 variant renames) rebuilt a non-empty HAT (`(48241,63713,29757)`, `validate_hat` clean) and entered/drove a session (`PlayerFile::Restart`; gear 0->1, ~165 m, max 8.13 m/s, 0 minidumps); **residual:** Wine/DXVK 3D frame black (HUD/PIT OUT only; discriminators 3/4: pixel stats, renames-off still black, flags-kept load-reject; negative-results §11); cell 1 formally closed telemetry-only, residual card N35; **converted-car cell 2 visual+drive (2026-12-16):** Race07 BMW 320si on stock Anderstorp under standalone Wine 11.22: session entry/`PlayerFile::Restart`, telemetry name `BMW 320si E90 2008`, gear 0->1, 22.77 m displacement/25.33 m path, max 6.85 m/s, 0 minidumps, cockpit renders (43,677 colors/97.4% non-black); unpatched GTR2.exe SHA `0d355d...` = stock reference (historical `0x458080` patch not used/needed); planner #8 outcome (a): converted-car assets render-fine, black frame is converted-track-specific; **cell 3 / N35 resolved (2026-12-16):** converted Race07 BMW 320si + skybox-normalized GSC Velopark variant under standalone Wine 11.22: session entry/`PlayerFile::Restart`, HAT valid `(48241,63713,29757)`, telemetry name `BMW 320si E90 2008`, gear 0->1, 17.18 m displacement/17.24 m path, max 2.73 m/s, 0 minidumps; cockpit/world/sky rendered **97.4% non-black / 22,405 colors** (vs v4 black 28.6%/11,903); root cause GSC `skyboxi Render=False -> CLOUDS -> Sky` hierarchy normalized to stock GTR2 skybox + `MASFile=skies_north.gtr`, shipped in `track_to_gtr2._normalize_track_skybox` (byte-identical to tested variant TRK); evidence `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`; remaining: full-lap cell on fixed track |
+| N18 | P0 | Runtime follow-ups: FootController/telemetry, inertia, pit-spot, global-material, Brno/HAT | N17 | bounded attempts | **UNBLOCKED/PROGRESSED 2026-12-16**: stock Wine+DXVK session/cockpit + automated 25 s drive telemetry verified; debug/shared-memory layers pass; converted Velopark cell 1 telemetry entered/drove with valid HAT and no crash, exposing a black-3D-frame render residual (`negative-results-index` §11); **cell 2 converted Race07 BMW 320si on stock Anderstorp runtime-verified** (FootController 6-key fix drives without error, nonzero telemetry, gear 0->1, 22.77 m, cockpit rendered, 0 minidumps, unpatched stock GTR2.exe); **cell 3/N35 resolved 2026-12-16** (converted BMW + skybox-normalized Velopark visual/drive, 97.4% non-black, 17.18 m, 0 minidumps; skybox hierarchy fix in converter); pit-spot warning reproduced on Velopark cell3 (track-dependent); inertia/global-material/Brno-HAT and full lap remain |
 | N19 | P1 | Test-suite expansion + tier/measurement maintenance | Feature tasks | each change + periodic | New tests for each accepted behavior; quick/normal green; full only explicit prompt; counts current |
 | N20 | P1 | Documentation/dashboard/evidence truth pass + consistency guards | ongoing | 1 session + follow-ups | `conversion_status.py`, stale docs, scratch paths, archive pointers reconciled; tests guard drift |
 | N21 | P2 | Media/texture/audio/sound-bank gaps audit (F1/SportsCarGT/NASCAR etc.) | N7 | 1 session | **DONE/CLASSIFIED 2026-12-16**: 25-title media-gap report refreshed (`media_gap_20261216.json`); 24-family audio/UI inventory + game-sound resolution (26,337/27,881 refs) and bounded referenced-WAV staging wired (`audio_ui_inventory_20261216.json`, Race07 Amazon/GSC Vectra staging probes); `.hdr/.dat` pairs decoded via helper/CLI, Bink/.anm/UI explicitly classified |
@@ -2075,7 +2098,7 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 | N32 | P1/P2 | SCGT integrated archive conversion: `.VEH`/CDB VRL car mapping + archive-only SCN/old-AIW/PRT track config mapping | N6/N10/N16 | 1–2 sessions | **PROGRESSED 2026-12-16**: **56/56 `.VEH` car packages converted/audit-clean** (336/336 CDB VRLs); **physics mapping upgrade 2026-12-16**: 13 applied mappings/70 unmapped per car (was 9/76) — added `controls.front_brake_distrib`→`RearBrakeRange/RearBrakeSetting` (rear fraction 0.375-0.455 from front 0.545-0.625), `engine.auto_shift_rpm`→`UpshiftAlgorithm=(0.0, exact RPM)` (5,750-7,700 rpm), explicit `EngineInertia`/`IdleThrottle` mapping provenance, and removed 5 already-mapped fields from unmapped report; full 56/56 validation+audit-clean (`scgt_all_vehicles_physics_20261216.json`, `scgt_vehicle_physics_mappings_20261216.json`); `scgt_scene.py` parsed 160 SCN/27 track AIWs (13,809 waypoints)/2 terrain/5 PRT; **SCGT track geometry/TRK/GDB conversion implemented** (`scgt_track_to_gtr2.py`, quick tests): probe 160 SCNs/68,773 instances, 4 nonzero transforms all invisible `xpitin` markers, 68,792 refs 0 missing/only-shared, 53 archives; representative `ATLN1.SCN` 465 VRL→GMT + 129 BMP copy, 257 TRK instances, GDB, **audit 0 problems** (`scgt_track_conversion_20261216.json`); **old-AIW mapping parser/decision report added** (`scgt_aiw_mapping.py`): 27 track AIWs/13,809 waypoints/620 slot records (576 grid-capable/599 pit-capable/555 both/21 grid-only/44 pit-only), 0 pointer problems; 8-item `decision_report`: GRID opt-in only, PITS blocked incomplete, TELEPORT blocked, `wp_pos/wp_width` direct, `wp_perp` derived formula calibrated 12 stock AIWs/8,553 pts (median 2.01e-4), `wp_score` blocked checkpoint, 7 required fields blocked/no-fabrication, source-only drop/report; **stock target evidence** (`scgt_aiw_target_semantics_20261216.json`): 34/34 GTR2 AIWs GRID⊆TELEPORT, TELEPORT 104 contiguous 0..103, same-index positions differ (median 129.3 m), PITS 3x garage/pit with 4-value Gar/Scr records, exact inline schema comments; **partial AIW draft adapter added**: `--draft-member ATLD.AIW` emits emit-ready-only 460-waypoint draft (`wp_pos`/`wp_width`/derived `wp_perp` 460/460/460, 0 blocked tangents; all sections/unproven fields omitted and reported; `valid_gtr2_aiw=false`, archived `scgt_aiw_partial_draft_ATLD_20261216.txt` + `scgt_aiw_mapping_20261216.json`); **all-layout batch** (`layout_detail_groups` + `convert_all_layouts`/`--all-layouts`): 40 groups × 4 SCN detail variants (SCN4 highest detail), **40/40 SCN4 layouts converted in 127.66 s**, 27,061 VRL→GMT (per package), 5,113 copied members, 21,359 TRK instances, **40/40 audit-clean/0 problems** (0 missing MAS/meshes/GDB/GMT/material), 2 source-side failed `VEGA.MAS/FNCE02.VRL` members omitted in VEGA4/VEGN4, 1 RMSP4 `xpitin` skipped, report `scgt_track_all_layouts_20261216.json`; **expanded target evidence** (`scgt_aiw_expanded_target_evidence_20261216.json`): 67 F1C track AIWs/72,723 wps (all 12 required fields) and 25 NT2004 track AIWs/23,548 wps (11/12; `wp_event` absent; extra NT2004 fields), target `wp_score=(sector,lap_distance)` sector-from-lengths formula 72,605/72,656 F1C + 23,440/23,548 NT2004, `wp_perp` tangent formula F1C median 4.54e-5 (NT2004 normal-aware larger error), old SCGT `wp_width` ordering 13,809/13,809 matching target invariants, target `wp_dwidth` not reducible to a single width equality (F1C d0==w2 28,818/72,723; NT2004 13,458/23,548), old 4-field `wp_score` checkpoint/sector remains unproven; full old-schema AIW synthesis remains explicitly blocked, runtime unvalidated |
 | N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | **DONE 2026-12-16**: fresh normal 74 modules/562 tests/0 failures/10 skips (550.2 s), quick 51/353/0/8 (63.7 s host load); runner skip-detail bug fixed; exact names/reasons documented in `docs/testing-protocol.md` |
 | N34 | P0 | Bounded new-evidence AMS embedded-config cipher probe + `docs/tools-reference.md` AMS claim reconciliation | N1 | ≤1 bounded session | **DONE 2026-12-15**: `.index` path→GUID + `.keyMan` GUID→key + LZMA decodes all 365 AMS configs; tests/docs updated; source-gap 1,307/1,310; ARC_Camaro clean |
-| N35 | P1 | Residual — converted-track Wine/DXVK 3D frame renders black (cell 1 formally closed telemetry-only; track-specific per cell 2) | N17/N18 | ≤4 one-variable attempts (3 used) | **OPEN RESIDUAL 2026-12-16**: v4 Velopark HAT/session telemetry passes but 3D frame black (HUD/PIT OUT only); pixel stats stock 99.4% non-black vs converted 71.4% pure black; renames-off still black (0 minidumps); flag-clearing-off fails `Material global/local mismatch` before render; **cell 2 converted Race07 BMW on stock Anderstorp rendered cockpit normally** (43,677 colors/97.4% non-black) -> black frame is converted-track-specific, narrowing N35 to track TRK/GMT state; evidence `../gtr2-project-archive/runtime-evidence/converted-velopark-20261216/` + `converted-bmw-anderstorp-20261216/`; 1/4 runtime attempt reserved after offline diffs |
+| N35 | P1 | Residual — converted-track Wine/DXVK 3D frame renders black | N17/N18 | ≤4 one-variable attempts (4/4 used) | **RESOLVED 2026-12-16**: final (4th) attempt with skybox-normalized Velopark TRK (GTR2 `skyboxi` day/night/... hierarchy + `MASFile=skies_north.gtr`) + converted Race07 BMW 320si rendered cockpit/world/sky normally (**97.4% non-black / 22,405 colors** vs v4 black 28.6%/11,903) with drive telemetry (name `BMW 320si E90 2008`, gear 0->1, 17.18 m, max 2.73 m/s, 0 minidumps). Root cause: GSC/rFactor skybox hierarchy `skyboxi Render=False -> CLOUDS -> Sky` invalid in GTR2; fixed in `track_to_gtr2._normalize_track_skybox` (v5 regen `skybox_normalization` fired, TRK byte-identical to tested variant; other files = v4). Evidence `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`; archive synced 1,952 entries/120,646,238 bytes |
 
 ### 13.2 Detailed task cards
 
@@ -3165,8 +3188,17 @@ render fine; cell 1 black frame is converted-track-specific (N35 narrowed to
 track TRK/GMT state). Evidence archived
 `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`.
 
-Remaining: fix render residual (N35 track TRK/GMT offline diffs then final
-runtime attempt), then cell 3 converted car+converted track matrix and full lap.
+**Converted-car+track cell 3 / N35 resolved 2026-12-16:** pre-registered
+skybox-normalized Velopark variant (stock GTR2 skybox hierarchy +
+`MASFile=skies_north.gtr`) + converted Race07 BMW 320si rendered cockpit,
+world and sky normally (**97.4% non-black / 22,405 colors**, mean 64.48 vs v4
+black 28.6%/11,903/25.38) and drove (name `BMW 320si E90 2008`, gear 0->1,
+17.18 m, max 2.73 m/s, 0 minidumps; HAT valid). Root cause was the GSC/rFactor
+skybox hierarchy; fixed permanently in `track_to_gtr2._normalize_track_skybox`
+(tested; v5 regen TRK byte-identical to runtime variant; other files = v4).
+Evidence `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`.
+
+Remaining: full-lap cell on fixed track state; N35 closed.
 
 **Steps (platform restoration done; matrix still bounded)**:
 1. **DONE** Runtime handoff: `docs/wine-runtime-bootstrap.md`,
@@ -3211,16 +3243,20 @@ Converted car/track matrix and substeps 1–5 below remain to execute.
    stock GTR2.exe).
 2. Trace inertia tensor `-inf` / `arr244` writer (`0x62e700` chain) stock vs
    converted; fix converter normalization or document exact blocker.
-3. **Not reproduced in cell 2 (2026-12-16):** cell-2 trace had 0
-   `No pit-spot assigned` lines; pit-spot assignment lookup
-   (`0x403620`/`0x42a218`) remains a dedicated-track/event breakpoint item only
-   if the warning reappears.
+3. **Track-dependent (2026-12-16):** absent in cell-2 Anderstorp trace (0
+   lines) but reproduced in cell-3 Velopark variant trace
+   (`driver.cpp 898: Warning: No pit-spot assigned`); pit-spot assignment
+   lookup (`0x403620`/`0x42a218`) remains a dedicated reproducing-track/event
+   breakpoint item.
 4. Resolve converted-car global-material rejection (`RPMLIGHT1`/`WHEEL_STYLE1`)
    via instancing include-lib/template context (`0x5f……`/`0x616109` trace);
    compare stock vs converted load trace.
-5. Revisit Race07 Brno `FLAG_TOT`/`0x200C8` race, sky whiteout, pit-box wedge,
-   Cadillac manual engagement, converted-track HAT/render checks; test representative
-   GSC/AMS/RF1 car+track packages assembled by N8/N15.
+5. **Converted-track HAT/render check RESOLVED 2026-12-16 (cell 3/N35):**
+   skybox hierarchy normalization (`track_to_gtr2._normalize_track_skybox`)
+   fixed the black 3D frame; converted BMW + Velopark rendered 97.4% non-black
+   and drove. Remaining: Race07 Brno `FLAG_TOT`/`0x200C8` race, sky whiteout,
+   pit-box wedge, Cadillac manual engagement; representative GSC/AMS/RF1
+   car+track packages assembled by N8/N15.
 6. Record every result/fix/blocker in `docs/current-mission.md`,
    `knowledge/topics/runtime-wine.md`, `docs/format-findings.md`, and negative
    results index.
@@ -4248,7 +4284,7 @@ below is an executable next step; update the matching card/queue when it lands.
 - **Remaining:** full AMS corpus batch report (N1) and classify 3 missing HDVehicle
   names. **Evidence:** tests + archived reports above.
 
-**N35 — Residual: converted-track Wine/DXVK 3D frame renders black (P1) — OPEN (cell 1 closed telemetry-only)**
+**N35 — Converted-track Wine/DXVK 3D frame rendered black (P1) — RESOLVED 2026-12-16 by skybox hierarchy normalization**
 
 - **State:** GSC Velopark v4 passes session entry/HAT/telemetry (HAT
   `48,241/63,713/29,757`, `validate_hat` clean, gear 0->1, ~165 m, max 8.13 m/s,
@@ -4329,6 +4365,34 @@ below is an executable next step; update the matching card/queue when it lands.
   (extend only on new evidence/user decision), next hypothesis View/FOV/clip
   group — no skybox retry. **Done-when:** visual render (or new evidenced
   negative).
+- **RESULT 2026-12-16 (4/4 final attempt — SUCCESS):** pre-flight verified
+  `Skies_North.gtr` resolves via SearchPath Shared and same pixel-stats method
+  as cell 2 (`preflight_resolution.txt`). A first malformed variant build
+  (skybox block extraction truncated by a script bug -> unbalanced braces,
+  `{`=1309/`}`=1307) crashed pre-render at `0x45c793` with empty 123-byte HAT;
+  discarded as invalid harness build (not a hypothesis result). Corrected
+  variant (balanced 1309/1309) loaded: session entered (`PlayerFile::Restart`),
+  HAT valid `48241/63713/29757`, telemetry name `BMW 320si E90 2008`, gear
+  0->1, displacement 17.18 m (path 17.24 m), max 2.73 m/s, 0 minidumps;
+  cockpit/world/sky rendered **97.4% non-black / 22,405 colors** (mean 64.48;
+  v4 control 28.6% non-black/11,903/mean 25.38; success criteria met).
+  Pit-spot warning `driver.cpp 898: Warning: No pit-spot assigned` reproduced
+  on Velopark cell 3 (was 0 lines in cell-2 Anderstorp trace) -> track-dependent.
+- **Permanent converter fix:** `track_to_gtr2._normalize_track_skybox()`
+  replaces only non-GTR2 `skyboxi` blocks lacking `Instance=day` with canonical
+  stock GTR2 hierarchy and adds `MASFile=skies_north.gtr`; stock-style/no-skybox
+  TRKs unchanged; wired into `build()` with `skybox_normalization` report field.
+  Tests: 3 new quick tests (`test_gsc_skybox_normalized_and_idempotent`,
+  `test_gtr2_style_skybox_unchanged`, `test_no_skybox_unchanged_and_lf_supported`)
+  -> targeted 13 OK; quick 421 tests/57 modules 0 fail/8 skip (39.2 s); normal
+  636 tests/80 modules 0 fail/10 skip (581.7 s). Regenerated Velopark v5
+  `skybox_normalization` fired (`normalized: true`, `skies_archive:
+  skies_north.gtr`); v5 TRK byte-identical to runtime-tested variant
+  (`e533ea94...`), all other files byte-identical to v4. Evidence:
+  `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`
+  (summary, drive CSV/out, trace, grid/cockpit/end screenshots, variant+control
+  TRK, v5 report, byte-identity check, preflight check).
+- **Done-when met:** visual render + drive telemetry; N35 resolved 2026-12-16.
 
 #### 13.4.3 Execution sprints and exact validation
 

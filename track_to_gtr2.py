@@ -180,6 +180,140 @@ def _decrypt_isi_member(name: str, data: bytes) -> bytes | None:
         return None
 
 
+# GTR2 stock skybox hierarchy (from the target reference's location TRKs):
+# `skyboxi` plus day/night/sunrise/sunset/sun/moon and rear-view (dayR..)
+# children draw from the shared `skies_*.gtr` archives.  GSC/rFactor SCNs use
+# a different `skyboxi Render=False -> CLOUDS -> Sky` hierarchy; leaving it
+# unchanged makes the GTR2 client render a black 3D frame while 2D HUD still
+# draws (see docs/negative-results-index.md §11 / N35).  Canonical text keeps
+# the stock formatting (including trailing spaces) so a converted TRK matches
+# the runtime-verified skybox variant byte-for-byte.
+GTR2_SKYBOX_BLOCK = (
+    "Instance=skyboxi\r\n"
+    "{\r\n"
+    "  Moveable=True \r\n"
+    "  MeshFile=skyboxi.gmt CollTarget=False HATTarget=False \r\n"
+    "  Instance=day\r\n"
+    "  {\r\n"
+    "    Moveable=True \r\n"
+    "    MeshFile=day.gmt CollTarget=False HATTarget=False \r\n"
+    "  }\r\n"
+    "  Instance=night\r\n"
+    "  {\r\n"
+    "    Moveable=True \r\n"
+    "    MeshFile=night.gmt CollTarget=False HATTarget=False \r\n"
+    "  }\r\n"
+    "  Instance=sunrise\r\n"
+    "  {\r\n"
+    "    Moveable=True \r\n"
+    "    MeshFile=sunrise.gmt CollTarget=False HATTarget=False \r\n"
+    "  }\r\n"
+    "  Instance=sunset\r\n"
+    "  {\r\n"
+    "    Moveable=True \r\n"
+    "    MeshFile=sunset.gmt CollTarget=False HATTarget=False \r\n"
+    "  }\r\n"
+    "  Instance=sun\r\n"
+    "  {\r\n"
+    "    Moveable=True VisGroups=(32)\r\n"
+    "    MeshFile=sun.gmt CollTarget=False HATTarget=False \r\n"
+    "  }\r\n"
+    "  Instance=moon\r\n"
+    "  {\r\n"
+    "    Moveable=True VisGroups=(32)\r\n"
+    "    MeshFile=moon.gmt CollTarget=False HATTarget=False \r\n"
+    "  }\r\n"
+    "  Instance=dayR\r\n"
+    "  {\r\n"
+    "    Moveable=True\r\n"
+    "    MeshFile=dayR.gmt CollTarget=False HATTarget=False\r\n"
+    "  }\r\n"
+    "  Instance=nightR\r\n"
+    "  {\r\n"
+    "    Moveable=True\r\n"
+    "    MeshFile=nightR.gmt CollTarget=False HATTarget=False\r\n"
+    "  }\r\n"
+    "  Instance=sunriseR\r\n"
+    "  {\r\n"
+    "    Moveable=True\r\n"
+    "    MeshFile=sunriseR.gmt CollTarget=False HATTarget=False\r\n"
+    "  }\r\n"
+    "  Instance=sunsetR\r\n"
+    "  {\r\n"
+    "    Moveable=True\r\n"
+    "    MeshFile=sunsetR.gmt CollTarget=False HATTarget=False\r\n"
+    "  }\r\n"
+    "}"
+)
+
+
+def _instance_block_span(text: str, name: str) -> tuple[int, int] | None:
+    """Return the (start, end) span of the first Instance=<name> block."""
+    m = re.search(
+        r'(?i)\bInstance\s*=\s*"?' + re.escape(name) + r'"?\s*\{', text)
+    if not m:
+        return None
+    brace = text.find('{', m.start(), m.end())
+    if brace < 0:
+        return None
+    depth = 0
+    i = brace
+    while i < len(text):
+        if text.startswith('//', i):
+            nl = text.find('\n', i)
+            if nl < 0:
+                return None
+            i = nl + 1
+            continue
+        ch = text[i]
+        if ch == '{':
+            depth += 1
+        elif ch == '}':
+            depth -= 1
+            if depth == 0:
+                return m.start(), i + 1
+        i += 1
+    return None
+
+
+def _normalize_track_skybox(trk: str) -> tuple[str, bool]:
+    """Normalize a GSC/rFactor `skyboxi -> CLOUDS -> Sky` hierarchy to GTR2's.
+
+    Replaces only non-GTR2-style `Instance=skyboxi` blocks (those lacking the
+    stock ``Instance=day`` child) with the canonical GTR2 skybox hierarchy and
+    adds ``MASFile=skies_north.gtr`` after the last MASFile line if no skies
+    archive is referenced.  GTR2-style/stock blocks are left byte-identical.
+    Returns ``(trk_text, changed)``.
+    """
+    span = _instance_block_span(trk, "skyboxi")
+    if span is None:
+        return trk, False
+    start, end = span
+    block = trk[start:end]
+    if re.search(r'(?i)\bInstance\s*=\s*(?:day|night)\b', block):
+        return trk, False
+    newline = "\r\n" if "\r\n" in trk else "\n"
+    new_block = (GTR2_SKYBOX_BLOCK if newline == "\r\n"
+                 else GTR2_SKYBOX_BLOCK.replace("\r\n", "\n"))
+    out = trk[:start] + new_block + trk[end:]
+    if not re.search(r'(?im)^\s*MASFile\s*=\s*[^\r\n]*skies[^\r\n]*$', out):
+        mas = list(re.finditer(r'(?im)^[ \t]*MASFile\s*=[^\r\n]*(?:\r?\n|$)', out))
+        if mas:
+            pos = mas[-1].end()
+            if not out[:pos].endswith(('\n', '\r')):
+                insert = newline + "MASFile=skies_north.gtr" + newline
+                out = out[:pos] + insert + out[pos:]
+            else:
+                out = out[:pos] + f"MASFile=skies_north.gtr{newline}" + out[pos:]
+        else:
+            # Minimal synthetic TRKs may have no MASFile line; insert after
+            # the CUBEASF header line if present, otherwise at start.
+            m = re.match(r'(?im)^CUBEASF[^\r\n]*(?:\r?\n|$)', out)
+            pos = m.end() if m else 0
+            out = out[:pos] + f"MASFile=skies_north.gtr{newline}" + out[pos:]
+    return out, True
+
+
 def _convert_member_bytes(name: str, data: bytes) -> bytes | None:
     """Convert one mesh member: GTR2 -> plain old -> ISI skip=4 -> MTS -> GTR1."""
     try:
@@ -769,6 +903,10 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             scn_text, track_name=name or layout.name)
         report["trk_source"] = "scn" if source_scn is not None else "synthesized"
     trk = _rewrite_trk_meshfiles(trk)
+    trk, skybox_normalized = _normalize_track_skybox(trk)
+    if skybox_normalized:
+        report["skybox_normalization"] = {
+            "normalized": True, "skies_archive": "skies_north.gtr"}
     trk_path = target / f"{name or layout.name}.trk"
     trk_path.write_text(trk, encoding="latin-1")
     report["trk"] = trk_path.name

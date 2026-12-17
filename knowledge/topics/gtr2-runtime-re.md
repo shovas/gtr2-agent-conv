@@ -249,20 +249,25 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
 
 - **Closed:** Generating Table A alone lets GTR2 build a valid non-empty HAT
   and enter a converted-track session (verified above, v4 package).
-- **Open (residual N35):** why the in-game 3D frame renders black under Wine
-  despite HUD and monitor preview drawing. Discriminator results (3/4 budget):
-  pixel stats confirm missing 3D pass (stock 99.4% non-black vs converted
-  71.4% pure black); material-disambiguation renames off (reverted 20 names,
-  session entered, 0 minidumps) still black (mean 26.16 vs v4 25.38, 12,036
-  vs 11,903 colors -> renames not the cause); material-flag clearing off
-  (flags `0x68940103` on `SKYBOXI.BKA/BKB`, `0x68940003` on
-  `TEMPSTAND_FENCE`) fails earlier with `Material global/local mismatch` and
-  `Game::Exit` (-> flag clearing required for load). Cell 1 is closed as
-  telemetry-only with residual card N35; next evidence should isolate
-  camera/projection, material-tier normalization, skybox child naming
-  (`Sky`/`CLOUDS` vs stock `day`/`night`), or renderer state. Do not retry
-  `Clear=False`, GDB `*RGB`/`*Colour` alone, `NorthDir`, `FDirect01` removal,
-  renames-off, or flags-kept without new evidence.
+- **Closed/resolved 2026-12-16 (N35, 4/4 discriminator budget):** converted
+  track black 3D frame was caused by the GSC/rFactor skybox hierarchy
+  (`skyboxi Render=False -> CLOUDS -> Sky`) being invalid in GTR2. Replacing
+  it with stock GTR2 `skyboxi` `day/night/sunrise/sunset/sun/moon/dayR/
+  nightR/sunriseR/sunsetR` children from shared `skies_north.gtr` fixed
+  rendering: converted BMW 320si + skybox-normalized Velopark variant rendered
+  cockpit/world/sky at 97.4% non-black / 22,405 colors (vs v4 28.6%/11,903),
+  session entered, HAT `48241/63713/29757` valid, gear 0->1, 17.18 m movement,
+  max 2.73 m/s, 0 minidumps. Implemented in
+  `track_to_gtr2._normalize_track_skybox()` (no-op for stock-style/no-skybox
+  TRKs; v5 regen TRK byte-identical to tested variant `e533ea94...`; other
+  files identical to v4). Earlier negatives: pixel stats (stock 99.4%
+  non-black vs converted 71.4% pure black), renames-off still black (mean
+  26.16 vs 25.38; renames not cause), flags-kept fails `Material global/local
+  mismatch` before render (flag clearing required). A malformed variant build
+  (TRK brace truncation) crashed pre-render at `0x45c793` empty HAT and was
+  discarded. Pit-spot `No pit-spot assigned` warning reproduced on Velopark
+  cell 3 (track-dependent; absent cell 2 Anderstorp). Evidence:
+  `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`.
 - Table B generation: decode 4th dword and confirm which collision/raycast
   helpers require B records rather than only Table A.
 - Table A `+0x06` u16 and `+0x0c` plane-index grouping semantics; stock Table

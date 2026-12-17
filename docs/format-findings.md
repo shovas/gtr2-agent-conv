@@ -2223,6 +2223,15 @@ sampler `0x45d8a0`/`0x45c710`. Table A record formulas and accessor addresses
 (`0x5e7fd0`, `0x5e9640`, `0x5e9740`, `0x5e9820`, `0x6011f0`, `0x609a10`) are
 documented in the topic.
 
+**2026-12-16 N35 resolution (skybox hierarchy):** the converted-track black
+3D frame was caused by the GSC/rFactor `skyboxi Render=False -> CLOUDS -> Sky`
+hierarchy being invalid in GTR2. Normalizing it to stock GTR2 `skyboxi`
+(`day/night/sunrise/sunset/sun/moon/dayR/nightR/sunriseR/sunsetR`) +
+`MASFile=skies_north.gtr` fixed the frame (97.4% non-black / 22,405 colors vs
+28.6%/11,903) and cell-3 drive telemetry; permanent fix
+`track_to_gtr2._normalize_track_skybox` (v5 regen TRK byte-identical to tested
+variant `e533ea94...`). Details in `knowledge/topics/gtr2-runtime-re.md`.
+
 **2026-12-16 converted-track v4 verification:** generating the four header
 pairs and 36-byte Table A records makes GTR2 rebuild a valid Velopark HAT from
 the converted GMTs (`1,967,796`-byte gzip / `2,721,718`-byte body, counts

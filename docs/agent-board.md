@@ -10,9 +10,10 @@ not a second mission doc — verified state still lives in
 ## Worker session 2026-12-16 (active)
 
 - Role: Worker / Executor
-- Task: reviewer-plan-20261216 §2 + §4 cell 1 + §4 cell 2 — land §2 fixes,
-  prove GSC Velopark cell 1 runtime entry, execute N35 discriminators, and
-  verify converted Race07 BMW 320si on stock Anderstorp (cell 2)
+- Task: reviewer-plan-20261216 §2 + §4 cells 1–3 + N35 — land §2 fixes, prove
+  GSC Velopark cell 1, execute N35 discriminators, verify converted Race07 BMW
+  320si on stock Anderstorp (cell 2), then resolve N35 and verify converted
+  car+converted track cell 3 with converter skybox normalization
 - Prompt classification: standing worker objective + automation-triggered
   planner-guidance checks (role-neutral check, no hat switch)
 - Sole-agent mode: not active (planner sessions provide guidance)
@@ -23,74 +24,58 @@ not a second mission doc — verified state still lives in
   `docs/conversion-matrix.md`, `docs/tmpdir-policy.md`, `docs/agent-board.md`
   (this section), `knowledge/topics/gtr2-runtime-re.md`,
   `knowledge/topics/runtime-wine.md`, `knowledge/CHANGELOG.md`
-- Planner guidance integrated: #1 (`a3f1273`), #2 (`725f46e`), #3 (`3c3a1c5`),
-  #4 (`dcff7d4`), #5 (`9e4cb85`), #6 (`a4ec8f7`), #7 (`b7fa604`), #8 (`3313884`),
-  #9 (`63710d6`) — §2 landed `917168d`; cell 1 discriminators 3/4 + residual
-  N35; cell 2 executed with pre-registered outcome interpretation and landed
-  in `026509a`; guidance #9 integrated: cell-2 trace has 0 `No pit-spot
-  assigned` lines (recorded not reproduced in cell 2), zero-attempt offline
-  TRK/GDB/package N35 diffs recorded (skybox hierarchy, View/FOV/clip/rearview,
-  fog/ambient/GroupMethod, missing TDF/ANI/GRD; final runtime attempt reserved
-  for a diff-backed candidate, preferably combined with cell 3 visual test).
-  Latest automation check: no guidance beyond #9 (`63710d6`).
+- Planner guidance integrated: #1 (`a3f1273`) through #12 (`c734885`) —
+  §2 landed `917168d`; cell 1 discriminators 3/4 + residual N35; cell 2 landed
+  `026509a`; planner #9 pit-spot/offline diffs integrated `4b5a1f2`; planner
+  #10/#11/#12 pre-registration, pre-flight resolution/pixel-method checks,
+  converter skybox normalization + v5 regen/byte-identity executed. Latest
+  automation check: no guidance beyond #12 (`c734885`).
 - Locks: CONVERSION, RUNTIME and TEST locks RELEASED (no tests/conversions/
-  Xvfb running; stale :79 socket removed; sandbox PLR restored to pre-cell2
-  backup; v4 package intact; cell 2 evidence archived).
+  Xvfb running; stale :79 socket removed; v4 control intact; malformed cell-3
+  minidump and v5 scratch removed after verification).
 - Started: before 2026-12-16 16:54 -0500; active 2026-12-16 17:05 -0500;
-  last updated 2026-12-16 19:10 -0500
-- Budget/tests (durable summaries; scratch logs not relied on):
-  - targeted `tests.test_track_to_gtr2_fallback` 10 tests OK;
-    `test_gmt_layout` synthetic subset 4 tests OK.
-  - quick: **57 modules / 418 tests, 0 failures / 0 errors / 8 skipped,
-    178.8 s** (over 60 s budget due SMB).
-  - normal attempt 1: 80 modules / 633 tests, 1 failure only stale archive
-    manifest during concurrent copy, 10 skipped, 496.9 s.
-  - normal rerun after archive sync + README verification: **80 modules /
-    633 tests, 0 failures / 0 errors / 10 skipped, 315.5 s**
-    (`worker_seconds=1258.5s wall=315.5s efficiency=100%`; 15.5 s over budget).
+  last updated 2026-12-16 19:40 -0500
+- Budget/tests (durable summaries):
+  - targeted `tests.test_track_to_gtr2_fallback` 13 tests OK (incl. 3 new
+    skybox tests); `test_gmt_layout` synthetic subset 4 tests OK.
+  - quick: **57 modules / 421 tests, 0 failures / 0 errors / 8 skipped,
+    39.2 s**.
+  - normal: **80 modules / 636 tests, 0 failures / 0 errors / 10 skipped,
+    581.7 s** (over 300 s budget; `test_gmt_layout` 449.8 s slowest).
   - `tests.test_docs_consistency` 8 tests OK after final docs/archive sync.
   - full tier NOT run (explicit-prompt-only).
-- Runtime cell 1 (closed telemetry-only, residual N35): v4 Velopark package
-  (`1,467` GMTs; 5 group + 15 variant renames) rebuilt valid HAT
-  (`1,967,796` gzip / `2,721,718` body bytes; counts `48241/63713/29757`,
-  `validate_hat()` clean) and entered/drove session (`PlayerFile::Restart`;
-  gear 0->1, ~165 m, max 8.13 m/s, 0 minidumps) but 3D frame black under
-  Wine/DXVK (HUD/PIT OUT render). Discriminators (3/4): (a) pixel stats stock
-  99.4% non-black/52,731 colors vs converted 71.4% pure black/11,903 colors,
-  Clear=True 99.4% pure black/697 colors; (b) renames-off 20/20 still black
-  (mean 26.16, 12,036 colors, 70.6% pure black, 0 minidumps); (c) flags-kept
-  rebuild fails `CUBE error loading TRK file ... Material global/local
-  mismatch` -> `Game::Exit` (0 minidumps; confirms flag-clearing needed).
-- Runtime cell 2 (VERIFIED 2026-12-16): converted Race07 BMW 320si 2008 on
-  stock Anderstorp under standalone Wine 11.22 + DXVK: 3 attempts (1 focus-miss
-  click, 1 slow-load timeout, 1 success with retry); session entered
-  (`PlayerFile::Restart`, `VehGraphics::Init ...2008_BMW_320SI.CAS`), telemetry
-  name `BMW 320si E90 2008`, gear `0->1`, displacement **22.77 m** (path
-  25.33 m), max **6.85 m/s**, **0 minidumps**; cockpit renders normally (43,677
-  colors, 97.4% non-black vs stock 52,731/99.4%). Trace warnings only
-  `ExtDriver-ShiftR_M.lma` + GMT/EFX diff; no FootController/global-material
-  error (FootController 6-key fix runtime-verified). `GTR2.exe` SHA-256
-  `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f` equals
-  stock reference -> historical `0x458080` patch not used/needed/superseded on
-  this Wine path. Planner #8 outcome **(a)**: converted-car assets render fine;
-  cell 1 black frame is converted-track-specific (N35 narrowed to track
-  TRK/GMT/material/render state). Evidence archived
-  `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`;
-  archive synced **1,940 entries / 117,636,035 bytes (1,941 files on disk)**.
-- Status: ACTIVE — planner #10 (`aee0342`) integrated: pre-registered combined
-  N35 final-attempt + cell-3 visual skybox test BEFORE spending it:
-  sandbox Velopark variant with normalized GTR2 skybox hierarchy only (replace
-  GSC `skyboxi Render=False -> CLOUDS -> Sky` block with stock Anderstorp
-  `skyboxi` `day/night/sunrise/sunset/sun/moon/dayR/nightR/sunriseR/sunsetR`
-  block + `MASFile=skies_north.gtr`; v4 control preserved intact); converted
-  Race07 BMW 320si (cell 2 proven) + variant track. Success = screenshot
-  pixel-stats in cell-2 range (>=95% non-black) AND drive telemetry (session
-  entry, nonzero name, gear change, >=5 m). One attempt counts as both N35
-  verification and cell-3 visual. If still black: N35 attempts exhausted
-  (4/4), close N35 negative (extend only on new evidence/user decision), next
-  hypothesis View/FOV/clip group (no skybox retry); then §3 scratch reclaim and
-  §7 truth pass. Locks: RUNTIME LOCK (combined N35/cell3 attempt) claimed;
-  no conversion/test running. Started 2026-12-16 19:15 -0500.
+- Runtime matrix: cell 1 (stock Ferrari 360 + converted GSC Velopark v4)
+  valid HAT `48241/63713/29757`, session/drive telemetry, but black 3D frame
+  (discriminators 3/4: pixel stats, renames-off still black, flags-kept fails
+  `Material global/local mismatch`). Cell 2 (converted Race07 BMW 320si on
+  stock Anderstorp): session entry, name `BMW 320si E90 2008`, gear 0->1,
+  22.77 m displacement, max 6.85 m/s, 0 minidumps, cockpit rendered 97.4%
+  non-black; FootController runtime-verified; unpatched stock GTR2.exe SHA
+  `0d355d...` (historical `0x458080` patch not used/needed) -> outcome (a)
+  converted-car assets fine, black frame track-specific.
+- Cell 3 / N35 RESOLVED (final 4/4 discriminator): pre-registered skybox
+  hierarchy variant (stock GTR2 `skyboxi` day/night/sunrise/sunset/sun/moon/
+  dayR/nightR/sunriseR/sunsetR block + `MASFile=skies_north.gtr`; pre-flight
+  verified Skies_North.gtr resolves + identical pixel-stats method) with
+  converted Race07 BMW 320si on Velopark: session entered (`PlayerFile::Restart`),
+  HAT `48241/63713/29757` valid, name `BMW 320si E90 2008`, gear 0->1, 17.18 m
+  displacement (17.24 m path), max 2.73 m/s, 0 minidumps; cockpit/world/sky
+  **97.4% non-black / 22,405 colors** (mean 64.48 vs v4 28.6%/11,903/25.38).
+  First malformed variant build (TRK extraction truncation -> unbalanced
+  braces) crashed pre-render at `0x45c793` with empty HAT; discarded as
+  harness bug. Permanent converter fix `track_to_gtr2._normalize_track_skybox`
+  (no-op stock/no-skybox; LF/CRLF; 3 tests); Velopark v5 regen
+  `skybox_normalization` fired, TRK byte-identical to tested variant
+  `e533ea94...`, all other files identical to v4. Pit-spot `No pit-spot
+  assigned` reproduced on Velopark cell 3 (absent cell 2) -> track-dependent.
+  Evidence archived
+  `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`;
+  archive synced **1,952 entries / 120,646,238 bytes (1,953 files on disk)**.
+- Status: DONE — §2 `917168d`; cell 2 `026509a`; planner #9 `4b5a1f2`;
+  pre-registration `fe276ce`; cell 3/N35 converter fix + docs this batch.
+  Locks released, worktree clean. Next per planner #10/#12: full-lap cell on
+  fixed track state, §3 larger scratch reclaim, §7 truth pass (incl. §2.3
+  counts 623→636 normal).
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 

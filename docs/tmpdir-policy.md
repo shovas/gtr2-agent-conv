@@ -372,3 +372,8 @@ the small overlay; rebuild command is in
   variant dir `/tmp/opencode/velopark_variant_flags_kept` (117 MB) after
   recording its report/trace in the archive; kept v4 control package and
   sandbox restored to v4. `/tmp` remained ~11G avail.
+
+- Follow-up (2026-12-16 19:40 -0500): removed malformed cell-3 variant minidump
+  (~651 MB, pre-render empty-HAT crash at 0x45c793) and regenerated v5 scratch
+  `/tmp/opencode/matrix_track_velopark_v5_fixed` (~117 MB) after byte-identity
+  verification; v4 control preserved; `/tmp` ~9.3G avail.

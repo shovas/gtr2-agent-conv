@@ -39,9 +39,20 @@ stock reference, so the historical `0x458080` binary patch was not used/needed
 on this path. Cell 2 outcome (planner #8 a): converted-car assets render fine;
 the black frame is converted-track-specific. Evidence:
 `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`
-and `.../converted-velopark-20261216/`. Full-lap confirmation (cell 3) and N35
-track-frame offline diffs remain next. This is Wine runtime validation, not
-native-Windows validation.
+and `.../converted-velopark-20261216/`. **Cell 3 / N35 resolved 2026-12-16:**
+skybox-hierarchy-normalized Velopark variant (stock GTR2 `skyboxi`
+day/night/... block + `MASFile=skies_north.gtr`) + converted Race07 BMW 320si
+entered/drove and rendered cockpit/world/sky normally (**97.4% non-black /
+22,405 colors**, mean 64.48 vs v4 black 28.6%/11,903/25.38; telemetry name
+`BMW 320si E90 2008`, gear 0->1, 17.18 m displacement, max 2.73 m/s, 0
+minidumps; HAT valid `48,241/63,713/29,757`). Root cause was the GSC/rFactor
+`skyboxi Render=False -> CLOUDS -> Sky` hierarchy; permanent fix
+`track_to_gtr2._normalize_track_skybox` (v5 regen `skybox_normalization` fired,
+TRK byte-identical to runtime variant, other files = v4). Evidence:
+`../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`.
+Pit-spot warning `No pit-spot assigned` reproduced on Velopark cell 3 (absent
+cell 2 Anderstorp). Full-lap confirmation remains next. This is Wine runtime
+validation, not native-Windows validation.
 
 > **2026-12-16 platform reassessment:** Wine is a valid user-mode runtime and
 > reverse-engineering platform; no N17/N18 task is currently classified as

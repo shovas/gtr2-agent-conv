@@ -317,5 +317,84 @@ class MaterialDisambiguationRegressionTest(unittest.TestCase):
             self.assertEqual(archive.read_bytes(), before)
 
 
+class SkyboxNormalizationTest(unittest.TestCase):
+    GSC_TRK = (
+        "CUBEASF\r\n"
+        "\r\n"
+        "SearchPath=GameData\\Locations\\Shared\r\n"
+        "MASFile=Track.gtr\r\n"
+        "MASFile=Misc.gtr\r\n"
+        "\r\n"
+        "Instance=skyboxi\r\n"
+        "{\r\n"
+        "  Moveable=True\r\n"
+        "  MeshFile=skyboxi.gmt CollTarget=False HATTarget=False Render=False\r\n"
+        "  Instance=CLOUDS\r\n"
+        "  {\r\n"
+        "    Moveable=True\r\n"
+        "    MeshFile=skyboxi.gmt CollTarget=False HATTarget=False\r\n"
+        "    Instance=Sky\r\n"
+        "    {\r\n"
+        "      Moveable=True\r\n"
+        "      MeshFile=Sky.gmt CollTarget=False HATTarget=False\r\n"
+        "    }\r\n"
+        "  }\r\n"
+        "}\r\n"
+        "\r\n"
+        "Instance=road01\r\n"
+        "{\r\n"
+        "  MeshFile=road01.gmt CollTarget=True HATTarget=True\r\n"
+        "}\r\n")
+
+    def test_gsc_skybox_normalized_and_idempotent(self):
+        out, changed = track_to_gtr2._normalize_track_skybox(self.GSC_TRK)
+        self.assertTrue(changed)
+        self.assertEqual(out.count("{"), out.count("}"))
+        self.assertIn("Instance=skyboxi", out)
+        self.assertIn("Instance=day\r\n", out)
+        self.assertIn("Instance=night\r\n", out)
+        self.assertIn("MeshFile=day.gmt CollTarget=False HATTarget=False", out)
+        self.assertIn("Instance=sunsetR\r\n", out)
+        self.assertNotIn("Render=False", out)
+        self.assertNotIn("Instance=CLOUDS", out)
+        self.assertNotIn("MeshFile=Sky.gmt", out)
+        self.assertIn("MASFile=Misc.gtr\r\nMASFile=skies_north.gtr\r\n", out)
+        self.assertIn("Instance=road01\r\n", out)
+        again, changed_again = track_to_gtr2._normalize_track_skybox(out)
+        self.assertFalse(changed_again)
+        self.assertEqual(again, out)
+
+    def test_gtr2_style_skybox_unchanged(self):
+        stockish = (
+            "CUBEASF\r\n"
+            "MASFile=Track.gtr\r\n"
+            "MASFile=skies_north.gtr\r\n"
+            "Instance=skyboxi\r\n"
+            "{\r\n"
+            "  Moveable=True\r\n"
+            "  MeshFile=skyboxi.gmt CollTarget=False HATTarget=False\r\n"
+            "  Instance=day\r\n"
+            "  {\r\n"
+            "    Moveable=True\r\n"
+            "    MeshFile=day.gmt CollTarget=False HATTarget=False\r\n"
+            "  }\r\n"
+            "}\r\n")
+        out, changed = track_to_gtr2._normalize_track_skybox(stockish)
+        self.assertFalse(changed)
+        self.assertEqual(out, stockish)
+
+    def test_no_skybox_unchanged_and_lf_supported(self):
+        plain = "CUBEASF\nMASFile=Track.gtr\nInstance=road01\n{\n}\n"
+        out, changed = track_to_gtr2._normalize_track_skybox(plain)
+        self.assertFalse(changed)
+        self.assertEqual(out, plain)
+        lf = self.GSC_TRK.replace("\r\n", "\n")
+        out2, changed2 = track_to_gtr2._normalize_track_skybox(lf)
+        self.assertTrue(changed2)
+        self.assertIn("Instance=day\n", out2)
+        self.assertIn("MASFile=Misc.gtr\nMASFile=skies_north.gtr\n", out2)
+        self.assertNotIn("\r", out2)
+
+
 if __name__ == "__main__":
     unittest.main()
