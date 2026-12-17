@@ -377,6 +377,16 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   reserved; debugger sessions 2/<=4; full-lap 2/4. Evidence
   `runtime-evidence/velopark-pit-branch157-cell10-20261216/` (summary,
   branch157_stock_census.json, regen report, trace/screenshots).
+- **Planner #29 edge case:** base-candidate selection requires branch>=106
+  waypoint within 1.0 m x/z of TeamIndex0 PitPos; no candidate -> explicit
+  no-op byte-identical AIW (no fallback/invention; test
+  `test_noop_when_no_pitbox_candidate_near_team0`). JNMonza special
+  (Monza/JNMonza.AIW) has base114 matching at 0.0 m, so synthesis would
+  emit branch165 (stock JNMonza special lacks near-sentinel waypoint;
+  unvalidated layout class); recorded in census report. Attempt 4 completion
+  criteria pre-registered (no warning + telemetry within 6 m horizontal of
+  `(12.165,-114.202)` and speed <0.5 m/s >=3 s; `PitAction::Init` not
+  completion evidence); attempt 4 reserved/unspent.
   `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`,
   `velopark-pit-offline-diff-20261216/`,
   `velopark-full-lap-attempts-20261216/`.

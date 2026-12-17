@@ -2276,3 +2276,9 @@ exit E branch1 nearest/nearest+1. `track_to_gtr2._normalize_aiw_sentinel_waypoin
 appends cloned branch157 waypoint; runtime attempt3 warning count 0 (was 1).
 Details in `knowledge/topics/gtr2-runtime-re.md` / archive
 `runtime-evidence/velopark-pit-branch157-cell10-20261216/branch157_stock_census.json`.
+
+**2026-12-16 planner #29 edge behavior:** sentinel waypoint synthesis base
+candidate requires branch>=106 waypoint within 1.0 m x/z of TeamIndex0
+PitPos; no candidate -> explicit no-op byte-identical AIW (no fallback).
+JNMonza special base114 matches exactly -> converter would emit branch165
+(stock special lacks near-sentinel; unvalidated).

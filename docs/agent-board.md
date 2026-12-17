@@ -410,6 +410,48 @@ not a second mission doc — verified state still lives in
   baseline 874db42 clean)`. Latest planner guidance integrated through #28
   (`6b522c4`). Locks released; worktree committed; docs consistency 8/8 OK.
 
+### Worker planner #29 integration update (2026-12-16 22:55 -0500)
+
+- Role/prompt: Worker / Executor; automation check integrated planner
+  guidance #29 (`f1e5736`), role-neutral, no hat switch.
+- **Attempt 4 completion criteria pre-registered BEFORE spending it**
+  (#29.1; attempt 4 reserved/unspent; pit-in budget 3/4, full-lap 2/4,
+  debugger 2/<=4):
+  - Setup: converted Race07 BMW 320si + skybox-normalized GSC Velopark
+    package with sentinel PITS + branch-157 waypoint (attempt-3 AIW sha
+    `ab6182bd...`; GDB source `8efc0222...`, TRK `e533ea94...`), standalone
+    Wine 11.22 + DXVK, unpatched stock GTR2.exe; no config-key changes.
+  - Success criteria (observable, written before run):
+    1. session entry `PlayerFile::Restart`, 0 minidumps, cockpit rendered,
+       telemetry vehicle name nonzero, trace **0 `No pit-spot assigned`**;
+    2. pit-in completion telemetry: vehicle reaches pit box area within
+       **<=6 m horizontal distance** of player pit spot `(12.165,-114.202)`
+       (sentinel PITS PitPos copied from Team16) and remains with speed
+       **<0.5 m/s for >=3 consecutive seconds** (stopped duration), with
+       0 minidumps. Trace `PitAction::Init` alone is session init, NOT
+       completion evidence.
+  - Pre-registered fallback readings: warning persists with branch157
+    present -> reserved debugger sessions (2) inspect contradiction;
+    warning absent but no box-position + stopped-duration evidence -> still
+    not pit-in completion proven; attempt4 spent only in its own budget.
+- **Edge case / no-candidate behavior (#29.2):** base-candidate selection now
+  requires branch>=106 waypoint within **1.0 m x/z** of TeamIndex0 PitPos;
+  no candidate -> explicit no-op byte-identical AIW (no fallback/invention).
+  Added `test_noop_when_no_pitbox_candidate_near_team0`; targeted 21 tests
+  OK; quick **57 modules / 429 tests, 0 fail / 0 errors / 8 skipped,
+  140.0 s** (over 60 s budget under host load). JNMonza special documented:
+  base114 matches TeamIndex0 at 0.0 m so synthesis would emit branch165
+  (stock JNMonza special lacks near-sentinel; unvalidated layout class);
+  no-candidate input stays byte-identical (census report updated
+  `branch157_stock_census.json`). Normal tier was last measured on the
+  pre-threshold code as 643/80 with 1 known flaky timing failure (isolated
+  OK; baseline 874db42 clean); not re-run on the 1-m threshold tweak.
+- After attempt 4 either way: full-lap attempt 3 (driver change), §3
+  reclaim, §7 truth pass (incl. flaky-threshold test-design fix + §2.3
+  counts from measurement). Latest guidance integrated through #29
+  (`f1e5736`); no #30 found. Locks released; worktree committed; docs
+  8/8 OK.
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)

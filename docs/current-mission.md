@@ -301,7 +301,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 428 (57 modules; 0 failures / 0 errors / 8 skipped) | 100.5 s over 60 s budget (2026-12-16 branch157 batch; earlier 425/57 43.0 s, 421/57 39.2 s) | First for any scoped change |
+| Quick | 429 (57 modules; 0 failures / 0 errors / 8 skipped) | 140.0 s over 60 s budget (2026-12-16 planner #29 threshold/test batch under host load; prior 428/57 100.5 s) | First for any scoped change |
 | Normal | 643 (80 modules; normal 643/80: 1 failure env-sensitive timing test `test_incremental_car_conversion` 40.1 not < 23.4 s, isolated rerun OK 53.1 s, unchanged-code baseline 874db42 clean 640/80; 0 errors / 10 skipped) | 697.7 s over 300 s budget; baseline 489.3 s | Shared/risky code |
 | Full | 1,045 (80 modules) | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
 
@@ -426,6 +426,24 @@ long-term; bounded investigation budgets per step).
   23.4; isolated rerun OK 53.1 s, baseline 874db42 clean)**; quick 428/57
   100.5 s. Claim discipline kept: warning eliminated entry-level != pit-in
   proven; attempt 4 reserved for actual pit-in completion markers.
+  **Attempt 4 completion criteria pre-registered (planner #29, 2026-12-16
+  22:55; attempt 4 reserved/unspent, pit-in 3/4):** setup = same branch157
+  AIW `ab6182bd...` + GDB source + TRK `e533ea94...`; success =
+  (1) `PlayerFile::Restart`, 0 minidumps, cockpit rendered, telemetry vehicle
+  name nonzero, trace 0 `No pit-spot assigned`; (2) telemetry reaches pit box
+  area <=6 m horizontal of player PitPos `(12.165,-114.202)` and stays
+  speed <0.5 m/s for >=3 consecutive seconds with 0 minidumps (trace
+  `PitAction::Init` alone not completion evidence). Fallback: warning
+  persists -> 2 reserved debugger sessions inspect contradiction; warning
+  gone without box-position/stopped-duration -> not completion proven.
+  **No-candidate edge case:** base pitbox candidate requires branch>=106
+  waypoint within 1.0 m x/z of TeamIndex0 PitPos, else explicit no-op
+  byte-identical (test `test_noop_when_no_pitbox_candidate_near_team0`);
+  JNMonza special base114 matches exactly -> converter would emit branch165
+  (stock JNMonza lacks near-sentinel; unvalidated), documented in census
+  report. Targeted 21 OK; quick 429/57 140.0 s; normal last measured
+  pre-threshold 643/80 with 1 known flaky timing failure (isolated OK,
+  baseline 874db42 clean).
 - **Verified**: 67/67 tracks, 33/33 cars; full-lap driving on BMW 320si (stock harness);
   task #2 (2026-12-11): `_fix_hdc_tire_settings` appends all 6 critical keys to binary
   Race07 `.hdc` (6/6 verified); 51/52 sandbox HDCs have all keys (exception: stock SafetyCar).
@@ -4597,6 +4615,15 @@ elopark.tdf`) and stock-style `.ani`/`.grd`/loading
   completion markers not evaluated (attempt3 spent; attempt4 reserved;
   debugger 2/<=4; full-lap 2/4). Evidence
   `runtime-evidence/velopark-pit-branch157-cell10-20261216/`.
+- **Planner #29 pre-registration / edge case (2026-12-16 22:55):** attempt 4
+  completion criteria pre-registered (no warning + telemetry box position
+  within 6 m horizontal of `(12.165,-114.202)` with speed <0.5 m/s for >=3 s;
+  `PitAction::Init` alone not completion) before spending reserved attempt 4.
+  Base-candidate selection requires branch>=106 waypoint within 1.0 m x/z of
+  TeamIndex0 PitPos else explicit no-op byte-identical
+  (`test_noop_when_no_pitbox_candidate_near_team0`); JNMonza special base114
+  matches -> would emit branch165 (documented); targeted 21 OK; quick 429/57
+  140.0 s.
 - **Done-when met:** visual render + drive telemetry; N35 resolved 2026-12-16.
 
 #### 13.4.3 Execution sprints and exact validation

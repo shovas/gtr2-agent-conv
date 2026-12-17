@@ -1,5 +1,18 @@
 # Knowledge changelog
 
+## 2026-12-16 22:55:00 -0500
+- Planner #29: pre-registered pit-in attempt-4 completion criteria (0
+  warning + telemetry box position <=6 m horizontal of (12.165,-114.202)
+  and speed <0.5 m/s >=3 s; `PitAction::Init` not completion evidence);
+  attempt4 reserved/unspent (pit-in 3/4, full-lap 2/4, debugger 2/<=4).
+  Edge case: base candidate requires branch>=106 waypoint within 1.0 m x/z
+  of TeamIndex0 PitPos else explicit no-op byte-identical (test added);
+  JNMonza special base114 matches -> would emit branch165 documented.
+  Targeted 21 OK; quick 429/57 140.0 s; normal last measured pre-threshold
+  643/80 1 known flaky timing failure (isolated OK; baseline 874db42
+  clean). Evidence/census report updated under
+  `runtime-evidence/velopark-pit-branch157-cell10-20261216/`.
+
 ## 2026-12-16 22:15:00 -0500
 - Planner #24-#26: stock sentinel waypoint census (27x base106->157, 6x
   base114->165, 1 special JNMonza; branch=base+51; position/zero fields/

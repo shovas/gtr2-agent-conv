@@ -675,6 +675,19 @@ class SentinelWaypointNormalizationTest(unittest.TestCase):
         self.assertIsNone(det3)
         self.assertEqual(out3, with157)
 
+    def test_noop_when_no_pitbox_candidate_near_team0(self):
+        # Planner #29/#29.2 edge case: if no branch>=106 pitbox waypoint is
+        # near TeamIndex0 PitPos, synthesis must leave the AIW byte-identical
+        # (explicit no-op, no invented fallback).
+        prepared = self._prepared()
+        far = prepared.replace(
+            "PitPos=(10.000,1.000,20.000)", "PitPos=(999.000,1.000,999.000)",
+            1)
+        self.assertNotEqual(far, prepared)
+        out, det = track_to_gtr2._normalize_aiw_sentinel_waypoint(far)
+        self.assertIsNone(det)
+        self.assertEqual(out, far)
+
     def test_build_and_extract_report_waypoint_once(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

@@ -466,7 +466,8 @@ def _normalize_aiw_sentinel_waypoint(text: str) -> tuple[str, dict | None]:
         if b["pos"] and b["branch"] is not None and b["branch"] >= 106:
             d2 = ((b["pos"][0] - team0_pos[0]) ** 2
                   + (b["pos"][2] - team0_pos[2]) ** 2)
-            base_candidates.append((d2, b["branch"]))
+            if d2 <= 1.0:  # match TeamIndex0 PitPos x/z within 1 m
+                base_candidates.append((d2, b["branch"]))
     if not base_candidates:
         return text, None
     base_candidates.sort()
