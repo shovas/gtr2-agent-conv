@@ -566,6 +566,35 @@ not a second mission doc — verified state still lives in
   through #33 (`fc6c952`); no #34 found. Locks released; worktree committed;
   docs 8/8 OK.
 
+### Worker planner #34 clarification (2026-12-16 23:45 -0500)
+
+- Role/prompt: Worker / Executor; automation check integrated planner
+  guidance #34 (`7c314c3`), role-neutral, no hat switch. #34 was written
+  before the attempt-3 result commit `2972c81`; this note records the
+  evidence-driven distinction #34.1 requires.
+- **Attempt-3 classification (point-by-point):**
+  - Criteria PASS: session entry `PlayerFile::Restart` 1; 0 minidumps;
+    cockpit/end/grid screenshots rendered non-black; telemetry name
+    `BMW 320si E90 2008`; trace 0 `No pit-spot assigned`.
+  - Criteria FAIL: lap counter 0->0 over 240 s / 441 rows; max speed 0.0.
+  - **AI toggle engagement: UNVERIFIED / FAILED TO ENGAGE.** `send_key=True`
+    was delivered but no autonomous motion ever began (gear0, rpm~1857,
+    speed0, position fixed); this is **"AI control failed to engage /
+    unverified toggle"**, NOT "AI drove but did not complete a lap".
+    Attempt 4 must verify AI-control state or use a distinct evidence-driven
+    strategy; do not spend attempt 4 on an unverified toggle.
+  - Attempt 3 remains accounted as spent (**full-lap 3/4**); pit-in closed
+    4/4; debugger 2/<=4 unused.
+- #34.2 evidence preservation confirmed: 240 s timeout exited the Python
+  loop cleanly; cleanup trap killed own GTR2/wineserver/Xvfb; telemetry CSV,
+  trace, AI output, screenshots, last state archived
+  `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/summary.json`
+  (criteria table + classification added); archive synced after summary
+  update.
+- Next per #34.3/#33.3: §3 larger scratch reclaim -> §7 truth pass
+  (flaky-threshold test-design fix, §2.3 measured counts, doc/archive
+  consistency). No new runtime attempt spent in this check.
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)

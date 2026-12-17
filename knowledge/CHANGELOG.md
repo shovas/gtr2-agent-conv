@@ -15,9 +15,11 @@
   show lap 0->0, gear 0, rpm~1857, speed 0.00, fixed pos (38.5,237.9) ->
   pre-registered lap-counter criterion FAIL. Full-lap 3/4 spent; attempt4
   reserved distinct strategy; pit-in closed 4/4; debugger 2/<=4. Evidence
-  `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`; archive
-  synced 2,039 entries / 147,058,296 bytes (2,040 files on disk). Next:
-  §3 reclaim -> §7 truth pass.
+  `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`. Planner #34
+  classification: AI toggle engagement UNVERIFIED/FAILED TO ENGAGE (key
+  delivered, no autonomous motion) — not "AI drove but no lap"; attempt4
+  must verify AI state or use distinct strategy; 240s clean stop and evidence
+  preserved; summary criteria table added. Next: §3 reclaim -> §7 truth pass.
 
 ## 2026-12-16 23:05:00 -0500
 - Planner #32 pit-in attempt 4 (last budget): branch157 AIW `ab6182bd...`,

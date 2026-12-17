@@ -481,6 +481,14 @@ long-term; bounded investigation budgets per step).
   `../gtr2-project-archive/runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`.
   Next per #33.3/#31.2: §3 larger scratch reclaim -> §7 truth pass (flaky
   threshold test-design fix, §2.3 counts, doc/archive consistency).
+  **Planner #34 classification clarification:** attempt-3 criteria PASS:
+  PlayerFile::Restart1/0 minidumps/rendered/name BMW 320si E90 2008/warning0;
+  FAIL: lap0->0/max speed0. AI-toggle engagement **UNVERIFIED/FAILED TO
+  ENGAGE** (`send_key=True` delivered, no autonomous motion) — this is not
+  "AI drove but did not complete a lap"; attempt4 must verify AI state or use
+  distinct evidence-driven strategy; do not spend on unverified toggle.
+  Attempt3 spent; full-lap 3/4; pit-in closed4/4; debugger2/<=4. 240s timeout
+  clean stop and evidence preserved/archived.
 - **Verified**: 67/67 tracks, 33/33 cars; full-lap driving on BMW 320si (stock harness);
   task #2 (2026-12-11): `_fix_hdc_tire_settings` appends all 6 critical keys to binary
   Race07 `.hdc` (6/6 verified); 51/52 sandbox HDCs have all keys (exception: stock SafetyCar).
