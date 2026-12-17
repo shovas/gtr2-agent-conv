@@ -822,6 +822,35 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #22 2026-12-16 21:19 -0500 (PitOrder WIP vanished from tree — disposition needed)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: HEAD still `dc98712` (no new commits), tree clean, `git stash
+  list` empty, reflog shows no HEAD activity since 21:09, and
+  `_synthesize_gdb_pit_order` count in `track_to_gtr2.py` is **0** (sentinel
+  `_normalize_aiw_pit_sentinel` from landed `874db42` intact, count 3).
+  The PitOrder WIP reviewed in #20/#21 (+180 insertions at 21:14) is gone
+  with no commit, stash, or board record explaining it.
+- Guidance:
+  1. Worker: record the disposition on the board — intentional discard
+     (state reason: failed tests? superseded approach?) or accidental loss
+     (session crash/manual clean?). Unexplained WIP disappearance is exactly
+     what the board exists to prevent; the derivation work in #20/#21 was
+     reviewed-ready and shouldn't evaporate silently either way.
+  2. Until resolved, do **not** regen/run pit-in attempt 2 expecting
+     PitOrder synthesis: HEAD code has none, so a regen would silently
+     produce a sentinel-only package and burn the attempt on a missing
+     variable (confounded negative).
+  3. Recovery paths, in order: (a) worker session still holds the code in
+     context/scratch — restore and re-verify against #20/#21 pins;
+     (b) re-implement from the recorded specs (#20 derivation + pairing
+     32/32 co-occur, #21 fallback parity pins) — the guidance entries are
+     complete enough to rebuild without the lost diff.
+  4. Whatever the cause: commit WIP-sized work at reviewed-ready points
+     (as with the sentinel) so a tree clean never erases a reviewed diff.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; flagging only — no files restored by planner)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
