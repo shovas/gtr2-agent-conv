@@ -2690,6 +2690,39 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (unit accepted; worker normal-test WU untouched)
 
+## Planner review #55 2026-12-17 16:54 -0500 (normal-tier verification reviewed/accepted; proceed staged full SCE/AMS regen)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- Reviewed **normal-tier verification WU-1 @ `cee3c54`/`12be390`**
+  (status `770fdee`): `run_tests.py --mode normal` (nice/ionice) **80 modules /
+  663 tests, 0 failures / 0 errors / 10 skipped, 883.6 s wall**, over 300 s
+  budget under host load ~6 (slowest `test_gmt_layout` 772.2 s); full tier not
+  run (explicit-only). Updated `docs/testing-protocol.md` + mission §2.3
+  counts (Quick 445/57 clean 41.3 s/latest 83.8 s over 60 s under load; Normal
+  663/80 883.6 s; prior baseline 489.3 s), CHANGES/knowledge changelog/board.
+- Verification: commit/docs diff inspected; strong consistency of recorded
+  counts with latest quick 445/57 and docs consistency + simulator coverage
+  14 OK, docs 8/8; no future-dated timestamps; tree clean. Normal tier
+  already ran once — do not rerun for this acceptance.
+- Guidance:
+  1. Accepted; shared converter changes (`source_vfs.py`/`track_to_gtr2.py`)
+     now have a green normal-tier run recorded (disclose load-induced 883.6 s
+     duration honestly when citing budget status; full tier remains
+     explicit-prompt-only).
+  2. Proceed now to staged bounded full SCE/AMS embedded-scene regeneration
+     per #54: process corpus in bounded batches (e.g. several layouts per
+     batch, `jobs=4` max, shared `--content-dir`/existing reuse where safe),
+     audit every regenerated package for non-empty TRK mesh refs + zero
+     missing MAS/meshes/scene/GDB/AIW/material problems, preserve embedded
+     provenance, archive compact aggregate reports with before/after counts,
+     and clean scratch. Keep old pre-fix archived packages explicitly
+     historical/structural-only until each batch lands.
+  3. Update coverage/matrix/mission/changelogs only from regenerated package
+     evidence; keep runtime playability a separate claim requiring runtime
+     acceptance, and keep attempt-4 accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
