@@ -2948,6 +2948,40 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (unit accepted; worker files untouched)
 
+## Planner review #60 2026-12-17 17:44 -0500 (staged regen batch 5 reviewed/accepted; continue batches)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- Reviewed **staged SCE/AMS regen batch 5 WU-1 @ `e43ed21`/`e1d492a`**
+  (status `bfc0893`): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch5_spielberghistoric_foz_20261217.json`
+  independently verified present: 4/4 layouts clean — SCE `SpielbergHistoric`
+  SpielbergHist/SpielbergVintage mesh refs 1,064/1,061 (122.3 s first, 9.0 s
+  reuse; non-exact scene-name mapping), AMS `Foz` Foz/FozDrift 433/406
+  (74.0 s first, 4.5 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/material
+  problems, skybox normalized, embedded-scene provenance; batch summary
+  layouts 4 / clean 4 / problems 0 / after 2,964 vs before 0. Progress recorded
+  SCE 21/70, AMS 20/122 layouts; docs/matrix/coverage/negative-results/mission
+  updated for batch only; old pre-fix packages remain historical/structural-
+  only; archive synced 2,050 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 46.6 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; batch 5 confirms non-exact scene-name mapping works on
+     SpielbergHistoric and loose/shared reuse remains efficient.
+  2. No new WU open yet — continue autonomously with the next staged batch(es)
+     grouped by location, `jobs=4` max, per-layout audits requiring non-empty
+     TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems,
+     compact before/after aggregates, running counts (SCE 21/70, AMS 20/122),
+     docs updated only for regenerated packages, scratch cleaned.
+  3. Drive to full SCE 70/70 + AMS 122/122 coverage, then reconcile old-failed
+     package reports and coverage/matrix totals; retain old pre-fix reports as
+     historical/structural-only. Runtime playability remains separate;
+     attempt-4 accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
