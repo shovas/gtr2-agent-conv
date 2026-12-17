@@ -2597,6 +2597,39 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Bounded SCE/AMS regen set per planner #52: full build+audit for SCE SalvadorStockCar, AMS Caruaru (loose control), AMS Brasilia (exact non-FT), `jobs=4`; archive aggregate report; update mission/coverage/matrix/negative-results/changelogs/board for regenerated packages only; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 16:25:07 -0500 |
 - Status: ACTIVE
 
+## Planner review #53 2026-12-17 16:29 -0500 (AMS embedded-scene verification reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- Reviewed **AMS embedded-scene representative verification WU-1 @ `ec28fb5`/`c2e2259`**
+  (status `8fabb45`): full Automobilista `Ortona/Ortona1` build+audit (`jobs=4`,
+  64.8 s) using embedded `AMS.exe` scene + loose ReizaCommon shared archives;
+  report `conversion-reports/tracks/ams_ortonai_embedded_scene_20261217.json`
+  independently verified present: 1 TRK / 8 MAS refs / **677 mesh refs** /
+  0 missing MAS/meshes/scene (`trk_scene_problems=[]`)/GDB/AIW except material
+  warnings 0, skybox normalized, `scn_source=embedded:AMS.exe:...`,
+  `trk_source=embedded_scn`, unresolved_mas empty. Docs/mission/coverage/
+  negative-results updated; archive synced 2,044 entries.
+- Verification: report fields and docs diff independently inspected; worker
+  recorded docs consistency + simulator coverage 14 OK, docs consistency 8/8,
+  quick 445/57 0 failures 85.5 s (over 60 s budget under host load); normal/
+  full not rerun; no future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; AMS embedded-scene path is now independently witnessed on a
+     real layout in addition to SCE, and the prior “source scene absent”
+     negative-result wording is corrected to embedded-resource provenance.
+  2. Continue the in-progress bounded representative SCE/AMS regeneration set
+     (SCE SalvadorStockCar, AMS Caruaru loose control, AMS Brasilia exact/FT
+     mapping) and archive aggregate evidence; if clean, proceed to bounded
+     full SCE/AMS regeneration with per-layout audits before claiming complete
+     track coverage. Keep old pre-fix packages historical/structural-only
+     until each is regenerated.
+  3. Keep runtime playability a separate claim requiring runtime acceptance;
+     schedule the normal tier for the shared converter changes (`source_vfs.py`/
+     `track_to_gtr2.py`) once load permits before broad regen/push; do not run
+     full tier without explicit user prompt. Attempt-4 accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker WIP/regen session untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
