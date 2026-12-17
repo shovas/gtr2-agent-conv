@@ -435,7 +435,9 @@ not a second mission doc — verified state still lives in
     warning absent but no box-position + stopped-duration evidence -> still
     not pit-in completion proven; attempt4 spent only in its own budget.
 - **Edge case / no-candidate behavior (#29.2):** base-candidate selection now
-  requires branch>=106 waypoint within **1.0 m x/z** of TeamIndex0 PitPos;
+  requires branch>=106 waypoint within **1.0 m x/z** of TeamIndex0 PitPos
+  (census basis: all 34/34 stock AIWs nearest TeamIndex0 pitbox waypoint x/z
+  distance = `0.0000 m`; 1.0 m gate reads as conservative/measured);
   no candidate -> explicit no-op byte-identical AIW (no fallback/invention).
   Added `test_noop_when_no_pitbox_candidate_near_team0`; targeted 21 tests
   OK; quick **57 modules / 429 tests, 0 fail / 0 errors / 8 skipped,
@@ -449,8 +451,9 @@ not a second mission doc — verified state still lives in
 - After attempt 4 either way: full-lap attempt 3 (driver change), §3
   reclaim, §7 truth pass (incl. flaky-threshold test-design fix + §2.3
   counts from measurement). Latest guidance integrated through #29
-  (`f1e5736`); no #30 found. Locks released; worktree committed; docs
-  8/8 OK.
+  (`f1e5736`), plus #30 (`c5f90a2`) threshold-basis endorsement recorded;
+  archive current **2,018 entries / 138,942,155 bytes**. Locks released;
+  worktree committed; docs 8/8 OK.
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 

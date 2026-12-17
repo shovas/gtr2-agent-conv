@@ -378,7 +378,9 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   `runtime-evidence/velopark-pit-branch157-cell10-20261216/` (summary,
   branch157_stock_census.json, regen report, trace/screenshots).
 - **Planner #29 edge case:** base-candidate selection requires branch>=106
-  waypoint within 1.0 m x/z of TeamIndex0 PitPos; no candidate -> explicit
+  waypoint within 1.0 m x/z of TeamIndex0 PitPos (census basis: 34/34 stock
+  nearest TeamIndex0 pitbox waypoint x/z distance = 0.0000 m; 1.0 m gate
+  conservative); no candidate -> explicit
   no-op byte-identical AIW (no fallback/invention; test
   `test_noop_when_no_pitbox_candidate_near_team0`). JNMonza special
   (Monza/JNMonza.AIW) has base114 matching at 0.0 m, so synthesis would

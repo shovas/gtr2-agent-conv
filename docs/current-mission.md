@@ -437,7 +437,9 @@ long-term; bounded investigation budgets per step).
   persists -> 2 reserved debugger sessions inspect contradiction; warning
   gone without box-position/stopped-duration -> not completion proven.
   **No-candidate edge case:** base pitbox candidate requires branch>=106
-  waypoint within 1.0 m x/z of TeamIndex0 PitPos, else explicit no-op
+  waypoint within 1.0 m x/z of TeamIndex0 PitPos (census basis: 34/34 stock
+  nearest TeamIndex0 pitbox waypoint x/z distance = 0.0000 m; 1.0 m gate
+  conservative), else explicit no-op
   byte-identical (test `test_noop_when_no_pitbox_candidate_near_team0`);
   JNMonza special base114 matches exactly -> converter would emit branch165
   (stock JNMonza lacks near-sentinel; unvalidated), documented in census

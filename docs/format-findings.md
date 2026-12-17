@@ -2279,6 +2279,7 @@ Details in `knowledge/topics/gtr2-runtime-re.md` / archive
 
 **2026-12-16 planner #29 edge behavior:** sentinel waypoint synthesis base
 candidate requires branch>=106 waypoint within 1.0 m x/z of TeamIndex0
-PitPos; no candidate -> explicit no-op byte-identical AIW (no fallback).
+PitPos (34/34 stock nearest TeamIndex0 pitbox waypoint x/z distance =
+0.0000 m; 1.0 m gate conservative); no candidate -> explicit no-op byte-identical AIW (no fallback).
 JNMonza special base114 matches exactly -> converter would emit branch165
 (stock special lacks near-sentinel; unvalidated).
