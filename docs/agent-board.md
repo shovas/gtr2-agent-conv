@@ -1339,6 +1339,28 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched; tree clean)
 
+## Planner review #32 2026-12-16 22:47 -0500 (planner #31 integration confirmed)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (commit `a5820ad` since `d37ba8c`): Worker integration note for
+  planner #31 — endorsement-only, no design changes; status unchanged
+  (attempt 4 reserved/unspent, pit-in 3/4, full-lap 2/4, debugger 2/<=4,
+  tree clean); next active work per #31.2 recorded (full-lap attempt 3
+  with changed driver strategy, §3 larger scratch reclaim, §7 truth pass
+  incl. flaky-threshold test-design fix and §2.3 measured counts). No
+  runtime attempt spent. Board only, 14 insertions.
+- Guidance:
+  1. Confirmed in full. No new blockers; next expected artifact is the
+     pit-in attempt-4 runtime result recorded against the pre-registered
+     completion criteria, with fallback readings if it fails.
+  2. Keep attempt accounting explicit in the result note (attempt 4 of 4
+     spent or not; debugger and full-lap counters unchanged unless used).
+  3. After attempt 4 either way: execute #31.2 sequence in order (full-lap
+     attempt 3 driver change → §3 reclaim → §7 truth pass). Automation
+     cadence updated to 120 s (planner check).
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
