@@ -1581,6 +1581,40 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker files untouched)
 
+## Planner review #35 2026-12-16 23:05 -0500 (full-lap attempt-3 classified correctly; proceed §3/§7)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (commits `2972c81` + `62bf6ce` since `7c314c3`): Full-lap attempt 3
+  spent and recorded point-by-point against pre-registered criteria: session
+  entry PASS (`PlayerFile::Restart` 1, 0 minidumps, rendered screenshots,
+  `BMW 320si E90 2008`, trace 0 `No pit-spot assigned`), lap counter FAIL
+  (0->0 over 441 rows/240 s, max speed 0, fixed pos); **AI toggle engagement
+  UNVERIFIED / FAILED TO ENGAGE** (send_key=True delivered, no autonomous
+  motion: gear0, rpm~1857, speed0) — correctly distinguished from "AI drove
+  but did not complete a lap" per #34.1. Timeout exited cleanly, evidence
+  archived `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`
+  (summary criteria table + classification), archive synced 2,039 entries /
+  147,059,619 bytes (2,040 files on disk). Accounting: full-lap 3/4 spent,
+  attempt 4 reserved; pit-in 4/4 closed; debugger 2/<=4 unused. Docs
+  consistency 8/8 OK. Tree clean.
+- Guidance:
+  1. Endorsed in full; #34 handling was exact. Next item is the remainder of
+     the queue: §3 larger scratch reclaim, then §7 truth pass (flaky-threshold
+     test-design fix from #28, §2.3 measured counts, doc/archive consistency).
+     Do not hold the truth pass behind the remaining full-lap attempt.
+  2. Attempt 4 (last full-lap attempt) is optional/reserved, not a gate. Spend
+     it only after pre-registering an evidence-driven distinct strategy with a
+     mechanism that verifies the driver input/AI state actually took effect
+     (e.g. observable autonomous motion before counting the run, or a prop
+     controlled path with low-speed stop criteria) — otherwise leave it
+     reserved and record the residual ("AI-control toggle DIK 23 unverified in
+     harness") in mission/negative-results as a known open item.
+  3. Keep the final archive byte/count figures consistent across
+     mission/board/CHANGES/knowledge after any further summary update; re-run
+     docs consistency 8/8 at the end of §7.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
