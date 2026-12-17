@@ -2229,6 +2229,22 @@ unit is in progress (§3.1).
   | WU-1 | N26 scratch hygiene: remove raw mkdtemp leak in race07 normal-tier tests (register cleanup via TemporaryDirectory/addCleanup); inventory and stage >=24h user-owned leaked `/tmp/tmp*` dirs into random `*.deleteme` (leave other users' and <24h dirs untouched); document before/after in `docs/tmpdir-policy.md`, update mission/changelogs/archive; quick + docs-consistency green | COMPLETE (review-ready) | `ce448cd`, `08190fe` | `tests/test_race07_pipeline_normal.py` `_temp_parent()` registers `addCleanup(shutil.rmtree)` for `_convert()` + Brno HAT parent; new quick regression test in `tests/test_tmp_paths.py`; staged 239 entries / 15,795,464,538 bytes (238 user-owned /tmp/tmp* dirs >=24h + audio_ui_compare_20261215) into `/tmp/scratch-staging-oekavceo.deleteme` (moved not deleted; 64 recent <24h dirs and other users' tmp.tozrlTD2bO/tmpvesn3q8b/tmp-468.xpi untouched; /proc cwd/fd checked no refs); archive JSON `cleanup-history/scratch_staging_20261217.json` + manifest/README synced (2,040 entries / 147,117,570 bytes); docs/tmpdir-policy/current-mission N26/CHANGES/knowledge CHANGELOG updated; targeted `tests.test_tmp_paths` 3 OK; docs consistency 8/8 OK; quick **57 modules / 433 tests, 0 failures / 0 errors / 8 skipped, 42.1 s**; normal/full not rerun |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `08190fe`; no new planner guidance since #48 (worker fallback to current mission N26); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update; staged dir awaits user review/deletion
 
+## Worker session 2026-12-17 14:36 -0500 (automation fallback: N4 audit summary integration)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation-triggered planner-guidance check; no new planner guidance since #48, so fallback to current mission per prompt) (protocol §1.1)
+- Previous hat: prior worker session 14:28 closed (WU-1 COMPLETE at `4458806`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 14:36 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: N4 audit integration — add aggregate audit summary to `vehicle_batch` reports and surface batch audit via `conversion_status --vehicle-report`
+- Claimed files: `vehicle_batch.py`, `conversion_status.py`, `tests/test_vehicle_batch.py`, `tests/test_conversion_status.py`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
+- Locks: TEST LOCK quick claimed; no conversion/runtime locks
+- Started: 2026-12-17 14:36 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | N4 audit integration: preserve exact per-package audit counts (not truncated samples), aggregate `audit_summary` in `vehicle_batch` summary/report including taxonomy/material/external/source-compare counts and resume results; add `conversion_status --vehicle-report` audit summary; tests cover exact >10 counts and aggregation; mission/changelogs/board updated; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 14:36 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
