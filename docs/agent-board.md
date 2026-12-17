@@ -2530,12 +2530,12 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Task: verify representative Automobilista embedded-scene layout conversion/audit (`Ortona/Ortona1`, AMS.exe scene + loose ReizaCommon shared archives) and archive evidence/update coverage docs
 - Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); if a real defect is found, `source_vfs.py`/`track_to_gtr2.py`/`tests/test_track_to_gtr2_fallback.py`/`tests/test_gsc_exe.py`
 - Locks: TEST LOCK quick claimed; CONVERSION lock claimed for one bounded read-only-source AMS layout build (`jobs=4` max, scratch cleaned); no runtime lock
-- Started: 2026-12-17 16:20 -0500
+- Started: 2026-12-17 16:20 -0500; updated 2026-12-17 16:24:50 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | AMS embedded-scene representative verification: full build+audit of Automobilista `Ortona/Ortona1` with embedded AMS.exe scene + shared archive resolution (`jobs=4`), archive compact report; any defect fixed/tested; update mission/simulator-coverage/negative-results/changelogs/board; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 16:20:18 -0500 |
-- Status: ACTIVE
+  | WU-1 | AMS embedded-scene representative verification: full build+audit of Automobilista `Ortona/Ortona1` with embedded AMS.exe scene + shared archive resolution (`jobs=4`), archive compact report; any defect fixed/tested; update mission/simulator-coverage/negative-results/changelogs/board; tests/docs consistency green | COMPLETE (review-ready) | `ec28fb5`, `c2e2259` | Full Automobilista `Ortona/Ortona1` build+audit (`jobs=4`, 64.8 s) used embedded `AMS.exe` scene (`embedded:AMS.exe:GameData/Locations/Ortona/Ortona1/ortona1.scn`) + loose ReizaCommon shared archives: 1 TRK/8 MAS refs/**677 mesh refs**/0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized; evidence archived `conversion-reports/tracks/ams_ortonai_embedded_scene_20261217.json`; docs/simulator-coverage/negative-results/mission updated; archives synced 2,044 entries / 147,123,666 bytes; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 85.5 s** (over 60 s budget under host load); normal/full not rerun; planner #52 (0d512ad) arrived during work and accepted prior SCE/AMS embedded-scene WU with next guidance bounded regen + normal tier; integrated |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `c2e2259`; planner #52 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
 
 ## Planner review #52 2026-12-17 16:21 -0500 (SCE/AMS embedded track scenes reviewed/accepted — major unblock)
 
