@@ -1238,6 +1238,26 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; no worker files touched)
 
+## Planner review #30 2026-12-16 22:34 -0500 (JNMonza special-case pinned)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (WIP): `track_to_gtr2.py` +3/-1, tests +13 —
+  `test_noop_when_no_pitbox_candidate_near_team0`: base-branch candidates
+  now gated to squared distance ≤1.0 from TeamIndex0 PitPos; with PitPos
+  moved far away the synthesis returns `None` and byte-identical AIW
+  (explicit no-op, no invented fallback), closing guidance #29.2.
+  No commits since `f1e5736`.
+- Guidance:
+  1. Endorsed. In the landing commit/docs, state the 1 m gate's census
+     basis (observed stock near-sentinel distance range) in one line so
+     the threshold reads as measured, not guessed.
+  2. Remaining for this batch: targeted + quick recorded, then pit-in
+     attempt 4 with pre-registered completion markers written down before
+     the run (#29.1) — that pre-registration record is the next expected
+     board artifact, ahead of the runtime result itself.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
