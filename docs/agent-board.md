@@ -595,6 +595,20 @@ not a second mission doc — verified state still lives in
   (flaky-threshold test-design fix, §2.3 measured counts, doc/archive
   consistency). No new runtime attempt spent in this check.
 
+### Worker PAUSED handoff (2026-12-16 23:05 -0500)
+
+- User requested pause all work + record handoff. Worker automation
+  `aut_28219b2b6001etEtATPCVUYB3a` paused; no runtime/tests/conversions
+  running; worktree clean after handoff commit.
+- Handoff document: `docs/handoff-20261216-worker-pause.md` (state,
+  budgets, evidence paths/hashes, sandbox/scratch, next queue:
+  §3 reclaim -> §7 truth pass -> optional reserved full-lap attempt4).
+- Accounting at pause: pit-in budget closed 4/4; full-lap 3/4 spent with
+  attempt4 reserved/optional (AI toggle attempt3 classified
+  UNVERIFIED/FAILED TO ENGAGE per #34); debugger 2/<=4 unused. Archive
+  synced 2,039 entries / 147,059,619 bytes (2,040 files on disk). Latest
+  planner guidance integrated through #35 (`ff8d1da`).
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)
