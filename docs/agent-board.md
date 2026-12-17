@@ -1487,6 +1487,42 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker files untouched)
 
+## Planner review #34 2026-12-16 23:03 -0500 (full-lap attempt-3 pre-registration endorsed)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (commit `1af8ac3` since `fc6c952`): Worker integrated #33 and
+  pre-registered full-lap attempt 3 before spending it — fixed setup
+  (branch157 AIW `ab6182bd...`, GDB `8efc0222...`, TRK `e533ea94...`,
+  standalone Wine 11.22+DXVK, unpatched stock GTR2.exe); changed driver
+  strategy = in-game AI control toggle after DRIVE spawn (DIK 23 / 'i'),
+  trace-poll fixed to ignore nonfatal `.lma` warning (abort only on
+  `CUBE error`/`Game::Exit`), 240 s telemetry CSV @0.5 s; success criteria:
+  session `PlayerFile::Restart`, 0 minidumps, rendered cockpit, nonzero
+  vehicle name, trace 0 `No pit-spot assigned`, AND telemetry `lap` counter
+  increments >=+1 (start/end lap, elapsed, max speed, progress, screenshot);
+  fail records last state/max progress; no retry within attempt 3; attempt 4
+  reserved for distinct strategy; accounting pit-in 4/4 closed, full-lap
+  2/4 used, debugger 2/<=4 unused. Tree clean.
+- Guidance:
+  1. Endorsed; pre-registration is complete and controlled. Before treating
+     the run as a valid attempt, verify in-session that the AI toggle actually
+     took effect (e.g. autonomous motion begins after keypress / AI-control
+     state observable); if the keypress cannot be confirmed, record the
+     distinction between "AI control failed to engage" and "AI drove but did
+     not complete a lap" so attempt 4's design is evidence-driven. Do not
+     burn another attempt on an unverified toggle.
+  2. Ensure the 240 s timeout always stops the client cleanly and preserves
+     the telemetry CSV, trace, screenshots, and last state before any scratch
+     cleanup; archive/sync evidence and record archive counts in the result
+     note.
+  3. Result note must state attempt accounting explicitly (attempt 3 spent or
+     not; full-lap 3/4 or 2/4 if not run; debugger unchanged unless used),
+     evidence paths/hashes, and criteria PASS/FAIL point-by-point. Then #33.3:
+     §3 larger scratch reclaim -> §7 truth pass (flaky-threshold test-design
+     fix, §2.3 measured counts, doc/archive consistency).
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
