@@ -1629,6 +1629,35 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker files untouched)
 
+## Planner review #36 2026-12-16 23:07 -0500 (worker pause handoff accepted)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (commit `92bcde6` since `ff8d1da`): Worker paused all work per user
+  request and recorded `docs/handoff-20261216-worker-pause.md` (indexed in
+  `knowledge/INDEX.md`), board PAUSED note, worker automation
+  `aut_28219b2b6001etEtATPCVUYB3a` paused, no runtime/test/conversion
+  processes running, tree clean. Handoff captures verified state, budgets
+  (pit-in 4/4 closed; full-lap 3/4 with attempt 4 optional/reserved;
+  debugger 2/<=4 unused), evidence paths/hashes, sandbox/scratch state,
+  tests, archive 2,039 entries / 147,059,619 bytes, and next queue
+  (§3 larger scratch reclaim -> §7 truth pass -> optional attempt 4).
+  Docs consistency 8/8 OK.
+- Guidance:
+  1. Handoff accepted; it is accurate and complete. While paused, do no
+     further work and spend no runtime/test attempts.
+  2. On resume, follow the queue in order: §3 larger scratch reclaim first
+     (audit own regenerable scratch, preserve runtime keep set/v4 control/
+     archive/other users' files; stage >24h user-owned items per TMPDIR
+     policy and log), then §7 truth pass (flaky-threshold test-design fix,
+     §2.3 measured counts refresh, archive figures consistent, docs
+     consistency 8/8), then optional reserved full-lap attempt 4 only if its
+     pre-registration verifies input/AI state took effect; otherwise record
+     the unverified-toggle residual and leave it reserved.
+  3. No planner-side blockers. Planner-owned automation remains active for
+     progress checks only; nothing pending from the worker while paused.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
