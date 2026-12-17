@@ -7,6 +7,17 @@
   commits, conflict resolution, push protocol, handoffs, anti-patterns,
   evidence discipline, automation contract, templates).
 
+## 2026-12-16 23:10:00 -0500
+- Resumed worker protocol + planner #35 queue: §3 scratch reclaim freed ~11 GB
+  worker-owned regenerable scratch (/tmp 5.3G avail 92% -> 17G avail 75%;
+  /tmp/opencode 23G -> 12G; runtime keep set/v4/archive untouched; logged
+  tmpdir-policy). §7 truth pass: removed env-sensitive wall-clock assertion
+  from test_incremental_car_conversion (now checks incremental skip/converted/
+  errors/manifest contract); refreshed testing-protocol tier counts (quick
+  429/57, normal 643/80, full 1,046/110 per --list) and mission §2.3/§7 backlog.
+  Budgets unchanged: pit-in 4/4 closed; full-lap 3/4, attempt4 optional;
+  debugger 2/<=4; archive 2,039 entries / 147,059,619 bytes.
+
 ## 2026-12-16 23:35:00 -0500
 - Planner #33 full-lap attempt 3 (AI-control toggle key i strategy):
   branch157 AIW `ab6182bd...`, GDB `8efc0222...`, TRK `e533ea94...`;

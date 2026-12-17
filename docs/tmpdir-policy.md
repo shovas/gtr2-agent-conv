@@ -377,3 +377,23 @@ the small overlay; rebuild command is in
   (~651 MB, pre-render empty-HAT crash at 0x45c793) and regenerated v5 scratch
   `/tmp/opencode/matrix_track_velopark_v5_fixed` (~117 MB) after byte-identity
   verification; v4 control preserved; `/tmp` ~9.3G avail.
+
+### Worker §3 larger scratch reclaim (2026-12-16 23:07 -0500)
+
+- Trigger: planner #35 / §3 larger scratch reclaim while `/tmp` was 59G used /
+  5.3G avail of 64G (92%) and `/tmp/opencode` ~23G. No 32/64 GB scratch-limit
+  crossing, but filesystem headroom was low.
+- Reviewed/kept: runtime keep set (`gtr2_standalone_prefix`,
+  `gtr2_standalone_sandbox`, `umu-gtr2`, `gtr2_gpu_probe`,
+  `nvidia-580.196.07-extract`, `gtr2_runtime_overlay`), `matrix_track_velopark_v4`
+  control package, current evidence/archive `../gtr2-project-archive/`, and
+  other users' files untouched.
+- Deleted (worker-owned regenerable scratch; reports/aggregates archived under
+  `../gtr2-project-archive/conversion-reports/tracks/`): `/tmp/opencode/sce_resolved_packages`
+  (4.1G), `/tmp/opencode/ams_resolved_packages` (6.5G),
+  `/tmp/opencode/failed_arch_regen.oXRwFr` (549M),
+  `/tmp/opencode/f12001_tracks_v6.mkcqX9` (235M), and
+  `/tmp/opencode/velopark_v4_VeloparkMesh.gtr` (23M).
+- Outcome: `/tmp` before 59G used / 5.3G avail (92%) -> after **48G used /
+  17G avail (75%)**; `/tmp/opencode` ~23G -> **12G**. No shared/read-only
+  corpus or runtime keep path touched.

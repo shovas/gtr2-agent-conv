@@ -609,6 +609,30 @@ not a second mission doc — verified state still lives in
   synced 2,039 entries / 147,059,619 bytes (2,040 files on disk). Latest
   planner guidance integrated through #35 (`ff8d1da`).
 
+### Worker resumed + §3/§7 progress (2026-12-16 23:10 -0500)
+
+- Role/prompt: Worker / Executor; user "Resume worker protocol". Worker
+  automation `aut_28219b2b6001etEtATPCVUYB3a` resumed (120 s); planner-owned
+  automation untouched. Latest planner guidance #35 (`ff8d1da`) adopted:
+  §3 larger scratch reclaim then §7 truth pass; attempt4 remains optional /
+  reserved behind an evidence-driven verified strategy.
+- **§3 larger scratch reclaim done:** deleted worker-owned regenerable
+  `/tmp/opencode/{sce_resolved_packages,ams_resolved_packages,failed_arch_regen.oXRwFr,f12001_tracks_v6.mkcqX9,velopark_v4_VeloparkMesh.gtr}`
+  after verifying archived reports; `/tmp` 5.3G avail (92%) -> **17G avail
+  (75%)**; `/tmp/opencode` 23G -> 12G; runtime keep set/v4 control/archive
+  untouched; logged `docs/tmpdir-policy.md`.
+- **§7 truth pass progress:** flaky timing test-design fix applied
+  (`test_incremental_car_conversion` wall-clock assertion removed; direct
+  incremental contract assertions: repeat skipped count, converted=0,
+  errors=0, manifest unchanged); `docs/testing-protocol.md` tier counts/note
+  refreshed (quick 429/57, normal 643/80, full 1,046/110 per `--list`);
+  mission §2.3 counts and §7 backlog updated. Running targeted test + docs
+  consistency; full truth pass doc/archive consistency remains to finish
+  (CHANGES ordering, SUMMARY identity, RF1 contradiction if not yet fixed).
+- Accounting unchanged: pit-in 4/4 closed; full-lap 3/4 spent, attempt4
+  optional/reserved; debugger 2/<=4; archive 2,039 entries / 147,059,619
+  bytes (2,040 files on disk).
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)

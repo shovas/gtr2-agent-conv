@@ -301,9 +301,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 429 (57 modules; 0 failures / 0 errors / 8 skipped) | 140.0 s over 60 s budget (2026-12-16 planner #29 threshold/test batch under host load; prior 428/57 100.5 s) | First for any scoped change |
-| Normal | 643 (80 modules; normal 643/80: 1 failure env-sensitive timing test `test_incremental_car_conversion` 40.1 not < 23.4 s, isolated rerun OK 53.1 s, unchanged-code baseline 874db42 clean 640/80; 0 errors / 10 skipped) | 697.7 s over 300 s budget; baseline 489.3 s | Shared/risky code |
-| Full | 1,045 (80 modules) | ~1,306 s at 4 workers (last measured) | **Explicit prompt only** — never automatic |
+| Quick | 429 (57 modules; 0 failures / 0 errors / 8 skipped) | measured 39.2-140.0 s depending host load (latest 140.0 s over 60 s budget) | First for any scoped change |
+| Normal | 643 (80 modules; 0 errors / 10 skipped; latest pre-fix branch157 run 1 failure env-sensitive timing test, now removed by §7 truth-pass test-design fix; clean baseline `874db42` 640/80 489.3 s) | latest 697.7 s over 300 s budget; baseline 489.3 s | Shared/risky code |
+| Full | 1,046 (110 modules per `run_tests.py --list`; AST count) | ~1,306 s at 4 workers (last measured; explicit-only) | **Explicit prompt only** — never automatic |
 
 ---
 
@@ -1350,13 +1350,11 @@ material-aware context regenerated 2026-12-15 (N14 partial/completed classificat
 
 ## 7. Improvements & new ideas (backlog)
 
-- **Flaky timing test design fix (2026-12-16, planner #28):**
-  `tests.test_race07_whole_game.WholeGameTest.test_incremental_car_conversion`
-  wall-clock assertion is degrading under host load (22.5 -> 40.1 vs ~20-23
-  bounds; isolated rerun OK; unchanged-code baseline clean). Fix by relaxing/
-  removing the wall-clock threshold or marking it load-sensitive; do not let
-  it masquerade as a functional regression (recorded in
-  `docs/testing-protocol.md`). Not chased in the branch-157 batch.
+- **Flaky timing test design fix (2026-12-16, planner #28; DONE §7 truth
+  pass):** `tests.test_race07_whole_game.WholeGameTest.test_incremental_car_conversion`
+  wall-clock assertion removed and replaced with direct incremental contract
+  assertions (repeat skipped count, converted=0, errors=0, manifest unchanged);
+  recorded in `docs/testing-protocol.md`.
 
 
 1. ~~**Volvo reuse of RaceRoom converter**~~ — **DONE** (task #5; the converter was already

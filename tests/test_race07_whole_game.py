@@ -43,11 +43,15 @@ class WholeGameTest(unittest.TestCase):
             self.assertEqual(summary["errors"], 0)
             manifest = json.loads((out / driver._MANIFEST).read_text())
             self.assertIn("car:Amazon", manifest)
-            before = summary["duration_s"]
+            # Do not assert wall-clock speedup here: duration is environment-
+            # sensitive under host/IO load (planner #28/#35).  The incremental
+            # contract is the skip/resume accounting and preserved manifest.
             repeat = driver.convert_game(GAME_DATA, out, kinds=("car",), limit=1)
             self.assertEqual(repeat["skipped"], summary["converted"])
             self.assertEqual(repeat["converted"], 0)
-            self.assertLess(repeat["duration_s"], before)
+            self.assertEqual(repeat["errors"], 0)
+            self.assertEqual(json.loads((out / driver._MANIFEST).read_text()),
+                             manifest)
             report = json.loads((out / driver._REPORT).read_text())
             self.assertIn("unresolved_refs", report["summary"])
             self.assertGreater(summary["coverage"]["meshes"], 0)

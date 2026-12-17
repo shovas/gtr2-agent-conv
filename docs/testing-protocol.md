@@ -7,16 +7,16 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (411 tests in 57 modules; counts include `test_wine_runtime_probe` +4 tests/+1 module; previous full measurement 407 tests/56 modules: 0 failures, 8 skipped, 59.6 s):** Small, seeded random sample
+- **Quick (429 tests in 57 modules; measured 2026-12-16: 0 failures, 8 skipped; earlier 421/57 39.2 s, 425/57 43.0 s, 428/57 100.5 s, 429/57 140.0 s under varying load):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (623 tests in 80 modules; prior full measurement 619 tests/79 modules: 0 failures, 10 skipped, 639.3 s):** Broader but still sampled validation — larger seeded
+- **Normal (643 tests in 80 modules; measured 2026-12-16: 0 errors, 10 skipped; clean baseline `874db42` 640/80 489.3 s; branch157 run 643/80 with 1 pre-fix flaky timing failure now removed):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers; current count 1,046 tests in 110 modules; count refreshed by AST, full rerun explicit-only).** Linear, complete sweep of everything the suite is designed to cover.
+- **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers; current count 1,046 tests in 110 modules per `run_tests.py --list`; full rerun explicit-only).** Linear, complete sweep of everything the suite is designed to cover.
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.
@@ -249,6 +249,7 @@ Classify new tests by cost and importance; periodically rebalance. Use fixed see
   rerun OK `38.4 s`; unchanged-code clean baseline `874db42` passed). Treat a
   lone failure of this timing assertion as environment-sensitive, re-run the
   test isolated before investigating converter regressions, and do not chase
-  it as a functional regression without other failing invariants. Threshold
-  degradation (22.5 -> 40.1 vs ~20-23 bounds) filed in mission §7 as a
-  test-design fix (relax/remove wall-clock assertion or mark load-sensitive).
+  it as a functional regression without other failing invariants. **Fixed
+  2026-12-16 (§7 truth pass):** removed the environment-sensitive duration
+  assertion; the test now asserts the incremental contract directly (repeat
+  skipped count, converted=0, errors=0, manifest unchanged).
