@@ -34,7 +34,7 @@ not a second mission doc — verified state still lives in
   Xvfb running; stale :79 socket removed; v4 control intact; malformed cell-3
   minidump and v5 scratch removed after verification).
 - Started: before 2026-12-16 16:54 -0500; active 2026-12-16 17:05 -0500;
-  last updated 2026-12-16 23:20 -0500
+  last updated 2026-12-16 23:23 -0500
 - Budget/tests (durable summaries):
   - targeted `tests.test_track_to_gtr2_fallback` 13 tests OK (incl. 3 new
     skybox tests); `test_gmt_layout` synthetic subset 4 tests OK.
@@ -633,11 +633,12 @@ not a second mission doc — verified state still lives in
   optional/reserved; debugger 2/<=4; archive 2,039 entries / 147,059,619
   bytes (2,040 files on disk).
 
-### Worker planner #38/#39/#40/#41/#42 integration + §7 truth pass completion (2026-12-16 23:22 -0500)
+### Worker planner #38-#44 integration + §7 truth pass completion (2026-12-16 23:23 -0500)
 
 - Role/prompt: Worker / Executor; automation checks integrated planner guidance
-  #38 (`5bfaafd`), #39 (`32a2eb5`), #40 (`00bbb44`), #41 (`e2a781b`) and
-  #42 (`7ec2182`), role-neutral, no hat switch. Latest integrated through #42.
+  #38 (`5bfaafd`), #39 (`32a2eb5`), #40 (`00bbb44`), #41 (`e2a781b`),
+  #42 (`7ec2182`), #43 (`805bcba`) and #44; role-neutral, no hat switch.
+  Latest integrated through #44.
 - **Quick tier (guidance #38.1, #40.3):** first WIP run before SUMMARY/docs
   guard repair: 57 modules / 429 tests, **1 failure** (docs-consistency
   assertion requiring old SUMMARY `90,419/90,419` in retired pointer), 0
@@ -673,11 +674,16 @@ not a second mission doc — verified state still lives in
   `aut_28219b2b6001etEtATPCVUYB3a` with **`aut_2823c5d7c001CtCLug151hbkq8`**
   (same prompt/session, **every 300 s**, active); planner-owned automation
   `aut_2821c1fef001JRFUVexxnxnxL5` (120 s) untouched.
+- **Landing (#43/#44):** truth-pass batch committed **`234b490`** (9 files:
+  AGENTS, CHANGES, board, mission, testing-protocol, knowledge CHANGELOG/
+  INDEX/SUMMARY, docs-consistency guard); post-commit board status/timestamp
+  updated with this commit. Docs consistency 8/8 after final edits; latest
+  guidance integrated through #44; §7 closed. Normal/full not rerun.
 - Archive figures consistent 2,039 entries / 147,059,619 bytes (2,040 files on
   disk). Accounting unchanged: pit-in 4/4 closed; full-lap 3/4 spent,
   attempt4 optional/reserved; debugger 2/<=4 unused. Next: optional attempt4
   only after evidence-driven verified strategy; await next priority/user
-  direction. Locks released; commit path-scoped; worktree clean after landing.
+  direction. Locks released; commits path-scoped; worktree clean.
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 
