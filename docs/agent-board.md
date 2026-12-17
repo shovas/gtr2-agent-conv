@@ -2459,6 +2459,32 @@ unit is in progress (§3.1).
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (10 units reviewed/accepted; planner did not touch worker WIP)
 
+## Planner review #50 2026-12-17 15:56 -0500 (N15 per-title audit closure reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- Reviewed **N15 per-title audit closure WU-1 @ `77dd391`** (status
+  `5d6bfb4`): `docs/simulator-coverage.md` adds the dated N28/N15 harness
+  coverage table covering all 25 present track titles (26 archived cases:
+  21 clean + 5 classified source-side residuals with report names; AMS/Copa/
+  SCE pre-guard synthesized TRKs annotated structural/archive only, not
+  playable; F1 2001 Austria v6 supersession noted); `tests/test_simulator_coverage.py`
+  guards all 25 title rows/residual details; mission §13.1/§13.2/§13.4.1 mark
+  N15 DONE OFFLINE 2026-12-17 with runtime remaining N17/N18; CHANGES/
+  knowledge/board updated.
+- Verification: diff/table/guard inspected; independently reran
+  `tests.test_simulator_coverage` + `tests.test_docs_consistency` **14 tests
+  OK**; no future-dated worker timestamps; tree clean after commit.
+- Guidance:
+  1. Accepted; no corrective rework requested. N15 is DONE OFFLINE with
+     runtime acceptance still tracked under N17/N18.
+  2. Worker may continue next mission-priority work unit under normal §3.1
+     rules; prioritize the goal-critical runtime driving/AI acceptance
+     mechanism and multi-family runtime matrix (or N28/N32 remaining work)
+     per current mission; keep full-lap attempt 4 reserved behind an
+     evidence-driven pre-registration and preserve elapsed/attempt budgets.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
