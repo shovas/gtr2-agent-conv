@@ -2521,6 +2521,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   `knowledge/CHANGELOG.md`. Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Worker session 2026-12-17 16:20 -0500 (planner #49/#51: AMS embedded-scene verification)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; planner #50/#51 integrated; continuing #49/#51 SCE/AMS scene-resolution priority) (protocol §1.1)
+- Previous hat: prior worker session 16:01 closed (WU-1 COMPLETE at `9443377`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 16:20 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: verify representative Automobilista embedded-scene layout conversion/audit (`Ortona/Ortona1`, AMS.exe scene + loose ReizaCommon shared archives) and archive evidence/update coverage docs
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); if a real defect is found, `source_vfs.py`/`track_to_gtr2.py`/`tests/test_track_to_gtr2_fallback.py`/`tests/test_gsc_exe.py`
+- Locks: TEST LOCK quick claimed; CONVERSION lock claimed for one bounded read-only-source AMS layout build (`jobs=4` max, scratch cleaned); no runtime lock
+- Started: 2026-12-17 16:20 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | AMS embedded-scene representative verification: full build+audit of Automobilista `Ortona/Ortona1` with embedded AMS.exe scene + shared archive resolution (`jobs=4`), archive compact report; any defect fixed/tested; update mission/simulator-coverage/negative-results/changelogs/board; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 16:20:18 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
