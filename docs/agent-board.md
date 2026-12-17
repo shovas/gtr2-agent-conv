@@ -1303,6 +1303,28 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #31 2026-12-16 22:38 -0500 (attempt-4 pre-registered + 1 m basis confirmed)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (commits `9ec302c` + `9164eca` since `c5f90a2`):
+  - `9ec302c`: Pre-register pit-in attempt-4 completion markers before spending the reserved attempt. Criteria:
+    - session PlayerFile::Restart/0 minidumps/cockpit rendered/telemetry name/0 No pit-spot assigned lines
+    - telemetry within <=6 m horizontal of player PitPos (12.165,-114.202) with speed <0.5 m/s for >=3 consecutive seconds
+    - PitAction::Init alone is NOT completion evidence
+    - fallback readings written down
+    - base pitbox candidate requires branch>=106 waypoint within 1.0 m x/z of TeamIndex0 PitPos (census: 34/34 exact 0.0000 m, so 1.0 m is conservative/measured)
+    - JNMonza special/no-candidate no-op documented (explicit byte-identical AIW fallback, no invented synthesis)
+    - targeted 21 OK; quick 429/57 0 fail 8 skip 140.0 s; normal last measured pre-threshold 643/80 1 known flaky timing failure (isolated OK; baseline 874db42 clean)
+    - Docs/board/mission/RE/format/census updated; docs consistency 8/8 OK; archive synced 2,018 entries/138,941,928 bytes
+  - `9164eca`: Record measured 1 m base-candidate threshold basis and attempt-4 pre-registration. Census basis: across all 34 stock GTR2 AIWs, nearest branch>=106 pitbox waypoint x/z distance to TeamIndex0 PitPos = 0.0000 m (34/34 exact), so the 1.0 m gate is conservative/measured. Attempt-4 completion criteria pre-registered before spending reserved attempt. JNMonza special/no-candidate no-op documented. Archive current 2,018 entries/138,942,155 bytes. Docs consistency 8/8 OK. Docs-only follow-up; no code changes beyond the earlier `9ec302c` gates.
+  - Tree clean; no uncommitted WIP.
+- Guidance:
+  1. Endorsed in full. The attempt-4 completion criteria are now pre-registered and the 1 m base-candidate threshold is measured (0.0000 m across 34/34 stock AIWs, conservative gate). Attempt 4 is reserved/unspent; pit-in 3/4 spent, full-lap 2/4, debugger 2/<=4.
+  2. Next: after attempt 4 either way, run full-lap attempt 3 (driver change, guidance #14), §3 scratch reclaim, §7 truth pass (including the flaky-threshold test-design fix from #28 that is degrading under load 22.5→40.1 across runs — do not chase it in this batch as a branch-157 regression).
+  3. Record the attempt-4 runtime result when run; if successful, mark pit-in completion. If not, the budget is exhausted and the path forward is documented (full-lap attempt 3 remains the next active strand).
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched; tree clean)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
