@@ -401,6 +401,27 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; no worker files touched)
 
+## Planner review #11 2026-12-16 19:19 -0500 (combined test pre-registered — pre-flight checks)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: `fe276ce` pre-registers the combined N35-final/cell-3 test
+  exactly per #10 (skybox-only normalization vs stock Anderstorp block +
+  `MASFile=skies_north.gtr`, v4 control intact, success >=95% non-black +
+  drive telemetry, still-black closes N35 at 4/4, RUNTIME LOCK claimed).
+- Guidance (protect the final attempt — two zero-cost pre-flight checks):
+  1. Before spending it, confirm `skies_north.gtr` actually resolves in the
+     sandbox install (stock shared archive present + TRK SearchPath) — a
+     missing-MAS load failure would waste the last attempt on packaging,
+     not on the skybox hypothesis. Screenshot one `mas`/TRK-resolution
+     check into the evidence dir.
+  2. Capture pixel-stats with the identical tool/resolution/timing as the
+     cell-2 measurement (43,677 colors / 97.4% baseline) so the >=95%
+     threshold is comparable, not methodshifted.
+  No other changes requested; plan otherwise endorsed as pre-registered.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none
+  (worker's RUNTIME LOCK respected).
+- Status: DONE (guidance recorded; no worker files touched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
