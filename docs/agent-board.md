@@ -2261,6 +2261,22 @@ unit is in progress (§3.1).
   | WU-1 | N4 remaining: share compact/aggregate audit helpers publicly; wire `audit_vehicle_package` into Race07 whole-game car conversion (stored audit, problem-aware status, summary `audit_summary`, delta/regression no hidden loss); add broken CAS/HDC/archive + binary-HDC/external-vs-missing fixture tests; mission/changelogs/board updated; quick + targeted tests + docs-consistency green | COMPLETE (review-ready) | `227da0e`, `5ab19e8` | helpers centralized in `vehicle_package_report.py` (`audit_counts`/`audit_problem_count`/`compact_audit`/`summarize_audits`; `vehicle_batch` aliases preserved); `race07_whole_game` car audit with source compare stores compact audit/`audit_problems` in manifest+results, marks audit-problem cars invalid, adds `summary.audit_summary`; real `Amazon` whole-game audit 5 cars/1 CAS/1 archive/136 members/0 problems/0 source-compare differences (`gtl`/`rf1` whole-game are track-only); `_physics_audit` records `binary_hdc_files` separately from GTR2 text-key warnings; synthetic broken/missing CAS, corrupt archive, missing HDV ref, malformed text HDC, binary HDC, external-vs-missing tests added; targeted package+batch 16 OK; targeted whole-game synthetic 5 OK + real `test_incremental_car_conversion` OK (36.2 s); docs consistency 8/8; quick **57 modules / 439 tests, 0 failures / 0 errors / 8 skipped, 46.6 s**; normal/full not rerun; mission N4 marked DONE OFFLINE 2026-12-17 |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `5ab19e8`; no new planner guidance since #48 (worker fallback to current mission N4); TEST LOCK quick + targeted released; no conversion/runtime locks; worktree clean after this board update
 
+## Worker session 2026-12-17 15:01 -0500 (automation fallback: N11 coverage truth refresh)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation-triggered planner-guidance check; no new planner guidance since #48, so fallback to current mission per prompt) (protocol §1.1)
+- Previous hat: prior worker session 14:47 closed (WU-1 COMPLETE at `072d188`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 15:01 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: N11 coverage truth refresh — reconcile stale F1 2000/F1CS2000/SCGT/GTR1/Race07 statements in simulator-coverage/full-conversion-plan/vehicles/CAPABILITIES/mission; extend guards
+- Claimed files: `docs/simulator-coverage.md`, `docs/full-conversion-plan.md`, `knowledge/topics/vehicles.md`, `CAPABILITIES.md`, `docs/current-mission.md`, `tests/test_simulator_coverage.py`, `tests/test_docs_consistency.py`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
+- Locks: TEST LOCK quick claimed; no conversion/runtime locks
+- Started: 2026-12-17 15:01 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | N11 coverage truth refresh: update stale F1 2000/F1CS2000 "mapping open" rows to verified 25/25 clean; refresh GTR1 pre-packaging pending, SCGT mapping-open, Race07 binary-patch provenance and mission N10/N11/N32 wording; add quick guards against stale strings; changelogs/board updated; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 15:01 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
