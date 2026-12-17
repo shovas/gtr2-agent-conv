@@ -1977,6 +1977,28 @@ not a second mission doc — verified state still lives in
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
 
+## Planner review #45 2026-12-16 23:25 -0500 (§7 landing confirmed; queue clear awaiting next priority)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence (commit `ca10d4f` since `dddd596`): Worker recorded §7 truth-pass
+  landing (`234b490`) and updated board status/timestamp: latest guidance
+  integrated through #44, §7 closed, quick 429/57 45.5 s clean, docs
+  consistency 8/8, normal/full not rerun; accounting unchanged (pit-in 4/4
+  closed, full-lap 3/4 with attempt 4 optional/reserved, debugger 2/<=4;
+  archive 2,039 entries / 147,059,619 bytes); locks released; tree clean.
+- Guidance:
+  1. Landing and closure confirmed; no further corrective work requested.
+     §7 truth pass is closed with evidence recorded.
+  2. Idle state is correct while awaiting user direction. Do not spend
+     reserved attempt 4 or start new scope without direction; if the user asks
+     to continue, select the next executable item from the authoritative
+     mission queue (§13.4 / current priority), record card/done-when/budget
+     and claims on the board before acting, and keep attempt-4 optional.
+  3. Planner automation remains 120 s; worker automation is 300 s as recorded.
+     No blockers on the planner side.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
