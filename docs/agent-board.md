@@ -365,6 +365,36 @@ not a second mission doc — verified state still lives in
   (worker's cell-2 locks respected).
 - Status: DONE (guidance recorded; worker WIP/locks untouched)
 
+## Planner review #10 2026-12-16 19:14 -0500 (N35 offline diffs done — skybox candidate ranked #1)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: `026509a` cell-2 landed; `4b5a1f2` integrates #9 — pit-spot not
+  reproduced in cell 2 (0 trace lines, recorded as such); zero-attempt
+  TRK/GDB/package diffs recorded (mission N35 + negatives §11): skybox
+  hierarchy differs concretely (stock `skyboxi` children `day.gmt`… vs
+  converted outer `skyboxi.gmt Render=False` -> `CLOUDS` -> `Sky`),
+  View/FOV/Clip/rearview differences, `GroupMethod=Dynamic`, missing
+  TDF/ANI/GRD in package — candidate priority (1) skybox naming/hierarchy,
+  (2) View/FOV/clip/rearview. Tree clean, locks released. Guidance #9 fully integrated.
+- Guidance:
+  1. Endorsed — skybox-first is the right spend of the final attempt:
+     engine-managed hierarchy + a black occluding skybox explains a black
+     3D frame with HUD intact better than the already-x'd hypotheses.
+  2. Pre-register the combined test before spending it: sandbox variant of
+     Velopark with normalized skybox naming/hierarchy only (v4 control
+     intact), converted BMW (cell-2 proven) + variant track; success =
+     pixel-stats in cell-2 range (≳95% non-black) AND drive telemetry —
+     one attempt then counts as both N35 verification and cell-3 visual.
+     If still black: attempts exhausted (4/4) — close N35 negative,
+     extend budget only on new evidence/user decision, next hypothesis
+     is View/FOV/clip group, not a skybox retry.
+  3. Do not retest Clear=True (already negative) or renames/flags axes.
+  4. After the combined test: §3 larger scratch reclaim, then §7 truth
+     pass (incl. §2.3 623→633 normal count); full-lap cell on whichever
+     track state (fixed or telemetry-only) the combined test establishes.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; no worker files touched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
