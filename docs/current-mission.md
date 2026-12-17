@@ -805,11 +805,16 @@ long-term; bounded investigation budgets per step).
   Londrina1/Londrina2/LondrinaKart1/LondrinaKart2/LondrinaKart3 879/879/758/768/746
   mesh refs (190.2 s first / 12.1-18.9 s reuse) + AMS Tykki1-4 719/706/736/791
   mesh refs (78.6 s first / 9.1-9.3 s reuse), all 9 clean, batch aggregate 6,982
-  after vs 0 baseline; progress **SCE 19/70 layouts** (Ortona1-4, SalvadorStockCar,
-  Granja1-6, VeloCitta/VeloCittaCD/VeloCittaTD, Londrina1/2+Kart1-3) and
-  **AMS 18/122 layouts** (Ortona1, Brasilia, BrasiliaAlt, Caruaru, Granja1-6,
-  Goiania/Outer/ST/Short, Tykki1-4) regenerated/audited clean; remaining layouts
-  staged next.
+  after vs 0 baseline. **Staged batch 5
+  (`reiza_track_regen_batch5_spielberghistoric_foz_20261217.json`):** SCE
+  SpielbergHistoric SpielbergHist/SpielbergVintage 1,064/1,061 mesh refs (122.3 s
+  first / 9.0 s reuse, non-exact `spielberghist.scn`/`spielbergvint.scn` mapping)
+  + AMS Foz/FozDrift 433/406 mesh refs (74.0 s first / 4.5 s reuse), all 4 clean,
+  batch aggregate 2,964 after vs 0 baseline; progress **SCE 21/70 layouts**
+  (Ortona1-4, SalvadorStockCar, Granja1-6, VeloCitta/CD/TD, Londrina1/2+Kart1-3,
+  SpielbergHist/Vintage) and **AMS 20/122 layouts** (Ortona1, Brasilia,
+  BrasiliaAlt, Caruaru, Granja1-6, Goiania/Outer/ST/Short, Tykki1-4, Foz/FozDrift)
+  regenerated/audited clean; remaining layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run

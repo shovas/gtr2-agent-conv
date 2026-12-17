@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-17 17:39:40 -0500
+- Staged SCE/AMS embedded-scene regen batch 5 (4 layouts clean): SCE
+  SpielbergHist/SpielbergVintage 1,064/1,061 mesh refs (122.3 s first, 9.0 s
+  reuse; non-exact scene stems); AMS Foz/FozDrift 433/406 mesh refs (74.0 s
+  first, 4.5 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/material problems,
+  skybox normalized (`reiza_track_regen_batch5_spielberghistoric_foz_20261217.json`);
+  aggregate 2,964 after vs 0 before; progress SCE 21/70, AMS 20/122.
+
 ## 2026-12-17 17:32:07 -0500
 - Staged SCE/AMS embedded-scene regen batch 4 (9 layouts clean): SCE Londrina1/2 +
   LondrinaKart1-3 879/879/758/768/746 mesh refs (190.2 s first, 12.1-18.9 s
