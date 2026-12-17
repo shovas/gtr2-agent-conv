@@ -852,8 +852,16 @@ long-term; bounded investigation budgets per step).
   1,666/1,689 mesh refs (99.7 s first / 8.0-14.3 s reuse; all AIW-bearing), all
   10 clean, aggregate 17,405 after vs 0 baseline; progress **SCE 38/70 layouts**
   (add BuenosAires/12/15/8) and **AMS 46/122 AIW-bearing layouts** (add
-  BuenosAires/12/15/7/8/9; plus 7 additional non-AIW Hockenheim packages clean);
-  remaining layouts staged next.
+  BuenosAires/12/15/7/8/9; plus 7 additional non-AIW Hockenheim packages clean).
+  **Staged batch 11 (`reiza_track_regen_batch11_floripa_20261217.json`):** SCE
+  Floripa/FloripaKart/FloripaKart2/FloripaKart3/FloripaKart4
+  1,273/958/958/958/958 mesh refs (115.3 s first / 7.4-14.2 s reuse) + AMS
+  Floripa/FloripaKart/FloripaKart2/FloripaKart3/FloripaKart4
+  1,394/973/973/973/973 mesh refs (131.6 s first / 8.8-15.8 s reuse; all
+  AIW-bearing), all 10 clean, aggregate 10,391 after vs 0 baseline; progress
+  **SCE 43/70 layouts** (add Floripa + Kart1-4) and **AMS 51/122 AIW-bearing
+  layouts** (add Floripa + Kart1-4; plus 7 additional non-AIW Hockenheim
+  packages clean); remaining layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run

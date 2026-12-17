@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 18:56:12 -0500
+- Staged SCE/AMS embedded-scene regen batch 11 (10 layouts clean, AIW-bearing):
+  SCE Floripa/FloripaKart1-4 1,273/958/958/958/958 mesh refs (115.3 s first,
+  7.4-14.2 s reuse); AMS Floripa/FloripaKart1-4 1,394/973/973/973/973 mesh refs
+  (131.6 s first, 8.8-15.8 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/
+  material problems, skybox normalized (`reiza_track_regen_batch11_floripa_20261217.json`);
+  aggregate 10,391 after vs 0 before; progress SCE 43/70, AMS 51/122 AIW-bearing
+  (+7 non-AIW Hockenheim).
+
 ## 2026-12-17 18:46:18 -0500
 - Staged SCE/AMS embedded-scene regen batch 10 (10 layouts clean, AIW-bearing):
   SCE BuenosAires/12/15/8 1,803/1,807/1,825/1,750 mesh refs (126.9 s first,
