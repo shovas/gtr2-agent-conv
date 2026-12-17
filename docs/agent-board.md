@@ -2286,12 +2286,12 @@ unit is in progress (§3.1).
 - Task: N13 mesh-derived HAT generation — reject degenerate/collinear sample triples in `hat_adjacent_triangles`, improve default sample density, verify offline safety/edge metrics on Donington + synthetic grid, archive evidence and update mission
 - Claimed files: `media_tool.py`, `tests/test_hat_safety.py`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); archive report `../gtr2-project-archive/conversion-reports/tracks/hat_mesh_triangulation_safety_20261217.json`
 - Locks: TEST LOCK quick claimed; no conversion/runtime locks
-- Started: 2026-12-17 15:07 -0500
+- Started: 2026-12-17 15:07 -0500; updated 2026-12-17 15:10:14 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | N13 HAT triangulation safety: skip degenerate/collinear triples in `hat_adjacent_triangles`; denser default sampling verified safety-clean with improved edge/needle metrics; synthetic regular-grid + template regression tests; archived Donington before/after probe; mission/changelogs/board updated; quick + docs-consistency green | IN PROGRESS | none | board entry at 2026-12-17 15:07 -0500 |
-- Status: ACTIVE
+  | WU-1 | N13 HAT triangulation safety: skip degenerate/collinear triples in `hat_adjacent_triangles`; denser default sampling verified safety-clean with improved edge/needle metrics; synthetic regular-grid + template regression tests; archived Donington before/after probe; mission/changelogs/board updated; quick + docs-consistency green | COMPLETE (review-ready) | `5ff1446`, `5ae9ec6` | `hat_adjacent_triangles` rejects collinear/zero-area triples (synthetic 5x5 grid 30/200 -> 0/200 degenerate; Donington 4000-sample 50 -> 0); default `generate_hat_from_mesh_triangles.max_samples` 1200->4000; Donington offline probe default 3,604 samples/20,000 polygons/962,145 bytes, validate_hat+default safety clean, edge p50 10.98/p90 24.92/max 147.25, needle 0.002 vs explicit 1200 23.18/45.27/188.32/0.034 (generation 9.2 s vs 1.9 s); synthetic-grid + default-signature tests added in `tests/test_hat_safety.py`; evidence archived `conversion-reports/tracks/hat_mesh_triangulation_safety_20261217.json` and manifest/README synced (2,041 entries / 147,121,040 bytes); mission N13/changelogs updated; remains opt-in pending runtime HAT load; targeted `tests.test_hat_safety` + docs consistency 16 OK; docs consistency 8/8; quick **57 modules / 441 tests, 0 failures / 0 errors / 8 skipped, 45.3 s**; normal/full not rerun |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `5ae9ec6`; no new planner guidance since #48 (worker fallback to current mission N13); TEST LOCK quick released; no conversion/runtime locks; worktree clean after this board update
 
 ---
 
