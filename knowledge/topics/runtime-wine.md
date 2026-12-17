@@ -54,12 +54,21 @@ Pit-spot warning `No pit-spot assigned` reproduced on Velopark cell 3 (absent
 cell 2 Anderstorp); planner #13 offline diff narrowed it to source-side
 Velopark AIW/GDB schema (converted PITS byte-identical to GSC source; source
 lacks `TeamIndex=51` present 34/34 stock GTR2 AIW PITS and lacks
-`PitOrder`/`NumberSharingPit`, 32/34 stock). Full-lap attempts on the cell-3
-combo loaded/rendered and shifted gear but did not reach `LAP COMPLETE`:
-cell4 stalled at final pit-exit turn, cell4b exited pit at t=143.6 then
-stopped at main wp146 (123,-279) after 3 unstick cycles; level 7/pit-in
-runtime remain open. Evidence `runtime-evidence/velopark-full-lap-attempts-
-20261216/` and `runtime-evidence/velopark-pit-offline-diff-20261216/`. This is
+`PitOrder`/`NumberSharingPit`, 32/34 stock). Converter fix (planner #14–#17):
+`track_to_gtr2._normalize_aiw_pit_sentinel()` appends stock-shaped
+`TeamIndex=51` (last-team PitPos/PitOri + 3x zero Gar/Scr placeholders
+matching 34/34 stock shape; record-only diff; idempotent; loose+archive AIW
+call sites; `report["aiw_pit_sentinel"]`). Velopark regen in new scratch dir
+confirmed sentinel fired once (`TeamIndex=51` count 1, AIW sha256
+`1ee1b9fd...`, skybox normalization retained; scratch deleted). GDB
+`PitOrder`/`NumberSharingPit` deferred separate variable. Full-lap attempts
+on the cell-3 combo loaded/rendered and shifted gear but did not reach
+`LAP COMPLETE`: cell4 stalled at final pit-exit turn, cell4b exited pit at
+t=143.6 then stopped at main wp146 (123,-279) after 3 unstick cycles; level 7
+and pit-in runtime remain open (pit-in next own budget; full-lap attempt 3
+separate with changed driver strategy). Evidence
+`runtime-evidence/velopark-full-lap-attempts-20261216/` and
+`runtime-evidence/velopark-pit-offline-diff-20261216/`. This is This is
 Wine runtime validation, not native-Windows validation.
 
 > **2026-12-16 platform reassessment:** Wine is a valid user-mode runtime and

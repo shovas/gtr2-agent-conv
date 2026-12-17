@@ -1,5 +1,19 @@
 # Knowledge changelog
 
+## 2026-12-16 20:45:00 -0500
+- Planner #14-#17: `track_to_gtr2._normalize_aiw_pit_sentinel()` synthesizes
+  stock-shaped AIW `TeamIndex=51` player pit sentinel (last-team PitPos/PitOri
+  + 3x zero GarPos/GarOri/ScrPos/ScrOri matching 34/34 stock sentinel shape;
+  record-only diff; idempotent; loose+archive AIW call sites; report field
+  `aiw_pit_sentinel`); GDB PitOrder/NumberSharingPit deferred. 4 regression
+  tests pin stock shape and exactly-once append; targeted 17 OK; quick 425/57
+  0 fail 8 skip 72.5 s; normal 640/80 0 fail 10 skip 489.3 s. Velopark regen
+  new scratch dir confirmed `aiw_pit_sentinel` fired once (`TeamIndex=51`
+  count 1; AIW sha256 `1ee1b9fd...`; skybox normalization retained; scratch
+  removed). Evidence under `runtime-evidence/velopark-pit-offline-diff-
+  20261216/`; archive synced 1,981 entries / 127,069,101 bytes (1,982 files
+  on disk). Pit-in runtime test next in own budget; full-lap attempt 3 separate.
+
 ## 2026-12-16 20:15:00 -0500
 - Planner #13 integration: skybox generator scope check (GTL/Race07/RaceRoom
   source TRKs already stock `Instance=day`; track_to_gtr2 normalized; SCGT

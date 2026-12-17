@@ -133,6 +133,48 @@ not a second mission doc — verified state still lives in
   committed after docs-only checks; archive synced 1,966 entries /
   123,396,450 bytes (1,967 files on disk).
 
+### Worker planner #14–#17 integration update (2026-12-16 20:45 -0500)
+
+- Role/prompt: Worker / Executor; automation-triggered planner guidance check
+  (#14 `b39a3ff`, #15 `7985c4c`, #16 `af9f821`, #17 `5f7119f`) integrated;
+  role-neutral check, no hat switch. Prior commit `fdc9b7f`.
+- Pit sentinel converter synthesis (guidance #14.1/#15/#16/#17):
+  - `track_to_gtr2._normalize_aiw_pit_sentinel()` appends GTR2 `TeamIndex=51`
+    to converted AIW `[PITS]` when absent (highest team PitPos/PitOri copied;
+    3x zero `GarPos`/`GarOri`/`ScrPos`/`ScrOri` placeholders matching all 34
+    stock `TeamIndex=51` records: 1x PitPos/PitOri, 3x each Gar/Scr key);
+    record-only byte diff, line endings preserved, idempotent, no-op when 51
+    exists or no PITS/entries; wired at loose build and archive-extraction
+    AIW call sites with `report["aiw_pit_sentinel"]`.
+  - GDB `PitOrder`/`NumberSharingPit` intentionally deferred (32/34 stock not
+    universal; group labels/values absent from GSC source; separate
+    single-variable per #14/#15).
+  - Tests: 4 new `PitSentinelSynthesisTest` cases (record-only diff + pinned
+    34/34 stock key counts, existing-51/no-PITS no-op, LF preservation,
+    build-level + `_extract_member` exactly-once append); targeted
+    `tests.test_track_to_gtr2_fallback` 17 OK; quick **57 modules / 425
+    tests, 0 fail / 0 errors / 8 skipped, 72.5 s** (over 60 s budget);
+    normal **80 modules / 640 tests, 0 fail / 0 errors / 10 skipped, 489.3 s**
+    (over 300 s budget).
+  - Velopark regen confirmation (#17.1): new scratch dir build with `jobs=4`
+    produced `aiw_pit_sentinel` `{added:true, team_index:51, copied_from_team:
+    16, pitpos:"(12.165,-0.046,-114.202)", pitori:"(-0.006,0.059,-0.004)"}`,
+    AIW `TeamIndex=51` count 1, AIW sha256 `1ee1b9fd...`, skybox normalization
+    retained; scratch deleted; reports archived
+    `runtime-evidence/velopark-pit-offline-diff-20261216/
+    aiw_pit_sentinel_synthesis_check.json` +
+    `velopark_regen_aiw_sentinel_check.json`; archive synced **1,981 entries
+    / 127,069,101 bytes (1,982 files on disk)**.
+- Runtime accounting: pit-in test is next, its own budget, single variable
+  (sentinel only, no GDB PitOrder); full-lap attempt 3 stays separate after
+  pit-in with changed driver strategy (AI/autopilot or grid-start; fix harness
+  trace-poll false-match on nonfatal `.lma` warning). Full-lap budget remains
+  2/4 attempts; no runtime attempt spent this batch.
+- SCGT skybox candidate remains follow-up only (#14.4); §3 scratch reclaim and
+  remaining §7 truth pass still queued (#14.5). Latest planner guidance
+  integrated through #17 (`5f7119f`); no guidance #18 found at final check.
+- Locks released; worktree committed; docs consistency 8/8 OK.
+
 ## Reviewer session 2026-12-16 (this protocol's author)
 
 - Role: Reviewer / Planner (closed at turn end)

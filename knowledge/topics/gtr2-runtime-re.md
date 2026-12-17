@@ -271,9 +271,18 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   `TeamIndex=51` player sentinel (present 34/34 stock GTR2 AIW PITS; 0/13 GSC,
   0/145 AMS, 5/39 RF1) and lacks `PitOrder`/`NumberSharingPit` (32/34 stock);
   prior RE player id 0x33 lookup index 51 empty -> assign 0x403620 returns 0
-  -> driver.cpp 898 warning. Full-lap attempts cell4/cell4b did not reach
-  `LAP COMPLETE` (pit-exit turn; main wp146 stop; not a converter claim).
-  Evidence:
+  -> driver.cpp 898 warning. Converter fix 2026-12-16 (planner #14–#17):
+  `track_to_gtr2._normalize_aiw_pit_sentinel()` appends stock-shaped
+  `TeamIndex=51` (PitPos/PitOri from last team; 3x zero GarPos/GarOri/
+  ScrPos/ScrOri matching 34/34 stock sentinel shape; record-only diff;
+  idempotent; loose + archive AIW call sites); GDB `PitOrder`/
+  `NumberSharingPit` deferred. Velopark regen confirmed `aiw_pit_sentinel`
+  fired once (`TeamIndex=51` count 1; AIW sha256 `1ee1b9fd...`; note GSC
+  source team blocks lack optional Scr fields so sentinel-only Scr affects
+  `validate_aiw_grid_pits` SCR-count check; track audit does not use it).
+  Full-lap attempts cell4/cell4b did not reach `LAP COMPLETE` (pit-exit turn;
+  main wp146 stop; not a converter claim); 2/4 attempts spent, pit-in own
+  budget next. Evidence:
   `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`,
   `velopark-pit-offline-diff-20261216/`,
   `velopark-full-lap-attempts-20261216/`.

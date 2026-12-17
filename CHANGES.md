@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-16 20:45:00 -0500 - Synthesize stock-shaped TeamIndex=51 pit sentinel in converted AIWs (planner #14-#17)
+
+- Added `track_to_gtr2._normalize_aiw_pit_sentinel()`: appends GTR2's player pit sentinel `TeamIndex=51` to converted AIW `[PITS]` when absent, copying the highest team's `PitPos`/`PitOri` and emitting 3x zero `GarPos`/`GarOri`/`ScrPos`/`ScrOri` placeholders matching all 34 stock GTR2 `TeamIndex=51` records (1x PitPos/PitOri, 3x Gar/Scr keys); only the appended record changes, line endings preserved, idempotent when 51/no PITS present. Wired at loose build and archive-extraction AIW call sites with `report["aiw_pit_sentinel"]`.
+- GDB `PitOrder`/`NumberSharingPit` intentionally NOT added in this change (32/34 stock, not universal; group labels absent from GSC source; kept separate single-variable per planner #14/#15). Runtime pit-in test remains pending on its own budget; full-lap attempt 3 (changed driver strategy: AI/autopilot or grid-start; trace poll fix) stays separate.
+- Tests: 4 new `PitSentinelSynthesisTest` cases (record-only diff + stock key-count pinning, existing-51/no-PITS no-op, LF preservation, build report + archive-extraction exactly-once append); targeted `tests.test_track_to_gtr2_fallback` 17 OK; quick **57 modules / 425 tests, 0 failures / 0 errors / 8 skipped, 72.5 s**; normal **80 modules / 640 tests, 0 failures / 0 errors / 10 skipped, 489.3 s**.
+- Velopark regen into new scratch dir confirmed `aiw_pit_sentinel` fired exactly once (`TeamIndex=51` count 1, AIW SHA-256 `1ee1b9fd...`, `skybox_normalization` retained); scratch deleted after check. Evidence archived `runtime-evidence/velopark-pit-offline-diff-20261216/aiw_pit_sentinel_synthesis_check.json` and `velopark_regen_aiw_sentinel_check.json`; archive synced **1,981 entries / 127,069,101 bytes (1,982 files on disk)**. Docs/board/mission updated; docs consistency 8/8 OK.
+
 ## 2026-12-16 20:15:00 -0500 - Integrate planner #13: skybox scope check, Velopark pit offline diff, full-lap attempts
 
 - Skybox generator scope check (`conversion-reports/tracks/skybox_generator_scope_20261216.json`): `track_to_gtr2` SCN path normalizes GSC/AMS/RF1; GTL (25/25), Race07 (27/27 skyboxi), and RaceRoom (9/9) source TRKs already carry stock `Instance=day` children and no `CLOUDS -> Sky` blocks (not affected); `scgt_track_to_gtr2` old-SCN adapter emits top-level skyboxi+SKBOX without stock day children (candidate follow-up; runtime not validated).

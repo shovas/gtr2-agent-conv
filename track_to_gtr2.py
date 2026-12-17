@@ -314,6 +314,74 @@ def _normalize_track_skybox(trk: str) -> tuple[str, bool]:
     return out, True
 
 
+def _normalize_aiw_pit_sentinel(text: str) -> tuple[str, dict | None]:
+    """Add GTR2's player pit sentinel (`TeamIndex=51`) to a converted AIW.
+
+    GTR2's local player resolves pit spots by team index 0x33 (51); every
+    stock GTR2 AIW PITS section carries a ``TeamIndex=51`` record (34/34),
+    while source GSC/AMS/rFactor AIWs list only the regular team entries
+    (0/13 GSC, 0/145 AMS).  The sentinel uses the last team's PitPos/PitOri
+    (the nearest existing geometry; stock places the sentinel beyond the
+    last team along the pit lane) and zero placeholder garages, matching
+    stock TeamIndex=51 records.  Only the appended record changes; callers
+    keep all other bytes/line endings intact.  No-op when 51 already exists
+    or no PITS section exists.  Returns ``(text, details_or_None)``.
+    """
+    sec = re.search(r"(?ms)^\[PITS\]\s*\r?\n(.*?)(?=^\[|\Z)", text)
+    if not sec:
+        return text, None
+    body = sec.group(1)
+    entries = list(re.finditer(
+        r"(?ms)^TeamIndex\s*=\s*(\d+)[^\r\n]*\r?\n(.*?)(?=^TeamIndex\s*=|\Z)",
+        body))
+    indices = [int(m.group(1)) for m in entries]
+    if 51 in indices:
+        return text, None
+    if not entries:
+        return text, None
+    last = max(entries, key=lambda m: int(m.group(1)))
+    last_body = last.group(2)
+    pitpos_m = re.search(r"(?im)^\s*PitPos\s*=\s*([^\r\n]+)", last_body)
+    pitori_m = re.search(r"(?im)^\s*PitOri\s*=\s*([^\r\n]+)", last_body)
+    if not pitpos_m or not pitori_m:
+        return text, None
+    pitpos = pitpos_m.group(1).split("//", 1)[0].strip()
+    pitori = pitori_m.group(1).split("//", 1)[0].strip()
+    newline = "\r\n" if "\r\n" in text else "\n"
+    lines = [
+        "TeamIndex=51",
+        f"PitPos={pitpos}",
+        f"PitOri={pitori}",
+    ]
+    # Match stock TeamIndex=51 shape (34/34 stock sentinel records carry
+    # 3x GarPos/GarOri and 3x ScrPos/ScrOri zero placeholders).
+    for i in range(3):
+        lines.append(f"GarPos=({i},0.000,0.000,0.000)")
+        lines.append(f"GarOri=({i},0.000,0.000,0.000)")
+    for i in range(3):
+        lines.append(f"ScrPos=({i},0.000,0.000,0.000)")
+        lines.append(f"ScrOri=({i},0.000,0.000,0.000)")
+    sentinel = newline.join(lines) + newline
+    body_start, body_end = sec.span(1)
+    stripped = body.rstrip()
+    content_end = body_start + len(stripped)
+    trail = body[len(stripped):]
+    if trail.startswith("\r\n"):
+        trail_rest = trail[2:]
+    elif trail.startswith("\n"):
+        trail_rest = trail[1:]
+    else:
+        trail_rest = trail
+    out = (text[:content_end] + newline + sentinel + trail_rest
+           + text[body_end:])
+    return out, {
+        "added": True, "team_index": 51,
+        "copied_from_team": int(last.group(1)),
+        "pitpos": pitpos, "pitori": pitori,
+        "garages_zeroed": 3,
+    }
+
+
 def _convert_member_bytes(name: str, data: bytes) -> bytes | None:
     """Convert one mesh member: GTR2 -> plain old -> ISI skip=4 -> MTS -> GTR1."""
     try:
@@ -378,7 +446,9 @@ def _extract_member(package_dir: Path, name: str, data: bytes) -> bool:
     if data[:4] == b"\x0f\xb1\xff\xff":
         data = media_tool.decrypt_jca_text(data)
     if suffix == ".aiw":
-        data = stt.aiw_for_simbin(data.decode("latin-1")).encode("latin-1")
+        aiw_text = stt.aiw_for_simbin(data.decode("latin-1"))
+        aiw_text, _sentinel = _normalize_aiw_pit_sentinel(aiw_text)
+        data = aiw_text.encode("latin-1")
     package_dir.mkdir(parents=True, exist_ok=True)
     (package_dir / Path(name).name).write_bytes(data)
     return True
@@ -870,8 +940,11 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 report["configs"].append(path.name)
             elif suffix == ".aiw":
                 text = _config_bytes(path).decode("latin-1")
-                (target / path.name).write_bytes(
-                    stt.aiw_for_simbin(text).encode("latin-1"))
+                text = stt.aiw_for_simbin(text)
+                text, pit_sentinel = _normalize_aiw_pit_sentinel(text)
+                if pit_sentinel is not None:
+                    report["aiw_pit_sentinel"] = pit_sentinel
+                (target / path.name).write_bytes(text.encode("latin-1"))
                 report["configs"].append(path.name)
     if fallback_used:
         report["parent_config_fallbacks"] = fallback_used

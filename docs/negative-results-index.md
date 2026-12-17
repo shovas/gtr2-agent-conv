@@ -359,8 +359,14 @@ with `Instance=day`, while `track_to_gtr2` normalizes GSC/AMS/RF1/RAR; SCGT
 old-schema adapter emits top-level `skyboxi` only (runtime unvalidated).
 Velopark pit-spot warning offline root cause: converted PITS byte-identical
 to GSC source, source lacks `TeamIndex=51` (34/34 stock) and `PitOrder`/
-`NumberSharingPit` (32/34 stock). Full-lap attempts cell4/cell4b did not
-reach `LAP COMPLETE` (harness/path: pit-exit turn; main wp146 stop); level 7
-and pit-in runtime remain open. Evidence
+`NumberSharingPit` (32/34 stock). Converter fix (planner #14–#17):
+`track_to_gtr2._normalize_aiw_pit_sentinel()` appends stock-shaped
+`TeamIndex=51` record (record-only diff; 3x zero Gar/Scr fields pinned to
+34/34 stock shape; idempotent; both AIW call sites); GDB PitOrder/
+NumberSharingPit deferred. Velopark regen confirmed `aiw_pit_sentinel` fired
+once (`TeamIndex=51` count 1; AIW sha256 `1ee1b9fd...`). Full-lap attempts
+cell4/cell4b did not reach `LAP COMPLETE` (harness/path: pit-exit turn; main
+wp146 stop); level 7 and pit-in runtime remain open (pit-in own budget;
+full-lap attempt 3 separate with changed driver strategy). Evidence
 `../gtr2-project-archive/runtime-evidence/velopark-pit-offline-diff-20261216/`,
 `velopark-full-lap-attempts-20261216/`.

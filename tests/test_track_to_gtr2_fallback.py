@@ -396,5 +396,146 @@ class SkyboxNormalizationTest(unittest.TestCase):
         self.assertNotIn("\r", out2)
 
 
+class PitSentinelSynthesisTest(unittest.TestCase):
+    AIW_PITS = (
+        "//[[gMa1.000f (c)2004]]\r\n"
+        "[Features]\r\n"
+        "pitlanes=1\r\n"
+        "startinggrid=10\r\n"
+        "pitspots=8\r\n"
+        "garagespots=3\r\n"
+        "\r\n"
+        "[PITS]\r\n"
+        "TeamIndex=0\r\n"
+        "PitPos=(33.714,-0.048,229.294)\r\n"
+        "PitOri=(-0.006,0.056,-0.005)\r\n"
+        "GarPos=(0,38.364,-0.079,235.686)\r\n"
+        "GarOri=(0,-0.007,0.060,-0.006)\r\n"
+        "GarPos=(1,37.696,-0.079,225.548)\r\n"
+        "GarOri=(1,-0.006,0.065,-0.008)\r\n"
+        "GarPos=(2,0.000,0.016,0.000)\r\n"
+        "GarOri=(2,0.000,0.000,0.000)\r\n"
+        "ScrPos=(0,0.000,0.000,0.000)\r\n"
+        "ScrOri=(0,0.000,0.000,0.000)\r\n"
+        "ScrPos=(1,0.000,0.000,0.000)\r\n"
+        "ScrOri=(1,0.000,0.000,0.000)\r\n"
+        "ScrPos=(2,0.000,0.000,0.000)\r\n"
+        "ScrOri=(2,0.000,0.000,0.000)\r\n"
+        "TeamIndex=1\r\n"
+        "PitPos=(32.514,-0.048,209.294)\r\n"
+        "PitOri=(-0.006,0.056,-0.005)\r\n"
+        "GarPos=(0,36.964,-0.078,215.686)\r\n"
+        "GarOri=(0,-0.007,0.060,-0.006)\r\n"
+        "GarPos=(1,36.296,-0.077,205.548)\r\n"
+        "GarOri=(1,-0.006,0.065,-0.008)\r\n"
+        "GarPos=(2,0.000,0.016,0.000)\r\n"
+        "GarOri=(2,0.000,0.000,0.000)\r\n"
+        "ScrPos=(0,0.000,0.000,0.000)\r\n"
+        "ScrOri=(0,0.000,0.000,0.000)\r\n"
+        "ScrPos=(1,0.000,0.000,0.000)\r\n"
+        "ScrOri=(1,0.000,0.000,0.000)\r\n"
+        "ScrPos=(2,0.000,0.000,0.000)\r\n"
+        "ScrOri=(2,0.000,0.000,0.000)\r\n"
+        "\r\n"
+        "[AUX]\r\n"
+        "auxspots=0\r\n"
+        "\r\n"
+        "[Waypoint]\r\n"
+        "number_waypoints=1\r\n"
+        "wp_pos=(0,0,0)\r\n")
+
+    def test_adds_team_index_51_record_only(self):
+        import simbin_text_tool as stt
+        out, details = track_to_gtr2._normalize_aiw_pit_sentinel(
+            self.AIW_PITS)
+        self.assertIsNotNone(details)
+        self.assertEqual(details["team_index"], 51)
+        self.assertEqual(details["copied_from_team"], 1)
+        self.assertEqual(details["pitpos"], "(32.514,-0.048,209.294)")
+        self.assertEqual(details["pitori"], "(-0.006,0.056,-0.005)")
+        self.assertEqual(details["garages_zeroed"], 3)
+        sentinel = (
+            "TeamIndex=51\r\n"
+            "PitPos=(32.514,-0.048,209.294)\r\n"
+            "PitOri=(-0.006,0.056,-0.005)\r\n"
+            "GarPos=(0,0.000,0.000,0.000)\r\n"
+            "GarOri=(0,0.000,0.000,0.000)\r\n"
+            "GarPos=(1,0.000,0.000,0.000)\r\n"
+            "GarOri=(1,0.000,0.000,0.000)\r\n"
+            "GarPos=(2,0.000,0.000,0.000)\r\n"
+            "GarOri=(2,0.000,0.000,0.000)\r\n"
+            "ScrPos=(0,0.000,0.000,0.000)\r\n"
+            "ScrOri=(0,0.000,0.000,0.000)\r\n"
+            "ScrPos=(1,0.000,0.000,0.000)\r\n"
+            "ScrOri=(1,0.000,0.000,0.000)\r\n"
+            "ScrPos=(2,0.000,0.000,0.000)\r\n"
+            "ScrOri=(2,0.000,0.000,0.000)\r\n")
+        self.assertIn(sentinel, out)
+        # Pinned against all 34 stock GTR2 TeamIndex=51 records:
+        # PitPos 1, PitOri 1, GarPos/GarOri 3 each, ScrPos/ScrOri 3 each.
+        import re, collections
+        block = out.split("TeamIndex=51\r\n", 1)[1].split("\r\n\r\n", 1)[0]
+        counts = collections.Counter(
+            m.group(1).lower()
+            for m in re.finditer(r"(?m)^([A-Za-z_]\w*)=", block))
+        self.assertEqual(dict(counts), {
+            "pitpos": 1, "pitori": 1,
+            "garpos": 3, "garori": 3,
+            "scrpos": 3, "scrori": 3})
+        # Byte difference is limited to the inserted sentinel record.
+        self.assertEqual(out.replace(sentinel, "", 1), self.AIW_PITS)
+        self.assertEqual(stt.validate_aiw_grid_pits(out), [])
+        self.assertEqual(out.count("TeamIndex=51"), 1)
+        self.assertEqual(out.count("[PITS]"), 1)
+        again, details2 = track_to_gtr2._normalize_aiw_pit_sentinel(out)
+        self.assertFalse(details2)
+        self.assertEqual(again, out)
+
+    def test_existing_51_and_no_pits_unchanged(self):
+        with51 = self.AIW_PITS.replace(
+            "[PITS]\r\n",
+            "[PITS]\r\nTeamIndex=51\r\nPitPos=(0,0,0)\r\n"
+            "PitOri=(0,0,0)\r\n", 1)
+        out, details = track_to_gtr2._normalize_aiw_pit_sentinel(with51)
+        self.assertIsNone(details)
+        self.assertEqual(out, with51)
+        plain = "[Waypoint]\nnumber_waypoints=1\nwp_pos=(0,0,0)\n"
+        out2, details2 = track_to_gtr2._normalize_aiw_pit_sentinel(plain)
+        self.assertIsNone(details2)
+        self.assertEqual(out2, plain)
+
+    def test_lf_line_endings_preserved(self):
+        lf = self.AIW_PITS.replace("\r\n", "\n")
+        out, details = track_to_gtr2._normalize_aiw_pit_sentinel(lf)
+        self.assertIsNotNone(details)
+        self.assertNotIn("\r", out)
+        self.assertIn("TeamIndex=51\nPitPos=(32.514,-0.048,209.294)\n", out)
+
+    def test_build_reports_synthesized_sentinel(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            loc = base / "Locations" / "PitTrack"
+            layout = loc / "Layout"
+            layout.mkdir(parents=True)
+            (layout / "Layout.AIW").write_text(
+                self.AIW_PITS, encoding="latin-1")
+            (layout / "Layout.gdb").write_text(
+                "TrackName=\"PitTrack\"\r\n", encoding="latin-1")
+            (layout / "Layout.SCN").write_text(SCN, encoding="latin-1")
+            target = base / "Target" / "Layout"
+            report = track_to_gtr2.build(loc, layout, target, jobs=1)
+            self.assertTrue(report["aiw_pit_sentinel"]["added"])
+            aiw = (target / "Layout.AIW").read_text("latin-1")
+            self.assertEqual(aiw.count("TeamIndex=51"), 1)
+            # Exercise the archive-extraction AIW call site too.
+            extracted = base / "Extracted"
+            ok = track_to_gtr2._extract_member(
+                extracted, "Layout.AIW", self.AIW_PITS.encode("latin-1"))
+            self.assertTrue(ok)
+            aiw2 = (extracted / "Layout.AIW").read_text("latin-1")
+            self.assertEqual(aiw2.count("TeamIndex=51"), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
