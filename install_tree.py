@@ -548,6 +548,9 @@ def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
         "hat_files": 0, "hat_valid": 0,
         "track_gmt_sampled": 0, "track_material_warnings": 0,
         "track_material_warning_names": {}, "track_material_warning_samples": [],
+        "track_texture_refs_sampled": 0,
+        "track_resolved_texture_refs": 0,
+        "track_unresolved_texture_names": [],
         "track_problems": [],
         "talent": None,
         "global_files_present": [], "global_files_missing": [],
@@ -606,6 +609,12 @@ def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
                          "material_warning_names", {}),
                      "material_warning_samples": audit.get(
                          "material_warning_samples", [])[:10],
+                     "texture_refs_sampled": audit.get(
+                         "texture_refs_sampled", 0),
+                     "resolved_texture_refs": audit.get(
+                         "resolved_texture_refs", 0),
+                     "unresolved_texture_names": audit.get(
+                         "unresolved_texture_names", [])[:50],
                      "hat_files": audit.get("hat_files", 0),
                      "hat_valid": audit.get("hat_valid", 0),
                      "problems": problems,
@@ -635,6 +644,11 @@ def audit_install_tree(target: str | Path, *, sample_gmt: int = 0) -> dict:
                 if len(result["track_material_warning_samples"]) < 20:
                     result["track_material_warning_samples"].append({
                         "package": child.name, **sample})
+            result["track_texture_refs_sampled"] += entry["texture_refs_sampled"]
+            result["track_resolved_texture_refs"] += entry["resolved_texture_refs"]
+            for name in entry["unresolved_texture_names"]:
+                if name not in result["track_unresolved_texture_names"]:
+                    result["track_unresolved_texture_names"].append(name)
             if problems:
                 result["track_problems"].append(
                     {"package": child.name, "problems": problems})
@@ -795,6 +809,13 @@ def assemble_install(
                 entry["gdb_files"] = audit.get("gdb_files", 0)
                 entry["trk_searchpaths"] = audit.get("trk_searchpaths", 0)
                 entry["trk_mesh_refs"] = audit.get("trk_mesh_refs", 0)
+                entry["gmt_sampled"] = audit.get("gmt_sampled", 0)
+                entry["texture_refs_sampled"] = audit.get(
+                    "texture_refs_sampled", 0)
+                entry["resolved_texture_refs"] = audit.get(
+                    "resolved_texture_refs", 0)
+                entry["unresolved_texture_names"] = audit.get(
+                    "unresolved_texture_names", [])[:50]
                 entry["hat_files"] = audit.get("hat_files", 0)
                 entry["hat_valid"] = audit.get("hat_valid", 0)
                 entry["missing_trk_meshes"] = len(

@@ -181,7 +181,10 @@ class TrackAuditHarnessTest(unittest.TestCase):
                     "aiw_grid_entries": 1, "gdb_files": 1,
                     "gdb_problems": [], "gdb_metadata": [],
                     "gmt_sampled": 1, "gmt_parse_errors": [],
-                    "material_warnings": 0, "hat_problems": []}
+                    "material_warnings": 0, "hat_problems": [],
+                    "texture_refs_sampled": 4,
+                    "resolved_texture_refs": 3,
+                    "unresolved_texture_names": ["missing.dds"]}
 
             delta_calls = []
 
@@ -216,6 +219,10 @@ class TrackAuditHarnessTest(unittest.TestCase):
             self.assertEqual(res["status"], "clean", res["error"])
             self.assertEqual(len(delta_calls), 1)
             self.assertEqual(delta_calls[0][2], str(cfg / "Loc" / "RunA"))
+            self.assertEqual(res["audit"]["texture_refs_sampled"], 4)
+            self.assertEqual(res["audit"]["resolved_texture_refs"], 3)
+            self.assertEqual(res["audit"]["unresolved_texture_names"],
+                             ["missing.dds"])
 
     def test_scgt_converter_case_real_corpus(self):
         from corpus_paths import CORPUS_ROOT
@@ -237,6 +244,9 @@ class TrackAuditHarnessTest(unittest.TestCase):
             self.assertEqual(res["audit"]["trk_mesh_refs"], 257)
             self.assertEqual(res["audit"]["gmt_sampled"], 2)
             self.assertEqual(res["audit"]["problem_count"], 0)
+            self.assertIn("texture_refs_sampled", res["audit"])
+            self.assertIn("resolved_texture_refs", res["audit"])
+            self.assertIn("unresolved_texture_names", res["audit"])
             self.assertIsNone(res["metadata_delta"])
             self.assertIsNone(res["scratch_kept"])
             self.assertFalse(Path(res["package"]).exists())

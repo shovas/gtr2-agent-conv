@@ -3387,7 +3387,10 @@ files, local/content `.gtr`/`.mas` members and stock GTR2 shared assets
 Synthetic test covers archive/loose/content/missing refs; read-only audit of
 kept GSC Velopark v4 sample: 5 sampled GMTs, **35/35 refs resolved, 0 unresolved**,
 0 material warnings (`../gtr2-project-archive/conversion-reports/tracks/
-track_texture_diagnostics_velopark_20261217.json`).
+track_texture_diagnostics_velopark_20261217.json`). Diagnostics propagate
+through `track_audit_harness` audit summaries and `install_tree` preflight plan +
+combined audit aggregation as `track_texture_refs_sampled` /
+`track_resolved_texture_refs` / `track_unresolved_texture_names`.
 
 **Done-when**: every track title has a dated audit summary and no unexplained
 missing refs; source-side/fidelity gaps explicitly listed with counts and evidence.
@@ -4041,7 +4044,9 @@ below is an executable next step; update the matching card/queue when it lands.
   package/content loose files + archives + stock-shared members (diagnostic, not
   a hard problem); CLI prints texture resolution; synthetic test added; kept GSC
   Velopark v4 read-only audit 5 GMTs/35 refs/35 resolved/0 unresolved
-  (`track_texture_diagnostics_velopark_20261217.json`).
+  (`track_texture_diagnostics_velopark_20261217.json`); harness audit summary and
+  `install_tree` preflight/combined audit aggregate the same per-package and
+  top-level texture ref/resolved/unresolved fields.
 - Remaining: use N28 harness to generate/audit remaining titles and combined install
   trees; ensure every title has a dated audit summary; mark archived
   `track_coverage_report` as historical (old counts/3 AMS refs, no re-audit);

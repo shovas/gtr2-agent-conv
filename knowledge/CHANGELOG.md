@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-17 15:26:15 -0500
+- N15 texture-diagnostic propagation: `track_audit_harness` audit summary and
+  `install_tree` preflight/combined audit now carry per-package and top-level
+  `texture_refs_sampled` / `resolved_texture_refs` / unique
+  `unresolved_texture_names` (`track_texture_refs_sampled`,
+  `track_resolved_texture_refs`, `track_unresolved_texture_names` at tree level);
+  diagnostics remain outside hard problem counts; fixture tests updated.
+
 ## 2026-12-17 15:22:02 -0500
 - N15 track texture diagnostics: `track_package_report.audit_package` parses
   sampled GMT material texture refs and reports `texture_refs_sampled` /

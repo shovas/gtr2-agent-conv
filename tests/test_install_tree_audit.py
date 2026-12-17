@@ -148,6 +148,12 @@ class InstallTreeAuditTest(unittest.TestCase):
                 self.assertIn("gmt_sampled", pkg)
                 self.assertIn("material_warnings", pkg)
                 self.assertIn("material_warning_names", pkg)
+                self.assertIn("texture_refs_sampled", pkg)
+                self.assertIn("resolved_texture_refs", pkg)
+                self.assertIn("unresolved_texture_names", pkg)
+            self.assertEqual(audit["track_texture_refs_sampled"], 0)
+            self.assertEqual(audit["track_resolved_texture_refs"], 0)
+            self.assertEqual(audit["track_unresolved_texture_names"], [])
 
     def test_install_tree_material_warning_aggregation(self):
         from unittest import mock
@@ -178,6 +184,11 @@ class InstallTreeAuditTest(unittest.TestCase):
                         {"gmt": "loose:y.gmt",
                          "warning": "material 'BLINN_TEXTURE_GRASS_DIRT_021_BAKE' ..."}
                     ],
+                    "texture_refs_sampled": 10 if is_a else 6,
+                    "resolved_texture_refs": 8 if is_a else 6,
+                    "unresolved_texture_names": (
+                        ["missing_a.dds", "missing_b.dds"] if is_a
+                        else ["missing_b.dds"]),
                     "hat_files": 0, "hat_valid": 0,
                     "missing_mas": [], "missing_trk_meshes": [],
                     "aiw_problems": [], "gdb_problems": [],
@@ -198,6 +209,15 @@ class InstallTreeAuditTest(unittest.TestCase):
             self.assertEqual(
                 {s["package"] for s in out["track_material_warning_samples"]},
                 {"PkgA", "PkgB"})
+            self.assertEqual(out["track_texture_refs_sampled"], 16)
+            self.assertEqual(out["track_resolved_texture_refs"], 14)
+            self.assertEqual(out["track_unresolved_texture_names"],
+                             ["missing_a.dds", "missing_b.dds"])
+            by_pkg = {p["package"]: p for p in out["track_packages"]}
+            self.assertEqual(by_pkg["PkgA"]["texture_refs_sampled"], 10)
+            self.assertEqual(by_pkg["PkgA"]["resolved_texture_refs"], 8)
+            self.assertEqual(by_pkg["PkgB"]["unresolved_texture_names"],
+                             ["missing_b.dds"])
 
     def test_global_class_gdb_and_full_tag_normalization(self):
         with tempfile.TemporaryDirectory(

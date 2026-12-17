@@ -343,6 +343,10 @@ def _audit_summary(audit: dict) -> dict:
         "material_warning_samples": audit.get(
             "material_warning_samples", [])[:10],
         "material_warning_names": audit.get("material_warning_names", {}),
+        "texture_refs_sampled": audit.get("texture_refs_sampled", 0),
+        "resolved_texture_refs": audit.get("resolved_texture_refs", 0),
+        "unresolved_texture_names": audit.get(
+            "unresolved_texture_names", [])[:50],
         "hat_files": audit.get("hat_files", 0),
         "hat_valid": audit.get("hat_valid", 0),
         "problems": problems,

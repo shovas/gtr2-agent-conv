@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 15:26:15 -0500 - Propagate track texture diagnostics through harness and install audits
+
+- `track_audit_harness` audit summaries now carry `texture_refs_sampled`, `resolved_texture_refs`, and `unresolved_texture_names` (up to 50 unique names).
+- `install_tree.audit_install_tree` and the install preflight plan now carry per-track texture counts/names and aggregate top-level `track_texture_refs_sampled` / `track_resolved_texture_refs` / unique `track_unresolved_texture_names` across installed track packages; diagnostics remain separate from hard problem counts.
+- Tests: harness and install-tree fixture tests updated/extended; targeted harness/install/track audit suites 28 OK; docs consistency 8/8; quick **57 modules / 442 tests, 0 failures / 0 errors / 8 skipped, 49.5 s**. Normal/full not rerun.
+
 ## 2026-12-17 15:22:02 -0500 - Track audit texture-reference diagnostics
 
 - `track_package_report.audit_package` now parses sampled GMT material strings for texture filenames, reporting `texture_refs_sampled`, `resolved_texture_refs`, and unique `unresolved_texture_names` resolved by basename across package/content loose files, local/content `.gtr`/`.mas` archive member names, and stock GTR2 shared assets. Diagnostics do not alter hard problem counts; CLI audit output prints `tex=resolved/sampled`.
