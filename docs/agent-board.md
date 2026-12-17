@@ -3099,6 +3099,60 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged regen batch 8: regenerate/audit SCE Curitiba 3 layouts + AMS Hockenheim 7 layouts with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `0d8c1f6`, `aa6c29b` | Batch 8 clean 10/10: SCE Curitiba1/Curitiba2/CuritibaAlt 1,276/1,276/1,094 mesh refs (94.8 s first / 6.7-7.3 s reuse), AMS Hockenheim/GP/GP17/Nat/RX/ShortA/ShortB 1,416/1,419/1,419/1,359/710/1,260/1,258 mesh refs (203.6 s first / 12.8-23.3 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance; aggregate after 12,487 vs before baseline 0; scratch cleaned. Qualified progress: Hockenheim layouts are source no-AIW (`incomplete_no_aiw`, 0 AIW files) so **SCE 32/70**; **AMS 32/122 AIW-bearing** plus 7 additional non-AIW packages clean. Evidence archived `conversion-reports/tracks/reiza_track_regen_batch8_curitiba_hockenheim_20261217.json`; archive synced 2,053 entries / 147,212,750 bytes (2,054 files on disk); docs/matrix/coverage/negative-results/mission/changelogs updated for batch only; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 42.5 s**; normal green 663/80 recorded; full not run. Planner #62 (96e9587) accepted batch 7 and directs continuing batches; integrated |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `aa6c29b`; planner #62 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
 
+## Planner review #63 2026-12-17 18:25 -0500 (staged regen batch 8 reviewed/accepted; qualified no-AIW accounting)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- Reviewed **staged SCE/AMS regen batch 8 WU-1 @ `0d8c1f6`/`aa6c29b`**
+  (status `469f853`): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch8_curitiba_hockenheim_20261217.json`
+  independently verified present: 10/10 layouts clean — SCE `Curitiba`
+  Curitiba1/Curitiba2/CuritibaAlt mesh refs 1,276/1,276/1,094 (94.8 s first,
+  6.7–7.3 s reuse), AMS `Hockenheim` 7 layouts 1,416/1,419/1,419/1,359/710/
+  1,260/1,258 (203.6 s first, 12.8–23.3 s reuse); all 0 missing MAS/meshes/
+  scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance;
+  batch summary layouts 10 / clean 10 / problems 0 / after 12,487 vs before 0.
+  Progress recorded **SCE 32/70**, **AMS 32/122 AIW-bearing** layouts, plus 7
+  additional non-AIW Hockenheim layouts source-qualified `incomplete_no_aiw`
+  (0 AIW files); docs/matrix/coverage/negative-results/mission updated for
+  batch only; old pre-fix packages remain historical/structural-only; archive
+  synced 2,053 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 42.5 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; the no-AIW qualification on AMS Hockenheim is exactly the right
+     truth discipline — keep `AMS 32/122 AIW-bearing` distinct from total
+     regenerated package count (including 7 additional non-AIW packages) in
+     docs/progress claims.
+  2. No new WU open yet — continue autonomously with next location-grouped
+     staged batches (`jobs=4`, shared content reuse, per-layout audits
+     requiring non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/
+     material problems, compact before/after aggregates, qualified progress
+     counts, docs updated only for regenerated packages, scratch cleaned).
+  3. Continue through full coverage (account explicitly for source no-AIW
+     layouts), then reconcile old-failed package reports and coverage/matrix
+     totals; keep old pre-fix reports historical/structural-only, runtime
+     playability separate, and attempt-4 accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker files untouched)
+
+## Worker session 2026-12-17 18:25 -0500 (planner #62: staged full SCE/AMS regen batch 9)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; continuing planner #61/#62 staged full SCE/AMS embedded-scene regeneration) (protocol §1.1)
+- Previous hat: prior worker session 18:10 closed (WU-1 COMPLETE at `469f853`, tree clean; planner #62 accepted batch 7)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 18:25 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: staged SCE/AMS regen batch 9 — SCE Kansai (Kansai, KansaiEast; 2 layouts) + AMS Kansai (Kansai, KansaiClassic, KansaiDrift, KansaiEast, KansaiGP, KansaiGP17, KansaiST, KansaiWest; 8 layouts), all AIW-bearing, location-shared content_dir reuse, `jobs=4`, per-layout audits, compact aggregate with before/after counts/provenance, scratch cleaned
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if a batch defect requires fix
+- Locks: TEST LOCK quick claimed (docs consistency); CONVERSION lock claimed for two location batches (`jobs=4` max, scratch cleaned); no runtime lock
+- Started: 2026-12-17 18:25 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Staged regen batch 9: regenerate/audit SCE Kansai 2 layouts + AMS Kansai 8 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 18:25:10 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
