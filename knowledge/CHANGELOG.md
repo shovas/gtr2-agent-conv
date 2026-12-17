@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 15:47:09 -0500
+- N15 per-title audit closure: `docs/simulator-coverage.md` adds
+  `Track audit harness coverage (N28/N15, 2026-12-16)` citing dated harness
+  reports for all 25 present track titles (26 cases: 21 clean + 5 classified
+  source-side residuals; F1 2001 Austria residual superseded by v6 18/18 clean;
+  AMS/Copa/SCE pre-scene-guard synthesized TRKs annotated structural/archive
+  only). N15 marked DONE OFFLINE 2026-12-17; guards added in
+  `tests/test_simulator_coverage.py`.
+
 ## 2026-12-17 15:42:43 -0500
 - N11 denominator closure: `docs/simulator-coverage.md` now records measured
   source track denominators for Volvo (2/2 locations/layouts: Chayka/Gothenburg),

@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 15:47:09 -0500 - Complete N15 per-title track audit coverage
+
+- Added `Track audit harness coverage (N28/N15, 2026-12-16)` to `docs/simulator-coverage.md`, citing dated N28 harness reports for all **25 present track titles** (26 archived cases: 21 clean + 5 classified source-side residuals) with exact report names, residual details, F1 2001 Austria v6 supersession, and the 2026-12-17 non-vacuous scene-guard caveat for AMS/Copa/SCE synthesized TRKs (structural/archive only, not playable).
+- Marked N15 DONE OFFLINE 2026-12-17 in mission §13.1/§13.2/§13.4.1 with material/texture diagnostics and combined-install audit closure; added coverage/residual guards in `tests/test_simulator_coverage.py`.
+- Tests: targeted simulator coverage + docs consistency **14 OK**; docs consistency 8/8; quick **57 modules / 444 tests, 0 failures / 0 errors / 8 skipped, 41.3 s**. Normal/full not rerun.
+
 ## 2026-12-17 15:42:43 -0500 - Complete N11 simulator coverage denominators
 
 - `docs/simulator-coverage.md`: replaced missing/stale source layout denominators with measured evidence — Volvo 2/2 source locations/layouts (Chayka, Gothenburg), RaceRoom The Game 1 location / 3 layouts (Hockenheim GP/National/Short), RaceRoom The Game 2 4 locations / 6 layouts (Hockenheim 3 + Imola_2008, Laguna_Seca, Nurburgring); all present rows now carry explicit denominators/provenance.

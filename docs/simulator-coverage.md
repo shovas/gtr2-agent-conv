@@ -43,6 +43,52 @@ Authoritative live status/plan remains `docs/current-mission.md` (§2/§10/§12/
 
 Legend: levels follow `docs/conversion-matrix.md` (0–4 offline, 5–6 runtime blocked). `ABSENT` means no local corpus exists and the row is explicitly unmeasured rather than failed. Alias rows (Race – The WTCC Game, GTR Evolution, STCC titles, Race On) have no independent local corpus; their content is covered only through `Race07Complete`/`Race07Vanilla` and is not separately denominator-counted. `reference`/`unmeasured`/`partial` statuses are deliberate and must be refined only with new evidence.
 
+## Track audit harness coverage (N28/N15, 2026-12-16)
+
+Dated per-title semantic track audits produced through `track_audit_harness.py`
+(reports under `../gtr2-project-archive/conversion-reports/tracks/`). The
+aggregate reports record **26 cases across all 25 present track titles: 21 clean
++ 5 classified residuals**; all residuals are source-side/classified, not
+unexplained converter defects. The 2026-12-17 non-vacuous scene guard
+(`trk_scene_problems`) supersedes pre-guard audit-clean for AMS/Copa/SCE
+synthesized TRKs noted below (structural/archive conversion only, not playable
+track conversion).
+
+| Declared simulator | Harness case / dated report | Audit result / classified residual |
+|---|---|---|
+| Game Stock Car and subsequent releases | `gsc` Velopark (`harness_gsc_velopark_20261216.json`) | clean; audit/GMT/metadata delta clean |
+| F1 2000 | `f12000` MONTREAL (`harness_f12000_montreal_20261216.json`) | classified source-side old-AIW `wp_score` checkpoint warnings (1,008); 1,391 meshes/0 failed, delta clean |
+| F1 Championship Season 2000 | `f1cs2000` MONTREAL (`harness_f1cs2000_montreal_20261216.json`) | classified source-side old-AIW `wp_score` checkpoint warnings (1,008); delta clean |
+| F1 2001 | `f1` Austria (`harness_f1_austria_20261216.json`) | old package residual `tyres09.gmt` source-side; superseded by regenerated v6 suite **18/18 audit-clean/0 problems** (`f12001_track_packages_v6_20261216.json`) |
+| F1 2002 | `f12002` Hungary (`harness_f12002_hungary_20261216.json`) | clean; 665 meshes/433 mesh refs |
+| F1 Challenge 99-02 | `f1c` 2002_Sepang (`harness_f1c_sepang_20261216.json`) | clean; AIW/GDB 49/49 & 16/16 keys, delta clean |
+| NASCAR Thunder 2003 | `nt2003` Homestead400 (`harness_nt2003_homestead_20261216.json`) | clean; 498 meshes/960 members/497 mesh refs |
+| NASCAR Thunder 2004 | `nt2004` Pocono (`harness_nt2004_pocono_20261216.json`) | clean; AIW 65->56 with 10 source-only fields design-dropped, GDB 30/30, delta clean |
+| NASCAR SimRacing | `nascar` Nazareth (`harness_nascar_nazareth_20261216.json`) | clean; 568 meshes |
+| GTR (2004) | `gtr1` OvalHM (`harness_gtr1_ovalhm_20261216.json`) | clean; 507 meshes |
+| GT Legends | `gtl` Anderstorp (`harness_gtl_anderstorp_20261216.json`) | clean; 3 TRKs/509 mesh refs |
+| Race 07 and all expansions | `race07` Monza (`harness_race07_monza_20261216.json`) | classified residual: 5 stock-GTR2 location archives absent from Race07 source (`3monza_lowtex.gtr`, `4monza_lowtex.gtr`, `jnmonza_lowtex.gtr`, `jnmonza.gtr`, `monzamap.gtr`); delta clean |
+| BMW M3 Challenge | `bmw` Nuerburgring (`harness_bmw_nuerburgring_20261216.json`) | clean; 2 TRKs/7 archives/802 mesh refs/2,169 waypoints |
+| Volvo – The Game | `volvo` Gothenburg (`harness_volvo_gothenburg_20261216.json`) | clean; 406 meshes/891 members/485 textures |
+| RaceRoom The Game | `raceroom` HockenheimGP (`harness_raceroom_hockenheimgp_20261216.json`) | classified residual: 1 source-missing mesh `3d_l_people48.gmt`; delta clean |
+| RaceRoom The Game 2 | `raceroom2` Imola_2008 + Laguna_Seca (`harness_raceroom2_imola_2008_20261216.json`, `harness_raceroom2_laguna_seca_20261216.json`) | both clean; Imola 1,592 GMT/1,584 refs/1,243 waypoints + 5 source-side material warnings triaged (`material_warning_triage_rr2_imola_20261216.json`), Laguna 1,149/1,021/1,045 |
+| rFactor | `rf1` Essington_Long (`harness_rf1_essington_long_20261216.json`) | clean; 1 TRK/592 mesh refs |
+| Sports Car GT | `scgt` ATLN1 (`harness_scgt_atln1_20261216.json`) | clean geometry/TRK/GDB (465 VRL/129 BMP/257 mesh refs); old-schema AIW explicitly blocked/classified (partial draft only) |
+| Stock Car Extreme | `sce` Goiania (`harness_sce_goiania_20261216.json`) | clean pre-scene-guard (942 meshes); synthesized TRK lacks `MeshFile` scene refs -> now `trk_scene_problems`, structural/archive only, not playable |
+| Copa Petrobras de Marcas | `copa` Velopark2 (`harness_copa_velopark2_20261216.json`) | clean pre-scene-guard (1,883 meshes); synthesized TRK lacks `MeshFile` scene refs -> structural/archive only, not playable |
+| Automobilista | `ams` Velopark1 (`harness_ams_velopark1_20261216.json`) | clean pre-scene-guard (1,396 mesh->GMT); synthesized TRK lacks `MeshFile` scene refs -> structural/archive only, not playable |
+| Lexus IS F Track Time | `lexus` Orchard_Lake_Oval (`harness_lexus_orchard_lake_oval_20261216.json`) | clean; 333 meshes/275 mesh refs |
+| Superleague Formula 2009 | `superleague` jarama (`harness_superleague_jarama_20261216.json`) | clean; 219/207 mesh refs |
+| Top Race 2009 | `toprace` Interlagos (`harness_toprace_interlagos_20261216.json`) | clean; 3,659/2,713 mesh refs |
+| TC 2000 | `tc2000` Chaco (`harness_tc2000_chaco_20261216.json`) | clean; 717 meshes/394 mesh refs |
+
+Aggregate reports: `track_audit_harness_fresh_20261216.json` (10 original cases),
+`track_audit_harness_remaining_20261216.json` (14 cases),
+`track_audit_harness_f1c_nt2004_20261216.json` (F1C/NT2004 RAR cases).
+Combined install-tree audits are recorded under N8
+(`install_tree_multititle_20261216.json`,
+`install_tree_multititle_f1c_nt2004_20261216.json`).
+
 ## Missing-corpus intake checklist
 
 No local corpus exists for the five titles below (also summarized in `docs/conversion-matrix.md`). Treat expected layout/format notes as **hypotheses to verify on intake**, not facts. All corpora are read-only reference material under `../isimotor/` (never copied into git); disk/process limits follow `docs/resource-limits.md` and scratch outputs follow `docs/tmpdir-policy.md`.

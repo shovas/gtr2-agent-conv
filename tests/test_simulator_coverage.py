@@ -95,6 +95,32 @@ class SimulatorCoverageTest(unittest.TestCase):
             self.assertTrue(base.split()[0] in self.matrix,
                             f"matrix lacks corpus mention for {name}")
 
+    def test_n28_harness_audit_table_covers_every_present_track_title(self):
+        marker = "## Track audit harness coverage (N28/N15, 2026-12-16)"
+        self.assertIn(marker, self.doc)
+        section = self.doc.split(marker, 1)[1].split(
+            "## Missing-corpus intake checklist", 1)[0]
+        required = (
+            "Game Stock Car and subsequent releases", "F1 2000",
+            "F1 Championship Season 2000", "F1 2001", "F1 2002",
+            "F1 Challenge 99-02", "NASCAR Thunder 2003",
+            "NASCAR Thunder 2004", "NASCAR SimRacing", "GTR (2004)",
+            "GT Legends", "Race 07 and all expansions", "BMW M3 Challenge",
+            "Volvo – The Game", "RaceRoom The Game",
+            "RaceRoom The Game 2", "rFactor", "Sports Car GT",
+            "Stock Car Extreme", "Copa Petrobras de Marcas",
+            "Automobilista", "Lexus IS F Track Time",
+            "Superleague Formula 2009", "Top Race 2009", "TC 2000")
+        for title in required:
+            self.assertIn(f"| {title} |", section, f"harness table missing {title}")
+        # Dated reports and source-side classifications are present.
+        self.assertIn("harness_gsc_velopark_20261216.json", section)
+        self.assertIn("harness_f12000_montreal_20261216.json", section)
+        self.assertIn("f12001_track_packages_v6_20261216.json", section)
+        self.assertIn("3d_l_people48.gmt", section)
+        self.assertIn("trk_scene_problems", section)
+        self.assertIn("26 cases across all 25 present track titles", section)
+
     def test_source_track_denominators_refreshed(self):
         rows = self._rows()
         volvo = " ".join(rows["Volvo – The Game"])
