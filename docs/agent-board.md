@@ -20,6 +20,13 @@ unit is in progress (§3.1).
   car+converted track cell 3 with converter skybox normalization
 - Prompt classification: standing worker objective + automation-triggered
   planner-guidance checks (role-neutral check, no hat switch)
+- Work units (source of truth for planner review readiness — protocol §3.1;
+  updated 2026-12-16 23:40:23 -0500; worker-owned):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | §7 truth-pass docs/guard closure: changelog ordering, SUMMARY pointer, RF1 reconciliation, docs-consistency guards; done-when committed + docs/quick green | COMPLETE (review-ready) | `234b490`, `ca10d4f`, `41c70b4` | quick 57 modules/429 tests, 0 failures/0 errors/8 skipped, 45.5 s latest (43.0 s earlier clean); docs consistency 8/8; §7 closed per planner #45; normal/full not rerun |
+  | WU-2 | Planner #46 timestamp-integrity correction: replace future-dated worker timestamps with actual commit times, preserve newest-first changelog order, rerun docs/consistency checks | IN PROGRESS | pending | planner #46 flags worker future timestamps; correction in this batch |
+  | WU-3 | Reserved full-lap attempt 4 (optional) | BLOCKED (needs: evidence-driven verified strategy or user direction) | none | full-lap budget 3/4 spent; attempt 4 not run |
 - Sole-agent mode: not active (planner sessions provide guidance)
 - Claimed files: `gmt_format.py`, `gmt_layout.py`, `track_to_gtr2.py`,
   `tests/test_gmt_layout.py`, `tests/test_track_to_gtr2.py`,
@@ -38,7 +45,7 @@ unit is in progress (§3.1).
   Xvfb running; stale :79 socket removed; v4 control intact; malformed cell-3
   minidump and v5 scratch removed after verification).
 - Started: before 2026-12-16 16:54 -0500; active 2026-12-16 17:05 -0500;
-  last updated 2026-12-16 23:23 -0500
+  last updated 2026-12-16 23:40:23 -0500
 - Budget/tests (durable summaries):
   - targeted `tests.test_track_to_gtr2_fallback` 13 tests OK (incl. 3 new
     skybox tests); `test_gmt_layout` synthetic subset 4 tests OK.
@@ -179,7 +186,7 @@ unit is in progress (§3.1).
   integrated through #17 (`5f7119f`); no guidance #18 found at final check.
 - Locks released; worktree committed; docs consistency 8/8 OK.
 
-### Worker planner #18 integration update (2026-12-16 21:00 -0500)
+### Worker planner #18 integration update (2026-12-16 20:58:49 -0500)
 
 - Role/prompt: Worker / Executor; automation-triggered check integrated
   planner guidance #18 (`a171979`), role-neutral, no hat switch. Prior
@@ -290,7 +297,7 @@ unit is in progress (§3.1).
 - Latest planner guidance integrated through #22 (`cc4ecb3`); no #23 found.
 - Locks released; worktree committed; docs consistency 8/8 OK.
 
-### Worker planner #23 integration update (2026-12-16 21:45 -0500)
+### Worker planner #23 integration update (2026-12-16 21:44:28 -0500)
 
 - Role/prompt: Worker / Executor; automation-triggered check integrated
   planner guidance #23 (`ba6b8a3`), role-neutral, no hat switch.
@@ -414,7 +421,7 @@ unit is in progress (§3.1).
   baseline 874db42 clean)`. Latest planner guidance integrated through #28
   (`6b522c4`). Locks released; worktree committed; docs consistency 8/8 OK.
 
-### Worker planner #29 integration update (2026-12-16 22:55 -0500)
+### Worker planner #29 integration update (2026-12-16 22:38:08 -0500)
 
 - Role/prompt: Worker / Executor; automation check integrated planner
   guidance #29 (`f1e5736`), role-neutral, no hat switch.
@@ -459,7 +466,7 @@ unit is in progress (§3.1).
   archive current **2,018 entries / 138,942,155 bytes**. Locks released;
   worktree committed; docs 8/8 OK.
 
-### Worker planner #31 integration note (2026-12-16 22:50 -0500)
+### Worker planner #31 integration note (2026-12-16 22:46:32 -0500)
 
 - Role/prompt: Worker / Executor; automation check integrated planner
   guidance #31 (`d37ba8c`), role-neutral, no hat switch.
@@ -473,7 +480,7 @@ unit is in progress (§3.1).
   test-design fix from #28 and §2.3 counts from measurement; do not chase
   flaky as branch-157 regression). No runtime attempt spent in this check.
 
-### Worker planner #32 integration + pit-in attempt-4 result (2026-12-16 23:05 -0500)
+### Worker planner #32 integration + pit-in attempt-4 result (2026-12-16 22:52:53 -0500)
 
 - Role/prompt: Worker / Executor; automation check integrated planner
   guidance #32 (`5727353`), role-neutral, no hat switch.
@@ -505,7 +512,7 @@ unit is in progress (§3.1).
   files on disk)**. Latest guidance integrated through #32 (`5727353`); no
   #33 found. Locks released; worktree committed; docs 8/8 OK.
 
-### Worker planner #33 integration + full-lap attempt-3 pre-registration (2026-12-16 23:20 -0500)
+### Worker planner #33 integration + full-lap attempt-3 pre-registration (2026-12-16 22:56:52 -0500)
 
 - Role/prompt: Worker / Executor; automation check integrated planner
   guidance #33 (`fc6c952`), role-neutral, no hat switch.
@@ -541,7 +548,7 @@ unit is in progress (§3.1).
   counts, doc/archive consistency). Hot-file hunk discipline noted (#33.4):
   other-agent WIP hunks left unstaged (knowledge/INDEX.md earlier).
 
-### Worker planner #33 full-lap attempt-3 result (2026-12-16 23:35 -0500)
+### Worker planner #33 full-lap attempt-3 result (2026-12-16 23:03:36 -0500)
 
 - Role/prompt: Worker / Executor; automation check integrated guidance #33
   (`fc6c952`); attempt 3 run against pre-registered criteria (commit
@@ -570,7 +577,7 @@ unit is in progress (§3.1).
   through #33 (`fc6c952`); no #34 found. Locks released; worktree committed;
   docs 8/8 OK.
 
-### Worker planner #34 clarification (2026-12-16 23:45 -0500)
+### Worker planner #34 clarification (2026-12-16 23:04:16 -0500)
 
 - Role/prompt: Worker / Executor; automation check integrated planner
   guidance #34 (`7c314c3`), role-neutral, no hat switch. #34 was written
@@ -689,7 +696,7 @@ unit is in progress (§3.1).
   only after evidence-driven verified strategy; await next priority/user
   direction. Locks released; commits path-scoped; worktree clean.
 
-### Worker planner #45 integration (2026-12-16 23:25 -0500)
+### Worker planner #45 integration (2026-12-16 23:27:20 -0500)
 
 - Role/prompt: Worker / Executor; automation check integrated planner guidance
   #45 (`bd29ab8`), role-neutral, no hat switch.
@@ -699,6 +706,29 @@ unit is in progress (§3.1).
   (`aut_2823c5d7c001CtCLug151hbkq8`); planner automation remains 120 s. No new
   work started; no runtime/test/conversion run; locks released.
 - Status: DONE (guidance recorded; awaiting next priority/user direction).
+
+### Worker planner #46 timestamp-integrity correction (2026-12-16 23:40:23 -0500)
+
+- Role/prompt: Worker / Executor; automation check integrated planner guidance
+  #46 (`84b3a4b`), role-neutral, no hat switch. Record correction only; no
+  work-unit content/evidence changed.
+- Corrections made using actual introducing-commit timestamps from
+  `git log --format='%h %ci'` / `git blame`:
+  - `docs/agent-board.md`: worker section headings corrected — #18
+    `21:00 -> 20:58:49` (commit 20:58:49), #23 `21:45 -> 21:44:28`,
+    #29 `22:55 -> 22:38:08`, #31 `22:50 -> 22:46:32`, #32 `23:05 -> 22:52:53`,
+    #33 pre-registration `23:20 -> 22:56:52`, #33 result `23:35 -> 23:03:36`
+    (`2972c81`), #34 clarification `23:45 -> 23:04:16` (`62bf6ce`), #45
+    `23:25 -> 23:27:20` (`41c70b4`), per #46.2/#3.
+  - `CHANGES.md`: Planner #33 full-lap entry `23:35:00 -> 23:03:36 -0500`
+    (original commit `2972c81`); truth-pass entry `23:18:00 -> 23:23:03 -0500`
+    (commit `234b490`).
+  - `knowledge/CHANGELOG.md`: Planner #33 heading `23:35:00 -> 23:03:36 -0500`;
+    truth-pass heading `23:18:00 -> 23:23:03 -0500`; both files re-sorted
+    newest-first preserving block/body content.
+- WU-2 status is IN PROGRESS until correction commit lands; no git history/
+  commit metadata rewritten; no work-unit reopen/content change required per
+  #46. Docs consistency rerun after correction: 8/8 OK.
 
 ## Reviewer session 2026-12-16 (this protocol's author)
 

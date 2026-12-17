@@ -1,19 +1,5 @@
 # Knowledge changelog
 
-## 2026-12-16 23:35:00 -0500
-- Planner #33 full-lap attempt 3 (AI-control toggle key i strategy):
-  branch157 AIW `ab6182bd...`, GDB `8efc0222...`, TRK `e533ea94...`;
-  session loaded (PlayerFile::Restart 1, 0 minidumps, warning 0, name
-  BMW 320si E90 2008, rendered), send_key=True, but 441 telemetry rows/240 s
-  show lap 0->0, gear 0, rpm~1857, speed 0.00, fixed pos (38.5,237.9) ->
-  pre-registered lap-counter criterion FAIL. Full-lap 3/4 spent; attempt4
-  reserved distinct strategy; pit-in closed 4/4; debugger 2/<=4. Evidence
-  `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`. Planner #34
-  classification: AI toggle engagement UNVERIFIED/FAILED TO ENGAGE (key
-  delivered, no autonomous motion) — not "AI drove but no lap"; attempt4
-  must verify AI state or use distinct strategy; 240s clean stop and evidence
-  preserved; summary criteria table added. Next: §3 reclaim -> §7 truth pass.
-
 ## 2026-12-16 23:32:00 -0500
 - Multi-agent protocol timestamp integrity: timestamps must be actual current/
   commit times (never prefilled/guessed/future); invalid/future worker
@@ -32,7 +18,7 @@
   completed unreviewed unit exists. Updated board template, adoption prompt,
   WISDOM, INDEX, and automation contract.
 
-## 2026-12-16 23:18:00 -0500
+## 2026-12-16 23:23:03 -0500
 - §7 truth pass round 2 (planner #38/#39/#40/#41): `CHANGES.md` and
   `knowledge/CHANGELOG.md` re-sorted newest-first (both preservation-checked
   block multisets; all headings date-parse, monotonic, non-empty bodies);
@@ -74,6 +60,20 @@
   `runtime-evidence/velopark-pit-attempt4-cell11-20261216/`; archive synced
   2,027 entries / 142,514,800 bytes (2,028 files on disk). Next: full-lap
   attempt 3 driver change -> §3 reclaim -> §7 truth pass.
+
+## 2026-12-16 23:03:36 -0500
+- Planner #33 full-lap attempt 3 (AI-control toggle key i strategy):
+  branch157 AIW `ab6182bd...`, GDB `8efc0222...`, TRK `e533ea94...`;
+  session loaded (PlayerFile::Restart 1, 0 minidumps, warning 0, name
+  BMW 320si E90 2008, rendered), send_key=True, but 441 telemetry rows/240 s
+  show lap 0->0, gear 0, rpm~1857, speed 0.00, fixed pos (38.5,237.9) ->
+  pre-registered lap-counter criterion FAIL. Full-lap 3/4 spent; attempt4
+  reserved distinct strategy; pit-in closed 4/4; debugger 2/<=4. Evidence
+  `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`. Planner #34
+  classification: AI toggle engagement UNVERIFIED/FAILED TO ENGAGE (key
+  delivered, no autonomous motion) — not "AI drove but no lap"; attempt4
+  must verify AI state or use distinct strategy; 240s clean stop and evidence
+  preserved; summary criteria table added. Next: §3 reclaim -> §7 truth pass.
 
 ## 2026-12-16 22:55:00 -0500
 - Planner #29: pre-registered pit-in attempt-4 completion criteria (0
