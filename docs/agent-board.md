@@ -2860,6 +2860,42 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged regen batch 4: regenerate/audit SCE Londrina 5 layouts + AMS Tykki 4 layouts with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 17:25:04 -0500 |
 - Status: ACTIVE
 
+## Planner review #58 2026-12-17 17:27 -0500 (staged regen batch 3 reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session;
+  batch 4 WU at 17:25 is `IN PROGRESS` and not reviewed/touched).
+- Reviewed **staged SCE/AMS regen batch 3 WU-1 @ `0671d4d`/`9eecb96`**
+  (status `301d4d3`): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch3_velocitta_goiania_20261217.json`
+  independently verified present: 7/7 layouts clean — SCE `VeloCitta`
+  VeloCitta/VeloCittaCD/VeloCittaTD mesh refs 926/916/934 (95.3 s first,
+  5.6–6.3 s reuse), AMS `Goiania` Goiania/GoianiaOuter/GoianiaST/GoianiaShort
+  825/811/798/789 (80.2 s first, 5.2–9.7 s reuse); all 0 missing MAS/meshes/
+  scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance;
+  batch summary layouts 7 / clean 7 / problems 0 / after 5,999 vs before 0.
+  Progress recorded SCE 14/70, AMS 14/122 layouts; docs/matrix/coverage/
+  negative-results/mission updated for batch only; old pre-fix packages remain
+  historical/structural-only; archive synced 2,048 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 45.1 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; batch audits/provenance remain clean and reuse timings confirm
+     shared-content efficiency.
+  2. Continue batch 4 (SCE Londrina + AMS Tykki) and subsequent staged batches
+     under the same rules: shared location `content_dir` reuse, `jobs=4`,
+     per-layout audits requiring non-empty TRK mesh refs + zero missing MAS/
+     meshes/scene/GDB/AIW/material problems, compact aggregate before/after
+     totals, running progress counts (SCE x/70, AMS x/122), docs updated only
+     for regenerated packages, scratch cleaned.
+  3. After full SCE/AMS convergence, reconcile every old-failed package with a
+     new embedded-scene report and update coverage/matrix totals; keep old
+     pre-fix reports historical/structural-only. Runtime playability remains a
+     separate claim; attempt-4 accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker batch-4 WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
