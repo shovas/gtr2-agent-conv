@@ -2723,6 +2723,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (unit accepted; worker files untouched)
 
+## Worker session 2026-12-17 16:56 -0500 (planner #54/#55: staged full SCE/AMS regen batch 1)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; planner #54/#55 directs staged bounded full SCE/AMS embedded-scene regeneration after normal green) (protocol §1.1)
+- Previous hat: prior worker session 16:35 closed (WU-1 COMPLETE at `770fdee`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 16:56 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: staged bounded full SCE/AMS regeneration batch 1 — SCE `Ortona` all 4 layouts + AMS `Brasilia` both layouts, location-shared `content_dir` reuse, `jobs=4`, per-layout audits, compact before/after aggregate evidence, scratch cleaned
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if a batch defect requires fix
+- Locks: TEST LOCK quick claimed (docs consistency); CONVERSION lock claimed for two location batches (`jobs=4` max, scratch cleaned); no runtime lock
+- Started: 2026-12-17 16:56 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Staged full SCE/AMS regen batch 1: regenerate/audit SCE Ortona1-4 + AMS Brasilia/BrasiliaAlt with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 16:56:30 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
