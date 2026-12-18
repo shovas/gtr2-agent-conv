@@ -1,5 +1,23 @@
 # Knowledge changelog
 
+## 2026-12-18 00:53:01 -0500
+- N41/PLAY-1 Phase 1b hardened E1 regression attempt 2/<=4 FAIL due telemetry
+  validator false positive at t=15.0 s pit (`impossible_position_jump
+  implied=25.4 speed=7.1` from fast read dt ~0.02 s straddling game snapshot
+  cadence); mapping/identity checks valid through sample 600 (base 0x7410000
+  name Ferrari 360 Modena), 0 minidumps, 0 trace error/warning/fail lines, PLR
+  validation OK (scratch 733ea578... vs archived c4ecbbc9... cosmetic Track
+  Description only; original restored). Archived
+  `runtime-evidence/playability-e1-hardened-regression-20261218/attempt2_fail/`;
+  archive synced 2,113 entries / 154,863,324 bytes; stock E1 2/<=4,
+  converted 3/4 + attempt 4 reserved, pit-in 4/4 unchanged.
+- Calibration fix `601b3e8`: position-jump threshold allows game-frame update
+  cadence (`max(5 m,(3*speed+5)*max(dt,0.15))`), teleport still rejected;
+  high-rate jitter regression test added; targeted 14 OK. **G091 ACTIVE**
+  (supersedes G090) requires rolling-window frozen telemetry at 20 Hz,
+  unstick-limit structured FAILURE, mapping keyword-tie ambiguity, outer
+  telemetry cleanup/docs pointers before E2.
+
 ## 2026-12-18 00:51:52 -0500
 - Independent Planner review of N41/PLAY-1 Phase 1a (`4564441`, `8dd79bc`):
   accepted controller/PLR/input/doc core but found three pre-runtime gaps:

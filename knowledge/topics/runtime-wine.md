@@ -354,3 +354,19 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
   NTHockenheim lap claim (`drive_pilotfix1.log` ends t=237.39 without explicit
   `LAP COMPLETE`); stock `drive_v3_1.log`/`drive_bonus2.log` and E1 remain
   separate verified records. No runtime attempts consumed by Phase 1a.
+- **Phase 1b hardened stock E1 regression attempt 2 (2026-12-18) FAIL —
+  harness validator false positive, not content/physics:** session loaded with
+  `PLR validation: OK` and valid telemetry mapping (`Ferrari 360 Modena`, base
+  `0x7410000`, checks valid through sample 600); at t=15.0 s pit phase the
+  validator rejected a legitimate high-rate sample
+  (`impossible_position_jump:implied=25.4,speed=7.1`) because wall dt ~0.02 s
+  straddled a ~0.1 s game snapshot advance. Driver aborted cleanly with
+  `FAILURE reason=telemetry_invalid`; 0 minidumps, 0 trace error/warning/fail
+  lines; PLR validated/backed up/restored. Evidence
+  `../gtr2-project-archive/runtime-evidence/playability-e1-hardened-regression-20261218/attempt2_fail/`.
+  Calibration `601b3e8` tolerates game-frame cadence while rejecting
+  teleports; stock E1 attempts 2/<=4 used; converted full-lap 3/4 + attempt 4
+  reserved, pit-in 4/4 unchanged. **Guidance G091 ACTIVE (supersedes G090)**
+  requires rolling-window frozen telemetry, unstick-limit structured failure,
+  mapping keyword-tie ambiguity, outer telemetry cleanup and stale-pointer
+  fixes before E2.

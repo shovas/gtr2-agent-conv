@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-18 00:53:01 -0500 - N41/PLAY-1 Phase 1b hardened E1 regression attempt 2 FAIL (validator false positive) + calibration; G091 ACK next
+
+- Hardened stock E1 regression **attempt 2/<=4 FAIL** due harness telemetry-validator false positive at t=15.0 s pit phase (`FAILURE reason=telemetry_invalid detail=impossible_position_jump:implied=25.4,speed=7.1`): fast wall-clock read dt (~0.02 s) straddled a game telemetry snapshot advance (~0.1 s) while moving ~7 m/s; telemetry mapping checks through sample 600 were valid (`base 0x7410000 name Ferrari 360 Modena`), 0 minidumps, 0 trace error/warning/fail lines; session loaded, `PLR validation: OK`; PLR built via helper (6-line diff; sha `733ea578...`; differs from archived E1 PLR `c4ecbbc9...` only by cosmetic Track Description); original sandbox PLR restored. No lap attempt/physics/content failure.
+- Evidence archived `../gtr2-project-archive/runtime-evidence/playability-e1-hardened-regression-20261218/attempt2_fail/` (`summary.json`, drive CSV/out, trace/logs, screenshots, PLR setup); archive synced **2,113 entries / 154,863,324 bytes**. Stock E1 attempts 2/<=4 used; converted full-lap 3/4 + attempt 4 reserved and pit-in 4/4 unchanged.
+- Fix `601b3e8`: telemetry impossible-position-jump threshold now tolerates game-frame update cadence (`disp <= max(5 m, (3*speed+5)*max(dt,0.15))`) while still rejecting teleports; regression test for high-rate jitter at speed 7.1/dt 0.02; targeted `test_runtime_harness`+`test_plr_bindings` 14 OK. **Guidance G091 published 00:51:30 (ACTIVE, supersedes G090)** requires further offline corrections (rolling-window frozen-position detection at 20 Hz, unstick-limit structured `FAILURE`, mapping keyword-tie ambiguity, outer telemetry-failure cleanup, docs pointers) before E2; next WU applies G091, then hardened E1 retry/E2 on exact E1 PLR.
+
 ## 2026-12-18 00:51:52 -0500 - Phase 1a independently reviewed; published/advertised G091 (fix telemetry frozen-position cadence, unstick-limit failure, mapping keyword ties); G090 superseded
 
 - Independent Planner review of Worker N41/PLAY-1 Phase 1a (`4564441`, `8dd79bc`, G090 `ACK/APPLIED`) accepted the core implementation (behavior-preserving controller extraction + low-speed escape, progress-aware unstick, mapping resolver + sanity checks, PLR/input helpers, qualified converted-GTL `drive_pilotfix1` claim, quick 461 tests green, 0 runtime attempts) but found concrete pre-runtime gaps:
