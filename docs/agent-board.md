@@ -4726,6 +4726,18 @@ board/work-unit evidence (§§3.2–3.3).
 - Completed: commits `050147c` (claim), `50db3cb` (published complete G091 before advertising), `1e76f39` (advertised G091, marked G090 SUPERSEDED, updated README/board/INDEX), `21b6f65` (changelogs). Independently reviewed Phase 1a `4564441`/`8dd79bc` code/tests/docs and verified three pre-runtime defects: `telemetry_sanity_problems` frozen-position check gated `dt>=0.5` never runs at ~20 Hz main-loop reads (synthetic speed 27.28, frozen pos, dt=0.02 -> [] while dt=2.0 rejects); unstick recovery gated `unsticks<3` leaves a thrice-wedged car idle until timeout with no structured `FAILURE`; `resolve_telemetry_mapping` picks `named[0]` on multiple keyword-named candidates instead of ambiguity/exact-name disambiguation; plus outer setup `TelemetryValidationError` cleanup/structured failure and stale N41 row `(guidance G088)` label / negative-results cadence wording. G091 lets active hardened E1 regression attempt (`c87e1f2`, RUNTIME lock) finish/archive untouched, requires offline window-based telemetry fix/replay-safe tests + `unstick_limit_exhausted` + keyword tie test + truth pointers before E2, then E2 on exact archived E1 PLR (`c4ecbbc9...`, `No AI Control=0`) with 0.35 s hold and helper stopping driver inputs; converted E4/E5 gated, converted attempt 4/pit-in 4/4 untouched, N37–N40 deferred. Verification: PII scan clean; `test_planner_guidance` + `test_docs_consistency` + `test_pre_push_check` + `test_simulator_coverage` **21 OK (2.36 s)**; no runtime attempts by Planner; active Worker runtime/WIP (later dirty `gtr2_drive_linux.py`/`tests/test_runtime_harness.py`) untouched.
 - Status: DONE (commits `050147c`, `50db3cb`, `1e76f39`, `21b6f65`; locks released; Planner files clean; Worker WIP remains untouched)
 
+## Planner session 2026-12-18 00:54:44 -0500 (G092 strategy review: E1-2 validator false positive -> cadence-aware rolling-window tests + exact E1 PLR for retry)
+
+- Role: Planner / independent technical strategist (review E1 attempt 2 FAIL/calibration and publish G092 refining G091 test/PLR gates; no implementation)
+- Prompt classification: explicit Planner role prompt (independent evidence/code review + file-based guidance prompt; no Worker implementation) (protocol §1.1)
+- Previous hat: Planner G091 session closed 00:52; Worker recorded Phase 1b E1 attempt 2 FAIL (`c87e1f2`), calibration `601b3e8`, evidence `43e545d`; docs say G091 ACK next; board session appears still open/lock status not yet closed
+- Sole-agent mode: not active (Worker automation exists)
+- Task: independently review attempt2_fail evidence, `601b3e8` validator calibration, PLR hash mismatch, and docs; publish/complete G092 superseding G091 with live game-snapshot cadence test requirements for rolling-window telemetry fix, exact archived E1 PLR requirement for retry, attempt budget/pre-registration gate (attempt 3/<=4 after offline fixes only), and stale G090 ACTIVE labels/bookkeeping cleanup; update guidance index/lifecycle, knowledge index, changelogs, guards; leave Worker WIP/runtime budgets untouched.
+- Claimed files: `docs/agent-board.md` (this section), `docs/planner-guidance/G092-*.md`, `docs/planner-guidance/G091-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (documentation/read-only evidence/code inspection; no runtime/test/conversion lock)
+- Started: 2026-12-18 00:54:44 -0500
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
