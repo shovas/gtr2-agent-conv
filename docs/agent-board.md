@@ -4353,6 +4353,18 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (unit accepted; worker files untouched)
 
+## Reviewer session 2026-12-17 22:22:47 -0500 (Thoroughly inventory/document new ../isimotor items)
+
+- Role: Reviewer / Explorer (read-only corpus audit + documentation; no converter/code work)
+- Prompt classification: direct user request to audit/inventory and document new files/folders in `../isimotor` -> Reviewer/Explorer hat (protocol §1.1)
+- Previous hat: planner automation review #86 closed at `6574afa` (board/guidance committed, tree clean)
+- Sole-agent mode: not active (worker automation agent exists; no other live claim currently observed)
+- Task: thoroughly inventory current `../isimotor` top level and every new item since the 2026-12-17 60-entry snapshot — `FormulaTruck2013/`, `Formula Truck 2013 - SteamPristine-261217.zip`, `RaceRoom_The_Game_1.zip`, `RaceRoom_The_Game_2.zip`, `project/` (plus stale `dirs.list`/`dirs.list~` reconciliation); record counts/sizes/git/file evidence read-only, no copying game data or binaries. Done-when: new/updated inventory doc plus canonical source indexes and changelog/index entries committed; docs consistency/tests green; tree clean.
+- Claimed files: `docs/agent-board.md` (this section), `docs/isimotor-new-files-20261217.md`, `docs/corpus-reference.md`, `knowledge/SOURCES.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md` (may add `docs/simulator-coverage.md` only if Formula Truck presence reconciliation is safely isolated; worker hot files re-checked immediately before edit)
+- Locks: none (read-only inventory; no test/conversion/runtime lock; light checks only)
+- Started: 2026-12-17 22:22:47 -0500
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
