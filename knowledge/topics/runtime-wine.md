@@ -406,3 +406,32 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
   attempt3 PASS); converted full-lap 3/4 + attempt 4 reserved and pit-in 4/4
   unchanged. Hardened harness is now regression-anchored; next is E2
   AI-control toggle on exact E1 PLR.
+
+## N41/PLAY-1 Phase 1b E2 AI-control bounded negative (2026-12-18, G092 §4)
+
+Bounded two-attempt E2 AI-control verification on the exact archived E1 PLR
+(`Shovas.PLR.e1` sha `c4ecbbc9...`, validation OK, original sandbox PLR
+restored), stock Ferrari 360 Modena + stock Anderstorp practice under
+standalone Wine 11.22 + DXVK. Toggle key `i` matches PLR
+`Control - Toggle AI Control=(0,23)` DIK 23 -> X keycode 31; **zero driver
+throttle/brake/steer/shift input was sent after the toggle**:
+
+- Attempt 1: prior client-child focus, 0.35 s hold; `toggle_sent=True`;
+  90 s monitor static `gear0/rpm~1926/speed~0`, pos unchanged, no motion/lap
+  change.
+- Attempt 2: after `gtr2_x11_nav.send_key` focus fix `ebc3d7b` (raise +
+  `XSetInputFocus` top-level, log `focus=top:...`), 0.50 s hold;
+  `toggle_sent=True`, keycode 31/focus logged; 90 s static `gear0/rpm~1926/
+  speed~0` pos `(-355.263,-2.566,-35.047)`; no motion/lap change.
+- Both attempts: 0 minidumps, 0 trace error/warning/fail lines (trace has 174
+  non-error source setup `.HDC/.HED` lookup lines), telemetry mapping/validator
+  checks valid throughout, screenshots at pre/3/10/30/60/post-toggle.
+- **Bounded conclusion:** AI control not engaged under these conditions
+  (single-player stock practice). This is not evidence that built-in AI cannot
+  drive; candidate follow-ups are a race/weekend session with AI opponents/grid
+  or verifying the toggle action state via HUD/trace/Controls.
+- Evidence:
+  `../gtr2-project-archive/runtime-evidence/playability-e2-ai-control-20261218/`
+  (`summary.json`, attempt1/attempt2 dirs). E2 2/<=2 verification attempts
+  used; stock E1 regression 3/<=4 (attempt3 PASS) unchanged; converted
+  full-lap 3/4 + attempt 4 reserved and pit-in 4/4 closed unchanged.

@@ -1,5 +1,22 @@
 # Knowledge changelog
 
+## 2026-12-18 01:22:28 -0500
+- N41/PLAY-1 Phase 1b E2 bounded AI-control test NEGATIVE_BOUNDED (2/<=2
+  attempts) on exact E1 PLR `c4ecbbc9...`/stock Ferrari 360/stock Anderstorp
+  practice (standalone Wine 11.22+DXVK): toggle `i` DIK23/keycode31 sent
+  (attempt1 client-child focus hold0.35s; attempt2 top-level focus fix
+  `ebc3d7b` hold0.50s), zero driver inputs after toggle, 90s static
+  gear0/rpm~1926/speed0/pos fixed, no motion/lap change, 0 minidumps, 0 trace
+  error/warning/fail (174 non-error setup .HDC/.HED lookup lines); evidence
+  `runtime-evidence/playability-e2-ai-control-20261218/`; archive synced
+  2,159 entries / 170,840,660 bytes. Bounded conclusion "AI control not
+  engaged under these conditions" (not "AI cannot drive"); next candidates
+  race/weekend session with AI opponents/grid or verified key-action state.
+  `gtr2_x11_nav.send_key` top-level focus fix `ebc3d7b` + test; targeted 15 OK.
+  E1 hardened regression PASS (attempt3/<=4) remains control baseline;
+  converted 3/4 + attempt 4 reserved, pit-in 4/4 unchanged; E4/E5 gated;
+  N37–N40 deferred.
+
 ## 2026-12-18 01:08:21 -0500
 - N41/PLAY-1 Phase 1b hardened E1 regression attempt 3/<=4 PASS (G092 gate):
   byte-identical archived E1 PLR `c4ecbbc9...` asserted/validated/restored,

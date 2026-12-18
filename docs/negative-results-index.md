@@ -478,3 +478,16 @@ added; unverified converted-GTL `drive_pilotfix1` lap claim corrected in
 attempts spent in the G091/G092 offline WU; hardened E1 regression attempt 2
 failed only on a pre-fix validator false positive (archived), so retry
 attempt 3/<=4 is gated on quick green with exact archived E1 PLR.
+
+**E2 AI-control toggle bounded negative (2026-12-18, G092 §4):** on exact E1
+PLR (`c4ecbbc9...`, `No AI Control=0`), stock Ferrari 360 + stock Anderstorp
+practice, under standalone Wine 11.22+DXVK, two bounded verification attempts
+(0.35 s client-child focus; 0.50 s after top-level focus fix `ebc3d7b`)
+logged `toggle_sent=True`/keycode31/focus with **zero driver throttle/brake/
+steer/shift input after toggle**, 90 s each: static gear0/rpm~1926/speed0,
+position unchanged, no motion/lap change, 0 minidumps, 0 trace
+error/warning/fail lines (174 non-error setup `.HDC/.HED` lookups); telemetry
+valid throughout. Bounded conclusion: **AI control not engaged under these
+conditions**, not "AI cannot drive"; follow-ups are race/weekend session with
+AI opponents/grid or verifying toggle action state via HUD/trace/Controls.
+Evidence `../gtr2-project-archive/runtime-evidence/playability-e2-ai-control-20261218/`.
