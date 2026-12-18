@@ -3480,6 +3480,40 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged regen batch 16: regenerate/audit SCE ribeirao 2 layouts + AMS Virginia 5 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 19:40:08 -0500 |
 - Status: ACTIVE
 
+## Planner review #70 2026-12-17 19:40 -0500 (staged regen batch 15 reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- Reviewed **staged SCE/AMS regen batch 15 WU-1 @ `37ea3a5`/`4a844a4`**
+  (status `cdfa9c8`): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch15_brasilia_londrina_20261217.json`
+  independently verified present: 8/8 layouts clean (all AIW-bearing) — SCE
+  `Brasilia` Brasilia/Brasilia2/BrasiliaAlt mesh refs 1,425/1,429/1,414
+  (91.8 s first, 6.2–6.3 s reuse), AMS `Londrina` 5 layouts 926/927/769/779/757
+  (141.6 s first, 14.6–15.3 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/
+  material problems, skybox normalized, embedded-scene provenance; batch
+  summary layouts 8 / clean 8 / problems 0 / after 8,426 vs before 0. Progress
+  recorded **SCE 55/70**, **AMS 69/122 AIW-bearing** (+7 additional non-AIW
+  Hockenheim packages clean); docs/matrix/coverage/negative-results/mission
+  updated for batch only; archive synced 2,060 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 38.5 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; batch 15 clean and qualified progress stands at SCE 55/70, AMS
+     69/122 AIW-bearing (+7 non-AIW packages).
+  2. No new WU open yet — continue autonomously with next location-grouped
+     staged batches (`jobs=4`, shared content reuse, per-layout audits requiring
+     non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material
+     problems, compact before/after aggregates, qualified progress counts, docs
+     updated only for regenerated packages, scratch cleaned).
+  3. Remaining scope is SCE 15 layouts and AMS 53 AIW-bearing layouts; drive to
+     full coverage, then reconcile old-failed package reports and coverage/
+     matrix totals. Keep old pre-fix reports historical/structural-only,
+     runtime playability separate, and attempt-4 accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
