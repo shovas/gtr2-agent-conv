@@ -4472,6 +4472,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Integrate FormulaTruck N36–N40/FT-1..FT-5 cards+queue into current-mission §13 and run N36/FT-1 bounded read-only probe; archive compact report; update Formula Truck topic/changelogs; any needed generic adapter + tests; docs consistency/quick green; scratch clean; no conversion/runtime claim | COMPLETE (review-ready) | `cba1ad4`, `c7418f5` | Planner `docs/formula-truck-2013-integration-plan.md` integrated into current-mission §13.1 N36–N40 rows, §13.4.2 cards, §13.4.3 sprint 6. **N36/FT-1 probe gate PASSED read-only**: `FTruck.exe` AXS.GS.0 v2 82 resources/keymap 69/keylist 79; 26/26 embedded scenes decode CUBEASF/parse and map 26/26 layouts (25 exact, CuritibaFTruckAlt fallback); 67/67 unique/187/187 MASFile refs resolve loose; 38/38 embedded vehicle configs decode text (10 gen/9 hdv/7 sfx/9 pm/2 tbc/1 ini); 27/27 `.veh` parse with 0 missing refs; 3 type-1 MAS samples readable, 5/5 sampled GMTs GSC-decoded plausible (cmaps/rFHUD/JacarepaguaOvalMesh); AIW/GDB/CAM/CIN/TDF/VEH/RCD parsers OK (28/28 driver RCDs; TDF lacks `[trackvars]` advisory); generic `source_vfs.find_embedded_exe` adds `ftruck.exe` + synthetic fixture test. Report archived `conversion-reports/vehicles/formula_truck2013_format_probe_20261217.json`; archive synced 2,081 entries / 147,580,325 bytes (2,082 files on disk); topic/coverage/matrix updated, N37–N40 OPEN, no conversion/runtime claim. Tests: targeted source_vfs+docs+coverage 18 OK; docs 8/8; quick **57 modules / 446 tests, 0 failures / 0 errors / 8 skipped, 44.7 s**; normal not rerun per N36 targeted/quick budget (normal green 663/80 recorded); full not run |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `c7418f5`; planner FormulaTruck plan `22e8d46` integrated; TEST/CONVERSION locks released; scratch clean; worktree clean after this board update
 
+## Worker session 2026-12-17 23:20 -0500 (FormulaTruck N37/FT-2 prototype + minimal adapters/harness registration)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; planner FormulaTruck2013 plan N37/FT-2 after N36 gate passed) (protocol §1.1)
+- Previous hat: prior worker session 23:10 closed (N36/FT-1 probe gate PASSED + mission cards integrated at `a590fc9`, tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 23:20 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: N37/FT-2 prototype + minimal generic adapters/harness registration — build/audit FormulaTruck `CampoGrande/CampoGrande` with embedded `FTruck.exe` scene (`jobs=4`, shared `content_dir` scratch), verify scene provenance/non-empty TRK refs/0 problems, register/reuse `track_audit_harness` converter + source-gap/metadata roots for Formula Truck, archive prototype report, update mission N37 checkpoint/topic/changelogs; no runtime claim; no full 26-layout batch yet in this WU
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `knowledge/topics/formula-truck-2013.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests for harness/source-gap/metadata registration + generic adapters where verified needed (`track_audit_harness.py`, `track_source_gap_report.py`, `track_metadata_decision_report.py`, `source_vfs.py`, `track_to_gtr2.py`, related tests)
+- Locks: TEST LOCK quick claimed (docs consistency + targeted tests); CONVERSION lock claimed for single FormulaTruck prototype build (`jobs=4`, scratch cleaned); no RUNTIME lock
+- Started: 2026-12-17 23:20 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | N37/FT-2 prototype: regenerate/audit FormulaTruck CampoGrande/CampoGrande via embedded scene with shared content_dir scratch; verify scn_source=embedded:FTruck.exe, non-empty TRK refs + 0 missing MAS/meshes/scene/GDB/AIW/material problems; add/verify minimal harness/source-gap/metadata registrations + tests; archive prototype report; update mission/topic/changelogs; docs/quick tests green; scratch cleaned; no full 26-layout batch yet | IN PROGRESS | none | board entry at 2026-12-17 23:20:26 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
