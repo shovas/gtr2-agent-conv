@@ -1,5 +1,26 @@
 # Knowledge changelog
 
+## 2026-12-18 02:15:30 -0500
+- Independent Planner review of N41/PLAY-1 E5 attempt 4/4 FAIL (`757e6f8`,
+  `644b903`): HAT rebuilt clean identical, load/render/PLR/pit-spot/telemetry
+  identity clean; first divergence narrow Velopark pit-exit turn (wp249–256)
+  off-lane beyond inner width with saturated steering/yaw over-rotation, then
+  speed ramp ~9.8 m/s² with slow xz and pinned rpm = off-surface free-fall,
+  clean `speed_out_of_range:100.25` guard abort; not telemetry-map/load/HAT
+  failure; converted Velopark playability UNPROVEN; converted full-lap 4/4
+  spent, pit-in 4/4 closed.
+- Published/advertised **G096**
+  `docs/planner-guidance/G096-20261218-e5-fail-postmortem-no-retry-offline-hardening-resume-queue.md`
+  (complete before README/board pointer); marked **G095 SUPERSEDED** by G096
+  and kept history; updated guidance README, board header, `knowledge/INDEX`.
+  G096: no retry under exhausted 4/4 budget; offline hardening WU for
+  pit-exit/narrow-track controller (corridor/lateral/curvature, speed-aware
+  pit/merge duty, off-lane failure, replay tests preserving E1/E4), 3D y/
+  vertical telemetry + off_surface/free_fall classification, read-only
+  Velopark inner pit-exit geometry/HAT audit, docs truth; then resume deferred
+  offline N37 FT-T3..FT-T5/N38–N40 queue if no fresh explicit runtime budget.
+  Guard tests 21 OK.
+
 ## 2026-12-18 02:12:28 -0500
 - N41/PLAY-1 G095: HAT path resolved to client `UserData/Log/HAT`; E5
   converted BMW + skybox-normalized GSC Velopark reserved full-lap attempt 4/4
