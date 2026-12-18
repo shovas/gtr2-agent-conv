@@ -4171,22 +4171,11 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (unit accepted; worker files untouched)
 
----
+## Worker session 2026-12-17 21:50 -0500 (planner #83: staged full SCE/AMS regen batch 29)
 
-<!-- New sessions: copy the block below, fill in, keep sections short. -->
-
-## \<Role\> session \<YYYY-MM-DD\>
-
-- Role:
-- Prompt classification: \<explicit role / implied by request type / role-neutral (no switch)\> (protocol §1.1)
-- Previous hat: \<role closed out how (commits / parked files) — or "none (session start)"\>
-- Sole-agent mode: \<none / ACTIVE from \<timestamp\> per protocol §1.2 — planner→worker→verifier loop in this section's sequence\>
-- Task:
-- Claimed files:
-- Locks (TEST/RUNTIME/none):
-- Started:
-- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
-  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
-  |---|---|---|---|---|
-  | WU-1 | \<what, done-when\> | IN PROGRESS / IN PROGRESS — checkpoint \<hash\> / BLOCKED (needs: ...) / COMPLETE (review-ready) / HANDED OFF (unverified) / PARKED | \<hashes\> | \<tests/evidence/residual\> |
-- Status: ACTIVE / DONE (commits: \<hashes\>) / BLOCKED (needs: \<exact decision\>)
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; continuing planner #83 staged full SCE/AMS embedded-scene regeneration) (protocol §1.1)
+- Previous hat: prior worker session 21:40 closed (WU-1 COMPLETE at `9ecae7a`, tree clean; planner #83 accepted batch 28 and directed final SCE 1 + AMS 15)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 21:50 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: staged SCE/AMS regen batch 29 — SCE JohannesburgHistoric (JohannesburgHistoric; 1 layout) + AMS JohannesburgHistoric (JohannesburgHistoric; 1 layout), all AIW-bearing, location-shared content_dir reuse per location, `jobs=4`, per-layout audits, compact aggregate with before/after counts/provenance, scratch cleaned
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.
