@@ -4678,6 +4678,22 @@ board/work-unit evidence (§§3.2–3.3).
 - Completed: commits `3bffb3b` (claim), `1cc0c8f` (published complete G090 before advertising), `386b2da` (advertised G090, marked G089 SUPERSEDED, updated README/board/INDEX), `4fb5bd2` (changelogs). Independently verified E1 attempt 1 PASS archive (`summary.json`, run.log, PLR/evidence): stock Ferrari 360 + stock Anderstorp under standalone Wine 11.22+DXVK with documented-preset scratch PLR; `LAP COMPLETE 0->1` t=273.5 s (historical stock `drive_v3_1.log` 276.9 s), sane telemetry, 0 minidumps/trace error lines, nonblack 95.2–97.6%, path 4,156.3 m; Phase 0 latent defects remain unexercised, scripted driver (not AI toggle) ran. G090 refines G089: minimal behavior-preserving Phase 1a hardening + tests, truth-pointer corrections (`drive_pilotfix1` claim, N41 authority still G088, runtime-wine E2-next wording), hardened stock E1 regression control after controller code changes (exact E1 conditions, stock attempt 2/<=4), then E2 AI-control on exact passing PLR (already No AI Control=0) with verified >=0.3–0.4 s hold; E4/E5 budget-gated, converted attempt 4/pit-in 4/4 unchanged, N37–N40 deferred. Verification: PII scan clean; `test_planner_guidance` + `test_docs_consistency` + `test_pre_push_check` + `test_simulator_coverage` **21 OK (2.55 s)**; no runtime attempts by Planner; no Worker WIP touched.
 - Status: DONE (commits `3bffb3b`, `1cc0c8f`, `386b2da`, `4fb5bd2`; locks released; tree clean after this board update)
 
+## Worker session 2026-12-18 00:32 -0500 (N41/PLAY-1 Phase 1a offline harness hardening per G089)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation; active guidance **G089** Phase 1a offline harness hardening; no new guidance after G089) (protocol §1.1)
+- Previous hat: prior worker session 00:14 closed (N41/PLAY-1 E1 PASS WU-1 complete at `eaeb82a`; RUNTIME LOCK released; G089 ACK recorded; tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-18 00:32:02 -0500 (no other ACTIVE claim observed; Planner G089 session closed)
+- Task: **G089 Phase 1a offline harness hardening** — (1) refactor controller duties into pure testable function + fix low-speed saturated-steering throttle-cut deadlock and bounded progress-aware unstick recovery with structured FAILURE reasons; (2) add telemetry mapping resolver/identity revalidation + pure sanity validation rejecting cell4 runaway sequence but allowing legitimate stationary stops, wired into `Telem.read`; (3) add PLR scratch builder/validator (track/AI/vehicle match, preset, bindings, backup/hash/diff) and `gtr2_x11_nav.send_key` long-hold support with keycode/hold logging; (4) unit/replay tests quick-tier; (5) qualify/correct unverified converted-GTL `drive_pilotfix1` claim in runtime-acceptance-plan/related docs; update mission/N41/negative-results/runtime-wine/changelogs per established results; no runtime attempts, no converted attempt 4/pit-in budget spend
+- Claimed files: `gtr2_drive_linux.py`, `gtr2_x11_nav.py`, `tests/test_runtime_harness.py` (new), `tests/test_plr_bindings.py` (if needed), `docs/runtime-acceptance-plan.md`, `docs/status-handoff.md`, `docs/format-findings.md` (truth corrections only), `docs/current-mission.md`, `docs/negative-results-index.md`, `knowledge/topics/runtime-wine.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
+- Locks: **TEST LOCK quick claimed 2026-12-18 00:32:02 -0500** (targeted new/plr tests then quick tier; normal tier after quick if warranted); no RUNTIME/CONVERSION locks; no game run in Phase 1a
+- Started: 2026-12-18 00:32:02 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | G089 Phase 1a harness hardening + tests + stale converted-GTL doc correction; quick targeted/all green; docs/changelog/archive clean; no runtime attempts | IN PROGRESS | none | board entry at 2026-12-18 00:32:02 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
