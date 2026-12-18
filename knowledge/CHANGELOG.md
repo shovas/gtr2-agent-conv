@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 19:26:27 -0500
+- Staged SCE/AMS embedded-scene regen batch 14 (6 layouts clean, AIW-bearing):
+  SCE Interlagos76/Outer/SC80 1,626/1,295/1,409 mesh refs (167.6 s first,
+  11.7-12.0 s reuse; non-exact `Interlagossc80.scn`); AMS Interlagos76/Outer/SC80
+  1,633/1,319/1,430 mesh refs (134.5 s first, 9.5-10.1 s reuse); all 0 missing
+  MAS/meshes/scene/GDB/AIW/material problems, skybox normalized
+  (`reiza_track_regen_batch14_interlagoshistoric_20261217.json`); aggregate
+  8,712 after vs 0 before; progress SCE 52/70, AMS 64/122 AIW-bearing (+7
+  non-AIW Hockenheim).
+
 ## 2026-12-17 19:15:37 -0500
 - Staged SCE/AMS embedded-scene regen batch 13 (7 layouts clean, AIW-bearing):
   SCE Spielberg/SpielbergShort 1,855/1,762 mesh refs (120.8 s first, 12.4 s
