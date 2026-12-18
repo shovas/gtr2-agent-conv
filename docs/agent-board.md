@@ -4582,6 +4582,17 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | FT-T1 batch: build/audit 6 Brasilia+BuenosAires layouts with shared content dir jobs=4; all clean with embedded FTruck.exe provenance and 0 problems; archive report + manifest sync; docs progress updated; quick docs/coverage checks green; scratch cleaned | IN PROGRESS | none | board entry at 2026-12-17 23:37 -0500 |
 - Status: ACTIVE
 
+## Planner session 2026-12-17 23:40:48 -0500 (Planner-as-strategist protocol + guidance-prompt lifecycle)
+
+- Role: Planner / Protocol author (independent technical strategy + cooperation-protocol maintenance; no conversion implementation)
+- Prompt classification: direct user request to redesign Planner role into independent technical strategist/prompt author, update protocol/AGENTS/guidance lifecycle/automation instructions, and demonstrate with a substantive Worker prompt -> Planner hat (protocol §1.1)
+- Previous hat: prior Planner review #87 at `5ebae3a` accepted completed units; active worker N37/FT-2 prototype WU-1 dirty hot files (`CHANGES.md`, docs/current-mission/simulator-coverage/conversion-matrix, Formula Truck topic, knowledge/topics/formula-truck-2013.md/code/tests) remain untouched.
+- Task: revise `docs/multi-agent-protocol.md`, `AGENTS.md`, `WISDOM.md`, reusable cooperation prompt as needed; establish versioned `docs/planner-guidance/` prompt files + README handoff index/status lifecycle (ACTIVE/SUPERSEDED/CONSUMED/WITHDRAWN), complete-before-advertise, Worker discovery/ack/deviation, no duplicate tick prompts; update Planner/Worker automation instructions (preserve schedules; Planner remains paused unless user resumes); author a researched standalone Worker guidance prompt G088 for the most valuable next phase (runtime playability/full-lap acceptance foundation), publish complete file before index/board pointer, and record verification.
+- Claimed files: `docs/multi-agent-protocol.md`, `AGENTS.md`, `WISDOM.md`, `docs/multi-agent-cooperation-prompt.md`, `docs/planner-guidance/README.md`, `docs/planner-guidance/G088-*.md`, `docs/worker-guidance-20261217.md`, `docs/agent-board.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md` (worker-dirty hot files re-checked/left untouched until clean), `tests/test_planner_guidance.py` (if useful)
+- Locks: none (documentation/read-only research; no tests/conversion/runtime lock held)
+- Started: 2026-12-17 23:40:48 -0500
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
