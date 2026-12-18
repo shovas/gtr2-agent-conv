@@ -4940,6 +4940,25 @@ board/work-unit evidence (§§3.2–3.3).
 
 ---
 
+## Worker session 2026-12-18 03:14 -0500 (G096 §3 N38/FT-3 Formula Truck vehicle pipeline + 27 .veh / 28 .rcd)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation; G096 §3 continue deferred offline conversion queue after N37 complete; no fresh runtime budget) (protocol §1.1)
+- Previous hat: Worker session 02:43 closed N37/FT-2 COMPLETE OFFLINE at `5e9eb2a`; CONVERSION lock released; tree clean
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-18 03:14:06 -0500 (no other ACTIVE claim observed)
+- Task: **G096 §3 / N38/FT-3 Formula Truck vehicle pipeline (offline only)** — register `formula_truck` family (`FormulaTruck2013/Gamedata/Vehicles`) + embedded `FTruck.exe` config overlay; run source-gap/dry-run; prototype one FC truck through shared convert_car/vehicle_batch; convert/audit all **27 `.veh`** (26 FTruck2013 + 1 PaceCar `F_Truck_SC`, name-collision accounting) with strict `vehicle_package_report` validation/audit and `jobs<=4`; parse/validate **28 `.rcd`** via `simbin_text_tool`/`vehicle_metadata_report`; run `physics_compat_report`/family scan; archive reports (source gaps/full batch/metadata/physics) + sync manifest; update docs/matrix/coverage/topic/changelogs truthfully; **offline Level 4 only for validated packages, no runtime claim; no E5 retry; no package edits**.
+- Claimed files: `vehicle_batch.py`, `tests/test_vehicle_batch.py`, `source_vfs.py` (only if minimal generic adapter needed), `docs/current-mission.md`, `docs/conversion-matrix.md`, `docs/simulator-coverage.md`, `knowledge/topics/formula-truck-2013.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); reports under `../gtr2-project-archive/conversion-reports/vehicles/` (outside git)
+- Locks: **TEST LOCK claimed 2026-12-18 03:14:06 -0500** for targeted/quick tests; **CONVERSION LOCK claimed 2026-12-18 03:14:06 -0500** for bounded vehicle batch/conversion probes (jobs<=4, nice/ionice; no concurrent tests/runtime); no RUNTIME lock
+- Started: 2026-12-18 03:14:06 -0500
+- **Guidance G096: ACK → APPLIED (N38/FT-3 resume).**
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-3 | N38/FT-3 Formula Truck vehicle pipeline: family registration/overlay, dry-run/source gap, prototype, full 27-vehicle batch + strict audits, 28 .rcd metadata, physics scan, reports/archive sync, docs/truth; offline-only | IN PROGRESS | none | board claim at 2026-12-18 03:14:06 -0500 |
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>
