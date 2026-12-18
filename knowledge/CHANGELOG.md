@@ -1,5 +1,32 @@
 # Knowledge changelog
 
+## 2026-12-18 07:42:57 -0500
+- G102 offline crash-triage WU-15/WU-16 independent review (`62bfb30`,
+  `e83257e`; TEST lock released 07:34:56, tree clean): verified compact
+  `crash_report.json`/`minidump_reader.py`; crash static `0x51d61f` in 4-slot
+  monitor update loop `0x51d550` (state-5 `0x4336f0` -> `0x4338d4`), all four
+  `[static-driver+0x4010+0xfc*i]` slot pointers null while nearby wheel-state
+  fields valid, active count 1, driver Ferrari 360 Modena/JMB Racing, slot0
+  update `0x51cfe0` ran, other same-slot readers `0x4665f3/0x527d8a` guard
+  null, `0x51d550` lacks guard; no direct `.text` store to disp 0x4010
+  (6 raw xrefs reads/lea/copy-source) -> populator/writer/object type open
+  blocker; no evidence-backed content/config/harness fix; GDB keys
+  correlation only; package closure load-verified not implicated; timing race
+  not fully excluded; HAT refuted; no binary null-guard patch.
+- Accepted bounded stop preserving open blocker; do not repeat populator RE
+  without new evidence (future authorized stock-monitor dump). FT-R2 2/<=2
+  spent 0 remaining, no retry/reset; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged;
+  converted playability UNPROVEN.
+- Published/advertised **G103**
+  `docs/planner-guidance/G103-20261218-g102-blocker-accepted-pivot-n37-full-closure-offline.md`
+  (marked G102 SUPERSEDED, updated README/board/INDEX): pause CampoGrande
+  runtime/crash work (no runtime/fresh budget), pivot to bounded offline-only
+  N37 Formula Truck full TRK-referenced closure across all 26 layouts (gap
+  inventory, evidence-backed stage map + resolver/fallback tests, scratch
+  rebuild/full-closure audit batches, truthful closure counts/residuals, docs/
+  archive/tests, no runtime/sandbox restage). Verification 23 OK (4.369 s);
+  PII clean; no runtime by Planner; no Worker WIP touched; no push.
+
 ## 2026-12-18 07:34:03 -0500
 - G102 offline crash triage (no runtime launch): preserved attempt2 minidump
   read in place -> compact crash_triage/crash_report.json + minidump_reader.py.
