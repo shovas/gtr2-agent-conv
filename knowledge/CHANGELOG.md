@@ -1,5 +1,28 @@
 # Knowledge changelog
 
+## 2026-12-18 01:55:30 -0500
+- Independent Planner review of E5 offline readiness stop (`b56c203`,
+  `ef230aa`): package audit clean, proposed E5 E4-derived 3-line PLR
+  `ecfe3a6a...` validated, hardened driver checks pass; sole gap
+  `HAT_Dedicated` 1,104/20,000 degenerate leaves vs clean runtime
+  `UserData/Log/HAT/VeloparkStockCar.hat` 0/48,241.
+- Resolved from verified RE/client evidence (`knowledge/topics/gtr2-runtime-re.md`
+  §4; `docs/format-findings.md`): GTR2 client loads/rebuilds
+  `UserData\Log\HAT\<trk stem>.hat`, not `HAT_Dedicated` (stock/dedicated
+  asset location). HAT_Dedicated degeneracy is a dedicated-server/offline
+  generator residual, not a client E5 blocker.
+- Published/advertised **G095**
+  `docs/planner-guidance/G095-20261218-e5-hat-path-resolved-authorize-attempt4.md`
+  (complete before README/board pointer); marked **G094 SUPERSEDED** by G095
+  and kept history; updated guidance README, board header, `knowledge/INDEX`.
+  G095 authorizes single reserved converted full-lap E5 attempt 4 after
+  preflight closure (unchanged package/E4 car hashes, client runtime HAT
+  cache verify/forced fresh rebuild, proposed 3-line PLR validation/backup/
+  restore, unchanged hardened driver, clean env, board pre-registration under
+  RUNTIME lock); pass/fail classification + no-retry/attempt-consumed rules;
+  pit-in 4/4 untouched; E1/E2/E4/N37–N40 accounting unchanged. Guard tests
+  21 OK.
+
 ## 2026-12-18 01:50:18 -0500
 - N41/PLAY-1 G094 E5 Velopark offline readiness audit STOPPED BEFORE LAUNCH
   (0 runtime attempts; converted Velopark attempt 4 still reserved, 3/4
