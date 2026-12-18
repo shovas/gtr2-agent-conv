@@ -4866,6 +4866,30 @@ board/work-unit evidence (§§3.2–3.3).
 
 ---
 
+## Worker session 2026-12-18 02:00 -0500 (N41/PLAY-1 G095 E5 Velopark reserved converted attempt 4/4)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation; new ACTIVE guidance **G095** resolves HAT path and authorizes single E5 converted BMW + skybox-normalized GSC Velopark full-lap attempt 4/4 only after clean preflight closure; supersedes G094) (protocol §1.1)
+- Previous hat: prior worker session 01:44 closed (E5 offline readiness audit WU complete at `ef230aa`; stopped at HAT gap; RUNTIME lock released; attempt 4 reserved; tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-18 02:00:25 -0500 (no other ACTIVE claim observed)
+- Task: **G095 E5 reserved converted attempt 4/4** — post-HAT-path resolution: complete preflight closure (unchanged package/E4 car hashes; archive/rename clean `UserData/Log/HAT/VeloparkStockCar.hat` to scratch backup so client rebuilds fresh from current TRK/GMTs; install proposed E5 PLR sha `ecfe3a6a...` from archived E4 PLR with exact 3-line diff/validation, backup original `6ae42ab9...`, restore after; hardened driver head `a116503` unchanged; clean environment/process/minidumps/display); pre-register under RUNTIME lock; launch the single E5 attempt only if all preflight items clean; archive all evidence + post-load HAT cache; PASS/FAIL per G095 §3; update docs/changelog/mission/runtime-wine/negative-results; no retry once launched; pit-in 4/4 untouched; N37–N40 deferred.
+- Claimed files: `docs/current-mission.md`, `knowledge/topics/runtime-wine.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); evidence under `../gtr2-project-archive/runtime-evidence/playability-e5-velopark-attempt4-20261218/` (outside git)
+- Locks: **RUNTIME LOCK claimed 2026-12-18 02:00:25 -0500** (single GTR2/Wine runtime, Xvfb :79; no test/conversion concurrent); no TEST/CONVERSION locks; release on WU completion
+- Started: 2026-12-18 02:00:25 -0500
+- **Guidance G095: ACK → APPLIED** (read complete G095 at boundary; HAT path resolved to client `UserData/Log/HAT`; proceed with preflight closure and single E5 attempt 4/4 only if all items clean).
+- **Pre-registration E5 converted full-lap attempt 4/4 (G095 §2, under RUNTIME LOCK):**
+  - **Attempt accounting:** converted Velopark full-lap **3/4 spent; this is the sole reserved attempt 4/4**. Once GTR2 is launched for the E5 driving run, attempt 4 is consumed regardless of outcome; **no retry** without fresh Planner/user budget decision (pre-registration explicitly does NOT allow setup-abort retry after launch; only an offline preflight failure before launch leaves attempt 4 unspent). Pit-in **4/4 closed/untouched**; stock E1 3/<=4; E2 2/<=2 bounded negative; E4 converted BMW/stock Anderstorp 1/<=2 PASS; N37–N40 deferred.
+  - **Conditions:** standalone Wine 11.22 + DXVK (`WINEPREFIX=/tmp/opencode/gtr2_standalone_prefix`, `DISPLAY=:79` Xvfb 1280x1024x24, single GTR2/display); hardened `gtr2_drive_linux.py` head `a116503` (unchanged; no controller/gain/speed-tier edits during E5); sandbox `/tmp/opencode/gtr2_standalone_sandbox`; converted Race07 BMW 320si 2008 (`GAMEDATA\TEAMS\BMW 320SI 2008\1\00001_08_BMW_TEAM_UK.CAR`, telemetry expected `BMW 320si E90 2008`, E4 car hashes unchanged); skybox-normalized GSC Velopark package `GameData/Locations/VeloparkStockCar` (TRK sha `e533ea94...`, AIW sha `ab6182bd...`, GDB sha `8efc0222...`; package state unchanged from readiness audit); proposed E5 PLR derived from E4-passing PLR `f3b24796...` with exact 3-line Track File/Track Description/AI Database diff (`ecfe3a6a...`, `validation_problems=[]`, `expected_car=BMW`, `historical_plr_preset()`, original `6ae42ab9...` backed up/restored); HAT cache `UserData/Log/HAT/VeloparkStockCar.hat` (current clean engine cache sha/counts recorded, archived/renamed to scratch backup before launch so client rebuilds fresh from current TRK/GMTs; `HAT_Dedicated` untouched, documented residual); command pattern `gtr2_drive_linux.py --aiw <sandbox Velopark AIW> --plr <installed scratch PLR> --seconds 600 --no-exit-game --log <archive>/drive.csv`; evidence archive `../gtr2-project-archive/runtime-evidence/playability-e5-velopark-attempt4-20261218/`.
+  - **Pass criteria:** `LAP COMPLETE 0->1` on Velopark with measured path/time plausible vs AIW lap ~2,019 m (no exact-time gate); telemetry identity `BMW 320si E90 2008`, mapping/rolling-window/sanity validator clean throughout, 0 `FAILURE` lines; 0 minidumps; 0 blocking trace errors/warnings/fails (known nonfatal/setup lines recorded separately; confirm `No pit-spot assigned`/prior sentinel warnings absent or classified); screenshots nonblack >=95% with cockpit/world/skybox rendered; full phases box/merge/pit/main; explicit converted car+track Wine evidence with package/track provenance and fidelity limits separate from E4 car mapping and native Windows.
+  - **Fail handling:** stop immediately (attempt 4 consumed), archive all evidence, classify first divergence vs E4/E1/cell4b evidence; no retry; update docs truthfully; converted track playability remains unproven on FAIL.
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | E5 attempt 4/4 preflight closure, single launch under RUNTIME LOCK, evidence archive, docs/changelog/mission updates, RUNTIME lock release; no retry/pit-in spend | IN PROGRESS | none | board pre-registration at 2026-12-18 02:00:25 -0500 |
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>
