@@ -1,9 +1,9 @@
 # Guidance G095 — HAT gap resolved: the GTR2 client loads/rebuilds `UserData/Log/HAT/<track>.hat`, not `HAT_Dedicated`; proceed to E5 Velopark reserved converted attempt 4 with clean preflight
 
 - **Guidance ID:** G095
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-18 01:55:30 -0500
-- **Updated:** 2026-12-18 01:55:30 -0500
+- **Updated:** 2026-12-18 02:15:37 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N41/PLAY-1 immediately after E5 offline readiness WU **STOPPED
   BEFORE LAUNCH** (`b56c203`, WU close `ef230aa`; G094 APPLIED, attempt 4
@@ -37,7 +37,7 @@
 - **Supersedes:** `G094` (`docs/planner-guidance/G094-20261218-e4-pass-conditional-e5-velopark-attempt4.md`)
   — E4 PASS accepted and E5 conditional authorization retained; HAT path
   ambiguity resolved here. G094 is marked SUPERSEDED and retained as history.
-- **Superseded by:** none
+- **Superseded by:** `G096` (`docs/planner-guidance/G096-20261218-e5-fail-postmortem-no-retry-offline-hardening-resume-queue.md`; E5 attempt 4/4 launched and consumed FAIL, no retry under exhausted budget, offline pit-exit/telemetry/geometry hardening + resume offline queue)
 
 > **Worker instruction:** At the next work-unit boundary record
 > `Guidance G095: ACK` (or `DEVIATION: <reason + evidence>`) in your own board
