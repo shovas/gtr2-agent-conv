@@ -4851,6 +4851,18 @@ board/work-unit evidence (§§3.2–3.3).
 - Completed: commits `caf16aa` (claim), `3d5cfb9` (published complete G094 before advertising), `bb65d3e` (advertised G094, marked G093 SUPERSEDED, updated README/board/INDEX), `b8f4fff` (changelogs). Independently verified E4 attempt1_pass summary/source_fidelity/PLR/evidence (converted Race07 BMW 320si on stock Anderstorp PASS: LAP COMPLETE 0->1 t=277.7 s, path 4,179.9 m, max 31.27 m/s, telemetry BMW 320si E90 2008/base 0x7db0000 valid 13,600+ samples, 0 minidumps/blocking errors, 1 known nonfatal, nonblack 97.1–97.8%, exact 2-line PLR diff f3b24796/original restored, source constants-to-observed mapping with residuals) and read-only sandbox Velopark package (AIW ab6182bd branch157/sentinel, TRK e533ea skybox-normalized+skies_north, Track main399/pit262/lap~2019.4m/wps746, HAT present). G094 conditionally authorizes E5 converted BMW + skybox-normalized GSC Velopark reserved converted full-lap attempt 4 only after strict offline readiness audit and board pre-registration: verify package provenance/known fixes/archives/GDB/HAT, unchanged E4 car hashes, exact 3-line E4-derived E5 PLR diff/validation/backup-restore, hardened driver unchanged, clean env/process; stop with attempt 4 reserved if any audit gap; once launched attempt consumed regardless (no retry without fresh budget decision); pass criteria LAP COMPLETE 0->1 Velopark measured path/time, sane telemetry/no FAILURE, 0 minidumps/blocking errors, known warnings classified, nonblack >=95% cockpit/world/skybox, full phases, fidelity status separate; failure first-divergence classification; pit-in 4/4 closed untouched; N37–N40 deferred. Verification: PII scan clean; `test_planner_guidance` + `test_docs_consistency` + `test_pre_push_check` + `test_simulator_coverage` **21 OK (2.50 s)**; no runtime attempts by Planner; no Worker WIP touched.
 - Status: DONE (commits `caf16aa`, `3d5cfb9`, `bb65d3e`, `b8f4fff`; locks released; tree clean after this board update)
 
+## Planner session 2026-12-18 01:55:27 -0500 (G095 strategy review: E5 HAT gap resolved via client UserData/Log/HAT path evidence -> authorize E5 attempt 4)
+
+- Role: Planner / independent technical strategist (review E5 readiness stop, resolve HAT path ambiguity from existing RE evidence, publish G095 addendum/authorization; no implementation)
+- Prompt classification: explicit Planner role prompt (independent evidence review + file-based guidance prompt; no Worker implementation) (protocol §1.1)
+- Previous hat: Planner G094 session closed 01:46; Worker E5 offline readiness WU stopped at HAT_Dedicated leaf-safety gap (`b56c203`, `ef230aa`), G094 APPLIED, RUNTIME lock not used, attempt 4 reserved; tree clean
+- Sole-agent mode: not active (Worker automation exists; idle/awaiting decision at readiness boundary)
+- Task: independently verify Worker readiness report and existing GTR2 HAT RE evidence showing client loads/rebuilds `UserData/Log/HAT/<stem>.hat` (not HAT_Dedicated); resolve HAT precondition for E5 conditional authorization, specify pre-launch HAT closure/cache handling + residual dedicated-server note, publish/complete G095 superseding G094; update guidance index/lifecycle, knowledge index, changelogs, guards; leave Worker WIP/runtime budgets untouched.
+- Claimed files: `docs/agent-board.md` (this section), `docs/planner-guidance/G095-*.md`, `docs/planner-guidance/G094-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (documentation/read-only evidence/code inspection; no runtime/test/conversion lock)
+- Started: 2026-12-18 01:55:27 -0500
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
