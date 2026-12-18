@@ -5315,8 +5315,6 @@ board/work-unit evidence (§§3.2–3.3).
 
 ---
 
----
-
 ## Planner session 2026-12-18 10:34:05 -0500 (G106 strategy review: user-directed Wine/GTR2/GTR2Config runtime reproducibility audit — current standalone Wine 11.22 + DXVK setup is buried/contradicted by stale 11.21 and UMU-Proton docs; publish canonical quickstart/manifest/helper guidance, de-conflict legacy docs, preserve G105 WIP; no acceptance runtime budget)
 
 - Role: Planner / independent technical strategist (thoroughly inspect live Wine/GTR2/GTR2Config setup, docs, scripts, archived evidence, identify documentation gaps/mistakes, publish actionable G106 Worker guidance; no implementation)
