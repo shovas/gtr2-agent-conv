@@ -140,7 +140,7 @@ is read-only.
    those 26 `.scn` and embedded `.hdv`/`.gen`/`.tbc` resources (keys, LZMA/LZ4
    modes, text/geometry sanity), track and car conversion claims must stay
    unmeasured.
-4. **N37/FT-2 prototype + FT-T1 batch clean 2026-12-17 (7/26 layouts offline clean):**
+4. **N37/FT-2 prototype + FT-T1 + FT-T2 clean 2026-12-17 (10/26 unique layouts offline clean; remaining batches deferred behind N41/PLAY-1 per guidance G088):**
    prototype `CampoGrande/CampoGrande` built with `track_to_gtr2.build` using
    embedded scene `embedded:FTruck.exe:...CampoGrande.scn` (`jobs=4`, shared
    content): 1 TRK / 1,006 mesh refs / 6 MAS archives / 0 problems, skybox
@@ -157,11 +157,16 @@ is read-only.
    every case embedded `FTruck.exe` provenance / non-empty TRK refs / 0 missing
    MAS/meshes/scene/GDB/AIW/material problems; report
    `conversion-reports/tracks/formula_truck_track_regen_batch1_brasilia_buenosaires_20261217.json`.
-   Remaining: N37 FT-T2..FT-T5 batches for the other 19 layouts (CampoGrande
-   already clean in prototype); N38/FT-3 vehicle pipeline (register family,
-   embedded configs, 27 `.veh`/28 `.rcd`, PaceCar collision accounting); then
-   N39/N40 metadata/install-tree/coverage closure. Runtime stays in N17/N18
-   separate; no runtime claim yet.
+   **FT-T2 batch clean 4/4** (shared content dir, `jobs=4`, 246.1 s):
+   CampoGrande 1,006 (regenerated; prototype duplicate), Caruaru 832, Cascavel
+   848, Cordoba 831 = 3,517 refs (unique-new 2,511); all embedded `FTruck.exe`
+   provenance, 0 problems; report
+   `conversion-reports/tracks/formula_truck_track_regen_batch2_campogrande_caruaru_cascavel_cordoba_20261217.json`.
+   Unique progress **10/26 layouts / 13,545 refs**; remaining 16 layouts in
+   FT-T3..FT-T5 deferred behind the N41/PLAY-1 playability control baseline
+   (guidance G088); N38/FT-3 vehicle pipeline (register family, embedded
+   configs, 27 `.veh`/28 `.rcd`, PaceCar collision accounting) and N39/N40
+   likewise deferred. Runtime stays separate; no runtime claim yet.
 
 ## 5. Related docs
 

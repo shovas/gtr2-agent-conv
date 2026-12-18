@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 23:48:09 -0500 - Formula Truck N37/FT-2 batch FT-T2 clean (10/26 unique); N37–N40 deferred behind N41/PLAY-1
+
+- FT-T2 batch (CampoGrande, Caruaru, Cascavel, Cordoba; shared content dir, `jobs=4`, 246.1 s): **4/4 clean offline** — CampoGrande 1,006 (regenerated; prototype duplicate), Caruaru 832, Cascavel 848, Cordoba 831; aggregate 3,517 refs (unique-new 2,511), every case embedded `FTruck.exe` provenance, non-empty TRK refs, 0 missing MAS/meshes/scene/GDB/AIW/material problems. Evidence archived `formula_truck_track_regen_batch2_campogrande_caruaru_cascavel_cordoba_20261217.json`; archive synced 2,084 entries / 147,595,623 bytes (2,085 files on disk).
+- Formula Truck N37 progress **10/26 unique layouts offline clean, 13,545 unique refs** (prototype CampoGrande + FT-T1 6 + FT-T2 3 unique-new). Per active planner guidance **G088** (`docs/planner-guidance/G088-20261217-playability-runtime-acceptance.md`), remaining N37 FT-T3..FT-T5 layouts (16) and N38–N40 offline batches are deferred behind the **N41/PLAY-1** playability/runtime-control baseline; no Level 4/runtime claim.
+- Tests: docs consistency + simulator coverage **14 OK**; no code/tests changed in this batch WU.
+
 ## 2026-12-17 23:42:00 -0500 - Formula Truck N37/FT-2 batch FT-T1 clean (6 layouts, 7/26 total)
 
 - FT-T1 batch (Brasilia + BuenosAires, shared content dir, `jobs=4`, 245.0 s wall): **6/6 clean offline** — `BrasiliaFTruck` 1,425, `BrasiliaFTruckAlt` 1,418, `BuenosAires` 1,803, `BuenosAires12` 1,807, `BuenosAires15` 1,825, `BuenosAires8` 1,750; aggregate **10,028 TRK mesh refs** (baseline 0), every case `scn_source=embedded:FTruck.exe:...`, non-empty TRK refs, 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized.

@@ -1,5 +1,16 @@
 # Knowledge changelog
 
+## 2026-12-17 23:48:09 -0500
+- Formula Truck N37/FT-2 FT-T2 batch clean 4/4 (CampoGrande 1,006 [prototype
+  duplicate/regenerated], Caruaru 832, Cascavel 848, Cordoba 831; aggregate
+  3,517 refs; shared content dir, `jobs=4`, 246.1 s; embedded `FTruck.exe`
+  provenance, 0 problems). Report
+  `conversion-reports/tracks/formula_truck_track_regen_batch2_campogrande_caruaru_cascavel_cordoba_20261217.json`;
+  archive synced 2,084 entries / 147,595,623 bytes. Unique N37 progress
+  **10/26 layouts / 13,545 refs** offline clean. Per planner guidance G088,
+  remaining N37 FT-T3..FT-T5 and N38–N40 are deferred behind N41/PLAY-1
+  playability/runtime-control baseline; no Level 4/runtime claim.
+
 ## 2026-12-17 23:42:00 -0500
 - Formula Truck N37/FT-2 FT-T1 batch clean 6/6 (BrasiliaFTruck 1,425 refs,
   BrasiliaFTruckAlt 1,418, BuenosAires 1,803, BuenosAires12 1,807,
