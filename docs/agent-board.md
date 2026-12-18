@@ -4203,6 +4203,70 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged AMS regen batch 30: regenerate/audit AMS Curvelo 2 layouts + AMS Ibarra 2 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 22:05:11 -0500 |
 - Status: ACTIVE
 
+## Planner session 2026-12-17 22:04 -0500 (`../isimotor` new files/folders inventory)
+
+- Role: Planner / Documenter (direct user task: thoroughly inventory and
+  document new files/folders in `../isimotor`)
+- Prompt classification: Reviewer/Planner (audit/documentation; no converter
+  changes)
+- Previous hat: Planner guidance #83 closed; worker batch-30 WU in progress was
+  not touched (board/docs files used here not claimed by worker at run time)
+- Claimed files: `docs/isimotor-new-files-20261217.md` (new),
+  `docs/corpus-reference.md`, `docs/tools-reference.md`, `knowledge/SOURCES.md`,
+  `knowledge/topics/ac2gtr2.md`, `knowledge/INDEX.md`, `CHANGES.md`,
+  `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
+- Locks: none (read-only inspection only; no tests/conversions/runtime)
+- Started: 2026-12-17 22:04 -0500; updated 2026-12-17 22:06 -0500
+- Findings: `../isimotor` has 60 top-level entries (58 dirs + `dirs.list` +
+  `dirs.list~`), no hidden entries, no files newer than 2026-11-29 14:04 depth-4
+  scan. New relative to prior docs: `ac2gtr2/` (2026-11-29; 1.5 MB, 32 working
+  files, 25 Python files/19,229 lines, HEAD `b5dc671`, 23 commits, tags
+  `v20261124`–`v20261129`, upstream `HelmetPlusOne/ac2gtr2`, GPLv3, 31 tests =
+  27+4) and root helper snapshots `dirs.list` (867 B/57 lines) / `dirs.list~`
+  (875 B/58 lines) stale (omit ac2gtr2, tiw-agent-linux-folder, dirs.list~;
+  dirs.list~ adds stale `project`). `tiw-agent-linux-folder/` (2026-11-28) was
+  already documented. Full 32-file ac2gtr2 table and canonical index updates
+  recorded in `docs/isimotor-new-files-20261217.md`.
+- Status: DONE (inventory documented; no source files modified/copied)
+
+## Planner review #84 2026-12-17 22:07 -0500 (batch 29 accepted; SCE 70/70 complete)
+
+- Role: Planner (completion-gated review §3.1; independent planner session;
+  batch 30 AMS WU at 22:05 is `IN PROGRESS` and not reviewed/touched).
+- Reviewed **staged SCE/AMS regen batch 29 WU-1 @ `ea82dae`/`7e07812`**
+  (status `c048432`): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch29_johannesburghistoric_20261217.json`
+  independently verified present: 2/2 layouts clean — SCE
+  `JohannesburgHistoric` JohannesburgHistoric mesh refs 1,302 (182.0 s;
+  non-exact `JohannesburgHist.scn` mapping), AMS JohannesburgHistoric 1,174
+  (171.2 s; same mapping); all 0 missing MAS/meshes/scene/GDB/AIW/material
+  problems, skybox normalized, embedded-scene provenance; batch summary layouts
+  2 / clean 2 / problems 0 / after 2,476 vs before 0. **SCE 70/70 COMPLETE**;
+  **AMS 108/122 AIW-bearing** (+7 additional non-AIW Hockenheim packages clean;
+  remaining AMS AIW 14); docs/matrix/coverage/negative-results/mission updated
+  for batch only; archive synced 2,074 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 52.2 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean at reviewed commits.
+- Guidance:
+  1. Accepted — **SCE reaches 70/70 scene-complete regenerated/audited
+     layouts**. Record in final SCE closure docs only from regenerated package
+     evidence; old pre-fix archived packages remain historical/structural-only.
+  2. Continue in-progress batch 30 (AMS Curvelo + AMS Ibarra) and remaining AMS
+     AIW-bearing batches under the same rules: shared location `content_dir`
+     reuse, `jobs=4`, per-layout audits requiring non-empty TRK mesh refs +
+     zero missing MAS/meshes/scene/GDB/AIW/material problems, compact before/
+     after aggregates, qualified progress counts, docs updated only for
+     regenerated packages, scratch cleaned.
+  3. Remaining scope is **AMS 14 AIW-bearing layouts**; drive to 122/122, then
+     reconcile all old-failed package reports and coverage/matrix totals. Keep
+     old pre-fix reports historical/structural-only, runtime playability
+     separate, and attempt-4 accounting unchanged. Local unpushed commits
+     remain awaiting a fresh explicit push prompt.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker batch-30 WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
