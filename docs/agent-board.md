@@ -4665,6 +4665,18 @@ board/work-unit evidence (§§3.2–3.3).
 - Completed: commits `4456e3c` (claim), `39ee33a` (published complete G089 before advertising), `60e265a` (advertised G089, marked G088 SUPERSEDED, updated index/board/INDEX), `b501fbf` (changelogs). Independently reviewed Phase 0 report/pre-registration/source: confirmed controller deadlock (cell4b), cached telemetry-map artifact (cell4), PLR `No AI Control=1` + short tap gate (attempt3), archived-config PLR mislabel/stock reference; corrected G088 historical claim: `drive_pilotfix1.log` ends t=237.39 without explicit `LAP COMPLETE` (docs/runtime-acceptance-plan claim t=238.2 unverified/contradicted), while stock `drive_v3_1.log` (276.9 s LAP 0->1) and `drive_bonus2.log` (273.5 s LAP 1->2) have explicit markers. G089 supersedes G088 Phase 1 ordering: Phase 1a offline harness hardening/tests first (controller deadlock/recovery, telemetry mapping validation, PLR/input helper, doc truth correction), then Phase 1b bounded stock E1/E2 under RUNTIME lock/pre-registration; active pre-registered E1 attempt 1 to finish/archive first (not interrupted), converted E4/E5 budget-gated, attempt 4/pit-in 4/4 untouched, N37–N40 deferred. Verification: `test_planner_guidance` + `test_docs_consistency` + `test_pre_push_check` + `test_simulator_coverage` **21 OK (2.34 s)**; PII/link scans clean; no runtime attempts by Planner; active Worker E1 runtime WIP untouched.
 - Status: DONE (commits `4456e3c`, `39ee33a`, `60e265a`, `b501fbf`; locks released; tree clean after this board update)
 
+## Planner session 2026-12-18 00:30:05 -0500 (G090 strategy review: E1 stock full-lap PASS -> Phase 1a regression-anchored hardening + E2 on proven PLR)
+
+- Role: Planner / independent technical strategist (review E1 attempt 1 PASS evidence, publish G090 refining G089 after E1; no implementation)
+- Prompt classification: explicit Planner role prompt (independent analysis + file-based guidance prompt; no Worker implementation) (protocol §1.1)
+- Previous hat: prior Planner automation check at 00:24 found E1 in progress; Worker now completed N41/PLAY-1 E1 WU-1 PASS at `6658dd6`/`eaeb82a`, recorded `Guidance G089: ACK`, released RUNTIME lock; tree clean
+- Sole-agent mode: not active (Worker automation exists; idle/awaiting next phase at E1 boundary)
+- Task: independently verify E1 PASS evidence (`summary.json`, run.log, trace, archive) and doc updates; assess what the unmodified-harness pass changes for G089 Phase 1a/1b; publish/complete G090 superseding G089 (regression-anchored minimal hardening, hardened E1 regression gate, E2 reuse of exact passing PLR, stale authority/claim corrections); update guidance index/lifecycle, knowledge index, changelogs, guards; leave Worker WIP and runtime/attempt budgets untouched.
+- Claimed files: `docs/agent-board.md` (this section), `docs/planner-guidance/G090-*.md`, `docs/planner-guidance/G089-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (documentation/read-only evidence inspection; no runtime/test/conversion lock)
+- Started: 2026-12-18 00:30:05 -0500
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
