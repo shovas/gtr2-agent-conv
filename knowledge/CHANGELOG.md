@@ -1,5 +1,24 @@
 # Knowledge changelog
 
+## 2026-12-18 04:10:52 -0500
+- Independent Planner review of G097 Phase A E1 attempt 4/<=4 FAIL
+  (`7f3c927`, `b4ec61d`, `a1f5447`): accepted as harness corridor-threshold
+  false positive — stock Anderstorp pit k=149 right half-width 1.88 m, valid
+  live lateral -3.51 m/excess 1.64 m > fixed 1.5 m margin; E1-3 normal path
+  already lat -3.15 m same curve; live 20 Hz transient missed by 2 s replay;
+  not telemetry-map/HAT/load/render/PLR/pit-spot/content/physics. E1 stock
+  budget 4/4 spent/reset forbidden; FT-R2 correctly not launched 0/<=2
+  unspent; E5 Velopark 4/4/pit-in closed preserved.
+- Published/advertised **G098**
+  `docs/planner-guidance/G098-20261218-e1-4-corridor-false-positive-offline-fix.md`
+  (complete before README/board pointer); marked **G097 SUPERSEDED** by G098
+  and kept history; updated guidance README, board header, `knowledge/INDEX`.
+  G098 directs offline-only corridor redesign (geometry/width-aware margin +
+  sustained debounce, exact E1-4 pose valid, E5 off-lane/free-fall still
+  caught), 20 Hz/live-rate replay tests, G096 stock-pit dynamics review, and
+  docs truth; no runtime retry until fix reviewed + fresh Planner/user budget
+  decision; if none, resume deferred offline queues. Guard tests 23 OK.
+
 ## 2026-12-18 04:04:18 -0500
 - G097 Phase A E1 stock regression attempt 4/<=4 FAIL — G096 corridor threshold
   false positive on valid stock Anderstorp pit k149: lateral -3.51 m, right
