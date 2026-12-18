@@ -901,8 +901,15 @@ long-term; bounded investigation budgets per step).
   23.1-23.3 s reuse; all AIW-bearing), all 7 clean, aggregate 9,234 after vs 0
   baseline; progress **SCE 57/70 layouts** (add Ribeirao2012/RibeiraoStockCar)
   and **AMS 74/122 AIW-bearing layouts** (add Virginia/GrandCourse/North/
-  Patriot/South; plus 7 additional non-AIW Hockenheim packages clean); remaining
-  layouts staged next.
+  Patriot/South; plus 7 additional non-AIW Hockenheim packages clean). **Staged
+  batch 17 (`reiza_track_regen_batch17_taruma_mendig_20261217.json`):** SCE
+  Taruma/Taruma 660 mesh refs (105.7 s) + AMS Mendig1/Mendig3/Mendig4/
+  MendigDrift/MendigST 2,365/2,717/2,808/2,272/2,227 mesh refs (204.0 s first /
+  30.0-33.2 s reuse; all AIW-bearing; non-exact `Mendigst.scn` mapping), all 6
+  clean, aggregate 13,049 after vs 0 baseline; progress **SCE 58/70 layouts**
+  (add Taruma) and **AMS 79/122 AIW-bearing layouts** (add Mendig1/3/4/Drift/ST;
+  plus 7 additional non-AIW Hockenheim packages clean); remaining layouts staged
+  next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run

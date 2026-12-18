@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 19:57:57 -0500
+- Staged SCE/AMS embedded-scene regen batch 17 (6 layouts clean, AIW-bearing):
+  SCE Taruma 660 mesh refs (105.7 s); AMS Mendig1/3/4/Drift/ST 2,365/2,717/2,808/
+  2,272/2,227 mesh refs (204.0 s first, 30.0-33.2 s reuse; non-exact
+  `Mendigst.scn`); all 0 missing MAS/meshes/scene/GDB/AIW/material problems,
+  skybox normalized (`reiza_track_regen_batch17_taruma_mendig_20261217.json`);
+  aggregate 13,049 after vs 0 before; progress SCE 58/70, AMS 79/122 AIW-bearing
+  (+7 non-AIW Hockenheim).
+
 ## 2026-12-17 19:46:46 -0500
 - Staged SCE/AMS embedded-scene regen batch 16 (7 layouts clean, AIW-bearing):
   SCE Ribeirao2012/RibeiraoStockCar 1,106/1,069 mesh refs (101.7 s first,

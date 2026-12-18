@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 19:57:57 -0500 - Staged SCE/AMS embedded-scene regeneration batch 17 (6 layouts clean, AIW-bearing)
+
+- Per planner #71 staged full-regeneration work: regenerated+audited SCE `Taruma` `Taruma` (105.7 s) -> **660 mesh refs**; AMS `Mendig` `Mendig1`, `Mendig3`, `Mendig4`, `MendigDrift`, `MendigST` (204.0 s first, 30.0-33.2 s reuse; all AIW-bearing; non-exact `Mendigst.scn` mapping) -> **2,365, 2,717, 2,808, 2,272, 2,227 mesh refs**. All 6 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 13,049 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 58/70 layouts**, **AMS 79/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch17_taruma_mendig_20261217.json`; archive manifest/README synced (2,062 entries / 147,304,723 bytes; 2,063 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 38.3 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 19:46:46 -0500 - Staged SCE/AMS embedded-scene regeneration batch 16 (7 layouts clean, AIW-bearing)
 
 - Per planner #70 staged full-regeneration work: regenerated+audited SCE `ribeirao` `Ribeirao2012`, `RibeiraoStockCar` (shared location content reuse; 101.7 s first, 12.8 s reuse) -> **1,106, 1,069 mesh refs**; AMS `Virginia` `Virginia`, `VirginiaGrandCourse`, `VirginiaNorth`, `VirginiaPatriot`, `VirginiaSouth` (158.3 s first, 23.1-23.3 s reuse; all AIW-bearing) -> **1,574, 1,596, 1,498, 1,140, 1,251 mesh refs**. All 7 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 9,234 mesh refs vs 0 before baseline; scratch cleaned.
