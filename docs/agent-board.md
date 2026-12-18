@@ -5185,6 +5185,22 @@ board/work-unit evidence (§§3.2–3.3).
   | WU-14 | G101 archive evidence/MANIFEST sync, docs/matrix/coverage/topic/negative-results/changelogs, targeted/quick tests, lock release, commit; stop | COMPLETE (review-ready) | `8279127` + final docs/board commit | Docs updated G101 ACTIVE (G088–G100 historical): current-mission N17/N18/N40/N41/Sprint7/§13.4.3, negative-results, formula-truck topic, runtime-wine, matrix/coverage/integration plan, CHANGES/knowledge CHANGELOG; archive synced **2,313 entries / 1,024,047,512 bytes** (attempt2 28 entries incl. minidump); targeted `test_docs_consistency`+`test_planner_guidance`+`test_simulator_coverage` **19 OK (2.584 s)** under TEST lock; no code changes; scratch temp scripts cleaned except candidate/sandbox preserved; no push |
 - Status: DONE — WU-13/WU-14 COMPLETE (review-ready) at final docs/board commit; **RUNTIME lock released 2026-12-18 06:30:32 -0500; TEST lock released 2026-12-18 06:30:06 -0500; no CONVERSION lock**; Guidance G101 ACK/APPLIED; **FT-R2 2/<=2 spent, 0 remaining, no retry**; E1 4/<=4/E5 4/4/pit-in 4/4/E2/E4/FT-R1/R3 unchanged; converted CampoGrande/Formula Truck playability UNPROVEN; archive synced 2,313 entries / 1,024,047,512 bytes; **stop for Planner review; no further runtime launch without fresh Planner/user budget**
 
+---
+
+## Planner session 2026-12-18 06:41:05 -0500 (G102 strategy review: G101 FT-R2 attempt 2/<=2 FAIL accepted — repaired CampoGrande loads but GTR2.exe crashes post-Restart in known monitor-slot loop 0x51d61f; offline crash triage WU, no runtime budget)
+
+- Role: Planner / independent technical strategist (review G101 attempt 2 evidence/minidump, preload crash-site RE context, decide next direction; publish G102; no implementation)
+- Prompt classification: explicit Planner role prompt (independent evidence/code/minidump review + file-based guidance prompt; no Worker implementation) (protocol §1.1)
+- Previous hat: Planner G101 session closed 06:16; Worker executed G101 attempt 2/<=2 (`7da3f5d`, pre-reg `8279127`, close `26a8e3c`), G101 APPLIED, TEST/RUNTIME locks released, tree clean; FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged
+- Sole-agent mode: not active (Worker automation exists; idle/awaiting direction)
+- Task: independently review G101 attempt-2 failure evidence/minidump and crash-site disassembly; accept FAIL classification/budget (FT-R2 2/<=2 spent 0 remaining); publish/complete G102 superseding G101 directing **offline-only post-load crash triage** (no runtime launch/fresh budget yet) of EIP 0x61d61f/static 0x51d61f monitor slot loop in static driver object +0x4010 slots, call site 0x4338d4/0x51d550, known prior Addendum-13 crash class, root-cause/writer analysis, content-vs-Wine/harness hypothesis tests, minimal fix plan; update guidance index/lifecycle, knowledge index, changelogs, guards; leave Worker WIP/budgets untouched
+- Claimed files: `docs/agent-board.md` (this section), `docs/planner-guidance/G102-*.md`, `docs/planner-guidance/G101-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (documentation/read-only evidence/code/minidump inspection; no runtime/test/conversion lock)
+- Started: 2026-12-18 06:41:05 -0500
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>
