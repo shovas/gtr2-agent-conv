@@ -98,6 +98,35 @@ class ControllerHardenTest(unittest.TestCase):
         # pit right width 1.88 lat -3.20 (excess 1.32 < 1.5), main left width
         # 5.45 lat +7.33 (excess 1.88 < 2.0), box spawn off-centerline ignored.
         self.assertFalse(gd.corridor_state('pit', 3.72, 1.88, -3.20)['off_lane'])
+        # G098 E1 attempt4 live stock pit transient at wp149: lat -3.51 m,
+        # right half-width 1.875 m, excess 1.635 m; wide asymmetric pit lane
+        # uses width-aware margin 2.5m so valid stock driving does not false
+        # positive as off_track_corridor.
+        e1_live = gd.corridor_state('pit', 3.717, 1.875, -3.51)
+        self.assertFalse(e1_live['off_lane'])
+        self.assertAlmostEqual(e1_live['margin'], 2.5, places=2)
+        self.assertAlmostEqual(e1_live['excess'], 3.51 - 1.875, places=2)
+        self.assertIsNone(gd.off_track_corridor_failure(
+            'pit', 149, -628.4, -1.4, -3.51, 3.717, 1.875))
+        # Same pose under the old fixed 1.5m G096 margin would have failed;
+        # genuine wide excursion beyond the redesigned 2.5m margin still does.
+        self.assertTrue(gd.corridor_state(
+            'pit', 3.717, 1.875, -3.51, margin=1.5)['off_lane'])
+        self.assertTrue(gd.corridor_state(
+            'pit', 3.717, 1.875, -4.45)['off_lane'])
+        # Mirror narrow-side stock curve also tolerates the equivalent
+        # transient on the left edge of a wide pit lane.
+        self.assertFalse(gd.corridor_state(
+            'pit', 1.875, 3.717, 3.51)['off_lane'])
+        # Narrow Velopark turn keeps tight 1.5m margin and still triggers.
+        self.assertAlmostEqual(w253['margin'], 1.5, places=2)
+        self.assertTrue(w253['off_lane'])
+        w254_failure = gd.off_track_corridor_failure(
+            'pit', 254, 2.29, -436.91, 4.79, 1.962, 1.013)
+        self.assertIsNotNone(w254_failure)
+        self.assertTrue(w254_failure.startswith(
+            'FAILURE reason=off_track_corridor'))
+        self.assertIn('k=254', w254_failure)
         self.assertFalse(gd.corridor_state('main', 5.45, 6.33, 7.33)['off_lane'])
         box = gd.corridor_state('box', 7.58, 2.61, 12.03)
         self.assertFalse(box['enabled'])
@@ -110,6 +139,81 @@ class ControllerHardenTest(unittest.TestCase):
             -0.58, places=2)
         self.assertAlmostEqual(
             gd.corridor_steering_command(0.8, 0.1, 4.0, False), 0.8, places=2)
+
+    def test_off_lane_debounce_and_live_rate_corridor_profiles(self):
+        # Temporal debounce: one/few off-lane reads or under 0.35s must not
+        # abort; 20 Hz sustained off-lane (and >=3 reads) must.
+        self.assertAlmostEqual(gd.CORRIDOR_OFF_LANE_DEBOUNCE, 0.35)
+        self.assertEqual(gd.CORRIDOR_OFF_LANE_MIN_READS, 3)
+        deb = gd.OffLaneDebouncer()
+        self.assertFalse(deb.check(True, 0.0))
+        self.assertFalse(deb.check(True, 0.05))
+        self.assertFalse(deb.check(True, 0.10))
+        self.assertTrue(deb.check(True, 0.35))
+        deb.reset()
+        self.assertFalse(deb.check(True, 1.0))   # single-sample spike
+        self.assertFalse(deb.check(False, 1.05))  # on-lane resets state
+        self.assertFalse(deb.check(True, 1.10))
+        self.assertFalse(deb.check(True, 1.50))  # duration ok, reads 2 < 3
+        self.assertTrue(deb.check(True, 1.55))   # reads 3, duration 0.45s
+        slow = gd.OffLaneDebouncer()
+        self.assertFalse(slow.check(True, 0.0))
+        self.assertFalse(slow.check(True, 1.0))  # 2 reads only
+        self.assertTrue(slow.check(True, 2.0))   # 3 reads + >=0.35s
+
+        # 20 Hz live-rate synthetic stock Anderstorp pit-exit profile through
+        # k147-149 (actual AIW widths) reaching E1-3/E1-4 lateral -3.51 m:
+        # width-aware pit margin 2.5m yields zero off-lane failures.
+        deb = gd.OffLaneDebouncer()
+        max_excess = -99.0
+        for i in range(60):
+            frac = i / 59.0
+            if frac < 0.35:
+                k, left, right = 147, 3.04, 2.82
+                lat = -0.67 - 1.08 * (frac / 0.35)
+            elif frac < 0.70:
+                k, left, right = 148, 2.82, 2.35
+                lat = -1.75 - 1.40 * ((frac - 0.35) / 0.35)
+            else:
+                k, left, right = 149, 3.717, 1.875
+                lat = -3.15 - 0.36 * ((frac - 0.70) / 0.30)
+            st = gd.corridor_state('pit', left, right, lat)
+            max_excess = max(max_excess, st['excess'])
+            self.assertFalse(st['off_lane'], (k, lat, st))
+            self.assertIsNone(gd.off_track_corridor_failure(
+                'pit', k, -628.4 - (150 - k) * 2.4, -1.4, lat, left, right))
+            self.assertFalse(deb.check(st['off_lane'], i * 0.05))
+        self.assertGreaterEqual(max_excess, 1.6)
+
+        # Normal main-curve edge lines (E1-3/E4 archived max excess 1.88 on
+        # 5.45/6.33m half-widths) remain inside the 2.0m main margin.
+        for left, right, lat in ((5.45, 6.33, 7.33),
+                                 (6.33, 5.45, -7.33)):
+            st = gd.corridor_state('main', left, right, lat)
+            self.assertFalse(st['off_lane'])
+            self.assertAlmostEqual(st['margin'], 2.0, places=2)
+            self.assertIsNone(gd.off_track_corridor_failure(
+                'main', 748, 0.0, 0.0, lat, left, right))
+
+        # E5 Velopark off-lane (wp253/254 narrow turn) still emits the
+        # structured failure immediately and after 20 Hz sustained debounce.
+        deb = gd.OffLaneDebouncer()
+        triggered_at = None
+        for i in range(20):
+            st = gd.corridor_state('pit', 1.962, 1.013, 4.79)
+            self.assertTrue(st['off_lane'])
+            self.assertAlmostEqual(st['margin'], 1.5, places=2)
+            fail = gd.off_track_corridor_failure(
+                'pit', 254, 2.29, -436.91, 4.79, 1.962, 1.013)
+            self.assertTrue(fail.startswith(
+                'FAILURE reason=off_track_corridor'))
+            self.assertIn('k=254', fail)
+            if deb.check(st['off_lane'], i * 0.05):
+                triggered_at = i * 0.05
+                break
+        self.assertIsNotNone(triggered_at)
+        self.assertGreaterEqual(triggered_at, 0.35)
+        self.assertLess(triggered_at, 0.6)
 
     def test_synthetic_narrow_90deg_corner_lookahead_and_cap(self):
         from types import SimpleNamespace
@@ -305,6 +409,9 @@ class TelemetryValidationTest(unittest.TestCase):
              'runtime-evidence/playability-e1-hardened-regression-20261218/'
              'attempt3_pass/drive.csv'),
             (Path(__file__).resolve().parents[2] / 'gtr2-project-archive' /
+             'runtime-evidence/playability-e1-stock-regression-attempt4-20261218/'
+             'drive.csv'),
+            (Path(__file__).resolve().parents[2] / 'gtr2-project-archive' /
              'runtime-evidence/playability-e4-converted-bmw-stock-anderstorp-20261218/'
              'attempt1_pass/drive.csv'),
         ]
@@ -330,6 +437,48 @@ class TelemetryValidationTest(unittest.TestCase):
                     phase, k, x, z, lat, w.left, w.right),
                     f'{csv_path.name} t={r["t"]} phase={phase} k={k}')
 
+    def test_archived_e5_off_lane_replay_still_triggers_after_debounce(self):
+        import csv
+        import tmp_paths
+        aiw = (tmp_paths.opencode_dir() / 'gtr2_standalone_sandbox' /
+               'GameData/Locations/VeloparkStockCar/'
+               'VeloparkStockCar.AIW')
+        csv_path = (Path(__file__).resolve().parents[2] /
+                    'gtr2-project-archive/runtime-evidence/'
+                    'playability-e5-velopark-attempt4-20261218/drive.csv')
+        if not aiw.is_file() or not csv_path.is_file():
+            self.skipTest('Velopark AIW or E5 CSV not present')
+        tr = gd.Track(str(aiw))
+        with open(csv_path) as fh:
+            rows = list(csv.DictReader(fh))
+        pit_k = tr.nearest(tr.pit, float(rows[0]['x']), float(rows[0]['z']))
+        deb = gd.OffLaneDebouncer()
+        first_trigger = None
+        for r in rows:
+            x, z = float(r['x']), float(r['z'])
+            phase = r['phase']
+            if phase in ('box', 'merge', 'pit'):
+                pit_k = tr.nearest(tr.pit, x, z, near=pit_k, window=80)
+                w = tr.pit[pit_k]
+                lat = tr.lateral(w, x, z)
+                st = gd.corridor_state(phase, w.left, w.right, lat)
+                if deb.check(st['off_lane'], float(r['t'])):
+                    first_trigger = (r['t'], pit_k, round(lat, 2),
+                                     round(st['excess'], 2))
+                    fail = gd.off_track_corridor_failure(
+                        phase, pit_k, x, z, lat, w.left, w.right)
+                    self.assertTrue(fail.startswith(
+                        'FAILURE reason=off_track_corridor'))
+                    break
+            else:
+                deb.reset()
+        self.assertIsNotNone(first_trigger)
+        # Archived 2 s CSV rows reach 3 sustained off-lane reads by t=111.13
+        # (wp253/254/255); continuous 20 Hz telemetry would abort ~0.35 s
+        # after the first off-lane read around t=106.66.
+        self.assertIn(first_trigger[1], (253, 254, 255))
+        self.assertLessEqual(float(first_trigger[0]), 111.13)
+
     def test_off_surface_free_fall_detection_and_synthetic_controls(self):
         # Synthetic Velopark-like free-fall: horizontal ~2 m/s, vertical
         # gravity ~-9.8 m/s^2, 3D reported speed rises accordingly.
@@ -337,6 +486,7 @@ class TelemetryValidationTest(unittest.TestCase):
         validator = gd.TelemetrySurfaceValidator()
         problems = []
         first_detect = None
+        first_detect_speed = None
         for i in range(200):
             t = i * 0.05
             x = 2.0 + vx * t
@@ -348,12 +498,14 @@ class TelemetryValidationTest(unittest.TestCase):
             found = validator.check(s, t)
             if found and first_detect is None:
                 first_detect = t
+                first_detect_speed = s['speed']
             problems.extend(found)
         self.assertTrue(problems)
         self.assertTrue(all(
             p.startswith('off_surface_free_fall') for p in problems))
         self.assertIsNotNone(first_detect)
         self.assertLess(first_detect, 8.0)  # triggers before speed > 100
+        self.assertLess(first_detect_speed, 100.0)
         # Legitimate crest/bump/slope: horizontal travel dominates vertical.
         validator = gd.TelemetrySurfaceValidator()
         problems = []

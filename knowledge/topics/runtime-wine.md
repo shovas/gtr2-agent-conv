@@ -318,14 +318,16 @@ nonblack 95.2–97.6%, CSV path 4,156.3 m. Evidence:
 (`summary.json`, CSV/out/trace/log/screenshots/PLR/setup). This re-establishes
 the stock scripted full-lap control baseline under the current runtime. Wine
 evidence, not native Windows; converted-content playability remains unproven.
-**Guidance G097** (published 2026-12-18 03:56:30, ACTIVE, supersedes
-G096/G095/G094/G093/G092/G091/G090/G089/G088) accepts N36–N40 Formula Truck
-offline closure (Level 4 offline packages only) and grants a fresh bounded
-runtime decision: Phase A remaining E1 stock regression attempt 4/<=4 to
-validate G096-hardened controller live, then only if E1 PASSES a separate
-fresh <=2-attempt FT-R2 (stock Ferrari 360 on converted FT CampoGrande
-full-lap). E5 Velopark 4/4 exhausted/no-retry, pit-in 4/4 closed, FT-R1/R3
-remain pending/unspent. **G096** (02:15:30, SUPERSEDED) had resolved E5
+**Guidance G098** (published 2026-12-18 04:10:30, ACTIVE, supersedes
+G097/G096/G095/G094/G093/G092/G091/G090/G089/G088) accepts E1 attempt 4/<=4
+FAIL as a harness corridor-threshold false positive and directs an offline
+corridor geometry/width-aware margin + sustained debounce fix with 20 Hz/
+live-rate replay tests; no runtime launch (E1 4/4 spent, FT-R2 0/<=2 unspent/
+gated, E5 Velopark 4/4/pit-in 4/4 closed; fresh Planner/user decision needed).
+**Guidance G097** (03:56:30, SUPERSEDED) had accepted N36–N40 Formula Truck
+offline closure and granted E1-4 then if PASS FT-R2; E1-4 FAILed on the
+corridor false positive and FT-R2 was not launched. E5 Velopark 4/4
+exhausted/no-retry, pit-in 4/4 closed, FT-R1/R3 remain pending/unspent. **G096** (02:15:30, SUPERSEDED) had resolved E5
 failure/no-retry and offline hardening/N37–N40 resume; **G095** resolved HAT
 path/authorized single E5 launch; **G094** accepted E4 PASS/conditional E5.
 Hardened E1 regression attempt 2 (2026-12-18) FAILed on a harness validator
@@ -394,8 +396,8 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
     `FAILURE reason=telemetry_invalid phase=...`, releases inputs, closes log
     handshake via `_read_or_fail`; established mapping resolver treats
     keyword ties safely and re-resolves by expected name.
-  - Guidance current authority was **G092** at that WU (now **G097 ACTIVE**,
-    G088–G096 historical); N41 row/card/Sprint 7, negative-results index,
+  - Guidance current authority was **G092** at that WU (now **G098 ACTIVE**,
+    G088–G097 historical); N41 row/card/Sprint 7, negative-results index,
     changelogs, and testing-protocol quick counts updated. No runtime attempts
     consumed by G091/G092 offline WU.
 - **Phase 1b hardened stock E1 regression attempt 3/<=4 PASS (2026-12-18):**
@@ -661,3 +663,48 @@ E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged). Offline WU evidence:
   Converted Velopark playability remains **UNPROVEN** (Wine evidence only; no
   Level 5–7 claim); budget 4/4 spent / no retry; resume deferred offline
   N37–N40 queue per G096 §3.
+
+## N41/PLAY-1 G098 offline corridor-margin/debounce redesign (2026-12-18; no runtime attempt)
+
+- **Guidance G098 ACTIVE:** accepted E1 attempt 4/<=4 FAIL as a harness
+  corridor-threshold false positive on the valid stock Anderstorp pit curve;
+  directed offline geometry/width-aware margin + sustained debounce + 20 Hz/
+  live-rate regressions preserving E5 off-lane/free-fall; no runtime launch
+  (E1 4/4 spent, FT-R2 0/<=2 unspent/gated, E5 4/4/pit-in 4/4 untouched).
+- **Implementation (`gtr2_drive_linux.py`):** `PIT_CORRIDOR_WIDE_MARGIN=2.5`,
+  pit/merge default margin `max(1.5, min(2.5, 0.5*(left+right)))` (Anderstorp
+  k149 mean width 2.796 -> 2.5; Velopark wp253 mean 1.461 -> 1.5); main 2.0
+  unchanged; box off-lane disabled unchanged. `CORRIDOR_OFF_LANE_DEBOUNCE=0.35`
+  s + `CORRIDOR_OFF_LANE_MIN_READS=3`; `OffLaneDebouncer` requires >=3 reads
+  and >=0.35 s sustained off-lane before structured
+  `FAILURE reason=off_track_corridor`; first off-lane read logs
+  `off_lane_transient phase=... k=... lat=... half_width=... margin=...`
+  without aborting; on-lane resets state. E1-4 exact live pose k149
+  left3.717/right1.875 lat-3.51 excess1.635 is accepted under margin2.5 and
+  still rejected under old fixed margin1.5 (regression sensitivity).
+- **Tests (`tests/test_runtime_harness.py` 20 OK):** debounce single-spike/
+  2-read/slow-cadence cases; 20 Hz synthetic stock Anderstorp pit-exit profile
+  k147-149 reaching lat -3.51 (max excess 1.635, 0 off-lane); 20 Hz main
+  curve E1-3/E4 edge lines 0 off-lane; E5 wp254 sustained 20 Hz debounce
+  trigger t=0.35 s; archived E5 replay still triggers (first off-lane
+  t=106.66 wp253 lat3.80 excess1.99 margin1.5; sustained trigger t=111.13
+  wp255 lat8.03 excess6.23); E1-3/E1-4/E4 archived replays 0 debounced
+  failures; synthetic free-fall classified `off_surface_free_fall` at t=1.7
+  speed16.78<100; extended exact-pose/left-mode/wp254/archived-E1-4 checks.
+- **G096 stock-pit dynamics review:** at Anderstorp pit k147-150 curvature
+  ahead <=0.0466 < `TIGHT_TURN_CURVATURE=0.055` and side min width ahead
+  >=1.875 > `NARROW_WIDTH_THRESHOLD=1.3`, so narrow lookahead (16.4 m) and
+  corner cap (8.0 m/s) did not trigger; E1-3 vs E1-4 archived yaw/line
+  differences at t=46.29 (128.7 vs 123.0) are live timing/line variation, not
+  lookahead/cap reduction.
+- **Verification/accounting:** no runtime attempt/package edits; targeted
+  `test_runtime_harness` 20 OK (0.088 s); full quick **473 tests/59 modules,
+  0 failures, 0 errors, 8 skipped, 40.1 s** (after manifest sync; first quick
+  had only archive-log manifest failure); evidence
+  `../gtr2-project-archive/runtime-evidence/playability-e1-corridor-fix-20261218/`
+  (`replay_report.json`, `quick_tier.log`); E1-4 summary cross-ref added;
+  archive synced **2,244 entries / 193,411,989 bytes**. E1 stock 4/<=4 spent;
+  FT-R2 0/<=2 unspent/gated; E5 Velopark 4/4 and pit-in 4/4 unchanged/not
+  reusable; fresh Planner/user runtime decision required before any launch;
+  if none, continue deferred offline queues. Wine evidence only; no
+  converted playability claim.

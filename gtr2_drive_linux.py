@@ -601,7 +601,10 @@ def unstick_limit_exhausted(wedge_elapsed, unstick_count, limit=3,
 
 # ---------- Corridor / narrow-track / 3D-log pure helpers ----------
 PIT_CORRIDOR_MARGIN = 1.5
+PIT_CORRIDOR_WIDE_MARGIN = 2.5
 MAIN_CORRIDOR_MARGIN = 2.0
+CORRIDOR_OFF_LANE_DEBOUNCE = 0.35
+CORRIDOR_OFF_LANE_MIN_READS = 3
 TIGHT_TURN_CURVATURE = 0.055
 NARROW_WIDTH_THRESHOLD = 1.3
 TELEMETRY_CSV_HEADER = (
@@ -673,7 +676,15 @@ def corridor_state(phase, left, right, lat, *, margin=None):
     half = left if side == 'left' else right
     if margin is None:
         if phase in ('pit', 'merge'):
-            margin = PIT_CORRIDOR_MARGIN
+            # G098: stock pit lanes can be strongly asymmetric (Anderstorp
+            # wp149 left 3.72/right 1.88); live 20 Hz E1-4 telemetry reached
+            # excess 1.64 m while still on the valid stock pit curve. Scale
+            # the margin with mean lane width so wide stock pit lanes
+            # tolerate outer-arc transients, while narrow turns (Velopark
+            # wp253 mean width 1.46 m) keep the tight 1.5 m guard.
+            avg_width = 0.5 * (left + right)
+            margin = max(PIT_CORRIDOR_MARGIN,
+                         min(PIT_CORRIDOR_WIDE_MARGIN, avg_width))
         elif phase == 'box':
             margin = None
         else:
@@ -743,6 +754,33 @@ def pit_corner_speed_cap(base_cap, curvature, min_width=None):
     if min_width is not None and float(min_width) > 0.0:
         width_cap = max(3.0, 2.5 + 1.0 * float(min_width))
     return min(base, curve_cap, width_cap)
+
+
+class OffLaneDebouncer:
+    """Require sustained off-lane across multiple reads (~0.35s)."""
+    def __init__(self, min_duration=CORRIDOR_OFF_LANE_DEBOUNCE,
+                 min_reads=CORRIDOR_OFF_LANE_MIN_READS):
+        self.min_duration = float(min_duration)
+        self.min_reads = int(min_reads)
+        self._since = None
+        self._reads = 0
+
+    def reset(self):
+        self._since = None
+        self._reads = 0
+
+    def check(self, off_lane, now):
+        if not off_lane:
+            self.reset()
+            return False
+        now = float(now)
+        if self._since is None:
+            self._since = now
+            self._reads = 1
+        else:
+            self._reads += 1
+        return (self._reads >= self.min_reads and
+                (now - self._since) >= self.min_duration)
 
 
 def off_track_corridor_failure(phase, k, x, z, lat, left, right):
@@ -1231,6 +1269,7 @@ def main():
     pass  # preload already done before gear step (steering key held since then)
     phase='box'; merging=False; start_lap=None; last_log=0.0; last_shift_t=0.0; stall_t=0.0; bonus_done=[False]; wedge_t=[0.0]; unsticks=[0]
     last_unstick_pose=[None]; last_unstick_k=[None]; cmd=0.0
+    corr_debounce=OffLaneDebouncer(); off_lane_warned=[False]
     print(f'preload done steer={_read_or_fail("preload").get("steer",0.0):.2f} phase=box',flush=True)
     try:
         while now()<args.seconds:
@@ -1349,10 +1388,20 @@ def main():
             lat_here=lat_pit if chain_name=='pit' else track.lateral(w_here,x,z)
             corr=corridor_state(phase,w_here.left,w_here.right,lat_here)
             if corr['off_lane']:
-                fail_line=off_track_corridor_failure(
-                    phase,k,x,z,lat_here,w_here.left,w_here.right)
-                print(f"t={now():.1f} {fail_line}",flush=True)
-                break
+                if corr_debounce.check(True,now()):
+                    fail_line=off_track_corridor_failure(
+                        phase,k,x,z,lat_here,w_here.left,w_here.right)
+                    print(f"t={now():.1f} {fail_line}",flush=True)
+                    break
+                if not off_lane_warned[0]:
+                    off_lane_warned[0]=True
+                    print(f"t={now():.1f} off_lane_transient phase={phase} "
+                          f"k={k} lat={lat_here:.2f} "
+                          f"half_width={corr['half_width']:.2f} "
+                          f"margin={corr['margin']:.1f}",flush=True)
+            else:
+                corr_debounce.reset()
+                off_lane_warned[0]=False
             # Narrow/tight-turn following: reduce lookahead and corner cap by
             # curvature/width ahead only for pit/merge/box (main profile stays
             # unchanged; E1/E4 archived pit curvature stays below threshold).

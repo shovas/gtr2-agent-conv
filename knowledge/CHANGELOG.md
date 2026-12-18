@@ -1,5 +1,25 @@
 # Knowledge changelog
 
+## 2026-12-18 04:21:59 -0500
+- G098 offline corridor-margin/debounce redesign (no runtime attempt): accepted
+  E1-4 false-positive threshold classification; `gtr2_drive_linux.py`
+  width-aware pit/merge margin max(1.5,min(2.5,mean_width)) (Anderstorp k149
+  2.5; Velopark wp253 1.5) + `OffLaneDebouncer` 0.35 s/3 reads with
+  off_lane_transient notice; main 2.0/box disabled unchanged. Exact E1-4 pose
+  accepted (old 1.5 still fails); 20 Hz synthetic stock pit profile max excess
+  1.635 0 failures; archived E1-3/E1-4/E4 replays 0 failures; E5 sustained
+  off-lane still triggers (20 Hz t=0.35; archived t=111.13 wp255 lat8.03) and
+  free-fall validated t=1.7 speed16.78<100. G096 lookahead/cap not triggered
+  at k147-150 (curv<=0.0466<0.055; min width>=1.875>1.3). Tests
+  `test_runtime_harness` 20 OK; full quick 473 tests/59 modules 0 failures/0
+  errors/8 skipped 40.1 s; evidence
+  runtime-evidence/playability-e1-corridor-fix-20261218/ (replay_report.json,
+  quick_tier.log), E1-4 summary cross-ref; archive synced 2,244 entries /
+  193,411,989 bytes. No runtime launch; E1 4/4 spent, FT-R2 0/<=2
+  unspent/gated, E5 Velopark 4/4/pit-in 4/4 untouched; fresh Planner/user
+  runtime decision required. Docs N41/N17/N18/runtime-wine/negative-results/
+  testing-protocol/changelogs updated to G098 ACTIVE; no push.
+
 ## 2026-12-18 04:10:52 -0500
 - Independent Planner review of G097 Phase A E1 attempt 4/<=4 FAIL
   (`7f3c927`, `b4ec61d`, `a1f5447`): accepted as harness corridor-threshold
