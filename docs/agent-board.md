@@ -5298,6 +5298,22 @@ board/work-unit evidence (§§3.2–3.3).
 
 ---
 
+---
+
+## Planner session 2026-12-18 10:16:36 -0500 (G105 strategy review: G104 N13 Donington overlay/tolerance accepted — 412/223,979 -> 277/54,004 layered triangles, AIW max error 2.730->0.133 m, deterministic safety-clean 3,598-hit generation, tests green; pivot to bounded offline N13 multi-layout/multi-archive validation + regression hardening across the 6 stock AIW-control layouts; no runtime)
+
+- Role: Planner / independent technical strategist (review G104 WU-19/WU-20 code/tests/evidence/limits, accept bounded result, make next-priority decision, publish G105; no implementation)
+- Prompt classification: explicit Planner role prompt (independent evidence/code/test review + file-based guidance prompt; no Worker implementation) (protocol §1.1)
+- Previous hat: Planner G104 session closed 09:38; Worker completed G104 WU-19/WU-20 (`79922c6`, board close `5c35f36`), G104 APPLIED, TEST lock released 10:10:24, tree clean; no runtime/fresh budget; FT-R2 2/<=2 spent 0 remaining, E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged
+- Sole-agent mode: not active (Worker automation exists; idle/awaiting direction)
+- Task: independently verify G104 N13 code/evidence/tests/limits (TRK HATTarget/CollTarget flags, terrain_layers_from_archive priority/filters, TerrainSampler tolerance clustering, Donington layered extraction/AIW/generation probe, test/doc claims, archive sync); accept bounded result and explicit limits (one layout; tolerance clustering no measured Donington delta; multi-archive/converted layouts untested; runtime HAT load unvalidated); publish/complete G105 superseding G104 redirecting Worker to bounded **offline-only N13 multi-layout/multi-archive validation and hardening** on the 6 stock AIW-control layouts (Donington, Anderstorp, Spa, Imola, Monza, Enna): baseline raw vs layered with/without tolerance/filters, per-layout coverage/AIW/regression analysis, multi-archive/TRK-source resolution generalization with deterministic tests/provenance if needed, bounded generation validation, docs/archive/tests/locks/commit; no runtime/fresh budget; leave Worker WIP/budgets untouched
+- Claimed files: `docs/agent-board.md` (this section), `docs/planner-guidance/G105-*.md`, `docs/planner-guidance/G104-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (documentation/read-only evidence/code/test inspection; no runtime/test/conversion lock)
+- Started: 2026-12-18 10:16:36 -0500
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>
