@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 20:44:39 -0500
+- Staged SCE/AMS embedded-scene regen batch 22 (4 layouts clean, AIW-bearing):
+  SCE BolognaHistoric 1,551 mesh refs (112.1 s); AMS Velopark/Velopark2/
+  VeloparkST 1,009/1,015/1,018 mesh refs (111.9 s first, 5.9-13.1 s reuse;
+  non-exact `Velopark1.scn`); all 0 missing MAS/meshes/scene/GDB/AIW/material
+  problems, skybox normalized
+  (`reiza_track_regen_batch22_bologna_velopark_20261217.json`); aggregate 4,593
+  after vs 0 before; progress SCE 63/70, AMS 95/122 AIW-bearing (+7 non-AIW
+  Hockenheim).
+
 ## 2026-12-17 20:33:08 -0500
 - Staged SCE/AMS embedded-scene regen batch 21 (4 layouts clean, AIW-bearing):
   SCE MontrealModern/Montreal 1,415 mesh refs (88.9 s); AMS Ortona2/3/4

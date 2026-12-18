@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 20:44:39 -0500 - Staged SCE/AMS embedded-scene regeneration batch 22 (4 layouts clean, AIW-bearing)
+
+- Per planner #76 staged full-regeneration work: regenerated+audited SCE `BolognaHistoric` `BolognaHistoric` (112.1 s) -> **1,551 mesh refs**; AMS `Velopark` `Velopark`, `Velopark2`, `VeloparkST` (111.9 s first, 5.9-13.1 s reuse; all AIW-bearing; non-exact `Velopark1.scn` mapping) -> **1,009, 1,015, 1,018 mesh refs**. All 4 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 4,593 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 63/70 layouts**, **AMS 95/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch22_bologna_velopark_20261217.json`; archive manifest/README synced (2,067 entries / 147,331,662 bytes; 2,068 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 43.0 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 20:33:08 -0500 - Staged SCE/AMS embedded-scene regeneration batch 21 (4 layouts clean, AIW-bearing)
 
 - Per planner #75 staged full-regeneration work: regenerated+audited SCE `MontrealModern` `Montreal` (88.9 s) -> **1,415 mesh refs**; AMS `Ortona` `Ortona2`, `Ortona3`, `Ortona4` (52.4 s first, 3.9-6.7 s reuse; all AIW-bearing) -> **676, 673, 648 mesh refs**. All 4 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 3,412 mesh refs vs 0 before baseline; scratch cleaned.

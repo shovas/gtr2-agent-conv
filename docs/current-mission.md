@@ -935,8 +935,15 @@ long-term; bounded investigation budgets per step).
   676/673/648 mesh refs (52.4 s first / 3.9-6.7 s reuse; all AIW-bearing), all 4
   clean, aggregate 3,412 after vs 0 baseline; progress **SCE 62/70 layouts** (add
   MontrealModern/Montreal) and **AMS 92/122 AIW-bearing layouts** (add Ortona2/3/4;
-  plus 7 additional non-AIW Hockenheim packages clean); remaining layouts staged
-  next.
+  plus 7 additional non-AIW Hockenheim packages clean). **Staged batch 22
+  (`reiza_track_regen_batch22_bologna_velopark_20261217.json`):** SCE
+  BolognaHistoric/BolognaHistoric 1,551 mesh refs (112.1 s) + AMS Velopark/
+  Velopark2/VeloparkST 1,009/1,015/1,018 mesh refs (111.9 s first / 5.9-13.1 s
+  reuse; all AIW-bearing; non-exact `Velopark1.scn` mapping), all 4 clean,
+  aggregate 4,593 after vs 0 baseline; progress **SCE 63/70 layouts** (add
+  BolognaHistoric) and **AMS 95/122 AIW-bearing layouts** (add Velopark/
+  Velopark2/ST; plus 7 additional non-AIW Hockenheim packages clean); remaining
+  layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run
