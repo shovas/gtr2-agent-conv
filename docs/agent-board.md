@@ -4407,8 +4407,9 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Task: read-only re-inventory of the shared agentshare root — all top-level entries incl. hidden dotfiles/dirs, file/dir permission anomalies and unreadable paths, refresh per-item content/sizes/file counts, identify new entries since the 2026-12-13 refresh (`3dsimed`, `blender`, `forzatech`, `rennsport`, etc.), document in `knowledge/topics/agentshare-inventory.md` and indexes/changelogs. No files modified/copied/executed; avoid committing personal paths/emails/secrets (PII guard).
 - Claimed files: `docs/agent-board.md` (this section), `knowledge/topics/agentshare-inventory.md`, `knowledge/INDEX.md`, `knowledge/SOURCES.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
 - Locks: none (read-only inventory; no test/conversion/runtime lock; light targeted checks only)
-- Started: 2026-12-17 22:44:49 -0500
-- Status: ACTIVE
+- Started: 2026-12-17 22:44:49 -0500; completed 2026-12-17 22:53:18 -0500
+- Completed: `a05fcba` — hidden/permission-aware `$AGENTSHARE` refresh (final stable 31-entry root = 17 visible dirs + 3 hidden dirs + 11 hidden files; concurrent shell/profile edits noted; 9 permission-gated root paths documented unread/uninspected; 4 dangling symlinks; 80 `.git` dirs; ≈336,343 accessible files/14,197,075,862 B incl `.git`; full top-level table + all 21 `isimotor/` subdirs + new `3dsimed`/`blender`/`forzatech`/`rennsport` + refreshed git states). Verification: `tests.test_docs_consistency` + `tests.test_pre_push_check` + `tests.test_simulator_coverage` 18 OK (2.24 s); PII scan clean; no source/private state copied or executed, permissions untouched; tree clean at completion.
+- Status: DONE (commit `a05fcba`; locks released; no dirty reviewer files)
 
 ## Worker session 2026-12-17 22:45 -0500 (planner #86 closure: reconcile old-failed reports + coverage/matrix totals + no-AIW accounting)
 
