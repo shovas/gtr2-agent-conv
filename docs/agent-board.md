@@ -5465,7 +5465,8 @@ evidence (§§3.2–3.3).
 - Work units:
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-28 | Helper/bootstrap manifest schema + `--expected-manifest` schema adapter/fail-closed + symlink FAIL + tests | IN PROGRESS | pending | no launches |
-  | WU-29 | `runtime_sandbox.py` UserData real materialization + recursive assertion + tests | PENDING | pending | stock untouched |
-  | WU-30 | Fresh-host quickstart/bootstrap doc corrections + helper `--list-required` + changelogs/archive/board close | PENDING | pending | no runtime claims expanded |
-- Status: ACTIVE
+  | WU-28 | Helper/bootstrap manifest schema + `--expected-manifest` schema adapter/fail-closed + symlink FAIL + tests | COMPLETE (review-ready) | 7557c57 | `tools/gtr2_wine_env.py`: bool/string `vulkan_configured`, archived-v1 adapter + flat/`expected`, clean rc=2 errors, `--list-required`, symlink FAIL (`overlay_symlinks`); `tools/bootstrap_wine_runtime.sh`: shared `CONFIGURE_FLAGS` + truthful evidence/`build_jobs`; tests added; no launches |
+  | WU-29 | `runtime_sandbox.py` UserData real materialization + recursive assertion + tests | COMPLETE (review-ready) | 7557c57 | Whole `UserData` tree copied recursively as real owner-writable files/dirs (stock `0444` unchanged), Config.ini writable copy, `assert_no_mutable_symlinks` recursive under UserData, injected-child symlink tests; targeted 22 env/runtime + docs/guidance 33 OK |
+  | WU-30 | Fresh-host quickstart/bootstrap doc corrections + helper `--list-required` + changelogs/archive/board close | COMPLETE (review-ready) | 7557c57 | Quickstart/bootstrap: `GAME_ROOT` placeholder, explicit overlay assembly + 30-DLL hash list/`--list-required`, required-vs-optional, copy order/Config.ini+UserData profile hashes/backups, VC++ provenance/MSVCR100 note, case wording; mission §12.12, AGENTS/DEPENDENCIES/knowledge index/topic/runtime-validation/wine-bootstrap updated; `--check` PASS checks=24 (only display WARN); quick 502/61 0/0/8 60.8 s; `pre_push_check.py` PASS; archive unchanged (no new archive evidence) |
+- **Guidance G108: APPLIED** (all 5 required fixes verified; no deviations; no runtime/acceptance launch, budget change, preserved-asset mutation, or push)
+- Status: DONE (**TEST lock released 2026-12-18 13:28:30 -05:00**; no RUNTIME/CONVERSION lock; commits in this WU: 66a05fc claim + 7557c57 implementation + this board-close commit; stop for Planner review)
