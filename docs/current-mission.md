@@ -1027,8 +1027,18 @@ long-term; bounded investigation budgets per step).
   no-AIW layout dirs: 7 Hockenheim regenerated, 21 remaining enumerated in the
   reconciliation report (Adelaide x2, Adelaide88, BrandsHatch x2, CadwellPark,
   Donington x2, Hockenheim1977/1988/2001, Imola x4, OultonPark x4, Snetterton x2),
-  tracked separately outside the 122 denominator. Old pre-fix archived packages
-  remain historical/structural-only; runtime acceptance remains pending. Bounded Ibarra run
+  tracked separately outside the 122 denominator. **Source no-AIW offline
+  extension batch 34
+  (`reiza_track_regen_batch34_source_no_aiw_adelaide_brandshatch_20261217.json`):**
+  AMS Adelaide/Adelaide, Adelaide/AdelaideST, Adelaide88/Adelaide88, BrandsHatch/
+  BrandsHatch, BrandsHatch/BrandsHatchGP -> 1,104/1,122/1,105/1,214/1,597 mesh
+  refs (118.5 s first / 7.1 s reuse; 121.2 s; 152.6 s first / 20.2 s reuse), all 5
+  `clean_no_aiw_source` (non-empty TRK refs, GDB present, 0 missing MAS/meshes/
+  scene/GDB/material problems, explicit 0 AIW files by source, non-raceable),
+  aggregate 6,142 after vs 0 baseline; source no-AIW accounting now 12 offline
+  clean (7 Hockenheim + 5 batch34), 16 remaining; 122/122 AIW-bearing denominator
+  unchanged. Old pre-fix archived packages remain historical/structural-only;
+  runtime acceptance remains pending. Bounded Ibarra run
   (`--limit 40`): 4 archives, 80 GMTs converted, 291 files copied, 0 failed, 371 members
   written; `Ibarra.trk` references all four `.gtr` archives + Misc.gtr; AIW parses with
   954 waypoints; all archives are MAS type 0. Second layout (2026-12-13):

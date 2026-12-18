@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 23:04:26 -0500 - Source no-AIW AMS offline regen batch 34 (5 layouts clean, non-raceable)
+
+- Extended offline regen to source no-AIW AMS layouts (explicitly outside the 122 AIW-bearing denominator): `Adelaide/Adelaide`, `Adelaide/AdelaideST`, `Adelaide88/Adelaide88`, `BrandsHatch/BrandsHatch`, `BrandsHatch/BrandsHatchGP` -> **1,104, 1,122, 1,105, 1,214, 1,597 mesh refs** (118.5 s first/7.1 s reuse; 121.2 s; 152.6 s first/20.2 s reuse). All 5 `clean_no_aiw_source`: non-empty TRK mesh refs, GDB present, 0 missing MAS/meshes/scene/GDB/material problems, skybox normalized, embedded-scene provenance preserved; explicit 0 AIW files by source (non-raceable); aggregate 6,142 after vs 0 baseline; scratch cleaned.
+- Source no-AIW AMS accounting: 12 offline clean (7 Hockenheim + 5 batch34), 16 remaining; 122/122 AIW-bearing denominator unchanged. Evidence archived `conversion-reports/tracks/reiza_track_regen_batch34_source_no_aiw_adelaide_brandshatch_20261217.json`; archive synced (2,080 entries / 147,550,428 bytes; 2,081 files on disk); mission §2.2, simulator coverage, conversion matrix, negative-results §12 updated.
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 42.0 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 22:52:35 -0500 - Thorough hidden/permission-aware `$AGENTSHARE` inventory refresh
 
 - Re-inventoried shared agentshare root read-only with hidden-file and permission-error tracking: final stable snapshot **31 top-level entries** (17 visible dirs + 3 hidden dirs + 11 hidden files; concurrent shell/profile edits observed during scan; `.bash_profile.swp` transient, `.bashrc` changed, `.bashrc_bak_*` created). **9 permission-gated root paths** documented (`.cache/`, `.ssh/` mode 700 unreadable; 7 mode-600 files unreadable: `.bash_history`, `.gitconfig`, `.lesshst`, `.wget-hsts`, `.viminfo`, `.bashrc_bak_26121`, `.bashrc_bak_261217`) with contents not inspected; 4 dangling symlinks documented (3 git-annex pointers in `isimotor/rfactortools`, 1 `/tmp/decompai_analysis_sessions` target); 80 `.git` dirs and ~630 hidden entries accounted for. Accessible tree ≈336,343 files / 14,197,075,862 B incl. `.git` (working-only counts also recorded).

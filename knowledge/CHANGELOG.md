@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 23:04:26 -0500
+- Source no-AIW AMS offline regen batch 34 (5 layouts clean, non-raceable):
+  Adelaide/Adelaide, Adelaide/AdelaideST, Adelaide88/Adelaide88, BrandsHatch/
+  BrandsHatch, BrandsHatch/BrandsHatchGP -> 1,104/1,122/1,105/1,214/1,597 mesh
+  refs; all `clean_no_aiw_source` (GDB present, 0 problems, 0 AIW files by
+  source), aggregate 6,142 after vs 0 before
+  (`reiza_track_regen_batch34_source_no_aiw_adelaide_brandshatch_20261217.json`);
+  source no-AIW accounting 12 offline clean (7 Hockenheim + 5), 16 remaining;
+  122/122 AIW-bearing denominator unchanged.
+
 ## 2026-12-17 22:52:35 -0500
 - Thorough hidden/permission-aware `$AGENTSHARE` inventory refresh: final
   stable 31-entry root (17 visible dirs + 3 hidden dirs + 11 hidden files;
