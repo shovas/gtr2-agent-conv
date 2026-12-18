@@ -1,5 +1,40 @@
 # Knowledge changelog
 
+## 2026-12-18 10:37:11 -0500
+- G106 user-directed Wine/GTR2/GTR2Config runtime reproducibility review:
+  explicit user reported another project aware of this repo still cannot get
+  GTR2/GTR2Config running. Read-only audit verified current working stack is
+  standalone **Wine 11.22 modern-WoW64 + Vulkan** (`~/wine-11.22-vulkan`; source
+  SHA `f172e9...`; old `~/wine` 11.21 lacks Vulkan), prefix
+  `/tmp/opencode/gtr2_standalone_prefix` (AeDebug no-op, WineDbg
+  AutoDebugger=0/ShowCrashDialog=0, `ALSAOutputDevices=null`), sandbox/overlay
+  `/tmp/opencode/gtr2_standalone_sandbox` + `gtr2_runtime_overlay` (DXVK v3.2
+  x86 game-dir d3d9 sha `6db168...`, native d3dx9/d3dcompiler/d3dxof/DSETUP/
+  mfc/msvcr/msvcp, current `Config.ini` `VIDEOMODE=1`/safe config, stock
+  unpatched GTR2.exe), launch contract Xvfb `:79` 1280x1024x24 -nolisten tcp +
+  `WINEDEBUG=-all` + `WINEDLLOVERRIDES='d3d9=n;d3dx9_31=n;d3dx9_41=n;d3dx9_42=n;d3dx9_43=n;mfc42=n,b;mscoree=b;mshtml=d'`
+  + `ulimit -u 400`/nice/ionice/timeout + `wine ./GTR2.exe +trace=1000`, no old
+  UMU-Proton/32-bit NVIDIA-ICD env needed; GTR2Config imports DSETUP/needs
+  binkw32, uses same DXVK env, dialog `"GTR2 Configuration"` verified in
+  standalone probe, Config save/rewrite and old no-hardware patch caveats
+  historical. Found docs fragmented/stale-first: wine-runtime-guide opens 11.21
+  no-Vulkan/menu-blank; gtr2-runtime-setup leads old UMU-Proton/steamrt4/
+  pressure-vessel recipe + patched-exe blockers; runtime-acceptance-plan/
+  harness old 2026-12-03/05 active statuses; bootstrap has no end-to-end
+  GTR2/GTR2Config runbook; INDEX quick-nav points old guide; no canonical
+  quickstart/env manifest. Published/advertised G106
+  `docs/planner-guidance/G106-20261218-wine-runtime-reproducibility-review-canonical-gtr2-gtr2config-runbook.md`
+  (G105 SUPERSEDED; README/board/INDEX updated; PII strings sanitized): bounded
+  offline doc/specialist WU to preserve/checkpoint G105 WIP, audit live
+  artifacts/hashes into manifest, write canonical newcomer GTR2/GTR2Config
+  quickstart (prefix/registry/sandbox/overlay/DLL provenance/Config/GTR2Config/
+  GTR2 launch env/Xvfb/cleanup/verification/historical-vs-current/troubleshooting),
+  recommended tested `--check` helper, banner/link legacy docs/update indexes/
+  changelogs/archive, targeted+quick green, no GTR2/GTR2Config/acceptance
+  launches/budget changes/no binaries/no push. G102 blocker preserved/paused;
+  FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged.
+  Verification 23 OK (5.290 s); no Worker WIP touched.
+
 ## 2026-12-18 10:18:28 -0500
 - G104 WU-19/WU-20 bounded result reviewed/accepted (`79922c6`, close
   `5c35f36`; TEST lock released, tree clean): verified `trk_mesh_target_flags`/
