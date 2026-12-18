@@ -4450,10 +4450,11 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Previous hat: planner automation #86 / earlier reviewer inventory sessions closed; tree dirty only with active worker WU-1 hot files (untouched)
 - Sole-agent mode: not active (worker session active on AMS no-AIW batch 34; no competing claim on plan/index files)
 - Task: produce an executable mission plan for integrating `FormulaTruck2013` (present source corpus, Level 1 inventory) into the conversion-to-GTR2 mission: proposed N36–N40 cards, gates, commands/files, denominators, validation/evidence, budgets, risks and runtime separation; write `docs/formula-truck-2013-integration-plan.md`, index it, link from `knowledge/topics/formula-truck-2013.md`, and record board handoff. Do not edit worker-dirty hot files (`docs/current-mission.md`, `CHANGES.md`, `docs/conversion-matrix.md`, `docs/simulator-coverage.md`, `docs/negative-results-index.md`, `knowledge/CHANGELOG.md`); note follow-up integration into §13/§13.1 after WU-1 clears.
-- Claimed files: `docs/agent-board.md` (this section), `docs/formula-truck-2013-integration-plan.md`, `knowledge/INDEX.md`, `knowledge/topics/formula-truck-2013.md`
+- Claimed files: `docs/agent-board.md` (this section), `docs/formula-truck-2013-integration-plan.md`, `knowledge/INDEX.md`, `knowledge/topics/formula-truck-2013.md`; after worker batch-34 WU-1 cleared cleanly, changelog hot files `CHANGES.md`, `knowledge/CHANGELOG.md` were re-read and updated safely
 - Locks: none (planning only; no tests/conversion/runtime lock)
-- Started: 2026-12-17 23:07:44 -0500
-- Status: ACTIVE
+- Started: 2026-12-17 23:07:44 -0500; completed 2026-12-17 23:10:07 -0500
+- Completed: `22e8d46` — added indexed `docs/formula-truck-2013-integration-plan.md` (N36/FT-1 bounded AXS.GS.0/MAS/format probe gate; N37/FT-2 26-layout track pipeline in 5 location batches; N38/FT-3 27-`.veh`/28-`.rcd` vehicle pipeline; N39/FT-4 metadata/audio/UI/install-tree guards; N40/FT-5 coverage/truth closure + separate runtime handoff; baseline, reuse map, steps, done-when, budgets, evidence/archive rules, risk gates, explicit offline-vs-runtime separation). Linked from Formula Truck topic and `knowledge/INDEX.md`; `CHANGES.md`/`knowledge/CHANGELOG.md` updated; worker hot files untouched during planning and clean before final commit. Verification: `tests.test_docs_consistency` + `tests.test_pre_push_check` + `tests.test_simulator_coverage` 18 OK (2.28 s); PII scan clean. No conversion code/run or runtime attempts. Follow-up: worker/planner fold N36–N40 rows/cards into `docs/current-mission.md` §13 when next updating mission.
+- Status: DONE (commit `22e8d46`; locks released; tree clean after this board update)
 
 ---
 
