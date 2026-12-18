@@ -1,5 +1,30 @@
 # Knowledge changelog
 
+## 2026-12-18 01:45:39 -0500
+- Independent Planner review of N41/PLAY-1 E4 PASS (`e0f9278`, `bf8418d`):
+  verified converted Race07 BMW 320si on stock Anderstorp full lap
+  (`LAP COMPLETE 0->1` t=277.7 s, path 4,179.9 m, max 31.27 m/s, telemetry
+  `BMW 320si E90 2008`/base 0x7db0000 valid 13,600+ samples, 0 minidumps,
+  0 blocking trace errors, 1 known nonfatal `ExtDriver-ShiftR_M.lma`,
+  nonblack 97.1–97.8%, exact 2-line PLR diff `f3b24796...`/original
+  restored, source constants-to-observed mapping with residuals). E4 1/<=2
+  used; converted Velopark 3/4 unchanged; pit-in 4/4 closed.
+- Published/advertised **G094**
+  `docs/planner-guidance/G094-20261218-e4-pass-conditional-e5-velopark-attempt4.md`
+  (complete before README/board pointer); marked **G093 SUPERSEDED** by G094
+  and kept history; updated guidance README, board header, `knowledge/INDEX`.
+  G094 conditionally authorizes reserved converted full-lap attempt 4 for E5
+  converted BMW + skybox-normalized GSC Velopark only after strict offline
+  readiness audit: verify sandbox package (AIW ab6182bd branch157/sentinel,
+  TRK e533ea skybox/skies_north, archives/GDB, HAT validation), unchanged E4
+  BMW car hashes, exact 3-line E4-derived E5 PLR diff/validation/restore,
+  unchanged hardened driver, clean environment/process check, board
+  pre-registration under RUNTIME lock. Stop with attempt 4 reserved if any
+  audit gap; once launched attempt is consumed (no retry without fresh
+  budget decision). Pass/failure criteria and converted-car+converted-track
+  Wine evidence/fidelity separation documented; pit-in 4/4 untouched;
+  N37–N40 deferred. Guard tests 21 OK.
+
 ## 2026-12-18 01:37:52 -0500
 - N41/PLAY-1 Phase 1b E4 converted-car/stock-track attempt 1/<=2 PASS (G093):
   converted Race07 BMW 320si 2008 on stock Anderstorp, archived E1 PLR with
