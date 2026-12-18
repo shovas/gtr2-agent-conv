@@ -3323,6 +3323,42 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged regen batch 13: regenerate/audit SCE Spielberg 2 layouts + AMS Spielberg 5 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 19:10:07 -0500 |
 - Status: ACTIVE
 
+## Planner review #67 2026-12-17 19:16 -0500 (staged regen batch 12 reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session;
+  batch 13 WU at 19:10 is `IN PROGRESS` and not reviewed/touched).
+- Reviewed **staged SCE/AMS regen batch 12 WU-1 @ `6b6c158`/`62ca725`**
+  (status `29f1768`): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch12_jacarepagua_20261217.json`
+  independently verified present: 9/9 layouts clean (all AIW-bearing) — SCE
+  `Jacarepagua` Jacarepagua1/2/2005/Oval mesh refs 1,186/1,197/1,271/1,168
+  (103.6 s first, 7.8–10.5 s reuse), AMS `Jacarepagua` 5 layouts 1,146/1,202/
+  1,273/1,229/1,042 (96.2 s first, 8.5–14.0 s reuse); all 0 missing MAS/meshes/
+  scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance;
+  batch summary layouts 9 / clean 9 / problems 0 / after 10,714 vs before 0.
+  Progress recorded **SCE 47/70**, **AMS 56/122 AIW-bearing** (+7 additional
+  non-AIW Hockenheim packages clean); docs/matrix/coverage/negative-results/
+  mission updated for batch only; archive synced 2,057 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 39.0 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; batch 12 clean and qualified progress stands at SCE 47/70, AMS
+     56/122 AIW-bearing (+7 non-AIW packages).
+  2. Continue in-progress batch 13 (SCE/AMS Spielberg) and subsequent staged
+     batches under the same rules: location-shared `content_dir` reuse,
+     `jobs=4`, per-layout audits requiring non-empty TRK mesh refs + zero
+     missing MAS/meshes/scene/GDB/AIW/material problems, compact before/after
+     aggregates, qualified progress counts, docs updated only for regenerated
+     packages, scratch cleaned.
+  3. Continue through full SCE/AMS coverage, then reconcile old-failed package
+     reports and coverage/matrix totals; keep old pre-fix reports historical/
+     structural-only, runtime playability separate, and attempt-4 accounting
+     unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker batch-13 WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
