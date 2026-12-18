@@ -82,6 +82,27 @@ Never copy game data, binaries, or third-party code into this repo.
 | `project/` | 155M / 284 working files (`.git` 108M) | Historical read-only git snapshot of this repository: branch `master` ahead 5 of `origin/master`, HEAD `94c1fb4` (2026-12-01), 1,416 commits, origin `shovas/gtr2-agent-conv`; 166 tracked + 118 ignored files (113 `.pyc`, 2 cache JSONs, `AGENTS.md~`, 2 uninspected `session-*.md` transcripts), mode-only dirty `hooks/pre-push`. Not game corpus/current evidence; do not copy. |
 | `dirs.list` / `dirs.list~` | 867 B / 875 B | Stale read-only top-level name snapshots in `/isimotor` root (2026-11-27); both omit `ac2gtr2`, `tiw-agent-linux-folder`, `dirs.list~`, and four new entries (`FormulaTruck2013/`, `Formula Truck 2013 - SteamPristine-261217.zip`, `RaceRoom_The_Game_1.zip`, `RaceRoom_The_Game_2.zip`); `dirs.list` omits `project` while `dirs.list~` keeps stale `project`. Not authoritative; see `docs/isimotor-new-files-20261217.md`. |
 
+## External agentshare workspace (`$AGENTSHARE`) — reference only
+
+Shared read-only workspace outside `../`; **thorough hidden/permission-aware
+refresh 2026-12-17 22:44–22:47 -0500**: final stable root **31 entries** (17
+visible dirs + 3 hidden dirs + 11 hidden files; root dynamic due concurrent
+shell/profile edits). **9 permission-gated root paths** (`.cache/`/`.ssh/` 700
+unreadable; 7 files 600: `.bash_history`, `.gitconfig`, `.lesshst`,
+`.wget-hsts`, `.viminfo`, `.bashrc_bak_26121`, `.bashrc_bak_261217`) and 4
+dangling symlinks (3 `isimotor/rfactortools` git-annex pointers +
+`decomp-recomp/tools/decompai/decompai_analysis_sessions`) — contents not
+inspected. Accessible tree ≈336,343 files / 14,197,075,862 B incl. `.git` (80
+`.git` dirs). New since 2026-12-13: `3dsimed/`, `blender/`, `forzatech/`,
+`rennsport/`; refreshed `isimotor/` (21 subdirs incl. importer/tools clones and
+`CrewChiefV4`), `gog2portable/` (`4d29cce`), `gtr2-agent-tools/` (`9ca43a1`),
+`gtr2-agent-conv/` (`2ad7c283`), `gtr2.1/`, `decomp-recomp/`,
+`gtr2-memory-operations-tool-wpf/` (68 pre-existing dirty entries),
+`simwiki-files/`, `ccgep_sample_scripts/`, `gtl/`, `gtr2/` (empty),
+`deleteme/`, `programming-vehicles-in-games/`. Full measured tables,
+git states, licences and access limits: `knowledge/topics/agentshare-inventory.md`.
+No game data/binaries/code/private state copied or executed.
+
 ## Documentation / Research Reference Folders (all read-only)
 
 | Folder | Size / files | Key facts |

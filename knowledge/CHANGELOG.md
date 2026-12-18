@@ -1,5 +1,23 @@
 # Knowledge changelog
 
+## 2026-12-17 22:52:35 -0500
+- Thorough hidden/permission-aware `$AGENTSHARE` inventory refresh: final
+  stable 31-entry root (17 visible dirs + 3 hidden dirs + 11 hidden files;
+  concurrent shell/profile edits noted, transient `.bash_profile.swp` and new
+  `.bashrc_bak_*`); 9 permission-gated root paths (`.cache`/`.ssh` 700; 7 mode
+  600 files) documented as unread/uninspected; 4 dangling symlinks (3
+  `isimotor/rfactortools` git-annex pointers + `/tmp/decompai_analysis_sessions`);
+  80 `.git` dirs; accessible ≈336,343 files / 14,197,075,862 B incl `.git`.
+  Refreshed all top-level folders and 21 `isimotor/` subdirs with counts, git
+  HEADs/status/licences: new `3dsimed/`, `blender/`, `forzatech/`, `rennsport/`;
+  updated `gog2portable` (`4d29cce`), `gtr2-agent-tools` (`9ca43a1`),
+  `gtr2-agent-conv` (`2ad7c283`), `gtr2.1`, `decomp-recomp`, `simwiki-files`,
+  `gtr2-memory-operations-tool-wpf` (68 pre-existing dirty entries),
+  `ccgep_sample_scripts`, `gtl`, empty `gtr2`, `deleteme`,
+  `programming-vehicles-in-games`. Updated `knowledge/topics/agentshare-inventory.md`,
+  `knowledge/INDEX.md`, `knowledge/SOURCES.md`; permissions untouched, no
+  private state/game data/code copied or executed.
+
 ## 2026-12-17 22:48:42 -0500
 - Post-completion SCE/AMS reconciliation (`reiza_track_regen_reconciliation_20261217.json`):
   33 batch + 3 representative reports aggregate to 199 unique clean packages —
