@@ -4382,6 +4382,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged AMS regen batch 32: regenerate/audit AMS ribeirao 2 layouts + AMS CampoGrande 1 layout (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `97c3956`, `3270808` | Batch 32 clean 3/3: AMS ribeirao/Ribeirao/Ribeirao2012 939/971 mesh refs (108.8 s first / 10.6 s reuse), CampoGrande/CampoGrande 787 mesh refs (100.0 s; all AIW-bearing); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance; aggregate after 2,697 vs before baseline 0; scratch cleaned. Progress **SCE 70/70 COMPLETE**; **AMS 119/122 AIW-bearing** (+7 additional non-AIW Hockenheim packages clean); remaining AMS AIW 3. Evidence archived `conversion-reports/tracks/reiza_track_regen_batch32_ribeirao_campogrande_20261217.json`; archive synced 2,077 entries / 147,373,070 bytes (2,078 files on disk); docs/matrix/coverage/negative-results/mission/changelogs updated for batch only; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 1 failure / 0 errors / 8 skipped, 52.7 s** — failure `test_repository_is_clean` flags concurrent reviewer WIP `docs/isimotor-new-files-20261217.md` PII, unrelated to batch 32 and left untouched; normal green 663/80 recorded; full not run. Planner #86 (6574afa) accepted batch 31 and directs remaining AMS 6; integrated |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `3270808`; planner #86 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree has only concurrent reviewer WIP (`docs/isimotor-new-files-20261217.md`, `knowledge/INDEX.md`) untouched
 
+## Worker session 2026-12-17 22:35 -0500 (planner #86: staged full AMS regen batch 33 — final 3 AIW-bearing layouts)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; continuing planner #86 staged full SCE/AMS embedded-scene regeneration; SCE 70/70 complete, AMS 119/122 AIW-bearing) (protocol §1.1)
+- Previous hat: prior worker session 22:25 closed (WU-1 COMPLETE at `93f4aab`, tree clean except reviewer WIP since committed; planner #86 accepted batch 31)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 22:35 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: staged AMS regen batch 33 — AMS Ascurra (Ascurra; 1 layout) + AMS Montreal (Montreal; 1 layout) + AMS SantaCruz (SantaCruz; 1 layout), all AIW-bearing (completes AMS 122/122 AIW-bearing), location-shared content_dir reuse per location, `jobs=4`, per-layout audits, compact aggregate with before/after counts/provenance, scratch cleaned
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if a batch defect requires fix
+- Locks: TEST LOCK quick claimed (docs consistency); CONVERSION lock claimed for AMS location batches (`jobs=4` max, scratch cleaned); no runtime lock
+- Started: 2026-12-17 22:35 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Staged AMS regen batch 33: regenerate/audit AMS Ascurra, Montreal, SantaCruz single-layout locations (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 22:35:04 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
