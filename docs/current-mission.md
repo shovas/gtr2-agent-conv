@@ -954,6 +954,12 @@ long-term; bounded investigation budgets per step).
   first / 6.7 s reuse; all AIW-bearing), all 3 clean, aggregate 2,687 after vs 0
   baseline; progress **SCE 65/70 layouts** (add Cascavel) and **AMS 100/122
   AIW-bearing layouts** (add Cascavel/ST; plus 7 additional non-AIW Hockenheim
+  packages clean). **Staged batch 25
+  (`reiza_track_regen_batch25_cordoba_20261217.json`):** SCE Cordoba/Cordoba
+  835 mesh refs (88.5 s) + AMS Cordoba/CordobaST 696/702 mesh refs (98.4 s first
+  / 5.6 s reuse; all AIW-bearing), all 3 clean, aggregate 2,233 after vs 0
+  baseline; progress **SCE 66/70 layouts** (add Cordoba) and **AMS 102/122
+  AIW-bearing layouts** (add Cordoba/ST; plus 7 additional non-AIW Hockenheim
   packages clean); remaining layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
