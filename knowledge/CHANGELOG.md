@@ -1,5 +1,21 @@
 # Knowledge changelog
 
+## 2026-12-18 03:09:39 -0500
+- N37/FT-2 resume per G096 §3: FT-T3 clean 5/5 (5,597 refs, 418.3 s),
+  FT-T4 clean 6/6 (6,827 refs, 501.0 s), FT-T5 clean 5/5 (6,373 refs,
+  413.8 s) = remaining 16/16 Formula Truck 2013 layouts converted/audited
+  with embedded `FTruck.exe` scene provenance, embedded_scn TRK, skybox
+  normalized, non-empty TRK refs, 0 missing MAS/meshes/scene/GDB/AIW/material
+  problems; shared content dir per batch, jobs=4, scratch cleaned; no
+  runtime/package edits. Aggregate reconciliation
+  `conversion-reports/tracks/formula_truck_track_regen_aggregate_20261218.json`:
+  **26/26 unique layouts clean across 18 locations, 32,342 TRK mesh refs,
+  0 problems**; batch reports 1–5 + aggregate archived; archive synced
+  2,207 entries / 186,412,464 bytes. N37 DONE OFFLINE (Level 4 offline
+  packages only; runtime N17/N18 separate, no playability claim); N38–N40
+  open. Docs N37 row/card/Sprint 6, conversion-matrix, simulator-coverage,
+  formula-truck-2013 topic, changelogs updated.
+
 ## 2026-12-18 02:42:30 -0500
 - N41/PLAY-1 G096 offline E5-failure hardening (no runtime attempts, no
   package edits; converted Velopark full-lap 4/4 spent/no retry, playability

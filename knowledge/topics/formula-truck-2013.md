@@ -167,6 +167,30 @@ is read-only.
    (guidance G088); N38/FT-3 vehicle pipeline (register family, embedded
    configs, 27 `.veh`/28 `.rcd`, PaceCar collision accounting) and N39/N40
    likewise deferred. Runtime stays separate; no runtime claim yet.
+5. **N37/FT-2 COMPLETE OFFLINE 2026-12-18 (26/26 unique layouts offline clean;
+   Level 4 offline packages only; runtime N17/N18 separate):** resumed from
+   the G088 park per G096 §3 after the offline E5 hardening WU. Batches 3–5
+   (16 remaining layouts, shared content dir per batch, `jobs=4`, nice/ionice,
+   scratch cleaned, no runtime/package edits):
+   - **FT-T3 clean 5/5** (CuritibaFTruck 1,275, CuritibaFTruckAlt 1,093,
+     Floripa 1,269, Goiania 920, Guapore 1,040 = 5,597 refs, 418.3 s)
+     `formula_truck_track_regen_batch3_curitiba_floripa_goiania_guapore_20261218.json`
+   - **FT-T4 clean 6/6** (InterlagosFTruck 1,477, JacarepaguaOval 1,160,
+     Jacarepagua2005 1,255, JacarepaguaFTruck 1,189, LondrinaFTruck 858,
+     Salvador 888 = 6,827 refs, 501.0 s)
+     `formula_truck_track_regen_batch4_interlagos_jacarepagua_londrina_salvador_20261218.json`
+   - **FT-T5 clean 5/5** (SantaCruz 963, Spielberg 1,848, SpielbergShort
+     1,762, Taruma 659, VeloparkFTruck 1,141 = 6,373 refs, 413.8 s)
+     `formula_truck_track_regen_batch5_santacruz_spielberg_taruma_velopark_20261218.json`
+   All cases: embedded `FTruck.exe` scene provenance, `trk_source=embedded_scn`,
+   skybox normalized, non-empty TRK refs, 0 missing MAS/meshes/scene/GDB/AIW/
+   material problems. Aggregate reconciliation
+   `formula_truck_track_regen_aggregate_20261218.json`: **26/26 clean unique
+   layouts, 18/18 location counts match plan, 32,342 TRK mesh refs total,
+   0 problems**; batch reports 1–5 + aggregate archived, archive synced
+   **2,207 entries / 186,412,464 bytes**. N38/FT-3 vehicles, N39/FT-4
+   metadata/audio/install-tree, N40/FT-5 closure and runtime remain open;
+   no Level 5–7/playability claim.
 
 ## 5. Related docs
 

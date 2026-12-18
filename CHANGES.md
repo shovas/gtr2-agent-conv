@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-18 03:09:39 -0500 - N37/FT-2 Formula Truck tracks COMPLETE OFFLINE: FT-T3..FT-T5 16/16 clean, aggregate 26/26 unique layouts
+
+- **G096 §3 resume complete (offline-only, no runtime/package edits):** remaining 16 Formula Truck 2013 layouts converted/audited with embedded `FTruck.exe` scenes, shared content dir per batch, `jobs=4`, nice/ionice, scratch cleaned. **FT-T3 clean 5/5** (CuritibaFTruck 1,275, CuritibaFTruckAlt 1,093, Floripa 1,269, Goiania 920, Guapore 1,040 = 5,597 TRK mesh refs, 418.3 s); **FT-T4 clean 6/6** (InterlagosFTruck 1,477, JacarepaguaOval 1,160, Jacarepagua2005 1,255, JacarepaguaFTruck 1,189, LondrinaFTruck 858, Salvador 888 = 6,827 refs, 501.0 s); **FT-T5 clean 5/5** (SantaCruz 963, Spielberg 1,848, SpielbergShort 1,762, Taruma 659, VeloparkFTruck 1,141 = 6,373 refs, 413.8 s). Every case embedded `FTruck.exe` provenance, `trk_source=embedded_scn`, skybox normalized, non-empty TRK refs, 0 missing MAS/meshes/scene/GDB/AIW/material problems.
+- **Aggregate reconciliation** `../gtr2-project-archive/conversion-reports/tracks/formula_truck_track_regen_aggregate_20261218.json`: **26/26 clean unique layouts across 18 locations (counts match plan), 32,342 TRK mesh refs, 0 problems**; batch reports 1–5 + aggregate archived; archive synced **2,207 entries / 186,412,464 bytes**. N37 marked **DONE OFFLINE, Level 4 offline packages only** (runtime N17/N18 separate, no playability claim); N38/FT-3 vehicles, N39/FT-4 metadata/audio/install-tree, N40/FT-5 closure remain open. Docs N37 row/card/Sprint 6, conversion-matrix, simulator-coverage, formula-truck topic, changelogs updated; docs/guidance/coverage tests green.
+
 ## 2026-12-18 02:42:30 -0500 - N41/PLAY-1 G096 offline E5-failure hardening: pit-exit corridor/3D telemetry/geometry audit (no runtime/package edits)
 
 - **Guidance G096: ACK → APPLIED.** Accepted E5 attempt 4/4 FAIL classification (pit-exit off-lane/off-surface, not telemetry-map/HAT/load); **no converted Velopark retry** under exhausted budget **4/4 spent**; pit-in 4/4 closed; E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged; **0 runtime attempts, 0 package edits**; converted Velopark playability remains **UNPROVEN** (Wine evidence only; no Level 5–7 claim).
