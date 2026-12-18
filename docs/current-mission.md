@@ -916,7 +916,14 @@ long-term; bounded investigation budgets per step).
   all 5 clean, aggregate 7,100 after vs 0 baseline; progress **SCE 59/70
   layouts** (add Montreal) and **AMS 83/122 AIW-bearing layouts** (add Montreal/
   GP/GP17/ST in MontrealModern; plus 7 additional non-AIW Hockenheim packages
-  clean); remaining layouts staged next.
+  clean). **Staged batch 19
+  (`reiza_track_regen_batch19_santacruz_velocitta_20261217.json`):** SCE
+  SantaCruz/SantaCruz 967 mesh refs (85.7 s) + AMS VeloCitta/VeloCittaCD/
+  VeloCittaTD 933/926/941 mesh refs (88.9 s first / 5.6-8.8 s reuse; all
+  AIW-bearing), all 4 clean, aggregate 3,767 after vs 0 baseline; progress **SCE
+  60/70 layouts** (add SantaCruz) and **AMS 86/122 AIW-bearing layouts** (add
+  VeloCitta/CD/TD; plus 7 additional non-AIW Hockenheim packages clean);
+  remaining layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run

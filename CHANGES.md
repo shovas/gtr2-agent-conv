@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 20:13:45 -0500 - Staged SCE/AMS embedded-scene regeneration batch 19 (4 layouts clean, AIW-bearing)
+
+- Per planner #73 staged full-regeneration work: regenerated+audited SCE `SantaCruz` `SantaCruz` (85.7 s) -> **967 mesh refs**; AMS `VeloCitta` `VeloCitta`, `VeloCittaCD`, `VeloCittaTD` (88.9 s first, 5.6-8.8 s reuse; all AIW-bearing) -> **933, 926, 941 mesh refs**. All 4 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 3,767 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 60/70 layouts**, **AMS 86/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch19_santacruz_velocitta_20261217.json`; archive manifest/README synced (2,064 entries / 147,316,175 bytes; 2,065 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 38.5 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 20:04:02 -0500 - Staged SCE/AMS embedded-scene regeneration batch 18 (5 layouts clean, AIW-bearing)
 
 - Per planner #71 staged full-regeneration work: regenerated+audited SCE `Montreal` `Montreal` (94.5 s; non-exact `montreal1988.scn` mapping) -> **1,266 mesh refs**; AMS `MontrealModern` `Montreal`, `MontrealGP`, `MontrealGP17`, `MontrealST` (82.2 s first, 6.3 s reuse; all AIW-bearing) -> **1,454, 1,457, 1,457, 1,466 mesh refs**. All 5 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 7,100 mesh refs vs 0 before baseline; scratch cleaned.

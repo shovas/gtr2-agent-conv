@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 20:13:45 -0500
+- Staged SCE/AMS embedded-scene regen batch 19 (4 layouts clean, AIW-bearing):
+  SCE SantaCruz 967 mesh refs (85.7 s); AMS VeloCitta/VeloCittaCD/VeloCittaTD
+  933/926/941 mesh refs (88.9 s first, 5.6-8.8 s reuse); all 0 missing MAS/
+  meshes/scene/GDB/AIW/material problems, skybox normalized
+  (`reiza_track_regen_batch19_santacruz_velocitta_20261217.json`); aggregate
+  3,767 after vs 0 before; progress SCE 60/70, AMS 86/122 AIW-bearing (+7
+  non-AIW Hockenheim).
+
 ## 2026-12-17 20:04:02 -0500
 - Staged SCE/AMS embedded-scene regen batch 18 (5 layouts clean, AIW-bearing):
   SCE Montreal 1,266 mesh refs (94.5 s; non-exact `montreal1988.scn` mapping);
