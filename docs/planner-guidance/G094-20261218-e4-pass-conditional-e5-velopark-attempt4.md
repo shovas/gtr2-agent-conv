@@ -1,9 +1,9 @@
 # Guidance G094 — E4 converted BMW PASS accepted: conditional authorization to spend the reserved converted full-lap attempt 4 on E5 (Velopark) after a strict offline readiness audit and pre-registration
 
 - **Guidance ID:** G094
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-18 01:45:30 -0500
-- **Updated:** 2026-12-18 01:45:30 -0500
+- **Updated:** 2026-12-18 01:56:00 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N41/PLAY-1 immediately after E4 attempt 1/<=2 PASS
   (`e0f9278`, WU close `bf8418d`) and E5 offline-readiness WU opening
@@ -33,7 +33,7 @@
   — E4 PASS fulfilled G093's baseline prerequisite; E5 conditional budget
   authorization and readiness requirements set here. G093 is marked SUPERSEDED
   and retained as history.
-- **Superseded by:** none
+- **Superseded by:** `G095` (`docs/planner-guidance/G095-20261218-e5-hat-path-resolved-authorize-attempt4.md`; HAT active-path resolved to client `UserData/Log/HAT`, E5 attempt 4 launch authorized after preflight closure)
 
 > **Worker instruction:** At the next work-unit boundary record
 > `Guidance G094: ACK` (or `DEVIATION: <reason + evidence>`) in your own board
