@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 20:33:08 -0500 - Staged SCE/AMS embedded-scene regeneration batch 21 (4 layouts clean, AIW-bearing)
+
+- Per planner #75 staged full-regeneration work: regenerated+audited SCE `MontrealModern` `Montreal` (88.9 s) -> **1,415 mesh refs**; AMS `Ortona` `Ortona2`, `Ortona3`, `Ortona4` (52.4 s first, 3.9-6.7 s reuse; all AIW-bearing) -> **676, 673, 648 mesh refs**. All 4 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 3,412 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 62/70 layouts**, **AMS 92/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch21_montrealmodern_ortona_20261217.json`; archive manifest/README synced (2,066 entries / 147,326,573 bytes; 2,067 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 38.5 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 20:23:20 -0500 - Staged SCE/AMS embedded-scene regeneration batch 20 (4 layouts clean, AIW-bearing)
 
 - Per planner #74 staged full-regeneration work: regenerated+audited SCE `CampoGrande` `CampoGrande` (83.4 s) -> **1,029 mesh refs**; AMS `Curitiba` `Curitiba1`, `CuritibaAlt`, `CuritibaST` (67.6 s first, 6.2-8.5 s reuse; all AIW-bearing) -> **1,176, 1,171, 1,177 mesh refs**. All 4 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 4,553 mesh refs vs 0 before baseline; scratch cleaned.

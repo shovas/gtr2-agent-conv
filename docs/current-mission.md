@@ -929,7 +929,14 @@ long-term; bounded investigation budgets per step).
   reuse; all AIW-bearing), all 4 clean, aggregate 4,553 after vs 0 baseline;
   progress **SCE 61/70 layouts** (add CampoGrande) and **AMS 89/122 AIW-bearing
   layouts** (add Curitiba1/Alt/ST; plus 7 additional non-AIW Hockenheim packages
-  clean); remaining layouts staged next.
+  clean). **Staged batch 21
+  (`reiza_track_regen_batch21_montrealmodern_ortona_20261217.json`):** SCE
+  MontrealModern/Montreal 1,415 mesh refs (88.9 s) + AMS Ortona2/Ortona3/Ortona4
+  676/673/648 mesh refs (52.4 s first / 3.9-6.7 s reuse; all AIW-bearing), all 4
+  clean, aggregate 3,412 after vs 0 baseline; progress **SCE 62/70 layouts** (add
+  MontrealModern/Montreal) and **AMS 92/122 AIW-bearing layouts** (add Ortona2/3/4;
+  plus 7 additional non-AIW Hockenheim packages clean); remaining layouts staged
+  next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run

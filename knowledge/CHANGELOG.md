@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 20:33:08 -0500
+- Staged SCE/AMS embedded-scene regen batch 21 (4 layouts clean, AIW-bearing):
+  SCE MontrealModern/Montreal 1,415 mesh refs (88.9 s); AMS Ortona2/3/4
+  676/673/648 mesh refs (52.4 s first, 3.9-6.7 s reuse); all 0 missing MAS/
+  meshes/scene/GDB/AIW/material problems, skybox normalized
+  (`reiza_track_regen_batch21_montrealmodern_ortona_20261217.json`); aggregate
+  3,412 after vs 0 before; progress SCE 62/70, AMS 92/122 AIW-bearing (+7
+  non-AIW Hockenheim).
+
 ## 2026-12-17 20:23:20 -0500
 - Staged SCE/AMS embedded-scene regen batch 20 (4 layouts clean, AIW-bearing):
   SCE CampoGrande 1,029 mesh refs (83.4 s); AMS Curitiba1/Alt/ST 1,176/1,171/
