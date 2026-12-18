@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 20:55:03 -0500
+- Staged SCE/AMS embedded-scene regen batch 23 (4 layouts clean, AIW-bearing):
+  SCE Caruaru 835 mesh refs (75.6 s); AMS Buskerud1/2/Ice1 714/840/472 mesh
+  refs (91.0 s first, 8.5-9.3 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/
+  material problems, skybox normalized
+  (`reiza_track_regen_batch23_caruaru_buskerud_20261217.json`); aggregate 2,861
+  after vs 0 before; progress SCE 64/70, AMS 98/122 AIW-bearing (+7 non-AIW
+  Hockenheim).
+
 ## 2026-12-17 20:44:39 -0500
 - Staged SCE/AMS embedded-scene regen batch 22 (4 layouts clean, AIW-bearing):
   SCE BolognaHistoric 1,551 mesh refs (112.1 s); AMS Velopark/Velopark2/

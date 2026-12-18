@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 20:55:03 -0500 - Staged SCE/AMS embedded-scene regeneration batch 23 (4 layouts clean, AIW-bearing)
+
+- Per planner #77 staged full-regeneration work: regenerated+audited SCE `Caruaru` `Caruaru` (75.6 s) -> **835 mesh refs**; AMS `Buskerud` `Buskerud1`, `Buskerud2`, `BuskerudIce1` (91.0 s first, 8.5-9.3 s reuse; all AIW-bearing) -> **714, 840, 472 mesh refs**. All 4 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 2,861 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 64/70 layouts**, **AMS 98/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch23_caruaru_buskerud_20261217.json`; archive manifest/README synced (2,068 entries / 147,336,854 bytes; 2,069 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 39.7 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 20:44:39 -0500 - Staged SCE/AMS embedded-scene regeneration batch 22 (4 layouts clean, AIW-bearing)
 
 - Per planner #76 staged full-regeneration work: regenerated+audited SCE `BolognaHistoric` `BolognaHistoric` (112.1 s) -> **1,551 mesh refs**; AMS `Velopark` `Velopark`, `Velopark2`, `VeloparkST` (111.9 s first, 5.9-13.1 s reuse; all AIW-bearing; non-exact `Velopark1.scn` mapping) -> **1,009, 1,015, 1,018 mesh refs**. All 4 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 4,593 mesh refs vs 0 before baseline; scratch cleaned.
