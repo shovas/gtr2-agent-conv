@@ -169,6 +169,120 @@ class HatSafetyTest(unittest.TestCase):
         self.assertEqual(media_tool.terrain_triangles_from_gmt(
             entries[0].data, entries[0].name, surface_prefixes=("ROAD",)), [])
 
+    def test_trk_mesh_target_flags_and_layered_sampler(self):
+        flags = media_tool.trk_mesh_target_flags(
+            "// comment MeshFile=Ignored.gmt HATTarget=True\n"
+            "  MeshFile=Sub\\Road.GMT HATTarget=True CollTarget=True // c\n"
+            "Instance=\n{\n  MeshFile=road.gmt HATTarget=False CollTarget=True\n"
+            "  MeshFile=Background.gmt HATTarget=False CollTarget=False\n"
+            "  MeshFile=NoFlags.gmt\n}\n")
+        self.assertEqual(flags["road.gmt"]["hat_target"], True)
+        self.assertEqual(flags["road.gmt"]["coll_target"], True)
+        self.assertEqual(flags["road.gmt"]["instances"], 2)
+        self.assertFalse(flags["background.gmt"]["hat_target"])
+        self.assertFalse(flags["background.gmt"]["coll_target"])
+        self.assertIsNone(flags["noflags.gmt"]["hat_target"])
+        self.assertNotIn("ignored.gmt", flags)
+
+        # Overlapping layers: highest priority wins even when background has
+        # many more triangles; same-priority layers cluster by tolerance and
+        # choose the largest cluster, then the lower near-surface tie.
+        def flat(h, size=2.0):
+            return ((-size, h, -size), (size, h, -size),
+                    (-size, h, size)), ((-size, h, -size),
+                                       (size, h, -size), (size, h, size))
+        road_a, road_b = flat(5.0)
+        bg_a, bg_b = flat(25.0)
+        sampler = media_tool.TerrainSampler(
+            [road_a, road_b, bg_a, bg_b], priorities=[2, 2, 0, 0],
+            cluster_tolerance=2.0)
+        self.assertEqual(sampler.hits(0.0, 0.0),
+                         [(0, 25.0), (0, 25.0), (2, 5.0), (2, 5.0)])
+        self.assertEqual(sampler.sample(0.0, 0.0), 5.0)
+        # Equal-priority: 2 hits at 5 m beat 1 at 25 m; single each tie lower.
+        s2 = media_tool.TerrainSampler(
+            [road_a, road_b, bg_a], priorities=[1, 1, 1],
+            cluster_tolerance=2.0)
+        self.assertEqual(s2.sample(0.0, 0.0), 5.0)
+        s3 = media_tool.TerrainSampler([road_a, bg_a], priorities=[1, 1],
+                                       cluster_tolerance=2.0)
+        self.assertEqual(s3.sample(0.0, 0.0), 5.0)
+        # Tolerance boundary: 6.9 m joins 5 m (cluster median 5.95);
+        # 7.1 m is a separate lower-priority-sized tie -> lower 5 m wins.
+        near_a, _ = flat(6.9)
+        far_a, _ = flat(7.1)
+        self.assertAlmostEqual(media_tool.TerrainSampler(
+            [road_a, near_a], cluster_tolerance=2.0).sample(0.0, 0.0),
+            5.95, places=3)
+        self.assertEqual(media_tool.TerrainSampler(
+            [road_a, far_a], cluster_tolerance=2.0).sample(0.0, 0.0), 5.0)
+        # Steep vertical + tiny projected sliver triangles are ignored.
+        wall = ((-1.0, 0.0, -1.0), (-1.0, 20.0, -1.0),
+                (1.0, 20.0, 1.0))
+        sliver = ((0.0, 9.0, 0.0), (0.0001, 9.0, 0.0),
+                  (0.0, 9.0, 0.0001))
+        s4 = media_tool.TerrainSampler(
+            [road_a, wall, sliver], cluster_tolerance=2.0,
+            min_normal_up=0.5, min_projected_area=1e-4)
+        self.assertEqual(s4.sample(0.0, 0.0), 5.0)
+        # NaN records never leak into hits; priority length is validated.
+        bad = ((float("nan"), 1.0, 0.0), (1.0, 1.0, 0.0),
+               (0.0, 1.0, 1.0))
+        self.assertIsNone(media_tool.TerrainSampler([bad]).sample(0.1, 0.1))
+        with self.assertRaises(ValueError):
+            media_tool.TerrainSampler([road_a], priorities=[1, 2])
+
+    def test_layered_archive_overlay_donington_improves_aiw_and_generation(self):
+        loc = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Donington"
+        arc = loc / "Donington.gtr"
+        trk = loc / "4Donington.trk"
+        aiw = loc / "4Donington.AIW"
+        if not (arc.is_file() and trk.is_file() and aiw.is_file()):
+            self.skipTest("GTR2 Donington corpus not present")
+        tris, priorities, stats = media_tool.terrain_layers_from_archive(
+            arc, trk=trk, min_normal_up=0.5, min_projected_area=1e-4)
+        self.assertTrue(stats["trk_metadata"])
+        self.assertFalse(stats["trk_filter_fallback"])
+        self.assertGreater(stats["skipped_unreferenced_gmts"], 0)
+        self.assertGreater(stats["skipped_background_gmts"], 0)
+        self.assertGreater(stats["priority_counts"]["2"], 0)
+        self.assertGreater(stats["priority_counts"]["1"], 0)
+        self.assertLess(stats["triangles"], 100000)
+        self.assertLess(len(priorities), 100000)
+        # All three known overlap waypoints with background at +25 m now use
+        # the HATTarget road layer (baseline raw max error can be >2 m).
+        err = media_tool.terrain_sampler_aiw_error(
+            tris, aiw, priorities=priorities, cluster_tolerance=2.0)
+        self.assertEqual(err["hits"], err["waypoints"])
+        self.assertLess(err["median_abs_error"], 0.2)
+        self.assertLess(err["p90_abs_error"], 0.2)
+        self.assertLess(err["max_abs_error"], 0.2)
+        # Deterministic extraction order and priority list.
+        tris2, priorities2, stats2 = media_tool.terrain_layers_from_archive(
+            arc, trk=trk, min_normal_up=0.5, min_projected_area=1e-4)
+        self.assertEqual(priorities, priorities2)
+        self.assertEqual(tris, tris2)
+        self.assertEqual(stats, stats2)
+        # Bounded generation on the same-layout Donington template is
+        # deterministic/valid/safe with layers + tolerance clustering.
+        hat_path = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated"
+                    / "4Donington.hat")
+        if not hat_path.is_file():
+            self.skipTest("GTR2 Donington HAT template not present")
+        template = gzip_simbin_tool.decompress(str(hat_path))
+        payload, gen = media_tool.generate_hat_from_mesh_triangles(
+            template, tris, priorities=priorities, cluster_tolerance=2.0,
+            max_samples=1200, max_triangles=2000)
+        self.assertIsNotNone(payload)
+        self.assertTrue(gen["generated"])
+        self.assertTrue(gen["priorities_used"])
+        self.assertEqual(media_tool.validate_hat(payload), [])
+        self.assertEqual(hat_safety.hat_safety_problems(payload), [])
+        payload2, _ = media_tool.generate_hat_from_mesh_triangles(
+            template, tris, priorities=priorities, cluster_tolerance=2.0,
+            max_samples=1200, max_triangles=2000)
+        self.assertEqual(payload, payload2)
+
     def test_optional_thresholds_enforced(self):
         # With thresholds sufficiently large, stock data passes; tiny limits
         # trigger the explicit edge/needle checks.

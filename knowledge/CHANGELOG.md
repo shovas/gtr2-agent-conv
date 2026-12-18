@@ -1,5 +1,29 @@
 # Knowledge changelog
 
+## 2026-12-18 10:08:18 -05:00
+- G104 offline N13 mesh-derived HAT overlay/tolerance follow-up (no runtime;
+  no fresh budget; G103 residual accepted/no shape-mismatch mapping; G102
+  crash blocker preserved): Donington concrete overlap failure (230/965 AIW
+  waypoints with background/road layers +18-28 m; baseline 412 terrain
+  GMTs/223,979 tris incl 225 background +58 unreferenced GMTs); added
+  `trk_mesh_target_flags()` + `terrain_layers_from_archive()` (priority
+  2=HATTarget/1=CollTarget/0=unknown, excludes background/unreferenced,
+  steep/sliver filter, deterministic order) and optional priorities/tolerance
+  clustering (2 m, largest cluster, tie lower) in `TerrainSampler`/sampling/
+  generation (default 0.0 preserves legacy; AIW remains default, opt-in).
+  Donington layered extraction 277 GMTs/54,004 tris (priority 2=28,392,
+  1=25,612), AIW max error 2.730->0.133 m (median 0.100/p90 0.102),
+  deterministic 20,000-poly gen validate/safety clean (3,598 hits/26 missing/
+  962,049 B; edge p50 10.99/p90 24.97/max 147.25 m; needle 0.002 unchanged;
+  include_background 3,601/23). Tests `test_hat_safety` 8 tests (+2 G104) +
+  metamorphic 13 OK; targeted 32 OK; quick 485/60
+  0/0/8 58.2 s (earlier 47.9 s); normal 703/83
+  0/0/10 719.8 s. Probe
+  `../gtr2-project-archive/conversion-reports/tracks/hat_mesh_overlay_tolerance_20261218.json`;
+  archive synced 2581 entries / 1,035,197,614 bytes. Runtime HAT
+  loading unvalidated (N17/N18); leaf-tail/stock-template p90 caveats remain;
+  budgets unchanged; no push.
+
 ## 2026-12-18 09:37:52 -0500
 - G103 WU-17/WU-18 bounded result reviewed/accepted (`c97db6b`, `52c5ffa`,
   `e276fe1`; locks released, tree clean): 26/26 N37 layouts audited and

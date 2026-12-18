@@ -5275,6 +5275,28 @@ board/work-unit evidence (§§3.2–3.3).
 
 ---
 
+---
+
+## Worker session 2026-12-18 09:39 -0500 (G104 offline N13 mesh-derived HAT terrain/safety follow-up; no runtime)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation; new ACTIVE guidance **G104** accepts G103 N37 bounded closure/2-of-26 clean with explicit shape-gap residuals and pivots to bounded offline-only N13 mesh-derived HAT terrain/safety overlay/clustering/tolerance work; **no GTR2/Wine launch, no runtime attempt/fresh budget, no sandbox/package restage, no G102 crash-evidence mutation, no unsafe shape-mismatch N37 mappings**; HAT generation remains opt-in, AIW default) (protocol §1.1)
+- Previous hat: Worker G103 WU-17/WU-18 closed COMPLETE at `52c5ffa`/`e276fe1`; TEST+CONVERSION locks released 09:32:38; tree clean at claim
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-18 09:39:31 -0500 (no other ACTIVE Worker claim observed; Planner G104 closed)
+- Task: **G104 offline N13 mesh-derived HAT terrain/safety WU** — review `media_tool.py` HAT/terrain helpers + `hat_safety.py` + tests + prior Donington baseline; establish concrete overlapping off-track/background geometry failure case; implement deterministic bounded tolerance/clustering/overlay/layer-priority strategy (opt-in/API/AIW-default preserved, no fabricated heights/hard-coded track hacks); add focused synthetic/stock tests; run bounded offline measured probe/comparison vs stock HAT/Donington baseline (or explicit measured limit/negative result); update N13/N41-adjacent mission notes, negative-results/format-findings/topic if applicable, testing-protocol if counts change, CHANGES/knowledge CHANGELOG, archive MANIFEST/README sync; targeted + quick green (normal if shared/risky warrants); record `Guidance G104: ACK -> APPLIED`; release locks; commit path-scoped; no push; stop for Planner review
+- Claimed files: `media_tool.py`, `hat_safety.py`, related tests (`tests/test_hat_safety.py`, `tests/test_media_tool.py`, `tests/test_hat_metamorphic.py` if needed), `docs/current-mission.md`, `docs/negative-results-index.md`, `docs/format-findings.md`, `knowledge/topics/hat.md`, `knowledge/INDEX.md` (only if new/index update needed), `docs/testing-protocol.md` if counts change, `docs/conversion-matrix.md`/`docs/simulator-coverage.md` only if needed, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); archive probe report under `../gtr2-project-archive/conversion-reports/tracks/` (existing HAT probe path); scratch under `${TMPDIR:-/tmp}/opencode/` dated mktemp dirs
+- Locks: **TEST LOCK claimed 2026-12-18 09:39:31 -0500** (targeted/quick/normal tests); no CONVERSION lock (read-only corpus probe only; no package regeneration); no RUNTIME lock
+- Started: 2026-12-18 09:39:31 -0500
+- **Guidance G104: ACK (bounded offline N13 HAT terrain/safety overlay/clustering/tolerance work; no runtime/fresh budget; G103 residual accepted/no unsafe mapping; G102 crash blocker preserved/paused).**
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-19 | N13 review + concrete overlap/off-track/background failure case established with data; intended invariant/fix stated | IN PROGRESS | pending | TEST lock held 2026-12-18 09:39:31 -0500 |
+  | WU-20 | Deterministic bounded tolerance/clustering/overlay/layer-priority strategy + focused tests + measured offline probe/report (or explicit negative/limit) + docs/changelogs/archive/board/tests; locks released; commit; stop for Planner review | PENDING | pending | no runtime launch; AIW remains default/opt-in preserved |
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>

@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import struct
 import sys
 import wave
@@ -1043,16 +1044,62 @@ def hat_samples_from_aiw(data: str | Path, subdivisions: int = 4,
     return samples
 
 
+def trk_mesh_target_flags(trk: str | Path | bytes | dict) -> dict[str, dict]:
+    """Parse TRK ``MeshFile=`` HATTarget/CollTarget flags (N13 overlay).
+
+    Returns lowercase basename -> ``{'hat_target': bool|None,
+    'coll_target': bool|None, 'instances': int}``.  Multiple instances of the
+    same mesh merge with any-True winning; flags absent from a line stay None.
+    Accepts a TRK path, raw text/bytes, or an already-parsed mapping.
+    """
+    if isinstance(trk, dict):
+        return trk
+    if isinstance(trk, (str, Path)) and Path(trk).is_file():
+        text = Path(trk).read_text(encoding="latin-1", errors="replace")
+    elif isinstance(trk, bytes):
+        text = trk.decode("latin-1", errors="replace")
+    else:
+        text = str(trk)
+    out: dict[str, dict] = {}
+    for raw_line in text.splitlines():
+        line = raw_line.split("//", 1)[0]
+        m = re.match(r"\s*MeshFile\s*=\s*(\S+)(.*)$", line, re.I)
+        if not m:
+            continue
+        base = Path(m.group(1).replace("\\", "/")).name.lower()
+        tail = m.group(2)
+
+        def flag(word: str):
+            fm = re.search(rf"{word}\s*=\s*(True|False)", tail, re.I)
+            return (fm.group(1).lower() == "true") if fm else None
+
+        item = out.setdefault(base, {
+            "hat_target": None, "coll_target": None, "instances": 0})
+        item["instances"] += 1
+        for key, value in (("hat_target", flag("HATTarget")),
+                           ("coll_target", flag("CollTarget"))):
+            if value is None:
+                continue
+            if item[key] is None:
+                item[key] = value
+            elif value:
+                item[key] = True
+    return out
+
+
 def terrain_triangles_from_gmt(data: bytes, name: str = "",
                                *, surface_prefixes: tuple[str, ...] | None = None,
-                               min_normal_up: float = 0.0) -> list:
+                               min_normal_up: float = 0.0,
+                               min_projected_area: float = 0.0) -> list:
     """Extract world-space triangles from terrain-material GMT meshes.
 
     Each triangle is a 3-tuple of ``(x, y, z)`` vertex positions. Material
     selection uses the surface prefixes from ``validate_materials`` unless
     *surface_prefixes* is supplied (an empty tuple disables filtering, useful
     for synthetic tests). ``min_normal_up`` optionally rejects steep/side
-    triangles (normal |ny|/|n| >= threshold).
+    triangles (normal |ny|/|n| >= threshold). ``min_projected_area`` rejects
+    sliver/vertical triangles by their (x,z) projected area (m^2; 0 keeps the
+    historical behavior).
     """
     import gmt_format
     if surface_prefixes is None:
@@ -1087,13 +1134,21 @@ def terrain_triangles_from_gmt(data: bytes, name: str = "",
                 continue
             if min_normal_up > 0.0 and abs(ny) / length < min_normal_up:
                 continue
+            if min_projected_area > 0.0:
+                projected = abs(
+                    (pb[0] - pa[0]) * (pc[2] - pa[2])
+                    - (pc[0] - pa[0]) * (pb[2] - pa[2])) * 0.5
+                if projected <= min_projected_area:
+                    continue
             triangles.append((pa, pb, pc))
     return triangles
 
 
 def terrain_triangles_from_archive(path: str | Path, *,
                                    surface_prefixes: tuple[str, ...] | None = None,
-                                   min_normal_up: float = 0.0) -> tuple[list, dict]:
+                                   min_normal_up: float = 0.0,
+                                   min_projected_area: float = 0.0
+                                   ) -> tuple[list, dict]:
     """Extract terrain triangles from every ``.gmt`` in a MAS/GTR archive."""
     import mas_tool
     _mtype, entries = mas_tool.read_archive(path)
@@ -1107,7 +1162,8 @@ def terrain_triangles_from_archive(path: str | Path, *,
         try:
             found = terrain_triangles_from_gmt(
                 entry.data, entry.name, surface_prefixes=surface_prefixes,
-                min_normal_up=min_normal_up)
+                min_normal_up=min_normal_up,
+                min_projected_area=min_projected_area)
         except Exception:
             stats["parse_errors"] += 1
             continue
@@ -1118,12 +1174,123 @@ def terrain_triangles_from_archive(path: str | Path, *,
     return triangles, stats
 
 
-class TerrainSampler:
-    """Spatial grid for vertical height sampling over terrain triangles."""
+def terrain_layers_from_archive(path: str | Path, *,
+                                trk=None,
+                                surface_prefixes: tuple[str, ...] | None = None,
+                                min_normal_up: float = 0.5,
+                                min_projected_area: float = 1e-4,
+                                include_unreferenced: bool = False,
+                                include_background: bool = False
+                                ) -> tuple[list, list[int], dict]:
+    """Extract layer-prioritized terrain triangles using TRK metadata (N13).
 
-    def __init__(self, triangles, cell_size: float = 25.0):
+    When a TRK is supplied, only meshes referenced by its ``MeshFile=`` lines
+    are considered by default (unreferenced archive GMTs are excluded), and
+    priorities encode near-surface intent: 2 = ``HATTarget=True``, 1 =
+    ``CollTarget=True`` (and not HATTarget), 0 = referenced mesh with no
+    explicit target flags. Explicit ``HATTarget=False CollTarget=False``
+    background meshes are excluded unless *include_background*; unreferenced
+    meshes are excluded unless *include_unreferenced*. Steep/vertical and
+    xz-projected sliver triangles are filtered by *min_normal_up* /
+    *min_projected_area*. Returns ``(triangles, priorities, stats)`` in
+    deterministic archive-entry order; if a TRK filter selects no triangles the
+    function falls back to the unfiltered archive extraction and records that.
+    """
+    import mas_tool
+    flags_map = trk_mesh_target_flags(trk) if trk is not None else None
+    _mtype, entries = mas_tool.read_archive(path)
+    gmt_entries = sorted(
+        (e for e in entries if e.name.lower().endswith(".gmt")),
+        key=lambda e: (Path(e.name.replace("\\", "/")).name.lower(), e.name))
+    triangles: list = []
+    priorities: list[int] = []
+    stats = {
+        "gmts": 0, "gmts_with_terrain": 0, "parse_errors": 0,
+        "triangles": 0, "trk_metadata": flags_map is not None,
+        "skipped_unreferenced_gmts": 0, "skipped_background_gmts": 0,
+        "priority_counts": {"0": 0, "1": 0, "2": 0},
+        "min_normal_up": min_normal_up,
+        "min_projected_area": min_projected_area,
+        "trk_filter_fallback": False,
+    }
+    for entry in gmt_entries:
+        stats["gmts"] += 1
+        base = Path(entry.name.replace("\\", "/")).name.lower()
+        priority = 0
+        if flags_map is not None:
+            flags = flags_map.get(base)
+            if flags is None:
+                if not include_unreferenced:
+                    stats["skipped_unreferenced_gmts"] += 1
+                    continue
+            else:
+                hat = flags.get("hat_target")
+                coll = flags.get("coll_target")
+                if hat is True:
+                    priority = 2
+                elif coll is True:
+                    priority = 1
+                elif hat is False and coll is False:
+                    if not include_background:
+                        stats["skipped_background_gmts"] += 1
+                        continue
+                    priority = 0
+                else:
+                    priority = 0
+        try:
+            found = terrain_triangles_from_gmt(
+                entry.data, entry.name, surface_prefixes=surface_prefixes,
+                min_normal_up=min_normal_up,
+                min_projected_area=min_projected_area)
+        except Exception:
+            stats["parse_errors"] += 1
+            continue
+        if found:
+            stats["gmts_with_terrain"] += 1
+            triangles.extend(found)
+            priorities.extend([priority] * len(found))
+    stats["triangles"] = len(triangles)
+    for value in priorities:
+        stats["priority_counts"][str(value)] += 1
+    if not triangles and flags_map is not None and not include_unreferenced:
+        fallback = terrain_layers_from_archive(
+            path, trk=None, surface_prefixes=surface_prefixes,
+            min_normal_up=min_normal_up,
+            min_projected_area=min_projected_area,
+            include_unreferenced=True, include_background=True)
+        fallback[2]["trk_filter_fallback"] = True
+        return fallback
+    return triangles, priorities, stats
+
+
+class TerrainSampler:
+    """Spatial grid for vertical height sampling over layered terrain triangles.
+
+    ``priorities`` optionally maps each triangle to a layer priority (higher
+    wins; e.g. 2=HATTarget, 1=CollTarget, 0=other). At a query point the
+    highest available priority layer is used, then heights are grouped into
+    deterministic tolerance clusters (gap > ``cluster_tolerance`` starts a new
+    cluster); the largest cluster wins, with ties preferring the lower
+    near-surface cluster. Only transparently documented, finite heights are
+    returned. ``cluster_tolerance=0`` and default priorities preserve raw
+    multi-hit behavior except for the corrected even-count median.
+    """
+
+    def __init__(self, triangles, cell_size: float = 25.0, priorities=None,
+                 cluster_tolerance: float = 0.0,
+                 min_normal_up: float = 0.0,
+                 min_projected_area: float = 0.0):
         self.triangles = list(triangles)
+        if priorities is None:
+            self.priorities = [0] * len(self.triangles)
+        else:
+            self.priorities = [int(value) for value in priorities]
+            if len(self.priorities) != len(self.triangles):
+                raise ValueError("priorities length must match triangles")
         self.cell_size = max(1e-3, float(cell_size))
+        self.cluster_tolerance = max(0.0, float(cluster_tolerance))
+        self.min_normal_up = max(0.0, float(min_normal_up))
+        self.min_projected_area = max(0.0, float(min_projected_area))
         self.grid: dict[tuple[int, int], list[int]] = {}
         cell = self.cell_size
         for ti, (a, b, c) in enumerate(self.triangles):
@@ -1132,17 +1299,37 @@ class TerrainSampler:
             minz = min(a[2], b[2], c[2])
             maxz = max(a[2], b[2], c[2])
             if not all(math.isfinite(v) for v in
-                       (minx, maxx, minz, maxz)):
+                       (minx, maxx, minz, maxz, a[1], b[1], c[1])):
                 continue
+            if self.min_normal_up > 0.0 or self.min_projected_area > 0.0:
+                ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+                vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
+                nx, ny, nz = (uy * vz - uz * vy, uz * vx - ux * vz,
+                              ux * vy - uy * vx)
+                length = math.sqrt(nx * nx + ny * ny + nz * nz)
+                if length < 1e-12:
+                    continue
+                if (self.min_normal_up > 0.0
+                        and abs(ny) / length < self.min_normal_up):
+                    continue
+                projected = abs((b[0] - a[0]) * (c[2] - a[2])
+                                - (c[0] - a[0]) * (b[2] - a[2])) * 0.5
+                if (self.min_projected_area > 0.0
+                        and projected <= self.min_projected_area):
+                    continue
             for gx in range(int(math.floor(minx / cell)),
                             int(math.floor(maxx / cell)) + 1):
                 for gz in range(int(math.floor(minz / cell)),
                                 int(math.floor(maxz / cell)) + 1):
                     self.grid.setdefault((gx, gz), []).append(ti)
 
-    def heights(self, x: float, z: float) -> list[float]:
+    def hits(self, x: float, z: float) -> list[tuple[int, float]]:
+        """Return deterministic ``(priority, height)`` vertical hits."""
+        if not (math.isfinite(x) and math.isfinite(z)):
+            return []
         cell = self.cell_size
-        hits = []
+        hits: list[tuple[int, float]] = []
+        min_det = max(1e-12, 2.0 * self.min_projected_area)
         for ti in self.grid.get((int(math.floor(x / cell)),
                                  int(math.floor(z / cell))), ()):
             a, b, c = self.triangles[ti]
@@ -1150,33 +1337,58 @@ class TerrainSampler:
             x2, z2 = b[0], b[2]
             x3, z3 = c[0], c[2]
             det = (z2 - z3) * (x1 - x3) + (x3 - x2) * (z1 - z3)
-            if abs(det) < 1e-12:
+            if abs(det) < min_det:
                 continue
             l1 = ((z2 - z3) * (x - x3) + (x3 - x2) * (z - z3)) / det
             l2 = ((z3 - z1) * (x - x3) + (x1 - x3) * (z - z3)) / det
             l3 = 1.0 - l1 - l2
             if l1 >= -1e-6 and l2 >= -1e-6 and l3 >= -1e-6:
-                hits.append(l1 * a[1] + l2 * b[1] + l3 * c[1])
+                height = l1 * a[1] + l2 * b[1] + l3 * c[1]
+                if math.isfinite(height):
+                    hits.append((self.priorities[ti], height))
+        hits.sort(key=lambda item: (item[0], item[1]))
         return hits
 
+    def heights(self, x: float, z: float) -> list[float]:
+        return [height for _priority, height in self.hits(x, z)]
+
     def sample(self, x: float, z: float, selection: str = "median"):
-        hits = self.heights(x, z)
+        hits = self.hits(x, z)
         if not hits:
             return None
+        max_priority = max(priority for priority, _height in hits)
+        heights = sorted(height for priority, height in hits
+                         if priority == max_priority)
+        if not heights:
+            return None
+        if self.cluster_tolerance > 0.0 and len(heights) > 1:
+            clusters: list[list[float]] = []
+            for height in heights:
+                if (not clusters
+                        or height - clusters[-1][-1] > self.cluster_tolerance):
+                    clusters.append([height])
+                else:
+                    clusters[-1].append(height)
+            heights = max(clusters, key=lambda c: (len(c), -c[0]))
         if selection == "median":
-            hits.sort()
-            return hits[len(hits) // 2]
+            n = len(heights)
+            if n % 2:
+                return heights[n // 2]
+            return 0.5 * (heights[n // 2 - 1] + heights[n // 2])
         if selection == "min":
-            return min(hits)
+            return heights[0]
         if selection == "max":
-            return max(hits)
+            return heights[-1]
         raise ValueError(f"unknown selection {selection!r}")
-
 
 def hat_mesh_samples(template: bytes, triangles, *,
                      selection: str = "median",
                      cell_size: float = 25.0,
-                     max_samples: int | None = None) -> tuple[list, dict]:
+                     max_samples: int | None = None,
+                     priorities=None,
+                     cluster_tolerance: float = 0.0,
+                     min_normal_up: float = 0.0,
+                     min_projected_area: float = 0.0) -> tuple[list, dict]:
     """Resample a template HAT's record grid from terrain mesh triangles.
 
     Returns ``(samples, stats)`` where samples are ``(x, height, z)`` for each
@@ -1193,7 +1405,11 @@ def hat_mesh_samples(template: bytes, triangles, *,
     total = counts[2]
     if 48 + 16 * total > len(body):
         return [], {"error": "template record table is truncated"}
-    sampler = TerrainSampler(triangles, cell_size=cell_size)
+    sampler = TerrainSampler(
+        triangles, cell_size=cell_size, priorities=priorities,
+        cluster_tolerance=cluster_tolerance,
+        min_normal_up=min_normal_up,
+        min_projected_area=min_projected_area)
     samples = []
     errors = []
     missing = 0
@@ -1224,6 +1440,10 @@ def hat_mesh_samples(template: bytes, triangles, *,
         "hits": len(samples),
         "missing": missing,
         "selection": selection,
+        "priorities_used": priorities is not None,
+        "cluster_tolerance": cluster_tolerance,
+        "min_normal_up": min_normal_up,
+        "min_projected_area": min_projected_area,
         "median_abs_error_vs_template": pct(0.5),
         "p90_abs_error_vs_template": pct(0.9),
         "max_abs_error_vs_template": (
@@ -1232,7 +1452,11 @@ def hat_mesh_samples(template: bytes, triangles, *,
 
 
 def terrain_sampler_aiw_error(triangles, aiw, *, selection: str = "median",
-                              cell_size: float = 25.0) -> dict:
+                              cell_size: float = 25.0,
+                              priorities=None,
+                              cluster_tolerance: float = 0.0,
+                              min_normal_up: float = 0.0,
+                              min_projected_area: float = 0.0) -> dict:
     """Compare sampled mesh terrain heights with AIW waypoint elevations.
 
     The template HAT's height field is not a reliable independent ground truth
@@ -1251,7 +1475,11 @@ def terrain_sampler_aiw_error(triangles, aiw, *, selection: str = "median",
             if isinstance(aiw, str) and "\n" not in aiw and Path(aiw).is_file()
             else str(aiw))
     parsed = simbin_text_tool.parse_aiw(text)
-    sampler = TerrainSampler(triangles, cell_size=cell_size)
+    sampler = TerrainSampler(
+        triangles, cell_size=cell_size, priorities=priorities,
+        cluster_tolerance=cluster_tolerance,
+        min_normal_up=min_normal_up,
+        min_projected_area=min_projected_area)
     waypoints = hits = missing = 0
     errors: list[float] = []
     deltas: list[float] = []
@@ -1282,6 +1510,10 @@ def terrain_sampler_aiw_error(triangles, aiw, *, selection: str = "median",
         "missing": missing,
         "selection": selection,
         "cell_size": cell_size,
+        "priorities_used": priorities is not None,
+        "cluster_tolerance": cluster_tolerance,
+        "min_normal_up": min_normal_up,
+        "min_projected_area": min_projected_area,
         "median_abs_error": pct(errors, 0.5),
         "p90_abs_error": pct(errors, 0.9),
         "max_abs_error": round(errors[-1], 4) if errors else None,
@@ -1294,7 +1526,11 @@ def generate_hat_from_mesh_triangles(template: bytes, triangles, *,
                                      selection: str = "median",
                                      cell_size: float = 25.0,
                                      max_samples: int | None = 4000,
-                                     max_triangles: int = 20000
+                                     max_triangles: int = 20000,
+                                     priorities=None,
+                                     cluster_tolerance: float = 0.0,
+                                     min_normal_up: float = 0.0,
+                                     min_projected_area: float = 0.0
                                      ) -> tuple[bytes | None, dict]:
     """Opt-in HAT generation from terrain mesh triangles at template records.
 
@@ -1304,7 +1540,10 @@ def generate_hat_from_mesh_triangles(template: bytes, triangles, *,
     """
     samples, stats = hat_mesh_samples(
         template, triangles, selection=selection, cell_size=cell_size,
-        max_samples=max_samples)
+        max_samples=max_samples, priorities=priorities,
+        cluster_tolerance=cluster_tolerance,
+        min_normal_up=min_normal_up,
+        min_projected_area=min_projected_area)
     if len(samples) < 3:
         stats["generated"] = False
         return None, stats
