@@ -4593,6 +4593,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Started: 2026-12-17 23:40:48 -0500
 - Status: ACTIVE
 
+## Worker session 2026-12-17 23:43 -0500 (FormulaTruck N37/FT-2 batch FT-T2 CampoGrande+Caruaru+Cascavel+Cordoba)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; no published planner-guidance file yet — planner 23:40 session protocol WIP `docs/multi-agent-protocol.md` uncommitted/untouched; continue mission N37/FT-2 FT-T2) (protocol §1.1)
+- Previous hat: prior worker session 23:37 closed (FT-T1 clean 6/6, 7/26 offline clean at `68f5d75`; tree clean except planner WIP)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 23:43 -0500 (planner concurrent documentation WIP `docs/multi-agent-protocol.md` left untouched)
+- Task: N37/FT-2 batch **FT-T2** — regenerate/audit 4 Formula Truck layouts (CampoGrande, Caruaru, Cascavel, Cordoba) via embedded `FTruck.exe` scenes with shared content dir, `jobs=4`; require scn_source embedded:FTruck.exe, non-empty TRK mesh refs, 0 trk_scene_problems and 0 missing MAS/meshes/GDB/AIW/material problems; archive batch report + manifest sync; update mission/topic/coverage/matrix progress (no Level 4 until 26/26); scratch clean; no runtime claim
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `knowledge/topics/formula-truck-2013.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); batch report under `../gtr2-project-archive/conversion-reports/tracks/` (outside git)
+- Locks: CONVERSION lock claimed for FormulaTruck FT-T2 batch (4 layouts, `jobs=4`, shared scratch content dir); TEST LOCK quick claimed for post-batch docs consistency/coverage checks; no RUNTIME lock
+- Started: 2026-12-17 23:43 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | FT-T2 batch: build/audit 4 CampoGrande+Caruaru+Cascavel+Cordoba layouts with shared content dir jobs=4; all clean with embedded FTruck.exe provenance and 0 problems; archive report + manifest sync; docs progress updated; quick docs/coverage checks green; scratch cleaned | IN PROGRESS | none | board entry at 2026-12-17 23:43 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
