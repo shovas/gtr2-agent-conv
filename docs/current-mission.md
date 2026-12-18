@@ -922,8 +922,14 @@ long-term; bounded investigation budgets per step).
   VeloCittaTD 933/926/941 mesh refs (88.9 s first / 5.6-8.8 s reuse; all
   AIW-bearing), all 4 clean, aggregate 3,767 after vs 0 baseline; progress **SCE
   60/70 layouts** (add SantaCruz) and **AMS 86/122 AIW-bearing layouts** (add
-  VeloCitta/CD/TD; plus 7 additional non-AIW Hockenheim packages clean);
-  remaining layouts staged next.
+  VeloCitta/CD/TD; plus 7 additional non-AIW Hockenheim packages clean). **Staged
+  batch 20 (`reiza_track_regen_batch20_campogrande_curitiba_20261217.json`):**
+  SCE CampoGrande/CampoGrande 1,029 mesh refs (83.4 s) + AMS Curitiba1/
+  CuritibaAlt/CuritibaST 1,176/1,171/1,177 mesh refs (67.6 s first / 6.2-8.5 s
+  reuse; all AIW-bearing), all 4 clean, aggregate 4,553 after vs 0 baseline;
+  progress **SCE 61/70 layouts** (add CampoGrande) and **AMS 89/122 AIW-bearing
+  layouts** (add Curitiba1/Alt/ST; plus 7 additional non-AIW Hockenheim packages
+  clean); remaining layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run

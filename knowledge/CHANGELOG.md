@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 20:23:20 -0500
+- Staged SCE/AMS embedded-scene regen batch 20 (4 layouts clean, AIW-bearing):
+  SCE CampoGrande 1,029 mesh refs (83.4 s); AMS Curitiba1/Alt/ST 1,176/1,171/
+  1,177 mesh refs (67.6 s first, 6.2-8.5 s reuse); all 0 missing MAS/meshes/
+  scene/GDB/AIW/material problems, skybox normalized
+  (`reiza_track_regen_batch20_campogrande_curitiba_20261217.json`); aggregate
+  4,553 after vs 0 before; progress SCE 61/70, AMS 89/122 AIW-bearing (+7
+  non-AIW Hockenheim).
+
 ## 2026-12-17 20:13:45 -0500
 - Staged SCE/AMS embedded-scene regen batch 19 (4 layouts clean, AIW-bearing):
   SCE SantaCruz 967 mesh refs (85.7 s); AMS VeloCitta/VeloCittaCD/VeloCittaTD
