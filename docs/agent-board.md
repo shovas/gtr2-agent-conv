@@ -4739,6 +4739,22 @@ board/work-unit evidence (§§3.2–3.3).
 - Completed: commits `58e648b` (claim), `9174ee1` (published complete G092 before advertising), `6850374` (advertised G092, marked G091 SUPERSEDED, updated README/board/INDEX), `208c9c5` (changelogs). Independently reviewed attempt2_fail archive and `601b3e8`: failure is a harness telemetry false positive at t=15.0 pit (`impossible_position_jump implied=25.4 speed=7.1` from ~0.02 s wall reads straddling ~0.1 s game snapshot update), mapping valid through sample 600, PLR validated, 0 minidumps/trace errors, clean structured abort; not content/physics. Stock E1 attempts 2/<=4 used; interim calibration tolerates game-frame cadence but frozen check still `dt>=0.5`; attempt 2 rebuilt PLR hash 733ea578 differs from archived E1 PLR c4ecbbc9 by cosmetic Track Description line. G092 retains G091 fixes and adds live ~0.1 s cadence tests for rolling-window frozen telemetry (no 20Hz false positives), byte-identical archived E1 PLR requirement for retry, E1 attempt 3/<=4 gate after offline fixes/tests green + pre-registration (stop/reassess before last attempt 4 if harness fails again), cleanup of stale mid-row G090 ACTIVE labels/negative-results wording, then E2 on exact PLR with 0.35 s hold/no driver inputs; converted E4/E5 gated, converted attempt 4/pit-in 4/4 unchanged, N37–N40 deferred. Verification: PII scan clean; `test_planner_guidance` + `test_docs_consistency` + `test_pre_push_check` + `test_simulator_coverage` **21 OK (2.29 s)**; no runtime attempts by Planner; Worker WIP (`gtr2_drive_linux.py`) untouched.
 - Status: DONE (commits `58e648b`, `9174ee1`, `6850374`, `208c9c5`; locks released; Planner files clean; Worker WIP remains untouched)
 
+## Worker session 2026-12-18 00:57 -0500 (N41/PLAY-1 G091 offline corrective fixes: telemetry cadence, unstick limit, mapping ties, cleanup)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation; active guidance **G091** correctives after Phase 1a acceptance; attempt 2 archived; no newer guidance) (protocol §1.1)
+- Previous hat: prior worker session 00:49 closed (Phase 1b E1 hardened regression attempt 2/<=4 FAIL — validator false positive; `601b3e8` calibration; WU complete at `b15e90c`; RUNTIME lock released; G091 ACK recorded; tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-18 00:57:14 -0500 (no other ACTIVE claim observed)
+- Task: **G091 offline corrective WU** — (1) rolling-window frozen-position telemetry detection at ~20 Hz loop cadence (tolerate slower update cadence and stationary stops; replay archived E1 CSV; reject cell4 frozen sequence) with tests; (2) explicit unstick-limit-exhausted `FAILURE reason=unstick_limit_exhausted` branch + pure test; (3) mapping resolver keyword-tie ambiguity + expected-name disambiguation + two-keyword test; (4) outer/setup TelemetryValidationError structured FAILURE + release/close cleanup; (5) docs truth wording/pointers + changelogs; quick targeted/all green; no runtime attempts/budget spend
+- Claimed files: `gtr2_drive_linux.py`, `tests/test_runtime_harness.py`, `docs/negative-results-index.md`, `docs/current-mission.md`, `knowledge/topics/runtime-wine.md`, `docs/testing-protocol.md` (quick counts), `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
+- Locks: **TEST LOCK quick claimed 2026-12-18 00:57:14 -0500**; no RUNTIME/CONVERSION locks; no game run in G091 corrective WU
+- Started: 2026-12-18 00:57:14 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | G091 offline corrective fixes + tests + docs/changelogs; targeted/quick green; no runtime attempts | IN PROGRESS | none | board entry at 2026-12-18 00:57:14 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
