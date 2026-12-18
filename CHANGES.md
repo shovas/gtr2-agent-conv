@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-18 13:19:46 -05:00 - N19 normal-tier measurement refresh (712/84) + N26 remaining aged scratch staging (64 dirs / 3.89 GB moved to `.deleteme`; no deletion, no runtime launch)
+
+- **Normal tier measured for the current post-G106/G107 selection:** `python3 run_tests.py --mode normal` -> **712 tests / 84 modules, 0 failures / 0 errors / 10 skipped, 725.0 s** (over 300 s budget warning; slowest `test_gmt_layout` 509.6 s, `test_race07_pipeline_normal` 371.8 s; 4 workers 99% efficiency). `docs/testing-protocol.md` and `docs/current-mission.md` §2.3/N19 updated (quick stays 494/61 43.5 s).
+- **N26 remaining staging:** verified 0 `/proc` references and moved (not deleted) **64 aged user-owned `/tmp/tmp*` dirs (3,891,513,465 bytes / 449 files, 38.7-42.9 h old)** into existing `/tmp/scratch-staging-oekavceo.deleteme` (now 303 entries = 239 from 2026-12-17 + 64); `/tmp/opencode` keep set, non-`tmp*` dirs and other-user files untouched; same-filesystem move leaves `/tmp` at 81% (55,506,620,416 used / 13,145,747,456 avail) until user deletes staged contents; archive `cleanup-history/scratch_staging_20261218.json`; archive synced **2584 entries / 1,035,365,877 bytes**; no runtime/acceptance launch or budget change; no push.
+
 ## 2026-12-18 11:06:32 -05:00 - G106/G107 offline Wine/GTR2/GTR2Config setup documentation, read-only environment helper + manifest, and runtime_sandbox Config.ini symlink safety fix (no runtime launches/budget; G105 WIP checkpointed)
 
 - **Guidance G106 (base) + G107 (final second-pass amendments) `ACK -> APPLIED`; strictly offline, no GTR2/GTR2Config/Wine/Xvfb launch, no runtime/acceptance attempt or fresh budget, no read-only/preserved asset mutation, no game data/DLL binaries/secrets committed, no push:** FT-R2 2/<=2 spent 0 remaining/no retry/reset; E1 4/<=4 exhausted, E5 4/4, pit-in 4/4, E2 2/<=2, E4 1/<=2 PASS, FT-R1/R3 pending/unspent; G102 crash blocker/evidence paused/open untouched; converted playability UNPROVEN. G105 N13 WIP was finished/committed first as `a6723a3` (quick 487/60 173.2 s, normal 705/83 600.7 s), then G106/G107 ran on a clean tree.

@@ -1,5 +1,16 @@
 # Knowledge changelog
 
+## 2026-12-18 13:19:46 -05:00
+- N19 normal-tier measurement: 712 tests / 84 modules, 0/0/10, 725.0 s
+  (over 300 s budget warning; docs/testing-protocol.md + §2.3 refreshed;
+  quick 494/61 43.5 s).
+- N26 remaining staging: 64 aged user-owned `/tmp/tmp*` dirs (3.89 GB / 449
+  files) moved into existing `.deleteme` staging (total 303 entries; user
+  deletion pending); `/tmp/opencode` keep set and other users untouched;
+  archive `cleanup-history/scratch_staging_20261218.json`; archive synced
+  2584 entries / 1,035,365,877 bytes; no runtime launch/budget
+  change; no push.
+
 ## 2026-12-18 11:06:32 -05:00
 - G106/G107 offline Wine/GTR2/GTR2Config setup documentation, helper + manifest,
   and runtime_sandbox Config.ini symlink safety fix (no runtime launches/budget;

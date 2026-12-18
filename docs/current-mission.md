@@ -306,8 +306,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 445 (57 modules; 0 failures / 0 errors / 8 skipped) | measured 41.3-83.8 s on 2026-12-17 depending host load (clean 41.3 s; latest 83.8 s over 60 s budget; 39.2-140.0 s historical) | First for any scoped change |
-| Normal | 663 (80 modules; 0 failures / 0 errors / 10 skipped) | measured 883.6 s on 2026-12-17 over 300 s budget under host load avg ~6 (`test_gmt_layout` 772.2 s; earlier baseline 489.3 s; pre-fix branch157 643/80 failure fixed) | Shared/risky code |
+| Quick | 494 (61 modules; 0 failures / 0 errors / 8 skipped) | measured 43.5-49.4 s on 2026-12-18 (G106/G107; prior 487/60 173.2 s G105) | First for any scoped change |
+| Normal | 712 (84 modules; 0 failures / 0 errors / 10 skipped) | measured 725.0 s on 2026-12-18 over 300 s budget under host load (`test_gmt_layout` 509.6 s, `test_race07_pipeline_normal` 371.8 s; 4 workers 99% efficiency; prior 705/83 600.7 s G105) | Shared/risky code |
 | Full | 1,046 (110 modules per `run_tests.py --list`; AST count) | ~1,306 s at 4 workers (last measured; explicit-only) | **Explicit prompt only** — never automatic |
 
 ---
@@ -1827,7 +1827,7 @@ N1–N23, §13.4.2 for N24–N34 cards, and §13.4.3 sprint order; keep this que
 | 26 | Complete `.veh`-based vehicle packaging + strict multi-archive validator (§12.15) | P1 | one session code/tests + bounded samples | `.veh/.hdv/.ini/.pm/.tbc/.gen/.sfx` → validated GTR2 car package; multi-archive/stale-ref/no-car rejected; representative clean samples | DONE/PARTIAL 2026-12-15 (RF1 `rTrainer` and GSC `VectraGT_SC` clean; incomplete AMS/SCE sources rejected; full AMS/SCE/Copa corpus rerun and per-vehicle visual variants open) |
 | 27 | Execute §13 comprehensive next-steps plan (N1–N34; investigation-adjusted remaining work in §13.4; work through §13.4.3 order) | P0/P1/P2 | per task cards | Each card's Done-when/evidence; update §10/§12/§13 after each verified change | OPEN (next: N24/N25 truth+consistency pass, N2 VFS routing, N34 AMS probe, then N3/N9/N30 legacy batches) |
 | 28 | Documentation/dashboard truth pass round 2 + cross-doc/archive consistency automation (N24/N25) | P1 | one session | All §6.1 drift fixed; guards/tests added; archive README matches manifest | OPEN |
-| 29 | Operational TMPDIR helper/randomized outputs/scratch staging + durable runtime backup decision/execution (N26/N27) | P1/P2 | 1–2 bounded sessions + user decision for backup/cleanup | Shared helper/tests; no predictable shared `/tmp` defaults; scratch cleaned/staged per policy; durable runtime plan recorded/executed | PARTIAL/DONE 2026-12-17 (N27 done 2026-12-15; N26 helper/tests + leak fix + 239 entries/15.80 GB staged in `/tmp/scratch-staging-oekavceo.deleteme` for user review; 64 recent <24h dirs await grace) |
+| 29 | Operational TMPDIR helper/randomized outputs/scratch staging + durable runtime backup decision/execution (N26/N27) | P1/P2 | 1–2 bounded sessions + user decision for backup/cleanup | Shared helper/tests; no predictable shared `/tmp` defaults; scratch cleaned/staged per policy; durable runtime plan recorded/executed | PARTIAL 2026-12-18 (N27 done 2026-12-15; N26 helper/tests + leak fix; 239 entries/15.80 GB staged 2026-12-17 + 64 aged tmp* dirs/3.89 GB staged 2026-12-18 = 303 entries in `/tmp/scratch-staging-oekavceo.deleteme` awaiting user deletion; no deletion by agents) |
 | 30 | Supplemental packages N28–N34: track audit/regen harness, source-gap/warning closure, RaceRoom profiling, media/animation wiring, SCGT integrated mapping, test-count reconciliation, AMS embedded cipher probe | P0–P2 | per cards in §13.4.2 | Each card Done-when/evidence; docs/changelog/plan updated | OPEN |
 
 ---
@@ -2606,7 +2606,7 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 | N23 | P3 | Optional/residual research + measurements (evidence-gated) | New evidence/explicit prompt | bounded | Only new-evidence work; dead ends remain closed; optional survey/Blender oracle recorded |
 | N24 | P1 | Documentation/dashboard truth pass round 2 (fix §6.1 drift + regenerated counts) | — | 1 session | **DONE 2026-12-15** (except #24 module-count pending N33): dashboard/matrix/coverage/full-plan/CAPABILITIES/README/FEATURES/summary/corpus/current-mission/archive README fixed; stale-claim tests updated |
 | N25 | P1 | Cross-document and archive consistency automation | — | one session | **DONE 2026-12-15**: `tests/test_docs_consistency.py` (7 tests, quick tier) guards dashboard/doc claims + archive MANIFEST/README hashes/bytes/counts; archive manifest/README synced |
-| N26 | P2 | Central TMPDIR helper + randomized/private default output paths + scratch staging | N22 | 1 session | **PARTIAL 2026-12-17**: code/tests done (`tmp_paths.py` + random 0600 defaults); fixed raw mkdtemp leak in `test_race07_pipeline_normal.py`; staged 239 entries / 15.80 GB (238 >=24h leaked `/tmp/tmp*` dirs + `audio_ui_compare_20261215`) in `/tmp/scratch-staging-oekavceo.deleteme` for user review; 64 recent <24h dirs remain; other users' files untouched |
+| N26 | P2 | Central TMPDIR helper + randomized/private default output paths + scratch staging | N22 | 1 session | **PARTIAL 2026-12-18**: code/tests done (`tmp_paths.py` + random 0600 defaults); fixed raw mkdtemp leak in `test_race07_pipeline_normal.py`; staged 239 entries / 15.80 GB (2026-12-17: 238 >=24h leaked `/tmp/tmp*` dirs + `audio_ui_compare_20261215`) plus 64 aged `/tmp/tmp*` dirs / 3.89 GB (2026-12-18) = **303 entries** in `/tmp/scratch-staging-oekavceo.deleteme` for user review/deletion; `/tmp/opencode` keep set and other users' files untouched |
 | N27 | P2 | Durable runtime backup / tmpfiles resilience | user decision | bounded session | **DONE 2026-12-15**: durable 3.6 GB backup at `../gtr2-restored-runtime-20261215/` (symlinks/text refs rewritten; 0 broken prefix links; `umu-run cmd.exe /c ver` exit 0 Windows 10.0.19045); restore steps documented |
 | N28 | P1/P2 | Repeatable track regeneration→audit→metadata-delta harness for remaining titles/families | N15/N16 | 1 session code + bounded runs | **DONE 2026-12-16**: `track_audit_harness.py` + quick tests; converters gsc/race07/raceroom/gtl/rf1/**bmw**/**scgt**/**f1c**/**nt2004**/existing; scratch auto-clean/`--keep`, audit + metadata delta + compact JSON; **26 archived harness cases (21 clean + 5 classified residuals)** across `track_audit_harness_fresh_20261216.json` (10) + `track_audit_harness_remaining_20261216.json` (14 new: RaceRoom2 Imola/Laguna, BMW Nuerburgring, SCGT ATLN1, AMS Velopark1, Copa Velopark2, SCE Goiania, Lexus Orchard_Lake_Oval, Superleague jarama, TopRace Interlagos, TC2000 Chaco, F1 2002 Hungary clean; F1 2000/F1CS2000 MONTREAL classified source-side old AIW `wp_score` warnings) + fresh NT2004 source-gap `no-configs-in-loose-or-archives` + `track_audit_harness_f1c_nt2004_20261216.json` (F1C Sepang/NT2004 Pocono clean, scoped parent AIW/CAM metadata delta); `track_package_report.audit_package` resolves loose mesh files, samples loose GMTs and records material-warning samples/names |
 | N29 | P2 | Vehicle source-gap & warning taxonomy closure (RF1 `.hdc`/HeadPhysics refs, AMS subset `encrypted_no_submeshes`, AMS `.sfx` validation warnings) | N3/N4/N7 | 1 session | **DONE/CLASSIFIED 2026-12-16**: issue taxonomy buckets + audio source-range bound; RF1 `DamageFile=damage`→stock `damage.dmg` fallback (29→2 `.hdc` refs), `rF3.mas` 30-member failure + parent-shared `.pm`/`Default.sfx` classified; AMS glass class resolved via `0x20004031` submesh magic (full AMS 43/45 clean, 0 failed members; remaining 3 cars source-side missing HDV) |
@@ -4426,6 +4426,7 @@ below is an executable next step; update the matching card/queue when it lands.
   dead ends as Wine negatives and do not relabel Wine results as native-Windows.
 
 **N19 — Test expansion + tier maintenance (P1; ongoing)**
+- **Progress 2026-12-18:** normal tier rerun for current post-G106/G107 selection: **712 tests / 84 modules, 0 failures / 0 errors / 10 skipped, 725.0 s** (over 300 s budget warning; slowest `test_gmt_layout` 509.6 s, `test_race07_pipeline_normal` 371.8 s; 99% parallel efficiency); `docs/testing-protocol.md` and §2.3 refreshed (quick 494/61 43.5 s).
 - Remaining: add focused synthetic/real-fixture tests with each accepted behavior;
   reconcile normal module count 68 vs 69 and current counts (N33); explain/keep bounded
   the 3 quick skips; maintain quick⊆normal⊆full and explicit-only full; refresh
@@ -4456,7 +4457,7 @@ below is an executable next step; update the matching card/queue when it lands.
   `/tmp/tmp*` dirs + `audio_ui_compare_20261215`) / 15.80 GB into
   `/tmp/scratch-staging-oekavceo.deleteme` for user review, with 64 recent (<24h)
   dirs awaiting grace and other users' files untouched (`docs/tmpdir-policy.md`,
-  `cleanup-history/scratch_staging_20261217.json`); keep restored runtime/archive.
+  `cleanup-history/scratch_staging_20261217.json`); keep restored runtime/archive; N26 staged 64 additional aged `/tmp/tmp*` dirs 2026-12-18 (3.89 GB, staging total 303 entries; `cleanup-history/scratch_staging_20261218.json`, `docs/tmpdir-policy.md`); user deletion of staging content still pending.
   Done-when: each task has reproducible archived evidence; no game data in git;
   policy compliant.
 
@@ -4518,7 +4519,8 @@ below is an executable next step; update the matching card/queue when it lands.
 - **Done-when:** check fails on injected stale byte/claim and passes on current tree;
   quick tier green. **Budget:** one session. **Evidence:** tests/log.
 
-**N26 — Central TMPDIR helper + randomized/private defaults + scratch staging (P2) — PARTIAL: code/tests done; 238 leaked dirs + audio_ui_compare staged 2026-12-17; 64 recent dirs await grace**
+**N26 — Central TMPDIR helper + randomized/private defaults + scratch staging (P2) — PARTIAL: code/tests done; 239 entries staged 2026-12-17 + 64 aged tmp* dirs staged 2026-12-18 into the same `.deleteme` (303 entries total, user deletion pending)**
+- **Progress 2026-12-18:** staged the remaining **64 user-owned `/tmp/tmp*` dirs** (3,891,513,465 bytes / 449 files; oldest 42.9 h, all >=24 h old) into the existing `/tmp/scratch-staging-oekavceo.deleteme` (now **303 entries**: 239 from 2026-12-17 + 64); verified 0 `/proc` cwd/fd references, 0 deletions, keep-set `/tmp/opencode` and non-`tmp*` dirs (`gtr2_vehicle_batch_qjk9n5fl`, `pulse-*`, `storage-run-1022`) plus other-user files untouched; archive evidence `cleanup-history/scratch_staging_20261218.json`; same-filesystem move leaves `/tmp` at 55,506,620,416 used / 13,145,747,456 avail (81%) until user deletes the staged contents. Remaining: user review/deletion of `/tmp/scratch-staging-oekavceo.deleteme`.
 - **Progress 2026-12-17:** fixed the normal-tier leak that had grown scratch to
   302 user-owned `/tmp/tmp*` dirs / 19.65 GB: `tests/test_race07_pipeline_normal.py`
   raw `tempfile.mkdtemp` calls now register `shutil.rmtree` cleanup via
@@ -4529,7 +4531,7 @@ below is an executable next step; update the matching card/queue when it lands.
   user-owned dirs left in place; other users' files untouched. Evidence:
   archive `cleanup-history/scratch_staging_20261217.json`,
   `docs/tmpdir-policy.md`; archive synced 2,040 entries / 147,117,570 bytes.
-  Remaining: stage 64 recent dirs after grace; user deletes staged dir.
+  Remaining: user deletes staged entries (64 recent dirs staged 2026-12-18; total staging 303 entries).
 - **Progress 2026-12-15:** added `tmp_paths.py` (`scratch_root()`, `opencode_dir()`,
   `unique_output_path()` creating 0600 random files under `${TMPDIR:-/tmp}/opencode`),
   tests `tests/test_tmp_paths.py` (quick tier), and migrated the predictable defaults

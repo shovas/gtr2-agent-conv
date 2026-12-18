@@ -439,3 +439,23 @@ the small overlay; rebuild command is in
 - User action: review and delete `/tmp/scratch-staging-oekavceo.deleteme` at
   leisure (agents do not delete staged `.deleteme` contents). Remaining
   follow-up: stage the 64 recent dirs once >=24h old.
+
+
+### N26 remaining aged scratch staging (2026-12-18 13:19:46 -05:00)
+
+- Trigger: mission N26 remaining step (the 64 user-owned `/tmp/tmp*` dirs left
+  on 2026-12-17 for 24 h grace have now aged 38.7-42.9 h); `/tmp` at
+  55,506,620,416 bytes used / 13,145,747,456 avail of 64 GB (81%).
+- Verified: 0 `/proc/<pid>` cwd/root/fd references to any candidate; all 64
+  candidates owned by uid 1022 (`isiconv`), regular directories, >=24 h old;
+  keep set `/tmp/opencode` (14 GB) untouched; non-`tmp*` dirs
+  (`gtr2_vehicle_batch_qjk9n5fl`, `pulse-2L9K88eMlGn7`, `storage-run-1022`)
+  untouched; other users' files untouched.
+- Action: moved (not deleted) **64 `/tmp/tmp*` dirs / 3,891,513,465 bytes /
+  449 files** into existing `/tmp/scratch-staging-oekavceo.deleteme` (now **303
+  entries**: 239 from 2026-12-17 + 64); every original absent and destination
+  present. Same-filesystem rename leaves `/tmp` usage unchanged (81%) until the
+  user deletes the staged contents (~19.7 GB total).
+- Evidence: archive `cleanup-history/scratch_staging_20261218.json` (names,
+  mtimes, bytes, files, sample children, before/after df); archive synced
+  2,584 entries / 1,035,365,877 bytes. Remaining: user review/deletion.

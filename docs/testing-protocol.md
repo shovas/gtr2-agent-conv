@@ -7,13 +7,13 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (494 tests in 61 modules; measured 2026-12-18: 0 failures, 0 errors, 8 skipped, 43.5 s; G106/G107 added 6 `test_gtr2_wine_env` helper tests and 1 `test_runtime_sandbox` mutable-Config.ini regression test; prior 487/60 G105 baseline 173.2 s):** Small, seeded random sample
+- **Quick (494 tests in 61 modules; measured 2026-12-18: 0 failures, 0 errors, 8 skipped, 43.5-49.4 s (43.5 s pre-N26, 49.4 s after); G106/G107 added 6 `test_gtr2_wine_env` helper tests and 1 `test_runtime_sandbox` mutable-Config.ini regression test; prior 487/60 G105 baseline 173.2 s):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (prior measured 705 tests in 83 modules on G105: 0 failures, 0 errors, 10 skipped, 600.7 s; G106/G107 added the 7 quick-tier helper/sandbox tests above so the current selection is 84 modules — normal was not rerun for this offline docs/helper WU; quick + targeted green):** Broader but still sampled validation — larger seeded
+- **Normal (712 tests in 84 modules; measured 2026-12-18: 0 failures, 0 errors, 10 skipped, 725.0 s; exceeded 300 s budget under host load, slowest `test_gmt_layout` 509.6 s + `test_race07_pipeline_normal` 371.8 s, parallel efficiency 99% at 4 workers; prior 705/83 G105 baseline 600.7 s; G106/G107 added the 7 quick-tier helper/sandbox tests to the selection):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
 - **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers; current count 1,046 tests in 110 modules per `run_tests.py --list`; full rerun explicit-only).** Linear, complete sweep of everything the suite is designed to cover.
