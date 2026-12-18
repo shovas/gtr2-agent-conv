@@ -318,16 +318,20 @@ nonblack 95.2–97.6%, CSV path 4,156.3 m. Evidence:
 (`summary.json`, CSV/out/trace/log/screenshots/PLR/setup). This re-establishes
 the stock scripted full-lap control baseline under the current runtime. Wine
 evidence, not native Windows; converted-content playability remains unproven.
-**Guidance G098** (published 2026-12-18 04:10:30, ACTIVE, supersedes
-G097/G096/G095/G094/G093/G092/G091/G090/G089/G088) accepts E1 attempt 4/<=4
-FAIL as a harness corridor-threshold false positive and directs an offline
-corridor geometry/width-aware margin + sustained debounce fix with 20 Hz/
-live-rate replay tests; no runtime launch (E1 4/4 spent, FT-R2 0/<=2 unspent/
-gated, E5 Velopark 4/4/pit-in 4/4 closed; fresh Planner/user decision needed).
-**Guidance G097** (03:56:30, SUPERSEDED) had accepted N36–N40 Formula Truck
-offline closure and granted E1-4 then if PASS FT-R2; E1-4 FAILed on the
-corridor false positive and FT-R2 was not launched. E5 Velopark 4/4
-exhausted/no-retry, pit-in 4/4 closed, FT-R1/R3 remain pending/unspent. **G096** (02:15:30, SUPERSEDED) had resolved E5
+**Guidance G099** (published 2026-12-18 04:25:30, ACTIVE, supersedes
+G098/G097/G096/G095/G094/G093/G092/G091/G090/G089/G088) accepts the G098
+corridor fix and grants fresh separate FT-R2 attempt 1/<=2 (stock Ferrari 360
+on converted Formula Truck CampoGrande full-lap); E1 4/4 exhausted/no reset,
+E5 Velopark 4/4/pit-in 4/4 closed, FT-R1/R3 pending. Attempt 1 was launched
+and FAILED at converted-track load (`CUBE error loading TRK ... Error loading
+global material FL_PADDOCKGLOW`, before driving run; below), conservatively
+consuming attempt 1; remaining 1 attempt not launched pending offline material/
+texture-closure fix+audit. **Guidance G098** (04:10:30, SUPERSEDED) had
+accepted E1-4 false-positive classification and directed the offline corridor
+fix; **Guidance G097** (03:56:30, SUPERSEDED) had accepted N36–N40 offline
+closure and granted E1-4 then if PASS FT-R2 (E1-4 FAILed on corridor false
+positive, FT-R2 then not launched). E5 Velopark 4/4 exhausted/no-retry,
+pit-in 4/4 closed, FT-R1/R3 remain pending/unspent. **G096** (02:15:30, SUPERSEDED) had resolved E5
 failure/no-retry and offline hardening/N37–N40 resume; **G095** resolved HAT
 path/authorized single E5 launch; **G094** accepted E4 PASS/conditional E5.
 Hardened E1 regression attempt 2 (2026-12-18) FAILed on a harness validator
@@ -396,8 +400,8 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
     `FAILURE reason=telemetry_invalid phase=...`, releases inputs, closes log
     handshake via `_read_or_fail`; established mapping resolver treats
     keyword ties safely and re-resolves by expected name.
-  - Guidance current authority was **G092** at that WU (now **G098 ACTIVE**,
-    G088–G097 historical); N41 row/card/Sprint 7, negative-results index,
+  - Guidance current authority was **G092** at that WU (now **G099 ACTIVE**,
+    G088–G098 historical); N41 row/card/Sprint 7, negative-results index,
     changelogs, and testing-protocol quick counts updated. No runtime attempts
     consumed by G091/G092 offline WU.
 - **Phase 1b hardened stock E1 regression attempt 3/<=4 PASS (2026-12-18):**
@@ -708,3 +712,57 @@ E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged). Offline WU evidence:
   reusable; fresh Planner/user runtime decision required before any launch;
   if none, continue deferred offline queues. Wine evidence only; no
   converted playability claim.
+
+## N41/PLAY-1 G099 FT-R2 attempt 1/<=2 FAIL — converted CampoGrande load material failure (2026-12-18; no driving run)
+
+- **Guidance G099 ACTIVE:** fresh separate FT-R2 attempt 1/<=2 authorized
+  (stock Ferrari 360 on converted Formula Truck CampoGrande full-lap) under
+  RUNTIME lock/pre-registration (`1a2164f`, 04:26:26 -0500), fixed driver
+  unchanged (`gtr2_drive_linux.py` sha `64794ad6...`; last code commit
+  `74b0fb5` from G098), E1 4/4/E5 4/4/pit-in closed/FT-R1/R3/preserved.
+- **Preflight closure (`../gtr2-project-archive/runtime-evidence/formula-truck-runtime-ft-r2-20261218/`):**
+  CampoGrande materialized from read-only FormulaTruck2013 via
+  `track_to_gtr2.build` (embedded `FTruck.exe` scene, 6 MAS, 1,006 TRK refs,
+  943 AIW waypoints/206 grid entries, 30/30 sampled textures, skybox
+  normalized `skies_north.gtr`, TRK sha `c24937fc...` matching N37 aggregate,
+  audit 0 problems); exact 3-line E1-derived PLR (`c4ecbbc9...` ->
+  `97f499e0...`, only Track File/Description/AI Database changed; validation
+  []), original sandbox PLR `6ae42ab9...` backed up/restored; no pre-existing
+  `CampoGrande.hat`, 0 stale procs/minidumps.
+- **Attempt 1 executed FAIL:** GTR2 menu opened, practice screen selected
+  `CIRCUIT: Campo Grande` (OCR; poll/practice screenshots nonblack 99.22%/
+  99.91%); on CONTINUE `vidman.cpp 1354: CUBE error loading TRK file
+  UserData\Log\tmp.TRK: Error loading global material FL_PADDOCKGLOW`;
+  `Game::Exit` followed. No `PlayerFile::Restart` (0), driver/CSV never
+  launched, 0 minidumps, 0 HAT rebuild; trace 213 lines (160 `.HDC`+14 `.HED`
+  setup, 4 tire brand, 1 CUBE/global-material error, 0 warnings).
+- **First divergence classification:** converted CampoGrande package
+  material/texture load failure at first track mesh `NIGHTLIGHT01GLOW.GMT`
+  (TRK mesh index 11): material `FL_PADDOCKGLOW` (identical in 12
+  NIGHTLIGHTxxGLOW GMTs; flags 0x68900823; stages L0DIFFUSET0/L1DIFFUSET0/
+  DIFFUSENOFOG; 3 texture records) references `FLOODLIGHT_GLOW.DDS` twice +
+  `STREETLIGHTGLOW.TGA`. Package has STREETLIGHTGLOW.TGA but lacks
+  FLOODLIGHT_GLOW.DDS; source CampoGrandeTextures.MAS also lacks it while 5
+  sibling Formula Truck source locations (BuenosAires/Floripa/Interlagos/
+  Taruma/Velopark) have byte-identical 43,848-byte FLOODLIGHT_GLOW.DDS. Full
+  active texture-record scan of TRK-referenced GMTs found 12 missing names in
+  package+shared (`FLOODLIGHT_GLOW.DDS`, `BUSHBLADE.DDS`, `PWALLMETAL2.DDS`,
+  `FLAGB/BI/C/CI/D/DI.DDS`, `GRLT/RDLT/YLOLT.BMP`) vs `track_package_report.
+  audit_package` sampled 5 GMTs and reported unresolved [] — audit gap.
+  Secondary unproven factor: Reiza stage names DIFFUSENOFOG/
+  L2LIGHTFLAREHEADLIGHTS absent stock GTR2 stage samples; offline fix must
+  resolve material/texture closure and/or stage handling and extend the audit
+  before attempt 2. Not telemetry/PLR/HAT/controller/load-path failure.
+- **Accounting/notes:** FT-R2 attempt 1 conservatively CONSUMED/FAIL (GTR2
+  attempt launched; failed before driving run); remaining FT-R2 1 attempt NOT
+  launched pending offline material/texture-closure fix + preflight/Planner
+  review (no blind retry); E1 4/4/E5 4/4/pit-in/E2/E4/FT-R1/R3 unchanged. Run
+  script relative backup path cleanup trap failed after CWD change leaving
+  game-saved PLR `5e06d738...`; original restored manually `6ae42ab9...`;
+  future scripts must pass absolute backup path. Evidence
+  `runtime-evidence/formula-truck-runtime-ft-r2-20261218/` (`summary.json`,
+  `pre_launch_closure.json`, `package_*`, `missing_texture_scan.json`,
+  `trace.txt`, `practice.png`, `run.log`, `gtr2.log`, `pre_launch/`); archive
+  synced **2,261 entries / 195,305,825 bytes**; docs/matrix/coverage/topic/
+  negative-results/changelogs updated G099 ACTIVE (G088–G098 historical);
+  no converted playability claim.

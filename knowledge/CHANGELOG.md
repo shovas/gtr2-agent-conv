@@ -1,5 +1,32 @@
 # Knowledge changelog
 
+## 2026-12-18 04:53:56 -0500
+- G099 FT-R2 attempt 1/<=2 FAIL at converted Formula Truck CampoGrande load:
+  GTR2 practice selected `CIRCUIT: Campo Grande` (poll/practice nonblack
+  99.22/99.91%), then CONTINUE failed with `CUBE error loading TRK file
+  UserData\Log\tmp.TRK: Error loading global material FL_PADDOCKGLOW`; no
+  `PlayerFile::Restart`, driver/CSV not launched, 0 minidumps, 0 HAT rebuild;
+  trace 213 lines (160 .HDC+14 .HED setup, 4 tire brand, 1 CUBE error,
+  0 warnings). Preflight clean (N37 package TRK sha c24937fc..., 1,006 refs,
+  943 AIW wps, 30/30 sampled textures, audit 0 problems; exact 3-line PLR
+  97f499e0... validated, original 6ae42ab9... restored; fixed driver
+  64794ad6...). First divergence: package material/texture load failure at
+  first mesh NIGHTLIGHT01GLOW.GMT (TRK index 11), material FL_PADDOCKGLOW
+  (12 NIGHTLIGHTxxGLOW GMTs) references missing active FLOODLIGHT_GLOW.DDS
+  (absent source/package; 5 sibling FT source tracks have identical 43,848 B)
+  + present STREETLIGHTGLOW.TGA; full active scan found 12 missing names vs
+  audit_package 5-GMT sample gap; secondary unproven stage names
+  DIFFUSENOFOG/L2LIGHTFLAREHEADLIGHTS. FT-R2 attempt 1 conservatively consumed
+  /FAIL, remaining 1 attempt NOT launched pending offline material/texture
+  closure fix+audit+review; E1 4/4/E5 4/4/pit-in/E2/E4/FT-R1/R3 unchanged;
+  no playability claim. Run-script relative backup path cleanup bug noted;
+  PLR restored manually 6ae42ab9... Evidence
+  runtime-evidence/formula-truck-runtime-ft-r2-20261218/ (summary,
+  pre_launch_closure, package reports, missing_texture_scan, trace, practice
+  screenshot, logs, pre_launch); archive synced 2,261 entries / 195,305,825
+  bytes; docs/matrix/coverage/formula-truck topic/runtime-wine/
+  negative-results/changelogs updated G099 ACTIVE; no push.
+
 ## 2026-12-18 04:25:06 -0500
 - Independent Planner review of G098 corridor fix WU-8 (`74b0fb5`,
   `6d44640`): verified geometry/width-aware pit margin max(1.5..2.5) and
