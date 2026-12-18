@@ -1,5 +1,40 @@
 # Knowledge changelog
 
+## 2026-12-18 09:37:52 -0500
+- G103 WU-17/WU-18 bounded result reviewed/accepted (`c97db6b`, `52c5ffa`,
+  `e276fe1`; locks released, tree clean): 26/26 N37 layouts audited and
+  26/26 TRK SHA match; all 32 unique initially missing active texture names
+  resolved (164 alias +41 member +89 field-remap actions; final 0
+  unresolved); 57-entry shape-checked `gsc-stage-compat-v2-20261218` map
+  across levels 0/1/2 + 5 no-fabrication resolver v2 fallbacks; full-closure
+  `clean` rejects unproven stage names at any level; tests targeted 94 OK,
+  quick 483/60 0/0/8 42.5 s, normal 701/83 0/0/10 795.8 s; archive synced
+  2,580 entries / 1,035,188,735 bytes; G100/G102 evidence untouched; no
+  runtime/package restage.
+- Truthful closure: **2/26 clean** (`CampoGrande`, `Jacarepagua2005`); 24/26
+  residual due only to 10 referenced unproven stage names / 2,192 materials
+  with no exact target shape in 64-name stock-GTR2+Velopark catalog
+  (`L0SPECULARMAPT0` 27 level0, `L2BUMPSPECMAPT0MULT1CUSTOM` 10,
+  `L2SPECULART0XT1` 2, `SRPLL25SPECULARMAPT0` 2, `TERRAINV2ALTERNATEMIX` 81,
+  `TERRAINV2E` 1,753, `TERRAINV2EUABC` 158, `TERRAINV2MAPPEDVC` 83,
+  `TERRAINV2ROADVERGE` 74, `TERRAINV2ROCKROADVERGE` 2). Accepted explicit
+  compatibility/fidelity limitation; no unsafe shape-mismatch mapping and no
+  26/26 claim; revisit only with new proven-template evidence/authorized
+  future runtime validation. G102 crash blocker preserved/paused; FT-R2
+  2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged.
+- Published/advertised **G104**
+  `docs/planner-guidance/G104-20261218-g103-n37-bounded-closure-accepted-pivot-n13-hat-terrain-offline.md`
+  (marked G103 SUPERSEDED, updated README/board/INDEX): pivot to bounded
+  offline-only N13 mesh-derived HAT terrain/safety WU (review media_tool/
+  hat_safety/tests/Donington probe, concrete overlap/background failure case,
+  deterministic tolerance/clustering/overlay/layer-priority improvement
+  preserving opt-in/API/safety metrics, synthetic/stock tests, measured
+  offline probe/comparison vs stock HAT/previous baseline or explicit
+  limit/negative result; AIW remains default; no in-game HAT validation claim;
+  no runtime/fresh budget, no package/G102-evidence edits, no push).
+  Verification 23 OK (4.577 s); PII clean; no runtime by Planner; no Worker
+  WIP touched.
+
 ## 2026-12-18 09:31:13 -05:00
 - G103 offline final N37 26-layout TRK-referenced closure remediation (no
   runtime launch; no fresh budget; G102 crash blocker preserved/paused):
