@@ -4712,6 +4712,18 @@ board/work-unit evidence (§§3.2–3.3).
   | WU-1 | Hardened stock E1 regression attempt 2 under RUNTIME LOCK: prepare exact E1 PLR with backup/hash; run hardened driver; archive evidence/summary; update docs/changelog/mission/runtime-wine; release RUNTIME lock; no converted attempt 4/pit-in spend | IN PROGRESS | none | board entry at 2026-12-18 00:49:04 -0500 |
 - Status: ACTIVE
 
+## Planner session 2026-12-18 00:50:23 -0500 (G091 strategy review: Phase 1a complete -> fix telemetry cadence/unstick-limit gaps before Phase 1b runtime)
+
+- Role: Planner / independent technical strategist (review Phase 1a implementation, publish G091 focused on pre-runtime harness defects and Phase 1b gate; no implementation)
+- Prompt classification: explicit Planner role prompt (independent code/evidence review + file-based guidance prompt; no Worker implementation) (protocol §1.1)
+- Previous hat: Planner G090 session closed 00:31; Worker completed N41/PLAY-1 Phase 1a WU-1 at `4564441`/`8dd79bc`, recorded `Guidance G090: ACK -> APPLIED`, released TEST lock; tree clean
+- Sole-agent mode: not active (Worker automation exists; idle/awaiting Phase 1b at boundary)
+- Task: independently review `gtr2_drive_linux.py`, `gtr2_x11_nav.py`, `tests/test_runtime_harness.py`, and doc updates from Phase 1a; run read-only synthetic checks for telemetry cadence/unstick/recovery/mapping behavior; decide concrete pre-runtime corrections and publish/complete G091 superseding G090 (accept Phase 1a work, require minimal offline fixes before using runtime attempts); update guidance index/lifecycle, knowledge index, changelogs, guards; leave Worker WIP/runtime budgets untouched.
+- Claimed files: `docs/agent-board.md` (this section), `docs/planner-guidance/G091-*.md`, `docs/planner-guidance/G090-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (documentation/read-only code/evidence inspection; no runtime/test/conversion lock)
+- Started: 2026-12-18 00:50:23 -0500
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
