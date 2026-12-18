@@ -1007,11 +1007,21 @@ long-term; bounded investigation budgets per step).
   reuse) + AMS CampoGrande/CampoGrande 787 mesh refs (100.0 s; all AIW-bearing),
   all 3 clean, aggregate 2,697 after vs 0 baseline; progress **SCE 70/70
   COMPLETE**, **AMS 119/122 AIW-bearing layouts** (add Ribeirao/Ribeirao2012 +
-  CampoGrande; plus 7 additional non-AIW Hockenheim packages clean); remaining
-  AMS AIW-bearing layouts staged next.
+  CampoGrande; plus 7 additional non-AIW Hockenheim packages clean). **Final
+  staged batch 33
+  (`reiza_track_regen_batch33_ascurra_montreal_santacruz_20261217.json`):** AMS
+  Ascurra/Ascurra 481 mesh refs (78.2 s) + AMS Montreal/Montreal 1,332 mesh refs
+  (89.1 s; non-exact `montreal1988.scn` mapping) + AMS SantaCruz/SantaCruz 780
+  mesh refs (55.0 s; all AIW-bearing), all 3 clean, aggregate 2,593 after vs 0
+  baseline; **progress SCE 70/70 COMPLETE and AMS 122/122 AIW-bearing COMPLETE**
+  (129 AMS packages clean including 7 additional non-AIW Hockenheim layouts;
+  21 source no-AIW AMS layouts remain outside the AIW-bearing denominator and
+  are tracked separately). Old-failed package reports and coverage/matrix totals
+  reconciliation is the next closure step.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
-  (structural/archive only) until regenerated; full SCE/AMS regeneration and
-  runtime acceptance pending. Bounded Ibarra run
+  (structural/archive only) until regenerated; SCE 70/70 + AMS 122/122
+  AIW-bearing regeneration complete; 21 source no-AIW AMS layouts and runtime
+  acceptance pending. Bounded Ibarra run
   (`--limit 40`): 4 archives, 80 GMTs converted, 291 files copied, 0 failed, 371 members
   written; `Ibarra.trk` references all four `.gtr` archives + Misc.gtr; AIW parses with
   954 waypoints; all archives are MAS type 0. Second layout (2026-12-13):

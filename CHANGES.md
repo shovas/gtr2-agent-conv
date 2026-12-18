@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 22:39:21 -0500 - Staged SCE/AMS embedded-scene regeneration batch 33 (SCE 70/70 + AMS 122/122 AIW-bearing COMPLETE)
+
+- Per planner #86 staged full-regeneration work: regenerated+audited AMS `Ascurra` `Ascurra` (78.2 s) -> **481 mesh refs**; AMS `Montreal` `Montreal` (89.1 s; non-exact `montreal1988.scn` mapping) -> **1,332 mesh refs**; AMS `SantaCruz` `SantaCruz` (55.0 s; all AIW-bearing) -> **780 mesh refs**. All 3 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 2,593 mesh refs vs 0 before baseline; scratch cleaned.
+- **Coverage milestone: SCE 70/70 layouts and AMS 122/122 AIW-bearing layouts are regenerated/audited clean** (129 AMS packages including 7 additional non-AIW Hockenheim layouts; 21 remaining source no-AIW AMS layouts remain outside the AIW-bearing denominator and are tracked separately). Old pre-fix packages remain historical/structural-only; runtime acceptance separate; old-failed report/coverage/matrix reconciliation is next.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch33_ascurra_montreal_santacruz_20261217.json`; archive manifest/README synced (2,078 entries / 147,377,028 bytes; 2,079 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 42.8 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 22:33:53 -0500 - Inventory/document new ../isimotor items + Formula Truck 2013 corpus refresh/relevance
 
 - Second-pass read-only `../isimotor` inventory: current 65 top-level entries (60 dirs + 5 files, 0 hidden) vs prior 60; five new entries — `FormulaTruck2013/` (4.8 GiB, 975 files/117 subdirs; 19 location dirs incl ReizaCommon, 26 AIW-bearing layouts, 27 `.veh`, 28 `.rcd`, 96 standard type-1 MAS, `FTruck.exe` AXS.GS.0 v2 82 resources incl 26 embedded `.scn` matching all layouts + embedded `.hdv`/`.gen`/`.tbc`), `Formula Truck 2013 - SteamPristine-261217.zip` (4.59 GiB; 975/975 paths+sizes exact match, 4 sampled SHA-256 matches), `RaceRoom_The_Game_1.zip` / `RaceRoom_The_Game_2.zip` (single installer `RRG_Setup.exe`/`RRG_2_Setup.exe`, accompanying already-covered RaceRoom corpora), `project/` (155 MiB historical repo snapshot at `94c1fb4`, not game corpus). Updated inventory doc and stale `dirs.list`/`dirs.list~` omission notes.

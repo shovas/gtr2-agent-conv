@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 22:39:21 -0500
+- Staged SCE/AMS embedded-scene regen batch 33 (SCE 70/70 + AMS 122/122
+  AIW-bearing COMPLETE; 3 AMS layouts clean): Ascurra 481 mesh refs (78.2 s);
+  Montreal 1,332 mesh refs (89.1 s; non-exact `montreal1988.scn`); SantaCruz 780
+  mesh refs (55.0 s); all 0 missing MAS/meshes/scene/GDB/AIW/material problems,
+  skybox normalized
+  (`reiza_track_regen_batch33_ascurra_montreal_santacruz_20261217.json`);
+  aggregate 2,593 after vs 0 before; 129 AMS packages including 7 non-AIW
+  Hockenheim; 21 remaining source no-AIW AMS layouts tracked separately.
+
 ## 2026-12-17 22:33:53 -0500
 - Second-pass read-only `../isimotor` inventory: 65 top-level entries (60 dirs +
   5 files) vs prior 60; documented new `FormulaTruck2013/` (4.8 GiB, 975
