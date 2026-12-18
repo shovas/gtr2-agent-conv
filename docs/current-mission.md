@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 502 (61 modules; 0 failures / 0 errors / 8 skipped) | measured 60.8-112.2 s on 2026-12-18 post-G108 (112.2 s on host load, slowest `test_simbin_text_tool` 112.0 s; prior 494/61 43.5-49.4 s G106/G107, 487/60 173.2 s G105) | First for any scoped change |
-| Normal | 720 (84 modules; 0 failures / 0 errors / 10 skipped) | measured 774.5 s on 2026-12-18 post-G108 over 300 s budget under host load (`test_gmt_layout` 562.9 s, `test_race07_pipeline_normal` 335.7 s, `test_race07` 278.1 s; 4 workers 99% efficiency; prior 712/84 725.0 s, 705/83 600.7 s G105) | Shared/risky code |
-| Full | 1,046 (110 modules per `run_tests.py --list`; AST count) | ~1,306 s at 4 workers (last measured; explicit-only) | **Explicit prompt only** — never automatic |
+| Quick | 504 (61 modules; 0 failures / 0 errors / 8 skipped) | measured 2026-12-18 post-G109: 58.1 s wall (under 60 s budget; `test_simbin_text_tool` 16.7 s vs 112.0 s post-G108 outlier after corpus-inventory cache; load avg 3.17); prior 502/61 112.2 s post-G108, 494/61 43.5-49.4 s G106/G107, 487/60 173.2 s G105 | First for any scoped change |
+| Normal | 722 (84 modules; 0 failures / 0 errors / 10 skipped) | measured 774.5 s on 2026-12-18 post-G108 over 300 s budget under host load (`test_gmt_layout` 562.9 s, `test_race07_pipeline_normal` 335.7 s, `test_race07` 278.1 s; 4 workers 99% efficiency; prior 720/84 774.5 s, 712/84 725.0 s, 705/83 600.7 s G105) | Shared/risky code |
+| Full | 1,337 (114 modules; loader-authoritative `run_tests.py --list --count` 2026-12-18 post-G109) | historical measurement only: ≈1,306 s / 921 tests at 4 workers (2026-11-30); 1,046/110 was stale doc claim (G109). **Explicit prompt only** | **Explicit prompt only** — never automatic |
 
 ---
 
@@ -1663,7 +1663,7 @@ material-aware context regenerated 2026-12-15 (N14 partial/completed classificat
   row updated; no live doc describes it as current); RF1 contradiction in §2.2
   reconciled from archived reports (not a fresh run); §2.3 and
   `docs/testing-protocol.md` counts refreshed from `run_tests.py --list` and
-  measurement (quick 429/57 latest 45.5 s, normal 643/80, full 1,046/110);
+  measurement (historical 2026-12-15: quick 429/57 latest 45.5 s, normal 643/80, full 1,046/110, later stale; current counts are §2.3/`run_tests.py --list --count`);
   quick tier and docs consistency 8/8 verified after final edits.
 
 
@@ -4429,6 +4429,7 @@ below is an executable next step; update the matching card/queue when it lands.
   dead ends as Wine negatives and do not relabel Wine results as native-Windows.
 
 **N19 — Test expansion + tier maintenance (P1; ongoing)**
+- **Progress 2026-12-18 (post-G109 test-denominator + quick corpus-I/O):** `run_tests.py --list --count` now prints loader-authoritative runnable case counts (imports modules, no execution; AST `def test_` can overcount nested helper classes). Current counts on 2026-12-18: quick **504 tests / 61 modules**, normal **722 / 84**, full **1,337 / 114** (G109 added 2 count-guard tests in `test_run_tests_modes`). `test_simbin_text_tool` corpus inventory cached to one `os.walk` per root (case-sensitive suffix filter preserved): targeted module **14.5 s** isolated / **16.7 s** in quick vs 112.0 s in post-G108 host-load outlier (structural 15 scans -> 4 root walks). Quick **504/61, 0/0/8, 58.1 s** (under 60 s budget; load avg 3.17). Full-tier stale doc claim 1,046/110 and 921-test historical measurement marked historical in protocol/§2.3.
 - **Progress 2026-12-18 (post-G108 re-measurement):** G108 added 8 quick-tier tests (helper manifest/`--list-required`/symlink + `runtime_sandbox` UserData materialization), invalidating the earlier 494/61 quick and 712/84 normal figures. Fresh runs: quick **502 tests / 61 modules, 0 failures / 0 errors / 8 skipped, 112.2 s** (over 60 s budget under host load; slowest `test_simbin_text_tool` 112.0 s; 60.8 s at G108 close); normal **720 tests / 84 modules, 0 failures / 0 errors / 10 skipped, 774.5 s** (over 300 s budget under host load; slowest `test_gmt_layout` 562.9 s, `test_race07_pipeline_normal` 335.7 s, `test_race07` 278.1 s; 4 workers 99% efficiency). `docs/testing-protocol.md` and §2.3 updated. Earlier 2026-12-18 post-G106/G107 figure was 712/84 725.0 s, quick 494/61 43.5 s.
 - Remaining: add focused synthetic/real-fixture tests with each accepted behavior;
   reconcile normal module count 68 vs 69 and current counts (N33); explain/keep bounded

@@ -7,16 +7,16 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (502 tests in 61 modules; measured 2026-12-18: 0 failures, 0 errors, 8 skipped, 112.2 s on host load (prior 60.8 s after G108; slowest `test_simbin_text_tool` 112.0 s); G108 added 8 quick tests (`test_gtr2_wine_env` manifest/`--list-required`/symlink cases + `test_runtime_sandbox` UserData materialization); G106/G107 added 6 `test_gtr2_wine_env` helper tests and 1 `test_runtime_sandbox` mutable-Config.ini regression test; prior 487/60 G105 baseline 173.2 s):** Small, seeded random sample
+- **Quick (504 tests in 61 modules; measured 2026-12-18 post-G109: 0 failures, 0 errors, 8 skipped, 58.1 s wall; G109 cached simbin_text_tool corpus inventory (one os.walk per root) cut targeted module 112.0 s -> 14.5 s isolated / 16.7 s in quick, bringing quick under 60 s budget on host load avg 3.17; prior 502/61 112.2 s post-G108 host-load outlier, 60.8 s at G108 close; G109 added 2 loader/count-guard tests in `test_run_tests_modes`; G108 added 8 quick tests; G106/G107 added 7 quick tests; prior 487/60 G105 baseline 173.2 s):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (720 tests in 84 modules; measured 2026-12-18: 0 failures, 0 errors, 10 skipped, 774.5 s; exceeded 300 s budget under host load, slowest `test_gmt_layout` 562.9 s + `test_race07_pipeline_normal` 335.7 s + `test_race07` 278.1 s, parallel efficiency 99% at 4 workers; prior 712/84 725.0 s post-G106/G107, 705/83 G105 baseline 600.7 s; G108 added 8 quick-tier helper/sandbox tests to the selection):** Broader but still sampled validation — larger seeded
+- **Normal (722 tests in 84 modules; measured 2026-12-18: 0 failures, 0 errors, 10 skipped, 774.5 s; exceeded 300 s budget under host load, slowest `test_gmt_layout` 562.9 s + `test_race07_pipeline_normal` 335.7 s + `test_race07` 278.1 s, parallel efficiency 99% at 4 workers; prior 720/84 774.5 s post-G108 recount, 712/84 725.0 s post-G106/G107, 705/83 G105 baseline 600.7 s; G109 added 2 count-guard tests to quick selection):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers; current count 1,046 tests in 110 modules per `run_tests.py --list`; full rerun explicit-only).** Linear, complete sweep of everything the suite is designed to cover.
+- **Full (1,337 tests in 114 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-18 post-G109; historical measurements: ≈1,306 s / 921 tests at 4 workers on 2026-11-30, and 1,046/110 was a stale doc claim corrected by G109; full rerun explicit-only).** Linear, complete sweep of everything the suite is designed to cover.
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.

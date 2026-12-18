@@ -403,6 +403,36 @@ def run_parallel(modules: tuple[str, ...], jobs: int) -> AggregatedResult:
     return AggregatedResult(parts)
 
 
+def _count_cases(modules: tuple[str, ...]) -> tuple[int, list[str]]:
+    """Return (runnable case count, load errors) using unittest discovery.
+
+    This is loader-authoritative (what the runner will execute). A naive AST
+    ``def test_`` count can differ because nested helper classes are not
+    discovered by unittest.
+    """
+    loader = unittest.TestLoader()
+    total = 0
+    errors: list[str] = []
+    for name in modules:
+        suite = loader.loadTestsFromName(f"tests.{name}")
+        # Surface import/load failures (unittest wraps them as _FailedTest).
+        for test in _iter_tests(suite):
+            if test.__class__.__name__ == "_FailedTest":
+                errors.append(f"{name}: {test}")
+            else:
+                total += 1
+    return total, errors
+
+
+def _iter_tests(suite):
+    """Yield individual tests from a possibly nested unittest suite."""
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            yield from _iter_tests(item)
+        else:
+            yield item
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
@@ -416,6 +446,9 @@ def main(argv=None) -> int:
     ap.add_argument("--ionice", type=int, choices=(0, 1, 2, 3), default=3,
                     help="I/O class: 0 none, 1 realtime, 2 best-effort, 3 idle (default: 3)")
     ap.add_argument("--list", action="store_true", help="list tier membership and exit")
+    ap.add_argument("--count", action="store_true",
+                    help="with --list, print loader-authoritative runnable case counts "
+                         "(imports test modules; no test execution)")
     ap.add_argument("--coverage", action="store_true",
                     help="report line coverage (needs optional 'coverage' package)")
     args = ap.parse_args(argv)
@@ -423,10 +456,28 @@ def main(argv=None) -> int:
     if args.list:
         for mode in ("quick", "normal", "full"):
             mods = select(mode)
-            print(f"{mode}: {len(mods)} modules")
+            if args.count:
+                cases, errors = _count_cases(mods)
+                print(f"{mode}: {len(mods)} modules, {cases} cases")
+                for err in errors:
+                    print(f"  LOAD ERROR: {err}")
+            else:
+                print(f"{mode}: {len(mods)} modules")
+        if args.count:
+            print("note: counts are loader-authoritative (unittest discovery); naive AST def test_ counts may differ")
         print("quick-only:", ", ".join(QUICK))
         print("normal-extra:", ", ".join(NORMAL_EXTRA))
         print("full-only:", ", ".join(sorted(set(all_modules()) - set(QUICK) - set(NORMAL_EXTRA))))
+        return 0
+    if args.count:
+        # Standalone --count (no --list): show counts only.
+        for mode in ("quick", "normal", "full"):
+            mods = select(mode)
+            cases, errors = _count_cases(mods)
+            print(f"{mode}: {len(mods)} modules, {cases} cases")
+            for err in errors:
+                print(f"  LOAD ERROR: {err}")
+        print("note: counts are loader-authoritative (unittest discovery); naive AST def test_ counts may differ")
         return 0
 
     if args.timing_reset and _TIMING_CACHE.is_file():

@@ -1,5 +1,17 @@
 # Knowledge changelog
 
+## 2026-12-18 16:50:55 -05:00
+- G109 offline test-tier denominator truth + quick corpus-I/O (ACK/APPLIED):
+  added loader-authoritative `run_tests.py --list --count` (unittest discovery,
+  no execution); corrected stale full-tier claim 1,046/110 -> current 1,337/114
+  (post-G109 counts: quick 504/61, normal 722/84, full 1,337/114) and marked
+  1,046/110 + 921-test historical measurements as historical; added
+  `test_run_tests_modes` drift guard (docs counts match loader; quick⊆normal⊆full).
+  Cached `test_simbin_text_tool` corpus inventory to one os.walk per root
+  (case-sensitive suffix preserved) cutting module 112.0 s -> 14.5 s isolated /
+  16.7 s in quick; quick 504/61 0/0/8 58.1 s (under 60 s). No full tier,
+  no runtime/budget change.
+
 ## 2026-12-18 15:46:04 -05:00
 - N19/N33 measurement refresh after G108 (+8 quick tests): quick
   502 tests / 61 modules, 0/0/8, 112.2 s (over 60 s budget warning under host

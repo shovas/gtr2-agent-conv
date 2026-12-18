@@ -1,6 +1,6 @@
 """Tests for the standalone AIW/SCN semantic reader."""
 import collections
-import glob
+import functools
 import os
 import sys
 import unittest
@@ -13,10 +13,34 @@ from corpus_paths import CORPUS_ROOT  # noqa: E402
 import simbin_text_tool as stt  # noqa: E402
 
 
+@functools.lru_cache(maxsize=8)
+def _all_files(root_str: str) -> tuple[str, ...]:
+    """Cached recursive file inventory for one root (one os.walk per root)."""
+    root = Path(root_str)
+    if not root.exists():
+        return ()
+    out = []
+    for dirpath, _dirs, names in os.walk(root):
+        for name in names:
+            out.append(os.path.join(dirpath, name))
+    return tuple(out)
+
+
+def _corpus_files(root_str: str, suffix: str, *, case_sensitive: bool = True) -> tuple[str, ...]:
+    """Files under root ending with suffix, from cached walk.
+
+    case_sensitive=True preserves glob('*.ext') behavior; False preserves the
+    legacy _files() suffix.lower() comparison.
+    """
+    if case_sensitive:
+        return tuple(p for p in _all_files(root_str) if p.endswith(suffix))
+    suffix = suffix.lower()
+    return tuple(p for p in _all_files(root_str) if p.lower().endswith(suffix))
+
+
 def _files(root: str, ext: str):
     base = CORPUS_ROOT / root
-    return [p for p in (Path(x) for x in glob.glob(str(base / "**" / "*"), recursive=True))
-            if p.is_file() and p.suffix.lower() == ext]
+    return [Path(p) for p in _corpus_files(str(base), ext, case_sensitive=False)]
 
 
 class SimbinTextToolTest(unittest.TestCase):
@@ -168,10 +192,9 @@ class SimbinTextToolTest(unittest.TestCase):
 
     def test_hed_parser_corpus(self):
         """.hed: 88 files, 5 springs in fixed order, all invariants hold."""
-        import glob
         import media_tool
         n = 0
-        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.hed"), recursive=True):
+        for p in _corpus_files(str(CORPUS_ROOT), ".hed"):
             plain = media_tool.decrypt_jca_text(Path(p).read_bytes())
             info = stt.parse_hed(plain)
             self.assertEqual(stt.validate_hed(info), [], p)
@@ -184,8 +207,7 @@ class SimbinTextToolTest(unittest.TestCase):
     def test_hed_plain_fields(self):
         p = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Vehicles/headphysics.hed"
         if not p.is_file():
-            import glob
-            cand = glob.glob(str(CORPUS_ROOT / "**" / "headphysics.hed"), recursive=True)
+            cand = list(_corpus_files(str(CORPUS_ROOT), "headphysics.hed"))
             if not cand:
                 self.skipTest("no plain headphysics.hed")
             p = Path(cand[0])
@@ -197,13 +219,10 @@ class SimbinTextToolTest(unittest.TestCase):
 
     def test_cli_decrypts_jca_wrapped_scn(self):
         """The scn CLI reports search paths from JCA-wrapped Race07 configs."""
-        import glob
         import subprocess
         import sys
 
-        candidates = [p for p in glob.glob(
-            str(CORPUS_ROOT / "Race07Complete" / "**" / "*.scn"),
-            recursive=True)
+        candidates = [p for p in _corpus_files(str(CORPUS_ROOT / "Race07Complete"), ".scn")
             if Path(p).read_bytes()[:4] == b"\x0f\xb1\xff\xff"]
         if not candidates:
             self.skipTest("JCA-wrapped SCN corpus not present")
@@ -216,9 +235,8 @@ class SimbinTextToolTest(unittest.TestCase):
 
     def test_cas_uses_scn_parser(self):
         """.cas car graphics descriptors share the .scn key family."""
-        import glob
         n = with_mas = 0
-        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.cas"), recursive=True):
+        for p in _corpus_files(str(CORPUS_ROOT), ".cas"):
             if Path(p).read_bytes()[:4] == b"\x0f\xb1\xff\xff":
                 continue
             info = stt.parse_scn(stt.read_text(p))
@@ -231,10 +249,9 @@ class SimbinTextToolTest(unittest.TestCase):
     def test_inccar_uses_veh_parser(self):
         """.inccar configs share the .veh key=value syntax (96 keys)."""
         import collections
-        import glob
         c = collections.Counter()
         n = 0
-        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.inccar"), recursive=True):
+        for p in _corpus_files(str(CORPUS_ROOT), ".inccar"):
             d = stt.parse_veh(Path(p).read_bytes())
             if not d:
                 continue
@@ -265,10 +282,9 @@ class SimbinTextToolTest(unittest.TestCase):
 
     def test_ani_binding_corpus(self):
         """ANI files bind GMT meshes to LMA skeletons and motion groups."""
-        import glob
 
         files = objects = motions = 0
-        for name in glob.glob(str(CORPUS_ROOT / "**" / "*.ani"), recursive=True):
+        for name in _corpus_files(str(CORPUS_ROOT), ".ani"):
             path = Path(name)
             if not path.is_file():
                 continue
@@ -332,9 +348,8 @@ class SimbinTextToolTest(unittest.TestCase):
 
     def test_set_parser_corpus(self):
         """.set files: 22 CUBEASF camera/scene descriptors parse fully."""
-        import glob
         n = with_inst = with_search = 0
-        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.set"), recursive=True):
+        for p in _corpus_files(str(CORPUS_ROOT), ".set"):
             if Path(p).read_bytes()[:7] != b"CUBEASF":
                 continue  # 3 unrelated tool settings files
             info = stt.parse_set(Path(p).read_bytes())
@@ -381,13 +396,12 @@ class SimbinTextToolTest(unittest.TestCase):
 
     def test_hdv_parser_corpus(self):
         """.hdv physics: 9 universal sections, 81 universal keys over 156 files."""
-        import glob
         sec = collections.Counter()
         key = collections.Counter()
         n = 0
         import isi_crypt
         import media_tool
-        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.hdv"), recursive=True):
+        for p in _corpus_files(str(CORPUS_ROOT), ".hdv"):
             raw = Path(p).read_bytes()
             if raw[:4] == b"\x0f\xb1\xff\xff":
                 raw = media_tool.decrypt_jca_text(raw)
@@ -429,10 +443,9 @@ class SimbinTextToolTest(unittest.TestCase):
 
     def test_veh_parser_corpus(self):
         """.veh descriptors: 57 keys, Graphics universal, 6 near-universal."""
-        import glob
         counts = {}
         n = 0
-        for p in glob.glob(str(CORPUS_ROOT / "**" / "*.veh"), recursive=True):
+        for p in _corpus_files(str(CORPUS_ROOT), ".veh"):
             d = stt.parse_veh(Path(p).read_bytes())
             if not d:
                 continue

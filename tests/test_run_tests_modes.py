@@ -127,6 +127,55 @@ class TestModesTest(unittest.TestCase):
             self.assertIn(f"{mode}: {len(run_tests.select(mode))} modules", out)
         self.assertIn("full-only:", out)
 
+    def test_list_count_uses_loader(self):
+        import io
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = run_tests.main(["--list", "--count"])
+        out = buf.getvalue()
+        self.assertEqual(rc, 0)
+        for mode in ("quick", "normal", "full"):
+            mods = run_tests.select(mode)
+            cases, errors = run_tests._count_cases(mods)
+            self.assertEqual(errors, [], f"{mode} load errors: {errors}")
+            self.assertIn(f"{mode}: {len(mods)} modules, {cases} cases", out)
+        self.assertIn("loader-authoritative", out)
+
+    def test_tier_counts_match_docs(self):
+        """Documented current tier counts must match loader discovery (G109)."""
+        protocol = (ROOT / "docs" / "testing-protocol.md").read_text()
+        mission = (ROOT / "docs" / "current-mission.md").read_text()
+        quick = run_tests.select("quick")
+        normal = run_tests.select("normal")
+        full = run_tests.select("full")
+        self.assertTrue(set(quick) <= set(normal) <= set(full))
+        counts = {}
+        for mode, mods in (("quick", quick), ("normal", normal), ("full", full)):
+            cases, errors = run_tests._count_cases(mods)
+            self.assertEqual(errors, [], f"{mode} load errors: {errors}")
+            counts[mode] = (len(mods), cases)
+        for mode, doc_text, label in (
+            ("quick", protocol, "docs/testing-protocol.md"),
+            ("normal", protocol, "docs/testing-protocol.md"),
+            ("full", protocol, "docs/testing-protocol.md"),
+            ("full", mission, "docs/current-mission.md §2.3"),
+        ):
+            mods_n, cases = counts[mode]
+            needles = [
+                f"{cases:,} tests in {mods_n} modules",
+                f"{cases} tests in {mods_n} modules",
+                f"{cases:,} ({mods_n} modules",
+                f"{cases} ({mods_n} modules",
+            ]
+            self.assertTrue(
+                any(n in doc_text for n in needles),
+                f"stale {mode} count in {label}: expected one of {needles[:2]!r} "
+                f"(loader-authoritative; update the current-count claim)")
+        # Full module count also appears as "X modules" in mission table.
+        self.assertIn(f"{counts['full'][0]} modules", mission,
+            "stale full module count in docs/current-mission.md §2.3")
+
 
 if __name__ == "__main__":
     unittest.main()

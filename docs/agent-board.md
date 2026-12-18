@@ -5529,12 +5529,12 @@ board/work-unit evidence (§§3.2–3.3).
 - Claimed files: `run_tests.py`, `tests/test_run_tests_modes.py`, `tests/test_simbin_text_tool.py`, `tests/test_docs_consistency.py` (only if needed), `docs/testing-protocol.md`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section only)
 - Locks: **TEST LOCK claimed 2026-12-18 16:40:32 -05:00** (targeted + quick measurements/runs); no RUNTIME/CONVERSION lock
 - Started: 2026-12-18 16:40:32 -05:00
-- **Guidance G109: ACK** (read complete; adopting all 5 items; will measure before changing simbin_text_tool; no deviations planned)
+- **Guidance G109: ACK -> APPLIED** (all 5 items applied; no deviation: kept case-sensitive suffix semantics for direct glob replacements and case-insensitive for legacy `_files()` to preserve exact assertions/counts; used `--list --count` loader-authoritative counts as source of truth)
 - Work units:
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-32 | Loader-authoritative count mode + doc/guard correction + simbin_text_tool corpus cache + measured quick | IN PROGRESS | — | pre: simbin_text_tool targeted/quick TBD; full current 1335/114 loader |
-- Status: ACTIVE
+  | WU-32 | Loader-authoritative count mode + doc/guard correction + simbin_text_tool corpus cache + measured quick | COMPLETE (review-ready) | c7713dd + this commit | `run_tests.py --list --count` -> quick 61/504, normal 84/722, full 114/1337 (loader-authoritative). Stale full claim 1,046/110 corrected to 1,337/114; 921-test/429/57/643/80 historical marked. `test_run_tests_modes` drift guard added (docs counts match loader; quick⊆normal⊆full). `test_simbin_text_tool` cache: one os.walk/root, 15 scans -> 4 root walks; targeted 29 OK **14.5 s** isolated (was 112.0 s WU-31 outlier) / 16.7 s in quick; same assertions. Targeted `test_run_tests_modes + test_docs_consistency + test_planner_guidance` 24 OK. Quick **504/61, 0/0/8, 58.1 s** (under 60 s, load avg 3.17). `pre_push_check.py` PASS. No full-tier run, no runtime/acceptance launch, no budget/corpus change, no push. |
+- Status: DONE (commits `c7713dd` claim + this close; **TEST lock released 2026-12-18 16:51:30 -05:00**; no RUNTIME/CONVERSION lock)
 
 ## Planner environment refresh 2026-12-18 16:48:02 -0500
 
