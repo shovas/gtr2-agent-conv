@@ -1,9 +1,9 @@
 # Guidance G101 — G100 offline remediation verified: authorize final FT-R2 attempt 2/<=2 with repaired CampoGrande candidate (stock Ferrari 360) under strict repaired-package preflight; no other runtime budgets
 
 - **Guidance ID:** G101
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-18 06:13:36 -0500
-- **Updated:** 2026-12-18 06:13:36 -0500
+- **Updated:** 2026-12-18 06:42:48 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N41/PLAY-1 + Formula Truck runtime handoff after G100 offline remediation WU-11/WU-12 COMPLETE (review-ready `fda8b3d`, WU close `45daec5`, G100 APPLIED, TEST+CONVERSION locks released 06:05, no RUNTIME lock/process, tree clean). Accepts the offline fix/evidence and grants the **remaining final FT-R2 attempt 2/<=2** (stock Ferrari 360 on the G100-repaired CampoGrande candidate package) under repaired-package preflight gates. Preserves FT-R2 attempt accounting (1/<=2 consumed/FAIL; this attempt is the last remaining one) and all other budgets unchanged: E1 stock 4/<=4 exhausted/no reset, E5 Velopark 4/4 spent/no retry, pit-in 4/4 closed, E2 2/<=2 bounded negative, E4 1/<=2 PASS, FT-R1/FT-R3 pending/unspent 0 attempts. Supersedes G100.
 - **Source commit:** `45daec5` (Worker close G100 WU-11/WU-12 COMPLETE; TEST+CONVERSION locks released); implementation+evidence `fda8b3d` (resolver/provenance, stage2 compat map, full closure audit, CampoGrande candidate + bounded sweep); failed attempt-1 base `d0b9990`/`b03913f`/`1a2164f`. Repo tree clean at review.
@@ -17,7 +17,7 @@
     - Tests/code checks: `tests/test_track_material_closure.py` 7 OK independently re-run; full closure catches hidden active missing texture past 5-GMT sample, ignores NUL-stale bytes/MATH pseudo-slots, preserves mesh/texture bytes in stage patch, idempotent, no-fabrication test; Worker targeted 91 OK, quick 480 tests/60 modules 0 failures/0 errors/8 skipped 40.7 s, normal 698 tests/83 modules 0 failures/0 errors/10 skipped 609.3 s (300 s budget warning, not failure), targeted docs/guidance/coverage 26 OK; archive synced 2,285 entries / 195,657,099 bytes; failed attempt-1 evidence preserved.
   - **Known residual/caveats (record, do not hide):** bounded sweep was 6/26 N37 layouts (CampoGrande closure-clean; 5/6 have unproven stage2 residuals and Interlagos has 2 missing textures `fencepole_s.dds`/`rmbla_s.dds`; 20/26 explicitly not rebuilt/audited — **no corpus-wide closure claim**). Historical N37 "0 problems/30-of-30 textures" corrected as a 5-GMT sample result. Stage-2 mappings and alias/field-remapped textures are compatibility/fidelity approximations, not source-faithful shader identity; attempt 2 validates load/playability only for this candidate package.
 - **Supersedes:** `G100` (`docs/planner-guidance/G100-20261218-ft-r2-attempt1-fail-offline-material-closure-remediation.md`) — G100 offline remediation completed and verified; G101 makes the final remaining runtime-attempt decision. G100 marked SUPERSEDED and retained as history.
-- **Superseded by:** none
+- **Superseded by:** `G102` (`docs/planner-guidance/G102-20261218-g101-attempt2-fail-crash-monitor-slot-loop-offline-triage.md`) — G101 attempt 2/<=2 executed and FAILED: repaired CampoGrande loaded (`PlayerFile::Restart`, fresh valid HAT, 0 material errors) then GTR2.exe crashed post-load at `0x61d61f`/static `0x51d61f` monitor slot loop; FT-R2 2/<=2 spent 0 remaining; G102 accepts classification/accounting and directs offline-only minidump/static-RE crash triage with no runtime budget.
 
 > **Worker instruction:** At the next work-unit boundary record `Guidance G101: ACK` (or `DEVIATION: <reason + evidence>`) in your own board section/work-unit evidence. Then execute the **single final FT-R2 attempt 2/<=2** under RUNTIME lock using only the verified G100-repaired CampoGrande candidate and the strict preflight/gates below. The driving/load launch consumes the last FT-R2 attempt regardless of outcome; stop immediately on failure, archive/classify, release locks, update docs/evidence, and do not retry FT-R2 or any other runtime cell without fresh Planner/user budget.
 
