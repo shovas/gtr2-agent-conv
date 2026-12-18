@@ -193,6 +193,41 @@ class SimulatorCoverageTest(unittest.TestCase):
         import vehicle_batch
         self.assertIn("formula_truck", vehicle_batch.FAMILIES)
 
+    def test_formula_truck_n40_closure_truth_guards(self):
+        mission = (ROOT / "docs" / "current-mission.md").read_text(
+            encoding="utf-8")
+        self.assertIn("| N40 |", mission)
+        self.assertIn("N40 / FT-5 (DONE OFFLINE", mission)
+        self.assertIn(
+            "formula-truck-runtime-cells-pending-20261218/preregistration.json",
+            mission)
+        self.assertIn("PENDING_UNSPENT", mission)
+        for rel in ("knowledge/SOURCES.md", "docs/corpus-reference.md"):
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            formula_line = next(
+                (line for line in text.splitlines()
+                 if "FormulaTruck2013/" in line and line.startswith("| `FormulaTruck2013/`")),
+                "")
+            self.assertTrue(formula_line, rel)
+            self.assertIn("Level 4 offline", formula_line)
+            self.assertIn("26/26", formula_line)
+            self.assertIn("27/27", formula_line)
+            self.assertIn("28/28", formula_line)
+            self.assertNotIn("source inventory 2026-12-17 only", formula_line)
+            self.assertNotIn("no conversion/runtime run", formula_line)
+            self.assertNotIn("conversion not yet run", formula_line)
+        cap = (ROOT / "CAPABILITIES.md").read_text(encoding="utf-8")
+        self.assertNotIn("Formula Truck and rFactor 2 have no local corpus", cap)
+        self.assertIn("Formula Truck 2013", cap)
+        neg = (ROOT / "docs" / "negative-results-index.md").read_text(
+            encoding="utf-8")
+        self.assertIn("Formula Truck 2013 source-side residuals", neg)
+        topic = (ROOT / "knowledge" / "topics" /
+                 "formula-truck-2013.md").read_text(encoding="utf-8")
+        self.assertIn("N40/FT-5 COMPLETE OFFLINE", topic)
+        self.assertIn("PENDING_UNSPENT", topic)
+        self.assertIn("Level 4 offline-complete", topic)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -7,7 +7,7 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (470 tests in 59 modules; measured 2026-12-18: 0 failures, 0 errors, 8 skipped, 93.6 s under host load ~8-10 (60 s budget warning; prior 469/59 156.2 s, 468/59 95.5 s, 462/59 52.5 s, 462/59 50.3 s, 461/59 110.6 s under host load; G096 added 6 runtime-harness tests; G096 N38 added formula_truck family test; N39 added Formula Truck coverage guard; 445/57 41.3-83.8 s on 2026-12-17)):** Small, seeded random sample
+- **Quick (471 tests in 59 modules; measured 2026-12-18: 0 failures, 0 errors, 8 skipped, 141.4 s under host load ~8-10 (60 s budget warning; prior 470/59 93.6 s, 469/59 156.2 s, 468/59 95.5 s, 462/59 52.5 s, 462/59 50.3 s, 461/59 110.6 s under host load; G096 added 6 runtime-harness tests; G096 N38 added formula_truck family test; N39/N40 added Formula Truck coverage/truth guards; 445/57 41.3-83.8 s on 2026-12-17)):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the

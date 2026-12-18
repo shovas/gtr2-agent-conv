@@ -1,5 +1,30 @@
 # Knowledge changelog
 
+## 2026-12-18 03:50:55 -0500
+- N40/FT-5 COMPLETE OFFLINE (coverage closure/truth pass; runtime cells
+  PENDING_UNSPENT 0 attempts; Level 4 offline packages only, no runtime/
+  Level 5-7/playability claim). Reconciled denominators: 26 AIW layouts/
+  18 track locations + ReizaCommon, 27 .veh (26 FTruck2013 + 1 PaceCar),
+  28 .rcd, 96 MAS, 82 EXE resources. Offline evidence: tracks 26/26 (32,342
+  refs/0 problems), vehicles 27/27 in 2 packages (0 invalid/errors, 0 audit
+  problems; 1,348 meshes/1,830 archive members/148 textures), RCD 28/28,
+  install tree audit ok (27 cars/CampoGrande/28 Talent/729 shared metadata
+  files; problems[], collisions[]), audio/UI inventory/staging source-side
+  residuals classified; negative-results section added; stale Level 1/
+  no-conversion/no-corpus claims removed from SOURCES/corpus-reference/
+  CAPABILITIES/coverage/mission. Runtime preregistration archived at
+  runtime-evidence/formula-truck-runtime-cells-pending-20261218/preregistration.json
+  (FT-R1 converted car+stock Anderstorp; FT-R2 stock car+converted CampoGrande;
+  FT-R3 converted car+track; <=4 entry attempts each; all PENDING_UNSPENT;
+  fresh Planner/user budget+RUNTIME lock required; E5 4/4/pit-in 4/4 not
+  reusable). N40 closure summary
+  conversion-reports/vehicles/formula_truck_n40_closure_summary_20261218.json;
+  archive manifest/README verified 2,225 entries / 188,194,581 bytes via
+  test_docs_consistency; guard test added; targeted 19 OK; quick 59 modules/
+  471 tests 0 failures/0 errors/8 skipped 141.4 s (host load ~8-10, 60s
+  warning); scratch cleaned; no source data/binaries/secrets committed.
+  Final verdict Formula Truck 2013 Level 4 offline-complete, runtime unproven.
+
 ## 2026-12-18 03:41:45 -0500
 - N39/FT-4 COMPLETE OFFLINE: source audio/UI inventory (Gamedata/Sounds
   181 WAV +1 MP3 = 182 media, 113 Formula_Truck WAVs, 196 tree WAVs,
