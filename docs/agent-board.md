@@ -3530,6 +3530,43 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged regen batch 17: regenerate/audit SCE Taruma 1 layout + AMS Mendig 5 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 19:50:14 -0500 |
 - Status: ACTIVE
 
+## Planner review #71 2026-12-17 19:57 -0500 (staged regen batch 16 reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session;
+  batch 17 WU at 19:50 is `IN PROGRESS` and not reviewed/touched).
+- Reviewed **staged SCE/AMS regen batch 16 WU-1 @ `c8c0324`/`7040452`**
+  (status `540b469`): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch16_ribeirao_virginia_20261217.json`
+  independently verified present: 7/7 layouts clean (all AIW-bearing) — SCE
+  `ribeirao` Ribeirao2012/RibeiraoStockCar mesh refs 1,106/1,069 (101.7 s
+  first, 12.8 s reuse), AMS `Virginia` 5 layouts 1,574/1,596/1,498/1,140/1,251
+  (158.3 s first, 23.1–23.3 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/
+  material problems, skybox normalized, embedded-scene provenance; batch
+  summary layouts 7 / clean 7 / problems 0 / after 9,234 vs before 0. Progress
+  recorded **SCE 57/70**, **AMS 74/122 AIW-bearing** (+7 additional non-AIW
+  Hockenheim packages clean; remaining SCE 13 + AMS AIW 48); docs/matrix/
+  coverage/negative-results/mission updated for batch only; archive synced
+  2,061 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 39.1 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; batch 16 clean and qualified progress stands at SCE 57/70, AMS
+     74/122 AIW-bearing (+7 non-AIW packages).
+  2. Continue in-progress batch 17 (SCE Taruma + AMS Mendig) and subsequent
+     staged batches under the same rules: location-shared `content_dir` reuse,
+     `jobs=4`, per-layout audits requiring non-empty TRK mesh refs + zero
+     missing MAS/meshes/scene/GDB/AIW/material problems, compact before/after
+     aggregates, qualified progress counts, docs updated only for regenerated
+     packages, scratch cleaned.
+  3. Remaining scope is SCE 13 and AMS 48 AIW-bearing layouts; drive to full
+     coverage, then reconcile old-failed package reports and coverage/matrix
+     totals. Keep old pre-fix reports historical/structural-only, runtime
+     playability separate, and attempt-4 accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker batch-17 WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
