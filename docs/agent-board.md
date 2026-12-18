@@ -5010,6 +5010,31 @@ board/work-unit evidence (§§3.2–3.3).
 
 ---
 
+## Worker session 2026-12-18 03:59 -0500 (G097 Phase A E1 stock regression attempt 4/<=4; Phase B FT-R2 CampoGrande <=2 gated on E1 PASS)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation; new ACTIVE guidance **G097** accepts N40 closure, directs remaining E1 stock regression attempt 4/<=4 under RUNTIME lock, then **only if E1 PASS** fresh separate <=2-attempt FT-R2 stock Ferrari on converted CampoGrande full-lap; supersedes G096) (protocol §1.1)
+- Previous hat: prior worker session 03:45 closed N40/FT-5 COMPLETE OFFLINE at `d899067`; TEST lock released; tree clean
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-18 03:59:23 -0500 (no other ACTIVE claim observed)
+- Task: **G097 Phase A E1 attempt 4/<=4** (stock Ferrari 360 + stock Anderstorp, byte-identical archived E1 PLR `c4ecbbc9...`, backup/restore original `6ae42ab9...`, hardened driver current head `d899067`/`bd515cf` unchanged, standalone Wine 11.22 + DXVK, strict telemetry/lap/clean/runtime preflight) → if PASS only, **Phase B FT-R2 attempt 1/<=2** (stock Ferrari 360 on converted Formula Truck CampoGrande package with N37 provenance/hashes, fresh client HAT rebuild, 3-line E1-derived PLR, hardened driver unchanged) under same RUNTIME lock; no E5 Velopark retry (4/4 exhausted), pit-in 4/4 untouched, FT-R1/R3 pending; no informal retries.
+- Claimed files: `docs/current-mission.md`, `docs/conversion-matrix.md`, `docs/simulator-coverage.md`, `knowledge/topics/formula-truck-2013.md`, `knowledge/topics/runtime-wine.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); runtime evidence under `../gtr2-project-archive/runtime-evidence/playability-e1-stock-regression-attempt4-20261218/` and `../gtr2-project-archive/runtime-evidence/formula-truck-runtime-ft-r2-20261218/` (or dated)
+- Locks: **RUNTIME LOCK claimed 2026-12-18 03:59:23 -0500** (single GTR2/Wine runtime, Xvfb :79; no test/conversion concurrent); no TEST/CONVERSION locks; release on WU completion
+- Started: 2026-12-18 03:59:23 -0500
+- **Guidance G097: ACK → APPLIED (Phase A pre-registered; Phase B gated on E1 attempt 4 PASS).**
+- **Pre-registration Phase A E1 attempt 4/<=4 (G097 §2, under RUNTIME LOCK):**
+  - **Budget:** E1 stock calibration attempts 3/<=4 used (attempt1 PASS, attempt2 FAIL harness validator false positive, attempt3 PASS); this is **attempt 4/<=4 last stock attempt**, launched = consumed regardless outcome; no silent reset. No E5/converted budget spent; E5 Velopark 4/4 closed/no retry; pit-in 4/4 closed; E2 2/<=2, E4 1/<=2, FT-R1/R3 pending; FT-R2 <=2 only if E1 PASS.
+  - **Conditions:** stock Ferrari 360 Modena + stock Anderstorp (`3ANDERSTORP.trk` sha `1a56e637...`, `3Anderstorp.AIW` sha `49bdfec2...`), byte-identical archived E1 PLR `Shovas.PLR.e1` (sha `c4ecbbc9...` asserted; validation expected_car stock Ferrari + historical preset + expected_sha256; backup/restore sandbox original `6ae42ab9...`), current hardened driver `gtr2_drive_linux.py` head `d899067`/change `bd515cf` unchanged (no controller/gain/track edits during cell), standalone Wine 11.22 + DXVK prefix `/tmp/opencode/gtr2_standalone_prefix`, Xvfb :79 1280x1024x24, single GTR2/display, 0 stale procs/minidumps pre, command `gtr2_drive_linux.py --aiw <stock Anderstorp AIW> --plr <scratch E1 PLR> --seconds 600 --no-exit-game --log <evidence>/drive.csv`, evidence archive `../gtr2-project-archive/runtime-evidence/playability-e1-stock-regression-attempt4-20261218/`.
+  - **Pass:** `LAP COMPLETE 0->1`; telemetry validator clean throughout including new `off_track_corridor`/`off_surface_free_fall`/window checks, 0 `FAILURE` lines; 0 minidumps; 0 blocking trace errors/warnings/fails (known nonfatal setup .HDC/.HED and tire/animation lines classified separately); screenshots nonblack >=95%; measured path/time plausible vs E1-3 (272.2 s, 4,158.4 m; report measured, no exact-time gate); archive summary/CSV/out/trace/logs/PLR; E1 attempts become 4/<=4.
+  - **Fail:** stop immediately, do not launch FT-R2; classify first divergence vs E1-3/E5-hardening; E1 becomes 4/4 no reset; fix/regress offline first.
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-6 | G097 Phase A E1 attempt 4/<=4 under RUNTIME lock: preflight, exact archived PLR, single stock run, evidence/archive/docs, lock action | IN PROGRESS | none | pre-registered at 2026-12-18 03:59:23 -0500 |
+  | WU-7 | G097 Phase B FT-R2 attempt 1/<=2 converted CampoGrande + stock Ferrari (ONLY if WU-6 PASS): materialize/provenance/HAT/PLR/preflight/pre-reg/run/evidence/docs; no informal retry | PENDING (gated on WU-6 PASS) | none | G097 §3; FT-R2 budget <=2 |
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>
