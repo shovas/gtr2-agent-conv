@@ -87,6 +87,19 @@ class TelemetryValidationTest(unittest.TestCase):
         cur = _sample(pos=(20.0, 0.0, 0.0), speed=10.0, gear=2, rpm=3500.0)
         self.assertEqual(
             gd.telemetry_sanity_problems(cur, prev=prev, dt=2.0), [])
+        # High-rate polling can straddle a ~0.1 s game telemetry update:
+        # a small position advance in 0.02 s wall dt is legitimate (E1-2
+        # validator false-positive regression: implied=25.4 at speed 7.1).
+        jitter_prev = _sample(pos=(-396.6, 0.0, -22.0), speed=7.1)
+        jitter = _sample(pos=(-396.1, 0.0, -22.0), speed=7.1)
+        self.assertEqual(
+            gd.telemetry_sanity_problems(jitter, prev=jitter_prev, dt=0.02),
+            [])
+        # A true multi-metre teleport at low speed is still rejected.
+        teleport = _sample(pos=(20.0, 0.0, 20.0), speed=7.1)
+        self.assertTrue(
+            gd.telemetry_sanity_problems(teleport, prev=jitter_prev,
+                                         dt=0.02))
 
     def test_cell4_runaway_sequence_is_rejected(self):
         prev = _sample(pos=(2.4, 0.0, -436.7), speed=6.84,

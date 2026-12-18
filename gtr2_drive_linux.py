@@ -131,10 +131,14 @@ def telemetry_sanity_problems(sample, prev=None, dt=None,
                 problems.append(
                     f'frozen_position_while_moving:speed={speed:.1f},'
                     f'disp={disp:.2f},dt={dt:.2f}')
-            elif speed > 5.0 and implied > (2.0 * speed + 5.0) and implied > 25.0:
+            elif (speed > 5.0 and
+                  disp > max(5.0, (3.0 * speed + 5.0) * max(dt, 0.15))):
+                # Allow game-frame update cadence (shared-memory snapshots
+                # can advance by ~0.1 s between fast Python reads) while still
+                # rejecting multi-metre teleports at low frame time.
                 problems.append(
                     f'impossible_position_jump:implied={implied:.1f},'
-                    f'speed={speed:.1f}')
+                    f'speed={speed:.1f},disp={disp:.2f}')
             if pspeed < 2.0 and speed > 50.0:
                 problems.append(
                     f'impossible_speed_jump:{pspeed:.1f}->{speed:.1f}')
