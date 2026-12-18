@@ -893,7 +893,16 @@ long-term; bounded investigation budgets per step).
   reuse; all AIW-bearing), all 8 clean, aggregate 8,426 after vs 0 baseline;
   progress **SCE 55/70 layouts** (add Brasilia/Brasilia2/BrasiliaAlt) and **AMS
   69/122 AIW-bearing layouts** (add Londrina1/2/Kart1-3; plus 7 additional
-  non-AIW Hockenheim packages clean); remaining layouts staged next.
+  non-AIW Hockenheim packages clean). **Staged batch 16
+  (`reiza_track_regen_batch16_ribeirao_virginia_20261217.json`):** SCE
+  ribeirao/Ribeirao2012/RibeiraoStockCar 1,106/1,069 mesh refs (101.7 s first /
+  12.8 s reuse) + AMS Virginia/VirginiaGrandCourse/VirginiaNorth/VirginiaPatriot/
+  VirginiaSouth 1,574/1,596/1,498/1,140/1,251 mesh refs (158.3 s first /
+  23.1-23.3 s reuse; all AIW-bearing), all 7 clean, aggregate 9,234 after vs 0
+  baseline; progress **SCE 57/70 layouts** (add Ribeirao2012/RibeiraoStockCar)
+  and **AMS 74/122 AIW-bearing layouts** (add Virginia/GrandCourse/North/
+  Patriot/South; plus 7 additional non-AIW Hockenheim packages clean); remaining
+  layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run

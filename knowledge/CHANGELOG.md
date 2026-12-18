@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 19:46:46 -0500
+- Staged SCE/AMS embedded-scene regen batch 16 (7 layouts clean, AIW-bearing):
+  SCE Ribeirao2012/RibeiraoStockCar 1,106/1,069 mesh refs (101.7 s first,
+  12.8 s reuse); AMS Virginia/GrandCourse/North/Patriot/South 1,574/1,596/
+  1,498/1,140/1,251 mesh refs (158.3 s first, 23.1-23.3 s reuse); all 0 missing
+  MAS/meshes/scene/GDB/AIW/material problems, skybox normalized
+  (`reiza_track_regen_batch16_ribeirao_virginia_20261217.json`); aggregate
+  9,234 after vs 0 before; progress SCE 57/70, AMS 74/122 AIW-bearing (+7
+  non-AIW Hockenheim).
+
 ## 2026-12-17 19:35:58 -0500
 - Staged SCE/AMS embedded-scene regen batch 15 (8 layouts clean, AIW-bearing):
   SCE Brasilia/Brasilia2/BrasiliaAlt 1,425/1,429/1,414 mesh refs (91.8 s first,
