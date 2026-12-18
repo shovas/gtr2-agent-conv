@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-17 21:04:43 -0500
+- Staged SCE/AMS embedded-scene regen batch 24 (3 layouts clean, AIW-bearing):
+  SCE Cascavel 853 mesh refs (146.4 s); AMS Cascavel/CascavelST 914/920 mesh
+  refs (92.8 s first, 6.7 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/
+  material problems, skybox normalized
+  (`reiza_track_regen_batch24_cascavel_20261217.json`); aggregate 2,687 after vs
+  0 before; progress SCE 65/70, AMS 100/122 AIW-bearing (+7 non-AIW Hockenheim).
+
 ## 2026-12-17 20:55:03 -0500
 - Staged SCE/AMS embedded-scene regen batch 23 (4 layouts clean, AIW-bearing):
   SCE Caruaru 835 mesh refs (75.6 s); AMS Buskerud1/2/Ice1 714/840/472 mesh

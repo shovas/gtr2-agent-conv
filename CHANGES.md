@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 21:04:43 -0500 - Staged SCE/AMS embedded-scene regeneration batch 24 (3 layouts clean, AIW-bearing)
+
+- Per planner #78 staged full-regeneration work: regenerated+audited SCE `Cascavel` `Cascavel` (146.4 s) -> **853 mesh refs**; AMS `Cascavel` `Cascavel`, `CascavelST` (92.8 s first, 6.7 s reuse; all AIW-bearing) -> **914, 920 mesh refs**. All 3 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 2,687 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 65/70 layouts**, **AMS 100/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch24_cascavel_20261217.json`; archive manifest/README synced (2,069 entries / 147,340,921 bytes; 2,070 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 41.1 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 20:55:03 -0500 - Staged SCE/AMS embedded-scene regeneration batch 23 (4 layouts clean, AIW-bearing)
 
 - Per planner #77 staged full-regeneration work: regenerated+audited SCE `Caruaru` `Caruaru` (75.6 s) -> **835 mesh refs**; AMS `Buskerud` `Buskerud1`, `Buskerud2`, `BuskerudIce1` (91.0 s first, 8.5-9.3 s reuse; all AIW-bearing) -> **714, 840, 472 mesh refs**. All 4 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 2,861 mesh refs vs 0 before baseline; scratch cleaned.

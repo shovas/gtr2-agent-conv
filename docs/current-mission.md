@@ -948,7 +948,13 @@ long-term; bounded investigation budgets per step).
   714/840/472 mesh refs (91.0 s first / 8.5-9.3 s reuse; all AIW-bearing), all 4
   clean, aggregate 2,861 after vs 0 baseline; progress **SCE 64/70 layouts** (add
   Caruaru) and **AMS 98/122 AIW-bearing layouts** (add Buskerud1/2/Ice1; plus 7
-  additional non-AIW Hockenheim packages clean); remaining layouts staged next.
+  additional non-AIW Hockenheim packages clean). **Staged batch 24
+  (`reiza_track_regen_batch24_cascavel_20261217.json`):** SCE Cascavel/Cascavel
+  853 mesh refs (146.4 s) + AMS Cascavel/CascavelST 914/920 mesh refs (92.8 s
+  first / 6.7 s reuse; all AIW-bearing), all 3 clean, aggregate 2,687 after vs 0
+  baseline; progress **SCE 65/70 layouts** (add Cascavel) and **AMS 100/122
+  AIW-bearing layouts** (add Cascavel/ST; plus 7 additional non-AIW Hockenheim
+  packages clean); remaining layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run
