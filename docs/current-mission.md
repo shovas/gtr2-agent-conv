@@ -3344,8 +3344,8 @@ and coverage reported against independent corpus denominators. The inventory nam
 some corpora with no local copy and some aliases (standalone Race/STCC/Race On/GTR
 Evolution covered only via Race07Complete).
 
-**Progress 2026-12-15**: added `docs/simulator-coverage.md` reconciling all 32
-declared inventory entries (+ GTR2 target and Formula Truck = 34 rows) against
+**Progress 2026-12-15**: added `docs/simulator-coverage.md` reconciling all 33
+declared inventory entries (+ GTR2 target = 34 rows) against
 local `../isimotor` folders with explicit local folder(s), measured
 denominator/coverage evidence, track/car levels and provenance; alias rows
 (Race – WTCC Game, GTR Evolution, STCC titles, Race On) explicitly map to
@@ -3370,13 +3370,23 @@ source locations/layouts (Chayka/Gothenburg), RaceRoom1 1 location/3 layouts
 Imola_2008/Laguna_Seca/Nurburgring); no row retains stale "not yet counted"
 wording, every present simulator has explicit denominator/provenance, and the
 absent-corpus intake checklist remains current (future intake updates on corpus
-addition).
+addition). **Formula Truck intake 2026-12-17:** `FormulaTruck2013/` is now
+present and reconciled as **Level 1 source inventory only** (18 track locations
++ `ReizaCommon`, **26 AIW-bearing layouts**, **27 `.veh`**, 28 `.rcd`, 96
+standard type-1 MAS; `FTruck.exe` AXS.GS.0 v2 82 resources incl. 26 embedded
+`.scn` + embedded `.hdv`/`.gen`/`.tbc`; pristine SteamPristine ZIP matches
+975/975 paths+sizes). Corpus added to `docs/simulator-coverage.md`,
+`docs/conversion-matrix.md`, `knowledge/SOURCES.md`, `docs/corpus-reference.md`,
+`knowledge/topics/simulator-inventory.md`; detailed refresh/relevance/blockers
+in `knowledge/topics/formula-truck-2013.md` and root inventory in
+`docs/isimotor-new-files-20261217.md`; no conversion or runtime run yet.
 
 **Steps**:
 1. Produce/refresh an explicit reconciliation table mapping every declared simulator
    to local corpus folder(s), aliases, tracks/cars denominators, converter/driver,
    maturity level, and evidence link. Include absent corpora: ARCA Sim Racing,
-   Simulador Turismo Carretera, STC 2012, Formula Truck, rFactor 2.
+   Simulador Turismo Carretera, STC 2012, rFactor 2; present Formula Truck 2013
+   (Level 1, no conversion yet).
 2. For absent corpora, document intake prerequisites: expected directory layout,
    source format families likely present, licensing/read-only constraints, first
    inventory command, acceptance criteria; do not claim conversion or test results.

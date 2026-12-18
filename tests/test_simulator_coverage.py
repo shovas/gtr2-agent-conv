@@ -70,14 +70,18 @@ class SimulatorCoverageTest(unittest.TestCase):
                 self.assertTrue((CORPUS_ROOT / folder).is_dir(),
                                 f"declared local corpus missing: {folder} ({name})")
         joined = " ".join(absent)
-        for expected in ("ARCA Sim Racing", "Turismo Carretera", "Formula Truck",
-                         "rFactor 2"):
+        for expected in ("ARCA Sim Racing", "Turismo Carretera", "rFactor 2"):
             self.assertIn(expected, joined)
-        # Matrix absent section and coverage page agree on the five titles.
-        for title in ("ARCA Sim", "Turismo Carretera", "STC 2012",
-                      "Formula Truck", "rFactor"):
+        # Matrix absent section and coverage page agree on the four still-missing titles.
+        for title in ("ARCA Sim", "Turismo Carretera", "STC 2012", "rFactor 2"):
             self.assertIn(title, self.matrix)
             self.assertIn(title, self.doc)
+        # Formula Truck 2013 arrived 2026-12-17: present Level-1 row, not ABSENT.
+        formula = rows["Formula Truck"]
+        self.assertNotIn("ABSENT", formula[1])
+        self.assertIn("FormulaTruck2013/", formula[1])
+        self.assertTrue((CORPUS_ROOT / "FormulaTruck2013").is_dir())
+        self.assertIn("26 AIW-bearing layouts", " ".join(formula))
 
     def test_alias_scope_is_explicit(self):
         rows = self._rows()
@@ -119,7 +123,8 @@ class SimulatorCoverageTest(unittest.TestCase):
         self.assertIn("f12001_track_packages_v6_20261216.json", section)
         self.assertIn("3d_l_people48.gmt", section)
         self.assertIn("trk_scene_problems", section)
-        self.assertIn("26 cases across all 25 present track titles", section)
+        self.assertIn("26 cases across 25 track titles covered through", section)
+        self.assertIn("Formula Truck 2013\nis newly present", section)
 
     def test_source_track_denominators_refreshed(self):
         rows = self._rows()

@@ -31,6 +31,7 @@ isiMotor-lineage racing simulator** into functional GTR2 content.
 - Stock Car Extreme
 - Copa Petrobras de Marcas
 - Automobilista
+- Formula Truck (Formula Truck 2013)
 - Lexus IS F Track Time
 - Superleague Formula 2009
 - Top Race 2009

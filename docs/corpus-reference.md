@@ -25,6 +25,7 @@ the quick-lookup index. Sizes/counts are approximate (surveyed 2026-11-23/24).
 | `GameStockCar/` | 2.1G / 809 | 48 type-1 archives, 19,995 members, 19,987 GSC-encrypted. |
 | `StockCarExtreme/` | 16G / 5,807 | 196 type-1 archives, 71,814 members, 62,522 encrypted members. |
 | `Automobilista/` | 35G / 14,796 | 470 type-1 archives, 111,943 members, 91,974 old-layout GMTs (91,962 GSC-encrypted). |
+| `FormulaTruck2013/` | 4.8G / 975 | **Formula Truck 2013 (Reiza), source inventory 2026-12-17 only (Level 1)**: 19 location dirs (18 track locations + ReizaCommon), **26 AIW-bearing layouts** (AIW/GDB/CAM/CIN per layout; no loose track `.scn`/`.trk`); 27 `.veh` (26 FTruck2013 across 6 makes/15 teams + 1 PaceCar), 28 `.rcd`; 96 MAS archives all standard type-1 signature `c8cfd2d8...` (same as GSC/SCE/AMS); `FTruck.exe` AXS.GS.0 v2 82 resources incl. 26 embedded `.scn` matching all layouts + embedded `.hdv`/`.gen`/`.tbc`. No conversion/runtime measurement yet; see `knowledge/topics/formula-truck-2013.md` and `docs/isimotor-new-files-20261217.md`. |
 | `NascarSimRacing/` | 1.9G / 7,965 | 311 type-3 archives, 26,473 CUBE MTS meshes incl. `CUBE_MTS_4.20` variant. 1,506 `.hdr`/`.dat` MP3 audio pairs (decoded by `media_tool.hdr_dat_mp3()`); 748 archived `.anm` animations. |
 
 ## Newly added ISIMotor-era reference folders (reviewed 2026-11-25)
@@ -138,6 +139,15 @@ Three folders appeared after the original index. All are **read-only reference**
 |---|---|---|
 | `tiw-agent-linux-folder/linux/` | 66M / 138 | External notes from a **working** GTR2-on-Linux VR rig (not reproduced here): GE-Proton 11 prefix builder (`prepare-gtr2-prefix.sh`), DXVK + **native MS d3dx9**, Monado/OpenXR stack. No licence — bundled binaries/MSIs/DLLs are **reference only**. Details: `knowledge/SOURCES.md`, `docs/wine-runtime-guide.md`. |
 
+## Newly added Formula Truck corpus, installer archives, and project snapshot (2026-12-17)
+
+| Folder / file | Size / files | Key facts |
+|---|---|---|
+| `Formula Truck 2013 - SteamPristine-261217.zip` | 4.59G / 975 files (1,093 zip entries incl. 118 dirs) | Pristine archive with single top dir `Formula Truck 2013/`; uncompressed 5,125,676,286 B; paths+sizes exactly match `FormulaTruck2013/` (0 mismatches), 4 sampled SHA-256 matches; no encryption/comment. Read-only. |
+| `RaceRoom_The_Game_1.zip` | 555M / 1 file | Deflated PE installer `RRG_Setup.exe` (604,369,079 B uncompressed, CRC `0x6673d6f8`, member date 2010-12-01); original installer archive alongside already-documented `RaceRoomTheGame/` (497M / 6,756 files). Unextracted/unrun; no new conversion scope. |
+| `RaceRoom_The_Game_2.zip` | 1.12G / 1 file | Deflated PE installer `RRG_2_Setup.exe` (1,232,306,884 B uncompressed, CRC `0x3682d7dd`, member date 2011-11-11); original installer archive alongside already-documented `RaceRoomTheGame2/` (1.1G / 15,163 files). Unextracted/unrun; no new conversion scope. |
+| `project/` | 155M / 284 working files (166 tracked + 118 ignored; `.git` 108M) | Historical read-only git snapshot of this repository (branch `master` tracking `origin/master` ahead 5, HEAD `94c1fb4` 2026-12-01, 1,416 commits, origin `shovas/gtr2-agent-conv`). Ignored files: 113 `.pyc`, 2 `.cache` JSONs, `AGENTS.md~`, 2 uninspected `session-*.md` transcripts; only pre-existing `hooks/pre-push` mode change. Not game data; do not copy/use as current evidence. |
+
 ## Content-based text-format survey (2026-11-29)
 
 A content-first pass (printable ratio + no NULs, **not** file extension) sampled
@@ -158,10 +168,13 @@ catalogued in `docs/tools-reference.md`; game content is never copied here.
 
 | File | Size / lines | Key facts |
 |---|---|---|
-| `dirs.list` | 867 B / 57 lines | Stale hand-maintained listing of `../isimotor` top level (mtime 2026-11-27 22:05:47). Lists `dirs.list` itself; omits current `ac2gtr2/`, `tiw-agent-linux-folder/`, and `dirs.list~`. Read-only; do not use as authoritative inventory. |
-| `dirs.list~` | 875 B / 58 lines | Backup of an earlier `dirs.list` (mtime 2026-11-27 22:05:40), identical except for one extra stale `project` entry and the same current-omission set. Read-only. |
+| `dirs.list` | 867 B / 57 lines | Stale hand-maintained listing of `../isimotor` top level (mtime 2026-11-27 22:05:47). Lists `dirs.list` itself; omits current `ac2gtr2/`, `tiw-agent-linux-folder/`, `dirs.list~`, `project/`, and four new entries (`FormulaTruck2013/`, `Formula Truck 2013 - SteamPristine-261217.zip`, `RaceRoom_The_Game_1.zip`, `RaceRoom_The_Game_2.zip`). Read-only; do not use as authoritative inventory. |
+| `dirs.list~` | 875 B / 58 lines | Backup of an earlier `dirs.list` (mtime 2026-11-27 22:05:40), identical except for one extra stale `project` entry; omits `ac2gtr2/`, `tiw-agent-linux-folder/`, `dirs.list~`, and the four new Formula Truck/RaceRoom entries. Read-only. |
 
-Complete top-level and `ac2gtr2` per-file inventory: `docs/isimotor-new-files-20261217.md`.
+Complete 65-entry top-level and per-item inventory (including `ac2gtr2` per-file
+detail, `FormulaTruck2013`, the pristine/installer ZIPs, and `project/`):
+`docs/isimotor-new-files-20261217.md`; Formula Truck facts:
+`knowledge/topics/formula-truck-2013.md`.
 
 ## Practical rules
 

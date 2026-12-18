@@ -1,5 +1,24 @@
 # Knowledge changelog
 
+## 2026-12-17 22:33:53 -0500
+- Second-pass read-only `../isimotor` inventory: 65 top-level entries (60 dirs +
+  5 files) vs prior 60; documented new `FormulaTruck2013/` (4.8 GiB, 975
+  files/117 subdirs, 19 location dirs incl ReizaCommon, 26 AIW-bearing layouts,
+  27 `.veh`, 28 `.rcd`, 96 type-1 MAS, `FTruck.exe` AXS.GS.0 v2 82 resources
+  incl 26 embedded `.scn` matching all layouts + embedded `.hdv`/`.gen`/`.tbc`),
+  matching pristine `Formula Truck 2013 - SteamPristine-261217.zip` (4.59 GiB,
+  975/975 paths+sizes, 4 sampled SHA-256 matches), RaceRoom installer ZIPs
+  (`RRG_Setup.exe`/`RRG_2_Setup.exe`), and historical `project/` repo snapshot
+  (`94c1fb4`, 155 MiB); refreshed stale dirs-list omissions.
+- Added `knowledge/topics/formula-truck-2013.md` (refresh + project-goal
+  relevance); reconciled Formula Truck as present **Level 1 source inventory**
+  (not ABSENT, no conversion/runtime claims) in `docs/simulator-coverage.md`,
+  `docs/conversion-matrix.md`, `knowledge/SOURCES.md`,
+  `docs/corpus-reference.md`, `knowledge/topics/simulator-inventory.md`,
+  `docs/current-mission.md` N11, `knowledge/INDEX.md`, and
+  `tests/test_simulator_coverage.py`; missing corpus list now ARCA/Turismo
+  Carretera/STC 2012/rFactor 2.
+
 ## 2026-12-17 22:29:14 -0500
 - Staged SCE/AMS embedded-scene regen batch 32 (3 AMS layouts clean,
   AIW-bearing): AMS ribeirao/Ribeirao/Ribeirao2012 939/971 mesh refs (108.8 s

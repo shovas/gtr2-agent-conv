@@ -1,6 +1,6 @@
 # Simulator coverage reconciliation and missing-corpus intake
 
-Authoritative live status/plan remains `docs/current-mission.md` (§2/§10/§12/§13); the maturity table is `docs/conversion-matrix.md`. This page makes every declared simulator in `knowledge/topics/simulator-inventory.md` explicit with its local corpus folder(s), denominator/provenance, and status, and records intake prerequisites for declared simulators without a local corpus. It was reconciled against local corpora on 2026-12-15 and refreshed 2026-12-17 against F1 2000/F1CS2000 adapter, full post-packaging rerun evidence, and measured Volvo/RaceRoom source location/layout denominators.
+Authoritative live status/plan remains `docs/current-mission.md` (§2/§10/§12/§13); the maturity table is `docs/conversion-matrix.md`. This page makes every declared simulator in `knowledge/topics/simulator-inventory.md` explicit with its local corpus folder(s), denominator/provenance, and status, and records intake prerequisites for declared simulators without a local corpus. It was reconciled against local corpora on 2026-12-15 and refreshed 2026-12-17 against F1 2000/F1CS2000 adapter, full post-packaging rerun evidence, measured Volvo/RaceRoom source location/layout denominators, and the newly arrived Formula Truck 2013 corpus (`FormulaTruck2013/`, source inventory Level 1 only).
 
 ## Declared simulator -> local corpus reconciliation
 
@@ -38,7 +38,7 @@ Authoritative live status/plan remains `docs/current-mission.md` (§2/§10/§12/
 | Top Race 2009 | `SimuladorTopRace2009/` | Tracks: 18,190/18,311 GMTs written; 24/24 layouts packaged (36,588 converted, 2 failed, 24 TRKs); cars: full 2/2 model roots: 41 cars, 154 meshes, 592 archive members, 241 textures, 0 invalid/unresolved (`toprace_full_batch_20261215.json`). | 3 | 4 | `docs/conversion-matrix.md`; `skip=4` GSC geometry decoder. |
 | TC 2000 | `TC2000/` | Tracks: 18,574/18,888 GMTs written; 24/24 layouts packaged (30,332 converted, 2 failed); cars: full 1/1 model root: 36 cars, 277 meshes, 685 archive members, 185 textures, 0 invalid/unresolved; all 14 `.hdv` converted to `.hdc` (`tc2000_full_batch_20261215.json`). | 3 | 4 | `docs/conversion-matrix.md`; 35 `.rcd` 12-key talent family handled by `parse_rcd()`. |
 | Turismo Carretera titles (incl. Simulador Turismo Carretera and STC 2012) | ABSENT | No local corpus for Simulador Turismo Carretera or STC 2012. Unmeasured; not a failure. | missing corpus | missing corpus | See missing-corpus intake checklist below. |
-| Formula Truck | ABSENT | No local corpus. Unmeasured; not a failure. | missing corpus | missing corpus | Listed in the absent-corpus reconciliation; see intake checklist. |
+| Formula Truck | `FormulaTruck2013/` | **Source inventory 2026-12-17 (Level 1):** 19 location dirs (18 tracks + ReizaCommon), **26 AIW-bearing layouts** (26 AIW/GDB/CAM/CIN; no loose track `.scn`/`.trk`); **27 `.veh`** (26 FTruck2013 across 6 makes/15 teams + 1 PaceCar), 28 `.rcd`; **96 MAS** all standard type-1 signature `c8cfd2d8...` (same as GSC/SCE/AMS); `FTruck.exe` AXS.GS.0 v2 **82 resources** incl. **26 embedded `.scn`** matching all layouts + embedded `.hdv`/`.gen`/`.tbc`. No conversion/runtime measurement yet. | 1 | 1 | `docs/isimotor-new-files-20261217.md`, `knowledge/topics/formula-truck-2013.md`; pristine `Formula Truck 2013 - SteamPristine-261217.zip` matches tree 975/975 paths+sizes. |
 | rFactor 2 and other later isiMotor-derived titles | ABSENT for rFactor 2 | No local rF2 corpus; `MAS2Extract`/rf2 docs only reference tools. Unmeasured; not a failure. | missing corpus | missing corpus | See missing-corpus intake checklist below; rF2 `GMOTOR_MAS_2.90` reference only. |
 
 Legend: levels follow `docs/conversion-matrix.md` (0–4 offline, 5–6 runtime blocked). `ABSENT` means no local corpus exists and the row is explicitly unmeasured rather than failed. Alias rows (Race – The WTCC Game, GTR Evolution, STCC titles, Race On) have no independent local corpus; their content is covered only through `Race07Complete`/`Race07Vanilla` and is not separately denominator-counted. `reference`/`unmeasured`/`partial` statuses are deliberate and must be refined only with new evidence.
@@ -47,12 +47,13 @@ Legend: levels follow `docs/conversion-matrix.md` (0–4 offline, 5–6 runtime 
 
 Dated per-title semantic track audits produced through `track_audit_harness.py`
 (reports under `../gtr2-project-archive/conversion-reports/tracks/`). The
-aggregate reports record **26 cases across all 25 present track titles: 21 clean
-+ 5 classified residuals**; all residuals are source-side/classified, not
-unexplained converter defects. The 2026-12-17 non-vacuous scene guard
-(`trk_scene_problems`) supersedes pre-guard audit-clean for AMS/Copa/SCE
-synthesized TRKs noted below (structural/archive conversion only, not playable
-track conversion).
+aggregate reports record **26 cases across 25 track titles covered through
+2026-12-16: 21 clean + 5 classified residuals**; all residuals are
+source-side/classified, not unexplained converter defects. Formula Truck 2013
+is newly present (Level 1 source inventory) and has no harness case yet. The
+2026-12-17 non-vacuous scene guard (`trk_scene_problems`) supersedes pre-guard
+audit-clean for AMS/Copa/SCE synthesized TRKs noted below (structural/archive
+conversion only, not playable track conversion).
 
 | Declared simulator | Harness case / dated report | Audit result / classified residual |
 |---|---|---|
@@ -91,7 +92,7 @@ Combined install-tree audits are recorded under N8
 
 ## Missing-corpus intake checklist
 
-No local corpus exists for the five titles below (also summarized in `docs/conversion-matrix.md`). Treat expected layout/format notes as **hypotheses to verify on intake**, not facts. All corpora are read-only reference material under `../isimotor/` (never copied into git); disk/process limits follow `docs/resource-limits.md` and scratch outputs follow `docs/tmpdir-policy.md`.
+No local corpus exists for the four titles below (also summarized in `docs/conversion-matrix.md`). Treat expected layout/format notes as **hypotheses to verify on intake**, not facts. All corpora are read-only reference material under `../isimotor/` (never copied into git); disk/process limits follow `docs/resource-limits.md` and scratch outputs follow `docs/tmpdir-policy.md`. **Formula Truck 2013 arrived 2026-12-17** and is now a present Level-1 row above; its verified intake facts, embedded-resource evidence, remaining blockers and next bounded probe are in `knowledge/topics/formula-truck-2013.md`.
 
 ### ARCA Sim Racing
 
@@ -117,13 +118,10 @@ No local corpus exists for the five titles below (also summarized in `docs/conve
 - **First inventory command:** Inventory with `corpus_assets.py`, sample archive read with `mas_tool.py`, and run bounded `vehicle_batch.py --dry-run` / track dry-run only after root/layout classification.
 - **Acceptance criteria before converter claims:** record exact folder layout and source denominators per content type; classify archive/container and config formats with sample evidence; identify encryption/decryption keys or blockers; only then add a converter adapter/task card with bounded tests and archived report.
 
-### Formula Truck
+### Formula Truck 2013 (present — intake recorded 2026-12-17)
 
-- **Expected layout (verify):** Likely Reiza GSC-family layout (`GameData/Vehicles`, `GameData/Locations`, possibly EXE-embedded vehicle configs); verify paths and EXE resource container first.
-- **Likely format family (verify):** Likely GSC-family type-1X MAS and text configs; embedded EXE config decryption may be encrypted (same class as AMS blocker)—do not assume decodable until byte sanity passes `gsc_exe_tool`/`source_vfs` text gate.
-- **Licensing/read-only:** keep source install read-only; no game data/binaries/third-party code in git; reports only under `../gtr2-project-archive/` with manifest update.
-- **First inventory command:** Inventory directories with `corpus_assets.py`, identify executable/resources with `gsc_exe_tool.py` list bounded sample, and run `source_vfs.load_embedded_vehicle_resources()` sanity check before conversion claims.
-- **Acceptance criteria before converter claims:** record exact folder layout and source denominators per content type; classify archive/container and config formats with sample evidence; identify encryption/decryption keys or blockers; only then add a converter adapter/task card with bounded tests and archived report.
+- **Verified layout/format (see topic):** `FormulaTruck2013/` is a Reiza GSC-family layout: 19 location dirs (18 tracks + `ReizaCommon`), 26 AIW-bearing layouts with AIW/GDB/CAM/CIN but no loose track `.scn`/`.trk`; 27 `.veh` + 28 `.rcd`; 96 standard type-1 MAS archives; `FTruck.exe` AXS.GS.0 v2 with 82 resources including 26 embedded `.scn` matching all layouts and embedded `.hdv`/`.gen`/`.tbc` vehicle configs. Pristine ZIP matches tree 975/975 paths+sizes (4 sampled SHA-256 matches).
+- **Remaining acceptance work (not conversion claims):** bounded read-only `gsc_exe_tool`/`source_vfs` probe to confirm embedded `.scn`/`.hdv` decoding and keys, MAS member payload encryption/format sample, then add a Reiza-family Formula Truck task card with bounded tests and archived reports. Read-only corpus; no game data/binaries/third-party code in git. Full facts: `knowledge/topics/formula-truck-2013.md`.
 
 ### rFactor 2
 

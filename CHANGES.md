@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 22:33:53 -0500 - Inventory/document new ../isimotor items + Formula Truck 2013 corpus refresh/relevance
+
+- Second-pass read-only `../isimotor` inventory: current 65 top-level entries (60 dirs + 5 files, 0 hidden) vs prior 60; five new entries — `FormulaTruck2013/` (4.8 GiB, 975 files/117 subdirs; 19 location dirs incl ReizaCommon, 26 AIW-bearing layouts, 27 `.veh`, 28 `.rcd`, 96 standard type-1 MAS, `FTruck.exe` AXS.GS.0 v2 82 resources incl 26 embedded `.scn` matching all layouts + embedded `.hdv`/`.gen`/`.tbc`), `Formula Truck 2013 - SteamPristine-261217.zip` (4.59 GiB; 975/975 paths+sizes exact match, 4 sampled SHA-256 matches), `RaceRoom_The_Game_1.zip` / `RaceRoom_The_Game_2.zip` (single installer `RRG_Setup.exe`/`RRG_2_Setup.exe`, accompanying already-covered RaceRoom corpora), `project/` (155 MiB historical repo snapshot at `94c1fb4`, not game corpus). Updated inventory doc and stale `dirs.list`/`dirs.list~` omission notes.
+- Formula Truck reconciled as present Level 1 source inventory instead of ABSENT: added `knowledge/topics/formula-truck-2013.md` refresh/relevance (Reiza GSC-family reuse signals, likely embedded-resource first blocker, no conversion/runtime claims); updated `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `knowledge/SOURCES.md`, `docs/corpus-reference.md`, `knowledge/topics/simulator-inventory.md`, `docs/current-mission.md` N11, `knowledge/INDEX.md`, `tests/test_simulator_coverage.py`. Missing-corpus list now ARCA/Turismo Carretera/STC 2012/rFactor 2.
+- Verification: targeted `tests.test_simulator_coverage` + `tests.test_docs_consistency` + `tests.test_pre_push_check` run before commit (results on board/commit); no source files executed/copied; no conversion work.
+
 ## 2026-12-17 22:29:14 -0500 - Staged SCE/AMS embedded-scene regeneration batch 32 (3 AMS layouts clean, AIW-bearing)
 
 - Per planner #86 staged full-regeneration work: regenerated+audited AMS `ribeirao` `Ribeirao`, `Ribeirao2012` (108.8 s first, 10.6 s reuse) -> **939, 971 mesh refs**; AMS `CampoGrande` `CampoGrande` (100.0 s; all AIW-bearing) -> **787 mesh refs**. All 3 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 2,697 mesh refs vs 0 before baseline; scratch cleaned.
