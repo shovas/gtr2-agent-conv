@@ -523,3 +523,22 @@ launch, kept reserved converted attempt 4 unspent, did not edit package/assets;
 proposed E5 PLR (exact 3-line diff from E4 PLR, sha `ecfe3a6a...`, validation
 OK) and draft pre-registration archived. Await fresh Planner/user decision +
 offline HAT resolution before E5 launch.
+
+**E5 converted BMW + Velopark attempt 4/4 FAIL (2026-12-18, G095):** single
+authorized launch consumed the sole reserved converted full-lap attempt 4/4
+(now **4/4 spent, 0 remaining; no retry**). Preflight closure clean (package/
+BMW hashes unchanged; client HAT archived/removed and rebuilt fresh identical
+clean sha `ed0e5f21...`; exact 3-line PLR `ecfe3a6a...`, original restored;
+driver unchanged). Session loaded Velopark (`PlayerFile::Restart`, 0
+`No pit-spot assigned`), telemetry BMW/base `0x79e0000` stable, box/merge/pit
+drove ~400 m; at narrow tight pit-exit turn (wp249-256) controller cut inside
+beyond inner width (lat 2.51→3.80→4.79 m; yaw -23.2→-56.0→175.1), then speed
+climbed 3.60→100.25 m/s while xz displacement ~1.9-3.7 m/s and rpm ~1821-1863
+(off-ground free-fall-consistent; y not logged), validator aborted
+`speed_out_of_range:100.25` at t=119.6 with no `LAP COMPLETE`; 0 minidumps,
+0 blocking trace errors, screenshots nonblack 97.28-99.91%. First divergence
+classified controller/off-track at pit-exit turn, not telemetry-map identity
+corruption/HAT/PLR/pit-spot/deadlock. Converted Velopark playability remains
+UNPROVEN; offline corridor/slowdown + collidable-surface/HAT audit needed
+before any new budget decision. Evidence
+`../gtr2-project-archive/runtime-evidence/playability-e5-velopark-attempt4-20261218/`.

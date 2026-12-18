@@ -318,11 +318,15 @@ nonblack 95.2–97.6%, CSV path 4,156.3 m. Evidence:
 (`summary.json`, CSV/out/trace/log/screenshots/PLR/setup). This re-establishes
 the stock scripted full-lap control baseline under the current runtime. Wine
 evidence, not native Windows; converted-content playability remains unproven.
-**Guidance G094** (published 2026-12-18 01:45:30, ACTIVE, supersedes
-G093/G092/G091/G090/G089/G088) accepts E4 PASS and conditionally authorizes
-the sole reserved converted Velopark attempt 4 for E5 only after a strict
-offline readiness audit/pre-registration is clean; if any audit item is
-unclear/fails, stop and keep attempt 4 reserved. Hardened E1 regression attempt 2 (2026-12-18) FAILed
+**Guidance G095** (published 2026-12-18 01:55:30, ACTIVE, supersedes
+G094/G093/G092/G091/G090/G089/G088) resolves the HAT-path ambiguity: the
+GTR2 client loads/rebuilds `UserData/Log/HAT/<track>.hat`, not
+`HAT_Dedicated`, so E5 converted BMW + skybox-normalized GSC Velopark
+reserved full-lap attempt 4 is authorized after clean preflight closure
+(single launch, attempt consumed, no retry; pit-in 4/4 closed; N37–N40
+deferred). **G094** (01:45:30, SUPERSEDED) had accepted E4 PASS and
+conditionally authorized E5 only after a strict offline readiness audit;
+the earlier HAT gap was conservatively stopped and resolved by G095. Hardened E1 regression attempt 2 (2026-12-18) FAILed
 on a harness validator false positive (below); attempt 3/<=4 PASSed with
 byte-identical E1 PLR.
 
@@ -388,8 +392,8 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
     `FAILURE reason=telemetry_invalid phase=...`, releases inputs, closes log
     handshake via `_read_or_fail`; established mapping resolver treats
     keyword ties safely and re-resolves by expected name.
-  - Guidance current authority was **G092** at that WU (now **G094 ACTIVE**,
-    G088–G093 historical); N41 row/card/Sprint 7, negative-results index,
+  - Guidance current authority was **G092** at that WU (now **G095 ACTIVE**,
+    G088–G094 historical); N41 row/card/Sprint 7, negative-results index,
     changelogs, and testing-protocol quick counts updated. No runtime attempts
     consumed by G091/G092 offline WU.
 - **Phase 1b hardened stock E1 regression attempt 3/<=4 PASS (2026-12-18):**
@@ -527,3 +531,66 @@ identity copy).
   offline HAT resolution (confirm active HAT path or regenerate/replace HAT
   offline) before any launch; pit-in 4/4 closed unchanged; E2 AI oracle
   remains bounded negative; Wine evidence only.
+
+## N41/PLAY-1 E5 converted BMW + Velopark attempt 4/4 FAIL (2026-12-18, G095)
+
+Single authorized launch of the sole reserved converted full-lap attempt
+**4/4**; **attempt consumed on launch, no retry, converted Velopark full-lap
+budget now 4/4 spent (0 remaining); converted Velopark playability remains
+UNPROVEN**. Evidence:
+`../gtr2-project-archive/runtime-evidence/playability-e5-velopark-attempt4-20261218/`
+(`summary.json`, `pre_launch_closure.json`, `Shovas.PLR.e5proposed` install/
+backup, `pre_launch/VeloparkStockCar.hat.pre_e5`, `post_run_runtime_hat.gzip`,
+`drive.csv`, `drive.out`, `run.log`, `trace.txt`, `gtr2.log`, screenshots).
+
+- **HAT path resolved (G095):** client uses/rebuilds
+  `UserData/Log/HAT/VeloparkStockCar.hat`; clean pre-launch cache (sha
+  `ed0e5f21...`, 1,967,796 B, counts 48,241/63,713/29,757, validate [],
+  leaf 0/48,241 degenerate) was archived/removed so the client rebuilt fresh
+  at track load (mtime 2026-12-18 02:03:43, byte-identical sha/counts,
+  validate [], 0 degenerate leaves); `HAT_Dedicated` sha `c090268d...`
+  untouched (dedicated-server/offline-generator degenerate-leaf residual
+  remains a separate follow-up).
+- **Pre-launch closure clean:** all 10 Velopark package hashes matched
+  readiness audit (TRK `e533ea94...`, AIW `ab6182bd...`, GDB `8efc0222...`,
+  archives) and all 8 E4 BMW car hashes matched; no package/asset edits.
+  Proposed E5 PLR installed after backup of original `6ae42ab9...`: sha
+  `ecfe3a6a...`, exact 3-line diff from E4 PLR `f3b24796...` (Track File/
+  Track Description/AI Database), `validation_problems=[]` with
+  expected_car/historical preset/AIW/expected_sha256; original restored
+  `6ae42ab9...` after run. Hardened driver unchanged since `ded6d8c` (later
+  than `a116503`; `gtr2_drive_linux.py` sha `986a9248...`, nav `482acb54...`);
+  standalone Wine 11.22 + DXVK, single GTR2/Xvfb :79, 0 minidumps pre.
+- **Result FAIL (session loaded/drove/render OK; pit-exit off-track then
+  telemetry abort):** Velopark practice loaded (`CIRCUIT: Velopark` OCR;
+  `PlayerFile::Restart` 1; 0 `No pit-spot assigned`); telemetry identity
+  `BMW 320si E90 2008` base `0x79e0000` stable, mapping/validator valid
+  through sample 5,700; box (t=2.0-4.6), merge (4.6-9.2), pit (9.2-113.7)
+  drove ~400 m up the pit lane at ~6-7 m/s. At the tight narrowing 90°-class
+  pit-exit turn (wp249-256, width narrows from ~18 m to ~3 m) the controller
+  cut inside beyond the inner edge: wp250 t=104.66 lat 2.51 m (within wide
+  wp250 8.5/4.7), wp253 t=106.66 lat 3.80 m beyond wp253 width 1.81/1.11,
+  wp254 t=108.68 lat 4.79 m beyond wp254 width 1.96/1.01 with yaw
+  -23.2→-56.0→175.1 and cmd -0.13→-0.43→-0.58→+1.00. From t=108.68 to
+  119.17 x,z displacement averaged only ~1.9-3.7 m/s while reported 3D speed
+  climbed 3.60→9.7→27.1→45.9→63.8→81.5→97.2→100.25 m/s (~9.8 m/s²) with
+  rpm ~1821-1863 and gear shifts 1→2→3→4, consistent with off-ground
+  free-fall (y not logged in CSV). `pit exit -> main lap=0` logged t=113.7
+  after car was already ~10 m laterally off path; at t=119.6
+  `FAILURE reason=telemetry_invalid phase=main detail=telemetry_invalid:speed_out_of_range:100.25`
+  (configured `TELEMETRY_MAX_SPEED=100.0`); no `LAP COMPLETE` (lap 0->0).
+- **Classification / residuals:** first divergence = **controller/off-track
+  at narrow pit-exit turn**, then telemetry speed_out_of_range abort; not
+  telemetry-map identity corruption (name/base stable; earlier x,z implied
+  ~7.08 vs reported 6.65 m/s), not HAT/load/render (fresh clean HAT,
+  screenshots nonblack 97.28-99.91%, 0 minidumps), not PLR/car mapping, not
+  pit-spot/branch157 (0 warnings), not low-speed deadlock (speed ~4.9-6.7,
+  no UNSTICK), not blocking trace error (known nonfatal: 160 `.HDC` + 14
+  `.HED` setup lines, 4 empty tire brand, 2 AnimationAct GMT/EFX diff,
+  1 ExtDriver-ShiftR_M.lma; track-side 3 missing lights + missing
+  `VeloparkStockCar.ani`; 0 no-pit-spot). Offline next hypotheses: add pit-exit
+  corridor/lateral guard + slower/tighter lookahead and log 3D y; audit
+  collidable surface/HAT at the inner pit-exit corner (terrain triangles
+  sample 0.15-25 m positive/spiky heights, needs offline geometry probe);
+  classify off-ground/free-fall separately in validator. Wine evidence only,
+  not native Windows; converted-track playability remains unproven.

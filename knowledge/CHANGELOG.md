@@ -1,5 +1,30 @@
 # Knowledge changelog
 
+## 2026-12-18 02:12:28 -0500
+- N41/PLAY-1 G095: HAT path resolved to client `UserData/Log/HAT`; E5
+  converted BMW + skybox-normalized GSC Velopark reserved full-lap attempt 4/4
+  launched and **FAILED** (attempt consumed, no retry; converted Velopark
+  full-lap budget 4/4 spent, playability unproven). Preflight clean (10
+  package + 8 BMW hashes unchanged; clean client HAT cache archived/removed
+  and rebuilt fresh identical sha `ed0e5f21...` counts 48,241/63,713/29,757
+  validate [] 0 degenerate leaves; PLR exact 3-line diff `ecfe3a6a...`
+  validation OK, original restored `6ae42ab9...`; driver unchanged since
+  `ded6d8c`). Session loaded Velopark (`PlayerFile::Restart`, 0 pit-spot
+  warning), telemetry BMW/base `0x79e0000` stable/valid 5,700 samples;
+  box/merge/pit ~400 m; at tight narrow pit-exit turn wp249-256 car cut inside
+  beyond lane (lat 2.51→3.80→4.79 m; yaw -23.2→-56.0→175.1), speed climbed
+  3.60→100.25 m/s while xz displacement ~1.9-3.7 m/s and rpm ~1821-1863
+  (off-ground free-fall-consistent; y not logged), validator
+  `FAILURE ...speed_out_of_range:100.25` at t=119.6, no LAP COMPLETE; 0
+  minidumps, 0 blocking trace errors, nonblack 97.28-99.91%. First divergence
+  controller/off-track at pit-exit turn; evidence
+  `runtime-evidence/playability-e5-velopark-attempt4-20261218/` (`summary.json`,
+  `pre_launch_closure.json`, CSV/out/trace/logs/screenshots/PLR/HAT); archive
+  synced 2,199 entries / 186,325,756 bytes; docs N41 row/card/Sprint 7 +
+  runtime-wine + negative-results + changelogs updated to G095 ACTIVE
+  (G088–G094 historical); 17 docs/guidance/coverage OK. Pit-in 4/4 closed;
+  E1 3/<=4, E2 2/<=2, E4 1/<=2 PASS; N37–N40 deferred.
+
 ## 2026-12-18 01:55:30 -0500
 - Independent Planner review of E5 offline readiness stop (`b56c203`,
   `ef230aa`): package audit clean, proposed E5 E4-derived 3-line PLR
