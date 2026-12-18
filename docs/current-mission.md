@@ -989,7 +989,14 @@ long-term; bounded investigation budgets per step).
   2,476 after vs 0 baseline; progress **SCE 70/70 layouts COMPLETE** (full
   AIW-bearing SCE scene-complete regen/audit) and **AMS 108/122 AIW-bearing
   layouts** (add JohannesburgHistoric; plus 7 additional non-AIW Hockenheim
-  packages clean); remaining AMS layouts staged next.
+  packages clean). **Staged batch 30
+  (`reiza_track_regen_batch30_curvelo_ibarra_20261217.json`):** AMS Curvelo/
+  CurveloB 1,076/1,070 mesh refs (77.8 s first / 9.9 s reuse) + AMS Ibarra/
+  IbarraB 994/1,024 mesh refs (76.1 s first / 9.6 s reuse; all AIW-bearing), all
+  4 clean, aggregate 4,164 after vs 0 baseline; progress **SCE 70/70 COMPLETE**,
+  **AMS 112/122 AIW-bearing layouts** (add Curvelo/B + Ibarra/B; plus 7
+  additional non-AIW Hockenheim packages clean); remaining AMS AIW-bearing
+  layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run

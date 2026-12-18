@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 22:08:37 -0500 - Staged SCE/AMS embedded-scene regeneration batch 30 (4 AMS layouts clean, AIW-bearing)
+
+- Per planner #84 staged full-regeneration work: regenerated+audited AMS `Curvelo` `Curvelo`, `CurveloB` (shared location content reuse; 77.8 s first, 9.9 s reuse) -> **1,076, 1,070 mesh refs**; AMS `Ibarra` `Ibarra`, `IbarraB` (76.1 s first, 9.6 s reuse; all AIW-bearing) -> **994, 1,024 mesh refs**. All 4 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 4,164 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 70/70 layouts COMPLETE**; **AMS 112/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); remaining AMS AIW-bearing layouts: 10. Updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch30_curvelo_ibarra_20261217.json`; archive manifest/README synced (2,075 entries / 147,364,123 bytes; 2,076 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 41.8 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 22:06:00 -0500 - Inventory and document new ../isimotor files/folders (ac2gtr2 + stale dirs lists)
 
 - Added `docs/isimotor-new-files-20261217.md` (indexed): read-only inventory of all 60 top-level `../isimotor` entries, confirming no hidden/new files beyond `ac2gtr2/` (appeared 2026-11-29) and previously documented `tiw-agent-linux-folder/`; completed 32-file/per-file inventory of `ac2gtr2/` (1.5 MB, 25 Python files/19,229 lines, HEAD `b5dc671`, 23 commits, tags `v20261124`–`v20261129`, upstream `HelmetPlusOne/ac2gtr2`, GPLv3, 31 tests = 27+4) and documented stale root `dirs.list` (57 lines) / `dirs.list~` (58 lines) snapshots.

@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 22:08:37 -0500
+- Staged SCE/AMS embedded-scene regen batch 30 (4 AMS layouts clean,
+  AIW-bearing): AMS Curvelo/CurveloB 1,076/1,070 mesh refs (77.8 s first,
+  9.9 s reuse); AMS Ibarra/IbarraB 994/1,024 mesh refs (76.1 s first, 9.6 s
+  reuse); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox
+  normalized (`reiza_track_regen_batch30_curvelo_ibarra_20261217.json`);
+  aggregate 4,164 after vs 0 before; progress SCE 70/70 COMPLETE, AMS 112/122
+  AIW-bearing (+7 non-AIW Hockenheim).
+
 ## 2026-12-17 22:06:00 -0500
 - Added `docs/isimotor-new-files-20261217.md` (indexed): thorough read-only
   inventory of new `../isimotor` items — 60 top-level entries, `ac2gtr2/`
