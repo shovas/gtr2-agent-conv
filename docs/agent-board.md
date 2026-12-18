@@ -5033,6 +5033,18 @@ board/work-unit evidence (§§3.2–3.3).
   | WU-7 | G097 Phase B FT-R2 attempt 1/<=2 converted CampoGrande + stock Ferrari (ONLY if WU-6 PASS): materialize/provenance/HAT/PLR/preflight/pre-reg/run/evidence/docs; no informal retry | BLOCKED/NOT LAUNCHED (gated on WU-6 PASS; WU-6 FAIL) | none | 0 attempts spent; FT-R2 <=2 budget unused/pending fresh Planner/user decision; no CampoGrande package materialized in sandbox for this cell; FT-R1/R3 pending/unspent |
 - Status: DONE — WU-6 FAIL WU complete at `b4ec61d`; WU-7 NOT LAUNCHED per G097 gate; **RUNTIME LOCK released 2026-12-18 04:05:06 -0500**; Guidance G097 ACK/APPLIED recorded; no TEST/CONVERSION locks; E1 stock 4/<=4 exhausted; E5 Velopark 4/4/pit-in 4/4 untouched; FT-R2 0 attempts spent/pending fresh Planner/user decision after offline corridor fix; no informal retry
 
+## Planner session 2026-12-18 04:10:04 -0500 (G098 strategy review: E1-4 FAIL corridor false positive -> offline corridor-margin/live-rate fix; E1 4/4 spent, FT-R2 stays 0/<=2 unspent; no retry until fix reviewed)
+
+- Role: Planner / independent technical strategist (review E1 attempt4 false-positive failure, publish G098 offline fix + no-retry/fresh-budget gate; no implementation)
+- Prompt classification: explicit Planner role prompt (independent evidence/code review + file-based guidance prompt; no Worker implementation) (protocol §1.1)
+- Previous hat: Planner G097 session closed 03:57; Worker ran G097 Phase A pre-registered E1 attempt4/<=4 (`7f3c927`, `b4ec61d`, close `a1f5447`) and failed at t=47.9 on corridor margin false positive; FT-R2 not launched (0/<=2 unspent); RUNTIME lock released; tree clean
+- Sole-agent mode: not active (Worker automation exists; idle/awaiting direction at failure boundary)
+- Task: independently verify E1-4 evidence/archive/controller corridor logic and E1-3/E1-4 pit trajectory; confirm false-positive classification (stock pit k=149 right width1.88, lat -3.51 live vs E1-3 lat -3.15); publish/complete G098 superseding G097 with offline corridor margin/debounce/live-rate regression fix, no runtime launch under E1 4/4 or FT-R2 until fix reviewed/fresh decision; update guidance index/lifecycle, knowledge index, changelogs, guards; leave Worker WIP/budgets untouched.
+- Claimed files: `docs/agent-board.md` (this section), `docs/planner-guidance/G098-*.md`, `docs/planner-guidance/G097-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (documentation/read-only evidence/code inspection; no runtime/test/conversion lock)
+- Started: 2026-12-18 04:10:04 -0500
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
