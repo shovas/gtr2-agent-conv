@@ -7,7 +7,7 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (462 tests in 59 modules; measured 2026-12-18: 0 failures, 0 errors, 8 skipped, 52.5 s within 60 s budget — `test_runtime_harness`/`test_plr_bindings` in quick tier; G091/G092 cadence test added; prior 462/59 50.3 s, 461/59 110.6 s under host load, 445/57 41.3-83.8 s on 2026-12-17):** Small, seeded random sample
+- **Quick (468 tests in 59 modules; measured 2026-12-18: 0 failures, 0 errors, 8 skipped, 95.5 s under host load average ~9.8 (60 s budget warning; prior 462/59 52.5 s, 462/59 50.3 s, 461/59 110.6 s under host load; G096 added 6 runtime-harness tests; 445/57 41.3-83.8 s on 2026-12-17)):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the

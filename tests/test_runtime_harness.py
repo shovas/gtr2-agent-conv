@@ -58,6 +58,97 @@ class ControllerHardenTest(unittest.TestCase):
         self.assertGreaterEqual(d['thr'], 0.6)
         self.assertEqual(d['brk'], 0.0)
 
+    def test_pit_merge_low_speed_escape_and_high_speed_cut(self):
+        pit_escape = gd.decide_phase_duties(
+            'pit', speed=0.4, cap=8.0, cmd=0.98, gear=1, rpm=1850.0)
+        self.assertGreaterEqual(pit_escape['thr'], 0.35)
+        self.assertGreaterEqual(pit_escape['clu'], 0.35)
+        self.assertEqual(pit_escape['brk'], 0.0)
+        pit_fast = gd.decide_phase_duties(
+            'pit', speed=6.0, cap=8.0, cmd=0.90, gear=1, rpm=2500.0)
+        self.assertEqual(pit_fast['thr'], 0.0)
+        self.assertGreaterEqual(pit_fast['clu'], 0.55)
+        merge_slow = gd.decide_phase_duties(
+            'merge', speed=0.5, cap=2.6, cmd=0.90, gear=1, rpm=1800.0)
+        self.assertGreaterEqual(merge_slow['thr'], 0.30)
+        self.assertGreaterEqual(merge_slow['clu'], 0.30)
+        self.assertEqual(merge_slow['brk'], 0.0)
+        # Main low-speed escape and high-speed cut remain intact.
+        main_slow = gd.decide_phase_duties(
+            'main', speed=0.5, cap=31.0, cmd=0.99, gear=1, rpm=1850.0)
+        self.assertGreaterEqual(main_slow['thr'], 0.35)
+        self.assertGreaterEqual(main_slow['clu'], 0.35)
+
+    def test_corridor_state_velopark_narrow_turn_and_e1_e4_margins(self):
+        # Velopark wp253/254-like narrow turn: lat beyond left half-width.
+        w253 = gd.corridor_state('pit', 1.811, 1.111, 3.80)
+        self.assertTrue(w253['off_lane'])
+        self.assertAlmostEqual(w253['excess'], 3.80 - 1.811, places=2)
+        failure = gd.off_track_corridor_failure(
+            'pit', 253, -1.25, -436.92, 3.80, 1.811, 1.111)
+        self.assertIsNotNone(failure)
+        self.assertTrue(failure.startswith(
+            'FAILURE reason=off_track_corridor'))
+        self.assertIn('k=253', failure)
+        self.assertTrue(gd.corridor_state(
+            'pit', 1.962, 1.013, 4.79)['off_lane'])
+        self.assertFalse(gd.corridor_state(
+            'pit', 8.524, 4.748, 2.51)['off_lane'])
+        # E1/E4 archived max edge-excess rows stay below failure margins:
+        # pit right width 1.88 lat -3.20 (excess 1.32 < 1.5), main left width
+        # 5.45 lat +7.33 (excess 1.88 < 2.0), box spawn off-centerline ignored.
+        self.assertFalse(gd.corridor_state('pit', 3.72, 1.88, -3.20)['off_lane'])
+        self.assertFalse(gd.corridor_state('main', 5.45, 6.33, 7.33)['off_lane'])
+        box = gd.corridor_state('box', 7.58, 2.61, 12.03)
+        self.assertFalse(box['enabled'])
+        self.assertFalse(box['off_lane'])
+        # Counter-steer only when command is steering away from centerline.
+        self.assertAlmostEqual(
+            gd.corridor_steering_command(1.0, 4.79, 1.96, True), 0.55, places=2)
+        self.assertAlmostEqual(
+            gd.corridor_steering_command(-0.58, 3.80, 1.81, True),
+            -0.58, places=2)
+        self.assertAlmostEqual(
+            gd.corridor_steering_command(0.8, 0.1, 4.0, False), 0.8, places=2)
+
+    def test_synthetic_narrow_90deg_corner_lookahead_and_cap(self):
+        from types import SimpleNamespace
+        pts = [(-11.0, -418.0), (-11.0, -423.0), (-10.0, -428.0),
+               (-7.0, -432.0), (-2.0, -435.0), (3.0, -436.0),
+               (8.0, -436.0)]
+        widths = [(11.0, 6.0), (9.7, 5.4), (8.5, 4.7), (4.0, 3.0),
+                  (2.9, 4.0), (1.8, 1.1), (1.9, 1.0)]
+        wps = []
+        for i, (x, z) in enumerate(pts):
+            nx, nz = pts[i + 1] if i + 1 < len(pts) else pts[i - 1]
+            if i + 1 >= len(pts):
+                nx, nz = pts[i][0] - pts[i - 1][0] + x, pts[i][1] - pts[i - 1][1] + z
+            dx, dz = nx - x, nz - z
+            dd = math.hypot(dx, dz) or 1.0
+            left, right = widths[i]
+            wps.append(SimpleNamespace(
+                x=x, z=z, hx=dx / dd, hz=dz / dd, left=left, right=right))
+        curv = gd.path_curvature_ahead(wps, 2, 14.0)
+        self.assertGreater(curv, gd.TIGHT_TURN_CURVATURE)
+        mw = gd.path_min_width_ahead(wps, 2, 14.0, 'left')
+        self.assertLess(mw, 2.0)
+        old_look = 8.0 + 1.2 * 6.65
+        look = gd.narrow_path_lookahead('pit', 6.65, curv, mw)
+        self.assertLess(look, old_look)
+        self.assertGreaterEqual(look, 3.0)
+        cap = gd.pit_corner_speed_cap(8.0, curv, mw)
+        self.assertLess(cap, 8.0)
+        self.assertGreaterEqual(cap, 3.0)
+        # E1/E4 archived pit max curvature 0.051 is below tight threshold:
+        # lookahead/cap unchanged (no silent global gain/cap tuning).
+        self.assertEqual(gd.pit_corner_speed_cap(8.0, 0.051, 1.88), 8.0)
+        self.assertAlmostEqual(
+            gd.narrow_path_lookahead('pit', 6.2, 0.051, 1.88),
+            8.0 + 1.2 * 6.2)
+        self.assertEqual(
+            gd.narrow_path_lookahead('main', 20.0, 0.2, 1.0),
+            8.0 + 1.2 * 20.0)
+
     def test_unstick_recovery_is_progress_aware_and_bounded(self):
         first = gd.plan_unstick_recovery(0, (123.0, -279.0), None,
                                          146, None, -0.99)
@@ -168,6 +259,7 @@ class TelemetryValidationTest(unittest.TestCase):
             with open(e1_csv) as fh:
                 rows = list(csv.DictReader(fh))
             validator = gd.TelemetryWindowValidator()
+            surface = gd.TelemetrySurfaceValidator()
             problems = []
             prev = None; prev_t = None
             for r in rows:
@@ -180,8 +272,155 @@ class TelemetryValidationTest(unittest.TestCase):
                 problems.extend(gd.telemetry_sanity_problems(
                     s, prev=prev, dt=(t - prev_t) if prev_t is not None else None))
                 problems.extend(validator.check(s, t))
+                problems.extend(surface.check(s, t))
                 prev = s; prev_t = t
             self.assertEqual(problems, [])
+        e4_csv = (Path(__file__).resolve().parents[2] /
+                  'gtr2-project-archive/runtime-evidence/'
+                  'playability-e4-converted-bmw-stock-anderstorp-20261218/'
+                  'attempt1_pass/drive.csv')
+        if e4_csv.is_file():
+            with open(e4_csv) as fh:
+                rows = list(csv.DictReader(fh))
+            surface = gd.TelemetrySurfaceValidator()
+            problems = []
+            for r in rows:
+                t = float(r['t'])
+                s = _sample(pos=(float(r['x']), 0.0, float(r['z'])),
+                            speed=float(r['speed']), gear=int(r['gear']),
+                            rpm=float(r['rpm']))
+                problems.extend(surface.check(s, t))
+            self.assertEqual(problems, [])
+
+    def test_archived_e1_e4_corridor_replay_no_false_offlane_if_present(self):
+        import csv
+        import tmp_paths
+        aiw = (tmp_paths.opencode_dir() / 'gtr2_standalone_sandbox' /
+               'GameData/Locations/Anderstorp/3Anderstorp.AIW')
+        if not aiw.is_file():
+            self.skipTest('sandbox stock Anderstorp AIW not present')
+        tr = gd.Track(str(aiw))
+        cases = [
+            (Path(__file__).resolve().parents[2] / 'gtr2-project-archive' /
+             'runtime-evidence/playability-e1-hardened-regression-20261218/'
+             'attempt3_pass/drive.csv'),
+            (Path(__file__).resolve().parents[2] / 'gtr2-project-archive' /
+             'runtime-evidence/playability-e4-converted-bmw-stock-anderstorp-20261218/'
+             'attempt1_pass/drive.csv'),
+        ]
+        for csv_path in cases:
+            if not csv_path.is_file():
+                continue
+            with open(csv_path) as fh:
+                rows = list(csv.DictReader(fh))
+            pit_k = tr.nearest(tr.pit, float(rows[0]['x']),
+                               float(rows[0]['z']))
+            main_k = tr.nearest(tr.main, float(rows[0]['x']),
+                                float(rows[0]['z']))
+            for r in rows:
+                x, z = float(r['x']), float(r['z'])
+                phase = r['phase']
+                pit_k = tr.nearest(tr.pit, x, z, near=pit_k, window=80)
+                main_k = tr.nearest(tr.main, x, z, near=main_k, window=80)
+                chain = tr.pit if phase in ('box', 'merge', 'pit') else tr.main
+                k = pit_k if phase in ('box', 'merge', 'pit') else main_k
+                w = chain[k]
+                lat = tr.lateral(w, x, z)
+                self.assertIsNone(gd.off_track_corridor_failure(
+                    phase, k, x, z, lat, w.left, w.right),
+                    f'{csv_path.name} t={r["t"]} phase={phase} k={k}')
+
+    def test_off_surface_free_fall_detection_and_synthetic_controls(self):
+        # Synthetic Velopark-like free-fall: horizontal ~2 m/s, vertical
+        # gravity ~-9.8 m/s^2, 3D reported speed rises accordingly.
+        vx = 2.0
+        validator = gd.TelemetrySurfaceValidator()
+        problems = []
+        first_detect = None
+        for i in range(200):
+            t = i * 0.05
+            x = 2.0 + vx * t
+            y = -4.9 * t * t
+            vy = -9.8 * t
+            s = _sample(pos=(x, y, -437.0),
+                        speed=math.hypot(vx, vy),
+                        gear=3, rpm=1850.0)
+            found = validator.check(s, t)
+            if found and first_detect is None:
+                first_detect = t
+            problems.extend(found)
+        self.assertTrue(problems)
+        self.assertTrue(all(
+            p.startswith('off_surface_free_fall') for p in problems))
+        self.assertIsNotNone(first_detect)
+        self.assertLess(first_detect, 8.0)  # triggers before speed > 100
+        # Legitimate crest/bump/slope: horizontal travel dominates vertical.
+        validator = gd.TelemetrySurfaceValidator()
+        problems = []
+        for i in range(200):
+            t = i * 0.05
+            x = 20.0 * t
+            y = 0.4 * math.sin(3.0 * t) + 0.08 * x
+            s = _sample(pos=(x, y, 0.0), speed=20.0, gear=3, rpm=4000.0)
+            problems.extend(validator.check(s, t))
+        self.assertEqual(problems, [])
+        # Stationary start/pit states and slow pit creep remain valid.
+        validator = gd.TelemetrySurfaceValidator()
+        problems = []
+        for i in range(120):
+            t = i * 0.05
+            problems.extend(validator.check(
+                _sample(pos=(10.0, 0.3, 20.0), speed=0.0), t))
+        self.assertEqual(problems, [])
+        validator = gd.TelemetrySurfaceValidator()
+        for i in range(200):
+            t = i * 0.05
+            problems.extend(validator.check(
+                _sample(pos=(6.0 * t, 0.05 + 0.02 * math.sin(t), 20.0),
+                        speed=6.0, gear=1, rpm=2400.0), t))
+        self.assertEqual(problems, [])
+        # Cell4 stale-map runaway: frozen xz/y with huge reported speed is
+        # not vertical free-fall; sanity rejects it via frozen/speed range.
+        validator = gd.TelemetrySurfaceValidator()
+        problems = []
+        for i in range(120):
+            t = i * 0.05
+            s = _sample(pos=(2.5, 0.0, -431.8),
+                        speed=min(197.0, 20.0 + i * 0.5),
+                        gear=4, rpm=1863.0)
+            problems.extend(validator.check(s, t))
+        self.assertEqual(problems, [])
+        runaway = _sample(pos=(2.6, 0.0, -414.7), speed=197.44,
+                          gear=4, rpm=1863.0)
+        self.assertTrue(any(
+            p.startswith('speed_out_of_range')
+            for p in gd.telemetry_sanity_problems(runaway)))
+        # Structured reason support preserves default telemetry_invalid.
+        self.assertEqual(
+            gd.TelemetryValidationError('x').reason, 'telemetry_invalid')
+        self.assertEqual(
+            gd.TelemetryValidationError(
+                'off_surface_free_fall:x',
+                reason='off_surface_free_fall').reason,
+            'off_surface_free_fall')
+
+    def test_csv_log_includes_y_and_vy_columns(self):
+        import csv
+        import io
+        s = _sample(pos=(1.25, 0.75, -4.5), speed=7.5, gear=2,
+                    rpm=3000.0, yaw=12.3, steer=0.1, thr=0.4,
+                    brk=0.0, clutch=0.1, vy=-2.5)
+        row = gd.format_telemetry_log_row(2.5, s, 'pit', 0.2, 0.5, 8.0)
+        reader = csv.DictReader(io.StringIO(gd.TELEMETRY_CSV_HEADER + row))
+        rows = list(reader)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]['phase'], 'pit')
+        self.assertAlmostEqual(float(rows[0]['y']), 0.75)
+        self.assertAlmostEqual(float(rows[0]['vy']), -2.5)
+        self.assertEqual(set(rows[0].keys()),
+                         {'t', 'phase', 'gear', 'rpm', 'speed', 'x', 'z',
+                          'yaw', 'steer', 'thr', 'brk', 'clutch', 'cmd',
+                          'lat', 'cap', 'y', 'vy'})
 
     def test_cell4_runaway_sequence_is_rejected(self):
         prev = _sample(pos=(2.4, 0.0, -436.7), speed=6.84,

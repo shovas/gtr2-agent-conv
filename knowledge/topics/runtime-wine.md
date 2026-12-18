@@ -318,15 +318,17 @@ nonblack 95.2–97.6%, CSV path 4,156.3 m. Evidence:
 (`summary.json`, CSV/out/trace/log/screenshots/PLR/setup). This re-establishes
 the stock scripted full-lap control baseline under the current runtime. Wine
 evidence, not native Windows; converted-content playability remains unproven.
-**Guidance G095** (published 2026-12-18 01:55:30, ACTIVE, supersedes
-G094/G093/G092/G091/G090/G089/G088) resolves the HAT-path ambiguity: the
-GTR2 client loads/rebuilds `UserData/Log/HAT/<track>.hat`, not
-`HAT_Dedicated`, so E5 converted BMW + skybox-normalized GSC Velopark
-reserved full-lap attempt 4 is authorized after clean preflight closure
-(single launch, attempt consumed, no retry; pit-in 4/4 closed; N37–N40
-deferred). **G094** (01:45:30, SUPERSEDED) had accepted E4 PASS and
-conditionally authorized E5 only after a strict offline readiness audit;
-the earlier HAT gap was conservatively stopped and resolved by G095. Hardened E1 regression attempt 2 (2026-12-18) FAILed
+**Guidance G096** (published 2026-12-18 02:15:30, ACTIVE, supersedes
+G095/G094/G093/G092/G091/G090/G089/G088) accepts the E5 attempt 4/4 FAIL
+classification (pit-exit off-line/loss-of-control then off-surface fall, not
+telemetry-map/HAT/load), rules **no retry under exhausted 4/4 converted
+Velopark full-lap budget**, directs the bounded offline controller/3D
+telemetry/Velopark corner geometry hardening WU (no runtime attempts/package
+edits), then resumes deferred offline N37–N40 queue if no fresh runtime
+budget. **G095** (01:55:30, SUPERSEDED) had resolved the HAT-path ambiguity
+(client loads/rebuilds `UserData/Log/HAT/<track>.hat`, not `HAT_Dedicated`)
+and authorized the single E5 launch; **G094** (01:45:30, SUPERSEDED) had
+accepted E4 PASS and conditionally authorized E5 after strict offline audit. Hardened E1 regression attempt 2 (2026-12-18) FAILed
 on a harness validator false positive (below); attempt 3/<=4 PASSed with
 byte-identical E1 PLR.
 
@@ -392,8 +394,8 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
     `FAILURE reason=telemetry_invalid phase=...`, releases inputs, closes log
     handshake via `_read_or_fail`; established mapping resolver treats
     keyword ties safely and re-resolves by expected name.
-  - Guidance current authority was **G092** at that WU (now **G095 ACTIVE**,
-    G088–G094 historical); N41 row/card/Sprint 7, negative-results index,
+  - Guidance current authority was **G092** at that WU (now **G096 ACTIVE**,
+    G088–G095 historical); N41 row/card/Sprint 7, negative-results index,
     changelogs, and testing-protocol quick counts updated. No runtime attempts
     consumed by G091/G092 offline WU.
 - **Phase 1b hardened stock E1 regression attempt 3/<=4 PASS (2026-12-18):**
@@ -594,3 +596,68 @@ backup, `pre_launch/VeloparkStockCar.hat.pre_e5`, `post_run_runtime_hat.gzip`,
   sample 0.15-25 m positive/spiky heights, needs offline geometry probe);
   classify off-ground/free-fall separately in validator. Wine evidence only,
   not native Windows; converted-track playability remains unproven.
+
+## N41/PLAY-1 G096 E5-failure offline hardening (2026-12-18; no runtime attempts/package edits)
+
+G096 accepted the E5 attempt 4/4 failure classification and ruled **no retry**
+under exhausted converted Velopark full-lap budget 4/4 (pit-in 4/4 closed;
+E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged). Offline WU evidence:
+`../gtr2-project-archive/runtime-evidence/playability-e5-offline-hardening-20261218/`
+(`summary.json`, `replay_report.json`, `geometry_audit.json`, `quick_tier.log`).
+
+- **Controller robustness (`gtr2_drive_linux.py`):** added pure helpers
+  `corridor_state`/`off_track_corridor_failure` (pit/merge margin 1.5 m, main
+  margin 2.0 m, box spawn excluded by design; structured
+  `FAILURE reason=off_track_corridor phase=... pos=... k=... lat=... half_width=... excess=... margin=...`),
+  bounded `corridor_steering_command` counter-steer only when near/over edge
+  and base command steers away from centerline, `path_curvature_ahead`/
+  `path_min_width_ahead` + `narrow_path_lookahead`/`pit_corner_speed_cap`
+  for pit/merge/box tight turns (curvature >0.055 rad/m, narrow side width
+  <1.3 m; main profile unchanged), and speed-aware low-speed pit saturated-
+  steering throttle/clutch escape (speed<3.0 allows thr>=0.35/clu>=0.35,
+  high-speed throttle cut preserved).
+- **3D telemetry (`gtr2_drive_linux.py`):** CSV header now appends `y,vy`
+  (17 columns: `t,phase,gear,rpm,speed,x,z,yaw,steer,thr,brk,clutch,cmd,lat,cap,y,vy`;
+  `format_telemetry_log_row`; `vy` derived from consecutive y/dt). Added pure
+  `TelemetrySurfaceValidator` (window 0.8 s, min_speed 8, min_vertical 4,
+  vertical/horizontal ratio 1.5, 2 consecutive windows) before generic sanity;
+  vertical-dominated off-surface/free-fall raises
+  `TelemetryValidationError(reason='off_surface_free_fall')` and driver logs
+  `FAILURE reason=off_surface_free_fall ...`; default reason remains
+  `telemetry_invalid`. Stationary/start/pit, normal crest/slope and cell4
+  stale-map runaway do not trigger off-surface; E1/E4 archived CSV replay
+  clean.
+- **Replay results (`replay_report.json`):** E1 attempt3 + E4 attempt1 archived
+  CSVs: **0** off-lane failures, **0** duty differences vs legacy, **0**
+  lookahead/cap changes, **0** counter-steer command corrections (preserved
+  normal motion/phase decisions). E5 archived CSV: new corridor check triggers
+  at t=106.66 phase=pit k=253 (lat 3.80, left half-width 1.81, excess 1.99 >
+  margin 1.5) before leaving `road04.gmt`; at wp250 t=104.66 new lookahead
+  10.0 m vs old 15.2 m and cap 4.31 vs 8.0. Synthetic narrow 90° corner tests
+  exercise lookahead/cap; synthetic free-fall (~9.8 m/s² vertical, ~2 m/s xz)
+  classifies `off_surface_free_fall` before speed>100 while crest/slope/
+  stationary/pit/cell4 controls stay clean.
+- **Read-only Velopark inner pit-exit geometry/HAT audit (`geometry_audit.json`):**
+  TRK 1,397 instances / 262 collidable instances, 262/262 unique collidable
+  meshes resolved in `VeloparkMesh.gtr`; corner region x=-25..40, z=-455..-415
+  has 1,905 collidable triangles from 13 meshes. `road04.gmt` (ROADE,
+  CollTarget=True HATTarget=True) covers wp249-255 and `road19.gmt` (ROADA,
+  True/True) covers wp256; widths narrow to ~1.0-1.9 m at wp253-256. E5
+  off-lane positions t=108.68..119.17 are covered only by visual-only
+  `outer35.gmt` GRASSD (**CollTarget=False, HATTarget=False**); no collidable
+  triangle exists there (nearest collidable 1-10 m away), so once the car left
+  the narrow collidable road it had no collision surface and fell. This is
+  **not a visual-scene void** and not proof the road path at wp249-256 is
+  missing; package/converter follow-up question is whether outer grass
+  `outer35.gmt` should be collidable/HATTarget in GTR2 for off-lane safety
+  (not changed in this WU; do not infer track brokenness or retry E5). Client
+  HAT cache `ed0e5f21...` (48,241/63,713/29,757; 0 degenerate leaves; hash
+  verified) has nearest terrain records around the corner; `HAT_Dedicated`
+  1,104/20,000 degenerate leaves remains a dedicated-server/offline-generator
+  residual, not a client blocker.
+- **Tests:** targeted `test_runtime_harness` 18 OK; quick tier **59 modules /
+  468 tests, 0 failures, 0 errors, 8 skipped, 95.5 s** under host load average
+  ~9.8 (60 s budget warning; prior 52.5 s); docs/guidance/coverage green.
+  Converted Velopark playability remains **UNPROVEN** (Wine evidence only; no
+  Level 5–7 claim); budget 4/4 spent / no retry; resume deferred offline
+  N37–N40 queue per G096 §3.

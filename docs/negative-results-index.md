@@ -542,3 +542,25 @@ corruption/HAT/PLR/pit-spot/deadlock. Converted Velopark playability remains
 UNPROVEN; offline corridor/slowdown + collidable-surface/HAT audit needed
 before any new budget decision. Evidence
 `../gtr2-project-archive/runtime-evidence/playability-e5-velopark-attempt4-20261218/`.
+
+**E5 pit-exit off-lane fall + offline hardening/geometry audit (2026-12-18,
+G096; no runtime):** accepted E5 attempt 4/4 classification with no retry
+under exhausted 4/4 budget. Offline hardening adds structured
+`off_track_corridor` failure (pit/merge margin 1.5 m, main 2.0 m, box spawn
+excluded), narrow/tight pit/merge/box lookahead+cap, low-speed pit steering
+escape, bounded counter-steer, CSV `y,vy` and `off_surface_free_fall`
+classification; E1/E4 archived CSV replays show 0 false off-lane, 0 duty/look/
+cap/correction changes; E5 replay would fail `off_track_corridor` at t=106.66
+wp253 (lat 3.80, left half-width 1.81, excess 1.99) before leaving road04.
+Read-only geometry audit: 262/262 collidable meshes resolved in
+VeloparkMesh.gtr; road04/road19 (collidable+HATTarget) cover wp249-256, but
+off-lane t=108.68..119.17 is covered only by visual-only non-collidable/
+non-HATTarget `outer35.gmt` GRASSD (no collision surface under the off-lane
+area -> off-surface fall; not a visual void). Do not confuse this with missing
+road geometry or retry E5; package/converter follow-up (whether off-lane
+terrain should be collidable/HATTarget) remains offline. Evidence
+`../gtr2-project-archive/runtime-evidence/playability-e5-offline-hardening-20261218/`
+(`summary.json`, `replay_report.json`, `geometry_audit.json`, `quick_tier.log`).
+Converted Velopark playability remains UNPROVEN; `HAT_Dedicated` degenerate-
+leaf dedicated-server/offline-generator residual remains (client uses clean
+rebuilt `UserData/Log/HAT`).

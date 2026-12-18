@@ -1,5 +1,29 @@
 # Knowledge changelog
 
+## 2026-12-18 02:42:30 -0500
+- N41/PLAY-1 G096 offline E5-failure hardening (no runtime attempts, no
+  package edits; converted Velopark full-lap 4/4 spent/no retry, playability
+  UNPROVEN). `gtr2_drive_linux.py`: pit/merge/main corridor state + structured
+  `FAILURE reason=off_track_corridor` (margins 1.5/2.0m, box spawn excluded);
+  bounded edge counter-steer; tight/narrow pit/merge/box lookahead/cap via
+  path curvature/width; low-speed pit saturated-steering escape; CSV `y,vy`
+  columns; `TelemetrySurfaceValidator` -> `off_surface_free_fall` reason
+  before generic speed range, default `telemetry_invalid` preserved. Replays:
+  E1/E4 0 false off-lane / 0 duty/look/cap/correction changes; E5 structured
+  off-lane t=106.66 wp253 (lat3.80 half1.81 excess1.99), wp250 look 15.2->10.0
+  cap 8->4.31. Geometry audit: 262/262 collidable meshes resolved, road04/19
+  cover wp249-256, off-lane t=108.68..119.17 covered only by visual-only
+  non-collidable/non-HAT `outer35.gmt` GRASSD (no collision surface -> fall;
+  not visual void); no package fix; `HAT_Dedicated` dedicated degenerate-leaf
+  residual remains, client HAT `ed0e5f21...` clean. Tests targeted 18 OK;
+  quick 59 modules/468 tests 0 failures/0 errors/8 skipped 95.5s under host
+  load ~9.8 (60s warning); evidence
+  `runtime-evidence/playability-e5-offline-hardening-20261218/` (`summary.json`,
+  `replay_report.json`, `geometry_audit.json`, `quick_tier.log`); archive
+  synced 2,203 entries / 186,379,595 bytes; docs/current-mission/runtime-wine/
+  negative-results/testing-protocol/changelogs updated to G096 ACTIVE
+  (G088–G095 historical). Post-WU resume deferred offline N37–N40 queue.
+
 ## 2026-12-18 02:15:30 -0500
 - Independent Planner review of N41/PLAY-1 E5 attempt 4/4 FAIL (`757e6f8`,
   `644b903`): HAT rebuilt clean identical, load/render/PLR/pit-spot/telemetry

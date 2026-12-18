@@ -14,7 +14,10 @@ TELEMETRY_NAME_KEYWORDS = (b'Ferrari', b'Modena', b'BMW', b'320', b'GTR')
 
 
 class TelemetryValidationError(RuntimeError):
-    """Raised when the telemetry mapping identity or sample sanity fails."""
+    """Raised when telemetry mapping identity, sanity, or surface checks fail."""
+    def __init__(self, message, *, reason='telemetry_invalid'):
+        super().__init__(message)
+        self.reason = reason
 
 
 def _parse_proc_maps(text):
@@ -212,6 +215,79 @@ class TelemetryWindowValidator:
         return []
 
 
+class TelemetrySurfaceValidator:
+    """Rolling-window off-surface/free-fall detector (pure).
+
+    Sustained vertical-dominated motion (large |dy|/dt while horizontal xz
+    travel is small) with meaningful speed is classified as off-surface
+    free-fall instead of only a generic speed-range failure. Normal crests,
+    slopes and bumps move horizontally too; stationary/start/pit states have
+    low speed; stale-map frozen runaway has no vertical travel and is handled
+    by the existing frozen/sanity checks.
+    """
+    def __init__(self, window_s=0.8, min_speed=8.0, min_vertical=4.0,
+                 vertical_ratio=1.5, consecutive=2):
+        self.window_s = float(window_s)
+        self.min_speed = float(min_speed)
+        self.min_vertical = float(min_vertical)
+        self.vertical_ratio = float(vertical_ratio)
+        self.consecutive = int(consecutive)
+        self.samples = []
+        self._vertical_windows = 0
+        self._last_eval = -1e9
+
+    def reset(self):
+        self.samples = []
+        self._vertical_windows = 0
+        self._last_eval = -1e9
+
+    def check(self, sample, now):
+        self.samples.append((float(now), sample))
+        keep = self.window_s * 2.5
+        self.samples = [item for item in self.samples
+                        if float(now) - item[0] <= keep]
+        if float(now) - self._last_eval < self.window_s * 0.5:
+            return []
+        self._last_eval = float(now)
+        old = None
+        for item in self.samples:
+            if float(now) - item[0] >= self.window_s:
+                old = item
+                break
+        if old is None:
+            return []
+        t0, s0 = old
+        dt = float(now) - t0
+        p0 = s0.get('pos')
+        p1 = sample.get('pos')
+        if (p0 is None or p1 is None or len(p0) < 3 or len(p1) < 3
+                or dt <= 0):
+            return []
+        try:
+            dx = float(p1[0]) - float(p0[0])
+            dy = float(p1[1]) - float(p0[1])
+            dz = float(p1[2]) - float(p0[2])
+            speed = float(sample.get('speed', 0.0))
+        except (TypeError, ValueError):
+            return []
+        if not all(math.isfinite(v) for v in (dx, dy, dz, speed)):
+            return []
+        horiz = math.hypot(dx, dz) / dt
+        vert = abs(dy) / dt
+        if (speed >= self.min_speed and vert >= self.min_vertical and
+                vert >= self.vertical_ratio * max(horiz, 0.5)):
+            self._vertical_windows += 1
+            if self._vertical_windows >= self.consecutive:
+                return [
+                    f'off_surface_free_fall:speed={speed:.1f},'
+                    f'horiz={horiz:.1f},vertical={vert:.1f},'
+                    f'dy={dy:.2f},dt={dt:.2f}'
+                ]
+        else:
+            self._vertical_windows = 0
+        return []
+
+
 class Telem:
     def __init__(self):
         self.pid=int(os.popen('pgrep -x GTR2.exe | head -1').read().strip())
@@ -221,6 +297,7 @@ class Telem:
         self._last_sample=None; self._last_sample_time=None
         self._read_count=0
         self._window_validator=TelemetryWindowValidator()
+        self._surface_validator=TelemetrySurfaceValidator()
         self._resolve_mapping(initial=True)
     def _read_maps(self):
         try:
@@ -291,6 +368,17 @@ class Telem:
         last=getattr(self,'_last_sample',None)
         last_t=getattr(self,'_last_sample_time',None)
         dt=(now-last_t) if last_t is not None else None
+        if last is not None and dt is not None and dt > 0:
+            sample['vy']=(sample['pos'][1]-last['pos'][1])/dt
+        else:
+            sample['vy']=0.0
+        surface=getattr(self,'_surface_validator',None)
+        if surface is not None:
+            sproblems=surface.check(sample,now)
+            if sproblems:
+                raise TelemetryValidationError(
+                    'off_surface_free_fall:'+','.join(sproblems),
+                    reason='off_surface_free_fall')
         problems=telemetry_sanity_problems(sample,prev=last,dt=dt)
         if problems:
             if not self._mapping_present():
@@ -403,6 +491,16 @@ class Track:
             cur=nxt; j=nj
             if chain_name=='pit' and j>=n-1: break
         return chain[-1].x,chain[-1].z,chain[-1]
+    def curvature_ahead(self, chain_name, k, metres):
+        chain = self.main if chain_name == 'main' else self.pit
+        return path_curvature_ahead(
+            chain, k, metres, closed=(chain_name == 'main'))
+
+    def min_width_ahead(self, chain_name, k, metres, side):
+        chain = self.main if chain_name == 'main' else self.pit
+        return path_min_width_ahead(
+            chain, k, metres, side, closed=(chain_name == 'main'))
+
     def speed_profile(self,lat_acc=6.0,top=32.0):
         # per-wp target speed on main by curvature over +-30m window
         n=len(self.main); prof=[]
@@ -445,7 +543,13 @@ def decide_phase_duties(phase, speed, cap, cmd, gear, rpm,
         if speed<cap-1.0 and abs(cmd)<0.35: thr=0.6
         if speed>cap+1.0: brk=0.5
         if speed>cap+0.5: clu=0.4
-        if abs(cmd)>0.45: clu=max(clu,0.55); thr=0.0
+        if abs(cmd)>0.45:
+            if speed < low_speed:
+                # Low-speed pit/merge saturated-steering escape: avoid
+                # throttle starvation and allow modest clutch slip to align.
+                thr=max(thr,0.35); clu=max(clu,0.35); brk=0.0
+            else:
+                clu=max(clu,0.55); thr=0.0
     else: # main / main-like
         if speed<cap-1.0 and abs(cmd)<0.30: thr=0.85
         elif speed<cap-1.0: thr=0.35
@@ -493,6 +597,178 @@ def unstick_limit_exhausted(wedge_elapsed, unstick_count, limit=3,
     """True when wedge persists after the recovery cycle limit is reached."""
     return (float(wedge_elapsed) > float(wedge_threshold) and
             int(unstick_count) >= int(limit))
+
+
+# ---------- Corridor / narrow-track / 3D-log pure helpers ----------
+PIT_CORRIDOR_MARGIN = 1.5
+MAIN_CORRIDOR_MARGIN = 2.0
+TIGHT_TURN_CURVATURE = 0.055
+NARROW_WIDTH_THRESHOLD = 1.3
+TELEMETRY_CSV_HEADER = (
+    't,phase,gear,rpm,speed,x,z,yaw,steer,thr,brk,clutch,cmd,lat,cap,y,vy\n'
+)
+
+
+def path_curvature_ahead(chain, k, metres, *, closed=False):
+    """Absolute heading change per metre along the next ``metres`` path."""
+    n = len(chain)
+    if n < 2 or metres <= 0:
+        return 0.0
+    total = 0.0
+    dist = 0.0
+    j = int(k) % n
+    steps = n if closed else n - 1
+    for _ in range(steps + 1):
+        nj = (j + 1) % n if closed else min(j + 1, n - 1)
+        if nj == j:
+            break
+        seg = math.hypot(chain[nj].x - chain[j].x,
+                         chain[nj].z - chain[j].z)
+        if seg <= 1e-9:
+            break
+        a1 = Track.yaw_of(chain[j].hx, chain[j].hz)
+        a2 = Track.yaw_of(chain[nj].hx, chain[nj].hz)
+        total += abs(math.radians(Track.wrap(a2 - a1)))
+        dist += seg
+        j = nj
+        if dist >= metres:
+            break
+    return total / dist if dist > 1e-6 else 0.0
+
+
+def path_min_width_ahead(chain, k, metres, side, *, closed=False):
+    """Minimum positive AIW half-width on ``side`` along the next ``metres``."""
+    n = len(chain)
+    if n == 0:
+        return 0.0
+    vals = []
+    dist = 0.0
+    j = int(k) % n
+    steps = n if closed else n - 1
+    for _ in range(steps + 1):
+        w = chain[j]
+        v = float(w.left if side == 'left' else w.right)
+        if v > 0:
+            vals.append(v)
+        if dist >= metres:
+            break
+        nj = (j + 1) % n if closed else min(j + 1, n - 1)
+        if nj == j:
+            break
+        seg = math.hypot(chain[nj].x - chain[j].x,
+                         chain[nj].z - chain[j].z)
+        if seg <= 1e-9:
+            break
+        dist += seg
+        j = nj
+    return min(vals) if vals else 0.0
+
+
+def corridor_state(phase, left, right, lat, *, margin=None):
+    """Signed lateral corridor state against AIW left/right half-widths."""
+    lat = float(lat)
+    left = max(0.0, float(left))
+    right = max(0.0, float(right))
+    side = 'left' if lat >= 0.0 else 'right'
+    half = left if side == 'left' else right
+    if margin is None:
+        if phase in ('pit', 'merge'):
+            margin = PIT_CORRIDOR_MARGIN
+        elif phase == 'box':
+            margin = None
+        else:
+            margin = MAIN_CORRIDOR_MARGIN
+    if phase == 'box' or half <= 0.0 or margin is None:
+        excess = abs(lat) - half if half > 0 else 0.0
+        ratio = abs(lat) / half if half > 0 else 0.0
+        return {
+            'enabled': False, 'side': side, 'half_width': half,
+            'margin': margin, 'excess': excess, 'ratio': ratio,
+            'off_lane': False, 'near_edge': False,
+        }
+    margin = float(margin)
+    excess = abs(lat) - half
+    ratio = abs(lat) / half
+    near_edge = excess > -0.5
+    return {
+        'enabled': True, 'side': side, 'half_width': half,
+        'margin': margin, 'excess': float(excess), 'ratio': float(ratio),
+        'off_lane': bool(excess > margin),
+        'near_edge': bool(near_edge),
+    }
+
+
+def corridor_steering_command(base_cmd, lat, half_width, near_edge):
+    """Apply a bounded counter-steer term when already near/over an edge.
+
+    Only adds correction when the base command is not already steering toward
+    the centerline (base_cmd*lat >= 0), avoiding double-correction while
+    preserving existing edge-following commands such as E1/E4.
+    """
+    cmd = max(-1.0, min(1.0, float(base_cmd)))
+    if not near_edge or half_width is None or half_width <= 0.0:
+        return cmd
+    lat = float(lat)
+    if lat == 0.0:
+        return cmd
+    corr = max(-0.45, min(0.45, 0.35 * (lat / float(half_width))))
+    if cmd * lat >= 0.0:
+        cmd = max(-1.0, min(1.0, cmd - corr))
+    return cmd
+
+
+def narrow_path_lookahead(phase, speed, curvature, min_width=None):
+    """Lookahead for pit/merge/box with tight-turn/narrow-width reduction."""
+    speed = float(speed)
+    base = 6.0 + 0.8 * speed if phase == 'box' else 8.0 + 1.2 * speed
+    if phase not in ('box', 'merge', 'pit'):
+        return base
+    look = base
+    curv = float(curvature or 0.0)
+    if curv > TIGHT_TURN_CURVATURE:
+        look = min(look, max(3.0, 0.60 / max(curv, 1e-4)))
+    if min_width is not None and 0.0 < float(min_width) < NARROW_WIDTH_THRESHOLD:
+        look = min(look, max(3.0, 1.8 + 0.9 * float(min_width)))
+    return max(3.0, look)
+
+
+def pit_corner_speed_cap(base_cap, curvature, min_width=None):
+    """Lower pit/merge corner cap by curvature and remaining side width."""
+    curv = float(curvature or 0.0)
+    base = float(base_cap)
+    if curv <= TIGHT_TURN_CURVATURE:
+        return base
+    curve_cap = math.sqrt(2.0 / max(curv, 1e-4))
+    width_cap = base
+    if min_width is not None and float(min_width) > 0.0:
+        width_cap = max(3.0, 2.5 + 1.0 * float(min_width))
+    return min(base, curve_cap, width_cap)
+
+
+def off_track_corridor_failure(phase, k, x, z, lat, left, right):
+    """Return structured off-lane failure line, or None when still in lane."""
+    st = corridor_state(phase, left, right, lat)
+    if not st['off_lane']:
+        return None
+    return (
+        f"FAILURE reason=off_track_corridor phase={phase} "
+        f"pos=({x:.1f},{z:.1f}) k={k} side={st['side']} "
+        f"lat={float(lat):.2f} half_width={st['half_width']:.2f} "
+        f"excess={st['excess']:.2f} margin={st['margin']:.1f}"
+    )
+
+
+def format_telemetry_log_row(now_val, sample, phase, cmd, lat, cap):
+    """Format one CSV row including 3D y and derived vertical speed vy."""
+    return (
+        f"{now_val:.2f},{phase},{sample['gear']},{sample['rpm']:.0f},"
+        f"{sample['speed']:.2f},{sample['pos'][0]:.2f},"
+        f"{sample['pos'][2]:.2f},{sample['yaw']:.1f},"
+        f"{sample['steer']:.2f},{sample['thr']:.2f},"
+        f"{sample['brk']:.2f},{sample['clutch']:.2f},{cmd:.2f},"
+        f"{lat:.2f},{cap:.1f},{sample['pos'][1]:.2f},"
+        f"{sample.get('vy', 0.0):.2f}\n"
+    )
 
 # ---------- XTest ----------
 X11=ctypes.cdll.LoadLibrary(ctypes.util.find_library('X11'))
@@ -834,15 +1110,16 @@ def main():
     try:
         telem=Telem()
     except TelemetryValidationError as exc:
-        print(f'FAILURE reason=telemetry_invalid phase=setup detail={exc}',flush=True)
+        reason=getattr(exc,'reason','telemetry_invalid')
+        print(f'FAILURE reason={reason} phase=setup detail={exc}',flush=True)
         return
     print(f'telem base={hex(telem.base)} name={telem.name!r}',flush=True)
     focus_top(); time.sleep(0.3)
-    logf=open(args.log,'w'); logf.write('t,phase,gear,rpm,speed,x,z,yaw,steer,thr,brk,clutch,cmd,lat,cap\n'); logf.flush()
+    logf=open(args.log,'w'); logf.write(TELEMETRY_CSV_HEADER); logf.flush()
     t0=time.time()
     def now(): return time.time()-t0
     def log(phase,t,cmd,lat,cap):
-        logf.write(f"{now():.2f},{phase},{t['gear']},{t['rpm']:.0f},{t['speed']:.2f},{t['pos'][0]:.2f},{t['pos'][2]:.2f},{t['yaw']:.1f},{t['steer']:.2f},{t['thr']:.2f},{t['brk']:.2f},{t['clutch']:.2f},{cmd:.2f},{lat:.2f},{cap:.1f}\n"); logf.flush()
+        logf.write(format_telemetry_log_row(now(),t,phase,cmd,lat,cap)); logf.flush()
     prev_yaw=[None]; yawrate=[0.0]
     def upd_yawrate(yaw,dt):
         if prev_yaw[0] is not None and dt>0:
@@ -874,7 +1151,8 @@ def main():
         try:
             return telem.read()
         except TelemetryValidationError as exc:
-            print(f'FAILURE reason=telemetry_invalid phase={where} detail={exc}',flush=True)
+            reason=getattr(exc,'reason','telemetry_invalid')
+            print(f'FAILURE reason={reason} phase={where} detail={exc}',flush=True)
             try: release_all()
             except Exception: pass
             try: logf.close()
@@ -1065,8 +1343,31 @@ def main():
                 chain_name='pit'; k=pit_k; cap=8.0
             else:
                 chain_name='main'; k=main_k; cap=prof[main_k]
+            # Corridor state at the current waypoint; box spawn is off the pit
+            # centerline by design, so box uses its dedicated box_target logic.
+            w_here=(track.pit if chain_name=='pit' else track.main)[k]
+            lat_here=lat_pit if chain_name=='pit' else track.lateral(w_here,x,z)
+            corr=corridor_state(phase,w_here.left,w_here.right,lat_here)
+            if corr['off_lane']:
+                fail_line=off_track_corridor_failure(
+                    phase,k,x,z,lat_here,w_here.left,w_here.right)
+                print(f"t={now():.1f} {fail_line}",flush=True)
+                break
+            # Narrow/tight-turn following: reduce lookahead and corner cap by
+            # curvature/width ahead only for pit/merge/box (main profile stays
+            # unchanged; E1/E4 archived pit curvature stays below threshold).
+            base_look=6.0+0.8*speed if phase=='box' else 8.0+1.2*speed
+            if phase in ('box','merge','pit'):
+                curvature=track.curvature_ahead(chain_name,k,base_look)
+                side=corr['side'] if corr['enabled'] else (
+                    'left' if lat_here>=0 else 'right')
+                min_width=track.min_width_ahead(
+                    chain_name,k,max(12.0,base_look),side)
+                look=narrow_path_lookahead(phase,speed,curvature,min_width)
+                cap=pit_corner_speed_cap(cap,curvature,min_width)
+            else:
+                look=base_look
             # pursuit
-            look=8.0+1.2*speed if phase!='box' else 6.0+0.8*speed
             if phase=='box' and box_target is not None:
                 want=Track.yaw_of(box_target.x-x,box_target.z-z); herr=Track.wrap(want-t['yaw'])
                 cmd=max(-1.0,min(1.0,herr/25.0))
@@ -1079,6 +1380,9 @@ def main():
                 cmd=max(-1.0,min(1.0,herr/25.0-yawrate[0]/90.0))
             if phase in ('box','merge','pit'):
                 cmd=max(-1.0,min(1.0,cmd*1.5))
+            if corr['enabled'] and corr['near_edge']:
+                cmd=corridor_steering_command(
+                    cmd,lat_here,corr['half_width'],True)
             # duties: pure phase decision (existing logic + low-speed deadlock escape)
             duties=decide_phase_duties(phase,speed,cap,cmd,t['gear'],t['rpm'])
             thr=duties['thr']; brk=duties['brk']; clu=duties['clu']
@@ -1112,7 +1416,8 @@ def main():
             elapsed=time.time()-loop_t
             if elapsed<0.02: time.sleep(0.02-elapsed)
     except TelemetryValidationError as exc:
-        print(f'FAILURE reason=telemetry_invalid detail={exc}',flush=True)
+        reason=getattr(exc,'reason','telemetry_invalid')
+        print(f'FAILURE reason={reason} detail={exc}',flush=True)
     finally:
         release_all()
         if args.exit_game:
