@@ -137,12 +137,18 @@ def ocr(path):
     return [l.strip() for l in r.stdout.splitlines() if l.strip()]
 
 def send_key(d, top, client, name, hold=KEY_HOLD, release=KEY_RELEASE):
-    focus(d, top, client)
+    # Keyboard/DirectInput requires the top-level GTR2 window focused;
+    # focusing only the render child leaves keyboard input inert.
+    X11.XRaiseWindow(d,top)
+    X11.XSetInputFocus(d,top,1,0)
+    X11.XFlush(d)
+    time.sleep(0.2)
     ks=X11.XStringToKeysym(name.encode())
     kc=X11.XKeysymToKeycode(d, ks)
     if not kc:
         print('no keycode for', name); return False
-    print(f'send_key name={name!r} keycode={kc} hold={hold:.2f}s release={release:.2f}s', flush=True)
+    print(f'send_key name={name!r} keycode={kc} hold={hold:.2f}s release={release:.2f}s '
+          f'focus=top:{hex(top)}', flush=True)
     Xtst.XTestFakeKeyEvent(d,kc,1,0); X11.XFlush(d); time.sleep(hold)
     Xtst.XTestFakeKeyEvent(d,kc,0,0); X11.XFlush(d); time.sleep(release)
     return True

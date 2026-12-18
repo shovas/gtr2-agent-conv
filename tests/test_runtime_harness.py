@@ -331,6 +331,8 @@ class InputHoldTest(unittest.TestCase):
         src = inspect.getsource(nav.send_key)
         self.assertIn('keycode=', src)
         self.assertIn('hold=', src)
+        self.assertIn('XSetInputFocus(d,top', src)
+        self.assertIn('focus=top:', src)
 
 
 if __name__ == '__main__':
