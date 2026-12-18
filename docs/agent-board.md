@@ -5447,3 +5447,25 @@ evidence (§§3.2–3.3).
   | WU-26 | Refresh normal-tier measurement for current selection; update protocol/mission counts | COMPLETE (review-ready) | a0722ac | `run_tests.py --mode normal`: **712 tests / 84 modules, 0 failures / 0 errors / 10 skipped, 725.0 s** (over 300 s budget warning; slowest `test_gmt_layout` 509.6 s, `test_race07_pipeline_normal` 371.8 s; 99% efficiency); `docs/testing-protocol.md` + current-mission §2.3/N19 updated; quick 494/61 0/0/8 (43.5 s pre, 49.4 s post) |
   | WU-27 | Stage aged (>=24h) user-owned leaked `/tmp/tmp*` dirs into `.deleteme`; archive inventory + policy/docs update | COMPLETE (review-ready) | a0722ac | Verified 0 `/proc` refs; moved (not deleted) 64 aged `/tmp/tmp*` dirs (3,891,513,465 bytes / 449 files, 38.7-42.9 h) into existing `/tmp/scratch-staging-oekavceo.deleteme` (now 303 entries = 239+64); `/tmp/opencode` keep set, non-`tmp*` dirs (`gtr2_vehicle_batch_qjk9n5fl`, `pulse-*`, `storage-run-1022`) and other-user files untouched; 0 user-owned `tmp*` dirs remain; `/tmp` 81% (55,506,620,416 used / 13,145,747,456 avail) unchanged until user deletes staged content; archive `cleanup-history/scratch_staging_20261218.json`; archive synced 2,584 entries / 1,035,365,877 bytes; `docs/tmpdir-policy.md`, N22/N26/queue cards updated; targeted 21+22 OK; quick 494/61 49.4 s; `pre_push_check.py --allow-untracked` PASS |
 - Status: DONE (commits `0e35bba` claim, `a0722ac` refresh+staging; **TEST lock released 2026-12-18 13:21:06 -05:00**; no RUNTIME/CONVERSION lock; no runtime launch/attempt/budget change; no push; note: Planner published ACTIVE G108 at `3d22f1a`/`b536826` during this WU — not started here; next Worker session claims G108)
+
+
+---
+
+## Worker session 2026-12-18 13:22:08 -05:00 — G108 Wine setup third-pass corrections (helper/bootstrap manifest schema, fail-closed expected-manifest, symlink FAIL, runtime_sandbox UserData materialization, fresh-host quickstart) — offline
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (ACTIVE guidance G108; offline correctness/safety WU) (protocol §1.1)
+- Previous hat: Worker N19/N26 WU closed at `1c74ce4` (a0722ac; TEST lock released 13:21:06; tree clean)
+- Sole-agent mode: not active (Planner G108 active; no other Worker claim; N19/N26 closed before starting)
+- Task: **Guidance G108** — (1) accept bootstrap-style boolean/string `vulkan_configured` in helper and make `bootstrap_wine_runtime.sh` emit truthful consistent schema; (2) schema adapter + fail-closed `--expected-manifest` supporting `gtr2-wine-environment-manifest-v1` archive schema with clean errors; (3) symlinked sandbox/overlay FAIL overall; (4) materialize `runtime_sandbox.py` `UserData` tree as real files/dirs (no symlinked children) + recursive assertion + regression tests; (5) fresh-host self-contained quickstart/bootstrap docs (`GAME_ROOT` placeholder, explicit overlay assembly + complete required-file hashes/`--list-required`, copy order/Config.ini+UserData profile handling, VC++ 2005/2008/2010 + MSVCR100 provenance, case wording); targeted + quick green; no GTR2/GTR2Config/Wine/Xvfb launches, no runtime budget/corpus/preserved-asset changes; no push
+- Claimed files: `tools/gtr2_wine_env.py`, `tools/bootstrap_wine_runtime.sh`, `runtime_sandbox.py`, `tests/test_gtr2_wine_env.py`, `tests/test_runtime_sandbox.py`, `docs/gtr2-wine-runtime-quickstart.md`, `docs/wine-runtime-bootstrap.md`, `docs/runtime-validation.md` (runtime_sandbox wording if needed), `docs/current-mission.md`, `AGENTS.md`/`DEPENDENCIES.md` if wording requires, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section), archive manifest/README if evidence added
+- Locks: **TEST LOCK claimed 2026-12-18 13:22:08 -05:00** (targeted + quick); no RUNTIME lock (no launches); no CONVERSION lock
+- Started: 2026-12-18 13:22:08 -05:00
+- **Guidance G108: ACK** (read; all 5 findings/fixes adopted; no deviations expected; will record APPLIED at close)
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-28 | Helper/bootstrap manifest schema + `--expected-manifest` schema adapter/fail-closed + symlink FAIL + tests | IN PROGRESS | pending | no launches |
+  | WU-29 | `runtime_sandbox.py` UserData real materialization + recursive assertion + tests | PENDING | pending | stock untouched |
+  | WU-30 | Fresh-host quickstart/bootstrap doc corrections + helper `--list-required` + changelogs/archive/board close | PENDING | pending | no runtime claims expanded |
+- Status: ACTIVE
