@@ -59,9 +59,11 @@ in `docs/runtime-validation.md` and `docs/wine-runtime-bootstrap.md`:
   lowercase `dsetup.dll` case-collision copy hazard (see quickstart).
 - **`runtime_sandbox.py`** is an offline overlay helper for substituted
   track/dedicated-server files: every written path is a real directory, root
-  `Config.ini` is now materialized as a real copy, `UserData` is real, and
-  `assert_no_mutable_symlinks()` checks Config.ini/UserData/substitutions (CLI
-  exits nonzero on mutable symlinks). For client/GTR2Config runs use the
+  `Config.ini` is materialized as a real copy, the whole `UserData` tree is
+  materialized as real files/directories (never symlinked children), and
+  `assert_no_mutable_symlinks()` checks Config.ini/UserData recursively/
+  substitutions/extra mutable paths (CLI exits nonzero on mutable symlinks).
+  For client/GTR2Config runs use the
   canonical **full-copy** scratch sandbox (`rsync`/`cp -a`, never symlink tree);
   never write through a symlinked game-install path. Known `/tmp/opencode`
   runtime assets are mode `0700` owner-only and `/tmp` is disposable

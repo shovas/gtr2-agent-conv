@@ -443,12 +443,14 @@ path was found; Wine itself reports "built without Vulkan support" as before.
 
 `runtime_sandbox.build_sandbox()` codifies the historical substituted-file
 workflow: every ancestor of a substituted path becomes a **real directory**,
-root `Config.ini` is now materialized as a **real copy** (never a symlink into
-the read-only install), `UserData` is always real with a `DedicatedServer.ini`
-written from the verified key schema, and untouched files elsewhere remain
-symlinks. `assert_no_mutable_symlinks()` checks `Config.ini`, `UserData`,
-substituted paths/ancestors and optional extra mutable paths; the CLI now exits
-nonzero if mutable symlinks remain. Verified that the stock install is
+root `Config.ini` is materialized as a **real copy** (never a symlink into the
+read-only install), the whole `UserData` tree is materialized recursively as
+real directories/files (stock profiles/logs copied, never symlinked) with a
+`DedicatedServer.ini` written from the verified key schema, and untouched files
+elsewhere remain symlinks. `assert_no_mutable_symlinks()` checks `Config.ini`,
+`UserData` recursively (including all descendants), substituted paths/ancestors
+and optional extra mutable paths; the CLI exits nonzero if mutable symlinks
+remain. Verified that the stock install is
 untouched, substituted bytes/Config.ini copies land in the sandbox, and siblings
 remain symlinks. **Client/GTR2Config caveat:** this helper still symlinks other
 untouched files, so use the canonical full-copy scratch sandbox in

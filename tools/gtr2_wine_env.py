@@ -7,17 +7,26 @@ read-only environment/artifact checks for the canonical setup documented in
 ``docs/gtr2-wine-runtime-quickstart.md``:
 
 * Wine 11.22 modern-WoW64 + Vulkan binary/wineserver/build manifest
+  (``vulkan_configured`` may be a non-empty string or boolean ``true``)
 * prefix safety registry (AeDebug no-op both hives, WineDbg
   AutoDebugger/ShowCrashDialog=0, winealsa.drv ALSAOutputDevices=null)
-* full-copy sandbox/overlay files/hashes, game-root mutable symlink safety,
-  Config.ini safe values, stock/overlay ``DSETUP.dll``/``dsetup.dll`` case
+* full-copy sandbox/overlay files/hashes; **any symlink in the canonical
+  sandbox or overlay FAILS** the check, and Config.ini/UserData must be real
+* Config.ini safe values, stock/overlay ``DSETUP.dll``/``dsetup.dll`` case
   coexistence, PE direct imports, prefix-builtin vs game-dir DXVK distinction
 * host tools/GPU/runtime permissions and dynamic driver identity
+
+``--expected-manifest`` is fail-closed: it accepts the archived
+``gtr2-wine-environment-manifest-v1`` schema or a flat/``expected`` hash object
+and exits non-zero with a clean error when required keys are missing or
+malformed. ``--list-required`` prints the complete required overlay DLL set as
+``<sha256>  <name>`` lines suitable for ``sha256sum -c``.
 
 Usage:
   python3 tools/gtr2_wine_env.py --check
   python3 tools/gtr2_wine_env.py --check --json
   python3 tools/gtr2_wine_env.py --print-env
+  python3 tools/gtr2_wine_env.py --list-required
   python3 tools/gtr2_wine_env.py --dry-run --stage gtr2config
 
 Paths are parameterized (``--wine-bin``/``--prefix``/``--sandbox``/``--overlay``/
@@ -258,7 +267,73 @@ def case_collisions(directory: Path) -> dict:
     return {k: v for k, v in groups.items() if len(v) > 1}
 
 
+class ExpectedManifestError(ValueError):
+    """Raised when an expected-hash manifest is unreadable or malformed."""
+
+
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_STOCK_EXES = ("GTR2.exe", "GTR2Config.exe", "GTR2Dedicated.exe")
+
+
+def _require_sha(value, label: str) -> str:
+    if not isinstance(value, str) or not _SHA256_RE.match(value):
+        raise ExpectedManifestError(f"{label}: expected 64-hex sha256, got {value!r}")
+    return value
+
+
+def _adapt_archived_manifest(data: dict) -> dict:
+    try:
+        wine = data["wine"]
+        overlay = data["overlay"]
+        key_files = data["sandbox"]["key_files"]
+        return {
+            "wine_binary_sha256": wine["binary"]["sha256"],
+            "wineserver_sha256": wine["wineserver"]["sha256"],
+            "wine_source_sha256": wine["wine_source_sha256"],
+            "overlay_sha256": overlay["canonical_dll_sha256"],
+            "stock_exe_sha256": {name: key_files[name]["sha256"] for name in _STOCK_EXES},
+            "dsetup_stock_sha256": key_files["dsetup.dll_stock_lowercase"]["sha256"],
+        }
+    except (KeyError, TypeError) as exc:
+        raise ExpectedManifestError(
+            f"archived manifest (gtr2-wine-environment-manifest-v1) missing field: {exc}"
+        ) from exc
+
+
+def _validate_expected(expected) -> dict:
+    if not isinstance(expected, dict):
+        raise ExpectedManifestError("expected manifest must be a JSON object")
+    out: dict = {}
+    for key in ("wine_binary_sha256", "wineserver_sha256",
+                "wine_source_sha256", "dsetup_stock_sha256"):
+        if key not in expected:
+            raise ExpectedManifestError(f"missing required key: {key}")
+        out[key] = _require_sha(expected[key], key)
+    for key in ("overlay_sha256", "stock_exe_sha256"):
+        value = expected.get(key)
+        if not isinstance(value, dict) or not value:
+            raise ExpectedManifestError(
+                f"missing or malformed required object: {key}")
+        out[key] = dict(value)
+    for name in CANONICAL["overlay_sha256"]:
+        if name not in out["overlay_sha256"]:
+            raise ExpectedManifestError(
+                f"overlay_sha256 missing required DLL: {name}")
+    for name in _STOCK_EXES:
+        if name not in out["stock_exe_sha256"]:
+            raise ExpectedManifestError(
+                f"stock_exe_sha256 missing required EXE: {name}")
+    for name, value in out["overlay_sha256"].items():
+        out["overlay_sha256"][name] = _require_sha(
+            value, f"overlay_sha256[{name}]")
+    for name, value in out["stock_exe_sha256"].items():
+        out["stock_exe_sha256"][name] = _require_sha(
+            value, f"stock_exe_sha256[{name}]")
+    return out
+
+
 def load_expected(path: str | Path | None) -> dict:
+    """Load expected hashes; fail closed on unreadable/missing/malformed data."""
     if not path:
         return {
             "wine_binary_sha256": CANONICAL["wine_binary_sha256"],
@@ -268,8 +343,23 @@ def load_expected(path: str | Path | None) -> dict:
             "stock_exe_sha256": dict(CANONICAL["stock_exe_sha256"]),
             "dsetup_stock_sha256": CANONICAL["dsetup_stock_sha256"],
         }
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    return data.get("expected", data)
+    p = Path(path).expanduser()
+    try:
+        raw = p.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ExpectedManifestError(
+            f"cannot read {path}: {exc.strerror or exc}") from exc
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ExpectedManifestError(f"invalid JSON in {path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ExpectedManifestError(f"{path}: expected a JSON object")
+    if isinstance(data.get("expected"), dict):
+        return _validate_expected(data["expected"])
+    if data.get("schema") == "gtr2-wine-environment-manifest-v1":
+        return _validate_expected(_adapt_archived_manifest(data))
+    return _validate_expected(data)
 
 
 def _result(tool: str, checks: list[dict], env: dict) -> dict:
@@ -283,8 +373,10 @@ def _result(tool: str, checks: list[dict], env: dict) -> dict:
 
 
 def check_environment(args, expected: dict | None = None) -> dict:
-    expected = expected if expected is not None else load_expected(
-        getattr(args, "expected_manifest", None))
+    if expected is None:
+        expected = load_expected(getattr(args, "expected_manifest", None))
+    else:
+        expected = _validate_expected(expected)  # never fail open
     wine = Path(args.wine_bin).expanduser()
     wineserver = Path(args.wineserver_bin).expanduser() if getattr(
         args, "wineserver_bin", None) else wine.parent / "wineserver"
@@ -364,12 +456,15 @@ def check_environment(args, expected: dict | None = None) -> dict:
                          or wm.get("source_sha256") == expected.get("wine_source_sha256"))
             archs = str(wm.get("configure_archs", ""))
             vulkan = wm.get("vulkan_configured")
+            vulkan_ok = (vulkan is True
+                         or (isinstance(vulkan, str) and bool(vulkan.strip())))
             ok = (wm.get("wine_version") == CANONICAL["wine_version"]
                   and source_ok and "i386" in archs and "x86_64" in archs
-                  and isinstance(vulkan, str) and bool(vulkan))
+                  and vulkan_ok)
             add("wine_build_manifest", "pass" if ok else "fail",
                 f"version={wm.get('wine_version')} archs={archs} "
-                f"vulkan_configured={bool(vulkan)} source_sha_ok={source_ok}")
+                f"vulkan_configured={vulkan!r} (non-empty string or true) "
+                f"source_sha_ok={source_ok}")
         except Exception as exc:
             add("wine_build_manifest", "warn", f"unreadable manifest: {exc}")
     else:
@@ -440,6 +535,27 @@ def check_environment(args, expected: dict | None = None) -> dict:
         add("overlay_files", "pass",
             f"{len(CANONICAL['overlay_sha256'])} required runtime DLLs present "
             "with canonical hashes")
+    overlay_symlinks = []
+    if overlay.is_dir():
+        for root, dirs, files in os.walk(overlay):
+            for name in dirs + files:
+                p = Path(root) / name
+                if p.is_symlink():
+                    overlay_symlinks.append(str(p.relative_to(overlay)))
+                    if len(overlay_symlinks) >= 50:
+                        break
+            if len(overlay_symlinks) >= 50:
+                break
+        if overlay_symlinks:
+            add("overlay_symlinks", "fail",
+                f"{len(overlay_symlinks)} symlink(s) present in overlay; "
+                "overlay must be real files (copied into full-copy sandbox)",
+                samples=overlay_symlinks[:10])
+        else:
+            add("overlay_symlinks", "pass", "overlay: 0 symlinks")
+    else:
+        add("overlay_symlinks", "fail",
+            f"overlay missing: {display_path(overlay)}")
     dxvk_hash = overlay_hashes.get("d3d9.dll")
     dxvk_ok = (dxvk_hash is not None and
                dxvk_hash == (expected_overlay.get("d3d9.dll")
@@ -483,9 +599,10 @@ def check_environment(args, expected: dict | None = None) -> dict:
             add("sandbox_config_real", "pass",
                 "Config.ini is a real file; UserData not a symlink")
         if sandbox_symlinks:
-            add("sandbox_full_copy", "warn",
+            add("sandbox_full_copy", "fail",
                 f"{len(sandbox_symlinks)} symlink(s) present; canonical client "
-                "procedure requires a full-copy sandbox (0 symlinks)",
+                "procedure requires a full-copy sandbox (0 symlinks); a "
+                "symlinked tree is an offline overlay only, not PASS",
                 samples=sandbox_symlinks[:10])
         else:
             add("sandbox_full_copy", "pass", "full-copy sandbox: 0 symlinks")
@@ -702,6 +819,12 @@ def print_dry_run(args) -> None:
     print(f"# tmp paths: TMPDIR={tmp}; never symlink a read-only game tree into a client sandbox")
 
 
+def print_required_overlay() -> None:
+    """Print the complete required overlay DLL set as ``sha256sum -c`` lines."""
+    for name, digest in CANONICAL["overlay_sha256"].items():
+        print(f"{digest}  {name}")
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -710,6 +833,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--json", action="store_true", help="JSON check output")
     ap.add_argument("--print-env", action="store_true",
                     help="print parameterized shell environment block")
+    ap.add_argument("--list-required", action="store_true",
+                    help="print required overlay DLL names + sha256 "
+                         "(sha256sum -c format)")
     ap.add_argument("--dry-run", action="store_true",
                     help="print bounded GTR2Config/GTR2 command plan (no execution)")
     ap.add_argument("--stage", choices=("gtr2config", "gtr2", "both"),
@@ -728,7 +854,10 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--display", default=DEFAULT_DISPLAY)
     ap.add_argument("--screen", default=DEFAULT_SCREEN)
     ap.add_argument("--expected-manifest", default=None,
-                    help="JSON expected hashes override (for tests/other approved builds)")
+                    help="expected-hash JSON (archived "
+                         "gtr2-wine-environment-manifest-v1 schema or flat/"
+                         "expected object); fail-closed on missing/malformed "
+                         "keys or unreadable file")
     return ap
 
 
@@ -740,8 +869,15 @@ def main(argv=None) -> int:
     if args.dry_run:
         print_dry_run(args)
         return 0
+    if args.list_required:
+        print_required_overlay()
+        return 0
     # --check or default
-    report = check_environment(args)
+    try:
+        report = check_environment(args)
+    except ExpectedManifestError as exc:
+        print(f"gtr2_wine_env: expected manifest error: {exc}", file=sys.stderr)
+        return 2
     print_report(report, args.json)
     return 0 if report["ok"] else 1
 

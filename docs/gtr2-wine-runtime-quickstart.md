@@ -71,8 +71,11 @@ has no system `wine`). Pinned source and build provenance:
 - `~/wine-11.22-vulkan/bin/wineserver` SHA-256
   `4b33a815e2ddfe7d863d9d3bfd26419322c8da75c635fe53b5d4134afe937abe`
 - Build manifest: `~/wine-11.22-vulkan/share/gtr2-wine-build-manifest.json`
-  (`configure_archs: i386,x86_64`, `vulkan_configured` present; full build recipe
-  in `tools/bootstrap_wine_runtime.sh` and `docs/wine-runtime-bootstrap.md`).
+  (accepted schema: `wine_version: 11.22`, `source_sha256` matching the pinned
+  tarball hash, `configure_archs` containing `i386` and `x86_64`, and
+  `vulkan_configured` as either a non-empty evidence string or boolean `true`
+  — `false`/missing/empty fails the helper; full build recipe in
+  `tools/bootstrap_wine_runtime.sh` and `docs/wine-runtime-bootstrap.md`).
 
 Reuse the verified install or build a fresh user-local copy with
 `tools/bootstrap_wine_runtime.sh` (`WINE_PREFIX_DIR`, `WINE_DEPS_DIR`,
@@ -132,26 +135,48 @@ the no-op `Debugger` plus `ulimit -u 400` is the safety boundary.
 
 **Canonical client procedure: copy the whole game tree into scratch; never
 assemble a GTR2 client/GTR2Config sandbox from symlinks.** The historical
-`runtime_sandbox.py` overlay helper was fixed to materialize mutable root
-`Config.ini` as a real copy (and `UserData`/substitution ancestors real), but
-other untouched files remain symlinks there; treat it as an offline/dedicated
-helper, not the client recipe. The current working sandbox is a full copy with
-**0 symlinks**.
+`runtime_sandbox.py` overlay helper now materializes root `Config.ini` **and the
+whole `UserData` tree** (configs, logs, profiles) as real copies, but other
+untouched files remain symlinks there; treat it as an offline/dedicated helper,
+not the client recipe. The current working sandbox is a full copy with
+**0 symlinks**, and the helper rejects symlinked sandboxes/overlays (`FAIL`,
+not a warning).
 
 ```sh
-GAME_ROOT="$HOME/rfactortools2gtr2/isimotor/GTR2Steam"   # read-only stock source
-SANDBOX="${TMPDIR:-/tmp}/opencode/gtr2_standalone_sandbox"
-OVERLAY="${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay"
-df -h "${TMPDIR:-/tmp}"                                   # check free space first
+# Fresh-host placeholders: use your own paths (this host's preserved verified
+# assets are /tmp/opencode/gtr2_standalone_{sandbox,prefix} and
+# /tmp/opencode/gtr2_runtime_overlay; do not write to those preserved assets).
+GAME_ROOT="/path/to/read-only/GTR2Steam"   # this host: ../isimotor/GTR2Steam (read-only)
+SANDBOX="${TMPDIR:-/tmp}/opencode/my_gtr2_sandbox"
+OVERLAY="${TMPDIR:-/tmp}/opencode/my_gtr2_overlay"
+df -h "${TMPDIR:-/tmp}"                    # check free space first
+
+# 1) Assemble a real-files overlay on a fresh host from legal copies (no symlinks).
+mkdir -p "$OVERLAY"
+# Copy the acquired DLLs/Config.ini/UserData/helpers into "$OVERLAY" (required
+# DLLs listed below), then verify the complete set:
+python3 tools/gtr2_wine_env.py --list-required > "/tmp/gtr2-required.sha256"
+( cd "$OVERLAY" && sha256sum -c "/tmp/gtr2-required.sha256" )
+
+# 2) Stock full copy first; back up configs/profiles you may have customized.
 mkdir -p "$SANDBOX"
-rsync -a --delete "$GAME_ROOT/" "$SANDBOX/"               # or: cp -a "$GAME_ROOT/." "$SANDBOX/"
-chmod -R u+w "$SANDBOX"                                   # only your scratch copy
-cp -a "$OVERLAY/." "$SANDBOX/"                            # overlay last; verify hashes below
+rsync -a --delete "$GAME_ROOT/" "$SANDBOX/"   # or: cp -a "$GAME_ROOT/." "$SANDBOX/"
+chmod -R u+w "$SANDBOX"                       # only your scratch copy
+cp -a "$SANDBOX/Config.ini" "$SANDBOX/Config.ini.stock.bak"
+cp -a "$SANDBOX/UserData/Shovas/Shovas.PLR" "$SANDBOX/UserData/Shovas/Shovas.PLR.stock.bak"
+
+# 3) Overlay LAST: overwrites matching Config.ini/UserData/helper files; verify/restore deliberately.
+cp -a "$OVERLAY/." "$SANDBOX/"
 sha256sum "$SANDBOX/GTR2.exe" "$SANDBOX/GTR2Config.exe" "$SANDBOX/d3d9.dll" "$SANDBOX/DSETUP.dll"
+# If you had custom Config.ini/profile values, compare/restore from *.bak explicitly.
 ```
 
-On this host the verified sandbox is also at
-`/tmp/opencode/gtr2_standalone_sandbox`; the preserved overlay is at
+`cp -a "$OVERLAY/." "$SANDBOX/"` silently overwrites matching sandbox files,
+including `Config.ini` (885 B, SHA-256
+`5df175e05eb0452d8ad4311695baf53a3bb5983fe9032198e0cb5d9b6c83d4e1`) and
+`UserData/Shovas/Shovas.PLR`; always back up custom configs/profiles before
+that copy and restore/merge deliberately (see §4.3). On this host the verified
+sandbox is `/tmp/opencode/gtr2_standalone_sandbox`; the preserved overlay is
 `/tmp/opencode/gtr2_runtime_overlay` with a durable backup described in
 `../gtr2-project-archive/RESTORED_RUNTIME.md`. Materialize your own scratch
 sandbox rather than writing to the preserved runtime assets.
@@ -181,7 +206,7 @@ these SHA-256 values:
 |---|---|---|---|
 | `d3d9.dll` | 8,097,792 | `6db168cd45c664e8143d69936f5f70bbb7e1f51e806537e1b95f21843bf2edfb` | DXVK v3.2 x86 game-dir native D3D9 (same hash as pinned gtr2.1 reference) |
 | `DSETUP.dll` | 95,576 | `2a61679eeedabf7d0d0ac14e5447486575622d6b7cfa56f136c1576ff96da21f` | DirectX June 2010 DirectSetup, uppercase overlay file |
-| `dsetup.dll` (stock lowercase) | 35,328 | `0fdfff9a5db0bd4b16a9663a6616308c511a21e3bec0bbed60ddfa2597c73acf` | Stock GTR2Steam file; **coexists case-insensitively** with overlay `DSETUP.dll` |
+| `dsetup.dll` (stock lowercase) | 35,328 | `0fdfff9a5db0bd4b16a9663a6616308c511a21e3bec0bbed60ddfa2597c73acf` | Stock GTR2Steam file; **name-collides case-insensitively** with overlay `DSETUP.dll`; both coexist on this case-sensitive Linux tree — do not let a case-insensitive copy overwrite the overlay file |
 | `binkw32.dll` (stock) | 338,944 | `14594525d4416e25eea990b16b9675a4d1db945f8033607800d260dfde3f3649` | Stock game copy; do not strip from a client sandbox |
 | `d3dx9_31.dll` | 2,414,360 | `e2065619fe6eb0034833b1dc0369deb4a6edc3110e38a1132eeafcf430c578a5` | DirectX June 2010; old guide's list omitted 31 (20-file set is `d3dx9_24..43`) |
 | `d3dx9_41.dll` | 4,178,264 | `6ac4df203af419d3f3b7d9a99e14a3490ea3ad307c474bfe36baea642b1421f6` | Direct import of `GTR2.exe`/`GTR2Dedicated.exe` |
@@ -193,23 +218,70 @@ these SHA-256 values:
 | `msvcr80.dll` / `msvcr90.dll` | 3,287,091 / 3,282,147 | `1ffb3a4c52d8f65a12f49fc1d2018e0d8d859454b16ea95a5f16f8a0302d29eb` / `d34f6bccd1fd818d6e0ea7f441fe96537e96c548d8956dd1f95e6b1f0f49b236` | VC++ 2005/2008 x86 runtimes |
 | `msvcp80.dll` / `msvcp90.dll` | 3,713,966 / 3,718,867 | `479e442a576c1e7e6202cb4d676336c12658e770c90bc4054b240e490e06d1cf` / `bb07ca84a1bc73ec2d5c7489755d063d65cbb99ba10b4ca4d5f13a7174ea88c6` | VC++ 2005/2008 x86 runtimes |
 
-The complete 20-file `d3dx9_24..43` set, `UserData/{Shovas/Shovas.PLR,Shovas.gal,DedicatedServer.ini}`,
-`Config.ini`, and helper executables are recorded with exact hashes in
+Complete required overlay DLL set (30 files; verify with
+`python3 tools/gtr2_wine_env.py --list-required > required.sha256 && (cd "$OVERLAY" && sha256sum -c required.sha256)`):
+
+```text
+6db168cd45c664e8143d69936f5f70bbb7e1f51e806537e1b95f21843bf2edfb  d3d9.dll
+de80d592dd14c3187d8cc60483f7485e8cd88636d27ba525ec46c97254428f77  d3dcompiler_43.dll
+94ec67763f67932dd4273ef5cc12889a5cef090ffea3ee78a80c7b530272b1b5  d3dx9_24.dll
+4c54df27ce84d21b2924e64ff79b13e7876ce85d8e0c9c1d0abd8da73888187a  d3dx9_25.dll
+8ea96fe01c3c86a36fcb3795ae03eb12034003e335ef475571efaeda17c5bc78  d3dx9_26.dll
+a70d571cd675c97c9eeb4a234dba1d667ffb54ec3bb14defb36b3e2f605ae257  d3dx9_27.dll
+f3e391b5f1c1f9637cabf2b812b6f5d65e4776c89d779f506f6b643cc563176d  d3dx9_28.dll
+c5e21c18f8c79bc517da59e3192c39ea73bdcaf85867628187f6b3cca07dd21f  d3dx9_29.dll
+5edeed79f2359527a55b8189cfa8b9b121cd608d44eead905a0f3436938ad532  d3dx9_30.dll
+e2065619fe6eb0034833b1dc0369deb4a6edc3110e38a1132eeafcf430c578a5  d3dx9_31.dll
+e96693794daa05a75a83c11df2e7b42f2de61567c6ad0b69e353b50f6c88119f  d3dx9_32.dll
+c6b7b2ad7742dde5dd8d1a35fdc1c185e586e551ad9c74d3fb21759cd8ca4da8  d3dx9_33.dll
+b6f77f06518d35345fb61172b6a13159125ed60c469d28b1a2e07970e9ddf81d  d3dx9_34.dll
+2198022938156b790e9cfb0f7997494b66a11a1ad49b395be58251d635b66b26  d3dx9_35.dll
+c12f0ab0338eb5031d3d04beaf7208ac848f7e037d21ff963d2af90221cbe935  d3dx9_36.dll
+c2ccb84c672a9d8966e82a28005a4269886ee304972ac3590c0b8a9c1622a3d8  d3dx9_37.dll
+743e77a228e7d75442263ad70051e44534f7972c6326fd34b505a9c2c245894b  d3dx9_38.dll
+5d29988cad858f754ecc62c3d30de555f82cc21b5b26c448b890295e9b7bee82  d3dx9_39.dll
+16fd909aeb68d0d1aca8529dc7f78880b97d6649d70ce8d03a2c858bc28e216b  d3dx9_40.dll
+6ac4df203af419d3f3b7d9a99e14a3490ea3ad307c474bfe36baea642b1421f6  d3dx9_41.dll
+f8b9cfab7fffbc8f98e41aa439d72921dc180634a1febca2a9d41a0df35d3472  d3dx9_42.dll
+0b28546be22c71834501f7d7185ede5d79742457331c7ee09efc14490dd64f5f  d3dx9_43.dll
+34554736e3640c948be6dceaff5130f3e1d09ea353fcb03c3f2c351317ce66a8  d3dxof.dll
+2a61679eeedabf7d0d0ac14e5447486575622d6b7cfa56f136c1576ff96da21f  DSETUP.dll
+bf38dda13b938b49a4df72b6477342373ee6e151be12c25cb0c17662fcb4bcd4  mfc100.dll
+ec63a85030c60716acdcf060abfaa95a6a3528631622fa60e7d17fbea2f751f9  mfc42.dll
+479e442a576c1e7e6202cb4d676336c12658e770c90bc4054b240e490e06d1cf  msvcp80.dll
+bb07ca84a1bc73ec2d5c7489755d063d65cbb99ba10b4ca4d5f13a7174ea88c6  msvcp90.dll
+1ffb3a4c52d8f65a12f49fc1d2018e0d8d859454b16ea95a5f16f8a0302d29eb  msvcr80.dll
+d34f6bccd1fd818d6e0ea7f441fe96537e96c548d8956dd1f95e6b1f0f49b236  msvcr90.dll
+```
+
+**Required vs optional overlay files:** the 30 DLLs listed above are required
+and hash-verified by the helper; `Config.ini` and the `UserData/` profile/server
+files (`UserData/Shovas/Shovas.PLR`, `Shovas.gal`, `DedicatedServer.ini`) are
+required for the working client/config behavior described in §§4.3/5 (their
+hashes are recorded in the archive manifest and they overwrite matching sandbox
+files — see the copy order above). Optional helper/probe executables
+(`asyncstate.exe`, `sendinput_helper.exe`, `sendinput_helper2.exe`) are **not**
+required for client/GTR2Config rendering or hash-checked by `--list-required`;
+copy them only if you use that automation helper. The complete set with exact
+hashes is recorded in
 `../gtr2-project-archive/runtime-evidence/wine-environment-20261218/environment_manifest.json`.
 Legal fresh-host sources: Microsoft DirectX End-User Runtimes (June 2010)
 redistributable for `d3dx9_24..43`, `d3dcompiler_43`, `d3dxof`, `DSETUP.dll`;
-Visual C++ 2010 x86 redistributable for `mfc100`/`msvcr`/`msvcp`; legacy
-`mfc42` from the matching VC++ runtime redistributable; DXVK **v3.2** x86
-release for `d3d9.dll`. Verify the hashes above after acquisition; do not
-bundle these files in git.
+Visual C++ 2005 x86 redistributable for `msvcr80`/`msvcp80`; Visual C++ 2008
+x86 redistributable for `msvcr90`/`msvcp90`; Visual C++ 2010 x86 redistributable
+for `mfc100` (note: `mfc100.dll` directly imports `MSVCR100.dll`, which is not
+in the overlay; the working prefix provides Wine builtin
+`msvcr100.dll`/`msvcp100.dll`, so a fresh host without those builtins needs the
+VC++ 2010 x86 runtime); legacy `mfc42` from the matching VC++ runtime
+redistributable; DXVK **v3.2** x86 release for `d3d9.dll`. Verify the hashes
+above after acquisition; do not bundle these files in git.
 
-**Case-collision copy hazard:** the stock tree contains lowercase
-`dsetup.dll` (35,328 B, `0fdfff...`), while the working overlay supplies
-uppercase `DSETUP.dll` (95,576 B, `2a61...`). On a case-insensitive filesystem
-or a careless case-normalizing copy, copying stock over the overlay can overwrite
-the working file; copy the overlay last or verify both names/hashes after any
-copy and keep provenance explicit. Do not replace overlay `DSETUP.dll` with the
-stock file.
+**Case-collision copy hazard:** stock lowercase `dsetup.dll` (35,328 B,
+`0fdfff...`) and overlay uppercase `DSETUP.dll` (95,576 B, `2a61...`) name-collide
+case-insensitively; both coexist on this case-sensitive Linux tree. Do not let a
+case-insensitive or case-normalizing copy of stock overwrite the overlay file.
+Copy the overlay last or verify both names/hashes after any copy and keep
+provenance explicit. Do not replace overlay `DSETUP.dll` with the stock file.
 
 ### 4.3 Config.ini / UserData
 
@@ -229,14 +301,31 @@ RUNBENCHMARKS=0
 `VIDEOMODE=0` and `VIDEOMODE=1` are documented safe on this stack;
 `VIDEOMODE>=2` crashed at `0x59D46C` in the historical 11.21/llvmpipe
 configuration (`TvOverlayMan::CreateOverlays` unchecked index), so keep `0`/`1`
-unless you explicitly test another value. Keep `UserData/Shovas/Shovas.PLR`
-track/AI entries consistent (`Track File` and `AI Database File` must refer to
-the same track for unattended runs). `runtime_sandbox.patch_client_config()`
-forces `VIDEOMODE=0`/`VIDEORAM=256` for old llvmpipe cases; it is not required
-for the current standalone config values above. The current sandbox was
-verified as a full copy with 0 symlinks; `runtime_sandbox.py` now also copies
-root `Config.ini` as a real file and rejects mutable symlinks, but the full-copy
-client procedure above remains canonical.
+unless you explicitly test another value.
+
+**UserData / profile handling:** the working overlay carries
+`UserData/Shovas/Shovas.PLR` — 50,903 B, SHA-256
+`22d699bda6880bbb5f3cf22959f42f7935fab7069a174955f35eaa362d2cb214` — whereas
+read-only stock `GTR2Steam/UserData/Shovas/Shovas.PLR` is 50,891 B, SHA-256
+`b8d210090f4d79251df32c6baaf440553224e168359ad3a3f784ea058a7215` (verified
+read-only 2026-12-18). Use the working overlay profile when automation/mouse
+steering settings or its track/AI pairing are needed for consistent unattended
+runs (`Track File` and `AI Database File` in the PLR must refer to the same
+track); for a clean stock/fresh profile start from the stock copy or let GTR2
+create one, then select the track manually and verify `Config.ini`. Before any
+overlay copy, back up custom `UserData/Shovas/Shovas.PLR`, `Shovas.gal`,
+`DedicatedServer.ini` and root `Config.ini` (see §4 copy order); restore your
+profile deliberately afterwards, because `cp -a "$OVERLAY/." "$SANDBOX/"`
+overwrites those files. `UserData/DedicatedServer.ini` is the dedicated-server
+config written by `runtime_sandbox.py`; `Shovas.gal` stores gallery metadata.
+
+`runtime_sandbox.patch_client_config()` forces `VIDEOMODE=0`/`VIDEORAM=256` for
+old llvmpipe cases; it is not required for the current standalone config values
+above. The current sandbox was verified as a full copy with 0 symlinks;
+`runtime_sandbox.py` now copies root `Config.ini` and materializes the whole
+`UserData` tree as real files/directories, and `assert_no_mutable_symlinks()`
+covers `Config.ini`, `UserData` recursively, substitution ancestors and extra
+mutable paths, but the full-copy client procedure above remains canonical.
 
 ## 5. Run GTR2Config.exe
 
@@ -394,15 +483,26 @@ python3 tools/gtr2_wine_env.py --dry-run --stage gtr2config  # plan only
 python3 tools/gtr2_wine_env.py --dry-run --stage gtr2
 ```
 
-It verifies Wine binary/wineserver/build-manifest hashes, prefix safety
-registry, overlay/sandbox required DLL hashes, `Config.ini` real-file/safe-value
-checks, mutable symlink safety, `DSETUP.dll`/`dsetup.dll` case collision,
-stock/sandbox EXE hashes, PE direct imports, prefix-builtin vs game-dir DXVK
-distinction, host tools/GPU, and `/tmp/opencode` 0700/owner permissions. All
-paths are parameterized (`--wine-bin`, `--prefix`, `--sandbox`, `--overlay`,
-`--game-root`); `--expected-manifest` overrides expected hashes for tests or
-another approved build. Unit tests use temporary fixtures and never launch
-Wine/games.
+It verifies Wine binary/wineserver/build-manifest hashes (build manifest
+accepts `vulkan_configured` as a non-empty evidence string or boolean `true`),
+prefix safety registry, overlay/sandbox required DLL hashes, `Config.ini`
+real-file/safe-value checks, **any symlink in the canonical sandbox or overlay
+FAILS overall** (no warning-only canonical PASS), `DSETUP.dll`/`dsetup.dll` case
+collision, stock/sandbox EXE hashes, PE direct imports, prefix-builtin vs
+game-dir DXVK distinction, host tools/GPU, and `/tmp/opencode` 0700/owner
+permissions. Current host on 2026-12-18: `overall=PASS checks=24` (the extra
+check is `overlay_symlinks`; display `:79` is WARN when no Xvfb is running).
+
+All paths are parameterized (`--wine-bin`, `--prefix`, `--sandbox`, `--overlay`,
+`--game-root`). `--list-required` prints the complete 30-DLL overlay set as
+`<sha256>  <name>` lines for `sha256sum -c`. `--expected-manifest` is
+**fail-closed**: it accepts either the archived
+`gtr2-wine-environment-manifest-v1` schema (e.g.
+`../gtr2-project-archive/runtime-evidence/wine-environment-20261218/environment_manifest.json`)
+or a flat/`expected` hash object with all required keys, verifies every hash
+it supplies, and exits non-zero with a clean error (no traceback) when the file
+is missing/unreadable, malformed, or lacks required keys/DLLs/EXEs. Unit tests
+use temporary fixtures and never launch Wine/games.
 
 ## 8. Troubleshooting / known failure table
 
@@ -421,7 +521,7 @@ Wine/games.
 | GTR2Config rewrites/drops Config fields on save | Known historical/current caveat; back up/diff `Config.ini`, prefer manual edits, verify `VIDEOMODE`, and do not automate save/cancel expecting old 11.21 exit behavior without new authorized evidence. |
 | VRAM gate dialog / old `0x53C0` patch mention | Historical 11.21/no-hardware probe; current standalone path did not require patching and stock EXE is unpatched. Use safe manual/Config workflow rather than patching binaries. |
 | Blank/missing menu text, focus or input issues | Traffic UI/text diagnosis is historical; current standalone renders menus. Ensure latest Wine/DXVK/native DLLs, top-level `GTR2` focus, and geometry-scaled navigation (`gtr2_x11_nav.py`), not fixed pixel coordinates. |
-| Write-through/symlink damage to stock install | Never build a client sandbox from symlinks; full-copy scratch only. `runtime_sandbox.py` now copies root `Config.ini` as a real file and flags mutable symlinks, but remains an offline overlay helper. Never chmod/relax shared `/tmp` assets. |
+| Write-through/symlink damage to stock install | Never build a client sandbox from symlinks; full-copy scratch only. `runtime_sandbox.py` now copies root `Config.ini` and the whole `UserData` tree as real files/dirs and flags mutable symlinks (recursively under `UserData`), but other untouched files remain symlinks there; it is an offline overlay helper. Helper `--check` FAILS on any sandbox/overlay symlink. Never chmod/relax shared `/tmp` assets. |
 | `/tmp/opencode` inaccessible for another project/UID | Directories are `0700` owned by current user. Run as same user or provision a new private prefix/sandbox/overlay; `/tmp` is disposable/tmpfiles 10 days. |
 | Windows-version/driver mismatch or stutter | Record actual GPU/driver via `nvidia-smi` and `vulkaninfo`; install Vulkan ICD/loader prerequisites. Do not rely on old fixed `580.196.07` claims. |
 | `nvidia-smi`/Vulkan missing on fresh host | Install host Vulkan loader/ICD for the GPU; modern-WoW64 standalone avoids old 32-bit Linux loader extraction recipes when built as documented. |

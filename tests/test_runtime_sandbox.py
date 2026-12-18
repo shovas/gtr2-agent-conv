@@ -168,6 +168,83 @@ class RuntimeSandboxTest(unittest.TestCase):
         self.assertIn("expected REL=FILE", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_userdata_tree_real_materialized_and_stock_untouched(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            game = base / "game"
+            user = game / "UserData"
+            (user / "Log_Dedicated" / "Results").mkdir(parents=True)
+            (user / "Log").mkdir()
+            (user / "Shovas").mkdir()
+            stock_results = user / "Log_Dedicated" / "Results" / "stock.txt"
+            stock_results.write_bytes(b"STOCK_RESULT")
+            stock_results.chmod(0o444)
+            stock_log = user / "Log" / "stock.log"
+            stock_log.write_bytes(b"STOCK_LOG")
+            stock_log.chmod(0o444)
+            stock_profile = user / "Shovas" / "Shovas.PLR"
+            stock_profile.write_bytes(b"STOCK_PROFILE")
+            stock_profile.chmod(0o444)
+            (user / "Shovas" / "Shovas.gal").write_bytes(b"STOCK_GAL")
+            (user / "DedicatedServer.ini").write_bytes(b"STOCK_SERVER_INI")
+            stock_config = game / "Config.ini"
+            stock_config.write_bytes(b"VIDEOMODE=1\r\n")
+            stock_config.chmod(0o444)
+            (game / "GTR2Dedicated.exe").write_bytes(b"EXE")
+
+            dest = rs.build_sandbox(game, base / "sandbox", {
+                "UserData/Log/custom.log": b"CUSTOM",
+            })
+            # Every entry under dest/UserData is a real dir/file, never a symlink.
+            for dirpath, dirnames, filenames in os.walk(dest / "UserData"):
+                for name in dirnames + filenames:
+                    path = Path(dirpath) / name
+                    self.assertFalse(path.is_symlink(), str(path))
+            self.assertEqual(
+                (dest / "UserData/Shovas/Shovas.PLR").read_bytes(),
+                b"STOCK_PROFILE")
+            self.assertEqual(
+                (dest / "UserData/Log_Dedicated/Results/stock.txt").read_bytes(),
+                b"STOCK_RESULT")
+            self.assertEqual(
+                (dest / "UserData/Log/custom.log").read_bytes(), b"CUSTOM")
+            self.assertFalse(
+                (dest / "UserData/DedicatedServer.ini").read_bytes().startswith(
+                    b"STOCK_SERVER_INI"))
+            self.assertEqual(rs.assert_no_mutable_symlinks(dest), [])
+
+            # Writes to the sandbox UserData subtree and Config.ini must not
+            # touch stock; copied files from read-only stock are writable.
+            self.assertEqual((dest / "Config.ini").read_bytes(),
+                             b"VIDEOMODE=1\r\n")
+            (dest / "Config.ini").write_bytes(b"VIDEOMODE=0\r\n")
+            (dest / "UserData/Log_Dedicated/Results/new.txt").write_bytes(b"NEW")
+            (dest / "UserData/Log_Dedicated/Results/stock.txt").write_bytes(
+                b"MUTATED_RESULT")
+            (dest / "UserData/Log/stock.log").write_bytes(b"MUTATED")
+            (dest / "UserData/Shovas/Shovas.PLR").write_bytes(b"MUTATED_PROFILE")
+            self.assertEqual(stock_config.read_bytes(), b"VIDEOMODE=1\r\n")
+            self.assertEqual(stock_config.stat().st_mode & 0o777, 0o444)
+            self.assertEqual(stock_results.read_bytes(), b"STOCK_RESULT")
+            self.assertEqual(stock_log.read_bytes(), b"STOCK_LOG")
+            self.assertEqual(stock_profile.read_bytes(), b"STOCK_PROFILE")
+            self.assertEqual(stock_log.stat().st_mode & 0o777, 0o444)
+            self.assertEqual(stock_profile.stat().st_mode & 0o777, 0o444)
+            self.assertEqual(stock_results.stat().st_mode & 0o777, 0o444)
+
+            # Injected symlinks anywhere under UserData are detected.
+            evil = dest / "UserData/Log_Dedicated/Results/evil.txt"
+            evil.symlink_to(stock_results)
+            bad = rs.assert_no_mutable_symlinks(dest)
+            self.assertIn(str(evil), bad)
+            evil.unlink()
+            log = dest / "UserData/Log"
+            shutil = __import__("shutil")
+            shutil.rmtree(log)
+            log.symlink_to(user / "Log")
+            bad = rs.assert_no_mutable_symlinks(dest)
+            self.assertIn(str(log), bad)
+
 
 if __name__ == "__main__":
     unittest.main()

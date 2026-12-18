@@ -95,9 +95,10 @@ Automatically Git commit each successful, verified, logically coherent change us
   `anm_format.py`, `vrl_to_gmt.py`, `gtr1_to_gmt.py`, `batch_convert.py`,
   `validate_conversion.py`, `corpus_diff.py`, `validate_materials.py`,
   `conversion_status.py`, `runtime_sandbox.py` (offline overlay helper; root
-  `Config.ini` is copied real and mutable symlinks rejected — use full-copy
-  sandbox for client/GTR2Config), `tools/gtr2_wine_env.py` (read-only Wine
-  environment check/print-env/dry-run helper; never launches games), `tmp_paths.py` (central scratch
+  `Config.ini` and `UserData` tree copied/materialized real and mutable
+  symlinks rejected — use full-copy sandbox for client/GTR2Config),
+  `tools/gtr2_wine_env.py` (read-only Wine environment check/print-env/
+  `--list-required`/dry-run helper; never launches games), `tmp_paths.py` (central scratch
   root/random output helpers), `hat_safety.py` (HAT leaf-triangle safety metrics),
   `archive_manifest_sync.py` (sync archive MANIFEST/README counts). Usage:
   `FEATURES.md`.
@@ -110,8 +111,9 @@ sandbox; for GTR2/GTR2Config under Wine start with the canonical
 a client tree) and run `python3 tools/gtr2_wine_env.py --check` for read-only
 environment checks. Historical guides (`docs/wine-runtime-guide.md`,
 `docs/gtr2-runtime-setup.md`) are not current defaults; `runtime_sandbox.py` is
-an offline overlay helper whose mutable `Config.ini`/UserData handling is safe
-but it still symlinks other untouched files.
+an offline overlay helper whose mutable `Config.ini` and `UserData` tree are
+real copies (assertion covers `UserData` recursively) but it still symlinks
+other untouched files.
 - Reference corpora live as siblings of `project/` or under `../isimotor/`;
   `corpus_paths.CORPUS_ROOT` resolves both. Never symlink or copy game data to
   bridge layouts. Scratch runtime sandboxes: check disk space, copy the whole

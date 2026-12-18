@@ -78,7 +78,8 @@ original source listed in `SOURCES.md` for authoritative detail.
 - **Corpus integrity is strict.** Never write into `../` game installs; use a
   full-copy scratch sandbox for GTR2 client/GTR2Config (see
   `docs/gtr2-wine-runtime-quickstart.md`); `runtime_sandbox.py` is an offline
-  overlay helper that copies root `Config.ini` real and rejects mutable symlinks.
+  overlay helper that copies root `Config.ini` and the `UserData` tree real and
+  rejects mutable symlinks (recursively under `UserData`).
 
 ## Quick navigation by question
 

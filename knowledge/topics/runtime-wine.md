@@ -10,8 +10,13 @@
   probe scope/window-size facts, `/tmp/opencode` 0700/disposable limits,
   dynamic GPU/driver recording, troubleshooting.
 - **Read-only helper/manifest:** `python3 tools/gtr2_wine_env.py --check`
-  (`--json`, `--print-env`, `--dry-run`; never launches games/Wine/Xvfb) and
+  (`--json`, `--print-env`, `--list-required`, `--dry-run`, fail-closed
+  `--expected-manifest` accepting the archived `gtr2-wine-environment-manifest-v1`
+  schema; never launches games/Wine/Xvfb) and
   `../gtr2-project-archive/runtime-evidence/wine-environment-20261218/environment_manifest.json`.
+  Any symlink in the canonical sandbox or overlay FAILS; `runtime_sandbox.py`
+  materializes root `Config.ini` and the whole `UserData` tree real (recursive
+  assertion).
 - **Verified 2026-12-18 read-only audit:** Wine `11.22` binary sha `5acd...`,
   wineserver sha `4b33...`, source sha `f172e9...`; prefix safety registry
   AeDebug no-op both hives/WineDbg AutoDebugger=0/ShowCrashDialog=0/

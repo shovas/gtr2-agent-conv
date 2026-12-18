@@ -94,7 +94,12 @@ Verified configure summary / generated `include/config.h`:
   rather than assuming it is absent from Wine generally.
 
 Build provenance is written to
-`$HOME/wine-11.22-vulkan/share/gtr2-wine-build-manifest.json`.
+`$HOME/wine-11.22-vulkan/share/gtr2-wine-build-manifest.json` with
+`wine_version`, `source_sha256`, `configure_archs: i386,x86_64`,
+`configure_flags`, `vulkan_configured` (non-empty evidence string; boolean
+`true` from older manifests is also accepted by `tools/gtr2_wine_env.py`,
+while `false`/missing/empty fails), `vulkan_unix_lib`/`vulkan_unix_needed`,
+`build_jobs`, and `built_at`.
 
 ## Capability probes
 

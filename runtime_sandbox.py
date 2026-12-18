@@ -3,15 +3,18 @@
 
 The helper is intended for offline/dedicated-server and substituted-file
 experiments. Stock files are referenced by symlink; any file that will be
-*written* (substituted config/track files, root ``Config.ini``,
-``DedicatedServer.ini``/UserData) is a **real file/directory**, so a mistaken
-``rm``/``cp`` or GTR2Config save cannot mutate the read-only reference install.
+*written* -- substituted config/track files, root ``Config.ini``, and the
+whole ``UserData`` tree (``DedicatedServer.ini``, logs, profiles) -- is
+materialized as a **real file/directory copy** (never a symlink), so a
+mistaken ``rm``/``cp`` or GTR2Config/GTR2Dedicated write cannot mutate the
+read-only reference install.
 
 **Client/GTR2Config warning:** for real client/GTR2Config runs the canonical
 procedure is a full-copy scratch sandbox (``cp -a``/``rsync``, never a
 symlink tree) as documented in ``docs/gtr2-wine-runtime-quickstart.md``.
-``Config.ini`` is materialized as a real copy here as a defense-in-depth fix,
-but other game-root files remain symlinks in this offline overlay helper.
+Other game-root files (outside ``UserData``, ``Config.ini`` and substitution
+ancestors) remain symlinks in this offline overlay helper, so it is not a
+canonical client sandbox.
 
 This encodes the rule learned from an incident where a symlinked event
 directory was written through, damaging two stock files.
@@ -19,7 +22,9 @@ directory was written through, damaging two stock files.
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
+import stat
 import sys
 from pathlib import Path
 
@@ -70,6 +75,42 @@ def write_ini(path: Path, settings: dict[str, str] | None = None) -> None:
     path.write_bytes(("\r\n".join(lines) + "\r\n").encode("ascii"))
 
 
+def _make_user_writable(path: Path) -> None:
+    """Ensure a copied sandbox file/directory is owner-writable."""
+    mode = path.stat().st_mode
+    want = mode | stat.S_IWUSR
+    if path.is_dir():
+        want |= stat.S_IXUSR | stat.S_IRUSR
+        want |= stat.S_IXGRP | stat.S_IXOTH
+    if want != mode:
+        path.chmod(want)
+
+
+def _copy_real_file(src: Path, dst: Path) -> None:
+    """Copy stock file bytes into a real, owner-writable sandbox file."""
+    if dst.is_symlink():
+        dst.unlink()
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dst)
+    _make_user_writable(dst)
+
+
+def _materialize_tree(src: Path, dst: Path) -> None:
+    """Copy a source tree as real, writable directories/files (never symlinks)."""
+    if dst.is_symlink() or (dst.exists() and not dst.is_dir()):
+        dst.unlink()
+    dst.mkdir(parents=True, exist_ok=True)
+    _make_user_writable(dst)
+    for child in sorted(src.iterdir()):
+        if child.is_symlink():
+            continue  # never follow/copy read-only symlinks
+        target = dst / child.name
+        if child.is_dir():
+            _materialize_tree(child, target)
+        elif child.is_file():
+            _copy_real_file(child, target)
+
+
 def build_sandbox(game_root: str | Path, target: str | Path,
                   substitutions: dict[str, bytes] | None = None,
                   ini_settings: dict[str, str] | None = None) -> Path:
@@ -79,8 +120,10 @@ def build_sandbox(game_root: str | Path, target: str | Path,
     ``GameData/Locations/Hockenheim/NTHockenheim.trk``) to replacement bytes.
     Every ancestor of a substituted file is a real directory; game-root
     :data:`MUTABLE_ROOT_FILES` (notably ``Config.ini``) are real copies when
-    present, and ``UserData`` is always real. Other untouched siblings/root
-    files are symlinks into the read-only install; use a full-copy sandbox for
+    present, and ``UserData`` is materialized recursively as real
+    directories/files (stock profiles/logs copied, never symlinked) before
+    writing ``DedicatedServer.ini``. Other untouched siblings/root files are
+    symlinks into the read-only install; use a full-copy sandbox for
     client/GTR2Config runs.
     """
     source = Path(game_root).resolve()
@@ -110,11 +153,21 @@ def build_sandbox(game_root: str | Path, target: str | Path,
                 target_path.write_bytes(substitutions[rel_child])
                 continue
             if rel_child in MUTABLE_ROOT_FILES and child.is_file():
-                target_path.parent.mkdir(parents=True, exist_ok=True)
-                if target_path.is_symlink():
-                    target_path.unlink()
-                if not target_path.exists():
-                    shutil.copy2(child, target_path)
+                if not target_path.exists() or target_path.is_symlink():
+                    _copy_real_file(child, target_path)
+                continue
+            if rel_child == "UserData" and child.is_dir():
+                # UserData is fully mutable (logs, results, profiles, server
+                # ini): materialize the whole subtree as real copies, never
+                # symlinks into the read-only install.
+                _materialize_tree(child, target_path)
+                for rel, data in substitutions.items():
+                    if rel.startswith("UserData/"):
+                        sub = dest / rel
+                        if sub.is_symlink():
+                            sub.unlink()
+                        sub.parent.mkdir(parents=True, exist_ok=True)
+                        sub.write_bytes(data)
                 continue
             if rel_child in mutable_dirs:
                 if child.is_dir():
@@ -135,14 +188,6 @@ def build_sandbox(game_root: str | Path, target: str | Path,
         user.unlink()
     user.mkdir(parents=True, exist_ok=True)
     write_ini(user / "DedicatedServer.ini", ini_settings)
-    source_user = source / "UserData"
-    if source_user.is_dir():
-        for child in sorted(source_user.iterdir()):
-            if child.name == "DedicatedServer.ini":
-                continue
-            link = user / child.name
-            if not link.exists() and not link.is_symlink():
-                link.symlink_to(child)
     return dest
 
 
@@ -230,27 +275,37 @@ def assert_no_mutable_symlinks(root: str | Path,
                                ) -> list[str]:
     """Return writable locations that are (unsafely) symlinks.
 
-    Checks the ``UserData`` root, game-root :data:`MUTABLE_ROOT_FILES`
-    (``Config.ini``), every substituted file and its ancestor directories,
-    plus optional extra *mutable* relative paths (e.g. event directories).
-    Sibling leaves elsewhere are intentionally symlinks into the read-only
-    install and are not flagged.
+    Checks the ``UserData`` root **and every descendant recursively**,
+    game-root :data:`MUTABLE_ROOT_FILES` (``Config.ini``), every substituted
+    file and its ancestor directories, plus optional extra *mutable* relative
+    paths (e.g. event directories). Sibling leaves elsewhere are intentionally
+    symlinks into the read-only install and are not flagged.
     """
     root = Path(root)
-    candidates = [root / "UserData"]
-    candidates.extend(root / rel for rel in MUTABLE_ROOT_FILES)
-    for rel in list(substituted or []) + list(mutable or []):
-        path = root / rel
-        candidates.append(path)
-        candidates.extend(path.parents)
+    bad: list[str] = []
     seen: set[Path] = set()
-    bad = []
-    for path in candidates:
+
+    def check(path: Path) -> None:
         if path in seen or not path.is_relative_to(root):
-            continue
+            return
         seen.add(path)
         if path.is_symlink():
             bad.append(str(path))
+
+    user = root / "UserData"
+    check(user)
+    if user.is_dir() and not user.is_symlink():
+        for dirpath, dirnames, filenames in os.walk(user):
+            for name in sorted(dirnames + filenames):
+                path = Path(dirpath) / name
+                check(path)
+    for rel in MUTABLE_ROOT_FILES:
+        check(root / rel)
+    for rel in list(substituted or []) + list(mutable or []):
+        path = root / rel
+        check(path)
+        for parent in path.parents:
+            check(parent)
     return bad
 
 

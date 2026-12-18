@@ -1,5 +1,18 @@
 # Knowledge changelog
 
+## 2026-12-18 13:27:59 -05:00
+- G108 Wine/GTR2/GTR2Config setup third-pass corrections (offline only):
+  helper/bootstrap manifest schema (`vulkan_configured` string or boolean
+  `true`; bootstrap emits shared `configure_flags`/`build_jobs` evidence),
+  fail-closed `--expected-manifest` with `gtr2-wine-environment-manifest-v1`
+  schema adapter + clean rc=2 errors, symlinked sandbox/overlay FAIL
+  (`overlay_symlinks` new), `runtime_sandbox.py` real owner-writable recursive
+  `UserData` materialization + recursive assertion, fresh-host quickstart
+  overlay assembly/required hash list/`--list-required`/UserData profile/CRT
+  provenance/case wording; live host `--check overall=PASS checks=24` (expected
+  display WARN only); targeted 33 OK, quick 502/61 0/0/8 60.8 s (over budget
+  warning), `pre_push_check.py` PASS; budgets/launches unchanged; no push.
+
 ## 2026-12-18 13:19:46 -05:00
 - N19 normal-tier measurement: 712 tests / 84 modules, 0/0/10, 725.0 s
   (over 300 s budget warning; docs/testing-protocol.md + §2.3 refreshed;

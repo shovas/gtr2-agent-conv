@@ -30,6 +30,13 @@ done
 ulimit -u 400 2>/dev/null || true
 NICE=(nice -n 10)
 command -v ionice >/dev/null && NICE+=(ionice -c 3)
+CONFIGURE_FLAGS=(
+    --enable-archs=i386,x86_64
+    --without-gstreamer --without-dbus --without-cups --without-udev --without-usb
+    --without-opencl --without-pcap --without-pcsclite --without-sane --without-capi
+    --without-oss --without-coreaudio --without-wayland --without-sdl --without-gssapi
+    --without-krb5 --without-netapi --without-hwloc --without-va --without-gphoto
+)
 
 # Preflight disk space on the target filesystem (~4-6 GB temporary/build use).
 if [[ "${WINE_SKIP_DEPS:-0}" != "1" ]]; then
@@ -99,11 +106,7 @@ export CPPFLAGS="-I$DEPS/usr/include${CPPFLAGS:+ $CPPFLAGS}"
 export LDFLAGS="-L$DEPS/usr/lib64${LDFLAGS:+ $LDFLAGS}"
 
 "${NICE[@]}" "../wine-${WINE_VERSION}/configure" \
-    --prefix="$PREFIX" --enable-archs=i386,x86_64 \
-    --without-gstreamer --without-dbus --without-cups --without-udev --without-usb \
-    --without-opencl --without-pcap --without-pcsclite --without-sane --without-capi \
-    --without-oss --without-coreaudio --without-wayland --without-sdl --without-gssapi \
-    --without-krb5 --without-netapi --without-hwloc --without-va --without-gphoto \
+    --prefix="$PREFIX" "${CONFIGURE_FLAGS[@]}" \
     2>&1 | tee "$SRC_ROOT/wine-configure.log"
 
 if ! grep -q '^#define SONAME_LIBVULKAN' include/config.h; then
@@ -129,7 +132,8 @@ cat > "$PREFIX/share/gtr2-wine-build-manifest.json" <<EOF
   "prefix": "$PREFIX",
   "deps_dir": "$DEPS",
   "configure_archs": "i386,x86_64",
-  "vulkan_configured": true,
+  "configure_flags": "--prefix=$PREFIX ${CONFIGURE_FLAGS[*]}",
+  "vulkan_configured": "SONAME_LIBVULKAN defined in include/config.h; configure did not report Vulkan unsupported",
   "vulkan_unix_lib": "$PREFIX/lib/wine/x86_64-unix/winevulkan.so",
   "vulkan_unix_needed": "$BUILD_ID",
   "build_jobs": $JOBS,
