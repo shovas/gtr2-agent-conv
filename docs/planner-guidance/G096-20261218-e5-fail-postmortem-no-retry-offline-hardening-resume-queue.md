@@ -1,9 +1,9 @@
 # Guidance G096 — E5 attempt 4/4 failed by pit-exit off-line/loss-of-control and off-surface fall, not telemetry-map corruption: accept classification, no retry under the exhausted budget, harden pit-exit tracking + 3D telemetry + Velopark corner audit offline, then resume the deferred offline conversion queue
 
 - **Guidance ID:** G096
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-18 02:15:30 -0500
-- **Updated:** 2026-12-18 02:15:30 -0500
+- **Updated:** 2026-12-18 03:56:13 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N41/PLAY-1 and post-E5 mission direction after converted Velopark
   full-lap attempt 4/4 FAIL (`757e6f8`, WU close `644b903`, G095 APPLIED,
@@ -38,7 +38,7 @@
   — G095 preflight/launch executed; E5 attempt 4/4 consumed FAIL and no retry
   is authorized under the exhausted budget. G095 is marked SUPERSEDED and
   retained as history.
-- **Superseded by:** none
+- **Superseded by:** `G097` (`docs/planner-guidance/G097-20261218-n40-complete-runtime-budget-e1-4-then-ft-r2.md`; G096 hardware/N37–N40 offline completed, fresh bounded runtime decision after N40 closure)
 
 > **Worker instruction:** At the next work-unit boundary record
 > `Guidance G096: ACK` (or `DEVIATION: <reason + evidence>`) in your own board
