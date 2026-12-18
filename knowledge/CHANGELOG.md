@@ -1,5 +1,30 @@
 # Knowledge changelog
 
+## 2026-12-18 00:31:05 -0500
+- Independent Planner review of N41/PLAY-1 E1 attempt 1 **PASS** (`6658dd6`,
+  `eaeb82a`): verified archived `summary.json`/`run.log`/PLR/evidence show
+  stock Ferrari 360 + stock Anderstorp full lap under standalone Wine
+  11.22+DXVK with documented-preset scratch PLR; `LAP COMPLETE 0->1` at
+  `t=273.5 s` vs historical stock `drive_v3_1.log` 276.9 s, same
+  main/pit/lap counts and max 31.51 m/s; 0 minidumps, 0 trace
+  error/warning/fail lines, sane telemetry (`Ferrari 360 Modena`, base
+  `0x7230000`, 0 anomalies), nonblack 95.2–97.6%, path 4,156.3 m. Recorded
+  that Phase 0 deadlock/telemetry defects remain real/unexercised, E1 ran
+  the scripted driver (not AI toggle), converted runtime remains unproven,
+  and stock E1=1/<=4 stays separate from converted 3/4 + reserved attempt4
+  and closed pit-in 4/4.
+- Published/advertised **G090**
+  `docs/planner-guidance/G090-20261218-e1-pass-regression-anchored-phase1.md`
+  (complete before README/board pointer); marked **G089 SUPERSEDED** by
+  G090 and kept history; updated guidance README, board header,
+  `knowledge/INDEX.md`. Strategy: minimal/behavior-preserving Phase 1a
+  harness hardening and tests, stale truth-pointer corrections
+  (`drive_pilotfix1`, N41 authority G088, runtime-wine "E2 next"), then
+  hardened-harness stock E1 regression control after controller changes
+  (stock attempt 2/<=4, exact E1 condition) and E2 AI-control on the exact
+  proven PLR with verified >=0.3–0.4 s hold; E4/E5 gated; converted
+  attempt4/pit-in untouched; N37–N40 deferred. Guard tests 21 OK.
+
 ## 2026-12-18 00:24:11 -0500
 - N41/PLAY-1 Phase 1 E1 attempt 1 PASS (G088 baseline; G089 ACK): standalone
   Wine 11.22 + DXVK, stock Ferrari 360 Modena + stock Anderstorp GP, scratch
