@@ -3,11 +3,11 @@
 - **Guidance ID:** G100
 - **Status:** ACTIVE
 - **Published:** 2026-12-18 04:58:12 -0500
-- **Updated:** 2026-12-18 04:58:12 -0500
+- **Updated:** 2026-12-18 05:00:30 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N41/PLAY-1 + Formula Truck N37/N40 track package material/texture closure and `track_package_report` audit hardening after G099 FT-R2 attempt 1/<=2 FAILED at converted CampoGrande TRK load (`Error loading global material FL_PADDOCKGLOW`, no driving run). Authorizes an **offline-only remediation work unit** (no runtime launch, no FT-R2 attempt 2). FT-R2 attempt accounting stays **1/<=2 consumed/FAIL, remaining 1 attempt frozen/unspent** pending offline fix + preflight closure + fresh Planner review. E1 stock 4/<=4 exhausted/no reset, E5 Velopark 4/4 spent/no retry, pit-in 4/4 closed, E2 2/<=2, E4 1/<=2, and FT-R1/FT-R3 pending/unspent all stay unchanged. Supersedes G099.
 - **Source commit:** `0dddf3a` (Worker close G099 FT-R2 attempt 1 FAIL WU-9; TEST lock released); failure record `d0b9990` (failure evidence/docs); WU close `b03913f` (RUNTIME lock released); claim/pre-registration `1a2164f`. Repo tree clean at review; RUNTIME/TEST/CONVERSION locks free.
-- **Evidence base (verified by Planner vs inferred/untested):**
+- **Evidence base:** Verified vs inferred/untested:
   - Worker evidence independently inspected:
     `../gtr2-project-archive/runtime-evidence/formula-truck-runtime-ft-r2-20261218/`
     (`summary.json`, `pre_launch_closure.json`, `trace.txt`, `run.log`,
