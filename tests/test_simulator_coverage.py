@@ -168,6 +168,31 @@ class SimulatorCoverageTest(unittest.TestCase):
         self.assertNotIn("GTR2 conversion mapping open", vehicles)
         self.assertIn("scgt_all_vehicles_20261216.json", vehicles)
 
+    def test_formula_truck_n37_n38_n39_offline_guards(self):
+        rows = self._rows()
+        row = " ".join(rows["Formula Truck"])
+        for token in ("N36", "N37", "N38", "N39",
+                      "26/26", "27/27", "28/28",
+                      "formula_truck_track_regen_aggregate_20261218.json",
+                      "formula_truck_vehicle_full_batch_20261218.json",
+                      "formula_truck_install_audit_20261218.json",
+                      "formula_truck_audio_ui_inventory_20261218.json",
+                      "no playability claim"):
+            self.assertIn(token, row, f"Formula Truck row missing {token!r}")
+        plan = ROOT / "docs" / "formula-truck-2013-integration-plan.md"
+        self.assertTrue(plan.is_file())
+        self.assertIn("N38 / FT-3", plan.read_text(encoding="utf-8"))
+        mission = (ROOT / "docs" / "current-mission.md").read_text(
+            encoding="utf-8")
+        self.assertIn("| N39 |", mission)
+        self.assertIn("N39 / FT-4 (DONE OFFLINE", mission)
+        topic = (ROOT / "knowledge" / "topics" /
+                 "formula-truck-2013.md").read_text(encoding="utf-8")
+        self.assertIn("N39/FT-4", topic)
+        self.assertIn("formula_truck_install_audit_20261218.json", topic)
+        import vehicle_batch
+        self.assertIn("formula_truck", vehicle_batch.FAMILIES)
+
 
 if __name__ == "__main__":
     unittest.main()

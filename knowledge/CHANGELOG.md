@@ -1,5 +1,35 @@
 # Knowledge changelog
 
+## 2026-12-18 03:41:45 -0500
+- N39/FT-4 COMPLETE OFFLINE: source audio/UI inventory (Gamedata/Sounds
+  181 WAV +1 MP3 = 182 media, 113 Formula_Truck WAVs, 196 tree WAVs,
+  44 uiData/UI.MAS, 1 .uit/24 BMP/1 JPG; 2 loose audio configs, 84 path refs,
+  0 parse/validation/source-range warnings); converted installed Teams audio
+  9 aud maps/925 refs (881 game-sound/44 external) 0 validation warnings;
+  bounded stage_audio_assets copied 121+40 files (104.4+17.7 MB) referenced
+  source audio, source-side residuals 12 unique missing WAV refs +4 unique
+  ambiguous basenames (no fabricated audio). Representative scratch install
+  tree: FTruck2013 26 cars + PaceCar F_Truck_SC 1 car + CampoGrande track
+  (1,006 refs/943 wps/30-30 textures/0 problems) + 28 valid Talent + root/
+  championship GDB ConvertedFTruck (27/27 FULL; classes FULL/reiza2/PaceCar
+  NO_AI matched global+champ, 0 missing) + shared metadata wiring 729 files/
+  449,882,465 B; assembly 4 items/166 files/577,946,277 B 0 conflicts;
+  audit_install_tree status ok problems[] collisions[]; parent UIData16/
+  Music7 present; global_files_missing only stock SIM_OFFICIAL/SIM_Specials
+  + GameData-level UIData/Music (GSC-full-install classification); PaceCar
+  F_Truck_SC unique standalone but AMS corpus also has PaceCar/F_Truck_SC
+  (combined-install collision residual). Reports under
+  conversion-reports/vehicles/formula_truck_{audio_ui_inventory,
+  converted_audio_inventory,install_stage_audio_*,install_manifest,
+  install_shared_metadata_manifest,install_audit,install_track_build,
+  n39_install_audio_ui_summary}_20261218.json; archive synced 2,223 entries/
+  188,183,172 bytes. Quick guard test added in test_simulator_coverage.py;
+  targeted 31 OK; quick 59 modules/470 tests 0 failures/0 errors/8 skipped
+  93.6 s under host load ~8-10 (60 s warning). Docs N39 row/card/Sprint 6,
+  matrix, coverage, topic, testing-protocol, changelogs updated; N39 DONE
+  OFFLINE Level4 offline packages only (runtime N17/N18 separate, no
+  playability claim); N40/FT-5 open.
+
 ## 2026-12-18 03:25:12 -0500
 - N38/FT-3 COMPLETE OFFLINE: `formula_truck` registered in
   `vehicle_batch.FAMILIES` + regression test; source gap 2 model roots,
