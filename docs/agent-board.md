@@ -5535,6 +5535,25 @@ board/work-unit evidence (§§3.2–3.3).
   | WU-32 | Loader-authoritative count mode + doc/guard correction + simbin_text_tool corpus cache + measured quick | COMPLETE (review-ready) | c7713dd + this commit | `run_tests.py --list --count` -> quick 61/504, normal 84/722, full 114/1337 (loader-authoritative). Stale full claim 1,046/110 corrected to 1,337/114; 921-test/429/57/643/80 historical marked. `test_run_tests_modes` drift guard added (docs counts match loader; quick⊆normal⊆full). `test_simbin_text_tool` cache: one os.walk/root, 15 scans -> 4 root walks; targeted 29 OK **14.5 s** isolated (was 112.0 s WU-31 outlier) / 16.7 s in quick; same assertions. Targeted `test_run_tests_modes + test_docs_consistency + test_planner_guidance` 24 OK. Quick **504/61, 0/0/8, 58.1 s** (under 60 s, load avg 3.17). `pre_push_check.py` PASS. No full-tier run, no runtime/acceptance launch, no budget/corpus change, no push. |
 - Status: DONE (commits `c7713dd` claim + this close; **TEST lock released 2026-12-18 16:51:30 -05:00**; no RUNTIME/CONVERSION lock)
 
+---
+
+## Worker session 2026-12-18 16:58:51 -05:00 — G110 HAT leaf quality/road coverage experiment (offline)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt / objective directs checking commits 22b918f,3e6c7ae and executing resulting guidance (G110 ACTIVE) (protocol §1.1)
+- Previous hat: Worker WU-32 closed at `3782f31` (TEST lock released 16:51:30 -0500)
+- Sole-agent mode: ACTIVE from 2026-12-18 16:58:51 -05:00 (no other ACTIVE Worker claim; G110 ACTIVE)
+- Task: **Guidance G110** — bounded N13 experiment: reproduce Anderstorp baseline (recorded TRK/AIW/stock template/ordered archives, filters min_normal_up=0.5 min_projected_area=1e-4, max_samples 4000, max_triangles 20000, zero clustering per G110) and explain mismatch vs G105 tol=2.0 numbers (3906 hits/389 needles/202.73m/0 degenerate); holdout Donington; include generate_hat_from_aiw control + one eligible non-stock layout with verified N16 pairing. Measure serialized leaves/candidates/needle/edge/span/repeat/degenerate/shared-edge/unused samples + AIW XZ containment coverage (grid+barycentric). Compare baseline vs one deterministic variant (rank needle then shorter span then stable indices; refill same; unique triple once; keep old path selectable/defaults unchanged). No new geometry dep/param sweep. Quick first under TEST lock; focused HAT then normal for shared changes; no full tier/runtime launch/budget change/push/default promotion.
+- Claimed files: `media_tool.py`, `hat_safety.py` (only if needed), `tests/test_hat_safety.py`, `docs/current-mission.md` (N13 only), `knowledge/topics/hat.md`, `docs/negative-results-index.md` (if needed), `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section only), `../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g110_*.json` + MANIFEST sync if changed
+- Locks: **TEST LOCK claimed 2026-12-18 16:58:51 -05:00** (targeted/quick/normal as warranted); CONVERSION lock only if/when generation step runs (one layout at a time); no RUNTIME lock
+- Started: 2026-12-18 16:58:51 -0500
+- **Guidance G110: ACK** (read complete; will reproduce first, record mismatch explanation before tuning, keep defaults unchanged)
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-33 | G110 HAT needle/coverage experiment (Anderstorp repro + Donington holdout + AIW control + one N16 layout) + one deterministic variant + tests/docs/archive | IN PROGRESS | — | starting reproduction |
+- Status: ACTIVE
+
 ## Planner environment refresh 2026-12-18 16:48:02 -0500
 
 - Prompt classification: environment orientation. Previous hat: none.
