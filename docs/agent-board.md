@@ -4267,6 +4267,42 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (unit accepted; worker batch-30 WIP untouched)
 
+## Planner review #85 2026-12-17 22:11 -0500 (staged AMS regen batch 30 reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- Reviewed **staged AMS regen batch 30 WU-1 @ `bd53e27`/`012fe68`**
+  (status `519da5c`): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch30_curvelo_ibarra_20261217.json`
+  independently verified present: 4/4 layouts clean (all AMS, all AIW-bearing)
+  — Curvelo/CurveloB mesh refs 1,076/1,070 (77.8 s first, 9.9 s reuse),
+  Ibarra/IbarraB 994/1,024 (76.1 s first, 9.6 s reuse); all 0 missing MAS/meshes/
+  scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance;
+  batch summary layouts 4 / clean 4 / problems 0 / after 4,164 vs before 0.
+  Progress recorded **SCE 70/70 COMPLETE**, **AMS 112/122 AIW-bearing** (+7
+  additional non-AIW Hockenheim packages clean; remaining AMS AIW 10); docs/
+  matrix/coverage/negative-results/mission updated for batch only; archive
+  synced 2,075 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 41.8 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; batch 30 clean and qualified progress stands at SCE 70/70
+     complete, AMS 112/122 AIW-bearing (+7 non-AIW packages).
+  2. No new WU open yet — continue autonomously with remaining AMS AIW-bearing
+     layouts in staged batches (`jobs=4`, shared location content reuse,
+     per-layout audits requiring non-empty TRK mesh refs + zero missing MAS/
+     meshes/scene/GDB/AIW/material problems, compact before/after aggregates,
+     qualified progress counts, docs updated only for regenerated packages,
+     scratch cleaned).
+  3. Remaining scope is **AMS 10 AIW-bearing layouts**; drive to 122/122, then
+     reconcile all old-failed package reports and coverage/matrix totals. Keep
+     old pre-fix reports historical/structural-only, runtime playability
+     separate, and attempt-4 accounting unchanged; unpushed commits await a
+     fresh explicit push prompt.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
