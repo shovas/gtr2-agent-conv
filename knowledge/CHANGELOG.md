@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 22:00:02 -0500
+- Staged SCE/AMS embedded-scene regen batch 29 (SCE 70/70 COMPLETE; 2 layouts
+  clean, AIW-bearing): SCE JohannesburgHistoric/JohannesburgHistoric 1,302 mesh
+  refs (182.0 s); AMS JohannesburgHistoric/JohannesburgHistoric 1,174 mesh refs
+  (171.2 s; non-exact `JohannesburgHist.scn` on both); all 0 missing MAS/meshes/
+  scene/GDB/AIW/material problems, skybox normalized
+  (`reiza_track_regen_batch29_johannesburghistoric_20261217.json`); aggregate
+  2,476 after vs 0 before; progress SCE 70/70 complete, AMS 108/122 AIW-bearing
+  (+7 non-AIW Hockenheim).
+
 ## 2026-12-17 21:43:46 -0500
 - Staged SCE/AMS embedded-scene regen batch 28 (2 layouts clean, AIW-bearing):
   SCE JacarepaguaHistoric/Jacarepagua 1,140 mesh refs (84.0 s); AMS
