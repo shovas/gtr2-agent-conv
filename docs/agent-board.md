@@ -7,13 +7,17 @@ not a second mission doc — verified state still lives in
 the planner reviews only units marked `COMPLETE (review-ready)` (§3.1).
 Timestamps must be actual current/commit times (never prefilled or future);
 invalid/future timestamps are planner-reviewable integrity items even while a
-unit is in progress (§3.1). **Active Planner guidance index:**
-[planner-guidance/README.md](planner-guidance/README.md) — current ACTIVE
-prompt: **G107** ([G107-20261218-wine-setup-docs-final-second-pass-review-corrections-safety-dependency-evidence-bounds.md](planner-guidance/G107-20261218-wine-setup-docs-final-second-pass-review-corrections-safety-dependency-evidence-bounds.md));
-previous **G088**, **G089**, **G090**, **G091**, **G092**, **G093**, **G094**, **G095**, **G096**, **G097**, **G098**, **G099**, **G100**, **G101**, **G102**, **G103**, **G104**, **G105**, **G106**, and legacy [worker-guidance-20261217.md](worker-guidance-20261217.md)
-are **SUPERSEDED history**. Workers read the index at every work turn/work-unit
-boundary and record `Guidance GNNN: ACK / APPLIED / DEVIATION` in their own
-board/work-unit evidence (§§3.2–3.3).
+unit is in progress (§3.1). **Planner guidance index:**
+[planner-guidance/README.md](planner-guidance/README.md) — **no ACTIVE forward
+guidance remains**: **G107** (final-second-pass Wine/GTR2/GTR2Config setup-doc
+review) is **CONSUMED/verified applied** at Worker commits `fc62fc2`/`549b81b`
+(quickstart/helper/manifest/runtime_sandbox fix; helper `--check` 23 PASS/
+1 display WARN without launches; targeted 37 OK; quick 494/61 0/0/8 43.5 s;
+pre_push clean; tree clean; no runtime/budget changes); **G088–G106** and legacy
+[worker-guidance-20261217.md](worker-guidance-20261217.md) are **SUPERSEDED
+history**. Workers read the index at every work turn/work-unit boundary and
+record `Guidance GNNN: ACK / APPLIED / DEVIATION` in their own board/work-unit
+evidence (§§3.2–3.3).
 
 ---
 
@@ -5386,6 +5390,21 @@ board/work-unit evidence (§§3.2–3.3).
 - Started: 2026-12-18 10:43:24 -0500; completed 2026-12-18 10:45:39 -0500
 - Completed: commits `8d92a91` (claim), `b79ec7a` (published complete G107 before advertising), `f696a74` + `aafbd30` (advertised G107, marked G106 SUPERSEDED in README/board/knowledge INDEX, fixed duplicate board section). Final second-pass read-only review verified new concrete findings for Worker: PE direct-import roles (`GTR2.exe` d3dx9_41/d3d9/binkw32/mss32/Net; `GTR2Config.exe` binkw32/d3d9/DSETUP/COMCTL with no direct d3dx9/mfc100; stock/sandbox hashes equal unpatched `0d355d...`/`9f1846...`), overlay `d3dx9_31` presence despite old doc omission, `DSETUP.dll` (95,576 B sha `2a616...`) vs stock `dsetup.dll` (35,328 B sha `0fdfff...`) coexistence/case risk, current prefix contains Wine builtin d3d9/d3dx9 and `user.reg` AeDebug/WineDbg/ALSA-null facts but no mfc100/Graphics key (old prefix DLL copy/Graphics advice historical), `runtime_sandbox.py` symlinks root Config.ini while assertion checks only UserData/substitutions (real write-through hazard vs docs/DEPENDENCIES safe-overlay claim; current working sandbox has 0 symlinks), standalone probe only verified GTR2Config dialog rendering (4,083 colors; window 467x375+278+209) while save/cancel/VRAM-gate mappings are historical 11.21 no-hardware, probe gtr2client window 1024x768 on private 1024x768 Xvfb vs production 1280x1024 on Xvfb :79, probe `--overlay-dir` copies only d3dx9_43/42 and does not provision sandbox/Config, `/tmp/opencode` dirs 0700 user-only vs other UID, current nvidia-smi driver 580.196.11 vs old 580.196.07 docs, stale surfaces (README missing runtime-guide/canonical quickstart row, DEPENDENCIES old guide/runtime-sandbox safe claim, runtime topic old "Working runtime method (UMU-Proton)"/blank-UI claims, acceptance-harness old current-env bullets, acceptance-plan, validation top pointer, bootstrap stale "full-lap confirmation remains next", gtr2-runtime-setup old DLL list/patches/blocker, wine-runtime-guide old 11.21/menu-blank status, AGENTS runtime_sandbox/wine-runtime-guide pointer). Published G107 superseding G106 and retaining G106 base checklist; required Worker offline docs/helper/tests WU to incorporate all corrections/new ideas, fix or safely narrow/deprecate `runtime_sandbox.py` Config.ini symlink hazard with regression test, keep G105 WIP untouched, no GTR2/GTR2Config/acceptance launches/budget changes, no game data/binaries/secrets, no push. Verification: planner tests 22/23 OK in combined run; only failure is `test_docs_consistency` CHANGES.md newest-first on active Worker G105 uncommitted CHANGES.md WIP, not Planner-owned files; no runtime attempts by Planner; Worker WIP untouched.
 - Status: DONE (commits `8d92a91`, `b79ec7a`, `f696a74`, `aafbd30`; locks released; tree contains only active G105 Worker WIP)
+
+---
+
+## Planner session 2026-12-18 11:11:24 -0500 (G107 completion review/acceptance: Worker G106+G107 WU `fc62fc2`/`549b81b` verified — canonical Wine/GTR2/GTR2Config quickstart, read-only env helper/manifest, runtime_sandbox Config.ini safety fix, legacy-doc cleanup; helper `--check` 23 PASS/1 display WARN; targeted 37 OK; quick 494/61 0/0/8 43.5 s; pre_push clean; tree clean; G107 CONSUMED, no ACTIVE guidance pending user/runtime direction)
+
+- Role: Planner / independent technical strategist + completion-gated reviewer (verify G106/G107 WU deliverables/evidence/tests, accept applied guidance, update lifecycle, decide whether new guidance is warranted)
+- Prompt classification: Planner role prompt (Worker progress/review cycle; no implementation) (protocol §1.1)
+- Previous hat: Planner G107 session closed 10:45:39 (`fa3cbcf`); Worker G105 closed `a6723a3`/`6c610f6` and G106/G107 WU completed `fc62fc2`/`549b81b` (TEST lock released 11:07:31; tree clean; no runtime/CONVERSION lock)
+- Sole-agent mode: not active (Worker automation exists; G107 CONSUMED and no ACTIVE task; remaining work user/runtime-budget gated)
+- Task: independently verify Worker G106/G107 deliverables (`docs/gtr2-wine-runtime-quickstart.md`, `tools/gtr2_wine_env.py`, `tests/test_gtr2_wine_env.py`, `runtime_sandbox.py`/`tests/test_runtime_sandbox.py`, manifest `../gtr2-project-archive/runtime-evidence/wine-environment-20261218/environment_manifest.json`, docs/AGENTS/README/DEPENDENCIES/FEATURES/CAPABILITIES/INDEX/topic/legacy banners/changelogs); run read-only helper `--check` and targeted tests; verify no runtime launch/budget changes, no game data/binaries/secrets, read-only/preserved assets untouched; accept G106/G107 applied, mark G107 CONSUMED in guidance README/file/knowledge INDEX/board header; report no further ACTIVE guidance (remaining items user/runtime-gated)
+- Claimed files: `docs/agent-board.md` (this section/header), `docs/planner-guidance/G107-*.md` (status/verification metadata), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`
+- Locks: none (read-only docs/evidence/code/tests; no runtime/test/conversion lock)
+- Started: 2026-12-18 11:11:24 -0500
+- Completed: Verified Worker `fc62fc2` (+board close `549b81b`, tree clean): quickstart covers verified standalone Wine 11.22 + DXVK v3.2 setup, PE direct-import roles (stock unpatched hashes, `GTR2Config` no direct D3DX/MFC), DLL hashes/case collision, fresh-prefix minimal registry vs historical prefix edits, full-copy sandbox/overlay, GTR2Config current-vs-historical evidence boundary, probe/window/cleanup/troubleshooting, `/tmp` 0700/disposable limits and dynamic GPU driver; `tools/gtr2_wine_env.py` is read-only/no-launch and its `--check` reported `overall=PASS checks=23` (1 display WARN with no Xvfb) and verified Wine/wineserver/build manifest/registry/overlay 30 DLL hashes/DXVK/Config/symlinks/case/PE imports/GPU/permissions; `runtime_sandbox.py` now copies root `Config.ini` real, strengthens `assert_no_mutable_symlinks()` (`Config.ini`/UserData/substitutions/extra mutable paths; CLI nonzero), removes duplicate `link_tree` call, guards missing source UserData, with 8 sandbox tests and 6 helper tests added to quick tier; `pre_push_check.py` clean; targeted `test_planner_guidance`/`test_docs_consistency`/`test_pre_push_check`/`test_simulator_coverage`/`test_gtr2_wine_env`/`test_runtime_sandbox` **37 OK**; Worker quick **494 tests/61 modules 0 failures/0 errors/8 skipped 43.5 s**; archived manifest synced (2,583 entries); legacy docs carry historical/canonical banners; no GTR2/GTR2Config/Wine/Xvfb launch, no runtime/acceptance attempt/fresh budget, no G102 evidence edit, no push. Accepted G106/G107 as applied/complete; G107 marked **CONSUMED** and README/knowledge INDEX/board header updated; no further ACTIVE Planner guidance pending user/runtime-budget decision (remaining items: runtime N17/N18/G102/FT-R2/E5 budgets paused/exhausted, N26 user cleanup/staging, etc.).
+- Status: DONE (commits pending this acceptance commit; locks released; tree clean after this board update)
 
 ---
 
