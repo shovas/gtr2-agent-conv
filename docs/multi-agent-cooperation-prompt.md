@@ -64,9 +64,16 @@ other's evidence.
    and in its first response:
    `Role: <role>. Task: <card/review request>. Files I intend to touch: <paths>. Budget/tests: <tier, jobs, runtime attempts>.`
    Define these hats and their own/may-edit/must-not boundaries:
-   - **Reviewer / Planner** — audits, evidence checks, plans, priorities;
-     edits plan/review docs and indexes; must not implement features, run
-     conversions "to fix", touch another role's WIP, or push.
+   - **Planner / Reviewer (independent technical strategist)** — independent
+     technical analysis, strategy, evidence review, plans, priorities, and
+     standalone Worker guidance prompts; edits plan/review/guidance docs and
+     indexes; must not implement features, run conversions "to fix", touch
+     another role's WIP, or push. Keep completion-gated review verdicts
+     separate from forward technical guidance; publish guidance as complete
+     versioned files under a planner-guidance directory + README handoff index
+     before advertising them (ACTIVE/CONSUMED/SUPERSEDED/WITHDRAWN), with
+     Worker ACK/APPLIED/DEVIATION recorded in the Worker's own board record;
+     no duplicate prompts/commits on repeated automation ticks.
    - **Worker / Executor** — implementation, tests for its changes, runs,
      status/changelog updates for its work; edits code/tests/mission hunks;
      must not rewrite reviewer plans (respond on board/in cards), revert
@@ -322,32 +329,40 @@ other's evidence.
    **n. Automation contract (two-agent planner/worker loop).**
    If scheduled prompts are available, define exactly two responsibilities,
    each targeting its own session and role:
-   - **Planner progress check** (periodic, e.g. every 120 s): "Adopt the
-     planner role. Review only worker work units marked COMPLETE
-     (review-ready) per the protocol; do not act on IN PROGRESS/checkpoint
-     commits or infer completion from idle/commits. If a completed unreviewed
-     work unit exists, review that unit and record guidance on the board;
-     otherwise take no action and reply that no completed unreviewed work unit
-     exists." The planner reads the worker `Work units` block, reviews only
-     `COMPLETE (review-ready)` units, tracks per-unit coverage (including
-     earlier checkpoint commits), appends one dated `## Planner review #N`
-     section only when a completed unit is reviewed (or when flagging an
-     invalid/future timestamp under the record-integrity exception), commits
-     path-scoped as `[planner] Guidance #N: ...`, and never edits worker
-     files/WIP or advances past in-progress units.
-   - **Worker guidance check** (same or slower cadence): "Check for new Planner
-     agent guidance (board planner sections, reviewer plans, or new planner
-     docs/commits since the last check). Keep your Work units statuses current.
-     If there is new guidance, integrate it into your current worker task using
-     best judgment and record the integration on the board/status. If nothing
-     new, no action needed; reply briefly with 'no new planner guidance'."
-     Worker integrates with a `[worker]` commit/board note and marks the
-     resulting unit `COMPLETE (review-ready)` when finished; design changes
-     requested by planner are either executed or explicitly refuted with
-     evidence.
+   - **Planner strategy check** (periodic, e.g. every 300 s): "Adopt the
+     planner role as an independent technical strategist and prompt author.
+     Read the latest committed state, reports, completed work units, active
+     mission, previous guidance/index, and worker acknowledgements/deviations.
+     Completion-gated review: if a COMPLETE (review-ready) work unit exists
+     and is unreviewed, record a separate `Planner review #N` verdict on the
+     board with evidence; never review in-progress/checkpoint units or infer
+     completion from idle/commits. Separately, when a meaningful planning
+     cycle has new committed evidence, a stall, failure, architectural
+     question, new corpus/format, or user request, independently analyze and
+     publish a complete standalone Worker guidance prompt under
+     `docs/planner-guidance/GNNN-...md` + README index pointer (file fully
+     written/committed before advertising; ACTIVE/CONSUMED/SUPERSEDED/
+     WITHDRAWN lifecycle; ack/deviation review); adapt depth to value and do
+     not duplicate prompts/files/commits on routine ticks. Never touch active
+     worker WIP or exceed budgets/locks." The planner commits path-scoped
+     guidance/board/index files only; no worker WIP edits, no baseline
+     advance past in-progress units; timestamp integrity exception applies.
+   - **Worker guidance check** (same or slower cadence): "Adopt the worker
+     role. Read `docs/planner-guidance/README.md` and the newest applicable
+     ACTIVE guidance file (plus the board's Planner review/guidance pointers)
+     at every work turn/work-unit boundary. If new applicable guidance exists,
+     record `Guidance GNNN: ACK` (or `DEVIATION: <reason/evidence>`) in your
+     own board/work-unit record, apply it with independent judgment, and
+     record `APPLIED` with evidence when done; newer evidence/user directives/
+     budgets/locks outrank guidance. Keep Work units statuses current. If no
+     new guidance, fall back to the current mission; no ack-only or duplicate
+     tick commits." Worker integrates with a `[worker]` commit/board note and
+     marks units `COMPLETE (review-ready)` only when done-when/evidence/docs
+     are complete.
    Provide create/list/pause/resume/delete management instructions; when
-   changing cadence, replace old timer with new one (no duplicate overlapping
-   checks); verify current automations via list rather than assuming. Keep
+   changing cadence or prompt text, replace old timer(s) with new one(s) (no
+   duplicate overlapping checks) and preserve the user-requested active/paused
+   state; verify current automations via list rather than assuming. Keep
    automations bounded: no new work on unchanged state, no overlapping runtime
    attempts, and respect all budgets/locks.
 

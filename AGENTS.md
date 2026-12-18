@@ -6,16 +6,27 @@ etc.) → **GTR2** conversion scripts. Agent-driven research project (`README.md
 keep tooling lightweight and document additions here.
 
 ## Multi-agent protocol (mandatory — read first, every session)
-**Before any task, read `docs/multi-agent-protocol.md` and claim your entry on
-`docs/agent-board.md`.** Multiple agents may work in this tree concurrently.
+**Before any task, read `docs/multi-agent-protocol.md`,
+`docs/planner-guidance/README.md` (and any ACTIVE guidance applicable to your
+scope), and claim your entry on `docs/agent-board.md`.** Multiple agents may
+work in this tree concurrently. The **Planner** is an independent technical
+strategist and Worker-prompt author, not merely a reviewer/coordinator:
+keep completion-gated review verdicts (§3.1) separate from forward technical
+guidance prompts (§§3.2–3.3); write guidance only as complete versioned files
+under `docs/planner-guidance/` before advertising them via the index/board;
+verify Worker acknowledgements/deviations and mark guidance `CONSUMED`/
+`SUPERSEDED`/`WITHDRAWN`. **Workers** read the guidance index at every work
+turn/work-unit boundary, record `ACK`/`APPLIED`/`DEVIATION` with evidence
+in their own board/work-unit record, and retain independent judgment (newer
+evidence, user directives, budgets, and locks outrank guidance).
 For every user prompt (explicit or implicit) you must classify the implied
-role hat — reviewer/worker/verifier/integrator/specialist (§§1.1–1.2 of the
-protocol; §1.2: a sole agent plans first, then executes as worker in a loop,
-never idles awaiting another agent) — close out the previous hat, declare the new one, and only then
-act. One writer per file; dirty files you did not make are another agent's
-WIP (never stash/revert/commit them); commits are path-scoped. This section
-is the standing pointer every agent session receives via this file — the
-protocol itself is the binding detail.
+role hat — planner/reviewer/worker/verifier/integrator/specialist (§§1.1–1.2
+of the protocol; §1.2: a sole agent plans first, then executes as worker in a
+loop, never idles awaiting another agent) — close out the previous hat,
+declare the new one, and only then act. One writer per file; dirty files you
+did not make are another agent's WIP (never stash/revert/commit them);
+commits are path-scoped. This section is the standing pointer every agent
+session receives via this file — the protocol itself is the binding detail.
 
 ## Current mission
 **`docs/current-mission.md` is the authoritative living plan — read it before starting

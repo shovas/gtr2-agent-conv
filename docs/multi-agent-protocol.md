@@ -1,12 +1,22 @@
 # Multi-agent cooperation protocol
 
-Status: **ACTIVE — adopted 2026-12-16 17:00 -0500.** Applies to every agent
-session working in this repo (currently two, possibly more later). Read this
-plus `AGENTS.md`, `WISDOM.md`, and `docs/AGENT_EXECUTION_DISCIPLINE.md` at the
-start of every session. This protocol governs *how agents cooperate*; it does
-not replace the mission plan (`docs/current-mission.md`), the reviewer plan
+Status: **ACTIVE — adopted 2026-12-16 17:00 -0500; revised 2026-12-17 for
+Planner-as-independent-technical-strategist and versioned guidance prompts.**
+Applies to every agent session working in this repo (currently two, possibly
+more later). Read this plus `AGENTS.md`, `WISDOM.md`, and
+`docs/AGENT_EXECUTION_DISCIPLINE.md` at the start of every session. This
+protocol governs *how agents cooperate*; it does not replace the mission plan
+(`docs/current-mission.md`), the reviewer plan
 (`docs/reviewer-plan-20261216.md`), testing protocol, TMPDIR policy, or the
 never-push-without-fresh-prompt rule — those still outrank it on their topics.
+
+Revision note (2026-12-17): the **Planner** is primarily an independent
+technical strategist and standalone Worker-prompt author, not merely a
+completion reviewer, coordinator, or task dispatcher. Completion-gated review
+(§3.1) remains a mandatory safety gate, but a review verdict is a separate
+artifact from forward-looking technical guidance (§§3.2–3.3). Versioned
+guidance files under `docs/planner-guidance/` are the canonical Planner →
+Worker prompt handoff; the board and README index advertise/acknowledge them.
 
 Motivating incident (2026-12-16): the reviewer session found the worker's
 uncommitted changes to `gmt_layout.py` / `track_to_gtr2.py` /
@@ -28,7 +38,7 @@ in its `docs/agent-board.md` entry:
 
 | Role | Owns | May edit | Must not |
 |---|---|---|---|
-| **Reviewer / Planner** | Audits, evidence checks, plans, priority recommendations, verifying claims | Plan/review docs, `knowledge/INDEX.md` rows for its docs, doc-truth fixes it flags | Implement features, run conversions to "fix" things, touch another role's dirty WIP, push |
+| **Planner / Reviewer** (independent technical strategist) | Independent technical analysis, strategy, evidence review, plans, priority recommendations, verifying claims, and standalone Worker guidance prompts | Plan/review/guidance docs (`docs/planner-guidance/**`), `knowledge/INDEX.md` rows for its docs, doc-truth fixes it flags | Implement features, run conversions to "fix" things, touch another role's dirty WIP, push |
 | **Worker / Executor** | Implementation, tests for its changes, conversion/runtime runs, mission-card + CHANGES updates for its work | Code, its tests, mission/docs/changelog hunks for its task | Rewrite reviewer plans (respond in mission cards/board instead), revert others' WIP, take the test/runtime lock while held |
 | **Verifier** (may be the reviewer in verifier hat) | Independent re-runs: tiers, audits, count re-measurement | Test fixes only if declared; otherwise reports | Verify its own implementation and call it independent |
 | **Integrator** (declared per-task, any agent) | Merge/conflict resolution, push preparation + execution under a fresh user prompt | Conflict-resolution hunks, manifest sync, integration commits | Resolve silently by discarding a side; push without the protocol in §7 |
@@ -61,7 +71,7 @@ under it. Role follows the *request type*, not the agent's history.
 
 | Prompt asks to… | Hat | Signal verbs/phrasings |
 |---|---|---|
-| Audit, review, plan, prioritise, check project state | Reviewer/Planner | "review", "refresh yourself", "write a plan", "what should…", "assess" |
+| Audit, review, plan, prioritise, check project state, analyze technical problems, write Worker guidance prompt | Planner / Reviewer | "review", "refresh yourself", "write a plan", "what should…", "assess", "write guidance" |
 | Implement, fix, convert, build, regenerate | Worker | "fix", "implement", "convert", "add", "make it…" |
 | Re-run tests, re-measure, confirm a claim independently | Verifier | "verify", "run the tests", "measure", "confirm counts" |
 | Merge, resolve conflicts, prepare/execute a push | Integrator | "merge", "resolve", "push", "commit this range" |
@@ -209,7 +219,13 @@ assign yourself an unbounded task with no done-when/budget.
 3. Read `docs/agent-board.md` (including the other role's `Work units` status
    block, §3.1). If your intended files/task are claimed, pick different work
    or coordinate through the user/board — do not edit claimed files.
-4. Post your board entry (§3) with a `Work units` block (§3.1), then work.
+4. Read `docs/planner-guidance/README.md` and any ACTIVE guidance whose scope
+   applies. Workers must do this at the beginning of **every work turn or
+   work-unit boundary** (§3.3); Planners read the latest guidance and Worker
+   acknowledgement/deviation state before writing anything new.
+5. Post your board entry (§3) with a `Work units` block (§3.1), then work.
+   Planner entries should separate any completion-gated review verdict from
+   forward technical strategy/guidance pointers.
 
 ## 3. The board (`docs/agent-board.md`)
 
@@ -230,6 +246,12 @@ The board is the one deliberately-append-mostly coordination file:
   with the turn's main commit.
 - A human-readable board beats a perfect board: a 30-second entry that
   prevents a collision is worth more than a stale, elaborate one.
+- **Guidance is not stored on the board.** The board carries only pointers
+  (`docs/planner-guidance/README.md`, `GNNN` status) and Worker acknowledgement/
+  deviation records. Guidance content lives in complete versioned files (§3.3).
+  Worker board/work-unit evidence records `Guidance GNNN: ACK / APPLIED /
+  DEVIATION: <reason>` as appropriate; Planner-owned guidance files and the
+  index remain single-writer Planner files.
 
 ### 3.1 Work units and completion-gated planner review
 
@@ -302,11 +324,15 @@ Planner rules (completion-gated review):
   `COMPLETE`, review its **full declared range including earlier checkpoint
   commits**. Multiple completed units may be reviewed together in order, but
   trailing unfinished units are ignored.
-- If no completed, unreviewed work unit exists, the planner does nothing:
-  no guidance section, no board commit, no baseline advance; its reply is a
-  brief "no completed unreviewed work unit" (name the active unit if known).
-  The worker continues independently into subsequent units while awaiting
-  review.
+- If no completed, unreviewed work unit exists, the planner records **no
+  review verdict** for in-progress work and advances no review baseline. It
+  replies briefly with the no-completed-unit status when there is no separate
+  meaningful strategic cycle. A meaningful planning cycle may still publish
+  forward-looking technical guidance (§§3.2–3.3) from committed evidence or
+  permitted read-only research, without reviewing, editing, or disturbing
+  active uncommitted WIP; repeated automation ticks with no new evidence must
+  not duplicate guidance files or commits. The worker continues independently
+  into subsequent units while awaiting review.
 - **Record-integrity exception (independent of work-unit status):** invalid,
   malformed, impossible, or future-dated timestamps recorded by the worker
   (board section, changelog/docs entries, evidence/summary metadata) are a
@@ -330,6 +356,163 @@ Planner rules (completion-gated review):
   the planner verifies it only when the worker marks the resulting unit
   `COMPLETE (review-ready)` again.
 
+### 3.2 Planner as independent technical strategist and prompt author
+
+The Planner's contribution is **intellectual, not administrative**. The goal
+is to replicate what a capable external engineer/AI consultant would do when
+asked to review an implementation agent's latest progress: independently
+understand the situation, challenge assumptions, investigate when worthwhile,
+and write a thoughtful standalone prompt that helps the Worker make
+substantially better progress.
+
+On each **meaningful planning cycle**, the Planner should:
+
+1. **Review the actual state:** latest committed repository state, recent
+   commits, experimental results, archived reports, completed work units,
+   active mission/blockers, previous guidance, and Worker acknowledgements/
+   deviations. Verify load-bearing claims independently where practical.
+2. **Zoom out:** consider whether the current direction is still the best
+   approach toward the overall mission goal (functional, faithful, playable
+   GTR2 content across every isiMotor-lineage simulator). Ask whether the team
+   is solving the right problem, repeating a proven procedure, overvaluing
+   offline package counts, or neglecting runtime/playability/fidelity/corpus
+   bottlenecks. Look for overlooked opportunities, unnecessary constraints,
+   architectural weaknesses, and generalization across simulator families.
+3. **Analyze independently:** do not merely summarize the Worker's
+   conclusions or adopt its assumptions. Inspect relevant source files,
+   functions, formats, logs, reports, tools, prior art, and alternative
+   approaches where that informs the recommendation. Distinguish **verified
+   facts, inferences, hypotheses, and unknowns**; do not invent evidence or
+   overstate certainty.
+4. **Identify concrete improvements:** mistakes, questionable conclusions,
+   missed experiments, alternatives, efficiency/architectural changes, and
+   opportunities for significant progress — including approaches absent from
+   current mission cards when justified.
+5. **Develop a practical technical strategy and write a standalone Worker
+   prompt** (§3.3). Explain what the Worker should accomplish and why, which
+   recent evidence changes the picture, which approaches/alternatives look
+   promising, what assumptions to challenge, which files/tools/functions/
+   formats/implementations to inspect, concrete experiment/implementation
+   strategies, expected results and interpretation of unexpected results,
+   pitfalls/dead ends, continue/change/abandon criteria, and acceptance
+   criteria demonstrating genuine progress. Include relevant budgets, locks,
+   scope boundaries, and evidence/archive expectations. Value, clarity, and
+   actionability matter more than length.
+
+**Review verdict vs forward guidance — separate artifacts:**
+- The completion-gated **review verdict** (`Planner review #N` board section,
+  §3.1) records what was accepted/rejected with evidence; it remains required
+  for completed units and safe coordination.
+- The **forward technical guidance prompt** is a versioned standalone file
+  under `docs/planner-guidance/` (§3.3). A review verdict, status report, or
+  next-task assignment is **not** a substitute for substantive guidance when a
+  cycle warrants it.
+- Both may be produced in one cycle; each keeps its own record. Guidance may
+  target future work or an active Worker while it is busy, using committed
+  evidence and permitted read-only research, provided the Planner does not
+  interfere with active uncommitted implementation, claimed files, or locks.
+  Guidance must not review or direct unfinished WIP as though it were settled
+  evidence.
+
+**Adaptive planning depth:**
+- Routine repetitions of a proven conversion procedure or already-covered
+  work may need only a brief acknowledgement/reference to an existing plan or
+  active guidance; do not manufacture long plans or new files merely to
+  satisfy the protocol.
+- Substantial new problems, repeated failures, unfamiliar formats, stalled
+  progress, architectural decisions, new source corpora, or explicit user
+  requests warrant deeper independent investigation and a comprehensive
+  technical prompt.
+- Repeated automation ticks with no new committed evidence/result and an
+  already-current active guidance prompt must not generate duplicate prompts,
+  guidance files, or commits. Report the no-op state briefly instead.
+
+**Worker autonomy and truth:** guidance is expert advice, not a command that
+overrides reality. The Worker retains independent judgment; newer verified
+evidence, explicit user directives, resource locks, attempt budgets, and
+safety/truth rules outrank stale or conflicting guidance. The Worker must
+record meaningful deviations with evidence and reasons rather than following
+instructions blindly or silently ignoring them.
+
+### 3.3 Versioned guidance files, handoff index, and Worker integration
+
+**Location and naming**
+- Handoff index: `docs/planner-guidance/README.md` (single discovery entry;
+  linked from the board header and `AGENTS.md`).
+- Versioned prompt files: `docs/planner-guidance/G<NNN>-<YYYYMMDD>-<slug>.md`
+  (e.g. `G088-20261217-playability-acceptance.md`). IDs increase sequentially
+  and are never reused. Published files are immutable historical records;
+  status changes update their metadata rather than deleting/moving content.
+- Legacy `docs/worker-guidance-20261217.md` is retained as history only and
+  marked `SUPERSEDED` with a pointer to this index.
+
+**Required metadata in every guidance file** (top of file, before the body):
+- `Guidance ID` (e.g. `G088`), `Status` (`ACTIVE`, `CONSUMED`, `SUPERSEDED`,
+  or `WITHDRAWN`), `Published` and `Updated` timestamps (`YYYY-MM-DD HH:MM:SS
+  ±HHMM`), `Author` (Planner role),
+- **Scope:** affected mission workstream/work-unit/phase and applicability;
+- **Source commit:** exact HEAD/range/date of repository state analyzed;
+- **Evidence base:** commits/reports/logs/docs/source paths used;
+- **Supersedes:** `none` or prior guidance ID/legacy file; and `Superseded by`
+  when applicable.
+The body is a standalone, Worker-facing prompt: it should be usable without
+reading the Planner's hidden reasoning, while linking evidence and mission
+records. Keep metadata truthful; if the source commit advances during a long
+Worker task, the Worker records any material deviation/new evidence.
+
+**Handoff index (`docs/planner-guidance/README.md`)** is Planner-owned and
+contains: workflow summary, metadata/status conventions, active pointer(s),
+and a table with columns `ID | Status | Published | Scope | Source commit |
+Supersedes | File`. At most one `ACTIVE` guidance file should cover the same
+current mission focus unless scopes are explicitly disjoint and documented.
+Rows for `SUPERSEDED`, `CONSUMED`, and `WITHDRAWN` files stay visible so stale
+vs current guidance is unambiguous.
+
+**Publishing order (complete before advertised)**
+1. Author the **complete** guidance file (content, metadata, links, evidence
+   references) first. Do not add it to the README, board, or Worker prompt
+   while incomplete/dirty/uncommitted.
+2. Verify it (truthfulness, links, PII/pre-push scan, no game binaries/data)
+   and commit the completed file path-scoped with a `[planner]` message
+   (e.g. `[planner] Publish guidance G088: ...`). The file must exist complete
+   in git history before any reference is published.
+3. Then advertise it: update `docs/planner-guidance/README.md` (add ACTIVE row,
+   mark superseded guidance `SUPERSEDED` + `Superseded by` in its metadata),
+   update the board header/Planner handoff pointer, and commit path-scoped
+   (e.g. `[planner] Advertise guidance G088: ...`). Do not advertise an
+   incomplete or superseded file as current.
+4. A future guidance file that replaces older guidance follows the same order
+   and explicitly supersedes the older file; old files are never silently
+   edited away.
+
+**Worker discovery, acknowledgement, and deviations**
+- At the beginning of **every work turn or work-unit boundary**, and whenever
+  the Worker automation fires, the Worker reads `docs/planner-guidance/README.md`
+  and the newest applicable `ACTIVE` guidance file(s). Board pointers/automation
+  wording are hints; the index + versioned file are canonical.
+- If new applicable guidance exists, the Worker acknowledges it in its own
+  board section and/or work-unit evidence: `Guidance GNNN: ACK` (plus scope/
+  WU), and applies it under its own judgment. If the Worker cannot or should
+  not apply it because of newer evidence, user directives, budgets, locks, or
+  conflicts with active WIP, it records `Guidance GNNN: DEVIATION: <reason +
+  evidence>` and proceeds accordingly; meaningful deviations are required, not
+  optional.
+- When the applicable work is done, record `Guidance GNNN: APPLIED` (with
+  evidence/commit). Acknowledgement must ride in the next natural Worker
+  board/work-unit commit; do not create ack-only/empty commits, and do not
+  re-acknowledge on every automation tick.
+- The Planner (not the Worker) owns guidance files/index: at the next
+  meaningful cycle the Planner reviews Worker acks/deviations/evidence and
+  updates Status to `CONSUMED` (verified applied) or `WITHDRAWN` (obsolete/
+  incorrect) or `SUPERSEDED` (replaced by newer guidance), with timestamps.
+  The Worker never edits `docs/planner-guidance/**`; it writes only in its own
+  board section/work-unit fields.
+- Repeated ticks: if active guidance is already published and awaiting or
+  under application, or is consumed and no new committed evidence warrants a
+  new cycle, the Planner publishes nothing and makes no commit; report `no new
+  progress` / active-guidance status only. Duplicate guidance files or tick
+  commits are protocol violations.
+
 ## 4. File claims and hot files
 
 - **One writer per file at a time** in the shared tree. Claim before editing;
@@ -338,8 +521,12 @@ Planner rules (completion-gated review):
 - **Hot files** (single-writer, claim explicitly, keep hunks narrow, re-read
   the exact section immediately before editing): `docs/current-mission.md`,
   `CHANGES.md`, `knowledge/INDEX.md`, `AGENTS.md`, `WISDOM.md`,
-  `conversion_status.py` + the doc figures it guards, and outside git
-  `../gtr2-project-archive/MANIFEST.json`.
+  `docs/multi-agent-protocol.md`, `docs/planner-guidance/**` (Planner-owned:
+  guidance files and `README.md` index; Workers read/ack on the board only and
+  never edit them), `conversion_status.py` + the doc figures it guards, and
+  outside git `../gtr2-project-archive/MANIFEST.json`.
+  - Planner guidance publication: commit the complete file before advertising
+    it; advertisement/status updates are separate index/board hunks (§3.3).
   - `CHANGES.md` is newest-first: insert your entry, timestamped; on
     conflict, keep **both** entries sorted by timestamp (§6).
   - Mission updates: smallest possible hunk in your task's card/§2 row;
@@ -367,9 +554,13 @@ Planner rules (completion-gated review):
   `git diff --cached --stat` and eyeball it before committing. Never
   `git add -A` / `git add .` when the tree contains others' changes.
 - One coherent change per commit, concise message, prefixed by hat for
-  log-scanning: `[worker]`, `[reviewer]`, `[integrator]`, `[verifier]`
-  (e.g. `[worker] N17: …`). Body (when non-trivial): task card, tests run
-  (tier/counts/duration), evidence/report paths.
+  log-scanning: `[worker]`, `[reviewer]`/`[planner]`, `[integrator]`,
+  `[verifier]` (e.g. `[worker] N17: …`). Body (when non-trivial): task card,
+  tests run (tier/counts/duration), evidence/report paths.
+- **Guidance files:** commit a complete guidance file before advertising it
+  in `docs/planner-guidance/README.md`/board (`[planner] Publish guidance
+  GNNN` then `[planner] Advertise guidance GNNN`); never leave a tick commit
+  whose only purpose is re-acknowledging an already-handled prompt.
 - End every turn with *your* verified changes committed. Another agent's
   dirty WIP may remain — say so explicitly in your final message (precedent:
   reviewer-plan commit `019ed6f` path-scoped around the worker's WIP).
@@ -449,16 +640,25 @@ A lock with no board update for >2h and no corresponding process
 
 ## 9. Handoffs between roles
 
-- **Reviewer → Worker:** a dated plan doc (precedent:
-  `docs/reviewer-plan-20261216.md`) + board entry. Plans are evidence-graded:
-  the worker executes, but plan assumptions the worker's evidence refutes go
-  back into the mission doc/board, not into silent deviation.
-- **Worker → Reviewer:** work units marked `COMPLETE (review-ready)` (§3.1)
+- **Planner → Worker:** completion-gated review verdicts in `Planner review
+  #N` board sections (§3.1) and, whenever a meaningful planning cycle warrants
+  forward strategy, a complete versioned standalone prompt under
+  `docs/planner-guidance/GNNN-...md` advertised via
+  `docs/planner-guidance/README.md` + board pointer (§§3.2–3.3). Long-form
+  plans such as `docs/reviewer-plan-20261216.md` may accompany guidance but do
+  not replace the standalone prompt. Plans/prompts are evidence-graded: the
+  Worker applies them with independent judgment, and assumptions refuted by
+  newer evidence go back into the mission doc/board/guidance deviation record,
+  not into silent deviation. Worker records `Guidance GNNN: ACK/APPLIED/
+  DEVIATION` in its own board/work-unit evidence.
+- **Worker → Planner:** work units marked `COMPLETE (review-ready)` (§3.1)
   with commits + mission-card updates + CHANGES entries + verification
   evidence, and a board note asking for verification of specific claims
   (counts, runtimes, classifications). In-progress/checkpoint commits are not
-  handoffs and are not reviewed. The reviewer verifies by re-measurement for
-  load-bearing numbers, not by reading the worker's summary back.
+  handoffs and are not reviewed. The Planner verifies load-bearing numbers by
+  re-measurement, not by reading the Worker's summary back; it also checks
+  guidance acknowledgement/deviation state and updates guidance status when
+  applicable.
 - **Anyone → User:** blockers, role disputes, unknowable merge intent,
   push/full-tier/`*.deleteme` approvals — phrased so the user can relay the
   exact decision needed (hunks, hashes, options).
@@ -489,6 +689,17 @@ A lock with no board update for >2h and no corresponding process
 - Recording invalid or future-dated timestamps (guessed/prefilled/rounded
   clocks); planner ignoring them instead of using the §3.1 record-integrity
   exception to request correction.
+- **Planner-as-bureaucrat:** using the Planner role only to accept completed
+  units, copy status summaries, or assign the next task when a meaningful
+  cycle calls for independent technical analysis and substantive guidance;
+  conversely, manufacturing long plans/dup guidance files on every routine
+  tick or praising without verifying load-bearing claims.
+- **Guidance lifecycle failures:** advertising an incomplete, dirty, or
+  uncommitted guidance file; treating a superseded/consumed file as current;
+  Worker editing Planner guidance/index files; creating ack-only or duplicate
+  tick commits; ignoring active guidance or blindly executing it against newer
+  evidence, user directives, or resource/attempt budgets without recording a
+  reasoned deviation.
 
 ## Appendix — live board template
 

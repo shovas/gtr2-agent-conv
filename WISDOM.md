@@ -89,6 +89,14 @@ log: keep live plans, verified state, and task queues in
   earlier approval. Push only on a fresh user prompt for the exact current
   HEAD/range, after `python3 pre_push_check.py` passes; report the check result,
   commit count, ref range, and remote/branch.
+- **Planner is an independent technical strategist, not a status clerk.** On
+  meaningful cycles, verify the actual state, zoom out, challenge assumptions,
+  investigate alternatives, and write a thoughtful standalone Worker prompt;
+  keep completion-gated review verdicts separate from forward guidance. Publish
+  guidance only as complete versioned files under `docs/planner-guidance/`
+  before advertising them in the index/board; Workers acknowledge/apply or
+  record evidence-backed deviations in their own board record; consume/
+  supersede stale guidance explicitly, never duplicate prompts on idle ticks.
 - **Cooperate by declared role, not by assumption.** State your hat
   (reviewer/worker/verifier/integrator/specialist), claim files and shared
   locks on `docs/agent-board.md`, stage commits path-scoped, and never
