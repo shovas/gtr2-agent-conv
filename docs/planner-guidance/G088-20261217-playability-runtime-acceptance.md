@@ -1,9 +1,9 @@
 # Guidance G088 — Prove automated full-lap playability before more offline volume
 
 - **Guidance ID:** G088
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-17 23:43:28 -0500
-- **Updated:** 2026-12-17 23:43:28 -0500
+- **Updated:** 2026-12-18 00:17:30 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** Next work-unit boundary after the active N37/FT-2 prototype WU-1
   completes; proposed mission card **N41 / PLAY-1** (automated full-lap and
@@ -37,7 +37,7 @@
   Truck integration plan `docs/formula-truck-2013-integration-plan.md` remains
   valid source/technical reference; its N37–N40 ordering is deferred, not
   invalidated.
-- **Superseded by:** none
+- **Superseded by:** `G089` (`docs/planner-guidance/G089-20261218-phase1-harness-control.md`; Phase 0 completed, Phase 1 ordering/assumptions updated)
 
 > **Worker instruction:** At the start of your next work-unit boundary, record
 > `Guidance G088: ACK` (or `DEVIATION: <reason + evidence>`) in your own

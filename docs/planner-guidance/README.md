@@ -57,10 +57,12 @@ Filename convention: `G<NNN>-<YYYYMMDD>-<slug>.md` in this directory.
 
 | ID | Status | Published | Scope | Source commit | Supersedes | File |
 |---|---|---|---|---|---|---|
-| G088 | **ACTIVE** | 2026-12-17 23:43:28 -0500 | N41/PLAY-1 playability proof: forensic audit, stock full-lap control under standalone Wine, AI-control test, converted-content isolation, source-fidelity acceptance matrix; defer remaining routine Formula Truck offline batches behind runtime baseline | `5ebae3a` | legacy `docs/worker-guidance-20261217.md`; forward task ordering in Planner review #87 | [G088-20261217-playability-runtime-acceptance.md](G088-20261217-playability-runtime-acceptance.md) |
+| G088 | **SUPERSEDED** | 2026-12-17 23:43:28 -0500 | N41/PLAY-1 Phase 0 playability proof/forensics; superseded by G089 after Phase 0 findings | `5ebae3a` | legacy `docs/worker-guidance-20261217.md`; forward task ordering in Planner review #87 | [G088-20261217-playability-runtime-acceptance.md](G088-20261217-playability-runtime-acceptance.md) |
+| G089 | **ACTIVE** | 2026-12-18 00:16:21 -0500 | N41/PLAY-1 Phase 1: offline harness hardening (controller deadlock/recovery, telemetry map validation, PLR/input helper, truth corrections) before bounded stock E1/E2 runtime calibration; converted E4/E5 budget-gated; N37–N40 deferred | `649e35e` | `G088` (Phase 1 ordering/assumptions updated after Phase 0) | [G089-20261218-phase1-harness-control.md](G089-20261218-phase1-harness-control.md) |
 
 ## Legacy guidance
 
 - [`docs/worker-guidance-20261217.md`](../worker-guidance-20261217.md) —
-  broad 2026-12-17 priorities note; **SUPERSEDED by G088** (retained as
-  historical reference only). Current Worker-facing guidance is **G088** above.
+  broad 2026-12-17 priorities note; **SUPERSEDED by G088, then G089**
+  (retained as historical reference only). Current Worker-facing guidance is
+  **G089** above; G088 is retained as historical Phase-0 guidance.
