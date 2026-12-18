@@ -416,6 +416,7 @@ other's evidence.
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
   | WU-1 | <what, done-when> | IN PROGRESS / IN PROGRESS — checkpoint <hash> / BLOCKED (needs: ...) / COMPLETE (review-ready) / HANDED OFF (unverified) / PARKED | <hashes> | <tests/evidence/residual> |
+- Guidance: <GNNN ACK / APPLIED / DEVIATION: reason+evidence> (Worker reads planner-guidance index at every work turn/WU boundary)
 - Status: ACTIVE / DONE (commits: <hashes>) / BLOCKED (needs: <exact decision>)
 ```
 
@@ -426,17 +427,19 @@ other's evidence.
 
 - Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
 - Evidence (<commit/board change>): <facts, counts, test results>
-- Guidance:
-  1. <actionable, bounded guidance>
+- Review verdict: <accepted/rejected + evidence> (separate from forward guidance)
+- Forward guidance prompt: <GNNN ACTIVE file + index pointer, or `none/current GNNN still active`>
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
-- Status: DONE (guidance recorded; worker WIP untouched)
+- Status: DONE (verdict/guidance recorded; worker WIP untouched)
 ```
 
 ### Commit message shapes
 
 - `[worker] <task>: <what changed>`
 - `[reviewer] <plan/review>: <decision>`
-- `[planner] Guidance #<N>: <short directive>`
+- `[planner] Publish guidance G<NNN>: <complete standalone prompt file first>`
+- `[planner] Advertise guidance G<NNN>: <README index + board pointer; mark superseded>`
+- `[planner] Planner review #<N>: <short verdict>` (separate from guidance prompt)
 - `[integrator] Merge <hashA> (<role>) + <hashB> (<role>): <conflict, decision, tests>`
 
 ### Reference files in this project (optional comparison)
