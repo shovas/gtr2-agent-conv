@@ -1,5 +1,49 @@
 # Knowledge changelog
 
+## 2026-12-18 06:15:10 -0500
+- G100 WU-11/WU-12 offline remediation independent review (`fda8b3d`,
+  `45daec5`; locks released, tree clean): verified `gmt_format.
+  material_texture_records` gate-aware parser, data-driven 15-name
+  `gsc_stage_compat` map (all targets in 64-name stock-GTR2+Velopark proven
+  catalog; referenced mapped materials match target tier/texture-slice
+  shapes), `track_material_closure` provenance resolver (no fabricated bytes;
+  exact source members/aliases + same-role field remaps), full TRK closure
+  audit (`audit_package(..., full_material_closure=True)` / CLI),
+  `tests/test_track_material_closure.py` 7 OK; Worker quick 480/60 0/0/8
+  40.7 s, normal 698/83 0/0/10 609.3 s (300s budget warning), docs/guidance/
+  coverage 26 OK.
+- Candidate CampoGrande verification: scratch 11 files / 185,511,993 B
+  matches archived `campogrande_package_hashes.json`; TRK `c24937fc...`
+  matches N37; 148 type-55 DDS members in `CampoGrandeTextures.gtr` (139 old
+  + 9 added, none removed); `NIGHTLIGHT01GLOW.GMT` `FL_PADDOCKGLOW` stages now
+  `L0DIFFUSET0/L1DIFFUSET0/L2DIFFUSET0` with present `FLOODLIGHT_GLOW.DDS`/
+  `STREETLIGHTGLOW.TGA`; independent closure scan 1,006 line-anchored TRK refs
+  = 996 package GMTs +10 shared stock skybox names, 2,152 materials,
+  10,451/10,451 active texture refs resolved, 0 missing/truncated, 0 unproven
+  stage2 (8 extra unanchored strings are commented TRK lines). 12 missing
+  active names resolved via 9 source member/alias additions (Cordoba
+  BUSHBLADE, ReizaCommon flag aliases, Floripa FLOODLIGHT_GLOW majority 3/5,
+  SantaCruz PWALLMETAL2) + 3 field remaps (GRLT/RDLT/YLOLT.BMP ->
+  LIGHTFLAREGLO.TGA, 36 fields); provenance/fidelity caveats archived.
+  Bounded sweep 6/26: CampoGrande closure-clean; 5/6 residual unproven stage2
+  and Interlagos 2 missing textures; 20/26 explicit not-rebuilt residual; no
+  corpus closure claim; historical N37 5-GMT sample wording corrected.
+  Archive synced 2,285 entries / 195,657,099 bytes.
+- Published/advertised **G101**
+  `docs/planner-guidance/G101-20261218-g100-offline-verified-authorize-final-ft-r2-attempt2.md`
+  (marked G100 SUPERSEDED, updated README/board/INDEX): authorize single final
+  FT-R2 attempt 2/<=2 with G100-repaired CampoGrande candidate under strict
+  preflight (candidate 11-file hash match/staging only, staged full-closure
+  clean gate, fresh HAT record, exact 3-line PLR validation + absolute
+  backup/restore, unchanged driver, Wine 11.22+DXVK/Xvfb :79/single GTR2,
+  RUNTIME lock/pre-reg, new dated attempt2 evidence archive); FT-R2 becomes
+  2/<=2 spent after attempt regardless outcome; PASS strict converted-track/
+  stock-car Wine evidence/fidelity limits (no FT-R3/native/broad acceptance,
+  E5 unproven) or FAIL stop/archive/classify with no retry; E1/E5/pit-in/E2/
+  E4/FT-R1/R3 unchanged. Verification 23 OK (2.719 s) + independent
+  `test_track_material_closure` 7 OK; PII clean; no runtime by Planner; no
+  Worker WIP touched; no push.
+
 ## 2026-12-18 05:51:48 -0500
 - G100 offline material/texture-closure remediation complete (no runtime
   launch): active texture-record parser/resolver/provenance, 15-name stage-2
