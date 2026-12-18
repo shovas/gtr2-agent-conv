@@ -1409,8 +1409,13 @@ before this fix — all converted trees to date — is unreadable by the
 client for GMT/DDS members (the dedicated server never opens meshes, so
 it never noticed). Reconversion with the fixed writer, or an in-place
 type patch of a type-0 archive, restores loadability. Verified
-end-to-end: reconverted GTL NTHockenheim loads and laps in the client
-(2026-12-06; see `docs/runtime-acceptance-plan.md`).
+end-to-end: reconverted GTL NTHockenheim loads and renders cockpit/skybox
+in the client (2026-12-06). **Lap claim qualified 2026-12-18 (G090):**
+the archived `drive_pilotfix1.log` ends at t=237.39 s without an explicit
+`LAP COMPLETE` line, so the earlier t=238.2 s converted-GTL lap claim is
+unverified/contradicted by archived evidence; see
+`docs/runtime-acceptance-plan.md` and
+`../gtr2-project-archive/runtime-evidence/playability-forensic-20261217/`.
 
 ## 15. Race07 car conversion gaps found by client loading (2026-12-06)
 

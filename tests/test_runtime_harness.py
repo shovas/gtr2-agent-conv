@@ -1,0 +1,217 @@
+"""Quick-tier tests for N41/PLAY-1 Phase 1a runtime harness hardening."""
+import inspect
+import math
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+import gtr2_drive_linux as gd
+import gtr2_x11_nav as nav
+
+
+def _sample(**overrides):
+    sample = {
+        'lap': 0, 'pos': (0.0, 0.0, 0.0), 'speed': 0.0, 'yaw': 0.0,
+        'gear': 0, 'rpm': 1850.0, 'thr': 0.0, 'brk': 0.0,
+        'steer': 0.0, 'clutch': 0.0,
+    }
+    sample.update(overrides)
+    return sample
+
+
+class ControllerHardenTest(unittest.TestCase):
+    def test_cell4b_low_speed_saturated_steering_does_not_deadlock(self):
+        d = gd.decide_phase_duties('main', speed=0.28, cap=31.19,
+                                   cmd=-0.99, gear=1, rpm=1859.0)
+        self.assertGreaterEqual(d['thr'], 0.30)
+        self.assertGreaterEqual(d['clu'], 0.25)
+        self.assertLess(d['clu'], 0.5)
+        self.assertEqual(d['brk'], 0.0)
+
+    def test_high_speed_saturated_steering_protection_preserved(self):
+        d = gd.decide_phase_duties('main', speed=22.23, cap=31.2,
+                                   cmd=-1.00, gear=4, rpm=2925.0)
+        self.assertEqual(d['thr'], 0.0)
+        self.assertGreaterEqual(d['clu'], 0.5)
+        self.assertEqual(d['brk'], 0.0)
+
+    def test_phase_duties_pit_box_main_existing_behavior(self):
+        box = gd.decide_phase_duties('box', speed=0.9, cap=1.8,
+                                     cmd=0.84, gear=1, rpm=1774.0)
+        self.assertAlmostEqual(box['thr'], 0.30)
+        self.assertGreaterEqual(box['clu'], 0.30)
+        pit = gd.decide_phase_duties('pit', speed=6.0, cap=8.0,
+                                     cmd=0.10, gear=1, rpm=2500.0)
+        self.assertAlmostEqual(pit['thr'], 0.6)
+        main = gd.decide_phase_duties('main', speed=20.0, cap=32.0,
+                                      cmd=0.10, gear=4, rpm=4000.0)
+        self.assertAlmostEqual(main['thr'], 0.85)
+        braking = gd.decide_phase_duties('main', speed=33.0, cap=31.0,
+                                         cmd=0.0, gear=5, rpm=5000.0)
+        self.assertAlmostEqual(braking['brk'], 0.6)
+
+    def test_anti_stall_behavior_preserved(self):
+        d = gd.decide_phase_duties('main', speed=2.0, cap=31.0,
+                                   cmd=0.1, gear=1, rpm=900.0)
+        self.assertEqual(d['clu'], 0.9)
+        self.assertGreaterEqual(d['thr'], 0.6)
+        self.assertEqual(d['brk'], 0.0)
+
+    def test_unstick_recovery_is_progress_aware_and_bounded(self):
+        first = gd.plan_unstick_recovery(0, (123.0, -279.0), None,
+                                         146, None, -0.99)
+        self.assertFalse(first['abort'])
+        self.assertGreaterEqual(first['reverse_seconds'], 2.0)
+        self.assertEqual(first['steer'], 0.0)
+        no_progress = gd.plan_unstick_recovery(
+            1, (123.1, -278.9), (123.0, -279.0), 146, 146, -0.99)
+        self.assertTrue(no_progress['abort'])
+        self.assertEqual(no_progress['reason'],
+                         'no_progress_after_unstick')
+        progressed = gd.plan_unstick_recovery(
+            1, (110.0, -285.0), (123.0, -279.0), 141, 146, -0.99)
+        self.assertFalse(progressed['abort'])
+        self.assertGreater(progressed['reverse_seconds'], 2.0)
+        self.assertNotEqual(progressed['steer'], 0.0)
+
+
+class TelemetryValidationTest(unittest.TestCase):
+    def test_stationary_pit_and_normal_motion_are_valid(self):
+        stationary_prev = _sample(pos=(10.0, 0.0, 20.0), speed=0.0)
+        stationary = _sample(pos=(10.0, 0.0, 20.0), speed=0.0)
+        self.assertEqual(
+            gd.telemetry_sanity_problems(stationary, prev=stationary_prev,
+                                         dt=2.0), [])
+        prev = _sample(pos=(0.0, 0.0, 0.0), speed=10.0, gear=2, rpm=3500.0)
+        cur = _sample(pos=(20.0, 0.0, 0.0), speed=10.0, gear=2, rpm=3500.0)
+        self.assertEqual(
+            gd.telemetry_sanity_problems(cur, prev=prev, dt=2.0), [])
+
+    def test_cell4_runaway_sequence_is_rejected(self):
+        prev = _sample(pos=(2.4, 0.0, -436.7), speed=6.84,
+                       gear=1, rpm=1840.0)
+        frozen_fast = _sample(pos=(2.5, 0.0, -431.8), speed=27.28,
+                              gear=3, rpm=1862.0)
+        problems = gd.telemetry_sanity_problems(
+            frozen_fast, prev=prev, dt=2.0)
+        self.assertTrue(any(p.startswith('frozen_position_while_moving')
+                            for p in problems), problems)
+        runaway = _sample(pos=(2.6, 0.0, -414.7), speed=197.44,
+                          gear=4, rpm=1863.0)
+        problems = gd.telemetry_sanity_problems(runaway)
+        self.assertTrue(any(p.startswith('speed_out_of_range')
+                            for p in problems), problems)
+        nan_sample = _sample(pos=(float('nan'), 0.0, 0.0), speed=10.0)
+        self.assertIn('non_finite_values',
+                      gd.telemetry_sanity_problems(nan_sample))
+
+    def test_telemetry_mapping_resolver_named_ambiguous_and_unique(self):
+        data = bytearray(40960)
+        data[12:12 + len(b'Ferrari 360 Modena')] = b'Ferrari 360 Modena'
+        maps = (
+            '00400000-0040a000 rw-p 00000000 00:00 0\n'
+            '007230000-00723a000 rw-s 00000000 00:01 123 memfd:gtr2\n'
+        )
+        def read_fn(base, size):
+            return bytes(data) if base == 0x7230000 else bytes(40960)
+        res = gd.resolve_telemetry_mapping(None, maps, read_fn=read_fn)
+        self.assertEqual(res['selection'], 'keyword_name')
+        self.assertEqual(res['base'], 0x7230000)
+        self.assertEqual(res['name'], 'Ferrari 360 Modena')
+        # Two unnamed/printable candidates with no keywords -> ambiguous.
+        unknown_data = bytearray(40960)
+        unknown_data[12:17] = b'other'
+        maps2 = (
+            '01000000-0100a000 rw-s 00000000 00:01 1 a\n'
+            '02000000-0200a000 rw-s 00000000 00:01 2 b\n'
+        )
+        res2 = gd.resolve_telemetry_mapping(
+            None, maps2, read_fn=lambda base, size: bytes(unknown_data),
+            keywords=(b'Ferrari',))
+        self.assertIsNone(res2['base'])
+        self.assertEqual(res2['selection'], 'ambiguous')
+
+
+class PlrProfileHelperTest(unittest.TestCase):
+    FIXTURE = (
+        'Track File="GAMEDATA\\LOCATIONS\\VeloparkStockCar\\VeloparkStockCar.trk"\n'
+        'Track Description="Velopark"\n'
+        'AI Database File="GAMEDATA\\LOCATIONS\\VeloparkStockCar\\VeloparkStockCar.AIW"\n'
+        'Vehicle File="GAMEDATA\\TEAMS\\BMW 320SI 2008\\1\\00001_08_BMW_TEAM_UK.CAR"\n'
+        'Reserved Vehicle File="GAMEDATA\\TEAMS\\BMW 320SI 2008\\1\\00001_08_BMW_TEAM_UK.CAR"\n'
+        'No AI Control="1"\n'
+        'Auto Clutch="0"\n'
+        'Shift Mode="0"\n'
+        'Basic Controls="2"\n'
+        'Mouse Steering="1"\n'
+        'Mouse Throttle="1"\n'
+        'Control - Shift Up="(0, 34)"\n'
+        'Control - Shift Down="(0, 36)"\n'
+        'Control - First Gear="(0, 33)"\n'
+        'Control - Clutch In="(0, 16)"\n'
+        'Control - Ignition="(0, 17)"\n'
+        'Control - Starter="(0, 31)"\n'
+        'Control - Toggle AI Control="(0, 23)"\n'
+    )
+
+    def test_build_scratch_plr_backup_diff_and_validation(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            src = Path(td) / 'orig.PLR'
+            src.write_text(self.FIXTURE, encoding='latin1')
+            dst = Path(td) / 'scratch.PLR'
+            backup = Path(td) / 'orig.PLR.bak'
+            car = ('GAMEDATA\\TEAMS\\NGT\\FERRARI 360 TEAMS\\JMB RACING\\'
+                   '03052_NGT_FERRARI_360.CAR')
+            info = gd.build_scratch_plr(
+                src, dst,
+                track='GAMEDATA\\LOCATIONS\\Anderstorp\\3ANDERSTORP.trk',
+                aiw='GAMEDATA\\LOCATIONS\\Anderstorp\\3Anderstorp.AIW',
+                car=car,
+                preset=gd.historical_plr_preset(),
+                backup_path=backup)
+            self.assertEqual(src.read_text(encoding='latin1'), self.FIXTURE)
+            self.assertEqual(backup.read_text(encoding='latin1'), self.FIXTURE)
+            self.assertEqual(info['changed_lines'], 6)
+            self.assertEqual(
+                gd.validate_plr_profile(
+                    dst,
+                    aiw_path='Anderstorp/3Anderstorp.AIW',
+                    expected_car=car,
+                    expected_preset=gd.historical_plr_preset()), [])
+            # Wrong layout vs --aiw must be reported with layout: prefix.
+            wrong = gd.validate_plr_profile(
+                src, aiw_path='Anderstorp/3Anderstorp.AIW',
+                expected_preset=gd.historical_plr_preset())
+            self.assertTrue(any(p.startswith('layout:') for p in wrong))
+            self.assertTrue(any(p.startswith('preset:') for p in wrong))
+
+    def test_archived_e1_plr_fixture_if_present(self):
+        e1 = (Path(__file__).resolve().parents[2] / 'gtr2-project-archive' /
+              'runtime-evidence/playability-e1-stock-full-lap-20261218/'
+              'Shovas.PLR.e1')
+        if not e1.is_file():
+            self.skipTest('archived E1 PLR fixture not present')
+        problems = gd.validate_plr_profile(
+            e1,
+            aiw_path='Anderstorp/3Anderstorp.AIW',
+            expected_car=('GAMEDATA\\TEAMS\\NGT\\FERRARI 360 TEAMS\\JMB RACING\\'
+                          '03052_NGT_FERRARI_360.CAR'),
+            expected_preset=gd.historical_plr_preset())
+        self.assertEqual(problems, [])
+
+
+class InputHoldTest(unittest.TestCase):
+    def test_send_key_supports_long_hold_and_logs_keycode(self):
+        sig = inspect.signature(nav.send_key)
+        self.assertIn('hold', sig.parameters)
+        self.assertGreaterEqual(sig.parameters['hold'].default, 0.3)
+        self.assertGreaterEqual(nav.KEY_HOLD, 0.3)
+        src = inspect.getsource(nav.send_key)
+        self.assertIn('keycode=', src)
+        self.assertIn('hold=', src)
+
+
+if __name__ == '__main__':
+    unittest.main()

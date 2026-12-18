@@ -14,6 +14,10 @@ import tmp_paths
 HOVER = 0.05
 HOLD = 0.05
 RELEASE = 0.05
+# Documented >=0.3-0.4 s hold for keyboard toggles (GTR2 DirectInput toggles
+# miss very short taps); used by send_key default and CLI key command.
+KEY_HOLD = 0.35
+KEY_RELEASE = 0.05
 PARK = (5, 5)
 
 X11 = ctypes.cdll.LoadLibrary(ctypes.util.find_library('X11'))
@@ -132,14 +136,15 @@ def ocr(path):
     r=subprocess.run(['tesseract',path,'stdout'], capture_output=True,text=True)
     return [l.strip() for l in r.stdout.splitlines() if l.strip()]
 
-def send_key(d, top, client, name):
+def send_key(d, top, client, name, hold=KEY_HOLD, release=KEY_RELEASE):
     focus(d, top, client)
     ks=X11.XStringToKeysym(name.encode())
     kc=X11.XKeysymToKeycode(d, ks)
     if not kc:
         print('no keycode for', name); return False
-    Xtst.XTestFakeKeyEvent(d,kc,1,0); X11.XFlush(d); time.sleep(0.05)
-    Xtst.XTestFakeKeyEvent(d,kc,0,0); X11.XFlush(d); time.sleep(0.05)
+    print(f'send_key name={name!r} keycode={kc} hold={hold:.2f}s release={release:.2f}s', flush=True)
+    Xtst.XTestFakeKeyEvent(d,kc,1,0); X11.XFlush(d); time.sleep(hold)
+    Xtst.XTestFakeKeyEvent(d,kc,0,0); X11.XFlush(d); time.sleep(release)
     return True
 
 # Known SUMMARY button positions (canvas 800x600) from gtr2ui.mnu
@@ -159,6 +164,8 @@ def main():
     ap.add_argument('args', nargs='*')
     ap.add_argument('--hover', type=float, default=HOVER)
     ap.add_argument('--hold', type=float, default=HOLD)
+    ap.add_argument('--key-hold', type=float, default=KEY_HOLD,
+                    help='key hold duration in seconds (default >=0.3 for toggles)')
     ap.add_argument('--after', type=float, default=3.0)
     ap.add_argument('--repeat', type=int, default=1)
     ap.add_argument('--repeat-delay', type=float, default=3.0)
@@ -181,7 +188,7 @@ def main():
             return
         if args.cmd=='key':
             for k in args.args:
-                send_key(d,top,client,k)
+                send_key(d,top,client,k,hold=args.key_hold)
                 time.sleep(0.1)
             print('sent', args.args)
             return

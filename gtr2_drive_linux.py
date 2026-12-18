@@ -8,33 +8,184 @@ import ctypes, ctypes.util, math, os, re, struct, sys, time
 from pathlib import Path
 import tmp_paths
 
+TELEMETRY_SIZE = 40960
+TELEMETRY_MAX_SPEED = 100.0
+TELEMETRY_NAME_KEYWORDS = (b'Ferrari', b'Modena', b'BMW', b'320', b'GTR')
+
+
+class TelemetryValidationError(RuntimeError):
+    """Raised when the telemetry mapping identity or sample sanity fails."""
+
+
+def _parse_proc_maps(text):
+    """Parse /proc/<pid>/maps text into mapping entries (pure helper)."""
+    entries = []
+    for line in text.splitlines():
+        parts = line.split(None, 5)
+        if len(parts) < 5:
+            continue
+        try:
+            start_s, end_s = parts[0].split('-')
+            start, end = int(start_s, 16), int(end_s, 16)
+        except (ValueError, IndexError):
+            continue
+        entries.append({
+            'start': start, 'end': end, 'size': end - start,
+            'perms': parts[1], 'path': parts[5] if len(parts) > 5 else '',
+            'line': line,
+        })
+    return entries
+
+
+def telemetry_mapping_name(data):
+    if len(data) < 76:
+        return ''
+    return data[12:76].split(b'\x00', 1)[0].decode('latin-1', 'replace')
+
+
+def resolve_telemetry_mapping(fd, maps_text, read_fn=None,
+                              keywords=TELEMETRY_NAME_KEYWORDS):
+    """Resolve the 40960-byte telemetry mapping without random fallback.
+
+    Keyword-named mappings win; otherwise only a unique printable-named
+    candidate is accepted. Returns dict with base/name/map_line/selection/
+    candidates; base is None when missing or ambiguous.
+    """
+    candidates = []
+    for entry in _parse_proc_maps(maps_text):
+        if entry['size'] != TELEMETRY_SIZE or 'w' not in entry['perms']:
+            continue
+        try:
+            data = (read_fn(entry['start'], TELEMETRY_SIZE)
+                    if read_fn is not None
+                    else os.pread(fd, TELEMETRY_SIZE, entry['start']))
+        except OSError:
+            continue
+        if not data or len(data) < TELEMETRY_SIZE:
+            continue
+        name = telemetry_mapping_name(data)
+        candidates.append({
+            'base': entry['start'], 'name': name,
+            'map_line': entry['line'], 'data': data,
+        })
+    summary = [{'base': c['base'], 'name': c['name']} for c in candidates]
+    named = [c for c in candidates
+             if c['name'] and any(k in c['data'][12:76] for k in keywords)]
+    if named:
+        c = named[0]
+        return {'base': c['base'], 'name': c['name'],
+                'map_line': c['map_line'], 'selection': 'keyword_name',
+                'candidates': summary}
+    printable = [c for c in candidates
+                 if c['name'] and all(32 <= ord(ch) < 127
+                                      for ch in c['name'])]
+    if len(printable) == 1:
+        c = printable[0]
+        return {'base': c['base'], 'name': c['name'],
+                'map_line': c['map_line'], 'selection': 'unique_named',
+                'candidates': summary}
+    return {'base': None, 'name': '', 'map_line': '',
+            'selection': 'not_found' if not candidates else 'ambiguous',
+            'candidates': summary}
+
+
+def telemetry_sanity_problems(sample, prev=None, dt=None,
+                              max_speed=TELEMETRY_MAX_SPEED):
+    """Pure telemetry sample validation; returns list of problem strings."""
+    problems = []
+    try:
+        pos = sample['pos']
+        speed = float(sample['speed'])
+        yaw = float(sample['yaw'])
+        gear = int(sample['gear'])
+        rpm = float(sample['rpm'])
+        lap = int(sample['lap'])
+    except (KeyError, TypeError, ValueError, IndexError):
+        return ['missing_or_malformed_fields']
+    numeric = [pos[0], pos[1], pos[2], speed, yaw, rpm, lap,
+               float(sample.get('thr', 0.0)),
+               float(sample.get('brk', 0.0)),
+               float(sample.get('steer', 0.0)),
+               float(sample.get('clutch', 0.0))]
+    if not all(math.isfinite(v) for v in numeric):
+        return ['non_finite_values']
+    if speed < 0 or speed > max_speed:
+        problems.append(f'speed_out_of_range:{speed:.2f}')
+    if rpm < 0 or rpm > 20000:
+        problems.append(f'rpm_out_of_range:{rpm:.1f}')
+    if gear < -1 or gear > 7:
+        problems.append(f'gear_out_of_range:{gear}')
+    if abs(yaw) > 720:
+        problems.append(f'yaw_out_of_range:{yaw:.1f}')
+    if lap < 0:
+        problems.append(f'lap_out_of_range:{lap}')
+    if prev is not None and dt is not None and dt > 0:
+        ppos = prev.get('pos')
+        pspeed = float(prev.get('speed', 0.0))
+        if ppos is not None and len(ppos) >= 3 and all(
+                math.isfinite(v) for v in ppos[:3]):
+            disp = math.sqrt(sum((pos[i] - ppos[i]) ** 2 for i in range(3)))
+            implied = disp / dt
+            if (speed > 5.0 and dt >= 0.5 and
+                    (disp < 0.5 or implied < 0.15 * speed)):
+                problems.append(
+                    f'frozen_position_while_moving:speed={speed:.1f},'
+                    f'disp={disp:.2f},dt={dt:.2f}')
+            elif speed > 5.0 and implied > (2.0 * speed + 5.0) and implied > 25.0:
+                problems.append(
+                    f'impossible_position_jump:implied={implied:.1f},'
+                    f'speed={speed:.1f}')
+            if pspeed < 2.0 and speed > 50.0:
+                problems.append(
+                    f'impossible_speed_jump:{pspeed:.1f}->{speed:.1f}')
+            if prev.get('yaw') is not None and dt < 0.2:
+                dyaw = abs((yaw - float(prev['yaw']) + 180.0) % 360.0 - 180.0)
+                if dyaw > 150.0:
+                    problems.append(f'yaw_discontinuity:{dyaw:.1f}deg')
+    return problems
+
+
 class Telem:
     def __init__(self):
         self.pid=int(os.popen('pgrep -x GTR2.exe | head -1').read().strip())
         self.fd=os.open(f'/proc/{self.pid}/mem', os.O_RDONLY)
-        self.base=None
-        candidates=[]
-        for line in open(f'/proc/{self.pid}/maps'):
-            p=line.split(); a,b=p[0].split('-'); s=int(a,16)
-            if int(b,16)-s==40960 and 'w' in p[1]:
-                d=os.pread(self.fd,40960,s)
-                name=d[12:76].split(b'\x00',1)[0]
-                candidates.append((s,name,d))
-        # prefer named match
-        for s,name,d in candidates:
-            if name and any(k in name for k in (b'Ferrari',b'Modena',b'BMW',b'320',b'GTR')):
-                self.base=s; break
-        # fallback: first 40960 rw map with any nonzero content
-        if self.base is None:
-            for s,name,d in candidates:
-                if any(b!=0 for b in d[:512]):
-                    self.base=s; break
-        # last resort: first 40960 rw map
-        if self.base is None and candidates:
-            self.base=candidates[0][0]
-        if self.base is None: raise RuntimeError('telemetry mapping not found')
-    def read(self):
-        d=os.pread(self.fd,40960,self.base)
+        self.base=None; self.name=''; self.map_line=''
+        self.expected_name=''; self._last_map_check=0.0
+        self._last_sample=None; self._last_sample_time=None
+        self._read_count=0
+        self._resolve_mapping(initial=True)
+    def _read_maps(self):
+        try:
+            return Path(f'/proc/{self.pid}/maps').read_text(errors='replace')
+        except OSError as exc:
+            raise TelemetryValidationError(
+                f'mapping_maps_unreadable:{exc}') from exc
+    def _resolve_mapping(self, initial=False):
+        res=resolve_telemetry_mapping(self.fd,self._read_maps())
+        if res['base'] is None:
+            raise TelemetryValidationError(
+                f"telemetry_mapping_{res['selection']}:{res['candidates']}")
+        changed = (self.base != res['base'])
+        self.base=res['base']; self.name=res['name']
+        self.map_line=res['map_line']; self._last_map_check=time.time()
+        if initial or not getattr(self,'expected_name',''):
+            self.expected_name=self.name
+        if not initial:
+            print(f'telemetry re-resolved base={hex(self.base)} '
+                  f'name={self.name!r} selection={res["selection"]}',flush=True)
+        return changed
+    def _mapping_present(self):
+        try:
+            maps_text=Path(f'/proc/{self.pid}/maps').read_text(errors='replace')
+        except OSError:
+            return False
+        for entry in _parse_proc_maps(maps_text):
+            if (entry['start']==self.base and
+                    entry['size']==TELEMETRY_SIZE and
+                    'w' in entry['perms']):
+                return True
+        return False
+    def _decode(self, d):
         lap,=struct.unpack_from('<i',d,4)
         pos=struct.unpack_from('<3f',d,140); vel=struct.unpack_from('<3f',d,152)
         o=struct.unpack_from('<9f',d,176)
@@ -43,6 +194,59 @@ class Telem:
         speed=math.sqrt(sum(v*v for v in vel))
         yaw=math.degrees(math.atan2(o[2],o[0]))
         return dict(lap=lap,pos=pos,speed=speed,yaw=yaw,gear=gear,rpm=rpm,thr=thr,brk=brk,steer=steer,clutch=clutch)
+    def read(self):
+        now=time.time()
+        last_check=getattr(self,'_last_map_check',0.0)
+        if now - last_check >= 2.0:
+            if not self._mapping_present():
+                self._resolve_mapping()
+            else:
+                self._last_map_check=now
+        try:
+            d=os.pread(self.fd,TELEMETRY_SIZE,self.base)
+        except OSError:
+            self._resolve_mapping()
+            d=os.pread(self.fd,TELEMETRY_SIZE,self.base)
+        name=telemetry_mapping_name(d)
+        expected=getattr(self,'expected_name','') or getattr(self,'name','')
+        if expected and name != expected:
+            self._resolve_mapping()
+            d=os.pread(self.fd,TELEMETRY_SIZE,self.base)
+            name=telemetry_mapping_name(d)
+            if expected and name != expected:
+                raise TelemetryValidationError(
+                    f'mapping_identity_changed:expected={expected!r},'
+                    f'got={name!r}')
+        sample=self._decode(d)
+        last=getattr(self,'_last_sample',None)
+        last_t=getattr(self,'_last_sample_time',None)
+        dt=(now-last_t) if last_t is not None else None
+        problems=telemetry_sanity_problems(sample,prev=last,dt=dt)
+        if problems:
+            if not self._mapping_present():
+                self._resolve_mapping()
+                try:
+                    d=os.pread(self.fd,TELEMETRY_SIZE,self.base)
+                except OSError as exc:
+                    raise TelemetryValidationError(
+                        f'mapping_read_failed_after_resolve:{exc}') from exc
+                if telemetry_mapping_name(d) != expected:
+                    raise TelemetryValidationError(
+                        'mapping_identity_changed_after_resolve')
+                sample=self._decode(d)
+                problems=telemetry_sanity_problems(sample)
+                if problems:
+                    raise TelemetryValidationError(
+                        'telemetry_invalid_after_resolve:'+','.join(problems))
+            else:
+                raise TelemetryValidationError(
+                    'telemetry_invalid:'+','.join(problems))
+        self._last_sample=sample; self._last_sample_time=now
+        self._read_count=getattr(self,'_read_count',0)+1
+        if self._read_count % 100 == 0:
+            print(f'telemetry check base={hex(self.base)} name={name!r} '
+                  f'samples={self._read_count} valid',flush=True)
+        return sample
 
 NUM=r"[-+0-9.eE]+"
 class Wp:
@@ -142,6 +346,71 @@ class Track:
                 prof[k]=min(prof[k],math.sqrt(prof[kp]**2+2*6.0*seg))
         return prof
 
+# ---------- Pure controller / recovery helpers ----------
+MAIN_LOW_SPEED_STEER_CUT = 3.0
+
+def decide_phase_duties(phase, speed, cap, cmd, gear, rpm,
+                        low_speed=MAIN_LOW_SPEED_STEER_CUT):
+    """Pure phase pedal/clutch decision (extracted from the drive loop).
+
+    High-speed behavior is preserved: in main, large steering demand cuts
+    throttle and slips/clutches (spin protection). At low speed/standstill a
+    saturated steering demand must NOT starve throttle forever, or steering
+    can never create yaw authority (cell4b deadlock); allow modest throttle and
+    controlled clutch slip instead.
+    """
+    thr=0.0; brk=0.0; clu=0.0
+    if phase in ('box','merge'):
+        err=speed-cap
+        clu=max(0.30,min(0.9,0.55+err*0.30))
+        thr=0.30 if speed<cap-0.5 else 0.0
+        if speed>cap+1.5: brk=0.5
+    elif phase=='pit':
+        if speed<cap-1.0 and abs(cmd)<0.35: thr=0.6
+        if speed>cap+1.0: brk=0.5
+        if speed>cap+0.5: clu=0.4
+        if abs(cmd)>0.45: clu=max(clu,0.55); thr=0.0
+    else: # main / main-like
+        if speed<cap-1.0 and abs(cmd)<0.30: thr=0.85
+        elif speed<cap-1.0: thr=0.35
+        if speed>cap+1.0: brk=0.6
+        if abs(cmd)>0.5:
+            if speed < low_speed:
+                # Low-speed deadlock escape: keep modest throttle and
+                # controlled slip so the car can move/steer.
+                thr=max(thr,0.35)
+                clu=max(clu,0.35)
+            else:
+                clu=max(clu,0.5); thr=0.0
+    if gear>=1 and rpm<1300:
+        clu=0.9; thr=max(thr,0.6); brk=0.0
+    return {'thr':thr,'brk':brk,'clu':clu}
+
+
+def plan_unstick_recovery(unstick_count, current_pose, last_recovery_pose,
+                          current_k, last_recovery_k, cmd):
+    """Bounded progress-aware recovery plan (pure helper).
+
+    If the previous recovery returned to essentially the same pose/waypoint,
+    abort with a structured reason instead of repeating identical UNSTICKs.
+    Otherwise vary reverse duration and add a small steering offset after a
+    prior recovery so the retry pose differs.
+    """
+    if last_recovery_pose is not None:
+        disp=math.hypot(current_pose[0]-last_recovery_pose[0],
+                        current_pose[1]-last_recovery_pose[1])
+        same_k=(last_recovery_k is not None and
+                abs(int(current_k)-int(last_recovery_k))<=1)
+        if disp < 1.5 and same_k:
+            return {'abort':True,'reason':'no_progress_after_unstick',
+                    'reverse_seconds':0.0,'steer':0.0}
+    steer=0.0
+    if unstick_count > 0 and abs(cmd) > 0.05:
+        steer = -0.35 if cmd > 0 else 0.35
+    return {'abort':False,'reason':None,
+            'reverse_seconds':2.0+0.5*min(unstick_count,2),
+            'steer':steer}
+
 # ---------- XTest ----------
 X11=ctypes.cdll.LoadLibrary(ctypes.util.find_library('X11'))
 Xtst=ctypes.cdll.LoadLibrary(ctypes.util.find_library('Xtst'))
@@ -174,6 +443,121 @@ def _read_plr_bindings(path):
         if m:
             out[m.group(1).strip()] = int(m.group(2))
     return out
+
+
+def _plr_scalar(text, key):
+    m = re.search(r'^\s*' + re.escape(key) + r'="([^"]*)"', text, re.M)
+    return m.group(1) if m else None
+
+
+def _replace_plr_scalar(text, key, value):
+    pat = re.compile(r'^(\s*' + re.escape(key) + r'=")[^"]*(")', re.M)
+    new, count = pat.subn(lambda m: m.group(1) + value + m.group(2), text)
+    if count != 1:
+        raise ValueError(f'PLR key {key!r} expected 1 occurrence, found {count}')
+    return new
+
+
+def historical_plr_preset():
+    """Documented historical driving preset (status-handoff/runtime-setup)."""
+    return {
+        'Basic Controls': '1',
+        'Shift Mode': '0',
+        'Auto Clutch': '0',
+        'Mouse Steering': '1',
+        'Mouse Throttle': '1',
+        'No AI Control': '0',
+    }
+
+
+def build_scratch_plr(source_path, dest_path, *, track=None, aiw=None,
+                      car=None, preset=None, backup_path=None):
+    """Build a scratch PLR copy from documented preset/values; return diff."""
+    import hashlib, json, shutil
+    src = Path(source_path)
+    raw = src.read_bytes()
+    text = raw.decode('latin1')
+    new = text
+    values = {}
+    if preset:
+        values.update({str(k): str(v) for k, v in preset.items()})
+    if track is not None:
+        values['Track File'] = str(track)
+    if aiw is not None:
+        values['AI Database File'] = str(aiw)
+    if car is not None:
+        values['Vehicle File'] = str(car)
+        values['Reserved Vehicle File'] = str(car)
+    for key, value in values.items():
+        new = _replace_plr_scalar(new, key, value)
+    if backup_path is not None:
+        shutil.copy2(src, backup_path)
+    dst = Path(dest_path)
+    dst.write_bytes(new.encode('latin1'))
+    changes = []
+    for old_line, new_line in zip(text.splitlines(), new.splitlines()):
+        if old_line != new_line:
+            changes.append({'old': old_line, 'new': new_line})
+    return {
+        'source': str(src), 'dest': str(dst),
+        'backup': str(backup_path) if backup_path is not None else None,
+        'source_sha256': hashlib.sha256(raw).hexdigest(),
+        'dest_sha256': hashlib.sha256(new.encode('latin1')).hexdigest(),
+        'changed_lines': len(changes), 'diff': changes,
+    }
+
+
+def validate_plr_profile(plr_path, aiw_path=None, expected_car=None,
+                         expected_preset=None):
+    """Return list of PLR/profile validation problems (empty = OK)."""
+    problems = []
+    try:
+        text = Path(plr_path).read_bytes().decode('latin1')
+    except OSError as exc:
+        return [f'plr_unreadable:{exc}']
+    bindings = _read_plr_bindings(plr_path)
+    required = {
+        'Shift Up': 34, 'Shift Down': 36, 'First Gear': 33,
+        'Clutch In': 16, 'Ignition': 17, 'Starter': 31,
+    }
+    for label, expected_dik in required.items():
+        dik = bindings.get(label)
+        if dik is None:
+            problems.append(f'binding_missing:{label}')
+        elif dik != expected_dik or _plr_dik_to_x_keycode(dik) is None:
+            problems.append(
+                f'binding_mismatch:{label}:dik={dik},expected={expected_dik}')
+    if aiw_path is not None:
+        aiw_name = Path(str(aiw_path)).name
+        aiw_stem = Path(str(aiw_path)).stem.lower()
+        track = _plr_scalar(text, 'Track File')
+        aidb = _plr_scalar(text, 'AI Database File')
+        track_norm = (track or '').replace('\\', '/')
+        aidb_norm = (aidb or '').replace('\\', '/')
+        if not track or Path(track_norm).stem.lower() != aiw_stem:
+            problems.append(
+                f'layout:Track File={track!r} != AIW stem {aiw_stem!r}')
+        if not aidb or Path(aidb_norm).name.lower() != aiw_name.lower():
+            problems.append(
+                f'layout:AI Database File={aidb!r} != AIW {aiw_name!r}')
+    if expected_car is not None:
+        car = _plr_scalar(text, 'Vehicle File')
+        exp_name = Path(str(expected_car)).name.lower()
+        exp_full = str(expected_car).replace('\\', '/').lower()
+        car_norm = (car or '').replace('\\', '/')
+        ok = bool(car) and (
+            Path(car_norm).name.lower() == exp_name or
+            car_norm.lower() == exp_full)
+        if not ok:
+            problems.append(
+                f'car:Vehicle File={car!r} does not match {expected_car!r}')
+    if expected_preset:
+        for key, expected in expected_preset.items():
+            actual = _plr_scalar(text, key)
+            if actual is None or actual.strip() != str(expected):
+                problems.append(
+                    f'preset:{key}={actual!r} expected {expected!r}')
+    return problems
 
 
 def _find_top():
@@ -327,6 +711,17 @@ def main():
         print('PLR bindings:', ' '.join(f"{k}={v}" for k,v in plr_bindings.items()), flush=True)
     if args.check_bindings:
         return
+    if Path(args.plr).is_file():
+        plr_problems=validate_plr_profile(args.plr, aiw_path=args.aiw)
+        if plr_problems:
+            for p in plr_problems:
+                print(f'PLR validation: {p}', flush=True)
+            layout=[p for p in plr_problems if p.startswith('layout:')]
+            if layout:
+                print('FAILURE reason=plr_layout_mismatch detail=' + '; '.join(layout), flush=True)
+                return
+        else:
+            print('PLR validation: OK', flush=True)
     _init_x()
     if plr_bindings:
         for k, label in KEY_LABELS.items():
@@ -452,6 +847,7 @@ def main():
     pkey='Left' if pang<0 else 'Right'
     pass  # preload already done before gear step (steering key held since then)
     phase='box'; merging=False; start_lap=None; last_log=0.0; last_shift_t=0.0; stall_t=0.0; bonus_done=[False]; wedge_t=[0.0]; unsticks=[0]
+    last_unstick_pose=[None]; last_unstick_k=[None]; cmd=0.0
     print(f'preload done steer={telem.read()["steer"]:.2f} phase=box',flush=True)
     try:
         while now()<args.seconds:
@@ -464,7 +860,8 @@ def main():
             if t['rpm']<400 and speed<0.2:
                 stall_t+=0.05
                 if stall_t>6.0:
-                    print(f't={now():.1f} ABORT stalled phase={phase}',flush=True); break
+                    print(f't={now():.1f} ABORT stalled phase={phase}',flush=True)
+                    print(f'FAILURE reason=stalled phase={phase} pos=({x:.1f},{z:.1f})',flush=True); break
             else:
                 stall_t=0.0
             if phase=='box':
@@ -521,10 +918,19 @@ def main():
             else:
                 wedge_t[0]=0.0
             if wedge_t[0]>4.0 and unsticks[0]<3:
+                plan=plan_unstick_recovery(unsticks[0],(x,z),last_unstick_pose[0],
+                                           main_k,last_unstick_k[0],cmd)
+                if plan['abort']:
+                    print(f"FAILURE reason={plan['reason']} phase={phase} "
+                          f"pos=({x:.1f},{z:.1f}) k={main_k} unsticks={unsticks[0]}",flush=True)
+                    break
                 unsticks[0]+=1; wedge_t[0]=0.0
-                print(f't={now():.1f} UNSTICK #{unsticks[0]} at ({x:.0f},{z:.0f}) gear={t["gear"]}',flush=True)
+                last_unstick_pose[0]=(x,z); last_unstick_k[0]=main_k
+                print(f't={now():.1f} UNSTICK #{unsticks[0]} at ({x:.0f},{z:.0f}) gear={t["gear"]} '
+                      f'reverse={plan["reverse_seconds"]:.1f}s steer={plan["steer"]:.2f}',flush=True)
                 release_all()
                 st['L']=st['R']=False
+                apply_steer(plan['steer'],t)
                 def _shift_to(target, maxpress=4):
                     for _ in range(maxpress):
                         if telem.read()['gear']==target: return True
@@ -537,7 +943,7 @@ def main():
                 _shift_to(-1)
                 set_key('q',False); keys_flush()
                 stt=time.time()
-                while time.time()-stt<2.0: apply_pedals(0.5,0,0.55); time.sleep(0.02)
+                while time.time()-stt<plan['reverse_seconds']: apply_pedals(0.5,0,0.55); time.sleep(0.02)
                 _shift_to(1)
                 # leave clutch to box slip control (no dump)
                 print(f't={now():.1f} unstick done gear={telem.read()["gear"]}',flush=True)
@@ -563,23 +969,9 @@ def main():
                 cmd=max(-1.0,min(1.0,herr/25.0-yawrate[0]/90.0))
             if phase in ('box','merge','pit'):
                 cmd=max(-1.0,min(1.0,cmd*1.5))
-            # duties: pedals only when needed (keep steering air clean)
-            thr=0.0; brk=0.0; clu=0.0
-            if phase in ('box','merge'):
-                err=speed-cap
-                clu=max(0.30,min(0.9,0.55+err*0.30))
-                thr=0.30 if speed<cap-0.5 else 0.0
-                if speed>cap+1.5: brk=0.5
-            elif phase=='pit':
-                if speed<cap-1.0 and abs(cmd)<0.35: thr=0.6
-                if speed>cap+1.0: brk=0.5
-                if speed>cap+0.5: clu=0.4
-                if abs(cmd)>0.45: clu=max(clu,0.55); thr=0.0
-            else: # main
-                if speed<cap-1.0 and abs(cmd)<0.30: thr=0.85
-                elif speed<cap-1.0: thr=0.35
-                if speed>cap+1.0: brk=0.6
-                if abs(cmd)>0.5: clu=max(clu,0.5); thr=0.0
+            # duties: pure phase decision (existing logic + low-speed deadlock escape)
+            duties=decide_phase_duties(phase,speed,cap,cmd,t['gear'],t['rpm'])
+            thr=duties['thr']; brk=duties['brk']; clu=duties['clu']
             if args.bonus and bonus_done[0] and phase=='main' and track.main[main_k].dist>3150:
                 cap=min(cap,12.0)
             # shifts (edges with pulsed clutch); gear by speed tiers (idle-creep speeds) + rpm guards
@@ -602,9 +994,6 @@ def main():
                 set_key('q',False); keys_flush()
                 print(f't={now():.1f} shift {do_shift} from gear {t["gear"]} rpm {t["rpm"]:.0f} v={speed:.1f}',flush=True)
                 continue
-            # anti-stall: revs sagging -> clutch in + throttle blip until recovered
-            if t['gear']>=1 and t['rpm']<1300:
-                clu=0.9; thr=max(thr,0.6); brk=0.0
             apply_pedals(thr,brk,clu)
             apply_steer(cmd,t)
             if now()-last_log>2.0:
@@ -612,6 +1001,8 @@ def main():
                 print(f't={now():.1f} {phase} gear={t["gear"]} rpm={t["rpm"]:.0f} v={speed:.2f} pos=({x:.1f},{z:.1f}) yaw={t["yaw"]:.1f} cmd={cmd:.2f} steer={t["steer"]:.2f} thr={t["thr"]:.2f}',flush=True)
             elapsed=time.time()-loop_t
             if elapsed<0.02: time.sleep(0.02-elapsed)
+    except TelemetryValidationError as exc:
+        print(f'FAILURE reason=telemetry_invalid detail={exc}',flush=True)
     finally:
         release_all()
         if args.exit_game:

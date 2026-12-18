@@ -1,5 +1,21 @@
 # Knowledge changelog
 
+## 2026-12-18 00:43:06 -0500
+- N41/PLAY-1 Phase 1a harness hardening implemented + docs truth corrections
+  (G090 ACK/APPLIED): pure `decide_phase_duties` preserves high-speed
+  throttle/clutch cut and adds low-speed saturated-steering escape; pure
+  `plan_unstick_recovery` progress-aware abort; `Telem` mapping resolver/
+  identity revalidation + `telemetry_sanity_problems` rejecting cell4
+  runaway/frozen while accepting stationary stops; `build_scratch_plr`/
+  `validate_plr_profile`/`historical_plr_preset`; `gtr2_x11_nav.send_key`
+  default hold 0.35 s + keycode/hold log; corrected unverified converted-GTL
+  `drive_pilotfix1` claim (`drive_pilotfix1.log` ends t=237.39 without LAP
+  COMPLETE) and stale G088/G089 pointers to G090 active; added
+  `tests/test_runtime_harness.py` + quick tier inclusion. Tests targeted 14 OK,
+  targeted 6-module 42 OK, quick **59 modules / 461 tests, 0 failures/errors,
+  8 skipped, 110.6 s** (budget overrun under host load); normal not rerun
+  (runtime-harness-only change). No runtime attempts; no archive changes.
+
 ## 2026-12-18 00:31:05 -0500
 - Independent Planner review of N41/PLAY-1 E1 attempt 1 **PASS** (`6658dd6`,
   `eaeb82a`): verified archived `summary.json`/`run.log`/PLR/evidence show

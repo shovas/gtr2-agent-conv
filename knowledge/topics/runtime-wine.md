@@ -318,9 +318,39 @@ nonblack 95.2–97.6%, CSV path 4,156.3 m. Evidence:
 (`summary.json`, CSV/out/trace/log/screenshots/PLR/setup). This re-establishes
 the stock scripted full-lap control baseline under the current runtime; E2
 (scratch `No AI Control="0"` AI-control test) is next. Wine evidence, not native
-Windows; converted-content playability remains unproven. **Guidance G089**
-(published 2026-12-18 00:16:21, ACTIVE, supersedes G088 Phase-1 ordering)
-requires Phase 1a offline harness hardening (controller deadlock/recovery fix +
-tests, telemetry mapping validation/re-resolution + sanity guards, PLR/input
-helper + >=0.3 s AI-toggle hold, stale converted-GTL claim correction) before
-further stock runtime calibration; E4/E5 converted laps remain budget-gated.
+Windows; converted-content playability remains unproven. **Guidance G090**
+(published 2026-12-18 00:30:30, ACTIVE, supersedes G089/G088) keeps Phase 1a
+minimal/behavior-preserving and requires a hardened stock E1 regression control
+before Phase 1b E2; E4/E5 converted laps remain budget-gated.
+
+## N41/PLAY-1 Phase 1a offline harness hardening (2026-12-18, guidance G090)
+
+Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
+`tests/test_runtime_harness.py` + `tests/test_plr_bindings.py`:
+- Pure `decide_phase_duties` preserves high-speed `|cmd|>0.5` throttle/clutch
+  protection (E1's t=263.7 event remains safe) and adds a low-speed (<3 m/s)
+  deadlock escape (`thr>=0.35`, `clu=0.35`); cell4b pose (speed 0.28, cmd
+  -0.99) no longer yields `thr=0`/clutch cut.
+- Pure `plan_unstick_recovery` is progress-aware: varying reverse duration and
+  steering offset; identical pose/waypoint after recovery aborts with structured
+  `FAILURE reason=no_progress_after_unstick` instead of three identical resets.
+  Stalled/telemetry failures now emit `FAILURE reason=...` lines.
+- `Telem` now resolves the 40960-byte mapping by recorded identity/base/name
+  (no random fallback; keyword match or unique printable named candidate),
+  revalidates map presence/name periodically and on identity change, and runs
+  pure `telemetry_sanity_problems` (finite values, speed/rpm/gear/yaw/lap
+  bounds, frozen position while moving, impossible position/speed jumps, wild
+  yaw discontinuity) while accepting legitimate stationary stops. Cell4's
+  runaway sequence is rejected in tests; telemetry failure cleanly aborts.
+- `build_scratch_plr`/`validate_plr_profile`/`historical_plr_preset` build and
+  validate scratch profiles from the documented preset (backup, sanitized
+  diff/hash, exact Track/AI/vehicle match, G/J/F/Q/W/S bindings); driver logs
+  `PLR validation: OK` and aborts on `plr_layout_mismatch`.
+- `gtr2_x11_nav.send_key` defaults to `KEY_HOLD=0.35 s` (CLI `--key-hold`) and
+  logs `send_key name=... keycode=... hold=... release=...`; E2 uses this long
+  hold on `No AI Control="0"`.
+- Truth corrections: `docs/runtime-acceptance-plan.md` and
+  `docs/format-findings.md` now qualify the unverified converted-GTL
+  NTHockenheim lap claim (`drive_pilotfix1.log` ends t=237.39 without explicit
+  `LAP COMPLETE`); stock `drive_v3_1.log`/`drive_bonus2.log` and E1 remain
+  separate verified records. No runtime attempts consumed by Phase 1a.
