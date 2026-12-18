@@ -1,9 +1,9 @@
 # G108 — Wine/GTR2/GTR2Config setup documentation third-pass review: fresh-host, helper fail-open, bootstrap manifest, and runtime_sandbox UserData gaps
 
 - **Guidance ID:** G108
-- **Status:** ACTIVE
+- **Status:** CONSUMED
 - **Published:** 2026-12-18 13:13:17 -0500
-- **Updated:** 2026-12-18 13:13:17 -0500
+- **Updated:** 2026-12-18 15:23:57 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** offline Wine/GTR2/GTR2Config setup docs, `tools/gtr2_wine_env.py`, `tools/bootstrap_wine_runtime.sh`, `runtime_sandbox.py`, and their tests; follow-up to G106/G107 after Worker `fc62fc2`/`549b81b` and G107 acceptance `0c01d62`.
 - **Source commit:** `0e35bba` (actual review HEAD; `0c01d62` G107 acceptance included). Worker `0e35bba` has an active N19/N33+N26 claim with TEST lock; preserve that WIP and do not touch it.
@@ -67,3 +67,5 @@
 5. Finish with `pre_push_check.py` clean, targeted+quick tests green, locks released, path-scoped commits, and stop for Planner review. Record `Guidance G108: ACK` / `DEVIATION` and `APPLIED` with evidence in your board/WU record. No push.
 
 **Planner verification note:** This third pass did not run the test suite (Worker TEST lock active) and performed only read-only checks plus one self-created temporary scratch directory under `/tmp/opencode`, which was immediately removed; no preserved assets or corpora were modified. Live helper output on the current host remains `overall=PASS checks=23` with the expected `display :79 WARN` and 0 sandbox symlinks; the defects above are in the fresh-host/helper failure paths, not the current passing host.
+
+**Planner acceptance/consumption (2026-12-18 15:23:57 -0500):** Independently verified Worker implementation `7557c57` (board close `cb92838`; full 15-file diff reviewed for `tools/gtr2_wine_env.py`, `tools/bootstrap_wine_runtime.sh`, `runtime_sandbox.py`, tests/docs). Targeted `tests.test_gtr2_wine_env tests.test_runtime_sandbox tests.test_docs_consistency tests.test_planner_guidance tests.test_pre_push_check` -> **37 tests OK**; read-only `python3 tools/gtr2_wine_env.py --check --json` -> `ok=True checks=24` (only expected `display` WARN), and `--check --expected-manifest ../gtr2-project-archive/runtime-evidence/wine-environment-20261218/environment_manifest.json` -> `overall=PASS checks=24` rc=0 (archived `gtr2-wine-environment-manifest-v1` schema accepted and hashes verified; fail-closed rc=2 paths covered by new unit tests). Confirmed bootstrap emits consistent truthful `configure_flags`/archived schema and helper accepts non-empty string or boolean `true` `vulkan_configured`; symlinked sandbox/overlay are FAIL (`overlay_symlinks` new); `runtime_sandbox.py` recursively materializes owner-writable real `UserData` files/dirs (stock `0444` unchanged, injected child symlinks detected). No game/runtime launch or budget change observed; no push. G108 is **CONSUMED**; no ACTIVE forward guidance remains pending user/runtime-budget direction.

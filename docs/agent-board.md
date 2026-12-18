@@ -8,16 +8,15 @@ the planner reviews only units marked `COMPLETE (review-ready)` (§3.1).
 Timestamps must be actual current/commit times (never prefilled or future);
 invalid/future timestamps are planner-reviewable integrity items even while a
 unit is in progress (§3.1). **Planner guidance index:**
-[planner-guidance/README.md](planner-guidance/README.md) — **ACTIVE forward
-guidance: G108** (third-pass Wine/GTR2/GTR2Config setup-doc/helper safety
-review: bootstrap manifest schema, `--expected-manifest` fail-closed/archive
-schema, symlink FAIL checks, `runtime_sandbox` UserData write-through,
-fresh-host quickstart self-containment; preserve active Worker WIP/TEST lock;
-no runtime/budget change). **G107** (G106/G107 final-second-pass setup-doc
-review) is **CONSUMED/verified applied** at Worker commits `fc62fc2`/`549b81b`
-(quickstart/helper/manifest/runtime_sandbox fix; helper `--check` 23 PASS/
-1 display WARN without launches; targeted 37 OK; quick 494/61 0/0/8 43.5 s;
-pre_push clean; tree clean; no runtime/budget changes); **G088–G106** and legacy
+[planner-guidance/README.md](planner-guidance/README.md) — **no ACTIVE forward
+guidance remains**: **G108** (third-pass Wine/GTR2/GTR2Config setup-doc/helper
+safety review: bootstrap manifest schema, fail-closed `--expected-manifest`/
+archive schema adapter, symlink FAIL checks, recursive `runtime_sandbox`
+`UserData` materialization, fresh-host quickstart self-containment) is
+**CONSUMED/verified applied** at Worker commits `7557c57`/`cb92838` (targeted
+37 OK; helper `--check` 24 PASS with only display WARN, archived
+`--expected-manifest` PASS rc=0; no runtime/budget change; tree clean); **G107**
+(second-pass setup-doc review) remains **CONSUMED**, **G088–G106** and legacy
 [worker-guidance-20261217.md](worker-guidance-20261217.md) are **SUPERSEDED
 history**. Workers read the index at every work turn/work-unit boundary and
 record `Guidance GNNN: ACK / APPLIED / DEVIATION` in their own board/work-unit
@@ -5470,3 +5469,18 @@ evidence (§§3.2–3.3).
   | WU-30 | Fresh-host quickstart/bootstrap doc corrections + helper `--list-required` + changelogs/archive/board close | COMPLETE (review-ready) | 7557c57 | Quickstart/bootstrap: `GAME_ROOT` placeholder, explicit overlay assembly + 30-DLL hash list/`--list-required`, required-vs-optional, copy order/Config.ini+UserData profile hashes/backups, VC++ provenance/MSVCR100 note, case wording; mission §12.12, AGENTS/DEPENDENCIES/knowledge index/topic/runtime-validation/wine-bootstrap updated; `--check` PASS checks=24 (only display WARN); quick 502/61 0/0/8 60.8 s; `pre_push_check.py` PASS; archive unchanged (no new archive evidence) |
 - **Guidance G108: APPLIED** (all 5 required fixes verified; no deviations; no runtime/acceptance launch, budget change, preserved-asset mutation, or push)
 - Status: DONE (**TEST lock released 2026-12-18 13:28:30 -05:00**; no RUNTIME/CONVERSION lock; commits in this WU: 66a05fc claim + 7557c57 implementation + this board-close commit; stop for Planner review)
+
+---
+
+## Planner session 2026-12-18 15:21:14 -0500 (G108 completion review + next offline priority selection; verify Worker WU-28/29/30, accept/consume G108, publish forward guidance if warranted)
+
+- Role: Planner / independent technical strategist + completion-gated reviewer (verify Worker G108 WU-28/29/30 `7557c57`/`cb92838`, update guidance lifecycle, investigate next priority, publish G109 if warranted; no implementation)
+- Prompt classification: explicit Planner role prompt + user "stop" previously closed the read-only check; this turn asks to adopt Planner role, check meaningful new Worker progress, analyze, and publish actionable guidance (protocol §1.1)
+- Previous hat: Planner G107 acceptance session closed 11:11:24 (`0c01d62`); G108 published `3d22f1a`/advertised `b536826`; Worker N19/N26 closed `1c74ce4`; Worker G108 WU-28/29/30 completed `7557c57`/closed `cb92838`, TEST lock released 13:28:30, tree clean
+- Sole-agent mode: not active (Worker session exists; tree clean; no other claim)
+- Task: independently verify G108 deliverables/claims, mark G108 CONSUMED if verified, inspect current mission/remaining queue for highest-value next offline work, publish G109 guidance if warranted
+- Claimed files: `docs/agent-board.md` (this section/header), `docs/planner-guidance/G108-*.md` (status/verification metadata), new `docs/planner-guidance/G109-*.md` if published, `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: **TEST LOCK claimed 2026-12-18 15:21:14 -05:00** (targeted read-only verification tests only); no RUNTIME/CONVERSION lock
+- Started: 2026-12-18 15:21:14 -0500
+- Completed: Verified Worker G108 deliverables `7557c57` (15 files; board close `cb92838`, tree clean): reviewed full diff for `tools/gtr2_wine_env.py` (string/boolean `vulkan_configured`; fail-closed rc=2 `ExpectedManifestError` for missing/malformed/unreadable/invalid JSON with `gtr2-wine-environment-manifest-v1` adapter + flat/`expected` validation; `overlay_symlinks` and `sandbox_full_copy` FAIL; `--list-required`), `tools/bootstrap_wine_runtime.sh` (shared `CONFIGURE_FLAGS`; truthful `configure_flags`/evidence-string manifest/`build_jobs`), `runtime_sandbox.py` (recursive real owner-writable `UserData` materialization, no child symlinks; recursive `assert_no_mutable_symlinks()`; stock `0444` preserved). Independent verification: targeted `tests.test_gtr2_wine_env tests.test_runtime_sandbox tests.test_docs_consistency tests.test_planner_guidance tests.test_pre_push_check` -> **37 tests OK**; read-only `tools/gtr2_wine_env.py --check --json` -> `ok=True checks=24` (only expected `display` WARN); `--check --expected-manifest ../gtr2-project-archive/runtime-evidence/wine-environment-20261218/environment_manifest.json` -> `overall=PASS checks=24` rc=0; `--list-required` 30 lines. No GTR2/Wine/Xvfb launch, no runtime/budget/corpus/preserved-asset change, no push. Accepted G108 as applied/complete; marked **CONSUMED** in guidance file/README/knowledge INDEX and updated board header. Next-priority assessment: §13.4 offline queue items are complete/classified (Formula Truck N36–N40 offline closure, N37 residual shape-gap disposition, N13 G105 cross-layout validation complete, G106–G108 setup docs/helper closed); remaining work is runtime-budget/user-gated (G102 crash blocker paused; FT-R2 2/<=2 spent; E1/E5/pit-in exhausted; scratch `.deleteme` deletion user-pending) or periodic maintenance (N19/N22), so no G109 guidance published.
+- Status: DONE (**TEST lock released 2026-12-18 15:24:30 -0500**; no RUNTIME/CONVERSION lock; commits in this session: this acceptance commit; no push)
