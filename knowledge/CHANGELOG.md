@@ -1,5 +1,22 @@
 # Knowledge changelog
 
+## 2026-12-18 00:24:11 -0500
+- N41/PLAY-1 Phase 1 E1 attempt 1 PASS (G088 baseline; G089 ACK): standalone
+  Wine 11.22 + DXVK, stock Ferrari 360 Modena + stock Anderstorp GP, scratch
+  PLR documented preset (Basic=1/Shift=0/AutoClutch=0/MouseSteer+Throttle=1/
+  NoAI=0, original restored). `gtr2_drive_linux.py` pit exit t=144.4 s,
+  `LAP COMPLETE 0->1` t=273.5 s (historical 276.9 s; main=777/pit=284/lap=4019,
+  max 31.51 m/s), 0 minidumps, 0 trace error/warning/fail lines, telemetry
+  name Ferrari 360 Modena/base 0x7230000/0 anomalies, screenshots nonblack
+  95.2-97.6%, CSV path 4,156.3 m. Evidence
+  `runtime-evidence/playability-e1-stock-full-lap-20261218/`; archive synced
+  2,100 entries / 151,572,689 bytes; RUNTIME lock released; stock E1 1/<=4,
+  converted full-lap 3/4 and pit-in 4/4 unchanged; docs/guidance/coverage
+  17 OK. G089 (ACTIVE) supersedes G088 Phase-1 ordering; next is Phase 1a
+  offline harness hardening (controller deadlock/recovery, telemetry mapping
+  validation/re-resolution, PLR/input helper + long-hold AI toggle, stale GTL
+  claim correction + tests), then Phase 1b hardened E1/E2.
+
 ## 2026-12-18 00:18:30 -0500
 - Independent Planner review of N41/PLAY-1 Phase 0 evidence: confirmed
   controller deadlock (cell4b), cached telemetry-map artifact (cell4),

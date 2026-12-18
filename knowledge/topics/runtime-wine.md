@@ -298,3 +298,29 @@ Read-only audit before Phase 1 runtime attempts (0 attempts spent; evidence
   reconstructed; E4/E5 converted-content laps require board pre-registration
   + explicit planner/user budget direction (attempt 4 reserved; pit-in 4/4
   closed unchanged). See `phase1_preregistration.json`.
+
+## N41/PLAY-1 Phase 1 E1 stock full-lap control PASS (2026-12-18, guidance G088)
+
+Under standalone Wine 11.22 + DXVK, stock Ferrari 360 Modena + stock Anderstorp
+GP (`3ANDERSTORP.trk` + `3Anderstorp.AIW`) completed an automated full lap on
+**E1 attempt 1** (stock calibration; separate from converted full-lap 3/4 and
+pit-in 4/4). Scratch PLR derived from the documented historical driving preset
+(`Basic Controls=1`, `Shift Mode=0`, `Auto Clutch=0`, `Mouse Steering=1`,
+`Mouse Throttle=1`, `No AI Control=0`; G/J/F/Q/W/S bindings; exact Track/AI/
+Vehicle match; original sandbox PLR backed up and restored). `gtr2_drive_linux.py`
+logged `pit exit -> main lap=0` at t=144.4 s and **`LAP COMPLETE 0->1` at
+t=273.5 s** (historical `drive_v3_1.log`: pit exit 144.4 s, lap complete
+276.9 s; same `main=777 pit=284 lap=4019`, max speed 31.51 m/s). Telemetry
+name `Ferrari 360 Modena`, base `0x7230000`, 0 anomalies (no cell4-style map
+divergence), 0 minidumps, 0 trace error/warning/fail lines, screenshots
+nonblack 95.2–97.6%, CSV path 4,156.3 m. Evidence:
+`../gtr2-project-archive/runtime-evidence/playability-e1-stock-full-lap-20261218/`
+(`summary.json`, CSV/out/trace/log/screenshots/PLR/setup). This re-establishes
+the stock scripted full-lap control baseline under the current runtime; E2
+(scratch `No AI Control="0"` AI-control test) is next. Wine evidence, not native
+Windows; converted-content playability remains unproven. **Guidance G089**
+(published 2026-12-18 00:16:21, ACTIVE, supersedes G088 Phase-1 ordering)
+requires Phase 1a offline harness hardening (controller deadlock/recovery fix +
+tests, telemetry mapping validation/re-resolution + sanity guards, PLR/input
+helper + >=0.3 s AI-toggle hold, stale converted-GTL claim correction) before
+further stock runtime calibration; E4/E5 converted laps remain budget-gated.
