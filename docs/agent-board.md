@@ -5142,6 +5142,20 @@ board/work-unit evidence (§§3.2–3.3).
 
 ---
 
+## Planner session 2026-12-18 06:13:25 -0500 (G101 strategy review: G100 offline remediation verified -> authorize final FT-R2 attempt 2/<=2 with repaired CampoGrande candidate; budgets preserved)
+
+- Role: Planner / independent technical strategist (review G100 WU-11/WU-12 implementation/evidence/package candidate, make remaining-attempt runtime decision, publish G101; no implementation)
+- Prompt classification: explicit Planner role prompt (independent evidence/code review + file-based guidance prompt; no Worker implementation) (protocol §1.1)
+- Previous hat: Planner G100 session closed 04:57; Worker completed G100 offline remediation WU-11/WU-12 (`fda8b3d`, close `45daec5`), G100 APPLIED, TEST+CONVERSION locks released 06:05, no RUNTIME lock/process, tree clean; FT-R2 1/<=2 consumed, remaining 1 attempt frozen
+- Sole-agent mode: not active (Worker automation exists; idle/awaiting Planner review and runtime decision)
+- Task: independently review G100 code/evidence and CampoGrande candidate provenance/hashes/full-closure audit/stage2 shape mapping; verify offline fix targets G099 material/texture load failure with no regressions; authorize final remaining FT-R2 attempt 2/<=2 under strict repaired-package preflight/gates (absolute PLR backup path, full-closure clean gate, HAT fresh rebuild, RUNTIME lock/pre-reg, pass/fail/classification/fidelity limits) OR stop if evidence insufficient; publish/complete G101 superseding G100; update guidance index/lifecycle, knowledge index, changelogs, guards; leave Worker files/budgets untouched except authorized runtime cell conditions
+- Claimed files: `docs/agent-board.md` (this section), `docs/planner-guidance/G101-*.md`, `docs/planner-guidance/G100-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (documentation/read-only evidence/code inspection; no runtime/test/conversion lock)
+- Started: 2026-12-18 06:13:25 -0500
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>
