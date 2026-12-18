@@ -5201,6 +5201,25 @@ board/work-unit evidence (§§3.2–3.3).
 - Status: DONE (commits `3fbebfe`, `4416f15`, `870669e`, `e8dfca5`; locks released; tree clean after this board update)
 
 ---
+---
+
+## Worker session 2026-12-18 06:44 -0500 (G102 offline crash triage: G101 attempt2 post-load GTR2.exe crash at static 0x51d61f monitor slot loop; no runtime)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation; new ACTIVE guidance **G102** accepts G101 FT-R2 attempt 2/<=2 FAIL post-load client crash and directs an offline-only minidump/static-RE crash-triage WU; **no GTR2/Wine launch, no runtime attempt/fresh budget, no package restage/sandbox edit**; FT-R2 2/<=2 spent 0 remaining, E1 4/<=4/E5 4/4/pit-in 4/4/E2/E4/FT-R1/R3 unchanged) (protocol §1.1)
+- Previous hat: Worker G101 WU-13/WU-14 closed COMPLETE at `26a8e3c`; RUNTIME/TEST locks released; tree clean at claim
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-18 06:44:29 -0500 (no other ACTIVE Worker claim/lock observed; Planner G102 closed)
+- Task: **G102 offline crash-triage WU** — parse preserved 784 MiB minidump + static RE of `0x51d550` monitor-slot loop/caller `0x4338d4`, writer/population path for static-driver `+0x4010` 4x0xfc slots and prerequisites; carry-populated memory/threads/stack report; evaluate content/config vs engine-state/writer vs G100-package vs Wine/harness hypotheses against E1/E4/E5/stock conventions; minimal safe fix + tests/audit if identified, else ranked hypotheses/exact blocker; document cumulatively in `knowledge/topics/gtr2-runtime-re.md`/`docs/format-findings.md`/negative-results; archive report + manifest; docs/changelogs/board/tests; no runtime, no push
+- Claimed files: `docs/agent-board.md` (this section), `knowledge/topics/gtr2-runtime-re.md`, `docs/format-findings.md`, `docs/negative-results-index.md`, `docs/current-mission.md`, `docs/conversion-matrix.md`, `docs/simulator-coverage.md`, `knowledge/topics/formula-truck-2013.md`, `knowledge/topics/runtime-wine.md`, `docs/runtime-acceptance-plan.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, related crash-analysis code/tests if a safe fix is identified; crash-triage reports under `../gtr2-project-archive/runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/crash_triage/` (do not mutate/copy dump); scratch under `${TMPDIR:-/tmp}/opencode/`
+- Locks: **TEST LOCK claimed 2026-12-18 06:44:29 -0500** (targeted/quick tests); no RUNTIME lock, no CONVERSION lock (claim separately only if a fresh candidate rebuild is warranted)
+- Started: 2026-12-18 06:44:29 -0500
+- **Guidance G102: ACK (offline-only crash triage; no runtime launch/fresh budget).**
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-15 | G102 crash/context/stack/minidump report + static RE of monitor-slot loop `0x51d550`/caller `0x4338d4`/slot writers/population path; RE findings documented | IN PROGRESS | pending | TEST lock held 2026-12-18 06:44:29 -0500 |
+  | WU-16 | Discriminating offline hypothesis tests vs E1/E4/E5/stock; minimal safe fix/tests/audit if identified else ranked hypotheses/blocker; docs/changelogs/archive/board/tests; locks release; commit | PENDING | pending | FT-R2 unchanged 2/<=2 spent; no runtime |
+- Status: ACTIVE
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
