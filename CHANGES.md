@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-18 01:08:21 -0500 - N41/PLAY-1 Phase 1b hardened E1 regression attempt 3/<=4 PASS with exact archived E1 PLR
+
+- **Hardened E1 retry attempt 3/<=4 PASS** under standalone Wine 11.22 + DXVK: stock Ferrari 360 Modena + stock Anderstorp GP, **byte-identical archived E1 PLR** `Shovas.PLR.e1` (sha256 `c4ecbbc9...` asserted, `validation_problems=[]`, expected_car+historical preset+expected_sha256; original sandbox PLR restored `6ae42ab9...`), hardened driver `f763c4d`: `pit exit -> main lap=0` t=143.3 s, **`LAP COMPLETE 0->1` t=272.2 s** (E1-1 273.5 s), path 4,158.4 m, max 31.45 m/s; telemetry `Ferrari 360 Modena` base `0x7470000`, mapping/window/validator checks valid through samples 13,300+ with no validator failures; 0 minidumps, 0 trace error/warning/fail lines; screenshots nonblack 95.2–97.6%. No regression vs E1-1 and no validator false positive.
+- Evidence archived `../gtr2-project-archive/runtime-evidence/playability-e1-hardened-regression-20261218/attempt3_pass/` (`summary.json`, CSV/out/trace/logs/screenshots/PLR setup); archive synced **2,126 entries / 158,189,211 bytes**. Stock E1 attempts **3/<=4** used (attempt1 PASS, attempt2 FAIL harness validator, attempt3 PASS); converted full-lap 3/4 + reserved attempt 4 and pit-in 4/4 unchanged. RUNTIME lock released; docs N41 row/card/Sprint 7 + runtime-wine topic + changelogs updated; next **E2** on exact E1 PLR (`No AI Control=0`, verified 0.35 s hold, driver-inputs-off helper).
+
 ## 2026-12-18 01:00:21 -0500 - N41/PLAY-1 G091+G092 offline corrections implemented (cadence-aware rolling telemetry, unstick-limit FAILURE, mapping tie, setup cleanup, exact-PLR hash)
 
 - **Guidance G092: ACK → APPLIED** (G091 items carried forward; G092 active supersedes G090/G091; no runtime attempts consumed).

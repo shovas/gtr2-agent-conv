@@ -1,5 +1,17 @@
 # Knowledge changelog
 
+## 2026-12-18 01:08:21 -0500
+- N41/PLAY-1 Phase 1b hardened E1 regression attempt 3/<=4 PASS (G092 gate):
+  byte-identical archived E1 PLR `c4ecbbc9...` asserted/validated/restored,
+  stock Ferrari 360 + stock Anderstorp under standalone Wine 11.22+DXVK,
+  hardened driver `f763c4d`: pit exit t=143.3 s, `LAP COMPLETE 0->1` t=272.2 s
+  (E1-1 273.5), path 4,158.4 m, max 31.45 m/s, telemetry base 0x7470000
+  checks valid through sample 13,300+, 0 minidumps, 0 trace errors, nonblack
+  95.2-97.6%. Evidence
+  `runtime-evidence/playability-e1-hardened-regression-20261218/attempt3_pass/`;
+  archive synced 2,126 entries / 158,189,211 bytes; stock E1 3/<=4, converted
+  3/4 + attempt 4 reserved, pit-in 4/4 unchanged; next E2 on exact E1 PLR.
+
 ## 2026-12-18 01:00:21 -0500
 - N41/PLAY-1 G091+G092 offline corrections implemented (G092 ACK/APPLIED;
   no runtime attempts): `TelemetryWindowValidator` rolling-window frozen

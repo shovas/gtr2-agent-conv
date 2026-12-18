@@ -390,5 +390,19 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
   - Guidance current authority is **G092 ACTIVE** (G091/G090/G089/G088
     historical); N41 row/card/Sprint 7, negative-results index, changelogs,
     and testing-protocol quick counts updated. No runtime attempts consumed by
-    G091/G092 offline WU; E1 attempt 3/<=4 remains gated on quick green with
-    exact archived E1 PLR (`c4ecbbc9...`), then E2.
+    G091/G092 offline WU.
+- **Phase 1b hardened stock E1 regression attempt 3/<=4 PASS (2026-12-18):**
+  byte-identical archived E1 PLR (`Shovas.PLR.e1` sha `c4ecbbc9...` asserted,
+  `validation_problems=[]`, original sandbox PLR restored `6ae42ab9...`),
+  stock Ferrari 360 Modena + stock Anderstorp GP, hardened driver `f763c4d`:
+  `pit exit -> main lap=0` t=143.3 s, **`LAP COMPLETE 0->1` t=272.2 s** (E1-1:
+  273.5 s), path 4,158.4 m, max 31.45 m/s, telemetry `Ferrari 360 Modena`
+  base `0x7470000`; rolling-window/validator checks valid through samples
+  13,300+, no validator failures; 0 minidumps, 0 trace error/warning/fail
+  lines; screenshots nonblack 95.2–97.6%. Evidence
+  `../gtr2-project-archive/runtime-evidence/playability-e1-hardened-regression-20261218/attempt3_pass/`
+  (`summary.json`, CSV/out/trace/logs/screenshots/PLR setup). Stock E1
+  attempts 3/<=4 used (attempt1 PASS, attempt2 FAIL harness validator,
+  attempt3 PASS); converted full-lap 3/4 + attempt 4 reserved and pit-in 4/4
+  unchanged. Hardened harness is now regression-anchored; next is E2
+  AI-control toggle on exact E1 PLR.
