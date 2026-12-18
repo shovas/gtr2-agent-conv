@@ -4903,6 +4903,26 @@ board/work-unit evidence (§§3.2–3.3).
 
 ---
 
+## Worker session 2026-12-18 02:19 -0500 (N41/PLAY-1 G096 offline E5-failure hardening: pit-exit controller + 3D/off-surface telemetry + Velopark corner geometry audit)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation; new ACTIVE guidance **G096** accepts E5 4/4 FAIL classification, forbids converted retry under exhausted budget, directs bounded offline controller/telemetry/geometry hardening WU then resume deferred offline N37–N40; supersedes G095) (protocol §1.1)
+- Previous hat: prior worker session 02:00 closed (G095 E5 attempt 4/4 FAIL WU complete at `644b903`; attempt consumed 4/4; RUNTIME lock released; tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-18 02:19:58 -0500 (no other ACTIVE claim observed)
+- Task: **G096 offline hardening WU (no runtime attempts / no package edits)** — (A) controller pit-exit/narrow-track corridor/lateral/curvature + speed-aware pit/merge/box throttle-clutch escape + explicit off-lane structured failure `off_track_corridor` with pure tests/replays preserving E1/E4; (B) log 3D `y`/vertical motion + pure off-surface/free-fall validator/classification `off_surface_free_fall` with synthetic Velopark/cell4/E1-E4 tests; (C) read-only Velopark inner pit-exit corner (wp249–256) geometry/collidable/HAT/width audit archived; (D) docs/mission/negative-results/topic/changelogs truth closure; quick tier green; **no runtime lock, no runtime attempts, no package edits, no converted Velopark retry**.
+- Claimed files: `gtr2_drive_linux.py`, `tests/test_runtime_harness.py`, `docs/current-mission.md`, `knowledge/topics/runtime-wine.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); audit/evidence under `../gtr2-project-archive/runtime-evidence/playability-e5-offline-hardening-20261218/` (outside git)
+- Locks: **TEST LOCK claimed 2026-12-18 02:19:58 -0500** for targeted/quick tier (release on WU completion); **no RUNTIME/CONVERSION locks** (offline-only; no runtime attempts/package edits)
+- Started: 2026-12-18 02:19:58 -0500
+- **Guidance G096: ACK → APPLIED** (read complete G096 at boundary; E5 4/4 exhausted/no retry accepted; proceeding with offline hardening only).
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | G096 §§2A-D offline controller/telemetry/geometry/docs hardening with pure tests/replays and quick tier green; no runtime/package edits | IN PROGRESS | none | board claim at 2026-12-18 02:19:58 -0500 |
+  | WU-2 | Resume deferred offline N37–N40 queue if no fresh runtime budget (separate WU after WU-1 commits clean) | PENDING | none | G096 §3; offline-only status |
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>
