@@ -29,7 +29,7 @@ _EMBEDDED_CONFIG_SUFFIXES = frozenset({
     ".rcd", ".veh", ".car", ".cas", ".aud", ".dmg", ".hed", ".sp",
 })
 
-_KNOWN_EMBEDDED_EXE_NAMES = ("ams.exe", "gsc.exe", "marcas.exe", "gsc2012.exe")
+_KNOWN_EMBEDDED_EXE_NAMES = ("ams.exe", "gsc.exe", "marcas.exe", "gsc2012.exe", "ftruck.exe")
 
 # Cache decoded vehicle configs per executable path/mtime/size.
 _EMBEDDED_CACHE: dict[tuple[str, int, int], "EmbeddedVehicleResources"] = {}

@@ -1,10 +1,11 @@
 # Formula Truck 2013 corpus (`../isimotor/FormulaTruck2013`)
 
-Refresh date: **2026-12-17 22:22–22:28 -0500**. Read-only inventory/probe;
-no source files were modified, extracted into the repo, or executed. This topic
-answers what is present, what format evidence we have, what is still unknown,
-and what it means for the project goal of converting every isiMotor-lineage
-simulator to GTR2.
+Refresh date: **2026-12-17 22:22–22:28 -0500**. Probe update: **2026-12-17
+23:15 -0500** (N36/FT-1 bounded read-only probe gate passed; see §3/§4 and
+archived report). Read-only inventory/probe; no source files were modified,
+extracted into the repo, or executed. This topic answers what is present, what
+format evidence we have, what is still unknown, and what it means for the
+project goal of converting every isiMotor-lineage simulator to GTR2.
 
 ## 1. Identity and completeness
 
@@ -86,11 +87,33 @@ is read-only.
   `_tires.tbc`, `Plugins\FTruck.dll`, `Plugins\ReizaFTruck.dll`,
   `rFm\reiza1.rfm`, `steam_api.dll`, `.keyMan`, `.globalSettings`, `.index`/
   metadata records.
-- **Not verified yet:** we did not extract/decrypt AXS.GS.0 resources, so we
-  cannot yet claim the embedded `.scn`/`.hdv` payloads decode cleanly or that
-  the GSC/AMS key+mapping path applies unchanged. We did not probe member-level
-  encryption/decryption of MAS payloads or GMT conversion counts. No packaged
-  GTR2 tracks/cars exist and no runtime testing has been done.
+- **N36/FT-1 bounded probe passed (2026-12-17 23:15 -0500; read-only, no
+  conversion/runtime packages):** `FTruck.exe` AXS.GS.0 v2 decodes via the
+  existing GSC-family path: 82 resources, `resource_key_map` 69 entries,
+  `key_list` 79. **All 26 `/Locations/**/*.scn` decode successfully (26/26
+  `CUBEASF`, 26/26 `parse_scn`), map to all 26 AIW layout dirs (25 exact stems;
+  `CuritibaFTruckAlt` -> embedded `curitibaftalt.scn` fallback), and all 187
+  MASFile references (67 unique) resolve to loose MAS files (`ReizaCommon/`,
+  `Shared/`, location archives; 0 unresolved).** **All 38 embedded `/Vehicles/**`
+  configs decode to valid text (10 `.gen`, 9 `.hdv`, 7 `.sfx`, 9 `.pm`, 2
+  `.tbc`, 1 `.ini`; 0 decode/text-gate failures);** all 27 `.veh` parse and
+  HDVehicle/Graphics/Sounds/Spinner/Cameras/HeadPhysics/Cockpit refs resolve
+  loose or embedded (0 missing). Bounded MAS samples: `Vehicles/cmaps.mas`
+  (type-1, 16 textures), `Vehicles/rFHUD.mas` (type-1, 17 TGA),
+  `Locations/Jacarepagua/JacarepaguaOvalMesh.MAS` (type-1, 239 GMTs, 5 sampled
+  small GMTs read/decompressed and `gmt_semantic.decode_gsc_member` decoded
+  with plausible finite positions/faces; `gsc_survey.classify` signature
+  "Game Stock Car: Formula Truck", decrypt ok). Text parsers verified on
+  AIW (942 waypoints/132 branches), GDB (42 keys), CAM (59 cameras), CIN
+  (12 events), VEH (24 keys), RCD (28/28 driver files parsed), TDF (21 keys;
+  old implicit globals lack `[trackvars]`, advisory). Generic
+  `source_vfs.find_embedded_exe` now recognizes `ftruck.exe` case-insensitively
+  over uppercase `Gamedata` (synthetic fixture test added). Report:
+  `../gtr2-project-archive/conversion-reports/vehicles/formula_truck2013_format_probe_20261217.json`.
+  **Still ungenerated/unmeasured:** no track/car GTR2 packages yet; full
+  26-layout/27-vehicle conversion counts, audio/UI staging, install-tree audit
+  and runtime validation remain N37–N40. Probe only decoded bounded resources
+  in memory; no raw payloads stored in repo.
 
 ## 4. What this means for our project goals
 
@@ -117,12 +140,14 @@ is read-only.
    those 26 `.scn` and embedded `.hdv`/`.gen`/`.tbc` resources (keys, LZMA/LZ4
    modes, text/geometry sanity), track and car conversion claims must stay
    unmeasured.
-4. **Next bounded work (not yet executed):** probe `gsc_exe_tool`/`source_vfs`
-   embedded-resource resolution on one layout + one truck, confirm MAS member
-   format/encryption and AIW/GDB text parse, then add Formula Truck to the
-   coverage/denominator-driven conversion plan as a Reiza-family candidate
-   workstream. Do not spend runtime attempts or claim playability from this
-   inventory.
+4. **Next bounded work after N36 gate pass:** N37/FT-2 track pipeline (prototype
+   one layout using `track_to_gtr2` embedded scene `embedded:FTruck.exe:...`,
+   then 26 layouts in the 5 location batches from
+   `docs/formula-truck-2013-integration-plan.md`) and N38/FT-3 vehicle pipeline
+   (register family, use embedded configs, 27 `.veh`/28 `.rcd`, PaceCar
+   collision accounting), followed by N39/N40 metadata/install-tree/coverage
+   closure. No conversion or runtime claims from the probe; runtime stays in
+   N17/N18 with separate pre-registration.
 
 ## 5. Related docs
 

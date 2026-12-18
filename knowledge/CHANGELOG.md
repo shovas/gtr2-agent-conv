@@ -1,5 +1,17 @@
 # Knowledge changelog
 
+## 2026-12-17 23:18:11 -0500
+- Formula Truck N36/FT-1 read-only probe gate PASSED and mission cards
+  integrated into `docs/current-mission.md` N36–N40 queue/cards/sprint 6:
+  `FTruck.exe` v2 82 resources (keymap69/keylist79); 26/26 embedded scenes
+  decode CUBEASF/parse/map 26 layouts; 67 unique/187 MASFile refs resolve loose;
+  38/38 embedded vehicle configs decode text; 27/27 `.veh` refs resolve
+  loose/embedded; 3 type-1 MAS archives readable with 5/5 sampled GMTs
+  GSC-decoded plausible; AIW/GDB/CAM/CIN/TDF/VEH/RCD parsers OK; generic
+  `find_embedded_exe` adds `ftruck.exe` + synthetic test. Report
+  `conversion-reports/vehicles/formula_truck2013_format_probe_20261217.json`;
+  topic/coverage/matrix updated; N37–N40 OPEN; no conversion/runtime claim.
+
 ## 2026-12-17 23:09:47 -0500
 - Added `docs/formula-truck-2013-integration-plan.md` (indexed; linked from
   `knowledge/topics/formula-truck-2013.md`): proposed N36–N40 / FT-1..FT-5

@@ -8,10 +8,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from source_vfs import SourceVFS  # noqa: E402
+from source_vfs import SourceVFS, find_embedded_exe  # noqa: E402
 
 
 class SourceVFSTest(unittest.TestCase):
+    def test_find_embedded_exe_discovers_formula_truck_uppercase_gamedata(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            vehicle = root / "Gamedata" / "Vehicles" / "Car"
+            vehicle.mkdir(parents=True)
+            exe = root / "FTruck.exe"
+            exe.write_bytes(b"prefixAXS.GS.0suffix")
+            self.assertEqual(find_embedded_exe(vehicle).resolve(), exe.resolve())
+            # A non-container EXE with the same name is rejected.
+            exe.write_bytes(b"not a container")
+            self.assertIsNone(find_embedded_exe(vehicle))
+
     def test_overlay_precedence_and_collision_reporting(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

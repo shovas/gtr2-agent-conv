@@ -2540,8 +2540,10 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 `docs/windows-dependency-classification.md` and `docs/wine-runtime-bootstrap.md`.
 
 **Reader's map (2026-12-15 investigation):**
-- §13.1 is the master queue (N1–N34; existing N1–N23 cards in §13.2 remain authoritative
-  for their original objective/evidence).
+- §13.1 is the master queue (N1–N40; existing N1–N23 cards in §13.2 remain
+  authoritative for their original objective/evidence; N36–N40 are Formula
+  Truck 2013 integration cards with full plan in
+  `docs/formula-truck-2013-integration-plan.md`).
 - §13.4.1 lists the **verified remaining work** for every existing task N1–N23 after the
   2026-12-15 audit, including stale-doc/dashboard fixes and concrete next actions.
 - §13.4.2 gives full task cards for the new supplemental packages **N24–N34**.
@@ -2589,6 +2591,12 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 | N33 | P2 | Test-tier measurement reconciliation & skipped-test audit | N19 | bounded session | **DONE 2026-12-16**: fresh normal 74 modules/562 tests/0 failures/10 skips (550.2 s), quick 51/353/0/8 (63.7 s host load); runner skip-detail bug fixed; exact names/reasons documented in `docs/testing-protocol.md` |
 | N34 | P0 | Bounded new-evidence AMS embedded-config cipher probe + `docs/tools-reference.md` AMS claim reconciliation | N1 | ≤1 bounded session | **DONE 2026-12-15**: `.index` path→GUID + `.keyMan` GUID→key + LZMA decodes all 365 AMS configs; tests/docs updated; source-gap 1,307/1,310; ARC_Camaro clean |
 | N35 | P1 | Residual — converted-track Wine/DXVK 3D frame renders black | N17/N18 | ≤4 one-variable attempts (4/4 used) | **RESOLVED 2026-12-16**: final (4th) attempt with skybox-normalized Velopark TRK (GTR2 `skyboxi` day/night/... hierarchy + `MASFile=skies_north.gtr`) + converted Race07 BMW 320si rendered cockpit/world/sky normally (**97.4% non-black / 22,405 colors** vs v4 black 28.6%/11,903) with drive telemetry (name `BMW 320si E90 2008`, gear 0->1, 17.18 m, max 2.73 m/s, 0 minidumps). Root cause: GSC/rFactor skybox hierarchy `skyboxi Render=False -> CLOUDS -> Sky` invalid in GTR2; fixed in `track_to_gtr2._normalize_track_skybox` (v5 regen `skybox_normalization` fired, TRK byte-identical to tested variant; other files = v4). Evidence `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`; archive synced 1,952 entries/120,646,238 bytes; attempt accounting: 4/4 valid one-variable attempts (malformed first variant build was a harness bug, not counted); planner #13 scope check 2026-12-16 confirmed other generators unaffected |
+
+| N36 | P1 | Formula Truck 2013 bounded embedded/MAS/format probe (FT-1) | — | ≤1 bounded session | **DONE 2026-12-17**: gate **PASSED** — AXS.GS.0 v2 82 resources (keymap 69/keylist 79); 26/26 embedded scenes decode+CUBEASF+parse and map 26/26 layouts (25 exact stem, CuritibaFTruckAlt fallback); 67/67 unique/187/187 scene MASFile refs resolve loose; 38/38 embedded vehicle configs decode to text (10 gen/9 hdv/7 sfx/9 pm/2 tbc/1 ini) and 27/27 `.veh` parse with 0 missing refs; cmaps/rFHUD/JacarepaguaOvalMesh type-1 archives readable and 5/5 sampled GMTs GSC-decoded plausible; AIW/GDB/CAM/CIN/TDF/VEH/RCD parsers OK; `find_embedded_exe` adapter adds `ftruck.exe`; report `conversion-reports/vehicles/formula_truck2013_format_probe_20261217.json`; no conversion/runtime claim |
+| N37 | P1 | Formula Truck 2013 track pipeline + all 26 AIW-bearing layouts regenerated/audited (FT-2) | N36 | 2–3 sessions | **OPEN**: plan `docs/formula-truck-2013-integration-plan.md` §4; prototype then 5 location-grouped batches (FT-T1 Brasilia/BuenosAires 6; FT-T2 CampoGrande/Caruaru/Cascavel/Cordoba 4; FT-T3 Curitiba/Floripa/Goiania/Guapore 5; FT-T4 Interlagos/Jacarepagua/Londrina/Salvador 6; FT-T5 SantaCruz/Spielberg/Taruma/Velopark 5); non-empty TRK refs + 0 problems; harness/source-gap registration; offline Level 4 only if 26/26 |
+| N38 | P1 | Formula Truck 2013 vehicle pipeline + 27 `.veh` / 28 `.rcd` (FT-3) | N36 | 1–2 sessions | **OPEN**: plan §4; register family, embedded config overlay, 26 truck + 1 PaceCar/name-collision accounting, strict audit all 27, 28 `.rcd` parse/metadata, source gaps classified, reports+archive |
+| N39 | P2 | Formula Truck 2013 metadata/audio/UI/install tree + guards (FT-4) | N37/N38 | 1 session | **OPEN**: plan §4; audio/UI inventory (181 Gamedata WAVs/196 total, 44 uiData), representative install tree audit with 28 Talent + GDB + shared metadata, PaceCar collision, quick guards |
+| N40 | P1/P2 | Formula Truck 2013 coverage closure/truth pass/runtime handoff (FT-5) | N37–N39 | ≤1 session + separate runtime | **OPEN**: plan §4; reconcile denominators/levels/docs/reports/tests/archive; runtime cells only via N17/N18 pre-registration, no full-lap attempt-4 spend |
 
 ### 13.2 Detailed task cards
 
@@ -5176,6 +5184,34 @@ elopark.tdf`) and stock-style `.ani`/`.grd`/loading
   `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`.
 - **Done-when met:** visual render + drive telemetry; N35 resolved 2026-12-16.
 
+#### N36–N40 — Formula Truck 2013 integration cards (FT-1..FT-5; full plan: `docs/formula-truck-2013-integration-plan.md` §4)
+
+- **N36 / FT-1 (DONE 2026-12-17) — bounded read-only probe gate PASSED.**
+  `FTruck.exe` AXS.GS.0 v2 82 resources/keymap 69/keylist 79; 26/26 embedded
+  scenes decode CUBEASF/parse and map 26/26 layout dirs (25 exact stems,
+  CuritibaFTruckAlt fallback); 67 unique/187 total MASFile refs all resolve
+  loose; 38/38 embedded vehicle configs decode acceptable text and 27/27 `.veh`
+  parse with 0 missing HDVehicle/Graphics/Sounds/Spinner/Cameras/HeadPhysics/
+  Cockpit refs; 3 representative type-1 MAS archives readable, 5/5 sampled GMTs
+  GSC-decoded plausible; AIW/GDB/CAM/CIN/TDF/VEH/RCD samples parse (TDF old
+  implicit globals lack `[trackvars]`, advisory); generic `find_embedded_exe`
+  adds `ftruck.exe` with synthetic fixture test. Evidence:
+  `../gtr2-project-archive/conversion-reports/vehicles/formula_truck2013_format_probe_20261217.json`.
+  No packages/runtime generated; no raw payloads committed.
+- **N37 / FT-2 (OPEN)** — reuse `track_to_gtr2`/harness with embedded FTruck
+  scenes (`scn_source=embedded:FTruck.exe:...`), prototype one layout then
+  FT-T1..FT-T5 location batches (26 layouts), archive reports, register
+  source-gap/metadata roots, Level 4 offline only if all 26 clean.
+- **N38 / FT-3 (OPEN)** — register `formula_truck` family in `vehicle_batch`,
+  use embedded configs, account 26 trucks + PaceCar `F_Truck_SC` collision,
+  validate all 27 `.veh` + 28 `.rcd`, archive source-gap/full/metadata reports.
+- **N39 / FT-4 (OPEN)** — audio/UI inventory + bounded staged audio, one
+  representative install tree audit (car + track + 28 Talent + GDB + shared
+  metadata), quick guards.
+- **N40 / FT-5 (OPEN)** — coverage/truth closure across mission/matrix/coverage/
+  topic/indexes/changelogs/guards, archive/PII/scratch checks, and separate
+  N17/N18 runtime handoff (no runtime attempt budget spent here).
+
 #### 13.4.3 Execution sprints and exact validation
 
 Use quick tier first for every code/test/docs change; normal for shared/risky code;
@@ -5209,6 +5245,11 @@ each verified change; commit coherent changes; push only on fresh explicit promp
   N26 TMPDIR helper/randomized outputs/scratch staging, N27 durable runtime decision,
   N19/N33 periodic tier refresh, N22/N25 archive/manifest hygiene; preserve runtime and
   archive; record cleanups.
+- **Sprint 6 — Formula Truck 2013 integration (N36→N37∥N38→N39→N40):**
+  N36 gate passed 2026-12-17; execute N37 FT-T1..FT-T5 track batches and N38
+  27-`.veh`/28-`.rcd` vehicle batch (embedded configs), then N39 metadata/audio/
+  install-tree guards, then N40 coverage/truth closure; runtime stays separate
+  via N17/N18. Full plan `docs/formula-truck-2013-integration-plan.md`.
 - **Runtime lane (unblocked 2026-12-16):** N17/N18 run on standalone Wine 11.22 + DXVK
   with layered probes; native Windows remains a separate reference status. N23 only with
   new evidence or explicit prompt. Reassess priorities periodically per AGENTS rules.
