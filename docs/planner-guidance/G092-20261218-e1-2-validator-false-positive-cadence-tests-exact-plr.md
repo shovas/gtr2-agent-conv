@@ -1,9 +1,9 @@
 # Guidance G092 — E1 attempt 2 was a harness false positive: calibrate and test telemetry against the real ~0.1 s game-snapshot cadence, keep the rolling-window frozen check, and retry only with the exact archived E1 PLR
 
 - **Guidance ID:** G092
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-18 00:55:30 -0500
-- **Updated:** 2026-12-18 00:55:30 -0500
+- **Updated:** 2026-12-18 01:26:12 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N41/PLAY-1 immediately after Phase 1b hardened E1 regression attempt 2
   FAIL (`c87e1f2`, evidence archived `playability-e1-hardened-regression-20261218/attempt2_fail/`,
@@ -27,7 +27,7 @@
   — G091 corrective items remain required; this file adds live-cadence test
   criteria, exact-PLR/retry budget gates, and docs cleanup after E1-2.
   G091 is marked SUPERSEDED and retained as history.
-- **Superseded by:** none
+- **Superseded by:** `G093` (`docs/planner-guidance/G093-20261218-e2-negative-e4-converted-car-stock-track.md`; E1 attempt 3 PASS and E2 bounded negative complete; E4 bounded separate <=2-attempt budget authorized, E5 attempt 4 remains gated)
 
 > **Worker instruction:** At the next work-unit boundary record
 > `Guidance G092: ACK` (or `DEVIATION: <reason + evidence>`) in your own board
