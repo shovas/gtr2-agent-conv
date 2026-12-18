@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 22:18:43 -0500
+- Staged SCE/AMS embedded-scene regen batch 31 (4 AMS layouts clean,
+  AIW-bearing): AMS Salvador/SalvadorST 803/816 mesh refs (109.2 s first,
+  10.2 s reuse); AMS Taruma/TarumaC 666/673 mesh refs (65.8 s first, 4.7 s
+  reuse); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox
+  normalized (`reiza_track_regen_batch31_salvador_taruma_20261217.json`);
+  aggregate 2,958 after vs 0 before; progress SCE 70/70 COMPLETE, AMS 116/122
+  AIW-bearing (+7 non-AIW Hockenheim).
+
 ## 2026-12-17 22:08:37 -0500
 - Staged SCE/AMS embedded-scene regen batch 30 (4 AMS layouts clean,
   AIW-bearing): AMS Curvelo/CurveloB 1,076/1,070 mesh refs (77.8 s first,

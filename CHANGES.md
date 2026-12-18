@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 22:18:43 -0500 - Staged SCE/AMS embedded-scene regeneration batch 31 (4 AMS layouts clean, AIW-bearing)
+
+- Per planner #85 staged full-regeneration work: regenerated+audited AMS `Salvador` `Salvador`, `SalvadorST` (109.2 s first, 10.2 s reuse) -> **803, 816 mesh refs**; AMS `Taruma` `Taruma`, `TarumaC` (65.8 s first, 4.7 s reuse; all AIW-bearing) -> **666, 673 mesh refs**. All 4 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 2,958 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 70/70 layouts COMPLETE**; **AMS 116/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); remaining AMS AIW-bearing layouts: 6. Updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch31_salvador_taruma_20261217.json`; archive manifest/README synced (2,076 entries / 147,369,135 bytes; 2,077 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 51.5 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 22:08:37 -0500 - Staged SCE/AMS embedded-scene regeneration batch 30 (4 AMS layouts clean, AIW-bearing)
 
 - Per planner #84 staged full-regeneration work: regenerated+audited AMS `Curvelo` `Curvelo`, `CurveloB` (shared location content reuse; 77.8 s first, 9.9 s reuse) -> **1,076, 1,070 mesh refs**; AMS `Ibarra` `Ibarra`, `IbarraB` (76.1 s first, 9.6 s reuse; all AIW-bearing) -> **994, 1,024 mesh refs**. All 4 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 4,164 mesh refs vs 0 before baseline; scratch cleaned.

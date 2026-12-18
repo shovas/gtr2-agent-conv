@@ -995,6 +995,12 @@ long-term; bounded investigation budgets per step).
   IbarraB 994/1,024 mesh refs (76.1 s first / 9.6 s reuse; all AIW-bearing), all
   4 clean, aggregate 4,164 after vs 0 baseline; progress **SCE 70/70 COMPLETE**,
   **AMS 112/122 AIW-bearing layouts** (add Curvelo/B + Ibarra/B; plus 7
+  additional non-AIW Hockenheim packages clean). **Staged batch 31
+  (`reiza_track_regen_batch31_salvador_taruma_20261217.json`):** AMS Salvador/
+  SalvadorST 803/816 mesh refs (109.2 s first / 10.2 s reuse) + AMS Taruma/
+  TarumaC 666/673 mesh refs (65.8 s first / 4.7 s reuse; all AIW-bearing), all 4
+  clean, aggregate 2,958 after vs 0 baseline; progress **SCE 70/70 COMPLETE**,
+  **AMS 116/122 AIW-bearing layouts** (add Salvador/ST + Taruma/C; plus 7
   additional non-AIW Hockenheim packages clean); remaining AMS AIW-bearing
   layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
