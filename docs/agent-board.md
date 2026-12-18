@@ -5535,3 +5535,10 @@ board/work-unit evidence (§§3.2–3.3).
   |---|---|---|---|---|
   | WU-32 | Loader-authoritative count mode + doc/guard correction + simbin_text_tool corpus cache + measured quick | IN PROGRESS | — | pre: simbin_text_tool targeted/quick TBD; full current 1335/114 loader |
 - Status: ACTIVE
+
+## Planner environment refresh 2026-12-18 16:48:02 -0500
+
+- Prompt classification: environment orientation. Previous hat: none.
+- Claims: this section only. No locks or scratch.
+- Work units: environment snapshot IN PROGRESS. WU-32 remains Worker-owned.
+- Closed 2026-12-18 16:48:13 -0500 DONE. G109 ACK observed, no review or new guidance. /tmp 52G used, prior staging pending user review. No cleanup.
