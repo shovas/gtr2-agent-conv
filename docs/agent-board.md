@@ -3869,12 +3869,12 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Task: staged SCE/AMS regen batch 23 — SCE Caruaru (Caruaru; 1 layout) + AMS Buskerud (Buskerud1/Buskerud2/BuskerudIce1; 3 layouts), all AIW-bearing, location-shared content_dir reuse per location, `jobs=4`, per-layout audits, compact aggregate with before/after counts/provenance, scratch cleaned
 - Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if a batch defect requires fix
 - Locks: TEST LOCK quick claimed (docs consistency); CONVERSION lock claimed for two location batches (`jobs=4` max, scratch cleaned); no runtime lock
-- Started: 2026-12-17 20:50 -0500
+- Started: 2026-12-17 20:50 -0500; updated 2026-12-17 20:56:17 -0500
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | Staged regen batch 23: regenerate/audit SCE Caruaru 1 layout + AMS Buskerud 3 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 20:50:12 -0500 |
-- Status: ACTIVE
+  | WU-1 | Staged regen batch 23: regenerate/audit SCE Caruaru 1 layout + AMS Buskerud 3 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `9de3cda`, `cd2f974` | Batch 23 clean 4/4: SCE Caruaru 835 mesh refs (75.6 s), AMS Buskerud1/2/Ice1 714/840/472 mesh refs (91.0 s first / 8.5-9.3 s reuse; all AIW-bearing); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance; aggregate after 2,861 vs before baseline 0; scratch cleaned. Progress **SCE 64/70**; **AMS 98/122 AIW-bearing** (+7 additional non-AIW Hockenheim packages clean); remaining SCE 6 + AMS AIW 24. Evidence archived `conversion-reports/tracks/reiza_track_regen_batch23_caruaru_buskerud_20261217.json`; archive synced 2,068 entries / 147,336,854 bytes (2,069 files on disk); docs/matrix/coverage/negative-results/mission/changelogs updated for batch only; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 39.7 s**; normal green 663/80 recorded; full not run. Planner #77 (89ef42e) accepted batch 22 and directs remaining SCE 7 + AMS 27; integrated |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `cd2f974`; planner #77 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
 
 ---
 
