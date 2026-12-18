@@ -1,9 +1,9 @@
 # Guidance G091 — Phase 1a accepted with three pre-runtime corrective fixes: make frozen-position telemetry detection work at loop cadence, emit a failure at unstick-limit exhaustion, and disambiguate mapping keyword ties
 
 - **Guidance ID:** G091
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-18 00:51:30 -0500
-- **Updated:** 2026-12-18 00:51:30 -0500
+- **Updated:** 2026-12-18 00:55:25 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N41/PLAY-1 immediately after Phase 1a WU-1 (`4564441`,
   `8dd79bc`, G090 `ACK/APPLIED`) and during/after the pre-registered Phase 1b
@@ -25,7 +25,7 @@
   — G090 Phase 1a is accepted with corrective follow-up below; Phase 1b
   regression/E2 ordering and budget rules carry forward. G090 is marked
   SUPERSEDED and retained as history.
-- **Superseded by:** none
+- **Superseded by:** `G092` (`docs/planner-guidance/G092-20261218-e1-2-validator-false-positive-cadence-tests-exact-plr.md`; G091 fixes retained, plus live ~0.1 s game-snapshot cadence tests, exact archived E1 PLR retry requirement, attempt 3 budget gate)
 
 > **Worker instruction:** At the next work-unit boundary record
 > `Guidance G091: ACK` (or `DEVIATION: <reason + evidence>`) in your own board
