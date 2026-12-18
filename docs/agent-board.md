@@ -4615,6 +4615,22 @@ board/work-unit evidence (§§3.2–3.3).
   | WU-1 | FT-T2 batch: build/audit 4 CampoGrande+Caruaru+Cascavel+Cordoba layouts with shared content dir jobs=4; all clean with embedded FTruck.exe provenance and 0 problems; archive report + manifest sync; docs progress updated; quick docs/coverage checks green; scratch cleaned | COMPLETE (review-ready) | `19ca4c3`, `e8efce6` | **FT-T2 clean 4/4** (shared content dir, `jobs=4`, 246.1 s wall): CampoGrande 1,006 refs (61.5 s; regenerated/prototype duplicate), Caruaru 832 (36.2 s), Cascavel 848 (103.8 s), Cordoba 831 (42.2 s); aggregate 3,517 refs (unique-new 2,511), every case embedded `FTruck.exe` provenance, non-empty TRK refs, 0 unresolved MAS, 0 missing MAS/meshes/scene/GDB/AIW/material problems. Report archived `conversion-reports/tracks/formula_truck_track_regen_batch2_campogrande_caruaru_cascavel_cordoba_20261217.json`; archive synced 2,084 entries / 147,595,623 bytes (2,085 files on disk). Docs/mission/topic/coverage/matrix/changelogs updated: **10/26 unique layouts / 13,545 unique refs offline clean**; remaining N37–N40 parked/deferred behind N41/PLAY-1 per G088; no Level 4/runtime claim. Tests: docs consistency + simulator coverage 14 OK; no code/tests changed. Scratch auto-cleaned |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `e8efce6`; Guidance G088 ACK/APPLIED recorded; TEST/CONVERSION locks released; planner concurrent `docs/multi-agent-cooperation-prompt.md` WIP left untouched
 
+## Worker session 2026-12-17 23:50 -0500 (N41/PLAY-1 Phase 0 zero-runtime playability forensic audit)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; active planner guidance **G088** requires Phase 0 zero-runtime forensic audit before runtime baseline) (protocol §1.1)
+- Previous hat: prior worker session 23:43 closed (FT-T2 WU-1 complete at `c0edac5`; N37 10/26 offline clean; G088 ACK/APPLIED; remaining N37–N40 deferred)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 23:50 -0500 (planner documentation WIP `docs/multi-agent-cooperation-prompt.md` left untouched)
+- Task: **N41/PLAY-1 Phase 0** (guidance G088 §3 Phase 0) — zero-runtime read-only forensic audit: historical vs current driver/profile/PLR diff (gtr2_drive_linux.py commits, archived successful vs current sandbox PLR, AIW/PLR track layout match); Velopark cell4b trajectory post-mortem (`(123,-279)`/wp146 vs AIW/TRK geometry/speed cap/steering); AI-control/PLR `No AI Control="1"` + DIK/key-path audit; archived historical success combo availability; archive forensic report + pre-registration note; add N41/PLAY-1 mission card and park N37–N40; no runtime/attempt budget spent; no code tuning yet; docs/tests/archive updated; scratch cleaned
+- Claimed files: `docs/current-mission.md`, `docs/negative-results-index.md`, `knowledge/topics/runtime-wine.md`, `knowledge/topics/formula-truck-2013.md` (if needed), `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); forensic report/pre-registration under `../gtr2-project-archive/runtime-evidence/playability-forensic-20261217/` (outside git)
+- Locks: no RUNTIME lock (read-only runtime-evidence/sandbox inspection only); no TEST lock unless docs tests run (quick docs consistency/coverage only); no CONVERSION lock
+- Started: 2026-12-17 23:50 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | G088 Phase 0: read-only forensic audit of historical/current driver+PLR+AIW diffs, Velopark cell4b trajectory/geometry, AI-control/PLR key path, historical asset availability; archive report + Phase 1 pre-registration; add N41/PLAY-1 card + park N37–N40; update negative-results/topic/changelogs; docs checks green; no runtime attempts | IN PROGRESS | none | board entry at 2026-12-17 23:50 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
