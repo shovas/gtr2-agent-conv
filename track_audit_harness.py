@@ -22,8 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import track_metadata_delta_report as delta_report  # noqa: E402
 import track_package_report as package_report  # noqa: E402
 
-CONVERTERS = ("gsc", "race07", "raceroom", "gtl", "rf1", "bmw", "scgt",
-              "f1c", "nt2004", "existing")
+CONVERTERS = ("gsc", "formula_truck", "race07", "raceroom", "gtl", "rf1",
+              "bmw", "scgt", "f1c", "nt2004", "existing")
 _CONFIG_SUFFIXES = (".aiw", ".gdb", ".trk", ".scn")
 
 
@@ -35,7 +35,7 @@ def _scratch_root() -> Path:
 
 def _conversion_summary(converter: str, report: dict) -> dict:
     out = {"converter": converter, "error": report.get("error")}
-    if converter == "gsc":
+    if converter in ("gsc", "formula_truck"):
         mas = report.get("mas") or {}
         converted = failed = written = 0
         for value in mas.values():
@@ -140,9 +140,10 @@ def _run_converter(converter: str, source: Path | None,
                    *, limit: int = 0, jobs: int = 1,
                    content_dir: Path | None = None,
                    name: str | None = None) -> dict:
-    if converter == "gsc":
+    if converter in ("gsc", "formula_truck"):
         if source is None or layout is None:
-            raise ValueError("gsc converter requires --source and --layout")
+            raise ValueError(
+                f"{converter} converter requires --source and --layout")
         import track_to_gtr2
         return track_to_gtr2.build(
             source, layout, target, limit=limit, jobs=jobs,

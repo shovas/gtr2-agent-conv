@@ -2593,7 +2593,7 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 | N35 | P1 | Residual — converted-track Wine/DXVK 3D frame renders black | N17/N18 | ≤4 one-variable attempts (4/4 used) | **RESOLVED 2026-12-16**: final (4th) attempt with skybox-normalized Velopark TRK (GTR2 `skyboxi` day/night/... hierarchy + `MASFile=skies_north.gtr`) + converted Race07 BMW 320si rendered cockpit/world/sky normally (**97.4% non-black / 22,405 colors** vs v4 black 28.6%/11,903) with drive telemetry (name `BMW 320si E90 2008`, gear 0->1, 17.18 m, max 2.73 m/s, 0 minidumps). Root cause: GSC/rFactor skybox hierarchy `skyboxi Render=False -> CLOUDS -> Sky` invalid in GTR2; fixed in `track_to_gtr2._normalize_track_skybox` (v5 regen `skybox_normalization` fired, TRK byte-identical to tested variant; other files = v4). Evidence `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`; archive synced 1,952 entries/120,646,238 bytes; attempt accounting: 4/4 valid one-variable attempts (malformed first variant build was a harness bug, not counted); planner #13 scope check 2026-12-16 confirmed other generators unaffected |
 
 | N36 | P1 | Formula Truck 2013 bounded embedded/MAS/format probe (FT-1) | — | ≤1 bounded session | **DONE 2026-12-17**: gate **PASSED** — AXS.GS.0 v2 82 resources (keymap 69/keylist 79); 26/26 embedded scenes decode+CUBEASF+parse and map 26/26 layouts (25 exact stem, CuritibaFTruckAlt fallback); 67/67 unique/187/187 scene MASFile refs resolve loose; 38/38 embedded vehicle configs decode to text (10 gen/9 hdv/7 sfx/9 pm/2 tbc/1 ini) and 27/27 `.veh` parse with 0 missing refs; cmaps/rFHUD/JacarepaguaOvalMesh type-1 archives readable and 5/5 sampled GMTs GSC-decoded plausible; AIW/GDB/CAM/CIN/TDF/VEH/RCD parsers OK; `find_embedded_exe` adapter adds `ftruck.exe`; report `conversion-reports/vehicles/formula_truck2013_format_probe_20261217.json`; no conversion/runtime claim |
-| N37 | P1 | Formula Truck 2013 track pipeline + all 26 AIW-bearing layouts regenerated/audited (FT-2) | N36 | 2–3 sessions | **OPEN**: plan `docs/formula-truck-2013-integration-plan.md` §4; prototype then 5 location-grouped batches (FT-T1 Brasilia/BuenosAires 6; FT-T2 CampoGrande/Caruaru/Cascavel/Cordoba 4; FT-T3 Curitiba/Floripa/Goiania/Guapore 5; FT-T4 Interlagos/Jacarepagua/Londrina/Salvador 6; FT-T5 SantaCruz/Spielberg/Taruma/Velopark 5); non-empty TRK refs + 0 problems; harness/source-gap registration; offline Level 4 only if 26/26 |
+| N37 | P1 | Formula Truck 2013 track pipeline + all 26 AIW-bearing layouts regenerated/audited (FT-2) | N36 | 2–3 sessions | **PROGRESSED 2026-12-17**: prototype **CampoGrande/CampoGrande clean offline** (embedded `FTruck.exe` scene, 1,006 TRK mesh refs, 6 MAS, 0 missing MAS/meshes/scene/GDB/AIW/material problems, 55.6 s); `track_audit_harness` registers `formula_truck` converter alias (same `track_to_gtr2.build` path), `track_source_gap_report`/metadata roots register 26/26 direct layouts; report `conversion-reports/tracks/formula_truck_track_proto_campogrande_20261217.json`; remaining 25 layouts in FT-T1..FT-T5 pending, offline Level 4 only if 26/26; quick 57/447 + normal 80/665 green (615.9 s, budget warning) per review #87 |
 | N38 | P1 | Formula Truck 2013 vehicle pipeline + 27 `.veh` / 28 `.rcd` (FT-3) | N36 | 1–2 sessions | **OPEN**: plan §4; register family, embedded config overlay, 26 truck + 1 PaceCar/name-collision accounting, strict audit all 27, 28 `.rcd` parse/metadata, source gaps classified, reports+archive |
 | N39 | P2 | Formula Truck 2013 metadata/audio/UI/install tree + guards (FT-4) | N37/N38 | 1 session | **OPEN**: plan §4; audio/UI inventory (181 Gamedata WAVs/196 total, 44 uiData), representative install tree audit with 28 Talent + GDB + shared metadata, PaceCar collision, quick guards |
 | N40 | P1/P2 | Formula Truck 2013 coverage closure/truth pass/runtime handoff (FT-5) | N37–N39 | ≤1 session + separate runtime | **OPEN**: plan §4; reconcile denominators/levels/docs/reports/tests/archive; runtime cells only via N17/N18 pre-registration, no full-lap attempt-4 spend |
@@ -5198,10 +5198,15 @@ elopark.tdf`) and stock-style `.ani`/`.grd`/loading
   adds `ftruck.exe` with synthetic fixture test. Evidence:
   `../gtr2-project-archive/conversion-reports/vehicles/formula_truck2013_format_probe_20261217.json`.
   No packages/runtime generated; no raw payloads committed.
-- **N37 / FT-2 (OPEN)** — reuse `track_to_gtr2`/harness with embedded FTruck
-  scenes (`scn_source=embedded:FTruck.exe:...`), prototype one layout then
-  FT-T1..FT-T5 location batches (26 layouts), archive reports, register
-  source-gap/metadata roots, Level 4 offline only if all 26 clean.
+- **N37 / FT-2 (PROGRESSED 2026-12-17; 1/26 prototype clean)** — prototype
+  `CampoGrande/CampoGrande` built/audited clean offline with embedded
+  `scn_source=embedded:FTruck.exe:Gamedata/Locations/CampoGrande/CampoGrande/CampoGrande.scn`
+  (1,006 TRK mesh refs, 6 MAS, 0 problems, 55.6 s; report
+  `conversion-reports/tracks/formula_truck_track_proto_campogrande_20261217.json`);
+  `track_audit_harness` `formula_truck` converter alias + `track_source_gap_report`/
+  metadata root (26/26 direct layouts) registered with focused quick tests.
+  Remaining 25 layouts in FT-T1..FT-T5 location batches; archive reports;
+  Level 4 offline only if all 26 clean.
 - **N38 / FT-3 (OPEN)** — register `formula_truck` family in `vehicle_batch`,
   use embedded configs, account 26 trucks + PaceCar `F_Truck_SC` collision,
   validate all 27 `.veh` + 28 `.rcd`, archive source-gap/full/metadata reports.

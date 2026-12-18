@@ -79,6 +79,7 @@ TRACK_ROOTS = {
     "gsc": ("GameStockCar", "GameData/Locations"),
     "sce": ("StockCarExtreme", "GameData/Locations"),
     "ams": ("Automobilista", "GameData/Locations"),
+    "formula_truck": ("FormulaTruck2013", "Gamedata/Locations"),
     "copa": ("CopaPetrobrasdeMarcas", "Gamedata/Locations"),
     "lexus": ("LexusIsfTrackTime", "GameData/Locations"),
     "superleague": ("SuperleagueFormula2009", "GameData/Locations"),

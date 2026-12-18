@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 23:35:33 -0500 - Formula Truck N37/FT-2 prototype clean + harness registration
+
+- N37/FT-2 prototype: `CampoGrande/CampoGrande` regenerated offline from embedded `FTruck.exe` scene (`embedded:FTruck.exe:Gamedata/Locations/CampoGrande/CampoGrande/CampoGrande.scn`, `jobs=4`, shared content dir): 1 TRK / **1,006 mesh refs** / 6 MAS archives, **0 missing MAS/meshes/scene/GDB/AIW/material problems**, skybox normalized, 55.6 s. Evidence archived `../gtr2-project-archive/conversion-reports/tracks/formula_truck_track_proto_campogrande_20261217.json`.
+- Registered generic Formula Truck track tooling: `track_audit_harness` `formula_truck` converter alias (same verified `track_to_gtr2.build` path as `gsc`) with focused quick test; `track_source_gap_report` root `("FormulaTruck2013", "Gamedata/Locations")` scans **26 layouts, 26 directly convertible, 0 incomplete, 70 archives** and flows through metadata decision roots with test assertion. No Level 4/runtime claim; remaining 25 layouts FT-T1..FT-T5 and vehicle/metadata/install cards pending.
+- Tests (planner review #87 requires normal tier on shared registrations): targeted `test_track_audit_harness` + `test_track_source_gap_report` + `test_track_metadata_decision_report` **14 OK**; targeted + docs consistency + simulator coverage **25 OK**; quick **57 modules / 447 tests, 0 failures / 0 errors / 8 skipped, 44.9 s**; **normal 80 modules / 665 tests, 0 failures / 0 errors / 10 skipped, 615.9 s** (worker_seconds=2,460.9, wall 615.9 s; exceeded 300 s budget warning, 0 failures). Full not run (explicit-prompt-only).
+
 ## 2026-12-17 23:18:11 -0500 - Formula Truck N36/FT-1 probe gate passed + mission cards integrated
 
 - Integrated Formula Truck 2013 planner plan into `docs/current-mission.md` §13.1 queue (N36–N40), §13.4.2/§13.4.3 cards+sprint 6; N36/FT-1 gate executed read-only and **PASSED**:

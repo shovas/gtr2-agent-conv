@@ -140,14 +140,20 @@ is read-only.
    those 26 `.scn` and embedded `.hdv`/`.gen`/`.tbc` resources (keys, LZMA/LZ4
    modes, text/geometry sanity), track and car conversion claims must stay
    unmeasured.
-4. **Next bounded work after N36 gate pass:** N37/FT-2 track pipeline (prototype
-   one layout using `track_to_gtr2` embedded scene `embedded:FTruck.exe:...`,
-   then 26 layouts in the 5 location batches from
-   `docs/formula-truck-2013-integration-plan.md`) and N38/FT-3 vehicle pipeline
-   (register family, use embedded configs, 27 `.veh`/28 `.rcd`, PaceCar
-   collision accounting), followed by N39/N40 metadata/install-tree/coverage
-   closure. No conversion or runtime claims from the probe; runtime stays in
-   N17/N18 with separate pre-registration.
+4. **N37/FT-2 prototype passed 2026-12-17 (1/26 layouts offline clean):**
+   `CampoGrande/CampoGrande` built with `track_to_gtr2.build` using embedded
+   scene `embedded:FTruck.exe:...CampoGrande.scn` (`jobs=4`, shared content): 1
+   TRK / 1,006 mesh refs / 6 MAS archives (Mesh, Textures, ReizaCommon
+   AdPack/clouds/sky, CommonMaps) / 0 missing MAS/meshes/scene/GDB/AIW/material
+   problems, skybox normalized, 55.6 s; report
+   `conversion-reports/tracks/formula_truck_track_proto_campogrande_20261217.json`.
+   Generic registrations added: `track_audit_harness` `formula_truck` converter
+   alias (same `track_to_gtr2.build` path as gsc) and
+   `track_source_gap_report`/metadata root (26/26 direct layouts, 70 archives).
+   Remaining: N37 FT-T1..FT-T5 batches for the other 25 layouts; N38/FT-3
+   vehicle pipeline (register family, embedded configs, 27 `.veh`/28 `.rcd`,
+   PaceCar collision accounting); then N39/N40 metadata/install-tree/coverage
+   closure. Runtime stays in N17/N18 separate; no runtime claim yet.
 
 ## 5. Related docs
 

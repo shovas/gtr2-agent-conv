@@ -89,6 +89,9 @@ class TrackSourceGapReportTest(unittest.TestCase):
             self.assertIn("f1c", report.TRACK_ROOTS)
             self.assertEqual(report.TRACK_ROOTS["f1c"],
                              ("F1C", "SeasonData/Circuits"))
+            self.assertIn("formula_truck", report.TRACK_ROOTS)
+            self.assertEqual(report.TRACK_ROOTS["formula_truck"],
+                             ("FormulaTruck2013", "Gamedata/Locations"))
 
 
 if __name__ == "__main__":

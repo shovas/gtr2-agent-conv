@@ -1,5 +1,17 @@
 # Knowledge changelog
 
+## 2026-12-17 23:35:33 -0500
+- Formula Truck N37/FT-2 prototype clean: `CampoGrande/CampoGrande` built
+  offline from embedded `FTruck.exe` `.scn` (1,006 TRK mesh refs, 6 MAS, 0
+  problems, 55.6 s). `track_audit_harness` adds `formula_truck` converter alias
+  and `track_source_gap_report`/metadata registers `("FormulaTruck2013",
+  "Gamedata/Locations")` -> 26 layouts/26 convertible/70 archives; report
+  `conversion-reports/tracks/formula_truck_track_proto_campogrande_20261217.json`.
+  Targeted 14 OK; docs/coverage 25 OK; quick 57/447 green; normal 80/665 green
+  (0 failures/errors, 10 skipped, 615.9 s; exceeded 300 s budget warning) per
+  planner review #87 shared-code requirement; remaining 25 layouts and N38–N40
+  open; no Level 4/runtime claim.
+
 ## 2026-12-17 23:18:11 -0500
 - Formula Truck N36/FT-1 read-only probe gate PASSED and mission cards
   integrated into `docs/current-mission.md` N36–N40 queue/cards/sprint 6:
