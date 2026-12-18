@@ -4427,6 +4427,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Post-completion SCE/AMS reconciliation: archive report reconciling 33 regen batch reports vs old-failed reports + source no-AIW accounting (28 AMS total: 7 Hockenheim done + 21 remaining enumerated); update coverage/matrix/mission/negative-results/changelogs; docs consistency + tests green; scratch cleaned | COMPLETE (review-ready) | `f2f0d0c`, `675f775` | Archived `reiza_track_regen_reconciliation_20261217.json`: 33 batch reports + 3 representative reports = **199 unique clean packages** (no duplicates/conflicts): SCE 70/70 (80,442 mesh refs), AMS 129 = 122/122 AIW-bearing (141,219 refs) + 7 non-AIW Hockenheim (8,841 refs), combined 230,502 mesh refs, 0 missing/problem fields. Old-failed 2026-12-16 reports fully covered/superseded for scene completeness: SCE 24/24 (old 24/24 zero mesh refs), AMS 36/36 (old 35/36 zero mesh refs + Caruaru 657); both remain historical/structural-only. Source accounting: SCE 70 layout dirs all AIW-bearing/regenerated; AMS 150 dirs = 122 AIW-bearing all regenerated + 28 source no-AIW (7 Hockenheim regenerated + 21 remaining enumerated: Adelaide x2, Adelaide88, BrandsHatch x2, CadwellPark, Donington x2, Hockenheim1977/1988/2001, Imola x4, OultonPark x4, Snetterton x2), tracked separately outside 122 denominator. Docs updated: simulator coverage, conversion matrix, mission §2.2, negative-results §12; archive synced 2,079 entries / 147,543,497 bytes (2,080 files on disk). Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 56.3 s**; normal green 663/80 recorded; full not run. Planner #86 (6574afa) guidance integrated; runtime acceptance separate |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `675f775`; TEST lock released; scratch clean; worktree clean after this board update
 
+## Worker session 2026-12-17 22:56 -0500 (closure extension: source no-AIW AMS offline regen batch 34)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; no new planner guidance after #86; continuing mission full-corpus coverage by extending offline regen to remaining 21 source no-AIW AMS layouts, explicitly outside 122 AIW-bearing denominator) (protocol §1.1)
+- Previous hat: prior worker session 22:45 closed (WU-1 COMPLETE at `4b834fd`; reconciliation report archived; SCE 70/70 + AMS 122/122 AIW-bearing complete)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 22:56 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: source no-AIW AMS offline regen batch 34 — Adelaide/Adelaide, Adelaide/AdelaideST, Adelaide88/Adelaide88, BrandsHatch/BrandsHatch, BrandsHatch/BrandsHatchGP (5 layouts; expected 0 AIW files by source, non-raceable), shared location content_dir reuse, `jobs=4`, per-layout audits (non-empty TRK mesh refs, zero missing MAS/meshes/scene/GDB/material problems, explicit 0 AIW), compact aggregate, scratch cleaned
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if a batch defect requires fix
+- Locks: TEST LOCK quick claimed (docs consistency); CONVERSION lock claimed for AMS source no-AIW location batches (`jobs=4` max, scratch cleaned); no runtime lock
+- Started: 2026-12-17 22:56 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Source no-AIW AMS offline regen batch 34: regenerate/audit Adelaide (2), Adelaide88 (1), BrandsHatch (2) with shared content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/material problems, explicit source 0 AIW (not counted in 122 AIW-bearing denominator); archive compact aggregate; update docs/accounting for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 22:56:40 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
