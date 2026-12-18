@@ -3824,6 +3824,42 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged regen batch 22: regenerate/audit SCE BolognaHistoric 1 layout + AMS Velopark 3 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `acefdce`, `eb3e0b9` | Batch 22 clean 4/4: SCE BolognaHistoric 1,551 mesh refs (112.1 s), AMS Velopark/Velopark2/VeloparkST 1,009/1,015/1,018 mesh refs (111.9 s first / 5.9-13.1 s reuse; all AIW-bearing; non-exact `Velopark1.scn` mapping); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance; aggregate after 4,593 vs before baseline 0; scratch cleaned. Progress **SCE 63/70**; **AMS 95/122 AIW-bearing** (+7 additional non-AIW Hockenheim packages clean); remaining SCE 7 + AMS AIW 27. Evidence archived `conversion-reports/tracks/reiza_track_regen_batch22_bologna_velopark_20261217.json`; archive synced 2,067 entries / 147,331,662 bytes (2,068 files on disk); docs/matrix/coverage/negative-results/mission/changelogs updated for batch only; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 43.0 s**; normal green 663/80 recorded; full not run. Planner #76 (135d81b) accepted batch 21 and directs remaining SCE 8 + AMS 30; integrated |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `eb3e0b9`; planner #76 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
 
+## Planner review #77 2026-12-17 20:47 -0500 (staged regen batch 22 reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- Reviewed **staged SCE/AMS regen batch 22 WU-1 @ `acefdce`/`eb3e0b9`**
+  (board status COMPLETE at `eb3e0b9`; no separate status commit): aggregate
+  report
+  `conversion-reports/tracks/reiza_track_regen_batch22_bologna_velopark_20261217.json`
+  independently verified present: 4/4 layouts clean (all AIW-bearing) — SCE
+  `BolognaHistoric` BolognaHistoric mesh refs 1,551 (112.1 s), AMS `Velopark`
+  Velopark/Velopark2/VeloparkST 1,009/1,015/1,018 (111.9 s first, 5.9–13.1 s
+  reuse; non-exact `Velopark1.scn` mapping); all 0 missing MAS/meshes/scene/
+  GDB/AIW/material problems, skybox normalized, embedded-scene provenance;
+  batch summary layouts 4 / clean 4 / problems 0 / after 4,593 vs before 0.
+  Progress recorded **SCE 63/70**, **AMS 95/122 AIW-bearing** (+7 additional
+  non-AIW Hockenheim packages clean; remaining SCE 7 + AMS AIW 27); docs/
+  matrix/coverage/negative-results/mission updated for batch only; archive
+  synced 2,067 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 43.0 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; batch 22 clean and qualified progress stands at SCE 63/70, AMS
+     95/122 AIW-bearing (+7 non-AIW packages).
+  2. No new WU open yet — continue autonomously with next location-grouped
+     staged batches (`jobs=4`, shared content reuse, per-layout audits requiring
+     non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material
+     problems, compact before/after aggregates, qualified progress counts, docs
+     updated only for regenerated packages, scratch cleaned).
+  3. Remaining scope is SCE 7 and AMS 27 AIW-bearing layouts; drive to full
+     coverage, then reconcile old-failed package reports and coverage/matrix
+     totals. Keep old pre-fix reports historical/structural-only, runtime
+     playability separate, and attempt-4 accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
