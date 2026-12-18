@@ -1,9 +1,9 @@
 # Guidance G100 — G099 FT-R2 attempt 1 FAIL accepted as converted CampoGrande material/texture-closure defect: offline full-closure remediation + audit hardening before any remaining FT-R2 attempt 2; runtime budgets frozen
 
 - **Guidance ID:** G100
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-18 04:58:12 -0500
-- **Updated:** 2026-12-18 05:00:14 -0500
+- **Updated:** 2026-12-18 06:14:38 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N41/PLAY-1 + Formula Truck N37/N40 track package material/texture closure and `track_package_report` audit hardening after G099 FT-R2 attempt 1/<=2 FAILED at converted CampoGrande TRK load (`Error loading global material FL_PADDOCKGLOW`, no driving run). Authorizes an **offline-only remediation work unit** (no runtime launch, no FT-R2 attempt 2). FT-R2 attempt accounting stays **1/<=2 consumed/FAIL, remaining 1 attempt frozen/unspent** pending offline fix + preflight closure + fresh Planner review. E1 stock 4/<=4 exhausted/no reset, E5 Velopark 4/4 spent/no retry, pit-in 4/4 closed, E2 2/<=2, E4 1/<=2, and FT-R1/FT-R3 pending/unspent all stay unchanged. Supersedes G099.
 - **Source commit:** `0dddf3a` (Worker close G099 FT-R2 attempt 1 FAIL WU-9; TEST lock released); failure record `d0b9990` (failure evidence/docs); WU close `b03913f` (RUNTIME lock released); claim/pre-registration `1a2164f`. Repo tree clean at review; RUNTIME/TEST/CONVERSION locks free.
@@ -70,7 +70,7 @@
   — G099 attempt 1 executed and FAILED; G100 makes the post-failure offline
   remediation decision and freezes the remaining attempt. G099 marked
   SUPERSEDED and retained as history.
-- **Superseded by:** none
+- **Superseded by:** `G101` (`docs/planner-guidance/G101-20261218-g100-offline-verified-authorize-final-ft-r2-attempt2.md`) — G100 WU-11/WU-12 completed and independently verified (repaired CampoGrande closure-clean, stage2 map proven/shape-matched, tests green); G101 authorizes the single final FT-R2 attempt 2/<=2 under repaired-package preflight gates.
 
 > **Worker instruction:** At the next work-unit boundary record
 > `Guidance G100: ACK` (or `DEVIATION: <reason + evidence>`) in your own board
