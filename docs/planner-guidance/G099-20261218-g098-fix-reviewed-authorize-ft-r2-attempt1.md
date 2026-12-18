@@ -1,9 +1,9 @@
 # Guidance G099 — G098 corridor fix verified: fresh runtime budget decision — launch FT-R2 converted Formula Truck CampoGrande attempt 1/<=2 (stock Ferrari 360) under the fixed hardened driver; E1 4/4 / E5 4/4 / pit-in closed stay unchanged
 
 - **Guidance ID:** G099
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-18 04:25:30 -0500
-- **Updated:** 2026-12-18 04:25:30 -0500
+- **Updated:** 2026-12-18 04:59:19 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N41/PLAY-1 + Formula Truck runtime handoff immediately after G098
   offline corridor fix WU-8 COMPLETE (`74b0fb5`, WU close `6d44640`, G098
@@ -37,7 +37,7 @@
   — G098 offline fix complete and verified; this file makes the fresh runtime
   budget/launch decision (FT-R2). G098 is marked SUPERSEDED and retained as
   history.
-- **Superseded by:** none
+- **Superseded by:** `G100` (`docs/planner-guidance/G100-20261218-ft-r2-attempt1-fail-offline-material-closure-remediation.md`) — FT-R2 attempt 1 executed and FAILED at converted CampoGrande load (`Error loading global material FL_PADDOCKGLOW`, no driving run); G100 records the failure/accounting and directs offline material/texture-closure remediation + audit hardening with FT-R2 attempt 2 frozen pending review.
 
 > **Worker instruction:** At the next work-unit boundary record
 > `Guidance G099: ACK` (or `DEVIATION: <reason + evidence>`) in your own board
