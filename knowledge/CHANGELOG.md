@@ -1,5 +1,24 @@
 # Knowledge changelog
 
+## 2026-12-18 01:37:52 -0500
+- N41/PLAY-1 Phase 1b E4 converted-car/stock-track attempt 1/<=2 PASS (G093):
+  converted Race07 BMW 320si 2008 on stock Anderstorp, archived E1 PLR with
+  exact 2-line Vehicle/Reserved change (`f3b24796...`, validation OK, original
+  restored), hardened driver `a116503`: LAP COMPLETE 0->1 t=277.7 s (E1-3
+  272.2 s), path 4,179.9 m, max 31.27 m/s, telemetry BMW 320si E90 2008/base
+  0x7db0000/checks valid through 13,600+ samples, 0 minidumps, 0 blocking
+  trace errors (1 known nonfatal lma; 174 setup .HDC/.HED lines), nonblack
+  97.1-97.8%. `source_fidelity.json`: hashes/provenance + source constants
+  (mass1140, HP280@8300, 5-speed WTCC_ratios.grb ratios/final2.833, tyre
+  radius0.305, idle logic1700-1900/revlimit8500); observed gear speed/rpm
+  medians match source ratios gear1/4 within ~0.5-2%, idle1857 in range.
+  Evidence
+  `runtime-evidence/playability-e4-converted-bmw-stock-anderstorp-20261218/attempt1_pass/`;
+  archive synced 2,173 entries / 174,944,115 bytes. E4 1/<=2, stock E1 3/<=4,
+  E2 2/<=2, converted Velopark 3/4 + reserved attempt 4 unchanged/E5 not
+  authorized, pit-in 4/4 closed; docs to G093 active; 17 docs/guidance/coverage
+  OK, quick 462 green.
+
 ## 2026-12-18 01:26:12 -0500
 - Independent Planner review of N41/PLAY-1 E2 2/<=2 bounded negative
   (`a116503`, `1e7c9e4`): exact E1 PLR/stock practice, `i` keycode/DIK

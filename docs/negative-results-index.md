@@ -491,3 +491,13 @@ valid throughout. Bounded conclusion: **AI control not engaged under these
 conditions**, not "AI cannot drive"; follow-ups are race/weekend session with
 AI opponents/grid or verifying toggle action state via HUD/trace/Controls.
 Evidence `../gtr2-project-archive/runtime-evidence/playability-e2-ai-control-20261218/`.
+
+**E4 positive control follow-up (2026-12-18, G093):** after E2's bounded AI
+negative, the authorized separate E4 cell (converted Race07 BMW 320si on stock
+Anderstorp, exact E1 PLR + 2-line Vehicle change, hardened driver `a116503`)
+PASSED full-lap control on attempt 1/<=2 (`LAP COMPLETE 0->1` t=277.7 s, path
+4,179.9 m, telemetry valid, 0 minidumps, 0 blocking trace errors, nonblack
+97.1–97.8%, source-fidelity ratios verified). This does not alter the E2 AI
+negative or prove converted-track/E5 Velopark playability (reserved attempt 4
+remains gated) and is not native-Windows evidence. Evidence
+`../gtr2-project-archive/runtime-evidence/playability-e4-converted-bmw-stock-anderstorp-20261218/attempt1_pass/`.

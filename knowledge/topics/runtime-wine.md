@@ -318,12 +318,12 @@ nonblack 95.2–97.6%, CSV path 4,156.3 m. Evidence:
 (`summary.json`, CSV/out/trace/log/screenshots/PLR/setup). This re-establishes
 the stock scripted full-lap control baseline under the current runtime. Wine
 evidence, not native Windows; converted-content playability remains unproven.
-**Guidance G092** (published 2026-12-18 00:55:30, ACTIVE, supersedes
-G091/G090/G089/G088) carries forward hardened E1 regression control then E2 on
-the exact archived E1 PLR (`c4ecbbc9...`); E4/E5 converted laps remain
-budget-gated. Hardened E1 regression attempt 2 (2026-12-18) FAILed on a
-harness validator false positive (below); attempt 3/<=4 is gated on committed
-quick-green G091+G092 offline fixes and byte-identical E1 PLR.
+**Guidance G093** (published 2026-12-18 01:26:30, ACTIVE, supersedes
+G092/G091/G090/G089/G088) closes E2 as bounded negative, authorizes bounded
+E4 converted-car/stock-track (separate <=2 budget), and keeps E5 Velopark
+reserved attempt 4 gated. Hardened E1 regression attempt 2 (2026-12-18) FAILed
+on a harness validator false positive (below); attempt 3/<=4 PASSed with
+byte-identical E1 PLR.
 
 ## N41/PLAY-1 Phase 1a offline harness hardening (2026-12-18, guidance G090)
 
@@ -387,10 +387,10 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
     `FAILURE reason=telemetry_invalid phase=...`, releases inputs, closes log
     handshake via `_read_or_fail`; established mapping resolver treats
     keyword ties safely and re-resolves by expected name.
-  - Guidance current authority is **G092 ACTIVE** (G091/G090/G089/G088
-    historical); N41 row/card/Sprint 7, negative-results index, changelogs,
-    and testing-protocol quick counts updated. No runtime attempts consumed by
-    G091/G092 offline WU.
+  - Guidance current authority was **G092** at that WU (now **G093 ACTIVE**,
+    G088–G092 historical); N41 row/card/Sprint 7, negative-results index,
+    changelogs, and testing-protocol quick counts updated. No runtime attempts
+    consumed by G091/G092 offline WU.
 - **Phase 1b hardened stock E1 regression attempt 3/<=4 PASS (2026-12-18):**
   byte-identical archived E1 PLR (`Shovas.PLR.e1` sha `c4ecbbc9...` asserted,
   `validation_problems=[]`, original sandbox PLR restored `6ae42ab9...`),
@@ -435,3 +435,44 @@ throttle/brake/steer/shift input was sent after the toggle**:
   (`summary.json`, attempt1/attempt2 dirs). E2 2/<=2 verification attempts
   used; stock E1 regression 3/<=4 (attempt3 PASS) unchanged; converted
   full-lap 3/4 + attempt 4 reserved and pit-in 4/4 closed unchanged.
+
+## N41/PLAY-1 Phase 1b E4 converted car on stock track PASS (2026-12-18, G093)
+
+**E4 attempt 1/<=2 PASS** under standalone Wine 11.22 + DXVK: converted
+Race07 BMW 320si 2008 (`GameData/Teams/BMW 320si 2008/1/00001_08_BMW_Team_UK.car`,
+telemetry `BMW 320si E90 2008`) + **stock Anderstorp** (`3ANDERSTORP.trk`/
+`3Anderstorp.AIW`, hashes unchanged from GTR2Steam), hardened driver `a116503`.
+Scratch PLR derived from archived E1 PLR `Shovas.PLR.e1` (`c4ecbbc9...`) with
+**exactly 2 lines changed** (`Vehicle File` and `Reserved Vehicle File` to the
+converted BMW; sha `f3b24796...`, diff asserted, `validation_problems=[]`,
+`expected_car` + `historical_plr_preset()`, original sandbox PLR restored
+`6ae42ab9...`). `pit exit -> main lap=0` t=146.7 s; **`LAP COMPLETE 0->1`
+t=277.7 s** (vs E1-3 272.2 s / E1-1 273.5 s), path 4,179.9 m, max 31.27 m/s,
+max rpm 4,884, gears 1-4; telemetry base `0x7db0000`, mapping/window/validator
+checks valid through 13,600+ samples, no validator failures, no `FAILURE`
+lines; 0 minidumps; 0 blocking trace error/warning/fail lines (1 known
+nonfatal `ExtDriver-ShiftR_M.lma`; 174 non-error setup `.HDC/.HED` lookup
+lines); screenshots nonblack 97.1–97.8%. Evidence
+`../gtr2-project-archive/runtime-evidence/playability-e4-converted-bmw-stock-anderstorp-20261218/attempt1_pass/`
+(`summary.json`, `source_fidelity.json`, CSV/out/trace/logs/screenshots/PLR
+setup).
+
+**Source-fidelity record (summary; see `source_fidelity.json`):** converted car
+provenance/hashes archived (`.car` `01134c2e...`, `.cas` `c3771ace...`, `.hdc`
+`fd7be84d...`, `.eng` `defa77eb...`, `.sp`, `.aud`, `.cam`, team `.gtr`);
+source constants read: `.car` Weight=1170, HP=280@8300 rpm, Transmission
+5_SPD_HBX; `.hdc` Mass=1140 kg, TireBrand=2008_Yokohama_RWD, ForwardGears=5,
+GearFile `..\wtcc_2007\WTCC_ratios.grb`, FinalDriveSetting=0, Gear settings
+0/15/25/32/37, BrakeTorque=3300 Nm; `.eng` IdleRPMLogic=(1700,1900),
+RevLimitRange=8500, EngineInertia=0.11, torque peak 270.1 Nm@6750; `.tyr`
+Radius=0.305 m; `.grb` selected ratios 4.0/2.786/2.125/1.75/1.379 with final
+drive first ratio 2.833. Observed start idle 1857 rpm is inside source idle
+logic; observed speed/rpm medians by gear (1: 0.00277, 2: 0.00381, 3: 0.00505,
+4: 0.00642) match theoretical `2*pi*0.305/(ratio*final*60)` for gear1
+(0.002817) and gear4 (0.00644) within ~0.5–2% (gear2/3 sparse post-shift
+samples within ~5%), confirming converted `.hdc/.grb/.tyr` values are active,
+not template fallback. Explicitly unvalidated/unmapped: exact aero/damper/
+upgrade balance, brake decel/tyre peak grip/steer-lock feel, audio/visual
+fidelity beyond render/lap checks, and native-Windows status. E4 accounting:
+1/<=2 used; stock E1 3/<=4; E2 2/<=2 bounded negative; **E5 Velopark reserved
+converted attempt 4 remains not authorized/unchanged**; pit-in 4/4 closed.
