@@ -1,5 +1,20 @@
 # Knowledge changelog
 
+## 2026-12-18 07:34:03 -0500
+- G102 offline crash triage (no runtime launch): preserved attempt2 minidump
+  read in place -> compact crash_triage/crash_report.json + minidump_reader.py.
+  Crash 0xc0000005 read 0x54 at static 0x51d61f (runtime 0x61d61f, GTR2.exe
+  base 0x500000/PE 0x400000/rva 0x11d61f), EDI=0x8046b0 ([0x6fe28c]+0x4010),
+  EDX=0, EAX=0xa46868; 0x51d550 state-5 monitor 4-slot loop from 0x4338d4;
+  all four [driver+0x4010+0xfc*i] slot pointers null; same-slot readers
+  0x4665f3/0x527d8a guard null, 0x51d550 lacks guard. No direct store to disp
+  0x4010 in GTR2.exe .text (6 raw xrefs all reads/lea) -> populator/writer
+  open blocker; content GDB diffs only correlational (E5 Velopark passed with
+  Filter Properties=StockV8*); HAT/click/telemetry-false-positive/attempt1
+  material closure rejected; no content/config/harness/binary fix, no runtime
+  budget; FT-R2 2/<=2 spent 0 remaining; playability UNPROVEN; archive synced
+  2,315 entries / 1,024,083,256 bytes; docs/changelogs/topics updated; stop for Planner review; no push.
+
 ## 2026-12-18 06:43:22 -0500
 - G101 FT-R2 attempt 2/<=2 FAIL independent review (`7da3f5d`/`8279127`/
   `26a8e3c`; locks released, tree clean): preflight clean; G100-repaired
