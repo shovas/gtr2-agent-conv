@@ -1,5 +1,25 @@
 # Knowledge changelog
 
+## 2026-12-18 04:25:06 -0500
+- Independent Planner review of G098 corridor fix WU-8 (`74b0fb5`,
+  `6d44640`): verified geometry/width-aware pit margin max(1.5..2.5) and
+  0.35s/3-read debounce, exact E1-4 pose accepted while E5 wp254/archived
+  off-lane triggers preserved, synthetic 20Hz stock pit 0 false positives,
+  G096 lookahead/cap not triggered on stock pit, quick 473 tests green 40.1s;
+  accepted fix.
+- Published/advertised **G099**
+  `docs/planner-guidance/G099-20261218-g098-fix-reviewed-authorize-ft-r2-attempt1.md`
+  (complete before README/board pointer); marked **G098 SUPERSEDED** by G099
+  and kept history; updated guidance README, board header, `knowledge/INDEX`.
+  Fresh runtime budget decision: authorize fresh separate FT-R2 attempt
+  1/<=2 — stock Ferrari 360 on converted Formula Truck CampoGrande full-lap
+  with N37 package provenance/audit, fresh client HAT rebuild/cache record,
+  3-line E1-derived PLR (stock Ferrari/preset preserved, validation/restore),
+  fixed hardened driver `6d44640` unchanged, RUNTIME lock/pre-registration,
+  strict full-lap pass/fail/classification/fidelity limits; E1 4/4 exhausted/
+  no reset, E5 Velopark 4/4/pit-in closed preserved, FT-R1/R3 pending.
+  Guard tests 23 OK.
+
 ## 2026-12-18 04:21:59 -0500
 - G098 offline corridor-margin/debounce redesign (no runtime attempt): accepted
   E1-4 false-positive threshold classification; `gtr2_drive_linux.py`
