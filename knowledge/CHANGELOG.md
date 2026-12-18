@@ -1,5 +1,26 @@
 # Knowledge changelog
 
+## 2026-12-18 00:55:25 -0500
+- Independent Planner review of Phase 1b E1 attempt 2 FAIL: confirmed
+  harness telemetry false positive at t=15.0 pit (`impossible_position_jump
+  implied=25.4 speed=7.1` from ~0.02 s wall read straddling ~0.1 s game
+  snapshot update), not content/physics; mapping valid through sample 600,
+  PLR validated, 0 minidumps/trace errors, clean structured abort. Stock E1
+  attempts 2/<=4 used; interim calibration `601b3e8` reasonable but frozen
+  check still gated `dt>=0.5`; attempt 2 PLR rebuild hash `733ea578...`
+  differs from archived E1 `c4ecbbc9...` by cosmetic Track Description line.
+- Published/advertised **G092**
+  `docs/planner-guidance/G092-20261218-e1-2-validator-false-positive-cadence-tests-exact-plr.md`
+  (complete before README/board pointer); marked **G091 SUPERSEDED** by G092
+  and kept history; updated guidance README, board header, `knowledge/INDEX`.
+  G092 retains G091 fixes and adds live ~0.1 s game-snapshot cadence tests
+  for rolling-window frozen telemetry (no false positives at 20 Hz polling),
+  exact archived E1 PLR hash c4ecbbc9 for retry, attempt 3/<=4 only after
+  offline fixes/tests green + pre-registration, stop/reassess before last
+  attempt 4 if harness fails again, stale G090 ACTIVE label/negative-results
+  wording cleanup, then E2 on exact PLR; E4/E5 gated; N37–N40 deferred.
+  Guard tests 21 OK.
+
 ## 2026-12-18 00:53:01 -0500
 - N41/PLAY-1 Phase 1b hardened E1 regression attempt 2/<=4 FAIL due telemetry
   validator false positive at t=15.0 s pit (`impossible_position_jump
