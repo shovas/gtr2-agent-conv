@@ -4456,6 +4456,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Completed: `22e8d46` — added indexed `docs/formula-truck-2013-integration-plan.md` (N36/FT-1 bounded AXS.GS.0/MAS/format probe gate; N37/FT-2 26-layout track pipeline in 5 location batches; N38/FT-3 27-`.veh`/28-`.rcd` vehicle pipeline; N39/FT-4 metadata/audio/UI/install-tree guards; N40/FT-5 coverage/truth closure + separate runtime handoff; baseline, reuse map, steps, done-when, budgets, evidence/archive rules, risk gates, explicit offline-vs-runtime separation). Linked from Formula Truck topic and `knowledge/INDEX.md`; `CHANGES.md`/`knowledge/CHANGELOG.md` updated; worker hot files untouched during planning and clean before final commit. Verification: `tests.test_docs_consistency` + `tests.test_pre_push_check` + `tests.test_simulator_coverage` 18 OK (2.28 s); PII scan clean. No conversion code/run or runtime attempts. Follow-up: worker/planner fold N36–N40 rows/cards into `docs/current-mission.md` §13 when next updating mission.
 - Status: DONE (commit `22e8d46`; locks released; tree clean after this board update)
 
+## Worker session 2026-12-17 23:10 -0500 (planner FormulaTruck2013 plan: N36/FT-1 bounded probe + mission cards integration)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; new planner guidance `docs/formula-truck-2013-integration-plan.md` N36–N40 / FT-1..FT-5 supersedes source no-AIW batch continuation) (protocol §1.1)
+- Previous hat: prior worker session 22:56 closed (source no-AIW AMS batch 34 WU-1 COMPLETE at `e83dcc1`; tree clean; SCE 70/70 + AMS 122/122 AIW-bearing + 12 non-AIW Hockenheim/Adelaide/Adelaide88/BrandsHatch offline clean, 16 remaining)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 23:10 -0500 (no other ACTIVE claim observed; planner FormulaTruck plan session closed at `ed15f2f`; re-check at every hat switch per §1.2)
+- Task: integrate planner FormulaTruck2013 plan N36–N40/FT-1..FT-5 into `docs/current-mission.md` §13 queue/cards and execute **N36/FT-1 bounded read-only probe** (AXS.GS.0 v2 82 resources, key map, all 26 `/Locations/**/*.scn` + vehicle config decode/CUBEASF/text gates, scene MASFile closure, bounded MAS/member/GMT/parser samples, `find_embedded_exe` discovery/adapters), archive compact probe report, update Formula Truck topic/changelogs; no full conversion/runtime; docs/tests green; scratch cleaned
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `knowledge/topics/formula-truck-2013.md`, `knowledge/INDEX.md`, `knowledge/SOURCES.md`, `docs/corpus-reference.md` (only if facts change), `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if N36 adapter change is needed (`source_vfs.py`/`tests/test_source_vfs.py`)
+- Locks: TEST LOCK quick claimed (docs consistency + any adapter test); CONVERSION lock read-only bounded probe (`jobs=4` max, no full conversion); no RUNTIME lock
+- Started: 2026-12-17 23:10 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Integrate FormulaTruck N36–N40/FT-1..FT-5 cards+queue into current-mission §13 and run N36/FT-1 bounded read-only probe; archive compact report; update Formula Truck topic/changelogs; any needed generic adapter + tests; docs consistency/quick green; scratch clean; no conversion/runtime claim | IN PROGRESS | none | board entry at 2026-12-17 23:10:34 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
