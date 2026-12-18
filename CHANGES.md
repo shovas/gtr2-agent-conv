@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 21:23:58 -0500 - Staged SCE/AMS embedded-scene regeneration batch 26 (3 layouts clean, AIW-bearing)
+
+- Per planner #80 staged full-regeneration work: regenerated+audited SCE `Guapore` `Guapore` (96.1 s) -> **1,040 mesh refs**; AMS `Guapore` `Guapore`, `GuaporeST` (104.1 s first, 6.5 s reuse; all AIW-bearing) -> **965, 971 mesh refs**. All 3 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 2,976 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 67/70 layouts**, **AMS 104/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch26_guapore_20261217.json`; archive manifest/README synced (2,071 entries / 147,349,018 bytes; 2,072 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 58.3 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 21:13:45 -0500 - Staged SCE/AMS embedded-scene regeneration batch 25 (3 layouts clean, AIW-bearing)
 
 - Per planner #79 staged full-regeneration work: regenerated+audited SCE `Cordoba` `Cordoba` (88.5 s) -> **835 mesh refs**; AMS `Cordoba` `Cordoba`, `CordobaST` (98.4 s first, 5.6 s reuse; all AIW-bearing) -> **696, 702 mesh refs**. All 3 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 2,233 mesh refs vs 0 before baseline; scratch cleaned.

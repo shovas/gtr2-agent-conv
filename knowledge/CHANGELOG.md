@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-17 21:23:58 -0500
+- Staged SCE/AMS embedded-scene regen batch 26 (3 layouts clean, AIW-bearing):
+  SCE Guapore 1,040 mesh refs (96.1 s); AMS Guapore/GuaporeST 965/971 mesh refs
+  (104.1 s first, 6.5 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/material
+  problems, skybox normalized
+  (`reiza_track_regen_batch26_guapore_20261217.json`); aggregate 2,976 after vs
+  0 before; progress SCE 67/70, AMS 104/122 AIW-bearing (+7 non-AIW Hockenheim).
+
 ## 2026-12-17 21:13:45 -0500
 - Staged SCE/AMS embedded-scene regen batch 25 (3 layouts clean, AIW-bearing):
   SCE Cordoba 835 mesh refs (88.5 s); AMS Cordoba/CordobaST 696/702 mesh refs
