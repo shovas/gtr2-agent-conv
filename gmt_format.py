@@ -329,6 +329,68 @@ class GmtMaterial:
         return None
 
 
+def _decode_texture_name_field(field: bytes) -> str:
+    """Decode a 64-byte C-string texture name field.
+
+    GSC/Reiza writers leave stale bytes after the NUL when a shorter pseudo
+    texture name (e.g. ``MATH``) overwrites a longer name in place; the C
+    string ends at the first NUL, so those trailing bytes are not active
+    texture references.  Only the explicit Race07 split form
+    ``BASE\\0DIGIT.EXT`` is joined.
+    """
+    first, sep, rest = field.partition(b"\x00")
+    if sep and re.match(rb"^[0-9]+\.[A-Za-z0-9]+$", rest.rstrip(b"\x00")):
+        return (first + rest.rstrip(b"\x00")).decode("latin-1", "replace").strip()
+    return first.decode("latin-1", "replace").strip()
+
+
+def material_texture_records(material) -> List[dict]:
+    """Parse active texture records from a new-layout GMT material record.
+
+    Material record layout (verified from GTR2 serializer / stock + converted
+    samples; see docs/format-findings.md): header/stage data ends at 0x3c8
+    where the texture count lives; records start at 0x3cc.  A gate-1 record
+    is 172 bytes; gate>1 adds a count word, a ``count*4`` blob and 8 bytes
+    (``76 + (gate>1 ? 4+count*4+8 : 0) + 96``).  This matches 100% of 5,436
+    CampoGrande/Velopark material records and lets audit/resolver inspect
+    active texture slots without scanning arbitrary ASCII strings.
+    """
+    raw = bytes(getattr(material, "raw", b""))
+    if len(raw) < MATERIAL_TEXCOUNT_OFF + 4:
+        return []
+    count = struct.unpack_from("<I", raw, MATERIAL_TEXCOUNT_OFF)[0]
+    if count <= 0 or count > 128:
+        return []
+    pos = MATERIAL_TEXCOUNT_OFF + 4
+    records = []
+    for slot in range(count):
+        if pos + 76 > len(raw):
+            break
+        field = raw[pos:pos + 64]
+        name = _decode_texture_name_field(field)
+        w0, w1, gate = struct.unpack_from("<III", raw, pos + 64)
+        blob_count = 0
+        record_len = 172
+        if gate > 1:
+            if pos + 80 > len(raw):
+                break
+            blob_count = struct.unpack_from("<I", raw, pos + 76)[0]
+            if blob_count > 4096:
+                break
+            record_len = 172 + 4 + blob_count * 4 + 8
+        if pos + record_len > len(raw):
+            break
+        records.append({
+            "slot": slot, "name": name,
+            "field_offset": pos, "record_offset": pos,
+            "record_length": record_len,
+            "w0": w0, "w1": w1, "gate": gate, "blob_count": blob_count,
+            "field_bytes": field,
+        })
+        pos += record_len
+    return records
+
+
 @dataclass
 class GmtFile:
     source_path: Optional[Path]

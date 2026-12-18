@@ -36,6 +36,7 @@ from pathlib import Path
 
 import gmt_format
 import gmt_layout
+import gsc_stage_compat
 import mas_tool
 import media_tool
 import simbin_text_tool as stt
@@ -584,6 +585,8 @@ def _convert_member_bytes(name: str, data: bytes) -> bytes | None:
                         converted = None
         if converted is not None:
             gmt_format.parse_gmt(name, data=converted)
+            converted, _stage_changes = gsc_stage_compat.apply_stage2_compat(
+                converted)
         return converted
     except Exception:
         return None
@@ -962,7 +965,9 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
           name: str | None = None,
           config_location: str | Path | None = None,
           config_layout: str | Path | None = None,
-          referenced_only: bool = False) -> dict:
+          referenced_only: bool = False,
+          resolve_textures: bool = False,
+          texture_source_roots: list[str | Path] | None = None) -> dict:
     """Assemble one puzzle layout into ``target`` (a GTR2 track directory).
 
     ``config_location``/``config_layout`` optionally supply SCN/TRK/AIW/GDB/
@@ -1187,6 +1192,13 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     report["trk"] = trk_path.name
     report["material_disambiguation"] = _disambiguate_track_materials(
         trk, gtr_paths)
+    if resolve_textures:
+        import track_material_closure as tmc
+        roots = ([Path(p) for p in texture_source_roots]
+                 if texture_source_roots else [location.parent])
+        report["texture_resolution"] = (
+            tmc.resolve_package_active_textures(Path(target), roots))
+        report["stage2_compat"] = gsc_stage_compat.compatibility_report()
     return report
 
 
@@ -1207,6 +1219,12 @@ def main(argv=None) -> int:
                     help="separate overlay directory holding layout SCN/configs")
     ap.add_argument("--referenced-only", action="store_true",
                     help="convert only archives referenced by the SCN")
+    ap.add_argument("--resolve-textures", action="store_true",
+                    help="resolve missing active texture refs from same-title "
+                         "source archives / documented same-role fallback map")
+    ap.add_argument("--texture-source-root", action="append", default=None,
+                    help="read-only root searched by --resolve-textures "
+                         "(repeatable; default: location parent)")
     ap.add_argument("--content-dir", default=None,
                     help="shared archive directory: convert location archives "
                          "once there instead of in every layout package")
@@ -1218,7 +1236,9 @@ def main(argv=None) -> int:
             jobs=args.jobs, content_dir=args.content_dir, name=args.name,
             config_location=args.config_location,
             config_layout=args.config_layout,
-            referenced_only=args.referenced_only)
+            referenced_only=args.referenced_only,
+            resolve_textures=args.resolve_textures,
+            texture_source_roots=args.texture_source_roots)
     except OSError as exc:
         print(f"gsc_track_to_gtr2: {exc}", file=sys.stderr)
         return 2

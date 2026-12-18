@@ -392,9 +392,17 @@ def read_member(path: str | os.PathLike, entry: Entry) -> bytes | None:
 # Bounded cache of decompressed members keyed by (archive path, absolute
 # member offset). Test suites re-read the same archives many times; profiling
 # showed zlib.decompress dominating normal-tier runtime (130 s of 307 s).
-_BLOB_CACHE: dict[tuple[str, int], bytes] = {}
+_BLOB_CACHE: dict[tuple[str, int, int], bytes] = {}
 _BLOB_CACHE_BYTES = 0
 _BLOB_CACHE_LIMIT = 64 * 1024 * 1024
+
+
+def _invalidate_path_cache(path: str | os.PathLike) -> None:
+    """Drop cached decompressed members for one archive before rewriting it."""
+    global _BLOB_CACHE_BYTES
+    key = str(path)
+    for k in [k for k in _BLOB_CACHE if k[0] == key]:
+        _BLOB_CACHE_BYTES -= len(_BLOB_CACHE.pop(k))
 
 
 def _cached_member(f, key: tuple[str, int, int], offset: int,
@@ -503,6 +511,7 @@ def _write_type2(path: str | os.PathLike, entries: list[Entry]) -> None:
 
 def write_archive(path: str | os.PathLike, entries: list[Entry], mas_type: int = 0,
                   signature: bytes | None = None) -> None:
+    _invalidate_path_cache(path)
     if mas_type == 2:
         return _write_type2(path, entries)
     if mas_type == 5:

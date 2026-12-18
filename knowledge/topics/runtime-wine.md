@@ -318,20 +318,22 @@ nonblack 95.2–97.6%, CSV path 4,156.3 m. Evidence:
 (`summary.json`, CSV/out/trace/log/screenshots/PLR/setup). This re-establishes
 the stock scripted full-lap control baseline under the current runtime. Wine
 evidence, not native Windows; converted-content playability remains unproven.
-**Guidance G099** (published 2026-12-18 04:25:30, ACTIVE, supersedes
-G098/G097/G096/G095/G094/G093/G092/G091/G090/G089/G088) accepts the G098
-corridor fix and grants fresh separate FT-R2 attempt 1/<=2 (stock Ferrari 360
-on converted Formula Truck CampoGrande full-lap); E1 4/4 exhausted/no reset,
-E5 Velopark 4/4/pit-in 4/4 closed, FT-R1/R3 pending. Attempt 1 was launched
-and FAILED at converted-track load (`CUBE error loading TRK ... Error loading
-global material FL_PADDOCKGLOW`, before driving run; below), conservatively
-consuming attempt 1; remaining 1 attempt not launched pending offline material/
-texture-closure fix+audit. **Guidance G098** (04:10:30, SUPERSEDED) had
-accepted E1-4 false-positive classification and directed the offline corridor
-fix; **Guidance G097** (03:56:30, SUPERSEDED) had accepted N36–N40 offline
-closure and granted E1-4 then if PASS FT-R2 (E1-4 FAILed on corridor false
-positive, FT-R2 then not launched). E5 Velopark 4/4 exhausted/no-retry,
-pit-in 4/4 closed, FT-R1/R3 remain pending/unspent. **G096** (02:15:30, SUPERSEDED) had resolved E5
+**Guidance G100** (published 2026-12-18 04:58:12, ACTIVE, supersedes
+G099/G098/G097/G096/G095/G094/G093/G092/G091/G090/G089/G088) accepts G099
+FT-R2 attempt 1/<=2 FAIL as a converted CampoGrande material/texture-closure
+defect and directs offline-only active texture resolver/provenance + 15-name
+stage-2 compatibility map + full TRK-referenced closure audit + CampoGrande
+rebuild/bounded sweep; **no runtime launch; FT-R2 attempt 2 remains FROZEN/
+unspent**; E1 4/4/E5 4/4/pit-in/E2/E4/FT-R1/R3 unchanged. **Guidance G099**
+(04:25:30, SUPERSEDED) had granted FT-R2 attempt 1/<=2; attempt 1 FAILED at
+converted-track load (`CUBE error loading TRK ... Error loading global material
+FL_PADDOCKGLOW`, before driving run; below), conservatively consuming attempt 1.
+**Guidance G098** (04:10:30, SUPERSEDED) had accepted E1-4 false-positive
+classification and directed the offline corridor fix; **Guidance G097**
+(03:56:30, SUPERSEDED) had accepted N36–N40 offline closure and granted E1-4
+then if PASS FT-R2 (E1-4 FAILed on corridor false positive, FT-R2 then not
+launched). E5 Velopark 4/4 exhausted/no-retry, pit-in 4/4 closed, FT-R1/R3
+remain pending/unspent. **G096** (02:15:30, SUPERSEDED) had resolved E5
 failure/no-retry and offline hardening/N37–N40 resume; **G095** resolved HAT
 path/authorized single E5 launch; **G094** accepted E4 PASS/conditional E5.
 Hardened E1 regression attempt 2 (2026-12-18) FAILed on a harness validator
@@ -400,8 +402,8 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
     `FAILURE reason=telemetry_invalid phase=...`, releases inputs, closes log
     handshake via `_read_or_fail`; established mapping resolver treats
     keyword ties safely and re-resolves by expected name.
-  - Guidance current authority was **G092** at that WU (now **G099 ACTIVE**,
-    G088–G098 historical); N41 row/card/Sprint 7, negative-results index,
+  - Guidance current authority was **G092** at that WU (now **G100 ACTIVE**,
+    G088–G099 historical); N41 row/card/Sprint 7, negative-results index,
     changelogs, and testing-protocol quick counts updated. No runtime attempts
     consumed by G091/G092 offline WU.
 - **Phase 1b hardened stock E1 regression attempt 3/<=4 PASS (2026-12-18):**
@@ -766,3 +768,51 @@ E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged). Offline WU evidence:
   synced **2,261 entries / 195,305,825 bytes**; docs/matrix/coverage/topic/
   negative-results/changelogs updated G099 ACTIVE (G088–G098 historical);
   no converted playability claim.
+
+## N41/N37 G100 offline material/texture-closure remediation (2026-12-18; no runtime launch; FT-R2 attempt 2 frozen)
+
+- **Guidance G100 ACTIVE:** directed offline-only remediation after G099
+  FT-R2 attempt 1 FAIL; no GTR2/Wine launch authorized; FT-R2 budget remains
+  1/<=2 consumed/FAIL, remaining 1 attempt frozen/unspent pending Planner
+  review of offline fix/provenance/tests.
+- **Implementation:** `gmt_format.material_texture_records` gate-aware active
+  texture-record parser (C-string first NUL; GSC/Reiza stale bytes after NUL
+  ignored; gate>1 172+4+count*4+8 stride); `gsc_stage_compat.py` versioned
+  15-name stage-2 compatibility map (all targets in proven stock-GTR2 +
+  runtime-proven E5 Velopark catalog; length-preserving 64-byte shader-field
+  patch only; DIFFUSENOFOG->L2DIFFUSET0 etc); `track_material_closure.py`
+  active-texture resolver/provenance (source exact member, source counter-
+  suffix alias, same-role fallback field remap, no fabricated image bytes);
+  `track_package_report.audit_package(..., full_material_closure=True)` / CLI
+  `--full-material-closure` follows all TRK MeshFile refs, classifies shared
+  stock skybox refs, scans every referenced GMT, reports active texture closure
+  + unproven stage-2 diagnostics with non-vacuous counts; `mas_tool.
+  write_archive` cache invalidation fix.
+- **CampoGrande candidate (new dated scratch `g100_campo_final.ERzmTE/
+  CampoGrande`, not restaged to runtime sandbox):** 12 initial active missing
+  textures resolved: FLOODLIGHT_GLOW.DDS (`FloripaTextures.MAS`, 43,848 B sha
+  `aa088af6...`, majority of 5 sibling source tracks; variants recorded),
+  BUSHBLADE.DDS (`CordobaTextures.MAS`), PWALLMETAL2.DDS (`SantaCruzTextures.
+  MAS`), FLAGB/BI/C/CI/D/DI.DDS as source counter-suffix aliases FLAGB00/BI00/
+  C00/CI00/D00/DI00 (`ReizaCommon/AdPackFTruck.MAS`), GRLT/RDLT/YLOLT.BMP
+  field-remapped to existing `LIGHTFLAREGLO.TGA` (36 fields, fidelity caveat);
+  0 unresolved. Full closure audit: 996 referenced package GMTs +10 shared
+  stock skybox refs (1,006 unique TRK mesh refs), 2,152 materials, 10,451/
+  10,451 active texture refs resolved, 0 unresolved, 0 unproven stage-2 names;
+  TRK sha `c24937fc...` unchanged; 0 material warnings/GMT parse errors;
+  package 11 files/185,511,993 B.
+- **Bounded sweep (6/26):** CampoGrande, BrasiliaFTruck, Caruaru, Goiania,
+  InterlagosFTruck, Taruma rebuilt; all TRK hashes match N37; 4/6 closure-clean
+  besides CampoGrande; Interlagos residual `fencepole_s.dds`/`rmbla_s.dds`;
+  five layouts still have additional unproven stage-2 names (residual);
+  20/26 layouts explicit residual not rebuilt/audited (no corpus closure
+  claim). Historical N37 "0 problems/30-of-30 textures" clarified as a
+  5-GMT sample result.
+- **Tests/evidence:** new quick `tests/test_track_material_closure.py` 7 tests;
+  quick **480 tests/60 modules 0 failures/0 errors/8 skipped 40.7 s**; normal **698 tests/83 modules 0 failures/0 errors/10 skipped 609.3 s** (over 300 s budget warning);
+  `tests/test_gmt_format` archive-glob determinism fix; evidence
+  `../gtr2-project-archive/conversion-reports/tracks/
+  g100_formula_truck_20261218/` (`aggregate_report.json`, build/closure/hashes/
+  provenance/map reports, CLI log, quick_tier.log, normal_tier.log); archive synced **2,284
+  entries / 195,654,246 bytes**. No runtime launch; converted CampoGrande/
+  Formula Truck playability remains UNPROVEN; stop for Planner review.

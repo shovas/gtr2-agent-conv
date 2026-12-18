@@ -7,13 +7,13 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (473 tests in 59 modules; measured 2026-12-18 04:17: 0 failures, 0 errors, 8 skipped, 40.1 s under host load ~0.7 (prior 471/59 141.4 s; 470/59 93.6 s, 469/59 156.2 s, 468/59 95.5 s, 462/59 52.5 s, 462/59 50.3 s, 461/59 110.6 s under host load; G098 added 2 runtime-harness corridor/debounce tests; G096 added 6 runtime-harness tests; G096 N38 added formula_truck family test; N39/N40 added Formula Truck coverage/truth guards; 445/57 41.3-83.8 s on 2026-12-17)):** Small, seeded random sample
+- **Quick (480 tests in 60 modules; measured 2026-12-18 05:52: 0 failures, 0 errors, 8 skipped, 40.7 s under host load ~? (prior 473/59 40.1 s, 471/59 141.4 s; 470/59 93.6 s, 469/59 156.2 s, 468/59 95.5 s, 462/59 52.5 s, 462/59 50.3 s, 461/59 110.6 s under host load; G100 added 7 track material-closure tests in new `test_track_material_closure` module; G098 added 2 runtime-harness corridor/debounce tests; G096 added 6 runtime-harness tests; G096 N38 added formula_truck family test; N39/N40 added Formula Truck coverage/truth guards; 445/57 41.3-83.8 s on 2026-12-17)):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (663 tests in 80 modules; measured 2026-12-17: 0 failures, 0 errors, 10 skipped, 883.6 s over 300 s budget under host load avg ~6; slowest `test_gmt_layout` 772.2 s, `test_gsc_gmt_xor` 445.7 s, `test_simbin_text_tool` 322.7 s, `test_race07_pipeline_normal` 277.2 s, `test_race07` 244.9 s; prior baseline 643/80 489.3 s, clean baseline `874db42` 640/80 489.3 s; branch157 run 643/80 with 1 pre-fix flaky timing failure now removed):** Broader but still sampled validation — larger seeded
+- **Normal (698 tests in 83 modules; measured 2026-12-18: 0 failures, 0 errors, 10 skipped, 609.3 s over 300 s budget under host load ~?; slowest `test_gmt_layout` 494.5 s, `test_race07_pipeline_normal` 249.4 s, `test_race07` 234.0 s, `test_race07_whole_game` 160.0 s, `test_gtl_to_gtr2` 152.2 s; prior 663/80 883.6 s, baseline 643/80 489.3 s, clean baseline `874db42` 640/80 489.3 s; G100 added 7 `test_track_material_closure` tests/module and archive-glob determinism fix in `test_gmt_format`):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
 - **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers; current count 1,046 tests in 110 modules per `run_tests.py --list`; full rerun explicit-only).** Linear, complete sweep of everything the suite is designed to cover.

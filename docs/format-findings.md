@@ -2288,3 +2288,41 @@ PitPos (34/34 stock nearest TeamIndex0 pitbox waypoint x/z distance =
 0.0000 m; 1.0 m gate conservative); no candidate -> explicit no-op byte-identical AIW (no fallback).
 JNMonza special base114 matches exactly -> converter would emit branch165
 (stock special lacks near-sentinel; unvalidated).
+
+## G100 material texture-record closure and GSC stage-2 compatibility (2026-12-18)
+
+- **Active texture-record parsing:** new-layout GMT material texture records
+  start at material +0x3cc after the u32 texture count at +0x3c8. Record
+  length is 172 bytes for gate=1 and `172 + 4 + blob_count*4 + 8` when
+  `params[2]` (gate) > 1, matching 100% of 5,436 CampoGrande/Velopark material
+  records. Texture names are C strings ending at the first NUL; GSC/Reiza
+  writers can leave stale bytes after NUL when overwriting a shorter name
+  (observed `MATH\0and_floor.dds`, `flagdi.dds\0S`, `cubemap_2.dds\0xtras.dds`)
+  — those trailing bytes are **not** active texture references; `MATH` is a
+  pseudo-texture slot and is ignored by image resolution. Only Race07's
+  explicit `BASE\0DIGIT.EXT` split form is joined.
+- **Formula Truck stage-2 compatibility:** the 15 stage-2 shader names absent
+  from stock GTR2 + runtime-proven E5 Velopark are mapped conservatively to
+  proven templates with matching tier/texture-slice shapes and semantic roles
+  (`DIFFUSENOFOG -> L2DIFFUSET0`, `TREESHADERBB/ALT -> ADVANCEDTREESHADER`,
+  `ADVANCEDNONLINEDROADSHADERV2 -> ADVANCEDNONLINEDROADSHADER`,
+  `LINEDROADSHADERV2 -> LINEDROADSHADER`, `SIMPLEROADSHADERV2 ->
+  SIMPLEROADSHADER`, `TERRAINV2BASIC -> L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0`,
+  `RZTS_FLAGANIMATION/RZGRASSSPRITES/RZRUMBLESTRIP -> DIFFUSEAOBUMPALPHASPEC`,
+  `DIFFUSEALPHAMASK -> DIFFUSEALPHASPEC`, `ADVANCEDROADSHADERV2 ->
+  L2BUMPSPECMAPT0MULT1MULT2CUSTOM`, `L2BUMPCMAPADDALPHAREFLECTT0 ->
+  L2BUMPSPECMAPT0`, `RZSHADOWSHADER/L2LIGHTFLAREHEADLIGHTS -> L2DIFFUSET0`).
+  Only the exact 64-byte NUL-terminated shader field is patched
+  (length-preserving, idempotent); map is in `gsc_stage_compat.py` with
+  rationale/visual-fidelity caveats and proven-catalog membership assertions.
+- **Full closure audit:** `track_package_report.audit_package(...,
+  full_material_closure=True)` / `--full-material-closure` follows all TRK
+  MeshFile refs (case-insensitive dedup), classifies shared stock skybox refs,
+  scans every referenced package/content GMT's materials and active texture
+  records, resolves against package/content loose files+archives+stock shared
+  assets, and reports unresolved active textures + unproven stage-2 names with
+  counts/samples. CampoGrande candidate (G100 rules): 996 referenced package
+  GMTs +10 stock shared refs, 2,152 materials, 10,451/10,451 active texture
+  refs resolved, 0 unresolved, 0 unproven stage-2 names, TRK `c24937fc...`
+  unchanged. Evidence `../gtr2-project-archive/conversion-reports/tracks/
+  g100_formula_truck_20261218/`. No runtime launch in this offline WU.

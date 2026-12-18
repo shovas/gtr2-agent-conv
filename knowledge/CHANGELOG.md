@@ -1,5 +1,22 @@
 # Knowledge changelog
 
+## 2026-12-18 05:51:48 -0500
+- G100 offline material/texture-closure remediation complete (no runtime
+  launch): active texture-record parser/resolver/provenance, 15-name stage-2
+  compatibility map, full TRK-referenced closure audit + CLI, synthetic tests.
+  CampoGrande scratch candidate closure-clean: 996 package GMTs+10 shared
+  stock skybox, 2,152 materials, 10,451/10,451 active refs, 0 unresolved,
+  0 unproven stage-2, TRK sha c24937fc unchanged; 12 initial missing resolved
+  (FLOODLIGHT_GLOW/BUSHBLADE/PWALLMETAL2 source members; flags source
+  counter-suffix aliases; GRLT/RDLT/YLOLT.BMP -> LIGHTFLAREGLO.TGA remap).
+  Bounded 6/26 sweep: all TRK hashes match N37; Interlagos residual
+  fencepole_s/rmbla_s; 5 layouts additional unproven stage-2 names; 20/26
+  explicit residual. New quick tests 7; quick 480 tests/60 modules 0 failures
+  0 errors 8 skipped 40.7 s; normal 698 tests/83 modules 0 failures 0 errors 10 skipped 609.3 s. Archive synced 2,285 entries / 195,657,099 bytes.
+  FT-R2 remains 1/<=2 consumed with 1 attempt frozen; E1/E5/pit-in/E2/E4/
+  FT-R1/R3 unchanged; converted playability UNPROVEN; stop for Planner
+  review; no push.
+
 ## 2026-12-18 05:00:14 -0500
 - G099 FT-R2 attempt 1/<=2 FAIL reviewed accepted as converted CampoGrande
   package material/texture-closure defect: practice selected Campo Grande then

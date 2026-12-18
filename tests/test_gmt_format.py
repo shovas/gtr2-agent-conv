@@ -229,8 +229,8 @@ class GmtFormatTest(unittest.TestCase):
         import mas_tool
         materials = []
         count = 0
-        paths = glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.gtr"), recursive=True)
-        paths += glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.mas"), recursive=True)
+        paths = sorted(glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.gtr"), recursive=True))
+        paths += sorted(glob.glob(str(CORPUS_ROOT / "GTR2Steam" / "**" / "*.mas"), recursive=True))
         for archive in paths:
             try:
                 _, entries = mas_tool.read_archive(archive)

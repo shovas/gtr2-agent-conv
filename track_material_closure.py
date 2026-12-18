@@ -1,0 +1,548 @@
+"""Active texture-record closure + provenance resolver for track packages.
+
+Walks actual new-layout GMT material texture records (including gate>1 blob
+strides) and resolves every referenced image basename against package/content
+loose files and .gtr/.mas archives.  Missing names can be supplied from
+read-only same-title source archives (exact or counter-suffix alias) with a
+recorded source member/SHA-256, or mapped deterministically to an existing
+package texture of the same role/family.  It never invents image bytes.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import struct
+from pathlib import Path
+
+import gmt_format
+import mas_tool
+
+IMAGE_EXTENSIONS = ('.dds', '.tga', '.bmp', '.png', '.jpg', '.jpeg')
+RESOLVER_VERSION = 'track-material-resolver-v1-20261218'
+
+# Same-role/family fallback mappings for source assets absent from the whole
+# read-only Formula Truck corpus (G100 §2.1).  Targets must already exist in
+# the package/content texture index.  Fields are remapped length-preservingly;
+# no image data is fabricated.
+FALLBACK_TEXTURE_MAP = {
+    'flagb.dds': {
+        'target': 'FLAGB00.DDS',
+        'rationale': 'Static first-frame flag sheet FLAGB00.DDS from same source '
+                     'family; exact FLAGB.DDS absent from whole source corpus.',
+        'visual_fidelity': 'animated flag strip replaced by static first frame',
+    },
+    'flagbi.dds': {
+        'target': 'FLAGBI00.DDS',
+        'rationale': 'Static first-frame flag sheet FLAGBI00.DDS from same family.',
+        'visual_fidelity': 'animated flag strip replaced by static first frame',
+    },
+    'flagc.dds': {
+        'target': 'FLAGC00.DDS',
+        'rationale': 'Static first-frame flag sheet FLAGC00.DDS from same family.',
+        'visual_fidelity': 'animated flag strip replaced by static first frame',
+    },
+    'flagci.dds': {
+        'target': 'FLAGCI00.DDS',
+        'rationale': 'Static first-frame flag sheet FLAGCI00.DDS from same family.',
+        'visual_fidelity': 'animated flag strip replaced by static first frame',
+    },
+    'flagd.dds': {
+        'target': 'FLAGD00.DDS',
+        'rationale': 'Static first-frame flag sheet FLAGD00.DDS from same family.',
+        'visual_fidelity': 'animated flag strip replaced by static first frame',
+    },
+    'flagdi.dds': {
+        'target': 'FLAGDI00.DDS',
+        'rationale': 'Static first-frame flag sheet FLAGDI00.DDS from same family.',
+        'visual_fidelity': 'animated flag strip replaced by static first frame',
+    },
+    'grlt.bmp': {
+        'target': 'LIGHTFLAREGLO.TGA',
+        'rationale': 'Generic source light-flare glow texture of the same role '
+                     'as the absent green/red/yellow light BMPs.',
+        'visual_fidelity': 'colour-specific glow bitmap replaced by shared flare glow',
+    },
+    'rdlt.bmp': {
+        'target': 'LIGHTFLAREGLO.TGA',
+        'rationale': 'Generic source light-flare glow texture of the same role.',
+        'visual_fidelity': 'colour-specific glow bitmap replaced by shared flare glow',
+    },
+    'ylolt.bmp': {
+        'target': 'LIGHTFLAREGLO.TGA',
+        'rationale': 'Generic source light-flare glow texture of the same role.',
+        'visual_fidelity': 'colour-specific glow bitmap replaced by shared flare glow',
+    },
+}
+
+
+def is_image_name(name: str) -> bool:
+    return bool(name) and name.lower().endswith(IMAGE_EXTENSIONS)
+
+
+def _basename(name: str) -> str:
+    return name.replace('\\', '/').rsplit('/', 1)[-1].strip().strip('"').lower()
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _trk_mesh_refs(trk_text: str) -> set[str]:
+    """Unique lowercase MeshFile basenames from one TRK text."""
+    refs = set()
+    for raw in re.findall(r'(?im)^\s*MeshFile\s*=\s*(\S+)', trk_text):
+        token = raw.strip().strip('"')
+        if token:
+            refs.add(_basename(token))
+    return refs
+
+
+def _package_trk_refs(package: Path) -> set[str]:
+    refs: set[str] = set()
+    trks = sorted(list(package.glob('*.trk')) + list(package.glob('*.TRK')))
+    if trks:
+        for trk in trks:
+            refs |= _trk_mesh_refs(
+                trk.read_text(encoding='latin-1', errors='replace'))
+    return refs
+
+
+def collect_package_gmts(package: Path,
+                         content_dir: Path | None = None) -> dict[str, dict]:
+    """Map lowercase GMT basename -> {label, data, archive, loose}."""
+    package = Path(package)
+    out: dict[str, dict] = {}
+    roots = [package]
+    if content_dir is not None and Path(content_dir).is_dir():
+        roots.append(Path(content_dir))
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for path in sorted(root.rglob('*')):
+            if path.is_file() and path.suffix.lower() == '.gmt':
+                rel = path.relative_to(root).as_posix()
+                out.setdefault(path.name.lower(), {
+                    'label': f'loose:{rel}', 'data': path.read_bytes(),
+                    'archive': None, 'loose': str(path)})
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for archive in sorted(list(root.glob('*.gtr'))
+                              + list(root.glob('*.GTR'))
+                              + list(root.glob('*.mas'))
+                              + list(root.glob('*.MAS'))):
+            try:
+                _mt, entries = mas_tool.read_archive(archive)
+            except Exception:
+                continue
+            for entry in entries:
+                if not entry.name.lower().endswith('.gmt') or not entry.data:
+                    continue
+                key = _basename(entry.name)
+                out.setdefault(key, {
+                    'label': f'{archive.name}:{entry.name}',
+                    'data': entry.data, 'archive': str(archive), 'loose': None})
+    return out
+
+
+def collect_package_texture_index(package: Path,
+                                  content_dir: Path | None = None) -> set[str]:
+    """All lowercase member/loose basenames available in package/content."""
+    names: set[str] = set()
+    roots = [Path(package)]
+    if content_dir is not None and Path(content_dir).is_dir():
+        roots.append(Path(content_dir))
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for path in root.rglob('*'):
+            if path.is_file() and path.suffix.lower() not in ('.gtr', '.mas'):
+                names.add(path.name.lower())
+        for archive in sorted(list(root.glob('*.gtr'))
+                              + list(root.glob('*.GTR'))
+                              + list(root.glob('*.mas'))
+                              + list(root.glob('*.MAS'))):
+            try:
+                _mt, entries = mas_tool.read_archive(archive, read_data=False)
+            except Exception:
+                continue
+            for entry in entries:
+                names.add(_basename(entry.name))
+    return names
+
+
+def active_texture_refs_in_gmt(label: str, data: bytes) -> list[dict]:
+    """Return active texture-record refs from all materials in one GMT."""
+    parsed = gmt_format.parse_gmt(label, data)
+    refs = []
+    for material in parsed.materials:
+        for rec in gmt_format.material_texture_records(material):
+            name = rec['name']
+            if not is_image_name(name):
+                continue
+            refs.append({
+                'gmt': label,
+                'material': material.name,
+                'slot': rec['slot'],
+                'name': name,
+                'basename': _basename(name),
+                'gate': rec['gate'],
+                'field_offset': rec['field_offset'],
+                'record_length': rec['record_length'],
+            })
+    return refs
+
+
+def _active_refs_by_name(package: Path,
+                         content_dir: Path | None = None,
+                         trk_refs: set[str] | None = None) -> dict[str, list[dict]]:
+    gmts = collect_package_gmts(package, content_dir)
+    if trk_refs is None:
+        trk_refs = _package_trk_refs(Path(package))
+    by_name: dict[str, list[dict]] = {}
+    for key in sorted(gmts):
+        if trk_refs and key not in trk_refs:
+            continue
+        entry = gmts[key]
+        try:
+            refs = active_texture_refs_in_gmt(entry['label'], entry['data'])
+        except Exception:
+            continue
+        for ref in refs:
+            by_name.setdefault(ref['basename'], []).append(ref)
+    return by_name
+
+
+# module-level source archive index cache: tuple(root strings) -> index dict
+_SOURCE_INDEX_CACHE: dict[tuple[str, ...], dict[str, list[tuple[Path, str]]]] = {}
+
+
+def _source_archive_index(source_roots: list[Path] | tuple[Path, ...]) -> dict[str, list[tuple[Path, str]]]:
+    key = tuple(str(Path(r).resolve()) for r in source_roots)
+    cached = _SOURCE_INDEX_CACHE.get(key)
+    if cached is not None:
+        return cached
+    index: dict[str, list[tuple[Path, str]]] = {}
+    for root in source_roots:
+        root = Path(root)
+        if not root.is_dir():
+            continue
+        # loose files
+        for path in sorted(root.rglob('*')):
+            if path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS:
+                index.setdefault(path.name.lower(), []).append((path, ''))
+        # archives (header-only scan; data loaded only on match)
+        for archive in sorted(
+                list(root.rglob('*.mas')) + list(root.rglob('*.MAS'))
+                + list(root.rglob('*.gtr')) + list(root.rglob('*.GTR'))
+                + list(root.rglob('*.gtl')) + list(root.rglob('*.GTL'))):
+            try:
+                _mt, entries = mas_tool.read_archive(archive, read_data=False)
+            except Exception:
+                continue
+            for entry in entries:
+                base = _basename(entry.name)
+                if is_image_name(base):
+                    index.setdefault(base, []).append((archive, entry.name))
+    _SOURCE_INDEX_CACHE[key] = index
+    return index
+
+
+def _load_source_candidate(path: Path, member: str) -> tuple[bytes, int | None]:
+    if not member:
+        return path.read_bytes(), None
+    _mt, entries = mas_tool.read_archive(path)
+    for entry in entries:
+        if entry.name == member and entry.data is not None:
+            return entry.data, entry.type
+    raise KeyError(f'{member} not found in {path}')
+
+
+def _alias_names(name: str) -> list[str]:
+    stem, ext = os.path.splitext(name)
+    out = []
+    for suffix in ('00', '01', '02', '_00', '_01', '_02'):
+        out.append((stem + suffix + ext).lower())
+    return out
+
+
+def _choose_texture_archive(package: Path) -> tuple[Path | None, bool]:
+    """Return (archive, exists) for adding resolved texture members."""
+    best = None
+    best_count = -1
+    for archive in sorted(list(Path(package).glob('*.gtr'))
+                          + list(Path(package).glob('*.GTR'))
+                          + list(Path(package).glob('*.mas'))
+                          + list(Path(package).glob('*.MAS'))):
+        try:
+            _mt, entries = mas_tool.read_archive(archive, read_data=False)
+        except Exception:
+            continue
+        count = sum(1 for e in entries if is_image_name(_basename(e.name)))
+        score = count * 2 + (100 if 'texture' in archive.name.lower() else 0)
+        if score > best_count:
+            best_count = score
+            best = archive
+    if best is not None:
+        return best, True
+    return None, False
+
+
+def _append_trk_masfile(package: Path, archive_name: str) -> list[str]:
+    changed = []
+    for trk in sorted(list(Path(package).glob('*.trk'))
+                      + list(Path(package).glob('*.TRK'))):
+        text = trk.read_text(encoding='latin-1', errors='replace')
+        if re.search(r'(?im)^\s*MASFile\s*=\s*' + re.escape(archive_name) + r'\s*$',
+                     text):
+            continue
+        text = text.replace('\r\n', '\n')
+        lines = text.splitlines()
+        insert_at = 0
+        for i, line in enumerate(lines):
+            if re.match(r'(?i)^\s*MASFile\s*=', line):
+                insert_at = i + 1
+        lines.insert(insert_at, f'MASFile={archive_name}')
+        trk.write_bytes(('\r\n'.join(lines) + '\r\n').encode('latin-1'))
+        changed.append(trk.name)
+    return changed
+
+
+def resolve_package_active_textures(
+        package: Path, source_roots: list[Path] | tuple[Path, ...],
+        *, content_dir: Path | None = None,
+        fallback_map: dict[str, dict] | None = None,
+        target_archive: Path | None = None,
+        trk_refs: set[str] | None = None) -> dict:
+    """Resolve all active texture refs above into a provenance report.
+
+    Resolution order per missing basename: (1) exact same-title source archive
+    or loose image; (2) same-title source counter-suffix alias; (3) explicit
+    same-role fallback mapping to an existing package/content texture
+    (length-preserving field patch).  Anything else is reported unresolved and
+    nothing is fabricated.
+    """
+    package = Path(package)
+    fallback = fallback_map if fallback_map is not None else FALLBACK_TEXTURE_MAP
+    trk_refs = trk_refs if trk_refs is not None else _package_trk_refs(package)
+    by_name = _active_refs_by_name(package, content_dir, trk_refs)
+    texture_index = collect_package_texture_index(package, content_dir)
+    source_index = _source_archive_index(source_roots) if source_roots else {}
+    missing = sorted(name for name in by_name if name not in texture_index)
+
+    report = {
+        'version': RESOLVER_VERSION,
+        'package': str(package),
+        'source_roots': [str(Path(r)) for r in source_roots],
+        'trk_refs': len(trk_refs),
+        'active_texture_names': len(by_name),
+        'initial_missing': missing,
+        'resolved': [],
+        'added_members': [],
+        'remapped_fields': [],
+        'unresolved': [],
+        'target_archive': None,
+        'trk_changed': [],
+        'no_fabrication': True,
+    }
+    if not missing:
+        return report
+
+    def add_member(name_lower: str, data: bytes, provenance: dict) -> dict:
+        nonlocal target_archive
+        archive = target_archive
+        if archive is None:
+            archive, exists = _choose_texture_archive(package)
+            if archive is None:
+                archive = package / 'ResolvedTextures.gtr'
+                exists = False
+            target_archive = archive
+            report['target_archive'] = str(archive)
+            if not exists:
+                mas_tool.write_archive(archive, [], mas_type=0)
+                report['trk_changed'] = _append_trk_masfile(
+                    package, archive.name)
+        try:
+            mt, entries = mas_tool.read_archive(archive)
+        except Exception:
+            mt, entries = 0, []
+        existing = {_basename(e.name): e for e in entries}
+        if name_lower in existing:
+            return {'name': existing[name_lower].name, 'already_present': True}
+        display = provenance.get('display_name', name_lower)
+        entry = mas_tool.Entry(
+            name=display, offset=0, size=len(data), zsize=0,
+            type=provenance.get('entry_type') or 0, flags=0, data=data)
+        entries.append(entry)
+        mas_tool.write_archive(archive, entries, mas_type=mt or 0)
+        texture_index.add(name_lower)
+        report['added_members'].append({
+            'name': display, 'target_archive': archive.name,
+            'bytes': len(data), 'sha256': _sha256(data)})
+        return {'name': display, 'already_present': False}
+
+    pending_remaps: dict[str, dict] = {}
+    for name_lower in missing:
+        sample = by_name[name_lower][0]
+        display_name = Path(sample['name'].replace('\\', '/')).name
+        # 1) exact source member (collect all variants, choose majority hash)
+        candidates = []
+        for path, member in source_index.get(name_lower, []):
+            try:
+                data, etype = _load_source_candidate(path, member)
+            except Exception:
+                continue
+            candidates.append((path, member, data, etype))
+        if not candidates:
+            # 2) source counter-suffix alias (BASE00.EXT etc)
+            alias_hit = None
+            for alias in _alias_names(display_name):
+                if alias in source_index:
+                    path, member = source_index[alias][0]
+                    try:
+                        data, etype = _load_source_candidate(path, member)
+                    except Exception:
+                        continue
+                    alias_hit = (alias, path, member, data, etype)
+                    break
+            if alias_hit is not None:
+                alias, path, member, data, etype = alias_hit
+                added = add_member(name_lower, data, {
+                    'display_name': display_name, 'entry_type': etype})
+                report['resolved'].append({
+                    'missing_name': display_name, 'action': 'added_source_alias',
+                    'fallback': False, 'source_alias': alias,
+                    'source_path': str(path), 'source_member': member,
+                    'source_sha256': _sha256(data), 'bytes': len(data),
+                    'target_archive': report.get('target_archive') or '',
+                    'target_member': added.get('name'),
+                    'occurrences': len(by_name[name_lower]),
+                    'fidelity_caveat': 'same-family counter-suffix source alias',
+                })
+                continue
+        if candidates:
+            by_hash: dict[str, list] = {}
+            for c in candidates:
+                by_hash.setdefault(_sha256(c[2]), []).append(c)
+            # Majority variant wins; tie broken by lexicographically first path
+            best_hash = sorted(
+                by_hash, key=lambda h: (-len(by_hash[h]),
+                                        str(by_hash[h][0][0]),
+                                        str(by_hash[h][0][1])))[0]
+            group = sorted(by_hash[best_hash],
+                           key=lambda c: (str(c[0]), str(c[1])))
+            path, member, data, etype = group[0]
+            added = add_member(name_lower, data, {
+                'display_name': display_name, 'entry_type': etype})
+            variants = sorted(by_hash)
+            report['resolved'].append({
+                'missing_name': display_name, 'action': 'added_source_member',
+                'fallback': False, 'source_path': str(path),
+                'source_member': member, 'source_sha256': best_hash,
+                'bytes': len(data), 'source_variants': variants,
+                'variant_count': len(group), 'candidate_count': len(candidates),
+                'target_archive': report.get('target_archive') or '',
+                'target_member': added.get('name'),
+                'occurrences': len(by_name[name_lower]),
+                'fidelity_caveat': 'exact source member copied byte-for-byte',
+            })
+            continue
+        # 3) package-local fallback mapping to existing same-role texture
+        fb = fallback.get(name_lower)
+        if fb:
+            target = fb['target']
+            target_base = _basename(target)
+            if target_base in texture_index:
+                pending_remaps[name_lower] = {
+                    'target': target,
+                    'target_basename': target_base,
+                    'rationale': fb.get('rationale', ''),
+                    'fidelity_caveat': fb.get('visual_fidelity', ''),
+                    'display_name': display_name,
+                    'occurrences': len(by_name[name_lower]),
+                }
+                continue
+        report['unresolved'].append({
+            'name': display_name, 'basename': name_lower,
+            'occurrences': len(by_name[name_lower]),
+            'samples': [{'gmt': r['gmt'], 'material': r['material'],
+                         'slot': r['slot']} for r in by_name[name_lower][:4]],
+        })
+
+    # Apply fallback field remaps to package archives/GMTs in place.
+    if pending_remaps:
+        for archive in sorted(list(package.glob('*.gtr'))
+                              + list(package.glob('*.GTR'))
+                              + list(package.glob('*.mas'))
+                              + list(package.glob('*.MAS'))):
+            try:
+                mt, entries = mas_tool.read_archive(archive)
+            except Exception:
+                continue
+            changed = False
+            for entry in entries:
+                if not entry.name.lower().endswith('.gmt') or not entry.data:
+                    continue
+                data = entry.data
+                try:
+                    obj_off, _flags, _magic = struct.unpack_from('<II16s', data, 0)
+                    if obj_off < 8 or obj_off + 8 > len(data):
+                        continue
+                    tail = data[obj_off:]
+                    _h0, _h1, count = struct.unpack_from('<HHI', tail, 0)
+                    if count <= 0 or count > 4096:
+                        continue
+                    starts = gmt_format._find_material_starts(tail, count)
+                    if len(starts) != count:
+                        continue
+                    parsed = gmt_format.parse_gmt(entry.name, data)
+                    out = bytearray(data)
+                    entry_changed = False
+                    for m_idx, (material, start) in enumerate(zip(parsed.materials, starts)):
+                        for rec in gmt_format.material_texture_records(material):
+                            base = _basename(rec['name'])
+                            if base not in pending_remaps:
+                                continue
+                            info = pending_remaps[base]
+                            field_abs = obj_off + start + rec['field_offset']
+                            target = info['target'].encode('ascii')[:63]
+                            out[field_abs:field_abs + 64] = (
+                                target + b'\0' * (64 - len(target)))
+                            entry_changed = True
+                            report['remapped_fields'].append({
+                                'gmt': entry.name, 'material': material.name,
+                                'slot': rec['slot'], 'from': rec['name'],
+                                'to': info['target'], 'archive': archive.name,
+                                'rationale': info['rationale'],
+                                'fidelity_caveat': info['fidelity_caveat'],
+                            })
+                    if entry_changed:
+                        entry.data = bytes(out)
+                        changed = True
+                except Exception:
+                    continue
+            if changed:
+                mas_tool.write_archive(archive, entries, mas_type=mt or 0)
+        for name_lower, info in sorted(pending_remaps.items()):
+            report['resolved'].append({
+                'missing_name': info['display_name'],
+                'action': 'remapped_field_to_existing',
+                'fallback': True, 'target': info['target'],
+                'target_basename': info['target_basename'],
+                'rationale': info['rationale'],
+                'fidelity_caveat': info['fidelity_caveat'],
+                'occurrences': info['occurrences'],
+            })
+
+    # Re-scan to confirm closure and reject any silent unresolved leftovers.
+    texture_index_after = collect_package_texture_index(package, content_dir)
+    by_name_after = _active_refs_by_name(package, content_dir, trk_refs)
+    still_missing = sorted(
+        name for name in by_name_after if name not in texture_index_after)
+    report['unresolved'] = sorted(
+        {item['basename'] for item in report['unresolved']}
+        | set(still_missing))
+    report['active_texture_names_after'] = len(by_name_after)
+    report['complete'] = not report['unresolved']
+    return report

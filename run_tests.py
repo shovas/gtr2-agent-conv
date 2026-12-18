@@ -63,6 +63,7 @@ QUICK = (
     "test_docs_consistency", "test_tmp_paths", "test_hat_safety",
     "test_source_vfs", "test_race07_unresolved_context",
     "test_wine_runtime_probe", "test_runtime_harness", "test_plr_bindings",
+    "test_track_material_closure",
 )
 
 # Medium-cost tests (corpora read but bounded); target total ≤5 min.

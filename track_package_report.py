@@ -112,14 +112,134 @@ def _shared_mas_names() -> set[str]:
     return names
 
 
+def _full_material_closure(package: Path, content_dir: Path | None,
+                           trk_mesh_refs: set[str]) -> dict:
+    """Full TRK-referenced material/texture closure audit (G100).
+
+    Follows every unique TRK MeshFile reference (not an alphabetical sample),
+    classifies stock shared skybox/std refs separately, parses every
+    referenced package GMT, walks active texture records (gate-aware record
+    strides), resolves texture basenames against package/content loose files +
+    archives + stock shared assets, and reports unproven stage-2 shader names
+    against the documented proven catalog.
+    """
+    import gmt_format
+    import gsc_stage_compat
+    import track_material_closure as tmc
+
+    package = Path(package)
+    gmts = tmc.collect_package_gmts(package, content_dir)
+    shared_mesh_names = _stock_shared_mesh_names()
+    texture_index = tmc.collect_package_texture_index(package, content_dir)
+    texture_index |= shared_mesh_names
+    refs = sorted({tmc._basename(r) for r in trk_mesh_refs if r})
+    shared_refs = sorted(r for r in refs
+                         if r not in gmts and r in shared_mesh_names)
+    scanned = [r for r in refs if r in gmts]
+    proven = {n.upper() for n in gsc_stage_compat.PROVEN_STAGE_NAMES}
+    stage_inventory: dict[str, int] = {}
+    stage2_inventory: dict[str, int] = {}
+    unproven: dict[str, dict] = {}
+    unresolved: dict[str, dict] = {}
+    materials_scanned = 0
+    active_refs = 0
+    resolved_refs = 0
+    parse_errors = []
+    for ref in scanned:
+        entry = gmts[ref]
+        try:
+            parsed = tmc.gmt_format.parse_gmt(entry['label'], entry['data'])
+        except Exception as exc:
+            parse_errors.append(f"{entry['label']}: {type(exc).__name__}: {exc}")
+            continue
+        for material in parsed.materials:
+            materials_scanned += 1
+            stages = gsc_stage_compat.material_stage_names(material)
+            for level, name in enumerate(stages):
+                if not name:
+                    continue
+                stage_inventory[name] = stage_inventory.get(name, 0) + 1
+                if level == 2:
+                    stage2_inventory[name] = stage2_inventory.get(name, 0) + 1
+                if name.upper() not in proven:
+                    item = unproven.setdefault(name, {
+                        'count': 0, 'levels': {'0': 0, '1': 0, '2': 0},
+                        'samples': []})
+                    item['count'] += 1
+                    item['levels'][str(level)] += 1
+                    if len(item['samples']) < 5:
+                        item['samples'].append({
+                            'gmt': entry['label'],
+                            'material': material.name, 'level': level})
+            for rec in gmt_format.material_texture_records(material):
+                if not tmc.is_image_name(rec['name']):
+                    continue
+                active_refs += 1
+                base = tmc._basename(rec['name'])
+                if base in texture_index:
+                    resolved_refs += 1
+                else:
+                    item = unresolved.setdefault(base, {
+                        'missing_name': Path(rec['name'].replace('\\', '/')).name,
+                        'count': 0, 'samples': []})
+                    item['count'] += 1
+                    if len(item['samples']) < 5:
+                        item['samples'].append({
+                            'gmt': entry['label'],
+                            'material': material.name,
+                            'slot': rec['slot'], 'gate': rec['gate']})
+    missing_refs = sorted(r for r in refs
+                          if r not in gmts and r not in shared_mesh_names)
+    unproven_stage2 = {
+        name: item for name, item in sorted(unproven.items())
+        if item['levels'].get('2', 0)
+    }
+    return {
+        'material_closure': {
+            'mode': 'full',
+            'proven_stage_catalog_version': (
+                gsc_stage_compat.PROVEN_STAGE_CATALOG_VERSION),
+            'trk_mesh_refs': len(refs),
+            'referenced_gmt_files': len(scanned),
+            'referenced_gmt_files_parsed': len(scanned) - len(parse_errors),
+            'shared_stock_meshes': shared_refs,
+            'shared_stock_mesh_count': len(shared_refs),
+            'missing_referenced_gmts': missing_refs,
+            'materials_scanned': materials_scanned,
+            'active_texture_refs': active_refs,
+            'resolved_active_texture_refs': resolved_refs,
+            'unresolved_active_texture_names': unresolved,
+            'unresolved_active_texture_count': len(unresolved),
+            'unresolved_active_texture_slots': sum(
+                item['count'] for item in unresolved.values()),
+            'stage_name_inventory': dict(sorted(stage_inventory.items())),
+            'stage2_name_inventory': dict(sorted(stage2_inventory.items())),
+            'unproven_stage_names': dict(sorted(unproven.items())),
+            'unproven_stage2_names': unproven_stage2,
+            'unproven_stage2_count': len(unproven_stage2),
+            'parse_errors': parse_errors[:20],
+            'clean': (not unresolved and not missing_refs
+                      and not parse_errors and not unproven_stage2),
+        },
+        'full_closure_unresolved_texture_count': len(unresolved),
+        'full_closure_unproven_stage_count': len(unproven),
+        'full_closure_unproven_stage2_count': len(unproven_stage2),
+    }
+
+
 def audit_package(package: Path, content_dir: Path | None = None,
-                  sample_gmt: int = 5) -> dict:
+                  sample_gmt: int = 5,
+                  full_material_closure: bool = False) -> dict:
     """Audit one track package: TRK references, AIW/GDB, GMT sample.
 
     Returns counts plus lists of missing MASFile names, AIW/GDB problems,
     GMT parse/material problems. Resolution is case-insensitive against the
     package directory, optional shared content dir, and stock GTR2 shared
     archive names (Misc.gtr, TeamMaps2.gtr, Skies_*.gtr, ...).
+
+    With ``full_material_closure=True`` the audit additionally reads *all*
+    TRK-referenced package GMTs, resolves every active texture record and
+    flags unproven stage-2 shader names in ``result["material_closure"]``.
     """
     import gmt_format
     import simbin_text_tool as stt
@@ -369,6 +489,9 @@ def audit_package(package: Path, content_dir: Path | None = None,
                 sample_gmt_payload(f"content:{rel}", data)
                 if result["gmt_sampled"] >= sample_gmt:
                     break
+    if full_material_closure:
+        result.update(_full_material_closure(
+            package, content_dir, trk_mesh_refs))
     return result
 
 
@@ -378,6 +501,7 @@ def main(argv: list[str]) -> int:
     if "--content-dir" in argv:
         content = Path(argv[argv.index("--content-dir") + 1])
     if "--audit" in argv:
+        full_closure = "--full-material-closure" in argv
         audited = 0
         bad = 0
         for pkg in sorted(p for p in root.iterdir()
@@ -385,14 +509,22 @@ def main(argv: list[str]) -> int:
             if not (list(pkg.glob("*.trk")) + list(pkg.glob("*.TRK"))):
                 continue
             audited += 1
-            res = audit_package(pkg, content_dir=content)
+            res = audit_package(pkg, content_dir=content,
+                                full_material_closure=full_closure)
+            full_problems = 0
+            if full_closure:
+                mc = res.get("material_closure") or {}
+                full_problems = (mc.get("unresolved_active_texture_count", 0)
+                                 + mc.get("unproven_stage2_count", 0)
+                                 + len(mc.get("missing_referenced_gmts", []))
+                                 + len(mc.get("parse_errors", [])))
             problems = (len(res["missing_mas"])
                         + len(res["missing_trk_meshes"])
                         + len(res["trk_scene_problems"])
                         + len(res["aiw_problems"])
                         + len(res["gdb_problems"])
                         + len(res["gmt_parse_errors"])
-                        + len(res["hat_problems"]))
+                        + len(res["hat_problems"]) + full_problems)
             if problems:
                 bad += 1
             print(f"{pkg.name:44s} trks={res['trks']} refs={res['trk_refs']} "
@@ -405,6 +537,12 @@ def main(argv: list[str]) -> int:
                   f"matwarn={res['material_warnings']} "
                   f"tex={res['resolved_texture_refs']}/"
                   f"{res['texture_refs_sampled']}"
+                  + (f" full_gmt={res['material_closure']['referenced_gmt_files']}"
+                     f" full_tex={res['material_closure']['resolved_active_texture_refs']}/"
+                     f"{res['material_closure']['active_texture_refs']}"
+                     f" full_missing={res['material_closure']['unresolved_active_texture_count']}"
+                     f" unproven2={res['material_closure']['unproven_stage2_count']}"
+                     if full_closure else "")
                   + (f" missing_refs={res['missing_mas'][:4]}" if res['missing_mas'] else "")
                   + (f" missing_mesh={res['missing_trk_meshes'][:4]}" if res['missing_trk_meshes'] else ""))
             if problems:

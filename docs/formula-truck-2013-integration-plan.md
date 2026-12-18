@@ -422,3 +422,19 @@ honestly stated; archive and tree clean; no push unless explicitly requested.
 - `docs/simulator-coverage.md` — missing-corpus checklist now excludes Formula
   Truck (present), remaining ARCA/Turismo Carretera/STC 2012/rFactor 2.
 - `docs/worker-guidance-20261217.md` — validation/fidelity/guardrails.
+
+## G100 offline material/texture closure addendum (2026-12-18; no runtime launch)
+
+Post-N40 runtime attempt FT-R2 1/<=2 failed at converted CampoGrande load
+(`Error loading global material FL_PADDOCKGLOW`). G100 offline remediation
+added active texture-record resolver/provenance, a versioned 15-name stage-2
+compatibility map, and full TRK-referenced closure auditing; rebuilt
+CampoGrande candidate is closure-clean (996 referenced package GMTs+10 shared
+stock skybox refs, 2,152 materials, 10,451/10,451 active texture refs, 0
+unresolved, 0 unproven stage-2, TRK `c24937fc...` unchanged); bounded sweep
+audited 6/26 layouts (Interlagos residual missing textures; additional
+unproven stage-2 names in 5 layouts; 20/26 explicit residual). Historical N37
+"0 problems/30-of-30 textures" is retained as a 5-GMT sample result only; no
+full corpus closure/playability claim. FT-R2 budget remains 1/<=2 consumed
+with 1 attempt frozen pending fresh Planner review/authorization; evidence
+`../gtr2-project-archive/conversion-reports/tracks/g100_formula_truck_20261218/`.
