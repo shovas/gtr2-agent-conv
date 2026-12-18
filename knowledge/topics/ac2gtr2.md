@@ -3,23 +3,30 @@
 **Status:** read-only reference; **GPLv3** (`LICENSE`). Windows, Python 3.10+,
 NumPy, `texconv.exe`; AC input also needs Blender 3.6 + `io_rf2_gmt_release`;
 rF1/SCE input needs `masunpack.exe` and (for encrypted SCE GMTs)
-`rfactorcrypt.exe`, auto-detected from an AMS tools folder. Repo commits run
-2026-11-26 → 29. No code, binaries or game data were copied into this repo;
-all facts below are documented from source, not adopted implementations.
+`rfactorcrypt.exe`, auto-detected from an AMS tools folder. Repository copy:
+**1.5 MB, 32 working files excluding `.git`** (25 Python files, 19,229 lines),
+branch `master`, HEAD `b5dc671` (2026-11-29 00:17:54 +0000), 23 commits, tags
+`v20261124`–`v20261129`, upstream `https://github.com/HelmetPlusOne/ac2gtr2`.
+No code, binaries or game data were copied into this repo; all facts below are
+documented from source, not adopted implementations. Full per-file inventory:
+`docs/isimotor-new-files-20261217.md`.
 
-## Module inventory
+## Complete module/file inventory
 
-| File | Role relevant to us |
-|---|---|
-| `build_track.py`, `convert_track.py`, `convert_multiple_tracks.py` | pipeline entry points, batch conversion, install staging |
-| `rf1_track.py` (89 KB) | rF1/SCE detection, MAS unpack, SCE decryption, SCN→TRK, GDB/AIW sanitization, shared textures, material disambiguation |
-| `gmt_gtr2.py` (82 KB) | GMT v2.00/v2.52 → GTR2 v2.10 binary conversion, shader/material remap, prefix map, face/normal rebuild |
-| `finalize_track.py` (55 KB) | HAT/collision safety, shadow budgets, TRK instancing, menu images, DDS fixes |
-| `verify_install.py` (31 KB) | installed-track verification against the produced material map |
-| `make_aiw.py`, `make_cam.py`, `road_smooth.py`, `mesh_coarsen.py`, `bake_layers.py`, `blender_stage.py` | AC-side generation/geometry processing |
-| `fix_textures.py`, `backdrop.py`, `parallel.py`, `steam_paths.py`, `track_zip.py` | textures, config, parallelism, discovery |
-| `tests/test_ac2gtr2.py` (27 tests) | extensive binary/CLI/AIW/CSP regressions |
-| `ac2gtr2.ini`, `DIST_README.md`, `NOTES.md` | config defaults, runtime-fix changelog, GTR2 measurements |
+| File | Lines | Role |
+|---|---:|---|
+| `ac2gtr2.py` | 261 | Single-executable CLI and drag-and-drop entry point |
+| `ac2gtr2.ini` | 64 | Default options (texture scale, smoothness, coarsening, shadows, brightness) |
+| `build_track.py`, `convert_multiple_tracks.py` | 466/113 | End-to-end and batch pipeline entry points, install staging |
+| `build_dist.py`, `check_setup.py`, `convert.bat` | 554/349/73 | Windows distribution builder, preflight checks, drag-drop launcher |
+| `rf1_track.py` | 2,245 | rF1/SCE detection, MAS unpack, SCE decryption, SCN→TRK, AIW sanitization, shared textures, material disambiguation |
+| `gmt_gtr2.py` | 1,950 | GMT v2.00/v2.52 → GTR2 v2.10 conversion, shader/material remap, prefix map, face/normal rebuild |
+| `blender_stage.py`, `bake_layers.py`, `kn5.py` | 1,308/1,667/344 | AC `.kn5` reader, Blender headless geometry stage, multilayer material baking |
+| `convert_track.py`, `finalize_track.py`, `verify_install.py` | 2,269/1,507/726 | AC conversion stage 1, HAT/collision safety/shadow budgets/TRK instancing/menu images/DDS fixes, installed-track verification |
+| `make_aiw.py`, `make_cam.py`, `road_smooth.py`, `mesh_coarsen.py`, `backdrop.py` | 1,284/153/247/573/100 | AIW generation, cameras, road Y smoothing, mesh coarsening, horizon backdrop cutting |
+| `fix_textures.py`, `parallel.py`, `steam_paths.py`, `track_zip.py`, `sha256sum.py` | 259/74/470/116/42 | Texture conversion, bounded parallelism, path discovery, zip input, checksum helper |
+| `tests/test_ac2gtr2.py` (27 tests), `tests/test_multimap_alpha.py` (4 tests) | 1,823/329 | Total **31 tests** covering formats, shaders, AIW, CSP, CLI/dist |
+| `README.md`, `NOTES.md`, `DIST_README.md`, `LICENSE`, `.gitignore` | 156/187/167/674/6 | Usage/requirements, GTR2 measurements, runtime caveats, GPLv3, ignore rules |
 
 ## GMT v2.10 facts (`NOTES.md`, `gmt_gtr2.py`)
 

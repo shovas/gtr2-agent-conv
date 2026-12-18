@@ -105,6 +105,24 @@ Documents the `AXS.GS.0` container in GSC-family EXEs. Local corpora confirm it 
 - `jca_tables.py` contains the **first 3,090 identical 32-bit constants** of `wtcc_bf.h` (wtcced has 3 trailing zeros); regression test `test_jca_matches_wtcced_constants` verifies this from the mirror ZIP.
 - Functional spot-check: `banner001.tga` (Race07Complete, JCA v3) reported by wtcced as version 3 / keytable 1 / 72,112 encrypted bytes / 262,188 output bytes; our `jca_crypt.decrypt_bytes()` produced 262,188 bytes with a valid TGA header (`00 00 02 00 ...`).
 
+## `../isimotor/ac2gtr2/` — external AC/rF1/SCE → GTR2 track converter (reviewed 2026-12-17)
+
+1.5 MB / 32 working files (+`.git`; 25 Python files, 19,229 Python lines), GPLv3,
+read-only reference repository (upstream `https://github.com/HelmetPlusOne/ac2gtr2`,
+branch `master`, HEAD `b5dc671`, 23 commits, tags `v20261124`–`v20261129`).
+It targets **Windows** (Python 3.10+/NumPy, `texconv.exe`, Blender 3.6 LTS +
+`io_rf2_gmt_release` for AC inputs, `masunpack.exe`/`rfactorcrypt.exe` for
+rF1/SCE inputs) and is not invoked by our Linux pipeline. No code, binaries, or
+game data were copied into this repo.
+
+Most relevant reference content: GTR2 GMT v2.10 binary layout and stock shader
+labels/`MATH` stages in `gmt_gtr2.py`/`NOTES.md`; rF1/SCE pipeline and AIW
+sanitization in `rf1_track.py`/`make_aiw.py`; `.trk`/skybox/shadow patterns and
+installed-track checks in `finalize_track.py`/`verify_install.py`; 31 tests
+(27 in `tests/test_ac2gtr2.py` + 4 in `tests/test_multimap_alpha.py`). Full
+per-file inventory is in `docs/isimotor-new-files-20261217.md`; deep-dive notes
+and corpus cross-checks are in `knowledge/topics/ac2gtr2.md`.
+
 ## Practical rules
 
 - Read these mirrors for format specs, signatures and algorithm details; prefer native Python in this repo for pipeline integration.

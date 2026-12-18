@@ -78,6 +78,7 @@ the quick-lookup index. Sizes/counts are approximate (surveyed 2026-11-23/24).
 | `quickbms-mirror/` | 99M / 1,025 | Earlier subset of the same mirror (`aluigi.altervista.org/`); contains identical rfactordec/rfactorgmdec/wtcced ZIPs and archived `papers.htm`. Indexed in `docs/tools-reference.md`. |
 | `gtl-tools/` | 16K / 1 | `gtl_files.py`: GTL `.gtl` MAS list/extract + GTL-specific gMb crypt (distinct from rfactorgmdec); documents keys and that `.PHS` is not that cipher. Reference only. |
 | `MAS2Extract/` | 312K / 38 | C# GPLv3 tool for rF2 `GMOTOR_MAS_2.90` only — not GMOTORMAS10/GTR2/GTL. |
+| `ac2gtr2/` | 1.5M / 32 working files (+`.git`) | External AC/rF1/SCE→GTR2 track converter repository (GPLv3; read-only reference; upstream `HelmetPlusOne/ac2gtr2`, HEAD `b5dc671`, tags `v20261124`–`v20261129`). Windows/Python 3.10+/NumPy; `texconv.exe`, Blender 3.6+ for AC, `masunpack.exe`/`rfactorcrypt.exe` for rF1/SCE. Documents GTR2 GMT v2.10 layout, stock shaders/`MATH` stages, `.trk`/skybox/shadow patterns, rF1/SCE material-prefix remapping, HAT/runtime safety notes; **do not invoke or copy** into our Linux pipeline. Full per-file inventory: `docs/isimotor-new-files-20261217.md`; deep dive: `knowledge/topics/ac2gtr2.md`. |
 | `Speednuts_mas_extract/` | 264K / 1 | C MAS extractor (GTR2/GTL/rF1); our `mas_tool.py` supersedes it. |
 | `Race07Decryptor/` | 65M / 1 | .NET 8 JCA/Blowfish tool, no source; reference only. |
 | `modding-tools-and-tutorials/` | 131M / 538 | Third-party tools/tutorials; `GTL2GTR2 Converter` (rename-only), RacerM notes, GMT hex-editing hints. Do not commit binaries. |
@@ -152,6 +153,15 @@ fragments with `Instance=` blocks), `.tod` (time-of-day scene config), `.tec`
 `.hdv`/`.eng`/`.aud`/`.ani` physics/audio configs (see above sections).
 Third-party text (tool docs, README/FAQ/tutorial HTML/PDF, `.bms` scripts) is
 catalogued in `docs/tools-reference.md`; game content is never copied here.
+
+## Root helper files in `../isimotor/` (documented 2026-12-17)
+
+| File | Size / lines | Key facts |
+|---|---|---|
+| `dirs.list` | 867 B / 57 lines | Stale hand-maintained listing of `../isimotor` top level (mtime 2026-11-27 22:05:47). Lists `dirs.list` itself; omits current `ac2gtr2/`, `tiw-agent-linux-folder/`, and `dirs.list~`. Read-only; do not use as authoritative inventory. |
+| `dirs.list~` | 875 B / 58 lines | Backup of an earlier `dirs.list` (mtime 2026-11-27 22:05:40), identical except for one extra stale `project` entry and the same current-omission set. Read-only. |
+
+Complete top-level and `ac2gtr2` per-file inventory: `docs/isimotor-new-files-20261217.md`.
 
 ## Practical rules
 

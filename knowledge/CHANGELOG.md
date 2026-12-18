@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 22:06:00 -0500
+- Added `docs/isimotor-new-files-20261217.md` (indexed): thorough read-only
+  inventory of new `../isimotor` items — 60 top-level entries, `ac2gtr2/`
+  32-file/25-Python-file/19,229-line repo inventory (HEAD `b5dc671`, GPLv3,
+  31 tests), stale `dirs.list`/`dirs.list~` snapshots, no other new entries
+  beyond documented `tiw-agent-linux-folder/`. Reconciled `corpus-reference`,
+  `tools-reference`, `SOURCES`, and `topics/ac2gtr2.md` with complete module,
+  git provenance, and previously undocumented reference rows.
+
 ## 2026-12-17 22:00:02 -0500
 - Staged SCE/AMS embedded-scene regen batch 29 (SCE 70/70 COMPLETE; 2 layouts
   clean, AIW-bearing): SCE JohannesburgHistoric/JohannesburgHistoric 1,302 mesh

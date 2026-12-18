@@ -52,6 +52,7 @@ Never copy game data, binaries, or third-party code into this repo.
 | `quickbts-mirror/` | 99M / 1,025 | Earlier subset of the same tool mirror. |
 | `modding-tools-and-tutorials/` | 131M / 538 | Third-party tools/tutorials; `GTL2GTR2 Converter` (rename-only). |
 | `Speednuts_mas_extract/` | 264K / 1 | C MAS extractor (GTR2/GTL/rF1); our `mas_tool.py` supersedes it. |
+| `ac2gtr2/` | 1.5M / 32 working files (+`.git`) | External AC/rF1/SCE→GTR2 track converter repository; GPLv3, read-only reference (upstream `HelmetPlusOne/ac2gtr2`, HEAD `b5dc671`, tags `v20261124`–`v20261129`). Windows/Python 3.10+/NumPy; `texconv.exe`, Blender 3.6+ for AC, `masunpack.exe`/`rfactorcrypt.exe` for rF1/SCE. Documents GTR2 GMT v2.10 layout, stock shader/`MATH` stage remapping, `.trk`/skybox/shadow patterns, rF1/SCE material prefixes and HAT/runtime safety notes; do not invoke/copy in our Linux pipeline. Full inventory `docs/isimotor-new-files-20261217.md`; deep dive `knowledge/topics/ac2gtr2.md`. |
 | `Race07Decryptor/` | 65M / 1 | .NET 8 JCA/Blowfish tool; reference only. |
 | `Plugins-rFactorSharedMemoryMap.dll/` | 292K / 13 | rF1 telemetry shared-memory plugin source. |
 | `Plugins-deltabest.dll/` | 444K / 22 | MIT-licensed delta-best plugin with D3D9 proxy DLL. |
@@ -60,6 +61,21 @@ Never copy game data, binaries, or third-party code into this repo.
 | `hand_selected/` | 29G / 24,943 | Curated samples (`.aud`, `.gtr`, `.car`, xval trees). Large generated output trees live here, outside the repo. |
 | `legacy/` | 50M / 168 | Prior-attempt ad-hoc scripts/fixtures; hardcoded dead paths, imports absent from current `rfactortools`. |
 | `old-tmp-files/` | 49M / 68 | More prior-attempt scratch: probes, GUI screenshots, `gMa1.002f` AIW fixture. |
+
+## Additional documented reference entries (reconciled 2026-12-17)
+
+| Folder / file | Size / files | Key facts |
+|---|---|---|
+| `F1CS2000/` | 471M / 570 | Byte-identical copy of `F12000/` (118 type-5 MAS read OK; same VRL format). |
+| `aluigi-mirror-261124/` | 202M / 4,405 | Full Luigi Auriemma mirror (GPLv2 tools; `papers/`, `bms/`, `mytoolz/`; reference only). |
+| `quickbms-mirror/` | 99M / 1,025 | Earlier subset of the same mirror; identical rfactordec/rfactorgmdec/wtcced ZIPs. |
+| `quickbms_scripts/` | 13M / 2,745 | QuickBMS scripts including `mas.bms` format spec cross-check. |
+| `gtl-tools/` | 16K / 1 | `gtl_files.py`: GTL `.gtl` MAS list/extract + gMb crypt notes. |
+| `hat-files/` | 12K / 2 | Two text notes on GTR2 HAT purpose/generation (synthesized from AIW+TRK+GDB on first load). |
+| `rF2SharedMemoryMapPlugin/` | 3.1M / 71 | GPLv3 rF2 shared-memory plugin sources; units reference only. |
+| `rF2_onlineTools/` | 6.7M / 40 | Archived ISI "Creating Tracks" guide (HAT/Collide/instance flags). |
+| `tools.unsorted/` | — | Remaining irrelevant scratch moved to `${TMPDIR:-/tmp}/tools.unsorted.irrelevant/`. |
+| `dirs.list` / `dirs.list~` | 867 B / 875 B | Stale read-only top-level name snapshots in `/isimotor` root (2026-11-27); omit `ac2gtr2`, `tiw-agent-linux-folder`, `dirs.list~`; `dirs.list~` adds stale `project`. Not authoritative; see `docs/isimotor-new-files-20261217.md`. |
 
 ## Documentation / Research Reference Folders (all read-only)
 

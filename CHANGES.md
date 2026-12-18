@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 22:06:00 -0500 - Inventory and document new ../isimotor files/folders (ac2gtr2 + stale dirs lists)
+
+- Added `docs/isimotor-new-files-20261217.md` (indexed): read-only inventory of all 60 top-level `../isimotor` entries, confirming no hidden/new files beyond `ac2gtr2/` (appeared 2026-11-29) and previously documented `tiw-agent-linux-folder/`; completed 32-file/per-file inventory of `ac2gtr2/` (1.5 MB, 25 Python files/19,229 lines, HEAD `b5dc671`, 23 commits, tags `v20261124`–`v20261129`, upstream `HelmetPlusOne/ac2gtr2`, GPLv3, 31 tests = 27+4) and documented stale root `dirs.list` (57 lines) / `dirs.list~` (58 lines) snapshots.
+- Updated `docs/corpus-reference.md`, `docs/tools-reference.md`, `knowledge/SOURCES.md`, `knowledge/topics/ac2gtr2.md`, and `knowledge/INDEX.md` with ac2gtr2 entries, missing previously-documented reference rows, and root helper-file notes. No source files touched/copied.
+
 ## 2026-12-17 22:00:02 -0500 - Staged SCE/AMS embedded-scene regeneration batch 29 (SCE 70/70 COMPLETE; 2 layouts clean, AIW-bearing)
 
 - Per planner #83 staged full-regeneration work: regenerated+audited SCE `JohannesburgHistoric` `JohannesburgHistoric` (182.0 s; non-exact `JohannesburgHist.scn` mapping) -> **1,302 mesh refs**; AMS `JohannesburgHistoric` `JohannesburgHistoric` (171.2 s; all AIW-bearing; non-exact `JohannesburgHist.scn` mapping) -> **1,174 mesh refs**. Both clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 2,476 mesh refs vs 0 before baseline; scratch cleaned.
