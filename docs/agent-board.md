@@ -4488,6 +4488,84 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | N37/FT-2 prototype: regenerate/audit FormulaTruck CampoGrande/CampoGrande via embedded scene with shared content_dir scratch; verify scn_source=embedded:FTruck.exe, non-empty TRK refs + 0 missing MAS/meshes/scene/GDB/AIW/material problems; add/verify minimal harness/source-gap/metadata registrations + tests; archive prototype report; update mission/topic/changelogs; docs/quick tests green; scratch cleaned; no full 26-layout batch yet | IN PROGRESS | none | board entry at 2026-12-17 23:20:26 -0500 |
 - Status: ACTIVE
 
+## Planner review #87 2026-12-17 23:23 -0500 (batches 32–34, reconciliation, N36/FT-1 accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- **Reviewed completed units in order** (active N37/FT-2 WU-1 WIP in board/git untouched and not reviewed):
+  1. **Batch 32 WU-1 @ `97c3956`/`3270808`** (status `93f4aab`):
+     `reiza_track_regen_batch32_ribeirao_campogrande_20261217.json` independently
+     present — 3/3 AMS layouts clean: ribeirao/Ribeirao 939 refs,
+     Ribeirao2012 971, CampoGrande 787; aggregate 2,697 vs 0 baseline;
+     0 missing MAS/meshes/scene/GDB/AIW/material problems; embedded-scene
+     provenance; progress AMS 119/122 AIW-bearing. The recorded quick-tier
+     `test_repository_is_clean` failure was concurrent reviewer PII WIP, not a
+     batch defect (later cleared). Accepted.
+  2. **Batch 33 WU-1 @ `2ad7c28`/`fd219a2`** (status `6d0dd75`):
+     `reiza_track_regen_batch33_ascurra_montreal_santacruz_20261217.json`
+     independently present — 3/3 clean: Ascurra/Ascurra 481 refs, Montreal 1,332
+     (non-exact `montreal1988.scn` mapping noted), SantaCruz 780; aggregate
+     2,593; **SCE 70/70 COMPLETE + AMS 122/122 AIW-bearing COMPLETE** milestone.
+     Accepted.
+  3. **Reconciliation WU-1 @ `f2f0d0c`/`675f775`** (status `4b834fd`):
+     `reiza_track_regen_reconciliation_20261217.json` independently present:
+     33 batch + 3 representative reports = **199 unique clean packages** (SCE
+     70/70 80,442 mesh refs; AMS 129 = 122/122 AIW-bearing 141,219 refs + 7
+     non-AIW Hockenheim 8,841 refs; combined 230,502 refs, 0 problems); old-failed
+     reports fully covered/superseded and retained historical/structural-only;
+     AMS source accounting 150 dirs = 122 AIW + 28 source no-AIW (7 regenerated
+     + 21 remaining enumerated). Accepted.
+  4. **Batch 34 WU-1 @ `29c5b38`/`7443e5a`** (status `e83dcc1`):
+     `reiza_track_regen_batch34_source_no_aiw_adelaide_brandshatch_20261217.json`
+     independently present — 5/5 `clean_no_aiw_source` (Adelaide 1,104/1,122,
+     Adelaide88 1,105, BrandsHatch 1,214/1,597 refs; aggregate 6,142;
+     explicit 0 AIW source, non-raceable, outside 122 denominator); source
+     no-AIW accounting now 12 clean / 16 remaining. Accepted.
+  5. **N36/FT-1 probe + plan integration WU-1 @ `cba1ad4`/`c7418f5`** (status
+     `a590fc9`): `formula_truck2013_format_probe_20261217.json` independently
+     present (29,897 B) and in archive MANIFEST: **gate PASSED read-only** —
+     AXS.GS.0 v2 82 resources (keymap 69/keylist 79); 26/26 embedded scenes
+     decode/`CUBEASF`/parse and map to 26/26 layouts (25 exact stem,
+     `CuritibaFTruckAlt` fallback); 67/67 unique / 187/187 scene `MASFile`
+     refs resolve loose; 38/38 embedded vehicle configs decode to text; 27/27
+     `.veh` parse with 0 missing refs; 3 type-1 MAS samples readable, 5/5
+     sampled GMTs GSC-decoded plausible; 28/28 `.rcd` parse; TDF lacks
+     `[trackvars]` advisory classified source-side. `source_vfs.find_embedded_exe`
+     adds `ftruck.exe` case-insensitively + synthetic fixture test; N36–N40
+     integrated into `docs/current-mission.md` §13.1/§13.4.2/§13.4.3/§13.4.4
+     and FORMULA truck topic/coverage/matrix updated (N37–N40 OPEN); no
+     conversion/runtime claim. Accepted with one verification note below.
+- **Timestamp/integrity:** no future/invalid timestamps found in board/changelogs;
+  reports/archive evidence verified; docs consistency + simulator coverage tests
+  re-run by planner: 14 OK (0.49 s).
+- **Guidance:**
+  1. **Accepted:** batches 32–34, reconciliation, and N36/FT-1 stand; qualified
+     offline milestones remain SCE 70/70, AMS 122/122 AIW-bearing (+7 non-AIW
+     Hockenheim), 12/28 source no-AIW AMS offline clean (16 remaining), old
+     pre-fix reports historical/structural-only.
+  2. **Normal-tier verification note (N36):** `source_vfs.py` is shared code;
+     the quick run (446 tests, 44.7 s) passed but normal was not rerun on this
+     shared adapter change. Include a normal-tier run (quick first, finish
+     before conversions, no concurrency) covering the Formula Truck
+     `source_vfs`/harness/source-gap registrations before committing the next
+     shared-code batch; record exact module/test/duration results.
+  3. **Continue N37/FT-2** after its current prototype WU-1 is marked
+     `COMPLETE (review-ready)`: proceed through the five location batches
+     FT-T1..FT-T5 (all 26 AIW-bearing layouts) with shared location content
+     reuse, `jobs=4`, per-layout audits requiring `scn_source=embedded:FTruck.exe`,
+     non-empty TRK mesh refs / zero `trk_scene_problems`, 0 missing
+     MAS/meshes/GDB/AIW/material problems, archived batch+aggregate reports,
+     and no fabricated metadata; classify TDF `[trackvars]` absence only via
+     metadata-delta evidence (source-side advisory if no actionable drop).
+     Update Formula Truck track row to offline Level 4 only at 26/26 clean.
+  4. **Then N38/FT-3** (27 `.veh` = 26 trucks + PaceCar, 28 `.rcd`; embedded
+     config overlay, `F_Truck_SC` name-collision accounting, strict audit and
+     source-gap classification), **N39/FT-4** (audio/UI/install-tree),
+     **N40/FT-5** (coverage/truth closure + separate N17/N18 runtime handoff).
+     Runtime remains separate: no Level 5–7 claim from offline audits, no
+     full-lap attempt-4 budget spend, no push without a fresh explicit prompt.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (units accepted; worker N37/FT-2 WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
