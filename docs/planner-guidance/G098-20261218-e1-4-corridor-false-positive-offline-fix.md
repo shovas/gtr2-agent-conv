@@ -1,9 +1,9 @@
 # Guidance G098 — E1 attempt 4/<=4 FAIL accepted as a corridor-threshold false positive on the valid stock Anderstorp pit curve: fix the corridor margin/debounce + add live-rate replay tests offline; no runtime retry until the fix is reviewed, E1 4/4 spent, FT-R2 0/<=2 still unspent/gated
 
 - **Guidance ID:** G098
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-18 04:10:30 -0500
-- **Updated:** 2026-12-18 04:10:30 -0500
+- **Updated:** 2026-12-18 04:25:06 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N41/PLAY-1 immediately after G097 Phase A E1 stock regression
   attempt 4/<=4 FAIL (`7f3c927`, `b4ec61d`, WU close `a1f5447`), FT-R2 not
@@ -39,7 +39,7 @@
   positive; Phase B FT-R2 was correctly not launched. G097's E1-4/FT-R2
   authorization is paused pending G098 offline fix + fresh review. G097 is
   marked SUPERSEDED and retained as history.
-- **Superseded by:** none
+- **Superseded by:** `G099` (`docs/planner-guidance/G099-20261218-g098-fix-reviewed-authorize-ft-r2-attempt1.md`; G098 offline fix complete/verified, fresh FT-R2 attempt 1/<=2 runtime budget decision)
 
 > **Worker instruction:** At the next work-unit boundary record
 > `Guidance G098: ACK` (or `DEVIATION: <reason + evidence>`) in your own board
