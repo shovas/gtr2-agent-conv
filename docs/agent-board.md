@@ -5547,12 +5547,12 @@ board/work-unit evidence (§§3.2–3.3).
 - Claimed files: `media_tool.py`, `hat_safety.py` (only if needed), `tests/test_hat_safety.py`, `docs/current-mission.md` (N13 only), `knowledge/topics/hat.md`, `docs/negative-results-index.md` (if needed), `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section only), `../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g110_*.json` + MANIFEST sync if changed
 - Locks: **TEST LOCK claimed 2026-12-18 16:58:51 -05:00** (targeted/quick/normal as warranted); CONVERSION lock only if/when generation step runs (one layout at a time); no RUNTIME lock
 - Started: 2026-12-18 16:58:51 -0500
-- **Guidance G110: ACK** (read complete; will reproduce first, record mismatch explanation before tuning, keep defaults unchanged)
+- **Guidance G110: ACK -> APPLIED** (deviation recorded: non-stock N16-paired layout not executed because Race07/RaceRoom/GT source corpora were not present under the local isiMotor corpus root in this environment and the N16 decision report lacks per-layout source AIW/TRK paths; no safe pairing to claim).
 - Work units:
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-33 | G110 HAT needle/coverage experiment (Anderstorp repro + Donington holdout + AIW control + one N16 layout) + one deterministic variant + tests/docs/archive | IN PROGRESS | — | starting reproduction |
-- Status: ACTIVE
+  | WU-33 | G110 HAT needle/coverage experiment (Anderstorp repro + Donington holdout + AIW control + one deterministic variant + tests/docs/archive) | DONE | see commit | Reproducer confirmed (edge_ratio 2.0/1.5 returns needle). Anderstorp tol0 baseline reproduces G105 exactly (3906 hits, 389 needles, max_span 202.7293, 0 degenerate, 20000 leaves); tol2 identical on this layout. Opt-in `rank="quality"` (default index unchanged) improved needles Anderstorp 389->104 / Donington 40->13 but regressed AIW XZ containment (Anderstorp 616/1114->515/1114 lost 131/gained 30; Donington 596/965->588/965 lost 62/gained 54) => NOT promoted. AIW control 21 needles. Synthetic gap/overpass documented. Report `../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g110_leaf_coverage_20261218.json` (manifest synced 2585). Tests: `tests.test_hat_safety` 16 OK; loader counts 508/61,726/84,1341/114; quick 507/61 0/0/8 612.8s host-load outlier (only stale-count guard before correction) + isolated simbin_text_tool 15.6s; normal pending result (running) — will be recorded in commit message/body if complete. No runtime/default promotion/budget/full tier. |
+- Status: DONE (pending normal result/commit)
 
 ## Planner environment refresh 2026-12-18 16:48:02 -0500
 

@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from corpus_paths import CORPUS_ROOT  # noqa: E402
 
+import math
+
 import gzip_simbin_tool  # noqa: E402
 import hat_safety  # noqa: E402
 import mas_tool  # noqa: E402
@@ -70,6 +72,78 @@ class HatSafetyTest(unittest.TestCase):
             area2 = abs((pb[0] - pa[0]) * (pc[2] - pa[2]) -
                         (pc[0] - pa[0]) * (pb[2] - pa[2]))
             self.assertGreater(area2, 1e-6, (a, b, c))
+
+    def test_adjacent_triangles_g110_needle_reproducer(self):
+        # G110: the edge-ratio limit cannot reject a candidate whose third edge
+        # is within 2R by triangle inequality; this is a documented limitation,
+        # not a claim of runtime cause.
+        points = [(0, 0, 0), (100, 0, 0), (-100, 0, 1)]
+        for ratio in (2.0, 1.5):
+            tris = media_tool.hat_adjacent_triangles(points, edge_ratio=ratio)
+            self.assertEqual(tris, [(0, 1, 2)])
+            pa, pb, pc = [points[i] for i in tris[0]]
+            edges = [math.dist((pa[0], pa[2]), (pb[0], pb[2])),
+                     math.dist((pb[0], pb[2]), (pc[0], pc[2])),
+                     math.dist((pc[0], pc[2]), (pa[0], pa[2]))]
+            span = max(edges)
+            area2 = abs((pb[0]-pa[0])*(pc[2]-pa[2]) - (pc[0]-pa[0])*(pb[2]-pa[2]))
+            width = area2 / span
+            self.assertGreater(span, 150.0)
+            self.assertLess(width, 10.0)  # needle by hat_safety heuristic
+
+    def test_adjacent_triangles_quality_rank_prefers_non_needle(self):
+        # Anchor 0 sees a needle (0,1,2) and non-needles (0,1,3)/(0,2,3).
+        # With cap forcing one triangle out of 4, index-order keeps the needle;
+        # quality rank keeps the non-needle alternatives instead.
+        points = [(0, 0, 0), (100, 0, 0), (-100, 0, 1), (0, 0, 11)]
+        # 4 possible triangles, cap floors to 3 so one must be dropped.
+        baseline = media_tool.hat_adjacent_triangles(
+            points, neighbors=3, edge_ratio=2.0, max_triangles=3, rank="index")
+        quality = media_tool.hat_adjacent_triangles(
+            points, neighbors=3, edge_ratio=2.0, max_triangles=3, rank="quality")
+        self.assertEqual(len(baseline), 3)
+        self.assertEqual(len(quality), 3)
+        self.assertIn((0, 1, 2), baseline)   # index order retains needle
+        self.assertNotIn((0, 1, 2), quality)  # quality drops the needle
+        for tri in quality:
+            _span, _w, needle = media_tool._hat_triangle_shape(points, tri)
+            self.assertFalse(needle, tri)
+
+    def test_adjacent_triangles_quality_rank_keeps_all_thin_shortage(self):
+        # G110: if all nearby candidates are thin, do not force a cutoff that
+        # leaves holes; report/keep the shortage (here: only needle exists).
+        points = [(0, 0, 0), (100, 0, 0), (-100, 0, 1)]
+        quality = media_tool.hat_adjacent_triangles(
+            points, edge_ratio=2.0, rank="quality")
+        self.assertEqual(quality, [(0, 1, 2)])
+
+    def test_xz_containment_gap_and_overpass_limitations(self):
+        # G110: XZ containment can be fooled by a spanning triangle over an
+        # empty gap, and stacked overpass surfaces share XZ. These are
+        # diagnostic limitations, not coverage proof.
+        def bary(px, pz, a, b, c):
+            v0x,v0z=c[0]-a[0],c[1]-a[1]
+            v1x,v1z=b[0]-a[0],b[1]-a[1]
+            v2x,v2z=px-a[0],pz-a[1]
+            d00=v0x*v0x+v0z*v0z; d01=v0x*v1x+v0z*v1z; d02=v0x*v2x+v0z*v2z
+            d11=v1x*v1x+v1z*v1z; d12=v1x*v2x+v1z*v2z
+            denom=d00*d11-d01*d01
+            if abs(denom) <= 1e-18: return None
+            inv=1.0/denom
+            u=(d11*d02-d01*d12)*inv; v=(d00*d12-d01*d02)*inv
+            return (1-u-v, v, u)
+        # Gap: point inside XZ of a huge spanning triangle, but physically in a
+        # roadless gap between two clusters.
+        gap_point=(100.0, 20.0)
+        spanning=((0.0,0.0),(240.0,0.0),(0.0,40.0))
+        bc=bary(gap_point[0], gap_point[1], *spanning)
+        self.assertIsNotNone(bc)
+        self.assertTrue(all(v >= -1e-6 for v in bc))
+        # Overpass: same XZ projects into both surfaces.
+        p=(2.0,2.0)
+        tri=((0.0,0.0),(10.0,0.0),(0.0,10.0))
+        bc2=bary(p[0],p[1],*tri)
+        self.assertTrue(all(v >= -1e-6 for v in bc2))
 
     def test_terrain_mesh_sampling_and_generation_limits(self):
         # Flat plane: height = 1 + 0.1*x + 0.2*z (two large triangles).

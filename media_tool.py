@@ -1652,7 +1652,8 @@ def generate_hat_from_mesh_triangles(template: bytes, triangles, *,
                                      priorities=None,
                                      cluster_tolerance: float = 0.0,
                                      min_normal_up: float = 0.0,
-                                     min_projected_area: float = 0.0
+                                     min_projected_area: float = 0.0,
+                                     rank: str = "index"
                                      ) -> tuple[bytes | None, dict]:
     """Opt-in HAT generation from terrain mesh triangles at template records.
 
@@ -1670,7 +1671,7 @@ def generate_hat_from_mesh_triangles(template: bytes, triangles, *,
         stats["generated"] = False
         return None, stats
     tris = hat_adjacent_triangles(
-        samples, max_triangles=max_triangles)
+        samples, max_triangles=max_triangles, rank=rank)
     payload = generate_hat_skeleton(
         template, samples, triangles=tris)
     stats.update({"generated": payload is not None,
@@ -1680,9 +1681,26 @@ def generate_hat_from_mesh_triangles(template: bytes, triangles, *,
     return payload, stats
 
 
+def _hat_triangle_shape(samples: list[tuple[float, float, float]],
+                        triple: tuple[int, int, int]) -> tuple[float, float, bool]:
+    """Return (max_edge_span, min_width, is_needle) for a sample triple.
+
+    Needle thresholds mirror hat_safety.NEEDLE_SPAN_M/WIDTH_M (50 m / 10 m);
+    kept local to avoid a media_tool<->hat_safety import cycle.
+    """
+    pts = [(samples[i][0], samples[i][2]) for i in triple]
+    edges = [math.dist(pts[a], pts[(a + 1) % 3]) for a in range(3)]
+    span = max(edges)
+    area2 = abs((pts[1][0] - pts[0][0]) * (pts[2][1] - pts[0][1]) -
+                (pts[2][0] - pts[0][0]) * (pts[1][1] - pts[0][1]))
+    width = (area2 / span) if span > 0 else 0.0
+    return span, width, (span >= 50.0 and width < 10.0)
+
+
 def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
                            neighbors: int = 6, edge_ratio: float = 2.0,
-                           max_triangles: int = 20000
+                           max_triangles: int = 20000,
+                           rank: str = "index"
                            ) -> list[tuple[int, int, int]]:
     """Greedy local triangulation favouring shared edges between neighbours.
 
@@ -1691,6 +1709,10 @@ def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
     per sample, this lets neighbouring samples choose overlapping triangles,
     so the leaf set has substantial edge adjacency (real HATs share 68-83% of
     their edges). Deterministic, with an even-spaced cap for large corpora.
+
+    rank="index" (default) preserves legacy index-order bucket selection.
+    rank="quality" ranks candidates by (needle, span, stable indices) within
+    each anchor bucket and for refill slots (G110 opt-in experiment).
     """
     count = len(samples)
     if count < 3:
@@ -1730,6 +1752,16 @@ def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
     buckets = collections.defaultdict(list)
     for triple in sorted(found):
         buckets[min(triple)].append(triple)
+
+    quality_key = None
+    if rank == "quality":
+        shape = {t: _hat_triangle_shape(samples, t) for t in found}
+        def quality_key(triple):
+            span, _width, needle = shape[triple]
+            return (1 if needle else 0, span, triple)
+        for anchor in buckets:
+            buckets[anchor].sort(key=quality_key)
+
     per_anchor = max(1, cap // max(1, len(buckets)))
     triples = []
     for anchor in sorted(buckets):
@@ -1737,7 +1769,8 @@ def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
         if len(triples) >= cap:
             break
     selected = set(triples)
-    for triple in sorted(found):
+    refill = sorted(found) if quality_key is None else sorted(found, key=quality_key)
+    for triple in refill:
         if len(triples) >= cap:
             break
         if triple not in selected:
@@ -1750,7 +1783,8 @@ def generate_hat_from_aiw(template: bytes, aiw: str | Path,
                           subdivisions: int = 4, neighbors: int = 6,
                           edge_ratio: float = 2.0,
                           height_offset: float | None = None,
-                          max_triangles: int = 20000) -> bytes | None:
+                          max_triangles: int = 20000,
+                          rank: str = "index") -> bytes | None:
     """Generate a structurally valid HAT from a target track's AIW waypoints.
 
     Heights come from AIW terrain elevations. When ``height_offset`` is
@@ -1811,7 +1845,8 @@ def generate_hat_from_aiw(template: bytes, aiw: str | Path,
                                    height_scale=height_scale)
     triangles = hat_adjacent_triangles(samples, neighbors=neighbors,
                                        edge_ratio=edge_ratio,
-                                       max_triangles=max_triangles)
+                                       max_triangles=max_triangles,
+                                       rank=rank)
     return generate_hat_skeleton(template, samples, triangles=triangles)
 
 
