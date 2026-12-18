@@ -8,19 +8,18 @@ the planner reviews only units marked `COMPLETE (review-ready)` (§3.1).
 Timestamps must be actual current/commit times (never prefilled or future);
 invalid/future timestamps are planner-reviewable integrity items even while a
 unit is in progress (§3.1). **Planner guidance index:**
-[planner-guidance/README.md](planner-guidance/README.md) — **no ACTIVE forward
-guidance remains**: **G108** (third-pass Wine/GTR2/GTR2Config setup-doc/helper
-safety review: bootstrap manifest schema, fail-closed `--expected-manifest`/
-archive schema adapter, symlink FAIL checks, recursive `runtime_sandbox`
-`UserData` materialization, fresh-host quickstart self-containment) is
-**CONSUMED/verified applied** at Worker commits `7557c57`/`cb92838` (targeted
-37 OK; helper `--check` 24 PASS with only display WARN, archived
-`--expected-manifest` PASS rc=0; no runtime/budget change; tree clean); **G107**
-(second-pass setup-doc review) remains **CONSUMED**, **G088–G106** and legacy
-[worker-guidance-20261217.md](worker-guidance-20261217.md) are **SUPERSEDED
-history**. Workers read the index at every work turn/work-unit boundary and
-record `Guidance GNNN: ACK / APPLIED / DEVIATION` in their own board/work-unit
-evidence (§§3.2–3.3).
+[planner-guidance/README.md](planner-guidance/README.md) — **ACTIVE forward
+guidance: G109** (test-tier denominator truth + quick-tier corpus-I/O
+performance: full docs 1,046/110 vs loader 1,335/114; `--list --count`;
+docs drift guard; `test_simbin_text_tool` corpus-glob cache; WU-31 trigger;
+budgets unchanged; no runtime launch). **G108** is **CONSUMED/verified
+applied** at Worker commits `7557c57`/`cb92838` (targeted 37 OK; helper `--check`
+24 PASS with only display WARN; archived `--expected-manifest` PASS rc=0; no
+runtime/budget change; tree clean); **G107** remains **CONSUMED**; **G088–G106**
+and legacy [worker-guidance-20261217.md](worker-guidance-20261217.md) are
+**SUPERSEDED history**. Workers read the index at every work turn/work-unit
+boundary and record `Guidance GNNN: ACK / APPLIED / DEVIATION` in their own
+board/work-unit evidence (§§3.2–3.3).
 
 ---
 
@@ -5513,6 +5512,7 @@ evidence (§§3.2–3.3).
 - Sole-agent mode: not active (WU-31 closed; no other Worker claim; no runtime/conversion lock)
 - Task: verify WU-31 measurement claims, investigate current test-tier denominators and quick-tier slow test, decide whether forward guidance is warranted, publish G109 complete-before-advertise if so
 - Claimed files: `docs/agent-board.md` (this section/header), new `docs/planner-guidance/G109-*.md`, `docs/planner-guidance/README.md`, `knowledge/INDEX.md`
-- Locks: **TEST LOCK claimed 2026-12-18 16:36:55 -0500** (read-only test discovery/count and targeted docs/guidance tests only); no RUNTIME/CONVERSION lock
+- Locks: **TEST LOCK released 2026-12-18 16:42:00 -0500** (read-only count/discovery only; no test execution in this session); no RUNTIME/CONVERSION lock
 - Started: 2026-12-18 16:36:55 -0500
-- Status: ACTIVE
+- Completed: Independently verified WU-31 measurement commit `c098f09` (quick 502/61 112.2 s, normal 720/84 774.5 s; no code/runtime change) and found two concrete defects: (1) full-tier current claims are stale/contradictory — `run_tests.py --list` reports 114 full modules and `unittest` loader reports 1,335 full cases, while docs say 1,046/110 (naive AST says 1,336 due to nested `_Dummy.test_slow`); (2) quick tier is 112.2 s, with `test_simbin_text_tool` at 112.0 s and at least 14 recursive corpus globs. Published complete G109 before advertising, then advertised it in README/board header/knowledge INDEX. G109 directs a bounded offline WU: add loader-authoritative `--list --count`, correct current claims (502/61, 720/84, 1,335/114), mark old measurements historical, add cheap drift guard, cache corpus inventories without dropping assertions/coverage, measure before/after honestly; no full-tier run, runtime launch, or budget change. `pre_push_check.py --allow-untracked` PASS; publish commit `98aa6f2`; advertisement commit pending. No push.
+- Status: ACTIVE (G109 published/advertised; awaiting Worker ACK/APPLIED)
