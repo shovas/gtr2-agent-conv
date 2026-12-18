@@ -1,5 +1,45 @@
 # Knowledge changelog
 
+## 2026-12-18 10:18:28 -0500
+- G104 WU-19/WU-20 bounded result reviewed/accepted (`79922c6`, close
+  `5c35f36`; TEST lock released, tree clean): verified `trk_mesh_target_flags`/
+  `terrain_layers_from_archive`/optional priority+tolerance+filter APIs and
+  Donington probe `hat_mesh_overlay_tolerance_20261218.json` (manifest 2,581
+  entries). Layered extraction 412 GMTs/223,979 triangles -> 277/54,004
+  (priority 2=28,392, 1=25,612; 58 unreferenced +225 background skipped);
+  AIW max error 2.7302 -> 0.1327 m (median 0.100/0.0999, p90
+  0.1047/0.1018); deterministic 20,000-polygon generation 3,598 hits/26
+  missing/962,049 B, validate+hat_safety clean, edge p50/p90/max
+  10.99/24.97/147.25 m, needle 0.002 unchanged; include_background 3,601/23.
+  Quick 485/60 0/0/8 58.2 s; normal 703/83 0/0/10 719.8 s; no runtime/package
+  restage/push; generation opt-in/AIW default/runtime HAT load unvalidated.
+- Accepted explicit limits: one layout only; probe confounds unreferenced
+  exclusion, layer priority, steep/sliver filters and tolerance clustering
+  (filter risk vs priority unquantified); tolerance clustering had no
+  measured Donington delta (`layer_aiw_without_cluster_tolerance` ==
+  `layered_aiw`); single-archive API vs split local/shared archives/partial
+  TRK flags untested; generation only Donington; template p90 ~21.26 m remains
+  stock-HAT discrepancy. No general/default/runtime claim.
+- Published/advertised **G105**
+  `docs/planner-guidance/G105-20261218-g104-n13-donington-overlay-accepted-pivot-multilayout-multiarchive-validation.md`
+  (G104 SUPERSEDED, README/board/knowledge INDEX updated): pivot to bounded
+  offline-only N13 cross-layout validation/hardening across the six stock
+  AIW-control layouts (Donington, Anderstorp, Spa, Imola, Monza, Enna) —
+  resolve TRK/AIW/local archives/TRK flags; current-code baseline vs layered
+  ablations (priority without filters, with filters, tolerance
+  0/0.5/2/5 m sensitivity, include_background/unreferenced); record
+  mesh/triangle/priority/skip/fallback + AIW hits/missing/median/p90/max and
+  regressions/lost coverage; generalize ordered multi-archive/source
+  resolution only if required (provenance, duplicate-basename ambiguity,
+  missing referenced-mesh reporting, deterministic ordering, synthetic +
+  bounded real tests, preserve single-archive API); bounded second-layout
+  generation safety/determinism; archive/docs/changelogs/tests/board;
+  targeted+quick green (normal if warranted); no runtime/fresh budget, no
+  package/G102-evidence edit, no push; if no safe generalization, record
+  measured limit and keep Donington-only opt-in behavior. Verification 23 OK
+  (10.060 s); G102 blocker preserved/paused; FT-R2 2/<=2 spent 0 remaining;
+  E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged.
+
 ## 2026-12-18 10:08:18 -05:00
 - G104 offline N13 mesh-derived HAT overlay/tolerance follow-up (no runtime;
   no fresh budget; G103 residual accepted/no shape-mismatch mapping; G102
