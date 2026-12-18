@@ -5424,8 +5424,8 @@ evidence (§§3.2–3.3).
 - Work units:
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-31 | Re-measure quick+normal tier counts/durations on post-G108 HEAD; update testing-protocol/mission/changelogs truthfully | IN PROGRESS | — | quick expected 502/61; normal expected ~720/84 (712 + 8) |
-- Status: ACTIVE
+  | WU-31 | Re-measure quick+normal tier counts/durations on post-G108 HEAD; update testing-protocol/mission/changelogs truthfully | COMPLETE (review-ready) | f15477b + close commit | quick **502/61, 0 failures / 0 errors / 8 skipped, 112.2 s** (over 60 s budget under host load; `test_simbin_text_tool` 112.0 s); normal **720/84, 0/0/10, 774.5 s** (over 300 s budget; `test_gmt_layout` 562.9 s, `test_race07_pipeline_normal` 335.7 s, `test_race07` 278.1 s; 99% efficiency); 8 new G108 tests confirmed in both tiers; `docs/testing-protocol.md` lines 10/16 + `docs/current-mission.md` §2.3/N19 + `CHANGES.md`/`knowledge/CHANGELOG.md` updated; module counts unchanged 61/84/114 (`--list`); targeted docs/guidance/pre-push **15 OK**; `pre_push_check.py` PASS; no code/runtime/budget change; no push |
+- Status: DONE (commits `f15477b` claim + this close; **TEST lock released 2026-12-18 15:46:28 -05:00**; no RUNTIME/CONVERSION lock; no runtime launch/attempt or budget change; no push; stop for Planner review)
 
 ---
 

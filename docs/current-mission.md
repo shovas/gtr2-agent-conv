@@ -306,8 +306,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 494 (61 modules; 0 failures / 0 errors / 8 skipped) | measured 43.5-49.4 s on 2026-12-18 (G106/G107; prior 487/60 173.2 s G105) | First for any scoped change |
-| Normal | 712 (84 modules; 0 failures / 0 errors / 10 skipped) | measured 725.0 s on 2026-12-18 over 300 s budget under host load (`test_gmt_layout` 509.6 s, `test_race07_pipeline_normal` 371.8 s; 4 workers 99% efficiency; prior 705/83 600.7 s G105) | Shared/risky code |
+| Quick | 502 (61 modules; 0 failures / 0 errors / 8 skipped) | measured 60.8-112.2 s on 2026-12-18 post-G108 (112.2 s on host load, slowest `test_simbin_text_tool` 112.0 s; prior 494/61 43.5-49.4 s G106/G107, 487/60 173.2 s G105) | First for any scoped change |
+| Normal | 720 (84 modules; 0 failures / 0 errors / 10 skipped) | measured 774.5 s on 2026-12-18 post-G108 over 300 s budget under host load (`test_gmt_layout` 562.9 s, `test_race07_pipeline_normal` 335.7 s, `test_race07` 278.1 s; 4 workers 99% efficiency; prior 712/84 725.0 s, 705/83 600.7 s G105) | Shared/risky code |
 | Full | 1,046 (110 modules per `run_tests.py --list`; AST count) | ~1,306 s at 4 workers (last measured; explicit-only) | **Explicit prompt only** — never automatic |
 
 ---
@@ -4429,7 +4429,7 @@ below is an executable next step; update the matching card/queue when it lands.
   dead ends as Wine negatives and do not relabel Wine results as native-Windows.
 
 **N19 — Test expansion + tier maintenance (P1; ongoing)**
-- **Progress 2026-12-18:** normal tier rerun for current post-G106/G107 selection: **712 tests / 84 modules, 0 failures / 0 errors / 10 skipped, 725.0 s** (over 300 s budget warning; slowest `test_gmt_layout` 509.6 s, `test_race07_pipeline_normal` 371.8 s; 99% parallel efficiency); `docs/testing-protocol.md` and §2.3 refreshed (quick 494/61 43.5 s).
+- **Progress 2026-12-18 (post-G108 re-measurement):** G108 added 8 quick-tier tests (helper manifest/`--list-required`/symlink + `runtime_sandbox` UserData materialization), invalidating the earlier 494/61 quick and 712/84 normal figures. Fresh runs: quick **502 tests / 61 modules, 0 failures / 0 errors / 8 skipped, 112.2 s** (over 60 s budget under host load; slowest `test_simbin_text_tool` 112.0 s; 60.8 s at G108 close); normal **720 tests / 84 modules, 0 failures / 0 errors / 10 skipped, 774.5 s** (over 300 s budget under host load; slowest `test_gmt_layout` 562.9 s, `test_race07_pipeline_normal` 335.7 s, `test_race07` 278.1 s; 4 workers 99% efficiency). `docs/testing-protocol.md` and §2.3 updated. Earlier 2026-12-18 post-G106/G107 figure was 712/84 725.0 s, quick 494/61 43.5 s.
 - Remaining: add focused synthetic/real-fixture tests with each accepted behavior;
   reconcile normal module count 68 vs 69 and current counts (N33); explain/keep bounded
   the 3 quick skips; maintain quick⊆normal⊆full and explicit-only full; refresh

@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-18 15:46:04 -05:00 - N19/N33 measurement refresh after G108 (quick 502/61, normal 720/84; offline only)
+
+- **Re-measured both tiers on the post-G108 HEAD:** G108 added 8 quick-tier tests, so the previously recorded quick 494/61 and normal 712/84 counts were stale. `python3 run_tests.py --mode quick` -> **502 tests / 61 modules, 0 failures / 0 errors / 8 skipped, 112.2 s** (over 60 s budget warning under host load; slowest `test_simbin_text_tool` 112.0 s vs 60.8 s at G108 close). `python3 run_tests.py --mode normal` -> **720 tests / 84 modules, 0 failures / 0 errors / 10 skipped, 774.5 s** (over 300 s budget warning; slowest `test_gmt_layout` 562.9 s, `test_race07_pipeline_normal` 335.7 s, `test_race07` 278.1 s; 4 workers 99% efficiency). `docs/testing-protocol.md`, `docs/current-mission.md` §2.3/N19 updated; static module counts unchanged (61/84/114). No code changes, no runtime launch/attempt, no budget change, no push.
+
 ## 2026-12-18 13:27:59 -05:00 - G108 Wine/GTR2/GTR2Config setup third-pass corrections (helper/bootstrap manifest schema, fail-closed expected manifest, symlink FAIL, writable UserData materialization, fresh-host docs; offline only)
 
 - **Guidance G108 (`ACK -> APPLIED`), strictly offline; no GTR2/GTR2Config/Wine/Xvfb launch, runtime/acceptance attempt or budget change, no repo binaries/data/secrets, no push:** FT-R2 2/<=2 spent 0 remaining/no retry; E1 4/<=4 exhausted, E5 4/4, pit-in 4/4, E2 2/<=2, E4 1/<=2 PASS, FT-R1/R3 pending/unspent; G102 crash blocker preserved.

@@ -7,13 +7,13 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (494 tests in 61 modules; measured 2026-12-18: 0 failures, 0 errors, 8 skipped, 43.5-49.4 s (43.5 s pre-N26, 49.4 s after); G106/G107 added 6 `test_gtr2_wine_env` helper tests and 1 `test_runtime_sandbox` mutable-Config.ini regression test; prior 487/60 G105 baseline 173.2 s):** Small, seeded random sample
+- **Quick (502 tests in 61 modules; measured 2026-12-18: 0 failures, 0 errors, 8 skipped, 112.2 s on host load (prior 60.8 s after G108; slowest `test_simbin_text_tool` 112.0 s); G108 added 8 quick tests (`test_gtr2_wine_env` manifest/`--list-required`/symlink cases + `test_runtime_sandbox` UserData materialization); G106/G107 added 6 `test_gtr2_wine_env` helper tests and 1 `test_runtime_sandbox` mutable-Config.ini regression test; prior 487/60 G105 baseline 173.2 s):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (712 tests in 84 modules; measured 2026-12-18: 0 failures, 0 errors, 10 skipped, 725.0 s; exceeded 300 s budget under host load, slowest `test_gmt_layout` 509.6 s + `test_race07_pipeline_normal` 371.8 s, parallel efficiency 99% at 4 workers; prior 705/83 G105 baseline 600.7 s; G106/G107 added the 7 quick-tier helper/sandbox tests to the selection):** Broader but still sampled validation — larger seeded
+- **Normal (720 tests in 84 modules; measured 2026-12-18: 0 failures, 0 errors, 10 skipped, 774.5 s; exceeded 300 s budget under host load, slowest `test_gmt_layout` 562.9 s + `test_race07_pipeline_normal` 335.7 s + `test_race07` 278.1 s, parallel efficiency 99% at 4 workers; prior 712/84 725.0 s post-G106/G107, 705/83 G105 baseline 600.7 s; G108 added 8 quick-tier helper/sandbox tests to the selection):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
 - **Full (unrestricted duration; measured ≈1,306 s / 921 tests at 4 workers; current count 1,046 tests in 110 modules per `run_tests.py --list`; full rerun explicit-only).** Linear, complete sweep of everything the suite is designed to cover.

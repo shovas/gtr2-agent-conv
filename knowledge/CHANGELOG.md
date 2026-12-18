@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-18 15:46:04 -05:00
+- N19/N33 measurement refresh after G108 (+8 quick tests): quick
+  502 tests / 61 modules, 0/0/8, 112.2 s (over 60 s budget warning under host
+  load; `test_simbin_text_tool` 112.0 s); normal 720 tests / 84 modules,
+  0/0/10, 774.5 s (over 300 s budget warning; `test_gmt_layout` 562.9 s,
+  `test_race07_pipeline_normal` 335.7 s, `test_race07` 278.1 s; 99%
+  efficiency); `docs/testing-protocol.md` + §2.3 updated; module counts
+  unchanged 61/84/114.
+
 ## 2026-12-18 13:27:59 -05:00
 - G108 Wine/GTR2/GTR2Config setup third-pass corrections (offline only):
   helper/bootstrap manifest schema (`vulkan_configured` string or boolean
