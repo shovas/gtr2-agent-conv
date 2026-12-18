@@ -3307,6 +3307,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged regen batch 12: regenerate/audit SCE Jacarepagua 4 layouts + AMS Jacarepagua 5 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `6b6c158`, `62ca725` | Batch 12 clean 9/9: SCE Jacarepagua1/2/2005/Oval 1,186/1,197/1,271/1,168 mesh refs (103.6 s first / 7.8-10.5 s reuse), AMS Jacarepagua1/2/2005/Drift/Oval 1,146/1,202/1,273/1,229/1,042 mesh refs (96.2 s first / 8.5-14.0 s reuse; all AIW-bearing); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance; aggregate after 10,714 vs before baseline 0; scratch cleaned. Progress **SCE 47/70**; **AMS 56/122 AIW-bearing** (+7 additional non-AIW Hockenheim packages clean). Evidence archived `conversion-reports/tracks/reiza_track_regen_batch12_jacarepagua_20261217.json`; archive synced 2,057 entries / 147,261,581 bytes (2,058 files on disk); docs/matrix/coverage/negative-results/mission/changelogs updated for batch only; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 39.0 s**; normal green 663/80 recorded; full not run. Planner #66 (ffc309c) accepted batch 11 and directs remaining batches; integrated |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `62ca725`; planner #66 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
 
+## Worker session 2026-12-17 19:10 -0500 (planner #66: staged full SCE/AMS regen batch 13)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; continuing planner #66 staged full SCE/AMS embedded-scene regeneration) (protocol §1.1)
+- Previous hat: prior worker session 19:00 closed (WU-1 COMPLETE at `29f1768`, tree clean; planner #66 accepted batch 11)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 19:10 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: staged SCE/AMS regen batch 13 — SCE Spielberg (Spielberg/SpielbergShort; 2 layouts) + AMS Spielberg (Spielberg/SpielbergGP/SpielbergGP17/SpielbergST/SpielbergShort; 5 layouts), all AIW-bearing, location-shared content_dir reuse, `jobs=4`, per-layout audits, compact aggregate with before/after counts/provenance, scratch cleaned
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if a batch defect requires fix
+- Locks: TEST LOCK quick claimed (docs consistency); CONVERSION lock claimed for two location batches (`jobs=4` max, scratch cleaned); no runtime lock
+- Started: 2026-12-17 19:10 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Staged regen batch 13: regenerate/audit SCE Spielberg 2 layouts + AMS Spielberg 5 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 19:10:07 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
