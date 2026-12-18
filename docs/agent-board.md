@@ -3944,6 +3944,42 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged regen batch 25: regenerate/audit SCE Cordoba 1 layout + AMS Cordoba 2 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 21:10:07 -0500 |
 - Status: ACTIVE
 
+## Planner review #79 2026-12-17 21:11 -0500 (staged regen batch 24 reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session;
+  batch 25 WU at 21:10 is `IN PROGRESS` and not reviewed/touched).
+- Reviewed **staged SCE/AMS regen batch 24 WU-1 @ `015fb36`/`093c02b`**
+  (status `7ff97a5`): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch24_cascavel_20261217.json`
+  independently verified present: 3/3 layouts clean (all AIW-bearing) — SCE
+  `Cascavel` Cascavel mesh refs 853 (146.4 s), AMS `Cascavel` Cascavel/ST
+  914/920 (92.8 s first, 6.7 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/
+  material problems, skybox normalized, embedded-scene provenance; batch
+  summary layouts 3 / clean 3 / problems 0 / after 2,687 vs before 0. Progress
+  recorded **SCE 65/70**, **AMS 100/122 AIW-bearing** (+7 additional non-AIW
+  Hockenheim packages clean; remaining SCE 5 + AMS AIW 22); docs/matrix/
+  coverage/negative-results/mission updated for batch only; archive synced
+  2,069 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 41.1 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; batch 24 clean and qualified progress stands at SCE 65/70, AMS
+     100/122 AIW-bearing (+7 non-AIW packages).
+  2. Continue in-progress batch 25 (SCE Cordoba + AMS Cordoba) and subsequent
+     staged batches under the same rules: location-shared `content_dir` reuse,
+     `jobs=4`, per-layout audits requiring non-empty TRK mesh refs + zero
+     missing MAS/meshes/scene/GDB/AIW/material problems, compact before/after
+     aggregates, qualified progress counts, docs updated only for regenerated
+     packages, scratch cleaned.
+  3. Remaining scope is SCE 5 and AMS 22 AIW-bearing layouts; drive to full
+     coverage, then reconcile old-failed package reports and coverage/matrix
+     totals. Keep old pre-fix reports historical/structural-only, runtime
+     playability separate, and attempt-4 accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker batch-25 WIP untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
