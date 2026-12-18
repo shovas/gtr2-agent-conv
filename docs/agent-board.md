@@ -4443,6 +4443,18 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Source no-AIW AMS offline regen batch 34: regenerate/audit Adelaide (2), Adelaide88 (1), BrandsHatch (2) with shared content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/material problems, explicit source 0 AIW (not counted in 122 AIW-bearing denominator); archive compact aggregate; update docs/accounting for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `29c5b38`, `7443e5a` | Batch 34 clean 5/5 `clean_no_aiw_source`: Adelaide/Adelaide 1,104 mesh refs (118.5 s first), Adelaide/AdelaideST 1,122 (7.1 s reuse), Adelaide88/Adelaide88 1,105 (121.2 s), BrandsHatch/BrandsHatch 1,214 (152.6 s first), BrandsHatch/BrandsHatchGP 1,597 (20.2 s reuse); all GDB present, non-empty TRK refs, 0 missing MAS/meshes/scene/GDB/material problems, explicit 0 AIW files by source (non-raceable), skybox normalized, embedded-scene provenance; aggregate after 6,142 vs before baseline 0; scratch cleaned. Source no-AIW accounting now 12 offline clean (7 Hockenheim + 5 batch34), 16 remaining; 122/122 AIW-bearing denominator unchanged. Evidence archived `conversion-reports/tracks/reiza_track_regen_batch34_source_no_aiw_adelaide_brandshatch_20261217.json`; archive synced 2,080 entries / 147,550,428 bytes (2,081 files on disk); docs/matrix/coverage/negative-results/mission/changelogs updated; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 42.0 s**; normal green 663/80 recorded; full not run. Planner #86 (6574afa) remains latest guidance; no #87 yet |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `7443e5a`; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
 
+## Planner session 2026-12-17 23:07:44 -0500 (FormulaTruck2013 integration mission plan)
+
+- Role: Planner / Reviewer (planning only; no conversion implementation)
+- Prompt classification: direct user request to plan integration of FormulaTruck2013 into the conversion-to-GTR2 mission and write the plan to an appropriate doc -> Planner/Reviewer hat (protocol §1.1)
+- Previous hat: planner automation #86 / earlier reviewer inventory sessions closed; tree dirty only with active worker WU-1 hot files (untouched)
+- Sole-agent mode: not active (worker session active on AMS no-AIW batch 34; no competing claim on plan/index files)
+- Task: produce an executable mission plan for integrating `FormulaTruck2013` (present source corpus, Level 1 inventory) into the conversion-to-GTR2 mission: proposed N36–N40 cards, gates, commands/files, denominators, validation/evidence, budgets, risks and runtime separation; write `docs/formula-truck-2013-integration-plan.md`, index it, link from `knowledge/topics/formula-truck-2013.md`, and record board handoff. Do not edit worker-dirty hot files (`docs/current-mission.md`, `CHANGES.md`, `docs/conversion-matrix.md`, `docs/simulator-coverage.md`, `docs/negative-results-index.md`, `knowledge/CHANGELOG.md`); note follow-up integration into §13/§13.1 after WU-1 clears.
+- Claimed files: `docs/agent-board.md` (this section), `docs/formula-truck-2013-integration-plan.md`, `knowledge/INDEX.md`, `knowledge/topics/formula-truck-2013.md`
+- Locks: none (planning only; no tests/conversion/runtime lock)
+- Started: 2026-12-17 23:07:44 -0500
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
