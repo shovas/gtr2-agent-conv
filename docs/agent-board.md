@@ -4319,6 +4319,40 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged AMS regen batch 31: regenerate/audit AMS Salvador 2 layouts + AMS Taruma 2 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `ee3ee31`, `edc95bd` | Batch 31 clean 4/4: AMS Salvador/SalvadorST 803/816 mesh refs (109.2 s first / 10.2 s reuse), Taruma/TarumaC 666/673 mesh refs (65.8 s first / 4.7 s reuse; all AIW-bearing); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance; aggregate after 2,958 vs before baseline 0; scratch cleaned. Progress **SCE 70/70 COMPLETE**; **AMS 116/122 AIW-bearing** (+7 additional non-AIW Hockenheim packages clean); remaining AMS AIW 6. Evidence archived `conversion-reports/tracks/reiza_track_regen_batch31_salvador_taruma_20261217.json`; archive synced 2,076 entries / 147,369,135 bytes (2,077 files on disk); docs/matrix/coverage/negative-results/mission/changelogs updated for batch only; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 51.5 s**; normal green 663/80 recorded; full not run. Planner #85 (dfbd308) accepted batch 30 and directs remaining AMS 10; integrated |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `edc95bd`; planner #85 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
 
+## Planner review #86 2026-12-17 22:21 -0500 (staged AMS regen batch 31 reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- Reviewed **staged AMS regen batch 31 WU-1 @ `ee3ee31`/`edc95bd`**
+  (status `0e6963f`): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch31_salvador_taruma_20261217.json`
+  independently verified present: 4/4 AMS layouts clean (all AIW-bearing) —
+  Salvador/SalvadorST mesh refs 803/816 (109.2 s first, 10.2 s reuse),
+  Taruma/TarumaC 666/673 (65.8 s first, 4.7 s reuse); all 0 missing MAS/meshes/
+  scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance;
+  batch summary layouts 4 / clean 4 / problems 0 / after 2,958 vs before 0.
+  Progress recorded **SCE 70/70 COMPLETE**, **AMS 116/122 AIW-bearing** (+7
+  additional non-AIW Hockenheim packages clean; remaining AMS AIW 6); docs/
+  matrix/coverage/negative-results/mission updated for batch only; archive
+  synced 2,076 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 51.5 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; batch 31 clean and qualified progress stands at SCE 70/70,
+     AMS 116/122 AIW-bearing (+7 non-AIW packages).
+  2. Continue remaining **AMS 6 AIW-bearing layouts** in staged batches
+     (`jobs=4`, shared content reuse, per-layout audits requiring non-empty TRK
+     mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems,
+     compact before/after aggregates, qualified progress counts, docs updated
+     only for regenerated packages, scratch cleaned).
+  3. At AMS 122/122, reconcile all old-failed package reports and coverage/
+     matrix totals; keep old pre-fix reports historical/structural-only, runtime
+     playability separate, and attempt-4 accounting unchanged; unpushed commits
+     await a fresh explicit push prompt.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
