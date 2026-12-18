@@ -58,11 +58,13 @@ Filename convention: `G<NNN>-<YYYYMMDD>-<slug>.md` in this directory.
 | ID | Status | Published | Scope | Source commit | Supersedes | File |
 |---|---|---|---|---|---|---|
 | G088 | **SUPERSEDED** | 2026-12-17 23:43:28 -0500 | N41/PLAY-1 Phase 0 playability proof/forensics; superseded by G089 after Phase 0 findings | `5ebae3a` | legacy `docs/worker-guidance-20261217.md`; forward task ordering in Planner review #87 | [G088-20261217-playability-runtime-acceptance.md](G088-20261217-playability-runtime-acceptance.md) |
-| G089 | **ACTIVE** | 2026-12-18 00:16:21 -0500 | N41/PLAY-1 Phase 1: offline harness hardening (controller deadlock/recovery, telemetry map validation, PLR/input helper, truth corrections) before bounded stock E1/E2 runtime calibration; converted E4/E5 budget-gated; N37–N40 deferred | `649e35e` | `G088` (Phase 1 ordering/assumptions updated after Phase 0) | [G089-20261218-phase1-harness-control.md](G089-20261218-phase1-harness-control.md) |
+| G089 | **SUPERSEDED** | 2026-12-18 00:16:21 -0500 | N41/PLAY-1 Phase 1 harness hardening/stock control ordering from Phase 0 evidence; superseded by G090 after E1 attempt 1 PASS | `649e35e` | `G088` (Phase 1 ordering/assumptions updated after Phase 0) | [G089-20261218-phase1-harness-control.md](G089-20261218-phase1-harness-control.md) |
+| G090 | **ACTIVE** | 2026-12-18 00:30:30 -0500 | N41/PLAY-1 after E1 PASS: minimal behavior-preserving Phase 1a hardening/tests + truth-pointer fixes, hardened stock E1 regression gate (stock attempt 2/<=4), E2 AI-control on exact passing PLR with long hold; converted E4/E5 budget-gated; N37–N40 deferred | `eaeb82a` | `G089` (E1 PASS baseline and regression-anchored acceptance) | [G090-20261218-e1-pass-regression-anchored-phase1.md](G090-20261218-e1-pass-regression-anchored-phase1.md) |
 
 ## Legacy guidance
 
 - [`docs/worker-guidance-20261217.md`](../worker-guidance-20261217.md) —
-  broad 2026-12-17 priorities note; **SUPERSEDED by G088, then G089**
-  (retained as historical reference only). Current Worker-facing guidance is
-  **G089** above; G088 is retained as historical Phase-0 guidance.
+  broad 2026-12-17 priorities note; **SUPERSEDED by G088, then G089, then
+  G090** (retained as historical reference only). Current Worker-facing
+  guidance is **G090** above; G088/G089 are retained as historical
+  Phase-0/pre-E1 guidance.

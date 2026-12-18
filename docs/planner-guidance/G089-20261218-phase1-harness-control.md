@@ -1,9 +1,9 @@
 # Guidance G089 — Harden the harness before judging playability: fix controller deadlock + telemetry validation, then run controlled stock lap/AI calibration
 
 - **Guidance ID:** G089
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-18 00:16:21 -0500
-- **Updated:** 2026-12-18 00:16:21 -0500
+- **Updated:** 2026-12-18 00:30:51 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** Immediate N41/PLAY-1 Phase 1 execution (next work-unit boundary after
   the currently running E1 attempt 1). Supersedes G088's Phase 1 ordering and
@@ -27,7 +27,7 @@
 - **Supersedes:** `G088` (`docs/planner-guidance/G088-20261217-playability-runtime-acceptance.md`)
   — Phase 0 goal fulfilled; G088 Phase 1 ordering/assumptions updated here.
   G088 is marked SUPERSEDED and retained as history.
-- **Superseded by:** none
+- **Superseded by:** `G090` (`docs/planner-guidance/G090-20261218-e1-pass-regression-anchored-phase1.md`; E1 attempt 1 PASS provides the stock baseline, Phase 1a items retained with regression-anchored acceptance + hardened E1 regression gate + E2 on exact passing PLR)
 
 > **Worker instruction:** If the pre-registered E1 attempt 1 is still running,
 > let it finish cleanly and archive its evidence first; do not kill/restart it
