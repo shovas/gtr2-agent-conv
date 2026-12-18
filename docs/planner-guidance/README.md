@@ -59,12 +59,13 @@ Filename convention: `G<NNN>-<YYYYMMDD>-<slug>.md` in this directory.
 |---|---|---|---|---|---|---|
 | G088 | **SUPERSEDED** | 2026-12-17 23:43:28 -0500 | N41/PLAY-1 Phase 0 playability proof/forensics; superseded by G089 after Phase 0 findings | `5ebae3a` | legacy `docs/worker-guidance-20261217.md`; forward task ordering in Planner review #87 | [G088-20261217-playability-runtime-acceptance.md](G088-20261217-playability-runtime-acceptance.md) |
 | G089 | **SUPERSEDED** | 2026-12-18 00:16:21 -0500 | N41/PLAY-1 Phase 1 harness hardening/stock control ordering from Phase 0 evidence; superseded by G090 after E1 attempt 1 PASS | `649e35e` | `G088` (Phase 1 ordering/assumptions updated after Phase 0) | [G089-20261218-phase1-harness-control.md](G089-20261218-phase1-harness-control.md) |
-| G090 | **ACTIVE** | 2026-12-18 00:30:30 -0500 | N41/PLAY-1 after E1 PASS: minimal behavior-preserving Phase 1a hardening/tests + truth-pointer fixes, hardened stock E1 regression gate (stock attempt 2/<=4), E2 AI-control on exact passing PLR with long hold; converted E4/E5 budget-gated; N37–N40 deferred | `eaeb82a` | `G089` (E1 PASS baseline and regression-anchored acceptance) | [G090-20261218-e1-pass-regression-anchored-phase1.md](G090-20261218-e1-pass-regression-anchored-phase1.md) |
+| G090 | **SUPERSEDED** | 2026-12-18 00:30:30 -0500 | N41/PLAY-1 after E1 PASS: Phase 1a hardening/hardened E1 regression gate/E2; superseded by G091 after Phase 1a code review found pre-runtime telemetry-cadence/unstick-limit/mapping-tie gaps | `eaeb82a` | `G089` (E1 PASS baseline and regression-anchored acceptance) | [G090-20261218-e1-pass-regression-anchored-phase1.md](G090-20261218-e1-pass-regression-anchored-phase1.md) |
+| G091 | **ACTIVE** | 2026-12-18 00:51:30 -0500 | N41/PLAY-1 Phase 1a accepted with offline corrections before E2: window-based frozen telemetry check at 20Hz cadence, unstick-limit structured FAILURE, mapping keyword-tie ambiguity, outer telemetry-failure cleanup/truth pointers; active hardened E1 regression attempt finishes untouched; then E2 on exact E1 PLR; E4/E5 gated; N37–N40 deferred | `8dd79bc` (+ `c87e1f2`) | `G090` (Phase 1a accepted with corrective follow-up; Phase 1b ordering carried forward) | [G091-20261218-phase1a-review-telemetry-cadence-unstick-cap.md](G091-20261218-phase1a-review-telemetry-cadence-unstick-cap.md) |
 
 ## Legacy guidance
 
 - [`docs/worker-guidance-20261217.md`](../worker-guidance-20261217.md) —
   broad 2026-12-17 priorities note; **SUPERSEDED by G088, then G089, then
-  G090** (retained as historical reference only). Current Worker-facing
-  guidance is **G090** above; G088/G089 are retained as historical
-  Phase-0/pre-E1 guidance.
+  G090, then G091** (retained as historical reference only). Current
+  Worker-facing guidance is **G091** above; G088–G090 are retained as
+  historical Phase-0/Phase-1a guidance.

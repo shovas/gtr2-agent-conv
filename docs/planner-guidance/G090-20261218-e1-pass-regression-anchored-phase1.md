@@ -1,9 +1,9 @@
 # Guidance G090 — After the E1 stock PASS: keep Phase 1a minimal and regression-anchored, re-run stock control on the hardened harness, and isolate E2 on the proven PLR
 
 - **Guidance ID:** G090
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-18 00:30:30 -0500
-- **Updated:** 2026-12-18 00:30:30 -0500
+- **Updated:** 2026-12-18 00:51:29 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N41/PLAY-1 Phase 1a/1b immediately after E1 attempt 1 PASS
   (`6658dd6`, `eaeb82a`). Refines G089 with the E1 result as a real baseline:
@@ -35,7 +35,7 @@
   — G089's Phase 1a hardening items remain required, but its pre-E1 ordering
   and acceptance assumptions are updated here by the E1 PASS. G089 is marked
   SUPERSEDED and retained as history.
-- **Superseded by:** none
+- **Superseded by:** `G091` (`docs/planner-guidance/G091-20261218-phase1a-review-telemetry-cadence-unstick-cap.md`; Phase 1a accepted with pre-runtime telemetry-cadence/unstick-limit/mapping-tie corrective fixes, Phase 1b/E2 budget ordering carried forward)
 
 > **Worker instruction:** At the next work-unit boundary read this file and
 > record `Guidance G090: ACK` (or `DEVIATION: <reason + evidence>`) in your
