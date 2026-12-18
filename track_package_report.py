@@ -215,11 +215,12 @@ def _full_material_closure(package: Path, content_dir: Path | None,
             'stage_name_inventory': dict(sorted(stage_inventory.items())),
             'stage2_name_inventory': dict(sorted(stage2_inventory.items())),
             'unproven_stage_names': dict(sorted(unproven.items())),
+            'unproven_stage_count': len(unproven),
             'unproven_stage2_names': unproven_stage2,
             'unproven_stage2_count': len(unproven_stage2),
             'parse_errors': parse_errors[:20],
             'clean': (not unresolved and not missing_refs
-                      and not parse_errors and not unproven_stage2),
+                      and not parse_errors and not unproven),
         },
         'full_closure_unresolved_texture_count': len(unresolved),
         'full_closure_unproven_stage_count': len(unproven),
@@ -239,7 +240,9 @@ def audit_package(package: Path, content_dir: Path | None = None,
 
     With ``full_material_closure=True`` the audit additionally reads *all*
     TRK-referenced package GMTs, resolves every active texture record and
-    flags unproven stage-2 shader names in ``result["material_closure"]``.
+    flags unproven shader names at every stage level in
+    ``result["material_closure"]`` (``clean`` requires no unproven names at
+    levels 0/1/2 as well as no unresolved textures/missing refs/parse errors).
     """
     import gmt_format
     import simbin_text_tool as stt
@@ -515,7 +518,7 @@ def main(argv: list[str]) -> int:
             if full_closure:
                 mc = res.get("material_closure") or {}
                 full_problems = (mc.get("unresolved_active_texture_count", 0)
-                                 + mc.get("unproven_stage2_count", 0)
+                                 + mc.get("unproven_stage_count", 0)
                                  + len(mc.get("missing_referenced_gmts", []))
                                  + len(mc.get("parse_errors", [])))
             problems = (len(res["missing_mas"])
@@ -541,6 +544,7 @@ def main(argv: list[str]) -> int:
                      f" full_tex={res['material_closure']['resolved_active_texture_refs']}/"
                      f"{res['material_closure']['active_texture_refs']}"
                      f" full_missing={res['material_closure']['unresolved_active_texture_count']}"
+                     f" unproven={res['material_closure']['unproven_stage_count']}"
                      f" unproven2={res['material_closure']['unproven_stage2_count']}"
                      if full_closure else "")
                   + (f" missing_refs={res['missing_mas'][:4]}" if res['missing_mas'] else "")

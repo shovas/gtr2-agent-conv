@@ -19,7 +19,7 @@ import gmt_format
 import mas_tool
 
 IMAGE_EXTENSIONS = ('.dds', '.tga', '.bmp', '.png', '.jpg', '.jpeg')
-RESOLVER_VERSION = 'track-material-resolver-v1-20261218'
+RESOLVER_VERSION = 'track-material-resolver-v2-20261218'
 
 # Same-role/family fallback mappings for source assets absent from the whole
 # read-only Formula Truck corpus (G100 §2.1).  Targets must already exist in
@@ -72,6 +72,54 @@ FALLBACK_TEXTURE_MAP = {
         'target': 'LIGHTFLAREGLO.TGA',
         'rationale': 'Generic source light-flare glow texture of the same role.',
         'visual_fidelity': 'colour-specific glow bitmap replaced by shared flare glow',
+    },
+    'fencepole_s.dds': {
+        'target': 'FENCEPOLE.DDS',
+        'rationale': 'FENCEPOLE_S.DDS is absent from the whole read-only FT '
+                     'source corpus (Interlagos/Caruaru/etc. provide FENCEPOLE, '
+                     'FENCEPOLE_B and A..E diffuse/bump family members only); '
+                     'use the same-material diffuse FENCEPOLE.DDS existing in '
+                     'the package for the specular-map slot.',
+        'visual_fidelity': 'specular map approximated by same-family fencepole '
+                           'diffuse texture; pole detail kept, specular response inaccurate',
+    },
+    'rmbla_s.dds': {
+        'target': 'RMBLA.DDS',
+        'rationale': 'RMBLA_S.DDS is absent from the whole read-only FT source '
+                     'corpus (source has RMBLA.DDS, RMBLA_B.DDS and '
+                     'RMBLA_WORN.DDS only); use the same-material diffuse '
+                     'RMBLA.DDS existing in the package for the specular-map slot.',
+        'visual_fidelity': 'specular map approximated by same-family rumble-strip '
+                           'diffuse texture; strip detail kept, specular response inaccurate',
+    },
+    'pitexit_conc_arrow.dds': {
+        'target': 'CONC_STRIPED.DDS',
+        'rationale': 'PITEXIT_CONC_ARROW.DDS is absent from the whole read-only '
+                     'FT source corpus (only CONC_PITEXIT_ARROW.GMT references '
+                     'it); use the same BuenosAires concrete pit-exit striped '
+                     'texture CONC_STRIPED.DDS present in the package/content.',
+        'visual_fidelity': 'missing concrete pit-exit arrow/stripe guide replaced '
+                           'by striped concrete texture; arrow marking not reproduced',
+    },
+    'grass_multe.dds': {
+        'target': 'GRASS_DIFFA.DDS',
+        'rationale': 'GRASS_MULTE.DDS is absent from the whole read-only FT source '
+                     'corpus (Salvador GRASSV2A terrain material references it; '
+                     'GRASS_DIFFA/B/C/D are the available grass family members); '
+                     'use the same-role grass diffuse GRASS_DIFFA.DDS present in '
+                     'the package/content.',
+        'visual_fidelity': 'missing grass multi/mask variation replaced by grass '
+                           'diffuse A texture; terrain variation blending simplified',
+    },
+    'red-bricks.dds': {
+        'target': 'REDBUILD_BRICKS.DDS',
+        'rationale': 'RED-BRICKS.DDS is absent from the whole read-only FT source '
+                     'corpus (Salvador ESTACIONAMENTO_BRICKS references it; source '
+                     'provides REDBUILD_BRICKS/REDBUILD_BRICKS_B and BRICKS_2 '
+                     'family members); use the same red-brick role texture '
+                     'REDBUILD_BRICKS.DDS present in the package/content.',
+        'visual_fidelity': 'missing red brick wall texture approximated by '
+                           'same-family redbuild brick diffuse texture',
     },
 }
 

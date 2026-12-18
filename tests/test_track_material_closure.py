@@ -1,4 +1,4 @@
-"""Quick-tier tests for G100 track material/texture closure + stage-2 compat."""
+"""Quick-tier tests for G100/G103 track material/texture closure + stage compat."""
 import os
 import struct
 import tempfile
@@ -14,11 +14,51 @@ import track_material_closure as tmc
 import track_package_report as reporter
 import track_to_gtr2
 
+G103_G100_KEYS = (
+    'DIFFUSENOFOG', 'L2LIGHTFLAREHEADLIGHTS', 'DIFFUSEALPHAMASK',
+    'RZSHADOWSHADER', 'RZTS_FLAGANIMATION', 'RZGRASSSPRITES',
+    'RZRUMBLESTRIP', 'TERRAINV2BASIC', 'TREESHADERBB', 'TREESHADERALT',
+    'ADVANCEDNONLINEDROADSHADERV2', 'LINEDROADSHADERV2',
+    'SIMPLEROADSHADERV2', 'ADVANCEDROADSHADERV2',
+    'L2BUMPCMAPADDALPHAREFLECTT0',
+)
 
-def _gmt(materials):
+G103_OBSERVED_UNPROVEN = (
+    'ADVANCEDNONLINEDROADSHADERV2', 'ADVANCEDROADSHADERV2',
+    'ADVANCEDRUNOFFNONLINEDROADSHADERV2', 'AOBUMPSPECCUBEALPHAREFLECT',
+    'DIFFUSEALPHAMASK', 'DIFFUSEALPHASPECBUMPMAPSHADOWMAP',
+    'DIFFUSEBUMPPARALLAXALPHASPEC', 'DIFFUSENOFOG', 'GRASSSHADERALT',
+    'GRASSSHADERSHAREDDETAIL', 'L0CMAPSPECT0', 'L0SCREENT0',
+    'L0SPECULARMAPT0', 'L1BUMPT0XT1', 'L1CMAPLERPALPHAREFLECTT0',
+    'L1CMAPSPECT0', 'L1DIFFUSET0T1XT2', 'L1T0MULT1LERPT2T3ALPHACUSTOM',
+    'L2BUMPCMAPADDALPHAREFLECTT0', 'L2BUMPCMAPSPECMAPT0',
+    'L2BUMPSPECMAPT0CUSTOM', 'L2BUMPSPECMAPT0MULT1CUSTOM', 'L2BUMPT0XT1',
+    'L2CMAPADDT0CUSTOM', 'L2CMAPLERPALPHAREFLECTT0',
+    'L2CMAPSPECMAPADDALPHAREFLECTT0', 'L2CMAPSPECT0XT1', 'L2CMAPT0XT1',
+    'L2LIGHTFLAREHEADLIGHTS', 'L2SPECULART0XT1', 'LINEDROADSHADERV2',
+    'ROADSKIDOVERLAY', 'RZDIFFUSEAOBUMPSPECCUBESPECALPHAREFLECT',
+    'RZDIFFUSESHADOWMAPALPHA', 'RZFLAGANIMATION', 'RZFOILAGESPRITES',
+    'RZGRASSDECAL', 'RZGRASSSPRITES', 'RZGRASSSPRITES2',
+    'RZROADONESURFACEAOALPHAMAP', 'RZROADONESURFACETWODIFFUSEGROOVED',
+    'RZRUMBLESTRIP', 'RZRUMBLESTRIPADVANCED', 'RZRUMBLESTRIPALT',
+    'RZSHADOWSHADER', 'RZTREESHADERADV2', 'RZTS_FLAGANIMATION',
+    'RZTS_WATERADVSHADER', 'RZTS_WATERSHADER', 'SIMPLEROADSHADERV2',
+    'SRPLDX9MOON01', 'SRPLDX9MOONGLOW01', 'SRPLDX9SKY', 'SRPLDX9SKY02',
+    'SRPLDX9SUN01', 'SRPLL25SPECULARMAPT0', 'TERRAINV2ABC',
+    'TERRAINV2ALTERNATEMIX', 'TERRAINV2BASIC', 'TERRAINV2D', 'TERRAINV2E',
+    'TERRAINV2EUABC', 'TERRAINV2MAPPEDVC', 'TERRAINV2MAPPEDVCABC',
+    'TERRAINV2MAPPEDVCD', 'TERRAINV2ROADVERGE', 'TERRAINV2ROCKROADVERGE',
+    'TLDIFFUSESPECULARALPHAMAP', 'TREESHADERALT', 'TREESHADERBASIC',
+    'TREESHADERBB',
+)
+
+
+def _gmt(materials, stage_tails=None, gates=None):
     """Build a minimal new-layout GMT with material texture records.
 
     materials: iterable of (name, stages, texture_names, extra_bytes).
+    Optional stage_tails/gates set the G103 material shape fields for all
+    materials (defaults preserve the original G100 fixture shape).
     """
     header = bytearray(0x174)
     struct.pack_into("<I", header, 0, 0x174)
@@ -26,7 +66,12 @@ def _gmt(materials):
     struct.pack_into("<II", header, 0x16C, 0, 0x174)
     tail = bytearray(struct.pack("<HHI", 0, 0, len(materials)))
     for name, stages, textures, extra in materials:
-        rec_size = gmt_format.MATERIAL_TEXCOUNT_OFF + 4 + 172 * len(textures) + len(extra)
+        rec_lengths = []
+        for i in range(len(textures)):
+            gate = gates[i] if gates is not None and i < len(gates) else 1
+            rec_lengths.append(172 + ((4 + 0 + 8) if gate > 1 else 0))
+        rec_size = (gmt_format.MATERIAL_TEXCOUNT_OFF + 4
+                    + sum(rec_lengths) + len(extra))
         rec = bytearray(rec_size)
         raw = name.encode("latin-1")[:63]
         rec[:len(raw)] = raw
@@ -39,12 +84,21 @@ def _gmt(materials):
         struct.pack_into("<II", rec, gmt_layout.MAT_T1_OFF, 0, 1)
         struct.pack_into("<II", rec, gmt_layout.MAT_T2_OFF, 1, 1)
         struct.pack_into("<II", rec, gmt_layout.MAT_T3_OFF, 2, 1)
+        if stage_tails is not None:
+            for level, (tail64, tail65) in enumerate(list(stage_tails)[:3]):
+                pos = (gmt_format.MATERIAL_SHADER_OFF
+                       + level * gmt_format.MATERIAL_SHADER_STRIDE + 256)
+                struct.pack_into("<II", rec, pos, tail64, tail65)
         struct.pack_into("<I", rec, gmt_format.MATERIAL_TEXCOUNT_OFF, len(textures))
+        off = gmt_format.MATERIAL_TEXCOUNT_OFF + 4
         for i, tex in enumerate(textures):
-            off = gmt_format.MATERIAL_TEXCOUNT_OFF + 4 + 172 * i
             tb = tex.encode("ascii")
             rec[off:off + len(tb)] = tb
-            struct.pack_into("<III", rec, off + 64, 0x18, 0xFFFFFFFF, 1)
+            gate = gates[i] if gates is not None and i < len(gates) else 1
+            struct.pack_into("<III", rec, off + 64, 0x18, 0xFFFFFFFF, gate)
+            if gate > 1:
+                struct.pack_into("<I", rec, off + 76, 0)
+            off += rec_lengths[i]
         if extra:
             rec[rec_size - len(extra):] = extra
         tail += rec
@@ -72,39 +126,139 @@ def _package(root: Path, gmt_members: dict[str, bytes], textures: dict[str, byte
 
 
 class Stage2CompatTest(unittest.TestCase):
-    def test_map_catalog_15_and_all_targets_proven(self):
-        self.assertEqual(len(gsc_stage_compat.STAGE2_COMPAT_MAP), 15)
-        for src, entry in gsc_stage_compat.STAGE2_COMPAT_MAP.items():
-            self.assertIn(entry['target'], gsc_stage_compat.PROVEN_STAGE_NAMES)
-            self.assertTrue(entry['rationale'])
-            self.assertTrue(entry['visual_fidelity'])
-        self.assertIn('DIFFUSENOFOG', gsc_stage_compat.STAGE2_COMPAT_MAP)
+    def test_map_catalog_g103_and_all_targets_proven(self):
+        self.assertGreaterEqual(len(gsc_stage_compat.STAGE_COMPAT_MAP), 15)
+        old_entries = 0
+        for src, entry in gsc_stage_compat.STAGE_COMPAT_MAP.items():
+            targets = ([entry['target']] if 'target' in entry else
+                       [it['target'] for it in entry.get('shape_targets', [])])
+            self.assertTrue(targets, src)
+            for target in targets:
+                self.assertIn(target, gsc_stage_compat.PROVEN_STAGE_NAMES,
+                              (src, target))
+                self.assertNotIn(target, gsc_stage_compat.STAGE_COMPAT_MAP)
+            rationale = entry.get('rationale') or all(
+                it.get('rationale') for it in entry.get('shape_targets', []))
+            fidelity = entry.get('visual_fidelity') or all(
+                it.get('visual_fidelity') for it in entry.get('shape_targets', []))
+            self.assertTrue(rationale, src)
+            self.assertTrue(fidelity, src)
+            self.assertTrue(entry.get('levels'), src)
+            self.assertTrue(all(lv in (0, 1, 2) for lv in entry['levels']))
+            shapes = []
+            if 'shape' in entry:
+                shapes.append((entry['target'], entry['shape']))
+            for item in entry.get('shape_targets', []):
+                shapes.append((item['target'], item['shape']))
+            if not shapes:
+                old_entries += 1
+            for _tgt, shape in shapes:
+                self.assertEqual(set(shape), {'tails', 'records', 'gates'})
+                self.assertEqual(len(shape['tails']), 3)
+                self.assertEqual(len(shape['gates']), shape['records'])
+        self.assertEqual(old_entries, 0)
+        self.assertEqual(gsc_stage_compat.STAGE_COMPAT_MAP.keys() & set(
+            G103_G100_KEYS), set(G103_G100_KEYS))
+        self.assertIn('DIFFUSENOFOG', gsc_stage_compat.STAGE_COMPAT_MAP)
         self.assertEqual(
-            gsc_stage_compat.STAGE2_COMPAT_MAP['DIFFUSENOFOG']['target'],
+            gsc_stage_compat.STAGE_COMPAT_MAP['DIFFUSENOFOG']['target'],
             'L2DIFFUSET0')
+        for name in ('TERRAINV2E', 'TERRAINV2EUABC', 'TERRAINV2ROADVERGE',
+                     'TERRAINV2MAPPEDVC', 'TERRAINV2ALTERNATEMIX'):
+            self.assertIn(name, gsc_stage_compat.UNMAPPABLE_STAGE_NAMES)
+            self.assertTrue(gsc_stage_compat.UNMAPPABLE_STAGE_NAMES[name])
+            self.assertNotIn(name, gsc_stage_compat.STAGE_COMPAT_MAP)
+
+    def test_map_completeness_all_g103_observed_unproven_names(self):
+        mapped = set(gsc_stage_compat.STAGE_COMPAT_MAP)
+        residual = set(gsc_stage_compat.UNMAPPABLE_STAGE_NAMES)
+        self.assertFalse(mapped & residual)
+        self.assertEqual(mapped | residual, set(G103_OBSERVED_UNPROVEN))
+        for src, entry in gsc_stage_compat.STAGE_COMPAT_MAP.items():
+            self.assertTrue('shape' in entry or 'shape_targets' in entry, src)
+            if entry.get('residual_shapes'):
+                for item in entry['residual_shapes']:
+                    self.assertTrue(item['reason'])
+                    self.assertGreater(item['count'], 0)
 
     def test_apply_length_preserving_preserves_mesh_texture_and_is_idempotent(self):
-        for src, entry in sorted(gsc_stage_compat.STAGE2_COMPAT_MAP.items()):
-            material = ("MAT", ("L0DIFFUSET0", "L1DIFFUSET0", src),
-                        ("TEX.DDS",), b"")
-            data = _gmt([material])
-            out, changes = gsc_stage_compat.apply_stage2_compat(data)
-            self.assertEqual(len(out), len(data))
-            self.assertEqual(len(changes), 1, src)
-            self.assertEqual(changes[0]['from'], src)
-            self.assertEqual(changes[0]['to'], entry['target'])
-            parsed = gmt_format.parse_gmt("m.gmt", out)
-            self.assertEqual(gsc_stage_compat.material_stage_names(
-                parsed.materials[0])[2], entry['target'])
-            self.assertEqual(
-                gmt_format.material_texture_records(parsed.materials[0])[0]['name'],
-                'TEX.DDS')
-            out2, changes2 = gsc_stage_compat.apply_stage2_compat(out)
-            self.assertEqual(changes2, [])
-            self.assertEqual(out2, out)
-            # _convert_member_bytes also applies the map for new-layout data.
-            converted = track_to_gtr2._convert_member_bytes("m.gmt", data)
-            self.assertEqual(converted, out)
+        for src, entry in sorted(gsc_stage_compat.STAGE_COMPAT_MAP.items()):
+            level = entry['levels'][0]
+            shapes = []
+            if 'shape' in entry:
+                shapes.append((entry['target'], entry['shape']))
+            shapes.extend((it['target'], it['shape'])
+                          for it in entry.get('shape_targets', []))
+            if not shapes:
+                shapes.append((entry['target'], None))
+            for target, shape in shapes:
+                if shape is None:
+                    tails = [[1, 1], [2, 1], [0, 0]]
+                    gates = [1]
+                    textures = ("TEX.DDS",)
+                else:
+                    tails = shape['tails']
+                    gates = shape['gates']
+                    textures = tuple(f'TEX{i}.DDS' for i in range(shape['records']))
+                stages = ['', '', '']
+                stages[level] = src
+                material = ('MAT', tuple(stages), textures, b'')
+                data = _gmt([material], stage_tails=tails, gates=gates)
+                out, changes = gsc_stage_compat.apply_stage_compat(data)
+                self.assertEqual(len(out), len(data))
+                self.assertEqual(len(changes), 1, (src, target, shape))
+                self.assertEqual(changes[0]['from'], src)
+                self.assertEqual(changes[0]['to'], target)
+                self.assertEqual(changes[0]['level'], level)
+                self.assertEqual(changes[0]['shape_checked'], shape is not None)
+                parsed = gmt_format.parse_gmt('m.gmt', out)
+                self.assertEqual(
+                    gsc_stage_compat.material_stage_names(parsed.materials[0])[level],
+                    target)
+                recs = gmt_format.material_texture_records(parsed.materials[0])
+                self.assertEqual(tuple(r['name'] for r in recs), textures)
+                out2, changes2 = gsc_stage_compat.apply_stage_compat(out)
+                self.assertEqual(changes2, [])
+                self.assertEqual(out2, out)
+                if shape is not None:
+                    # _convert_member_bytes applies the same map for new data.
+                    converted = track_to_gtr2._convert_member_bytes('m.gmt', data)
+                    self.assertEqual(converted, out)
+
+    def test_shape_mismatch_wrong_level_and_partial_residuals_not_patched(self):
+        # Wrong shape for a shape-checked entry: left unchanged.
+        src = 'L2BUMPSPECMAPT0CUSTOM'
+        data = _gmt([('MAT', ('L0DIFFUSET0', 'L1DIFFUSET0', src),
+                      ('TEX.DDS',), b'')])
+        out, changes = gsc_stage_compat.apply_stage_compat(data)
+        self.assertEqual(changes, [])
+        self.assertEqual(out, data)
+        # Wrong stage level for a level-restricted entry: left unchanged.
+        entry = gsc_stage_compat.STAGE_COMPAT_MAP[src]
+        shape = entry['shape']
+        data = _gmt([('MAT', (src, 'L1DIFFUSET0', 'L2DIFFUSET0'),
+                      tuple(f'T{i}.DDS' for i in range(shape['records'])), b'')],
+                    stage_tails=shape['tails'], gates=shape['gates'])
+        out, changes = gsc_stage_compat.apply_stage_compat(data)
+        self.assertEqual(changes, [])
+        self.assertEqual(out, data)
+        # Partial-shape residual variants remain unpatched and audit-visible.
+        for name, part in sorted(
+                gsc_stage_compat.STAGE_COMPAT_MAP.items()):
+            if not part.get('residual_shapes'):
+                continue
+            level = part['levels'][0]
+            for residual in part['residual_shapes']:
+                shape = residual['shape']
+                stages = ['', '', '']
+                stages[level] = name
+                textures = tuple(f'R{i}.DDS' for i in range(shape['records']))
+                data = _gmt([('MAT', tuple(stages), textures, b'')],
+                            stage_tails=shape['tails'], gates=shape['gates'])
+                out, changes = gsc_stage_compat.apply_stage_compat(data)
+                self.assertEqual(changes, [], (name, residual))
+                self.assertEqual(out, data)
+                self.assertTrue(residual['reason'])
 
 
 class FullClosureAuditTest(unittest.TestCase):
@@ -172,8 +326,10 @@ class FullClosureAuditTest(unittest.TestCase):
             gmts = {"night.gmt": _gmt([
                 ("FL_PADDOCKGLOW",
                  ("L0DIFFUSET0", "L1DIFFUSET0", "DIFFUSENOFOG"),
-                 ("MISSING_GLOW.DDS",), b"")])}
-            pkg = _package(root, gmts, {})
+                 ("MISSING_GLOW.DDS", "PRESENT.DDS", "PRESENT2.DDS"), b"")],
+                stage_tails=[[1, 1], [2, 1], [0, 0]], gates=[1, 1, 1])}
+            pkg = _package(root, gmts, {"PRESENT.DDS": b"present",
+                                        "PRESENT2.DDS": b"present2"})
             src = root / "source"
             src.mkdir()
             _write_archive(src / "sibling.mas", {
@@ -268,6 +424,49 @@ class TextureResolverTest(unittest.TestCase):
             res2 = tmc.resolve_package_active_textures(pkg, [])
             self.assertEqual(res2["resolved"], [])
             self.assertEqual(res2["unresolved"], ["absent.dds"])
+
+    def test_new_g103_fallbacks_remap_to_existing_package_textures(self):
+        expected = {
+            "fencepole_s.dds": "FENCEPOLE.DDS",
+            "rmbla_s.dds": "RMBLA.DDS",
+            "pitexit_conc_arrow.dds": "CONC_STRIPED.DDS",
+            "grass_multe.dds": "GRASS_DIFFA.DDS",
+            "red-bricks.dds": "REDBUILD_BRICKS.DDS",
+        }
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = _package(root, {
+                "closure.gmt": _gmt([
+                    ("M", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                     tuple(expected), b"")])},
+                {target: b"existing-" + target.lower().encode("ascii")
+                 for target in expected.values()})
+            _mt0, entries0 = mas_tool.read_archive(pkg / "Track.gtr")
+            gmt_before = next(e.data for e in entries0
+                              if e.name.lower() == "closure.gmt")
+            res = tmc.resolve_package_active_textures(pkg, [])
+            self.assertTrue(res["complete"])
+            self.assertEqual(res["unresolved"], [])
+            by_missing = {r["missing_name"].lower(): r for r in res["resolved"]}
+            for missing, target in expected.items():
+                self.assertIn(missing, by_missing)
+                self.assertEqual(by_missing[missing]["action"],
+                                 "remapped_field_to_existing")
+                self.assertTrue(by_missing[missing]["fallback"])
+                self.assertEqual(by_missing[missing]["target"], target)
+            _mt, entries = mas_tool.read_archive(pkg / "Track.gtr")
+            gmt_entry = next(e for e in entries if e.name.lower() == "closure.gmt")
+            parsed = gmt_format.parse_gmt("closure.gmt", gmt_entry.data)
+            recs = gmt_format.material_texture_records(parsed.materials[0])
+            self.assertEqual([r["name"] for r in recs],
+                             list(expected.values()))
+            # Only field bytes changed: same GMT length, no members added.
+            self.assertEqual(len(gmt_entry.data), len(gmt_before))
+            self.assertEqual(len(entries), len(expected) + 1)
+            res2 = tmc.resolve_package_active_textures(pkg, [])
+            self.assertEqual(res2["resolved"], [])
+            self.assertEqual(res2["unresolved"], [])
 
 
 if __name__ == "__main__":

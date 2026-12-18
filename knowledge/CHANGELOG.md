@@ -1,5 +1,34 @@
 # Knowledge changelog
 
+## 2026-12-18 09:31:13 -05:00
+- G103 offline final N37 26-layout TRK-referenced closure remediation (no
+  runtime launch; no fresh budget; G102 crash blocker preserved/paused):
+  `gsc_stage_compat.py` `gsc-stage-compat-v2-20261218` = 57 proven-catalog
+  entries all shape-checked (level-aware 0/1/2; exact stage tails/record-count/
+  gates against 64-name stock-GTR2+E5-Velopark catalog; length-preserving
+  fields; 15 G100 entries full-corpus shape-verified with 6 additional
+  exact-shape targets) + 14 explicit residual names (71 source-scan names
+  classified; 45 baseline referenced names -> 10
+  residual names). `track_material_closure.py`
+  `track-material-resolver-v2-20261218` adds 5 no-fabrication same-family
+  field-remap fallbacks (fencepole_s.dds->FENCEPOLE.DDS, rmbla_s.dds->RMBLA.DDS, pitexit_conc_arrow.dds->CONC_STRIPED.DDS, grass_multe.dds->GRASS_DIFFA.DDS, red-bricks.dds->REDBUILD_BRICKS.DDS); all 32 initially missing texture names
+  across 26 layouts resolve. `track_package_report` full-closure clean rejects
+  unproven stage names at any level 0/1/2. Final rebuild/audit: 26/26
+  audited, 26/26 TRK SHA match N37, 32,342 TRK mesh refs =
+  32,082 referenced package GMTs + 260
+  shared stock skybox refs, 59,943 materials,
+  287,227/287,227 active texture
+  refs resolved (0 unresolved/0 parse errors), closure-clean 2/26
+  (CampoGrande, Jacarepagua2005); 24 layouts explicit shape-gap residuals
+  (10 names/2,192 materials) with no exact proven target
+  shape. Tests: `test_track_material_closure` 10 OK, targeted 94 OK, quick
+  483/60 0/0/8 42.5 s, normal
+  701/83 0/0/10 795.8 s. Evidence
+  baseline + `final_closure/` + map/provenance/reconciliation under
+  `../gtr2-project-archive/conversion-reports/tracks/formula_truck_track_closure_20261218/`; archive synced 2580 entries /
+  1,035,188,735 bytes. Budgets unchanged (FT-R2 2/<=2 spent 0 remaining;
+  E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged); playability UNPROVEN; no push.
+
 ## 2026-12-18 07:42:57 -0500
 - G102 offline crash-triage WU-15/WU-16 independent review (`62bfb30`,
   `e83257e`; TEST lock released 07:34:56, tree clean): verified compact
