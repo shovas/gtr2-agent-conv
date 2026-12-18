@@ -4566,6 +4566,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (units accepted; worker N37/FT-2 WIP untouched)
 
+## Worker session 2026-12-17 23:37 -0500 (FormulaTruck N37/FT-2 batch FT-T1 Brasilia+BuenosAires)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; planner review #87 guidance: continue N37/FT-2 FT-T1..FT-T5 after prototype WU-1 complete) (protocol §1.1)
+- Previous hat: prior worker session 23:20 closed (N37/FT-2 prototype WU-1 complete at `8b8ae2c`; quick 447 + normal 665 green; tree clean)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 23:37 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: N37/FT-2 batch **FT-T1** — regenerate/audit 6 Formula Truck layouts (Brasilia 2: BrasiliaFTruck, BrasiliaFTruckAlt; BuenosAires 4: BuenosAires, BuenosAires12, BuenosAires15, BuenosAires8) via embedded `FTruck.exe` scenes with shared content dir, `jobs=4`; require scn_source embedded:FTruck.exe, non-empty TRK mesh refs, 0 trk_scene_problems and 0 missing MAS/meshes/GDB/AIW/material problems; archive batch report + manifest sync; update mission/topic/coverage/matrix progress (no Level 4 until 26/26); scratch clean; no runtime claim
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `knowledge/topics/formula-truck-2013.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); batch report under `../gtr2-project-archive/conversion-reports/tracks/` (outside git)
+- Locks: CONVERSION lock claimed for FormulaTruck FT-T1 batch (6 layouts, `jobs=4`, shared scratch content dir); TEST LOCK quick claimed for post-batch docs consistency/coverage checks; no RUNTIME lock
+- Started: 2026-12-17 23:37 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | FT-T1 batch: build/audit 6 Brasilia+BuenosAires layouts with shared content dir jobs=4; all clean with embedded FTruck.exe provenance and 0 problems; archive report + manifest sync; docs progress updated; quick docs/coverage checks green; scratch cleaned | IN PROGRESS | none | board entry at 2026-12-17 23:37 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
