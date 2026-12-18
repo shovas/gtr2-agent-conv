@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 20:04:02 -0500
+- Staged SCE/AMS embedded-scene regen batch 18 (5 layouts clean, AIW-bearing):
+  SCE Montreal 1,266 mesh refs (94.5 s; non-exact `montreal1988.scn` mapping);
+  AMS MontrealModern Montreal/GP/GP17/ST 1,454/1,457/1,457/1,466 mesh refs
+  (82.2 s first, 6.3 s reuse); all 0 missing MAS/meshes/scene/GDB/AIW/material
+  problems, skybox normalized
+  (`reiza_track_regen_batch18_montreal_modern_20261217.json`); aggregate 7,100
+  after vs 0 before; progress SCE 59/70, AMS 83/122 AIW-bearing (+7 non-AIW
+  Hockenheim).
+
 ## 2026-12-17 19:57:57 -0500
 - Staged SCE/AMS embedded-scene regen batch 17 (6 layouts clean, AIW-bearing):
   SCE Taruma 660 mesh refs (105.7 s); AMS Mendig1/3/4/Drift/ST 2,365/2,717/2,808/

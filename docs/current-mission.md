@@ -908,8 +908,15 @@ long-term; bounded investigation budgets per step).
   30.0-33.2 s reuse; all AIW-bearing; non-exact `Mendigst.scn` mapping), all 6
   clean, aggregate 13,049 after vs 0 baseline; progress **SCE 58/70 layouts**
   (add Taruma) and **AMS 79/122 AIW-bearing layouts** (add Mendig1/3/4/Drift/ST;
-  plus 7 additional non-AIW Hockenheim packages clean); remaining layouts staged
-  next.
+  plus 7 additional non-AIW Hockenheim packages clean). **Staged batch 18
+  (`reiza_track_regen_batch18_montreal_modern_20261217.json`):** SCE Montreal
+  1,266 mesh refs (94.5 s; non-exact `montreal1988.scn` mapping) + AMS
+  MontrealModern Montreal/MontrealGP/MontrealGP17/MontrealST
+  1,454/1,457/1,457/1,466 mesh refs (82.2 s first / 6.3 s reuse; all AIW-bearing),
+  all 5 clean, aggregate 7,100 after vs 0 baseline; progress **SCE 59/70
+  layouts** (add Montreal) and **AMS 83/122 AIW-bearing layouts** (add Montreal/
+  GP/GP17/ST in MontrealModern; plus 7 additional non-AIW Hockenheim packages
+  clean); remaining layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run
