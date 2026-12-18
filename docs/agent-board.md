@@ -5047,6 +5047,25 @@ board/work-unit evidence (§§3.2–3.3).
 
 ---
 
+## Worker session 2026-12-18 04:10 -0500 (G097 E1 attempt4 FAIL offline corridor-margin fix + regression; no runtime)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation; G097 active, E1 attempt4 FAIL first-divergence classification identifies offline corridor-margin fix/regress first; no runtime retry/budget; FT-R2 remains gated/unlaunched) (protocol §1.1)
+- Previous hat: prior worker session 03:59 closed G097 Phase A E1 attempt4 FAIL WU-6 at `a1f5447`; RUNTIME lock released; FT-R2 not launched; tree clean
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-18 04:10:02 -0500 (no other ACTIVE claim observed)
+- Task: **G097 E1 attempt4 FAIL offline fix/regression (no runtime)** — widen/condition pit/merge corridor margin so valid stock Anderstorp pit curve transient lateral peak (k149 lat -3.51 m, right half-width 1.88 m, excess 1.64 m) does not false-positive, while preserving E5 narrow-corner detection (wp253 excess 1.99 m); update pure tests/replay evidence; docs/changelogs/archive; **no runtime attempts/launches, no E5 pit-in/FT-R2 spend, no controller/gain edits beyond corridor margin condition; no informal retry**
+- Claimed files: `gtr2_drive_linux.py`, `tests/test_runtime_harness.py`, `docs/current-mission.md`, `knowledge/topics/runtime-wine.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); evidence under `../gtr2-project-archive/runtime-evidence/playability-e1-stock-regression-attempt4-20261218/` and/or `playability-e1-corridor-fix-20261218/`
+- Locks: **TEST LOCK claimed 2026-12-18 04:10:02 -0500** (offline tests only); no RUNTIME/CONVERSION locks; no runtime launch
+- Started: 2026-12-18 04:10:02 -0500
+- **Guidance G097: ACK → APPLIED (offline fail follow-up only; E1 4/<=4 exhausted; FT-R2 NOT launched).**
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-8 | G097 E1-4 corridor false-positive offline margin fix + live-pose/regression tests + quick/docs/archive; no runtime | IN PROGRESS | none | board claim at 2026-12-18 04:10:02 -0500 |
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>
