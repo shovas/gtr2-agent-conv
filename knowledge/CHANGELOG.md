@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 21:33:52 -0500
+- Staged SCE/AMS embedded-scene regen batch 27 (3 layouts clean, AIW-bearing):
+  SCE Goiania 876 mesh refs (81.1 s); AMS SpielbergHist/Vintage 1,082/1,079 mesh
+  refs (104.7 s first, 12.6 s reuse; non-exact `spielberghist.scn`/
+  `spielbergvint.scn`); all 0 missing MAS/meshes/scene/GDB/AIW/material
+  problems, skybox normalized
+  (`reiza_track_regen_batch27_goiania_spielberghistoric_20261217.json`);
+  aggregate 3,037 after vs 0 before; progress SCE 68/70, AMS 106/122 AIW-bearing
+  (+7 non-AIW Hockenheim).
+
 ## 2026-12-17 21:23:58 -0500
 - Staged SCE/AMS embedded-scene regen batch 26 (3 layouts clean, AIW-bearing):
   SCE Guapore 1,040 mesh refs (96.1 s); AMS Guapore/GuaporeST 965/971 mesh refs

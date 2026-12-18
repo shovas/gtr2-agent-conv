@@ -966,7 +966,15 @@ long-term; bounded investigation budgets per step).
   first / 6.5 s reuse; all AIW-bearing), all 3 clean, aggregate 2,976 after vs 0
   baseline; progress **SCE 67/70 layouts** (add Guapore) and **AMS 104/122
   AIW-bearing layouts** (add Guapore/ST; plus 7 additional non-AIW Hockenheim
-  packages clean); remaining layouts staged next.
+  packages clean). **Staged batch 27
+  (`reiza_track_regen_batch27_goiania_spielberghistoric_20261217.json`):** SCE
+  Goiania/Goiania 876 mesh refs (81.1 s) + AMS SpielbergHistoric/SpielbergHist/
+  SpielbergVintage 1,082/1,079 mesh refs (104.7 s first / 12.6 s reuse; all
+  AIW-bearing; non-exact `spielberghist.scn`/`spielbergvint.scn` mappings), all
+  3 clean, aggregate 3,037 after vs 0 baseline; progress **SCE 68/70 layouts**
+  (add Goiania) and **AMS 106/122 AIW-bearing layouts** (add SpielbergHist/
+  SpielbergVintage; plus 7 additional non-AIW Hockenheim packages clean);
+  remaining layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run

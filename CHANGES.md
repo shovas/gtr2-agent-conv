@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 21:33:52 -0500 - Staged SCE/AMS embedded-scene regeneration batch 27 (3 layouts clean, AIW-bearing)
+
+- Per planner #81 staged full-regeneration work: regenerated+audited SCE `Goiania` `Goiania` (81.1 s) -> **876 mesh refs**; AMS `SpielbergHistoric` `SpielbergHist`, `SpielbergVintage` (104.7 s first, 12.6 s reuse; all AIW-bearing; non-exact `spielberghist.scn`/`spielbergvint.scn` mappings) -> **1,082, 1,079 mesh refs**. All 3 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 3,037 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 68/70 layouts**, **AMS 106/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch27_goiania_spielberghistoric_20261217.json`; archive manifest/README synced (2,072 entries / 147,353,159 bytes; 2,073 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 50.1 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 21:23:58 -0500 - Staged SCE/AMS embedded-scene regeneration batch 26 (3 layouts clean, AIW-bearing)
 
 - Per planner #80 staged full-regeneration work: regenerated+audited SCE `Guapore` `Guapore` (96.1 s) -> **1,040 mesh refs**; AMS `Guapore` `Guapore`, `GuaporeST` (104.1 s first, 6.5 s reuse; all AIW-bearing) -> **965, 971 mesh refs**. All 3 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 2,976 mesh refs vs 0 before baseline; scratch cleaned.
