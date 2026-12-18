@@ -4360,10 +4360,11 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Previous hat: planner automation review #86 closed at `6574afa` (board/guidance committed, tree clean)
 - Sole-agent mode: not active (worker automation agent exists; no other live claim currently observed)
 - Task: thoroughly inventory current `../isimotor` top level and every new item since the 2026-12-17 60-entry snapshot — `FormulaTruck2013/`, `Formula Truck 2013 - SteamPristine-261217.zip`, `RaceRoom_The_Game_1.zip`, `RaceRoom_The_Game_2.zip`, `project/` (plus stale `dirs.list`/`dirs.list~` reconciliation); record counts/sizes/git/file evidence read-only, no copying game data or binaries. Done-when: new/updated inventory doc plus canonical source indexes and changelog/index entries committed; docs consistency/tests green; tree clean.
-- Claimed files: `docs/agent-board.md` (this section), `docs/isimotor-new-files-20261217.md`, `docs/corpus-reference.md`, `knowledge/SOURCES.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md` (may add `docs/simulator-coverage.md` only if Formula Truck presence reconciliation is safely isolated; worker hot files re-checked immediately before edit)
+- Claimed files: `docs/agent-board.md` (this section), `docs/isimotor-new-files-20261217.md`, `docs/corpus-reference.md`, `knowledge/SOURCES.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `knowledge/topics/simulator-inventory.md`, `knowledge/topics/formula-truck-2013.md`, `docs/current-mission.md`, `tests/test_simulator_coverage.py` (worker batch-32 commits landed before edits; no worker files touched/committed)
 - Locks: none (read-only inventory; no test/conversion/runtime lock; light checks only)
-- Started: 2026-12-17 22:22:47 -0500
-- Status: ACTIVE
+- Started: 2026-12-17 22:22:47 -0500; completed 2026-12-17 22:34:26 -0500
+- Completed: `4b8ce6b` — second-pass 65-entry `../isimotor` inventory (5 new entries: `FormulaTruck2013/`, pristine SteamPristine ZIP, two RaceRoom installer ZIPs, `project/` snapshot; stale `dirs.list*` notes); Formula Truck 2013 refresh/relevance topic reconciled as present Level-1 source inventory (not `ABSENT`; no conversion/runtime claims); canonical indexes/mission N11/changelogs/tests updated. Verification: `tests.test_simulator_coverage` + `tests.test_docs_consistency` + `tests.test_pre_push_check` 18 tests OK (2.25 s); no source files executed/copied; no conversion run. Worktree clean at completion.
+- Status: DONE (commit `4b8ce6b`; locks released; no dirty reviewer files)
 
 ## Worker session 2026-12-17 22:25 -0500 (planner #86: staged full AMS regen batch 32)
 
