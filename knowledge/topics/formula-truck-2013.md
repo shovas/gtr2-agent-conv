@@ -126,6 +126,8 @@ is read-only.
 
 ## 5. Related docs
 
+- `docs/formula-truck-2013-integration-plan.md` — proposed N36–N40 / FT-1..FT-5
+  execution mission plan, gates, denominators, budgets, and runtime handoff.
 - `docs/isimotor-new-files-20261217.md` — full 65-entry root inventory (this
   corpus, pristine ZIP, RaceRoom installer ZIPs, `project/` snapshot, stale
   `dirs.list*`).

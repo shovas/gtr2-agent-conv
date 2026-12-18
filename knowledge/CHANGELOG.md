@@ -1,5 +1,17 @@
 # Knowledge changelog
 
+## 2026-12-17 23:09:47 -0500
+- Added `docs/formula-truck-2013-integration-plan.md` (indexed; linked from
+  `knowledge/topics/formula-truck-2013.md`): proposed N36–N40 / FT-1..FT-5
+  Formula Truck 2013 integration mission — bounded AXS.GS.0/MAS/format probe
+  gate (26 embedded `.scn` + embedded `.hdv`/`.gen`/`.tbc`), track pipeline for
+  26 AIW-bearing layouts in 5 location batches, vehicle pipeline for 27 `.veh`
+  (26 trucks + PaceCar) + 28 `.rcd`, metadata/audio/UI/install-tree assembly,
+  coverage/truth closure and runtime handoff. Includes reuse map, steps,
+  done-when, budgets, evidence/archive rules, risk gates, and explicit
+  offline-vs-runtime separation; worker hot mission/changelog files untouched
+  during planning.
+
 ## 2026-12-17 23:04:26 -0500
 - Source no-AIW AMS offline regen batch 34 (5 layouts clean, non-raceable):
   Adelaide/Adelaide, Adelaide/AdelaideST, Adelaide88/Adelaide88, BrandsHatch/
