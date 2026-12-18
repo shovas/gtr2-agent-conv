@@ -5,6 +5,11 @@ This is an executable integration plan for the newly present
 `../isimotor/FormulaTruck2013/` corpus. It does **not** declare any conversion,
 offline validation, or runtime result; baseline is source inventory **Level 1**
 only (`knowledge/topics/formula-truck-2013.md`).
+**Scheduling note (2026-12-17 23:43 -0500):** forward execution ordering is
+superseded by [`Guidance G088`](planner-guidance/G088-20261217-playability-runtime-acceptance.md)
+(N41/PLAY-1 playability/full-lap acceptance foundation); remaining routine
+N37–N40 offline batches are deferred behind the runtime baseline. This plan
+remains valid technical/source reference.
 
 Precedence: `docs/current-mission.md` §2/§13 remains the authoritative living
 plan; `knowledge/topics/formula-truck-2013.md` and

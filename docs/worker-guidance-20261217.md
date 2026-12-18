@@ -1,11 +1,16 @@
 # Worker guidance — 2026-12-17
 
-Status: **ACTIVE planner guidance** derived from the 2026-12-17 project progress
-review. Workers should read this together with `AGENTS.md`,
-`docs/multi-agent-protocol.md`, `docs/current-mission.md` (live plan outranks
-this note where they differ), and `docs/agent-board.md`. Update or supersede
-this document when verified evidence changes the priorities; record durable
-principles in `WISDOM.md` rather than cloning this guidance.
+Status: **SUPERSEDED (2026-12-17 23:43 -0500) by versioned guidance
+[`G088`](planner-guidance/G088-20261217-playability-runtime-acceptance.md) and
+the handoff index [`docs/planner-guidance/README.md`](planner-guidance/README.md).**
+Retained as historical context only; Workers must read the current guidance
+index and its ACTIVE prompt(s), not this legacy note, for current direction.
+Original note follows unchanged for history:
+
+Broad 2026-12-17 planner guidance derived from the project progress review;
+read together with `AGENTS.md`, `docs/multi-agent-protocol.md`,
+`docs/current-mission.md` (live plan outranks this note where they differ),
+and `docs/agent-board.md`. Durable principles live in `WISDOM.md`.
 
 ## Mission bar
 

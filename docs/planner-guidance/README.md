@@ -57,11 +57,10 @@ Filename convention: `G<NNN>-<YYYYMMDD>-<slug>.md` in this directory.
 
 | ID | Status | Published | Scope | Source commit | Supersedes | File |
 |---|---|---|---|---|---|---|
-| — | — | — | _No versioned guidance advertised yet; legacy `docs/worker-guidance-20261217.md` remains historical until first publication._ | — | — | — |
+| G088 | **ACTIVE** | 2026-12-17 23:43:28 -0500 | N41/PLAY-1 playability proof: forensic audit, stock full-lap control under standalone Wine, AI-control test, converted-content isolation, source-fidelity acceptance matrix; defer remaining routine Formula Truck offline batches behind runtime baseline | `5ebae3a` | legacy `docs/worker-guidance-20261217.md`; forward task ordering in Planner review #87 | [G088-20261217-playability-runtime-acceptance.md](G088-20261217-playability-runtime-acceptance.md) |
 
 ## Legacy guidance
 
 - [`docs/worker-guidance-20261217.md`](../worker-guidance-20261217.md) —
-  broad 2026-12-17 priorities note; retained as historical reference. It is
-  superseded when a versioned guidance file is published and will be marked
-  `SUPERSEDED` at that time.
+  broad 2026-12-17 priorities note; **SUPERSEDED by G088** (retained as
+  historical reference only). Current Worker-facing guidance is **G088** above.
