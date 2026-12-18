@@ -4398,6 +4398,18 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
   | WU-1 | Staged AMS regen batch 33: regenerate/audit AMS Ascurra, Montreal, SantaCruz single-layout locations (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `2ad7c28`, `fd219a2` | Final batch 33 clean 3/3: AMS Ascurra/Ascurra 481 mesh refs (78.2 s), Montreal/Montreal 1,332 mesh refs (89.1 s; non-exact `montreal1988.scn` mapping), SantaCruz/SantaCruz 780 mesh refs (55.0 s; all AIW-bearing); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance; aggregate after 2,593 vs before baseline 0; scratch cleaned. **Coverage milestone: SCE 70/70 + AMS 122/122 AIW-bearing layouts regenerated/audited clean** (SCE full scene-complete; 129 AMS packages incl. 7 additional non-AIW Hockenheim layouts; 21 remaining source no-AIW AMS layouts outside denominator tracked separately). Evidence archived `conversion-reports/tracks/reiza_track_regen_batch33_ascurra_montreal_santacruz_20261217.json`; archive synced 2,078 entries / 147,377,028 bytes (2,079 files on disk); docs/matrix/coverage/negative-results/mission/changelogs updated for batch only; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 42.8 s** (reviewer PII issue resolved in intervening commits); normal green 663/80 recorded; full not run. Planner #86 (6574afa) accepted batch 31 and directs remaining AMS 6; integrated. Next per planner: reconcile old-failed reports/coverage/matrix totals and account for 21 source no-AIW AMS layouts; old pre-fix packages remain historical/structural-only; runtime playability separate |
 - Status: DONE — WU-1 COMPLETE (review-ready) at `fd219a2`; planner #86 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
 
+## Reviewer session 2026-12-17 22:44:49 -0500 (Thorough inventory/document $AGENTSHARE including hidden/permission-gated items)
+
+- Role: Reviewer / Explorer (read-only external corpus audit + documentation)
+- Prompt classification: direct user request to thoroughly inventory/document `$AGENTSHARE` and account for hidden/permission-gated files/folders -> Reviewer/Explorer hat (protocol §1.1)
+- Previous hat: prior Reviewer inventory session closed DONE at `2f90265` (working tree clean at `6d0dd75`)
+- Sole-agent mode: not active (worker automation agent exists but currently idle/complete; no other live claim observed at start)
+- Task: read-only re-inventory of the shared agentshare root — all top-level entries incl. hidden dotfiles/dirs, file/dir permission anomalies and unreadable paths, refresh per-item content/sizes/file counts, identify new entries since the 2026-12-13 refresh (`3dsimed`, `blender`, `forzatech`, `rennsport`, etc.), document in `knowledge/topics/agentshare-inventory.md` and indexes/changelogs. No files modified/copied/executed; avoid committing personal paths/emails/secrets (PII guard).
+- Claimed files: `docs/agent-board.md` (this section), `knowledge/topics/agentshare-inventory.md`, `knowledge/INDEX.md`, `knowledge/SOURCES.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (read-only inventory; no test/conversion/runtime lock; light targeted checks only)
+- Started: 2026-12-17 22:44:49 -0500
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
