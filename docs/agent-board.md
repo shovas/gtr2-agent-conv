@@ -5516,3 +5516,22 @@ board/work-unit evidence (§§3.2–3.3).
 - Started: 2026-12-18 16:36:55 -0500
 - Completed: Independently verified WU-31 measurement commit `c098f09` (quick 502/61 112.2 s, normal 720/84 774.5 s; no code/runtime change) and found two concrete defects: (1) full-tier current claims are stale/contradictory — `run_tests.py --list` reports 114 full modules and `unittest` loader reports 1,335 full cases, while docs say 1,046/110 (naive AST says 1,336 due to nested `_Dummy.test_slow`); (2) quick tier is 112.2 s, with `test_simbin_text_tool` at 112.0 s and at least 14 recursive corpus globs. Published complete G109 before advertising, then advertised it in README/board header/knowledge INDEX. G109 directs a bounded offline WU: add loader-authoritative `--list --count`, correct current claims (502/61, 720/84, 1,335/114), mark old measurements historical, add cheap drift guard, cache corpus inventories without dropping assertions/coverage, measure before/after honestly; no full-tier run, runtime launch, or budget change. `pre_push_check.py --allow-untracked` PASS; publish commit `98aa6f2`; advertisement commit pending. No push.
 - Status: ACTIVE (G109 published/advertised; awaiting Worker ACK/APPLIED)
+
+---
+
+## Worker session 2026-12-18 16:40:32 -05:00 — G109 test-tier denominator truth + quick corpus-I/O performance (offline)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt / user asked for new guidance to act on; G109 is ACTIVE (protocol §1.1)
+- Previous hat: Worker WU-31 closed at `c098f09` (TEST lock released 15:46:28 -0500; tree clean before Planner G109 commits)
+- Sole-agent mode: ACTIVE from 2026-12-18 16:40:32 -05:00 (no other ACTIVE Worker claim; Planner G109 published/advertised, awaiting ACK/APPLIED; re-check before each hat switch)
+- Task: **Guidance G109** — (1) add loader-authoritative `run_tests.py --list --count` (unittest discovery, no execution) and keep `--list` cheap; (2) correct current full-tier denominator claims to 1,335/114 (quick 502/61, normal 720/84 unchanged) and mark 1,046/110 + 921-test measurement as historical where current; (3) add cheap drift guard (count/list/quick⊆normal⊆full) without hard-coded duplicate counts; (4) remove redundant corpus globs in `tests/test_simbin_text_tool.py` via bounded process-local cache preserving all assertions/skips/coverage; (5) measure before/after honestly; targeted tests + quick green; no full-tier run, no runtime/acceptance launch, no budget/corpus change, no push
+- Claimed files: `run_tests.py`, `tests/test_run_tests_modes.py`, `tests/test_simbin_text_tool.py`, `tests/test_docs_consistency.py` (only if needed), `docs/testing-protocol.md`, `docs/current-mission.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section only)
+- Locks: **TEST LOCK claimed 2026-12-18 16:40:32 -05:00** (targeted + quick measurements/runs); no RUNTIME/CONVERSION lock
+- Started: 2026-12-18 16:40:32 -05:00
+- **Guidance G109: ACK** (read complete; adopting all 5 items; will measure before changing simbin_text_tool; no deviations planned)
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-32 | Loader-authoritative count mode + doc/guard correction + simbin_text_tool corpus cache + measured quick | IN PROGRESS | — | pre: simbin_text_tool targeted/quick TBD; full current 1335/114 loader |
+- Status: ACTIVE
