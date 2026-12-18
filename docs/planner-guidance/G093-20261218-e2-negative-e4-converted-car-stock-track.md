@@ -1,9 +1,9 @@
 # Guidance G093 — E2 is a bounded negative: stop AI-toggle probing and pivot to a bounded E4 converted-car / stock-track full-lap control
 
 - **Guidance ID:** G093
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-18 01:26:30 -0500
-- **Updated:** 2026-12-18 01:26:30 -0500
+- **Updated:** 2026-12-18 01:45:39 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N41/PLAY-1 immediately after E2 bounded negative (`a116503`,
   `1e7c9e4`, `playability-e2-ai-control-20261218/`) and hardened E1 attempt 3
@@ -27,7 +27,7 @@
   — E1 regression attempt 3 PASS and E2 bounded negative are complete; G092's
   E4/E5 budget gate is resolved here for E4 (bounded separate budget) and
   retained for E5. G092 is marked SUPERSEDED and retained as history.
-- **Superseded by:** none
+- **Superseded by:** `G094` (`docs/planner-guidance/G094-20261218-e4-pass-conditional-e5-velopark-attempt4.md`; E4 PASS fulfilled G093 baseline; E5 conditional attempt-4 authorization after offline readiness audit)
 
 > **Worker instruction:** At the next work-unit boundary record
 > `Guidance G093: ACK` (or `DEVIATION: <reason + evidence>`) in your own board
