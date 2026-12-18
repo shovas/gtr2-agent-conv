@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 19:35:58 -0500
+- Staged SCE/AMS embedded-scene regen batch 15 (8 layouts clean, AIW-bearing):
+  SCE Brasilia/Brasilia2/BrasiliaAlt 1,425/1,429/1,414 mesh refs (91.8 s first,
+  6.2-6.3 s reuse); AMS Londrina1/Londrina2/LondrinaKart1/LondrinaKart2/
+  LondrinaKart3 926/927/769/779/757 mesh refs (141.6 s first, 14.6-15.3 s
+  reuse); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox
+  normalized (`reiza_track_regen_batch15_brasilia_londrina_20261217.json`);
+  aggregate 8,426 after vs 0 before; progress SCE 55/70, AMS 69/122 AIW-bearing
+  (+7 non-AIW Hockenheim).
+
 ## 2026-12-17 19:26:27 -0500
 - Staged SCE/AMS embedded-scene regen batch 14 (6 layouts clean, AIW-bearing):
   SCE Interlagos76/Outer/SC80 1,626/1,295/1,409 mesh refs (167.6 s first,

@@ -885,8 +885,15 @@ long-term; bounded investigation budgets per step).
   all AIW-bearing; non-exact `Interlagossc80.scn` mapping), all 6 clean,
   aggregate 8,712 after vs 0 baseline; progress **SCE 52/70 layouts** (add
   Interlagos76/Outer/SC80) and **AMS 64/122 AIW-bearing layouts** (add
-  Interlagos76/Outer/SC80; plus 7 additional non-AIW Hockenheim packages clean);
-  remaining layouts staged next.
+  Interlagos76/Outer/SC80; plus 7 additional non-AIW Hockenheim packages clean).
+  **Staged batch 15 (`reiza_track_regen_batch15_brasilia_londrina_20261217.json`):**
+  SCE Brasilia/Brasilia2/BrasiliaAlt 1,425/1,429/1,414 mesh refs (91.8 s first /
+  6.2-6.3 s reuse) + AMS Londrina1/Londrina2/LondrinaKart1/LondrinaKart2/
+  LondrinaKart3 926/927/769/779/757 mesh refs (141.6 s first / 14.6-15.3 s
+  reuse; all AIW-bearing), all 8 clean, aggregate 8,426 after vs 0 baseline;
+  progress **SCE 55/70 layouts** (add Brasilia/Brasilia2/BrasiliaAlt) and **AMS
+  69/122 AIW-bearing layouts** (add Londrina1/2/Kart1-3; plus 7 additional
+  non-AIW Hockenheim packages clean); remaining layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run
