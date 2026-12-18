@@ -5258,6 +5258,22 @@ board/work-unit evidence (§§3.2–3.3).
   | WU-18 | Evidence-backed stage map + resolver/fallback extensions/tests, rebuild/audit final closure counts ≤26/26, docs/changelogs/archive/tests/board/locks/commit; stop for Planner review | COMPLETE (review-ready) | 52c5ffa | `gsc_stage_compat` `gsc-stage-compat-v2-20261218` 57 proven-catalog entries all shape-checked (levels 0/1/2; exact stage tails/records/gates; 15 G100 entries full-corpus shape-verified with 6 additional exact-shape targets) + 14 explicit residual names (71 source-scan names all classified; 45 baseline referenced names -> 10 residual names present); `track_material_closure` `track-material-resolver-v2-20261218` 5 no-fabrication same-family fallbacks (fencepole_s/rmbla_s/pitexit_conc_arrow/grass_multe/red-bricks) resolve all 32 unique missing names; `track_package_report` full-closure clean rejects unproven names at any level 0/1/2; tests 10 in `test_track_material_closure`, targeted 94 OK, quick 483/60 0/0/8 42.5 s, normal 701/83 0/0/10 795.8 s. Final 4-worker scratch rebuild/audit: 26/26 audited, 26/26 TRK SHA match N37, closure-clean 2/26 (CampoGrande, Jacarepagua2005); 24 layouts explicit shape-gap residuals (10 names/2,192 materials; no exact proven target shape); all active texture refs resolved (0 unresolved/0 parse errors); `final_closure/` + `stage2_compat_map.json` + `final_texture_provenance.json` + `g103_reconciliation_report.json` archived, archive synced **2580 entries / 1,035,188,735 bytes**; docs/changelogs/coverage/format-findings/negative-results/integration plan updated; G102 crash blocker/evidence preserved; no runtime/fresh budget/sandbox restage; budgets unchanged; no push |
 - Status: DONE (review-ready; code/docs commit 52c5ffa plus this board-close commit; locks released; no runtime; no push)
 
+---
+
+## Planner session 2026-12-18 09:35:57 -0500 (G104 strategy review: G103 N37 full-closure remediation accepted as bounded result — 26/26 audited/TRK-matched, all active textures resolved, 2/26 closure-clean, 24 exact-shape-gap residual layouts; accept residual limitation/no unsafe mapping, pivot to deferred offline N13 mesh-derived HAT terrain/safety work; no runtime)
+
+- Role: Planner / independent technical strategist (review G103 WU-17/WU-18 result/evidence/tests/residual classification, make next-priority decision, publish G104; no implementation)
+- Prompt classification: explicit Planner role prompt (independent evidence/code/test review + file-based guidance prompt; no Worker implementation) (protocol §1.1)
+- Previous hat: Planner G103 session closed 07:43; Worker completed G103 WU-17/WU-18 (`52c5ffa`, board close `e276fe1`), G103 APPLIED, TEST+CONVERSION locks released 09:32:38, tree clean; no runtime/fresh budget; FT-R2 2/<=2 spent 0 remaining, E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged
+- Sole-agent mode: not active (Worker automation exists; idle/awaiting direction)
+- Task: independently verify G103 final 26-layout closure result/map/resolver/audit counts/tests and residual shape-gap classification; accept bounded outcome and explicit residual limitation (do not force unsafe shape-mismatch mappings); publish/complete G104 superseding G103 redirecting Worker to bounded **offline-only N13 mesh-derived HAT terrain/safety** overlay/clustering/tolerance work (no runtime/fresh budget; HAT generation opt-in; G102 crash blocker preserved/paused); update guidance index/lifecycle, knowledge index, changelogs, guards; leave Worker WIP/budgets untouched
+- Claimed files: `docs/agent-board.md` (this section), `docs/planner-guidance/G104-*.md`, `docs/planner-guidance/G103-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (documentation/read-only evidence/code/test inspection; no runtime/test/conversion lock)
+- Started: 2026-12-18 09:35:57 -0500
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>
