@@ -1,5 +1,23 @@
 # Knowledge changelog
 
+## 2026-12-18 06:29:36 -0500
+- G101 FT-R2 attempt 2/<=2 FAIL (final remaining FT-R2 attempt consumed ->
+  2/<=2 spent, 0 remaining, no retry): G100-repaired CampoGrande candidate
+  preflight clean (11 file hashes/TRK c24937fc..., full closure 10,451/10,451
+  refs, exact 3-line PLR 97f499e0... absolute backup/restore, driver
+  unchanged 64794ad6...). GTR2 loaded converted track/session
+  (PlayerFile::Restart, fresh HAT 1,597,126 B/40,292 leaves, 0 CUBE/material
+  errors) clearing attempt-1 FL_PADDOCKGLOW load failure, then GTR2.exe
+  crashed (0xc0000005 read 0x54, EIP 0x61d61f/RVA 0x11d61f, minidump) before
+  driving; driver setup telemetry_mapping_ambiguous because process exited;
+  no CSV/full lap; post-run package hashes unchanged, PLR restored
+  6ae42ab9..., 0 stale procs/X79. Classification: post-load client crash,
+  root cause unresolved, not material/texture closure or telemetry false
+  positive. Evidence runtime-evidence/formula-truck-runtime-ft-r2-attempt2-
+  20261218/; attempt-1 archive untouched; archive synced 2,313 entries /
+  1,024,047,512 bytes; docs/changelogs updated; converted playability
+  UNPROVEN; stop for Planner review; no push.
+
 ## 2026-12-18 06:15:10 -0500
 - G100 WU-11/WU-12 offline remediation independent review (`fda8b3d`,
   `45daec5`; locks released, tree clean): verified `gmt_format.

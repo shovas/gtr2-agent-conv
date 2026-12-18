@@ -318,8 +318,14 @@ nonblack 95.2–97.6%, CSV path 4,156.3 m. Evidence:
 (`summary.json`, CSV/out/trace/log/screenshots/PLR/setup). This re-establishes
 the stock scripted full-lap control baseline under the current runtime. Wine
 evidence, not native Windows; converted-content playability remains unproven.
-**Guidance G100** (published 2026-12-18 04:58:12, ACTIVE, supersedes
-G099/G098/G097/G096/G095/G094/G093/G092/G091/G090/G089/G088) accepts G099
+**Guidance G101** (published 2026-12-18 06:13:36, ACTIVE, supersedes
+G100/G099/G098/G097/G096/G095/G094/G093/G092/G091/G090/G089/G088) verified
+G100 offline remediation and authorized the single final FT-R2 attempt 2/<=2
+with the G100-repaired CampoGrande candidate; attempt 2 was launched and
+FAILED after load (client crash/minidump; below), consuming the last FT-R2
+attempt -> **FT-R2 2/<=2 spent, 0 remaining; no retry**; E1 4/<=4/E5 4/4/
+pit-in/E2/E4/FT-R1/R3 unchanged. **Guidance G100** (04:58:12, SUPERSEDED) had
+directed offline-only remediation and frozen attempt 2 accepts G099
 FT-R2 attempt 1/<=2 FAIL as a converted CampoGrande material/texture-closure
 defect and directs offline-only active texture resolver/provenance + 15-name
 stage-2 compatibility map + full TRK-referenced closure audit + CampoGrande
@@ -402,8 +408,8 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
     `FAILURE reason=telemetry_invalid phase=...`, releases inputs, closes log
     handshake via `_read_or_fail`; established mapping resolver treats
     keyword ties safely and re-resolves by expected name.
-  - Guidance current authority was **G092** at that WU (now **G100 ACTIVE**,
-    G088–G099 historical); N41 row/card/Sprint 7, negative-results index,
+  - Guidance current authority was **G092** at that WU (now **G101 ACTIVE**,
+    G088–G100 historical); N41 row/card/Sprint 7, negative-results index,
     changelogs, and testing-protocol quick counts updated. No runtime attempts
     consumed by G091/G092 offline WU.
 - **Phase 1b hardened stock E1 regression attempt 3/<=4 PASS (2026-12-18):**
@@ -816,3 +822,10 @@ E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged). Offline WU evidence:
   provenance/map reports, CLI log, quick_tier.log, normal_tier.log); archive synced **2,284
   entries / 195,654,246 bytes**. No runtime launch; converted CampoGrande/
   Formula Truck playability remains UNPROVEN; stop for Planner review.
+
+## N41/PLAY-1 G101 FT-R2 attempt 2/<=2 FAIL — converted CampoGrande loaded (material closure fixed), then GTR2.exe crashed after PlayerFile::Restart (2026-12-18; final remaining attempt consumed)
+
+- **Guidance G101 ACTIVE:** verified G100 offline remediation; authorized single final FT-R2 attempt 2/<=2 with G100-repaired CampoGrande candidate under strict preflight; no other runtime budgets. RUNTIME lock claimed/pre-registered before launch; no retry.
+- **Preflight (`runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/`):** candidate `/tmp/opencode/g100_campo_final.ERzmTE/CampoGrande` 11 files/185,511,993 B all hashes matched `campogrande_package_hashes.json` (TRK `c24937fc...`); staged into sandbox CampoGrande only and hashes matched; full-closure audit clean (10,451/10,451 active texture refs, 0 unresolved/unproven2/missing/parse errors/material warnings, catalog `stock-gtr2-plus-e5-velopark-20261218`); no pre-existing CampoGrande.hat; E1-derived exact 3-line PLR (`c4ecbbc9...` -> `97f499e0...`, validation []) with original `6ae42ab9...` backed up to absolute path and restored exactly; unchanged driver `64794ad6...`; no stale process/X79/minidumps.
+- **Attempt 2 execution:** practice selected `CIRCUIT: Campo Grande`; `CONTINUE` loaded converted track/session to `Game::Restart`/`PlayerFile::Restart` with **0 CUBE/TRK/material errors** (G099 `FL_PADDOCKGLOW` load failure fixed by G100 closure/map/alias repair); fresh client `CampoGrande.hat` built (1,597,126 B, sha `dd83363d...`, 40,292 leaves/24,802 records, 0 degenerate/repeated/non-finite default safety problems, 5 needle leaves 0.0124%, max edge 75.73 m). **Then GTR2.exe crashed:** minidump `GTR2_1.1000-20261218-062333-212-216.dmp` (821,886,430 B, sha `570fd772...`), exception `0xc0000005` read address `0x54`, EIP `0x61d61f` (loaded GTR2.exe base `0x500000`, RVA `0x11d61f`, null-pointer `[edx+0x54]` deref with edx=0); trace 240 lines ends at `PlayerFile::Restart` with no `Game::Exit`; grid/afterdrive/cockpit/end screenshots byte-identical frozen frames. Driver launched but failed at setup `FAILURE reason=telemetry_invalid phase=setup detail=telemetry_mapping_ambiguous:[{'base': 122748928, 'name': ''}]` because game process had exited; no drive CSV/telemetry/full lap. Package hashes unchanged after run; PLR restored exact; 0 stale GTR2/prefix processes/X79; sandbox minidump removed after archive copy.
+- **Classification/accounting:** post-load GTR2 client crash (not attempt-1 global-material/texture closure failure; not telemetry/harness false positive on a live game); root cause unresolved (client render/geometry/audio/HAT/content or Wine/DXVK state), needs offline postmortem. PASS criteria unmet -> FAIL; **FT-R2 2/<=2 spent, 0 remaining; no retry**; E1 4/<=4, E5 4/4, pit-in 4/4, E2 2/<=2, E4 1/<=2 PASS, FT-R1/R3 pending/unspent unchanged; converted CampoGrande/Formula Truck playability UNPROVEN; stage-2/alias/field-remap fidelity approximations remain. Evidence `runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/` (`summary.json`, preflight/audit/hashes/PLR/HAT/trace/logs/screenshots/minidump/`plr_restore_check.txt`); attempt-1 archive untouched; archive synced **2,313 entries / 1,024,047,512 bytes**; no push.
