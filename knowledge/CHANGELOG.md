@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 22:29:14 -0500
+- Staged SCE/AMS embedded-scene regen batch 32 (3 AMS layouts clean,
+  AIW-bearing): AMS ribeirao/Ribeirao/Ribeirao2012 939/971 mesh refs (108.8 s
+  first, 10.6 s reuse); AMS CampoGrande 787 mesh refs (100.0 s); all 0 missing
+  MAS/meshes/scene/GDB/AIW/material problems, skybox normalized
+  (`reiza_track_regen_batch32_ribeirao_campogrande_20261217.json`); aggregate
+  2,697 after vs 0 before; progress SCE 70/70 COMPLETE, AMS 119/122 AIW-bearing
+  (+7 non-AIW Hockenheim).
+
 ## 2026-12-17 22:18:43 -0500
 - Staged SCE/AMS embedded-scene regen batch 31 (4 AMS layouts clean,
   AIW-bearing): AMS Salvador/SalvadorST 803/816 mesh refs (109.2 s first,

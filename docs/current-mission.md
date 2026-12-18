@@ -1001,8 +1001,14 @@ long-term; bounded investigation budgets per step).
   TarumaC 666/673 mesh refs (65.8 s first / 4.7 s reuse; all AIW-bearing), all 4
   clean, aggregate 2,958 after vs 0 baseline; progress **SCE 70/70 COMPLETE**,
   **AMS 116/122 AIW-bearing layouts** (add Salvador/ST + Taruma/C; plus 7
-  additional non-AIW Hockenheim packages clean); remaining AMS AIW-bearing
-  layouts staged next.
+  additional non-AIW Hockenheim packages clean). **Staged batch 32
+  (`reiza_track_regen_batch32_ribeirao_campogrande_20261217.json`):** AMS
+  ribeirao/Ribeirao/Ribeirao2012 939/971 mesh refs (108.8 s first / 10.6 s
+  reuse) + AMS CampoGrande/CampoGrande 787 mesh refs (100.0 s; all AIW-bearing),
+  all 3 clean, aggregate 2,697 after vs 0 baseline; progress **SCE 70/70
+  COMPLETE**, **AMS 119/122 AIW-bearing layouts** (add Ribeirao/Ribeirao2012 +
+  CampoGrande; plus 7 additional non-AIW Hockenheim packages clean); remaining
+  AMS AIW-bearing layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run
