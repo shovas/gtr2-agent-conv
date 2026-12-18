@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 21:43:46 -0500
+- Staged SCE/AMS embedded-scene regen batch 28 (2 layouts clean, AIW-bearing):
+  SCE JacarepaguaHistoric/Jacarepagua 1,140 mesh refs (84.0 s); AMS
+  JacarepaguaHistoric/Jacarepagua 1,187 mesh refs (106.3 s; non-exact
+  `JacarepaguaHist.scn`); all 0 missing MAS/meshes/scene/GDB/AIW/material
+  problems, skybox normalized
+  (`reiza_track_regen_batch28_jacarepaguahistoric_20261217.json`); aggregate
+  2,327 after vs 0 before; progress SCE 69/70, AMS 107/122 AIW-bearing (+7
+  non-AIW Hockenheim).
+
 ## 2026-12-17 21:33:52 -0500
 - Staged SCE/AMS embedded-scene regen batch 27 (3 layouts clean, AIW-bearing):
   SCE Goiania 876 mesh refs (81.1 s); AMS SpielbergHist/Vintage 1,082/1,079 mesh

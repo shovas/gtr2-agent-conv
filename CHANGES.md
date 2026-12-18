@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 21:43:46 -0500 - Staged SCE/AMS embedded-scene regeneration batch 28 (2 layouts clean, AIW-bearing)
+
+- Per planner #82 staged full-regeneration work: regenerated+audited SCE `JacarepaguaHistoric` `Jacarepagua` (84.0 s; non-exact `JacarepaguaHist.scn` mapping) -> **1,140 mesh refs**; AMS `JacarepaguaHistoric` `Jacarepagua` (106.3 s; all AIW-bearing; non-exact `JacarepaguaHist.scn` mapping) -> **1,187 mesh refs**. Both clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 2,327 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 69/70 layouts**, **AMS 107/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch28_jacarepaguahistoric_20261217.json`; archive manifest/README synced (2,073 entries / 147,356,038 bytes; 2,074 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 39.9 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 21:33:52 -0500 - Staged SCE/AMS embedded-scene regeneration batch 27 (3 layouts clean, AIW-bearing)
 
 - Per planner #81 staged full-regeneration work: regenerated+audited SCE `Goiania` `Goiania` (81.1 s) -> **876 mesh refs**; AMS `SpielbergHistoric` `SpielbergHist`, `SpielbergVintage` (104.7 s first, 12.6 s reuse; all AIW-bearing; non-exact `spielberghist.scn`/`spielbergvint.scn` mappings) -> **1,082, 1,079 mesh refs**. All 3 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 3,037 mesh refs vs 0 before baseline; scratch cleaned.

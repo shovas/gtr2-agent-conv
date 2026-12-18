@@ -973,8 +973,16 @@ long-term; bounded investigation budgets per step).
   AIW-bearing; non-exact `spielberghist.scn`/`spielbergvint.scn` mappings), all
   3 clean, aggregate 3,037 after vs 0 baseline; progress **SCE 68/70 layouts**
   (add Goiania) and **AMS 106/122 AIW-bearing layouts** (add SpielbergHist/
-  SpielbergVintage; plus 7 additional non-AIW Hockenheim packages clean);
-  remaining layouts staged next.
+  SpielbergVintage; plus 7 additional non-AIW Hockenheim packages clean).
+  **Staged batch 28
+  (`reiza_track_regen_batch28_jacarepaguahistoric_20261217.json`):** SCE
+  JacarepaguaHistoric/Jacarepagua 1,140 mesh refs (84.0 s) + AMS
+  JacarepaguaHistoric/Jacarepagua 1,187 mesh refs (106.3 s; all AIW-bearing;
+  non-exact `JacarepaguaHist.scn` mapping on both), both clean, aggregate 2,327
+  after vs 0 baseline; progress **SCE 69/70 layouts** (add JacarepaguaHistoric)
+  and **AMS 107/122 AIW-bearing layouts** (add JacarepaguaHistoric/Jacarepagua;
+  plus 7 additional non-AIW Hockenheim packages clean); remaining layouts staged
+  next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run
