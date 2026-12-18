@@ -5315,20 +5315,17 @@ board/work-unit evidence (§§3.2–3.3).
 
 ---
 
-<!-- New sessions: copy the block below, fill in, keep sections short. -->
+## Planner session 2026-12-18 10:34:05 -0500 (G106 strategy review: user-directed Wine/GTR2/GTR2Config runtime reproducibility audit — current standalone Wine 11.22 + DXVK setup is buried/contradicted by stale 11.21 and UMU-Proton docs; publish canonical quickstart/manifest/helper guidance, de-conflict legacy docs, preserve G105 WIP; no acceptance runtime budget)
 
-## \<Role\> session \<YYYY-MM-DD\>
+- Role: Planner / independent technical strategist (thoroughly inspect live Wine/GTR2/GTR2Config setup, docs, scripts, archived evidence, identify documentation gaps/mistakes, publish actionable G106 Worker guidance; no implementation)
+- Prompt classification: explicit user directive *"Thoroughly review and document the wine environment that allows us to run GTR2 here... another project struggling to get GTR2/GTR2Config up and running..."* + Planner role prompt (implicit/explicit Planner review + file-based handoff; no Worker implementation) (protocol §1.1)
+- Previous hat: Planner G105 session closed 10:18:56 (`be24dd6`); Worker G105 WU-21/WU-22 active with uncommitted WIP (left untouched); no runtime attempts/budgets; G102 crash blocker preserved/paused
+- Sole-agent mode: not active (Worker G105 WIP active; Planner G106 claim non-conflicting with claimed code files; no runtime/test/conversion lock)
+- Task: review current standalone Wine 11.22 + DXVK setup (`~/wine-11.22-vulkan`, prefix `/tmp/opencode/gtr2_standalone_prefix`, sandbox `/tmp/opencode/gtr2_standalone_sandbox`, overlay `/tmp/opencode/gtr2_runtime_overlay`, Xvfb :79, DXVK v3.2 `6db168...`, exact overrides/registry/Config/GTR2Config/GTR2 launch contract, archived standalone probe/E1/E4 evidence, current docs/scripts/pointers), diagnose why another project cannot reproduce GTR2/GTR2Config despite repo (historical 11.21/no-Vulkan + old UMU-Proton/steamrt4 recipes leading, stale claims, missing single copy-paste end-to-end runbook/DLL provenance/hashes/Config/GTR2Config pitfalls), and publish/complete G106 superseding G105 directing Worker to a bounded **documentation/specialist Wine/GTR2/GTR2Config reproducibility WU** (preserve/checkpoint G105 WIP; audit live artifacts & hashes into manifest; canonical current quickstart runbook covering GTR2Config + GTR2 + prefix/sandbox/overlay/DXVK/native DLLs/Config.ini/Xvfb/env/cleanup + fresh-host acquisition + historical-vs-current + troubleshooting; recommended safe check/helper script with tests/dry-run; legacy docs banners/cross-links; README/AGENTS/knowledge INDEX/topic/DEPENDENCIES/CAPABILITIES/changelogs/archive sync; docs guards/quick green; no GTR2/GTR2Config/acceptance launches or budget changes; no push); update guidance index/lifecycle, knowledge index, changelogs, guards; leave Worker WIP/budgets untouched
+- Claimed files: `docs/agent-board.md` (this section; Worker WIP preserved separately), `docs/planner-guidance/G106-*.md`, `docs/planner-guidance/G105-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (documentation/read-only environment/evidence/code inspection; no runtime/test/conversion lock; no game launch)
+- Started: 2026-12-18 10:34:05 -0500
+- Status: ACTIVE
 
-- Role:
-- Prompt classification: \<explicit role / implied by request type / role-neutral (no switch)\> (protocol §1.1)
-- Previous hat: \<role closed out how (commits / parked files) — or "none (session start)"\>
-- Sole-agent mode: \<none / ACTIVE from \<timestamp\> per protocol §1.2 — planner→worker→verifier loop in this section's sequence\>
-- Task:
-- Claimed files:
-- Locks (TEST/RUNTIME/none):
-- Started:
-- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
-  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
-  |---|---|---|---|---|
-  | WU-1 | \<what, done-when\> | IN PROGRESS / IN PROGRESS — checkpoint \<hash\> / BLOCKED (needs: ...) / COMPLETE (review-ready) / HANDED OFF (unverified) / PARKED | \<hashes\> | \<tests/evidence/residual\> |
-- Status: ACTIVE / DONE (commits: \<hashes\>) / BLOCKED (needs: \<exact decision\>)
+---
+
