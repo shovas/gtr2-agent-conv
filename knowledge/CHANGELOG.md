@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 19:05:15 -0500
+- Staged SCE/AMS embedded-scene regen batch 12 (9 layouts clean, AIW-bearing):
+  SCE Jacarepagua1/2/2005/Oval 1,186/1,197/1,271/1,168 mesh refs (103.6 s first,
+  7.8-10.5 s reuse); AMS Jacarepagua1/2/2005/Drift/Oval 1,146/1,202/1,273/
+  1,229/1,042 mesh refs (96.2 s first, 8.5-14.0 s reuse); all 0 missing MAS/
+  meshes/scene/GDB/AIW/material problems, skybox normalized
+  (`reiza_track_regen_batch12_jacarepagua_20261217.json`); aggregate 10,714
+  after vs 0 before; progress SCE 47/70, AMS 56/122 AIW-bearing (+7 non-AIW
+  Hockenheim).
+
 ## 2026-12-17 18:56:12 -0500
 - Staged SCE/AMS embedded-scene regen batch 11 (10 layouts clean, AIW-bearing):
   SCE Floripa/FloripaKart1-4 1,273/958/958/958/958 mesh refs (115.3 s first,
