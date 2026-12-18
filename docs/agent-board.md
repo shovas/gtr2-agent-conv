@@ -9,10 +9,9 @@ Timestamps must be actual current/commit times (never prefilled or future);
 invalid/future timestamps are planner-reviewable integrity items even while a
 unit is in progress (§3.1). **Planner guidance index:**
 [planner-guidance/README.md](planner-guidance/README.md) — **ACTIVE forward
-guidance: G109** (test-tier denominator truth + quick-tier corpus-I/O
-performance: full docs 1,046/110 vs loader 1,335/114; `--list --count`;
-docs drift guard; `test_simbin_text_tool` corpus-glob cache; WU-31 trigger;
-budgets unchanged; no runtime launch). **G108** is **CONSUMED/verified
+guidance: G110** (offline N13 HAT triangle quality and road coverage,
+published in `22b918f`). **G109** is **CONSUMED** at `3782f31`.
+**G108** is **CONSUMED/verified
 applied** at Worker commits `7557c57`/`cb92838` (targeted 37 OK; helper `--check`
 24 PASS with only display WARN; archived `--expected-manifest` PASS rc=0; no
 runtime/budget change; tree clean); **G107** remains **CONSUMED**; **G088–G106**
@@ -5542,3 +5541,20 @@ board/work-unit evidence (§§3.2–3.3).
 - Claims: this section only. No locks or scratch.
 - Work units: environment snapshot IN PROGRESS. WU-32 remains Worker-owned.
 - Closed 2026-12-18 16:48:13 -0500 DONE. G109 ACK observed, no review or new guidance. /tmp 52G used, prior staging pending user review. No cleanup.
+
+## Planner progress review and G110 — 2026-12-18 16:52:20 -0500
+
+- Previous hat: planner refresh closed. Prompt classification: Planner, commit review and forward plan.
+- Claims: own board entry/header, G110, guidance index and knowledge index. No scratch or runtime. TEST lock claimed for discovery and documentation checks.
+- Work units: WU-32 review and G110 IN PROGRESS.
+
+## Planner review #88 — 2026-12-18 16:53:47 -0500 (WU-32)
+
+- Accepted WU-32, claim `c7713dd` through `3782f31`, G109 ACK → APPLIED.
+  Inspected loader, count checks and corpus walk. Independently reproduced
+  quick 504/61, normal 722/84, full 1337/114 by discovery. Worker recorded
+  58.1 s quick, 8 skips. No independent timing attribution. CLI load errors
+  print with exit 0, so check diagnostics. The guard searches whole documents
+  and only checks full in mission. Historical matches can mask future drift.
+- Forward plan separately published as G110 at `22b918f`. No runtime authorization.
+- Closed 2026-12-18 16:54:45 -0500 DONE. TEST lock released. Quick 504/61, 0 failures/errors, 8 skipped, 50.0 s. Guidance/docs 11 OK in 2.976 s. G110 ACTIVE.

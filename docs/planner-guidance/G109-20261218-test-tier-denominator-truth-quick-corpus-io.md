@@ -1,9 +1,9 @@
 # G109 — Test-tier denominator truth and quick-tier corpus-I/O performance
 
 - **Guidance ID:** G109
-- **Status:** ACTIVE
+- **Status:** CONSUMED
 - **Published:** 2026-12-18 16:36:55 -0500
-- **Updated:** 2026-12-18 16:36:55 -0500
+- **Updated:** 2026-12-18 16:53:47 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** `run_tests.py` selection/count reporting, `docs/testing-protocol.md`, `docs/current-mission.md` §2.3/N19 current claims, `tests/test_simbin_text_tool.py` quick-tier corpus scans, docs/consistency guards and their tests. Offline only.
 - **Source commit:** `c098f09` (Worker WU-31 measurement refresh on top of G108 acceptance `d066363`).
