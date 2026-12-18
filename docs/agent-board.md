@@ -4410,6 +4410,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Started: 2026-12-17 22:44:49 -0500
 - Status: ACTIVE
 
+## Worker session 2026-12-17 22:45 -0500 (planner #86 closure: reconcile old-failed reports + coverage/matrix totals + no-AIW accounting)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; continuing planner #84–#86 post-completion reconciliation guidance) (protocol §1.1)
+- Previous hat: prior worker session 22:35 closed (WU-1 COMPLETE at `6d0dd75`, SCE 70/70 + AMS 122/122 AIW-bearing complete; planner #86 accepted batch 31)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 22:45 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: post-completion reconciliation — build/archive compact SCE/AMS reconciliation report from batches 1–33 (dedupe unique layouts, clean counts, mesh-ref totals, old-failed-layout coverage), explicitly account for AMS 28 source no-AIW layouts (7 Hockenheim regenerated + 21 remaining), update coverage/matrix/mission/negative-results/changelogs to mark old pre-fix reports historical/structural-only and current offline regen complete, run docs/tests/docs-consistency, clean scratch
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if reconciliation exposes a guard defect
+- Locks: TEST LOCK quick claimed (docs consistency); no CONVERSION/RUNTIME lock needed (read-only report aggregation)
+- Started: 2026-12-17 22:45 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Post-completion SCE/AMS reconciliation: archive report reconciling 33 regen batch reports vs old-failed reports + source no-AIW accounting (28 AMS total: 7 Hockenheim done + 21 remaining enumerated); update coverage/matrix/mission/negative-results/changelogs; docs consistency + tests green; scratch cleaned | IN PROGRESS | none | board entry at 2026-12-17 22:45:48 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
