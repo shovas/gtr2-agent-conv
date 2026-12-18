@@ -4178,4 +4178,31 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Previous hat: prior worker session 21:40 closed (WU-1 COMPLETE at `9ecae7a`, tree clean; planner #83 accepted batch 28 and directed final SCE 1 + AMS 15)
 - Sole-agent mode: ACTIVE (provisional) from 2026-12-17 21:50 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
 - Task: staged SCE/AMS regen batch 29 — SCE JohannesburgHistoric (JohannesburgHistoric; 1 layout) + AMS JohannesburgHistoric (JohannesburgHistoric; 1 layout), all AIW-bearing, location-shared content_dir reuse per location, `jobs=4`, per-layout audits, compact aggregate with before/after counts/provenance, scratch cleaned
-- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if a batch defect requires fix
+- Locks: TEST LOCK quick claimed (docs consistency); CONVERSION lock claimed for two location batches (`jobs=4` max, scratch cleaned); no runtime lock
+- Started: 2026-12-17 21:50 -0500; updated 2026-12-17 22:01:50 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Staged regen batch 29: regenerate/audit SCE JohannesburgHistoric 1 layout + AMS JohannesburgHistoric 1 layout (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | COMPLETE (review-ready) | `ea82dae` (open), `7e07812` | Batch 29 clean 2/2: SCE JohannesburgHistoric/JohannesburgHistoric 1,302 mesh refs (182.0 s; non-exact `JohannesburgHist.scn` mapping), AMS JohannesburgHistoric/JohannesburgHistoric 1,174 mesh refs (171.2 s; all AIW-bearing; same non-exact mapping); all 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance; aggregate after 2,476 vs before baseline 0; scratch cleaned. **SCE 70/70 layouts COMPLETE (full scene-complete regen/audit)**; **AMS 108/122 AIW-bearing** (+7 additional non-AIW Hockenheim packages clean); remaining AMS AIW 14. Evidence archived `conversion-reports/tracks/reiza_track_regen_batch29_johannesburghistoric_20261217.json`; archive synced 2,074 entries / 147,359,119 bytes (2,075 files on disk); docs/matrix/coverage/negative-results/mission/changelogs updated for batch only; docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 52.2 s**; normal green 663/80 recorded; full not run. Planner #83 (9039665) accepted batch 28 and directs final SCE 1 + AMS 15; integrated. Note: prior push pushed `ea82dae` (truncated-board race commit); local `7e07812` + this board commit are unpushed pending fresh prompt |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `7e07812`; planner #83 integrated; TEST/CONVERSION locks released; scratch cleaned; worktree clean after this board update
+
+---
+
+<!-- New sessions: copy the block below, fill in, keep sections short. -->
+
+## \<Role\> session \<YYYY-MM-DD\>
+
+- Role:
+- Prompt classification: \<explicit role / implied by request type / role-neutral (no switch)\> (protocol §1.1)
+- Previous hat: \<role closed out how (commits / parked files) — or "none (session start)"\>
+- Sole-agent mode: \<none / ACTIVE from \<timestamp\> per protocol §1.2 — planner→worker→verifier loop in this section's sequence\>
+- Task:
+- Claimed files:
+- Locks (TEST/RUNTIME/none):
+- Started:
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | \<what, done-when\> | IN PROGRESS / IN PROGRESS — checkpoint \<hash\> / BLOCKED (needs: ...) / COMPLETE (review-ready) / HANDED OFF (unverified) / PARKED | \<hashes\> | \<tests/evidence/residual\> |
+- Status: ACTIVE / DONE (commits: \<hashes\>) / BLOCKED (needs: \<exact decision\>)
