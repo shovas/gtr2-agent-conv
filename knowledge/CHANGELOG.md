@@ -1,5 +1,29 @@
 # Knowledge changelog
 
+## 2026-12-18 00:51:52 -0500
+- Independent Planner review of N41/PLAY-1 Phase 1a (`4564441`, `8dd79bc`):
+  accepted controller/PLR/input/doc core but found three pre-runtime gaps:
+  (1) `telemetry_sanity_problems` frozen-position check requires `dt>=0.5`
+  while the ~20 Hz loop resets sample time each read; synthetic frozen
+  position at speed 27.28/dt=0.02 returns no problem (dt=2.0 rejects);
+  (2) `if wedge_t>4 and unsticks<3` makes a third wedged cycle idle until
+  timeout with no `FAILURE` — needs explicit `unstick_limit_exhausted`;
+  (3) keyword-named mapping resolver picks first candidate on ties; also
+  outer setup `TelemetryValidationError` should emit structured FAILURE and
+  release inputs. N41 row authority label still G088 and negative-results
+  wording overclaims cadence verification before fix.
+- Published/advertised **G091**
+  `docs/planner-guidance/G091-20261218-phase1a-review-telemetry-cadence-unstick-cap.md`
+  (complete before README/board pointer); marked **G090 SUPERSEDED** by
+  G091 and kept history; updated guidance README, board header,
+  `knowledge/INDEX.md`. G091 preserves active hardened E1 regression attempt
+  (`c87e1f2`) to finish/archive untouched, requires offline rolling-window
+  telemetry fix/tests + unstick exhaustion failure + mapping tie handling
+  before E2, then E2 on exact archived E1 PLR (`c4ecbbc9...`, `No AI
+  Control=0`) with verified 0.35 s hold and no driver input after toggle;
+  converted E4/E5 gated; attempt4/pit-in untouched; N37–N40 deferred.
+  Guard tests 21 OK.
+
 ## 2026-12-18 00:43:06 -0500
 - N41/PLAY-1 Phase 1a harness hardening implemented + docs truth corrections
   (G090 ACK/APPLIED): pure `decide_phase_duties` preserves high-speed
