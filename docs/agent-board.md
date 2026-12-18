@@ -9,8 +9,8 @@ Timestamps must be actual current/commit times (never prefilled or future);
 invalid/future timestamps are planner-reviewable integrity items even while a
 unit is in progress (§3.1). **Active Planner guidance index:**
 [planner-guidance/README.md](planner-guidance/README.md) — current ACTIVE
-prompt: **G104** ([G104-20261218-g103-n37-bounded-closure-accepted-pivot-n13-hat-terrain-offline.md](planner-guidance/G104-20261218-g103-n37-bounded-closure-accepted-pivot-n13-hat-terrain-offline.md));
-previous **G088**, **G089**, **G090**, **G091**, **G092**, **G093**, **G094**, **G095**, **G096**, **G097**, **G098**, **G099**, **G100**, **G101**, **G102**, **G103**, and legacy [worker-guidance-20261217.md](worker-guidance-20261217.md)
+prompt: **G105** ([G105-20261218-g104-n13-donington-overlay-accepted-pivot-multilayout-multiarchive-validation.md](planner-guidance/G105-20261218-g104-n13-donington-overlay-accepted-pivot-multilayout-multiarchive-validation.md));
+previous **G088**, **G089**, **G090**, **G091**, **G092**, **G093**, **G094**, **G095**, **G096**, **G097**, **G098**, **G099**, **G100**, **G101**, **G102**, **G103**, **G104**, and legacy [worker-guidance-20261217.md](worker-guidance-20261217.md)
 are **SUPERSEDED history**. Workers read the index at every work turn/work-unit
 boundary and record `Guidance GNNN: ACK / APPLIED / DEVIATION` in their own
 board/work-unit evidence (§§3.2–3.3).
