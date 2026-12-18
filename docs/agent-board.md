@@ -4742,18 +4742,19 @@ board/work-unit evidence (§§3.2–3.3).
 ## Worker session 2026-12-18 00:57 -0500 (N41/PLAY-1 G091 offline corrective fixes: telemetry cadence, unstick limit, mapping ties, cleanup)
 
 - Role: Worker / Executor
-- Prompt classification: explicit Worker role prompt (automation; active guidance **G091** correctives after Phase 1a acceptance; attempt 2 archived; no newer guidance) (protocol §1.1)
+- Prompt classification: explicit Worker role prompt (automation; started under **G091**, then **G092 published 00:55:30 → G092 ACK/APPLIED**; attempt 2 archived; current ACTIVE G092) (protocol §1.1)
 - Previous hat: prior worker session 00:49 closed (Phase 1b E1 hardened regression attempt 2/<=4 FAIL — validator false positive; `601b3e8` calibration; WU complete at `b15e90c`; RUNTIME lock released; G091 ACK recorded; tree clean)
 - Sole-agent mode: ACTIVE (provisional) from 2026-12-18 00:57:14 -0500 (no other ACTIVE claim observed)
 - Task: **G091 offline corrective WU** — (1) rolling-window frozen-position telemetry detection at ~20 Hz loop cadence (tolerate slower update cadence and stationary stops; replay archived E1 CSV; reject cell4 frozen sequence) with tests; (2) explicit unstick-limit-exhausted `FAILURE reason=unstick_limit_exhausted` branch + pure test; (3) mapping resolver keyword-tie ambiguity + expected-name disambiguation + two-keyword test; (4) outer/setup TelemetryValidationError structured FAILURE + release/close cleanup; (5) docs truth wording/pointers + changelogs; quick targeted/all green; no runtime attempts/budget spend
 - Claimed files: `gtr2_drive_linux.py`, `tests/test_runtime_harness.py`, `docs/negative-results-index.md`, `docs/current-mission.md`, `knowledge/topics/runtime-wine.md`, `docs/testing-protocol.md` (quick counts), `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
 - Locks: **TEST LOCK quick claimed 2026-12-18 00:57:14 -0500**; no RUNTIME/CONVERSION locks; no game run in G091 corrective WU
-- Started: 2026-12-18 00:57:14 -0500
+- Started: 2026-12-18 00:57:14 -0500; updated 2026-12-18 01:00:51 -0500
+- **Guidance G092: ACK → APPLIED** (G091 corrective items carried forward + G092 cadence tests/exact-PLR gate; no runtime attempts)
 - Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
   | Unit | Scope / done-when | Status | Commits | Evidence / notes |
   |---|---|---|---|---|
-  | WU-1 | G091 offline corrective fixes + tests + docs/changelogs; targeted/quick green; no runtime attempts | IN PROGRESS | none | board entry at 2026-12-18 00:57:14 -0500 |
-- Status: ACTIVE
+  | WU-1 | G091+G092 offline corrective fixes + tests + docs/changelogs; targeted/quick green; no runtime attempts | COMPLETE (review-ready) | `b7b5cab`, `ded6d8c` | **Implemented**: `TelemetryWindowValidator` rolling-window frozen check at ~20 Hz wall reads over ~0.1 s game snapshots (0.6 s window, 3 consecutive failed windows, 0.3 s eval; 7/30 m/s snapshot-cadence motion, sub-frame identical holds, ~1 Hz slower updates, stationary stops, archived E1 CSV replay all clean; sustained frozen at speed>5 rejected; cell4 runaway still rejected; calibrated jump/teleport regression preserved); explicit `unstick_limit_exhausted` branch prints `FAILURE reason=unstick_limit_exhausted` and breaks after 3 exhausted recoveries; `resolve_telemetry_mapping` rejects multiple same-keyword ties as `ambiguous` unless `expected_name` matches exactly one; `validate_plr_profile(expected_sha256)` pin archived E1 PLR `c4ecbbc9...` in test; `_read_or_fail` + Telem init catch produce structured `FAILURE reason=telemetry_invalid phase=...` with input release/log close during setup/pre-loop. Docs to **G092 ACTIVE** (N41 row/card/Sprint 7/runtime-wine/negative-results/test protocol quick counts 462/59/CHANGES/knowledge changelog); cadence-verified wording and attempt2 ownership corrected. **Tests**: targeted harness+plr **15 OK**; targeted docs/guidance/coverage/harness/plr/run_tests_modes **43 OK**; quick **59 modules / 462 tests, 0 failures / 0 errors / 8 skipped, 50.3 s** within 60 s budget; no code/runtime normally needed beyond quick. No runtime attempts; stored PLR/archive untouched; worktree clean after board commit |
+- Status: DONE — WU-1 COMPLETE (review-ready) at `ded6d8c`; **TEST LOCK quick released 2026-12-18 01:00:51 -0500**; Guidance G092 ACK/APPLIED recorded; no RUNTIME/CONVERSION locks; next WU: pre-registered hardened E1 retry **attempt 3/<=4** under RUNTIME LOCK using byte-identical archived E1 PLR (`c4ecbbc9...`, expected_sha256 enforced) after quick green, then E2 on exact E1 PLR (`No AI Control=0`, verified 0.35 s hold, driver-inputs-off helper); converted attempt 4 and pit-in 4/4 untouched; N37–N40 deferred
 
 ---
 
