@@ -501,3 +501,25 @@ PASSED full-lap control on attempt 1/<=2 (`LAP COMPLETE 0->1` t=277.7 s, path
 negative or prove converted-track/E5 Velopark playability (reserved attempt 4
 remains gated) and is not native-Windows evidence. Evidence
 `../gtr2-project-archive/runtime-evidence/playability-e4-converted-bmw-stock-anderstorp-20261218/attempt1_pass/`.
+
+**E5 Velopark offline readiness residual (2026-12-18, G093 §3, no runtime):**
+sandbox Velopark package audit clean (1,392 mesh refs, AIW sentinel+branch157,
+0 dangling ptrs, GDB clean, material 0, textures 35/35, skybox normalized), but
+`HAT_Dedicated/VeloparkStockCar.hat` leaf safety reports 1,104/20,000
+degenerate leaves (structurally valid counts 20,000/23,615/2,977; needle
+0.00095; max edge 140 m) whereas runtime rebuilt `UserData/Log/HAT` HAT
+(48,241/63,713/29,757) has 0 degenerate leaves (needle 0.00120, max edge
+76.4 m) and was valid/active in cell3/attempt3. Do not assume HAT_Dedicated
+leaf safety is benign without confirming which HAT runtime uses or
+regenerating offline; E5 reserved converted attempt 4 remains not launched/
+gated. Evidence
+`../gtr2-project-archive/runtime-evidence/playability-e5-velopark-offline-readiness-20261218/`.
+
+**E5 Velopark offline readiness STOP decision (2026-12-18, G094):** strict
+offline audit found package clean except HAT_Dedicated leaf safety
+1,104/20,000 degenerate leaves vs stock HATs 0 and clean runtime rebuilt
+UserData/Log/HAT 0/48,241; active HAT path uncertain. Per G094, stopped before
+launch, kept reserved converted attempt 4 unspent, did not edit package/assets;
+proposed E5 PLR (exact 3-line diff from E4 PLR, sha `ecfe3a6a...`, validation
+OK) and draft pre-registration archived. Await fresh Planner/user decision +
+offline HAT resolution before E5 launch.

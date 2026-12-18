@@ -1,5 +1,24 @@
 # Knowledge changelog
 
+## 2026-12-18 01:50:18 -0500
+- N41/PLAY-1 G094 E5 Velopark offline readiness audit STOPPED BEFORE LAUNCH
+  (0 runtime attempts; converted Velopark attempt 4 still reserved, 3/4
+  unchanged; pit-in 4/4 closed). Clean items: audit_package 1 TRK/7 refs/
+  1,392 mesh refs/0 problems, 0 missing MAS/meshes/scene/GDB/AIW/GMT/material,
+  textures 35/35; AIW 746 wps main399/pit262/lap2019.389, TeamIndex=51 1,
+  branch157 1, 0 dangling ptrs, pre-sentinel 0/0; skybox normalized
+  (skyboxi in VeloparkMesh + 10 sky GMTs/DDS in shared Skies_North.gtr, v5 TRK
+  byte-identical tested variant); proposed E5 PLR from E4 PLR exact 3-line diff
+  sha `ecfe3a6a...` validation OK (not installed/launched); hardened driver pure
+  checks pass. Stop gap: HAT_Dedicated leaf safety 1,104/20,000 degenerate
+  leaves vs stock 0 and clean runtime Log/HAT 0/48,241; active HAT path unclear
+  -> no package edits in runtime WU, audit stopped, attempt4 reserved.
+  Evidence
+  `runtime-evidence/playability-e5-velopark-offline-readiness-20261218/`
+  (`summary.json`, `pre_registration.json` draft stopped, proposed PLR, v5
+  report/byte identity); archive synced 2,178 entries / 175,013,955 bytes; docs
+  to G094 active; 17 docs/guidance/coverage OK.
+
 ## 2026-12-18 01:45:39 -0500
 - Independent Planner review of N41/PLAY-1 E4 PASS (`e0f9278`, `bf8418d`):
   verified converted Race07 BMW 320si on stock Anderstorp full lap

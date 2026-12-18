@@ -318,10 +318,11 @@ nonblack 95.2–97.6%, CSV path 4,156.3 m. Evidence:
 (`summary.json`, CSV/out/trace/log/screenshots/PLR/setup). This re-establishes
 the stock scripted full-lap control baseline under the current runtime. Wine
 evidence, not native Windows; converted-content playability remains unproven.
-**Guidance G093** (published 2026-12-18 01:26:30, ACTIVE, supersedes
-G092/G091/G090/G089/G088) closes E2 as bounded negative, authorizes bounded
-E4 converted-car/stock-track (separate <=2 budget), and keeps E5 Velopark
-reserved attempt 4 gated. Hardened E1 regression attempt 2 (2026-12-18) FAILed
+**Guidance G094** (published 2026-12-18 01:45:30, ACTIVE, supersedes
+G093/G092/G091/G090/G089/G088) accepts E4 PASS and conditionally authorizes
+the sole reserved converted Velopark attempt 4 for E5 only after a strict
+offline readiness audit/pre-registration is clean; if any audit item is
+unclear/fails, stop and keep attempt 4 reserved. Hardened E1 regression attempt 2 (2026-12-18) FAILed
 on a harness validator false positive (below); attempt 3/<=4 PASSed with
 byte-identical E1 PLR.
 
@@ -387,8 +388,8 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
     `FAILURE reason=telemetry_invalid phase=...`, releases inputs, closes log
     handshake via `_read_or_fail`; established mapping resolver treats
     keyword ties safely and re-resolves by expected name.
-  - Guidance current authority was **G092** at that WU (now **G093 ACTIVE**,
-    G088–G092 historical); N41 row/card/Sprint 7, negative-results index,
+  - Guidance current authority was **G092** at that WU (now **G094 ACTIVE**,
+    G088–G093 historical); N41 row/card/Sprint 7, negative-results index,
     changelogs, and testing-protocol quick counts updated. No runtime attempts
     consumed by G091/G092 offline WU.
 - **Phase 1b hardened stock E1 regression attempt 3/<=4 PASS (2026-12-18):**
@@ -476,3 +477,53 @@ upgrade balance, brake decel/tyre peak grip/steer-lock feel, audio/visual
 fidelity beyond render/lap checks, and native-Windows status. E4 accounting:
 1/<=2 used; stock E1 3/<=4; E2 2/<=2 bounded negative; **E5 Velopark reserved
 converted attempt 4 remains not authorized/unchanged**; pit-in 4/4 closed.
+
+## N41/PLAY-1 E5 Velopark offline readiness (2026-12-18, G094 conditional audit; no runtime; STOPPED BEFORE LAUNCH)
+
+Offline re-audit/pre-registration preparation after E4 PASS; **0 runtime
+attempts spent; E5 NOT launched; converted Velopark attempt 4 remains
+reserved.** G094 strict audit result: **STOPPED BEFORE LAUNCH** because
+`HAT_Dedicated` leaf safety has 1,104/20,000 degenerate leaves while runtime
+rebuilt Log/HAT is clean (0/48,241); active HAT path is uncertain and G094
+requires clean HAT triangle/terrain sanity with no package edits in runtime WU.
+Evidence:
+`../gtr2-project-archive/runtime-evidence/playability-e5-velopark-offline-readiness-20261218/`
+(`summary.json`, `pre_registration.json`, proposed PLR file, v5 report/byte
+identity copy).
+
+- **Package audit clean:** `track_package_report.audit_package` on sandbox
+  `VeloparkStockCar`: 1 TRK / 7 refs / 2 SearchPaths / 1,392 mesh refs / 0
+  missing MAS/TRK meshes/trk_scene_problems / 0 AIW/GDB/GMT parse problems /
+  0 material warnings / 35/35 texture refs resolved. Hashes recorded (TRK
+  `e533ea94...`, AIW `ab6182bd...`, GDB `8efc0222...`, archives).
+- **AIW:** 746 waypoints (main 399/pit 262/lap 2019.389), TeamIndex=51
+  sentinel 1, branch157 companion waypoint 1, 0 dangling WP_PTRS; pre-sentinel
+  backup had 0/0. PITS sentinel PitPos `(12.165,-0.046,-114.202)` and
+  sentinel waypoint at `(12.165,0.004,-114.202)` branch157.
+- **Skybox:** TRK normalized `skyboxi` hierarchy with day/night/sunrise/sunset/
+  sun/moon/dayR/nightR/sunriseR/sunsetR children; `skyboxi.GMT` in
+  `VeloparkMesh.gtr`, 10 skybox GMTs + DDS in shared `Skies_North.gtr`; v5
+  `skybox_normalization.normalized=true`; v5 TRK byte-identical to tested
+  cell3 variant.
+- **HAT residual:** `HAT_Dedicated` structurally valid (counts
+  20,000/23,615/2,977) but leaf safety reports 1,104/20,000 degenerate leaves
+  (needle 0.00095, max edge 140 m); runtime `UserData/Log/HAT` rebuilt HAT
+  (48,241/63,713/29,757) has 0 degenerate leaves, needle 0.00120, max edge
+  76.4 m and was the valid active HAT in cell3/attempt3. Decide whether to
+  keep proven runtime-rebuilt HAT path or regenerate/replace HAT offline before
+  E5 launch.
+- **Proposed E5 PLR (not installed/launched):** derived from E4-passing PLR
+  (`Shovas.PLR.e4` sha `f3b24796...`, archived E4 attempt1) with exact
+  3-line diff (Track File, Track Description, AI Database File to Velopark;
+  Vehicle/Reserved BMW preserved), sha `ecfe3a6a...`,
+  `validation_problems=[]`, preset/Bindings unchanged; original sandbox PLR
+  backed up/restored at execution.
+- **Hardened driver applies:** pure Track parse main399/pit262/lap2019.389;
+  cell4b pose `decide_phase_duties('main',0.28,31.19,-0.99,1,1859)` ->
+  `thr=0.35`, `clu=0.35` (deadlock fixed); `TelemetryWindowValidator` detects
+  frozen sequence; top-focus `send_key`/PLR validator available.
+- **Status:** STOPPED_BEFORE_LAUNCH_HAT_TRIANGLE_SANITY_GAP; reserved
+  converted attempt 4 stays unspent; requires fresh Planner/user decision +
+  offline HAT resolution (confirm active HAT path or regenerate/replace HAT
+  offline) before any launch; pit-in 4/4 closed unchanged; E2 AI oracle
+  remains bounded negative; Wine evidence only.
