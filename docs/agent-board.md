@@ -9,8 +9,8 @@ Timestamps must be actual current/commit times (never prefilled or future);
 invalid/future timestamps are planner-reviewable integrity items even while a
 unit is in progress (§3.1). **Active Planner guidance index:**
 [planner-guidance/README.md](planner-guidance/README.md) — current ACTIVE
-prompt: **G097** ([G097-20261218-n40-complete-runtime-budget-e1-4-then-ft-r2.md](planner-guidance/G097-20261218-n40-complete-runtime-budget-e1-4-then-ft-r2.md));
-previous **G088**, **G089**, **G090**, **G091**, **G092**, **G093**, **G094**, **G095**, **G096**, and legacy [worker-guidance-20261217.md](worker-guidance-20261217.md)
+prompt: **G098** ([G098-20261218-e1-4-corridor-false-positive-offline-fix.md](planner-guidance/G098-20261218-e1-4-corridor-false-positive-offline-fix.md));
+previous **G088**, **G089**, **G090**, **G091**, **G092**, **G093**, **G094**, **G095**, **G096**, **G097**, and legacy [worker-guidance-20261217.md](worker-guidance-20261217.md)
 are **SUPERSEDED history**. Workers read the index at every work turn/work-unit
 boundary and record `Guidance GNNN: ACK / APPLIED / DEVIATION` in their own
 board/work-unit evidence (§§3.2–3.3).

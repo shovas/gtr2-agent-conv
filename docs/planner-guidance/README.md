@@ -66,12 +66,14 @@ Filename convention: `G<NNN>-<YYYYMMDD>-<slug>.md` in this directory.
 | G094 | **SUPERSEDED** | 2026-12-18 01:45:30 -0500 | N41/PLAY-1 E4 PASS accepted/E5 conditional authorization; readiness WU stopped at HAT_Dedicated gap, resolved by G095 | `bf8418d` (+ `e0f9278`, `6373526`) | `G093` (E4 prerequisite fulfilled; E5 conditional authorization and readiness criteria) | [G094-20261218-e4-pass-conditional-e5-velopark-attempt4.md](G094-20261218-e4-pass-conditional-e5-velopark-attempt4.md) |
 | G095 | **SUPERSEDED** | 2026-12-18 01:55:30 -0500 | N41/PLAY-1 E5 HAT path resolution/attempt 4 launch; attempted and consumed FAIL, superseded by G096 post-failure guidance | `ef230aa` | `G094` (E4 PASS/E5 authorization retained; HAT path resolution + launch closure) | [G095-20261218-e5-hat-path-resolved-authorize-attempt4.md](G095-20261218-e5-hat-path-resolved-authorize-attempt4.md) |
 | G096 | **SUPERSEDED** | 2026-12-18 02:15:30 -0500 | N41/PLAY-1 E5 failure classification/no-retry and offline hardening/N37–N40 resume; offline work completed, superseded by G097 fresh runtime decision | `644b903` (+ `757e6f8`) | `G095` (E5 attempted/consumed; failure post-mortem and offline/no-retry direction) | [G096-20261218-e5-fail-postmortem-no-retry-offline-hardening-resume-queue.md](G096-20261218-e5-fail-postmortem-no-retry-offline-hardening-resume-queue.md) |
-| G097 | **ACTIVE** | 2026-12-18 03:56:30 -0500 | N40 Formula Truck offline closure accepted; bounded fresh runtime decision: E1 stock regression attempt 4/<=4 to validate G096 controller live first, then if PASS fresh separate <=2-attempt FT-R2 stock Ferrari on converted CampoGrande full-lap; E5 Velopark 4/4/pit-in closed preserved, FT-R1/R3 pending | `d899067` (+ `0791480`) | `G096` (offline closure complete; fresh runtime budget/sequence decision) | [G097-20261218-n40-complete-runtime-budget-e1-4-then-ft-r2.md](G097-20261218-n40-complete-runtime-budget-e1-4-then-ft-r2.md) |
+| G097 | **SUPERSEDED** | 2026-12-18 03:56:30 -0500 | N40 closure accepted / E1-4 -> FT-R2 runtime decision; E1-4 FAILED on corridor false positive, FT-R2 not launched; superseded by G098 offline fix | `d899067` (+ `0791480`) | `G096` (offline closure complete; fresh runtime budget/sequence decision) | [G097-20261218-n40-complete-runtime-budget-e1-4-then-ft-r2.md](G097-20261218-n40-complete-runtime-budget-e1-4-then-ft-r2.md) |
+| G098 | **ACTIVE** | 2026-12-18 04:10:30 -0500 | N41 after E1-4 corridor false positive: offline corridor margin/debounce geometry-aware redesign + 20Hz/live-rate replay tests preserving E5 off-lane/free-fall; no runtime retry (E1 4/4 spent, FT-R2 0/<=2 unspent/gated, E5 Velopark 4/4/pit-in closed); fresh Planner/user runtime decision after fix review | `a1f5447` (+ `b4ec61d`, `7f3c927`) | `G097` (E1-4 executed FAIL false positive; FT-R2 paused, offline fix gate) | [G098-20261218-e1-4-corridor-false-positive-offline-fix.md](G098-20261218-e1-4-corridor-false-positive-offline-fix.md) |
 
 ## Legacy guidance
 
 - [`docs/worker-guidance-20261217.md`](../worker-guidance-20261217.md) —
   broad 2026-12-17 priorities note; **SUPERSEDED by G088, then G089, then
   G090, then G091, then G092, then G093, then G094, then G095, then G096,
-  then G097** (retained as historical reference only). Current Worker-facing
-  guidance is **G097** above; G088–G096 are retained as historical guidance.
+  then G097, then G098** (retained as historical reference only). Current
+  Worker-facing guidance is **G098** above; G088–G097 are retained as
+  historical guidance.

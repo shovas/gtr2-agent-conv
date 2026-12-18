@@ -1,9 +1,9 @@
 # Guidance G097 — N40 Formula Truck offline closure accepted: bounded fresh runtime decision — validate G096 controller live with E1 stock regression attempt 4/<=4, then (if PASS) authorize FT-R2 converted CampoGrande track full-lap <=2 attempts
 
 - **Guidance ID:** G097
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-18 03:56:30 -0500
-- **Updated:** 2026-12-18 03:56:30 -0500
+- **Updated:** 2026-12-18 04:10:52 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N40/FT-5 acceptance and next N41/N17 runtime decision immediately
   after G096 WU-1/N37/N38/N39/N40 offline closure (`0791480`, WU close
@@ -34,7 +34,7 @@
   — G096 WU-1 hardening and N37–N40 resume are complete; this file makes the
   fresh runtime budget/sequence decision after N40 closure. G096 is marked
   SUPERSEDED and retained as history.
-- **Superseded by:** none
+- **Superseded by:** `G098` (`docs/planner-guidance/G098-20261218-e1-4-corridor-false-positive-offline-fix.md`; E1-4 FAIL was corridor-threshold false positive; E1 4/4 spent, FT-R2 0/<=2 unspent/gated pending offline fix + fresh runtime decision)
 
 > **Worker instruction:** At the next work-unit boundary record
 > `Guidance G097: ACK` (or `DEVIATION: <reason + evidence>`) in your own board
