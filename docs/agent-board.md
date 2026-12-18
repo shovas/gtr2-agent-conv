@@ -5411,6 +5411,24 @@ evidence (§§3.2–3.3).
 
 ---
 
+## Worker session 2026-12-18 15:31:00 -05:00 — N19/N33 test-count re-measurement after G108 (+8 quick tests) — offline (no ACTIVE Planner guidance)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt ("adopt Worker role, check guidance and outstanding executable work") — no new ACTIVE guidance (G108 CONSUMED at `d066363`), so offline mission-queue maintenance selected under sole-agent planning step (protocol §§1.1/1.2)
+- Previous hat: Worker G108 WU-28/29/30 closed at `cb92838` (G108 CONSUMED by Planner at `d066363`; tree clean)
+- Sole-agent mode: ACTIVE from 2026-12-18 15:31:00 -05:00 (no other ACTIVE claim, tree clean, no other-role commits in flight)
+- Task: **N19/N33 measurement maintenance** — `docs/testing-protocol.md` records quick **494 tests/61 modules** and normal **712 tests/84 modules**, both measured before G108 added 8 quick-tier tests (`test_gtr2_wine_env` manifest/symlink/`--list-required` + `test_runtime_sandbox` UserData cases), while the G108 closure run reported quick **502/61**. Independently re-measure quick and normal on the current HEAD, then update `docs/testing-protocol.md` counts/durations, mission N19/§2.3 figures, `CHANGES.md`, and this board; no code changes; no runtime launches; no budget changes; no push
+- Claimed files: `docs/testing-protocol.md`, `docs/current-mission.md` (N19/§2.3 + §12 record), `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
+- Locks: **TEST LOCK claimed 2026-12-18 15:31:00 -05:00** (quick + normal full-suite runs; no other agent tests concurrently); no RUNTIME/CONVERSION lock
+- Started: 2026-12-18 15:31:00 -05:00
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-31 | Re-measure quick+normal tier counts/durations on post-G108 HEAD; update testing-protocol/mission/changelogs truthfully | IN PROGRESS | — | quick expected 502/61; normal expected ~720/84 (712 + 8) |
+- Status: ACTIVE
+
+---
+
 ## \<Role\> session \<YYYY-MM-DD\>
 
 - Role:
