@@ -4978,6 +4978,25 @@ board/work-unit evidence (§§3.2–3.3).
 
 ---
 
+## Worker session 2026-12-18 03:45 -0500 (G096 §3 N40/FT-5 Formula Truck coverage closure, truth pass, runtime handoff pending)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation; G096 §3 continue deferred offline queue after N39 complete; no fresh runtime budget) (protocol §1.1)
+- Previous hat: Worker session 03:38 closed N39/FT-4 COMPLETE OFFLINE at `6ce8acf`; TEST lock released; tree clean
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-18 03:45:32 -0500 (no other ACTIVE claim observed)
+- Task: **G096 §3 / N40/FT-5 Formula Truck coverage closure, truth pass, runtime handoff (offline closure; runtime cells pending/unspent)** — reconcile formulas/denominators/levels across mission §2.2/§12/§13, matrix, coverage, topic, SOURCES, corpus-reference, CAPABILITIES, CHANGES/changelogs; add negative-results source-side residuals; pre-register N17/N18 candidate runtime cells pending/unspent (no runtime launch/E5 retry); verify archive manifest/README counts+SHA-256 via guard; verify no source data/binaries/secrets in git and scratch cleanup; update guards; quick tier green; no push.
+- Claimed files: `docs/current-mission.md`, `docs/conversion-matrix.md`, `docs/simulator-coverage.md`, `docs/negative-results-index.md`, `knowledge/topics/formula-truck-2013.md`, `knowledge/SOURCES.md`, `docs/corpus-reference.md`, `CAPABILITIES.md`, `docs/testing-protocol.md`, `tests/test_simulator_coverage.py`, `tests/test_docs_consistency.py` (if needed), `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); runtime prereg/closure reports under `../gtr2-project-archive/runtime-evidence/formula-truck-runtime-cells-pending-20261218/` and `../gtr2-project-archive/conversion-reports/vehicles/`
+- Locks: **TEST LOCK claimed 2026-12-18 03:45:32 -0500** for guards/quick tier; no RUNTIME/CONVERSION locks (offline docs/archive/guard closure only; no runtime launch/conversion)
+- Started: 2026-12-18 03:45:32 -0500
+- **Guidance G096: ACK → APPLIED (N40/FT-5 closure).**
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-5 | N40/FT-5 Formula Truck coverage closure/truth pass/runtime cells pending pre-reg/archive verify/guards/quick/docs; offline-only | IN PROGRESS | none | board claim at 2026-12-18 03:45:32 -0500 |
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>
