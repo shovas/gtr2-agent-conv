@@ -2,12 +2,19 @@
 
 This defines the runtime acceptance gate for converted ISIMotor-lineage content in GTR2. It is a checklist/protocol only; no in-game acceptance is claimed until evidence is captured. A working Wine runtime is a valid execution platform; native Windows is an additional reference platform, not a default prerequisite (see `docs/windows-dependency-classification.md`).
 
-**2026-12-16:** validate new runtimes layer-by-layer with `wine_runtime_probe.py` before launching GTR2. Standalone Vulkan-enabled Wine 11.22 build instructions are in `docs/wine-runtime-bootstrap.md`. Record separate statuses: **offline validated**, **Wine runtime validated**, **native Windows runtime validated**, **source-fidelity validated**.
+**2026-12-18:** canonical current setup for GTR2 + GTR2Config under Wine is
+**`docs/gtr2-wine-runtime-quickstart.md`** (standalone Wine 11.22 modern-WoW64 +
+Vulkan + DXVK v3.2), with read-only checks via `python3 tools/gtr2_wine_env.py
+--check`. Validate new runtimes layer-by-layer with `wine_runtime_probe.py`
+before launching GTR2; build instructions are in `docs/wine-runtime-bootstrap.md`.
+Record separate statuses: **offline validated**, **Wine runtime validated**,
+**native Windows runtime validated**, **source-fidelity validated**. Wine
+runtime success is not native-Windows validation.
 
 ## Host requirements (blocking gate)
 
 - **Runtime**: native Windows, or Linux with a working Vulkan-capable Wine (standalone modern-WoW64 or a functional Proton configuration) + compatible DXVK/WineD3D and native `d3dx9_*.dll` as needed. Xvfb/llvmpipe software rendering may be sufficient for some checks, but full in-game acceptance requires a readable UI/renderer and evidence of the tested path.
-- **Read-only source corpora**: never modify game installs/corpora. Use `runtime_sandbox.py` / isolated scratch dirs for mutable state.
+- **Read-only source corpora**: never modify game installs/corpora. For GTR2 client/GTR2Config use a full-copy scratch sandbox (`rsync`/`cp -a`, never symlink tree) per the quickstart; `runtime_sandbox.py` is an offline overlay helper (root `Config.ini` now real copy and mutable symlinks flagged, other untouched files remain symlinks).
 - **Evidence capture**: save logs, screenshots/xwininfo/OCR where applicable, Config.ini before/after diffs, command lines, commit hash, and timestamps. Store outside repo (`${TMPDIR:-/tmp}` or named `../` artifact dir).
 
 ## Standard smoke test (minimum per converted item)
@@ -67,22 +74,36 @@ issues: [taxonomy + description]
 notes: limitations/non-claims
 ```
 
-## Current env status (updated 2026-12-03)
+## Current env status (updated 2026-12-18)
+
+> **2026-12-18 current status:** the working runtime is standalone **Wine 11.22
+> modern-WoW64 + Vulkan + DXVK v3.2** (full recipe/commands/DLL hashes/evidence
+> boundaries in `docs/gtr2-wine-runtime-quickstart.md`; build/probe detail in
+> `docs/wine-runtime-bootstrap.md`; read-only check `tools/gtr2_wine_env.py
+> --check`). The 2026-12-16 standalone probe passed 15/15 stages including
+> GTR2Config dialog render (4,083 colors; render-only check, interactive
+> save/cancel/clean-exit not verified in current path) and GTR2 main menu
+> (51,540 colors). 2026-12-18 runtime state (separate frozen budgets): stock E1
+> full-lap PASS; E4 converted Race07 BMW on stock Anderstorp PASS (1/<=2); E5
+> converted Velopark attempt 4/4 FAIL; FT-R2 Formula Truck attempt 2/<=2 FAIL
+> with post-load crash blocker (G102 paused/open), 0 remaining; converted
+> playability is not generally proven. Host audit driver is dynamic (2026-12-18
+> `nvidia-smi`: GTX 1060 6GB, 580.196.11); record at run time. `/tmp/opencode`
+> assets are `0700` owner-only and `/tmp` is disposable. This is **Wine runtime
+> validated** for documented cells, not native-Windows validation.
+
+## Historical env status (updated 2026-12-03; superseded by current block above)
 
 > **2026-12-16 update — runtime restored locally:** user-local standalone Wine
-> 11.22 modern-WoW64 + Vulkan (`docs/wine-runtime-bootstrap.md`) passed all 15
-> capability probes (`wine_runtime_probe.py`), including Vulkan GTX 1060 logical
-> device, DXVK D3D9, GTR2Config dialog, GTR2 main-menu screenshot, and manual
-> stock Ferrari 360 Modena + Anderstorp session monitor/cockpit render with
-> telemetry mapping present (`Ferrari 360 Modena`, gear 0). Evidence:
-> `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`.
-> Stage 16 automated driving is now verified on stock control (25 s run: gear 1,
-> steer -0.98, 113.87 m, max 7.73 m/s after fixing DIK->X keycode mapping,
-> top-window focus and scratch PLR mouse controls). Remaining: full-lap
-> confirmation and converted-content four-condition matrix. This is **Wine runtime
-> validated** (stock control), not native-Windows validation.
+> 11.22 modern-WoW64 + Vulkan passed all 15 capability probes and stock control
+> session monitor/cockpit render (evidence
+> `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/`).
+> Stage 16 automated driving was verified on stock control (25 s run: gear 1,
+> steer -0.98, 113.87 m, max 7.73 m/s). Later 2026-12-18 E1/E4/E5/FT-R2 results
+> and evidence boundaries are in the current block above; the bullets below
+> preserve the earlier 2026-12-03 UMU-Proton/Wine 11.21 environment record.
 
-- **Host GPU/Vulkan:** NVIDIA GeForce GTX 1060 6GB, driver 580.196.07, Vulkan 1.4.312 (`vulkaninfo`), `/dev/dri` present. Capable for DXVK rendering (per gog2portable evidence on same host).
+- **Historical host GPU/Vulkan:** NVIDIA GeForce GTX 1060 6GB, driver 580.196.07, Vulkan 1.4.312 (`vulkaninfo`), `/dev/dri` present. Capable for DXVK rendering (per gog2portable evidence on same host).
 - **Xvfb:** available (`/bin/Xvfb`); existing displays observed.
 - **Wine:** `~/wine/bin/wine` (11.21) present; gog2portable-style Wine 11.17 not installed in this repo, but not required if using Proton.
 - **UMU/Proton:** `umu-launcher 1.4.0` installed at `~/.local/bin/umu-run` (Python 3.11). Preserved runtime environment (~3.6 GB, restored 2026-12-14 to `${TMPDIR:-/tmp}/opencode/`): `umu-gtr2/` (`UMU-Proton-11.0-2e-x86_64`, pinned `data/umu/steamrt4/` platform `4.0.20261110.268882`, active `prefix`), `gtr2_gpu_probe/` (`pfx` with `ALSAOutputDevices=null`), `nvidia-580.196.07-extract/32/`, `nvidia_icd.i686.json`, and `gtr2_runtime_overlay/` (game-dir DLLs + Config/UserData). `GE-Proton11-15-x86_64` was a failed/experimental alternative and was not retained; full `gtr2_full_sandbox` is rebuilt from read-only `GTR2Steam/` plus the overlay (see `docs/gtr2-runtime-setup.md` and `../gtr2-project-archive/RESTORED_RUNTIME.md`).

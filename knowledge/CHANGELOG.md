@@ -1,5 +1,29 @@
 # Knowledge changelog
 
+## 2026-12-18 11:06:32 -05:00
+- G106/G107 offline Wine/GTR2/GTR2Config setup documentation, helper + manifest,
+  and runtime_sandbox Config.ini symlink safety fix (no runtime launches/budget;
+  G105 WIP committed `a6723a3` first): added canonical
+  `docs/gtr2-wine-runtime-quickstart.md` (standalone Wine 11.22 modern-WoW64 +
+  Vulkan + DXVK v3.2, full-copy sandbox/overlay, PE direct-vs-transitive DLL
+  table/hashes, `DSETUP.dll`/`dsetup.dll` case collision, prefix safety
+  registry, GTR2Config current-vs-historical evidence boundary,
+  probe/window/provisioning facts, `/tmp` 0700/disposable limits, dynamic GPU
+  driver, exact commands/cleanup/troubleshooting); added read-only
+  `tools/gtr2_wine_env.py` (`--check`/`--json`/`--print-env`/`--dry-run`,
+  never launches games/Wine/Xvfb) + archived manifest
+  `../gtr2-project-archive/runtime-evidence/wine-environment-20261218/environment_manifest.json`;
+  fixed `runtime_sandbox.py` to copy root `Config.ini` real, reject mutable
+  symlinks (`Config.ini`/UserData/substitutions; CLI nonzero), and added
+  regression tests (`test_runtime_sandbox` 8, new `test_gtr2_wine_env` 6 in
+  QUICK; quick 494/61 0/0/8 43.5 s, targeted 29 OK; normal not rerun).
+  Corrected/de-conflicted README/AGENTS/DEPENDENCIES/FEATURES/CAPABILITIES/
+  knowledge INDEX/runtime topic and legacy runtime guides/harness/plan/
+  validation/bootstrap/setup/guide/fault-debug docs; archive synced
+  2583 entries / 1,035,352,797 bytes; budgets unchanged
+  (FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged);
+  G102 blocker/evidence untouched; no push; stop for Planner review.
+
 ## 2026-12-18 10:45:04 -05:00
 - G105 offline N13 cross-layout/multi-archive HAT validation/hardening (no
   runtime; G104 layering accepted with limits; G102 crash blocker preserved):

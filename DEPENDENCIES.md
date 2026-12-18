@@ -19,17 +19,17 @@
 - **`unar` / `lsar`** (The Unarchiver; optional for most tools, required for F1C/NT2004 RAR config archives) - `config_archive.py` invokes `unar` to extract missing `.veh/.hdv/.ini/.gen/.tbc` payloads from RAR4 archives misnamed `main.dmp` into disposable scratch; no game data is copied into the repo. Tests skip RAR extraction when `unar` is absent.
 - **Bink SDK/licensed tools** - not required: decode uses ffmpeg and BIKi encoding uses the external LGPL `libbink` (validated round-trip on real GTR2 BIK).
 
-Step-by-step setup for Wine, Xvfb, the `mfc100.dll` and `VIDEOMODE` fixes, the dedicated-server wizard and troubleshooting: `docs/wine-runtime-guide.md`.
+Canonical current setup for Wine 11.22 modern-WoW64 + Vulkan + DXVK v3.2, full-copy sandbox/overlay, prefix safety registry, GTR2Config/GTR2 commands and troubleshooting: `docs/gtr2-wine-runtime-quickstart.md`. Historical guides (`docs/wine-runtime-guide.md` 11.21/llvmpipe, `docs/gtr2-runtime-setup.md` UMU-Proton) are retained for history only.
+
+Read-only environment check/manifest helper: `python3 tools/gtr2_wine_env.py --check` (no game/Wine launch; manifest under `../gtr2-project-archive/runtime-evidence/wine-environment-20261218/environment_manifest.json`).
 
 ## GTR2 runtime prerequisites (Windows / Wine)
 
 Known prerequisites for running GTR2/GTR2Config on modern Windows (and equivalent Wine prefix):
 
-- **DirectX End-User Runtimes (June 2010)** - provides legacy DirectX 9-era runtime components (D3DX9_31/41/42/43, etc.). `GTR2Config.exe` also imports `DSETUP.dll` (DirectSetup; part of DirectX runtime/redist). If missing, GTR2Config fails to load (`STATUS_DLL_NOT_FOUND`).
-- **Visual Studio 2010 (VC++ 10.0) SP1 x86 / Visual C++ 2010 Redistributable (x86)** - provides MSVC runtime components used by GTR2 on Windows 10/11+.
-- **`mfc100.dll`** (and matching VC++ 10 runtime set) - needed by `GTR2Dedicated.exe` under Wine (see runtime guide).
-
-For Wine validation we used native `d3dx9_31/41/42/43.dll` and `mfc42`/`mfc100` as needed; document exact DLL provenance when adding new ones. Do not bundle proprietary Microsoft DLLs in this repo.
+- **DirectX End-User Runtimes (June 2010)** - provides legacy DirectX 9-era runtime components: the full `d3dx9_24..43` set (20 files, including `d3dx9_31`), `d3dcompiler_43`, `d3dxof`, and `DSETUP.dll`. Direct imports: `GTR2.exe`/`GTR2Dedicated.exe` directly import `d3d9.dll`, `d3dx9_41.dll` and `binkw32.dll`; `GTR2Config.exe` directly imports `binkw32.dll`, `d3d9.dll`, `DSETUP.dll` and `COMCTL32.dll` (no direct D3DX9 or MFC100 import). Missing `DSETUP.dll`/`binkw32.dll` causes silent loader failure (`STATUS_DLL_NOT_FOUND`; use bounded `WINEDEBUG=+loaddll,+err`).
+- **Visual Studio 2010 (VC++ 10.0) SP1 x86 / Visual C++ 2010 Redistributable (x86)** - supplies game-dir runtime `mfc100.dll`/`msvcr`/`msvcp` components used by the tested Wine path and Windows 10/11+.
+- **Native runtime DLLs in the game sandbox** - `mfc100.dll`, `mfc42.dll`, `msvcr80/90.dll`, `msvcp80/90.dll`, `d3dx9_24..43`, `d3dcompiler_43`, `d3dxof`, `DSETUP.dll` and DXVK v3.2 x86 `d3d9.dll` are placed in the game sandbox root; the current standalone path does not require copying `mfc100.dll` into prefix `system32`/`syswow64`. Do not bundle proprietary Microsoft DLLs or DXVK binaries in this repo; obtain legal copies and verify hashes/provenance in the quickstart/manifest.
 
 ## Runtime validation (optional, experimental)
 
@@ -38,20 +38,34 @@ in `docs/runtime-validation.md` and `docs/wine-runtime-bootstrap.md`:
 
 - **Standalone Wine 11.22 modern-WoW64 + Vulkan** (user-local build, no root):
   `tools/bootstrap_wine_runtime.sh` builds it from the pinned source tarball
-  with MinGW-w64, Vulkan, X11, ALSA/PulseAudio and Xcomposite/XF86VidMode.
-  `wine_runtime_probe.py` + `tools/wine_probes/wine_probe.cpp` run layered
-  capability probes. The older user-local Wine 11.21 (`~/wine/bin/wine`) was
-  built without Vulkan and cannot run DXVK.
-- **Xvfb** with a private/persistent display (e.g. `Xvfb :77 ... &` and
-  `DISPLAY=:77`). `xvfb-run -a` did not reliably propagate `DISPLAY` to Wine.
-  Mesa llvmpipe (`LIBGL_ALWAYS_SOFTWARE=1`) or zink/lavapipe provides a GL
-  context; a Vulkan-enabled Wine enables the DXVK path.
-- **Native DirectX/VC++ DLLs** as needed: `mfc100.dll` (VC++ 2010 x86) for
-  `GTR2Dedicated.exe`/GTR2, native `d3dx9_*.dll`, and DXVK `d3d9.dll` for the
-  DXVK path. Not bundled; keep provenance and do not commit DLLs.
-- **`runtime_sandbox.py`** builds a safe overlay for substituted track files:
-  every written path is a real directory; untouched stock files stay symlinks.
-  Never write through a symlinked game-install path.
+  with MinGW-w64, Vulkan, X11, ALSA/PulseAudio and Xcomposite/XF86VidMode
+  (`~/wine-11.22-vulkan`; source/binary hashes in the quickstart). The older
+  user-local Wine 11.21 (`~/wine/bin/wine`) was built without Vulkan and cannot
+  run DXVK; it is historical/non-default. `wine_runtime_probe.py` +
+  `tools/wine_probes/wine_probe.cpp` run layered capability probes (they do not
+  provision a sandbox/overlay/Config.ini; see quickstart for scope/provisioning).
+- **Host runtime tools**: `Xvfb`, `xdpyinfo`, `xwininfo` (required for
+  display/evidence); Vulkan loader/ICD and a DXVK-capable GPU/driver (record
+  actual GPU/driver with `nvidia-smi`/`vulkaninfo`; tested GTX 1060 path);
+  ImageMagick `import`/`tesseract` optional; `libX11`/`libXtst` only for the
+  optional navigation helper. Use an explicit Xvfb display (e.g.
+  `Xvfb :79 -screen 0 1280x1024x24 -nolisten tcp`); `xvfb-run -a` did not
+  reliably propagate `DISPLAY` to Wine. `LIBGL_ALWAYS_SOFTWARE`/Mesa llvmpipe
+  and `Graphics=x11` are historical 11.21 advice, not current requirements.
+- **Native DirectX/VC++ DLLs**: full `d3dx9_24..43`, `d3dcompiler_43`,
+  `d3dxof`, `DSETUP.dll`, `mfc42`/`mfc100`, `msvcr80/90`, `msvcp80/90` and
+  DXVK v3.2 x86 `d3d9.dll` in the game-dir sandbox root. Not bundled; keep
+  provenance/hashes and do not commit DLLs. Watch the `DSETUP.dll`/stock
+  lowercase `dsetup.dll` case-collision copy hazard (see quickstart).
+- **`runtime_sandbox.py`** is an offline overlay helper for substituted
+  track/dedicated-server files: every written path is a real directory, root
+  `Config.ini` is now materialized as a real copy, `UserData` is real, and
+  `assert_no_mutable_symlinks()` checks Config.ini/UserData/substitutions (CLI
+  exits nonzero on mutable symlinks). For client/GTR2Config runs use the
+  canonical **full-copy** scratch sandbox (`rsync`/`cp -a`, never symlink tree);
+  never write through a symlinked game-install path. Known `/tmp/opencode`
+  runtime assets are mode `0700` owner-only and `/tmp` is disposable
+  (`systemd-tmpfiles` 10 days); another Unix UID must provision its own paths.
 - Runtime dependency/status classification, including why Wine is sufficient
   for user-mode debugging/instrumentation and when native Windows is still a
   separate reference platform: `docs/windows-dependency-classification.md`.

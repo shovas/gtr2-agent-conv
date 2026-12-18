@@ -1,10 +1,24 @@
-# Running GTR2 under Wine — reproducible setup and known limits
+# Running GTR2 under Wine — historical Wine 11.21/llvmpipe guide and known limits
 
-This guide records everything that was required to get `GTR2Dedicated.exe`
-and `GTR2.exe` running under Wine, so an agent or end-user can reproduce the
-setup without rediscovering it. It is a **runtime validation** guide, not a
-conversion guide: it does not claim that converted content is accepted in
-game.
+> **HISTORICAL GUIDE — not the current setup (updated 2026-12-18).** For the
+> canonical current end-to-end recipe (standalone **Wine 11.22 modern-WoW64 +
+> Vulkan + DXVK v3.2**, full-copy sandbox/overlay, prefix safety registry,
+> exact GTR2Config/GTR2 commands, PE/DLL hashes, evidence boundaries and
+> troubleshooting) start at **`docs/gtr2-wine-runtime-quickstart.md`** and run
+> `python3 tools/gtr2_wine_env.py --check` for read-only verification. The
+> sections below preserve the earlier Wine 11.21 / llvmpipe / UMU-Proton
+> experiments and old `mfc100` prefix/`Graphics=x11` advice; they are history,
+> not current requirements. In particular the old status table's "menu text
+> blank / no route into a driving session" was a Wine 11.21-era finding: the
+> current standalone Wine 11.22 + DXVK path renders the menu and completed
+> stock E1 full-lap and converted-car/stock-track E4 sessions (Wine runtime
+> evidence, not native Windows; see `docs/current-mission.md` for budgets and
+> remaining blockers such as E5 FAIL and FT-R2 2/<=2 crash blocker).
+
+This guide records what was required for earlier `GTR2Dedicated.exe`/`GTR2.exe`
+experiments under Wine 11.21/llvmpipe. It is a **historical runtime validation**
+guide, not a conversion guide, and does not claim converted content is accepted
+in game.
 
 > **2026-12-16 reassessment:** historical sections below record earlier
 > configurations and must not be read as a blanket claim that Wine cannot run
@@ -32,14 +46,23 @@ game.
 > confirmation and the converted-content matrix remain open. This is
 > Wine-runtime evidence, not native-Windows validation.
 
-Status at time of writing (see `docs/runtime-validation.md` for the full
-experiment log):
+Current verified status (2026-12-18, standalone Wine 11.22 + DXVK v3.2;
+see `docs/gtr2-wine-runtime-quickstart.md` and `docs/current-mission.md`):
 
-| Component | Status |
+| Component | Current status |
 |---|---|
-| `GTR2Dedicated.exe` | Runs a full session; reads GameData `.gdb`/`.trk`/`.hat`; accepts converted TRK/AIW. Never opens track mesh archives (also true for stock content). |
-| `GTR2.exe` client | Starts, reaches a D3D-initialised `CUBERealtime` window and loads UI archives. Menu text is blank; no route into a driving session has been found. |
-| Converted geometry | **Not verified in game.** |
+| `GTR2Config.exe` | Standalone probe rendered `"GTR2 Configuration"` dialog (4,083-color screenshot); interactive save/cancel/clean-exit mappings were **not** re-verified in the current path (historical 11.21/no-hardware save/cancel notes only). |
+| `GTR2.exe` client | Standalone Wine 11.22 + DXVK renders menu, sessions, monitor/cockpit; stock E1 full-lap PASS and converted Race07 BMW on stock Anderstorp E4 PASS (Wine runtime, not native Windows). |
+| Converted geometry | Converted-car/stock-track E4 PASS; E5 Velopark converted track attempt 4/4 FAIL; Formula Truck FT-R2 2/<=2 spent 0 remaining with post-load crash blocker (G102 paused/open); converted playability not generally proven. |
+
+**Historical status at time of writing (Wine 11.21/no-Vulkan/llvmpipe;
+superseded by current standalone status above):**
+
+| Component | Historical status (Wine 11.21) |
+|---|---|
+| `GTR2Dedicated.exe` | Ran a full session; read GameData `.gdb/.trk/.hat`; accepted converted TRK/AIW. Never opens track mesh archives (also true for stock). |
+| `GTR2.exe` client | Old Wine 11.21 build reached a D3D window but menu text was blank and no route into a driving session was found. |
+| Converted geometry | Not verified in game at that time. |
 
 ## 1. Prerequisites
 
@@ -170,25 +193,40 @@ run with `WINEDLLOVERRIDES='d3dx9_41=n'`. It removes the
 `d3dx_load_pixels_from_pixels Unhandled filter 0x4` fixmes (29 → 0) but does
 **not** restore readable menu text.
 
-## 5. Never write through the read-only install
+## 5. Never write through the read-only install (current clarification)
 
 A past incident damaged two stock files because a sandbox event directory was
-a symlink into the game install. Use the helper that creates real directories
-for every mutable path:
+a symlink into the game install. **For GTR2 client/GTR2Config use the canonical
+full-copy scratch sandbox (`rsync`/`cp -a`; never assemble a client tree from
+symlinks) in `docs/gtr2-wine-runtime-quickstart.md`.** GTR2Config writes the
+game-folder `Config.ini`; if that path is a symlink into the read-only install,
+saving can mutate the stock install.
+
+`runtime_sandbox.py` is retained as an **offline/dedicated overlay helper**. It
+now materializes root `Config.ini` as a real copy when present (and `UserData`
+plus substitution ancestors as real paths), and `assert_no_mutable_symlinks()`
+checks `Config.ini`, `UserData`, substitutions and optional extra mutable paths;
+its CLI exits nonzero if mutable symlinks remain. It still symlinks other
+untouched game-root files, so do **not** use it as the client/GTR2Config recipe:
 
 ```sh
+# Offline overlay helper only (not the client full-copy recipe):
 python3 runtime_sandbox.py /path/to/GTR2 ${TMPDIR:-/tmp}/opencode/sandbox \
   --substitute GameData/Locations/Hockenheim/NTHockenheim.trk=/path/to/converted.trk
 ```
 
-It symlinks untouched stock files, writes substituted files into real
-directories, creates a real `UserData/` with `DedicatedServer.ini`, and can
-be checked with:
-
 ```python
 from runtime_sandbox import assert_no_mutable_symlinks
 assert assert_no_mutable_symlinks(dest, substituted_paths) == []
+assert_no_mutable_symlinks(dest, mutable=["GameData/Locations/Event"]) == []
 ```
+
+The historical `docs/wine-runtime-guide.md` prerequisites above (Wine 11.21 at
+`~/wine/bin/wine`, Mesa `LIBGL_ALWAYS_SOFTWARE=1`, `Graphics=x11`, copying
+`mfc100.dll` into prefix `system32`/`syswow64`) are superseded by the
+standalone Wine 11.22 + DXVK quickstart; the troubleshooting table below is
+retained as historical context and its current-path entries are summarized in
+§8 of `docs/gtr2-wine-runtime-quickstart.md`.
 
 ## 6. Dedicated server — repeatable session
 

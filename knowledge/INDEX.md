@@ -27,7 +27,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 | Sports Car GT Scene.mas configs | `scgt_scene.py`, `scgt_track_to_gtr2.py`, `scgt_aiw_mapping.py`, CUBEASF `.scn`, old AIW slots/waypoints, `.prt`, GDB/TRK conversion, old-schema AIW mapping blockers | Parsing/converting/classifying archive-only SCGT track configs | `scgt_scene.py`, `scgt_track_to_gtr2.py`, `scgt_aiw_mapping.py`, archive `scgt_scene_mas_probe_20261216.json`, `scgt_track_conversion_20261216.json`, `scgt_track_all_layouts_20261216.json`, `scgt_aiw_mapping_20261216.json`, `scgt_aiw_expanded_target_evidence_20261216.json` |
 | F1C/NT2004 RAR config archives | `config_archive.py`, `vehicle_batch.py`, `rar_track_to_gtr2.py`, `track_to_gtr2.py`, `main.dmp` RAR4, F1C/NT2004 `.veh/.hdv/.ini/.gen/.tbc` + track SCN/AIW/GDB/CAM/CIN overlays | Full F1C 44/44 roots/88 cars and NT2004 68/68 roots/68 cars batches; full F1C 67/67 and NT2004 37/37 track-overlay layout batches | `config_archive.py`, `vehicle_batch.py`, `rar_track_to_gtr2.py`, archive `f1c_all_vehicles_20261216.json`, `nt2004_all_vehicles_20261216.json`, `f1c_track_config_overlay_20261216.json`, `nt2004_track_config_overlay_20261216.json`, `material_warning_triage_f1c_nt2004_20261216.json`, `harness_f1c_sepang_20261216.json`, `harness_nt2004_pocono_20261216.json`, `track_audit_harness_f1c_nt2004_20261216.json`, `install_tree_multititle_f1c_nt2004_20261216.json` |
 | Physics compatibility matrix | source vs GTR2 key/range envelopes, `physics_compat_report.py --markdown`, gMb/JCA decrypt | Checking physics ranges/units before rescaling | [physics-compatibility.md](../docs/physics-compatibility.md) |
-| Runtime under Wine | VIDEOMODE crash, Xvfb, mfc100, D3DX, DXVK, Vulkan (working: GTX 1060 device created), dedicated server, UI automation, GTR2Config save/cancel/WM_COMMAND, null+0x36E/check_object_access, GdiSharedHandleTable, create_device_manager, standalone WoW64 11.22 | Any runtime validation or game-acceptance work | [topics/runtime-wine.md](topics/runtime-wine.md), [docs/runtime-fault-debugging.md](../docs/runtime-fault-debugging.md), [docs/wine-runtime-bootstrap.md](../docs/wine-runtime-bootstrap.md) |
+| Runtime under Wine | Canonical current setup quickstart, standalone Wine 11.22 modern-WoW64 + Vulkan + DXVK v3.2, full-copy sandbox/overlay, prefix safety registry, PE imports/DLL hashes/DSETUP case collision, VIDEOMODE crash, Xvfb, mfc100, D3DX, Vulkan (GTX 1060), dedicated server, UI automation, GTR2Config evidence boundary/save/cancel, null+0x36E, GdiSharedHandleTable, create_device_manager, `tools/gtr2_wine_env.py` read-only check/manifest | Any runtime setup/validation or game-acceptance work; reproducing GTR2/GTR2Config under Wine | [docs/gtr2-wine-runtime-quickstart.md](../docs/gtr2-wine-runtime-quickstart.md), `tools/gtr2_wine_env.py`, [topics/runtime-wine.md](topics/runtime-wine.md), [docs/runtime-fault-debugging.md](../docs/runtime-fault-debugging.md), [docs/wine-runtime-bootstrap.md](../docs/wine-runtime-bootstrap.md) |
 | Windows-dependency classification | category A-E, Wine-viable N17/N18, native-Windows reference, Wine vs native acceptance, standalone runtime probes | Deciding whether a runtime task actually requires Windows; scoping runtime blockers precisely | [docs/windows-dependency-classification.md](../docs/windows-dependency-classification.md), `wine_runtime_probe.py`, `tools/wine_probes/wine_probe.cpp` |
 | gog2portable runtime reference | UMU-Proton, steamrt4, DXVK, Xvfb readiness, frame capture, NVIDIA 32-bit ICD, pitfalls | Reusing proven wine/proton/dxvk/xvfb patterns from agentshare/gog2portable | [topics/gog2portable-runtime-reference.md](topics/gog2portable-runtime-reference.md) |
 | gtr2.1 runtime reference | GE-Proton11-15, umu 1.4.0, steamrt4, DXVK v3.2 d3d9.dll, Xvfb :99, timeouts, B2B world | Comparing proven GTR2 Wine/Proton runtime setup from agentshare-gtr2.1 (read-only reference repo) | [topics/gtr2.1-runtime-reference.md](topics/gtr2.1-runtime-reference.md) |
@@ -75,8 +75,10 @@ original source listed in `SOURCES.md` for authoritative detail.
   ancestry; see `negative-results.md`.
 - **Producer/consumer tracing beats statistics** — it resolved the `VIDEOMODE`
   crash and the HAT grammar.
-- **Corpus integrity is strict.** Never write into `../` game installs; use
-  `runtime_sandbox.py` for overlays.
+- **Corpus integrity is strict.** Never write into `../` game installs; use a
+  full-copy scratch sandbox for GTR2 client/GTR2Config (see
+  `docs/gtr2-wine-runtime-quickstart.md`); `runtime_sandbox.py` is an offline
+  overlay helper that copies root `Config.ini` real and rejects mutable symlinks.
 
 ## Quick navigation by question
 
@@ -84,7 +86,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 - "Why does the client crash/not start a session?" → `runtime-wine.md` + `docs/runtime-fault-debugging.md` (null+0x36E chain)
 - "What is left to convert / how complete is each sim?" → `docs/conversion-matrix.md`, `docs/simulator-coverage.md`, `docs/current-mission.md` §2/§12/§13
 - "How do I bound a long or parallel run?" → `docs/resource-limits.md`
-- "How do I reproduce the runtime sandbox?" → `docs/gtr2-runtime-setup.md`
+- "How do I set up/reproduce GTR2 + GTR2Config under Wine?" → `docs/gtr2-wine-runtime-quickstart.md` + `tools/gtr2_wine_env.py --check` (historical UMU recipe: `docs/gtr2-runtime-setup.md`)
 - "What should I work on next / how do we resume after cleanup?" → `docs/current-mission.md` §13 (comprehensive N1–N34 plan; §13.4.1 remaining N1–N23 work, §13.4.2 N24–N34 cards, §13.4.3 sprint order), §10 queue, §12 records (historical `docs/next-plan.md` redirects there)
 - "What happened to scratch / was a deleted file kept, and how do I rebuild it?" → `tmp-cleanup-archive.md`, `docs/tmp-cleanup-20261214.md`, `docs/tmpdir-policy.md`
 - "How did the 2026-12-15 TMPDIR→/tmp migration work / what changed outside git / what remains?" → `tmpdir-migration-20261215.md`, `tmpdir-policy.md`
@@ -93,7 +95,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 - "What principles guide agent behavior, judgment, and work style?" → `WISDOM.md`, `docs/AGENT_EXECUTION_DISCIPLINE.md`
 - "Has this hypothesis already failed?" → `negative-results.md`
 - "What does the dashboard actually claim?" → `conversion_status.py`, `docs/current-mission.md` §2/§13 (SUMMARY.md retired pointer)
-- "How do I reproduce runtime validation?" → `docs/wine-runtime-guide.md`, `runtime-wine.md`, `docs/wine-runtime-bootstrap.md`
+- "How do I reproduce runtime validation?" → `docs/gtr2-wine-runtime-quickstart.md`, `runtime-wine.md`, `docs/wine-runtime-bootstrap.md` (historical logs: `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`)
 - "Does this runtime task really need native Windows?" → `docs/windows-dependency-classification.md`, `wine_runtime_probe.py`
 - "How do I run tests safely?" → `testing-tooling.md`, `docs/testing-protocol.md`
 - "Where did we leave off?" → `docs/handoff-20261215.md` (current handoff: TMPDIR `/tmp` migration state, stop point, test state, commits ahead, next moves; earlier 15:25 pause snapshot in appendix); older history in `docs/status-handoff.md`

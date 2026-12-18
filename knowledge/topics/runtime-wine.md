@@ -1,5 +1,34 @@
 # Runtime under Wine
 
+## Current canonical setup (2026-12-18; start here)
+
+- **Canonical runbook:** `docs/gtr2-wine-runtime-quickstart.md` — standalone
+  Wine 11.22 modern-WoW64 + Vulkan + DXVK v3.2, full-copy sandbox/overlay,
+  prefix safety registry, PE direct-vs-transitive DLL truth/hashes, `DSETUP.dll`
+  vs stock `dsetup.dll` case-collision hazard, current-vs-historical GTR2Config
+  evidence boundary, exact GTR2Config/GTR2 env/Xvfb/overrides/cleanup commands,
+  probe scope/window-size facts, `/tmp/opencode` 0700/disposable limits,
+  dynamic GPU/driver recording, troubleshooting.
+- **Read-only helper/manifest:** `python3 tools/gtr2_wine_env.py --check`
+  (`--json`, `--print-env`, `--dry-run`; never launches games/Wine/Xvfb) and
+  `../gtr2-project-archive/runtime-evidence/wine-environment-20261218/environment_manifest.json`.
+- **Verified 2026-12-18 read-only audit:** Wine `11.22` binary sha `5acd...`,
+  wineserver sha `4b33...`, source sha `f172e9...`; prefix safety registry
+  AeDebug no-op both hives/WineDbg AutoDebugger=0/ShowCrashDialog=0/
+  ALSAOutputDevices=null, no `Graphics=x11`, no prefix `mfc100`, prefix builtin
+  d3d9 differs from game-dir DXVK v3.2 `6db168...`; stock EXEs match sandbox
+  unpatched (`GTR2.exe 0d355d...`, `GTR2Config.exe 9f1846...`); `GTR2Config`
+  directly imports binkw32/d3d9/DSETUP/COMCTL (no direct d3dx9/mfc100),
+  `GTR2` directly imports d3dx9_41/d3d9/binkw32/mss32/Net; overlay `d3dx9_31`
+  present (old list omission corrected); uppercase `DSETUP.dll` 95,576 B
+  `2a61...` coexists with stock lowercase `dsetup.dll` 35,328 B `0fdf...`;
+  sandbox full copy 0 symlinks; `/tmp/opencode` dirs `0700` owner-only;
+  drive-independent dynamic GPU record `GTX 1060 6GB, 580.196.11` (do not
+  hard-code old patch number). GTR2Config current standalone probe verified
+  dialog render only; old save/cancel/VRAM-gate notes are historical 11.21/
+  no-hardware evidence. No runtime/acceptance budget spent; Wine runtime is
+  not native Windows validation.
+
 ## Standalone Wine 11.22 runtime restored (verified 2026-12-16)
 
 A user-local modern-WoW64 + Vulkan Wine 11.22 build (`~/wine-11.22-vulkan`) was
@@ -96,7 +125,7 @@ Wine runtime validation, not native-Windows validation.
 > `wine_runtime_probe.py`). The old host Wine 11.21 build was fault-free but
 > compiled without Vulkan; its failure does not reject all Wine builds.
 
-## Working runtime method (verified: UMU-Proton + DXVK + Vulkan)
+## Historical runtime method (UMU-Proton + DXVK + Vulkan; superseded by standalone Wine 11.22)
 
 This stack HAS produced a working GTR2 client (menus, cockpit, laps) and
 Vulkan device creation on this host. Do not conclude "no Vulkan" from the
@@ -242,7 +271,7 @@ Config.ini is not a workaround - its gMa header carries a content hash, so a han
 edit makes GTR2 re-run the configurator. Next: copy a known-good Config.ini/UserData
 from a working prefix, or make the configurator render (needs a Vulkan-enabled Wine).
 
-Sources: `runtime_sandbox.py`, `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`, `docs/runtime-acceptance-plan.md`.
+Sources: `docs/gtr2-wine-runtime-quickstart.md`, `tools/gtr2_wine_env.py`, `runtime_sandbox.py`, `docs/wine-runtime-bootstrap.md`, historical `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`, `docs/gtr2-runtime-setup.md`, `docs/runtime-acceptance-plan.md`.
 
 ## Playability Phase 0 forensic audit (2026-12-18, guidance G088)
 

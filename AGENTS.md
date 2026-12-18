@@ -94,7 +94,10 @@ Automatically Git commit each successful, verified, logically coherent change us
   `ghost_align.py`, `gzip_simbin_tool.py`, `fxm_tool.py`, `media_tool.py`,
   `anm_format.py`, `vrl_to_gmt.py`, `gtr1_to_gmt.py`, `batch_convert.py`,
   `validate_conversion.py`, `corpus_diff.py`, `validate_materials.py`,
-  `conversion_status.py`, `runtime_sandbox.py`, `tmp_paths.py` (central scratch
+  `conversion_status.py`, `runtime_sandbox.py` (offline overlay helper; root
+  `Config.ini` is copied real and mutable symlinks rejected — use full-copy
+  sandbox for client/GTR2Config), `tools/gtr2_wine_env.py` (read-only Wine
+  environment check/print-env/dry-run helper; never launches games), `tmp_paths.py` (central scratch
   root/random output helpers), `hat_safety.py` (HAT leaf-triangle safety metrics),
   `archive_manifest_sync.py` (sync archive MANIFEST/README counts). Usage:
   `FEATURES.md`.
@@ -102,7 +105,13 @@ Automatically Git commit each successful, verified, logically coherent change us
 ## Key locations
 All `../` game installs are **read-only references**: never copy game data,
 binaries, or third-party code into this repo. Verification uses an isolated
-sandbox (`runtime_sandbox.py`); see `docs/wine-runtime-guide.md`.
+sandbox; for GTR2/GTR2Config under Wine start with the canonical
+`docs/gtr2-wine-runtime-quickstart.md` (full-copy scratch sandbox; never symlink
+a client tree) and run `python3 tools/gtr2_wine_env.py --check` for read-only
+environment checks. Historical guides (`docs/wine-runtime-guide.md`,
+`docs/gtr2-runtime-setup.md`) are not current defaults; `runtime_sandbox.py` is
+an offline overlay helper whose mutable `Config.ini`/UserData handling is safe
+but it still symlinks other untouched files.
 - Reference corpora live as siblings of `project/` or under `../isimotor/`;
   `corpus_paths.CORPUS_ROOT` resolves both. Never symlink or copy game data to
   bridge layouts. Scratch runtime sandboxes: check disk space, copy the whole
@@ -163,8 +172,10 @@ user-meaningful. Documentation accuracy completes a task.
 - `DEPENDENCIES.md`: external tools/versions/install/config, required vs optional.
 - `docs/format-findings.md`: verified format/RE findings (check first for similar
   formats). Also: `docs/open-issues-research.md` (log), `docs/reverse-engineering-playbook.md`
-  (techniques), `docs/negative-results-index.md` (negatives), `docs/runtime-validation.md`
-  + `docs/wine-runtime-guide.md` (runtime), `docs/testing-protocol.md` (tests).
+  (techniques), `docs/negative-results-index.md` (negatives), `docs/gtr2-wine-runtime-quickstart.md`
+  + `docs/wine-runtime-bootstrap.md` + `knowledge/topics/runtime-wine.md` (current
+  runtime setup/build/evidence; historical `docs/runtime-validation.md`,
+  `docs/wine-runtime-guide.md`, `docs/gtr2-runtime-setup.md`), `docs/testing-protocol.md` (tests).
 - **Binary debugging/RE/disassembly must be documented thoroughly and durably.**
   Every EXE/DLL/binary debugging, disassembly, or reverse-engineering finding is
   cumulative project knowledge: record target identity/version/hash, loaded-base

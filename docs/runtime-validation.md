@@ -1,11 +1,23 @@
-# Runtime validation status (historical log, 2026-11-27 onward)
+# Runtime validation status (historical chronological log, 2026-11-27 onward)
 
-Goal: observe GTR2 actually loading converted content. Status: **partial** —
-`GTR2Dedicated.exe` runs a full session that consumes converted TRK/AIW, and
-`GTR2.exe` starts with a working D3D context, but no client session has been
-entered and converted geometry has not been loaded. Earlier notes in this
-file about "D3D window creation fails" were superseded by the persistent-Xvfb
-and `VIDEOMODE` findings below.
+> **Current status (updated 2026-12-18):** for the current working setup start
+> with **`docs/gtr2-wine-runtime-quickstart.md`** (standalone Wine 11.22
+> modern-WoW64 + Vulkan + DXVK v3.2; read-only check
+> `tools/gtr2_wine_env.py --check`). This file is a historical experiment log;
+> early "no client session/driving" and Wine 11.21/UMU-Proton findings below
+> were superseded by later standalone Wine 11.22 evidence (15/15 probes, stock
+> E1 full-lap PASS, converted-car/stock-track E4 PASS, E5 FAIL, FT-R2
+> 2/<=2 crash blocker; Wine runtime, not native Windows). The 2026-12-16
+> standalone GTR2Config probe verified dialog render only (4,083 colors), not
+> interactive save/cancel/clean-exit; the 2026-12-02 save/cancel notes below are
+> historical 11.21/no-hardware evidence.
+
+Historical goal: observe GTR2 actually loading converted content. Historical
+status at the time of the early log: **partial** —
+`GTR2Dedicated.exe` ran a full session consuming converted TRK/AIW, and the old
+Wine 11.21 `GTR2.exe` reached a D3D context without entering a client session.
+Earlier notes here about "D3D window creation fails" were superseded by the
+persistent-Xvfb and `VIDEOMODE` findings below and later runtime evidence.
 
 > **2026-12-16 scope note:** this file is a chronological experiment log; early
 > entries (and the 2026-11-27 statements about no client renderer/input route)
@@ -17,7 +29,7 @@ and `VIDEOMODE` findings below.
 > `docs/wine-runtime-bootstrap.md` / `docs/windows-dependency-classification.md`.
 > Do not use a Wine-specific failure here to conclude native Windows is required.
 
-For a reproducible, end-user-facing setup recipe, see `docs/wine-runtime-guide.md`.
+For the canonical current end-to-end setup, see `docs/gtr2-wine-runtime-quickstart.md`; `docs/wine-runtime-guide.md` and this log are historical.
 
 ## Environment discovered
 
@@ -429,14 +441,20 @@ path was found; Wine itself reports "built without Vulkan support" as before.
 
 ## Safe sandbox builder (2026-11-27)
 
-`runtime_sandbox.build_sandbox()` codifies the substituted-file workflow:
-every ancestor of a substituted path becomes a **real directory**, untouched
-files elsewhere are symlinks into the read-only install, and `UserData` is
-always real with a `DedicatedServer.ini` written from the verified key schema.
-`assert_no_mutable_symlinks()` checks those writable locations. Verified that
-the stock install is untouched, substituted bytes land in the sandbox, and
-siblings remain symlinks. CLI: `python3 runtime_sandbox.py GAME_DIR TARGET
---substitute REL=FILE`. Unit tests: `tests/test_runtime_sandbox.py`.
+`runtime_sandbox.build_sandbox()` codifies the historical substituted-file
+workflow: every ancestor of a substituted path becomes a **real directory**,
+root `Config.ini` is now materialized as a **real copy** (never a symlink into
+the read-only install), `UserData` is always real with a `DedicatedServer.ini`
+written from the verified key schema, and untouched files elsewhere remain
+symlinks. `assert_no_mutable_symlinks()` checks `Config.ini`, `UserData`,
+substituted paths/ancestors and optional extra mutable paths; the CLI now exits
+nonzero if mutable symlinks remain. Verified that the stock install is
+untouched, substituted bytes/Config.ini copies land in the sandbox, and siblings
+remain symlinks. **Client/GTR2Config caveat:** this helper still symlinks other
+untouched files, so use the canonical full-copy scratch sandbox in
+`docs/gtr2-wine-runtime-quickstart.md` for client/GTR2Config runs. CLI:
+`python3 runtime_sandbox.py GAME_DIR TARGET --substitute REL=FILE`. Unit tests:
+`tests/test_runtime_sandbox.py`.
 
 
 ## Reproduced with the safe sandbox builder; Boot Client negative (2026-11-27)
@@ -630,7 +648,15 @@ on this image-less session). **No client session was entered and no converted
 geometry was loaded; in-game acceptance is not claimed.** A readable
 GE-Proton/DXVK stack or a native-Windows run remains the unblock.
 
-### GTR2Config.exe standalone save/cancel probe (2026-12-02, scratch Wine)
+### GTR2Config.exe standalone save/cancel probe (2026-12-02, scratch Wine; historical)
+
+> **Evidence boundary (updated 2026-12-18):** these save/cancel/WM_COMMAND/
+> VRAM-gate results are historical Wine 11.21/no-hardware observations. The
+> current 2026-12-16 standalone Wine 11.22 probe verified only that
+> `GTR2Config.exe` opened/rendered `"GTR2 Configuration"` (window
+> 467x375+278+209; 4,083 colors) and then terminated the process group; do not
+> present old save/cancel mappings as freshly verified current behavior. See
+> `docs/gtr2-wine-runtime-quickstart.md` §5.
 
 Bounded scratch probe (no repo game-data changes; read-only `../isimotor/GTR2Steam/GTR2Config.exe` copied to scratch). Scratch: `${TMPDIR:-/tmp}/opencode/gtr2_gpu_probe/sandbox/GTR2Config.exe` with only `0x53C0 0x7D→0xEB` patch, `WINEPREFIX=${TMPDIR:-/tmp}/opencode/gtr2_gpu_probe/wineprefix_gtr2config_alone`, `DISPLAY=:79` (Xvfb), `WINEDEBUG=-all`, `WINEDLLOVERRIDES=mscoree=d;mshtml=d;d3dx9_31=n;d3dx9_41=n`, Wine 11.21 (`~/wine/bin/wine`), native `d3dx9_31.dll`/`d3dx9_41.dll`/`mfc100.dll` in sandbox. No `Hardware Error` observed in save/cancel logs.
 

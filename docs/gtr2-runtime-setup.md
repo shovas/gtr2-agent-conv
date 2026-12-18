@@ -1,6 +1,23 @@
-# GTR2 runtime sandbox setup (from read-only reference)
+# GTR2 runtime sandbox setup (historical UMU-Proton recipe; not the current default)
 
-How to set up a runnable GTR2 sandbox for Wine/Proton/DXVK testing without modifying the reference install.
+> **HISTORICAL GUIDE (updated 2026-12-18).** The canonical current setup is
+> **`docs/gtr2-wine-runtime-quickstart.md`** (standalone Wine 11.22
+> modern-WoW64 + Vulkan + DXVK v3.2, full-copy sandbox, prefix safety registry,
+> GTR2Config/GTR2 commands, hashes/evidence boundaries/troubleshooting). This
+> file preserves the earlier UMU-Proton + steamrt4 recipe, old UMU env vars,
+> old exe patches and historical blockers for comparison; those are **not**
+> current requirements. Current sandbox `GTR2.exe`/`GTR2Config.exe` are stock
+> unpatched (`0d355d...`/`9f1846...`); old `d3dx9` list omitted `d3dx9_31`
+> (the full DirectX set is `d3dx9_24..43`) and is corrected below. The old
+> GTR2Config save/cancel observations in this file are historical 2026-12-02
+> Wine 11.21/no-hardware evidence; the 2026-12-16 standalone probe verified only
+> dialog rendering (`"GTR2 Configuration"`, 4,083 colors) and terminated the
+> process group. `/tmp/opencode` assets are `0700` owner-only and `/tmp` is
+> disposable (`systemd-tmpfiles` 10 days); another Unix UID must provision its
+> own private paths.
+
+How to set up a runnable GTR2 sandbox for the historical Wine/Proton/DXVK
+experiments without modifying the reference install.
 
 > **2026-12-16 runtime reassessment:** this guide preserves the historical
 > UMU-Proton + steamrt4 + DXVK sandbox recipe (which earlier produced menus,
@@ -45,15 +62,15 @@ cp -a "${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay/." "$DST/"
 
 ## Required runtime DLLs (missing from stock GTR2Steam copy)
 Copy from the preserved overlay (`${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay/`) into the new sandbox (`cp -a "${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay/." "$DST/"`, or copy individual files):
-`d3dx9_24..30,32..43.dll`, `d3dcompiler_43.dll`, `d3dxof.dll`, `mfc42.dll`, `mfc100.dll`, `msvcr80.dll`, `msvcr90.dll`, `msvcp80.dll`, `msvcp90.dll`, `DSETUP.dll` (DirectX June 2010) and DXVK `d3d9.dll`.
-Without these, Proton may exit silently with no trace/minidump.
+`d3dx9_24..43.dll` (20 files; corrected: includes `d3dx9_31.dll`, which the old list omitted), `d3dcompiler_43.dll`, `d3dxof.dll`, `mfc42.dll`, `mfc100.dll`, `msvcr80.dll`, `msvcr90.dll`, `msvcp80.dll`, `msvcp90.dll`, `DSETUP.dll` (DirectX June 2010) and DXVK `d3d9.dll`.
+Without these, Proton may exit silently with no trace/minidump. Current standalone path: keep the overlay uppercase `DSETUP.dll` (95,576 B, sha `2a61...`) distinct from stock lowercase `dsetup.dll` (35,328 B, sha `0fdf...`) and verify hashes after copy; see quickstart §4.2.
 
 ## Config/UserData
 - Stock GTR2Steam config may not boot cleanly with this harness; the overlay copies the known-working `Config.ini` and `UserData/Shovas/{Shovas.PLR,Shovas.gal}` plus `UserData/DedicatedServer.ini` from `${TMPDIR:-/tmp}/opencode/gtr2_runtime_overlay/`.
 - Check PLR consistency before unattended runs: `Track File` and `AI Database File` must match the same track (mismatch found: Magny-Cours track + Hockenheim AIW).
 
-## Minimal verified sandbox exe patches (rebuild from `GTR2.exe.bak`)
-Applied in scratch sandbox only (reversible): `0x44ae0a` mbr14 reset, `0x53a21e` div0 guard, `0x548fab` null sound guard, `0x44a2d8` null pos-and-ori early return, `0x5613d9` null telemetry guard, `0x561020` no-op telemetry write. These move crashes forward but are not a valid in-game fix.
+## Historical minimal sandbox exe patches (not used on current path)
+**Historical only:** earlier scratch experiments applied reversible patches (`0x44ae0a` mbr14 reset, `0x53a21e` div0 guard, `0x548fab` null sound guard, `0x44a2d8` null pos-and-ori early return, `0x5613d9` null telemetry guard, `0x561020` no-op telemetry write). These moved old crashes forward but are **not** a valid in-game fix and are **not** used by the current standalone Wine 11.22 path; current sandbox `GTR2.exe` matches stock unpatched hash `0d355d...`. Do not patch binaries as setup guidance.
 
 ## Run (menu)
 ```bash
@@ -94,7 +111,7 @@ a probe. Keep `ulimit -u` as the hard guarantee. Details: `docs/resource-limits.
 - `GTR2_d3d9.log` grows beyond init-only.
 - `UserData/Log/trace.txt` reaches `Game::Setup()` / `Options::Setup()`.
 
-## Known blocker (unattended race)
+## Historical known blocker (unattended race; not current standalone path)
 `+skipoptions` with current PLR crashes `0xc0000005 @ 0x454c1d/0x44fe84` with uninitialized `g_hdvVehicle` (`PlayerFile::Restart()`). A valid car+track race must be selected/saved first (menu navigation or known-good PLR).
 
 ## Autonomous menu navigation (X11/Xvfb, no xdotool)
@@ -179,9 +196,20 @@ PLR consistency matters: Track File and AI Database File must match (e.g. Anders
 
 Same-session Windows SendInput works via `steamrt4/run -- proton wine ...` with correct `.../pfx` prefix (wineserver-connected), but popup confirm still required; nsenter into pressure-vessel container fails unprivileged (`nsenter: reassociate to namespace 'ns/user' failed: Invalid argument`).
 
-## GTR2Config.exe (Wine/Proton + Xvfb) — verified notes
+## GTR2Config.exe (Wine/Proton + Xvfb) — historical notes + evidence boundary
 
-**Status:** runs (GUI dialog visible) in the same UMU/Proton+DXVK+Xvfb environment as GTR2.exe.
+> **2026-12-18 evidence boundary:** the current standalone 2026-12-16 probe
+> opened/rendered `"GTR2 Configuration"` (window 467x375+278+209; 4,083 colors)
+> under Wine 11.22 + DXVK/native overrides and then terminated the process
+> group. It did **not** verify interactive OK-save field mappings, Cancel exit
+> 255, or clean exit in the standalone path. The detailed save/rewrite/UI
+> mapping notes below came from the historical 2026-12-02 Wine 11.21/no-hardware
+> probe and are retained as historical context, not current requirements. For
+> the current workflow see `docs/gtr2-wine-runtime-quickstart.md` §5: back up
+> `Config.ini`, prefer manual edits for unattended runs, diff after any save,
+> and re-check `VIDEOMODE`.
+
+**Status:** historically ran (GUI dialog visible) in the UMU/Proton+DXVK+Xvfb environment as GTR2.exe; current standalone path verified dialog rendering only (see boundary note above).
 
 ### What it needs
 - **DirectX runtime dependency:** `GTR2Config.exe` imports `DSETUP.dll` (DirectSetup, DirectX End-User Runtimes June 2010). Missing `DSETUP.dll` (or `binkw32.dll` in a stripped copy) causes silent loader failure (`STATUS_DLL_NOT_FOUND`, seen with `WINEDEBUG=+loaddll,+err`). Fix by providing DirectX June 2010 runtime components (and do not strip `binkw32.dll`).

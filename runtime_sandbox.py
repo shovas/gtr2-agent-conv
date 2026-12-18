@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
-"""Build a safe GTR2 runtime sandbox from a read-only game install.
+"""Build a safe GTR2 runtime sandbox/overlay from a read-only game install.
 
-The sandbox overlays a game install in a temporary directory. Stock files are
-referenced by symlink; any file that will be *written* (substituted config or
-track files, `DedicatedServer.ini`) lives in a **real directory**, so a
-mistaken ``rm``/``cp`` cannot mutate the read-only reference install.
+The helper is intended for offline/dedicated-server and substituted-file
+experiments. Stock files are referenced by symlink; any file that will be
+*written* (substituted config/track files, root ``Config.ini``,
+``DedicatedServer.ini``/UserData) is a **real file/directory**, so a mistaken
+``rm``/``cp`` or GTR2Config save cannot mutate the read-only reference install.
+
+**Client/GTR2Config warning:** for real client/GTR2Config runs the canonical
+procedure is a full-copy scratch sandbox (``cp -a``/``rsync``, never a
+symlink tree) as documented in ``docs/gtr2-wine-runtime-quickstart.md``.
+``Config.ini`` is materialized as a real copy here as a defense-in-depth fix,
+but other game-root files remain symlinks in this offline overlay helper.
 
 This encodes the rule learned from an incident where a symlinked event
 directory was written through, damaging two stock files.
@@ -12,8 +19,13 @@ directory was written through, damaging two stock files.
 from __future__ import annotations
 
 import argparse
+import shutil
 import sys
 from pathlib import Path
+
+# Game-root files that the client/GTR2Config may rewrite. They must always be
+# real copies in the overlay, never symlinks into the read-only install.
+MUTABLE_ROOT_FILES = ("Config.ini",)
 
 # Keys used by GTR2Dedicated.exe, extracted from its embedded strings.
 INI_SETTINGS = {
@@ -65,8 +77,11 @@ def build_sandbox(game_root: str | Path, target: str | Path,
 
     ``substitutions`` maps relative paths (e.g.
     ``GameData/Locations/Hockenheim/NTHockenheim.trk``) to replacement bytes.
-    Every ancestor of a substituted file is a real directory; untouched
-    siblings and root files are symlinks into the read-only install.
+    Every ancestor of a substituted file is a real directory; game-root
+    :data:`MUTABLE_ROOT_FILES` (notably ``Config.ini``) are real copies when
+    present, and ``UserData`` is always real. Other untouched siblings/root
+    files are symlinks into the read-only install; use a full-copy sandbox for
+    client/GTR2Config runs.
     """
     source = Path(game_root).resolve()
     dest = Path(target).resolve()
@@ -90,7 +105,16 @@ def build_sandbox(game_root: str | Path, target: str | Path,
             target_path = dest / rel_child
             if rel_child in substitutions:
                 target_path.parent.mkdir(parents=True, exist_ok=True)
+                if target_path.is_symlink():
+                    target_path.unlink()
                 target_path.write_bytes(substitutions[rel_child])
+                continue
+            if rel_child in MUTABLE_ROOT_FILES and child.is_file():
+                target_path.parent.mkdir(parents=True, exist_ok=True)
+                if target_path.is_symlink():
+                    target_path.unlink()
+                if not target_path.exists():
+                    shutil.copy2(child, target_path)
                 continue
             if rel_child in mutable_dirs:
                 if child.is_dir():
@@ -105,20 +129,20 @@ def build_sandbox(game_root: str | Path, target: str | Path,
                 target_path.symlink_to(child)
 
     link_tree(source)
-
-    link_tree(source)
     # UserData is always mutable: it holds the server config and logs.
     user = dest / "UserData"
     if user.is_symlink():
         user.unlink()
     user.mkdir(parents=True, exist_ok=True)
     write_ini(user / "DedicatedServer.ini", ini_settings)
-    for child in sorted((source / "UserData").iterdir()):
-        if child.name == "DedicatedServer.ini":
-            continue
-        link = user / child.name
-        if not link.exists():
-            link.symlink_to(child)
+    source_user = source / "UserData"
+    if source_user.is_dir():
+        for child in sorted(source_user.iterdir()):
+            if child.name == "DedicatedServer.ini":
+                continue
+            link = user / child.name
+            if not link.exists() and not link.is_symlink():
+                link.symlink_to(child)
     return dest
 
 
@@ -201,16 +225,21 @@ def patch_client_config(data: bytes) -> bytes:
 
 
 def assert_no_mutable_symlinks(root: str | Path,
-                               substituted: list[str] | None = None) -> list[str]:
+                               substituted: list[str] | None = None,
+                               mutable: list[str] | None = None
+                               ) -> list[str]:
     """Return writable locations that are (unsafely) symlinks.
 
-    Checks the ``UserData`` root and every substituted file and its ancestor
-    directories. Sibling leaves elsewhere are intentionally symlinks into the
-    read-only install and are not flagged.
+    Checks the ``UserData`` root, game-root :data:`MUTABLE_ROOT_FILES`
+    (``Config.ini``), every substituted file and its ancestor directories,
+    plus optional extra *mutable* relative paths (e.g. event directories).
+    Sibling leaves elsewhere are intentionally symlinks into the read-only
+    install and are not flagged.
     """
     root = Path(root)
     candidates = [root / "UserData"]
-    for rel in substituted or []:
+    candidates.extend(root / rel for rel in MUTABLE_ROOT_FILES)
+    for rel in list(substituted or []) + list(mutable or []):
         path = root / rel
         candidates.append(path)
         candidates.extend(path.parents)
@@ -245,7 +274,12 @@ def main() -> int:
         print(f"runtime_sandbox: {exc}", file=sys.stderr)
         return 2
     print(f"sandbox: {dest}")
-    print(f"mutable symlinks: {assert_no_mutable_symlinks(dest, list(substitutions))}")
+    bad = assert_no_mutable_symlinks(dest, list(substitutions))
+    print(f"mutable symlinks: {bad}")
+    if bad:
+        print("runtime_sandbox: refusing mutable symlinks in sandbox",
+              file=sys.stderr)
+        return 1
     return 0
 
 

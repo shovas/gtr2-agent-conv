@@ -19,6 +19,8 @@ class RuntimeSandboxTest(unittest.TestCase):
             (game / "GameData/Locations/Hockenheim").mkdir(parents=True)
             (game / "UserData").mkdir()
             (game / "GTR2Dedicated.exe").write_bytes(b"EXE")
+            (game / "Config.ini").write_bytes(b"VIDEOMODE=1\r\nVIDEORAM=256\r\n")
+            (game / "binkw32.dll").write_bytes(b"BINK")
             (game / "GameData/Locations/Hockenheim/stock.trk").write_bytes(b"STOCK")
             (game / "GameData/Locations/Hockenheim/sibling.gdb").write_bytes(b"GDB")
             (game / "UserData/existing.txt").write_bytes(b"LOG")
@@ -35,6 +37,15 @@ class RuntimeSandboxTest(unittest.TestCase):
                 self.assertFalse((dest / rel).is_symlink(), rel)
             self.assertTrue((dest / "GameData/Locations/Hockenheim/sibling.gdb").is_symlink())
             self.assertTrue((dest / "GTR2Dedicated.exe").is_symlink())
+            # Config.ini is client/GTR2Config-mutable: must be a real copy, never a symlink.
+            cfg = dest / "Config.ini"
+            self.assertTrue(cfg.is_file())
+            self.assertFalse(cfg.is_symlink())
+            self.assertEqual(cfg.read_bytes(), b"VIDEOMODE=1\r\nVIDEORAM=256\r\n")
+            cfg.write_bytes(b"VIDEOMODE=0\r\nVIDEORAM=256\r\n")
+            self.assertEqual((game / "Config.ini").read_bytes(),
+                             b"VIDEOMODE=1\r\nVIDEORAM=256\r\n")
+            self.assertTrue((dest / "binkw32.dll").is_symlink())
             self.assertFalse((dest / "UserData").is_symlink())
             ini = dest / "UserData/DedicatedServer.ini"
             self.assertTrue(ini.is_file())
@@ -46,6 +57,28 @@ class RuntimeSandboxTest(unittest.TestCase):
                 dest, ["GameData/Locations/Hockenheim/stock.trk"]), [])
             self.assertEqual(
                 (game / "GameData/Locations/Hockenheim/stock.trk").read_bytes(), b"STOCK")
+
+    def test_mutable_symlink_assertion_catches_config_and_extra_path(self):
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            game = base / "game"
+            (game / "UserData").mkdir(parents=True)
+            (game / "Config.ini").write_bytes(b"VIDEOMODE=1\r\n")
+            (game / "Event").mkdir()
+            (game / "Event/stock.gdb").write_bytes(b"GDB")
+            dest = rs.build_sandbox(game, base / "sandbox")
+            self.assertEqual(rs.assert_no_mutable_symlinks(dest), [])
+            # Untouched sibling dirs are symlinks; passing one as mutable flags it.
+            self.assertTrue((dest / "Event").is_symlink())
+            bad = rs.assert_no_mutable_symlinks(
+                dest, mutable=["Event/stock.gdb"])
+            self.assertIn(str(dest / "Event"), bad)
+            # Injecting a read-only symlink for Config.ini must be caught.
+            cfg = dest / "Config.ini"
+            cfg.unlink()
+            cfg.symlink_to(game / "Config.ini")
+            bad = rs.assert_no_mutable_symlinks(dest)
+            self.assertIn(str(cfg), bad)
 
     def test_session_result_parsing_and_acceptance(self):
         """Session result files reveal which track the engine actually used."""

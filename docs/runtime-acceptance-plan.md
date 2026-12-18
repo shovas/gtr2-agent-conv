@@ -1,6 +1,21 @@
-# GTR2 in-game acceptance plan
+# GTR2 in-game acceptance plan (historical planning log; current setup in quickstart)
 
-**Goal:** verifiable GTR2 GPU in-game acceptance on this host (NVIDIA GTX 1060, 580.196.07, Xvfb, UMU/Proton/DXVK32). **No acceptance claim** without evidence: track load, car load, short driving session; growing `GTR2_d3d9.log` (>13KB during load), `xwininfo`, screenshots/frame capture, process/log status.
+> **2026-12-18 status pointer (updated):** the current working runtime is the
+> standalone **Wine 11.22 modern-WoW64 + Vulkan + DXVK v3.2** path in
+> **`docs/gtr2-wine-runtime-quickstart.md`**, not the old UMU-Proton/steamrt4/
+> 11.21 configurations described in the chronological sections below. Current
+> acceptance state (see `docs/current-mission.md` and the archive): standalone
+> 15/15 probes, stock E1 full-lap PASS, converted-car/stock-track E4 PASS (1/<=2),
+> E5 Velopark converted attempt 4/4 FAIL, FT-R2 Formula Truck 2/<=2 spent 0
+> remaining with post-load crash blocker (G102 paused/open); converted
+> playability is not generally proven. GTR2Config standalone probe verified
+> dialog render only (save/cancel old 11.21/no-hardware notes are historical).
+> Use `python3 tools/gtr2_wine_env.py --check` for read-only environment checks.
+> The experiment list/status entries below are retained as historical planning
+> records; old exe patches, `VK_ICD_FILENAMES`/`LD_LIBRARY_PATH`/PV FSRO env,
+> and old no-hardware GTR2Config behavior are not current requirements.
+
+**Historical goal:** verifiable GTR2 GPU in-game acceptance on this host (NVIDIA GTX 1060, historical driver 580.196.07, Xvfb, UMU/Proton/DXVK32; record current driver dynamically). **No acceptance claim** without evidence: track load, car load, short driving session; growing `GTR2_d3d9.log` (>13KB during load), `xwininfo`, screenshots/frame capture, process/log status.
 
 **Baseline:** DXVK smoke verified (UMU-Proton-11.0-2e, DXVK v2.7.1 x86, GTX 1060, 800x600 D3D9 swapchain, GTR2 1280x1024 IsViewable). Blocker: silent exit/black screen on session-loading transitions; DXVK log stays ~13KB; no seh/page-fault/dump; `d3dx filter 0x4` warnings.
 
@@ -18,7 +33,7 @@
 ## Rules
 Isolated scratch sandbox; read-only GTR2 source; Xvfb; `WINEDEBUG=-all` normal; bounded timeouts; `wineserver -k` between tests; no `csmt=0`; no game data in repo; no git push.
 
-## 2026-12-03 status (active)
+## 2026-12-03 status (historical; superseded)
 
 - **Env:** UMU-Proton-11.0-2e-x86_64 + steamrt4, DXVK v3.2 x32 `d3d9.dll` (native), NVIDIA 580.196.07 32-bit libs, i686 Vulkan ICD, `PV_FS_RO=/sb4tbusb`, Xvfb `:79`, `WINEDLLOVERRIDES=d3d9=n;mscoree=b;mshtml=d`.
 - **Progress:** `+skipoptions` path restored (VA `0x4f33c8` jne `0x4f34a0`; `DAT_002ea58c` default 1 => Options_Setup returns 0, Game::Setup proceeds). Trace reaches full race loading: Game/Init/Restart, SafetyCar+Lister CAS, VidMan/Render/OnScreen/CamMan restart, hangs/spins at `PlayerFile::Restart` (98% CPU, EIP progressing, DXVK log init-only 14707 B, no new minidump).
@@ -27,7 +42,7 @@ Isolated scratch sandbox; read-only GTR2 source; Xvfb; `WINEDEBUG=-all` normal; 
 
 ## 2026-12-05 status (supersedes 2026-12-03)
 
-- **Env:** UMU-Proton-11.0-2e + steamrt4, DXVK v3.2 x32, native d3dx9 overrides, NVIDIA 580.196.07 32-bit libs, Xvfb :79 (see `docs/gtr2-runtime-setup.md` for the canonical recipe).
+- **Env:** UMU-Proton-11.0-2e + steamrt4, DXVK v3.2 x32, native d3dx9 overrides, NVIDIA 580.196.07 32-bit libs, Xvfb :79 (historical recipe: `docs/gtr2-runtime-setup.md`; canonical current recipe: `docs/gtr2-wine-runtime-quickstart.md`).
 - **PlayerFile::Restart "hang" resolved:** trace stopping there is the idle monitor waiting for input. Pressing DRIVE crashed at `0x548FB1` (null DirectSound endpoint — no usable ALSA device in-container); fixed via prefix registry `winealsa.drv ALSAOutputDevices="null"`.
 - **Verified:** menus, GTR2Config, monitor, cockpit entry, and `gtr2_drive_linux.py` end-to-end drives (garage exit → pit lane → merge → complete lap → pit-in bonus → Return to Garage) on stock Anderstorp GP content. Driver exits the game gracefully via menus by default.
 - **Next:** converted-content client acceptance (pilot: converted NTHockenheim, already proven on the dedicated server), then a converted car.

@@ -43,7 +43,9 @@ Thank you!
 | `docs/whole-game-drivers.md` | Shared pattern for the Race07/rF1/GTL whole-game drivers and how to add a game. |
 | `docs/phs-research.md` | Resolved PHS investigation: evidence table, ranked hypotheses, recommendation. |
 | `docs/open-issues-research.md` | Offline research record for the five open issues (experiments, evidence, classification). |
-| `docs/runtime-validation.md` | Wine runtime status: DLL fixes, observed GTR2 GameData/HAT file access, D3D blocker, reproduction steps. |
+| `docs/gtr2-wine-runtime-quickstart.md` | **Canonical current setup**: standalone Wine 11.22 modern-WoW64 + Vulkan + DXVK v3.2, full-copy sandbox/overlay + DLL hashes/PE imports, prefix safety registry, exact GTR2Config/GTR2 commands, evidence boundaries, troubleshooting, `tools/gtr2_wine_env.py` helper/manifest. |
+| `docs/runtime-validation.md` | Historical chronological Wine runtime experiment log (2026-11-27 onward; old 11.21/D3D/DLL fixes); current setup -> `docs/gtr2-wine-runtime-quickstart.md`. |
+| `docs/wine-runtime-guide.md` | Historical Wine 11.21/llvmpipe guide (old prefix/menu claims, non-default); current setup -> quickstart. |
 | `docs/reverse-engineering-playbook.md` | Reusable techniques that produced verified decoders, with worked examples and a repeatable investigation loop. |
 | `docs/current-mission.md` | **Authoritative mission plan**: verified state, per-workstream status, blockers, dead ends, execution records (§12), and the comprehensive current next-steps plan (§13: ordered N1–N34 queue + detailed task cards; §13.4 investigation-adjusted remaining work N1–N23, supplemental cards N24–N34, sprint order). |
 | `docs/handoff-20261215.md` | Latest handoff record: TMPDIR→`/tmp` migration state, stop point, tests, remaining moves. |
@@ -51,9 +53,10 @@ Thank you!
 | `docs/simulator-coverage.md` | 35-simulator reconciliation against local corpora, aliases and missing-corpus intake checklists. |
 | `docs/resource-limits.md` | Process/jobs limits and nice/ionice policy for all tooling (after the 2026-12-12 winedbg storm). |
 | `docs/runtime-fault-debugging.md` | Reproducible guide to the `null+0x36E` GDI fault under UMU-Proton: historical observations, source/binary correction, probe commands, ruled-out hypotheses. |
-| `docs/gtr2-runtime-setup.md` | Preserved UMU-Proton+DXVK runtime sandbox recipe and launch commands (configuration-specific GDI fault documented). |
+| `docs/gtr2-runtime-setup.md` | Historical preserved UMU-Proton+DXVK runtime recipe/exe-patch notes (configuration-specific GDI fault; not the current standalone path). |
 | `docs/windows-dependency-classification.md` | A–E classification of N17/N18 runtime work; Wine-viable user-mode tasks vs native-Windows reference acceptance; status separation. |
-| `docs/wine-runtime-bootstrap.md` | Reproducible user-local standalone Wine 11.22 WoW64 + Vulkan build and layered capability probe workflow. |
+| `docs/wine-runtime-bootstrap.md` | Reproducible user-local standalone Wine 11.22 WoW64 + Vulkan build and layered capability probe workflow (build/probe detail; end-to-end setup in quickstart). |
+| `docs/runtime-acceptance-plan.md` / `docs/runtime-acceptance-harness.md` | Historical acceptance plans/checklists and chronological status blocks; current runtime setup -> quickstart, current acceptance state -> `docs/current-mission.md`. |
 | `docs/negative-results-index.md` | Rejected hypotheses/dead ends with evidence and reconsider conditions. |
 | `docs/corpus-reference.md` | Quick per-folder index of the reference corpora with measured counts. |
 | `docs/physics-compatibility.md` | Generated source-vs-GTR2 physics key/envelope summary (`physics_compat_report.py --markdown`). |
@@ -72,8 +75,13 @@ Thank you!
 - Inspect and round-trip gzip-wrapped DSI/HAT/GTT/VCR files (`gzip_simbin_tool.py`).
 - Inspect, extract node names, and lossless round-trip FXM/FXA/LMA containers (`fxm_tool.py`).
 - Identify media formats, round-trip WAV PCM / TGA / BMP / DDS variants, decode Bink video (ffmpeg) and EA TGQ, and encode Bink-1 BIKi via an external LGPL tool (`media_tool.py`).
-- Standalone Wine runtime bootstrap and dependency-agnostic capability probes (`tools/bootstrap_wine_runtime.sh`, `wine_runtime_probe.py`, `tools/wine_probes/wine_probe.cpp`).
+- Standalone Wine runtime bootstrap and dependency-agnostic capability probes (`tools/bootstrap_wine_runtime.sh`, `wine_runtime_probe.py`, `tools/wine_probes/wine_probe.cpp`), plus read-only environment checks/helper (`tools/gtr2_wine_env.py --check`; never launches games).
 - Format documentation in `docs/`.
+
+Runtime under Wine (optional, separate from conversion tests): follow the canonical
+`docs/gtr2-wine-runtime-quickstart.md`; check an existing host environment
+read-only with `python3 tools/gtr2_wine_env.py --check` (no game/Wine launch).
+Proprietary Microsoft/redistributable DLLs are not bundled in this repo.
 
 See `FEATURES.md` for example agent requests and `CAPABILITIES.md` for verification status and gaps.
 

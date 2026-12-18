@@ -1,6 +1,14 @@
-# Runtime fault debugging — `null+0x36E` under UMU-Proton
+# Runtime fault debugging — `null+0x36E` under UMU-Proton (historical)
 
-How to reproduce and continue the GDI-fault investigation (2026-12-12/13). All commands are
+> **Historical/configuration-specific (updated 2026-12-18):** this UMU-Proton/
+> steamrt4 fault is not the current runtime. For the current working setup use
+> **`docs/gtr2-wine-runtime-quickstart.md`** (standalone Wine 11.22
+> modern-WoW64 + Vulkan + DXVK v3.2; read-only check
+> `tools/gtr2_wine_env.py --check`) and `docs/wine-runtime-bootstrap.md`. The
+> fault/correction below is retained as historical debugging evidence; no
+> game/runtime launch is part of current offline documentation checks.
+
+How to reproduce and continue the historical GDI-fault investigation (2026-12-12/13). All commands are
 guarded per `docs/resource-limits.md` (`ulimit -u`, nice/ionice); clean up by scanning
 `WINEPREFIX` in `/proc/<pid>/environ` and killing exact PIDs.
 

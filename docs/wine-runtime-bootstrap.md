@@ -1,5 +1,12 @@
 # Standalone Wine runtime bootstrap (Rocky Linux 9, user-local)
 
+> **Current end-to-end setup:** start with
+> **`docs/gtr2-wine-runtime-quickstart.md`** for prefix safety registry,
+> full-copy sandbox/overlay DLL provenance/hashes, GTR2Config/GTR2 commands,
+> evidence boundaries and troubleshooting. This file is the reproducible
+> Wine 11.22 build and layered-probe workflow; `tools/gtr2_wine_env.py --check`
+> verifies an existing environment read-only (no game launch).
+
 This is the reproducible build/runtime recipe for a clean, Vulkan-enabled,
 modern-WoW64 Wine installation that does not depend on the preserved UMU-Proton
 pressure-vessel environment. It was created on 2026-12-16 to replace the
@@ -19,9 +26,11 @@ build was retained untouched for comparison.
 ## Host and pinned inputs
 
 - Host: Rocky Linux 9.9, glibc 2.34, 8 CPUs, 31 GiB RAM.
-- GPU/driver: NVIDIA GeForce GTX 1060 6GB, driver 580.196.07; Vulkan runtime
-  and ICDs present (`vulkaninfo --summary`), Mesa llvmpipe available for
-  software Xvfb rendering.
+- GPU/driver: NVIDIA GeForce GTX 1060 6GB (tested path); record the dynamic
+  driver version at run time with `nvidia-smi`/`vulkaninfo --summary` rather
+  than hard-coding (build-time record was 580.196.07; host audit 2026-12-18
+  reported 580.196.11). Vulkan runtime/ICDs present; Mesa llvmpipe is available
+  for software Xvfb rendering but is not the current DXVK path.
 - Source: `https://dl.winehq.org/wine/source/11.x/wine-11.22.tar.xz`
   - SHA-256: `f172e9c1be73e862057deae1f0e03ce95919986c5df8a18e1c0829c34863c9ee`
 - User-local install: `~/wine-11.22-vulkan`
@@ -123,19 +132,27 @@ private Xvfb display. No game binaries are copied into the repository.
 ## Runtime invocation and evidence
 
 The standalone runtime is a normal user-local Wine prefix; the known-broken
-UMU-Proton configuration is not required:
+UMU-Proton configuration is not required. The exact current launch environment,
+prefix safety registry, full-copy sandbox/overlay construction and DLL hashes
+are in **`docs/gtr2-wine-runtime-quickstart.md`**; the minimal smoke check
+below only confirms a prefix:
 
 ```sh
 export WINE_BIN="$HOME/wine-11.22-vulkan/bin/wine"
 export WINEPREFIX="${TMPDIR:-/tmp}/opencode/gtr2_standalone_prefix"
 export WINEDLLOVERRIDES="mscoree,mshtml="
-DISPLAY=:99 "$WINE_BIN" cmd /c ver
+DISPLAY=:79 "$WINE_BIN" cmd /c ver
 ```
 
-For DXVK, copy a pinned native `d3d9.dll` into the isolated game sandbox and
-set `WINEDLLOVERRIDES="mscoree,mshtml=;d3d9=n,b"`; native `d3dx9_*.dll` files
-from the preserved overlay may be passed with `--overlay-dir`. Keep any
-rendering evidence in an isolated sandbox under `${TMPDIR:-/tmp}` and archive
+For DXVK, use a **full-copy** isolated game sandbox with game-dir pinned native
+`d3d9.dll` (DXVK v3.2 x86) and the working game overrides
+`d3d9=n;d3dx9_31=n;d3dx9_41=n;d3dx9_42=n;d3dx9_43=n;mfc42=n,b;mscoree=b;mshtml=d`.
+`wine_runtime_probe.py --overlay-dir` copies only `d3dx9_43.dll`/`d3dx9_42.dll`
+into its probe work dir and `--dxvk-dll` copies `d3d9.dll`; the probe does **not**
+provision prefix native DLLs, sandbox overlay, or `Config.ini`. Its DXVK probe
+may use `d3d9=n,b` (native-first with fallback) while the production game script
+uses `d3d9=n` (native-only). Keep rendering evidence under
+`${TMPDIR:-/tmp}/opencode` (owner-only `0700`, disposable `/tmp`) and archive
 small reports/logs under `../gtr2-project-archive/` after syncing the manifest.
 
 ## Verified results (2026-12-16)
@@ -173,7 +190,7 @@ All 15 layered stages passed on a fresh prefix (`standalone_wine_11_22_probe_202
   screenshots, trace, and DXVK log are in the archive `standalone-wine-20261216/`
   evidence directory.
 
-## Current limitations
+## Current limitations (updated 2026-12-18)
 
 - **Stage 16 verified 2026-12-16 (stock control):** automated 25 s
   `gtr2_drive_linux.py` run shifted 0->1, steered to -0.98, moved 113.87 m along
@@ -182,12 +199,21 @@ All 15 layered stages passed on a fresh prefix (`standalone_wine_11_22_probe_202
   focus the top-level GTR2 window for keyboard/DirectInput, and enable
   `Mouse Steering/Throttle/Brakes=1` in the scratch PLR with keyboard shift
   bindings. Evidence: `stock_stage16_drive_success_20261216.{out,csv,png}`.
-  Full-lap confirmation and the converted-content four-condition matrix remain
-  next.
+- **Later 2026-12-18 runtime state (separate acceptance budgets, not spent by
+  this docs WU):** standalone Wine 11.22 + DXVK stock E1 full-lap PASS
+  (`playability-e1-stock-full-lap-20261218`), E4 converted Race07 BMW on stock
+  Anderstorp PASS (1/<=2), E5 Velopark converted track attempt 4/4 FAIL, FT-R2
+  Formula Truck attempt 2/<=2 FAIL with post-load crash blocker (G102 paused/open).
+  Converted playability is not generally proven; Wine runtime is not native
+  Windows validation. GTR2Config probe verified dialog rendering only, not
+  interactive save/cancel/clean-exit behavior.
 - Manual stock-session PLR in the scratch sandbox had Track/AI patched to
   Anderstorp while its stale `Track Description` label still printed `3Barcelona`;
   the loaded HAT was `UserData/Log/HAT/3ANDERSTORP.hat`. This is a scratch PLR
   cosmetic mismatch, not a runtime failure.
+- `/tmp/opencode` and runtime assets are `0700` owner-only; another Unix UID
+  must provision its own private prefix/sandbox/overlay, and `/tmp` is subject
+  to systemd-tmpfiles cleanup (keep durable backups outside `/tmp`).
 - The build omits optional media/network backends listed above; add only the
   dependency required by a concrete failing feature.
 - Native Windows acceptance/certification remains a separate reference status

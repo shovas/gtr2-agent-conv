@@ -404,7 +404,7 @@ python3 validate_materials.py <file.gmt>
 python3 validate_materials.py --archive <file.mas> [--json] [--jobs N]
 ```
 
-Reproducing the runtime checks under Wine (Xvfb, prefix setup, D3D and config fixes, known limits) is documented in `docs/wine-runtime-guide.md`.
+Reproducing GTR2 + GTR2Config under Wine (current standalone Wine 11.22 + Vulkan + DXVK v3.2, full-copy sandbox/overlay, prefix safety registry, exact commands, evidence boundaries and known limits) is documented in `docs/gtr2-wine-runtime-quickstart.md`; check an existing host environment read-only with `python3 tools/gtr2_wine_env.py --check` (no game/Wine launch). The old `docs/wine-runtime-guide.md` 11.21/llvmpipe guide is historical.
 
 Vehicle physics can be transferred from an rF1 `.hdv` into a GTR2 `.hdc` template with `text_convert.convert_hdv_to_hdc()` (or `convert_tree` vehicle paths). It copies values for the 233 shared keys while preserving the template's comments, key order, CRLF endings and GTR2-only keys; it does not translate keys unique to either format.
 
@@ -431,10 +431,12 @@ dedicated server's result files and report whether a session actually loaded
 the expected track (scene path and computed length) — distinguishing engine
 acceptance from structural validity.
 
-`python3 runtime_sandbox.py GAME_DIR TARGET --substitute REL=FILE` builds a
-safe overlay for runtime experiments: substituted files and `UserData` are
-real directories while untouched stock files are symlinks, so the read-only
-game install cannot be modified by mistake.
+`python3 runtime_sandbox.py GAME_DIR TARGET --substitute REL=FILE` builds an
+offline overlay for substituted-file experiments: substituted files, root
+`Config.ini` and `UserData` are real files/directories while other untouched
+stock files are symlinks, and mutable symlinks are rejected (CLI nonzero). For
+GTR2 client/GTR2Config runs use a full-copy scratch sandbox per
+`docs/gtr2-wine-runtime-quickstart.md` (never symlink a client tree).
 
 ## 15. Run pre-push safety/privacy checks
 
