@@ -8,8 +8,12 @@ the planner reviews only units marked `COMPLETE (review-ready)` (§3.1).
 Timestamps must be actual current/commit times (never prefilled or future);
 invalid/future timestamps are planner-reviewable integrity items even while a
 unit is in progress (§3.1). **Planner guidance index:**
-[planner-guidance/README.md](planner-guidance/README.md) — **no ACTIVE forward
-guidance remains**: **G107** (final-second-pass Wine/GTR2/GTR2Config setup-doc
+[planner-guidance/README.md](planner-guidance/README.md) — **ACTIVE forward
+guidance: G108** (third-pass Wine/GTR2/GTR2Config setup-doc/helper safety
+review: bootstrap manifest schema, `--expected-manifest` fail-closed/archive
+schema, symlink FAIL checks, `runtime_sandbox` UserData write-through,
+fresh-host quickstart self-containment; preserve active Worker WIP/TEST lock;
+no runtime/budget change). **G107** (G106/G107 final-second-pass setup-doc
 review) is **CONSUMED/verified applied** at Worker commits `fc62fc2`/`549b81b`
 (quickstart/helper/manifest/runtime_sandbox fix; helper `--check` 23 PASS/
 1 display WARN without launches; targeted 37 OK; quick 494/61 0/0/8 43.5 s;
