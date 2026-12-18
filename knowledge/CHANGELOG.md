@@ -1,5 +1,30 @@
 # Knowledge changelog
 
+## 2026-12-18 10:45:04 -05:00
+- G105 offline N13 cross-layout/multi-archive HAT validation/hardening (no
+  runtime; G104 layering accepted with limits; G102 crash blocker preserved):
+  six stock AIW-control layouts (Donington/Anderstorp/Spa/Imola/Monza/Enna)
+  measured current baselines vs priority/filters/tolerance ablations; layered
+  priority/filters preserve AIW coverage (Spa 1 persistent missing; Enna
+  current 1158/1158, old 583-missing row not reproduced) and reduce max error
+  (Donington 2.730->0.133, Spa 6.949->2.253, Imola 10.323->2.337, Monza
+  18.856->5.186, Enna 5.987->0.118, Anderstorp 0.143 unchanged); filters
+  0 AIW delta but 40-58% fewer triangles; tolerance 0/0.5/2/5 mixed
+  (Monza max 5.186->0.120, Spa 2.253->4.410/Imola 2.337->4.573 -> keep 0
+  default explicit). Added `trk_archive_references()`/
+  `resolve_trk_local_archives()`/`terrain_layers_from_archives()` with
+  per-source/duplicate/missing provenance (Spa track36 duplicate first
+  SpaP1.GTR; shared skybox missing refs), single-archive wrapper preserved;
+  tests `test_hat_safety` 12 (+2 G105; 15 with metamorphic), targeted 20 OK,
+  quick 487/60 0/0/8 173.2 s,
+  normal 705/83 0/0/10 600.7 s;
+  Anderstorp generation 3,906/3,909 hits, 20,000 poly/966,977 B/19.96 s
+  deterministic validate/safety clean (edge 8.92/35.01/202.73 m, needle
+  0.01945/0 degenerate); probe
+  `../gtr2-project-archive/conversion-reports/tracks/hat_mesh_crosslayout_validation_20261218.json`;
+  archive synced 2582 entries / 1,035,320,227 bytes. Opt-in/AIW
+  default/runtime HAT loading unvalidated; budgets unchanged; no push.
+
 ## 2026-12-18 10:37:11 -0500
 - G106 user-directed Wine/GTR2/GTR2Config runtime reproducibility review:
   explicit user reported another project aware of this repo still cannot get

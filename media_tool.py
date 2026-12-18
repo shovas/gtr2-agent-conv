@@ -1174,34 +1174,101 @@ def terrain_triangles_from_archive(path: str | Path, *,
     return triangles, stats
 
 
-def terrain_layers_from_archive(path: str | Path, *,
-                                trk=None,
-                                surface_prefixes: tuple[str, ...] | None = None,
-                                min_normal_up: float = 0.5,
-                                min_projected_area: float = 1e-4,
-                                include_unreferenced: bool = False,
-                                include_background: bool = False
-                                ) -> tuple[list, list[int], dict]:
-    """Extract layer-prioritized terrain triangles using TRK metadata (N13).
+def trk_archive_references(trk: str | Path | bytes) -> list[str]:
+    """Return ordered unique TRK ``MASFile=`` archive basenames."""
+    if isinstance(trk, (str, Path)) and Path(trk).is_file():
+        text = Path(trk).read_text(encoding="latin-1", errors="replace")
+    elif isinstance(trk, bytes):
+        text = trk.decode("latin-1", errors="replace")
+    else:
+        text = str(trk)
+    refs: list[str] = []
+    seen: set[str] = set()
+    for raw_line in text.splitlines():
+        line = raw_line.split("//", 1)[0]
+        m = re.match(r"\s*MASFile\s*=\s*(.+?)\s*$", line, re.I)
+        if not m:
+            continue
+        name = Path(m.group(1).strip().strip('"').replace("\\", "/")).name
+        if name and name.lower() not in seen:
+            seen.add(name.lower())
+            refs.append(name)
+    return refs
 
-    When a TRK is supplied, only meshes referenced by its ``MeshFile=`` lines
-    are considered by default (unreferenced archive GMTs are excluded), and
-    priorities encode near-surface intent: 2 = ``HATTarget=True``, 1 =
-    ``CollTarget=True`` (and not HATTarget), 0 = referenced mesh with no
-    explicit target flags. Explicit ``HATTarget=False CollTarget=False``
-    background meshes are excluded unless *include_background*; unreferenced
-    meshes are excluded unless *include_unreferenced*. Steep/vertical and
-    xz-projected sliver triangles are filtered by *min_normal_up* /
-    *min_projected_area*. Returns ``(triangles, priorities, stats)`` in
-    deterministic archive-entry order; if a TRK filter selects no triangles the
-    function falls back to the unfiltered archive extraction and records that.
+
+def resolve_trk_local_archives(trk: str | Path | bytes,
+                               search_dirs) -> dict:
+    """Resolve TRK ``MASFile=`` references against ordered local dirs.
+
+    Direct-child ``.gtr``/``.mas``/``.gtl`` files are matched case-insensitively;
+    candidate matches are sorted deterministically, the first directory/match
+    wins, and ambiguous/missing references are reported explicitly.
+    """
+    refs = trk_archive_references(trk)
+    dirs = [Path(d) for d in search_dirs]
+    resolved = []
+    unresolved = []
+    ambiguous = []
+    for ref in refs:
+        low = ref.lower()
+        cands = []
+        for directory in dirs:
+            if not directory.is_dir():
+                continue
+            matches = sorted(
+                (p for p in directory.iterdir()
+                 if p.is_file() and p.suffix.lower() in (".gtr", ".mas", ".gtl")
+                 and p.name.lower() == low),
+                key=lambda p: str(p))
+            for path in matches:
+                if path not in cands:
+                    cands.append(path)
+        if not cands:
+            unresolved.append(ref)
+            continue
+        resolved.append({"reference": ref, "path": str(cands[0])})
+        if len(cands) > 1:
+            ambiguous.append({
+                "reference": ref,
+                "candidates": [str(p) for p in cands],
+                "selected": str(cands[0]),
+            })
+    return {
+        "references": refs,
+        "resolved": resolved,
+        "unresolved": unresolved,
+        "ambiguous": ambiguous,
+    }
+
+
+def terrain_layers_from_archives(sources, *,
+                                 trk=None,
+                                 surface_prefixes: tuple[str, ...] | None = None,
+                                 min_normal_up: float = 0.5,
+                                 min_projected_area: float = 1e-4,
+                                 include_unreferenced: bool = False,
+                                 include_background: bool = False
+                                 ) -> tuple[list, list[int], dict]:
+    """Extract layer-prioritized terrain triangles across ordered archives.
+
+    Generalizes :func:`terrain_layers_from_archive` for layouts whose meshes
+    are split across several TRK-referenced local archives (e.g. main + patch
+    archive). Archive order is authoritative for duplicate ``.gmt`` basenames:
+    the first archive wins and later duplicates are recorded in
+    ``stats['duplicate_meshes']``. When *trk* is supplied, unreferenced GMTs
+    and explicit false/false background GMTs are excluded by default
+    (*include_unreferenced* / *include_background* opt in), priorities are
+    2=HATTarget, 1=CollTarget, 0=unknown referenced, steep/sliver triangles
+    are rejected by *min_normal_up* / *min_projected_area*, and missing TRK
+    mesh basenames are reported in ``stats['missing_referenced_meshes']``
+    (including shared skyboxes not present in local archives). Per-source
+    counts are in ``stats['sources']``; ordering and output are deterministic.
     """
     import mas_tool
+    paths = [Path(p) for p in sources]
+    if not paths:
+        raise ValueError("at least one archive source is required")
     flags_map = trk_mesh_target_flags(trk) if trk is not None else None
-    _mtype, entries = mas_tool.read_archive(path)
-    gmt_entries = sorted(
-        (e for e in entries if e.name.lower().endswith(".gmt")),
-        key=lambda e: (Path(e.name.replace("\\", "/")).name.lower(), e.name))
     triangles: list = []
     priorities: list[int] = []
     stats = {
@@ -1212,49 +1279,88 @@ def terrain_layers_from_archive(path: str | Path, *,
         "min_normal_up": min_normal_up,
         "min_projected_area": min_projected_area,
         "trk_filter_fallback": False,
+        "sources": [],
+        "duplicate_meshes": [],
+        "missing_referenced_meshes": [],
     }
-    for entry in gmt_entries:
-        stats["gmts"] += 1
-        base = Path(entry.name.replace("\\", "/")).name.lower()
-        priority = 0
-        if flags_map is not None:
-            flags = flags_map.get(base)
-            if flags is None:
-                if not include_unreferenced:
-                    stats["skipped_unreferenced_gmts"] += 1
-                    continue
-            else:
-                hat = flags.get("hat_target")
-                coll = flags.get("coll_target")
-                if hat is True:
-                    priority = 2
-                elif coll is True:
-                    priority = 1
-                elif hat is False and coll is False:
-                    if not include_background:
-                        stats["skipped_background_gmts"] += 1
+    seen_gmt_sources: dict[str, str] = {}
+    duplicate_ignored: dict[str, list[str]] = {}
+    all_member_basenames: set[str] = set()
+    for path in paths:
+        src_stats = {
+            "path": str(path), "entries": 0, "gmt_entries": 0,
+            "selected_gmt_entries": 0, "terrain_gmts": 0, "triangles": 0,
+            "skipped_duplicate_gmts": 0, "parse_errors": 0,
+        }
+        _mtype, entries = mas_tool.read_archive(path)
+        src_stats["entries"] = len(entries)
+        for entry in entries:
+            all_member_basenames.add(
+                Path(entry.name.replace("\\", "/")).name.lower())
+        gmt_entries = sorted(
+            (e for e in entries if e.name.lower().endswith(".gmt")),
+            key=lambda e: (Path(e.name.replace("\\", "/")).name.lower(),
+                           e.name))
+        src_stats["gmt_entries"] = len(gmt_entries)
+        for entry in gmt_entries:
+            stats["gmts"] += 1
+            base = Path(entry.name.replace("\\", "/")).name.lower()
+            if base in seen_gmt_sources:
+                src_stats["skipped_duplicate_gmts"] += 1
+                duplicate_ignored.setdefault(base, []).append(str(path))
+                continue
+            seen_gmt_sources[base] = str(path)
+            priority = 0
+            if flags_map is not None:
+                flags = flags_map.get(base)
+                if flags is None:
+                    if not include_unreferenced:
+                        stats["skipped_unreferenced_gmts"] += 1
                         continue
-                    priority = 0
                 else:
-                    priority = 0
-        try:
-            found = terrain_triangles_from_gmt(
-                entry.data, entry.name, surface_prefixes=surface_prefixes,
-                min_normal_up=min_normal_up,
-                min_projected_area=min_projected_area)
-        except Exception:
-            stats["parse_errors"] += 1
-            continue
-        if found:
-            stats["gmts_with_terrain"] += 1
-            triangles.extend(found)
-            priorities.extend([priority] * len(found))
+                    hat = flags.get("hat_target")
+                    coll = flags.get("coll_target")
+                    if hat is True:
+                        priority = 2
+                    elif coll is True:
+                        priority = 1
+                    elif hat is False and coll is False:
+                        if not include_background:
+                            stats["skipped_background_gmts"] += 1
+                            continue
+                        priority = 0
+                    else:
+                        priority = 0
+            src_stats["selected_gmt_entries"] += 1
+            try:
+                found = terrain_triangles_from_gmt(
+                    entry.data, entry.name, surface_prefixes=surface_prefixes,
+                    min_normal_up=min_normal_up,
+                    min_projected_area=min_projected_area)
+            except Exception:
+                stats["parse_errors"] += 1
+                src_stats["parse_errors"] += 1
+                continue
+            if found:
+                stats["gmts_with_terrain"] += 1
+                src_stats["terrain_gmts"] += 1
+                src_stats["triangles"] += len(found)
+                triangles.extend(found)
+                priorities.extend([priority] * len(found))
+        stats["sources"].append(src_stats)
     stats["triangles"] = len(triangles)
     for value in priorities:
         stats["priority_counts"][str(value)] += 1
+    stats["duplicate_meshes"] = [
+        {"basename": base, "selected_source": seen_gmt_sources[base],
+         "ignored_sources": ignored}
+        for base, ignored in sorted(duplicate_ignored.items())]
+    if flags_map is not None:
+        stats["missing_referenced_meshes"] = sorted(
+            name for name in flags_map if name not in all_member_basenames)
     if not triangles and flags_map is not None and not include_unreferenced:
-        fallback = terrain_layers_from_archive(
-            path, trk=None, surface_prefixes=surface_prefixes,
+        fallback = terrain_layers_from_archives(
+            paths, trk=None, surface_prefixes=surface_prefixes,
             min_normal_up=min_normal_up,
             min_projected_area=min_projected_area,
             include_unreferenced=True, include_background=True)
@@ -1262,6 +1368,22 @@ def terrain_layers_from_archive(path: str | Path, *,
         return fallback
     return triangles, priorities, stats
 
+
+def terrain_layers_from_archive(path: str | Path, *,
+                                trk=None,
+                                surface_prefixes: tuple[str, ...] | None = None,
+                                min_normal_up: float = 0.5,
+                                min_projected_area: float = 1e-4,
+                                include_unreferenced: bool = False,
+                                include_background: bool = False
+                                ) -> tuple[list, list[int], dict]:
+    """Single-archive wrapper preserving :func:`terrain_layers_from_archives`."""
+    return terrain_layers_from_archives(
+        [path], trk=trk, surface_prefixes=surface_prefixes,
+        min_normal_up=min_normal_up,
+        min_projected_area=min_projected_area,
+        include_unreferenced=include_unreferenced,
+        include_background=include_background)
 
 class TerrainSampler:
     """Spatial grid for vertical height sampling over layered terrain triangles.

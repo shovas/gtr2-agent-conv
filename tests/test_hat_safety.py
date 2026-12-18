@@ -2,6 +2,7 @@
 import os
 import struct
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from corpus_paths import CORPUS_ROOT  # noqa: E402
 
 import gzip_simbin_tool  # noqa: E402
 import hat_safety  # noqa: E402
+import mas_tool  # noqa: E402
 import media_tool  # noqa: E402
 
 
@@ -282,6 +284,116 @@ class HatSafetyTest(unittest.TestCase):
             template, tris, priorities=priorities, cluster_tolerance=2.0,
             max_samples=1200, max_triangles=2000)
         self.assertEqual(payload, payload2)
+
+    def test_multiarchive_resolution_split_duplicate_missing_and_fallback(self):
+        arc = (CORPUS_ROOT / "GTR2Steam/GameData/Locations/Donington"
+               / "Donington.gtr")
+        if not arc.is_file():
+            self.skipTest("GTR2 Donington archive not present")
+        _mt, entries = mas_tool.read_archive(arc)
+        gmt_name = gmt_data = None
+        for entry in entries:
+            if not entry.name.lower().endswith(".gmt") or not entry.data:
+                continue
+            if media_tool.terrain_triangles_from_gmt(entry.data, entry.name):
+                gmt_name, gmt_data = entry.name, entry.data
+                break
+        self.assertIsNotNone(gmt_data)
+        tri_count = len(media_tool.terrain_triangles_from_gmt(
+            gmt_data, gmt_name))
+
+        def write_mas(path, members):
+            mas_tool.write_archive(
+                path,
+                [mas_tool.Entry(name=n, offset=0, size=len(d), zsize=0,
+                                data=d)
+                 for n, d in sorted(members.items())],
+                mas_type=0)
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            write_mas(root / "Main.GTR", {
+                "ROAD_A.GMT": gmt_data, "DUP.GMT": gmt_data})
+            write_mas(root / "Patch.gtr", {
+                "PATCH_A.GMT": gmt_data, "dup.gmt": gmt_data})
+            trk = root / "Test.trk"
+            trk.write_text(
+                "MASFile=main.gtr\nMASFile=Patch.GTR\nMASFile=Sky.gtr\n"
+                "Instance=\n{\n"
+                " MeshFile=road_a.gmt HATTarget=True CollTarget=True\n"
+                " MeshFile=patch_a.gmt HATTarget=True CollTarget=False\n"
+                " MeshFile=dup.gmt HATTarget=True CollTarget=True\n"
+                " MeshFile=missing.gmt HATTarget=True CollTarget=True\n"
+                "}\n", encoding="latin-1")
+            refs = media_tool.trk_archive_references(trk)
+            self.assertEqual(refs, ["main.gtr", "Patch.GTR", "Sky.gtr"])
+            res = media_tool.resolve_trk_local_archives(trk, [root])
+            names = [Path(x["path"]).name for x in res["resolved"]]
+            self.assertEqual(names, ["Main.GTR", "Patch.gtr"])
+            self.assertEqual(res["unresolved"], ["Sky.gtr"])
+            self.assertEqual(res["ambiguous"], [])
+            flags = media_tool.trk_mesh_target_flags(trk)
+            self.assertTrue(flags["road_a.gmt"]["hat_target"])
+            self.assertNotIn("sky.gtr", flags)
+            paths = [Path(x["path"]) for x in res["resolved"]]
+            tris, prios, stats = media_tool.terrain_layers_from_archives(
+                paths, trk=trk, min_normal_up=0.0,
+                min_projected_area=0.0)
+            self.assertFalse(stats["trk_filter_fallback"])
+            self.assertEqual(stats["priority_counts"],
+                             {"0": 0, "1": 0, "2": len(tris)})
+            self.assertEqual(len(tris), tri_count * 3)
+            self.assertEqual(len(prios), len(tris))
+            self.assertEqual(
+                [s["path"].split("/")[-1] for s in stats["sources"]],
+                ["Main.GTR", "Patch.gtr"])
+            self.assertEqual(stats["sources"][0]["selected_gmt_entries"], 2)
+            self.assertEqual(stats["sources"][1]["selected_gmt_entries"], 1)
+            self.assertEqual(stats["sources"][1]["skipped_duplicate_gmts"], 1)
+            dups = {d["basename"]: d for d in stats["duplicate_meshes"]}
+            self.assertIn("dup.gmt", dups)
+            self.assertTrue(dups["dup.gmt"]["selected_source"].endswith(
+                "Main.GTR"))
+            self.assertTrue(dups["dup.gmt"]["ignored_sources"][0].endswith(
+                "Patch.gtr"))
+            self.assertIn("missing.gmt", stats["missing_referenced_meshes"])
+            # Single main-archive extraction misses the Patch-only mesh.
+            single_tris, _p, _s = media_tool.terrain_layers_from_archive(
+                paths[0], trk=trk, min_normal_up=0.0,
+                min_projected_area=0.0)
+            self.assertEqual(len(single_tris), tri_count * 2)
+            # Fallback when TRK flags select no target triangles.
+            write_mas(root / "BgOnly.gtr", {"BG.GMT": gmt_data})
+            bg_trk = root / "Bg.trk"
+            bg_trk.write_text(
+                "MASFile=BgOnly.gtr\n"
+                "Instance=\n{\n  MeshFile=bg.gmt HATTarget=False "
+                "CollTarget=False\n}\n", encoding="latin-1")
+            ftris, _fprios, fstats = media_tool.terrain_layers_from_archives(
+                [root / "BgOnly.gtr"], trk=bg_trk, min_normal_up=0.0,
+                min_projected_area=0.0)
+            self.assertTrue(fstats["trk_filter_fallback"])
+            self.assertEqual(len(ftris), tri_count)
+
+    def test_real_spa_multiarchive_resolution_and_track36_terrain(self):
+        loc = CORPUS_ROOT / "GTR2Steam/GameData/Locations/Spa"
+        trk = loc / "4Spa.trk"
+        spa_p1 = loc / "SpaP1.GTR"
+        if not (trk.is_file() and spa_p1.is_file()):
+            self.skipTest("GTR2 Spa corpus not present")
+        res = media_tool.resolve_trk_local_archives(trk, [loc])
+        names = [Path(x["path"]).name for x in res["resolved"]]
+        self.assertEqual(names, ["SpaP1.GTR", "Spa.gtr", "SpaMAP.gtr"])
+        self.assertEqual(res["unresolved"],
+                         ["skies_central.gtr", "TEAMMAPS2.gtr", "Misc.gtr"])
+        self.assertEqual(res["ambiguous"], [])
+        flags = media_tool.trk_mesh_target_flags(trk)
+        self.assertTrue(flags["track36.gmt"]["hat_target"])
+        self.assertTrue(flags["track36.gmt"]["coll_target"])
+        _mt, entries = mas_tool.read_archive(spa_p1)
+        self.assertTrue(any(e.name.lower() == "track36.gmt" and
+                            media_tool.terrain_triangles_from_gmt(
+                                e.data, e.name) for e in entries))
 
     def test_optional_thresholds_enforced(self):
         # With thresholds sufficiently large, stock data passes; tiny limits
