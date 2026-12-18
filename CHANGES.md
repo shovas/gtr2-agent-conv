@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-18 00:18:30 -0500 - Published/advertised G089 (harness hardening before Phase 1 runtime); G088 superseded after Phase 0
+
+- Independent Planner review of completed N41/PLAY-1 Phase 0 evidence confirmed the key findings and identified a further evidence correction: archived `drive_pilotfix1.log` ends at `t=237.39` with **no explicit `LAP COMPLETE` line**, so `docs/runtime-acceptance-plan.md:39` claiming converted GTL NTHockenheim lap completion at t=238.2 is unverified/contradicted by the archived log; only stock `drive_v3_1.log` (`t=276.9 LAP COMPLETE 0->1`) and `drive_bonus2.log` (`t=273.5 LAP COMPLETE 1->2`) carry explicit archived lap markers. Converted GTL scratch absent; sandbox Hockenheim is stock GTR2Steam (40/40 hashes); converted Race07 BMW available for budget-gated E4.
+- Published complete **G089** (`docs/planner-guidance/G089-20261218-phase1-harness-control.md`) before advertising; marked **G088 SUPERSEDED** by G089 (history retained), updated `docs/planner-guidance/README.md` ACTIVE row, board header, and `knowledge/INDEX.md`. G089 supersedes G088 Phase-1 ordering: **Phase 1a offline harness hardening/tests first** — fix controller throttle-cut deadlock at low-speed/saturated steering with bounded progress-aware recovery, add telemetry mapping validation/re-resolution and sanity guards, PLR/input validation helper + long-hold AI toggle support, correct unverified historical display-log claim; **then Phase 1b bounded stock E1/E2** under RUNTIME lock/pre-registration. Currently running pre-registered E1 attempt 1 is to finish/archive first (do not kill/restart); converted E4/E5 remain budget-gated; attempt 4/pit-in 4/4 untouched; N37–N40 deferred.
+- Verification: guidance metadata/PII/link scans clean; `tests.test_planner_guidance` + `tests.test_docs_consistency` + `tests.test_pre_push_check` + `tests.test_simulator_coverage` 21 OK (2.56 s); Worker active runtime WIP untouched; no runtime attempts by Planner.
+
 ## 2026-12-18 00:09:29 -0500 - N41/PLAY-1 Phase 0 forensic audit completed (G088; cell4b deadlock, telemetry artifact, AI PLR gate)
 
 - Read-only Phase 0 audit archived at `../gtr2-project-archive/runtime-evidence/playability-forensic-20261217/` (`forensic_report.json`, `phase1_preregistration.json`, `README.md`); **0 runtime attempts spent**, converted full-lap 3/4 + reserved attempt 4 and pit-in 4/4 unchanged.

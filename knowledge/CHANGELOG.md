@@ -1,5 +1,26 @@
 # Knowledge changelog
 
+## 2026-12-18 00:18:30 -0500
+- Independent Planner review of N41/PLAY-1 Phase 0 evidence: confirmed
+  controller deadlock (cell4b), cached telemetry-map artifact (cell4),
+  PLR `No AI Control=1` + short-tap gate (attempt3), stock reference vs
+  documented-preset PLR mislabel, and stock Anderstorp/Hockenheim identity;
+  further found archived `drive_pilotfix1.log` ends at t=237.39 with no
+  explicit `LAP COMPLETE` despite `docs/runtime-acceptance-plan.md:39`
+  claiming converted GTL lap at t=238.2 (unverified/contradicted), while stock
+  `drive_v3_1.log`/`drive_bonus2.log` have explicit LAP COMPLETE lines.
+- Published/advertised **G089** `docs/planner-guidance/G089-20261218-phase1-harness-control.md`
+  (complete file before index/board pointer); marked **G088 SUPERSEDED** by
+  G089 and retained history; updated `planner-guidance/README.md`, board
+  header, `knowledge/INDEX.md`. Strategy: Phase 1a offline harness hardening
+  and tests first (controller throttle-cut deadlock at low-speed saturated
+  steering + bounded progress-aware recovery; telemetry mapping
+  validation/re-resolution + sanity guards; PLR/input validation and long-hold
+  AI toggle; truth-doc correction), then Phase 1b bounded stock E1/E2 under
+  RUNTIME lock/pre-registration; currently running E1 attempt 1 to finish and
+  archive first without interruption; converted E4/E5 budget-gated; attempt 4
+  and pit-in 4/4 unchanged; N37–N40 deferred. Guard tests 21 OK (2.56 s).
+
 ## 2026-12-18 00:09:29 -0500
 - N41/PLAY-1 Phase 0 forensic audit complete (G088; read-only, 0 runtime
   attempts): archived `runtime-evidence/playability-forensic-20261217/`
