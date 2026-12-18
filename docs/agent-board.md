@@ -5156,6 +5156,25 @@ board/work-unit evidence (§§3.2–3.3).
 - Status: DONE (commits `505d66f`, `2d56ac9`, `9a6d849`, `8567852`; locks released; tree clean after this board update)
 
 ---
+---
+
+## Worker session 2026-12-18 06:20 -0500 (G101 final FT-R2 attempt 2/<=2 stock Ferrari 360 + G100-repaired CampoGrande candidate; RUNTIME lock)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation; new ACTIVE guidance **G101** supersedes G100 and authorizes the single final remaining FT-R2 attempt 2/<=2 using only the G100-repaired CampoGrande candidate under strict staged-hash/full-closure/fresh-HAT/exact-PLR/unchanged-driver gates; E1 4/4/E5 4/4/pit-in/E2/E4/FT-R1/R3 unchanged; no retry after this attempt) (protocol §1.1)
+- Previous hat: Worker G100 offline remediation WU-11/WU-12 closed COMPLETE at `45daec5`; TEST+CONVERSION locks released 06:04; no runtime/process active; tree clean at claim
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-18 06:20:04 -0500 (no other ACTIVE Worker claim/lock observed; Planner G101 closed)
+- Task: **G101 FT-R2 attempt 2/<=2 (final remaining attempt)** - verify/stage G100 CampoGrande candidate hashes, full-closure audit gate on staged package, fresh HAT plan, exact 3-line E1-derived PLR with absolute backup/restore path, unchanged driver `gtr2_drive_linux.py` sha `64794ad6...`, standalone Wine 11.22 + DXVK/Xvfb :79/single GTR2; pre-register under RUNTIME lock before single launch; PASS strict converted-track + stock-car Wine evidence/fidelity limits or FAIL stop/archive/classify; attempt consumed -> FT-R2 2/<=2 spent 0 remaining; archive new dated attempt2 dir only (attempt1 evidence untouched); docs/changelogs/archive/board sync; tests; release locks; no push
+- Claimed files: `docs/agent-board.md` (this section), `docs/current-mission.md`, `docs/conversion-matrix.md`, `docs/simulator-coverage.md`, `knowledge/topics/formula-truck-2013.md`, `knowledge/topics/runtime-wine.md`, `docs/negative-results-index.md`, `docs/testing-protocol.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`; runtime evidence under `../gtr2-project-archive/runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/`; scratch under `${TMPDIR:-/tmp}/opencode/` (preserve attempt1 evidence and candidate until done)
+- Locks: **RUNTIME LOCK claimed 2026-12-18 06:20:04 -0500** (single FT-R2 attempt 2 launch); TEST lock to be claimed for post-run targeted checks; no CONVERSION lock
+- Started: 2026-12-18 06:20:04 -0500
+- **Guidance G101: ACK (final FT-R2 attempt 2/<=2 authorized under repaired-package preflight gates; no other runtime budgets).**
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-13 | G101 attempt 2/<=2 preflight closure (candidate hash verify/stage, full-closure audit gate, fresh HAT plan, exact 3-line E1-derived PLR absolute backup, driver/env clean) + pre-registration + single launch + evidence/classification | IN PROGRESS | pending | RUNTIME lock held 2026-12-18 06:20:04 -0500; preflight starting |
+  | WU-14 | G101 archive evidence/MANIFEST sync, docs/matrix/coverage/topic/negative-results/changelogs, targeted/quick tests, lock release, commit; stop | PENDING | pending | FT-R2 becomes 2/<=2 spent 0 remaining after attempt 2 launch/fail or pass |
+- Status: ACTIVE
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
