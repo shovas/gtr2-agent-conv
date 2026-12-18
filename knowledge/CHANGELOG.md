@@ -1,5 +1,23 @@
 # Knowledge changelog
 
+## 2026-12-18 04:04:18 -0500
+- G097 Phase A E1 stock regression attempt 4/<=4 FAIL — G096 corridor threshold
+  false positive on valid stock Anderstorp pit k149: lateral -3.51 m, right
+  half-width 1.88 m, excess 1.64 m > pit margin 1.5 m -> FAILURE
+  reason=off_track_corridor at t=47.9 s after normal box/merge/pit driving
+  (telemetry Ferrari 360 Modena/base 0x7190000 valid 2,300 samples, 0
+  minidumps, 0 trace errors, screenshots nonblack 99.22-99.92%, PLR restored
+  6ae42ab9). E1 stock 4/<=4 spent (0 remaining); FT-R2 <=2 gated on E1 PASS
+  NOT launched 0 attempts; E5 Velopark 4/4 + pit-in 4/4 untouched/not reusable;
+  FT-R1/R3 pending. Offline E1/E4 2 s CSV replay max excess 1.33 m missed live
+  20 Hz transient peak; fix corridor margin/live-rate regression offline +
+  fresh Planner/user budget needed. Evidence
+  runtime-evidence/playability-e1-stock-regression-attempt4-20261218/
+  (summary.json/pre_launch_closure/CSV/out/trace/logs/screenshots/PLR); archive
+  synced 2,242 entries / 193,398,286 bytes. Docs N41/N17/N18/runtime-wine/
+  negative-results/changelogs updated G097 ACTIVE; stopped immediately; no
+  code changes/push.
+
 ## 2026-12-18 03:56:13 -0500
 - Independent Planner review of N40/Formula Truck offline closure (`d899067`,
   `0791480`): accepted N36–N40 Level 4 offline packages (26/26 tracks, 27/27

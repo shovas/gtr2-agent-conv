@@ -318,19 +318,19 @@ nonblack 95.2–97.6%, CSV path 4,156.3 m. Evidence:
 (`summary.json`, CSV/out/trace/log/screenshots/PLR/setup). This re-establishes
 the stock scripted full-lap control baseline under the current runtime. Wine
 evidence, not native Windows; converted-content playability remains unproven.
-**Guidance G096** (published 2026-12-18 02:15:30, ACTIVE, supersedes
-G095/G094/G093/G092/G091/G090/G089/G088) accepts the E5 attempt 4/4 FAIL
-classification (pit-exit off-line/loss-of-control then off-surface fall, not
-telemetry-map/HAT/load), rules **no retry under exhausted 4/4 converted
-Velopark full-lap budget**, directs the bounded offline controller/3D
-telemetry/Velopark corner geometry hardening WU (no runtime attempts/package
-edits), then resumes deferred offline N37–N40 queue if no fresh runtime
-budget. **G095** (01:55:30, SUPERSEDED) had resolved the HAT-path ambiguity
-(client loads/rebuilds `UserData/Log/HAT/<track>.hat`, not `HAT_Dedicated`)
-and authorized the single E5 launch; **G094** (01:45:30, SUPERSEDED) had
-accepted E4 PASS and conditionally authorized E5 after strict offline audit. Hardened E1 regression attempt 2 (2026-12-18) FAILed
-on a harness validator false positive (below); attempt 3/<=4 PASSed with
-byte-identical E1 PLR.
+**Guidance G097** (published 2026-12-18 03:56:30, ACTIVE, supersedes
+G096/G095/G094/G093/G092/G091/G090/G089/G088) accepts N36–N40 Formula Truck
+offline closure (Level 4 offline packages only) and grants a fresh bounded
+runtime decision: Phase A remaining E1 stock regression attempt 4/<=4 to
+validate G096-hardened controller live, then only if E1 PASSES a separate
+fresh <=2-attempt FT-R2 (stock Ferrari 360 on converted FT CampoGrande
+full-lap). E5 Velopark 4/4 exhausted/no-retry, pit-in 4/4 closed, FT-R1/R3
+remain pending/unspent. **G096** (02:15:30, SUPERSEDED) had resolved E5
+failure/no-retry and offline hardening/N37–N40 resume; **G095** resolved HAT
+path/authorized single E5 launch; **G094** accepted E4 PASS/conditional E5.
+Hardened E1 regression attempt 2 (2026-12-18) FAILed on a harness validator
+false positive; attempt 3/<=4 PASSed with byte-identical E1 PLR; attempt 4
+G097 FAILed on G096 corridor threshold false positive (below).
 
 ## N41/PLAY-1 Phase 1a offline harness hardening (2026-12-18, guidance G090)
 
@@ -394,8 +394,8 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
     `FAILURE reason=telemetry_invalid phase=...`, releases inputs, closes log
     handshake via `_read_or_fail`; established mapping resolver treats
     keyword ties safely and re-resolves by expected name.
-  - Guidance current authority was **G092** at that WU (now **G096 ACTIVE**,
-    G088–G095 historical); N41 row/card/Sprint 7, negative-results index,
+  - Guidance current authority was **G092** at that WU (now **G097 ACTIVE**,
+    G088–G096 historical); N41 row/card/Sprint 7, negative-results index,
     changelogs, and testing-protocol quick counts updated. No runtime attempts
     consumed by G091/G092 offline WU.
 - **Phase 1b hardened stock E1 regression attempt 3/<=4 PASS (2026-12-18):**
