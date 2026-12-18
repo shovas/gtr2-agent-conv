@@ -5221,6 +5221,22 @@ board/work-unit evidence (§§3.2–3.3).
   | WU-16 | G102 discriminating offline hypothesis tests vs E1/E4/E5/stock; minimal safe fix/tests/audit if identified else ranked hypotheses/blocker; docs/changelogs/archive/board/tests; locks release; commit | COMPLETE (review-ready) | final docs/board commit | Ranked hypotheses/blocker in report+topics: (1) engine/state population gap (most supported; null slot pointers, missing null guard, writer unlocated); (2) content GDB correlation only (`Filter Properties=FTruck *`, PitStopStrategies, Max Vehicles 34, missing PitOrder/NumberSharingPit/SettingsCopy/SettingsAI/grip keys vs stock Anderstorp; E5 Velopark passed monitor/start-driving with Filter Properties=StockV8 * + converted BMW; no parser link); (3) Wine/DXVK timing race not fully excluded (gtr2.log only DXVK warn; crash ~1.5s after Restart/HAT before click); (4) G100 package stage2/alias/tex compat not implicated at load (0 material/CUBE errors, valid fresh HAT 1,597,126 B/40,292 leaves/0 default safety problems; fidelity caveats remain); (5) HAT invalid refuted. No binary null-guard patch (prohibited), no content/config/harness change applied; no runtime launch/fresh budget; FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged; converted playability UNPROVEN. Docs updated G102 ACTIVE (G088–G101 historical): current-mission N17/N18/N40/N41/Sprint7/§13.4.3, format-findings, negative-results, gtr2-runtime-re, runtime-wine/formula-truck topics, matrix/coverage/integration plan, CHANGES/knowledge CHANGELOG. Archive synced **2,315 entries / 1,024,083,256 bytes** (crash_triage/crash_report.json + minidump_reader.py). Targeted `test_docs_consistency`+`test_planner_guidance`+`test_simulator_coverage` **19 OK (2.745 s)** under TEST lock; no push |
 - Status: DONE — WU-15/WU-16 COMPLETE (review-ready); **TEST lock released 2026-12-18 07:34:56 -0500; no RUNTIME/CONVERSION lock**; Guidance G102 ACK/APPLIED; **offline triage bounded stop: root cause/writer OPEN blocker, no fix applied; FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged; converted playability UNPROVEN; archive synced 2,315 entries / 1,024,083,256 bytes; stop for Planner review; no runtime launch without fresh Planner/user budget**- Status: ACTIVE
 
+---
+
+## Planner session 2026-12-18 07:41:13 -0500 (G103 strategy review: G102 offline crash triage COMPLETE with open populator/writer blocker -> pause CampoGrande crash investigation/no fresh runtime; pivot to deferred N37 Formula Truck full-closure offline remediation)
+
+- Role: Planner / independent technical strategist (review G102 crash-triage report/evidence/blocker, decide next direction, publish G103; no implementation)
+- Prompt classification: explicit Planner role prompt (independent evidence/code review + file-based guidance prompt; no Worker implementation) (protocol §1.1)
+- Previous hat: Planner G102 session closed 06:44; Worker completed G102 WU-15/WU-16 (`e83257e`), G102 APPLIED, TEST lock released 07:34:56, tree clean; FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged
+- Sole-agent mode: not active (Worker automation exists; idle/awaiting direction)
+- Task: independently review G102 crash report `crash_report.json`/minidump reader/docs claims (all four static-driver monitor slot pointers null; call chain state-5 0x4336f0->0x4338d4->0x51d550; same-slot readers guard null; populator/writer unlocated; GDB/config correlation only; no content/harness fix); accept blocked offline triage with no runtime/fresh budget; publish/complete G103 superseding G102 redirecting Worker to **offline-only N37 Formula Truck full TRK-referenced material/texture closure completion** (remaining 20/26 layouts, 22+ unproven stage-2 names from sweep, Interlagos residual textures, no runtime/package staging) OR bounded blocker report; update guidance index/lifecycle, knowledge index, changelogs, guards; leave Worker WIP/budgets untouched
+- Claimed files: `docs/agent-board.md` (this section), `docs/planner-guidance/G103-*.md`, `docs/planner-guidance/G102-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (documentation/read-only evidence/code/minidump inspection; no runtime/test/conversion lock)
+- Started: 2026-12-18 07:41:13 -0500
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>
