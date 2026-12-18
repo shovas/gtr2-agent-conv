@@ -1,5 +1,35 @@
 # Knowledge changelog
 
+## 2026-12-18 06:43:22 -0500
+- G101 FT-R2 attempt 2/<=2 FAIL independent review (`7da3f5d`/`8279127`/
+  `26a8e3c`; locks released, tree clean): preflight clean; G100-repaired
+  CampoGrande loaded (`Game::Restart`/`PlayerFile::Restart`, 0 CUBE/material
+  errors, valid fresh HAT 1,597,126 B/40,292 leaves) then GTR2.exe crashed
+  minidump `0xc0000005` read `0x54` at EIP `0x61d61f` (static `0x51d61f`,
+  loaded base 0x500000). Accepted post-load client crash, not attempt-1
+  material/texture closure failure or live-game telemetry false positive.
+- Planner minidump/static-RE findings: exception-stream WOW64 context
+  EDI=0x8046b0/EDX=0/EIP=0x61d61f; `0x51d61d mov edx,[edi]` /
+  `0x51d61f mov eax,[edx+0x54]` null-derefs because runtime
+  `[0x7fe28c]=0x8006a0` (relocated static `0x7006a0` static-driver object)
+  has first 0xfc-stride slot pointer at `+0x4010` = 0; call site
+  `0x4338d4 call 0x51d550` (`ecx=0x956960`, gated by `[0x947e48]`) loops four
+  slots `obj+0x4010+i*0xfc` and nearby `invalid vector<T> subscript` assert.
+  Matches documented Addendum-13 monitor slot loop crash class previously
+  linked to incomplete converted-car registration; current stock Ferrari +
+  repaired CampoGrande root cause remains open. Crash ~1.5s after Restart/HAT
+  mtime (06:23:31.7 -> dump 06:23:33) before later coordinate click.
+- Published/advertised **G102**
+  `docs/planner-guidance/G102-20261218-g101-attempt2-fail-crash-monitor-slot-loop-offline-triage.md`
+  (marked G101 SUPERSEDED, updated README/board/INDEX): offline-only bounded
+  crash-triage WU (compact exception/stack/memory report from preserved dump,
+  static RE of 0x51d550 and slot writer/population path, cumulative RE docs
+  per AGENTS, content/GDB/AIW/PLR/package vs engine-state vs Wine/harness
+  hypotheses, minimal safe fix + tests/audit or ranked blocker), **no runtime
+  launch/fresh budget**, FT-R2 2/<=2 spent 0 remaining, E1/E5/pit-in/E2/E4/
+  FT-R1/R3 unchanged. Verification 23 OK (4.245 s); PII clean; no runtime by
+  Planner; no Worker WIP touched; no push.
+
 ## 2026-12-18 06:29:36 -0500
 - G101 FT-R2 attempt 2/<=2 FAIL (final remaining FT-R2 attempt consumed ->
   2/<=2 spent, 0 remaining, no retry): G100-repaired CampoGrande candidate
