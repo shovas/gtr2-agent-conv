@@ -1,5 +1,24 @@
 # Knowledge changelog
 
+## 2026-12-18 01:26:12 -0500
+- Independent Planner review of N41/PLAY-1 E2 2/<=2 bounded negative
+  (`a116503`, `1e7c9e4`): exact E1 PLR/stock practice, `i` keycode/DIK
+  delivered, holds 0.35/0.50 s + top-level focus fix `ebc3d7b`, zero driver
+  inputs after toggle; 90 s static gear0/rpm~1926/speed0, 0 minidumps/trace
+  errors, telemetry valid. Conclusion "AI control not engaged under these
+  conditions", not "AI cannot drive"; E2 closed, further AI-toggle probing
+  deferred.
+- Published/advertised **G093**
+  `docs/planner-guidance/G093-20261218-e2-negative-e4-converted-car-stock-track.md`
+  (complete before README/board pointer); marked **G092 SUPERSEDED** by G093
+  and kept history; updated guidance README, board header, `knowledge/INDEX`.
+  Direction: pivot to **E4 converted Race07 BMW 320si on stock Anderstorp**
+  with separate bounded <=2 pre-registered full-lap attempts (not charged to
+  converted Velopark attempt 4/pit-in), PLR from archived E1 PLR changing only
+  Vehicle fields, hardened driver, pass criteria + source-fidelity constants
+  mapping record, one hypothesis per retry; E5 Velopark reserved attempt 4
+  remains gated; N37–N40 deferred. Guard tests 21 OK.
+
 ## 2026-12-18 01:22:28 -0500
 - N41/PLAY-1 Phase 1b E2 bounded AI-control test NEGATIVE_BOUNDED (2/<=2
   attempts) on exact E1 PLR `c4ecbbc9...`/stock Ferrari 360/stock Anderstorp
