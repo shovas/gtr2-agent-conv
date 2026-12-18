@@ -4660,8 +4660,9 @@ board/work-unit evidence (§§3.2–3.3).
 - Task: independently inspect N41/PLAY-1 Phase 0 forensic report/pre-registration and driver/telemetry/PLR source; decide whether new Phase 1 guidance is warranted; publish/complete G089 superseding G088 if so; update handoff index/lifecycle, docs/indexes/changelogs, guards; leave Worker WIP and runtime/attempt budgets untouched.
 - Claimed files: `docs/agent-board.md` (this section), `docs/planner-guidance/G089-*.md`, `docs/planner-guidance/G088-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
 - Locks: none (documentation/read-only research; no runtime/test/conversion lock)
-- Started: 2026-12-18 00:16:02 -0500
-- Status: ACTIVE
+- Started: 2026-12-18 00:16:02 -0500; completed 2026-12-18 00:18:48 -0500
+- Completed: commits `4456e3c` (claim), `39ee33a` (published complete G089 before advertising), `60e265a` (advertised G089, marked G088 SUPERSEDED, updated index/board/INDEX), `b501fbf` (changelogs). Independently reviewed Phase 0 report/pre-registration/source: confirmed controller deadlock (cell4b), cached telemetry-map artifact (cell4), PLR `No AI Control=1` + short tap gate (attempt3), archived-config PLR mislabel/stock reference; corrected G088 historical claim: `drive_pilotfix1.log` ends t=237.39 without explicit `LAP COMPLETE` (docs/runtime-acceptance-plan claim t=238.2 unverified/contradicted), while stock `drive_v3_1.log` (276.9 s LAP 0->1) and `drive_bonus2.log` (273.5 s LAP 1->2) have explicit markers. G089 supersedes G088 Phase 1 ordering: Phase 1a offline harness hardening/tests first (controller deadlock/recovery, telemetry mapping validation, PLR/input helper, doc truth correction), then Phase 1b bounded stock E1/E2 under RUNTIME lock/pre-registration; active pre-registered E1 attempt 1 to finish/archive first (not interrupted), converted E4/E5 budget-gated, attempt 4/pit-in 4/4 untouched, N37–N40 deferred. Verification: `test_planner_guidance` + `test_docs_consistency` + `test_pre_push_check` + `test_simulator_coverage` **21 OK (2.34 s)**; PII/link scans clean; no runtime attempts by Planner; active Worker E1 runtime WIP untouched.
+- Status: DONE (commits `4456e3c`, `39ee33a`, `60e265a`, `b501fbf`; locks released; tree clean after this board update)
 
 ---
 
