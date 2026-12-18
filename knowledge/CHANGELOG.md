@@ -1,5 +1,24 @@
 # Knowledge changelog
 
+## 2026-12-18 00:09:29 -0500
+- N41/PLAY-1 Phase 0 forensic audit complete (G088; read-only, 0 runtime
+  attempts): archived `runtime-evidence/playability-forensic-20261217/`
+  (`forensic_report.json`, `phase1_preregistration.json`, `README.md`).
+  Cell4b Velopark stop refuted as wall (stop at wp146 lat -3.43 inside width
+  5.1; 242 collidable GMTs scanned -> only smooth road22/rmbl01/grass12 within
+  8 m, walls 13.66 m; HAT valid/flat ~1.90-2.02 m) and reproduced as controller
+  deadlock (`cmd=-0.99` -> `gtr2_drive_linux.py:578-582` throttle 0/clutch>=0.5
+  at standstill; 3 UNSTICK repeat; control logic unchanged since `d208dad`).
+  Cell4 post-112 s runaway telemetry classified cached `Telem.base` map artifact
+  (no map revalidation/sanity bounds). AI-control attempt3 blocked by PLR
+  `No AI Control="1"` (line 47) + 0.05 s short toggle tap. Profile drift
+  `Basic Controls=2`/`NoAI=1` vs documented preset `1`/`0`; archived configs
+  PLR is stock reference, not Dec-05 preset. Sandbox Anderstorp/Hockenheim
+  byte-identical to stock GTR2Steam; converted GTL NTHockenheim scratch absent;
+  converted Race07 BMW 320si available. E1/E2 pre-registered; E4/E5
+  budget-gated (attempt 4 reserved, pit-in 4/4 unchanged). Archive synced
+  2,087 entries / 147,623,547 bytes; docs/guidance/coverage checks 17 OK.
+
 ## 2026-12-17 23:50:09 -0500
 - Revised cooperation protocol/AGENTS/WISDOM/reusable adoption prompt:
   Planner is an independent technical strategist + standalone Worker-prompt

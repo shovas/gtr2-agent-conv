@@ -2540,10 +2540,11 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 `docs/windows-dependency-classification.md` and `docs/wine-runtime-bootstrap.md`.
 
 **Reader's map (2026-12-15 investigation):**
-- §13.1 is the master queue (N1–N40; existing N1–N23 cards in §13.2 remain
+- §13.1 is the master queue (N1–N41; existing N1–N23 cards in §13.2 remain
   authoritative for their original objective/evidence; N36–N40 are Formula
   Truck 2013 integration cards with full plan in
-  `docs/formula-truck-2013-integration-plan.md`).
+  `docs/formula-truck-2013-integration-plan.md`; N41/PLAY-1 is the G088
+  automated full-lap/playability acceptance foundation).
 - §13.4.1 lists the **verified remaining work** for every existing task N1–N23 after the
   2026-12-15 audit, including stale-doc/dashboard fixes and concrete next actions.
 - §13.4.2 gives full task cards for the new supplemental packages **N24–N34**.
@@ -2597,6 +2598,7 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 | N38 | P1 | Formula Truck 2013 vehicle pipeline + 27 `.veh` / 28 `.rcd` (FT-3) | N36 | 1–2 sessions | **OPEN**: plan §4; register family, embedded config overlay, 26 truck + 1 PaceCar/name-collision accounting, strict audit all 27, 28 `.rcd` parse/metadata, source gaps classified, reports+archive |
 | N39 | P2 | Formula Truck 2013 metadata/audio/UI/install tree + guards (FT-4) | N37/N38 | 1 session | **OPEN**: plan §4; audio/UI inventory (181 Gamedata WAVs/196 total, 44 uiData), representative install tree audit with 28 Talent + GDB + shared metadata, PaceCar collision, quick guards |
 | N40 | P1/P2 | Formula Truck 2013 coverage closure/truth pass/runtime handoff (FT-5) | N37–N39 | ≤1 session + separate runtime | **OPEN**: plan §4; reconcile denominators/levels/docs/reports/tests/archive; runtime cells only via N17/N18 pre-registration, no full-lap attempt-4 spend |
+| N41 | P0 | Automated full-lap/playability acceptance foundation (PLAY-1; guidance G088) | — | ≤1 session Phase 0 + bounded runtime cells | **PROGRESSED 2026-12-18: Phase 0 forensic audit COMPLETE (read-only, 0 runtime attempts)**: cell4b Velopark stop refuted as wall/barrier (smooth road22/rmbl01/grass12 within 8 m, flat valid HAT, within track width) and reproduced as controller deadlock (`cmd=-0.99` at stop -> `gtr2_drive_linux.py:578-582` forces throttle=0/clutch>=0.5; 3 UNSTICKs repeat); cell4 post-112s divergence classified telemetry-map artifact (fixed cached `Telem.base` no validation); AI-control attempt3 blocked by PLR `No AI Control="1"` (line47) + 0.05 s tap vs >=0.3 s; current PLR profile drift `Basic Controls=2`/`NoAI=1` vs documented preset `1`/`0`; archived configs PLR is stock reference not Dec-05 preset; stock Anderstorp/Hockenheim byte-identical to reference, converted GTL NTHockenheim scratch absent, converted Race07 BMW available. Report `runtime-evidence/playability-forensic-20261217/forensic_report.json` + `phase1_preregistration.json` (E1 stock full-lap control, E2 scratch NoAI=0 AI test, E3 unavailable, E4/E5 budget-gated; converted attempt 4 reserved, pit-in 4/4 unchanged). Next: Phase 1 E1 with RUNTIME LOCK + separate stock attempts <=4; N37–N40 remain deferred |
 
 ### 13.2 Detailed task cards
 
@@ -5228,6 +5230,29 @@ elopark.tdf`) and stock-style `.ani`/`.grd`/loading
   coverage/truth closure across mission/matrix/coverage/topic/indexes/
   changelogs/guards, archive/PII/scratch checks, and separate N17/N18 runtime
   handoff (no runtime attempt budget spent here).
+- **N41 / PLAY-1 (PROGRESSED 2026-12-18: Phase 0 COMPLETE, read-only, 0 runtime
+  attempts; authority `docs/planner-guidance/G088-20261217-playability-runtime-acceptance.md`)** —
+  Phase 0 forensic audit archived at
+  `runtime-evidence/playability-forensic-20261217/` (`forensic_report.json`,
+  `phase1_preregistration.json`, `README.md`): refuted wall collision at
+  Velopark cell4b wp146 (flat smooth road/rumble/grass geometry, valid HAT,
+  on-track lateral -3.43 m); reproduced controller deadlock (`cmd=-0.99` ->
+  main-phase `abs(cmd)>0.5` throttle=0/clutch>=0.5 at standstill; unstick
+  returns same pose); classified cell4 divergence as cached `Telem.base`
+  telemetry-map artifact; pinned AI-control failure to PLR `No AI Control="1"`
+  (line 47) plus 0.05 s short toggle tap; recorded PLR drift (`Basic
+  Controls=2`/`NoAI=1` vs documented preset `1`/`0`) and corrected G088's
+  archived-PLR assumption (archive copy is stock reference); confirmed stock
+  Anderstorp/Hockenheim byte-identical to reference and converted GTL
+  NTHockenheim scratch absent, converted Race07 BMW available. Phase 1
+  pre-registered: **E1** stock Ferrari 360 + stock Anderstorp full-lap control
+  (fresh scratch PLR from documented preset, telemetry-map sanity guard,
+  separate stock attempts <=4); **E2** scratch `No AI Control="0"` AI-control
+  test with >=0.3 s verified toggle; **E3** skipped unless converted GTL track
+  reconstructed; **E4/E5** converted-content laps require board pre-registration
+  + explicit planner/user budget direction (attempt 4 reserved; pit-in 4/4
+  closed unchanged). Phase 2 controller fix/tests only after Phase 1 diagnosis
+  evidence; no code tuning yet.
 
 #### 13.4.3 Execution sprints and exact validation
 
@@ -5267,6 +5292,14 @@ each verified change; commit coherent changes; push only on fresh explicit promp
   27-`.veh`/28-`.rcd` vehicle batch (embedded configs), then N39 metadata/audio/
   install-tree guards, then N40 coverage/truth closure; runtime stays separate
   via N17/N18. Full plan `docs/formula-truck-2013-integration-plan.md`.
+- **Sprint 7 — Automated playability baseline (N41/PLAY-1; guidance G088):**
+  Phase 0 forensic audit complete 2026-12-18 (read-only); next run pre-registered
+  Phase 1 **E1** stock Ferrari 360 + stock Anderstorp full-lap control under
+  standalone Wine with RUNTIME LOCK and fresh scratch PLR (documented preset
+  `Basic Controls=1`/`NoAI=0`/mouse controls, telemetry-map sanity guard),
+  then **E2** scratch `No AI Control=0` AI-control test; converted-content
+  E4/E5 require explicit budget authorization (attempt 4 reserved). N37–N40
+  offline Formula Truck batches remain deferred behind this baseline.
 - **Runtime lane (unblocked 2026-12-16):** N17/N18 run on standalone Wine 11.22 + DXVK
   with layered probes; native Windows remains a separate reference status. N23 only with
   new evidence or explicit prompt. Reassess priorities periodically per AGENTS rules.

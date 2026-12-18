@@ -243,3 +243,58 @@ edit makes GTR2 re-run the configurator. Next: copy a known-good Config.ini/User
 from a working prefix, or make the configurator render (needs a Vulkan-enabled Wine).
 
 Sources: `runtime_sandbox.py`, `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`, `docs/runtime-acceptance-plan.md`.
+
+## Playability Phase 0 forensic audit (2026-12-18, guidance G088)
+
+Read-only audit before Phase 1 runtime attempts (0 attempts spent; evidence
+`../gtr2-project-archive/runtime-evidence/playability-forensic-20261217/`):
+
+- **Cell4b Velopark stop was controller deadlock, not a wall.** Stop
+  `(123.05,-278.49)` maps to main wp146 `(120.12,-275.43)` lateral `-3.43 m`
+  within right width `5.1 m`, on-track/rumble, aligned with local tangent.
+  All 242 TRK-collidable GMTs scanned: only smooth `ROAD22`/`RMBL01`/`GRASS12`
+  within 8 m (y-spans <=0.34 m); nearest wall 13.66 m; HAT valid and terrain
+  flat (heights ~1.90-2.02 m wp140-150). At stop the current controller
+  computes lookahead 8.34 m -> target `(130.84,-274.01)` -> heading error
+  `-24.8 deg` -> `cmd=-0.99`; `gtr2_drive_linux.py:578-582` then forces
+  `throttle=0.0` and `clutch>=0.5` when `|cmd|>0.5`, so a stationary car can
+  never reduce heading error and deadlocks (logged cmd -1.00/thr 0/clutch 1;
+  3 UNSTICK reversals return to same pose). Pursuit/duty/shift logic has no
+  diff hunks since `d208dad`; failure is a controller robustness bug exposed
+  by running wide (lat -2.77 to -3.43 m), not proof Velopark geometry is broken.
+- **Cell4 post-112 s runaway telemetry is a telemetry-map artifact.**
+  `Telem.__init__` (`gtr2_drive_linux.py:12-35`) caches one 40960-byte map
+  base; `read()` (`36-45`) preads it with no identity/revalidation or bounds
+  checks. Cell4 base `0x7190000` (cell4b `0x7990000`) shows speed 6.8 -> 27 ->
+  45 -> >200 m/s with frozen/drifting position, pinned rpm, wild yaw. E1
+  must validate/re-resolve telemetry mapping and abort/classify on divergence.
+- **AI-control attempt3 blocked by PLR `No AI Control="1"`** (current PLR
+  line 47; `Allow AI Control="1"` line 510 is multiplayer-only). Toggle
+  binding `(0,23)` DIK 23=I -> X keycode 31 is correct, but
+  `gtr2_x11_nav.send_key` taps only 0.05 s vs docs' >=0.3-0.4 s hold. E2
+  retests in a scratch PLR copy with `No AI Control="0"` and verified hold.
+- **Profile drift and archived-PLR correction:** current sandbox PLR has
+  `Basic Controls=2`, `No AI Control=1` (mouse/shift fields match documented
+  preset `Shift Mode=0`/`Auto Clutch=0`/`Mouse Steering=1`/`Mouse Throttle=1`,
+  keyboard G/J/F/Q/W/S bindings). Archived
+  `runtime-evidence/configs/gtr2_full_sandbox/.../Shovas.PLR` is the stock
+  reference (Magny-Cours/Lister, `Basic Controls=2`, `Shift Mode=3`,
+  `Auto Clutch=1`, mouse 0/0), not the Dec-05 successful driving preset
+  (`Basic Controls=1`, `No AI Control=0`, mouse 1/1); no preserved copy of
+  that preset was found. E1 reconstructs a fresh scratch PLR from documented
+  values.
+- **Historical asset availability:** sandbox Anderstorp (24/24) and
+  Hockenheim (40/40) files are sha256-identical to
+  `../isimotor/GTR2Steam` stock (Hockenheim is stock GTR2, not converted GTL).
+  Converted GTL NTHockenheim `/tmp/gtl_pilot_fix2` is absent (GTL source corpus
+  exists for later reconstruction); converted Race07 BMW 320si is installed in
+  sandbox for E4. Archived full laps: `drive_v3_1.log` LAP COMPLETE 0->1 at
+  276.9 s, `drive_bonus2.log` 1->2 at 273.5 s; `drive_pilotfix1.log` ends at
+  t=237.39 without explicit LAP COMPLETE line.
+- **Phase 1 pre-registered:** E1 stock Ferrari 360 + stock Anderstorp full-lap
+  control under standalone Wine (fresh scratch PLR documented preset,
+  telemetry sanity guard, separate stock attempts <=4); E2 scratch
+  `No AI Control="0"` AI-control test; E3 skipped unless converted GTL track
+  reconstructed; E4/E5 converted-content laps require board pre-registration
+  + explicit planner/user budget direction (attempt 4 reserved; pit-in 4/4
+  closed unchanged). See `phase1_preregistration.json`.
