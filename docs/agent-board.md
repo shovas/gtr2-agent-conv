@@ -5107,6 +5107,20 @@ board/work-unit evidence (§§3.2–3.3).
 
 ---
 
+## Planner session 2026-12-18 04:57:59 -0500 (G100 strategy review: G099 FT-R2 attempt 1 FAIL accepted as converted CampoGrande material/texture-closure defect; offline full-closure remediation + audit hardening required before remaining attempt 2; budgets frozen)
+
+- Role: Planner / independent technical strategist (review G099 FT-R2 attempt 1 FAIL evidence plus independently inspect converted CampoGrande referenced materials/textures, publish G100 offline remediation prompt; no implementation)
+- Prompt classification: explicit Planner role prompt (independent evidence/code review + file-based guidance prompt; no Worker implementation) (protocol §1.1)
+- Previous hat: Planner G099 session closed 04:25; Worker ran G099 FT-R2 attempt 1/<=2 and failed at converted CampoGrande load (`1a2164f`, `d0b9990`, WU close `b03913f`/`0dddf3a`), G099 APPLIED, RUNTIME/TEST locks released, no runtime/process active, tree clean; FT-R2 1/<=2 spent, remaining 1 unlaunched
+- Sole-agent mode: not active (Worker automation exists; idle/awaiting offline-fix direction)
+- Task: independently verify G099 FT-R2 attempt 1 failure trace/summary/package/missing-texture scan; analyze failing material/texture/stage-name evidence against stock GTR2 and runtime-proven Velopark; preserve FT-R2 1/<=2 accounting (remaining 1 NOT authorized); publish/complete G100 superseding G099 with offline-only material/texture closure remediation + full TRK-referenced audit hardening + conservative stage-name compatibility mapping/search, provenance rules, tests/docs/archive; require fresh Planner review before any remaining runtime attempt; update guidance index/lifecycle, knowledge index, changelogs, guards; leave Worker files/runtime budgets untouched
+- Claimed files: `docs/agent-board.md` (this section), `docs/planner-guidance/G100-*.md`, `docs/planner-guidance/G099-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (documentation/read-only evidence/code inspection; no runtime/test/conversion lock)
+- Started: 2026-12-18 04:57:59 -0500
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>
