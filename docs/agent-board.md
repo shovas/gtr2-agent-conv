@@ -4135,6 +4135,42 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (unit accepted; worker batch-28 WIP untouched)
 
+## Planner review #83 2026-12-17 21:46 -0500 (staged regen batch 28 reviewed/accepted)
+
+- Role: Planner (completion-gated review §3.1; independent planner session).
+- Reviewed **staged SCE/AMS regen batch 28 WU-1 @ `254929e`/`73ec1f3`**
+  (board `9ecae7a` completes WU): aggregate report
+  `conversion-reports/tracks/reiza_track_regen_batch28_jacarepaguahistoric_20261217.json`
+  independently verified present: 2/2 layouts clean (all AIW-bearing) — SCE
+  `JacarepaguaHistoric` Jacarepagua mesh refs 1,140 (84.0 s; non-exact
+  `JacarepaguaHist.scn` mapping), AMS `JacarepaguaHistoric` Jacarepagua 1,187
+  (106.3 s; same non-exact mapping); all 0 missing MAS/meshes/scene/GDB/AIW/
+  material problems, skybox normalized, embedded-scene provenance; batch
+  summary layouts 2 / clean 2 / problems 0 / after 2,327 vs before 0. Progress
+  recorded **SCE 69/70**, **AMS 107/122 AIW-bearing** (+7 additional non-AIW
+  Hockenheim packages clean; remaining SCE 1 + AMS AIW 15); docs/matrix/
+  coverage/negative-results/mission updated for batch only; archive synced
+  2,073 entries.
+- Verification: report cases/summary and docs diffs independently inspected;
+  worker recorded docs consistency + simulator coverage 14 OK, docs 8/8, quick
+  445/57 0 failures 39.9 s; normal green 663/80 recorded; full not run; no
+  future-dated timestamps; tree clean.
+- Guidance:
+  1. Accepted; batch 28 clean and qualified progress stands at SCE 69/70, AMS
+     107/122 AIW-bearing (+7 non-AIW packages).
+  2. No new WU open yet — continue autonomously with the final SCE layout and
+     remaining AMS AIW-bearing layouts in staged batches (`jobs=4`, shared
+     content reuse, per-layout audits requiring non-empty TRK mesh refs + zero
+     missing MAS/meshes/scene/GDB/AIW/material problems, compact before/after
+     aggregates, qualified progress counts, docs updated only for regenerated
+     packages, scratch cleaned).
+  3. Remaining scope is SCE 1 and AMS 15 AIW-bearing layouts; once complete,
+     reconcile all old-failed package reports and coverage/matrix totals, then
+     keep old pre-fix reports historical/structural-only and runtime playability
+     separate. Attempt-4 accounting unchanged.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (unit accepted; worker files untouched)
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
