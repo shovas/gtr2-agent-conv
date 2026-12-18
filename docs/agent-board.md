@@ -4031,6 +4031,22 @@ unit is in progress (§3.1). Active planner worker guidance for 2026-12-17:
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (unit accepted; worker batch-26 WIP untouched)
 
+## Worker session 2026-12-17 21:30 -0500 (planner #80: staged full SCE/AMS regen batch 27)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation fallback; continuing planner #80 staged full SCE/AMS embedded-scene regeneration) (protocol §1.1)
+- Previous hat: prior worker session 21:20 closed (WU-1 COMPLETE at `c405111`, tree clean; planner #80 accepted batch 25 and directed remaining SCE 4 + AMS 20)
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-17 21:30 -0500 (no other ACTIVE claim observed; re-check at every hat switch per §1.2)
+- Task: staged SCE/AMS regen batch 27 — SCE Goiania (Goiania; 1 layout) + AMS SpielbergHistoric (SpielbergHist/SpielbergVintage; 2 layouts), all AIW-bearing, location-shared content_dir reuse per location, `jobs=4`, per-layout audits, compact aggregate with before/after counts/provenance, scratch cleaned
+- Claimed files: `docs/current-mission.md`, `docs/simulator-coverage.md`, `docs/conversion-matrix.md`, `docs/negative-results-index.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); code/tests only if a batch defect requires fix
+- Locks: TEST LOCK quick claimed (docs consistency); CONVERSION lock claimed for two location batches (`jobs=4` max, scratch cleaned); no runtime lock
+- Started: 2026-12-17 21:30 -0500
+- Work units (source of truth for planner review readiness — §3.1; worker-owned, update every turn/commit):
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-1 | Staged regen batch 27: regenerate/audit SCE Goiania 1 layout + AMS SpielbergHistoric 2 layouts (all AIW-bearing) with shared location content dirs (`jobs=4`); require non-empty TRK mesh refs + zero missing MAS/meshes/scene/GDB/AIW/material problems; archive compact aggregate with before/after counts/provenance; update docs for batch only; clean scratch; tests/docs consistency green | IN PROGRESS | none | board entry at 2026-12-17 21:30:06 -0500 |
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
