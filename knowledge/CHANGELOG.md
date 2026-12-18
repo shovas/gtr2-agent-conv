@@ -1,5 +1,28 @@
 # Knowledge changelog
 
+## 2026-12-17 23:50:09 -0500
+- Revised cooperation protocol/AGENTS/WISDOM/reusable adoption prompt:
+  Planner is an independent technical strategist + standalone Worker-prompt
+  author; review verdicts (`Planner review #N`) are separate safety artifacts
+  from forward guidance. Added `docs/planner-guidance/README.md` handoff index
+  and versioned `GNNN-YYYYMMDD-slug.md` metadata/status lifecycle
+  (ACTIVE/CONSUMED/SUPERSEDED/WITHDRAWN), complete-before-advertise commits,
+  Worker ACK/APPLIED/DEVIATION records in its own board/WU evidence, adaptive
+  depth, no duplicate tick prompts/commits, and guidance lifecycle guard tests
+  (`tests/test_planner_guidance.py`).
+- Published/advertised **G088** playability/full-lap acceptance foundation
+  (N41/PLAY-1): zero-runtime forensic audit (historical archived full laps vs
+  current standalone-Wine Velopark failures; PLR `No AI Control="1"` explains
+  attempt-3 AI-toggle failure; cell4b wp146 trajectory; profile/script
+  confounds), bounded stock full-lap control, AI-control alternative, converted
+  car/track isolation respecting existing attempt budgets (pit-in 4/4; attempt
+  4 reserved), root-cause fixes/tests, source-fidelity/multi-family matrix;
+  remaining routine Formula Truck N37–N40 batches deferred behind runtime
+  baseline while preserving N37 prototype/FT-T1/FT-T2 evidence. Legacy
+  `docs/worker-guidance-20261217.md` marked SUPERSEDED. Updated Planner/Worker
+  automation instructions (Planner remains paused; Worker active; old timers
+  replaced, no duplicates). Guard tests 21 OK (2.20 s).
+
 ## 2026-12-17 23:48:09 -0500
 - Formula Truck N37/FT-2 FT-T2 batch clean 4/4 (CampoGrande 1,006 [prototype
   duplicate/regenerated], Caruaru 832, Cascavel 848, Cordoba 831; aggregate
