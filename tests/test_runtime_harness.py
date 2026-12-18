@@ -74,6 +74,9 @@ class ControllerHardenTest(unittest.TestCase):
         self.assertFalse(progressed['abort'])
         self.assertGreater(progressed['reverse_seconds'], 2.0)
         self.assertNotEqual(progressed['steer'], 0.0)
+        self.assertFalse(gd.unstick_limit_exhausted(4.1, 2))
+        self.assertFalse(gd.unstick_limit_exhausted(3.9, 3))
+        self.assertTrue(gd.unstick_limit_exhausted(4.1, 3))
 
 
 class TelemetryValidationTest(unittest.TestCase):
@@ -100,6 +103,85 @@ class TelemetryValidationTest(unittest.TestCase):
         self.assertTrue(
             gd.telemetry_sanity_problems(teleport, prev=jitter_prev,
                                          dt=0.02))
+
+    def test_rolling_window_frozen_detection_at_20hz_and_normal_cases(self):
+        import csv
+        # 20 Hz frozen position at speed ~27 -> reject after consecutive windows
+        validator = gd.TelemetryWindowValidator()
+        problems = []
+        for i in range(100):
+            t = i * 0.05
+            s = _sample(pos=(123.0, 0.0, -278.0), speed=27.28,
+                        gear=3, rpm=3920.0)
+            problems.extend(validator.check(s, t))
+        self.assertTrue(any('frozen_position_while_moving_window' in p
+                            for p in problems), problems)
+        # Normal 20 Hz motion passes
+        validator = gd.TelemetryWindowValidator()
+        problems = []
+        for i in range(100):
+            t = i * 0.05
+            s = _sample(pos=(i * 0.05 * 12.0, 0.0, 0.0), speed=12.0,
+                        gear=3, rpm=4000.0)
+            problems.extend(validator.check(s, t))
+        self.assertEqual(problems, [])
+        # 20 Hz wall reads over ~0.1 s game snapshots (7 m/s pit and 30 m/s
+        # main) must pass; brief identical-position holds shorter than one
+        # game-frame interval must not be flagged.
+        for speed in (7.1, 30.0):
+            validator = gd.TelemetryWindowValidator()
+            problems = []
+            for i in range(120):
+                t = i * 0.05
+                snapshot_t = int(t / 0.1) * 0.1
+                pos_x = snapshot_t * speed
+                # simulate a single 0.09 s hold inside normal motion
+                if 2.0 <= t < 2.09:
+                    pos_x = 1.9 * speed
+                s = _sample(pos=(pos_x, 0.0, 0.0), speed=speed,
+                            gear=3, rpm=3500.0)
+                problems.extend(validator.check(s, t))
+            self.assertEqual(problems, [], speed)
+        # Slower (~1 Hz) position-update cadence still passes (no false freeze)
+        validator = gd.TelemetryWindowValidator()
+        problems = []
+        for i in range(120):
+            t = i * 0.05
+            step = int(t)  # position updates only once per second
+            s = _sample(pos=(step * 8.0, 0.0, 0.0), speed=8.0,
+                        gear=2, rpm=3000.0)
+            problems.extend(validator.check(s, t))
+        self.assertEqual(problems, [])
+        # Legitimate stationary stop (frozen position, speed 0) passes
+        validator = gd.TelemetryWindowValidator()
+        problems = []
+        for i in range(100):
+            t = i * 0.05
+            s = _sample(pos=(10.0, 0.0, 20.0), speed=0.0)
+            problems.extend(validator.check(s, t))
+        self.assertEqual(problems, [])
+        # Replay archived E1 lap telemetry rows: no false positives
+        e1_csv = (Path(__file__).resolve().parents[2] /
+                  'gtr2-project-archive/runtime-evidence/'
+                  'playability-e1-stock-full-lap-20261218/drive.csv')
+        if e1_csv.is_file():
+            with open(e1_csv) as fh:
+                rows = list(csv.DictReader(fh))
+            validator = gd.TelemetryWindowValidator()
+            problems = []
+            prev = None; prev_t = None
+            for r in rows:
+                t = float(r['t'])
+                s = _sample(pos=(float(r['x']), 0.0, float(r['z'])),
+                            speed=float(r['speed']), gear=int(r['gear']),
+                            rpm=float(r['rpm']), thr=float(r['thr']),
+                            brk=float(r['brk']), steer=float(r['steer']),
+                            clutch=float(r['clutch']))
+                problems.extend(gd.telemetry_sanity_problems(
+                    s, prev=prev, dt=(t - prev_t) if prev_t is not None else None))
+                problems.extend(validator.check(s, t))
+                prev = s; prev_t = t
+            self.assertEqual(problems, [])
 
     def test_cell4_runaway_sequence_is_rejected(self):
         prev = _sample(pos=(2.4, 0.0, -436.7), speed=6.84,
@@ -144,6 +226,27 @@ class TelemetryValidationTest(unittest.TestCase):
             keywords=(b'Ferrari',))
         self.assertIsNone(res2['base'])
         self.assertEqual(res2['selection'], 'ambiguous')
+        # Two same-keyword mappings must be ambiguous; expected_name can
+        # disambiguate the exact one on re-resolution.
+        maps3 = (
+            '01000000-0100a000 rw-s 00000000 00:01 1 a\n'
+            '02000000-0200a000 rw-s 00000000 00:01 2 b\n'
+        )
+        def read_two(base, size):
+            d = bytearray(40960)
+            name = (b'Ferrari 360 Modena' if base == 0x01000000
+                    else b'Ferrari F430')
+            d[12:12 + len(name)] = name
+            return bytes(d)
+        res3 = gd.resolve_telemetry_mapping(None, maps3, read_fn=read_two)
+        self.assertIsNone(res3['base'])
+        self.assertEqual(res3['selection'], 'ambiguous')
+        res4 = gd.resolve_telemetry_mapping(
+            None, maps3, read_fn=read_two,
+            expected_name='Ferrari 360 Modena')
+        self.assertIsNotNone(res4['base'])
+        self.assertEqual(res4['selection'], 'expected_name')
+        self.assertEqual(res4['base'], 0x01000000)
 
 
 class PlrProfileHelperTest(unittest.TestCase):
@@ -211,8 +314,12 @@ class PlrProfileHelperTest(unittest.TestCase):
             aiw_path='Anderstorp/3Anderstorp.AIW',
             expected_car=('GAMEDATA\\TEAMS\\NGT\\FERRARI 360 TEAMS\\JMB RACING\\'
                           '03052_NGT_FERRARI_360.CAR'),
-            expected_preset=gd.historical_plr_preset())
+            expected_preset=gd.historical_plr_preset(),
+            expected_sha256='c4ecbbc975e3d4581c7b6c052d5d3650840b7cfe8b63f21a2ed35d963425ce44')
         self.assertEqual(problems, [])
+        wrong_hash = gd.validate_plr_profile(
+            e1, expected_sha256='0' * 64)
+        self.assertTrue(any(p.startswith('hash:') for p in wrong_hash))
 
 
 class InputHoldTest(unittest.TestCase):

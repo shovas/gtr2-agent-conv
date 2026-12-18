@@ -1,5 +1,22 @@
 # Knowledge changelog
 
+## 2026-12-18 01:00:21 -0500
+- N41/PLAY-1 G091+G092 offline corrections implemented (G092 ACK/APPLIED;
+  no runtime attempts): `TelemetryWindowValidator` rolling-window frozen
+  check at ~20 Hz reads over ~0.1 s snapshots (0.6 s window, 3 consecutive
+  failed windows, ~0.3 s eval; 7/30 m/s snapshots, sub-frame holds, ~1 Hz
+  updates, stationary stops, archived E1 CSV replay pass; sustained frozen at
+  speed>5 and cell4 rejected; teleport calibrated); explicit
+  `unstick_limit_exhausted` structured FAILURE; mapping keyword-tie ambiguity
+  + expected-name disambiguation; setup/pre-loop telemetry structured FAILURE
+  with release/log cleanup; `validate_plr_profile(expected_sha256=...)` test
+  pins exact archived E1 PLR `c4ecbbc9...`. Docs to G092 ACTIVE + cadence-
+  verified wording + attempt2 status + N41 row/card/Sprint 7/runtime-wine/
+  negative-results/testing-protocol quick counts 462/59. Tests: targeted
+  harness+plr 15 OK; targeted 6-module 43 OK; quick **59 modules / 462 tests,
+  0 failures/errors, 8 skipped, 50.3 s** within 60 s budget. Next: E1 retry
+  attempt 3/<=4 gate with exact E1 PLR, then E2.
+
 ## 2026-12-18 00:55:25 -0500
 - Independent Planner review of Phase 1b E1 attempt 2 FAIL: confirmed
   harness telemetry false positive at t=15.0 pit (`impossible_position_jump

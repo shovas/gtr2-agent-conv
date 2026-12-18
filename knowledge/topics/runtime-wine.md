@@ -316,12 +316,14 @@ divergence), 0 minidumps, 0 trace error/warning/fail lines, screenshots
 nonblack 95.2–97.6%, CSV path 4,156.3 m. Evidence:
 `../gtr2-project-archive/runtime-evidence/playability-e1-stock-full-lap-20261218/`
 (`summary.json`, CSV/out/trace/log/screenshots/PLR/setup). This re-establishes
-the stock scripted full-lap control baseline under the current runtime; E2
-(scratch `No AI Control="0"` AI-control test) is next. Wine evidence, not native
-Windows; converted-content playability remains unproven. **Guidance G090**
-(published 2026-12-18 00:30:30, ACTIVE, supersedes G089/G088) keeps Phase 1a
-minimal/behavior-preserving and requires a hardened stock E1 regression control
-before Phase 1b E2; E4/E5 converted laps remain budget-gated.
+the stock scripted full-lap control baseline under the current runtime. Wine
+evidence, not native Windows; converted-content playability remains unproven.
+**Guidance G092** (published 2026-12-18 00:55:30, ACTIVE, supersedes
+G091/G090/G089/G088) carries forward hardened E1 regression control then E2 on
+the exact archived E1 PLR (`c4ecbbc9...`); E4/E5 converted laps remain
+budget-gated. Hardened E1 regression attempt 2 (2026-12-18) FAILed on a
+harness validator false positive (below); attempt 3/<=4 is gated on committed
+quick-green G091+G092 offline fixes and byte-identical E1 PLR.
 
 ## N41/PLAY-1 Phase 1a offline harness hardening (2026-12-18, guidance G090)
 
@@ -366,7 +368,27 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
   `../gtr2-project-archive/runtime-evidence/playability-e1-hardened-regression-20261218/attempt2_fail/`.
   Calibration `601b3e8` tolerates game-frame cadence while rejecting
   teleports; stock E1 attempts 2/<=4 used; converted full-lap 3/4 + attempt 4
-  reserved, pit-in 4/4 unchanged. **Guidance G091 ACTIVE (supersedes G090)**
-  requires rolling-window frozen telemetry, unstick-limit structured failure,
-  mapping keyword-tie ambiguity, outer telemetry cleanup and stale-pointer
-  fixes before E2.
+  reserved, pit-in 4/4 unchanged.
+- **G091+G092 offline corrections applied (2026-12-18, tests expanded):**
+  - `TelemetryWindowValidator` rolling-window frozen-position check at ~20 Hz
+    wall reads over ~0.1 s game snapshots (0.6 s window, 3 consecutive failed
+    windows, ~0.3 s evaluation cadence): 7 and 30 m/s snapshot-cadence motion
+    and brief sub-frame holds pass; ~1 Hz slower update passes; stationary
+    stops valid; archived E1 CSV replay has 0 problems; sustained frozen
+    position at speed >5 rejected with `frozen_position_while_moving_window`;
+    cell4 sequence rejected. Existing jitter/teleport regression preserved.
+  - Explicit `unstick_limit_exhausted()` + live branch prints structured
+    `FAILURE reason=unstick_limit_exhausted ...` and breaks after 3 exhausted
+    recoveries instead of idling to timeout.
+  - Mapping resolver rejects multiple same-keyword candidates as `ambiguous`
+    unless `expected_name` matches exactly one; `PLR validate_plr_profile`
+    supports `expected_sha256` (E1 archive hash asserted `c4ecbbc9...`).
+  - Setup/pre-loop `TelemetryValidationError` now prints structured
+    `FAILURE reason=telemetry_invalid phase=...`, releases inputs, closes log
+    handshake via `_read_or_fail`; established mapping resolver treats
+    keyword ties safely and re-resolves by expected name.
+  - Guidance current authority is **G092 ACTIVE** (G091/G090/G089/G088
+    historical); N41 row/card/Sprint 7, negative-results index, changelogs,
+    and testing-protocol quick counts updated. No runtime attempts consumed by
+    G091/G092 offline WU; E1 attempt 3/<=4 remains gated on quick green with
+    exact archived E1 PLR (`c4ecbbc9...`), then E2.

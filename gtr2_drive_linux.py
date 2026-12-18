@@ -44,12 +44,15 @@ def telemetry_mapping_name(data):
 
 
 def resolve_telemetry_mapping(fd, maps_text, read_fn=None,
-                              keywords=TELEMETRY_NAME_KEYWORDS):
+                              keywords=TELEMETRY_NAME_KEYWORDS,
+                              expected_name=None):
     """Resolve the 40960-byte telemetry mapping without random fallback.
 
-    Keyword-named mappings win; otherwise only a unique printable-named
-    candidate is accepted. Returns dict with base/name/map_line/selection/
-    candidates; base is None when missing or ambiguous.
+    A unique keyword-named mapping wins; multiple keyword-named candidates
+    are ambiguous unless expected_name disambiguates exactly one. Otherwise
+    only a unique printable-named candidate is accepted. Returns dict with
+    base/name/map_line/selection/candidates; base is None when missing or
+    ambiguous.
     """
     candidates = []
     for entry in _parse_proc_maps(maps_text):
@@ -71,11 +74,22 @@ def resolve_telemetry_mapping(fd, maps_text, read_fn=None,
     summary = [{'base': c['base'], 'name': c['name']} for c in candidates]
     named = [c for c in candidates
              if c['name'] and any(k in c['data'][12:76] for k in keywords)]
-    if named:
+    if len(named) == 1:
         c = named[0]
         return {'base': c['base'], 'name': c['name'],
                 'map_line': c['map_line'], 'selection': 'keyword_name',
                 'candidates': summary}
+    if len(named) > 1:
+        if expected_name:
+            exact = [c for c in named if c['name'] == expected_name]
+            if len(exact) == 1:
+                c = exact[0]
+                return {'base': c['base'], 'name': c['name'],
+                        'map_line': c['map_line'],
+                        'selection': 'expected_name',
+                        'candidates': summary}
+        return {'base': None, 'name': '', 'map_line': '',
+                'selection': 'ambiguous', 'candidates': summary}
     printable = [c for c in candidates
                  if c['name'] and all(32 <= ord(ch) < 127
                                       for ch in c['name'])]
@@ -149,6 +163,55 @@ def telemetry_sanity_problems(sample, prev=None, dt=None,
     return problems
 
 
+class TelemetryWindowValidator:
+    """Rolling-window frozen-position check at 20 Hz loop cadence (pure)."""
+
+    def __init__(self, window_s=0.6, min_speed=5.0, consecutive=3):
+        self.window_s=float(window_s)
+        self.min_speed=float(min_speed)
+        self.consecutive=int(consecutive)
+        self.samples=[]
+        self._frozen_windows=0
+        self._last_eval=-1e9
+
+    def reset(self):
+        self.samples=[]; self._frozen_windows=0; self._last_eval=-1e9
+
+    def check(self, sample, now):
+        self.samples.append((float(now), sample))
+        keep=self.window_s*2.0
+        self.samples=[item for item in self.samples
+                      if float(now)-item[0] <= keep]
+        if float(now)-self._last_eval < self.window_s*0.5:
+            return []
+        self._last_eval=float(now)
+        old=None
+        for item in self.samples:
+            if float(now)-item[0] >= self.window_s:
+                old=item; break
+        if old is None:
+            return []
+        t0,s0=old; dt=float(now)-t0
+        speed=float(sample['speed']); prev_speed=float(s0['speed'])
+        if max(speed,prev_speed) <= self.min_speed:
+            self._frozen_windows=0
+            return []
+        p0=s0.get('pos'); p1=sample.get('pos')
+        if p0 is None or p1 is None:
+            return []
+        disp=math.sqrt(sum((p1[i]-p0[i])**2 for i in range(3)))
+        implied=disp/dt if dt>0 else 0.0
+        avg_speed=max(1.0,(speed+prev_speed)/2.0)
+        if disp < 0.5 or implied < 0.15*avg_speed:
+            self._frozen_windows+=1
+            if self._frozen_windows >= self.consecutive:
+                return [f'frozen_position_while_moving_window:'
+                        f'speed={speed:.1f},disp={disp:.2f},dt={dt:.2f}']
+        else:
+            self._frozen_windows=0
+        return []
+
+
 class Telem:
     def __init__(self):
         self.pid=int(os.popen('pgrep -x GTR2.exe | head -1').read().strip())
@@ -157,6 +220,7 @@ class Telem:
         self.expected_name=''; self._last_map_check=0.0
         self._last_sample=None; self._last_sample_time=None
         self._read_count=0
+        self._window_validator=TelemetryWindowValidator()
         self._resolve_mapping(initial=True)
     def _read_maps(self):
         try:
@@ -165,7 +229,9 @@ class Telem:
             raise TelemetryValidationError(
                 f'mapping_maps_unreadable:{exc}') from exc
     def _resolve_mapping(self, initial=False):
-        res=resolve_telemetry_mapping(self.fd,self._read_maps())
+        res=resolve_telemetry_mapping(
+            self.fd,self._read_maps(),
+            expected_name=getattr(self,'expected_name','') or None)
         if res['base'] is None:
             raise TelemetryValidationError(
                 f"telemetry_mapping_{res['selection']}:{res['candidates']}")
@@ -245,6 +311,12 @@ class Telem:
             else:
                 raise TelemetryValidationError(
                     'telemetry_invalid:'+','.join(problems))
+        win=getattr(self,'_window_validator',None)
+        if win is not None:
+            wproblems=win.check(sample,now)
+            if wproblems:
+                raise TelemetryValidationError(
+                    'telemetry_invalid:'+','.join(wproblems))
         self._last_sample=sample; self._last_sample_time=now
         self._read_count=getattr(self,'_read_count',0)+1
         if self._read_count % 100 == 0:
@@ -415,6 +487,13 @@ def plan_unstick_recovery(unstick_count, current_pose, last_recovery_pose,
             'reverse_seconds':2.0+0.5*min(unstick_count,2),
             'steer':steer}
 
+
+def unstick_limit_exhausted(wedge_elapsed, unstick_count, limit=3,
+                            wedge_threshold=4.0):
+    """True when wedge persists after the recovery cycle limit is reached."""
+    return (float(wedge_elapsed) > float(wedge_threshold) and
+            int(unstick_count) >= int(limit))
+
 # ---------- XTest ----------
 X11=ctypes.cdll.LoadLibrary(ctypes.util.find_library('X11'))
 Xtst=ctypes.cdll.LoadLibrary(ctypes.util.find_library('Xtst'))
@@ -512,13 +591,20 @@ def build_scratch_plr(source_path, dest_path, *, track=None, aiw=None,
 
 
 def validate_plr_profile(plr_path, aiw_path=None, expected_car=None,
-                         expected_preset=None):
+                         expected_preset=None, expected_sha256=None):
     """Return list of PLR/profile validation problems (empty = OK)."""
     problems = []
     try:
-        text = Path(plr_path).read_bytes().decode('latin1')
+        raw=Path(plr_path).read_bytes()
+        text = raw.decode('latin1')
     except OSError as exc:
         return [f'plr_unreadable:{exc}']
+    if expected_sha256 is not None:
+        import hashlib
+        actual=hashlib.sha256(raw).hexdigest()
+        if actual != str(expected_sha256).lower():
+            problems.append(
+                f'hash:sha256={actual} expected={expected_sha256}')
     bindings = _read_plr_bindings(plr_path)
     required = {
         'Shift Up': 34, 'Shift Down': 36, 'First Gear': 33,
@@ -745,8 +831,12 @@ def main():
     track=Track(args.aiw)
     prof=track.speed_profile()
     print(f'main={len(track.main)} pit={len(track.pit)} lap={track.lap:.0f}',flush=True)
-    telem=Telem()
-    print(f'telem base={hex(telem.base)}',flush=True)
+    try:
+        telem=Telem()
+    except TelemetryValidationError as exc:
+        print(f'FAILURE reason=telemetry_invalid phase=setup detail={exc}',flush=True)
+        return
+    print(f'telem base={hex(telem.base)} name={telem.name!r}',flush=True)
     focus_top(); time.sleep(0.3)
     logf=open(args.log,'w'); logf.write('t,phase,gear,rpm,speed,x,z,yaw,steer,thr,brk,clutch,cmd,lat,cap\n'); logf.flush()
     t0=time.time()
@@ -780,7 +870,18 @@ def main():
         for b in list(_btnstate): set_button(b,False)
         warp_mouse(640,512)
         keys_flush()
-    t=telem.read(); upd_yawrate(t['yaw'],0.02)
+    def _read_or_fail(where):
+        try:
+            return telem.read()
+        except TelemetryValidationError as exc:
+            print(f'FAILURE reason=telemetry_invalid phase={where} detail={exc}',flush=True)
+            try: release_all()
+            except Exception: pass
+            try: logf.close()
+            except Exception: pass
+            print(f'done phase={where} t={now():.1f}',flush=True)
+            raise SystemExit(0)
+    t=_read_or_fail('setup'); upd_yawrate(t['yaw'],0.02)
     print(f"start gear={t['gear']} rpm={t['rpm']:.0f} yaw={t['yaw']:.1f} pos={t['pos']}",flush=True)
     if t['rpm']<400:
         print('ABORT: engine not running at start (need fresh DRIVE spawn)',flush=True); return
@@ -811,7 +912,7 @@ def main():
                 apply_pedals(0,0,0.9); time.sleep(0.02)
             set_key('q',False); keys_flush()
             time.sleep(0.4)
-            t=telem.read(); upd_yawrate(t['yaw'],0.02)
+            t=_read_or_fail('gear_step'); upd_yawrate(t['yaw'],0.02)
             print(f'gear attempt {attempt}: gear={t["gear"]} rpm={t["rpm"]:.0f}',flush=True)
             if t['rpm']<400:
                 print('gear step aborted: stalled',flush=True); break
@@ -824,7 +925,7 @@ def main():
         warp_mouse(x,512)
         keys_flush()
     # box setup
-    t=telem.read()
+    t=_read_or_fail('box_setup')
     pit_k=track.nearest(track.pit,t['pos'][0],t['pos'][2])
     main_k=track.nearest(track.main,t['pos'][0],t['pos'][2])
     box_target=None; box_heading=t['yaw']
@@ -852,7 +953,7 @@ def main():
     pass  # preload already done before gear step (steering key held since then)
     phase='box'; merging=False; start_lap=None; last_log=0.0; last_shift_t=0.0; stall_t=0.0; bonus_done=[False]; wedge_t=[0.0]; unsticks=[0]
     last_unstick_pose=[None]; last_unstick_k=[None]; cmd=0.0
-    print(f'preload done steer={telem.read()["steer"]:.2f} phase=box',flush=True)
+    print(f'preload done steer={_read_or_fail("preload").get("steer",0.0):.2f} phase=box',flush=True)
     try:
         while now()<args.seconds:
             loop_t=time.time()
@@ -921,6 +1022,11 @@ def main():
                 wedge_t[0]+=0.05
             else:
                 wedge_t[0]=0.0
+            if unstick_limit_exhausted(wedge_t[0],unsticks[0]):
+                print(f"FAILURE reason=unstick_limit_exhausted phase={phase} "
+                      f"pos=({x:.1f},{z:.1f}) k={main_k} unsticks={unsticks[0]}",
+                      flush=True)
+                break
             if wedge_t[0]>4.0 and unsticks[0]<3:
                 plan=plan_unstick_recovery(unsticks[0],(x,z),last_unstick_pose[0],
                                            main_k,last_unstick_k[0],cmd)

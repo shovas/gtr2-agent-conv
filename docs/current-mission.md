@@ -2544,8 +2544,8 @@ documented configuration-specific dead ends as blanket Wine negatives. See
   authoritative for their original objective/evidence; N36–N40 are Formula
   Truck 2013 integration cards with full plan in
   `docs/formula-truck-2013-integration-plan.md`; N41/PLAY-1 is the
-  G088→G089→G090→G091 automated full-lap/playability acceptance foundation;
-  current ACTIVE authority is G091).
+  G088→G089→G090→G091→G092 automated full-lap/playability acceptance
+  foundation; current ACTIVE authority is G092).
 - §13.4.1 lists the **verified remaining work** for every existing task N1–N23 after the
   2026-12-15 audit, including stale-doc/dashboard fixes and concrete next actions.
 - §13.4.2 gives full task cards for the new supplemental packages **N24–N34**.
@@ -2599,7 +2599,7 @@ documented configuration-specific dead ends as blanket Wine negatives. See
 | N38 | P1 | Formula Truck 2013 vehicle pipeline + 27 `.veh` / 28 `.rcd` (FT-3) | N36 | 1–2 sessions | **OPEN**: plan §4; register family, embedded config overlay, 26 truck + 1 PaceCar/name-collision accounting, strict audit all 27, 28 `.rcd` parse/metadata, source gaps classified, reports+archive |
 | N39 | P2 | Formula Truck 2013 metadata/audio/UI/install tree + guards (FT-4) | N37/N38 | 1 session | **OPEN**: plan §4; audio/UI inventory (181 Gamedata WAVs/196 total, 44 uiData), representative install tree audit with 28 Talent + GDB + shared metadata, PaceCar collision, quick guards |
 | N40 | P1/P2 | Formula Truck 2013 coverage closure/truth pass/runtime handoff (FT-5) | N37–N39 | ≤1 session + separate runtime | **OPEN**: plan §4; reconcile denominators/levels/docs/reports/tests/archive; runtime cells only via N17/N18 pre-registration, no full-lap attempt-4 spend |
-| N41 | P0 | Automated full-lap/playability acceptance foundation (PLAY-1; guidance G091) | — | ≤1 session Phase 0 + bounded runtime cells | **PROGRESSED 2026-12-18: Phase 0 forensic audit COMPLETE (read-only, 0 runtime attempts)**: cell4b Velopark stop refuted as wall/barrier (smooth road22/rmbl01/grass12 within 8 m, flat valid HAT, within track width) and reproduced as controller deadlock (`cmd=-0.99` at stop -> `gtr2_drive_linux.py:578-582` forces throttle=0/clutch>=0.5; 3 UNSTICKs repeat); cell4 post-112s divergence classified telemetry-map artifact (fixed cached `Telem.base` no validation); AI-control attempt3 blocked by PLR `No AI Control="1"` (line47) + 0.05 s tap vs >=0.3 s; current PLR profile drift `Basic Controls=2`/`NoAI=1` vs documented preset `1`/`0`; archived configs PLR is stock reference not Dec-05 preset; stock Anderstorp/Hockenheim byte-identical to reference, converted GTL NTHockenheim scratch absent, converted Race07 BMW available. Report `runtime-evidence/playability-forensic-20261217/forensic_report.json` + `phase1_preregistration.json` (E1 stock full-lap control, E2 scratch NoAI=0 AI test, E3 unavailable, E4/E5 budget-gated; converted attempt 4 reserved, pit-in 4/4 unchanged). **Phase 1 E1 attempt 1 PASS 2026-12-18**: stock Ferrari 360 + stock Anderstorp full lap under standalone Wine 11.22+DXVK with RUNTIME LOCK + fresh scratch PLR documented preset (Basic Controls=1/Shift Mode=0/Auto Clutch=0/Mouse Steering+Throttle=1/No AI Control=0): `LAP COMPLETE 0->1` t=273.5 s (pit exit t=144.4, main=777/pit=284/lap=4019, max 31.51 m/s, gears 1-4), 0 minidumps, 0 trace error/warning/fail lines, screenshots nonblack 95.2-97.6%, telemetry base 0x7230000/name Ferrari 360 Modena/0 anomalies, path CSV 4,156.3 m; stock calibration E1 attempt 1/<=4 (does not consume converted budgets; converted full-lap 3/4 + reserved attempt 4, pit-in 4/4 unchanged). Evidence `runtime-evidence/playability-e1-stock-full-lap-20261218/` (summary.json + CSV/out/trace/log/screenshots/PLR/setup). **Guidance G090 (ACTIVE, supersedes G089/G088):** **Phase 1a offline harness hardening implemented 2026-12-18**: pure `decide_phase_duties` preserves high-speed throttle/clutch cut and adds low-speed saturated-steering escape (`cmd=-0.99`/speed0.28 -> thr>=0.35, clu=0.35), pure progress-aware `plan_unstick_recovery` aborts `no_progress_after_unstick` instead of 3 identical UNSTICKs, structured `FAILURE` lines; `Telem` mapping resolver/identity revalidation + sanity validator rejects cell4 runaway/frozen sequence and allows stationary stops; `build_scratch_plr`/`validate_plr_profile` helper + `gtr2_x11_nav.send_key` default `hold=0.35s` with keycode/hold log; corrected unverified converted-GTL `drive_pilotfix1` claim in runtime-acceptance-plan/format-findings; tests `test_runtime_harness`+`test_plr_bindings` added to quick tier. Phase 1b hardened stock E1 regression **attempt 2/<=4 FAIL — validator false positive** (`impossible_position_jump:implied=25.4,speed=7.1` at t=15.0 pit; mapping checks valid through sample 600; 0 minidumps/trace errors; PLR validation OK) archived `runtime-evidence/playability-e1-hardened-regression-20261218/attempt2_fail/`; calibration `601b3e8` allows game-frame update cadence (teleports still rejected). **Guidance G091 ACTIVE (supersedes G090):** next WU applies offline corrections before E2 — rolling-window frozen telemetry at 20 Hz, unstick-limit structured FAILURE, mapping keyword-tie ambiguity, outer telemetry-failure cleanup, docs pointers; then hardened E1 retry/E2 on exact E1 PLR (No AI Control=0, verified 0.35 s hold); E4/E5 remain budget-gated; N37–N40 remain deferred |
+| N41 | P0 | Automated full-lap/playability acceptance foundation (PLAY-1; guidance G092) | — | ≤1 session Phase 0 + bounded runtime cells | **PROGRESSED 2026-12-18: Phase 0 forensic audit COMPLETE (read-only, 0 runtime attempts)**: cell4b Velopark stop refuted as wall/barrier (smooth road22/rmbl01/grass12 within 8 m, flat valid HAT, within track width) and reproduced as controller deadlock (`cmd=-0.99` at stop -> `gtr2_drive_linux.py:578-582` forces throttle=0/clutch>=0.5; 3 UNSTICKs repeat); cell4 post-112s divergence classified telemetry-map artifact (fixed cached `Telem.base` no validation); AI-control attempt3 blocked by PLR `No AI Control="1"` (line47) + 0.05 s tap vs >=0.3 s; current PLR profile drift `Basic Controls=2`/`NoAI=1` vs documented preset `1`/`0`; archived configs PLR is stock reference not Dec-05 preset; stock Anderstorp/Hockenheim byte-identical to reference, converted GTL NTHockenheim scratch absent, converted Race07 BMW available. Report `runtime-evidence/playability-forensic-20261217/forensic_report.json` + `phase1_preregistration.json` (E1 stock full-lap control, E2 scratch NoAI=0 AI test, E3 unavailable, E4/E5 budget-gated; converted attempt 4 reserved, pit-in 4/4 unchanged). **Phase 1 E1 attempt 1 PASS 2026-12-18**: stock Ferrari 360 + stock Anderstorp full lap under standalone Wine 11.22+DXVK with RUNTIME LOCK + fresh scratch PLR documented preset (Basic Controls=1/Shift Mode=0/Auto Clutch=0/Mouse Steering+Throttle=1/No AI Control=0): `LAP COMPLETE 0->1` t=273.5 s (pit exit t=144.4, main=777/pit=284/lap=4019, max 31.51 m/s, gears 1-4), 0 minidumps, 0 trace error/warning/fail lines, screenshots nonblack 95.2-97.6%, telemetry base 0x7230000/name Ferrari 360 Modena/0 anomalies, path CSV 4,156.3 m; stock calibration E1 attempt 1/<=4 (does not consume converted budgets; converted full-lap 3/4 + reserved attempt 4, pit-in 4/4 unchanged). Evidence `runtime-evidence/playability-e1-stock-full-lap-20261218/` (summary.json + CSV/out/trace/log/screenshots/PLR/setup). **Phase 1a offline harness hardening implemented (G090; refined G091/G092):** pure `decide_phase_duties` preserves high-speed throttle/clutch cut and adds low-speed saturated-steering escape (`cmd=-0.99`/speed0.28 -> thr>=0.35, clu=0.35), pure progress-aware `plan_unstick_recovery` aborts `no_progress_after_unstick` instead of 3 identical UNSTICKs, structured `FAILURE` lines; `Telem` mapping resolver/identity revalidation + sanity validator rejects cell4 runaway/frozen sequence and allows stationary stops; `build_scratch_plr`/`validate_plr_profile` helper + `gtr2_x11_nav.send_key` default `hold=0.35s` with keycode/hold log; corrected unverified converted-GTL `drive_pilotfix1` claim in runtime-acceptance-plan/format-findings; tests `test_runtime_harness`+`test_plr_bindings` added to quick tier. Phase 1b hardened stock E1 regression **attempt 2/<=4 FAIL — validator false positive** (`impossible_position_jump:implied=25.4,speed=7.1` at t=15.0 pit; mapping checks valid through sample 600; 0 minidumps/trace errors; PLR validation OK) archived `runtime-evidence/playability-e1-hardened-regression-20261218/attempt2_fail/`; calibration `601b3e8` allows game-frame update cadence (teleports still rejected). **Guidance G092 ACTIVE (supersedes G091/G090):** G091+G092 offline corrections implemented — rolling-window frozen-position telemetry at ~20 Hz `TelemetryWindowValidator` (window 0.6 s, 3 consecutive windows, ~0.1 s game snapshot cadence tolerated; archived E1 CSV replay clean; cell4 frozen rejected), explicit `FAILURE reason=unstick_limit_exhausted` branch, mapping keyword-tie ambiguity + expected-name disambiguation, setup/pre-loop telemetry `FAILURE` cleanup, PLR `expected_sha256` check; tests targeted 15 OK + quick green; next hardened E1 retry **attempt 3/<=4 only after quick green with byte-identical archived E1 PLR `c4ecbbc9...`**, then E2 on exact E1 PLR (No AI Control=0, verified 0.35 s hold); E4/E5 remain budget-gated; N37–N40 remain deferred |
 
 ### 13.2 Detailed task cards
 
@@ -5233,8 +5233,8 @@ elopark.tdf`) and stock-style `.ani`/`.grd`/loading
   handoff (no runtime attempt budget spent here).
 - **N41 / PLAY-1 (PROGRESSED 2026-12-18: Phase 0 COMPLETE; Phase 1 E1 stock full-lap
   control PASS attempt 1/<=4; **Phase 1a offline harness hardening IMPLEMENTED**;
-  authority `docs/planner-guidance/G091-20261218-phase1a-review-telemetry-cadence-unstick-cap.md`
-  (G088–G090 historical))** —
+  authority `docs/planner-guidance/G092-20261218-e1-2-validator-false-positive-cadence-tests-exact-plr.md`
+  (G088–G091 historical))** —
   Phase 0 forensic audit archived at
   `runtime-evidence/playability-forensic-20261217/` (`forensic_report.json`,
   `phase1_preregistration.json`, `README.md`): refuted wall collision at
@@ -5262,9 +5262,8 @@ elopark.tdf`) and stock-style `.ani`/`.grd`/loading
   0x7230000/name Ferrari 360 Modena/0 anomalies, CSV path 4,156.3 m; archived
   `runtime-evidence/playability-e1-stock-full-lap-20261218/`; original sandbox
   PLR restored; stock E1 attempt 1/<=4 (separate from converted full-lap 3/4 +
-  reserved attempt 4 and pit-in 4/4 closed). **Guidance G090 (ACTIVE,
-  supersedes G089/G088; E1-PASS regression-anchored):** **Phase 1a offline
-  harness hardening implemented 2026-12-18** — pure `decide_phase_duties`
+  reserved attempt 4 and pit-in 4/4 closed). **Phase 1a offline harness
+  hardening implemented (G090; G091/G092 corrections applied):** pure `decide_phase_duties`
   (high-speed throttle/clutch cut preserved; low-speed saturated-steering
   escape thr>=0.35/clu0.35) + pure `plan_unstick_recovery` (progress-aware
   abort `no_progress_after_unstick`, varied reverse/steer, structured
@@ -5282,10 +5281,17 @@ elopark.tdf`) and stock-style `.ani`/`.grd`/loading
   pit; mapping checks valid through sample 600; 0 minidumps/trace errors;
   PLR validation OK); archived
   `runtime-evidence/playability-e1-hardened-regression-20261218/attempt2_fail/`;
-  calibration `601b3e8` allows game-frame update cadence. **G091 ACTIVE**
-  requires rolling-window frozen telemetry at 20 Hz, unstick-limit structured
-  FAILURE, mapping keyword-tie ambiguity, outer telemetry cleanup, docs
-  pointers before E2; stock E1 attempts 2/<=4 used.
+  calibration `601b3e8` allows game-frame update cadence. **G091+G092
+  offline corrections applied 2026-12-18**: `TelemetryWindowValidator`
+  rolling-window frozen check (0.6 s window, 3 consecutive, ~0.1 s game
+  snapshot cadence tolerated; 7/30 m/s cadence tests clean; archived E1 CSV
+  replay clean; cell4 frozen rejected), explicit `FAILURE
+  reason=unstick_limit_exhausted`, mapping keyword-tie ambiguity + expected
+  name disambiguation, setup/pre-loop telemetry failure cleanup, PLR
+  `expected_sha256` check; tests targeted 15 OK + quick green. **G092 ACTIVE**
+  gates hardened E1 retry attempt 3/<=4 on committed quick-green offline fixes
+  and byte-identical archived E1 PLR (`c4ecbbc9...`), then E2 on exact E1
+  PLR; stock E1 attempts 2/<=4 used.
 
 #### 13.4.3 Execution sprints and exact validation
 
@@ -5325,8 +5331,8 @@ each verified change; commit coherent changes; push only on fresh explicit promp
   27-`.veh`/28-`.rcd` vehicle batch (embedded configs), then N39 metadata/audio/
   install-tree guards, then N40 coverage/truth closure; runtime stays separate
   via N17/N18. Full plan `docs/formula-truck-2013-integration-plan.md`.
-- **Sprint 7 — Automated playability baseline (N41/PLAY-1; guidance G091 ACTIVE,
-  G088–G090 superseded):** Phase 0 forensic audit complete 2026-12-18
+- **Sprint 7 — Automated playability baseline (N41/PLAY-1; guidance G092 ACTIVE,
+  G088–G091 superseded):** Phase 0 forensic audit complete 2026-12-18
   (read-only); **Phase 1 E1 stock Ferrari 360 + stock Anderstorp full-lap
   control PASS attempt 1/<=4 2026-12-18** under standalone Wine with RUNTIME
   LOCK + fresh scratch PLR documented preset (LAP COMPLETE 0->1 t=273.5 s,

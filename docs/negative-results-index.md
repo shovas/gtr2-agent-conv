@@ -458,16 +458,23 @@ pit-in closed 4/4; debugger 2/<=4. Evidence
 | Attempt 3 "AI control failed/does not drive" was an AI/physics result | Current sandbox PLR line 47 `No AI Control="1"` ("AI never has control over car (except autopit)") forbids AI control in single-player; `Allow AI Control="1"` line 510 is under `[Multiplayer Options]`. `run_ai_control_cell12.py` sent key `i` via `nav.send_key` (binding line 665 `Control - Toggle AI Control="(0, 23)"`, DIK 23 -> X keycode 31 correct), but 441 rows/240 s stayed lap0/gear0/rpm~1857/speed0 fixed pos, and `gtr2_x11_nav.send_key` holds only 0.05 s vs docs' >=0.3-0.4 s toggle hold. Primary blocker PLR gate; secondary unverified short-tap input. | Resolve in E2 with scratch PLR copy `No AI Control="0"` (pristine backup) + verified >=0.3 s toggle hold and observable state change; do not conclude AI cannot drive from attempt 3. |
 | `../gtr2-project-archive/runtime-evidence/configs/gtr2_full_sandbox/.../Shovas.PLR` is the Dec-05 successful driving PLR | That archived PLR is the **stock reference** profile: `Track File=Magny-Cours\3Magny.trk`, `AI Database File=Hockenheim\SHHockenheim.AIW` (layout mismatch), Lister Storm vehicle, `Basic Controls=2`, `Shift Mode=3`, `Auto Clutch=1`, `Mouse Steering=0`, `Mouse Throttle=0`, `No AI Control=1`. Documented historical successful driving preset (`docs/status-handoff.md:52,105-108,860`; `docs/gtr2-runtime-setup.md:365-430`) is `Basic Controls=1`, `Shift Mode=0`, `Auto Clutch=0`, `Mouse Steering=1`, `Mouse Throttle=1`, `No AI Control=0`. No preserved copy of that preset was found; current sandbox PLR matches mouse/shift fields but drifts `Basic Controls=1->2` and `No AI Control=0->1`. | E1 reconstructs a fresh scratch PLR from the documented preset values (leave reference/archive untouched) and records sanitized diff/hash; verify bindings and control response live. |
 
-**Harness hardening follow-up (2026-12-18, G090 Phase 1a):** the two reproduced
-latent harness defects above are now fixed and offline-tested in
-`gtr2_drive_linux.py`/`gtr2_x11_nav.py` (`tests/test_runtime_harness.py`):
-low-speed saturated-steering escape keeps modest throttle/controlled clutch
-slip while preserving high-speed throttle/clutch cut; progress-aware unstick
-aborts `no_progress_after_unstick` instead of repeating identical cycles;
-`Telem` resolves/revalidates mapping identity and rejects cell4-style
-runaway/frozen telemetry while allowing stationary stops; PLR scratch
-builder/validator and default `send_key` long hold (`0.35 s`) added; unverified
-converted-GTL `drive_pilotfix1` lap claim corrected in
+**Harness hardening follow-up (2026-12-18, G090 Phase 1a + G091/G092 corrections):**
+the two reproduced latent harness defects above are now fixed and
+offline-tested in `gtr2_drive_linux.py`/`gtr2_x11_nav.py`
+(`tests/test_runtime_harness.py`): low-speed saturated-steering escape keeps
+modest throttle/controlled clutch slip while preserving high-speed
+throttle/clutch cut; progress-aware unstick aborts
+`no_progress_after_unstick` and an explicit `unstick_limit_exhausted`
+structured `FAILURE` after 3 recoveries; `Telem` resolves/revalidates mapping
+identity (keyword-tie ambiguous rejected unless `expected_name` disambiguates),
+rejects cell4-style runaway/frozen telemetry via rolling-window cadence-aware
+checks (**frozen detection cadence-verified at ~20 Hz wall reads over ~0.1 s
+snapshots only after the G091/G092 rolling-window fix**; stationary stops and
+archived E1 CSV replay pass), and setup/pre-loop telemetry failures emit
+structured `FAILURE` with input/log cleanup; PLR scratch builder/validator
+(`expected_sha256` supported) and default `send_key` long hold (`0.35 s`)
+added; unverified converted-GTL `drive_pilotfix1` lap claim corrected in
 `docs/runtime-acceptance-plan.md`/`docs/format-findings.md`. No runtime
-attempts spent in Phase 1a; Phase 1b must re-run hardened stock E1 regression
-control before judged runtime changes.
+attempts spent in the G091/G092 offline WU; hardened E1 regression attempt 2
+failed only on a pre-fix validator false positive (archived), so retry
+attempt 3/<=4 is gated on quick green with exact archived E1 PLR.
