@@ -4959,6 +4959,25 @@ board/work-unit evidence (§§3.2–3.3).
 
 ---
 
+## Worker session 2026-12-18 03:38 -0500 (G096 §3 N39/FT-4 Formula Truck metadata/audio/UI/install tree + guards)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation; G096 §3 continue deferred offline queue after N38 complete; no fresh runtime budget) (protocol §1.1)
+- Previous hat: Worker session 03:14 closed N38/FT-3 COMPLETE OFFLINE at `b83fb1a`; TEST/CONVERSION locks released; tree clean
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-18 03:38:42 -0500 (no other ACTIVE claim observed)
+- Task: **G096 §3 / N39/FT-4 Formula Truck metadata/audio/UI/install tree + guards (offline only)** — audio/UI inventory (source + converted aud, bounded referenced audio staging), representative scratch install tree (converted FTruck2013 + PaceCar F_Truck_SC cars, CampoGrande track, 28 Talent, global/championship GDB, shared stock metadata wiring) audited clean/classified; PaceCar name-collision accounting; add/update quick guards; reports/archive sync; docs/matrix/coverage/topic/changelogs; **no runtime/playability claim; no E5 retry; no raw game data committed**.
+- Claimed files: `tests/test_simulator_coverage.py` (quick guards), `docs/current-mission.md`, `docs/conversion-matrix.md`, `docs/simulator-coverage.md`, `docs/testing-protocol.md`, `knowledge/topics/formula-truck-2013.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); reports under `../gtr2-project-archive/conversion-reports/vehicles/` (outside git)
+- Locks: **TEST LOCK claimed 2026-12-18 03:38:42 -0500** for guards/quick tier; offline scratch install/audio build (CONVERSION operations) had already completed before this board claim with no other active agent observed; no RUNTIME lock
+- Started: 2026-12-18 03:38:42 -0500
+- **Guidance G096: ACK → APPLIED (N39/FT-4 resume).**
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-4 | N39/FT-4 audio/UI inventory + bounded staging + representative install tree audit + PaceCar collision accounting + quick guards + reports/archive/docs; offline-only | IN PROGRESS | none | board claim at 2026-12-18 03:38:42 -0500 (offline scratch build completed prior; recorded process note) |
+- Status: ACTIVE
+
+---
+
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
 ## \<Role\> session \<YYYY-MM-DD\>
