@@ -50,6 +50,7 @@ _PIPELINE_FILES = (
 FAMILIES = {
     "rf1": ("RF1Vanilla", "GameData/Vehicles"),
     "gsc": ("GameStockCar", "GameData/Vehicles"),
+    "formula_truck": ("FormulaTruck2013", "Gamedata/Vehicles"),
     "sce": ("StockCarExtreme", "GameData/Vehicles"),
     "ams": ("Automobilista", "GameData/Vehicles"),
     "copa": ("CopaPetrobrasdeMarcas", "Gamedata/Vehicles"),

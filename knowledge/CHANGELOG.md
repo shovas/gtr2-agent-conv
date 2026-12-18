@@ -1,5 +1,27 @@
 # Knowledge changelog
 
+## 2026-12-18 03:25:12 -0500
+- N38/FT-3 COMPLETE OFFLINE: `formula_truck` registered in
+  `vehicle_batch.FAMILIES` + regression test; source gap 2 model roots,
+  27/27 `.veh` core-complete, 38 embedded `FTruck.exe` configs decoded
+  (33+5), 0 decode failures; full batch 2/2 packages = 27 cars (26 FTruck2013
+  + PaceCar `F_Truck_SC`), 0 invalid/errors, 0 audit problems, 1,348 meshes,
+  1,830 archive members, 148 textures, 0 unresolved CAS/MAS/HDC/VEH refs;
+  prototype PaceCar clean; source-side residuals classified (10 physics
+  validation warnings: GTR2 audio key names/HeadPhysics freedamping case; 1
+  source-absent texture `vw_twall_b.dds`; source equal first two gear ratios
+  warning; duplicate #99 PaceCar+truck; missing driver1 source schema;
+  dropped no-GTR2 cameras/cockpit/spinner keys). 28/28 `.rcd` valid; 27 `.veh`
+  parsed metadata; physics compat report 39 source files key/range classified
+  (no rescale; units/range review residual). Reports archived under
+  `conversion-reports/vehicles/formula_truck_*_20261218.json`; archive synced
+  2,214 entries / 186,949,964 bytes. Tests targeted 13 OK; quick 59 modules/
+  469 tests 0 failures/0 errors/8 skipped 156.2 s under host load ~9-10 (60 s
+  budget warning). N38 DONE OFFLINE Level 4 offline packages only (runtime
+  N17/N18 separate, no playability claim); N39/N40 open. Docs N38 row/card/
+  Sprint 6, conversion-matrix, simulator-coverage, formula-truck topic,
+  testing-protocol, changelogs updated.
+
 ## 2026-12-18 03:09:39 -0500
 - N37/FT-2 resume per G096 §3: FT-T3 clean 5/5 (5,597 refs, 418.3 s),
   FT-T4 clean 6/6 (6,827 refs, 501.0 s), FT-T5 clean 5/5 (6,373 refs,

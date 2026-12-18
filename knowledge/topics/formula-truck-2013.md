@@ -191,6 +191,37 @@ is read-only.
    **2,207 entries / 186,412,464 bytes**. N38/FT-3 vehicles, N39/FT-4
    metadata/audio/install-tree, N40/FT-5 closure and runtime remain open;
    no Level 5–7/playability claim.
+6. **N38/FT-3 COMPLETE OFFLINE 2026-12-18 (27/27 `.veh`, 28/28 `.rcd`;
+   Level 4 offline packages only; runtime N17/N18 separate):** registered
+   `formula_truck` in `vehicle_batch.FAMILIES` (`FormulaTruck2013/Gamedata/Vehicles`)
+   + regression test. Source gap (`formula_truck_vehicle_source_gaps_20261218.json`):
+   2 model roots (`FTruck2013` 26 `.veh`, `PaceCar/F_Truck_SC` 1 `.veh`),
+   27/27 core-complete, 38 embedded `FTruck.exe` configs added (33+5),
+   0 decode failures, 0 core gaps (empty upgrades 27 source-side). Prototype
+   PaceCar clean (`formula_truck_vehicle_proto_pacecar_20261218.json`). Full
+   batch (`vehicle_batch --family formula_truck --jobs 2 --sample-gmt 5`,
+   `formula_truck_vehicle_full_batch_20261218.json`): **2/2 packages converted
+   = 27 cars** (26 FTruck2013 + 1 PaceCar), 0 invalid/errors, 195.09 s,
+   1,348 meshes, 1,830 archive members, 148 textures, 0 failed meshes/archive
+   members, 0 unresolved CAS/MAS/HDC/VEH refs, 0 missing MAS/car
+   keys/refs, 0 material warnings, 0 GMT parse errors, **audit problems 0**.
+   Source-side residuals classified: 10 physics validation warnings
+   (FTruck2013 7: truck `.aud` missing GTR2 audio keys
+   `playerenginevolumeminimum`/`tranny*inside` + HeadPhysics `freedamping`
+   case; PaceCar 3: `.aud`/HeadPhysics equivalents), 1 source-absent texture
+   `vw_twall_b.dds`, 1 `selected gear ratios not decreasing` (source FTruck
+   ratios 3.62,3.62,1.8,1.32,1.04,0.9), dropped no-GTR2 keys
+   cameras/cockpit/spinner×26; no fabricated physics/configs.
+   `formula_truck_talent_metadata_20261218.json`: 28/28 `.rcd` valid (driver
+   family), 0 invalid/issues/numeric/parse; `formula_truck_car_metadata_20261218.json`:
+   27 `.veh` parsed, classes reiza2 26 + PaceCar NO_AI 1, 7 categories,
+   16 teams, duplicate #99 (PaceCar+truck) and missing driver1 27 source
+   schema observations, no missing classes. `formula_truck_physics_compat_20261218.json`:
+   39 source files (embedded hdv9/ini1/pm9/tbc2, loose ini17/pm1), key/range
+   classifications recorded; units/range review residual, no rescale.
+   Summary `formula_truck_vehicle_pipeline_summary_20261218.json`; archive
+   synced **2,214 entries / 186,949,964 bytes**. N39/FT-4 metadata/audio/
+   install-tree and N40/FT-5 closure remain open; no runtime/Level 5–7 claim.
 
 ## 5. Related docs
 

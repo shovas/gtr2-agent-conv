@@ -254,6 +254,18 @@ class VehicleBatchTest(unittest.TestCase):
         self.assertIn("Generic_F1.gen", overlays)
         self.assertIn("1999_Bridgestone.tbc", overlays)
 
+    def test_formula_truck_family_registered_and_discovers_models(self):
+        self.assertIn("formula_truck", batch.FAMILIES)
+        self.assertEqual(batch.FAMILIES["formula_truck"],
+                         ("FormulaTruck2013", "Gamedata/Vehicles"))
+        from corpus_paths import CORPUS_ROOT
+        if not CORPUS_ROOT.is_dir():
+            self.skipTest("local corpora not present")
+        root = batch.family_root("formula_truck")
+        self.assertTrue(root.is_dir())
+        keys = [it["key"] for it in batch.discover(root)]
+        self.assertEqual(keys, ["FTruck2013", "PaceCar/F_Truck_SC"])
+
     def test_family_roots_resolve_existing_directories(self):
         from corpus_paths import CORPUS_ROOT
         if not CORPUS_ROOT.is_dir():
