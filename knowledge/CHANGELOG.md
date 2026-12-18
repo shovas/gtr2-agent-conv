@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 23:42:00 -0500
+- Formula Truck N37/FT-2 FT-T1 batch clean 6/6 (BrasiliaFTruck 1,425 refs,
+  BrasiliaFTruckAlt 1,418, BuenosAires 1,803, BuenosAires12 1,807,
+  BuenosAires15 1,825, BuenosAires8 1,750; aggregate 10,028; shared content
+  dir, `jobs=4`, 245.0 s; embedded `FTruck.exe` provenance, 0 problems).
+  Report `conversion-reports/tracks/formula_truck_track_regen_batch1_brasilia_buenosaires_20261217.json`;
+  track progress 7/26 offline clean (prototype CampoGrande + FT-T1); remaining
+  19 layouts FT-T2..FT-T5; no Level 4/runtime claim. Docs/coverage tests 14 OK.
+
 ## 2026-12-17 23:35:33 -0500
 - Formula Truck N37/FT-2 prototype clean: `CampoGrande/CampoGrande` built
   offline from embedded `FTruck.exe` `.scn` (1,006 TRK mesh refs, 6 MAS, 0

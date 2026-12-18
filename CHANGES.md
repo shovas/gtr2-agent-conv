@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 23:42:00 -0500 - Formula Truck N37/FT-2 batch FT-T1 clean (6 layouts, 7/26 total)
+
+- FT-T1 batch (Brasilia + BuenosAires, shared content dir, `jobs=4`, 245.0 s wall): **6/6 clean offline** — `BrasiliaFTruck` 1,425, `BrasiliaFTruckAlt` 1,418, `BuenosAires` 1,803, `BuenosAires12` 1,807, `BuenosAires15` 1,825, `BuenosAires8` 1,750; aggregate **10,028 TRK mesh refs** (baseline 0), every case `scn_source=embedded:FTruck.exe:...`, non-empty TRK refs, 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized.
+- Evidence archived `../gtr2-project-archive/conversion-reports/tracks/formula_truck_track_regen_batch1_brasilia_buenosaires_20261217.json`; archive synced 2,083 entries / 147,590,407 bytes (2,084 files on disk).
+- Formula Truck track progress **7/26 offline clean** (prototype CampoGrande + FT-T1); remaining 19 layouts FT-T2..FT-T5; no Level 4/runtime claim. Tests: targeted docs consistency + simulator coverage **14 OK**; no code/tests changed in this batch WU.
+
 ## 2026-12-17 23:35:33 -0500 - Formula Truck N37/FT-2 prototype clean + harness registration
 
 - N37/FT-2 prototype: `CampoGrande/CampoGrande` regenerated offline from embedded `FTruck.exe` scene (`embedded:FTruck.exe:Gamedata/Locations/CampoGrande/CampoGrande/CampoGrande.scn`, `jobs=4`, shared content dir): 1 TRK / **1,006 mesh refs** / 6 MAS archives, **0 missing MAS/meshes/scene/GDB/AIW/material problems**, skybox normalized, 55.6 s. Evidence archived `../gtr2-project-archive/conversion-reports/tracks/formula_truck_track_proto_campogrande_20261217.json`.
