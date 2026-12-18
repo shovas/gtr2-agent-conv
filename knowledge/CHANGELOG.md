@@ -1,5 +1,39 @@
 # Knowledge changelog
 
+## 2026-12-18 05:00:14 -0500
+- G099 FT-R2 attempt 1/<=2 FAIL reviewed accepted as converted CampoGrande
+  package material/texture-closure defect: practice selected Campo Grande then
+  `CUBE error loading TRK ... Error loading global material FL_PADDOCKGLOW`
+  at first track mesh `NIGHTLIGHT01GLOW.GMT`; no Restart/driver/CSV, 0
+  minidumps/0 HAT, preflight clean. FT-R2 attempt 1 CONSUMED/FAIL, remaining
+  1 frozen; E1 4/4/E5 4/4/pit-in/E2/E4/FT-R1/R3 unchanged.
+- Independent Planner package analysis: 1,004 referenced package GMTs / 2,164
+  material records; stage-0/1 all stock/proven; **15 stage-2 names / 828
+  materials** unproven vs stock GTR2 + runtime-proven Velopark
+  (`RZTS_FLAGANIMATION` 225, `TERRAINV2BASIC` 127, `TREESHADERBB` 108,
+  `DIFFUSEALPHAMASK` 82, `ADVANCEDNONLINEDROADSHADERV2` 68,
+  `ADVANCEDROADSHADERV2` 44, `RZGRASSSPRITES` 31, `SIMPLEROADSHADERV2` 30,
+  `L2BUMPCMAPADDALPHAREFLECTT0` 28, `RZSHADOWSHADER` 25, `RZRUMBLESTRIP` 20,
+  `TREESHADERALT` 12, `DIFFUSENOFOG` 12 failing NIGHTLIGHT materials,
+  `L2LIGHTFLAREHEADLIGHTS` 9, `LINEDROADSHADERV2` 7); failing
+  `FL_PADDOCKGLOW` flags `0x68900823`, tiers 1/1/1, 3 gate-1 alternate-family
+  records references missing `FLOODLIGHT_GLOW.DDS` twice + present
+  `STREETLIGHTGLOW.TGA`; stock `GPITGLOWA` matches 3-tier glow shape with
+  `L2DIFFUSET0`; Velopark proves 15 other non-stock stage-2 names and 1,818
+  gate-1 `24/0xffffffff` records load; active scan 12 missing names vs 5-GMT
+  audit gap; `FLOODLIGHT_GLOW.DDS` byte-identical 43,848 B in 5 sibling FT
+  source tracks.
+- Published/advertised **G100**
+  `docs/planner-guidance/G100-20261218-ft-r2-attempt1-fail-offline-material-closure-remediation.md`
+  (marked G099 SUPERSEDED, updated README/board/INDEX): offline-only active
+  texture resolver/provenance + conservative data-driven stage-2 mapping
+  (start `DIFFUSENOFOG`→`L2DIFFUSET0`) + full TRK-referenced material/texture
+  closure & stage-name audit hardening + CampoGrande rebuild and bounded
+  26-package sweep; no runtime launch/attempt 2; Planner review gate before
+  any remaining attempt 2. Operational future preflight: absolute PLR backup
+  path + assert restore. Verification targeted tests 23 OK (2.495 s); PII scan
+  clean; no Worker WIP touched; no push.
+
 ## 2026-12-18 04:53:56 -0500
 - G099 FT-R2 attempt 1/<=2 FAIL at converted Formula Truck CampoGrande load:
   GTR2 practice selected `CIRCUIT: Campo Grande` (poll/practice nonblack
