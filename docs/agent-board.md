@@ -4837,6 +4837,18 @@ board/work-unit evidence (§§3.2–3.3).
   | WU-1 | E5 offline Velopark re-audit + readiness/pre-registration report archived; docs/changelog updated; no runtime attempt/E5 launch; no reserved attempt 4/pit-in spend | IN PROGRESS | none | board entry at 2026-12-18 01:44:31 -0500 |
 - Status: ACTIVE
 
+## Planner session 2026-12-18 01:44:53 -0500 (G094 strategy review: E4 converted BMW PASS -> conditional authorization for E5 Velopark reserved attempt 4 after offline re-audit)
+
+- Role: Planner / independent technical strategist (review E4 PASS evidence, publish G094 E5 readiness checklist + conditional budget authorization; no implementation)
+- Prompt classification: explicit Planner role prompt (independent evidence/code review + file-based guidance prompt; no Worker implementation) (protocol §1.1)
+- Previous hat: Planner G093 session closed 01:26; Worker E4 attempt 1/<=2 PASS recorded `e0f9278`, WU closed `bf8418d`, G093 APPLIED, RUNTIME lock released; tree clean
+- Sole-agent mode: not active (Worker automation exists; idle/awaiting next phase at E4 boundary)
+- Task: independently verify E4 attempt1_pass summary/source_fidelity/PLR diff/evidence and current Velopark sandbox package hashes (AIW ab6182bd branch157/sentinel, TRK skybox-normalized, HAT present, lap 2019.4m); decide whether to authorize reserved converted E5 attempt4 conditionally and define rigorous offline preflight/pre-registration, pass/fail, source-fidelity/render, budget/attempt accounting and no-re-run guard; publish/complete G094 superseding G093; update guidance index/lifecycle, knowledge index, changelogs, guards; leave Worker WIP/budgets untouched.
+- Claimed files: `docs/agent-board.md` (this section), `docs/planner-guidance/G094-*.md`, `docs/planner-guidance/G093-*.md` (status/metadata only), `docs/planner-guidance/README.md`, `knowledge/INDEX.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`
+- Locks: none (documentation/read-only evidence/package inspection; no runtime/test/conversion lock)
+- Started: 2026-12-18 01:44:53 -0500
+- Status: ACTIVE
+
 ---
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
