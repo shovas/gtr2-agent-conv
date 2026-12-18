@@ -870,7 +870,14 @@ long-term; bounded investigation budgets per step).
   clean, aggregate 10,714 after vs 0 baseline; progress **SCE 47/70 layouts**
   (add Jacarepagua1/2/2005/Oval) and **AMS 56/122 AIW-bearing layouts** (add
   Jacarepagua1/2/2005/Drift/Oval; plus 7 additional non-AIW Hockenheim packages
-  clean); remaining layouts staged next.
+  clean). **Staged batch 13 (`reiza_track_regen_batch13_spielberg_20261217.json`):**
+  SCE Spielberg/SpielbergShort 1,855/1,762 mesh refs (120.8 s first / 12.4 s
+  reuse) + AMS Spielberg/SpielbergGP/SpielbergGP17/SpielbergST/SpielbergShort
+  1,807/1,844/1,865/1,782/1,774 mesh refs (108.1 s first / 8.9-15.2 s reuse; all
+  AIW-bearing), all 7 clean, aggregate 12,689 after vs 0 baseline; progress
+  **SCE 49/70 layouts** (add Spielberg/SpielbergShort) and **AMS 61/122
+  AIW-bearing layouts** (add Spielberg/GP/GP17/ST/Short; plus 7 additional
+  non-AIW Hockenheim packages clean); remaining layouts staged next.
   Old archived SCE/AMS packages remain empty/synthesized TRKs
   (structural/archive only) until regenerated; full SCE/AMS regeneration and
   runtime acceptance pending. Bounded Ibarra run

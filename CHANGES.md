@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 19:15:37 -0500 - Staged SCE/AMS embedded-scene regeneration batch 13 (7 layouts clean, AIW-bearing)
+
+- Per planner #67 staged full-regeneration work: regenerated+audited SCE `Spielberg` `Spielberg`, `SpielbergShort` (shared location content reuse; 120.8 s first, 12.4 s reuse) -> **1,855, 1,762 mesh refs**; AMS `Spielberg` `Spielberg`, `SpielbergGP`, `SpielbergGP17`, `SpielbergST`, `SpielbergShort` (108.1 s first, 8.9-15.2 s reuse; all AIW-bearing) -> **1,807, 1,844, 1,865, 1,782, 1,774 mesh refs**. All 7 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 12,689 mesh refs vs 0 before baseline; scratch cleaned.
+- Progress: **SCE 49/70 layouts**, **AMS 61/122 AIW-bearing layouts** (plus 7 additional non-AIW Hockenheim packages clean); updated mission §2.2, simulator coverage, conversion matrix, negative-results §12; old pre-fix packages remain historical/structural-only until regenerated; runtime acceptance separate.
+- Evidence archived `conversion-reports/tracks/reiza_track_regen_batch13_spielberg_20261217.json`; archive manifest/README synced (2,058 entries / 147,270,408 bytes; 2,059 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 38.5 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 19:05:15 -0500 - Staged SCE/AMS embedded-scene regeneration batch 12 (9 layouts clean, AIW-bearing)
 
 - Per planner #66 staged full-regeneration work: regenerated+audited SCE `Jacarepagua` `Jacarepagua1`, `Jacarepagua2`, `Jacarepagua2005`, `JacarepaguaOval` (shared location content reuse; 103.6 s first, 7.8-10.5 s reuse) -> **1,186, 1,197, 1,271, 1,168 mesh refs**; AMS `Jacarepagua` `Jacarepagua1`, `Jacarepagua2`, `Jacarepagua2005`, `JacarepaguaDrift`, `JacarepaguaOval` (96.2 s first, 8.5-14.0 s reuse; all AIW-bearing) -> **1,146, 1,202, 1,273, 1,229, 1,042 mesh refs**. All 9 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 10,714 mesh refs vs 0 before baseline; scratch cleaned.

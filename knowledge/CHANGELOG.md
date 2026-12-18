@@ -1,5 +1,15 @@
 # Knowledge changelog
 
+## 2026-12-17 19:15:37 -0500
+- Staged SCE/AMS embedded-scene regen batch 13 (7 layouts clean, AIW-bearing):
+  SCE Spielberg/SpielbergShort 1,855/1,762 mesh refs (120.8 s first, 12.4 s
+  reuse); AMS Spielberg/GP/GP17/ST/Short 1,807/1,844/1,865/1,782/1,774 mesh
+  refs (108.1 s first, 8.9-15.2 s reuse); all 0 missing MAS/meshes/scene/GDB/
+  AIW/material problems, skybox normalized
+  (`reiza_track_regen_batch13_spielberg_20261217.json`); aggregate 12,689 after
+  vs 0 before; progress SCE 49/70, AMS 61/122 AIW-bearing (+7 non-AIW
+  Hockenheim).
+
 ## 2026-12-17 19:05:15 -0500
 - Staged SCE/AMS embedded-scene regen batch 12 (9 layouts clean, AIW-bearing):
   SCE Jacarepagua1/2/2005/Oval 1,186/1,197/1,271/1,168 mesh refs (103.6 s first,
