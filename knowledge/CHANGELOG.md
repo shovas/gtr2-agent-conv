@@ -1,5 +1,14 @@
 # Knowledge changelog
 
+## 2026-12-17 22:48:42 -0500
+- Post-completion SCE/AMS reconciliation (`reiza_track_regen_reconciliation_20261217.json`):
+  33 batch + 3 representative reports aggregate to 199 unique clean packages —
+  SCE 70/70 (80,442 mesh refs) and AMS 129 = 122/122 AIW-bearing (141,219 refs) +
+  7 non-AIW Hockenheim (8,841 refs), combined 230,502 mesh refs, 0 problems;
+  old-failed reports (SCE 24/24, AMS 36/36) historical/structural-only and fully
+  covered/superseded; AMS 28 source no-AIW dirs = 7 regenerated + 21 remaining
+  enumerated and tracked separately outside the 122 denominator.
+
 ## 2026-12-17 22:39:21 -0500
 - Staged SCE/AMS embedded-scene regen batch 33 (SCE 70/70 + AMS 122/122
   AIW-bearing COMPLETE; 3 AMS layouts clean): Ascurra 481 mesh refs (78.2 s);

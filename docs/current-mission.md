@@ -1016,12 +1016,19 @@ long-term; bounded investigation budgets per step).
   baseline; **progress SCE 70/70 COMPLETE and AMS 122/122 AIW-bearing COMPLETE**
   (129 AMS packages clean including 7 additional non-AIW Hockenheim layouts;
   21 source no-AIW AMS layouts remain outside the AIW-bearing denominator and
-  are tracked separately). Old-failed package reports and coverage/matrix totals
-  reconciliation is the next closure step.
-  Old archived SCE/AMS packages remain empty/synthesized TRKs
-  (structural/archive only) until regenerated; SCE 70/70 + AMS 122/122
-  AIW-bearing regeneration complete; 21 source no-AIW AMS layouts and runtime
-  acceptance pending. Bounded Ibarra run
+  are tracked separately). **Post-completion reconciliation (2026-12-17 22:45
+  -0500, `reiza_track_regen_reconciliation_20261217.json`):** reconciled 33 batch
+  reports + 3 representative reports into 199 unique packages: SCE 70/70 clean
+  (80,442 mesh refs), AMS 129 clean = 122/122 AIW-bearing (141,219 refs) + 7
+  non-AIW Hockenheim (8,841 refs), combined 230,502 mesh refs, 0 problems.
+  Old-failed 2026-12-16 reports (SCE 24/24, AMS 36/36) are
+  historical/structural-only, fully covered and superseded for scene completeness
+  (SCE old 24/24 zero refs; AMS old 35/36 zero refs + Caruaru 657). AMS 28 source
+  no-AIW layout dirs: 7 Hockenheim regenerated, 21 remaining enumerated in the
+  reconciliation report (Adelaide x2, Adelaide88, BrandsHatch x2, CadwellPark,
+  Donington x2, Hockenheim1977/1988/2001, Imola x4, OultonPark x4, Snetterton x2),
+  tracked separately outside the 122 denominator. Old pre-fix archived packages
+  remain historical/structural-only; runtime acceptance remains pending. Bounded Ibarra run
   (`--limit 40`): 4 archives, 80 GMTs converted, 291 files copied, 0 failed, 371 members
   written; `Ibarra.trk` references all four `.gtr` archives + Misc.gtr; AIW parses with
   954 waypoints; all archives are MAS type 0. Second layout (2026-12-13):

@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-17 22:48:42 -0500 - Reconcile SCE/AMS old-failed reports, coverage totals, and source no-AIW accounting
+
+- Archived `conversion-reports/tracks/reiza_track_regen_reconciliation_20261217.json` aggregating 33 staged batch reports plus 3 representative reports: **199 unique clean packages** — SCE 70/70 (80,442 mesh refs) and AMS 129 = 122/122 AIW-bearing (141,219 refs) + 7 non-AIW Hockenheim (8,841 refs); combined 230,502 mesh refs, 0 missing/problem fields, no duplicate/conflicting packages, all source layouts accounted.
+- Old-failed 2026-12-16 packages (SCE 24/24, AMS 36/36) are covered by current scene-complete regen (SCE old 24/24 had 0 mesh refs; AMS old 35/36 had 0 mesh refs + Caruaru 657); both old reports remain historical/structural-only and superseded for scene completeness.
+- AMS source no-AIW accounting (28 layout dirs excluding `ReizaCommon/bak`): 7 Hockenheim layouts regenerated clean; **21 remaining enumerated** in the reconciliation report (Adelaide x2, Adelaide88, BrandsHatch x2, CadwellPark, Donington x2, Hockenheim1977/1988/2001, Imola x4, OultonPark x4, Snetterton x2), tracked separately outside the 122 AIW-bearing denominator.
+- Docs updated: simulator coverage, conversion matrix, mission §2.2, negative-results §12; archive manifest/README synced (2,079 entries / 147,543,497 bytes; 2,080 files on disk).
+- Tests: docs consistency + simulator coverage 14 OK; docs consistency 8/8; quick **57 modules / 445 tests, 0 failures / 0 errors / 8 skipped, 56.3 s**. Normal/full not rerun (normal green 663/80 recorded; full explicit-only).
+
 ## 2026-12-17 22:39:21 -0500 - Staged SCE/AMS embedded-scene regeneration batch 33 (SCE 70/70 + AMS 122/122 AIW-bearing COMPLETE)
 
 - Per planner #86 staged full-regeneration work: regenerated+audited AMS `Ascurra` `Ascurra` (78.2 s) -> **481 mesh refs**; AMS `Montreal` `Montreal` (89.1 s; non-exact `montreal1988.scn` mapping) -> **1,332 mesh refs**; AMS `SantaCruz` `SantaCruz` (55.0 s; all AIW-bearing) -> **780 mesh refs**. All 3 clean: 0 missing MAS/meshes/scene/GDB/AIW/material problems, skybox normalized, embedded-scene provenance preserved; aggregate after 2,593 mesh refs vs 0 before baseline; scratch cleaned.
