@@ -5237,6 +5237,25 @@ board/work-unit evidence (§§3.2–3.3).
 - Status: DONE (commits `ee885ec`, `62c75aa`, `df14b26`, `944cf40`; locks released; tree clean after this board update)
 
 ---
+---
+
+## Worker session 2026-12-18 07:44 -0500 (G103 offline N37 26-layout full TRK-referenced closure remediation; no runtime)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt (automation; new ACTIVE guidance **G103** accepts G102 open crash-populator blocker, pauses CampoGrande crash investigation with no runtime/fresh budget, and directs bounded offline-only N37 Formula Truck 26-layout full-closure remediation: gap inventory/rebuild+audit, extend conservative stage map/resolver with provenance/tests, truthful closure count; **no GTR2/Wine launch, no runtime attempt, no sandbox restage/edit, no package restage**) (protocol §1.1)
+- Previous hat: Worker G102 WU-15/WU-16 closed COMPLETE at `e83257e`; TEST lock released 07:34:56; no RUNTIME/CONVERSION lock; tree clean at claim
+- Sole-agent mode: ACTIVE (provisional) from 2026-12-18 07:44:27 -0500 (no other ACTIVE Worker claim/lock observed; Planner G103 closed)
+- Task: **G103 offline-only N37 full TRK-referenced closure remediation** — build/full-closure-audit all 26 N37 layouts in bounded scratch batches with fixed G100 converter + resolver (`track_to_gtr2.build(resolve_textures=True, texture_source_roots=[Locations])`), verify all TRK SHA-256 against N37 aggregate, inventory unproven stage names at stage 0/1/2 + unresolved active textures; extend evidence-backed `gsc_stage_compat` map + `track_material_closure` alias/fallback with proven targets/no fabrication + tests/shape checks; rebuild/audit all 26 in bounded batches; archive per-layout/aggregate evidence under new `conversion-reports/tracks/formula_truck_track_closure_20261218/` (preserve g100 evidence); truthful final count ≤26/26; docs/changelogs/board/tests; **no runtime launch, no runtime budget change (FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged), no G102 crash-evidence mutation, no push**; stop for Planner review
+- Claimed files: `gsc_stage_compat.py`, `track_material_closure.py`, `track_package_report.py`, `track_to_gtr2.py`, related tests (`tests/test_track_material_closure.py`, etc.), `docs/current-mission.md`, `docs/conversion-matrix.md`, `docs/simulator-coverage.md`, `knowledge/topics/formula-truck-2013.md`, `knowledge/topics/runtime-wine.md`, `docs/negative-results-index.md`, `docs/format-findings.md`, `docs/formula-truck-2013-integration-plan.md`, `docs/testing-protocol.md` if counts change, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section); archive reports under `../gtr2-project-archive/conversion-reports/tracks/formula_truck_track_closure_20261218/`; scratch under `${TMPDIR:-/tmp}/opencode/` dated mktemp dirs (clean packages as batches finish)
+- Locks: **TEST LOCK claimed 2026-12-18 07:44:27 -0500** (targeted/quick/normal if shared converter/audit risk); **CONVERSION LOCK claimed 2026-12-18 07:44:27 -0500** (read-only 26-layout scratch rebuild/audit batches only; no runtime sandbox); no RUNTIME lock
+- Started: 2026-12-18 07:44:27 -0500
+- **Guidance G103: ACK (offline-only N37 26-layout full-closure remediation; no runtime/fresh budget; G102 crash blocker preserved/paused).**
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-17 | G103 26-layout full-closure gap inventory: bounded scratch build+full-closure audit all 26 N37 layouts, TRK SHA verification, stage 0/1/2 unproven-name + active missing texture inventory archived | IN PROGRESS | pending | TEST+CONVERSION locks held 2026-12-18 07:44:27 -0500 |
+  | WU-18 | Evidence-backed stage map + resolver/fallback extensions/tests, rebuild/audit final closure counts ≤26/26, docs/changelogs/archive/tests/board/locks/commit; stop for Planner review | PENDING | pending | no runtime launch/restage; G102 blocker preserved |
+- Status: ACTIVE
 
 <!-- New sessions: copy the block below, fill in, keep sections short. -->
 
