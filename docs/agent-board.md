@@ -5423,3 +5423,23 @@ evidence (§§3.2–3.3).
   |---|---|---|---|---|
   | WU-1 | \<what, done-when\> | IN PROGRESS / IN PROGRESS — checkpoint \<hash\> / BLOCKED (needs: ...) / COMPLETE (review-ready) / HANDED OFF (unverified) / PARKED | \<hashes\> | \<tests/evidence/residual\> |
 - Status: ACTIVE / DONE (commits: \<hashes\>) / BLOCKED (needs: \<exact decision\>)
+
+
+---
+
+## Worker session 2026-12-18 13:06:39 -05:00 — N19/N33 normal-tier measurement refresh + N26 remaining scratch staging (offline; no ACTIVE Planner guidance)
+
+- Role: Worker / Executor
+- Prompt classification: explicit Worker role prompt + "Continue" (standing mission queues; no new ACTIVE Planner guidance since G107 CONSUMED) (protocol §1.1)
+- Previous hat: Planner G107 acceptance closed at `0c01d62` (G107 CONSUMED, tree clean, no ACTIVE guidance)
+- Sole-agent mode: not active (no other Worker claim; offline-only task selection from §13.4.1 N19/N26 remaining items)
+- Task: **Offline ops/test-measurement WU** — (a) N19/N33 refresh normal-tier count/duration for the current post-G106/G107 selection (test_gtr2_wine_env moved to quick) and update `docs/testing-protocol.md`/mission counts truthfully; (b) N26 remaining step: inventory user-owned `/tmp/tmp*` dirs aged >=24h since 2026-12-17, verify unreferenced, move (not delete) into existing `.deleteme` staging, record archive evidence `cleanup-history/scratch_staging_20261218.json`, update `docs/tmpdir-policy.md`/N22/N26 cards/archive manifest; targeted+quick green; no runtime launch/attempt/budget change; no restoration/keep-set or other-user files touched; no game data/binaries in repo; no push
+- Claimed files: `docs/testing-protocol.md`, `docs/current-mission.md`, `docs/tmpdir-policy.md`, `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section), archive `cleanup-history/scratch_staging_20261218.json` + manifest/README
+- Locks: **TEST LOCK claimed 2026-12-18 13:06:39 -05:00** (normal + quick/targeted runs); no RUNTIME lock (no launches); no CONVERSION lock
+- Started: 2026-12-18 13:06:39 -05:00
+- Work units:
+  | Unit | Scope / done-when | Status | Commits | Evidence / notes |
+  |---|---|---|---|---|
+  | WU-26 | Refresh normal-tier measurement for current selection; update protocol/mission counts | IN PROGRESS | pending | normal run pending |
+  | WU-27 | Stage aged (>=24h) user-owned leaked `/tmp/tmp*` dirs into `.deleteme`; archive inventory + policy/docs update | PENDING | pending | no deletion; other-user/keep-set untouched |
+- Status: ACTIVE
