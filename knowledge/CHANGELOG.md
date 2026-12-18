@@ -1,5 +1,22 @@
 # Knowledge changelog
 
+## 2026-12-18 03:56:13 -0500
+- Independent Planner review of N40/Formula Truck offline closure (`d899067`,
+  `0791480`): accepted N36–N40 Level 4 offline packages (26/26 tracks, 27/27
+  vehicles + 28/28 `.rcd`, N39 install/audio audit, N40 truth/archive/prereg
+  FT-R1/R2/R3 pending unspent). Identified no live stock full-lap regression
+  after G096 `bd515cf` controller/telemetry changes.
+- Published/advertised **G097**
+  `docs/planner-guidance/G097-20261218-n40-complete-runtime-budget-e1-4-then-ft-r2.md`
+  (complete before README/board pointer); marked **G096 SUPERSEDED** by G097
+  and kept history; updated guidance README, board header, `knowledge/INDEX`.
+  Bounded fresh runtime decision: first E1 stock regression attempt 4/<=4 with
+  exact archived E1 PLR to validate G096-hardened controller live; only after
+  that PASS, fresh separate <=2-attempt FT-R2 stock Ferrari on converted
+  CampoGrande full-lap with preflight provenance/HAT/PLR/validation and strict
+  pass/fail/classification. E5 Velopark 4/4/pit-in closed preserved;
+  FT-R1/R3 pending; no silent counter reset. Guard tests 21 OK.
+
 ## 2026-12-18 03:50:55 -0500
 - N40/FT-5 COMPLETE OFFLINE (coverage closure/truth pass; runtime cells
   PENDING_UNSPENT 0 attempts; Level 4 offline packages only, no runtime/
