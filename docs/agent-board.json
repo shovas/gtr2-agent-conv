@@ -19,15 +19,10 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {
-    "TEST": {
-      "owner": "planner-json-handoff",
-      "since": "2026-12-19 04:55:27 +0000"
-    }
-  },
+  "locks": {},
   "next_unit": 36,
   "reservations": {},
-  "revision": 3,
+  "revision": 4,
   "schema_version": 1,
   "sessions": {
     "planner-json": {
@@ -41,12 +36,13 @@
       "task": "MACP JSON feasibility"
     },
     "planner-json-handoff": {
-      "claims": [
-        "docs/planner-guidance/README.md",
-        "docs/macp-json-plan.md"
+      "claims": [],
+      "closed": "2026-12-19 04:55:54 +0000",
+      "notes": [
+        "WU-35 self-review, independence limited. Effective for shared edits: one winner on contention, matching revision 2 from two worktrees. Registry checks 23/23 agree. No second migration warranted. See aded6bd. WU-33 unresolved.",
+        "2026-12-19 04:55:54 +0000 released TEST: 20 focused checks passed in 3.273 s. Repository scan passed.",
+        "Handoff complete. No remaining migration claims."
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-19 04:55:27 +0000",
       "task": "WU-35 handoff and registry reassessment after Worker close 7a9ded3. Self-review, independence limited."
