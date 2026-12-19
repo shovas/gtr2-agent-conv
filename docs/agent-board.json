@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 41,
+  "next_unit": 42,
   "reservations": {},
-  "revision": 38,
+  "revision": 39,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -130,9 +130,10 @@
     },
     "worker-20261219-focus": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-19 19:39:16 +0000",
       "notes": [
-        "No ACTIVE planner guidance (index+board). No open handoffs/locks. WU-33/G110 reconciled+consumed by Planner. Selecting small conversion-adjacent docs-truth fix: stale AGENTS Current focus marks N2/N3 as active though mission marks DONE/DONE-CLASSIFIED."
+        "No ACTIVE planner guidance (index+board). No open handoffs/locks. WU-33/G110 reconciled+consumed by Planner. Selecting small conversion-adjacent docs-truth fix: stale AGENTS Current focus marks N2/N3 as active though mission marks DONE/DONE-CLASSIFIED.",
+        "No new Planner plans/guidance. Reported status; applied small docs drift fix (AGENTS current focus). No further assigned WU; planner prioritization needed for next conversion card."
       ],
       "role": "worker",
       "started": "2026-12-19 19:36:58 +0000",
@@ -461,6 +462,27 @@
         "commit": "1304faf",
         "evidence": "Self-review correction committed as 1304faf: NEG-CUBE-MTS-SKINNING now points to the exact CUBE skinning subsection. Rechecked all 14 records, required fields, unique IDs, exact source headings, strict-Delaunay HAT lookup, G110 JSON parsing, board validation, and diff cleanliness; all passed. No test tier run per user direction.",
         "result": "Self-review correction committed as 1304faf: NEG-CUBE-MTS-SKINNING now points to the exact CUBE skinning subsection. Rechecked all 14 records, required fields, unique IDs, exact source headings, strict-Delaunay HAT lookup, G110 JSON parsing, board validation, and diff cleanliness; all passed. No test tier run per user direction."
+      }
+    },
+    "WU-41": {
+      "blockers": [],
+      "commits": [
+        "c67fc0f"
+      ],
+      "cycles": [],
+      "evidence": [
+        "Quick 544 tests/63 modules, 0 failures, 0 errors, 8 skipped, 63.6s (budget warning, host load). AGENTS current-focus updated to reflect N2/N3/N9/N30 completed/classified and no ACTIVE Planner guidance; no new Planner plans found, no open handoffs/locks, mission backlog remains but no planner-assigned next WU (conversion priority per planner-next-macp)."
+      ],
+      "owner": "worker-20261219-focus",
+      "review": null,
+      "scope": "No ACTIVE Planner guidance / no handoffs. Perform bounded AGENTS current-focus drift fix (mark N2/N3/N9/N30 done per mission; note no active guidance) and report status.",
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-19 19:39:16 +0000",
+        "board_revision": 39,
+        "commit": "c67fc0f",
+        "evidence": "Quick 544 tests/63 modules, 0 failures, 0 errors, 8 skipped, 63.6s (budget warning, host load). AGENTS current-focus updated to reflect N2/N3/N9/N30 completed/classified and no ACTIVE Planner guidance; no new Planner plans found, no open handoffs/locks, mission backlog remains but no planner-assigned next WU (conversion priority per planner-next-macp).",
+        "result": "Quick 544 tests/63 modules, 0 failures, 0 errors, 8 skipped, 63.6s (budget warning, host load). AGENTS current-focus updated to reflect N2/N3/N9/N30 completed/classified and no ACTIVE Planner guidance; no new Planner plans found, no open handoffs/locks, mission backlog remains but no planner-assigned next WU (conversion priority per planner-next-macp)."
       }
     }
   }
