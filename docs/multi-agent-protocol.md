@@ -1,5 +1,8 @@
 # Multi-agent cooperation protocol
 
+In prompts, documentation and other project references, **MACP** means the
+**Multi-Agent Cooperation Protocol** defined in this file.
+
 Status: **ACTIVE — adopted 2026-12-16, revised 2026-12-18 for the
 Strategic Research and Planning Agent (§3.2).**
 Applies to every agent session working in this repo (currently two, possibly

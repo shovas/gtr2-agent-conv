@@ -5585,3 +5585,10 @@ board/work-unit evidence (§§3.2–3.3).
 - Work units: align role boundaries and strategic research method, IN PROGRESS.
 - 2026-12-18 23:25:21 -0500 §8 WU-33 TEST lock stale. Last Worker commit fe998e3 at 18:37 -0500 records normal complete, over two hours without updates or matching processes. TEST LOCK quick claimed.
 - 2026-12-18 23:27:20 -0500 DONE. TEST lock released. Quick 508/61, 8 skips, no failures/errors, 111.2 s over 60 s budget. Guidance and docs checks passed. Planner-only scope and implementation role switch reconciled.
+
+## Planner acronym clarification — 2026-12-18 23:27:37 -0500
+
+- Previous Planner revision closed. Prompt classification: Planner, protocol terminology.
+- Claims: docs/multi-agent-protocol.md, AGENTS.md and this entry. TEST LOCK quick.
+- Work units: define MACP for prompts and project references, IN PROGRESS.
+- 2026-12-18 23:28:24 -0500 DONE. TEST lock released. Quick 508 tests across 61 modules in 42.8 s, 8 skips, zero failures or errors.

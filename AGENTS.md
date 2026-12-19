@@ -6,6 +6,7 @@ etc.) → **GTR2** conversion scripts. Agent-driven research project (`README.md
 keep tooling lightweight and document additions here.
 
 ## Multi-agent protocol (mandatory — read first, every session)
+**MACP** means the **Multi-Agent Cooperation Protocol** (`docs/multi-agent-protocol.md`).
 **Before any task, read `docs/multi-agent-protocol.md`,
 `docs/planner-guidance/README.md` (and any ACTIVE guidance applicable to your
 scope), and claim your entry on `docs/agent-board.md`.** Multiple agents may
