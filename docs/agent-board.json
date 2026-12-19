@@ -11,18 +11,11 @@
       "used": 4
     }
   },
-  "handoffs": {
-    "WU-33": {
-      "evidence": "- WU-33 / G110, Worker clarification needed. [Original record](agent-board-archive-20261218.md#L5540)\n  says DONE with normal pending. Commit `fe998e3` reports normal complete.\n  Owner should reconcile the result, final hash, non-stock deviation and\n  status per §3.1. No review verdict. Old TEST lock declared stale and\n  released in the [protocol revision](agent-board-archive-20261218.md#L5586).",
-      "owner": "planner-macp",
-      "paths": [],
-      "recipient": "original-worker-33"
-    }
-  },
+  "handoffs": {},
   "locks": {},
   "next_unit": 41,
   "reservations": {},
-  "revision": 36,
+  "revision": 37,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -81,19 +74,12 @@
       "task": "Status assessment: identify remaining MACP next steps after Phase 3 disposition"
     },
     "planner-resolve-wu33": {
-      "claims": [
-        "docs/planner-guidance/README.md",
-        "docs/planner-guidance/G110-20261218-hat-leaf-coverage.md",
-        "docs/agent-board.md",
-        "docs/current-mission.md",
-        "docs/macp-hardening-plan.md",
-        "docs/experiment-records/EXP-20261218-G110-HAT-QUALITY-RANK.json",
-        "knowledge/INDEX.md",
-        "CHANGES.md"
-      ],
-      "closed": null,
+      "claims": [],
+      "closed": "2026-12-19 17:47:36 +0000",
       "notes": [
-        "User directed self-verification and said not to wait on other workers. I will attribute any WU-33 closure to Planner evidence reconciliation, never to original-worker-33. No test tiers; verify archived commit, report hash, recorded test evidence, deviation, and lifecycle consistency."
+        "User directed self-verification and said not to wait on other workers. I will attribute any WU-33 closure to Planner evidence reconciliation, never to original-worker-33. No test tiers; verify archived commit, report hash, recorded test evidence, deviation, and lifecycle consistency.",
+        "Planner resolved the owner-created WU-33 evidence question on user direction; this is not a reply from original-worker-33. Archive lines 5550/5554 record ACK→APPLIED, why the non-stock N16-paired case was not run, the mixed result, and the earlier normal-pending status. Commit fe998e3 reports normal 726/84 with 0 failures/errors and 10 skips. Experiment record EXP-20261218-G110-HAT-QUALITY-RANK links the matching SHA-256 2a6b3ad4f8da429705a3b286dde842d5f3630e93fd8235b1ba5db2e3d2baa23f. Disposition: WU-33 complete with documented non-stock deviation; G110 CONSUMED as applied, while the quality variant remains unpromoted due to coverage regression.",
+        "2026-12-19 17:47:36 +0000 closed: Planner reconciled WU-33 from committed evidence; no recipient response claimed."
       ],
       "role": "planner",
       "started": "2026-12-19 17:42:01 +0000",
