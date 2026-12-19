@@ -19,15 +19,10 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {
-    "TEST": {
-      "owner": "worker-36",
-      "since": "2026-12-19 05:03:16 +0000"
-    }
-  },
+  "locks": {},
   "next_unit": 37,
   "reservations": {},
-  "revision": 9,
+  "revision": 10,
   "schema_version": 1,
   "sessions": {
     "planner-hardening": {
@@ -110,18 +105,12 @@
       "task": "Execute MACP JSON migration"
     },
     "worker-36": {
-      "claims": [
-        "macp_board.py",
-        "tests/test_macp_board.py",
-        "docs/current-mission.md",
-        "docs/multi-agent-protocol.md",
-        "docs/testing-protocol.md",
-        "CHANGES.md",
-        "CAPABILITIES.md",
-        "FEATURES.md"
+      "claims": [],
+      "closed": "2026-12-19 05:20:01 +0000",
+      "notes": [
+        "2026-12-19 05:20:01 +0000 released TEST: Tests complete. Repository scan passed.",
+        "Phase 1 ready for review. Evaluate later ideas against conversion priorities."
       ],
-      "closed": null,
-      "notes": [],
       "role": "worker",
       "started": "2026-12-19 05:03:16 +0000",
       "task": "Previous Planner closed. Implement Phase 1 of c9c8997. G110 unrelated. Quick and normal under TEST, no runtime."
@@ -155,11 +144,15 @@
     },
     "WU-36": {
       "blockers": [],
-      "commits": [],
-      "evidence": [],
+      "commits": [
+        "170222d40c7be5db4aee582516572e3a410daafa"
+      ],
+      "evidence": [
+        "2026-12-19 Phase 1: 27 focused checks passed in 3.173 s. Quick 527/63 in 235.8 s, 8 skips. Normal 745/86 in 646.6 s, 10 skips. Both over target, zero failures/errors. docs/current-mission.md §§2.3 and 7. Fixture-only runtime, no live attempts. Independent review pending."
+      ],
       "owner": "worker-36",
       "scope": "MACP Phase 1. Reproduce and guard primary branch, reads, locks, runtime stages, role claims, transfers and evidence.",
-      "status": "in_progress"
+      "status": "complete"
     }
   }
 }
