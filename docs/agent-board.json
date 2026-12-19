@@ -19,10 +19,15 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {},
-  "next_unit": 38,
+  "locks": {
+    "TEST": {
+      "owner": "worker-38",
+      "since": "2026-12-19 05:26:42 +0000"
+    }
+  },
+  "next_unit": 39,
   "reservations": {},
-  "revision": 12,
+  "revision": 13,
   "schema_version": 1,
   "sessions": {
     "planner-hardening": {
@@ -125,6 +130,22 @@
       "role": "worker",
       "started": "2026-12-19 05:23:02 +0000",
       "task": "Previous phase closed. Phase 2 operational efficiency, plan items 8-10. Add summary/pending/doctor views and diagnose stale handoffs without reassignment."
+    },
+    "worker-38": {
+      "claims": [
+        "macp_board.py",
+        "tests/test_macp_board.py",
+        "docs/multi-agent-protocol.md",
+        "docs/macp-hardening-plan.md",
+        "docs/current-mission.md",
+        "docs/testing-protocol.md",
+        "CHANGES.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-19 05:26:42 +0000",
+      "task": "Phase 2 continue: persist current verification and review revision per work unit; audit and close stale WU-33 handoff path."
     }
   },
   "units": {
@@ -176,6 +197,14 @@
       "owner": "worker-37",
       "scope": "Phase 2. Provide actionable summary, pending and diagnostic views, distinguish stale locks from abandonment, track verifications by revision.",
       "status": "complete"
+    },
+    "WU-38": {
+      "blockers": [],
+      "commits": [],
+      "evidence": [],
+      "owner": "worker-38",
+      "scope": "Add revision-bound verification and review outcomes, immutable cycle history; doctor guided WU-33 recovery.",
+      "status": "in_progress"
     }
   }
 }
