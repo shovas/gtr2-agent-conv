@@ -22,7 +22,7 @@
   "locks": {},
   "next_unit": 41,
   "reservations": {},
-  "revision": 35,
+  "revision": 36,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -79,6 +79,25 @@
       "role": "planner",
       "started": "2026-12-19 15:30:36 +0000",
       "task": "Status assessment: identify remaining MACP next steps after Phase 3 disposition"
+    },
+    "planner-resolve-wu33": {
+      "claims": [
+        "docs/planner-guidance/README.md",
+        "docs/planner-guidance/G110-20261218-hat-leaf-coverage.md",
+        "docs/agent-board.md",
+        "docs/current-mission.md",
+        "docs/macp-hardening-plan.md",
+        "docs/experiment-records/EXP-20261218-G110-HAT-QUALITY-RANK.json",
+        "knowledge/INDEX.md",
+        "CHANGES.md"
+      ],
+      "closed": null,
+      "notes": [
+        "User directed self-verification and said not to wait on other workers. I will attribute any WU-33 closure to Planner evidence reconciliation, never to original-worker-33. No test tiers; verify archived commit, report hash, recorded test evidence, deviation, and lifecycle consistency."
+      ],
+      "role": "planner",
+      "started": "2026-12-19 17:42:01 +0000",
+      "task": "Verify archived G110/WU-33 evidence, close the live handoff as Planner reconciliation, and consume G110 if evidence supports it"
     },
     "review-macp-4": {
       "claims": [],
