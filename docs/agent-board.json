@@ -19,10 +19,15 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {},
+  "locks": {
+    "TEST": {
+      "owner": "review-macp-4",
+      "since": "2026-12-19 04:58:22 +0000"
+    }
+  },
   "next_unit": 36,
   "reservations": {},
-  "revision": 4,
+  "revision": 5,
   "schema_version": 1,
   "sessions": {
     "planner-json": {
@@ -57,6 +62,16 @@
       "role": "planner",
       "started": "2026-12-18 23:34:44 -0500",
       "task": "MACP implementation"
+    },
+    "review-macp-4": {
+      "claims": [],
+      "closed": null,
+      "notes": [
+        "Targeted quick checks and in-memory reproductions only. No runtime or conversion."
+      ],
+      "role": "reviewer",
+      "started": "2026-12-19 04:58:22 +0000",
+      "task": "User-requested end-to-end MACP audit at d3e63ac. Prior Planner closed. Self-review of prior changes, limited independence. No implementation edits."
     },
     "worker-34": {
       "claims": [],
