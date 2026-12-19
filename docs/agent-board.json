@@ -20,9 +20,9 @@
     }
   },
   "locks": {},
-  "next_unit": 40,
+  "next_unit": 41,
   "reservations": {},
-  "revision": 24,
+  "revision": 25,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -157,6 +157,25 @@
       "role": "worker",
       "started": "2026-12-19 06:14:09 +0000",
       "task": "MACP Phase 3 item 11: pilot a lightweight experiment record using completed G110 results; do not repeat experiments or run broad test tiers."
+    },
+    "worker-macp-phase3": {
+      "claims": [
+        "docs/macp-hardening-plan.md",
+        "docs/multi-agent-protocol.md",
+        "docs/negative-results-index.md",
+        "docs/experiment-records/README.md",
+        "docs/experiment-records/EXP-20261218-G110-HAT-QUALITY-RANK.json",
+        "docs/current-mission.md",
+        "CHANGES.md",
+        "knowledge/INDEX.md"
+      ],
+      "closed": null,
+      "notes": [
+        "Previous Reviewer hat closed at prior review-macp-4 session; current hat Worker. Active G110 is N13-only and unrelated to MACP Phase 3. Its outcome record may be used as evidence without executing guidance. WU-33 remains unresolved. User explicitly directs no agent-mandated test tiers; only bounded file/reference/JSON/board validation. Planner-owned guidance index not claimed or edited."
+      ],
+      "role": "worker",
+      "started": "2026-12-19 06:27:07 +0000",
+      "task": "Complete MACP hardening Phase 3 items 12–15 using existing evidence; no agent-mandated test tiers"
     }
   },
   "units": {
@@ -312,6 +331,17 @@
         "evidence": "MACP commit-list append behavior is now idempotent (2bb31e3). A live WU-39 in-progress update applied the helper and removed the duplicate hash; final list is [d0702ca, 8f6a629]. Board validates; no test tier or experiment rerun per user direction.",
         "result": "MACP commit-list append behavior is now idempotent (2bb31e3). A live WU-39 in-progress update applied the helper and removed the duplicate hash; final list is [d0702ca, 8f6a629]. Board validates; no test tier or experiment rerun per user direction."
       }
+    },
+    "WU-40": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-macp-phase3",
+      "review": null,
+      "scope": "MACP Phase 3 items 12–15: negative-result retrieval, guidance effectiveness, evidence-derived closeout, JSON candidate reassessment",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
