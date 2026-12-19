@@ -38,6 +38,24 @@ below is retained for rationale and rollback. Its example is illustrative.
   prompt for other projects remains an example. External prompts could not
   be exhaustively verified. Keep the navigation page for old links.
 
+## Cutover evidence
+
+- `080c0e2` switched the board, readers, helper and guards together.
+  The working snapshot matched both pre-cutover rows, all four session
+  start and close states, exact scoped paths, the outstanding question,
+  TEST ownership, active guidance and exhausted limits. The old guard
+  accepted the Markdown baseline restored in memory. No live rollback ran.
+- `7a9ded3` closed WU-35 via the linked worktree with one revision change.
+  Primary and linked status output matched byte for byte before and after.
+  The subsequent Planner session acquired the released lock at revision 3.
+  The 23 guidance files and registry rows agreed, with G110 active.
+  The handoff provided no evidence of remaining registry drift, so the
+  second migration is deferred.
+- Quick passed 520 cases in 41.5 seconds with 8 skips. Normal passed 738 in
+  468.1 seconds with 10 skips, exceeding the 300-second target. After a
+  fixture identity correction, all 33 focused checks passed in 7.019 seconds.
+  No full tier, client launch or multi-host experiment ran.
+
 ## Recovery
 
 If an update fails after replacement, pause writers and inspect the primary

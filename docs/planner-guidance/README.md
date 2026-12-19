@@ -2,19 +2,21 @@
 
 Canonical Planner → Worker prompt handoff. Binding rules live in
 [`docs/multi-agent-protocol.md`](../multi-agent-protocol.md) §§3.2–3.3. This
-index is the single discovery entry; the board header links here, and the
-Worker reads this file at the start of every work turn or work-unit boundary.
+index is the single discovery entry. The Worker reads it at every work turn
+or unit boundary. From any linked worktree, `python3 macp_board.py status`
+derives active IDs from this file at the primary HEAD. The [JSON board](../agent-board.json)
+stores session notes and handoffs. Never maintain a second list of active IDs.
 
 ## Workflow (atomic publication)
 
 1. Finish the standalone file and verify evidence, links and privacy.
-2. Validate the complete candidate with the index row, lifecycle metadata,
-   board pointer and knowledge index. Commit the owned paths together once
+2. Validate the complete candidate with the index row, lifecycle metadata
+   and knowledge index. Commit the owned paths together once
    under the primary worktree coordination lock (MACP §§3, 3.3 and 5).
 3. Read the committed primary snapshot across worktrees. Ignore drafts.
 4. **Worker integration:** at every work turn/work-unit boundary, read this
    index and any applicable `ACTIVE` file. Record `Guidance GNNN: ACK` (or
-   `DEVIATION: <reason/evidence>`) in the Worker's own board section/work-unit
+   `DEVIATION: <reason/evidence>`) in the Worker's own session notes or unit
    evidence; apply with independent judgment; record `Guidance GNNN: APPLIED`
    with evidence when done. No ack-only/empty commits; no per-tick duplicate
    acknowledgements or prompts.
@@ -26,7 +28,7 @@ Worker reads this file at the start of every work turn or work-unit boundary.
    - `WITHDRAWN` — obsolete/incorrect; do not apply.
    Historical files are never deleted or rewritten away. Workers never edit
    files under `docs/planner-guidance/`; Worker ack/deviation lives in the
-   Worker's board section/work-unit fields.
+   Worker's session notes or unit evidence.
 
 At most one `ACTIVE` guidance file covers the same current mission focus unless
 scopes are explicitly disjoint. Routine ticks with no new committed evidence
