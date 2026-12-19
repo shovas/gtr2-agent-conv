@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 44,
+  "next_unit": 45,
   "reservations": {},
-  "revision": 46,
+  "revision": 47,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -239,9 +239,11 @@
     },
     "worker-g111-n32": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-19 22:46:28 +0000",
       "notes": [
-        "Guidance G111: ACK. Read complete. Will reconcile stale AGENTS/mission summary text (N5-N8,N24,N25,N29,N34 done) first, then run one-layout SCGT AIW authoring-tool feasibility probe per G111 (offline, no game launch, no 40-layout rerun)."
+        "Guidance G111: ACK. Read complete. Will reconcile stale AGENTS/mission summary text (N5-N8,N24,N25,N29,N34 done) first, then run one-layout SCGT AIW authoring-tool feasibility probe per G111 (offline, no game launch, no 40-layout rerun).",
+        "Guidance G111: APPLIED. Result is STOP/PIVOT (tool unavailable). Needs Planner/user decision: provide approved editor path or close old-schema AIW synthesis as blocked.",
+        "G111 executed offline; feasibility blocked by missing AIW editor tool. Report/evidence committed."
       ],
       "role": "worker",
       "started": "2026-12-19 22:40:12 +0000",
@@ -573,6 +575,28 @@
         "commit": "92e1f3d",
         "evidence": "Board/index showed no ACTIVE guidance, no open handoffs/locks, no open units. Latest plans considered: G110 CONSUMED (mixed, not promoted; containment regression) and planner-next-macp (no fresh technical guidance; conversion stays priority). Added docs/planner-blocker-20261219-post-g110.md listing checked evidence and remaining user-gated/planner-decision blockers (N17/N18 runtime, N13 post-G110 direction, N32 AIW semantics proof/fabrication constraint, N22 user deletion). No push.",
         "result": "Board/index showed no ACTIVE guidance, no open handoffs/locks, no open units. Latest plans considered: G110 CONSUMED (mixed, not promoted; containment regression) and planner-next-macp (no fresh technical guidance; conversion stays priority). Added docs/planner-blocker-20261219-post-g110.md listing checked evidence and remaining user-gated/planner-decision blockers (N17/N18 runtime, N13 post-G110 direction, N32 AIW semantics proof/fabrication constraint, N22 user deletion). No push."
+      }
+    },
+    "WU-44": {
+      "blockers": [],
+      "commits": [
+        "7588424",
+        "7658b2a"
+      ],
+      "cycles": [],
+      "evidence": [
+        "Guidance G111: ACK/APPLIED (offline only). Reconciled stale AGENTS/mission §10 summary rows (N24/N25/N28-N31/N33/N34 done per cards). Selected ATLD.AIW (Road Atlanta Day, 460 wp/16 slots/lap 3590.02) -> ATLN4 converted layout (audit-clean, 422 mesh refs, aiw blocked_old_schema) using archived reports. Tool inventory (../isimotor maxdepth 4, PATH) found no ISI rFactor AIW/CAM editor or GTR2-capable AIW editor; no unreviewed download. Positive/negative control and candidate generation blocked by missing tool. Feasibility result: authoring workflow not reproducible in this environment. Report: ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_authoring_feasibility_g111_20261219.json (archive manifest synced 2586 files). Docs consistency tests 41 OK. No runtime launch, no 40-layout rerun, no AIW fabrication."
+      ],
+      "owner": "worker-g111-n32",
+      "review": null,
+      "scope": "G111 N32 SCGT AIW authoring feasibility: reconcile stale summaries, run one-layout offline feasibility probe (ATLD/ATLN4), report stop/pivot result.",
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-19 22:46:28 +0000",
+        "board_revision": 47,
+        "commit": "7658b2a",
+        "evidence": "Guidance G111: ACK/APPLIED (offline only). Reconciled stale AGENTS/mission §10 summary rows (N24/N25/N28-N31/N33/N34 done per cards). Selected ATLD.AIW (Road Atlanta Day, 460 wp/16 slots/lap 3590.02) -> ATLN4 converted layout (audit-clean, 422 mesh refs, aiw blocked_old_schema) using archived reports. Tool inventory (../isimotor maxdepth 4, PATH) found no ISI rFactor AIW/CAM editor or GTR2-capable AIW editor; no unreviewed download. Positive/negative control and candidate generation blocked by missing tool. Feasibility result: authoring workflow not reproducible in this environment. Report: ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_authoring_feasibility_g111_20261219.json (archive manifest synced 2586 files). Docs consistency tests 41 OK. No runtime launch, no 40-layout rerun, no AIW fabrication.",
+        "result": "Guidance G111: ACK/APPLIED (offline only). Reconciled stale AGENTS/mission §10 summary rows (N24/N25/N28-N31/N33/N34 done per cards). Selected ATLD.AIW (Road Atlanta Day, 460 wp/16 slots/lap 3590.02) -> ATLN4 converted layout (audit-clean, 422 mesh refs, aiw blocked_old_schema) using archived reports. Tool inventory (../isimotor maxdepth 4, PATH) found no ISI rFactor AIW/CAM editor or GTR2-capable AIW editor; no unreviewed download. Positive/negative control and candidate generation blocked by missing tool. Feasibility result: authoring workflow not reproducible in this environment. Report: ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_authoring_feasibility_g111_20261219.json (archive manifest synced 2586 files). Docs consistency tests 41 OK. No runtime launch, no 40-layout rerun, no AIW fabrication."
       }
     }
   }
