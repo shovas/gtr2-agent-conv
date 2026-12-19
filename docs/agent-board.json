@@ -19,10 +19,15 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {},
-  "next_unit": 39,
+  "locks": {
+    "TEST": {
+      "owner": "worker-39",
+      "since": "2026-12-19 06:14:09 +0000"
+    }
+  },
+  "next_unit": 40,
   "reservations": {},
-  "revision": 17,
+  "revision": 18,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -136,6 +141,24 @@
       "role": "worker",
       "started": "2026-12-19 05:26:42 +0000",
       "task": "Phase 2 continue: persist current verification and review revision per work unit; audit and close stale WU-33 handoff path."
+    },
+    "worker-39": {
+      "claims": [
+        "docs/experiment-records/README.md",
+        "docs/experiment-records/EXP-20261218-G110-HAT-QUALITY-RANK.json",
+        "docs/multi-agent-protocol.md",
+        "docs/macp-hardening-plan.md",
+        "docs/current-mission.md",
+        "knowledge/INDEX.md",
+        "CHANGES.md"
+      ],
+      "closed": null,
+      "notes": [
+        "Planner selection: execute Phase 3 item 11; prefer per-experiment JSON files over guidance edits or extending the live board, using completed G110 as a retrospective pilot. G110 is N13-specific; this work links its existing result and does not execute its HAT instructions or runtime work. User explicitly requested no agent-mandated broad test tiers."
+      ],
+      "role": "worker",
+      "started": "2026-12-19 06:14:09 +0000",
+      "task": "MACP Phase 3 item 11: pilot a lightweight experiment record using completed G110 results; do not repeat experiments or run broad test tiers."
     }
   },
   "units": {
@@ -245,6 +268,17 @@
         "evidence": "2026-12-19: focused MACP/docs/guidance 44 passed (3.562 s) after live schema migration; quick 544 tests/63 modules, 0 failures/errors, 8 skips, 61.6 s; normal 762/86, 0 failures/errors, 10 skips, 465.6 s. Both suites exceeded wall targets. Board schema 2→3 migrated to revision 16; validate passed; doctor identifies WU-33 closed owner and warns never reassign. No live runtime/conversion. G110 unrelated.",
         "result": "2026-12-19: focused MACP/docs/guidance 44 passed (3.562 s) after live schema migration; quick 544 tests/63 modules, 0 failures/errors, 8 skips, 61.6 s; normal 762/86, 0 failures/errors, 10 skips, 465.6 s. Both suites exceeded wall targets. Board schema 2→3 migrated to revision 16; validate passed; doctor identifies WU-33 closed owner and warns never reassign. No live runtime/conversion. G110 unrelated."
       }
+    },
+    "WU-39": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-39",
+      "review": null,
+      "scope": "Add per-experiment JSON records and a compact protocol pilot grounded in G110; link verified reports, commits, work-unit history, and residuals.",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
