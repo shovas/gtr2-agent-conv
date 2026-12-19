@@ -9,10 +9,12 @@ keep tooling lightweight and document additions here.
 **Before any task, read `docs/multi-agent-protocol.md`,
 `docs/planner-guidance/README.md` (and any ACTIVE guidance applicable to your
 scope), and claim your entry on `docs/agent-board.md`.** Multiple agents may
-work in this tree concurrently. The **Planner** is an independent technical
-strategist and Worker-prompt author, not merely a reviewer/coordinator:
-keep completion-gated review verdicts (§3.1) separate from forward technical
-guidance prompts (§§3.2–3.3); write guidance only as complete versioned files
+work in this tree concurrently. The **Planner** is the Strategic Research and
+Planning Agent (§3.2), an independent strategist, researcher, architect and
+scientific advisor. Leave implementation to Workers. Publish guidance only
+when it can materially improve Worker decisions. Keep completion-gated
+review verdicts (§3.1) separate from forward technical guidance (§§3.2–3.3).
+Write guidance only as complete versioned files
 under `docs/planner-guidance/` before advertising them via the index/board;
 verify Worker acknowledgements/deviations and mark guidance `CONSUMED`/
 `SUPERSEDED`/`WITHDRAWN`. **Workers** read the guidance index at every work
@@ -21,8 +23,8 @@ in their own board/work-unit record, and retain independent judgment (newer
 evidence, user directives, budgets, and locks outrank guidance).
 For every user prompt (explicit or implicit) you must classify the implied
 role hat — planner/reviewer/worker/verifier/integrator/specialist (§§1.1–1.2
-of the protocol; §1.2: a sole agent plans first, then executes as worker in a
-loop, never idles awaiting another agent) — close out the previous hat,
+of the protocol; §1.2: the sole-agent execution loop applies only to
+assignments that include implementation) — close out the previous hat,
 declare the new one, and only then act. One writer per file; dirty files you
 did not make are another agent's WIP (never stash/revert/commit them);
 commits are path-scoped. This section is the standing pointer every agent

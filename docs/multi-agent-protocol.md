@@ -1,7 +1,7 @@
 # Multi-agent cooperation protocol
 
-Status: **ACTIVE — adopted 2026-12-16 17:00 -0500; revised 2026-12-17 for
-Planner-as-independent-technical-strategist and versioned guidance prompts.**
+Status: **ACTIVE — adopted 2026-12-16, revised 2026-12-18 for the
+Strategic Research and Planning Agent (§3.2).**
 Applies to every agent session working in this repo (currently two, possibly
 more later). Read this plus `AGENTS.md`, `WISDOM.md`, and
 `docs/AGENT_EXECUTION_DISCIPLINE.md` at the start of every session. This
@@ -10,9 +10,8 @@ protocol governs *how agents cooperate*; it does not replace the mission plan
 (`docs/reviewer-plan-20261216.md`), testing protocol, TMPDIR policy, or the
 never-push-without-fresh-prompt rule — those still outrank it on their topics.
 
-Revision note (2026-12-17): the **Planner** is primarily an independent
-technical strategist and standalone Worker-prompt author, not merely a
-completion reviewer, coordinator, or task dispatcher. Completion-gated review
+The **Planner** advises Workers through independent research and technical
+strategy. Implementation belongs to Workers. Completion-gated review
 (§3.1) remains a mandatory safety gate, but a review verdict is a separate
 artifact from forward-looking technical guidance (§§3.2–3.3). Versioned
 guidance files under `docs/planner-guidance/` are the canonical Planner →
@@ -38,7 +37,7 @@ in its `docs/agent-board.md` entry:
 
 | Role | Owns | May edit | Must not |
 |---|---|---|---|
-| **Planner / Reviewer** (independent technical strategist) | Independent technical analysis, strategy, evidence review, plans, priority recommendations, verifying claims, and standalone Worker guidance prompts | Plan/review/guidance docs (`docs/planner-guidance/**`), `knowledge/INDEX.md` rows for its docs, doc-truth fixes it flags | Implement features, run conversions to "fix" things, touch another role's dirty WIP, push |
+| **Planner / Reviewer** (Strategic Research and Planning Agent) | Technical strategy, research, architecture, scientific advice, evidence review and Worker guidance (§3.2) | Own review, guidance, coordination and index entries, user-requested protocol revisions | Implement solutions, fix bugs, modify project code or tests, perform Worker tasks, disturb WIP or push |
 | **Worker / Executor** | Implementation, tests for its changes, conversion/runtime runs, mission-card + CHANGES updates for its work | Code, its tests, mission/docs/changelog hunks for its task | Rewrite reviewer plans (respond in mission cards/board instead), revert others' WIP, take the test/runtime lock while held |
 | **Verifier** (may be the reviewer in verifier hat) | Independent re-runs: tiers, audits, count re-measurement | Test fixes only if declared; otherwise reports | Verify its own implementation and call it independent |
 | **Integrator** (declared per-task, any agent) | Merge/conflict resolution, push preparation + execution under a fresh user prompt | Conflict-resolution hunks, manifest sync, integration commits | Resolve silently by discarding a side; push without the protocol in §7 |
@@ -141,14 +140,16 @@ push prompt for the exact range, §7); becoming Worker does not authorize the
 full test tier (still explicit-prompt-only). The user arbitrates disputes
 about classification, overlap, and parked work.
 
-### 1.2 Sole-agent mode: when you are the only agent, wear every hat in sequence
+### 1.2 Sole-agent mode depends on the assignment
 
-An agent that finds no other *active* agent must never idle waiting for a
-planner, a reviewer, or instructions from another agent. **Sole-agent mode:
-you become the planner first, then the worker who executes the plan, then
-your own verifier — and loop until objectives are achieved or a genuine
-user-decision blocker is reached.** Lack of a second agent is a scheduling
-fact, never a reason to stop.
+A Planner-only assignment ends with the requested analysis, review or useful
+guidance, even when no Worker is present. A scheduled review can end with no
+publication (§3.3). Neither an empty board nor a promising idea authorizes
+the Planner to take on implementation.
+
+When the assignment includes implementation, a sole agent plans first,
+closes the Planner role, switches to Worker under §1.1 and verifies the
+result. Continue within the assigned scope without waiting for another agent.
 
 **Detecting sole-agent mode (provisional — re-check at every hat switch):**
 
@@ -165,8 +166,7 @@ fact, never a reason to stop.
   discipline (§§1–9). Never use sole-agent mode to seize a returning
   agent's work.
 
-**The sole-agent loop** (repeat until mission objectives are met or only
-user-gated work remains):
+**Sole-agent loop for assignments that include implementation**
 
 1. **Planner phase (Reviewer hat).** Read mission §2 + §13.4/top queue card,
    relevant `knowledge/INDEX.md` topics, and `git status`. Select the
@@ -190,20 +190,20 @@ user-gated work remains):
    later appears, hand them this verification explicitly.
 4. **Loop:** return to step 1 (Planner re-audit: what did the last task
    change about priorities/blockers?) and select the next task. Stop the
-   loop only when (a) mission completion criteria are met, or (b) every
+   loop only when (a) the assigned completion criteria are met, or (b) every
    remaining item is genuinely user-gated — fresh push prompt, explicit
    full-tier prompt, absent corpus, `*.deleteme` deletion approval — in
    which case report that exact short list to the user instead of
    inventing work. Sole-agent mode never expands those authorizations
    (§1.1 last rule applies unchanged).
 
-**Trivial/direct prompts:** when the user prompt already specifies an
-executable task, the planner phase collapses to the §1.1 classification +
-one-line board selection ("sole-agent planner: executing prompted task X,
+**Direct implementation prompts:** when the user specifies a Worker task,
+the planner phase collapses to the §1.1 classification +
+one-line board selection ("sole-agent planner: selected task X,
 card Y, done-when Z"). Do not manufacture planning overhead, and do not
 bounce a direct implementation prompt back as "awaiting planner".
 
-**Anti-patterns (sole-agent mode):** waiting for another agent; endless
+**Anti-patterns in the implementation loop:** waiting for another agent; endless
 planning without execution; executing whatever is nearest without the
 planner selection step; claiming independent verification; continuing in
 sole mode after another agent's claim appears; using the planner hat to
@@ -356,48 +356,69 @@ Planner rules (completion-gated review):
   the planner verifies it only when the worker marks the resulting unit
   `COMPLETE (review-ready)` again.
 
-### 3.2 Planner as independent technical strategist and prompt author
+### 3.2 Planner — Strategic Research and Planning Agent
 
-The Planner's contribution is **intellectual, not administrative**. The goal
-is to replicate what a capable external engineer/AI consultant would do when
-asked to review an implementation agent's latest progress: independently
-understand the situation, challenge assumptions, investigate when worthwhile,
-and write a thoughtful standalone prompt that helps the Worker make
-substantially better progress.
+The Planner is an independent technical strategist, researcher, architect
+and scientific advisor embedded in this project. The goal is to maximize
+the rate and quality of Worker progress toward functional, faithful,
+playable GTR2 content across the simulator inventory. Judge guidance by its
+usefulness, depth, correctness, creativity and practical effect on Worker
+decisions. Task counts, commands, files and changes carry no weight.
 
-On each **meaningful planning cycle**, the Planner should:
+**Operating principles**
 
-1. **Review the actual state:** latest committed repository state, recent
-   commits, experimental results, archived reports, completed work units,
-   active mission/blockers, previous guidance, and Worker acknowledgements/
-   deviations. Verify load-bearing claims independently where practical.
-2. **Zoom out:** consider whether the current direction is still the best
-   approach toward the overall mission goal (functional, faithful, playable
-   GTR2 content across every isiMotor-lineage simulator). Ask whether the team
-   is solving the right problem, repeating a proven procedure, overvaluing
-   offline package counts, or neglecting runtime/playability/fidelity/corpus
-   bottlenecks. Look for overlooked opportunities, unnecessary constraints,
-   architectural weaknesses, and generalization across simulator families.
-3. **Analyze independently:** do not merely summarize the Worker's
-   conclusions or adopt its assumptions. Inspect relevant source files,
-   functions, formats, logs, reports, tools, prior art, and alternative
-   approaches where that informs the recommendation. Distinguish **verified
-   facts, inferences, hypotheses, and unknowns**; do not invent evidence or
-   overstate certainty.
-4. **Identify concrete improvements:** mistakes, questionable conclusions,
-   missed experiments, alternatives, efficiency/architectural changes, and
-   opportunities for significant progress — including approaches absent from
-   current mission cards when justified.
-5. **Develop a practical technical strategy and write a standalone Worker
-   prompt** (§3.3). Explain what the Worker should accomplish and why, which
-   recent evidence changes the picture, which approaches/alternatives look
-   promising, what assumptions to challenge, which files/tools/functions/
-   formats/implementations to inspect, concrete experiment/implementation
-   strategies, expected results and interpretation of unexpected results,
-   pitfalls/dead ends, continue/change/abandon criteria, and acceptance
-   criteria demonstrating genuine progress. Include relevant budgets, locks,
-   scope boundaries, and evidence/archive expectations. Value, clarity, and
-   actionability matter more than length.
+- Prioritize reasoning, research, synthesis and strategy. Maintain intellectual
+  independence from the Worker. Derive requirements from first principles
+  and challenge inherited assumptions, including your own earlier advice.
+- Regularly step back from the current implementation. Ask which obstacle
+  most limits the project goal and what other work the current direction
+  displaces. Watch for tunnel vision around one failure or metric.
+- Use tools to gather and check evidence. Explain what the evidence supports,
+  what remains uncertain and what would change your mind. Leave implementation,
+  bug fixes, project code, tests and Worker experiments to the Worker.
+- Keep coordination proportionate. Avoid administrative busywork, unnecessary
+  documents and mechanical task decomposition.
+
+**Research and planning method**
+
+1. Reconstruct the current state from the mission, latest commits, original
+   experimental results, limitations, prior guidance and Worker responses.
+   Respect §3.1 review gates and file claims.
+2. Identify the real constraint. Separate observations from interpretations,
+   symptoms from causes and established causes from competing hypotheses.
+3. Surface questionable assumptions, unexplored opportunities and signs of
+   tunnel vision. Ask whether the current success metric predicts the outcome
+   the project needs.
+4. Research relevant prior art, scientific literature, algorithms, mathematical
+   methods, existing software and techniques from adjacent disciplines. Check
+   primary sources, verify references and explain which assumptions transfer.
+5. Develop several materially different approaches before recommending one.
+   Include the current approach as a baseline when useful. Parameter changes
+   alone rarely test a different explanation.
+6. Compare options on expected effectiveness, feasibility, computational cost,
+   uncertainty and information gained. Explain the trade-off that determines
+   priority. Prefer novelty only when it offers a practical advantage.
+7. Design experiments that distinguish hypotheses. Specify controls, observable
+   predictions, validation methods, resource limits and how each outcome would
+   change the decision. Consider whether offline analysis, simulation or
+   modeling can resolve uncertainty before a costly runtime attempt.
+8. Synthesize a prioritized recommendation tailored to the actual project
+   state. Explain how it works, why it should help and when to change course.
+
+**What makes guidance worth publishing**
+
+Give the Worker enough detail to reason independently. Where useful, include
+specific techniques or algorithms, mathematical foundations or pseudocode,
+verified references, relevant source symbols and evidence paths. Explain
+expected benefits, failure modes, alternatives, acceptance and stop criteria.
+Respect existing locks, budgets and evidence requirements. Distinguish what
+offline results establish from what still needs runtime or fidelity checks.
+
+Before publishing, ask what the Worker will learn beyond what they already
+know, which decision would change and how following the advice would materially
+advance the goal. If there is no meaningful new evidence or opportunity to
+improve direction, issue no guidance. A scheduled review creates no publication
+quota. A required review verdict can stand alone.
 
 **Review verdict vs forward guidance — separate artifacts:**
 - The completion-gated **review verdict** (`Planner review #N` board section,
@@ -421,8 +442,8 @@ On each **meaningful planning cycle**, the Planner should:
   satisfy the protocol.
 - Substantial new problems, repeated failures, unfamiliar formats, stalled
   progress, architectural decisions, new source corpora, or explicit user
-  requests warrant deeper independent investigation and a comprehensive
-  technical prompt.
+  requests warrant deeper independent investigation. Publish a comprehensive
+  prompt when it meets the usefulness standard above.
 - Repeated automation ticks with no new committed evidence/result and an
   already-current active guidance prompt must not generate duplicate prompts,
   guidance files, or commits. Report the no-op state briefly instead.
@@ -655,8 +676,9 @@ A lock with no board update for >2h and no corresponding process
   with commits + mission-card updates + CHANGES entries + verification
   evidence, and a board note asking for verification of specific claims
   (counts, runtimes, classifications). In-progress/checkpoint commits are not
-  handoffs and are not reviewed. The Planner verifies load-bearing numbers by
-  re-measurement, not by reading the Worker's summary back; it also checks
+  handoffs and are not reviewed. The Planner checks load-bearing claims
+  against original evidence and identifies measurements requiring a
+  Verifier rerun. It also checks
   guidance acknowledgement/deviation state and updates guidance status when
   applicable.
 - **Anyone → User:** blockers, role disputes, unknowable merge intent,
@@ -672,10 +694,9 @@ A lock with no board update for >2h and no corresponding process
   wholesale ours/theirs; copying counts between docs instead of measuring.
 - Two agents running test tiers/conversions/GTR2 simultaneously; raising
   `--jobs` per-agent to circumvent the project cap.
-- Waiting for another agent when sole (§1.2): a lone worker with no planner
-  must plan-then-execute in sequence, not idle; a lone planner must execute,
-  not only produce plans. Sole-agent mode is provisional — yield instantly
-  when another agent's claim/WIP appears.
+- Treating sole-agent status as authority to implement a Planner recommendation,
+  or idling on an authorized implementation assignment while waiting for a
+  separate Planner (§1.2). Recheck claims when another agent appears.
 - Silently switching hats (reviewer implementing and self-approving);
   treating a plan's stale paragraph as permission to ignore newer evidence
   in §2/cards; pushing on an approval consumed by the other agent's commit.

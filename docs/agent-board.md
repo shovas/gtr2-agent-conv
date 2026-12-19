@@ -5577,3 +5577,11 @@ board/work-unit evidence (§§3.2–3.3).
   and only checks full in mission. Historical matches can mask future drift.
 - Forward plan separately published as G110 at `22b918f`. No runtime authorization.
 - Closed 2026-12-18 16:54:45 -0500 DONE. TEST lock released. Quick 504/61, 0 failures/errors, 8 skipped, 50.0 s. Guidance/docs 11 OK in 2.976 s. G110 ACTIVE.
+
+## Planner protocol revision — 2026-12-18 23:24:40 -0500
+
+- Previous Planner handoff closed. Prompt classification: Planner, user-directed MACP role definition.
+- Claims: docs/multi-agent-protocol.md, AGENTS.md, WISDOM.md and this entry. No locks or scratch.
+- Work units: align role boundaries and strategic research method, IN PROGRESS.
+- 2026-12-18 23:25:21 -0500 §8 WU-33 TEST lock stale. Last Worker commit fe998e3 at 18:37 -0500 records normal complete, over two hours without updates or matching processes. TEST LOCK quick claimed.
+- 2026-12-18 23:27:20 -0500 DONE. TEST lock released. Quick 508/61, 8 skips, no failures/errors, 111.2 s over 60 s budget. Guidance and docs checks passed. Planner-only scope and implementation role switch reconciled.

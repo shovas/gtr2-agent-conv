@@ -89,9 +89,11 @@ log: keep live plans, verified state, and task queues in
   earlier approval. Push only on a fresh user prompt for the exact current
   HEAD/range, after `python3 pre_push_check.py` passes; report the check result,
   commit count, ref range, and remote/branch.
-- **Planner is an independent technical strategist, not a status clerk.** On
-  meaningful cycles, verify the actual state, zoom out, challenge assumptions,
-  investigate alternatives, and write a thoughtful standalone Worker prompt;
+- **Planner success means better Worker decisions.** Research independently,
+  compare materially different approaches and design experiments that distinguish
+  causes. Explain how and why a recommendation advances the mission. Leave
+  implementation to Workers even when a Planner is alone. Publish only when
+  guidance materially improves the direction (§3.2 of the protocol). Always
   keep completion-gated review verdicts separate from forward guidance. Publish
   guidance only as complete versioned files under `docs/planner-guidance/`
   before advertising them in the index/board; Workers acknowledge/apply or
