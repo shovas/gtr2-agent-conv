@@ -2,7 +2,7 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
-## 2026-12-19 12:44:35 -0500 - Reconcile G110 completion and consume applied guidance
+## 2026-12-19 12:46:39 -0500 - Reconcile G110 completion and consume applied guidance
 
 - Verified WU-33 completion evidence against commit `fe998e3`, the archived
   Worker record, and the G110 report SHA-256. The non-stock pairing remained a
