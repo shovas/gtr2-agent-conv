@@ -51,24 +51,7 @@ original detailed cards in §13.2, investigation-adjusted remaining work for N1�
 session by reading the `docs/current-mission.md` header/status, §13.4 (current
 remaining work/order) and the relevant card(s) before choosing; never rely on stale
 summaries or earlier cards where §13.4 gives updated remaining work.**
-Current focus (2026-12-15 21:30 -0500): truth-pass round 2 + cross-doc/archive
-consistency automation (N24/N25), bounded AMS embedded-config cipher probe/reconciliation
-(N34), explicit VFS/helper resolution (N2), corpus-wide legacy vehicle packaging
-reruns + RaceRoom JCA profiling (N3/N9/N30), warning-taxonomy closure (N29),
-physics/unit compatibility (N6), per-vehicle visual/audio/UI fidelity (N5/N7), global
-metadata/install-tree wiring (N8), repeatable track audit/regen harness + SCGT
-car/track archive mapping (N28/N10/N32), material-aware Race07 resolver pass (N14),
-mesh-derived HAT safety/terrain (N13), media/animation/sound-bank wiring (N21/N31),
-TMPDIR helper/scratch hygiene/runtime durability (N26/N27), and test-tier measurement
-reconciliation (N19/N33); runtime acceptance (§13 N17–N18) is a Wine-viable
-user-mode task set, not a proven native-Windows requirement. Use the layered
-probe-validated runtime path (`docs/windows-dependency-classification.md`,
-`docs/wine-runtime-bootstrap.md`, `wine_runtime_probe.py`; the older UMU-Proton
-recipe in `docs/gtr2-runtime-setup.md` is preserved but its GDI fault is
-configuration-specific). The old prohibition on "plain Wine" applies only to
-the Vulkan-disabled `~/wine` 11.21 build, not to independently built
-Wine runtimes. Keep process caps, nice/ionice, no-op debugger and
-`docs/resource-limits.md` guards.
+Current focus (2026-12-19 14:40:00 -0500): no ACTIVE Planner guidance (MACP board/index); conversion remains priority (pick next bounded mission card from §13.4). Open/partial work includes truth-pass round 2 + cross-doc/archive consistency automation (N24/N25, partial), bounded AMS embedded-config cipher probe/reconciliation (N34), warning-taxonomy closure (N29), physics/unit compatibility (N6), per-vehicle visual/audio/UI fidelity (N5/N7), global metadata/install-tree wiring (N8), repeatable track audit/regen harness + SCGT car/track archive mapping (N28/N10/N32), material-aware Race07 resolver pass (N14), mesh-derived HAT safety/terrain (N13 partial; G110 opt-in rank experiment done 2026-12-18, not promoted/default unchanged), media/animation/sound-bank wiring (N21/N31), TMPDIR helper/scratch hygiene/runtime durability (N26/N27), and test-tier measurement reconciliation (N19/N33). Completed/classified: N2, N3, N9, N30 (see mission cards). Runtime acceptance (§13 N17–N18) is a Wine-viable user-mode task set, not a proven native-Windows requirement. Use the layered probe-validated runtime path (`docs/windows-dependency-classification.md`, `docs/wine-runtime-bootstrap.md`, `wine_runtime_probe.py`; the older UMU-Proton recipe in `docs/gtr2-runtime-setup.md` is preserved but its GDI fault is configuration-specific). The old prohibition on "plain Wine" applies only to the Vulkan-disabled `~/wine` 11.21 build, not to independently built Wine runtimes. Keep process caps, nice/ionice, no-op debugger and `docs/resource-limits.md` guards.
 
 ## Git tracking
 Automatically Git commit each successful, verified, logically coherent change using your best judgment. Use concise, descriptive commit messages. Exclude unrelated changes, temporary artifacts, and secrets. No user approval is required for commits. **End every turn with the working tree committed**: if verification for a change is still running or the change is known-broken, say so explicitly and commit immediately once the result is in - never leave a verified change uncommitted across turns. **Never `git push` automatically. Never `git push` based on an earlier/previous push approval — each push requires a fresh explicit user prompt in the current conversation for the exact current HEAD/range.** A push approval is consumed by a failed check or any later change (fixes, scrubs, rewrites, new commits): after remediation, report readiness and wait for a new prompt. Instructions to fix/scrub/rewrite/commit never authorize a push by themselves. Commits may be automatic; pushes are not. **Git push protocol:** on an explicit user request to push or "run git push protocol" (for that request only, and only while HEAD/range still match that prompt), run `python3 pre_push_check.py` first; only `git push` if it passes. Do not push on check failures, and do not push later fixes under an old prompt. On success, **always report the check result, number of commits pushed** (state `0` explicitly when everything was already up-to-date), **ref range, and remote/branch.**
