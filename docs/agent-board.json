@@ -19,10 +19,15 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {},
-  "next_unit": 37,
+  "locks": {
+    "TEST": {
+      "owner": "worker-37",
+      "since": "2026-12-19 05:23:02 +0000"
+    }
+  },
+  "next_unit": 38,
   "reservations": {},
-  "revision": 10,
+  "revision": 11,
   "schema_version": 1,
   "sessions": {
     "planner-hardening": {
@@ -114,6 +119,24 @@
       "role": "worker",
       "started": "2026-12-19 05:03:16 +0000",
       "task": "Previous Planner closed. Implement Phase 1 of c9c8997. G110 unrelated. Quick and normal under TEST, no runtime."
+    },
+    "worker-37": {
+      "claims": [
+        "macp_board.py",
+        "tests/test_macp_board.py",
+        "docs/multi-agent-protocol.md",
+        "docs/macp-hardening-plan.md",
+        "docs/current-mission.md",
+        "docs/testing-protocol.md",
+        "CHANGES.md",
+        "FEATURES.md",
+        "CAPABILITIES.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-19 05:23:02 +0000",
+      "task": "Previous phase closed. Phase 2 operational efficiency, plan items 8-10. Add summary/pending/doctor views and diagnose stale handoffs without reassignment."
     }
   },
   "units": {
@@ -153,6 +176,14 @@
       "owner": "worker-36",
       "scope": "MACP Phase 1. Reproduce and guard primary branch, reads, locks, runtime stages, role claims, transfers and evidence.",
       "status": "complete"
+    },
+    "WU-37": {
+      "blockers": [],
+      "commits": [],
+      "evidence": [],
+      "owner": "worker-37",
+      "scope": "Phase 2. Provide actionable summary, pending and diagnostic views, distinguish stale locks from abandonment, track verifications by revision.",
+      "status": "in_progress"
     }
   }
 }
