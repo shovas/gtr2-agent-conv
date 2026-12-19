@@ -2,7 +2,7 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
-## 2026-12-19 01:31:37 -0500 - Complete MACP Phase 3 research-effectiveness steps
+## 2026-12-19 01:33:33 -0500 - Complete MACP Phase 3 research-effectiveness steps
 
 - Added fielded JSON metadata for reusable negative results while retaining
   the Markdown evidence index as the detailed source.
