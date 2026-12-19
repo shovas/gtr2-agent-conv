@@ -27,8 +27,8 @@
   },
   "next_unit": 39,
   "reservations": {},
-  "revision": 15,
-  "schema_version": 2,
+  "revision": 16,
+  "schema_version": 3,
   "sessions": {
     "planner-hardening": {
       "claims": [],
@@ -155,6 +155,7 @@
       "commits": [
         "c3fff5c"
       ],
+      "cycles": [],
       "evidence": [
         "Quick 508 across 61 modules in 43.3 s, 8 skipped, 0 failures or errors. Focused 11 passed. Local lock contention and release verified. No multi-host test."
       ],
@@ -164,6 +165,7 @@
       "status": "complete",
       "verification": {
         "at": "2026-12-18 23:38:23 -0500",
+        "board_revision": 16,
         "commit": "c3fff5c",
         "evidence": "Quick 508 across 61 modules in 43.3 s, 8 skipped, 0 failures or errors. Focused 11 passed. Local lock contention and release verified. No multi-host test.",
         "result": "Quick 508 across 61 modules in 43.3 s, 8 skipped, 0 failures or errors. Focused 11 passed. Local lock contention and release verified. No multi-host test."
@@ -174,6 +176,7 @@
       "commits": [
         "080c0e2"
       ],
+      "cycles": [],
       "evidence": [
         "Pilot and quick/normal planned",
         "Quick 520/63, 41.5 s, 8 skips. Normal 738/86, 468.1 s, 10 skips. Zero failures/errors. Focused 33 passed after test identity change. Baseline and both worktree views matched. See docs/macp-json-plan.md. External consumers and multi-host locking unverified."
@@ -184,6 +187,7 @@
       "status": "complete",
       "verification": {
         "at": "2026-12-19 04:55:19 +0000",
+        "board_revision": 16,
         "commit": "080c0e2",
         "evidence": "Quick 520/63, 41.5 s, 8 skips. Normal 738/86, 468.1 s, 10 skips. Zero failures/errors. Focused 33 passed after test identity change. Baseline and both worktree views matched. See docs/macp-json-plan.md. External consumers and multi-host locking unverified.",
         "result": "Quick 520/63, 41.5 s, 8 skips. Normal 738/86, 468.1 s, 10 skips. Zero failures/errors. Focused 33 passed after test identity change. Baseline and both worktree views matched. See docs/macp-json-plan.md. External consumers and multi-host locking unverified."
@@ -194,6 +198,7 @@
       "commits": [
         "170222d40c7be5db4aee582516572e3a410daafa"
       ],
+      "cycles": [],
       "evidence": [
         "2026-12-19 Phase 1: 27 focused checks passed in 3.173 s. Quick 527/63 in 235.8 s, 8 skips. Normal 745/86 in 646.6 s, 10 skips. Both over target, zero failures/errors. docs/current-mission.md §§2.3 and 7. Fixture-only runtime, no live attempts. Independent review pending."
       ],
@@ -203,6 +208,7 @@
       "status": "complete",
       "verification": {
         "at": "2026-12-19 05:20:01 +0000",
+        "board_revision": 16,
         "commit": "170222d40c7be5db4aee582516572e3a410daafa",
         "evidence": "2026-12-19 Phase 1: 27 focused checks passed in 3.173 s. Quick 527/63 in 235.8 s, 8 skips. Normal 745/86 in 646.6 s, 10 skips. Both over target, zero failures/errors. docs/current-mission.md §§2.3 and 7. Fixture-only runtime, no live attempts. Independent review pending.",
         "result": "2026-12-19 Phase 1: 27 focused checks passed in 3.173 s. Quick 527/63 in 235.8 s, 8 skips. Normal 745/86 in 646.6 s, 10 skips. Both over target, zero failures/errors. docs/current-mission.md §§2.3 and 7. Fixture-only runtime, no live attempts. Independent review pending."
@@ -213,6 +219,7 @@
       "commits": [
         "48f1ebf"
       ],
+      "cycles": [],
       "evidence": [
         "Quick 540/63 in 73.7 s, 8 skipped, 0 failures/errors. Focused 40 passed, final 3.542 s. CLI summary/pending/doctor shared head 233d18a5 revision 11. Normal not run for read-only views. Repository safety scan passed."
       ],
@@ -222,6 +229,7 @@
       "status": "complete",
       "verification": {
         "at": "2026-12-19 05:26:35 +0000",
+        "board_revision": 16,
         "commit": "48f1ebf",
         "evidence": "Quick 540/63 in 73.7 s, 8 skipped, 0 failures/errors. Focused 40 passed, final 3.542 s. CLI summary/pending/doctor shared head 233d18a5 revision 11. Normal not run for read-only views. Repository safety scan passed.",
         "result": "Quick 540/63 in 73.7 s, 8 skipped, 0 failures/errors. Focused 40 passed, final 3.542 s. CLI summary/pending/doctor shared head 233d18a5 revision 11. Normal not run for read-only views. Repository safety scan passed."
@@ -230,6 +238,7 @@
     "WU-38": {
       "blockers": [],
       "commits": [],
+      "cycles": [],
       "evidence": [],
       "owner": "worker-38",
       "review": null,
