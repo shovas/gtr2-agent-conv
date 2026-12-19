@@ -19,15 +19,10 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {
-    "TEST": {
-      "owner": "worker-38",
-      "since": "2026-12-19 05:26:42 +0000"
-    }
-  },
+  "locks": {},
   "next_unit": 39,
   "reservations": {},
-  "revision": 16,
+  "revision": 17,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -132,18 +127,12 @@
       "task": "Previous phase closed. Phase 2 operational efficiency, plan items 8-10. Add summary/pending/doctor views and diagnose stale handoffs without reassignment."
     },
     "worker-38": {
-      "claims": [
-        "macp_board.py",
-        "tests/test_macp_board.py",
-        "docs/multi-agent-protocol.md",
-        "docs/macp-hardening-plan.md",
-        "docs/current-mission.md",
-        "docs/testing-protocol.md",
-        "CHANGES.md",
-        "AGENTS.md"
+      "claims": [],
+      "closed": "2026-12-19 06:10:42 +0000",
+      "notes": [
+        "2026-12-19 06:10:42 +0000 released TEST: focused 44, quick 544, normal 762 passed; schema-3 migration validated",
+        "WU-38 complete; Phase 2 items 9-10 implemented and documented. Review-ready."
       ],
-      "closed": null,
-      "notes": [],
       "role": "worker",
       "started": "2026-12-19 05:26:42 +0000",
       "task": "Phase 2 continue: persist current verification and review revision per work unit; audit and close stale WU-33 handoff path."
@@ -237,14 +226,25 @@
     },
     "WU-38": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "2233d6f",
+        "2e2d3d1"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "2026-12-19: focused MACP/docs/guidance 44 passed (3.562 s) after live schema migration; quick 544 tests/63 modules, 0 failures/errors, 8 skips, 61.6 s; normal 762/86, 0 failures/errors, 10 skips, 465.6 s. Both suites exceeded wall targets. Board schema 2→3 migrated to revision 16; validate passed; doctor identifies WU-33 closed owner and warns never reassign. No live runtime/conversion. G110 unrelated."
+      ],
       "owner": "worker-38",
       "review": null,
       "scope": "Add revision-bound verification and review outcomes, immutable cycle history; doctor guided WU-33 recovery.",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-19 06:10:42 +0000",
+        "board_revision": 17,
+        "commit": "2e2d3d1",
+        "evidence": "2026-12-19: focused MACP/docs/guidance 44 passed (3.562 s) after live schema migration; quick 544 tests/63 modules, 0 failures/errors, 8 skips, 61.6 s; normal 762/86, 0 failures/errors, 10 skips, 465.6 s. Both suites exceeded wall targets. Board schema 2→3 migrated to revision 16; validate passed; doctor identifies WU-33 closed owner and warns never reassign. No live runtime/conversion. G110 unrelated.",
+        "result": "2026-12-19: focused MACP/docs/guidance 44 passed (3.562 s) after live schema migration; quick 544 tests/63 modules, 0 failures/errors, 8 skips, 61.6 s; normal 762/86, 0 failures/errors, 10 skips, 465.6 s. Both suites exceeded wall targets. Board schema 2→3 migrated to revision 16; validate passed; doctor identifies WU-33 closed owner and warns never reassign. No live runtime/conversion. G110 unrelated."
+      }
     }
   }
 }
