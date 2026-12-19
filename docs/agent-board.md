@@ -27,3 +27,14 @@ Active guidance: G110
 - Work units: protocol revision complete. Targeted quick docs and guidance 11 passed in 2.703 s, archive byte-identical, repository scan passed.
 
 - Closed 2026-12-18 23:36:37 -0500. TEST released. Worker to implement consistency guards.
+
+## Worker MACP guards — 2026-12-18 23:36:37 -0500
+
+- Previous hat: Planner closed. Prompt classification: Worker implementation of requested validation. Claims: tests/test_planner_guidance.py, tests/test_docs_consistency.py and own board section. G110 unrelated.
+- Work units
+
+| Unit | Scope | Status | Commits | Evidence |
+|---|---|---|---|---|
+| WU-34 | Detect inconsistent live records and guidance | IN PROGRESS | pending | quick and negative fixtures planned |
+
+Lock: TEST | Worker WU-34 quick | 2026-12-18 23:36:37 -0500
