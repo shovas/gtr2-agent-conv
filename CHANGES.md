@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-19 00:05:22 -0500 - Protect MACP board updates and recover mistaken transfers
+
+- Board reads and writes require the primary on master. Status pins guidance
+  and claims to one commit. Linked callers can still use detached checkouts.
+- Agents can withdraw or decline transfers. Conflicting resource locks,
+  overlapping offers and reusing old completion evidence are rejected.
+  Reserve, launch and finish each require their own committed revision.
+
 ## 2026-12-18 23:48:26 -0500 - MACP live board moves to JSON
 
 - Agents can inspect claims from any linked worktree, preview changes and

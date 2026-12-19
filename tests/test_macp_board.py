@@ -84,6 +84,63 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(board["sessions"]["b"]["claims"], ["one.py"])
         self.assertEqual(board["sessions"]["a"]["claims"], [])
 
+    def test_completion_needs_new_evidence(self):
+        checkpoint = act("unit", id="WU-1", status="in_progress", commits=["abc1234"],
+                         evidence=["quick planned"], blockers=[])
+        complete = dict(checkpoint, status="complete", evidence=["quick passed at first check"])
+        progress = m.transition(self.board, "a", [checkpoint])
+        with self.assertRaisesRegex(ValueError, "fresh evidence"):
+            m.transition(progress, "a", [dict(complete, evidence=[])])
+        done = m.transition(progress, "a", [complete])
+        reopened = m.transition(done, "a", [dict(checkpoint, commits=[], evidence=[])])
+        for args in [complete, dict(complete, commits=[], evidence=["new measurement"]),
+                     dict(complete, evidence=[" PENDING "])]:
+            with self.assertRaisesRegex(ValueError, "fresh evidence"):
+                m.transition(reopened, "a", [args])
+        verified = m.transition(reopened, "a", [dict(complete, evidence=["second check passed"])])
+        self.assertEqual(verified["units"]["WU-1"]["evidence"],
+                         ["quick planned", "quick passed at first check", "second check passed"])
+
+    def test_exclusive_resources(self):
+        runtime = act("lock", resource="RUNTIME")
+        for actor in ("a", "b"):
+            with self.assertRaisesRegex(ValueError, "mutually exclusive"):
+                m.transition(self.board, actor, [runtime])
+        held = m.transition(self.board, "a", [act("unlock", resource="TEST", outcome="done"),
+                                                runtime])
+        with self.assertRaisesRegex(ValueError, "mutually exclusive"):
+            m.transition(held, "b", [act("lock", resource="TEST")])
+        m.transition(held, "b", [act("lock", resource="ARCHIVE")])
+        held["locks"]["TEST"] = self.board["locks"]["TEST"]
+        with self.assertRaisesRegex(ValueError, "mutually exclusive"):
+            m.validate(held)
+
+    def test_transfer_recovery(self):
+        offer = act("offer", id="first", recipient="b", paths=["one.py"], evidence="checkpoint")
+        pending = m.transition(self.board, "a", [offer])
+        with self.assertRaisesRegex(ValueError, "overlapping"):
+            m.transition(pending, "a", [dict(offer, id="other", recipient="c")])
+        for op, owner, wrong in [("decline", "b", "a"), ("withdraw", "a", "b")]:
+            disposition = act(op, id="first", reason="reassigned")
+            with self.assertRaises(ValueError):
+                m.transition(pending, wrong, [disposition])
+            freed = m.transition(pending, owner, [disposition])
+            self.assertFalse(freed["handoffs"])
+            self.assertIn("reassigned", freed["sessions"][owner]["notes"][-1])
+            self.assertEqual(freed["sessions"]["a"]["claims"], ["one.py"])
+            m.transition(freed, "a", [act("release", paths=["one.py"])])
+
+    def test_planner_paths(self):
+        claim = act("claim", paths=[m.INDEX])
+        with self.assertRaisesRegex(ValueError, "Planner"):
+            m.transition(self.board, "a", [claim])
+        offer = act("offer", id="x", recipient="b", paths=[m.INDEX], evidence="fixture")
+        pending = m.transition(self.board, "p", [
+            act("open", role="planner", task="guidance"), claim, offer])
+        with self.assertRaisesRegex(ValueError, "Planner"):
+            m.transition(pending, "b", [act("accept", id="x")])
+        self.assertEqual(pending["sessions"]["p"]["claims"], [m.INDEX])
+
     def test_lock_age(self):
         now = datetime.now(timezone.utc)
         lock = self.board["locks"]["TEST"]
@@ -100,11 +157,19 @@ class BoardTest(unittest.TestCase):
         reserve = act("reserve", scenario="cell", evidence="authorized test fixture")
         with self.assertRaisesRegex(ValueError, "unknown budget"):
             m.transition(self.board, "a", [reserve])
+        self.board = m.transition(self.board, "a", [act("unlock", resource="TEST", outcome="done")])
         self.board["budgets"]["cell"] = dict(used=0, limit=1, source="fixture")
         with self.assertRaisesRegex(ValueError, "reservation"):
             m.transition(self.board, "a", [reserve])
         held = m.transition(self.board, "a", [act("lock", resource="RUNTIME"), reserve])
+        launch = act("launch", scenario="cell")
         cancel = act("cancel", scenario="cell", proof="never launched")
+        with self.assertRaisesRegex(ValueError, "separately"):
+            m.transition(self.board, "a", [act("lock", resource="RUNTIME"), reserve, launch])
+        with self.assertRaisesRegex(ValueError, "separately"):
+            m.transition(held, "a", [launch, act("finish", scenario="cell", outcome="done")])
+        with self.assertRaisesRegex(ValueError, "separately"):
+            m.transition(held, "a", [cancel, reserve])
         unused = m.transition(held, "a", [cancel])
         self.assertEqual(unused["budgets"]["cell"]["used"], 0)
         started = m.transition(held, "a", [act("launch", scenario="cell")])
@@ -140,16 +205,51 @@ class RepositoryTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name) / "primary tree"
         self.root.mkdir()
-        m.git(self.root, "init", "-q")
+        m.git(self.root, "init", "-q", "-b", "master")
         for key, value in (("user.name", "MACP fixture"), ("user.email", "macp-fixture@users.noreply.github.com"),
                            ("commit.gpgsign", "false"), ("core.hooksPath", "/dev/null")):
             m.git(self.root, "config", key, value)
         path = self.root / m.BOARD
         path.parent.mkdir()
         path.write_text(m.dump(empty_board()))
-        m.git(self.root, "add", "--", m.BOARD)
+        index = self.root / m.INDEX
+        index.parent.mkdir()
+        index.write_text("| G001 | **ACTIVE** | fixture |\n")
+        m.git(self.root, "add", "--", m.BOARD, m.INDEX)
         m.git(self.root, "commit", "-qm", "fixture")
         self.actions = [act("open", role="worker", task="test"), act("lock", resource="TEST")]
+
+    def test_authoritative_branch(self):
+        head = m.git(self.root, "rev-parse", "HEAD")
+        for args in [("--detach",), ("-c", "other")]:
+            m.git(self.root, "switch", "-q", *args)
+            with self.assertRaisesRegex(ValueError, "master"):
+                m.update(self.root, 1, "a", self.actions, True)
+            with self.assertRaisesRegex(ValueError, "master"):
+                m.read_status(self.root)
+            self.assertEqual(m.git(self.root, "rev-parse", "HEAD"), head)
+            self.assertEqual(m.snapshot(self.root), empty_board())
+        m.git(self.root, "switch", "-q", "master")
+        self.assertEqual(m.read_status(self.root)["head"], head)
+
+    def test_unfinished_git_state(self):
+        marker = self.root / ".git" / "MERGE_HEAD"
+        marker.write_text(m.git(self.root, "rev-parse", "HEAD") + "\n")
+        with self.assertRaisesRegex(ValueError, "MERGE_HEAD"):
+            m.update(self.root, 1, "a", self.actions, True)
+        self.assertEqual(m.snapshot(self.root), empty_board())
+
+    def test_pinned_read(self):
+        head = m.git(self.root, "rev-parse", "HEAD")
+        (self.root / m.INDEX).write_text("| G002 | **ACTIVE** | draft |\n")
+        with patch.object(m, "git", wraps=m.git) as calls:
+            view = m.read_status(self.root)
+        self.assertEqual(view["active_guidance"], ["G001"])
+        for name in (m.BOARD, m.INDEX):
+            calls.assert_any_call(self.root, "show", head + ":" + name)
+        (self.root / m.BOARD).write_text("dirty")
+        with self.assertRaisesRegex(ValueError, "dirty board"):
+            m.read_status(self.root)
 
     def test_linked_contention(self):
         linked = self.root.parent / "linked"
@@ -175,6 +275,7 @@ class RepositoryTest(unittest.TestCase):
         board = m.snapshot(self.root)
         self.assertEqual(board["locks"]["TEST"]["owner"], winners[0])
         self.assertEqual(m.snapshot(linked), empty_board())
+        self.assertEqual(m.read_status(linked)["board"], board)
         self.assertEqual(m.git(self.root, "diff", "--cached", "--name-only"), "unrelated")
         with self.assertRaisesRegex(ValueError, "stale revision"):
             m.update(linked, 1, winners[0], [act("unlock", resource="TEST", outcome="late")], True)

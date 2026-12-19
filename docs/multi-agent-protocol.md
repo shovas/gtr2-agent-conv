@@ -5,6 +5,7 @@ In prompts, documentation and other project references, **MACP** means the
 
 Status: **ACTIVE — adopted 2026-12-16, revised 2026-12-18 for the
 strategic planning, shared coordination and evidence controls.**
+Phase 1 safety rules updated 2026-12-19. See the [hardening plan](macp-hardening-plan.md).
 Applies to every agent session working in this repo (currently two, possibly
 more later). Read this plus `AGENTS.md`, `WISDOM.md`, and
 `docs/AGENT_EXECUTION_DISCIPLINE.md` at the start of every session. This
@@ -42,7 +43,7 @@ in its `docs/agent-board.json` entry:
 |---|---|---|---|
 | **Planner / Reviewer** (Strategic Research and Planning Agent) | Technical strategy, research, architecture, scientific advice, evidence review and Worker guidance (§3.2) | Own review, guidance, coordination and index entries, user-requested protocol revisions | Implement solutions, fix bugs, modify project code or tests, perform Worker tasks, disturb WIP or push |
 | **Worker / Executor** | Implementation, tests for its changes, conversion/runtime runs, mission-card + CHANGES updates for its work | Code, its tests, mission/docs/changelog hunks for its task | Rewrite reviewer plans (respond in mission cards/board instead), revert others' WIP, take the test/runtime lock while held |
-| **Verifier** (may be the reviewer in verifier hat) | Independent re-runs: tiers, audits, count re-measurement | Test fixes only if declared; otherwise reports | Verify its own implementation and call it independent |
+| **Verifier** (may be the reviewer in verifier hat) | Independent re-runs: tiers, audits, count re-measurement | Verification reports and own board notes. Switch to Worker before test fixes | Verify its own implementation and call it independent |
 | **Integrator** (declared per-task, any agent) | Merge/conflict resolution, push preparation + execution under a fresh user prompt | Conflict-resolution hunks, manifest sync, integration commits | Resolve silently by discarding a side; push without the protocol in §7 |
 | **Specialist / Explorer** | Bounded research/probes, format RE | Probe scripts in scratch, findings docs | Commit implementation changes under explorer hat; claim a task card |
 
@@ -156,10 +157,10 @@ result. Continue within the assigned scope without waiting for another agent.
 
 **Detecting sole-agent mode (provisional — re-check at every hat switch):**
 
-- Board shows no other `ACTIVE` section, `git log` shows no other-role
+- Board shows no other open session (`closed: null`), `git log` shows no other-role
   commits in flight, and no fresh dirty WIP you didn't make; **or** the user
   tells you that you are the only agent. Declare it on the board:
-  `Sole-agent mode from <timestamp> (no other ACTIVE claim observed)`.
+  `Sole-agent mode from <timestamp> (no other open session observed)`.
 - Absence of a board claim is **not proof** no other agent exists (a
   pre-protocol or idle-but-live session may not have posted). Sole-agent
   mode is therefore provisional: re-run the §2 `git status`/board check at
@@ -239,7 +240,17 @@ assign yourself an unbounded task with no done-when/budget.
 **One live board across worktrees.** Use the first worktree listed by
 `git worktree list --porcelain` as the coordination root. Read and write
 its `docs/agent-board.json` and read its committed guidance index even from
-a sibling worktree. Keep board and guidance commits on the primary branch.
+a sibling worktree. Keep the primary attached to `master`. The helper rejects
+a detached or wrong primary branch, an unresolved index or an unfinished
+merge, cherry-pick, revert, rebase, bisect or sequencer operation. Linked
+callers may be detached. Coordinate checkout and Git operations under the
+same lock. Resolve the Git state before retrying. Never switch a dirty
+primary out from under another writer.
+
+Readers take a shared lock. Status reports the primary commit as `head`
+and reads the board and guidance index at that commit. Pin guidance file
+reads to this hash. A dry run checks commit references too. The helper
+requires a clean tracked board and checks against its committed content.
 Never merge stale branch copies over them. Separate clones, hosts without
 shared locking, or an inaccessible primary must coordinate through a single
 designated owner before competing for resources.
@@ -276,6 +287,10 @@ owner under §6 before continuing. Never recreate an empty board.
 - `question` records id, recipient and evidence. The named recipient uses
   `answer` with id and evidence. `offer` adds paths to a transfer request.
   Only the named recipient may `accept` its id after reviewing the diff.
+  Each path can be offered once at a time. The sender may `withdraw`
+  or the recipient may `decline` with id and reason. Either operation
+  preserves the owner's claim and records the reason in session notes.
+  To correct a recipient, withdraw first and issue a fresh offer.
   This transfers file claims only. Park prior work and allocate a fresh
   unit for the recipient. Preserve the original evidence (§4).
 - `close` with outcome after resolving or parking units, releasing paths
@@ -285,13 +300,16 @@ owner under §6 before continuing. Never recreate an empty board.
 **Serialize writes.** The board is a record-owned exception to §4. All
 agents use the same short exclusive lock for claims, board updates and
 commits (including in linked worktrees). **Do not wrap the board CLI in
-flock.** It takes this lock itself on update. For other commits, from any
+flock.** All board commands take the lock themselves. For other commits, from any
 worktree on this host:
 
 ```bash
+export primary=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 common=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1
 flock -x "$common/macp.lock" bash
-# In this shell re-read the live board, HEAD, status and relevant diffs.
+# Inside this shell read the committed board directly, without the CLI.
+git -C "$primary" show HEAD:docs/agent-board.json
+# Recheck HEAD, status, and relevant diffs.
 # Apply only your edits, verify them, commit explicit paths, then exit.
 exit
 ```
@@ -319,12 +337,18 @@ claim remains in force until released (§8). §7 defines the push exception.
 - Update at claim, lock acquisition/release, handoff and turn end. Batch
   related board operations in one array. Only the board helper commits those
   changes. Other files use §5. For archive rotation, documented stale-lock
-  reconciliation or authorized budget changes outside routine operations,
+  reconciliation, legacy overlapping transfers or authorized budget changes
+  outside routine operations,
   a designated editor must pause writers, take the shared lock, preserve
   prior evidence and the next unit counter, increment the revision once,
   check the candidate with `python3 -c 'import macp_board as m; m.snapshot(m.Path.cwd())'`
   in the primary and commit explicit owned paths. Verify with `validate`
   before resuming. Keep the previous revision recoverable.
+- If an older board contains overlapping offers, stop writers. Use the
+  exceptional procedure above with the original owner. Identify disputed
+  paths, record the superseded offer IDs and reasons, remove only the
+  conflicting offers and leave ownership untouched. Revalidate and commit
+  before re-offering. Never infer an accepted transfer.
 - Guidance content lives in versioned files. Worker notes record
   `Guidance GNNN: ACK / APPLIED / DEVIATION` with evidence (§3.3).
 
@@ -367,8 +391,12 @@ and results in this example batch:
 ```
 
 A blocked-to-complete jump is rejected. Return to `in_progress`, resolve
-the blocker and verify first. Append the new verification record on each
-completion. The helper checks structure. Reviewers verify substance.
+the blocker and verify first. Each completion action must supply the
+verified commit hash and fresh evidence distinct from earlier entries,
+including on reopening. Rechecking the same commit is allowed. Record what
+ran, when, results and limits. The helper checks commit existence and
+rejects empty, repeated or placeholder-only results. Reviewers must verify
+that the evidence covers the stated change.
 
 Start IN PROGRESS. Checkpoint, block or park as needed. Resume through
 IN PROGRESS. Only the owner closes a verified unit after the implementation
@@ -651,8 +679,8 @@ committed guidance authoritative.
   the exact section immediately before editing): `docs/current-mission.md`,
   `CHANGES.md`, `knowledge/INDEX.md`, `AGENTS.md`, `WISDOM.md`,
   `docs/multi-agent-protocol.md`, `docs/planner-guidance/**` (Planner-owned:
-  guidance files and `README.md` index; Workers read/ack on the board only and
-  never edit them), `conversion_status.py` + the doc figures it guards, and
+  guidance files and `README.md` index. Only Planner/Reviewer sessions may
+  claim or accept those paths. Workers acknowledge them on the board), `conversion_status.py` + the doc figures it guards, and
   outside git `../gtr2-project-archive/MANIFEST.json`.
   - Publish guidance atomically under §3.3.
   - `CHANGES.md` is newest-first: insert your entry, timestamped; on
@@ -771,6 +799,13 @@ handoff separately afterward. Never include a later commit under that approval.
 | Scratch `${TMPDIR:-/tmp}/opencode/` | Per-role subdirs with random names (`tempfile`/`mktemp`); never predictable shared-root names; `df` check before big writes; stage (never delete) others' stale scratch only per TMPDIR policy after 24h grace + board note. |
 | `../gtr2-project-archive` manifest | Single writer at a time; integrator syncs after a batch; report filenames carry date + task. |
 
+**Compatibility.** TEST and RUNTIME exclude each other, including for one
+actor. Release the previous resource before acquiring the next. ARCHIVE
+protects the external manifest, which cannot be claimed as a repository
+path. One designated writer holds ARCHIVE during sync. It can coexist with
+other locks only when inputs and outputs do not conflict. Read-only
+research is allowed when it respects resource limits.
+
 **Runtime accounting.** Before launch, read the latest mission card, user
 limits and prior attempts including archived records. A cell's allowance is
 shared across agents, worktrees, sessions and restarts. Never infer a fresh
@@ -787,9 +822,17 @@ Other resource keys are RUNTIME and ARCHIVE. Only the owning session can
 `unlock` with an outcome. A warning on age alone grants no takeover rights.
 Check processes and file activity. Preserve outstanding reservations.
 
-With RUNTIME held, use `reserve` with scenario and evidence, `launch` with
-scenario immediately at launch, then `finish` with scenario and outcome
-(including crashes). `cancel` requires proof of no launch and only applies
+Use at most one runtime accounting action per committed revision.
+Confirm each apply succeeded before continuing. A preview never reserves
+or charges an attempt.
+
+1. With RUNTIME held, commit `reserve` with scenario and evidence.
+2. Commit `launch` with scenario at dispatch, before starting the client.
+   If the commit fails, do not start the client.
+3. Commit `finish` with scenario and outcome, including crashes. Release
+   RUNTIME after the outcome, optionally in the same batch.
+
+`cancel` requires proof of no launch and only applies
 to an uncharged reservation. An ambiguous launch remains reserved. Never
 treat a missing budget as unused capacity. Adding a verified scenario or
 changing a limit requires documented authority and reconciliation under §3.

@@ -3,7 +3,11 @@
 Lower-level, technical capability inventory. Status reflects evidence in code/tests/docs, not aspirational goals.
 
 The [MACP board](docs/agent-board.json) uses a Python standard-library helper,
-Git and local POSIX locking. Linked worktrees share the primary snapshot.
+Git and local POSIX locking. Linked worktrees share the primary snapshot
+on master. Status pins board and guidance to one commit. Claims enforce
+Planner-only guidance paths. Runtime accounting and TEST/RUNTIME exclusion
+apply to board actions. Actual filesystem edits and launches remain the
+responsibility of cooperating agents.
 An update checks the declared owner and expected revision, then replaces
 the file and commits only that path with `--apply`. Session IDs rely on
 cooperating agents. No cross-host lock service, identity authentication or

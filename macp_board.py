@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 import difflib
@@ -41,6 +42,8 @@ ACTIONS = {
     "answer": "id evidence",
     "offer": "id recipient paths evidence",
     "accept": "id",
+    "withdraw": "id reason",
+    "decline": "id reason",
     "reserve": "scenario evidence",
     "launch": "scenario",
     "finish": "scenario outcome",
@@ -103,6 +106,12 @@ def active_guidance(index):
     return [gid for gid, status in rows if status == "ACTIVE"]
 
 
+def has_result(evidence, previous=()):
+    seen = {text.strip().casefold() for text in previous}
+    return any(text.strip().casefold() not in seen | {"pending", "tbd", "none"}
+               for text in evidence)
+
+
 def validate(board, now=None):
     now = now or datetime.now(timezone.utc)
     tables = "sessions units locks handoffs budgets reservations"
@@ -138,6 +147,9 @@ def validate(board, now=None):
                     not any(c in path for c in "*?[]") and path != BOARD,
                     f"use explicit relative paths: {path}")
             require(path not in claims, f"{path} already claimed by {claims.get(path)}")
+            if path.startswith("docs/planner-guidance/"):
+                require(session["role"] in ("planner", "reviewer"),
+                        f"{path}: Planner ownership required")
             claims[path] = key
 
     for uid, unit in board["units"].items():
@@ -153,10 +165,11 @@ def validate(board, now=None):
                 f"{uid}: expected commit hashes")
         require((state == "blocked") == bool(unit["blockers"]), f"{uid}: inconsistent blockers")
         if state == "complete":
-            require(unit["commits"] and any(e.strip().lower() not in ("pending", "tbd", "none")
-                                            for e in unit["evidence"]),
+            require(unit["commits"] and has_result(unit["evidence"]),
                     f"{uid}: completion needs commit and evidence")
 
+    require(not {"TEST", "RUNTIME"}.issubset(board["locks"]),
+            "TEST and RUNTIME are mutually exclusive")
     for resource, lock in board["locks"].items():
         fields(lock, "owner since", resource)
         start = timestamp(lock["since"])
@@ -164,12 +177,16 @@ def validate(board, now=None):
                 f"{resource}: invalid lock or timestamp")
         if now - start > timedelta(hours=2):
             warnings.warn(f"Inspect potentially stale {resource} lock held by {lock['owner']}")
+    offered = set()
     for key, handoff in board["handoffs"].items():
         fields(handoff, "owner recipient paths evidence", key)
         session = owner(handoff, False)
         require(identifier(handoff["recipient"]) and string(handoff["evidence"]) and
                 strings(handoff["paths"]) and set(handoff["paths"]) <= set(session["claims"]),
                 f"{key}: invalid handoff")
+        for path in handoff["paths"]:
+            require(path not in offered, f"{path}: overlapping transfer offers")
+            offered.add(path)
     for scenario, budget in board["budgets"].items():
         fields(budget, "limit used source", scenario)
         require(all(type(budget[k]) is int for k in ("limit", "used")) and
@@ -199,6 +216,7 @@ def transition(before, actor, operations, now=None):
     sessions, units = result["sessions"], result["units"]
     locks, offers = result["locks"], result["handoffs"]
     reservations = result["reservations"]
+    runtime_action = None
     for args in operations:
         op = args.get("op") if isinstance(args, dict) else None
         require(string(op) and op in ACTIONS, f"unknown action: {op}")
@@ -236,7 +254,11 @@ def transition(before, actor, operations, now=None):
             require(args["status"] in STATES[unit["status"]], f"{key}: invalid transition")
             for name in ("commits", "evidence"):
                 require(strings(args[name]), f"{key}: expected {name} list")
-                unit[name].extend(args[name])
+            if args["status"] == "complete":
+                require(args["commits"] and has_result(args["evidence"], unit["evidence"]),
+                        f"{key}: supply a verified commit and fresh evidence on completion")
+            unit["commits"].extend(args["commits"])
+            unit["evidence"].extend(args["evidence"])
             unit.update(status=args["status"], blockers=args["blockers"])
         elif op in ("lock", "unlock"):
             resource = args["resource"]
@@ -265,6 +287,14 @@ def transition(before, actor, operations, now=None):
             require(key not in offers and args["recipient"] != actor, "invalid offer")
             offers[key] = dict(owner=actor, recipient=args["recipient"],
                                paths=args["paths"], evidence=args["evidence"])
+        elif op in ("withdraw", "decline"):
+            offer = offers.get(key)
+            party = "owner" if op == "withdraw" else "recipient"
+            require(offer and offer["paths"] and actor == offer[party] and string(args["reason"]),
+                    f"{op} requires the offer {party} and a reason")
+            notes.append(f"{stamp} {op} {key} ({offer['owner']} to {offer['recipient']}, "
+                         f"{', '.join(offer['paths'])}): {args['reason']}")
+            del offers[key]
         elif op == "accept":
             offer = offers.get(key)
             require(offer and actor == offer["recipient"] and offer["paths"],
@@ -275,6 +305,9 @@ def transition(before, actor, operations, now=None):
             notes.append(f"Accepted {key} from {offer['owner']}: {offer['evidence']}")
             del offers[key]
         elif op in ("reserve", "launch", "cancel", "finish"):
+            require(runtime_action is None,
+                    f"commit {runtime_action} separately before {op}")
+            runtime_action = op
             scenario = args["scenario"]
             require(identifier(scenario) and scenario in result["budgets"], "unknown budget")
             budget = result["budgets"][scenario]
@@ -334,29 +367,54 @@ def snapshot(root):
     return board
 
 
-def update(root, revision, actor, operations, apply=False):
-    """Run from any linked worktree. A failed commit leaves evidence for recovery."""
+def primary_head(root):
+    require(git(root, "branch", "--show-current") == "master",
+            "primary worktree must be attached to master")
+    gitdir = Path(git(root, "rev-parse", "--absolute-git-dir"))
+    for marker in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "REBASE_HEAD",
+                   "rebase-merge", "rebase-apply", "sequencer", "BISECT_START"):
+        require(not (gitdir / marker).exists(), f"unfinished Git operation: {marker}")
+    require(not git(root, "ls-files", "--unmerged"), "unresolved index conflicts")
+    require(not git(root, "status", "--porcelain", "--", BOARD),
+            "dirty board: reconcile before continuing")
+    return git(root, "rev-parse", "HEAD")
+
+
+@contextmanager
+def coordinated(root, *, write):
     root = primary(root)
     common = Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir"))
     with (common / "macp.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        head = git(root, "rev-parse", "HEAD")
-        require(not git(root, "status", "--porcelain", "--", BOARD),
-                "dirty board: reconcile before writing")
-        before = snapshot(root)
+        fcntl.flock(lock, fcntl.LOCK_EX if write else fcntl.LOCK_SH)
+        head = primary_head(root)
+        board = snapshot(root)
+        require(board == loads(git(root, "show", head + ":" + BOARD)),
+                "board differs from committed snapshot")
+        yield root, head, board
+
+
+def read_status(root):
+    """Read the board and the guidance registry at a single primary commit."""
+    with coordinated(root, write=False) as (root, head, board):
+        active = active_guidance(git(root, "show", head + ":" + INDEX))
+        require(primary_head(root) == head, "base changed: retry from fresh status")
+        return {"head": head, "active_guidance": active, "board": board}
+
+
+def update(root, revision, actor, operations, apply=False):
+    """Run from any linked worktree. A failed commit leaves evidence for recovery."""
+    with coordinated(root, write=True) as (root, head, before):
         require(before["revision"] == revision, "stale revision: reread status")
         after = transition(before, actor, operations)
         text = dump(after)
         diff = "".join(difflib.unified_diff(dump(before).splitlines(True),
                                            text.splitlines(True), BOARD, BOARD))
+        for action in operations:
+            if action["op"] == "unit":
+                for commit in action["commits"]:
+                    git(root, "rev-parse", "--verify", commit + "^{commit}")
         if apply:
-            for action in operations:
-                if action["op"] == "unit":
-                    for commit in action["commits"]:
-                        git(root, "rev-parse", "--verify", commit + "^{commit}")
-            require(git(root, "rev-parse", "HEAD") == head and
-                    not git(root, "status", "--porcelain", "--", BOARD),
-                    "base changed: retry from fresh status")
+            require(primary_head(root) == head, "base changed: retry from fresh status")
             replace_board(root / BOARD, text)
             role = after["sessions"][actor]["role"]
             summary = ", ".join(action["op"] for action in operations)
@@ -380,17 +438,16 @@ def main():
     change.add_argument("--apply", action="store_true")
     args = parser.parse_args()
     try:
-        root = primary(Path(__file__).resolve().parent)
+        root = Path(__file__).resolve().parent
         if args.command == "update":
             print(update(root, args.revision, args.actor, loads(args.actions), args.apply), end="")
         else:
-            board = snapshot(root)
-            active = active_guidance(git(root, "show", "HEAD:" + INDEX))
-            require(not git(root, "status", "--porcelain", "--", BOARD), "dirty board: reconcile")
+            view = read_status(root)
             if args.command == "status":
-                print(dump({"active_guidance": active, "board": board}), end="")
+                print(dump(view), end="")
             else:
-                print(f"Valid primary board revision {board['revision']}, active guidance {active}")
+                print(f"Valid primary board revision {view['board']['revision']}, "
+                      f"active guidance {view['active_guidance']}")
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
 
