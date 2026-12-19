@@ -43,8 +43,9 @@ phases are candidates, not a standing instruction to build more tooling.
    Candidate review entries remain provisional until item 10 records verdicts.
 9. **Implemented in WU-38.** Diagnostics flag open handoffs, closed/missing
    parties, sessions without open work, and old locks with explicit safe next
-   steps. WU-33 remains unresolved pending its named owner; the helper does
-   not infer a verdict or reassign it. A routine push needs no follow-up board
+   steps. At WU-38 close, WU-33 remained unresolved; the helper did not infer
+   a verdict or reassign it. The Planner later reconciled WU-33 from archived
+   evidence (item 13). A routine push needs no follow-up board
    commit: board/session evidence is committed before the push, and push alone
    does not alter that evidence. Record any required handoff after the push
    window as §7 says.
@@ -82,11 +83,14 @@ phases are candidates, not a standing instruction to build more tooling.
     and quick tier from 112.2 s to 58.1 s in the recorded run. G110 is the
     technical-effectiveness contrast: quality metrics improved, but AIW XZ
     containment regressed on both measured layouts, so the variant was not
-    promoted. Its guidance delivery remains **unresolved**: the index says
-    ACTIVE and live WU-33 remains an unresolved handoff despite conflicting
-    archived completion records. The experiment JSON now carries separate
-    `guidance_delivery` and `technical_effectiveness` fields; this does not
-    resolve WU-33 or change G110 lifecycle.
+    promoted. The archived Worker record documents ACK→APPLIED and the
+    non-stock pairing deviation. Commit `fe998e3` records normal 726/84 with
+    0 failures/errors and 10 skips; the linked report SHA-256 was independently
+    checked against the archived report. **Planner reconciled and closed the
+    live WU-33 handoff on 2026-12-19** from those sources; this is not a reply
+    attributed to `original-worker-33`. G110 is now CONSUMED (applied with
+    deviation), while the mixed technical result and no-promotion decision
+    remain. The experiment JSON keeps delivery and effectiveness separate.
 14. **Assessed; no duplicate summary/generator added.** The authoritative
     [mission status](current-mission.md#2-verified-state-updated-2026-12-15) and
     [conversion matrix](conversion-matrix.md) already separate simulator/source

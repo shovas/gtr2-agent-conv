@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-19 12:44:35 -0500 - Reconcile G110 completion and consume applied guidance
+
+- Verified WU-33 completion evidence against commit `fe998e3`, the archived
+  Worker record, and the G110 report SHA-256. The non-stock pairing remained a
+  documented deviation; no response is attributed to the unavailable worker.
+- Closed the live Planner-owned handoff and marked G110 CONSUMED with its
+  deviation retained. The mixed result remains unpromoted; no runtime or test
+  tier was run.
+
 ## 2026-12-19 01:33:33 -0500 - Complete MACP Phase 3 research-effectiveness steps
 
 - Added fielded JSON metadata for reusable negative results while retaining

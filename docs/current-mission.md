@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **ACTIVE PLAN — updated 2026-12-16 12:40 -0500** — investigation complete
+Status: **ACTIVE PLAN — updated 2026-12-19 12:45:45 -0500** — investigation complete
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -1655,8 +1655,11 @@ material-aware context regenerated 2026-12-15 (N14 partial/completed classificat
   commit- and board-revision-bound verification and independent review
   records, and structured prior-cycle history. Phase 3 item 11 pilots one
   JSON experiment record linked to G110 evidence, its historical work unit,
-  and the unresolved live handoff. Schema 2→3 migration preserves existing records;
-  WU-33 remains unresolved and is never silently reassigned. A push alone
+  and the WU-33 evidence trail. Schema 2→3 migration preserves existing records;
+  the live WU-33 handoff was reconciled by the Planner on 2026-12-19 from the
+  Worker archive, `fe998e3` normal-run record and matching report hash; no
+  response is attributed to the unavailable original worker. G110 is CONSUMED
+  with its non-stock pairing deviation preserved. A push alone
   needs no follow-up board commit. Phase 3 items 12–15 are now dispositioned:
   a fielded negative-results catalog, separate guidance delivery/effectiveness
   evidence, reuse of the existing mission/matrix/board summaries, and a

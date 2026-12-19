@@ -8,12 +8,14 @@
   "guidance_delivery": {
     "guidance_id": "G110",
     "published_status": "ACTIVE",
-    "worker_ack_application": "conflicting historical records; do not infer lifecycle completion",
-    "board_handoff": "WU-33 remains unresolved on the live board",
+    "current_status": "CONSUMED",
+    "worker_ack_application": "Archived Worker record states ACK→APPLIED and documents the non-stock pairing deviation; Planner reconciled the completion conflict against commit and report evidence. No response is attributed to the unavailable original worker.",
+    "board_handoff": "WU-33 closed by Planner evidence reconciliation on 2026-12-19; original-worker-33 did not respond",
     "evidence": [
       "docs/planner-guidance/README.md",
-      "docs/agent-board.json handoffs.WU-33",
-      "docs/agent-board-archive-20261218.md WU-33 and G110 records"
+      "docs/agent-board.json sessions.planner-resolve-wu33 (Planner reconciliation)",
+      "docs/agent-board-archive-20261218.md WU-33 and G110 records",
+      "git commit fe998e3 records normal 726/84 with 0 failures/errors and 10 skips"
     ]
   },
   "technical_effectiveness": {
@@ -197,7 +199,7 @@
     "work_unit": {
       "id": "WU-33",
       "historical_record": "../agent-board-archive-20261218.md#L5554",
-      "live_board_state": "../agent-board.json handoff WU-33 remains unresolved; this retrospective record does not reconcile or close it"
+      "live_board_state": "../agent-board.json sessions.planner-resolve-wu33 records Planner evidence reconciliation and closure of the WU-33 handoff on 2026-12-19; this experiment record does not attribute a reply to original-worker-33"
     }
   }
 }

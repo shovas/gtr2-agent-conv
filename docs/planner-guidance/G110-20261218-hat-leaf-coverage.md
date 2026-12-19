@@ -1,9 +1,9 @@
 # G110 — Can we reduce long, thin HAT triangles without losing road coverage?
 
 - **Guidance ID:** G110
-- **Status:** ACTIVE
+- **Status:** CONSUMED
 - **Published:** 2026-12-18 16:53:30 -0500
-- **Updated:** 2026-12-18 16:53:30 -0500
+- **Updated:** 2026-12-19 12:43:26 -0500
 - **Author:** Planner
 - **Scope:** N13 offline track generation, shared AIW and experimental mesh triangulation. One bounded Worker unit.
 - **Source commit:** 3782f31 (2026-12-18), including 79922c6 and a6723a3
