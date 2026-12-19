@@ -9,15 +9,17 @@ keep tooling lightweight and document additions here.
 **MACP** means the **Multi-Agent Cooperation Protocol** (`docs/multi-agent-protocol.md`).
 **Before any task, read `docs/multi-agent-protocol.md`,
 `docs/planner-guidance/README.md` (and any ACTIVE guidance applicable to your
-scope), and claim your entry on `docs/agent-board.md`.** Multiple agents may
+scope), and claim your entry on the primary worktree’s `docs/agent-board.md`
+under the shared MACP lock (§3).** Read-only scheduled no-ops skip the entry
+(§2). Push coordination defers the entry until the window closes (§7). Multiple agents may
 work in this tree concurrently. The **Planner** is the Strategic Research and
 Planning Agent (§3.2), an independent strategist, researcher, architect and
 scientific advisor. Leave implementation to Workers. Publish guidance only
 when it can materially improve Worker decisions. Keep completion-gated
 review verdicts (§3.1) separate from forward technical guidance (§§3.2–3.3).
 Write guidance only as complete versioned files
-under `docs/planner-guidance/` before advertising them via the index/board;
-verify Worker acknowledgements/deviations and mark guidance `CONSUMED`/
+under `docs/planner-guidance/`. Publish file, index and board atomically (§3.3).
+Verify Worker acknowledgements/deviations and mark guidance `CONSUMED`/
 `SUPERSEDED`/`WITHDRAWN`. **Workers** read the guidance index at every work
 turn/work-unit boundary, record `ACK`/`APPLIED`/`DEVIATION` with evidence
 in their own board/work-unit record, and retain independent judgment (newer
@@ -28,7 +30,8 @@ of the protocol; §1.2: the sole-agent execution loop applies only to
 assignments that include implementation) — close out the previous hat,
 declare the new one, and only then act. One writer per file; dirty files you
 did not make are another agent's WIP (never stash/revert/commit them);
-commits are path-scoped. This section is the standing pointer every agent
+commit explicit owned paths under the §3 lock (§5). Runtime attempt budgets
+are project-wide across worktrees and sessions (§8). This section is the standing pointer every agent
 session receives via this file — the protocol itself is the binding detail.
 
 ## Current mission

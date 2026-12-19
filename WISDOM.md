@@ -96,7 +96,7 @@ log: keep live plans, verified state, and task queues in
   guidance materially improves the direction (§3.2 of the protocol). Always
   keep completion-gated review verdicts separate from forward guidance. Publish
   guidance only as complete versioned files under `docs/planner-guidance/`
-  before advertising them in the index/board; Workers acknowledge/apply or
+  in one commit with their index and board updates. Workers acknowledge/apply or
   record evidence-backed deviations in their own board record; consume/
   supersede stale guidance explicitly, never duplicate prompts on idle ticks.
 - **Cooperate by declared role, not by assumption.** State your hat

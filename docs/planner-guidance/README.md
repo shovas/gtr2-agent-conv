@@ -5,16 +5,13 @@ Canonical Planner → Worker prompt handoff. Binding rules live in
 index is the single discovery entry; the board header links here, and the
 Worker reads this file at the start of every work turn or work-unit boundary.
 
-## Workflow (complete before advertised)
+## Workflow (atomic publication)
 
-1. **Author complete:** write the full standalone Worker-facing prompt with
-   the required metadata (below) and evidence references. Not referenced in
-   this index/board while incomplete or uncommitted.
-2. **Publish file:** verify truthfulness/links/PII scan, commit the complete
-   file path-scoped (`[planner] Publish guidance GNNN: ...`).
-3. **Advertise:** update this README table (add `ACTIVE`, mark older guidance
-   `SUPERSEDED` + `Superseded by`), update the board header/Planner pointer,
-   and commit (`[planner] Advertise guidance GNNN: ...`).
+1. Finish the standalone file and verify evidence, links and privacy.
+2. Validate the complete candidate with the index row, lifecycle metadata,
+   board pointer and knowledge index. Commit the owned paths together once
+   under the primary worktree coordination lock (MACP §§3, 3.3 and 5).
+3. Read the committed primary snapshot across worktrees. Ignore drafts.
 4. **Worker integration:** at every work turn/work-unit boundary, read this
    index and any applicable `ACTIVE` file. Record `Guidance GNNN: ACK` (or
    `DEVIATION: <reason/evidence>`) in the Worker's own board section/work-unit

@@ -4,7 +4,7 @@ In prompts, documentation and other project references, **MACP** means the
 **Multi-Agent Cooperation Protocol** defined in this file.
 
 Status: **ACTIVE — adopted 2026-12-16, revised 2026-12-18 for the
-Strategic Research and Planning Agent (§3.2).**
+strategic planning, shared coordination and evidence controls.**
 Applies to every agent session working in this repo (currently two, possibly
 more later). Read this plus `AGENTS.md`, `WISDOM.md`, and
 `docs/AGENT_EXECUTION_DISCIPLINE.md` at the start of every session. This
@@ -99,7 +99,7 @@ findings requires Worker.
      is unverified, *park* it: leave the files dirty, board entry states exact
      files, progress, next step, and `HANDED OFF (unverified)`, never
      `DONE`. Parked ≠ abandoned: the new hat (or the other agent) resumes it
-     only by explicit board adoption (§4).
+     only by explicit ownership transfer (§4).
    - Release test/runtime locks, or re-claim them under the new hat if the
      same agent legitimately continues holding the resource.
    - Board: close the old section (commits landed / parked files / locks
@@ -111,7 +111,7 @@ findings requires Worker.
    mid-implementation on the overlapping task, adopt a non-conflicting scope
    (or verifier stance toward their work) and flag the overlap to the user.
    "Take over from the other agent" transfers ownership only via the §4
-   adoption path, never by editing their dirty files on prompt arrival.
+   transfer procedure, never by editing their dirty files on prompt arrival.
 4. **Reset independence accounting**: hat history is remembered. Worker →
    Reviewer over your own just-landed commits is *self-review, reduced
    independence* — label it as such and prefer reviewing the other agent's
@@ -226,14 +226,42 @@ assign yourself an unbounded task with no done-when/budget.
    applies. Workers must do this at the beginning of **every work turn or
    work-unit boundary** (§3.3); Planners read the latest guidance and Worker
    acknowledgement/deviation state before writing anything new.
-5. Post your board entry (§3) with a `Work units` block (§3.1), then work.
+5. **Read-only exceptions.** A scheduled check with no new evidence, decision,
+   review, claim or handoff ends here. No board entry, acknowledgement,
+   guidance or commit. This exception also applies to §1 and §3. If work
+   appears, claim before acting. For an authorized push use §7 instead.
+6. Post your board entry (§3) with a `Work units` block (§3.1), then work.
    Planner entries should separate any completion-gated review verdict from
    forward technical strategy/guidance pointers.
 
 ## 3. The board (`docs/agent-board.md`)
 
-Agents cannot see each other's chats; durable files are the shared memory.
-The board is the one deliberately-append-mostly coordination file:
+**One live board across worktrees.** Use the first worktree listed by
+`git worktree list --porcelain` as the coordination root. Read and write
+its `docs/agent-board.md` and read its committed guidance index even from
+a sibling worktree. Keep board and guidance commits on the primary branch.
+Never merge stale branch copies over them. Separate clones, hosts without
+shared locking, or an inaccessible primary must coordinate through a single
+designated owner before competing for resources.
+
+**Serialize writes.** The board is a section-owned exception to §4. All
+agents use the same short exclusive lock for claims, board updates and
+commits (including in linked worktrees). From any worktree on this host:
+
+```bash
+common=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1
+flock -x "$common/macp.lock" bash
+# In this shell re-read the live board, HEAD, status and relevant diffs.
+# Apply only your edits, verify them, commit explicit paths, then exit.
+exit
+```
+
+Prepare changes outside the lock. Inside it recheck the intended base and
+ownership, including staged edits. If another writer changed the base, merge
+only disjoint edits against the fresh text or stop under §6. Never include
+another writer's uncommitted board changes. Persist claims before starting
+work. Release the short lock before tests or long jobs. The recorded resource
+claim remains in force until released (§8). §7 defines the push exception.
 
 - One section per role-session: role, task card, claimed files, scratch dir,
   locks held, started/ended timestamps (`YYYY-MM-DD HH:MM:SS ±HHMM`), status.
@@ -241,9 +269,13 @@ The board is the one deliberately-append-mostly coordination file:
   actual commit/event time when recording history), never a prefilled,
   guessed, rounded-up, or future time. An invalid/malformed or future-dated
   timestamp is a record-integrity issue reviewable by the planner (§3.1).
-- **Edit only your own section.** Adding/updating your section is always
-  allowed; editing another agent's section only to mark a stale claim
-  (§4) after checking `git status`/file mtimes, with a dated note.
+- Edit your own section. The Planner owns the guidance pointer. Record
+  stale-lock findings separately without rewriting another agent's evidence.
+  For rotation, a designated editor under the lock may move closed records
+  verbatim into a dated archive beside the board. Preserve live claims,
+  unresolved handoffs, pending reviews and links to earlier archives. Verify
+  the copied records against Git and update `knowledge/INDEX.md` in the same
+  commit. Archive when history obscures live work, never on a timer.
 - Update at claim, at lock acquisition/release, at handoff, and at turn end.
   Board commits are path-scoped like everything else (§5) and may be batched
   with the turn's main commit.
@@ -263,8 +295,7 @@ is finished. The planner reviews **only completed work units**, so it never
 comments on, builds on, or redirects work that is still in flight.
 
 **Worker identifies work units and their status.** At the top of its board
-section the worker maintains a short `Work units` block (template in the board
-appendix). Split a task into one or more `WU-<n>` units — each a reviewable,
+section the worker maintains a short `Work units` block (§3.1). Split a task into one or more `WU-<n>` units — each a reviewable,
 coherent change with an explicit scope/done-when, claimed files, status,
 commit range/checkpoints, verification evidence, doc/changelog updates, and
 residual blockers. Keep units small enough that one finishes within a work
@@ -281,6 +312,21 @@ Status vocabulary (explicit and mutually exclusive):
 | `COMPLETE (review-ready)` | Done-when met; intended files committed and clean; verification/evidence run and recorded; docs/changelog updated; no pending edits for this unit. | **Yes** — the normal review-ready state |
 | `HANDED OFF (unverified)` / `PARKED` | Transferred or parked before completion (§1.1). | **No** — not done; review only if explicitly tagged `REVIEW REQUESTED` |
 
+**Live record format.** Allocate the next unused number under the board lock,
+including archived IDs. Keep one current row per unit, with five nonempty
+fields and no embedded pipes. Prior states remain in Git history.
+
+```text
+| WU-<n> | scope and done-when | status | commits or pending | evidence and residuals |
+```
+
+Start IN PROGRESS. Checkpoint, block or park as needed. Resume through
+IN PROGRESS. Only the owner closes a verified unit after the implementation
+commit exists. Use its actual hash and verification result. A session label
+such as DONE never substitutes for a unit status. Treat unknown or conflicting
+states as unreviewable. Ask the owner to reconcile evidence and release locks
+in their own record. A timeout cannot certify completion.
+
 Worker rules:
 - Declare `WU-<n>` on the board **before** starting it and update its status
   on every turn/commit (claim, checkpoint, completion, block, handoff). An
@@ -292,7 +338,7 @@ Worker rules:
   If you then start `WU-<n+1>`, mark `WU-<n>` complete **before** (or in the
   same board update as) opening the next unit so the planner can review it
   without touching the new active unit. Never batch late status updates.
-- A unit revised after planner review reopens (or a new `WU-<n>-fix` is
+- A unit revised after planner review reopens (or a fresh numbered unit is
   opened) with `IN PROGRESS`; it becomes reviewable again only when re-marked
   `COMPLETE (review-ready)`.
 - If a long unit produces a useful checkpoint, commit it if coherent/verified
@@ -394,7 +440,9 @@ decisions. Task counts, commands, files and changes carry no weight.
    the project needs.
 4. Research relevant prior art, scientific literature, algorithms, mathematical
    methods, existing software and techniques from adjacent disciplines. Check
-   primary sources, verify references and explain which assumptions transfer.
+   primary sources, cite the relevant section or implementation and explain
+   which assumptions transfer. Separate measurements, deductions with stated
+   premises, hypotheses and speculation. Flag unverified sources explicitly.
 5. Develop several materially different approaches before recommending one.
    Include the current approach as a baseline when useful. Parameter changes
    alone rarely test a different explanation.
@@ -407,6 +455,19 @@ decisions. Task counts, commands, files and changes carry no weight.
    modeling can resolve uncertainty before a costly runtime attempt.
 8. Synthesize a prioritized recommendation tailored to the actual project
    state. Explain how it works, why it should help and when to change course.
+
+**Reconsider direction.** If successive units improve tooling or proxy
+metrics while coverage, fidelity or playability stalls, revisit the mission
+queue. Compare the current path with an alternative workstream by reachable
+content and the next decisive observation. State why to continue, pivot or
+stop. For instance, fewer thin triangles can still leave more road uncovered.
+
+**Assess impact separately from delivery.** At the next substantive review,
+record the observed result beside the verdict with one supporting measurement
+or reference. Use effective (goal advanced), informative (uncertainty reduced),
+ineffective (no useful change), incorrect (premise refuted) or inconclusive
+(evidence insufficient). CONSUMED records verified application only. Revise
+future advice when predictions fail. No separate scorecard or tick commit.
 
 **What makes guidance worth publishing**
 
@@ -492,22 +553,15 @@ current mission focus unless scopes are explicitly disjoint and documented.
 Rows for `SUPERSEDED`, `CONSUMED`, and `WITHDRAWN` files stay visible so stale
 vs current guidance is unambiguous.
 
-**Publishing order (complete before advertised)**
-1. Author the **complete** guidance file (content, metadata, links, evidence
-   references) first. Do not add it to the README, board, or Worker prompt
-   while incomplete/dirty/uncommitted.
-2. Verify it (truthfulness, links, PII/pre-push scan, no game binaries/data)
-   and commit the completed file path-scoped with a `[planner]` message
-   (e.g. `[planner] Publish guidance G088: ...`). The file must exist complete
-   in git history before any reference is published.
-3. Then advertise it: update `docs/planner-guidance/README.md` (add ACTIVE row,
-   mark superseded guidance `SUPERSEDED` + `Superseded by` in its metadata),
-   update the board header/Planner handoff pointer, and commit path-scoped
-   (e.g. `[planner] Advertise guidance G088: ...`). Do not advertise an
-   incomplete or superseded file as current.
-4. A future guidance file that replaces older guidance follows the same order
-   and explicitly supersedes the older file; old files are never silently
-   edited away.
+**Atomic publication.** Finish the standalone file first. Verify claims,
+links, privacy and source references. Prepare its index row, any superseded
+metadata and rows, board pointer and knowledge index together. Validate the
+combined candidate with the guidance checks. Under §3 recheck the base and
+commit all publication paths together once. Do the same for status changes.
+Workers use the committed primary snapshot (e.g. `git show HEAD:docs/planner-guidance/README.md`
+from the primary root, pinning that revision for subsequent reads). Never act
+on a draft or an uncommitted pointer. A failed check leaves the previous
+committed guidance authoritative.
 
 **Worker discovery, acknowledgement, and deviations**
 - At the beginning of **every work turn or work-unit boundary**, and whenever
@@ -549,8 +603,7 @@ vs current guidance is unambiguous.
   guidance files and `README.md` index; Workers read/ack on the board only and
   never edit them), `conversion_status.py` + the doc figures it guards, and
   outside git `../gtr2-project-archive/MANIFEST.json`.
-  - Planner guidance publication: commit the complete file before advertising
-    it; advertisement/status updates are separate index/board hunks (§3.3).
+  - Publish guidance atomically under §3.3.
   - `CHANGES.md` is newest-first: insert your entry, timestamped; on
     conflict, keep **both** entries sorted by timestamp (§6).
   - Mission updates: smallest possible hunk in your task's card/§2 row;
@@ -558,12 +611,12 @@ vs current guidance is unambiguous.
   - Counts in docs (test tiers, archive bytes, corpus figures): never copy
     another doc's number — re-measure or cite the dated report; the
     integrator re-measures at merge time.
-- **Dirty file you didn't make?** Options, in order: work on other files;
-  if you must touch it, read the diff, classify it as the other agent's WIP,
-  and either (a) leave it and escalate via board/user, or (b) with the
-  owner's claim released/absent, adopt it explicitly on the board ("adopting
-  WIP: \<diff summary\>") — adopting means you now own finishing or reverting
-  it with reasons recorded. Never silently overwrite.
+- **Foreign WIP stays protected.** Work elsewhere or request a handoff.
+  An absent owner, released lock or stale claim never transfers file rights.
+  Require explicit transfer from the owner or user naming recipient, paths,
+  current diff or checkpoint, and remaining verification. Record acceptance
+  on the board before editing. Preserve the original work. Discarding edits
+  requires separate explicit user authorization.
 - **Worktree mode (preferred with ≥3 agents or parallel same-subsystem
   work):** `git worktree add ../project-<role>-<task> -b agent/<role>/<task>`.
   The worktree must be a **sibling of `project/` at the same depth** so the
@@ -574,17 +627,20 @@ vs current guidance is unambiguous.
 
 ## 5. Committing in a shared tree
 
-- **Path-scoped staging only:** `git add -- <your paths>`, then
-  `git diff --cached --stat` and eyeball it before committing. Never
-  `git add -A` / `git add .` when the tree contains others' changes.
+- **Explicit paths at staging and commit.** Under §3 check both index and
+  working tree for foreign hunks. Use `git add -- <owned-paths>`, review
+  `git diff --cached -- <owned-paths>` and `git diff HEAD -- <owned-paths>`,
+  then `git commit --only -m "<message>" -- <owned-paths>`. This takes whole
+  working files, including unstaged edits. Stop on mixed ownership. Verify
+  `git show --stat HEAD` and remaining status. Never commit the shared index
+  wholesale. For a real merge commit, which disallows partial commits, use
+  an isolated Integrator worktree with a clean starting index and verify the
+  entire merge against both parents (§6).
 - One coherent change per commit, concise message, prefixed by hat for
   log-scanning: `[worker]`, `[reviewer]`/`[planner]`, `[integrator]`,
   `[verifier]` (e.g. `[worker] N17: …`). Body (when non-trivial): task card,
   tests run (tier/counts/duration), evidence/report paths.
-- **Guidance files:** commit a complete guidance file before advertising it
-  in `docs/planner-guidance/README.md`/board (`[planner] Publish guidance
-  GNNN` then `[planner] Advertise guidance GNNN`); never leave a tick commit
-  whose only purpose is re-acknowledging an already-handled prompt.
+- **Guidance files:** use one atomic publication commit (§3.3).
 - End every turn with *your* verified changes committed. Another agent's
   dirty WIP may remain — say so explicitly in your final message (precedent:
   reviewer-plan commit `019ed6f` path-scoped around the worker's WIP).
@@ -641,23 +697,47 @@ fails together), generated-count/manifest conflict, resource conflict
 
 ## 7. Push protocol (multi-agent appendix to AGENTS.md)
 
-Unchanged in substance; role-split here: only the **integrator** hat pushes.
-A fresh explicit user prompt authorizes one exact HEAD/range. Before pushing:
-re-check `git status` (your tree state), `git rev-list origin/master..HEAD`
-(must still match the authorized range — **any new commit by either agent
-consumes the approval**), run `python3 pre_push_check.py`, push, then report
-check result, commit count (state `0` if up-to-date), ref range, and
-remote/branch. The other agent does no commits between check and push.
+Only the Integrator may push. Require a fresh user prompt for the exact
+current HEAD/range. Use a **commit-free coordination window**. Acquire the
+§3 lock, announce the role in chat and defer the board record until after
+the window. All worktrees pause commits and edits affecting the check.
+Verify the target branch, remote, clean state, HEAD and outgoing range.
+Check for incompatible resource claims. Run `python3 pre_push_check.py`
+under the lock. On failure, changed inputs, changed HEAD/range or a new
+commit, stop. Approval is spent. Fixes require fresh authorization to push.
+On success recheck immediately and push only the approved range to the
+specified destination. Release the lock on every exit. Report check result,
+pushed count (including zero), range and remote/branch. Record any required
+handoff separately afterward. Never include a later commit under that approval.
 
 ## 8. Shared-resource locks (board-claimed, one holder project-wide)
 
 | Resource | Rule |
 |---|---|
-| Test tiers | Finish-before-conversions and never-concurrent apply **across agents**, not just within a session. Claim `TEST LOCK <tier>` on the board; others do read-only/docs work. |
+| Test tiers | Finish-before-conversions and never-concurrent apply **across agents**, not just within a session. Record the tier and TEST claim below; others do read-only/docs work. |
 | Conversion / regeneration runs | Same lock as tests; `--jobs ≤ 4` is a *project-wide* total, not per-agent. |
-| GTR2/Wine runtime | One client instance project-wide (display, GPU, telemetry map). Claim `RUNTIME LOCK`; ≤4 entry attempts per cell still applies per agent. |
+| GTR2/Wine runtime | One client instance project-wide (display, GPU, telemetry map). Record the RUNTIME claim below. Use the mission’s project-wide scenario budget below. |
 | Scratch `${TMPDIR:-/tmp}/opencode/` | Per-role subdirs with random names (`tempfile`/`mktemp`); never predictable shared-root names; `df` check before big writes; stage (never delete) others' stale scratch only per TMPDIR policy after 24h grace + board note. |
 | `../gtr2-project-archive` manifest | Single writer at a time; integrator syncs after a batch; report filenames carry date + task. |
+
+**Runtime accounting.** Before launch, read the latest mission card, user
+limits and prior attempts including archived records. A cell's allowance is
+shared across agents, worktrees, sessions and restarts. Never infer a fresh
+allowance from a role change or a general ceiling. Apply the strictest
+applicable limit, reservation or stop condition. Unknown or disputed balances
+block launch until reconciled. With the board lock, reserve the next attempt
+and record scenario, ordinal/limit, prior evidence and owner before launching.
+Charge on launch even for a crash. Record outcome and evidence at release.
+Only release an unused reservation on proof of no launch. Stale locks never
+refund attempts. No launch under an exhausted budget without new user authority.
+
+Keep one header line `Active guidance: G110` (use current IDs separated by commas
+or `none`). Use a plain lock line without Markdown bullets.
+Use one live line per resource, with TEST covering conversions too.
+Example format: `Lock: TEST | owner | YYYY-MM-DD HH:MM:SS ±HHMM`.
+Remove it on release and retain the outcome in the session record. Refresh
+the timestamp at meaningful progress updates. The board guard (python3 -m unittest tests.test_planner_guidance) flags old
+claims for inspection only. Check processes and file activity before takeover.
 
 A lock with no board update for >2h and no corresponding process
 (`ps`/file mtimes) may be declared stale by another agent with a dated note.
