@@ -19,10 +19,15 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {},
-  "next_unit": 36,
+  "locks": {
+    "TEST": {
+      "owner": "worker-36",
+      "since": "2026-12-19 05:03:16 +0000"
+    }
+  },
+  "next_unit": 37,
   "reservations": {},
-  "revision": 8,
+  "revision": 9,
   "schema_version": 1,
   "sessions": {
     "planner-hardening": {
@@ -103,6 +108,23 @@
       "role": "worker",
       "started": "2026-12-18 23:42:06 -0500",
       "task": "Execute MACP JSON migration"
+    },
+    "worker-36": {
+      "claims": [
+        "macp_board.py",
+        "tests/test_macp_board.py",
+        "docs/current-mission.md",
+        "docs/multi-agent-protocol.md",
+        "docs/testing-protocol.md",
+        "CHANGES.md",
+        "CAPABILITIES.md",
+        "FEATURES.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-19 05:03:16 +0000",
+      "task": "Previous Planner closed. Implement Phase 1 of c9c8997. G110 unrelated. Quick and normal under TEST, no runtime."
     }
   },
   "units": {
@@ -130,6 +152,14 @@
       "owner": "worker-35",
       "scope": "Validate and migrate MACP live board",
       "status": "complete"
+    },
+    "WU-36": {
+      "blockers": [],
+      "commits": [],
+      "evidence": [],
+      "owner": "worker-36",
+      "scope": "MACP Phase 1. Reproduce and guard primary branch, reads, locks, runtime stages, role claims, transfers and evidence.",
+      "status": "in_progress"
     }
   }
 }
