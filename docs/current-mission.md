@@ -1649,6 +1649,10 @@ material-aware context regenerated 2026-12-15 (N14 partial/completed classificat
 
 ## 7. Improvements & new ideas (backlog)
 
+- **MACP hardening (2026-12-19)** — [Three-phase plan](macp-hardening-plan.md)
+  from review `b00b880`. Begin with primary branch and snapshot safety.
+  Reassess later phases against conversion priorities after Phase 1.
+
 - **TODO (future, project-wide) — Assess frequently agent-edited Markdown
   for JSON migration.** After the [MACP pilot decision](macp-json-plan.md),
   sample Git history for repeated edits, conflicts and correction commits.

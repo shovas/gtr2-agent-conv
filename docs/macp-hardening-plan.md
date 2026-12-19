@@ -1,0 +1,66 @@
+# MACP hardening plan
+
+Recorded 2026-12-19 from the review at `d3e63ac` (board record `b00b880`).
+The [protocol](multi-agent-protocol.md) defines policy. This is the work
+plan for [the helper](../macp_board.py) and its [tests](../tests/test_macp_board.py).
+See [migration evidence and recovery](macp-json-plan.md) for the baseline.
+
+## Phase 1 — Correctness and recovery
+
+Start here. Protect evidence and prevent agents from consuming the same
+resources or certifying work prematurely. Six review probes reproduced
+defects despite 20 passing checks. The snapshot race is a design risk.
+Use disposable repositories and synthetic reservations, never a live launch.
+
+| ID | Change | Acceptance check |
+|---|---|---|
+| 1 | Require the primary worktree on the project's authoritative master branch. Refuse detached or wrong primary HEAD and unresolved Git operations. | Reproduce the detached revision 2 disappearing on return to revision 1 in a fixture. Reject before mutation. Detached linked callers still coordinate through the primary. |
+| 2 | Make TEST (also conversions) and RUNTIME mutually exclusive. Keep ARCHIVE exclusive to one writer and allow unrelated read-only research. | Both acquisition orders and invalid stored combinations fail. Releasing first permits the next holder. |
+| 3 | Reject overlapping transfer offers. Let the sender withdraw and the intended recipient decline. Preserve the record and ownership until acceptance. | Two recipients cannot strand the same file. A mistaken recipient can be corrected without editing JSON. Define recovery for pre-existing overlaps. |
+| 4 | Require new verification evidence on every completion. Keep old evidence as history. | A checkpoint or reopened unit cannot close using only earlier evidence. Check real commit references and preserve the review gate. |
+| 5 | Persist reservation, launch charge and outcome separately. | A batch cannot hide intermediate states. A crash leaves a visible reservation or charge. Cancellation needs proof of no launch and cannot refund a charged attempt. |
+| 6 | Enforce explicit role-exclusive paths on claims and transfers. Reconcile Verifier test ownership, archive coordination and active-session terminology. | A Worker cannot acquire the Planner registry directly or via transfer. Document the remaining trust boundary. |
+| 7 | Give readers a consistent primary snapshot under the shared coordination lock. | Board and guidance come from the same pinned commit. Reject dirty board state and avoid recursive locking. |
+
+Use focused quick checks first, then the quick and normal tiers for shared
+changes. Recheck linked-worktree contention, failed commits, revision/owner
+preservation and the live board. Record results in mission §7. Never consume
+real runtime attempts. Retain the Markdown navigation page and historical
+records. Existing unresolved handoffs remain unresolved until reconciled.
+
+**Decision gate:** after Phase 1, compare the cost of the next change with
+returning to conversion, fidelity and playability. Continue only on evidence
+of repeated coordination errors, wasted time or missed research. The later
+phases are candidates, not a standing instruction to build more tooling.
+
+## Phase 2 — Operational efficiency
+
+8. Derive `summary`, `pending` and `doctor` views from the same snapshot.
+   Show active owners, compatible resources, queue, handoffs, active guidance
+   and actionable warnings. Compare reading time and omissions with raw status.
+9. Flag unresolved handoffs, abandoned sessions and stale locks without
+   silently reclaiming files. Include explicit reconciliation and recovery
+   for unavailable owners. Use WU-33 as a historical test case. Clarify
+   whether a routine push requires a follow-up board commit.
+10. Link each implementation revision to verification revision, time, result,
+    review revision and verdict. Invalidate current verification on reopen.
+    Distinguish self-review from independent checks. Archive prior cycles.
+
+## Phase 3 — Research effectiveness
+
+11. Pilot experiment records with a question, competing hypotheses, evidence,
+    discriminator, predictions, resource ceiling, observations, confidence
+    and reconsideration conditions. Link existing reports and work units.
+12. Index negative results by simulator, format, subsystem, symptom, hypothesis,
+    technique and reconsideration condition. Test retrieval on a known dead end.
+13. Link guidance to acknowledgement, application, verification and measured
+    outcomes. Keep delivery and effectiveness separate. Compare G109 timing
+    evidence with G110's geometry versus road-coverage trade-off.
+14. Derive periodic progress and close-out summaries from existing evidence.
+    Include changes, lessons, failures, uncertainties, next experiment and
+    sources. Compare source denominators, conversion, dependency resolution,
+    validation, runtime loading, playability and fidelity separately.
+15. Use the [project backlog](current-mission.md#7-improvements--new-ideas-backlog)
+    to reassess JSON candidates including the lifecycle registry, mission
+    queues, reviews and experiments. Require measurable gains over existing
+    checks. Preserve policy, reasoning and individual prompts in Markdown.
