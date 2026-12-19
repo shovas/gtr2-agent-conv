@@ -19,15 +19,10 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {
-    "TEST": {
-      "owner": "worker-37",
-      "since": "2026-12-19 05:23:02 +0000"
-    }
-  },
+  "locks": {},
   "next_unit": 38,
   "reservations": {},
-  "revision": 11,
+  "revision": 12,
   "schema_version": 1,
   "sessions": {
     "planner-hardening": {
@@ -121,19 +116,12 @@
       "task": "Previous Planner closed. Implement Phase 1 of c9c8997. G110 unrelated. Quick and normal under TEST, no runtime."
     },
     "worker-37": {
-      "claims": [
-        "macp_board.py",
-        "tests/test_macp_board.py",
-        "docs/multi-agent-protocol.md",
-        "docs/macp-hardening-plan.md",
-        "docs/current-mission.md",
-        "docs/testing-protocol.md",
-        "CHANGES.md",
-        "FEATURES.md",
-        "CAPABILITIES.md"
+      "claims": [],
+      "closed": "2026-12-19 05:26:35 +0000",
+      "notes": [
+        "2026-12-19 05:26:35 +0000 released TEST: 40 focused checks and quick complete",
+        "Review-ready. Continue Phase 2 verification tracking."
       ],
-      "closed": null,
-      "notes": [],
       "role": "worker",
       "started": "2026-12-19 05:23:02 +0000",
       "task": "Previous phase closed. Phase 2 operational efficiency, plan items 8-10. Add summary/pending/doctor views and diagnose stale handoffs without reassignment."
@@ -179,11 +167,15 @@
     },
     "WU-37": {
       "blockers": [],
-      "commits": [],
-      "evidence": [],
+      "commits": [
+        "48f1ebf"
+      ],
+      "evidence": [
+        "Quick 540/63 in 73.7 s, 8 skipped, 0 failures/errors. Focused 40 passed, final 3.542 s. CLI summary/pending/doctor shared head 233d18a5 revision 11. Normal not run for read-only views. Repository safety scan passed."
+      ],
       "owner": "worker-37",
       "scope": "Phase 2. Provide actionable summary, pending and diagnostic views, distinguish stale locks from abandonment, track verifications by revision.",
-      "status": "in_progress"
+      "status": "complete"
     }
   }
 }
