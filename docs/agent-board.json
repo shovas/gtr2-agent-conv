@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 43,
+  "next_unit": 44,
   "reservations": {},
-  "revision": 44,
+  "revision": 45,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -141,9 +141,10 @@
     },
     "worker-20261219-blocker": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-19 22:39:32 +0000",
       "notes": [
-        "No ACTIVE planner guidance (README/index/board all empty). No handoffs/locks. Reviewed latest G110 (CONSUMED, mixed/not promoted) and planner-next-macp status. Most N1-N34 items DONE/CLASSIFIED; remaining open items are runtime/user-gated (N17/N18, N22 staging deletion), need planner-selected next technical direction (N13 post-G110, N32 AIW semantics), or are broad without a specific planner WU. Recording blocker report."
+        "No ACTIVE planner guidance (README/index/board all empty). No handoffs/locks. Reviewed latest G110 (CONSUMED, mixed/not promoted) and planner-next-macp status. Most N1-N34 items DONE/CLASSIFIED; remaining open items are runtime/user-gated (N17/N18, N22 staging deletion), need planner-selected next technical direction (N13 post-G110, N32 AIW semantics), or are broad without a specific planner WU. Recording blocker report.",
+        "Blocker report committed; waiting for Planner guidance or explicit next WU selection."
       ],
       "role": "worker",
       "started": "2026-12-19 22:38:11 +0000",
@@ -541,6 +542,27 @@
         "commit": "bb9a694",
         "evidence": "2026-12-19 14:54 -0500 | Replaced stale adoption doc with portable MACP source/optional file inventory, fresh schema-3 board guidance, and a bootstrap prompt aligned to JSON board and bump loop. Local links resolved; git diff --check passed. No tests run per user direction.",
         "result": "2026-12-19 14:54 -0500 | Replaced stale adoption doc with portable MACP source/optional file inventory, fresh schema-3 board guidance, and a bootstrap prompt aligned to JSON board and bump loop. Local links resolved; git diff --check passed. No tests run per user direction."
+      }
+    },
+    "WU-43": {
+      "blockers": [],
+      "commits": [
+        "92e1f3d"
+      ],
+      "cycles": [],
+      "evidence": [
+        "Board/index showed no ACTIVE guidance, no open handoffs/locks, no open units. Latest plans considered: G110 CONSUMED (mixed, not promoted; containment regression) and planner-next-macp (no fresh technical guidance; conversion stays priority). Added docs/planner-blocker-20261219-post-g110.md listing checked evidence and remaining user-gated/planner-decision blockers (N17/N18 runtime, N13 post-G110 direction, N32 AIW semantics proof/fabrication constraint, N22 user deletion). No push."
+      ],
+      "owner": "worker-20261219-blocker",
+      "review": null,
+      "scope": "Record post-G110 blocker report for Planner (no active guidance / no actionable assigned WU).",
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-19 22:39:32 +0000",
+        "board_revision": 45,
+        "commit": "92e1f3d",
+        "evidence": "Board/index showed no ACTIVE guidance, no open handoffs/locks, no open units. Latest plans considered: G110 CONSUMED (mixed, not promoted; containment regression) and planner-next-macp (no fresh technical guidance; conversion stays priority). Added docs/planner-blocker-20261219-post-g110.md listing checked evidence and remaining user-gated/planner-decision blockers (N17/N18 runtime, N13 post-G110 direction, N32 AIW semantics proof/fabrication constraint, N22 user deletion). No push.",
+        "result": "Board/index showed no ACTIVE guidance, no open handoffs/locks, no open units. Latest plans considered: G110 CONSUMED (mixed, not promoted; containment regression) and planner-next-macp (no fresh technical guidance; conversion stays priority). Added docs/planner-blocker-20261219-post-g110.md listing checked evidence and remaining user-gated/planner-decision blockers (N17/N18 runtime, N13 post-G110 direction, N32 AIW semantics proof/fabrication constraint, N22 user deletion). No push."
       }
     }
   }
