@@ -315,7 +315,8 @@ def transition(before, actor, operations, now=None):
             for name in ("commits", "evidence"):
                 require(strings(args[name]), f"{key}: expected {name} list")
             if args["status"] == "complete":
-                require(args["commits"] and has_result(args["evidence"], unit["evidence"]),
+                require(args["commits"] and args["evidence"] and
+                        has_result(args["evidence"][-1:], unit["evidence"]),
                         f"{key}: supply a verified commit and fresh evidence on completion")
             unit["commits"].extend(args["commits"])
             unit["commits"] = list(dict.fromkeys(unit["commits"]))

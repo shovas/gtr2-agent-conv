@@ -373,9 +373,9 @@ Status vocabulary (explicit and mutually exclusive):
 |---|---|---|
 | `IN PROGRESS` | Active unit; no checkpoint or only local WIP. | **No** |
 | `IN PROGRESS — checkpoint <hash>` / `COMMITTED (checkpoint <hash>)` | Intermediate commit(s) landed, unit still unfinished. | **No** — a commit is not completion |
-| `BLOCKED (needs: <decision>)` | Not finished; waiting on user/other role. | **No** (unless explicitly tagged `REVIEW REQUESTED — <question>`) |
+| `BLOCKED (needs: <decision>)` | Not finished; waiting on user/other role. | **No** — explicit requests permit scoped advice only, not a completion verdict. |
 | `COMPLETE (review-ready)` | Done-when met; intended files committed and clean; verification/evidence run and recorded; docs/changelog updated; no pending edits for this unit. | **Yes** — the normal review-ready state |
-| `HANDED OFF (unverified)` / `PARKED` | Transferred or parked before completion (§1.1). | **No** — not done; review only if explicitly tagged `REVIEW REQUESTED` |
+| `HANDED OFF (unverified)` / `PARKED` | Transferred or parked before completion (§1.1). | **No** — explicit requests permit scoped advice only, not a completion verdict. |
 
 **JSON mapping.** `start` takes scope and allocates WU-<next_unit> under
 lock. Never recycle IDs. The display labels above and below map to
@@ -416,6 +416,12 @@ implementation revision. A session label
 such as DONE never substitutes for a unit status. Treat unknown or conflicting
 states as unreviewable. Ask the owner to reconcile evidence and release locks
 in their own record. A timeout cannot certify completion.
+
+Self-review (§1.1) and a scoped `REVIEW REQUESTED` consultation are advisory.
+Record them in the reviewer's own session notes; they do not populate
+`unit.review`, satisfy the independent completion-review gate, or advance its
+coverage. The helper's formal `review` action is only for a completed unit
+owned by another session.
 
 Worker rules:
 - Declare `WU-<n>` on the board **before** starting it and update its status
@@ -713,6 +719,17 @@ retrospective format pilot; its technical result remains mixed. The Planner
 reconciled the `WU-33` handoff from committed evidence and archived it on
 2026-12-19; no response is attributed to the unavailable original Worker.
 
+### 3.5 Board-derived views
+
+- `summary` lists sessions, open units, review-ready units, resources and
+  guidance. It is a snapshot, not an ownership decision.
+- `pending` gives the full unit, review, handoff and reservation records.
+  A complete unit without a review record is a pending review.
+- `doctor` flags old locks, open handoffs and sessions without open units.
+  It cannot infer abandonment from elapsed time. Confirm process and file
+  activity and contact the owner. Do not reclaim automatically.
+- All views pin their records to one HEAD under a shared read lock.
+
 ## 4. File claims and hot files
 
 - **One writer per file at a time** in the shared tree. Claim before editing;
@@ -946,17 +963,6 @@ A lock with no board update for >2h and no corresponding process
   tick commits; ignoring active guidance or blindly executing it against newer
   evidence, user directives, or resource/attempt budgets without recording a
   reasoned deviation.
-
-### Phase 2 derived views
-
-- `summary` lists sessions, open units, review-ready units, resources and
-  guidance. It is a snapshot, not an ownership decision.
-- `pending` gives the full unit, review, handoff and reservation records.
-  A complete unit without a review record is a pending review.
-- `doctor` flags old locks, open handoffs and sessions without open units.
-  It cannot infer abandonment from elapsed time. Confirm process and file
-  activity and contact the owner. Do not reclaim automatically.
-- All views pin their records to one HEAD under a shared read lock.
 
 ## Appendix — live board and history
 

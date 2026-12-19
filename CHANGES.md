@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-19 13:57:00 -0500 - Tighten MACP review and evidence semantics
+
+- Require completion verification's bound result to be fresh, clarify that
+  self-review and scoped review requests are advisory, and move board-view
+  guidance into the board section. Clarified the historical WU-33 state in
+  the MACP hardening plan.
+
 ## 2026-12-19 12:46:39 -0500 - Reconcile G110 completion and consume applied guidance
 
 - Verified WU-33 completion evidence against commit `fe998e3`, the archived

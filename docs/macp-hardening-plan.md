@@ -65,7 +65,8 @@ phases are candidates, not a standing instruction to build more tooling.
     WU. Retrospectively recorded G110: quality ranking reduced needle metrics
     but lost AIW containment, so it was not promoted. Keep detailed research
     and worker instructions in Markdown; no central registry or validator yet.
-    The live WU-33 handoff remains unresolved. The pilot tested retrieval and
+    At the time of the pilot, the live WU-33 handoff was unresolved; the
+    Planner reconciled it later (item 13). The pilot tested retrieval and
     non-duplication against one completed experiment; assess more records only
     when future work demonstrates value.
 12. **Implemented as a fielded retrieval catalog.** Added
