@@ -22,7 +22,7 @@
   "locks": {},
   "next_unit": 41,
   "reservations": {},
-  "revision": 27,
+  "revision": 28,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -159,12 +159,16 @@
       "task": "MACP Phase 3 item 11: pilot a lightweight experiment record using completed G110 results; do not repeat experiments or run broad test tiers."
     },
     "worker-macp-phase3": {
-      "claims": [],
-      "closed": "2026-12-19 06:34:02 +0000",
+      "claims": [
+        "docs/negative-results-catalog.json"
+      ],
+      "closed": null,
       "notes": [
         "Previous Reviewer hat closed at prior review-macp-4 session; current hat Worker. Active G110 is N13-only and unrelated to MACP Phase 3. Its outcome record may be used as evidence without executing guidance. WU-33 remains unresolved. User explicitly directs no agent-mandated test tiers; only bounded file/reference/JSON/board validation. Planner-owned guidance index not claimed or edited.",
         "WU-40 complete. Phase 3 items 12–15 implemented/assessed and documented; detailed decisions in docs/macp-hardening-plan.md. No broad or agent-mandated test tier was run per user direction. WU-33 remains unresolved; no G110 lifecycle status changed. Review is pending.",
-        "WU-40 completed and review-ready; commits 4d5ee6a and 933b21a; no tier tests per user direction."
+        "WU-40 completed and review-ready; commits 4d5ee6a and 933b21a; no tier tests per user direction.",
+        "Resumed 2026-12-19 06:34:21 +0000 after 2026-12-19 06:34:02 +0000: Fix catalog source heading: point CUBE skinning record to its exact subsection",
+        "2026-12-19 06:34:21 +0000 reopened WU-40; archived verification/review cycle 1"
       ],
       "role": "worker",
       "started": "2026-12-19 06:27:07 +0000",
@@ -331,21 +335,27 @@
         "4d5ee6a",
         "933b21a"
       ],
-      "cycles": [],
+      "cycles": [
+        {
+          "review": null,
+          "verification": {
+            "at": "2026-12-19 06:34:02 +0000",
+            "board_revision": 27,
+            "commit": "933b21a",
+            "evidence": "Phase 3 items 12–15 dispositioned: added 14-record fielded negative-results JSON catalog and verified schema fields, unique IDs, source headings, and strict-Delaunay HAT retrieval; linked it from the Markdown index and knowledge index. G110 JSON separates guidance delivery (ACTIVE/conflicting acknowledgement evidence; live WU-33 remains unresolved) from mixed measured technical effectiveness. Compared G109 delivery/application with measured runtime improvements. Item 14 reuses existing current-mission, conversion-matrix and board summaries; no duplicate report. Last-100 commit path sample supports no further JSON migration without demonstrated error/reader benefit. Bounded JSON, link, retrieval, git diff, and board validation passed. No test tier run per user direction.",
+            "result": "Phase 3 items 12–15 dispositioned: added 14-record fielded negative-results JSON catalog and verified schema fields, unique IDs, source headings, and strict-Delaunay HAT retrieval; linked it from the Markdown index and knowledge index. G110 JSON separates guidance delivery (ACTIVE/conflicting acknowledgement evidence; live WU-33 remains unresolved) from mixed measured technical effectiveness. Compared G109 delivery/application with measured runtime improvements. Item 14 reuses existing current-mission, conversion-matrix and board summaries; no duplicate report. Last-100 commit path sample supports no further JSON migration without demonstrated error/reader benefit. Bounded JSON, link, retrieval, git diff, and board validation passed. No test tier run per user direction."
+          }
+        }
+      ],
       "evidence": [
-        "Phase 3 items 12–15 dispositioned: added 14-record fielded negative-results JSON catalog and verified schema fields, unique IDs, source headings, and strict-Delaunay HAT retrieval; linked it from the Markdown index and knowledge index. G110 JSON separates guidance delivery (ACTIVE/conflicting acknowledgement evidence; live WU-33 remains unresolved) from mixed measured technical effectiveness. Compared G109 delivery/application with measured runtime improvements. Item 14 reuses existing current-mission, conversion-matrix and board summaries; no duplicate report. Last-100 commit path sample supports no further JSON migration without demonstrated error/reader benefit. Bounded JSON, link, retrieval, git diff, and board validation passed. No test tier run per user direction."
+        "Phase 3 items 12–15 dispositioned: added 14-record fielded negative-results JSON catalog and verified schema fields, unique IDs, source headings, and strict-Delaunay HAT retrieval; linked it from the Markdown index and knowledge index. G110 JSON separates guidance delivery (ACTIVE/conflicting acknowledgement evidence; live WU-33 remains unresolved) from mixed measured technical effectiveness. Compared G109 delivery/application with measured runtime improvements. Item 14 reuses existing current-mission, conversion-matrix and board summaries; no duplicate report. Last-100 commit path sample supports no further JSON migration without demonstrated error/reader benefit. Bounded JSON, link, retrieval, git diff, and board validation passed. No test tier run per user direction.",
+        "Reopened after self-review found NEG-CUBE-MTS-SKINNING referenced its parent heading instead of the exact CUBE skinning subsection."
       ],
       "owner": "worker-macp-phase3",
       "review": null,
       "scope": "MACP Phase 3 items 12–15: negative-result retrieval, guidance effectiveness, evidence-derived closeout, JSON candidate reassessment",
-      "status": "complete",
-      "verification": {
-        "at": "2026-12-19 06:34:02 +0000",
-        "board_revision": 27,
-        "commit": "933b21a",
-        "evidence": "Phase 3 items 12–15 dispositioned: added 14-record fielded negative-results JSON catalog and verified schema fields, unique IDs, source headings, and strict-Delaunay HAT retrieval; linked it from the Markdown index and knowledge index. G110 JSON separates guidance delivery (ACTIVE/conflicting acknowledgement evidence; live WU-33 remains unresolved) from mixed measured technical effectiveness. Compared G109 delivery/application with measured runtime improvements. Item 14 reuses existing current-mission, conversion-matrix and board summaries; no duplicate report. Last-100 commit path sample supports no further JSON migration without demonstrated error/reader benefit. Bounded JSON, link, retrieval, git diff, and board validation passed. No test tier run per user direction.",
-        "result": "Phase 3 items 12–15 dispositioned: added 14-record fielded negative-results JSON catalog and verified schema fields, unique IDs, source headings, and strict-Delaunay HAT retrieval; linked it from the Markdown index and knowledge index. G110 JSON separates guidance delivery (ACTIVE/conflicting acknowledgement evidence; live WU-33 remains unresolved) from mixed measured technical effectiveness. Compared G109 delivery/application with measured runtime improvements. Item 14 reuses existing current-mission, conversion-matrix and board summaries; no duplicate report. Last-100 commit path sample supports no further JSON migration without demonstrated error/reader benefit. Bounded JSON, link, retrieval, git diff, and board validation passed. No test tier run per user direction."
-      }
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
