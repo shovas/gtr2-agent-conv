@@ -4871,6 +4871,19 @@ below is an executable next step; update the matching card/queue when it lands.
   `../gtr2-project-archive/conversion-reports/tracks/
   scgt_track_all_layouts_20261216.json`; synthetic batch + real detail-group
   tests in `tests/test_scgt_vehicle.py`. Old-schema AIW blockers unchanged.
+
+- **G111 feasibility probe 2026-12-19 (offline, no runtime, no rerun):** selected
+  ATLD.AIW (Road Atlanta Day, 460 wp/16 slots/lap 3590.02) -> converted layout
+  ATLN4 (Road Atlanta, 422 mesh refs, audit-clean, 0 missing MAS/meshes, AIW
+  blocked_old_schema) per archived partial draft/mapping/all-layouts reports.
+  Tool inventory found no ISI rFactor AIW/CAM editor or other GTR2-capable AIW
+  editor in reference paths/PATH; no unreviewed installer downloaded. Positive/
+  negative control and candidate generation blocked by missing tool. Feasibility
+  result: authoring workflow **not reproducible in this environment** (tool
+  unavailable). Report `../gtr2-project-archive/conversion-reports/tracks/
+  scgt_aiw_authoring_feasibility_g111_20261219.json` (manifest synced 2586).
+  Next decision needs Planner/user: provide approved editor path or formally
+  pause/close old-schema AIW synthesis as source-side blocked.
 - **AIW mapping parser/evidence 2026-12-16 (N32):** added `scgt_aiw_mapping.py`
   + quick `tests/test_scgt_aiw_mapping.py`. It parses all 29 Scene.mas `.aiw`
   members (27 track AIWs/13,809 waypoints, all declared counts match, 0 pointer
