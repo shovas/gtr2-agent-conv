@@ -1649,6 +1649,15 @@ material-aware context regenerated 2026-12-15 (N14 partial/completed classificat
 
 ## 7. Improvements & new ideas (backlog)
 
+- **TODO (future, project-wide) — Assess frequently agent-edited Markdown
+  for JSON migration.** After the [MACP pilot decision](macp-json-plan.md),
+  sample Git history for repeated edits, conflicts and correction commits.
+  Inspect structured sections of mission queues, indexes, coverage tables
+  and test counts. Separate narrative and append-only history from mutable
+  records. Rank candidates by preventable errors, reader compatibility and
+  migration cost. Record a keep, split or migrate decision with evidence for
+  each candidate before changing formats. No bulk migration is implied.
+
 - **Flaky timing test design fix (2026-12-16, planner #28; DONE §7 truth
   pass):** `tests.test_race07_whole_game.WholeGameTest.test_incremental_car_conversion`
   wall-clock assertion removed and replaced with direct incremental contract

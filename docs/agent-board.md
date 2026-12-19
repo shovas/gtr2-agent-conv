@@ -42,6 +42,6 @@ Active guidance: G110
 ## Planner MACP JSON feasibility — 2026-12-18 23:39:13 -0500
 
 - Previous Worker phase closed. Prompt classification: Planner, plan only plus general backlog item. Claims: docs/macp-json-plan.md, docs/current-mission.md §7, knowledge/INDEX.md, own board section.
-- Work units: assess frequently edited records and migration options, IN PROGRESS. No scratch.
+- Work units: assess frequently edited records and migration options, complete. No scratch.
 
-Lock: TEST | Planner targeted documentation checks | 2026-12-18 23:39:13 -0500
+- Closed 2026-12-18 23:40:10 -0500. TEST released. Targeted quick 11 passed in 2.915 s. Plan and §7 TODO only, no format migration.
