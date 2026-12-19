@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 42,
+  "next_unit": 43,
   "reservations": {},
-  "revision": 39,
+  "revision": 40,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -214,6 +214,17 @@
       "role": "worker",
       "started": "2026-12-19 06:14:09 +0000",
       "task": "MACP Phase 3 item 11: pilot a lightweight experiment record using completed G110 results; do not repeat experiments or run broad test tiers."
+    },
+    "worker-macp-bootstrap-prompt-20261219": {
+      "claims": [
+        "docs/multi-agent-cooperation-prompt.md",
+        "CHANGES.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-19 19:53:21 +0000",
+      "task": "Record reusable MACP bootstrap prompt with portable file inventory and clean-state cautions"
     },
     "worker-macp-phase3": {
       "claims": [],
@@ -484,6 +495,17 @@
         "evidence": "Quick 544 tests/63 modules, 0 failures, 0 errors, 8 skipped, 63.6s (budget warning, host load). AGENTS current-focus updated to reflect N2/N3/N9/N30 completed/classified and no ACTIVE Planner guidance; no new Planner plans found, no open handoffs/locks, mission backlog remains but no planner-assigned next WU (conversion priority per planner-next-macp).",
         "result": "Quick 544 tests/63 modules, 0 failures, 0 errors, 8 skipped, 63.6s (budget warning, host load). AGENTS current-focus updated to reflect N2/N3/N9/N30 completed/classified and no ACTIVE Planner guidance; no new Planner plans found, no open handoffs/locks, mission backlog remains but no planner-assigned next WU (conversion priority per planner-next-macp)."
       }
+    },
+    "WU-42": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-macp-bootstrap-prompt-20261219",
+      "review": null,
+      "scope": "Replace stale adoption prompt with current copy/adapt inventory and self-contained bootstrap prompt; preserve project-specific rules and existing MACP protocol details",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
