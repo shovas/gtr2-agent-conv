@@ -19,12 +19,29 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {},
+  "locks": {
+    "TEST": {
+      "owner": "planner-hardening",
+      "since": "2026-12-19 05:02:33 +0000"
+    }
+  },
   "next_unit": 36,
   "reservations": {},
-  "revision": 6,
+  "revision": 7,
   "schema_version": 1,
   "sessions": {
+    "planner-hardening": {
+      "claims": [
+        "docs/macp-hardening-plan.md",
+        "knowledge/INDEX.md",
+        "docs/current-mission.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-19 05:02:33 +0000",
+      "task": "Prior review closed. Record user-requested three-phase MACP hardening plan and prepare implementation handoff."
+    },
     "planner-json": {
       "claims": [],
       "closed": "2026-12-18 23:40:10 -0500",
