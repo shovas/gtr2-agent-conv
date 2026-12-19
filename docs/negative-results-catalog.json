@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "purpose": "Fielded retrieval metadata for investigations documented in negative-results-index.md. The Markdown index remains the detailed evidence source.",
+  "records": [
+    {
+      "id": "NEG-GMT-F0",
+      "simulators": ["GTR2", "ISI-based games"],
+      "formats": ["GMT"],
+      "subsystems": ["mesh decoding", "vertex records"],
+      "symptoms": ["f0 encoding unexplained"],
+      "hypotheses": ["f0 is a name hash", "f0 derives from simple material properties", "f0 is a vertex or index count", "f0 is a stream/material selector"],
+      "techniques": ["corpus correlation", "shuffled controls", "producer/consumer trace search"],
+      "reconsider_when": ["producer code or trace identifies a source field or lookup"],
+      "source": {"file": "negative-results-index.md", "heading": "1. GMT vertex `f0` exact encoding — unresolved"}
+    },
+    {
+      "id": "NEG-RACEGMT-COLUMN-4",
+      "simulators": ["GTR2", "ISI-based games"],
+      "formats": ["RaceGMT"],
+      "subsystems": ["mesh semantics", "triangle records"],
+      "symptoms": ["triangle column 4 has no identified geometric meaning"],
+      "hypotheses": ["column 4 is perimeter, edge length, area, UV metric, texture projection, or a simple linear combination"],
+      "techniques": ["per-record geometric feature extraction", "correlation and linear-fit comparison"],
+      "reconsider_when": ["a structurally distinct producer hypothesis or consumer trace becomes available"],
+      "source": {"file": "negative-results-index.md", "heading": "2. RaceGMT triangle column 4 — unresolved"}
+    },
+    {
+      "id": "NEG-REPLAY-SMALL-B",
+      "simulators": ["GTR2", "ISI-based games"],
+      "formats": ["replay telemetry"],
+      "subsystems": ["telemetry channel semantics"],
+      "symptoms": ["small_b channel meaning unknown"],
+      "hypotheses": ["small_b is fixed-point, smoothed steering, yaw/curvature, wheel speed, or a lagged channel"],
+      "techniques": ["quantization inspection", "correlation", "lag sweep"],
+      "reconsider_when": ["paired telemetry or serializer trace is found"],
+      "source": {"file": "negative-results-index.md", "heading": "3. Replay `small_b` — unresolved"}
+    },
+    {
+      "id": "NEG-CUBE-MTS-SKINNING",
+      "simulators": ["CUBE MTS corpus"],
+      "formats": ["MTS", "ANM", "GEN", "PM"],
+      "subsystems": ["skinned mesh geometry"],
+      "symptoms": ["CUBE skinned positions unavailable in the examined MTS data"],
+      "hypotheses": ["vertex positions or bone weights are stored in the available MTS streams, animations, or adjacent configs"],
+      "techniques": ["stream layout inspection", "skeleton/name correlation", "corpus and reference-project search"],
+      "reconsider_when": ["related releases, exporters, SDKs, or an engine-side skinning consumer expose the missing data"],
+      "source": {"file": "negative-results-index.md", "heading": "4b. CUBE MTS 4.20 geometry (historical entry, now resolved)"}
+    },
+    {
+      "id": "NEG-HAT-LEAF-FIELDS",
+      "simulators": ["GTR2", "GTL"],
+      "formats": ["HAT"],
+      "subsystems": ["terrain tree", "collision queries"],
+      "symptoms": ["non-index leaf fields and cached midpoint semantics unresolved"],
+      "hypotheses": ["extra fields encode height-plane coefficients or subdivision vertices"],
+      "techniques": ["spatial decoding", "correlation against fitted planes", "nearest-record and local-surface comparison"],
+      "reconsider_when": ["terrain-height or collision-query code is traced"],
+      "source": {"file": "negative-results-index.md", "heading": "5. HAT leaf non-index fields — unresolved"}
+    },
+    {
+      "id": "NEG-HAT-LATERAL-SAMPLING",
+      "simulators": ["GTR2"],
+      "formats": ["HAT", "AIW"],
+      "subsystems": ["terrain sampling", "HAT generation"],
+      "symptoms": ["AIW racing-line corridor does not cover the HAT terrain field or long-triangle tail"],
+      "hypotheses": ["samples at waypoint lateral offsets alone reproduce HAT coverage and tessellation"],
+      "techniques": ["segment projection", "lateral-width distributions", "tree-depth and leaf-perimeter analysis"],
+      "reconsider_when": ["lateral terrain heights or a producer-side tessellation rule become available"],
+      "source": {"file": "negative-results-index.md", "heading": "HAT lateral corridor sampling — insufficient alone (2026-11-29)"}
+    },
+    {
+      "id": "NEG-RUNTIME-CONFIGURATION-BLOCKERS",
+      "simulators": ["GTR2"],
+      "formats": ["Windows runtime configuration", "Wine/Proton setup"],
+      "subsystems": ["client startup", "UI input", "debugging"],
+      "symptoms": ["specific runtime configurations failed at startup, UI navigation, or debugging"],
+      "hypotheses": ["the tested failure proves a general Wine limitation", "the tested prefix, display, syscall, or debugger condition is the cause"],
+      "techniques": ["controlled configuration comparisons", "process and syscall traces", "fresh-prefix probes"],
+      "reconsider_when": ["new runtime/configuration evidence changes the explicitly scoped result; do not generalize beyond tested configurations"],
+      "source": {"file": "negative-results-index.md", "heading": "6. Runtime / client UI — configuration-specific blockers"}
+    },
+    {
+      "id": "NEG-GSC-ROAD-SHADER-RENAME",
+      "simulators": ["GSC"],
+      "formats": ["GMT material/shader names"],
+      "subsystems": ["road rendering"],
+      "symptoms": ["dominant road shader renders incorrectly after conversion"],
+      "hypotheses": ["renaming the source shader to a stock GTR2 material safely restores rendering"],
+      "techniques": ["bounded stock-name substitution and runtime comparison"],
+      "reconsider_when": ["shader parameter/state evidence or a newly verified compatible material mapping is found"],
+      "source": {"file": "negative-results-index.md", "heading": "8. Dominant GSC road shader has no safe stock rename — negative (2026-11-30)"}
+    },
+    {
+      "id": "NEG-VEHGEN-GLOBAL-MATERIAL",
+      "simulators": ["GSC"],
+      "formats": ["vehicle package", "GMT material"],
+      "subsystems": ["vehicle generation", "global materials"],
+      "symptoms": ["vehgen rejects converted-car global material names RPMLIGHT1/WHEEL_STYLE1"],
+      "hypotheses": ["renaming these materials to stock names preserves compatibility"],
+      "techniques": ["controlled package rebuild and client diagnostics"],
+      "reconsider_when": ["a consumer trace or verified material schema explains the required mapping"],
+      "source": {"file": "negative-results-index.md", "heading": "9. Converted-car vehgen global-material rejection (RPMLIGHT1 / WHEEL_STYLE1) — unresolved (2026-12-06)"}
+    },
+    {
+      "id": "NEG-GSC-TRACK-MESH-MAGIC",
+      "simulators": ["GSC"],
+      "formats": ["GMT"],
+      "subsystems": ["track mesh decoding"],
+      "symptoms": ["encrypted_no_submeshes reject classification"],
+      "hypotheses": ["rejected members are encrypted GMTs without submesh headers"],
+      "techniques": ["header/magic inspection and bounded corpus triage"],
+      "reconsider_when": ["not applicable to the old classification: the 0x20004031 magic fix superseded it; revisit only if current code reproduces rejects"],
+      "source": {"file": "negative-results-index.md", "heading": "10. GSC-family track mesh rejects: `encrypted_no_submeshes` (2026-12-15; superseded 2026-12-16 by 0x20004031 magic fix)"}
+    },
+    {
+      "id": "NEG-HAT-STRICT-DELAUNAY",
+      "simulators": ["GTR2"],
+      "formats": ["HAT"],
+      "subsystems": ["terrain triangulation"],
+      "symptoms": ["strict Delaunay triangulation does not reproduce real HAT leaves"],
+      "hypotheses": ["real HAT leaf triangles are generated by strict Delaunay triangulation"],
+      "techniques": ["empty-circumcircle checks on seeded real leaves and matched local-random controls"],
+      "reconsider_when": ["evidence shows the producer uses the documented bisection-node tree"],
+      "source": {"file": "negative-results-index.md", "heading": "Strict Delaunay HAT triangulation — negative (2026-11-28)"}
+    },
+    {
+      "id": "NEG-GSC-BLACK-TRACK-FRAME",
+      "simulators": ["GSC", "GTR2"],
+      "formats": ["GMT", "TRK", "GDB"],
+      "subsystems": ["track rendering", "lighting", "skybox"],
+      "symptoms": ["converted GSC track 3D world and cockpit silhouette render black"],
+      "hypotheses": ["missing Table A, TRK clear flag, GDB lighting keys, or direct light block explains the black frame"],
+      "techniques": ["one-factor sandbox edits", "screenshots", "runtime trace and session controls"],
+      "reconsider_when": ["a new rendering-state trace contradicts the verified skybox-normalization resolution"],
+      "source": {"file": "negative-results-index.md", "heading": "11. Converted GSC track 3D frame rendered black in Wine — RESOLVED by skybox normalization (2026-12-16)"}
+    },
+    {
+      "id": "NEG-VACUOUS-TRACK-VALIDATION",
+      "simulators": ["GTR2", "isiMotor conversions"],
+      "formats": ["TRK", "track package"],
+      "subsystems": ["package validation"],
+      "symptoms": ["validation passes synthesized empty TRKs without meaningful content"],
+      "hypotheses": ["successful archive creation or empty structural stubs prove a usable track package"],
+      "techniques": ["semantic validation controls", "empty-output fixture", "required-reference checks"],
+      "reconsider_when": ["validator gains semantic checks and a regression proves empty packages fail"],
+      "source": {"file": "negative-results-index.md", "heading": "12. Vacuous track-package validation — synthesized empty TRKs (2026-12-17)"}
+    },
+    {
+      "id": "NEG-PLAYABILITY-PHASE0",
+      "simulators": ["GTR2"],
+      "formats": ["runtime telemetry", "PLR", "input"],
+      "subsystems": ["runtime acceptance harness", "vehicle control"],
+      "symptoms": ["apparent wall contact and no-motion/AI-control diagnoses were contaminated by harness and telemetry artifacts"],
+      "hypotheses": ["cell4b wall contact, physics failure, or AI inability explain the observed telemetry"],
+      "techniques": ["forensic trace review", "mapping identity and cadence checks", "PLR/control audit", "positive and negative runtime controls"],
+      "reconsider_when": ["only after telemetry mapping, cadence, control settings, and input validity are independently verified"],
+      "source": {"file": "negative-results-index.md", "heading": "13. Playability Phase 0 forensic audit — cell4b wall hypothesis refuted, controller deadlock + telemetry map artifact (2026-12-18, G088)"}
+    }
+  ]
+}

@@ -67,16 +67,46 @@ phases are candidates, not a standing instruction to build more tooling.
     The live WU-33 handoff remains unresolved. The pilot tested retrieval and
     non-duplication against one completed experiment; assess more records only
     when future work demonstrates value.
-12. Index negative results by simulator, format, subsystem, symptom, hypothesis,
-    technique and reconsideration condition. Test retrieval on a known dead end.
-13. Link guidance to acknowledgement, application, verification and measured
-    outcomes. Keep delivery and effectiveness separate. Compare G109 timing
-    evidence with G110's geometry versus road-coverage trade-off.
-14. Derive periodic progress and close-out summaries from existing evidence.
-    Include changes, lessons, failures, uncertainties, next experiment and
-    sources. Compare source denominators, conversion, dependency resolution,
-    validation, runtime loading, playability and fidelity separately.
-15. Use the [project backlog](current-mission.md#7-improvements--new-ideas-backlog)
-    to reassess JSON candidates including the lifecycle registry, mission
-    queues, reviews and experiments. Require measurable gains over existing
-    checks. Preserve policy, reasoning and individual prompts in Markdown.
+12. **Implemented as a fielded retrieval catalog.** Added
+    [`negative-results-catalog.json`](negative-results-catalog.json) with
+    simulator, format, subsystem, symptom, hypothesis, technique,
+    reconsideration condition and source heading for 14 reusable investigations.
+    The Markdown index remains authoritative for detailed evidence. Lookup was
+    exercised against the known strict-Delaunay HAT dead end by format and
+    subsystem. New reusable entries update both views; no narrative was copied
+    into the catalog.
+13. **Delivery/effectiveness distinction recorded.** G109 is the successful
+    delivery case: Worker ACK→APPLIED and independent completion evidence are
+    in the [historical board archive](agent-board-archive-20261218.md#L5516);
+    the guidance's targeted corpus scan fell from 112.0 s to 14.5 s isolated,
+    and quick tier from 112.2 s to 58.1 s in the recorded run. G110 is the
+    technical-effectiveness contrast: quality metrics improved, but AIW XZ
+    containment regressed on both measured layouts, so the variant was not
+    promoted. Its guidance delivery remains **unresolved**: the index says
+    ACTIVE and live WU-33 remains an unresolved handoff despite conflicting
+    archived completion records. The experiment JSON now carries separate
+    `guidance_delivery` and `technical_effectiveness` fields; this does not
+    resolve WU-33 or change G110 lifecycle.
+14. **Assessed; no duplicate summary/generator added.** The authoritative
+    [mission status](current-mission.md#2-verified-state-updated-2026-12-15) and
+    [conversion matrix](conversion-matrix.md) already separate simulator/source
+    coverage, package/dependency resolution, structural validation, client
+    loading, playability and fidelity; mission §13.4 and the board's
+    `summary`/`pending` views cover priorities and MACP close-out evidence.
+    Adding another periodic report would duplicate frequently updated facts and
+    introduce drift. Continue updating those canonical sources with dated,
+    linked measurements; add a separate summary only if a concrete retrieval
+    gap appears.
+15. **JSON candidates reassessed; no second migration justified yet.** A
+    bounded last-100-commit filename count found: board JSON 24 commits;
+    guidance README 28; current mission 46; negative-results Markdown 22;
+    protocol 10; each experiment-record file 1. The board, reviews and
+    experiment outcomes already use structured JSON. The negative-results
+    catalog now supplies the missing fielded filter while retaining detailed
+    Markdown. Guidance README is frequently changed, but the edits are mostly
+    sequential lifecycle rows and no malformed-row/status divergence was found;
+    current mission edits combine substantial human-readable reasoning and
+    state. Frequency alone does not establish fewer errors or lower reader
+    cost. Keep those Markdown sources for now; reconsider guidance-index JSON
+    only if a real parse/consistency failure or measured editing benefit appears.
+    Preserve prompts, policy and technical reasoning in Markdown.

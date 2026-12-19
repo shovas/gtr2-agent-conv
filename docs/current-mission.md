@@ -1657,12 +1657,13 @@ material-aware context regenerated 2026-12-15 (N14 partial/completed classificat
   JSON experiment record linked to G110 evidence, its historical work unit,
   and the unresolved live handoff. Schema 2→3 migration preserves existing records;
   WU-33 remains unresolved and is never silently reassigned. A push alone
-  needs no follow-up board commit. Focused/quick/normal evidence is in §2.3
-  and the WU-38 board record; item 11 is documented under [experiment records](experiment-records/README.md).
+  needs no follow-up board commit. Phase 3 items 12–15 are now dispositioned:
+  a fielded negative-results catalog, separate guidance delivery/effectiveness
+  evidence, reuse of the existing mission/matrix/board summaries, and a
+  history-based JSON review with no additional migration justified yet.
+  Details and source evidence are in the [hardening plan](macp-hardening-plan.md).
   No real launches. Session IDs remain cooperative and reviewers must verify
-  evidence substance. Phase 3 items 12–15 remain deferred; prioritize
-  conversion unless a measured coordination bottleneck or missed research
-  justifies another specific follow-up.
+  evidence substance. Conversion remains the project priority.
 
 - **TODO (future, project-wide) — Assess frequently agent-edited Markdown
   for JSON migration.** After the [MACP pilot decision](macp-json-plan.md),

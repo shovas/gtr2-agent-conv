@@ -5,6 +5,23 @@
   "status": "complete",
   "outcome": "mixed",
   "domain": "N13 offline mesh-derived HAT generation",
+  "guidance_delivery": {
+    "guidance_id": "G110",
+    "published_status": "ACTIVE",
+    "worker_ack_application": "conflicting historical records; do not infer lifecycle completion",
+    "board_handoff": "WU-33 remains unresolved on the live board",
+    "evidence": [
+      "docs/planner-guidance/README.md",
+      "docs/agent-board.json handoffs.WU-33",
+      "docs/agent-board-archive-20261218.md WU-33 and G110 records"
+    ]
+  },
+  "technical_effectiveness": {
+    "result": "mixed",
+    "measured_effect": "Quality ranking reduced needle leaves and span metrics on Anderstorp and Donington but reduced AIW XZ containment on both layouts.",
+    "decision": "Not promoted; defaults unchanged.",
+    "evidence": "observations"
+  },
   "question": "Can deterministic geometry-aware candidate ranking reduce long, thin serialized HAT triangles without losing road-relevant coverage?",
   "hypotheses": [
     {

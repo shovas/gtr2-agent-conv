@@ -4,6 +4,10 @@ A searchable index of **rejected hypotheses** so future investigations do not
 repeat exhausted work. Each row states what was tested, the decisive evidence,
 and the condition that would justify revisiting it. Full experiment logs are in
 `docs/open-issues-research.md`; verified facts are in `docs/format-findings.md`.
+Fielded simulator/format/subsystem/symptom/hypothesis/technique retrieval is
+available in [`negative-results-catalog.json`](negative-results-catalog.json).
+This JSON file is a compact navigation catalog; the evidence and detailed
+interpretation remain here.
 
 ## 1. GMT vertex `f0` exact encoding — unresolved
 
@@ -247,6 +251,9 @@ either field.
    producer/consumer code, a new corpus, or a changed environment.
 4. Add a row here when a hypothesis is decisively rejected; include the
    discriminating measurement, not just "did not work".
+5. Add or update the matching record in `negative-results-catalog.json` when
+   the result is a reusable investigation. Keep the catalog descriptive and
+   link to this file as the evidence source; do not copy full result narratives.
 
 ## Strict Delaunay HAT triangulation — negative (2026-11-28)
 

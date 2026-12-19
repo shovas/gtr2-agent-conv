@@ -678,6 +678,13 @@ committed guidance authoritative.
   incorrect) or `SUPERSEDED` (replaced by newer guidance), with timestamps.
   The Worker never edits `docs/planner-guidance/**`; it writes only in its own
   board section/work-unit fields.
+- Guidance lifecycle records **delivery/application**; it is not a technical
+  success score. Record experimental or product effectiveness separately, with
+  measured outcomes and source links where available. A guidance prompt can be
+  correctly applied (`APPLIED`) while its hypothesis is refuted or its proposed
+  variant is rejected. Conversely, a promising result does not prove the
+  Worker acknowledged/applied the guidance or satisfy the independent review
+  gate. Keep unresolved delivery evidence unresolved.
 - Repeated ticks: if active guidance is already published and awaiting or
   under application, or is consumed and no new committed evidence warrants a
   new cycle, the Planner publishes nothing and makes no commit; report `no new
