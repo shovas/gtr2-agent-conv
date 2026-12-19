@@ -1653,14 +1653,16 @@ material-aware context regenerated 2026-12-15 (N14 partial/completed classificat
   from review `b00b880`. **Phases 1–2 complete (WU-36–38)**. Phase 2 adds
   pinned summary/pending/doctor views, safe handoff/lock/session diagnostics,
   commit- and board-revision-bound verification and independent review
-  records, and structured prior-cycle history. Schema 2→3 migration preserves
-  existing records;
+  records, and structured prior-cycle history. Phase 3 item 11 pilots one
+  JSON experiment record linked to G110 evidence, its historical work unit,
+  and the unresolved live handoff. Schema 2→3 migration preserves existing records;
   WU-33 remains unresolved and is never silently reassigned. A push alone
   needs no follow-up board commit. Focused/quick/normal evidence is in §2.3
-  and the WU-38 board record. No real launches. Session IDs remain cooperative
-  and reviewers must verify evidence substance. Phase 3 stays deferred;
-  prioritize conversion unless a measured coordination bottleneck or missed
-  research justifies a specific follow-up.
+  and the WU-38 board record; item 11 is documented under [experiment records](experiment-records/README.md).
+  No real launches. Session IDs remain cooperative and reviewers must verify
+  evidence substance. Phase 3 items 12–15 remain deferred; prioritize
+  conversion unless a measured coordination bottleneck or missed research
+  justifies another specific follow-up.
 
 - **TODO (future, project-wide) — Assess frequently agent-edited Markdown
   for JSON migration.** After the [MACP pilot decision](macp-json-plan.md),

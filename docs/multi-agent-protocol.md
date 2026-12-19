@@ -682,6 +682,27 @@ committed guidance authoritative.
   progress` / active-guidance status only. Duplicate guidance files or tick
   commits are protocol violations.
 
+### 3.4 Research experiment records
+
+Use a compact experiment record when a bounded investigation has competing
+hypotheses and a discriminator whose result should guide later work. Store one
+human-readable JSON file per experiment under `docs/experiment-records/`;
+the [README](experiment-records/README.md) defines the fields. Keep method,
+technical reasoning and worker instructions in Markdown. Link detailed reports,
+commits, Planner guidance and work units instead of copying them into the
+record. Do not create a central mutable registry or record every exploratory
+thought.
+
+Record the question, hypotheses and predictions, controls/discriminator,
+resource ceiling, observations, confidence, limitations, decision and
+conditions for reconsideration. Keep lifecycle (`planned`, `running`,
+`complete`, `stopped`) distinct from result (`supported`, `refuted`, `mixed`,
+`inconclusive`, `not_run`). A record is not evidence by itself: link the source
+report and state whether the record is prospective or retrospective. It cannot
+resolve an open handoff or imply independent review. The G110 HAT study is the
+retrospective format pilot; its result remains mixed and its `WU-33` handoff
+remains unresolved on the live board.
+
 ## 4. File claims and hot files
 
 - **One writer per file at a time** in the shared tree. Claim before editing;

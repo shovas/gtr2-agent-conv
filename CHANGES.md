@@ -2,6 +2,15 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-19 01:18:18 -0500 - Pilot per-experiment MACP research records
+
+- Added a lightweight per-experiment JSON record format and retrospectively
+  captured the G110 HAT ranking study, including its hypotheses, controls,
+  measured trade-off, confidence, limits and reconsideration conditions.
+- Linked the archived report, guidance, implementation commit and historical
+  WU-33 record. This does not resolve the separate live WU-33 handoff. No
+  experiment was rerun and no runtime or broad test tier was used.
+
 ## 2026-12-19 01:09:27 -0500 - Preserve MACP review cycles and clarify handoff/push recovery
 
 - MACP work-unit reopen now archives the current verification and review as a

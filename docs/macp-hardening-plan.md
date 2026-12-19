@@ -57,9 +57,16 @@ phases are candidates, not a standing instruction to build more tooling.
 
 ## Phase 3 — Research effectiveness
 
-11. Pilot experiment records with a question, competing hypotheses, evidence,
-    discriminator, predictions, resource ceiling, observations, confidence
-    and reconsideration conditions. Link existing reports and work units.
+11. **Pilot complete in WU-39.** Added one JSON file per experiment with
+    question, competing hypotheses/predictions, design/discriminator, resource
+    ceiling, observations, confidence, decision, limitations and reconsideration
+    conditions, linked to the original report, commit, guidance and historical
+    WU. Retrospectively recorded G110: quality ranking reduced needle metrics
+    but lost AIW containment, so it was not promoted. Keep detailed research
+    and worker instructions in Markdown; no central registry or validator yet.
+    The live WU-33 handoff remains unresolved. The pilot tested retrieval and
+    non-duplication against one completed experiment; assess more records only
+    when future work demonstrates value.
 12. Index negative results by simulator, format, subsystem, symptom, hypothesis,
     technique and reconsideration condition. Test retrieval on a known dead end.
 13. Link guidance to acknowledgement, application, verification and measured

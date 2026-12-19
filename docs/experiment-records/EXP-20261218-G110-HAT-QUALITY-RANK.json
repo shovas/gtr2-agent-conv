@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "id": "EXP-20261218-G110-HAT-QUALITY-RANK",
+  "title": "HAT triangle quality ranking versus AIW road coverage",
+  "status": "complete",
+  "outcome": "mixed",
+  "domain": "N13 offline mesh-derived HAT generation",
+  "question": "Can deterministic geometry-aware candidate ranking reduce long, thin serialized HAT triangles without losing road-relevant coverage?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "Ranking candidate triangles by shape quality improves the serialized leaf shape while preserving AIW waypoint coverage.",
+      "prediction": "Needle count and span decrease on the target and holdout, with no newly missed AIW points.",
+      "result": "Partially supported for shape metrics; refuted for the joint acceptance criterion because both controls lost AIW XZ containment points.",
+      "confidence": "high for the measured layouts and metrics; low for generalization beyond the two stock layouts"
+    },
+    {
+      "id": "H2",
+      "claim": "Under the fixed candidate cap, ranking for shape quality trades off against road-point coverage.",
+      "prediction": "The variant has fewer needle leaves but loses some baseline AIW containment points.",
+      "result": "Supported on Anderstorp and Donington; the candidate pool had fewer needles than index selection, but the fixed-cap quality selection lost coverage.",
+      "confidence": "high for the tested fixed-cap cases"
+    },
+    {
+      "id": "H3",
+      "claim": "XZ point-in-triangle containment alone can overstate road coverage when triangles bridge gaps or overlap stacked surfaces.",
+      "prediction": "Synthetic gap and overpass controls produce positive or ambiguous XZ containment despite not proving a single valid road surface.",
+      "result": "Supported as a measurement limitation; XZ containment remains diagnostic, not a road-fidelity proof.",
+      "confidence": "high for the synthetic counterexamples"
+    }
+  ],
+  "design": {
+    "baseline": "Existing deterministic index-order selection, rank=index, cluster_tolerance=0.0.",
+    "variant": "One deterministic quality rank: needle flag, then shorter span, then stable indices; apply the same ordering to refill candidates.",
+    "cases": [
+      {
+        "role": "target",
+        "layout": "Anderstorp",
+        "comparison": "baseline versus quality rank; compare serialized leaf safety and AIW XZ containment"
+      },
+      {
+        "role": "holdout",
+        "layout": "Donington",
+        "comparison": "baseline versus the same quality rank; do not tune against this layout"
+      },
+      {
+        "role": "control",
+        "layout": "Anderstorp",
+        "comparison": "generate_hat_from_aiw, a separate generation path"
+      },
+      {
+        "role": "measurement-validity controls",
+        "layout": "synthetic gap and overpass",
+        "comparison": "check whether XZ containment can misrepresent a bridge or stacked surface"
+      }
+    ],
+    "discriminator": "With identical inputs and caps, compare serialized needle count/span and AIW point containment between index and quality ranking. The variant is acceptable only if it improves the target without new missed road points, holdout regression, or synthetic false bridges.",
+    "settings": {
+      "max_samples": 4000,
+      "max_triangles": 20000,
+      "extract_min_normal_up": 0.5,
+      "extract_min_projected_area": 0.0001,
+      "sampler_min_normal_up": 0.0,
+      "sampler_min_projected_area": 0.0,
+      "cell_size": 25.0,
+      "selection": "median",
+      "sample_order": "template record order step-decimated (deterministic)",
+      "default_cluster_tolerance": 0.0
+    },
+    "resource_ceiling": {
+      "layouts": "two stock layouts (one target, one holdout), one AIW control, and synthetic validity controls",
+      "variants": 1,
+      "original_time_limit": "not recorded in the source guidance/report; no retrospective limit inferred",
+      "runtime_launches": 0,
+      "runtime_budget_changes": 0,
+      "full_parameter_sweep": false,
+      "default_promotion": false
+    }
+  },
+  "observations": {
+    "reproducer": "hat_adjacent_triangles returned the same 200 m-span, approximately 0.5 m-width triangle at edge_ratio 2.0 and 1.5; the ratio check does not reject this needle case.",
+    "anderstorp": {
+      "baseline": {
+        "aiw_hits": 616,
+        "aiw_waypoints": 1114,
+        "needle_leaves": 389,
+        "needle_fraction": 0.01945,
+        "p90_span_m": 35.01,
+        "max_span_m": 202.7293,
+        "degenerate_leaves": 0
+      },
+      "quality_rank": {
+        "aiw_hits": 515,
+        "aiw_waypoints": 1114,
+        "aiw_points_lost": 131,
+        "aiw_points_gained": 30,
+        "needle_leaves": 104,
+        "needle_fraction": 0.0052,
+        "p90_span_m": 25.43,
+        "max_span_m": 154.60,
+        "degenerate_leaves": 0
+      }
+    },
+    "donington_holdout": {
+      "baseline": {
+        "aiw_hits": 596,
+        "aiw_waypoints": 965,
+        "needle_leaves": 40,
+        "needle_fraction": 0.002,
+        "p90_span_m": 24.97,
+        "max_span_m": 147.25,
+        "degenerate_leaves": 0
+      },
+      "quality_rank": {
+        "aiw_hits": 588,
+        "aiw_waypoints": 965,
+        "aiw_points_lost": 62,
+        "aiw_points_gained": 54,
+        "needle_leaves": 13,
+        "needle_fraction": 0.00065,
+        "p90_span_m": 20.19,
+        "max_span_m": 147.25,
+        "degenerate_leaves": 0
+      }
+    },
+    "candidate_pool": {
+      "unique_candidates": 36383,
+      "needle_candidates": 541,
+      "needle_candidate_fraction": 0.01487,
+      "index_cap_needle_leaves": 389,
+      "quality_cap_needle_leaves": 104
+    },
+    "aiw_control": {
+      "needle_leaves": 21,
+      "aiw_hits": 632,
+      "aiw_waypoints": 1114
+    },
+    "negative_controls": [
+      "The synthetic gap is XZ-contained by a large triangle, so containment alone does not identify a true road surface.",
+      "The synthetic overpass has stacked surfaces with the same XZ; containment is ambiguous without surface identity."
+    ],
+    "tolerance_check": "cluster_tolerance=2.0 and 0.0 produced identical sample, needle and containment outcomes on Anderstorp. This single-layout result does not establish a generally safe tolerance."
+  },
+  "decision": {
+    "result": "Do not promote quality rank; keep rank=index as the default and quality rank opt-in.",
+    "reason": "The variant improved needle metrics but violated the acceptance condition of no newly missed AIW road points on both measured layouts.",
+    "next_direction": "Retain the regression cases. Reconsider only with a road-surface-aware coverage discriminator or a materially different candidate/cap strategy, then repeat on an independently paired non-stock source layout."
+  },
+  "confidence": {
+    "measured_shape_change": "high",
+    "measured_containment_regression": "high",
+    "generalization_to_other_simulators": "low; no non-stock paired layout was tested",
+    "runtime_or_playability_claim": "none; no runtime HAT load or driving validation"
+  },
+  "limitations": [
+    "XZ containment is a diagnostic and can produce gap-bridge or stacked-surface false positives.",
+    "The Race07/non-stock source case was not executed because a verified local source pairing was unavailable.",
+    "No runtime load, driving, or playability validation was performed.",
+    "The archived report records source_commit as 1c52529+working; the experiment implementation and final result are committed at fe998e3."
+  ],
+  "reconsider_if": [
+    "A verified non-stock AIW/TRK source pair becomes available.",
+    "A surface-aware road coverage discriminator can distinguish valid roads from gaps and stacked surfaces.",
+    "A revised cap or candidate strategy preserves baseline route coverage while improving needle metrics on target and independent holdout layouts."
+  ],
+  "links": {
+    "guidance": "../planner-guidance/G110-20261218-hat-leaf-coverage.md",
+    "pilot_report": {
+      "path": "../../../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g110_leaf_coverage_20261218.json",
+      "sha256": "2a6b3ad4f8da429705a3b286dde842d5f3630e93fd8235b1ba5db2e3d2baa23f"
+    },
+    "baseline_report": "../../../gtr2-project-archive/conversion-reports/tracks/hat_mesh_crosslayout_validation_20261218.json",
+    "mission_result": {
+      "path": "../current-mission.md",
+      "section": "§13.4.1, N13 row; G110 result"
+    },
+    "implementation_commit": "fe998e3",
+    "guidance_commit": "22b918f",
+    "regression_tests": "../../tests/test_hat_safety.py (tests.test_hat_safety 16 OK; detailed run history in the archived WU-33 board entry)",
+    "work_unit": {
+      "id": "WU-33",
+      "historical_record": "../agent-board-archive-20261218.md#L5554",
+      "live_board_state": "../agent-board.json handoff WU-33 remains unresolved; this retrospective record does not reconcile or close it"
+    }
+  }
+}
