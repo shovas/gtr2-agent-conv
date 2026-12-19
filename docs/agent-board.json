@@ -19,15 +19,10 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {
-    "TEST": {
-      "owner": "review-macp-4",
-      "since": "2026-12-19 04:58:22 +0000"
-    }
-  },
+  "locks": {},
   "next_unit": 36,
   "reservations": {},
-  "revision": 5,
+  "revision": 6,
   "schema_version": 1,
   "sessions": {
     "planner-json": {
@@ -65,9 +60,12 @@
     },
     "review-macp-4": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-19 04:59:04 +0000",
       "notes": [
-        "Targeted quick checks and in-memory reproductions only. No runtime or conversion."
+        "Targeted quick checks and in-memory reproductions only. No runtime or conversion.",
+        "Audit at d3e63ac. Disposable Git fixture accepted detached primary revision 2 then reverted to 1 on branch return. In memory: TEST and RUNTIME held concurrently, reserve through finish in one batch, overlapping offers blocked both acceptances and release, completion reused stale evidence, Worker claimed Planner index. Prioritize canonical branch and snapshot checks, lock compatibility, durable reservation phases, recoverable transfers and fresh completion evidence. No live runtime or transfer changes.",
+        "2026-12-19 04:59:04 +0000 released TEST: 20 focused checks passed in 5.891 s. Negative probes used disposable or in-memory state.",
+        "Protocol review delivered. No implementation edits or Worker review verdict."
       ],
       "role": "reviewer",
       "started": "2026-12-19 04:58:22 +0000",
