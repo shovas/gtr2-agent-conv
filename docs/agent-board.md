@@ -35,6 +35,6 @@ Active guidance: G110
 
 | Unit | Scope | Status | Commits | Evidence |
 |---|---|---|---|---|
-| WU-34 | Detect inconsistent live records and guidance | IN PROGRESS | pending | quick 508 in 43.3 s, 8 skips, 0 failures or errors. Final record pending |
+| WU-34 | Detect inconsistent live records and guidance | COMPLETE (review-ready) | c3fff5c | Quick 508 across 61 modules in 43.3 s, 8 skipped, 0 failures or errors. Focused 11 passed. Local lock contention and release verified. No multi-host test. |
 
-Lock: TEST | Worker WU-34 quick | 2026-12-18 23:36:37 -0500
+- Closed 2026-12-18 23:38:23 -0500. TEST released. Final focused checks 24 passed in 3.478 s. Repository scan passed.

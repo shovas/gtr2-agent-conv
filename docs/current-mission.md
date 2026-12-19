@@ -5726,6 +5726,12 @@ each verified change; commit coherent changes; push only on fresh explicit promp
 
 #### 13.4.4 Guards and no-go list
 
+- [MACP](multi-agent-protocol.md) §§3, 8 (2026-12-18, `8d54491`) centralize
+  claims on the primary [board](agent-board.md). Reserve attempts against the
+  shared scenario total before launch. Agent changes and restarts grant no
+  retries. WU-34 checks live records during quick testing. Verify remaining
+  attempts against mission evidence separately.
+
 - Never claim in-game/runtime acceptance from offline validation or claim
   native-Windows acceptance from Wine evidence; record offline, Wine-runtime,
   native-Windows and source-fidelity statuses separately. Runtime is locally
