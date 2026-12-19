@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 43,
   "reservations": {},
-  "revision": 43,
+  "revision": 44,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -138,6 +138,16 @@
       "role": "reviewer",
       "started": "2026-12-19 15:40:18 +0000",
       "task": "User-authorized self-review of MACP WU-39 and WU-40; review verdicts are explicitly non-independent"
+    },
+    "worker-20261219-blocker": {
+      "claims": [],
+      "closed": null,
+      "notes": [
+        "No ACTIVE planner guidance (README/index/board all empty). No handoffs/locks. Reviewed latest G110 (CONSUMED, mixed/not promoted) and planner-next-macp status. Most N1-N34 items DONE/CLASSIFIED; remaining open items are runtime/user-gated (N17/N18, N22 staging deletion), need planner-selected next technical direction (N13 post-G110, N32 AIW semantics), or are broad without a specific planner WU. Recording blocker report."
+      ],
+      "role": "worker",
+      "started": "2026-12-19 22:38:11 +0000",
+      "task": "Post-G110 check for new Planner plans/actionable work; record blocker report if none actionable"
     },
     "worker-20261219-focus": {
       "claims": [],
