@@ -27,7 +27,7 @@
   },
   "next_unit": 39,
   "reservations": {},
-  "revision": 14,
+  "revision": 15,
   "schema_version": 2,
   "sessions": {
     "planner-hardening": {
@@ -139,7 +139,8 @@
         "docs/macp-hardening-plan.md",
         "docs/current-mission.md",
         "docs/testing-protocol.md",
-        "CHANGES.md"
+        "CHANGES.md",
+        "AGENTS.md"
       ],
       "closed": null,
       "notes": [],
