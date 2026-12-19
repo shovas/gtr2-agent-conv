@@ -19,15 +19,10 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {
-    "TEST": {
-      "owner": "worker-39",
-      "since": "2026-12-19 06:14:09 +0000"
-    }
-  },
+  "locks": {},
   "next_unit": 40,
   "reservations": {},
-  "revision": 18,
+  "revision": 19,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -143,18 +138,12 @@
       "task": "Phase 2 continue: persist current verification and review revision per work unit; audit and close stale WU-33 handoff path."
     },
     "worker-39": {
-      "claims": [
-        "docs/experiment-records/README.md",
-        "docs/experiment-records/EXP-20261218-G110-HAT-QUALITY-RANK.json",
-        "docs/multi-agent-protocol.md",
-        "docs/macp-hardening-plan.md",
-        "docs/current-mission.md",
-        "knowledge/INDEX.md",
-        "CHANGES.md"
-      ],
-      "closed": null,
+      "claims": [],
+      "closed": "2026-12-19 06:19:40 +0000",
       "notes": [
-        "Planner selection: execute Phase 3 item 11; prefer per-experiment JSON files over guidance edits or extending the live board, using completed G110 as a retrospective pilot. G110 is N13-specific; this work links its existing result and does not execute its HAT instructions or runtime work. User explicitly requested no agent-mandated broad test tiers."
+        "Planner selection: execute Phase 3 item 11; prefer per-experiment JSON files over guidance edits or extending the live board, using completed G110 as a retrospective pilot. G110 is N13-specific; this work links its existing result and does not execute its HAT instructions or runtime work. User explicitly requested no agent-mandated broad test tiers.",
+        "2026-12-19 06:19:40 +0000 released TEST: bounded JSON/source/link/hash checks complete; no test tier run by user direction",
+        "WU-39 complete; MACP Phase 3 item 11 retrospective experiment-record pilot delivered. Later Phase 3 items remain deferred."
       ],
       "role": "worker",
       "started": "2026-12-19 06:14:09 +0000",
@@ -271,14 +260,24 @@
     },
     "WU-39": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "d0702ca"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "Retrospective G110 JSON record added at docs/experiment-records/EXP-20261218-G110-HAT-QUALITY-RANK.json. JSON parsed; required record fields/status checked; all cited files and commits exist; archived report SHA-256 matched. Record states mixed result, no quality-rank promotion, no runtime claim, no time ceiling recorded in source, and no non-stock case. Protocol §3.4, README, hardening plan item 11, mission §7 and knowledge index updated. No test tier or experiment rerun per user direction; no runtime launch."
+      ],
       "owner": "worker-39",
       "review": null,
       "scope": "Add per-experiment JSON records and a compact protocol pilot grounded in G110; link verified reports, commits, work-unit history, and residuals.",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-19 06:19:40 +0000",
+        "board_revision": 19,
+        "commit": "d0702ca",
+        "evidence": "Retrospective G110 JSON record added at docs/experiment-records/EXP-20261218-G110-HAT-QUALITY-RANK.json. JSON parsed; required record fields/status checked; all cited files and commits exist; archived report SHA-256 matched. Record states mixed result, no quality-rank promotion, no runtime claim, no time ceiling recorded in source, and no non-stock case. Protocol §3.4, README, hardening plan item 11, mission §7 and knowledge index updated. No test tier or experiment rerun per user direction; no runtime launch.",
+        "result": "Retrospective G110 JSON record added at docs/experiment-records/EXP-20261218-G110-HAT-QUALITY-RANK.json. JSON parsed; required record fields/status checked; all cited files and commits exist; archived report SHA-256 matched. Record states mixed result, no quality-rank promotion, no runtime claim, no time ceiling recorded in source, and no non-stock case. Protocol §3.4, README, hardening plan item 11, mission §7 and knowledge index updated. No test tier or experiment rerun per user direction; no runtime launch."
+      }
     }
   }
 }
