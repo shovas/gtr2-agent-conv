@@ -424,10 +424,10 @@ coverage. The helper's formal `review` action is only for a completed unit
 owned by another session.
 
 When no completed unit is available and a substantive progress check finds no
-meaningful Worker progress, or the Worker reports no executable next plan, use
-the committed bump loop in §3.6. A bump report, plan or response is a
-directional coordination record, never a completion verdict or substitute for
-work-unit evidence.
+meaningful Worker progress, or the Worker reports no applicable Planner plan
+or executable next action, use the committed bump loop in §3.6. A bump report,
+plan or response is a directional coordination record, never a completion
+verdict or substitute for work-unit evidence.
 
 Worker rules:
 - Declare `WU-<n>` on the board **before** starting it and update its status
@@ -750,15 +750,17 @@ change work-unit status, count as a formal review, or authorize work outside
 the mission, user instructions, budgets or locks. Use the existing JSON board
 notes and helper for concise reports and responses; publish a versioned
 guidance file under §3.3 when the plan warrants a standalone Worker prompt.
-Use one unique `BUMP-<session>-<number>` ID in the report, plan and response.
+Use one unique `BUMP-<worker-session>-<number>` ID in the report, plan and
+response.
 
 **Worker blocker report — Worker → Planner**
 
-- Report when the Worker cannot make meaningful progress on its assigned task,
-  is blocked on a decision or resource, or has no executable next action in
-  its assignment and the mission queue. Lack of new Planner guidance alone is
-  not a blocker when the mission queue or current assignment supplies an
-  executable task; proceed under §1.2.
+- Report when the Worker has no applicable Planner plan for its current task
+  or next decision, cannot make meaningful progress, is blocked on a decision
+  or resource, or has no executable next action in its assignment and the
+  mission queue. Missing Planner guidance is a report trigger, not a reason to
+  idle: if the mission queue or current assignment has executable work, proceed
+  under §1.2 while the Planner prepares a response.
 - Record `BLOCKER REPORT <BUMP-ID>` in the Worker's own board session notes
   using the board helper, so the report is committed. Include the affected
   work unit/mission card (or say no unit is active), last relevant commit and
@@ -796,12 +798,17 @@ Use one unique `BUMP-<session>-<number>` ID in the report, plan and response.
   Planner reviews this response commit at the next substantive cycle and
   records whether the Worker accepted or deviated from the plan. Record
   application and technical effectiveness only when subsequent evidence
-  supports those claims. If the response exposes a new blocker, start a new
-  bump ID; do not overwrite the earlier report/plan history.
+  supports those claims. Keep the plan current while the Worker is carrying
+  out the selected action; record `BUMP <BUMP-ID> RESULT` with evidence in the
+  next natural progress update when it is applied, refuted, inconclusive or
+  still blocked. Do not issue a duplicate plan while it is being reviewed or
+  applied. If new evidence materially invalidates it or exposes a new blocker,
+  start a new bump ID, reference the prior cycle and explain the change; never
+  overwrite the earlier report/plan history.
 - A bump response is coordination/research feedback, not a work-unit review
   verdict. Formal review remains gated by §3.1. If a current bump plan is
-  awaiting the Worker, do not publish a duplicate; the Worker may continue
-  non-conflicting executable work while the plan awaits review.
+  awaiting review or application, the Worker may continue non-conflicting
+  executable work while the plan remains current.
 
 ## 4. File claims and hot files
 
@@ -996,10 +1003,11 @@ A lock with no board update for >2h and no corresponding process
   Verifier rerun. It also checks
   guidance acknowledgement/deviation state and updates guidance status when
   applicable.
-- **Worker ↔ Planner bump loop:** a Worker unable to proceed commits a
-  `BLOCKER REPORT <BUMP-ID>` in its own board notes; the Planner reviews it
-  and commits a responsive `BUMP PLAN <BUMP-ID>` (board note or versioned
-  guidance). The Worker commits a substantive review/decision on that plan;
+- **Worker ↔ Planner bump loop:** a Worker without an applicable Planner plan
+  or unable to proceed commits a `BLOCKER REPORT <BUMP-ID>` in its own board
+  notes; the Planner reviews it and commits a responsive `BUMP PLAN <BUMP-ID>`
+  as a board note or versioned guidance. The Worker commits a substantive
+  review/decision on that plan;
   the Planner reviews that response on the next substantive cycle. This
   exchange is distinct from a completed-unit verdict and follows §3.6.
 - **Anyone → User:** blockers, role disputes, unknowable merge intent,

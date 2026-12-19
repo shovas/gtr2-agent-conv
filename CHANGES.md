@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-19 14:32:09 -0500 - Clarify MACP bump triggers and lifecycle
+
+- Require a Worker report when no applicable Planner plan exists, while
+  allowing executable mission work to continue. Keep a reviewed bump plan
+  current through its outcome to prevent duplicate plans.
+
 ## 2026-12-19 14:28:03 -0500 - Add reciprocal MACP progress bumps
 
 - Added a committed Worker blocker-report → Planner bump-plan → Worker plan
