@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 41,
   "reservations": {},
-  "revision": 37,
+  "revision": 38,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -127,6 +127,16 @@
       "role": "reviewer",
       "started": "2026-12-19 15:40:18 +0000",
       "task": "User-authorized self-review of MACP WU-39 and WU-40; review verdicts are explicitly non-independent"
+    },
+    "worker-20261219-focus": {
+      "claims": [],
+      "closed": null,
+      "notes": [
+        "No ACTIVE planner guidance (index+board). No open handoffs/locks. WU-33/G110 reconciled+consumed by Planner. Selecting small conversion-adjacent docs-truth fix: stale AGENTS Current focus marks N2/N3 as active though mission marks DONE/DONE-CLASSIFIED."
+      ],
+      "role": "worker",
+      "started": "2026-12-19 19:36:58 +0000",
+      "task": "Check for new Planner plans/work; perform bounded docs drift fix if actionable, else file blocker report"
     },
     "worker-34": {
       "claims": [],
