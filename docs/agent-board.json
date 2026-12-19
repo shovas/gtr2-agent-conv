@@ -22,7 +22,7 @@
   "locks": {},
   "next_unit": 41,
   "reservations": {},
-  "revision": 25,
+  "revision": 26,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -167,7 +167,8 @@
         "docs/experiment-records/EXP-20261218-G110-HAT-QUALITY-RANK.json",
         "docs/current-mission.md",
         "CHANGES.md",
-        "knowledge/INDEX.md"
+        "knowledge/INDEX.md",
+        "docs/negative-results-catalog.json"
       ],
       "closed": null,
       "notes": [
