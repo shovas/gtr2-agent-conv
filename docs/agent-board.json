@@ -22,7 +22,7 @@
   "locks": {},
   "next_unit": 41,
   "reservations": {},
-  "revision": 30,
+  "revision": 31,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -92,6 +92,16 @@
       "role": "reviewer",
       "started": "2026-12-19 04:58:22 +0000",
       "task": "User-requested end-to-end MACP audit at d3e63ac. Prior Planner closed. Self-review of prior changes, limited independence. No implementation edits."
+    },
+    "review-macp-closeout": {
+      "claims": [],
+      "closed": null,
+      "notes": [
+        "Role: Reviewer. Prior Worker WU-40 and Planner status sessions are closed. WU-39/40 are excluded from independent verdict because same primary agent authored them. User has explicitly prohibited agent-mandated test tiers; scope is source/diff/evidence inspection and existing board/JSON validation. G110 is N13-only, not MACP review guidance."
+      ],
+      "role": "reviewer",
+      "started": "2026-12-19 15:32:26 +0000",
+      "task": "Independent completion-gated review of MACP WU-34 through WU-38 and WU-33 handoff source reconciliation; no test tiers"
     },
     "worker-34": {
       "claims": [],
