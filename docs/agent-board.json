@@ -22,7 +22,7 @@
   "locks": {},
   "next_unit": 40,
   "reservations": {},
-  "revision": 22,
+  "revision": 23,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -154,7 +154,8 @@
         "WU-39 complete and review-ready; timestamp correction committed and linked.",
         "Resumed 2026-12-19 06:21:47 +0000 after 2026-12-19 06:20:28 +0000: Fix commit-list duplication discovered while recording WU-39 commit history",
         "2026-12-19 06:21:47 +0000 reopened WU-39; archived verification/review cycle 2",
-        "MACP helper follow-up: unit commit hashes append; a repeated hash duplicated WU-39 history. Make update idempotent and remove the duplicate on completion. No test tier or runtime work."
+        "MACP helper follow-up: unit commit hashes append; a repeated hash duplicated WU-39 history. Make update idempotent and remove the duplicate on completion. No test tier or runtime work.",
+        "Reconciled duplicate WU-39 commit reference; existing hashes de-duplicated in first-seen order by helper. No test tier run."
       ],
       "role": "worker",
       "started": "2026-12-19 06:14:09 +0000",
@@ -272,7 +273,6 @@
     "WU-39": {
       "blockers": [],
       "commits": [
-        "d0702ca",
         "d0702ca",
         "8f6a629"
       ],
