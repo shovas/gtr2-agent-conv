@@ -5592,3 +5592,9 @@ board/work-unit evidence (§§3.2–3.3).
 - Claims: docs/multi-agent-protocol.md, AGENTS.md and this entry. TEST LOCK quick.
 - Work units: define MACP for prompts and project references, IN PROGRESS.
 - 2026-12-18 23:28:24 -0500 DONE. TEST lock released. Quick 508 tests across 61 modules in 42.8 s, 8 skips, zero failures or errors.
+
+## Planner MACP review — 2026-12-18 23:33:22 -0500
+
+- Previous acronym update closed. Prompt classification: Planner / Reviewer, protocol audit at 04c9bb2. Own entry only, no locks or scratch.
+- Work units: review consistency and recent coordination evidence, IN PROGRESS.
+- 2026-12-18 23:33:36 -0500 DONE. Static review of §§2–8 against AGENTS, mission, board and guidance guard. Confirmed G110 index gap at 22b918f closed by 3e6c7ae. WU-33 status ambiguous, no unit verdict. Recommendations returned to user. No tests or locks.
