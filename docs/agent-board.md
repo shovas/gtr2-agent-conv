@@ -30,11 +30,11 @@ Active guidance: G110
 
 ## Worker MACP guards — 2026-12-18 23:36:37 -0500
 
-- Previous hat: Planner closed. Prompt classification: Worker implementation of requested validation. Claims: tests/test_planner_guidance.py, tests/test_docs_consistency.py and own board section. G110 unrelated.
+- Previous hat: Planner closed. Prompt classification: Worker implementation of requested validation. Claims: tests/test_planner_guidance.py, tests/test_docs_consistency.py and own board section. Added claim for docs/current-mission.md §13.4.4. G110 unrelated.
 - Work units
 
 | Unit | Scope | Status | Commits | Evidence |
 |---|---|---|---|---|
-| WU-34 | Detect inconsistent live records and guidance | IN PROGRESS | pending | quick and negative fixtures planned |
+| WU-34 | Detect inconsistent live records and guidance | IN PROGRESS | pending | quick 508 in 43.3 s, 8 skips, 0 failures or errors. Final record pending |
 
 Lock: TEST | Worker WU-34 quick | 2026-12-18 23:36:37 -0500

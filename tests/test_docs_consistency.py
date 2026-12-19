@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import conversion_status as cs  # noqa: E402
+from tests.test_planner_guidance import check_live_board  # noqa: E402
 
 ARCHIVE = ROOT.parent / "gtr2-project-archive"
 
@@ -91,6 +92,8 @@ class DocsTruthTest(unittest.TestCase):
         # agents are implicitly aware of role hats / board claims.
         self.assertIn("docs/multi-agent-protocol.md", agents)
         self.assertIn("docs/agent-board.md", agents)
+        check_live_board(_read("docs/agent-board.md"),
+                         _read("docs/planner-guidance/README.md"))
         self.assertLess(agents.index("docs/multi-agent-protocol.md"), 4000)
 
     def test_simulator_coverage_rows_current(self):
