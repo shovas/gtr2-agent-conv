@@ -22,7 +22,7 @@
   "locks": {},
   "next_unit": 41,
   "reservations": {},
-  "revision": 31,
+  "revision": 32,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -97,7 +97,12 @@
       "claims": [],
       "closed": null,
       "notes": [
-        "Role: Reviewer. Prior Worker WU-40 and Planner status sessions are closed. WU-39/40 are excluded from independent verdict because same primary agent authored them. User has explicitly prohibited agent-mandated test tiers; scope is source/diff/evidence inspection and existing board/JSON validation. G110 is N13-only, not MACP review guidance."
+        "Role: Reviewer. Prior Worker WU-40 and Planner status sessions are closed. WU-39/40 are excluded from independent verdict because same primary agent authored them. User has explicitly prohibited agent-mandated test tiers; scope is source/diff/evidence inspection and existing board/JSON validation. G110 is N13-only, not MACP review guidance.",
+        "WU-34 review accepted at c3fff5c. Static diff and recorded evidence match declared scope; no unresolved completion issue.",
+        "WU-35 review accepted at 080c0e2. Migration rationale, recovery, known external-consumer/multi-host limits are documented; no unresolved completion issue.",
+        "WU-36 review accepted at 170222d40c7be5db4aee582516572e3a410daafa. Scope and recorded evidence align; runtime remains fixture-only as documented.",
+        "WU-37 review accepted at 48f1ebf. Read-only behavior and safe diagnostic actions match the unit scope.",
+        "WU-38 review accepted at 2e2d3d1. Its explicit non-reassignment of WU-33 is correct. WU-33 remains separately unresolved; this verdict does not resolve it."
       ],
       "role": "reviewer",
       "started": "2026-12-19 15:32:26 +0000",
@@ -207,7 +212,13 @@
         "Quick 508 across 61 modules in 43.3 s, 8 skipped, 0 failures or errors. Focused 11 passed. Local lock contention and release verified. No multi-host test."
       ],
       "owner": "worker-34",
-      "review": null,
+      "review": {
+        "at": "2026-12-19 15:35:57 +0000",
+        "board_revision": 32,
+        "commit": "c3fff5c",
+        "evidence": "Reviewed c3fff5c diff: live board/guidance guard checks malformed and duplicate records, unit completion evidence, timestamps/locks, and index/file/status consistency; docs consistency invokes the same guard. Negative fixtures cover hidden/malformed records. Worker-recorded quick/focused evidence is in scope; no tests rerun per user direction.",
+        "verdict": "accepted"
+      },
       "scope": "Detect inconsistent live records and guidance",
       "status": "complete",
       "verification": {
@@ -229,7 +240,13 @@
         "Quick 520/63, 41.5 s, 8 skips. Normal 738/86, 468.1 s, 10 skips. Zero failures/errors. Focused 33 passed after test identity change. Baseline and both worktree views matched. See docs/macp-json-plan.md. External consumers and multi-host locking unverified."
       ],
       "owner": "worker-35",
-      "review": null,
+      "review": {
+        "at": "2026-12-19 15:35:57 +0000",
+        "board_revision": 32,
+        "commit": "080c0e2",
+        "evidence": "Reviewed 080c0e2 board migration, helper, protocol, recovery plan and test changes. JSON schema and atomic board-only updates address the documented malformed Markdown/pipe failures; primary/linked worktree behavior, migration preservation and failed-commit recovery are covered in worker-recorded focused/quick/normal evidence. External consumers and multi-host locking remain explicitly unverified and outside demonstrated acceptance; no tests rerun per user direction.",
+        "verdict": "accepted"
+      },
       "scope": "Validate and migrate MACP live board",
       "status": "complete",
       "verification": {
@@ -250,7 +267,13 @@
         "2026-12-19 Phase 1: 27 focused checks passed in 3.173 s. Quick 527/63 in 235.8 s, 8 skips. Normal 745/86 in 646.6 s, 10 skips. Both over target, zero failures/errors. docs/current-mission.md §§2.3 and 7. Fixture-only runtime, no live attempts. Independent review pending."
       ],
       "owner": "worker-36",
-      "review": null,
+      "review": {
+        "at": "2026-12-19 15:35:57 +0000",
+        "board_revision": 32,
+        "commit": "170222d40c7be5db4aee582516572e3a410daafa",
+        "evidence": "Reviewed 170222d40c7be5db4aee582516572e3a410daafa changes to primary-branch/snapshot checks, TEST/RUNTIME exclusion, transfer recovery, role-exclusive claims, staged runtime accounting, and fresh completion evidence. The fixtures and worker-recorded focused/quick/normal runs correspond to the declared safety scope; no live runtime attempts or tests rerun per user direction.",
+        "verdict": "accepted"
+      },
       "scope": "MACP Phase 1. Reproduce and guard primary branch, reads, locks, runtime stages, role claims, transfers and evidence.",
       "status": "complete",
       "verification": {
@@ -271,7 +294,13 @@
         "Quick 540/63 in 73.7 s, 8 skipped, 0 failures/errors. Focused 40 passed, final 3.542 s. CLI summary/pending/doctor shared head 233d18a5 revision 11. Normal not run for read-only views. Repository safety scan passed."
       ],
       "owner": "worker-37",
-      "review": null,
+      "review": {
+        "at": "2026-12-19 15:35:57 +0000",
+        "board_revision": 32,
+        "commit": "48f1ebf",
+        "evidence": "Reviewed 48f1ebf: summary/pending/doctor consume pinned read-only views; diagnostics distinguish open handoff/unavailable parties and stale locks without reassigning or releasing; focused and quick evidence is recorded by the Worker. No tests rerun per user direction.",
+        "verdict": "accepted"
+      },
       "scope": "Phase 2. Provide actionable summary, pending and diagnostic views, distinguish stale locks from abandonment, track verifications by revision.",
       "status": "complete",
       "verification": {
@@ -293,7 +322,13 @@
         "2026-12-19: focused MACP/docs/guidance 44 passed (3.562 s) after live schema migration; quick 544 tests/63 modules, 0 failures/errors, 8 skips, 61.6 s; normal 762/86, 0 failures/errors, 10 skips, 465.6 s. Both suites exceeded wall targets. Board schema 2→3 migrated to revision 16; validate passed; doctor identifies WU-33 closed owner and warns never reassign. No live runtime/conversion. G110 unrelated."
       ],
       "owner": "worker-38",
-      "review": null,
+      "review": {
+        "at": "2026-12-19 15:35:57 +0000",
+        "board_revision": 32,
+        "commit": "2e2d3d1",
+        "evidence": "Reviewed 2233d6f plus 2e2d3d1: verification/review bind to implementation commit and board revision; reopen archives the prior pair and completion requires fresh evidence; schema-2 migration preserves existing verification/review fields while initializing cycle history; doctor identifies WU-33 without reassigning. Worker-recorded focused/quick/normal evidence covers migration and state transitions. WU-33 remains unresolved by design; no tests rerun per user direction.",
+        "verdict": "accepted"
+      },
       "scope": "Add revision-bound verification and review outcomes, immutable cycle history; doctor guided WU-33 recovery.",
       "status": "complete",
       "verification": {
