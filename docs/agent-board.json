@@ -22,7 +22,7 @@
   "locks": {},
   "next_unit": 41,
   "reservations": {},
-  "revision": 32,
+  "revision": 33,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -95,14 +95,16 @@
     },
     "review-macp-closeout": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-19 15:36:49 +0000",
       "notes": [
         "Role: Reviewer. Prior Worker WU-40 and Planner status sessions are closed. WU-39/40 are excluded from independent verdict because same primary agent authored them. User has explicitly prohibited agent-mandated test tiers; scope is source/diff/evidence inspection and existing board/JSON validation. G110 is N13-only, not MACP review guidance.",
         "WU-34 review accepted at c3fff5c. Static diff and recorded evidence match declared scope; no unresolved completion issue.",
         "WU-35 review accepted at 080c0e2. Migration rationale, recovery, known external-consumer/multi-host limits are documented; no unresolved completion issue.",
         "WU-36 review accepted at 170222d40c7be5db4aee582516572e3a410daafa. Scope and recorded evidence align; runtime remains fixture-only as documented.",
         "WU-37 review accepted at 48f1ebf. Read-only behavior and safe diagnostic actions match the unit scope.",
-        "WU-38 review accepted at 2e2d3d1. Its explicit non-reassignment of WU-33 is correct. WU-33 remains separately unresolved; this verdict does not resolve it."
+        "WU-38 review accepted at 2e2d3d1. Its explicit non-reassignment of WU-33 is correct. WU-33 remains separately unresolved; this verdict does not resolve it.",
+        "Close-out limits: WU-33 cannot be answered or reassigned because the named recipient original-worker-33 has no live board session; doctor explicitly says ask user to identify parties. WU-39 and WU-40 are excluded from completion-gated review because this primary agent authored them; no independent reviewer is available in the live agent roster. No tests run. The only remaining gates require a named recipient/independent reviewer.",
+        "Independent review accepted WU-34 through WU-38. WU-33 remains with unavailable named recipient; WU-39 and WU-40 await a different reviewer. No test tiers run per user direction."
       ],
       "role": "reviewer",
       "started": "2026-12-19 15:32:26 +0000",
