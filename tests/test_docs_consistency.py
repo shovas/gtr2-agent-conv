@@ -91,8 +91,8 @@ class DocsTruthTest(unittest.TestCase):
         # instructions every session auto-loads (top of AGENTS.md), so all
         # agents are implicitly aware of role hats / board claims.
         self.assertIn("docs/multi-agent-protocol.md", agents)
-        self.assertIn("docs/agent-board.md", agents)
-        check_live_board(_read("docs/agent-board.md"),
+        self.assertIn("docs/agent-board.json", agents)
+        check_live_board(_read("docs/agent-board.json"),
                          _read("docs/planner-guidance/README.md"))
         self.assertLess(agents.index("docs/multi-agent-protocol.md"), 4000)
 

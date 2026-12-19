@@ -1,0 +1,116 @@
+{
+  "budgets": {
+    "E5": {
+      "limit": 4,
+      "source": "docs/current-mission.md §13.4.3 Velopark 4/4 spent, no retry",
+      "used": 4
+    },
+    "pit-in": {
+      "limit": 4,
+      "source": "docs/current-mission.md §13.4.3 Velopark 4/4 spent, no retry",
+      "used": 4
+    }
+  },
+  "handoffs": {
+    "WU-33": {
+      "evidence": "- WU-33 / G110, Worker clarification needed. [Original record](agent-board-archive-20261218.md#L5540)\n  says DONE with normal pending. Commit `fe998e3` reports normal complete.\n  Owner should reconcile the result, final hash, non-stock deviation and\n  status per §3.1. No review verdict. Old TEST lock declared stale and\n  released in the [protocol revision](agent-board-archive-20261218.md#L5586).",
+      "owner": "planner-macp",
+      "paths": [],
+      "recipient": "original-worker-33"
+    }
+  },
+  "locks": {
+    "TEST": {
+      "owner": "worker-35",
+      "since": "2026-12-18 23:42:06 -0500"
+    }
+  },
+  "next_unit": 36,
+  "reservations": {},
+  "revision": 1,
+  "schema_version": 1,
+  "sessions": {
+    "planner-json": {
+      "claims": [],
+      "closed": "2026-12-18 23:40:10 -0500",
+      "notes": [
+        "43f827f. TEST released. Targeted quick 11 passed in 2.915 s. Plan and §7 TODO only."
+      ],
+      "role": "planner",
+      "started": "2026-12-18 23:39:13 -0500",
+      "task": "MACP JSON feasibility"
+    },
+    "planner-macp": {
+      "claims": [],
+      "closed": "2026-12-18 23:36:37 -0500",
+      "notes": [
+        "8d54491. Targeted quick docs and guidance 11 passed in 2.703 s, archive byte-identical, repository scan passed. TEST released.",
+        "WU-32 accepted in review #88. Consult docs/agent-board-archive-20261218.md for prior evidence and review ranges."
+      ],
+      "role": "planner",
+      "started": "2026-12-18 23:34:44 -0500",
+      "task": "MACP implementation"
+    },
+    "worker-34": {
+      "claims": [],
+      "closed": "2026-12-18 23:38:23 -0500",
+      "notes": [
+        "515d300. TEST released. Final focused checks 24 passed in 3.478 s. Repository scan passed."
+      ],
+      "role": "worker",
+      "started": "2026-12-18 23:36:37 -0500",
+      "task": "MACP consistency checks"
+    },
+    "worker-35": {
+      "claims": [
+        "macp_board.py",
+        "docs/agent-board.md",
+        "docs/multi-agent-protocol.md",
+        "docs/macp-json-plan.md",
+        "docs/current-mission.md",
+        "AGENTS.md",
+        "WISDOM.md",
+        "knowledge/INDEX.md",
+        "tests/test_macp_board.py",
+        "tests/test_planner_guidance.py",
+        "tests/test_docs_consistency.py",
+        "run_tests.py",
+        "docs/testing-protocol.md",
+        "CHANGES.md",
+        "FEATURES.md",
+        "CAPABILITIES.md"
+      ],
+      "closed": null,
+      "notes": [
+        "Previous Planner phase closed. G110 unrelated. Markdown source snapshot 3d23873:docs/agent-board.md, including historical claims and handoffs."
+      ],
+      "role": "worker",
+      "started": "2026-12-18 23:42:06 -0500",
+      "task": "Execute MACP JSON migration"
+    }
+  },
+  "units": {
+    "WU-34": {
+      "blockers": [],
+      "commits": [
+        "c3fff5c"
+      ],
+      "evidence": [
+        "Quick 508 across 61 modules in 43.3 s, 8 skipped, 0 failures or errors. Focused 11 passed. Local lock contention and release verified. No multi-host test."
+      ],
+      "owner": "worker-34",
+      "scope": "Detect inconsistent live records and guidance",
+      "status": "complete"
+    },
+    "WU-35": {
+      "blockers": [],
+      "commits": [],
+      "evidence": [
+        "Pilot and quick/normal planned"
+      ],
+      "owner": "worker-35",
+      "scope": "Validate and migrate MACP live board",
+      "status": "in_progress"
+    }
+  }
+}

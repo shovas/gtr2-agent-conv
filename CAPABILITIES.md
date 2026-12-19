@@ -2,6 +2,13 @@
 
 Lower-level, technical capability inventory. Status reflects evidence in code/tests/docs, not aspirational goals.
 
+The [MACP board](docs/agent-board.json) uses a Python standard-library helper,
+Git and local POSIX locking. Linked worktrees share the primary snapshot.
+An update checks the declared owner and expected revision, then replaces
+the file and commits only that path with `--apply`. Session IDs rely on
+cooperating agents. No cross-host lock service, identity authentication or
+runtime launcher is provided. See [MACP §§3 and 8](docs/multi-agent-protocol.md).
+
 Reference corpora are resolved by `corpus_paths.CORPUS_ROOT` from either `../X`
 or `../isimotor/X` (both read-only); corpus-backed tests skip when absent.
 

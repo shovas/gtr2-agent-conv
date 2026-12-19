@@ -1,11 +1,63 @@
-# MACP live records — proposed JSON migration
+# MACP live records — JSON migration decision
 
-**Decision requested, 2026-12-18.** Pilot the [live board](agent-board.md)
-first. Keep the [MACP](multi-agent-protocol.md) in Markdown. This proposal
-does not change any live paths, rules or automation. It is not an active
-Worker assignment.
+**Board adopted for WU-35.** Use [the primary board](agent-board.json) via
+`python3 macp_board.py status` and [MACP §3](multi-agent-protocol.md).
+The migration baseline is `3d23873:docs/agent-board.md`. The original plan
+below is retained for rationale and rollback. Its example is illustrative.
 
-## Why start with the board?
+## Pilot results
+
+- The old guard accepted a missing opening delimiter that hid a unit and a
+  TEST owner with no session. It rejected missing completion evidence and
+  rejected a valid literal pipe in prose. The candidate rejects dangling
+  owners, duplicate keys, missing evidence and malformed objects. It
+  preserves Unicode and pipes. This justifies changing the live records.
+- One atomic batch replaces separate edits to session, unit and lock
+  sections. A new session requires a status read, an optional preview and
+  one apply. A single note changes its notes array and revision. Formatted
+  JSON costs more lines than a Markdown row. Existing records keep stable
+  ordering, and a targeted edit leaves unrelated data unchanged.
+- [Tests](../tests/test_macp_board.py) exercise a pair of competing writers
+  from linked worktrees, stale release, staged unrelated changes, an
+  interrupted replacement, a failed commit, transfers, exhausted attempts
+  and lock expiry. Expiry only warns. A failed commit leaves a dirty board
+  and further updates stop.
+- Migration retained four sessions, both numbered rows, the outstanding
+  WU-33 question and its archive references, the active TEST claim and
+  the two exhausted 4/4 scenarios. The board itself is protected by the
+  helper. The remaining exact file claims replace the old shorthand.
+  Closed claims remain in the baseline. The new keys for past sessions and
+  the original WU-33 recipient are migration labels. No review was inferred.
+- The [guidance registry](planner-guidance/README.md) remains Markdown.
+  G109 went through acknowledgement, application and consumption in
+  `3782f31` and `3e6c7ae`. The current checks enforce index/file agreement.
+  Reading active IDs directly from the committed index eliminates duplicate
+  board edits. Revisit a JSON registry if a subsequent handoff demonstrates
+  recurring lifecycle drift. Do not rewrite archived prompts.
+- Repository readers were inspected and updated. The historical adoption
+  prompt for other projects remains an example. External prompts could not
+  be exhaustively verified. Keep the navigation page for old links.
+
+## Recovery
+
+If an update fails after replacement, pause writers and inspect the primary
+working file, index and HEAD. Compare the requested revision and actor with
+the actual diff. With the owner, validate the candidate and finish the
+board-only commit under §3. A stale caller must fetch fresh status and
+rebuild its actions. Never silently discard another writer's update.
+
+For a format rollback, pause writers under §3, export the latest JSON with
+its revision and compare it against the first snapshot. Start from
+`git show 3d23873:docs/agent-board.md` in private scratch. Reconcile every
+changed record, preserving IDs, lock times, attempt history, reservations
+and open questions. Escape pipes and newlines in Markdown table cells.
+Retain a verbatim dated copy of the latest JSON. Check the older reader
+against that candidate, then switch readers and board in one reviewed
+commit. Resolve any unknown resource owner or balance before resuming.
+
+## Original plan (2026-12-18)
+
+### Why start with the board?
 
 Git history at `515d300` shows the following path appearances. Reproduce with
 `git log -100 --name-only --format='' 515d300` and repeat at `515d300~100`,
@@ -31,7 +83,7 @@ locks and handoffs. Separate files per agent reduce overlapping diffs but
 make duplicate claims and cross-agent transfers harder to check atomically.
 Defer splitting unless measured contention survives the pilot.
 
-## Proposed contract
+### Proposed contract
 
 Use `docs/agent-board.json` as the only editable live board after cutover.
 Keep the old path as a short, stable navigation page for existing links.
@@ -82,7 +134,7 @@ against the prior snapshot separately from shape validation. For example:
 - Keep guidance IDs and acknowledgements linked to the committed index.
   Derive active IDs from that index. Do not maintain another editable list.
 
-## Pilot and decision gates
+### Pilot and decision gates
 
 1. **Inventory readers.** Start with AGENTS.md, WISDOM.md, MACP §§2–5 and 8,
    the knowledge index, mission §13.4.4, guidance README and the two tests

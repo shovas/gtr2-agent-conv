@@ -9,8 +9,9 @@ keep tooling lightweight and document additions here.
 **MACP** means the **Multi-Agent Cooperation Protocol** (`docs/multi-agent-protocol.md`).
 **Before any task, read `docs/multi-agent-protocol.md`,
 `docs/planner-guidance/README.md` (and any ACTIVE guidance applicable to your
-scope), and claim your entry on the primary worktree’s `docs/agent-board.md`
-under the shared MACP lock (§3).** Read-only scheduled no-ops skip the entry
+scope), and claim your entry on the primary worktree’s `docs/agent-board.json` via
+`python3 macp_board.py status` then `python3 macp_board.py update`
+(the helper takes the shared MACP lock, §3).** Read-only scheduled no-ops skip the entry
 (§2). Push coordination defers the entry until the window closes (§7). Multiple agents may
 work in this tree concurrently. The **Planner** is the Strategic Research and
 Planning Agent (§3.2), an independent strategist, researcher, architect and
@@ -18,7 +19,8 @@ scientific advisor. Leave implementation to Workers. Publish guidance only
 when it can materially improve Worker decisions. Keep completion-gated
 review verdicts (§3.1) separate from forward technical guidance (§§3.2–3.3).
 Write guidance only as complete versioned files
-under `docs/planner-guidance/`. Publish file, index and board atomically (§3.3).
+under `docs/planner-guidance/`. Publish file and index atomically (§3.3).
+Board status derives active guidance from the committed index.
 Verify Worker acknowledgements/deviations and mark guidance `CONSUMED`/
 `SUPERSEDED`/`WITHDRAWN`. **Workers** read the guidance index at every work
 turn/work-unit boundary, record `ACK`/`APPLIED`/`DEVIATION` with evidence
@@ -77,6 +79,8 @@ Automatically Git commit each successful, verified, logically coherent change us
 - Tests: `python3 run_tests.py --mode quick|normal|full` (default normal;
   `--list`, `--coverage` optional). Plain suite: `python3 -m unittest discover -s tests -v`.
 - Pre-push: `python3 pre_push_check.py` must pass (allowlists `shovas` + noreply email).
+- Coordination: `macp_board.py` (status, validate, revision-checked update,
+  preview by default, `--apply` commits the primary JSON board only).
 - Tools: `mas_tool.py`, `isi_crypt.py`, `isi_gm_crypt.py`, `gsc_exe_tool.py`,
   `jca_crypt.py`, `gmt_tool.py`/`gmt_format.py`, `gmt_layout.py`/`gmt_semantic.py`,
   `mts_format.py`, `race_gmt.py`, `phs_tool.py`, `vehicle_to_gtr2.py` (shared facade),
@@ -202,7 +206,7 @@ Persistent memory in `knowledge/`: `INDEX.md` (topic/keyword discovery),
 best practices, and aspirations; consult it alongside these instructions and
 update it when prompts or verified experience yield durable guidance.
 **Multi-agent work** is mandated at the top of this file; the binding detail
-is `docs/multi-agent-protocol.md` + `docs/agent-board.md`.
+is `docs/multi-agent-protocol.md` + `docs/agent-board.json`.
 **Every new doc/topic must be indexed or it is effectively invisible.** When you add
 a nested document (a new `knowledge/topics/*.md`, or a `docs/*.md` guide that future
 work depends on), also update `knowledge/INDEX.md` in the same change: add a topic row

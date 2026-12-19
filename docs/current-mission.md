@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 508 (61 modules; 0 failures / 0 errors / 8 skipped; latest full-quick run 2026-12-18 post-G110 had host-load wall 612.8 s but only failure was stale-count guard now corrected; isolated simbin_text_tool 15.6 s; post-G109 clean baseline 504/61 58.1 s) | G109 cached simbin_text_tool; G110 added 4 HAT needle/quality/containment tests | First for any scoped change |
-| Normal | 726 (84 modules; 0 failures / 0 errors / 10 skipped) | measured 774.5 s on 2026-12-18 post-G108 (pre-G110); +4 quick HAT tests added by G110 | Shared/risky code |
-| Full | 1,341 (114 modules; loader-authoritative `run_tests.py --list --count` 2026-12-18 post-G110) | historical measurement only: ≈1,306 s / 921 tests at 4 workers (2026-11-30); 1,046/110 stale (G109); 1,337/114 post-G109 before G110. **Explicit prompt only** | **Explicit prompt only** — never automatic |
+| Quick | 520 (63 modules, MACP board) | 41.5 s, 0 failures/errors, 8 skipped (2026-12-18). Previous 508/61 passed in 43.3 s with 8 skipped (WU-34). | First for any scoped change |
+| Normal | 738 (86 modules, MACP board) | 468.1 s, 0 failures/errors, 10 skipped (2026-12-18, over 300 s target). Previous 726/84 had 10 skips (fe998e3). | Shared/risky code |
+| Full | 1,350 (115 modules; loader-authoritative `run_tests.py --list --count` 2026-12-18 MACP migration) | historical measurement only: ≈1,306 s / 921 tests at 4 workers (2026-11-30); 1,046/110 stale (G109); 1,337/114 post-G109 before G110. **Explicit prompt only** | **Explicit prompt only** — never automatic |
 
 ---
 
@@ -5736,7 +5736,10 @@ each verified change; commit coherent changes; push only on fresh explicit promp
 #### 13.4.4 Guards and no-go list
 
 - [MACP](multi-agent-protocol.md) §§3, 8 (2026-12-18, `8d54491`) centralize
-  claims on the primary [board](agent-board.md). Reserve attempts against the
+  claims on the primary [board](agent-board.json). WU-35 moved live records
+  to JSON (Markdown baseline `3d23873`). Use `python3 macp_board.py status`
+  from linked worktrees. [Pilot and recovery](macp-json-plan.md).
+  Reserve attempts against the
   shared scenario total before launch. Agent changes and restarts grant no
   retries. WU-34 checks live records during quick testing. Verify remaining
   attempts against mission evidence separately.

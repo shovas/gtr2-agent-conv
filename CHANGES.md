@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-18 23:48:26 -0500 - MACP live board moves to JSON
+
+- Agents can inspect claims from any linked worktree, preview changes and
+  commit a revision-checked update with `macp_board.py`. The old Markdown
+  path points to the new board and preserved history. No conversion or
+  runtime budget changes.
+
 ## 2026-12-18 18:20:58 -0500 - G110 offline HAT needle/coverage experiment (opt-in quality rank NOT promoted; containment regression; defaults unchanged)
 
 - **Guidance G110 (`ACK -> APPLIED` with evidence-backed deviation: non-stock N16-paired layout not executed), offline only; no GTR2/Wine/Xvfb launch, no runtime/acceptance attempt or budget change, no default promotion, no push:** confirmed edge-ratio needle limitation reproducer (`hat_adjacent_triangles` returns `[(0,1,2)]` for 200 m span / ~0.5 m width at ratio 2.0/1.5).

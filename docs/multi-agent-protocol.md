@@ -18,7 +18,7 @@ strategy. Implementation belongs to Workers. Completion-gated review
 (§3.1) remains a mandatory safety gate, but a review verdict is a separate
 artifact from forward-looking technical guidance (§§3.2–3.3). Versioned
 guidance files under `docs/planner-guidance/` are the canonical Planner →
-Worker prompt handoff; the board and README index advertise/acknowledge them.
+Worker prompt handoff; the index publishes status and the board records acknowledgements.
 
 Motivating incident (2026-12-16): the reviewer session found the worker's
 uncommitted changes to `gmt_layout.py` / `track_to_gtr2.py` /
@@ -33,7 +33,7 @@ This protocol makes that behaviour systematic rather than improvised.
 An agent's **role** is the job it is fulfilling *this session/turn*, declared
 explicitly — never inferred from the model, session, or past turns. Before
 reading code for implementation, the agent states, in its first response and
-in its `docs/agent-board.md` entry:
+in its `docs/agent-board.json` entry:
 
 > Role: \<role\>. Task: \<WS/N-card or review request\>. Files I intend to
 > touch: \<paths\>. Budget/tests: \<tier, jobs, runtime attempts\>.
@@ -219,8 +219,8 @@ assign yourself an unbounded task with no done-when/budget.
 2. `git status --short`, `git log --oneline -5`, `git rev-list --count
    origin/master..HEAD`. **Dirty files you did not make are another agent's
    live WIP** — treat as owned (§4), never stash/reset/checkout/revert them.
-3. Read `docs/agent-board.md` (including the other role's `Work units` status
-   block, §3.1). If your intended files/task are claimed, pick different work
+3. Run `python3 macp_board.py status` and check primary
+   `docs/agent-board.json` sessions, units, locks and handoffs (§3.1). If your intended files/task are claimed, pick different work
    or coordinate through the user/board — do not edit claimed files.
 4. Read `docs/planner-guidance/README.md` and any ACTIVE guidance whose scope
    applies. Workers must do this at the beginning of **every work turn or
@@ -230,23 +230,63 @@ assign yourself an unbounded task with no done-when/budget.
    review, claim or handoff ends here. No board entry, acknowledgement,
    guidance or commit. This exception also applies to §1 and §3. If work
    appears, claim before acting. For an authorized push use §7 instead.
-6. Post your board entry (§3) with a `Work units` block (§3.1), then work.
+6. Open your session (§3). Workers allocate a unit (§3.1) before work.
    Planner entries should separate any completion-gated review verdict from
    forward technical strategy/guidance pointers.
 
-## 3. The board (`docs/agent-board.md`)
+## 3. The board (`docs/agent-board.json`)
 
 **One live board across worktrees.** Use the first worktree listed by
 `git worktree list --porcelain` as the coordination root. Read and write
-its `docs/agent-board.md` and read its committed guidance index even from
+its `docs/agent-board.json` and read its committed guidance index even from
 a sibling worktree. Keep board and guidance commits on the primary branch.
 Never merge stale branch copies over them. Separate clones, hosts without
 shared locking, or an inaccessible primary must coordinate through a single
 designated owner before competing for resources.
 
-**Serialize writes.** The board is a section-owned exception to §4. All
+**Board quick reference.** The JSON file alone holds live state. The old
+Markdown path links here. The CLI reads the primary from any linked worktree.
+Use the primary's helper if your checkout predates the migration. A session
+is the JSON equivalent of a board section. Record review verdicts, scratch
+paths, deviations, acknowledgements and previous roles in session notes.
+
+```bash
+python3 macp_board.py status
+python3 macp_board.py validate
+python3 macp_board.py --help
+# Example only. Substitute a unique actor, real task, exact paths and revision.
+ops='[{"op":"open","role":"worker","task":"Audit track coverage"},{"op":"claim","paths":["track_coverage_report.py"]},{"op":"start","scope":"Compare inventory to current reports"}]'
+python3 macp_board.py update example-worker 17 "$ops"
+# After inspecting the dry-run diff, repeat with --apply to write and commit.
+```
+
+Pass a nonempty array of actions with the displayed **board.revision**.
+The helper locks, reads the latest board, validates each step and either
+previews a diff or, with `--apply`, atomically replaces and commits **only**
+the board. One batch advances the revision once. The actor is a declared
+session ID, not an authenticated identity. Never use another agent's ID.
+On stale revision, reread status and reconsider the change. Never replay
+blindly. A missing, dirty or invalid board blocks claims. Stop on commit
+failure, inspect both diffs and reconcile the pending revision with its
+owner under §6 before continuing. Never recreate an empty board.
+
+- `open` roles are worker, planner, reviewer, verifier, specialist and
+  integrator. Use `note` with text for progress. `claim` and `release` take
+  arrays of exact repository-relative file paths. No globs or board claims.
+- `question` records id, recipient and evidence. The named recipient uses
+  `answer` with id and evidence. `offer` adds paths to a transfer request.
+  Only the named recipient may `accept` its id after reviewing the diff.
+  This transfers file claims only. Park prior work and allocate a fresh
+  unit for the recipient. Preserve the original evidence (§4).
+- `close` with outcome after resolving or parking units, releasing paths
+  and unlocking resources. Only the original actor may `resume` with a
+  reason. Use a fresh session on a role switch.
+
+**Serialize writes.** The board is a record-owned exception to §4. All
 agents use the same short exclusive lock for claims, board updates and
-commits (including in linked worktrees). From any worktree on this host:
+commits (including in linked worktrees). **Do not wrap the board CLI in
+flock.** It takes this lock itself on update. For other commits, from any
+worktree on this host:
 
 ```bash
 common=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1
@@ -269,24 +309,24 @@ claim remains in force until released (§8). §7 defines the push exception.
   actual commit/event time when recording history), never a prefilled,
   guessed, rounded-up, or future time. An invalid/malformed or future-dated
   timestamp is a record-integrity issue reviewable by the planner (§3.1).
-- Edit your own section. The Planner owns the guidance pointer. Record
+- Edit your own session. The index supplies active guidance. Record
   stale-lock findings separately without rewriting another agent's evidence.
   For rotation, a designated editor under the lock may move closed records
   verbatim into a dated archive beside the board. Preserve live claims,
   unresolved handoffs, pending reviews and links to earlier archives. Verify
   the copied records against Git and update `knowledge/INDEX.md` in the same
   commit. Archive when history obscures live work, never on a timer.
-- Update at claim, at lock acquisition/release, at handoff, and at turn end.
-  Board commits are path-scoped like everything else (§5) and may be batched
-  with the turn's main commit.
-- A human-readable board beats a perfect board: a 30-second entry that
-  prevents a collision is worth more than a stale, elaborate one.
-- **Guidance is not stored on the board.** The board carries only pointers
-  (`docs/planner-guidance/README.md`, `GNNN` status) and Worker acknowledgement/
-  deviation records. Guidance content lives in complete versioned files (§3.3).
-  Worker board/work-unit evidence records `Guidance GNNN: ACK / APPLIED /
-  DEVIATION: <reason>` as appropriate; Planner-owned guidance files and the
-  index remain single-writer Planner files.
+- Update at claim, lock acquisition/release, handoff and turn end. Batch
+  related board operations in one array. Only the board helper commits those
+  changes. Other files use §5. For archive rotation, documented stale-lock
+  reconciliation or authorized budget changes outside routine operations,
+  a designated editor must pause writers, take the shared lock, preserve
+  prior evidence and the next unit counter, increment the revision once,
+  check the candidate with `python3 -c 'import macp_board as m; m.snapshot(m.Path.cwd())'`
+  in the primary and commit explicit owned paths. Verify with `validate`
+  before resuming. Keep the previous revision recoverable.
+- Guidance content lives in versioned files. Worker notes record
+  `Guidance GNNN: ACK / APPLIED / DEVIATION` with evidence (§3.3).
 
 ### 3.1 Work units and completion-gated planner review
 
@@ -294,13 +334,10 @@ Commits and dirty WIP are progress checkpoints, **not** evidence that a task
 is finished. The planner reviews **only completed work units**, so it never
 comments on, builds on, or redirects work that is still in flight.
 
-**Worker identifies work units and their status.** At the top of its board
-section the worker maintains a short `Work units` block (§3.1). Split a task into one or more `WU-<n>` units — each a reviewable,
-coherent change with an explicit scope/done-when, claimed files, status,
-commit range/checkpoints, verification evidence, doc/changelog updates, and
-residual blockers. Keep units small enough that one finishes within a work
-session; a task needing several commits/decisions is several work units. The
-worker owns every work-unit field; the planner never edits them.
+**Worker identifies work units and their status.** Each Worker owns the
+records referencing its session in `units`. Split work into reviewable changes
+with an explicit scope, completion criteria and evidence. The Planner records
+verdicts separately in its own notes.
 
 Status vocabulary (explicit and mutually exclusive):
 
@@ -312,13 +349,26 @@ Status vocabulary (explicit and mutually exclusive):
 | `COMPLETE (review-ready)` | Done-when met; intended files committed and clean; verification/evidence run and recorded; docs/changelog updated; no pending edits for this unit. | **Yes** — the normal review-ready state |
 | `HANDED OFF (unverified)` / `PARKED` | Transferred or parked before completion (§1.1). | **No** — not done; review only if explicitly tagged `REVIEW REQUESTED` |
 
-**Live record format.** Allocate the next unused number under the board lock,
-including archived IDs. Keep one current row per unit, with five nonempty
-fields and no embedded pipes. Prior states remain in Git history.
+**JSON mapping.** `start` takes scope and allocates WU-<next_unit> under
+lock. Never recycle IDs. The display labels above and below map to
+`in_progress` (including checkpoints), `blocked`, `complete`, `handed_off`
+and `parked`. Each `unit` action appends commit hashes and evidence strings,
+and replaces blockers. Only blocked units have a nonempty blockers list.
+For example, after verifying a real commit, substitute the actual ID, hash
+and results in this example batch:
 
-```text
-| WU-<n> | scope and done-when | status | commits or pending | evidence and residuals |
+```json
+[
+  {"op":"unit","id":"WU-42","status":"complete","commits":["abc1234"],"evidence":["quick passed, report path and residuals recorded"],"blockers":[]},
+  {"op":"unlock","resource":"TEST","outcome":"quick complete"},
+  {"op":"release","paths":["track_coverage_report.py"]},
+  {"op":"close","outcome":"Ready for review"}
+]
 ```
+
+A blocked-to-complete jump is rejected. Return to `in_progress`, resolve
+the blocker and verify first. Append the new verification record on each
+completion. The helper checks structure. Reviewers verify substance.
 
 Start IN PROGRESS. Checkpoint, block or park as needed. Resume through
 IN PROGRESS. Only the owner closes a verified unit after the implementation
@@ -523,7 +573,7 @@ instructions blindly or silently ignoring them.
 
 **Location and naming**
 - Handoff index: `docs/planner-guidance/README.md` (single discovery entry;
-  linked from the board header and `AGENTS.md`).
+  linked from the board navigation page and `AGENTS.md`).
 - Versioned prompt files: `docs/planner-guidance/G<NNN>-<YYYYMMDD>-<slug>.md`
   (e.g. `G088-20261217-playability-acceptance.md`). IDs increase sequentially
   and are never reused. Published files are immutable historical records;
@@ -555,7 +605,8 @@ vs current guidance is unambiguous.
 
 **Atomic publication.** Finish the standalone file first. Verify claims,
 links, privacy and source references. Prepare its index row, any superseded
-metadata and rows, board pointer and knowledge index together. Validate the
+metadata and rows, and knowledge index together. The helper derives active
+IDs from the committed README. No editable board pointer is needed. Validate the
 combined candidate with the guidance checks. Under §3 recheck the base and
 commit all publication paths together once. Do the same for status changes.
 Workers use the committed primary snapshot (e.g. `git show HEAD:docs/planner-guidance/README.md`
@@ -731,13 +782,18 @@ Charge on launch even for a crash. Record outcome and evidence at release.
 Only release an unused reservation on proof of no launch. Stale locks never
 refund attempts. No launch under an exhausted budget without new user authority.
 
-Keep one header line `Active guidance: G110` (use current IDs separated by commas
-or `none`). Use a plain lock line without Markdown bullets.
-Use one live line per resource, with TEST covering conversions too.
-Example format: `Lock: TEST | owner | YYYY-MM-DD HH:MM:SS ±HHMM`.
-Remove it on release and retain the outcome in the session record. Refresh
-the timestamp at meaningful progress updates. The board guard (python3 -m unittest tests.test_planner_guidance) flags old
-claims for inspection only. Check processes and file activity before takeover.
+Use `{"op":"lock","resource":"TEST"}` for tests or conversions.
+Other resource keys are RUNTIME and ARCHIVE. Only the owning session can
+`unlock` with an outcome. A warning on age alone grants no takeover rights.
+Check processes and file activity. Preserve outstanding reservations.
+
+With RUNTIME held, use `reserve` with scenario and evidence, `launch` with
+scenario immediately at launch, then `finish` with scenario and outcome
+(including crashes). `cancel` requires proof of no launch and only applies
+to an uncharged reservation. An ambiguous launch remains reserved. Never
+treat a missing budget as unused capacity. Adding a verified scenario or
+changing a limit requires documented authority and reconciliation under §3.
+The helper records accounting and never starts a client.
 
 A lock with no board update for >2h and no corresponding process
 (`ps`/file mtimes) may be declared stale by another agent with a dated note.
@@ -748,7 +804,7 @@ A lock with no board update for >2h and no corresponding process
   #N` board sections (§3.1) and, whenever a meaningful planning cycle warrants
   forward strategy, a complete versioned standalone prompt under
   `docs/planner-guidance/GNNN-...md` advertised via
-  `docs/planner-guidance/README.md` + board pointer (§§3.2–3.3). Long-form
+  `docs/planner-guidance/README.md` + derived status (§§3.2–3.3). Long-form
   plans such as `docs/reviewer-plan-20261216.md` may accompany guidance but do
   not replace the standalone prompt. Plans/prompts are evidence-graded: the
   Worker applies them with independent judgment, and assumptions refuted by
@@ -805,9 +861,9 @@ A lock with no board update for >2h and no corresponding process
   evidence, user directives, or resource/attempt budgets without recording a
   reasoned deviation.
 
-## Appendix — live board template
+## Appendix — live board and history
 
-See `docs/agent-board.md` (created with this protocol). Keep entries short;
-the board is a lock/claim register, not a second mission doc. Every worker
-section includes a `Work units` block whose statuses gate planner review
-(§3.1).
+Use `python3 macp_board.py status` for the primary JSON snapshot. For the
+Markdown archive and migration baseline see [board history](agent-board.md).
+The handoff for WU-33 remains an open question until the original owner
+reconciles it. A reply alone cannot certify a unit.
