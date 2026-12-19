@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 43,
   "reservations": {},
-  "revision": 41,
+  "revision": 42,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -84,6 +84,18 @@
       "role": "planner",
       "started": "2026-12-19 17:42:01 +0000",
       "task": "Verify archived G110/WU-33 evidence, close the live handoff as Planner reconciliation, and consume G110 if evidence supports it"
+    },
+    "planner-review-worker-progress-20261219": {
+      "claims": [
+        "docs/planner-guidance/G111-20261219-scgt-aiw-authoring-feasibility.md",
+        "docs/planner-guidance/README.md",
+        "knowledge/INDEX.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-19 22:21:03 +0000",
+      "task": "Review new worker progress and publish strategic guidance for next conversion work"
     },
     "review-macp-4": {
       "claims": [],
@@ -484,7 +496,13 @@
         "Quick 544 tests/63 modules, 0 failures, 0 errors, 8 skipped, 63.6s (budget warning, host load). AGENTS current-focus updated to reflect N2/N3/N9/N30 completed/classified and no ACTIVE Planner guidance; no new Planner plans found, no open handoffs/locks, mission backlog remains but no planner-assigned next WU (conversion priority per planner-next-macp)."
       ],
       "owner": "worker-20261219-focus",
-      "review": null,
+      "review": {
+        "at": "2026-12-19 22:21:03 +0000",
+        "board_revision": 42,
+        "commit": "c67fc0f",
+        "evidence": "Independent review of c67fc0f diff against current mission N2/N3/N9/N30 cards: the four claimed statuses and no-ACTIVE-guidance summary are correct; the commit stays within its declared bounded scope. Follow-up remains: AGENTS current-focus still labels N24/N25/N34/N29/N6/N5/N7/N8 as open/partial despite DONE/CLASSIFIED cards, so the paragraph still needs a broader truth pass or a simpler pointer.",
+        "verdict": "accepted"
+      },
       "scope": "No ACTIVE Planner guidance / no handoffs. Perform bounded AGENTS current-focus drift fix (mark N2/N3/N9/N30 done per mission; note no active guidance) and report status.",
       "status": "complete",
       "verification": {
