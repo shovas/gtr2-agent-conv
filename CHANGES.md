@@ -2,6 +2,24 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-19 01:09:27 -0500 - Preserve MACP review cycles and clarify handoff/push recovery
+
+- MACP work-unit reopen now archives the current verification and review as a
+  structured cycle before clearing current records. Added locked schema-2 to
+  schema-3 board migration; existing verification/review state is preserved.
+  New verification and review records include their board revision as well as
+  the implementation commit they cover.
+- Documented safe WU-33 diagnostics and that a routine push does not require a
+  follow-up board commit. The handoff remains unresolved pending its named owner.
+- Focused checks: 44 passed; quick: 544 passed / 8 skipped (61.6 s); normal:
+  762 passed / 10 skipped (465.6 s). Both tiers exceeded their wall-time targets.
+
+## 2026-12-19 00:30:12 -0500 - Record verification and review outcomes by commit
+
+- Work units now store the commit and result currently verified, plus a
+  separate independent review verdict. Pending views distinguish unreviewed
+  completions. Prior reviews are not inferred from notes.
+
 ## 2026-12-19 00:25:13 -0500 - Add MACP summary, pending and doctor views
 
 - Added read-only views of active sessions, resources, open work, handoffs,

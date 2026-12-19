@@ -41,13 +41,19 @@ phases are candidates, not a standing instruction to build more tooling.
    units, handoffs and reservations. Doctor flags old locks, open handoffs
    and sessions without open units with safe actions. It never reassigns.
    Candidate review entries remain provisional until item 10 records verdicts.
-9. Flag unresolved handoffs, abandoned sessions and stale locks without
-   silently reclaiming files. Include explicit reconciliation and recovery
-   for unavailable owners. Use WU-33 as a historical test case. Clarify
-   whether a routine push requires a follow-up board commit.
-10. Link each implementation revision to verification revision, time, result,
-    review revision and verdict. Invalidate current verification on reopen.
-    Distinguish self-review from independent checks. Archive prior cycles.
+9. **Implemented in WU-38.** Diagnostics flag open handoffs, closed/missing
+   parties, sessions without open work, and old locks with explicit safe next
+   steps. WU-33 remains unresolved pending its named owner; the helper does
+   not infer a verdict or reassign it. A routine push needs no follow-up board
+   commit: board/session evidence is committed before the push, and push alone
+   does not alter that evidence. Record any required handoff after the push
+   window as §7 says.
+10. **Implemented in WU-38.** Completion stores the verified commit, board
+    revision, time and evidence; an independent Planner/Reviewer can record a
+    verdict against that commit with its own board revision. Reopening archives
+    the current verification/review pair in
+    structured unit-cycle history and clears current records. Schema-2 board
+    migration preserves existing current records and starts empty cycle history.
 
 ## Phase 3 — Research effectiveness
 

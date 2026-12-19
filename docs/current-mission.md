@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 540 (63 modules, MACP Phase 2 item 8) | 235.8 s, 0 failures/errors, 8 skipped (2026-12-19, over 60 s target). Previous 520/63 took 41.5 s, 0 failures/errors, 8 skipped (2026-12-18). Previous 508/61 passed in 43.3 s with 8 skipped (WU-34). | First for any scoped change |
-| Normal | 758 (86 modules, MACP Phase 2 item 8) | 646.6 s, 0 failures/errors, 10 skipped (2026-12-19, over 300 s target). Previous 738/86 took 468.1 s, 0 failures/errors, 10 skipped (2026-12-18, over 300 s target). Previous 726/84 had 10 skips (fe998e3). | Shared/risky code |
-| Full | 1,370 (115 modules; loader-authoritative `run_tests.py --list --count` 2026-12-19 MACP Phase 1) | historical measurement only: ≈1,306 s / 921 tests at 4 workers (2026-11-30); 1,046/110 stale (G109); 1,337/114 post-G109 before G110. **Explicit prompt only** | **Explicit prompt only** — never automatic |
+| Quick | 544 (63 modules, MACP Phase 2 items 8–10) | 61.6 s, 0 failures/errors, 8 skipped (2026-12-19, over 60 s target). Previous 520/63 took 41.5 s, 0 failures/errors, 8 skipped (2026-12-18). Previous 508/61 passed in 43.3 s with 8 skipped (WU-34). | First for any scoped change |
+| Normal | 762 (86 modules, MACP Phase 2 items 8–10) | 465.6 s, 0 failures/errors, 10 skipped (2026-12-19, over 300 s target). Previous 738/86 took 468.1 s, 0 failures/errors, 10 skipped (2026-12-18, over 300 s target). Previous 726/84 had 10 skips (fe998e3). | Shared/risky code |
+| Full | 1,374 (115 modules; loader-authoritative `run_tests.py --list --count` 2026-12-19 MACP Phase 1) | historical measurement only: ≈1,306 s / 921 tests at 4 workers (2026-11-30); 1,046/110 stale (G109); 1,337/114 post-G109 before G110. **Explicit prompt only** | **Explicit prompt only** — never automatic |
 
 ---
 
@@ -1650,13 +1650,17 @@ material-aware context regenerated 2026-12-15 (N14 partial/completed classificat
 ## 7. Improvements & new ideas (backlog)
 
 - **MACP hardening (2026-12-19)** — [Three-phase plan](macp-hardening-plan.md)
-  from review `b00b880`. **Phase 1 complete (WU-36)**. Primary master and
-  pinned reads, TEST/RUNTIME exclusion, transfer recovery, fresh completion
-  evidence, separate runtime revisions and Planner path checks are covered
-  by 16 focused tests plus the §2.3 tiers. No real launches. Session IDs
-  remain cooperative and reviewers must verify the substance of evidence.
-  Phases 2–3 deferred. Prioritize conversion unless a measured coordination
-  bottleneck or missed research justifies a specific follow-up.
+  from review `b00b880`. **Phases 1–2 complete (WU-36–38)**. Phase 2 adds
+  pinned summary/pending/doctor views, safe handoff/lock/session diagnostics,
+  commit- and board-revision-bound verification and independent review
+  records, and structured prior-cycle history. Schema 2→3 migration preserves
+  existing records;
+  WU-33 remains unresolved and is never silently reassigned. A push alone
+  needs no follow-up board commit. Focused/quick/normal evidence is in §2.3
+  and the WU-38 board record. No real launches. Session IDs remain cooperative
+  and reviewers must verify evidence substance. Phase 3 stays deferred;
+  prioritize conversion unless a measured coordination bottleneck or missed
+  research justifies a specific follow-up.
 
 - **TODO (future, project-wide) — Assess frequently agent-edited Markdown
   for JSON migration.** After the [MACP pilot decision](macp-json-plan.md),

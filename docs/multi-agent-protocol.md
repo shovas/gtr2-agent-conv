@@ -271,6 +271,10 @@ python3 macp_board.py update example-worker 17 "$ops"
 # After inspecting the dry-run diff, repeat with --apply to write and commit.
 ```
 
+The `migrate-schema2` command is a one-time locked migration to schema 3. It
+preserves current verification/review records and initializes structured cycle
+history; it commits only `docs/agent-board.json`.
+
 Pass a nonempty array of actions with the displayed **board.revision**.
 The helper locks, reads the latest board, validates each step and either
 previews a diff or, with `--apply`, atomically replaces and commits **only**
@@ -400,7 +404,15 @@ that the evidence covers the stated change.
 
 Start IN PROGRESS. Checkpoint, block or park as needed. Resume through
 IN PROGRESS. Only the owner closes a verified unit after the implementation
-commit exists. Use its actual hash and verification result. A session label
+commit exists. Use its actual hash and verification result. The helper
+stores this as current verification bound to that commit and records the
+board revision and timestamp where it was recorded. Another Planner/Reviewer
+records a review against the same implementation commit, with its own board
+revision and timestamp. The owner cannot
+review their own unit. Reopening appends the current verification/review pair
+to the unit's structured `cycles` history, then clears both current records.
+A later close requires new evidence and a commit reference from the resulting
+implementation revision. A session label
 such as DONE never substitutes for a unit status. Treat unknown or conflicting
 states as unreviewable. Ask the owner to reconcile evidence and release locks
 in their own record. A timeout cannot certify completion.
@@ -909,9 +921,7 @@ A lock with no board update for >2h and no corresponding process
 - `summary` lists sessions, open units, review-ready units, resources and
   guidance. It is a snapshot, not an ownership decision.
 - `pending` gives the full unit, review, handoff and reservation records.
-  A complete unit is review-ready, but the board does not yet record a
-  review verdict. Treat every complete unit as a candidate review until
-  Phase 2 review tracking is implemented.
+  A complete unit without a review record is a pending review.
 - `doctor` flags old locks, open handoffs and sessions without open units.
   It cannot infer abandonment from elapsed time. Confirm process and file
   activity and contact the owner. Do not reclaim automatically.

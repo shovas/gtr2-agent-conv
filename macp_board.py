@@ -35,6 +35,7 @@ ACTIONS = {
     "release": "paths",
     "start": "scope",
     "unit": "id status commits evidence blockers",
+    "review": "id verdict evidence",
     "lock": "resource",
     "unlock": "resource outcome",
     "note": "text",
@@ -118,7 +119,7 @@ def validate(board, now=None):
     fields(board, "schema_version revision next_unit " + tables, "board")
     for name in ("schema_version", "revision", "next_unit"):
         require(type(board[name]) is int and board[name] >= 1, f"invalid {name}")
-    require(board["schema_version"] == 1, "unsupported schema_version")
+    require(board["schema_version"] in (2, 3), "unsupported schema_version")
     for name in tables.split():
         require(isinstance(board[name], dict) and all(map(identifier, board[name])),
                 f"{name}: expected object with valid IDs")
@@ -153,7 +154,10 @@ def validate(board, now=None):
             claims[path] = key
 
     for uid, unit in board["units"].items():
-        fields(unit, "owner scope status commits evidence blockers", uid)
+        base_fields = "owner scope status commits evidence blockers verification review"
+        fields(unit, base_fields + (" cycles" if board["schema_version"] == 3 else ""), uid)
+        require(board["schema_version"] == 3 or "cycles" not in unit,
+                f"{uid}: cycles require schema 3")
         require(re.fullmatch(r"WU-[1-9]\d*", uid) and int(uid[3:]) < board["next_unit"],
                 f"{uid}: invalid unit number")
         state = unit["status"]
@@ -164,9 +168,62 @@ def validate(board, now=None):
         require(all(re.fullmatch("[0-9a-f]{7,40}", c) for c in unit["commits"]),
                 f"{uid}: expected commit hashes")
         require((state == "blocked") == bool(unit["blockers"]), f"{uid}: inconsistent blockers")
+        verification = unit["verification"]
+        cycles = unit.get("cycles", [])
+        require(isinstance(cycles, list), f"{uid}: cycles must be an array")
+        for index, cycle in enumerate(cycles):
+            fields(cycle, "verification review", f"{uid}.cycles[{index}]")
+            archived = cycle["verification"]
+            fields(archived, "commit board_revision at result evidence",
+                   f"{uid}.cycles[{index}].verification")
+            require(re.fullmatch("[0-9a-f]{7,40}", archived["commit"])
+                    and archived["commit"] in unit["commits"]
+                    and type(archived["board_revision"]) is int
+                    and 1 <= archived["board_revision"] <= board["revision"]
+                    and string(archived["result"]) and string(archived["evidence"]),
+                    f"{uid}: invalid archived verification")
+            timestamp(archived["at"])
+            archived_review = cycle["review"]
+            if archived_review is not None:
+                fields(archived_review, "commit board_revision verdict at evidence",
+                       f"{uid}.cycles[{index}].review")
+                require(archived_review["commit"] == archived["commit"]
+                        and type(archived_review["board_revision"]) is int
+                        and 1 <= archived_review["board_revision"] <= board["revision"]
+                        and archived_review["verdict"] in ("accepted", "changes_requested", "rejected")
+                        and string(archived_review["evidence"]),
+                        f"{uid}: invalid archived review")
+                timestamp(archived_review["at"])
         if state == "complete":
-            require(unit["commits"] and has_result(unit["evidence"]),
-                    f"{uid}: completion needs commit and evidence")
+            verification_fields = "commit at result evidence"
+            if board["schema_version"] == 3:
+                verification_fields += " board_revision"
+            fields(verification, verification_fields, uid + ".verification")
+            require(verification["commit"] in unit["commits"]
+                    and re.fullmatch("[0-9a-f]{7,40}", verification["commit"])
+                    and (board["schema_version"] == 2 or
+                         (type(verification["board_revision"]) is int
+                          and 1 <= verification["board_revision"] <= board["revision"]))
+                    and string(verification["result"])
+                    and has_result(unit["evidence"]),
+                    f"{uid}: completion needs revision-bound verification")
+            timestamp(verification["at"])
+        else:
+            require(verification is None, f"{uid}: unfinished unit has verification")
+        review = unit["review"]
+        if review is not None:
+            review_fields = "commit verdict at evidence"
+            if board["schema_version"] == 3:
+                review_fields += " board_revision"
+            fields(review, review_fields, uid + ".review")
+            require(state == "complete" and review["commit"] == verification["commit"]
+                    and (board["schema_version"] == 2 or
+                         (type(review["board_revision"]) is int
+                          and 1 <= review["board_revision"] <= board["revision"]))
+                    and review["verdict"] in ("accepted", "changes_requested", "rejected")
+                    and string(review["evidence"]),
+                    f"{uid}: invalid review record")
+            timestamp(review["at"])
 
     require(not {"TEST", "RUNTIME"}.issubset(board["locks"]),
             "TEST and RUNTIME are mutually exclusive")
@@ -210,9 +267,11 @@ def transition(before, actor, operations, now=None):
     now = now or datetime.now(timezone.utc)
     stamp = now.strftime("%Y-%m-%d %H:%M:%S %z")
     validate(before, now)
+    require(before["schema_version"] == 3, "migrate schema 2 board before updates")
     require(identifier(actor), "invalid actor ID")
     require(isinstance(operations, list) and operations, "expected nonempty action array")
     result = deepcopy(before)
+    result["revision"] += 1
     sessions, units = result["sessions"], result["units"]
     locks, offers = result["locks"], result["handoffs"]
     reservations = result["reservations"]
@@ -247,7 +306,8 @@ def transition(before, actor, operations, now=None):
             uid = f"WU-{result['next_unit']}"
             result["next_unit"] += 1
             units[uid] = dict(owner=actor, scope=args["scope"], status="in_progress",
-                              commits=[], evidence=[], blockers=[])
+                              commits=[], evidence=[], blockers=[], verification=None, review=None,
+                              cycles=[])
         elif op == "unit":
             unit = units.get(key)
             require(unit and unit["owner"] == actor, f"{key}: only owner may update")
@@ -259,7 +319,28 @@ def transition(before, actor, operations, now=None):
                         f"{key}: supply a verified commit and fresh evidence on completion")
             unit["commits"].extend(args["commits"])
             unit["evidence"].extend(args["evidence"])
+            if args["status"] == "in_progress" and unit["verification"] is not None:
+                unit["cycles"].append(dict(verification=unit["verification"],
+                                           review=unit["review"]))
+                notes.append(f"{stamp} reopened {key}; archived verification/review cycle {len(unit['cycles'])}")
+                unit["verification"] = None
+                unit["review"] = None
+            if args["status"] == "complete":
+                unit["verification"] = dict(commit=args["commits"][-1],
+                                            board_revision=result["revision"], at=stamp,
+                                            result=args["evidence"][-1],
+                                            evidence=args["evidence"][-1])
             unit.update(status=args["status"], blockers=args["blockers"])
+        elif op == "review":
+            unit = units.get(key)
+            require(unit and unit["status"] == "complete", f"{key}: completed unit required")
+            require(unit["review"] is None, f"{key}: already reviewed")
+            require(actor != unit["owner"] and sessions[actor]["role"] in ("planner", "reviewer"),
+                    "independent Planner/Reviewer required")
+            unit["review"] = dict(commit=unit["verification"]["commit"],
+                                  board_revision=result["revision"],
+                                  verdict=args["verdict"], at=stamp,
+                                  evidence=args["evidence"])
         elif op in ("lock", "unlock"):
             resource = args["resource"]
             require(resource in RESOURCES, "unknown resource")
@@ -332,7 +413,25 @@ def transition(before, actor, operations, now=None):
             notes.append(args["outcome"])
             session["closed"] = stamp
         validate(result, now)
+    return result
+
+
+def migrate_v2(board):
+    """Upgrade the revision-bound review schema while preserving all records."""
+    require(board.get("schema_version") == 2, "schema v2 board required")
+    result = deepcopy(board)
+    migration_revision = result["revision"] + 1
+    for unit in result["units"].values():
+        unit["cycles"] = []
+        verification = unit["verification"]
+        if verification is not None:
+            verification["board_revision"] = migration_revision
+        review = unit["review"]
+        if review is not None:
+            review["board_revision"] = migration_revision
+    result["schema_version"] = 3
     result["revision"] += 1
+    validate(result)
     return result
 
 
@@ -418,7 +517,7 @@ def summary(view, now=None):
         "available_resources": sorted(set(RESOURCES) - set(board["locks"])),
         "held_resources": board["locks"],
         "pending_reviews": sorted(uid for uid, u in board["units"].items()
-                                  if u["status"] == "complete"),
+                                  if u["status"] == "complete" and u["review"] is None),
         "open_units": sorted(uid for uid, u in board["units"].items()
                              if u["status"] != "complete"),
         "unresolved_handoffs": sorted(board["handoffs"]),
@@ -433,7 +532,7 @@ def pending(view, now=None):
         "head": view["head"],
         "revision": board["revision"],
         "reviews": [{"id": uid, **unit} for uid, unit in sorted(board["units"].items())
-                    if unit["status"] == "complete"],
+                    if unit["status"] == "complete" and unit["review"] is None],
         "units": [{"id": uid, **unit} for uid, unit in sorted(board["units"].items())
                   if unit["status"] != "complete"],
         "handoffs": [{"id": key, **value} for key, value in sorted(board["handoffs"].items())],
@@ -453,6 +552,12 @@ def doctor(view, now=None):
                                        since=lock["since"], seconds=int(age.total_seconds()),
                                        action="inspect process and activity; age alone never releases"))
     for key, handoff in board["handoffs"].items():
+        owner_session = board["sessions"].get(handoff["owner"])
+        recipient = handoff["recipient"]
+        if owner_session is None or owner_session["closed"] is not None or recipient not in board["sessions"]:
+            warnings_found.append(dict(kind="unavailable_handoff_party", id=key,
+                                       owner=handoff["owner"], recipient=recipient,
+                                       action="ask user to identify parties; never reassign automatically"))
         warnings_found.append(dict(kind="open_handoff", id=key, owner=handoff["owner"],
                                    recipient=handoff["recipient"],
                                    action="ask named parties; never reassign automatically"))
@@ -488,6 +593,25 @@ def update(root, revision, actor, operations, apply=False):
         return diff
 
 
+def migrate_schema2(root):
+    """Migrate the committed board and commit only that file under its lock."""
+    root = primary(root)
+    common = Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir"))
+    with (common / "macp.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        head = primary_head(root)
+        before = loads((root / BOARD).read_text(encoding="utf-8"))
+        require(before == loads(git(root, "show", head + ":" + BOARD)),
+                "board differs from committed snapshot")
+        after = migrate_v2(before)
+        replace_board(root / BOARD, dump(after))
+        git(root, "commit", "--only", "-m", "[worker] Migrate MACP review history schema",
+            "--", BOARD)
+        require(not git(root, "status", "--porcelain", "--", BOARD),
+                "board dirty after migration commit: inspect before continuing")
+        return after["revision"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog="Action fields (plus op):\n" +
         "\n".join(f"  {name}: {keys}" for name, keys in ACTIONS.items()),
@@ -498,6 +622,7 @@ def main():
     commands.add_parser("pending")
     commands.add_parser("doctor")
     commands.add_parser("validate")
+    commands.add_parser("migrate-schema2", help="migrate the primary committed board to schema 3")
     change = commands.add_parser("update", help="preview by default, --apply writes and commits")
     change.add_argument("actor")
     change.add_argument("revision", type=int)
@@ -506,6 +631,9 @@ def main():
     args = parser.parse_args()
     try:
         root = Path(__file__).resolve().parent
+        if args.command == "migrate-schema2":
+            print(f"Migrated MACP board to revision {migrate_schema2(root)}")
+            return
         if args.command == "update":
             print(update(root, args.revision, args.actor, loads(args.actions), args.apply), end="")
         else:

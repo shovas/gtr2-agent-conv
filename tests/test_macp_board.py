@@ -15,7 +15,7 @@ def act(op, **kwargs):
 
 
 def empty_board():
-    return dict(schema_version=1, revision=1, next_unit=1, sessions={}, units={},
+    return dict(schema_version=3, revision=1, next_unit=1, sessions={}, units={},
                 handoffs={}, locks={}, budgets={}, reservations={})
 
 
@@ -31,7 +31,7 @@ class BoardTest(unittest.TestCase):
     def test_schema(self):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             m.loads('{"units":{"WU-1":{},"WU-1":{}}}')
-        for field, value in (("revision", True), ("next_unit", 1), ("schema_version", 2),
+        for field, value in (("revision", True), ("next_unit", 1), ("schema_version", 1),
                              ("extra", 3), ("sessions", None)):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 m.validate({**self.board, field: value})
@@ -58,10 +58,13 @@ class BoardTest(unittest.TestCase):
                                                 "blockers": ["needs source"]}])
         with self.assertRaisesRegex(ValueError, "transition"):
             m.transition(blocked, "a", [complete])
+        complete = dict(complete, evidence=["1/1 | fresh verified result"])
         new = m.transition(self.board, "a", [complete])
-        self.assertIn("1/1 | vérifié", m.dump(new))
+        self.assertIn("1/1 | fresh verified result", m.dump(new))
         self.assertEqual(new["sessions"], self.board["sessions"])
         self.assertEqual(new["units"]["WU-1"]["status"], "complete")
+        self.assertEqual(new["units"]["WU-1"]["verification"]["commit"], "abc1234")
+        self.assertIsNone(new["units"]["WU-1"]["review"])
         self.assertEqual(self.board["units"]["WU-1"]["status"], "in_progress")
         self.assertEqual(m.loads(m.dump(new)), new)
 
@@ -140,6 +143,53 @@ class BoardTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Planner"):
             m.transition(pending, "b", [act("accept", id="x")])
         self.assertEqual(pending["sessions"]["p"]["claims"], [m.INDEX])
+
+    def test_review_tracks_revision_and_reopen_invalidates(self):
+        reviewer = m.transition(self.board, "reviewer-c", [act("open", role="reviewer", task="Review")])
+        complete = act("unit", id="WU-1", status="complete", commits=["abc1234"],
+                       evidence=["quick verification passed"], blockers=[])
+        complete_board = m.transition(reviewer, "a", [complete])
+        self.assertEqual(m.pending({"head":"abc1234","active_guidance":[],"board":complete_board})["reviews"][0]["id"], "WU-1")
+        review = act("review", id="WU-1", verdict="accepted", evidence="inspected diff and repro")
+        with self.assertRaisesRegex(ValueError, "independent"):
+            m.transition(complete_board, "a", [review])
+        reviewed = m.transition(complete_board, "reviewer-c", [review])
+        self.assertEqual(reviewed["units"]["WU-1"]["review"]["commit"], "abc1234")
+        self.assertEqual(reviewed["units"]["WU-1"]["review"]["board_revision"],
+                         reviewed["revision"])
+        self.assertFalse(m.pending({"head":"abc1234","active_guidance":[],"board":reviewed})["reviews"])
+        corrupted = deepcopy(reviewed)
+        corrupted["units"]["WU-1"]["verification"]["commit"] = "def4567"
+        with self.assertRaisesRegex(ValueError, "revision-bound verification"):
+            m.validate(corrupted)
+        reopened = m.transition(reviewed, "a", [act("unit", id="WU-1", status="in_progress",
+                                                    commits=[], evidence=[], blockers=[])])
+        self.assertIsNone(reopened["units"]["WU-1"]["verification"])
+        self.assertIsNone(reopened["units"]["WU-1"]["review"])
+        self.assertEqual(len(reopened["units"]["WU-1"]["cycles"]), 1)
+        self.assertEqual(reopened["units"]["WU-1"]["cycles"][0]["review"]["verdict"],
+                         "accepted")
+        m.validate(reopened)
+
+    def test_schema2_migration_preserves_current_records(self):
+        completed = m.transition(self.board, "a", [act(
+            "unit", id="WU-1", status="complete", commits=["abc1234"],
+            evidence=["quick passed"], blockers=[])])
+        legacy = deepcopy(completed)
+        legacy["schema_version"] = 2
+        legacy["units"]["WU-1"].pop("cycles")
+        legacy["units"]["WU-1"]["verification"].pop("board_revision")
+        m.validate(legacy)
+        migrated = m.migrate_v2(legacy)
+        self.assertEqual(migrated["schema_version"], 3)
+        original_verification = deepcopy(legacy["units"]["WU-1"]["verification"])
+        migrated_verification = deepcopy(migrated["units"]["WU-1"]["verification"])
+        migrated_verification.pop("board_revision")
+        self.assertEqual(migrated_verification, original_verification)
+        self.assertEqual(migrated["units"]["WU-1"]["cycles"], [])
+        self.assertEqual(migrated["revision"], legacy["revision"] + 1)
+        self.assertEqual(migrated["units"]["WU-1"]["verification"]["board_revision"],
+                         migrated["revision"])
 
     def test_lock_age(self):
         now = datetime.now(timezone.utc)
@@ -305,6 +355,8 @@ class ViewsTest(BoardTest):
             owner="a", recipient="b", paths=[], evidence="unresolved")
         view["board"]["locks"]["TEST"]["since"] = (
             now - timedelta(hours=3)).strftime("%Y-%m-%d %H:%M:%S %z")
+        view["board"]["sessions"]["a"]["closed"] = now.strftime("%Y-%m-%d %H:%M:%S %z")
+        view["board"]["sessions"]["a"]["claims"] = []
         summary = m.summary(view, now)
         self.assertEqual(summary["open_units"], ["WU-1"])
         self.assertEqual(summary["unresolved_handoffs"], ["WU-33"])
@@ -313,8 +365,9 @@ class ViewsTest(BoardTest):
         pending = m.pending(view, now)
         self.assertEqual(pending["handoffs"][0]["id"], "WU-33")
         doctor = m.doctor(view, now)
+        self.assertTrue(any(w["kind"] == "unavailable_handoff_party" for w in doctor["warnings"]))
         kinds = {warning["kind"] for warning in doctor["warnings"]}
-        self.assertEqual(kinds, {"stale_lock", "open_handoff", "session_without_open_unit"})
+        self.assertEqual(kinds, {"stale_lock", "open_handoff", "session_without_open_unit", "unavailable_handoff_party"})
         self.assertFalse(doctor["healthy"])
         self.assertIn("never releases", next(w["action"] for w in doctor["warnings"]
                                                if w["kind"] == "stale_lock"))

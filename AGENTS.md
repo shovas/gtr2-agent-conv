@@ -80,7 +80,8 @@ Automatically Git commit each successful, verified, logically coherent change us
   `--list`, `--coverage` optional). Plain suite: `python3 -m unittest discover -s tests -v`.
 - Pre-push: `python3 pre_push_check.py` must pass (allowlists `shovas` + noreply email).
 - Coordination: `macp_board.py` (status, validate, revision-checked update,
-  preview by default, `--apply` commits the primary JSON board only).
+  preview by default, `--apply` commits the primary JSON board only;
+  `summary`, `pending`, `doctor` are pinned read-only views).
 - Tools: `mas_tool.py`, `isi_crypt.py`, `isi_gm_crypt.py`, `gsc_exe_tool.py`,
   `jca_crypt.py`, `gmt_tool.py`/`gmt_format.py`, `gmt_layout.py`/`gmt_semantic.py`,
   `mts_format.py`, `race_gmt.py`, `phs_tool.py`, `vehicle_to_gtr2.py` (shared facade),
