@@ -19,15 +19,10 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {
-    "TEST": {
-      "owner": "worker-35",
-      "since": "2026-12-18 23:42:06 -0500"
-    }
-  },
+  "locks": {},
   "next_unit": 36,
   "reservations": {},
-  "revision": 1,
+  "revision": 2,
   "schema_version": 1,
   "sessions": {
     "planner-json": {
@@ -62,27 +57,12 @@
       "task": "MACP consistency checks"
     },
     "worker-35": {
-      "claims": [
-        "macp_board.py",
-        "docs/agent-board.md",
-        "docs/multi-agent-protocol.md",
-        "docs/macp-json-plan.md",
-        "docs/current-mission.md",
-        "AGENTS.md",
-        "WISDOM.md",
-        "knowledge/INDEX.md",
-        "tests/test_macp_board.py",
-        "tests/test_planner_guidance.py",
-        "tests/test_docs_consistency.py",
-        "run_tests.py",
-        "docs/testing-protocol.md",
-        "CHANGES.md",
-        "FEATURES.md",
-        "CAPABILITIES.md"
-      ],
-      "closed": null,
+      "claims": [],
+      "closed": "2026-12-19 04:55:19 +0000",
       "notes": [
-        "Previous Planner phase closed. G110 unrelated. Markdown source snapshot 3d23873:docs/agent-board.md, including historical claims and handoffs."
+        "Previous Planner phase closed. G110 unrelated. Markdown source snapshot 3d23873:docs/agent-board.md, including historical claims and handoffs.",
+        "2026-12-19 04:55:19 +0000 released TEST: Quick, normal and focused checks complete",
+        "Review-ready. No budget or WU-33 status change. Planner to reconcile guidance navigation."
       ],
       "role": "worker",
       "started": "2026-12-18 23:42:06 -0500",
@@ -104,13 +84,16 @@
     },
     "WU-35": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "080c0e2"
+      ],
       "evidence": [
-        "Pilot and quick/normal planned"
+        "Pilot and quick/normal planned",
+        "Quick 520/63, 41.5 s, 8 skips. Normal 738/86, 468.1 s, 10 skips. Zero failures/errors. Focused 33 passed after test identity change. Baseline and both worktree views matched. See docs/macp-json-plan.md. External consumers and multi-host locking unverified."
       ],
       "owner": "worker-35",
       "scope": "Validate and migrate MACP live board",
-      "status": "in_progress"
+      "status": "complete"
     }
   }
 }
