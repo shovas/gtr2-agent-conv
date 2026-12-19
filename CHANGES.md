@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-19 01:22:31 -0500 - De-duplicate MACP work-unit commit references
+
+- Work-unit commit updates now retain each hash once in first-seen order,
+  preventing repeated references when a unit is reopened and completed again.
+- Clarified that commit lists append and callers should supply only new hashes.
+- Narrow helper change; no test tier run per user direction.
+
 ## 2026-12-19 01:19:25 -0500 - Pilot per-experiment MACP research records
 
 - Added a lightweight per-experiment JSON record format and retrospectively

@@ -318,6 +318,7 @@ def transition(before, actor, operations, now=None):
                 require(args["commits"] and has_result(args["evidence"], unit["evidence"]),
                         f"{key}: supply a verified commit and fresh evidence on completion")
             unit["commits"].extend(args["commits"])
+            unit["commits"] = list(dict.fromkeys(unit["commits"]))
             unit["evidence"].extend(args["evidence"])
             if args["status"] == "in_progress" and unit["verification"] is not None:
                 unit["cycles"].append(dict(verification=unit["verification"],

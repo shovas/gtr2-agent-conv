@@ -425,6 +425,8 @@ Worker rules:
   done and committed.
 - On completion, record `COMPLETE (review-ready)`, the final commit
   range/hashes, exact test tier/counts, evidence paths, and any residual.
+  Unit updates append supplied commits; repeat references are de-duplicated
+  in first-seen order. Prefer supplying only newly committed hashes.
   If you then start `WU-<n+1>`, mark `WU-<n>` complete **before** (or in the
   same board update as) opening the next unit so the planner can review it
   without touching the new active unit. Never batch late status updates.
