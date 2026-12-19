@@ -2,7 +2,7 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
-## 2026-12-19 01:18:18 -0500 - Pilot per-experiment MACP research records
+## 2026-12-19 01:19:25 -0500 - Pilot per-experiment MACP research records
 
 - Added a lightweight per-experiment JSON record format and retrospectively
   captured the G110 HAT ranking study, including its hypotheses, controls,
