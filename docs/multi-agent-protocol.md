@@ -904,9 +904,25 @@ A lock with no board update for >2h and no corresponding process
   evidence, user directives, or resource/attempt budgets without recording a
   reasoned deviation.
 
+### Phase 2 derived views
+
+- `summary` lists sessions, open units, review-ready units, resources and
+  guidance. It is a snapshot, not an ownership decision.
+- `pending` gives the full unit, review, handoff and reservation records.
+  A complete unit is review-ready, but the board does not yet record a
+  review verdict. Treat every complete unit as a candidate review until
+  Phase 2 review tracking is implemented.
+- `doctor` flags old locks, open handoffs and sessions without open units.
+  It cannot infer abandonment from elapsed time. Confirm process and file
+  activity and contact the owner. Do not reclaim automatically.
+- All views pin their records to one HEAD under a shared read lock.
+
 ## Appendix — live board and history
 
-Use `python3 macp_board.py status` for the primary JSON snapshot. For the
+Use `python3 macp_board.py summary` for active sessions and resources,
+`pending` for open units/reviews/handoffs, and `doctor` for warnings.
+A stale lock or inactive-looking session is only a prompt to inspect processes
+and ask its owner. These commands never transfer files or release locks. For the
 Markdown archive and migration baseline see [board history](agent-board.md).
 The handoff for WU-33 remains an open question until the original owner
 reconciles it. A reply alone cannot certify a unit.

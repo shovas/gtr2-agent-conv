@@ -294,3 +294,35 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(m.snapshot(self.root)["revision"], 2)
         with self.assertRaisesRegex(ValueError, "dirty board"):
             m.update(self.root, 2, "b", self.actions, True)
+
+
+class ViewsTest(BoardTest):
+    def test_summary_pending_doctor(self):
+        from datetime import datetime, timedelta
+        now = datetime.now(timezone.utc)
+        view = {"head": "abc1234", "active_guidance": ["G110"], "board": deepcopy(self.board)}
+        view["board"]["handoffs"]["WU-33"] = dict(
+            owner="a", recipient="b", paths=[], evidence="unresolved")
+        view["board"]["locks"]["TEST"]["since"] = (
+            now - timedelta(hours=3)).strftime("%Y-%m-%d %H:%M:%S %z")
+        summary = m.summary(view, now)
+        self.assertEqual(summary["open_units"], ["WU-1"])
+        self.assertEqual(summary["unresolved_handoffs"], ["WU-33"])
+        self.assertEqual(summary["stale_locks"], ["TEST"])
+        self.assertEqual(summary["active_guidance"], ["G110"])
+        pending = m.pending(view, now)
+        self.assertEqual(pending["handoffs"][0]["id"], "WU-33")
+        doctor = m.doctor(view, now)
+        kinds = {warning["kind"] for warning in doctor["warnings"]}
+        self.assertEqual(kinds, {"stale_lock", "open_handoff", "session_without_open_unit"})
+        self.assertFalse(doctor["healthy"])
+        self.assertIn("never releases", next(w["action"] for w in doctor["warnings"]
+                                               if w["kind"] == "stale_lock"))
+
+    def test_views_are_read_only(self):
+        view = {"head": "abc1234", "active_guidance": [], "board": deepcopy(self.board)}
+        before = deepcopy(view)
+        m.summary(view)
+        m.pending(view)
+        m.doctor(view)
+        self.assertEqual(view, before)

@@ -5,7 +5,7 @@ End-user guide to what you can ask an agent to do with this repository. This pro
 ## Coordinate agents
 
 Check who owns a task or file, which resources are busy and which handoffs
-need attention with `python3 macp_board.py status`. Agents can preview a
+need attention with `python3 macp_board.py summary`, `pending`, and `doctor`. Agents can preview a
 claim before committing it, withdraw a mistaken transfer or decline an offer
 without changing who owns the file. See the [board guide](docs/multi-agent-protocol.md).
 

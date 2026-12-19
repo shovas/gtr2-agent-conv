@@ -35,9 +35,12 @@ phases are candidates, not a standing instruction to build more tooling.
 
 ## Phase 2 — Operational efficiency
 
-8. Derive `summary`, `pending` and `doctor` views from the same snapshot.
-   Show active owners, compatible resources, queue, handoffs, active guidance
-   and actionable warnings. Compare reading time and omissions with raw status.
+8. **Implemented in WU-37.** `summary`, `pending` and `doctor` read one
+   locked, pinned snapshot. Summary shows sessions, compatible availability,
+   open units, review-ready candidates and guidance. Pending shows full
+   units, handoffs and reservations. Doctor flags old locks, open handoffs
+   and sessions without open units with safe actions. It never reassigns.
+   Candidate review entries remain provisional until item 10 records verdicts.
 9. Flag unresolved handoffs, abandoned sessions and stale locks without
    silently reclaiming files. Include explicit reconciliation and recovery
    for unavailable owners. Use WU-33 as a historical test case. Clarify

@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-19 00:25:13 -0500 - Add MACP summary, pending and doctor views
+
+- Added read-only views of active sessions, resources, open work, handoffs,
+  review candidates and stale-lock warnings. Diagnostics never transfer or
+  release ownership. Views share a pinned primary snapshot.
+
 ## 2026-12-19 00:05:22 -0500 - Protect MACP board updates and recover mistaken transfers
 
 - Board reads and writes require the primary on master. Status pins guidance

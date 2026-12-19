@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 527 (63 modules, MACP Phase 1) | 235.8 s, 0 failures/errors, 8 skipped (2026-12-19, over 60 s target). Previous 520/63 took 41.5 s, 0 failures/errors, 8 skipped (2026-12-18). Previous 508/61 passed in 43.3 s with 8 skipped (WU-34). | First for any scoped change |
-| Normal | 745 (86 modules, MACP Phase 1) | 646.6 s, 0 failures/errors, 10 skipped (2026-12-19, over 300 s target). Previous 738/86 took 468.1 s, 0 failures/errors, 10 skipped (2026-12-18, over 300 s target). Previous 726/84 had 10 skips (fe998e3). | Shared/risky code |
-| Full | 1,357 (115 modules; loader-authoritative `run_tests.py --list --count` 2026-12-19 MACP Phase 1) | historical measurement only: ≈1,306 s / 921 tests at 4 workers (2026-11-30); 1,046/110 stale (G109); 1,337/114 post-G109 before G110. **Explicit prompt only** | **Explicit prompt only** — never automatic |
+| Quick | 540 (63 modules, MACP Phase 2 item 8) | 235.8 s, 0 failures/errors, 8 skipped (2026-12-19, over 60 s target). Previous 520/63 took 41.5 s, 0 failures/errors, 8 skipped (2026-12-18). Previous 508/61 passed in 43.3 s with 8 skipped (WU-34). | First for any scoped change |
+| Normal | 758 (86 modules, MACP Phase 2 item 8) | 646.6 s, 0 failures/errors, 10 skipped (2026-12-19, over 300 s target). Previous 738/86 took 468.1 s, 0 failures/errors, 10 skipped (2026-12-18, over 300 s target). Previous 726/84 had 10 skips (fe998e3). | Shared/risky code |
+| Full | 1,370 (115 modules; loader-authoritative `run_tests.py --list --count` 2026-12-19 MACP Phase 1) | historical measurement only: ≈1,306 s / 921 tests at 4 workers (2026-11-30); 1,046/110 stale (G109); 1,337/114 post-G109 before G110. **Explicit prompt only** | **Explicit prompt only** — never automatic |
 
 ---
 

@@ -401,6 +401,70 @@ def read_status(root):
         return {"head": head, "active_guidance": active, "board": board}
 
 
+
+def summary(view, now=None):
+    now = now or datetime.now(timezone.utc)
+    board = view["board"]
+    active = [dict(id=sid, role=s["role"], task=s["task"], started=s["started"],
+                   units=[uid for uid, u in board["units"].items()
+                          if u["owner"] == sid and u["status"] != "complete"])
+              for sid, s in sorted(board["sessions"].items()) if s["closed"] is None]
+    stale = [name for name, lock in board["locks"].items()
+             if now - timestamp(lock["since"]) > timedelta(hours=2)]
+    return {
+        "head": view["head"],
+        "revision": board["revision"],
+        "active_agents": active,
+        "available_resources": sorted(set(RESOURCES) - set(board["locks"])),
+        "held_resources": board["locks"],
+        "pending_reviews": sorted(uid for uid, u in board["units"].items()
+                                  if u["status"] == "complete"),
+        "open_units": sorted(uid for uid, u in board["units"].items()
+                             if u["status"] != "complete"),
+        "unresolved_handoffs": sorted(board["handoffs"]),
+        "active_guidance": view["active_guidance"],
+        "stale_locks": stale,
+    }
+
+
+def pending(view, now=None):
+    board = view["board"]
+    return {
+        "head": view["head"],
+        "revision": board["revision"],
+        "reviews": [{"id": uid, **unit} for uid, unit in sorted(board["units"].items())
+                    if unit["status"] == "complete"],
+        "units": [{"id": uid, **unit} for uid, unit in sorted(board["units"].items())
+                  if unit["status"] != "complete"],
+        "handoffs": [{"id": key, **value} for key, value in sorted(board["handoffs"].items())],
+        "reservations": [{"scenario": key, **value}
+                         for key, value in sorted(board["reservations"].items())],
+        "stale_locks": summary(view, now)["stale_locks"],
+    }
+
+
+def doctor(view, now=None):
+    board = view["board"]
+    warnings_found = []
+    for resource, lock in board["locks"].items():
+        age = (now or datetime.now(timezone.utc)) - timestamp(lock["since"])
+        if age > timedelta(hours=2):
+            warnings_found.append(dict(kind="stale_lock", id=resource, owner=lock["owner"],
+                                       since=lock["since"], seconds=int(age.total_seconds()),
+                                       action="inspect process and activity; age alone never releases"))
+    for key, handoff in board["handoffs"].items():
+        warnings_found.append(dict(kind="open_handoff", id=key, owner=handoff["owner"],
+                                   recipient=handoff["recipient"],
+                                   action="ask named parties; never reassign automatically"))
+    for sid, session in board["sessions"].items():
+        if session["closed"] is None and not any(u["owner"] == sid and u["status"] != "complete"
+                                                  for u in board["units"].values()):
+            warnings_found.append(dict(kind="session_without_open_unit", id=sid,
+                                       action="status alone cannot establish abandonment"))
+    return {"head": view["head"], "revision": board["revision"],
+            "healthy": not warnings_found, "warnings": warnings_found}
+
+
 def update(root, revision, actor, operations, apply=False):
     """Run from any linked worktree. A failed commit leaves evidence for recovery."""
     with coordinated(root, write=True) as (root, head, before):
@@ -430,6 +494,9 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("status")
+    commands.add_parser("summary")
+    commands.add_parser("pending")
+    commands.add_parser("doctor")
     commands.add_parser("validate")
     change = commands.add_parser("update", help="preview by default, --apply writes and commits")
     change.add_argument("actor")
@@ -444,10 +511,18 @@ def main():
         else:
             view = read_status(root)
             if args.command == "status":
-                print(dump(view), end="")
+                output = view
+            elif args.command == "summary":
+                output = summary(view)
+            elif args.command == "pending":
+                output = pending(view)
+            elif args.command == "doctor":
+                output = doctor(view)
             else:
                 print(f"Valid primary board revision {view['board']['revision']}, "
                       f"active guidance {view['active_guidance']}")
+                return
+            print(dump(output), end="")
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
 
