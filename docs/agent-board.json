@@ -19,10 +19,15 @@
       "recipient": "original-worker-33"
     }
   },
-  "locks": {},
+  "locks": {
+    "TEST": {
+      "owner": "planner-json-handoff",
+      "since": "2026-12-19 04:55:27 +0000"
+    }
+  },
   "next_unit": 36,
   "reservations": {},
-  "revision": 2,
+  "revision": 3,
   "schema_version": 1,
   "sessions": {
     "planner-json": {
@@ -34,6 +39,17 @@
       "role": "planner",
       "started": "2026-12-18 23:39:13 -0500",
       "task": "MACP JSON feasibility"
+    },
+    "planner-json-handoff": {
+      "claims": [
+        "docs/planner-guidance/README.md",
+        "docs/macp-json-plan.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-19 04:55:27 +0000",
+      "task": "WU-35 handoff and registry reassessment after Worker close 7a9ded3. Self-review, independence limited."
     },
     "planner-macp": {
       "claims": [],
