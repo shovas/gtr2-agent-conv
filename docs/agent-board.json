@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 43,
   "reservations": {},
-  "revision": 40,
+  "revision": 41,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -216,12 +216,11 @@
       "task": "MACP Phase 3 item 11: pilot a lightweight experiment record using completed G110 results; do not repeat experiments or run broad test tiers."
     },
     "worker-macp-bootstrap-prompt-20261219": {
-      "claims": [
-        "docs/multi-agent-cooperation-prompt.md",
-        "CHANGES.md"
+      "claims": [],
+      "closed": "2026-12-19 19:56:18 +0000",
+      "notes": [
+        "Recorded and committed reusable MACP bootstrap prompt; no tests run per user direction."
       ],
-      "closed": null,
-      "notes": [],
       "role": "worker",
       "started": "2026-12-19 19:53:21 +0000",
       "task": "Record reusable MACP bootstrap prompt with portable file inventory and clean-state cautions"
@@ -498,14 +497,24 @@
     },
     "WU-42": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "bb9a694"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "2026-12-19 14:54 -0500 | Replaced stale adoption doc with portable MACP source/optional file inventory, fresh schema-3 board guidance, and a bootstrap prompt aligned to JSON board and bump loop. Local links resolved; git diff --check passed. No tests run per user direction."
+      ],
       "owner": "worker-macp-bootstrap-prompt-20261219",
       "review": null,
       "scope": "Replace stale adoption prompt with current copy/adapt inventory and self-contained bootstrap prompt; preserve project-specific rules and existing MACP protocol details",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-19 19:56:18 +0000",
+        "board_revision": 41,
+        "commit": "bb9a694",
+        "evidence": "2026-12-19 14:54 -0500 | Replaced stale adoption doc with portable MACP source/optional file inventory, fresh schema-3 board guidance, and a bootstrap prompt aligned to JSON board and bump loop. Local links resolved; git diff --check passed. No tests run per user direction.",
+        "result": "2026-12-19 14:54 -0500 | Replaced stale adoption doc with portable MACP source/optional file inventory, fresh schema-3 board guidance, and a bootstrap prompt aligned to JSON board and bump loop. Local links resolved; git diff --check passed. No tests run per user direction."
+      }
     }
   }
 }
