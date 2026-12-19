@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-19 14:28:03 -0500 - Add reciprocal MACP progress bumps
+
+- Added a committed Worker blocker-report → Planner bump-plan → Worker plan
+  review loop, using existing board notes and versioned guidance. Kept bump
+  exchanges separate from formal work-unit completion and review gates.
+
 ## 2026-12-19 13:57:00 -0500 - Tighten MACP review and evidence semantics
 
 - Require completion verification's bound result to be fresh, clarify that
