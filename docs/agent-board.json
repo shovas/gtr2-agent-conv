@@ -22,7 +22,7 @@
   "locks": {},
   "next_unit": 41,
   "reservations": {},
-  "revision": 34,
+  "revision": 35,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -112,9 +112,12 @@
     },
     "review-self-author": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-19 15:41:59 +0000",
       "notes": [
-        "User explicitly waived MACP role rule for this review and directed me, as MACP author, to review my own completed WU-39 and WU-40. Record verdicts as author self-review, not independent. No test tiers run per standing user direction; inspect complete diffs, source links, artifacts and recorded evidence."
+        "User explicitly waived MACP role rule for this review and directed me, as MACP author, to review my own completed WU-39 and WU-40. Record verdicts as author self-review, not independent. No test tiers run per standing user direction; inspect complete diffs, source links, artifacts and recorded evidence.",
+        "Author self-review accepted WU-39 at 2bb31e3, explicitly non-independent per user direction. JSON report hash and links verified; no tier tests run.",
+        "Author self-review accepted WU-40 at 1304faf, explicitly non-independent per user direction. Catalog dimensions/source headings and known retrieval query verified; no tier tests run.",
+        "User-authorized author self-review completed for WU-39 and WU-40. Both accepted with non-independence explicitly recorded. No test tiers run. WU-33 remains unresolved."
       ],
       "role": "reviewer",
       "started": "2026-12-19 15:40:18 +0000",
@@ -386,7 +389,13 @@
         "MACP commit-list append behavior is now idempotent (2bb31e3). A live WU-39 in-progress update applied the helper and removed the duplicate hash; final list is [d0702ca, 8f6a629]. Board validates; no test tier or experiment rerun per user direction."
       ],
       "owner": "worker-39",
-      "review": null,
+      "review": {
+        "at": "2026-12-19 15:41:59 +0000",
+        "board_revision": 35,
+        "commit": "2bb31e3",
+        "evidence": "Author self-review explicitly authorized by user; not independent verification. Inspected d0702ca/8f6a629/2bb31e3. The retrospective JSON captures question, competing hypotheses, discriminator, bounds, quantitative results, mixed decision, uncertainty, and limits without claiming new measurement or resolving WU-33. Report SHA-256 matches archived report; baseline report, implementation/guidance commits, and historical WU reference resolve. README/protocol describe prospective vs retrospective records and no central registry. Follow-up makes unit commit history idempotent. No test tier rerun per user direction.",
+        "verdict": "accepted"
+      },
       "scope": "Add per-experiment JSON records and a compact protocol pilot grounded in G110; link verified reports, commits, work-unit history, and residuals.",
       "status": "complete",
       "verification": {
@@ -422,7 +431,13 @@
         "Self-review correction committed as 1304faf: NEG-CUBE-MTS-SKINNING now points to the exact CUBE skinning subsection. Rechecked all 14 records, required fields, unique IDs, exact source headings, strict-Delaunay HAT lookup, G110 JSON parsing, board validation, and diff cleanliness; all passed. No test tier run per user direction."
       ],
       "owner": "worker-macp-phase3",
-      "review": null,
+      "review": {
+        "at": "2026-12-19 15:41:59 +0000",
+        "board_revision": 35,
+        "commit": "1304faf",
+        "evidence": "Author self-review explicitly authorized by user; not independent verification. Inspected 4d5ee6a/933b21a/1304faf. The 14-record catalog includes requested retrieval dimensions and exact source headings; known strict-Delaunay HAT query resolves. G110 JSON separates delivery state from measured effectiveness and preserves WU-33 as unresolved. G109/G110 comparison is evidence-linked; no duplicate mission/matrix/board summaries or additional Markdown migration follows the measurable-benefit criterion. G110 report SHA-256, baseline/report paths, implementation/guidance commits, JSON parsing, local doc links, and board validation pass. No test tier rerun per user direction.",
+        "verdict": "accepted"
+      },
       "scope": "MACP Phase 3 items 12–15: negative-result retrieval, guidance effectiveness, evidence-derived closeout, JSON candidate reassessment",
       "status": "complete",
       "verification": {
