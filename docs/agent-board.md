@@ -45,3 +45,14 @@ Active guidance: G110
 - Work units: assess frequently edited records and migration options, complete. No scratch.
 
 - Closed 2026-12-18 23:40:10 -0500. TEST released. Targeted quick 11 passed in 2.915 s. Plan and §7 TODO only, no format migration.
+
+## Worker MACP JSON migration — 2026-12-18 23:42:06 -0500
+
+- Previous Planner phase closed. Explicit implementation request. Claims: macp_board.py, docs/agent-board.*, docs/multi-agent-protocol.md, docs/macp-json-plan.md, docs/current-mission.md, AGENTS.md, WISDOM.md, knowledge/INDEX.md, tests/test_{macp_board,planner_guidance,docs_consistency}.py, run_tests.py, docs/testing-protocol.md, CHANGES.md, FEATURES.md, CAPABILITIES.md. G110 unrelated.
+- Work units
+
+| Unit | Scope | Status | Commits | Evidence |
+|---|---|---|---|---|
+| WU-35 | Validate and migrate MACP live board | IN PROGRESS | pending | Pilot and quick/normal planned |
+
+Lock: TEST | Worker WU-35 quick and normal | 2026-12-18 23:42:06 -0500
