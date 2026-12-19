@@ -22,7 +22,7 @@
   "locks": {},
   "next_unit": 41,
   "reservations": {},
-  "revision": 29,
+  "revision": 30,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -68,6 +68,17 @@
       "role": "planner",
       "started": "2026-12-18 23:34:44 -0500",
       "task": "MACP implementation"
+    },
+    "planner-next-macp": {
+      "claims": [],
+      "closed": "2026-12-19 15:30:36 +0000",
+      "notes": [
+        "Reviewed MACP plan and live board. Phase 3 items 12–15 are dispositioned. WU-34–WU-40 are complete but all reviews remain null; prioritize independent reviews of WU-36–38 correctness/recovery changes, then WU-39–40 and WU-34–35. WU-33 handoff remains unresolved and belongs to its named owner; do not infer G110 lifecycle completion. No fresh technical evidence warrants new Planner guidance; conversion stays priority.",
+        "Status assessment complete. No implementation, review verdict, or new guidance published."
+      ],
+      "role": "planner",
+      "started": "2026-12-19 15:30:36 +0000",
+      "task": "Status assessment: identify remaining MACP next steps after Phase 3 disposition"
     },
     "review-macp-4": {
       "claims": [],
