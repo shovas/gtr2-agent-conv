@@ -6,8 +6,8 @@ In prompts, documentation and other project references, **MACP** means the
 Status: **ACTIVE — adopted 2026-12-16, revised 2026-12-18 for the
 strategic planning, shared coordination and evidence controls.**
 Phase 1 safety rules updated 2026-12-19. See the [hardening plan](macp-hardening-plan.md).
-Applies to every agent session working in this repo (currently two, possibly
-more later). Read this plus `AGENTS.md`, `WISDOM.md`, and
+Applies to every agent session working in this repo. Read this plus
+`AGENTS.md`, `WISDOM.md`, and
 `docs/AGENT_EXECUTION_DISCIPLINE.md` at the start of every session. This
 protocol governs *how agents cooperate*; it does not replace the mission plan
 (`docs/current-mission.md`), the reviewer plan
@@ -709,8 +709,9 @@ conditions for reconsideration. Keep lifecycle (`planned`, `running`,
 `inconclusive`, `not_run`). A record is not evidence by itself: link the source
 report and state whether the record is prospective or retrospective. It cannot
 resolve an open handoff or imply independent review. The G110 HAT study is the
-retrospective format pilot; its result remains mixed and its `WU-33` handoff
-remains unresolved on the live board.
+retrospective format pilot; its technical result remains mixed. The Planner
+reconciled the `WU-33` handoff from committed evidence and archived it on
+2026-12-19; no response is attributed to the unavailable original Worker.
 
 ## 4. File claims and hot files
 
@@ -744,7 +745,7 @@ remains unresolved on the live board.
   relative `../` corpora still resolve (`corpus_paths.CORPUS_ROOT`).
   Integrator merges `agent/<role>/<task>` → `master` after quick-tier (and
   normal if shared code) pass; delete the branch after merge. Shared-tree
-  mode (the current two-agent setup) is fully supported by §§2–6.
+  mode is fully supported by §§2–6.
 
 ## 5. Committing in a shared tree
 
@@ -964,5 +965,6 @@ Use `python3 macp_board.py summary` for active sessions and resources,
 A stale lock or inactive-looking session is only a prompt to inspect processes
 and ask its owner. These commands never transfer files or release locks. For the
 Markdown archive and migration baseline see [board history](agent-board.md).
-The handoff for WU-33 remains an open question until the original owner
-reconciles it. A reply alone cannot certify a unit.
+The `WU-33` handoff was reconciled by the Planner from archived, committed
+evidence and is closed on the live board; this does not imply a reply from the
+unavailable original Worker. A reply alone cannot certify a unit.

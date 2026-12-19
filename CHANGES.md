@@ -16,7 +16,9 @@ Newest-first change log. Timestamps use repository commit dates (ISO 8601, local
 - Added fielded JSON metadata for reusable negative results while retaining
   the Markdown evidence index as the detailed source.
 - Separated guidance delivery/application from technical effectiveness in the
-  G110 experiment record and protocol; WU-33 remains unresolved.
+  G110 experiment record and protocol. WU-33 was later reconciled by the
+  Planner from committed evidence, without attributing a response to the
+  unavailable original Worker.
 - Assessed existing mission/matrix/board summaries and recent edit history;
   no duplicate summary system or additional JSON migration was justified.
 - No agent-mandated test tier run per user direction; bounded JSON, link,
