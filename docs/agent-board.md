@@ -38,3 +38,10 @@ Active guidance: G110
 | WU-34 | Detect inconsistent live records and guidance | COMPLETE (review-ready) | c3fff5c | Quick 508 across 61 modules in 43.3 s, 8 skipped, 0 failures or errors. Focused 11 passed. Local lock contention and release verified. No multi-host test. |
 
 - Closed 2026-12-18 23:38:23 -0500. TEST released. Final focused checks 24 passed in 3.478 s. Repository scan passed.
+
+## Planner MACP JSON feasibility — 2026-12-18 23:39:13 -0500
+
+- Previous Worker phase closed. Prompt classification: Planner, plan only plus general backlog item. Claims: docs/macp-json-plan.md, docs/current-mission.md §7, knowledge/INDEX.md, own board section.
+- Work units: assess frequently edited records and migration options, IN PROGRESS. No scratch.
+
+Lock: TEST | Planner targeted documentation checks | 2026-12-18 23:39:13 -0500
