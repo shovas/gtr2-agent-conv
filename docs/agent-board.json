@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 44,
   "reservations": {},
-  "revision": 45,
+  "revision": 46,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -236,6 +236,16 @@
       "role": "worker",
       "started": "2026-12-19 06:14:09 +0000",
       "task": "MACP Phase 3 item 11: pilot a lightweight experiment record using completed G110 results; do not repeat experiments or run broad test tiers."
+    },
+    "worker-g111-n32": {
+      "claims": [],
+      "closed": null,
+      "notes": [
+        "Guidance G111: ACK. Read complete. Will reconcile stale AGENTS/mission summary text (N5-N8,N24,N25,N29,N34 done) first, then run one-layout SCGT AIW authoring-tool feasibility probe per G111 (offline, no game launch, no 40-layout rerun)."
+      ],
+      "role": "worker",
+      "started": "2026-12-19 22:40:12 +0000",
+      "task": "G111: SCGT AIW authoring feasibility (N32) - reconcile stale summaries, then one-layout feasibility probe"
     },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
