@@ -5598,3 +5598,9 @@ board/work-unit evidence (§§3.2–3.3).
 - Previous acronym update closed. Prompt classification: Planner / Reviewer, protocol audit at 04c9bb2. Own entry only, no locks or scratch.
 - Work units: review consistency and recent coordination evidence, IN PROGRESS.
 - 2026-12-18 23:33:36 -0500 DONE. Static review of §§2–8 against AGENTS, mission, board and guidance guard. Confirmed G110 index gap at 22b918f closed by 3e6c7ae. WU-33 status ambiguous, no unit verdict. Recommendations returned to user. No tests or locks.
+
+## Planner final MACP review — 2026-12-18 23:34:02 -0500
+
+- Prior audit closed. Prompt classification: Reviewer, final protocol check at 13b217e. Own entry only, no locks or scratch.
+- Work units: reconcile findings with binding instructions, IN PROGRESS.
+- 2026-12-18 23:34:07 -0500 DONE. Protocol unchanged since 04c9bb2. Cross-checked WIP adoption, worktree lock visibility, attempt accounting and review gates. Static review only. No Worker verdict or protocol edits.
