@@ -44,7 +44,7 @@
       "hypotheses": ["vertex positions or bone weights are stored in the available MTS streams, animations, or adjacent configs"],
       "techniques": ["stream layout inspection", "skeleton/name correlation", "corpus and reference-project search"],
       "reconsider_when": ["related releases, exporters, SDKs, or an engine-side skinning consumer expose the missing data"],
-      "source": {"file": "negative-results-index.md", "heading": "4b. CUBE MTS 4.20 geometry (historical entry, now resolved)"}
+      "source": {"file": "negative-results-index.md", "heading": "CUBE skinning data search (2026-12-13)"}
     },
     {
       "id": "NEG-HAT-LEAF-FIELDS",
