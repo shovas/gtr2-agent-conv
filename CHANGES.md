@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-19 14:54:49 -0500 - Refresh reusable MACP bootstrap prompt
+
+- Document the portable MACP source files, fresh-state initialization, and
+  target-project adaptation requirements. Replace stale Markdown-board setup
+  instructions with a prompt aligned to the current JSON board and bump loop.
+
 ## 2026-12-19 14:32:09 -0500 - Clarify MACP bump triggers and lifecycle
 
 - Require a Worker report when no applicable Planner plan exists, while
