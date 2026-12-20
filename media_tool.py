@@ -1664,7 +1664,7 @@ def generate_hat_from_mesh_triangles(template: bytes, triangles, *,
                                      cluster_tolerance: float = 0.0,
                                      min_normal_up: float = 0.0,
                                      min_projected_area: float = 0.0,
-                                     rank: str = "index",
+                                     rank: str = "coverage_preserve",
                                      coverage_points: list[tuple[float, float]] | None = None,
                                      ) -> tuple[bytes | None, dict]:
     """Opt-in HAT generation from terrain mesh triangles at template records.
@@ -1869,7 +1869,7 @@ def _hat_coverage_preserve_selection(
 def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
                            neighbors: int = 6, edge_ratio: float = 2.0,
                            max_triangles: int = 20000,
-                           rank: str = "index",
+                           rank: str = "coverage_preserve",
                            coverage_points: list[tuple[float, float]] | None = None,
                            ) -> list[tuple[int, int, int]]:
     """Greedy local triangulation favouring shared edges between neighbours.
@@ -1880,7 +1880,7 @@ def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
     so the leaf set has substantial edge adjacency (real HATs share 68-83% of
     their edges). Deterministic, with an even-spaced cap for large corpora.
 
-    rank="index" (default) preserves legacy index-order bucket selection.
+    rank="coverage_preserve" (default) preserves baseline-covered XZ coverage while preferring non-needle/smaller-span triangles (promoted 2026-12-20 per user directive).
     rank="quality" ranks candidates by (needle, span, stable indices) within
     each anchor bucket and for refill slots (G110 opt-in experiment).
     rank="coverage_preserve" preserves baseline-covered XZ coverage_points
@@ -1964,7 +1964,7 @@ def generate_hat_from_aiw(template: bytes, aiw: str | Path,
                           edge_ratio: float = 2.0,
                           height_offset: float | None = None,
                           max_triangles: int = 20000,
-                          rank: str = "index") -> bytes | None:
+                          rank: str = "coverage_preserve") -> bytes | None:
     """Generate a structurally valid HAT from a target track's AIW waypoints.
 
     Heights come from AIW terrain elevations. When ``height_offset`` is

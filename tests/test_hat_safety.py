@@ -148,9 +148,9 @@ class HatSafetyTest(unittest.TestCase):
         idx2 = media_tool.hat_adjacent_triangles(samples, max_triangles=40, rank="index")
         cov = media_tool.hat_adjacent_triangles(samples, max_triangles=40, rank="coverage_preserve")
         self.assertEqual(idx, idx2)
-        # default call (no rank) remains index
+        # default call (no rank) is now coverage_preserve (promoted 2026-12-20)
         default = media_tool.hat_adjacent_triangles(samples, max_triangles=40)
-        self.assertEqual(default, idx)
+        self.assertEqual(default, cov)
         # coverage_preserve returns valid deterministic triangles
         self.assertEqual(cov, sorted(set(cov)))
         self.assertTrue(all(len(t) == 3 for t in cov))
@@ -210,8 +210,11 @@ class HatSafetyTest(unittest.TestCase):
             cov2 = media_tool.hat_adjacent_triangles(samples, max_triangles=20000, rank="coverage_preserve",
                                                       coverage_points=wps)
             self.assertEqual(cov, cov2)
-            # default unchanged
-            self.assertEqual(baseline, media_tool.hat_adjacent_triangles(samples, max_triangles=20000))
+            # default is now coverage_preserve (promoted 2026-12-20); default uses
+            # sample XZ positions as coverage points (coverage_points=None)
+            default_cov = media_tool.hat_adjacent_triangles(
+                samples, max_triangles=20000, rank="coverage_preserve")
+            self.assertEqual(default_cov, media_tool.hat_adjacent_triangles(samples, max_triangles=20000))
             payload = media_tool.generate_hat_skeleton(template, samples, triangles=cov)
             self.assertEqual(media_tool.validate_hat(payload), [])
             m = hat_safety.leaf_triangle_metrics(payload)
