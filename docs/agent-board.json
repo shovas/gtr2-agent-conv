@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 104,
+  "revision": 105,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -219,8 +219,11 @@
     },
     "planner-publish-g127": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 06:59:50 +0000",
+      "notes": [
+        "Published G127: UMU-Proton fallback + driver downgrade request. Closing.",
+        "G127 ACTIVE published. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 06:59:48 +0000",
       "task": "Publish G127: UMU-Proton fallback + driver downgrade request"
