@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 106,
+  "revision": 107,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -230,8 +230,11 @@
     },
     "planner-publish-g128": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 07:04:43 +0000",
+      "notes": [
+        "Published G128: fix stale umu state + retry UMU-Proton control. Closing.",
+        "G128 ACTIVE published. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 07:04:41 +0000",
       "task": "Publish G128: fix stale umu state + retry UMU-Proton control"
