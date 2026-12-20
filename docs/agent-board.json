@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 51,
   "reservations": {},
-  "revision": 71,
+  "revision": 72,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -141,6 +141,14 @@
       "role": "planner",
       "started": "2026-12-20 04:46:28 +0000",
       "task": "Completion-gated review of WU-49 (G113 opt-in coverage_preserve HAT selection) and G113 lifecycle"
+    },
+    "planner-review-wu50": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 04:54:35 +0000",
+      "task": "Completion-gated review of WU-50 (G114 doc-only closure)"
     },
     "planner-scgt-followup": {
       "claims": [],
