@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 84,
+  "revision": 85,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -109,8 +109,11 @@
     },
     "planner-publish-g117": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 05:50:04 +0000",
+      "notes": [
+        "Published G117: PLR uses Track File=/AI Database File= keys; unblocks G116 runtime smoke. Closing.",
+        "G117 ACTIVE published. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 05:50:02 +0000",
       "task": "Publish G117: PLR track-selection keys unblock runtime"
