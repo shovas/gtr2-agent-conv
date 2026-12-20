@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 57,
   "reservations": {},
-  "revision": 118,
+  "revision": 119,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -594,8 +594,10 @@
     },
     "worker-g130-p13": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 23:54:38 +0000",
+      "notes": [
+        "G130 offline progress this session: P1.3 bulk SCGT AIW generation+validation (27/27 track AIWs ok after validator false-positive fixes; report in archive, manifest synced) + P3 negative-results index G122-G129 + P4 runtime-safety decision record. Remaining G130: P2 path-truth scrub, P5 runtime_harness preflight classifier. Runtime still blocked (G129)."
+      ],
       "role": "worker",
       "started": "2026-12-20 23:40:54 +0000",
       "task": "G130 P1.3: bulk generate+validate synthetic AIWs for all 27 SCGT layouts (offline)"
@@ -1244,14 +1246,24 @@
     },
     "WU-56": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "ab7ab11"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G130 P4: added docs/runtime-safety-decision-20261220.md with known-bad env matrix (standalone Wine+DXVK stall, ICD/LD fixes, wined3d no-render, UMU local-state blocked; 2026-12-16 580.196.07 proof as historical good), single-recheck-after-real-env-change rule, and resource-limit posture. Indexed in knowledge/INDEX.md. Doc-only."
+      ],
       "owner": "worker-g130-p13",
       "review": null,
       "scope": "G130 P4: runtime-safety decision record (known-bad env matrix, resource posture)",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 23:54:38 +0000",
+        "board_revision": 119,
+        "commit": "ab7ab11",
+        "evidence": "G130 P4: added docs/runtime-safety-decision-20261220.md with known-bad env matrix (standalone Wine+DXVK stall, ICD/LD fixes, wined3d no-render, UMU local-state blocked; 2026-12-16 580.196.07 proof as historical good), single-recheck-after-real-env-change rule, and resource-limit posture. Indexed in knowledge/INDEX.md. Doc-only.",
+        "result": "G130 P4: added docs/runtime-safety-decision-20261220.md with known-bad env matrix (standalone Wine+DXVK stall, ICD/LD fixes, wined3d no-render, UMU local-state blocked; 2026-12-16 580.196.07 proof as historical good), single-recheck-after-real-env-change rule, and resource-limit posture. Indexed in knowledge/INDEX.md. Doc-only."
+      }
     }
   }
 }
