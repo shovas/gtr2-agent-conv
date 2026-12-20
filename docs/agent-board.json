@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 81,
+  "revision": 82,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -95,6 +95,14 @@
       "role": "planner",
       "started": "2026-12-19 15:30:36 +0000",
       "task": "Status assessment: identify remaining MACP next steps after Phase 3 disposition"
+    },
+    "planner-publish-g116": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 05:44:44 +0000",
+      "task": "Publish G116 N32 runtime smoke guidance (disjoint with G115)"
     },
     "planner-resolve-wu33": {
       "claims": [],
