@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 108,
+  "revision": 109,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -241,8 +241,11 @@
     },
     "planner-publish-g129": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 07:09:54 +0000",
+      "notes": [
+        "Published G129: request user authorization for driver downgrade 580.196.11->580.196.07. Closing.",
+        "G129 ACTIVE published. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 07:09:51 +0000",
       "task": "Publish G129: request user authorization for NVIDIA driver downgrade"
