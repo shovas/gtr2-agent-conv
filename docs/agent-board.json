@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 89,
+  "revision": 90,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -139,6 +139,14 @@
       "role": "planner",
       "started": "2026-12-20 06:04:41 +0000",
       "task": "Publish G119: G116 bisect sequence"
+    },
+    "planner-publish-g120": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 06:09:48 +0000",
+      "task": "Publish G120: G119 Step 2 minimal/placeholder AIW bisect"
     },
     "planner-resolve-wu33": {
       "claims": [],
