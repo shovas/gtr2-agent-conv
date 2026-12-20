@@ -7,16 +7,16 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (554 tests in 64 modules, 2026-12-20: 210.5 s, 0 failures/errors, 8 skipped, over 60 s target; +5 tests/+1 module for SCGT track generate-aiw opt-in wiring. Previous 549/63 G115 2026-12-20: 152.9 s, 0 failures/errors, 8 skipped, over 60 s target; +1 SCGT AIW generator structural test. Previous 548/63 G113 2026-12-19: 136.8 s, 0 failures/errors, 8 skipped, over 60 s target):** Small, seeded random sample
+- **Quick (557 tests in 64 modules, 2026-12-20: 183.3 s confirming run for 554/64 baseline, 0 failures/errors, 8 skipped, over 60 s target; +3 tests for SCGT AIW validator semantic checks. Previous 554/64: +5 tests/+1 module for SCGT track generate-aiw opt-in wiring. Previous 549/63 G115 2026-12-20):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (772 tests in 87 modules, 2026-12-20 loader-authoritative count update; +5 tests/+1 module for SCGT track generate-aiw opt-in wiring. Previous 767/86 MACP Phase 2 WU-38: 465.6 s, 0 failures/errors, 10 skipped, over 300 s target):** Broader but still sampled validation — larger seeded
+- **Normal (775 tests in 87 modules, 2026-12-20 loader-authoritative count update; +3 SCGT AIW validator semantic tests. Previous 772/87: +5 tests/+1 module for SCGT track generate-aiw opt-in wiring):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (1,385 tests in 116 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-20; +5 SCGT track generate-aiw opt-in wiring tests/+1 module. Previous 1,380/115: +1 G115 SCGT AIW generator structural test. Full rerun explicit-only).** Linear, complete sweep of everything the suite is designed to cover.
+- **Full (1,388 tests in 116 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-20; +3 SCGT AIW validator semantic tests. Previous 1,385/116: +5 SCGT track generate-aiw opt-in wiring tests/+1 module. Full rerun explicit-only).** Linear, complete sweep of everything the suite is designed to cover.
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.

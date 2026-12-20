@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 554 tests in 64 modules | 60 s | 183.3 s (2026-12-20: 0 failures/errors, 8 skipped, over 60 s target; +5 tests/+1 module SCGT track generate-aiw opt-in wiring. Previous 549/63 G115 152.9 s) |
-| Normal | 772 tests in 87 modules | 300 s | loader-authoritative count 2026-12-20 (+5/+1 SCGT track generate-aiw wiring). Previous 767/86 465.6 s, 0 failures/errors, 10 skipped (2026-12-19, over 300 s target) |
-| Full | 1,385 tests in 116 modules | explicit only | loader-authoritative `python3 run_tests.py --count` 2026-12-20; +5/+1 SCGT track generate-aiw wiring. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 557 tests in 64 modules | 60 s | 183.3 s (2026-12-20: 0 failures/errors, 8 skipped, over 60 s target; +3 SCGT AIW validator semantic tests. Previous 554/64 +5/+1 generate-aiw wiring) |
+| Normal | 775 tests in 87 modules | 300 s | loader-authoritative count 2026-12-20 (+3 SCGT AIW validator semantic tests). Previous 772/87 (+5/+1 generate-aiw wiring) |
+| Full | 1,388 tests in 116 modules | explicit only | loader-authoritative `python3 run_tests.py --count` 2026-12-20; +3 SCGT AIW validator semantic tests. Previous 1,385/116. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 

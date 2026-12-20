@@ -322,5 +322,76 @@ class ScgtAiwMappingTest(unittest.TestCase):
         self.assertLess(errors[int(0.99 * len(errors))], 0.02)
 
 
+
+    def _make_old_aiw(self, n=6):
+        # Simple straight-ish loop in XZ with width/slots.
+        lines = ["[Waypoint]"]
+        lines.append(f"number_waypoints={n}")
+        lines.append("lap_length=100.0")
+        coords = [(0.0,0.0,0.0),(10.0,0.0,0.0),(20.0,0.0,10.0),(10.0,0.0,20.0),(0.0,0.0,10.0),(-5.0,0.0,5.0)]
+        coords = coords[:n]
+        for i,(x,y,z) in enumerate(coords):
+            nxt=(i+1)%n; prv=(i-1)%n
+            lines.append(f"wp_pos=({x},{y},{z})")
+            lines.append("wp_width=(5.0,5.0,6.0,6.0)")
+            lines.append("wp_score=(0,0,0,0)")
+            lines.append(f"wp_ptrs=({nxt},{nxt},{prv},{prv})")
+        # slots
+        for i in range(2):
+            lines.append(f"[Slot{i:02d}]")
+            lines.append(f"AVPos=({i*2.0},0.0,0.0)")
+            lines.append(f"AVOrient=(0.0,90.0,0.0)")
+            lines.append(f"AVPitPos=({i*2.0},0.0,5.0)")
+            lines.append(f"AVPitOri=(0.0,90.0,0.0)")
+        return "\n".join(lines) + "\n"
+
+    def test_generate_complete_aiw_includes_validation(self):
+        parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
+        text, report = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+        self.assertEqual(report["status"], "experimental_syntactically_complete")
+        self.assertIn("validation", report)
+        v = report["validation"]
+        self.assertIn("ok", v)
+        self.assertIn("problems", v)
+        self.assertIn("checks", v)
+        # structural validators should be clean for a simple generated AIW
+        self.assertEqual(v["checks"].get("structural_problem_count"), 0, v["problems"])
+        self.assertEqual(v["checks"].get("ptr_prev_mismatch"), 0)
+        self.assertEqual(v["checks"].get("ptr_branch_oob"), 0)
+        self.assertEqual(v["checks"].get("score_distance_nonmonotonic"), 0)
+        self.assertEqual(v["checks"].get("perp_dot_bad"), 0)
+
+    def test_validate_generated_aiw_detects_broken_ptrs_and_score(self):
+        parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
+        text, _ = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+        # break prev pointer (wp0 should point prev to last index 5)
+        self.assertIn("WP_PTRS=(5,1,1,0)", text)
+        bad = text.replace("WP_PTRS=(5,1,1,0)", "WP_PTRS=(4,1,1,0)", 1)
+        v = mapping.validate_generated_aiw(bad)
+        self.assertFalse(v["ok"])
+        self.assertTrue(any("prev-link" in p for p in v["problems"]))
+        # break score monotonicity by making a later distance smaller
+        self.assertIn("wp_score=(0,24.142)", text)
+        bad2 = text.replace("wp_score=(0,24.142)", "wp_score=(0,1.000)", 1)
+        v2 = mapping.validate_generated_aiw(bad2)
+        self.assertFalse(v2["ok"])
+        self.assertTrue(any("non-monotonic" in p for p in v2["problems"]))
+
+    def test_validate_generated_aiw_grid_pit_teleport_consistency(self):
+        parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
+        text, _ = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+        # remove one TELEPORT entry to create mismatch (GRID stays intact)
+        tele = text.split("[TELEPORT]\n", 1)[1].split("\n[PITS]", 1)[0]
+        # remove the second GridIndex block
+        blocks = tele.strip().split("GridIndex=")
+        # blocks[0] is empty, blocks[1]= "0...", blocks[2]="1..."
+        self.assertGreaterEqual(len(blocks), 3)
+        bad_tele = "GridIndex=" + "GridIndex=".join([blocks[1]])  # keep only first
+        bad = text.split("[TELEPORT]\n", 1)[0] + "[TELEPORT]\n" + bad_tele + "\n[PITS]" + text.split("\n[PITS]", 1)[1]
+        v = mapping.validate_generated_aiw(bad)
+        self.assertFalse(v["ok"])
+        self.assertTrue(any("TELEPORT" in p or "GRID entries" in p for p in v["problems"]))
+
+
 if __name__ == "__main__":
     unittest.main()

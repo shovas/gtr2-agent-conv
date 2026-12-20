@@ -530,6 +530,12 @@ def partial_aiw_draft(parsed: dict, source_name: str = "") -> tuple[str, dict]:
         "decision_report": plan["decision_report"],
         "draft_sha256": hashlib.sha256(text.encode("latin-1")).hexdigest(),
     }
+    try:
+        report["validation"] = validate_generated_aiw(text)
+    except Exception as exc:
+        report["validation"] = {"ok": False, "problem_count": 1,
+                                "problems": [f"validation exception: {exc}"],
+                                "checks": {}}
     return text, report
 
 
@@ -695,6 +701,12 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
         ],
         "draft_sha256": hashlib.sha256(text.encode("latin-1")).hexdigest(),
     }
+    try:
+        report["validation"] = validate_generated_aiw(text)
+    except Exception as exc:
+        report["validation"] = {"ok": False, "problem_count": 1,
+                                "problems": [f"validation exception: {exc}"],
+                                "checks": {}}
     return text, report
 
 
@@ -1382,6 +1394,166 @@ def calibrate_wp_perp(corpus_root: str | Path | None = None,
         "p99_abs_component_error": ordered[int(0.99 * len(ordered))],
         "max_abs_component_error": max(errors),
         "per_corpus": per_corpus,
+    }
+
+
+
+def validate_generated_aiw(text: str) -> dict:
+    """Structural + semantic checks for a generated GTR2 AIW (offline).
+
+    This is stricter than the experimental generator's minimum: it runs the
+    existing simbin_text_tool structural validators and adds semantic checks
+    requested by G130 P1 (monotonic score distance, ptr linked-list sanity,
+    grid/pit/teleport count consistency, wp_perp tangent perpendicularity).
+    It does NOT prove runtime correctness.
+    """
+    import math
+    import simbin_text_tool as _st
+
+    aiw = _st.parse_aiw(text)
+    problems: list[str] = []
+    checks: dict = {}
+
+    # Structural validators (same set used for G115 evidence).
+    structural = []
+    for name, fn in [
+        ("waypoints", lambda: _st.validate_aiw_waypoints(aiw)),
+        ("teleport", lambda: _st.validate_aiw_teleport(text)),
+        ("grid_pits", lambda: _st.validate_aiw_grid_pits(text)),
+        ("event", lambda: _st.validate_aiw_event(aiw)),
+        ("path_perp", lambda: _st.validate_aiw_path_perp(aiw)),
+        ("dwidth_groove", lambda: _st.validate_aiw_dwidth_groove(aiw)),
+        ("width_galpha", lambda: _st.validate_aiw_width_galpha(aiw)),
+        ("pointers", lambda: _st.validate_aiw_pointers(aiw)),
+    ]:
+        try:
+            errs = fn()
+        except Exception as exc:
+            errs = [f"{name}: validator exception: {exc}"]
+        if errs:
+            structural.extend(errs)
+    checks["structural_problem_count"] = len(structural)
+    problems.extend(structural)
+
+    n = int((aiw.features or {}).get("waypoints", 0) or 0)
+    parsed = len(aiw.waypoints)
+    checks["header_waypoints"] = n
+    checks["parsed_waypoints"] = parsed
+    if n != parsed:
+        problems.append(f"header waypoints={n} but parsed {parsed}")
+
+    # Feature/count consistency.
+    feats = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if "=" in line:
+            k, v = line.split("=", 1)
+            k = k.strip().lower()
+            if k in ("pitspots", "garagespots", "groovespots", "startinggrid"):
+                try:
+                    feats[k] = int(v.strip().split()[0])
+                except Exception:
+                    pass
+    checks["features"] = feats
+    counts = {"grid": 0, "pits": 0, "teleport": 0}
+    section = None
+    for line in text.splitlines():
+        sline = line.strip()
+        if sline.startswith("[") and sline.endswith("]"):
+            section = sline[1:-1].strip().lower()
+            continue
+        if "=" not in sline or section not in counts:
+            continue
+        k = sline.split("=", 1)[0].strip().lower()
+        if section == "grid" and k == "gridindex":
+            counts["grid"] += 1
+        elif section == "pits" and k == "teamindex":
+            counts["pits"] += 1
+        elif section == "teleport" and k in ("teleidx", "gridindex"):
+            counts["teleport"] += 1
+    checks["section_counts"] = counts
+    if feats.get("startinggrid") and counts["grid"] != feats["startinggrid"]:
+        problems.append(f"startinggrid={feats['startinggrid']} but GRID entries={counts['grid']}")
+    if feats.get("pitspots") and counts["pits"] != feats["pitspots"]:
+        problems.append(f"pitspots={feats['pitspots']} but PITS entries={counts['pits']}")
+    if feats.get("garagespots") and counts["pits"] != feats.get("garagespots"):
+        problems.append(f"garagespots={feats.get('garagespots')} but PITS entries={counts['pits']}")
+    if counts["grid"] and counts["teleport"] != counts["grid"]:
+        problems.append(f"GRID entries={counts['grid']} but TELEPORT entries={counts['teleport']}")
+
+    # Waypoint semantic checks.
+    if parsed > 0:
+        # Monotonic score distance (wp_score[1]) and sane range.
+        score_dists = [wp.score_distance for wp in aiw.waypoints if wp.score_distance is not None]
+        nonmono = sum(1 for i in range(1, len(score_dists)) if score_dists[i] < score_dists[i - 1] - 1e-6)
+        checks["score_distance_nonmonotonic"] = nonmono
+        if nonmono:
+            problems.append(f"wp_score lap distance non-monotonic at {nonmono} steps")
+        if score_dists and score_dists[-1] <= 0:
+            problems.append("final wp_score lap distance is not positive")
+        checks["score_distance_last"] = score_dists[-1] if score_dists else None
+
+        # PTRS linked-list sanity for main path (closed loop).
+        bad_prev = 0
+        bad_next = 0
+        bad_branch = 0
+        for i, wp in enumerate(aiw.waypoints):
+            expected_prev = (i - 1) % parsed
+            expected_next = (i + 1) % parsed
+            if wp.ptrs is not None and len(wp.ptrs) >= 2:
+                if wp.ptrs[0] != expected_prev:
+                    bad_prev += 1
+                if wp.ptrs[1] != expected_next:
+                    bad_next += 1
+            if wp.ptrs is not None and len(wp.ptrs) >= 3 and not (0 <= wp.ptrs[1] < parsed):
+                bad_branch += 1
+        checks["ptr_prev_mismatch"] = bad_prev
+        checks["ptr_next_mismatch"] = bad_next
+        checks["ptr_branch_oob"] = bad_branch
+        if bad_prev:
+            problems.append(f"WP_PTRS[0] prev-link mismatches: {bad_prev}")
+        if bad_next:
+            problems.append(f"WP_PTRS[1] next-link mismatches: {bad_next}")
+        if bad_branch:
+            problems.append(f"WP_PTRS[1] out of range: {bad_branch}")
+
+        # wp_perp perpendicular to prev->next tangent (stock GTR2 convention).
+        dot_bad = 0
+        dot_samples = 0
+        for i, wp in enumerate(aiw.waypoints):
+            if wp.perp is None or wp.pos is None:
+                continue
+            prv = aiw.waypoints[(i - 1) % parsed]
+            nxt = aiw.waypoints[(i + 1) % parsed]
+            if prv.pos is None or nxt.pos is None:
+                continue
+            dx = nxt.pos[0] - prv.pos[0]
+            dz = nxt.pos[2] - prv.pos[2]
+            norm = math.sqrt(dx * dx + dz * dz)
+            if norm < 1e-6:
+                continue
+            tx, tz = dx / norm, dz / norm
+            dot = abs(wp.perp[0] * tx + wp.perp[2] * tz)
+            dot_samples += 1
+            if dot > 0.05:
+                dot_bad += 1
+        checks["perp_dot_samples"] = dot_samples
+        checks["perp_dot_bad"] = dot_bad
+        if dot_bad:
+            problems.append(f"wp_perp not perpendicular to tangent (|dot|>0.05): {dot_bad}/{dot_samples}")
+
+        # Closed loop distance (last to first).
+        first = aiw.waypoints[0].pos
+        last = aiw.waypoints[-1].pos
+        if first and last:
+            close = math.sqrt((first[0]-last[0])**2 + (first[2]-last[2])**2)
+            checks["loop_closure_xz"] = close
+
+    return {
+        "ok": len(problems) == 0,
+        "problem_count": len(problems),
+        "problems": problems,
+        "checks": checks,
     }
 
 
