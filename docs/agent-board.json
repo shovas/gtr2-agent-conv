@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 52,
+  "next_unit": 53,
   "reservations": {},
-  "revision": 111,
+  "revision": 112,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -581,6 +581,16 @@
       "started": "2026-12-20 05:20:17 +0000",
       "task": "G115: policy/doc updates + N19 refresh + N20 audit + N32 AIW experiment"
     },
+    "worker-g130": {
+      "claims": [],
+      "closed": null,
+      "notes": [
+        "G130 ACK (2026-12-20): read complete. Plan is actionable/offline. I executed P1.4 (opt-in --generate-aiw in scgt_track_to_gtr2.py) as small verified step + 5 tests + count docs refresh. Continuing with P1.1/P1.2 validation hardening. Runtime remains blocked per G129; no runtime launches."
+      ],
+      "role": "worker",
+      "started": "2026-12-20 23:34:11 +0000",
+      "task": "G130 P1 offline SCGT AIW hardening: wire --generate-aiw into converter + add validation/tests"
+    },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
       "closed": "2026-12-19 19:56:18 +0000",
@@ -1138,6 +1148,17 @@
         "evidence": "G115 policy: AGENTS runtime attempt-budget hard gates retired (03cecbf). N19 quick: python3 run_tests.py --mode quick (captured /tmp/g115_quick.out) => 548 tests, 63 modules, 0 failures, 0 errors, 8 skipped, 197.1s wall (slowest test_hat_safety 196.9s). N32: added scgt_aiw_mapping.generate_complete_aiw() (experimental syntactically complete GTR2 AIW; fabricated fields documented in report). Structural validators pass for 27/27 SCGT track AIWs from Scene.mas (0 bad). tests.test_scgt_aiw_mapping 8/8 OK. Quick after code change (captured /tmp/g115_quick2.out) => 549 tests, 1 failure (stale count guard due +1 test), 0 errors, 8 skipped, 152.9s; fixed counts in docs/testing-protocol.md + docs/current-mission.md; test_run_tests_modes.TestModesTest.test_tier_counts_match_docs reran OK. No runtime launch.",
         "result": "G115 policy: AGENTS runtime attempt-budget hard gates retired (03cecbf). N19 quick: python3 run_tests.py --mode quick (captured /tmp/g115_quick.out) => 548 tests, 63 modules, 0 failures, 0 errors, 8 skipped, 197.1s wall (slowest test_hat_safety 196.9s). N32: added scgt_aiw_mapping.generate_complete_aiw() (experimental syntactically complete GTR2 AIW; fabricated fields documented in report). Structural validators pass for 27/27 SCGT track AIWs from Scene.mas (0 bad). tests.test_scgt_aiw_mapping 8/8 OK. Quick after code change (captured /tmp/g115_quick2.out) => 549 tests, 1 failure (stale count guard due +1 test), 0 errors, 8 skipped, 152.9s; fixed counts in docs/testing-protocol.md + docs/current-mission.md; test_run_tests_modes.TestModesTest.test_tier_counts_match_docs reran OK. No runtime launch."
       }
+    },
+    "WU-52": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g130",
+      "review": null,
+      "scope": "G130 P1: SCGT AIW converter wiring + structural/semantic validation hardening (offline)",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
