@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 51,
   "reservations": {},
-  "revision": 75,
+  "revision": 76,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -32,8 +32,11 @@
     },
     "planner-directives-20261220": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 05:16:21 +0000",
+      "notes": [
+        "Published G115 (user directives unblock experiments). N13 promotion already committed (da9a4c8/f9b8009). Staged scratch deleted. Closing planner session; worker to execute G115.",
+        "G115 ACTIVE published. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 05:08:37 +0000",
       "task": "Plan execution under new user directives: remove budgets, authorize runtime one-at-a-time, delete staged scratch (done), backup to $HOME/tmp with justification, N13 promote, N32 unblock experimentation, G102 experiments, N19/N20 proceed"
