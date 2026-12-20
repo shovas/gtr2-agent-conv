@@ -1,9 +1,9 @@
 # G113 — N13 HAT coverage-preserving cap integration and broader validation
 
 - **Guidance ID:** G113
-- **Status:** ACTIVE
+- **Status:** CONSUMED
 - **Published:** 2026-12-19 23:20:07 -0500
-- **Updated:** 2026-12-19 23:20:07 -0500
+- **Updated:** 2026-12-19 23:46:46 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N13 mesh-derived HAT terrain sampling + safety filters: integrate the coverage-preserving selector as an opt-in generation mode, add regression tests, validate across multiple stock layouts and at least one non-stock/converted layout, and decide promotion criteria. Offline only; no default behavior change; no runtime HAT-load claim.
 - **Source commit:** `8e5c40c` (G112 consumed; WU-46/47/48 reviewed; HAT string-path fix landed)
