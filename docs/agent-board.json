@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 56,
+  "next_unit": 57,
   "reservations": {},
-  "revision": 117,
+  "revision": 118,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1223,12 +1223,33 @@
     },
     "WU-55": {
       "blockers": [],
+      "commits": [
+        "446475a"
+      ],
+      "cycles": [],
+      "evidence": [
+        "G130 P3: added docs/negative-results-index.md entry covering G116/G117/G119/G121A-G129 standalone Wine control-stall/env-bisect negatives (same stall across fresh Xvfb/sandbox/prefix/trace, ICD/LD fixes, UMU/wined3d fallbacks; identified delta vs 2026-12-16 proof is NVIDIA 580.196.07->580.196.11; explicit do-not-repeat guardrails). Doc-only change."
+      ],
+      "owner": "worker-g130-p13",
+      "review": null,
+      "scope": "G130 P3: update negative-results index with G122-G129 runtime environment negatives",
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 23:53:12 +0000",
+        "board_revision": 118,
+        "commit": "446475a",
+        "evidence": "G130 P3: added docs/negative-results-index.md entry covering G116/G117/G119/G121A-G129 standalone Wine control-stall/env-bisect negatives (same stall across fresh Xvfb/sandbox/prefix/trace, ICD/LD fixes, UMU/wined3d fallbacks; identified delta vs 2026-12-16 proof is NVIDIA 580.196.07->580.196.11; explicit do-not-repeat guardrails). Doc-only change.",
+        "result": "G130 P3: added docs/negative-results-index.md entry covering G116/G117/G119/G121A-G129 standalone Wine control-stall/env-bisect negatives (same stall across fresh Xvfb/sandbox/prefix/trace, ICD/LD fixes, UMU/wined3d fallbacks; identified delta vs 2026-12-16 proof is NVIDIA 580.196.07->580.196.11; explicit do-not-repeat guardrails). Doc-only change."
+      }
+    },
+    "WU-56": {
+      "blockers": [],
       "commits": [],
       "cycles": [],
       "evidence": [],
       "owner": "worker-g130-p13",
       "review": null,
-      "scope": "G130 P3: update negative-results index with G122-G129 runtime environment negatives",
+      "scope": "G130 P4: runtime-safety decision record (known-bad env matrix, resource posture)",
       "status": "in_progress",
       "verification": null
     }
