@@ -2,6 +2,19 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-19 23:50:00 -0500 - Accept G113 HAT opt-in and formally block N32 AIW synthesis
+
+- Added opt-in `coverage_preserve` HAT triangle ranking (`media_tool`, default
+  remains `index`): preserves baseline-covered AIW XZ waypoint coverage while
+  preferring non-needle/smaller-span triangles. Validated on 5 stock layouts
+  (Anderstorp/Donington/Spa/Monza/MagnyCours) with no containment regression vs
+  index and 0 degenerate leaves; promotion remains gated on runtime HAT-load/
+  drive proof and non-stock converted-layout validation (G113/G114).
+- Formally classified SCGT old-schema AIW synthesis as BLOCKED (no field
+  fabrication). Supported offline SCGT result remains 56/56 car packages and
+  40/40 track layouts converted/audit-clean; partial AIW draft/mapping kept as
+  reference only.
+
 ## 2026-12-19 14:54:49 -0500 - Refresh reusable MACP bootstrap prompt
 
 - Document the portable MACP source files, fresh-state initialization, and

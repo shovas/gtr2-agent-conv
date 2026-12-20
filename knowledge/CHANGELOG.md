@@ -1,5 +1,18 @@
 # Knowledge changelog
 
+## 2026-12-19 23:50:00 -05:00
+- G113/G114 N13+N32 closeout (offline): integrated opt-in HAT
+  `rank="coverage_preserve"` (default `index` unchanged) in `media_tool`
+  (`hat_adjacent_triangles`/`generate_hat_from_mesh_triangles`,
+  `coverage_points` passthrough, XZ coverage helpers). Evidence: WU-47 follow-up
+  + G113 validation report (5 stock layouts: Anderstorp/Donington/Spa/Monza/
+  MagnyCours; dominates index/quality on needle/span with no XZ containment
+  regression vs index, 0 degenerate). Decision: keep opt-in; promotion gated on
+  runtime HAT-load/drive proof + non-stock converted-layout validation.
+  N32 SCGT old-schema AIW synthesis formally BLOCKED (no fabrication); supported
+  offline result remains 56/56 car packages + 40/40 track layouts audit-clean;
+  partial AIW draft/mapping retained as reference only.
+
 ## 2026-12-18 16:50:55 -05:00
 - G109 offline test-tier denominator truth + quick corpus-I/O (ACK/APPLIED):
   added loader-authoritative `run_tests.py --list --count` (unittest discovery,

@@ -10,6 +10,7 @@
 - **Evidence base:** WU-47 evidence and archived report `../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g110_cov_preserve_followup_20261219.json`; G110/G104/G105 evidence and reports (`hat_mesh_g110_leaf_coverage_20261218.json`, `hat_mesh_overlay_tolerance_20261218.json`, `hat_mesh_crosslayout_validation_20261218.json`); `media_tool.py` (`hat_adjacent_triangles`, `TerrainSampler`, `hat_mesh_samples`, `generate_hat_from_mesh_triangles`, `generate_hat_from_aiw`); `hat_safety.py`; tests in `tests/test_hat_safety.py` and `tests/test_media_tool.py`; `docs/current-mission.md` N13 rows; experiment record EXP-20261218-G110-HAT-QUALITY-RANK. Verified by read-only inspection 2026-12-19 23:15-23:20; no test execution beyond the earlier WU-48 targeted run.
 - **Supersedes:** none (G112 CONSUMED; this opens the next concrete N13 step)
 - **Superseded by:** none
+- **Consumed:** 2026-12-19 23:46:46 -0500 — WU-49 applied (`a914bce`); validation report archived; accepted as opt-in per G114 (default unchanged).
 
 ## Assessment
 
