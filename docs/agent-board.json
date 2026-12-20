@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 102,
+  "revision": 103,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -208,8 +208,11 @@
     },
     "planner-publish-g126": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 06:54:28 +0000",
+      "notes": [
+        "Published G126: fix 32-bit NVIDIA userspace mismatch (LD_LIBRARY_PATH + VK_ICD_FILENAMES; one run; Part B downgrade/extract). Closing.",
+        "G126 ACTIVE published. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 06:54:25 +0000",
       "task": "Publish G126: fix 32-bit NVIDIA Vulkan/GLX userspace mismatch"
