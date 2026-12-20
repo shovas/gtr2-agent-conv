@@ -1,9 +1,9 @@
 # G114 — Accept N13 opt-in as current best offline variant; formally block N32 old-schema AIW synthesis; set promotion/runtime as user-gated
 
 - **Guidance ID:** G114
-- **Status:** ACTIVE
+- **Status:** CONSUMED
 - **Published:** 2026-12-19 23:46:46 -0500
-- **Updated:** 2026-12-19 23:46:46 -0500
+- **Updated:** 2026-12-19 23:54:42 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N13 mesh-derived HAT (accept opt-in variant, keep default unchanged, promotion gated on runtime/non-stock evidence) and N32 SCGT old-schema AIW (formal blocked classification, no fabrication). Mission status/changelog updates; no code changes, no runtime launch, no test tier.
 - **Source commit:** `ebd7a83` (WU-49 + post-G113 blocker report)
