@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 105,
+  "revision": 106,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -227,6 +227,14 @@
       "role": "planner",
       "started": "2026-12-20 06:59:48 +0000",
       "task": "Publish G127: UMU-Proton fallback + driver downgrade request"
+    },
+    "planner-publish-g128": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 07:04:41 +0000",
+      "task": "Publish G128: fix stale umu state + retry UMU-Proton control"
     },
     "planner-resolve-wu33": {
       "claims": [],
