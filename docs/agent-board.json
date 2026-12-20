@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 109,
+  "revision": 110,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -249,6 +249,14 @@
       "role": "planner",
       "started": "2026-12-20 07:09:51 +0000",
       "task": "Publish G129: request user authorization for NVIDIA driver downgrade"
+    },
+    "planner-publish-g130": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 23:13:07 +0000",
+      "task": "Publish G130: next mission plan (unblocked offline work)"
     },
     "planner-resolve-wu33": {
       "claims": [],
