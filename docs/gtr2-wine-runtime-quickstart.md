@@ -102,7 +102,7 @@ run only when provisioning your own prefix):
 ```sh
 export WINE_BIN="$HOME/wine-11.22-vulkan/bin/wine"
 export WINEPREFIX="${TMPDIR:-/tmp}/opencode/my_gtr2_prefix"   # use your own path
-Xvfb :79 -screen 0 1280x1024x24 -nolisten tcp >/tmp/opencode/xvfb.log 2>&1 &
+Xvfb :79 -screen 0 1280x1024x24 -nolisten tcp >${TMPDIR:-/tmp}/opencode/xvfb.log 2>&1 &
 # Wait until xdpyinfo -display :79 succeeds before continuing.
 export DISPLAY=:79
 "$WINE_BIN" cmd /c ver        # initializes prefix; expect Microsoft Windows 10.0.19045
@@ -338,7 +338,7 @@ export WINEPREFIX="${TMPDIR:-/tmp}/opencode/gtr2_standalone_prefix"  # or your p
 export WINEDEBUG=-all
 export WINEDLLOVERRIDES='d3d9=n;d3dx9_31=n;d3dx9_41=n;d3dx9_42=n;d3dx9_43=n;mfc42=n,b;mscoree=b;mshtml=d'
 export DISPLAY=:79
-Xvfb "$DISPLAY" -screen 0 1280x1024x24 -nolisten tcp >/tmp/opencode/xvfb.log 2>&1 &
+Xvfb "$DISPLAY" -screen 0 1280x1024x24 -nolisten tcp >${TMPDIR:-/tmp}/opencode/xvfb.log 2>&1 &
 # Wait for ready: xdpyinfo -display "$DISPLAY" >/dev/null && xwininfo -display "$DISPLAY" -root >/dev/null
 cd "${TMPDIR:-/tmp}/opencode/gtr2_standalone_sandbox"
 (ulimit -u 400; nice -n 5 ionice -c 2 -n 6 timeout -k 5 120 \
