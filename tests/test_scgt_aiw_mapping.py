@@ -392,6 +392,25 @@ class ScgtAiwMappingTest(unittest.TestCase):
         self.assertFalse(v["ok"])
         self.assertTrue(any("TELEPORT" in p or "GRID entries" in p for p in v["problems"]))
 
+    def test_validate_generated_aiw_accepts_missing_waypoints_feature(self):
+        parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
+        text, _ = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+        # generator does not emit Features waypoints=; validator must not fail on that
+        self.assertNotIn("\nwaypoints=", text.lower())
+        v = mapping.validate_generated_aiw(text)
+        self.assertEqual(v["checks"].get("header_waypoints"), 0)
+        self.assertTrue(v["ok"], v["problems"])
+
+    def test_validate_generated_aiw_garagespots_is_per_team(self):
+        parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
+        text, _ = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+        # GarageSpots=3 is per-team count; PITS entries are per team (2 here)
+        self.assertIn("garagespots=3", text.lower())
+        v = mapping.validate_generated_aiw(text)
+        self.assertTrue(v["ok"], v["problems"])
+        self.assertEqual(v["checks"]["features"].get("garagespots"), 3)
+        self.assertEqual(v["checks"]["section_counts"].get("pits"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

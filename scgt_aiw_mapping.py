@@ -1439,7 +1439,7 @@ def validate_generated_aiw(text: str) -> dict:
     parsed = len(aiw.waypoints)
     checks["header_waypoints"] = n
     checks["parsed_waypoints"] = parsed
-    if n != parsed:
+    if n > 0 and n != parsed:
         problems.append(f"header waypoints={n} but parsed {parsed}")
 
     # Feature/count consistency.
@@ -1476,8 +1476,9 @@ def validate_generated_aiw(text: str) -> dict:
         problems.append(f"startinggrid={feats['startinggrid']} but GRID entries={counts['grid']}")
     if feats.get("pitspots") and counts["pits"] != feats["pitspots"]:
         problems.append(f"pitspots={feats['pitspots']} but PITS entries={counts['pits']}")
-    if feats.get("garagespots") and counts["pits"] != feats.get("garagespots"):
-        problems.append(f"garagespots={feats.get('garagespots')} but PITS entries={counts['pits']}")
+    # garagespots is per-team garage count (stock commonly 3), not total PITS entries.
+    if feats.get("garagespots") is not None and feats.get("garagespots", 0) < 0:
+        problems.append(f"garagespots negative: {feats.get('garagespots')}")
     if counts["grid"] and counts["teleport"] != counts["grid"]:
         problems.append(f"GRID entries={counts['grid']} but TELEPORT entries={counts['teleport']}")
 
