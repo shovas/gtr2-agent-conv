@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 49,
   "reservations": {},
-  "revision": 62,
+  "revision": 63,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -741,7 +741,13 @@
         "G112 still ACTIVE but already ACK/APPLIED (WU-45 b45aa91). No new guidance/handoffs. Recorded blocker report docs/planner-blocker-20261219-post-g112.md; remaining items require planner decision or are user/runtime gated. No code changes; no tests run."
       ],
       "owner": "worker-20261219-poll",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 04:19:56 +0000",
+        "board_revision": 63,
+        "commit": "da1dc15",
+        "evidence": "Coordination-only report commit da1dc15 accurately records G112 applied, no open locks/handoffs/units, and user/runtime-gated blockers; no code or tests. Accepted as status record.",
+        "verdict": "accepted"
+      },
       "scope": "Scheduled poll: confirm G112 already applied; no new actionable work.",
       "status": "complete",
       "verification": {
@@ -762,7 +768,13 @@
         "Scratch experiment on G110 Anderstorp/Donington inputs (same settings). Coverage-preserving selector (keep baseline-covered AIW XZ waypoint coverage; drop worst non-uniquely-needed needles first) dominated baseline and G110 quality rank: Anderstorp needles 389->33 (quality 104), covered 616->652 (quality 515), max_span 152.4; Donington needles 40->0 (quality 13), covered 596->654 (quality 588), max_span 47.4; 0 degenerate. Report: ../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g110_cov_preserve_followup_20261219.json (manifest synced 2587). Mission N13 updated. No code/default change, no runtime. Tests: docs consistency OK."
       ],
       "owner": "worker-20261219-n13",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 04:19:56 +0000",
+        "board_revision": 63,
+        "commit": "3512f17",
+        "evidence": "Scratch-only evidence commit 3512f17 on G110 Anderstorp/Donington inputs: coverage-preserving selector reduced needles (389->33, 40->0) while improving covered waypoints (616->652, 596->654) vs both baseline and quality rank; 0 degenerate; report archived and manifest synced. No code/default change; integration remains future work. Accepted as informative evidence.",
+        "verdict": "accepted"
+      },
       "scope": "N13 post-G110 scratch research: coverage-preserving HAT cap hypothesis (offline, no code/default change).",
       "status": "complete",
       "verification": {
@@ -783,7 +795,13 @@
         "Bug: hat_samples_from_aiw treated str as AIW content, so generate_hat_from_aiw(template, '/path.AIW') returned None. Fix: str is read as file path only when no line breaks and path exists; content strings preserved. Added tests.test_media_tool.MediaToolTest.test_hat_samples_from_aiw_accepts_string_path (OK). Targeted: python3 -m unittest tests.test_media_tool.MediaToolTest.test_hat_samples_from_aiw_accepts_string_path tests.test_media_tool.MediaToolTest.test_hat_v2_from_synthetic_aiw tests.test_media_tool.MediaToolTest.test_hat_v2_real_aiw_is_validator_clean -v => Ran 3 tests OK (11.1s). Quick: python3 run_tests.py --mode quick => 544 tests, 1 failure, 0 errors, 8 skipped, 53.6s wall; sole failure was stale full-count guard caused by +1 test (fixed in docs/testing-protocol.md and docs/current-mission.md); reran tests.test_run_tests_modes.TestModesTest.test_tier_counts_match_docs => OK. No runtime/default conversion behavior change beyond accepting documented str paths."
       ],
       "owner": "worker-20261219-hat-strpath",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 04:19:56 +0000",
+        "board_revision": 63,
+        "commit": "cb3ad08",
+        "evidence": "Commit cb3ad08 fixes hat_samples_from_aiw str handling (path only when newline-free and existing file; content otherwise) and adds regression test_hat_samples_from_aiw_accepts_string_path (PASS). Targeted unittest OK. Loader count Full 1,374->1,375 reflected in testing-protocol.md and current-mission.md. No runtime/default conversion behavior change. Accepted.",
+        "verdict": "accepted"
+      },
       "scope": "Fix generate_hat_from_aiw/hat_samples_from_aiw str path handling (discovered during N13 follow-up).",
       "status": "complete",
       "verification": {
