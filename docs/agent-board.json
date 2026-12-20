@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 80,
+  "revision": 81,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -166,8 +166,11 @@
     },
     "planner-review-wu51": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 05:39:43 +0000",
+      "notes": [
+        "WU-51 accepted (ef5ff51). G115 remains ACTIVE; worker continues N32 experimentation + N19/N20. Closing session.",
+        "Review recorded; G115 ACTIVE. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 05:39:36 +0000",
       "task": "Completion-gated review of WU-51 (G115 N32 experimental complete-AIW generator)"
