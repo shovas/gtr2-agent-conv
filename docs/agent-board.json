@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 53,
+  "next_unit": 54,
   "reservations": {},
-  "revision": 113,
+  "revision": 114,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1169,6 +1169,17 @@
         "evidence": "G130 P1.4 (offline): wired opt-in --generate-aiw <member|auto> into scgt_track_to_gtr2.py; emits experimental synthetic AIW via scgt_aiw_mapping.generate_complete_aiw() with status/warning; default unchanged; ambiguous auto blocked. Smoke: ATLN4 + ATLD.AIW => converted + ATLN4.aiw emitted (experimental_synthetic); ATLN4 + auto => blocked_no_unique_aiw_match. Added tests/test_scgt_track_to_gtr2.py (5 tests) all pass. Quick tier: python3 run_tests.py --mode quick => 554 tests, 64 modules, 0 failures, 0 errors, 8 skipped, 183.3s wall (confirming run; earlier run had only stale tier-count guard fixed). Updated run_tests.py quick list + docs/testing-protocol.md + docs/current-mission.md counts. No runtime launches.",
         "result": "G130 P1.4 (offline): wired opt-in --generate-aiw <member|auto> into scgt_track_to_gtr2.py; emits experimental synthetic AIW via scgt_aiw_mapping.generate_complete_aiw() with status/warning; default unchanged; ambiguous auto blocked. Smoke: ATLN4 + ATLD.AIW => converted + ATLN4.aiw emitted (experimental_synthetic); ATLN4 + auto => blocked_no_unique_aiw_match. Added tests/test_scgt_track_to_gtr2.py (5 tests) all pass. Quick tier: python3 run_tests.py --mode quick => 554 tests, 64 modules, 0 failures, 0 errors, 8 skipped, 183.3s wall (confirming run; earlier run had only stale tier-count guard fixed). Updated run_tests.py quick list + docs/testing-protocol.md + docs/current-mission.md counts. No runtime launches."
       }
+    },
+    "WU-53": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g130",
+      "review": null,
+      "scope": "G130 P1.1/P1.2: add offline validate_generated_aiw semantic checks + monotonic/path/groove tests",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
