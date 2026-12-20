@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 45,
   "reservations": {},
-  "revision": 48,
+  "revision": 49,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -103,7 +103,9 @@
         "knowledge/INDEX.md"
       ],
       "closed": null,
-      "notes": [],
+      "notes": [
+        "Reviewed WU-43/WU-44; G111 refined and superseded by G112. Found local read-only GTR2 AIW editor source, but it is Qt5-dependent and uses target-era WP_PTRS.d semantics/raw-line round-trip writing, not an SCGT authoring bridge. Published G112 to close N32 for now and pivot to bounded N20 current-use evidence-path truth pass; no tests or worker tasks run."
+      ],
       "role": "planner",
       "started": "2026-12-20 00:00:40 +0000",
       "task": "Review WU-43/WU-44 and prepare an evidence-based N32 stop/pivot plan after G111; publish G112 for the next unblocked mission task."
@@ -578,7 +580,13 @@
         "Board/index showed no ACTIVE guidance, no open handoffs/locks, no open units. Latest plans considered: G110 CONSUMED (mixed, not promoted; containment regression) and planner-next-macp (no fresh technical guidance; conversion stays priority). Added docs/planner-blocker-20261219-post-g110.md listing checked evidence and remaining user-gated/planner-decision blockers (N17/N18 runtime, N13 post-G110 direction, N32 AIW semantics proof/fabrication constraint, N22 user deletion). No push."
       ],
       "owner": "worker-20261219-blocker",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 00:02:13 +0000",
+        "board_revision": 49,
+        "commit": "92e1f3d",
+        "evidence": "Accepted within dated scope: at WU-43 time there was no ACTIVE guidance or actionable WU, and the blocker report correctly listed then-open gates. G111 subsequently provided work; this acceptance does not preserve the blocker as current.",
+        "verdict": "accepted"
+      },
       "scope": "Record post-G110 blocker report for Planner (no active guidance / no actionable assigned WU).",
       "status": "complete",
       "verification": {
@@ -600,7 +608,13 @@
         "Guidance G111: ACK/APPLIED (offline only). Reconciled stale AGENTS/mission §10 summary rows (N24/N25/N28-N31/N33/N34 done per cards). Selected ATLD.AIW (Road Atlanta Day, 460 wp/16 slots/lap 3590.02) -> ATLN4 converted layout (audit-clean, 422 mesh refs, aiw blocked_old_schema) using archived reports. Tool inventory (../isimotor maxdepth 4, PATH) found no ISI rFactor AIW/CAM editor or GTR2-capable AIW editor; no unreviewed download. Positive/negative control and candidate generation blocked by missing tool. Feasibility result: authoring workflow not reproducible in this environment. Report: ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_authoring_feasibility_g111_20261219.json (archive manifest synced 2586 files). Docs consistency tests 41 OK. No runtime launch, no 40-layout rerun, no AIW fabrication."
       ],
       "owner": "worker-g111-n32",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 00:02:13 +0000",
+        "board_revision": 49,
+        "commit": "7658b2a",
+        "evidence": "Accepted within declared G111 scope: stale status rows were reconciled, ATLD.AIW/ATLN4 one-layout feasibility was bounded, no installed/runnable editor was found, no candidate or runtime claim was fabricated. Caveat: later independent review found read-only Qt5 editor source at ../isimotor/guitarmaen-aiw-cam-editor-gtr2-qt; Qt5 dependencies are unavailable and source inspection shows no demonstrated SCGT generator, so the no-runnable-tool conclusion stands.",
+        "verdict": "accepted"
+      },
       "scope": "G111 N32 SCGT AIW authoring feasibility: reconcile stale summaries, run one-layout offline feasibility probe (ATLD/ATLN4), report stop/pivot result.",
       "status": "complete",
       "verification": {
