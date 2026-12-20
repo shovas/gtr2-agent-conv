@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 50,
   "reservations": {},
-  "revision": 67,
+  "revision": 68,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -845,7 +845,13 @@
         "Implemented rank=coverage_preserve (opt-in, default index unchanged) in hat_adjacent_triangles/generate_hat_from_mesh_triangles with coverage_points passthrough + XZ coverage helpers. Tests: 3 synthetic + 1 corpus-metric pin (Anderstorp/Donington WU-47 numbers) pass; tests.test_hat_safety 20/20 OK 109.3s. Quick: 548 tests, 1 initial failure (stale count guard due +4 tests) fixed docs counts, reran count guard OK; final quick 548/63 0 failures 0 errors 8 skipped 136.8s (hat_safety 120.9s). Broader validation (Spa_3Spa, Monza_3Monza, MagnyCours_3Magny): coverage_preserve dominated index+quality with no containment regression and 0 degenerate (Spa needles 260->3 covered 1191->1254/1778; Monza 58->1 911->958/1397; Magny 163->14 644->676/1113). Report: ../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g113_coverage_preserve_validation_20261219.json (manifest synced). Decision: keep opt-in, do not promote default (no runtime HAT-load proof, XZ diagnostic only, no non-stock converted layout with matching template+mesh+AIW available). No runtime/full-tier/default change."
       ],
       "owner": "worker-g113-n13",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 04:46:31 +0000",
+        "board_revision": 68,
+        "commit": "a914bce",
+        "evidence": "Commit a914bce adds opt-in rank=coverage_preserve to hat_adjacent_triangles/generate_hat_from_mesh_triangles with coverage_points passthrough + XZ helpers; default index unchanged. Independent run tests.test_hat_safety -> 20/20 OK 110.9s. Worker quick 548/63 0 failures 0 errors 8 skipped 136.8s; broader validation Spa/Monza/Magny dominated index+quality with no containment regression and 0 degenerate; archived report + manifest synced. Decision keep opt-in (no promotion) is well-supported: offline metrics only, XZ diagnostic, no runtime HAT-load proof. Accepted.",
+        "verdict": "accepted"
+      },
       "scope": "G113 N13: integrate coverage_preserve rank opt-in, add tests, bounded multi-layout validation, record decision.",
       "status": "complete",
       "verification": {
