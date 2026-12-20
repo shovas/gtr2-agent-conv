@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 46,
   "reservations": {},
-  "revision": 54,
+  "revision": 55,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -106,6 +106,14 @@
       "role": "reviewer",
       "started": "2026-12-20 01:41:55 +0000",
       "task": "Completion-gated review of WU-42 reusable MACP adoption prompt; inspect portability and state-preservation instructions."
+    },
+    "planner-review-wu45": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "reviewer",
+      "started": "2026-12-20 01:50:22 +0000",
+      "task": "Completion-gated review of WU-45 G112 N20 evidence-path truth pass; inspect changed paths and recorded evidence."
     },
     "planner-scgt-followup": {
       "claims": [],
