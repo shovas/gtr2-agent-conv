@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 93,
+  "revision": 94,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -161,6 +161,14 @@
       "role": "planner",
       "started": "2026-12-20 06:14:45 +0000",
       "task": "Publish G121: G119 Step 3 smaller layout + stock-track control"
+    },
+    "planner-publish-g122": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 06:19:45 +0000",
+      "task": "Publish G122: env bisect control stall"
     },
     "planner-resolve-wu33": {
       "claims": [],
