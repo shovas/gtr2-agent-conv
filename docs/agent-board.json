@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 49,
   "reservations": {},
-  "revision": 64,
+  "revision": 65,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -337,6 +337,16 @@
       "role": "worker",
       "started": "2026-12-20 01:43:24 +0000",
       "task": "G112: bounded N20 evidence-path truth pass (no test tier)"
+    },
+    "worker-g113-n13": {
+      "claims": [],
+      "closed": null,
+      "notes": [
+        "Guidance G113: ACK (read complete). Will integrate coverage_preserve as opt-in rank mode (default index unchanged), add regression tests, run bounded multi-layout comparison, record decision. No runtime/full-tier."
+      ],
+      "role": "worker",
+      "started": "2026-12-20 04:22:12 +0000",
+      "task": "G113: N13 coverage-preserving HAT cap integration (opt-in) + tests + validation"
     },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
