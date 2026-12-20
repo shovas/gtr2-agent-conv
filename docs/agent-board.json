@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 51,
   "reservations": {},
-  "revision": 74,
+  "revision": 75,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -29,6 +29,14 @@
       "role": "planner",
       "started": "2026-12-20 04:19:48 +0000",
       "task": "Review unreviewed completed units WU-46/WU-47/WU-48 and assess next guidance need (automation tick)"
+    },
+    "planner-directives-20261220": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 05:08:37 +0000",
+      "task": "Plan execution under new user directives: remove budgets, authorize runtime one-at-a-time, delete staged scratch (done), backup to $HOME/tmp with justification, N13 promote, N32 unblock experimentation, G102 experiments, N19/N20 proceed"
     },
     "planner-hardening": {
       "claims": [],
