@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 99,
+  "revision": 100,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -194,6 +194,14 @@
       "role": "planner",
       "started": "2026-12-20 06:34:46 +0000",
       "task": "Publish G124: env E5 diagnostic capture + compare"
+    },
+    "planner-publish-g125": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 06:44:56 +0000",
+      "task": "Publish G125: env E5b archived working sandbox + version comparison"
     },
     "planner-resolve-wu33": {
       "claims": [],
