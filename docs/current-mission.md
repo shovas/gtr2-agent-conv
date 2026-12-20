@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 548 (63 modules) | 60 s | 136.8 s (G113 2026-12-19: 0 failures/errors, 8 skipped, over 60 s target; +4 coverage-preserve HAT tests; slowest test_hat_safety 120.9 s due corpus-metric pin. Previous 544/63 61.6 s WU-38; 542/63 65.5 s stale-count failure; 540/63 73.7 s; 527/63 235.8 s; 520/63 41.5 s; 508/61 post-G110; 504/61 58.1 s post-G109) |
-| Normal | 766 (86 modules, MACP Phase 2/G113) | 465.6 s, 0 failures/errors, 10 skipped (2026-12-19, over 300 s target). Previous 738/86 took 468.1 s, 0 failures/errors, 10 skipped (2026-12-18, over 300 s target). Previous 726/84 had 10 skips (fe998e3). | Shared/risky code |
-| Full | 1,379 (115 modules; loader-authoritative `run_tests.py --list --count` 2026-12-19; +4 G113 coverage-preserve HAT tests, +1 prior HAT string-path regression test) | historical measurement only: ≈1,306 s / 921 tests at 4 workers (2026-11-30); 1,046/110 stale (G109); 1,337/114 post-G109 before G110. **Explicit prompt only** | **Explicit prompt only** — never automatic |
+| Quick | 549 (63 modules) | 60 s | 152.9 s (G115 2026-12-20: 0 failures/errors, 8 skipped, over 60 s target; +1 SCGT AIW generator structural test; slowest test_hat_safety 196.9 s. Previous 548/63 G113 136.8 s; 544/63 61.6 s; 520/63 41.5 s) |
+| Normal | 767 (86 modules, MACP Phase 2/G113/G115) | 465.6 s, 0 failures/errors, 10 skipped (2026-12-19, over 300 s target). Previous 738/86 took 468.1 s, 0 failures/errors, 10 skipped (2026-12-18, over 300 s target). Previous 726/84 had 10 skips (fe998e3). | Shared/risky code |
+| Full | 1,380 (115 modules; loader-authoritative `run_tests.py --list --count` 2026-12-20; +1 G115 SCGT AIW generator structural test; prior +4 G113/+1 HAT string-path) | historical measurement only: ≈1,306 s / 921 tests at 4 workers (2026-11-30); 1,046/110 stale (G109); 1,337/114 post-G109 before G110. **Explicit prompt only** | **Explicit prompt only** — never automatic |
 
 ---
 

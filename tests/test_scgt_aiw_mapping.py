@@ -127,6 +127,43 @@ class ScgtAiwMappingTest(unittest.TestCase):
             report_bad["blocked"]["wp_perp_no_valid_tangent"], 1)
         self.assertIn("blocked wp_perp", text_bad)
 
+    def test_generate_complete_aiw_experimental_structural(self):
+        aiw = (
+            "[Slot1]\nAVPos=(10.0, 1.0, -5.0)\nAVOrient=(0.0, 90.0, 0.0)\n"
+            "AVPitPos=(20.0, 1.0, -10.0)\nAVPitOri=(0.0, 90.0, 0.0)\n\n"
+            "[Slot2]\nAVPos=(12.0, 1.0, -5.0)\nAVOrient=(0.0, 90.0, 0.0)\n"
+            "AVPitPos=(22.0, 1.0, -10.0)\nAVPitOri=(0.0, 90.0, 0.0)\n\n"
+            "[Waypoint]\nnumber_waypoints=3\nlap_length=20.0\n"
+            "wp_pos=(0,0,0)\nwp_ori=(0,0)\nwp_width=(1,2,3,4)\nwp_score=(-1,0,0,0)\n"
+            "wp_opt=(0,0,0)\nwp_depth=x\nwp_ins=TRK1\nwp_ptrs=(2,1,-1,-2)\n"
+            "wp_pos=(10,0,0)\nwp_ori=(0,0)\nwp_width=(1,2,3,4)\nwp_score=(-1,10,0,0)\n"
+            "wp_opt=(0,0,0)\nwp_depth=x\nwp_ins=TRK1\nwp_ptrs=(0,2,-1,-2)\n"
+            "wp_pos=(20,0,5)\nwp_ori=(0,0)\nwp_width=(1,2,3,4)\nwp_score=(-1,20,0,0)\n"
+            "wp_opt=(0,0,0)\nwp_depth=x\nwp_ins=TRK1\nwp_ptrs=(1,0,-1,-2)\n")
+        parsed = mapping.parse_old_scgt_aiw(aiw, "GEN.AIW")
+        text, report = mapping.generate_complete_aiw(parsed, "GEN.AIW")
+        self.assertEqual(report["status"], "experimental_syntactically_complete")
+        self.assertIsNone(report["valid_gtr2_aiw_structural"])
+        self.assertEqual(report["waypoints"], 3)
+        self.assertEqual(report["grid_slots"], 2)
+        self.assertEqual(report["pit_slots"], 2)
+        self.assertIn("fabricated_fields", report)
+        self.assertIn("not_fabricated_source_derived", report)
+        self.assertIn("[Features]", text)
+        self.assertIn("[GRID]", text)
+        self.assertIn("[PITS]", text)
+        self.assertIn("[TELEPORT]", text)
+        self.assertIn("[Waypoint]", text)
+        import simbin_text_tool as st
+        aw = st.parse_aiw(text)
+        self.assertEqual(len(aw.waypoints), 3)
+        self.assertEqual(st.validate_aiw_waypoints(aw), [])
+        self.assertEqual(st.validate_aiw_teleport(text), [])
+        self.assertEqual(st.validate_aiw_grid_pits(text), [])
+        self.assertEqual(st.validate_aiw_event(aw), [])
+        self.assertEqual(st.validate_aiw_path_perp(aw), [])
+        self.assertEqual(st.validate_aiw_pointers(aw), [])
+
     def test_pointer_and_declared_mismatch_reported(self):
         bad = SYNTHETIC_AIW.replace(
             "number_waypoints=2", "number_waypoints=3").replace(

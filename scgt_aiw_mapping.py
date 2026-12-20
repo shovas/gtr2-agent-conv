@@ -533,6 +533,171 @@ def partial_aiw_draft(parsed: dict, source_name: str = "") -> tuple[str, dict]:
     return text, report
 
 
+def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dict]:
+    """Generate a syntactically complete (experimental) GTR2 AIW from old SCGT.
+
+    G115: experimentation authorized; fabrication allowed but every fabricated
+    field is documented in the report and must be revisited. This is NOT a
+    semantics-verified AIW. Structural validators may pass while runtime
+    behavior is wrong.
+    """
+    import hashlib
+    waypoints = parsed.get("waypoints") or []
+    slots = parsed.get("slots") or []
+    count = len(waypoints)
+    grid = [s for s in slots if len(s.get("AVPos", ())) == 3 and len(s.get("AVOrient", ())) == 3]
+    pits = [s for s in slots if len(s.get("AVPitPos", ())) == 3 and len(s.get("AVPitOri", ())) == 3]
+    if not grid:
+        grid = [s for s in slots if len(s.get("AVPos", ())) == 3]
+    if not pits:
+        pits = list(grid)
+
+    # Cumulative distance for wp_score lap distance.
+    dists = [0.0]
+    for i in range(1, count):
+        a, b = waypoints[i - 1].get("pos") or (0.0, 0.0, 0.0), waypoints[i].get("pos") or (0.0, 0.0, 0.0)
+        dists.append(dists[-1] + math.dist(a, b))
+    lap = dists[-1] + (math.dist(waypoints[-1].get("pos") or (0,0,0), waypoints[0].get("pos") or (0,0,0)) if count > 1 else 0.0)
+    if lap <= 0:
+        lap = float(count)
+    s1 = lap / 3.0
+    s2 = 2.0 * lap / 3.0
+
+    def deg3(ori):
+        return tuple(math.radians(float(x)) for x in (ori + (0.0, 0.0, 0.0))[:3])
+
+    lines = []
+    lines += ["[HEADER]", "Version=1.00", "", "[Features]"]
+    lines.append("pitlanes=1")
+    lines.append(f"startinggrid={len(grid)}")
+    lines.append(f"pitspots={len(pits)}")
+    lines.append("garagespots=3")
+    lines.append("")
+    lines.append("[GRID]")
+    for gi, srec in enumerate(grid):
+        pos = srec.get("AVPos") or (0.0, 0.0, 0.0)
+        ori = deg3(srec.get("AVOrient") or (0.0, 0.0, 0.0))
+        lines.append(f"GridIndex={gi}")
+        lines.append(f"Pos={_fmt_tuple(tuple(float(x) for x in pos[:3]))}")
+        lines.append(f"Ori={_fmt_tuple(ori)}")
+    lines.append("")
+    lines.append("[TELEPORT]")
+    for gi, srec in enumerate(grid):
+        pos = srec.get("AVPos") or (0.0, 0.0, 0.0)
+        ori = deg3(srec.get("AVOrient") or (0.0, 0.0, 0.0))
+        lines.append(f"GridIndex={gi}")
+        lines.append(f"Pos={_fmt_tuple(tuple(float(x) for x in pos[:3]))}")
+        lines.append(f"Ori={_fmt_tuple(ori)}")
+    lines.append("")
+    lines.append("[PITS]")
+    for ti, srec in enumerate(pits):
+        ppos = srec.get("AVPitPos") or srec.get("AVPos") or (0.0, 0.0, 0.0)
+        pori = deg3(srec.get("AVPitOri") or srec.get("AVOrient") or (0.0, 0.0, 0.0))
+        gpos = srec.get("AVPos") or ppos
+        gori = deg3(srec.get("AVOrient") or (0.0, 0.0, 0.0))
+        lines.append(f"TeamIndex={ti}")
+        lines.append(f"PitPos={_fmt_tuple(tuple(float(x) for x in ppos[:3]))}")
+        lines.append(f"PitOri={_fmt_tuple(pori)}")
+        for gi in range(3):
+            lines.append(f"GarPos=({gi},{float(gpos[0]):.4f},{float(gpos[1]):.4f},{float(gpos[2]):.4f})")
+            lines.append(f"GarOri=({gi},{gori[0]:.4f},{gori[1]:.4f},{gori[2]:.4f})")
+            lines.append(f"ScrPos=({gi},{float(ppos[0]):.4f},{float(ppos[1]):.4f},{float(ppos[2]):.4f})")
+            lines.append(f"ScrOri=({gi},0.0000,0.0000,0.0000)")
+    lines.append("")
+    lines.append("[Waypoint]")
+    lines.append("trackstate=0")
+    lines.append(f"number_waypoints={count}")
+    lines.append(f"lap_length={lap:.6f}")
+    lines.append(f"sector_1_length={s1:.6f}")
+    lines.append(f"sector_2_length={s2:.6f}")
+    lines.append("LeftHandedPits=0")
+    lines.append("FuelUse=1.000000")
+    lines.append("GrooveWidth=5.000000")
+    lines.append("GrooveWidthWet=4.000000")
+    lines.append("GarageDepth=(2.5000)")
+    lines.append("WorstTime=(0.0000)")
+    lines.append("MidTime=(0.0000)")
+    lines.append("BestTime=(0.0000)")
+    lines.append("WorstAdjust=(0.7500)")
+    lines.append("MidAdjust=(1.0000)")
+    lines.append("BestAdjust=(1.1000)")
+    lines.append("")
+
+    emitted_perp = 0
+    blocked_perp = 0
+    for i, wp in enumerate(waypoints):
+        pos = wp.get("pos") or (0.0, 0.0, 0.0)
+        width = wp.get("width") or (5.0, 5.0, 7.0, 7.0)
+        prev_pos = (waypoints[(i - 1) % count].get("pos") or pos) if count else pos
+        next_pos = (waypoints[(i + 1) % count].get("pos") or pos) if count else pos
+        dx = float(next_pos[0]) - float(prev_pos[0])
+        dz = float(next_pos[2]) - float(prev_pos[2])
+        norm = math.hypot(dx, dz)
+        if norm > 1e-9:
+            perp = (dz / norm, 0.0, -dx / norm)
+            emitted_perp += 1
+        else:
+            perp = (0.0, 0.0, 1.0)
+            blocked_perp += 1
+        dwidth = (abs(float(width[0])), abs(float(width[1])), 0.0, 0.0)
+        dist = dists[i] if i < len(dists) else 0.0
+        prev_i = (i - 1) % count if count else 0
+        next_i = (i + 1) % count if count else 0
+        lines.append(f"wp_pos={_fmt_tuple(tuple(float(x) for x in pos[:3]))}")
+        lines.append(f"wp_perp={_fmt_tuple(perp)}")
+        lines.append(f"wp_width={_fmt_tuple(tuple(float(x) for x in width[:4]))}")
+        lines.append(f"wp_dwidth={_fmt_tuple(dwidth)}")
+        lines.append("wp_path=(0.0000,0.0000)")
+        lines.append("wp_galpha=(0.0000)")
+        lines.append(f"wp_score=(0,{dist:.3f})")
+        lines.append("wp_groove_lat=(0.0000)")
+        lines.append("wp_event=(1.000,0,0)")
+        lines.append("wp_branchID=(0)")
+        lines.append("wp_bitfields=(0)")
+        lines.append(f"WP_PTRS=({prev_i},{next_i},{next_i},0)")
+        lines.append("")
+
+    text = "\n".join(lines) + "\n"
+    report = {
+        "source": source_name or parsed.get("name", ""),
+        "status": "experimental_syntactically_complete",
+        "valid_gtr2_aiw_structural": None,
+        "valid_gtr2_aiw_runtime": None,
+        "waypoints": count,
+        "grid_slots": len(grid),
+        "pit_slots": len(pits),
+        "emitted": {"wp_pos": count, "wp_width": count, "wp_perp": emitted_perp,
+                    "wp_dwidth": count, "wp_path": count, "wp_galpha": count,
+                    "wp_score": count, "wp_groove_lat": count, "wp_event": count,
+                    "wp_branchID": count, "wp_bitfields": count, "WP_PTRS": count,
+                    "GRID": len(grid), "TELEPORT": len(grid), "PITS": len(pits)},
+        "blocked_perp_no_valid_tangent": blocked_perp,
+        "fabricated_fields": [
+            "wp_dwidth=(road_left,road_right,0,0) conservative placeholder",
+            "wp_path=(0,0) no source",
+            "wp_galpha=(0) no source",
+            "wp_score sector=0 and lap_distance from cumulative XZ distance",
+            "wp_groove_lat=(0) no source",
+            "wp_event=(1,0,0) default",
+            "wp_branchID=0 all main path",
+            "wp_bitfields=0 all main path",
+            "WP_PTRS[2]=next (unknown branch/teleport ptr)",
+            "TELEPORT copied from GRID positions (not source teleport semantics)",
+            "PITS GarPos/ScrPos fabricated as 3 copies of grid/pit pos",
+            "sector_1/2 lengths split by thirds",
+            "trackstate/FuelUse/groove/weather defaults",
+        ],
+        "not_fabricated_source_derived": [
+            "wp_pos direct from SCGT",
+            "wp_width direct from SCGT",
+            "wp_perp derived from prev/next tangent formula",
+            "GRID/PIT positions from AVPos/AVPitPos; orientations degrees->radians",
+        ],
+        "draft_sha256": hashlib.sha256(text.encode("latin-1")).hexdigest(),
+    }
+    return text, report
+
+
 def draft_from_scene_member(scene_mas: str | Path,
                             member_name: str) -> tuple[str, dict]:
     """Build a partial AIW draft from one named Scene.mas AIW member."""
