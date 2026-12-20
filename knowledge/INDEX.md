@@ -106,6 +106,7 @@ original source listed in `SOURCES.md` for authoritative detail.
 - "I'm the worker agent — what do I do next?" → `docs/reviewer-plan-20261216.md` (2026-12-16 reviewer handoff: land the uncommitted WIP, runtime matrix, SCGT/HAT decisions, sprint checklist)
 - "Another agent is working in this tree — which files/locks are theirs, and how do we not collide?" → `docs/multi-agent-protocol.md` + live claims in `docs/agent-board.json` (declare your role hat first)
 - "How do I record a bounded experiment and its uncertainty?" → `docs/multi-agent-protocol.md` §3.4 and `docs/experiment-records/README.md`
+- "Is the GTR2 runtime env safe to launch / which envs are known-bad?" → `../docs/runtime-safety-decision-20261220.md` (G129 known-bad matrix; no control smoke on broken env)
 - "What research task next?" → `docs/open-issues-research.md` (final section: research backlog / candidate next tasks)
 - "What are the verified GTR2.exe runtime GMT/HAT addresses and structs / how do I document a binary RE finding?" → `gtr2-runtime-re.md`, `docs/reverse-engineering-playbook.md`
 
