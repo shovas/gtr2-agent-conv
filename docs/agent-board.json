@@ -15,14 +15,16 @@
   "locks": {},
   "next_unit": 49,
   "reservations": {},
-  "revision": 63,
+  "revision": 64,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-20 04:20:49 +0000",
       "notes": [
-        "Automation tick: board rev 61, active guidance G112, no new worker progress since 8596b8d. Three completed unreviewed units: WU-46 poll/blocker report, WU-47 N13 coverage-preserving HAT scratch evidence, WU-48 HAT AIW string-path fix + test. Reviewing now; no worker task execution."
+        "Automation tick: board rev 61, active guidance G112, no new worker progress since 8596b8d. Three completed unreviewed units: WU-46 poll/blocker report, WU-47 N13 coverage-preserving HAT scratch evidence, WU-48 HAT AIW string-path fix + test. Reviewing now; no worker task execution.",
+        "Reviewed WU-46/WU-47/WU-48 (accepted). Published G113 (N13 coverage-preserving HAT integration) at 8e5c40c; marked G112 CONSUMED; updated guidance index and knowledge INDEX. No worker task executed. Closing session.",
+        "Reviews recorded; G113 ACTIVE published; G112 CONSUMED. No push."
       ],
       "role": "planner",
       "started": "2026-12-20 04:19:48 +0000",
