@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 96,
+  "revision": 97,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -175,8 +175,11 @@
     },
     "planner-publish-g123": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 06:32:01 +0000",
+      "notes": [
+        "Published G123: E4 known-good restored prefix + E5 diagnostic. Closing.",
+        "G123 ACTIVE published. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 06:32:00 +0000",
       "task": "Publish G123: env E4 fresh prefix + E5 diagnostic"
