@@ -60,8 +60,8 @@ class HatMetamorphicTest(unittest.TestCase):
         return payload
 
     def test_translation_in_xz_moves_samples_only(self):
-        base = self.generate(circuit(), height_offset=0.0)
-        moved = self.generate(circuit(dx=100.0, dz=-50.0), height_offset=0.0)
+        base = self.generate(circuit(), height_offset=0.0, rank="index")
+        moved = self.generate(circuit(dx=100.0, dz=-50.0), height_offset=0.0, rank="index")
         a, b = records(base), records(moved)
         self.assertEqual(len(a), len(b))
         for (x, y, z), (x2, y2, z2) in zip(a, b):
@@ -71,8 +71,8 @@ class HatMetamorphicTest(unittest.TestCase):
         self.assertEqual(triples(base), triples(moved))
 
     def test_uniform_scaling_scales_positions_and_keeps_topology(self):
-        base = self.generate(circuit(), height_offset=0.0)
-        scaled = self.generate(circuit(scale=2.0), height_offset=0.0)
+        base = self.generate(circuit(), height_offset=0.0, rank="index")
+        scaled = self.generate(circuit(scale=2.0), height_offset=0.0, rank="index")
         a, b = records(base), records(scaled)
         self.assertEqual(len(a), len(b))
         for (x, y, z), (x2, y2, z2) in zip(a, b):
@@ -82,8 +82,8 @@ class HatMetamorphicTest(unittest.TestCase):
         self.assertEqual(triples(base), triples(scaled))
 
     def test_uniform_height_shift_is_invariant_with_auto_fit(self):
-        base = self.generate(circuit())
-        shifted = self.generate(circuit(height_shift=7.0))
+        base = self.generate(circuit(), rank="index")
+        shifted = self.generate(circuit(height_shift=7.0), rank="index")
         a, b = records(base), records(shifted)
         self.assertEqual(len(a), len(b))
         for (x, y, z), (x2, y2, z2) in zip(a, b):
