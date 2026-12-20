@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 94,
+  "revision": 95,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -164,8 +164,11 @@
     },
     "planner-publish-g122": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 06:19:47 +0000",
+      "notes": [
+        "Published G122: env bisect steps E1-E5. Closing.",
+        "G122 ACTIVE published. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 06:19:45 +0000",
       "task": "Publish G122: env bisect control stall"
