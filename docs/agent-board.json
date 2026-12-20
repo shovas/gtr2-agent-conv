@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 54,
+  "next_unit": 55,
   "reservations": {},
-  "revision": 115,
+  "revision": 116,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -591,6 +591,14 @@
       "role": "worker",
       "started": "2026-12-20 23:34:11 +0000",
       "task": "G130 P1 offline SCGT AIW hardening: wire --generate-aiw into converter + add validation/tests"
+    },
+    "worker-g130-p13": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-20 23:40:54 +0000",
+      "task": "G130 P1.3: bulk generate+validate synthetic AIWs for all 27 SCGT layouts (offline)"
     },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
@@ -1191,6 +1199,17 @@
         "evidence": "G130 P1.1/P1.2 (offline): added scgt_aiw_mapping.validate_generated_aiw() with structural validators + semantic checks (monotonic wp_score lap distance, closed-loop WP_PTRS prev/next, GRID/PITS/TELEPORT count consistency including teleport-vs-grid mismatch, wp_perp perpendicular to prev->next tangent per stock convention). Wired validation into generate_complete_aiw() report. Added 3 tests in tests.test_scgt_aiw_mapping (11 total pass). Targeted tests: python3 -m unittest tests.test_scgt_aiw_mapping tests.test_scgt_track_to_gtr2 tests.test_run_tests_modes -v => 29 tests OK after count-doc refresh. Updated loader-authoritative counts to 557/64 quick, 775/87 normal, 1388/116 full. No runtime launches; no corpus writes.",
         "result": "G130 P1.1/P1.2 (offline): added scgt_aiw_mapping.validate_generated_aiw() with structural validators + semantic checks (monotonic wp_score lap distance, closed-loop WP_PTRS prev/next, GRID/PITS/TELEPORT count consistency including teleport-vs-grid mismatch, wp_perp perpendicular to prev->next tangent per stock convention). Wired validation into generate_complete_aiw() report. Added 3 tests in tests.test_scgt_aiw_mapping (11 total pass). Targeted tests: python3 -m unittest tests.test_scgt_aiw_mapping tests.test_scgt_track_to_gtr2 tests.test_run_tests_modes -v => 29 tests OK after count-doc refresh. Updated loader-authoritative counts to 557/64 quick, 775/87 normal, 1388/116 full. No runtime launches; no corpus writes."
       }
+    },
+    "WU-54": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g130-p13",
+      "review": null,
+      "scope": "G130 P1.3 offline bulk SCGT synthetic AIW generation + validation report",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
