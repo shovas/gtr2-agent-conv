@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 47,
+  "next_unit": 48,
   "reservations": {},
-  "revision": 59,
+  "revision": 60,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -197,9 +197,10 @@
     },
     "worker-20261219-n13": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-20 02:29:31 +0000",
       "notes": [
-        "G112 still ACTIVE but WU-45 completed its selected N20 task. No other planner guidance. Selecting bounded N13 research follow-up from G110 residual: analyze coverage-regression cause and test a coverage-preserving selection hypothesis (scratch only, no default promotion)."
+        "G112 still ACTIVE but WU-45 completed its selected N20 task. No other planner guidance. Selecting bounded N13 research follow-up from G110 residual: analyze coverage-regression cause and test a coverage-preserving selection hypothesis (scratch only, no default promotion).",
+        "N13 research evidence recorded; integration needs planner approval + tests + non-stock layout."
       ],
       "role": "worker",
       "started": "2026-12-20 02:25:56 +0000",
@@ -729,6 +730,27 @@
         "commit": "da1dc15",
         "evidence": "G112 still ACTIVE but already ACK/APPLIED (WU-45 b45aa91). No new guidance/handoffs. Recorded blocker report docs/planner-blocker-20261219-post-g112.md; remaining items require planner decision or are user/runtime gated. No code changes; no tests run.",
         "result": "G112 still ACTIVE but already ACK/APPLIED (WU-45 b45aa91). No new guidance/handoffs. Recorded blocker report docs/planner-blocker-20261219-post-g112.md; remaining items require planner decision or are user/runtime gated. No code changes; no tests run."
+      }
+    },
+    "WU-47": {
+      "blockers": [],
+      "commits": [
+        "3512f17"
+      ],
+      "cycles": [],
+      "evidence": [
+        "Scratch experiment on G110 Anderstorp/Donington inputs (same settings). Coverage-preserving selector (keep baseline-covered AIW XZ waypoint coverage; drop worst non-uniquely-needed needles first) dominated baseline and G110 quality rank: Anderstorp needles 389->33 (quality 104), covered 616->652 (quality 515), max_span 152.4; Donington needles 40->0 (quality 13), covered 596->654 (quality 588), max_span 47.4; 0 degenerate. Report: ../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g110_cov_preserve_followup_20261219.json (manifest synced 2587). Mission N13 updated. No code/default change, no runtime. Tests: docs consistency OK."
+      ],
+      "owner": "worker-20261219-n13",
+      "review": null,
+      "scope": "N13 post-G110 scratch research: coverage-preserving HAT cap hypothesis (offline, no code/default change).",
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 02:29:31 +0000",
+        "board_revision": 60,
+        "commit": "3512f17",
+        "evidence": "Scratch experiment on G110 Anderstorp/Donington inputs (same settings). Coverage-preserving selector (keep baseline-covered AIW XZ waypoint coverage; drop worst non-uniquely-needed needles first) dominated baseline and G110 quality rank: Anderstorp needles 389->33 (quality 104), covered 616->652 (quality 515), max_span 152.4; Donington needles 40->0 (quality 13), covered 596->654 (quality 588), max_span 47.4; 0 degenerate. Report: ../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g110_cov_preserve_followup_20261219.json (manifest synced 2587). Mission N13 updated. No code/default change, no runtime. Tests: docs consistency OK.",
+        "result": "Scratch experiment on G110 Anderstorp/Donington inputs (same settings). Coverage-preserving selector (keep baseline-covered AIW XZ waypoint coverage; drop worst non-uniquely-needed needles first) dominated baseline and G110 quality rank: Anderstorp needles 389->33 (quality 104), covered 616->652 (quality 515), max_span 152.4; Donington needles 40->0 (quality 13), covered 596->654 (quality 588), max_span 47.4; 0 degenerate. Report: ../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g110_cov_preserve_followup_20261219.json (manifest synced 2587). Mission N13 updated. No code/default change, no runtime. Tests: docs consistency OK."
       }
     }
   }
