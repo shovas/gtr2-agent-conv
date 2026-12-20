@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 100,
+  "revision": 101,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -197,8 +197,11 @@
     },
     "planner-publish-g125": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 06:44:58 +0000",
+      "notes": [
+        "Published G125: E5b archived working sandbox + version comparison. Closing.",
+        "G125 ACTIVE published. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 06:44:56 +0000",
       "task": "Publish G125: env E5b archived working sandbox + version comparison"
