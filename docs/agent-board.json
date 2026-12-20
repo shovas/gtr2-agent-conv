@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 91,
+  "revision": 92,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -150,6 +150,14 @@
       "role": "planner",
       "started": "2026-12-20 06:09:48 +0000",
       "task": "Publish G120: G119 Step 2 minimal/placeholder AIW bisect"
+    },
+    "planner-publish-g121": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 06:14:45 +0000",
+      "task": "Publish G121: G119 Step 3 smaller layout + stock-track control"
     },
     "planner-resolve-wu33": {
       "claims": [],
