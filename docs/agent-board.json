@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 88,
+  "revision": 89,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -131,8 +131,11 @@
     },
     "planner-publish-g119": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 06:04:43 +0000",
+      "notes": [
+        "Published G119: bisect sequence (tire config check + 4 one-at-a-time runtime steps). Closing.",
+        "G119 ACTIVE published. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 06:04:41 +0000",
       "task": "Publish G119: G116 bisect sequence"
