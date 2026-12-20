@@ -1,7 +1,7 @@
 # G111 — SCGT AIW authoring feasibility before more schema inference
 
 - **Guidance ID:** G111
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-19 17:24:36 -0500
 - **Updated:** 2026-12-19 17:24:36 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
@@ -15,7 +15,7 @@
   source findings are verified project evidence; external tool claims are
   research leads, not project validation.
 - **Supersedes:** none
-- **Superseded by:** none
+- **Superseded by:** G112
 
 ## Decision and rationale
 
