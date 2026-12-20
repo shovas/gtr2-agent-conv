@@ -3,7 +3,7 @@
 ## G124 Part A (offline) findings
 - Wine: `wine-11.22` (`~/wine-11.22-vulkan/bin/wine`).
 - NVIDIA: GTX 1060 6GB, driver 580.196.11, CUDA 13.0.
-- Vulkan loader warns: broken 32-bit ICD `~/.local/share/vulkan/icd.d/nvidia_icd.i686.json` points to missing `/home/isiconv/tmp/opencode/nvidia-580.196.07-extract/32/libGLX_nvidia.so.0` (actual exists at `/tmp/opencode/nvidia-580.196.07-extract/32/libGLX_nvidia.so.0`). 64-bit ICD ok (`/usr/share/vulkan/icd.d/nvidia_icd.x86_64.json` -> `/usr/lib64/libGLX_nvidia.so.0`).
+- Vulkan loader warns: broken 32-bit ICD `~/.local/share/vulkan/icd.d/nvidia_icd.i686.json` points to missing `~/tmp/opencode/nvidia-580.196.07-extract/32/libGLX_nvidia.so.0` (actual exists at `/tmp/opencode/nvidia-580.196.07-extract/32/libGLX_nvidia.so.0`). 64-bit ICD ok (`/usr/share/vulkan/icd.d/nvidia_icd.x86_64.json` -> `/usr/lib64/libGLX_nvidia.so.0`).
 - GTR2/DXVK sandbox files unchanged (`GTR2.exe` 0d355d9..., `Config.ini` 5df175...).
 
 ## G124 Part B (one repro run, diagnostic capture)
