@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-20 00:10:00 -05:00 - N13 promote coverage_preserve to default (user-authorized)
+
+- Promoted `coverage_preserve` to the default `rank` in `media_tool.hat_adjacent_triangles` / `generate_hat_from_mesh_triangles` / `generate_hat_from_aiw` (`da9a4c8`). Tests updated to reflect new default; `tests.test_hat_safety` 20/20 OK. Default remains overridable via `rank="index"`/`"quality"`. Runtime HAT-load proof still pending (N17/N18).
+
+
 ## 2026-12-19 23:50:00 -0500 - Accept G113 HAT opt-in and formally block N32 AIW synthesis
 
 - Added opt-in `coverage_preserve` HAT triangle ranking (`media_tool`, default

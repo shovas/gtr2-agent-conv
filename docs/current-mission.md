@@ -3536,7 +3536,7 @@ per-member enumeration remains bounded; no decoder change justified.
 evidence-backed with no unexplained new invalid outputs; otherwise closed negative.
 **Budget**: 1 bounded session.
 
-#### N13 — Mesh-derived HAT terrain sampling + HAT safety filters (P2) — PROBED 2026-12-15: functions + measured limits; AIW remains default
+#### N13 — Mesh-derived HAT terrain sampling + HAT safety filters (P2) — PROBED 2026-12-15; opt-in coverage_preserve accepted on 5 stock layouts (G113/G114); **PROMOTED to default 2026-12-20 (user-authorized)** (`da9a4c8`: default rank now coverage_preserve; tests updated; tests.test_hat_safety 20/20 OK). Promotion remains subject to runtime HAT-load proof (N17/N18) for in-game claims.
 
 **Progress 2026-12-16:** added to `media_tool.py`:
 `terrain_triangles_from_gmt()` / `terrain_triangles_from_archive()` (surface-prefix
