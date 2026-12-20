@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 95,
+  "revision": 96,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -172,6 +172,14 @@
       "role": "planner",
       "started": "2026-12-20 06:19:45 +0000",
       "task": "Publish G122: env bisect control stall"
+    },
+    "planner-publish-g123": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 06:32:00 +0000",
+      "task": "Publish G123: env E4 fresh prefix + E5 diagnostic"
     },
     "planner-resolve-wu33": {
       "claims": [],
