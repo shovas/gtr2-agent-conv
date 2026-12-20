@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 51,
   "reservations": {},
-  "revision": 72,
+  "revision": 73,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -893,7 +893,13 @@
         "Applied G114 doc-only actions: updated docs/current-mission.md (N13 opt-in accepted/promotion runtime+non-stock gated, default index unchanged; N32 BLOCKED no-fabrication with supported 56/56 car + 40/40 track result preserved; queue rows updated). Marked G113 guidance CONSUMED in metadata (index already reflected CONSUMED/G114 ACTIVE). Updated CHANGES.md and knowledge/CHANGELOG.md. Tests: python3 -m unittest tests.test_docs_consistency tests.test_planner_guidance -v => 11 OK (3.4s). No code/runtime/full-tier/corpus writes."
       ],
       "owner": "worker-g114-n13n32",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 04:54:38 +0000",
+        "board_revision": 73,
+        "commit": "166a4a3",
+        "evidence": "Commit 166a4a3 (docs-only) updates current-mission queue rows (N13 opt-in accepted/promotion gated; N32 BLOCKED no-fabrication), appends Consumed metadata line to G113 guidance file, and changelogs. Worker ran docs_consistency + planner_guidance 11 OK. Independent: inspected diff; mission rows now reflect G114 decisions. Minor protocol deviation noted: worker edited planner-owned docs/planner-guidance/G113 file (added Consumed line); content is accurate and harmless, but ownership should remain planner-only. Accepted with that note. No code/runtime changes.",
+        "verdict": "accepted"
+      },
       "scope": "G114 doc-only: mark G113 accepted opt-in (no default promotion) and N32 old-schema AIW synthesis BLOCKED/no-fabrication; update mission/changelogs/guidance metadata.",
       "status": "complete",
       "verification": {
