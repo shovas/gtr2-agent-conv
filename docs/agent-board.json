@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 45,
   "reservations": {},
-  "revision": 49,
+  "revision": 50,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -97,14 +97,12 @@
       "task": "Review new worker progress and publish strategic guidance for next conversion work"
     },
     "planner-scgt-followup": {
-      "claims": [
-        "docs/planner-guidance/G112-20261219-scgt-editor-source-and-n20-pivot.md",
-        "docs/planner-guidance/README.md",
-        "knowledge/INDEX.md"
-      ],
-      "closed": null,
+      "claims": [],
+      "closed": "2026-12-20 00:03:01 +0000",
       "notes": [
-        "Reviewed WU-43/WU-44; G111 refined and superseded by G112. Found local read-only GTR2 AIW editor source, but it is Qt5-dependent and uses target-era WP_PTRS.d semantics/raw-line round-trip writing, not an SCGT authoring bridge. Published G112 to close N32 for now and pivot to bounded N20 current-use evidence-path truth pass; no tests or worker tasks run."
+        "Reviewed WU-43/WU-44; G111 refined and superseded by G112. Found local read-only GTR2 AIW editor source, but it is Qt5-dependent and uses target-era WP_PTRS.d semantics/raw-line round-trip writing, not an SCGT authoring bridge. Published G112 to close N32 for now and pivot to bounded N20 current-use evidence-path truth pass; no tests or worker tasks run.",
+        "Published and committed G112 at dd95124; G111 marked SUPERSEDED. WU-43 and WU-44 accepted with dated-scope caveats. G112 ACTIVE points worker to bounded N20 current-use evidence-path truth pass; no worker task/test tier run.",
+        "Review and guidance complete; no worker task or test tier executed."
       ],
       "role": "planner",
       "started": "2026-12-20 00:00:40 +0000",
