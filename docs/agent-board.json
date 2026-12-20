@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 79,
+  "revision": 80,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -954,7 +954,13 @@
         "G115 policy: AGENTS runtime attempt-budget hard gates retired (03cecbf). N19 quick: python3 run_tests.py --mode quick (captured /tmp/g115_quick.out) => 548 tests, 63 modules, 0 failures, 0 errors, 8 skipped, 197.1s wall (slowest test_hat_safety 196.9s). N32: added scgt_aiw_mapping.generate_complete_aiw() (experimental syntactically complete GTR2 AIW; fabricated fields documented in report). Structural validators pass for 27/27 SCGT track AIWs from Scene.mas (0 bad). tests.test_scgt_aiw_mapping 8/8 OK. Quick after code change (captured /tmp/g115_quick2.out) => 549 tests, 1 failure (stale count guard due +1 test), 0 errors, 8 skipped, 152.9s; fixed counts in docs/testing-protocol.md + docs/current-mission.md; test_run_tests_modes.TestModesTest.test_tier_counts_match_docs reran OK. No runtime launch."
       ],
       "owner": "worker-g115",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 05:39:39 +0000",
+        "board_revision": 80,
+        "commit": "ef5ff51",
+        "evidence": "Commit ef5ff51 adds generate_complete_aiw() experimental syntactically-complete GTR2 AIW from old SCGT data (fabricated fields documented in report). Independent run tests.test_scgt_aiw_mapping -> 8/8 OK 1.9s. Worker evidence: structural validators pass 27/27 SCGT track AIWs; quick 549 tests 1 stale-count failure (fixed) then count guard OK. N19 quick refresh 548/63 0 failures 197.1s. Accepted as experimental (not semantics-verified; runtime unvalidated). Fabrication is authorized by user directive; report documents all fabricated fields.",
+        "verdict": "accepted"
+      },
       "scope": "G115: N19 quick refresh + N32 experimental SCGT AIW generator (structural).",
       "status": "complete",
       "verification": {
