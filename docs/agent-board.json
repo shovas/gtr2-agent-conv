@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 48,
+  "next_unit": 49,
   "reservations": {},
-  "revision": 60,
+  "revision": 61,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -194,6 +194,16 @@
       "role": "worker",
       "started": "2026-12-19 19:36:58 +0000",
       "task": "Check for new Planner plans/work; perform bounded docs drift fix if actionable, else file blocker report"
+    },
+    "worker-20261219-hat-strpath": {
+      "claims": [],
+      "closed": "2026-12-20 02:38:14 +0000",
+      "notes": [
+        "Str-path HAT AIW fix committed/verified; no new planner guidance/actionable WUs beyond blocked items."
+      ],
+      "role": "worker",
+      "started": "2026-12-20 02:38:14 +0000",
+      "task": "Small bounded fix: hat_samples_from_aiw str-path handling"
     },
     "worker-20261219-n13": {
       "claims": [],
@@ -751,6 +761,27 @@
         "commit": "3512f17",
         "evidence": "Scratch experiment on G110 Anderstorp/Donington inputs (same settings). Coverage-preserving selector (keep baseline-covered AIW XZ waypoint coverage; drop worst non-uniquely-needed needles first) dominated baseline and G110 quality rank: Anderstorp needles 389->33 (quality 104), covered 616->652 (quality 515), max_span 152.4; Donington needles 40->0 (quality 13), covered 596->654 (quality 588), max_span 47.4; 0 degenerate. Report: ../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g110_cov_preserve_followup_20261219.json (manifest synced 2587). Mission N13 updated. No code/default change, no runtime. Tests: docs consistency OK.",
         "result": "Scratch experiment on G110 Anderstorp/Donington inputs (same settings). Coverage-preserving selector (keep baseline-covered AIW XZ waypoint coverage; drop worst non-uniquely-needed needles first) dominated baseline and G110 quality rank: Anderstorp needles 389->33 (quality 104), covered 616->652 (quality 515), max_span 152.4; Donington needles 40->0 (quality 13), covered 596->654 (quality 588), max_span 47.4; 0 degenerate. Report: ../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g110_cov_preserve_followup_20261219.json (manifest synced 2587). Mission N13 updated. No code/default change, no runtime. Tests: docs consistency OK."
+      }
+    },
+    "WU-48": {
+      "blockers": [],
+      "commits": [
+        "cb3ad08"
+      ],
+      "cycles": [],
+      "evidence": [
+        "Bug: hat_samples_from_aiw treated str as AIW content, so generate_hat_from_aiw(template, '/path.AIW') returned None. Fix: str is read as file path only when no line breaks and path exists; content strings preserved. Added tests.test_media_tool.MediaToolTest.test_hat_samples_from_aiw_accepts_string_path (OK). Targeted: python3 -m unittest tests.test_media_tool.MediaToolTest.test_hat_samples_from_aiw_accepts_string_path tests.test_media_tool.MediaToolTest.test_hat_v2_from_synthetic_aiw tests.test_media_tool.MediaToolTest.test_hat_v2_real_aiw_is_validator_clean -v => Ran 3 tests OK (11.1s). Quick: python3 run_tests.py --mode quick => 544 tests, 1 failure, 0 errors, 8 skipped, 53.6s wall; sole failure was stale full-count guard caused by +1 test (fixed in docs/testing-protocol.md and docs/current-mission.md); reran tests.test_run_tests_modes.TestModesTest.test_tier_counts_match_docs => OK. No runtime/default conversion behavior change beyond accepting documented str paths."
+      ],
+      "owner": "worker-20261219-hat-strpath",
+      "review": null,
+      "scope": "Fix generate_hat_from_aiw/hat_samples_from_aiw str path handling (discovered during N13 follow-up).",
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 02:38:14 +0000",
+        "board_revision": 61,
+        "commit": "cb3ad08",
+        "evidence": "Bug: hat_samples_from_aiw treated str as AIW content, so generate_hat_from_aiw(template, '/path.AIW') returned None. Fix: str is read as file path only when no line breaks and path exists; content strings preserved. Added tests.test_media_tool.MediaToolTest.test_hat_samples_from_aiw_accepts_string_path (OK). Targeted: python3 -m unittest tests.test_media_tool.MediaToolTest.test_hat_samples_from_aiw_accepts_string_path tests.test_media_tool.MediaToolTest.test_hat_v2_from_synthetic_aiw tests.test_media_tool.MediaToolTest.test_hat_v2_real_aiw_is_validator_clean -v => Ran 3 tests OK (11.1s). Quick: python3 run_tests.py --mode quick => 544 tests, 1 failure, 0 errors, 8 skipped, 53.6s wall; sole failure was stale full-count guard caused by +1 test (fixed in docs/testing-protocol.md and docs/current-mission.md); reran tests.test_run_tests_modes.TestModesTest.test_tier_counts_match_docs => OK. No runtime/default conversion behavior change beyond accepting documented str paths.",
+        "result": "Bug: hat_samples_from_aiw treated str as AIW content, so generate_hat_from_aiw(template, '/path.AIW') returned None. Fix: str is read as file path only when no line breaks and path exists; content strings preserved. Added tests.test_media_tool.MediaToolTest.test_hat_samples_from_aiw_accepts_string_path (OK). Targeted: python3 -m unittest tests.test_media_tool.MediaToolTest.test_hat_samples_from_aiw_accepts_string_path tests.test_media_tool.MediaToolTest.test_hat_v2_from_synthetic_aiw tests.test_media_tool.MediaToolTest.test_hat_v2_real_aiw_is_validator_clean -v => Ran 3 tests OK (11.1s). Quick: python3 run_tests.py --mode quick => 544 tests, 1 failure, 0 errors, 8 skipped, 53.6s wall; sole failure was stale full-count guard caused by +1 test (fixed in docs/testing-protocol.md and docs/current-mission.md); reran tests.test_run_tests_modes.TestModesTest.test_tier_counts_match_docs => OK. No runtime/default conversion behavior change beyond accepting documented str paths."
       }
     }
   }
