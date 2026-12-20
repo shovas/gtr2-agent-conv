@@ -57,7 +57,7 @@ QUICK = (
     "test_track_audit_harness",
     "test_install_tree_audit", "test_track_metadata_delta_report",
     "test_track_metadata_decision_report",
-    "test_scgt_aiw_mapping", "test_f12000_car",
+    "test_scgt_aiw_mapping", "test_scgt_track_to_gtr2", "test_f12000_car",
     "test_track_to_gtr2_fallback", "test_track_source_gap_report",
     "test_rar_track_to_gtr2",
     "test_macp_board", "test_planner_guidance", "test_docs_consistency", "test_tmp_paths", "test_hat_safety",

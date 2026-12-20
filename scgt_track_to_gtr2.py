@@ -413,10 +413,34 @@ def layout_detail_groups(scene_mas: str | Path,
     }
 
 
+def _resolve_scgt_aiw_name(entries: list, scn_name: str, requested: str) -> str | None:
+    """Resolve a Scene.mas AIW member name for generate-aiw (explicit or auto)."""
+    aiw_names = [e.name for e in entries if e.name.lower().endswith('.aiw')]
+    if not requested or requested.lower() == 'auto':
+        stem = Path(scn_name).stem.upper()
+        # Exact stem match (rare).
+        for n in aiw_names:
+            if Path(n).stem.upper() == stem:
+                return n
+        # Conservative prefix match: first 3 chars, unique among track AIWs.
+        prefix = stem[:3]
+        matches = [n for n in aiw_names if Path(n).stem.upper().startswith(prefix)]
+        if len(matches) == 1:
+            return matches[0]
+        return None
+    # Explicit name (case-insensitive).
+    req = requested.replace('\\', '/').rsplit('/', 1)[-1].lower()
+    for n in aiw_names:
+        if n.lower() == req or Path(n).name.lower() == req:
+            return n
+    return requested
+
+
 def convert_layout(scene_mas: str | Path, scgt_root: str | Path,
                    scn_name: str, target: str | Path, *,
                    name: str | None = None, limit: int = 0,
-                   include_shared: bool = False) -> dict:
+                   include_shared: bool = False,
+                   generate_aiw: str | None = None) -> dict:
     """Convert one SCGT Scene.mas SCN layout into a GTR2-style directory."""
     scene_mas = Path(scene_mas)
     root = Path(scgt_root)
@@ -496,6 +520,48 @@ def convert_layout(scene_mas: str | Path, scgt_root: str | Path,
     else:
         report["gdb"] = None
         report["errors"].append("SCN lacks DescFile metadata for GDB synthesis")
+    if generate_aiw:
+        aiw_name = _resolve_scgt_aiw_name(entries, scn_name, generate_aiw)
+        if aiw_name is None:
+            report["aiw"] = {
+                "emitted": False, "status": "blocked_no_unique_aiw_match",
+                "requested": generate_aiw,
+                "blockers": ["no unique SCGT AIW match for SCN; pass explicit --generate-aiw <name.AIW>"],
+            }
+        else:
+            aiw_entry = next(
+                (e for e in entries
+                 if e.name.lower() == aiw_name.lower() and e.data is not None),
+                None)
+            if aiw_entry is None:
+                report["aiw"] = {
+                    "emitted": False, "status": "blocked_aiw_not_found",
+                    "requested": generate_aiw, "resolved": aiw_name,
+                    "blockers": [f"AIW {aiw_name!r} not found in Scene.mas"],
+                }
+            else:
+                try:
+                    import scgt_aiw_mapping as _aiw_map
+                    parsed = _aiw_map.parse_old_scgt_aiw(aiw_entry.data, aiw_entry.name)
+                    text, aiw_report = _aiw_map.generate_complete_aiw(parsed, aiw_entry.name)
+                    aiw_path = target / f"{track_name}.aiw"
+                    aiw_path.write_bytes(text.encode("latin-1"))
+                    report["aiw"] = {
+                        "emitted": True,
+                        "status": "experimental_synthetic",
+                        "source_aiw": aiw_entry.name,
+                        "file": aiw_path.name,
+                        "bytes": len(text.encode("latin-1")),
+                        "blockers": [],
+                        "warning": "experimental: syntactically complete but contains fabricated fields; not runtime/semantic-verified",
+                        "report": aiw_report,
+                    }
+                except Exception as exc:
+                    report["aiw"] = {
+                        "emitted": False, "status": "error",
+                        "requested": generate_aiw, "resolved": aiw_name,
+                        "blockers": [f"AIW generation failed: {exc}"],
+                    }
     report["status"] = "converted" if (report["trk"] and report["gdb"]
                                        and not report["errors"]) else "error"
     return report
@@ -505,7 +571,8 @@ def convert_all_layouts(scene_mas: str | Path, scgt_root: str | Path,
                         target_root: str | Path, *,
                         detail_level: int = 4, limit: int = 0,
                         include_shared: bool = False,
-                        audit: bool = True, sample_gmt: int = 5) -> dict:
+                        audit: bool = True, sample_gmt: int = 5,
+                        generate_aiw: str | None = None) -> dict:
     """Convert every SCGT layout at one selected SCN detail level.
 
     Each SCN detail group (e.g. ATLN/ATLW/CHTA/...) becomes one GTR2-style
@@ -535,7 +602,7 @@ def convert_all_layouts(scene_mas: str | Path, scgt_root: str | Path,
         target = out_root / stem
         rep = convert_layout(
             scene_mas, root, scn, target, name=stem, limit=limit,
-            include_shared=include_shared)
+            include_shared=include_shared, generate_aiw=generate_aiw)
         archives = rep.get("archives", {})
         adapt = rep.get("trk_adaptation") or {}
         row = {
@@ -567,6 +634,7 @@ def convert_all_layouts(scene_mas: str | Path, scgt_root: str | Path,
             "gdb": rep.get("gdb"),
             "trk": rep.get("trk"),
             "aiw_status": (rep.get("aiw") or {}).get("status"),
+            "aiw": rep.get("aiw"),
             "package_bytes": sum(
                 p.stat().st_size for p in target.rglob("*")
                 if p.is_file()) if target.is_dir() else 0,
@@ -666,6 +734,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="max GMT members converted per archive (0=all)")
     ap.add_argument("--include-shared", action="store_true",
                     help="also convert CDB/CMAPS/FONT/PATCH shared archives")
+    ap.add_argument("--generate-aiw", default=None,
+                    help="experimental: emit synthetic GTR2 AIW from Scene.mas "
+                         "(AIW member name, or 'auto' for unique prefix match; "
+                         "fabricated fields documented in report)")
     ap.add_argument("--report", default=None, help="write JSON report here")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
@@ -678,7 +750,8 @@ def main(argv: list[str] | None = None) -> int:
             report = convert_all_layouts(
                 args.scene_mas, args.scgt_root, args.target_root,
                 detail_level=args.detail_level, limit=max(0, args.limit),
-                include_shared=args.include_shared)
+                include_shared=args.include_shared,
+                generate_aiw=args.generate_aiw)
         else:
             if not args.scn or not args.target:
                 ap.error("--scn and --target are required unless --probe or "
@@ -686,7 +759,8 @@ def main(argv: list[str] | None = None) -> int:
             report = convert_layout(
                 args.scene_mas, args.scgt_root, args.scn, args.target,
                 name=args.name, limit=max(0, args.limit),
-                include_shared=args.include_shared)
+                include_shared=args.include_shared,
+                generate_aiw=args.generate_aiw)
     except Exception as exc:
         print(f"scgt_track_to_gtr2: {type(exc).__name__}: {exc}",
               file=sys.stderr)
