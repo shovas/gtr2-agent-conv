@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 46,
   "reservations": {},
-  "revision": 56,
+  "revision": 57,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -194,6 +194,16 @@
       "role": "worker",
       "started": "2026-12-19 19:36:58 +0000",
       "task": "Check for new Planner plans/work; perform bounded docs drift fix if actionable, else file blocker report"
+    },
+    "worker-20261219-poll": {
+      "claims": [],
+      "closed": null,
+      "notes": [
+        "G112 still ACTIVE but already ACK/APPLIED in WU-45 (b45aa91). No new guidance beyond G112. No open handoffs/locks. Remaining work blocked/user-gated or needs planner decision (N32 AIW needs approved tool/proof, N17/N18 runtime-gated, N13 needs new hypothesis after G110 negative). Recording blocker report."
+      ],
+      "role": "worker",
+      "started": "2026-12-20 01:55:11 +0000",
+      "task": "Scheduled MACP poll: check for new plans/actionable work"
     },
     "worker-34": {
       "claims": [],
