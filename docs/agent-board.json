@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 45,
   "reservations": {},
-  "revision": 47,
+  "revision": 48,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -95,6 +95,18 @@
       "role": "planner",
       "started": "2026-12-19 22:21:03 +0000",
       "task": "Review new worker progress and publish strategic guidance for next conversion work"
+    },
+    "planner-scgt-followup": {
+      "claims": [
+        "docs/planner-guidance/G112-20261219-scgt-editor-source-and-n20-pivot.md",
+        "docs/planner-guidance/README.md",
+        "knowledge/INDEX.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 00:00:40 +0000",
+      "task": "Review WU-43/WU-44 and prepare an evidence-based N32 stop/pivot plan after G111; publish G112 for the next unblocked mission task."
     },
     "review-macp-4": {
       "claims": [],
