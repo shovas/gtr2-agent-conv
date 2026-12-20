@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **ACTIVE PLAN — updated 2026-12-19 12:46:39 -0500** — investigation complete
+Status: **ACTIVE PLAN — updated 2026-12-20 03:00:00 -0500** — investigation complete; G130 next-mission plan published for unblocked offline work while runtime is down (N32 AIW semantics, N13 offline validation, G102 static RE, N19/N20 maintenance, budget language removal)
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
