@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 51,
+  "next_unit": 52,
   "reservations": {},
-  "revision": 77,
+  "revision": 78,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -396,9 +396,10 @@
     },
     "worker-g115": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-20 05:35:47 +0000",
       "notes": [
-        "Guidance G115: ACK (read complete). Will start with N19 quick measurement refresh and N20 bounded doc/path audit, then N32 AIW reverse-engineering/generator prototype. No runtime launch now; runtime only one-at-a-time with pre-registration if needed later. Will record deviations/evidence."
+        "Guidance G115: ACK (read complete). Will start with N19 quick measurement refresh and N20 bounded doc/path audit, then N32 AIW reverse-engineering/generator prototype. No runtime launch now; runtime only one-at-a-time with pre-registration if needed later. Will record deviations/evidence.",
+        "G115 partial progress: policy+N19+N32 structural generator done; N20 and G102/runtime experiments remain."
       ],
       "role": "worker",
       "started": "2026-12-20 05:20:17 +0000",
@@ -932,6 +933,28 @@
         "commit": "166a4a3",
         "evidence": "Applied G114 doc-only actions: updated docs/current-mission.md (N13 opt-in accepted/promotion runtime+non-stock gated, default index unchanged; N32 BLOCKED no-fabrication with supported 56/56 car + 40/40 track result preserved; queue rows updated). Marked G113 guidance CONSUMED in metadata (index already reflected CONSUMED/G114 ACTIVE). Updated CHANGES.md and knowledge/CHANGELOG.md. Tests: python3 -m unittest tests.test_docs_consistency tests.test_planner_guidance -v => 11 OK (3.4s). No code/runtime/full-tier/corpus writes.",
         "result": "Applied G114 doc-only actions: updated docs/current-mission.md (N13 opt-in accepted/promotion runtime+non-stock gated, default index unchanged; N32 BLOCKED no-fabrication with supported 56/56 car + 40/40 track result preserved; queue rows updated). Marked G113 guidance CONSUMED in metadata (index already reflected CONSUMED/G114 ACTIVE). Updated CHANGES.md and knowledge/CHANGELOG.md. Tests: python3 -m unittest tests.test_docs_consistency tests.test_planner_guidance -v => 11 OK (3.4s). No code/runtime/full-tier/corpus writes."
+      }
+    },
+    "WU-51": {
+      "blockers": [],
+      "commits": [
+        "03cecbf",
+        "ef5ff51"
+      ],
+      "cycles": [],
+      "evidence": [
+        "G115 policy: AGENTS runtime attempt-budget hard gates retired (03cecbf). N19 quick: python3 run_tests.py --mode quick (captured /tmp/g115_quick.out) => 548 tests, 63 modules, 0 failures, 0 errors, 8 skipped, 197.1s wall (slowest test_hat_safety 196.9s). N32: added scgt_aiw_mapping.generate_complete_aiw() (experimental syntactically complete GTR2 AIW; fabricated fields documented in report). Structural validators pass for 27/27 SCGT track AIWs from Scene.mas (0 bad). tests.test_scgt_aiw_mapping 8/8 OK. Quick after code change (captured /tmp/g115_quick2.out) => 549 tests, 1 failure (stale count guard due +1 test), 0 errors, 8 skipped, 152.9s; fixed counts in docs/testing-protocol.md + docs/current-mission.md; test_run_tests_modes.TestModesTest.test_tier_counts_match_docs reran OK. No runtime launch."
+      ],
+      "owner": "worker-g115",
+      "review": null,
+      "scope": "G115: N19 quick refresh + N32 experimental SCGT AIW generator (structural).",
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 05:35:47 +0000",
+        "board_revision": 78,
+        "commit": "ef5ff51",
+        "evidence": "G115 policy: AGENTS runtime attempt-budget hard gates retired (03cecbf). N19 quick: python3 run_tests.py --mode quick (captured /tmp/g115_quick.out) => 548 tests, 63 modules, 0 failures, 0 errors, 8 skipped, 197.1s wall (slowest test_hat_safety 196.9s). N32: added scgt_aiw_mapping.generate_complete_aiw() (experimental syntactically complete GTR2 AIW; fabricated fields documented in report). Structural validators pass for 27/27 SCGT track AIWs from Scene.mas (0 bad). tests.test_scgt_aiw_mapping 8/8 OK. Quick after code change (captured /tmp/g115_quick2.out) => 549 tests, 1 failure (stale count guard due +1 test), 0 errors, 8 skipped, 152.9s; fixed counts in docs/testing-protocol.md + docs/current-mission.md; test_run_tests_modes.TestModesTest.test_tier_counts_match_docs reran OK. No runtime launch.",
+        "result": "G115 policy: AGENTS runtime attempt-budget hard gates retired (03cecbf). N19 quick: python3 run_tests.py --mode quick (captured /tmp/g115_quick.out) => 548 tests, 63 modules, 0 failures, 0 errors, 8 skipped, 197.1s wall (slowest test_hat_safety 196.9s). N32: added scgt_aiw_mapping.generate_complete_aiw() (experimental syntactically complete GTR2 AIW; fabricated fields documented in report). Structural validators pass for 27/27 SCGT track AIWs from Scene.mas (0 bad). tests.test_scgt_aiw_mapping 8/8 OK. Quick after code change (captured /tmp/g115_quick2.out) => 549 tests, 1 failure (stale count guard due +1 test), 0 errors, 8 skipped, 152.9s; fixed counts in docs/testing-protocol.md + docs/current-mission.md; test_run_tests_modes.TestModesTest.test_tier_counts_match_docs reran OK. No runtime launch."
       }
     }
   }
