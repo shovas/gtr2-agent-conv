@@ -308,7 +308,7 @@ corpus, and all remaining limitations explicitly justified with evidence.
 |---|---|---|---|
 | Quick | 544 (63 modules, MACP Phase 2 items 8–10) | 61.6 s, 0 failures/errors, 8 skipped (2026-12-19, over 60 s target). Previous 520/63 took 41.5 s, 0 failures/errors, 8 skipped (2026-12-18). Previous 508/61 passed in 43.3 s with 8 skipped (WU-34). | First for any scoped change |
 | Normal | 762 (86 modules, MACP Phase 2 items 8–10) | 465.6 s, 0 failures/errors, 10 skipped (2026-12-19, over 300 s target). Previous 738/86 took 468.1 s, 0 failures/errors, 10 skipped (2026-12-18, over 300 s target). Previous 726/84 had 10 skips (fe998e3). | Shared/risky code |
-| Full | 1,374 (115 modules; loader-authoritative `run_tests.py --list --count` 2026-12-19 MACP Phase 1) | historical measurement only: ≈1,306 s / 921 tests at 4 workers (2026-11-30); 1,046/110 stale (G109); 1,337/114 post-G109 before G110. **Explicit prompt only** | **Explicit prompt only** — never automatic |
+| Full | 1,375 (115 modules; loader-authoritative `run_tests.py --list --count` 2026-12-19; +1 HAT string-path regression test) | historical measurement only: ≈1,306 s / 921 tests at 4 workers (2026-11-30); 1,046/110 stale (G109); 1,337/114 post-G109 before G110. **Explicit prompt only** | **Explicit prompt only** — never automatic |
 
 ---
 

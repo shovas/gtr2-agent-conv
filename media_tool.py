@@ -1008,11 +1008,22 @@ def hat_samples_from_aiw(data: str | Path, subdivisions: int = 4,
     AIWs a least-squares scale+offset fit reduces the median residual against
     the HAT record table from 0.70-11.99 m (constant offset only) to 0.01-1.46 m,
     so ``generate_hat_from_aiw`` fits both terms by default.
+
+    ``data`` may be raw AIW text/content, a filesystem path (``str``/``Path``),
+    or path-like object. A ``str`` is treated as a path only when it contains no
+    line breaks and names an existing file; otherwise it is parsed as content.
     """
     import simbin_text_tool
 
-    text = (Path(data).read_bytes().decode("latin-1")
-            if isinstance(data, Path) else str(data))
+    if isinstance(data, Path):
+        text = data.read_bytes().decode("latin-1")
+    elif isinstance(data, str):
+        if "\n" not in data and "\r" not in data and Path(data).is_file():
+            text = Path(data).read_bytes().decode("latin-1")
+        else:
+            text = data
+    else:
+        text = Path(data).read_bytes().decode("latin-1")
     aiw = simbin_text_tool.parse_aiw(text)
     points = [w.pos for w in aiw.waypoints
               if w.pos and all(math.isfinite(v) for v in w.pos)]

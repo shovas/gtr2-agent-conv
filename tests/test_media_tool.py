@@ -1563,6 +1563,24 @@ class MediaToolTest(unittest.TestCase):
                 self.assertAlmostEqual(cached, (heights[a] + heights[b]) / 2.0,
                                        places=5)
 
+    def test_hat_samples_from_aiw_accepts_string_path(self):
+        """A string file path is read as AIW content, not parsed as text."""
+        import media_tool as mt
+        import tempfile
+
+        aiw = "[features]\n" + "".join(
+            f"[waypoint]\nwp_pos=({i:.1f}, 0.0, {i * 0.5:.1f})\n"
+            for i in range(40))
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "sample.AIW"
+            path.write_text(aiw, encoding="latin-1")
+            from_content = mt.hat_samples_from_aiw(aiw, subdivisions=2)
+            from_path = mt.hat_samples_from_aiw(path, subdivisions=2)
+            from_str = mt.hat_samples_from_aiw(str(path), subdivisions=2)
+        self.assertEqual(from_path, from_content)
+        self.assertEqual(from_str, from_content)
+        self.assertGreater(len(from_str), 10)
+
     def test_hat_v2_real_aiw_is_validator_clean(self):
         """A bounded real-AIW generation matches real HAT depth/adjacency scale."""
         import gzip_simbin_tool as gz
