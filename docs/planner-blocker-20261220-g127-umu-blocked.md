@@ -2,7 +2,7 @@
 
 ## G127 Experiment A (UMU-Proton) not executed
 - Attempted to launch via `~/.local/bin/umu-run` with UMU-Proton 11.0-2e (restored runtime present at `/tmp/opencode/umu-gtr2/UMU-Proton-11.0-2e-x86_64`, pfx present).
-- umu-run failed before GTR2 launch: `FileExistsError: [Errno 17] File exists: '/home/isiconv/.local/share/umu/steamrt4'` (local umu launcher state issue). No GTR2 process started, no sandbox/prefix mutation.
+- umu-run failed before GTR2 launch: `FileExistsError: [Errno 17] File exists: '~/.local/share/umu/steamrt4'` (local umu launcher state issue). No GTR2 process started, no sandbox/prefix mutation.
 
 ## Status
 - G127 A blocked by local umu-run state (not GTR2/runtime evidence).

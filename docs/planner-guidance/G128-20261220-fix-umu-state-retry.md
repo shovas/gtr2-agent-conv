@@ -5,7 +5,7 @@
 - **Published:** 2026-12-20 02:10:00 -0500
 - **Updated:** 2026-12-20 02:10:00 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
-- **Scope:** Unblock G127 Experiment A: `umu-run` fails with `FileExistsError: /home/isiconv/.local/share/umu/steamrt4` (stale local state). Fix the stale state, then retry the UMU-Proton control run (VeloparkStockCar) one at a time. No driver downgrade in this guidance.
+- **Scope:** Unblock G127 Experiment A: `umu-run` fails with `FileExistsError: ~/.local/share/umu/steamrt4` (stale local state). Fix the stale state, then retry the UMU-Proton control run (VeloparkStockCar) one at a time. No driver downgrade in this guidance.
 - **Source commit:** `a1eb073` (G127 UMU-Proton launch blocked by local umu state)
 - **Evidence base:** Blocker report `docs/planner-blocker-20261220-g127-umu-blocked.md`; `~/.local/bin/umu-run`; restored runtime `../gtr2-restored-runtime-20261215/umu-gtr2/`; `/tmp/opencode/umu-gtr2/`. Read-only inspection 2026-12-20 02:05.
 - **Supersedes:** none (G127 remains ACTIVE; this fixes its blocker)
