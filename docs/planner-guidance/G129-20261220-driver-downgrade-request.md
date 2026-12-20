@@ -36,7 +36,7 @@ The only variable that changed between the working runtime (2026-12-16, 15/15 pr
 ## Alternative (no root)
 
 If the user does not want a driver downgrade:
-- **Fix the broken 32-bit ICD path** (config bug, not causal but should be fixed): `~/.local/share/vulkan/icd.d/nvidia_icd.i686.json` points to `/home/isiconv/tmp/opencode/...` but the extract is at `/tmp/opencode/...`. Update the JSON to point to the correct path.
+- **Fix the broken 32-bit ICD path** (config bug, not causal but should be fixed): `~/.local/share/vulkan/icd.d/nvidia_icd.i686.json` points to `/tmp/opencode/...` but the extract is at `/tmp/opencode/...`. Update the JSON to point to the correct path.
 - **Use the archived Wine build directly** with the 580.196.07 extract for both 32 and 64 bit, bypassing the system driver. This may work if the archived build is self-contained.
 - **Accept the runtime blocker** and continue offline-only work (N19/N20 maintenance, N32 AIW reverse-engineering without runtime validation).
 
