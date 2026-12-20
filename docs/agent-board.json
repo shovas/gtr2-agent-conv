@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 45,
+  "next_unit": 46,
   "reservations": {},
-  "revision": 53,
+  "revision": 54,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -274,9 +274,10 @@
     },
     "worker-g112-n20": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-20 01:44:02 +0000",
       "notes": [
-        "Guidance G112: ACK (read complete). Applied: refined N32 state mentally per G112 (source-only editor exists but not runnable/bridge) and executed bounded N20 current-use path-truth pass. No test tier run (per G112/user direction)."
+        "Guidance G112: ACK (read complete). Applied: refined N32 state mentally per G112 (source-only editor exists but not runnable/bridge) and executed bounded N20 current-use path-truth pass. No test tier run (per G112/user direction).",
+        "G112 N20 bounded path-truth pass complete; no new actionable work without planner decision/tool/user action."
       ],
       "role": "worker",
       "started": "2026-12-20 01:43:24 +0000",
@@ -648,6 +649,27 @@
         "commit": "7658b2a",
         "evidence": "Guidance G111: ACK/APPLIED (offline only). Reconciled stale AGENTS/mission §10 summary rows (N24/N25/N28-N31/N33/N34 done per cards). Selected ATLD.AIW (Road Atlanta Day, 460 wp/16 slots/lap 3590.02) -> ATLN4 converted layout (audit-clean, 422 mesh refs, aiw blocked_old_schema) using archived reports. Tool inventory (../isimotor maxdepth 4, PATH) found no ISI rFactor AIW/CAM editor or GTR2-capable AIW editor; no unreviewed download. Positive/negative control and candidate generation blocked by missing tool. Feasibility result: authoring workflow not reproducible in this environment. Report: ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_authoring_feasibility_g111_20261219.json (archive manifest synced 2586 files). Docs consistency tests 41 OK. No runtime launch, no 40-layout rerun, no AIW fabrication.",
         "result": "Guidance G111: ACK/APPLIED (offline only). Reconciled stale AGENTS/mission §10 summary rows (N24/N25/N28-N31/N33/N34 done per cards). Selected ATLD.AIW (Road Atlanta Day, 460 wp/16 slots/lap 3590.02) -> ATLN4 converted layout (audit-clean, 422 mesh refs, aiw blocked_old_schema) using archived reports. Tool inventory (../isimotor maxdepth 4, PATH) found no ISI rFactor AIW/CAM editor or GTR2-capable AIW editor; no unreviewed download. Positive/negative control and candidate generation blocked by missing tool. Feasibility result: authoring workflow not reproducible in this environment. Report: ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_authoring_feasibility_g111_20261219.json (archive manifest synced 2586 files). Docs consistency tests 41 OK. No runtime launch, no 40-layout rerun, no AIW fabrication."
+      }
+    },
+    "WU-45": {
+      "blockers": [],
+      "commits": [
+        "b45aa91"
+      ],
+      "cycles": [],
+      "evidence": [
+        "G112 ACK/APPLIED. Bounded triage (no test tier): 1754 path-pattern hits across repo md files; classified as historical/changelog/session-transcript vs operational. Focused on current operational docs (quickstart/bootstrap/runtime-acceptance/DEPENDENCIES/AGENTS/knowledge topics/handoffs). Existence checks: /tmp/opencode exists; gtr2_standalone_{sandbox,prefix,overlay} exist; historical gtr2_full_sandbox absent. Manifest check: 77 ../gtr2-project-archive refs in active docs/mission resolved, 0 missing. Fixes: status-handoff.md + session-recovery-handoff.md got explicit path-status note (gtr2_full_sandbox historical/unavailable; use standalone quickstart paths); quickstart Xvfb log path normalized to ${TMPDIR:-/tmp}/opencode. Left historical snapshots/changelogs intact. N32 state refined per G112: no runnable editor, source-only local editor exists but not demonstrated authoring bridge; AIW generation remains blocked."
+      ],
+      "owner": "worker-g112-n20",
+      "review": null,
+      "scope": "G112 N20 bounded evidence-path truth pass: triage scratch/archive path refs in operational docs, fix actionable stale refs, manifest-check archive refs; no test tier.",
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 01:44:02 +0000",
+        "board_revision": 54,
+        "commit": "b45aa91",
+        "evidence": "G112 ACK/APPLIED. Bounded triage (no test tier): 1754 path-pattern hits across repo md files; classified as historical/changelog/session-transcript vs operational. Focused on current operational docs (quickstart/bootstrap/runtime-acceptance/DEPENDENCIES/AGENTS/knowledge topics/handoffs). Existence checks: /tmp/opencode exists; gtr2_standalone_{sandbox,prefix,overlay} exist; historical gtr2_full_sandbox absent. Manifest check: 77 ../gtr2-project-archive refs in active docs/mission resolved, 0 missing. Fixes: status-handoff.md + session-recovery-handoff.md got explicit path-status note (gtr2_full_sandbox historical/unavailable; use standalone quickstart paths); quickstart Xvfb log path normalized to ${TMPDIR:-/tmp}/opencode. Left historical snapshots/changelogs intact. N32 state refined per G112: no runnable editor, source-only local editor exists but not demonstrated authoring bridge; AIW generation remains blocked.",
+        "result": "G112 ACK/APPLIED. Bounded triage (no test tier): 1754 path-pattern hits across repo md files; classified as historical/changelog/session-transcript vs operational. Focused on current operational docs (quickstart/bootstrap/runtime-acceptance/DEPENDENCIES/AGENTS/knowledge topics/handoffs). Existence checks: /tmp/opencode exists; gtr2_standalone_{sandbox,prefix,overlay} exist; historical gtr2_full_sandbox absent. Manifest check: 77 ../gtr2-project-archive refs in active docs/mission resolved, 0 missing. Fixes: status-handoff.md + session-recovery-handoff.md got explicit path-status note (gtr2_full_sandbox historical/unavailable; use standalone quickstart paths); quickstart Xvfb log path normalized to ${TMPDIR:-/tmp}/opencode. Left historical snapshots/changelogs intact. N32 state refined per G112: no runnable editor, source-only local editor exists but not demonstrated authoring bridge; AIW generation remains blocked."
       }
     }
   }
