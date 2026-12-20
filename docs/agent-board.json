@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 110,
+  "revision": 111,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -252,8 +252,11 @@
     },
     "planner-publish-g130": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 23:13:10 +0000",
+      "notes": [
+        "Published G130: next mission plan for unblocked offline work (N32 AIW semantics, N13 offline validation, G102 static RE, N19/N20, budget language removal). Closing.",
+        "G130 ACTIVE published. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 23:13:07 +0000",
       "task": "Publish G130: next mission plan (unblocked offline work)"
