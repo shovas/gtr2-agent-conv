@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 107,
+  "revision": 108,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -238,6 +238,14 @@
       "role": "planner",
       "started": "2026-12-20 07:04:41 +0000",
       "task": "Publish G128: fix stale umu state + retry UMU-Proton control"
+    },
+    "planner-publish-g129": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 07:09:51 +0000",
+      "task": "Publish G129: request user authorization for NVIDIA driver downgrade"
     },
     "planner-resolve-wu33": {
       "claims": [],
