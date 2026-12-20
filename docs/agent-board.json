@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 50,
+  "next_unit": 51,
   "reservations": {},
-  "revision": 70,
+  "revision": 71,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -363,9 +363,10 @@
     },
     "worker-g114-n13n32": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-20 04:52:26 +0000",
       "notes": [
-        "Guidance G114: ACK (read complete). Will apply doc-only updates per plan; no code/runtime/tests beyond docs consistency+planner guidance."
+        "Guidance G114: ACK (read complete). Will apply doc-only updates per plan; no code/runtime/tests beyond docs consistency+planner guidance.",
+        "G114 applied; no further actionable work (remaining items user/runtime-gated or blocked)."
       ],
       "role": "worker",
       "started": "2026-12-20 04:50:12 +0000",
@@ -872,6 +873,27 @@
         "commit": "a914bce",
         "evidence": "Implemented rank=coverage_preserve (opt-in, default index unchanged) in hat_adjacent_triangles/generate_hat_from_mesh_triangles with coverage_points passthrough + XZ coverage helpers. Tests: 3 synthetic + 1 corpus-metric pin (Anderstorp/Donington WU-47 numbers) pass; tests.test_hat_safety 20/20 OK 109.3s. Quick: 548 tests, 1 initial failure (stale count guard due +4 tests) fixed docs counts, reran count guard OK; final quick 548/63 0 failures 0 errors 8 skipped 136.8s (hat_safety 120.9s). Broader validation (Spa_3Spa, Monza_3Monza, MagnyCours_3Magny): coverage_preserve dominated index+quality with no containment regression and 0 degenerate (Spa needles 260->3 covered 1191->1254/1778; Monza 58->1 911->958/1397; Magny 163->14 644->676/1113). Report: ../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g113_coverage_preserve_validation_20261219.json (manifest synced). Decision: keep opt-in, do not promote default (no runtime HAT-load proof, XZ diagnostic only, no non-stock converted layout with matching template+mesh+AIW available). No runtime/full-tier/default change.",
         "result": "Implemented rank=coverage_preserve (opt-in, default index unchanged) in hat_adjacent_triangles/generate_hat_from_mesh_triangles with coverage_points passthrough + XZ coverage helpers. Tests: 3 synthetic + 1 corpus-metric pin (Anderstorp/Donington WU-47 numbers) pass; tests.test_hat_safety 20/20 OK 109.3s. Quick: 548 tests, 1 initial failure (stale count guard due +4 tests) fixed docs counts, reran count guard OK; final quick 548/63 0 failures 0 errors 8 skipped 136.8s (hat_safety 120.9s). Broader validation (Spa_3Spa, Monza_3Monza, MagnyCours_3Magny): coverage_preserve dominated index+quality with no containment regression and 0 degenerate (Spa needles 260->3 covered 1191->1254/1778; Monza 58->1 911->958/1397; Magny 163->14 644->676/1113). Report: ../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g113_coverage_preserve_validation_20261219.json (manifest synced). Decision: keep opt-in, do not promote default (no runtime HAT-load proof, XZ diagnostic only, no non-stock converted layout with matching template+mesh+AIW available). No runtime/full-tier/default change."
+      }
+    },
+    "WU-50": {
+      "blockers": [],
+      "commits": [
+        "166a4a3"
+      ],
+      "cycles": [],
+      "evidence": [
+        "Applied G114 doc-only actions: updated docs/current-mission.md (N13 opt-in accepted/promotion runtime+non-stock gated, default index unchanged; N32 BLOCKED no-fabrication with supported 56/56 car + 40/40 track result preserved; queue rows updated). Marked G113 guidance CONSUMED in metadata (index already reflected CONSUMED/G114 ACTIVE). Updated CHANGES.md and knowledge/CHANGELOG.md. Tests: python3 -m unittest tests.test_docs_consistency tests.test_planner_guidance -v => 11 OK (3.4s). No code/runtime/full-tier/corpus writes."
+      ],
+      "owner": "worker-g114-n13n32",
+      "review": null,
+      "scope": "G114 doc-only: mark G113 accepted opt-in (no default promotion) and N32 old-schema AIW synthesis BLOCKED/no-fabrication; update mission/changelogs/guidance metadata.",
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 04:52:26 +0000",
+        "board_revision": 71,
+        "commit": "166a4a3",
+        "evidence": "Applied G114 doc-only actions: updated docs/current-mission.md (N13 opt-in accepted/promotion runtime+non-stock gated, default index unchanged; N32 BLOCKED no-fabrication with supported 56/56 car + 40/40 track result preserved; queue rows updated). Marked G113 guidance CONSUMED in metadata (index already reflected CONSUMED/G114 ACTIVE). Updated CHANGES.md and knowledge/CHANGELOG.md. Tests: python3 -m unittest tests.test_docs_consistency tests.test_planner_guidance -v => 11 OK (3.4s). No code/runtime/full-tier/corpus writes.",
+        "result": "Applied G114 doc-only actions: updated docs/current-mission.md (N13 opt-in accepted/promotion runtime+non-stock gated, default index unchanged; N32 BLOCKED no-fabrication with supported 56/56 car + 40/40 track result preserved; queue rows updated). Marked G113 guidance CONSUMED in metadata (index already reflected CONSUMED/G114 ACTIVE). Updated CHANGES.md and knowledge/CHANGELOG.md. Tests: python3 -m unittest tests.test_docs_consistency tests.test_planner_guidance -v => 11 OK (3.4s). No code/runtime/full-tier/corpus writes."
       }
     }
   }
