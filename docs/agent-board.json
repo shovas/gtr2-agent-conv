@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 54,
   "reservations": {},
-  "revision": 114,
+  "revision": 115,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -583,9 +583,10 @@
     },
     "worker-g130": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-20 23:40:08 +0000",
       "notes": [
-        "G130 ACK (2026-12-20): read complete. Plan is actionable/offline. I executed P1.4 (opt-in --generate-aiw in scgt_track_to_gtr2.py) as small verified step + 5 tests + count docs refresh. Continuing with P1.1/P1.2 validation hardening. Runtime remains blocked per G129; no runtime launches."
+        "G130 ACK (2026-12-20): read complete. Plan is actionable/offline. I executed P1.4 (opt-in --generate-aiw in scgt_track_to_gtr2.py) as small verified step + 5 tests + count docs refresh. Continuing with P1.1/P1.2 validation hardening. Runtime remains blocked per G129; no runtime launches.",
+        "G130 P1 partial delivered offline: --generate-aiw converter wiring (b71d4f7) + AIW semantic validator/tests (22eb341). Runtime still blocked (G129). Remaining G130 items (bulk 27-layout synthetic report, P2/P3/P4 docs, P5 non-runtime tools) available for next worker."
       ],
       "role": "worker",
       "started": "2026-12-20 23:34:11 +0000",
@@ -1172,14 +1173,24 @@
     },
     "WU-53": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "22eb341"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G130 P1.1/P1.2 (offline): added scgt_aiw_mapping.validate_generated_aiw() with structural validators + semantic checks (monotonic wp_score lap distance, closed-loop WP_PTRS prev/next, GRID/PITS/TELEPORT count consistency including teleport-vs-grid mismatch, wp_perp perpendicular to prev->next tangent per stock convention). Wired validation into generate_complete_aiw() report. Added 3 tests in tests.test_scgt_aiw_mapping (11 total pass). Targeted tests: python3 -m unittest tests.test_scgt_aiw_mapping tests.test_scgt_track_to_gtr2 tests.test_run_tests_modes -v => 29 tests OK after count-doc refresh. Updated loader-authoritative counts to 557/64 quick, 775/87 normal, 1388/116 full. No runtime launches; no corpus writes."
+      ],
       "owner": "worker-g130",
       "review": null,
       "scope": "G130 P1.1/P1.2: add offline validate_generated_aiw semantic checks + monotonic/path/groove tests",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 23:40:08 +0000",
+        "board_revision": 115,
+        "commit": "22eb341",
+        "evidence": "G130 P1.1/P1.2 (offline): added scgt_aiw_mapping.validate_generated_aiw() with structural validators + semantic checks (monotonic wp_score lap distance, closed-loop WP_PTRS prev/next, GRID/PITS/TELEPORT count consistency including teleport-vs-grid mismatch, wp_perp perpendicular to prev->next tangent per stock convention). Wired validation into generate_complete_aiw() report. Added 3 tests in tests.test_scgt_aiw_mapping (11 total pass). Targeted tests: python3 -m unittest tests.test_scgt_aiw_mapping tests.test_scgt_track_to_gtr2 tests.test_run_tests_modes -v => 29 tests OK after count-doc refresh. Updated loader-authoritative counts to 557/64 quick, 775/87 normal, 1388/116 full. No runtime launches; no corpus writes.",
+        "result": "G130 P1.1/P1.2 (offline): added scgt_aiw_mapping.validate_generated_aiw() with structural validators + semantic checks (monotonic wp_score lap distance, closed-loop WP_PTRS prev/next, GRID/PITS/TELEPORT count consistency including teleport-vs-grid mismatch, wp_perp perpendicular to prev->next tangent per stock convention). Wired validation into generate_complete_aiw() report. Added 3 tests in tests.test_scgt_aiw_mapping (11 total pass). Targeted tests: python3 -m unittest tests.test_scgt_aiw_mapping tests.test_scgt_track_to_gtr2 tests.test_run_tests_modes -v => 29 tests OK after count-doc refresh. Updated loader-authoritative counts to 557/64 quick, 775/87 normal, 1388/116 full. No runtime launches; no corpus writes."
+      }
     }
   }
 }
