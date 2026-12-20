@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 50,
   "reservations": {},
-  "revision": 68,
+  "revision": 69,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -132,9 +132,11 @@
     },
     "planner-review-wu49": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-20 04:47:16 +0000",
       "notes": [
-        "Independent review: inspected commit a914bce diff (media_tool.py +183/-7, tests +150), ran tests.test_hat_safety -> 20/20 OK 110.9s. Worker evidence: quick 548/63 0 failures 0 errors 8 skipped 136.8s; broader validation report archived + manifest synced; decision keep opt-in (no promotion). Reviewing WU-49 now."
+        "Independent review: inspected commit a914bce diff (media_tool.py +183/-7, tests +150), ran tests.test_hat_safety -> 20/20 OK 110.9s. Worker evidence: quick 548/63 0 failures 0 errors 8 skipped 136.8s; broader validation report archived + manifest synced; decision keep opt-in (no promotion). Reviewing WU-49 now.",
+        "WU-49 accepted (a914bce). G113 marked CONSUMED. Published G114 (accept opt-in, block N32, user-gate promotion/runtime). Closing session.",
+        "Review recorded; G113 CONSUMED; G114 ACTIVE published. No push."
       ],
       "role": "planner",
       "started": "2026-12-20 04:46:28 +0000",
