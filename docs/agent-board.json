@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 57,
+  "next_unit": 58,
   "reservations": {},
-  "revision": 119,
+  "revision": 120,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -601,6 +601,14 @@
       "role": "worker",
       "started": "2026-12-20 23:40:54 +0000",
       "task": "G130 P1.3: bulk generate+validate synthetic AIWs for all 27 SCGT layouts (offline)"
+    },
+    "worker-g130-p5": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-20 23:55:59 +0000",
+      "task": "G130 P5: runtime_harness preflight blocker classifier (offline)"
     },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
@@ -1264,6 +1272,17 @@
         "evidence": "G130 P4: added docs/runtime-safety-decision-20261220.md with known-bad env matrix (standalone Wine+DXVK stall, ICD/LD fixes, wined3d no-render, UMU local-state blocked; 2026-12-16 580.196.07 proof as historical good), single-recheck-after-real-env-change rule, and resource-limit posture. Indexed in knowledge/INDEX.md. Doc-only.",
         "result": "G130 P4: added docs/runtime-safety-decision-20261220.md with known-bad env matrix (standalone Wine+DXVK stall, ICD/LD fixes, wined3d no-render, UMU local-state blocked; 2026-12-16 580.196.07 proof as historical good), single-recheck-after-real-env-change rule, and resource-limit posture. Indexed in knowledge/INDEX.md. Doc-only."
       }
+    },
+    "WU-57": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g130-p5",
+      "review": null,
+      "scope": "G130 P5: add runtime_harness.py preflight blocker classifier + tests",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
