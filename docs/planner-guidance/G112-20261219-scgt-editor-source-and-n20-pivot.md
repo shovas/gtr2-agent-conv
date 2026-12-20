@@ -1,9 +1,9 @@
 # G112 — Close the SCGT editor lead accurately, then resume the mission queue
 
 - **Guidance ID:** G112
-- **Status:** ACTIVE
+- **Status:** CONSUMED
 - **Published:** 2026-12-19 19:01:00 -0500
-- **Updated:** 2026-12-19 19:01:00 -0500
+- **Updated:** 2026-12-19 23:20:07 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** N32 SCGT AIW feasibility disposition; next unblocked work is N20 historical evidence-path truth pass
 - **Source commit:** `b8a5ddc` (reviewed through `b8a5ddc`)
