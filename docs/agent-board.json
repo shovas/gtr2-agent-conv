@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 50,
   "reservations": {},
-  "revision": 66,
+  "revision": 67,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -129,6 +129,16 @@
       "role": "reviewer",
       "started": "2026-12-20 01:50:22 +0000",
       "task": "Completion-gated review of WU-45 G112 N20 evidence-path truth pass; inspect changed paths and recorded evidence."
+    },
+    "planner-review-wu49": {
+      "claims": [],
+      "closed": null,
+      "notes": [
+        "Independent review: inspected commit a914bce diff (media_tool.py +183/-7, tests +150), ran tests.test_hat_safety -> 20/20 OK 110.9s. Worker evidence: quick 548/63 0 failures 0 errors 8 skipped 136.8s; broader validation report archived + manifest synced; decision keep opt-in (no promotion). Reviewing WU-49 now."
+      ],
+      "role": "planner",
+      "started": "2026-12-20 04:46:28 +0000",
+      "task": "Completion-gated review of WU-49 (G113 opt-in coverage_preserve HAT selection) and G113 lifecycle"
     },
     "planner-scgt-followup": {
       "claims": [],
