@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 55,
+  "next_unit": 56,
   "reservations": {},
-  "revision": 116,
+  "revision": 117,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1202,12 +1202,33 @@
     },
     "WU-54": {
       "blockers": [],
+      "commits": [
+        "75decf0"
+      ],
+      "cycles": [],
+      "evidence": [
+        "G130 P1.3 (offline): bulk-generated+validated synthetic AIWs for all 27 SCGT track AIWs from ../isimotor/SportsCarGtUsa/dat/Scene.mas (2 non-track AIWs skipped). Initial bulk run exposed 2 validator false positives (missing Features.waypoints compared as 0!=N; garagespots wrongly compared to PITS entry count). Fixed validator + added 2 regression tests (13 total in test_scgt_aiw_mapping). After fix: 27/27 track AIWs validation ok, 0 bad. Report: ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_bulk_validation_g130_20261220.json (archive; manifest synced via archive_manifest_sync.py). Quick tier: 559 tests, 64 modules, 0 failures, 0 errors, 8 skipped, 172.1s. No runtime launches; no corpus writes."
+      ],
+      "owner": "worker-g130-p13",
+      "review": null,
+      "scope": "G130 P1.3 offline bulk SCGT synthetic AIW generation + validation report",
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 23:52:23 +0000",
+        "board_revision": 117,
+        "commit": "75decf0",
+        "evidence": "G130 P1.3 (offline): bulk-generated+validated synthetic AIWs for all 27 SCGT track AIWs from ../isimotor/SportsCarGtUsa/dat/Scene.mas (2 non-track AIWs skipped). Initial bulk run exposed 2 validator false positives (missing Features.waypoints compared as 0!=N; garagespots wrongly compared to PITS entry count). Fixed validator + added 2 regression tests (13 total in test_scgt_aiw_mapping). After fix: 27/27 track AIWs validation ok, 0 bad. Report: ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_bulk_validation_g130_20261220.json (archive; manifest synced via archive_manifest_sync.py). Quick tier: 559 tests, 64 modules, 0 failures, 0 errors, 8 skipped, 172.1s. No runtime launches; no corpus writes.",
+        "result": "G130 P1.3 (offline): bulk-generated+validated synthetic AIWs for all 27 SCGT track AIWs from ../isimotor/SportsCarGtUsa/dat/Scene.mas (2 non-track AIWs skipped). Initial bulk run exposed 2 validator false positives (missing Features.waypoints compared as 0!=N; garagespots wrongly compared to PITS entry count). Fixed validator + added 2 regression tests (13 total in test_scgt_aiw_mapping). After fix: 27/27 track AIWs validation ok, 0 bad. Report: ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_bulk_validation_g130_20261220.json (archive; manifest synced via archive_manifest_sync.py). Quick tier: 559 tests, 64 modules, 0 failures, 0 errors, 8 skipped, 172.1s. No runtime launches; no corpus writes."
+      }
+    },
+    "WU-55": {
+      "blockers": [],
       "commits": [],
       "cycles": [],
       "evidence": [],
       "owner": "worker-g130-p13",
       "review": null,
-      "scope": "G130 P1.3 offline bulk SCGT synthetic AIW generation + validation report",
+      "scope": "G130 P3: update negative-results index with G122-G129 runtime environment negatives",
       "status": "in_progress",
       "verification": null
     }
