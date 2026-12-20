@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 46,
+  "next_unit": 47,
   "reservations": {},
-  "revision": 57,
+  "revision": 58,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -197,9 +197,10 @@
     },
     "worker-20261219-poll": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-20 01:55:36 +0000",
       "notes": [
-        "G112 still ACTIVE but already ACK/APPLIED in WU-45 (b45aa91). No new guidance beyond G112. No open handoffs/locks. Remaining work blocked/user-gated or needs planner decision (N32 AIW needs approved tool/proof, N17/N18 runtime-gated, N13 needs new hypothesis after G110 negative). Recording blocker report."
+        "G112 still ACTIVE but already ACK/APPLIED in WU-45 (b45aa91). No new guidance beyond G112. No open handoffs/locks. Remaining work blocked/user-gated or needs planner decision (N32 AIW needs approved tool/proof, N17/N18 runtime-gated, N13 needs new hypothesis after G110 negative). Recording blocker report.",
+        "No new actionable work; blocker report committed."
       ],
       "role": "worker",
       "started": "2026-12-20 01:55:11 +0000",
@@ -697,6 +698,27 @@
         "commit": "b45aa91",
         "evidence": "G112 ACK/APPLIED. Bounded triage (no test tier): 1754 path-pattern hits across repo md files; classified as historical/changelog/session-transcript vs operational. Focused on current operational docs (quickstart/bootstrap/runtime-acceptance/DEPENDENCIES/AGENTS/knowledge topics/handoffs). Existence checks: /tmp/opencode exists; gtr2_standalone_{sandbox,prefix,overlay} exist; historical gtr2_full_sandbox absent. Manifest check: 77 ../gtr2-project-archive refs in active docs/mission resolved, 0 missing. Fixes: status-handoff.md + session-recovery-handoff.md got explicit path-status note (gtr2_full_sandbox historical/unavailable; use standalone quickstart paths); quickstart Xvfb log path normalized to ${TMPDIR:-/tmp}/opencode. Left historical snapshots/changelogs intact. N32 state refined per G112: no runnable editor, source-only local editor exists but not demonstrated authoring bridge; AIW generation remains blocked.",
         "result": "G112 ACK/APPLIED. Bounded triage (no test tier): 1754 path-pattern hits across repo md files; classified as historical/changelog/session-transcript vs operational. Focused on current operational docs (quickstart/bootstrap/runtime-acceptance/DEPENDENCIES/AGENTS/knowledge topics/handoffs). Existence checks: /tmp/opencode exists; gtr2_standalone_{sandbox,prefix,overlay} exist; historical gtr2_full_sandbox absent. Manifest check: 77 ../gtr2-project-archive refs in active docs/mission resolved, 0 missing. Fixes: status-handoff.md + session-recovery-handoff.md got explicit path-status note (gtr2_full_sandbox historical/unavailable; use standalone quickstart paths); quickstart Xvfb log path normalized to ${TMPDIR:-/tmp}/opencode. Left historical snapshots/changelogs intact. N32 state refined per G112: no runnable editor, source-only local editor exists but not demonstrated authoring bridge; AIW generation remains blocked."
+      }
+    },
+    "WU-46": {
+      "blockers": [],
+      "commits": [
+        "da1dc15"
+      ],
+      "cycles": [],
+      "evidence": [
+        "G112 still ACTIVE but already ACK/APPLIED (WU-45 b45aa91). No new guidance/handoffs. Recorded blocker report docs/planner-blocker-20261219-post-g112.md; remaining items require planner decision or are user/runtime gated. No code changes; no tests run."
+      ],
+      "owner": "worker-20261219-poll",
+      "review": null,
+      "scope": "Scheduled poll: confirm G112 already applied; no new actionable work.",
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 01:55:36 +0000",
+        "board_revision": 58,
+        "commit": "da1dc15",
+        "evidence": "G112 still ACTIVE but already ACK/APPLIED (WU-45 b45aa91). No new guidance/handoffs. Recorded blocker report docs/planner-blocker-20261219-post-g112.md; remaining items require planner decision or are user/runtime gated. No code changes; no tests run.",
+        "result": "G112 still ACTIVE but already ACK/APPLIED (WU-45 b45aa91). No new guidance/handoffs. Recorded blocker report docs/planner-blocker-20261219-post-g112.md; remaining items require planner decision or are user/runtime gated. No code changes; no tests run."
       }
     }
   }
