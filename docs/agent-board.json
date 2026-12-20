@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 50,
   "reservations": {},
-  "revision": 69,
+  "revision": 70,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -360,6 +360,16 @@
       "role": "worker",
       "started": "2026-12-20 04:22:12 +0000",
       "task": "G113: N13 coverage-preserving HAT cap integration (opt-in) + tests + validation"
+    },
+    "worker-g114-n13n32": {
+      "claims": [],
+      "closed": null,
+      "notes": [
+        "Guidance G114: ACK (read complete). Will apply doc-only updates per plan; no code/runtime/tests beyond docs consistency+planner guidance."
+      ],
+      "role": "worker",
+      "started": "2026-12-20 04:50:12 +0000",
+      "task": "G114: doc-only acceptance/block status updates (N13 opt-in accepted, N32 blocked)"
     },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
