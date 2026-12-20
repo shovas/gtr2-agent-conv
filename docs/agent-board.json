@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 101,
+  "revision": 102,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -205,6 +205,14 @@
       "role": "planner",
       "started": "2026-12-20 06:44:56 +0000",
       "task": "Publish G125: env E5b archived working sandbox + version comparison"
+    },
+    "planner-publish-g126": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 06:54:25 +0000",
+      "task": "Publish G126: fix 32-bit NVIDIA Vulkan/GLX userspace mismatch"
     },
     "planner-resolve-wu33": {
       "claims": [],
