@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 82,
+  "revision": 83,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -98,8 +98,11 @@
     },
     "planner-publish-g116": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 05:44:46 +0000",
+      "notes": [
+        "Published G116 (N32 runtime smoke, pre-registered one run). G115 remains ACTIVE with disjoint scope. Closing.",
+        "G116 ACTIVE published. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 05:44:44 +0000",
       "task": "Publish G116 N32 runtime smoke guidance (disjoint with G115)"
