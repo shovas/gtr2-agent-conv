@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 85,
+  "revision": 86,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -117,6 +117,14 @@
       "role": "planner",
       "started": "2026-12-20 05:50:02 +0000",
       "task": "Publish G117: PLR track-selection keys unblock runtime"
+    },
+    "planner-publish-g118": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 05:59:40 +0000",
+      "task": "Publish G118: G116 retry longer timeout + bisect"
     },
     "planner-resolve-wu33": {
       "claims": [],
