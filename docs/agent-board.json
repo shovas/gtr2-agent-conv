@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 52,
   "reservations": {},
-  "revision": 98,
+  "revision": 99,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -186,8 +186,11 @@
     },
     "planner-publish-g124": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 06:34:48 +0000",
+      "notes": [
+        "Published G124: E5 diagnostic capture + compare against archived working runtime. Closing.",
+        "G124 ACTIVE published. No push."
+      ],
       "role": "planner",
       "started": "2026-12-20 06:34:46 +0000",
       "task": "Publish G124: env E5 diagnostic capture + compare"
