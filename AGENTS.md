@@ -33,8 +33,7 @@ assignments that include implementation) — close out the previous hat,
 declare the new one, and only then act. One writer per file; dirty files you
 did not make are another agent's WIP (never stash/revert/commit them);
 commit explicit owned paths under the §3 lock (§5). Runtime attempt budgets
-are project-wide across worktrees and sessions (§8). This section is the standing pointer every agent
-session receives via this file — the protocol itself is the binding detail.
+are retired per user directive (2026-12-20, G115): no hard E1/E5/debugger/pit-in/FT-R2 cap; continue until out of ideas or genuinely blocked. Runtime launches remain allowed one at a time only, with process caps/nice/ionice and pre-registered success/failure criteria per run. This section is the standing pointer every agent session receives via this file — the protocol itself is the binding detail.
 
 ## Current mission
 **`docs/current-mission.md` is the authoritative living plan — read it before starting
