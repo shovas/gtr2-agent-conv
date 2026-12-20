@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 51,
   "reservations": {},
-  "revision": 76,
+  "revision": 77,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -393,6 +393,16 @@
       "role": "worker",
       "started": "2026-12-20 04:50:12 +0000",
       "task": "G114: doc-only acceptance/block status updates (N13 opt-in accepted, N32 blocked)"
+    },
+    "worker-g115": {
+      "claims": [],
+      "closed": null,
+      "notes": [
+        "Guidance G115: ACK (read complete). Will start with N19 quick measurement refresh and N20 bounded doc/path audit, then N32 AIW reverse-engineering/generator prototype. No runtime launch now; runtime only one-at-a-time with pre-registration if needed later. Will record deviations/evidence."
+      ],
+      "role": "worker",
+      "started": "2026-12-20 05:20:17 +0000",
+      "task": "G115: policy/doc updates + N19 refresh + N20 audit + N32 AIW experiment"
     },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
