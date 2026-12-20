@@ -117,6 +117,156 @@ class HatSafetyTest(unittest.TestCase):
             points, edge_ratio=2.0, rank="quality")
         self.assertEqual(quality, [(0, 1, 2)])
 
+    def test_adjacent_triangles_coverage_preserve_keeps_baseline_covered_point(self):
+        # A needle is the only baseline-covering triangle for a coverage point;
+        # quality would drop it under cap, coverage_preserve must keep coverage.
+        samples = [(0.0, 0.0, 0.0), (100.0, 0.0, 0.2), (50.0, 0.0, 0.4),
+                   (20.0, 0.0, 20.0), (40.0, 0.0, 25.0), (60.0, 0.0, 20.0)]
+        cov = [(50.0, 0.3)]  # inside the needle only
+        # force cap so choices matter: only 2 triangles allowed
+        base = media_tool.hat_adjacent_triangles(samples, max_triangles=2, rank="index")
+        qual = media_tool.hat_adjacent_triangles(samples, max_triangles=2, rank="quality")
+        covp = media_tool.hat_adjacent_triangles(samples, max_triangles=2, rank="coverage_preserve",
+                                                 coverage_points=cov)
+        def covers(tris):
+            return any(media_tool._hat_tri_covers_xz(samples, t, cov[0][0], cov[0][1]) for t in tris)
+        self.assertTrue(covers(base))
+        # coverage_preserve must keep the baseline-covered point covered
+        self.assertTrue(covers(covp))
+        # deterministic
+        covp2 = media_tool.hat_adjacent_triangles(samples, max_triangles=2, rank="coverage_preserve",
+                                                  coverage_points=cov)
+        self.assertEqual(covp, covp2)
+        # safe
+        self.assertTrue(all(not media_tool._hat_triangle_shape(samples, t)[2] or covers([t])
+                            for t in covp))  # no assertion about needles except coverage; just shape exists
+
+    def test_adjacent_triangles_coverage_preserve_default_unchanged(self):
+        samples = [(float(i), 0.0, float((i * 7) % 11)) for i in range(30)]
+        samples += [(float(i) + 0.1, 0.0, float((i * 7) % 11) + 0.1) for i in range(30)]
+        idx = media_tool.hat_adjacent_triangles(samples, max_triangles=40, rank="index")
+        idx2 = media_tool.hat_adjacent_triangles(samples, max_triangles=40, rank="index")
+        cov = media_tool.hat_adjacent_triangles(samples, max_triangles=40, rank="coverage_preserve")
+        self.assertEqual(idx, idx2)
+        # default call (no rank) remains index
+        default = media_tool.hat_adjacent_triangles(samples, max_triangles=40)
+        self.assertEqual(default, idx)
+        # coverage_preserve returns valid deterministic triangles
+        self.assertEqual(cov, sorted(set(cov)))
+        self.assertTrue(all(len(t) == 3 for t in cov))
+
+    def test_adjacent_triangles_coverage_preserve_noop_and_small_pool(self):
+        samples = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0)]
+        cov = media_tool.hat_adjacent_triangles(samples, rank="coverage_preserve",
+                                                coverage_points=[(0.2, 0.2)])
+        self.assertEqual(cov, [(0, 1, 2)])
+        # no coverage points falls back to sample XZ points
+        cov2 = media_tool.hat_adjacent_triangles(samples, rank="coverage_preserve")
+        self.assertEqual(cov2, [(0, 1, 2)])
+        self.assertEqual(media_tool.hat_adjacent_triangles([], rank="coverage_preserve"), [])
+
+    def test_mesh_generation_coverage_preserve_matches_g110_metrics(self):
+        # G113/WU-47: opt-in coverage_preserve should reproduce reported metrics
+        # on archived Anderstorp/Donington inputs (no default change).
+        cases = [
+            {
+                "name": "Anderstorp",
+                "trk": CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp/3ANDERSTORP.trk",
+                "aiw": CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp/3Anderstorp.AIW",
+                "hat": CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated/3ANDERSTORP.hat",
+                "archives": [CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp/Anderstorp.gtr",
+                             CORPUS_ROOT / "GTR2Steam/GameData/Locations/Anderstorp/Anderstorpmap.gtr"],
+                "expect": {"needles": 33, "covered": 652, "total": 1114, "max_span": 152.4172},
+                "baseline": {"needles": 389, "covered": 616, "max_span": 202.7293},
+            },
+            {
+                "name": "Donington",
+                "trk": CORPUS_ROOT / "GTR2Steam/GameData/Locations/Donington/4Donington.trk",
+                "aiw": CORPUS_ROOT / "GTR2Steam/GameData/Locations/Donington/4Donington.AIW",
+                "hat": CORPUS_ROOT / "GTR2Steam/GameData/Locations/HAT_Dedicated/4Donington.hat",
+                "archives": [CORPUS_ROOT / "GTR2Steam/GameData/Locations/Donington/Donington.gtr",
+                             CORPUS_ROOT / "GTR2Steam/GameData/Locations/Donington/DoningtonMAP.GTR"],
+                "expect": {"needles": 0, "covered": 654, "total": 965, "max_span": 47.3799},
+                "baseline": {"needles": 40, "covered": 596, "max_span": 147.2488},
+            },
+        ]
+        import simbin_text_tool
+        for case in cases:
+            if not (case["trk"].is_file() and case["aiw"].is_file() and case["hat"].is_file()
+                    and all(a.is_file() for a in case["archives"])):
+                self.skipTest(f"{case['name']} corpus not present")
+            tris_src, priorities, _ = media_tool.terrain_layers_from_archives(
+                case["archives"], trk=case["trk"], min_normal_up=0.5, min_projected_area=1e-4)
+            template = gzip_simbin_tool.decompress(str(case["hat"]))
+            samples, _ = media_tool.hat_mesh_samples(
+                template, tris_src, selection="median", cell_size=25.0, max_samples=4000,
+                priorities=priorities, cluster_tolerance=0.0, min_normal_up=0.0, min_projected_area=0.0)
+            aiw = simbin_text_tool.parse_aiw(case["aiw"].read_text(encoding="latin-1", errors="replace"))
+            wps = [(float(wp.pos[0]), float(wp.pos[2])) for wp in aiw.waypoints
+                   if wp.pos and all(math.isfinite(v) for v in wp.pos)]
+            baseline = media_tool.hat_adjacent_triangles(samples, max_triangles=20000, rank="index")
+            cov = media_tool.hat_adjacent_triangles(samples, max_triangles=20000, rank="coverage_preserve",
+                                                     coverage_points=wps)
+            cov2 = media_tool.hat_adjacent_triangles(samples, max_triangles=20000, rank="coverage_preserve",
+                                                      coverage_points=wps)
+            self.assertEqual(cov, cov2)
+            # default unchanged
+            self.assertEqual(baseline, media_tool.hat_adjacent_triangles(samples, max_triangles=20000))
+            payload = media_tool.generate_hat_skeleton(template, samples, triangles=cov)
+            self.assertEqual(media_tool.validate_hat(payload), [])
+            m = hat_safety.leaf_triangle_metrics(payload)
+            self.assertEqual(m["degenerate_leaves"], 0)
+            self.assertEqual(m["needle_leaves"], case["expect"]["needles"])
+            self.assertAlmostEqual(m["max_span"], case["expect"]["max_span"], places=3)
+            # coverage metric (XZ barycentric) must match WU-47
+            covered = 0
+            grid = {}
+            for t in cov:
+                xs = [samples[i][0] for i in t]; zs = [samples[i][2] for i in t]
+                for ix in range(int(math.floor(min(xs)/50.0)), int(math.floor(max(xs)/50.0))+1):
+                    for iz in range(int(math.floor(min(zs)/50.0)), int(math.floor(max(zs)/50.0))+1):
+                        grid.setdefault((ix, iz), []).append(t)
+            for px, pz in wps:
+                ix, iz = int(math.floor(px/50.0)), int(math.floor(pz/50.0))
+                hit = False
+                seen = set()
+                for dx in (-1,0,1):
+                    for dz in (-1,0,1):
+                        for t in grid.get((ix+dx, iz+dz), []):
+                            if t in seen: continue
+                            seen.add(t)
+                            if media_tool._hat_tri_covers_xz(samples, t, px, pz):
+                                hit = True; break
+                        if hit: break
+                    if hit: break
+                if hit: covered += 1
+            self.assertEqual(covered, case["expect"]["covered"])
+            self.assertEqual(len(wps), case["expect"]["total"])
+            # must not regress vs baseline coverage
+            base_cov = 0
+            gridb = {}
+            for t in baseline:
+                xs = [samples[i][0] for i in t]; zs = [samples[i][2] for i in t]
+                for ix in range(int(math.floor(min(xs)/50.0)), int(math.floor(max(xs)/50.0))+1):
+                    for iz in range(int(math.floor(min(zs)/50.0)), int(math.floor(max(zs)/50.0))+1):
+                        gridb.setdefault((ix, iz), []).append(t)
+            for px, pz in wps:
+                ix, iz = int(math.floor(px/50.0)), int(math.floor(pz/50.0))
+                hit = False
+                seen = set()
+                for dx in (-1,0,1):
+                    for dz in (-1,0,1):
+                        for t in gridb.get((ix+dx, iz+dz), []):
+                            if t in seen: continue
+                            seen.add(t)
+                            if media_tool._hat_tri_covers_xz(samples, t, px, pz):
+                                hit = True; break
+                        if hit: break
+                    if hit: break
+                if hit: base_cov += 1
+            self.assertEqual(base_cov, case["baseline"]["covered"])
+            self.assertGreaterEqual(covered, base_cov)
+
     def test_xz_containment_gap_and_overpass_limitations(self):
         # G110: XZ containment can be fooled by a spanning triangle over an
         # empty gap, and stacked overpass surfaces share XZ. These are

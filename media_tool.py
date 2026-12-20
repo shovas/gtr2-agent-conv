@@ -1664,13 +1664,17 @@ def generate_hat_from_mesh_triangles(template: bytes, triangles, *,
                                      cluster_tolerance: float = 0.0,
                                      min_normal_up: float = 0.0,
                                      min_projected_area: float = 0.0,
-                                     rank: str = "index"
+                                     rank: str = "index",
+                                     coverage_points: list[tuple[float, float]] | None = None,
                                      ) -> tuple[bytes | None, dict]:
     """Opt-in HAT generation from terrain mesh triangles at template records.
 
     Experimental: the mesh-height envelope vs a stock same-layout HAT is
     reported in stats; callers should keep AIW generation default unless the
     measured coverage/error is acceptable for their layout.
+
+    rank="coverage_preserve" preserves baseline-covered XZ coverage_points
+    (typically AIW waypoint XZ) while preferring non-needle triangles (G113).
     """
     samples, stats = hat_mesh_samples(
         template, triangles, selection=selection, cell_size=cell_size,
@@ -1682,7 +1686,8 @@ def generate_hat_from_mesh_triangles(template: bytes, triangles, *,
         stats["generated"] = False
         return None, stats
     tris = hat_adjacent_triangles(
-        samples, max_triangles=max_triangles, rank=rank)
+        samples, max_triangles=max_triangles, rank=rank,
+        coverage_points=coverage_points)
     payload = generate_hat_skeleton(
         template, samples, triangles=tris)
     stats.update({"generated": payload is not None,
@@ -1708,10 +1713,164 @@ def _hat_triangle_shape(samples: list[tuple[float, float, float]],
     return span, width, (span >= 50.0 and width < 10.0)
 
 
+def _hat_tri_covers_xz(samples: list[tuple[float, float, float]],
+                       tri: tuple[int, int, int], px: float, pz: float,
+                       eps: float = 1e-6) -> bool:
+    """Barycentric XZ containment test (diagnostic; not a 3D surface test)."""
+    ax, az = samples[tri[0]][0], samples[tri[0]][2]
+    bx, bz = samples[tri[1]][0], samples[tri[1]][2]
+    cx, cz = samples[tri[2]][0], samples[tri[2]][2]
+    v0x, v0z = cx - ax, cz - az
+    v1x, v1z = bx - ax, bz - az
+    v2x, v2z = px - ax, pz - az
+    dot00 = v0x * v0x + v0z * v0z
+    dot01 = v0x * v1x + v0z * v1z
+    dot02 = v0x * v2x + v0z * v2z
+    dot11 = v1x * v1x + v1z * v1z
+    dot12 = v1x * v2x + v1z * v2z
+    denom = dot00 * dot11 - dot01 * dot01
+    if abs(denom) <= 1e-18:
+        return False
+    inv = 1.0 / denom
+    u = (dot11 * dot02 - dot01 * dot12) * inv
+    v = (dot00 * dot12 - dot01 * dot02) * inv
+    w = 1.0 - u - v
+    return w >= -eps and v >= -eps and u >= -eps
+
+
+def _hat_coverage_preserve_selection(
+        found: list[tuple[int, int, int]],
+        samples: list[tuple[float, float, float]],
+        max_triangles: int,
+        coverage_points: list[tuple[float, float]] | None = None,
+) -> list[tuple[int, int, int]]:
+    """Select triangles preserving baseline-covered XZ points (G113 opt-in).
+
+    Starts from the quality-ranked selection, then restores any triangle needed
+    to keep baseline (index-mode) covered coverage points covered, then drops
+    excess preferring worst non-uniquely-needed needles first. Deterministic.
+    """
+    import collections
+
+    cap = max(3, int(max_triangles))
+    shapes = {t: _hat_triangle_shape(samples, t) for t in found}
+    def qk(t):
+        span, _w, needle = shapes[t]
+        return (1 if needle else 0, span, t)
+
+    # Baseline (index-mode) selection.
+    buckets = collections.defaultdict(list)
+    for triple in found:
+        buckets[min(triple)].append(triple)
+    per_anchor = max(1, cap // max(1, len(buckets)))
+    base = []
+    for anchor in sorted(buckets):
+        base.extend(buckets[anchor][:per_anchor])
+        if len(base) >= cap:
+            break
+    selected_base = set(base)
+    for triple in found:
+        if len(base) >= cap:
+            break
+        if triple not in selected_base:
+            selected_base.add(triple)
+            base.append(triple)
+    base = base[:cap]
+    base_set = set(base)
+
+    # Quality-ranked selection.
+    q_buckets = collections.defaultdict(list)
+    for triple in found:
+        q_buckets[min(triple)].append(triple)
+    for anchor in q_buckets:
+        q_buckets[anchor].sort(key=qk)
+    qual = []
+    for anchor in sorted(q_buckets):
+        qual.extend(q_buckets[anchor][:per_anchor])
+        if len(qual) >= cap:
+            break
+    selected_qual = set(qual)
+    for triple in sorted(found, key=qk):
+        if len(qual) >= cap:
+            break
+        if triple not in selected_qual:
+            selected_qual.add(triple)
+            qual.append(triple)
+    selected = set(qual[:cap])
+
+    if not coverage_points:
+        return sorted(selected)
+
+    # Build coarse XZ grid for candidate lookup.
+    grid = {}
+    cell = 50.0
+    for t in found:
+        xs = [samples[i][0] for i in t]
+        zs = [samples[i][2] for i in t]
+        for ix in range(int(math.floor(min(xs) / cell)), int(math.floor(max(xs) / cell)) + 1):
+            for iz in range(int(math.floor(min(zs) / cell)), int(math.floor(max(zs) / cell)) + 1):
+                grid.setdefault((ix, iz), []).append(t)
+
+    # For each coverage point, find covering candidates (bounded by grid).
+    wp_cover = []
+    base_cov_indices = []
+    for wi, (px, pz) in enumerate(coverage_points):
+        ix, iz = int(math.floor(px / cell)), int(math.floor(pz / cell))
+        covers = []
+        seen = set()
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                for t in grid.get((ix + dx, iz + dz), []):
+                    if t in seen:
+                        continue
+                    seen.add(t)
+                    if _hat_tri_covers_xz(samples, t, px, pz):
+                        covers.append(t)
+        covers_set = set(covers)
+        wp_cover.append(covers_set)
+        if covers_set & base_set:
+            base_cov_indices.append(wi)
+
+    # Restore coverage for baseline-covered points missing from quality selection.
+    for wi in base_cov_indices:
+        covers = wp_cover[wi]
+        if covers & selected:
+            continue
+        options = sorted(covers, key=qk)
+        if options:
+            selected.add(options[0])
+
+    def unique_needed(tsel):
+        need = set()
+        for wi in base_cov_indices:
+            c = wp_cover[wi] & tsel
+            if len(c) == 1:
+                need.update(c)
+        return need
+
+    # Drop excess, preferring worst non-uniquely-needed needles first.
+    while len(selected) > cap:
+        uniq = unique_needed(selected)
+        droppable = [t for t in selected if t not in uniq]
+        if not droppable:
+            droppable = list(selected)
+        droppable.sort(key=qk, reverse=True)
+        selected.remove(droppable[0])
+
+    # Fill if under cap (should be rare).
+    if len(selected) < cap:
+        for t in sorted(found, key=qk):
+            if len(selected) >= cap:
+                break
+            selected.add(t)
+    return sorted(selected)
+
+
 def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
                            neighbors: int = 6, edge_ratio: float = 2.0,
                            max_triangles: int = 20000,
-                           rank: str = "index"
+                           rank: str = "index",
+                           coverage_points: list[tuple[float, float]] | None = None,
                            ) -> list[tuple[int, int, int]]:
     """Greedy local triangulation favouring shared edges between neighbours.
 
@@ -1724,6 +1883,9 @@ def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
     rank="index" (default) preserves legacy index-order bucket selection.
     rank="quality" ranks candidates by (needle, span, stable indices) within
     each anchor bucket and for refill slots (G110 opt-in experiment).
+    rank="coverage_preserve" preserves baseline-covered XZ coverage_points
+    while preferring non-needle/smaller-span triangles (G113 opt-in). When
+    coverage_points is None, sample XZ positions are used as coverage points.
     """
     count = len(samples)
     if count < 3:
@@ -1753,15 +1915,22 @@ def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
                     continue
                 found.add(tuple(sorted((i, j, m))))
     cap = max(3, int(max_triangles))
-    if len(found) <= cap:
-        return [tuple(t) for t in sorted(found)]
+    found_sorted = sorted(found)
+    if len(found_sorted) <= cap:
+        return [tuple(t) for t in found_sorted]
     # Even-spaced subsampling breaks the shared edges between neighbouring
     # triangles. Cap per anchor instead so local adjacency survives while the
     # selected triangles still span the whole sample sequence.
+    if rank == "coverage_preserve":
+        cov = coverage_points
+        if cov is None:
+            cov = [(x, z) for x, _y, z in samples]
+        return _hat_coverage_preserve_selection(found_sorted, samples, cap, cov)
+
     import collections
 
     buckets = collections.defaultdict(list)
-    for triple in sorted(found):
+    for triple in found_sorted:
         buckets[min(triple)].append(triple)
 
     quality_key = None
@@ -1780,7 +1949,7 @@ def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
         if len(triples) >= cap:
             break
     selected = set(triples)
-    refill = sorted(found) if quality_key is None else sorted(found, key=quality_key)
+    refill = found_sorted if quality_key is None else sorted(found, key=quality_key)
     for triple in refill:
         if len(triples) >= cap:
             break
