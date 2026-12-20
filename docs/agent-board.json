@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 45,
   "reservations": {},
-  "revision": 51,
+  "revision": 52,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -97,11 +97,12 @@
       "task": "Review new worker progress and publish strategic guidance for next conversion work"
     },
     "planner-review-wu42": {
-      "claims": [
-        "docs/multi-agent-cooperation-prompt.md"
+      "claims": [],
+      "closed": "2026-12-20 01:42:15 +0000",
+      "notes": [
+        "WU-42 review: changes requested for existing-target board preservation. Commit bb9a694 otherwise aligns reusable file list and bootstrap prompt with current JSON MACP and bump loop. No tests run.",
+        "Review recorded; focused state-preservation correction requested from the Worker."
       ],
-      "closed": null,
-      "notes": [],
       "role": "reviewer",
       "started": "2026-12-20 01:41:55 +0000",
       "task": "Completion-gated review of WU-42 reusable MACP adoption prompt; inspect portability and state-preservation instructions."
@@ -567,7 +568,13 @@
         "2026-12-19 14:54 -0500 | Replaced stale adoption doc with portable MACP source/optional file inventory, fresh schema-3 board guidance, and a bootstrap prompt aligned to JSON board and bump loop. Local links resolved; git diff --check passed. No tests run per user direction."
       ],
       "owner": "worker-macp-bootstrap-prompt-20261219",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 01:42:15 +0000",
+        "board_revision": 52,
+        "commit": "bb9a694",
+        "evidence": "Reviewed commit bb9a694 and the complete adoption prompt. The reusable inventory, acronym definition, JSON-board reset warning, MACP bump-loop description, and target-project adaptation guidance match current MACP. One state-preservation gap remains: the prompt instructs initialization of a new empty board but does not distinguish a genuinely absent board from a target project's existing board/claims/work units. Add an explicit guard to preserve and adapt/migrate existing target coordination state and never overwrite it; create the revision-1 empty board only when no board/state exists. No test tier rerun; source and recorded diff/link evidence only.",
+        "verdict": "changes_requested"
+      },
       "scope": "Replace stale adoption prompt with current copy/adapt inventory and self-contained bootstrap prompt; preserve project-specific rules and existing MACP protocol details",
       "status": "complete",
       "verification": {
