@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 45,
   "reservations": {},
-  "revision": 52,
+  "revision": 53,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -271,6 +271,16 @@
       "role": "worker",
       "started": "2026-12-19 22:40:12 +0000",
       "task": "G111: SCGT AIW authoring feasibility (N32) - reconcile stale summaries, then one-layout feasibility probe"
+    },
+    "worker-g112-n20": {
+      "claims": [],
+      "closed": null,
+      "notes": [
+        "Guidance G112: ACK (read complete). Applied: refined N32 state mentally per G112 (source-only editor exists but not runnable/bridge) and executed bounded N20 current-use path-truth pass. No test tier run (per G112/user direction)."
+      ],
+      "role": "worker",
+      "started": "2026-12-20 01:43:24 +0000",
+      "task": "G112: bounded N20 evidence-path truth pass (no test tier)"
     },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
