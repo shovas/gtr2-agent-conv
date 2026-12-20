@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 49,
+  "next_unit": 50,
   "reservations": {},
-  "revision": 65,
+  "revision": 66,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -340,9 +340,10 @@
     },
     "worker-g113-n13": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-20 04:42:02 +0000",
       "notes": [
-        "Guidance G113: ACK (read complete). Will integrate coverage_preserve as opt-in rank mode (default index unchanged), add regression tests, run bounded multi-layout comparison, record decision. No runtime/full-tier."
+        "Guidance G113: ACK (read complete). Will integrate coverage_preserve as opt-in rank mode (default index unchanged), add regression tests, run bounded multi-layout comparison, record decision. No runtime/full-tier.",
+        "G113 completed offline; coverage_preserve integrated as opt-in with evidence. Promotion blocked on runtime proof + non-stock validation; no other actionable WUs."
       ],
       "role": "worker",
       "started": "2026-12-20 04:22:12 +0000",
@@ -822,6 +823,27 @@
         "commit": "cb3ad08",
         "evidence": "Bug: hat_samples_from_aiw treated str as AIW content, so generate_hat_from_aiw(template, '/path.AIW') returned None. Fix: str is read as file path only when no line breaks and path exists; content strings preserved. Added tests.test_media_tool.MediaToolTest.test_hat_samples_from_aiw_accepts_string_path (OK). Targeted: python3 -m unittest tests.test_media_tool.MediaToolTest.test_hat_samples_from_aiw_accepts_string_path tests.test_media_tool.MediaToolTest.test_hat_v2_from_synthetic_aiw tests.test_media_tool.MediaToolTest.test_hat_v2_real_aiw_is_validator_clean -v => Ran 3 tests OK (11.1s). Quick: python3 run_tests.py --mode quick => 544 tests, 1 failure, 0 errors, 8 skipped, 53.6s wall; sole failure was stale full-count guard caused by +1 test (fixed in docs/testing-protocol.md and docs/current-mission.md); reran tests.test_run_tests_modes.TestModesTest.test_tier_counts_match_docs => OK. No runtime/default conversion behavior change beyond accepting documented str paths.",
         "result": "Bug: hat_samples_from_aiw treated str as AIW content, so generate_hat_from_aiw(template, '/path.AIW') returned None. Fix: str is read as file path only when no line breaks and path exists; content strings preserved. Added tests.test_media_tool.MediaToolTest.test_hat_samples_from_aiw_accepts_string_path (OK). Targeted: python3 -m unittest tests.test_media_tool.MediaToolTest.test_hat_samples_from_aiw_accepts_string_path tests.test_media_tool.MediaToolTest.test_hat_v2_from_synthetic_aiw tests.test_media_tool.MediaToolTest.test_hat_v2_real_aiw_is_validator_clean -v => Ran 3 tests OK (11.1s). Quick: python3 run_tests.py --mode quick => 544 tests, 1 failure, 0 errors, 8 skipped, 53.6s wall; sole failure was stale full-count guard caused by +1 test (fixed in docs/testing-protocol.md and docs/current-mission.md); reran tests.test_run_tests_modes.TestModesTest.test_tier_counts_match_docs => OK. No runtime/default conversion behavior change beyond accepting documented str paths."
+      }
+    },
+    "WU-49": {
+      "blockers": [],
+      "commits": [
+        "a914bce"
+      ],
+      "cycles": [],
+      "evidence": [
+        "Implemented rank=coverage_preserve (opt-in, default index unchanged) in hat_adjacent_triangles/generate_hat_from_mesh_triangles with coverage_points passthrough + XZ coverage helpers. Tests: 3 synthetic + 1 corpus-metric pin (Anderstorp/Donington WU-47 numbers) pass; tests.test_hat_safety 20/20 OK 109.3s. Quick: 548 tests, 1 initial failure (stale count guard due +4 tests) fixed docs counts, reran count guard OK; final quick 548/63 0 failures 0 errors 8 skipped 136.8s (hat_safety 120.9s). Broader validation (Spa_3Spa, Monza_3Monza, MagnyCours_3Magny): coverage_preserve dominated index+quality with no containment regression and 0 degenerate (Spa needles 260->3 covered 1191->1254/1778; Monza 58->1 911->958/1397; Magny 163->14 644->676/1113). Report: ../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g113_coverage_preserve_validation_20261219.json (manifest synced). Decision: keep opt-in, do not promote default (no runtime HAT-load proof, XZ diagnostic only, no non-stock converted layout with matching template+mesh+AIW available). No runtime/full-tier/default change."
+      ],
+      "owner": "worker-g113-n13",
+      "review": null,
+      "scope": "G113 N13: integrate coverage_preserve rank opt-in, add tests, bounded multi-layout validation, record decision.",
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 04:42:02 +0000",
+        "board_revision": 66,
+        "commit": "a914bce",
+        "evidence": "Implemented rank=coverage_preserve (opt-in, default index unchanged) in hat_adjacent_triangles/generate_hat_from_mesh_triangles with coverage_points passthrough + XZ coverage helpers. Tests: 3 synthetic + 1 corpus-metric pin (Anderstorp/Donington WU-47 numbers) pass; tests.test_hat_safety 20/20 OK 109.3s. Quick: 548 tests, 1 initial failure (stale count guard due +4 tests) fixed docs counts, reran count guard OK; final quick 548/63 0 failures 0 errors 8 skipped 136.8s (hat_safety 120.9s). Broader validation (Spa_3Spa, Monza_3Monza, MagnyCours_3Magny): coverage_preserve dominated index+quality with no containment regression and 0 degenerate (Spa needles 260->3 covered 1191->1254/1778; Monza 58->1 911->958/1397; Magny 163->14 644->676/1113). Report: ../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g113_coverage_preserve_validation_20261219.json (manifest synced). Decision: keep opt-in, do not promote default (no runtime HAT-load proof, XZ diagnostic only, no non-stock converted layout with matching template+mesh+AIW available). No runtime/full-tier/default change.",
+        "result": "Implemented rank=coverage_preserve (opt-in, default index unchanged) in hat_adjacent_triangles/generate_hat_from_mesh_triangles with coverage_points passthrough + XZ coverage helpers. Tests: 3 synthetic + 1 corpus-metric pin (Anderstorp/Donington WU-47 numbers) pass; tests.test_hat_safety 20/20 OK 109.3s. Quick: 548 tests, 1 initial failure (stale count guard due +4 tests) fixed docs counts, reran count guard OK; final quick 548/63 0 failures 0 errors 8 skipped 136.8s (hat_safety 120.9s). Broader validation (Spa_3Spa, Monza_3Monza, MagnyCours_3Magny): coverage_preserve dominated index+quality with no containment regression and 0 degenerate (Spa needles 260->3 covered 1191->1254/1778; Monza 58->1 911->958/1397; Magny 163->14 644->676/1113). Report: ../gtr2-project-archive/conversion-reports/tracks/hat_mesh_g113_coverage_preserve_validation_20261219.json (manifest synced). Decision: keep opt-in, do not promote default (no runtime HAT-load proof, XZ diagnostic only, no non-stock converted layout with matching template+mesh+AIW available). No runtime/full-tier/default change."
       }
     }
   }
