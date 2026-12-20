@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 47,
   "reservations": {},
-  "revision": 58,
+  "revision": 59,
   "schema_version": 3,
   "sessions": {
     "planner-hardening": {
@@ -194,6 +194,16 @@
       "role": "worker",
       "started": "2026-12-19 19:36:58 +0000",
       "task": "Check for new Planner plans/work; perform bounded docs drift fix if actionable, else file blocker report"
+    },
+    "worker-20261219-n13": {
+      "claims": [],
+      "closed": null,
+      "notes": [
+        "G112 still ACTIVE but WU-45 completed its selected N20 task. No other planner guidance. Selecting bounded N13 research follow-up from G110 residual: analyze coverage-regression cause and test a coverage-preserving selection hypothesis (scratch only, no default promotion)."
+      ],
+      "role": "worker",
+      "started": "2026-12-20 02:25:56 +0000",
+      "task": "Bounded N13 follow-up research: coverage-preserving HAT cap analysis from G110 evidence (offline, no default change)"
     },
     "worker-20261219-poll": {
       "claims": [],
