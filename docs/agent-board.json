@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 97,
   "reservations": {},
-  "revision": 210,
+  "revision": 211,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -970,8 +970,10 @@
     },
     "worker-g134-retry2": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 19:10:06 +0000",
+      "notes": [
+        "Recovery rework committed and tested; runtime exercise still blocked by intermittent box stall."
+      ],
       "role": "worker",
       "started": "2026-12-21 19:10:06 +0000",
       "task": "G134 follow-up: reworked recovery lap"
@@ -2705,14 +2707,25 @@
     },
     "WU-96": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "500a1066",
+        "7f42c027"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 reworked wedge recovery: first reverse 3.0 s, alternating steer on retries, abort only after two failed recoveries (updated progress-aware test). Quick 596/66, 0 failures, 1 skipped, 176.4 s. Lap attempt: engine up via retry (rpm=1857) but box-phase stall (pos (37.1,234.0), t=10.2) so the recovery was not exercised - known intermittent spawn/drive variance. Evidence runtime-evidence/g134-lavapipe-box-stall-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-retry2",
       "review": null,
       "scope": "Longer/varied reverse, retry lap attempt",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 19:10:06 +0000",
+        "board_revision": 211,
+        "commit": "7f42c027",
+        "evidence": "G134 reworked wedge recovery: first reverse 3.0 s, alternating steer on retries, abort only after two failed recoveries (updated progress-aware test). Quick 596/66, 0 failures, 1 skipped, 176.4 s. Lap attempt: engine up via retry (rpm=1857) but box-phase stall (pos (37.1,234.0), t=10.2) so the recovery was not exercised - known intermittent spawn/drive variance. Evidence runtime-evidence/g134-lavapipe-box-stall-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
+        "result": "G134 reworked wedge recovery: first reverse 3.0 s, alternating steer on retries, abort only after two failed recoveries (updated progress-aware test). Quick 596/66, 0 failures, 1 skipped, 176.4 s. Lap attempt: engine up via retry (rpm=1857) but box-phase stall (pos (37.1,234.0), t=10.2) so the recovery was not exercised - known intermittent spawn/drive variance. Evidence runtime-evidence/g134-lavapipe-box-stall-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
