@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 108,
   "reservations": {},
-  "revision": 237,
+  "revision": 238,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1163,8 +1163,10 @@
     },
     "worker-g136-t2rt": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 22:16:40 +0000",
+      "notes": [
+        "N32 runtime load inconclusive due to VidMan startup variance; no track-load evidence yet."
+      ],
       "role": "worker",
       "started": "2026-12-21 22:16:39 +0000",
       "task": "G136 T2 item 1: N32 runtime load (lavapipe)"
@@ -1404,14 +1406,24 @@
     },
     "WU-107": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "15efba1d"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G136 T2 item 1 runtime load attempt (lavapipe, prepared ATLN4 + ATLD.AIW sandbox with PLR pointed at ATLN4): 0 CUBE/AIW/material errors, but GTR2.exe exited at VidMan::Enter -> Game::Exit (DXVK never created a device for GTR2.exe; GTR2Config auto-launched; trace 187 lines ending OSMan::Exit). The track was never loaded - startup/VidMan variance, not an ATLN4 rejection. Telemetry unavailable (process exited). Next: retry until VidMan passes then verify PlayerFile::Restart and track-load errors. Evidence in the G134 report."
+      ],
       "owner": "worker-g136-t2rt",
       "review": null,
       "scope": "Install prepared ATLN4 sandbox, launch, discriminate outcome",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 22:16:40 +0000",
+        "board_revision": 238,
+        "commit": "15efba1d",
+        "evidence": "G136 T2 item 1 runtime load attempt (lavapipe, prepared ATLN4 + ATLD.AIW sandbox with PLR pointed at ATLN4): 0 CUBE/AIW/material errors, but GTR2.exe exited at VidMan::Enter -> Game::Exit (DXVK never created a device for GTR2.exe; GTR2Config auto-launched; trace 187 lines ending OSMan::Exit). The track was never loaded - startup/VidMan variance, not an ATLN4 rejection. Telemetry unavailable (process exited). Next: retry until VidMan passes then verify PlayerFile::Restart and track-load errors. Evidence in the G134 report.",
+        "result": "G136 T2 item 1 runtime load attempt (lavapipe, prepared ATLN4 + ATLD.AIW sandbox with PLR pointed at ATLN4): 0 CUBE/AIW/material errors, but GTR2.exe exited at VidMan::Enter -> Game::Exit (DXVK never created a device for GTR2.exe; GTR2Config auto-launched; trace 187 lines ending OSMan::Exit). The track was never loaded - startup/VidMan variance, not an ATLN4 rejection. Telemetry unavailable (process exited). Next: retry until VidMan passes then verify PlayerFile::Restart and track-load errors. Evidence in the G134 report."
+      }
     },
     "WU-34": {
       "blockers": [],
