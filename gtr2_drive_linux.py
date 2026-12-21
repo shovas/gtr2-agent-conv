@@ -434,8 +434,13 @@ class Telem:
         if win is not None:
             wproblems=win.check(sample,now)
             if wproblems:
-                raise TelemetryValidationError(
-                    'telemetry_invalid:'+','.join(wproblems))
+                if all('frozen_position' in w for w in wproblems):
+                    # Position frozen at speed: let the main loop's unstick
+                    # recovery handle it instead of aborting the session.
+                    self.frozen=True
+                else:
+                    raise TelemetryValidationError(
+                        'telemetry_invalid:'+','.join(wproblems))
         self._last_sample=sample; self._last_sample_time=now
         self._read_count=getattr(self,'_read_count',0)+1
         if self._read_count % 100 == 0:
@@ -734,6 +739,17 @@ def path_min_width_ahead(chain, k, metres, side, *, closed=False):
         dist += seg
         j = nj
     return min(vals) if vals else 0.0
+
+
+def wedge_condition(phase, rpm, speed, frozen):
+    """True when the car should run unstick recovery.
+
+    A sustained frozen position at speed is a wedge even though wheel speed
+    is high; the original speed-only rule missed exactly that case.
+    """
+    return (phase in ('box', 'pit', 'main', 'merge', 'merge_main')
+            and float(rpm) > 800
+            and (float(speed) < 0.4 or bool(frozen)))
 
 
 def corridor_state(phase, left, right, lat, *, margin=None):
@@ -1430,7 +1446,8 @@ def main():
                     if now()-loop_t<0.02: time.sleep(0.02-(time.time()-loop_t))
                     continue
             # wedge recovery: engine on but not moving (against wall) -> reverse out
-            if phase in ('box','pit','main','merge') and t['rpm']>800 and speed<0.4:
+            _frozen=getattr(telem,'frozen',False); telem.frozen=False
+            if wedge_condition(phase,t['rpm'],speed,_frozen):
                 wedge_t[0]+=0.05
             else:
                 wedge_t[0]=0.0

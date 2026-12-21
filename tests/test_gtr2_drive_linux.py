@@ -59,6 +59,13 @@ class OwnedProcessSelectionTest(unittest.TestCase):
             problems += v.check({'speed': 6.0, 'pos': (1.0, 0.0, 1.0)}, now=i * 0.5)
         self.assertTrue(any('frozen_position' in x for x in problems), problems)
 
+    def test_wedge_condition_handles_frozen_at_speed(self):
+        self.assertTrue(drive.wedge_condition('main', 1800, 10.0, True))
+        self.assertFalse(drive.wedge_condition('main', 1800, 10.0, False))
+        self.assertTrue(drive.wedge_condition('pit', 900, 0.2, False))
+        self.assertFalse(drive.wedge_condition('main', 400, 0.0, True))
+        self.assertFalse(drive.wedge_condition('pitin', 1800, 0.0, True))
+
     def test_find_gtr2_pid_explicit_passthrough(self):
         self.assertEqual(drive.find_gtr2_pid(os.getpid()), os.getpid())
 

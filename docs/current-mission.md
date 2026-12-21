@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 594 tests in 66 modules | 60 s | 182.6 s (2026-12-21: 0 failures/errors, 1 skipped, over 60 s target; +4 owned-process selection tests). Previous 585/65: 201.3 s |
-| Normal | 812 tests in 89 modules | 300 s | loader-authoritative count 2026-12-21 (+1 frozen-window test). Previous 811/89 |
-| Full | 1,425 tests in 118 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-21; +1 frozen-window test. Previous 1,424/118. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 595 tests in 66 modules | 60 s | 172.0 s (2026-12-21: 0 failures/errors, 1 skipped, over 60 s target; +4 owned-process selection tests). Previous 585/65: 201.3 s |
+| Normal | 813 tests in 89 modules | 300 s | loader-authoritative count 2026-12-21 (+1 wedge-condition test). Previous 812/89 |
+| Full | 1,426 tests in 118 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-21; +1 wedge-condition test. Previous 1,425/118. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 
