@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 96,
+  "next_unit": 97,
   "reservations": {},
-  "revision": 209,
+  "revision": 210,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -967,6 +967,14 @@
       "role": "worker",
       "started": "2026-12-21 18:52:36 +0000",
       "task": "G134 follow-up: DRIVE-retry lap with unstick routing"
+    },
+    "worker-g134-retry2": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 19:10:06 +0000",
+      "task": "G134 follow-up: reworked recovery lap"
     },
     "worker-g134-session": {
       "claims": [],
@@ -2694,6 +2702,17 @@
         "evidence": "G134 strengthened counter-steer (0.6 gain/0.8 clamp + 70% near-edge cap): quick 596/66, 0 failures, 1 skipped, 180.2 s (pinned harness expectation updated, direction/strength tests added). Lap run: engine-running spawn via retry, merge verified lat=3.6, then UNSTICK #1 ran at k=129 (reverse 2.0 s) but the car did not move -> FAILURE no_progress_after_unstick. The frozen/wedge routing is now verified at runtime, but the k=129 wedge is not freed by reverse and no lap was captured. Evidence runtime-evidence/g134-lavapipe-unstick-verified-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
         "result": "G134 strengthened counter-steer (0.6 gain/0.8 clamp + 70% near-edge cap): quick 596/66, 0 failures, 1 skipped, 180.2 s (pinned harness expectation updated, direction/strength tests added). Lap run: engine-running spawn via retry, merge verified lat=3.6, then UNSTICK #1 ran at k=129 (reverse 2.0 s) but the car did not move -> FAILURE no_progress_after_unstick. The frozen/wedge routing is now verified at runtime, but the k=129 wedge is not freed by reverse and no lap was captured. Evidence runtime-evidence/g134-lavapipe-unstick-verified-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-96": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-retry2",
+      "review": null,
+      "scope": "Longer/varied reverse, retry lap attempt",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
