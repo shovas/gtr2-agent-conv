@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 68,
+  "next_unit": 69,
   "reservations": {},
-  "revision": 149,
+  "revision": 150,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -705,6 +705,14 @@
       "role": "worker",
       "started": "2026-12-21 00:16:44 +0000",
       "task": "G130 P1 offline: SCGT AIW mapping CLI generate-complete option"
+    },
+    "worker-g130-p1maincycle": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 02:35:51 +0000",
+      "task": "G130 P1: SCGT AIW main-cycle emission + AIWhelp invariants (G131/G132)"
     },
     "worker-g130-p1sec": {
       "claims": [],
@@ -1739,6 +1747,17 @@
         "evidence": "G130 P5/N20 offline: audited 220 /tmp/opencode refs in docs+knowledge; 33 unique absent paths classified (9 placeholder/glob, 2 command output, 22 historical snapshot/guidance/changelog); no live evidence path dead; runtime keep set exists; no rewrite per AGENTS.md history policy. tests.test_docs_consistency 12/12 OK.",
         "result": "G130 P5/N20 offline: audited 220 /tmp/opencode refs in docs+knowledge; 33 unique absent paths classified (9 placeholder/glob, 2 command output, 22 historical snapshot/guidance/changelog); no live evidence path dead; runtime keep set exists; no rewrite per AGENTS.md history policy. tests.test_docs_consistency 12/12 OK."
       }
+    },
+    "WU-68": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g130-p1maincycle",
+      "review": null,
+      "scope": "Main-cycle topology, source lap distances, teleport validator, dwidth/WP_PTRS/PITS checks; tests and bulk report",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
