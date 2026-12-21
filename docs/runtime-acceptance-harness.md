@@ -86,7 +86,7 @@ notes: limitations/non-claims
 > (51,540 colors). 2026-12-18 runtime state (separate frozen budgets): stock E1
 > full-lap PASS; E4 converted Race07 BMW on stock Anderstorp PASS (1/<=2); E5
 > converted Velopark attempt 4/4 FAIL; FT-R2 Formula Truck attempt 2/<=2 FAIL
-> with post-load crash blocker (G102 paused/open), 0 remaining; converted
+> with post-load crash blocker (2026-12-18 paused/open), 0 remaining; converted
 > playability is not generally proven. Host audit driver is dynamic (2026-12-18
 > `nvidia-smi`: GTX 1060 6GB, 580.196.11); record at run time. `/tmp/opencode`
 > assets are `0700` owner-only and `/tmp` is disposable. This is **Wine runtime

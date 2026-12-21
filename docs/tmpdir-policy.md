@@ -351,7 +351,7 @@ the small overlay; rebuild command is in
 
 ### Worker §2 scratch cleanup (2026-12-16 18:38 -0500)
 
-- Trigger: reviewer-plan-20261216 §3 scratch hygiene before any further package
+- Trigger: scratch hygiene before any further package
   regeneration; `/tmp` was 53G used / 12G avail of 64G (82-84%) and
   `/tmp/opencode` ~24 GB. No soft/hard limit was crossed.
 - Reviewed/kept: runtime keep set (`gtr2_standalone_prefix`,
@@ -380,7 +380,7 @@ the small overlay; rebuild command is in
 
 ### Worker §3 larger scratch reclaim (2026-12-16 23:07 -0500)
 
-- Trigger: planner #35 / §3 larger scratch reclaim while `/tmp` was 59G used /
+- Trigger: review / §3 larger scratch reclaim while `/tmp` was 59G used /
   5.3G avail of 64G (92%) and `/tmp/opencode` ~23G. No 32/64 GB scratch-limit
   crossing, but filesystem headroom was low.
 - Reviewed/kept: runtime keep set (`gtr2_standalone_prefix`,
@@ -401,7 +401,7 @@ the small overlay; rebuild command is in
 ### N26 scratch staging — leaked test temp dirs + audio_ui_compare (2026-12-17 14:30:58 -0500)
 
 - Trigger: mission N26 remaining step 3 (automation worker fallback; no new
-  planner guidance since #48). `/tmp` was 54.87 GB used / 13.79 GB avail of
+  prior review since 2026-12-17). `/tmp` was 54.87 GB used / 13.79 GB avail of
   64 GB (80%). Inventory found **302 user-owned `/tmp/tmp*` dirs / 19.65 GB**
   (not 67 / ~3.9 GB as recorded 2026-12-15) plus
   `/tmp/audio_ui_compare_20261215` (37.8 MB).
@@ -472,7 +472,7 @@ the small overlay; rebuild command is in
     `/tmp/opencode/...`);
   - 2 command output paths (`import` screenshot, `--json` probe output);
   - 22 historical snapshot/guidance/changelog records (deleted-scratch records
-    in this file, `knowledge/CHANGELOG.md` batch outputs, planner guidance).
+    in this file, `knowledge/CHANGELOG.md` batch outputs, prior review notes).
 - No live evidence reference is dead. The preserved runtime keep set
   (`gtr2_standalone_prefix`, `gtr2_standalone_sandbox`, `umu-gtr2`,
   `gtr2_gpu_probe`, `nvidia-580.196.07-extract`, `gtr2_runtime_overlay`)

@@ -331,7 +331,7 @@ cells handed to N17/N18; archive sync; docs/tests green.
    budgets (≤4 entry attempts/cell) under standalone Wine 11.22 + DXVK and
    `docs/resource-limits.md`; keep Wine vs native vs offline vs source-fidelity
    statuses separate. Do not consume the reserved full-lap attempt-4 budget for
-   existing Velopark cells without fresh planner/user direction. If runtime is
+   existing Velopark cells without fresh user direction. If runtime is
    not run, mark cells explicitly pending/unspent rather than implied.
 4. Record final queue/plan status and any residual blockers/reconsider
    conditions; report coverage vs independently measured source denominators
@@ -345,10 +345,9 @@ honestly stated; archive and tree clean; no push unless explicitly requested.
 
 ## 5. Cross-cutting execution rules, budgets, and evidence
 
-- **Resource locks:** claim TEST/CONVERSION/RUNTIME locks on board per
-  `docs/multi-agent-protocol.md`/`docs/resource-limits.md`; never run tests and
-  conversions concurrently; `--jobs ≤4` project-wide; finish-before-conversions
-  applies across agents. Check `ulimit -a` and `df -h "${TMPDIR:-/tmp}"` before
+- **Resource limits:** follow `docs/resource-limits.md`; never run tests and
+  conversions concurrently; `--jobs ≤4` project-wide. Check `ulimit -a` and
+  `df -h "${TMPDIR:-/tmp}"` before
   large runs; use secure random scratch names, clean scratch per policy.
 - **Testing tiers:** quick first for every code/test/docs change; escalate to
   normal for shared/risky converter/VFS changes before committing; full only
@@ -363,11 +362,9 @@ honestly stated; archive and tree clean; no push unless explicitly requested.
   `knowledge/CHANGELOG.md` newest-first with actual timestamps; keep
   `knowledge/INDEX.md` rows current. Add new docs to the index in the same
   change.
-- **Role/claims:** one writer per file; worker owns implementation WUs and
-  updates board work-unit status; planner reviews only `COMPLETE
-  (review-ready)` units; do not edit another agent's dirty WIP. Existing
-  worker dirty hot files at plan-writing time are untouched; integrate these
-  N-cards when their WU clears.
+- **Ownership:** keep edits scoped to the files and tasks being handled, and
+  avoid overwriting unrelated local changes. Integrate these N-cards through
+  the current mission plan.
 - **Dead ends/guards:** no fabricated AIW/TRK/HDV values; no raw encrypted GMT
   packages; no repeated cipher brute force or documentable dead ends without
   new evidence; no runtime acceptance claimed from offline validation.
@@ -385,18 +382,9 @@ honestly stated; archive and tree clean; no push unless explicitly requested.
 | Material/audio/UI warnings misclassified | Run existing `validate_materials`/audit material diagnostics; classify source-side advisory warnings; no silent renames |
 | Runtime overclaim / budget consumption | N40 handoff only; N17/N18 separate pre-registered cells and budgets; offline Level 4 does not imply Level 5/6/7 |
 
-## 7. Immediate next action
+## 7. Mission status
 
-1. When the active worker WU-1 clears its dirty hot files, integrate the
-   N36–N40 cards into `docs/current-mission.md` §13.1/§13.2/§13.4.2/§13.4.3,
-   add the queue rows/status `OPEN`, and add changelog/index entries.
-2. Claim the next worker WU for **N36/FT-1** (bounded read-only probe),
-   produce/archive the probe report and update the Formula Truck topic before
-   any full conversion batch. Do not start N37/N38 conversion until the N36
-   decision gate passes.
-3. Keep the runtime lane separate until N40; any Formula Truck runtime cell is
-   proposed through the existing N17/N18 protocol with fresh pre-registration
-   and budgets.
+The proposed N36–N40 work packages were integrated into `docs/current-mission.md`. Use that document for their current status and remaining work.
 
 ## Related records
 
@@ -410,10 +398,10 @@ honestly stated; archive and tree clean; no push unless explicitly requested.
 - `docs/simulator-coverage.md` — missing-corpus checklist now excludes Formula
   Truck (present), remaining ARCA/Turismo Carretera/STC 2012/rFactor 2.
 
-## G100 offline material/texture closure addendum (2026-12-18; no runtime launch)
+## 2026-12-18 offline material/texture closure addendum (2026-12-18; no runtime launch)
 
 Post-N40 runtime attempt FT-R2 1/<=2 failed at converted CampoGrande load
-(`Error loading global material FL_PADDOCKGLOW`). G100 offline remediation
+(`Error loading global material FL_PADDOCKGLOW`). 2026-12-18 offline remediation
 added active texture-record resolver/provenance, a versioned 15-name stage-2
 compatibility map, and full TRK-referenced closure auditing; rebuilt
 CampoGrande candidate is closure-clean (996 referenced package GMTs+10 shared
@@ -423,18 +411,18 @@ audited 6/26 layouts (Interlagos residual missing textures; additional
 unproven stage-2 names in 5 layouts; 20/26 explicit residual). Historical N37
 "0 problems/30-of-30 textures" is retained as a 5-GMT sample result only; no
 full corpus closure/playability claim. FT-R2 budget remains 1/<=2 consumed
-with 1 attempt frozen pending fresh Planner review/authorization; evidence
+with 1 attempt frozen pending fresh user authorization; evidence
 `../gtr2-project-archive/conversion-reports/tracks/g100_formula_truck_20261218/`.
 
-## G101 FT-R2 attempt 2/<=2 outcome addendum (2026-12-18; final remaining FT-R2 attempt consumed; no retry)
+## 2026-12-18 FT-R2 attempt 2/<=2 outcome addendum (2026-12-18; final remaining FT-R2 attempt consumed; no retry)
 
-Preflight on the G100-repaired CampoGrande candidate was clean (11 hashes/185,511,993 B, TRK `c24937fc...`, full closure 10,451/10,451 refs, 0 unresolved/unproven2, exact 3-line PLR `97f499e0...` with absolute original `6ae42ab9...` backup/restore, unchanged driver `64794ad6...`) and GTR2 loaded the converted session to `Game::Restart`/`PlayerFile::Restart` with 0 CUBE/TRK/material errors and a fresh `CampoGrande.hat` (1,597,126 B, 40,292 leaves, 0 default safety problems), clearing the G099 `FL_PADDOCKGLOW` material/texture load failure at load. GTR2.exe then crashed with minidump (exception `0xc0000005` read 0x54 at EIP 0x61d61f/GTR2.exe RVA 0x11d61f, null-pointer dereference) before driving; driver setup failed `telemetry_mapping_ambiguous` because game had exited; no drive CSV or full lap. Classification: post-load client crash (root cause unresolved), not material/texture closure or telemetry false positive. **FT-R2 2/<=2 spent, 0 remaining, no retry**; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged; converted CampoGrande/Formula Truck playability UNPROVEN; stage-2/alias/field-remap fidelity approximations remain. Evidence `../gtr2-project-archive/runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/`; archive synced 2,313 entries / 1,024,047,512 bytes.
+Preflight on the 2026-12-18-repaired CampoGrande candidate was clean (11 hashes/185,511,993 B, TRK `c24937fc...`, full closure 10,451/10,451 refs, 0 unresolved/unproven2, exact 3-line PLR `97f499e0...` with absolute original `6ae42ab9...` backup/restore, unchanged driver `64794ad6...`) and GTR2 loaded the converted session to `Game::Restart`/`PlayerFile::Restart` with 0 CUBE/TRK/material errors and a fresh `CampoGrande.hat` (1,597,126 B, 40,292 leaves, 0 default safety problems), clearing the 2026-12-18 `FL_PADDOCKGLOW` material/texture load failure at load. GTR2.exe then crashed with minidump (exception `0xc0000005` read 0x54 at EIP 0x61d61f/GTR2.exe RVA 0x11d61f, null-pointer dereference) before driving; driver setup failed `telemetry_mapping_ambiguous` because game had exited; no drive CSV or full lap. Classification: post-load client crash (root cause unresolved), not material/texture closure or telemetry false positive. **FT-R2 2/<=2 spent, 0 remaining, no retry**; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged; converted CampoGrande/Formula Truck playability UNPROVEN; stage-2/alias/field-remap fidelity approximations remain. Evidence `../gtr2-project-archive/runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/`; archive synced 2,313 entries / 1,024,047,512 bytes.
 
 
-## G102 offline crash triage addendum (2026-12-18; no runtime launch; root cause OPEN)
+## 2026-12-18 offline crash triage addendum (2026-12-18; no runtime launch; root cause OPEN)
 
-Guidance G102 accepted the G101 attempt2 post-load crash and directed offline-only triage. Report `../gtr2-project-archive/runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/crash_triage/crash_report.json` (minidump read in place): exception `0xc0000005` read 0x54 at static 0x51d61f (runtime 0x61d61f) in state-5 monitor update `0x51d550` from `0x4338d4`; all four monitor-slot pointers `[static-driver+0x4010+0xfc*i]` null (EDI=0x8046b0/EDX=0); same-slot readers 0x4665f3/0x527d8a guard null, 0x51d550 lacks guard; no direct store to displacement 0x4010 in GTR2.exe .text (only 6 raw xrefs all reads/lea) -> populator/writer and expected object/overlap type unresolved. Load/closure fix remains valid (0 material/CUBE errors, valid fresh HAT); HAT/click/telemetry false positive refuted; content GDB differences only correlational (E5 Velopark passed with Filter Properties=StockV8*). Ranked hypotheses and open questions documented in `knowledge/topics/gtr2-runtime-re.md`; no binary patch/package/config/harness change and no runtime/fresh budget; FT-R2 remains 2/<=2 spent 0 remaining; converted playability UNPROVEN; archive synced 2,315 entries / 1,024,083,256 bytes.
+Update from 2026-12-18 accepted the 2026-12-18 attempt2 post-load crash and directed offline-only triage. Report `../gtr2-project-archive/runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/crash_triage/crash_report.json` (minidump read in place): exception `0xc0000005` read 0x54 at static 0x51d61f (runtime 0x61d61f) in state-5 monitor update `0x51d550` from `0x4338d4`; all four monitor-slot pointers `[static-driver+0x4010+0xfc*i]` null (EDI=0x8046b0/EDX=0); same-slot readers 0x4665f3/0x527d8a guard null, 0x51d550 lacks guard; no direct store to displacement 0x4010 in GTR2.exe.text (only 6 raw xrefs all reads/lea) -> populator/writer and expected object/overlap type unresolved. Load/closure fix remains valid (0 material/CUBE errors, valid fresh HAT); HAT/click/telemetry false positive refuted; content GDB differences only correlational (E5 Velopark passed with Filter Properties=StockV8*). Ranked hypotheses and open questions documented in `knowledge/topics/gtr2-runtime-re.md`; no binary patch/package/config/harness change and no runtime/fresh budget; FT-R2 remains 2/<=2 spent 0 remaining; converted playability UNPROVEN; archive synced 2,315 entries / 1,024,083,256 bytes.
 
-## G103 offline final N37 full TRK-referenced closure remediation addendum (2026-12-18; no runtime launch)
+## 2026-12-18 offline final N37 full TRK-referenced closure remediation addendum (2026-12-18; no runtime launch)
 
-Guidance G103 paused CampoGrande runtime/crash work with no fresh runtime budget (G102 open monitor-slot/populator blocker preserved; FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged) and directed bounded offline N37 closure remediation. Code: `gsc_stage_compat.py` v2 57-entry level-aware shape-checked map (every target in 64-name proven catalog; 14 explicit residual names; 71 source-scan provenance classified), `track_material_closure.py` v2 5 new no-fabrication same-family field-remap fallbacks (`fencepole_s.dds`->`FENCEPOLE.DDS`, `rmbla_s.dds`->`RMBLA.DDS`, `pitexit_conc_arrow.dds`->`CONC_STRIPED.DDS`, `grass_multe.dds`->`GRASS_DIFFA.DDS`, `red-bricks.dds`->`REDBUILD_BRICKS.DDS`), `track_package_report` full-closure clean requires no unproven name at any stage level, and `tests/test_track_material_closure.py` 10 tests. Final bounded 4-worker scratch rebuild/audit of all 26 N37 layouts: 26/26 TRK SHA-256 match N37; 32,342 TRK mesh refs = 32,082 referenced package GMTs + 260 shared stock skybox refs; 59,943 materials; 287,227/287,227 active texture refs resolved (0 unresolved, 0 parse errors); closure-clean 2/26 (CampoGrande, Jacarepagua2005); 24 layouts retain explicit shape-gap residuals (TERRAINV2* 9/11-rec shapes, partial L0SPECULARMAPT0/L2BUMPSPECMAPT0MULT1CUSTOM/L2SPECULART0XT1/SRPLL25SPECULARMAPT0 shapes; no fabricated targets/assets). Evidence `../gtr2-project-archive/conversion-reports/tracks/formula_truck_track_closure_20261218/` (baseline inventory + `final_closure/`); archive synced **2580 entries / 1,035,188,735 bytes**; no runtime launch, no sandbox/package restage, no G102 crash-evidence mutation; converted Formula Truck playability UNPROVEN; stage/shape/fallback fidelity caveats remain; stop for Planner review; no push.
+Update from 2026-12-18 paused CampoGrande runtime/crash work with no fresh runtime budget (2026-12-18 open monitor-slot/populator blocker preserved; FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged) and directed bounded offline N37 closure remediation. Code: `gsc_stage_compat.py` v2 57-entry level-aware shape-checked map (every target in 64-name proven catalog; 14 explicit residual names; 71 source-scan provenance classified), `track_material_closure.py` v2 5 new no-fabrication same-family field-remap fallbacks (`fencepole_s.dds`->`FENCEPOLE.DDS`, `rmbla_s.dds`->`RMBLA.DDS`, `pitexit_conc_arrow.dds`->`CONC_STRIPED.DDS`, `grass_multe.dds`->`GRASS_DIFFA.DDS`, `red-bricks.dds`->`REDBUILD_BRICKS.DDS`), `track_package_report` full-closure clean requires no unproven name at any stage level, and `tests/test_track_material_closure.py` 10 tests. Final bounded 4-worker scratch rebuild/audit of all 26 N37 layouts: 26/26 TRK SHA-256 match N37; 32,342 TRK mesh refs = 32,082 referenced package GMTs + 260 shared stock skybox refs; 59,943 materials; 287,227/287,227 active texture refs resolved (0 unresolved, 0 parse errors); closure-clean 2/26 (CampoGrande, Jacarepagua2005); 24 layouts retain explicit shape-gap residuals (TERRAINV2* 9/11-rec shapes, partial L0SPECULARMAPT0/L2BUMPSPECMAPT0MULT1CUSTOM/L2SPECULART0XT1/SRPLL25SPECULARMAPT0 shapes; no fabricated targets/assets). Evidence `../gtr2-project-archive/conversion-reports/tracks/formula_truck_track_closure_20261218/` (baseline inventory + `final_closure/`); archive synced **2580 entries / 1,035,188,735 bytes**; no runtime launch, no sandbox/package restage, no 2026-12-18 crash-evidence mutation; converted Formula Truck playability UNPROVEN; stage/shape/fallback fidelity caveats remain; stop for review; no push.

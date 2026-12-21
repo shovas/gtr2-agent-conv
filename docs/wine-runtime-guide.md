@@ -53,7 +53,7 @@ see `docs/gtr2-wine-runtime-quickstart.md` and `docs/current-mission.md`):
 |---|---|
 | `GTR2Config.exe` | Standalone probe rendered `"GTR2 Configuration"` dialog (4,083-color screenshot); interactive save/cancel/clean-exit mappings were **not** re-verified in the current path (historical 11.21/no-hardware save/cancel notes only). |
 | `GTR2.exe` client | Standalone Wine 11.22 + DXVK renders menu, sessions, monitor/cockpit; stock E1 full-lap PASS and converted Race07 BMW on stock Anderstorp E4 PASS (Wine runtime, not native Windows). |
-| Converted geometry | Converted-car/stock-track E4 PASS; E5 Velopark converted track attempt 4/4 FAIL; Formula Truck FT-R2 2/<=2 spent 0 remaining with post-load crash blocker (G102 paused/open); converted playability not generally proven. |
+| Converted geometry | Converted-car/stock-track E4 PASS; E5 Velopark converted track attempt 4/4 FAIL; Formula Truck FT-R2 2/<=2 spent 0 remaining with post-load crash blocker (2026-12-18 paused/open); converted playability not generally proven. |
 
 **Historical status at time of writing (Wine 11.21/no-Vulkan/llvmpipe;
 superseded by current standalone status above):**

@@ -143,7 +143,7 @@ class TestModesTest(unittest.TestCase):
         self.assertIn("loader-authoritative", out)
 
     def test_tier_counts_match_docs(self):
-        """Documented current tier counts must match loader discovery (G109)."""
+        """Documented current tier counts must match loader discovery (2026-12-18)."""
         protocol = (ROOT / "docs" / "testing-protocol.md").read_text()
         mission = (ROOT / "docs" / "current-mission.md").read_text()
         quick = run_tests.select("quick")

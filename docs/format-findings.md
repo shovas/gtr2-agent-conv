@@ -1410,7 +1410,7 @@ client for GMT/DDS members (the dedicated server never opens meshes, so
 it never noticed). Reconversion with the fixed writer, or an in-place
 type patch of a type-0 archive, restores loadability. Verified
 end-to-end: reconverted GTL NTHockenheim loads and renders cockpit/skybox
-in the client (2026-12-06). **Lap claim qualified 2026-12-18 (G090):**
+in the client (2026-12-06). **Lap claim qualified 2026-12-18 (2026-12-18):**
 the archived `drive_pilotfix1.log` ends at t=237.39 s without an explicit
 `LAP COMPLETE` line, so the earlier t=238.2 s converted-GTL lap claim is
 unverified/contradicted by archived evidence; see
@@ -2269,9 +2269,9 @@ count 745, base `this+0x13c`, stride 0x140, filter id at `+0x130`, pos at
 `+0x98/+0x9c/+0xa0`) has no branch id 157 (Velopark AIW max 122), so nearest
 search `0x4031a0` returns 0; static team0 id106 returns nonzero. Root class:
 missing companion branch-157 waypoint, not GDB key. Full record in
-`knowledge/topics/gtr2-runtime-re.md` (planner #23 section).
+`knowledge/topics/gtr2-runtime-re.md` (review section).
 
-**2026-12-16 sentinel waypoint census (planner #24–#26):** across 34 stock
+**2026-12-16 sentinel waypoint census (review):** across 34 stock
 GTR2 AIWs, 27 have one wp_branchID=157 waypoint (base pitbox branch 106), 6
 have one branch165 (base 114: Hockenheim x3, Imola, Monza 3/4), 1 special
 JNMonza none; sentinel branch = nearest TeamIndex0 pitbox branch + 51.
@@ -2282,14 +2282,14 @@ appends cloned branch157 waypoint; runtime attempt3 warning count 0 (was 1).
 Details in `knowledge/topics/gtr2-runtime-re.md` / archive
 `runtime-evidence/velopark-pit-branch157-cell10-20261216/branch157_stock_census.json`.
 
-**2026-12-16 planner #29 edge behavior:** sentinel waypoint synthesis base
+**2026-12-16 review edge behavior:** sentinel waypoint synthesis base
 candidate requires branch>=106 waypoint within 1.0 m x/z of TeamIndex0
 PitPos (34/34 stock nearest TeamIndex0 pitbox waypoint x/z distance =
 0.0000 m; 1.0 m gate conservative); no candidate -> explicit no-op byte-identical AIW (no fallback).
 JNMonza special base114 matches exactly -> converter would emit branch165
 (stock special lacks near-sentinel; unvalidated).
 
-## G100 material texture-record closure and GSC stage-2 compatibility (2026-12-18)
+## 2026-12-18 material texture-record closure and GSC stage-2 compatibility (2026-12-18)
 
 - **Active texture-record parsing:** new-layout GMT material texture records
   start at material +0x3cc after the u32 texture count at +0x3c8. Record
@@ -2321,35 +2321,35 @@ JNMonza special base114 matches exactly -> converter would emit branch165
   scans every referenced package/content GMT's materials and active texture
   records, resolves against package/content loose files+archives+stock shared
   assets, and reports unresolved active textures + unproven stage-2 names with
-  counts/samples. CampoGrande candidate (G100 rules): 996 referenced package
+  counts/samples. CampoGrande candidate (2026-12-18 rules): 996 referenced package
   GMTs +10 stock shared refs, 2,152 materials, 10,451/10,451 active texture
   refs resolved, 0 unresolved, 0 unproven stage-2 names, TRK `c24937fc...`
   unchanged. Evidence `../gtr2-project-archive/conversion-reports/tracks/
   g100_formula_truck_20261218/`. No runtime launch in this offline WU.
 
 
-## G102 offline crash triage — GTR2.exe monitor-slot null deref (2026-12-18; no runtime launch)
+## 2026-12-18 offline crash triage — GTR2.exe monitor-slot null deref (2026-12-18; no runtime launch)
 
 - **Target/dump:** GTR2.exe sha256 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f` (PE imagebase 0x400000, size 0xba9000; loaded base 0x500000 -> delta +0x100000; RVA `0x11d61f`); archived minidump `runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/GTR2_1.1000-20261218-062333-212-216.dmp` read in place. Compact report `crash_triage/crash_report.json`.
 - **Exception:** `0xc0000005` read at `0x54`, EIP runtime `0x61d61f` = static `0x51d61f`, RVA `0x11d61f`; regs EDI=`0x8046b0` (= runtime driver `0x8006a0` + `0x4010`), EDX=0, EAX=`0xa46868` (runtime global 0x946868), ESI=`0x120fbf0`, EBP=`0x801340`, ESP=`0x120fa2c`, ECX=`0x120fbc0`; stack return `0x4338d9` (call site 0x4338d4), then `0x4727fb` (state-5 update 0x4336f0).
 - **Faulting loop:** `0x51d550` (session monitor 4-slot update) calls `0x51d070` and `0x51cfe0` (driver+0x3f54+idx*0xfc/+0x3f58 and global `0x946868+idx*0x500`), then iterates 4 slots at `[static-driver+0x4010]` stride `0xfc`: `0x51d61d mov edx,[edi]; 0x51d61f mov eax,[edx+0x54]`; then copies name/status from `edx->+0x54->{char* string at +0, byte type at +0x2c}`; output 4x0x64 records to UI callback 0x51cc80; asserts `invalid vector<T> subscript` (`0x66e9cc`). Caller `0x4338d4` is in state-5 session screen update `0x4336f0` after `0x51d4b0`; gated by `[0x947e48] != 0` at `0x4338bc`.
 - **Memory:** active count `[0x6e0ca8]=1`; `[0x6fe28c]=[0x6fe284]=0x8006a0` (static 0x7006a0); driver name at +0x5538 `Ferrari 360 Modena`, team +0x5578 `JMB Racing`; `[driver+0x39e4]=0`; gate `[0x947e48]=0x1e9bad4c` nonzero; UI object `0x956960` (runtime 0xa56960) vector count 1. All four monitor-slot pointer words at `[driver+0x4010+i*0xfc]` (runtime 0x8046b0/0x8047ac/0x8048a8/0x8049a4) are **0**. Nearby 4x0xfc wheel/tire state records (source bases +0x3f14/+0x4010/+0x410c/+0x4208 in 0x5841f0/0x591250 copy loops; wheel names fl/fr/rl/rr_spindle at 0x5819..) contain valid nonzero floats (0x3fd4/0x40d0/0x41cc/0x42c8 = 1.0). 0x51cfe0 completed slot0 (EAX=0xa46868).
 - **Null is expected elsewhere:** `0x4665f3/0x46661c` and `0x527d8a/0x527db5/0x527de0/0x527e0b` read the same slot pointers and explicitly `test`/`cmp` null before dereferencing; `0x51d550` has no null check. No direct store to displacement `0x4010` in GTR2.exe `.text` (only 6 raw occurrences: reads/lea/copy-source), so the pointer populator/writer and expected object type are an open static-RE blocker.
-- **Open questions/hypotheses:** see `knowledge/topics/gtr2-runtime-re.md` G102 section and `docs/negative-results-index.md`; no runtime/package/config/harness fix applied; no EXE null-guard patch (prohibited).
+- **Open questions/hypotheses:** see `knowledge/topics/gtr2-runtime-re.md` 2026-12-18 section and `docs/negative-results-index.md`; no runtime/package/config/harness fix applied; no EXE null-guard patch (prohibited).
 
-## G103 full-corpus stage-shape classification and texture fallback provenance (2026-12-18; offline-only)
+## 2026-12-18 full-corpus stage-shape classification and texture fallback provenance (2026-12-18; offline-only)
 
-- **Material shape signature used for G103:** per-level `(tail_u32_64, tail_u32_65)` pairs for stages 0/1/2 (parsed from each stage raw +256), active texture-record count, and per-record gate values from `gmt_format.material_texture_records` (gate>1 record stride preserved). A mapped shader field is patched only when this exact shape exists in the target shader template catalog; stage level restrictions (`levels`) prevent wrong-tier patches. `gsc_stage_compat` version `gsc-stage-compat-v2-20261218` contains 57 entries mapped to the 64-name proven stock-GTR2 + E5-Velopark catalog and 14 explicit residual names; all 71 source-scan unproven stage names are classified. G103 also found stage-0/1 unproven names (`L0CMAPSPECT0`, `L0SPECULARMAPT0`, `L1BUMPT0XT1`, `L1CMAPSPECT0`, `L1CMAPLERPALPHAREFLECTT0`, `L1DIFFUSET0T1XT2`, `L2CMAPLERPALPHAREFLECTT0`) and proven-template stage templates can coexist with different stage-0/1 names; exact shape + level matching is required.
+- **Material shape signature used for 2026-12-18:** per-level `(tail_u32_64, tail_u32_65)` pairs for stages 0/1/2 (parsed from each stage raw +256), active texture-record count, and per-record gate values from `gmt_format.material_texture_records` (gate>1 record stride preserved). A mapped shader field is patched only when this exact shape exists in the target shader template catalog; stage level restrictions (`levels`) prevent wrong-tier patches. `gsc_stage_compat` version `gsc-stage-compat-v2-20261218` contains 57 entries mapped to the 64-name proven stock-GTR2 + E5-Velopark catalog and 14 explicit residual names; all 71 source-scan unproven stage names are classified. 2026-12-18 also found stage-0/1 unproven names (`L0CMAPSPECT0`, `L0SPECULARMAPT0`, `L1BUMPT0XT1`, `L1CMAPSPECT0`, `L1CMAPLERPALPHAREFLECTT0`, `L1DIFFUSET0T1XT2`, `L2CMAPLERPALPHAREFLECTT0`) and proven-template stage templates can coexist with different stage-0/1 names; exact shape + level matching is required.
 - **Residual shape families (no exact target-template shape in proven catalog):** 9-record terrain tails 1/1,2/7 (TERRAINV2E, TERRAINV2EUABC, TERRAINV2ROADVERGE, TERRAINV2MAPPEDVCABC/D, TERRAINV2ROCKROADVERGE), 11-record terrain tails 2/2,4/7 (TERRAINV2ALTERNATEMIX/TERRAINV2MAPPEDVC second variant), partial variants L0SPECULARMAPT0 12/10/7-rec, L2BUMPSPECMAPT0MULT1CUSTOM 11-rec 3/4,7/4, L2SPECULART0XT1 8-rec 2/4,6/2, SRPLL25SPECULARMAPT0 10-rec 2/4,6/4. Do not fabricate stage template names or map shape-mismatched records.
-- **Texture fallback provenance:** active texture resolution prefers exact same-title source members (majority-hash SHA-256 recorded) then source counter-suffix aliases; source-absent names get length-preserving field remaps to existing package/content same-family textures with rationale + visual-fidelity caveat and no fabricated image bytes. G103 resolver v2 adds `fencepole_s.dds`->`FENCEPOLE.DDS`, `rmbla_s.dds`->`RMBLA.DDS`, `pitexit_conc_arrow.dds`->`CONC_STRIPED.DDS`, `grass_multe.dds`->`GRASS_DIFFA.DDS`, `red-bricks.dds`->`REDBUILD_BRICKS.DDS`; 32 unique initially missing names across the 26 layouts all resolve (287,227/287,227 active texture refs). Full closure audit final: 26/26 TRK SHA match N37, closure-clean 2/26; evidence `../gtr2-project-archive/conversion-reports/tracks/formula_truck_track_closure_20261218/`. No runtime launch.
+- **Texture fallback provenance:** active texture resolution prefers exact same-title source members (majority-hash SHA-256 recorded) then source counter-suffix aliases; source-absent names get length-preserving field remaps to existing package/content same-family textures with rationale + visual-fidelity caveat and no fabricated image bytes. 2026-12-18 resolver v2 adds `fencepole_s.dds`->`FENCEPOLE.DDS`, `rmbla_s.dds`->`RMBLA.DDS`, `pitexit_conc_arrow.dds`->`CONC_STRIPED.DDS`, `grass_multe.dds`->`GRASS_DIFFA.DDS`, `red-bricks.dds`->`REDBUILD_BRICKS.DDS`; 32 unique initially missing names across the 26 layouts all resolve (287,227/287,227 active texture refs). Full closure audit final: 26/26 TRK SHA match N37, closure-clean 2/26; evidence `../gtr2-project-archive/conversion-reports/tracks/formula_truck_track_closure_20261218/`. No runtime launch.
 
-## N13/G104 TRK HATTarget/CollTarget layer flags and mesh-derived HAT overlay (2026-12-18; offline)
+## N13/2026-12-18 TRK HATTarget/CollTarget layer flags and mesh-derived HAT overlay (2026-12-18; offline)
 
 - **TRK mesh target flags:** GTR2 TRK `Instance` `MeshFile=` lines carry inline `HATTarget=True|False` and `CollTarget=True|False` flags; `media_tool.trk_mesh_target_flags()` parses them case-insensitively per mesh basename, counting instances and merging duplicate instances with any-True precedence (flags absent stay None; inline `//` comments ignored). Donington `4Donington.trk` has 698 mesh refs; 130 meshes carry HATTarget=True (568 false); archive has 746 GMTs, and layered filtering skipped 58 unreferenced +225 referenced false/false background GMTs among terrain material entries.
 - **Overlay/tolerance semantics:** `terrain_layers_from_archive()` uses priority 2=HATTarget, 1=CollTarget (and not HATTarget), 0=unknown referenced; explicit false/false background and unreferenced GMTs excluded unless requested; `min_normal_up=0.5` + `min_projected_area=1e-4` reject steep/vertical and xz-projected sliver triangles; deterministic sorted archive-member/triangle order. `TerrainSampler` picks the highest available priority layer at a query point, clusters finite heights with gap > `cluster_tolerance` (2 m in overlay probe), chooses largest cluster and on ties the lower near-surface cluster, then median/min/max (`selection`); default `cluster_tolerance=0.0`/no priorities preserves legacy raw API. Median of even counts is averaged; hits/order finite/deterministic.
 - **Measured Donington result:** baseline 412 GMTs/223,979 triangles vs layered 277/54,004 (priority 2=28,392,1=25,612; 58 unreferenced+225 background GMTs skipped); AIW 965/965 hits max error 2.730->0.133 m (median 0.100/p90 0.102); deterministic 20,000-polygon generation validate_hat+hat_safety clean (3,598 hits, 26 missing, 962,049 B; edge p50 10.99/p90 24.97/max 147.25 m; needle fraction 0.002/0 degenerate; template p90 ~21 m unchanged stock-HAT height discrepancy). Probe `../gtr2-project-archive/conversion-reports/tracks/hat_mesh_overlay_tolerance_20261218.json`. Runtime HAT loading remains unvalidated (N17/N18); AIW remains default, generation opt-in.
 
-## G105 N13 six-layout/multi-archive HAT source resolution and ablation findings (2026-12-18; offline)
+## 2026-12-18 N13 six-layout/multi-archive HAT source resolution and ablation findings (2026-12-18; offline)
 
 - **Archive layout / TRK MASFile resolution:** `trk_archive_references()` returns ordered unique `MASFile=` basenames (comments stripped); `resolve_trk_local_archives()` resolves direct local `.gtr/.mas/.gtl` files case-insensitively in ordered search dirs, choosing first deterministic candidate and reporting `unresolved` (shared stock archives) and `ambiguous` candidates. All six GTR2 stock control layouts resolved local main+map archives in TRK order (`Donington.gtr`+`DoningtonMAP.GTR`; `Anderstorp.gtr`+`Anderstorpmap.gtr`; `SpaP1.GTR`+`Spa.gtr`+`SpaMAP.gtr`; `4Imol.gtr`+`4Imolmap.gtr`; `Monza.gtr`+`Monzamap.gtr`; `enna.gtr`+`ennamap.gtr`) with unresolved `Misc/TeamMaps/skies/GTR2logos` shared archives and no ambiguity; map archives have 0 `.gmt` entries. TRK inline flags cover all referenced meshes for all six (hat_none=0/coll_none=0; no fallback), with explicit false/false background 235-637 per layout; shared `day/dayr/moon/night/.../sunset*` skybox refs are the 9-10 missing referenced meshes not present locally. Spa `track36.gmt` appears in both `SpaP1.GTR` (first TRK archive) and `Spa.gtr`; multi-archive extraction selects first source and records the ignored duplicate; single-archive API preserved.
 - **Shape-density/ablation summary:** raw vs priority-nofilter vs priority+filtered triangles per layout: Donington 223,979/103,137/54,004; Anderstorp 244,108/80,625/43,483; Spa 142,951/131,083/62,830; Imola 50,605/34,428/30,607; Monza 87,300/78,315/35,080; Enna 80,726/66,603/28,859. AIW coverage same for all variants (Spa 1 persistent missing; Enna 1158/1158); tolerance 0/0.5/2/5 m mixed (no effect 3 layouts, Monza max 5.186->0.120 m, Spa 2.253->4.410 m, Imola 2.337->4.573 m) -> keep 0 default explicit. Full rows/provenance in `../gtr2-project-archive/conversion-reports/tracks/hat_mesh_crosslayout_validation_20261218.json`.

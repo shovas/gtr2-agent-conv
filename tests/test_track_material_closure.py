@@ -1,4 +1,4 @@
-"""Quick-tier tests for G100/G103 track material/texture closure + stage compat."""
+"""Quick-tier tests for 2026-12-18/2026-12-18 track material/texture closure + stage compat."""
 import os
 import struct
 import tempfile
@@ -14,7 +14,7 @@ import track_material_closure as tmc
 import track_package_report as reporter
 import track_to_gtr2
 
-G103_G100_KEYS = (
+BASELINE_STAGE_COMPAT_KEYS = (
     'DIFFUSENOFOG', 'L2LIGHTFLAREHEADLIGHTS', 'DIFFUSEALPHAMASK',
     'RZSHADOWSHADER', 'RZTS_FLAGANIMATION', 'RZGRASSSPRITES',
     'RZRUMBLESTRIP', 'TERRAINV2BASIC', 'TREESHADERBB', 'TREESHADERALT',
@@ -23,7 +23,7 @@ G103_G100_KEYS = (
     'L2BUMPCMAPADDALPHAREFLECTT0',
 )
 
-G103_OBSERVED_UNPROVEN = (
+OBSERVED_UNPROVEN_STAGE_NAMES = (
     'ADVANCEDNONLINEDROADSHADERV2', 'ADVANCEDROADSHADERV2',
     'ADVANCEDRUNOFFNONLINEDROADSHADERV2', 'AOBUMPSPECCUBEALPHAREFLECT',
     'DIFFUSEALPHAMASK', 'DIFFUSEALPHASPECBUMPMAPSHADOWMAP',
@@ -57,8 +57,8 @@ def _gmt(materials, stage_tails=None, gates=None):
     """Build a minimal new-layout GMT with material texture records.
 
     materials: iterable of (name, stages, texture_names, extra_bytes).
-    Optional stage_tails/gates set the G103 material shape fields for all
-    materials (defaults preserve the original G100 fixture shape).
+    Optional stage_tails/gates set the 2026-12-18 material shape fields for all
+    materials (defaults preserve the original 2026-12-18 fixture shape).
     """
     header = bytearray(0x174)
     struct.pack_into("<I", header, 0, 0x174)
@@ -158,7 +158,7 @@ class Stage2CompatTest(unittest.TestCase):
                 self.assertEqual(len(shape['gates']), shape['records'])
         self.assertEqual(old_entries, 0)
         self.assertEqual(gsc_stage_compat.STAGE_COMPAT_MAP.keys() & set(
-            G103_G100_KEYS), set(G103_G100_KEYS))
+            BASELINE_STAGE_COMPAT_KEYS), set(BASELINE_STAGE_COMPAT_KEYS))
         self.assertIn('DIFFUSENOFOG', gsc_stage_compat.STAGE_COMPAT_MAP)
         self.assertEqual(
             gsc_stage_compat.STAGE_COMPAT_MAP['DIFFUSENOFOG']['target'],
@@ -173,7 +173,7 @@ class Stage2CompatTest(unittest.TestCase):
         mapped = set(gsc_stage_compat.STAGE_COMPAT_MAP)
         residual = set(gsc_stage_compat.UNMAPPABLE_STAGE_NAMES)
         self.assertFalse(mapped & residual)
-        self.assertEqual(mapped | residual, set(G103_OBSERVED_UNPROVEN))
+        self.assertEqual(mapped | residual, set(OBSERVED_UNPROVEN_STAGE_NAMES))
         for src, entry in gsc_stage_compat.STAGE_COMPAT_MAP.items():
             self.assertTrue('shape' in entry or 'shape_targets' in entry, src)
             if entry.get('residual_shapes'):

@@ -54,7 +54,7 @@ class WholeGameTest(unittest.TestCase):
             manifest = json.loads((out / driver._MANIFEST).read_text())
             self.assertIn("car:Amazon", manifest)
             # Do not assert wall-clock speedup here: duration is environment-
-            # sensitive under host/IO load (planner #28/#35).  The incremental
+            # sensitive under host/IO load (prior measurement review).  The incremental
             # contract is the skip/resume accounting and preserved manifest.
             repeat = driver.convert_game(GAME_DATA, out, kinds=("car",), limit=1)
             self.assertEqual(repeat["skipped"], summary["converted"])

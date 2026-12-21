@@ -542,7 +542,7 @@ def partial_aiw_draft(parsed: dict, source_name: str = "") -> tuple[str, dict]:
 def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dict]:
     """Generate a syntactically complete (experimental) GTR2 AIW from old SCGT.
 
-    G115: experimentation authorized; fabrication allowed but every fabricated
+    2026-12-20: experimentation authorized; fabrication allowed but every fabricated
     field is documented in the report and must be revisited. This is NOT a
     semantics-verified AIW. Structural validators may pass while runtime
     behavior is wrong.
@@ -558,7 +558,7 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
     if not pits:
         pits = list(grid)
 
-    # Old SCGT AIWs are branch graphs (G132): emit only the main closed cycle,
+    # Old SCGT AIWs are branch graphs (2026-12-20): emit only the main closed cycle,
     # traversed via WP_PTRS[1] (next) from waypoint 0. Branch subgraphs are
     # excluded and reported (documented omission, not fabricated data).
     all_waypoints = waypoints
@@ -590,7 +590,7 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
     count = len(waypoints)
 
     # Rotate the cycle to the smallest source lap distance so wp_score ascends
-    # from ~0 (the target order itself is arbitrary; G132).
+    # from ~0 (the target order itself is arbitrary; 2026-12-20).
     source_dists: list[float | None] = []
     for wp in waypoints:
         score = wp.get("score")
@@ -619,7 +619,7 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
     s2 = 2.0 * lap / 3.0
 
     # Source wp_score field 1 is the authoritative lap distance (matches
-    # geometry within ~1%, G132); use it when monotonic after rotation.
+    # geometry within ~1%, 2026-12-20); use it when monotonic after rotation.
     source_nonmono = sum(
         1 for i in range(1, count)
         if source_dists[i] is not None and source_dists[i - 1] is not None
@@ -761,7 +761,7 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
                     "GRID": len(grid), "TELEPORT": len(grid), "PITS": len(pits)},
         "blocked_perp_no_valid_tangent": blocked_perp,
         "fabricated_fields": [
-            f"wp_score sector assigned by distance vs sector_1/2 thirds (G131-confirmed heuristic; old source sector field is not GTR2 0/1/2); lap_distance from {distance_source}",
+            f"wp_score sector assigned by distance vs sector_1/2 thirds (2026-12-20-confirmed heuristic; old source sector field is not GTR2 0/1/2); lap_distance from {distance_source}",
             "sector_1/2 lengths split by thirds of the main-cycle geometric lap (AIWhelp defines them as sector ends; source has no GTR2 sectors)",
             "TELEPORT copied from GRID positions (AIWhelp does not document [TELEPORT]; stock TELEPORT is a fixed contiguous table, not the GRID list)",
             "PITS GarPos/ScrPos as 3 copies of grid/pit pos (source has no garage/scrutineering positions)",
@@ -1491,7 +1491,7 @@ def validate_generated_aiw(text: str) -> dict:
 
     This is stricter than the experimental generator's minimum: it runs the
     existing simbin_text_tool structural validators and adds semantic checks
-    requested by G130 P1 (monotonic score distance, ptr linked-list sanity,
+    requested by 2026-12-20 P1 (monotonic score distance, ptr linked-list sanity,
     grid/pit/teleport count consistency, wp_perp tangent perpendicularity).
     It does NOT prove runtime correctness.
     """
@@ -1502,7 +1502,7 @@ def validate_generated_aiw(text: str) -> dict:
     problems: list[str] = []
     checks: dict = {}
 
-    # Structural validators (same set used for G115 evidence).
+    # Structural validators (same set used for 2026-12-20 evidence).
     structural = []
     for name, fn in [
         ("waypoints", lambda: _st.validate_aiw_waypoints(aiw)),
@@ -1684,7 +1684,7 @@ def validate_generated_aiw(text: str) -> dict:
         if bad_dwidth:
             problems.append(f"wp_dwidth below course edge (d0<w2 or d1<w3): {bad_dwidth}")
 
-        # Geometric continuity including the closing segment (G132).
+        # Geometric continuity including the closing segment (2026-12-20).
         gaps = []
         for i in range(parsed):
             a = aiw.waypoints[i].pos

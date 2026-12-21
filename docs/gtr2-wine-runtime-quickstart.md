@@ -456,7 +456,7 @@ Expected healthy signs:
   PASS (`playability-e1-stock-full-lap-20261218`, t=273.5 s); E4 converted
   Race07 BMW 320si on stock Anderstorp PASS (1/<=2); E5 Velopark converted
   attempt 4/4 FAIL; FT-R2 Formula Truck 2/<=2 spent 0 remaining with a post-load
-  crash blocker (G102 paused/open). Converted-content matrix/playability beyond
+  crash blocker (2026-12-18 paused/open). Converted-content matrix/playability beyond
   those documented cells remains unproven; this is Wine runtime, not native
   Windows validation.
 - Optional automation (`gtr2_x11_nav.py`/`gtr2_drive_linux.py`) is separate
@@ -540,7 +540,7 @@ use temporary fixtures and never launch Wine/games.
 - Runtime evidence is Wine-runtime validation, not native-Windows validation;
   converted-content playability and Formula Truck FT-R2 budgets/blockers remain
   as recorded in `docs/current-mission.md` (E1 PASS, E4 PASS, E5 FAIL, FT-R2
-  2/<=2 spent 0 remaining, G102 crash blocker paused/open; converted playability
+  2/<=2 spent 0 remaining, 2026-12-18 crash blocker paused/open; converted playability
   UNPROVEN). No runtime/acceptance budget was spent by this documentation WU.
 
 ## 10. Historical documents (not the default)
@@ -574,7 +574,7 @@ export LP_NUM_THREADS=$(( $(nproc) > 2 ? $(nproc) - 1 : 1 ))        # llvmpipe w
 - `vulkaninfo --summary` with that ICD must list `llvmpipe` before launching.
 - `VIDEOGUID` must match the current adapter: back up `Config.ini`, run
   `GTR2Config.exe`, click OK, keep only the new `VIDEOGUID`, and restore safe
-  `VIDEOMODE` in {0,1}, `VIDEORAM=256` and any dropped fields (G106).
+  `VIDEOMODE` in {0,1}, `VIDEORAM=256` and any dropped fields (2026-12-18).
 - Menu navigation works by hover/click (canvas 800x600 mapped to the client);
   the monitor DRIVE button is canvas (752,550). Startup state is intermittent
   across launches (occasional box stall or engine-off spawn) - retry DRIVE.

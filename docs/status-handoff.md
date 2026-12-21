@@ -4,7 +4,7 @@
 > `docs/current-mission.md` (§2 verified state, §10 queue, §12 execution records,
 > §13 comprehensive N1–N23 plan); old scratch paths below refer to deleted TMPDIR
 > outputs and should be treated as historical evidence pointers only.
-> Path status (2026-12-19, G112): historical `gtr2_full_sandbox` scratch paths below are not present in current `/tmp/opencode`; current runtime uses standalone `gtr2_standalone_*` paths per `docs/gtr2-wine-runtime-quickstart.md`.
+> Path status (2026-12-19, 2026-12-19): historical `gtr2_full_sandbox` scratch paths below are not present in current `/tmp/opencode`; current runtime uses standalone `gtr2_standalone_*` paths per `docs/gtr2-wine-runtime-quickstart.md`.
 
 
 > **Historical snapshot.** The live verified state, ordered queue and detailed

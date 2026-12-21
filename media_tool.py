@@ -1674,7 +1674,7 @@ def generate_hat_from_mesh_triangles(template: bytes, triangles, *,
     measured coverage/error is acceptable for their layout.
 
     rank="coverage_preserve" preserves baseline-covered XZ coverage_points
-    (typically AIW waypoint XZ) while preferring non-needle triangles (G113).
+    (typically AIW waypoint XZ) while preferring non-needle triangles (2026-12-19).
     """
     samples, stats = hat_mesh_samples(
         template, triangles, selection=selection, cell_size=cell_size,
@@ -1744,7 +1744,7 @@ def _hat_coverage_preserve_selection(
         max_triangles: int,
         coverage_points: list[tuple[float, float]] | None = None,
 ) -> list[tuple[int, int, int]]:
-    """Select triangles preserving baseline-covered XZ points (G113 opt-in).
+    """Select triangles preserving baseline-covered XZ points (2026-12-19 opt-in).
 
     Starts from the quality-ranked selection, then restores any triangle needed
     to keep baseline (index-mode) covered coverage points covered, then drops
@@ -1882,9 +1882,9 @@ def hat_adjacent_triangles(samples: list[tuple[float, float, float]],
 
     rank="coverage_preserve" (default) preserves baseline-covered XZ coverage while preferring non-needle/smaller-span triangles (promoted 2026-12-20 per user directive).
     rank="quality" ranks candidates by (needle, span, stable indices) within
-    each anchor bucket and for refill slots (G110 opt-in experiment).
+    each anchor bucket and for refill slots (2026-12-18 opt-in experiment).
     rank="coverage_preserve" preserves baseline-covered XZ coverage_points
-    while preferring non-needle/smaller-span triangles (G113 opt-in). When
+    while preferring non-needle/smaller-span triangles (2026-12-19 opt-in). When
     coverage_points is None, sample XZ positions are used as coverage points.
     """
     count = len(samples)

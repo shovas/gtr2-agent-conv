@@ -9,11 +9,11 @@
   `topics/aiw-waypoint-semantics.md` (AIWhelp primary source) indexed.
 
 ## 2026-12-19 23:50:00 -05:00
-- G113/G114 N13+N32 closeout (offline): integrated opt-in HAT
+- 2026-12-19 N13+N32 closeout (offline): integrated opt-in HAT
   `rank="coverage_preserve"` (default `index` unchanged) in `media_tool`
   (`hat_adjacent_triangles`/`generate_hat_from_mesh_triangles`,
-  `coverage_points` passthrough, XZ coverage helpers). Evidence: WU-47 follow-up
-  + G113 validation report (5 stock layouts: Anderstorp/Donington/Spa/Monza/
+  `coverage_points` passthrough, XZ coverage helpers). Evidence: task follow-up
+  + 2026-12-19 validation report (5 stock layouts: Anderstorp/Donington/Spa/Monza/
   MagnyCours; dominates index/quality on needle/span with no XZ containment
   regression vs index, 0 degenerate). Decision: keep opt-in; promotion gated on
   runtime HAT-load/drive proof + non-stock converted-layout validation.
@@ -22,10 +22,10 @@
   partial AIW draft/mapping retained as reference only.
 
 ## 2026-12-18 16:50:55 -05:00
-- G109 offline test-tier denominator truth + quick corpus-I/O (ACK/APPLIED):
+- 2026-12-18 offline test-tier denominator truth + quick corpus-I/O (completion status):
   added loader-authoritative `run_tests.py --list --count` (unittest discovery,
   no execution); corrected stale full-tier claim 1,046/110 -> current 1,337/114
-  (post-G109 counts: quick 504/61, normal 722/84, full 1,337/114) and marked
+  (post-2026-12-18 counts: quick 504/61, normal 722/84, full 1,337/114) and marked
   1,046/110 + 921-test historical measurements as historical; added
   `test_run_tests_modes` drift guard (docs counts match loader; quick⊆normal⊆full).
   Cached `test_simbin_text_tool` corpus inventory to one os.walk per root
@@ -34,7 +34,7 @@
   no runtime/budget change.
 
 ## 2026-12-18 15:46:04 -05:00
-- N19/N33 measurement refresh after G108 (+8 quick tests): quick
+- N19/N33 measurement refresh after 2026-12-18 (+8 quick tests): quick
   502 tests / 61 modules, 0/0/8, 112.2 s (over 60 s budget warning under host
   load; `test_simbin_text_tool` 112.0 s); normal 720 tests / 84 modules,
   0/0/10, 774.5 s (over 300 s budget warning; `test_gmt_layout` 562.9 s,
@@ -43,7 +43,7 @@
   unchanged 61/84/114.
 
 ## 2026-12-18 13:27:59 -05:00
-- G108 Wine/GTR2/GTR2Config setup third-pass corrections (offline only):
+- 2026-12-18 Wine/GTR2/GTR2Config setup third-pass corrections (offline only):
   helper/bootstrap manifest schema (`vulkan_configured` string or boolean
   `true`; bootstrap emits shared `configure_flags`/`build_jobs` evidence),
   fail-closed `--expected-manifest` with `gtr2-wine-environment-manifest-v1`
@@ -67,9 +67,9 @@
   change; no push.
 
 ## 2026-12-18 11:06:32 -05:00
-- G106/G107 offline Wine/GTR2/GTR2Config setup documentation, helper + manifest,
+- 2026-12-18 offline Wine/GTR2/GTR2Config setup documentation, helper + manifest,
   and runtime_sandbox Config.ini symlink safety fix (no runtime launches/budget;
-  G105 WIP committed `a6723a3` first): added canonical
+  2026-12-18 WIP committed `a6723a3` first): added canonical
   `docs/gtr2-wine-runtime-quickstart.md` (standalone Wine 11.22 modern-WoW64 +
   Vulkan + DXVK v3.2, full-copy sandbox/overlay, PE direct-vs-transitive DLL
   table/hashes, `DSETUP.dll`/`dsetup.dll` case collision, prefix safety
@@ -88,11 +88,11 @@
   validation/bootstrap/setup/guide/fault-debug docs; archive synced
   2583 entries / 1,035,352,797 bytes; budgets unchanged
   (FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged);
-  G102 blocker/evidence untouched; no push; stop for Planner review.
+  2026-12-18 blocker/evidence untouched; no push; stop for review.
 
 ## 2026-12-18 10:45:04 -05:00
-- G105 offline N13 cross-layout/multi-archive HAT validation/hardening (no
-  runtime; G104 layering accepted with limits; G102 crash blocker preserved):
+- 2026-12-18 offline N13 cross-layout/multi-archive HAT validation/hardening (no
+  runtime; 2026-12-18 layering accepted with limits; 2026-12-18 crash blocker preserved):
   six stock AIW-control layouts (Donington/Anderstorp/Spa/Imola/Monza/Enna)
   measured current baselines vs priority/filters/tolerance ablations; layered
   priority/filters preserve AIW coverage (Spa 1 persistent missing; Enna
@@ -105,7 +105,7 @@
   `resolve_trk_local_archives()`/`terrain_layers_from_archives()` with
   per-source/duplicate/missing provenance (Spa track36 duplicate first
   SpaP1.GTR; shared skybox missing refs), single-archive wrapper preserved;
-  tests `test_hat_safety` 12 (+2 G105; 15 with metamorphic), targeted 20 OK,
+  tests `test_hat_safety` 12 (+2 2026-12-18; 15 with metamorphic), targeted 20 OK,
   quick 487/60 0/0/8 173.2 s,
   normal 705/83 0/0/10 600.7 s;
   Anderstorp generation 3,906/3,909 hits, 20,000 poly/966,977 B/19.96 s
@@ -116,8 +116,8 @@
   default/runtime HAT loading unvalidated; budgets unchanged; no push.
 
 ## 2026-12-18 10:08:18 -05:00
-- G104 offline N13 mesh-derived HAT overlay/tolerance follow-up (no runtime;
-  no fresh budget; G103 residual accepted/no shape-mismatch mapping; G102
+- 2026-12-18 offline N13 mesh-derived HAT overlay/tolerance follow-up (no runtime;
+  no fresh budget; 2026-12-18 residual accepted/no shape-mismatch mapping; 2026-12-18
   crash blocker preserved): Donington concrete overlap failure (230/965 AIW
   waypoints with background/road layers +18-28 m; baseline 412 terrain
   GMTs/223,979 tris incl 225 background +58 unreferenced GMTs); added
@@ -130,7 +130,7 @@
   1=25,612), AIW max error 2.730->0.133 m (median 0.100/p90 0.102),
   deterministic 20,000-poly gen validate/safety clean (3,598 hits/26 missing/
   962,049 B; edge p50 10.99/p90 24.97/max 147.25 m; needle 0.002 unchanged;
-  include_background 3,601/23). Tests `test_hat_safety` 8 tests (+2 G104) +
+  include_background 3,601/23). Tests `test_hat_safety` 8 tests (+2 2026-12-18) +
   metamorphic 13 OK; targeted 32 OK; quick 485/60
   0/0/8 58.2 s (earlier 47.9 s); normal 703/83
   0/0/10 719.8 s. Probe
@@ -140,12 +140,12 @@
   budgets unchanged; no push.
 
 ## 2026-12-18 09:31:13 -05:00
-- G103 offline final N37 26-layout TRK-referenced closure remediation (no
-  runtime launch; no fresh budget; G102 crash blocker preserved/paused):
+- 2026-12-18 offline final N37 26-layout TRK-referenced closure remediation (no
+  runtime launch; no fresh budget; 2026-12-18 crash blocker preserved/paused):
   `gsc_stage_compat.py` `gsc-stage-compat-v2-20261218` = 57 proven-catalog
   entries all shape-checked (level-aware 0/1/2; exact stage tails/record-count/
   gates against 64-name stock-GTR2+E5-Velopark catalog; length-preserving
-  fields; 15 G100 entries full-corpus shape-verified with 6 additional
+  fields; 15 2026-12-18 entries full-corpus shape-verified with 6 additional
   exact-shape targets) + 14 explicit residual names (71 source-scan names
   classified; 45 baseline referenced names -> 10
   residual names). `track_material_closure.py`
@@ -169,7 +169,7 @@
   E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged); playability UNPROVEN; no push.
 
 ## 2026-12-18 07:34:03 -0500
-- G102 offline crash triage (no runtime launch): preserved attempt2 minidump
+- 2026-12-18 offline crash triage (no runtime launch): preserved attempt2 minidump
   read in place -> compact crash_triage/crash_report.json + minidump_reader.py.
   Crash 0xc0000005 read 0x54 at static 0x51d61f (runtime 0x61d61f, GTR2.exe
   base 0x500000/PE 0x400000/rva 0x11d61f), EDI=0x8046b0 ([0x6fe28c]+0x4010),
@@ -181,11 +181,11 @@
   Filter Properties=StockV8*); HAT/click/telemetry-false-positive/attempt1
   material closure rejected; no content/config/harness/binary fix, no runtime
   budget; FT-R2 2/<=2 spent 0 remaining; playability UNPROVEN; archive synced
-  2,315 entries / 1,024,083,256 bytes; docs/changelogs/topics updated; stop for Planner review; no push.
+  2,315 entries / 1,024,083,256 bytes; docs/changelogs/topics updated; stop for review; no push.
 
 ## 2026-12-18 06:29:36 -0500
-- G101 FT-R2 attempt 2/<=2 FAIL (final remaining FT-R2 attempt consumed ->
-  2/<=2 spent, 0 remaining, no retry): G100-repaired CampoGrande candidate
+- 2026-12-18 FT-R2 attempt 2/<=2 FAIL (final remaining FT-R2 attempt consumed ->
+  2/<=2 spent, 0 remaining, no retry): 2026-12-18-repaired CampoGrande candidate
   preflight clean (11 file hashes/TRK c24937fc..., full closure 10,451/10,451
   refs, exact 3-line PLR 97f499e0... absolute backup/restore, driver
   unchanged 64794ad6...). GTR2 loaded converted track/session
@@ -199,10 +199,10 @@
   positive. Evidence runtime-evidence/formula-truck-runtime-ft-r2-attempt2-
   20261218/; attempt-1 archive untouched; archive synced 2,313 entries /
   1,024,047,512 bytes; docs/changelogs updated; converted playability
-  UNPROVEN; stop for Planner review; no push.
+  UNPROVEN; stop for review; no push.
 
 ## 2026-12-18 05:51:48 -0500
-- G100 offline material/texture-closure remediation complete (no runtime
+- 2026-12-18 offline material/texture-closure remediation complete (no runtime
   launch): active texture-record parser/resolver/provenance, 15-name stage-2
   compatibility map, full TRK-referenced closure audit + CLI, synthetic tests.
   CampoGrande scratch candidate closure-clean: 996 package GMTs+10 shared
@@ -215,11 +215,10 @@
   explicit residual. New quick tests 7; quick 480 tests/60 modules 0 failures
   0 errors 8 skipped 40.7 s; normal 698 tests/83 modules 0 failures 0 errors 10 skipped 609.3 s. Archive synced 2,285 entries / 195,657,099 bytes.
   FT-R2 remains 1/<=2 consumed with 1 attempt frozen; E1/E5/pit-in/E2/E4/
-  FT-R1/R3 unchanged; converted playability UNPROVEN; stop for Planner
-  review; no push.
+  FT-R1/R3 unchanged; converted playability UNPROVEN; stop for review; no push.
 
 ## 2026-12-18 04:53:56 -0500
-- G099 FT-R2 attempt 1/<=2 FAIL at converted Formula Truck CampoGrande load:
+- 2026-12-18 FT-R2 attempt 1/<=2 FAIL at converted Formula Truck CampoGrande load:
   GTR2 practice selected `CIRCUIT: Campo Grande` (poll/practice nonblack
   99.22/99.91%), then CONTINUE failed with `CUBE error loading TRK file
   UserData\Log\tmp.TRK: Error loading global material FL_PADDOCKGLOW`; no
@@ -243,10 +242,10 @@
   pre_launch_closure, package reports, missing_texture_scan, trace, practice
   screenshot, logs, pre_launch); archive synced 2,261 entries / 195,305,825
   bytes; docs/matrix/coverage/formula-truck topic/runtime-wine/
-  negative-results/changelogs updated G099 ACTIVE; no push.
+  negative-results/changelogs updated 2026-12-18 ACTIVE; no push.
 
 ## 2026-12-18 04:21:59 -0500
-- G098 offline corridor-margin/debounce redesign (no runtime attempt): accepted
+- 2026-12-18 offline corridor-margin/debounce redesign (no runtime attempt): accepted
   E1-4 false-positive threshold classification; `gtr2_drive_linux.py`
   width-aware pit/merge margin max(1.5,min(2.5,mean_width)) (Anderstorp k149
   2.5; Velopark wp253 1.5) + `OffLaneDebouncer` 0.35 s/3 reads with
@@ -254,19 +253,19 @@
   accepted (old 1.5 still fails); 20 Hz synthetic stock pit profile max excess
   1.635 0 failures; archived E1-3/E1-4/E4 replays 0 failures; E5 sustained
   off-lane still triggers (20 Hz t=0.35; archived t=111.13 wp255 lat8.03) and
-  free-fall validated t=1.7 speed16.78<100. G096 lookahead/cap not triggered
+  free-fall validated t=1.7 speed16.78<100. 2026-12-18 lookahead/cap not triggered
   at k147-150 (curv<=0.0466<0.055; min width>=1.875>1.3). Tests
   `test_runtime_harness` 20 OK; full quick 473 tests/59 modules 0 failures/0
   errors/8 skipped 40.1 s; evidence
   runtime-evidence/playability-e1-corridor-fix-20261218/ (replay_report.json,
   quick_tier.log), E1-4 summary cross-ref; archive synced 2,244 entries /
   193,411,989 bytes. No runtime launch; E1 4/4 spent, FT-R2 0/<=2
-  unspent/gated, E5 Velopark 4/4/pit-in 4/4 untouched; fresh Planner/user
+  unspent/gated, E5 Velopark 4/4/pit-in 4/4 untouched; user
   runtime decision required. Docs N41/N17/N18/runtime-wine/negative-results/
-  testing-protocol/changelogs updated to G098 ACTIVE; no push.
+  testing-protocol/changelogs updated to 2026-12-18 ACTIVE; no push.
 
 ## 2026-12-18 04:04:18 -0500
-- G097 Phase A E1 stock regression attempt 4/<=4 FAIL — G096 corridor threshold
+- 2026-12-18 Phase A E1 stock regression attempt 4/<=4 FAIL — 2026-12-18 corridor threshold
   false positive on valid stock Anderstorp pit k149: lateral -3.51 m, right
   half-width 1.88 m, excess 1.64 m > pit margin 1.5 m -> FAILURE
   reason=off_track_corridor at t=47.9 s after normal box/merge/pit driving
@@ -276,11 +275,11 @@
   NOT launched 0 attempts; E5 Velopark 4/4 + pit-in 4/4 untouched/not reusable;
   FT-R1/R3 pending. Offline E1/E4 2 s CSV replay max excess 1.33 m missed live
   20 Hz transient peak; fix corridor margin/live-rate regression offline +
-  fresh Planner/user budget needed. Evidence
+  user budget needed. Evidence
   runtime-evidence/playability-e1-stock-regression-attempt4-20261218/
   (summary.json/pre_launch_closure/CSV/out/trace/logs/screenshots/PLR); archive
   synced 2,242 entries / 193,398,286 bytes. Docs N41/N17/N18/runtime-wine/
-  negative-results/changelogs updated G097 ACTIVE; stopped immediately; no
+  negative-results/changelogs updated 2026-12-18 ACTIVE; stopped immediately; no
   code changes/push.
 
 ## 2026-12-18 03:50:55 -0500
@@ -299,7 +298,7 @@
   runtime-evidence/formula-truck-runtime-cells-pending-20261218/preregistration.json
   (FT-R1 converted car+stock Anderstorp; FT-R2 stock car+converted CampoGrande;
   FT-R3 converted car+track; <=4 entry attempts each; all PENDING_UNSPENT;
-  fresh Planner/user budget+RUNTIME lock required; E5 4/4/pit-in 4/4 not
+  user budget+RUNTIME lock required; E5 4/4/pit-in 4/4 not
   reusable). N40 closure summary
   conversion-reports/vehicles/formula_truck_n40_closure_summary_20261218.json;
   archive manifest/README verified 2,225 entries / 188,194,581 bytes via
@@ -361,7 +360,7 @@
   testing-protocol, changelogs updated.
 
 ## 2026-12-18 03:09:39 -0500
-- N37/FT-2 resume per G096 §3: FT-T3 clean 5/5 (5,597 refs, 418.3 s),
+- N37/FT-2 resume per 2026-12-18 §3: FT-T3 clean 5/5 (5,597 refs, 418.3 s),
   FT-T4 clean 6/6 (6,827 refs, 501.0 s), FT-T5 clean 5/5 (6,373 refs,
   413.8 s) = remaining 16/16 Formula Truck 2013 layouts converted/audited
   with embedded `FTruck.exe` scene provenance, embedded_scn TRK, skybox
@@ -377,7 +376,7 @@
   formula-truck-2013 topic, changelogs updated.
 
 ## 2026-12-18 02:42:30 -0500
-- N41/PLAY-1 G096 offline E5-failure hardening (no runtime attempts, no
+- N41/PLAY-1 2026-12-18 offline E5-failure hardening (no runtime attempts, no
   package edits; converted Velopark full-lap 4/4 spent/no retry, playability
   UNPROVEN). `gtr2_drive_linux.py`: pit/merge/main corridor state + structured
   `FAILURE reason=off_track_corridor` (margins 1.5/2.0m, box spawn excluded);
@@ -397,11 +396,11 @@
   `runtime-evidence/playability-e5-offline-hardening-20261218/` (`summary.json`,
   `replay_report.json`, `geometry_audit.json`, `quick_tier.log`); archive
   synced 2,203 entries / 186,379,595 bytes; docs/current-mission/runtime-wine/
-  negative-results/testing-protocol/changelogs updated to G096 ACTIVE
-  (G088–G095 historical). Post-WU resume deferred offline N37–N40 queue.
+  negative-results/testing-protocol/changelogs updated to 2026-12-18 ACTIVE
+  (2026-12-17–2026-12-18 historical). Post-WU resume deferred offline N37–N40 queue.
 
 ## 2026-12-18 02:12:28 -0500
-- N41/PLAY-1 G095: HAT path resolved to client `UserData/Log/HAT`; E5
+- N41/PLAY-1 2026-12-18: HAT path resolved to client `UserData/Log/HAT`; E5
   converted BMW + skybox-normalized GSC Velopark reserved full-lap attempt 4/4
   launched and **FAILED** (attempt consumed, no retry; converted Velopark
   full-lap budget 4/4 spent, playability unproven). Preflight clean (10
@@ -421,12 +420,12 @@
   `runtime-evidence/playability-e5-velopark-attempt4-20261218/` (`summary.json`,
   `pre_launch_closure.json`, CSV/out/trace/logs/screenshots/PLR/HAT); archive
   synced 2,199 entries / 186,325,756 bytes; docs N41 row/card/Sprint 7 +
-  runtime-wine + negative-results + changelogs updated to G095 ACTIVE
-  (G088–G094 historical); 17 docs/guidance/coverage OK. Pit-in 4/4 closed;
+  runtime-wine + negative-results + changelogs updated to 2026-12-18 ACTIVE
+  (2026-12-17–2026-12-18 historical); 17 docs/guidance/coverage OK. Pit-in 4/4 closed;
   E1 3/<=4, E2 2/<=2, E4 1/<=2 PASS; N37–N40 deferred.
 
 ## 2026-12-18 01:50:18 -0500
-- N41/PLAY-1 G094 E5 Velopark offline readiness audit STOPPED BEFORE LAUNCH
+- N41/PLAY-1 2026-12-18 E5 Velopark offline readiness audit STOPPED BEFORE LAUNCH
   (0 runtime attempts; converted Velopark attempt 4 still reserved, 3/4
   unchanged; pit-in 4/4 closed). Clean items: audit_package 1 TRK/7 refs/
   1,392 mesh refs/0 problems, 0 missing MAS/meshes/scene/GDB/AIW/GMT/material,
@@ -442,10 +441,10 @@
   `runtime-evidence/playability-e5-velopark-offline-readiness-20261218/`
   (`summary.json`, `pre_registration.json` draft stopped, proposed PLR, v5
   report/byte identity); archive synced 2,178 entries / 175,013,955 bytes; docs
-  to G094 active; 17 docs/guidance/coverage OK.
+  to 2026-12-18 active; 17 docs/guidance/coverage OK.
 
 ## 2026-12-18 01:37:52 -0500
-- N41/PLAY-1 Phase 1b E4 converted-car/stock-track attempt 1/<=2 PASS (G093):
+- N41/PLAY-1 Phase 1b E4 converted-car/stock-track attempt 1/<=2 PASS (2026-12-18):
   converted Race07 BMW 320si 2008 on stock Anderstorp, archived E1 PLR with
   exact 2-line Vehicle/Reserved change (`f3b24796...`, validation OK, original
   restored), hardened driver `a116503`: LAP COMPLETE 0->1 t=277.7 s (E1-3
@@ -460,7 +459,7 @@
   `runtime-evidence/playability-e4-converted-bmw-stock-anderstorp-20261218/attempt1_pass/`;
   archive synced 2,173 entries / 174,944,115 bytes. E4 1/<=2, stock E1 3/<=4,
   E2 2/<=2, converted Velopark 3/4 + reserved attempt 4 unchanged/E5 not
-  authorized, pit-in 4/4 closed; docs to G093 active; 17 docs/guidance/coverage
+  authorized, pit-in 4/4 closed; docs to 2026-12-18 active; 17 docs/guidance/coverage
   OK, quick 462 green.
 
 ## 2026-12-18 01:22:28 -0500
@@ -481,7 +480,7 @@
   N37–N40 deferred.
 
 ## 2026-12-18 01:08:21 -0500
-- N41/PLAY-1 Phase 1b hardened E1 regression attempt 3/<=4 PASS (G092 gate):
+- N41/PLAY-1 Phase 1b hardened E1 regression attempt 3/<=4 PASS (2026-12-18 gate):
   byte-identical archived E1 PLR `c4ecbbc9...` asserted/validated/restored,
   stock Ferrari 360 + stock Anderstorp under standalone Wine 11.22+DXVK,
   hardened driver `f763c4d`: pit exit t=143.3 s, `LAP COMPLETE 0->1` t=272.2 s
@@ -493,7 +492,7 @@
   3/4 + attempt 4 reserved, pit-in 4/4 unchanged; next E2 on exact E1 PLR.
 
 ## 2026-12-18 01:00:21 -0500
-- N41/PLAY-1 G091+G092 offline corrections implemented (G092 ACK/APPLIED;
+- N41/PLAY-1 2026-12-18+2026-12-18 offline corrections implemented (2026-12-18 completion status;
   no runtime attempts): `TelemetryWindowValidator` rolling-window frozen
   check at ~20 Hz reads over ~0.1 s snapshots (0.6 s window, 3 consecutive
   failed windows, ~0.3 s eval; 7/30 m/s snapshots, sub-frame holds, ~1 Hz
@@ -502,7 +501,7 @@
   `unstick_limit_exhausted` structured FAILURE; mapping keyword-tie ambiguity
   + expected-name disambiguation; setup/pre-loop telemetry structured FAILURE
   with release/log cleanup; `validate_plr_profile(expected_sha256=...)` test
-  pins exact archived E1 PLR `c4ecbbc9...`. Docs to G092 ACTIVE + cadence-
+  pins exact archived E1 PLR `c4ecbbc9...`. Docs to 2026-12-18 ACTIVE + cadence-
   verified wording + attempt2 status + N41 row/card/Sprint 7/runtime-wine/
   negative-results/testing-protocol quick counts 462/59. Tests: targeted
   harness+plr 15 OK; targeted 6-module 43 OK; quick **59 modules / 462 tests,
@@ -522,14 +521,14 @@
   converted 3/4 + attempt 4 reserved, pit-in 4/4 unchanged.
 - Calibration fix `601b3e8`: position-jump threshold allows game-frame update
   cadence (`max(5 m,(3*speed+5)*max(dt,0.15))`), teleport still rejected;
-  high-rate jitter regression test added; targeted 14 OK. **G091 ACTIVE**
-  (supersedes G090) requires rolling-window frozen telemetry at 20 Hz,
+  high-rate jitter regression test added; targeted 14 OK. **2026-12-18 ACTIVE**
+  (supersedes 2026-12-18) requires rolling-window frozen telemetry at 20 Hz,
   unstick-limit structured FAILURE, mapping keyword-tie ambiguity, outer
   telemetry cleanup/docs pointers before E2.
 
 ## 2026-12-18 00:43:06 -0500
 - N41/PLAY-1 Phase 1a harness hardening implemented + docs truth corrections
-  (G090 ACK/APPLIED): pure `decide_phase_duties` preserves high-speed
+  (2026-12-18 completion status): pure `decide_phase_duties` preserves high-speed
   throttle/clutch cut and adds low-speed saturated-steering escape; pure
   `plan_unstick_recovery` progress-aware abort; `Telem` mapping resolver/
   identity revalidation + `telemetry_sanity_problems` rejecting cell4
@@ -537,14 +536,14 @@
   `validate_plr_profile`/`historical_plr_preset`; `gtr2_x11_nav.send_key`
   default hold 0.35 s + keycode/hold log; corrected unverified converted-GTL
   `drive_pilotfix1` claim (`drive_pilotfix1.log` ends t=237.39 without LAP
-  COMPLETE) and stale G088/G089 pointers to G090 active; added
+  COMPLETE) and stale 2026-12-17/2026-12-18 pointers to 2026-12-18 active; added
   `tests/test_runtime_harness.py` + quick tier inclusion. Tests targeted 14 OK,
   targeted 6-module 42 OK, quick **59 modules / 461 tests, 0 failures/errors,
   8 skipped, 110.6 s** (budget overrun under host load); normal not rerun
   (runtime-harness-only change). No runtime attempts; no archive changes.
 
 ## 2026-12-18 00:24:11 -0500
-- N41/PLAY-1 Phase 1 E1 attempt 1 PASS (G088 baseline; G089 ACK): standalone
+- N41/PLAY-1 Phase 1 E1 attempt 1 PASS (2026-12-17 baseline; 2026-12-18 ACK): standalone
   Wine 11.22 + DXVK, stock Ferrari 360 Modena + stock Anderstorp GP, scratch
   PLR documented preset (Basic=1/Shift=0/AutoClutch=0/MouseSteer+Throttle=1/
   NoAI=0, original restored). `gtr2_drive_linux.py` pit exit t=144.4 s,
@@ -555,13 +554,13 @@
   `runtime-evidence/playability-e1-stock-full-lap-20261218/`; archive synced
   2,100 entries / 151,572,689 bytes; RUNTIME lock released; stock E1 1/<=4,
   converted full-lap 3/4 and pit-in 4/4 unchanged; docs/guidance/coverage
-  17 OK. G089 (ACTIVE) supersedes G088 Phase-1 ordering; next is Phase 1a
+  17 OK. 2026-12-18 (ACTIVE) supersedes 2026-12-17 Phase-1 ordering; next is Phase 1a
   offline harness hardening (controller deadlock/recovery, telemetry mapping
   validation/re-resolution, PLR/input helper + long-hold AI toggle, stale GTL
   claim correction + tests), then Phase 1b hardened E1/E2.
 
 ## 2026-12-18 00:09:29 -0500
-- N41/PLAY-1 Phase 0 forensic audit complete (G088; read-only, 0 runtime
+- N41/PLAY-1 Phase 0 forensic audit complete (2026-12-17; read-only, 0 runtime
   attempts): archived `runtime-evidence/playability-forensic-20261217/`
   (`forensic_report.json`, `phase1_preregistration.json`, `README.md`).
   Cell4b Velopark stop refuted as wall (stop at wp146 lat -3.43 inside width
@@ -586,7 +585,7 @@
   provenance, 0 problems). Report
   `conversion-reports/tracks/formula_truck_track_regen_batch2_campogrande_caruaru_cascavel_cordoba_20261217.json`;
   archive synced 2,084 entries / 147,595,623 bytes. Unique N37 progress
-  **10/26 layouts / 13,545 refs** offline clean. Per planner guidance G088,
+  **10/26 layouts / 13,545 refs** offline clean. Per prior review 2026-12-17,
   remaining N37 FT-T3..FT-T5 and N38–N40 are deferred behind N41/PLAY-1
   playability/runtime-control baseline; no Level 4/runtime claim.
 
@@ -608,7 +607,7 @@
   `conversion-reports/tracks/formula_truck_track_proto_campogrande_20261217.json`.
   Targeted 14 OK; docs/coverage 25 OK; quick 57/447 green; normal 80/665 green
   (0 failures/errors, 10 skipped, 615.9 s; exceeded 300 s budget warning) per
-  planner review #87 shared-code requirement; remaining 25 layouts and N38–N40
+  review shared-code requirement; remaining 25 layouts and N38–N40
   open; no Level 4/runtime claim.
 
 ## 2026-12-17 23:18:11 -0500
@@ -1008,12 +1007,12 @@
   embedded-scene changes: `run_tests.py --mode normal` **80 modules/663 tests,
   0 failures/0 errors/10 skipped, 883.6 s** (over 300 s budget under host load
   ~6; slowest `test_gmt_layout` 772.2 s); full tier not run. Updated
-  testing-protocol/mission §2.3 (Quick 445/57, Normal 663/80). Planner #54
+  testing-protocol/mission §2.3 (Quick 445/57, Normal 663/80). review
   accepted bounded SCE/AMS regen set and cleared staged bounded full SCE/AMS
   regeneration.
 
 ## 2026-12-17 16:31:43 -0500
-- Planner #52 bounded embedded-scene regeneration set: SCE `Salvador/SalvadorStockCar`
+- review bounded embedded-scene regeneration set: SCE `Salvador/SalvadorStockCar`
   1 TRK/8 MAS refs/895 mesh refs (embedded scene + embedded AdPack, 96.5 s jobs=4);
   AMS `Brasilia/Brasilia` 1 TRK/9 MAS refs/1,036 mesh refs (exact non-FT embedded
   scene over FT, 129.9 s); AMS `Caruaru/Caruaru` loose-scene control 1 TRK/9 MAS
@@ -1031,7 +1030,7 @@
   Ortona1 668-mesh-ref clean evidence; full corpus regen/runtime pending.
 
 ## 2026-12-17 16:14:31 -0500
-- SCE/AMS embedded track-scene resolution (planner #49 priority): GSC.exe embeds
+- SCE/AMS embedded track-scene resolution (review priority): GSC.exe embeds
   70 `.scn` matching all 70 SCE layouts plus shared `ReizaCommon/AdPackStockcar.MAS`;
   AMS.exe embeds 171 `.scn` matching 121/122 AIW-bearing AMS layouts (Caruaru
   loose). Added `source_vfs.load_embedded_track_scenes`/
@@ -1155,7 +1154,7 @@
   scene/playability; structural archive conversion only. Tests added.
 
 ## 2026-12-16 23:23:03 -0500
-- §7 truth pass round 2 (planner #38/#39/#40/#41): `CHANGES.md` and
+- §7 truth pass round 2 (review): `CHANGES.md` and
   `knowledge/CHANGELOG.md` re-sorted newest-first (both preservation-checked
   block multisets; all headings date-parse, monotonic, non-empty bodies);
   `knowledge/SUMMARY.md` retired to a pure pointer to
@@ -1168,7 +1167,7 @@
   147,059,619 bytes).
 
 ## 2026-12-16 23:10:00 -0500
-- Resumed worker protocol + planner #35 queue: §3 scratch reclaim freed ~11 GB
+- Resumed worker protocol + review queue: §3 scratch reclaim freed ~11 GB
   worker-owned regenerable scratch (/tmp 5.3G avail 92% -> 17G avail 75%;
   /tmp/opencode 23G -> 12G; runtime keep set/v4/archive untouched; logged
   tmpdir-policy). §7 truth pass: removed env-sensitive wall-clock assertion
@@ -1179,7 +1178,7 @@
   debugger 2/<=4; archive 2,039 entries / 147,059,619 bytes.
 
 ## 2026-12-16 23:05:00 -0500
-- Planner #32 pit-in attempt 4 (last budget): branch157 AIW `ab6182bd...`,
+- review pit-in attempt 4 (last budget): branch157 AIW `ab6182bd...`,
   GDB `8efc0222...`, TRK `e533ea94...`; session loaded (0 minidumps), trace
   0 `No pit-spot assigned` (warning criterion PASS); scratch driver arrived
   dist=4.92 m at ~6.9 m/s then overshot to stop (6.60,-143.51) dist=29.83 m
@@ -1191,21 +1190,21 @@
   attempt 3 driver change -> §3 reclaim -> §7 truth pass.
 
 ## 2026-12-16 23:03:36 -0500
-- Planner #33 full-lap attempt 3 (AI-control toggle key i strategy):
+- review full-lap attempt 3 (AI-control toggle key i strategy):
   branch157 AIW `ab6182bd...`, GDB `8efc0222...`, TRK `e533ea94...`;
   session loaded (PlayerFile::Restart 1, 0 minidumps, warning 0, name
   BMW 320si E90 2008, rendered), send_key=True, but 441 telemetry rows/240 s
   show lap 0->0, gear 0, rpm~1857, speed 0.00, fixed pos (38.5,237.9) ->
   pre-registered lap-counter criterion FAIL. Full-lap 3/4 spent; attempt4
   reserved distinct strategy; pit-in closed 4/4; debugger 2/<=4. Evidence
-  `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`. Planner #34
+  `runtime-evidence/velopark-fulllap-attempt3-cell12-20261216/`. review
   classification: AI toggle engagement UNVERIFIED/FAILED TO ENGAGE (key
   delivered, no autonomous motion) — not "AI drove but no lap"; attempt4
   must verify AI state or use distinct strategy; 240s clean stop and evidence
   preserved; summary criteria table added. Next: §3 reclaim -> §7 truth pass.
 
 ## 2026-12-16 22:55:00 -0500
-- Planner #29: pre-registered pit-in attempt-4 completion criteria (0
+- review: pre-registered pit-in attempt-4 completion criteria (0
   warning + telemetry box position <=6 m horizontal of (12.165,-114.202)
   and speed <0.5 m/s >=3 s; `PitAction::Init` not completion evidence);
   attempt4 reserved/unspent (pit-in 3/4, full-lap 2/4, debugger 2/<=4).
@@ -1218,7 +1217,7 @@
   `runtime-evidence/velopark-pit-branch157-cell10-20261216/`.
 
 ## 2026-12-16 22:15:00 -0500
-- Planner #24-#26: stock sentinel waypoint census (27x base106->157, 6x
+- review: stock sentinel waypoint census (27x base106->157, 6x
   base114->165, 1 special JNMonza; branch=base+51; position/zero fields/
   ptrs shape pinned) and `track_to_gtr2._normalize_aiw_sentinel_waypoint`
   synthesis (clone last pitbox waypoint appended at sentinel pos, existing
@@ -1239,7 +1238,7 @@
   fix; not chased this batch.
 
 ## 2026-12-16 21:45:00 -0500
-- Planner #23 pit-spot debugger session (2 bounded sessions): Wine 11.22
+- review pit-spot debugger session (2 bounded sessions): Wine 11.22
   new-WoW64 PE relocation delta derived per run; breakpoints at
   `delta+0x403620`/`delta+0x42a1ea`. Player id 51 PITS lookup resolves
   sentinel PitPos `(12.165,-0.046,-114.202)`; assignment args a2=0, a3=157
@@ -1253,14 +1252,14 @@
   2,010 entries / 136,218,477 bytes (2,011 files on disk).
 
 ## 2026-12-16 21:25:00 -0500
-- Planner #19-#22: paired GDB PitOrder/NumberSharingPit synthesis prototype
+- review: paired GDB PitOrder/NumberSharingPit synthesis prototype
   derived from AIW regular TeamIndex 0..16 (17 entries, Vehicles=2; stock
   parity 32/34 paired, 32/32 co-occur, equal counts 32/32, Vehicles=2 all;
   Velopark regen keys once/17 entries/other bytes unchanged) tested in
   pit-in runtime attempt 2: session loaded (0 minidumps, 97.4% non-black) but
-  trace still 1 `No pit-spot assigned`. Per #19.4/#21 config synthesis
+  trace still 1 `No pit-spot assigned`. per review config synthesis
   stopped; prototype intentionally reverted/not shipped (disposition recorded
-  on board per #22; sentinel synthesis in 874db42 intact); next debugger
+  in the mission record; sentinel synthesis in 874db42 intact); next debugger
   breakpoint on 0x403620 assignment. Pit-in budget 2/4; full-lap 2/4.
   Evidence `runtime-evidence/velopark-pit-order-cell6-20261216/`; archive
   synced 1,999 entries / 135,824,895 bytes (2,000 files on disk). Post-revert
@@ -1268,7 +1267,7 @@
   (isolated OK 38.4 s; unchanged-code clean baseline 874db42 489.3 s).
 
 ## 2026-12-16 21:05:00 -0500
-- Planner #18 pre-registered sentinel-only pit-in runtime attempt 1: sandbox
+- review pre-registered sentinel-only pit-in runtime attempt 1: sandbox
   AIW `TeamIndex=51` count 1 (sha `1ee1b9fd...`), GDB unchanged (no
   PitOrder/NumberSharingPit), session loaded (`PlayerFile::Restart`, 0
   minidumps, cockpit 97.4% non-black / 22,418 colors) but trace still 1
@@ -1279,7 +1278,7 @@
   1,989 entries / 131,394,739 bytes (1,990 files on disk).
 
 ## 2026-12-16 20:45:00 -0500
-- Planner #14-#17: `track_to_gtr2._normalize_aiw_pit_sentinel()` synthesizes
+- review: `track_to_gtr2._normalize_aiw_pit_sentinel()` synthesizes
   stock-shaped AIW `TeamIndex=51` player pit sentinel (last-team PitPos/PitOri
   + 3x zero GarPos/GarOri/ScrPos/ScrOri matching 34/34 stock sentinel shape;
   record-only diff; idempotent; loose+archive AIW call sites; report field
@@ -1293,7 +1292,7 @@
   on disk). Pit-in runtime test next in own budget; full-lap attempt 3 separate.
 
 ## 2026-12-16 20:15:00 -0500
-- Planner #13 integration: skybox generator scope check (GTL/Race07/RaceRoom
+- review integration: skybox generator scope check (GTL/Race07/RaceRoom
   source TRKs already stock `Instance=day`; track_to_gtr2 normalized; SCGT
   old-SCN adapter candidate follow-up), zero-attempt Velopark pit offline diff
   (converted AIW PITS/GRID/TELEPORT/AUX byte-identical to GSC source; zero
@@ -1330,7 +1329,7 @@
   6.85 m/s, 0 minidumps; cockpit rendered normally (43,677 colors, 97.4%
   non-black). FootController 6-key fix runtime-confirmed (no error); GTR2.exe
   SHA-256 `0d355d...` equals stock reference, historical `0x458080` patch not
-  used/needed. Outcome (planner #8 a): black 3D frame is converted-track-specific
+  used/needed. Outcome (review a): black 3D frame is converted-track-specific
   (N35 narrowed); cell 2 gate/telemetry criteria met. Evidence
   `runtime-evidence/converted-bmw-anderstorp-20261216/`; archive synced 1,940
   entries / 117,636,035 bytes (1,941 files on disk).

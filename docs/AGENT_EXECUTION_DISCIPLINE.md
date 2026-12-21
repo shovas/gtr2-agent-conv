@@ -38,7 +38,7 @@ Ask yourself:
 - Is my current approach producing meaningful progress?
 - Have I overlooked a simpler or fundamentally different approach?
 - Has this problem already been solved or investigated?
-- What would an independent agent reviewing my work recommend?
+- What evidence would a skeptical reader ask to see?
 - Given everything I now know, would I choose this approach if starting from scratch?
 
 If the answer to the final question is no, seriously consider changing direction.
@@ -86,7 +86,7 @@ Evaluate:
 
 Distinguish between verified facts, plausible hypotheses, assumptions, and unresolved questions.
 
-Self-review is useful but is not equivalent to genuinely independent review. Where independent agents are available, use them when warranted.
+Self-review is useful but is not equivalent to a separate review. Ask a colleague for review when the decision is consequential and a reviewer is available.
 
 ## 7. Treat Plans as Living Documents
 
@@ -126,39 +126,12 @@ Before investing substantial effort in a subproblem, determine whether solving i
 
 Continuously ask whether there is a more valuable use of your remaining time and resources.
 
-## 9. Independent Review and Supervised Autonomy
+## 9. Review at consequential checkpoints
 
-When available, use a separate agent operating with an independent context to review progress, challenge assumptions, and recommend strategic changes.
-
-The independent reviewer should have access to:
-
-- Original project objectives and constraints.
-- Current project state.
-- Relevant project documentation.
-- Objective performance measurements.
-- Experiment results and known failures.
-- Current implementation and architecture.
-- A concise summary of the execution agent's findings.
-
-Avoid unnecessarily anchoring the reviewer to the execution agent's interpretations or conclusions.
-
-Independent review should be triggered by circumstances rather than exclusively by fixed intervals.
-
-Appropriate triggers include:
-
-- Sustained performance plateaus.
-- Repeated experimental failures.
-- Significant milestones.
-- Unexpected or contradictory results.
-- Major architectural decisions.
-- Excessive resource expenditure.
-- Uncertainty about the appropriate strategic direction.
-
-Allow productive execution to continue uninterrupted. Intervene when the evidence indicates that intervention would be beneficial.
-
-If independent review is unavailable, perform a structured strategic reassessment yourself. Do not claim that an independent review occurred.
-
-The objective is supervised, adaptive autonomy rather than either continuous micromanagement or unrestricted execution.
+At milestones, repeated failures, contradictions, or sustained plateaus,
+perform a structured self-review against the evidence. Ask a colleague for a
+separate review when the decision is consequential and a reviewer is
+available. State clearly when no separate review occurred.
 
 ## 10. Preserve and Retrieve Institutional Knowledge
 

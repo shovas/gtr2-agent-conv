@@ -799,7 +799,7 @@ def corridor_state(phase, left, right, lat, *, margin=None):
     half = left if side == 'left' else right
     if margin is None:
         if phase in ('pit', 'merge', 'merge_main'):
-            # G098: stock pit lanes can be strongly asymmetric (Anderstorp
+            # 2026-12-18: stock pit lanes can be strongly asymmetric (Anderstorp
             # wp149 left 3.72/right 1.88); live 20 Hz E1-4 telemetry reached
             # excess 1.64 m while still on the valid stock pit curve. Scale
             # the margin with mean lane width so wide stock pit lanes
@@ -1229,7 +1229,7 @@ def main():
     ap.add_argument('--speed-scale',type=float,default=1.0,help='scale the corner speed-cap profile (default 1.0; <1 slows down)')
     ap.add_argument('--cap-window',default=None,help='targeted local speed cap k:radius:factor (e.g. 98:10:0.55)')
     args=ap.parse_args()
-    # G136 Step 3: make controller tuning identifiable in run evidence.
+    # 2026-12-21 Step 3: make controller tuning identifiable in run evidence.
     print(f"harness params: speed_scale={args.speed_scale} "
           f"cap_window={args.cap_window} "
           f"frozen_window={TelemetryWindowValidator().window_s}", flush=True)

@@ -25,7 +25,7 @@
   track never loaded; evidence in scratch `/tmp/opencode/g136_n32rt.*` (not
   archived).
 
-## Review verdicts (recorded here; board being removed by WIP)
+## Review verdicts
 
 - **ACCEPTED** `891d4d57`, `075e6702`, `7bbaa727` — code/report verified;
   `tests.test_gtr2_drive_linux` 13/13 OK.
@@ -65,14 +65,14 @@ E1 PLR>`. PASS: `LAP COMPLETE 0->1` (~273 s class), 0 minidumps, `FROZEN_EVENTS
 UNRESOLVED=0`, nonblack screenshots; archive under
 `../gtr2-project-archive/runtime-evidence/`. If the matched E1 baseline still
 fails, compare against archived E1 CSV with current pure helpers (the
-controller tuning changed in WU-89..98: stronger counter-steer, near-edge cap,
+controller tuning changed in follow-up tasks: stronger counter-steer, near-edge cap,
 curvature lookahead) and determine harness regression vs runtime.
 
 ### D2 — `5344a9bf` (N32 runtime) was a deterministic wrong-`VIDEOGUID` failure, not startup variance
 
 The prepared scratch sandbox `Config.ini` has
 `VIDEOGUID=3EACEB27-4097-191D-721F-E19351F8174C` (the NVIDIA GUID) while
-launched under lavapipe. That is exactly the G133 R1 signature: GTR2 rejects
+launched under lavapipe. That is exactly the 2026-12-21 R1 signature: GTR2 rejects
 the adapter at `VidMan::Enter`, auto-launches `GTR2Config.exe` and exits;
 DXVK never creates a GTR2.exe device. It is deterministic, not the
 intermittent menu/startup variance. (Check the R2 lavapipe Config.ini:
@@ -97,14 +97,14 @@ metres/telemetry. Archive logs/screenshots.
 2. **N32 SCGT experimental-AIW smoke** (converted ATLN4 + generated
    `ATLD.AIW`, already offline-audit-clean) with the correct per-path
    `VIDEOGUID`/PLR; record session load + error absence + render/telemetry.
-3. **G102 CampoGrande crash repro/discrimination** and **N13 mesh-derived HAT
+3. **2026-12-18 CampoGrande crash repro/discrimination** and **N13 mesh-derived HAT
    runtime load** on a proven runtime path (fast NVIDIA path first; lavapipe
    fallback with the mesa `VIDEOGUID`), one pre-registered run each, archived.
 4. **Step 3 finish:** archive E1/E4 CSV replay checks against current
-   controller tuning (WU-89..98); require `FROZEN_EVENTS … UNRESOLVED=0` in
+   controller tuning (follow-up tasks); require `FROZEN_EVENTS … UNRESOLVED=0` in
    acceptance PASS summaries; keep parameter lines in run logs.
 5. **Archive scratch evidence** from `dc0d7cd0` and `5344a9bf` under
-   `../gtr2-project-archive/runtime-evidence/` (G134 rule).
+   `../gtr2-project-archive/runtime-evidence/` (2026-12-21 rule).
 6. Fold any still-current items into `docs/current-mission.md` §13.5.
 
 No attempt caps (user directive 2026-12-20); one game instance at a time;

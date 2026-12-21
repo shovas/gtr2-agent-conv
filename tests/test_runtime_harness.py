@@ -98,7 +98,7 @@ class ControllerHardenTest(unittest.TestCase):
         # pit right width 1.88 lat -3.20 (excess 1.32 < 1.5), main left width
         # 5.45 lat +7.33 (excess 1.88 < 2.0), box spawn off-centerline ignored.
         self.assertFalse(gd.corridor_state('pit', 3.72, 1.88, -3.20)['off_lane'])
-        # G098 E1 attempt4 live stock pit transient at wp149: lat -3.51 m,
+        # 2026-12-18 E1 attempt4 live stock pit transient at wp149: lat -3.51 m,
         # right half-width 1.875 m, excess 1.635 m; wide asymmetric pit lane
         # uses width-aware margin 2.5m so valid stock driving does not false
         # positive as off_track_corridor.
@@ -108,7 +108,7 @@ class ControllerHardenTest(unittest.TestCase):
         self.assertAlmostEqual(e1_live['excess'], 3.51 - 1.875, places=2)
         self.assertIsNone(gd.off_track_corridor_failure(
             'pit', 149, -628.4, -1.4, -3.51, 3.717, 1.875))
-        # Same pose under the old fixed 1.5m G096 margin would have failed;
+        # Same pose under the old fixed 1.5m 2026-12-18 margin would have failed;
         # genuine wide excursion beyond the redesigned 2.5m margin still does.
         self.assertTrue(gd.corridor_state(
             'pit', 3.717, 1.875, -3.51, margin=1.5)['off_lane'])

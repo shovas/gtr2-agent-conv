@@ -154,7 +154,7 @@
       "hypotheses": ["cell4b wall contact, physics failure, or AI inability explain the observed telemetry"],
       "techniques": ["forensic trace review", "mapping identity and cadence checks", "PLR/control audit", "positive and negative runtime controls"],
       "reconsider_when": ["only after telemetry mapping, cadence, control settings, and input validity are independently verified"],
-      "source": {"file": "negative-results-index.md", "heading": "13. Playability Phase 0 forensic audit — cell4b wall hypothesis refuted, controller deadlock + telemetry map artifact (2026-12-18, G088)"}
+      "source": {"file": "negative-results-index.md", "heading": "13. Playability Phase 0 forensic audit — cell4b wall hypothesis refuted, controller deadlock + telemetry map artifact (2026-12-18, 2026-12-17)"}
     }
   ]
 }

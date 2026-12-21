@@ -114,7 +114,7 @@ def _shared_mas_names() -> set[str]:
 
 def _full_material_closure(package: Path, content_dir: Path | None,
                            trk_mesh_refs: set[str]) -> dict:
-    """Full TRK-referenced material/texture closure audit (G100).
+    """Full TRK-referenced material/texture closure audit (2026-12-18).
 
     Follows every unique TRK MeshFile reference (not an alphabetical sample),
     classifies stock shared skybox/std refs separately, parses every

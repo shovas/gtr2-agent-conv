@@ -74,7 +74,7 @@ class HatSafetyTest(unittest.TestCase):
             self.assertGreater(area2, 1e-6, (a, b, c))
 
     def test_adjacent_triangles_g110_needle_reproducer(self):
-        # G110: the edge-ratio limit cannot reject a candidate whose third edge
+        # 2026-12-18: the edge-ratio limit cannot reject a candidate whose third edge
         # is within 2R by triangle inequality; this is a documented limitation,
         # not a claim of runtime cause.
         points = [(0, 0, 0), (100, 0, 0), (-100, 0, 1)]
@@ -110,7 +110,7 @@ class HatSafetyTest(unittest.TestCase):
             self.assertFalse(needle, tri)
 
     def test_adjacent_triangles_quality_rank_keeps_all_thin_shortage(self):
-        # G110: if all nearby candidates are thin, do not force a cutoff that
+        # 2026-12-18: if all nearby candidates are thin, do not force a cutoff that
         # leaves holes; report/keep the shortage (here: only needle exists).
         points = [(0, 0, 0), (100, 0, 0), (-100, 0, 1)]
         quality = media_tool.hat_adjacent_triangles(
@@ -166,7 +166,7 @@ class HatSafetyTest(unittest.TestCase):
         self.assertEqual(media_tool.hat_adjacent_triangles([], rank="coverage_preserve"), [])
 
     def test_mesh_generation_coverage_preserve_matches_g110_metrics(self):
-        # G113/WU-47: opt-in coverage_preserve should reproduce reported metrics
+        # 2026-12-19/task: opt-in coverage_preserve should reproduce reported metrics
         # on archived Anderstorp/Donington inputs (no default change).
         cases = [
             {
@@ -221,7 +221,7 @@ class HatSafetyTest(unittest.TestCase):
             self.assertEqual(m["degenerate_leaves"], 0)
             self.assertEqual(m["needle_leaves"], case["expect"]["needles"])
             self.assertAlmostEqual(m["max_span"], case["expect"]["max_span"], places=3)
-            # coverage metric (XZ barycentric) must match WU-47
+            # coverage metric (XZ barycentric) must match task
             covered = 0
             grid = {}
             for t in cov:
@@ -271,7 +271,7 @@ class HatSafetyTest(unittest.TestCase):
             self.assertGreaterEqual(covered, base_cov)
 
     def test_xz_containment_gap_and_overpass_limitations(self):
-        # G110: XZ containment can be fooled by a spanning triangle over an
+        # 2026-12-18: XZ containment can be fooled by a spanning triangle over an
         # empty gap, and stacked overpass surfaces share XZ. These are
         # diagnostic limitations, not coverage proof.
         def bary(px, pz, a, b, c):

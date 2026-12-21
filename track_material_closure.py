@@ -22,7 +22,7 @@ IMAGE_EXTENSIONS = ('.dds', '.tga', '.bmp', '.png', '.jpg', '.jpeg')
 RESOLVER_VERSION = 'track-material-resolver-v2-20261218'
 
 # Same-role/family fallback mappings for source assets absent from the whole
-# read-only Formula Truck corpus (G100 §2.1).  Targets must already exist in
+# read-only Formula Truck corpus (2026-12-18 §2.1). Targets must already exist in
 # the package/content texture index.  Fields are remapped length-preservingly;
 # no image data is fabricated.
 FALLBACK_TEXTURE_MAP = {

@@ -725,7 +725,7 @@ class SentinelWaypointNormalizationTest(unittest.TestCase):
         self.assertEqual(out3, with157)
 
     def test_noop_when_no_pitbox_candidate_near_team0(self):
-        # Planner #29/#29.2 edge case: if no branch>=106 pitbox waypoint is
+        # historical edge case: if no branch>=106 pitbox waypoint is
         # near TeamIndex0 PitPos, synthesis must leave the AIW byte-identical
         # (explicit no-op, no invented fallback).
         prepared = self._prepared()

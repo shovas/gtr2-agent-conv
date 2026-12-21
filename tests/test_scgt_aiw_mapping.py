@@ -507,7 +507,7 @@ class ScgtAiwMappingTest(unittest.TestCase):
             cycles[name] = report["main_cycle_waypoints"]
             checked += 1
         self.assertGreaterEqual(checked, 27)
-        # D/W pairs share topology and wp_score field0 sequences (G132).
+        # D/W pairs share topology and wp_score field0 sequences (2026-12-20).
         for a, b in [("atld.aiw", "atlw.aiw"), ("chtd.aiw", "chtw.aiw"),
                      ("sebd.aiw", "sebw.aiw"), ("octd.aiw", "octw.aiw"),
                      ("dnld.aiw", "dnlw.aiw")]:

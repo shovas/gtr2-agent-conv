@@ -266,12 +266,12 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   mismatch` before render (flag clearing required). A malformed variant build
   (TRK brace truncation) crashed pre-render at `0x45c793` empty HAT and was
   discarded. Pit-spot `No pit-spot assigned` warning reproduced on Velopark
-  cell 3 (track-dependent; absent cell 2 Anderstorp). Planner #13 offline
+  cell 3 (track-dependent; absent cell 2 Anderstorp). review offline
   diff: converted AIW PITS byte-identical to GSC source; source lacks
   `TeamIndex=51` player sentinel (present 34/34 stock GTR2 AIW PITS; 0/13 GSC,
   0/145 AMS, 5/39 RF1) and lacks `PitOrder`/`NumberSharingPit` (32/34 stock);
   prior RE player id 0x33 lookup index 51 empty -> assign 0x403620 returns 0
-  -> driver.cpp 898 warning. Converter fix 2026-12-16 (planner #14–#17):
+  -> driver.cpp 898 warning. Converter fix 2026-12-16 (review):
   `track_to_gtr2._normalize_aiw_pit_sentinel()` appends stock-shaped
   `TeamIndex=51` (PitPos/PitOri from last team; 3x zero GarPos/GarOri/
   ScrPos/ScrOri matching 34/34 stock sentinel shape; record-only diff;
@@ -281,7 +281,7 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   source team blocks lack optional Scr fields so sentinel-only Scr affects
   `validate_aiw_grid_pits` SCR-count check; track audit does not use it).
   Full-lap attempts cell4/cell4b did not reach `LAP COMPLETE` (pit-exit turn;
-  main wp146 stop; not a converter claim); 2/4 attempts spent. Planner #18
+  main wp146 stop; not a converter claim); 2/4 attempts spent. review
   sentinel-only runtime attempt 1: AIW TeamIndex=51 count 1 (sha
   `1ee1b9fd...`), GDB unchanged (no PitOrder/NumberSharingPit), session loaded
   (0 minidumps, 97.4% non-black) but trace still 1 `No pit-spot assigned` ->
@@ -289,10 +289,10 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   alone; evidence `runtime-evidence/velopark-pit-sentinel-cell5-20261216/`.
   Pit-in attempt 2 (paired GDB PitOrder+NumberSharingPit, source-derived 17
   entries, regen keys once/other bytes unchanged) also persisted warning ->
-  config synthesis stopped per planner #19.4/#21; prototype intentionally
+  config synthesis stopped per review; prototype intentionally
   next debugger breakpoint on 0x403620 assignment.
 
-### Pit-spot assignment debugger session (2026-12-16, planner #23)
+### Pit-spot assignment debugger session (2026-12-16, review)
 
 - **Target/method:** unpatched stock `GTR2.exe` SHA-256
   `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`
@@ -337,14 +337,14 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   from live tokens; not yet verified how Wine/GTR2 registers branch157
   waypoint (exact pointer fields/order) or whether adding a synthetic branch
   157 waypoint removes warning. Next bounded fix class: companion sentinel
-  waypoint branch id 157 (not another GDB key); pending planner/new
+  waypoint branch id 157 (not another GDB key); pending new
   hypothesis. Evidence
   `../gtr2-project-archive/runtime-evidence/velopark-pit-debugger-cell8-20261216/`
   (summary.json, cell8/cell9 gdb logs/scripts/traces/run logs).
   Flaky `test_incremental_car_conversion` timing assertion recorded in
   `docs/testing-protocol.md`.
 
-### Branch-157 sentinel waypoint census and synthesis (2026-12-16, planner #24–#26)
+### Branch-157 sentinel waypoint census and synthesis (2026-12-16, review)
 
 - **Stock census (34 GTR2 AIWs):** 27 files have exactly one waypoint with
   wp_branchID=157 (base pitbox branch 106); 6 have one with branchID=165
@@ -377,7 +377,7 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   reserved; debugger sessions 2/<=4; full-lap 2/4. Evidence
   `runtime-evidence/velopark-pit-branch157-cell10-20261216/` (summary,
   branch157_stock_census.json, regen report, trace/screenshots).
-- **Planner #29 edge case:** base-candidate selection requires branch>=106
+- **review edge case:** base-candidate selection requires branch>=106
   waypoint within 1.0 m x/z of TeamIndex0 PitPos (census basis: 34/34 stock
   nearest TeamIndex0 pitbox waypoint x/z distance = 0.0000 m; 1.0 m gate
   conservative); no candidate -> explicit
@@ -404,12 +404,12 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
   re-measure any runtime acceptance claim.
 
 
-### G102 FT-R2 attempt 2 crash triage — monitor-slot loop 0x51d550/0x51d61f (2026-12-18; offline, no runtime)
+### 2026-12-18 FT-R2 attempt 2 crash triage — monitor-slot loop 0x51d550/0x51d61f (2026-12-18; offline, no runtime)
 
 - **Target identity:** GTR2.exe sha256 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f` (3,541,504 bytes; PE imagebase 0x400000, size 0xba9000). This run loaded at base 0x500000 (delta +0x100000). All addresses below are PE static VAs; runtime = static +0x100000 in this dump. Raw unwind/context: minidump exception stream `ThreadContext` at file RVA `0x64c2` (size `0x2cc`); do not confuse with ThreadList thread-0 context at `0x4c2`. Dump: `runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/GTR2_1.1000-20261218-062333-212-216.dmp`; compact report `crash_triage/crash_report.json`.
 - **Exception/context:** code `0xc0000005`, read address `0x54`, EIP runtime `0x61d61f` = static `0x51d61f` = RVA `0x11d61f`, module GTR2.exe. Registers: EAX `0xa46868` (runtime static global 0x946868; left from 0x51cfe0 slot-0 return), EBX 0, ECX `0x120fbc0`, EDX 0, ESI `0x120fbf0`, EDI `0x8046b0` (= driver `0x8006a0` + `0x4010`), EBP `0x801340` (= driver+0xca0), ESP `0x120fa2c`, EFLAGS `0x10202`. Stack near ESP: return to `0x4338d9` at `0x120fd50` (call site 0x4338d4), caller's return `0x4727fb` at `0x120fd5c`, stack locals include `Ferrari 360 Modena` at `0x120fa50` and `Campo Grande` at `0x120fa90` (from 0x51d070).
 - **Crash site/function 0x51d550:** state-5 session monitor UI update; `0x4336f0` writes state 5 (`[0x944608]`) and at `0x4338a0` checks `475e40(0x94d118)` (state 0 in dump -> false), then `431e90(0x700688)` (byte `[0x6e0cb4]=1`, driver+0x39e4=0 != -1 -> true), then `[0x947e48]!=0` (runtime 0xa47e48 = 0x1e9bad4c) -> calls `0x51d4b0(ecx=0x956960)` and `0x51d550(ecx=0x956960)`. In `0x51d550`: `edi=[0x6fe28c]` (runtime 0x7fe28c = 0x8006a0); calls `0x51d070(ecx=UI, arg1=local+8, arg2=driver)` to fill driver/track fields; calls `0x5764a0(ecx=driver+0xa90, 0, ...)`; `esi=local 0x1c4`, `edi += 0x4010`; 4-iteration loop (`ebx=0..3`, `cmp $4` at 0x51d669): calls `0x51cfe0(ecx=UI, index=ebx, out=esi-0x30, driver)`, reads float `-0x3c(%edi)` (driver+0x3fd4+i*0xfc), `edx=[edi]` (driver+0x4010+i*0xfc), fault at `0x51d61f mov eax,[edx+0x54]`, then uses `ecx=[edx+0x54]`, `[ecx]` char* string (default `0x66bc50` empty), byte `[ecx+0x2c]-0x12`, byte `[edi-0x30]` (driver+0x3fe0+i*0xfc), and byte `[driver+0xca0+i*0x128]==0`; records stride 0x64; finally loops UI vector `[0x956960]` calling `0x51cc80`. Assert helper `0x66e9cc` string "invalid vector<T> subscript" at 0x51d53e/0x51d6ad.
 - **Dump memory map/facts:** `[0x7fe28c]=[0x7fe284]=0x8006a0` (static 0x7006a0? runtime relocated; module static global 0x6fe28c -> runtime 0x7fe28c; object at runtime 0x8006a0). Active vehicle count `[0x6e0ca8]=1`; active table at 0x6fe290 first entry 0x8006a0. Driver strings: +0x5538 `Ferrari 360 Modena`, +0x5578 `JMB Racing`; +0x39e4=0; +0x5845=0. Gate `[0x947e48]` (runtime 0xa47e48) = 0x1e9bad4c. UI object `0x956960` runtime 0xa56960: vector [0x328bf18,0x328bf1c) count 1, element 0x3281bf0. Monitor-slot pointer words at `driver+0x4010+i*0xfc`: runtime 0x8046b0, 0x8047ac, 0x8048a8, 0x8049a4 -> all **0**. Adjacent 0xfc-stride wheel/tire state region: 0x5841f0 copies four wheel states (bases driver+0x3f14, +0x4010, +0x410c, +0x4208) via helper 0x57ee80; 0x591250 copies back via 0x57eed0; 0x5812ac/0x58155a loops process same four bases; 0x581980 resolves `fl_spindle`/`fr_spindle`/`rl_spindle`/`rr_spindle`; runtime fields at 0x3fd4/0x40d0/0x41cc/0x42c8=1.0; note the slot pointer addresses coincide with this region's 0xfc boundaries (0x4010=wheel-1 base), so the expected object type/aliasing is unresolved and must be checked in follow-up.
 - **Null expected elsewhere:** remaining readers of the same 4-slot pointer array guard null: `0x4665f3/0x46661c` loop 4 slots `0x4010+i*0xfc` with `cmp edi,ecx` null checks before `[ecx+0x54]/[ecx+0x2c]`; `0x527d8a/0x527db5/0x527de0/0x527e0b` read slots 0..3 at 0x4010/0x410c/0x4208/0x4304 with `test ecx,ecx` null checks. `0x51d550` is the only found reader without a null guard. No direct store to displacement 0x4010 exists in GTR2.exe .text (raw scan: 6 occurrences at 0x4665f6/0x46661f/0x51d600/0x527d8c/0x5842c0/0x59135a, all reads/lea/copy-source), so the populator/writer (copy/initializer/indirect path) is an open blocker.
-- **Experiments/controls/negative:** G100 load validation holds (0 CUBE/TRK/material errors; Game::Restart/PlayerFile::Restart; valid fresh HAT); crash precedes driver click (~1.5s after Restart/HAT; grid screenshot shows crash dialog over frozen monitor); no HAT error; no Wine/DXVK error in gtr2.log; no stale process. Rejected as cause: attempt-1 material/texture closure, HAT validity, script click, driver telemetry false positive (telemetry failed only because process had already exited). Content GDB differences recorded (Filter Properties=FTruck *, PitStopStrategies, Max Vehicles 34 vs stock 28; missing PitOrder/NumberSharingPit/SettingsCopy/SettingsAI/grip keys) but E5 Velopark passed monitor/start-driving with Filter Properties=StockV8 * + converted BMW so that alone is not causal; no GDB parser/link to slot allocation proven. Confidence: high for crash mechanism and null data; root cause/writer open.
-- **Status/next:** offline triage bounded stop for Planner review; no binary patch, no package/config edit, no runtime launch. Next discriminating offline test: locate populator/allocator of the four slot objects and verify GDB/session race; future stock-session dump comparison only if a fresh runtime budget is explicitly granted.
+- **Experiments/controls/negative:** 2026-12-18 load validation holds (0 CUBE/TRK/material errors; Game::Restart/PlayerFile::Restart; valid fresh HAT); crash precedes driver click (~1.5s after Restart/HAT; grid screenshot shows crash dialog over frozen monitor); no HAT error; no Wine/DXVK error in gtr2.log; no stale process. Rejected as cause: attempt-1 material/texture closure, HAT validity, script click, driver telemetry false positive (telemetry failed only because process had already exited). Content GDB differences recorded (Filter Properties=FTruck *, PitStopStrategies, Max Vehicles 34 vs stock 28; missing PitOrder/NumberSharingPit/SettingsCopy/SettingsAI/grip keys) but E5 Velopark passed monitor/start-driving with Filter Properties=StockV8 * + converted BMW so that alone is not causal; no GDB parser/link to slot allocation proven. Confidence: high for crash mechanism and null data; root cause/writer open.
+- **Status/next:** offline triage bounded stop for review; no binary patch, no package/config edit, no runtime launch. Next discriminating offline test: locate populator/allocator of the four slot objects and verify GDB/session race; future stock-session dump comparison only if a fresh runtime budget is explicitly granted.

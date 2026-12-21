@@ -3,7 +3,7 @@
 
 This module NEVER launches GTR2, Wine, Xvfb, umu-run, or any game process.
 It classifies known blocker conditions from read-only environment facts so
-agents do not repeat G116-G129/G102-class runtime failures blindly.
+agents do not repeat 2026-12-20-2026-12-20/2026-12-18-class runtime failures blindly.
 
 Usage:
   python3 runtime_harness.py --classify
@@ -17,7 +17,7 @@ import os
 import re
 from pathlib import Path
 
-# Driver version is informational only (G135): the Dec 20-21 "environment
+# Driver version is informational only (2026-12-21): the Dec 20-21 "environment
 # regression" was menu-idle plus buffered trace, and the archived working
 # Dec 16-18 logs already report 580.196.11. No driver is known-bad.
 KNOWN_BAD_NVIDIA_DRIVERS = {}
@@ -190,7 +190,7 @@ def classify_runtime_preflight(
         add("d3d9_override", "ok", "d3d9 override indicates native DXVK", value=d3d9_override)
     elif ov in ("b", "builtin") or "d3d9=b" in ov:
         add("d3d9_override_wined3d", "error",
-            "d3d9=b/wined3d selected; known G129 no-render under Xvfb (video init failure)",
+            "d3d9=b/wined3d selected; known 2026-12-20 no-render under Xvfb (video init failure)",
             value=d3d9_override)
     else:
         add("d3d9_override", "warn", "unrecognized d3d9 override", value=d3d9_override)
@@ -226,12 +226,12 @@ def classify_runtime_preflight(
         else:
             add("display", "error", "display is empty", value=display)
 
-    # UMU/Proton steamrt (G127A/G128 local-state blocker)
+    # UMU/Proton steamrt (2026-12-20 local-state blocker)
     if umu_steamrt_path is not None:
         p = umu_steamrt_path
         if p.is_symlink() and not p.exists():
             add("umu_steamrt_symlink_broken", "error",
-                "UMU steamrt symlink target missing (G128 stale-symlink class)",
+                "UMU steamrt symlink target missing (2026-12-20 stale-symlink class)",
                 path=str(p), target=os.readlink(p))
         elif not p.exists():
             add("umu_steamrt", "error", "UMU steamrt path missing", path=str(p))
@@ -239,7 +239,7 @@ def classify_runtime_preflight(
             manifest = p / "toolmanifest.vdf"
             if not manifest.exists():
                 add("umu_steamrt_toolmanifest", "error",
-                    "UMU steamrt missing toolmanifest.vdf (G128 blocker)",
+                    "UMU steamrt missing toolmanifest.vdf (2026-12-20 blocker)",
                     path=str(p), manifest=str(manifest))
             else:
                 add("umu_steamrt", "ok", "UMU steamrt path has toolmanifest.vdf", path=str(p))
@@ -299,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--display", default=os.environ.get("DISPLAY"))
     ap.add_argument("--d3d9-override", default=None, help="e.g. d3d9=n or d3d9=b")
     ap.add_argument("--icd-path", action="append", default=[], help="ICD json file or dir (repeatable)")
-    ap.add_argument("--umu-steamrt-path", default=None, help="UMU steamrt dir to check for toolmanifest.vdf (G128)")
+    ap.add_argument("--umu-steamrt-path", default=None, help="UMU steamrt dir to check for toolmanifest.vdf (2026-12-20)")
     args = ap.parse_args(argv)
 
     if not args.classify:

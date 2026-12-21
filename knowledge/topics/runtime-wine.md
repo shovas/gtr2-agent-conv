@@ -70,7 +70,7 @@ non-fatal `ExtDriver-ShiftR_M.lma`/GMT-EFX diff warnings; no FootController or
 global-material error. `GTR2.exe` SHA-256
 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f` equals the
 stock reference, so the historical `0x458080` binary patch was not used/needed
-on this path. Cell 2 outcome (planner #8 a): converted-car assets render fine;
+on this path. Cell 2 outcome (review a): converted-car assets render fine;
 the black frame is converted-track-specific. Evidence:
 `../gtr2-project-archive/runtime-evidence/converted-bmw-anderstorp-20261216/`
 and `.../converted-velopark-20261216/`. **Cell 3 / N35 resolved 2026-12-16:**
@@ -85,10 +85,10 @@ minidumps; HAT valid `48,241/63,713/29,757`). Root cause was the GSC/rFactor
 TRK byte-identical to runtime variant, other files = v4). Evidence:
 `../gtr2-project-archive/runtime-evidence/converted-bmw-velopark-skybox-cell3-20261216/`.
 Pit-spot warning `No pit-spot assigned` reproduced on Velopark cell 3 (absent
-cell 2 Anderstorp); planner #13 offline diff narrowed it to source-side
+cell 2 Anderstorp); review offline diff narrowed it to source-side
 Velopark AIW/GDB schema (converted PITS byte-identical to GSC source; source
 lacks `TeamIndex=51` present 34/34 stock GTR2 AIW PITS and lacks
-`PitOrder`/`NumberSharingPit`, 32/34 stock). Converter fix (planner #14–#17):
+`PitOrder`/`NumberSharingPit`, 32/34 stock). Converter fix (review):
 `track_to_gtr2._normalize_aiw_pit_sentinel()` appends stock-shaped
 `TeamIndex=51` (last-team PitPos/PitOri + 3x zero Gar/Scr placeholders
 matching 34/34 stock shape; record-only diff; idempotent; loose+archive AIW
@@ -99,7 +99,7 @@ confirmed sentinel fired once (`TeamIndex=51` count 1, AIW sha256
 on the cell-3 combo loaded/rendered and shifted gear but did not reach
 `LAP COMPLETE`: cell4 stalled at final pit-exit turn, cell4b exited pit at
 t=143.6 then stopped at main wp146 (123,-279) after 3 unstick cycles; level 7
-and pit-in runtime remain open. Planner #18 sentinel-only attempt 1:
+and pit-in runtime remain open. review sentinel-only attempt 1:
 AIW `TeamIndex=51` count 1 (sha `1ee1b9fd...`), GDB unchanged (no
 PitOrder/NumberSharingPit), session loaded (0 minidumps, 97.4% non-black) but
 trace still 1 `No pit-spot assigned` -> fallback triggered; next single
@@ -108,7 +108,7 @@ variable is GDB `PitOrder`/`NumberSharingPit` alone; evidence
 (GDB PitOrder+NumberSharingPit paired synthesis prototype derived from AIW
 regular TeamIndex 0..16, stock parity 32/34 paired/32/32 co-occur/Vehicles=2)
 also failed: session loaded (0 minidumps, 97.4% non-black) but trace still 1
-`No pit-spot assigned`; per planner #19.4/#21 config synthesis stopped and
+`No pit-spot assigned`; per review config synthesis stopped and
 prototype intentionally reverted/not shipped; next debugger breakpoint on
 0x403620 assignment; evidence `runtime-evidence/velopark-pit-order-cell6-20261216/`.
 Evidence
@@ -278,7 +278,7 @@ from a working prefix, or make the configurator render (needs a Vulkan-enabled W
 
 Sources: `docs/gtr2-wine-runtime-quickstart.md`, `tools/gtr2_wine_env.py`, `runtime_sandbox.py`, `docs/wine-runtime-bootstrap.md`, historical `docs/runtime-validation.md`, `docs/wine-runtime-guide.md`, `docs/gtr2-runtime-setup.md`, `docs/runtime-acceptance-plan.md`.
 
-## Playability Phase 0 forensic audit (2026-12-18, guidance G088)
+## Playability Phase 0 forensic audit (2026-12-18, guidance 2026-12-17)
 
 Read-only audit before Phase 1 runtime attempts (0 attempts spent; evidence
 `../gtr2-project-archive/runtime-evidence/playability-forensic-20261217/`):
@@ -329,11 +329,11 @@ Read-only audit before Phase 1 runtime attempts (0 attempts spent; evidence
   control under standalone Wine (fresh scratch PLR documented preset,
   telemetry sanity guard, separate stock attempts <=4); E2 scratch
   `No AI Control="0"` AI-control test; E3 skipped unless converted GTL track
-  reconstructed; E4/E5 converted-content laps require board pre-registration
-  + explicit planner/user budget direction (attempt 4 reserved; pit-in 4/4
+  reconstructed; E4/E5 converted-content laps require pre-registration
+  + explicit user budget direction (attempt 4 reserved; pit-in 4/4
   closed unchanged). See `phase1_preregistration.json`.
 
-## N41/PLAY-1 Phase 1 E1 stock full-lap control PASS (2026-12-18, guidance G088)
+## N41/PLAY-1 Phase 1 E1 stock full-lap control PASS (2026-12-18, guidance 2026-12-17)
 
 Under standalone Wine 11.22 + DXVK, stock Ferrari 360 Modena + stock Anderstorp
 GP (`3ANDERSTORP.trk` + `3Anderstorp.AIW`) completed an automated full lap on
@@ -352,35 +352,35 @@ nonblack 95.2–97.6%, CSV path 4,156.3 m. Evidence:
 (`summary.json`, CSV/out/trace/log/screenshots/PLR/setup). This re-establishes
 the stock scripted full-lap control baseline under the current runtime. Wine
 evidence, not native Windows; converted-content playability remains unproven.
-**Guidance G101** (published 2026-12-18 06:13:36, ACTIVE, supersedes
-G100/G099/G098/G097/G096/G095/G094/G093/G092/G091/G090/G089/G088) verified
-G100 offline remediation and authorized the single final FT-R2 attempt 2/<=2
-with the G100-repaired CampoGrande candidate; attempt 2 was launched and
+**Update from 2026-12-18** (published 2026-12-18 06:13:36, ACTIVE, supersedes
+2026-12-18) verified
+2026-12-18 offline remediation and authorized the single final FT-R2 attempt 2/<=2
+with the 2026-12-18-repaired CampoGrande candidate; attempt 2 was launched and
 FAILED after load (client crash/minidump; below), consuming the last FT-R2
 attempt -> **FT-R2 2/<=2 spent, 0 remaining; no retry**; E1 4/<=4/E5 4/4/
-pit-in/E2/E4/FT-R1/R3 unchanged. **Guidance G100** (04:58:12, SUPERSEDED) had
-directed offline-only remediation and frozen attempt 2 accepts G099
+pit-in/E2/E4/FT-R1/R3 unchanged. **Update from 2026-12-18** (04:58:12, SUPERSEDED) had
+directed offline-only remediation and frozen attempt 2 accepts 2026-12-18
 FT-R2 attempt 1/<=2 FAIL as a converted CampoGrande material/texture-closure
 defect and directs offline-only active texture resolver/provenance + 15-name
 stage-2 compatibility map + full TRK-referenced closure audit + CampoGrande
 rebuild/bounded sweep; **no runtime launch; FT-R2 attempt 2 remains FROZEN/
-unspent**; E1 4/4/E5 4/4/pit-in/E2/E4/FT-R1/R3 unchanged. **Guidance G099**
+unspent**; E1 4/4/E5 4/4/pit-in/E2/E4/FT-R1/R3 unchanged. **Update from 2026-12-18**
 (04:25:30, SUPERSEDED) had granted FT-R2 attempt 1/<=2; attempt 1 FAILED at
 converted-track load (`CUBE error loading TRK ... Error loading global material
 FL_PADDOCKGLOW`, before driving run; below), conservatively consuming attempt 1.
-**Guidance G098** (04:10:30, SUPERSEDED) had accepted E1-4 false-positive
-classification and directed the offline corridor fix; **Guidance G097**
+**Update from 2026-12-18** (04:10:30, SUPERSEDED) had accepted E1-4 false-positive
+classification and directed the offline corridor fix; **Update from 2026-12-18**
 (03:56:30, SUPERSEDED) had accepted N36–N40 offline closure and granted E1-4
 then if PASS FT-R2 (E1-4 FAILed on corridor false positive, FT-R2 then not
 launched). E5 Velopark 4/4 exhausted/no-retry, pit-in 4/4 closed, FT-R1/R3
-remain pending/unspent. **G096** (02:15:30, SUPERSEDED) had resolved E5
-failure/no-retry and offline hardening/N37–N40 resume; **G095** resolved HAT
-path/authorized single E5 launch; **G094** accepted E4 PASS/conditional E5.
+remain pending/unspent. **2026-12-18** (02:15:30, SUPERSEDED) had resolved E5
+failure/no-retry and offline hardening/N37–N40 resume; **2026-12-18** resolved HAT
+path/authorized single E5 launch; **2026-12-18** accepted E4 PASS/conditional E5.
 Hardened E1 regression attempt 2 (2026-12-18) FAILed on a harness validator
 false positive; attempt 3/<=4 PASSed with byte-identical E1 PLR; attempt 4
-G097 FAILed on G096 corridor threshold false positive (below).
+2026-12-18 FAILed on 2026-12-18 corridor threshold false positive (below).
 
-## N41/PLAY-1 Phase 1a offline harness hardening (2026-12-18, guidance G090)
+## N41/PLAY-1 Phase 1a offline harness hardening (2026-12-18, guidance 2026-12-18)
 
 Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
 `tests/test_runtime_harness.py` + `tests/test_plr_bindings.py`:
@@ -424,7 +424,7 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
   Calibration `601b3e8` tolerates game-frame cadence while rejecting
   teleports; stock E1 attempts 2/<=4 used; converted full-lap 3/4 + attempt 4
   reserved, pit-in 4/4 unchanged.
-- **G091+G092 offline corrections applied (2026-12-18, tests expanded):**
+- **2026-12-18+2026-12-18 offline corrections applied (2026-12-18, tests expanded):**
   - `TelemetryWindowValidator` rolling-window frozen-position check at ~20 Hz
     wall reads over ~0.1 s game snapshots (0.6 s window, 3 consecutive failed
     windows, ~0.3 s evaluation cadence): 7 and 30 m/s snapshot-cadence motion
@@ -442,10 +442,10 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
     `FAILURE reason=telemetry_invalid phase=...`, releases inputs, closes log
     handshake via `_read_or_fail`; established mapping resolver treats
     keyword ties safely and re-resolves by expected name.
-  - Guidance current authority was **G092** at that WU (now **G101 ACTIVE**,
-    G088–G100 historical); N41 row/card/Sprint 7, negative-results index,
+  - Guidance current authority was **2026-12-18** at that WU (now **2026-12-18 ACTIVE**,
+    2026-12-17–2026-12-18 historical); N41 row/card/Sprint 7, negative-results index,
     changelogs, and testing-protocol quick counts updated. No runtime attempts
-    consumed by G091/G092 offline WU.
+    consumed by 2026-12-18 offline WU.
 - **Phase 1b hardened stock E1 regression attempt 3/<=4 PASS (2026-12-18):**
   byte-identical archived E1 PLR (`Shovas.PLR.e1` sha `c4ecbbc9...` asserted,
   `validation_problems=[]`, original sandbox PLR restored `6ae42ab9...`),
@@ -462,7 +462,7 @@ Implemented in `gtr2_drive_linux.py` / `gtr2_x11_nav.py` with quick-tier tests
   unchanged. Hardened harness is now regression-anchored; next is E2
   AI-control toggle on exact E1 PLR.
 
-## N41/PLAY-1 Phase 1b E2 AI-control bounded negative (2026-12-18, G092 §4)
+## N41/PLAY-1 Phase 1b E2 AI-control bounded negative (2026-12-18, 2026-12-18 §4)
 
 Bounded two-attempt E2 AI-control verification on the exact archived E1 PLR
 (`Shovas.PLR.e1` sha `c4ecbbc9...`, validation OK, original sandbox PLR
@@ -491,7 +491,7 @@ throttle/brake/steer/shift input was sent after the toggle**:
   used; stock E1 regression 3/<=4 (attempt3 PASS) unchanged; converted
   full-lap 3/4 + attempt 4 reserved and pit-in 4/4 closed unchanged.
 
-## N41/PLAY-1 Phase 1b E4 converted car on stock track PASS (2026-12-18, G093)
+## N41/PLAY-1 Phase 1b E4 converted car on stock track PASS (2026-12-18, 2026-12-18)
 
 **E4 attempt 1/<=2 PASS** under standalone Wine 11.22 + DXVK: converted
 Race07 BMW 320si 2008 (`GameData/Teams/BMW 320si 2008/1/00001_08_BMW_Team_UK.car`,
@@ -532,13 +532,13 @@ fidelity beyond render/lap checks, and native-Windows status. E4 accounting:
 1/<=2 used; stock E1 3/<=4; E2 2/<=2 bounded negative; **E5 Velopark reserved
 converted attempt 4 remains not authorized/unchanged**; pit-in 4/4 closed.
 
-## N41/PLAY-1 E5 Velopark offline readiness (2026-12-18, G094 conditional audit; no runtime; STOPPED BEFORE LAUNCH)
+## N41/PLAY-1 E5 Velopark offline readiness (2026-12-18, 2026-12-18 conditional audit; no runtime; STOPPED BEFORE LAUNCH)
 
 Offline re-audit/pre-registration preparation after E4 PASS; **0 runtime
 attempts spent; E5 NOT launched; converted Velopark attempt 4 remains
-reserved.** G094 strict audit result: **STOPPED BEFORE LAUNCH** because
+reserved.** 2026-12-18 strict audit result: **STOPPED BEFORE LAUNCH** because
 `HAT_Dedicated` leaf safety has 1,104/20,000 degenerate leaves while runtime
-rebuilt Log/HAT is clean (0/48,241); active HAT path is uncertain and G094
+rebuilt Log/HAT is clean (0/48,241); active HAT path is uncertain and 2026-12-18
 requires clean HAT triangle/terrain sanity with no package edits in runtime WU.
 Evidence:
 `../gtr2-project-archive/runtime-evidence/playability-e5-velopark-offline-readiness-20261218/`
@@ -577,12 +577,12 @@ identity copy).
   `thr=0.35`, `clu=0.35` (deadlock fixed); `TelemetryWindowValidator` detects
   frozen sequence; top-focus `send_key`/PLR validator available.
 - **Status:** STOPPED_BEFORE_LAUNCH_HAT_TRIANGLE_SANITY_GAP; reserved
-  converted attempt 4 stays unspent; requires fresh Planner/user decision +
+  converted attempt 4 stays unspent; requires user decision +
   offline HAT resolution (confirm active HAT path or regenerate/replace HAT
   offline) before any launch; pit-in 4/4 closed unchanged; E2 AI oracle
   remains bounded negative; Wine evidence only.
 
-## N41/PLAY-1 E5 converted BMW + Velopark attempt 4/4 FAIL (2026-12-18, G095)
+## N41/PLAY-1 E5 converted BMW + Velopark attempt 4/4 FAIL (2026-12-18, 2026-12-18)
 
 Single authorized launch of the sole reserved converted full-lap attempt
 **4/4**; **attempt consumed on launch, no retry, converted Velopark full-lap
@@ -593,7 +593,7 @@ UNPROVEN**. Evidence:
 backup, `pre_launch/VeloparkStockCar.hat.pre_e5`, `post_run_runtime_hat.gzip`,
 `drive.csv`, `drive.out`, `run.log`, `trace.txt`, `gtr2.log`, screenshots).
 
-- **HAT path resolved (G095):** client uses/rebuilds
+- **HAT path resolved (2026-12-18):** client uses/rebuilds
   `UserData/Log/HAT/VeloparkStockCar.hat`; clean pre-launch cache (sha
   `ed0e5f21...`, 1,967,796 B, counts 48,241/63,713/29,757, validate [],
   leaf 0/48,241 degenerate) was archived/removed so the client rebuilt fresh
@@ -645,9 +645,9 @@ backup, `pre_launch/VeloparkStockCar.hat.pre_e5`, `post_run_runtime_hat.gzip`,
   classify off-ground/free-fall separately in validator. Wine evidence only,
   not native Windows; converted-track playability remains unproven.
 
-## N41/PLAY-1 G096 E5-failure offline hardening (2026-12-18; no runtime attempts/package edits)
+## N41/PLAY-1 2026-12-18 E5-failure offline hardening (2026-12-18; no runtime attempts/package edits)
 
-G096 accepted the E5 attempt 4/4 failure classification and ruled **no retry**
+2026-12-18 accepted the E5 attempt 4/4 failure classification and ruled **no retry**
 under exhausted converted Velopark full-lap budget 4/4 (pit-in 4/4 closed;
 E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged). Offline WU evidence:
 `../gtr2-project-archive/runtime-evidence/playability-e5-offline-hardening-20261218/`
@@ -708,11 +708,11 @@ E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged). Offline WU evidence:
   ~9.8 (60 s budget warning; prior 52.5 s); docs/guidance/coverage green.
   Converted Velopark playability remains **UNPROVEN** (Wine evidence only; no
   Level 5–7 claim); budget 4/4 spent / no retry; resume deferred offline
-  N37–N40 queue per G096 §3.
+  N37–N40 queue per 2026-12-18 §3.
 
-## N41/PLAY-1 G098 offline corridor-margin/debounce redesign (2026-12-18; no runtime attempt)
+## N41/PLAY-1 2026-12-18 offline corridor-margin/debounce redesign (2026-12-18; no runtime attempt)
 
-- **Guidance G098 ACTIVE:** accepted E1 attempt 4/<=4 FAIL as a harness
+- **Update from 2026-12-18 ACTIVE:** accepted E1 attempt 4/<=4 FAIL as a harness
   corridor-threshold false positive on the valid stock Anderstorp pit curve;
   directed offline geometry/width-aware margin + sustained debounce + 20 Hz/
   live-rate regressions preserving E5 off-lane/free-fall; no runtime launch
@@ -737,7 +737,7 @@ E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged). Offline WU evidence:
   wp255 lat8.03 excess6.23); E1-3/E1-4/E4 archived replays 0 debounced
   failures; synthetic free-fall classified `off_surface_free_fall` at t=1.7
   speed16.78<100; extended exact-pose/left-mode/wp254/archived-E1-4 checks.
-- **G096 stock-pit dynamics review:** at Anderstorp pit k147-150 curvature
+- **2026-12-18 stock-pit dynamics review:** at Anderstorp pit k147-150 curvature
   ahead <=0.0466 < `TIGHT_TURN_CURVATURE=0.055` and side min width ahead
   >=1.875 > `NARROW_WIDTH_THRESHOLD=1.3`, so narrow lookahead (16.4 m) and
   corner cap (8.0 m/s) did not trigger; E1-3 vs E1-4 archived yaw/line
@@ -751,17 +751,17 @@ E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged). Offline WU evidence:
   (`replay_report.json`, `quick_tier.log`); E1-4 summary cross-ref added;
   archive synced **2,244 entries / 193,411,989 bytes**. E1 stock 4/<=4 spent;
   FT-R2 0/<=2 unspent/gated; E5 Velopark 4/4 and pit-in 4/4 unchanged/not
-  reusable; fresh Planner/user runtime decision required before any launch;
+  reusable; user runtime decision required before any launch;
   if none, continue deferred offline queues. Wine evidence only; no
   converted playability claim.
 
-## N41/PLAY-1 G099 FT-R2 attempt 1/<=2 FAIL — converted CampoGrande load material failure (2026-12-18; no driving run)
+## N41/PLAY-1 2026-12-18 FT-R2 attempt 1/<=2 FAIL — converted CampoGrande load material failure (2026-12-18; no driving run)
 
-- **Guidance G099 ACTIVE:** fresh separate FT-R2 attempt 1/<=2 authorized
+- **Update from 2026-12-18 ACTIVE:** fresh separate FT-R2 attempt 1/<=2 authorized
   (stock Ferrari 360 on converted Formula Truck CampoGrande full-lap) under
   RUNTIME lock/pre-registration (`1a2164f`, 04:26:26 -0500), fixed driver
   unchanged (`gtr2_drive_linux.py` sha `64794ad6...`; last code commit
-  `74b0fb5` from G098), E1 4/4/E5 4/4/pit-in closed/FT-R1/R3/preserved.
+  `74b0fb5` from 2026-12-18), E1 4/4/E5 4/4/pit-in closed/FT-R1/R3/preserved.
 - **Preflight closure (`../gtr2-project-archive/runtime-evidence/formula-truck-runtime-ft-r2-20261218/`):**
   CampoGrande materialized from read-only FormulaTruck2013 via
   `track_to_gtr2.build` (embedded `FTruck.exe` scene, 6 MAS, 1,006 TRK refs,
@@ -797,8 +797,7 @@ E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged). Offline WU evidence:
   before attempt 2. Not telemetry/PLR/HAT/controller/load-path failure.
 - **Accounting/notes:** FT-R2 attempt 1 conservatively CONSUMED/FAIL (GTR2
   attempt launched; failed before driving run); remaining FT-R2 1 attempt NOT
-  launched pending offline material/texture-closure fix + preflight/Planner
-  review (no blind retry); E1 4/4/E5 4/4/pit-in/E2/E4/FT-R1/R3 unchanged. Run
+  launched pending offline material/texture-closure fix + preflight/review (no blind retry); E1 4/4/E5 4/4/pit-in/E2/E4/FT-R1/R3 unchanged. Run
   script relative backup path cleanup trap failed after CWD change leaving
   game-saved PLR `5e06d738...`; original restored manually `6ae42ab9...`;
   future scripts must pass absolute backup path. Evidence
@@ -806,15 +805,14 @@ E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged). Offline WU evidence:
   `pre_launch_closure.json`, `package_*`, `missing_texture_scan.json`,
   `trace.txt`, `practice.png`, `run.log`, `gtr2.log`, `pre_launch/`); archive
   synced **2,261 entries / 195,305,825 bytes**; docs/matrix/coverage/topic/
-  negative-results/changelogs updated G099 ACTIVE (G088–G098 historical);
+  negative-results/changelogs updated 2026-12-18 ACTIVE (2026-12-17–2026-12-18 historical);
   no converted playability claim.
 
-## N41/N37 G100 offline material/texture-closure remediation (2026-12-18; no runtime launch; FT-R2 attempt 2 frozen)
+## N41/N37 2026-12-18 offline material/texture-closure remediation (2026-12-18; no runtime launch; FT-R2 attempt 2 frozen)
 
-- **Guidance G100 ACTIVE:** directed offline-only remediation after G099
+- **Update from 2026-12-18 ACTIVE:** directed offline-only remediation after 2026-12-18
   FT-R2 attempt 1 FAIL; no GTR2/Wine launch authorized; FT-R2 budget remains
-  1/<=2 consumed/FAIL, remaining 1 attempt frozen/unspent pending Planner
-  review of offline fix/provenance/tests.
+  1/<=2 consumed/FAIL, remaining 1 attempt frozen/unspent pending review of offline fix/provenance/tests.
 - **Implementation:** `gmt_format.material_texture_records` gate-aware active
   texture-record parser (C-string first NUL; GSC/Reiza stale bytes after NUL
   ignored; gate>1 172+4+count*4+8 stride); `gsc_stage_compat.py` versioned
@@ -855,24 +853,24 @@ E1 3/<=4, E2 2/<=2, E4 1/<=2 unchanged). Offline WU evidence:
   g100_formula_truck_20261218/` (`aggregate_report.json`, build/closure/hashes/
   provenance/map reports, CLI log, quick_tier.log, normal_tier.log); archive synced **2,284
   entries / 195,654,246 bytes**. No runtime launch; converted CampoGrande/
-  Formula Truck playability remains UNPROVEN; stop for Planner review.
+  Formula Truck playability remains UNPROVEN; stop for review.
 
-## N41/PLAY-1 G101 FT-R2 attempt 2/<=2 FAIL — converted CampoGrande loaded (material closure fixed), then GTR2.exe crashed after PlayerFile::Restart (2026-12-18; final remaining attempt consumed)
+## N41/PLAY-1 2026-12-18 FT-R2 attempt 2/<=2 FAIL — converted CampoGrande loaded (material closure fixed), then GTR2.exe crashed after PlayerFile::Restart (2026-12-18; final remaining attempt consumed)
 
-- **Guidance G101 ACTIVE:** verified G100 offline remediation; authorized single final FT-R2 attempt 2/<=2 with G100-repaired CampoGrande candidate under strict preflight; no other runtime budgets. RUNTIME lock claimed/pre-registered before launch; no retry.
+- **Update from 2026-12-18 ACTIVE:** verified 2026-12-18 offline remediation; authorized single final FT-R2 attempt 2/<=2 with 2026-12-18-repaired CampoGrande candidate under strict preflight; no other runtime budgets. RUNTIME lock claimed/pre-registered before launch; no retry.
 - **Preflight (`runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/`):** candidate `/tmp/opencode/g100_campo_final.ERzmTE/CampoGrande` 11 files/185,511,993 B all hashes matched `campogrande_package_hashes.json` (TRK `c24937fc...`); staged into sandbox CampoGrande only and hashes matched; full-closure audit clean (10,451/10,451 active texture refs, 0 unresolved/unproven2/missing/parse errors/material warnings, catalog `stock-gtr2-plus-e5-velopark-20261218`); no pre-existing CampoGrande.hat; E1-derived exact 3-line PLR (`c4ecbbc9...` -> `97f499e0...`, validation []) with original `6ae42ab9...` backed up to absolute path and restored exactly; unchanged driver `64794ad6...`; no stale process/X79/minidumps.
-- **Attempt 2 execution:** practice selected `CIRCUIT: Campo Grande`; `CONTINUE` loaded converted track/session to `Game::Restart`/`PlayerFile::Restart` with **0 CUBE/TRK/material errors** (G099 `FL_PADDOCKGLOW` load failure fixed by G100 closure/map/alias repair); fresh client `CampoGrande.hat` built (1,597,126 B, sha `dd83363d...`, 40,292 leaves/24,802 records, 0 degenerate/repeated/non-finite default safety problems, 5 needle leaves 0.0124%, max edge 75.73 m). **Then GTR2.exe crashed:** minidump `GTR2_1.1000-20261218-062333-212-216.dmp` (821,886,430 B, sha `570fd772...`), exception `0xc0000005` read address `0x54`, EIP `0x61d61f` (loaded GTR2.exe base `0x500000`, RVA `0x11d61f`, null-pointer `[edx+0x54]` deref with edx=0); trace 240 lines ends at `PlayerFile::Restart` with no `Game::Exit`; grid/afterdrive/cockpit/end screenshots byte-identical frozen frames. Driver launched but failed at setup `FAILURE reason=telemetry_invalid phase=setup detail=telemetry_mapping_ambiguous:[{'base': 122748928, 'name': ''}]` because game process had exited; no drive CSV/telemetry/full lap. Package hashes unchanged after run; PLR restored exact; 0 stale GTR2/prefix processes/X79; sandbox minidump removed after archive copy.
+- **Attempt 2 execution:** practice selected `CIRCUIT: Campo Grande`; `CONTINUE` loaded converted track/session to `Game::Restart`/`PlayerFile::Restart` with **0 CUBE/TRK/material errors** (2026-12-18 `FL_PADDOCKGLOW` load failure fixed by 2026-12-18 closure/map/alias repair); fresh client `CampoGrande.hat` built (1,597,126 B, sha `dd83363d...`, 40,292 leaves/24,802 records, 0 degenerate/repeated/non-finite default safety problems, 5 needle leaves 0.0124%, max edge 75.73 m). **Then GTR2.exe crashed:** minidump `GTR2_1.1000-20261218-062333-212-216.dmp` (821,886,430 B, sha `570fd772...`), exception `0xc0000005` read address `0x54`, EIP `0x61d61f` (loaded GTR2.exe base `0x500000`, RVA `0x11d61f`, null-pointer `[edx+0x54]` deref with edx=0); trace 240 lines ends at `PlayerFile::Restart` with no `Game::Exit`; grid/afterdrive/cockpit/end screenshots byte-identical frozen frames. Driver launched but failed at setup `FAILURE reason=telemetry_invalid phase=setup detail=telemetry_mapping_ambiguous:[{'base': 122748928, 'name': ''}]` because game process had exited; no drive CSV/telemetry/full lap. Package hashes unchanged after run; PLR restored exact; 0 stale GTR2/prefix processes/X79; sandbox minidump removed after archive copy.
 - **Classification/accounting:** post-load GTR2 client crash (not attempt-1 global-material/texture closure failure; not telemetry/harness false positive on a live game); root cause unresolved (client render/geometry/audio/HAT/content or Wine/DXVK state), needs offline postmortem. PASS criteria unmet -> FAIL; **FT-R2 2/<=2 spent, 0 remaining; no retry**; E1 4/<=4, E5 4/4, pit-in 4/4, E2 2/<=2, E4 1/<=2 PASS, FT-R1/R3 pending/unspent unchanged; converted CampoGrande/Formula Truck playability UNPROVEN; stage-2/alias/field-remap fidelity approximations remain. Evidence `runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/` (`summary.json`, preflight/audit/hashes/PLR/HAT/trace/logs/screenshots/minidump/`plr_restore_check.txt`); attempt-1 archive untouched; archive synced **2,313 entries / 1,024,047,512 bytes**; no push.
 
 
-## G102 offline crash triage — G101 attempt2 post-load monitor-slot null deref (2026-12-18; no runtime launch)
+## 2026-12-18 offline crash triage — 2026-12-18 attempt2 post-load monitor-slot null deref (2026-12-18; no runtime launch)
 
-- **Guidance G102 ACTIVE:** accepted G101 FT-R2 attempt 2/<=2 FAIL and directed offline-only minidump/static-RE triage; no GTR2/Wine launch, no package/sandbox edit, no fresh budget; FT-R2 2/<=2 spent 0 remaining; E1 4/<=4/E5 4/4/pit-in/E2/E4/FT-R1/R3 unchanged.
+- **Update from 2026-12-18 ACTIVE:** accepted 2026-12-18 FT-R2 attempt 2/<=2 FAIL and directed offline-only minidump/static-RE triage; no GTR2/Wine launch, no package/sandbox edit, no fresh budget; FT-R2 2/<=2 spent 0 remaining; E1 4/<=4/E5 4/4/pit-in/E2/E4/FT-R1/R3 unchanged.
 - **Triage report:** `runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/crash_triage/crash_report.json` (+ `minidump_reader.py`); dump read in place, not copied/mutated. Exception `0xc0000005` read `0x54`, EIP runtime `0x61d61f`/static `0x51d61f` (GTR2.exe base 0x500000, delta +0x100000, RVA 0x11d61f); EDI=0x8046b0 (`[0x6fe28c]+0x4010`), EDX=0, EAX=0xa46868, stack returns 0x4338d9 (from 0x4338d4) and 0x4727fb.
 - **Static RE:** `0x51d550` is state-5 session monitor 4-slot update called from 0x4338d4; `0x51d61d mov edx,[edi]; 0x51d61f mov eax,[edx+0x54]`; iterates 4 slots at static-driver `+0x4010` stride 0xfc, filling 4x0x64 records via 0x51cfe0 and pointer->+0x54-> (string at +0, byte +0x2c). All four slot pointers are null in the dump (0x8046b0 etc); same-slot readers 0x4665f3/0x527d8a guard null, 0x51d550 does not. No direct writer to displacement 0x4010 in GTR2.exe .text (6 raw xrefs all reads/lea) — populator/object type remains the open blocker.
-- **Hypotheses/classification:** (1) engine/state population gap (most supported; null slot pointers, missing null check); (2) content GDB differences (`Filter Properties=FTruck *`, PitStopStrategies, Max Vehicles 34, missing PitOrder/NumberSharingPit/SettingsCopy/SettingsAI/grip keys) only correlational — E5 Velopark also had Filter Properties=StockV8 * and passed monitor/started driving with converted BMW; (3) Wine/DXVK timing race not fully excluded, harness click not cause (crash ~1.5s after Restart/HAT before click; gtr2.log only DXVK warn); (4) G100 package stage2/alias/texture compatibility not implicated at load (0 material/CUBE errors, valid fresh HAT 1,597,126 B/40,292 leaves/0 default safety problems); (5) HAT invalid refuted.
-- **Stop:** no evidence-backed safe content/config/script fix identified offline; no binary null-guard patch applied (prohibited); no runtime launch. Recommended next offline step: locate/populate monitor-slot writer/object type (static RE/dataflow including memcpy/team/session registration) or future Planner-authorized stock-monitor diagnostic dump; converted CampoGrande/Formula Truck playability UNPROVEN. Archive synced 2,315 entries / 1,024,083,256 bytes; no push.
+- **Hypotheses/classification:** (1) engine/state population gap (most supported; null slot pointers, missing null check); (2) content GDB differences (`Filter Properties=FTruck *`, PitStopStrategies, Max Vehicles 34, missing PitOrder/NumberSharingPit/SettingsCopy/SettingsAI/grip keys) only correlational — E5 Velopark also had Filter Properties=StockV8 * and passed monitor/started driving with converted BMW; (3) Wine/DXVK timing race not fully excluded, harness click not cause (crash ~1.5s after Restart/HAT before click; gtr2.log only DXVK warn); (4) 2026-12-18 package stage2/alias/texture compatibility not implicated at load (0 material/CUBE errors, valid fresh HAT 1,597,126 B/40,292 leaves/0 default safety problems); (5) HAT invalid refuted.
+- **Stop:** no evidence-backed safe content/config/script fix identified offline; no binary null-guard patch applied (prohibited); no runtime launch. Recommended next offline step: locate/populate monitor-slot writer/object type (static RE/dataflow including memcpy/team/session registration) or future user-authorized stock-monitor diagnostic dump; converted CampoGrande/Formula Truck playability UNPROVEN. Archive synced 2,315 entries / 1,024,083,256 bytes; no push.
 
-## G103 offline final N37 Formula Truck closure remediation (2026-12-18; no runtime launch)
+## 2026-12-18 offline final N37 Formula Truck closure remediation (2026-12-18; no runtime launch)
 
-Guidance G103 paused CampoGrande/crash runtime investigation with no fresh budget (G102 open monitor-slot/populator blocker preserved unchanged; FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged) and directed bounded offline N37 remediation. Final 26-layout rebuild/audit with 57-entry shape-checked level-aware stage map + 14 explicit residual names + resolver v2 fallbacks: 26/26 TRK SHA match N37, 287,227/287,227 active texture refs resolved (0 unresolved), closure-clean 2/26 (CampoGrande, Jacarepagua2005); 24 layouts retain explicit shape-gap residuals. No GTR2/Wine launch, no runtime sandbox/package edit, no runtime budget change, no G102 crash-evidence mutation; converted playability UNPROVEN; evidence `conversion-reports/tracks/formula_truck_track_closure_20261218/` (archive synced 2580 entries / 1,035,188,735 bytes).
+Update from 2026-12-18 paused CampoGrande/crash runtime investigation with no fresh budget (2026-12-18 open monitor-slot/populator blocker preserved unchanged; FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged) and directed bounded offline N37 remediation. Final 26-layout rebuild/audit with 57-entry shape-checked level-aware stage map + 14 explicit residual names + resolver v2 fallbacks: 26/26 TRK SHA match N37, 287,227/287,227 active texture refs resolved (0 unresolved), closure-clean 2/26 (CampoGrande, Jacarepagua2005); 24 layouts retain explicit shape-gap residuals. No GTR2/Wine launch, no runtime sandbox/package edit, no runtime budget change, no 2026-12-18 crash-evidence mutation; converted playability UNPROVEN; evidence `conversion-reports/tracks/formula_truck_track_closure_20261218/` (archive synced 2580 entries / 1,035,188,735 bytes).

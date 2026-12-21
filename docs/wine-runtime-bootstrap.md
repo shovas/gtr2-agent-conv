@@ -208,7 +208,7 @@ All 15 layered stages passed on a fresh prefix (`standalone_wine_11_22_probe_202
   this docs WU):** standalone Wine 11.22 + DXVK stock E1 full-lap PASS
   (`playability-e1-stock-full-lap-20261218`), E4 converted Race07 BMW on stock
   Anderstorp PASS (1/<=2), E5 Velopark converted track attempt 4/4 FAIL, FT-R2
-  Formula Truck attempt 2/<=2 FAIL with post-load crash blocker (G102 paused/open).
+  Formula Truck attempt 2/<=2 FAIL with post-load crash blocker (2026-12-18 paused/open).
   Converted playability is not generally proven; Wine runtime is not native
   Windows validation. GTR2Config probe verified dialog rendering only, not
   interactive save/cancel/clean-exit behavior.

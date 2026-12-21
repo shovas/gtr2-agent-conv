@@ -13,9 +13,9 @@ package.  Together they form the documented proven catalog used by the
 full-closure audit.  Never fabricate a GTR2 template name: every map target is
 checked to be in the proven catalog.
 
-G100 introduced the 15-entry stage-2 map.  G103 extended it to all additional
+2026-12-18 introduced the 15-entry stage-2 map. 2026-12-18 extended it to all additional
 unproven stage names encountered across the 26-layout Formula Truck corpus
-(stage levels 0/1/2).  G103 entries carry exact material-shape checks (stage
+(stage levels 0/1/2). 2026-12-18 entries carry exact material-shape checks (stage
 tail pairs, active texture-record count and record gates); a mapped field is
 patched only when the material shape matches a recorded source shape whose
 target shape exists in the proven catalog.  Names/shapes with no defensible
@@ -66,7 +66,7 @@ PROVEN_STAGE_NAMES = frozenset(
 
 
 def _shape(tails, records, gates=None):
-    """Canonical G103 material shape: per-level stage tail pairs + records/gates."""
+    """Canonical 2026-12-18 material shape: per-level stage tail pairs + records/gates."""
     return {
         'tails': [[int(a), int(b)] for a, b in tails],
         'records': int(records),
@@ -77,7 +77,7 @@ def _shape(tails, records, gates=None):
 
 STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                   'rationale': 'Nearest stock glow material GPITGLOWA uses L2DIFFUSET0 with the '
-                               'same 3-tier 1/1/1 shape and 3 texture entries; G100 first '
+                               'same 3-tier 1/1/1 shape and 3 texture entries; 2026-12-18 first '
                                'candidate.',
                   'visual_fidelity': 'stock diffuse glow stage; no fog attenuation',
                   'levels': [2],
@@ -135,7 +135,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                            'shape': {'tails': [[1, 0], [1, 3], [0, 0]],
                                                      'records': 4,
                                                      'gates': [1, 1, 1, 1]},
-                                           'rationale': 'G103 full-corpus shape check: 206 flag '
+                                           'rationale': '2026-12-18 full-corpus shape check: 206 flag '
                                                         'materials have the 4-record tails 1/0, '
                                                         '1/3 shape present in proven Velopark '
                                                         'DIFFUSEAOBUMPALPHASPEC.',
@@ -167,7 +167,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                       'shape': {'tails': [[1, 4], [5, 3], [0, 0]],
                                                 'records': 8,
                                                 'gates': [1, 1, 1, 1, 1, 1, 1, 1]},
-                                      'rationale': 'G103 full-corpus shape check: 21 rumble-strip '
+                                      'rationale': '2026-12-18 full-corpus shape check: 21 rumble-strip '
                                                    'materials have the 8-record tails 1/4, 5/3 '
                                                    'shape in proven L2SPECULARMAPT0XT1; the old '
                                                    '5-record alpha-spec target shape did not match '
@@ -195,7 +195,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                        'shape': {'tails': [[2, 2], [4, 6], [0, 0]],
                                                  'records': 10,
                                                  'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                                       'rationale': 'G103 full-corpus shape check: 42 terrain-v2 '
+                                       'rationale': '2026-12-18 full-corpus shape check: 42 terrain-v2 '
                                                     'materials have the 10-record tails 2/2, 4/6 '
                                                     'shape present in proven Velopark '
                                                     'GRASSVERGESHADER (same '
@@ -231,7 +231,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                                      'shape': {'tails': [[1, 1], [2, 5], [0, 0]],
                                                                'records': 7,
                                                                'gates': [1, 1, 1, 1, 1, 1, 1]},
-                                                     'rationale': 'G103 full-corpus shape check: '
+                                                     'rationale': '2026-12-18 full-corpus shape check: '
                                                                   '1,238 V2-road materials have '
                                                                   'the 7-record tails 1/1, 2/5 '
                                                                   'shape present in proven '
@@ -273,7 +273,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                           'shape': {'tails': [[1, 1], [2, 5], [0, 0]],
                                                     'records': 7,
                                                     'gates': [1, 1, 1, 1, 1, 1, 1]},
-                                          'rationale': 'G103 full-corpus shape check: 76 V2 '
+                                          'rationale': '2026-12-18 full-corpus shape check: 76 V2 '
                                                        'lined-road materials have the 7-record '
                                                        'tails 1/1, 2/5 shape present in proven '
                                                        'L2BUMPSPECMAPT0; the old 10-record '
@@ -301,7 +301,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                            'shape': {'tails': [[1, 1], [2, 4], [0, 0]],
                                                      'records': 6,
                                                      'gates': [1, 1, 1, 1, 1, 1]},
-                                           'rationale': 'G103 full-corpus shape check: 505 V2 '
+                                           'rationale': '2026-12-18 full-corpus shape check: 505 V2 '
                                                         'simple-road materials have the 6-record '
                                                         'tails 1/1, 2/4 shape present in proven '
                                                         'Velopark L2BUMPSPECT0 (same '
@@ -330,7 +330,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                              'shape': {'tails': [[1, 1], [2, 6], [0, 0]],
                                                        'records': 8,
                                                        'gates': [1, 1, 1, 1, 1, 1, 1, 1]},
-                                             'rationale': 'G103 full-corpus shape check: 977 V2 '
+                                             'rationale': '2026-12-18 full-corpus shape check: 977 V2 '
                                                           'advanced-road materials have the '
                                                           '8-record tails 1/1, 2/6 shape present '
                                                           'in proven Velopark '
@@ -405,7 +405,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                         'shape': {'tails': [[1, 1], [2, 5], [0, 0]],
                                                   'records': 7,
                                                   'gates': [1, 1, 1, 1, 1, 1, 1]},
-                                        'rationale': 'G103 26-layout inventory: runoff road V2 '
+                                        'rationale': '2026-12-18 26-layout inventory: runoff road V2 '
                                                      'materials (21x Cascavel, 83x Interlagos; '
                                                      'L0DIFFUSET0/L1DIFFUSET0/stage-2) have exact '
                                                      'shape tails 1/1, 2/5 with 7 records; proven '
@@ -429,7 +429,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                                                        1,
                                                                        1,
                                                                        1]},
-                                                   'rationale': 'G103 inventory: Taruma '
+                                                   'rationale': '2026-12-18 inventory: Taruma '
                                                                 'garage-floor '
                                                                 'AO/bump/spec/cube/alpha-reflect '
                                                                 'materials (3x, '
@@ -449,7 +449,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                                    'shape': {'tails': [[1, 1], [2, 6], [0, 0]],
                                                              'records': 8,
                                                              'gates': [1, 1, 1, 1, 1, 1, 1, 1]},
-                                                   'rationale': 'G103 inventory: Londrina '
+                                                   'rationale': '2026-12-18 inventory: Londrina '
                                                                 'building/window '
                                                                 'AO/bump/spec/cube/alpha-reflect '
                                                                 'materials (1x BUILDINGDWNDW; '
@@ -471,7 +471,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                       'shape': {'tails': [[1, 1], [2, 3], [0, 0]],
                                                 'records': 5,
                                                 'gates': [1, 1, 1, 1, 1]},
-                                      'rationale': 'G103 direct source scan: Salvador curb/road '
+                                      'rationale': '2026-12-18 direct source scan: Salvador curb/road '
                                                    'materials (90x; '
                                                    'L0DIFFUSET0/L1DIFFUSET0/stage-2) have exact '
                                                    'shape tails 1/1, 2/3 with 5 records; proven '
@@ -485,7 +485,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                   'shape': {'tails': [[1, 1], [2, 2], [0, 0]],
                                             'records': 4,
                                             'gates': [1, 1, 1, 1]},
-                                  'rationale': 'G103 inventory: parallax armco/building materials '
+                                  'rationale': '2026-12-18 inventory: parallax armco/building materials '
                                                '(Cascavel, Cordoba, Curitiba, Guapore, Interlagos; '
                                                'L0DIFFUSET0/L1DIFFUSET0/stage-2) have exact shape '
                                                'tails 1/1, 2/2 with 4 records; proven Velopark '
@@ -498,7 +498,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                     'shape': {'tails': [[1, 1], [2, 6], [0, 0]],
                               'records': 8,
                               'gates': [1, 1, 1, 1, 1, 1, 1, 1]},
-                    'rationale': 'G103 direct source scan: Brasilia grass materials (4x '
+                    'rationale': '2026-12-18 direct source scan: Brasilia grass materials (4x '
                                  'OUTER26.GMT; L0DIFFUSET0/L1DIFFUSET0/stage-2) have exact shape '
                                  'tails 1/1, 2/6 with 8 records; proven '
                                  'L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0 has the exact shape and '
@@ -511,7 +511,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                              'shape': {'tails': [[1, 1], [2, 5], [0, 0]],
                                        'records': 7,
                                        'gates': [1, 1, 1, 1, 1, 1, 1]},
-                             'rationale': 'G103 direct source scan: Brasilia grass materials (4x '
+                             'rationale': '2026-12-18 direct source scan: Brasilia grass materials (4x '
                                           'OUTER26.GMT; L0DIFFUSET0/L1DIFFUSET0/stage-2) have '
                                           'exact shape tails 1/1, 2/5 with 7 records; proven '
                                           'L2BUMPSPECMAPT0 has the exact 7-record shape.',
@@ -523,7 +523,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                   'shape': {'tails': [[3, 4], [7, 2], [0, 0]],
                             'records': 9,
                             'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                  'rationale': 'G103 inventory: stage-0 cube+specular glass materials (Cascavel, '
+                  'rationale': '2026-12-18 inventory: stage-0 cube+specular glass materials (Cascavel, '
                                'Goiania; 22x) have exact shape tails 3/4, 7/2 with 9 records; '
                                'proven L0CMAPT0 stage-0 template matches the exact shape and '
                                'cube-map role.',
@@ -532,7 +532,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
  'L0SCREENT0': {'levels': [2],
                 'target': 'DIFFUSEALPHASPEC',
                 'shape': {'tails': [[1, 1], [2, 1], [0, 0]], 'records': 3, 'gates': [1, 1, 1]},
-                'rationale': 'G103 direct source scan: Goiania people billboard materials (2x '
+                'rationale': '2026-12-18 direct source scan: Goiania people billboard materials (2x '
                              'TPEOPLE20.GMT PEOPLE.DDS; L0DIFFUSET0/L1DIFFUSET0/stage-2) have '
                              'exact shape tails 1/1, 2/1 with 3 records; proven Velopark '
                              'DIFFUSEALPHASPEC has the exact shape and alpha-diffuse billboard '
@@ -544,7 +544,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                         'shape': {'tails': [[2, 4], [6, 5], [0, 0]],
                                                   'records': 11,
                                                   'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                                        'rationale': 'G103 inventory: 11-record stage-0 '
+                                        'rationale': '2026-12-18 inventory: 11-record stage-0 '
                                                      'specular-map variant (1x Goiania, 5 material '
                                                      'records context) has exact shape tails 2/4, '
                                                      '6/5 with 11 records; proven L0DIFFUSET0T1 '
@@ -557,7 +557,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                         'shape': {'tails': [[2, 4], [6, 3], [0, 0]],
                                                   'records': 9,
                                                   'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                                        'rationale': 'G103 inventory: 9-record stage-0 '
+                                        'rationale': '2026-12-18 inventory: 9-record stage-0 '
                                                      'specular-map variant (1x Floripa) has exact '
                                                      'shape tails 2/4, 6/3 with 9 records; proven '
                                                      'L0SPECULART0XT1 has the exact shape and '
@@ -591,7 +591,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                  'shape': {'tails': [[2, 4], [6, 3], [0, 0]],
                            'records': 9,
                            'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                 'rationale': 'G103 inventory: stage-1 bump/XT1 materials (Cascavel, Floripa; 15x; '
+                 'rationale': '2026-12-18 inventory: stage-1 bump/XT1 materials (Cascavel, Floripa; 15x; '
                               'L0DIFFUSET0XT1/L1BUMPT0XT1/L2BUMPT0XT1) have exact shape tails 2/4, '
                               '6/3 with 9 records; proven L1SPECULART0XT1 has the exact '
                               'shape/level.',
@@ -602,7 +602,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                               'shape': {'tails': [[1, 4], [5, 2], [0, 0]],
                                         'records': 7,
                                         'gates': [1, 1, 1, 1, 1, 1, 1]},
-                              'rationale': 'G103 inventory: Floripa window materials (3x; '
+                              'rationale': '2026-12-18 inventory: Floripa window materials (3x; '
                                            'L0DIFFUSET0/L1CMAPLERPALPHAREFLECTT0/L2CMAPLERPALPHAREFLECTT0) '
                                            'have exact shape tails 1/4, 5/2 with 7 records; proven '
                                            'L1BUMPT0 has the exact shape/level in the proven '
@@ -615,7 +615,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                   'shape': {'tails': [[3, 4], [7, 2], [0, 0]],
                             'records': 9,
                             'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                  'rationale': 'G103 inventory: stage-1 cube+specular glass materials (Cascavel, '
+                  'rationale': '2026-12-18 inventory: stage-1 cube+specular glass materials (Cascavel, '
                                'Goiania; 6x) have exact shape tails 3/4, 7/2 with 9 records; '
                                'proven L1CMAPT0 matches exact shape and level-1 cube-map role.',
                   'visual_fidelity': 'specular component merged into stock cube-map stage; glass '
@@ -625,7 +625,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                          'shape': {'tails': [[2, 3], [5, 5], [0, 0]],
                                                    'records': 10,
                                                    'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                                         'rationale': 'G103 direct source scan: SantaCruz '
+                                         'rationale': '2026-12-18 direct source scan: SantaCruz '
                                                       'helipad/road materials (66x; '
                                                       'L0DIFFUSET0XT1/L1DIFFUSET0T1XT2/LINEDROADSHADERV2) '
                                                       'have exact shape tails 2/3, 5/5 with 10 '
@@ -639,7 +639,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                          'shape': {'tails': [[2, 3], [5, 4], [0, 0]],
                                                    'records': 9,
                                                    'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                                         'rationale': 'G103 direct source scan: SantaCruz road '
+                                         'rationale': '2026-12-18 direct source scan: SantaCruz road '
                                                       'materials (17x; '
                                                       'L0DIFFUSET0XT1/L1DIFFUSET0T1XT2/SIMPLEROADSHADERV2) '
                                                       'have exact shape tails 2/3, 5/4 with 9 '
@@ -653,7 +653,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                          'shape': {'tails': [[2, 3], [5, 6], [0, 0]],
                                                    'records': 11,
                                                    'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                                         'rationale': 'G103 direct source scan: SantaCruz road '
+                                         'rationale': '2026-12-18 direct source scan: SantaCruz road '
                                                       'materials (9x; '
                                                       'L0DIFFUSET0XT1/L1DIFFUSET0T1XT2/ADVANCEDROADSHADERV2) '
                                                       'have exact shape tails 2/3, 5/6 with 11 '
@@ -668,7 +668,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                          'shape': {'tails': [[1, 1], [2, 6], [0, 0]],
                                    'records': 8,
                                    'gates': [1, 1, 1, 1, 1, 1, 1, 1]},
-                         'rationale': 'G103 inventory: Goiania PITBUILDING_GLASS materials (2x; '
+                         'rationale': '2026-12-18 inventory: Goiania PITBUILDING_GLASS materials (2x; '
                                       'L0DIFFUSET0/L1DIFFUSET0/stage-2) have exact shape tails '
                                       '1/1, 2/6 with 8 records; proven Velopark '
                                       'L2BUMPCMAPSPECMAPADDALPHAREFLECTT0 has the exact shape and '
@@ -680,7 +680,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                            'shape': {'tails': [[1, 1], [2, 5], [0, 0]],
                                      'records': 7,
                                      'gates': [1, 1, 1, 1, 1, 1, 1]},
-                           'rationale': 'G103 inventory: custom fence materials (Brasilia, '
+                           'rationale': '2026-12-18 inventory: custom fence materials (Brasilia, '
                                         'Interlagos, 7x) have exact shape tails 1/1, 2/5 with 7 '
                                         'records; proven L2BUMPSPECMAPT0 has the exact shape and '
                                         'bump/spec family role.',
@@ -691,7 +691,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                                    'shape': {'tails': [[1, 1], [2, 4], [0, 0]],
                                                              'records': 6,
                                                              'gates': [1, 1, 1, 1, 1, 1]},
-                                                   'rationale': 'G103 inventory: mult1-custom '
+                                                   'rationale': '2026-12-18 inventory: mult1-custom '
                                                                 'wall/fence materials '
                                                                 '(BuenosAires, Goiania, '
                                                                 'Interlagos, Spielberg; 1,495+ '
@@ -708,7 +708,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                                    'shape': {'tails': [[1, 4], [5, 4], [0, 0]],
                                                              'records': 9,
                                                              'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                                                   'rationale': 'G103 inventory: 9-record '
+                                                   'rationale': '2026-12-18 inventory: 9-record '
                                                                 'mult1-custom metal/gantry variant '
                                                                 '(18x across BuenosAires, Goiania, '
                                                                 'Interlagos, Spielberg; '
@@ -747,7 +747,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                     'shape': {'tails': [[2, 4], [6, 3], [0, 0]],
                                               'records': 9,
                                               'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                                    'rationale': 'G103 inventory: Taruma CONC_PIT stage-2 bump/XT1 '
+                                    'rationale': '2026-12-18 inventory: Taruma CONC_PIT stage-2 bump/XT1 '
                                                  '(3x; L0DIFFUSET0XT1/L1BUMPT0XT1/L2BUMPT0XT1) has '
                                                  'exact shape tails 2/4, 6/3 with 9 records; '
                                                  'proven L2SPECULART0XT1T2 has the exact shape and '
@@ -759,7 +759,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                     'shape': {'tails': [[1, 1], [2, 3], [0, 0]],
                                               'records': 5,
                                               'gates': [1, 1, 1, 1, 1]},
-                                    'rationale': 'G103 inventory: Londrina roof-support stage-2 '
+                                    'rationale': '2026-12-18 inventory: Londrina roof-support stage-2 '
                                                  'bump/XT1 (2x PIT_BUILDING_ROOF_SUPPORT; '
                                                  'L0DIFFUSET0/L1DIFFUSET0/stage-2) has exact shape '
                                                  'tails 1/1, 2/3 with 5 records; proven Velopark '
@@ -774,7 +774,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                        'shape': {'tails': [[3, 4], [7, 2], [0, 0]],
                                  'records': 9,
                                  'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                       'rationale': 'G103 inventory: custom cube-map add/TV-screen materials '
+                       'rationale': '2026-12-18 inventory: custom cube-map add/TV-screen materials '
                                     '(BuenosAires, Caruaru, Cordoba, Floripa, Goiania, Interlagos, '
                                     'etc.; 185x) have exact shape tails 3/4, 7/2 with 9 records; '
                                     'proven L2CMAPADDALPHAREFLECTT0 has the exact all-gates-1 '
@@ -786,7 +786,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                               'shape': {'tails': [[1, 4], [5, 2], [0, 0]],
                                         'records': 7,
                                         'gates': [1, 1, 1, 1, 1, 1, 1]},
-                              'rationale': 'G103 inventory: Floripa window materials (3x; '
+                              'rationale': '2026-12-18 inventory: Floripa window materials (3x; '
                                            'L0DIFFUSET0/L1CMAPLERPALPHAREFLECTT0/L2CMAPLERPALPHAREFLECTT0) '
                                            'have exact shape tails 1/4, 5/2 with 7 records; proven '
                                            'L2BUMPT0 has the exact shape/level in the proven '
@@ -799,7 +799,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                     'shape': {'tails': [[1, 1], [2, 3], [0, 0]],
                                               'records': 5,
                                               'gates': [1, 1, 1, 1, 1]},
-                                    'rationale': 'G103 inventory: powerplant/glass '
+                                    'rationale': '2026-12-18 inventory: powerplant/glass '
                                                  'cube-map+spec-map+alpha-reflect materials '
                                                  '(Interlagos, 2x; '
                                                  'L0NOLIGHTING/L1DIFFUSET0/stage-2) have exact '
@@ -814,7 +814,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                      'shape': {'tails': [[1, 1], [2, 3], [0, 0]],
                                'records': 5,
                                'gates': [1, 1, 1, 1, 1]},
-                     'rationale': 'G103 direct source scan: Spielberg window/glass materials (5x '
+                     'rationale': '2026-12-18 direct source scan: Spielberg window/glass materials (5x '
                                   'GNBLDG01.GMT MRSHLHTA/CUBEMAP_2; '
                                   'L0DIFFUSET0/L1DIFFUSET0/stage-2) have exact shape tails 1/1, '
                                   '2/3 with 5 records; proven L2CMAPSPECMAPADDGRAYSCALEREFLECTT0 '
@@ -828,7 +828,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                  'shape': {'tails': [[1, 1], [2, 3], [0, 0]],
                            'records': 5,
                            'gates': [1, 1, 1, 1, 1]},
-                 'rationale': 'G103 inventory: cube-map/XT1 window materials (Brasilia, Guapore, '
+                 'rationale': '2026-12-18 inventory: cube-map/XT1 window materials (Brasilia, Guapore, '
                               '3x) have exact shape tails 1/1, 2/3 with 5 records; proven '
                               'L2CMAPSPECMAPADDGRAYSCALEREFLECTT0 is the only proven L2CMAP* '
                               'target with the exact shape.',
@@ -840,7 +840,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                         'shape': {'tails': [[1, 1], [2, 2], [0, 0]],
                                                   'records': 4,
                                                   'gates': [1, 1, 1, 1]},
-                                        'rationale': 'G103 inventory: Brasilia door/metal '
+                                        'rationale': '2026-12-18 inventory: Brasilia door/metal '
                                                      'materials (8x; '
                                                      'L0DIFFUSET0/L1DIFFUSET0/L2SPECULART0XT1) '
                                                      'have exact shape tails 1/1, 2/2 with 4 '
@@ -861,7 +861,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
  'ROADSKIDOVERLAY': {'levels': [2],
                      'target': 'DIFFUSEALPHASPEC',
                      'shape': {'tails': [[1, 1], [2, 1], [0, 0]], 'records': 3, 'gates': [1, 1, 1]},
-                     'rationale': 'G103 inventory: road skid-overlay materials (Brasilia, Caruaru, '
+                     'rationale': '2026-12-18 inventory: road skid-overlay materials (Brasilia, Caruaru, '
                                   'Curitiba, Interlagos, etc.; L0DIFFUSET0/L1DIFFUSET0/stage-2) '
                                   'have exact shape tails 1/1, 2/1 with 3 records; proven Velopark '
                                   'DIFFUSEALPHASPEC has the exact shape and alpha-diffuse role.',
@@ -872,7 +872,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                              'shape': {'tails': [[1, 1], [2, 5], [0, 0]],
                                                        'records': 7,
                                                        'gates': [1, 1, 1, 1, 1, 1, 1]},
-                                             'rationale': 'G103 direct source scan: Spielberg '
+                                             'rationale': '2026-12-18 direct source scan: Spielberg '
                                                           'pit-building panel materials (55x '
                                                           'PITBUILDING.GMT; '
                                                           'L0DIFFUSET0/L1DIFFUSET0/stage-2) have '
@@ -889,7 +889,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                              'shape': {'tails': [[1, 1], [2, 2], [0, 0]],
                                        'records': 4,
                                        'gates': [1, 1, 1, 1]},
-                             'rationale': 'G103 inventory: Cascavel road-verge shadow-map-alpha '
+                             'rationale': '2026-12-18 inventory: Cascavel road-verge shadow-map-alpha '
                                           'materials (4x; L0DIFFUSET0/L1DIFFUSET0/stage-2) have '
                                           'exact shape tails 1/1, 2/2 with 4 records; proven '
                                           'Velopark DIFFUSEBUMPALPHASPEC has the exact shape and '
@@ -902,7 +902,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                         'shape': {'tails': [[1, 1], [2, 3], [0, 0]],
                                                   'records': 5,
                                                   'gates': [1, 1, 1, 1, 1]},
-                                        'rationale': 'G103 inventory: Floripa flag animation '
+                                        'rationale': '2026-12-18 inventory: Floripa flag animation '
                                                      'materials (16x all-1 gates; '
                                                      'L0DIFFUSET0/L1DIFFUSET0/stage-2) have exact '
                                                      'shape tails 1/1, 2/3 with 5 records; proven '
@@ -914,7 +914,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                         'shape': {'tails': [[1, 1], [2, 3], [0, 0]],
                                                   'records': 5,
                                                   'gates': [1, 18, 1, 1, 1]},
-                                        'rationale': 'G103 inventory: Floripa flag animation '
+                                        'rationale': '2026-12-18 inventory: Floripa flag animation '
                                                      'materials (64x gates 1,18,1,1,1; '
                                                      'FLAGAI00/FLAG_SPEC/FLAG_NORM) have the exact '
                                                      'shape/gates present in proven Velopark '
@@ -927,7 +927,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                       'shape': {'tails': [[1, 1], [2, 1], [0, 0]],
                                 'records': 3,
                                 'gates': [1, 1, 1]},
-                      'rationale': 'G103 inventory: Curitiba hedge/foliage sprites (24x; '
+                      'rationale': '2026-12-18 inventory: Curitiba hedge/foliage sprites (24x; '
                                    'L0DIFFUSET0/L1DIFFUSET0/stage-2) have exact shape tails 1/1, '
                                    '2/1 with 3 records; proven Velopark DIFFUSEALPHASPEC has the '
                                    'exact shape and alpha sprite role.',
@@ -936,7 +936,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
  'RZGRASSDECAL': {'levels': [2],
                   'target': 'DIFFUSEALPHASPEC',
                   'shape': {'tails': [[1, 1], [2, 1], [0, 0]], 'records': 3, 'gates': [1, 1, 1]},
-                  'rationale': 'G103 direct source scan: Jacarepagua grass-blade decal materials '
+                  'rationale': '2026-12-18 direct source scan: Jacarepagua grass-blade decal materials '
                                '(6x GBLADE01.GMT GBLADEB.DDS; L0DIFFUSET0/L1DIFFUSET0/stage-2) '
                                'have exact shape tails 1/1, 2/1 with 3 records; proven Velopark '
                                'DIFFUSEALPHASPEC has the exact shape and alpha-diffuse decal role.',
@@ -947,7 +947,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                      'shape': {'tails': [[1, 1], [2, 5], [0, 0]],
                                'records': 7,
                                'gates': [1, 1, 1, 1, 1, 1, 1]},
-                     'rationale': 'G103 inventory: grass sprite variant '
+                     'rationale': '2026-12-18 inventory: grass sprite variant '
                                   '(L0DIFFUSET0/L1DIFFUSET0/stage-2) has exact shape tails 1/1, '
                                   '2/5 with 7 records; proven L2BUMPSPECMAPT0 has the exact '
                                   '7-record shape and proven L0/L1 stage pair.',
@@ -958,7 +958,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                 'shape': {'tails': [[1, 1], [2, 5], [0, 0]],
                                           'records': 7,
                                           'gates': [1, 1, 1, 1, 1, 1, 1]},
-                                'rationale': 'G103 inventory: Cascavel road AO-alpha-map material '
+                                'rationale': '2026-12-18 inventory: Cascavel road AO-alpha-map material '
                                              '(7x; L0DIFFUSET0/L1DIFFUSET0/stage-2) has exact '
                                              'shape tails 1/1, 2/5 with 7 records; proven '
                                              'L2BUMPSPECMAPT0 has the exact 7-record shape.',
@@ -979,7 +979,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                                                               1,
                                                                               1,
                                                                               1]},
-                                                          'rationale': 'G103 inventory (8-record '
+                                                          'rationale': '2026-12-18 inventory (8-record '
                                                                        'variant: 119x '
                                                                        'BuenosAires/Floripa/Goiania/Interlagos; '
                                                                        'L0DIFFUSET0/L1DIFFUSET0/stage-2) '
@@ -1011,7 +1011,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                                                               1,
                                                                               1,
                                                                               1]},
-                                                          'rationale': 'G103 inventory (11-record '
+                                                          'rationale': '2026-12-18 inventory (11-record '
                                                                        'variant: 560x BuenosAires '
                                                                        'etc.; '
                                                                        'L0DIFFUSET0XT1/L1DIFFUSET0XT1XT2/stage-2) '
@@ -1032,7 +1032,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                               'shape': {'tails': [[1, 1], [2, 3], [0, 0]],
                                                         'records': 5,
                                                         'gates': [1, 1, 1, 1, 1]},
-                                              'rationale': 'G103 inventory (5-record variant: '
+                                              'rationale': '2026-12-18 inventory (5-record variant: '
                                                            'Interlagos/Goiania etc.; '
                                                            'L0DIFFUSET0/L1DIFFUSET0/stage-2) has '
                                                            'exact shape tails 1/1, 2/3 with 5 '
@@ -1046,7 +1046,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                               'shape': {'tails': [[1, 4], [5, 3], [0, 0]],
                                                         'records': 8,
                                                         'gates': [1, 1, 1, 1, 1, 1, 1, 1]},
-                                              'rationale': 'G103 inventory (8-record variant: '
+                                              'rationale': '2026-12-18 inventory (8-record variant: '
                                                            'Interlagos; '
                                                            'L0DIFFUSET0/L1DIFFUSET0/stage-2) has '
                                                            'exact shape tails 1/4, 5/3 with 8 '
@@ -1060,7 +1060,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                          'shape': {'tails': [[1, 1], [2, 4], [0, 0]],
                                                    'records': 6,
                                                    'gates': [1, 1, 1, 1, 1, 1]},
-                                         'rationale': 'G103 inventory (6-record variant: 10x '
+                                         'rationale': '2026-12-18 inventory (6-record variant: 10x '
                                                       'Floripa CONCRDKG; '
                                                       'L0DIFFUSET0/L1DIFFUSET0/stage-2) has exact '
                                                       'shape tails 1/1, 2/4 with 6 records; proven '
@@ -1073,7 +1073,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                          'shape': {'tails': [[1, 4], [5, 4], [0, 0]],
                                                    'records': 9,
                                                    'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                                         'rationale': 'G103 inventory (9-record variant: 32x '
+                                         'rationale': '2026-12-18 inventory (9-record variant: 32x '
                                                       'Interlagos RMBLA; '
                                                       'L0DIFFUSET0/L1BUMPSPECMAPT0/stage-2) has '
                                                       'exact shape tails 1/4, 5/4 with 9 records; '
@@ -1087,7 +1087,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                       'shape': {'tails': [[1, 1], [2, 2], [0, 0]],
                                 'records': 4,
                                 'gates': [1, 1, 1, 1]},
-                      'rationale': 'G103 inventory: tree-wall/tree-cluster materials (196x across '
+                      'rationale': '2026-12-18 inventory: tree-wall/tree-cluster materials (196x across '
                                    'BuenosAires, Caruaru, Cascavel, Cordoba, Curitiba, Goiania, '
                                    'Guapore, Interlagos, etc.; L0DIFFUSET0/L1DIFFUSET0/stage-2) '
                                    'have exact shape tails 1/1, 2/2 with 4 records; proven '
@@ -1099,7 +1099,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                          'shape': {'tails': [[1, 1], [2, 6], [0, 0]],
                                    'records': 8,
                                    'gates': [1, 1, 1, 1, 1, 1, 1, 1]},
-                         'rationale': 'G103 inventory: advanced water materials (Interlagos, '
+                         'rationale': '2026-12-18 inventory: advanced water materials (Interlagos, '
                                       'Floripa, BuenosAires; L0DIFFUSET0/L1DIFFUSET0/stage-2) have '
                                       'exact shape tails 1/1, 2/6 with 8 records; proven Velopark '
                                       'L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0 has the exact shape.',
@@ -1111,7 +1111,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                          'shape': {'tails': [[2, 3], [5, 5], [0, 0]],
                                                    'records': 10,
                                                    'gates': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]},
-                                         'rationale': 'G103 inventory: water surface materials '
+                                         'rationale': '2026-12-18 inventory: water surface materials '
                                                       '(Caruaru, Guapore, Interlagos, Jacarepagua; '
                                                       'L0DIFFUSET0XT1/L1DIFFUSET0XT1XT2/stage-2) '
                                                       'have exact shape tails 2/3, 5/5 with 10 '
@@ -1126,7 +1126,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                          'shape': {'tails': [[1, 1], [2, 5], [0, 0]],
                                                    'records': 7,
                                                    'gates': [1, 1, 1, 1, 1, 1, 1]},
-                                         'rationale': 'G103 inventory: Salvador water material (1x '
+                                         'rationale': '2026-12-18 inventory: Salvador water material (1x '
                                                       'OUTERROAD009.GMT; '
                                                       'L0DIFFUSET0/L1DIFFUSET0/stage-2) has exact '
                                                       'shape tails 1/1, 2/5 with 7 records; proven '
@@ -1140,7 +1140,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                           'shape': {'tails': [[1, 1], [2, 4], [0, 0]],
                                     'records': 6,
                                     'gates': [1, 1, 1, 1, 1, 1]},
-                          'rationale': 'G103 inventory: Interlagos powerplant specular-map '
+                          'rationale': '2026-12-18 inventory: Interlagos powerplant specular-map '
                                        'materials (2x; L0NOLIGHTING/L1DIFFUSET0/stage-2) have '
                                        'exact shape tails 1/1, 2/4 with 6 records; proven '
                                        'L2SPECULARMAPT0 has the exact shape and specular-map role.',
@@ -1160,11 +1160,11 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                   'shape': {'tails': [[1, 1], [2, 6], [0, 0]],
                             'records': 8,
                             'gates': [1, 1, 1, 1, 1, 1, 1, 1]},
-                  'rationale': 'G103 inventory: Curitiba terrain V2ABC blends (16x; '
+                  'rationale': '2026-12-18 inventory: Curitiba terrain V2ABC blends (16x; '
                                'L0DIFFUSET0/L1DIFFUSET0/stage-2) have exact shape tails 1/1, 2/6 '
                                'with 8 records; proven Velopark '
                                'L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0 has the exact shape (same '
-                               'family as G100 TERRAINV2BASIC).',
+                               'family as 2026-12-18 TERRAINV2BASIC).',
                   'visual_fidelity': 'terrain blend/normal layers approximated by proven '
                                      'bump/cube/specular-reflect template; terrain blending '
                                      'simplified'},
@@ -1173,11 +1173,11 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                 'shape': {'tails': [[1, 1], [2, 6], [0, 0]],
                           'records': 8,
                           'gates': [1, 1, 1, 1, 1, 1, 1, 1]},
-                'rationale': 'G103 inventory: terrain V2D materials (Curitiba, Floripa, Guapore, '
+                'rationale': '2026-12-18 inventory: terrain V2D materials (Curitiba, Floripa, Guapore, '
                              'Interlagos; L0DIFFUSET0/L1DIFFUSET0/stage-2) have exact shape tails '
                              '1/1, 2/6 with 8 records; proven Velopark '
                              'L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0 has the exact shape (same as '
-                             'G100 TERRAINV2BASIC).',
+                             '2026-12-18 TERRAINV2BASIC).',
                 'visual_fidelity': 'terrain V2D blend/normal semantics approximated by proven '
                                    'bump/cube/specular-reflect template'},
  'TLDIFFUSESPECULARALPHAMAP': {'levels': [2],
@@ -1185,7 +1185,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                'shape': {'tails': [[1, 1], [2, 1], [0, 0]],
                                          'records': 3,
                                          'gates': [1, 1, 1]},
-                               'rationale': 'G103 direct source scan: SantaCruz armco-post '
+                               'rationale': '2026-12-18 direct source scan: SantaCruz armco-post '
                                             'materials (2x ARMCOPOST01.GMT ARMCOPOST.DDS; '
                                             'L0DIFFUSET0/L1DIFFUSET0/stage-2) have exact shape '
                                             'tails 1/1, 2/1 with 3 records; proven Velopark '
@@ -1197,7 +1197,7 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
  'TREESHADERBASIC': {'levels': [2],
                      'target': 'TREESHADER',
                      'shape': {'tails': [[1, 1], [2, 1], [0, 0]], 'records': 3, 'gates': [1, 1, 1]},
-                     'rationale': 'G103 inventory: basic tree materials (400x BuenosAires; '
+                     'rationale': '2026-12-18 inventory: basic tree materials (400x BuenosAires; '
                                   'L0DIFFUSET0/L1DIFFUSET0/stage-2) have exact shape tails 1/1, '
                                   '2/1 with 3 records; proven TREESHADER has the exact shape and '
                                   'tree role.',
@@ -1205,53 +1205,53 @@ STAGE_COMPAT_MAP = {'DIFFUSENOFOG': {'target': 'L2DIFFUSET0',
                                         'tree alpha/cutout retained'}}
 
 # Names for which no complete shape-compatible proven target exists in the
-# G103 26-layout inventory.  They are NOT mapped or guessed; audits keep
+# 2026-12-18 26-layout inventory. They are NOT mapped or guessed; audits keep
 # reporting them as explicit residuals.  Partial shape-mapped names record
 # their unmatched shapes in the map entry's 'residual_shapes' list instead.
-UNMAPPABLE_STAGE_NAMES = {'TERRAINV2E': 'G103 inventory: 1,378+ occurrences across 10+ layouts have shape tails 1/1, 2/7 '
+UNMAPPABLE_STAGE_NAMES = {'TERRAINV2E': '2026-12-18 inventory: 1,378+ occurrences across 10+ layouts have shape tails 1/1, 2/7 '
                'with 9 records (L0DIFFUSET0/L1DIFFUSET0/TERRAINV2E); no exact target shape exists '
                'in the 64-name proven stock+Velopark catalog (nearest terrain/road target '
                'L2BUMPCMAPSPECMAPADDSPECULARREFLECTT0 is 8 records, tails 1/1, 2/6). Left explicit '
                'residual rather than shape-mismatch guess.',
- 'TERRAINV2EUABC': 'G103 inventory: 124x BuenosAires materials with shape tails 1/1, 2/7 and 9 '
+ 'TERRAINV2EUABC': '2026-12-18 inventory: 124x BuenosAires materials with shape tails 1/1, 2/7 and 9 '
                    'records; no exact target shape exists in the proven catalog; left explicit '
                    'residual.',
- 'TERRAINV2ROADVERGE': 'G103 inventory: 70x Cascavel/Curitiba/Guapore materials with shape tails '
+ 'TERRAINV2ROADVERGE': '2026-12-18 inventory: 70x Cascavel/Curitiba/Guapore materials with shape tails '
                        '1/1, 2/7 and 9 records; no exact target shape exists in the proven '
                        'catalog; left explicit residual.',
- 'L1T0MULT1LERPT2T3ALPHACUSTOM': 'G103 direct source scan: Interlagos GRASS00.GMT material has '
+ 'L1T0MULT1LERPT2T3ALPHACUSTOM': '2026-12-18 direct source scan: Interlagos GRASS00.GMT material has '
                                  'tails 2/4, 6/6 with 12 records; no exact target shape exists in '
                                  'the proven catalog; left explicit residual.',
- 'TERRAINV2ALTERNATEMIX': 'G103 direct source scan: SantaCruz/Velopark terrain materials have '
+ 'TERRAINV2ALTERNATEMIX': '2026-12-18 direct source scan: SantaCruz/Velopark terrain materials have '
                           'shapes 1/1, 2/7 with 9 records and 2/2, 4/7 with 11 records; no exact '
                           'target shape exists in the proven catalog; left residual.',
- 'TERRAINV2MAPPEDVC': 'G103 inventory/source scan: Cascavel/Londrina/Salvador/Spielberg/Taruma '
+ 'TERRAINV2MAPPEDVC': '2026-12-18 inventory/source scan: Cascavel/Londrina/Salvador/Spielberg/Taruma '
                       'terrain materials have shapes 1/1, 2/7 with 9 records and 2/2, 4/7 with 11 '
                       'records; no exact target shape exists in the proven catalog; left explicit '
                       'residual.',
- 'TERRAINV2MAPPEDVCABC': 'G103 direct source scan: Spielberg terrain V2 mapped VC ABC materials '
+ 'TERRAINV2MAPPEDVCABC': '2026-12-18 direct source scan: Spielberg terrain V2 mapped VC ABC materials '
                          'have shape 1/1, 2/7 with 9 records; no exact target shape exists in the '
                          'proven catalog; left explicit residual.',
- 'TERRAINV2MAPPEDVCD': 'G103 direct source scan: Taruma terrain V2 mapped VC D materials have '
+ 'TERRAINV2MAPPEDVCD': '2026-12-18 direct source scan: Taruma terrain V2 mapped VC D materials have '
                        'shape 1/1, 2/7 with 9 records; no exact target shape exists in the proven '
                        'catalog; left explicit residual.',
- 'TERRAINV2ROCKROADVERGE': 'G103 direct source scan: Velopark rock/road-verge terrain materials '
+ 'TERRAINV2ROCKROADVERGE': '2026-12-18 direct source scan: Velopark rock/road-verge terrain materials '
                            'have shape 1/1, 2/7 with 9 records; no exact target shape exists in '
                            'the proven catalog; left explicit residual.',
- 'SRPLDX9MOON01': 'G103 direct source scan: ReizaCommon sky moon material (not a TRK MeshFile in '
-                  'the G103 inventory); no semantic sky/moon target exists in the proven '
+ 'SRPLDX9MOON01': '2026-12-18 direct source scan: ReizaCommon sky moon material (not a TRK MeshFile in '
+                  'the 2026-12-18 inventory); no semantic sky/moon target exists in the proven '
                   'stock/Velopark catalog; left explicit residual.',
- 'SRPLDX9MOONGLOW01': 'G103 direct source scan: ReizaCommon sky moon-glow material (not a TRK '
-                      'MeshFile in the G103 inventory); no semantic sky/moon-glow target exists in '
+ 'SRPLDX9MOONGLOW01': '2026-12-18 direct source scan: ReizaCommon sky moon-glow material (not a TRK '
+                      'MeshFile in the 2026-12-18 inventory); no semantic sky/moon-glow target exists in '
                       'the proven catalog; left explicit residual.',
- 'SRPLDX9SKY': 'G103 direct source scan: ReizaCommon sky dome material (not a TRK MeshFile in the '
-               'G103 inventory); no semantic sky target exists in the proven catalog; left '
+ 'SRPLDX9SKY': '2026-12-18 direct source scan: ReizaCommon sky dome material (not a TRK MeshFile in the '
+               '2026-12-18 inventory); no semantic sky target exists in the proven catalog; left '
                'explicit residual.',
- 'SRPLDX9SKY02': 'G103 direct source scan: ReizaCommon sky dome variant (not a TRK MeshFile in the '
-                 'G103 inventory); no semantic sky target exists in the proven catalog; left '
+ 'SRPLDX9SKY02': '2026-12-18 direct source scan: ReizaCommon sky dome variant (not a TRK MeshFile in the '
+                 '2026-12-18 inventory); no semantic sky target exists in the proven catalog; left '
                  'explicit residual.',
- 'SRPLDX9SUN01': 'G103 direct source scan: ReizaCommon sky sun/glow material (not a TRK MeshFile '
-                 'in the G103 inventory); no semantic sky/sun target exists in the proven catalog; '
+ 'SRPLDX9SUN01': '2026-12-18 direct source scan: ReizaCommon sky sun/glow material (not a TRK MeshFile '
+                 'in the 2026-12-18 inventory); no semantic sky/sun target exists in the proven catalog; '
                  'left explicit residual.'}
 
 STAGE2_COMPAT_MAP = STAGE_COMPAT_MAP  # backward-compatible alias
@@ -1289,7 +1289,7 @@ def material_stage_names(material) -> tuple[str, str, str]:
 
 
 def material_shape(material) -> dict:
-    """Return the G103 structural material shape.
+    """Return the 2026-12-18 structural material shape.
 
     Shape = per-level (stage tail_u32_64, tail_u32_65) pairs for L0/L1/L2,
     active texture-record count and per-record gates.
@@ -1335,7 +1335,7 @@ def apply_stage_compat(data: bytes) -> tuple[bytes, list[dict]]:
     """Patch mapped stage-name fields (levels 0/1/2) in one new-layout GMT.
 
     Returns ``(new_data, changes)``.  Only exact 64-byte NUL-terminated shader
-    fields are touched; mesh/texture bytes are untouched.  G103 entries carry
+    fields are touched; mesh/texture bytes are untouched. 2026-12-18 entries carry
     exact material-shape checks (tail pairs, record count, gates) and optional
     level restrictions, so an unexpected shape or stage position is left
     unchanged for the audit to report as a residual.  Stock GTR2 data

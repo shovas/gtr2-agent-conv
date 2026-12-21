@@ -41,7 +41,7 @@ class RuntimePreflightTest(unittest.TestCase):
             self.assertEqual(report["blocker_count"], 0)
 
     def test_nvidia_driver_is_informational(self):
-        # G135: 580.196.11 was already the working driver; no driver gate.
+        # 2026-12-21: 580.196.11 was already the working driver; no driver gate.
         for version in ("580.196.11", "580.196.07"):
             report = rh.classify_runtime_preflight(nvidia_driver_version=version)
             self.assertNotEqual(report["status"], "blocked")

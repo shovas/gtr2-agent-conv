@@ -7,7 +7,7 @@
 > acceptance state (see `docs/current-mission.md` and the archive): standalone
 > 15/15 probes, stock E1 full-lap PASS, converted-car/stock-track E4 PASS (1/<=2),
 > E5 Velopark converted attempt 4/4 FAIL, FT-R2 Formula Truck 2/<=2 spent 0
-> remaining with post-load crash blocker (G102 paused/open); converted
+> remaining with post-load crash blocker (2026-12-18 paused/open); converted
 > playability is not generally proven. GTR2Config standalone probe verified
 > dialog render only (save/cancel old 11.21/no-hardware notes are historical).
 > Use `python3 tools/gtr2_wine_env.py --check` for read-only environment checks.
