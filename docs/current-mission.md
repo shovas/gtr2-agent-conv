@@ -3538,6 +3538,8 @@ evidence-backed with no unexplained new invalid outputs; otherwise closed negati
 
 #### N13 — Mesh-derived HAT terrain sampling + HAT safety filters (P2) — PROBED 2026-12-15; opt-in coverage_preserve accepted on 5 stock layouts (G113/G114); **PROMOTED to default 2026-12-20 (user-authorized)** (`da9a4c8`: default rank now coverage_preserve; tests updated; tests.test_hat_safety 20/20 OK). Promotion remains subject to runtime HAT-load proof (N17/N18) for in-game claims.
 
+**Progress 2026-12-20 (P2 converted-layout offline validation):** on the preserved converted GSC Velopark v4 package (`/tmp/opencode/matrix_track_velopark_v4`, 1,467 GMTs, layered terrain 35,493 triangles from 92 terrain GMTs) with a deterministic stock template (smallest HAT record bbox containing all 745 AIW waypoints = `3Enna.hat`, 15,417 records): AIW-path generation is structurally valid for all three ranks; `coverage_preserve` matches `quality` on safety metrics (needle 0.00055, edge p90 6.43 m, 0 degenerate) and improves over `index` (0.00125, 7.41 m), at ~3.4x time (17.8 s vs 5.2 s). Mesh-derived generation was swept over all 12 eligible stock templates x 2 ranks: 22/24 runs structurally clean; the smallest template (`3Enna`) fails spatial adjacency (median 21.52 vs random 86.07) and rank has no observable effect without `coverage_points`. Report `hat_converted_velopark_validation_20261220.json`; archive synced. No code change; runtime HAT-load/playability proof remains G129-gated.
+
 **Progress 2026-12-16:** added to `media_tool.py`:
 `terrain_triangles_from_gmt()` / `terrain_triangles_from_archive()` (surface-prefix
 filter, optional normal-up filter, degenerate rejection), `TerrainSampler`
@@ -5820,7 +5822,7 @@ Runtime environment is down (NVIDIA driver 580.196.07 -> 580.196.11 regression; 
 2. **P4 N19 test-tier maintenance** — **DONE 2026-12-20**: counts refreshed (quick 579/65, normal 797/88, full 1,410/117); quick skip audit 8 -> 1 (stale corpus globs + on-demand rfactordec build fixed; remaining converted-GSC sample documented).
 3. **P5 N20 historical path audit** — **DONE 2026-12-20**: audited 220 refs; 33 unique absent paths are placeholders, command outputs or historical records; no live evidence path dead; no rewrite per AGENTS.md history policy (`docs/tmpdir-policy.md`).
 4. **P6 budget language removal**: drop attempt-budget hard-gate language from mission/AGENTS/testing-protocol (keep durations as measurements).
-5. **P2 N13 offline validation**: HAT quality on converted tracks (structural + safety, no runtime).
+5. **P2 N13 offline validation** — **DONE 2026-12-20**: converted Velopark v4 AIW-path HAT structurally valid for all ranks (`coverage_preserve` = quality safety, better than index, 3.4x slower); mesh path 22/24 template x rank runs clean, smallest-template adjacency failure documented; report `hat_converted_velopark_validation_20261220.json`. Runtime HAT load remains G129-gated.
 6. **P3 G102 static RE**: deepen monitor-slot populator search (cross-refs, compare working vs crashing, minimal variants offline).
 7. **P7 N32 AIW experimentation**: reduce fabricated fields further.
 
