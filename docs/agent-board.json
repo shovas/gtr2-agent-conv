@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 59,
   "reservations": {},
-  "revision": 122,
+  "revision": 123,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -604,8 +604,10 @@
     },
     "worker-g130-p2": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 00:04:50 +0000",
+      "notes": [
+        "G130 P2 bounded slice done; remaining /tmp refs in docs are historical archive records or intentional preserved /tmp/opencode asset paths (not safe to genericize without meaning loss)."
+      ],
       "role": "worker",
       "started": "2026-12-21 00:04:00 +0000",
       "task": "G130 P2 bounded path-truth scrub (active doc scratch-path example)"
@@ -1306,14 +1308,24 @@
     },
     "WU-58": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "ae519f7"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G130 P2 bounded scrub (offline/doc): replaced non-preserved scratch-path literals in active docs where meaning preserved. docs/format-findings.md: /tmp/bmw_hdc_pre167.hdc -> ${TMPDIR:-/tmp}/bmw_hdc_pre167.hdc (scratch backup). docs/gtr2-wine-runtime-quickstart.md: /tmp/gtr2-required.sha256 -> ${TMPDIR:-/tmp}/gtr2-required.sha256 (kept intentional /tmp/opencode preserved-asset paths unchanged). Docs tests: python3 -m unittest tests.test_docs_consistency tests.test_run_tests_modes -v => 21 OK. No code/runtime changes."
+      ],
       "owner": "worker-g130-p2",
       "review": null,
       "scope": "G130 P2: scrub non-preserved scratch-path literal in docs/format-findings.md",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 00:04:50 +0000",
+        "board_revision": 123,
+        "commit": "ae519f7",
+        "evidence": "G130 P2 bounded scrub (offline/doc): replaced non-preserved scratch-path literals in active docs where meaning preserved. docs/format-findings.md: /tmp/bmw_hdc_pre167.hdc -> ${TMPDIR:-/tmp}/bmw_hdc_pre167.hdc (scratch backup). docs/gtr2-wine-runtime-quickstart.md: /tmp/gtr2-required.sha256 -> ${TMPDIR:-/tmp}/gtr2-required.sha256 (kept intentional /tmp/opencode preserved-asset paths unchanged). Docs tests: python3 -m unittest tests.test_docs_consistency tests.test_run_tests_modes -v => 21 OK. No code/runtime changes.",
+        "result": "G130 P2 bounded scrub (offline/doc): replaced non-preserved scratch-path literals in active docs where meaning preserved. docs/format-findings.md: /tmp/bmw_hdc_pre167.hdc -> ${TMPDIR:-/tmp}/bmw_hdc_pre167.hdc (scratch backup). docs/gtr2-wine-runtime-quickstart.md: /tmp/gtr2-required.sha256 -> ${TMPDIR:-/tmp}/gtr2-required.sha256 (kept intentional /tmp/opencode preserved-asset paths unchanged). Docs tests: python3 -m unittest tests.test_docs_consistency tests.test_run_tests_modes -v => 21 OK. No code/runtime changes."
+      }
     }
   }
 }
