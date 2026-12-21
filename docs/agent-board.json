@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 62,
   "reservations": {},
-  "revision": 128,
+  "revision": 129,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -614,8 +614,10 @@
     },
     "worker-g130-p1cli": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 00:23:38 +0000",
+      "notes": [
+        "SCGT AIW mapping CLI generate-complete path added; no further safe P1 semantic change without new evidence/runtime."
+      ],
       "role": "worker",
       "started": "2026-12-21 00:16:44 +0000",
       "task": "G130 P1 offline: SCGT AIW mapping CLI generate-complete option"
@@ -1399,14 +1401,24 @@
     },
     "WU-61": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "f851213"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G130 P1 offline: added scgt_aiw_mapping.py CLI --generate-complete-member/--generate-complete-out (experimental complete AIW generation + validation report output). Added 1 test (test_cli_generate_complete_member_writes_aiw) in tests.test_scgt_aiw_mapping (14 total). Quick tier: 571 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 157.5s. No runtime launches; no corpus writes."
+      ],
       "owner": "worker-g130-p1cli",
       "review": null,
       "scope": "Add --generate-complete-member/--generate-complete-out to scgt_aiw_mapping.py CLI + tests",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 00:23:38 +0000",
+        "board_revision": 129,
+        "commit": "f851213",
+        "evidence": "G130 P1 offline: added scgt_aiw_mapping.py CLI --generate-complete-member/--generate-complete-out (experimental complete AIW generation + validation report output). Added 1 test (test_cli_generate_complete_member_writes_aiw) in tests.test_scgt_aiw_mapping (14 total). Quick tier: 571 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 157.5s. No runtime launches; no corpus writes.",
+        "result": "G130 P1 offline: added scgt_aiw_mapping.py CLI --generate-complete-member/--generate-complete-out (experimental complete AIW generation + validation report output). Added 1 test (test_cli_generate_complete_member_writes_aiw) in tests.test_scgt_aiw_mapping (14 total). Quick tier: 571 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 157.5s. No runtime launches; no corpus writes."
+      }
     }
   }
 }
