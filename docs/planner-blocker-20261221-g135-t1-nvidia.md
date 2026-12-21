@@ -25,3 +25,16 @@ the menu reaches the session with matching PLR/AIW; T1b shows the startup
 variance can lose a launch. No driver downgrade is needed.
 
 Evidence: `../gtr2-project-archive/runtime-evidence/g135-t1-nvidia-menu-20261221/`.
+
+## T1-complete loop (2026-12-21)
+
+Three sequential NVIDIA-path launches with the PLR-matching `VeloparkStockCar.AIW`
+(bounded retry, self-cleaning): sessions loaded intermittently (`LOADED=1` in
+launch 1 and parts of 2/3). The one driving launch reached the main lap and
+stalled at `pos=(109.1,-284.4)` after 136 s (`FAILURE reason=stalled phase=main`).
+No `LAP COMPLETE`; runs 2/3 mostly did not load.
+
+Conclusion: the fast NVIDIA path is alive but the harness driver still cannot
+complete a lap (stall/overshoot class), matching the lavapipe controller finding.
+The startup/menu variance also persists. Evidence: `/tmp/opencode/g136_t1loop.*`
+(scratch; not archived).
