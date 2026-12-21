@@ -308,3 +308,20 @@ N17/N18 acceptance and the N32 SCGT smoke can now be run on this path;
 playability beyond 45 s is still unproven. Evidence
 `runtime-evidence/g134-lavapipe-drive-movement-20261221/`.
 
+## Full-lap attempt under lavapipe 2026-12-21
+
+A 420 s harness run on the working path drove for **159 s** with valid telemetry
+(7,400 samples, `BMW 320si E90 2008`) and reached the main lap (`pit exit ->
+main lap=0` at t=158.8). At t=159.1 the harness aborted with a genuine
+corridor violation:
+
+```
+FAILURE reason=off_track_corridor phase=main pos=(11.2,-442.3) k=98
+        side=left lat=11.39 half_width=9.00 excess=2.39 margin=2.0
+```
+
+So the car drives out of the pit and onto the main lap, but the harness driver
+overshoots the first corner under software rendering; no completed lap was
+captured. This is a driver-robustness gap, not a runtime/load failure.
+Evidence `runtime-evidence/g134-lavapipe-lap-attempt-20261221/`.
+
