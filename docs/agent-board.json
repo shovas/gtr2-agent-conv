@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 84,
+  "next_unit": 85,
   "reservations": {},
-  "revision": 185,
+  "revision": 186,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -827,6 +827,14 @@
       "role": "worker",
       "started": "2026-12-21 05:49:08 +0000",
       "task": "G133 R1: software-Vulkan (lavapipe) DXVK control run"
+    },
+    "worker-g134-cockpit": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 17:24:38 +0000",
+      "task": "G134 follow-up: enter session cockpit under lavapipe"
     },
     "worker-g134-drive": {
       "claims": [],
@@ -2317,6 +2325,17 @@
         "evidence": "G134 session-entry attempt under lavapipe (640x480, one game instance): CONTINUE -> PlayerFile::Restart in 13 s, then 180 s of polling every 10 s. Trace frozen at 240 lines; mon_01/mon_10/mon_18 byte-identical GTR2 LOADING screen (8,461 colors, mean 0.057); OCR found no monitor/DRIVE text; process alive ~21.3% CPU. No session entry/telemetry. Next: monitor default Return action or DRIVE identification from the rendered frame. Evidence runtime-evidence/g134-lavapipe-loading-stall-20261221/ (manifest synced). Deviation recorded: run script killed GTR2.exe by name; future scripts must filter by owned sandbox path/PID. tests.test_docs_consistency 12/12.",
         "result": "G134 session-entry attempt under lavapipe (640x480, one game instance): CONTINUE -> PlayerFile::Restart in 13 s, then 180 s of polling every 10 s. Trace frozen at 240 lines; mon_01/mon_10/mon_18 byte-identical GTR2 LOADING screen (8,461 colors, mean 0.057); OCR found no monitor/DRIVE text; process alive ~21.3% CPU. No session entry/telemetry. Next: monitor default Return action or DRIVE identification from the rendered frame. Evidence runtime-evidence/g134-lavapipe-loading-stall-20261221/ (manifest synced). Deviation recorded: run script killed GTR2.exe by name; future scripts must filter by owned sandbox path/PID. tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-84": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-cockpit",
+      "review": null,
+      "scope": "Monitor default Return + center click after PlayerFile::Restart; screenshot evidence",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
