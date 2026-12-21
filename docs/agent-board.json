@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 93,
   "reservations": {},
-  "revision": 202,
+  "revision": 203,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -870,8 +870,10 @@
     },
     "worker-g134-frozen": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 18:39:38 +0000",
+      "notes": [
+        "Window change distinguished real freeze from lag; unstick routing is the next fix."
+      ],
       "role": "worker",
       "started": "2026-12-21 18:39:38 +0000",
       "task": "G134 follow-up: frozen-position window lap rerun"
@@ -2578,14 +2580,25 @@
     },
     "WU-92": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "0e90d0fc",
+        "5e6672ec"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 frozen-position window: widened TelemetryWindowValidator 0.6 -> 2.0 s with a pure lag-vs-freeze test (quick 594/66, 0 failures, 1 skipped, 182.6 s). Lap rerun merged to main at t=154.8 lat=3.8 then failed on frozen_position_while_moving_window speed=10.9 disp=0.00 dt=3.99 - a real 4 s position freeze, not low-FPS lag. Harness unstick requires speed<0.4 so it cannot recover; next fix is routing the frozen condition to unstick. Evidence runtime-evidence/g134-lavapipe-frozenpos-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-frozen",
       "review": null,
       "scope": "Widen window, add pure test, rerun lavapipe lap",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 18:39:38 +0000",
+        "board_revision": 203,
+        "commit": "5e6672ec",
+        "evidence": "G134 frozen-position window: widened TelemetryWindowValidator 0.6 -> 2.0 s with a pure lag-vs-freeze test (quick 594/66, 0 failures, 1 skipped, 182.6 s). Lap rerun merged to main at t=154.8 lat=3.8 then failed on frozen_position_while_moving_window speed=10.9 disp=0.00 dt=3.99 - a real 4 s position freeze, not low-FPS lag. Harness unstick requires speed<0.4 so it cannot recover; next fix is routing the frozen condition to unstick. Evidence runtime-evidence/g134-lavapipe-frozenpos-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
+        "result": "G134 frozen-position window: widened TelemetryWindowValidator 0.6 -> 2.0 s with a pure lag-vs-freeze test (quick 594/66, 0 failures, 1 skipped, 182.6 s). Lap rerun merged to main at t=154.8 lat=3.8 then failed on frozen_position_while_moving_window speed=10.9 disp=0.00 dt=3.99 - a real 4 s position freeze, not low-FPS lag. Harness unstick requires speed<0.4 so it cannot recover; next fix is routing the frozen condition to unstick. Evidence runtime-evidence/g134-lavapipe-frozenpos-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
