@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 67,
   "reservations": {},
-  "revision": 146,
+  "revision": 147,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -375,8 +375,11 @@
     },
     "planner-review-wu66-g132": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 02:19:57 +0000",
+      "notes": [
+        "WU-66 accepted (rev 146). Research: old SCGT AIW is a branch graph; generated AIW emits list order -> 4 teleports >50m (max 465m) on ATLD yet validate_generated_aiw ok:True. Published G132: emit main cycle via ptrs[1], source wp_score field1 distance, geometric-continuity validator; keep G131 fixes. Commit 6b44b43 + PII scrub 77f79eb; tests 11/11 OK; pre_push_check PASS; mission 13.5 updated.",
+        "G132 ACTIVE published; WU-66 accepted. No push."
+      ],
       "role": "planner",
       "started": "2026-12-21 02:18:39 +0000",
       "task": "Review WU-66, research old SCGT AIW topology, publish G132"
