@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 65,
   "reservations": {},
-  "revision": 136,
+  "revision": 137,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -87,8 +87,11 @@
     },
     "planner-mission-update": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 01:33:03 +0000",
+      "notes": [
+        "Updated current-mission.md header status and added 13.5 offline plan (G130). Closing.",
+        "Mission updated with G130 plan. No push."
+      ],
       "role": "planner",
       "started": "2026-12-21 01:33:01 +0000",
       "task": "Review recent progress and update current mission with G130 offline plan"
