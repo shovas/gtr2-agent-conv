@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 60,
   "reservations": {},
-  "revision": 124,
+  "revision": 125,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -594,8 +594,10 @@
     },
     "worker-g130-doc": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 00:07:25 +0000",
+      "notes": [
+        "Mission doc updated for G130 offline outcomes; no further safe bounded P2 scrub beyond intentional/historical refs."
+      ],
       "role": "worker",
       "started": "2026-12-21 00:06:28 +0000",
       "task": "G130 mission-doc evidence update (offline)"
@@ -1337,14 +1339,24 @@
     },
     "WU-59": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "1c303e2"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G130 doc-accuracy update: added N32 progress note in docs/current-mission.md recording offline --generate-aiw wiring, validate_generated_aiw(), 27/27 SCGT track AIW bulk validation (2 non-track skipped), runtime_harness preflight classifier, and safety/negative-results records; explicitly states no runtime/semantic correctness claim and G129 block. Docs consistency 12/12 OK."
+      ],
       "owner": "worker-g130-doc",
       "review": null,
       "scope": "Record G130 P1.3/P3/P4/P5 verified outcomes in current-mission.md N32/status",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 00:07:25 +0000",
+        "board_revision": 125,
+        "commit": "1c303e2",
+        "evidence": "G130 doc-accuracy update: added N32 progress note in docs/current-mission.md recording offline --generate-aiw wiring, validate_generated_aiw(), 27/27 SCGT track AIW bulk validation (2 non-track skipped), runtime_harness preflight classifier, and safety/negative-results records; explicitly states no runtime/semantic correctness claim and G129 block. Docs consistency 12/12 OK.",
+        "result": "G130 doc-accuracy update: added N32 progress note in docs/current-mission.md recording offline --generate-aiw wiring, validate_generated_aiw(), 27/27 SCGT track AIW bulk validation (2 non-track skipped), runtime_harness preflight classifier, and safety/negative-results records; explicitly states no runtime/semantic correctness claim and G129 block. Docs consistency 12/12 OK."
+      }
     }
   }
 }
