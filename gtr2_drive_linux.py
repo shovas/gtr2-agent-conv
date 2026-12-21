@@ -169,7 +169,7 @@ def telemetry_sanity_problems(sample, prev=None, dt=None,
 class TelemetryWindowValidator:
     """Rolling-window frozen-position check at 20 Hz loop cadence (pure)."""
 
-    def __init__(self, window_s=0.6, min_speed=5.0, consecutive=3):
+    def __init__(self, window_s=2.0, min_speed=5.0, consecutive=3):
         self.window_s=float(window_s)
         self.min_speed=float(min_speed)
         self.consecutive=int(consecutive)

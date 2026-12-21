@@ -44,6 +44,21 @@ class OwnedProcessSelectionTest(unittest.TestCase):
         self.assertEqual(st['margin'], drive.PIT_CORRIDOR_WIDE_MARGIN)
         self.assertFalse(st['off_lane'])  # 2.0 m excess is inside the wide merge margin
 
+    def test_window_validator_tolerates_lag_but_catches_freeze(self):
+        v = drive.TelemetryWindowValidator()
+        # Position updates only every 1.5 s (slow software rendering): no problem.
+        problems = []
+        for i in range(12):
+            pos = (float(i // 2), 0.0, 0.0)
+            problems += v.check({'speed': 6.0, 'pos': pos}, now=i * 0.5)
+        self.assertEqual(problems, [])
+        # Permanently frozen position at speed: flagged once the window fills.
+        v.reset()
+        problems = []
+        for i in range(12):
+            problems += v.check({'speed': 6.0, 'pos': (1.0, 0.0, 1.0)}, now=i * 0.5)
+        self.assertTrue(any('frozen_position' in x for x in problems), problems)
+
     def test_find_gtr2_pid_explicit_passthrough(self):
         self.assertEqual(drive.find_gtr2_pid(os.getpid()), os.getpid())
 
