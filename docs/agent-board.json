@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 104,
+  "next_unit": 105,
   "reservations": {},
-  "revision": 230,
+  "revision": 231,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1131,6 +1131,14 @@
       "started": "2026-12-21 21:54:53 +0000",
       "task": "G136 Step 3: harness evidence-integrity guards (params banner)"
     },
+    "worker-g136-t1c": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 22:06:02 +0000",
+      "task": "G136 T1-complete: matched NVIDIA full-lap baseline"
+    },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
       "closed": "2026-12-19 19:56:18 +0000",
@@ -1300,6 +1308,17 @@
         "evidence": "G136 Step 3 (partial): gtr2_drive_linux.py now prints 'harness params: speed_scale=... cap_window=... frozen_window=...' at start so controller tuning is identifiable in run evidence. Quick tier 597/66, 0 failures, 1 skipped, 220.0 s. Remaining Step 3 items: frozen-event record with zero-unresolved PASS requirement and E1/E4 replay checks.",
         "result": "G136 Step 3 (partial): gtr2_drive_linux.py now prints 'harness params: speed_scale=... cap_window=... frozen_window=...' at start so controller tuning is identifiable in run evidence. Quick tier 597/66, 0 failures, 1 skipped, 220.0 s. Remaining Step 3 items: frozen-event record with zero-unresolved PASS requirement and E1/E4 replay checks."
       }
+    },
+    "WU-104": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g136-t1c",
+      "review": null,
+      "scope": "3-launch bounded retry with Velopark AIW",
+      "status": "in_progress",
+      "verification": null
     },
     "WU-34": {
       "blockers": [],
