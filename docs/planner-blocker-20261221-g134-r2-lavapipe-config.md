@@ -433,3 +433,11 @@ after it (no progress) and the harness aborted. The car is genuinely wedged at
 k=129; reverse for 2 s did not free it. A completed lap is still not captured.
 Evidence `runtime-evidence/g134-lavapipe-unstick-verified-20261221/`.
 
+## Reworked-recovery lap attempt 2026-12-21 (box stall)
+
+Engine came up via retry (`rpm=1857`), but the harness aborted in the box phase:
+`FAILURE reason=stalled phase=box pos=(37.1,234.0)` at t=10.2 - the car did not
+leave the pit box this run, so the reworked recovery was not exercised again.
+This is the known intermittent spawn/drive variance. Evidence
+`runtime-evidence/g134-lavapipe-box-stall-20261221/`.
+

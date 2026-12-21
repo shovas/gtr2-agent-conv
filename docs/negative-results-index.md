@@ -629,3 +629,5 @@ G127A/G128 UMU-Proton fallback blocked by local state: stale `~/.local/share/umu
 
 **G134 unstick exercised at k=129 (2026-12-21):** the wedge routing ran (`UNSTICK #1 at (61,-329) reverse=2.0s`) but the car did not move afterwards (`no_progress_after_unstick`, pos unchanged, k=129). Reverse 2 s does not free this wedge; a lap is still not captured.
 
+**G134 reworked-recovery lap (2026-12-21):** engine up via retry but the car stalled in the box phase (`FAILURE reason=stalled phase=box pos=(37.1,234.0)`, t=10.2), so the reworked unstick plan was not exercised. Intermittent spawn/drive variance; do not treat a single box stall as a recovery failure.
+
