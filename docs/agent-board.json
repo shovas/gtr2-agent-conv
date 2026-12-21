@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 103,
   "reservations": {},
-  "revision": 227,
+  "revision": 228,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -84,6 +84,17 @@
       "role": "planner",
       "started": "2026-12-18 23:34:44 -0500",
       "task": "MACP implementation"
+    },
+    "planner-macp-removal-plan": {
+      "claims": [],
+      "closed": "2026-12-21 21:54:02 +0000",
+      "notes": [
+        "Prompt classification: Planner/Reviewer (user asked for a strategy only). Previous hat: none. Read MACP protocol, planner guidance index, mission §13.4/current plan, knowledge index, WISDOM, and surveyed tracked references. Existing unrelated dirty WIP: gtr2_drive_linux.py, untouched.",
+        "Strategy delivered to user; no files modified. Await explicit implementation request."
+      ],
+      "role": "planner",
+      "started": "2026-12-21 21:54:02 +0000",
+      "task": "Plan repository-wide removal of MACP; no implementation authorized"
     },
     "planner-mission-update": {
       "claims": [],
