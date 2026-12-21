@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 77,
   "reservations": {},
-  "revision": 168,
+  "revision": 169,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -799,8 +799,10 @@
     },
     "worker-g133-o1": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 05:55:41 +0000",
+      "notes": [
+        "O1 complete; auto-AIW resolution now covers all 160 SCNs, runtime/semantic AIW correctness remains unvalidated."
+      ],
       "role": "worker",
       "started": "2026-12-21 05:55:30 +0000",
       "task": "G133 O1: N32 auto-AIW resolution via SCN DescFile weather rule"
@@ -2057,14 +2059,24 @@
     },
     "WU-76": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "2b7bfb6"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G133 O1 offline: _resolve_scgt_aiw_name uses SCN DescFile metadata: exact stem -> wet?<3>W.AIW:<3>D.AIW when present -> unique 3-char prefix -> blocker. Real-corpus test resolves 160/160 SCNs across 40 groups; wet-day and V wet-night pick W, dry/night pick D; missing-member falls back; ambiguous without desc remains None. tests.test_scgt_track_to_gtr2 8/8. End-to-end ATLN1->ATLD.AIW and ATLW1->ATLW.AIW converted and audit clean (0 missing MAS/TRK meshes, 0 AIW/GDB/GMT/material problems); report ../gtr2-project-archive/conversion-reports/tracks/scgt_auto_aiw_descfile_20261221.json (manifest synced). Quick tier 585/65, 0 failures, 1 skipped, 201.3s (count guard briefly failed before docs updated; rerun OK). No runtime launches."
+      ],
       "owner": "worker-g133-o1",
       "review": null,
       "scope": "Resolver change + 160/160 corpus test + representative converted package audits + docs",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 05:55:41 +0000",
+        "board_revision": 169,
+        "commit": "2b7bfb6",
+        "evidence": "G133 O1 offline: _resolve_scgt_aiw_name uses SCN DescFile metadata: exact stem -> wet?<3>W.AIW:<3>D.AIW when present -> unique 3-char prefix -> blocker. Real-corpus test resolves 160/160 SCNs across 40 groups; wet-day and V wet-night pick W, dry/night pick D; missing-member falls back; ambiguous without desc remains None. tests.test_scgt_track_to_gtr2 8/8. End-to-end ATLN1->ATLD.AIW and ATLW1->ATLW.AIW converted and audit clean (0 missing MAS/TRK meshes, 0 AIW/GDB/GMT/material problems); report ../gtr2-project-archive/conversion-reports/tracks/scgt_auto_aiw_descfile_20261221.json (manifest synced). Quick tier 585/65, 0 failures, 1 skipped, 201.3s (count guard briefly failed before docs updated; rerun OK). No runtime launches.",
+        "result": "G133 O1 offline: _resolve_scgt_aiw_name uses SCN DescFile metadata: exact stem -> wet?<3>W.AIW:<3>D.AIW when present -> unique 3-char prefix -> blocker. Real-corpus test resolves 160/160 SCNs across 40 groups; wet-day and V wet-night pick W, dry/night pick D; missing-member falls back; ambiguous without desc remains None. tests.test_scgt_track_to_gtr2 8/8. End-to-end ATLN1->ATLD.AIW and ATLW1->ATLW.AIW converted and audit clean (0 missing MAS/TRK meshes, 0 AIW/GDB/GMT/material problems); report ../gtr2-project-archive/conversion-reports/tracks/scgt_auto_aiw_descfile_20261221.json (manifest synced). Quick tier 585/65, 0 failures, 1 skipped, 201.3s (count guard briefly failed before docs updated; rerun OK). No runtime launches."
+      }
     }
   }
 }
