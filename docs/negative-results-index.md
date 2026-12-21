@@ -625,3 +625,5 @@ G127A/G128 UMU-Proton fallback blocked by local state: stale `~/.local/share/umu
 
 **G134 widened frozen-position window (2026-12-21):** after widening the telemetry window 0.6 -> 2.0 s the rerun still flagged `frozen_position_while_moving_window:speed=10.9,disp=0.00,dt=3.99` - zero displacement over 4 s at speed is a real freeze, not slow-rendering lag. The unstick path cannot run because it requires speed<0.4; route the frozen condition to unstick instead of further widening.
 
+**G134 DRIVE-retry lap (2026-12-21):** engine retry succeeded (`rpm=1857`), merge verified again (lat 3.5) but the driver overshot at k=129 (right side, lat -8.68 vs half_width 6.47, excess 2.21). No frozen wedge, no unstick needed. Next tune is stronger corridor counter-steer or lower near-edge speed.
+

@@ -399,3 +399,22 @@ fallback stayed at rpm 0), so the harness aborted at start. This is the same
 intermittent UI/spawn behavior recorded earlier, not an unstick failure.
 Evidence `runtime-evidence/g134-lavapipe-unstick-lap-20261221/`.
 
+## DRIVE-retry lap attempt 2026-12-21
+
+The in-instance retry worked: the first telemetry read after DRIVE showed
+`rpm=1857 gear=0` and the harness proceeded. The drive then repeated the
+verified merge and failed later at another corner:
+
+```
+t=158.1 pit exit -> main merge (lap=0)
+t=161.0 merged to main lap=0 lat=3.5
+t=192.7 FAILURE reason=off_track_corridor phase=main pos=(65.8,-327.1) k=129
+        side=right lat=-8.68 half_width=6.47 excess=2.21 margin=2.0
+```
+
+No frozen-position wedge occurred, so the unstick route was not needed. The
+remaining gap is driver cornering quality (overshoot at k=129, 2.21 m beyond
+the margin); the next tune is stronger corridor counter-steer / lower
+near-edge speed, not runtime bring-up.
+Evidence `runtime-evidence/g134-lavapipe-retry-lap-20261221/`.
+
