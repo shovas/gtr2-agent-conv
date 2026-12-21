@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 71,
   "reservations": {},
-  "revision": 154,
+  "revision": 155,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -794,8 +794,10 @@
     },
     "worker-n13-conv": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 02:50:39 +0000",
+      "notes": [
+        "Converted-layout offline HAT validation complete; runtime HAT-load proof remains G129-gated."
+      ],
       "role": "worker",
       "started": "2026-12-21 02:44:28 +0000",
       "task": "N13/G130 P2: offline HAT structural+safety validation on a converted track"
@@ -1812,14 +1814,24 @@
     },
     "WU-70": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "5ad0fa4"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "N13/G130 P2 offline: converted Velopark v4 HAT validation (no runtime). AIW path: 3 ranks structurally valid; coverage_preserve needle 0.00055/edge p90 6.43m = quality, better than index 0.00125/7.41m, 17.8s vs 5.2s. Mesh path sweep 12 eligible stock templates x 2 ranks: 22/24 structurally clean; 3Enna smallest template fails spatial adjacency (median 21.52 vs random 86.07); rank has no observable mesh-path effect without coverage_points. Report ../gtr2-project-archive/conversion-reports/tracks/hat_converted_velopark_validation_20261220.json; manifest synced 2,609 files. tests.test_docs_consistency 12/12. No runtime launches."
+      ],
       "owner": "worker-n13-conv",
       "review": null,
       "scope": "Velopark v4 converted package: mesh/AIW HAT generation across ranks, validate_hat + safety metrics, archived report",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 02:50:39 +0000",
+        "board_revision": 155,
+        "commit": "5ad0fa4",
+        "evidence": "N13/G130 P2 offline: converted Velopark v4 HAT validation (no runtime). AIW path: 3 ranks structurally valid; coverage_preserve needle 0.00055/edge p90 6.43m = quality, better than index 0.00125/7.41m, 17.8s vs 5.2s. Mesh path sweep 12 eligible stock templates x 2 ranks: 22/24 structurally clean; 3Enna smallest template fails spatial adjacency (median 21.52 vs random 86.07); rank has no observable mesh-path effect without coverage_points. Report ../gtr2-project-archive/conversion-reports/tracks/hat_converted_velopark_validation_20261220.json; manifest synced 2,609 files. tests.test_docs_consistency 12/12. No runtime launches.",
+        "result": "N13/G130 P2 offline: converted Velopark v4 HAT validation (no runtime). AIW path: 3 ranks structurally valid; coverage_preserve needle 0.00055/edge p90 6.43m = quality, better than index 0.00125/7.41m, 17.8s vs 5.2s. Mesh path sweep 12 eligible stock templates x 2 ranks: 22/24 structurally clean; 3Enna smallest template fails spatial adjacency (median 21.52 vs random 86.07); rank has no observable mesh-path effect without coverage_points. Report ../gtr2-project-archive/conversion-reports/tracks/hat_converted_velopark_validation_20261220.json; manifest synced 2,609 files. tests.test_docs_consistency 12/12. No runtime launches."
+      }
     }
   }
 }
