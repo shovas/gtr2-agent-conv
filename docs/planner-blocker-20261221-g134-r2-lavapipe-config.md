@@ -256,3 +256,19 @@ belonging to another workspace was visible on the host. No harm was observed, bu
 future scripts must filter by the owned sandbox path/PID, never by process name alone.
 Evidence `runtime-evidence/g134-lavapipe-loading-stall-20261221/`.
 
+## Session ENTERED under lavapipe 2026-12-21
+
+One bounded run on the proven lavapipe path after `PlayerFile::Restart()`:
+
+- The monitor screen was up (pre-`Return` screenshot 19,348 colors, mean 0.309).
+- `Return` changed 6,876 px (monitor highlight); a second `Return` changed 20 px.
+- A center click (canvas 400,300) changed **73,299 px** and the screenshot is the
+  **cockpit view in the pit lane** (`PIT OUT`, gear 1, driver A. Priaux).
+- `trace.txt` remained buffered at 240 lines during the interaction; the
+  screenshot is the authoritative evidence, not the trace tail.
+
+This is the first in-session (cockpit) state reached under lavapipe. Driving
+input, telemetry and a lap are still unproven, and G102 remains open.
+Evidence `runtime-evidence/g134-lavapipe-session-entry-20261221/`
+(`center_click.png` cockpit, step screenshots, `drive.log`, `trace.txt`).
+
