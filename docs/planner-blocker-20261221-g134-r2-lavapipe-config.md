@@ -418,3 +418,18 @@ the margin); the next tune is stronger corridor counter-steer / lower
 near-edge speed, not runtime bring-up.
 Evidence `runtime-evidence/g134-lavapipe-retry-lap-20261221/`.
 
+## Unstick routing exercised at runtime 2026-12-21
+
+With the strengthened counter-steer the run again spawned engine-running (retry) and merged
+(lat 3.6), then at the k=129 corner:
+
+```
+t=190.0 UNSTICK #1 at (61,-329) gear=1 reverse=2.0s steer=0.00
+FAILURE reason=no_progress_after_unstick phase=main pos=(61.1,-329.1) k=129 unsticks=1
+```
+
+So the frozen/wedge routing did run the reverse recovery, but the car did not move
+after it (no progress) and the harness aborted. The car is genuinely wedged at
+k=129; reverse for 2 s did not free it. A completed lap is still not captured.
+Evidence `runtime-evidence/g134-lavapipe-unstick-verified-20261221/`.
+
