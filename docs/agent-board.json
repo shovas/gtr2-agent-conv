@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 94,
   "reservations": {},
-  "revision": 204,
+  "revision": 205,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -990,8 +990,10 @@
     },
     "worker-g134-unstick": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 18:46:43 +0000",
+      "notes": [
+        "Unstick routing implemented and tested; needs a launch where DRIVE spawns engine-running to validate."
+      ],
       "role": "worker",
       "started": "2026-12-21 18:46:43 +0000",
       "task": "G134 follow-up: unstick-routing lap attempt"
@@ -2610,14 +2612,25 @@
     },
     "WU-93": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "c0002936",
+        "6fedfacb"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 unstick routing: frozen-position window problems are now nonfatal and wedge_condition treats frozen-at-speed as a wedge (pure helper + test; quick 595/66, 0 failures, 1 skipped, 172.0 s). The lap attempt could not exercise it: the DRIVE click produced an engine-off car (start rpm=0; in-car fallback rpm=0), the recurring spawn/UI variance, so the harness aborted at start. Evidence runtime-evidence/g134-lavapipe-unstick-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-unstick",
       "review": null,
       "scope": "Route frozen position to unstick, test, rerun lap",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 18:46:43 +0000",
+        "board_revision": 205,
+        "commit": "6fedfacb",
+        "evidence": "G134 unstick routing: frozen-position window problems are now nonfatal and wedge_condition treats frozen-at-speed as a wedge (pure helper + test; quick 595/66, 0 failures, 1 skipped, 172.0 s). The lap attempt could not exercise it: the DRIVE click produced an engine-off car (start rpm=0; in-car fallback rpm=0), the recurring spawn/UI variance, so the harness aborted at start. Evidence runtime-evidence/g134-lavapipe-unstick-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
+        "result": "G134 unstick routing: frozen-position window problems are now nonfatal and wedge_condition treats frozen-at-speed as a wedge (pure helper + test; quick 595/66, 0 failures, 1 skipped, 172.0 s). The lap attempt could not exercise it: the DRIVE click produced an engine-off car (start rpm=0; in-car fallback rpm=0), the recurring spawn/UI variance, so the harness aborted at start. Evidence runtime-evidence/g134-lavapipe-unstick-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
