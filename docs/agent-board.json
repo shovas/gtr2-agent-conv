@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 107,
   "reservations": {},
-  "revision": 235,
+  "revision": 236,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1133,8 +1133,10 @@
     },
     "worker-g136-step3b": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 22:15:27 +0000",
+      "notes": [
+        "Frozen-event guard committed; E1/E4 replay checks remain."
+      ],
       "role": "worker",
       "started": "2026-12-21 22:15:27 +0000",
       "task": "G136 Step 3: persistent frozen-event accounting"
@@ -1373,14 +1375,24 @@
     },
     "WU-106": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "7bbaa727"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G136 Step 3 (frozen-event guard): added pure frozen_event_update (events/unresolved/pose/new_event) with test, wired into the loop so each new frozen-position event prints FROZEN_EVENT and FROZEN_EVENTS/UNRESOLVED is printed at exit; an acceptance PASS must report UNRESOLVED=0. Quick tier 598/66, 0 failures, 1 skipped, 192.0 s."
+      ],
       "owner": "worker-g136-step3b",
       "review": null,
       "scope": "Pure helper + exit summary + test",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 22:15:27 +0000",
+        "board_revision": 236,
+        "commit": "7bbaa727",
+        "evidence": "G136 Step 3 (frozen-event guard): added pure frozen_event_update (events/unresolved/pose/new_event) with test, wired into the loop so each new frozen-position event prints FROZEN_EVENT and FROZEN_EVENTS/UNRESOLVED is printed at exit; an acceptance PASS must report UNRESOLVED=0. Quick tier 598/66, 0 failures, 1 skipped, 192.0 s.",
+        "result": "G136 Step 3 (frozen-event guard): added pure frozen_event_update (events/unresolved/pose/new_event) with test, wired into the loop so each new frozen-position event prints FROZEN_EVENT and FROZEN_EVENTS/UNRESOLVED is printed at exit; an acceptance PASS must report UNRESOLVED=0. Quick tier 598/66, 0 failures, 1 skipped, 192.0 s."
+      }
     },
     "WU-34": {
       "blockers": [],
