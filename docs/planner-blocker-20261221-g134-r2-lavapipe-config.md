@@ -358,3 +358,17 @@ still violated exactly at the margin boundary. A local speed cap alone is not
 the fix; the next lever is steering/lookahead or the racing-line target at the
 pit-exit corner. Evidence `runtime-evidence/g134-lavapipe-capwindow-lap-20261221/`.
 
+## merge_main fix verified; new frozen-position guard 2026-12-21
+
+With the `merge_main` phase the pit-exit corridor failure is gone:
+
+```
+t=159.6 pit exit -> main merge (lap=0)
+t=162.6 merged to main lap=0 lat=3.4
+FAILURE reason=telemetry_invalid detail=telemetry_invalid:frozen_position_while_moving_window:speed=6.8,disp=0.00,dt=1.19
+done phase=main t=192.0
+```
+
+The car merged onto the main line (lat 3.4 m) and drove ~30 s before the telemetry window validator aborted on a frozen position while speed was non-zero. This is either a low-FPS position-update lag (software rendering) or a real wall wedge; the harness wedge-recovery path cannot run because the validator aborts first. Next fix: route this specific reason to unstick recovery or widen the window for low frame rates, with evidence from the CSV position history.
+Evidence `runtime-evidence/g134-lavapipe-mergemain-lap-20261221/`.
+
