@@ -1,5 +1,13 @@
 # Knowledge changelog
 
+## 2026-12-20 23:40:00 -0500
+- N32 SCGT AIW generator: main-cycle-only emission (source `WP_PTRS[1]`,
+  rotated to minimum source distance; 3,408 branch nodes excluded/reported),
+  source `wp_score` lap distances, AIWhelp-derived `wp_dwidth=(w2,w3,0,0)` and
+  `WP_PTRS=(prev,next,-1,0)`, geometric-continuity + PITS-structure validation.
+  Bulk 27/27 track AIWs ok, max consecutive gap 29.2 m. New topic
+  `topics/aiw-waypoint-semantics.md` (AIWhelp primary source) indexed.
+
 ## 2026-12-19 23:50:00 -05:00
 - G113/G114 N13+N32 closeout (offline): integrated opt-in HAT
   `rank="coverage_preserve"` (default `index` unchanged) in `media_tool`

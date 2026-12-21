@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-20 23:40:00 -0500 - SCGT AIW generator emits the main cycle with AIWhelp semantics
+
+- `scgt_aiw_mapping.generate_complete_aiw()` now emits only the main closed waypoint cycle (3,408 branch nodes excluded and reported as documented omissions), uses the source `wp_score` lap distances, sets `wp_dwidth=(w2,w3,0,0)` and `WP_PTRS=(prev,next,-1,0)` per AIWhelp, and `validate_generated_aiw()` rejects geometric teleports and enforces the dwidth/pointer invariants plus PITS structure. Bulk 27/27 SCGT track AIWs ok, 0 segments > 50 m (max 29.2 m); report `../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_maincycle_bulk_validation_20261220.json`. Runtime/semantic playability remains unvalidated (G129 host environment).
+
 ## 2026-12-20 00:10:00 -05:00 - N13 promote coverage_preserve to default (user-authorized)
 
 - Promoted `coverage_preserve` to the default `rank` in `media_tool.hat_adjacent_triangles` / `generate_hat_from_mesh_triangles` / `generate_hat_from_aiw` (`da9a4c8`). Tests updated to reflect new default; `tests.test_hat_safety` 20/20 OK. Default remains overridable via `rank="index"`/`"quality"`. Runtime HAT-load proof still pending (N17/N18).

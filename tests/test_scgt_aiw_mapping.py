@@ -365,8 +365,8 @@ class ScgtAiwMappingTest(unittest.TestCase):
         parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
         text, _ = mapping.generate_complete_aiw(parsed, "TEST.AIW")
         # break prev pointer (wp0 should point prev to last index 5)
-        self.assertIn("WP_PTRS=(5,1,1,0)", text)
-        bad = text.replace("WP_PTRS=(5,1,1,0)", "WP_PTRS=(4,1,1,0)", 1)
+        self.assertIn("WP_PTRS=(5,1,-1,0)", text)
+        bad = text.replace("WP_PTRS=(5,1,-1,0)", "WP_PTRS=(4,1,-1,0)", 1)
         v = mapping.validate_generated_aiw(bad)
         self.assertFalse(v["ok"])
         self.assertTrue(any("prev-link" in p for p in v["problems"]))
@@ -400,6 +400,127 @@ class ScgtAiwMappingTest(unittest.TestCase):
         v = mapping.validate_generated_aiw(text)
         self.assertEqual(v["checks"].get("header_waypoints"), 0)
         self.assertTrue(v["ok"], v["problems"])
+
+    def _make_branch_graph_aiw(self):
+        # Main cycle 0 -> 1 -> 2 -> 0; branch 3 -> 4 hangs off wp1 via ptrs[2].
+        # Source scores start at a non-minimum waypoint to exercise rotation.
+        lines = ["[Waypoint]", "number_waypoints=5", "lap_length=100.0"]
+        pos = [(0.0, 0.0, 0.0), (20.0, 0.0, 0.0), (20.0, 0.0, 20.0),
+               (36.0, 0.0, 36.0), (44.0, 0.0, 44.0)]
+        score = [100.0, 10.0, 50.0, 40.0, 50.0]
+        ptrs = [(2, 1, -1, -2), (0, 2, 3, -2), (1, 0, -1, -2),
+                (1, 4, -1, -2), (3, -1, -1, -2)]
+        for i in range(5):
+            x, y, z = pos[i]
+            lines.append(f"wp_pos=({x},{y},{z})")
+            lines.append("wp_width=(5.0,5.0,6.0,6.0)")
+            lines.append(f"wp_score=(0,{score[i]},0,0)")
+            a, b, c, d = ptrs[i]
+            lines.append(f"wp_ptrs=({a},{b},{c},{d})")
+        for i in range(2):
+            lines.append(f"[Slot{i:02d}]")
+            lines.append(f"AVPos=({i * 2.0},0.0,0.0)")
+            lines.append("AVOrient=(0.0,90.0,0.0)")
+            lines.append(f"AVPitPos=({i * 2.0},0.0,5.0)")
+            lines.append("AVPitOri=(0.0,90.0,0.0)")
+        return "\n".join(lines) + "\n"
+
+    def test_main_cycle_only_and_source_lap_distance(self):
+        parsed = mapping.parse_old_scgt_aiw(self._make_branch_graph_aiw(), "TEST.AIW")
+        text, report = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+        self.assertEqual(report["main_cycle_status"], "closed")
+        self.assertEqual(report["source_waypoints"], 5)
+        self.assertEqual(report["main_cycle_waypoints"], 3)
+        self.assertEqual(report["branch_nodes_skipped"], 2)
+        self.assertTrue(report["rotation_applied"])
+        self.assertEqual(report["lap_distance_source"], "source_wp_score")
+        # Rotation starts at the smallest source distance (wp1 = 10.0).
+        positions = [line for line in text.splitlines() if line.startswith("wp_pos=")]
+        self.assertEqual(positions[0], "wp_pos=(20.0000,0.0000,0.0000)")
+        scores = [line for line in text.splitlines() if line.startswith("wp_score=")]
+        dists = [float(line.split(",")[1].rstrip(")")) for line in scores]
+        self.assertEqual(dists, [10.0, 50.0, 100.0])
+        # Branch nodes 3/4 are excluded.
+        self.assertNotIn("wp_pos=(36.0000,0.0000,36.0000)", text)
+        self.assertNotIn("wp_pos=(44.0000,0.0000,44.0000)", text)
+        self.assertTrue(report["validation"]["ok"], report["validation"]["problems"])
+
+    def test_validate_rejects_teleport(self):
+        parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
+        text, _ = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+        bad = text.replace("wp_pos=(10.0000,0.0000,0.0000)",
+                           "wp_pos=(500.0000,0.0000,0.0000)", 1)
+        self.assertNotEqual(bad, text)
+        v = mapping.validate_generated_aiw(bad)
+        self.assertFalse(v["ok"])
+        self.assertTrue(any("geometric continuity" in p for p in v["problems"]),
+                        v["problems"])
+
+    def test_validate_rejects_bad_dwidth_and_ptrs_c(self):
+        parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
+        text, _ = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+        bad_dw = text.replace("wp_dwidth=(6.0000,6.0000,0.0000,0.0000)",
+                              "wp_dwidth=(5.0000,5.0000,0.0000,0.0000)", 1)
+        v = mapping.validate_generated_aiw(bad_dw)
+        self.assertFalse(v["ok"])
+        self.assertTrue(any("wp_dwidth" in p for p in v["problems"]), v["problems"])
+        bad_c = text.replace("WP_PTRS=(5,1,-1,0)", "WP_PTRS=(5,1,1,0)", 1)
+        v2 = mapping.validate_generated_aiw(bad_c)
+        self.assertFalse(v2["ok"])
+        self.assertTrue(any("WP_PTRS[2]" in p for p in v2["problems"]),
+                        v2["problems"])
+
+    def test_validate_rejects_bad_pits_garage_index(self):
+        parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
+        text, _ = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+        bad = text.replace("GarPos=(2,", "GarPos=(9,", 1)
+        self.assertNotEqual(bad, text)
+        v = mapping.validate_generated_aiw(bad)
+        self.assertFalse(v["ok"])
+        self.assertTrue(any("garpos" in p.lower() for p in v["problems"]),
+                        v["problems"])
+
+    def test_real_scene_main_cycle_bulk_no_teleports(self):
+        from corpus_paths import CORPUS_ROOT
+        import mas_tool
+        scene = CORPUS_ROOT / "SportsCarGtUsa/dat/Scene.mas"
+        if not scene.is_file():
+            self.skipTest("SportsCarGtUsa Scene.mas not present")
+        _mt, entries = mas_tool.read_archive(scene)
+        by_name = {e.name.lower(): e for e in entries}
+        cycles = {}
+        checked = 0
+        for name, entry in sorted(by_name.items()):
+            if not name.endswith(".aiw") or entry.data is None:
+                continue
+            parsed = mapping.parse_old_scgt_aiw(entry.data, entry.name)
+            if not parsed.get("waypoints"):
+                continue
+            _text, report = mapping.generate_complete_aiw(parsed, entry.name)
+            self.assertEqual(report["main_cycle_status"], "closed", name)
+            self.assertGreater(report["main_cycle_waypoints"], 0, name)
+            v = report["validation"]
+            self.assertTrue(v["ok"], (name, v["problems"]))
+            self.assertEqual(v["checks"].get("gap_over_50"), 0, name)
+            self.assertEqual(v["checks"].get("dwidth_lt_width"), 0, name)
+            self.assertEqual(v["checks"].get("ptr_main_c_not_minus1"), 0, name)
+            cycles[name] = report["main_cycle_waypoints"]
+            checked += 1
+        self.assertGreaterEqual(checked, 27)
+        # D/W pairs share topology and wp_score field0 sequences (G132).
+        for a, b in [("atld.aiw", "atlw.aiw"), ("chtd.aiw", "chtw.aiw"),
+                     ("sebd.aiw", "sebw.aiw"), ("octd.aiw", "octw.aiw"),
+                     ("dnld.aiw", "dnlw.aiw")]:
+            if a not in by_name or b not in by_name:
+                continue
+            pa = mapping.parse_old_scgt_aiw(by_name[a].data, a)
+            pb = mapping.parse_old_scgt_aiw(by_name[b].data, b)
+            self.assertEqual(len(pa["waypoints"]), len(pb["waypoints"]), (a, b))
+            self.assertEqual(cycles[a], cycles[b], (a, b))
+            self.assertEqual([w["score"][0] for w in pa["waypoints"]],
+                             [w["score"][0] for w in pb["waypoints"]], (a, b))
+            self.assertEqual([w["ptrs"][3] for w in pa["waypoints"]],
+                             [w["ptrs"][3] for w in pb["waypoints"]], (a, b))
 
     def test_validate_generated_aiw_garagespots_is_per_team(self):
         parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
@@ -455,7 +576,7 @@ class ScgtAiwMappingTest(unittest.TestCase):
             self.assertEqual(result["problem_count"], 0)
 
             bad = td / "bad.aiw"
-            bad.write_text(text.replace("WP_PTRS=(5,1,1,0)", "WP_PTRS=(4,1,1,0)", 1), encoding="latin-1")
+            bad.write_text(text.replace("WP_PTRS=(5,1,-1,0)", "WP_PTRS=(4,1,-1,0)", 1), encoding="latin-1")
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 rc = mapping.main(["--validate-aiw-file", str(bad)])

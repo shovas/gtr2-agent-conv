@@ -558,16 +558,78 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
     if not pits:
         pits = list(grid)
 
-    # Cumulative distance for wp_score lap distance.
+    # Old SCGT AIWs are branch graphs (G132): emit only the main closed cycle,
+    # traversed via WP_PTRS[1] (next) from waypoint 0. Branch subgraphs are
+    # excluded and reported (documented omission, not fabricated data).
+    all_waypoints = waypoints
+    cycle_indices: list[int] = []
+    seen: set[int] = set()
+    cur = 0
+    cycle_status = "empty"
+    if all_waypoints:
+        cycle_status = "not_closed"
+        for _ in range(len(all_waypoints) + 1):
+            if cur in seen:
+                cycle_status = "repeated_before_close"
+                break
+            cycle_indices.append(cur)
+            seen.add(cur)
+            ptrs = all_waypoints[cur].get("ptrs") or ()
+            if len(ptrs) < 2 or not (0 <= ptrs[1] < len(all_waypoints)):
+                cycle_status = "broken_next"
+                break
+            cur = ptrs[1]
+            if cur == 0:
+                cycle_status = "closed"
+                break
+    if cycle_status != "closed" or len(cycle_indices) < 3:
+        cycle_indices = list(range(len(all_waypoints)))
+        cycle_status = f"fallback_list_order ({cycle_status})"
+    waypoints = [all_waypoints[i] for i in cycle_indices]
+    branch_nodes_skipped = len(all_waypoints) - len(waypoints)
+    count = len(waypoints)
+
+    # Rotate the cycle to the smallest source lap distance so wp_score ascends
+    # from ~0 (the target order itself is arbitrary; G132).
+    source_dists: list[float | None] = []
+    for wp in waypoints:
+        score = wp.get("score")
+        source_dists.append(float(score[1]) if score and len(score) >= 2 else None)
+    rotation_applied = False
+    if source_dists and all(d is not None for d in source_dists):
+        min_i = min(range(count), key=lambda k: source_dists[k])
+        if min_i:
+            waypoints = waypoints[min_i:] + waypoints[:min_i]
+            source_dists = source_dists[min_i:] + source_dists[:min_i]
+            rotation_applied = True
+
+    # Cumulative geometric distance on the emitted cycle (fallback + lap length).
     dists = [0.0]
     for i in range(1, count):
-        a, b = waypoints[i - 1].get("pos") or (0.0, 0.0, 0.0), waypoints[i].get("pos") or (0.0, 0.0, 0.0)
+        a = waypoints[i - 1].get("pos") or (0.0, 0.0, 0.0)
+        b = waypoints[i].get("pos") or (0.0, 0.0, 0.0)
         dists.append(dists[-1] + math.dist(a, b))
-    lap = dists[-1] + (math.dist(waypoints[-1].get("pos") or (0,0,0), waypoints[0].get("pos") or (0,0,0)) if count > 1 else 0.0)
+    closure = (math.dist(waypoints[-1].get("pos") or (0.0, 0.0, 0.0),
+                        waypoints[0].get("pos") or (0.0, 0.0, 0.0))
+               if count > 1 else 0.0)
+    lap = dists[-1] + closure
     if lap <= 0:
         lap = float(count)
     s1 = lap / 3.0
     s2 = 2.0 * lap / 3.0
+
+    # Source wp_score field 1 is the authoritative lap distance (matches
+    # geometry within ~1%, G132); use it when monotonic after rotation.
+    source_nonmono = sum(
+        1 for i in range(1, count)
+        if source_dists[i] is not None and source_dists[i - 1] is not None
+        and source_dists[i] < source_dists[i - 1] - 1e-6)
+    if (count and all(d is not None for d in source_dists) and source_nonmono == 0
+            and float(source_dists[-1]) > 0):
+        dists = [float(d) for d in source_dists]
+        distance_source = "source_wp_score"
+    else:
+        distance_source = "cumulative_geometry_fallback"
 
     def deg3(ori):
         return tuple(math.radians(float(x)) for x in (ori + (0.0, 0.0, 0.0))[:3])
@@ -633,7 +695,10 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
     blocked_perp = 0
     for i, wp in enumerate(waypoints):
         pos = wp.get("pos") or (0.0, 0.0, 0.0)
-        width = wp.get("width") or (5.0, 5.0, 7.0, 7.0)
+        width_raw = wp.get("width") or (5.0, 5.0, 7.0, 7.0)
+        width = tuple(abs(float(x)) for x in width_raw[:4])
+        while len(width) < 4:
+            width += (width[-1],)
         prev_pos = (waypoints[(i - 1) % count].get("pos") or pos) if count else pos
         next_pos = (waypoints[(i + 1) % count].get("pos") or pos) if count else pos
         dx = float(next_pos[0]) - float(prev_pos[0])
@@ -645,13 +710,16 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
         else:
             perp = (0.0, 0.0, 1.0)
             blocked_perp += 1
-        dwidth = (abs(float(width[0])), abs(float(width[1])), 0.0, 0.0)
+        # AIWhelp: d0/d1 = distance before trackside collision activates;
+        # d2/d3 = cut-track edge adjustments (0 = threshold at track edge).
+        # Stock GTR2 invariant d0>=w2 and d1>=w3 (668/668); use equality.
+        dwidth = (width[2], width[3], 0.0, 0.0)
         dist = dists[i] if i < len(dists) else 0.0
         prev_i = (i - 1) % count if count else 0
         next_i = (i + 1) % count if count else 0
         lines.append(f"wp_pos={_fmt_tuple(tuple(float(x) for x in pos[:3]))}")
         lines.append(f"wp_perp={_fmt_tuple(perp)}")
-        lines.append(f"wp_width={_fmt_tuple(tuple(float(x) for x in width[:4]))}")
+        lines.append(f"wp_width={_fmt_tuple(width)}")
         lines.append(f"wp_dwidth={_fmt_tuple(dwidth)}")
         lines.append("wp_path=(0.0000,0.0000)")
         lines.append("wp_galpha=(0.0000)")
@@ -666,7 +734,8 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
         lines.append("wp_event=(1.000,0,0)")
         lines.append("wp_branchID=(0)")
         lines.append("wp_bitfields=(0)")
-        lines.append(f"WP_PTRS=({prev_i},{next_i},{next_i},0)")
+        # AIWhelp main-track convention: A=prev, B=next, C=-1, D=0.
+        lines.append(f"WP_PTRS=({prev_i},{next_i},-1,0)")
         lines.append("")
 
     text = "\n".join(lines) + "\n"
@@ -676,6 +745,13 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
         "valid_gtr2_aiw_structural": None,
         "valid_gtr2_aiw_runtime": None,
         "waypoints": count,
+        "source_waypoints": len(all_waypoints),
+        "main_cycle_waypoints": count if not cycle_status.startswith("fallback") else 0,
+        "branch_nodes_skipped": branch_nodes_skipped,
+        "main_cycle_status": cycle_status,
+        "rotation_applied": rotation_applied,
+        "lap_distance_source": distance_source,
+        "source_distance_nonmonotonic_after_rotation": source_nonmono,
         "grid_slots": len(grid),
         "pit_slots": len(pits),
         "emitted": {"wp_pos": count, "wp_width": count, "wp_perp": emitted_perp,
@@ -685,24 +761,29 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
                     "GRID": len(grid), "TELEPORT": len(grid), "PITS": len(pits)},
         "blocked_perp_no_valid_tangent": blocked_perp,
         "fabricated_fields": [
-            "wp_dwidth=(road_left,road_right,0,0) conservative placeholder",
-            "wp_path=(0,0) no source",
-            "wp_galpha=(0) no source",
-            "wp_score sector assigned by distance vs sector_1/2 thirds (heuristic, single main path) and lap_distance from cumulative XZ distance",
-            "wp_groove_lat=(0) no source",
-            "wp_event=(1,0,0) default",
-            "wp_branchID=0 all main path",
-            "wp_bitfields=0 all main path",
-            "WP_PTRS[2]=next (unknown branch/teleport ptr)",
+            "wp_dwidth=(w2,w3,0,0): course-edge collision widths, cut-track threshold at track edge (AIWhelp; stock invariant d0>=w2,d1>=w3)",
+            "wp_path=(0,0) documented default: dry/wet line lateral offset (AIW line by construction)",
+            "wp_galpha=(0) documented default: groove-mark darkness (cosmetic)",
+            f"wp_score sector assigned by distance vs sector_1/2 thirds (G131-confirmed heuristic); lap_distance from {distance_source}",
+            "wp_groove_lat=(0) documented default: groove lateral offset",
+            "wp_event=(1,0,0) documented default: no speed adjust or special event on main path",
+            "wp_branchID=0 documented main-path value",
+            "wp_bitfields=0 documented regular AI-line waypoint",
+            "WP_PTRS[2]=-1 documented main-path convention (AIWhelp); WP_PTRS[3]=0",
             "TELEPORT copied from GRID positions (not source teleport semantics)",
             "PITS GarPos/ScrPos fabricated as 3 copies of grid/pit pos",
-            "sector_1/2 lengths split by thirds",
+            "sector_1/2 lengths split by thirds of the main-cycle geometric lap",
             "trackstate/FuelUse/groove/weather defaults",
+        ],
+        "documented_omissions": [
+            f"branch subgraph: {branch_nodes_skipped} waypoint(s) excluded (semantics unproven; not fabricated)",
         ],
         "not_fabricated_source_derived": [
             "wp_pos direct from SCGT",
             "wp_width direct from SCGT",
-            "wp_perp derived from prev/next tangent formula",
+            "wp_perp derived from main-cycle prev/next tangent formula",
+            "main-cycle topology from source WP_PTRS[1] next links",
+            "wp_score lap distance from source wp_score field 1 when monotonic after rotation",
             "GRID/PIT positions from AVPos/AVPitPos; orientations degrees->radians",
         ],
         "draft_sha256": hashlib.sha256(text.encode("latin-1")).hexdigest(),
@@ -1488,6 +1569,49 @@ def validate_generated_aiw(text: str) -> dict:
     if counts["grid"] and counts["teleport"] != counts["grid"]:
         problems.append(f"GRID entries={counts['grid']} but TELEPORT entries={counts['teleport']}")
 
+    # PITS structure: TeamIndex 0..N-1, PitPos/PitOri present, and per-team
+    # Gar/Scr entries for every garage index (0..garagespots-1).
+    teams: list[dict] = []
+    current_team: dict | None = None
+    pit_section = False
+    for line in text.splitlines():
+        sline = line.strip()
+        if sline.startswith("[") and sline.endswith("]"):
+            pit_section = sline[1:-1].strip().lower() == "pits"
+            continue
+        if not pit_section or "=" not in sline:
+            continue
+        key, val = (x.strip() for x in sline.split("=", 1))
+        key = key.lower()
+        if key == "teamindex":
+            current_team = {"index": int(val), "scalars": {}, "indices": {}}
+            teams.append(current_team)
+            continue
+        if current_team is None:
+            continue
+        if key in ("pitpos", "pitori"):
+            current_team["scalars"][key] = val
+        elif key in ("garpos", "garori", "scrpos", "scrori"):
+            idx = int(float(val.strip("()").split(",")[0]))
+            current_team["indices"].setdefault(key, set()).add(idx)
+    garages = int(feats.get("garagespots") or 0)
+    pits_problems: list[str] = []
+    if teams:
+        if [t["index"] for t in teams] != list(range(len(teams))):
+            pits_problems.append("TeamIndex sequence is not 0..N-1")
+        for t in teams:
+            for key in ("pitpos", "pitori"):
+                if key not in t["scalars"]:
+                    pits_problems.append(f"TeamIndex={t['index']} missing {key}")
+            for key in ("garpos", "garori", "scrpos", "scrori"):
+                got = t["indices"].get(key, set())
+                if garages and got != set(range(garages)):
+                    pits_problems.append(
+                        f"TeamIndex={t['index']} {key} indices {sorted(got)} != 0..{garages - 1}")
+    checks["pits_structure"] = {"teams": len(teams), "garagespots": garages,
+                                "problem_count": len(pits_problems)}
+    problems.extend(pits_problems[:10])
+
     # Waypoint semantic checks.
     if parsed > 0:
         # Monotonic score distance (wp_score[1]) and sane range.
@@ -1523,6 +1647,53 @@ def validate_generated_aiw(text: str) -> dict:
             problems.append(f"WP_PTRS[1] next-link mismatches: {bad_next}")
         if bad_branch:
             problems.append(f"WP_PTRS[1] out of range: {bad_branch}")
+
+        # WP_PTRS C=-1 / D=0 on main-path waypoints (AIWhelp convention).
+        bad_c = 0
+        for wp in aiw.waypoints:
+            if wp.ptrs is None or len(wp.ptrs) < 4:
+                continue
+            if (wp.branch_id or 0) == 0 and (wp.bitfields or 0) == 0:
+                if wp.ptrs[2] != -1 or wp.ptrs[3] != 0:
+                    bad_c += 1
+        checks["ptr_main_c_not_minus1"] = bad_c
+        if bad_c:
+            problems.append(f"main-path WP_PTRS[2]!=-1 or [3]!=0: {bad_c}")
+
+        # wp_dwidth must cover the course edge (stock invariant d0>=w2,d1>=w3).
+        bad_dwidth = 0
+        for wp in aiw.waypoints:
+            if not wp.width or not wp.dwidth or len(wp.width) < 4 or len(wp.dwidth) < 2:
+                continue
+            if wp.dwidth[0] + 1e-6 < wp.width[2] or wp.dwidth[1] + 1e-6 < wp.width[3]:
+                bad_dwidth += 1
+        checks["dwidth_lt_width"] = bad_dwidth
+        if bad_dwidth:
+            problems.append(f"wp_dwidth below course edge (d0<w2 or d1<w3): {bad_dwidth}")
+
+        # Geometric continuity including the closing segment (G132).
+        gaps = []
+        for i in range(parsed):
+            a = aiw.waypoints[i].pos
+            b = aiw.waypoints[(i + 1) % parsed].pos
+            if a is None or b is None:
+                continue
+            gaps.append(math.sqrt((a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2))
+        checks["gap_count"] = len(gaps)
+        if gaps:
+            ordered = sorted(gaps)
+            median = ordered[len(ordered) // 2]
+            threshold = min(60.0, max(40.0, 3.0 * median))
+            over = sum(1 for g in gaps if g > threshold)
+            checks["gap_median"] = round(median, 3)
+            checks["gap_threshold"] = threshold
+            checks["gap_max"] = round(max(gaps), 3)
+            checks["gap_over_threshold"] = over
+            checks["gap_over_50"] = sum(1 for g in gaps if g > 50.0)
+            if over:
+                problems.append(
+                    f"geometric continuity: {over} segment(s) > {threshold:.1f} m "
+                    f"(max {max(gaps):.1f} m)")
 
         # wp_perp perpendicular to prev->next tangent (stock GTR2 convention).
         dot_bad = 0
@@ -1657,6 +1828,11 @@ def main(argv: list[str] | None = None) -> int:
                 rec['validation'] = v
                 rec['fabricated_fields_count'] = len(greport.get('fabricated_fields', []))
                 rec['not_fabricated_count'] = len(greport.get('not_fabricated_source_derived', []))
+                rec['main_cycle_waypoints'] = greport.get('main_cycle_waypoints')
+                rec['branch_nodes_skipped'] = greport.get('branch_nodes_skipped')
+                rec['main_cycle_status'] = greport.get('main_cycle_status')
+                rec['rotation_applied'] = greport.get('rotation_applied')
+                rec['lap_distance_source'] = greport.get('lap_distance_source')
                 if v.get('ok'):
                     ok += 1
                 else:
@@ -1674,6 +1850,9 @@ def main(argv: list[str] | None = None) -> int:
             'validated_bad': bad,
             'skipped_non_track': sum(1 for r in results if r.get('status') == 'skipped_non_track'),
             'all_track_ok': bad == 0 and ok > 0,
+            'branch_nodes_skipped_total': sum(int(r.get('branch_nodes_skipped') or 0) for r in results),
+            'gap_over_50_total': sum(int((r.get('validation') or {}).get('checks', {}).get('gap_over_50') or 0) for r in results),
+            'gap_max': max([float((r.get('validation') or {}).get('checks', {}).get('gap_max') or 0.0) for r in results] or [0.0]),
             'notes': [
                 'Offline bulk validation only; no runtime/semantic correctness proven.',
                 'Generated AIWs are experimental and contain fabricated fields (documented per file by generator report).',
