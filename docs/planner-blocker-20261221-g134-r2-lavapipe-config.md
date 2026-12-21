@@ -343,3 +343,18 @@ leave the pit box, so the k=98 corridor test was not reached. This may be the
 same intermittent spawn behavior seen earlier; a slower cap in the box phase is
 not proven safe. Evidence `runtime-evidence/g134-lavapipe-slow-lap-20261221/`.
 
+## Targeted cap-window lap attempt 2026-12-21
+
+With `--cap-window 98:10:0.55` (local speed cap around the failing corner) the run
+reached the main lap at t=151.2 and failed at the same corner:
+
+```
+t=151.6 FAILURE reason=off_track_corridor phase=main pos=(12.3,-442.5) k=98
+        side=left lat=11.00 half_width=9.00 excess=2.00 margin=2.0
+```
+
+The lateral excess improved marginally (11.39 -> 11.00 m) but the corridor was
+still violated exactly at the margin boundary. A local speed cap alone is not
+the fix; the next lever is steering/lookahead or the racing-line target at the
+pit-exit corner. Evidence `runtime-evidence/g134-lavapipe-capwindow-lap-20261221/`.
+

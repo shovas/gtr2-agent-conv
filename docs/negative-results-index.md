@@ -621,3 +621,5 @@ G127A/G128 UMU-Proton fallback blocked by local state: stale `~/.local/share/umu
 
 **G134 slowed lap attempt (speed-scale 0.7, 2026-12-21):** the run aborted with `stalled` in the box phase at t=8.0 (pos (38.3,237.2)) before reaching the k=98 corner, so speed scaling did not produce a lap and is not proven safe for the box phase. Do not assume a lower global cap fixes the corridor overshoot without re-testing the spawn.
 
+**G134 cap-window lap attempt (98:10:0.55, 2026-12-21):** still failed at k=98 with `off_track_corridor` (lat 11.00 vs half_width 9.00 + margin 2.0, excess 2.00) right after pit exit; a local speed cap alone does not fix the overshoot. Next lever is steering/lookahead or the racing-line target, not more speed scaling.
+
