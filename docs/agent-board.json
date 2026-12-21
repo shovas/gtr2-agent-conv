@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 64,
   "reservations": {},
-  "revision": 132,
+  "revision": 133,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -634,8 +634,10 @@
     },
     "worker-g130-p1val": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 00:32:01 +0000",
+      "notes": [
+        "AIW file validation CLI added; no further safe P1 work without new evidence/runtime."
+      ],
       "role": "worker",
       "started": "2026-12-21 00:26:12 +0000",
       "task": "G130 P1: SCGT AIW validator CLI for existing files"
@@ -1461,14 +1463,24 @@
     },
     "WU-63": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "21eafc4"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G130 P1 offline: added scgt_aiw_mapping.py --validate-aiw-file for offline structural+semantic AIW validation (JSON output, exit 0/1). Added 1 test (test_cli_validate_aiw_file). Quick tier: 572 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 180.5s. No runtime launches."
+      ],
       "owner": "worker-g130-p1val",
       "review": null,
       "scope": "Add --validate-aiw-file to scgt_aiw_mapping.py + test",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 00:32:01 +0000",
+        "board_revision": 133,
+        "commit": "21eafc4",
+        "evidence": "G130 P1 offline: added scgt_aiw_mapping.py --validate-aiw-file for offline structural+semantic AIW validation (JSON output, exit 0/1). Added 1 test (test_cli_validate_aiw_file). Quick tier: 572 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 180.5s. No runtime launches.",
+        "result": "G130 P1 offline: added scgt_aiw_mapping.py --validate-aiw-file for offline structural+semantic AIW validation (JSON output, exit 0/1). Added 1 test (test_cli_validate_aiw_file). Quick tier: 572 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 180.5s. No runtime launches."
+      }
     }
   }
 }
