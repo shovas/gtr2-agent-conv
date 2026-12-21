@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 77,
   "reservations": {},
-  "revision": 170,
+  "revision": 171,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -397,8 +397,11 @@
     },
     "planner-review-wu75-76-g134": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 06:11:51 +0000",
+      "notes": [
+        "WU-75/WU-76 accepted (rev 170). G134 published (8d70288) superseding G129+G133: .HDC lookup lines are known nonfatal (same block in working Dec 16 trace); R1 actual failure is VidMan::Enter -> Game::Exit with auto-launched GTR2Config.exe; archived working Dec 16-18 DXVK logs report NVIDIA 580.196.11 so G129 driver-downgrade premise is unsupported (nvidia 580.196.11 installed Dec 12, no reboot since Dec 15, no rpm changes after Dec 18 02:53). Next: R2 lavapipe + GTR2Config OK-save Config.ini rebind + GTR2 control (300 s pre-registered); R3 fallback DXVK device-identity override; Part D docs correction WU. Mission 13.5 + status header updated; tests.test_planner_guidance+test_docs_consistency 11/11 OK; pre_push_check PASS; no push.",
+        "G134 ACTIVE published; G129/G133 superseded; WU-75/76 accepted. No push."
+      ],
       "role": "planner",
       "started": "2026-12-21 06:09:53 +0000",
       "task": "Review WU-75/WU-76, investigate runtime premise and VidMan failure, publish G134, update mission 13.5"
