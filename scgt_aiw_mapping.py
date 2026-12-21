@@ -1578,11 +1578,17 @@ def main(argv: list[str] | None = None) -> int:
                     help="emit a partial AIW draft for this Scene.mas member")
     ap.add_argument("--draft-out", default=None,
                     help="write partial draft text here (with --draft-member)")
+    ap.add_argument("--generate-complete-member", default=None,
+                    help="emit an experimental syntactically-complete AIW for this Scene.mas member (fabricated fields documented)")
+    ap.add_argument("--generate-complete-out", default=None,
+                    help="write complete AIW text here (with --generate-complete-member)")
     ap.add_argument("--report", default=None, help="write JSON report here")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     if args.draft_out and not args.draft_member:
         ap.error("--draft-out requires --draft-member")
+    if args.generate_complete_out and not args.generate_complete_member:
+        ap.error("--generate-complete-out requires --generate-complete-member")
     if args.stock_evidence_report and not args.scene_mas:
         evidence = stock_gtr2_target_evidence()
         evidence["generated_at"] = datetime.now(timezone.utc).isoformat()
@@ -1623,6 +1629,20 @@ def main(argv: list[str] | None = None) -> int:
             draft_path.parent.mkdir(parents=True, exist_ok=True)
             draft_path.write_text(draft_text, encoding="latin-1")
             draft_report["draft_path"] = str(draft_path)
+    if args.generate_complete_member:
+        _mt, _entries = mas_tool.read_archive(args.scene_mas)
+        wanted = args.generate_complete_member.replace("\\", "/").rsplit("/", 1)[-1].lower()
+        aiw_entry = next((e for e in _entries if e.name.lower() == wanted and e.data is not None), None)
+        if aiw_entry is None:
+            raise SystemExit(f"AIW member not found in Scene.mas: {args.generate_complete_member}")
+        parsed = parse_old_scgt_aiw(aiw_entry.data, aiw_entry.name)
+        complete_text, complete_report = generate_complete_aiw(parsed, aiw_entry.name)
+        report["generated_complete_aiw"] = complete_report
+        if args.generate_complete_out:
+            outp = Path(args.generate_complete_out)
+            outp.parent.mkdir(parents=True, exist_ok=True)
+            outp.write_text(complete_text, encoding="latin-1")
+            complete_report["output_path"] = str(outp)
     if args.report:
         out = Path(args.report)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -1635,6 +1655,7 @@ def main(argv: list[str] | None = None) -> int:
             "wp_perp_calibration": report.get("wp_perp_calibration"),
             "ready_for_full_aiw": report["mapping_plan"]["ready_for_full_aiw"],
             "partial_aiw_draft": report.get("partial_aiw_draft"),
+            "generated_complete_aiw": report.get("generated_complete_aiw"),
         }, indent=2, sort_keys=True))
     return 0
 

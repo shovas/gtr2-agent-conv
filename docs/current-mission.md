@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 570 tests in 65 modules | 60 s | 177.5 s (2026-12-20: 0 failures/errors, 8 skipped, over 60 s target; +3 UMU steamrt preflight tests). Previous 567/65: 170.2 s |
-| Normal | 788 tests in 88 modules | 300 s | loader-authoritative count 2026-12-20 (+3 UMU steamrt preflight tests). Previous 785/88 |
-| Full | 1,401 tests in 117 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-20; +3 UMU steamrt preflight tests. Previous 1,398/117. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 571 tests in 65 modules | 60 s | 157.5 s (2026-12-20: 0 failures/errors, 8 skipped, over 60 s target; +1 SCGT AIW CLI generate-complete test). Previous 570/65: 177.5 s |
+| Normal | 789 tests in 88 modules | 300 s | loader-authoritative count 2026-12-20 (+1 SCGT AIW CLI generate-complete test). Previous 788/88 |
+| Full | 1,402 tests in 117 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-20; +1 SCGT AIW CLI generate-complete test. Previous 1,401/117. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 

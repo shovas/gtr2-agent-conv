@@ -411,6 +411,32 @@ class ScgtAiwMappingTest(unittest.TestCase):
         self.assertEqual(v["checks"]["features"].get("garagespots"), 3)
         self.assertEqual(v["checks"]["section_counts"].get("pits"), 2)
 
+    def test_cli_generate_complete_member_writes_aiw(self):
+        import json, tempfile, os, io, contextlib
+        import mas_tool
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            aiw_text = self._make_old_aiw()
+            scene = td / "Scene.mas"
+            mas_tool.write_archive(str(scene), [
+                mas_tool.Entry(name="TEST.AIW", offset=0, size=len(aiw_text.encode('latin-1')),
+                               zsize=len(aiw_text.encode('latin-1')), data=aiw_text.encode('latin-1'))
+            ], mas_type=1)
+            out = td / "out.aiw"
+            report = td / "report.json"
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = mapping.main(["--scene-mas", str(scene), "--generate-complete-member", "TEST.AIW",
+                                   "--generate-complete-out", str(out), "--report", str(report)])
+            self.assertEqual(rc, 0)
+            self.assertTrue(out.exists())
+            text = out.read_text(encoding="latin-1")
+            self.assertIn("[Waypoint]", text)
+            rep = json.loads(report.read_text())
+            gen = rep.get("generated_complete_aiw", {})
+            self.assertEqual(gen.get("status"), "experimental_syntactically_complete")
+            self.assertTrue(gen.get("validation", {}).get("ok"), gen.get("validation"))
+
 
 if __name__ == "__main__":
     unittest.main()

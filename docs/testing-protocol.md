@@ -7,16 +7,16 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (570 tests in 65 modules, 2026-12-20: 177.5 s, 0 failures/errors, 8 skipped, over 60 s target; +3 UMU steamrt preflight tests. Previous 567/65: 170.2 s, 0 failures/errors, 8 skipped):** Small, seeded random sample
+- **Quick (571 tests in 65 modules, 2026-12-20: 157.5 s, 0 failures/errors, 8 skipped, over 60 s target; +1 SCGT AIW CLI generate-complete test. Previous 570/65: 177.5 s, 0 failures/errors, 8 skipped):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (788 tests in 88 modules, 2026-12-20 loader-authoritative count update; +3 UMU steamrt preflight tests. Previous 785/88):** Broader but still sampled validation — larger seeded
+- **Normal (789 tests in 88 modules, 2026-12-20 loader-authoritative count update; +1 SCGT AIW CLI generate-complete test. Previous 788/88):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (1,401 tests in 117 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-20; +3 UMU steamrt preflight tests. Previous 1,398/117. Full rerun explicit-only).**
+- **Full (1,402 tests in 117 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-20; +1 SCGT AIW CLI generate-complete test. Previous 1,401/117. Full rerun explicit-only).**
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.
