@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 60,
+  "next_unit": 61,
   "reservations": {},
-  "revision": 125,
+  "revision": 126,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -631,6 +631,14 @@
       "role": "worker",
       "started": "2026-12-20 23:55:59 +0000",
       "task": "G130 P5: runtime_harness preflight blocker classifier (offline)"
+    },
+    "worker-g130-p5b": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 00:08:17 +0000",
+      "task": "G130 P5 follow-up: runtime preflight UMU steamrt/toolmanifest classifier"
     },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
@@ -1357,6 +1365,17 @@
         "evidence": "G130 doc-accuracy update: added N32 progress note in docs/current-mission.md recording offline --generate-aiw wiring, validate_generated_aiw(), 27/27 SCGT track AIW bulk validation (2 non-track skipped), runtime_harness preflight classifier, and safety/negative-results records; explicitly states no runtime/semantic correctness claim and G129 block. Docs consistency 12/12 OK.",
         "result": "G130 doc-accuracy update: added N32 progress note in docs/current-mission.md recording offline --generate-aiw wiring, validate_generated_aiw(), 27/27 SCGT track AIW bulk validation (2 non-track skipped), runtime_harness preflight classifier, and safety/negative-results records; explicitly states no runtime/semantic correctness claim and G129 block. Docs consistency 12/12 OK."
       }
+    },
+    "WU-60": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g130-p5b",
+      "review": null,
+      "scope": "Add UMU steamrt toolmanifest.vdf blocker check to runtime_harness.py + tests",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
