@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 91,
   "reservations": {},
-  "revision": 198,
+  "revision": 199,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -840,8 +840,10 @@
     },
     "worker-g134-capwin": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 18:18:35 +0000",
+      "notes": [
+        "Cap window added and tested; corridor overshoot persists, so steering/line tuning is the next step."
+      ],
       "role": "worker",
       "started": "2026-12-21 18:18:35 +0000",
       "task": "G134 follow-up: targeted cap-window lap attempt"
@@ -2514,14 +2516,25 @@
     },
     "WU-90": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "f5544ce9",
+        "0b0a430b"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 targeted cap-window: added --cap-window k:radius:factor with apply_cap_window/parse_cap_window tests (quick 592/66, 0 failures, 1 skipped, 176.4 s). Lap attempt with 98:10:0.55 reached the main lap at t=151.2 but failed at the same k=98 corridor (lat 11.00 vs half_width 9.00 + margin 2.0, excess 2.00; marginal improvement from 11.39). Conclusion: speed scaling alone is not the fix; next lever is steering/lookahead or racing-line target. Evidence runtime-evidence/g134-lavapipe-capwindow-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-capwin",
       "review": null,
       "scope": "Apply local cap at k=98 and rerun lap on lavapipe path",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 18:18:35 +0000",
+        "board_revision": 199,
+        "commit": "0b0a430b",
+        "evidence": "G134 targeted cap-window: added --cap-window k:radius:factor with apply_cap_window/parse_cap_window tests (quick 592/66, 0 failures, 1 skipped, 176.4 s). Lap attempt with 98:10:0.55 reached the main lap at t=151.2 but failed at the same k=98 corridor (lat 11.00 vs half_width 9.00 + margin 2.0, excess 2.00; marginal improvement from 11.39). Conclusion: speed scaling alone is not the fix; next lever is steering/lookahead or racing-line target. Evidence runtime-evidence/g134-lavapipe-capwindow-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
+        "result": "G134 targeted cap-window: added --cap-window k:radius:factor with apply_cap_window/parse_cap_window tests (quick 592/66, 0 failures, 1 skipped, 176.4 s). Lap attempt with 98:10:0.55 reached the main lap at t=151.2 but failed at the same k=98 corridor (lat 11.00 vs half_width 9.00 + margin 2.0, excess 2.00; marginal improvement from 11.39). Conclusion: speed scaling alone is not the fix; next lever is steering/lookahead or racing-line target. Evidence runtime-evidence/g134-lavapipe-capwindow-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
