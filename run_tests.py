@@ -62,7 +62,7 @@ QUICK = (
     "test_rar_track_to_gtr2",
     "test_macp_board", "test_planner_guidance", "test_docs_consistency", "test_tmp_paths", "test_hat_safety",
     "test_source_vfs", "test_race07_unresolved_context",
-    "test_wine_runtime_probe", "test_runtime_harness", "test_plr_bindings",
+    "test_wine_runtime_probe", "test_runtime_harness", "test_runtime_preflight", "test_plr_bindings",
     "test_gtr2_wine_env", "test_track_material_closure",
 )
 

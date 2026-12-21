@@ -7,16 +7,16 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (559 tests in 64 modules, 2026-12-20: 172.1 s, 0 failures/errors, 8 skipped, over 60 s target; +2 validator false-positive regression tests (missing waypoints feature / garagespots per-team). Previous 557/64: +3 SCGT AIW validator semantic checks):** Small, seeded random sample
+- **Quick (567 tests in 65 modules, 2026-12-20: 170.2 s, 0 failures/errors, 8 skipped, over 60 s target; +8 tests/+1 module runtime preflight classifier. Previous 559/64: 172.1 s, 0 failures/errors, 8 skipped):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (777 tests in 87 modules, 2026-12-20 loader-authoritative count update; +2 SCGT AIW validator regression tests. Previous 775/87):** Broader but still sampled validation — larger seeded
+- **Normal (785 tests in 88 modules, 2026-12-20 loader-authoritative count update; +8 tests/+1 module runtime preflight classifier. Previous 777/87):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (1,390 tests in 116 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-20; +2 SCGT AIW validator regression tests. Previous 1,388/116. Full rerun explicit-only).** Linear, complete sweep of everything the suite is designed to cover.
+- **Full (1,398 tests in 117 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-20; +8 tests/+1 module runtime preflight classifier. Previous 1,390/116. Full rerun explicit-only).** Linear, complete sweep of everything the suite is designed to cover.
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.

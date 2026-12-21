@@ -1,0 +1,95 @@
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+import runtime_harness as rh
+
+
+class RuntimePreflightTest(unittest.TestCase):
+    def test_broken_icd_library_path_is_blocker(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            icd = td / "nvidia_icd.i686.json"
+            icd.write_text(json.dumps({
+                "file_format_version": "1.0.0",
+                "ICD": {"library_path": str(td / "missing.so"), "api_version": "1.4.312"}
+            }))
+            report = rh.classify_runtime_preflight(vulkan_icd_paths=[td], nvidia_driver_version="580.196.07")
+            self.assertEqual(report["status"], "blocked")
+            kinds = [b["kind"] for b in report["blockers"]]
+            self.assertIn("vulkan_icd_library", kinds)
+
+    def test_valid_icd_library_path_ok(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            lib = td / "libGLX_nvidia.so.0"
+            lib.write_text("stub")
+            icd = td / "nvidia_icd.json"
+            icd.write_text(json.dumps({
+                "file_format_version": "1.0.0",
+                "ICD": {"library_path": str(lib), "api_version": "1.4.312"}
+            }))
+            report = rh.classify_runtime_preflight(
+                vulkan_icd_paths=[td],
+                nvidia_driver_version="580.196.07",
+                d3d9_override="d3d9=n",
+                display=":79",
+            )
+            self.assertEqual(report["status"], "ok")
+            self.assertEqual(report["blocker_count"], 0)
+
+    def test_known_bad_nvidia_driver_blocks(self):
+        report = rh.classify_runtime_preflight(nvidia_driver_version="580.196.11")
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any(b["kind"] == "nvidia_driver" for b in report["blockers"]))
+
+    def test_wined3d_override_blocks(self):
+        report = rh.classify_runtime_preflight(
+            nvidia_driver_version="580.196.07",
+            d3d9_override="d3d9=b",
+        )
+        self.assertEqual(report["status"], "blocked")
+        self.assertTrue(any(b["kind"] == "d3d9_override_wined3d" for b in report["blockers"]))
+
+    def test_symlink_in_sandbox_blocks(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            sandbox = td / "sandbox"
+            sandbox.mkdir()
+            real = td / "real.txt"
+            real.write_text("x")
+            (sandbox / "link.txt").symlink_to(real)
+            report = rh.classify_runtime_preflight(sandbox_path=sandbox, nvidia_driver_version="580.196.07")
+            self.assertEqual(report["status"], "blocked")
+            self.assertTrue(any(b["kind"] == "sandbox_symlink" for b in report["blockers"]))
+
+    def test_missing_paths_block(self):
+        report = rh.classify_runtime_preflight(
+            wine_path=Path("/nope/wine"),
+            prefix_path=Path("/nope/prefix"),
+            sandbox_path=Path("/nope/sandbox"),
+            nvidia_driver_version="580.196.07",
+        )
+        kinds = {b["kind"] for b in report["blockers"]}
+        self.assertIn("wine_binary", kinds)
+        self.assertIn("wine_prefix", kinds)
+        self.assertIn("sandbox", kinds)
+
+    def test_unknown_driver_warns_not_blocks(self):
+        report = rh.classify_runtime_preflight(nvidia_driver_version="999.999.999")
+        self.assertEqual(report["status"], "warn")
+        self.assertEqual(report["blocker_count"], 0)
+        self.assertTrue(any(w["kind"] == "nvidia_driver" for w in report["warnings"]))
+
+    def test_check_vulkan_icds_invalid_json(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            (td / "bad.json").write_text("{not json")
+            findings = rh.check_vulkan_icds([td])
+            self.assertTrue(any(f["kind"] == "vulkan_icd_invalid_json" and f["severity"] == "error" for f in findings))
+
+
+if __name__ == "__main__":
+    unittest.main()
