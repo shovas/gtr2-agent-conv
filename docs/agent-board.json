@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 81,
+  "next_unit": 82,
   "reservations": {},
-  "revision": 179,
+  "revision": 180,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -847,6 +847,14 @@
       "role": "worker",
       "started": "2026-12-21 16:56:23 +0000",
       "task": "G134 follow-up: lavapipe menu-interaction diagnostic"
+    },
+    "worker-g134-navrace": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 17:06:27 +0000",
+      "task": "G134 follow-up: corrected foreground nav driver"
     },
     "worker-g134-r2r3": {
       "claims": [],
@@ -2224,6 +2232,17 @@
         "evidence": "G134 relative-mouse lavapipe attempt (640x480, R2 config, one game instance): driver aborted after first screenshot (helper error; stderr lost because detached), so no hover/click sequence was delivered. End profile unchanged: ~98.9% CPU, trace buffered at 192 lines, main thread Wine server call (NtReleaseMutant), llvmpipe raster; strace 8s rt_sigprocmask 7021/writev 1336/read 3617/write 2174/futex 1123/getrusage 1122/sched_yield 561. No session. Evidence runtime-evidence/g134-relmouse-20261221/ (rel_0.png, result.txt, run.log, rel_run.sh); manifest synced. tests.test_docs_consistency 12/12.",
         "result": "G134 relative-mouse lavapipe attempt (640x480, R2 config, one game instance): driver aborted after first screenshot (helper error; stderr lost because detached), so no hover/click sequence was delivered. End profile unchanged: ~98.9% CPU, trace buffered at 192 lines, main thread Wine server call (NtReleaseMutant), llvmpipe raster; strace 8s rt_sigprocmask 7021/writev 1336/read 3617/write 2174/futex 1123/getrusage 1122/sched_yield 561. No session. Evidence runtime-evidence/g134-relmouse-20261221/ (rel_0.png, result.txt, run.log, rel_run.sh); manifest synced. tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-81": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-navrace",
+      "review": null,
+      "scope": "Fixed XTest argtypes; full key/click sequence; per-step screenshots",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
