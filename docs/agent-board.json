@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 97,
+  "next_unit": 98,
   "reservations": {},
-  "revision": 211,
+  "revision": 212,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -897,6 +897,14 @@
       "role": "worker",
       "started": "2026-12-21 17:55:36 +0000",
       "task": "G134 follow-up: full-lap attempt under lavapipe"
+    },
+    "worker-g134-loop": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 19:16:33 +0000",
+      "task": "G134 follow-up: multi-attempt lap loop"
     },
     "worker-g134-menu": {
       "claims": [],
@@ -2726,6 +2734,17 @@
         "evidence": "G134 reworked wedge recovery: first reverse 3.0 s, alternating steer on retries, abort only after two failed recoveries (updated progress-aware test). Quick 596/66, 0 failures, 1 skipped, 176.4 s. Lap attempt: engine up via retry (rpm=1857) but box-phase stall (pos (37.1,234.0), t=10.2) so the recovery was not exercised - known intermittent spawn/drive variance. Evidence runtime-evidence/g134-lavapipe-box-stall-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
         "result": "G134 reworked wedge recovery: first reverse 3.0 s, alternating steer on retries, abort only after two failed recoveries (updated progress-aware test). Quick 596/66, 0 failures, 1 skipped, 176.4 s. Lap attempt: engine up via retry (rpm=1857) but box-phase stall (pos (37.1,234.0), t=10.2) so the recovery was not exercised - known intermittent spawn/drive variance. Evidence runtime-evidence/g134-lavapipe-box-stall-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-97": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-loop",
+      "review": null,
+      "scope": "Three harness attempts in one game instance",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
