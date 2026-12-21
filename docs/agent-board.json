@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 77,
+  "next_unit": 78,
   "reservations": {},
-  "revision": 171,
+  "revision": 172,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -827,6 +827,14 @@
       "role": "worker",
       "started": "2026-12-21 05:49:08 +0000",
       "task": "G133 R1: software-Vulkan (lavapipe) DXVK control run"
+    },
+    "worker-g134-r2r3": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 16:07:38 +0000",
+      "task": "G134 R2/R3 runtime: GTR2Config adapter re-bind + identity override + offline comparison"
     },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
@@ -2100,6 +2108,17 @@
         "evidence": "G133 O1 offline: _resolve_scgt_aiw_name uses SCN DescFile metadata: exact stem -> wet?<3>W.AIW:<3>D.AIW when present -> unique 3-char prefix -> blocker. Real-corpus test resolves 160/160 SCNs across 40 groups; wet-day and V wet-night pick W, dry/night pick D; missing-member falls back; ambiguous without desc remains None. tests.test_scgt_track_to_gtr2 8/8. End-to-end ATLN1->ATLD.AIW and ATLW1->ATLW.AIW converted and audit clean (0 missing MAS/TRK meshes, 0 AIW/GDB/GMT/material problems); report ../gtr2-project-archive/conversion-reports/tracks/scgt_auto_aiw_descfile_20261221.json (manifest synced). Quick tier 585/65, 0 failures, 1 skipped, 201.3s (count guard briefly failed before docs updated; rerun OK). No runtime launches.",
         "result": "G133 O1 offline: _resolve_scgt_aiw_name uses SCN DescFile metadata: exact stem -> wet?<3>W.AIW:<3>D.AIW when present -> unique 3-char prefix -> blocker. Real-corpus test resolves 160/160 SCNs across 40 groups; wet-day and V wet-night pick W, dry/night pick D; missing-member falls back; ambiguous without desc remains None. tests.test_scgt_track_to_gtr2 8/8. End-to-end ATLN1->ATLD.AIW and ATLW1->ATLW.AIW converted and audit clean (0 missing MAS/TRK meshes, 0 AIW/GDB/GMT/material problems); report ../gtr2-project-archive/conversion-reports/tracks/scgt_auto_aiw_descfile_20261221.json (manifest synced). Quick tier 585/65, 0 failures, 1 skipped, 201.3s (count guard briefly failed before docs updated; rerun OK). No runtime launches."
       }
+    },
+    "WU-77": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-r2r3",
+      "review": null,
+      "scope": "One pre-registered GTR2 run per variable; Config.ini diff; docs corrections",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
