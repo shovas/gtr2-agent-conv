@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 69,
+  "next_unit": 70,
   "reservations": {},
-  "revision": 151,
+  "revision": 152,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -791,6 +791,14 @@
       "role": "worker",
       "started": "2026-12-19 06:27:07 +0000",
       "task": "Complete MACP hardening Phase 3 items 12–15 using existing evidence; no agent-mandated test tiers"
+    },
+    "worker-n19-skipaudit": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 02:37:30 +0000",
+      "task": "N19/G130 P4: audit quick-tier skips and refresh tier measurements"
     }
   },
   "units": {
@@ -1770,6 +1778,17 @@
         "evidence": "G130 P1 (G131+G132 fixes, offline): main-cycle-only emission via source WP_PTRS[1] rotated to min source distance; source wp_score lap distances (27/27 monotonic); wp_dwidth=(w2,w3,0,0); WP_PTRS=(prev,next,-1,0); geometric-continuity, dwidth, pointer-C and PITS-structure validation; AIWhelp semantics documented (format-findings + knowledge topic). tests.test_scgt_aiw_mapping 22/22 incl real-corpus bulk and D/W parity. Bulk report 27/27 track AIWs ok, 0 gaps>50m (max 29.2m), 3,408 branch nodes skipped (scgt_aiw_maincycle_bulk_validation_20261220.json). Quick tier 579/65, 0 failures, 8 skipped, 204.9s (count guard briefly failed before count docs updated; rerun OK). No runtime launches.",
         "result": "G130 P1 (G131+G132 fixes, offline): main-cycle-only emission via source WP_PTRS[1] rotated to min source distance; source wp_score lap distances (27/27 monotonic); wp_dwidth=(w2,w3,0,0); WP_PTRS=(prev,next,-1,0); geometric-continuity, dwidth, pointer-C and PITS-structure validation; AIWhelp semantics documented (format-findings + knowledge topic). tests.test_scgt_aiw_mapping 22/22 incl real-corpus bulk and D/W parity. Bulk report 27/27 track AIWs ok, 0 gaps>50m (max 29.2m), 3,408 branch nodes skipped (scgt_aiw_maincycle_bulk_validation_20261220.json). Quick tier 579/65, 0 failures, 8 skipped, 204.9s (count guard briefly failed before count docs updated; rerun OK). No runtime launches."
       }
+    },
+    "WU-69": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-n19-skipaudit",
+      "review": null,
+      "scope": "Fix stale corpus-layout globs in skipped tests; document remaining gates; run affected tests + quick tier",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
