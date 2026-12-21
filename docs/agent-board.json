@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 70,
+  "next_unit": 71,
   "reservations": {},
-  "revision": 153,
+  "revision": 154,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -791,6 +791,14 @@
       "role": "worker",
       "started": "2026-12-19 06:27:07 +0000",
       "task": "Complete MACP hardening Phase 3 items 12–15 using existing evidence; no agent-mandated test tiers"
+    },
+    "worker-n13-conv": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 02:44:28 +0000",
+      "task": "N13/G130 P2: offline HAT structural+safety validation on a converted track"
     },
     "worker-n19-skipaudit": {
       "claims": [],
@@ -1801,6 +1809,17 @@
         "evidence": "N19/G130 P4 offline: quick skip audit 8 -> 1. Fixed 6 test_gmt_tool skips by using corpus_paths.CORPUS_ROOT (stale sibling-layout glob) and test_matches_rfactordec_if_present by compiling reference rfactordec.c on demand with cc in a private temp dir. Documented regeneration for the remaining converted-GSC sample skip. Quick tier 579 tests/65 modules, 0 failures, 0 errors, 1 skipped, 204.3s. Normal 797/88 and full 1,410/117 loader counts refreshed. tests.test_docs_consistency + count guard OK. No runtime launches.",
         "result": "N19/G130 P4 offline: quick skip audit 8 -> 1. Fixed 6 test_gmt_tool skips by using corpus_paths.CORPUS_ROOT (stale sibling-layout glob) and test_matches_rfactordec_if_present by compiling reference rfactordec.c on demand with cc in a private temp dir. Documented regeneration for the remaining converted-GSC sample skip. Quick tier 579 tests/65 modules, 0 failures, 0 errors, 1 skipped, 204.3s. Normal 797/88 and full 1,410/117 loader counts refreshed. tests.test_docs_consistency + count guard OK. No runtime launches."
       }
+    },
+    "WU-70": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-n13-conv",
+      "review": null,
+      "scope": "Velopark v4 converted package: mesh/AIW HAT generation across ranks, validate_hat + safety metrics, archived report",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
