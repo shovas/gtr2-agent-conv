@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 83,
   "reservations": {},
-  "revision": 182,
+  "revision": 183,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -880,8 +880,10 @@
     },
     "worker-g134-session": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 17:13:11 +0000",
+      "notes": [
+        "Session load proven under lavapipe; next runtime steps are DRIVE/session entry then the validation queue (N32 smoke, N17/N18, N13, G102)."
+      ],
       "role": "worker",
       "started": "2026-12-21 17:13:01 +0000",
       "task": "G134 follow-up: instrument startup race and activate CONTINUE"
@@ -2266,14 +2268,24 @@
     },
     "WU-82": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "411c169f"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 startup-race instrumentation (lavapipe R2 config, 640x480, sequential one-instance runs): two identical fixed-timeline launches both showed responsive RACE WEEKEND (~58,300 px) and CONTINUE (~56,681 px) clicks with trace advancing 192 -> 203 lines (Game::Init/VidMan::Init). A follow-through run reached PlayerFile::Restart (240-line trace, GTR2 LOADING screenshot, ~49.8% CPU, main thread NtWaitForAlertByThreadId) - first session load under lavapipe. Conclusion: earlier stall was menu-idle + trace buffering, not a hang. Driving/telemetry/playability still unproven. Evidence runtime-evidence/g134-lavapipe-session-load-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-session",
       "review": null,
       "scope": "Two fixed-timeline comparison launches + follow-through run to session load",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 17:13:11 +0000",
+        "board_revision": 183,
+        "commit": "411c169f",
+        "evidence": "G134 startup-race instrumentation (lavapipe R2 config, 640x480, sequential one-instance runs): two identical fixed-timeline launches both showed responsive RACE WEEKEND (~58,300 px) and CONTINUE (~56,681 px) clicks with trace advancing 192 -> 203 lines (Game::Init/VidMan::Init). A follow-through run reached PlayerFile::Restart (240-line trace, GTR2 LOADING screenshot, ~49.8% CPU, main thread NtWaitForAlertByThreadId) - first session load under lavapipe. Conclusion: earlier stall was menu-idle + trace buffering, not a hang. Driving/telemetry/playability still unproven. Evidence runtime-evidence/g134-lavapipe-session-load-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
+        "result": "G134 startup-race instrumentation (lavapipe R2 config, 640x480, sequential one-instance runs): two identical fixed-timeline launches both showed responsive RACE WEEKEND (~58,300 px) and CONTINUE (~56,681 px) clicks with trace advancing 192 -> 203 lines (Game::Init/VidMan::Init). A follow-through run reached PlayerFile::Restart (240-line trace, GTR2 LOADING screenshot, ~49.8% CPU, main thread NtWaitForAlertByThreadId) - first session load under lavapipe. Conclusion: earlier stall was menu-idle + trace buffering, not a hang. Driving/telemetry/playability still unproven. Evidence runtime-evidence/g134-lavapipe-session-load-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
