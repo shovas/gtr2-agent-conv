@@ -372,3 +372,20 @@ done phase=main t=192.0
 The car merged onto the main line (lat 3.4 m) and drove ~30 s before the telemetry window validator aborted on a frozen position while speed was non-zero. This is either a low-FPS position-update lag (software rendering) or a real wall wedge; the harness wedge-recovery path cannot run because the validator aborts first. Next fix: route this specific reason to unstick recovery or widen the window for low frame rates, with evidence from the CSV position history.
 Evidence `runtime-evidence/g134-lavapipe-mergemain-lap-20261221/`.
 
+## Widened frozen-position window result 2026-12-21
+
+`TelemetryWindowValidator` window widened 0.6 -> 2.0 s (still 3 consecutive
+evaluations). The rerun merged to main at t=154.8 (lat 3.8), then failed:
+
+```
+FAILURE reason=telemetry_invalid
+  frozen_position_while_moving_window:speed=10.9,disp=0.00,dt=3.99
+```
+
+A 4 s window with exactly zero displacement at 10.9 m/s is **not** low-FPS lag:
+it is a real position freeze (wall wedge with spinning wheels, or a stale
+position field). The widened window did its job by distinguishing that. The
+harness unstick path requires `speed<0.4`, so it cannot recover this state -
+the next fix is to route sustained frozen-position to the unstick recovery.
+Evidence `runtime-evidence/g134-lavapipe-frozenpos-lap-20261221/`.
+

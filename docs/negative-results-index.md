@@ -623,3 +623,5 @@ G127A/G128 UMU-Proton fallback blocked by local state: stale `~/.local/share/umu
 
 **G134 cap-window lap attempt (98:10:0.55, 2026-12-21):** still failed at k=98 with `off_track_corridor` (lat 11.00 vs half_width 9.00 + margin 2.0, excess 2.00) right after pit exit; a local speed cap alone does not fix the overshoot. Next lever is steering/lookahead or the racing-line target, not more speed scaling.
 
+**G134 widened frozen-position window (2026-12-21):** after widening the telemetry window 0.6 -> 2.0 s the rerun still flagged `frozen_position_while_moving_window:speed=10.9,disp=0.00,dt=3.99` - zero displacement over 4 s at speed is a real freeze, not slow-rendering lag. The unstick path cannot run because it requires speed<0.4; route the frozen condition to unstick instead of further widening.
+
