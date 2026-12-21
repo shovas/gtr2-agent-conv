@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 85,
   "reservations": {},
-  "revision": 186,
+  "revision": 187,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -830,8 +830,10 @@
     },
     "worker-g134-cockpit": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 17:24:50 +0000",
+      "notes": [
+        "Cockpit session entered under lavapipe; next is driving input and telemetry."
+      ],
       "role": "worker",
       "started": "2026-12-21 17:24:38 +0000",
       "task": "G134 follow-up: enter session cockpit under lavapipe"
@@ -2328,14 +2330,24 @@
     },
     "WU-84": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "90885a6f"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 cockpit session entry under lavapipe (640x480, one game instance): after PlayerFile::Restart (6 s post-CONTINUE) the monitor was up (19,348 colors mean 0.309); Return changed 6,876 px (highlight), second Return 20 px; a center click (canvas 400,300) changed 73,299 px and produced a live cockpit view in the pit lane (PIT OUT, gear 1, driver A. Priaux; archived center_click.png). trace.txt stayed buffered at 240 lines, so screenshots are authoritative. Driving input/telemetry/lap still unproven; G102 open. Evidence runtime-evidence/g134-lavapipe-session-entry-20261221/ (manifest synced). Owned PID killed by path filter; prefix wineserver stopped. tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-cockpit",
       "review": null,
       "scope": "Monitor default Return + center click after PlayerFile::Restart; screenshot evidence",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 17:24:50 +0000",
+        "board_revision": 187,
+        "commit": "90885a6f",
+        "evidence": "G134 cockpit session entry under lavapipe (640x480, one game instance): after PlayerFile::Restart (6 s post-CONTINUE) the monitor was up (19,348 colors mean 0.309); Return changed 6,876 px (highlight), second Return 20 px; a center click (canvas 400,300) changed 73,299 px and produced a live cockpit view in the pit lane (PIT OUT, gear 1, driver A. Priaux; archived center_click.png). trace.txt stayed buffered at 240 lines, so screenshots are authoritative. Driving input/telemetry/lap still unproven; G102 open. Evidence runtime-evidence/g134-lavapipe-session-entry-20261221/ (manifest synced). Owned PID killed by path filter; prefix wineserver stopped. tests.test_docs_consistency 12/12.",
+        "result": "G134 cockpit session entry under lavapipe (640x480, one game instance): after PlayerFile::Restart (6 s post-CONTINUE) the monitor was up (19,348 colors mean 0.309); Return changed 6,876 px (highlight), second Return 20 px; a center click (canvas 400,300) changed 73,299 px and produced a live cockpit view in the pit lane (PIT OUT, gear 1, driver A. Priaux; archived center_click.png). trace.txt stayed buffered at 240 lines, so screenshots are authoritative. Driving input/telemetry/lap still unproven; G102 open. Evidence runtime-evidence/g134-lavapipe-session-entry-20261221/ (manifest synced). Owned PID killed by path filter; prefix wineserver stopped. tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
