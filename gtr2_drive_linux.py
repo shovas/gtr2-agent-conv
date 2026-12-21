@@ -655,14 +655,16 @@ def plan_unstick_recovery(unstick_count, current_pose, last_recovery_pose,
                         current_pose[1]-last_recovery_pose[1])
         same_k=(last_recovery_k is not None and
                 abs(int(current_k)-int(last_recovery_k))<=1)
-        if disp < 1.5 and same_k:
+        # Give one varied retry before declaring the recovery ineffective.
+        if disp < 1.5 and same_k and unstick_count >= 2:
             return {'abort':True,'reason':'no_progress_after_unstick',
                     'reverse_seconds':0.0,'steer':0.0}
     steer=0.0
     if unstick_count > 0 and abs(cmd) > 0.05:
-        steer = -0.35 if cmd > 0 else 0.35
+        base = -0.45 if cmd > 0 else 0.45
+        steer = base if unstick_count % 2 == 1 else -base
     return {'abort':False,'reason':None,
-            'reverse_seconds':2.0+0.5*min(unstick_count,2),
+            'reverse_seconds':3.0+0.5*min(unstick_count,2),
             'steer':steer}
 
 

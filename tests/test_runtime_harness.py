@@ -258,10 +258,15 @@ class ControllerHardenTest(unittest.TestCase):
         first = gd.plan_unstick_recovery(0, (123.0, -279.0), None,
                                          146, None, -0.99)
         self.assertFalse(first['abort'])
-        self.assertGreaterEqual(first['reverse_seconds'], 2.0)
+        self.assertGreaterEqual(first['reverse_seconds'], 3.0)
         self.assertEqual(first['steer'], 0.0)
-        no_progress = gd.plan_unstick_recovery(
+        # One varied retry is allowed before aborting.
+        retry = gd.plan_unstick_recovery(
             1, (123.1, -278.9), (123.0, -279.0), 146, 146, -0.99)
+        self.assertFalse(retry['abort'])
+        self.assertNotEqual(retry['steer'], 0.0)
+        no_progress = gd.plan_unstick_recovery(
+            2, (123.1, -278.9), (123.0, -279.0), 146, 146, -0.99)
         self.assertTrue(no_progress['abort'])
         self.assertEqual(no_progress['reason'],
                          'no_progress_after_unstick')

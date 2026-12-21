@@ -7,7 +7,7 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (596 tests in 66 modules, 2026-12-21: 180.2 s, 0 failures/errors, 1 skipped, over 60 s target; +4 owned-process selection tests in new tests/test_gtr2_drive_linux.py. Previous 585/65: 201.3 s, 0 failures/errors, 1 skipped):** Small, seeded random sample
+- **Quick (596 tests in 66 modules, 2026-12-21: 176.4 s, 0 failures/errors, 1 skipped, over 60 s target; +4 owned-process selection tests in new tests/test_gtr2_drive_linux.py. Previous 585/65: 201.3 s, 0 failures/errors, 1 skipped):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
