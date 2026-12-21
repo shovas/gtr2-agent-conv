@@ -454,3 +454,7 @@ Evidence `runtime-evidence/g134-lavapipe-loop-lap-20261221/`.
 ## Curvature-aware lookahead lap attempt 2026-12-21
 
 Attempt 1 stalled in the box (`pos=(38.3,237.1)`, t=6.7) and attempt 2 aborted engine-off, so the curvature-aware lookahead was not meaningfully exercised at runtime. Box-phase spawn variance persists. Evidence `runtime-evidence/g134-lavapipe-curv-lap-20261221/`.
+
+## N32 SCGT runtime load attempt 2026-12-21 (discrimination)
+
+Prepared sandbox: converted ATLN4 package + generated ATLD.AIW, PLR Track File/AI Database pointed at ATLN4. The lavapipe launch produced no CUBE/AIW/material errors, but GTR2.exe exited at `VidMan::Enter -> Game::Exit` (DXVK log for GTR2.exe never reached `Creating device:`; GTR2Config was auto-launched) and the trace ended with `OSMan::Exit` at 187 lines. The ATLN4 track was therefore never loaded - this is the known startup/VidMan variance, not an ATLN4 rejection. Telemetry was unavailable because the process had exited. Next: retry until `VidMan::Enter` passes (as in earlier runs), then verify `PlayerFile::Restart` and the absence of track-load errors.
