@@ -3901,7 +3901,7 @@ Remaining: full-lap cell on fixed track state; N35 closed.
 
 **Done-when**: stock control and matrix results recorded with exact pass/fail and
 one telemetry/screenshot evidence set per accepted combo; no native-Windows claim
-from Wine evidence. **Budget**: preparation done; bounded attempts per condition.
+from Wine evidence. **Budget**: preparation done; record each run as a measurement (no attempt cap per G115).
 
 #### N18 — Runtime follow-ups now unblocked (P0, IN PROGRESS)
 
@@ -3942,8 +3942,8 @@ Converted car/track matrix and substeps 1–5 below remain to execute.
 
 **Done-when**: each subtask either runtime-verified with telemetry/screenshot/log
 evidence or recorded as exact blocker with bounded attempt count; update matrix
-levels only with matching evidence. **Budget**: bounded ≤4 attempts per subtask
-when host available.
+levels only with matching evidence. **Budget**: record every run as a measurement when the host is
+available (no attempt cap per G115).
 
 #### N19 — Test-suite expansion + tier/measurement maintenance (P1)
 
@@ -5821,7 +5821,7 @@ Runtime environment is down (NVIDIA driver 580.196.07 -> 580.196.11 regression; 
 1. **P1 N32 AIW semantic reverse-engineering** (highest value) — **COMPLETE OFFLINE 2026-12-20**: main-cycle-only emission via source `WP_PTRS[1]` traversal rotated to the minimum source lap distance (3,408 branch nodes excluded as documented omissions), source `wp_score` field 1 lap distances (monotonic after rotation; 26/27 rotated, RSRD already at the line), geometric-continuity validator (rejects teleports; threshold min(60,max(40,3*median))), `wp_dwidth=(w2,w3,0,0)` satisfying the stock `d0>=w2,d1>=w3` invariant, `WP_PTRS=(prev,next,-1,0)` per AIWhelp, and PITS-structure validation. Bulk: **27/27 track AIWs ok, 0 segments > 50 m (max 29.2 m), 0 branch nodes emitted**, `scgt_aiw_maincycle_bulk_validation_20261220.json`; `tests.test_scgt_aiw_mapping` 22/22 including real-corpus bulk and D/W topology parity. Runtime/semantic playability remains unvalidated (G129 user-gated). Done-when met offline.
 2. **P4 N19 test-tier maintenance** — **DONE 2026-12-20**: counts refreshed (quick 579/65, normal 797/88, full 1,410/117); quick skip audit 8 -> 1 (stale corpus globs + on-demand rfactordec build fixed; remaining converted-GSC sample documented).
 3. **P5 N20 historical path audit** — **DONE 2026-12-20**: audited 220 refs; 33 unique absent paths are placeholders, command outputs or historical records; no live evidence path dead; no rewrite per AGENTS.md history policy (`docs/tmpdir-policy.md`).
-4. **P6 budget language removal**: drop attempt-budget hard-gate language from mission/AGENTS/testing-protocol (keep durations as measurements).
+4. **P6 budget language removal** — **DONE 2026-12-20**: remaining active-card hard-gate wording removed (N17/N18 now "record as measurement, no attempt cap per G115"); AGENTS.md already carried the retirement directive and testing-protocol had no hard gate. Historical attempt counts in §12/queue rows are preserved as records; durations remain measurements.
 5. **P2 N13 offline validation** — **DONE 2026-12-20**: converted Velopark v4 AIW-path HAT structurally valid for all ranks (`coverage_preserve` = quality safety, better than index, 3.4x slower); mesh path 22/24 template x rank runs clean, smallest-template adjacency failure documented; report `hat_converted_velopark_validation_20261220.json`. Runtime HAT load remains G129-gated.
 6. **P3 G102 static RE**: deepen monitor-slot populator search (cross-refs, compare working vs crashing, minimal variants offline).
 7. **P7 N32 AIW experimentation** — **DONE 2026-12-20**: remaining entries audited; AIWhelp-documented defaults split out of `fabricated_fields` (`documented_defaults`), `wp_dwidth` moved to source-derived, GRID/TELEPORT validator corrected to the stock contiguous-superset rule, and source `wp_opt`/`wp_depth`/`wp_ins` documented as having no proven mapping. No further evidence-backed reduction; guessing is prohibited (G114).
