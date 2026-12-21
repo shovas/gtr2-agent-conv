@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 99,
+  "next_unit": 100,
   "reservations": {},
-  "revision": 215,
+  "revision": 216,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -867,6 +867,14 @@
       "role": "worker",
       "started": "2026-12-21 19:21:11 +0000",
       "task": "G134 follow-up: curvature-aware lookahead"
+    },
+    "worker-g134-curvlap": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 19:24:33 +0000",
+      "task": "G134 follow-up: curvature-lookahead lap"
     },
     "worker-g134-drive": {
       "claims": [],
@@ -2788,6 +2796,17 @@
         "evidence": "G134 curvature-aware lookahead: added curvature_aware_lookahead(base, curvature) = clamp(base/(1+8k), 4..30) with a pure test, wired into main/merge_main lookahead using track.curvature_ahead(chain,k,25). Quick tier 597/66, 0 failures, 1 skipped, 177.2 s (only the stale count guard failed before docs update; rerun OK). No runtime launch in this step; lap rerun is next.",
         "result": "G134 curvature-aware lookahead: added curvature_aware_lookahead(base, curvature) = clamp(base/(1+8k), 4..30) with a pure test, wired into main/merge_main lookahead using track.curvature_ahead(chain,k,25). Quick tier 597/66, 0 failures, 1 skipped, 177.2 s (only the stale count guard failed before docs update; rerun OK). No runtime launch in this step; lap rerun is next."
       }
+    },
+    "WU-99": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-curvlap",
+      "review": null,
+      "scope": "Two harness attempts with curvature-aware lookahead",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
