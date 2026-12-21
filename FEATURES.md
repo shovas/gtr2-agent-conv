@@ -20,10 +20,11 @@ VRL per-corner UV coordinates are transferred by expanding shared vertices at se
 
 ## Convert SCGT track layouts to GTR2-layout packages (partial)
 
-**What it does**: Converts Sports Car GT `Scene.mas` track layouts from SCN geometry + archive VRL/texture data into GTR2-style TRK/GDB/geometry packages (old-schema AIW metadata is reported as blocked, not fabricated). The batch mode converts all 40 layouts at the highest-detail SCN4 scene variant; audit checks report zero missing MAS/mesh refs and zero GDB/GMT/material problems, with the known invalid VEGA `FNCE02.VRL` omitted and reported. Runtime validation remains pending.
+**What it does**: Converts Sports Car GT `Scene.mas` track layouts from SCN geometry + archive VRL/texture data into GTR2-style TRK/GDB/geometry packages. The batch mode converts all 40 layouts at the highest-detail SCN4 scene variant (audit-clean aside from known source-side invalid VEGA `FNCE02.VRL`). An **opt-in experimental** AIW generator (`--generate-aiw`) can emit a syntactically complete AIW with documented fabricated fields (offline structural/semantic checks pass for 27/27 track AIWs); runtime/semantic correctness is unvalidated.
 
 **How to ask**:
 - "Convert all Sports Car GT track layouts at highest detail into GTR2-layout track packages."
+- "Generate an experimental SCGT AIW for a layout (offline only, not runtime-validated)."
 
 ## Convert GTR1 third-magic meshes to GTR2 GMT (partial)
 
