@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 76,
   "reservations": {},
-  "revision": 166,
+  "revision": 167,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -799,8 +799,10 @@
     },
     "worker-g133-r1": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 05:49:16 +0000",
+      "notes": [
+        "R1 executed and recorded as FAIL (no session) with a useful discriminator; G129 driver downgrade remains root-requiring."
+      ],
       "role": "worker",
       "started": "2026-12-21 05:49:08 +0000",
       "task": "G133 R1: software-Vulkan (lavapipe) DXVK control run"
@@ -2026,14 +2028,24 @@
     },
     "WU-75": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "0b6a666"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G133 R1 runtime (pre-registered, one run, no retry): lavapipe ICD + DXVK v3.2 created a D3D9 device on llvmpipe 26.1.1 and GTR2.exe did NOT busy-loop at Game::Setup. It reached video setup, logged 160x setup.cpp:1268 Could not find .HDC, and exited cleanly (VidMan::Enter -> Game::Exit -> OSMan::Exit), no minidump, no session/PlayerFile::Restart. Auto-launched GTR2Config.exe spun at 99.4% CPU; killed with prefix wineserver. Outcome FAIL per pre-registration (no session); no mixed-variable second run. The G129 hang is NVIDIA-Vulkan-path-specific; .HDC failure shared with wined3d. Evidence runtime-evidence/g133-r1-lavapipe-20261221/."
+      ],
       "owner": "worker-g133-r1",
       "review": null,
       "scope": "Pre-registered single VeloparkStockCar control run with VK_DRIVER_FILES=lvp; record PASS/PARTIAL/FAIL",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 05:49:16 +0000",
+        "board_revision": 167,
+        "commit": "0b6a666",
+        "evidence": "G133 R1 runtime (pre-registered, one run, no retry): lavapipe ICD + DXVK v3.2 created a D3D9 device on llvmpipe 26.1.1 and GTR2.exe did NOT busy-loop at Game::Setup. It reached video setup, logged 160x setup.cpp:1268 Could not find .HDC, and exited cleanly (VidMan::Enter -> Game::Exit -> OSMan::Exit), no minidump, no session/PlayerFile::Restart. Auto-launched GTR2Config.exe spun at 99.4% CPU; killed with prefix wineserver. Outcome FAIL per pre-registration (no session); no mixed-variable second run. The G129 hang is NVIDIA-Vulkan-path-specific; .HDC failure shared with wined3d. Evidence runtime-evidence/g133-r1-lavapipe-20261221/.",
+        "result": "G133 R1 runtime (pre-registered, one run, no retry): lavapipe ICD + DXVK v3.2 created a D3D9 device on llvmpipe 26.1.1 and GTR2.exe did NOT busy-loop at Game::Setup. It reached video setup, logged 160x setup.cpp:1268 Could not find .HDC, and exited cleanly (VidMan::Enter -> Game::Exit -> OSMan::Exit), no minidump, no session/PlayerFile::Restart. Auto-launched GTR2Config.exe spun at 99.4% CPU; killed with prefix wineserver. Outcome FAIL per pre-registration (no session); no mixed-variable second run. The G129 hang is NVIDIA-Vulkan-path-specific; .HDC failure shared with wined3d. Evidence runtime-evidence/g133-r1-lavapipe-20261221/."
+      }
     }
   }
 }
