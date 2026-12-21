@@ -76,6 +76,15 @@ class OwnedProcessSelectionTest(unittest.TestCase):
         # No correction when not near an edge.
         self.assertEqual(drive.corridor_steering_command(-0.5, -8.0, 6.0, False), -0.5)
 
+    def test_curvature_aware_lookahead(self):
+        straight = drive.curvature_aware_lookahead(10.0, 0.0)
+        tight = drive.curvature_aware_lookahead(10.0, 0.2)
+        self.assertEqual(straight, 10.0)
+        self.assertLess(tight, straight)
+        self.assertGreaterEqual(tight, 4.0)
+        self.assertEqual(drive.curvature_aware_lookahead(100.0, 0.0), 30.0)
+        self.assertEqual(drive.curvature_aware_lookahead(1.0, 5.0), 4.0)
+
     def test_find_gtr2_pid_explicit_passthrough(self):
         self.assertEqual(drive.find_gtr2_pid(os.getpid()), os.getpid())
 

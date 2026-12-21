@@ -743,6 +743,16 @@ def path_min_width_ahead(chain, k, metres, side, *, closed=False):
     return min(vals) if vals else 0.0
 
 
+def curvature_aware_lookahead(base_look, curvature, *, min_look=4.0, max_look=30.0):
+    """Shorten the pursuit lookahead in tight corners, lengthen on straights."""
+    try:
+        base = float(base_look); k = max(0.0, float(curvature))
+    except (TypeError, ValueError):
+        return float(base_look)
+    look = base / (1.0 + 8.0 * k)
+    return max(float(min_look), min(float(max_look), look))
+
+
 def wedge_condition(phase, rpm, speed, frozen):
     """True when the car should run unstick recovery.
 
@@ -1525,6 +1535,8 @@ def main():
             # curvature/width ahead only for pit/merge/box (main profile stays
             # unchanged; E1/E4 archived pit curvature stays below threshold).
             base_look=6.0+0.8*speed if phase=='box' else 8.0+1.2*speed
+            if phase in ('main','merge_main'):
+                look=curvature_aware_lookahead(base_look,track.curvature_ahead(chain_name,k,25.0))
             if phase in ('box','merge','pit'):
                 curvature=track.curvature_ahead(chain_name,k,base_look)
                 side=corr['side'] if corr['enabled'] else (
