@@ -1,0 +1,117 @@
+# G134 R2/R3a report — lavapipe + GTR2Config adapter re-bind; remaining stall
+
+- **Date:** 2026-12-21
+- **Guidance:** `docs/planner-guidance/G134-20261221-runtime-r2-lavapipe-config-rebind-and-premise-corrections.md` (ACTIVE)
+- **Environment:** Wine 11.22 (modern WoW64), Xvfb `:79` 1280x1024x24, prefix
+  `/tmp/opencode/gtr2_standalone_prefix`, full-copy scratch sandbox from the
+  preserved working sandbox, `VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json`
+  (Mesa lavapipe / llvmpipe 26.1.1), `LP_NUM_THREADS`, documented DLL overrides,
+  `ulimit -u 400`, nice/ionice, `WINEDEBUG=-all`.
+  `tools/gtr2_wine_env.py --check` = PASS (24 checks).
+
+## Pre-registered criteria (R2 / R3)
+
+- **R2 PASS:** GTR2 trace reaches `PlayerFile::Restart`/session within 300 s
+  without a pinned-CPU busy loop.
+- **R2 FAIL:** `VidMan::Enter` -> `Game::Exit` again, GTR2Config cannot
+  save/change `VIDEOGUID`, or crash/minidump.
+- **R3a:** same lavapipe env with DXVK device-identity override
+  (`customVendorId=0x10de`, `customDeviceId=0x1c03`,
+  `customDeviceDesc="NVIDIA GeForce GTX 1060"`), one GTR2 run; discriminates
+  adapter identity vs capability rejection.
+- One game instance at a time; no mixed variables per game run.
+
+## Results
+
+### R2-pre: GTR2Config adapter re-bind (config dialog, not a game run)
+
+| attempt | outcome |
+|---|---|
+| 1 | dialog up 3 s; helper failed (`ModuleNotFoundError: gtr2_x11_nav`, cwd=sandbox); 90 s timeout `EXIT=124`; `Config.ini` unchanged |
+| 2 | dialog up 2 s; `XSetInputFocus` -> `BadMatch` (window not viewable yet); 90 s timeout `EXIT=124`; `Config.ini` unchanged |
+| 3 | dialog up 2 s, waited 8 s; focus set successfully on `0xa00001` ("GTR2 Configuration" 467x375+406+337); `Return` sent; **GTR2Config exit 0**; `Config.ini` saved |
+
+Attempt 3 saved `Config.ini`:
+`VIDEOGUID 3EACEB27-4097-191D-721F-E19351F8174C ->
+6173656D-3632-312E-2E31-000000000000` (ASCII shape "mesa-26.1.1"), plus
+`VIDEOMODE 1->2`, `VIDEORAM 256->-10`, `SYSTEMRAM 0->2047`,
+`OBJDETAIL 0->3`, `TEXDETAIL 0->1`, `RUNBENCHMARKS 0->1`, `[AUTOLAUNCH]`
+dropped, and some path keys uppercased.
+
+Per G134, the unsafe/dropped values were not kept: the game run used
+`Config.ini = backup` with **only the new `VIDEOGUID` replaced**
+(`VIDEOMODE=1`, `VIDEORAM=256`, `[AUTOLAUNCH]` restored), i.e. a single
+variable vs R1. The GTR2Config-saved bytes were not retained separately
+(key diff recorded here).
+
+### R3a: DXVK device-identity override (one GTR2 run)
+
+- `DXVK_CONFIG_FILE` was read (`Found config file`), override applied to the
+  reported description, but the reported vendor/device stayed
+  `0x1002 / 0x73df` (llvmpipe), i.e. `customVendorId`/`customDeviceId` did not
+  take effect in DXVK 3.2 for this device.
+- Trace: `Game::Enter -> VidMan::Enter -> Game::Exit -> ... -> OSMan::Exit`
+  (same as R1). No `PlayerFile::Restart`.
+- **R3a FAIL** as a discriminator (identity override ineffective / rejection
+  unchanged).
+
+### R2: GTR2 control with the GTR2Config-derived VIDEOGUID (one GTR2 run, 300 s)
+
+- DXVK log now shows a full device and swapchain for `GTR2.exe`
+  (1280x1024, 4 images, `VK_PRESENT_MODE_IMMEDIATE_KHR`), gamma-ramp warnings.
+- Trace: `Game::Enter -> VidMan::Enter -> Game::Setup -> Options::Setup ->
+  4x tire_manager "Non-existent tire brand" -> (stall)`.
+- Sampled **94.4% CPU** at 19 s; `RUN_EXIT=124` after the 300 s timeout.
+- No `SpecialFX::Setup`, no `PlayerFile::Restart`, no minidump.
+- **R2 FAIL** (timeout/busy loop, no session).
+
+## Offline comparison with the archived working trace (R3b, no launch)
+
+Working Dec 16 trace: `VidMan::Enter` (151) -> `Game::Setup` (158) ->
+`Options::Setup` (160) -> 4x `tire_manager` -> `SpecialFX::Setup` ->
+`Steward::Setup` -> `DynMan::Setup` -> `Sound::Setup` -> `OnScreen::Setup` ->
+`VidMan::Setup` -> `PlayerFile::Setup` -> `PlayerFile::Restart` (204).
+
+R2 trace: `VidMan::Enter` (180) -> `Game::Setup` (187) -> `Options::Setup` (189)
+-> 4x `tire_manager` (190-193) -> stall.
+
+The stall is immediately after `Options::Setup`, before `SpecialFX::Setup`.
+
+## Interpretation
+
+- The adapter GUID was the `VidMan::Enter` gate: with the GTR2Config-saved
+  GUID, video initializes fully under lavapipe (R2 got past `VidMan::Enter`
+  into `Game::Setup`/`Options::Setup`; R1/R3a exited at `VidMan::Enter`).
+- The remaining pinned-CPU stall is the same class as the G129 busy loop and
+  reproduces under **lavapipe**, so it is not specific to the NVIDIA Vulkan
+  path. It sits between `Options::Setup` and `SpecialFX::Setup`.
+- `.HDC` lines are known nonfatal setup lookups (the working trace contains the
+  same block) - they are not the failure.
+- Driver premise correction: archived working Dec 16-18 DXVK logs already
+  reported NVIDIA 580.196.11; G129's 580.196.07 downgrade premise is
+  unsupported and G129 is superseded.
+
+## Deviations
+
+- R3a was executed before the R2 game run because GTR2Config could not be
+  operated in the first two attempts. Each game run still changed one
+  variable vs R1 (R3a: DXVK identity override; R2: `VIDEOGUID` only). The
+  GTR2Config attempts are config-dialog runs, not game instances.
+- The run wrappers were reaped by the launching shell (SIGHUP) in some cases;
+  `RUN_EXIT` was recovered from the log when the wrapper survived, and the
+  timeout outcome is visible in the R2 log (`RUN_EXIT=124`). No game process
+  was left running; the prefix wineserver was killed after each run.
+
+## Next step (needs a new single-variable lead)
+
+No further run is pre-registered. The next useful diagnostic would be a
+bounded sample of the stuck process between `Options::Setup` and
+`SpecialFX::Setup` (e.g. `eu-stack`/`gdb` on the busy loop, or DXVK debug
+logging) to identify the loop, rather than repeating the same launch.
+
+## Evidence
+
+`../gtr2-project-archive/runtime-evidence/g134-r2-lavapipe-20261221/`:
+`Config.ini.before`, `Config.ini.used`, `gtr2config2.log`,
+`config2_console.txt`, `config_dialog2.png` (black), `r3a.log`, `dxvk.conf`,
+`r2.log`, `trace.txt`.

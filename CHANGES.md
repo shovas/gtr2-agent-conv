@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-21 11:10:00 -0500 - Runtime: GTR2Config adapter re-bind lets lavapipe initialize video; remaining stall recorded
+
+- Runtime diagnostics under lavapipe: `GTR2Config` saved a new adapter `VIDEOGUID`; using it, DXVK created a full GTR2 device + 1280x1024 swapchain and the game passed `VidMan::Enter`/`Game::Setup`/`Options::Setup`, but still hit the busy-loop stall (~94% CPU, 300 s timeout, no session). A DXVK device-identity override did not change the earlier `VidMan::Enter` exit. Corrected premises: `Could not find .HDC` is a known nonfatal setup lookup, and the archived working Dec 16-18 logs already report NVIDIA 580.196.11 (the G129 downgrade premise is unsupported). Reports `docs/planner-blocker-20261221-g134-r2-lavapipe-config.md`; runtime acceptance remains unproven.
+
 ## 2026-12-21 00:55:00 -0500 - SCGT `--generate-aiw auto` resolves every layout via SCN DescFile weather
 
 - `scgt_track_to_gtr2._resolve_scgt_aiw_name()` now uses the parsed SCN `DescFile` metadata for `auto`: exact stem, then `wet` in the description -> `<3>W.AIW` else `<3>D.AIW` (when the member exists), then the unique 3-char prefix. This resolves all 160 SCNs across 40 layout groups (previously 24/160 resolved, 136 ambiguous). `V` variants are wet night and map to the W AIW - a 4th-letter rule would be wrong. Representative end-to-end conversions (ATLN1 -> ATLD.AIW, ATLW1 -> ATLW.AIW) audit clean (0 missing MAS/TRK meshes, 0 AIW/GDB/GMT/material problems); report `../gtr2-project-archive/conversion-reports/tracks/scgt_auto_aiw_descfile_20261221.json`. Runtime/semantic AIW correctness remains unvalidated.

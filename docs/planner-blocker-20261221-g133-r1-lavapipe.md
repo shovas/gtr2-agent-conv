@@ -50,12 +50,16 @@ cd "$R1DIR/sandbox"
   (`UserData/Log/Minidump` empty). CPU sample at t=45 s shows no GTR2.exe;
   the auto-launched `GTR2Config.exe` dialog was at 99.4% (typical GUI spin) and
   was killed together with the prefix wineserver after the run.
-- Interpretation: the G129 hang is specific to the NVIDIA-Vulkan/DXVK path -
-  lavapipe+DXVK lets Wine/GTR2 advance to video init. The remaining `.HDC`
-  failure is the same class seen with wined3d under Xvfb (G129 record) and is
-  not fixed by ICD selection.
+- Interpretation **(corrected by G134)**: the `.HDC` lines are known nonfatal
+  setup lookups (the working Dec 16 trace contains the same block); the actual
+  R1 failure is inside `VidMan::Enter` (video setup rejection), after which
+  GTR2 auto-launches `GTR2Config.exe`. The driver premise is also corrected:
+  the archived working Dec 16-18 DXVK logs already report NVIDIA
+  **580.196.11**, so G129's 580.196.07 downgrade premise is unsupported and
+  G129 is superseded by G134.
 - Per the pre-registration this is FAIL (no session), so no second run with
-  mixed changes. G129 driver downgrade remains the root-requiring path.
+  mixed changes. Follow-up R2/R3 results are in
+  `docs/planner-blocker-20261221-g134-r2-lavapipe-config.md`.
 - Evidence (archive `runtime-evidence/g133-r1-lavapipe-20261221/`):
   `run.log` (DXVK device + swapchain), `trace.txt`, `shot_45.png`
   (1280x1024), `cpu_samples.txt`, `run_r1.sh`.

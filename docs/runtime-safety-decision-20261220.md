@@ -10,7 +10,7 @@
 
 A single recheck run is allowed only after one of:
 - a user-provided known-working local launch path/script (exact command/env/sandbox/prefix/display) is reproduced; or
-- NVIDIA driver/userspace is restored to a known-good state for this workload (2026-12-16 proof used driver 580.196.07; current host is 580.196.11) with evidence; or
+- a user-provided known-good local launch path is reproduced, or a runtime repair is proven by a minimal control preflight (driver version is not a supported discriminator: G134 shows the Dec 16-18 working logs already report 580.196.11); or
 - a UMU/Proton runtime is repaired to a runnable local state (valid steamrt/toolmanifest) and passes a minimal control preflight.
 
 ## Known-bad environment matrix (do not repeat)
@@ -21,10 +21,13 @@ A single recheck run is allowed only after one of:
 | Fresh Xvfb / no-trace / fresh sandbox copy / fresh Wine prefix (G122 E1-E4) | BAD (stall) | Same symptom; not Xvfb/trace/sandbox-copy/prefix state. |
 | Corrected 32-bit NVIDIA ICD / `VK_ICD_FILENAMES` (G124/G126) | BAD (stall) | ICD path fix alone did not clear hang. |
 | 07/11 32-bit userspace extract + corrected ICD + `LD_LIBRARY_PATH` (G126/G129) | BAD (stall) | No improvement. |
-| wined3d (`d3d9=b`) under Xvfb (G129) | BAD (no-render) | Avoids hang but exits at video init (`Could not find .HDC`); not a viable runtime. |
-| 32-bit mesa + wined3d (G129) | BAD (no-render) | Same video-init failure class. |
+| wined3d (`d3d9=b`) under Xvfb (G129) | BAD (no-render) | Avoids hang but no viable render under Xvfb; `.HDC` lines are known nonfatal setup lookups (G134 A1), the failure is video setup rejection. |
+| 32-bit mesa + wined3d (G129) | BAD (no-render) | Same no-render outcome; `.HDC` nonfatal (G134 A1). |
+| lavapipe (software Vulkan) + DXVK, R1 (G133) | BAD (no session) | No busy loop; `VidMan::Enter` -> `Game::Exit` with auto `GTR2Config.exe`; `.HDC` nonfatal (G134 A1). |
+| lavapipe + DXVK identity override, R3a (G134) | BAD (no session) | `customVendorId/DeviceId` ineffective (reported 0x1002/0x73df); same `VidMan::Enter` exit. |
+| lavapipe + GTR2Config-saved `VIDEOGUID`, R2 (G134) | BAD (stall) | Video device+swapchain created; trace passes `VidMan::Enter`/`Game::Setup`/`Options::Setup` then busy loop (~94% CPU), 300 s timeout, no session. |
 | UMU-Proton fallback (G127A/G128) | BLOCKED (local state) | stale steamrt4 symlink repaired then umu-run failed (`toolmanifest.vdf` missing after recreate); original symlink restored. |
-| Standalone Wine 11.22 + DXVK, NVIDIA 580.196.07 (2026-12-16 proof) | GOOD (historical) | 15/15 probes passed; Ferrari 360 drove 1093m. Not reproduced on current host. |
+| Standalone Wine 11.22 + DXVK, NVIDIA 580.196.11 (2026-12-16 proof; driver version corrected by G134) | GOOD (historical) | 15/15 probes passed; Ferrari 360 drove 1093m. Not reproduced on current host. |
 
 ## Resource-limit / safety posture
 
