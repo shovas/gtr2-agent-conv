@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 96,
   "reservations": {},
-  "revision": 208,
+  "revision": 209,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -990,8 +990,10 @@
     },
     "worker-g134-steer": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 19:02:49 +0000",
+      "notes": [
+        "Steering strengthened and unstick verified at runtime; k=129 wedge remains, so lap completion needs a different recovery or racing-line fix."
+      ],
       "role": "worker",
       "started": "2026-12-21 19:02:49 +0000",
       "task": "G134 follow-up: strengthened counter-steer lap"
@@ -2673,14 +2675,25 @@
     },
     "WU-95": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "463ef751",
+        "71fc6287"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 strengthened counter-steer (0.6 gain/0.8 clamp + 70% near-edge cap): quick 596/66, 0 failures, 1 skipped, 180.2 s (pinned harness expectation updated, direction/strength tests added). Lap run: engine-running spawn via retry, merge verified lat=3.6, then UNSTICK #1 ran at k=129 (reverse 2.0 s) but the car did not move -> FAILURE no_progress_after_unstick. The frozen/wedge routing is now verified at runtime, but the k=129 wedge is not freed by reverse and no lap was captured. Evidence runtime-evidence/g134-lavapipe-unstick-verified-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-steer",
       "review": null,
       "scope": "Stronger corridor correction + near-edge speed cut; rerun lap",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 19:02:49 +0000",
+        "board_revision": 209,
+        "commit": "71fc6287",
+        "evidence": "G134 strengthened counter-steer (0.6 gain/0.8 clamp + 70% near-edge cap): quick 596/66, 0 failures, 1 skipped, 180.2 s (pinned harness expectation updated, direction/strength tests added). Lap run: engine-running spawn via retry, merge verified lat=3.6, then UNSTICK #1 ran at k=129 (reverse 2.0 s) but the car did not move -> FAILURE no_progress_after_unstick. The frozen/wedge routing is now verified at runtime, but the k=129 wedge is not freed by reverse and no lap was captured. Evidence runtime-evidence/g134-lavapipe-unstick-verified-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
+        "result": "G134 strengthened counter-steer (0.6 gain/0.8 clamp + 70% near-edge cap): quick 596/66, 0 failures, 1 skipped, 180.2 s (pinned harness expectation updated, direction/strength tests added). Lap run: engine-running spawn via retry, merge verified lat=3.6, then UNSTICK #1 ran at k=129 (reverse 2.0 s) but the car did not move -> FAILURE no_progress_after_unstick. The frozen/wedge routing is now verified at runtime, but the k=129 wedge is not freed by reverse and no lap was captured. Evidence runtime-evidence/g134-lavapipe-unstick-verified-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
