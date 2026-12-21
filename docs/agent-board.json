@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 99,
   "reservations": {},
-  "revision": 214,
+  "revision": 215,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -860,8 +860,10 @@
     },
     "worker-g134-curv": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 19:21:12 +0000",
+      "notes": [
+        "Curvature-aware lookahead committed and tested; runtime lap rerun pending."
+      ],
       "role": "worker",
       "started": "2026-12-21 19:21:11 +0000",
       "task": "G134 follow-up: curvature-aware lookahead"
@@ -2768,14 +2770,24 @@
     },
     "WU-98": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "d469575d"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 curvature-aware lookahead: added curvature_aware_lookahead(base, curvature) = clamp(base/(1+8k), 4..30) with a pure test, wired into main/merge_main lookahead using track.curvature_ahead(chain,k,25). Quick tier 597/66, 0 failures, 1 skipped, 177.2 s (only the stale count guard failed before docs update; rerun OK). No runtime launch in this step; lap rerun is next."
+      ],
       "owner": "worker-g134-curv",
       "review": null,
       "scope": "Pure helper + main-path wiring + tests",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 19:21:12 +0000",
+        "board_revision": 215,
+        "commit": "d469575d",
+        "evidence": "G134 curvature-aware lookahead: added curvature_aware_lookahead(base, curvature) = clamp(base/(1+8k), 4..30) with a pure test, wired into main/merge_main lookahead using track.curvature_ahead(chain,k,25). Quick tier 597/66, 0 failures, 1 skipped, 177.2 s (only the stale count guard failed before docs update; rerun OK). No runtime launch in this step; lap rerun is next.",
+        "result": "G134 curvature-aware lookahead: added curvature_aware_lookahead(base, curvature) = clamp(base/(1+8k), 4..30) with a pure test, wired into main/merge_main lookahead using track.curvature_ahead(chain,k,25). Quick tier 597/66, 0 failures, 1 skipped, 177.2 s (only the stale count guard failed before docs update; rerun OK). No runtime launch in this step; lap rerun is next."
+      }
     }
   }
 }
