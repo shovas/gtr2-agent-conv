@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 100,
   "reservations": {},
-  "revision": 216,
+  "revision": 217,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -870,8 +870,10 @@
     },
     "worker-g134-curvlap": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 19:24:44 +0000",
+      "notes": [
+        "Runtime exercise blocked again by box-phase spawn variance; no lap."
+      ],
       "role": "worker",
       "started": "2026-12-21 19:24:33 +0000",
       "task": "G134 follow-up: curvature-lookahead lap"
@@ -2799,14 +2801,24 @@
     },
     "WU-99": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "cee3d62"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 curvature-lookahead lap attempt: attempt 1 stalled in box (pos (38.3,237.1), t=6.7), attempt 2 aborted engine-off; the lookahead change was not exercised. Box-phase spawn variance persists. Evidence runtime-evidence/g134-lavapipe-curv-lap-20261221/ (manifest synced)."
+      ],
       "owner": "worker-g134-curvlap",
       "review": null,
       "scope": "Two harness attempts with curvature-aware lookahead",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 19:24:44 +0000",
+        "board_revision": 217,
+        "commit": "cee3d62",
+        "evidence": "G134 curvature-lookahead lap attempt: attempt 1 stalled in box (pos (38.3,237.1), t=6.7), attempt 2 aborted engine-off; the lookahead change was not exercised. Box-phase spawn variance persists. Evidence runtime-evidence/g134-lavapipe-curv-lap-20261221/ (manifest synced).",
+        "result": "G134 curvature-lookahead lap attempt: attempt 1 stalled in box (pos (38.3,237.1), t=6.7), attempt 2 aborted engine-off; the lookahead change was not exercised. Box-phase spawn variance persists. Evidence runtime-evidence/g134-lavapipe-curv-lap-20261221/ (manifest synced)."
+      }
     }
   }
 }
