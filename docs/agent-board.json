@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 78,
+  "next_unit": 79,
   "reservations": {},
-  "revision": 173,
+  "revision": 174,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -827,6 +827,14 @@
       "role": "worker",
       "started": "2026-12-21 05:49:08 +0000",
       "task": "G133 R1: software-Vulkan (lavapipe) DXVK control run"
+    },
+    "worker-g134-menu": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 16:56:23 +0000",
+      "task": "G134 follow-up: lavapipe menu-interaction diagnostic"
     },
     "worker-g134-r2r3": {
       "claims": [],
@@ -2131,6 +2139,17 @@
         "evidence": "G134 runtime executed 2026-12-21 (one GTR2 run per variable, pre-registered; no mixed variables per run): R2 GTR2Config saved VIDEOGUID 6173656D-3632-312E-2E31-000000000000 (plus unsafe VIDEOMODE=2/VIDEORAM=-10 which were NOT kept; game used backup config + only VIDEOGUID). DXVK created full GTR2 device+1280x1024 swapchain; trace passed VidMan::Enter/Game::Setup/Options::Setup then busy loop ~94% CPU, RUN_EXIT=124 after 300s, no session. R3a identity override reported custom desc but vendor/device stayed 0x1002/0x73df; trace VidMan::Enter -> Game::Exit. R3b offline: working trace proceeds Options::Setup -> SpecialFX::Setup; R2 stalls immediately after Options::Setup. Premise corrections (Part D): .HDC nonfatal; archived working Dec16-18 logs report NVIDIA 580.196.11; G129 superseded. Docs+CHANGES committed. No further run pre-registered; next bounded diagnostic would be an in-loop stack sample, not another identical launch.",
         "result": "G134 runtime executed 2026-12-21 (one GTR2 run per variable, pre-registered; no mixed variables per run): R2 GTR2Config saved VIDEOGUID 6173656D-3632-312E-2E31-000000000000 (plus unsafe VIDEOMODE=2/VIDEORAM=-10 which were NOT kept; game used backup config + only VIDEOGUID). DXVK created full GTR2 device+1280x1024 swapchain; trace passed VidMan::Enter/Game::Setup/Options::Setup then busy loop ~94% CPU, RUN_EXIT=124 after 300s, no session. R3a identity override reported custom desc but vendor/device stayed 0x1002/0x73df; trace VidMan::Enter -> Game::Exit. R3b offline: working trace proceeds Options::Setup -> SpecialFX::Setup; R2 stalls immediately after Options::Setup. Premise corrections (Part D): .HDC nonfatal; archived working Dec16-18 logs report NVIDIA 580.196.11; G129 superseded. Docs+CHANGES committed. No further run pre-registered; next bounded diagnostic would be an in-loop stack sample, not another identical launch."
       }
+    },
+    "WU-78": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-menu",
+      "review": null,
+      "scope": "640x480 sampled run; stack samples, strace, OCR, keyboard navigation",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
