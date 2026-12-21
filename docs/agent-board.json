@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 91,
+  "next_unit": 92,
   "reservations": {},
-  "revision": 199,
+  "revision": 200,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -897,6 +897,14 @@
       "role": "worker",
       "started": "2026-12-21 16:56:23 +0000",
       "task": "G134 follow-up: lavapipe menu-interaction diagnostic"
+    },
+    "worker-g134-mergemain": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 18:29:35 +0000",
+      "task": "G134 follow-up: merge_main phase lap attempt"
     },
     "worker-g134-movement": {
       "claims": [],
@@ -2535,6 +2543,17 @@
         "evidence": "G134 targeted cap-window: added --cap-window k:radius:factor with apply_cap_window/parse_cap_window tests (quick 592/66, 0 failures, 1 skipped, 176.4 s). Lap attempt with 98:10:0.55 reached the main lap at t=151.2 but failed at the same k=98 corridor (lat 11.00 vs half_width 9.00 + margin 2.0, excess 2.00; marginal improvement from 11.39). Conclusion: speed scaling alone is not the fix; next lever is steering/lookahead or racing-line target. Evidence runtime-evidence/g134-lavapipe-capwindow-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
         "result": "G134 targeted cap-window: added --cap-window k:radius:factor with apply_cap_window/parse_cap_window tests (quick 592/66, 0 failures, 1 skipped, 176.4 s). Lap attempt with 98:10:0.55 reached the main lap at t=151.2 but failed at the same k=98 corridor (lat 11.00 vs half_width 9.00 + margin 2.0, excess 2.00; marginal improvement from 11.39). Conclusion: speed scaling alone is not the fix; next lever is steering/lookahead or racing-line target. Evidence runtime-evidence/g134-lavapipe-capwindow-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-91": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-mergemain",
+      "review": null,
+      "scope": "Verify merge_main fix on lavapipe lap run",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
