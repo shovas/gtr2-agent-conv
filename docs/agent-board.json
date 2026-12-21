@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 70,
   "reservations": {},
-  "revision": 152,
+  "revision": 153,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -794,8 +794,10 @@
     },
     "worker-n19-skipaudit": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 02:42:27 +0000",
+      "notes": [
+        "Quick skip audit complete; remaining skip is an optional regenerable sample."
+      ],
       "role": "worker",
       "started": "2026-12-21 02:37:30 +0000",
       "task": "N19/G130 P4: audit quick-tier skips and refresh tier measurements"
@@ -1781,14 +1783,24 @@
     },
     "WU-69": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "caa2743"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "N19/G130 P4 offline: quick skip audit 8 -> 1. Fixed 6 test_gmt_tool skips by using corpus_paths.CORPUS_ROOT (stale sibling-layout glob) and test_matches_rfactordec_if_present by compiling reference rfactordec.c on demand with cc in a private temp dir. Documented regeneration for the remaining converted-GSC sample skip. Quick tier 579 tests/65 modules, 0 failures, 0 errors, 1 skipped, 204.3s. Normal 797/88 and full 1,410/117 loader counts refreshed. tests.test_docs_consistency + count guard OK. No runtime launches."
+      ],
       "owner": "worker-n19-skipaudit",
       "review": null,
       "scope": "Fix stale corpus-layout globs in skipped tests; document remaining gates; run affected tests + quick tier",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 02:42:27 +0000",
+        "board_revision": 153,
+        "commit": "caa2743",
+        "evidence": "N19/G130 P4 offline: quick skip audit 8 -> 1. Fixed 6 test_gmt_tool skips by using corpus_paths.CORPUS_ROOT (stale sibling-layout glob) and test_matches_rfactordec_if_present by compiling reference rfactordec.c on demand with cc in a private temp dir. Documented regeneration for the remaining converted-GSC sample skip. Quick tier 579 tests/65 modules, 0 failures, 0 errors, 1 skipped, 204.3s. Normal 797/88 and full 1,410/117 loader counts refreshed. tests.test_docs_consistency + count guard OK. No runtime launches.",
+        "result": "N19/G130 P4 offline: quick skip audit 8 -> 1. Fixed 6 test_gmt_tool skips by using corpus_paths.CORPUS_ROOT (stale sibling-layout glob) and test_matches_rfactordec_if_present by compiling reference rfactordec.c on demand with cc in a private temp dir. Documented regeneration for the remaining converted-GSC sample skip. Quick tier 579 tests/65 modules, 0 failures, 0 errors, 1 skipped, 204.3s. Normal 797/88 and full 1,410/117 loader counts refreshed. tests.test_docs_consistency + count guard OK. No runtime launches."
+      }
     }
   }
 }
