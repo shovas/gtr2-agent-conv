@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 75,
+  "next_unit": 76,
   "reservations": {},
-  "revision": 165,
+  "revision": 166,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -796,6 +796,14 @@
       "role": "worker",
       "started": "2026-12-21 00:08:17 +0000",
       "task": "G130 P5 follow-up: runtime preflight UMU steamrt/toolmanifest classifier"
+    },
+    "worker-g133-r1": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 05:49:08 +0000",
+      "task": "G133 R1: software-Vulkan (lavapipe) DXVK control run"
     },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
@@ -2015,6 +2023,17 @@
         "evidence": "G102 P3 offline follow-up: enumerated all [reg+0xbc] memory operands in GTR2.exe .text; near-region hits (0x51d159, 0x51daaa, 0x587a13, 0x592152) write floats/unrelated object fields, not the monitor slot pointer. Prologue/caller search around the 0xfc-record initializer (0x51b0e3) found no call target; 218 raw driver-pointer (0x6fe28c) byte occurrences are dominated by immediate collisions. No converging populator lead; negative recorded in docs/negative-results-index.md. tests.test_docs_consistency 12/12. No runtime launches.",
         "result": "G102 P3 offline follow-up: enumerated all [reg+0xbc] memory operands in GTR2.exe .text; near-region hits (0x51d159, 0x51daaa, 0x587a13, 0x592152) write floats/unrelated object fields, not the monitor slot pointer. Prologue/caller search around the 0xfc-record initializer (0x51b0e3) found no call target; 218 raw driver-pointer (0x6fe28c) byte occurrences are dominated by immediate collisions. No converging populator lead; negative recorded in docs/negative-results-index.md. tests.test_docs_consistency 12/12. No runtime launches."
       }
+    },
+    "WU-75": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g133-r1",
+      "review": null,
+      "scope": "Pre-registered single VeloparkStockCar control run with VK_DRIVER_FILES=lvp; record PASS/PARTIAL/FAIL",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
