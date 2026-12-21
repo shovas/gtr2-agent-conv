@@ -234,3 +234,25 @@ still unproven. Evidence
 `runtime-evidence/g134-lavapipe-session-load-20261221/` (`trace.txt`,
 `f_follow_1.png` loading screen, `follow.log`, `state.txt`).
 
+## Follow-up 2026-12-21 - post-`PlayerFile::Restart` loading does not complete
+
+One bounded run on the working lavapipe path navigated to CONTINUE and then polled the
+screen every 10 s for 180 s after `PlayerFile::Restart()`:
+
+- `PlayerFile::Restart` appeared 13 s after CONTINUE; `trace.txt` then stayed at
+  **240 lines** for the whole 180 s.
+- Screenshots at 10/100/180 s were byte-identical and still the GTR2 **LOADING**
+  screen (8,461 colors, mean 0.057); OCR found no monitor/DRIVE text.
+- Process stayed alive (~21.3% CPU average over the run).
+- No DRIVE target was found, so no session entry/telemetry was produced.
+
+So a session *loads* to the `PlayerFile::Restart` marker but the loading screen does
+not transition to the monitor within 180 s under lavapipe. The next step is to test
+whether the monitor accepts `Return` (default action) or to identify the DRIVE
+control from the rendered screen, rather than waiting longer.
+
+**Deviation:** the run script killed processes by `pgrep -x GTR2.exe`; a GTR2.exe
+belonging to another workspace was visible on the host. No harm was observed, but
+future scripts must filter by the owned sandbox path/PID, never by process name alone.
+Evidence `runtime-evidence/g134-lavapipe-loading-stall-20261221/`.
+

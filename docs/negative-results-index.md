@@ -615,3 +615,5 @@ G127A/G128 UMU-Proton fallback blocked by local state: stale `~/.local/share/umu
 
 **G134 corrected nav driver run (2026-12-21):** with fixed XTest argtypes the full key/click sequence was delivered but produced negligible screen changes (43/36/38/35 px) and no session; process profile was 6.3% CPU with the main thread in `enumerate_key`, unlike the earlier ~98% render loop, and `trace.txt` was 188 lines. The same RACE WEEKEND click had changed ~57,750 px in a previous run, so the startup/UI state is intermittent across runs (consistent with a startup race). Do not assume a deterministic menu state across launches; instrument each run.
 
+**G134 lavapipe post-Restart loading stall (2026-12-21):** after `PlayerFile::Restart` (13 s after CONTINUE) the GTR2 LOADING screen stayed byte-identical for 180 s and `trace.txt` stayed at 240 lines (~21.3% CPU, alive). No monitor/DRIVE UI appeared and OCR found no text. Do not just wait longer; next try the monitor default `Return` action or identify DRIVE from the rendered frame. Evidence `../gtr2-project-archive/runtime-evidence/g134-lavapipe-loading-stall-20261221/`.
+
