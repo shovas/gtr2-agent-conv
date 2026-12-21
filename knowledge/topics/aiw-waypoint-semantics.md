@@ -27,6 +27,9 @@ Primary source: `../isimotor/guitarmaen-aiw-cam-editor-gtr2-qt/original-guitarma
 Old SCGT track AIWs are branch graphs: a main closed cycle (M<N, follow
 `WP_PTRS[1]`) plus a branch subgraph reached via `WP_PTRS[2]` (branch nodes
 have `WP_PTRS[3]==-2`). Source `wp_score` field 1 is the lap distance and is
-monotonic along the main cycle except one wrap. Branch semantics are unproven;
+monotonic along the main cycle except one wrap. Old source fields `wp_opt`, `wp_depth`, `wp_ins` have no proven GTR2
+mapping. `[TELEPORT]` is undocumented in AIWhelp; stock GTR2 uses a
+contiguous fixed table (commonly 104) with GRID indices as a subset.
+Branch semantics are unproven;
 do not guess them. `scgt_aiw_mapping.generate_complete_aiw()` emits the main
 cycle only and reports excluded branch nodes.

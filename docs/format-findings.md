@@ -2366,4 +2366,6 @@ Primary source: `../isimotor/guitarmaen-aiw-cam-editor-gtr2-qt/original-guitarma
 - `wp_path=(dry,wet)`: lateral distance along `wp_perp` to the dry/wet line. `wp_galpha` = groove darkness (cosmetic); `wp_groove_lat` = groove lateral offset.
 - `wp_bitfields`: 0 = regular AI-line waypoint, 1 = grid-spot or pit-box waypoint.
 
+Old SCGT source fields `wp_opt`, `wp_depth` and `wp_ins` have no proven GTR2 mapping (`wp_opt` varies per waypoint, `wp_depth` is a hex blob, `wp_ins` is a mesh instance name) - do not guess target fields from them. `[TELEPORT]` is not documented in AIWhelp, and stock GTR2 uses a contiguous fixed table (commonly 104 entries) of which the GRID indices are a subset; it is not a copy of the GRID list.
+
 Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed cycle (M<N, traversed via `WP_PTRS[1]`) plus a branch subgraph reachable via `WP_PTRS[2]`; branch nodes carry `WP_PTRS[3]==-2`. Source `wp_score` field 1 is the lap distance (monotonic along the main cycle except one wrap; matches geometry within ~1%). D/W variants share topology and field-0 sequences. Branch semantics remain unproven.

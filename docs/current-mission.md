@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 579 tests in 65 modules | 60 s | 204.3 s (2026-12-20: 0 failures/errors, 1 skipped, over 60 s target; +5 SCGT AIW tests and 7 previously-skipped tests enabled). Previous 574/65: 190.7 s |
-| Normal | 797 tests in 88 modules | 300 s | loader-authoritative count 2026-12-20 (+5 SCGT AIW main-cycle/AIWhelp invariant tests). Previous 792/88 |
-| Full | 1,410 tests in 117 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-20; +5 SCGT AIW main-cycle/AIWhelp invariant tests. Previous 1,405/117. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 582 tests in 65 modules | 60 s | 192.9 s (2026-12-20: 0 failures/errors, 1 skipped, over 60 s target; +3 AIW report/validator P7 tests). Previous 579/65: 204.3 s |
+| Normal | 800 tests in 88 modules | 300 s | loader-authoritative count 2026-12-20 (+3 AIW report/validator P7 tests). Previous 797/88 |
+| Full | 1,413 tests in 117 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-20; +3 AIW report/validator P7 tests. Previous 1,410/117. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 
@@ -4798,7 +4798,7 @@ below is an executable next step; update the matching card/queue when it lands.
   formats classified with counts. **Budget:** 1 session + bounded runs. **Evidence:**
   updated media report/tests.
 
-**N32 — SCGT integrated archive conversion (P1/P2) — PARTIAL 2026-12-16: 56/56 car packages clean; track geometry/TRK/GDB conversion implemented (40/40 layouts audit-clean); old-schema AIW now has opt-in experimental generator (main-cycle-only, source lap distances, AIWhelp-derived dwidth/WP_PTRS, teleport-rejecting validator; bulk 27/27 track AIWs ok, max gap 29.2 m) but runtime/semantic correctness remains unvalidated (G129 blocked)**
+**N32 — SCGT integrated archive conversion (P1/P2) — PARTIAL 2026-12-16: 56/56 car packages clean; track geometry/TRK/GDB conversion implemented (40/40 layouts audit-clean); old-schema AIW now has opt-in experimental generator (main-cycle-only, source lap distances, AIWhelp-derived dwidth/WP_PTRS, teleport-rejecting validator; bulk 27/27 track AIWs ok, max gap 29.2 m) but runtime/semantic correctness remains unvalidated (G129 blocked); P7 2026-12-20: report separates AIWhelp-documented defaults from fabricated fields, GRID/TELEPORT validator follows the stock subset rule, and source `wp_opt`/`wp_depth`/`wp_ins` have no proven mapping (no guessing)**
 - **Progress 2026-12-20 (G130 offline, no runtime):** wired opt-in `--generate-aiw <AIW|auto>` into `scgt_track_to_gtr2.py` (explicit member or conservative unique-prefix auto; ambiguous blocked; default unchanged) emitting `generate_complete_aiw()` output with fabricated-field warning (`b71d4f7`). Added `validate_generated_aiw()` (structural + semantic checks: monotonic wp_score distance, closed-loop ptr prev/next, grid/pit/teleport counts, prev->next wp_perp) and wired into generator report (`22eb341`). Bulk offline validation over all Scene.mas track AIWs: **27/27 ok, 0 bad, 2 non-track skipped** after fixing two validator false positives (missing Features.waypoints header; garagespots per-team vs PITS entries) (`75decf0`; report `../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_bulk_validation_g130_20261220.json`, manifest synced). Added runtime preflight blocker classifier `runtime_harness.py` + 8 tests (`bfed739`) and runtime-safety decision record / G122-G129 negative-results entries (`446475a`, `ab7ab11`). **No runtime/semantic correctness claim; G129 host env still blocks control/runtime validation.**
 - **Progress 2026-12-16 (car path):** added `scgt_car_to_gtr2.py` (+ CLI). Explicit mappings
   from SCGT `.VEH` sections into GTR2 stock-template configs with provenance:
@@ -5824,7 +5824,7 @@ Runtime environment is down (NVIDIA driver 580.196.07 -> 580.196.11 regression; 
 4. **P6 budget language removal**: drop attempt-budget hard-gate language from mission/AGENTS/testing-protocol (keep durations as measurements).
 5. **P2 N13 offline validation** — **DONE 2026-12-20**: converted Velopark v4 AIW-path HAT structurally valid for all ranks (`coverage_preserve` = quality safety, better than index, 3.4x slower); mesh path 22/24 template x rank runs clean, smallest-template adjacency failure documented; report `hat_converted_velopark_validation_20261220.json`. Runtime HAT load remains G129-gated.
 6. **P3 G102 static RE**: deepen monitor-slot populator search (cross-refs, compare working vs crashing, minimal variants offline).
-7. **P7 N32 AIW experimentation**: reduce fabricated fields further.
+7. **P7 N32 AIW experimentation** — **DONE 2026-12-20**: remaining entries audited; AIWhelp-documented defaults split out of `fabricated_fields` (`documented_defaults`), `wp_dwidth` moved to source-derived, GRID/TELEPORT validator corrected to the stock contiguous-superset rule, and source `wp_opt`/`wp_depth`/`wp_ins` documented as having no proven mapping. No further evidence-backed reduction; guessing is prohibited (G114).
 
 Runtime-dependent work (N17/N18, N13 promotion runtime proof, N32 runtime validation, G102 minimal-variant tests) remains user-gated. No runtime launch without authorization.
 

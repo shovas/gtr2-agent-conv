@@ -522,6 +522,41 @@ class ScgtAiwMappingTest(unittest.TestCase):
             self.assertEqual([w["ptrs"][3] for w in pa["waypoints"]],
                              [w["ptrs"][3] for w in pb["waypoints"]], (a, b))
 
+    def test_report_separates_documented_defaults_from_fabricated(self):
+        parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
+        _text, report = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+        fabricated = report["fabricated_fields"]
+        self.assertFalse(any(x.startswith("wp_dwidth") for x in fabricated), fabricated)
+        self.assertFalse(any(x.startswith("WP_PTRS") for x in fabricated), fabricated)
+        defaults = report["documented_defaults"]
+        self.assertTrue(any(x.startswith("wp_event") for x in defaults), defaults)
+        self.assertTrue(any(x.startswith("wp_path") for x in defaults), defaults)
+        derived = report["not_fabricated_source_derived"]
+        self.assertTrue(any("wp_dwidth" in x for x in derived), derived)
+        self.assertTrue(any("main-cycle" in x for x in derived), derived)
+        self.assertTrue(any("source wp_score" in x for x in derived), derived)
+
+    def test_validate_accepts_teleport_superset_of_grid(self):
+        parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
+        text, _ = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+        extra = ("GridIndex=2\nPos=(4.0000,0.0000,0.0000)\nOri=(0.0000,1.5708,0.0000)\n"
+                 "GridIndex=3\nPos=(6.0000,0.0000,0.0000)\nOri=(0.0000,1.5708,0.0000)\n")
+        bad = text.replace("\n[PITS]", "\n" + extra + "\n[PITS]", 1)
+        self.assertNotEqual(bad, text)
+        v = mapping.validate_generated_aiw(bad)
+        # Stock GTR2 has GRID as a subset of a larger contiguous TELEPORT table.
+        self.assertTrue(v["ok"], v["problems"])
+
+    def test_validate_rejects_teleport_index_gap(self):
+        parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
+        text, _ = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+        bad = text.replace("GridIndex=1\nPos=(2.0000,0.0000,0.0000)",
+                           "GridIndex=5\nPos=(2.0000,0.0000,0.0000)", 1)
+        self.assertNotEqual(bad, text)
+        v = mapping.validate_generated_aiw(bad)
+        self.assertFalse(v["ok"])
+        self.assertTrue(any("TELEPORT" in p for p in v["problems"]), v["problems"])
+
     def test_validate_generated_aiw_garagespots_is_per_team(self):
         parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
         text, _ = mapping.generate_complete_aiw(parsed, "TEST.AIW")

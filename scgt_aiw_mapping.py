@@ -761,19 +761,19 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
                     "GRID": len(grid), "TELEPORT": len(grid), "PITS": len(pits)},
         "blocked_perp_no_valid_tangent": blocked_perp,
         "fabricated_fields": [
-            "wp_dwidth=(w2,w3,0,0): course-edge collision widths, cut-track threshold at track edge (AIWhelp; stock invariant d0>=w2,d1>=w3)",
-            "wp_path=(0,0) documented default: dry/wet line lateral offset (AIW line by construction)",
-            "wp_galpha=(0) documented default: groove-mark darkness (cosmetic)",
-            f"wp_score sector assigned by distance vs sector_1/2 thirds (G131-confirmed heuristic); lap_distance from {distance_source}",
-            "wp_groove_lat=(0) documented default: groove lateral offset",
-            "wp_event=(1,0,0) documented default: no speed adjust or special event on main path",
-            "wp_branchID=0 documented main-path value",
-            "wp_bitfields=0 documented regular AI-line waypoint",
-            "WP_PTRS[2]=-1 documented main-path convention (AIWhelp); WP_PTRS[3]=0",
-            "TELEPORT copied from GRID positions (not source teleport semantics)",
-            "PITS GarPos/ScrPos fabricated as 3 copies of grid/pit pos",
-            "sector_1/2 lengths split by thirds of the main-cycle geometric lap",
-            "trackstate/FuelUse/groove/weather defaults",
+            f"wp_score sector assigned by distance vs sector_1/2 thirds (G131-confirmed heuristic; old source sector field is not GTR2 0/1/2); lap_distance from {distance_source}",
+            "sector_1/2 lengths split by thirds of the main-cycle geometric lap (AIWhelp defines them as sector ends; source has no GTR2 sectors)",
+            "TELEPORT copied from GRID positions (AIWhelp does not document [TELEPORT]; stock TELEPORT is a fixed contiguous table, not the GRID list)",
+            "PITS GarPos/ScrPos as 3 copies of grid/pit pos (source has no garage/scrutineering positions)",
+            "trackstate/FuelUse/groove/weather defaults (no source values)",
+        ],
+        "documented_defaults": [
+            "wp_path=(0,0): dry/wet line lateral offset; AIW line by construction (AIWhelp)",
+            "wp_galpha=(0): groove-mark darkness, cosmetic (AIWhelp)",
+            "wp_groove_lat=(0): groove lateral offset (AIWhelp)",
+            "wp_event=(1,0,0): no speed adjust or special event on main path (AIWhelp)",
+            "wp_branchID=0 / wp_bitfields=0: main-path regular AI-line waypoint (AIWhelp)",
+            "WP_PTRS[2]=-1 / WP_PTRS[3]=0: main-track convention (AIWhelp)",
         ],
         "documented_omissions": [
             f"branch subgraph: {branch_nodes_skipped} waypoint(s) excluded (semantics unproven; not fabricated)",
@@ -782,6 +782,7 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
             "wp_pos direct from SCGT",
             "wp_width direct from SCGT",
             "wp_perp derived from main-cycle prev/next tangent formula",
+            "wp_dwidth=(w2,w3,0,0) from source width with AIWhelp collision/cut-track semantics (stock invariant d0>=w2,d1>=w3)",
             "main-cycle topology from source WP_PTRS[1] next links",
             "wp_score lap distance from source wp_score field 1 when monotonic after rotation",
             "GRID/PIT positions from AVPos/AVPitPos; orientations degrees->radians",
@@ -1543,6 +1544,8 @@ def validate_generated_aiw(text: str) -> dict:
                     pass
     checks["features"] = feats
     counts = {"grid": 0, "pits": 0, "teleport": 0}
+    grid_indices: set[int] = set()
+    teleport_indices: set[int] = set()
     section = None
     for line in text.splitlines():
         sline = line.strip()
@@ -1551,13 +1554,16 @@ def validate_generated_aiw(text: str) -> dict:
             continue
         if "=" not in sline or section not in counts:
             continue
-        k = sline.split("=", 1)[0].strip().lower()
+        k, v = (x.strip() for x in sline.split("=", 1))
+        k = k.lower()
         if section == "grid" and k == "gridindex":
             counts["grid"] += 1
+            grid_indices.add(int(float(v)))
         elif section == "pits" and k == "teamindex":
             counts["pits"] += 1
         elif section == "teleport" and k in ("teleidx", "gridindex"):
             counts["teleport"] += 1
+            teleport_indices.add(int(float(v)))
     checks["section_counts"] = counts
     if feats.get("startinggrid") and counts["grid"] != feats["startinggrid"]:
         problems.append(f"startinggrid={feats['startinggrid']} but GRID entries={counts['grid']}")
@@ -1566,8 +1572,15 @@ def validate_generated_aiw(text: str) -> dict:
     # garagespots is per-team garage count (stock commonly 3), not total PITS entries.
     if feats.get("garagespots") is not None and feats.get("garagespots", 0) < 0:
         problems.append(f"garagespots negative: {feats.get('garagespots')}")
-    if counts["grid"] and counts["teleport"] != counts["grid"]:
-        problems.append(f"GRID entries={counts['grid']} but TELEPORT entries={counts['teleport']}")
+    # Stock GTR2 TELEPORT is a contiguous 0..T-1 table (commonly 104) and every
+    # GRID index is a subset of it; counts need not be equal (e.g. 37 vs 104).
+    if teleport_indices:
+        expected_tele = set(range(min(teleport_indices), max(teleport_indices) + 1))
+        if teleport_indices != expected_tele:
+            problems.append("TELEPORT GridIndex values are not contiguous")
+    missing_tele = sorted(grid_indices - teleport_indices)
+    if missing_tele:
+        problems.append(f"GRID indices missing from TELEPORT: {missing_tele[:5]}")
 
     # PITS structure: TeamIndex 0..N-1, PitPos/PitOri present, and per-team
     # Gar/Scr entries for every garage index (0..garagespots-1).
