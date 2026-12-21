@@ -75,7 +75,7 @@ No runtime launches (G129 still user-gated). Budgets retired per G115 — stop w
 ## Reproduce (planner evidence)
 
 ```bash
-cd /home/isiconv/rfactortools2gtr2/project
+# run from the repository root
 python3 - <<'PY'
 import scgt_aiw_mapping as m, mas_tool, math
 mt, entries = mas_tool.read_archive('../isimotor/SportsCarGtUsa/dat/Scene.mas')
