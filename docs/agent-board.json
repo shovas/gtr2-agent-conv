@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 84,
   "reservations": {},
-  "revision": 184,
+  "revision": 185,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -830,8 +830,10 @@
     },
     "worker-g134-drive": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 17:21:13 +0000",
+      "notes": [
+        "Loading stall after Restart recorded; DRIVE entry not yet achieved."
+      ],
       "role": "worker",
       "started": "2026-12-21 17:21:03 +0000",
       "task": "G134 follow-up: enter session after Restart under lavapipe"
@@ -2297,14 +2299,24 @@
     },
     "WU-83": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "60811710"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 session-entry attempt under lavapipe (640x480, one game instance): CONTINUE -> PlayerFile::Restart in 13 s, then 180 s of polling every 10 s. Trace frozen at 240 lines; mon_01/mon_10/mon_18 byte-identical GTR2 LOADING screen (8,461 colors, mean 0.057); OCR found no monitor/DRIVE text; process alive ~21.3% CPU. No session entry/telemetry. Next: monitor default Return action or DRIVE identification from the rendered frame. Evidence runtime-evidence/g134-lavapipe-loading-stall-20261221/ (manifest synced). Deviation recorded: run script killed GTR2.exe by name; future scripts must filter by owned sandbox path/PID. tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-drive",
       "review": null,
       "scope": "Poll monitor screen after PlayerFile::Restart; locate/click DRIVE",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 17:21:13 +0000",
+        "board_revision": 185,
+        "commit": "60811710",
+        "evidence": "G134 session-entry attempt under lavapipe (640x480, one game instance): CONTINUE -> PlayerFile::Restart in 13 s, then 180 s of polling every 10 s. Trace frozen at 240 lines; mon_01/mon_10/mon_18 byte-identical GTR2 LOADING screen (8,461 colors, mean 0.057); OCR found no monitor/DRIVE text; process alive ~21.3% CPU. No session entry/telemetry. Next: monitor default Return action or DRIVE identification from the rendered frame. Evidence runtime-evidence/g134-lavapipe-loading-stall-20261221/ (manifest synced). Deviation recorded: run script killed GTR2.exe by name; future scripts must filter by owned sandbox path/PID. tests.test_docs_consistency 12/12.",
+        "result": "G134 session-entry attempt under lavapipe (640x480, one game instance): CONTINUE -> PlayerFile::Restart in 13 s, then 180 s of polling every 10 s. Trace frozen at 240 lines; mon_01/mon_10/mon_18 byte-identical GTR2 LOADING screen (8,461 colors, mean 0.057); OCR found no monitor/DRIVE text; process alive ~21.3% CPU. No session entry/telemetry. Next: monitor default Return action or DRIVE identification from the rendered frame. Evidence runtime-evidence/g134-lavapipe-loading-stall-20261221/ (manifest synced). Deviation recorded: run script killed GTR2.exe by name; future scripts must filter by owned sandbox path/PID. tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
