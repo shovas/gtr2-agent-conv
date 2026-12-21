@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 77,
   "reservations": {},
-  "revision": 169,
+  "revision": 170,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -394,6 +394,14 @@
       "role": "planner",
       "started": "2026-12-21 05:43:45 +0000",
       "task": "Review WU-67..WU-74 batch, research runtime and N32 opportunities, publish G133, update mission 13.5"
+    },
+    "planner-review-wu75-76-g134": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-21 06:09:53 +0000",
+      "task": "Review WU-75/WU-76, investigate runtime premise and VidMan failure, publish G134, update mission 13.5"
     },
     "planner-scgt-followup": {
       "claims": [],
@@ -2046,7 +2054,13 @@
         "G133 R1 runtime (pre-registered, one run, no retry): lavapipe ICD + DXVK v3.2 created a D3D9 device on llvmpipe 26.1.1 and GTR2.exe did NOT busy-loop at Game::Setup. It reached video setup, logged 160x setup.cpp:1268 Could not find .HDC, and exited cleanly (VidMan::Enter -> Game::Exit -> OSMan::Exit), no minidump, no session/PlayerFile::Restart. Auto-launched GTR2Config.exe spun at 99.4% CPU; killed with prefix wineserver. Outcome FAIL per pre-registration (no session); no mixed-variable second run. The G129 hang is NVIDIA-Vulkan-path-specific; .HDC failure shared with wined3d. Evidence runtime-evidence/g133-r1-lavapipe-20261221/."
       ],
       "owner": "worker-g133-r1",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 06:09:53 +0000",
+        "board_revision": 170,
+        "commit": "0b6a666",
+        "evidence": "Independent: pre-registered single lavapipe run executed as specified; evidence archived (run.log, trace.txt, shot_45.png, cpu_samples.txt, run_r1.sh) and r1 script/env matches guidance. Result FAIL (no session) valid; interpretation corrected in G134: .HDC lines are known nonfatal (same in working 2026-12-16 trace); actual failure is VidMan::Enter -> Game::Exit with auto-launched GTR2Config.exe; archived working DXVK logs also report NVIDIA 580.196.11, contradicting the G129 driver-downgrade premise.",
+        "verdict": "accepted"
+      },
       "scope": "Pre-registered single VeloparkStockCar control run with VK_DRIVER_FILES=lvp; record PASS/PARTIAL/FAIL",
       "status": "complete",
       "verification": {
@@ -2067,7 +2081,13 @@
         "G133 O1 offline: _resolve_scgt_aiw_name uses SCN DescFile metadata: exact stem -> wet?<3>W.AIW:<3>D.AIW when present -> unique 3-char prefix -> blocker. Real-corpus test resolves 160/160 SCNs across 40 groups; wet-day and V wet-night pick W, dry/night pick D; missing-member falls back; ambiguous without desc remains None. tests.test_scgt_track_to_gtr2 8/8. End-to-end ATLN1->ATLD.AIW and ATLW1->ATLW.AIW converted and audit clean (0 missing MAS/TRK meshes, 0 AIW/GDB/GMT/material problems); report ../gtr2-project-archive/conversion-reports/tracks/scgt_auto_aiw_descfile_20261221.json (manifest synced). Quick tier 585/65, 0 failures, 1 skipped, 201.3s (count guard briefly failed before docs updated; rerun OK). No runtime launches."
       ],
       "owner": "worker-g133-o1",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 06:09:53 +0000",
+        "board_revision": 170,
+        "commit": "2b7bfb6",
+        "evidence": "Independent: tests.test_scgt_track_to_gtr2 8/8 OK; diff reviewed (exact stem -> DescFile wet rule -> unique 3-char prefix -> blocker; V wet-night handled); real-corpus test asserts 160/160 SCN / 40 groups; archived report scgt_auto_aiw_descfile_20261221.json present; representative ATLN1/ATLW1 audit clean; worker quick tier 585/65 0 failures 1 skipped 201.3s.",
+        "verdict": "accepted"
+      },
       "scope": "Resolver change + 160/160 corpus test + representative converted package audits + docs",
       "status": "complete",
       "verification": {
