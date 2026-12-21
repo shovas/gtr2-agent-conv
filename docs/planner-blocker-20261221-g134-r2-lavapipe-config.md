@@ -149,3 +149,24 @@ but cleaned with the scratch directory instead of archived; the measured
 values above are the durable record. No game instance remains; Xvfb `:81`,
 GTR2 and the prefix wineserver were stopped.
 
+## Follow-up 2026-12-21 (keyboard-only navigation attempt)
+
+One bounded run on the same 640x480 lavapipe R2 config tried a keyboard-only path
+(`Return`, `Return`, `Tab`, `Return`, `Down`, `Return`, `Space`) with a screenshot
+after each step:
+
+- All OCR snapshots stayed on the main/single-player menu screens; the sequence
+  did **not** reach the Race Weekend summary (the earlier summary was reached
+  with a mouse click on RACE WEEKEND). The submenu appears to require a hovered
+  item, which keyboard alone did not provide.
+- The process profile was unchanged: ~98.6% CPU, `trace.txt` at 192 lines, main
+  thread in a Wine server call (`read_reply_data -> server_call_unlocked ->
+  NtReleaseMutant`), llvmpipe threads rasterizing.
+- `strace -c` (8 s): `rt_sigprocmask` 6,943, `writev` 1,323, `read` 3,578,
+  `write` 2,148, `futex` 1,108, `getrusage` 1,119, `sched_yield` 559.
+
+Outcome: no session loaded; the earlier post-summary input freeze was not
+re-reached, so it remains unresolved. The process is again an interactive
+render state, not a trace-point hang. Cleanup: GTR2 was killed by the script;
+Xvfb `:81` and the prefix wineserver were stopped after the run.
+
