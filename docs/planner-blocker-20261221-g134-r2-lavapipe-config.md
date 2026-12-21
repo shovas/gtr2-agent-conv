@@ -451,3 +451,6 @@ captured. The harness driver's cornering quality remains the limiting factor;
 repeated within-session attempts do not reset the car state.
 Evidence `runtime-evidence/g134-lavapipe-loop-lap-20261221/`.
 
+## Curvature-aware lookahead lap attempt 2026-12-21
+
+Attempt 1 stalled in the box (`pos=(38.3,237.1)`, t=6.7) and attempt 2 aborted engine-off, so the curvature-aware lookahead was not meaningfully exercised at runtime. Box-phase spawn variance persists. Evidence `runtime-evidence/g134-lavapipe-curv-lap-20261221/`.
