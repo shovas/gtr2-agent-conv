@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 63,
   "reservations": {},
-  "revision": 130,
+  "revision": 131,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -604,8 +604,10 @@
     },
     "worker-g130-doc2": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 00:25:30 +0000",
+      "notes": [
+        "SCGT experimental AIW capability documented accurately; no further safe doc claim escalation."
+      ],
       "role": "worker",
       "started": "2026-12-21 00:24:17 +0000",
       "task": "G130 doc accuracy: SCGT experimental AIW generator capability/status"
@@ -1430,14 +1432,24 @@
     },
     "WU-62": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "5df9515"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G130 doc accuracy: updated CAPABILITIES.md and FEATURES.md to reflect opt-in experimental SCGT AIW generation (--generate-aiw / generate-complete-member), 27/27 track AIWs offline structural+semantic validation, and explicit fabricated-field/runtime-unvalidated caveats. tests.test_docs_consistency 12/12 OK. No code/runtime changes."
+      ],
       "owner": "worker-g130-doc2",
       "review": null,
       "scope": "Update CAPABILITIES/FEATURES to reflect opt-in experimental SCGT AIW generation (no runtime claim)",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 00:25:30 +0000",
+        "board_revision": 131,
+        "commit": "5df9515",
+        "evidence": "G130 doc accuracy: updated CAPABILITIES.md and FEATURES.md to reflect opt-in experimental SCGT AIW generation (--generate-aiw / generate-complete-member), 27/27 track AIWs offline structural+semantic validation, and explicit fabricated-field/runtime-unvalidated caveats. tests.test_docs_consistency 12/12 OK. No code/runtime changes.",
+        "result": "G130 doc accuracy: updated CAPABILITIES.md and FEATURES.md to reflect opt-in experimental SCGT AIW generation (--generate-aiw / generate-complete-member), 27/27 track AIWs offline structural+semantic validation, and explicit fabricated-field/runtime-unvalidated caveats. tests.test_docs_consistency 12/12 OK. No code/runtime changes."
+      }
     }
   }
 }
