@@ -5799,6 +5799,21 @@ each verified change; commit coherent changes; push only on fresh explicit promp
 
 ---
 
+## 13.5 Current offline plan (G130, 2026-12-20 03:00 -0500)
+
+Runtime environment is down (NVIDIA driver 580.196.07 -> 580.196.11 regression; busy Wine IPC loop; G129 requests user authorization for downgrade). All offline conversion work that is unblocked has a plan; execution order below. Budgets retired per user directive (G115): investigations stop only when out of ideas or genuinely blocked.
+
+1. **P1 N32 AIW semantic reverse-engineering** (highest value): build semantic validator; derive `wp_score` sector/checkpoint, `wp_dwidth`, `WP_PTRS[2]`, PITS structure from Rosetta-stone corpora (F1C/NT2004/stock GTR2). Reduce fabricated fields in `generate_complete_aiw()`. Done-when: all 27 SCGT AIWs pass structural + semantic validation.
+2. **P4 N19 test-tier maintenance**: refresh counts/measurements; audit 8 quick skips.
+3. **P5 N20 historical path audit**: rewrite stale `${TMPDIR:-/tmp}/opencode` refs to archive paths.
+4. **P6 budget language removal**: drop attempt-budget hard-gate language from mission/AGENTS/testing-protocol (keep durations as measurements).
+5. **P2 N13 offline validation**: HAT quality on converted tracks (structural + safety, no runtime).
+6. **P3 G102 static RE**: deepen monitor-slot populator search (cross-refs, compare working vs crashing, minimal variants offline).
+7. **P7 N32 AIW experimentation**: reduce fabricated fields further.
+
+Runtime-dependent work (N17/N18, N13 promotion runtime proof, N32 runtime validation, G102 minimal-variant tests) remains user-gated. No runtime launch without authorization.
+
+---
 ## Commit history (this session)
 
 The 2026-12-11/13 session is pushed through `a6c13a7` (97 commits over
