@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 64,
+  "next_unit": 65,
   "reservations": {},
-  "revision": 133,
+  "revision": 134,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -611,6 +611,14 @@
       "role": "worker",
       "started": "2026-12-21 00:24:17 +0000",
       "task": "G130 doc accuracy: SCGT experimental AIW generator capability/status"
+    },
+    "worker-g130-doc3": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 00:32:41 +0000",
+      "task": "G130 doc accuracy: N32 status line reflects experimental generator"
     },
     "worker-g130-p13": {
       "claims": [],
@@ -1481,6 +1489,17 @@
         "evidence": "G130 P1 offline: added scgt_aiw_mapping.py --validate-aiw-file for offline structural+semantic AIW validation (JSON output, exit 0/1). Added 1 test (test_cli_validate_aiw_file). Quick tier: 572 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 180.5s. No runtime launches.",
         "result": "G130 P1 offline: added scgt_aiw_mapping.py --validate-aiw-file for offline structural+semantic AIW validation (JSON output, exit 0/1). Added 1 test (test_cli_validate_aiw_file). Quick tier: 572 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 180.5s. No runtime launches."
       }
+    },
+    "WU-64": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g130-doc3",
+      "review": null,
+      "scope": "Update N32 status line in current-mission.md to match verified offline generator state",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
