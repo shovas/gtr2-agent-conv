@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 68,
   "reservations": {},
-  "revision": 148,
+  "revision": 149,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -668,8 +668,10 @@
     },
     "worker-g130-n20": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 02:26:29 +0000",
+      "notes": [
+        "N20 remaining reference-rewrite item resolved by audit (no rewrite warranted)."
+      ],
       "role": "worker",
       "started": "2026-12-21 02:25:44 +0000",
       "task": "G130/N20 offline: audit remaining /tmp/opencode evidence references"
@@ -1719,14 +1721,24 @@
     },
     "WU-67": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "c2a8ce7"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G130 P5/N20 offline: audited 220 /tmp/opencode refs in docs+knowledge; 33 unique absent paths classified (9 placeholder/glob, 2 command output, 22 historical snapshot/guidance/changelog); no live evidence path dead; runtime keep set exists; no rewrite per AGENTS.md history policy. tests.test_docs_consistency 12/12 OK."
+      ],
       "owner": "worker-g130-n20",
       "review": null,
       "scope": "Classify all dead /tmp/opencode refs in docs/knowledge; document audit outcome; no destructive rewrite",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 02:26:29 +0000",
+        "board_revision": 149,
+        "commit": "c2a8ce7",
+        "evidence": "G130 P5/N20 offline: audited 220 /tmp/opencode refs in docs+knowledge; 33 unique absent paths classified (9 placeholder/glob, 2 command output, 22 historical snapshot/guidance/changelog); no live evidence path dead; runtime keep set exists; no rewrite per AGENTS.md history policy. tests.test_docs_consistency 12/12 OK.",
+        "result": "G130 P5/N20 offline: audited 220 /tmp/opencode refs in docs+knowledge; 33 unique absent paths classified (9 placeholder/glob, 2 command output, 22 historical snapshot/guidance/changelog); no live evidence path dead; runtime keep set exists; no rewrite per AGENTS.md history policy. tests.test_docs_consistency 12/12 OK."
+      }
     }
   }
 }
