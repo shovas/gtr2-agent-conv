@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 103,
   "reservations": {},
-  "revision": 226,
+  "revision": 227,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -319,8 +319,11 @@
     },
     "planner-review-wu100-102-g136": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 21:43:37 +0000",
+      "notes": [
+        "WU-100..WU-102 accepted (rev 226). G135 Step 1 complete (driver gate neutralized, runtime-safety/negative-results corrected to menu-idle root cause, quickstart lavapipe section 9 + owned-PID rule, no by-name killers in repo). T1a NVIDIA 580.196.11 reached session/telemetry under menu automation; drive aborted only on PLR/AIW mismatch; T1b LOADED=0 startup variance. G136 published (b40af85c): T1-complete matched PLR/AIW full-lap baseline (archived E1 PLR option, bounded 3-launch retry), T2 conversion validation now (N32 SCGT experimental-AIW smoke, G102 CampoGrande crash repro/discrimination, N13 mesh HAT load, N17/N18 items), Step 3 harness evidence-integrity guards still pending. Mission 13.5 + status header updated; 22/34 targeted tests OK; pre_push_check PASS; no push.",
+        "G136 ACTIVE published; WU-100..102 accepted. No push."
+      ],
       "role": "planner",
       "started": "2026-12-21 21:42:36 +0000",
       "task": "Review WU-100..WU-102 (G135 Step 1 purge + T1 NVIDIA session), publish G136 next validation plan, update mission 13.5"
