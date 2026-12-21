@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 80,
+  "next_unit": 81,
   "reservations": {},
-  "revision": 177,
+  "revision": 178,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -857,6 +857,14 @@
       "role": "worker",
       "started": "2026-12-21 16:07:38 +0000",
       "task": "G134 R2/R3 runtime: GTR2Config adapter re-bind + identity override + offline comparison"
+    },
+    "worker-g134-relmouse": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 17:02:37 +0000",
+      "task": "G134 follow-up: relative-mouse lavapipe navigation attempt"
     },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
@@ -2193,6 +2201,17 @@
         "evidence": "G134 follow-up one bounded keyboard-only run on lavapipe R2 config (640x480): Return/Return/Tab/Return/Down/Return/Space with per-step screenshots never left the single-player menu screens (summary required a hovered RACE WEEKEND item in the earlier run). End state: ~98.6% CPU, trace buffered at 192 lines, main thread in Wine server call (NtReleaseMutant), llvmpipe raster threads; strace 8s rt_sigprocmask 6943/writev 1323/read 3578/write 2148/futex 1108/getrusage 1119/sched_yield 559. No session; post-summary freeze not re-reached. Evidence archived runtime-evidence/g134-kb-nav-20261221/ (manifest synced). Cleanup: GTR2 killed, Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12.",
         "result": "G134 follow-up one bounded keyboard-only run on lavapipe R2 config (640x480): Return/Return/Tab/Return/Down/Return/Space with per-step screenshots never left the single-player menu screens (summary required a hovered RACE WEEKEND item in the earlier run). End state: ~98.6% CPU, trace buffered at 192 lines, main thread in Wine server call (NtReleaseMutant), llvmpipe raster threads; strace 8s rt_sigprocmask 6943/writev 1323/read 3578/write 2148/futex 1108/getrusage 1119/sched_yield 559. No session; post-summary freeze not re-reached. Evidence archived runtime-evidence/g134-kb-nav-20261221/ (manifest synced). Cleanup: GTR2 killed, Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-80": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-relmouse",
+      "review": null,
+      "scope": "XTestFakeRelativeMotionEvent hover/activate with per-step screenshots",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
