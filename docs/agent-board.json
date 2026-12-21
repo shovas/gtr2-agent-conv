@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 90,
   "reservations": {},
-  "revision": 196,
+  "revision": 197,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -940,8 +940,10 @@
     },
     "worker-g134-slowlap": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 18:09:35 +0000",
+      "notes": [
+        "Speed scale added but slowed run stalled in box; corridor overshoot remains untested under scaling."
+      ],
       "role": "worker",
       "started": "2026-12-21 18:09:35 +0000",
       "task": "G134 follow-up: slowed lap attempt (speed scale)"
@@ -2483,14 +2485,24 @@
     },
     "WU-89": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "c2633739"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 slowed lap attempt: added --speed-scale (scale_speed_profile helper + tests) to the drive harness. A 0.7-scale run aborted with FAILURE reason=stalled phase=box pos=(38.3,237.2) at t=8.0, before the k=98 corner; no lap. So speed scaling did not produce a lap and is not proven safe for the box phase. Quick tier 590/66, 0 failures, 1 skipped, 172.1 s. Evidence runtime-evidence/g134-lavapipe-slow-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-slowlap",
       "review": null,
       "scope": "Add --speed-scale + tests; run 0.7 scale lap attempt",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 18:09:35 +0000",
+        "board_revision": 197,
+        "commit": "c2633739",
+        "evidence": "G134 slowed lap attempt: added --speed-scale (scale_speed_profile helper + tests) to the drive harness. A 0.7-scale run aborted with FAILURE reason=stalled phase=box pos=(38.3,237.2) at t=8.0, before the k=98 corner; no lap. So speed scaling did not produce a lap and is not proven safe for the box phase. Quick tier 590/66, 0 failures, 1 skipped, 172.1 s. Evidence runtime-evidence/g134-lavapipe-slow-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
+        "result": "G134 slowed lap attempt: added --speed-scale (scale_speed_profile helper + tests) to the drive harness. A 0.7-scale run aborted with FAILURE reason=stalled phase=box pos=(38.3,237.2) at t=8.0, before the k=98 corner; no lap. So speed scaling did not produce a lap and is not proven safe for the box phase. Quick tier 590/66, 0 failures, 1 skipped, 172.1 s. Evidence runtime-evidence/g134-lavapipe-slow-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
