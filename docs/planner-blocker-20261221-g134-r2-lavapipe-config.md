@@ -334,3 +334,12 @@ pos=(38.5,237.9)` at every 2 s sample. AI control did not engage/drive under
 lavapipe, so the harness-driven path remains the only one that produces
 movement. Evidence `runtime-evidence/g134-lavapipe-ai-control-20261221/`.
 
+## Slowed lap attempt (speed-scale 0.7) 2026-12-21
+
+Added `--speed-scale` to the harness (scales the corner speed-cap profile; pure
+helper `scale_speed_profile` with tests). A run at 0.7 aborted early:
+`FAILURE reason=stalled phase=box pos=(38.3,237.2)` at t=8.0 - the car did not
+leave the pit box, so the k=98 corridor test was not reached. This may be the
+same intermittent spawn behavior seen earlier; a slower cap in the box phase is
+not proven safe. Evidence `runtime-evidence/g134-lavapipe-slow-lap-20261221/`.
+

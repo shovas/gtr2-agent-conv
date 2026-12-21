@@ -17,6 +17,12 @@ class OwnedProcessSelectionTest(unittest.TestCase):
     def test_same_uid_rejects_missing_pid(self):
         self.assertFalse(drive._same_uid(2 ** 22 + 12345))
 
+    def test_scale_speed_profile(self):
+        self.assertEqual(drive.scale_speed_profile([10.0, 20.0], 0.5), [5.0, 10.0])
+        self.assertEqual(drive.scale_speed_profile([10.0], 10.0), [20.0])  # clamped to 2.0
+        self.assertEqual(drive.scale_speed_profile([0.2], 0.1), [1.0])     # crawl floor
+        self.assertEqual(drive.scale_speed_profile([10.0], None), [10.0])
+
     def test_find_gtr2_pid_explicit_passthrough(self):
         self.assertEqual(drive.find_gtr2_pid(os.getpid()), os.getpid())
 

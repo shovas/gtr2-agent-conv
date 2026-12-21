@@ -619,3 +619,5 @@ G127A/G128 UMU-Proton fallback blocked by local state: stale `~/.local/share/umu
 
 **G134 AI-control under lavapipe (2026-12-21):** with `No AI Control=0` in the scratch PLR and `i` (Toggle AI Control) pressed after the DRIVE spawn, the car stayed stationary at the pit position for 240 s (`lap=0 gear=0 rpm=1857 v=0.00 pos=(38.5,237.9)` in every 2 s telemetry sample). Do not rely on AI control to drive the car in this setup; the harness-driven path is the one that moved.
 
+**G134 slowed lap attempt (speed-scale 0.7, 2026-12-21):** the run aborted with `stalled` in the box phase at t=8.0 (pos (38.3,237.2)) before reaching the k=98 corner, so speed scaling did not produce a lap and is not proven safe for the box phase. Do not assume a lower global cap fixes the corridor overshoot without re-testing the spawn.
+

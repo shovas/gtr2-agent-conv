@@ -554,6 +554,16 @@ class Track:
 # ---------- Pure controller / recovery helpers ----------
 MAIN_LOW_SPEED_STEER_CUT = 3.0
 
+def scale_speed_profile(profile, scale=1.0):
+    """Scale a per-waypoint speed cap profile (never below a crawl speed)."""
+    try:
+        scale = float(scale)
+    except (TypeError, ValueError):
+        scale = 1.0
+    scale = max(0.1, min(2.0, scale))
+    return [max(1.0, float(v) * scale) for v in profile]
+
+
 def decide_phase_duties(phase, speed, cap, cmd, gear, rpm,
                         low_speed=MAIN_LOW_SPEED_STEER_CUT):
     """Pure phase pedal/clutch decision (extracted from the drive loop).
@@ -1134,6 +1144,7 @@ def main():
     ap.add_argument('--plr',default=os.path.join(scratch, 'gtr2_full_sandbox', 'UserData', 'Shovas', 'Shovas.PLR'))
     ap.add_argument('--check-bindings',action='store_true',help='print PLR key bindings and exit')
     ap.add_argument('--pid',type=int,default=None,help='explicit owned GTR2.exe PID (default: first same-UID GTR2.exe)')
+    ap.add_argument('--speed-scale',type=float,default=1.0,help='scale the corner speed-cap profile (default 1.0; <1 slows down)')
     args=ap.parse_args()
     if not args.log:
         args.log=str(tmp_paths.unique_output_path('drive_log_', '.csv'))
@@ -1175,7 +1186,7 @@ def main():
                       f'hardcoded {KEYS[k]} ({label}); using PLR X keycode', flush=True)
             KEYS[k] = plr_xkc
     track=Track(args.aiw)
-    prof=track.speed_profile()
+    prof=scale_speed_profile(track.speed_profile(),args.speed_scale)
     print(f'main={len(track.main)} pit={len(track.pit)} lap={track.lap:.0f}',flush=True)
     try:
         telem=Telem(args.pid)
