@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 101,
+  "next_unit": 102,
   "reservations": {},
-  "revision": 221,
+  "revision": 222,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1079,6 +1079,14 @@
       "started": "2026-12-21 21:07:18 +0000",
       "task": "G135 Step 1: purge stale known-bad environment claims"
     },
+    "worker-g135-step1b": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 21:08:22 +0000",
+      "task": "G135 Step 1 items 4-5: quickstart lavapipe + owned-PID"
+    },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
       "closed": "2026-12-19 19:56:18 +0000",
@@ -1167,6 +1175,17 @@
         "evidence": "G135 Step 1 (partial, items 1-3): runtime_harness driver gate neutralized (KNOWN_BAD/KNOWN_GOOD empty; driver version informational) with updated tests.test_runtime_preflight 11/11; docs/runtime-safety-decision-20261220.md decision and matrix rows corrected (menu-idle reclassification, runtime unblocked via lavapipe); negative-results G116-G129 entry now states the resolved root cause while keeping genuine negatives. Quick tier 597/66, 0 failures, 1 skipped, 203.8 s. Remaining G135 Step 1 items 4-5 (quickstart lavapipe section, owned-PID audit) not yet done.",
         "result": "G135 Step 1 (partial, items 1-3): runtime_harness driver gate neutralized (KNOWN_BAD/KNOWN_GOOD empty; driver version informational) with updated tests.test_runtime_preflight 11/11; docs/runtime-safety-decision-20261220.md decision and matrix rows corrected (menu-idle reclassification, runtime unblocked via lavapipe); negative-results G116-G129 entry now states the resolved root cause while keeping genuine negatives. Quick tier 597/66, 0 failures, 1 skipped, 203.8 s. Remaining G135 Step 1 items 4-5 (quickstart lavapipe section, owned-PID audit) not yet done."
       }
+    },
+    "WU-101": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g135-step1b",
+      "review": null,
+      "scope": "Docs only; audit pgrep/pkill by-name usages",
+      "status": "in_progress",
+      "verification": null
     },
     "WU-34": {
       "blockers": [],
