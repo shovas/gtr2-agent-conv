@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 94,
+  "next_unit": 95,
   "reservations": {},
-  "revision": 205,
+  "revision": 206,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -957,6 +957,14 @@
       "role": "worker",
       "started": "2026-12-21 17:02:37 +0000",
       "task": "G134 follow-up: relative-mouse lavapipe navigation attempt"
+    },
+    "worker-g134-retry": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 18:52:36 +0000",
+      "task": "G134 follow-up: DRIVE-retry lap with unstick routing"
     },
     "worker-g134-session": {
       "claims": [],
@@ -2631,6 +2639,17 @@
         "evidence": "G134 unstick routing: frozen-position window problems are now nonfatal and wedge_condition treats frozen-at-speed as a wedge (pure helper + test; quick 595/66, 0 failures, 1 skipped, 172.0 s). The lap attempt could not exercise it: the DRIVE click produced an engine-off car (start rpm=0; in-car fallback rpm=0), the recurring spawn/UI variance, so the harness aborted at start. Evidence runtime-evidence/g134-lavapipe-unstick-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
         "result": "G134 unstick routing: frozen-position window problems are now nonfatal and wedge_condition treats frozen-at-speed as a wedge (pure helper + test; quick 595/66, 0 failures, 1 skipped, 172.0 s). The lap attempt could not exercise it: the DRIVE click produced an engine-off car (start rpm=0; in-car fallback rpm=0), the recurring spawn/UI variance, so the harness aborted at start. Evidence runtime-evidence/g134-lavapipe-unstick-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-94": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-retry",
+      "review": null,
+      "scope": "Retry DRIVE until engine-running; run harness; record result",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
