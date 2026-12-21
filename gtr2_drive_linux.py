@@ -564,6 +564,34 @@ def scale_speed_profile(profile, scale=1.0):
     return [max(1.0, float(v) * scale) for v in profile]
 
 
+def apply_cap_window(profile, k, radius, factor):
+    """Scale one local window of a speed-cap profile around waypoint k."""
+    try:
+        k = int(k); radius = int(radius); factor = float(factor)
+    except (TypeError, ValueError):
+        return list(profile)
+    if not profile or radius < 0 or not (0.1 <= factor <= 1.0):
+        return list(profile)
+    out = [float(v) for v in profile]
+    n = len(out)
+    for i in range(k - radius, k + radius + 1):
+        out[i % n] = max(1.0, out[i % n] * factor)
+    return out
+
+
+def parse_cap_window(spec):
+    """Parse ``k:radius:factor`` (e.g. ``98:10:0.55``); None when malformed."""
+    if not spec:
+        return None
+    parts = str(spec).split(':')
+    if len(parts) != 3:
+        return None
+    try:
+        return int(parts[0]), int(parts[1]), float(parts[2])
+    except ValueError:
+        return None
+
+
 def decide_phase_duties(phase, speed, cap, cmd, gear, rpm,
                         low_speed=MAIN_LOW_SPEED_STEER_CUT):
     """Pure phase pedal/clutch decision (extracted from the drive loop).
@@ -1145,6 +1173,7 @@ def main():
     ap.add_argument('--check-bindings',action='store_true',help='print PLR key bindings and exit')
     ap.add_argument('--pid',type=int,default=None,help='explicit owned GTR2.exe PID (default: first same-UID GTR2.exe)')
     ap.add_argument('--speed-scale',type=float,default=1.0,help='scale the corner speed-cap profile (default 1.0; <1 slows down)')
+    ap.add_argument('--cap-window',default=None,help='targeted local speed cap k:radius:factor (e.g. 98:10:0.55)')
     args=ap.parse_args()
     if not args.log:
         args.log=str(tmp_paths.unique_output_path('drive_log_', '.csv'))
@@ -1187,6 +1216,10 @@ def main():
             KEYS[k] = plr_xkc
     track=Track(args.aiw)
     prof=scale_speed_profile(track.speed_profile(),args.speed_scale)
+    _capwin=parse_cap_window(args.cap_window)
+    if _capwin:
+        prof=apply_cap_window(prof,*_capwin)
+        print(f'local cap window k={_capwin[0]} radius={_capwin[1]} factor={_capwin[2]}',flush=True)
     print(f'main={len(track.main)} pit={len(track.pit)} lap={track.lap:.0f}',flush=True)
     try:
         telem=Telem(args.pid)

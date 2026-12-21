@@ -23,6 +23,21 @@ class OwnedProcessSelectionTest(unittest.TestCase):
         self.assertEqual(drive.scale_speed_profile([0.2], 0.1), [1.0])     # crawl floor
         self.assertEqual(drive.scale_speed_profile([10.0], None), [10.0])
 
+    def test_apply_cap_window(self):
+        prof = [10.0] * 20
+        out = drive.apply_cap_window(prof, 2, 2, 0.5)
+        self.assertEqual(out[0], 5.0)   # window wraps: 0..4
+        self.assertEqual(out[4], 5.0)
+        self.assertEqual(out[5], 10.0)
+        self.assertEqual(drive.apply_cap_window(prof, 2, 2, 5.0), prof)  # factor clamped
+        self.assertEqual(drive.apply_cap_window(prof, 2, -1, 0.5), prof)
+
+    def test_parse_cap_window(self):
+        self.assertEqual(drive.parse_cap_window('98:10:0.55'), (98, 10, 0.55))
+        self.assertIsNone(drive.parse_cap_window('98:10'))
+        self.assertIsNone(drive.parse_cap_window('x:y:z'))
+        self.assertIsNone(drive.parse_cap_window(None))
+
     def test_find_gtr2_pid_explicit_passthrough(self):
         self.assertEqual(drive.find_gtr2_pid(os.getpid()), os.getpid())
 

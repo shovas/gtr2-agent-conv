@@ -7,16 +7,16 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (590 tests in 66 modules, 2026-12-21: 172.1 s, 0 failures/errors, 1 skipped, over 60 s target; +4 owned-process selection tests in new tests/test_gtr2_drive_linux.py. Previous 585/65: 201.3 s, 0 failures/errors, 1 skipped):** Small, seeded random sample
+- **Quick (592 tests in 66 modules, 2026-12-21: 176.4 s, 0 failures/errors, 1 skipped, over 60 s target; +4 owned-process selection tests in new tests/test_gtr2_drive_linux.py. Previous 585/65: 201.3 s, 0 failures/errors, 1 skipped):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (808 tests in 89 modules, 2026-12-21 loader-authoritative count update; +1 speed-scale test. Previous 807/89):** Broader but still sampled validation — larger seeded
+- **Normal (810 tests in 89 modules, 2026-12-21 loader-authoritative count update; +2 cap-window tests. Previous 808/89):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (1,421 tests in 118 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-21; +1 speed-scale test. Previous 1,420/118. Full rerun explicit-only).**
+- **Full (1,423 tests in 118 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-21; +2 cap-window tests. Previous 1,421/118. Full rerun explicit-only).**
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.
