@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 92,
   "reservations": {},
-  "revision": 200,
+  "revision": 201,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -900,8 +900,10 @@
     },
     "worker-g134-mergemain": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 18:29:36 +0000",
+      "notes": [
+        "Pit-exit corridor blocker fixed; next blocker is the frozen-position telemetry guard."
+      ],
       "role": "worker",
       "started": "2026-12-21 18:29:35 +0000",
       "task": "G134 follow-up: merge_main phase lap attempt"
@@ -2546,14 +2548,25 @@
     },
     "WU-91": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "3fc8d0fb",
+        "767faf24"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 merge_main fix verified on the lavapipe path: added merge_main phase after pit exit (wide pit-style corridor margin, capped speed, until lateral to main <= max(3 m, half/2) or 15 s) + corridor test. Quick tier 593/66, 0 failures, 1 skipped, 174.0 s. Lap run: pit exit -> main merge at t=159.6, merged to main at t=162.6 lat=3.4 (previous k=98 corridor FAILURE gone); then aborted at t=192 on telemetry_invalid:frozen_position_while_moving_window (speed=6.8, disp=0.00, dt=1.19) - likely low-FPS position lag or wall wedge, blocked before unstick recovery. Next: widen window at low FPS or route to unstick. Evidence runtime-evidence/g134-lavapipe-mergemain-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-mergemain",
       "review": null,
       "scope": "Verify merge_main fix on lavapipe lap run",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 18:29:36 +0000",
+        "board_revision": 201,
+        "commit": "767faf24",
+        "evidence": "G134 merge_main fix verified on the lavapipe path: added merge_main phase after pit exit (wide pit-style corridor margin, capped speed, until lateral to main <= max(3 m, half/2) or 15 s) + corridor test. Quick tier 593/66, 0 failures, 1 skipped, 174.0 s. Lap run: pit exit -> main merge at t=159.6, merged to main at t=162.6 lat=3.4 (previous k=98 corridor FAILURE gone); then aborted at t=192 on telemetry_invalid:frozen_position_while_moving_window (speed=6.8, disp=0.00, dt=1.19) - likely low-FPS position lag or wall wedge, blocked before unstick recovery. Next: widen window at low FPS or route to unstick. Evidence runtime-evidence/g134-lavapipe-mergemain-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
+        "result": "G134 merge_main fix verified on the lavapipe path: added merge_main phase after pit exit (wide pit-style corridor margin, capped speed, until lateral to main <= max(3 m, half/2) or 15 s) + corridor test. Quick tier 593/66, 0 failures, 1 skipped, 174.0 s. Lap run: pit exit -> main merge at t=159.6, merged to main at t=162.6 lat=3.4 (previous k=98 corridor FAILURE gone); then aborted at t=192 on telemetry_invalid:frozen_position_while_moving_window (speed=6.8, disp=0.00, dt=1.19) - likely low-FPS position lag or wall wedge, blocked before unstick recovery. Next: widen window at low FPS or route to unstick. Evidence runtime-evidence/g134-lavapipe-mergemain-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
