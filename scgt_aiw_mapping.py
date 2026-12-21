@@ -1590,6 +1590,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="write complete AIW text here (with --generate-complete-member)")
     ap.add_argument("--validate-aiw-file", default=None,
                     help="validate an existing AIW file (offline structural+semantic checks) and print JSON")
+    ap.add_argument("--bulk-validate-report", default=None,
+                    help="generate+validate all Scene.mas track AIWs and write JSON report here")
     ap.add_argument("--report", default=None, help="write JSON report here")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
@@ -1629,6 +1631,59 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--scene-mas is required")
     report = inventory_scene_aiw_mapping(args.scene_mas)
     report["generated_at"] = datetime.now(timezone.utc).isoformat()
+    if args.bulk_validate_report:
+        import hashlib
+        _mt, _entries = mas_tool.read_archive(args.scene_mas)
+        aiw_entries = [e for e in _entries if e.name.lower().endswith('.aiw')]
+        results = []
+        ok = bad = 0
+        for e in sorted(aiw_entries, key=lambda x: x.name.lower()):
+            if e.data is None:
+                results.append({'name': e.name, 'status': 'no_data'})
+                continue
+            parsed = parse_old_scgt_aiw(e.data, e.name)
+            kind = 'track_aiw' if parsed.get('waypoints') else 'slots_only_or_terrain'
+            rec = {'name': e.name, 'kind': kind, 'waypoints': len(parsed.get('waypoints') or []), 'slots': parsed.get('slot_count', 0)}
+            if not parsed.get('waypoints'):
+                rec['status'] = 'skipped_non_track'
+                results.append(rec)
+                continue
+            try:
+                text, greport = generate_complete_aiw(parsed, e.name)
+                v = greport.get('validation', {})
+                rec['status'] = 'ok' if v.get('ok') else 'validation_failed'
+                rec['sha256'] = hashlib.sha256(text.encode('latin-1')).hexdigest()
+                rec['bytes'] = len(text.encode('latin-1'))
+                rec['validation'] = v
+                rec['fabricated_fields_count'] = len(greport.get('fabricated_fields', []))
+                rec['not_fabricated_count'] = len(greport.get('not_fabricated_source_derived', []))
+                if v.get('ok'):
+                    ok += 1
+                else:
+                    bad += 1
+            except Exception as ex:
+                rec['status'] = 'error'
+                rec['error'] = str(ex)
+                bad += 1
+            results.append(rec)
+        summary = {
+            'scene_mas': str(args.scene_mas),
+            'total_aiw_entries': len(aiw_entries),
+            'track_aiw_entries': sum(1 for r in results if r.get('kind') == 'track_aiw'),
+            'validated_ok': ok,
+            'validated_bad': bad,
+            'skipped_non_track': sum(1 for r in results if r.get('status') == 'skipped_non_track'),
+            'all_track_ok': bad == 0 and ok > 0,
+            'notes': [
+                'Offline bulk validation only; no runtime/semantic correctness proven.',
+                'Generated AIWs are experimental and contain fabricated fields (documented per file by generator report).',
+            ],
+        }
+        bulk = {'generated_at_utc': datetime.now(timezone.utc).isoformat(), 'summary': summary, 'results': results}
+        out = Path(args.bulk_validate_report)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(bulk, indent=2) + "\n")
+        report['bulk_validation'] = summary
     if args.calibrate:
         report["wp_perp_calibration"] = calibrate_wp_perp()
     if args.stock_evidence:

@@ -493,6 +493,32 @@ class ScgtAiwMappingTest(unittest.TestCase):
         # ensure we actually get more than one sector in this sample
         self.assertGreaterEqual(len({sec for sec,_ in scores}), 2)
 
+    def test_cli_bulk_validate_report(self):
+        import json, tempfile, io, contextlib
+        import mas_tool
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            aiw_text = self._make_old_aiw()
+            terrain = "[TerrainData]\n"  # no waypoints
+            scene = td / "Scene.mas"
+            mas_tool.write_archive(str(scene), [
+                mas_tool.Entry(name="TEST.AIW", offset=0, size=len(aiw_text.encode('latin-1')),
+                               zsize=len(aiw_text.encode('latin-1')), data=aiw_text.encode('latin-1')),
+                mas_tool.Entry(name="TERRAIND.AIW", offset=0, size=len(terrain.encode('latin-1')),
+                               zsize=len(terrain.encode('latin-1')), data=terrain.encode('latin-1')),
+            ], mas_type=1)
+            out = td / "bulk.json"
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = mapping.main(["--scene-mas", str(scene), "--bulk-validate-report", str(out)])
+            self.assertEqual(rc, 0)
+            bulk = json.loads(out.read_text())
+            self.assertEqual(bulk["summary"]["track_aiw_entries"], 1)
+            self.assertEqual(bulk["summary"]["validated_ok"], 1)
+            self.assertEqual(bulk["summary"]["validated_bad"], 0)
+            self.assertEqual(bulk["summary"]["skipped_non_track"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
