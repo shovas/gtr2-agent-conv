@@ -288,9 +288,40 @@ class TelemetrySurfaceValidator:
         return []
 
 
+def _same_uid(pid):
+    """True when /proc/<pid> belongs to the current user (never trace others)."""
+    try:
+        for line in Path(f'/proc/{pid}/status').read_text(errors='replace').splitlines():
+            if line.startswith('Uid:'):
+                return int(line.split()[1]) == os.getuid()
+    except (FileNotFoundError, PermissionError, ValueError):
+        return False
+    return False
+
+
+def find_gtr2_pid(explicit=None):
+    """Return an owned GTR2.exe PID; other users' processes are never selected."""
+    if explicit:
+        return int(explicit)
+    pids = []
+    for entry in Path('/proc').iterdir():
+        if not entry.name.isdigit():
+            continue
+        pid = int(entry.name)
+        try:
+            comm = (entry / 'comm').read_text().strip()
+        except (FileNotFoundError, PermissionError, ProcessLookupError):
+            continue
+        if comm == 'GTR2.exe' and _same_uid(pid):
+            pids.append(pid)
+    if not pids:
+        raise RuntimeError('no owned GTR2.exe process found')
+    return sorted(pids)[0]
+
+
 class Telem:
-    def __init__(self):
-        self.pid=int(os.popen('pgrep -x GTR2.exe | head -1').read().strip())
+    def __init__(self, pid=None):
+        self.pid=find_gtr2_pid(pid)
         self.fd=os.open(f'/proc/{self.pid}/mem', os.O_RDONLY)
         self.base=None; self.name=''; self.map_line=''
         self.expected_name=''; self._last_map_check=0.0
@@ -1102,6 +1133,7 @@ def main():
     ap.add_argument('--aiw',default=os.path.join(scratch, 'gtr2_full_sandbox', 'GameData', 'Locations', 'Anderstorp', '3Anderstorp.AIW'))
     ap.add_argument('--plr',default=os.path.join(scratch, 'gtr2_full_sandbox', 'UserData', 'Shovas', 'Shovas.PLR'))
     ap.add_argument('--check-bindings',action='store_true',help='print PLR key bindings and exit')
+    ap.add_argument('--pid',type=int,default=None,help='explicit owned GTR2.exe PID (default: first same-UID GTR2.exe)')
     args=ap.parse_args()
     if not args.log:
         args.log=str(tmp_paths.unique_output_path('drive_log_', '.csv'))
@@ -1146,7 +1178,7 @@ def main():
     prof=track.speed_profile()
     print(f'main={len(track.main)} pit={len(track.pit)} lap={track.lap:.0f}',flush=True)
     try:
-        telem=Telem()
+        telem=Telem(args.pid)
     except TelemetryValidationError as exc:
         reason=getattr(exc,'reason','telemetry_invalid')
         print(f'FAILURE reason={reason} phase=setup detail={exc}',flush=True)

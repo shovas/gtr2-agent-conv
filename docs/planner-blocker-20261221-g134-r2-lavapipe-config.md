@@ -272,3 +272,22 @@ input, telemetry and a lap are still unproven, and G102 remains open.
 Evidence `runtime-evidence/g134-lavapipe-session-entry-20261221/`
 (`center_click.png` cockpit, step screenshots, `drive.log`, `trace.txt`).
 
+## Telemetry attach under lavapipe 2026-12-21
+
+- The drive harness attached to the running game's shared telemetry mapping:
+  `telem base=0x80b0000 name='BMW 320si E90 2008'`, start
+  `gear=0 rpm=0 yaw=3.4 pos=(38.50,0.34,237.86)` - telemetry/shared memory works
+  in the lavapipe session.
+- It aborted with `engine not running at start (need fresh DRIVE spawn)`.
+  Sending ignition (`w`) and starter (`s`; PLR `Ignition=17`, `Starter=31`) did
+  not raise rpm in the cockpit spawn reached by the center click.
+- Harness defect fixed: `Telem` selected `pgrep -x GTR2.exe | head -1`, which
+  picked another user's GTR2 process and raised `/proc/<pid>/mem`
+  PermissionError. It now selects only same-UID GTR2 processes
+  (`find_gtr2_pid`/`_same_uid`) with an explicit `--pid` override;
+  `tests.test_gtr2_drive_linux` covers it.
+- Remaining gap: the cockpit spawn has the engine off; the harness needs a
+  DRIVE-style spawn (engine running) or a working in-car start sequence.
+
+Evidence `runtime-evidence/g134-lavapipe-telemetry-attach-20261221/`.
+
