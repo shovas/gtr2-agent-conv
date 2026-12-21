@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 74,
   "reservations": {},
-  "revision": 160,
+  "revision": 161,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -571,8 +571,10 @@
     },
     "worker-g102-p3recheck": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 03:00:12 +0000",
+      "notes": [
+        "Bounded recheck complete with no new lead; G102 root cause remains open and runtime validation remains G129-gated."
+      ],
       "role": "worker",
       "started": "2026-12-21 03:00:07 +0000",
       "task": "G102 P3: bounded monitor-slot populator recheck (offline)"
@@ -1905,14 +1907,24 @@
     },
     "WU-73": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "9f03c12"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G102 P3 offline bounded recheck: raw LE byte scan of GTR2.exe .text for displacement 0x4010 = exactly 6 occurrences, all reads/lea (no store); 0xfc-stride region initializer at 0x51b0e3 writes static object pointers into per-wheel records (+0x3f54, +0x3f58, ...) but not the +0xbc monitor slot pointer (+0x4010). Populator remains unlocated; negative-results-index records do-not-repeat and next ideas. tests.test_docs_consistency 12/12. No runtime launches."
+      ],
       "owner": "worker-g102-p3recheck",
       "review": null,
       "scope": "Raw displacement xrefs of 0x4010 in GTR2.exe .text; inspect 0xfc-stride region initializer",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 03:00:12 +0000",
+        "board_revision": 161,
+        "commit": "9f03c12",
+        "evidence": "G102 P3 offline bounded recheck: raw LE byte scan of GTR2.exe .text for displacement 0x4010 = exactly 6 occurrences, all reads/lea (no store); 0xfc-stride region initializer at 0x51b0e3 writes static object pointers into per-wheel records (+0x3f54, +0x3f58, ...) but not the +0xbc monitor slot pointer (+0x4010). Populator remains unlocated; negative-results-index records do-not-repeat and next ideas. tests.test_docs_consistency 12/12. No runtime launches.",
+        "result": "G102 P3 offline bounded recheck: raw LE byte scan of GTR2.exe .text for displacement 0x4010 = exactly 6 occurrences, all reads/lea (no store); 0xfc-stride region initializer at 0x51b0e3 writes static object pointers into per-wheel records (+0x3f54, +0x3f58, ...) but not the +0xbc monitor slot pointer (+0x4010). Populator remains unlocated; negative-results-index records do-not-repeat and next ideas. tests.test_docs_consistency 12/12. No runtime launches."
+      }
     }
   }
 }
