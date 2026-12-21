@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 95,
+  "next_unit": 96,
   "reservations": {},
-  "revision": 207,
+  "revision": 208,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -987,6 +987,14 @@
       "role": "worker",
       "started": "2026-12-21 18:09:35 +0000",
       "task": "G134 follow-up: slowed lap attempt (speed scale)"
+    },
+    "worker-g134-steer": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 19:02:49 +0000",
+      "task": "G134 follow-up: strengthened counter-steer lap"
     },
     "worker-g134-telemetry": {
       "claims": [],
@@ -2662,6 +2670,17 @@
         "evidence": "G134 DRIVE-retry lap (lavapipe, 640x480): engine retry succeeded (first telemetry rpm=1857), merge verified again at t=161.0 lat=3.5, but the driver overshot at k=129 on the right (lat -8.68 vs half_width 6.47, excess 2.21 m) and aborted at t=192.7. No frozen-position wedge, so unstick was not exercised. Quick tier 595/66 green for the routing change. Next tune: corridor counter-steer or near-edge speed. Evidence runtime-evidence/g134-lavapipe-retry-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
         "result": "G134 DRIVE-retry lap (lavapipe, 640x480): engine retry succeeded (first telemetry rpm=1857), merge verified again at t=161.0 lat=3.5, but the driver overshot at k=129 on the right (lat -8.68 vs half_width 6.47, excess 2.21 m) and aborted at t=192.7. No frozen-position wedge, so unstick was not exercised. Quick tier 595/66 green for the routing change. Next tune: corridor counter-steer or near-edge speed. Evidence runtime-evidence/g134-lavapipe-retry-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-95": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-steer",
+      "review": null,
+      "scope": "Stronger corridor correction + near-edge speed cut; rerun lap",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
