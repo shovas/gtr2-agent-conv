@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 75,
   "reservations": {},
-  "revision": 162,
+  "revision": 163,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -581,8 +581,10 @@
     },
     "worker-g102-p3trace": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 03:02:14 +0000",
+      "notes": [
+        "Bounded trace exhausted without a new lead; G102 root cause stays open pending a working-session dump or new object-layout evidence, and runtime validation stays G129-gated."
+      ],
       "role": "worker",
       "started": "2026-12-21 03:02:10 +0000",
       "task": "G102 P3: follow-up populator trace (0xfc record stores)"
@@ -1936,14 +1938,24 @@
     },
     "WU-74": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "0fb5b24"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G102 P3 offline follow-up: enumerated all [reg+0xbc] memory operands in GTR2.exe .text; near-region hits (0x51d159, 0x51daaa, 0x587a13, 0x592152) write floats/unrelated object fields, not the monitor slot pointer. Prologue/caller search around the 0xfc-record initializer (0x51b0e3) found no call target; 218 raw driver-pointer (0x6fe28c) byte occurrences are dominated by immediate collisions. No converging populator lead; negative recorded in docs/negative-results-index.md. tests.test_docs_consistency 12/12. No runtime launches."
+      ],
       "owner": "worker-g102-p3trace",
       "review": null,
       "scope": "Enumerate [reg+0xbc] stores, initializer callers, driver-pointer writes; stop if no converging lead",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 03:02:14 +0000",
+        "board_revision": 163,
+        "commit": "0fb5b24",
+        "evidence": "G102 P3 offline follow-up: enumerated all [reg+0xbc] memory operands in GTR2.exe .text; near-region hits (0x51d159, 0x51daaa, 0x587a13, 0x592152) write floats/unrelated object fields, not the monitor slot pointer. Prologue/caller search around the 0xfc-record initializer (0x51b0e3) found no call target; 218 raw driver-pointer (0x6fe28c) byte occurrences are dominated by immediate collisions. No converging populator lead; negative recorded in docs/negative-results-index.md. tests.test_docs_consistency 12/12. No runtime launches.",
+        "result": "G102 P3 offline follow-up: enumerated all [reg+0xbc] memory operands in GTR2.exe .text; near-region hits (0x51d159, 0x51daaa, 0x587a13, 0x592152) write floats/unrelated object fields, not the monitor slot pointer. Prologue/caller search around the 0xfc-record initializer (0x51b0e3) found no call target; 218 raw driver-pointer (0x6fe28c) byte occurrences are dominated by immediate collisions. No converging populator lead; negative recorded in docs/negative-results-index.md. tests.test_docs_consistency 12/12. No runtime launches."
+      }
     }
   }
 }
