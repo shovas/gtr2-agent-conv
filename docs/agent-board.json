@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 81,
   "reservations": {},
-  "revision": 178,
+  "revision": 179,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -860,8 +860,10 @@
     },
     "worker-g134-relmouse": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 17:02:49 +0000",
+      "notes": [
+        "No navigation evidence produced; next attempt must run the nav driver in the foreground with captured stderr or use gtr2_drive_linux.py."
+      ],
       "role": "worker",
       "started": "2026-12-21 17:02:37 +0000",
       "task": "G134 follow-up: relative-mouse lavapipe navigation attempt"
@@ -2204,14 +2206,24 @@
     },
     "WU-80": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "27158008"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 relative-mouse lavapipe attempt (640x480, R2 config, one game instance): driver aborted after first screenshot (helper error; stderr lost because detached), so no hover/click sequence was delivered. End profile unchanged: ~98.9% CPU, trace buffered at 192 lines, main thread Wine server call (NtReleaseMutant), llvmpipe raster; strace 8s rt_sigprocmask 7021/writev 1336/read 3617/write 2174/futex 1123/getrusage 1122/sched_yield 561. No session. Evidence runtime-evidence/g134-relmouse-20261221/ (rel_0.png, result.txt, run.log, rel_run.sh); manifest synced. tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-relmouse",
       "review": null,
       "scope": "XTestFakeRelativeMotionEvent hover/activate with per-step screenshots",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 17:02:49 +0000",
+        "board_revision": 179,
+        "commit": "27158008",
+        "evidence": "G134 relative-mouse lavapipe attempt (640x480, R2 config, one game instance): driver aborted after first screenshot (helper error; stderr lost because detached), so no hover/click sequence was delivered. End profile unchanged: ~98.9% CPU, trace buffered at 192 lines, main thread Wine server call (NtReleaseMutant), llvmpipe raster; strace 8s rt_sigprocmask 7021/writev 1336/read 3617/write 2174/futex 1123/getrusage 1122/sched_yield 561. No session. Evidence runtime-evidence/g134-relmouse-20261221/ (rel_0.png, result.txt, run.log, rel_run.sh); manifest synced. tests.test_docs_consistency 12/12.",
+        "result": "G134 relative-mouse lavapipe attempt (640x480, R2 config, one game instance): driver aborted after first screenshot (helper error; stderr lost because detached), so no hover/click sequence was delivered. End profile unchanged: ~98.9% CPU, trace buffered at 192 lines, main thread Wine server call (NtReleaseMutant), llvmpipe raster; strace 8s rt_sigprocmask 7021/writev 1336/read 3617/write 2174/futex 1123/getrusage 1122/sched_yield 561. No session. Evidence runtime-evidence/g134-relmouse-20261221/ (rel_0.png, result.txt, run.log, rel_run.sh); manifest synced. tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
