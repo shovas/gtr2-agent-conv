@@ -85,6 +85,23 @@ class OwnedProcessSelectionTest(unittest.TestCase):
         self.assertEqual(drive.curvature_aware_lookahead(100.0, 0.0), 30.0)
         self.assertEqual(drive.curvature_aware_lookahead(1.0, 5.0), 4.0)
 
+    def test_frozen_event_update(self):
+        st = {'events': 0, 'unresolved': 0, 'pose': None}
+        st = drive.frozen_event_update(st, True, (10.0, 10.0))
+        self.assertEqual((st['events'], st['unresolved']), (1, 1))
+        self.assertTrue(st['new_event'])
+        # Still frozen at the same place: no duplicate event.
+        st = drive.frozen_event_update(st, True, (10.1, 10.0))
+        self.assertEqual((st['events'], st['unresolved']), (1, 1))
+        self.assertFalse(st['new_event'])
+        # Car moved: event resolved.
+        st = drive.frozen_event_update(st, False, (20.0, 10.0))
+        self.assertEqual(st['unresolved'], 0)
+        self.assertIsNone(st['pose'])
+        # A later freeze is a new event.
+        st = drive.frozen_event_update(st, True, (30.0, 30.0))
+        self.assertEqual((st['events'], st['unresolved']), (2, 1))
+
     def test_find_gtr2_pid_explicit_passthrough(self):
         self.assertEqual(drive.find_gtr2_pid(os.getpid()), os.getpid())
 

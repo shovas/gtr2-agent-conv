@@ -753,6 +753,32 @@ def curvature_aware_lookahead(base_look, curvature, *, min_look=4.0, max_look=30
     return max(float(min_look), min(float(max_look), look))
 
 
+def frozen_event_update(state, frozen, pos, moved_threshold=1.0):
+    """Track frozen-position events and whether the car later moved.
+
+    Returns a new state dict with ``events``, ``unresolved`` (events not yet
+    followed by >threshold movement), ``pose`` of the latest event, and
+    ``new_event`` for this update. Acceptance passes must report
+    ``unresolved == 0``.
+    """
+    events = int(state.get('events', 0))
+    unresolved = int(state.get('unresolved', 0))
+    pose = state.get('pose')
+    moved = pose is not None and math.hypot(pos[0] - pose[0], pos[1] - pose[1]) > moved_threshold
+    new_event = False
+    if frozen:
+        if pose is None or moved:
+            events += 1
+            unresolved += 1
+            pose = (pos[0], pos[1])
+            new_event = True
+    elif pose is not None and moved:
+        unresolved = 0
+        pose = None
+    return {'events': events, 'unresolved': unresolved, 'pose': pose,
+            'new_event': new_event}
+
+
 def wedge_condition(phase, rpm, speed, frozen):
     """True when the car should run unstick recovery.
 
@@ -1388,6 +1414,9 @@ def main():
     pkey='Left' if pang<0 else 'Right'
     pass  # preload already done before gear step (steering key held since then)
     phase='box'; merging=False; start_lap=None; last_log=0.0; last_shift_t=0.0; stall_t=0.0; bonus_done=[False]; wedge_t=[0.0]; unsticks=[0]
+    frozen_state={'events':0,'unresolved':0,'pose':None}
+    import atexit as _atexit
+    _atexit.register(lambda: print(f"FROZEN_EVENTS={frozen_state['events']} UNRESOLVED={frozen_state['unresolved']}", flush=True))
     last_unstick_pose=[None]; last_unstick_k=[None]; cmd=0.0
     corr_debounce=OffLaneDebouncer(); off_lane_warned=[False]
     print(f'preload done steer={_read_or_fail("preload").get("steer",0.0):.2f} phase=box',flush=True)
@@ -1463,6 +1492,9 @@ def main():
                     continue
             # wedge recovery: engine on but not moving (against wall) -> reverse out
             _frozen=getattr(telem,'frozen',False); telem.frozen=False
+            frozen_state=frozen_event_update(frozen_state,_frozen,(x,z))
+            if frozen_state['new_event']:
+                print(f't={now():.1f} FROZEN_EVENT #{frozen_state["events"]} phase={phase} k={main_k} pos=({x:.1f},{z:.1f})',flush=True)
             if wedge_condition(phase,t['rpm'],speed,_frozen):
                 wedge_t[0]+=0.05
             else:
