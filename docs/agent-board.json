@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 106,
   "reservations": {},
-  "revision": 233,
+  "revision": 234,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1143,8 +1143,10 @@
     },
     "worker-g136-t2a": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 22:07:45 +0000",
+      "notes": [
+        "ATLN4 auto-AIW package built and audit-clean; runtime install/load pending."
+      ],
       "role": "worker",
       "started": "2026-12-21 22:07:45 +0000",
       "task": "G136 T2 item 1: N32 SCGT experimental-AIW smoke (conversion half)"
@@ -1342,14 +1344,24 @@
     },
     "WU-105": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "075e6702"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G136 T2 item 1 (conversion half, offline): ATLN4.SCN converted with --generate-aiw auto -> ATLD.AIW (115,251 B, status experimental_synthetic, 0 errors). track_package_report.audit_package clean: 0 material warnings, 0 missing MAS, 0 missing TRK meshes (422 refs), 0 GMT parse errors, 0 TRK scene problems, 0 AIW problems (333 waypoints/32 grid), 0 GDB problems. Report archived at ../gtr2-project-archive/conversion-reports/tracks/scgt_atln4_auto_aiw_20261221.json (manifest synced). Remaining: install into a scratch sandbox and load on the lavapipe path for runtime evidence."
+      ],
       "owner": "worker-g136-t2a",
       "review": null,
       "scope": "Convert ATLN4 with --generate-aiw auto and audit the package",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 22:07:45 +0000",
+        "board_revision": 234,
+        "commit": "075e6702",
+        "evidence": "G136 T2 item 1 (conversion half, offline): ATLN4.SCN converted with --generate-aiw auto -> ATLD.AIW (115,251 B, status experimental_synthetic, 0 errors). track_package_report.audit_package clean: 0 material warnings, 0 missing MAS, 0 missing TRK meshes (422 refs), 0 GMT parse errors, 0 TRK scene problems, 0 AIW problems (333 waypoints/32 grid), 0 GDB problems. Report archived at ../gtr2-project-archive/conversion-reports/tracks/scgt_atln4_auto_aiw_20261221.json (manifest synced). Remaining: install into a scratch sandbox and load on the lavapipe path for runtime evidence.",
+        "result": "G136 T2 item 1 (conversion half, offline): ATLN4.SCN converted with --generate-aiw auto -> ATLD.AIW (115,251 B, status experimental_synthetic, 0 errors). track_package_report.audit_package clean: 0 material warnings, 0 missing MAS, 0 missing TRK meshes (422 refs), 0 GMT parse errors, 0 TRK scene problems, 0 AIW problems (333 waypoints/32 grid), 0 GDB problems. Report archived at ../gtr2-project-archive/conversion-reports/tracks/scgt_atln4_auto_aiw_20261221.json (manifest synced). Remaining: install into a scratch sandbox and load on the lavapipe path for runtime evidence."
+      }
     },
     "WU-34": {
       "blockers": [],
