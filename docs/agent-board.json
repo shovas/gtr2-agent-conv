@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 103,
   "reservations": {},
-  "revision": 225,
+  "revision": 226,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -316,6 +316,14 @@
       "role": "planner",
       "started": "2026-12-19 22:21:03 +0000",
       "task": "Review new worker progress and publish strategic guidance for next conversion work"
+    },
+    "planner-review-wu100-102-g136": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-21 21:42:36 +0000",
+      "task": "Review WU-100..WU-102 (G135 Step 1 purge + T1 NVIDIA session), publish G136 next validation plan, update mission 13.5"
     },
     "planner-review-wu42": {
       "claims": [],
@@ -1177,7 +1185,13 @@
         "G135 Step 1 (partial, items 1-3): runtime_harness driver gate neutralized (KNOWN_BAD/KNOWN_GOOD empty; driver version informational) with updated tests.test_runtime_preflight 11/11; docs/runtime-safety-decision-20261220.md decision and matrix rows corrected (menu-idle reclassification, runtime unblocked via lavapipe); negative-results G116-G129 entry now states the resolved root cause while keeping genuine negatives. Quick tier 597/66, 0 failures, 1 skipped, 203.8 s. Remaining G135 Step 1 items 4-5 (quickstart lavapipe section, owned-PID audit) not yet done."
       ],
       "owner": "worker-g135-step1",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 21:42:36 +0000",
+        "board_revision": 226,
+        "commit": "e5d38b27",
+        "evidence": "Independent: runtime_harness KNOWN_BAD/KNOWN_GOOD driver dicts neutralized; tests.test_runtime_preflight + drive + guidance + docs consistency 34 tests OK; runtime-safety-decision decision + rows corrected to menu-idle reclassification; negative-results G116-G129 block replaced by resolved root-cause note keeping genuine negatives. (Minor: two historical matrix rows still say BAD (stall) for ICD/07-11 fixes - tidy optional.)",
+        "verdict": "accepted"
+      },
       "scope": "Driver gate neutralization + safety/negative doc corrections",
       "status": "complete",
       "verification": {
@@ -1198,7 +1212,13 @@
         "G135 Step 1 items 4-5: docs/gtr2-wine-runtime-quickstart.md now documents the verified lavapipe path (VK_DRIVER_FILES, LP_NUM_THREADS, VIDEOGUID regeneration, menu/DRIVE canvas mapping 752,550, buffered trace warning, intermittent startup, verified capabilities and unproven lap) and the cleanup advice is owned-PID based (no pgrep/pkill -x GTR2.exe by name); the owned-PID rule is also in docs/runtime-safety-decision-20261220.md. Repo audit found no scripts using by-name GTR2 killing (only docs); the harness already uses find_gtr2_pid same-UID selection. tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g135-step1b",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 21:42:36 +0000",
+        "board_revision": 226,
+        "commit": "cf9a27e8",
+        "evidence": "Independent: docs/gtr2-wine-runtime-quickstart.md section 9 documents lavapipe path (VK_DRIVER_FILES, LP_NUM_THREADS, VIDEOGUID regen, canvas 752,550, buffered trace warning, startup variance, verified/unproven bounds); owned-PID rule in quickstart + safety record; planner grep found no by-name GTR2 pgrep/pkill in repo scripts; docs consistency OK.",
+        "verdict": "accepted"
+      },
       "scope": "Docs only; audit pgrep/pkill by-name usages",
       "status": "complete",
       "verification": {
@@ -1219,7 +1239,13 @@
         "G135 T1: archived E1 procedure on the NVIDIA path (no VK_DRIVER_FILES, Xvfb :79 1280x1024) reached a session in T1a (LOADED=1, PlayerFile::Restart, engine running, telemetry BMW 320si E90 2008) with 0 busy-loop symptoms; the drive aborted only on a PLR/AIW layout mismatch (sandbox PLR = VeloparkStockCar, script AIW = 3Anderstorp). T1b with matching Velopark AIW got LOADED=0 (known startup/menu variance). This confirms the Dec 20-21 'environment regression' was menu-idle and no driver downgrade is needed. Evidence runtime-evidence/g135-t1-nvidia-menu-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g135-t1",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 21:42:36 +0000",
+        "board_revision": 226,
+        "commit": "1b74eec7",
+        "evidence": "Independent: report docs/planner-blocker-20261221-g135-t1-nvidia.md + archived evidence g135-t1-nvidia-menu-20261221 (t1a_drive.out, t1a_runner.log, t1a_trace.txt, t1b_runner.log); T1a NVIDIA path reached PlayerFile::Restart + engine running + telemetry BMW 320si E90 2008; drive aborted only on PLR/AIW mismatch (Velopark PLR vs 3Anderstorp.AIW); T1b LOADED=0 recorded as startup variance.",
+        "verdict": "accepted"
+      },
       "scope": "Archived E1 procedure, no VK_DRIVER_FILES, screenshot-based liveness",
       "status": "complete",
       "verification": {
