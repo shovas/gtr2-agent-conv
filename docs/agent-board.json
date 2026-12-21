@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 89,
   "reservations": {},
-  "revision": 194,
+  "revision": 195,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -830,8 +830,10 @@
     },
     "worker-g134-aictl": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 18:02:55 +0000",
+      "notes": [
+        "AI-control negative recorded; next lever is harness driver tuning for the k=98 corridor overshoot."
+      ],
       "role": "worker",
       "started": "2026-12-21 18:02:42 +0000",
       "task": "G134 follow-up: AI-control driving attempt under lavapipe"
@@ -2452,14 +2454,24 @@
     },
     "WU-88": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "59c99705"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 AI-control attempt under lavapipe (640x480, one game instance): scratch PLR No AI Control=0, DRIVE spawn, then Toggle AI Control key (i). Telemetry over 240 s stayed stationary: lap=0 gear=0 rpm=1857 v=0.00 pos=(38.5,237.9) at every 2 s sample. AI control did not engage/drive; harness-driven path remains the only movement source. Evidence runtime-evidence/g134-lavapipe-ai-control-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-aictl",
       "review": null,
       "scope": "No AI Control=0 + Toggle AI Control key; telemetry sampling",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 18:02:55 +0000",
+        "board_revision": 195,
+        "commit": "59c99705",
+        "evidence": "G134 AI-control attempt under lavapipe (640x480, one game instance): scratch PLR No AI Control=0, DRIVE spawn, then Toggle AI Control key (i). Telemetry over 240 s stayed stationary: lap=0 gear=0 rpm=1857 v=0.00 pos=(38.5,237.9) at every 2 s sample. AI control did not engage/drive; harness-driven path remains the only movement source. Evidence runtime-evidence/g134-lavapipe-ai-control-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
+        "result": "G134 AI-control attempt under lavapipe (640x480, one game instance): scratch PLR No AI Control=0, DRIVE spawn, then Toggle AI Control key (i). Telemetry over 240 s stayed stationary: lap=0 gear=0 rpm=1857 v=0.00 pos=(38.5,237.9) at every 2 s sample. AI control did not engage/drive; harness-driven path remains the only movement source. Evidence runtime-evidence/g134-lavapipe-ai-control-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
