@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 95,
   "reservations": {},
-  "revision": 206,
+  "revision": 207,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -960,8 +960,10 @@
     },
     "worker-g134-retry": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 18:52:36 +0000",
+      "notes": [
+        "Retry solved the spawn variance; remaining gap is cornering quality at k=129."
+      ],
       "role": "worker",
       "started": "2026-12-21 18:52:36 +0000",
       "task": "G134 follow-up: DRIVE-retry lap with unstick routing"
@@ -2642,14 +2644,24 @@
     },
     "WU-94": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "cf73c3a6"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 DRIVE-retry lap (lavapipe, 640x480): engine retry succeeded (first telemetry rpm=1857), merge verified again at t=161.0 lat=3.5, but the driver overshot at k=129 on the right (lat -8.68 vs half_width 6.47, excess 2.21 m) and aborted at t=192.7. No frozen-position wedge, so unstick was not exercised. Quick tier 595/66 green for the routing change. Next tune: corridor counter-steer or near-edge speed. Evidence runtime-evidence/g134-lavapipe-retry-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-retry",
       "review": null,
       "scope": "Retry DRIVE until engine-running; run harness; record result",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 18:52:36 +0000",
+        "board_revision": 207,
+        "commit": "cf73c3a6",
+        "evidence": "G134 DRIVE-retry lap (lavapipe, 640x480): engine retry succeeded (first telemetry rpm=1857), merge verified again at t=161.0 lat=3.5, but the driver overshot at k=129 on the right (lat -8.68 vs half_width 6.47, excess 2.21 m) and aborted at t=192.7. No frozen-position wedge, so unstick was not exercised. Quick tier 595/66 green for the routing change. Next tune: corridor counter-steer or near-edge speed. Evidence runtime-evidence/g134-lavapipe-retry-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
+        "result": "G134 DRIVE-retry lap (lavapipe, 640x480): engine retry succeeded (first telemetry rpm=1857), merge verified again at t=161.0 lat=3.5, but the driver overshot at k=129 on the right (lat -8.68 vs half_width 6.47, excess 2.21 m) and aborted at t=192.7. No frozen-position wedge, so unstick was not exercised. Quick tier 595/66 green for the routing change. Next tune: corridor counter-steer or near-edge speed. Evidence runtime-evidence/g134-lavapipe-retry-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
