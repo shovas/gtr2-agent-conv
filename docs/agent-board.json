@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 66,
   "reservations": {},
-  "revision": 141,
+  "revision": 142,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -286,8 +286,11 @@
     },
     "planner-review-g130-batch": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 01:51:46 +0000",
+      "notes": [
+        "WU-52..WU-65 all accepted after independent verification (quick tier 573/65/0/0/8 208.3s; targeted 40/40; evidence spot-checks). Research findings for G131: AIWhelp.txt field semantics, WP_PTRS C-field defect, wp_dwidth invariant violation.",
+        "14/14 accepted. G131 guidance publishing next. No push."
+      ],
       "role": "planner",
       "started": "2026-12-21 01:51:09 +0000",
       "task": "Review WU-52..WU-65 (G130 execution batch) and publish G131 findings"
