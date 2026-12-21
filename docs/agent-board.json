@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 108,
+  "next_unit": 109,
   "reservations": {},
-  "revision": 238,
+  "revision": 239,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1236,6 +1236,47 @@
       "role": "worker",
       "started": "2026-12-21 02:58:40 +0000",
       "task": "G130 P6: remove remaining attempt-budget hard-gate language"
+    },
+    "worker-remove-macp": {
+      "claims": [
+        "AGENTS.md",
+        "WISDOM.md",
+        "CAPABILITIES.md",
+        "FEATURES.md",
+        "run_tests.py",
+        "docs/current-mission.md",
+        "docs/AGENT_EXECUTION_DISCIPLINE.md",
+        "docs/agent-board.md",
+        "docs/agent-board-archive-20261218.md",
+        "docs/macp-hardening-plan.md",
+        "docs/macp-json-plan.md",
+        "docs/multi-agent-cooperation-prompt.md",
+        "docs/multi-agent-protocol.md",
+        "docs/planner-guidance",
+        "docs/worker-guidance-20261217.md",
+        "docs/planner-blocker-20261219-post-g110.md",
+        "docs/planner-blocker-20261219-post-g112.md",
+        "docs/planner-blocker-20261219-post-g113.md",
+        "docs/planner-blocker-20261219-post-g114.md",
+        "docs/planner-blocker-20261220-g116-inconclusive.md",
+        "docs/planner-blocker-20261220-g119-bisect.md",
+        "docs/planner-blocker-20261220-g121-control-stall.md",
+        "docs/planner-blocker-20261220-g122-env-bisect.md",
+        "docs/planner-blocker-20261221-g133-r1-lavapipe.md",
+        "docs/planner-blocker-20261221-g134-r2-lavapipe-config.md",
+        "docs/handoff-20261216-worker-pause.md",
+        "docs/experiment-records",
+        "knowledge/INDEX.md",
+        "knowledge/CHANGELOG.md",
+        "tests/test_macp_board.py",
+        "tests/test_planner_guidance.py",
+        "tests/test_docs_consistency.py"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 22:19:26 +0000",
+      "task": "Remove MACP instructions, documentation, tooling, tests, and all current references while preserving technical evidence and unrelated WIP"
     }
   },
   "units": {
@@ -1424,6 +1465,17 @@
         "evidence": "G136 T2 item 1 runtime load attempt (lavapipe, prepared ATLN4 + ATLD.AIW sandbox with PLR pointed at ATLN4): 0 CUBE/AIW/material errors, but GTR2.exe exited at VidMan::Enter -> Game::Exit (DXVK never created a device for GTR2.exe; GTR2Config auto-launched; trace 187 lines ending OSMan::Exit). The track was never loaded - startup/VidMan variance, not an ATLN4 rejection. Telemetry unavailable (process exited). Next: retry until VidMan passes then verify PlayerFile::Restart and track-load errors. Evidence in the G134 report.",
         "result": "G136 T2 item 1 runtime load attempt (lavapipe, prepared ATLN4 + ATLD.AIW sandbox with PLR pointed at ATLN4): 0 CUBE/AIW/material errors, but GTR2.exe exited at VidMan::Enter -> Game::Exit (DXVK never created a device for GTR2.exe; GTR2Config auto-launched; trace 187 lines ending OSMan::Exit). The track was never loaded - startup/VidMan variance, not an ATLN4 rejection. Telemetry unavailable (process exited). Next: retry until VidMan passes then verify PlayerFile::Restart and track-load errors. Evidence in the G134 report."
       }
+    },
+    "WU-108": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-remove-macp",
+      "review": null,
+      "scope": "Remove the live coordination system and all tracked current references; preserve technical findings and non-owned WIP; verify docs/tests and commit owned paths.",
+      "status": "in_progress",
+      "verification": null
     },
     "WU-34": {
       "blockers": [],
