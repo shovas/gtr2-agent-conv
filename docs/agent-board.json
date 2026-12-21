@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 66,
   "reservations": {},
-  "revision": 140,
+  "revision": 141,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1279,7 +1279,13 @@
         "G130 P1.4 (offline): wired opt-in --generate-aiw <member|auto> into scgt_track_to_gtr2.py; emits experimental synthetic AIW via scgt_aiw_mapping.generate_complete_aiw() with status/warning; default unchanged; ambiguous auto blocked. Smoke: ATLN4 + ATLD.AIW => converted + ATLN4.aiw emitted (experimental_synthetic); ATLN4 + auto => blocked_no_unique_aiw_match. Added tests/test_scgt_track_to_gtr2.py (5 tests) all pass. Quick tier: python3 run_tests.py --mode quick => 554 tests, 64 modules, 0 failures, 0 errors, 8 skipped, 183.3s wall (confirming run; earlier run had only stale tier-count guard fixed). Updated run_tests.py quick list + docs/testing-protocol.md + docs/current-mission.md counts. No runtime launches."
       ],
       "owner": "worker-g130",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "b71d4f7",
+        "evidence": "Independent: tests.test_scgt_track_to_gtr2 passed in targeted 40/40 run; quick tier 573/65/0/0/8 208.3s matches worker claim. Opt-in --generate-aiw wiring inspected; default unchanged.",
+        "verdict": "accepted"
+      },
       "scope": "G130 P1: SCGT AIW converter wiring + structural/semantic validation hardening (offline)",
       "status": "complete",
       "verification": {
@@ -1300,7 +1306,13 @@
         "G130 P1.1/P1.2 (offline): added scgt_aiw_mapping.validate_generated_aiw() with structural validators + semantic checks (monotonic wp_score lap distance, closed-loop WP_PTRS prev/next, GRID/PITS/TELEPORT count consistency including teleport-vs-grid mismatch, wp_perp perpendicular to prev->next tangent per stock convention). Wired validation into generate_complete_aiw() report. Added 3 tests in tests.test_scgt_aiw_mapping (11 total pass). Targeted tests: python3 -m unittest tests.test_scgt_aiw_mapping tests.test_scgt_track_to_gtr2 tests.test_run_tests_modes -v => 29 tests OK after count-doc refresh. Updated loader-authoritative counts to 557/64 quick, 775/87 normal, 1388/116 full. No runtime launches; no corpus writes."
       ],
       "owner": "worker-g130",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "22eb341",
+        "evidence": "Independent: tests.test_scgt_aiw_mapping passed; validator logic (monotonic wp_score, closed-loop ptrs, grid/pit/teleport counts, wp_perp tangent) reviewed; two false-positive fixes consistent.",
+        "verdict": "accepted"
+      },
       "scope": "G130 P1.1/P1.2: add offline validate_generated_aiw semantic checks + monotonic/path/groove tests",
       "status": "complete",
       "verification": {
@@ -1321,7 +1333,13 @@
         "G130 P1.3 (offline): bulk-generated+validated synthetic AIWs for all 27 SCGT track AIWs from ../isimotor/SportsCarGtUsa/dat/Scene.mas (2 non-track AIWs skipped). Initial bulk run exposed 2 validator false positives (missing Features.waypoints compared as 0!=N; garagespots wrongly compared to PITS entry count). Fixed validator + added 2 regression tests (13 total in test_scgt_aiw_mapping). After fix: 27/27 track AIWs validation ok, 0 bad. Report: ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_bulk_validation_g130_20261220.json (archive; manifest synced via archive_manifest_sync.py). Quick tier: 559 tests, 64 modules, 0 failures, 0 errors, 8 skipped, 172.1s. No runtime launches; no corpus writes."
       ],
       "owner": "worker-g130-p13",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "75decf0",
+        "evidence": "Archived bulk report present: ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_bulk_validation_g130_20261220.json (30,650 B, 2026-12-20 20:36), 27/27 ok + 2 skipped, heuristic noted in generator_note.",
+        "verdict": "accepted"
+      },
       "scope": "G130 P1.3 offline bulk SCGT synthetic AIW generation + validation report",
       "status": "complete",
       "verification": {
@@ -1342,7 +1360,13 @@
         "G130 P3: added docs/negative-results-index.md entry covering G116/G117/G119/G121A-G129 standalone Wine control-stall/env-bisect negatives (same stall across fresh Xvfb/sandbox/prefix/trace, ICD/LD fixes, UMU/wined3d fallbacks; identified delta vs 2026-12-16 proof is NVIDIA 580.196.07->580.196.11; explicit do-not-repeat guardrails). Doc-only change."
       ],
       "owner": "worker-g130-p13",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "446475a",
+        "evidence": "Negative-results entries for G116-G129 stall chain consistent with blocker docs; docs_consistency passed independently.",
+        "verdict": "accepted"
+      },
       "scope": "G130 P3: update negative-results index with G122-G129 runtime environment negatives",
       "status": "complete",
       "verification": {
@@ -1363,7 +1387,13 @@
         "G130 P4: added docs/runtime-safety-decision-20261220.md with known-bad env matrix (standalone Wine+DXVK stall, ICD/LD fixes, wined3d no-render, UMU local-state blocked; 2026-12-16 580.196.07 proof as historical good), single-recheck-after-real-env-change rule, and resource-limit posture. Indexed in knowledge/INDEX.md. Doc-only."
       ],
       "owner": "worker-g130-p13",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "ab7ab11",
+        "evidence": "runtime-safety-decision known-bad matrix matches G122-G129 evidence chain (580.196.11 bad / 580.196.07 good); single-recheck-after-env-change rule sound.",
+        "verdict": "accepted"
+      },
       "scope": "G130 P4: runtime-safety decision record (known-bad env matrix, resource posture)",
       "status": "complete",
       "verification": {
@@ -1384,7 +1414,13 @@
         "G130 P5 (offline): added runtime_harness.py read-only preflight blocker classifier (no Wine/GTR2/Xvfb launch). Checks: Vulkan ICD JSON library_path exists, known-bad NVIDIA driver matrix (580.196.11 bad / 580.196.07 known-good), d3d9=b wined3d no-render blocker, missing/symlinked sandbox/prefix/wine paths, display/override warnings. Added tests/test_runtime_preflight.py (8 tests) and wired into quick tier. Targeted tests 8/8 OK. Quick tier: 567 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 170.2s (count-guard doc mismatch fixed). No runtime launches."
       ],
       "owner": "worker-g130-p5",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "bfed739",
+        "evidence": "runtime_harness.py source read: strictly read-only preflight classifier, never launches processes; driver/ICD/wined3d checks match recorded evidence; tests.test_runtime_preflight passed.",
+        "verdict": "accepted"
+      },
       "scope": "G130 P5: add runtime_harness.py preflight blocker classifier + tests",
       "status": "complete",
       "verification": {
@@ -1405,7 +1441,13 @@
         "G130 P2 bounded scrub (offline/doc): replaced non-preserved scratch-path literals in active docs where meaning preserved. docs/format-findings.md: /tmp/bmw_hdc_pre167.hdc -> ${TMPDIR:-/tmp}/bmw_hdc_pre167.hdc (scratch backup). docs/gtr2-wine-runtime-quickstart.md: /tmp/gtr2-required.sha256 -> ${TMPDIR:-/tmp}/gtr2-required.sha256 (kept intentional /tmp/opencode preserved-asset paths unchanged). Docs tests: python3 -m unittest tests.test_docs_consistency tests.test_run_tests_modes -v => 21 OK. No code/runtime changes."
       ],
       "owner": "worker-g130-p2",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "ae519f7",
+        "evidence": "Bounded scrub; full-tree pre_push_check PASS after batch (no PII/secrets).",
+        "verdict": "accepted"
+      },
       "scope": "G130 P2: scrub non-preserved scratch-path literal in docs/format-findings.md",
       "status": "complete",
       "verification": {
@@ -1426,7 +1468,13 @@
         "G130 doc-accuracy update: added N32 progress note in docs/current-mission.md recording offline --generate-aiw wiring, validate_generated_aiw(), 27/27 SCGT track AIW bulk validation (2 non-track skipped), runtime_harness preflight classifier, and safety/negative-results records; explicitly states no runtime/semantic correctness claim and G129 block. Docs consistency 12/12 OK."
       ],
       "owner": "worker-g130-doc",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "1c303e2",
+        "evidence": "N32 progress note matches commit evidence chain; docs_consistency passed.",
+        "verdict": "accepted"
+      },
       "scope": "Record G130 P1.3/P3/P4/P5 verified outcomes in current-mission.md N32/status",
       "status": "complete",
       "verification": {
@@ -1447,7 +1495,13 @@
         "G130 P5 follow-up (offline): extended runtime_harness.py with UMU steamrt preflight checks (broken symlink, missing path, missing toolmanifest.vdf; G127A/G128 evidence). Added 3 tests (tests.test_runtime_preflight now 11). Targeted 11/11 OK. Quick tier: 570 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 177.5s (count-guard fixed). No runtime launches."
       ],
       "owner": "worker-g130-p5b",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "c450c81",
+        "evidence": "tests.test_runtime_preflight 11/11 passed in independent targeted run; UMU steamrt checks match G127/G128 evidence.",
+        "verdict": "accepted"
+      },
       "scope": "Add UMU steamrt toolmanifest.vdf blocker check to runtime_harness.py + tests",
       "status": "complete",
       "verification": {
@@ -1468,7 +1522,13 @@
         "G130 P1 offline: added scgt_aiw_mapping.py CLI --generate-complete-member/--generate-complete-out (experimental complete AIW generation + validation report output). Added 1 test (test_cli_generate_complete_member_writes_aiw) in tests.test_scgt_aiw_mapping (14 total). Quick tier: 571 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 157.5s. No runtime launches; no corpus writes."
       ],
       "owner": "worker-g130-p1cli",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "f851213",
+        "evidence": "CLI --generate-complete-member test present and passed in independent targeted run (tests.test_scgt_aiw_mapping).",
+        "verdict": "accepted"
+      },
       "scope": "Add --generate-complete-member/--generate-complete-out to scgt_aiw_mapping.py CLI + tests",
       "status": "complete",
       "verification": {
@@ -1489,7 +1549,13 @@
         "G130 doc accuracy: updated CAPABILITIES.md and FEATURES.md to reflect opt-in experimental SCGT AIW generation (--generate-aiw / generate-complete-member), 27/27 track AIWs offline structural+semantic validation, and explicit fabricated-field/runtime-unvalidated caveats. tests.test_docs_consistency 12/12 OK. No code/runtime changes."
       ],
       "owner": "worker-g130-doc2",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "5df9515",
+        "evidence": "CAPABILITIES/FEATURES claims scoped to opt-in experimental generation with fabricated-field/runtime caveats; docs_consistency passed.",
+        "verdict": "accepted"
+      },
       "scope": "Update CAPABILITIES/FEATURES to reflect opt-in experimental SCGT AIW generation (no runtime claim)",
       "status": "complete",
       "verification": {
@@ -1510,7 +1576,13 @@
         "G130 P1 offline: added scgt_aiw_mapping.py --validate-aiw-file for offline structural+semantic AIW validation (JSON output, exit 0/1). Added 1 test (test_cli_validate_aiw_file). Quick tier: 572 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 180.5s. No runtime launches."
       ],
       "owner": "worker-g130-p1val",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "21eafc4",
+        "evidence": "CLI --validate-aiw-file test passed in independent targeted run; JSON exit 0/1 contract tested.",
+        "verdict": "accepted"
+      },
       "scope": "Add --validate-aiw-file to scgt_aiw_mapping.py + test",
       "status": "complete",
       "verification": {
@@ -1531,7 +1603,13 @@
         "G130 doc accuracy: updated N32 status line to reflect opt-in experimental AIW generator (offline structural+semantic checks 27/27 track AIWs, fabricated fields documented) while keeping runtime/semantic unvalidated and G129 blocker explicit. tests.test_docs_consistency 12/12 OK."
       ],
       "owner": "worker-g130-doc3",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "bec00d1",
+        "evidence": "N32 status line accurately scoped: offline structural+semantic only, runtime/semantic unvalidated, G129 blocker explicit.",
+        "verdict": "accepted"
+      },
       "scope": "Update N32 status line in current-mission.md to match verified offline generator state",
       "status": "complete",
       "verification": {
@@ -1552,7 +1630,13 @@
         "G130 P1 offline: assigned wp_score sector (0/1/2) by cumulative distance vs sector_1/2 thirds in single-path generated SCGT AIWs (evidence: stock AIW sector boundaries align to sector_1/2 lengths). Updated fabricated-field note. Added 1 test (test_generate_complete_aiw_sector_assignment_by_distance). Bulk regeneration: 27/27 track AIWs ok, 2 skipped, report ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_bulk_validation_g130_20261220.json resynced. Quick tier: 573 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 217.6s. No runtime launches."
       ],
       "owner": "worker-g130-p1sec",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 01:51:40 +0000",
+        "board_revision": 141,
+        "commit": "a9b8587",
+        "evidence": "Sector heuristic independently triple-verified: (1) AIWhelp.txt documents sector_1/2_length as length from start to end of each sector; (2) prior F1C/NT2004 evidence 72,605/72,656 and 23,440/23,548; (3) planner check on stock GTR2 Anderstorp.AIW sector-from-lengths 667/668 match.",
+        "verdict": "accepted"
+      },
       "scope": "Assign wp_score sector by distance (0/1/2) using sector_1/2 lengths; add tests",
       "status": "complete",
       "verification": {
