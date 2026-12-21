@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 72,
   "reservations": {},
-  "revision": 156,
+  "revision": 157,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -814,8 +814,10 @@
     },
     "worker-n32-p7": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 02:58:05 +0000",
+      "notes": [
+        "P7 complete: no further evidence-backed fabricated-field reduction exists without guessing; runtime remains G129-gated."
+      ],
       "role": "worker",
       "started": "2026-12-21 02:53:51 +0000",
       "task": "N32/G130 P7: reduce remaining fabricated AIW fields where evidence supports"
@@ -1843,14 +1845,24 @@
     },
     "WU-71": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "ab01b59"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "N32/G130 P7 offline: audited remaining fabricated AIW report entries. AIWhelp-documented defaults moved to documented_defaults; wp_dwidth classified source-derived; GRID/TELEPORT validator corrected to stock evidence (contiguous TELEPORT table, GRID subset; counts need not match 37 vs 104); source wp_opt/wp_depth/wp_ins documented as no proven GTR2 mapping (no guessing per G114). Added 3 tests. tests.test_scgt_aiw_mapping 25/25. Quick tier 582/65, 0 failures, 0 errors, 1 skipped, 192.9s (count guard briefly failed before docs updated; rerun OK). No runtime launches."
+      ],
       "owner": "worker-n32-p7",
       "review": null,
       "scope": "Audit old source fields vs AIWhelp; fix GRID/TELEPORT validator to stock evidence; split documented defaults from fabricated report; tests",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 02:58:05 +0000",
+        "board_revision": 157,
+        "commit": "ab01b59",
+        "evidence": "N32/G130 P7 offline: audited remaining fabricated AIW report entries. AIWhelp-documented defaults moved to documented_defaults; wp_dwidth classified source-derived; GRID/TELEPORT validator corrected to stock evidence (contiguous TELEPORT table, GRID subset; counts need not match 37 vs 104); source wp_opt/wp_depth/wp_ins documented as no proven GTR2 mapping (no guessing per G114). Added 3 tests. tests.test_scgt_aiw_mapping 25/25. Quick tier 582/65, 0 failures, 0 errors, 1 skipped, 192.9s (count guard briefly failed before docs updated; rerun OK). No runtime launches.",
+        "result": "N32/G130 P7 offline: audited remaining fabricated AIW report entries. AIWhelp-documented defaults moved to documented_defaults; wp_dwidth classified source-derived; GRID/TELEPORT validator corrected to stock evidence (contiguous TELEPORT table, GRID subset; counts need not match 37 vs 104); source wp_opt/wp_depth/wp_ins documented as no proven GTR2 mapping (no guessing per G114). Added 3 tests. tests.test_scgt_aiw_mapping 25/25. Quick tier 582/65, 0 failures, 0 errors, 1 skipped, 192.9s (count guard briefly failed before docs updated; rerun OK). No runtime launches."
+      }
     }
   }
 }
