@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 66,
   "reservations": {},
-  "revision": 138,
+  "revision": 139,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -655,8 +655,10 @@
     },
     "worker-g130-p1sec": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 01:41:39 +0000",
+      "notes": [
+        "Evidence-backed sector heuristic applied; runtime/semantic correctness still unvalidated (G129)."
+      ],
       "role": "worker",
       "started": "2026-12-21 01:34:57 +0000",
       "task": "G130 P1: evidence-backed SCGT AIW sector assignment for single-path generator"
@@ -1534,14 +1536,24 @@
     },
     "WU-65": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "a9b8587"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G130 P1 offline: assigned wp_score sector (0/1/2) by cumulative distance vs sector_1/2 thirds in single-path generated SCGT AIWs (evidence: stock AIW sector boundaries align to sector_1/2 lengths). Updated fabricated-field note. Added 1 test (test_generate_complete_aiw_sector_assignment_by_distance). Bulk regeneration: 27/27 track AIWs ok, 2 skipped, report ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_bulk_validation_g130_20261220.json resynced. Quick tier: 573 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 217.6s. No runtime launches."
+      ],
       "owner": "worker-g130-p1sec",
       "review": null,
       "scope": "Assign wp_score sector by distance (0/1/2) using sector_1/2 lengths; add tests",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 01:41:39 +0000",
+        "board_revision": 139,
+        "commit": "a9b8587",
+        "evidence": "G130 P1 offline: assigned wp_score sector (0/1/2) by cumulative distance vs sector_1/2 thirds in single-path generated SCGT AIWs (evidence: stock AIW sector boundaries align to sector_1/2 lengths). Updated fabricated-field note. Added 1 test (test_generate_complete_aiw_sector_assignment_by_distance). Bulk regeneration: 27/27 track AIWs ok, 2 skipped, report ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_bulk_validation_g130_20261220.json resynced. Quick tier: 573 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 217.6s. No runtime launches.",
+        "result": "G130 P1 offline: assigned wp_score sector (0/1/2) by cumulative distance vs sector_1/2 thirds in single-path generated SCGT AIWs (evidence: stock AIW sector boundaries align to sector_1/2 lengths). Updated fabricated-field note. Added 1 test (test_generate_complete_aiw_sector_assignment_by_distance). Bulk regeneration: 27/27 track AIWs ok, 2 skipped, report ../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_bulk_validation_g130_20261220.json resynced. Quick tier: 573 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 217.6s. No runtime launches."
+      }
     }
   }
 }
