@@ -611,3 +611,5 @@ G127A/G128 UMU-Proton fallback blocked by local state: stale `~/.local/share/umu
 
 **G134 keyboard-only lavapipe navigation (2026-12-21):** `Return/Return/Tab/Return/Down/Return/Space` never left the single-player menu screens; the Race Weekend summary needed a hovered RACE WEEKEND item (mouse). Process profile stayed the same (~98.6% CPU, trace buffered at 192 lines, main thread in Wine server call, llvmpipe raster threads). No session loaded; the post-summary input freeze was not re-reached. Do not repeat keyboard-only navigation without a hover mechanism; relative-mouse or arrow-with-highlight evidence is needed.
 
+**G134 relative-mouse lavapipe attempt (2026-12-21):** the navigation driver aborted after its first screenshot (helper error, stderr lost in detached run), so no relative-mouse hover/click evidence was produced; process profile stayed the same (~98.9% CPU, trace buffered at 192 lines, Wine server wait, llvmpipe raster). Do not repeat a detached blind launch: run the nav driver in the foreground with captured stderr or use `gtr2_drive_linux.py`.
+

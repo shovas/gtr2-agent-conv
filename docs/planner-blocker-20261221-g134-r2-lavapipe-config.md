@@ -170,3 +170,25 @@ re-reached, so it remains unresolved. The process is again an interactive
 render state, not a trace-point hang. Cleanup: GTR2 was killed by the script;
 Xvfb `:81` and the prefix wineserver were stopped after the run.
 
+## Follow-up 2026-12-21 (relative-mouse navigation attempt)
+
+One bounded run on the same 640x480 lavapipe R2 config tried relative-mouse
+hover/activation (`XTestFakeRelativeMotionEvent`) plus hover-then-`Return` and
+long-hover absolute clicks for RACE WEEKEND and CONTINUE, with a screenshot
+after each step.
+
+- The driver script aborted after its first screenshot (navigation helper
+  error; its stderr was not captured because it ran detached), so no later
+  screenshots exist and no click/hover sequence was delivered.
+- End-state profile was unchanged: ~98.9% CPU, `trace.txt` at 192 lines, main
+  thread in a Wine server call (`read_reply_data -> server_call_unlocked ->
+  NtReleaseMutant`), llvmpipe raster threads.
+- `strace -c` (8 s): `rt_sigprocmask` 7,021, `writev` 1,336, `read` 3,617,
+  `write` 2,174, `futex` 1,123, `getrusage` 1,122, `sched_yield` 561.
+
+Outcome: no session loaded. This attempt added no navigation evidence; the
+next attempt should run the navigation driver in the foreground with captured
+stderr (or use the existing `gtr2_drive_linux.py` harness), not another blind
+launch. Cleanup: GTR2 killed by the script; Xvfb `:81` and the prefix
+wineserver stopped afterwards.
+
