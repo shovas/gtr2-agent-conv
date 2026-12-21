@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 66,
   "reservations": {},
-  "revision": 142,
+  "revision": 143,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -271,6 +271,17 @@
       "role": "planner",
       "started": "2026-12-20 23:13:07 +0000",
       "task": "Publish G130: next mission plan (unblocked offline work)"
+    },
+    "planner-publish-g131": {
+      "claims": [],
+      "closed": "2026-12-21 01:54:39 +0000",
+      "notes": [
+        "G131 published as d4b4276; README index + knowledge/INDEX.md + current-mission 13.5 updated; tests 11/11 OK; pre_push_check PASS.",
+        "G131 ACTIVE published. No push."
+      ],
+      "role": "planner",
+      "started": "2026-12-21 01:54:39 +0000",
+      "task": "Publish G131 guidance (AIWhelp.txt semantics + generated-AIW defects) and update mission 13.5"
     },
     "planner-resolve-wu33": {
       "claims": [],
