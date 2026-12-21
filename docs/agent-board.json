@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 58,
+  "next_unit": 59,
   "reservations": {},
-  "revision": 121,
+  "revision": 122,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -601,6 +601,14 @@
       "role": "worker",
       "started": "2026-12-20 23:40:54 +0000",
       "task": "G130 P1.3: bulk generate+validate synthetic AIWs for all 27 SCGT layouts (offline)"
+    },
+    "worker-g130-p2": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 00:04:00 +0000",
+      "task": "G130 P2 bounded path-truth scrub (active doc scratch-path example)"
     },
     "worker-g130-p5": {
       "claims": [],
@@ -1295,6 +1303,17 @@
         "evidence": "G130 P5 (offline): added runtime_harness.py read-only preflight blocker classifier (no Wine/GTR2/Xvfb launch). Checks: Vulkan ICD JSON library_path exists, known-bad NVIDIA driver matrix (580.196.11 bad / 580.196.07 known-good), d3d9=b wined3d no-render blocker, missing/symlinked sandbox/prefix/wine paths, display/override warnings. Added tests/test_runtime_preflight.py (8 tests) and wired into quick tier. Targeted tests 8/8 OK. Quick tier: 567 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 170.2s (count-guard doc mismatch fixed). No runtime launches.",
         "result": "G130 P5 (offline): added runtime_harness.py read-only preflight blocker classifier (no Wine/GTR2/Xvfb launch). Checks: Vulkan ICD JSON library_path exists, known-bad NVIDIA driver matrix (580.196.11 bad / 580.196.07 known-good), d3d9=b wined3d no-render blocker, missing/symlinked sandbox/prefix/wine paths, display/override warnings. Added tests/test_runtime_preflight.py (8 tests) and wired into quick tier. Targeted tests 8/8 OK. Quick tier: 567 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 170.2s (count-guard doc mismatch fixed). No runtime launches."
       }
+    },
+    "WU-58": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g130-p2",
+      "review": null,
+      "scope": "G130 P2: scrub non-preserved scratch-path literal in docs/format-findings.md",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
