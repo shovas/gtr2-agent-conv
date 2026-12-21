@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 100,
   "reservations": {},
-  "revision": 218,
+  "revision": 219,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -408,8 +408,11 @@
     },
     "planner-review-wu77-99-g135": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 20:11:55 +0000",
+      "notes": [
+        "WU-77..WU-99 accepted (rev 218). Runtime breakthrough documented: R2 VIDEOGUID gate + menu-idle/buffered-trace root cause; lavapipe reaches session/cockpit/DRIVE/telemetry/159s driving. G135 published (b18f9926): Step 1 purge stale known-bad/do-not-run claims (runtime_harness driver matrix 580.196.11 still marked bad; runtime-safety-decision line 9; negative-results line 604; quickstart lavapipe recipe; owned-PID rule after WU-83 pgrep incident); T1 re-verify NVIDIA 580.196.11 fast path with menu automation; T2 run N32 SCGT AIW smoke, N13 mesh HAT, G102 CampoGrande crash repro, N17/N18 items now instead of llvmpipe lap tuning; Step 3 harness evidence-integrity guards. Mission 13.5 + status header updated; targeted 43 tests OK; tests.test_planner_guidance+test_docs_consistency 11/11 OK; pre_push_check PASS; no push.",
+        "G135 ACTIVE published; WU-77..99 accepted. No push."
+      ],
       "role": "planner",
       "started": "2026-12-21 20:10:08 +0000",
       "task": "Review WU-77..WU-99 (G134 lavapipe runtime breakthrough + lap attempts), publish G135 mission update"
