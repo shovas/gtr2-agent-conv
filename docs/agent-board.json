@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 102,
+  "next_unit": 103,
   "reservations": {},
-  "revision": 223,
+  "revision": 224,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1089,6 +1089,14 @@
       "started": "2026-12-21 21:08:22 +0000",
       "task": "G135 Step 1 items 4-5: quickstart lavapipe + owned-PID"
     },
+    "worker-g135-t1": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 21:12:48 +0000",
+      "task": "G135 T1: NVIDIA-path menu-navigation re-verification"
+    },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
       "closed": "2026-12-19 19:56:18 +0000",
@@ -1198,6 +1206,17 @@
         "evidence": "G135 Step 1 items 4-5: docs/gtr2-wine-runtime-quickstart.md now documents the verified lavapipe path (VK_DRIVER_FILES, LP_NUM_THREADS, VIDEOGUID regeneration, menu/DRIVE canvas mapping 752,550, buffered trace warning, intermittent startup, verified capabilities and unproven lap) and the cleanup advice is owned-PID based (no pgrep/pkill -x GTR2.exe by name); the owned-PID rule is also in docs/runtime-safety-decision-20261220.md. Repo audit found no scripts using by-name GTR2 killing (only docs); the harness already uses find_gtr2_pid same-UID selection. tests.test_docs_consistency 12/12.",
         "result": "G135 Step 1 items 4-5: docs/gtr2-wine-runtime-quickstart.md now documents the verified lavapipe path (VK_DRIVER_FILES, LP_NUM_THREADS, VIDEOGUID regeneration, menu/DRIVE canvas mapping 752,550, buffered trace warning, intermittent startup, verified capabilities and unproven lap) and the cleanup advice is owned-PID based (no pgrep/pkill -x GTR2.exe by name); the owned-PID rule is also in docs/runtime-safety-decision-20261220.md. Repo audit found no scripts using by-name GTR2 killing (only docs); the harness already uses find_gtr2_pid same-UID selection. tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-102": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g135-t1",
+      "review": null,
+      "scope": "Archived E1 procedure, no VK_DRIVER_FILES, screenshot-based liveness",
+      "status": "in_progress",
+      "verification": null
     },
     "WU-34": {
       "blockers": [],
