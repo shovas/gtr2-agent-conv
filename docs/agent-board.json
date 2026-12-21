@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 61,
   "reservations": {},
-  "revision": 126,
+  "revision": 127,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -634,8 +634,10 @@
     },
     "worker-g130-p5b": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 00:15:30 +0000",
+      "notes": [
+        "UMU steamrt/toolmanifest blocker classifier added; no further safe bounded P5 extension identified without new evidence."
+      ],
       "role": "worker",
       "started": "2026-12-21 00:08:17 +0000",
       "task": "G130 P5 follow-up: runtime preflight UMU steamrt/toolmanifest classifier"
@@ -1368,14 +1370,24 @@
     },
     "WU-60": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "c450c81"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G130 P5 follow-up (offline): extended runtime_harness.py with UMU steamrt preflight checks (broken symlink, missing path, missing toolmanifest.vdf; G127A/G128 evidence). Added 3 tests (tests.test_runtime_preflight now 11). Targeted 11/11 OK. Quick tier: 570 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 177.5s (count-guard fixed). No runtime launches."
+      ],
       "owner": "worker-g130-p5b",
       "review": null,
       "scope": "Add UMU steamrt toolmanifest.vdf blocker check to runtime_harness.py + tests",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 00:15:30 +0000",
+        "board_revision": 127,
+        "commit": "c450c81",
+        "evidence": "G130 P5 follow-up (offline): extended runtime_harness.py with UMU steamrt preflight checks (broken symlink, missing path, missing toolmanifest.vdf; G127A/G128 evidence). Added 3 tests (tests.test_runtime_preflight now 11). Targeted 11/11 OK. Quick tier: 570 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 177.5s (count-guard fixed). No runtime launches.",
+        "result": "G130 P5 follow-up (offline): extended runtime_harness.py with UMU steamrt preflight checks (broken symlink, missing path, missing toolmanifest.vdf; G127A/G128 evidence). Added 3 tests (tests.test_runtime_preflight now 11). Targeted 11/11 OK. Quick tier: 570 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 177.5s (count-guard fixed). No runtime launches."
+      }
     }
   }
 }
