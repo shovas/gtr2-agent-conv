@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 73,
+  "next_unit": 74,
   "reservations": {},
-  "revision": 159,
+  "revision": 160,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -568,6 +568,14 @@
       "role": "worker",
       "started": "2026-12-19 06:14:09 +0000",
       "task": "MACP Phase 3 item 11: pilot a lightweight experiment record using completed G110 results; do not repeat experiments or run broad test tiers."
+    },
+    "worker-g102-p3recheck": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 03:00:07 +0000",
+      "task": "G102 P3: bounded monitor-slot populator recheck (offline)"
     },
     "worker-g111-n32": {
       "claims": [],
@@ -1894,6 +1902,17 @@
         "evidence": "G130 P6 offline: removed the two remaining active-card attempt-budget hard gates (N17/N18) and rewrote them as measurement records with no attempt cap per G115; AGENTS.md already carried the retirement directive and testing-protocol had no hard gate. Historical attempt counts preserved as records. tests.test_docs_consistency 12/12 OK. No runtime launches.",
         "result": "G130 P6 offline: removed the two remaining active-card attempt-budget hard gates (N17/N18) and rewrote them as measurement records with no attempt cap per G115; AGENTS.md already carried the retirement directive and testing-protocol had no hard gate. Historical attempt counts preserved as records. tests.test_docs_consistency 12/12 OK. No runtime launches."
       }
+    },
+    "WU-73": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g102-p3recheck",
+      "review": null,
+      "scope": "Raw displacement xrefs of 0x4010 in GTR2.exe .text; inspect 0xfc-stride region initializer",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
