@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 61,
+  "next_unit": 62,
   "reservations": {},
-  "revision": 127,
+  "revision": 128,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -611,6 +611,14 @@
       "role": "worker",
       "started": "2026-12-20 23:40:54 +0000",
       "task": "G130 P1.3: bulk generate+validate synthetic AIWs for all 27 SCGT layouts (offline)"
+    },
+    "worker-g130-p1cli": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 00:16:44 +0000",
+      "task": "G130 P1 offline: SCGT AIW mapping CLI generate-complete option"
     },
     "worker-g130-p2": {
       "claims": [],
@@ -1388,6 +1396,17 @@
         "evidence": "G130 P5 follow-up (offline): extended runtime_harness.py with UMU steamrt preflight checks (broken symlink, missing path, missing toolmanifest.vdf; G127A/G128 evidence). Added 3 tests (tests.test_runtime_preflight now 11). Targeted 11/11 OK. Quick tier: 570 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 177.5s (count-guard fixed). No runtime launches.",
         "result": "G130 P5 follow-up (offline): extended runtime_harness.py with UMU steamrt preflight checks (broken symlink, missing path, missing toolmanifest.vdf; G127A/G128 evidence). Added 3 tests (tests.test_runtime_preflight now 11). Targeted 11/11 OK. Quick tier: 570 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 177.5s (count-guard fixed). No runtime launches."
       }
+    },
+    "WU-61": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g130-p1cli",
+      "review": null,
+      "scope": "Add --generate-complete-member/--generate-complete-out to scgt_aiw_mapping.py CLI + tests",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
