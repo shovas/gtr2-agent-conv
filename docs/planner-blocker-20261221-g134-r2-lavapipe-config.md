@@ -115,3 +115,37 @@ logging) to identify the loop, rather than repeating the same launch.
 `Config.ini.before`, `Config.ini.used`, `gtr2config2.log`,
 `config2_console.txt`, `config_dialog2.png` (black), `r3a.log`, `dxvk.conf`,
 `r2.log`, `trace.txt`.
+
+## Follow-up 2026-12-21 (menu-interaction diagnostic, lavapipe)
+
+A second instrumented run on a private 640x480 Xvfb (`:81`) with the same R2
+`Config.ini`/GUID and environment was sampled every 25 s for 300 s:
+
+- `trace.txt` stayed at **192 lines** (last line: 4x `tire_manager`) for the
+  whole run while the process used **~90-95% CPU**.
+- Screenshots were **not black** (38k-45k colors, mean ~0.32) and changed
+  slightly between samples; OCR showed the GTR2 main menu
+  (`SINGLE-PLAYER` / `MULTI PLAYER` / `RACE WEEKEND` / `CHAMPIONSHIPS`).
+- Main-thread samples alternated between Wine server read/wait,
+  `sched_yield`/`NtYieldExecution`, and `NtUserPeekMessage` ->
+  `process_driver_events`.
+- `strace -c` (6 s): `rt_sigprocmask` 1667, `read` 849, `write` 521,
+  `getrusage` 284, `writev` 313, `futex` 283, `sched_yield` 142.
+
+**Interpretation:** the trace file lags/is buffered and is **not** a reliable
+hang indicator; the main thread is in the UI message pump while llvmpipe
+worker threads rasterize. This refines R2: it is an interactive-render state,
+not a crash or a frozen trace point.
+
+**Interaction on the same run:** `Return` navigated main menu -> single-player
+submenu -> Race Weekend summary (Velopark, stock class). After entering the
+summary, further input (`Return`/`Down`/`Escape` and XTest clicks, including
+the CONTINUE button) produced no pixel change; the window stayed alive and
+rendering. Absolute XTest mouse clicks were never reliably registered (GTR2
+uses relative DirectInput mouse), so CONTINUE activation is unresolved.
+
+**Deviation:** the screenshots/logs of this follow-up were observed in-session
+but cleaned with the scratch directory instead of archived; the measured
+values above are the durable record. No game instance remains; Xvfb `:81`,
+GTR2 and the prefix wineserver were stopped.
+
