@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 105,
+  "next_unit": 106,
   "reservations": {},
-  "revision": 232,
+  "revision": 233,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1141,6 +1141,14 @@
       "started": "2026-12-21 22:06:02 +0000",
       "task": "G136 T1-complete: matched NVIDIA full-lap baseline"
     },
+    "worker-g136-t2a": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 22:07:45 +0000",
+      "task": "G136 T2 item 1: N32 SCGT experimental-AIW smoke (conversion half)"
+    },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
       "closed": "2026-12-19 19:56:18 +0000",
@@ -1331,6 +1339,17 @@
         "evidence": "G136 T1-complete loop: 3 sequential NVIDIA-path launches with matching Velopark PLR/AIW. Sessions loaded intermittently (LOADED=1 in launch 1 and parts of 2/3). The driving launch reached the main lap then stalled at pos=(109.1,-284.4) after 136 s (FAILURE reason=stalled phase=main). No LAP COMPLETE. Fast NVIDIA path alive but harness driver still cannot complete a lap; startup variance persists.",
         "result": "G136 T1-complete loop: 3 sequential NVIDIA-path launches with matching Velopark PLR/AIW. Sessions loaded intermittently (LOADED=1 in launch 1 and parts of 2/3). The driving launch reached the main lap then stalled at pos=(109.1,-284.4) after 136 s (FAILURE reason=stalled phase=main). No LAP COMPLETE. Fast NVIDIA path alive but harness driver still cannot complete a lap; startup variance persists."
       }
+    },
+    "WU-105": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g136-t2a",
+      "review": null,
+      "scope": "Convert ATLN4 with --generate-aiw auto and audit the package",
+      "status": "in_progress",
+      "verification": null
     },
     "WU-34": {
       "blockers": [],
