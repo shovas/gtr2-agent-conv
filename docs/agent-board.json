@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 79,
   "reservations": {},
-  "revision": 174,
+  "revision": 175,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -830,8 +830,10 @@
     },
     "worker-g134-menu": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 16:56:34 +0000",
+      "notes": [
+        "Menu diagnostic recorded: trace-tail interpretation corrected; remaining input/UI freeze after summary unresolved, needs a keyboard-driven harness path."
+      ],
       "role": "worker",
       "started": "2026-12-21 16:56:23 +0000",
       "task": "G134 follow-up: lavapipe menu-interaction diagnostic"
@@ -2142,14 +2144,24 @@
     },
     "WU-78": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "3b02912"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 follow-up runtime diagnostic (one game instance, 640x480 private Xvfb, R2 Config/GUID, lavapipe): 300 s sampled run showed trace.txt buffered at 192 lines while the GTR2 main menu rendered (38k-45k colors, animating) at ~90-95% CPU; main thread alternated Wine server wait/NtYieldExecution/NtUserPeekMessage; strace 6 s: rt_sigprocmask 1667/read 849/write 521/getrusage 284/writev 313/futex 283/sched_yield 142. Return navigated main menu -> single-player -> Race Weekend summary (Velopark); afterwards UI input produced no pixel change. Absolute XTest mouse unreliable (relative DirectInput). Conclusion: trace tail is not a hang indicator; it is an interactive render state. No processes left; Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12. Evidence values recorded in docs/planner-blocker-20261221-g134-r2-lavapipe-config.md (screenshots not archived - deviation noted)."
+      ],
       "owner": "worker-g134-menu",
       "review": null,
       "scope": "640x480 sampled run; stack samples, strace, OCR, keyboard navigation",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 16:56:34 +0000",
+        "board_revision": 175,
+        "commit": "3b02912",
+        "evidence": "G134 follow-up runtime diagnostic (one game instance, 640x480 private Xvfb, R2 Config/GUID, lavapipe): 300 s sampled run showed trace.txt buffered at 192 lines while the GTR2 main menu rendered (38k-45k colors, animating) at ~90-95% CPU; main thread alternated Wine server wait/NtYieldExecution/NtUserPeekMessage; strace 6 s: rt_sigprocmask 1667/read 849/write 521/getrusage 284/writev 313/futex 283/sched_yield 142. Return navigated main menu -> single-player -> Race Weekend summary (Velopark); afterwards UI input produced no pixel change. Absolute XTest mouse unreliable (relative DirectInput). Conclusion: trace tail is not a hang indicator; it is an interactive render state. No processes left; Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12. Evidence values recorded in docs/planner-blocker-20261221-g134-r2-lavapipe-config.md (screenshots not archived - deviation noted).",
+        "result": "G134 follow-up runtime diagnostic (one game instance, 640x480 private Xvfb, R2 Config/GUID, lavapipe): 300 s sampled run showed trace.txt buffered at 192 lines while the GTR2 main menu rendered (38k-45k colors, animating) at ~90-95% CPU; main thread alternated Wine server wait/NtYieldExecution/NtUserPeekMessage; strace 6 s: rt_sigprocmask 1667/read 849/write 521/getrusage 284/writev 313/futex 283/sched_yield 142. Return navigated main menu -> single-player -> Race Weekend summary (Velopark); afterwards UI input produced no pixel change. Absolute XTest mouse unreliable (relative DirectInput). Conclusion: trace tail is not a hang indicator; it is an interactive render state. No processes left; Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12. Evidence values recorded in docs/planner-blocker-20261221-g134-r2-lavapipe-config.md (screenshots not archived - deviation noted)."
+      }
     }
   }
 }
