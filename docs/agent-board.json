@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 74,
+  "next_unit": 75,
   "reservations": {},
-  "revision": 161,
+  "revision": 162,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -578,6 +578,14 @@
       "role": "worker",
       "started": "2026-12-21 03:00:07 +0000",
       "task": "G102 P3: bounded monitor-slot populator recheck (offline)"
+    },
+    "worker-g102-p3trace": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 03:02:10 +0000",
+      "task": "G102 P3: follow-up populator trace (0xfc record stores)"
     },
     "worker-g111-n32": {
       "claims": [],
@@ -1925,6 +1933,17 @@
         "evidence": "G102 P3 offline bounded recheck: raw LE byte scan of GTR2.exe .text for displacement 0x4010 = exactly 6 occurrences, all reads/lea (no store); 0xfc-stride region initializer at 0x51b0e3 writes static object pointers into per-wheel records (+0x3f54, +0x3f58, ...) but not the +0xbc monitor slot pointer (+0x4010). Populator remains unlocated; negative-results-index records do-not-repeat and next ideas. tests.test_docs_consistency 12/12. No runtime launches.",
         "result": "G102 P3 offline bounded recheck: raw LE byte scan of GTR2.exe .text for displacement 0x4010 = exactly 6 occurrences, all reads/lea (no store); 0xfc-stride region initializer at 0x51b0e3 writes static object pointers into per-wheel records (+0x3f54, +0x3f58, ...) but not the +0xbc monitor slot pointer (+0x4010). Populator remains unlocated; negative-results-index records do-not-repeat and next ideas. tests.test_docs_consistency 12/12. No runtime launches."
       }
+    },
+    "WU-74": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g102-p3trace",
+      "review": null,
+      "scope": "Enumerate [reg+0xbc] stores, initializer callers, driver-pointer writes; stop if no converging lead",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
