@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 88,
   "reservations": {},
-  "revision": 192,
+  "revision": 193,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -860,8 +860,10 @@
     },
     "worker-g134-lap": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 17:55:43 +0000",
+      "notes": [
+        "Main-lap driving reached but no completed lap; next is driver tuning or AI-control driving."
+      ],
       "role": "worker",
       "started": "2026-12-21 17:55:36 +0000",
       "task": "G134 follow-up: full-lap attempt under lavapipe"
@@ -2421,14 +2423,24 @@
     },
     "WU-87": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "cf83257f"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 full-lap attempt under lavapipe (420 s harness run): drove 159 s with valid telemetry (7,400 samples, BMW 320si E90 2008), pit exit -> main lap=0 at t=158.8, then aborted with a genuine corridor violation (off_track_corridor, phase=main, k=98, side=left, lat=11.39 m vs half_width 9.00 + margin 2.0, excess 2.39). No completed lap. Driver robustness under software rendering is the remaining gap, not runtime/load. Evidence runtime-evidence/g134-lavapipe-lap-attempt-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-lap",
       "review": null,
       "scope": "420 s harness run on the verified path; record lap/telemetry outcome",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 17:55:43 +0000",
+        "board_revision": 193,
+        "commit": "cf83257f",
+        "evidence": "G134 full-lap attempt under lavapipe (420 s harness run): drove 159 s with valid telemetry (7,400 samples, BMW 320si E90 2008), pit exit -> main lap=0 at t=158.8, then aborted with a genuine corridor violation (off_track_corridor, phase=main, k=98, side=left, lat=11.39 m vs half_width 9.00 + margin 2.0, excess 2.39). No completed lap. Driver robustness under software rendering is the remaining gap, not runtime/load. Evidence runtime-evidence/g134-lavapipe-lap-attempt-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
+        "result": "G134 full-lap attempt under lavapipe (420 s harness run): drove 159 s with valid telemetry (7,400 samples, BMW 320si E90 2008), pit exit -> main lap=0 at t=158.8, then aborted with a genuine corridor violation (off_track_corridor, phase=main, k=98, side=left, lat=11.39 m vs half_width 9.00 + margin 2.0, excess 2.39). No completed lap. Driver robustness under software rendering is the remaining gap, not runtime/load. Evidence runtime-evidence/g134-lavapipe-lap-attempt-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
