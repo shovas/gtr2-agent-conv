@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 571 tests in 65 modules | 60 s | 157.5 s (2026-12-20: 0 failures/errors, 8 skipped, over 60 s target; +1 SCGT AIW CLI generate-complete test). Previous 570/65: 177.5 s |
-| Normal | 789 tests in 88 modules | 300 s | loader-authoritative count 2026-12-20 (+1 SCGT AIW CLI generate-complete test). Previous 788/88 |
-| Full | 1,402 tests in 117 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-20; +1 SCGT AIW CLI generate-complete test. Previous 1,401/117. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 572 tests in 65 modules | 60 s | 180.5 s (2026-12-20: 0 failures/errors, 8 skipped, over 60 s target; +1 SCGT AIW validate-file CLI test). Previous 571/65: 157.5 s |
+| Normal | 790 tests in 88 modules | 300 s | loader-authoritative count 2026-12-20 (+1 SCGT AIW validate-file CLI test). Previous 789/88 |
+| Full | 1,403 tests in 117 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-20; +1 SCGT AIW validate-file CLI test. Previous 1,402/117. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 

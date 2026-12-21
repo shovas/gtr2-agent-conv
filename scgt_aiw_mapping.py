@@ -1582,6 +1582,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="emit an experimental syntactically-complete AIW for this Scene.mas member (fabricated fields documented)")
     ap.add_argument("--generate-complete-out", default=None,
                     help="write complete AIW text here (with --generate-complete-member)")
+    ap.add_argument("--validate-aiw-file", default=None,
+                    help="validate an existing AIW file (offline structural+semantic checks) and print JSON")
     ap.add_argument("--report", default=None, help="write JSON report here")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
@@ -1589,6 +1591,16 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--draft-out requires --draft-member")
     if args.generate_complete_out and not args.generate_complete_member:
         ap.error("--generate-complete-out requires --generate-complete-member")
+    if args.validate_aiw_file and not args.scene_mas and not args.stock_evidence_report and not args.expanded_evidence_report:
+        text = Path(args.validate_aiw_file).read_text(encoding="latin-1", errors="replace")
+        result = validate_generated_aiw(text)
+        result["file"] = args.validate_aiw_file
+        if args.report:
+            out = Path(args.report)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0 if result.get("ok") else 1
     if args.stock_evidence_report and not args.scene_mas:
         evidence = stock_gtr2_target_evidence()
         evidence["generated_at"] = datetime.now(timezone.utc).isoformat()

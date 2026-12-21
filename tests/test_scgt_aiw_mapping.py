@@ -437,6 +437,33 @@ class ScgtAiwMappingTest(unittest.TestCase):
             self.assertEqual(gen.get("status"), "experimental_syntactically_complete")
             self.assertTrue(gen.get("validation", {}).get("ok"), gen.get("validation"))
 
+    def test_cli_validate_aiw_file(self):
+        import json, tempfile, io, contextlib
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
+            text, _ = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+            good = td / "good.aiw"
+            good.write_text(text, encoding="latin-1")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = mapping.main(["--validate-aiw-file", str(good)])
+            self.assertEqual(rc, 0)
+            result = json.loads(buf.getvalue())
+            self.assertTrue(result["ok"])
+            self.assertEqual(result["problem_count"], 0)
+
+            bad = td / "bad.aiw"
+            bad.write_text(text.replace("WP_PTRS=(5,1,1,0)", "WP_PTRS=(4,1,1,0)", 1), encoding="latin-1")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = mapping.main(["--validate-aiw-file", str(bad)])
+            self.assertEqual(rc, 1)
+            result = json.loads(buf.getvalue())
+            self.assertFalse(result["ok"])
+            self.assertTrue(any("prev-link" in p for p in result["problems"]))
+
 
 if __name__ == "__main__":
     unittest.main()
