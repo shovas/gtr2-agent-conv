@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 88,
+  "next_unit": 89,
   "reservations": {},
-  "revision": 193,
+  "revision": 194,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -827,6 +827,14 @@
       "role": "worker",
       "started": "2026-12-21 05:49:08 +0000",
       "task": "G133 R1: software-Vulkan (lavapipe) DXVK control run"
+    },
+    "worker-g134-aictl": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 18:02:42 +0000",
+      "task": "G134 follow-up: AI-control driving attempt under lavapipe"
     },
     "worker-g134-cockpit": {
       "claims": [],
@@ -2441,6 +2449,17 @@
         "evidence": "G134 full-lap attempt under lavapipe (420 s harness run): drove 159 s with valid telemetry (7,400 samples, BMW 320si E90 2008), pit exit -> main lap=0 at t=158.8, then aborted with a genuine corridor violation (off_track_corridor, phase=main, k=98, side=left, lat=11.39 m vs half_width 9.00 + margin 2.0, excess 2.39). No completed lap. Driver robustness under software rendering is the remaining gap, not runtime/load. Evidence runtime-evidence/g134-lavapipe-lap-attempt-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
         "result": "G134 full-lap attempt under lavapipe (420 s harness run): drove 159 s with valid telemetry (7,400 samples, BMW 320si E90 2008), pit exit -> main lap=0 at t=158.8, then aborted with a genuine corridor violation (off_track_corridor, phase=main, k=98, side=left, lat=11.39 m vs half_width 9.00 + margin 2.0, excess 2.39). No completed lap. Driver robustness under software rendering is the remaining gap, not runtime/load. Evidence runtime-evidence/g134-lavapipe-lap-attempt-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-88": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-aictl",
+      "review": null,
+      "scope": "No AI Control=0 + Toggle AI Control key; telemetry sampling",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
