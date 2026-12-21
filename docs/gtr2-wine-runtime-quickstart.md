@@ -465,9 +465,7 @@ Expected healthy signs:
   top-level `GTR2` window; do not assume fixed pixel coordinates across display
   sizes.
 
-Cleanup: kill only exact owned game/PID processes (`pgrep -x GTR2.exe` then
-kill those PIDs; `wine`/`wineserver -k` only for your own prefix), terminate the
-Xvfb you started, and leave read-only corpora/preserved assets untouched.
+Cleanup: kill only exact owned game/PID processes - record the `GTR2.exe` PID you launched (or filter by same UID + your sandbox path via `/proc/<pid>/status` and `/proc/<pid>/cwd`); **never** `pgrep/pkill -x GTR2.exe` by name, which can hit another workspace's game. Use `wine`/`wineserver -k` only for your own prefix, terminate the Xvfb you started, and leave read-only corpora/preserved assets untouched.
 
 ## 7. Machine-readable manifest and check helper
 
@@ -562,3 +560,26 @@ use temporary fixtures and never launch Wine/games.
   N17/N18 A–E classification. `knowledge/topics/runtime-wine.md` — topic detail
   and evidence log. `../gtr2-project-archive/runtime-evidence/` — raw archived
   evidence.
+
+## 9. Verified software-Vulkan (lavapipe) path (2026-12-21)
+
+Use when the NVIDIA/DXVK path stalls or no GPU path is available:
+
+```sh
+export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json  # Mesa lavapipe
+export LP_NUM_THREADS=$(( $(nproc) > 2 ? $(nproc) - 1 : 1 ))        # llvmpipe workers
+# same Wine 11.22, prefix, full-copy sandbox, DLL overrides and Xvfb as §6
+```
+
+- `vulkaninfo --summary` with that ICD must list `llvmpipe` before launching.
+- `VIDEOGUID` must match the current adapter: back up `Config.ini`, run
+  `GTR2Config.exe`, click OK, keep only the new `VIDEOGUID`, and restore safe
+  `VIDEOMODE` in {0,1}, `VIDEORAM=256` and any dropped fields (G106).
+- Menu navigation works by hover/click (canvas 800x600 mapped to the client);
+  the monitor DRIVE button is canvas (752,550). Startup state is intermittent
+  across launches (occasional box stall or engine-off spawn) - retry DRIVE.
+- `UserData/Log/trace.txt` is **buffered**: never use its tail as a liveness or
+  hang indicator. Use the window screenshot/OCR instead.
+- Verified so far under lavapipe: session load (`PlayerFile::Restart`), cockpit,
+  DRIVE spawn, telemetry attach and movement. A completed lap under software
+  rendering is **not** proven.

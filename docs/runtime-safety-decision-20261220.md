@@ -32,6 +32,7 @@ A run/recheck is allowed when one of:
 ## Resource-limit / safety posture
 
 - No hard runtime attempt-budget cap (G115 policy), but **one runtime launch at a time** only.
+- **Owned PIDs only:** track the `GTR2.exe` PID you launched (or filter by same UID + sandbox path via `/proc/<pid>/status`/`cwd`); never `pgrep/pkill -x GTR2.exe` by name, which can kill another workspace's game.
 - Every launch must pre-register success/failure criteria and a max wall time; kill hung processes (no orphan wineserver/Xvfb on active display left behind).
 - Apply process caps/nice/ionice where available; preserve traces/logs/minidumps/screenshots for evidence.
 - Do not run runtime in parallel with quick/normal/full test tiers or refresh/conversion jobs.
