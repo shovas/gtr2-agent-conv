@@ -371,8 +371,8 @@ class ScgtAiwMappingTest(unittest.TestCase):
         self.assertFalse(v["ok"])
         self.assertTrue(any("prev-link" in p for p in v["problems"]))
         # break score monotonicity by making a later distance smaller
-        self.assertIn("wp_score=(0,24.142)", text)
-        bad2 = text.replace("wp_score=(0,24.142)", "wp_score=(0,1.000)", 1)
+        self.assertIn("wp_score=(1,24.142)", text)
+        bad2 = text.replace("wp_score=(1,24.142)", "wp_score=(1,1.000)", 1)
         v2 = mapping.validate_generated_aiw(bad2)
         self.assertFalse(v2["ok"])
         self.assertTrue(any("non-monotonic" in p for p in v2["problems"]))
@@ -463,6 +463,35 @@ class ScgtAiwMappingTest(unittest.TestCase):
             result = json.loads(buf.getvalue())
             self.assertFalse(result["ok"])
             self.assertTrue(any("prev-link" in p for p in result["problems"]))
+
+    def test_generate_complete_aiw_sector_assignment_by_distance(self):
+        parsed = mapping.parse_old_scgt_aiw(self._make_old_aiw(), "TEST.AIW")
+        text, report = mapping.generate_complete_aiw(parsed, "TEST.AIW")
+        # sector_1/2 are thirds of lap length; waypoint scores should follow distance.
+        s1 = None
+        s2 = None
+        scores = []
+        for line in text.splitlines():
+            if line.startswith("sector_1_length="):
+                s1 = float(line.split("=",1)[1])
+            elif line.startswith("sector_2_length="):
+                s2 = float(line.split("=",1)[1])
+            elif line.startswith("wp_score="):
+                inside = line[line.find("(")+1:line.find(")")]
+                sec, dist = inside.split(",")
+                scores.append((int(sec.strip()), float(dist.strip())))
+        self.assertIsNotNone(s1)
+        self.assertIsNotNone(s2)
+        self.assertGreater(len(scores), 0)
+        for sec, dist in scores:
+            if dist < s1:
+                self.assertEqual(sec, 0, (sec, dist, s1, s2))
+            elif dist < s2:
+                self.assertEqual(sec, 1, (sec, dist, s1, s2))
+            else:
+                self.assertEqual(sec, 2, (sec, dist, s1, s2))
+        # ensure we actually get more than one sector in this sample
+        self.assertGreaterEqual(len({sec for sec,_ in scores}), 2)
 
 
 if __name__ == "__main__":

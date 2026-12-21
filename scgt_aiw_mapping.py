@@ -655,7 +655,13 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
         lines.append(f"wp_dwidth={_fmt_tuple(dwidth)}")
         lines.append("wp_path=(0.0000,0.0000)")
         lines.append("wp_galpha=(0.0000)")
-        lines.append(f"wp_score=(0,{dist:.3f})")
+        if s1 > 0 and dist < s1:
+            sector = 0
+        elif s2 > s1 and dist < s2:
+            sector = 1
+        else:
+            sector = 2
+        lines.append(f"wp_score=({sector},{dist:.3f})")
         lines.append("wp_groove_lat=(0.0000)")
         lines.append("wp_event=(1.000,0,0)")
         lines.append("wp_branchID=(0)")
@@ -682,7 +688,7 @@ def generate_complete_aiw(parsed: dict, source_name: str = "") -> tuple[str, dic
             "wp_dwidth=(road_left,road_right,0,0) conservative placeholder",
             "wp_path=(0,0) no source",
             "wp_galpha=(0) no source",
-            "wp_score sector=0 and lap_distance from cumulative XZ distance",
+            "wp_score sector assigned by distance vs sector_1/2 thirds (heuristic, single main path) and lap_distance from cumulative XZ distance",
             "wp_groove_lat=(0) no source",
             "wp_event=(1,0,0) default",
             "wp_branchID=0 all main path",
