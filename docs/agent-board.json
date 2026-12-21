@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 86,
   "reservations": {},
-  "revision": 188,
+  "revision": 189,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -910,8 +910,10 @@
     },
     "worker-g134-telemetry": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 17:38:59 +0000",
+      "notes": [
+        "Telemetry attach proven under lavapipe; next gap is engine-on/DRIVE spawn before a movement sample."
+      ],
       "role": "worker",
       "started": "2026-12-21 17:38:47 +0000",
       "task": "G134 follow-up: telemetry attach + drive after cockpit entry"
@@ -2359,14 +2361,24 @@
     },
     "WU-85": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "8b8ec260"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 telemetry/drive under lavapipe (640x480, one game instance): after cockpit entry the drive harness attached to the live shared-memory telemetry (base=0x80b0000, name=BMW 320si E90 2008, pos=(38.50,0.34,237.86)) - telemetry works. It aborted with engine not running (rpm=0); ignition+starter keys did not raise rpm. Fixed harness defect: Telem now selects only same-UID GTR2.exe via find_gtr2_pid/_same_uid with --pid override (previously picked another user process -> /proc/<pid>/mem PermissionError). New tests/test_gtr2_drive_linux.py (4 tests) added to quick tier. Quick tier 589 tests/66 modules, 0 failures, 1 skipped, 175.1 s (count guard briefly failed before docs updated; rerun OK). Evidence runtime-evidence/g134-lavapipe-telemetry-attach-20261221/ (manifest synced)."
+      ],
       "owner": "worker-g134-telemetry",
       "review": null,
       "scope": "Fix harness owned-PID selection; run drive in lavapipe session",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 17:38:59 +0000",
+        "board_revision": 189,
+        "commit": "8b8ec260",
+        "evidence": "G134 telemetry/drive under lavapipe (640x480, one game instance): after cockpit entry the drive harness attached to the live shared-memory telemetry (base=0x80b0000, name=BMW 320si E90 2008, pos=(38.50,0.34,237.86)) - telemetry works. It aborted with engine not running (rpm=0); ignition+starter keys did not raise rpm. Fixed harness defect: Telem now selects only same-UID GTR2.exe via find_gtr2_pid/_same_uid with --pid override (previously picked another user process -> /proc/<pid>/mem PermissionError). New tests/test_gtr2_drive_linux.py (4 tests) added to quick tier. Quick tier 589 tests/66 modules, 0 failures, 1 skipped, 175.1 s (count guard briefly failed before docs updated; rerun OK). Evidence runtime-evidence/g134-lavapipe-telemetry-attach-20261221/ (manifest synced).",
+        "result": "G134 telemetry/drive under lavapipe (640x480, one game instance): after cockpit entry the drive harness attached to the live shared-memory telemetry (base=0x80b0000, name=BMW 320si E90 2008, pos=(38.50,0.34,237.86)) - telemetry works. It aborted with engine not running (rpm=0); ignition+starter keys did not raise rpm. Fixed harness defect: Telem now selects only same-UID GTR2.exe via find_gtr2_pid/_same_uid with --pid override (previously picked another user process -> /proc/<pid>/mem PermissionError). New tests/test_gtr2_drive_linux.py (4 tests) added to quick tier. Quick tier 589 tests/66 modules, 0 failures, 1 skipped, 175.1 s (count guard briefly failed before docs updated; rerun OK). Evidence runtime-evidence/g134-lavapipe-telemetry-attach-20261221/ (manifest synced)."
+      }
     }
   }
 }
