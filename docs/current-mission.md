@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **ACTIVE PLAN — updated 2026-12-20 03:00:00 -0500** — investigation complete; G130 next-mission plan published for unblocked offline work while runtime is down (N32 AIW semantics, N13 offline validation, G102 static RE, N19/N20 maintenance, budget language removal)
+Status: **ACTIVE PLAN — updated 2026-12-20 21:30:00 -0500** — investigation complete; G130 offline plan executing (WU-52..WU-65 accepted, board rev 141); G131 published: AIWhelp.txt field semantics recovered, two generated-AIW defects identified (wp_dwidth invariant, WP_PTRS C field); runtime blocked on NVIDIA driver regression (G129 user decision pending)
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -5799,11 +5799,13 @@ each verified change; commit coherent changes; push only on fresh explicit promp
 
 ---
 
-## 13.5 Current offline plan (G130, 2026-12-20 03:00 -0500)
+## 13.5 Current offline plan (G130 + G131, updated 2026-12-20 21:30 -0500)
 
 Runtime environment is down (NVIDIA driver 580.196.07 -> 580.196.11 regression; busy Wine IPC loop; G129 requests user authorization for downgrade). All offline conversion work that is unblocked has a plan; execution order below. Budgets retired per user directive (G115): investigations stop only when out of ideas or genuinely blocked.
 
-1. **P1 N32 AIW semantic reverse-engineering** (highest value): build semantic validator; derive `wp_score` sector/checkpoint, `wp_dwidth`, `WP_PTRS[2]`, PITS structure from Rosetta-stone corpora (F1C/NT2004/stock GTR2). Reduce fabricated fields in `generate_complete_aiw()`. Done-when: all 27 SCGT AIWs pass structural + semantic validation.
+**Progress 2026-12-20 (WU-52..WU-65 accepted, board rev 141):** P1 validator (`validate_generated_aiw`) + opt-in `--generate-aiw` wiring + CLI (`--generate-complete-member`, `--validate-aiw-file`) + `wp_score` sector heuristic + 27/27 bulk validation shipped; `runtime_harness.py` preflight classifier, safety/negative-results records, doc accuracy passes done. **G131** recovered full field semantics from original Guitarmaen `AIWhelp.txt` and identified two defects in `generate_complete_aiw()`: `wp_dwidth=(w0,w1,0,0)` violates the target invariant `d0>=w2 & d1>=w3` (stock GTR2 668/668; fix `d0=w2, d1=w3`), and `WP_PTRS` C=next is refuted (stock main-path C=-1 at 555/668; fix C=-1). Sector heuristic triple-confirmed (AIWhelp + F1C 72,605/72,656 + stock 667/668).
+
+1. **P1 N32 AIW semantic reverse-engineering** (highest value, IN PROGRESS): semantic validator done; sector done; **remaining per G131**: fix `wp_dwidth` invariant, fix `WP_PTRS` C=-1, label fabricated fields with AIWhelp-derived semantics, cite `AIWhelp.txt` in `format-findings.md`/knowledge topics, PITS structure validation. Done-when: all 27 SCGT AIWs pass structural + semantic validation including the two new invariants.
 2. **P4 N19 test-tier maintenance**: refresh counts/measurements; audit 8 quick skips.
 3. **P5 N20 historical path audit**: rewrite stale `${TMPDIR:-/tmp}/opencode` refs to archive paths.
 4. **P6 budget language removal**: drop attempt-budget hard-gate language from mission/AGENTS/testing-protocol (keep durations as measurements).
