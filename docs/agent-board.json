@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 75,
   "reservations": {},
-  "revision": 164,
+  "revision": 165,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -386,8 +386,11 @@
     },
     "planner-review-wu67-74-g133": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 05:44:52 +0000",
+      "notes": [
+        "WU-67..WU-74 all accepted (rev 164). G133 published (77e9a1a): R1 software-Vulkan lavapipe DXVK control (VK_DRIVER_FILES=lvp_icd.x86_64.json; Wine 11.22 modern WoW64 64-bit unix libs; wined3d proved no hang) and O1 N32 auto-AIW resolution via SCN DescFile wet rule (24/160 -> 160/160). Mission 13.5 + header updated; tests 11/11 OK; pre_push_check PASS. No push.",
+        "G133 ACTIVE published; WU-67..74 accepted. No push."
+      ],
       "role": "planner",
       "started": "2026-12-21 05:43:45 +0000",
       "task": "Review WU-67..WU-74 batch, research runtime and N32 opportunities, publish G133, update mission 13.5"
