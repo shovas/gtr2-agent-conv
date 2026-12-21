@@ -459,3 +459,25 @@ the small overlay; rebuild command is in
 - Evidence: archive `cleanup-history/scratch_staging_20261218.json` (names,
   mtimes, bytes, files, sample children, before/after df); archive synced
   2,584 entries / 1,035,365,877 bytes. Remaining: user review/deletion.
+
+### /tmp/opencode reference audit (2026-12-20)
+
+- Trigger: N20 remaining item "thorough archive-path rewrite of old
+  `${TMPDIR:-/tmp}/opencode` evidence references".
+- Method: extracted every `/tmp/opencode...` token from `docs/**/*.md` and
+  `knowledge/**/*.md` (220 references) and checked each against the live
+  filesystem, then classified every absent path by context.
+- Result: 33 unique absent paths, all intentional:
+  - 9 placeholder/brace examples (e.g. `/tmp/opencode/gtr2_standalone_{sandbox,prefix}`,
+    `/tmp/opencode/...`);
+  - 2 command output paths (`import` screenshot, `--json` probe output);
+  - 22 historical snapshot/guidance/changelog records (deleted-scratch records
+    in this file, `knowledge/CHANGELOG.md` batch outputs, planner guidance).
+- No live evidence reference is dead. The preserved runtime keep set
+  (`gtr2_standalone_prefix`, `gtr2_standalone_sandbox`, `umu-gtr2`,
+  `gtr2_gpu_probe`, `nvidia-580.196.07-extract`, `gtr2_runtime_overlay`)
+  exists.
+- Decision: no rewrite. Per `AGENTS.md`, history and historical
+  archive/evidence records are preserved; paths recorded as deleted scratch
+  stay recorded as deleted (retargeting them would falsify the record), and
+  command examples keep generic output paths.

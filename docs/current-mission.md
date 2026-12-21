@@ -3965,7 +3965,7 @@ protocol drift recur. Full tier is explicit-only; quick/normal counts change.
 mode/duration/test/failure counts; no silent tier escalation; docs match actual
 counts. **Budget**: ongoing per task.
 
-#### N20 — Documentation/dashboard/evidence truth pass + consistency guards (P1) — PARTIAL: dashboard stale claims refreshed + guard tests added; remaining historical docs/path audit pending
+#### N20 — Documentation/dashboard/evidence truth pass + consistency guards (P1) — DONE 2026-12-20: 2026-12-15 truth pass + /tmp/opencode reference audit complete (no rewrite warranted); optional checks remain optional
 
 **Why**: Investigation found stale claims in current docs/dashboard and old
 scratch paths; docs accuracy completes tasks per `AGENTS.md`.
@@ -3981,6 +3981,15 @@ historical, updated `full-conversion-plan.md` GSC/SCGT vehicle rows and
 SCE-blocked paragraph in `open-issues-research.md`, and refreshed `next-plan.md`
 baseline note/redirect. Remaining: thorough archive-path rewrite of old
 `${TMPDIR:-/tmp}/opencode` evidence references and optional docs consistency checks.
+
+**Progress 2026-12-20 (remaining audit resolved)**: audited all 220
+`/tmp/opencode` references in `docs/**/*.md` + `knowledge/**/*.md`; only 33
+unique paths are absent and all are intentional (9 placeholder/glob, 2 command
+output paths, 22 historical snapshot/guidance/changelog records). No live
+evidence path is dead; the runtime keep set exists. No rewrite applied because
+AGENTS.md preserves history/historical records and retargeting deleted-scratch
+entries would falsify them. Details `docs/tmpdir-policy.md`; no further N20
+work item remains (optional consistency checks stay optional).
 
 **Steps**:
 1. Refresh `conversion_status.py` entries against current verified state:
