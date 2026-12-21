@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 65,
+  "next_unit": 66,
   "reservations": {},
-  "revision": 137,
+  "revision": 138,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -652,6 +652,14 @@
       "role": "worker",
       "started": "2026-12-21 00:16:44 +0000",
       "task": "G130 P1 offline: SCGT AIW mapping CLI generate-complete option"
+    },
+    "worker-g130-p1sec": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 01:34:57 +0000",
+      "task": "G130 P1: evidence-backed SCGT AIW sector assignment for single-path generator"
     },
     "worker-g130-p1val": {
       "claims": [],
@@ -1523,6 +1531,17 @@
         "evidence": "G130 doc accuracy: updated N32 status line to reflect opt-in experimental AIW generator (offline structural+semantic checks 27/27 track AIWs, fabricated fields documented) while keeping runtime/semantic unvalidated and G129 blocker explicit. tests.test_docs_consistency 12/12 OK.",
         "result": "G130 doc accuracy: updated N32 status line to reflect opt-in experimental AIW generator (offline structural+semantic checks 27/27 track AIWs, fabricated fields documented) while keeping runtime/semantic unvalidated and G129 blocker explicit. tests.test_docs_consistency 12/12 OK."
       }
+    },
+    "WU-65": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g130-p1sec",
+      "review": null,
+      "scope": "Assign wp_score sector by distance (0/1/2) using sector_1/2 lengths; add tests",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
