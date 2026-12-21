@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 82,
   "reservations": {},
-  "revision": 180,
+  "revision": 181,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -850,8 +850,10 @@
     },
     "worker-g134-navrace": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 17:06:39 +0000",
+      "notes": [
+        "No session; high run-to-run variance documented. Next: instrument the startup race (e.g., repeat runs with state snapshots) rather than blind navigation."
+      ],
       "role": "worker",
       "started": "2026-12-21 17:06:27 +0000",
       "task": "G134 follow-up: corrected foreground nav driver"
@@ -2235,14 +2237,24 @@
     },
     "WU-81": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "a77b81a6"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 corrected nav driver run (lavapipe R2 config, 640x480, one game instance): after fixing XTestFakeRelativeMotionEvent argtypes the full sequence (Return, click RACE WEEKEND, relative jiggle, hover CONTINUE, Return, click CONTINUE) was delivered, but UI step diffs were negligible (43/36/38/35 px) and no session loaded. End profile: 6.3% CPU, main thread in enumerate_key, trace 188 lines - unlike earlier ~98% render-loop runs; a prior RACE WEEKEND click had changed ~57,750 px, so startup/UI state is intermittent (startup race). Evidence runtime-evidence/g134-nav-race-20261221/ (manifest synced). Cleanup: GTR2 killed, Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-navrace",
       "review": null,
       "scope": "Fixed XTest argtypes; full key/click sequence; per-step screenshots",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 17:06:39 +0000",
+        "board_revision": 181,
+        "commit": "a77b81a6",
+        "evidence": "G134 corrected nav driver run (lavapipe R2 config, 640x480, one game instance): after fixing XTestFakeRelativeMotionEvent argtypes the full sequence (Return, click RACE WEEKEND, relative jiggle, hover CONTINUE, Return, click CONTINUE) was delivered, but UI step diffs were negligible (43/36/38/35 px) and no session loaded. End profile: 6.3% CPU, main thread in enumerate_key, trace 188 lines - unlike earlier ~98% render-loop runs; a prior RACE WEEKEND click had changed ~57,750 px, so startup/UI state is intermittent (startup race). Evidence runtime-evidence/g134-nav-race-20261221/ (manifest synced). Cleanup: GTR2 killed, Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12.",
+        "result": "G134 corrected nav driver run (lavapipe R2 config, 640x480, one game instance): after fixing XTestFakeRelativeMotionEvent argtypes the full sequence (Return, click RACE WEEKEND, relative jiggle, hover CONTINUE, Return, click CONTINUE) was delivered, but UI step diffs were negligible (43/36/38/35 px) and no session loaded. End profile: 6.3% CPU, main thread in enumerate_key, trace 188 lines - unlike earlier ~98% render-loop runs; a prior RACE WEEKEND click had changed ~57,750 px, so startup/UI state is intermittent (startup race). Evidence runtime-evidence/g134-nav-race-20261221/ (manifest synced). Cleanup: GTR2 killed, Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
