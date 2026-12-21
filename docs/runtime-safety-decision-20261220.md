@@ -25,7 +25,7 @@ A single recheck run is allowed only after one of:
 | 32-bit mesa + wined3d (G129) | BAD (no-render) | Same no-render outcome; `.HDC` nonfatal (G134 A1). |
 | lavapipe (software Vulkan) + DXVK, R1 (G133) | BAD (no session) | No busy loop; `VidMan::Enter` -> `Game::Exit` with auto `GTR2Config.exe`; `.HDC` nonfatal (G134 A1). |
 | lavapipe + DXVK identity override, R3a (G134) | BAD (no session) | `customVendorId/DeviceId` ineffective (reported 0x1002/0x73df); same `VidMan::Enter` exit. |
-| lavapipe + GTR2Config-saved `VIDEOGUID`, R2 (G134) | BAD (stall) | Video device+swapchain created; trace passes `VidMan::Enter`/`Game::Setup`/`Options::Setup` then busy loop (~94% CPU), 300 s timeout, no session. |
+| lavapipe + GTR2Config-saved `VIDEOGUID`, R2 (G134) | PARTIAL->SESSION LOADED (2026-12-21) | Video device+swapchain created; menu navigation via click/hover; CONTINUE leads to `PlayerFile::Restart()` (240-line trace, LOADING screen) in a follow-through run. Driving/telemetry unproven; earlier 300 s no-session runs were menu-idle + trace buffering. |
 | UMU-Proton fallback (G127A/G128) | BLOCKED (local state) | stale steamrt4 symlink repaired then umu-run failed (`toolmanifest.vdf` missing after recreate); original symlink restored. |
 | Standalone Wine 11.22 + DXVK, NVIDIA 580.196.11 (2026-12-16 proof; driver version corrected by G134) | GOOD (historical) | 15/15 probes passed; Ferrari 360 drove 1093m. Not reproduced on current host. |
 

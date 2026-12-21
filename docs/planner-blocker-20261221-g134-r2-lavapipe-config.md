@@ -212,3 +212,25 @@ deterministic menu state. Evidence archived in
 `nav_driver.py`, `result.txt`, `run.log`). Cleanup: GTR2 killed by the script;
 Xvfb `:81` and the prefix wineserver stopped afterwards.
 
+## Breakthrough 2026-12-21 - session loaded under lavapipe
+
+A repeated-launch comparison (2 runs, identical fixed-timeline driver) and one
+follow-through run:
+
+- Both comparison runs: the RACE WEEKEND click was responsive (~58,300 px
+  change under the 800x600 canvas mapping) and the CONTINUE click changed
+  ~56,681 px; `trace.txt` advanced from 192 to 203 lines
+  (`Game::Init` / `VidMan::Init`).
+- Follow-through run: 204 lines right after CONTINUE; at t=15 s **240 lines and
+  `PlayerFile::Restart()` present** (`SESSION REACHED`); the screenshot is the
+  GTR2 **"LOADING..."** screen; process ~49.8% CPU; main thread in
+  `NtWaitForAlertByThreadId`.
+
+**Conclusion:** the earlier "stall" was menu-idle plus trace buffering, and a
+session **does load** under lavapipe at 640x480 with the GTR2Config-derived
+`VIDEOGUID`. Runtime validation can resume (enter the session/DRIVE, then N32
+SCGT smoke, N17/N18, N13 HAT, G102 candidates). Driving/telemetry/playability is
+still unproven. Evidence
+`runtime-evidence/g134-lavapipe-session-load-20261221/` (`trace.txt`,
+`f_follow_1.png` loading screen, `follow.log`, `state.txt`).
+
