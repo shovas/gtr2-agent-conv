@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 100,
   "reservations": {},
-  "revision": 217,
+  "revision": 218,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -405,6 +405,14 @@
       "role": "planner",
       "started": "2026-12-21 06:09:53 +0000",
       "task": "Review WU-75/WU-76, investigate runtime premise and VidMan failure, publish G134, update mission 13.5"
+    },
+    "planner-review-wu77-99-g135": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-21 20:10:08 +0000",
+      "task": "Review WU-77..WU-99 (G134 lavapipe runtime breakthrough + lap attempts), publish G135 mission update"
     },
     "planner-scgt-followup": {
       "claims": [],
@@ -2341,7 +2349,13 @@
         "G134 runtime executed 2026-12-21 (one GTR2 run per variable, pre-registered; no mixed variables per run): R2 GTR2Config saved VIDEOGUID 6173656D-3632-312E-2E31-000000000000 (plus unsafe VIDEOMODE=2/VIDEORAM=-10 which were NOT kept; game used backup config + only VIDEOGUID). DXVK created full GTR2 device+1280x1024 swapchain; trace passed VidMan::Enter/Game::Setup/Options::Setup then busy loop ~94% CPU, RUN_EXIT=124 after 300s, no session. R3a identity override reported custom desc but vendor/device stayed 0x1002/0x73df; trace VidMan::Enter -> Game::Exit. R3b offline: working trace proceeds Options::Setup -> SpecialFX::Setup; R2 stalls immediately after Options::Setup. Premise corrections (Part D): .HDC nonfatal; archived working Dec16-18 logs report NVIDIA 580.196.11; G129 superseded. Docs+CHANGES committed. No further run pre-registered; next bounded diagnostic would be an in-loop stack sample, not another identical launch."
       ],
       "owner": "worker-g134-r2r3",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "ce5e4d5",
+        "evidence": "Independent: report docs/planner-blocker-20261221-g134-r2-lavapipe-config.md read; R2/R3a pre-registered one-variable runs recorded; GTR2Config saved VIDEOGUID 6173656D-... (mesa-26.1.1); game used backup Config.ini with only VIDEOGUID replaced; R3a override ineffective (vendor/device stayed 0x1002/0x73df); Part D docs corrections present in diff.",
+        "verdict": "accepted"
+      },
       "scope": "One pre-registered GTR2 run per variable; Config.ini diff; docs corrections",
       "status": "complete",
       "verification": {
@@ -2362,7 +2376,13 @@
         "G134 follow-up runtime diagnostic (one game instance, 640x480 private Xvfb, R2 Config/GUID, lavapipe): 300 s sampled run showed trace.txt buffered at 192 lines while the GTR2 main menu rendered (38k-45k colors, animating) at ~90-95% CPU; main thread alternated Wine server wait/NtYieldExecution/NtUserPeekMessage; strace 6 s: rt_sigprocmask 1667/read 849/write 521/getrusage 284/writev 313/futex 283/sched_yield 142. Return navigated main menu -> single-player -> Race Weekend summary (Velopark); afterwards UI input produced no pixel change. Absolute XTest mouse unreliable (relative DirectInput). Conclusion: trace tail is not a hang indicator; it is an interactive render state. No processes left; Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12. Evidence values recorded in docs/planner-blocker-20261221-g134-r2-lavapipe-config.md (screenshots not archived - deviation noted)."
       ],
       "owner": "worker-g134-menu",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "3b02912",
+        "evidence": "Independent: menu diagnostic recorded (trace 192 lines while main menu rendered 38k-45k colors at ~90-95% CPU; main thread in Wine message pump) - key root-cause evidence; values recorded in report (screenshots not archived per deviation).",
+        "verdict": "accepted"
+      },
       "scope": "640x480 sampled run; stack samples, strace, OCR, keyboard navigation",
       "status": "complete",
       "verification": {
@@ -2383,7 +2403,13 @@
         "G134 follow-up one bounded keyboard-only run on lavapipe R2 config (640x480): Return/Return/Tab/Return/Down/Return/Space with per-step screenshots never left the single-player menu screens (summary required a hovered RACE WEEKEND item in the earlier run). End state: ~98.6% CPU, trace buffered at 192 lines, main thread in Wine server call (NtReleaseMutant), llvmpipe raster threads; strace 8s rt_sigprocmask 6943/writev 1323/read 3578/write 2148/futex 1108/getrusage 1119/sched_yield 559. No session; post-summary freeze not re-reached. Evidence archived runtime-evidence/g134-kb-nav-20261221/ (manifest synced). Cleanup: GTR2 killed, Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-kb",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "17690fb",
+        "evidence": "Independent: keyboard-only nav run recorded as negative in blocker report + negative-results-index (needs hovered item; do-not-repeat entry present).",
+        "verdict": "accepted"
+      },
       "scope": "Return/Tab/Down/Space sequence with per-step screenshots; stack+strace at end",
       "status": "complete",
       "verification": {
@@ -2404,7 +2430,13 @@
         "G134 relative-mouse lavapipe attempt (640x480, R2 config, one game instance): driver aborted after first screenshot (helper error; stderr lost because detached), so no hover/click sequence was delivered. End profile unchanged: ~98.9% CPU, trace buffered at 192 lines, main thread Wine server call (NtReleaseMutant), llvmpipe raster; strace 8s rt_sigprocmask 7021/writev 1336/read 3617/write 2174/futex 1123/getrusage 1122/sched_yield 561. No session. Evidence runtime-evidence/g134-relmouse-20261221/ (rel_0.png, result.txt, run.log, rel_run.sh); manifest synced. tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-relmouse",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "27158008",
+        "evidence": "Independent: relative-mouse attempt abort recorded (helper error; no evidence); no-repeat guidance present.",
+        "verdict": "accepted"
+      },
       "scope": "XTestFakeRelativeMotionEvent hover/activate with per-step screenshots",
       "status": "complete",
       "verification": {
@@ -2425,7 +2457,13 @@
         "G134 corrected nav driver run (lavapipe R2 config, 640x480, one game instance): after fixing XTestFakeRelativeMotionEvent argtypes the full sequence (Return, click RACE WEEKEND, relative jiggle, hover CONTINUE, Return, click CONTINUE) was delivered, but UI step diffs were negligible (43/36/38/35 px) and no session loaded. End profile: 6.3% CPU, main thread in enumerate_key, trace 188 lines - unlike earlier ~98% render-loop runs; a prior RACE WEEKEND click had changed ~57,750 px, so startup/UI state is intermittent (startup race). Evidence runtime-evidence/g134-nav-race-20261221/ (manifest synced). Cleanup: GTR2 killed, Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-navrace",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "a77b81a6",
+        "evidence": "Independent: corrected foreground nav run recorded (startup/UI variance 43px vs 57,750px change; 6.3% CPU enumerate_key); evidence archived g134-nav-race-20261221.",
+        "verdict": "accepted"
+      },
       "scope": "Fixed XTest argtypes; full key/click sequence; per-step screenshots",
       "status": "complete",
       "verification": {
@@ -2446,7 +2484,13 @@
         "G134 startup-race instrumentation (lavapipe R2 config, 640x480, sequential one-instance runs): two identical fixed-timeline launches both showed responsive RACE WEEKEND (~58,300 px) and CONTINUE (~56,681 px) clicks with trace advancing 192 -> 203 lines (Game::Init/VidMan::Init). A follow-through run reached PlayerFile::Restart (240-line trace, GTR2 LOADING screenshot, ~49.8% CPU, main thread NtWaitForAlertByThreadId) - first session load under lavapipe. Conclusion: earlier stall was menu-idle + trace buffering, not a hang. Driving/telemetry/playability still unproven. Evidence runtime-evidence/g134-lavapipe-session-load-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-session",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "411c169f",
+        "evidence": "Independent: fixed-timeline runs reached PlayerFile::Restart (240-line trace, LOADING screen) - breakthrough entry in negative-results + report; evidence g134-lavapipe-session-load-20261221.",
+        "verdict": "accepted"
+      },
       "scope": "Two fixed-timeline comparison launches + follow-through run to session load",
       "status": "complete",
       "verification": {
@@ -2467,7 +2511,13 @@
         "G134 session-entry attempt under lavapipe (640x480, one game instance): CONTINUE -> PlayerFile::Restart in 13 s, then 180 s of polling every 10 s. Trace frozen at 240 lines; mon_01/mon_10/mon_18 byte-identical GTR2 LOADING screen (8,461 colors, mean 0.057); OCR found no monitor/DRIVE text; process alive ~21.3% CPU. No session entry/telemetry. Next: monitor default Return action or DRIVE identification from the rendered frame. Evidence runtime-evidence/g134-lavapipe-loading-stall-20261221/ (manifest synced). Deviation recorded: run script killed GTR2.exe by name; future scripts must filter by owned sandbox path/PID. tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-drive",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "60811710",
+        "evidence": "Independent: post-Restart loading poll recorded; deviation noted pgrep -x GTR2.exe killed another workspace GTR2 -> requires owned-PID rule (G135).",
+        "verdict": "accepted"
+      },
       "scope": "Poll monitor screen after PlayerFile::Restart; locate/click DRIVE",
       "status": "complete",
       "verification": {
@@ -2488,7 +2538,13 @@
         "G134 cockpit session entry under lavapipe (640x480, one game instance): after PlayerFile::Restart (6 s post-CONTINUE) the monitor was up (19,348 colors mean 0.309); Return changed 6,876 px (highlight), second Return 20 px; a center click (canvas 400,300) changed 73,299 px and produced a live cockpit view in the pit lane (PIT OUT, gear 1, driver A. Priaux; archived center_click.png). trace.txt stayed buffered at 240 lines, so screenshots are authoritative. Driving input/telemetry/lap still unproven; G102 open. Evidence runtime-evidence/g134-lavapipe-session-entry-20261221/ (manifest synced). Owned PID killed by path filter; prefix wineserver stopped. tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-cockpit",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "90885a6f",
+        "evidence": "Independent: cockpit session entry recorded (monitor Return + center click; screenshot center_click.png in g134-lavapipe-session-entry-20261221).",
+        "verdict": "accepted"
+      },
       "scope": "Monitor default Return + center click after PlayerFile::Restart; screenshot evidence",
       "status": "complete",
       "verification": {
@@ -2509,7 +2565,13 @@
         "G134 telemetry/drive under lavapipe (640x480, one game instance): after cockpit entry the drive harness attached to the live shared-memory telemetry (base=0x80b0000, name=BMW 320si E90 2008, pos=(38.50,0.34,237.86)) - telemetry works. It aborted with engine not running (rpm=0); ignition+starter keys did not raise rpm. Fixed harness defect: Telem now selects only same-UID GTR2.exe via find_gtr2_pid/_same_uid with --pid override (previously picked another user process -> /proc/<pid>/mem PermissionError). New tests/test_gtr2_drive_linux.py (4 tests) added to quick tier. Quick tier 589 tests/66 modules, 0 failures, 1 skipped, 175.1 s (count guard briefly failed before docs updated; rerun OK). Evidence runtime-evidence/g134-lavapipe-telemetry-attach-20261221/ (manifest synced)."
       ],
       "owner": "worker-g134-telemetry",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "8b8ec260",
+        "evidence": "Independent: Telem same-UID PID selection + --pid tests added in 8b8ec260; targeted tests.test_gtr2_drive_linux OK; telemetry attach verified under lavapipe.",
+        "verdict": "accepted"
+      },
       "scope": "Fix harness owned-PID selection; run drive in lavapipe session",
       "status": "complete",
       "verification": {
@@ -2530,7 +2592,13 @@
         "G134 verified movement under lavapipe (640x480): after DRIVE click at true canvas position (752,550) (root 602,440) the car spawned engine-running and gtr2_drive_linux.py logged 45 s of valid telemetry (base=0x80d0000, name=BMW 320si E90 2008, 2000+ samples), gear 1, rpm 768->1863, speed 0.7-5.1 m/s, position (38.49,237.82)->(16.98,61.39) = ~178 m through box/merge/pit phases. Added engine-off in-car start fallback to harness. Quick tier 589/66, 0 failures, 1 skipped, 180.0 s. Evidence runtime-evidence/g134-lavapipe-drive-movement-20261221/ (manifest synced)."
       ],
       "owner": "worker-g134-movement",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "c7e8498e",
+        "evidence": "Independent: DRIVE click at canvas (752,550) spawned engine-running; 45 s valid telemetry/178 m movement recorded; evidence g134-lavapipe-drive-movement-20261221.",
+        "verdict": "accepted"
+      },
       "scope": "Correct DRIVE click, drive harness run, movement telemetry evidence",
       "status": "complete",
       "verification": {
@@ -2551,7 +2619,13 @@
         "G134 full-lap attempt under lavapipe (420 s harness run): drove 159 s with valid telemetry (7,400 samples, BMW 320si E90 2008), pit exit -> main lap=0 at t=158.8, then aborted with a genuine corridor violation (off_track_corridor, phase=main, k=98, side=left, lat=11.39 m vs half_width 9.00 + margin 2.0, excess 2.39). No completed lap. Driver robustness under software rendering is the remaining gap, not runtime/load. Evidence runtime-evidence/g134-lavapipe-lap-attempt-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-lap",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "cf83257f",
+        "evidence": "Independent: 420 s harness run drove 159 s, pit exit -> main at t=158.8, off_track_corridor k=98 (lat 11.39 vs 9.00) recorded; evidence g134-lavapipe-lap-attempt-20261221.",
+        "verdict": "accepted"
+      },
       "scope": "420 s harness run on the verified path; record lap/telemetry outcome",
       "status": "complete",
       "verification": {
@@ -2572,7 +2646,13 @@
         "G134 AI-control attempt under lavapipe (640x480, one game instance): scratch PLR No AI Control=0, DRIVE spawn, then Toggle AI Control key (i). Telemetry over 240 s stayed stationary: lap=0 gear=0 rpm=1857 v=0.00 pos=(38.5,237.9) at every 2 s sample. AI control did not engage/drive; harness-driven path remains the only movement source. Evidence runtime-evidence/g134-lavapipe-ai-control-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-aictl",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "59c99705",
+        "evidence": "Independent: AI-control attempt negative recorded (No AI Control=0, toggle i, stationary 240 s); negative-results entry present.",
+        "verdict": "accepted"
+      },
       "scope": "No AI Control=0 + Toggle AI Control key; telemetry sampling",
       "status": "complete",
       "verification": {
@@ -2593,7 +2673,13 @@
         "G134 slowed lap attempt: added --speed-scale (scale_speed_profile helper + tests) to the drive harness. A 0.7-scale run aborted with FAILURE reason=stalled phase=box pos=(38.3,237.2) at t=8.0, before the k=98 corner; no lap. So speed scaling did not produce a lap and is not proven safe for the box phase. Quick tier 590/66, 0 failures, 1 skipped, 172.1 s. Evidence runtime-evidence/g134-lavapipe-slow-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-slowlap",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "c2633739",
+        "evidence": "Independent: --speed-scale helper scale_speed_profile + tests (tests.test_runtime_harness OK); 0.7 run box-stall recorded; negative-results entry present.",
+        "verdict": "accepted"
+      },
       "scope": "Add --speed-scale + tests; run 0.7 scale lap attempt",
       "status": "complete",
       "verification": {
@@ -2615,7 +2701,13 @@
         "G134 targeted cap-window: added --cap-window k:radius:factor with apply_cap_window/parse_cap_window tests (quick 592/66, 0 failures, 1 skipped, 176.4 s). Lap attempt with 98:10:0.55 reached the main lap at t=151.2 but failed at the same k=98 corridor (lat 11.00 vs half_width 9.00 + margin 2.0, excess 2.00; marginal improvement from 11.39). Conclusion: speed scaling alone is not the fix; next lever is steering/lookahead or racing-line target. Evidence runtime-evidence/g134-lavapipe-capwindow-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-capwin",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "0b0a430b",
+        "evidence": "Independent: --cap-window helpers apply_cap_window/parse_cap_window + tests OK; k=98 failure at lat 11.00 vs 9.00 recorded; negative entry present.",
+        "verdict": "accepted"
+      },
       "scope": "Apply local cap at k=98 and rerun lap on lavapipe path",
       "status": "complete",
       "verification": {
@@ -2637,7 +2729,13 @@
         "G134 merge_main fix verified on the lavapipe path: added merge_main phase after pit exit (wide pit-style corridor margin, capped speed, until lateral to main <= max(3 m, half/2) or 15 s) + corridor test. Quick tier 593/66, 0 failures, 1 skipped, 174.0 s. Lap run: pit exit -> main merge at t=159.6, merged to main at t=162.6 lat=3.4 (previous k=98 corridor FAILURE gone); then aborted at t=192 on telemetry_invalid:frozen_position_while_moving_window (speed=6.8, disp=0.00, dt=1.19) - likely low-FPS position lag or wall wedge, blocked before unstick recovery. Next: widen window at low FPS or route to unstick. Evidence runtime-evidence/g134-lavapipe-mergemain-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-mergemain",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "767faf24",
+        "evidence": "Independent: merge_main phase + corridor test OK (43 targeted tests pass); merge lat 3.4 verified; frozen_position_while_moving window surfaced (documented).",
+        "verdict": "accepted"
+      },
       "scope": "Verify merge_main fix on lavapipe lap run",
       "status": "complete",
       "verification": {
@@ -2659,7 +2757,13 @@
         "G134 frozen-position window: widened TelemetryWindowValidator 0.6 -> 2.0 s with a pure lag-vs-freeze test (quick 594/66, 0 failures, 1 skipped, 182.6 s). Lap rerun merged to main at t=154.8 lat=3.8 then failed on frozen_position_while_moving_window speed=10.9 disp=0.00 dt=3.99 - a real 4 s position freeze, not low-FPS lag. Harness unstick requires speed<0.4 so it cannot recover; next fix is routing the frozen condition to unstick. Evidence runtime-evidence/g134-lavapipe-frozenpos-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-frozen",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "5e6672ec",
+        "evidence": "Independent: TelemetryWindowValidator default 0.6->2.0 + pure lag-vs-freeze test reviewed; real 4 s zero-displacement freeze recorded (validator works as intended); note G135 asks frozen events remain reported.",
+        "verdict": "accepted"
+      },
       "scope": "Widen window, add pure test, rerun lavapipe lap",
       "status": "complete",
       "verification": {
@@ -2681,7 +2785,13 @@
         "G134 unstick routing: frozen-position window problems are now nonfatal and wedge_condition treats frozen-at-speed as a wedge (pure helper + test; quick 595/66, 0 failures, 1 skipped, 172.0 s). The lap attempt could not exercise it: the DRIVE click produced an engine-off car (start rpm=0; in-car fallback rpm=0), the recurring spawn/UI variance, so the harness aborted at start. Evidence runtime-evidence/g134-lavapipe-unstick-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-unstick",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "6fedfacb",
+        "evidence": "Independent: frozen-position window problems routed to unstick via wedge_condition + pure helper/test reviewed; lap run not exercised due to spawn variance; G135 asks to keep frozen events recorded/non-silent.",
+        "verdict": "accepted"
+      },
       "scope": "Route frozen position to unstick, test, rerun lap",
       "status": "complete",
       "verification": {
@@ -2702,7 +2812,13 @@
         "G134 DRIVE-retry lap (lavapipe, 640x480): engine retry succeeded (first telemetry rpm=1857), merge verified again at t=161.0 lat=3.5, but the driver overshot at k=129 on the right (lat -8.68 vs half_width 6.47, excess 2.21 m) and aborted at t=192.7. No frozen-position wedge, so unstick was not exercised. Quick tier 595/66 green for the routing change. Next tune: corridor counter-steer or near-edge speed. Evidence runtime-evidence/g134-lavapipe-retry-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-retry",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "cf73c3a6",
+        "evidence": "Independent: DRIVE-retry lap reached main merged lat 3.5 then off-track k=129 (lat -8.68 vs 6.47) recorded; evidence g134-lavapipe-retry-lap-20261221.",
+        "verdict": "accepted"
+      },
       "scope": "Retry DRIVE until engine-running; run harness; record result",
       "status": "complete",
       "verification": {
@@ -2724,7 +2840,13 @@
         "G134 strengthened counter-steer (0.6 gain/0.8 clamp + 70% near-edge cap): quick 596/66, 0 failures, 1 skipped, 180.2 s (pinned harness expectation updated, direction/strength tests added). Lap run: engine-running spawn via retry, merge verified lat=3.6, then UNSTICK #1 ran at k=129 (reverse 2.0 s) but the car did not move -> FAILURE no_progress_after_unstick. The frozen/wedge routing is now verified at runtime, but the k=129 wedge is not freed by reverse and no lap was captured. Evidence runtime-evidence/g134-lavapipe-unstick-verified-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-steer",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "71fc6287",
+        "evidence": "Independent: stronger counter-steer (0.6/0.8) + near-edge 70% cap + tests reviewed (corridor_steering_command test updated); UNSTICK #1 executed at k=129 then no_progress_after_unstick; archived g134-lavapipe-unstick-verified-20261221.",
+        "verdict": "accepted"
+      },
       "scope": "Stronger corridor correction + near-edge speed cut; rerun lap",
       "status": "complete",
       "verification": {
@@ -2746,7 +2868,13 @@
         "G134 reworked wedge recovery: first reverse 3.0 s, alternating steer on retries, abort only after two failed recoveries (updated progress-aware test). Quick 596/66, 0 failures, 1 skipped, 176.4 s. Lap attempt: engine up via retry (rpm=1857) but box-phase stall (pos (37.1,234.0), t=10.2) so the recovery was not exercised - known intermittent spawn/drive variance. Evidence runtime-evidence/g134-lavapipe-box-stall-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-retry2",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "7f42c027",
+        "evidence": "Independent: reworked recovery (reverse 3.0 s + alternating steer, abort after 2 failed recoveries) pure helper/tests updated; box stall run recorded; evidence g134-lavapipe-box-stall-20261221.",
+        "verdict": "accepted"
+      },
       "scope": "Longer/varied reverse, retry lap attempt",
       "status": "complete",
       "verification": {
@@ -2767,7 +2895,13 @@
         "G134 multi-attempt loop (lavapipe, one game instance, 3 harness attempts): attempt 1 drove the main lap and failed off-track at k=131 (right, lat -9.41 vs half_width 6.03, excess 3.39); attempts 2/3 aborted engine-off at the stopped position (rpm=0). No lap, no wedge recovery exercised. Harness cornering quality is the limiting factor; within-session retries do not reset car state. Evidence runtime-evidence/g134-lavapipe-loop-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       ],
       "owner": "worker-g134-loop",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "cadec858",
+        "evidence": "Independent: 3-attempt in-instance loop recorded (attempt1 off-track k=131; attempts 2/3 engine-off); evidence g134-lavapipe-loop-lap-20261221.",
+        "verdict": "accepted"
+      },
       "scope": "Three harness attempts in one game instance",
       "status": "complete",
       "verification": {
@@ -2788,7 +2922,13 @@
         "G134 curvature-aware lookahead: added curvature_aware_lookahead(base, curvature) = clamp(base/(1+8k), 4..30) with a pure test, wired into main/merge_main lookahead using track.curvature_ahead(chain,k,25). Quick tier 597/66, 0 failures, 1 skipped, 177.2 s (only the stale count guard failed before docs update; rerun OK). No runtime launch in this step; lap rerun is next."
       ],
       "owner": "worker-g134-curv",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "d469575d",
+        "evidence": "Independent: curvature_aware_lookahead pure helper + wiring reviewed; tests.test_gtr2_drive_linux/test_runtime_harness pass; worker quick 597/66 0/0/1 177.2s; G135 asks avoid further llvmpipe lap tuning until NVIDIA-path check.",
+        "verdict": "accepted"
+      },
       "scope": "Pure helper + main-path wiring + tests",
       "status": "complete",
       "verification": {
@@ -2809,7 +2949,13 @@
         "G134 curvature-lookahead lap attempt: attempt 1 stalled in box (pos (38.3,237.1), t=6.7), attempt 2 aborted engine-off; the lookahead change was not exercised. Box-phase spawn variance persists. Evidence runtime-evidence/g134-lavapipe-curv-lap-20261221/ (manifest synced)."
       ],
       "owner": "worker-g134-curvlap",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 20:10:08 +0000",
+        "board_revision": 218,
+        "commit": "cee3d62",
+        "evidence": "Independent: curvature-lookahead run not exercised (box stall/engine-off); evidence g134-lavapipe-curv-lap-20261221; negative-results entry present.",
+        "verdict": "accepted"
+      },
       "scope": "Two harness attempts with curvature-aware lookahead",
       "status": "complete",
       "verification": {
