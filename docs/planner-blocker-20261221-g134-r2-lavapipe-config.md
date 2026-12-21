@@ -389,3 +389,13 @@ harness unstick path requires `speed<0.4`, so it cannot recover this state -
 the next fix is to route sustained frozen-position to the unstick recovery.
 Evidence `runtime-evidence/g134-lavapipe-frozenpos-lap-20261221/`.
 
+## Unstick-routing lap attempt 2026-12-21
+
+The unstick routing is implemented and tested (`wedge_condition`; frozen-only
+window problems are nonfatal), quick tier 595/66 green. The lap attempt could
+not exercise it because this launch hit the known spawn variance: the DRIVE
+click did not produce an engine-running car (`start gear=0 rpm=0`, in-car start
+fallback stayed at rpm 0), so the harness aborted at start. This is the same
+intermittent UI/spawn behavior recorded earlier, not an unstick failure.
+Evidence `runtime-evidence/g134-lavapipe-unstick-lap-20261221/`.
+
