@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 75,
   "reservations": {},
-  "revision": 163,
+  "revision": 164,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -383,6 +383,14 @@
       "role": "planner",
       "started": "2026-12-21 02:18:39 +0000",
       "task": "Review WU-66, research old SCGT AIW topology, publish G132"
+    },
+    "planner-review-wu67-74-g133": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-21 05:43:45 +0000",
+      "task": "Review WU-67..WU-74 batch, research runtime and N32 opportunities, publish G133, update mission 13.5"
     },
     "planner-scgt-followup": {
       "claims": [],
@@ -1799,7 +1807,13 @@
         "G130 P5/N20 offline: audited 220 /tmp/opencode refs in docs+knowledge; 33 unique absent paths classified (9 placeholder/glob, 2 command output, 22 historical snapshot/guidance/changelog); no live evidence path dead; runtime keep set exists; no rewrite per AGENTS.md history policy. tests.test_docs_consistency 12/12 OK."
       ],
       "owner": "worker-g130-n20",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 05:43:45 +0000",
+        "board_revision": 164,
+        "commit": "c2a8ce7",
+        "evidence": "Independent: docs-only change (docs/tmpdir-policy.md + mission); 220 refs classified, 33 absent paths = placeholders/command output/historical; no live evidence path dead; history policy respected. tests.test_docs_consistency 12/12.",
+        "verdict": "accepted"
+      },
       "scope": "Classify all dead /tmp/opencode refs in docs/knowledge; document audit outcome; no destructive rewrite",
       "status": "complete",
       "verification": {
@@ -1820,7 +1834,13 @@
         "G130 P1 (G131+G132 fixes, offline): main-cycle-only emission via source WP_PTRS[1] rotated to min source distance; source wp_score lap distances (27/27 monotonic); wp_dwidth=(w2,w3,0,0); WP_PTRS=(prev,next,-1,0); geometric-continuity, dwidth, pointer-C and PITS-structure validation; AIWhelp semantics documented (format-findings + knowledge topic). tests.test_scgt_aiw_mapping 22/22 incl real-corpus bulk and D/W parity. Bulk report 27/27 track AIWs ok, 0 gaps>50m (max 29.2m), 3,408 branch nodes skipped (scgt_aiw_maincycle_bulk_validation_20261220.json). Quick tier 579/65, 0 failures, 8 skipped, 204.9s (count guard briefly failed before count docs updated; rerun OK). No runtime launches."
       ],
       "owner": "worker-g130-p1maincycle",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 05:43:45 +0000",
+        "board_revision": 164,
+        "commit": "1b000c3",
+        "evidence": "Independent: tests.test_scgt_aiw_mapping 25/25 OK; regenerated bulk report with --bulk-validate-report: 27/27 ok, 0 bad, 2 skipped, gap_max 29.239m, gap_over_50_total 0, 3,408 branch nodes skipped, all source_wp_score; diff reviewed: main-cycle traversal via ptrs[1], rotation, dwidth (w2,w3,0,0), WP_PTRS C=-1 D=0, teleport/dwidth/PITS/C validators.",
+        "verdict": "accepted"
+      },
       "scope": "Main-cycle topology, source lap distances, teleport validator, dwidth/WP_PTRS/PITS checks; tests and bulk report",
       "status": "complete",
       "verification": {
@@ -1841,7 +1861,13 @@
         "N19/G130 P4 offline: quick skip audit 8 -> 1. Fixed 6 test_gmt_tool skips by using corpus_paths.CORPUS_ROOT (stale sibling-layout glob) and test_matches_rfactordec_if_present by compiling reference rfactordec.c on demand with cc in a private temp dir. Documented regeneration for the remaining converted-GSC sample skip. Quick tier 579 tests/65 modules, 0 failures, 0 errors, 1 skipped, 204.3s. Normal 797/88 and full 1,410/117 loader counts refreshed. tests.test_docs_consistency + count guard OK. No runtime launches."
       ],
       "owner": "worker-n19-skipaudit",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 05:43:45 +0000",
+        "board_revision": 164,
+        "commit": "caa2743",
+        "evidence": "Independent: test_gmt_tool now uses corpus_paths.CORPUS_ROOT; test_isi_crypt compiles rfactordec.c into a private temp dir with graceful skip when cc/source absent (no /tmp/opencode write); remaining converted-GSC skip documented. Independent quick tier 582 tests/65 modules/0 failures/0 errors/1 skipped/257.4s matches worker claim.",
+        "verdict": "accepted"
+      },
       "scope": "Fix stale corpus-layout globs in skipped tests; document remaining gates; run affected tests + quick tier",
       "status": "complete",
       "verification": {
@@ -1862,7 +1888,13 @@
         "N13/G130 P2 offline: converted Velopark v4 HAT validation (no runtime). AIW path: 3 ranks structurally valid; coverage_preserve needle 0.00055/edge p90 6.43m = quality, better than index 0.00125/7.41m, 17.8s vs 5.2s. Mesh path sweep 12 eligible stock templates x 2 ranks: 22/24 structurally clean; 3Enna smallest template fails spatial adjacency (median 21.52 vs random 86.07); rank has no observable mesh-path effect without coverage_points. Report ../gtr2-project-archive/conversion-reports/tracks/hat_converted_velopark_validation_20261220.json; manifest synced 2,609 files. tests.test_docs_consistency 12/12. No runtime launches."
       ],
       "owner": "worker-n13-conv",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 05:43:45 +0000",
+        "board_revision": 164,
+        "commit": "5ad0fa4",
+        "evidence": "Independent: docs-only record of converted Velopark v4 HAT offline validation (AIW-path valid all ranks; coverage_preserve quality+better safety vs index; mesh path 22/24 clean, smallest-template adjacency failure documented); no runtime claim.",
+        "verdict": "accepted"
+      },
       "scope": "Velopark v4 converted package: mesh/AIW HAT generation across ranks, validate_hat + safety metrics, archived report",
       "status": "complete",
       "verification": {
@@ -1883,7 +1915,13 @@
         "N32/G130 P7 offline: audited remaining fabricated AIW report entries. AIWhelp-documented defaults moved to documented_defaults; wp_dwidth classified source-derived; GRID/TELEPORT validator corrected to stock evidence (contiguous TELEPORT table, GRID subset; counts need not match 37 vs 104); source wp_opt/wp_depth/wp_ins documented as no proven GTR2 mapping (no guessing per G114). Added 3 tests. tests.test_scgt_aiw_mapping 25/25. Quick tier 582/65, 0 failures, 0 errors, 1 skipped, 192.9s (count guard briefly failed before docs updated; rerun OK). No runtime launches."
       ],
       "owner": "worker-n32-p7",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 05:43:45 +0000",
+        "board_revision": 164,
+        "commit": "ab01b59",
+        "evidence": "Independent: tests.test_scgt_aiw_mapping 25/25; report split documented_defaults vs fabricated_fields; GRID/TELEPORT validator corrected to stock contiguous-superset rule; source wp_opt/wp_depth/wp_ins documented unmapped in format-findings; no guessing.",
+        "verdict": "accepted"
+      },
       "scope": "Audit old source fields vs AIWhelp; fix GRID/TELEPORT validator to stock evidence; split documented defaults from fabricated report; tests",
       "status": "complete",
       "verification": {
@@ -1904,7 +1942,13 @@
         "G130 P6 offline: removed the two remaining active-card attempt-budget hard gates (N17/N18) and rewrote them as measurement records with no attempt cap per G115; AGENTS.md already carried the retirement directive and testing-protocol had no hard gate. Historical attempt counts preserved as records. tests.test_docs_consistency 12/12 OK. No runtime launches."
       ],
       "owner": "worker-p6-budget",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 05:43:45 +0000",
+        "board_revision": 164,
+        "commit": "69aaceb",
+        "evidence": "Independent: active N17/N18 cards rewritten as measurement without attempt cap per G115; historical records preserved; docs_consistency OK.",
+        "verdict": "accepted"
+      },
       "scope": "Active mission cards only; keep historical attempt records and durations",
       "status": "complete",
       "verification": {
@@ -1925,7 +1969,13 @@
         "G102 P3 offline bounded recheck: raw LE byte scan of GTR2.exe .text for displacement 0x4010 = exactly 6 occurrences, all reads/lea (no store); 0xfc-stride region initializer at 0x51b0e3 writes static object pointers into per-wheel records (+0x3f54, +0x3f58, ...) but not the +0xbc monitor slot pointer (+0x4010). Populator remains unlocated; negative-results-index records do-not-repeat and next ideas. tests.test_docs_consistency 12/12. No runtime launches."
       ],
       "owner": "worker-g102-p3recheck",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 05:43:45 +0000",
+        "board_revision": 164,
+        "commit": "9f03c12",
+        "evidence": "Independent: bounded static RE recheck documented; 0x4010 scan 6 reads/lea confirmed; no store; negative-results-index updated; no runtime.",
+        "verdict": "accepted"
+      },
       "scope": "Raw displacement xrefs of 0x4010 in GTR2.exe .text; inspect 0xfc-stride region initializer",
       "status": "complete",
       "verification": {
@@ -1946,7 +1996,13 @@
         "G102 P3 offline follow-up: enumerated all [reg+0xbc] memory operands in GTR2.exe .text; near-region hits (0x51d159, 0x51daaa, 0x587a13, 0x592152) write floats/unrelated object fields, not the monitor slot pointer. Prologue/caller search around the 0xfc-record initializer (0x51b0e3) found no call target; 218 raw driver-pointer (0x6fe28c) byte occurrences are dominated by immediate collisions. No converging populator lead; negative recorded in docs/negative-results-index.md. tests.test_docs_consistency 12/12. No runtime launches."
       ],
       "owner": "worker-g102-p3trace",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 05:43:45 +0000",
+        "board_revision": 164,
+        "commit": "0fb5b24",
+        "evidence": "Independent: bounded follow-up negative recorded; [reg+0xbc] near hits are floats/unrelated; no initializer caller target; 0x6fe28c raw hits dominated by immediates; negative-results-index updated; stop per guidance.",
+        "verdict": "accepted"
+      },
       "scope": "Enumerate [reg+0xbc] stores, initializer callers, driver-pointer writes; stop if no converging lead",
       "status": "complete",
       "verification": {
