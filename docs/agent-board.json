@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 85,
+  "next_unit": 86,
   "reservations": {},
-  "revision": 187,
+  "revision": 188,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -907,6 +907,14 @@
       "role": "worker",
       "started": "2026-12-21 17:13:01 +0000",
       "task": "G134 follow-up: instrument startup race and activate CONTINUE"
+    },
+    "worker-g134-telemetry": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 17:38:47 +0000",
+      "task": "G134 follow-up: telemetry attach + drive after cockpit entry"
     },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
@@ -2348,6 +2356,17 @@
         "evidence": "G134 cockpit session entry under lavapipe (640x480, one game instance): after PlayerFile::Restart (6 s post-CONTINUE) the monitor was up (19,348 colors mean 0.309); Return changed 6,876 px (highlight), second Return 20 px; a center click (canvas 400,300) changed 73,299 px and produced a live cockpit view in the pit lane (PIT OUT, gear 1, driver A. Priaux; archived center_click.png). trace.txt stayed buffered at 240 lines, so screenshots are authoritative. Driving input/telemetry/lap still unproven; G102 open. Evidence runtime-evidence/g134-lavapipe-session-entry-20261221/ (manifest synced). Owned PID killed by path filter; prefix wineserver stopped. tests.test_docs_consistency 12/12.",
         "result": "G134 cockpit session entry under lavapipe (640x480, one game instance): after PlayerFile::Restart (6 s post-CONTINUE) the monitor was up (19,348 colors mean 0.309); Return changed 6,876 px (highlight), second Return 20 px; a center click (canvas 400,300) changed 73,299 px and produced a live cockpit view in the pit lane (PIT OUT, gear 1, driver A. Priaux; archived center_click.png). trace.txt stayed buffered at 240 lines, so screenshots are authoritative. Driving input/telemetry/lap still unproven; G102 open. Evidence runtime-evidence/g134-lavapipe-session-entry-20261221/ (manifest synced). Owned PID killed by path filter; prefix wineserver stopped. tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-85": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-telemetry",
+      "review": null,
+      "scope": "Fix harness owned-PID selection; run drive in lavapipe session",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
