@@ -90,6 +90,33 @@ class RuntimePreflightTest(unittest.TestCase):
             findings = rh.check_vulkan_icds([td])
             self.assertTrue(any(f["kind"] == "vulkan_icd_invalid_json" and f["severity"] == "error" for f in findings))
 
+    def test_umu_steamrt_missing_toolmanifest_blocks(self):
+        with tempfile.TemporaryDirectory() as td:
+            steamrt = Path(td) / "steamrt4"
+            steamrt.mkdir()
+            report = rh.classify_runtime_preflight(umu_steamrt_path=steamrt, nvidia_driver_version="580.196.07")
+            self.assertEqual(report["status"], "blocked")
+            self.assertTrue(any(b["kind"] == "umu_steamrt_toolmanifest" for b in report["blockers"]))
+
+    def test_umu_steamrt_with_toolmanifest_ok(self):
+        with tempfile.TemporaryDirectory() as td:
+            steamrt = Path(td) / "steamrt4"
+            steamrt.mkdir()
+            (steamrt / "toolmanifest.vdf").write_text('"manifest" {}')
+            report = rh.classify_runtime_preflight(
+                umu_steamrt_path=steamrt, nvidia_driver_version="580.196.07", d3d9_override="d3d9=n")
+            self.assertEqual(report["status"], "ok")
+            self.assertTrue(any(c["kind"] == "umu_steamrt" and c["severity"] == "ok" for c in report["checks"]))
+
+    def test_umu_steamrt_broken_symlink_blocks(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            link = td / "steamrt4"
+            link.symlink_to(td / "nope")
+            report = rh.classify_runtime_preflight(umu_steamrt_path=link, nvidia_driver_version="580.196.07")
+            self.assertEqual(report["status"], "blocked")
+            self.assertTrue(any(b["kind"] == "umu_steamrt_symlink_broken" for b in report["blockers"]))
+
 
 if __name__ == "__main__":
     unittest.main()

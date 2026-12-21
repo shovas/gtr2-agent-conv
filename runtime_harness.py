@@ -146,6 +146,7 @@ def classify_runtime_preflight(
     nvidia_driver_version: str | None = None,
     known_bad_drivers: dict[str, str] | None = None,
     known_good_drivers: dict[str, str] | None = None,
+    umu_steamrt_path: Path | None = None,
 ) -> dict:
     """Classify known blockers. No launches, no writes."""
     blockers: list[dict] = []
@@ -227,6 +228,24 @@ def classify_runtime_preflight(
         else:
             add("display", "error", "display is empty", value=display)
 
+    # UMU/Proton steamrt (G127A/G128 local-state blocker)
+    if umu_steamrt_path is not None:
+        p = umu_steamrt_path
+        if p.is_symlink() and not p.exists():
+            add("umu_steamrt_symlink_broken", "error",
+                "UMU steamrt symlink target missing (G128 stale-symlink class)",
+                path=str(p), target=os.readlink(p))
+        elif not p.exists():
+            add("umu_steamrt", "error", "UMU steamrt path missing", path=str(p))
+        else:
+            manifest = p / "toolmanifest.vdf"
+            if not manifest.exists():
+                add("umu_steamrt_toolmanifest", "error",
+                    "UMU steamrt missing toolmanifest.vdf (G128 blocker)",
+                    path=str(p), manifest=str(manifest))
+            else:
+                add("umu_steamrt", "ok", "UMU steamrt path has toolmanifest.vdf", path=str(p))
+
     status = "blocked" if blockers else ("warn" if warnings else "ok")
     return {
         "status": status,
@@ -247,6 +266,7 @@ def collect_local_preflight(
     display: str | None = None,
     d3d9_override: str | None = None,
     vulkan_icd_paths: list[Path] | None = None,
+    umu_steamrt_path: Path | None = None,
 ) -> dict:
     """Collect local read-only facts then classify. Never launches anything."""
     version = _detect_nvidia_driver_version()
@@ -265,6 +285,7 @@ def collect_local_preflight(
         d3d9_override=d3d9_override,
         vulkan_icd_paths=icd_paths,
         nvidia_driver_version=version,
+        umu_steamrt_path=umu_steamrt_path,
     )
     report["detected_nvidia_driver_version"] = version
     return report
@@ -280,6 +301,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--display", default=os.environ.get("DISPLAY"))
     ap.add_argument("--d3d9-override", default=None, help="e.g. d3d9=n or d3d9=b")
     ap.add_argument("--icd-path", action="append", default=[], help="ICD json file or dir (repeatable)")
+    ap.add_argument("--umu-steamrt-path", default=None, help="UMU steamrt dir to check for toolmanifest.vdf (G128)")
     args = ap.parse_args(argv)
 
     if not args.classify:
@@ -294,6 +316,7 @@ def main(argv: list[str] | None = None) -> int:
         display=args.display,
         d3d9_override=args.d3d9_override,
         vulkan_icd_paths=icd_paths,
+        umu_steamrt_path=Path(args.umu_steamrt_path) if args.umu_steamrt_path else None,
     )
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
