@@ -5,35 +5,12 @@ ISIMotor-lineage games (rFactor, Race 07, GSC, BMW M3 Challenge, Automobilista,
 etc.) → **GTR2** conversion scripts. Agent-driven research project (`README.md`);
 keep tooling lightweight and document additions here.
 
-## Multi-agent protocol (mandatory — read first, every session)
-**MACP** means the **Multi-Agent Cooperation Protocol** (`docs/multi-agent-protocol.md`).
-**Before any task, read `docs/multi-agent-protocol.md`,
-`docs/planner-guidance/README.md` (and any ACTIVE guidance applicable to your
-scope), and claim your entry on the primary worktree’s `docs/agent-board.json` via
-`python3 macp_board.py status` then `python3 macp_board.py update`
-(the helper takes the shared MACP lock, §3).** Read-only scheduled no-ops skip the entry
-(§2). Push coordination defers the entry until the window closes (§7). Multiple agents may
-work in this tree concurrently. The **Planner** is the Strategic Research and
-Planning Agent (§3.2), an independent strategist, researcher, architect and
-scientific advisor. Leave implementation to Workers. Publish guidance only
-when it can materially improve Worker decisions. Keep completion-gated
-review verdicts (§3.1) separate from forward technical guidance (§§3.2–3.3).
-Write guidance only as complete versioned files
-under `docs/planner-guidance/`. Publish file and index atomically (§3.3).
-Board status derives active guidance from the committed index.
-Verify Worker acknowledgements/deviations and mark guidance `CONSUMED`/
-`SUPERSEDED`/`WITHDRAWN`. **Workers** read the guidance index at every work
-turn/work-unit boundary, record `ACK`/`APPLIED`/`DEVIATION` with evidence
-in their own board/work-unit record, and retain independent judgment (newer
-evidence, user directives, budgets, and locks outrank guidance).
-For every user prompt (explicit or implicit) you must classify the implied
-role hat — planner/reviewer/worker/verifier/integrator/specialist (§§1.1–1.2
-of the protocol; §1.2: the sole-agent execution loop applies only to
-assignments that include implementation) — close out the previous hat,
-declare the new one, and only then act. One writer per file; dirty files you
-did not make are another agent's WIP (never stash/revert/commit them);
-commit explicit owned paths under the §3 lock (§5). Runtime attempt budgets
-are retired per user directive (2026-12-20, G115): no hard E1/E5/debugger/pit-in/FT-R2 cap; continue until out of ideas or genuinely blocked. Runtime launches remain allowed one at a time only, with process caps/nice/ionice and pre-registered success/failure criteria per run. This section is the standing pointer every agent session receives via this file — the protocol itself is the binding detail.
+## Working in the repository
+Check `git status --short` before editing. Preserve unrelated changes in the
+working tree. Stage and commit only files that belong to the task. Runtime
+attempt budgets are retired per user directive (2026-12-20): continue until
+out of ideas or genuinely blocked. Runtime launches remain one at a time, with
+process caps/nice/ionice and pre-registered success/failure criteria per run.
 
 ## Current mission
 **`docs/current-mission.md` is the authoritative living plan — read it before starting
@@ -50,7 +27,7 @@ original detailed cards in §13.2, investigation-adjusted remaining work for N1�
 session by reading the `docs/current-mission.md` header/status, §13.4 (current
 remaining work/order) and the relevant card(s) before choosing; never rely on stale
 summaries or earlier cards where §13.4 gives updated remaining work.**
-Current focus (2026-12-19 17:50:00 -0500): G111 (N32 SCGT AIW authoring feasibility) executed as offline probe: no AIW editor tool available in reference/PATH, so authoring workflow not reproducible here (report archived); awaiting Planner/user decision (provide approved editor path or close old-schema AIW synthesis as blocked). Otherwise pick next bounded unblocked conversion card from `docs/current-mission.md` §13.4 (do not duplicate backlog status here). Mission cards remain authoritative; recently completed/classified examples include N2/N3/N5–N9/N10–N12/N14–N16/N24/N25/N28–N31/N33/N34, while N13 is partial (G110 not promoted), N32 is partial/blocked on AIW semantics, N17/N18 runtime acceptance is user/runtime-gated, and N22/N26 have user-deletion staging residuals. Runtime acceptance (§13 N17–N18) is a Wine-viable user-mode task set, not a proven native-Windows requirement. Use the layered probe-validated runtime path (`docs/windows-dependency-classification.md`, `docs/wine-runtime-bootstrap.md`, `wine_runtime_probe.py`; the older UMU-Proton recipe in `docs/gtr2-runtime-setup.md` is preserved but its GDI fault is configuration-specific). The old prohibition on "plain Wine" applies only to the Vulkan-disabled `~/wine` 11.21 build, not to independently built Wine runtimes. Keep process caps, nice/ionice, no-op debugger and `docs/resource-limits.md` guards.
+Current focus (2026-12-21): N32 SCGT AIW authoring feasibility was probed offline: no AIW editor tool is available in reference/PATH, so the workflow is not reproducible here; the remaining decision is whether to provide an approved editor path or close old-schema AIW synthesis as blocked. Otherwise pick the next bounded unblocked conversion card from `docs/current-mission.md` §13.4. Mission cards remain authoritative. Recent completed/classified examples include N2/N3/N5–N9/N10–N12/N14–N16/N24/N25/N28–N31/N33/N34. N13 remains partial; N32 is blocked on AIW semantics; N17/N18 runtime acceptance is user/runtime-gated; N22/N26 have user-deletion staging residuals. Runtime acceptance (§13 N17–N18) is a Wine-viable user-mode task set, not a proven native-Windows requirement. Use the layered probe-validated runtime path (`docs/windows-dependency-classification.md`, `docs/wine-runtime-bootstrap.md`, `wine_runtime_probe.py`; the older UMU-Proton recipe in `docs/gtr2-runtime-setup.md` is preserved but its GDI fault is configuration-specific). Keep process caps, nice/ionice, no-op debugger and `docs/resource-limits.md` guards.
 
 ## Git tracking
 Automatically Git commit each successful, verified, logically coherent change using your best judgment. Use concise, descriptive commit messages. Exclude unrelated changes, temporary artifacts, and secrets. No user approval is required for commits. **End every turn with the working tree committed**: if verification for a change is still running or the change is known-broken, say so explicitly and commit immediately once the result is in - never leave a verified change uncommitted across turns. **Never `git push` automatically. Never `git push` based on an earlier/previous push approval — each push requires a fresh explicit user prompt in the current conversation for the exact current HEAD/range.** A push approval is consumed by a failed check or any later change (fixes, scrubs, rewrites, new commits): after remediation, report readiness and wait for a new prompt. Instructions to fix/scrub/rewrite/commit never authorize a push by themselves. Commits may be automatic; pushes are not. **Git push protocol:** on an explicit user request to push or "run git push protocol" (for that request only, and only while HEAD/range still match that prompt), run `python3 pre_push_check.py` first; only `git push` if it passes. Do not push on check failures, and do not push later fixes under an old prompt. On success, **always report the check result, number of commits pushed** (state `0` explicitly when everything was already up-to-date), **ref range, and remote/branch.**
@@ -61,9 +38,6 @@ Automatically Git commit each successful, verified, logically coherent change us
 - Tests: `python3 run_tests.py --mode quick|normal|full` (default normal;
   `--list`, `--coverage` optional). Plain suite: `python3 -m unittest discover -s tests -v`.
 - Pre-push: `python3 pre_push_check.py` must pass (allowlists `shovas` + noreply email).
-- Coordination: `macp_board.py` (status, validate, revision-checked update,
-  preview by default, `--apply` commits the primary JSON board only;
-  `summary`, `pending`, `doctor` are pinned read-only views).
 - Tools: `mas_tool.py`, `isi_crypt.py`, `isi_gm_crypt.py`, `gsc_exe_tool.py`,
   `jca_crypt.py`, `gmt_tool.py`/`gmt_format.py`, `gmt_layout.py`/`gmt_semantic.py`,
   `mts_format.py`, `race_gmt.py`, `phs_tool.py`, `vehicle_to_gtr2.py` (shared facade),
@@ -188,8 +162,6 @@ Persistent memory in `knowledge/`: `INDEX.md` (topic/keyword discovery),
 `WISDOM.md` (repo root) holds durable agent-level principles, preferences,
 best practices, and aspirations; consult it alongside these instructions and
 update it when prompts or verified experience yield durable guidance.
-**Multi-agent work** is mandated at the top of this file; the binding detail
-is `docs/multi-agent-protocol.md` + `docs/agent-board.json`.
 **Every new doc/topic must be indexed or it is effectively invisible.** When you add
 a nested document (a new `knowledge/topics/*.md`, or a `docs/*.md` guide that future
 work depends on), also update `knowledge/INDEX.md` in the same change: add a topic row

@@ -1,27 +1,15 @@
 # Mission plan — integrate Formula Truck 2013 into the ISIMotor→GTR2 mission
 
-Status: **PLANNED / HANDOFF — written 2026-12-17 23:06 -0500 by Planner/Reviewer.**
+Status: **PLANNED — written 2026-12-17.**
 This is an executable integration plan for the newly present
 `../isimotor/FormulaTruck2013/` corpus. It does **not** declare any conversion,
 offline validation, or runtime result; baseline is source inventory **Level 1**
 only (`knowledge/topics/formula-truck-2013.md`).
-**Scheduling note (2026-12-17 23:43 -0500):** forward execution ordering is
-superseded by [`Guidance G088`](planner-guidance/G088-20261217-playability-runtime-acceptance.md)
-(N41/PLAY-1 playability/full-lap acceptance foundation); remaining routine
-N37–N40 offline batches are deferred behind the runtime baseline. This plan
-remains valid technical/source reference.
-
 Precedence: `docs/current-mission.md` §2/§13 remains the authoritative living
 plan; `knowledge/topics/formula-truck-2013.md` and
 `docs/isimotor-new-files-20261217.md` hold the measured source facts. Proposed
-work-package IDs **N36–N40** are unused after N35 was resolved; if IDs are
-renumbered during integration, keep the FT-1..FT-5 labels. At writing time the
-worker's active no-AIW AMS batch-34 WU-1 has dirty hot files
-(`docs/current-mission.md`, `CHANGES.md`, `docs/conversion-matrix.md`,
-`docs/simulator-coverage.md`, `docs/negative-results-index.md`,
-`knowledge/CHANGELOG.md`); this plan deliberately does not edit them. The
-worker/planner should fold the N36–N40 cards and queue entries into
-`docs/current-mission.md` and add changelog entries as soon as that WU clears.
+work-package IDs **N36–N40** were integrated into the current mission plan;
+retain the FT-1..FT-5 labels when referring to their original scope.
 
 ## 1. Mission objective
 
@@ -421,7 +409,6 @@ honestly stated; archive and tree clean; no push unless explicitly requested.
   reconciliation rows.
 - `docs/simulator-coverage.md` — missing-corpus checklist now excludes Formula
   Truck (present), remaining ARCA/Turismo Carretera/STC 2012/rFactor 2.
-- `docs/worker-guidance-20261217.md` — validation/fidelity/guardrails.
 
 ## G100 offline material/texture closure addendum (2026-12-18; no runtime launch)
 

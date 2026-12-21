@@ -265,8 +265,8 @@ extracted values, single-constant-at-a-time change with oracle measurement) shou
 - Persistent knowledge: compendium `knowledge/` (experiments, findings, graph, field notes, playbooks, local
   notes; schema and write-back loop); our own `knowledge/` (INDEX/SUMMARY/SOURCES/CHANGELOG/topics).
 
-**Relevance:** our project already runs a multi-agent workflow with persistent knowledge; the swarm playbook's
-lead/worker/gate discipline and defer slugs are directly portable to our converted-car debugging queue.
+**Relevance:** our project maintains persistent technical knowledge; the playbook's
+task gates and deferral records are useful patterns for the converted-car debugging queue.
 
 ### 2.9 Failed approaches and lessons learned (consolidated)
 

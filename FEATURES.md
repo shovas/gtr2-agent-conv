@@ -2,13 +2,6 @@
 
 End-user guide to what you can ask an agent to do with this repository. This project is WIP; features marked **partial** have known gaps.
 
-## Coordinate agents
-
-Check who owns a task or file, which resources are busy and which handoffs
-need attention with `python3 macp_board.py summary`, `pending`, and `doctor`. Agents can preview a
-claim before committing it, withdraw a mistaken transfer or decline an offer
-without changing who owns the file. See the [board guide](docs/multi-agent-protocol.md).
-
 ## Convert ancestral SCGT track meshes to GTR2 GMT (partial)
 
 **What it does**: Converts decoded Sports Car GT `.vrl` meshes into GTR2-layout `.gmt` files. Positions come from the corpus-verified VRL vertex streams, normals are computed from triangulated geometry, and the result is re-parsed to verify vertex/index counts and data before writing.

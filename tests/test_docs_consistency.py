@@ -12,7 +12,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import conversion_status as cs  # noqa: E402
-from tests.test_planner_guidance import check_live_board  # noqa: E402
 
 ARCHIVE = ROOT.parent / "gtr2-project-archive"
 
@@ -87,14 +86,6 @@ class DocsTruthTest(unittest.TestCase):
         self.assertIn("docs/current-mission.md", agents)
         self.assertIn("N1–N34", agents)
         self.assertIn("§13.4", agents)
-        # Multi-agent protocol must be referenced prominently in the agent
-        # instructions every session auto-loads (top of AGENTS.md), so all
-        # agents are implicitly aware of role hats / board claims.
-        self.assertIn("docs/multi-agent-protocol.md", agents)
-        self.assertIn("docs/agent-board.json", agents)
-        check_live_board(_read("docs/agent-board.json"),
-                         _read("docs/planner-guidance/README.md"))
-        self.assertLess(agents.index("docs/multi-agent-protocol.md"), 4000)
 
     def test_simulator_coverage_rows_current(self):
         doc = _read("docs/simulator-coverage.md")

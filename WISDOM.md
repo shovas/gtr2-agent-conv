@@ -76,7 +76,7 @@ log: keep live plans, verified state, and task queues in
 - **Seek independent-style review.** Periodically step back and ask what an
   uninvolved reviewer would conclude from the evidence, then adjust course.
 
-## Collaboration and workflow
+## Communication and workflow
 
 - **Communicate clearly and concisely.** Name exact files, changes, test
   results, remaining uncertainty, and blockers. Keep the user oriented without
@@ -89,27 +89,9 @@ log: keep live plans, verified state, and task queues in
   earlier approval. Push only on a fresh user prompt for the exact current
   HEAD/range, after `python3 pre_push_check.py` passes; report the check result,
   commit count, ref range, and remote/branch.
-- **Planner success means better Worker decisions.** Research independently,
-  compare materially different approaches and design experiments that distinguish
-  causes. Explain how and why a recommendation advances the mission. Leave
-  implementation to Workers even when a Planner is alone. Publish only when
-  guidance materially improves the direction (§3.2 of the protocol). Always
-  keep completion-gated review verdicts separate from forward guidance. Publish
-  guidance only as complete versioned files under `docs/planner-guidance/`
-  in one commit with their index. Board status derives the active IDs. Workers acknowledge/apply or
-  record evidence-backed deviations in their own board record; consume/
-  supersede stale guidance explicitly, never duplicate prompts on idle ticks.
-- **Cooperate by declared role, not by assumption.** State your hat
-  (reviewer/worker/verifier/integrator/specialist), claim files and shared
-  locks via `macp_board.py` on `docs/agent-board.json`, stage commits path-scoped, and never
-  discard another agent's dirty WIP — follow `docs/multi-agent-protocol.md`,
-  including its merge-conflict procedure (attribute → semantic merge →
-  re-verify → separate resolution commit; escalate unknowable intent).
-  Workers identify work units and statuses; planners review only explicitly
-  `COMPLETE (review-ready)` units, never inferring completion from idle,
-  commit presence, or a clean tree (§3.1). Use truthful actual/commit
-  timestamps (never prefilled or future); invalid/future timestamps are
-  planner-reviewable integrity items requiring worker correction.
+- **Inspect and preserve repository state.** Check the working tree before
+  editing. Do not overwrite unrelated changes; stage and commit only paths
+  that belong to the task.
 - **Documentation accuracy completes the task.** Keep user-facing docs,
   verified findings, indexes, archive evidence, and changelogs consistent with
   reality, and preserve history rather than silently rewriting it.

@@ -1,8 +1,8 @@
 # Runtime Safety Decision Record (2026-12-20)
 
 **Status:** active decision record (offline; no runtime launch performed)  
-**Scope:** GTR2 runtime validation attempts on this host (standalone Wine / UMU / wined3d) after G116–G129.  
-**Evidence:** `docs/planner-guidance/G122-20261220-env-bisect-control-stall.md` through `G129-20261220-driver-downgrade-request.md`, `docs/planner-blocker-20261220-g129-local-workaround.md`, `../gtr2-project-archive/runtime-evidence/scgt-atln4-experimental-aiw-20261220/`, `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/summary.json` (last known-good proof), `docs/negative-results-index.md` (G122–G129).
+**Scope:** GTR2 runtime validation attempts on this host (standalone Wine / UMU / wined3d) through 2026-12-21.
+**Evidence:** `../gtr2-project-archive/runtime-evidence/scgt-atln4-experimental-aiw-20261220/`, `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/summary.json` (last known-good proof), and `docs/negative-results-index.md`.
 
 ## Decision
 

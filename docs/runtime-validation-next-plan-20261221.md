@@ -1,11 +1,7 @@
 # Runtime-validation next plan — 2026-12-21 progress review
 
-> Standalone mission-update file: `docs/current-mission.md` (and the old
-> `docs/planner-guidance/` index) are currently dirty under the in-flight
-> MACP-removal WIP (`worker-remove-macp`, dirty/staged edits at 17:24), so this
-> plan was not merged into those files to avoid mixing another agent's WIP.
-> Integrate the "Next steps" below into `docs/current-mission.md` §13.5 once
-> that work lands.
+> Standalone mission-update file. Re-read `docs/current-mission.md` before
+> acting on these steps, then fold any still-current items into §13.5.
 
 ## Progress reviewed (commits `891d4d57`…`5344a9bf`)
 
@@ -109,8 +105,7 @@ metres/telemetry. Archive logs/screenshots.
    acceptance PASS summaries; keep parameter lines in run logs.
 5. **Archive scratch evidence** from `dc0d7cd0` and `5344a9bf` under
    `../gtr2-project-archive/runtime-evidence/` (G134 rule).
-6. Fold this plan into `docs/current-mission.md` §13.5 after the
-   `worker-remove-macp` WIP is committed.
+6. Fold any still-current items into `docs/current-mission.md` §13.5.
 
 No attempt caps (user directive 2026-12-20); one game instance at a time;
 process caps/nice/ionice; owned PIDs only (never `pgrep/pkill -x GTR2.exe` by

@@ -115,81 +115,6 @@
   archive synced 2582 entries / 1,035,320,227 bytes. Opt-in/AIW
   default/runtime HAT loading unvalidated; budgets unchanged; no push.
 
-## 2026-12-18 10:37:11 -0500
-- G106 user-directed Wine/GTR2/GTR2Config runtime reproducibility review:
-  explicit user reported another project aware of this repo still cannot get
-  GTR2/GTR2Config running. Read-only audit verified current working stack is
-  standalone **Wine 11.22 modern-WoW64 + Vulkan** (`~/wine-11.22-vulkan`; source
-  SHA `f172e9...`; old `~/wine` 11.21 lacks Vulkan), prefix
-  `/tmp/opencode/gtr2_standalone_prefix` (AeDebug no-op, WineDbg
-  AutoDebugger=0/ShowCrashDialog=0, `ALSAOutputDevices=null`), sandbox/overlay
-  `/tmp/opencode/gtr2_standalone_sandbox` + `gtr2_runtime_overlay` (DXVK v3.2
-  x86 game-dir d3d9 sha `6db168...`, native d3dx9/d3dcompiler/d3dxof/DSETUP/
-  mfc/msvcr/msvcp, current `Config.ini` `VIDEOMODE=1`/safe config, stock
-  unpatched GTR2.exe), launch contract Xvfb `:79` 1280x1024x24 -nolisten tcp +
-  `WINEDEBUG=-all` + `WINEDLLOVERRIDES='d3d9=n;d3dx9_31=n;d3dx9_41=n;d3dx9_42=n;d3dx9_43=n;mfc42=n,b;mscoree=b;mshtml=d'`
-  + `ulimit -u 400`/nice/ionice/timeout + `wine ./GTR2.exe +trace=1000`, no old
-  UMU-Proton/32-bit NVIDIA-ICD env needed; GTR2Config imports DSETUP/needs
-  binkw32, uses same DXVK env, dialog `"GTR2 Configuration"` verified in
-  standalone probe, Config save/rewrite and old no-hardware patch caveats
-  historical. Found docs fragmented/stale-first: wine-runtime-guide opens 11.21
-  no-Vulkan/menu-blank; gtr2-runtime-setup leads old UMU-Proton/steamrt4/
-  pressure-vessel recipe + patched-exe blockers; runtime-acceptance-plan/
-  harness old 2026-12-03/05 active statuses; bootstrap has no end-to-end
-  GTR2/GTR2Config runbook; INDEX quick-nav points old guide; no canonical
-  quickstart/env manifest. Published/advertised G106
-  `docs/planner-guidance/G106-20261218-wine-runtime-reproducibility-review-canonical-gtr2-gtr2config-runbook.md`
-  (G105 SUPERSEDED; README/board/INDEX updated; PII strings sanitized): bounded
-  offline doc/specialist WU to preserve/checkpoint G105 WIP, audit live
-  artifacts/hashes into manifest, write canonical newcomer GTR2/GTR2Config
-  quickstart (prefix/registry/sandbox/overlay/DLL provenance/Config/GTR2Config/
-  GTR2 launch env/Xvfb/cleanup/verification/historical-vs-current/troubleshooting),
-  recommended tested `--check` helper, banner/link legacy docs/update indexes/
-  changelogs/archive, targeted+quick green, no GTR2/GTR2Config/acceptance
-  launches/budget changes/no binaries/no push. G102 blocker preserved/paused;
-  FT-R2 2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged.
-  Verification 23 OK (5.290 s); no Worker WIP touched.
-
-## 2026-12-18 10:18:28 -0500
-- G104 WU-19/WU-20 bounded result reviewed/accepted (`79922c6`, close
-  `5c35f36`; TEST lock released, tree clean): verified `trk_mesh_target_flags`/
-  `terrain_layers_from_archive`/optional priority+tolerance+filter APIs and
-  Donington probe `hat_mesh_overlay_tolerance_20261218.json` (manifest 2,581
-  entries). Layered extraction 412 GMTs/223,979 triangles -> 277/54,004
-  (priority 2=28,392, 1=25,612; 58 unreferenced +225 background skipped);
-  AIW max error 2.7302 -> 0.1327 m (median 0.100/0.0999, p90
-  0.1047/0.1018); deterministic 20,000-polygon generation 3,598 hits/26
-  missing/962,049 B, validate+hat_safety clean, edge p50/p90/max
-  10.99/24.97/147.25 m, needle 0.002 unchanged; include_background 3,601/23.
-  Quick 485/60 0/0/8 58.2 s; normal 703/83 0/0/10 719.8 s; no runtime/package
-  restage/push; generation opt-in/AIW default/runtime HAT load unvalidated.
-- Accepted explicit limits: one layout only; probe confounds unreferenced
-  exclusion, layer priority, steep/sliver filters and tolerance clustering
-  (filter risk vs priority unquantified); tolerance clustering had no
-  measured Donington delta (`layer_aiw_without_cluster_tolerance` ==
-  `layered_aiw`); single-archive API vs split local/shared archives/partial
-  TRK flags untested; generation only Donington; template p90 ~21.26 m remains
-  stock-HAT discrepancy. No general/default/runtime claim.
-- Published/advertised **G105**
-  `docs/planner-guidance/G105-20261218-g104-n13-donington-overlay-accepted-pivot-multilayout-multiarchive-validation.md`
-  (G104 SUPERSEDED, README/board/knowledge INDEX updated): pivot to bounded
-  offline-only N13 cross-layout validation/hardening across the six stock
-  AIW-control layouts (Donington, Anderstorp, Spa, Imola, Monza, Enna) —
-  resolve TRK/AIW/local archives/TRK flags; current-code baseline vs layered
-  ablations (priority without filters, with filters, tolerance
-  0/0.5/2/5 m sensitivity, include_background/unreferenced); record
-  mesh/triangle/priority/skip/fallback + AIW hits/missing/median/p90/max and
-  regressions/lost coverage; generalize ordered multi-archive/source
-  resolution only if required (provenance, duplicate-basename ambiguity,
-  missing referenced-mesh reporting, deterministic ordering, synthetic +
-  bounded real tests, preserve single-archive API); bounded second-layout
-  generation safety/determinism; archive/docs/changelogs/tests/board;
-  targeted+quick green (normal if warranted); no runtime/fresh budget, no
-  package/G102-evidence edit, no push; if no safe generalization, record
-  measured limit and keep Donington-only opt-in behavior. Verification 23 OK
-  (10.060 s); G102 blocker preserved/paused; FT-R2 2/<=2 spent 0 remaining;
-  E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged.
-
 ## 2026-12-18 10:08:18 -05:00
 - G104 offline N13 mesh-derived HAT overlay/tolerance follow-up (no runtime;
   no fresh budget; G103 residual accepted/no shape-mismatch mapping; G102
@@ -213,41 +138,6 @@
   archive synced 2581 entries / 1,035,197,614 bytes. Runtime HAT
   loading unvalidated (N17/N18); leaf-tail/stock-template p90 caveats remain;
   budgets unchanged; no push.
-
-## 2026-12-18 09:37:52 -0500
-- G103 WU-17/WU-18 bounded result reviewed/accepted (`c97db6b`, `52c5ffa`,
-  `e276fe1`; locks released, tree clean): 26/26 N37 layouts audited and
-  26/26 TRK SHA match; all 32 unique initially missing active texture names
-  resolved (164 alias +41 member +89 field-remap actions; final 0
-  unresolved); 57-entry shape-checked `gsc-stage-compat-v2-20261218` map
-  across levels 0/1/2 + 5 no-fabrication resolver v2 fallbacks; full-closure
-  `clean` rejects unproven stage names at any level; tests targeted 94 OK,
-  quick 483/60 0/0/8 42.5 s, normal 701/83 0/0/10 795.8 s; archive synced
-  2,580 entries / 1,035,188,735 bytes; G100/G102 evidence untouched; no
-  runtime/package restage.
-- Truthful closure: **2/26 clean** (`CampoGrande`, `Jacarepagua2005`); 24/26
-  residual due only to 10 referenced unproven stage names / 2,192 materials
-  with no exact target shape in 64-name stock-GTR2+Velopark catalog
-  (`L0SPECULARMAPT0` 27 level0, `L2BUMPSPECMAPT0MULT1CUSTOM` 10,
-  `L2SPECULART0XT1` 2, `SRPLL25SPECULARMAPT0` 2, `TERRAINV2ALTERNATEMIX` 81,
-  `TERRAINV2E` 1,753, `TERRAINV2EUABC` 158, `TERRAINV2MAPPEDVC` 83,
-  `TERRAINV2ROADVERGE` 74, `TERRAINV2ROCKROADVERGE` 2). Accepted explicit
-  compatibility/fidelity limitation; no unsafe shape-mismatch mapping and no
-  26/26 claim; revisit only with new proven-template evidence/authorized
-  future runtime validation. G102 crash blocker preserved/paused; FT-R2
-  2/<=2 spent 0 remaining; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged.
-- Published/advertised **G104**
-  `docs/planner-guidance/G104-20261218-g103-n37-bounded-closure-accepted-pivot-n13-hat-terrain-offline.md`
-  (marked G103 SUPERSEDED, updated README/board/INDEX): pivot to bounded
-  offline-only N13 mesh-derived HAT terrain/safety WU (review media_tool/
-  hat_safety/tests/Donington probe, concrete overlap/background failure case,
-  deterministic tolerance/clustering/overlay/layer-priority improvement
-  preserving opt-in/API/safety metrics, synthetic/stock tests, measured
-  offline probe/comparison vs stock HAT/previous baseline or explicit
-  limit/negative result; AIW remains default; no in-game HAT validation claim;
-  no runtime/fresh budget, no package/G102-evidence edits, no push).
-  Verification 23 OK (4.577 s); PII clean; no runtime by Planner; no Worker
-  WIP touched.
 
 ## 2026-12-18 09:31:13 -05:00
 - G103 offline final N37 26-layout TRK-referenced closure remediation (no
@@ -278,33 +168,6 @@
   1,035,188,735 bytes. Budgets unchanged (FT-R2 2/<=2 spent 0 remaining;
   E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged); playability UNPROVEN; no push.
 
-## 2026-12-18 07:42:57 -0500
-- G102 offline crash-triage WU-15/WU-16 independent review (`62bfb30`,
-  `e83257e`; TEST lock released 07:34:56, tree clean): verified compact
-  `crash_report.json`/`minidump_reader.py`; crash static `0x51d61f` in 4-slot
-  monitor update loop `0x51d550` (state-5 `0x4336f0` -> `0x4338d4`), all four
-  `[static-driver+0x4010+0xfc*i]` slot pointers null while nearby wheel-state
-  fields valid, active count 1, driver Ferrari 360 Modena/JMB Racing, slot0
-  update `0x51cfe0` ran, other same-slot readers `0x4665f3/0x527d8a` guard
-  null, `0x51d550` lacks guard; no direct `.text` store to disp 0x4010
-  (6 raw xrefs reads/lea/copy-source) -> populator/writer/object type open
-  blocker; no evidence-backed content/config/harness fix; GDB keys
-  correlation only; package closure load-verified not implicated; timing race
-  not fully excluded; HAT refuted; no binary null-guard patch.
-- Accepted bounded stop preserving open blocker; do not repeat populator RE
-  without new evidence (future authorized stock-monitor dump). FT-R2 2/<=2
-  spent 0 remaining, no retry/reset; E1/E5/pit-in/E2/E4/FT-R1/R3 unchanged;
-  converted playability UNPROVEN.
-- Published/advertised **G103**
-  `docs/planner-guidance/G103-20261218-g102-blocker-accepted-pivot-n37-full-closure-offline.md`
-  (marked G102 SUPERSEDED, updated README/board/INDEX): pause CampoGrande
-  runtime/crash work (no runtime/fresh budget), pivot to bounded offline-only
-  N37 Formula Truck full TRK-referenced closure across all 26 layouts (gap
-  inventory, evidence-backed stage map + resolver/fallback tests, scratch
-  rebuild/full-closure audit batches, truthful closure counts/residuals, docs/
-  archive/tests, no runtime/sandbox restage). Verification 23 OK (4.369 s);
-  PII clean; no runtime by Planner; no Worker WIP touched; no push.
-
 ## 2026-12-18 07:34:03 -0500
 - G102 offline crash triage (no runtime launch): preserved attempt2 minidump
   read in place -> compact crash_triage/crash_report.json + minidump_reader.py.
@@ -319,36 +182,6 @@
   material closure rejected; no content/config/harness/binary fix, no runtime
   budget; FT-R2 2/<=2 spent 0 remaining; playability UNPROVEN; archive synced
   2,315 entries / 1,024,083,256 bytes; docs/changelogs/topics updated; stop for Planner review; no push.
-
-## 2026-12-18 06:43:22 -0500
-- G101 FT-R2 attempt 2/<=2 FAIL independent review (`7da3f5d`/`8279127`/
-  `26a8e3c`; locks released, tree clean): preflight clean; G100-repaired
-  CampoGrande loaded (`Game::Restart`/`PlayerFile::Restart`, 0 CUBE/material
-  errors, valid fresh HAT 1,597,126 B/40,292 leaves) then GTR2.exe crashed
-  minidump `0xc0000005` read `0x54` at EIP `0x61d61f` (static `0x51d61f`,
-  loaded base 0x500000). Accepted post-load client crash, not attempt-1
-  material/texture closure failure or live-game telemetry false positive.
-- Planner minidump/static-RE findings: exception-stream WOW64 context
-  EDI=0x8046b0/EDX=0/EIP=0x61d61f; `0x51d61d mov edx,[edi]` /
-  `0x51d61f mov eax,[edx+0x54]` null-derefs because runtime
-  `[0x7fe28c]=0x8006a0` (relocated static `0x7006a0` static-driver object)
-  has first 0xfc-stride slot pointer at `+0x4010` = 0; call site
-  `0x4338d4 call 0x51d550` (`ecx=0x956960`, gated by `[0x947e48]`) loops four
-  slots `obj+0x4010+i*0xfc` and nearby `invalid vector<T> subscript` assert.
-  Matches documented Addendum-13 monitor slot loop crash class previously
-  linked to incomplete converted-car registration; current stock Ferrari +
-  repaired CampoGrande root cause remains open. Crash ~1.5s after Restart/HAT
-  mtime (06:23:31.7 -> dump 06:23:33) before later coordinate click.
-- Published/advertised **G102**
-  `docs/planner-guidance/G102-20261218-g101-attempt2-fail-crash-monitor-slot-loop-offline-triage.md`
-  (marked G101 SUPERSEDED, updated README/board/INDEX): offline-only bounded
-  crash-triage WU (compact exception/stack/memory report from preserved dump,
-  static RE of 0x51d550 and slot writer/population path, cumulative RE docs
-  per AGENTS, content/GDB/AIW/PLR/package vs engine-state vs Wine/harness
-  hypotheses, minimal safe fix + tests/audit or ranked blocker), **no runtime
-  launch/fresh budget**, FT-R2 2/<=2 spent 0 remaining, E1/E5/pit-in/E2/E4/
-  FT-R1/R3 unchanged. Verification 23 OK (4.245 s); PII clean; no runtime by
-  Planner; no Worker WIP touched; no push.
 
 ## 2026-12-18 06:29:36 -0500
 - G101 FT-R2 attempt 2/<=2 FAIL (final remaining FT-R2 attempt consumed ->
@@ -368,50 +201,6 @@
   1,024,047,512 bytes; docs/changelogs updated; converted playability
   UNPROVEN; stop for Planner review; no push.
 
-## 2026-12-18 06:15:10 -0500
-- G100 WU-11/WU-12 offline remediation independent review (`fda8b3d`,
-  `45daec5`; locks released, tree clean): verified `gmt_format.
-  material_texture_records` gate-aware parser, data-driven 15-name
-  `gsc_stage_compat` map (all targets in 64-name stock-GTR2+Velopark proven
-  catalog; referenced mapped materials match target tier/texture-slice
-  shapes), `track_material_closure` provenance resolver (no fabricated bytes;
-  exact source members/aliases + same-role field remaps), full TRK closure
-  audit (`audit_package(..., full_material_closure=True)` / CLI),
-  `tests/test_track_material_closure.py` 7 OK; Worker quick 480/60 0/0/8
-  40.7 s, normal 698/83 0/0/10 609.3 s (300s budget warning), docs/guidance/
-  coverage 26 OK.
-- Candidate CampoGrande verification: scratch 11 files / 185,511,993 B
-  matches archived `campogrande_package_hashes.json`; TRK `c24937fc...`
-  matches N37; 148 type-55 DDS members in `CampoGrandeTextures.gtr` (139 old
-  + 9 added, none removed); `NIGHTLIGHT01GLOW.GMT` `FL_PADDOCKGLOW` stages now
-  `L0DIFFUSET0/L1DIFFUSET0/L2DIFFUSET0` with present `FLOODLIGHT_GLOW.DDS`/
-  `STREETLIGHTGLOW.TGA`; independent closure scan 1,006 line-anchored TRK refs
-  = 996 package GMTs +10 shared stock skybox names, 2,152 materials,
-  10,451/10,451 active texture refs resolved, 0 missing/truncated, 0 unproven
-  stage2 (8 extra unanchored strings are commented TRK lines). 12 missing
-  active names resolved via 9 source member/alias additions (Cordoba
-  BUSHBLADE, ReizaCommon flag aliases, Floripa FLOODLIGHT_GLOW majority 3/5,
-  SantaCruz PWALLMETAL2) + 3 field remaps (GRLT/RDLT/YLOLT.BMP ->
-  LIGHTFLAREGLO.TGA, 36 fields); provenance/fidelity caveats archived.
-  Bounded sweep 6/26: CampoGrande closure-clean; 5/6 residual unproven stage2
-  and Interlagos 2 missing textures; 20/26 explicit not-rebuilt residual; no
-  corpus closure claim; historical N37 5-GMT sample wording corrected.
-  Archive synced 2,285 entries / 195,657,099 bytes.
-- Published/advertised **G101**
-  `docs/planner-guidance/G101-20261218-g100-offline-verified-authorize-final-ft-r2-attempt2.md`
-  (marked G100 SUPERSEDED, updated README/board/INDEX): authorize single final
-  FT-R2 attempt 2/<=2 with G100-repaired CampoGrande candidate under strict
-  preflight (candidate 11-file hash match/staging only, staged full-closure
-  clean gate, fresh HAT record, exact 3-line PLR validation + absolute
-  backup/restore, unchanged driver, Wine 11.22+DXVK/Xvfb :79/single GTR2,
-  RUNTIME lock/pre-reg, new dated attempt2 evidence archive); FT-R2 becomes
-  2/<=2 spent after attempt regardless outcome; PASS strict converted-track/
-  stock-car Wine evidence/fidelity limits (no FT-R3/native/broad acceptance,
-  E5 unproven) or FAIL stop/archive/classify with no retry; E1/E5/pit-in/E2/
-  E4/FT-R1/R3 unchanged. Verification 23 OK (2.719 s) + independent
-  `test_track_material_closure` 7 OK; PII clean; no runtime by Planner; no
-  Worker WIP touched; no push.
-
 ## 2026-12-18 05:51:48 -0500
 - G100 offline material/texture-closure remediation complete (no runtime
   launch): active texture-record parser/resolver/provenance, 15-name stage-2
@@ -428,40 +217,6 @@
   FT-R2 remains 1/<=2 consumed with 1 attempt frozen; E1/E5/pit-in/E2/E4/
   FT-R1/R3 unchanged; converted playability UNPROVEN; stop for Planner
   review; no push.
-
-## 2026-12-18 05:00:14 -0500
-- G099 FT-R2 attempt 1/<=2 FAIL reviewed accepted as converted CampoGrande
-  package material/texture-closure defect: practice selected Campo Grande then
-  `CUBE error loading TRK ... Error loading global material FL_PADDOCKGLOW`
-  at first track mesh `NIGHTLIGHT01GLOW.GMT`; no Restart/driver/CSV, 0
-  minidumps/0 HAT, preflight clean. FT-R2 attempt 1 CONSUMED/FAIL, remaining
-  1 frozen; E1 4/4/E5 4/4/pit-in/E2/E4/FT-R1/R3 unchanged.
-- Independent Planner package analysis: 1,004 referenced package GMTs / 2,164
-  material records; stage-0/1 all stock/proven; **15 stage-2 names / 828
-  materials** unproven vs stock GTR2 + runtime-proven Velopark
-  (`RZTS_FLAGANIMATION` 225, `TERRAINV2BASIC` 127, `TREESHADERBB` 108,
-  `DIFFUSEALPHAMASK` 82, `ADVANCEDNONLINEDROADSHADERV2` 68,
-  `ADVANCEDROADSHADERV2` 44, `RZGRASSSPRITES` 31, `SIMPLEROADSHADERV2` 30,
-  `L2BUMPCMAPADDALPHAREFLECTT0` 28, `RZSHADOWSHADER` 25, `RZRUMBLESTRIP` 20,
-  `TREESHADERALT` 12, `DIFFUSENOFOG` 12 failing NIGHTLIGHT materials,
-  `L2LIGHTFLAREHEADLIGHTS` 9, `LINEDROADSHADERV2` 7); failing
-  `FL_PADDOCKGLOW` flags `0x68900823`, tiers 1/1/1, 3 gate-1 alternate-family
-  records references missing `FLOODLIGHT_GLOW.DDS` twice + present
-  `STREETLIGHTGLOW.TGA`; stock `GPITGLOWA` matches 3-tier glow shape with
-  `L2DIFFUSET0`; Velopark proves 15 other non-stock stage-2 names and 1,818
-  gate-1 `24/0xffffffff` records load; active scan 12 missing names vs 5-GMT
-  audit gap; `FLOODLIGHT_GLOW.DDS` byte-identical 43,848 B in 5 sibling FT
-  source tracks.
-- Published/advertised **G100**
-  `docs/planner-guidance/G100-20261218-ft-r2-attempt1-fail-offline-material-closure-remediation.md`
-  (marked G099 SUPERSEDED, updated README/board/INDEX): offline-only active
-  texture resolver/provenance + conservative data-driven stage-2 mapping
-  (start `DIFFUSENOFOG`→`L2DIFFUSET0`) + full TRK-referenced material/texture
-  closure & stage-name audit hardening + CampoGrande rebuild and bounded
-  26-package sweep; no runtime launch/attempt 2; Planner review gate before
-  any remaining attempt 2. Operational future preflight: absolute PLR backup
-  path + assert restore. Verification targeted tests 23 OK (2.495 s); PII scan
-  clean; no Worker WIP touched; no push.
 
 ## 2026-12-18 04:53:56 -0500
 - G099 FT-R2 attempt 1/<=2 FAIL at converted Formula Truck CampoGrande load:
@@ -490,26 +245,6 @@
   bytes; docs/matrix/coverage/formula-truck topic/runtime-wine/
   negative-results/changelogs updated G099 ACTIVE; no push.
 
-## 2026-12-18 04:25:06 -0500
-- Independent Planner review of G098 corridor fix WU-8 (`74b0fb5`,
-  `6d44640`): verified geometry/width-aware pit margin max(1.5..2.5) and
-  0.35s/3-read debounce, exact E1-4 pose accepted while E5 wp254/archived
-  off-lane triggers preserved, synthetic 20Hz stock pit 0 false positives,
-  G096 lookahead/cap not triggered on stock pit, quick 473 tests green 40.1s;
-  accepted fix.
-- Published/advertised **G099**
-  `docs/planner-guidance/G099-20261218-g098-fix-reviewed-authorize-ft-r2-attempt1.md`
-  (complete before README/board pointer); marked **G098 SUPERSEDED** by G099
-  and kept history; updated guidance README, board header, `knowledge/INDEX`.
-  Fresh runtime budget decision: authorize fresh separate FT-R2 attempt
-  1/<=2 — stock Ferrari 360 on converted Formula Truck CampoGrande full-lap
-  with N37 package provenance/audit, fresh client HAT rebuild/cache record,
-  3-line E1-derived PLR (stock Ferrari/preset preserved, validation/restore),
-  fixed hardened driver `6d44640` unchanged, RUNTIME lock/pre-registration,
-  strict full-lap pass/fail/classification/fidelity limits; E1 4/4 exhausted/
-  no reset, E5 Velopark 4/4/pit-in closed preserved, FT-R1/R3 pending.
-  Guard tests 23 OK.
-
 ## 2026-12-18 04:21:59 -0500
 - G098 offline corridor-margin/debounce redesign (no runtime attempt): accepted
   E1-4 false-positive threshold classification; `gtr2_drive_linux.py`
@@ -530,25 +265,6 @@
   runtime decision required. Docs N41/N17/N18/runtime-wine/negative-results/
   testing-protocol/changelogs updated to G098 ACTIVE; no push.
 
-## 2026-12-18 04:10:52 -0500
-- Independent Planner review of G097 Phase A E1 attempt 4/<=4 FAIL
-  (`7f3c927`, `b4ec61d`, `a1f5447`): accepted as harness corridor-threshold
-  false positive — stock Anderstorp pit k=149 right half-width 1.88 m, valid
-  live lateral -3.51 m/excess 1.64 m > fixed 1.5 m margin; E1-3 normal path
-  already lat -3.15 m same curve; live 20 Hz transient missed by 2 s replay;
-  not telemetry-map/HAT/load/render/PLR/pit-spot/content/physics. E1 stock
-  budget 4/4 spent/reset forbidden; FT-R2 correctly not launched 0/<=2
-  unspent; E5 Velopark 4/4/pit-in closed preserved.
-- Published/advertised **G098**
-  `docs/planner-guidance/G098-20261218-e1-4-corridor-false-positive-offline-fix.md`
-  (complete before README/board pointer); marked **G097 SUPERSEDED** by G098
-  and kept history; updated guidance README, board header, `knowledge/INDEX`.
-  G098 directs offline-only corridor redesign (geometry/width-aware margin +
-  sustained debounce, exact E1-4 pose valid, E5 off-lane/free-fall still
-  caught), 20 Hz/live-rate replay tests, G096 stock-pit dynamics review, and
-  docs truth; no runtime retry until fix reviewed + fresh Planner/user budget
-  decision; if none, resume deferred offline queues. Guard tests 23 OK.
-
 ## 2026-12-18 04:04:18 -0500
 - G097 Phase A E1 stock regression attempt 4/<=4 FAIL — G096 corridor threshold
   false positive on valid stock Anderstorp pit k149: lateral -3.51 m, right
@@ -566,23 +282,6 @@
   synced 2,242 entries / 193,398,286 bytes. Docs N41/N17/N18/runtime-wine/
   negative-results/changelogs updated G097 ACTIVE; stopped immediately; no
   code changes/push.
-
-## 2026-12-18 03:56:13 -0500
-- Independent Planner review of N40/Formula Truck offline closure (`d899067`,
-  `0791480`): accepted N36–N40 Level 4 offline packages (26/26 tracks, 27/27
-  vehicles + 28/28 `.rcd`, N39 install/audio audit, N40 truth/archive/prereg
-  FT-R1/R2/R3 pending unspent). Identified no live stock full-lap regression
-  after G096 `bd515cf` controller/telemetry changes.
-- Published/advertised **G097**
-  `docs/planner-guidance/G097-20261218-n40-complete-runtime-budget-e1-4-then-ft-r2.md`
-  (complete before README/board pointer); marked **G096 SUPERSEDED** by G097
-  and kept history; updated guidance README, board header, `knowledge/INDEX`.
-  Bounded fresh runtime decision: first E1 stock regression attempt 4/<=4 with
-  exact archived E1 PLR to validate G096-hardened controller live; only after
-  that PASS, fresh separate <=2-attempt FT-R2 stock Ferrari on converted
-  CampoGrande full-lap with preflight provenance/HAT/PLR/validation and strict
-  pass/fail/classification. E5 Velopark 4/4/pit-in closed preserved;
-  FT-R1/R3 pending; no silent counter reset. Guard tests 21 OK.
 
 ## 2026-12-18 03:50:55 -0500
 - N40/FT-5 COMPLETE OFFLINE (coverage closure/truth pass; runtime cells
@@ -701,27 +400,6 @@
   negative-results/testing-protocol/changelogs updated to G096 ACTIVE
   (G088–G095 historical). Post-WU resume deferred offline N37–N40 queue.
 
-## 2026-12-18 02:15:30 -0500
-- Independent Planner review of N41/PLAY-1 E5 attempt 4/4 FAIL (`757e6f8`,
-  `644b903`): HAT rebuilt clean identical, load/render/PLR/pit-spot/telemetry
-  identity clean; first divergence narrow Velopark pit-exit turn (wp249–256)
-  off-lane beyond inner width with saturated steering/yaw over-rotation, then
-  speed ramp ~9.8 m/s² with slow xz and pinned rpm = off-surface free-fall,
-  clean `speed_out_of_range:100.25` guard abort; not telemetry-map/load/HAT
-  failure; converted Velopark playability UNPROVEN; converted full-lap 4/4
-  spent, pit-in 4/4 closed.
-- Published/advertised **G096**
-  `docs/planner-guidance/G096-20261218-e5-fail-postmortem-no-retry-offline-hardening-resume-queue.md`
-  (complete before README/board pointer); marked **G095 SUPERSEDED** by G096
-  and kept history; updated guidance README, board header, `knowledge/INDEX`.
-  G096: no retry under exhausted 4/4 budget; offline hardening WU for
-  pit-exit/narrow-track controller (corridor/lateral/curvature, speed-aware
-  pit/merge duty, off-lane failure, replay tests preserving E1/E4), 3D y/
-  vertical telemetry + off_surface/free_fall classification, read-only
-  Velopark inner pit-exit geometry/HAT audit, docs truth; then resume deferred
-  offline N37 FT-T3..FT-T5/N38–N40 queue if no fresh explicit runtime budget.
-  Guard tests 21 OK.
-
 ## 2026-12-18 02:12:28 -0500
 - N41/PLAY-1 G095: HAT path resolved to client `UserData/Log/HAT`; E5
   converted BMW + skybox-normalized GSC Velopark reserved full-lap attempt 4/4
@@ -747,29 +425,6 @@
   (G088–G094 historical); 17 docs/guidance/coverage OK. Pit-in 4/4 closed;
   E1 3/<=4, E2 2/<=2, E4 1/<=2 PASS; N37–N40 deferred.
 
-## 2026-12-18 01:55:30 -0500
-- Independent Planner review of E5 offline readiness stop (`b56c203`,
-  `ef230aa`): package audit clean, proposed E5 E4-derived 3-line PLR
-  `ecfe3a6a...` validated, hardened driver checks pass; sole gap
-  `HAT_Dedicated` 1,104/20,000 degenerate leaves vs clean runtime
-  `UserData/Log/HAT/VeloparkStockCar.hat` 0/48,241.
-- Resolved from verified RE/client evidence (`knowledge/topics/gtr2-runtime-re.md`
-  §4; `docs/format-findings.md`): GTR2 client loads/rebuilds
-  `UserData\Log\HAT\<trk stem>.hat`, not `HAT_Dedicated` (stock/dedicated
-  asset location). HAT_Dedicated degeneracy is a dedicated-server/offline
-  generator residual, not a client E5 blocker.
-- Published/advertised **G095**
-  `docs/planner-guidance/G095-20261218-e5-hat-path-resolved-authorize-attempt4.md`
-  (complete before README/board pointer); marked **G094 SUPERSEDED** by G095
-  and kept history; updated guidance README, board header, `knowledge/INDEX`.
-  G095 authorizes single reserved converted full-lap E5 attempt 4 after
-  preflight closure (unchanged package/E4 car hashes, client runtime HAT
-  cache verify/forced fresh rebuild, proposed 3-line PLR validation/backup/
-  restore, unchanged hardened driver, clean env, board pre-registration under
-  RUNTIME lock); pass/fail classification + no-retry/attempt-consumed rules;
-  pit-in 4/4 untouched; E1/E2/E4/N37–N40 accounting unchanged. Guard tests
-  21 OK.
-
 ## 2026-12-18 01:50:18 -0500
 - N41/PLAY-1 G094 E5 Velopark offline readiness audit STOPPED BEFORE LAUNCH
   (0 runtime attempts; converted Velopark attempt 4 still reserved, 3/4
@@ -789,31 +444,6 @@
   report/byte identity); archive synced 2,178 entries / 175,013,955 bytes; docs
   to G094 active; 17 docs/guidance/coverage OK.
 
-## 2026-12-18 01:45:39 -0500
-- Independent Planner review of N41/PLAY-1 E4 PASS (`e0f9278`, `bf8418d`):
-  verified converted Race07 BMW 320si on stock Anderstorp full lap
-  (`LAP COMPLETE 0->1` t=277.7 s, path 4,179.9 m, max 31.27 m/s, telemetry
-  `BMW 320si E90 2008`/base 0x7db0000 valid 13,600+ samples, 0 minidumps,
-  0 blocking trace errors, 1 known nonfatal `ExtDriver-ShiftR_M.lma`,
-  nonblack 97.1–97.8%, exact 2-line PLR diff `f3b24796...`/original
-  restored, source constants-to-observed mapping with residuals). E4 1/<=2
-  used; converted Velopark 3/4 unchanged; pit-in 4/4 closed.
-- Published/advertised **G094**
-  `docs/planner-guidance/G094-20261218-e4-pass-conditional-e5-velopark-attempt4.md`
-  (complete before README/board pointer); marked **G093 SUPERSEDED** by G094
-  and kept history; updated guidance README, board header, `knowledge/INDEX`.
-  G094 conditionally authorizes reserved converted full-lap attempt 4 for E5
-  converted BMW + skybox-normalized GSC Velopark only after strict offline
-  readiness audit: verify sandbox package (AIW ab6182bd branch157/sentinel,
-  TRK e533ea skybox/skies_north, archives/GDB, HAT validation), unchanged E4
-  BMW car hashes, exact 3-line E4-derived E5 PLR diff/validation/restore,
-  unchanged hardened driver, clean environment/process check, board
-  pre-registration under RUNTIME lock. Stop with attempt 4 reserved if any
-  audit gap; once launched attempt is consumed (no retry without fresh
-  budget decision). Pass/failure criteria and converted-car+converted-track
-  Wine evidence/fidelity separation documented; pit-in 4/4 untouched;
-  N37–N40 deferred. Guard tests 21 OK.
-
 ## 2026-12-18 01:37:52 -0500
 - N41/PLAY-1 Phase 1b E4 converted-car/stock-track attempt 1/<=2 PASS (G093):
   converted Race07 BMW 320si 2008 on stock Anderstorp, archived E1 PLR with
@@ -832,25 +462,6 @@
   E2 2/<=2, converted Velopark 3/4 + reserved attempt 4 unchanged/E5 not
   authorized, pit-in 4/4 closed; docs to G093 active; 17 docs/guidance/coverage
   OK, quick 462 green.
-
-## 2026-12-18 01:26:12 -0500
-- Independent Planner review of N41/PLAY-1 E2 2/<=2 bounded negative
-  (`a116503`, `1e7c9e4`): exact E1 PLR/stock practice, `i` keycode/DIK
-  delivered, holds 0.35/0.50 s + top-level focus fix `ebc3d7b`, zero driver
-  inputs after toggle; 90 s static gear0/rpm~1926/speed0, 0 minidumps/trace
-  errors, telemetry valid. Conclusion "AI control not engaged under these
-  conditions", not "AI cannot drive"; E2 closed, further AI-toggle probing
-  deferred.
-- Published/advertised **G093**
-  `docs/planner-guidance/G093-20261218-e2-negative-e4-converted-car-stock-track.md`
-  (complete before README/board pointer); marked **G092 SUPERSEDED** by G093
-  and kept history; updated guidance README, board header, `knowledge/INDEX`.
-  Direction: pivot to **E4 converted Race07 BMW 320si on stock Anderstorp**
-  with separate bounded <=2 pre-registered full-lap attempts (not charged to
-  converted Velopark attempt 4/pit-in), PLR from archived E1 PLR changing only
-  Vehicle fields, hardened driver, pass criteria + source-fidelity constants
-  mapping record, one hypothesis per retry; E5 Velopark reserved attempt 4
-  remains gated; N37–N40 deferred. Guard tests 21 OK.
 
 ## 2026-12-18 01:22:28 -0500
 - N41/PLAY-1 Phase 1b E2 bounded AI-control test NEGATIVE_BOUNDED (2/<=2
@@ -898,27 +509,6 @@
   0 failures/errors, 8 skipped, 50.3 s** within 60 s budget. Next: E1 retry
   attempt 3/<=4 gate with exact E1 PLR, then E2.
 
-## 2026-12-18 00:55:25 -0500
-- Independent Planner review of Phase 1b E1 attempt 2 FAIL: confirmed
-  harness telemetry false positive at t=15.0 pit (`impossible_position_jump
-  implied=25.4 speed=7.1` from ~0.02 s wall read straddling ~0.1 s game
-  snapshot update), not content/physics; mapping valid through sample 600,
-  PLR validated, 0 minidumps/trace errors, clean structured abort. Stock E1
-  attempts 2/<=4 used; interim calibration `601b3e8` reasonable but frozen
-  check still gated `dt>=0.5`; attempt 2 PLR rebuild hash `733ea578...`
-  differs from archived E1 `c4ecbbc9...` by cosmetic Track Description line.
-- Published/advertised **G092**
-  `docs/planner-guidance/G092-20261218-e1-2-validator-false-positive-cadence-tests-exact-plr.md`
-  (complete before README/board pointer); marked **G091 SUPERSEDED** by G092
-  and kept history; updated guidance README, board header, `knowledge/INDEX`.
-  G092 retains G091 fixes and adds live ~0.1 s game-snapshot cadence tests
-  for rolling-window frozen telemetry (no false positives at 20 Hz polling),
-  exact archived E1 PLR hash c4ecbbc9 for retry, attempt 3/<=4 only after
-  offline fixes/tests green + pre-registration, stop/reassess before last
-  attempt 4 if harness fails again, stale G090 ACTIVE label/negative-results
-  wording cleanup, then E2 on exact PLR; E4/E5 gated; N37–N40 deferred.
-  Guard tests 21 OK.
-
 ## 2026-12-18 00:53:01 -0500
 - N41/PLAY-1 Phase 1b hardened E1 regression attempt 2/<=4 FAIL due telemetry
   validator false positive at t=15.0 s pit (`impossible_position_jump
@@ -937,30 +527,6 @@
   unstick-limit structured FAILURE, mapping keyword-tie ambiguity, outer
   telemetry cleanup/docs pointers before E2.
 
-## 2026-12-18 00:51:52 -0500
-- Independent Planner review of N41/PLAY-1 Phase 1a (`4564441`, `8dd79bc`):
-  accepted controller/PLR/input/doc core but found three pre-runtime gaps:
-  (1) `telemetry_sanity_problems` frozen-position check requires `dt>=0.5`
-  while the ~20 Hz loop resets sample time each read; synthetic frozen
-  position at speed 27.28/dt=0.02 returns no problem (dt=2.0 rejects);
-  (2) `if wedge_t>4 and unsticks<3` makes a third wedged cycle idle until
-  timeout with no `FAILURE` — needs explicit `unstick_limit_exhausted`;
-  (3) keyword-named mapping resolver picks first candidate on ties; also
-  outer setup `TelemetryValidationError` should emit structured FAILURE and
-  release inputs. N41 row authority label still G088 and negative-results
-  wording overclaims cadence verification before fix.
-- Published/advertised **G091**
-  `docs/planner-guidance/G091-20261218-phase1a-review-telemetry-cadence-unstick-cap.md`
-  (complete before README/board pointer); marked **G090 SUPERSEDED** by
-  G091 and kept history; updated guidance README, board header,
-  `knowledge/INDEX.md`. G091 preserves active hardened E1 regression attempt
-  (`c87e1f2`) to finish/archive untouched, requires offline rolling-window
-  telemetry fix/tests + unstick exhaustion failure + mapping tie handling
-  before E2, then E2 on exact archived E1 PLR (`c4ecbbc9...`, `No AI
-  Control=0`) with verified 0.35 s hold and no driver input after toggle;
-  converted E4/E5 gated; attempt4/pit-in untouched; N37–N40 deferred.
-  Guard tests 21 OK.
-
 ## 2026-12-18 00:43:06 -0500
 - N41/PLAY-1 Phase 1a harness hardening implemented + docs truth corrections
   (G090 ACK/APPLIED): pure `decide_phase_duties` preserves high-speed
@@ -976,31 +542,6 @@
   targeted 6-module 42 OK, quick **59 modules / 461 tests, 0 failures/errors,
   8 skipped, 110.6 s** (budget overrun under host load); normal not rerun
   (runtime-harness-only change). No runtime attempts; no archive changes.
-
-## 2026-12-18 00:31:05 -0500
-- Independent Planner review of N41/PLAY-1 E1 attempt 1 **PASS** (`6658dd6`,
-  `eaeb82a`): verified archived `summary.json`/`run.log`/PLR/evidence show
-  stock Ferrari 360 + stock Anderstorp full lap under standalone Wine
-  11.22+DXVK with documented-preset scratch PLR; `LAP COMPLETE 0->1` at
-  `t=273.5 s` vs historical stock `drive_v3_1.log` 276.9 s, same
-  main/pit/lap counts and max 31.51 m/s; 0 minidumps, 0 trace
-  error/warning/fail lines, sane telemetry (`Ferrari 360 Modena`, base
-  `0x7230000`, 0 anomalies), nonblack 95.2–97.6%, path 4,156.3 m. Recorded
-  that Phase 0 deadlock/telemetry defects remain real/unexercised, E1 ran
-  the scripted driver (not AI toggle), converted runtime remains unproven,
-  and stock E1=1/<=4 stays separate from converted 3/4 + reserved attempt4
-  and closed pit-in 4/4.
-- Published/advertised **G090**
-  `docs/planner-guidance/G090-20261218-e1-pass-regression-anchored-phase1.md`
-  (complete before README/board pointer); marked **G089 SUPERSEDED** by
-  G090 and kept history; updated guidance README, board header,
-  `knowledge/INDEX.md`. Strategy: minimal/behavior-preserving Phase 1a
-  harness hardening and tests, stale truth-pointer corrections
-  (`drive_pilotfix1`, N41 authority G088, runtime-wine "E2 next"), then
-  hardened-harness stock E1 regression control after controller changes
-  (stock attempt 2/<=4, exact E1 condition) and E2 AI-control on the exact
-  proven PLR with verified >=0.3–0.4 s hold; E4/E5 gated; converted
-  attempt4/pit-in untouched; N37–N40 deferred. Guard tests 21 OK.
 
 ## 2026-12-18 00:24:11 -0500
 - N41/PLAY-1 Phase 1 E1 attempt 1 PASS (G088 baseline; G089 ACK): standalone
@@ -1018,27 +559,6 @@
   offline harness hardening (controller deadlock/recovery, telemetry mapping
   validation/re-resolution, PLR/input helper + long-hold AI toggle, stale GTL
   claim correction + tests), then Phase 1b hardened E1/E2.
-
-## 2026-12-18 00:18:30 -0500
-- Independent Planner review of N41/PLAY-1 Phase 0 evidence: confirmed
-  controller deadlock (cell4b), cached telemetry-map artifact (cell4),
-  PLR `No AI Control=1` + short-tap gate (attempt3), stock reference vs
-  documented-preset PLR mislabel, and stock Anderstorp/Hockenheim identity;
-  further found archived `drive_pilotfix1.log` ends at t=237.39 with no
-  explicit `LAP COMPLETE` despite `docs/runtime-acceptance-plan.md:39`
-  claiming converted GTL lap at t=238.2 (unverified/contradicted), while stock
-  `drive_v3_1.log`/`drive_bonus2.log` have explicit LAP COMPLETE lines.
-- Published/advertised **G089** `docs/planner-guidance/G089-20261218-phase1-harness-control.md`
-  (complete file before index/board pointer); marked **G088 SUPERSEDED** by
-  G089 and retained history; updated `planner-guidance/README.md`, board
-  header, `knowledge/INDEX.md`. Strategy: Phase 1a offline harness hardening
-  and tests first (controller throttle-cut deadlock at low-speed saturated
-  steering + bounded progress-aware recovery; telemetry mapping
-  validation/re-resolution + sanity guards; PLR/input validation and long-hold
-  AI toggle; truth-doc correction), then Phase 1b bounded stock E1/E2 under
-  RUNTIME lock/pre-registration; currently running E1 attempt 1 to finish and
-  archive first without interruption; converted E4/E5 budget-gated; attempt 4
-  and pit-in 4/4 unchanged; N37–N40 deferred. Guard tests 21 OK (2.56 s).
 
 ## 2026-12-18 00:09:29 -0500
 - N41/PLAY-1 Phase 0 forensic audit complete (G088; read-only, 0 runtime
@@ -1058,29 +578,6 @@
   converted Race07 BMW 320si available. E1/E2 pre-registered; E4/E5
   budget-gated (attempt 4 reserved, pit-in 4/4 unchanged). Archive synced
   2,087 entries / 147,623,547 bytes; docs/guidance/coverage checks 17 OK.
-
-## 2026-12-17 23:50:09 -0500
-- Revised cooperation protocol/AGENTS/WISDOM/reusable adoption prompt:
-  Planner is an independent technical strategist + standalone Worker-prompt
-  author; review verdicts (`Planner review #N`) are separate safety artifacts
-  from forward guidance. Added `docs/planner-guidance/README.md` handoff index
-  and versioned `GNNN-YYYYMMDD-slug.md` metadata/status lifecycle
-  (ACTIVE/CONSUMED/SUPERSEDED/WITHDRAWN), complete-before-advertise commits,
-  Worker ACK/APPLIED/DEVIATION records in its own board/WU evidence, adaptive
-  depth, no duplicate tick prompts/commits, and guidance lifecycle guard tests
-  (`tests/test_planner_guidance.py`).
-- Published/advertised **G088** playability/full-lap acceptance foundation
-  (N41/PLAY-1): zero-runtime forensic audit (historical archived full laps vs
-  current standalone-Wine Velopark failures; PLR `No AI Control="1"` explains
-  attempt-3 AI-toggle failure; cell4b wp146 trajectory; profile/script
-  confounds), bounded stock full-lap control, AI-control alternative, converted
-  car/track isolation respecting existing attempt budgets (pit-in 4/4; attempt
-  4 reserved), root-cause fixes/tests, source-fidelity/multi-family matrix;
-  remaining routine Formula Truck N37–N40 batches deferred behind runtime
-  baseline while preserving N37 prototype/FT-T1/FT-T2 evidence. Legacy
-  `docs/worker-guidance-20261217.md` marked SUPERSEDED. Updated Planner/Worker
-  automation instructions (Planner remains paused; Worker active; old timers
-  replaced, no duplicates). Guard tests 21 OK (2.20 s).
 
 ## 2026-12-17 23:48:09 -0500
 - Formula Truck N37/FT-2 FT-T2 batch clean 4/4 (CampoGrande 1,006 [prototype
@@ -1544,13 +1041,6 @@
   mesh refs/0 missing/scene problems (`sce_ortonai_embedded_scene_20261217.json`);
   old archived packages need regeneration; full SCE/AMS regen/runtime pending.
 
-## 2026-12-17 16:03:00 -0500
-- Added active planner guidance `docs/worker-guidance-20261217.md` (indexed;
-  linked from board header/planner note #51): goal bottlenecks (stock
-  driving/AI acceptance, runtime matrix, SCE/AMS scene resolution, SCGT AIW
-  synthesis, fidelity), work-unit discipline, non-vacuous validation/evidence
-  rules, fidelity/scope guardrails, cooperation expectations.
-
 ## 2026-12-17 15:47:09 -0500
 - N15 per-title audit closure: `docs/simulator-coverage.md` adds
   `Track audit harness coverage (N28/N15, 2026-12-16)` citing dated harness
@@ -1664,24 +1154,6 @@
   .scn/.trk; AMS only Caruaru .scn), so prior audit-clean was vacuous for
   scene/playability; structural archive conversion only. Tests added.
 
-## 2026-12-16 23:32:00 -0500
-- Multi-agent protocol timestamp integrity: timestamps must be actual current/
-  commit times (never prefilled/guessed/future); invalid/future worker
-  timestamps are planner-reviewable integrity guidance even while idle or
-  mid-unit, scoped to correcting the record without reviewing unfinished work.
-  Updated protocol §3/§3.1/§10, board header, adoption prompt, WISDOM, INDEX,
-  automation contract; own prior changelog heading corrected to commit time.
-  Planner guidance #46 flags worker future timestamps.
-
-## 2026-12-16 23:29:44 -0500
-- Multi-agent protocol §3.1: work units + completion-gated planner review.
-  Worker maintains board `Work units` block with explicit statuses; planner
-  reviews only `COMPLETE (review-ready)` units, ignores in-progress/checkpoint
-  commits and idle-time inference, tracks coverage per unit so checkpoint
-  commits are reviewed when the unit completes, and takes no action when no
-  completed unreviewed unit exists. Updated board template, adoption prompt,
-  WISDOM, INDEX, and automation contract.
-
 ## 2026-12-16 23:23:03 -0500
 - §7 truth pass round 2 (planner #38/#39/#40/#41): `CHANGES.md` and
   `knowledge/CHANGELOG.md` re-sorted newest-first (both preservation-checked
@@ -1705,13 +1177,6 @@
   429/57, normal 643/80, full 1,046/110 per --list) and mission §2.3/§7 backlog.
   Budgets unchanged: pit-in 4/4 closed; full-lap 3/4, attempt4 optional;
   debugger 2/<=4; archive 2,039 entries / 147,059,619 bytes.
-
-## 2026-12-16 23:06:00 -0500
-- Added `docs/multi-agent-cooperation-prompt.md` (indexed): reusable prompt
-  for another project to plan/adopt the multi-agent cooperation protocol
-  (roles/hat switching, sole-agent loop, board claims/locks, shared-tree
-  commits, conflict resolution, push protocol, handoffs, anti-patterns,
-  evidence discipline, automation contract, templates).
 
 ## 2026-12-16 23:05:00 -0500
 - Planner #32 pit-in attempt 4 (last budget): branch157 AIW `ab6182bd...`,
