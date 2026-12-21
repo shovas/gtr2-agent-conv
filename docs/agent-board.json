@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 93,
+  "next_unit": 94,
   "reservations": {},
-  "revision": 203,
+  "revision": 204,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -987,6 +987,14 @@
       "role": "worker",
       "started": "2026-12-21 17:38:47 +0000",
       "task": "G134 follow-up: telemetry attach + drive after cockpit entry"
+    },
+    "worker-g134-unstick": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 18:46:43 +0000",
+      "task": "G134 follow-up: unstick-routing lap attempt"
     },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
@@ -2599,6 +2607,17 @@
         "evidence": "G134 frozen-position window: widened TelemetryWindowValidator 0.6 -> 2.0 s with a pure lag-vs-freeze test (quick 594/66, 0 failures, 1 skipped, 182.6 s). Lap rerun merged to main at t=154.8 lat=3.8 then failed on frozen_position_while_moving_window speed=10.9 disp=0.00 dt=3.99 - a real 4 s position freeze, not low-FPS lag. Harness unstick requires speed<0.4 so it cannot recover; next fix is routing the frozen condition to unstick. Evidence runtime-evidence/g134-lavapipe-frozenpos-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
         "result": "G134 frozen-position window: widened TelemetryWindowValidator 0.6 -> 2.0 s with a pure lag-vs-freeze test (quick 594/66, 0 failures, 1 skipped, 182.6 s). Lap rerun merged to main at t=154.8 lat=3.8 then failed on frozen_position_while_moving_window speed=10.9 disp=0.00 dt=3.99 - a real 4 s position freeze, not low-FPS lag. Harness unstick requires speed<0.4 so it cannot recover; next fix is routing the frozen condition to unstick. Evidence runtime-evidence/g134-lavapipe-frozenpos-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-93": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-unstick",
+      "review": null,
+      "scope": "Route frozen position to unstick, test, rerun lap",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
