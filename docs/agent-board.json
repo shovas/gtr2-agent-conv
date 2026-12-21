@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 103,
   "reservations": {},
-  "revision": 224,
+  "revision": 225,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1091,8 +1091,10 @@
     },
     "worker-g135-t1": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 21:12:48 +0000",
+      "notes": [
+        "NVIDIA path verified alive under menu automation; a clean full-lap control still needs a run that loads with matched PLR/AIW."
+      ],
       "role": "worker",
       "started": "2026-12-21 21:12:48 +0000",
       "task": "G135 T1: NVIDIA-path menu-navigation re-verification"
@@ -1209,14 +1211,24 @@
     },
     "WU-102": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "1b74eec7"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G135 T1: archived E1 procedure on the NVIDIA path (no VK_DRIVER_FILES, Xvfb :79 1280x1024) reached a session in T1a (LOADED=1, PlayerFile::Restart, engine running, telemetry BMW 320si E90 2008) with 0 busy-loop symptoms; the drive aborted only on a PLR/AIW layout mismatch (sandbox PLR = VeloparkStockCar, script AIW = 3Anderstorp). T1b with matching Velopark AIW got LOADED=0 (known startup/menu variance). This confirms the Dec 20-21 'environment regression' was menu-idle and no driver downgrade is needed. Evidence runtime-evidence/g135-t1-nvidia-menu-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g135-t1",
       "review": null,
       "scope": "Archived E1 procedure, no VK_DRIVER_FILES, screenshot-based liveness",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 21:12:48 +0000",
+        "board_revision": 225,
+        "commit": "1b74eec7",
+        "evidence": "G135 T1: archived E1 procedure on the NVIDIA path (no VK_DRIVER_FILES, Xvfb :79 1280x1024) reached a session in T1a (LOADED=1, PlayerFile::Restart, engine running, telemetry BMW 320si E90 2008) with 0 busy-loop symptoms; the drive aborted only on a PLR/AIW layout mismatch (sandbox PLR = VeloparkStockCar, script AIW = 3Anderstorp). T1b with matching Velopark AIW got LOADED=0 (known startup/menu variance). This confirms the Dec 20-21 'environment regression' was menu-idle and no driver downgrade is needed. Evidence runtime-evidence/g135-t1-nvidia-menu-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
+        "result": "G135 T1: archived E1 procedure on the NVIDIA path (no VK_DRIVER_FILES, Xvfb :79 1280x1024) reached a session in T1a (LOADED=1, PlayerFile::Restart, engine running, telemetry BMW 320si E90 2008) with 0 busy-loop symptoms; the drive aborted only on a PLR/AIW layout mismatch (sandbox PLR = VeloparkStockCar, script AIW = 3Anderstorp). T1b with matching Velopark AIW got LOADED=0 (known startup/menu variance). This confirms the Dec 20-21 'environment regression' was menu-idle and no driver downgrade is needed. Evidence runtime-evidence/g135-t1-nvidia-menu-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      }
     },
     "WU-34": {
       "blockers": [],
