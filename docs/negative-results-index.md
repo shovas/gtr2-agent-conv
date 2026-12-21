@@ -613,3 +613,5 @@ G127A/G128 UMU-Proton fallback blocked by local state: stale `~/.local/share/umu
 
 **G134 relative-mouse lavapipe attempt (2026-12-21):** the navigation driver aborted after its first screenshot (helper error, stderr lost in detached run), so no relative-mouse hover/click evidence was produced; process profile stayed the same (~98.9% CPU, trace buffered at 192 lines, Wine server wait, llvmpipe raster). Do not repeat a detached blind launch: run the nav driver in the foreground with captured stderr or use `gtr2_drive_linux.py`.
 
+**G134 corrected nav driver run (2026-12-21):** with fixed XTest argtypes the full key/click sequence was delivered but produced negligible screen changes (43/36/38/35 px) and no session; process profile was 6.3% CPU with the main thread in `enumerate_key`, unlike the earlier ~98% render loop, and `trace.txt` was 188 lines. The same RACE WEEKEND click had changed ~57,750 px in a previous run, so the startup/UI state is intermittent across runs (consistent with a startup race). Do not assume a deterministic menu state across launches; instrument each run.
+

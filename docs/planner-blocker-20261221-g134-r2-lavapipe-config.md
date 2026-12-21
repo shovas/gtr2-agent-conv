@@ -192,3 +192,23 @@ stderr (or use the existing `gtr2_drive_linux.py` harness), not another blind
 launch. Cleanup: GTR2 killed by the script; Xvfb `:81` and the prefix
 wineserver stopped afterwards.
 
+## Follow-up 2026-12-21 (corrected foreground navigation driver)
+
+After fixing the driver (explicit `XTestFakeRelativeMotionEvent` argtypes), one
+more bounded run delivered the full sequence (Return, click RACE WEEKEND,
+relative jiggle, hover CONTINUE, Return, click CONTINUE):
+
+- UI step diffs were negligible (43/36/38/35 pixels), i.e. the clicks did not
+  change the screen this run (whereas the crashed run's RACE WEEKEND click
+  changed ~57,750 pixels and showed the summary) - the startup/UI state is
+  **intermittent across runs**.
+- End profile differed too: process **6.3% CPU**, main thread in
+  `enumerate_key` (registry/key-name enumeration), `trace.txt` 188 lines.
+- No session loaded; no `PlayerFile::Restart`.
+
+This high run-to-run variance is consistent with a startup race rather than a
+deterministic menu state. Evidence archived in
+`runtime-evidence/g134-nav-race-20261221/` (`fg_*.png`, `nav_driver.log`,
+`nav_driver.py`, `result.txt`, `run.log`). Cleanup: GTR2 killed by the script;
+Xvfb `:81` and the prefix wineserver stopped afterwards.
+
