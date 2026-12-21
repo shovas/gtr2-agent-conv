@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 104,
   "reservations": {},
-  "revision": 229,
+  "revision": 230,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1123,8 +1123,10 @@
     },
     "worker-g136-step3": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 21:54:53 +0000",
+      "notes": [
+        "Parameter banner committed; remaining Step 3 guards pending."
+      ],
       "role": "worker",
       "started": "2026-12-21 21:54:53 +0000",
       "task": "G136 Step 3: harness evidence-integrity guards (params banner)"
@@ -1280,14 +1282,24 @@
     },
     "WU-103": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "891d4d57"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G136 Step 3 (partial): gtr2_drive_linux.py now prints 'harness params: speed_scale=... cap_window=... frozen_window=...' at start so controller tuning is identifiable in run evidence. Quick tier 597/66, 0 failures, 1 skipped, 220.0 s. Remaining Step 3 items: frozen-event record with zero-unresolved PASS requirement and E1/E4 replay checks."
+      ],
       "owner": "worker-g136-step3",
       "review": null,
       "scope": "Offline: record speed_scale/cap_window/frozen_window at harness start",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 21:54:53 +0000",
+        "board_revision": 230,
+        "commit": "891d4d57",
+        "evidence": "G136 Step 3 (partial): gtr2_drive_linux.py now prints 'harness params: speed_scale=... cap_window=... frozen_window=...' at start so controller tuning is identifiable in run evidence. Quick tier 597/66, 0 failures, 1 skipped, 220.0 s. Remaining Step 3 items: frozen-event record with zero-unresolved PASS requirement and E1/E4 replay checks.",
+        "result": "G136 Step 3 (partial): gtr2_drive_linux.py now prints 'harness params: speed_scale=... cap_window=... frozen_window=...' at start so controller tuning is identifiable in run evidence. Quick tier 597/66, 0 failures, 1 skipped, 220.0 s. Remaining Step 3 items: frozen-event record with zero-unresolved PASS requirement and E1/E4 replay checks."
+      }
     },
     "WU-34": {
       "blockers": [],
