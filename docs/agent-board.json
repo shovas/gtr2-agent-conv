@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 101,
   "reservations": {},
-  "revision": 220,
+  "revision": 221,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1071,8 +1071,10 @@
     },
     "worker-g135-step1": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 21:07:18 +0000",
+      "notes": [
+        "Stale known-bad claims purged from code and two docs; quickstart section and owned-PID audit remain."
+      ],
       "role": "worker",
       "started": "2026-12-21 21:07:18 +0000",
       "task": "G135 Step 1: purge stale known-bad environment claims"
@@ -1147,14 +1149,24 @@
   "units": {
     "WU-100": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "e5d38b27"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G135 Step 1 (partial, items 1-3): runtime_harness driver gate neutralized (KNOWN_BAD/KNOWN_GOOD empty; driver version informational) with updated tests.test_runtime_preflight 11/11; docs/runtime-safety-decision-20261220.md decision and matrix rows corrected (menu-idle reclassification, runtime unblocked via lavapipe); negative-results G116-G129 entry now states the resolved root cause while keeping genuine negatives. Quick tier 597/66, 0 failures, 1 skipped, 203.8 s. Remaining G135 Step 1 items 4-5 (quickstart lavapipe section, owned-PID audit) not yet done."
+      ],
       "owner": "worker-g135-step1",
       "review": null,
       "scope": "Driver gate neutralization + safety/negative doc corrections",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 21:07:18 +0000",
+        "board_revision": 221,
+        "commit": "e5d38b27",
+        "evidence": "G135 Step 1 (partial, items 1-3): runtime_harness driver gate neutralized (KNOWN_BAD/KNOWN_GOOD empty; driver version informational) with updated tests.test_runtime_preflight 11/11; docs/runtime-safety-decision-20261220.md decision and matrix rows corrected (menu-idle reclassification, runtime unblocked via lavapipe); negative-results G116-G129 entry now states the resolved root cause while keeping genuine negatives. Quick tier 597/66, 0 failures, 1 skipped, 203.8 s. Remaining G135 Step 1 items 4-5 (quickstart lavapipe section, owned-PID audit) not yet done.",
+        "result": "G135 Step 1 (partial, items 1-3): runtime_harness driver gate neutralized (KNOWN_BAD/KNOWN_GOOD empty; driver version informational) with updated tests.test_runtime_preflight 11/11; docs/runtime-safety-decision-20261220.md decision and matrix rows corrected (menu-idle reclassification, runtime unblocked via lavapipe); negative-results G116-G129 entry now states the resolved root cause while keeping genuine negatives. Quick tier 597/66, 0 failures, 1 skipped, 203.8 s. Remaining G135 Step 1 items 4-5 (quickstart lavapipe section, owned-PID audit) not yet done."
+      }
     },
     "WU-34": {
       "blockers": [],
