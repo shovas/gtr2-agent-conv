@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 73,
   "reservations": {},
-  "revision": 158,
+  "revision": 159,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -824,8 +824,10 @@
     },
     "worker-p6-budget": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 02:59:02 +0000",
+      "notes": [
+        "P6 complete; remaining attempt numbers are historical measurements only."
+      ],
       "role": "worker",
       "started": "2026-12-21 02:58:40 +0000",
       "task": "G130 P6: remove remaining attempt-budget hard-gate language"
@@ -1874,14 +1876,24 @@
     },
     "WU-72": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "69aaceb"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G130 P6 offline: removed the two remaining active-card attempt-budget hard gates (N17/N18) and rewrote them as measurement records with no attempt cap per G115; AGENTS.md already carried the retirement directive and testing-protocol had no hard gate. Historical attempt counts preserved as records. tests.test_docs_consistency 12/12 OK. No runtime launches."
+      ],
       "owner": "worker-p6-budget",
       "review": null,
       "scope": "Active mission cards only; keep historical attempt records and durations",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 02:59:02 +0000",
+        "board_revision": 159,
+        "commit": "69aaceb",
+        "evidence": "G130 P6 offline: removed the two remaining active-card attempt-budget hard gates (N17/N18) and rewrote them as measurement records with no attempt cap per G115; AGENTS.md already carried the retirement directive and testing-protocol had no hard gate. Historical attempt counts preserved as records. tests.test_docs_consistency 12/12 OK. No runtime launches.",
+        "result": "G130 P6 offline: removed the two remaining active-card attempt-budget hard gates (N17/N18) and rewrote them as measurement records with no attempt cap per G115; AGENTS.md already carried the retirement directive and testing-protocol had no hard gate. Historical attempt counts preserved as records. tests.test_docs_consistency 12/12 OK. No runtime launches."
+      }
     }
   }
 }
