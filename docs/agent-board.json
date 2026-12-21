@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 87,
   "reservations": {},
-  "revision": 190,
+  "revision": 191,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -870,8 +870,10 @@
     },
     "worker-g134-movement": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 17:50:28 +0000",
+      "notes": [
+        "Car movement verified under lavapipe; next validation step is a full-lap/N32 smoke run."
+      ],
       "role": "worker",
       "started": "2026-12-21 17:49:51 +0000",
       "task": "G134 follow-up: verified car movement under lavapipe"
@@ -2390,14 +2392,24 @@
     },
     "WU-86": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "c7e8498e"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 verified movement under lavapipe (640x480): after DRIVE click at true canvas position (752,550) (root 602,440) the car spawned engine-running and gtr2_drive_linux.py logged 45 s of valid telemetry (base=0x80d0000, name=BMW 320si E90 2008, 2000+ samples), gear 1, rpm 768->1863, speed 0.7-5.1 m/s, position (38.49,237.82)->(16.98,61.39) = ~178 m through box/merge/pit phases. Added engine-off in-car start fallback to harness. Quick tier 589/66, 0 failures, 1 skipped, 180.0 s. Evidence runtime-evidence/g134-lavapipe-drive-movement-20261221/ (manifest synced)."
+      ],
       "owner": "worker-g134-movement",
       "review": null,
       "scope": "Correct DRIVE click, drive harness run, movement telemetry evidence",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 17:50:28 +0000",
+        "board_revision": 191,
+        "commit": "c7e8498e",
+        "evidence": "G134 verified movement under lavapipe (640x480): after DRIVE click at true canvas position (752,550) (root 602,440) the car spawned engine-running and gtr2_drive_linux.py logged 45 s of valid telemetry (base=0x80d0000, name=BMW 320si E90 2008, 2000+ samples), gear 1, rpm 768->1863, speed 0.7-5.1 m/s, position (38.49,237.82)->(16.98,61.39) = ~178 m through box/merge/pit phases. Added engine-off in-car start fallback to harness. Quick tier 589/66, 0 failures, 1 skipped, 180.0 s. Evidence runtime-evidence/g134-lavapipe-drive-movement-20261221/ (manifest synced).",
+        "result": "G134 verified movement under lavapipe (640x480): after DRIVE click at true canvas position (752,550) (root 602,440) the car spawned engine-running and gtr2_drive_linux.py logged 45 s of valid telemetry (base=0x80d0000, name=BMW 320si E90 2008, 2000+ samples), gear 1, rpm 768->1863, speed 0.7-5.1 m/s, position (38.49,237.82)->(16.98,61.39) = ~178 m through box/merge/pit phases. Added engine-off in-car start fallback to harness. Quick tier 589/66, 0 failures, 1 skipped, 180.0 s. Evidence runtime-evidence/g134-lavapipe-drive-movement-20261221/ (manifest synced)."
+      }
     }
   }
 }
