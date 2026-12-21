@@ -744,7 +744,7 @@ def corridor_state(phase, left, right, lat, *, margin=None):
     side = 'left' if lat >= 0.0 else 'right'
     half = left if side == 'left' else right
     if margin is None:
-        if phase in ('pit', 'merge'):
+        if phase in ('pit', 'merge', 'merge_main'):
             # G098: stock pit lanes can be strongly asymmetric (Anderstorp
             # wp149 left 3.72/right 1.88); live 20 Hz E1-4 telemetry reached
             # excess 1.64 m while still on the valid stock pit curve. Scale
@@ -1331,6 +1331,7 @@ def main():
     t=_read_or_fail('box_setup')
     pit_k=track.nearest(track.pit,t['pos'][0],t['pos'][2])
     main_k=track.nearest(track.main,t['pos'][0],t['pos'][2])
+    merge_main_t=0.0
     box_target=None; box_heading=t['yaw']
     cands=[]
     for w in track.wps:
@@ -1390,8 +1391,15 @@ def main():
                     if args.stop_after_merge:
                         print('stop-after-merge: exiting (success)',flush=True); break
             if phase=='pit' and pit_k>=len(track.pit)-6:
-                phase='main'; start_lap=t['lap']
-                print(f't={now():.1f} pit exit -> main lap={start_lap}',flush=True)
+                phase='merge_main'; merge_main_t=now()
+                print(f't={now():.1f} pit exit -> main merge (lap={t["lap"]})',flush=True)
+            if phase=='merge_main':
+                _w=track.main[main_k]
+                _lat=track.lateral(_w,x,z)
+                _half=_w.left if _lat>=0 else _w.right
+                if abs(_lat)<=max(3.0,0.5*max(0.0,_half)) or now()-merge_main_t>15.0:
+                    phase='main'; start_lap=t['lap']
+                    print(f't={now():.1f} merged to main lap={start_lap} lat={_lat:.1f}',flush=True)
             if phase=='main' and start_lap is not None and t['lap']>start_lap and not args.bonus:
                 print(f't={now():.1f} LAP COMPLETE {start_lap}->{t["lap"]}',flush=True); break
             if phase=='main' and start_lap is not None and t['lap']>start_lap and args.bonus and not bonus_done[0]:
@@ -1468,14 +1476,19 @@ def main():
             elif phase=='pit':
                 chain_name='pit'; k=pit_k; cap=8.0
             else:
-                chain_name='main'; k=main_k; cap=prof[main_k]
+                chain_name='main'; k=main_k
+                cap=min(prof[main_k],8.0) if phase=='merge_main' else prof[main_k]
             # Corridor state at the current waypoint; box spawn is off the pit
             # centerline by design, so box uses its dedicated box_target logic.
             w_here=(track.pit if chain_name=='pit' else track.main)[k]
             lat_here=lat_pit if chain_name=='pit' else track.lateral(w_here,x,z)
             corr=corridor_state(phase,w_here.left,w_here.right,lat_here)
             if corr['off_lane']:
-                if corr_debounce.check(True,now()):
+                if phase=='merge_main':
+                    if not off_lane_warned[0]:
+                        off_lane_warned[0]=True
+                        print(f"t={now():.1f} merge_main off_lane lat={lat_here:.2f} half_width={corr['half_width']:.2f}",flush=True)
+                elif corr_debounce.check(True,now()):
                     fail_line=off_track_corridor_failure(
                         phase,k,x,z,lat_here,w_here.left,w_here.right)
                     print(f"t={now():.1f} {fail_line}",flush=True)

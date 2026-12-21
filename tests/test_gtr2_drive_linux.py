@@ -38,6 +38,12 @@ class OwnedProcessSelectionTest(unittest.TestCase):
         self.assertIsNone(drive.parse_cap_window('x:y:z'))
         self.assertIsNone(drive.parse_cap_window(None))
 
+    def test_corridor_state_merge_main_uses_wide_margin(self):
+        st = drive.corridor_state('merge_main', 9.0, 9.0, 11.0)
+        self.assertTrue(st['enabled'])
+        self.assertEqual(st['margin'], drive.PIT_CORRIDOR_WIDE_MARGIN)
+        self.assertFalse(st['off_lane'])  # 2.0 m excess is inside the wide merge margin
+
     def test_find_gtr2_pid_explicit_passthrough(self):
         self.assertEqual(drive.find_gtr2_pid(os.getpid()), os.getpid())
 
