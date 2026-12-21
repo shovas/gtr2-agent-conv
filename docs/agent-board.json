@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 83,
+  "next_unit": 84,
   "reservations": {},
-  "revision": 183,
+  "revision": 184,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -827,6 +827,14 @@
       "role": "worker",
       "started": "2026-12-21 05:49:08 +0000",
       "task": "G133 R1: software-Vulkan (lavapipe) DXVK control run"
+    },
+    "worker-g134-drive": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 17:21:03 +0000",
+      "task": "G134 follow-up: enter session after Restart under lavapipe"
     },
     "worker-g134-kb": {
       "claims": [],
@@ -2286,6 +2294,17 @@
         "evidence": "G134 startup-race instrumentation (lavapipe R2 config, 640x480, sequential one-instance runs): two identical fixed-timeline launches both showed responsive RACE WEEKEND (~58,300 px) and CONTINUE (~56,681 px) clicks with trace advancing 192 -> 203 lines (Game::Init/VidMan::Init). A follow-through run reached PlayerFile::Restart (240-line trace, GTR2 LOADING screenshot, ~49.8% CPU, main thread NtWaitForAlertByThreadId) - first session load under lavapipe. Conclusion: earlier stall was menu-idle + trace buffering, not a hang. Driving/telemetry/playability still unproven. Evidence runtime-evidence/g134-lavapipe-session-load-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
         "result": "G134 startup-race instrumentation (lavapipe R2 config, 640x480, sequential one-instance runs): two identical fixed-timeline launches both showed responsive RACE WEEKEND (~58,300 px) and CONTINUE (~56,681 px) clicks with trace advancing 192 -> 203 lines (Game::Init/VidMan::Init). A follow-through run reached PlayerFile::Restart (240-line trace, GTR2 LOADING screenshot, ~49.8% CPU, main thread NtWaitForAlertByThreadId) - first session load under lavapipe. Conclusion: earlier stall was menu-idle + trace buffering, not a hang. Driving/telemetry/playability still unproven. Evidence runtime-evidence/g134-lavapipe-session-load-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-83": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-drive",
+      "review": null,
+      "scope": "Poll monitor screen after PlayerFile::Restart; locate/click DRIVE",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
