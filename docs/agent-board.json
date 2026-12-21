@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 65,
   "reservations": {},
-  "revision": 134,
+  "revision": 135,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -614,8 +614,10 @@
     },
     "worker-g130-doc3": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 00:33:13 +0000",
+      "notes": [
+        "N32 status line aligned with verified offline state; no further safe claim escalation."
+      ],
       "role": "worker",
       "started": "2026-12-21 00:32:41 +0000",
       "task": "G130 doc accuracy: N32 status line reflects experimental generator"
@@ -1492,14 +1494,24 @@
     },
     "WU-64": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "bec00d1"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G130 doc accuracy: updated N32 status line to reflect opt-in experimental AIW generator (offline structural+semantic checks 27/27 track AIWs, fabricated fields documented) while keeping runtime/semantic unvalidated and G129 blocker explicit. tests.test_docs_consistency 12/12 OK."
+      ],
       "owner": "worker-g130-doc3",
       "review": null,
       "scope": "Update N32 status line in current-mission.md to match verified offline generator state",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 00:33:13 +0000",
+        "board_revision": 135,
+        "commit": "bec00d1",
+        "evidence": "G130 doc accuracy: updated N32 status line to reflect opt-in experimental AIW generator (offline structural+semantic checks 27/27 track AIWs, fabricated fields documented) while keeping runtime/semantic unvalidated and G129 blocker explicit. tests.test_docs_consistency 12/12 OK.",
+        "result": "G130 doc accuracy: updated N32 status line to reflect opt-in experimental AIW generator (offline structural+semantic checks 27/27 track AIWs, fabricated fields documented) while keeping runtime/semantic unvalidated and G129 blocker explicit. tests.test_docs_consistency 12/12 OK."
+      }
     }
   }
 }
