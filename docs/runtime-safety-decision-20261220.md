@@ -6,9 +6,9 @@
 
 ## Decision
 
-**Do not run further GTR2 control/runtime-conversion smokes on this host's current standalone Wine+DXVK environment.** The environment is classified **known-bad for GTR2 runtime validation** until a real environment change is made and evidenced.
+**Runtime is UNBLOCKED (reclassified 2026-12-21, G135).** The Dec 20-21 "known-bad environment" classification was a misdiagnosis: GTR2 was idle at the main menu while `trace.txt` stayed buffered, and the archived working Dec 16-18 logs already report NVIDIA 580.196.11. A working path is proven under lavapipe (software Vulkan), and the archived NVIDIA path remains valid when the menu is navigated. Keep the real safety posture: one game instance at a time, owned PIDs only, process caps/nice/ionice, prefix wineserver cleanup.
 
-A single recheck run is allowed only after one of:
+A run/recheck is allowed when one of:
 - a user-provided known-working local launch path/script (exact command/env/sandbox/prefix/display) is reproduced; or
 - a user-provided known-good local launch path is reproduced, or a runtime repair is proven by a minimal control preflight (driver version is not a supported discriminator: G134 shows the Dec 16-18 working logs already report 580.196.11); or
 - a UMU/Proton runtime is repaired to a runnable local state (valid steamrt/toolmanifest) and passes a minimal control preflight.
@@ -17,8 +17,8 @@ A single recheck run is allowed only after one of:
 
 | Path | Result | Evidence / reason |
 |---|---|---|
-| Standalone Wine 11.22 + DXVK, existing sandbox/prefix | BAD (stall) | Control VeloparkStockCar + BMW 320SI stalls at `Game::Setup()`/`Options::Setup()`; busy Wine IPC loop; CPU ~97-99%; no minidump/CUBE/material/parse error. |
-| Fresh Xvfb / no-trace / fresh sandbox copy / fresh Wine prefix (G122 E1-E4) | BAD (stall) | Same symptom; not Xvfb/trace/sandbox-copy/prefix state. |
+| Standalone Wine 11.22 + DXVK, existing sandbox/prefix | RECLASSIFIED 2026-12-21 (menu idle) | The 4x `tire_manager` + ~97-99% CPU state was GTR2 idle at the main menu with a buffered `trace.txt`; after menu navigation a session loads (`PlayerFile::Restart`) and drives. |
+| Fresh Xvfb / no-trace / fresh sandbox copy / fresh Wine prefix (G122 E1-E4) | NOT A FAILURE (reclassified 2026-12-21) | The shared symptom was the menu-idle state above; these bisects did not prove Xvfb/trace/sandbox-copy/prefix drift. |
 | Corrected 32-bit NVIDIA ICD / `VK_ICD_FILENAMES` (G124/G126) | BAD (stall) | ICD path fix alone did not clear hang. |
 | 07/11 32-bit userspace extract + corrected ICD + `LD_LIBRARY_PATH` (G126/G129) | BAD (stall) | No improvement. |
 | wined3d (`d3d9=b`) under Xvfb (G129) | BAD (no-render) | Avoids hang but no viable render under Xvfb; `.HDC` lines are known nonfatal setup lookups (G134 A1), the failure is video setup rejection. |

@@ -17,13 +17,11 @@ import os
 import re
 from pathlib import Path
 
-KNOWN_BAD_NVIDIA_DRIVERS = {
-    # G122-G129: busy DXVK/Wine IPC stall at Game::Setup()/Options::Setup() on this host.
-    "580.196.11": "known-bad on this host for standalone Wine+DXVK GTR2 control (G129)",
-}
-KNOWN_GOOD_NVIDIA_DRIVERS = {
-    "580.196.07": "last known-good standalone Wine+DXVK proof on 2026-12-16",
-}
+# Driver version is informational only (G135): the Dec 20-21 "environment
+# regression" was menu-idle plus buffered trace, and the archived working
+# Dec 16-18 logs already report 580.196.11. No driver is known-bad.
+KNOWN_BAD_NVIDIA_DRIVERS = {}
+KNOWN_GOOD_NVIDIA_DRIVERS = {}
 
 
 def _read_text(path: Path) -> str | None:
@@ -217,8 +215,8 @@ def classify_runtime_preflight(
                 f"NVIDIA driver {nvidia_driver_version} is {good[nvidia_driver_version]}",
                 version=nvidia_driver_version)
         else:
-            add("nvidia_driver", "warn",
-                f"NVIDIA driver {nvidia_driver_version} not in known-good/bad matrix for this workload",
+            add("nvidia_driver", "ok",
+                f"NVIDIA driver {nvidia_driver_version} recorded (informational; no known-bad matrix)",
                 version=nvidia_driver_version)
 
     # Display

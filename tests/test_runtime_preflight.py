@@ -40,10 +40,13 @@ class RuntimePreflightTest(unittest.TestCase):
             self.assertEqual(report["status"], "ok")
             self.assertEqual(report["blocker_count"], 0)
 
-    def test_known_bad_nvidia_driver_blocks(self):
-        report = rh.classify_runtime_preflight(nvidia_driver_version="580.196.11")
-        self.assertEqual(report["status"], "blocked")
-        self.assertTrue(any(b["kind"] == "nvidia_driver" for b in report["blockers"]))
+    def test_nvidia_driver_is_informational(self):
+        # G135: 580.196.11 was already the working driver; no driver gate.
+        for version in ("580.196.11", "580.196.07"):
+            report = rh.classify_runtime_preflight(nvidia_driver_version=version)
+            self.assertNotEqual(report["status"], "blocked")
+            self.assertFalse(any(b["kind"] == "nvidia_driver"
+                                 for b in report["blockers"]))
 
     def test_wined3d_override_blocks(self):
         report = rh.classify_runtime_preflight(
@@ -77,11 +80,11 @@ class RuntimePreflightTest(unittest.TestCase):
         self.assertIn("wine_prefix", kinds)
         self.assertIn("sandbox", kinds)
 
-    def test_unknown_driver_warns_not_blocks(self):
+    def test_unknown_driver_is_informational(self):
         report = rh.classify_runtime_preflight(nvidia_driver_version="999.999.999")
-        self.assertEqual(report["status"], "warn")
+        self.assertNotEqual(report["status"], "blocked")
         self.assertEqual(report["blocker_count"], 0)
-        self.assertTrue(any(w["kind"] == "nvidia_driver" for w in report["warnings"]))
+        self.assertFalse(any(w["kind"] == "nvidia_driver" for w in report["warnings"]))
 
     def test_check_vulkan_icds_invalid_json(self):
         with tempfile.TemporaryDirectory() as td:
