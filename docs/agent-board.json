@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 72,
+  "next_unit": 73,
   "reservations": {},
-  "revision": 157,
+  "revision": 158,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -821,6 +821,14 @@
       "role": "worker",
       "started": "2026-12-21 02:53:51 +0000",
       "task": "N32/G130 P7: reduce remaining fabricated AIW fields where evidence supports"
+    },
+    "worker-p6-budget": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 02:58:40 +0000",
+      "task": "G130 P6: remove remaining attempt-budget hard-gate language"
     }
   },
   "units": {
@@ -1863,6 +1871,17 @@
         "evidence": "N32/G130 P7 offline: audited remaining fabricated AIW report entries. AIWhelp-documented defaults moved to documented_defaults; wp_dwidth classified source-derived; GRID/TELEPORT validator corrected to stock evidence (contiguous TELEPORT table, GRID subset; counts need not match 37 vs 104); source wp_opt/wp_depth/wp_ins documented as no proven GTR2 mapping (no guessing per G114). Added 3 tests. tests.test_scgt_aiw_mapping 25/25. Quick tier 582/65, 0 failures, 0 errors, 1 skipped, 192.9s (count guard briefly failed before docs updated; rerun OK). No runtime launches.",
         "result": "N32/G130 P7 offline: audited remaining fabricated AIW report entries. AIWhelp-documented defaults moved to documented_defaults; wp_dwidth classified source-derived; GRID/TELEPORT validator corrected to stock evidence (contiguous TELEPORT table, GRID subset; counts need not match 37 vs 104); source wp_opt/wp_depth/wp_ins documented as no proven GTR2 mapping (no guessing per G114). Added 3 tests. tests.test_scgt_aiw_mapping 25/25. Quick tier 582/65, 0 failures, 0 errors, 1 skipped, 192.9s (count guard briefly failed before docs updated; rerun OK). No runtime launches."
       }
+    },
+    "WU-72": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-p6-budget",
+      "review": null,
+      "scope": "Active mission cards only; keep historical attempt records and durations",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
