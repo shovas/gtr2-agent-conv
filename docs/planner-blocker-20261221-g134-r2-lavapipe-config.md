@@ -441,3 +441,13 @@ leave the pit box this run, so the reworked recovery was not exercised again.
 This is the known intermittent spawn/drive variance. Evidence
 `runtime-evidence/g134-lavapipe-box-stall-20261221/`.
 
+## Multi-attempt lap loop 2026-12-21
+
+One game instance, up to three harness attempts (the car stays in the session):
+attempt 1 drove to the main lap and failed off-track at k=131
+(`lat=-9.41 half_width=6.03 excess=3.39`); attempts 2/3 aborted engine-off at
+the stopped position (`rpm=0`), so no recovery was exercised and no lap was
+captured. The harness driver's cornering quality remains the limiting factor;
+repeated within-session attempts do not reset the car state.
+Evidence `runtime-evidence/g134-lavapipe-loop-lap-20261221/`.
+
