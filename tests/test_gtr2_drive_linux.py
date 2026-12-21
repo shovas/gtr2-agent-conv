@@ -66,6 +66,16 @@ class OwnedProcessSelectionTest(unittest.TestCase):
         self.assertFalse(drive.wedge_condition('main', 400, 0.0, True))
         self.assertFalse(drive.wedge_condition('pitin', 1800, 0.0, True))
 
+    def test_corridor_steering_strength_and_direction(self):
+        # Right-side excess with a rightward command: correction must steer left.
+        out = drive.corridor_steering_command(-0.5, -8.0, 6.0, True)
+        self.assertGreater(out, -0.1)
+        # Left-side excess with a leftward command: correction must steer right.
+        out = drive.corridor_steering_command(0.5, 8.0, 6.0, True)
+        self.assertLess(out, 0.1)
+        # No correction when not near an edge.
+        self.assertEqual(drive.corridor_steering_command(-0.5, -8.0, 6.0, False), -0.5)
+
     def test_find_gtr2_pid_explicit_passthrough(self):
         self.assertEqual(drive.find_gtr2_pid(os.getpid()), os.getpid())
 

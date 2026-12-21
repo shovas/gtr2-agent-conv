@@ -807,7 +807,7 @@ def corridor_steering_command(base_cmd, lat, half_width, near_edge):
     lat = float(lat)
     if lat == 0.0:
         return cmd
-    corr = max(-0.45, min(0.45, 0.35 * (lat / float(half_width))))
+    corr = max(-0.8, min(0.8, 0.6 * (lat / float(half_width))))
     if cmd * lat >= 0.0:
         cmd = max(-1.0, min(1.0, cmd - corr))
     return cmd
@@ -1549,6 +1549,7 @@ def main():
             if corr['enabled'] and corr['near_edge']:
                 cmd=corridor_steering_command(
                     cmd,lat_here,corr['half_width'],True)
+                cap=min(cap,max(5.0,cap*0.7))
             # duties: pure phase decision (existing logic + low-speed deadlock escape)
             duties=decide_phase_duties(phase,speed,cap,cmd,t['gear'],t['rpm'])
             thr=duties['thr']; brk=duties['brk']; clu=duties['clu']

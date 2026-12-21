@@ -132,8 +132,9 @@ class ControllerHardenTest(unittest.TestCase):
         self.assertFalse(box['enabled'])
         self.assertFalse(box['off_lane'])
         # Counter-steer only when command is steering away from centerline.
+        # 2026-12-21: stronger correction (0.6 gain, 0.8 clamp) for k=129.
         self.assertAlmostEqual(
-            gd.corridor_steering_command(1.0, 4.79, 1.96, True), 0.55, places=2)
+            gd.corridor_steering_command(1.0, 4.79, 1.96, True), 0.20, places=2)
         self.assertAlmostEqual(
             gd.corridor_steering_command(-0.58, 3.80, 1.81, True),
             -0.58, places=2)
