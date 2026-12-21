@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 67,
   "reservations": {},
-  "revision": 145,
+  "revision": 146,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -372,6 +372,14 @@
       "role": "planner",
       "started": "2026-12-20 05:39:36 +0000",
       "task": "Completion-gated review of WU-51 (G115 N32 experimental complete-AIW generator)"
+    },
+    "planner-review-wu66-g132": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-21 02:18:39 +0000",
+      "task": "Review WU-66, research old SCGT AIW topology, publish G132"
     },
     "planner-scgt-followup": {
       "claims": [],
@@ -1681,7 +1689,13 @@
         "G130 P1 offline: added scgt_aiw_mapping.py --bulk-validate-report to reproducibly generate+validate all Scene.mas track AIWs (offline JSON summary). Added 1 test. Quick tier: 574 tests, 65 modules, 0 failures, 0 errors, 8 skipped, 190.7s. No runtime launches."
       ],
       "owner": "worker-g130-p1bulk",
-      "review": null,
+      "review": {
+        "at": "2026-12-21 02:18:39 +0000",
+        "board_revision": 146,
+        "commit": "68282ed",
+        "evidence": "Independent: tests.test_scgt_aiw_mapping 17/17 OK; quick tier 574 tests / 65 modules / 0 failures / 0 errors / 8 skipped / 223.8s matches worker claim. --bulk-validate-report generates+validates all Scene.mas track AIWs offline, JSON summary + per-file validation; read-only (no runtime).",
+        "verdict": "accepted"
+      },
       "scope": "Add --bulk-validate-out to scgt_aiw_mapping.py + test",
       "status": "complete",
       "verification": {
