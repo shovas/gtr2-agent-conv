@@ -2,6 +2,10 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-21 00:55:00 -0500 - SCGT `--generate-aiw auto` resolves every layout via SCN DescFile weather
+
+- `scgt_track_to_gtr2._resolve_scgt_aiw_name()` now uses the parsed SCN `DescFile` metadata for `auto`: exact stem, then `wet` in the description -> `<3>W.AIW` else `<3>D.AIW` (when the member exists), then the unique 3-char prefix. This resolves all 160 SCNs across 40 layout groups (previously 24/160 resolved, 136 ambiguous). `V` variants are wet night and map to the W AIW - a 4th-letter rule would be wrong. Representative end-to-end conversions (ATLN1 -> ATLD.AIW, ATLW1 -> ATLW.AIW) audit clean (0 missing MAS/TRK meshes, 0 AIW/GDB/GMT/material problems); report `../gtr2-project-archive/conversion-reports/tracks/scgt_auto_aiw_descfile_20261221.json`. Runtime/semantic AIW correctness remains unvalidated.
+
 ## 2026-12-20 23:40:00 -0500 - SCGT AIW generator emits the main cycle with AIWhelp semantics
 
 - `scgt_aiw_mapping.generate_complete_aiw()` now emits only the main closed waypoint cycle (3,408 branch nodes excluded and reported as documented omissions), uses the source `wp_score` lap distances, sets `wp_dwidth=(w2,w3,0,0)` and `WP_PTRS=(prev,next,-1,0)` per AIWhelp, and `validate_generated_aiw()` rejects geometric teleports and enforces the dwidth/pointer invariants plus PITS structure. Bulk 27/27 SCGT track AIWs ok, 0 segments > 50 m (max 29.2 m); report `../gtr2-project-archive/conversion-reports/tracks/scgt_aiw_maincycle_bulk_validation_20261220.json`. Runtime/semantic playability remains unvalidated (G129 host environment).

@@ -59,6 +59,53 @@ class ScgtTrackToGtr2Test(unittest.TestCase):
         entries = [mas_tool.Entry(name="MOSD.AIW", offset=0, size=0, zsize=0, data=b"")]
         self.assertEqual(scgt_track_to_gtr2._resolve_scgt_aiw_name(entries, "MOSN4.SCN", "auto"), "MOSD.AIW")
 
+    def test_resolve_aiw_name_auto_descfile_weather_rule(self):
+        def e(name):
+            return mas_tool.Entry(name=name, offset=0, size=0, zsize=0, data=b"")
+        atl = [e("ATLD.AIW"), e("ATLW.AIW")]
+        resolve = scgt_track_to_gtr2._resolve_scgt_aiw_name
+        self.assertEqual(resolve(atl, "ATLN4.SCN", "auto", "Road Atlanta"), "ATLD.AIW")
+        self.assertEqual(resolve(atl, "ATLN4.SCN", "auto", "Road Atlanta Wet Day"), "ATLW.AIW")
+        lim = [e("LIMD.AIW"), e("LIMW.AIW")]
+        # V variants are wet night: the 4th letter rule would wrongly pick D.
+        self.assertEqual(resolve(lim, "LIMV4.SCN", "auto", "Lime Rock Wet Night"), "LIMW.AIW")
+        self.assertEqual(resolve(lim, "LIMN4.SCN", "auto", "Lime Rock Night"), "LIMD.AIW")
+
+    def test_resolve_aiw_name_auto_descfile_missing_member_falls_back(self):
+        def e(name):
+            return mas_tool.Entry(name=name, offset=0, size=0, zsize=0, data=b"")
+        # Wet description but no W member present -> unique-prefix fallback.
+        self.assertEqual(
+            scgt_track_to_gtr2._resolve_scgt_aiw_name(
+                [e("ATLD.AIW")], "ATLW4.SCN", "auto", "Road Atlanta Wet Day"),
+            "ATLD.AIW")
+
+    def test_real_scene_descfile_auto_resolution_160(self):
+        from corpus_paths import CORPUS_ROOT
+        import scgt_scene
+        scene = CORPUS_ROOT / "SportsCarGtUsa/dat/Scene.mas"
+        if not scene.is_file():
+            self.skipTest("SportsCarGtUsa Scene.mas not present")
+        _mt, entries = mas_tool.read_archive(scene)
+        resolved = 0
+        groups = set()
+        for entry in entries:
+            if not entry.name.lower().endswith(".scn") or entry.data is None:
+                continue
+            meta = scgt_scene.parse_scn(entry.data, entry.name).get("metadata") or {}
+            desc = meta.get("descfile") or ""
+            name = scgt_track_to_gtr2._resolve_scgt_aiw_name(
+                entries, entry.name, "auto", desc)
+            self.assertIsNotNone(name, (entry.name, desc))
+            stem = Path(entry.name).stem.upper()
+            groups.add(stem[:4])
+            expected = "W" if "wet" in desc.lower() else "D"
+            self.assertTrue(Path(name).stem.upper().endswith(expected),
+                            (entry.name, desc, name))
+            resolved += 1
+        self.assertEqual(resolved, 160)
+        self.assertEqual(len(groups), 40)
+
     def test_convert_layout_generate_aiw_explicit(self):
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)

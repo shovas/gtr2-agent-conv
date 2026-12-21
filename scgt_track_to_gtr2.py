@@ -413,8 +413,16 @@ def layout_detail_groups(scene_mas: str | Path,
     }
 
 
-def _resolve_scgt_aiw_name(entries: list, scn_name: str, requested: str) -> str | None:
-    """Resolve a Scene.mas AIW member name for generate-aiw (explicit or auto)."""
+def _resolve_scgt_aiw_name(entries: list, scn_name: str, requested: str,
+                           descfile: str | None = None) -> str | None:
+    """Resolve a Scene.mas AIW member name for generate-aiw (explicit or auto).
+
+    Auto order: exact SCN stem; SCN ``DescFile`` weather rule (``wet`` in the
+    description -> dry/wet ``<3>W.AIW``, else ``<3>D.AIW``) when that member
+    exists; unique 3-char prefix. Otherwise None (caller reports a blocker).
+    Note the 4th SCN letter is not a reliable rule: ``V`` variants are wet
+    night and must map to the W AIW.
+    """
     aiw_names = [e.name for e in entries if e.name.lower().endswith('.aiw')]
     if not requested or requested.lower() == 'auto':
         stem = Path(scn_name).stem.upper()
@@ -422,8 +430,13 @@ def _resolve_scgt_aiw_name(entries: list, scn_name: str, requested: str) -> str 
         for n in aiw_names:
             if Path(n).stem.upper() == stem:
                 return n
-        # Conservative prefix match: first 3 chars, unique among track AIWs.
         prefix = stem[:3]
+        by_stem = {Path(n).stem.upper(): n for n in aiw_names}
+        if descfile:
+            weather_stem = prefix + ('W' if 'wet' in descfile.lower() else 'D')
+            if weather_stem in by_stem:
+                return by_stem[weather_stem]
+        # Conservative prefix match: first 3 chars, unique among track AIWs.
         matches = [n for n in aiw_names if Path(n).stem.upper().startswith(prefix)]
         if len(matches) == 1:
             return matches[0]
@@ -521,7 +534,9 @@ def convert_layout(scene_mas: str | Path, scgt_root: str | Path,
         report["gdb"] = None
         report["errors"].append("SCN lacks DescFile metadata for GDB synthesis")
     if generate_aiw:
-        aiw_name = _resolve_scgt_aiw_name(entries, scn_name, generate_aiw)
+        aiw_name = _resolve_scgt_aiw_name(
+            entries, scn_name, generate_aiw,
+            (parsed_scn.get("metadata") or {}).get("descfile"))
         if aiw_name is None:
             report["aiw"] = {
                 "emitted": False, "status": "blocked_no_unique_aiw_match",
@@ -736,8 +751,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="also convert CDB/CMAPS/FONT/PATCH shared archives")
     ap.add_argument("--generate-aiw", default=None,
                     help="experimental: emit synthetic GTR2 AIW from Scene.mas "
-                         "(AIW member name, or 'auto' for unique prefix match; "
-                         "fabricated fields documented in report)")
+                         "(AIW member name, or 'auto' = exact stem/DescFile "
+                         "weather rule/unique prefix; fabricated fields "
+                         "documented in report)")
     ap.add_argument("--report", default=None, help="write JSON report here")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
