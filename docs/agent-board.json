@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 98,
   "reservations": {},
-  "revision": 212,
+  "revision": 213,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -900,8 +900,10 @@
     },
     "worker-g134-loop": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 19:16:33 +0000",
+      "notes": [
+        "Loop recorded; remaining gap is driver quality, not runtime bring-up."
+      ],
       "role": "worker",
       "started": "2026-12-21 19:16:33 +0000",
       "task": "G134 follow-up: multi-attempt lap loop"
@@ -2737,14 +2739,24 @@
     },
     "WU-97": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "cadec858"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 multi-attempt loop (lavapipe, one game instance, 3 harness attempts): attempt 1 drove the main lap and failed off-track at k=131 (right, lat -9.41 vs half_width 6.03, excess 3.39); attempts 2/3 aborted engine-off at the stopped position (rpm=0). No lap, no wedge recovery exercised. Harness cornering quality is the limiting factor; within-session retries do not reset car state. Evidence runtime-evidence/g134-lavapipe-loop-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-loop",
       "review": null,
       "scope": "Three harness attempts in one game instance",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 19:16:33 +0000",
+        "board_revision": 213,
+        "commit": "cadec858",
+        "evidence": "G134 multi-attempt loop (lavapipe, one game instance, 3 harness attempts): attempt 1 drove the main lap and failed off-track at k=131 (right, lat -9.41 vs half_width 6.03, excess 3.39); attempts 2/3 aborted engine-off at the stopped position (rpm=0). No lap, no wedge recovery exercised. Harness cornering quality is the limiting factor; within-session retries do not reset car state. Evidence runtime-evidence/g134-lavapipe-loop-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
+        "result": "G134 multi-attempt loop (lavapipe, one game instance, 3 harness attempts): attempt 1 drove the main lap and failed off-track at k=131 (right, lat -9.41 vs half_width 6.03, excess 3.39); attempts 2/3 aborted engine-off at the stopped position (rpm=0). No lap, no wedge recovery exercised. Harness cornering quality is the limiting factor; within-session retries do not reset car state. Evidence runtime-evidence/g134-lavapipe-loop-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
