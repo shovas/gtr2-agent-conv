@@ -157,7 +157,7 @@ class TextConvertTest(unittest.TestCase):
         archive = (Path(os.environ.get("TMPDIR") or "/tmp") /
                    "opencode/gsc_whole/Locations/Brasilia/BrasiliaMesh.gtr")
         if not archive.is_file():
-            self.skipTest("converted GameStockCar sample not present")
+            self.skipTest("converted GameStockCar sample not present (regenerate: rf1_whole_game.py <GameStockCar>/GameData ${TMPDIR:-/tmp}/opencode/gsc_whole)")
         _mtype, entries = mas_tool.read_archive(archive)
         by_name = {entry.name.lower(): entry.data for entry in entries
                    if entry.name.lower().endswith(".gmt")}

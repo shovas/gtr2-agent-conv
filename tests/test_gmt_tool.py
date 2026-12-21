@@ -88,7 +88,7 @@ class GmtToolTest(unittest.TestCase):
         low, high, delta = gmt_format.split_f0(0x0067006F)
         self.assertEqual((low, high, delta), (0x6F, 0x67, 8))
         sample = None
-        for path in Path(__file__).resolve().parents[1].parent.glob("GTR2Steam/**/*.gtr"):
+        for path in CORPUS_ROOT.glob("GTR2Steam/**/*.gtr"):
             try:
                 _, entries = mas_tool.read_archive(str(path))
             except Exception:
@@ -117,7 +117,7 @@ class GmtToolTest(unittest.TestCase):
         import sys
         import tempfile
         sample = None
-        for path in Path(__file__).resolve().parents[1].parent.glob("GTR2Steam/**/*.gtr"):
+        for path in CORPUS_ROOT.glob("GTR2Steam/**/*.gtr"):
             try:
                 _, entries = mas_tool.read_archive(str(path))
             except Exception:
@@ -146,7 +146,7 @@ class GmtToolTest(unittest.TestCase):
         import sys
         import tempfile
         sample = None
-        for path in Path(__file__).resolve().parents[1].parent.glob("GTR2Steam/**/*.gtr"):
+        for path in CORPUS_ROOT.glob("GTR2Steam/**/*.gtr"):
             try:
                 _, entries = mas_tool.read_archive(str(path))
             except Exception:
@@ -174,7 +174,7 @@ class GmtToolTest(unittest.TestCase):
         import subprocess
         import sys
         sample = None
-        for path in Path(__file__).resolve().parents[1].parent.glob("GTR2Steam/**/*.gtr"):
+        for path in CORPUS_ROOT.glob("GTR2Steam/**/*.gtr"):
             try:
                 _, entries = mas_tool.read_archive(str(path))
             except Exception:
@@ -203,7 +203,7 @@ class GmtToolTest(unittest.TestCase):
         import subprocess
         import sys
         sample = None
-        for path in Path(__file__).resolve().parents[1].parent.glob("GTR2Steam/**/*.gtr"):
+        for path in CORPUS_ROOT.glob("GTR2Steam/**/*.gtr"):
             try:
                 _, entries = mas_tool.read_archive(str(path))
             except Exception:
@@ -236,7 +236,7 @@ class GmtToolTest(unittest.TestCase):
         import subprocess
         import sys
         sample = None
-        for path in Path(__file__).resolve().parents[1].parent.glob(
+        for path in CORPUS_ROOT.glob(
                 "CopaPetrobrasdeMarcas/**/*.mas"):
             try:
                 _, entries = mas_tool.read_archive(str(path))

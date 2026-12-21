@@ -7,7 +7,7 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (579 tests in 65 modules, 2026-12-20: 204.9 s, 0 failures/errors, 8 skipped, over 60 s target; +5 SCGT AIW main-cycle/AIWhelp invariant tests. Previous 574/65: 190.7 s, 0 failures/errors, 8 skipped):** Small, seeded random sample
+- **Quick (579 tests in 65 modules, 2026-12-20: 204.3 s, 0 failures/errors, 1 skipped, over 60 s target; +5 SCGT AIW main-cycle/AIWhelp invariant tests and 7 previously-skipped tests enabled. Previous 574/65: 190.7 s, 0 failures/errors, 8 skipped):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
@@ -39,23 +39,24 @@ Use tiers in order when escalating (never start with full), and repair any
 failure before advancing; after a fix, restart at quick. Report mode, duration,
 tests run/skipped and failures for each tier actually run.
 
-### Skipped-test audit (2026-12-16)
+### Skipped-test audit (2026-12-20)
 
 The parallel runner previously counted *modules containing skips* as `skipped`;
 `AggregatedResult.skipped` now carries the actual `(test, reason)` pairs and the
 runner prints `SKIP:` lines. Exact current skips (all optional samples/external
 binaries absent; none are failures):
 
-- **Quick (8):**
-  - `tests.test_gmt_tool.GmtToolTest.test_decode_gsc_command` (no GSC GMT sample)
-  - `tests.test_gmt_tool.GmtToolTest.test_f0_command` (no GTR2 GMT sample)
-  - `tests.test_gmt_tool.GmtToolTest.test_f0_command_warns_on_mesh0` (no GTR2 GMT sample)
-  - `tests.test_gmt_tool.GmtToolTest.test_info_reports_byte_pair_and_stream` (no ROADPITADDON sample)
-  - `tests.test_gmt_tool.GmtToolTest.test_split_f0_and_info_output` (no GTR2 GMT sample)
-  - `tests.test_gmt_tool.GmtToolTest.test_uv_command_reports_block` (no ROADPITADDON sample)
-  - `tests.test_isi_crypt.IsiCryptTest.test_matches_rfactordec_if_present` (rfactordec binary not present)
-  - `tests.test_text_convert.TextConvertTest.test_remap_gsc_cubemap_shaders_gated` (converted GameStockCar sample not present)
-- **Normal adds 2 more (10 total):**
+- **Quick (1):**
+  - `tests.test_text_convert.TextConvertTest.test_remap_gsc_cubemap_shaders_gated` (converted GameStockCar sample not present; regenerate with `rf1_whole_game.py <GameStockCar>/GameData ${TMPDIR:-/tmp}/opencode/gsc_whole`)
+- **Fixed 2026-12-20 (7 of the previous 8 quick skips):** the six
+  `tests.test_gmt_tool` skips were stale sibling-layout globs
+  (`Path(__file__).resolve().parents[1].parent`) instead of
+  `corpus_paths.CORPUS_ROOT`, which resolves the `isimotor/` layout; they now run
+  against the present GTR2/Copa corpora. `test_matches_rfactordec_if_present`
+  now compiles the reference `rfactordec.c` on demand when a C compiler is
+  available (private temp dir, no `/tmp/opencode` writes) and skips only when
+  neither a compiler nor a prebuilt binary exists.
+- **Normal adds 2 more (3 total):**
   - `tests.test_mas_tool.MasToolTest.test_member_cache_invalidates_on_update` (no GSC archive)
   - `tests.test_race07.Race07Test.test_jca_decryption_with_external_wtcced_if_present` (wtcced binary or sample not present)
 
