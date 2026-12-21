@@ -325,3 +325,12 @@ overshoots the first corner under software rendering; no completed lap was
 captured. This is a driver-robustness gap, not a runtime/load failure.
 Evidence `runtime-evidence/g134-lavapipe-lap-attempt-20261221/`.
 
+## AI-control attempt under lavapipe 2026-12-21
+
+Scratch PLR set `No AI Control="0"`, the car was spawned with DRIVE, and `i`
+(Toggle AI Control, DIK 23) was pressed. Telemetry for the next 240 s showed
+the car **stationary** at the pit position: `lap=0 gear=0 rpm=1857 v=0.00
+pos=(38.5,237.9)` at every 2 s sample. AI control did not engage/drive under
+lavapipe, so the harness-driven path remains the only one that produces
+movement. Evidence `runtime-evidence/g134-lavapipe-ai-control-20261221/`.
+

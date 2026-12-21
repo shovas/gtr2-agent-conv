@@ -617,3 +617,5 @@ G127A/G128 UMU-Proton fallback blocked by local state: stale `~/.local/share/umu
 
 **G134 lavapipe post-Restart loading stall (2026-12-21):** after `PlayerFile::Restart` (13 s after CONTINUE) the GTR2 LOADING screen stayed byte-identical for 180 s and `trace.txt` stayed at 240 lines (~21.3% CPU, alive). No monitor/DRIVE UI appeared and OCR found no text. Do not just wait longer; next try the monitor default `Return` action or identify DRIVE from the rendered frame. Evidence `../gtr2-project-archive/runtime-evidence/g134-lavapipe-loading-stall-20261221/`.
 
+**G134 AI-control under lavapipe (2026-12-21):** with `No AI Control=0` in the scratch PLR and `i` (Toggle AI Control) pressed after the DRIVE spawn, the car stayed stationary at the pit position for 240 s (`lap=0 gear=0 rpm=1857 v=0.00 pos=(38.5,237.9)` in every 2 s telemetry sample). Do not rely on AI control to drive the car in this setup; the harness-driven path is the one that moved.
+
