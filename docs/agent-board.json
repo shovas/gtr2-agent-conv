@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 87,
+  "next_unit": 88,
   "reservations": {},
-  "revision": 191,
+  "revision": 192,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -857,6 +857,14 @@
       "role": "worker",
       "started": "2026-12-21 16:59:47 +0000",
       "task": "G134 follow-up: keyboard-only lavapipe navigation attempt"
+    },
+    "worker-g134-lap": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 17:55:36 +0000",
+      "task": "G134 follow-up: full-lap attempt under lavapipe"
     },
     "worker-g134-menu": {
       "claims": [],
@@ -2410,6 +2418,17 @@
         "evidence": "G134 verified movement under lavapipe (640x480): after DRIVE click at true canvas position (752,550) (root 602,440) the car spawned engine-running and gtr2_drive_linux.py logged 45 s of valid telemetry (base=0x80d0000, name=BMW 320si E90 2008, 2000+ samples), gear 1, rpm 768->1863, speed 0.7-5.1 m/s, position (38.49,237.82)->(16.98,61.39) = ~178 m through box/merge/pit phases. Added engine-off in-car start fallback to harness. Quick tier 589/66, 0 failures, 1 skipped, 180.0 s. Evidence runtime-evidence/g134-lavapipe-drive-movement-20261221/ (manifest synced).",
         "result": "G134 verified movement under lavapipe (640x480): after DRIVE click at true canvas position (752,550) (root 602,440) the car spawned engine-running and gtr2_drive_linux.py logged 45 s of valid telemetry (base=0x80d0000, name=BMW 320si E90 2008, 2000+ samples), gear 1, rpm 768->1863, speed 0.7-5.1 m/s, position (38.49,237.82)->(16.98,61.39) = ~178 m through box/merge/pit phases. Added engine-off in-car start fallback to harness. Quick tier 589/66, 0 failures, 1 skipped, 180.0 s. Evidence runtime-evidence/g134-lavapipe-drive-movement-20261221/ (manifest synced)."
       }
+    },
+    "WU-87": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-lap",
+      "review": null,
+      "scope": "420 s harness run on the verified path; record lap/telemetry outcome",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
