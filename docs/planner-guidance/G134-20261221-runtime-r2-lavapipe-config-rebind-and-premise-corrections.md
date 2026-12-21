@@ -1,15 +1,15 @@
 # G134 — Correct the runtime premises; R2 lavapipe GTR2Config re-bind test (no-root runtime unblock)
 
 - **Guidance ID:** G134
-- **Status:** ACTIVE
+- **Status:** CONSUMED
 - **Published:** 2026-12-21 02:00:00 -0500
-- **Updated:** 2026-12-21 02:00:00 -0500
+- **Updated:** 2026-12-21 15:30:00 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** Review verdicts for WU-75/WU-76 (both accepted, board rev 170); corrections to the runtime diagnosis (`.HDC` is nonfatal; archived working logs used NVIDIA 580.196.11, so G129's driver-downgrade premise is unsupported); next runtime experiment **R2** (lavapipe + GTR2Config Config.ini re-bind + GTR2 control) and fallback **R3**; bounded docs correction WU.
 - **Source commit:** `1c96eb5` (after WU-75/WU-76 accepted)
 - **Evidence base:** `../gtr2-project-archive/runtime-evidence/g133-r1-lavapipe-20261221/{trace.txt,run.log,run_r1.sh}`; `../gtr2-project-archive/runtime-evidence/standalone-wine-20261216/{probe_gtr2client_dxvk_20261216.log,stock_session_dxvk_20261216.log,stock_session_trace_20261216.txt,summary.json}`; `../gtr2-project-archive/runtime-evidence/playability-e1-stock-full-lap-20261218/`; `../gtr2-project-archive/runtime-evidence/playability-e4-converted-bmw-stock-anderstorp-20261218/attempt1_pass/`; `../gtr2-project-archive/runtime-evidence/formula-truck-runtime-ft-r2-attempt2-20261218/summary.json`; `knowledge/topics/runtime-wine.md` (160 `.HDC` + 14 `.HED` known nonfatal); `docs/status-handoff.md` §3; read-only host inspection 2026-12-21 01:30 (`rpm -qa --last`, `/proc/driver/nvidia/version`, `who -b`, `~/wine-11.22-vulkan/lib/wine/` x86_64-unix only, `strings` on DXVK 3.2 `d3d9.dll`); `scgt_track_to_gtr2.py`/`tests/test_scgt_track_to_gtr2.py` at `2b7bfb6`.
 - **Supersedes:** **G129** (driver-downgrade authorization request — premise contradicted by archived working logs); **G133** (its O1 is complete; its R1 interpretation/“do not repeat” conclusion is corrected here).
-- **Superseded by:** none
+- **Superseded by:** none (consumed: R2/R3a/Part D executed in WU-77; follow-up WU-78..WU-99 accepted; next plan in G135)
 
 ## Review verdicts (completion gate)
 
