@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 107,
+  "next_unit": 108,
   "reservations": {},
-  "revision": 236,
+  "revision": 237,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1161,6 +1161,14 @@
       "started": "2026-12-21 22:07:45 +0000",
       "task": "G136 T2 item 1: N32 SCGT experimental-AIW smoke (conversion half)"
     },
+    "worker-g136-t2rt": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 22:16:39 +0000",
+      "task": "G136 T2 item 1: N32 runtime load (lavapipe)"
+    },
     "worker-macp-bootstrap-prompt-20261219": {
       "claims": [],
       "closed": "2026-12-19 19:56:18 +0000",
@@ -1393,6 +1401,17 @@
         "evidence": "G136 Step 3 (frozen-event guard): added pure frozen_event_update (events/unresolved/pose/new_event) with test, wired into the loop so each new frozen-position event prints FROZEN_EVENT and FROZEN_EVENTS/UNRESOLVED is printed at exit; an acceptance PASS must report UNRESOLVED=0. Quick tier 598/66, 0 failures, 1 skipped, 192.0 s.",
         "result": "G136 Step 3 (frozen-event guard): added pure frozen_event_update (events/unresolved/pose/new_event) with test, wired into the loop so each new frozen-position event prints FROZEN_EVENT and FROZEN_EVENTS/UNRESOLVED is printed at exit; an acceptance PASS must report UNRESOLVED=0. Quick tier 598/66, 0 failures, 1 skipped, 192.0 s."
       }
+    },
+    "WU-107": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g136-t2rt",
+      "review": null,
+      "scope": "Install prepared ATLN4 sandbox, launch, discriminate outcome",
+      "status": "in_progress",
+      "verification": null
     },
     "WU-34": {
       "blockers": [],
