@@ -13,9 +13,9 @@
   },
   "handoffs": {},
   "locks": {},
-  "next_unit": 92,
+  "next_unit": 93,
   "reservations": {},
-  "revision": 201,
+  "revision": 202,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -867,6 +867,14 @@
       "role": "worker",
       "started": "2026-12-21 17:21:03 +0000",
       "task": "G134 follow-up: enter session after Restart under lavapipe"
+    },
+    "worker-g134-frozen": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-21 18:39:38 +0000",
+      "task": "G134 follow-up: frozen-position window lap rerun"
     },
     "worker-g134-kb": {
       "claims": [],
@@ -2567,6 +2575,17 @@
         "evidence": "G134 merge_main fix verified on the lavapipe path: added merge_main phase after pit exit (wide pit-style corridor margin, capped speed, until lateral to main <= max(3 m, half/2) or 15 s) + corridor test. Quick tier 593/66, 0 failures, 1 skipped, 174.0 s. Lap run: pit exit -> main merge at t=159.6, merged to main at t=162.6 lat=3.4 (previous k=98 corridor FAILURE gone); then aborted at t=192 on telemetry_invalid:frozen_position_while_moving_window (speed=6.8, disp=0.00, dt=1.19) - likely low-FPS position lag or wall wedge, blocked before unstick recovery. Next: widen window at low FPS or route to unstick. Evidence runtime-evidence/g134-lavapipe-mergemain-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12.",
         "result": "G134 merge_main fix verified on the lavapipe path: added merge_main phase after pit exit (wide pit-style corridor margin, capped speed, until lateral to main <= max(3 m, half/2) or 15 s) + corridor test. Quick tier 593/66, 0 failures, 1 skipped, 174.0 s. Lap run: pit exit -> main merge at t=159.6, merged to main at t=162.6 lat=3.4 (previous k=98 corridor FAILURE gone); then aborted at t=192 on telemetry_invalid:frozen_position_while_moving_window (speed=6.8, disp=0.00, dt=1.19) - likely low-FPS position lag or wall wedge, blocked before unstick recovery. Next: widen window at low FPS or route to unstick. Evidence runtime-evidence/g134-lavapipe-mergemain-lap-20261221/ (manifest synced). tests.test_docs_consistency 12/12."
       }
+    },
+    "WU-92": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "worker-g134-frozen",
+      "review": null,
+      "scope": "Widen window, add pure test, rerun lavapipe lap",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
