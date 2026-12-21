@@ -1,15 +1,15 @@
 # G133 — Software-Vulkan (lavapipe) DXVK control to unblock runtime + N32 auto-AIW resolution gap (DescFile weather rule)
 
 - **Guidance ID:** G133
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-21 00:45:00 -0500
-- **Updated:** 2026-12-21 00:45:00 -0500
+- **Updated:** 2026-12-21 02:00:00 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** (R1) no-root runtime unblock experiment using the already-installed 64-bit Mesa lavapipe Vulkan ICD with DXVK, since wined3d proved the busy-loop hang is in the DXVK/NVIDIA-Vulkan path; (O1) fix `--generate-aiw auto` so all 40 SCGT layouts / 160 SCNs resolve to the correct dry/wet AIW using the SCN `DescFile` metadata already parsed. Review verdicts for WU-67..WU-74 (all accepted, board rev 164) are separate from this forward guidance.
 - **Source commit:** `0a71a07` (after WU-67..WU-74 accepted)
 - **Evidence base:** `docs/planner-blocker-20261220-g129-local-workaround.md` (wined3d attempt: no hang; DXVK: hang); `docs/planner-guidance/G126/G129`; read-only host inspection 2026-12-21 00:30: `~/wine-11.22-vulkan/lib/wine/` contains only `i386-windows`, `x86_64-unix`, `x86_64-windows` (modern WoW64, 64-bit unix libs), `/usr/share/vulkan/icd.d/lvp_icd.x86_64.json` → `/usr/lib64/libvulkan_lvp.so` (Vulkan 1.4.348), `vulkaninfo` present, `vulkan-loader-1.4.341.0-1.el9.x86_64`; independent parse of `../isimotor/SportsCarGtUsa/dat/Scene.mas` (160 SCN / 40 layout groups, `scgt_scene.parse_scn(...)['metadata']['descfile']`).
 - **Supersedes:** none (G129 remains as the root-requiring fallback; G115–G132 stay ACTIVE)
-- **Superseded by:** none
+- **Superseded by:** G134 (2026-12-21): O1 delivered (WU-76 accepted); R1 executed as FAIL (WU-75 accepted) with its `.HDC` interpretation corrected (`.HDC` is known nonfatal; real failure is `VidMan::Enter` → `Game::Exit` + auto `GTR2Config.exe`) and next step R2 (lavapipe GTR2Config re-bind).
 
 ## Review verdicts (completion gate)
 

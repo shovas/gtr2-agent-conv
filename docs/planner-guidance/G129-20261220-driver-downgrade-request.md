@@ -1,15 +1,15 @@
 # G129 — Request user authorization: downgrade NVIDIA driver to 580.196.07
 
 - **Guidance ID:** G129
-- **Status:** ACTIVE
+- **Status:** SUPERSEDED
 - **Published:** 2026-12-20 02:20:00 -0500
-- **Updated:** 2026-12-20 02:20:00 -0500
+- **Updated:** 2026-12-21 02:00:00 -0500
 - **Author:** Planner / Reviewer (independent technical strategist)
 - **Scope:** Runtime environment fix: all standalone Wine paths stall (E1-E5, G126 LD_LIBRARY_PATH, G127 UMU-Proton blocked by local state). The prime suspect is the NVIDIA driver update (580.196.07 → 580.196.11). This guidance requests user authorization for a driver downgrade to 580.196.07, which matches the archived working runtime (15/15 probes, stock Ferrari 360 drove). No code changes, no runtime launch in this guidance.
 - **Source commit:** `1013692` (G128 UMU retry blocked by runtime state)
 - **Evidence base:** G128 blocker report `docs/planner-blocker-20261220-g128-umu-retry-blocked.md`; G126 report `docs/planner-blocker-20261220-g126-ldpath-icd-fix.md`; G125 comparison `docs/planner-blocker-20261220-g125-archived-runtime-compare.md`; archived working evidence `standalone-wine-20261216/summary.json` (driver 580.196.07); `tools/gtr2_wine_env.py`. Read-only inspection 2026-12-20 02:15.
 - **Supersedes:** none (G127/G128 remain ACTIVE; this is the authorization request)
-- **Superseded by:** none
+- **Superseded by:** G134 (2026-12-21): archived working Dec 16–18 DXVK logs report NVIDIA 580.196.11, so the 580.196.07→580.196.11 driver-update premise is unsupported; do not pursue driver downgrade as the leading fix. See `G134-20261221-runtime-r2-lavapipe-config-rebind-and-premise-corrections.md`.
 
 ## Summary of findings
 
