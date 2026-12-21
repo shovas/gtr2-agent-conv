@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 80,
   "reservations": {},
-  "revision": 176,
+  "revision": 177,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -830,8 +830,10 @@
     },
     "worker-g134-kb": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 17:00:06 +0000",
+      "notes": [
+        "Keyboard-only path is insufficient without item hover; recorded with evidence. Next viable approach: relative-mouse navigation or a keyboard-highlight path, then CONTINUE activation."
+      ],
       "role": "worker",
       "started": "2026-12-21 16:59:47 +0000",
       "task": "G134 follow-up: keyboard-only lavapipe navigation attempt"
@@ -2173,14 +2175,24 @@
     },
     "WU-79": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "17690fb"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G134 follow-up one bounded keyboard-only run on lavapipe R2 config (640x480): Return/Return/Tab/Return/Down/Return/Space with per-step screenshots never left the single-player menu screens (summary required a hovered RACE WEEKEND item in the earlier run). End state: ~98.6% CPU, trace buffered at 192 lines, main thread in Wine server call (NtReleaseMutant), llvmpipe raster threads; strace 8s rt_sigprocmask 6943/writev 1323/read 3578/write 2148/futex 1108/getrusage 1119/sched_yield 559. No session; post-summary freeze not re-reached. Evidence archived runtime-evidence/g134-kb-nav-20261221/ (manifest synced). Cleanup: GTR2 killed, Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g134-kb",
       "review": null,
       "scope": "Return/Tab/Down/Space sequence with per-step screenshots; stack+strace at end",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 17:00:06 +0000",
+        "board_revision": 177,
+        "commit": "17690fb",
+        "evidence": "G134 follow-up one bounded keyboard-only run on lavapipe R2 config (640x480): Return/Return/Tab/Return/Down/Return/Space with per-step screenshots never left the single-player menu screens (summary required a hovered RACE WEEKEND item in the earlier run). End state: ~98.6% CPU, trace buffered at 192 lines, main thread in Wine server call (NtReleaseMutant), llvmpipe raster threads; strace 8s rt_sigprocmask 6943/writev 1323/read 3578/write 2148/futex 1108/getrusage 1119/sched_yield 559. No session; post-summary freeze not re-reached. Evidence archived runtime-evidence/g134-kb-nav-20261221/ (manifest synced). Cleanup: GTR2 killed, Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12.",
+        "result": "G134 follow-up one bounded keyboard-only run on lavapipe R2 config (640x480): Return/Return/Tab/Return/Down/Return/Space with per-step screenshots never left the single-player menu screens (summary required a hovered RACE WEEKEND item in the earlier run). End state: ~98.6% CPU, trace buffered at 192 lines, main thread in Wine server call (NtReleaseMutant), llvmpipe raster threads; strace 8s rt_sigprocmask 6943/writev 1323/read 3578/write 2148/futex 1108/getrusage 1119/sched_yield 559. No session; post-summary freeze not re-reached. Evidence archived runtime-evidence/g134-kb-nav-20261221/ (manifest synced). Cleanup: GTR2 killed, Xvfb :81 and prefix wineserver stopped. tests.test_docs_consistency 12/12."
+      }
     }
   }
 }
