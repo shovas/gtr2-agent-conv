@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 66,
   "reservations": {},
-  "revision": 139,
+  "revision": 140,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -283,6 +283,14 @@
       "role": "planner",
       "started": "2026-12-19 17:42:01 +0000",
       "task": "Verify archived G110/WU-33 evidence, close the live handoff as Planner reconciliation, and consume G110 if evidence supports it"
+    },
+    "planner-review-g130-batch": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-21 01:51:09 +0000",
+      "task": "Review WU-52..WU-65 (G130 execution batch) and publish G131 findings"
     },
     "planner-review-worker-progress-20261219": {
       "claims": [],
