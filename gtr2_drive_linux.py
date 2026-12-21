@@ -1203,6 +1203,10 @@ def main():
     ap.add_argument('--speed-scale',type=float,default=1.0,help='scale the corner speed-cap profile (default 1.0; <1 slows down)')
     ap.add_argument('--cap-window',default=None,help='targeted local speed cap k:radius:factor (e.g. 98:10:0.55)')
     args=ap.parse_args()
+    # G136 Step 3: make controller tuning identifiable in run evidence.
+    print(f"harness params: speed_scale={args.speed_scale} "
+          f"cap_window={args.cap_window} "
+          f"frozen_window={TelemetryWindowValidator().window_s}", flush=True)
     if not args.log:
         args.log=str(tmp_paths.unique_output_path('drive_log_', '.csv'))
     # Introspect PLR bindings so key-name assumptions (q/g/j/...) are
