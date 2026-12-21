@@ -155,8 +155,8 @@ df -h "${TMPDIR:-/tmp}"                    # check free space first
 mkdir -p "$OVERLAY"
 # Copy the acquired DLLs/Config.ini/UserData/helpers into "$OVERLAY" (required
 # DLLs listed below), then verify the complete set:
-python3 tools/gtr2_wine_env.py --list-required > "/tmp/gtr2-required.sha256"
-( cd "$OVERLAY" && sha256sum -c "/tmp/gtr2-required.sha256" )
+python3 tools/gtr2_wine_env.py --list-required > "${TMPDIR:-/tmp}/gtr2-required.sha256"
+( cd "$OVERLAY" && sha256sum -c "${TMPDIR:-/tmp}/gtr2-required.sha256" )
 
 # 2) Stock full copy first; back up configs/profiles you may have customized.
 mkdir -p "$SANDBOX"

@@ -1645,7 +1645,7 @@ converted zero-value suspects patched in sandbox to stock values
 duct settings+drags, `RWPeakYaw` added, DiffPower/NumPitstops) —
 monitor still crashes at `0x458085` after `0x447c00`
 (`edi=0/esi=0xfff80000`), Restart count 0. Sandbox `.hdc` backup:
-`/tmp/bmw_hdc_pre167.hdc`. Resume: trace writer of arr244 elem
+`${TMPDIR:-/tmp}/bmw_hdc_pre167.hdc` (scratch backup). Resume: trace writer of arr244 elem
 tail fields during registration (`0x62e700` chain) stock-vs-
 converted; the Inf at `+0x38` suggests a division by a converted
 zero *not* in the key list (check computed divisors, e.g. geometry
