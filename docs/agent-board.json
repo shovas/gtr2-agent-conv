@@ -15,7 +15,7 @@
   "locks": {},
   "next_unit": 102,
   "reservations": {},
-  "revision": 222,
+  "revision": 223,
   "schema_version": 3,
   "sessions": {
     "planner-automation-20261219": {
@@ -1081,8 +1081,10 @@
     },
     "worker-g135-step1b": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-21 21:08:23 +0000",
+      "notes": [
+        "G135 Step 1 complete (items 1-5); T1/T2/Step 3 remain."
+      ],
       "role": "worker",
       "started": "2026-12-21 21:08:22 +0000",
       "task": "G135 Step 1 items 4-5: quickstart lavapipe + owned-PID"
@@ -1178,14 +1180,24 @@
     },
     "WU-101": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "cf9a27e8"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "G135 Step 1 items 4-5: docs/gtr2-wine-runtime-quickstart.md now documents the verified lavapipe path (VK_DRIVER_FILES, LP_NUM_THREADS, VIDEOGUID regeneration, menu/DRIVE canvas mapping 752,550, buffered trace warning, intermittent startup, verified capabilities and unproven lap) and the cleanup advice is owned-PID based (no pgrep/pkill -x GTR2.exe by name); the owned-PID rule is also in docs/runtime-safety-decision-20261220.md. Repo audit found no scripts using by-name GTR2 killing (only docs); the harness already uses find_gtr2_pid same-UID selection. tests.test_docs_consistency 12/12."
+      ],
       "owner": "worker-g135-step1b",
       "review": null,
       "scope": "Docs only; audit pgrep/pkill by-name usages",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-21 21:08:23 +0000",
+        "board_revision": 223,
+        "commit": "cf9a27e8",
+        "evidence": "G135 Step 1 items 4-5: docs/gtr2-wine-runtime-quickstart.md now documents the verified lavapipe path (VK_DRIVER_FILES, LP_NUM_THREADS, VIDEOGUID regeneration, menu/DRIVE canvas mapping 752,550, buffered trace warning, intermittent startup, verified capabilities and unproven lap) and the cleanup advice is owned-PID based (no pgrep/pkill -x GTR2.exe by name); the owned-PID rule is also in docs/runtime-safety-decision-20261220.md. Repo audit found no scripts using by-name GTR2 killing (only docs); the harness already uses find_gtr2_pid same-UID selection. tests.test_docs_consistency 12/12.",
+        "result": "G135 Step 1 items 4-5: docs/gtr2-wine-runtime-quickstart.md now documents the verified lavapipe path (VK_DRIVER_FILES, LP_NUM_THREADS, VIDEOGUID regeneration, menu/DRIVE canvas mapping 752,550, buffered trace warning, intermittent startup, verified capabilities and unproven lap) and the cleanup advice is owned-PID based (no pgrep/pkill -x GTR2.exe by name); the owned-PID rule is also in docs/runtime-safety-decision-20261220.md. Repo audit found no scripts using by-name GTR2 killing (only docs); the harness already uses find_gtr2_pid same-UID selection. tests.test_docs_consistency 12/12."
+      }
     },
     "WU-34": {
       "blockers": [],
