@@ -291,3 +291,20 @@ Evidence `runtime-evidence/g134-lavapipe-session-entry-20261221/`
 
 Evidence `runtime-evidence/g134-lavapipe-telemetry-attach-20261221/`.
 
+## Driving verified under lavapipe 2026-12-21
+
+The DRIVE button was clicked at its real position (monitor bottom-right; root
+(602,440) = 800x600 canvas (752,550) - an earlier click passed canvas (600,440)
+and missed). The car then spawned engine-running and `gtr2_drive_linux.py`
+drove it for 45 s:
+
+- telemetry `base=0x80d0000 name='BMW 320si E90 2008'`, 2,000+ samples valid;
+- gear 1, rpm 768 -> 1863, speeds 0.7-5.1 m/s;
+- position (38.49, 237.82) -> (16.98, 61.39) in XZ = ~178 m of path through
+  phases box -> merge -> pit.
+
+This is the first verified car movement under lavapipe. A completed lap,
+N17/N18 acceptance and the N32 SCGT smoke can now be run on this path;
+playability beyond 45 s is still unproven. Evidence
+`runtime-evidence/g134-lavapipe-drive-movement-20261221/`.
+

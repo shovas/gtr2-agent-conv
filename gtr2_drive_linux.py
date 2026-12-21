@@ -1232,6 +1232,17 @@ def main():
     t=_read_or_fail('setup'); upd_yawrate(t['yaw'],0.02)
     print(f"start gear={t['gear']} rpm={t['rpm']:.0f} yaw={t['yaw']:.1f} pos={t['pos']}",flush=True)
     if t['rpm']<400:
+        # Cockpit spawns can be engine-off: clutch + ignition + starter.
+        print('engine off; attempting in-car start (clutch+ignition+starter)',flush=True)
+        set_key('q',True); keys_flush(); time.sleep(0.25)
+        set_key('w',True); keys_flush(); time.sleep(0.15)
+        set_key('w',False); keys_flush(); time.sleep(0.1)
+        set_key('s',True); keys_flush(); time.sleep(1.2)
+        set_key('s',False); keys_flush(); time.sleep(0.2)
+        set_key('q',False); keys_flush(); time.sleep(0.8)
+        t=_read_or_fail('engine_start'); upd_yawrate(t['yaw'],0.02)
+        print(f"after start attempt rpm={t['rpm']:.0f} gear={t['gear']}",flush=True)
+    if t['rpm']<400:
         print('ABORT: engine not running at start (need fresh DRIVE spawn)',flush=True); return
     # PRELOAD steering before gear step: pick pit-stop target, hold toward it 3s clean (stationary, neutral)
     _pk0=track.nearest(track.pit,t['pos'][0],t['pos'][2])
