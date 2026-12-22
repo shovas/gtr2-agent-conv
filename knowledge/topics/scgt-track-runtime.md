@@ -120,6 +120,9 @@ path, Wine 11.22). Source corpus: `../isimotor/SportsCarGtUsa`
    stock triangles) is inconsistent with our vertex/index data - the
    remaining work is to generate Table A/B records for the converted mesh
    (formulas: `gtr2-runtime-re.md`) or teach the writer to emit them.
+   Zeroing Table A/B counts (pair `(0,0)`, keeping mesh table and vertex
+   base) still crashes (minidump 9), so absent tables are not tolerated
+   either - the loader needs records that match the mesh's triangles.
    Note `write_gmt` preserves unmodeled regions from the original file
    (stream bytes are NOT rewritten from the parsed object); byte-patch
    mutants directly when testing those.
