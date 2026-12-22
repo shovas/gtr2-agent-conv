@@ -168,25 +168,41 @@ type and the `+file` trace are the reliable evidence.
 ...GTR2_*.dmp` line: the last track file opened/read is the mesh being
 processed when the exception is raised.
 
-## Planner analysis 2026-12-22: stream-end marker invariant and crash site
+## Planner analysis 2026-12-22 (updated): header/Table A-B collision and mutation caveats
 
-- Minidumps from the repro runs (`/tmp/opencode/g136_n32rt.ryW6UR/sandbox/UserData/Log/Minidump/`)
-  all fault in GTR2.exe at static VA `0x5e9c03`/`0x5e9c09` (RVA `0x1e9c03`/`0x1e9c09`; function starts ~`0x5e9ab0`):
+- **Crash site [observed]:** the recent minidumps in
+  `/tmp/opencode/g136_n32rt.ryW6UR/sandbox/UserData/Log/Minidump/` fault in GTR2.exe at
+  RVA `0x1e9c03`/`0x1e9c09` (preferred VA `0x5e9c03`/`0x5e9c09`; fixup `0x5e9ab0`):
   `mov edx,[ebx+0x188]; mov ecx,[edx+0x26c]; test dword [ecx],0x10000000; ... call 0x5e67f0`.
-  The 11:52 Barcelona dump has `ecx=0` (NULL read); the 12:19/12:25 dumps fault on `[edx+0x26c]` at
-  0x164167e4 / 0x165d67e4 (wild pointer). The 00:02 dump faults at `0x1e9c03` reading 0x15a40e84.
-- **Invariant violation in generated meshes:** every one of the 465 GMTs in rebuilt
-  `rebuild/ATLN4/atln.gtr` and the minimal-repro `XPITIN_roundtrip.gmt` has a stream-2-only mesh
-  with `rec[7]=rec[8]` NONZERO (XPITIN `r6=892,r7=r8=1148`; TRK01 `r6=11488,r7=r8=22496`).
-  Stock Anderstorp.gtr (1,780 meshes) has 1,438 stream2-only all `r7=r8=0`, 321 two-stream with
-  `r7,r8` nonzero, 21 no-stream; working converted Velopark GSC meshes (2,760) are all stream2-only
-  with `r7=r8=0`. No stock/working mesh has the stream2-only + nonzero `r7/r8` combination.
-- Cause: `gmt_format.relayout_gmt` sets `rec[7]=rec[8]=cursor` whenever `has_streams`, including
-  single-stream meshes; `parse_gmt` fallback reads stream2 via index offset when `r7=r8=0`.
-- Quick discriminating experiment: zero `rec[7]/rec[8]` (record offsets `mesh_first+28/+32`; for
-  XPITIN_roundtrip `mesh_first=528` -> file offsets 556/560) in a scratch copy of the Barcelona
-  minimal repro and run one pre-registered launch. If the crash disappears, fix `relayout_gmt`
-  (single-stream keeps `r7=r8=0`; two-stream sets `r7..r8` ends), add invariant tests, rebuild ATLN4.
+  The 11:52 Barcelona dump has `ecx=0` (NULL read); 12:19/12:25 dumps fault reading
+  `[edx+0x26c]` at wild addresses `0x164167e4`/`0x165d67e4`; the 00:02 dump faults at
+  `0x1e9c03` reading `0x15a40e84`.
+- **Definite layout defect [observed]:** every one of the 465 GMTs in rebuilt
+  `rebuild/ATLN4/atln.gtr` writes `mesh_first=0x174` (372). Stock GTR2 (`XCORNERL1S`) and
+  the runtime-working GSC Velopark GMTs use `mesh_first=0x210` (528) with four
+  `(count, offset)` pairs at `0x16C..0x18B`: `(1,528)` mesh table, `(4,636)` Table A
+  (36-byte triangle records), `(2,780)` Table B (16-byte records), `(0,812)` vertex base.
+  With `mesh_first=372`, pairs 2-4 overlay the first 6 dwords of mesh record 0: rebuilt
+  `XPITIN` reads pairs `(1,372),(0,0x20007F11),(0,8),(480,0)` - Table A count 0 and
+  garbage offsets. `vrl_to_gmt.build_gmt` passes `mesh_first=0x174`; `gmt_format.relayout_gmt`
+  writes only pair 1 and has no header-pair/Table A model.
+- **Mutation caveat [observed]:** the "corrected pairs" mutants kept `mesh_first=372` and
+  wrote pairs into `0x174..0x18B`, overwriting record `raw[0..5]`. `mutant_stock_tables.GMT`
+  parses as `raw=[4,480,2,624,0,656,912,1168,1168,0,12,1168,0]` (flags 480, material
+  index 2, vertex_count 624) instead of a valid record, so its "clean Material
+  global/local mismatch" and the follow-up zero/shifted/generated-table crashes are
+  confounded by record corruption. `mutant_stream_ends.GMT` is a stock-layout file
+  (size 2500, mesh_first 528, vertex offset 812), so it does not rule out the
+  single-stream `rec[7]=rec[8]` invariant for converted layouts either.
+- **Correct test/fix [inferred]:** use the proven `gmt_layout.old_to_new_semantic`
+  layout (`FIRST_RECORD=0x210`; 10-u32 header at `0x16C` with mesh + Table A/B pairs +
+  vertex base; Table A 36-byte records generated for the converted triangles; vertex
+  base/data after tables). Build one XPITIN mutant with `mesh_first=0x210`, valid pairs
+  and Table A/B for its own triangles, then test the Barcelona repro. If it loads, port
+  this writer into `vrl_to_gmt.build_gmt` (or extend `gmt_format` with explicit header
+  pairs/Table A and stop passing `mesh_first=0x174`), add invariant tests (pairs
+  non-overlapping with mesh table, Table A count == sum mesh triangles, offsets in
+  bounds, single-stream `rec[7]=rec[8]=0`), rebuild ATLN4, and check other VRL conversions.
 
 ## Runtime status
 
