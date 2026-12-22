@@ -49,7 +49,14 @@ path, Wine 11.22). Source corpus: `../isimotor/SportsCarGtUsa`
    `L0NOLIGHTING/L1USEVERTEXONLY/L2DIFFUSET0`) and ships the template
    texture `RMBLA.DDS` into the package (`vrl_template_textures`). The
    runtime still crashes (fact 4), so this is a correctness improvement,
-   not a proven fix.
+   not a proven fix. Offline closure of the rebuilt ATLN4 package: 422/422
+   referenced GMTs parsed, one active texture name per mesh
+   (`RMBLA.TGA`), 0 unproven stage names; the audit's single "unresolved"
+   is the TGA-named material against the shipped `RMBLA.DDS` - the same
+   stock pattern as Anderstorp (`XCORNERL1S` names `RMBLA.TGA`,
+   `Anderstorpmap.gtr` ships `RMBLA.DDS`), so GTR2 resolves the DDS at
+   runtime. Before the template fix the package had 1,274 active refs
+   across 6 unresolved names.
 
 ## Method: decoding GTR2 minidumps without symbols
 
