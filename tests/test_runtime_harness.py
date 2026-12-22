@@ -700,6 +700,34 @@ class PlrProfileHelperTest(unittest.TestCase):
             self.assertTrue(any(p.startswith('layout:') for p in wrong))
             self.assertTrue(any(p.startswith('preset:') for p in wrong))
 
+    def test_preset_confound_is_rejected(self):
+        # 2026-12-21: a PLR with Basic Controls=2 / No AI Control=1 must not
+        # pass preflight when the historical driving preset is required.
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            p = Path(td) / 'confound.PLR'
+            p.write_text(self.FIXTURE, encoding='latin1')
+            problems = gd.validate_plr_profile(
+                p, expected_preset=gd.historical_plr_preset())
+            self.assertTrue(any(x.startswith('preset:Basic Controls')
+                                for x in problems), problems)
+            self.assertTrue(any(x.startswith('preset:No AI Control')
+                                for x in problems), problems)
+            self.assertEqual(
+                gd.validate_plr_profile(p, expected_preset=None), [])
+
+    def test_plr_profile_summary_reports_driving_fields(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get('TMPDIR') or '/tmp') as td:
+            p = Path(td) / 'confound.PLR'
+            p.write_text(self.FIXTURE, encoding='latin1')
+            summary = gd.plr_profile_summary(p)
+            self.assertEqual(summary['Basic Controls'], '2')
+            self.assertEqual(summary['No AI Control'], '1')
+            self.assertIn('BMW', summary['Vehicle File'])
+            self.assertIn('Velopark', summary['Track File'])
+            self.assertIsNone(gd.plr_profile_summary(Path(td) / 'missing.PLR'))
+
     def test_archived_e1_plr_fixture_if_present(self):
         e1 = (Path(__file__).resolve().parents[2] / 'gtr2-project-archive' /
               'runtime-evidence/playability-e1-stock-full-lap-20261218/'

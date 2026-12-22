@@ -990,6 +990,16 @@ def historical_plr_preset():
     }
 
 
+def plr_profile_summary(plr_path):
+    """Key driving-profile fields for run evidence (None when unreadable)."""
+    try:
+        text = Path(plr_path).read_bytes().decode('latin1')
+    except OSError:
+        return None
+    return {key: _plr_scalar(text, key) for key in
+            ('Basic Controls', 'No AI Control', 'Vehicle File', 'Track File')}
+
+
 def build_scratch_plr(source_path, dest_path, *, track=None, aiw=None,
                       car=None, preset=None, backup_path=None):
     """Build a scratch PLR copy from documented preset/values; return diff."""
@@ -1228,6 +1238,9 @@ def main():
     ap.add_argument('--pid',type=int,default=None,help='explicit owned GTR2.exe PID (default: first same-UID GTR2.exe)')
     ap.add_argument('--speed-scale',type=float,default=1.0,help='scale the corner speed-cap profile (default 1.0; <1 slows down)')
     ap.add_argument('--cap-window',default=None,help='targeted local speed cap k:radius:factor (e.g. 98:10:0.55)')
+    ap.add_argument('--plr-preset',choices=('historical','none'),default='historical',
+                    help='require the documented keyboard/mouse driving preset (default historical)')
+    ap.add_argument('--car',default=None,help='expected Vehicle File for PLR validation')
     args=ap.parse_args()
     # 2026-12-21 Step 3: make controller tuning identifiable in run evidence.
     print(f"harness params: speed_scale={args.speed_scale} "
@@ -1246,13 +1259,22 @@ def main():
     if args.check_bindings:
         return
     if Path(args.plr).is_file():
-        plr_problems=validate_plr_profile(args.plr, aiw_path=args.aiw)
+        summary = plr_profile_summary(args.plr)
+        if summary:
+            print('PLR profile: ' + ' '.join(
+                f'{k}={v!r}' for k, v in summary.items()), flush=True)
+        preset = (historical_plr_preset()
+                  if args.plr_preset == 'historical' else None)
+        plr_problems=validate_plr_profile(args.plr, aiw_path=args.aiw,
+                                          expected_car=args.car,
+                                          expected_preset=preset)
         if plr_problems:
             for p in plr_problems:
                 print(f'PLR validation: {p}', flush=True)
-            layout=[p for p in plr_problems if p.startswith('layout:')]
-            if layout:
-                print('FAILURE reason=plr_layout_mismatch detail=' + '; '.join(layout), flush=True)
+            fatal=[p for p in plr_problems
+                   if p.startswith(('layout:', 'preset:', 'car:'))]
+            if fatal:
+                print('FAILURE reason=plr_profile_mismatch detail=' + '; '.join(fatal), flush=True)
                 return
         else:
             print('PLR validation: OK', flush=True)
