@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **ACTIVE PLAN — updated 2026-12-21 18:30:00 -0500** — runtime unblocked on both paths (lavapipe session/cockpit/DRIVE/telemetry/159 s driving; NVIDIA 580.196.11 T1a session + telemetry with menu automation); latest worker batch `891d4d57..5344a9bf` reviewed and integrated: ATLN4 auto-AIW conversion offline clean, frozen-event accounting + parameter logging added, T1-complete/N32 runtime conclusions corrected (T1-complete used `Basic Controls=2` wheel PLR not archived E1 keyboard preset; N32 attempt used NVIDIA `VIDEOGUID` under lavapipe -> deterministic `VidMan` rejection); next = T1-baseline with archived E1 PLR + stock Anderstorp, N32 SCGT smoke with correct per-path `VIDEOGUID`, G102/N13/N17-N18 validation, E1/E4 replay checks; coordination framework retired (commits `130f6d3c`, `555ca55a`)
+Status: **ACTIVE PLAN — updated 2026-12-21 18:30:00 -0500** — runtime unblocked on both paths (lavapipe session/cockpit/DRIVE/telemetry/159 s driving; NVIDIA 580.196.11 T1a session + telemetry with menu automation); latest worker batch `891d4d57..5344a9bf` reviewed and integrated: ATLN4 auto-AIW conversion offline clean, frozen-event accounting + parameter logging added, T1-complete/N32 runtime conclusions corrected (T1-complete used `Basic Controls=2` wheel PLR not archived E1 keyboard preset; N32 attempt used NVIDIA `VIDEOGUID` under lavapipe -> deterministic `VidMan` rejection); next = T1-baseline with archived E1 PLR + stock Anderstorp, N32 SCGT smoke with correct per-path `VIDEOGUID`, G102/N13/N17-N18 validation, E1/E4 replay checks.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 562 tests in 64 modules | 60 s | loader-authoritative count after retired tests were removed; 2026-12-21 run: 208.2 s, 0 failures/errors, 1 skipped. |
-| Normal | 780 tests in 87 modules | 300 s | loader-authoritative count after retired tests were removed. |
-| Full | 1,393 tests in 116 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-21 after retired tests were removed. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 563 tests in 64 modules | 60 s | loader-authoritative count after retired tests were removed; 2026-12-21 run: 189.0 s, 0 failures/errors, 1 skipped. |
+| Normal | 781 tests in 87 modules | 300 s | loader-authoritative count after retired tests were removed. |
+| Full | 1,394 tests in 116 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-21 after retired tests were removed. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 
