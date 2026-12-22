@@ -142,6 +142,12 @@ class ScgtVehicleTest(unittest.TestCase):
         values = stt.parse_gdb(gdb).values
         self.assertEqual(values["trackname"], "Road Atlanta")
         self.assertIn("4.056 km", values["length"])
+        # The GTR2 track identity (folder/.trk stem) must be the GDB block
+        # name; GTR2 refuses to resolve the circuit otherwise (2026-12-21).
+        gdb_named = scene.synthesize_gdb_from_scn(scn, "ATLN4").decode("latin-1")
+        self.assertIn("\r\nATLN4\r\n{", gdb_named)
+        self.assertEqual(stt.parse_gdb(gdb_named).values["trackname"],
+                         "Road Atlanta")
         aiw_text = (
             "[Slot00]\r\nAVPos=(1,2,3)\r\nAVOrient=(0,90,0)\r\n"
             "AVPitPos=(4,2,5)\r\nAVPitOri=(0,89,0)\r\n"

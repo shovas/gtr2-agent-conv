@@ -345,13 +345,23 @@ def parse_scgt_aiw(data: bytes | str, name: str = "") -> dict:
     }
 
 
-def synthesize_gdb_from_scn(scn: dict) -> bytes | None:
-    """Build a minimal GTR2-compatible GDB from explicit SCN metadata only."""
+def synthesize_gdb_from_scn(scn: dict, block_name: str | None = None) -> bytes | None:
+    """Build a minimal GTR2-compatible GDB from explicit SCN metadata only.
+
+    ``block_name`` is the GTR2 track identity (installed track folder and
+    .trk/.gdb stem). GTR2 only resolves a track whose GDB top-level block
+    matches that name: runtime-verified 2026-12-21, a DescFile-derived key
+    (``Road_Atlanta`` for folder ``ATLN4``) left RACE WEEKEND at
+    ``CIRCUIT: None`` with CONTINUE disabled, and renaming the block to the
+    folder name made the circuit resolve and load. Without ``block_name``
+    the sanitized DescFile is kept for standalone metadata use.
+    """
     meta = scn.get("metadata") or {}
     track = meta.get("descfile")
     if not track:
         return None
-    block = re.sub(r"[^A-Za-z0-9_.-]+", "_", track).strip("_") or "Track"
+    block = re.sub(r"[^A-Za-z0-9_.-]+", "_",
+                   block_name if block_name else track).strip("_") or "Track"
     location = meta.get("location", "")
     length = meta.get("length", "")
     length_note = length
@@ -445,7 +455,8 @@ def inventory_scene_mas(scene_mas: str | Path, *,
             gdb_candidates.append({
                 "scn": row["name"],
                 "metadata": row["metadata"],
-                "gdb_bytes": len(synthesize_gdb_from_scn(row) or b"")})
+                "gdb_bytes": len(synthesize_gdb_from_scn(
+                    row, Path(row["name"]).stem) or b"")})
     classification = {
         "scn": "parsed: metadata + CUBEASF instance/ObjFile scene graph; "
                "GDB metadata synthesizable from explicit comments; GTR2 TRK "

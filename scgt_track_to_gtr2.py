@@ -525,7 +525,7 @@ def convert_layout(scene_mas: str | Path, scgt_root: str | Path,
     trk_path.write_bytes(trk_text.encode("latin-1"))
     report["trk"] = trk_path.name
     report["trk_adaptation"] = adapt_stats
-    gdb = scgt_scene.synthesize_gdb_from_scn(parsed_scn)
+    gdb = scgt_scene.synthesize_gdb_from_scn(parsed_scn, track_name)
     if gdb is not None:
         gdb_path = target / f"{track_name}.gdb"
         gdb_path.write_bytes(gdb)
