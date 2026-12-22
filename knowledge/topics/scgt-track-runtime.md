@@ -123,6 +123,16 @@ path, Wine 11.22). Source corpus: `../isimotor/SportsCarGtUsa`
    Zeroing Table A/B counts (pair `(0,0)`, keeping mesh table and vertex
    base) still crashes (minidump 9), so absent tables are not tolerated
    either - the loader needs records that match the mesh's triangles.
+   Stock tables with the documented `+4` data convention (`pair = data-4`)
+   also crash (minidump 10), and Table A/B **generated from the converted
+   mesh's own triangles** (indices, centroid, `d = n.centroid`,
+   radius, deduped planes; 4 records / 2 planes, matching stock's counts)
+   still crash (minidump 11). Materials are byte-identical to stock
+   (`RMBL8`, same stages, `RMBLA.TGA`), so the material block is not the
+   difference. The disassembly shows the crash is per-MESH-entry, right
+   after `call 0x5E6C40(entry+4)`: `[ebx+0x188]` is a manager, `+0x26c`
+   a sub-object that is NULL. Next: RE `0x5E6C40` and the `+0x188` object
+   to identify which sub-object the entry initializes.
    Note `write_gmt` preserves unmodeled regions from the original file
    (stream bytes are NOT rewritten from the parsed object); byte-patch
    mutants directly when testing those.
