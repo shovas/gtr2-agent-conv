@@ -1,0 +1,82 @@
+# SCGT track runtime (GTR2 client) - ATLN4 findings
+
+Verified 2026-12-21 against the scratch sandbox
+`/tmp/opencode/g136_n32rt.ryW6UR` (full GTR2 install copy, lavapipe Vulkan
+path, Wine 11.22). Source corpus: `../isimotor/SportsCarGtUsa`
+(`dat/Scene.mas` SCNs, `Mas/*.MAS` archives). Conversion:
+`scgt_track_to_gtr2.py --scn ATLN4.SCN --generate-aiw auto`.
+
+## Verified facts
+
+1. **GDB block key must equal the GTR2 track identity** (folder and
+   `.trk`/`.gdb` stem). With the DescFile-derived key `Road_Atlanta`
+   (folder `ATLN4`) the RACE WEEKEND SUMMARY showed `CIRCUIT: None` and
+   CONTINUE was disabled; renaming the block to `ATLN4` made the circuit
+   resolve (`CIRCUIT: Braselton, GA.` - the GDB `Location`) and enabled
+   CONTINUE. Fixed in `scgt_scene.synthesize_gdb_from_scn(scn, block_name)`
+   and `scgt_track_to_gtr2` (commit `4ef69cd6`).
+
+2. **The GTR2 client does not resolve GMT members from generated
+   `atln.gtr`/`ATLNMAP.gtr`.** Loose copies in the track folder are found;
+   identical members inside our MAS archives are not (mesh lookup then
+   falls through to Teams/Shared and fails). The archives themselves open
+   and are read. Open: MAS writer/header compatibility for the client.
+
+3. **A TRK-referenced mesh that cannot be resolved makes GTR2 crash with
+   an uncaught `std::bad_alloc`** (not a clean CUBE error). GTR2 robustness
+   bug; the loader dereferences the failed mesh load.
+
+4. **VRL-converted GMTs crash the loader even when present.** Stock-origin
+   GMTs process cleanly (e.g. stock `XPITIN.GMT` with missing ROAD
+   textures -> clean `Error loading global material ROAD1` exit, no dump),
+   while the first VRL-converted GMT in TRK order crashes (XCHK003 with the
+   old package, XPITIN after the rebuild). Root cause on the GTR2 side not
+   located.
+
+5. **The `bad_alloc` is a single absurd allocation, not address-space
+   exhaustion**: the minidump image is 527 MiB total.
+
+6. **VRL conversion used the car driver mesh `M-FPDriver2.gmt` as the
+   structural template for every VRL/MTS member**, so all converted track
+   meshes inherited the cockpit material `WC_DRIVER_ARMS`
+   (`DRIVER_ARMS*.DDS`). Track conversion now passes a stock track mesh
+   template (`track_to_gtr2._gtr2_track_template` = Anderstorp
+   `XCORNERL1S.GMT`, material `RMBL8`,
+   `L0NOLIGHTING/L1USEVERTEXONLY/L2DIFFUSET0`) and ships the template
+   texture `RMBLA.DDS` into the package (`vrl_template_textures`). The
+   runtime still crashes (fact 4), so this is a correctness improvement,
+   not a proven fix.
+
+## Method: decoding GTR2 minidumps without symbols
+
+GTR2 writes `UserData/Log/Minidump/GTR2_*.dmp` on its crash dialog. The
+Python `minidump` package fails on Wine's non-standard stream type
+`0xFFF0`; parse the streams directly instead (MDMP header ->
+stream directory -> ThreadList(3), ModuleList(4), Exception(6),
+MemoryList(5)/Memory64List(9)).
+
+- Exception stream: `ThreadId`, `ExceptionRecord`
+  (`ExceptionCode`, `ExceptionAddress`, `NumberParameters`,
+  `ExceptionInformation[15]`).
+- `0xE06D7363` = MSVC C++ throw; params are
+  `(0x19930520, exception_object, ThrowInfo)`.
+- `ThrowInfo + 12` = `pCatchableTypeArray`; array = `{n, CatchableType*...}`;
+  `CatchableType + 4` = `pType` (TypeDescriptor VA); TypeDescriptor + 8 =
+  mangled name (`.?AVbad_alloc@std@@` identifies the thrown type).
+- Module list maps VAs to `module+offset` (GTR2.exe base varies per run,
+  e.g. `0xfc0000`).
+
+The x86 thread context in the dump belongs to GTR2's crash handler (EBP
+chain shows dbghelp), so it does not give the throw stack; the exception
+type and the `+file` trace are the reliable evidence.
+
+## Localization method
+
+`WINEDEBUG=+file` and read the log backwards from the `CreateFileW
+...GTR2_*.dmp` line: the last track file opened/read is the mesh being
+processed when the exception is raised.
+
+## Runtime status
+
+No `PlayerFile::Restart`, no cockpit, no telemetry for ATLN4. Runtime
+load of an SCGT-converted track remains UNPROVEN.

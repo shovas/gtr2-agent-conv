@@ -48,6 +48,29 @@ _DROP_LINE_RE = re.compile(
     r"(?i)^\s*(DataBase\w*|TexMap\w*|FontFile|IncludeFile)\s*=")
 
 
+def _ship_vrl_template_textures(target: Path) -> list[str]:
+    """Copy textures referenced by the VRL template into the package.
+
+    The VRL template material (``track_to_gtr2._gtr2_track_template``)
+    references RMBLA.TGA; GTR2 searches loose files in the track folder, so a
+    loose copy keeps converted VRL meshes loadable without shipping a whole
+    stock archive.
+    """
+    from corpus_paths import CORPUS_ROOT
+    shipped: list[str] = []
+    archive = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
+               / "Anderstorp" / "Anderstorpmap.gtr")
+    if not archive.is_file():
+        return shipped
+    _mtype, entries = mas_tool.read_archive(archive)
+    for entry in entries:
+        if entry.name.upper() in ("RMBLA.DDS", "RMBLA.TGA") and entry.data is not None:
+            target.mkdir(parents=True, exist_ok=True)
+            (target / entry.name.upper()).write_bytes(entry.data)
+            shipped.append(entry.name.upper())
+    return shipped
+
+
 def _ci_mas_path(root: Path, filename: str) -> Path | None:
     """Resolve a MAS filename case-insensitively under Mas/ then patch/."""
     base = Path(filename.replace("\\", "/")).name
@@ -504,7 +527,9 @@ def convert_layout(scene_mas: str | Path, scgt_root: str | Path,
             continue
         destination = target / (source.stem + ".gtr")
         try:
-            conv = track_to_gtr2.convert_mas(source, destination, limit=limit)
+            conv = track_to_gtr2.convert_mas(
+                source, destination, limit=limit,
+                vrl_template=track_to_gtr2._gtr2_track_template())
         except Exception as exc:
             report["errors"].append(f"{mas_name}: convert failed: {exc}")
             continue
@@ -518,6 +543,7 @@ def convert_layout(scene_mas: str | Path, scgt_root: str | Path,
                 converted_members[Path(decl).stem.lower()] = (
                     Path(decl).stem + ".gmt")
     track_name = name or Path(scn_entry.name).stem
+    report["vrl_template_textures"] = _ship_vrl_template_textures(target)
     trk_text, adapt_stats = adapt_scn_to_trk(
         scn_text, converted_archives, converted_members, track_name)
     trk_text = trk_text.replace("\r\n", "\n").replace("\n", "\r\n")

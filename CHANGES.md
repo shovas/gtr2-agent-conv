@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-21 23:51:53 -0500 - SCGT track runtime: GDB identity fix, VRL crash class localized
+
+- SCGT track GDB blocks are now keyed by the GTR2 track identity (folder/`.trk` stem) instead of the SCN DescFile: with the old key GTR2 showed `CIRCUIT: None` and disabled CONTINUE; the renamed block resolves the circuit and starts loading (`scgt_scene.synthesize_gdb_from_scn(scn, block_name)`, converter passes the track name).
+- ATLN4 runtime investigation (9 launches, lavapipe): the load crashes with an uncaught `std::bad_alloc` in VRL-converted GMT processing (stock GMTs process cleanly); GTR2 also fails to resolve GMT members from the generated track MAS archives. Details `knowledge/topics/scgt-track-runtime.md`. SCGT track runtime remains unproven.
+
 ## 2026-12-21 14:30:00 -0500 - Runtime: GTR2 session loads under software Vulkan (lavapipe)
 
 - With the GTR2Config-saved adapter `VIDEOGUID`, the menu is navigable and CONTINUE loads a session: a follow-through run reached `PlayerFile::Restart()` under lavapipe at 640x480 (GTR2 LOADING screen, ~49.8% CPU). The earlier "stall at Options::Setup" was menu-idle plus trace buffering, not a hang. Driving/telemetry/playability remains unproven; runtime validation items can now resume. Evidence `gtr2-project-archive/runtime-evidence/g134-lavapipe-session-load-20261221/`.

@@ -111,6 +111,36 @@ def _gtr2_template() -> bytes | None:
     return _TEMPLATE or None
 
 
+_TRACK_TEMPLATE = None
+
+
+def _gtr2_track_template() -> bytes | None:
+    """Stock GTR2 *track* GMT used as the structural template for VRL meshes.
+
+    The car-driver template carries a cockpit driver-arms material
+    (WC_DRIVER_ARMS + DRIVER_ARMS textures); GTR2's track loader throws
+    std::bad_alloc on it at session load (runtime-verified 2026-12-21).
+    A plain track mesh (Anderstorp rumble strip: material RMBL8,
+    L0NOLIGHTING/L1USEVERTEXONLY/L2DIFFUSET0, texture RMBLA.TGA) yields a
+    track-shaped material chain; the matching texture is shipped into
+    converted packages by the SCGT track converter.
+    """
+    global _TRACK_TEMPLATE
+    if _TRACK_TEMPLATE is None:
+        from corpus_paths import CORPUS_ROOT
+        archive = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
+                   / "Anderstorp" / "Anderstorp.gtr")
+        _TRACK_TEMPLATE = b""
+        if archive.is_file():
+            _mtype, entries = mas_tool.read_archive(archive)
+            for entry in entries:
+                if (entry.name.upper().endswith("XCORNERL1S.GMT")
+                        and entry.data is not None):
+                    _TRACK_TEMPLATE = entry.data
+                    break
+    return _TRACK_TEMPLATE or None
+
+
 def _mesh_member_name(name: str) -> str:
     """Return the GTR2 archive member name for a converted mesh member.
 
@@ -544,8 +574,13 @@ def _normalize_aiw_sentinel_waypoint(text: str) -> tuple[str, dict | None]:
     }
 
 
-def _convert_member_bytes(name: str, data: bytes) -> bytes | None:
-    """Convert one mesh member: GTR2 -> plain old -> ISI skip=4 -> MTS -> GTR1."""
+def _convert_member_bytes(name: str, data: bytes,
+                          vrl_template: bytes | None = None) -> bytes | None:
+    """Convert one mesh member: GTR2 -> plain old -> ISI skip=4 -> MTS -> GTR1.
+
+    ``vrl_template`` overrides the structural template used for VRL members
+    (track callers pass :func:`_gtr2_track_template`).
+    """
     try:
         decrypted = _decrypt_isi_member(name, data)
         if decrypted is not None:
@@ -580,7 +615,8 @@ def _convert_member_bytes(name: str, data: bytes) -> bytes | None:
                 if vrl and vrl["vertex_count"]:
                     import vrl_to_gmt
                     try:
-                        converted = vrl_to_gmt.vrl_to_gmt(vrl, template)
+                        converted = vrl_to_gmt.vrl_to_gmt(
+                            vrl, vrl_template or template)
                     except Exception:
                         converted = None
         if converted is not None:
@@ -592,8 +628,8 @@ def _convert_member_bytes(name: str, data: bytes) -> bytes | None:
         return None
 
 
-def _convert_gmt(task: tuple[str, bytes]) -> bytes | None:
-    """Worker: convert one GMT member, or None."""
+def _convert_gmt(task: tuple) -> bytes | None:
+    """Worker: convert one GMT member (name, data[, vrl_template]), or None."""
     return _convert_member_bytes(*task)
 
 
@@ -620,8 +656,12 @@ def _extract_member(package_dir: Path, name: str, data: bytes) -> bool:
 
 
 def convert_mas(source: Path, target: Path, limit: int = 0,
-                jobs: int = 1) -> dict:
-    """Convert one AMS MAS archive into a GTR2 MAS archive."""
+                jobs: int = 1, vrl_template: bytes | None = None) -> dict:
+    """Convert one AMS MAS archive into a GTR2 MAS archive.
+
+    ``vrl_template`` is forwarded to VRL mesh conversion (track callers pass
+    :func:`_gtr2_track_template`).
+    """
     _mtype, entries = mas_tool.read_archive(source)
     out_entries = []
     report = {"converted": 0, "copied": 0, "failed": 0, "extracted": 0,
@@ -637,7 +677,8 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
         workers = max(1, min(jobs, os.cpu_count() or 1, 4))
         with ProcessPoolExecutor(max_workers=workers) as pool:
             outcomes = list(pool.map(
-                _convert_gmt, [(e.name, e.data) for e in gmt_entries]))
+                _convert_gmt,
+                [(e.name, e.data, vrl_template) for e in gmt_entries]))
         by_name = {e.name: out for e, out in zip(gmt_entries, outcomes)}
         converted_count = 0
         for entry in entries:
@@ -683,7 +724,8 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
         if _is_isi_encrypted(entry.data):
             report["decrypted"] += 1
         if Path(entry.name).suffix.lower() in (".gmt", ".mts", ".vrl"):
-            converted = _convert_member_bytes(entry.name, entry.data)
+            converted = _convert_member_bytes(entry.name, entry.data,
+                                              vrl_template)
             if converted is not None:
                 entry = mas_tool.Entry(
                     name=_mesh_member_name(entry.name), offset=0,

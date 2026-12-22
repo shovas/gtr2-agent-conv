@@ -1,5 +1,12 @@
 # Knowledge changelog
 
+## 2026-12-21 23:51:53 -0500
+- New topic `scgt-track-runtime.md`: GTR2 resolves a track only when the GDB
+  block key equals the folder/.trk stem; generated MAS archives are not
+  served to the client's GMT loader; TRK-referenced meshes that are missing
+  or VRL-converted crash the loader with an uncaught `std::bad_alloc`
+  (minidump ThrowInfo decoding + `+file` localization method documented).
+
 ## 2026-12-20 23:40:00 -0500
 - N32 SCGT AIW generator: main-cycle-only emission (source `WP_PTRS[1]`,
   rotated to minimum source distance; 3,408 branch nodes excluded/reported),
