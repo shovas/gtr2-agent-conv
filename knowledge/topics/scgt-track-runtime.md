@@ -16,11 +16,15 @@ path, Wine 11.22). Source corpus: `../isimotor/SportsCarGtUsa`
    CONTINUE. Fixed in `scgt_scene.synthesize_gdb_from_scn(scn, block_name)`
    and `scgt_track_to_gtr2` (commit `4ef69cd6`).
 
-2. **The GTR2 client does not resolve GMT members from generated
-   `atln.gtr`/`ATLNMAP.gtr`.** Loose copies in the track folder are found;
-   identical members inside our MAS archives are not (mesh lookup then
-   falls through to Teams/Shared and fails). The archives themselves open
-   and are read. Open: MAS writer/header compatibility for the client.
+2. **MAS member lookup works.** A stock `XPITIN.GMT` placed inside the
+   generated `atln.gtr` (uppercase member name, no loose copy) was found and
+   processed by the client (its characteristic clean
+   `Error loading global material ROAD1` exit, no dump). The loose-path
+   `Unable to create file` lines in `+file` logs are fallback probes, NOT
+   proof that the archive lookup failed - corrects an earlier reading of
+   the same logs. Uppercasing all member names (stock convention is 100%
+   uppercase; ours had lowercase `.gmt` extensions) produced no observed
+   behavior change, so member-name case is unproven as a factor.
 
 3. **A TRK-referenced mesh that cannot be resolved makes GTR2 crash with
    an uncaught `std::bad_alloc`** (not a clean CUBE error). GTR2 robustness
