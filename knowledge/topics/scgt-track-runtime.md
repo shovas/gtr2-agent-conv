@@ -99,10 +99,30 @@ path, Wine 11.22). Source corpus: `../isimotor/SportsCarGtUsa`
    individually; mixed vertex/stream2 pairs crash while the consistent
    stock pair loads, and a single world-scale vertex is harmless. The
    converted mesh keeps world-space coordinates (SCGT VRL geometry) while
-   stock meshes are local-space. Remaining untested deltas: index order,
-   the combined content, and layout offsets. Note `write_gmt` preserves
-   unmodeled regions from the original file (stream bytes are NOT rewritten
-   from the parsed object); byte-patch mutants directly when testing those.
+   stock meshes are local-space.
+   **Continued: index order, stock-content-in-converted-layout and the
+   index-prefix fix all still crash** (minidumps 6, 7, 8), so content is
+   fully exonerated and the trigger is structural. The decisive lead:
+   the GMT header at `0x16C` holds four `(count, offset)` pairs. Stock
+   `XCORNERL1S`: `[(1,528),(4,636),(2,780),(0,812)]` = mesh table, Table A
+   (36-byte triangle records, 4x36=144 at 636), Table B (16-byte records,
+   2x16=32 at 780), vertex base - the 176-byte pre-vertex block is exactly
+   Table A + Table B. The VRL-converted file instead carries garbage:
+   `[(1,372),(0,0x20007F11),(0,8),(480,0)]` (the last pair looks
+   count/offset-swapped). The crash fixup is at `0x5e9ab0` (documented in
+   `gtr2-runtime-re.md`), and the fault at `0x5e9c03` is inside it. Mutant
+   with stock Table A/B block inserted and pairs corrected to
+   `[(1,372),(4,480),(2,624),(0,656)]` changed the failure: no minidump,
+   but a clean `CUBE error loading TRK file UserData\Log\tmp.TRK: Material
+   global/local mismatch` at `VidMan::Init` (the startup menu preview of
+   the last-selected track) then normal exit. So the pairs are consumed
+   exactly as modeled, and the copied stock Table A content (describing
+   stock triangles) is inconsistent with our vertex/index data - the
+   remaining work is to generate Table A/B records for the converted mesh
+   (formulas: `gtr2-runtime-re.md`) or teach the writer to emit them.
+   Note `write_gmt` preserves unmodeled regions from the original file
+   (stream bytes are NOT rewritten from the parsed object); byte-patch
+   mutants directly when testing those.
    The CONTINUE button's clickable region is offset below its drawn text
    (canvas y~537-572 at 640x480 works, y=555 alone may not).
 
