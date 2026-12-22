@@ -98,10 +98,17 @@ def _normals(positions: list[tuple[float, float, float]],
     return out
 
 
+# Stock base vertex records carry this trailing field as 0xffffffff in
+# 98.7% of 698,570 sampled Anderstorp vertices (the rest are packed
+# 0xff?????? colours); 0 is not a stock value.
+VERTEX_F7_SENTINEL = 0xFFFFFFFF
+
+
 def _vertex_blob(positions, normals) -> bytes:
     out = bytearray()
     for pos, normal in zip(positions, normals):
-        out.extend(struct.pack("<I6fI", 0, *pos, *normal, 0))
+        out.extend(struct.pack("<I6fI", 0, *pos, *normal,
+                               VERTEX_F7_SENTINEL))
     return bytes(out)
 
 
