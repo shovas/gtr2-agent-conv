@@ -105,6 +105,26 @@ type and the `+file` trace are the reliable evidence.
 ...GTR2_*.dmp` line: the last track file opened/read is the mesh being
 processed when the exception is raised.
 
+## Planner analysis 2026-12-22: stream-end marker invariant and crash site
+
+- Minidumps from the repro runs (`/tmp/opencode/g136_n32rt.ryW6UR/sandbox/UserData/Log/Minidump/`)
+  all fault in GTR2.exe at static VA `0x5e9c03`/`0x5e9c09` (RVA `0x1e9c03`/`0x1e9c09`; function starts ~`0x5e9ab0`):
+  `mov edx,[ebx+0x188]; mov ecx,[edx+0x26c]; test dword [ecx],0x10000000; ... call 0x5e67f0`.
+  The 11:52 Barcelona dump has `ecx=0` (NULL read); the 12:19/12:25 dumps fault on `[edx+0x26c]` at
+  0x164167e4 / 0x165d67e4 (wild pointer). The 00:02 dump faults at `0x1e9c03` reading 0x15a40e84.
+- **Invariant violation in generated meshes:** every one of the 465 GMTs in rebuilt
+  `rebuild/ATLN4/atln.gtr` and the minimal-repro `XPITIN_roundtrip.gmt` has a stream-2-only mesh
+  with `rec[7]=rec[8]` NONZERO (XPITIN `r6=892,r7=r8=1148`; TRK01 `r6=11488,r7=r8=22496`).
+  Stock Anderstorp.gtr (1,780 meshes) has 1,438 stream2-only all `r7=r8=0`, 321 two-stream with
+  `r7,r8` nonzero, 21 no-stream; working converted Velopark GSC meshes (2,760) are all stream2-only
+  with `r7=r8=0`. No stock/working mesh has the stream2-only + nonzero `r7/r8` combination.
+- Cause: `gmt_format.relayout_gmt` sets `rec[7]=rec[8]=cursor` whenever `has_streams`, including
+  single-stream meshes; `parse_gmt` fallback reads stream2 via index offset when `r7=r8=0`.
+- Quick discriminating experiment: zero `rec[7]/rec[8]` (record offsets `mesh_first+28/+32`; for
+  XPITIN_roundtrip `mesh_first=528` -> file offsets 556/560) in a scratch copy of the Barcelona
+  minimal repro and run one pre-registered launch. If the crash disappears, fix `relayout_gmt`
+  (single-stream keeps `r7=r8=0`; two-stream sets `r7..r8` ends), add invariant tests, rebuild ATLN4.
+
 ## Runtime status
 
 No `PlayerFile::Restart`, no cockpit, no telemetry for ATLN4. Runtime
