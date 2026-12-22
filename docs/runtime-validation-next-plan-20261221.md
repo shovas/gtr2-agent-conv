@@ -1,7 +1,6 @@
 # Runtime-validation next plan — 2026-12-21 progress review
 
-> Standalone mission-update file. Re-read `docs/current-mission.md` before
-> acting on these steps, then fold any still-current items into §13.5.
+> Integrated into `docs/current-mission.md` §13.5 (2026-12-21 18:30 -0500); kept as the progress-review/diagnosis record.
 
 ## Progress reviewed (commits `891d4d57`…`5344a9bf`)
 
