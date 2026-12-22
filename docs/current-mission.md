@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 563 tests in 64 modules | 60 s | loader-authoritative count after retired tests were removed; 2026-12-21 run: 189.0 s, 0 failures/errors, 1 skipped. |
-| Normal | 781 tests in 87 modules | 300 s | loader-authoritative count after retired tests were removed. |
-| Full | 1,394 tests in 116 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-21 after retired tests were removed. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 564 tests in 64 modules | 60 s | loader-authoritative count after retired tests were removed; 2026-12-21 run: 189.0 s, 0 failures/errors, 1 skipped. |
+| Normal | 782 tests in 87 modules | 300 s | loader-authoritative count after retired tests were removed. |
+| Full | 1,395 tests in 116 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-21 after retired tests were removed. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 

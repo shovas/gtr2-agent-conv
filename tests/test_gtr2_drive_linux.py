@@ -102,12 +102,14 @@ class OwnedProcessSelectionTest(unittest.TestCase):
         st = drive.frozen_event_update(st, True, (30.0, 30.0))
         self.assertEqual((st['events'], st['unresolved']), (2, 1))
 
-    def test_e1_archived_telemetry_replays_through_duties(self):
+    def _replay_duties_invariants(self, csv_path):
+        """Replay archived telemetry through the pure duties decision.
+
+        Asserts properties that must hold for every input (not just
+        range bounds): bounded outputs, throttle/brake mutual exclusion,
+        the low-rpm anti-stall override, and determinism.
+        """
         import csv
-        csv_path = (Path(__file__).resolve().parents[1].parent / 'gtr2-project-archive' /
-                    'runtime-evidence/playability-e1-stock-full-lap-20261218/drive.csv')
-        if not csv_path.is_file():
-            self.skipTest('archived E1 telemetry not present')
         with csv_path.open(newline='') as fh:
             rows = list(csv.DictReader(fh))
         self.assertGreater(len(rows), 100)
@@ -115,14 +117,46 @@ class OwnedProcessSelectionTest(unittest.TestCase):
         for i, row in enumerate(rows):
             if i % 5:
                 continue
-            duties = drive.decide_phase_duties(
-                row['phase'], float(row['speed']), float(row['cap']),
-                float(row['cmd']), int(row['gear']), float(row['rpm']))
+            phase = row['phase']
+            speed = float(row['speed'])
+            cap = float(row['cap'])
+            cmd = float(row['cmd'])
+            gear = int(row['gear'])
+            rpm = float(row['rpm'])
+            duties = drive.decide_phase_duties(phase, speed, cap, cmd, gear, rpm)
             for key in ('thr', 'brk', 'clu'):
                 self.assertGreaterEqual(duties[key], 0.0, (i, key))
                 self.assertLessEqual(duties[key], 1.0, (i, key))
+            # Throttle and brake never overlap: the anti-stall override
+            # zeroes brake after any phase sets it.
+            self.assertFalse(duties['thr'] > 0 and duties['brk'] > 0,
+                             (i, duties))
+            # Low-rpm anti-stall override is unconditional.
+            if gear >= 1 and rpm < 1300:
+                self.assertEqual(duties['clu'], 0.9, (i, duties))
+                self.assertGreaterEqual(duties['thr'], 0.6, (i, duties))
+            # Pure function: identical inputs must give identical outputs.
+            self.assertEqual(
+                duties,
+                drive.decide_phase_duties(phase, speed, cap, cmd, gear, rpm),
+                i)
             checked += 1
         self.assertGreater(checked, 20)
+
+    def test_e1_archived_telemetry_replays_through_duties(self):
+        csv_path = (Path(__file__).resolve().parents[1].parent / 'gtr2-project-archive' /
+                    'runtime-evidence/playability-e1-stock-full-lap-20261218/drive.csv')
+        if not csv_path.is_file():
+            self.skipTest('archived E1 telemetry not present')
+        self._replay_duties_invariants(csv_path)
+
+    def test_e4_archived_telemetry_replays_through_duties(self):
+        csv_path = (Path(__file__).resolve().parents[1].parent / 'gtr2-project-archive' /
+                    'runtime-evidence/playability-e4-converted-bmw-stock-anderstorp-20261218'
+                    '/attempt1_pass/drive.csv')
+        if not csv_path.is_file():
+            self.skipTest('archived E4 telemetry not present')
+        self._replay_duties_invariants(csv_path)
 
     def test_find_gtr2_pid_explicit_passthrough(self):
         self.assertEqual(drive.find_gtr2_pid(os.getpid()), os.getpid())
