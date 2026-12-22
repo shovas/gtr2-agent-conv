@@ -76,6 +76,36 @@ path, Wine 11.22). Source corpus: `../isimotor/SportsCarGtUsa`
    `CONTINUE` button's clickable hit region is offset below its drawn text
    (works around canvas y=555-572, not at the text centre y=555 alone).
 
+8. **Fault localization and one-field mutation bisection (2026-12-22).**
+   The Barcelona crash is a NULL dereference in GTR2.exe at RVA
+   ~0x1E9C00 (two dumps: 0x1E9C09 base 0x420000, 0x1E9C03 base 0x8A0000 -
+   the exe base varies per run; the PE preferred base is 0x400000, sections
+   mapped at run base). Disassembly at the fault (preferred VA 0x5E9C03):
+   `mov 0x188(%ebx),%edx; mov 0x26c(%edx),%ecx; testl $0x10000000,(%ecx)`
+   right after `call 0x5E6C40` - the loader trusts a pointer chain from a
+   resource that failed to initialize (classic "dereference after failed
+   load"). Mutation bisection via Barcelona A/B loads (swap one GMT as
+   NIGHTLIGHT01GLOW.GMT in Barcelona.gtr, select Barcelona GP 2003, load):
+   | mutant | result |
+   |---|---|
+   | converted VRL XPITIN (baseline) | CRASH 0xC0000005 |
+   | stock XCORNERL1S (control, same rewrite path) | loads to cockpit |
+   | converted + raw[7]/raw[8] stream ends nonzero | **loads** (ruled out) |
+   | converted + stock vertex blob | crash |
+   | converted + stock stream2 block | crash |
+   | converted + stock 176-byte block A inserted (offsets +176) | crash |
+   | stock + one vertex at world coords (34.6, -6.9, -102.9) | **loads** |
+   So f7, stream ends, vertex blob, stream2 and block A are each ruled out
+   individually; mixed vertex/stream2 pairs crash while the consistent
+   stock pair loads, and a single world-scale vertex is harmless. The
+   converted mesh keeps world-space coordinates (SCGT VRL geometry) while
+   stock meshes are local-space. Remaining untested deltas: index order,
+   the combined content, and layout offsets. Note `write_gmt` preserves
+   unmodeled regions from the original file (stream bytes are NOT rewritten
+   from the parsed object); byte-patch mutants directly when testing those.
+   The CONTINUE button's clickable region is offset below its drawn text
+   (canvas y~537-572 at 640x480 works, y=555 alone may not).
+
 ## Method: decoding GTR2 minidumps without symbols
 
 GTR2 writes `UserData/Log/Minidump/GTR2_*.dmp` on its crash dialog. The
