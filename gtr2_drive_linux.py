@@ -684,7 +684,8 @@ CORRIDOR_OFF_LANE_MIN_READS = 3
 TIGHT_TURN_CURVATURE = 0.055
 NARROW_WIDTH_THRESHOLD = 1.3
 TELEMETRY_CSV_HEADER = (
-    't,phase,gear,rpm,speed,x,z,yaw,steer,thr,brk,clutch,cmd,lat,cap,y,vy\n'
+    't,phase,gear,rpm,speed,x,z,yaw,steer,thr,brk,clutch,cmd,lat,cap,y,vy,'
+    'it_thr,it_brk,it_clu\n'
 )
 
 
@@ -919,17 +920,27 @@ def off_track_corridor_failure(phase, k, x, z, lat, left, right):
     )
 
 
-def format_telemetry_log_row(now_val, sample, phase, cmd, lat, cap):
-    """Format one CSV row including 3D y and derived vertical speed vy."""
-    return (
+def format_telemetry_log_row(now_val, sample, phase, cmd, lat, cap, intended=None):
+    """Format one CSV row including 3D y and derived vertical speed vy.
+
+    ``intended`` is the (thr, brk, clu) duty decision behind the pulsed
+    pedals: the sampled columns are game-reported pedal states (~0.5 Hz)
+    while the harness pulses at 20 Hz, so intent is needed to tell pulse
+    sampling apart from an actual override.
+    """
+    row = (
         f"{now_val:.2f},{phase},{sample['gear']},{sample['rpm']:.0f},"
         f"{sample['speed']:.2f},{sample['pos'][0]:.2f},"
         f"{sample['pos'][2]:.2f},{sample['yaw']:.1f},"
         f"{sample['steer']:.2f},{sample['thr']:.2f},"
         f"{sample['brk']:.2f},{sample['clutch']:.2f},{cmd:.2f},"
         f"{lat:.2f},{cap:.1f},{sample['pos'][1]:.2f},"
-        f"{sample.get('vy', 0.0):.2f}\n"
+        f"{sample.get('vy', 0.0):.2f}"
     )
+    if intended is not None:
+        thr, brk, clu = intended
+        row += f",{thr:.2f},{brk:.2f},{clu:.2f}"
+    return row + "\n"
 
 # ---------- XTest ----------
 X11=ctypes.cdll.LoadLibrary(ctypes.util.find_library('X11'))
@@ -1312,8 +1323,8 @@ def main():
     logf=open(args.log,'w'); logf.write(TELEMETRY_CSV_HEADER); logf.flush()
     t0=time.time()
     def now(): return time.time()-t0
-    def log(phase,t,cmd,lat,cap):
-        logf.write(format_telemetry_log_row(now(),t,phase,cmd,lat,cap)); logf.flush()
+    def log(phase,t,cmd,lat,cap,intended=None):
+        logf.write(format_telemetry_log_row(now(),t,phase,cmd,lat,cap,intended)); logf.flush()
     prev_yaw=[None]; yawrate=[0.0]
     def upd_yawrate(yaw,dt):
         if prev_yaw[0] is not None and dt>0:
@@ -1650,7 +1661,7 @@ def main():
             apply_pedals(thr,brk,clu)
             apply_steer(cmd,t)
             if now()-last_log>2.0:
-                last_log=now(); log(phase,t,cmd,lat_pit if phase!='main' else track.lateral(track.main[main_k],x,z),cap)
+                last_log=now(); log(phase,t,cmd,lat_pit if phase!='main' else track.lateral(track.main[main_k],x,z),cap,intended=(thr,brk,clu))
                 print(f't={now():.1f} {phase} gear={t["gear"]} rpm={t["rpm"]:.0f} v={speed:.2f} pos=({x:.1f},{z:.1f}) yaw={t["yaw"]:.1f} cmd={cmd:.2f} steer={t["steer"]:.2f} thr={t["thr"]:.2f}',flush=True)
             elapsed=time.time()-loop_t
             if elapsed<0.02: time.sleep(0.02-elapsed)

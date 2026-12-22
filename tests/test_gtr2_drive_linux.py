@@ -143,6 +143,21 @@ class OwnedProcessSelectionTest(unittest.TestCase):
             checked += 1
         self.assertGreater(checked, 20)
 
+    def test_log_row_records_intended_duties(self):
+        sample = {'gear': 4, 'rpm': 4000, 'speed': 29.0, 'pos': (1.0, 2.0, 3.0),
+                  'yaw': 10.0, 'steer': 0.1, 'thr': 0.0, 'brk': 0.0, 'clutch': 0.81}
+        row = drive.format_telemetry_log_row(
+            1.0, sample, 'main', 0.1, -2.0, 26.0, intended=(0.0, 0.6, 0.0))
+        self.assertTrue(row.endswith(',0.00,0.60,0.00\n'), row)
+        self.assertEqual(len(row.strip().split(',')), 20)
+        # Legacy shape is preserved when intent is not supplied (archived
+        # E1/E4 CSVs and their replays keep the 17-column format).
+        legacy = drive.format_telemetry_log_row(
+            1.0, sample, 'main', 0.1, -2.0, 26.0)
+        self.assertEqual(len(legacy.strip().split(',')), 17)
+        self.assertTrue(drive.TELEMETRY_CSV_HEADER.rstrip().endswith(
+            'it_thr,it_brk,it_clu'))
+
     def test_e1_archived_telemetry_replays_through_duties(self):
         csv_path = (Path(__file__).resolve().parents[1].parent / 'gtr2-project-archive' /
                     'runtime-evidence/playability-e1-stock-full-lap-20261218/drive.csv')

@@ -578,7 +578,8 @@ class TelemetryValidationTest(unittest.TestCase):
         self.assertEqual(set(rows[0].keys()),
                          {'t', 'phase', 'gear', 'rpm', 'speed', 'x', 'z',
                           'yaw', 'steer', 'thr', 'brk', 'clutch', 'cmd',
-                          'lat', 'cap', 'y', 'vy'})
+                          'lat', 'cap', 'y', 'vy',
+                          'it_thr', 'it_brk', 'it_clu'})
 
     def test_cell4_runaway_sequence_is_rejected(self):
         prev = _sample(pos=(2.4, 0.0, -436.7), speed=6.84,
