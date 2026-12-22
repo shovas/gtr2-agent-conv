@@ -58,6 +58,24 @@ path, Wine 11.22). Source corpus: `../isimotor/SportsCarGtUsa`
    runtime. Before the template fix the package had 1,274 active refs
    across 6 unresolved names.
 
+7. **Minimal single-mesh repro (2026-12-22): a converted VRL GMT alone
+   crashes an otherwise stock track.** In stock Barcelona, the
+   `NIGHTLIGHT01GLOW.GMT` member of `Barcelona.gtr` was replaced with the
+   VRL-converted `XPITIN.GMT` from the rebuilt ATLN4 archive (the only
+   change; texture `RMBLA.DDS` copied into the folder). Loading Barcelona
+   crashed: the minidump decodes to exception `0xc0000005` (access
+   violation, read of NULL) with `ExceptionAddress=0x00609c09` in GTR2.exe
+   - note this is a different manifestation from the ATLN4
+   `std::bad_alloc` throw (fact 5), same trigger class. The stock
+   `Barcelona.gtr` (restored from backup, byte-identical size 20,996,158)
+   then loaded to the cockpit in the same game instance/car/profile with
+   no new minidump. So the crash is caused by the converted GMT's content,
+   not by the ATLN4 package, MAS layout or Track identity. This was with
+   the f7 sentinel fix applied (rebuilt archive: 6,943/6,943 sampled
+   vertices `f7=0xffffffff`), so **f7 is not the trigger**. The Barcelona
+   `CONTINUE` button's clickable hit region is offset below its drawn text
+   (works around canvas y=555-572, not at the text centre y=555 alone).
+
 ## Method: decoding GTR2 minidumps without symbols
 
 GTR2 writes `UserData/Log/Minidump/GTR2_*.dmp` on its crash dialog. The
