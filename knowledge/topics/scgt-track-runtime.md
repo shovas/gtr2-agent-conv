@@ -154,6 +154,14 @@ path, Wine 11.22). Source corpus: `../isimotor/SportsCarGtUsa`
    writer: emit the four header pairs, the 8-zero + 32-byte-name region and
    the Table A/B data like stock. Next: parameterize that layout for
    arbitrary mesh counts, then re-run the Barcelona/ATLN4 loads.
+   **FIXED 2026-12-22 (`56a4c384`):** `relayout_gmt` gained `data_start`,
+   and `vrl_to_gmt.build_gmt` now keeps the template's `mesh_first` (0x210)
+   and packs blobs from the template vertex base, preserving Table A/B and
+   the name table and rewriting pair 4 to `(0, vertex offset)`. The rebuilt
+   XPITIN has stock-identical pairs `[(1,528),(4,636),(2,780),(0,812)]` and
+   **loaded in stock Barcelona all the way to the cockpit with no minidump**
+   - the first converted-layout GMT to load in GTR2. Next: rebuild ATLN4
+   with the fixed converter and run its session load.
    Note `write_gmt` preserves unmodeled regions from the original file
    (stream bytes are NOT rewritten from the parsed object); byte-patch
    mutants directly when testing those.
