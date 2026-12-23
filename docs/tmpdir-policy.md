@@ -481,3 +481,19 @@ the small overlay; rebuild command is in
   archive/evidence records are preserved; paths recorded as deleted scratch
   stay recorded as deleted (retargeting them would falsify the record), and
   command examples keep generic output paths.
+
+### 2026-12-23 scratch cleanup (pre-runtime, soft-limit pass)
+
+- Trigger: `/tmp` at 55,160,565,760 bytes used / 13,491,802,112 avail (81%,
+  52/64 GB), above 32 GB soft limit; recorded as blocker §4 #19.
+- Verified owned scratch (uid 1022), no GTR2 process, no open handles; deleted
+  five obsolete Dec 21–23 sandbox/run dirs (`g134_d18.BNGaVi` 20.5 GB apparent,
+  `g134_d11.BsA0Pr`, `g134_diag.RbqhM4`, `g134_drive.gn3W8g`, `g136_base.JFDpa6`)
+  and 16 crash minidumps (9.6 GB) under the active sandbox Minidump dir;
+  preserved the standalone/prefix/overlay keep set and active sandbox.
+- After: 45,489,840,128 used / 23,162,527,744 avail (67%); unique freed space
+  ~9.7 GB (other dirs were hardlinked to the kept sandbox). Details and exact
+  file list: `docs/tmp-cleanup-20261223.md` and
+  `../gtr2-project-archive/cleanup-history/scratch_cleanup_20261223.json`.
+- Minidump guard baseline for future runs is now 0 (directory kept).
+
