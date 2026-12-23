@@ -116,6 +116,89 @@ Light=FDirect01\r
 """
 
 
+
+def _normalize_trk_view(trk_text: str) -> tuple[str, bool]:
+    """Replace old SCGT-style View blocks with a GTR2-compatible main view.
+
+    SCGT TRKs use BGClear/ViewFPD/ViewBPD/DepthCue keys and no ClipPlanes;
+    GTR2 stock tracks use Clear/Color/Size/Center/FOV/ClipPlanes. Missing
+    ClipPlanes can leave the scene clipped/black. Preserve FOV when present.
+    Drops old-style extra view blocks (rearview/camera views) that lack
+    ClipPlanes; GTR2 uses the main view + in-game camera.
+    """
+    if re.search(r"(?im)^\s*ClipPlanes\s*=", trk_text):
+        return trk_text, False
+    if not re.search(r"(?im)^\s*(?:ViewFPD|BGClear|DepthCueIn)\s*=", trk_text):
+        return trk_text, False
+    newline = "\r\n" if "\r\n" in trk_text else "\n"
+    # Capture FOV from first old-style view block.
+    fov_m = re.search(r"(?i)ViewFOV\s*=\s*(\([^\)]+\))", trk_text)
+    fov = fov_m.group(1) if fov_m else "(77.75, 62.50)"
+    repl = newline.join([
+        "View=mainview",
+        "{",
+        "  Clear=False",
+        "  Color=(0, 0, 0)",
+        "  Size=(1.00, 1.00) Center=(0.5, 0.5)",
+        f"  FOV={fov}",
+        "  ClipPlanes=(0.50, 3000.00)",
+        "  View=rearview",
+        "  {",
+        "    Clear=False",
+        "    Color=(0, 0, 0)",
+        "    Size=(512.00, 64.00) Center=(256.00, 32.00)",
+        f"    FOV={fov}",
+        "    ClipPlanes=(0.50, 300.00)",
+        "  }",
+        "}",
+    ]) + newline
+
+    def _block_span(text, pos):
+        depth = 0
+        for i in range(pos, len(text)):
+            if text[i] == '{':
+                depth += 1
+            elif text[i] == '}':
+                depth -= 1
+                if depth == 0:
+                    j = i + 1
+                    while j < len(text) and text[j] in '\r\n':
+                        j += 1
+                    return j
+        return None
+
+    out = trk_text
+    # Replace first mainview block.
+    m = re.search(r"(?im)^View\s*=\s*mainview\s*\{", out)
+    if not m:
+        return trk_text, False
+    brace = out.find('{', m.start())
+    end = _block_span(out, brace)
+    if end is None:
+        return trk_text, False
+    out = out[:m.start()] + repl + out[end:]
+    # Remove remaining old-style view blocks lacking ClipPlanes.
+    pos = 0
+    while True:
+        m = re.search(r"(?im)^View\s*=\s*\S+\s*\{", out[pos:])
+        if not m:
+            break
+        abs_m = pos + m.start()
+        brace = out.find('{', abs_m)
+        end = _block_span(out, brace)
+        if end is None:
+            pos = abs_m + 1
+            continue
+        block = out[abs_m:end]
+        if ('ClipPlanes' not in block and
+                re.search(r"(?i)(ViewFPD|BGClear|DepthCueIn)", block)):
+            out = out[:abs_m] + out[end:]
+            pos = abs_m
+        else:
+            pos = end
+    return out, True
+
+
 def _ensure_gtr2_trk_defaults(trk_text: str) -> tuple[str, dict]:
     """Add minimal GTR2 lighting/group defaults when an adapted SCGT TRK lacks them.
 
@@ -601,6 +684,8 @@ def convert_layout(scene_mas: str | Path, scgt_root: str | Path,
         scn_text, converted_archives, converted_members, track_name)
     trk_text, skybox_normalized = track_to_gtr2._normalize_track_skybox(trk_text)
     adapt_stats["skybox_normalized"] = skybox_normalized
+    trk_text, view_normalized = _normalize_trk_view(trk_text)
+    adapt_stats["view_normalized"] = view_normalized
     trk_text, trk_defaults = _ensure_gtr2_trk_defaults(trk_text)
     adapt_stats["trk_defaults"] = trk_defaults
     trk_text = trk_text.replace("\r\n", "\n").replace("\n", "\r\n")
