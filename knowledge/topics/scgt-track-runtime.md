@@ -127,7 +127,9 @@ path, Wine 11.22). Source corpus: `../isimotor/SportsCarGtUsa`
    also crash (minidump 10), and Table A/B **generated from the converted
    mesh's own triangles** (indices, centroid, `d = n.centroid`,
    radius, deduped planes; 4 records / 2 planes, matching stock's counts)
-   still crash (minidump 11). Materials are byte-identical to stock
+   still crash (minidump 11). Conversely, the stock mesh with **all 8
+   vertices at the converted world-space positions loads to the
+   monitor** - vertex coordinate magnitudes are ruled out as a trigger. Materials are byte-identical to stock
    (`RMBL8`, same stages, `RMBLA.TGA`), so the material block is not the
    difference. The disassembly shows the crash is per-MESH-entry, right
    after `call 0x5E6C40(entry+4)`: `[ebx+0x188]` is a manager, `+0x26c`
