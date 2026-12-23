@@ -1429,7 +1429,17 @@ def main():
             t=_read_or_fail('gear_step'); upd_yawrate(t['yaw'],0.02)
             print(f'gear attempt {attempt}: gear={t["gear"]} rpm={t["rpm"]:.0f}',flush=True)
             if t['rpm']<400:
-                print('gear step aborted: stalled',flush=True); break
+                print('gear step stalled; attempting restart and continuing',flush=True)
+                # try to restart engine
+                set_key('q',True); keys_flush(); time.sleep(0.2)
+                set_key('w',True); keys_flush(); time.sleep(0.1)
+                set_key('s',True); keys_flush(); time.sleep(0.8)
+                set_key('s',False); set_key('w',False); set_key('q',False); keys_flush()
+                time.sleep(0.5)
+                t=_read_or_fail('gear_step_restart'); upd_yawrate(t['yaw'],0.02)
+                print(f'after restart attempt rpm={t["rpm"]:.0f} gear={t["gear"]}',flush=True)
+                if t['gear']==1: break
+                continue
             if t['gear']==1: break
     # steering state (steady holds)
     st={'L':(_preload_side=='Left'),'R':(_preload_side=='Right'),'Lt':time.time(),'Rt':time.time()}
