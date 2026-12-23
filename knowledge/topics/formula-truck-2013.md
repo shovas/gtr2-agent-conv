@@ -264,3 +264,12 @@ direction` appeared, followed by static `0x51d61f` null monitor-slot crash
 (1 minidump; no cockpit or telemetry drive). Evidence
 `../gtr2-project-archive/runtime-evidence/formula-truck-ft-r1-attempt-20261223/`.
 
+### 2026-12-23 packaging fix + flat FT-R1 retest
+`race07_vehicle_to_gtr2._flatten_nested_category_layout()` now flattens
+`FC_Teams`/`Iveco_Teams`/etc. into the model root and rewrites `.car/.cas`
+category prefixes. Clean flattened package installed with PLR path
+`Teams/FTruck2013/DF Motorsport/DFogaca.car` resolves CAS and
+`.sp/.eng/.grb` directly with no sandbox workarounds; still logs
+`hdvehicle.cp 3509: Vehicle has zero or negative inertia` and crashes with
+static `0x51d61f` (1 minidump, no cockpit/telemetry). Evidence
+`../gtr2-project-archive/runtime-evidence/formula-truck-ft-r1-flat-20261223/`.
