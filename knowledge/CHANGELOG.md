@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-23 16:10:00 -0500
+- Track converter MTS runtime fixes (`707507e0`): stock track template for MTS track meshes, small-template `relayout_gmt` expansion, non-image texture filter, GDB synthesis, loose `RMBLA.DDS`, package texture alias/same-stem remaps, F1 SCN `Group=`/`Link=` strip. First MTS track runtime load (F1 2002 Hungary, NVIDIA 1280x1024): clean material load, `PlayerFile::Restart`, 366 KB HAT, monitor render, then known static `0x51d61f` null monitor-slot crash (same as FT-R2 attempt2) -> PARTIAL/FAIL 0-minidump gate. Evidence `runtime-evidence/mts-hungary-first-load-20261223/`.
+
 ## 2026-12-21 23:51:53 -0500
 - New topic `scgt-track-runtime.md`: GTR2 resolves a track only when the GDB
   block key equals the folder/.trk stem; TRK-referenced meshes that are

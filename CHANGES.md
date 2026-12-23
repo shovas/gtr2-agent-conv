@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-23 16:10:00 -0500 - Track converter: MTS runtime-load fixes; first MTS track reaches HAT/Restart
+
+- `track_to_gtr2.py`: MTS track members now use the stock track template (`XCORNERL1S.GMT`, material `RMBL8`) instead of the car driver template; minimal GDB synthesis (`Filter Properties = *`) when a source layout ships none; loose `RMBLA.DDS` shipment for fallback template materials; F1 SCN `Group=`/`Link=` stripping (cyclic links made GTR2 spin at `VidMan::Init`); fixed `--texture-source-root` CLI argument.
+- `gmt_format.relayout_gmt`: templates smaller than the output mesh table (e.g. 2.5 KB track template with multi-submesh MTS input) now expand correctly.
+- `mts_format.build_material_tail`: only image texture slots are patched; non-image F1 texture refs (`.BIK` billboards) keep the valid template texture.
+- `track_material_closure.resolve_package_active_textures`: resolves package-local counter-suffix aliases and same-stem image-extension siblings (`ROAD.BMP`->`ROAD.TGA`, `RMBLA.TGA`->`RMBLA.DDS`).
+- Runtime (NVIDIA 1280x1024, stock Ferrari 360 + converted F1 2002 Hungary): no material errors; `Game::Restart`/`PlayerFile::Restart`; engine-built 366,245 B `Hungary.hat`; monitor rendered; then crashes with the known null monitor-slot deref `0xc0000005` read `0x54` at static `0x51d61f` (same signature as Formula Truck FT-R2 attempt2). **0-minidump gate failed (1 minidump); first MTS runtime load remains PARTIAL.** Evidence `../gtr2-project-archive/runtime-evidence/mts-hungary-first-load-20261223/`.
+
 ## 2026-12-21 23:51:53 -0500 - SCGT track runtime: GDB identity fix, VRL crash class localized
 
 - SCGT track GDB blocks are now keyed by the GTR2 track identity (folder/`.trk` stem) instead of the SCN DescFile: with the old key GTR2 showed `CIRCUIT: None` and disabled CONTINUE; the renamed block resolves the circuit and starts loading (`scgt_scene.synthesize_gdb_from_scn(scn, block_name)`, converter passes the track name).
