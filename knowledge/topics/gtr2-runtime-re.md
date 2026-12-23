@@ -415,3 +415,30 @@ missing (warning only). Cell-1 acceptance is therefore **telemetry-level**
 - **Null expected elsewhere:** remaining readers of the same 4-slot pointer array guard null: `0x4665f3/0x46661c` loop 4 slots `0x4010+i*0xfc` with `cmp edi,ecx` null checks before `[ecx+0x54]/[ecx+0x2c]`; `0x527d8a/0x527db5/0x527de0/0x527e0b` read slots 0..3 at 0x4010/0x410c/0x4208/0x4304 with `test ecx,ecx` null checks. `0x51d550` is the only found reader without a null guard. No direct store to displacement 0x4010 exists in GTR2.exe .text (raw scan: 6 occurrences at 0x4665f6/0x46661f/0x51d600/0x527d8c/0x5842c0/0x59135a, all reads/lea/copy-source), so the populator/writer (copy/initializer/indirect path) is an open blocker.
 - **Experiments/controls/negative:** 2026-12-18 load validation holds (0 CUBE/TRK/material errors; Game::Restart/PlayerFile::Restart; valid fresh HAT); crash precedes driver click (~1.5s after Restart/HAT; grid screenshot shows crash dialog over frozen monitor); no HAT error; no Wine/DXVK error in gtr2.log; no stale process. Rejected as cause: attempt-1 material/texture closure, HAT validity, script click, driver telemetry false positive (telemetry failed only because process had already exited). Content GDB differences recorded (Filter Properties=FTruck *, PitStopStrategies, Max Vehicles 34 vs stock 28; missing PitOrder/NumberSharingPit/SettingsCopy/SettingsAI/grip keys) but E5 Velopark passed monitor/start-driving with Filter Properties=StockV8 * + converted BMW so that alone is not causal; no GDB parser/link to slot allocation proven. Confidence: high for crash mechanism and null data; root cause/writer open.
 - **Status/next:** offline triage bounded stop for review; no binary patch, no package/config edit, no runtime launch. Next discriminating offline test: locate populator/allocator of the four slot objects and verify GDB/session race; future stock-session dump comparison only if a fresh runtime budget is explicitly granted.
+
+### 2026-12-23 FT-R1 root-cause resolution (03c4ce9d; runtime load PASS)
+
+The Formula Truck `hdvehicle.cp 3509` warning and static `0x51d61f` crash were
+caused by two converter defects, not Formula-Truck physics values:
+1. `text_convert.convert_hdv_to_hdc` used a global last-wins key map, so every
+   HDV corner section received `[REARRIGHT]` values for duplicate keys
+   (`SpinInertia`, `PushrodSpindle/Body`, `CamberRange`, pressure, spring/damper
+   multipliers); fixed with section-aware transfer in `03c4ce9d`.
+2. FT wheel/spindle GMTs are modeled around the local origin, while GTR2
+   `AlignWheels`/suspension init reads the four wheel GTR2 mesh bounds centres
+   as graphical wheel positions and moves physical bodies there. With all four
+   centres near zero the suspension solve produced negative inertia
+   (`-31617, 8432, -36887` at `0x44d424`) and huge positions. Converter now
+   translates each corner's wheel/spindle GMTs by the `.sp` wheel vector
+   (`_relocate_centered_wheel_gmt`).
+
+Clean `vehicle_batch --family formula_truck --only FTruck2013` output
+(26 cars, 0 errors, 1,303 meshes) installed in sandbox with no manual patches:
+`Game::Restart`/`PlayerFile::Restart` 7 s, `VehGraphics::Init(...FC__DFOGACA.CAS)`,
+0 inertia/material errors, 0 minidumps, DRIVE 3D render (99.97% nonblack,
+48,151 colors), telemetry `F C: Djalma Fogaca #72` rpm 821.2 gear 0. Evidence
+`../gtr2-project-archive/runtime-evidence/formula-truck-ft-r1-fixed-20261223/`.
+Negative controls: `AlignWheels=0`, `AdjustSuspRates=1`, compact/`*10` HDC
+`Inertia`, per-body spring/fuel edits did not fix the broken package; stock
+`.sp` only masked the crash while collapsing wheel geometry. This is load/render
+acceptance only (no full-lap / `LAP COMPLETE` claim).

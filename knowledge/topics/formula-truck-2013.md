@@ -273,3 +273,37 @@ category prefixes. Clean flattened package installed with PLR path
 `hdvehicle.cp 3509: Vehicle has zero or negative inertia` and crashes with
 static `0x51d61f` (1 minidump, no cockpit/telemetry). Evidence
 `../gtr2-project-archive/runtime-evidence/formula-truck-ft-r1-flat-20261223/`.
+
+
+### 2026-12-23 HDV corner-key + wheel GMT fixes; FT-R1 runtime load PASS
+
+Two converter bugs blocked FT-R1:
+
+1. **HDV->HDC duplicate corner keys:** `text_convert.convert_hdv_to_hdc`
+   resolved keys through a global last-wins parser, so all four corner blocks
+   got `[REARRIGHT]` values for `SpinInertia`, `PushrodSpindle/Body`,
+   `CamberRange`, pressure, spring/damper multipliers. Fixed in `03c4ce9d`
+   with `HdvInfo.section_values` and section-aware replacement. Generated
+   `FTruck2013_FC.hdc` now has front `SpinInertia=14.22638129` /
+   `PushrodBody=(0,1.46592,-0.02789)` and rear `29.780104375` /
+   `(±0.4,2,0)` matching source HDV.
+2. **Origin-centred wheel/spindle GMTs:** FT tire/spindle GMT bounds centres
+   are ~`(0.001,0,0)` (tire radius 0.5218) while GTR2 expects car-space wheel
+   meshes (stock Ferrari 360 wheel centre `(0.864,-0.068,-1.30)`). GTR2
+   `AlignWheels`/`0x44b330` uses those graphical centres to position physical
+   wheels; all four collapsed to the origin and generated `hdvehicle.cp 3509`
+   plus static `0x51d61f`. `_relocate_centered_wheel_gmt` translates each
+   corner's wheel/spindle GMTs (archives + loose) by its `.sp` wheel position.
+   Post-fix FC archive example: `FDTRK_WH_BLB_LF_A.GMT` bounds centre
+   `(1.07841,0.40796,-1.38000)`, `CAL_LF` `(1.04334,0.39147,-1.27505)`.
+
+Both fixes + fresh `vehicle_batch --family formula_truck --only FTruck2013
+--jobs 4`: 26 cars, 0 errors, 0 audit problems (1,303 meshes, 1,746 archive
+members). Clean sandbox package (no manual edits): `Game::Restart` /
+`PlayerFile::Restart` 7 s, 0 inertia warnings, 0 CUBE/material errors,
+**0 minidumps**, DRIVE 3D render 99.97% nonblack / 48,151 colors, telemetry
+`F C: Djalma Fogaca #72` rpm 821.2 gear 0 pos `(-345.6,-2.21,-35.16)`.
+Evidence `../gtr2-project-archive/runtime-evidence/formula-truck-ft-r1-fixed-20261223/`.
+Only runtime load/render/telemetry is proven; full-lap/playability remains
+unproven. Earlier FT-R1 failures (`formula-truck-ft-r1-attempt-20261223/`,
+`formula-truck-ft-r1-flat-20261223/`) are superseded by this root-cause fix.
