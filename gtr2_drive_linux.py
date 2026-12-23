@@ -1687,8 +1687,10 @@ def main():
                 tx,tz,_w=track.ahead_point(chain_name,k,look,x,z)
                 want=Track.yaw_of(tx-x,tz-z); herr=Track.wrap(want-t['yaw'])
                 cmd=max(-1.0,min(1.0,herr/25.0-yawrate[0]/90.0))
-            if phase in ('box','merge','pit'):
+            if phase in ('box','merge'):
                 cmd=max(-1.0,min(1.0,cmd*1.5))
+            elif phase == 'pit':
+                cmd=max(-1.0,min(1.0,cmd*1.1))
             if corr['enabled'] and corr['near_edge']:
                 cmd=corridor_steering_command(
                     cmd,lat_here,corr['half_width'],True)
