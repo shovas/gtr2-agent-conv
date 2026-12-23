@@ -139,10 +139,21 @@ path, Wine 11.22). Source corpus: `../isimotor/SportsCarGtUsa`
    (`0x18C`) and the mesh record are `8 zero bytes + a 32-byte mesh-name
    string ("XCornerL1S") + 92 zeros` (132 bytes total). Converted GMTs omit
    this name table entirely (their record starts at `0x174`), so the mesh
-   has no internal name - a strong candidate for the material global/local
-   mismatch and the NULL sub-object. Next: transplant converted content
-   into the stock file's exact layout (same blob sizes) with the name set
-   to the TRK-referenced mesh name, or RE `0x5E6C40`/`0x607C80`.
+   has no internal name - a candidate for the material global/local
+   mismatch and the NULL sub-object. However, zeroing the 32-byte name
+   field in the stock file still loads to the monitor, so a missing name
+   alone is not the trigger (a stock mesh's name already differs from the
+   TRK-referenced mesh name and is tolerated). **Decisive transplant
+   (2026-12-22): converted VRL content inside the stock file's exact
+   layout loads to the monitor.** The stock `XCORNERL1S` file with our
+   converted vertex blob, stream2 block and 12 indices transplanted (stock
+   header pairs, stock Table A/B, stock name) loaded cleanly. So the VRL
+   mesh content is fully accepted by GTR2; **the crash trigger is the
+   converted file's layout/header structure** (garbage pairs 2-4, no name
+   table, record at 0x174 instead of 0x210). The fix is in the GMT layout
+   writer: emit the four header pairs, the 8-zero + 32-byte-name region and
+   the Table A/B data like stock. Next: parameterize that layout for
+   arbitrary mesh counts, then re-run the Barcelona/ATLN4 loads.
    Note `write_gmt` preserves unmodeled regions from the original file
    (stream bytes are NOT rewritten from the parsed object); byte-patch
    mutants directly when testing those.
