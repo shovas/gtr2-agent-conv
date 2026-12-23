@@ -7,16 +7,16 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (576 tests in 64 modules, loader-authoritative after vehicle converter fixes; 2026-12-23 quick: 273.0 s, 1 failure (stale count, fixed), 1 skipped, over 60 s target):** Small, seeded random sample
+- **Quick (578 tests in 64 modules, loader-authoritative after VRL/GTR converter tests; 2026-12-23 quick: 273.0 s, 1 failure (stale count, fixed), 1 skipped, over 60 s target):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
   scoped runtime-probe + docs-consistency + run_tests-modes set ran **23 tests
   OK**.
-- **Normal (794 tests in 87 modules, loader-authoritative after vehicle converter fixes):** Broader but still sampled validation — larger seeded
+- **Normal (796 tests in 87 modules, loader-authoritative after VRL/GTR converter tests):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (1,413 tests in 116 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-23 after vehicle converter fixes. Full rerun explicit-only).**
+- **Full (1,416 tests in 116 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-23 after VRL/GTR converter tests. Full rerun explicit-only).**
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.

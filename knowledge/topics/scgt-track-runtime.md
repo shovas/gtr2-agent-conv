@@ -425,3 +425,20 @@ GTR2 View/ClipPlanes normalization (`eb5cc54c`/`a769985d`/`bff0c7e0`).
 Cockpit/drive **telemetry and lap completion** remain UNPROVEN; ATLN4 AIW
 is experimental main-cycle-only (no pit lane / no TeamIndex=51 sentinel).
 Playability/fidelity not established.
+
+
+## 2026-12-23 rebuild8: VRL normals, GDB filter, Clear=True and smoke PASS
+
+Implemented (`e31fb47c`): `vrl_to_gmt._normals()` now uses GTR2
+`cross(r-p, q-p)` winding (matches `triangle_table_a`), `construct SCN GDB`
+adds `Filter Properties = SCGT *`, and `_normalize_trk_view()` emits
+`Clear=True` for main and rear views. Rebuild8 (`--generate-aiw auto`)
+validation: 465 GMTs, 0 Table A problems; vertex normal ny positive/negative
+counts 28,074 / 7,248. Runtime smoke on NVIDIA `:82` with `SDNDTG.DYN` and
+PLR-selected ATLN4: `PlayerFile::Restart` at 4 s, fresh engine-built
+`ATLN4.hat` 817,528 B, 0 minidumps, cockpit/drive view 92.9% nonblack /
+10,292 colors; only `No pit-spot assigned` x2 (expected main-cycle-only AIW).
+Evidence `../gtr2-project-archive/runtime-evidence/atln4-rebuild8-normals-gdb-clear-20261223/`.
+Residual white skybox/floating car visual artifact remains; full-lap,
+telemetry-movement and real texture fidelity (VRL material/group -> ATLNMAP
+BMP mapping) remain open. All 465 GMTs still use placeholder `RMBL8`/`RMBLA`.

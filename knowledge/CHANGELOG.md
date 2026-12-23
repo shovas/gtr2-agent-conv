@@ -1,5 +1,10 @@
 # Knowledge changelog
 
+## 2026-12-23 18:55:00 -0500
+- ATLN4 follow-ups (`e31fb47c`): fixed inverted VRL normals (`cross(r-p,q-p)` matching Table A; rebuild8 465 GMTs 0 Table A problems; ny 28,074 pos / 7,248 neg), added GDB `Filter Properties = SCGT *`, TRK `Clear=True`. Rebuild8 ATLN4 smoke PASS (`PlayerFile::Restart` 4 s, fresh HAT 817,528 B, 0 minidumps, drive 92.9% nonblack/10,292 colors); white skybox/floating car and full-lap/texture fidelity remain open. Evidence `runtime-evidence/atln4-rebuild8-normals-gdb-clear-20261223/`.
+- GTR1 external shared `.gtr` MASFile resolution (`8dddc60f`): fixed `24H_EXTRAS.GTR` missing refs (GTR1 Ferrari_550/360 convert with 0 unresolved refs). Runtime GTR1 still FAIL: Ferrari_550 `WC_DRIVER_ARMS` material (empty 4th stage) + minidump; NGT `Non-existent tire brand ""` + crash static `0x5e7036` (461 MB dump). Evidence `runtime-evidence/gtr1-runtime-load-fail-20261223/`.
+- BMW M3 Challenge representative runtime-load PASS (16 cars/0 errors, `PlayerFile::Restart` 7 s, 0 minidumps, drive 96.92% nonblack/48,479 colors, BMW M3 telemetry); evidence `runtime-evidence/bmw-m3-challenge-runtime-load-20261223/`. AMS/SCE/rF1/RaceRoom still untested.
+
 ## 2026-12-23 18:00:00 -0500
 - `03c4ce9d`: HDV->HDC transfer section-aware for duplicate corner keys (`simbin_text_tool.HdvInfo.section_values` + `text_convert.convert_hdv_to_hdc`); `race07_vehicle_to_gtr2._relocate_centered_wheel_gmt()` shifts origin-centred wheel/spindle GMTs to `.sp` wheel coordinates for GTR2 `AlignWheels`. Clean Formula Truck `FTruck2013_FC` (26 cars/0 errors/0 audit problems) loads to `Game::Restart`/`PlayerFile::Restart` (7 s), **0 inertia warnings, 0 CUBE/material errors, 0 minidumps**, DRIVE 3D render + live telemetry `F C: Djalma Fogaca #72` rpm 821.2; evidence `runtime-evidence/formula-truck-ft-r1-fixed-20261223/`. Runtime-load/render evidence only, not full-lap playability.
 
