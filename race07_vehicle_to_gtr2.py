@@ -3025,6 +3025,9 @@ def convert_car(source: str | Path, target: str | Path,
                           source_paths=source_paths)
     _resolve_shared_gear_files(src, dst, configs, report, vfs=vfs,
                                source_paths=source_paths)
+    flattened = _flatten_nested_category_layout(dst)
+    if flattened["categories"]:
+        report["nested_layout_flattened"] = flattened
     cas_classes = _classify_unresolved_cas_refs(report["unresolved_cas_refs"])
     report["unresolved_cas_ref_classes"] = cas_classes["by_class"]
     report["unresolved_cas_ref_class_samples"] = cas_classes["samples"]
@@ -3034,6 +3037,76 @@ def convert_car(source: str | Path, target: str | Path,
     except Exception as exc:
         report["physics"] = {"error": repr(exc)}
     return report
+
+
+def _flatten_nested_category_layout(dst: Path) -> dict:
+    """Flatten Reiza-style nested category folders into GTR2 model layout.
+
+    Some source trees (Formula Truck 2013) place shared physics/config files
+    and livery team folders under category subdirectories such as
+    ``FC_Teams/``; stock GTR2 expects shared files at the model root and team
+    livery folders directly below it.  Detect immediate child directories that
+    contain direct shared config/archive files plus nested livery dirs with
+    ``.car`` files, move them into the root, and strip the category prefix from
+    ``.car``/``.cas`` path references.
+    """
+    summary = {"categories": [], "files_moved": 0, "dirs_moved": 0,
+               "configs_rewritten": 0, "conflicts": []}
+    shared_exts = {".hdc", ".cas", ".gtr", ".mas", ".sp", ".eng", ".grb",
+                   ".aud", ".ini"}
+    cats: list[Path] = []
+    for child in sorted(p for p in dst.iterdir() if p.is_dir()):
+        direct_files = [p for p in child.iterdir() if p.is_file()]
+        has_shared = any(p.suffix.lower() in shared_exts for p in direct_files)
+        nested_cars = [p for p in child.rglob("*.car")
+                       if p.is_file() and p.parent != child]
+        if has_shared and nested_cars:
+            cats.append(child)
+    if not cats:
+        return summary
+    cat_names: list[str] = []
+    for child in cats:
+        cat_names.append(child.name)
+        summary["categories"].append(child.name)
+        for p in sorted([p for p in child.iterdir() if p.is_file()]):
+            dest = dst / p.name
+            if dest.exists():
+                if dest.read_bytes() != p.read_bytes():
+                    summary["conflicts"].append(
+                        f"file:{p.name} from {child.name}")
+                else:
+                    p.unlink()
+                continue
+            p.rename(dest)
+            summary["files_moved"] += 1
+        for sub in sorted([p for p in child.iterdir() if p.is_dir()]):
+            dest = dst / sub.name
+            if dest.exists():
+                summary["conflicts"].append(
+                    f"dir:{sub.name} from {child.name}")
+                continue
+            sub.rename(dest)
+            summary["dirs_moved"] += 1
+        try:
+            child.rmdir()
+        except OSError:
+            pass
+    patterns = [
+        (cat, re.compile(
+            r"(?i)(?<![A-Za-z0-9_.-])" + re.escape(cat) + r"[\\/]"))
+        for cat in cat_names
+    ]
+    for p in sorted(dst.rglob("*")):
+        if not p.is_file() or p.suffix.lower() not in (".car", ".cas"):
+            continue
+        text = p.read_bytes().decode("latin-1")
+        new = text
+        for _cat, pat in patterns:
+            new = pat.sub("", new)
+        if new != text:
+            p.write_bytes(new.encode("latin-1"))
+            summary["configs_rewritten"] += 1
+    return summary
 
 
 def _adapt_config(name: str, data: bytes, template: bytes | None) -> tuple[bytes, dict]:

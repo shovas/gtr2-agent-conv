@@ -14,6 +14,47 @@ import race07_vehicle_to_gtr2 as pipeline  # noqa: E402
 
 
 class Race07VehiclePipelineTest(unittest.TestCase):
+    def test_flatten_nested_category_layout(self):
+        import tempfile
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            dst = Path(td) / "FTruckModel"
+            cat = dst / "FC_Teams"
+            team = cat / "DF Motorsport"
+            team.mkdir(parents=True)
+            (dst / "Root.gtr").write_bytes(b"root")
+            (cat / "Model_FC.hdc").write_text("Mass=1\r\n", encoding="latin-1")
+            (cat / "Model_FC.cas").write_text(
+                " SearchPath=<TEAMDIR>..\\\r\n"
+                " MASFile=FC_Teams\\Model_FC.gtr\r\n", encoding="latin-1")
+            (cat / "Model_FC.gtr").write_bytes(b"gtr")
+            (team / "Driver.car").write_text(
+                "HDVehicle=FC_Teams/Model_FC.hdc\r\n"
+                "Graphics=FC_Teams/Model_FC.cas\r\n"
+                "Sounds=FC_Teams/Model_FC.aud\r\n", encoding="latin-1")
+            summary = pipeline._flatten_nested_category_layout(dst)
+            self.assertEqual(summary["categories"], ["FC_Teams"])
+            self.assertEqual(summary["conflicts"], [])
+            self.assertFalse(cat.exists())
+            self.assertTrue((dst / "Model_FC.hdc").is_file())
+            self.assertTrue((dst / "Model_FC.gtr").is_file())
+            self.assertTrue((dst / "DF Motorsport" / "Driver.car").is_file())
+            car = (dst / "DF Motorsport" / "Driver.car").read_text("latin-1")
+            self.assertIn("HDVehicle=Model_FC.hdc", car)
+            self.assertIn("Graphics=Model_FC.cas", car)
+            self.assertIn("Sounds=Model_FC.aud", car)
+            cas = (dst / "Model_FC.cas").read_text("latin-1")
+            self.assertIn("MASFile=Model_FC.gtr", cas)
+            # Non-nested stock-like layout is left untouched.
+            stock = Path(td) / "StockModel"
+            (stock / "1").mkdir(parents=True)
+            (stock / "Stock.gtr").write_bytes(b"g")
+            (stock / "1" / "Driver.car").write_text("HDVehicle=Stock.hdc\r\n",
+                                                    encoding="latin-1")
+            summary2 = pipeline._flatten_nested_category_layout(stock)
+            self.assertEqual(summary2["categories"], [])
+            self.assertTrue((stock / "1" / "Driver.car").is_file())
+
     def test_synthetic_car_tree(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         gmt_template = _find_gtr2_gmt_template()
