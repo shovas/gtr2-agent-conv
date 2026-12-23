@@ -378,6 +378,43 @@ processed when the exception is raised.
   TRK01 and the full ATLN4 package load with the cursor values, so no
   change was made without a discriminating failure.
 
+### Planner review 2026-12-23 10:45 (ATLN4 Level 5 verification, inverted VRL normals, GDB filter & harness root causes)
+
+- **ATLN4 HAT & geometry alignment verified [observed]:** GTR2 built a real
+  `ATLN4.hat` (`817,528 B` gzip / `1,178,147 B` decompressed `gMb1.000f` +
+  `Ver 0.08`) from the new Table A VRL GMTs. Converted `TRK*` vertex bounds
+  `[(-250.99, 769.62), (-13.68, 26.11), (-154.78, 1233.61)]` align 1:1 with
+  AIW waypoints `[(-207.16, 734.84), (-13.45, 23.24), (-105.68, 1211.44)]`;
+  the telemetry spawn `(12.29, -1.36, -8.03)` sits directly on `TRK10.gmt`
+  (`y ∈ [-2.49, 1.88]`). This is verified **Wine Level 5** (load + engine HAT
+  + drive-view render + telemetry/movement); full lap & texture fidelity remain
+  open.
+- **Inverted VRL vertex normals found [observed]:** stock `Barcelona.gtr::TRACK01.GMT`
+  has `cross(p1-p0, p2-p0).y`: `0/+ vs 191/-` and `vert.ny`: `211/+ vs 0/-`
+  (upward normal = `cross(p2-p0, p1-p0)`). VRL triangles have the same winding
+  (`TRK10`: `37/+ vs 176/-`, `TRK01`: `21/+ vs 123/-`, `TRK42`: `11/+ vs 72/-`),
+  but `vrl_to_gmt._normals()` computes `cross(p1-p0, p2-p0)`, emitting
+  **downward normals** (`TRK42` `vert.ny` `0/+ vs 120/-`; `TRK01` `36/+ vs 239/-`)
+  so all VRL surfaces face away from directional sunlight (`dot(N, L) < 0`).
+  Flipping `_normals()` to `cross(p2-p0, p1-p0)` (checking `gtr1_to_gmt`/
+  `race_gmt` winding first) fixes lighting across VRL meshes.
+- **Residual ATLN4 render artifacts [observed]:** in `atln11_drive.png`,
+  `View=mainview { Clear=False }` allows the 2D monitor `FINISH 00:01.000
+  conditions` bar to bleed into uncovered pixels; test `Clear=True`. Also all
+  465 GMTs still share the single placeholder material `RMBL8` (`RMBLA.DDS`)
+  while 129 converted BMP textures sit unused in `ATLNMAP.gtr`; probing VRL
+  material/group sections for texture mapping is the next fidelity step.
+- **CIRCUIT picker & locked tracks [inferred/external]:** `CampoGrande.gdb`
+  appears in the CIRCUIT list because it sets `Filter Properties = FTruck *`
+  (`*` wildcard). Add `Filter Properties = SCGT *` to `synthesize_gdb_from_scn()`,
+  and place an empty `SDNDTG.DYN` in test sandboxes to unlock all circuits.
+- **Why `atln4_harness.csv` and 14 Barcelona lavapipe pit runs failed [observed]:**
+  `gtr2_drive_linux.apply_steer()` hardcodes `1280×1024` (`x = 640 + cmd * 630`),
+  which on `640×480` lavapipe maps `cmd = 0` to `+1.00` FULL LOCK and shifts
+  center steering to `cmd = -0.51`, compounded by inverted-sign corridor/pit
+  overrides. Fix screen-width scaling and steering signs before any further
+  automated driving runs.
+
 ## Runtime status
 
 ATLN4 session **loads and renders a drive view** (PlayerFile::Restart +
