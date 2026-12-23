@@ -40,6 +40,33 @@ def _samples():
 
 
 class GmtRelayoutTest(unittest.TestCase):
+    def test_relayout_data_start_preserves_stock_header_and_tables(self):
+        # Stock-like layout: pack blobs after the template vertex base so
+        # header pairs 2-4, Table A/B and the mesh-name region stay intact;
+        # pair 4 becomes (0, first vertex offset) like stock files.
+        samples = _samples()
+        if not samples:
+            self.skipTest("GTR2 GMT archives not present")
+        data = samples["GOALPOST.GMT"][0] if "GOALPOST.GMT" in samples \
+            else next(iter(samples.values()))[0]
+        g = gf.parse_gmt("x.gmt", data)
+        before = struct.unpack_from("<8I", data, 0x16C)
+        vo = g.meshes[0].record.raw[4]
+        out = gf.relayout_gmt(g, data_start=vo)
+        after = struct.unpack_from("<8I", out, 0x16C)
+        self.assertEqual(after[:6], before[:6])
+        self.assertEqual(after[6:], (0, vo))
+        # Header pairs 2-3 and the mesh-name region are preserved; only the
+        # obj-list offset (0), pair 1/4 and the mesh record are rewritten.
+        self.assertEqual(out[8:0x16C], data[8:0x16C])
+        self.assertEqual(out[0x174:0x184], data[0x174:0x184])
+        self.assertEqual(out[0x18C:g.mesh_first],
+                         data[0x18C:g.mesh_first])
+        g2 = gf.parse_gmt("x.gmt", out)
+        for a, b in zip(g.meshes, g2.meshes):
+            self.assertEqual(b.vertex_data, a.vertex_data)
+            self.assertEqual(b.index_data, a.index_data)
+
     def test_relayout_real_variants_roundtrip(self):
         samples = _samples()
         if not samples:

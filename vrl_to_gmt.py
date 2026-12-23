@@ -163,6 +163,11 @@ def build_gmt(positions: list[tuple[float, float, float]],
         index_data=indices,
         stream2_data=stream,
     )
+    # Keep the template's stock layout base. Header pairs 2-4 at 0x16C, the
+    # Table A/B data and the mesh-name region in front of the first vertex
+    # block are what the GTR2 loader requires: converted content inside a
+    # stock layout loads to the monitor, while the old compact layout
+    # (mesh_first=0x174, record overwriting pairs 2-4) crashes the loader.
     output = gmt_format.GmtFile(
         source_path=Path("converted.gmt"),
         original=template,
@@ -170,12 +175,13 @@ def build_gmt(positions: list[tuple[float, float, float]],
         flags=base.flags,
         magic=base.magic,
         header_18_16c=base.header_18_16c,
-        mesh_first=0x174,
+        mesh_first=base.mesh_first,
         meshes=[mesh],
         tail=base.tail,
         gaps=b"",
     )
-    return gmt_format.relayout_gmt(output)
+    return gmt_format.relayout_gmt(
+        output, data_start=base.meshes[0].record.raw[4])
 
 
 def vrl_to_gmt(vrl: dict, template: bytes) -> bytes:

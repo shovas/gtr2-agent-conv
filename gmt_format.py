@@ -613,12 +613,20 @@ def build_synthetic_gmt(meshes: List[GmtMesh], flags: int = 0x20,
     return relayout_gmt(container)
 
 
-def relayout_gmt(g: GmtFile, align: int = 4) -> bytes:
+def relayout_gmt(g: GmtFile, align: int = 4,
+                 data_start: int | None = None) -> bytes:
     """Rebuild a GMT with all mesh blobs packed contiguously after the mesh table.
 
     Unlike :func:`write_gmt`, which edits data in place at the original offsets,
     this recomputes every offset in the 108-byte mesh records and in the file
     header. Use it after a mesh's data changed size (e.g. vertices were added).
+
+    ``data_start``: when given, mesh blobs are packed starting there instead of
+    right after the mesh table, and everything before it (header pairs 2-4,
+    Table A/B data and the mesh-name region) is preserved from ``original``.
+    Header pair 4 (vertex-base count/offset) is rewritten to ``(0, first mesh
+    vertex offset)``, matching stock GTR2 files. This produces the stock-like
+    layout the GTR2 loader requires for VRL-converted tracks.
 
     Per-mesh blobs are copied verbatim in this order: vertex block (base 32-byte
     records, plus the trailing 16-byte-per-vertex extra block when present),
@@ -648,7 +656,12 @@ def relayout_gmt(g: GmtFile, align: int = 4) -> bytes:
 
     records: list[list[int]] = []
     blobs: list[tuple[int, bytes]] = []
-    cursor = pad(g.mesh_first + count * 108)
+    cursor = pad(data_start if data_start is not None
+                 else g.mesh_first + count * 108)
+    preserve_end = (max(g.mesh_first + count * 108, cursor)
+                    if data_start is not None else g.mesh_first)
+    if preserve_end > len(g.original):
+        raise ValueError("data_start beyond original file")
     for m in g.meshes:
         rec = list(m.record.raw)
         vc = m.record.vertex_count
@@ -701,10 +714,13 @@ def relayout_gmt(g: GmtFile, align: int = 4) -> bytes:
     cursor = obj_off + len(g.tail)
 
     out = bytearray(cursor)
-    out[:g.mesh_first] = g.original[:g.mesh_first]
+    out[:preserve_end] = g.original[:preserve_end]
     struct.pack_into("<II16s", out, 0, obj_off, g.flags, g.magic)
     out[0x18:0x16C] = g.header_18_16c[:0x154].ljust(0x154, b"\x00")
     struct.pack_into("<II", out, 0x16C, count, g.mesh_first)
+    if data_start is not None and records:
+        # Vertex-base pair: stock files carry (0, first vertex offset).
+        struct.pack_into("<II", out, 0x184, 0, records[0][4])
     for i, rec in enumerate(records):
         struct.pack_into("<27I", out, g.mesh_first + i * 108, *rec)
     for off, blob in blobs:
