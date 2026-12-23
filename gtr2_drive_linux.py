@@ -1685,6 +1685,10 @@ def main():
                 cmd=max(-1.0,min(1.0,herr/25.0+lat_pit*0.04))
             else:
                 tx,tz,_w=track.ahead_point(chain_name,k,look,x,z)
+                # targeted Barcelona pit choke: bias target point left
+                if phase == 'pit' and pit_k is not None and 160 <= pit_k <= 175:
+                    tx += -_w.hz * 1.2
+                    tz +=  _w.hx * 1.2
                 want=Track.yaw_of(tx-x,tz-z); herr=Track.wrap(want-t['yaw'])
                 cmd=max(-1.0,min(1.0,herr/25.0-yawrate[0]/90.0))
             if phase in ('box','merge'):
