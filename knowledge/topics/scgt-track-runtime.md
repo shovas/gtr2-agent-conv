@@ -162,6 +162,7 @@ path, Wine 11.22). Source corpus: `../isimotor/SportsCarGtUsa`
    **loaded in stock Barcelona all the way to the cockpit with no minidump**
    - the first converted-layout GMT to load in GTR2. Next: rebuild ATLN4
    with the fixed converter and run its session load.
+   **Load verified (`87eb6910`):** the rebuilt XPITIN (stock-identical pairs) loaded in stock Barcelona to the cockpit with no minidump. Note XPITIN is one of only **13/465** ATLN4 GMTs with 8 vertices / 4 triangles matching the XCORNERL1S template; the other 452 have different sizes (distribution top: 60v/30tri x32, 32v/16tri x24, 72v/36tri x19, 12v/6tri x16, 84v/42tri x15, 24v/12tri x14, 48v/24tri x13, 8v/4tri x13), so the template-preserved Table A/B is only valid for those 13 and stays a blocker for the full ATLN4 rebuild (generate per-mesh Table A/B first).
    Note `write_gmt` preserves unmodeled regions from the original file
    (stream bytes are NOT rewritten from the parsed object); byte-patch
    mutants directly when testing those.
