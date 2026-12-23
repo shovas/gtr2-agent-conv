@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 568 tests in 64 modules | 60 s | loader-authoritative after harness corridor-duty test; 2026-12-21 prior baseline 189.0 s, 0 failures/errors, 1 skipped. |
-| Normal | 786 tests in 87 modules | 300 s | loader-authoritative after harness corridor-duty test. |
-| Full | 1,404 tests in 116 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-23 after harness corridor-duty test. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 570 tests in 64 modules | 60 s | loader-authoritative after harness steering-sign/mapping tests; 2026-12-23 quick 273.0 s, 1 stale-count failure fixed, 1 skipped. |
+| Normal | 788 tests in 87 modules | 300 s | loader-authoritative after harness steering-sign/mapping tests. |
+| Full | 1,406 tests in 116 modules | explicit only | loader-authoritative `python3 run_tests.py --count` on 2026-12-23 after harness steering-sign/mapping tests. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 
@@ -5788,6 +5788,7 @@ each verified change; commit coherent changes; push only on fresh explicit promp
 **Worker verification (2026-12-23 15:20 -0500): Steps 1–2 DONE.**
 - Step 1: `/tmp` cleanup done (52→43 GB used, 67%, 22 GB free; 16 old minidumps deleted, minidump baseline 0; launchers fixed to owned recorded PID; `docs/tmp-cleanup-20261223.md`). Blockers #15/#17/#19 fixed (`d312ea9f`, `7e7d46e9`, docs commits); targeted harness/drive tests `41 OK` plus docs tests `8 OK`.
 - Step 2 T1 baseline PASS on NVIDIA 1280×1024 (`:82`): `display screen=1280x1024 steer_cmd0_x=640`; session `PlayerFile::Restart`/`Game::Restart`; engine-on DRIVE telemetry Ferrari 360 Modena rpm 1926; harness `LAP COMPLETE 0->1` at t=273.7 s, `FROZEN_EVENTS=0 UNRESOLVED=0`, 0 minidumps, clean menu exit; cockpit 95.63% nonblack (54,409 colors). Evidence archived at `../gtr2-project-archive/runtime-evidence/t1-baseline-nvidia-fixed-20261223/` (`summary.json`, `t1_drive.out`, `t1_drive.csv`, `nv82_monitor.png`, `nv82_cockpit.png`, `nv82_menu.png`, `run.log`, `trace.txt`, `Shovas.PLR.e1`).
+- Quick tier after fixes: 570 tests / 64 modules, 273.0 s, 0 errors, 1 skipped; only failure was stale quick count (fixed to loader-authoritative 570/788/1406 in `docs/testing-protocol.md` + §2.3). Re-run of that test OK.
 - Next: Step 3 multi-sim Level 5 breadth (first MTS track load; FT-R1; AMS/SCE/rF1/RaceRoom/BMW/GTR1) and ATLN4 follow-ups (§13.5 Step 4).
 
 **Planner unblock note (2026-12-23 15:06 -0500; reviewing `87107510` + `barcelona_main_rejoin3.csv`):**
