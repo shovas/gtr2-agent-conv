@@ -1693,6 +1693,12 @@ def main():
                 cmd=corridor_steering_command(
                     cmd,lat_here,corr['half_width'],True)
                 cap=min(cap,max(5.0,cap*0.7))
+            # pit narrow-section recovery: if already off/right-biased, force inside
+            if phase in ('pit','merge') and corr.get('half_width', 0) and corr['half_width'] < 4.0:
+                if lat_here < -0.5 * corr['half_width']:
+                    cmd = max(cmd, 0.25)
+                elif lat_here > 0.5 * corr['half_width']:
+                    cmd = min(cmd, -0.25)
             if phase in ('box','merge','pit'):
                 # rate-limit steering to reduce oscillation in narrow pit
                 max_delta = 0.06
