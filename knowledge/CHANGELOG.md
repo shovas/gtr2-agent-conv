@@ -1,7 +1,7 @@
 # Knowledge changelog
 
 ## 2026-12-23 16:10:00 -0500
-- Track converter MTS runtime fixes (`707507e0`): stock track template for MTS track meshes, small-template `relayout_gmt` expansion, non-image texture filter, GDB synthesis, loose `RMBLA.DDS`, package texture alias/same-stem remaps, F1 SCN `Group=`/`Link=` strip. First MTS track runtime load (F1 2002 Hungary, NVIDIA 1280x1024): clean material load, `PlayerFile::Restart`, 366 KB HAT, monitor render, then known static `0x51d61f` null monitor-slot crash (same as FT-R2 attempt2) -> PARTIAL/FAIL 0-minidump gate. Evidence `runtime-evidence/mts-hungary-first-load-20261223/`.
+- Track converter MTS runtime fixes (`707507e0`): stock track template for MTS track meshes, small-template `relayout_gmt` expansion, non-image texture filter, GDB synthesis, loose `RMBLA.DDS`, package texture alias/same-stem remaps, F1 SCN `Group=`/`Link=` strip. First MTS track runtime load (F1 2002 Hungary, NVIDIA 1280x1024): clean material load, `PlayerFile::Restart`, 366 KB HAT. Stock Ferrari 360 Modena (NGT) hits known static `0x51d61f` monitor-slot crash (1 minidump; `runtime-evidence/mts-hungary-first-load-20261223/`); stock Ferrari 550 Maranello (GT) on the same package reaches rendered cockpit + live telemetry + 0 minidumps -> PASS 0-minidump gate (`runtime-evidence/mts-hungary-first-load-pass-20261223/`). `0x51d61f` crash is vehicle/class dependent.
 
 ## 2026-12-21 23:51:53 -0500
 - New topic `scgt-track-runtime.md`: GTR2 resolves a track only when the GDB
