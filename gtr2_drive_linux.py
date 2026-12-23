@@ -1509,6 +1509,7 @@ def main():
     import atexit as _atexit
     _atexit.register(lambda: print(f"FROZEN_EVENTS={frozen_state['events']} UNRESOLVED={frozen_state['unresolved']}", flush=True))
     last_unstick_pose=[None]; last_unstick_k=[None]; cmd=0.0
+    prev_cmd=[0.0]
     corr_debounce=OffLaneDebouncer(); off_lane_warned=[False]
     print(f'preload done steer={_read_or_fail("preload").get("steer",0.0):.2f} phase={phase}',flush=True)
     try:
@@ -1692,6 +1693,13 @@ def main():
                 cmd=corridor_steering_command(
                     cmd,lat_here,corr['half_width'],True)
                 cap=min(cap,max(5.0,cap*0.7))
+            if phase in ('box','merge','pit'):
+                # rate-limit steering to reduce oscillation in narrow pit
+                max_delta = 0.06
+                delta = cmd - prev_cmd[0]
+                if delta > max_delta: cmd = prev_cmd[0] + max_delta
+                elif delta < -max_delta: cmd = prev_cmd[0] - max_delta
+            prev_cmd[0] = cmd
             # duties: pure phase decision (existing logic + low-speed deadlock escape)
             duties=decide_phase_duties(phase,speed,cap,cmd,t['gear'],t['rpm'],
                                        near_edge=bool(corr.get('near_edge')),
