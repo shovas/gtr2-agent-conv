@@ -1687,8 +1687,9 @@ def main():
                 tx,tz,_w=track.ahead_point(chain_name,k,look,x,z)
                 # targeted Barcelona pit choke: bias target point left
                 if phase == 'pit' and pit_k is not None and 160 <= pit_k <= 175:
-                    tx += -_w.hz * 1.2
-                    tz +=  _w.hx * 1.2
+                    off = 1.8 if 163 <= pit_k <= 172 else 1.0
+                    tx += -_w.hz * off
+                    tz +=  _w.hx * off
                 want=Track.yaw_of(tx-x,tz-z); herr=Track.wrap(want-t['yaw'])
                 cmd=max(-1.0,min(1.0,herr/25.0-yawrate[0]/90.0))
             if phase in ('box','merge'):
@@ -1706,10 +1707,10 @@ def main():
                 elif lat_here > 0.5 * corr['half_width']:
                     cmd = min(cmd, -0.25)
             # targeted Barcelona pit choke (k~164-172): keep left/inside
-            if phase == 'pit' and pit_k is not None and 164 <= pit_k <= 172:
-                if lat_here < -0.3:
-                    cmd = max(cmd, 0.45)
-                cap = min(cap, 4.0)
+            if phase == 'pit' and pit_k is not None and 162 <= pit_k <= 174:
+                if lat_here < -0.2:
+                    cmd = max(cmd, 0.55)
+                cap = min(cap, 3.5)
             if phase in ('box','merge','pit'):
                 # rate-limit steering to reduce oscillation in narrow pit
                 max_delta = 0.06
