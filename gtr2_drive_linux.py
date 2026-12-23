@@ -1420,7 +1420,11 @@ def main():
             tick=time.time()
             while time.time()-tick<0.5:
                 apply_pedals(0,0,0.9); time.sleep(0.02)
-            shift_press('g' if t['gear']<1 else 'j')
+            # prefer direct first-gear key when in neutral; fallback to shift up/down
+            if t['gear']==0:
+                shift_press('f')
+            else:
+                shift_press('g' if t['gear']<1 else 'j')
             tick=time.time()
             while time.time()-tick<0.5:
                 apply_pedals(0,0,0.9); time.sleep(0.02)
