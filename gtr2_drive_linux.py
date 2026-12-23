@@ -1263,6 +1263,7 @@ def main():
     ap.add_argument('--plr-preset',choices=('historical','none'),default='historical',
                     help='require the documented keyboard/mouse driving preset (default historical)')
     ap.add_argument('--car',default=None,help='expected Vehicle File for PLR validation')
+    ap.add_argument('--start-main',action='store_true',help='skip pit/merge/box and start on main lap (useful for pitless AIW or main-start baseline)')
     args=ap.parse_args()
     # 2026-12-21 Step 3: make controller tuning identifiable in run evidence.
     print(f"harness params: speed_scale={args.speed_scale} "
@@ -1390,19 +1391,26 @@ def main():
         print(f"after start attempt rpm={t['rpm']:.0f} gear={t['gear']}",flush=True)
     if t['rpm']<400:
         print('ABORT: engine not running at start (need fresh DRIVE spawn)',flush=True); return
+    pitless = (not track.pit) or bool(getattr(args,'start_main',False))
+    if not track.pit:
+        print('pitless AIW: skipping pit/merge preload, starting on main',flush=True)
+    elif getattr(args,'start_main',False):
+        print('--start-main: skipping pit/merge/box, starting on main',flush=True)
     # PRELOAD steering before gear step: pick pit-stop target, hold toward it 3s clean (stationary, neutral)
-    _pk0=track.nearest(track.pit,t['pos'][0],t['pos'][2])
-    _cands=[]
-    for w in track.wps:
-        if w.branch>=2:
-            _dd=math.hypot(w.x-t['pos'][0],w.z-t['pos'][2])
-            _ang=Track.wrap(Track.yaw_of(w.x-t['pos'][0],w.z-t['pos'][2])-t['yaw'])
-            if 3.0<_dd<25.0 and abs(_ang)<35.0: _cands.append((_dd,_ang,w))
-    if _cands:
-        _bt0=min(_cands,key=lambda c:c[0])[2]
-        _pang=Track.wrap(Track.yaw_of(_bt0.x-t['pos'][0],_bt0.z-t['pos'][2])-t['yaw'])
-    else:
-        _pang=-20.0
+    _pang=-20.0
+    if not pitless:
+        _pk0=track.nearest(track.pit,t['pos'][0],t['pos'][2])
+        _cands=[]
+        for w in track.wps:
+            if w.branch>=2:
+                _dd=math.hypot(w.x-t['pos'][0],w.z-t['pos'][2])
+                _ang=Track.wrap(Track.yaw_of(w.x-t['pos'][0],w.z-t['pos'][2])-t['yaw'])
+                if 3.0<_dd<25.0 and abs(_ang)<35.0: _cands.append((_dd,_ang,w))
+        if _cands:
+            _bt0=min(_cands,key=lambda c:c[0])[2]
+            _pang=Track.wrap(Track.yaw_of(_bt0.x-t['pos'][0],_bt0.z-t['pos'][2])-t['yaw'])
+        else:
+            _pang=-20.0
     _preload_side='Left'  # unused (mouse steering)
     warp_mouse(640,512); keys_flush()
     # gear step (pulsed clutch + single presses), keep clutch pulsed at end for preload pause
@@ -1431,25 +1439,31 @@ def main():
         keys_flush()
     # box setup
     t=_read_or_fail('box_setup')
-    pit_k=track.nearest(track.pit,t['pos'][0],t['pos'][2])
     main_k=track.nearest(track.main,t['pos'][0],t['pos'][2])
-    merge_main_t=0.0
-    box_target=None; box_heading=t['yaw']
-    cands=[]
-    for w in track.wps:
-        if w.branch>=2:
-            dd=math.hypot(w.x-t['pos'][0],w.z-t['pos'][2])
-            ang=Track.wrap(Track.yaw_of(w.x-t['pos'][0],w.z-t['pos'][2])-t['yaw'])
-            if 3.0<dd<25.0: cands.append((dd,ang,w))
-    okc=[c for c in cands if abs(c[1])<35.0]
-    if okc:
-        box_target=min(okc,key=lambda c:c[0])[2]
-        print(f'box target pit-stop wp ({box_target.x:.1f},{box_target.z:.1f})',flush=True)
+    if pitless:
+        pit_k=None
+        merge_main_t=0.0
+        box_target=None; box_heading=t['yaw']
+        wide=0.0; box_stop_lat=0.0
     else:
-        print(f'box: heading drive yaw={box_heading:.1f} (cands={len(cands)})',flush=True)
-    wide=max(track.pit[pit_k].left,track.pit[pit_k].right)
-    box_stop_lat=wide+1.0
-    print(f'pit nearest k={pit_k} wide={wide:.1f} stop_lat={box_stop_lat:.1f}',flush=True)
+        pit_k=track.nearest(track.pit,t['pos'][0],t['pos'][2])
+        merge_main_t=0.0
+        box_target=None; box_heading=t['yaw']
+        cands=[]
+        for w in track.wps:
+            if w.branch>=2:
+                dd=math.hypot(w.x-t['pos'][0],w.z-t['pos'][2])
+                ang=Track.wrap(Track.yaw_of(w.x-t['pos'][0],w.z-t['pos'][2])-t['yaw'])
+                if 3.0<dd<25.0: cands.append((dd,ang,w))
+        okc=[c for c in cands if abs(c[1])<35.0]
+        if okc:
+            box_target=min(okc,key=lambda c:c[0])[2]
+            print(f'box target pit-stop wp ({box_target.x:.1f},{box_target.z:.1f})',flush=True)
+        else:
+            print(f'box: heading drive yaw={box_heading:.1f} (cands={len(cands)})',flush=True)
+        wide=max(track.pit[pit_k].left,track.pit[pit_k].right)
+        box_stop_lat=wide+1.0
+        print(f'pit nearest k={pit_k} wide={wide:.1f} stop_lat={box_stop_lat:.1f}',flush=True)
     # preload: hold steering toward target side 2s with clutch pulsed in (stationary), no other traffic
     if box_target is not None:
         pang=Track.wrap(Track.yaw_of(box_target.x-t['pos'][0],box_target.z-t['pos'][2])-t['yaw'])
@@ -1457,21 +1471,27 @@ def main():
         pang=-20.0
     pkey='Left' if pang<0 else 'Right'
     pass  # preload already done before gear step (steering key held since then)
-    phase='box'; merging=False; start_lap=None; last_log=0.0; last_shift_t=0.0; stall_t=0.0; bonus_done=[False]; wedge_t=[0.0]; unsticks=[0]
+    if pitless:
+        phase='main'; start_lap=t['lap']
+        print(f'pitless start: phase=main lap={start_lap} main_k={main_k}',flush=True)
+    else:
+        phase='box'; start_lap=None
+    merging=False; last_log=0.0; last_shift_t=0.0; stall_t=0.0; bonus_done=[False]; wedge_t=[0.0]; unsticks=[0]
     frozen_state={'events':0,'unresolved':0,'pose':None}
     import atexit as _atexit
     _atexit.register(lambda: print(f"FROZEN_EVENTS={frozen_state['events']} UNRESOLVED={frozen_state['unresolved']}", flush=True))
     last_unstick_pose=[None]; last_unstick_k=[None]; cmd=0.0
     corr_debounce=OffLaneDebouncer(); off_lane_warned=[False]
-    print(f'preload done steer={_read_or_fail("preload").get("steer",0.0):.2f} phase=box',flush=True)
+    print(f'preload done steer={_read_or_fail("preload").get("steer",0.0):.2f} phase={phase}',flush=True)
     try:
         while now()<args.seconds:
             loop_t=time.time()
             t=telem.read(); upd_yawrate(t['yaw'],0.05)
             x,z=t['pos'][0],t['pos'][2]; speed=t['speed']
-            pit_k=track.nearest(track.pit,x,z,near=pit_k,window=80)
+            if not pitless:
+                pit_k=track.nearest(track.pit,x,z,near=pit_k,window=80)
             main_k=track.nearest(track.main,x,z,near=main_k,window=80)
-            lat_pit=track.lateral(track.pit[pit_k],x,z)
+            lat_pit=track.lateral(track.pit[pit_k],x,z) if not pitless else 0.0
             if t['rpm']<400 and speed<0.2:
                 stall_t+=0.05
                 if stall_t>6.0:
