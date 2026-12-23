@@ -370,17 +370,23 @@ def synthesize_gdb_from_scn(scn: dict, block_name: str | None = None) -> bytes |
         miles = float(m.group(1))
         km = miles * 1.609344
         length_note = f"{miles:g} mi/{km:.3f} km"
+    venue = location or track
     lines = [
         f"// Synthesized from SCGT SCN metadata ({scn.get('name', '')})",
         f"// Source TrackClass={meta.get('trackclass', '')}",
         block,
         "{",
-        f'  TrackName = "{track}"',
-        f'  VenueName = "{location or track}"',
-        f'  Location = "{location}"',
+        f"  TrackName = {track}",
+        f"  EventName = {track}",
+        f"  GrandPrixName = {track}",
+        f"  VenueName = {venue}",
+        f"  Location = {location}",
     ]
     if length_note:
-        lines.append(f'  Length = "{length_note}"')
+        lines.append(f"  Length = {length_note}")
+    # SettingsFolder is the installed track identity used by GTR2 for
+    # UserData settings; derive from the block name (folder/.trk stem).
+    lines.append(f"  SettingsFolder = {block}")
     lines.extend(["}", ""])
     return "\r\n".join(lines).encode("latin-1")
 

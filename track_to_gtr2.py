@@ -328,6 +328,17 @@ def _normalize_track_skybox(trk: str) -> tuple[str, bool]:
     newline = "\r\n" if "\r\n" in trk else "\n"
     new_block = (GTR2_SKYBOX_BLOCK if newline == "\r\n"
                  else GTR2_SKYBOX_BLOCK.replace("\r\n", "\n"))
+    # Preserve the original root skybox mesh name when it differs from the
+    # canonical GTR2 skyboxi.gmt. SCGT tracks ship SKBOX.gmt (converted
+    # from SKBOX.VRL) but not skyboxi.gmt; replacing the structure is still
+    # needed (N35) but the root mesh must exist in the package.
+    root_mesh = re.search(
+        r'(?im)^\s*MeshFile\s*=\s*([^\s]+)', block)
+    if root_mesh:
+        root_name = root_mesh.group(1)
+        if root_name.lower() != "skyboxi.gmt":
+            new_block = new_block.replace("MeshFile=skyboxi.gmt",
+                                          f"MeshFile={root_name}", 1)
     out = trk[:start] + new_block + trk[end:]
     if not re.search(r'(?im)^\s*MASFile\s*=\s*[^\r\n]*skies[^\r\n]*$', out):
         mas = list(re.finditer(r'(?im)^[ \t]*MASFile\s*=[^\r\n]*(?:\r?\n|$)', out))

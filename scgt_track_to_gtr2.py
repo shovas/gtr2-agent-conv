@@ -546,6 +546,8 @@ def convert_layout(scene_mas: str | Path, scgt_root: str | Path,
     report["vrl_template_textures"] = _ship_vrl_template_textures(target)
     trk_text, adapt_stats = adapt_scn_to_trk(
         scn_text, converted_archives, converted_members, track_name)
+    trk_text, skybox_normalized = track_to_gtr2._normalize_track_skybox(trk_text)
+    adapt_stats["skybox_normalized"] = skybox_normalized
     trk_text = trk_text.replace("\r\n", "\n").replace("\n", "\r\n")
     trk_path = target / f"{track_name}.trk"
     trk_path.write_bytes(trk_text.encode("latin-1"))
