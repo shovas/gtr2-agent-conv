@@ -598,7 +598,8 @@ def parse_cap_window(spec):
 
 
 def decide_phase_duties(phase, speed, cap, cmd, gear, rpm,
-                        low_speed=MAIN_LOW_SPEED_STEER_CUT):
+                        low_speed=MAIN_LOW_SPEED_STEER_CUT,
+                        near_edge=False, off_lane=False):
     """Pure phase pedal/clutch decision (extracted from the drive loop).
 
     High-speed behavior is preserved: in main, large steering demand cuts
@@ -606,6 +607,10 @@ def decide_phase_duties(phase, speed, cap, cmd, gear, rpm,
     saturated steering demand must NOT starve throttle forever, or steering
     can never create yaw authority (cell4b deadlock); allow modest throttle and
     controlled clutch slip instead.
+
+    Corridor-aware safety (2026-12-23): when near/off the lane, never
+    accelerate into the edge; force throttle 0 and brake. The low-rpm
+    anti-stall guard below is also suppressed in that case.
     """
     thr=0.0; brk=0.0; clu=0.0
     if phase in ('box','merge'):
@@ -636,8 +641,14 @@ def decide_phase_duties(phase, speed, cap, cmd, gear, rpm,
                 clu=max(clu,0.35)
             else:
                 clu=max(clu,0.5); thr=0.0
+    if off_lane or near_edge:
+        thr = 0.0
+        brk = max(brk, 0.45)
     if gear>=1 and rpm<1300:
-        clu=0.9; thr=max(thr,0.6); brk=0.0
+        if off_lane or near_edge:
+            clu=max(clu,0.9); thr=0.0
+        else:
+            clu=0.9; thr=max(thr,0.6); brk=0.0
     return {'thr':thr,'brk':brk,'clu':clu}
 
 
@@ -1634,7 +1645,9 @@ def main():
                     cmd,lat_here,corr['half_width'],True)
                 cap=min(cap,max(5.0,cap*0.7))
             # duties: pure phase decision (existing logic + low-speed deadlock escape)
-            duties=decide_phase_duties(phase,speed,cap,cmd,t['gear'],t['rpm'])
+            duties=decide_phase_duties(phase,speed,cap,cmd,t['gear'],t['rpm'],
+                                       near_edge=bool(corr.get('near_edge')),
+                                       off_lane=bool(corr.get('off_lane')))
             thr=duties['thr']; brk=duties['brk']; clu=duties['clu']
             if args.bonus and bonus_done[0] and phase=='main' and track.main[main_k].dist>3150:
                 cap=min(cap,12.0)

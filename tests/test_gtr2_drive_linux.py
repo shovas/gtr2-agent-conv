@@ -76,6 +76,23 @@ class OwnedProcessSelectionTest(unittest.TestCase):
         # No correction when not near an edge.
         self.assertEqual(drive.corridor_steering_command(-0.5, -8.0, 6.0, False), -0.5)
 
+    def test_decide_phase_duties_corridor_forces_no_throttle(self):
+        from gtr2_drive_linux import decide_phase_duties
+        base = dict(phase='main', speed=14.24, cap=19.4, cmd=-0.2, gear=2, rpm=3000)
+        normal = decide_phase_duties(**base)
+        self.assertGreater(normal['thr'], 0.0)
+        near = decide_phase_duties(**base, near_edge=True, off_lane=False)
+        self.assertEqual(near['thr'], 0.0)
+        self.assertGreaterEqual(near['brk'], 0.45)
+        off = decide_phase_duties(**base, near_edge=False, off_lane=True)
+        self.assertEqual(off['thr'], 0.0)
+        self.assertGreaterEqual(off['brk'], 0.45)
+        # low-rpm anti-stall must not re-add throttle when off lane
+        stalled = decide_phase_duties('main', 5.0, 20.0, -0.8, 1, 900,
+                                      off_lane=True)
+        self.assertEqual(stalled['thr'], 0.0)
+        self.assertGreaterEqual(stalled['clu'], 0.9)
+
     def test_curvature_aware_lookahead(self):
         straight = drive.curvature_aware_lookahead(10.0, 0.0)
         tight = drive.curvature_aware_lookahead(10.0, 0.2)
