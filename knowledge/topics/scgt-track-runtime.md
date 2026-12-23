@@ -340,10 +340,22 @@ processed when the exception is raised.
   a +file trace shows the client enumerates `ATLN4.gdb/.trk/.aiw` — a
   registration/filter matter, not file discovery. The working route is
   PLR selection (`[ TRACK ] Track File/AI Database File` →
-  `CIRCUIT: "Braselton, GA."`). Fixing `synthesize_gdb_from_scn` so the
-  picker lists converted tracks remains open (planner addendum item 1);
-  quoted-vs-unquoted values are a candidate factor (unquoted
-  `CampoGrande.gdb` lists).
+  `CIRCUIT: "Braselton, GA."`). `synthesize_gdb_from_scn` now emits
+  unquoted stock-like fields plus SettingsFolder/Event/GrandPrix derived
+  from explicit SCN metadata (`eb5cc54c`); picker-listing still unproven
+  in runtime (and quoted-vs-unquoted remains only a candidate factor).
+- **Skybox normalization (2026-12-23, `eb5cc54c`):** `scgt_track_to_gtr2`
+  now applies `track_to_gtr2._normalize_track_skybox` (N35 structure) and
+  preserves the original root `MeshFile` when it is not `skyboxi.gmt`.
+  Reason: SCGT ships `SKBOX.gmt` (converted) but no `skyboxi.gmt`;
+  canonical normalization to `skyboxi.gmt` left a missing root mesh.
+  Rebuild5 (skybox normalized, SKBOX.gmt preserved, GDB updated) still
+  loaded with Restart/no minidump but rendered garbled/near-black
+  (atln6 frames mean ~12.9, 58.5% near-black, ~1300 colors vs Barcelona
+  cockpit mean 72.3, 6.5% black, 52k colors). So missing skyboxi.gmt root
+  was **not** the render cause (negative result); the garble cause remains
+  open (candidates: other missing track assets/material refs, visibility/
+  camera, or package/search-path issue — untested).
 - **Stream-end deviation (observed):** converted single-stream UV meshes
   keep `rec[7]=rec[8]=cursor` from `relayout_gmt` (planner preferred 0);
   TRK01 and the full ATLN4 package load with the cursor values, so no
