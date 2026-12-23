@@ -225,6 +225,40 @@ processed when the exception is raised.
   non-overlapping with mesh table, Table A count == sum mesh triangles, offsets in
   bounds, single-stream `rec[7]=rec[8]=0`), rebuild ATLN4, and check other VRL conversions.
 
+### Post-fix review 2026-12-22 (commits `deab9302`, `09b47e4a`, `bbb94694`, `56a4c384`)
+
+- **Accepted:** vertex-coordinate magnitudes ruled out; mesh-name table found
+  (`0x18C..0x210` = 8 zero bytes + 32-byte name + 92 zeros; zeroing name still loads);
+  transplant of converted vertex/stream/index content into the stock `XCORNERL1S`
+  layout loads to the monitor (converted content is valid; layout was the bug); and
+  `vrl_to_gmt.build_gmt` now keeps `mesh_first = template.mesh_first` (528),
+  `gmt_format.relayout_gmt(..., data_start=template vertex base)` preserves the
+  pre-vertex header (pairs/name/Table A/B) and rewrites pair 4 to `(0, first vertex
+  offset)`. Targeted suites `test_gmt_relayout`/`test_vrl_to_gmt`/`test_gmt_format`
+  = 47 tests OK; layout invariant restored (`pairs [(1,528),(4,636),(2,780),(0,812)]`).
+- **Remaining gap (planner, observed):** `relayout_gmt` preserves the **template's**
+  Table A/B bytes/counts; it does not regenerate Table A for the converted mesh.
+  Synthetic test (120 vertices, 39 triangles, `XCORNERL1S` template) yields header
+  `pairs [(1,528),(4,636),(2,780),(0,812)]`, i.e. `Table A count=4` while the mesh
+  has 39 triangles and its Table A record still contains the template's stock indices
+  (`(0,1,2,...)`), not the converted triangles. Only converted meshes that happen to
+  have 4 triangles / 8 vertices (like XPITIN) match the template. For the other 464
+  ATLN4 GMTs (e.g. `TRK01`: 344 vertices, 172 triangles) the stale Table A will
+  mis-drive HAT/collision or crash the loader.
+- **Next:** generate Table A (36-byte records: three u16 indices, pad/mesh index,
+  Table-B plane index, plane constant, centroid xyz, radius; use the verified
+  `gmt_layout.old_to_new_semantic` generator + its `+4` data convention) for the
+  converted triangles, update header pair 2 (`tri_count`, offset) and place Table A
+  at a valid non-overlapping offset after the 108-byte mesh record (e.g. 636..);
+  Table B can start at count 0 (as in the working GSC Velopark writer) or be generated
+  later; update pair 4 vertex base after the tables. Keep the stock header/name region
+  `0x18C..0x210`. Change `test_build_gmt_keeps_stock_layout_header` (it currently pins
+  Table A/B untouched) to assert table count == triangle count, indices < vertex_count,
+  offsets in bounds/non-overlap; keep single-stream `rec[7]=rec[8]=0` (real UV streams
+  currently still get `rec[7]=rec[8]=cursor` from `relayout_gmt`). Rebuild ATLN4,
+  verify invariants across all 465 GMTs, then rerun Barcelona minimal repro and the
+  ATLN4 session.
+
 ## Runtime status
 
 No `PlayerFile::Restart`, no cockpit, no telemetry for ATLN4. Runtime
