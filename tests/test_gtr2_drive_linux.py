@@ -67,14 +67,40 @@ class OwnedProcessSelectionTest(unittest.TestCase):
         self.assertFalse(drive.wedge_condition('pitin', 1800, 0.0, True))
 
     def test_corridor_steering_strength_and_direction(self):
-        # Right-side excess with a rightward command: correction must steer left.
-        out = drive.corridor_steering_command(-0.5, -8.0, 6.0, True)
-        self.assertGreater(out, -0.1)
-        # Left-side excess with a leftward command: correction must steer right.
-        out = drive.corridor_steering_command(0.5, 8.0, 6.0, True)
-        self.assertLess(out, 0.1)
+        # Already-correct commands (cmd*lat > 0) are left untouched.
+        self.assertEqual(drive.corridor_steering_command(-0.5, -8.0, 6.0, True), -0.5)
+        self.assertEqual(drive.corridor_steering_command(0.5, 8.0, 6.0, True), 0.5)
+        # Away-from-center commands (cmd*lat <= 0) get a correction toward center.
+        self.assertLess(drive.corridor_steering_command(0.5, -8.0, 6.0, True), 0.5)
+        self.assertGreater(drive.corridor_steering_command(-0.5, 8.0, 6.0, True), -0.5)
         # No correction when not near an edge.
         self.assertEqual(drive.corridor_steering_command(-0.5, -8.0, 6.0, False), -0.5)
+
+    def test_corridor_steering_sign_matches_kinematics(self):
+        # Derive the return-to-center sign from Track.yaw_of/Track.lateral:
+        # waypoint at origin moving +x (hx=1,hz=0); a raised/lowered z offset
+        # is lateral; lookahead point L=8 m ahead on centerline gives command.
+        yaw_wp = drive.Track.yaw_of(1.0, 0.0)
+        for lat in (2.0, -2.0):
+            want = drive.Track.yaw_of(8.0, -lat)
+            herr = drive.Track.wrap(want - yaw_wp)
+            pure_cmd = max(-1.0, min(1.0, herr / 25.0))
+            self.assertGreater(pure_cmd * lat, 0.0)  # e.g. +lat -> +cmd
+            away = -0.2 * (1.0 if lat > 0 else -1.0)
+            out = drive.corridor_steering_command(away, lat, 2.0, True)
+            self.assertGreater(out * lat, away * lat)
+            self.assertGreater(out * lat, 0.0)
+
+    def test_steer_x_for_cmd_screen_widths(self):
+        for width in (640, 1280):
+            center = width // 2
+            self.assertEqual(drive.steer_x_for_cmd(0.0, width), center)
+            self.assertEqual(drive.steer_x_for_cmd(-1.0, width), 10)
+            self.assertEqual(drive.steer_x_for_cmd(1.0, width), width - 10)
+            self.assertEqual(drive.steer_x_for_cmd(2.0, width), width - 10)
+            self.assertEqual(drive.steer_x_for_cmd(-2.0, width), 10)
+        self.assertEqual(drive.steer_x_for_cmd(0.0, 640), 320)
+        self.assertEqual(drive.steer_x_for_cmd(0.0, 1280), 640)
 
     def test_decide_phase_duties_corridor_forces_no_throttle(self):
         from gtr2_drive_linux import decide_phase_duties

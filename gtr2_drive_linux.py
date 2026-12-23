@@ -802,6 +802,26 @@ def wedge_condition(phase, rpm, speed, frozen):
             and (float(speed) < 0.4 or bool(frozen)))
 
 
+def steer_x_for_cmd(cmd, screen_width, margin=10):
+    """Map steering command [-1, 1] to absolute X pointer coordinate.
+
+    ``cmd = 0`` is screen center, ``-1``/``+1`` map to ``margin`` and
+    ``screen_width - margin``.  Works on 640x480, 1280x1024, etc.
+    """
+    try:
+        c = float(cmd)
+    except (TypeError, ValueError):
+        c = 0.0
+    c = max(-1.0, min(1.0, c))
+    w = float(screen_width)
+    if w <= 1.0:
+        return 0
+    m = max(0.0, min(float(margin), (w - 1.0) / 2.0))
+    half = w / 2.0
+    x = half + c * (half - m)
+    return int(round(max(0.0, min(w - 1.0, x))))
+
+
 def corridor_state(phase, left, right, lat, *, margin=None):
     """Signed lateral corridor state against AIW left/right half-widths."""
     lat = float(lat)
@@ -846,11 +866,13 @@ def corridor_state(phase, left, right, lat, *, margin=None):
 
 
 def corridor_steering_command(base_cmd, lat, half_width, near_edge):
-    """Apply a bounded counter-steer term when already near/over an edge.
+    """Counter-steer toward the centerline when near/over an edge.
 
-    Only adds correction when the base command is not already steering toward
-    the centerline (base_cmd*lat >= 0), avoiding double-correction while
-    preserving existing edge-following commands such as E1/E4.
+    Kinematics (Track.yaw_of + Track.lateral): returning to the centerline
+    from ``lat > 0`` requires a positive steering command and from ``lat < 0``
+    requires a negative one, i.e. the desired return command has the same
+    sign as ``lat``.  Only add correction when the base command is neutral or
+    steering away from the centerline; leave an already-correct command alone.
     """
     cmd = max(-1.0, min(1.0, float(base_cmd)))
     if not near_edge or half_width is None or half_width <= 0.0:
@@ -859,13 +881,8 @@ def corridor_steering_command(base_cmd, lat, half_width, near_edge):
     if lat == 0.0:
         return cmd
     corr = max(-1.0, min(1.0, 0.8 * (lat / float(half_width))))
-    if cmd * lat >= 0.0:
-        cmd = max(-1.0, min(1.0, cmd - corr))
-    else:
-        # already steering toward center but may be insufficient when far off
-        excess = abs(lat) - float(half_width)
-        if excess > 0.0:
-            cmd = max(-1.0, min(1.0, cmd - 0.5 * corr))
+    if cmd * lat <= 0.0:
+        cmd = max(-1.0, min(1.0, cmd + corr))
     return cmd
 
 
@@ -1193,6 +1210,21 @@ def set_button(btn,down):
 def warp_mouse(x,y=512):
     _init_x()
     Xtst.XTestFakeMotionEvent(_disp,-1,int(x),int(y),0)
+def screen_size():
+    """Return current X display (width, height) via XGetGeometry on root."""
+    _init_x()
+    X11.XDefaultRootWindow.argtypes=[ctypes.c_void_p]
+    X11.XDefaultRootWindow.restype=ctypes.c_ulong
+    X11.XGetGeometry.argtypes=[ctypes.c_void_p,ctypes.c_ulong,ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_uint),ctypes.POINTER(ctypes.c_uint),ctypes.POINTER(ctypes.c_uint),ctypes.POINTER(ctypes.c_uint)]
+    X11.XGetGeometry.restype=ctypes.c_int
+    root=X11.XDefaultRootWindow(_disp)
+    rr=ctypes.c_ulong(); rx=ctypes.c_int(); ry=ctypes.c_int()
+    w=ctypes.c_uint(); h=ctypes.c_uint(); bw=ctypes.c_uint(); dp=ctypes.c_uint()
+    if X11.XGetGeometry(_disp,root,ctypes.byref(rr),ctypes.byref(rx),ctypes.byref(ry),
+                        ctypes.byref(w),ctypes.byref(h),ctypes.byref(bw),ctypes.byref(dp)):
+        if w.value>0 and h.value>0:
+            return int(w.value),int(h.value)
+    return 640,480
 X11.XQueryTree.argtypes=[ctypes.c_void_p,ctypes.c_ulong,ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.POINTER(ctypes.c_ulong)),ctypes.POINTER(ctypes.c_uint)]
 X11.XGetGeometry.argtypes=[ctypes.c_void_p,ctypes.c_ulong,ctypes.POINTER(ctypes.c_ulong),ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_uint),ctypes.POINTER(ctypes.c_uint)]
 X11.XTranslateCoordinates.argtypes=[ctypes.c_void_p,ctypes.c_ulong,ctypes.c_ulong,ctypes.c_int,ctypes.c_int,ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_int),ctypes.POINTER(ctypes.c_ulong)]
@@ -1308,6 +1340,8 @@ def main():
         else:
             print('PLR validation: OK', flush=True)
     _init_x()
+    _sx,_sy=screen_size()
+    print(f'display screen={_sx}x{_sy} steer_cmd0_x={steer_x_for_cmd(0.0,_sx)}',flush=True)
     if plr_bindings:
         for k, label in KEY_LABELS.items():
             plr_dik = plr_bindings.get(label)
@@ -1368,7 +1402,8 @@ def main():
     def release_all():
         for k in list(_keystate): set_key(k,False)
         for b in list(_btnstate): set_button(b,False)
-        warp_mouse(640,512)
+        _sw,_sh=screen_size()
+        warp_mouse(_sw//2,_sh//2)
         keys_flush()
     def _read_or_fail(where):
         try:
@@ -1418,7 +1453,8 @@ def main():
         else:
             _pang=-20.0
     _preload_side='Left'  # unused (mouse steering)
-    warp_mouse(640,512); keys_flush()
+    _sw,_sh=screen_size()
+    warp_mouse(_sw//2,_sh//2); keys_flush()
     # gear step (pulsed clutch + single presses), keep clutch pulsed at end for preload pause
     if t['gear']!=1 and t['rpm']>400:
         for attempt in range(8):
@@ -1461,9 +1497,10 @@ def main():
     # steering state (steady holds)
     st={'L':(_preload_side=='Left'),'R':(_preload_side=='Right'),'Lt':time.time(),'Rt':time.time()}
     def apply_steer(cmd,t):
-        # mouse steering is positional: pointer x offset from center = steer command (verified: 440px -> -0.688)
-        x=int(640+max(-1.0,min(1.0,cmd))*630)
-        warp_mouse(x,512)
+        # mouse steering is positional: pointer x offset from center = steer command
+        _sw,_sh=screen_size()
+        x=steer_x_for_cmd(cmd,_sw)
+        warp_mouse(x,_sh//2)
         keys_flush()
     # box setup
     t=_read_or_fail('box_setup')
@@ -1504,7 +1541,7 @@ def main():
         print(f'pitless start: phase=main lap={start_lap} main_k={main_k}',flush=True)
     else:
         phase='box'; start_lap=None
-    merging=False; last_log=0.0; last_shift_t=0.0; stall_t=0.0; bonus_done=[False]; wedge_t=[0.0]; unsticks=[0]
+    merging=False; last_log=0.0; last_shift_t=0.0; stall_t=0.0; stall_retry=[False]; bonus_done=[False]; wedge_t=[0.0]; unsticks=[0]
     frozen_state={'events':0,'unresolved':0,'pose':None}
     import atexit as _atexit
     _atexit.register(lambda: print(f"FROZEN_EVENTS={frozen_state['events']} UNRESOLVED={frozen_state['unresolved']}", flush=True))
@@ -1523,20 +1560,22 @@ def main():
             lat_pit=track.lateral(track.pit[pit_k],x,z) if not pitless else 0.0
             if t['rpm']<400 and speed<0.2:
                 stall_t+=0.05
-                if stall_t>2.0 and stall_t < 8.0 and int(stall_t*10) % 20 == 0:
-                    # try restart (clutch in, ignition+starter)
+                if stall_t>2.0 and stall_t < 8.0 and not stall_retry[0]:
+                    stall_retry[0]=True
+                    # try restart once per stall episode (clutch in, ignition+starter)
                     set_key('q',True); keys_flush(); time.sleep(0.1)
                     set_key('w',True); keys_flush(); time.sleep(0.05)
                     set_key('s',True); keys_flush(); time.sleep(0.6)
                     set_key('s',False); set_key('w',False); keys_flush()
                     apply_pedals(0.2,0,0.8); time.sleep(0.3)
+                    set_key('q',False); keys_flush()
                     t=_read_or_fail('stall_restart'); upd_yawrate(t['yaw'],0.02)
                     x,z=t['pos'][0],t['pos'][2]; speed=t['speed']
                 if stall_t>10.0:
                     print(f't={now():.1f} ABORT stalled phase={phase}',flush=True)
                     print(f'FAILURE reason=stalled phase={phase} pos=({x:.1f},{z:.1f})',flush=True); break
             else:
-                stall_t=0.0
+                stall_t=0.0; stall_retry[0]=False
             if phase=='box':
                 if box_target is not None:
                     done=math.hypot(box_target.x-x,box_target.z-z)<4.5
@@ -1675,7 +1714,7 @@ def main():
             base_look=6.0+0.8*speed if phase=='box' else 8.0+1.2*speed
             if phase in ('main','merge_main'):
                 look=curvature_aware_lookahead(base_look,track.curvature_ahead(chain_name,k,25.0))
-            if phase in ('box','merge','pit'):
+            elif phase in ('box','merge','pit'):
                 curvature=track.curvature_ahead(chain_name,k,base_look)
                 side=corr['side'] if corr['enabled'] else (
                     'left' if lat_here>=0 else 'right')
@@ -1694,10 +1733,6 @@ def main():
                 cmd=max(-1.0,min(1.0,herr/25.0+lat_pit*0.04))
             else:
                 tx,tz,_w=track.ahead_point(chain_name,k,look,x,z)
-                # targeted Barcelona pit choke: bias target point left
-                if phase == 'pit' and pit_k is not None and 160 <= pit_k <= 175:
-                    tx += -_w.hz * 1.2
-                    tz +=  _w.hx * 1.2
                 want=Track.yaw_of(tx-x,tz-z); herr=Track.wrap(want-t['yaw'])
                 cmd=max(-1.0,min(1.0,herr/25.0-yawrate[0]/90.0))
             if phase in ('box','merge'):
@@ -1708,17 +1743,6 @@ def main():
                 cmd=corridor_steering_command(
                     cmd,lat_here,corr['half_width'],True)
                 cap=min(cap,max(5.0,cap*0.7))
-            # pit narrow-section recovery: if already off/right-biased, force inside
-            if phase in ('pit','merge') and corr.get('half_width', 0) and corr['half_width'] < 4.0:
-                if lat_here < -0.5 * corr['half_width']:
-                    cmd = max(cmd, 0.25)
-                elif lat_here > 0.5 * corr['half_width']:
-                    cmd = min(cmd, -0.25)
-            # targeted Barcelona pit choke (k~164-172): keep left/inside
-            if phase == 'pit' and pit_k is not None and 164 <= pit_k <= 172:
-                if lat_here < -0.3:
-                    cmd = max(cmd, 0.45)
-                cap = min(cap, 4.0)
             if phase in ('box','merge','pit'):
                 # rate-limit steering to reduce oscillation in narrow pit
                 max_delta = 0.06
