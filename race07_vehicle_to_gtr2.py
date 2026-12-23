@@ -2814,7 +2814,7 @@ def convert_car(source: str | Path, target: str | Path,
                 out.append(line)
                 continue
             suffix = Path(value.replace("\\", "/")).suffix.lower()
-            if suffix in (".mas", ".gtl", ".bmw"):
+            if suffix in (".mas", ".gtl", ".bmw", ".gtr"):
                 target_rel, resolved_path = _resolve_mas_ref(value, from_rel)
                 if target_rel is not None:
                     newval = target_rel.as_posix().replace("/", "\\")

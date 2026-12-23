@@ -127,6 +127,38 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             report2 = pipeline._relocate_centered_wheel_gmt(dst)
             self.assertEqual(report2.get("translated_meshes", 0), 0)
 
+    def test_external_shared_gtr_masfile_is_resolved_and_copied(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            teams = Path(td) / "GameData" / "Teams"
+            src = teams / "GT" / "TinyCar"
+            src.mkdir(parents=True)
+            (src / "body.gmt").write_bytes(template)
+            (src / "TinyCar.cas").write_bytes(
+                b"SearchPath=<TEAMDIR>..\\\r\n"
+                b"MASFile=24H_extras.GTR\r\n"
+                b"MeshFile=body.gmt\r\n")
+            (src / "TinyCar.hdc").write_bytes(b"Mass=1000\r\n")
+            (src / "TinyCar.car").write_bytes(
+                b"HDVehicle=TinyCar.hdc\r\nGraphics=TinyCar.cas\r\n")
+            shared = teams / "24H_extras.GTR"
+            mas_tool.write_archive(shared, [
+                mas_tool.Entry(name="EXTRA.GMT", offset=0,
+                               size=len(template), zsize=0, data=template)
+            ], mas_type=0)
+            dst = Path(td) / "converted" / "GT" / "TinyCar"
+            report = pipeline.convert_car(src, dst)
+            self.assertTrue(any(
+                r.get("ref") == "24H_extras.GTR"
+                for r in report.get("resolved_mas_refs", [])))
+            cas = (dst / "TinyCar.cas").read_bytes().decode("latin-1")
+            self.assertIn("MASFile=24H_extras.gtr", cas)
+            self.assertTrue((dst / "24H_extras.gtr").is_file())
+
     def test_synthetic_car_tree(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         gmt_template = _find_gtr2_gmt_template()
