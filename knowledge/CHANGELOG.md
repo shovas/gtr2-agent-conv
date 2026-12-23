@@ -1,5 +1,8 @@
 # Knowledge changelog
 
+## 2026-12-23 19:20:00 -0500
+- AMS/SCE CAS `Texmap=` projector texture resolution (`6355cb74`): `_collect_cas_texture_refs` copies `night_lightfield.tga` from `GameData/Vehicles` into main archive; fixes `Error creating projector HEADLIGHT`. Clean AMS Opala and SCE StockV8 runtime loads PASS (Restart 8s/7s, 0 minidumps, rendered drives + telemetry). Evidence `runtime-evidence/ams-opala-runtime-load-20261223/`, `sce-stockv8-runtime-load-20261223/`. rFactor 1 rTrainer and RaceRoom Camaro representative car smokes PASS load/render with 0 minidumps (`rf1-trainer-runtime-load-20261223/`, `raceroom-camaro-runtime-load-20261223/`); converted family track loads untested.
+
 ## 2026-12-23 18:55:00 -0500
 - ATLN4 follow-ups (`e31fb47c`): fixed inverted VRL normals (`cross(r-p,q-p)` matching Table A; rebuild8 465 GMTs 0 Table A problems; ny 28,074 pos / 7,248 neg), added GDB `Filter Properties = SCGT *`, TRK `Clear=True`. Rebuild8 ATLN4 smoke PASS (`PlayerFile::Restart` 4 s, fresh HAT 817,528 B, 0 minidumps, drive 92.9% nonblack/10,292 colors); white skybox/floating car and full-lap/texture fidelity remain open. Evidence `runtime-evidence/atln4-rebuild8-normals-gdb-clear-20261223/`.
 - GTR1 external shared `.gtr` MASFile resolution (`8dddc60f`): fixed `24H_EXTRAS.GTR` missing refs (GTR1 Ferrari_550/360 convert with 0 unresolved refs). Runtime GTR1 still FAIL: Ferrari_550 `WC_DRIVER_ARMS` material (empty 4th stage) + minidump; NGT `Non-existent tire brand ""` + crash static `0x5e7036` (461 MB dump). Evidence `runtime-evidence/gtr1-runtime-load-fail-20261223/`.
