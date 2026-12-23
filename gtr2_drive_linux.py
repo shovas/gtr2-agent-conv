@@ -608,9 +608,11 @@ def decide_phase_duties(phase, speed, cap, cmd, gear, rpm,
     can never create yaw authority (cell4b deadlock); allow modest throttle and
     controlled clutch slip instead.
 
-    Corridor-aware safety (2026-12-23): when near/off the lane, never
-    accelerate into the edge; force throttle 0 and brake. The low-rpm
-    anti-stall guard below is also suppressed in that case.
+    Corridor-aware safety (2026-12-23): when near/off the lane AND moving
+    faster than 3 m/s, never accelerate into the edge; force throttle 0 and
+    brake, and suppress the low-rpm anti-stall guard.  At standstill/crawl
+    (speed <= 3 m/s) keep throttle/clutch recovery alive so an off-line car
+    can steer back to the lane instead of braking into an engine stall.
     """
     thr=0.0; brk=0.0; clu=0.0
     if phase in ('box','merge'):
@@ -641,11 +643,12 @@ def decide_phase_duties(phase, speed, cap, cmd, gear, rpm,
                 clu=max(clu,0.35)
             else:
                 clu=max(clu,0.5); thr=0.0
-    if off_lane or near_edge:
+    corridor_cut = (off_lane or near_edge) and float(speed) > 3.0
+    if corridor_cut:
         thr = 0.0
         brk = max(brk, 0.45)
     if gear>=1 and rpm<1300:
-        if off_lane or near_edge:
+        if corridor_cut:
             clu=max(clu,0.9); thr=0.0
         else:
             clu=0.9; thr=max(thr,0.6); brk=0.0

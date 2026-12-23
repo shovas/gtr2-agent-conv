@@ -118,6 +118,22 @@ class OwnedProcessSelectionTest(unittest.TestCase):
                                       off_lane=True)
         self.assertEqual(stalled['thr'], 0.0)
         self.assertGreaterEqual(stalled['clu'], 0.9)
+        # Below 3 m/s off-line/standstill keeps recovery creep + anti-stall
+        # alive (no forced brake that stalls the engine).
+        creep = decide_phase_duties('main', 2.0, 20.0, 0.1, 1, 900,
+                                    off_lane=True)
+        self.assertEqual(creep['brk'], 0.0)
+        self.assertGreaterEqual(creep['thr'], 0.6)
+        self.assertEqual(creep['clu'], 0.9)
+        creep_no_rpm = decide_phase_duties('main', 2.0, 20.0, 0.1, 2, 4000,
+                                            near_edge=True)
+        self.assertEqual(creep_no_rpm['brk'], 0.0)
+        self.assertGreater(creep_no_rpm['thr'], 0.0)
+        # At 3.5 m/s corridor cut still brakes instead of accelerating.
+        cut = decide_phase_duties('main', 3.5, 20.0, 0.1, 2, 3000,
+                                  off_lane=True)
+        self.assertEqual(cut['thr'], 0.0)
+        self.assertGreaterEqual(cut['brk'], 0.45)
 
     def test_curvature_aware_lookahead(self):
         straight = drive.curvature_aware_lookahead(10.0, 0.0)
