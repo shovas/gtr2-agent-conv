@@ -359,12 +359,20 @@ processed when the exception is raised.
   (unlike working converted CampoGrande/Velopark TRKs). Added minimal
   defaults when missing. Rebuild6 loaded (Restart, no minidump) and mean
   brightness improved (~40.1, ~2400 colors) but frame remained ~58%
-  near-black — partial improvement, not a render fix. Render cause still
-  open (candidates: SCGT View/DepthCue/ClipPlanes incompatibility, camera
-  position, missing horizon/object visibility, material/texture binding
-  beyond RMBLA — untested). A borrowed Anderstorp `.cam/.ani` caused a
-  null-deref crash (0xC0000005 @ 0, minidump 2026-12-23-011915) — do not
-  reuse stock cam/ani blindly.
+  near-black — partial improvement, not a render fix.
+- **TRK View normalization (2026-12-23, `bff0c7e0`) — render fixed:**
+  SCGT `View=mainview` used old keys (`BGClear/ViewFPD/ViewBPD/DepthCueIn`,
+  no `ClipPlanes`) and SCGT had many extra old-style view blocks. Replaced
+  with GTR2-style mainview+rearview carrying `ClipPlanes`/`FOV` and
+  dropped old-style blocks lacking `ClipPlanes`. Rebuild7 loaded to
+  monitor/drive with `PlayerFile::Restart`/`Game::Restart`, **no new
+  minidump** (12→12). Pixel evidence: atln9 after/drive `mean ~105-106,
+  black ~0.092-0.095, uniq ~41k-42k` (vs Barcelona cockpit `mean 72.3,
+  black 0.065, uniq 52k`; prior black state mean ~13). This is the first
+  ATLN4 session with rendered drive view (not playability/telemetry/lap
+  proof). A borrowed Anderstorp `.cam/.ani` caused a null-deref crash
+  (0xC0000005 @ 0, minidump 2026-12-23-011915) — do not reuse stock
+  cam/ani blindly.
 - **Stream-end deviation (observed):** converted single-stream UV meshes
   keep `rec[7]=rec[8]=cursor` from `relayout_gmt` (planner preferred 0);
   TRK01 and the full ATLN4 package load with the cursor values, so no
@@ -372,7 +380,11 @@ processed when the exception is raised.
 
 ## Runtime status
 
-ATLN4 session **loads** (Restart + monitor, no minidump) with generated
-Table A GMTs as of 2026-12-23, but monitor rendering is garbled and
-cockpit/drive/telemetry for ATLN4 remain UNPROVEN. Playability and visual
-fidelity are not established.
+ATLN4 session **loads and renders a drive view** (PlayerFile::Restart +
+Game::Restart, no new minidump, atln9 drive-view pixel evidence mean ~106 /
+~9% black / ~42k colors) as of 2026-12-23 with generated Table A GMTs
+(`2aa6f6cf`), skybox structure normalization, TRK lighting defaults, and
+GTR2 View/ClipPlanes normalization (`eb5cc54c`/`a769985d`/`bff0c7e0`).
+Cockpit/drive **telemetry and lap completion** remain UNPROVEN; ATLN4 AIW
+is experimental main-cycle-only (no pit lane / no TeamIndex=51 sentinel).
+Playability/fidelity not established.
