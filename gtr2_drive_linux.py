@@ -1425,24 +1425,32 @@ def main():
                 shift_press('f')
             else:
                 shift_press('g' if t['gear']<1 else 'j')
+            # release clutch gradually with throttle to avoid stall
             tick=time.time()
-            while time.time()-tick<0.5:
-                apply_pedals(0,0,0.9); time.sleep(0.02)
+            while time.time()-tick<0.8:
+                apply_pedals(0.45,0,0.6); time.sleep(0.02)
+            tick=time.time()
+            while time.time()-tick<0.4:
+                apply_pedals(0.25,0,0.2); time.sleep(0.02)
             set_key('q',False); keys_flush()
-            time.sleep(0.4)
+            time.sleep(0.3)
             t=_read_or_fail('gear_step'); upd_yawrate(t['yaw'],0.02)
             print(f'gear attempt {attempt}: gear={t["gear"]} rpm={t["rpm"]:.0f}',flush=True)
             if t['rpm']<400:
                 print('gear step stalled; attempting restart and continuing',flush=True)
-                # try to restart engine
+                # try to restart engine (clutch in, ignition, starter)
                 set_key('q',True); keys_flush(); time.sleep(0.2)
+                apply_pedals(0.0,0,1.0); time.sleep(0.2)
                 set_key('w',True); keys_flush(); time.sleep(0.1)
-                set_key('s',True); keys_flush(); time.sleep(0.8)
-                set_key('s',False); set_key('w',False); set_key('q',False); keys_flush()
-                time.sleep(0.5)
+                set_key('s',True); keys_flush(); time.sleep(1.0)
+                set_key('s',False); set_key('w',False); keys_flush()
+                time.sleep(0.4)
+                # keep clutch in and give gentle throttle to catch
+                apply_pedals(0.35,0,0.9); time.sleep(0.8)
+                set_key('q',False); keys_flush()
                 t=_read_or_fail('gear_step_restart'); upd_yawrate(t['yaw'],0.02)
                 print(f'after restart attempt rpm={t["rpm"]:.0f} gear={t["gear"]}',flush=True)
-                if t['gear']==1: break
+                if t['gear']==1 and t['rpm']>400: break
                 continue
             if t['gear']==1: break
     # steering state (steady holds)
