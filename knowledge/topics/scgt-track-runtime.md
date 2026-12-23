@@ -268,6 +268,36 @@ processed when the exception is raised.
   verify invariants across all 465 GMTs, then rerun Barcelona minimal repro and the
   ATLN4 session.
 
+### Plan review addenda 2026-12-23 (before full ATLN4 rebuild/session)
+
+- **Table A writer edge cases:** in `gmt_format.relayout_gmt(..., table_a=...)`,
+  check `if table_a is not None:` (not `if table_a:`) so an empty `b""` table
+  still zeros pairs 2–3 and updates pair 4; emit `rec[7]=rec[8]=0` for
+  single-stream UV meshes (`0x20004011` without stream3); and propagate the
+  same per-submesh `table_a` fix to `mts_format.cube_scene_to_gtr2_gmt`
+  (`mts_format.py:760`, which currently calls bare `relayout_gmt(assembled)`).
+- **Non-template-size Barcelona gate:** test a non-8v/4tri converted mesh (e.g.
+  `TRK01.gmt`, 344v/172tri) in Barcelona before full ATLN4 launch (`XPITIN`
+  8v/4tri matched the template size).
+- **Pre-empt 3 ATLN4 downstream blockers:**
+  1. **CIRCUIT picker vs PLR:** `ATLN4.gdb` (214 B) quotes values and omits
+     `EventName`/`GrandPrixName`/`Filter Properties`, hiding it from the CIRCUIT
+     menu (`atln_list_check.png`, whereas unquoted `CampoGrande.gdb` with those
+     keys appears). Load ATLN4 directly via `Shovas.PLR` (`Track File` + `AI
+     Database File`) for the smoke test, and separately fix
+     `scgt_scene.synthesize_gdb_from_scn()`.
+  2. **SCGT skybox (N35 risk):** `ATLN4.trk` currently emits `Instance=skyboxi
+     { MeshFile=SKBOX.gmt }` without `MASFile=skies_north.gtr` or GTR2
+     `day/night/...` children; wire `track_to_gtr2._normalize_track_skybox()`
+     into `scgt_track_to_gtr2.py` before testing cockpit render.
+  3. **Main-cycle-only AIW:** `ATLN4.aiw` has 333 `branch=0` waypoints, 0
+     pit-lane (`branch=1`) waypoints, and no `TeamIndex=51`/`wp_branchID=157`
+     sentinel. Expect `No pit-spot assigned` and verify load/HAT/cockpit/0
+     minidumps (not pit-chain `gtr2_drive_linux.py`).
+- **Launcher hygiene:** prefer the NVIDIA fast path (~10 s load) over lavapipe,
+  and fix `/tmp/opencode/g136_n32rt.ryW6UR/launch.sh` to kill only its own
+  `game.pid` instead of `pgrep -u ... -x GTR2.exe`.
+
 ## Runtime status
 
 No `PlayerFile::Restart`, no cockpit, no telemetry for ATLN4. Runtime
