@@ -3028,6 +3028,9 @@ def convert_car(source: str | Path, target: str | Path,
     flattened = _flatten_nested_category_layout(dst)
     if flattened["categories"]:
         report["nested_layout_flattened"] = flattened
+    wheel_recenter = _relocate_centered_wheel_gmt(dst)
+    if wheel_recenter.get("translated_meshes"):
+        report["wheel_mesh_recenter"] = wheel_recenter
     cas_classes = _classify_unresolved_cas_refs(report["unresolved_cas_refs"])
     report["unresolved_cas_ref_classes"] = cas_classes["by_class"]
     report["unresolved_cas_ref_class_samples"] = cas_classes["samples"]
@@ -3107,6 +3110,328 @@ def _flatten_nested_category_layout(dst: Path) -> dict:
             p.write_bytes(new.encode("latin-1"))
             summary["configs_rewritten"] += 1
     return summary
+
+
+_WHEEL_CORNERS = ("lf", "rf", "lr", "rr")
+_WHEEL_BODY_NAMES = {
+    "lf": "fl_wheel", "rf": "fr_wheel",
+    "lr": "rl_wheel", "rr": "rr_wheel",
+}
+
+
+def _sp_wheel_positions(data: bytes) -> dict[str, tuple[float, float, float]]:
+    """Parse wheel-body reference positions from an ISI ``.sp``/``.pm`` file."""
+    text = data.decode("latin-1", errors="replace")
+    out: dict[str, tuple[float, float, float]] = {}
+    section = ""
+    name: str | None = None
+    pos: tuple[float, float, float] | None = None
+
+    def flush() -> None:
+        if section == "body" and name and pos and name.endswith("_wheel"):
+            out[name] = pos
+
+    for line in text.splitlines():
+        code = line.split("//", 1)[0].strip()
+        if not code:
+            continue
+        if code.startswith("[") and code.endswith("]"):
+            flush()
+            section = code[1:-1].strip().lower()
+            name = None
+            pos = None
+            continue
+        nm = re.search(r"(?:^|\s)name\s*=\s*([A-Za-z0-9_]+)", code, re.I)
+        if nm:
+            name = nm.group(1).lower()
+        pm = re.search(r"(?:^|\s)pos\s*=\s*\(([^)]*)\)", code, re.I)
+        if pm:
+            try:
+                vals = [float(x.strip()) for x in pm.group(1).split(",")]
+                if len(vals) == 3:
+                    pos = (vals[0], vals[1], vals[2])
+            except ValueError:
+                pass
+    flush()
+    return out
+
+
+def _cas_corner_meshes(text: str) -> dict[str, dict[str, list[str]]]:
+    """Collect ``<corner>TIRE``/``<corner>SPINDLE`` mesh names from a CAS."""
+    groups = {c: {"tire": [], "spindle": []} for c in _WHEEL_CORNERS}
+    current: tuple[str, str] | None = None
+    in_comment = False
+    for raw in text.splitlines():
+        line = raw
+        if in_comment:
+            end = line.find("*/")
+            if end < 0:
+                continue
+            line = line[end + 2:]
+            in_comment = False
+        while "/*" in line:
+            start = line.find("/*")
+            end = line.find("*/", start + 2)
+            if end < 0:
+                line = line[:start]
+                in_comment = True
+                break
+            line = line[:start] + line[end + 2:]
+        line = line.split("//", 1)[0]
+        inst = re.search(r"\bInstance\s*=\s*([A-Za-z0-9_<>]+)", line, re.I)
+        if inst:
+            token = inst.group(1).upper()
+            current = None
+            for c in _WHEEL_CORNERS:
+                up = c.upper()
+                if token.startswith(up + "TIRE"):
+                    current = (c, "tire")
+                    break
+                if token.startswith(up + "SPINDLE"):
+                    current = (c, "spindle")
+                    break
+        mf = re.search(r"\bMeshFile\s*=\s*\"?([^\s\"]+)\"?", line, re.I)
+        if mf and current is not None:
+            name = mf.group(1).replace("\\", "/").rsplit("/", 1)[-1].lower()
+            bucket = groups[current[0]][current[1]]
+            if name not in bucket:
+                bucket.append(name)
+    return groups
+
+
+def _gmt_bounds_center(data: bytes, name: str = "mesh.gmt"):
+    """Return the bounding-box centre of a GMT's base vertices, or None."""
+    import struct
+    try:
+        gmt = parse_gmt(name, data)
+    except Exception:
+        return None
+    xs: list[float] = []
+    ys: list[float] = []
+    zs: list[float] = []
+    for mesh in gmt.meshes:
+        for v in mesh.base_vertices:
+            xs.append(v.x)
+            ys.append(v.y)
+            zs.append(v.z)
+    if not xs:
+        return None
+    return ((min(xs) + max(xs)) / 2.0,
+            (min(ys) + max(ys)) / 2.0,
+            (min(zs) + max(zs)) / 2.0)
+
+
+def _translate_gmt_data(data: bytes, name: str,
+                        shift: tuple[float, float, float]) -> tuple[bytes, int]:
+    """Translate every base vertex of a GMT by ``shift``; preserve layout."""
+    import struct
+
+    from gmt_format import write_gmt
+    gmt = parse_gmt(name, data)
+    moved = 0
+    sx, sy, sz = shift
+    for mesh in gmt.meshes:
+        vd = bytearray(mesh.vertex_data)
+        count = mesh.record.vertex_count
+        for i in range(count):
+            off = i * 32 + 4
+            if off + 12 > len(vd):
+                break
+            x, y, z = struct.unpack_from("<3f", vd, off)
+            struct.pack_into("<3f", vd, off, x + sx, y + sy, z + sz)
+            moved += 1
+        mesh.vertex_data = bytes(vd)
+    out = write_gmt(gmt)
+    return out, moved
+
+
+def _relocate_centered_wheel_gmt(dst: Path) -> dict:
+    """Translate origin-centred wheel/spindle GMTs into car coordinates.
+
+    GTR2's ``AlignWheels`` and suspension init use the four wheel-instance mesh
+    centres as the graphical wheel locations. Reiza/Formula Truck wheel GMTs
+    are modelled around the local origin (their ``.sp`` wheel positions live
+    only in physics), so GTR2 collapses all four corners to the origin and the
+    suspension geometry/inertia solve explodes. Shift each corner's wheel and
+    spindle GMT vertices by that corner's ``.sp`` wheel position when the mesh
+    is still origin-centred; already car-space meshes are left untouched.
+    """
+    sp_positions: dict[str, dict[str, tuple[float, float, float]]] = {}
+    for sp_path in sorted(dst.rglob("*.sp")):
+        if sp_path.is_file():
+            sp_positions[sp_path.name.lower()] = _sp_wheel_positions(
+                sp_path.read_bytes())
+    if not sp_positions:
+        return {}
+
+    hdc_sp: dict[str, dict[str, tuple[float, float, float]]] = {}
+    for hdc_path in sorted(dst.rglob("*.hdc")):
+        try:
+            text = hdc_path.read_bytes().decode("latin-1", errors="replace")
+        except OSError:
+            continue
+        m = re.search(r"(?im)^\s*PhysicalModelFile\s*=\s*\"?([^\s\"]+)",
+                      text)
+        if not m:
+            continue
+        base = m.group(1).replace("\\", "/").rsplit("/", 1)[-1].lower()
+        stem = Path(base).stem
+        for sp_name, pos in sp_positions.items():
+            if sp_name == base or Path(sp_name).stem == stem:
+                if pos:
+                    hdc_sp[hdc_path.name.lower()] = pos
+                break
+
+    cas_positions: dict[str, dict[str, tuple[float, float, float]]] = {}
+    for car_path in sorted(dst.rglob("*.car")):
+        try:
+            text = car_path.read_bytes().decode("latin-1", errors="replace")
+        except OSError:
+            continue
+        graphics = hdvehicle = None
+        for line in text.splitlines():
+            body = line.split("//", 1)[0]
+            m = re.match(r"^\s*([A-Za-z_][\w]*)\s*=\s*(.*)$", body)
+            if not m:
+                continue
+            key, val = m.group(1).lower(), m.group(2).strip().strip('"')
+            base = val.replace("\\", "/").rsplit("/", 1)[-1].lower()
+            if key == "graphics":
+                graphics = base
+            elif key == "hdvehicle":
+                hdvehicle = base
+        if graphics and hdvehicle and hdvehicle in hdc_sp:
+            cas_positions[graphics] = hdc_sp[hdvehicle]
+
+    cas_files = sorted(dst.rglob("*.cas"))
+    if not cas_positions:
+        if len(sp_positions) == 1:
+            sole = next(iter(sp_positions.values()))
+            for cas_path in cas_files:
+                cas_positions[cas_path.name.lower()] = sole
+        else:
+            return {}
+
+    archive_index: dict[str, list[tuple[Path, object]]] = {}
+    archive_paths = sorted(p for p in dst.rglob("*.gtr") if p.is_file())
+    for arc in archive_paths:
+        try:
+            _mtype, entries = mas_tool.read_archive(arc, read_data=False)
+        except Exception:
+            continue
+        for entry in entries:
+            base = entry.name.replace("\\", "/").rsplit("/", 1)[-1].lower()
+            archive_index.setdefault(base, []).append((arc, entry))
+    loose_index: dict[str, Path] = {}
+    for p in sorted(dst.rglob("*.gmt")):
+        if p.is_file():
+            loose_index.setdefault(p.name.lower(), p)
+
+    def read_mesh(name: str) -> bytes | None:
+        if name in loose_index:
+            try:
+                return loose_index[name].read_bytes()
+            except OSError:
+                pass
+        for arc, entry in archive_index.get(name, ())[:1]:
+            try:
+                return mas_tool.read_member(arc, entry)
+            except Exception:
+                continue
+        return None
+
+    updates: dict[str, tuple[float, float, float]] = {}
+    conflicts: set[str] = set()
+    planned_corners: dict[str, list[str]] = {}
+    for cas_path in cas_files:
+        pos = cas_positions.get(cas_path.name.lower())
+        if not pos:
+            continue
+        try:
+            text = cas_path.read_bytes().decode("latin-1", errors="replace")
+        except OSError:
+            continue
+        groups = _cas_corner_meshes(text)
+        for corner in _WHEEL_CORNERS:
+            target = pos.get(_WHEEL_BODY_NAMES[corner])
+            if not target or max(abs(v) for v in target) < 0.25:
+                continue
+            tire_meshes = groups[corner]["tire"]
+            center = None
+            for name in tire_meshes:
+                data = read_mesh(name)
+                if data is not None:
+                    center = _gmt_bounds_center(data, name)
+                    if center is not None:
+                        break
+            if center is None or max(abs(v) for v in center) >= 0.25:
+                continue
+            corner_meshes = tire_meshes + groups[corner]["spindle"]
+            planned_corners.setdefault(cas_path.name, []).append(corner)
+            for name in corner_meshes:
+                if name not in archive_index and name not in loose_index:
+                    continue
+                prev = updates.get(name)
+                if prev is not None and any(abs(a - b) > 1e-4
+                                             for a, b in zip(prev, target)):
+                    conflicts.add(name)
+                    continue
+                updates[name] = target
+    for name in conflicts:
+        updates.pop(name, None)
+
+    report = {
+        "translated_meshes": 0,
+        "translated_vertices": 0,
+        "offsets": {},
+        "conflicts": sorted(conflicts),
+        "corners": planned_corners,
+    }
+    if not updates:
+        return report
+
+    translated_entries = 0
+    for arc in archive_paths:
+        try:
+            mtype, entries = mas_tool.read_archive(arc, read_data=True)
+        except Exception:
+            continue
+        changed = 0
+        for entry in entries:
+            base = entry.name.replace("\\", "/").rsplit("/", 1)[-1].lower()
+            shift = updates.get(base)
+            if shift is None or entry.data is None:
+                continue
+            try:
+                patched, moved = _translate_gmt_data(entry.data, entry.name,
+                                                     shift)
+            except Exception:
+                continue
+            if patched != entry.data and moved:
+                entry.data = patched
+                changed += 1
+                translated_entries += 1
+                report["translated_vertices"] += moved
+        if changed:
+            mas_tool.write_archive(arc, entries, mas_type=mtype)
+    translated_loose = 0
+    for name, shift in updates.items():
+        path = loose_index.get(name)
+        if path is None:
+            continue
+        try:
+            data = path.read_bytes()
+            patched, moved = _translate_gmt_data(data, path.name, shift)
+        except Exception:
+            continue
+        if patched != data and moved:
+            path.write_bytes(patched)
+            translated_loose += 1
+            report["translated_vertices"] += moved
+    report["translated_meshes"] = translated_entries + translated_loose
+    report["offsets"] = {name: list(shift) for name, shift in sorted(updates.items())
+                         if translated_entries or translated_loose}
+    return report
 
 
 def _adapt_config(name: str, data: bytes, template: bytes | None) -> tuple[bytes, dict]:

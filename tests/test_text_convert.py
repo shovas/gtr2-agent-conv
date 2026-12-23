@@ -271,6 +271,26 @@ class TextConvertTest(unittest.TestCase):
         self.assertIn(b"Gtr2Only=1\r\n", out)
         self.assertIsNone(tc.convert_hdv_to_hdc(b"garbage", tpl))
 
+    def test_hdv_to_hdc_keeps_duplicate_corner_sections(self):
+        src = (b"[FRONTLEFT]\r\nSpinInertia=1.1\r\n"
+               b"PushrodBody=(0.0,0.3,0.0)\r\n\r\n"
+               b"[REARLEFT]\r\nSpinInertia=9.9\r\n"
+               b"PushrodBody=(-0.4,2.0,0.0)\r\n")
+        tpl = (b"[FRONTLEFT]\r\nSpinInertia=0\r\n"
+               b"PushrodBody=(0,0,0)\r\n\r\n"
+               b"[REARLEFT]\r\nSpinInertia=0\r\n"
+               b"PushrodBody=(0,0,0)\r\n")
+        import simbin_text_tool as stt
+        out = tc.convert_hdv_to_hdc(src, tpl)
+        self.assertIsNotNone(out)
+        info = stt.parse_hdv(out)
+        self.assertEqual(info.section_values[("frontleft", "spininertia")], "1.1")
+        self.assertEqual(info.section_values[("rearleft", "spininertia")], "9.9")
+        self.assertEqual(
+            info.section_values[("frontleft", "pushrodbody")], "(0.0,0.3,0.0)")
+        self.assertEqual(
+            info.section_values[("rearleft", "pushrodbody")], "(-0.4,2.0,0.0)")
+
     def test_hdv_to_hdc_cli(self):
         """The CLI exposes vehicle physics transfer."""
         import contextlib

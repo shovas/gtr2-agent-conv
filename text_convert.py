@@ -180,20 +180,37 @@ def convert_hdv_to_hdc(source: bytes | str, template: bytes | str) -> bytes | No
     shared = set(src.values) & set(dst.values)
     if not shared:
         return None
+    # HDV/HDC duplicate keys per wheel corner ([FRONTLEFT]..[REARRIGHT]).
+    # Match a template key to the same source section first; only fall back
+    # to the global last value for keys present in a single source section.
+    src_sections_by_key: dict[str, set[str]] = {}
+    for sec, key in src.section_values:
+        src_sections_by_key.setdefault(key, set()).add(sec)
     text = template.decode("latin-1") if isinstance(template, bytes) else template
     out = []
     replaced = 0
+    section = ""
     for line in text.splitlines(keepends=True):
         body = line.rstrip("\r\n")
+        sec_match = re.match(r"^\s*\[([^\]]+)\]\s*(?://.*)?$", body)
+        if sec_match:
+            section = sec_match.group(1).strip().lower()
+            out.append(line)
+            continue
         match = re.match(r"^(\s*)([A-Za-z_]\w*)\s*=\s*(.*?)(\s*(?://[^\r\n]*)?)$",
                          body)
         if match and match.group(2).lower() in shared:
-            indent, key, _old, trailing = match.groups()
-            newline = "\r\n" if line.endswith("\r\n") else ("\n" if line.endswith("\n") else "")
-            out.append(f"{indent}{key}={src.values[key.lower()]}{trailing}{newline}")
-            replaced += 1
-        else:
-            out.append(line)
+            key_lower = match.group(2).lower()
+            value = src.section_values.get((section, key_lower))
+            if value is None and len(src_sections_by_key.get(key_lower, ())) == 1:
+                value = src.values[key_lower]
+            if value is not None:
+                indent, key, _old, trailing = match.groups()
+                newline = "\r\n" if line.endswith("\r\n") else ("\n" if line.endswith("\n") else "")
+                out.append(f"{indent}{key}={value}{trailing}{newline}")
+                replaced += 1
+                continue
+        out.append(line)
     if not replaced:
         return None
     return "".join(out).encode("latin-1")

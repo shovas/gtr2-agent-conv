@@ -55,6 +55,78 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual(summary2["categories"], [])
             self.assertTrue((stock / "1" / "Driver.car").is_file())
 
+    def test_relocate_origin_centered_wheel_gmt(self):
+        import struct
+        import gmt_format as gf
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            dst = Path(td) / "TinyTruck"
+            dst.mkdir()
+
+            def make_gmt(pts):
+                record = [0] * 27
+                record[1] = 0x20004011
+                record[3] = len(pts)
+                record[10] = 3
+                vertices = b"".join(
+                    struct.pack("<I6fI", i + 1, x, y, z, 0.0, 1.0, 0.0, 0)
+                    for i, (x, y, z) in enumerate(pts))
+                mesh = gf.GmtMesh(
+                    record=gf.GmtMeshRecord(raw=record),
+                    vertex_data=vertices,
+                    index_data=struct.pack("<I3H", 0, 0, 1, 2))
+                return gf.build_synthetic_gmt([mesh])
+
+            wheel = make_gmt([(-0.2, -0.2, 0.0), (0.2, -0.2, 0.0),
+                              (0.0, 0.2, 0.0)])
+            caliper = make_gmt([(-0.05, 0.0, 0.1), (0.05, 0.0, 0.1),
+                                (0.0, 0.05, 0.1)])
+            archive = dst / "TinyTruck.gtr"
+            mas_tool.write_archive(archive, [
+                mas_tool.Entry(name="WHEEL_LF.gmt", offset=0,
+                               size=len(wheel), zsize=0, data=wheel),
+                mas_tool.Entry(name="CAL_LF.gmt", offset=0,
+                               size=len(caliper), zsize=0, data=caliper),
+            ], mas_type=0)
+            (dst / "TinyTruck.sp").write_text(
+                "[BODY]\r\nname=fl_wheel mass=(20) inertia=(1,1,1)\r\n"
+                "pos=(1.1, 0.4, -1.4) ori=(0,0,0)\r\n"
+                "[BAR]\r\nposbody=body negbody=fl_spindle pos=(0,0,0) "
+                "neg=(0,0,0)\r\n", encoding="latin-1")
+            (dst / "TinyTruck.hdc").write_text(
+                "[SUSPENSION]\r\nPhysicalModelFile=TinyTruck.sp\r\n",
+                encoding="latin-1")
+            (dst / "TinyTruck.car").write_text(
+                "HDVehicle=TinyTruck.hdc\r\nGraphics=TinyTruck.cas\r\n",
+                encoding="latin-1")
+            (dst / "TinyTruck.cas").write_text(
+                "Instance=LFTIRE\r\n{\r\n MeshFile=WHEEL_LF.gmt\r\n}\r\n"
+                "Instance=LFSPINDLE\r\n{\r\n MeshFile=CAL_LF.gmt\r\n}\r\n",
+                encoding="latin-1")
+            pos = pipeline._sp_wheel_positions(
+                (dst / "TinyTruck.sp").read_bytes())
+            self.assertEqual(pos["fl_wheel"], (1.1, 0.4, -1.4))
+            report = pipeline._relocate_centered_wheel_gmt(dst)
+            self.assertEqual(report["translated_meshes"], 2)
+            self.assertEqual(report["translated_vertices"], 6)
+            self.assertEqual(report["corners"], {"TinyTruck.cas": ["lf"]})
+            self.assertEqual(report["offsets"]["wheel_lf.gmt"], [1.1, 0.4, -1.4])
+            entries = {e.name.lower(): e for e in
+                       mas_tool.read_archive(archive)[1]}
+            moved = gf.parse_gmt("WHEEL_LF.gmt",
+                                 mas_tool.read_member(archive, entries["wheel_lf.gmt"]))
+            xs = sorted(v.x for v in moved.meshes[0].base_vertices)
+            self.assertAlmostEqual(xs[0], 0.9, places=5)
+            self.assertAlmostEqual(xs[1], 1.1, places=5)
+            self.assertAlmostEqual(xs[2], 1.3, places=5)
+            cal = gf.parse_gmt("CAL_LF.gmt",
+                               mas_tool.read_member(archive, entries["cal_lf.gmt"]))
+            ys = sorted(v.y for v in cal.meshes[0].base_vertices)
+            self.assertAlmostEqual(ys[0], 0.4, places=5)
+            # Already car-space meshes are not shifted again.
+            report2 = pipeline._relocate_centered_wheel_gmt(dst)
+            self.assertEqual(report2.get("translated_meshes", 0), 0)
+
     def test_synthetic_car_tree(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         gmt_template = _find_gtr2_gmt_template()

@@ -3245,6 +3245,7 @@ class HdvInfo:
     sections: set[str] = field(default_factory=set)
     keys: set[str] = field(default_factory=set)
     values: dict[str, str] = field(default_factory=dict)
+    section_values: dict[tuple[str, str], str] = field(default_factory=dict)
 
 
 def parse_hdv(data: bytes | str) -> HdvInfo:
@@ -3258,12 +3259,14 @@ def parse_hdv(data: bytes | str) -> HdvInfo:
     """
     text = data if isinstance(data, str) else data.decode("latin-1")
     info = HdvInfo()
+    section = ""
     for line in text.splitlines():
         stripped = line.strip()
         if not stripped:
             continue
         if stripped.startswith("[") and stripped.endswith("]"):
-            info.sections.add(stripped[1:-1].strip().lower())
+            section = stripped[1:-1].strip().lower()
+            info.sections.add(section)
             continue
         if stripped.startswith("//"):
             continue
@@ -3279,6 +3282,7 @@ def parse_hdv(data: bytes | str) -> HdvInfo:
             value = value.split("//", 1)[0].strip()
         info.keys.add(key)
         info.values[key] = value
+        info.section_values[(section, key)] = value
     return info
 
 
