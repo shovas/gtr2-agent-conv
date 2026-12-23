@@ -101,6 +101,59 @@ def _parse_response(raw: str | None) -> str | None:
     return raw.split("//", 1)[0].strip()
 
 
+_GTR2_TRK_DEFAULTS = """\r
+//-------------------------------------------------------\r
+\r
+GroupMethod=Dynamic\r
+AmbientColor=(125,125,130)\r
+\r
+FogMode=LINEAR FogIn=(0.00) FogOut=(3000.00) FogDensity=(0.01) FogColor=(120,115,110)\r
+\r
+Light=FDirect01\r
+{\r
+ Type=Directional Dir=(0.338743,-0.883505,-0.323532) Color=(255, 255,255)\r
+}\r
+"""
+
+
+def _ensure_gtr2_trk_defaults(trk_text: str) -> tuple[str, dict]:
+    """Add minimal GTR2 lighting/group defaults when an adapted SCGT TRK lacks them.
+
+    SCGT TRKs carry old-style View/Fog lines and no AmbientColor/Light, which
+    can leave converted tracks near-black. Only missing defaults are inserted;
+    existing values are preserved.
+    """
+    stats = {"ambient_added": False, "light_added": False,
+             "groupmethod_added": False, "fogmode_added": False}
+    out = trk_text
+    newline = "\r\n" if "\r\n" in out else "\n"
+    defaults = _GTR2_TRK_DEFAULTS.replace("\r\n", newline)
+    insert = ""
+    if not re.search(r"(?im)^\s*GroupMethod\s*=", out):
+        insert += f"GroupMethod=Dynamic{newline}"
+        stats["groupmethod_added"] = True
+    if not re.search(r"(?im)^\s*AmbientColor\s*=", out):
+        insert += f"AmbientColor=(125,125,130){newline}"
+        stats["ambient_added"] = True
+    if not re.search(r"(?im)^\s*FogMode\s*=", out) and not re.search(r"(?im)^\s*FogIn\s*=", out):
+        insert += (f"FogMode=LINEAR FogIn=(0.00) FogOut=(3000.00) "
+                   f"FogDensity=(0.01) FogColor=(120,115,110){newline}")
+        stats["fogmode_added"] = True
+    if not re.search(r"(?im)^\s*Light\s*=", out):
+        insert += (f"{newline}Light=FDirect01{newline}{{{newline}"
+                   f" Type=Directional Dir=(0.338743,-0.883505,-0.323532) Color=(255, 255,255){newline}"
+                   f"}}{newline}")
+        stats["light_added"] = True
+    if insert:
+        # Insert before the first Instance= block (after header/view/fog).
+        m2 = re.search(r"(?im)^Instance\s*=", out)
+        if m2:
+            out = out[:m2.start()] + insert + newline + out[m2.start():]
+        else:
+            out = out + newline + insert
+    return out, stats
+
+
 def _instance_block_lines(block_lines: list[str],
                           converted_members: dict[str, str],
                           stats: dict) -> list[str] | None:
@@ -548,6 +601,8 @@ def convert_layout(scene_mas: str | Path, scgt_root: str | Path,
         scn_text, converted_archives, converted_members, track_name)
     trk_text, skybox_normalized = track_to_gtr2._normalize_track_skybox(trk_text)
     adapt_stats["skybox_normalized"] = skybox_normalized
+    trk_text, trk_defaults = _ensure_gtr2_trk_defaults(trk_text)
+    adapt_stats["trk_defaults"] = trk_defaults
     trk_text = trk_text.replace("\r\n", "\n").replace("\n", "\r\n")
     trk_path = target / f"{track_name}.trk"
     trk_path.write_bytes(trk_text.encode("latin-1"))
