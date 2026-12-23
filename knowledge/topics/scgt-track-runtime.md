@@ -298,7 +298,60 @@ processed when the exception is raised.
   and fix `/tmp/opencode/g136_n32rt.ryW6UR/launch.sh` to kill only its own
   `game.pid` instead of `pgrep -u ... -x GTR2.exe`.
 
+### Table A generation + ATLN4 first session load (2026-12-23, commits `2aa6f6cf`, `cab3263e`)
+
+- **Writer:** `gmt_layout.triangle_table_a()` (36-byte records verified
+  against stock `XCORNERL1S`: header pair 2 points at a 4-byte zero lead,
+  records at +4; `<4H2I5f` = indices, 0, mesh index, 0, plane_d, centroid,
+  radius; normal = cross(v2-v0, v1-v0)) is shared by
+  `old_to_new_semantic` and `vrl_to_gmt.build_gmt`.
+  `relayout_gmt(table_a=...)` writes the generated table after the mesh
+  record, pair 2 = `(tri_count, offset)`, Table B `(0,0)`, pair 4 =
+  first vertex offset; the `mts_format.cube_scene_to_gtr2_gmt` multi-mesh
+  writer propagates per-submesh tables the same way (`cab3263e`, incl.
+  empty-table pair zeroing). `verify_table_a` checks count/indices/
+  centroids/non-overlap in `verify_gmt_geometry`.
+- **Offline:** rebuilt ATLN4 (`rebuild4`, `scgt_track_to_gtr2 --scn
+  ATLN4.SCN --generate-aiw auto`, status converted, 0 errors, 422
+  instances); all **465/465 GMTs** in `atln.gtr`+`ATLNMAP.gtr` pass the
+  Table A invariants. Targeted suites OK; quick tier 567 tests (count
+  claim updated to full 1,403).
+- **Barcelona big-mesh gate (PASS):** rebuild4 `TRK01.gmt` (344v/172tri,
+  sha256 `56826412...`, not the template-matching XPITIN) installed as
+  `NIGHTLIGHT01GLOW.GMT` in stock Barcelona loaded to the **cockpit**
+  (monitor then DRIVE), minidumps 11→11. Evidence archive
+  `../gtr2-project-archive/runtime-evidence/vrl-tablea-barcelona-bigmesh-20261223/`.
+- **ATLN4 session load (LOADED, rendering anomaly):** with rebuild4
+  installed in the sandbox ATLN4 folder, CONTINUE from a PLR-selected
+  track (below) reached the monitor with `PlayerFile::Restart` /
+  `Game::Restart` in trace and **no new minidump** — the first ATLN4
+  session load (all previous attempts crashed `bad_alloc`). Monitor
+  frames are garbled (monitor UI + large black cockpit-shaped overlay,
+  frozen across shots; single 640×480 window, no occluder), so clean
+  rendering/playability is **not** proven. Trace notes `Could not open
+  ATLN4.ani` and `No pit-spot assigned` (expected main-cycle-only AIW).
+  Skybox normalization (`track_to_gtr2._normalize_track_skybox` not yet
+  wired into `scgt_track_to_gtr2`) remains the leading suspect class for
+  the visual anomaly — unproven. Evidence archive
+  `../gtr2-project-archive/runtime-evidence/vrl-tablea-atln4-session-20261223/`.
+- **CIRCUIT picker:** ATLN4 is absent from the CIRCUIT list in the current
+  profile (scrolled B→V; a sandbox-only GDB augmentation with
+  GrandPrixName/EventName/SettingsFolder did not change the list), while
+  a +file trace shows the client enumerates `ATLN4.gdb/.trk/.aiw` — a
+  registration/filter matter, not file discovery. The working route is
+  PLR selection (`[ TRACK ] Track File/AI Database File` →
+  `CIRCUIT: "Braselton, GA."`). Fixing `synthesize_gdb_from_scn` so the
+  picker lists converted tracks remains open (planner addendum item 1);
+  quoted-vs-unquoted values are a candidate factor (unquoted
+  `CampoGrande.gdb` lists).
+- **Stream-end deviation (observed):** converted single-stream UV meshes
+  keep `rec[7]=rec[8]=cursor` from `relayout_gmt` (planner preferred 0);
+  TRK01 and the full ATLN4 package load with the cursor values, so no
+  change was made without a discriminating failure.
+
 ## Runtime status
 
-No `PlayerFile::Restart`, no cockpit, no telemetry for ATLN4. Runtime
-load of an SCGT-converted track remains UNPROVEN.
+ATLN4 session **loads** (Restart + monitor, no minidump) with generated
+Table A GMTs as of 2026-12-23, but monitor rendering is garbled and
+cockpit/drive/telemetry for ATLN4 remain UNPROVEN. Playability and visual
+fidelity are not established.
