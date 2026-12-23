@@ -141,6 +141,71 @@ def _gtr2_track_template() -> bytes | None:
     return _TRACK_TEMPLATE or None
 
 
+def _strip_scn_groups(trk_text: str) -> tuple[str, dict]:
+    """Remove SCN ``Group=`` blocks and ``Link=`` lines from a converted TRK.
+
+    F1-era SCN files carry interlinked movable-object groups; no stock GTR2 TRK
+    uses Group=/Link= and leaving the cyclic group links in place made GTR2's
+    track load spin at VidMan::Init (runtime-verified 2026-12-23). Instance and
+    MeshFile definitions are preserved unchanged.
+    """
+    lines = trk_text.splitlines(keepends=True)
+    out: list[str] = []
+    i = 0
+    groups_removed = 0
+    links_removed = 0
+    while i < len(lines):
+        line = lines[i]
+        if re.match(r"(?i)^\s*Group\s*=", line):
+            groups_removed += 1
+            depth = line.count("{") - line.count("}")
+            i += 1
+            while i < len(lines):
+                depth += lines[i].count("{") - lines[i].count("}")
+                i += 1
+                if depth <= 0:
+                    break
+            continue
+        if re.match(r"(?i)^\s*Link\s*=", line):
+            links_removed += 1
+            i += 1
+            continue
+        out.append(line)
+        i += 1
+    return "".join(out), {"groups": groups_removed, "links": links_removed}
+
+
+def _ship_track_template_textures(target: Path) -> list[str]:
+    """Copy textures referenced by the stock track template loose into target.
+
+    The track template material (RMBL8) references RMBLA.TGA; GTR2 resolves
+    textures by searching the track folder, so a loose copy of the stock
+    Anderstorp RMBLA.DDS keeps fallback-template MTS/VRL/GTR1 meshes loadable.
+    """
+    global _TRACK_TEMPLATE_TEXTURES
+    if _TRACK_TEMPLATE_TEXTURES is None:
+        from corpus_paths import CORPUS_ROOT
+        shipped: list[tuple[str, bytes]] = []
+        archive = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
+                   / "Anderstorp" / "Anderstorpmap.gtr")
+        if archive.is_file():
+            _mtype, entries = mas_tool.read_archive(archive)
+            for entry in entries:
+                if (entry.name.upper() in ("RMBLA.DDS", "RMBLA.TGA")
+                        and entry.data is not None):
+                    shipped.append((entry.name.upper(), entry.data))
+        _TRACK_TEMPLATE_TEXTURES = shipped
+    names: list[str] = []
+    for name, data in _TRACK_TEMPLATE_TEXTURES:
+        target.mkdir(parents=True, exist_ok=True)
+        (target / name).write_bytes(data)
+        names.append(name)
+    return names
+
+
+_TRACK_TEMPLATE_TEXTURES: list[tuple[str, bytes]] | None = None
+
+
 def _mesh_member_name(name: str) -> str:
     """Return the GTR2 archive member name for a converted mesh member.
 
@@ -585,6 +650,32 @@ def _normalize_aiw_sentinel_waypoint(text: str) -> tuple[str, dict | None]:
     }
 
 
+def _synthesize_minimal_gdb(track_name: str) -> bytes:
+    """Build a minimal GTR2 GDB when a source layout ships none.
+
+    GTR2 Race Weekend resolves a track only when the GDB top-level block
+    matches the installed track folder/TRK stem; ``Filter Properties = *``
+    registers the circuit in standard menus. Used for F1 2002 layouts that
+    ship SCN/TRK-less configs without a GDB.
+    """
+    block = re.sub(r"[^A-Za-z0-9_.-]+", "_", track_name).strip("_") or "Track"
+    lines = [
+        f"// Minimal GDB synthesized for {track_name} (source has no GDB)",
+        block,
+        "{",
+        f"  TrackName = {track_name}",
+        f"  EventName = {track_name}",
+        f"  GrandPrixName = {track_name}",
+        f"  VenueName = {track_name}",
+        f"  Location = {track_name}",
+        f"  SettingsFolder = {block}",
+        "  Filter Properties = *",
+        "}",
+        "",
+    ]
+    return "\r\n".join(lines).encode("latin-1")
+
+
 def _convert_member_bytes(name: str, data: bytes,
                           vrl_template: bytes | None = None) -> bytes | None:
     """Convert one mesh member: GTR2 -> plain old -> ISI skip=4 -> MTS -> GTR1.
@@ -598,15 +689,14 @@ def _convert_member_bytes(name: str, data: bytes,
             data = decrypted
         if _cube_mts_scene(data) is not None:
             # F1-era titles pack CUBE MTS meshes (sometimes behind a prefix).
-            template = _gtr2_template()
+            # Track callers pass the stock track template (RMBL8 material);
+            # fall back to the car template only for non-track callers.
+            template = vrl_template or _gtr2_template()
             if template is None:
                 return None
             import mts_format
             converted = mts_format.to_gtr2_gmt(data, template)
-            if converted is not None:
-                gmt_format.parse_gmt(name, data=converted)
-            return converted
-        if gmt_layout.is_new(data):
+        elif gmt_layout.is_new(data):
             converted = data
         elif gmt_layout.is_old(data):
             converted = gmt_layout.old_to_new_semantic(data)
@@ -1163,8 +1253,9 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                     members = 0
                 report["mas"][source.name] = {"reused": True, "written": members}
             else:
-                report["mas"][source.name] = convert_mas(source, destination,
-                                                         limit=limit, jobs=jobs)
+                report["mas"][source.name] = convert_mas(
+                    source, destination, limit=limit, jobs=jobs,
+                    vrl_template=_gtr2_track_template())
             gtr_names.append(destination.name)
             gtr_paths.append(destination)
     finally:
@@ -1205,6 +1296,13 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 report["configs"].append(path.name)
     if fallback_used:
         report["parent_config_fallbacks"] = fallback_used
+    if not any(p.is_file() and p.suffix.lower() == ".gdb"
+               for p in target.iterdir()):
+        gdb_name = f"{name or layout.name}.gdb"
+        (target / gdb_name).write_bytes(
+            _synthesize_minimal_gdb(name or layout.name))
+        report["configs"].append(gdb_name)
+        report["gdb_synthesized"] = gdb_name
 
     if source_scn is None and scn_text is None:
         packed = next((p for p in sorted(target.iterdir())
@@ -1236,6 +1334,9 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             else "embedded_scn" if embedded_scene is not None
             else "synthesized")
     trk = _rewrite_trk_meshfiles(trk)
+    trk, group_strip = _strip_scn_groups(trk)
+    if group_strip["groups"] or group_strip["links"]:
+        report["trk_groups_stripped"] = group_strip
     trk, skybox_normalized = _normalize_track_skybox(trk)
     if skybox_normalized:
         report["skybox_normalization"] = {
@@ -1245,6 +1346,8 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     report["trk"] = trk_path.name
     report["material_disambiguation"] = _disambiguate_track_materials(
         trk, gtr_paths)
+    report["track_template_textures"] = _ship_track_template_textures(
+        Path(target))
     if resolve_textures:
         import track_material_closure as tmc
         roots = ([Path(p) for p in texture_source_roots]
@@ -1275,7 +1378,8 @@ def main(argv=None) -> int:
     ap.add_argument("--resolve-textures", action="store_true",
                     help="resolve missing active texture refs from same-title "
                          "source archives / documented same-role fallback map")
-    ap.add_argument("--texture-source-root", action="append", default=None,
+    ap.add_argument("--texture-source-root", action="append", dest="texture_source_roots",
+                    default=None,
                     help="read-only root searched by --resolve-textures "
                          "(repeatable; default: location parent)")
     ap.add_argument("--content-dir", default=None,

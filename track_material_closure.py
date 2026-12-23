@@ -469,6 +469,40 @@ def resolve_package_active_textures(
                     'fidelity_caveat': 'same-family counter-suffix source alias',
                 })
                 continue
+        # 2b) package-local counter-suffix alias or same-stem image sibling
+        if not candidates and not alias_hit:
+            pkg_alias = next((a for a in _alias_names(display_name)
+                              if a in texture_index), None)
+            if pkg_alias:
+                pending_remaps[name_lower] = {
+                    'target': pkg_alias.upper(),
+                    'target_basename': pkg_alias,
+                    'rationale': 'package same-family counter-suffix texture',
+                    'fidelity_caveat': 'same-family counter-suffix alias',
+                    'display_name': display_name,
+                    'occurrences': len(by_name[name_lower]),
+                }
+                continue
+            stem = os.path.splitext(display_name)[0].lower()
+            ext_order = ('.dds', '.tga', '.bmp', '.png', '.jpg', '.jpeg')
+            siblings = sorted(
+                (os.path.splitext(n)[1].lower(), n)
+                for n in texture_index
+                if is_image_name(n) and os.path.splitext(n)[0].lower() == stem)
+            siblings.sort(key=lambda e: ext_order.index(e[0])
+                          if e[0] in ext_order else len(ext_order))
+            if siblings:
+                target = siblings[0][1]
+                pending_remaps[name_lower] = {
+                    'target': target.upper(),
+                    'target_basename': target,
+                    'rationale': 'package same-stem texture with another '
+                                 'image extension',
+                    'fidelity_caveat': 'same material texture, extension alias',
+                    'display_name': display_name,
+                    'occurrences': len(by_name[name_lower]),
+                }
+                continue
         if candidates:
             by_hash: dict[str, list] = {}
             for c in candidates:

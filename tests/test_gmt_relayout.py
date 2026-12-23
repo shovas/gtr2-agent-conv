@@ -189,6 +189,23 @@ class GmtRelayoutTest(unittest.TestCase):
         self.assertEqual(g.mesh_count, 1)
         self.assertEqual(g.tail, gf.parse_gmt("in.gmt", data).tail)
 
+    def test_relayout_small_template_with_many_meshes(self):
+        samples = _samples()
+        if "GOALPOST.GMT" not in samples:
+            self.skipTest("GOALPOST.GMT sample not present")
+        import copy
+        data, _ = samples["GOALPOST.GMT"]
+        g = gf.parse_gmt("GOALPOST.GMT", data)
+        g.meshes = [copy.deepcopy(g.meshes[0]) for _ in range(80)]
+        self.assertGreater(g.mesh_first + len(g.meshes) * 108, len(g.original))
+        table_a = bytes(range(36)) * 80
+        out = gf.relayout_gmt(g, table_a=table_a)
+        g2 = gf.parse_gmt("many.gmt", out)
+        self.assertEqual(g2.mesh_count, 80)
+        pairs = struct.unpack_from("<8I", out, 0x16C)
+        self.assertEqual(pairs[2], 80)
+        self.assertEqual(pairs[4:6], (0, 0))
+
     def test_relayout_rejects_inconsistent_blobs(self):
         samples = _samples()
         if "GOALPOST.GMT" not in samples:

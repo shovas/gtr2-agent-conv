@@ -46,6 +46,73 @@ class TrackToGtr2FallbackTest(unittest.TestCase):
                           (target / "Shared.AIW").read_text("latin-1"))
             self.assertTrue((target / "LayoutA.trk").is_file())
 
+    def test_mts_track_member_uses_track_template_and_expands_small_template(self):
+        from corpus_paths import CORPUS_ROOT
+        arc = CORPUS_ROOT / "F12002/Season02/Tracks/Hungary/Hungary.MAS"
+        if not arc.is_file():
+            self.skipTest("F12002 Hungary source archive not present")
+        tpl = track_to_gtr2._gtr2_track_template()
+        if not tpl:
+            self.skipTest("stock GTR2 track template not present")
+        entries = mas_tool.read_archive(str(arc))[1]
+        entry = next((e for e in entries
+                      if e.name.upper() == "GARAGEBLDG01.MTS"), None)
+        if entry is None:
+            self.skipTest("GARAGEBLDG01.MTS not present")
+        out = track_to_gtr2._convert_member_bytes(
+            "GARAGEBLDG01.gmt", entry.data, tpl)
+        self.assertIsNotNone(out)
+        parsed = gmt_format.parse_gmt("GARAGEBLDG01.gmt", data=out)
+        # 19 source submeshes exceed the small track template's own mesh table.
+        self.assertEqual(len(parsed.meshes), 19)
+        self.assertEqual(parsed.materials[0].name, "BLDGWHT")
+        self.assertEqual([s.name for s in parsed.materials[0].stages][:3],
+                         ["L0NOLIGHTING", "L1USEVERTEXONLY", "L2DIFFUSET0"])
+        self.assertEqual(struct.unpack_from("<8I", out, 0x16C)[2:6],
+                         (sum(m.record.index_count // 3 for m in parsed.meshes),
+                          struct.unpack_from("<I", out, 0x16C + 12)[0], 0, 0))
+
+    def test_scn_group_and_link_stripped_preserving_instances(self):
+        src = (
+            "CUBEASF\r\n"
+            "GroupMethod=LinkSingle\r\n"
+            "Instance=A\r\n"
+            "{\r\n  MeshFile=A.gmt CollTarget=True HATTarget=True\r\n}\r\n"
+            "Group=Group04\r\n"
+            "{\r\n  Instance=A\r\n  Link=Group05\r\n}\r\n"
+            "Group=Group05\r\n"
+            "{\r\n  Instance=A\r\n  Link=Group04\r\n}\r\n"
+        )
+        out, stats = track_to_gtr2._strip_scn_groups(src)
+        self.assertEqual(stats, {"groups": 2, "links": 0})
+        self.assertIn("MeshFile=A.gmt", out)
+        self.assertIn("Instance=A", out)
+        self.assertNotIn("Group=", out)
+        self.assertNotIn("Link=", out)
+        # Links inside a malformed group-less line are also stripped.
+        out2, stats2 = track_to_gtr2._strip_scn_groups(
+            "Instance=B\r\n  Link=Group04\r\n")
+        self.assertEqual(stats2, {"groups": 0, "links": 1})
+        self.assertEqual(out2, "Instance=B\r\n")
+
+    def test_missing_gdb_synthesized_for_menu_resolution(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            loc = base / "Locations" / "NoGdbTrack"
+            loc.mkdir(parents=True)
+            (loc / "NoGdbTrack.AIW").write_text(AIW, encoding="latin-1")
+            (loc / "NoGdbTrack.SCN").write_text(SCN, encoding="latin-1")
+            target = base / "Target" / "NoGdbTrack"
+            report = track_to_gtr2.build(loc, loc, target, name="NoGdbTrack",
+                                         jobs=1)
+            self.assertEqual(report.get("gdb_synthesized"), "NoGdbTrack.gdb")
+            self.assertIn("NoGdbTrack.gdb", report["configs"])
+            gdb = (target / "NoGdbTrack.gdb").read_text("latin-1")
+            self.assertTrue(gdb.splitlines()[1] == "NoGdbTrack")
+            self.assertIn("SettingsFolder = NoGdbTrack", gdb)
+            self.assertIn("Filter Properties = *", gdb)
+
     def test_prefixed_mts_versioned_header_beats_embedded_marker(self):
         """Prefixed 4.01 files may contain an earlier unversioned marker."""
         import struct

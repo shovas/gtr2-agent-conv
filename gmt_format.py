@@ -660,7 +660,11 @@ def relayout_gmt(g: GmtFile, align: int = 4,
     if table_a is not None and len(table_a) % 36:
         raise ValueError("table_a length must be a multiple of 36")
     count = len(g.meshes)
-    if g.mesh_first < 0x174 or g.mesh_first + count * 108 > len(g.original):
+    # The template may be a small stock mesh (e.g. the track template
+    # XCORNERL1S is 2,500 B) reused for an output with more mesh records than
+    # the template had; mesh records are rewritten below, so only require the
+    # header/name region up to mesh_first to exist and zero-extend as needed.
+    if g.mesh_first < 0x174 or g.mesh_first > len(g.original):
         raise ValueError("invalid mesh table location")
     if align < 1 or (align & (align - 1)) != 0:
         raise ValueError("align must be a positive power of two")
@@ -686,7 +690,7 @@ def relayout_gmt(g: GmtFile, align: int = 4,
                      else g.mesh_first + count * 108)
         preserve_end = (max(g.mesh_first + count * 108, cursor)
                         if data_start is not None else g.mesh_first)
-    if preserve_end > len(g.original):
+    if data_start is not None and preserve_end > len(g.original):
         raise ValueError("data_start beyond original file")
     for m in g.meshes:
         rec = list(m.record.raw)
@@ -740,7 +744,8 @@ def relayout_gmt(g: GmtFile, align: int = 4,
     cursor = obj_off + len(g.tail)
 
     out = bytearray(cursor)
-    out[:preserve_end] = g.original[:preserve_end]
+    copy_end = min(preserve_end, len(g.original))
+    out[:copy_end] = g.original[:copy_end]
     struct.pack_into("<II16s", out, 0, obj_off, g.flags, g.magic)
     out[0x18:0x16C] = g.header_18_16c[:0x154].ljust(0x154, b"\x00")
     struct.pack_into("<II", out, 0x16C, count, g.mesh_first)

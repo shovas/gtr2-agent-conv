@@ -687,10 +687,14 @@ def build_material_tail(base, materials: list[dict]) -> bytes | None:
     for material in materials:
         raw = bytearray(template_raw)
         put(raw, 0, 64, material.get("name") or "MATERIAL")
-        textures = [x for x in material.get("textures") or [] if x]
+        # Only patch image texture slots with image-valued source textures;
+        # non-image slots (e.g. F1-era .BIK video billboards) keep the valid
+        # template texture so the material resolves in GTR2.
+        textures = [x for x in material.get("textures") or []
+                    if x and x.lower().endswith(_MTS_IMAGE_EXTS)]
         for idx, (off, cap) in enumerate(image_slots):
-            put(raw, off, cap,
-                textures[idx] if idx < len(textures) else "MATH")
+            if idx < len(textures):
+                put(raw, off, cap, textures[idx])
         raws.append(bytes(raw))
     header = bytearray(base.tail[:8].ljust(8, b"\x00"))
     struct.pack_into("<I", header, 4, len(raws))
