@@ -135,6 +135,14 @@ path, Wine 11.22). Source corpus: `../isimotor/SportsCarGtUsa`
    after `call 0x5E6C40(entry+4)`: `[ebx+0x188]` is a manager, `+0x26c`
    a sub-object that is NULL. Next: RE `0x5E6C40` and the `+0x188` object
    to identify which sub-object the entry initializes.
+   Further structural finding: the bytes between the four header pairs
+   (`0x18C`) and the mesh record are `8 zero bytes + a 32-byte mesh-name
+   string ("XCornerL1S") + 92 zeros` (132 bytes total). Converted GMTs omit
+   this name table entirely (their record starts at `0x174`), so the mesh
+   has no internal name - a strong candidate for the material global/local
+   mismatch and the NULL sub-object. Next: transplant converted content
+   into the stock file's exact layout (same blob sizes) with the name set
+   to the TRK-referenced mesh name, or RE `0x5E6C40`/`0x607C80`.
    Note `write_gmt` preserves unmodeled regions from the original file
    (stream bytes are NOT rewritten from the parsed object); byte-patch
    mutants directly when testing those.
