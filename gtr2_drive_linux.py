@@ -1523,7 +1523,16 @@ def main():
             lat_pit=track.lateral(track.pit[pit_k],x,z) if not pitless else 0.0
             if t['rpm']<400 and speed<0.2:
                 stall_t+=0.05
-                if stall_t>6.0:
+                if stall_t>2.0 and stall_t < 8.0 and int(stall_t*10) % 20 == 0:
+                    # try restart (clutch in, ignition+starter)
+                    set_key('q',True); keys_flush(); time.sleep(0.1)
+                    set_key('w',True); keys_flush(); time.sleep(0.05)
+                    set_key('s',True); keys_flush(); time.sleep(0.6)
+                    set_key('s',False); set_key('w',False); keys_flush()
+                    apply_pedals(0.2,0,0.8); time.sleep(0.3)
+                    t=_read_or_fail('stall_restart'); upd_yawrate(t['yaw'],0.02)
+                    x,z=t['pos'][0],t['pos'][2]; speed=t['speed']
+                if stall_t>10.0:
                     print(f't={now():.1f} ABORT stalled phase={phase}',flush=True)
                     print(f'FAILURE reason=stalled phase={phase} pos=({x:.1f},{z:.1f})',flush=True); break
             else:
