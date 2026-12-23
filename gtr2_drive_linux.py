@@ -1701,11 +1701,11 @@ def main():
                     cmd = max(cmd, 0.25)
                 elif lat_here > 0.5 * corr['half_width']:
                     cmd = min(cmd, -0.25)
-            # targeted Barcelona pit choke (k~160-175): keep left/inside
-            if phase == 'pit' and pit_k is not None and 155 <= pit_k <= 180:
-                if lat_here < -0.5:
-                    cmd = max(cmd, 0.35)
-                cap = min(cap, 4.5)
+            # targeted Barcelona pit choke (k~164-172): keep left/inside
+            if phase == 'pit' and pit_k is not None and 164 <= pit_k <= 172:
+                if lat_here < -0.3:
+                    cmd = max(cmd, 0.45)
+                cap = min(cap, 4.0)
             if phase in ('box','merge','pit'):
                 # rate-limit steering to reduce oscillation in narrow pit
                 max_delta = 0.06
