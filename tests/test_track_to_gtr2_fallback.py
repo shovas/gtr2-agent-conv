@@ -109,9 +109,17 @@ class TrackToGtr2FallbackTest(unittest.TestCase):
             self.assertEqual(report.get("gdb_synthesized"), "NoGdbTrack.gdb")
             self.assertIn("NoGdbTrack.gdb", report["configs"])
             gdb = (target / "NoGdbTrack.gdb").read_text("latin-1")
-            self.assertTrue(gdb.splitlines()[1] == "NoGdbTrack")
+            self.assertEqual(gdb.splitlines()[0], "NoGdbTrack")
             self.assertIn("SettingsFolder = NoGdbTrack", gdb)
-            self.assertIn("Filter Properties = *", gdb)
+            self.assertIn("AI Vehicle Filter = NoGdbTrack", gdb)
+            if track_to_gtr2._gtr2_gdb_template():
+                # Stock-key-complete GDB avoids the 0x51d61f monitor crash.
+                self.assertIn("PitOrder", gdb)
+                self.assertIn("NumberSharingPit", gdb)
+                self.assertIn("TestDayDay =", gdb)
+                self.assertIn("Max Vehicles =", gdb)
+                self.assertNotIn("Filter Properties", gdb)
+                self.assertNotIn("3Anderstorp", gdb)
 
     def test_prefixed_mts_versioned_header_beats_embedded_marker(self):
         """Prefixed 4.01 files may contain an earlier unversioned marker."""

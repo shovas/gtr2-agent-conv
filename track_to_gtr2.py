@@ -650,17 +650,80 @@ def _normalize_aiw_sentinel_waypoint(text: str) -> tuple[str, dict | None]:
     }
 
 
-def _synthesize_minimal_gdb(track_name: str) -> bytes:
-    """Build a minimal GTR2 GDB when a source layout ships none.
+_GDB_TEMPLATE: str | None = None
+
+
+def _gtr2_gdb_template() -> str | None:
+    """Read a stock GTR2 GDB as a schema/default-value template."""
+    global _GDB_TEMPLATE
+    if _GDB_TEMPLATE is None:
+        from corpus_paths import CORPUS_ROOT
+        path = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Locations"
+                / "Anderstorp" / "3Anderstorp.gdb")
+        _GDB_TEMPLATE = (path.read_text(encoding="latin-1")
+                         if path.is_file() else "")
+    return _GDB_TEMPLATE or None
+
+
+def _format_gdb_length(lap_length_m: float | None) -> str:
+    if not lap_length_m or lap_length_m <= 0:
+        return "0.000 mi/0.000 km"
+    return (f"{lap_length_m / 1609.344:.3f} mi/"
+            f"{lap_length_m / 1000.0:.3f} km")
+
+
+def _synthesize_gdb(track_name: str,
+                    lap_length_m: float | None = None) -> bytes:
+    """Build a stock-key-complete GDB when a source layout ships none.
 
     GTR2 Race Weekend resolves a track only when the GDB top-level block
-    matches the installed track folder/TRK stem; ``Filter Properties = *``
-    registers the circuit in standard menus. Used for F1 2002 layouts that
-    ship SCN/TRK-less configs without a GDB.
+    matches the installed track folder/TRK stem, and the monitor/session UI
+    requires the stock GDB key set (a minimal block caused the static
+    ``0x51d61f`` null monitor-slot crash on F1 2002 Hungary, 2026-12-23).
+    Reuse a stock GDB template's key/section layout with track identity
+    fields replaced; fall back to a minimal block if no template present.
     """
     block = re.sub(r"[^A-Za-z0-9_.-]+", "_", track_name).strip("_") or "Track"
+    template = _gtr2_gdb_template()
+    if template:
+        lines = template.splitlines(keepends=True)
+        out: list[str] = []
+        replaced_block = False
+        for line in lines:
+            stripped = line.strip()
+            if not replaced_block and stripped and not stripped.startswith("//"):
+                ending = line[len(line.rstrip("\r\n")):]
+                out.append(block + ending)
+                replaced_block = True
+                continue
+            rep = None
+            m = re.match(r"(\s*)([A-Za-z0-9_ ]+?)(\s*=\s*)(.*?)(\r?\n)?$", line)
+            if m and m.group(2).strip().lower() in {
+                    "ai vehicle filter", "trackname", "eventname",
+                    "grandprixname", "venuename", "location", "settingsfolder",
+                    "settingscopy", "settingsai", "track record", "length"}:
+                key = m.group(2).strip().lower()
+                if key == "length":
+                    val = _format_gdb_length(lap_length_m)
+                elif key == "track record":
+                    val = "Unknown"
+                elif key == "settingsfolder":
+                    val = block
+                elif key in ("settingscopy", "settingsai"):
+                    val = f"{block}.svm"
+                else:
+                    val = track_name if key != "ai vehicle filter" else block
+                ending = m.group(5) or ""
+                # Preserve inline comments only for unchanged numeric values?
+                # Identity replacements drop trailing comments safely.
+                rep = f"{m.group(1)}{m.group(2)}{m.group(3)}{val}{ending}"
+            if rep is not None:
+                out.append(rep)
+            else:
+                out.append(line)
+        return "".join(out).encode("latin-1")
     lines = [
-        f"// Minimal GDB synthesized for {track_name} (source has no GDB)",
+        f"// Synthesized GDB for {track_name} (source has no GDB)",
         block,
         "{",
         f"  TrackName = {track_name}",
@@ -668,12 +731,17 @@ def _synthesize_minimal_gdb(track_name: str) -> bytes:
         f"  GrandPrixName = {track_name}",
         f"  VenueName = {track_name}",
         f"  Location = {track_name}",
+        f"  Length = {_format_gdb_length(lap_length_m)}",
         f"  SettingsFolder = {block}",
-        "  Filter Properties = *",
         "}",
         "",
     ]
     return "\r\n".join(lines).encode("latin-1")
+
+
+def _synthesize_minimal_gdb(track_name: str) -> bytes:
+    """Backward-compatible alias for the stock-key GDB synthesizer."""
+    return _synthesize_gdb(track_name)
 
 
 def _convert_member_bytes(name: str, data: bytes,
@@ -1299,10 +1367,21 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     if not any(p.is_file() and p.suffix.lower() == ".gdb"
                for p in target.iterdir()):
         gdb_name = f"{name or layout.name}.gdb"
+        lap_length_m = None
+        for aiw in sorted(target.glob("*.[Aa][Ii][Ww]")):
+            m = re.search(r"(?m)^\s*lap_length\s*=\s*([0-9.eE+-]+)",
+                          aiw.read_bytes().decode("latin-1", "ignore"))
+            if m:
+                try:
+                    lap_length_m = float(m.group(1))
+                except ValueError:
+                    pass
+                break
         (target / gdb_name).write_bytes(
-            _synthesize_minimal_gdb(name or layout.name))
+            _synthesize_gdb(name or layout.name, lap_length_m))
         report["configs"].append(gdb_name)
         report["gdb_synthesized"] = gdb_name
+        report["gdb_synthesized_lap_length_m"] = lap_length_m
 
     if source_scn is None and scn_text is None:
         packed = next((p for p in sorted(target.iterdir())
