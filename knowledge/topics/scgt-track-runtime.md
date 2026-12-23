@@ -353,9 +353,18 @@ processed when the exception is raised.
   loaded with Restart/no minidump but rendered garbled/near-black
   (atln6 frames mean ~12.9, 58.5% near-black, ~1300 colors vs Barcelona
   cockpit mean 72.3, 6.5% black, 52k colors). So missing skyboxi.gmt root
-  was **not** the render cause (negative result); the garble cause remains
-  open (candidates: other missing track assets/material refs, visibility/
-  camera, or package/search-path issue — untested).
+  was **not** the render cause (negative result).
+- **TRK lighting defaults (2026-12-23, `a769985d`):** SCGT-adapted TRKs
+  kept old View/Fog style and had no `AmbientColor`/`Light`/`GroupMethod`
+  (unlike working converted CampoGrande/Velopark TRKs). Added minimal
+  defaults when missing. Rebuild6 loaded (Restart, no minidump) and mean
+  brightness improved (~40.1, ~2400 colors) but frame remained ~58%
+  near-black — partial improvement, not a render fix. Render cause still
+  open (candidates: SCGT View/DepthCue/ClipPlanes incompatibility, camera
+  position, missing horizon/object visibility, material/texture binding
+  beyond RMBLA — untested). A borrowed Anderstorp `.cam/.ani` caused a
+  null-deref crash (0xC0000005 @ 0, minidump 2026-12-23-011915) — do not
+  reuse stock cam/ani blindly.
 - **Stream-end deviation (observed):** converted single-stream UV meshes
   keep `rec[7]=rec[8]=cursor` from `relayout_gmt` (planner preferred 0);
   TRK01 and the full ATLN4 package load with the cursor values, so no
