@@ -106,6 +106,20 @@ class ScgtTrackToGtr2Test(unittest.TestCase):
         self.assertEqual(resolved, 160)
         self.assertEqual(len(groups), 40)
 
+    def test_normalized_main_view_clears_color_buffer(self):
+        old = ("View=mainview\r\n{\r\n  BGClear=True\r\n"
+               "  ViewFPD=(0.1,0.2,0.3)\r\n"
+               "  ViewFOV=(64.0, 48.0)\r\n"
+               "  View=rearview\r\n  {\r\n    ViewBPD=(1,2,3)\r\n  }\r\n"
+               "}\r\n")
+        out, changed = scgt_track_to_gtr2._normalize_trk_view(old)
+        self.assertTrue(changed)
+        self.assertIn("Clear=True", out)
+        self.assertEqual(out.count("Clear=True"), 2)
+        self.assertNotIn("Clear=False", out)
+        self.assertIn("ClipPlanes=(0.50, 3000.00)", out)
+        self.assertIn("FOV=(64.0, 48.0)", out)
+
     def test_convert_layout_generate_aiw_explicit(self):
         with tempfile.TemporaryDirectory() as td:
             td = Path(td)

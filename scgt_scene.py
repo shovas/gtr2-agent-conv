@@ -387,6 +387,7 @@ def synthesize_gdb_from_scn(scn: dict, block_name: str | None = None) -> bytes |
     # SettingsFolder is the installed track identity used by GTR2 for
     # UserData settings; derive from the block name (folder/.trk stem).
     lines.append(f"  SettingsFolder = {block}")
+    lines.append("  Filter Properties = SCGT *")
     lines.extend(["}", ""])
     return "\r\n".join(lines).encode("latin-1")
 

@@ -86,9 +86,13 @@ def _normals(positions: list[tuple[float, float, float]],
         p, q, r = positions[a], positions[b], positions[c]
         u = [q[k] - p[k] for k in range(3)]
         v = [r[k] - p[k] for k in range(3)]
-        cross = (u[1] * v[2] - u[2] * v[1],
-                 u[2] * v[0] - u[0] * v[2],
-                 u[0] * v[1] - u[1] * v[0])
+        # GTR2 expects face normals oriented as cross(r - p, q - p)
+        # (the same winding used by gmt_layout.triangle_table_a); the old
+        # cross(q - p, r - p) emitted every converted VRL surface normal
+        # inverted/away from sunlight.
+        cross = (v[1] * u[2] - v[2] * u[1],
+                 v[2] * u[0] - v[0] * u[2],
+                 v[0] * u[1] - v[1] * u[0])
         for idx in (a, b, c):
             for k in range(3):
                 accum[idx][k] += cross[k]

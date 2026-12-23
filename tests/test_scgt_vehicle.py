@@ -148,6 +148,7 @@ class ScgtVehicleTest(unittest.TestCase):
         self.assertIn("\r\nATLN4\r\n{", gdb_named)
         self.assertEqual(stt.parse_gdb(gdb_named).values["trackname"],
                          "Road Atlanta")
+        self.assertIn("Filter Properties = SCGT *", gdb_named)
         aiw_text = (
             "[Slot00]\r\nAVPos=(1,2,3)\r\nAVOrient=(0,90,0)\r\n"
             "AVPitPos=(4,2,5)\r\nAVPitOri=(0,89,0)\r\n"

@@ -95,6 +95,18 @@ class VrlToGmtTest(unittest.TestCase):
             out, positions, triangles,
             vrl_to_gmt._normals(positions, triangles)), [])
 
+    def test_normals_match_gtr2_upward_table_a_winding(self):
+        # GTR2 Table A uses cross(v2-v0, v1-v0); vertex normals must agree
+        # with that winding or surfaces face away from the sun.
+        positions = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)]
+        normals = vrl_to_gmt._normals(positions, [(0, 1, 2)])
+        self.assertAlmostEqual(normals[0][0], 0.0)
+        self.assertAlmostEqual(normals[0][1], 0.0)
+        self.assertAlmostEqual(normals[0][2], -1.0)
+        # Reversing the winding flips the normal.
+        flipped = vrl_to_gmt._normals(positions, [(0, 2, 1)])
+        self.assertAlmostEqual(flipped[0][2], 1.0)
+
     def test_vertex_records_use_stock_trailing_sentinel(self):
         # Stock GTR2 vertices end with 0xffffffff (98.7% of 698,570 sampled
         # Anderstorp vertices, rest packed 0xff?????? colours); 0 is not a
