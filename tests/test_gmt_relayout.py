@@ -95,6 +95,13 @@ class GmtRelayoutTest(unittest.TestCase):
             gf.relayout_gmt(g, data_start=table_off, table_a=table_a)
         with self.assertRaises(ValueError):
             gf.relayout_gmt(g, table_a=b"\x00" * 35)
+        # An explicitly empty table still zeros pairs 2-3 and rewrites
+        # pair 4 to the first vertex offset (planner addendum 2026-12-23).
+        out0 = gf.relayout_gmt(gf.parse_gmt("x.gmt", data), table_a=b"")
+        pairs0 = struct.unpack_from("<8I", out0, 0x16C)
+        self.assertEqual(pairs0[2:6], (0, 0, 0, 0))
+        self.assertEqual(pairs0[6], 0)
+        self.assertEqual(pairs0[7], gf.parse_gmt("x.gmt", out0).meshes[0].record.vertex_offset)
 
     def test_relayout_real_variants_roundtrip(self):
         samples = _samples()

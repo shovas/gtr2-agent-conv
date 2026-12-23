@@ -727,6 +727,7 @@ def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
             material_tail = build_material_tail(base, source_materials)
     use_source_materials = material_tail is not None
     meshes = []
+    table_parts = []
     for sub, triangles in zip(submeshes, per_sub_faces):
         if not triangles:
             continue
@@ -743,6 +744,11 @@ def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
         record[10] = len(triangles) * 3
         record[11] = 0
         stream = b"".join(bytes(4) + struct.pack("<2f", u, v) + bytes(20) for u, v in tex)
+        # Per-submesh Table A (mesh_index = appended mesh ordinal); the
+        # concatenated records are written by relayout_gmt(table_a=...).
+        import gmt_layout
+        table_parts.append(gmt_layout.triangle_table_a(
+            verts, triangles, len(meshes)))
         meshes.append(gmt_format.GmtMesh(
             record=gmt_format.GmtMeshRecord(raw=record),
             vertex_data=vrl_to_gmt._vertex_blob(verts, norms),
@@ -757,6 +763,9 @@ def cube_scene_to_gtr2_gmt(data: bytes, template: bytes) -> bytes | None:
         meshes=meshes, tail=material_tail if use_source_materials else base.tail,
         materials=base.materials)
     try:
+        if base.mesh_first >= 0x18C:
+            return gmt_format.relayout_gmt(
+                assembled, table_a=b"".join(table_parts))
         return gmt_format.relayout_gmt(assembled)
     except (ValueError, struct.error):
         return None

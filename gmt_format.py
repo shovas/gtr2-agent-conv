@@ -671,14 +671,16 @@ def relayout_gmt(g: GmtFile, align: int = 4,
     records: list[list[int]] = []
     blobs: list[tuple[int, bytes]] = []
     table_a_off = 0
-    if table_a:
+    if table_a is not None:
         # Generated Table A sits right after the mesh table, before the
         # vertex blobs (stock order); pair 3 (Table B) is zeroed below.
+        # An explicitly empty table still rewrites pairs 2-4 (count 0).
         preserve_end = g.mesh_first + count * 108
         cursor = pad(preserve_end)
-        table_a_off = cursor
-        blobs.append((table_a_off, struct.pack("<I", 0) + table_a))
-        cursor += 4 + len(table_a)
+        if table_a:
+            table_a_off = cursor
+            blobs.append((table_a_off, struct.pack("<I", 0) + table_a))
+            cursor += 4 + len(table_a)
     else:
         cursor = pad(data_start if data_start is not None
                      else g.mesh_first + count * 108)
@@ -742,10 +744,11 @@ def relayout_gmt(g: GmtFile, align: int = 4,
     struct.pack_into("<II16s", out, 0, obj_off, g.flags, g.magic)
     out[0x18:0x16C] = g.header_18_16c[:0x154].ljust(0x154, b"\x00")
     struct.pack_into("<II", out, 0x16C, count, g.mesh_first)
-    if table_a:
-        struct.pack_into("<II", out, 0x174, len(table_a) // 36, table_a_off)
+    if table_a is not None:
+        struct.pack_into("<II", out, 0x174, len(table_a) // 36,
+                         table_a_off if table_a else 0)
         struct.pack_into("<II", out, 0x17C, 0, 0)
-    if (data_start is not None or table_a) and records:
+    if (data_start is not None or table_a is not None) and records:
         # Vertex-base pair: stock files carry (0, first vertex offset).
         struct.pack_into("<II", out, 0x184, 0, records[0][4])
     for i, rec in enumerate(records):

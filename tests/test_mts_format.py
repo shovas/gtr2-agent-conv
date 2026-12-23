@@ -218,6 +218,18 @@ class MtsFormatTest(unittest.TestCase):
                     parsed = gmt_format.parse_gmt("converted.gmt", out)
                     self.assertGreater(parsed.meshes[0].record.vertex_count, 0,
                                        entry.name)
+                    if converted == 0 and parsed.mesh_first >= 0x18C:
+                        # Generated Table A: global count == total triangles,
+                        # Table B (0,0), pair 4 = first vertex offset.
+                        import struct as _st
+                        pairs = _st.unpack_from("<8I", out, 0x16C)
+                        total_tri = sum(m.record.index_count // 3
+                                         for m in parsed.meshes)
+                        self.assertEqual(pairs[2], total_tri, entry.name)
+                        self.assertEqual(pairs[4:6], (0, 0), entry.name)
+                        self.assertEqual(pairs[7],
+                                         parsed.meshes[0].record.vertex_offset,
+                                         entry.name)
                     converted += 1
                     if converted >= 20:
                         break
