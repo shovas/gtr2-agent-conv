@@ -261,7 +261,8 @@ class TrackAuditHarnessTest(unittest.TestCase):
             self.assertEqual(res["conversion"]["instances_emitted"], 257)
             self.assertEqual(res["conversion"]["aiw_status"],
                              "blocked_old_schema")
-            self.assertEqual(res["audit"]["trk_mesh_refs"], 257)
+            # skybox normalization adds skybox mesh refs
+            self.assertEqual(res["audit"]["trk_mesh_refs"], 267)
             self.assertEqual(res["audit"]["gmt_sampled"], 2)
             self.assertEqual(res["audit"]["problem_count"], 0)
             self.assertIn("texture_refs_sampled", res["audit"])

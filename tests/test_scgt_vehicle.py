@@ -375,8 +375,9 @@ class ScgtVehicleTest(unittest.TestCase):
             audit = track_package_report.audit_package(
                 target, sample_gmt=2)
             self.assertEqual(audit["trks"], 1)
-            self.assertEqual(audit["trk_refs"], 2)
-            self.assertEqual(audit["trk_mesh_refs"], 257)
+            # skybox normalization adds skies_north.gtr MAS ref + skybox mesh refs
+            self.assertEqual(audit["trk_refs"], 3)
+            self.assertEqual(audit["trk_mesh_refs"], 267)
             self.assertEqual(audit["missing_trk_meshes"], [])
             self.assertEqual(audit["missing_mas"], [])
             self.assertEqual(audit["gdb_files"], 1)
