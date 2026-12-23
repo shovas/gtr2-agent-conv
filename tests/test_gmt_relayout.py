@@ -67,6 +67,35 @@ class GmtRelayoutTest(unittest.TestCase):
             self.assertEqual(b.vertex_data, a.vertex_data)
             self.assertEqual(b.index_data, a.index_data)
 
+    def test_relayout_table_a_generates_header_pairs(self):
+        # Generated Table A: 4-byte zero lead at pair-2 offset right after
+        # the mesh table, Table B (0,0), vertex blobs after the table,
+        # pair 4 = first vertex offset. Mutually exclusive with data_start.
+        samples = _samples()
+        if not samples:
+            self.skipTest("GTR2 GMT archives not present")
+        data = samples["GOALPOST.GMT"][0] if "GOALPOST.GMT" in samples \
+            else next(iter(samples.values()))[0]
+        g = gf.parse_gmt("x.gmt", data)
+        table_a = bytes(range(36)) * 3
+        out = gf.relayout_gmt(g, table_a=table_a)
+        after = struct.unpack_from("<8I", out, 0x16C)
+        table_off = g.mesh_first + g.mesh_count * 108
+        self.assertEqual(after[2:4], (3, table_off))
+        self.assertEqual(after[4:6], (0, 0))
+        self.assertEqual(struct.unpack_from("<I", out, table_off)[0], 0)
+        self.assertEqual(out[table_off + 4:table_off + 4 + len(table_a)], table_a)
+        self.assertEqual(after[6], 0)
+        self.assertEqual(after[7], table_off + 4 + len(table_a))
+        g2 = gf.parse_gmt("x.gmt", out)
+        for a, b in zip(g.meshes, g2.meshes):
+            self.assertEqual(b.vertex_data, a.vertex_data)
+            self.assertEqual(b.index_data, a.index_data)
+        with self.assertRaises(ValueError):
+            gf.relayout_gmt(g, data_start=table_off, table_a=table_a)
+        with self.assertRaises(ValueError):
+            gf.relayout_gmt(g, table_a=b"\x00" * 35)
+
     def test_relayout_real_variants_roundtrip(self):
         samples = _samples()
         if not samples:

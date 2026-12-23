@@ -16,7 +16,7 @@ Maintain three testing tiers with strict execution policies:
 - **Normal (785 tests in 87 modules, loader-authoritative after removing retired tests):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (1,401 tests in 116 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-21 after removing retired tests. Full rerun explicit-only).**
+- **Full (1,403 tests in 116 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-23 after adding Table A generation tests. Full rerun explicit-only).**
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.

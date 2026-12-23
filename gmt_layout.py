@@ -125,6 +125,42 @@ def gsc_member_to_gtr2(encrypted: bytes) -> bytes | None:
     return old_to_new_semantic(decoded["data"])
 
 
+def triangle_table_a(positions, triangles, mesh_index: int = 0) -> bytes:
+    """Build GTR2 Table A records (36 bytes/triangle) for ``triangles``.
+
+    Record format verified against stock XCORNERL1S.GMT (header pair 2
+    points at a 4-byte zero lead, records follow at +4): three u16 vertex
+    indices, a zero u16, mesh index, zero u32, then plane constant,
+    centroid xyz and bounding radius as f32. The plane normal uses the
+    engine convention cross(v2-v0, v1-v0); the constant is n.centroid.
+    """
+    out = bytearray()
+    for face in triangles:
+        a, b, c = (positions[i] for i in face)
+        cx = (a[0] + b[0] + c[0]) / 3.0
+        cy = (a[1] + b[1] + c[1]) / 3.0
+        cz = (a[2] + b[2] + c[2]) / 3.0
+        ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+        vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
+        nx = vy * uz - vz * uy
+        ny = vz * ux - vx * uz
+        nz = vx * uy - vy * ux
+        nlen = (nx * nx + ny * ny + nz * nz) ** 0.5
+        if nlen > 1e-12:
+            nx, ny, nz = nx / nlen, ny / nlen, nz / nlen
+        else:
+            nx = ny = nz = 0.0
+        plane_d = nx * cx + ny * cy + nz * cz
+        radius = max(
+            ((p[0] - cx) ** 2 + (p[1] - cy) ** 2 + (p[2] - cz) ** 2) ** 0.5
+            for p in (a, b, c)
+        )
+        out += struct.pack(
+            "<4H2I5f", face[0], face[1], face[2], 0,
+            mesh_index, 0, plane_d, cx, cy, cz, radius)
+    return bytes(out)
+
+
 def old_to_new_semantic(data: bytes) -> bytes:
     """Convert an old-layout GMT to new layout with decoded geometry.
 
@@ -194,31 +230,8 @@ def old_to_new_semantic(data: bytes) -> bytes:
         # ray/collision helpers.  Each 36-byte record carries three u16 vertex
         # indices, mesh index (rewritten to entry pointer on load), a Table-B
         # plane index, plane constant, centroid xyz and bounding radius.
-        positions = sub["positions"]
-        for face in sub["faces"]:
-            a, b, c = (positions[i] for i in face)
-            cx = (a[0] + b[0] + c[0]) / 3.0
-            cy = (a[1] + b[1] + c[1]) / 3.0
-            cz = (a[2] + b[2] + c[2]) / 3.0
-            ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
-            vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
-            # Engine face normal uses cross(v2-v0, v1-v0).
-            nx = vy * uz - vz * uy
-            ny = vz * ux - vx * uz
-            nz = vx * uy - vy * ux
-            nlen = (nx * nx + ny * ny + nz * nz) ** 0.5
-            if nlen > 1e-12:
-                nx, ny, nz = nx / nlen, ny / nlen, nz / nlen
-            else:
-                nx = ny = nz = 0.0
-            plane_d = nx * cx + ny * cy + nz * cz
-            radius = max(
-                ((p[0] - cx) ** 2 + (p[1] - cy) ** 2 + (p[2] - cz) ** 2) ** 0.5
-                for p in (a, b, c)
-            )
-            table_a += struct.pack(
-                "<4H2I5f", face[0], face[1], face[2], 0,
-                mesh_index, 0, plane_d, cx, cy, cz, radius)
+        # Engine face normal uses cross(v2-v0, v1-v0) (see triangle_table_a).
+        table_a += triangle_table_a(sub["positions"], sub["faces"], mesh_index)
 
     tri_count = len(table_a) // 36
     tri_offset = cursor

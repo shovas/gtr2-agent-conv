@@ -41,22 +41,59 @@ class VrlToGmtTest(unittest.TestCase):
         positions = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (1.0, 1.0, 0.0)]
         triangles = [(0, 1, 2), (1, 3, 2)]
         out = vrl_to_gmt.build_gmt(positions, triangles, template)
-        tp = struct.unpack_from("<8I", template, 0x16C)
         op = struct.unpack_from("<8I", out, 0x16C)
         self.assertEqual(op[0:2], (1, base.mesh_first))
-        self.assertEqual(op[2:6], tp[2:6])          # Table A/B untouched
-        self.assertEqual(op[6], 0)                    # vertex-base count
-        self.assertEqual(op[7], base.meshes[0].record.raw[4])
-        # Preserved region: everything before the mesh table except the
-        # obj-list offset (offset 0) and pair 4 (0x184), which are rewritten.
-        self.assertEqual(out[8:0x184], template[8:0x184])
-        self.assertEqual(out[0x18C:base.mesh_first],
-                         template[0x18C:base.mesh_first])
+        if base.mesh_first >= 0x18C:
+            # Generated Table A: count == triangles, records at offset+4
+            # right after the mesh record; Table B count 0; vertex block
+            # follows the table (pair 4 = first vertex offset).
+            self.assertEqual(op[2], len(triangles))
+            self.assertEqual(op[3], base.mesh_first + 108)
+            self.assertEqual(op[4:6], (0, 0))
+            self.assertEqual(op[6], 0)                    # vertex-base count
+            self.assertEqual(op[7], op[3] + 4 + len(triangles) * 36)
+            self.assertEqual(vrl_to_gmt.verify_table_a(out, positions, triangles), [])
+            self.assertEqual(out[8:0x174], template[8:0x174])
+            self.assertEqual(out[0x18C:base.mesh_first],
+                             template[0x18C:base.mesh_first])
+        else:
+            tp = struct.unpack_from("<8I", template, 0x16C)
+            self.assertEqual(op[2:6], tp[2:6])          # Table A/B untouched
+            self.assertEqual(op[6], 0)                    # vertex-base count
+            self.assertEqual(op[7], base.meshes[0].record.raw[4])
+            self.assertEqual(out[8:0x184], template[8:0x184])
+            self.assertEqual(out[0x18C:base.mesh_first],
+                             template[0x18C:base.mesh_first])
         g2 = vrl_to_gmt.gmt_format.parse_gmt("o.gmt", data=out)
         self.assertEqual(len(g2.meshes), 1)
         self.assertEqual(len(g2.meshes[0].vertex_data), 4 * 32)
         self.assertEqual(g2.meshes[0].record.raw[10], 6)
         self.assertEqual(g2.tail, base.tail)
+
+    def test_build_gmt_generates_table_a_for_large_mesh(self):
+        # Regression: template Table A (4 records) used to be preserved
+        # verbatim, so meshes unlike the 8v/4tri template carried stale
+        # counts/indices. A 120-vertex/39-triangle mesh must get its own
+        # Table A (planner synthetic probe, 2026-12-22).
+        import struct
+        template = _stock_template()
+        if not template:
+            self.skipTest("GTR2 GMT archives not present")
+        base = vrl_to_gmt.gmt_format.parse_gmt("t.gmt", data=template)
+        if base.mesh_first < 0x18C:
+            self.skipTest("template mesh_first too small for header pairs")
+        positions = [(float(i % 12), float(i // 12), float(i)) for i in range(120)]
+        triangles = [(i, i + 1, i + 2) for i in range(0, 117, 3)]
+        self.assertEqual(len(triangles), 39)
+        out = vrl_to_gmt.build_gmt(positions, triangles, template)
+        op = struct.unpack_from("<8I", out, 0x16C)
+        self.assertEqual(op[2], 39)
+        self.assertEqual(op[3], base.mesh_first + 108)
+        self.assertEqual(op[7], op[3] + 4 + 39 * 36)
+        self.assertEqual(vrl_to_gmt.verify_table_a(out, positions, triangles), [])
+        self.assertEqual(vrl_to_gmt.verify_gmt_geometry(
+            out, positions, triangles,
+            vrl_to_gmt._normals(positions, triangles)), [])
 
     def test_vertex_records_use_stock_trailing_sentinel(self):
         # Stock GTR2 vertices end with 0xffffffff (98.7% of 698,570 sampled

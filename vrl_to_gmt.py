@@ -26,6 +26,7 @@ import sys
 from pathlib import Path
 
 import gmt_format
+import gmt_layout
 import simbin_text_tool as stt
 
 
@@ -163,11 +164,16 @@ def build_gmt(positions: list[tuple[float, float, float]],
         index_data=indices,
         stream2_data=stream,
     )
-    # Keep the template's stock layout base. Header pairs 2-4 at 0x16C, the
-    # Table A/B data and the mesh-name region in front of the first vertex
-    # block are what the GTR2 loader requires: converted content inside a
-    # stock layout loads to the monitor, while the old compact layout
-    # (mesh_first=0x174, record overwriting pairs 2-4) crashes the loader.
+    # Keep the template's stock layout base. Header pairs 2-4 at 0x16C and
+    # the mesh-name region in front of the first vertex block are what the
+    # GTR2 loader requires: converted content inside a stock layout loads
+    # to the monitor, while the old compact layout (mesh_first=0x174,
+    # record overwriting pairs 2-4) crashes the loader. Table A is now
+    # generated per converted triangle (36-byte records; the template's
+    # stale Table A only matched 8v/4tri meshes such as XPITIN) and Table
+    # B is count 0, as in the runtime-proven gmt_layout writer. Fall back
+    # to the preserved-template-tables path only for synthetic templates
+    # whose mesh_first cannot carry header pairs 2-4 at all.
     output = gmt_format.GmtFile(
         source_path=Path("converted.gmt"),
         original=template,
@@ -180,6 +186,9 @@ def build_gmt(positions: list[tuple[float, float, float]],
         tail=base.tail,
         gaps=b"",
     )
+    if base.mesh_first >= 0x18C:
+        table_a = gmt_layout.triangle_table_a(positions, triangles, 0)
+        return gmt_format.relayout_gmt(output, table_a=table_a)
     return gmt_format.relayout_gmt(
         output, data_start=base.meshes[0].record.raw[4])
 
@@ -193,6 +202,46 @@ def vrl_to_gmt(vrl: dict, template: bytes) -> bytes:
     else:
         positions, triangles, uvs = expanded
     return build_gmt(positions, triangles, template, uvs=uvs)
+
+
+def verify_table_a(data: bytes, positions, triangles) -> list[str]:
+    """Check header pair 2 / Table A against the converted triangles.
+
+    Stock layout: pair 2 at 0x174 is ``(triangle_count, offset)`` and the
+    36-byte records start at offset+4 (4-byte lead). Only checked when the
+    mesh table starts at/after 0x18C (pairs 2-4 do not overlay the record);
+    synthetic compact templates keep the historical preserved-tables path.
+    """
+    if len(data) < 0x18C:
+        return ["Table A: file too small"]
+    mesh_first = struct.unpack_from("<I", data, 0x16C + 4)[0]
+    if mesh_first < 0x18C:
+        return []
+    problems: list[str] = []
+    count, off = struct.unpack_from("<2I", data, 0x174)
+    if count != len(triangles):
+        problems.append(f"Table A count {count} != triangles {len(triangles)}")
+    mesh_end = mesh_first + 108
+    if count and not (mesh_end <= off and off + 4 + count * 36 <= len(data)):
+        problems.append("Table A offset/length out of bounds")
+        return problems
+    vertex_off = struct.unpack_from("<I", data, 0x184 + 4)[0]
+    if count and vertex_off < off + 4 + count * 36:
+        problems.append("Table A overlaps vertex block")
+    vc = len(positions)
+    for i, tri in enumerate(triangles[:count]):
+        rec = struct.unpack_from("<4H2I5f", data, off + 4 + i * 36)
+        if tuple(rec[:3]) != tuple(tri):
+            problems.append(f"Table A triangle {i} indices mismatch")
+            break
+        if max(tri) >= vc:
+            problems.append(f"Table A triangle {i} index out of range")
+            break
+        centroid = tuple(sum(positions[j][k] for j in tri) / 3.0 for k in range(3))
+        if any(abs(a - b) > 1e-3 for a, b in zip(rec[7:10], centroid)):
+            problems.append(f"Table A triangle {i} centroid mismatch")
+            break
+    return problems
 
 
 def verify_gmt_geometry(data: bytes, positions, triangles, normals) -> list[str]:
@@ -209,6 +258,7 @@ def verify_gmt_geometry(data: bytes, positions, triangles, normals) -> list[str]
         problems.append("vertex count mismatch")
     if mesh.record.index_count != len(triangles) * 3:
         problems.append("index count mismatch")
+    problems.extend(verify_table_a(data, positions, triangles))
     if mesh.base_vertices and len(mesh.base_vertices) != len(positions):
         problems.append("decoded vertex count mismatch")
     if mesh.base_vertices:

@@ -614,7 +614,8 @@ def build_synthetic_gmt(meshes: List[GmtMesh], flags: int = 0x20,
 
 
 def relayout_gmt(g: GmtFile, align: int = 4,
-                 data_start: int | None = None) -> bytes:
+                 data_start: int | None = None,
+                 table_a: bytes | None = None) -> bytes:
     """Rebuild a GMT with all mesh blobs packed contiguously after the mesh table.
 
     Unlike :func:`write_gmt`, which edits data in place at the original offsets,
@@ -627,6 +628,15 @@ def relayout_gmt(g: GmtFile, align: int = 4,
     Header pair 4 (vertex-base count/offset) is rewritten to ``(0, first mesh
     vertex offset)``, matching stock GTR2 files. This produces the stock-like
     layout the GTR2 loader requires for VRL-converted tracks.
+
+    ``table_a``: when given (36-byte triangle records, see
+    ``gmt_layout.triangle_table_a``), a generated Table A is written right
+    after the mesh table (4-byte zero lead at the header-pair-2 offset,
+    records at +4, matching stock files), header pair 2 becomes
+    ``(record count, table offset)``, pair 3 (Table B) becomes ``(0, 0)``
+    as in the runtime-proven ``gmt_layout.old_to_new_semantic`` writer, and
+    mesh blobs follow the table. Pair 4 is rewritten as for ``data_start``.
+    Mutually exclusive with ``data_start``.
 
     Per-mesh blobs are copied verbatim in this order: vertex block (base 32-byte
     records, plus the trailing 16-byte-per-vertex extra block when present),
@@ -645,6 +655,10 @@ def relayout_gmt(g: GmtFile, align: int = 4,
     conversions may carry a larger extra block, preserved verbatim) and index
     blob length is ``4 + index_count * 2``; a ValueError is raised otherwise.
     """
+    if data_start is not None and table_a is not None:
+        raise ValueError("data_start and table_a are mutually exclusive")
+    if table_a is not None and len(table_a) % 36:
+        raise ValueError("table_a length must be a multiple of 36")
     count = len(g.meshes)
     if g.mesh_first < 0x174 or g.mesh_first + count * 108 > len(g.original):
         raise ValueError("invalid mesh table location")
@@ -656,10 +670,20 @@ def relayout_gmt(g: GmtFile, align: int = 4,
 
     records: list[list[int]] = []
     blobs: list[tuple[int, bytes]] = []
-    cursor = pad(data_start if data_start is not None
-                 else g.mesh_first + count * 108)
-    preserve_end = (max(g.mesh_first + count * 108, cursor)
-                    if data_start is not None else g.mesh_first)
+    table_a_off = 0
+    if table_a:
+        # Generated Table A sits right after the mesh table, before the
+        # vertex blobs (stock order); pair 3 (Table B) is zeroed below.
+        preserve_end = g.mesh_first + count * 108
+        cursor = pad(preserve_end)
+        table_a_off = cursor
+        blobs.append((table_a_off, struct.pack("<I", 0) + table_a))
+        cursor += 4 + len(table_a)
+    else:
+        cursor = pad(data_start if data_start is not None
+                     else g.mesh_first + count * 108)
+        preserve_end = (max(g.mesh_first + count * 108, cursor)
+                        if data_start is not None else g.mesh_first)
     if preserve_end > len(g.original):
         raise ValueError("data_start beyond original file")
     for m in g.meshes:
@@ -718,7 +742,10 @@ def relayout_gmt(g: GmtFile, align: int = 4,
     struct.pack_into("<II16s", out, 0, obj_off, g.flags, g.magic)
     out[0x18:0x16C] = g.header_18_16c[:0x154].ljust(0x154, b"\x00")
     struct.pack_into("<II", out, 0x16C, count, g.mesh_first)
-    if data_start is not None and records:
+    if table_a:
+        struct.pack_into("<II", out, 0x174, len(table_a) // 36, table_a_off)
+        struct.pack_into("<II", out, 0x17C, 0, 0)
+    if (data_start is not None or table_a) and records:
         # Vertex-base pair: stock files carry (0, first vertex offset).
         struct.pack_into("<II", out, 0x184, 0, records[0][4])
     for i, rec in enumerate(records):
