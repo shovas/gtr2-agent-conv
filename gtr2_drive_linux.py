@@ -858,9 +858,14 @@ def corridor_steering_command(base_cmd, lat, half_width, near_edge):
     lat = float(lat)
     if lat == 0.0:
         return cmd
-    corr = max(-0.8, min(0.8, 0.6 * (lat / float(half_width))))
+    corr = max(-1.0, min(1.0, 0.8 * (lat / float(half_width))))
     if cmd * lat >= 0.0:
         cmd = max(-1.0, min(1.0, cmd - corr))
+    else:
+        # already steering toward center but may be insufficient when far off
+        excess = abs(lat) - float(half_width)
+        if excess > 0.0:
+            cmd = max(-1.0, min(1.0, cmd - 0.5 * corr))
     return cmd
 
 
