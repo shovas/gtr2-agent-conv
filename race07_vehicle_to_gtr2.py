@@ -2840,6 +2840,45 @@ def convert_car(source: str | Path, target: str | Path,
             out.append(line)
         return "".join(out)
 
+    def _collect_cas_texture_refs(text: str) -> None:
+        """Copy loose CAS ``Texmap=`` textures from ancestor content roots.
+
+        Reiza/AMS/SCE cars share projector textures such as
+        ``night_lightfield.tga`` from ``GameData/Vehicles`` (parent of the
+        model root), not from any per-car MAS or CAS SearchPath directory.
+        Missing these produced ``Error creating projector HEADLIGHT`` at
+        vehicle scene load. Copy them into the model's main archive under
+        their referenced basename so the CAS can resolve them.
+        """
+        for match in re.finditer(r"(?i)\bTexmap\s*=\s*\"?([^\s\"}]+)",
+                                 text):
+            raw = match.group(1).strip().strip('"')
+            if not raw:
+                continue
+            ref = raw.replace("\\", "/")
+            basename = ref.rsplit("/", 1)[-1]
+            low = basename.lower()
+            if low in archive_entries or low in mas_member_names:
+                continue
+            found = None
+            for base_dir in [src.parent, src, *search_roots]:
+                if base_dir is None or not base_dir.is_dir():
+                    continue
+                for cand in (ref, basename):
+                    found = _ci_resolve(base_dir, cand)
+                    if found is not None and found.is_file():
+                        break
+                if found is not None and found.is_file():
+                    break
+            if found is None:
+                report.setdefault("unresolved_cas_textures", []).append(
+                    {"ref": raw, "file": basename})
+                continue
+            data = _decrypt(found.read_bytes())
+            _add_archive(archive_entries, basename, data, report)
+            report.setdefault("resolved_cas_textures", []).append({
+                "ref": raw, "file": basename, "source": str(found)})
+
     # Convert source .cas stubs and rFactor .gen files into GTR2 .cas files.
     # `.gen` files referenced only as rFactor showroom `Spinner=` are skipped:
     # GTR2 has no Spinner key and the converted spinner .cas would be unused.
@@ -2898,6 +2937,7 @@ def convert_car(source: str | Path, target: str | Path,
         mas_context = veh_rel if veh_rel is not None else src_rel
         text = _rewrite_masfile_refs(text, mas_context)
         text = _rewrite_mesh_extensions(text)
+        _collect_cas_texture_refs(text)
         text = _ensure_searchpaths(text)
         search_index = _index_search_dirs(_cas_search_dirs(src, text))
         if from_gen:

@@ -159,6 +159,37 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertIn("MASFile=24H_extras.gtr", cas)
             self.assertTrue((dst / "24H_extras.gtr").is_file())
 
+    def test_cas_projector_texmap_resolved_from_parent_vehicles_root(self):
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            vehicles = Path(td) / "GameData" / "Vehicles"
+            src = vehicles / "TinyCar"
+            src.mkdir(parents=True)
+            (vehicles / "night_lightfield.tga").write_bytes(b"TGA shared projector")
+            (src / "body.gmt").write_bytes(template)
+            (src / "TinyCar.cas").write_bytes(
+                b"SearchPath=<VEHDIR>\r\n"
+                b"Projector=Headlight\r\n{\r\n"
+                b"  Texmap=night_lightfield.tga\r\n}\r\n"
+                b"MeshFile=body.gmt\r\n")
+            (src / "TinyCar.hdc").write_bytes(b"Mass=1000\r\n")
+            (src / "TinyCar.car").write_bytes(
+                b"HDVehicle=TinyCar.hdc\r\nGraphics=TinyCar.cas\r\n")
+            dst = Path(td) / "converted"
+            report = pipeline.convert_car(src, dst)
+            self.assertTrue(any(
+                r.get("file") == "night_lightfield.tga"
+                for r in report.get("resolved_cas_textures", [])))
+            entries = {e.name.lower(): e.data for e in
+                       mas_tool.read_archive(dst / "TinyCar.gtr")[1]}
+            self.assertIn("night_lightfield.tga", entries)
+            self.assertEqual(entries["night_lightfield.tga"],
+                             b"TGA shared projector")
+
     def test_synthetic_car_tree(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         gmt_template = _find_gtr2_gmt_template()
