@@ -835,7 +835,8 @@ def corridor_state(phase, left, right, lat, *, margin=None):
     margin = float(margin)
     excess = abs(lat) - half
     ratio = abs(lat) / half
-    near_edge = excess > -0.5
+    near_edge_threshold = -1.0 if phase in ('box', 'merge', 'pit') else -0.5
+    near_edge = excess > near_edge_threshold
     return {
         'enabled': True, 'side': side, 'half_width': half,
         'margin': margin, 'excess': float(excess), 'ratio': float(ratio),
