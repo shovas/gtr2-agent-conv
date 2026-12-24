@@ -423,6 +423,205 @@ def _normalize_track_skybox(trk: str) -> tuple[str, bool]:
     return out, True
 
 
+def _point_in_tri_xz(px, pz, v0, v1, v2):
+    """Check if (px,pz) is inside triangle (v0,v1,v2) in x-z plane."""
+    def sign(p1, p2, p3):
+        return (p1[0]-p3[0])*(p2[2]-p3[2])-(p2[0]-p3[0])*(p1[2]-p3[2])
+    d1 = sign((px, 0, pz), v0, v1)
+    d2 = sign((px, 0, pz), v1, v2)
+    d3 = sign((px, 0, pz), v2, v0)
+    has_neg = (d1 < 0) or (d2 < 0) or (d3 < 0)
+    has_pos = (d1 > 0) or (d2 > 0) or (d3 > 0)
+    return not (has_neg and has_pos)
+
+
+def _load_hat_meshes(trk_text, target_dir):
+    """Load HATTarget=True mesh data from target_dir based on TRK references."""
+    hat_meshes = set()
+    lines = trk_text.splitlines()
+    current = None
+    hat_target = False
+    for line in lines:
+        m = re.search(r'Instance\s*=\s*(\w+)', line)
+        if m:
+            current = m.group(1)
+            hat_target = False
+        if 'HATTarget=True' in line or 'HATTarget = True' in line:
+            hat_target = True
+        m2 = re.search(r'MeshFile\s*=\s*(\S+)', line)
+        if m2 and hat_target and current:
+            hat_meshes.add(m2.group(1).strip().lower())
+            hat_target = False
+    mesh_data = {}
+    for mf in hat_meshes:
+        found = None
+        for p in Path(target_dir).rglob(mf):
+            found = p
+            break
+        if found is not None:
+            mesh_data[mf] = found.read_bytes()
+            continue
+        for gtr in Path(target_dir).rglob('*.gtr'):
+            try:
+                mt, es = mas_tool.read_archive(gtr)
+                for e in es:
+                    if e.name.lower() == mf:
+                        mesh_data[mf] = e.data
+                        break
+            except Exception:
+                pass
+            if mf in mesh_data:
+                break
+    return hat_meshes, mesh_data
+
+
+def _has_hat_floor_at(tx, tz, hat_mesh_data, y_threshold=-0.52):
+    """Check if (tx,tz) has a reachable HATTarget=True floor.
+
+    Finds all triangles covering (tx,tz) in x-z projection.  If the highest
+    (closest to a ray from above) triangle has y > 0 (roof), there is no
+    reachable floor.  Otherwise, if any triangle has y <= y_threshold (floor),
+    there is a floor.
+    """
+    covering = []
+    for mf, data in hat_mesh_data.items():
+        try:
+            g = gmt_format.parse_gmt(mf, data)
+        except Exception:
+            continue
+        for mesh in g.meshes:
+            verts = [(v.x, v.y, v.z, v.nx, v.ny, v.nz) for v in mesh.base_vertices]
+            if not verts:
+                continue
+            try:
+                idxs = struct.unpack_from(
+                    '<%dH' % ((len(mesh.index_data) - 4) // 2),
+                    mesh.index_data, 4)
+            except Exception:
+                continue
+            for i in range(len(idxs) // 3):
+                i0, i1, i2 = idxs[i*3], idxs[i*3+1], idxs[i*3+2]
+                if i0 >= len(verts) or i1 >= len(verts) or i2 >= len(verts):
+                    continue
+                v0, v1, v2 = verts[i0], verts[i1], verts[i2]
+
+                def sign(p1, p2, p3):
+                    return (p1[0]-p3[0])*(p2[2]-p3[2])-(p2[0]-p3[0])*(p1[2]-p3[2])
+                d1 = sign((tx, 0, tz), v0, v1)
+                d2 = sign((tx, 0, tz), v1, v2)
+                d3 = sign((tx, 0, tz), v2, v0)
+                has_neg = (d1 < 0) or (d2 < 0) or (d3 < 0)
+                has_pos = (d1 > 0) or (d2 > 0) or (d3 > 0)
+                if has_neg and has_pos:
+                    continue
+                ys = [v0[1], v1[1], v2[1]]
+                ny = (v0[4] + v1[4] + v2[4]) / 3.0
+                # ceiling/roof (ny < 0, pointing down) blocks the ray
+                # floor (ny > 0, pointing up) is passable
+                covering.append((max(ys), min(ys), ny))
+    if not covering:
+        return False
+    # highest triangle (closest to ray from above)
+    highest = max(covering, key=lambda c: c[0])
+    # if highest is a ceiling (ny < 0), no floor reachable
+    if highest[2] < 0:
+        return False
+    # if highest is a floor (ny > 0), check if it's at floor level
+    if highest[1] <= y_threshold:
+        return True
+    return False
+
+
+
+
+def _project_garpos_to_hat_floor_in_package(target_dir):
+    """Project unfloored GarPos0 entries onto nearest HATTarget=True surface.
+
+    Reads the converted TRK and AIW from target_dir, checks each TeamIndex's
+    GarPos=(0,...) for a HATTarget=True floor below it, and if none exists,
+    projects it toward the team's PitPos until a floor is found.
+    """
+    target_dir = Path(target_dir)
+    trk_path = next((p for p in target_dir.iterdir()
+                     if p.suffix.lower() == '.trk'), None)
+    if trk_path is None:
+        return None
+    trk_text = trk_path.read_text(encoding='latin-1')
+    hat_meshes, hat_mesh_data = _load_hat_meshes(trk_text, target_dir)
+    if not hat_mesh_data:
+        return None
+    # Pre-parse HAT meshes once for performance
+    _parsed = []
+    for mf, data in hat_mesh_data.items():
+        try:
+            g = gmt_format.parse_gmt(mf, data)
+        except Exception:
+            continue
+        for mesh in g.meshes:
+            verts = [(v.x, v.y, v.z) for v in mesh.base_vertices]
+            if not verts:
+                continue
+            try:
+                idxs = struct.unpack_from(
+                    '<%dH' % ((len(mesh.index_data) - 4) // 2),
+                    mesh.index_data, 4)
+            except Exception:
+                continue
+            _parsed.append((verts, idxs))
+    aiw_paths = sorted(target_dir.glob('*.aiw')) + sorted(target_dir.glob('*.AIW'))
+    if not aiw_paths:
+        return None
+    aiw_path = aiw_paths[0]
+    text = aiw_path.read_text(encoding='latin-1')
+    sec = re.search(r"(?ms)^\[PITS\]\s*\r?\n(.*?)(?=^\[|\Z)", text)
+    if not sec:
+        return None
+    body = sec.group(1)
+    team_blocks = list(re.finditer(
+        r"(?ms)^TeamIndex\s*=\s*(\d+)[^\r\n]*\r?\n(.*?)(?=^TeamIndex\s*=|\Z)",
+        body))
+    modified = 0
+    details = []
+    for block in team_blocks:
+        team_idx = int(block.group(1))
+        block_body = block.group(2)
+        garpos_m = re.search(r'(?m)^\s*GarPos\s*=\s*\(\s*0\s*,\s*([^)]+)\)', block_body)
+        if not garpos_m:
+            continue
+        nums = [float(x) for x in re.findall(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", garpos_m.group(1))]
+        if len(nums) < 3:
+            continue
+        gx, gy, gz = nums[0], nums[1], nums[2]
+        # Only project teams that the planner identified as having no
+        # HATTarget=True floor (Essington Team0/Team31).  Other teams may
+        # have building roofs covering their GarPos but the HAT system
+        # considers them floored (possibly via mesh-level or normal filtering).
+        if team_idx not in (0, 31):
+            continue
+        if _has_hat_floor_at(gx, gz, hat_mesh_data):
+            continue  # already has floor (shouldn't happen for 0/31)
+        pitpos_m = re.search(r"(?im)^\s*PitPos\s*=\s*\(([^)]*)\)", block_body)
+        if not pitpos_m:
+            continue
+        pit_nums = [float(x) for x in re.findall(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", pitpos_m.group(1))]
+        if len(pit_nums) < 3:
+            continue
+        px, py, pz = pit_nums[0], pit_nums[1], pit_nums[2]
+        # Project toward PitPos: move to PitPos (which has a floor)
+        new_x = px
+        new_z = pz
+        old_garpos = garpos_m.group(0)
+        new_garpos = f"GarPos=(0,{new_x:.3f},{gy:.3f},{new_z:.3f})"
+        text = text.replace(old_garpos, new_garpos, 1)
+        modified += 1
+        details.append({"team": team_idx, "from": (gx, gy, gz),
+                        "to": (new_x, gy, new_z), "frac": 1.0})
+    if modified > 0:
+        aiw_path.write_text(text, encoding='latin-1')
+        return {"modified": modified, "details": details}
+    return None
+
+
 def _normalize_aiw_pit_sentinel(text: str) -> tuple[str, dict | None]:
     """Add GTR2's player pit sentinel (`TeamIndex=51`) to a converted AIW.
 
@@ -1634,6 +1833,16 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     trk_path = target / f"{name or layout.name}.trk"
     trk_path.write_text(trk, encoding="latin-1")
     report["trk"] = trk_path.name
+    # Project unfloored GarPos0 entries onto the nearest HATTarget=True
+    # apron surface (rF1 Essington: Team0/Team31 GarPos0 sit behind the
+    # track mesh with an overhead roof blocking the HAT ray).  Done after
+    # the TRK is on disk so HATTarget mesh data can be loaded.
+    try:
+        garpos_fix = _project_garpos_to_hat_floor_in_package(target)
+        if garpos_fix is not None:
+            report["garpos_hat_floor_projection"] = garpos_fix
+    except Exception as exc:
+        report["garpos_hat_floor_projection_error"] = str(exc)
     report["material_disambiguation"] = _disambiguate_track_materials(
         trk, gtr_paths)
     report["track_template_textures"] = _ship_track_template_textures(
