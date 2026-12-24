@@ -102,7 +102,8 @@ def _stock_sky_archive(region: str) -> str:
 
 
 def build(location: str | Path, layout: str | Path, target: str | Path,
-          limit: int = 0, jobs: int = 1) -> dict:
+          limit: int = 0, jobs: int = 1,
+          sky_archive: str | None = None) -> dict:
     """Convert one RaceRoom location into ``target`` keeping relative paths.
 
     ``jobs > 1`` converts the GMTs in a bounded process pool (the same worker
@@ -117,8 +118,10 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     report = {"location": location.name, "layout": layout.name,
               "gmt_converted": 0, "gmt_failed": 0, "copied": 0,
               "configs": [], "source_hats_omitted": [], "errors": []}
-    sky_archive = _stock_sky_archive(_layout_gdb_region(layout))
-    shared_mas_names = ["Misc.gtr", sky_archive]
+    region = _layout_gdb_region(layout)
+    selected_sky = sky_archive or _stock_sky_archive(region)
+    shared_mas_names = ["Misc.gtr", selected_sky]
+    report["gdb_region"] = region
     report["stock_shared_mas"] = shared_mas_names
     files = [p for p in sorted(location.rglob("*")) if p.is_file()]
     gmt_paths = [p for p in files if p.suffix.lower() == ".gmt"]
@@ -222,11 +225,13 @@ def main(argv=None) -> int:
                     help="max GMTs converted (0 = all)")
     ap.add_argument("--jobs", type=int, default=1,
                     help="parallel GMT workers (1 = serial, max 4)")
+    ap.add_argument("--sky-archive", default=None,
+                    help="override stock sky MAS (e.g. Skies_South.gtr)")
     ap.add_argument("--report", default=None, help="write the JSON report here")
     args = ap.parse_args(argv)
     try:
         report = build(args.location, args.layout, args.target, limit=args.limit,
-                       jobs=args.jobs)
+                       jobs=args.jobs, sky_archive=args.sky_archive)
     except OSError as exc:
         print(f"raceroom_track_to_gtr2: {exc}", file=sys.stderr)
         return 2

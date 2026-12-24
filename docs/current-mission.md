@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 588 tests in 64 modules | 60 s | loader-authoritative after RaceRoom sky-MAS/audit-hardening tests; 2026-12-24 quick 198.3 s, 1 failure (stale docs counts, fixed), 1 skipped. |
+| Quick | 588 tests in 64 modules | 60 s | loader-authoritative after RaceRoom tier/flag normalization tests; 2026-12-24 quick 163.1 s, 1 failure (stale docs counts, fixed), 1 skipped. |
 | Normal | 807 tests in 87 modules | 300 s | loader-authoritative after RaceRoom sky-MAS/audit-hardening tests. |
-| Full | 1,430 tests in 116 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-24 after RaceRoom sky-MAS/audit-hardening tests. Full rerun explicit-only. **Explicit prompt only** |
+| Full | 1,431 tests in 116 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-24 after RaceRoom tier/flag normalization tests. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 
@@ -5858,6 +5858,13 @@ each verified change; commit coherent changes; push only on fresh explicit promp
    - Refresh **`docs/conversion-matrix.md`** and **`docs/simulator-coverage.md`** (still stale at Dec 16–18 — e.g. Formula Truck footer still says "Level 1 source inventory only" and none of the 11 Dec 23 Wine Level 5 passes are reflected yet!). Keep Wine Level 5 (load/render/telemetry) strictly distinct from Level 6 (`LAP COMPLETE 0->1` playable) and native-Windows acceptance.
 
 ---
+
+**2026-12-24 (worker follow-up, attempt 3 + planner-feedback verification):**
+- **Planner claim disproven (tested):** stock `Skies_Central.gtr` and `Skies_South.gtr` are NOT identical (different GMT bytes/content; names/order differ). Sky-swap was therefore a valid controlled hypothesis.
+- **Converter fixes applied (tested):** `raceroom_to_gtr2.convert_bytes()` now normalizes material tiers (`gmt_layout.normalize_material_tiers`) and clears non-stock RaceRoom `0x20000` material flag (added to `UNSUPPORTED_MAT_FLAGS`; stock GTR2 sampled 0/423). Confirmed on real Imola GMTs: `pitwall01/02` bad tiers `t1=(0,1) t2=(1,0) t3=(0,4)` normalized; `GRASSBLEND_BAKE` `0x68920023 -> 0x68900023`. CLI supports `--sky-archive` override.
+- **Attempt 3 FAIL (pre-registered, no retry):** rebuilt with `Skies_South.gtr` (matches stock Imola) + tier/flag fixes; full closure still clean (10077/10077). Runtime on NVIDIA `:82` gave same symptom: 0 CUBE/material/TRK errors, trace stopped at `Game::Init()`/`VidMan::Init()`, minidump produced, no `PlayerFile::Restart`. Crash report extracted before dump deletion: AV read `0xD8` at `GTR2.exe+0x216146` (module base `0x110000`, static VA estimate `0x616146`; handler-frame EIP ntdll). Evidence: `../gtr2-project-archive/runtime-evidence/rr2-imola-runtime-fail-20261224/attempt3_failure.json` + `a3_crash_report.json`.
+- **Hygiene:** removed 4.4G old Nov 27 dedicated minidumps and stale owned scratch dirs; `/tmp/opencode` 27G->20G, `/tmp` 75%->71%. Manifest synced (`3059 files`). 
+- **Next (needs new hypothesis/RE):** use `+0x216146` crash offset and remaining planner-identified static defects (15 SearchPaths/loose-file pressure, same-name material stage conflict, banner material name, no Light blocks) to form next diagnosis; do not blind-retry.
 
 **2026-12-24 00:55 -0500 RaceRoom 2 Imola offline closure fixed + runtime FAIL (two diagnosed/unknown blockers):**
 - **Offline closure (verified):** rebuilt RaceRoom 2 `Imola_2008` package with `raceroom_track_to_gtr2.py` (1592 GMT converted/0 failed/306 copied/305 media decrypted, 5 configs, source HAT omitted). Converter now mounts stock shared `Misc.gtr` + GDB-region sky archive (`Skies_Central.gtr` for Region=CENTRAL) into loose TRKs and normalizes GDB via `track_to_gtr2` stock-key/block completion. `track_material_closure.resolve_package_active_textures(..., source_media_key='volvo')` resolved 25 missing active texture names (22 source members added, 58 field remaps, `ResolvedTextures.gtr` created/appended; `ptlit.tga` animated frames resolved via mounted `Misc.gtr`). Full closure audit is clean: 10,077/10,077 active texture refs resolved, 0 unresolved, 0 unproven stages (catalog `stock-gtr2-plus-e5-velopark-20261223` adds stock-gfx `L1DIFFUSET0T1XT2`/`L2BUMPT0XT1`), 0 missing referenced GMTs, 0 parse errors; audit hardened to count only TRK-mounted stock shared archives (unmounted sky refs are now reported missing).

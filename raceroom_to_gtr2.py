@@ -29,6 +29,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import gmt_format
+import gmt_layout
 import jca_crypt
 import media_tool
 import race_gmt
@@ -136,6 +137,7 @@ def convert_bytes(data: bytes, template: bytes) -> tuple[bytes | None, str]:
             g = gmt_format.parse_gmt("member.gmt", data=data)
             if g.meshes:
                 out, _changes = apply_stage_name_remaps(data)
+                out = gmt_layout.normalize_material_tiers(out)
                 return out, "gtr2-layout"
         except Exception:
             return None, "invalid-gtr2-layout"
@@ -151,6 +153,7 @@ def convert_bytes(data: bytes, template: bytes) -> tuple[bytes | None, str]:
         except Exception:
             return None, "racegmt-invalid-output"
         out, _changes = apply_stage_name_remaps(out)
+        out = gmt_layout.normalize_material_tiers(out)
         return out, "racegmt-converted"
     return None, "unknown-magic"
 

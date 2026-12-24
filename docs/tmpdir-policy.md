@@ -497,3 +497,15 @@ the small overlay; rebuild command is in
   `../gtr2-project-archive/cleanup-history/scratch_cleanup_20261223.json`.
 - Minidump guard baseline for future runs is now 0 (directory kept).
 
+
+### 2026-12-24 scratch cleanup (soft-limit pass, planner hygiene step)
+
+- Trigger: `/tmp` at 48G used / 17G avail of 64G (75%) on 2026-12-24, above 32G soft limit (mission §13.5 planner hygiene).
+- Before: `du -sh /tmp/opencode` = 27G; `df -h /tmp` = 48G used / 17G avail / 75%.
+- Verified ownership (uid 1022 / isiconv) and staleness; no active GTR2 process used these paths.
+- Deleted owned stale scratch:
+  - 10 old dedicated-server minidumps (Nov 27) under `/tmp/opencode/gtr2_standalone_sandbox/UserData/Log_Dedicated/Minidump/` (4.4G).
+  - Stale scratch dirs: `g100_sweep.Y2wSoP` (1.1G, Dec 18), `gtr2_gpu_probe` (475M, Dec 12), `nvidia-580.196.11-extract` (392M), `nvidia-580.196.07-extract` (393M), `g100_campo.mSAAR1` (175M), `g100_campo_final.ERzmTE` (177M), `gtr1_vehicle_clean_20261223`/`gtr1_vehicle_clean2_20261223`/`gtr1_vehicle_flagsfix_20261223` (54M each). Kept `gtr1_vehicle_final_20261223`.
+- Preserved keep set: `gtr2_standalone_prefix`, `gtr2_standalone_sandbox` (minus deleted old dedicated minidumps), `gtr2_runtime_overlay`, `umu-gtr2`, `g136_n32rt.ryW6UR` active sandbox, `family_tracks_20261223` active work/evidence, `step3_vehicles_20261223`, `ft_vehicle_*`, `gtr1_vehicle_final_20261223`.
+- After: `du -sh /tmp/opencode` = 20G; `df -h /tmp` = 45G used / 20G avail / 71%.
+- Outcome: reclaimed ~7G in `/tmp/opencode`; `/tmp/opencode` now under 32G soft limit. No `.deleteme` staging needed (files were clearly stale owned scratch, not recent ambiguous user data).

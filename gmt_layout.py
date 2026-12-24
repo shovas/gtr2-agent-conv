@@ -273,17 +273,21 @@ MAT_T1_OFF = 0x90
 MAT_T2_OFF = 0x198
 MAT_T3_OFF = 0x2A0
 
-# rFactor-era material flag bits with no GTR2 target equivalent. 0x40000 is
-# the rF1 "local material" bit: GTR2's global material lookup excludes entries
-# carrying 0x40000 (`0x5e67f0` mask), so leaving it set aborts scene loading
-# with "Material global/local mismatch." 0x2000/0x200 are the rF2 carbody and
-# unique-local flags; cleared together for the same reason. Stock GTR2 track
-# material flags contain none of these bits (0/39,394 sampled materials).
+# rFactor/RaceRoom-era material flag bits with no GTR2 target equivalent.
+# 0x40000 is the rF1 "local material" bit: GTR2's global material lookup
+# excludes entries carrying 0x40000 (`0x5e67f0` mask), so leaving it set
+# aborts scene loading with "Material global/local mismatch." 0x2000/0x200
+# are the rF2 carbody and unique-local flags; cleared together for the same
+# reason. 0x20000 is observed on RaceRoom/Race07-converted grass-blend
+# materials (101 in RR2 Imola 2008) but absent from sampled stock GTR2 track
+# materials (0/423 sampled); cleared as a non-stock bit.
 MAT_FLAG_RF1_LOCAL = 0x00040000
 MAT_FLAG_RF2_CARBODY = 0x00002000
 MAT_FLAG_UNIQUE_LOCAL = 0x00000200
+MAT_FLAG_RACEROOM_BLEND = 0x00020000
 UNSUPPORTED_MAT_FLAGS = (
     MAT_FLAG_RF1_LOCAL | MAT_FLAG_RF2_CARBODY | MAT_FLAG_UNIQUE_LOCAL
+    | MAT_FLAG_RACEROOM_BLEND
 )
 
 

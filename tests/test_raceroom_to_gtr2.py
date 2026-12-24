@@ -20,6 +20,45 @@ from raceroom_to_gtr2 import (  # noqa: E402
 
 
 class RaceRoomConversionTest(unittest.TestCase):
+    def test_imola_gtr2_layout_normalizes_tiers_and_flags(self):
+        """RaceRoom GTR2-layout GMTs get contiguous tiers and non-stock flags cleared."""
+        src = (CORPUS_ROOT / "RaceRoomTheGame2" / "GameData" / "Locations"
+               / "Imola_2008" / "Models" / "pitwall01.gmt")
+        if not src.is_file():
+            self.skipTest("RaceRoom2 Imola pitwall01.gmt corpus not present")
+        template = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+                    / "M-FPDriver2.gmt").read_bytes()
+        import gmt_layout
+        dec = decrypt_gmt(src.read_bytes())
+        self.assertIsNotNone(dec)
+        obj_off = struct.unpack_from("<I", dec, 0)[0]
+        tail = dec[obj_off:]
+        _h0, _h1, count = struct.unpack_from("<HHI", tail, 0)
+        starts = gmt_format._find_material_starts(tail, count)
+        parsed = gmt_format.parse_gmt("pitwall01.gmt", data=dec)
+        mat, start = next((m, s) for m, s in zip(parsed.materials, starts)
+                          if m.name.upper() == "WALLPIT")
+        # Source has known-bad non-contiguous tiers.
+        self.assertEqual(struct.unpack_from("<II", tail, start + gmt_layout.MAT_T1_OFF), (0, 1))
+        self.assertEqual(struct.unpack_from("<II", tail, start + gmt_layout.MAT_T2_OFF), (1, 0))
+        self.assertEqual(struct.unpack_from("<II", tail, start + gmt_layout.MAT_T3_OFF), (0, 4))
+        out, action = convert_bytes(dec, template)
+        self.assertEqual(action, "gtr2-layout")
+        self.assertIsNotNone(out)
+        obj2 = struct.unpack_from("<I", out, 0)[0]
+        tail2 = out[obj2:]
+        starts2 = gmt_format._find_material_starts(tail2, count)
+        parsed2 = gmt_format.parse_gmt("pitwall01.gmt", data=out)
+        for mat2, s2 in zip(parsed2.materials, starts2):
+            t1 = struct.unpack_from("<II", tail2, s2 + gmt_layout.MAT_T1_OFF)
+            t2 = struct.unpack_from("<II", tail2, s2 + gmt_layout.MAT_T2_OFF)
+            t3 = struct.unpack_from("<II", tail2, s2 + gmt_layout.MAT_T3_OFF)
+            self.assertEqual(t2[0], t1[0] + t1[1], mat2.name)
+            if t3[1]:
+                self.assertEqual(t3[0], t2[0] + t2[1], mat2.name)
+            flags = struct.unpack_from("<I", tail2, s2 + gmt_layout.MAT_FLAGS_OFF)[0]
+            self.assertEqual(flags & 0x20000, 0, (mat2.name, hex(flags)))
+
     def test_imola_shadow_stage_remaps_only_with_zero_tail(self):
         src = (CORPUS_ROOT / "RaceRoomTheGame2" / "GameData" / "Locations"
                / "Imola_2008" / "Models" / "RMBL01.gmt")

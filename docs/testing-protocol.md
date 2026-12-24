@@ -7,7 +7,7 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (588 tests in 64 modules, loader-authoritative after RaceRoom sky-MAS/audit-hardening tests; 2026-12-24 quick rerun: 198.3 s, 1 failure (stale docs counts, fixed; 1 skipped), over 60 s target; 588 cases sampled from 1,430 total):** Small, seeded random sample
+- **Quick (588 tests in 64 modules, loader-authoritative after RaceRoom tier/flag normalization tests; 2026-12-24 quick rerun: 163.1 s, 1 failure (stale docs counts, fixed; 1 skipped), over 60 s target; 588 cases sampled from 1,431 total):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
@@ -16,7 +16,7 @@ Maintain three testing tiers with strict execution policies:
 - **Normal (807 tests in 87 modules, loader-authoritative after RaceRoom sky-MAS/audit-hardening tests):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (1,430 tests in 116 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-24 after RaceRoom sky-MAS/audit-hardening tests. Full rerun explicit-only).**
+- **Full (1,431 tests in 116 modules, loader-authoritative `python3 run_tests.py --list --count` on 2026-12-24 after RaceRoom tier/flag normalization tests. Full rerun explicit-only).**
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.
