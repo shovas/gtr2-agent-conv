@@ -15,11 +15,162 @@ from __future__ import annotations
 
 import argparse
 import math
+import struct
 import sys
 from pathlib import Path
 
+import gmt_format
 import gmt_semantic
 import vrl_to_gmt
+
+_TEMPLATE_MATERIAL_CACHE: dict[bytes, dict | None] = {}
+
+
+def _read_ascii_name(raw: bytes) -> str:
+    if b"\0" not in raw:
+        return ""
+    text = raw.split(b"\0", 1)[0].decode("latin-1", "replace").strip()
+    if not text or any(ord(ch) < 32 or ord(ch) >= 127 for ch in text):
+        return ""
+    return text
+
+
+def read_gtr1_materials(data: bytes) -> list[dict] | None:
+    """Read GTR1 material-table names and primary texture references.
+
+    Each GTR1 material record starts with a 32-byte name, carries a header
+    signature word ``0x6890`` at file offset +0x22, a packed flags word at
+    +0x64, and texture count at +0x6c.  Texture records begin at +0x70 with a
+    32-byte name (variable per-texture metadata follows).  The first texture
+    name is therefore at ``record + 0x70``.  Material starts are located by
+    the verified header signature; the detected count must match the count
+    word in the 8-byte table header (verified on 269/269 sampled GTR1 GMTs
+    across 25 archives and all 281 Ferrari_550 GMTs).
+    """
+    if len(data) < 8:
+        return None
+    obj_off = struct.unpack_from("<I", data, 0)[0]
+    if obj_off < 8 or obj_off + 8 > len(data):
+        return None
+    tail = data[obj_off:]
+    count = struct.unpack_from("<I", tail, 4)[0]
+    if not (0 < count <= 128):
+        return None
+    starts = []
+    pos = 0
+    while True:
+        idx = tail.find(b"\x90\x68", pos)
+        if idx < 0:
+            break
+        pos = idx + 1
+        off = idx - 0x22
+        if off < 8 or off + 112 > len(tail):
+            continue
+        name = _read_ascii_name(tail[off:off + 32])
+        if not name:
+            continue
+        ntex = struct.unpack_from("<I", tail, off + 0x6c)[0]
+        if not (1 <= ntex <= 32):
+            continue
+        starts.append((off, name, ntex))
+    if len(starts) != count:
+        return None
+    materials = []
+    for off, name, ntex in starts:
+        textures = []
+        if off + 144 <= len(tail):
+            tex = _read_ascii_name(tail[off + 112:off + 144])
+            if tex:
+                textures.append(tex)
+        materials.append({"name": name, "textures": textures,
+                          "texture_count": ntex})
+    return materials
+
+
+def _normalize_gtr1_texture(name: str,
+                             available_textures: set[str] | None = None) -> str:
+    """Return a GTR2-resolvable texture filename for a GTR1 material ref.
+
+    With source texture stems available, prefer an exact same-stem texture,
+    then the animated ``<stem>00.DDS`` first frame (GTR1 stores animation
+    bases as ``<base>.TGA`` or extensionless ``<base>`` plus numbered
+    ``<base>00.DDS`` members), then shared ``BLACK.DDS`` as a safe fallback.
+    Without context, extensionless names use the ``00.DDS`` convention.
+    """
+    name = name.replace("\\", "/").rsplit("/", 1)[-1].strip()
+    if not name:
+        return "BLACK.DDS"
+    stem = name.rsplit(".", 1)[0] if "." in name else name
+    if available_textures is not None:
+        available = available_textures
+        if stem.lower() in available:
+            return name if "." in name else stem + ".DDS"
+        if (stem + "00").lower() in available:
+            return stem + "00.DDS"
+        if "black" in available:
+            return "BLACK.DDS"
+        return name if "." in name else stem + "00.DDS"
+    if "." not in name:
+        return name + "00.DDS"
+    return name
+
+
+def _template_material_info(template: bytes) -> dict | None:
+    if template in _TEMPLATE_MATERIAL_CACHE:
+        return _TEMPLATE_MATERIAL_CACHE[template]
+    info = None
+    try:
+        base = gmt_format.parse_gmt("template.gmt", data=template)
+        if base.materials and len(base.tail) >= 8:
+            material = base.materials[0]
+            slots = tuple(r["field_offset"]
+                          for r in gmt_format.material_texture_records(
+                              material))
+            if slots:
+                info = {
+                    "header": bytes(base.tail[:8]),
+                    "raw": bytes(material.raw),
+                    "slots": slots,
+                }
+    except Exception:
+        info = None
+    _TEMPLATE_MATERIAL_CACHE[template] = info
+    return info
+
+
+def build_gtr1_material_tail(data: bytes, template: bytes,
+                             available_textures: set[str] | None = None
+                             ) -> bytes | None:
+    """Build a GTR2 material tail from GTR1 source materials using a template.
+
+    The GTR2 material record structure/shader layout is taken from the stock
+    runtime template; material names and primary texture references are
+    converted from the GTR1 material table.  Every template texture slot is
+    pointed at the source primary texture so no template-only texture (e.g.
+    ``DRIVER_ARMS_MASK.DDS``) leaks into converted packages.
+    """
+    materials = read_gtr1_materials(data)
+    if not materials:
+        return None
+    info = _template_material_info(template)
+    if info is None:
+        return None
+    header = bytearray(info["header"])
+    struct.pack_into("<I", header, 4, len(materials))
+    out = [bytes(header)]
+    for material in materials:
+        raw = bytearray(info["raw"])
+        name = material["name"].encode("latin-1", "ignore")[:63]
+        raw[0:64] = name + b"\0" * (64 - len(name))
+        source_tex = (material["textures"][0]
+                      if material["textures"] else "BLACK.DDS")
+        tex = _normalize_gtr1_texture(source_tex, available_textures)
+        encoded = tex.encode("latin-1", "ignore")[:63]
+        for slot in info["slots"]:
+            if slot + 64 <= len(raw):
+                raw[slot:slot + 64] = encoded + b"\0" * (64 - len(encoded))
+        out.append(bytes(raw))
+    return b"".join(out)
 
 
 def _object_mesh_geometry(data: bytes) -> tuple[list, list, list] | None:
@@ -101,7 +252,8 @@ def uvs_from_gtr1(data: bytes) -> list[tuple[float, float]] | None:
     return uvs or None
 
 
-def gtr1_to_gmt(data: bytes, template: bytes) -> bytes:
+def gtr1_to_gmt(data: bytes, template: bytes,
+                available_textures: set[str] | None = None) -> bytes:
     """Build a one-submesh GTR2 GMT from GTR1 third-magic GMT bytes."""
     geometry = geometry_from_gtr1(data)
     if geometry is None:
@@ -110,7 +262,9 @@ def gtr1_to_gmt(data: bytes, template: bytes) -> bytes:
     uvs = uvs_from_gtr1(data)
     if uvs is not None and len(uvs) != len(positions):
         uvs = None
-    return vrl_to_gmt.build_gmt(positions, triangles, template, normals, uvs)
+    tail = build_gtr1_material_tail(data, template, available_textures)
+    return vrl_to_gmt.build_gmt(positions, triangles, template, normals, uvs,
+                                tail=tail)
 
 
 def main(argv=None) -> int:

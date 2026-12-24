@@ -1958,6 +1958,55 @@ def convert_car(source: str | Path, target: str | Path,
     mas_by_rel: dict[str, Path] = {}
     mas_by_name: dict[str, list[Path]] = {}
     mas_member_names: set[str] = set()
+    available_image_stems: set[str] = set()
+
+    def _collect_archive_image_stems(archive_path: Path) -> None:
+        try:
+            _mt, arc_entries = mas_tool.read_archive(
+                archive_path, read_data=False)
+        except Exception:
+            return
+        for arc_entry in arc_entries:
+            if Path(arc_entry.name).suffix.lower() in _IMAGE_EXT:
+                available_image_stems.add(
+                    Path(arc_entry.name).stem.lower())
+
+    for src_entry in vfs.files():
+        rel = src_entry.rel
+        suffix = rel.suffix.lower()
+        if suffix in _IMAGE_EXT:
+            available_image_stems.add(rel.stem.lower())
+        elif suffix in (".mas", ".gtr", ".gtl", ".bmw"):
+            src_path = src_entry.path
+            if src_path is not None and Path(src_path).is_file():
+                _collect_archive_image_stems(Path(src_path))
+    # Shared archives resolved from Teams-root ancestors (e.g. GTR1
+    # stex.gtr / TALENT.GTR) are outside the car tree; include their image
+    # stems so GTR1 animated texture bases resolve to an existing frame.
+    _scan_cur = src
+    for _depth in range(7):
+        if _scan_cur.name.lower() == "gamedata":
+            break
+        if _scan_cur.parent == _scan_cur:
+            break
+        _scan_cur = _scan_cur.parent
+        if _scan_cur.name.lower() in ("teams", "vehicles"):
+            try:
+                _children = list(_scan_cur.iterdir())
+            except OSError:
+                _children = []
+            for _child in _children:
+                try:
+                    is_archive = (_child.is_file()
+                                  and _child.suffix.lower() in (
+                                      ".mas", ".gtr", ".gtl", ".bmw"))
+                except OSError:
+                    is_archive = False
+                if is_archive:
+                    _collect_archive_image_stems(_child)
+        if _scan_cur.name.lower() == "gamedata":
+            break
+
     for entry in vfs.files():
         path = entry.path
         rel = entry.rel
@@ -1976,14 +2025,16 @@ def convert_car(source: str | Path, target: str | Path,
                 archive_target = dst / (rel.stem + "_src.gtr")
             archive_target.parent.mkdir(parents=True, exist_ok=True)
             if path is not None:
-                arc_report = track_to_gtr2.convert_mas(path, archive_target)
+                arc_report = track_to_gtr2.convert_mas(
+                    path, archive_target, image_stems=available_image_stems)
                 member_names = _collect_mas_member_names(path)
             else:
                 with tempfile.TemporaryDirectory(prefix="gtr2_embedded_") as td:
                     temp_path = Path(td) / (rel.name or "embedded.mas")
                     temp_path.write_bytes(entry.read())
                     arc_report = track_to_gtr2.convert_mas(
-                        temp_path, archive_target)
+                        temp_path, archive_target,
+                        image_stems=available_image_stems)
                     member_names = _collect_mas_member_names(temp_path)
             source_rel = rel
             target_rel = archive_target.relative_to(dst)
@@ -2009,7 +2060,8 @@ def convert_car(source: str | Path, target: str | Path,
             import gmt_layout
             if suffix != ".gmt" or not gmt_layout.is_new(data):
                 import track_to_gtr2
-                converted = track_to_gtr2._convert_member_bytes(rel.name, data)
+                converted = track_to_gtr2._convert_member_bytes(
+                    rel.name, data, image_stems=available_image_stems)
                 if converted is None:
                     report["failed_meshes"].append(str(src / rel))
                     continue
@@ -2518,7 +2570,8 @@ def convert_car(source: str | Path, target: str | Path,
             target_rel = Path(f"{stem}_shared{n if n > 2 else ''}.gtr")
         archive_target = dst / target_rel
         archive_target.parent.mkdir(parents=True, exist_ok=True)
-        arc_report = track_to_gtr2.convert_mas(path, archive_target)
+        arc_report = track_to_gtr2.convert_mas(
+            path, archive_target, image_stems=available_image_stems)
         used_archive_rel.add(target_rel.as_posix().lower())
         external_mas_cache[key] = target_rel
         mas_member_names.update(_collect_mas_member_names(path))
@@ -2948,12 +3001,14 @@ def convert_car(source: str | Path, target: str | Path,
         else:
             # Keep old single-archive insertion semantics for source .cas.
             pass
-        if not from_gen:
-            for extra in source_archives:
-                if f"MASFile={extra}" not in text:
-                    text = _insert_masfile(text, extra)
         # GTR2 showroom generation aborts on a literal Null shadow texture;
-        # stock cars reference the shared AmbientShadA.dds instead.
+        # stock cars reference the shared AmbientShadA.dds instead.  GTR1-era
+        # CAS files use the legacy boolean ShadowObject=TRUE; GTR2's vehgen
+        # expects a (type, mode, width, height, texture) tuple and fails with
+        # "Error creating projector for shadow caster" on the bare boolean.
+        text = re.sub(r"(?i)\bShadowObject\s*=\s*TRUE\b",
+                      "ShadowObject=(TRUE,SOLID,128,128,AmbientShadA.dds)",
+                      text)
         text = re.sub(r"(ShadowObject=\([^)]*?),\s*Null\s*,",
                       r"\1, AmbientShadA.dds,", text, flags=re.I)
         # GTR2 vehgen drops tokened MeshFile lines unless the generation
@@ -2961,7 +3016,7 @@ def convert_car(source: str | Path, target: str | Path,
         # mode != 0; token filter at 0x578xxx). Converted cars cite each
         # mesh once (stock duplicates lines per mode), so strip spin
         # tokens from MeshFile lines to keep them in every mode.
-        text = re.sub(r"(?im)^(\s*)<(?:NOTSPIN|SPIN)>\s+(MeshFile=)",
+        text = re.sub(r"(?im)^(\s*)<(?:NOTSPIN|SPIN)>\s*(MeshFile=)",
                       r"\1\2", text)
         search_indexes.append(search_index)
         for ref in _active_mesh_refs(text):

@@ -130,7 +130,8 @@ def build_gmt(positions: list[tuple[float, float, float]],
               triangles: list[tuple[int, int, int]],
               template: bytes,
               normals: list[tuple[float, float, float]] | None = None,
-              uvs: list[tuple[float, float]] | None = None) -> bytes:
+              uvs: list[tuple[float, float]] | None = None,
+              tail: bytes | None = None) -> bytes:
     """Build a one-submesh GTR2 GMT from positions/triangles and a template.
 
     ``uvs``, when supplied, are written into the GTR2 UV block (u at +4,
@@ -151,17 +152,28 @@ def build_gmt(positions: list[tuple[float, float, float]],
 
     record = template_record[:27] + [0] * max(0, 27 - len(template_record))
     record = record[:27]
+    # The builder emits base vertices + one UV block (single-stream 64-byte
+    # layout).  Templates such as the stock car driver mesh carry extra
+    # multi-stream flags (0x20004035 = bits 0x04/0x20 for additional raw[7]/
+    # raw[8] streams); preserving them made the GTR2 loader treat the UV/
+    # index blocks as extra streams and crash during model cleanup (GTR1
+    # F550_STEERINGWHEEL_B, static 0x5e7036).  Match the stock single-stream
+    # record flags used by gmt_layout.old_to_new_semantic (0x20004011).
+    record[1] = (record[1] & ~0x2F) | 0x11
     record[3] = vc
     record[4] = 0  # relayout_gmt recomputes all offsets
     record[10] = ic
     record[11] = 0
 
-    stream = b""
-    if uvs:
-        if len(uvs) != vc:
-            raise ValueError("UV count does not match vertex count")
-        stream = b"".join(bytes(4) + struct.pack("<2f", u, v) + bytes(20)
-                          for u, v in uvs)
+    if not uvs:
+        # GTR1 descriptor-less fallbacks have no UV source; still emit a
+        # valid zero UV block so the single-stream layout declared by flags
+        # points at allocated data instead of the index/material tail.
+        uvs = [(0.0, 0.0)] * vc
+    if len(uvs) != vc:
+        raise ValueError("UV count does not match vertex count")
+    stream = b"".join(bytes(4) + struct.pack("<2f", u, v) + bytes(20)
+                      for u, v in uvs)
     mesh = gmt_format.GmtMesh(
         record=gmt_format.GmtMeshRecord(raw=record),
         vertex_data=vertices,
@@ -187,7 +199,7 @@ def build_gmt(positions: list[tuple[float, float, float]],
         header_18_16c=base.header_18_16c,
         mesh_first=base.mesh_first,
         meshes=[mesh],
-        tail=base.tail,
+        tail=base.tail if tail is None else tail,
         gaps=b"",
     )
     if base.mesh_first >= 0x18C:

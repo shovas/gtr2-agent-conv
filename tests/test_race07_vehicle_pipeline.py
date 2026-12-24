@@ -465,7 +465,8 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             (src / "body.gmt").write_bytes(template)
             (src / "TinyCar.cas").write_bytes(
                 b" SearchPath=<TEAMDIR>\r\n"
-                b"MeshFile=body.gmt ShadowObject=(Static, Solid, 16, 16, Null, ZBuffer)\r\n")
+                b"MeshFile=body.gmt ShadowObject=(Static, Solid, 16, 16, Null, ZBuffer)\r\n"
+                b"MeshFile=body.gmt ShadowObject=TRUE\r\n")
             (src / "TinyCar.hdc").write_bytes(
                 b"[SUSPENSION]\r\n"
                 b"TireBrand=SHARED_TIRE\r\nTireCompoundSetting=2\r\n"
@@ -503,6 +504,9 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             cas = (dst / "TinyCar.cas").read_bytes().decode("latin-1")
             self.assertIn("AmbientShadA.dds", cas)
             self.assertNotIn(", Null,", cas)
+            self.assertIn(
+                "ShadowObject=(TRUE,SOLID,128,128,AmbientShadA.dds)", cas)
+            self.assertNotIn("ShadowObject=TRUE", cas)
 
     def test_shared_gearfile_relative_ref_emitted(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template

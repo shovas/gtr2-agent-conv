@@ -7,7 +7,7 @@ resource use for all development, validation, and commit work in this repo.
 
 Maintain three testing tiers with strict execution policies:
 
-- **Quick (579 tests in 64 modules, loader-authoritative after CAS Texmap resolver test; 2026-12-23 quick: 273.0 s, 1 failure (stale count, fixed), 1 skipped, over 60 s target):** Small, seeded random sample
+- **Quick (579 tests in 64 modules, loader-authoritative after GTR1 material tests; 2026-12-23 final quick rerun: 225.7 s, 0 failures, 1 skipped, over 60 s target; 579 cases sampled from 1,419 total):** Small, seeded random sample
   plus targeted checks of changed/critical paths. Fast feedback and early error
   detection; do not run the whole quick suite when targeted tests suffice. On
   2026-12-16 the full quick rerun stalled on shared `/sb4tbusb` SMB reads; the
@@ -16,7 +16,7 @@ Maintain three testing tiers with strict execution policies:
 - **Normal (797 tests in 87 modules, loader-authoritative after CAS Texmap resolver test):** Broader but still sampled validation — larger seeded
   sample, stratified and rotating cases, edges and integration. This is the
   regression gate before commit/push.
-- **Full (1,417 tests in 116 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-23 after CAS Texmap resolver test. Full rerun explicit-only).**
+- **Full (1,419 tests in 116 modules, loader-authoritative `python3 run_tests.py --count` on 2026-12-23 after GTR1 material tests. Full rerun explicit-only).**
   **Explicit prompt required** —
   never run it automatically, from hooks, commits, pre-push, fallback logic or
   a generic "run the tests" request.

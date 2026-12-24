@@ -442,3 +442,28 @@ Negative controls: `AlignWheels=0`, `AdjustSuspRates=1`, compact/`*10` HDC
 `Inertia`, per-body spring/fuel edits did not fix the broken package; stock
 `.sp` only masked the crash while collapsing wheel geometry. This is load/render
 acceptance only (no full-lap / `LAP COMPLETE` claim).
+
+
+## 2026-12-23 GTR1 loader crashes localized (multi-stream flags, archive handles, shadow projector)
+
+- **Mesh flags vs stream layout (`0x5e7036`):** `M-FPDriver2.gmt` template mesh flags
+  `0x20004035` declare raw[7]/raw[8] extra streams (`0x04`/`0x20`); converted GTR1
+  GMTs emitted only base+UV (64-byte packed) but preserved flags. GTR2 fixup read
+  UV/index/material-tail as extra streams; model cleanup then dereferenced garbage
+  `[esi+0x104]` (`0x3e283a4c` float word) at static `0x5e7036`. Normalizing flags
+  to `0x20004011` (single UV stream) and emitting zero UV when absent removes it.
+- **Archive handle list corruption (`0x63cfec`):** GTR2 global `0xf3aec0` list
+  (24 nodes at crash) held archive handles; node 23 object (`0x176a01e0`) was
+  overwritten with 16-byte float vertex rows, so `0x5ecaf0` read `[edi+0x114]`/
+  `[edi+0x124]` from float data and `strcasecmp` (`0x63d0c9` tail-jump `0x63cfd0`)
+  faulted on `edx=0x3f77526b`. Trigger: converter inflated every CAS with all
+  sibling `.gtr` archives; removing redundant MASFile insertion (source CAS refs
+  already rewritten) gave a 9-archive CAS and no crash.
+- **Shadow projector (`0x5d53e1`):** GTR2 VehGen passes `ShadowObject=TRUE` through
+  to `vehgen.scn`; scene load creates a shadow projector (`0x5e2a50 -> 0x601eb0`,
+  shader names `L0SHADOWPROJECT` etc at 0x6ab1d0) and aborts with `Error creating
+  projector for shadow caster %d` (0x6a9880) when the legacy boolean lacks the
+  `(type,mode,w,h,texture)` tuple, leaving no `SLOT000` instance and crashing at
+  `0x5d53e1` (`and [ecx],~2` with ecx=0). Rewriting to
+  `(TRUE,SOLID,128,128,AmbientShadA.dds)` fixes scene load. Evidence
+  `../gtr2-project-archive/runtime-evidence/gtr1-ferrari-550-runtime-load-20261223/`.

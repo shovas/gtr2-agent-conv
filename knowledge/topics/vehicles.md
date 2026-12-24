@@ -458,3 +458,26 @@ trees instead of copying `.veh/.hdv/.ini` files unconverted:
   - `python3 audio_ui_inventory.py --family rf1 --json`
   - `python3 physics_compat_report.py --family rf1 --family gsc --json`
   - `python3 scgt_vehicle.py ../isimotor/SportsCarGtUsa/dat/VEHICLE.MAS --cdb ../isimotor/SportsCarGtUsa/Mas/CDB.MAS`
+
+
+### GTR1 material conversion + runtime load (2026-12-23)
+
+- GTR1 GMT material records: 32-byte name at record start, `90 68` signature at
+  +0x22, flags at +0x64, texture count at +0x6c, first texture name (32 bytes)
+  at +0x70; texture metadata length varies (animation frame lists). Material
+  starts are scanned via the signature and checked against the header count
+  (`read_gtr1_materials`: 281/281 Ferrari_550, 269/269 sampled GTR1).
+- `gtr1_to_gmt.build_gtr1_material_tail()` maps source names/primary textures
+  onto stock GTR2 material records (all template texture slots set to the
+  normalized primary ref; extensionless animated bases -> `<base>00.DDS`;
+  unknown -> `BLACK.DDS`). `track_to_gtr2._convert_member_bytes` passes vehicle
+  image stems (`convert_car` pre-scan of car + Teams/Vehicles ancestor archives)
+  so `RAIN_ANIM.TGA` resolves to `RAIN_ANIM00.DDS`.
+- GTR1 `TALENT.GTR` carries generic `DRIVER_ARMS.DDS`/`DRIVER_BODY.DDS`/
+  `DRIVER_HELMET.DDS`; source-material conversion resolves driver refs without
+  injecting stock GTR2 textures. `race07_vehicle_to_gtr2` also normalizes legacy
+  `ShadowObject=TRUE` to the GTR2 tuple and no longer injects all converted
+  source archives into each CAS (prevents GTR2's 24-handle archive list
+  corruption). Clean GT/Ferrari_550 smoke PASS (`PlayerFile::Restart` 8 s, 0
+  minidumps, telemetry; drive view dark/opaque windows residual). Evidence
+  `../gtr2-project-archive/runtime-evidence/gtr1-ferrari-550-runtime-load-20261223/`.

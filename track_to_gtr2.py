@@ -745,11 +745,14 @@ def _synthesize_minimal_gdb(track_name: str) -> bytes:
 
 
 def _convert_member_bytes(name: str, data: bytes,
-                          vrl_template: bytes | None = None) -> bytes | None:
+                          vrl_template: bytes | None = None,
+                          image_stems: set[str] | None = None) -> bytes | None:
     """Convert one mesh member: GTR2 -> plain old -> ISI skip=4 -> MTS -> GTR1.
 
     ``vrl_template`` overrides the structural template used for VRL members
-    (track callers pass :func:`_gtr2_track_template`).
+    (track callers pass :func:`_gtr2_track_template`).  ``image_stems`` is the
+    lower-case set of available image stems used to resolve GTR1 animated
+    texture bases.
     """
     try:
         decrypted = _decrypt_isi_member(name, data)
@@ -775,7 +778,8 @@ def _convert_member_bytes(name: str, data: bytes,
                 # GTR (2004) uses the third-magic descriptor layout.
                 import gtr1_to_gmt
                 try:
-                    converted = gtr1_to_gmt.gtr1_to_gmt(data, template)
+                    converted = gtr1_to_gmt.gtr1_to_gmt(
+                        data, template, image_stems)
                 except Exception:
                     converted = None
             if converted is None and template is not None:
@@ -825,11 +829,14 @@ def _extract_member(package_dir: Path, name: str, data: bytes) -> bool:
 
 
 def convert_mas(source: Path, target: Path, limit: int = 0,
-                jobs: int = 1, vrl_template: bytes | None = None) -> dict:
+                jobs: int = 1, vrl_template: bytes | None = None,
+                image_stems: set[str] | None = None) -> dict:
     """Convert one AMS MAS archive into a GTR2 MAS archive.
 
     ``vrl_template`` is forwarded to VRL mesh conversion (track callers pass
-    :func:`_gtr2_track_template`).
+    :func:`_gtr2_track_template`).  ``image_stems`` (lower-case image stems
+    known to the vehicle/package) lets GTR1 material conversion resolve
+    animated texture bases to their ``<base>00.DDS`` frame.
     """
     _mtype, entries = mas_tool.read_archive(source)
     out_entries = []
@@ -847,7 +854,8 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
         with ProcessPoolExecutor(max_workers=workers) as pool:
             outcomes = list(pool.map(
                 _convert_gmt,
-                [(e.name, e.data, vrl_template) for e in gmt_entries]))
+                [(e.name, e.data, vrl_template, image_stems)
+                 for e in gmt_entries]))
         by_name = {e.name: out for e, out in zip(gmt_entries, outcomes)}
         converted_count = 0
         for entry in entries:
@@ -894,7 +902,7 @@ def convert_mas(source: Path, target: Path, limit: int = 0,
             report["decrypted"] += 1
         if Path(entry.name).suffix.lower() in (".gmt", ".mts", ".vrl"):
             converted = _convert_member_bytes(entry.name, entry.data,
-                                              vrl_template)
+                                              vrl_template, image_stems)
             if converted is not None:
                 entry = mas_tool.Entry(
                     name=_mesh_member_name(entry.name), offset=0,

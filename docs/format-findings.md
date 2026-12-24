@@ -2394,3 +2394,72 @@ Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed c
 - **Failure:** converted AMS `Opala` and SCE `StockV8` packages loaded `VehGraphics::Init` then failed with `CUBE error loading scene file UserData\tmpvehicle.scn: Error creating projector HEADLIGHT` (SCE also 1 minidump), no `PlayerFile::Restart`. Source CAS has `Projector=Headlight { ... Texmap=night_lightfield.tga }`; the texture lives in `GameData/Vehicles/night_lightfield.tga` (parent of every model root), not in the model dir or CAS SearchPaths, and the converter did not copy it.
 - **Fix (`6355cb74`):** `race07_vehicle_to_gtr2._collect_cas_texture_refs()` scans each CAS `Texmap=` reference, resolves loose files from the model dir and ancestor content roots (`src.parent`, `search_roots`), and stores them in the model main archive under their referenced basename. Unit test uses synthetic `TinyCar.cas` + parent `night_lightfield.tga`; `tests.test_race07_vehicle_pipeline` 55 OK. Rebuilt AMS/SCE packages contain `night_lightfield.tga` in `Opala.gtr`/`StockV8.gtr`; clean runtime smokes PASS (`PlayerFile::Restart`, 0 minidumps, live telemetry/animation; evidence dirs `ams-opala-runtime-load-20261223`, `sce-stockv8-runtime-load-20261223`).
 - **Related smokes:** rFactor 1 `rTrainer` and RaceRoom `Camaro_Race` representative cars also load/render with 0 minidumps on stock Anderstorp (`rf1-trainer-runtime-load-20261223`, `raceroom-camaro-runtime-load-20261223`); converted family track loads remain untested.
+
+
+## 2026-12-23 GTR1 runtime-load converter fixes (Ferrari_550 GT runtime PASS)
+
+- **Mesh multi-stream flag mismatch (`vrl_to_gmt.build_gmt`):** stock template
+  `M-FPDriver2.gmt` has mesh flags `0x20004035` (bits `0x04`/`0x20` declare
+  extra raw[7]/raw[8] streams). `build_gmt` emits base vertices plus only a
+  single UV block (the 64-byte packed layout) but preserved the template flags,
+  so GTR2 read UV/index/material-tail bytes as additional streams and crashed
+  in model cleanup at static `0x5e7036` (`0xc0000005`, while loading converted
+  `F550_STEERINGWHEEL_B.GMT`). `build_gmt` now normalizes mesh flags to the
+  stock single-stream value `0x20004011` (same as
+  `gmt_layout.old_to_new_semantic`) and emits a zero UV block when the source
+  has no UVs. Header/Table A layout from `gmt_format.relayout_gmt` is retained.
+- **GTR1 material table format and conversion (`gtr1_to_gmt`):** a GTR1 GMT
+  material tail has u32 material count at +4; each material record starts with
+  a 32-byte name, signature bytes `90 68` at +0x22, flags at +0x64, texture
+  count at +0x6c, and first texture name at +0x70 (32-byte field). Texture
+  metadata after the name is variable-length (animated textures carry frame
+  lists), so material starts are found by the `90 68` signature and validated
+  against the declared count (281/281 Ferrari_550 GMTs, 269/269 sampled GTR1
+  GMTs). `build_gtr1_material_tail()` builds GTR2 material records from the
+  stock `M-FPDriver2` template with the source material name and every template
+  texture slot pointed at the primary source texture: extensionless bases
+  resolve to the `<base>00.DDS` first frame (e.g. `COCKPIT_BEAM` ->
+  `COCKPIT_BEAM00.DDS`), existing extended names (`.TGA`/`.BMP`) stay for
+  GTR2's extension-insensitive lookup, and unknown names fall back to
+  `BLACK.DDS`; the vehicle converter pre-scans car and ancestor
+  `Teams`/`Vehicles` archive image stems so `RAIN_ANIM.TGA` resolves to
+  `RAIN_ANIM00.DDS`. The earlier assumption that the template's empty 4th
+  material stage caused the GTR1 `WC_DRIVER_ARMS` failure was wrong: stock
+  `M-FPDriver2.gmt` itself parses with 4 stages/empty stage 3; the runtime
+  failure was missing `DRIVER_ARMS_MASK.DDS`/`DRIVER_ARMS_BUMP2.DDS` in the
+  GTR1 `TALENT.GTR` archive because the stock driver material had been reused.
+  GTR1 `TALENT.GTR` does carry generic `DRIVER_ARMS.DDS`, `DRIVER_BODY.DDS`
+  and `DRIVER_HELMET.DDS`, so source-material conversion resolves them.
+- **CAS MASFile over-injection corrupted GTR2 archive handles (`0x63cfec`):**
+  the converter inserted every converted source archive (including sibling
+  team/livery `.gtr` files under the same model folder) into each source
+  `.cas`. GTR2 opened 24 MAS archives (global UI/CREW/team skin plus CAS
+  entries); the archive handle at list node 23 was overwritten with float
+  vertex data (`0x3f...` values), and member lookup then treated float words as
+  pointers and faulted in the `strcasecmp` loop at static `0x63cfec` with a
+  garbage second argument. Removing the redundant insertion loop (source
+  `.cas` references are already resolved/rewritten by
+  `_rewrite_masfile_refs`, and the main archive is inserted separately) leaves
+  Ferrari_550 BMS CAS with 9 MAS archives and no crash.
+- **Legacy `ShadowObject=TRUE` syntax:** GTR1 CAS files use
+  `ShadowObject=TRUE`; GTR2 VehGen expects
+  `ShadowObject=(type,mode,width,height,texture)`. With the bare boolean GTR2
+  failed `Unable to read vehgen.scn: Error creating projector for shadow
+  caster 4400`, then `Could not find instance "SLOT000"` and crashed with a
+  null deref at static `0x5d53e1`. `race07_vehicle_to_gtr2` now rewrites the
+  GTR1 boolean to `ShadowObject=(TRUE,SOLID,128,128,AmbientShadA.dds)`
+  (`AmbientShadA.dds` resolves in the copied `stex.gtr` shared archive).
+- **Runtime (NVIDIA Vulkan `:82`, 1280x1024, clean final package, no manual
+  sandbox edits, PLR selects BMS #022):** `VehGraphics::Init(...F550BMS.CAS)`,
+  `Game::Restart`/`PlayerFile::Restart` in 8 s, 0 minidumps, 0 CUBE/material
+  errors, monitor render 90.2% nonblack/31,182 colors, drive session render
+  28.28% nonblack/2,226 colors (dark cockpit dominated by opaque
+  glass/interior materials), live telemetry `Ferrari Teams - 550 Maranello`
+  rpm 1677.2 pos `(-345.61,-2.69,-35.4)`. Evidence
+  `../gtr2-project-archive/runtime-evidence/gtr1-ferrari-550-runtime-load-20261223/`.
+  Residual: GTR1 material shader/alpha/emission/animation semantics still use
+  the template `M-FPDriver2` shader chain and primary texture (glass renders
+  opaque/dark), full-lap/movement and texture fidelity remain unproven. NGT
+  Ferrari_360 on the same clean package reached `PlayerFile::Restart` (6 s)
+  then hit the known vehicle/class-dependent static `0x51d61f` monitor-slot
+  crash (1 minidump); not retried.

@@ -70,6 +70,32 @@ class VrlToGmtTest(unittest.TestCase):
         self.assertEqual(g2.meshes[0].record.raw[10], 6)
         self.assertEqual(g2.tail, base.tail)
 
+    def test_build_gmt_clears_template_multistream_flags(self):
+        # Stock driver template M-FPDriver2 has flags 0x20004035 (raw[7]/raw[8]
+        # extra streams), but build_gmt writes only base + one UV block.
+        # Preserving 0x24 made GTR2 parse UV/index bytes as streams and crash
+        # during model cleanup (GTR1 F550_STEERINGWHEEL_B at 0x5e7036).
+        import struct
+        from corpus_paths import CORPUS_ROOT
+        template_path = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+                         / "M-FPDriver2.gmt")
+        if not template_path.is_file():
+            self.skipTest("stock GTR2 M-FPDriver2 template not present")
+        template = template_path.read_bytes()
+        base = vrl_to_gmt.gmt_format.parse_gmt("t.gmt", data=template)
+        self.assertTrue(base.meshes[0].record.raw[1] & 0x24)
+        positions = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)]
+        triangles = [(0, 1, 2)]
+        for uvs in ([(0.25, 0.75)] * 3, None):
+            out = vrl_to_gmt.build_gmt(
+                positions, triangles, template, uvs=uvs)
+            g = vrl_to_gmt.gmt_format.parse_gmt("o.gmt", data=out)
+            rec = g.meshes[0].record
+            self.assertEqual(rec.raw[1] & 0x3F, 0x11)
+            self.assertFalse(rec.raw[1] & 0x24)
+            self.assertEqual(len(g.meshes[0].stream2_data), 3 * 32)
+        self.assertEqual(struct.unpack_from("<8I", out, 0x16C)[2], 1)
+
     def test_build_gmt_generates_table_a_for_large_mesh(self):
         # Regression: template Table A (4 records) used to be preserved
         # verbatim, so meshes unlike the 8v/4tri template carried stale
@@ -120,6 +146,57 @@ class VrlToGmtTest(unittest.TestCase):
             self.assertEqual(struct.unpack_from('<I', blob, i*32)[0], 0)
             self.assertEqual(
                 struct.unpack_from('<I', blob, i*32 + 28)[0], 0xFFFFFFFF)
+
+    def test_gtr1_material_tail_converts_source_names_and_textures(self):
+        # GTR1 source materials use a different record layout; the converter
+        # must emit GTR2 material records with source material names and
+        # resolvable source texture refs (no leaked template-only textures).
+        import struct
+        from corpus_paths import CORPUS_ROOT
+        template_path = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+                         / "M-FPDriver2.gmt")
+        if not template_path.is_file():
+            self.skipTest("stock GTR2 M-FPDriver2 template not present")
+        template = template_path.read_bytes()
+
+        def rec(name, texture):
+            record = bytearray(112 + 32)
+            encoded_name = name.encode("latin-1")
+            record[:len(encoded_name)] = encoded_name
+            record[0x22:0x24] = b"\x90\x68"       # GTR1 header signature
+            struct.pack_into("<I", record, 0x6c, 1)
+            encoded_tex = texture.encode("latin-1")
+            record[112:112 + len(encoded_tex)] = encoded_tex
+            return bytes(record)
+
+        tail = (struct.pack("<HHI", 0, 0, 3)
+                + rec("BODY_PA", "GENERIC_BODY.TGA")
+                + rec("CAST", "COCKPIT_BEAM")
+                + rec("RAIN_ANIM", "RAIN_ANIM.TGA"))
+        source = struct.pack("<I", 16) + bytes(12) + tail
+
+        import gtr1_to_gmt
+        materials = gtr1_to_gmt.read_gtr1_materials(source)
+        self.assertEqual([m["name"] for m in materials],
+                         ["BODY_PA", "CAST", "RAIN_ANIM"])
+        self.assertEqual([m["textures"] for m in materials],
+                         [["GENERIC_BODY.TGA"], ["COCKPIT_BEAM"],
+                          ["RAIN_ANIM.TGA"]])
+        available = {"generic_body", "cockpit_beam00", "rain_anim00",
+                     "black"}
+        out = gtr1_to_gmt.build_gtr1_material_tail(
+            source, template, available_textures=available)
+        self.assertIsNotNone(out)
+        self.assertNotIn(b"DRIVER_ARMS", out)
+        parsed = vrl_to_gmt.gmt_format._parse_materials(out)
+        self.assertEqual([m.name for m in parsed],
+                         ["BODY_PA", "CAST", "RAIN_ANIM"])
+        expected = ["GENERIC_BODY.TGA", "COCKPIT_BEAM00.DDS",
+                    "RAIN_ANIM00.DDS"]
+        for material, texture in zip(parsed, expected):
+            records = vrl_to_gmt.gmt_format.material_texture_records(material)
+            self.assertTrue(records)
+            self.assertTrue(all(r["name"] == texture for r in records))
 
     def test_cli_missing_file_returns_clear_error(self):
         result = subprocess.run(
