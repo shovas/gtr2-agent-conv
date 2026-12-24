@@ -422,8 +422,56 @@ def _detect_stride(d: bytes, rec: List[int]) -> int:
     return 32
 
 
+def _sequential_material_starts(tail: bytes,
+                                count: int) -> Optional[List[int]]:
+    """Walk material records sequentially using the texture-count field.
+
+    GTR2/rF1 material records are variable-length (0x3cc fixed header/stages
+    plus one 172-byte or gate>1 record per texture).  Relying on an L0 stage-0
+    token misses materials whose stage-0 name is empty or non-L0, which made
+    callers fall back to equal-split offsets and corrupt fields in
+    ``normalize_material_tiers``.  Return starts only when the walk consumes
+    the tail exactly; otherwise let the legacy heuristic handle malformed or
+    variant records.
+    """
+    if count <= 0 or len(tail) < MATERIAL_TEXCOUNT_OFF + 4:
+        return None
+    starts: List[int] = []
+    pos = 8
+    for _ in range(count):
+        n_off = pos + MATERIAL_TEXCOUNT_OFF
+        if n_off + 4 > len(tail):
+            return None
+        ntex = struct.unpack_from("<I", tail, n_off)[0]
+        if ntex > 128:
+            return None
+        starts.append(pos)
+        pos = n_off + 4
+        for _slot in range(ntex):
+            if pos + 76 > len(tail):
+                return None
+            gate = struct.unpack_from("<I", tail, pos + 72)[0]
+            record_len = 172
+            if gate > 1:
+                if pos + 80 > len(tail):
+                    return None
+                blob_count = struct.unpack_from("<I", tail, pos + 76)[0]
+                if blob_count > 4096:
+                    return None
+                record_len = 172 + 4 + blob_count * 4 + 8
+            if pos + record_len > len(tail):
+                return None
+            pos += record_len
+    return starts if pos == len(tail) else None
+
+
 def _find_material_starts(tail: bytes, count: int) -> List[int]:
-    # Heuristic: material records have a NUL-terminated "L0..." shader string
+    sequential = _sequential_material_starts(tail, count)
+    if sequential is not None:
+        return sequential
+    # Heuristic fallback for malformed or variant records without a clean
+    # sequential length walk: material records have a NUL-terminated "L0..."
+    # shader string
     # at +152. Match the full shader-like token rather than bare b"L0": a
     # material name such as PTBRCKWAL01 contains "L0", and binary fields can
     # contain the two bytes by chance; those false hits previously forced the

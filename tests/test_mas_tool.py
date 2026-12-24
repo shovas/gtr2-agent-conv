@@ -56,6 +56,29 @@ class MasToolTest(unittest.TestCase):
         _, read_back = mas_tool.read_archive(arc)
         self.assertEqual([e.type for e in read_back], [17, 567, 20])
 
+    def test_type0_remaps_invalid_source_texture_kind(self):
+        arc = self.dir / "mixed.gtr"
+        entries = [
+            mas_tool.Entry(name="src52.dds", offset=0, size=0, zsize=0,
+                           data=b"d", type=52),
+            mas_tool.Entry(name="src50.dds", offset=0, size=0, zsize=0,
+                           data=b"d", type=50),
+            mas_tool.Entry(name="valid23.dds", offset=0, size=0, zsize=0,
+                           data=b"d", type=23),
+            mas_tool.Entry(name="flag55.dds", offset=0, size=0, zsize=0,
+                           data=b"d", type=2103),
+            mas_tool.Entry(name="mesh.gmt", offset=0, size=0, zsize=0,
+                           data=b"g", type=17),
+        ]
+        mas_tool.write_archive(arc, entries, mas_type=0)
+        _, read_back = mas_tool.read_archive(arc)
+        by_name = {e.name: e.type for e in read_back}
+        self.assertEqual(by_name["src52.dds"], 55)
+        self.assertEqual(by_name["src50.dds"], 55)
+        self.assertEqual(by_name["valid23.dds"], 23)
+        self.assertEqual(by_name["flag55.dds"], 2103)
+        self.assertEqual(by_name["mesh.gmt"], 17)
+
     def test_type0_file_type_inferred_for_fresh_entries(self):
         arc = self.dir / "infer.gtr"
         entries = [

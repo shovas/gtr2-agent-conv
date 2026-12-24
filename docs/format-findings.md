@@ -2463,3 +2463,49 @@ Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed c
   Ferrari_360 on the same clean package reached `PlayerFile::Restart` (6 s)
   then hit the known vehicle/class-dependent static `0x51d61f` monitor-slot
   crash (1 minidump); not retried.
+
+## 2026-12-23 Family-track conversion/runtime: GDB identity, texture closure, AMS/SCE PASS, rF1 Essington blocker
+
+- **GDB block/file identity:** GTR2 resolves a PLR-selected track only when the
+  GDB top-level block key matches the installed track folder/TRK stem. AMS
+  `Velopark/Velopark1.gdb` names the block after the layout variant while the
+  converted TRK/folder is `Velopark`; `track_to_gtr2._rewrite_gdb_block_name()`
+  rewrites the block and (single-config case) renames the file to `<stem>.gdb`.
+  `_complete_gdb_for_gtr2()` also renames rF1-era `*RGB` lighting keys to
+  `*Colour` and `NorthDirection` to `NorthDir`, neutralizes non-wildcard
+  `Filter Properties` to `*`, and inserts missing stock GTR2 template keys and
+  top-level blocks (`PitOrder`, `NumberSharingPit`, schedule/lighting/session
+  keys) while preserving source values/identity.
+- **Texture closure:** `track_material_closure.py` resolves cross-extension
+  counter-suffix aliases and animated `gate>1` textures (base image preserved
+  while numbered frame members resolve); `track_package_report.py` full closure
+  recognizes animated frame sequences. `gmt_format.py` material-record starts
+  are parsed sequentially rather than by signature scan; `mas_tool.py` remaps
+  MAS type-0 invalid texture-kind low bytes `0x34`/`0x32` to `0x37` (DDS).
+- **Runtime PASS (NVIDIA Vulkan `:82`, 1280x1024, clean rebuilt packages):**
+  AMS Velopark (`closure 8,213/8,213`, 0 audit problems) with converted Opala:
+  `PlayerFile::Restart` 10 s, 0 minidumps, 0 CUBE/material errors, monitor
+  97.26% nonblack/39,763 colors, drive 92.4% nonblack/24,676 colors, live
+  telemetry `Opala: Rafael Ribeiro #19` pos `(0.0,0.48,2.14)` rpm 1009.7.
+  SCE Goiania (`closure 7,764/7,764`, 0 audit problems) with converted
+  StockV8: `PlayerFile::Restart` 11 s, 0 minidumps, 0 CUBE/material errors,
+  monitor 94.85% nonblack/35,006 colors, drive 76.05% nonblack/11,294 colors,
+  live telemetry `StockCar V8: Diego Nunes #70` pos `(284.18,1.37,-252.85)`
+  rpm 865.7. Evidence `../gtr2-project-archive/runtime-evidence/ams-velopark-track-runtime-load-20261223/`
+  and `sce-goiania-track-runtime-load-20261223/`. Runtime load/render/telemetry
+  smokes only, not full-lap/playability proof.
+- **rF1 Essington runtime blocker:** package offline-clean (closure
+  11,553/11,553, 0 audit problems, 103 GDB keys incl. `PitOrder`/
+  `NumberSharingPit`; engine-built HAT validates with 0 `media_tool`/
+  `hat_safety` problems) but after `PlayerFile::Restart` (~7 s) GTR2 crashes
+  with 1 minidump at static `0x51d61f` (`0xc0000005` read `0x54`, null monitor
+  slot), 0 CUBE/material errors. Ruled out as cause: normalized/completed GDB,
+  stock AIW/CAM, stock or converted Opala car, synthesized GDB, directory
+  rename `EssingtonLong`, base flag texture names. Passing Goiania memory has
+  all four `[driver+0x4010+i*0xfc]` slot pointers non-null (object `+0x54` ->
+  0x8cfce7c); Essington null. Trace light/`.ani`/`GenerateOpponents` warnings
+  also appear on passing Velopark/Goiania. Do not retry without a new
+  hypothesis. Evidence `../gtr2-project-archive/runtime-evidence/rf1-essington-track-runtime-fail-20261223/`.
+- **RaceRoom 2 Imola offline:** 1,592 GMTs/0 failed/306 copied, 1,584 TRK mesh
+  refs, 0 missing MAS/meshes/AIW/GDB/parse errors; active texture closure still
+  unresolved; not runtime-smoked.

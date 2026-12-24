@@ -48,7 +48,9 @@ class RarTrackToGtr2Test(unittest.TestCase):
                 config_layout=cfg_layout, referenced_only=True)
             self.assertEqual(report["scn_source"], "TEST.SCN")
             self.assertEqual(report["trk"], "LayoutA.trk")
-            self.assertIn("TEST.gdb", report["configs"])
+            self.assertIn("LayoutA.gdb", report["configs"])
+            self.assertEqual(report["gdb_renamed"],
+                             {"from": "TEST.gdb", "to": "LayoutA.gdb"})
             self.assertEqual(report["unresolved_mas"], [])
             trk = (target / "LayoutA.trk").read_text(encoding="latin-1")
             self.assertIn("SearchPath=GameData\\Locations\\LayoutA", trk)
@@ -57,7 +59,8 @@ class RarTrackToGtr2Test(unittest.TestCase):
             self.assertTrue((target / "TRACK.gtr").is_file())
             self.assertFalse((target / "EXTRA.gtr").exists())
             self.assertTrue((target / "TEST.AIW").is_file())
-            self.assertTrue((target / "TEST.gdb").is_file())
+            self.assertTrue((target / "LayoutA.gdb").is_file())
+            self.assertFalse((target / "TEST.gdb").exists())
             self.assertTrue((target / "TEST.cam").is_file())
             self.assertTrue((target / "TEST.cin").is_file())
             self.assertEqual(report["parent_config_fallbacks"],

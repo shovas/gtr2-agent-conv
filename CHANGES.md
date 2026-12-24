@@ -2,6 +2,13 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-23 22:45:00 -0500 - Family tracks: GDB identity/completion, texture closure; AMS Velopark and SCE Goiania load in GTR2
+
+- Track converter: GDB top-level block/file stem is aligned with the installed track folder/TRK stem (`Velopark1.gdb` -> `Velopark.gdb`), rF1 `*RGB`/`NorthDirection` keys are normalized, non-wildcard `Filter Properties` are neutralized to `*`, and missing stock GTR2 GDB keys/blocks (`PitOrder`, `NumberSharingPit`, schedule/lighting/session keys) are completed from the stock template.
+- Texture closure: cross-extension counter-suffix aliases, animated `gate>1` base-name preservation (numbered frames still resolve), sequential GMT material-record parsing, and MAS type-0 invalid texture-kind remap (`0x34`/`0x32` -> `0x37`).
+- Runtime: converted **AMS Velopark** (0 problems, closure 8,213/8,213) and **SCE Goiania** (closure 7,764/7,764) load on NVIDIA 1280x1024 with `PlayerFile::Restart`, 0 minidumps, 0 material errors, rendered monitor/drive views and live telemetry (Opala / StockCar V8). These are runtime load/render/telemetry smokes, not full-lap playability proof.
+- Converted **rF1 Essington Long** is offline-clean (11,553/11,553 closure, 0 audit problems, complete GDB, valid engine HAT) but crashes after `PlayerFile::Restart` at static `0x51d61f` (null monitor slot, 1 minidump); GDB/AIW/CAM/car/rename/flag hypotheses ruled out. RaceRoom 2 Imola is structurally clean offline (1,592 GMTs, 1,584 mesh refs) but active texture closure remains unresolved and runtime is untested. Evidence archived under `../gtr2-project-archive/runtime-evidence/{ams-velopark,sce-goiania}-track-runtime-load-20261223/` and `rf1-essington-track-runtime-fail-20261223/`.
+
 ## 2026-12-23 16:10:00 -0500 - Track converter: MTS runtime-load fixes; first MTS track reaches HAT/Restart
 
 - `track_to_gtr2.py`: MTS track members now use the stock track template (`XCORNERL1S.GMT`, material `RMBL8`) instead of the car driver template; minimal GDB synthesis (`Filter Properties = *`) when a source layout ships none; loose `RMBLA.DDS` shipment for fallback template materials; F1 SCN `Group=`/`Link=` stripping (cyclic links made GTR2 spin at `VidMan::Init`); fixed `--texture-source-root` CLI argument.

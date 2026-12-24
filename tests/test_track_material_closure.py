@@ -358,6 +358,37 @@ class FullClosureAuditTest(unittest.TestCase):
 
 
 class TextureResolverTest(unittest.TestCase):
+    def test_animated_gate_keeps_base_name_and_resolves_frames(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = _package(root, {
+                "flags.gmt": _gmt([
+                    ("UNIONJACK", ("L0DIFFUSET0", "L1USEVERTEXONLY",
+                                   "L2USEVERTEXPIXEL"),
+                     ("FLAGX.TGA",), b"")], gates=[9])},
+                {"FLAGX00.DDS": b"frame0", "FLAGX01.DDS": b"frame1"})
+            res = tmc.resolve_package_active_textures(pkg, [])
+            self.assertTrue(res["complete"])
+            self.assertEqual(res["unresolved"], [])
+            actions = [r for r in res["resolved"]
+                       if r["missing_name"].lower() == "flagx.tga"]
+            self.assertEqual(actions[0]["action"], "animated_frame_sequence")
+            self.assertEqual(actions[0]["frames"],
+                             ["flagx00.dds", "flagx01.dds"])
+            _mt, entries = mas_tool.read_archive(pkg / "Track.gtr")
+            gmt_entry = next(e for e in entries if e.name.lower() == "flags.gmt")
+            parsed = gmt_format.parse_gmt("flags.gmt", gmt_entry.data)
+            recs = gmt_format.material_texture_records(parsed.materials[0])
+            self.assertEqual(recs[0]["name"], "FLAGX.TGA")
+            aud = reporter.audit_package(pkg, content_dir=pkg,
+                                         sample_gmt=1,
+                                         full_material_closure=True)
+            mc = aud["material_closure"]
+            self.assertEqual(mc["active_texture_refs"], 1)
+            self.assertEqual(mc["resolved_active_texture_refs"], 1)
+            self.assertEqual(mc["unresolved_active_texture_count"], 0)
+
     def test_exact_nested_sibling_alias_content_and_no_fabrication(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
@@ -393,6 +424,36 @@ class TextureResolverTest(unittest.TestCase):
             self.assertNotIn("unknown.dds", names)
             # Content/shared ref was already resolved and not added.
             self.assertNotIn("shared.dds", names)
+
+    def test_package_counter_suffix_alias_across_extension_remaps_field(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = _package(root, {
+                "flags.gmt": _gmt([
+                    ("UNIONJACK", ("L0DIFFUSET0", "L1DIFFUSET0",
+                                   "L2DIFFUSET0"),
+                     ("FLAGBRIT.TGA", "ESSFLAG.TGA"), b"")])},
+                {"FLAGBRIT00.DDS": b"brit-flag", "ESSFLAG00.DDS": b"ess-flag"})
+            res = tmc.resolve_package_active_textures(pkg, [])
+            self.assertTrue(res["complete"])
+            self.assertEqual(res["unresolved"], [])
+            actions = {r["missing_name"].upper(): r for r in res["resolved"]}
+            self.assertEqual(actions["FLAGBRIT.TGA"]["action"],
+                             "remapped_field_to_existing")
+            self.assertEqual(actions["FLAGBRIT.TGA"]["target"],
+                             "FLAGBRIT00.DDS")
+            self.assertEqual(actions["ESSFLAG.TGA"]["target"],
+                             "ESSFLAG00.DDS")
+            _mt, entries = mas_tool.read_archive(pkg / "Track.gtr")
+            gmt_entry = next(e for e in entries
+                             if e.name.lower() == "flags.gmt")
+            parsed = gmt_format.parse_gmt("flags.gmt", gmt_entry.data)
+            recs = gmt_format.material_texture_records(parsed.materials[0])
+            self.assertEqual([r["name"] for r in recs],
+                             ["FLAGBRIT00.DDS", "ESSFLAG00.DDS"])
+            self.assertNotIn("flagbrit.tga",
+                             {e.name.lower() for e in entries})
 
     def test_fallback_field_remap_and_absent_no_fabrication(self):
         with tempfile.TemporaryDirectory(

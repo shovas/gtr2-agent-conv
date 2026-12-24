@@ -307,11 +307,46 @@ def _load_source_candidate(path: Path, member: str) -> tuple[bytes, int | None]:
     raise KeyError(f'{member} not found in {path}')
 
 
+def animated_frame_names(name: str,
+                        texture_index: set[str]) -> list[str]:
+    """Numbered frame members satisfying an animated (gate>1) base texture.
+
+    rF1/GTR2 animated materials keep the base name (e.g. ``FLAGBRIT.TGA``)
+    in the material record and resolve numbered frames such as
+    ``FLAGBRIT00.DDS`` / ``FLAGBRIT01.DDS`` at load time.  Remapping the field
+    to a single frame would break that sequence, so closure treats the base
+    as resolved when at least one numbered member exists.
+    """
+    stem, ext = os.path.splitext(name)
+    stem = stem.lower()
+    exts = [ext.lower()] + [e for e in IMAGE_EXTENSIONS
+                            if e != ext.lower()]
+    found = []
+    for frame in ("00", "01", "02", "03"):
+        for candidate_ext in exts:
+            cand = stem + frame + candidate_ext
+            if cand in texture_index and cand not in found:
+                found.append(cand)
+    return found
+
+
 def _alias_names(name: str) -> list[str]:
     stem, ext = os.path.splitext(name)
     out = []
     for suffix in ('00', '01', '02', '_00', '_01', '_02'):
         out.append((stem + suffix + ext).lower())
+    return out
+
+
+def _alias_names_any_ext(name: str) -> list[str]:
+    """Counter-suffix aliases across image extensions (e.g. TGA -> 00.DDS)."""
+    stem, ext = os.path.splitext(name)
+    ext = ext.lower()
+    exts = [ext] + [e for e in IMAGE_EXTENSIONS if e != ext]
+    out = []
+    for suffix in ('00', '01', '02', '_00', '_01', '_02'):
+        for candidate_ext in exts:
+            out.append((stem + suffix + candidate_ext).lower())
     return out
 
 
@@ -442,6 +477,19 @@ def resolve_package_active_textures(
             except Exception:
                 continue
             candidates.append((path, member, data, etype))
+        if (not candidates and sample.get('gate', 1) > 1):
+            frames = animated_frame_names(display_name, texture_index)
+            if frames:
+                report['resolved'].append({
+                    'missing_name': display_name, 'action':
+                    'animated_frame_sequence', 'fallback': False,
+                    'frames': frames, 'target': display_name,
+                    'target_basename': name_lower,
+                    'occurrences': len(by_name[name_lower]),
+                    'fidelity_caveat': 'base name retained for engine '
+                                       'numbered-frame animation',
+                })
+                continue
         if not candidates:
             # 2) source counter-suffix alias (BASE00.EXT etc)
             alias_hit = None
@@ -473,6 +521,13 @@ def resolve_package_active_textures(
         if not candidates and not alias_hit:
             pkg_alias = next((a for a in _alias_names(display_name)
                               if a in texture_index), None)
+            if pkg_alias is None:
+                # Animated/series sheets often ship as DDS while the material
+                # field keeps a source TGA/BMP extension (rF1 maps archives
+                # ship ESSFLAG00.DDS/FLAGBRIT00.DDS for ESSFLAG.TGA/FLAGBRIT.TGA).
+                pkg_alias = next(
+                    (a for a in _alias_names_any_ext(display_name)
+                     if a in texture_index), None)
             if pkg_alias:
                 pending_remaps[name_lower] = {
                     'target': pkg_alias.upper(),
@@ -621,7 +676,11 @@ def resolve_package_active_textures(
     texture_index_after = collect_package_texture_index(package, content_dir)
     by_name_after = _active_refs_by_name(package, content_dir, trk_refs)
     still_missing = sorted(
-        name for name in by_name_after if name not in texture_index_after)
+        name for name in by_name_after
+        if name not in texture_index_after
+        and not any(r.get('gate', 1) > 1
+                    and animated_frame_names(name, texture_index_after)
+                    for r in by_name_after[name]))
     report['unresolved'] = sorted(
         {item['basename'] for item in report['unresolved']}
         | set(still_missing))

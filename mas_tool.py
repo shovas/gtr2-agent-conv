@@ -56,11 +56,28 @@ class Entry:
 _TYPE0_INFER = {".gmt": 17, ".bmp": 18, ".tga": 20, ".dds": 55}
 
 
+# Low-byte file-kind values observed in stock GTR2 type-0 archives.  Some
+# source titles (rF1 type-1 MAS) store their own type byte (e.g. 52/50 for
+# DDS), which GTR2 rejects as the wrong member kind; remap those to the
+# canonical GTR2 value for the member extension while preserving valid values
+# and their upper flag bits.
+_TYPE0_VALID_LOW = {
+    ".gmt": (17,),
+    ".dds": (23, 55),
+    ".tga": (20,),
+    ".bmp": (18,),
+}
+
+
 def _type0_file_type(entry: Entry) -> int:
     """File-type field for a type-0/3 record: preserved value, else inferred."""
+    ext = Path(entry.name).suffix.lower()
     if entry.type:
+        valid = _TYPE0_VALID_LOW.get(ext)
+        if valid is not None and (entry.type & 0xFF) not in valid:
+            return _TYPE0_INFER[ext]
         return entry.type
-    return _TYPE0_INFER.get(Path(entry.name).suffix.lower(), 0)
+    return _TYPE0_INFER.get(ext, 0)
 
 
 def _looks_like_type2(data: bytes) -> bool:

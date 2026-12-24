@@ -739,6 +739,194 @@ def _synthesize_gdb(track_name: str,
     return "\r\n".join(lines).encode("latin-1")
 
 
+_GDB_RGB_TO_COLOUR = re.compile(
+    r"(?im)^(\s*)((?:Sunrise|Sunset|Day|Night|RainDay|RainNight|"
+    r"RainSunrise|RainSunset)(?:Ambient|Directional|Fog))RGB(\s*=)"
+)
+
+
+def _complete_gdb_for_gtr2(data: bytes, track_name: str) -> tuple[bytes, dict]:
+    """Normalize a foreign GDB to GTR2's stock-key, filter, and naming rules.
+
+    rF1-era GDBs omit most GTR2 session/weather/tire keys and top-level blocks
+    (``PitOrder`` / ``NumberSharingPit``), use RGB rather than Colour names,
+    and carry rF1 track-property tokens in ``Filter Properties``.  GTR2 can
+    load the track far enough to enter a session but then leaves monitor slots
+    unpopulated (static ``0x51d61f``) or reports no vehicles satisfy the
+    filter.  Rename RGB keys, neutralize non-wildcard filters, and add every
+    missing stock template key/block inside the top-level block while
+    preserving the source track's own identity and available values.
+    """
+    import gtl_to_gtr2 as gtl
+
+    text = data.decode("latin-1")
+    eol = "\r\n" if "\r\n" in text else "\n"
+    info: dict = {}
+    text, rgb_count = _GDB_RGB_TO_COLOUR.subn(r"\1\2Colour\3", text)
+    if rgb_count:
+        info["rgb_colour_renamed"] = rgb_count
+    text, north_count = re.subn(
+        r"(?im)^(\s*)NorthDirection(\s*=)", r"\1NorthDir\2", text)
+    if north_count:
+        info["northdir_renamed"] = north_count
+    filter_changes = [0]
+
+    def _neutralize_filter(match):
+        value = match.group(2).split("//", 1)[0].strip()
+        if "*" in value.split():
+            return match.group(0)
+        filter_changes[0] += 1
+        return f"{match.group(1)}*{match.group(3)}"
+
+    text = re.sub(
+        r"(?im)^(\s*Filter Properties\s*=\s*)(.*?)(\r?\n|$)",
+        _neutralize_filter, text)
+    if filter_changes[0]:
+        info["filter_rewritten"] = filter_changes[0]
+    present = gtl.gdb_key_values(text.encode("latin-1"))
+    present_blocks = {
+        m.group(1).strip().lower()
+        for m in re.finditer(
+            r"(?m)^\s*([A-Za-z0-9_ ]+?)\s*\r?\n\s*\{", text)
+    }
+    template = _gtr2_gdb_template()
+    if template:
+        tmpl_lines = template.splitlines(keepends=True)
+        # Find the top-level opening brace line.
+        i = 0
+        while i < len(tmpl_lines) and "{" not in tmpl_lines[i]:
+            i += 1
+        i += 1
+        missing: list[str] = []
+        identity_fallback = {
+            "ai vehicle filter": track_name,
+            "settingsfolder": track_name,
+            "settingscopy": f"{track_name}.svm",
+            "settingsai": f"{track_name}.svm",
+            "trackname": track_name,
+            "eventname": track_name,
+            "grandprixname": track_name,
+            "venuename": track_name,
+            "location": track_name,
+            "track record": "Unknown",
+            "length": "Unknown",
+        }
+        seen_added: set[str] = set()
+        added_keys = 0
+        while i < len(tmpl_lines):
+            line = tmpl_lines[i]
+            stripped = line.strip()
+            if not stripped or stripped.startswith("//"):
+                i += 1
+                continue
+            code = re.sub(r"//.*", "", line).strip()
+            if code in ("{", "}"):
+                i += 1
+                continue
+            # Top-level block: name line (or "{") followed by opening brace.
+            nxt = i + 1
+            while nxt < len(tmpl_lines) and not tmpl_lines[nxt].strip():
+                nxt += 1
+            if (re.match(r"^[A-Za-z0-9_ .-]+$", stripped)
+                    and nxt < len(tmpl_lines)
+                    and tmpl_lines[nxt].strip().startswith("{")):
+                name = stripped.lower()
+                depth = 0
+                started = False
+                j = i
+                while j < len(tmpl_lines):
+                    c = re.sub(r"//.*", "", tmpl_lines[j])
+                    opens = c.count("{")
+                    if opens:
+                        started = True
+                    depth += opens - c.count("}")
+                    j += 1
+                    if started and depth <= 0:
+                        break
+                if name not in present_blocks and name not in seen_added:
+                    missing.append("".join(tmpl_lines[i:j]))
+                    seen_added.add(name)
+                i = j
+                continue
+            m = re.match(
+                r"(\s*)([A-Za-z0-9_ ]+?)(\s*=\s*)(.*?)(\r?\n)?$", line)
+            if m:
+                key = m.group(2).strip().lower()
+                if key and key not in present and key not in seen_added:
+                    val = m.group(4).split("//", 1)[0].strip()
+                    if key in identity_fallback:
+                        val = identity_fallback[key]
+                    missing.append(
+                        f"  {m.group(2).strip()}{m.group(3)}{val}{eol}")
+                    seen_added.add(key)
+                    added_keys += 1
+            i += 1
+        if missing:
+            lines = text.splitlines(keepends=True)
+            depth = 0
+            insert_at = None
+            for idx, line in enumerate(lines):
+                c = re.sub(r"//.*", "", line)
+                depth += c.count("{") - c.count("}")
+                if depth <= 0 and c.count("}") and idx > 0:
+                    insert_at = idx
+                    break
+            if insert_at is None:
+                insert_at = len(lines)
+                missing.insert(0, eol)
+            lines[insert_at:insert_at] = missing
+            text = "".join(lines)
+            info["keys_added"] = added_keys
+            if len(missing) > added_keys:
+                info["blocks_added"] = len(missing) - added_keys
+    else:
+        info["keys_added"] = 0
+    text, settings_changed = re.subn(
+        r"(?im)^(\s*SettingsFolder\s*=\s*).*?(\r?\n|$)",
+        rf"\g<1>{track_name}\g<2>", text)
+    if settings_changed:
+        info["settingsfolder"] = track_name
+    return text.encode("latin-1"), info
+
+def _rewrite_gdb_block_name(data: bytes, track_name: str) -> tuple[bytes, str | None]:
+    """Align a GDB top-level block identity with the installed track stem.
+
+    GTR2 resolves a PLR-selected track only when the GDB top-level block key
+    matches the installed TRK/folder stem.  Source layouts such as AMS
+    ``Velopark/Velopark1.gdb`` name the block after the layout variant
+    (``Velopark1``) while the converted TRK is ``Velopark.trk``; without this
+    rewrite the circuit resolves as ``CIRCUIT: None`` and the session never
+    loads.  Preserve indentation and line endings; leave key-only/minimal GDBs
+    (no top-level brace) unchanged.
+    """
+    text = data.decode("latin-1")
+    lines = text.splitlines(keepends=True)
+    brace_idx = next((i for i, line in enumerate(lines)
+                      if line.lstrip().startswith("{")), None)
+    if brace_idx is None:
+        return data, None
+    name_idx = brace_idx - 1
+    while name_idx >= 0 and not lines[name_idx].strip():
+        name_idx -= 1
+    if name_idx < 0:
+        return data, None
+    line = lines[name_idx]
+    stripped = line.strip()
+    if not stripped or stripped.startswith("//") or "=" in stripped:
+        return data, None
+    leading = line[:len(line) - len(line.lstrip())]
+    if line.endswith("\r\n"):
+        eol = "\r\n"
+    elif line.endswith("\n"):
+        eol = "\n"
+    elif line.endswith("\r"):
+        eol = "\r"
+    else:
+        eol = ""
+    lines[name_idx] = f"{leading}{track_name}{eol}"
+    return "".join(lines).encode("latin-1"), stripped
+
+
 def _synthesize_minimal_gdb(track_name: str) -> bytes:
     """Backward-compatible alias for the stock-key GDB synthesizer."""
     return _synthesize_gdb(track_name)
@@ -1357,8 +1545,23 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 fallback_used.append(parent_paths[0].name)
         for path in paths:
             if suffix in (".gdb", ".cam", ".cin"):
-                (target / path.name).write_bytes(_config_bytes(path))
-                report["configs"].append(path.name)
+                data = _config_bytes(path)
+                out_name = path.name
+                if suffix == ".gdb":
+                    stem = name or layout.name
+                    data, old_block = _rewrite_gdb_block_name(data, stem)
+                    if old_block is not None and old_block != stem:
+                        report.setdefault("gdb_block_renamed", []).append(
+                            {"from": old_block, "to": stem})
+                    data, gdb_info = _complete_gdb_for_gtr2(data, stem)
+                    if gdb_info:
+                        report["gdb_normalized"] = gdb_info
+                    if len(paths) == 1 and path.stem != stem:
+                        out_name = f"{stem}.gdb"
+                        report["gdb_renamed"] = {
+                            "from": path.name, "to": out_name}
+                (target / out_name).write_bytes(data)
+                report["configs"].append(out_name)
             elif suffix == ".aiw":
                 text = _config_bytes(path).decode("latin-1")
                 text = stt.aiw_for_simbin(text)

@@ -95,6 +95,75 @@ class TrackToGtr2FallbackTest(unittest.TestCase):
         self.assertEqual(stats2, {"groups": 0, "links": 1})
         self.assertEqual(out2, "Instance=B\r\n")
 
+    def test_gdb_block_and_filename_follow_output_track_stem(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            loc = base / "Locations" / "Velopark"
+            layout = loc / "Velopark"
+            layout.mkdir(parents=True)
+            (layout / "Velopark1.AIW").write_text(AIW, encoding="latin-1")
+            (layout / "Velopark1.gdb").write_text(
+                "Velopark1\r\n{\r\n  Filter Properties = StockV8 *\r\n"
+                "  TrackName = Velopark 2010\r\n}\r\n",
+                encoding="latin-1")
+            (layout / "Velopark1.SCN").write_text(SCN, encoding="latin-1")
+            target = base / "Target" / "Velopark"
+            report = track_to_gtr2.build(loc, layout, target, jobs=1)
+            self.assertEqual(report["trk"], "Velopark.trk")
+            self.assertEqual(report.get("gdb_renamed"),
+                             {"from": "Velopark1.gdb", "to": "Velopark.gdb"})
+            self.assertIn("Velopark.gdb", report["configs"])
+            self.assertNotIn("Velopark1.gdb", report["configs"])
+            self.assertFalse((target / "Velopark1.gdb").exists())
+            gdb = (target / "Velopark.gdb").read_bytes().decode("latin-1")
+            self.assertTrue(gdb.startswith("Velopark\r\n{\r\n"))
+            self.assertIn("Filter Properties = StockV8 *\r\n", gdb)
+            self.assertEqual(
+                report["gdb_block_renamed"],
+                [{"from": "Velopark1", "to": "Velopark"}])
+
+    def test_foreign_gdb_completed_with_gtr2_keys_filter_and_colours(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            base = Path(td)
+            loc = base / "Locations" / "TestTrack"
+            layout = loc / "LayoutX"
+            layout.mkdir(parents=True)
+            (layout / "LayoutX.AIW").write_text(AIW, encoding="latin-1")
+            (layout / "LayoutX.SCN").write_text(SCN, encoding="latin-1")
+            (layout / "Source.gdb").write_text(
+                "Source\r\n{\r\n"
+                "  Filter Properties = 2005 RoadCourse SRGrandPrix\r\n"
+                "  TrackName = My Track\r\n"
+                "  DayAmbientRGB = (110,110,120)\r\n"
+                "  NorthDirection = 245\r\n"
+                "  SettingsFolder = My Long Name\r\n"
+                "}\r\n", encoding="latin-1")
+            target = base / "Target" / "LayoutX"
+            report = track_to_gtr2.build(loc, layout, target, jobs=1)
+            self.assertEqual(report["trk"], "LayoutX.trk")
+            self.assertIn("LayoutX.gdb", report["configs"])
+            gdb = (target / "LayoutX.gdb").read_text(encoding="latin-1")
+            self.assertIn("Filter Properties = *", gdb)
+            self.assertIn("TrackName = My Track", gdb)
+            self.assertIn("DayAmbientColour = (110,110,120)", gdb)
+            self.assertIn("NorthDir = 245", gdb)
+            self.assertIn("SettingsFolder = LayoutX", gdb)
+            self.assertNotIn("Anderstorp", gdb)
+            self.assertIn("AI Vehicle Filter = LayoutX", gdb)
+            if track_to_gtr2._gtr2_gdb_template():
+                self.assertEqual(gdb.count("{"), gdb.count("}"))
+                self.assertTrue(gdb.rstrip().endswith("}"))
+                self.assertIn("Max Vehicles =", gdb)
+                self.assertRegex(gdb, r"(?s)PitOrder\s*\{.*?PitGroup=.*?\}")
+                self.assertRegex(
+                    gdb, r"(?s)NumberSharingPit\s*\{.*?Vehicles=.*?\}")
+                self.assertIn("TestDayDay =", gdb)
+                self.assertNotIn("DayAmbientRGB", gdb)
+                self.assertIn("LayoutX.gdb", report["configs"])
+                self.assertTrue(report.get("gdb_normalized", {}).get("keys_added"))
+
     def test_missing_gdb_synthesized_for_menu_resolution(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:

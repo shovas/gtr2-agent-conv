@@ -57,6 +57,42 @@ class GmtToolTest(unittest.TestCase):
         self.assertEqual([m.stages[0].name for m in mats],
                          ["L0DIFFUSET0", "L0CMAPT0"])
 
+    def test_material_starts_sequential_variable_records_without_l0(self):
+        import struct
+
+        def record(name, stage0, ntex):
+            raw = bytearray(gmt_format.MATERIAL_TEXCOUNT_OFF + 4 + ntex * 172)
+            raw[:len(name)] = name
+            if stage0:
+                raw[gmt_format.MATERIAL_SHADER_OFF:
+                    gmt_format.MATERIAL_SHADER_OFF + len(stage0)] = stage0
+            struct.pack_into("<I", raw, gmt_format.MATERIAL_TEXCOUNT_OFF, ntex)
+            pos = gmt_format.MATERIAL_TEXCOUNT_OFF + 4
+            for i in range(ntex):
+                tex = f"T{i}.DDS".encode()
+                raw[pos:pos + len(tex)] = tex
+                struct.pack_into("<I", raw, pos + 72, 1)
+                pos += 172
+            return bytes(raw)
+
+        # First record has no L0 stage token; old heuristic equal-split.
+        r0 = record(b"STAIRSA", b"", 4)
+        r1 = record(b"CEMZ", b"L0DIFFUSET0\x00", 2)
+        tail = struct.pack("<HHI", 0, 0, 2) + r0 + r1
+        starts = gmt_format._find_material_starts(tail, 2)
+        self.assertEqual(starts, [8, 8 + len(r0)])
+        mats = gmt_format._parse_materials(tail)
+        self.assertEqual([m.name for m in mats], ["STAIRSA", "CEMZ"])
+        self.assertEqual([m.stages[0].name for m in mats],
+                         ["", "L0DIFFUSET0"])
+        # normalize_material_tiers must not corrupt unrelated bytes when the
+        # first material lacks an L0 token.
+        import gmt_layout
+        data = bytearray(0x20) + tail
+        struct.pack_into("<I", data, 0, 0x20)
+        self.assertEqual(gmt_layout.normalize_material_tiers(bytes(data)),
+                         bytes(data))
+
     def test_scan_and_diff(self):
         left = self.dir / "left"; right = self.dir / "right"
         left.mkdir(); right.mkdir()

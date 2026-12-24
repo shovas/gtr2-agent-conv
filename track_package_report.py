@@ -178,6 +178,9 @@ def _full_material_closure(package: Path, content_dir: Path | None,
                 base = tmc._basename(rec['name'])
                 if base in texture_index:
                     resolved_refs += 1
+                elif (rec.get('gate', 1) > 1 and tmc.animated_frame_names(
+                        base, texture_index)):
+                    resolved_refs += 1
                 else:
                     item = unresolved.setdefault(base, {
                         'missing_name': Path(rec['name'].replace('\\', '/')).name,
