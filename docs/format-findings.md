@@ -2509,3 +2509,12 @@ Empirically, old SCGT AIWs are branch graphs: each track AIW has a main closed c
 - **RaceRoom 2 Imola offline:** 1,592 GMTs/0 failed/306 copied, 1,584 TRK mesh
   refs, 0 missing MAS/meshes/AIW/GDB/parse errors; active texture closure still
   unresolved; not runtime-smoked.
+
+## GTR2.exe VidMan::Init RaceRoom Imola crash (2026-12-24, RE)
+
+- **Target:** `GTR2.exe` (sandbox), size 3,541,504 bytes, SHA256 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`, PE32 i386 imagebase `0x400000`.
+- **Observed crash (attempt 3, RaceRoom 2 Imola_2008):** minidump exception `0xC0000005` read access at `0x000000D8` (param0=0 read, param1=0xD8). Fault runtime address `0x00326146` (module base `0x00110000`) = RVA `0x216146` = static VA `0x616146`. Handler-context EIP was `ntdll.dll+0xdc80` (minidump captured in handler); exception record address is the faulting instruction.
+- **Disassembly (objdump -D -b pei-i386):** function around `0x616134..0x6161c6` loops objects of type `0x63` (`call 0x5e53c0`/`0x5e5450` with arg `0x63` on `esi+4` to get range; iterates `edi` from start to end). Per iteration it fetches an object (`call 0x5fa040` on `esi+0x58` with args `(0, ebx)`, result in eax->ecx) then calls `0x5f7d10` and reads fields at `+0xD8`, `+0xDC`, `+0xE0` (stored via `0x5e5260` lookups into +0x8C/+0x90/+0x94). Faulting instruction: `0x616146: mov 0xd8(%eax),%eax` with EAX=NULL.
+- **`0x5f7d10` (static VA):** takes `(ecx=this, stack arg index)`; if index <= 7 returns `this->slot[index]` at `this+0x158+index*4`, else NULL. A NULL slot return causes the observed null+0xD8 deref (no null guard).
+- **Interpretation (inferred):** VidMan::Init-time scene/material/object setup iterates type-0x63 records and expects 3 subobject slots/fields at +0xD8/+0xDC/+0xE0; one record returns NULL. Root cause not yet identified; not a CUBE/TRK file-load error (trace had 0 CUBE/material errors and reached VidMan::Init). Candidate content-side triggers to test: excessive SearchPath/loose-file count (15 SearchPaths, 1592 loose GMTs, 305 loose textures; stock max 2 SearchPaths), missing/odd scene objects, or malformed converted record referenced by type 0x63.
+- **Evidence:** `../gtr2-project-archive/runtime-evidence/rr2-imola-runtime-fail-20261224/a3_crash_report.json`, `attempt3_failure.json`, `a3_trace.txt`.
