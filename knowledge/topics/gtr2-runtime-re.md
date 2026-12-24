@@ -538,3 +538,57 @@ acceptance only (no full-lap / `LAP COMPLETE` claim).
   confirm runtime PASS on Essington after projecting unfloored `GarPos` onto the
   nearest `HATTarget=True` floor and on GTR1 `052_SIM_NGT_FERRARI_360.CAR` after
   applying centered-wheel relocation / `.sp` track/wheelbase fallback.
+
+## 2026-12-24 Root cause of `VidMan::Init()` static `0x616146` crash (`tier_count > gfx.gtr Pass(0) stages`)
+
+- **Target identity / ASLR caveat:** Unpatched stock `GTR2.exe` SHA-256
+  `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f` (3,541,504 B,
+  PE ImageBase `0x400000`). In RaceRoom 2 `Imola_2008` Attempt 3 (`a3_crash_report.json`),
+  `GTR2.exe` loaded at base `0x110000`; exception `0xC0000005` read `0xD8` occurred at
+  runtime `0x326146` = RVA `0x216146` = static PE VA `0x616146` (`file 0x215546`).
+- **Exact call chain & disassembly (`0x6160b0..0x6161ce`, Capstone `i386`):**
+  - `0x6160b3`: stores active DX shader level (`1`=DX7/L0, `2`=DX8/L1, `3`=DX9/L2)
+    into `[mat + 0xfc]` (`esi` = `MaterialInstance`, `esi+4` = GMT `Material`,
+    `esi+0x58` = `Shader/GFX` object).
+  - `0x616102`: `0x5fa040(ecx=[esi+0x58], pass=0)` fetches shader `Pass=(0)`.
+  - `0x616114` / `0x616120`: calls `0x5e53c0(ecx=[esi+4], arg=0x63)` and
+    `0x5e5450(ecx=[esi+4], arg=0x63)`. Both helpers test `cmp eax, 0x63` and, when
+    equal, load `eax = [ecx + 0xfc]` (active DX level): for DX9 (`3`), `0x5e53c0`
+    returns `[ecx + 0x320]` (`t3_start`) into `edi`, and `0x5e5450` returns
+    `[ecx + 0x324]` (`t3_count`) into `eax`.
+  - Loop `0x616134..0x6161c0` iterates `ebx = 0 .. tier_count - 1` (`edi = tier_start .. tier_start + tier_count - 1`):
+    - `0x61613a`: `eax = pass0 = 0x5fa040([esi+0x58], 0)`
+    - `0x616141`: `eax = stage_ebx = 0x5f7d10(pass0, ebx)` (`cmp ebx, 7; ja null; mov eax, [ecx + ebx*4 + 0x158]`)
+    - **`0x616146`: `mov eax, [eax + 0xd8]` — UNGUARDED NULL DEREF (`0xC0000005` read `0xD8`) whenever `ebx >= pass0->stage_count` (slot `[pass0 + 0x158 + ebx*4] == NULL`)!**
+    - Copies `[stage_ebx + 0xd8/+0xdc/+0xe0]` into `mat->GetTexture(edi)` (`0x5e5260`) at `+0x8c/+0x90/+0x94`.
+- **Invariant & stock control (verified offline):** Every GMT material's active
+  tier must satisfy **`tier_count <= gfx_pass0_stages[shader_name]`** (and
+  `tier_start + tier_count <= tex_count`). Parsing all 115 `ShaderName=` blocks
+  in stock GTR2 `gfx.gtr` (`BUMPMAP.GFX`, `DIFFUSE.GFX`, `CUBEMAP.GFX`,
+  `SPECULAR.GFX`, `SHADOW.GFX`, `REFLECT.GFX`) and scanning stock GTR2
+  `Anderstorp.gtr`, `Barcelona.gtr`, and `Monza.gtr` yields **0** violations
+  (`0` over-stage materials).
+- **Exact RaceRoom 2 `Imola_2008` trigger (verified offline across all 1,592 GMTs):**
+  - Stock GTR2 `BUMPMAP.GFX::L2BumpSpecMapT0` `Pass=(0)` defines **5** stages
+    (`0: DiffuseMap`, `1: SpecularMap`, `2: BumpMap`, `3: Math`, `4: Math`).
+  - Source RaceRoom 2 `L2BUMPSPECMAPT0SHADOW` (e.g. `RMBL01.gmt` `RMBL01_BAKE`)
+    has **`t3 = (7, 6)`** — **6** stages (`7: CURB_01.DDS`, `8: CURB_01S.DDS`,
+    `9: CURB_01N.DDS`, `10: BAKE_IMOLA_COMPLETEMAP.DDS`, `11: MATH`, `12: MATH`).
+  - `raceroom_to_gtr2.apply_stage_name_remaps()` renamed `L2BUMPSPECMAPT0SHADOW`
+    → `L2BUMPSPECMAPT0` on **139 materials** across `rr2_imola_fixed_south`
+    without clamping `t3_count` from `6` to `5`. At `ebx = 5`, `0x5f7d10(pass0, 5)`
+    returns `NULL` and `0x616146` faults reading `0xD8`. **Zero other materials**
+    across all 1,592 Imola GMTs exceed their `gfx.gtr` `Pass=(0)` stage count.
+- **Zero-resize converter fix & broader payoff:** When remapping
+  `L2BUMPSPECMAPT0SHADOW` (`t3_count == 6`) → `L2BUMPSPECMAPT0` (5 stages), swap
+  172-byte texture slot `t3_start + 3` (extra shadow/bake map) with trailing slot
+  `t3_start + 5` (`MATH`) so active slots `0..4` match stock `[Diffuse, Specular,
+  Bump, MATH, MATH]`, and clamp `t3_count` to `5` (leaving `tex_count` and all
+  GMT byte offsets unchanged; `0x616134` reads only `t3_start..t3_start+4`).
+  Checking `gsc_stage_compat.STAGE_COMPAT_MAP` confirmed **0** existing over-stage
+  entries, and the same in-place `tier_count` clamping unlocks the 14 currently
+  `UNMAPPABLE_STAGE_NAMES` (`TERRAINV2E` etc., `t3_count=7`, 2,192 materials
+  across 24/26 Formula Truck layouts).
+- **Confidence / open:** Very high confidence (exact faulting instruction, exact
+  register/offset match `0xD8`, zero-violation stock control, single 139-material
+  anomaly class in all 1,592 GMTs). Open: verify runtime PASS on Imola Attempt 4.
