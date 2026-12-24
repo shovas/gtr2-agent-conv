@@ -467,3 +467,74 @@ acceptance only (no full-lap / `LAP COMPLETE` claim).
   `0x5d53e1` (`and [ecx],~2` with ecx=0). Rewriting to
   `(TRUE,SOLID,128,128,AmbientShadA.dds)` fixes scene load. Evidence
   `../gtr2-project-archive/runtime-evidence/gtr1-ferrari-550-runtime-load-20261223/`.
+
+## 2026-12-24 Permanent root cause of static `0x51d61f` monitor-slot crash (`wheel[i].current_hat_triangle == NULL`)
+
+- **Target identity / ASLR caveat:** Unpatched stock `GTR2.exe` SHA-256
+  `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f` (3,541,504 B,
+  PE ImageBase `0x400000`). Under Wine 11.22 new-WoW64, PE sections load at a
+  randomized base (`runtime = PE_VA + delta`). All addresses below are static PE
+  VAs (with file offsets in `.text`, `file_off = PE_VA - 0x400c00`). Disassembled
+  with Capstone (`CS_ARCH_X86`, `CS_MODE_32`).
+- **Previously unlocated writer found (`0x57f97e` inside `0x57f930`):** Earlier
+  2026-12-18 triage found no direct store to displacement `0x4010` because the
+  writer indexes relative to each wheel sub-struct (`base = driver + 0x3f24 +
+  i*0xfc`, field `+0xec`, so `0x3f24 + 0xec == 0x4010` for wheel 0, `0x410c` for
+  wheel 1, `0x4208` for wheel 2, `0x4304` for wheel 3).
+  - Caller loop `0x5812ac` iterates 4 wheels (`stride 0xfc`) calling `0x57f930`.
+  - Inside `0x57f930`:
+    - `0x57f95a` (`file 0x17ed5a`): `mov ecx, 0x948b70` (global `HATManager`,
+      same singleton as §4 HAT builder).
+    - `0x57f977` (`file 0x17ed77`): `call 0x45dec0` (`HATManager::Query(pos)`).
+    - `0x57f97e` (`file 0x17ed7e`): `mov [esi + 0xec], eax` — **stores returned
+      HAT triangle/surface record pointer into `wheel[i].current_hat_triangle`
+      (`driver + 0x4010 + i*0xfc`).**
+    - `0x57f984..0x57f986`: `test eax, eax; je 0x57faa2` — if `0x45dec0` returns
+      `NULL`, the slot remains `0` and terrain feedback is skipped.
+    - `0x57f98f`: `mov edi, [eax + 0x54]` — dereferences `hat_tri->tdf_surface_ptr`:
+      - `+0x00`: `char*` terrain surface name (read by `0x51d622`)
+      - `+0x14`: `f32` bump amplitude (`0x57f9d6`)
+      - `+0x18`: `f32` bump wavelength (`0x57f999`)
+      - `+0x2c`: `u32` surface type enum (`0x466626`: `sub 0x12; cmp 5`)
+      - `+0x5c`: `u8` illegal/off-track surface flag (`0x527d9b`)
+- **HAT lookup `0x45dec0` (`file 0x5d2c0`) → `0x45de40` (`file 0x5d240`):**
+  - `0x45de4b..0x45de60`: checks cached `[query+0x30]` triangle (`cmp [ecx+0x58],0`,
+    point-in-tri helper `0x45c060`).
+  - `0x45de62..0x45deab`: clears `[query+0x30]=0`, maps wheel `(x, z)` into the
+    32×32 HAT grid (`ix = floor((x - grid_min_x) * inv_dx)`, `iz = floor((z -
+    grid_min_z) * inv_dz)`, bucket `((ix << 5) + iz) & 0x3ff` at `[edi + idx*4 +
+    0x28]`), and walks the cell's triangle list via `0x45c920` to populate
+    `[query+0x30]`. If no `HATTarget=True` triangle lies beneath the wheel,
+    `0x45de40`/`0x45dec0` returns `NULL`.
+- **Crash mechanism:** Unlike `0x4665f3` and `0x527d8a` (which guard null),
+  monitor UI update `0x51d550` reads `edx = [driver + 0x4010 + i*0xfc]` and
+  unconditionally dereferences `[edx + 0x54]` at `0x51d61f` (`0xc0000005` read
+  `0x54`). Any condition that places any wheel of the watched car off/below all
+  `HATTarget=True` triangles leaves `[driver+0x4010+i*0xfc] == 0` and triggers
+  `0x51d61f`.
+- **Unified explanation of all four observed `0x51d61f` failures (verified offline):**
+  1. **Formula Truck `FT-R1` (resolved `03c4ce9d`):** origin-centered wheel GMTs
+     + `AlignWheels=1` collapsed wheel centers → negative inertia + displaced
+     wheels (`y = -50/+31 m`) off the HAT.
+  2. **GTR1 NGT `Ferrari_360` (`052_SIM_NGT_FERRARI_360.CAR` on stock Anderstorp):**
+     exact same defect class — `360ngt_Pirelli.hdc` has `AlignWheels=1` and
+     `FrontWheelTrack=0.0 / RearWheelTrack=0.0 / LeftWheelBase=0.0 /
+     RightWheelBase=0.0` while `Ferrari_360_wheels.gtr` wheel GMTs are
+     origin-centered `(-0.005, 0.000, 0.000)`. Passing `022_ARC_GT_F550.car`
+     used `Arcade_550.hdc` with explicit non-zero `1.690 / 2.500` (SIM `BMS550.hdc`
+     also has `0.0` and shares the risk).
+  3. **rFactor 1 `Essington` (`rf1_essington_fixed6`):** exact vertical
+     ray-triangle check across all 87,582 `HATTarget=True` triangles shows
+     `Team0.GarPos0 (-114.19, -0.52, -20.64)` and `Team31.GarPos0 (285.72, -0.52,
+     -20.51)` have **zero** `HATTarget=True` triangles at/below `y = -0.52`
+     (`track135.gmt` ends at `z = -19.9`, 0.74 m short; all hits at `Team0` are
+     `pbuildaa10.gmt`'s roof/balcony overhead at `y = +2.34..+6.17 m`; 26/32
+     other teams do have a floor below `y`). By contrast, both passing AMS
+     Velopark and SCE Goiania have a `HATTarget=True` floor beneath `Team0.GarPos0`.
+  4. **F1 2002 Hungary minimal GDB (resolved `61d6dfd3`) / FT-R2 CampoGrande:**
+     missing/mismatched `PitOrder` assigned `JMB360` to an unfloored garage slot.
+- **Confidence / open:** High confidence (exact disassembly + controlled raycast
+  evidence across passing vs failing tracks and cars). Open verification:
+  confirm runtime PASS on Essington after projecting unfloored `GarPos` onto the
+  nearest `HATTarget=True` floor and on GTR1 `052_SIM_NGT_FERRARI_360.CAR` after
+  applying centered-wheel relocation / `.sp` track/wheelbase fallback.
