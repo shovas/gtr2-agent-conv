@@ -276,7 +276,7 @@ class FullClosureAuditTest(unittest.TestCase):
                  ("L0DIFFUSET0", "L1DIFFUSET0", "DIFFUSENOFOG"),
                  ("MISSING_GLOW.DDS",), b"INACTIVE.DDS\x00")])
             pkg = _package(root, gmts, {"PRESENT.DDS": b"present"})
-            with mock.patch.object(reporter, "_stock_shared_mesh_names",
+            with mock.patch.object(tmc, "_mounted_stock_shared_members",
                                    return_value={"day.gmt"}):
                 sampled = reporter.audit_package(pkg, sample_gmt=5)
                 self.assertNotIn("material_closure", sampled)
@@ -347,7 +347,7 @@ class FullClosureAuditTest(unittest.TestCase):
             self.assertEqual(res["resolved"][0]["source_sha256"],
                              tmc._sha256(b"glow-bytes"))
             self.assertEqual(res["unresolved"], [])
-            with mock.patch.object(reporter, "_stock_shared_mesh_names",
+            with mock.patch.object(tmc, "_mounted_stock_shared_members",
                                    return_value={"day.gmt"}):
                 full = reporter.audit_package(
                     pkg, sample_gmt=5, full_material_closure=True)
@@ -355,6 +355,31 @@ class FullClosureAuditTest(unittest.TestCase):
             self.assertTrue(mc["clean"])
             self.assertEqual(mc["unresolved_active_texture_names"], {})
             self.assertEqual(mc["unproven_stage2_names"], {})
+
+    def test_unmounted_stock_shared_mesh_is_reported_missing(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = _package(root, {
+                "M.gmt": _gmt([
+                    ("M", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                     ("PRESENT.DDS",), b"")])},
+                {"PRESENT.DDS": b"present"})
+            with mock.patch.object(tmc, "_mounted_stock_shared_members",
+                                   return_value=set()):
+                full = reporter.audit_package(
+                    pkg, sample_gmt=0, full_material_closure=True)
+            mc = full["material_closure"]
+            self.assertFalse(mc["clean"])
+            self.assertIn("day.gmt", mc["missing_referenced_gmts"])
+            with mock.patch.object(tmc, "_mounted_stock_shared_members",
+                                   return_value={"day.gmt"}):
+                full2 = reporter.audit_package(
+                    pkg, sample_gmt=0, full_material_closure=True)
+            mc2 = full2["material_closure"]
+            self.assertTrue(mc2["clean"])
+            self.assertEqual(mc2["shared_stock_meshes"], ["day.gmt"])
+            self.assertEqual(mc2["missing_referenced_gmts"], [])
 
 
 class TextureResolverTest(unittest.TestCase):
@@ -528,6 +553,128 @@ class TextureResolverTest(unittest.TestCase):
             res2 = tmc.resolve_package_active_textures(pkg, [])
             self.assertEqual(res2["resolved"], [])
             self.assertEqual(res2["unresolved"], [])
+
+    def test_loose_gmt_fallback_remap_closes_without_archive(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = root / "LooseTrack"
+            (pkg / "Models").mkdir(parents=True)
+            (pkg / "Textures").mkdir()
+            gmt_path = pkg / "Models" / "fence.gmt"
+            before = _gmt([
+                ("FENCE05", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                 ("FENCE_02.DDS", "FENCE_03.DDS"), b"")])
+            gmt_path.write_bytes(before)
+            (pkg / "Textures" / "FENCE_02.DDS").write_bytes(b"fence")
+            (pkg / "Track.trk").write_text(
+                "CUBEASF\r\n// comment\r\n"
+                "SearchPath=GAMEDATA\\LOCATIONS\\LooseTrack\r\n"
+                "SearchPath=GAMEDATA\\LOCATIONS\\LooseTrack\\MODELS\r\n"
+                "View=mainview\r\n{ Clear=True }\r\n",
+                encoding="latin-1")
+            res = tmc.resolve_package_active_textures(pkg, [])
+            self.assertTrue(res["complete"])
+            self.assertEqual(res["unresolved"], [])
+            action = next(r for r in res["resolved"]
+                          if r["missing_name"].upper() == "FENCE_03.DDS")
+            self.assertEqual(action["action"], "remapped_field_to_existing")
+            self.assertEqual(action["target"], "FENCE_02.DDS")
+            self.assertEqual(len(res["remapped_fields"]), 1)
+            self.assertEqual(res["remapped_fields"][0]["file"],
+                             "Models/fence.gmt")
+            after = gmt_path.read_bytes()
+            self.assertEqual(len(after), len(before))
+            parsed = gmt_format.parse_gmt("fence.gmt", after)
+            recs = gmt_format.material_texture_records(parsed.materials[0])
+            self.assertEqual([r["name"] for r in recs],
+                             ["FENCE_02.DDS", "FENCE_02.DDS"])
+            self.assertEqual(list(pkg.glob("*.gtr")), [])
+            self.assertNotIn("MASFile=", (pkg / "Track.trk").read_text(
+                encoding="latin-1"))
+
+    def test_loose_source_member_decrypts_and_trk_gets_masfile(self):
+        import jca_crypt
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = root / "LooseTrack"
+            (pkg / "Models").mkdir(parents=True)
+            (pkg / "Models" / "mesh.gmt").write_bytes(_gmt([
+                ("M", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                 ("MISSING.DDS",), b"")]))
+            trk_path = pkg / "Track.trk"
+            trk_path.write_text(
+                "CUBEASF\r\n"
+                "SearchPath=GAMEDATA\\LOCATIONS\\LooseTrack\r\n"
+                "SearchPath=GAMEDATA\\LOCATIONS\\LooseTrack\\MODELS\r\n"
+                "View=mainview\r\n{ Clear=True }\r\n",
+                encoding="latin-1")
+            src = root / "source"
+            src.mkdir()
+            plain = b"DDS " + b"decrypted-texture" * 4
+            enc = jca_crypt.encrypt_bytes(
+                plain, custom_key=jca_crypt.CUSTOM_KEYS["volvo"])
+            (src / "MISSING.DDS").write_bytes(enc)
+            res = tmc.resolve_package_active_textures(
+                pkg, [src], source_media_key="volvo")
+            self.assertTrue(res["complete"])
+            self.assertEqual(res["source_media_key"], "volvo")
+            action = res["resolved"][0]
+            self.assertEqual(action["action"], "added_source_member")
+            self.assertEqual(action["source_sha256"], tmc._sha256(plain))
+            archive = pkg / "ResolvedTextures.gtr"
+            self.assertTrue(archive.is_file())
+            _mt, entries = mas_tool.read_archive(archive)
+            self.assertEqual({e.name.upper(): e.data for e in entries},
+                             {"MISSING.DDS": plain})
+            lines = trk_path.read_text(encoding="latin-1").splitlines()
+            self.assertEqual(lines[0], "CUBEASF")
+            self.assertIn("MASFile=ResolvedTextures.gtr", lines)
+            mas_i = lines.index("MASFile=ResolvedTextures.gtr")
+            sp_i = max(i for i, line in enumerate(lines)
+                       if line.startswith("SearchPath="))
+            self.assertGreater(mas_i, sp_i)
+
+    def test_mounted_stock_shared_mas_resolves_animated_frames(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            root = Path(td)
+            pkg = root / "LooseTrack"
+            (pkg / "Models").mkdir(parents=True)
+            (pkg / "Models" / "mesh.gmt").write_bytes(_gmt([
+                ("M", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
+                 ("ptlit.tga", "ptlit.tga", "ptlit.tga"), b"")],
+                gates=(5, 5, 5)))
+            trk_path = pkg / "Track.trk"
+            trk_body = (
+                "CUBEASF\r\n"
+                "SearchPath=GAMEDATA\\LOCATIONS\\LooseTrack\r\n"
+                "SearchPath=GAMEDATA\\LOCATIONS\\SHARED\r\n")
+            trk_tail = (
+                "Instance=Mesh\r\n"
+                "MeshFile=mesh.gmt CollTarget=False HATTarget=False\r\n")
+            trk_path.write_text(trk_body + trk_tail, encoding="latin-1")
+            shared = root / "shared"
+            shared.mkdir()
+            _write_archive(shared / "Misc.gtr", {
+                "PTLIT00.DDS": b"f0", "PTLIT01.DDS": b"f1"})
+            with mock.patch.object(tmc, "_stock_shared_dir",
+                                   return_value=shared):  # noqa: E501
+                res = tmc.resolve_package_active_textures(pkg, [])
+                self.assertFalse(res["complete"])
+                self.assertEqual(res["unresolved"], ["ptlit.tga"])
+                trk_path.write_text(
+                    trk_body + "MASFile=Misc.gtr\r\n" + trk_tail,
+                    encoding="latin-1")
+                res2 = tmc.resolve_package_active_textures(pkg, [])
+                self.assertTrue(res2["complete"])
+                self.assertEqual(res2["unresolved"], [])
+                action = next(r for r in res2["resolved"]
+                              if r["missing_name"].upper() == "PTLIT.TGA")
+                self.assertEqual(action["action"], "animated_frame_sequence")
+                self.assertEqual(action["source"], "mounted_shared_mas")
+                self.assertEqual(action["frames"], ["ptlit00.dds", "ptlit01.dds"])
 
 
 if __name__ == "__main__":

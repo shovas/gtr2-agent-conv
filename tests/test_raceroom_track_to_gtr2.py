@@ -35,6 +35,18 @@ class RaceRoomTrackPackageTest(unittest.TestCase):
             trk = next(target.rglob("*.trk"))
             text = trk.read_text(errors="replace")
             self.assertIn("SEARCHPATH=", text.upper())
+            self.assertIn("MASFile=Misc.gtr", text)
+            self.assertIn("MASFile=Skies_Central.gtr", text)
+            self.assertIn(trk.relative_to(target).as_posix(),
+                          report.get("shared_mas_added", []))
+            self.assertEqual(report.get("shared_mas_files_added"),
+                             ["Misc.gtr", "Skies_Central.gtr"])
+            self.assertEqual(report.get("stock_shared_mas"),
+                             ["Misc.gtr", "Skies_Central.gtr"])
+            gdb = next(target.rglob("*.gdb")).read_text(
+                encoding="latin-1", errors="replace")
+            self.assertIn("SettingsFolder = HockenheimGP", gdb)
+            self.assertIn("Qualify1Day", gdb)
             aiw = next(target.rglob("*.AIW"))
             self.assertGreater(
                 len(stt.parse_aiw(aiw.read_text(errors="replace")).waypoints), 100)

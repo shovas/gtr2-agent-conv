@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import struct
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -36,6 +37,69 @@ JCA_MAGIC = b"\x0f\xb1\xff\xff"
 GTR2_MAGIC = bytes.fromhex("c8cfd2d8ced8e6c3d6ded8bebba7bf90")
 RACE_MAGIC = race_gmt.MAGIC
 DEFAULT_TEMPLATE = Path("../isimotor/GTR2Steam/GameData/Teams/M-FPDriver2.gmt")
+
+# RaceRoom (Race07 engine lineage) uses a few stage shader names that GTR2's
+# gfx.gtr does not define.  ``L2BUMPSPECMAPT0SHADOW`` differs from stock
+# ``L2BUMPSPECMAPT0`` only by the 64-byte stage-name field: its 264-byte stage
+# block tail (all parameter bytes) is byte-identical to the stock shader's
+# stage-2 block.  Remap the name only when that tail is the expected all-zero
+# parameter block; unexpected shapes are left untouched for audit reporting.
+STAGE_NAME_REMAPS = {
+    "L2BUMPSPECMAPT0SHADOW": {
+        "target": "L2BUMPSPECMAPT0",
+        "level": 2,
+        "zero_tail": True,
+        "rationale": "Race07/RaceRoom shadow road stage; exact 264-byte stage "
+                     "block equals stock GTR2 L2BUMPSPECMAPT0 except the "
+                     "64-byte shader name (target defined in gfx.gtr).",
+    },
+}
+
+
+def apply_stage_name_remaps(data: bytes) -> tuple[bytes, list[dict]]:
+    """Remap RaceRoom-only stage shader names to GTR2-defined equivalents."""
+    if not data or data[8:24] != GTR2_MAGIC:
+        return data, []
+    try:
+        obj_off, _flags, _magic = struct.unpack_from("<II16s", data, 0)
+        if obj_off < 8 or obj_off + 8 > len(data):
+            return data, []
+        tail = data[obj_off:]
+        _h0, _h1, count = struct.unpack_from("<HHI", tail, 0)
+        if count <= 0 or count > 4096:
+            return data, []
+        starts = gmt_format._find_material_starts(tail, count)
+        if len(starts) != count:
+            return data, []
+        parsed = gmt_format.parse_gmt("stage_remap.gmt", data)
+    except Exception:
+        return data, []
+    out = bytearray(data)
+    changes = []
+    for material, start in zip(parsed.materials, starts):
+        for stage in material.stages:
+            entry = STAGE_NAME_REMAPS.get(stage.name.upper())
+            if not entry:
+                continue
+            if entry.get("level") is not None and stage.index != entry["level"]:
+                continue
+            raw = bytes(stage.raw)
+            if entry.get("zero_tail") and any(raw[64:]):
+                continue
+            field_off = (obj_off + start + gmt_format.MATERIAL_SHADER_OFF
+                         + stage.index * gmt_format.MATERIAL_SHADER_STRIDE)
+            if field_off + 64 > len(out):
+                continue
+            target = entry["target"].encode("ascii")
+            if len(target) >= 64:
+                continue
+            out[field_off:field_off + 64] = target + b"\0" * (64 - len(target))
+            changes.append({
+                "material": material.name, "level": stage.index,
+                "from": stage.name, "to": entry["target"],
+                "rationale": entry["rationale"],
+            })
+    return (bytes(out) if changes else data), changes
 
 
 def decrypt_gmt(data: bytes) -> bytes | None:
@@ -71,7 +135,8 @@ def convert_bytes(data: bytes, template: bytes) -> tuple[bytes | None, str]:
         try:
             g = gmt_format.parse_gmt("member.gmt", data=data)
             if g.meshes:
-                return data, "gtr2-layout"
+                out, _changes = apply_stage_name_remaps(data)
+                return out, "gtr2-layout"
         except Exception:
             return None, "invalid-gtr2-layout"
         return None, "empty-gtr2-layout"
@@ -85,6 +150,7 @@ def convert_bytes(data: bytes, template: bytes) -> tuple[bytes | None, str]:
                 return None, "racegmt-empty-output"
         except Exception:
             return None, "racegmt-invalid-output"
+        out, _changes = apply_stage_name_remaps(out)
         return out, "racegmt-converted"
     return None, "unknown-magic"
 

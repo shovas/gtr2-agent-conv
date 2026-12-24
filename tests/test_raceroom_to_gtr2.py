@@ -4,6 +4,7 @@ RaceRoom ships loose JCA-encrypted GMTs. Decrypting with the `volvo` key
 reveals either a GTR2-layout GMT (write as-is) or a `RaceGMT\0` variant
 (convert with race_gmt.to_gtr2_gmt). Sampled from both RaceRoom corpora.
 """
+import struct
 import sys
 from pathlib import Path
 
@@ -13,10 +14,54 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from corpus_paths import CORPUS_ROOT  # noqa: E402
-from raceroom_to_gtr2 import convert_bytes, decrypt_gmt  # noqa: E402
+import gmt_format  # noqa: E402
+from raceroom_to_gtr2 import (  # noqa: E402
+    apply_stage_name_remaps, convert_bytes, decrypt_gmt)
 
 
 class RaceRoomConversionTest(unittest.TestCase):
+    def test_imola_shadow_stage_remaps_only_with_zero_tail(self):
+        src = (CORPUS_ROOT / "RaceRoomTheGame2" / "GameData" / "Locations"
+               / "Imola_2008" / "Models" / "RMBL01.gmt")
+        if not src.is_file():
+            self.skipTest("RaceRoom2 Imola RMBL01.gmt corpus not present")
+        dec = decrypt_gmt(src.read_bytes())
+        self.assertIsNotNone(dec)
+        data = dec
+        obj_off, _flags, _magic = struct.unpack_from("<II16s", data, 0)
+        tail = data[obj_off:]
+        _h0, _h1, count = struct.unpack_from("<HHI", tail, 0)
+        starts = gmt_format._find_material_starts(tail, count)
+        parsed = gmt_format.parse_gmt("RMBL01.gmt", data)
+        targets = [(m, s) for m, s in zip(parsed.materials, starts)
+                   if any(st.name.upper() == "L2BUMPSPECMAPT0SHADOW"
+                          for st in m.stages)]
+        self.assertTrue(targets)
+        out, changes = apply_stage_name_remaps(data)
+        self.assertTrue(changes)
+        self.assertEqual(len(out), len(data))
+        parsed_out = gmt_format.parse_gmt("out.gmt", out)
+        for material in parsed_out.materials:
+            self.assertNotIn("L2BUMPSPECMAPT0SHADOW",
+                             [st.name.upper() for st in material.stages])
+        # A non-zero stage tail must not be remapped.
+        material, start = targets[0]
+        stage = next(st for st in material.stages
+                     if st.name.upper() == "L2BUMPSPECMAPT0SHADOW")
+        cur = bytearray(data)
+        field = (obj_off + start + gmt_format.MATERIAL_SHADER_OFF
+                 + stage.index * gmt_format.MATERIAL_SHADER_STRIDE)
+        cur[field + 64] = 1
+        out2, changes2 = apply_stage_name_remaps(bytes(cur))
+        self.assertFalse(any(c["material"] == material.name
+                             for c in changes2))
+        parsed_cur = gmt_format.parse_gmt("cur.gmt", bytes(cur))
+        parsed_out2 = gmt_format.parse_gmt("out2.gmt", out2)
+        for m0, m1 in zip(parsed_cur.materials, parsed_out2.materials):
+            if m0.name == material.name:
+                self.assertIn("L2BUMPSPECMAPT0SHADOW",
+                              [st.name.upper() for st in m1.stages])
+
     def test_sampled_gmts_decrypt_and_convert(self):
         """Sampled RaceRoom GMTs decrypt with volvo and parse as GTR2 meshes."""
         template = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"

@@ -2,6 +2,12 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-24 00:55:00 -0500
+
+- Fixed RaceRoom loose-track packaging/runtime closure gaps: `raceroom_track_to_gtr2.py` now mounts stock shared `Misc.gtr` plus the GDB-region sky archive (e.g. `Skies_Central.gtr`) into TRKs that lack `MASFile=` lines, and applies GTR2 GDB block/key normalization. `track_material_closure.py` resolves active textures from JCA-encrypted loose source media, remaps loose GMT texture fields, appends `ResolvedTextures.gtr` after TRK `SearchPath` lines, and treats TRK-mounted stock shared archive members as available for animated-frame/texture closure. `track_package_report.py` full closure now counts only TRK-mounted stock shared archives, so unmounted sky meshes are reported missing.
+- Added stock-gfx-proven stage names `L1DIFFUSET0T1XT2`/`L2BUMPT0XT1` to the track stage catalog and constrained RaceRoom `L2BUMPSPECMAPT0SHADOW -> L2BUMPSPECMAPT0` remap to level-2 zero-tail cases.
+- Rebuilt RaceRoom 2 `Imola_2008` to a clean offline full closure (10,077/10,077 active texture refs resolved, 0 unresolved/unproven, 0 missing referenced GMTs). Runtime smoke: attempt 1 failed before restart with missing `DAY.GMT` (fixed); attempt 2 mounted sky archive and had 0 CUBE/material errors but stopped at `VidMan::Init` with one minidump and no `PlayerFile::Restart` (unresolved, no retry without new hypothesis). Evidence: `../gtr2-project-archive/runtime-evidence/rr2-imola-runtime-fail-20261224/`.
+
 ## 2026-12-23 22:45:00 -0500 - Family tracks: GDB identity/completion, texture closure; AMS Velopark and SCE Goiania load in GTR2
 
 - Track converter: GDB top-level block/file stem is aligned with the installed track folder/TRK stem (`Velopark1.gdb` -> `Velopark.gdb`), rF1 `*RGB`/`NorthDirection` keys are normalized, non-wildcard `Filter Properties` are neutralized to `*`, and missing stock GTR2 GDB keys/blocks (`PitOrder`, `NumberSharingPit`, schedule/lighting/session keys) are completed from the stock template.

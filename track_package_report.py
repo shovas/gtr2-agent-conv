@@ -129,12 +129,16 @@ def _full_material_closure(package: Path, content_dir: Path | None,
 
     package = Path(package)
     gmts = tmc.collect_package_gmts(package, content_dir)
-    shared_mesh_names = _stock_shared_mesh_names()
+    # Only stock shared archives actually mounted by this package's TRK
+    # MASFile lines are available to GTR2.  Treating every stock shared
+    # archive as available hid an unmounted Skies_Central.gtr (DAY.GMT) in
+    # the RaceRoom Imola runtime attempt.
+    mounted_shared = tmc._mounted_stock_shared_members(package)
     texture_index = tmc.collect_package_texture_index(package, content_dir)
-    texture_index |= shared_mesh_names
+    texture_index |= mounted_shared
     refs = sorted({tmc._basename(r) for r in trk_mesh_refs if r})
     shared_refs = sorted(r for r in refs
-                         if r not in gmts and r in shared_mesh_names)
+                         if r not in gmts and r in mounted_shared)
     scanned = [r for r in refs if r in gmts]
     proven = {n.upper() for n in gsc_stage_compat.PROVEN_STAGE_NAMES}
     stage_inventory: dict[str, int] = {}
@@ -192,7 +196,7 @@ def _full_material_closure(package: Path, content_dir: Path | None,
                             'material': material.name,
                             'slot': rec['slot'], 'gate': rec['gate']})
     missing_refs = sorted(r for r in refs
-                          if r not in gmts and r not in shared_mesh_names)
+                          if r not in gmts and r not in mounted_shared)
     unproven_stage2 = {
         name: item for name, item in sorted(unproven.items())
         if item['levels'].get('2', 0)

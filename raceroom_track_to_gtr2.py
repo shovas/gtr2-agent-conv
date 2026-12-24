@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -45,6 +46,61 @@ def _config_bytes(path: Path) -> bytes:
     return data
 
 
+def _ensure_shared_masfiles(data: bytes,
+                            names: list[str] | tuple[str, ...]) -> tuple[bytes, list[str]]:
+    """Mount stock GTR2 shared archives where a loose RaceRoom TRK omits MASFile.
+
+    RaceRoom tracks ship loose files and no MASFile lines.  GTR2 needs:
+    * ``Misc.gtr`` for animated texture frames such as ``ptlit.tga``
+      (``PTLIT00.DDS``..``PTLIT04.DDS``);
+    * the GDB-region sky archive (``Skies_Central.gtr`` here) for the TRK's
+      stock skybox child meshes (``day.gmt``/``night.gmt``/``sun*.gmt``/
+      ``moon*.gmt``), which otherwise fail with
+      ``CUBE error loading TRK ... Error loading mesh file DAY.GMT``.
+    """
+    text = data.decode("latin-1")
+    lines = text.replace("\r\n", "\n").splitlines()
+    insert_at = None
+    for i, line in enumerate(lines):
+        if re.match(r"(?i)^\s*(?:MASFile|SearchPath)\s*=", line):
+            insert_at = i + 1
+    if insert_at is None:
+        insert_at = 1 if lines else 0
+    added: list[str] = []
+    for name in names:
+        if re.search(r"(?im)^\s*MASFile\s*=\s*" + re.escape(name) + r"\s*$",
+                     text):
+            continue
+        lines.insert(insert_at, f"MASFile={name}")
+        insert_at += 1
+        added.append(name)
+    if not added:
+        return data, []
+    return ("\r\n".join(lines) + "\r\n").encode("latin-1"), added
+
+
+def _layout_gdb_region(layout: Path) -> str:
+    """Region token from the layout GDB (RaceRoom wraps GDBs with JCA)."""
+    for gdb in sorted(list(layout.glob("*.gdb")) + list(layout.glob("*.GDB"))):
+        try:
+            text = _config_bytes(gdb).decode("latin-1", errors="replace")
+        except OSError:
+            continue
+        match = re.search(r"(?im)^\s*Region\s*=\s*(\w+)", text)
+        if match:
+            return match.group(1)
+    return ""
+
+
+def _stock_sky_archive(region: str) -> str:
+    mapping = {
+        "central": "Skies_Central.gtr",
+        "north": "Skies_North.gtr",
+        "south": "Skies_South.gtr",
+    }
+    return mapping.get((region or "").strip().lower(), "Skies_Central.gtr")
+
+
 def build(location: str | Path, layout: str | Path, target: str | Path,
           limit: int = 0, jobs: int = 1) -> dict:
     """Convert one RaceRoom location into ``target`` keeping relative paths.
@@ -61,6 +117,9 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     report = {"location": location.name, "layout": layout.name,
               "gmt_converted": 0, "gmt_failed": 0, "copied": 0,
               "configs": [], "source_hats_omitted": [], "errors": []}
+    sky_archive = _stock_sky_archive(_layout_gdb_region(layout))
+    shared_mas_names = ["Misc.gtr", sky_archive]
+    report["stock_shared_mas"] = shared_mas_names
     files = [p for p in sorted(location.rglob("*")) if p.is_file()]
     gmt_paths = [p for p in files if p.suffix.lower() == ".gmt"]
     if limit:
@@ -114,6 +173,26 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
             data = _config_bytes(path)
             if suffix == ".aiw":
                 data = stt.aiw_for_simbin(data.decode("latin-1")).encode("latin-1")
+            elif suffix == ".gdb":
+                # Match GTR2's stock-key/filter/naming rules: foreign GDBs can
+                # enter a session but leave monitor slots unpopulated (static
+                # 0x51d61f) without the stock key/block set.
+                import track_to_gtr2
+                data, old_block = track_to_gtr2._rewrite_gdb_block_name(
+                    data, path.stem)
+                if old_block is not None and old_block != path.stem:
+                    report.setdefault("gdb_block_renamed", []).append(
+                        {"from": old_block, "to": path.stem})
+                data, gdb_info = track_to_gtr2._complete_gdb_for_gtr2(
+                    data, path.stem)
+                if gdb_info:
+                    report["gdb_normalized"] = gdb_info
+            elif suffix == ".trk":
+                data, added = _ensure_shared_masfiles(
+                    data, shared_mas_names)
+                if added:
+                    report.setdefault("shared_mas_added", []).append(str(rel))
+                    report["shared_mas_files_added"] = added
             destination.write_bytes(data)
             report["configs"].append(str(rel))
         else:
