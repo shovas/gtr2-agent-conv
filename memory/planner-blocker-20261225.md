@@ -380,3 +380,15 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - This is a GTR2 engine limitation: when the .gtr is large, loading X-marker GMTs triggers a global material lookup that fails.
 - Practical fix: remove X-marker instances from the TRK. This is the only thing that works. The no-X test proved it.
 - Converter change: in track_to_gtr2.py, skip X-marker instances (XFINISH, XPITIN, XPITOUT, XSECTOR1, XSECTOR2) when generating the TRK. They are invisible (Render=False) and only used for timing/collision.
+
+## Top Race old-package 0x40000 test — results (2026-12-25)
+- Applied normalize_material_tiers (0x40000 set on non-stock names) to the original breadth-sweep Cabalen.gtr (1407 entries, 81 HATTarget meshes, 5 X-marker instances).
+- Level 5 smoke: `[FAIL] toprace_old_fixed | restart=False dmps=1 crash=['0x45c793'] cube_err=0`. The crash is 0x45c793 (empty-HAT crash), NOT the ROAD_v2 global-material error.
+- Wait — the crash changed from ROAD_v2 to 0x45c793. That means the 0x40000 fix DID resolve the global-material error (ROAD_v2 no longer triggers it), but now the HAT is empty.
+- Why is the HAT empty? The HATTarget meshes are in the .gtr (1052 GMTs including them). But maybe normalize_material_tiers corrupted some GMTs, causing them to be skipped during HAT generation.
+- Actually, the crash 0x45c793 is the empty-HAT crash. The HAT has 0 triangles. The HATTarget meshes are present in the .gtr but maybe their material flags changed in a way that GTR2's HATManager::Build rejects them.
+- Wait — normalize_material_tiers sets 0x40000 on non-stock materials. HATManager::Build checks for TDF prefixes (ROAD, GRAS, etc.) on material names, NOT the 0x40000 bit. So setting 0x40000 shouldn't affect HAT generation.
+- But the crash changed from ROAD_v2 to 0x45c793. So something else happened. Maybe normalize_material_tiers corrupted the GMT structure.
+- Actually, maybe the issue is that the HAT generation (media_tool) runs during package build, not during runtime. The runtime crash 0x45c793 means the HAT file is empty or corrupt.
+- Let me check: is the HAT file being rebuilt at runtime? The smoke harness deletes the HAT cache and GTR2 rebuilds it from the TRK's HATTarget meshes. If those meshes fail to parse (corrupted by normalize), the HAT is empty.
+- Next: verify the HATTarget meshes still parse after normalize_material_tiers. If they do, the issue is elsewhere.
