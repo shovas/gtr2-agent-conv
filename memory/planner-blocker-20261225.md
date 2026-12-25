@@ -296,3 +296,13 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - The converter's material emitter uses source material names (ROAD_v2, WC_DRIVER_ARMS, UNIVERSAL) which are not in stock GTR2's global table (verified: 0 stock team GMTs use UNIVERSAL). So the converter must either rename these to a stock global material, or register them as local (set 0x40000) so GTR2 does not global-lookup them.
 - Two converter options: (A) set 0x40000 on these specific materials (makes them local, avoids global lookup); (B) rename to a stock global material name. Option A is the smaller change and matches the documented bit semantics. It needs a test that the renamed package loads.
 - Next unit: implement option A in `gmt_layout.normalize_material_tiers` or the MTS/car material path for the names absent from the stock global table, then re-run one Level 5 smoke (Top Race track is the cheapest, since ROAD_v2 only affects X-marker GMTs).
+
+## Global-material rule — empirically verified (2026-12-25)
+- Stock GTR2 has 5,009 distinct material names across all .gtr archives and ZERO materials with the 0x40000 rF1 local bit set. GTR2 treats every material name as global unless 0x40000 is set.
+- `WC_DRIVER_ARMS` is present in stock (1 archive) — it is a car-body material, so it resolves as global in a CAR context but not in a TRACK context (track loader throws "Error loading global material WC_DRIVER_ARMS" on F1 2000).
+- `ROAD_v2` and `UNIVERSAL` are absent from ALL stock archives. They cannot resolve as global in any context.
+- Therefore the converter's correct fix is: set 0x40000 on any material whose name is absent from the stock global set, so GTR2 treats it as local and does not global-lookup it. This is option A from the earlier note, and it is now backed by the stock-data audit (0 of 5,009 stock materials use 0x40000, so setting it on converted-only names is safe and stock-consistent).
+- Implementation: in `gmt_layout.normalize_material_tiers`, when clearing `UNSUPPORTED_MAT_FLAGS`, set `MAT_FLAG_RF1_LOCAL` (0x40000) on materials whose name is NOT in a stock global-name set. Need a stock-name set (build from GTR2Steam corpus, cached). Alternatively, a targeted name list per converter.
+- The converter already clears 0x40000 globally; the fix is to NOT clear it (or to re-set it) for names absent from stock. Smallest change: in `normalize_material_tiers`, set 0x40000 when the material name is not in a provided stock set.
+- Need a stock global-name set. Build it once from GTR2Steam (5,009 names, cached in the repo or computed at runtime from the corpus).
+- Test: re-run Top Race track smoke after the fix; ROAD_v2 becomes local, should load.
