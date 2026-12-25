@@ -249,3 +249,11 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - The body node is referenced by the CAS Instance line `Instance=BODY` in `FERRARI_360.CAS`.
 - My earlier CAS rename to `BODYX` did NOT change the watchpoint's eax at 0x442964 (still non-null), but the CAS file on disk was not the one GTR2 loaded: the .car's Graphics line points at `FERRARI_360.CAS` in the team folder, while the sandbox copy I edited was the top-level `FERRARI_360.CAS`. The team-folder copy (e.g. `JMB Racing/FERRARI_360.CAS`) is the one loaded.
 - Next single variable: rename `Instance=BODY` in the team-folder CAS actually referenced by the PLR car, confirm eax==0 at the 0x442964 entry via execute-watch, then read the crash outcome.
+
+## 'body' gate variable — VALID run, gate now OFF (2026-12-25)
+- Variable: team-folder CAS `Instance=BODY` -> `BODYX` (sandbox copy only; restored, cmp ok).
+- Gate check: execute-watch on 0x442964 returned name_addr=0x112b439 -> empty string, so eax=0 at entry. The variable DID flip the gate this time (the earlier invalid run missed the team folder).
+- Crash result: `[FAIL] bpro_body_renamed2 | restart=True dmps=1 crash=['0x51d61f'] cube_err=0`. Unchanged.
+- Interpretation (inferred): the gate (body node present) is NOT the cause of the 0x51d61f crash. The monitor-loop null-slot read happens even with the gate off, or the gate is not the only entry path to the loop. Either way, the gate-flip variable is REJECTED as a cause.
+- Cumulative for 0x51d61f on BassProShops500 (all rejected): control GDB; stock-Anderstorp GDB with matched names; Max Vehicles 28->1; team-0 and all-team GarPos on a floor; pit-floor HATTarget on extra6/extra7; stock AIW; series tyres; gate 0x947e48 (body node present).
+- Remaining candidate: the monitor slots are null at crash time even with the gate off, so the writer is either a different entry path or a different object. Next single variable: remove the skybox instance (scene path) or remove all HATTarget flags (HAT path), one at a time, each as its own pre-registered run.
