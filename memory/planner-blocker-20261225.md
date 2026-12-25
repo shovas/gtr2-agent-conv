@@ -102,3 +102,10 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Car meshes: 88 real MeshFile references (2 extra hits were comment text from the GEN header) — all present in the car archives, all parse (gmt_format), all GTR2 layout (gmt_layout.is_new).
 - Car materials: 51 distinct; 45 absent from stock team GMTs. Car-specific names are expected, so this is NOT a demonstrated fault.
 - Not yet isolated: which mesh the loader is loading at the crash, and the precise rejection reason. Next runtime-free route: breakpoint or log at 0x5d68d0 (arg = mesh name) under the harness, one run.
+
+## NT2004 BassProShops500 track with control GTR1 Ferrari car (2026-12-25) — Level 5 FAIL
+- Package: `nt2004b` run (no --limit), 487 members converted, 0 problems. Installed to sandbox `Locations/BassProShops500`.
+- Result: restart-stage failure, no PlayerFile::Restart, 1 minidump (no fault module recorded by the harness summary).
+- Trace: `tire_manager: Non-existent tire brand "Speedway_G3"`, `vehload.cpp 922: *.hdc file references unknown tire compound "Speedway_G3"`.
+- Cause (verified in data): the layout GDB sets `TireBrandOverride = Speedway_G3`. No `Speedway_G3` tyre file exists in the converted package or sandbox. This is the same defect class as NSR `TireBrand=Oval-CTS`: a shared tyre-brand file the converter does not package. Converter gap: `TireBrandOverride` references are not resolved (the `.tbc` resolver handles `TireBrand=` only).
+- Source location of `Speedway_G3`: being searched (no `.tbc`/`.tyr` under `NT2004/` by filename).
