@@ -164,7 +164,9 @@ def watch(pid: int, static_va: int, out_path: str, seconds: float) -> dict:
                                "rsp": f"{regs.rsp:#x}", "dr6": f"{dr6:#x}",
                                "stack32": [f"{w:#x}" for w in words[:16]]}
                         hits.append(hit)
-                        log.write(f"HIT tid={tid} rip={regs.rip:#x} rsp={regs.rsp:#x} dr6={dr6:#x}\n")
+                        log.write(f"HIT tid={tid} rip={regs.rip:#x} rsp={regs.rsp:#x} dr6={dr6:#x} "
+                                  f"eax={regs.rax & 0xFFFFFFFF:#x} esi={regs.rsi & 0xFFFFFFFF:#x} "
+                                  f"ecx={regs.rcx & 0xFFFFFFFF:#x} edx={regs.rdx & 0xFFFFFFFF:#x}\n")
                         log.flush()
                         _poke_debugreg(tid, 6, 0)
                         _ptrace(PTRACE_CONT, tid, 0, 0)
