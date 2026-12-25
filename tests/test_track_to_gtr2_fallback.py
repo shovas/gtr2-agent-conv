@@ -981,6 +981,26 @@ class HatFloorTdfAndProjectionTest(unittest.TestCase):
             self.assertTrue(after["clean"], after)
             self.assertEqual(after["garpos0_tdf_floored"], 2)
 
+    def test_normalize_trk_view_fixes_clear_and_clipplanes(self):
+        trk = (
+            "View=mainview\r\n"
+            "{\r\n"
+            "  Clear=False\r\n"
+            "  ClipPlanes=(0.50,1000000.00)\r\n"
+            "  View=rearview\r\n"
+            "  {\r\n"
+            "    Clear=False\r\n"
+            "    ClipPlanes=(0.50, 300.00)\r\n"
+            "  }\r\n"
+            "}\r\n"
+        )
+        out, info = track_to_gtr2._normalize_trk_view(trk)
+        self.assertEqual(info["clear_fixed"], 2)
+        self.assertEqual(info["clip_clamped"], 1)
+        self.assertNotIn("Clear=False", out)
+        self.assertIn("ClipPlanes=(0.50, 1500.00)", out)
+        self.assertIn("ClipPlanes=(0.50, 300.00)", out)
+
 
 if __name__ == "__main__":
     unittest.main()

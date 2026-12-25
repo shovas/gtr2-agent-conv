@@ -423,6 +423,41 @@ def _normalize_track_skybox(trk: str) -> tuple[str, bool]:
     return out, True
 
 
+def _normalize_trk_view(trk: str) -> tuple[str, dict]:
+    """Normalize GTR2 View=mainview/rearview Clear= and ClipPlanes= settings.
+
+    rFactor / Reiza scenes frequently use ``Clear=False`` (leaving previous 2D
+    monitor UI pixels visible behind sky/horizon gaps in GTR2's framebuffer) or
+    extreme far clip planes like ``ClipPlanes=(0.50,1000000.00)`` (collapsing
+    24-bit Z-buffer precision). Stock GTR2 tracks use ``Clear=True`` and
+    ``ClipPlanes=(0.50, 1500.00)``.
+    """
+    clear_fixed = 0
+    clip_clamped = 0
+
+    def _fix_clear(m: re.Match) -> str:
+        nonlocal clear_fixed
+        clear_fixed += 1
+        return f"{m.group(1)}True"
+
+    def _fix_clip(m: re.Match) -> str:
+        nonlocal clip_clamped
+        near = float(m.group(2))
+        far = float(m.group(3))
+        if far > 5000.0 or near < 0.05:
+            clip_clamped += 1
+            new_near = max(near, 0.50) if far > 5000.0 else max(near, 0.05)
+            new_far = min(far, 1500.0)
+            return f"{m.group(1)}({new_near:.2f}, {new_far:.2f})"
+        return m.group(0)
+
+    out = re.sub(r'(?im)^(\s*Clear\s*=\s*)False\b', _fix_clear, trk)
+    out = re.sub(
+        r'(?im)^(\s*ClipPlanes\s*=\s*)\(\s*([0-9.+-]+)\s*,\s*([0-9.+-]+)\s*\)',
+        _fix_clip, out)
+    return out, {"clear_fixed": clear_fixed, "clip_clamped": clip_clamped}
+
+
 # Exact 29 surface prefixes from stock GTR2 GameData/Locations/specialfx.tec.
 # Binary RE of GTR2.exe 0x45dfd0 -> 0x54e0a0 -> 0x54d780 proved that
 # HATManager::Build drops EVERY HATTarget=True triangle whose material name
@@ -2220,6 +2255,9 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     if skybox_normalized:
         report["skybox_normalization"] = {
             "normalized": True, "skies_archive": "skies_north.gtr"}
+    trk, view_norm = _normalize_trk_view(trk)
+    if view_norm["clear_fixed"] or view_norm["clip_clamped"]:
+        report["view_normalization"] = view_norm
     trk_path = target / f"{name or layout.name}.trk"
     trk_path.write_text(trk, encoding="latin-1")
     report["trk"] = trk_path.name

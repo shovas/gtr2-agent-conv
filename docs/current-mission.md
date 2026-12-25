@@ -1,6 +1,6 @@
 # Current mission — project-wide ISIMotor→GTR2 conversion (detailed plan)
 
-Status: **ACTIVE PLAN — updated 2026-12-24 21:30:32 -0500.** The Imola `0x616146` crash has a binary-supported root cause and committed offline fix (`0c8da094`); runtime attempts 4, 6, and 8 got past that crash but stalled at `OnScreen::Init()` with no `PlayerFile::Restart`, so Imola is still runtime-unaccepted. The Essington GarPos floor projection is implemented and offline-verified (`21cb64c5`); runtime acceptance and the separate GTR1 NGT wheel-alignment case remain open. **Current worker queue: generalize the shader-stage invariant safely across source families → close HAT crash cases offline → make an evidence-led Imola hang decision → run the 12-simulator Level 5 breadth sweep → promote qualified representatives to Level 6.** Current evidence and stop conditions have been reconciled in the dated worker plan at the top of §13.5. Do not repeat the stale “Imola Attempt 4” instruction below. Keep the unresolved Imola hang distinct from the fixed crash class, and do not claim runtime acceptance from offline validation.
+Status: **ACTIVE PLAN — updated 2026-12-24 22:15 -0500.** Plan Items 1–4 of §13.5 are **ALL CLOSED AND VERIFIED ON NVIDIA `:82` (Wine 11.22 + DXVK, 1280×1024, 0 minidumps, 0 CUBE errors, verified non-SafetyCar `VehGraphics::Init`):** (1) cross-corpus `shader_stage_audit.py` + `L2BUMPSPECMAPT0SHADOW` atomic 6→5 clamp + 14 Formula Truck stage classifications (`d737519b`); (2) binary RE of `0x45dfd0`/`0x54e0a0`/`0x54d780` (`HATManager::Build` strict 29-prefix `specialfx.tec` filter) + `_ensure_hat_floor_tdf_prefixes()` + `_normalize_trk_view()` closed **rF1 `Essington_Long`** (PASS, `Ferrari 360 Modena`, 95.52% nonblack, fresh 3.76 MB HAT) AND **Formula Truck 2013 `CampoGrande` (`FT-R2`)** (PASS, `Ferrari 360 Modena`, 94.12% nonblack, fresh 2.29 MB HAT); (3) case-insensitive + GenString `<N>` wheel relocation (`1fb6cf91`) closed **GTR1 `NGT/Ferrari_360`** (`052_SIM_NGT_FERRARI_360.CAR` PASS, `Ferrari Teams - 360 Modena`, rpm 2240.5, 0 minidumps); (4) binary RE of `0x408207`/`0x5d9ee0` (`AnimationLoader::ParseObject` infinite loop when `.ani` lacks trailing `\n`) + `_ensure_trailing_newline()` closed **RaceRoom 2 `Imola_2008`** (PASS, `Ferrari 360 Modena`, 96.92% nonblack, 51,419 colors, fresh 1.17 MB HAT). **Active focus:** §13.5 Item 5 — 12-simulator Wave 1–3 Level 5 breadth sweep → Level 6 full-lap promotion → `/tmp` cleanup + `docs/conversion-matrix.md` / `docs/simulator-coverage.md` refresh. Keep Wine runtime status distinct from native-Windows acceptance.
 and the next-steps plan is expanded below (§13.4 contains the investigation-adjusted
 remaining work for N1–N23, new work packages N24–N34, detailed execution order and
 drift checklist). Exact prior stop state, TMPDIR→/tmp migration outcome, test counts
@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 595 tests in 65 modules | 60 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` tests (2026-12-24). |
-| Normal | 814 tests in 88 modules | 300 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` tests (2026-12-24). |
-| Full | 1,439 tests in 117 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-24 after HAT-floor TDF + GTR1 wheel + `.ani` tests. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 596 tests in 65 modules | 60 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests (2026-12-24). |
+| Normal | 815 tests in 88 modules | 300 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests (2026-12-24). |
+| Full | 1,440 tests in 117 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-24 after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 
