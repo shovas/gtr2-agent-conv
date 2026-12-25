@@ -546,7 +546,18 @@ acceptance only (no full-lap / `LAP COMPLETE` claim).
   PE ImageBase `0x400000`). In RaceRoom 2 `Imola_2008` Attempt 3 (`a3_crash_report.json`),
   `GTR2.exe` loaded at base `0x110000`; exception `0xC0000005` read `0xD8` occurred at
   runtime `0x326146` = RVA `0x216146` = static PE VA `0x616146` (`file 0x215546`).
-- **Exact call chain & disassembly (`0x6160b0..0x6161ce`, Capstone `i386`):**
+- **Exact call chain & disassembly (`0x615ed0..0x6161ce`, Capstone `i386`):**
+  - `0x615ed0..0x6160b9` (**DX9 → DX8 → DX7 → fallback shader selection cascade**,
+    verified 2026-12-24): tries level 2 (`t3`, skipping hardcoded sentinel
+    `0x6ab254` `"L2USEVERTEXPIXEL"`), then level 1 (`t2`, skipping `0x6ab270`
+    `"L1USEVERTEXONLY"`), then level 0 (`t1`, skipping `0x6a9858`
+    `"L0NOLIGHTING"`). Any shader name absent from `gfx.gtr` returns `NULL`
+    from `vtable+0x278` and cascades down to the next lower level; if none
+    match, `0x616079..0x6160b3` selects `L0BUMPT0` (`0x6ab1f8`) or
+    `L0DIFFUSET0` (`0x6a9f00`) and forces `t1_start = 0, t1_count = 1`,
+    `[mat + 0xfc] = 1`. This proves why unknown Reiza L2 shaders (`TERRAINV2*`,
+    `GRASSSHADER`, etc.) do not crash GTR2: they cascade safely to their
+    defined L1 diffuse shader (`L1DIFFUSET0` cap=1 / `L1DIFFUSET0XT1` cap=2).
   - `0x6160b3`: stores active DX shader level (`1`=DX7/L0, `2`=DX8/L1, `3`=DX9/L2)
     into `[mat + 0xfc]` (`esi` = `MaterialInstance`, `esi+4` = GMT `Material`,
     `esi+0x58` = `Shader/GFX` object).

@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 588 tests in 64 modules | 60 s | loader-authoritative after RaceRoom tier/flag normalization tests; 2026-12-24 quick 163.1 s, 1 failure (stale docs counts, fixed), 1 skipped. |
-| Normal | 807 tests in 87 modules | 300 s | loader-authoritative after RaceRoom sky-MAS/audit-hardening tests. |
-| Full | 1,431 tests in 116 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-24 after RaceRoom tier/flag normalization tests. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 593 tests in 65 modules | 60 s | loader-authoritative after `shader_stage_audit` invariant tests (2026-12-24). |
+| Normal | 812 tests in 88 modules | 300 s | loader-authoritative after `shader_stage_audit` invariant tests (2026-12-24). |
+| Full | 1,436 tests in 117 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-24 after `shader_stage_audit` invariant tests. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 

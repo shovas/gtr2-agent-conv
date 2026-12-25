@@ -64,6 +64,7 @@ QUICK = (
     "test_source_vfs", "test_race07_unresolved_context",
     "test_wine_runtime_probe", "test_runtime_harness", "test_runtime_preflight", "test_plr_bindings",
     "test_gtr2_wine_env", "test_track_material_closure", "test_gtr2_drive_linux",
+    "test_shader_stage_audit",
 )
 
 # Medium-cost tests (corpora read but bounded); target total ≤5 min.

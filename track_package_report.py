@@ -125,6 +125,7 @@ def _full_material_closure(package: Path, content_dir: Path | None,
     """
     import gmt_format
     import gsc_stage_compat
+    import shader_stage_audit as ssa
     import track_material_closure as tmc
 
     package = Path(package)
@@ -149,6 +150,16 @@ def _full_material_closure(package: Path, content_dir: Path | None,
     active_refs = 0
     resolved_refs = 0
     parse_errors = []
+    try:
+        gfx_shaders = ssa.parse_gfx_shaders()
+    except FileNotFoundError:
+        gfx_shaders = None
+    shader_over_dx9 = 0
+    shader_over_lower = 0
+    shader_bounds_overflow = 0
+    shader_over_samples: list[dict] = []
+    shader_seq_mismatch = 0
+    shader_seq_samples: list[dict] = []
     for ref in scanned:
         entry = gmts[ref]
         try:
@@ -156,6 +167,22 @@ def _full_material_closure(package: Path, content_dir: Path | None,
         except Exception as exc:
             parse_errors.append(f"{entry['label']}: {type(exc).__name__}: {exc}")
             continue
+        if gfx_shaders is not None:
+            try:
+                ss = ssa.audit_gmt_shader_stages(
+                    entry['data'], entry['label'], shaders=gfx_shaders)
+                shader_over_dx9 += len(ss['over_capacity_dx9'])
+                shader_over_lower += len(ss['over_capacity_lower'])
+                shader_bounds_overflow += len(ss['bounds_overflow'])
+                for item in ss['over_capacity_dx9'] + ss['over_capacity_lower']:
+                    if len(shader_over_samples) < 10:
+                        shader_over_samples.append(item)
+                shader_seq_mismatch += len(ss['sequence_mismatches'])
+                for item in ss['sequence_mismatches']:
+                    if len(shader_seq_samples) < 10:
+                        shader_seq_samples.append(item)
+            except Exception:
+                pass
         for material in parsed.materials:
             materials_scanned += 1
             stages = gsc_stage_compat.material_stage_names(material)
@@ -226,12 +253,23 @@ def _full_material_closure(package: Path, content_dir: Path | None,
             'unproven_stage2_names': unproven_stage2,
             'unproven_stage2_count': len(unproven_stage2),
             'parse_errors': parse_errors[:20],
+            'shader_stage_over_capacity_dx9': shader_over_dx9,
+            'shader_stage_over_capacity_lower': shader_over_lower,
+            'shader_stage_bounds_overflow': shader_bounds_overflow,
+            'shader_stage_over_capacity_samples': shader_over_samples,
+            'shader_stage_sequence_mismatches': shader_seq_mismatch,
+            'shader_stage_sequence_mismatch_samples': shader_seq_samples,
             'clean': (not unresolved and not missing_refs
-                      and not parse_errors and not unproven),
+                      and not parse_errors and not unproven
+                      and shader_over_dx9 == 0
+                      and shader_over_lower == 0
+                      and shader_bounds_overflow == 0),
         },
         'full_closure_unresolved_texture_count': len(unresolved),
         'full_closure_unproven_stage_count': len(unproven),
         'full_closure_unproven_stage2_count': len(unproven_stage2),
+        'full_closure_shader_over_capacity_count': (
+            shader_over_dx9 + shader_over_lower + shader_bounds_overflow),
     }
 
 

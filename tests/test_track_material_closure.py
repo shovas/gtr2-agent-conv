@@ -363,7 +363,7 @@ class FullClosureAuditTest(unittest.TestCase):
             pkg = _package(root, {
                 "M.gmt": _gmt([
                     ("M", ("L0DIFFUSET0", "L1DIFFUSET0", "L2DIFFUSET0"),
-                     ("PRESENT.DDS",), b"")])},
+                     ("PRESENT.DDS", "PRESENT.DDS", "PRESENT.DDS"), b"")])},
                 {"PRESENT.DDS": b"present"})
             with mock.patch.object(tmc, "_mounted_stock_shared_members",
                                    return_value=set()):

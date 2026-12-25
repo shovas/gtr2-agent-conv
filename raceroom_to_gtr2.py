@@ -79,7 +79,8 @@ def apply_stage_name_remaps(data: bytes) -> tuple[bytes, list[dict]]:
     changes = []
     for material, start in zip(parsed.materials, starts):
         for stage in material.stages:
-            entry = STAGE_NAME_REMAPS.get(stage.name.upper())
+            src_upper = stage.name.upper()
+            entry = STAGE_NAME_REMAPS.get(src_upper)
             if not entry:
                 continue
             if entry.get("level") is not None and stage.index != entry["level"]:
@@ -94,47 +95,46 @@ def apply_stage_name_remaps(data: bytes) -> tuple[bytes, list[dict]]:
             target = entry["target"].encode("ascii")
             if len(target) >= 64:
                 continue
+
+            # L2BUMPSPECMAPT0SHADOW -> L2BUMPSPECMAPT0 (stock gfx.gtr Pass=(0)
+            # has 5 stages: [Diffuse, Specular, Bump, Math, Math]).  Verify
+            # capacity/slot-swap preconditions BEFORE committing the rename so
+            # unexpected shapes are refused cleanly instead of creating an
+            # over-capacity material that crashes GTR2 at 0x616146.
+            clamp_note = ""
+            if src_upper == "L2BUMPSPECMAPT0SHADOW":
+                t3_off = obj_off + start + gmt_layout.MAT_T3_OFF
+                t3_start, t3_count = struct.unpack_from("<II", out, t3_off)
+                if t3_count > 6:
+                    continue  # refuse unexpected >6-stage shape
+                if t3_count == 6:
+                    recs = gmt_format.material_texture_records(material)
+                    if len(recs) < t3_start + 6:
+                        continue  # refuse malformed texture table
+                    rec_a = recs[t3_start + 3]
+                    rec_b = recs[t3_start + 5]
+                    if not rec_b["name"].upper().startswith("MATH"):
+                        continue  # refuse when slot 5 is not MATH
+                    off_a = obj_off + start + rec_a["field_offset"]
+                    off_b = obj_off + start + rec_b["field_offset"]
+                    len_a = rec_a["record_length"]
+                    len_b = rec_b["record_length"]
+                    if not (len_a == len_b
+                            and off_a + len_a <= len(out)
+                            and off_b + len_b <= len(out)):
+                        continue
+                    tmp = bytes(out[off_a:off_a + len_a])
+                    out[off_a:off_a + len_a] = out[off_b:off_b + len_b]
+                    out[off_b:off_b + len_b] = tmp
+                    struct.pack_into("<I", out, t3_off + 4, 5)
+                    clamp_note = " (clamped t3_count 6->5 + slot 3/5 MATH swap)"
+
             out[field_off:field_off + 64] = target + b"\0" * (64 - len(target))
             changes.append({
                 "material": material.name, "level": stage.index,
                 "from": stage.name, "to": entry["target"],
-                "rationale": entry["rationale"],
+                "rationale": entry["rationale"] + clamp_note,
             })
-
-        # L2BUMPSPECMAPT0SHADOW -> L2BUMPSPECMAPT0: clamp t3_count 6->5 and
-        # swap the extra shadow/bake slot (t3+3) with trailing MATH (t3+5).
-        stages_upper = [s.name.upper() for s in material.stages]
-        if "L2BUMPSPECMAPT0SHADOW" in stages_upper:
-            # only clamp if the shader name was actually remapped (zero-tail check passed)
-            # check if shader name was remapped for this material
-            remapped_this = any(c["material"] == material.name and c["from"] == "L2BUMPSPECMAPT0SHADOW" for c in changes)
-            if not remapped_this:
-                continue
-            t3_off = obj_off + start + gmt_layout.MAT_T3_OFF
-            t3_start, t3_count = struct.unpack_from("<II", out, t3_off)
-            if t3_count == 6:
-                recs = gmt_format.material_texture_records(material)
-                if len(recs) >= t3_start + 6:
-                    idx_a = t3_start + 3
-                    idx_b = t3_start + 5
-                    rec_a = recs[idx_a]
-                    rec_b = recs[idx_b]
-                    # only swap if slot b is MATH
-                    if rec_b["name"].upper().startswith("MATH"):
-                        off_a = obj_off + start + rec_a["field_offset"]
-                        off_b = obj_off + start + rec_b["field_offset"]
-                        len_a = rec_a["record_length"]
-                        len_b = rec_b["record_length"]
-                        if len_a == len_b and off_a + len_a <= len(out) and off_b + len_b <= len(out):
-                            tmp = bytes(out[off_a:off_a + len_a])
-                            out[off_a:off_a + len_a] = out[off_b:off_b + len_b]
-                            out[off_b:off_b + len_b] = tmp
-                            # clamp t3_count 6 -> 5 (L2BumpSpecMapT0 DX9 has 5 stages 0-4)
-                            struct.pack_into("<I", out, t3_off + 4, 5)
-                            # update the existing change rationale
-                            for c in changes:
-                                if c["material"] == material.name and c["from"] == "L2BUMPSPECMAPT0SHADOW":
-                                    c["rationale"] = c["rationale"] + " (clamped t3_count 6->4 + slot swap)"
     return (bytes(out) if changes else data), changes
 
 
