@@ -257,3 +257,9 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Interpretation (inferred): the gate (body node present) is NOT the cause of the 0x51d61f crash. The monitor-loop null-slot read happens even with the gate off, or the gate is not the only entry path to the loop. Either way, the gate-flip variable is REJECTED as a cause.
 - Cumulative for 0x51d61f on BassProShops500 (all rejected): control GDB; stock-Anderstorp GDB with matched names; Max Vehicles 28->1; team-0 and all-team GarPos on a floor; pit-floor HATTarget on extra6/extra7; stock AIW; series tyres; gate 0x947e48 (body node present).
 - Remaining candidate: the monitor slots are null at crash time even with the gate off, so the writer is either a different entry path or a different object. Next single variable: remove the skybox instance (scene path) or remove all HATTarget flags (HAT path), one at a time, each as its own pre-registered run.
+
+## HATTarget-removal variable (2026-12-25) — INVALID (not a clean single-variable test)
+- Variable: all 15 `HATTarget=True` lines in the sandbox TRK changed to `HATTarget=False` (15 lines; restored from the converted package, cmp ok).
+- Result: `[FAIL] bpro_nohat | restart=False dmps=1 crash=['0x45c793'] cube_err=0`. Different crash (0x45c793, pre-render, empty HAT) and no PlayerFile::Restart. This is the known malformed-variant failure mode (empty 123-byte HAT), not the 0x51d61f monitor-slot crash.
+- So this variable did not test the monitor-slot path; it only rebuilt an empty HAT. Recorded as INVALID, not a rejection.
+- The only clean rejection so far is the gate 0x947e48 (body node present), which stayed SET and the crash persisted. Next single-variable candidate: the skybox instance (remove it; scene path, not HAT).
