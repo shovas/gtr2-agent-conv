@@ -199,3 +199,9 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Watch check (the decisive part): hit 2 still shows eax=0x0ffba84c (NON-NULL) and esi=0x7765a0, so the gate `[esi+0x18a8]` stayed SET. The `body` lookup does not depend on the CAS Instance name; it finds the node from another source (most likely a mesh/node name inside the GMT archives).
 - Therefore the renamed-CAS run does NOT test whether the gate causes the crash. Recorded as INVALID (variable did not flip the gate), not as a rejection.
 - Next valid variable for the gate: change the node-name source (the GMT/archive mesh named body) for the car, then confirm eax==0 at hit 2 with the watcher BEFORE reading the crash outcome.
+
+## 'body' node source — search status (2026-12-25)
+- Archives: the control car's GTR archives contain NO mesh member named body (only texture names such as GENERIC360_BODY1.DDS, EMAP_BODY*.DDS in TALENT/stex). So the node is not a GMT file.
+- Gate setup function 0x442964 takes its name from `0x4(%esp)`; it has no direct `call` xref (reached indirectly). Its only parse call is `call 0x62f100` at 0x442975, with three callers overall (0x442975, 0x58194c, 0x584176).
+- Watch-tool `arg` field (added this turn): reading `[rsp]` at the write is UNRELIABLE. Baseline hits gave `''` and `'fl_steering'` (a neighbouring node loop), not the `body` push. Do not use `arg` as evidence of the source.
+- Next method (planner or next unit, not one-line): break on the `push $0x66f9f0` ("body") instruction, or instrument 0x62e550 entry and read its name argument, to get the caller of the `body` lookup; then trace that caller to the file or loader that supplies the node table.

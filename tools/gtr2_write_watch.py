@@ -160,13 +160,16 @@ def watch(pid: int, static_va: int, out_path: str, seconds: float) -> dict:
                         window = _read_mem(pid, regs.rsp, 64) or b""
                         words = [struct.unpack_from("<I", window, o)[0]
                                  for o in range(0, len(window) - 3, 4)]
-                        hit = {"tid": tid, "rip": f"{regs.rip:#x}",
+                        argp = struct.unpack_from("<I", _read_mem(pid, regs.rsp, 4) or b"\0\0\0\0", 0)[0]
+                        argbytes = _read_mem(pid, argp, 32) if argp else None
+                        arg_str = argbytes.split(b"\0", 1)[0].decode("latin-1", "replace") if argbytes else ""
+                        hit = {"tid": tid, "rip": f"{regs.rip:#x}", "arg_str": arg_str,
                                "rsp": f"{regs.rsp:#x}", "dr6": f"{dr6:#x}",
                                "stack32": [f"{w:#x}" for w in words[:16]]}
                         hits.append(hit)
                         log.write(f"HIT tid={tid} rip={regs.rip:#x} rsp={regs.rsp:#x} dr6={dr6:#x} "
                                   f"eax={regs.rax & 0xFFFFFFFF:#x} esi={regs.rsi & 0xFFFFFFFF:#x} "
-                                  f"ecx={regs.rcx & 0xFFFFFFFF:#x} edx={regs.rdx & 0xFFFFFFFF:#x}\n")
+                                  f"ecx={regs.rcx & 0xFFFFFFFF:#x} edx={regs.rdx & 0xFFFFFFFF:#x} arg={arg_str!r}\n")
                         log.flush()
                         _poke_debugreg(tid, 6, 0)
                         _ptrace(PTRACE_CONT, tid, 0, 0)
