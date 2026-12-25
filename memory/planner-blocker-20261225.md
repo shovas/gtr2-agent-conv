@@ -192,3 +192,10 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - So: gate = the loaded car has a node named "body". The control car CAS defines `Instance=BODY` (`FERRARI_360.CAS`), so the gate is ON for the control car on every track.
 - Consequence (inferred): gate presence alone cannot be the discriminator, because the same car on stock Anderstorp PASSES (Level 5, no 0x51d61f). The crash needs a track-side condition in addition: the monitor block (0x4338b0) runs the wheel-slot loop 0x51d550 and dereferences null wheel slots (driver+0x4010 family), which the earlier RE linked to missing HATTarget floor under a wheel. This is consistent with the rejected GarPos tests only if the monitor object's wheel positions do not come from GarPos at that time (unverified).
 - Pre-registered next variable (single, falsifiable): on the sandbox control car copy, rename `Instance=BODY` to `Instance=BODYX` (gate off if the lookup is by node name). Pass (for "gate causes crash") = gate off and no 0x51d61f. If crash persists, the gate is not the path and the track-side wheel condition is the trigger. Use a copy of the control car so the Anderstorp control PASS stays reproducible.
+
+## 'body' gate variable — INVALID as a gate test (2026-12-25)
+- Variable: control car CAS `Instance=BODY` -> `BODYX` (sandbox copy FERRARI_360.CAS; 1 line; restored afterward, cmp ok).
+- Crash result: `[FAIL] bpro_body_renamed | restart=True dmps=1 crash=['0x51d61f']` (unchanged).
+- Watch check (the decisive part): hit 2 still shows eax=0x0ffba84c (NON-NULL) and esi=0x7765a0, so the gate `[esi+0x18a8]` stayed SET. The `body` lookup does not depend on the CAS Instance name; it finds the node from another source (most likely a mesh/node name inside the GMT archives).
+- Therefore the renamed-CAS run does NOT test whether the gate causes the crash. Recorded as INVALID (variable did not flip the gate), not as a rejection.
+- Next valid variable for the gate: change the node-name source (the GMT/archive mesh named body) for the car, then confirm eax==0 at hit 2 with the watcher BEFORE reading the crash outcome.
