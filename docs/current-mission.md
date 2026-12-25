@@ -5788,6 +5788,20 @@ each verified change; commit coherent changes; push only on fresh explicit promp
 
 ## 13.5 Current plan (updated 2026-12-24 21:30 -0500)
 
+### Worker plan update — breadth sweep active (2026-12-24 23:55 -0500)
+
+Commits `d737519b`, `1fb6cf91`, `1954e27c`, `6704960e`, `2ef78921`, and `4645aa71` materially advanced and closed the prior queue items. The shader-capacity auditor and tests are implemented; the Imola stage clamp is atomic; 14 Formula Truck stage names are classified. Binary HAT-prefix findings and fixes closed Essington and CampoGrande Level 5; GTR1 NGT Ferrari 360 Level 5 passed after wheel relocation; Imola Level 5 passed after fixing the `.ani` trailing-newline infinite loop and track view normalization. A soft-limit `/tmp` cleanup was recorded. Superleague Formula Level 5 also passed after adding deep `<TEAMDIR>..\..` search paths. The 21:30 status is therefore historical for these closures; the active objective is breadth and promotion, not more work on those fixed cases.
+
+**Updated worker order:**
+
+1. **Record the new verified evidence and classify each result accurately.** Fold the above commits and archived runtime evidence into the matrix and coverage docs. Distinguish Wine Level 5 load/render from Level 6 lap completion and native-Windows acceptance. Include package identity, source denominator, selected car/track, runtime configuration, and evidence path. The 12-simulator queue is not complete just because several representative cases now pass.
+2. **Continue the existing 12-simulator Wave 1–3 breadth sweep.** Use the already documented candidate list below; skip cases now passed and select the next untested car/track half. Prioritize paired coverage (a converted car on a converted track) where both halves have independently passed, then cover remaining simulator families. Preserve one-instance-at-a-time runtime guards and archive evidence after each case. Superleague is now a verified addition; Volvo remains unproven despite its shared RaceRoom pipeline and the newly recognized `L2DIFFUSET0XT1XT2` stage name. Require closure of texture/material dependency reports before treating the Volvo track as ready.
+3. **Promote only qualified pairs to Level 6.** First try existing stable pairs: AMS Velopark + Opala, SCE Goiania + StockV8, then F1 2002 Hungary and FT-R1; record lap completion, frozen events, unresolved events, pit behavior, and telemetry. Do not infer lap readiness from a Level 5 smoke or from a single car/track half.
+4. **Keep stage compatibility and HAT findings as reusable guards.** Run `shader_stage_audit.py` against newly converted packages and retain unknown shader, over-capacity, and semantic-remap categories separately. Reuse the HAT floor/TDF-prefix checks on other tracks when their runtime symptoms implicate `0x51d61f`; no further Essington/CampoGrande/GTR1-360 diagnosis is queued unless new contradictory evidence appears.
+5. **Refresh coverage records after each completed wave, then consolidate.** Update `docs/conversion-matrix.md` and `docs/simulator-coverage.md` from verified denominators and report-level evidence; retain explicit blocked/untested cells. At the end, summarize Level 5 breadth and Level 6 promotions separately. Do not spend another Imola runtime attempt unless a new trace or binary finding supplies a discriminating hypothesis.
+
+**Current bottleneck:** runtime breadth tracking and completion, not the previously targeted crash classes. The latest successful Superleague case also demonstrates a broader packaging rule: nested category paths may require deep team-relative SearchPaths; check this as a targeted preflight for similar vehicle trees, but avoid adding blanket paths without package evidence.
+
 ### Worker plan — current order (2026-12-24 21:30:32 -0500)
 
 This plan supersedes the stale “one pre-registered Attempt 4” and immediate Imola runtime-pass wording in the earlier 13:15 entry below. It records the next work; it does not claim that the remaining runtime gates have passed.
