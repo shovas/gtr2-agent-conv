@@ -130,3 +130,10 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Variable 2 (all 47 GarPos lines set to that same floored point, team index kept): 0x51d61f persists. REJECTED. So neither the player spawn nor the AI grid spawns (zero GarPos placeholders) is the trigger on this track.
 - Sandbox AIW restored to the converted original after the test.
 - Combined with earlier results: NT2003 spawn-origin REJECTED; BassProShops500 pit-floor HAT (extra6/extra7) REJECTED; BassProShops500 GarPos (team0 and all teams) REJECTED. Remaining candidates for 0x51d61f: the monitor-slot population from the driver/vehicle load path (not spawn geometry), or a TRK/GDB content key. Next single variable to try: GDB monitor/session content (e.g. Max Vehicles or the session sharing keys) or a control car from the same track's team set.
+
+## 0x51d61f — session vehicle-count variable (2026-12-25, BassProShops500, pre-registered)
+- Variable: sandbox GDB `Max Vehicles = 28` -> `1` only (diff: one line). Pass criteria as before (no 0x51d61f, restart, 0 minidumps, nonblack >10%).
+- Result: restart=1, minidump 0x51d61f. REJECTED: the opponent/grid count is not the trigger.
+- Sandbox GDB restored to the converted original.
+- Cumulative rejected for 0x51d61f on this track: team-0 GarPos (floored), all-team GarPos (floored), pit-floor HATTarget (extra6/extra7), Max Vehicles 28->1, series tyres (removed a different error, crash unchanged). NT2003: spawn-origin GarPos.
+- Remaining untested candidates (ordered by cost): (1) control car on the same converted track (isolates car vs track; one run); (2) same converted track in the stock GTR2 Anderstorp slot (swap in the Anderstorp TRK only) to separate track content from the session loader; (3) minidump trace of the monitor-slot writer (static: `0x51d550` caller chain; requires a symbolised dump); (4) GDB session/monitor keys other than vehicle count.
