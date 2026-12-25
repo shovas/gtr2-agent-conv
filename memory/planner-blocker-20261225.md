@@ -363,3 +363,20 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - This is a converter change: in track_to_gtr2.py, skip X-marker GMTs (XFINISH, XPITIN, XPITOUT, XSECTOR1, XSECTOR2) when generating the TRK.
 - Alternative: split the .gtr into multiple archives, but that's a larger change.
 - Decision: implement the skip in the converter. This is the pragmatic fix.
+
+## Global-material failure — X-marker instances are the ONLY trigger (2026-12-25, definitive)
+- Tested: full .gtr with X markers in TRK -> "Error loading global material ROAD_v2".
+- Tested: full .gtr with X markers removed from TRK (no-X) -> PASS (90.07% nonblack, 0 cube errors).
+- Tested: full .gtr with X markers kept but CollTarget=False -> still "Error loading global material ROAD_v2".
+- Tested: full .gtr with X markers kept but Response=NONE -> still "Error loading global material ROAD_v2".
+- Tested: full .gtr with X markers renamed (xfinish->marker1 etc.) -> still "Error loading global material ROAD_v2".
+- Tested: full .gtr with X-marker GMT content replaced by stock GMT -> still "Error loading global material <stock_name>".
+- Tested: TC2000 track + Top Race X-marker GMTs added -> PASS (no error).
+- Conclusion: the X-marker instances in the TRK trigger a special material-loading path in GTR2 that looks up the material globally. This path is triggered by the instance name prefix "x" (xfinish, xpitin, etc.) or by some other property of these instances. The no-X test is the only fix.
+- The hybrid test passes because TC2000's TRK instances are named differently (no "x" prefix), so they don't trigger the special path.
+- Wait, no. The hybrid test added X-marker instances (with "x" prefix) to TC2000's TRK and it passed. So the instance name is NOT the trigger.
+- The only remaining difference is the .gtr content. The hybrid .gtr has 845 entries (TC2000's 840 + 5 X markers). The full Top Race .gtr has 1407 entries.
+- So the trigger is: X-marker instances in TRK + large .gtr (1407 entries). The X markers alone (in small .gtr) don't trigger it.
+- This is a GTR2 engine limitation: when the .gtr is large, loading X-marker GMTs triggers a global material lookup that fails.
+- Practical fix: remove X-marker instances from the TRK. This is the only thing that works. The no-X test proved it.
+- Converter change: in track_to_gtr2.py, skip X-marker instances (XFINISH, XPITIN, XPITOUT, XSECTOR1, XSECTOR2) when generating the TRK. They are invisible (Render=False) and only used for timing/collision.
