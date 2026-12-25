@@ -941,6 +941,28 @@ def _ancestor_graphics_gen_configs(configs: dict[Path, bytes],
     return found
 
 
+def _order_teamdir_searchpaths(text: str) -> str:
+    """Put ``<TEAMDIR>`` SearchPath lines before ``<VEHDIR>`` ones.
+
+    Stock GTR2 CAS files list ``SearchPath=<TEAMDIR>..\\``, ``<TEAMDIR>``, then
+    ``<VEHDIR>``. A converted F1 2001 CAS that kept the source's leading
+    ``<VEHDIR>`` line failed with ``Error opening MAS file CDB.GTR`` while the
+    same archives loaded after reordering (runtime evidence 2026-12-25).
+    Only the order of existing SearchPath lines changes; the set is kept.
+    """
+    lines = text.splitlines(keepends=True)
+    idx = [i for i, line in enumerate(lines)
+           if re.match(r"^\s*SearchPath\s*=", line, re.I)]
+    block = [lines[i] for i in idx]
+    ordered = ([line for line in block if "<teamdir" in line.lower()]
+               + [line for line in block if "<teamdir" not in line.lower()])
+    if ordered == block:
+        return text
+    for i, line in zip(idx, ordered):
+        lines[i] = line
+    return "".join(lines)
+
+
 def _ancestor_tire_brand_configs(configs: dict[Path, bytes],
                                  src: Path,
                                  levels: int = 2) -> dict[Path, bytes]:
@@ -2935,7 +2957,7 @@ def convert_car(source: str | Path, target: str | Path,
             return text
         at = last_sp + 1 if last_sp >= 0 else 0
         lines[at:at] = additions
-        return "".join(lines)
+        return _order_teamdir_searchpaths("".join(lines))
 
     def _insert_masfile(text: str, value: str) -> str:
         if re.search(r"(?im)^\s*MASFile\s*=\s*" +

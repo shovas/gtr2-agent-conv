@@ -179,6 +179,17 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual(
                 pipeline._ancestor_graphics_gen_configs(missing, team), {})
 
+    def test_teamdir_searchpaths_ordered_before_vehdir(self):
+        src = ("SearchPath=<VEHDIR>\r\nSearchPath=<TEAMDIR>\r\n"
+               "SearchPath=<TEAMDIR>..\\\r\nMASFile=cdb.gtr\r\n")
+        out = pipeline._order_teamdir_searchpaths(src)
+        sp = [l for l in out.splitlines() if l.startswith("SearchPath")]
+        self.assertEqual(sp, ["SearchPath=<TEAMDIR>", "SearchPath=<TEAMDIR>..\\",
+                              "SearchPath=<VEHDIR>"])
+        self.assertEqual(sorted(out.splitlines()), sorted(src.splitlines()))
+        stock = "SearchPath=<TEAMDIR>..\\\r\nSearchPath=<TEAMDIR>\r\nSearchPath=<VEHDIR>\r\n"
+        self.assertEqual(pipeline._order_teamdir_searchpaths(stock), stock)
+
     def test_ancestor_tire_brand_tbc_resolved_from_vehicles_root(self):
         with tempfile.TemporaryDirectory(
                 dir=os.environ.get("TMPDIR") or "/tmp") as td:
