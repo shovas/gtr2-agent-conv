@@ -122,3 +122,11 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Offline: the converted HAT has all 15 source `HATTarget=True` meshes (source SCN matches). All 45 PitPos have NO HAT floor hit. With every mesh HAT-flagged, pit floors come from `extra7.gmt` (24) and `extra6.gmt` (19); 2 remain uncovered.
 - Runtime test (single variable): sandbox TRK `extra6`/`extra7` set HATTarget=True only -> still `0x51d61f` after restart. Pit-floor HAT coverage is REJECTED as the cause of the crash on this track (negative result).
 - Open: the crash is the monitor-slot class (as NT2003 and FT-R2). Spawn GarPos placeholders are zero on this track too. Still unexplained; the NT2003 spawn-origin test was negative.
+
+## 0x51d61f on NT2004 BassProShops500 — GarPos hypothesis family rejected (2026-12-25, runtime, pre-registered)
+- Pre-registered success: no 0x51d61f, PlayerFile::Restart, 0 minidumps, drive nonblack >10%. Harness valid (control PASS).
+- Baseline (converted package with converted series tyres): restart=1, minidump 0x51d61f.
+- Variable 1 (team-0 GarPos only, set to the one TDF-floored waypoint (-429.947,-0.409,128.084), verified floor within 0.6 m): 0x51d61f persists. REJECTED.
+- Variable 2 (all 47 GarPos lines set to that same floored point, team index kept): 0x51d61f persists. REJECTED. So neither the player spawn nor the AI grid spawns (zero GarPos placeholders) is the trigger on this track.
+- Sandbox AIW restored to the converted original after the test.
+- Combined with earlier results: NT2003 spawn-origin REJECTED; BassProShops500 pit-floor HAT (extra6/extra7) REJECTED; BassProShops500 GarPos (team0 and all teams) REJECTED. Remaining candidates for 0x51d61f: the monitor-slot population from the driver/vehicle load path (not spawn geometry), or a TRK/GDB content key. Next single variable to try: GDB monitor/session content (e.g. Max Vehicles or the session sharing keys) or a control car from the same track's team set.
