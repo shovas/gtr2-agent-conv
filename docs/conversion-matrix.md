@@ -14,6 +14,35 @@ visual/drive, converted-track cell 1 telemetry, then cell 3 converted
 car+skybox-normalized track visual/drive; N35 resolved). Wine-runtime status
 is kept separate from native-Windows validation and offline levels 0–4.
 
+## Level 5 breadth sweep — Wave 1 (2026-12-24/25, measured)
+
+Runtime = standalone Wine 11.22 + DXVK on NVIDIA `:82`, one instance at a time, the
+`run_l5_smoke.py` harness. Pass criteria (pre-registered): `PlayerFile::Restart`, 0 minidumps,
+0 CUBE errors, a non-SafetyCar vehicle loaded, drive render above 10% non-black. Level 5 is load /
+render / telemetry only; it is not a lap or playability claim (Level 6 is separate).
+
+| Simulator | Kind | Result | Minidumps | Drive nonblack % | Evidence |
+|---|---|---|---|---|---|
+| Volvo – The Game | car | PASS | 0 | 99.99 | `runtime-evidence/l5-breadth-20261224/w1_volvo_car/` |
+| Copa Petrobras de Marcas | car | PASS | 0 | 70.5 | `runtime-evidence/l5-breadth-20261224/w1_copa_car/` |
+| TC 2000 | car | PASS | 0 | 100.0 | `runtime-evidence/l5-breadth-20261224/w1_tc2000_car/` |
+| Lexus IS F Track Time | car | PASS | 0 | 98.15 | `runtime-evidence/l5-breadth-20261224/w1_lexus_car/` |
+| Top Race 2009 | car | FAIL | 1 | None | `runtime-evidence/l5-breadth-20261224/w1_toprace_car/` |
+| Superleague Formula 2009 | car | PASS | 0 | 100.0 | `runtime-evidence/l5-breadth-20261224/w1_superleague_car/` |
+| Volvo – The Game | track | PASS | 0 | 97.0 | `runtime-evidence/l5-breadth-20261224/w1_volvo_track/` |
+| Copa Petrobras de Marcas | track | PASS | 0 | 94.22 | `runtime-evidence/l5-breadth-20261224/w1_copa_track/` |
+| Top Race 2009 | track | FAIL | 0 | None | `runtime-evidence/l5-breadth-20261224/w1_toprace_track/` |
+| Superleague Formula 2009 | track | PASS | 0 | 96.27 | `runtime-evidence/l5-breadth-20261224/w1_superleague_track/` |
+| TC 2000 | track | PASS | 0 | 94.12 | `runtime-evidence/l5-breadth-20261224/w1_tc2000_track/` |
+| Lexus IS F Track Time | track | PASS | 0 | 94.48 | `runtime-evidence/l5-breadth-20261224/w1_lexus_track/` |
+
+Measured Level 5 status by simulator: Volvo (car+track PASS), Copa (car+track PASS),
+TC 2000 (car+track PASS), Lexus (car+track PASS), Superleague (car+track PASS),
+Top Race 2009 (car FAIL minidump; track FAIL `ROAD_v2` global-material error).
+Not yet run at Level 5: NT2003, NT2004, NSR, F1 2000, F1 2001 (see
+`memory/planner-blocker-20261225.md` for each attempt, cause and status).
+Level 5 is not claimed for any title without a PASS row above.
+
 | Simulator | Tracks | Cars | Evidence notes |
 |---|---|---|---|
 | GTR2 (target) | reference | reference | Stock content is the conversion target. |

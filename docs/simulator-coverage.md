@@ -2,6 +2,8 @@
 
 Authoritative live status/plan remains `docs/current-mission.md` (§2/§10/§12/§13); the maturity table is `docs/conversion-matrix.md`. This page makes every declared simulator in `knowledge/topics/simulator-inventory.md` explicit with its local corpus folder(s), denominator/provenance, and status, and records intake prerequisites for declared simulators without a local corpus. It was reconciled against local corpora on 2026-12-15 and refreshed 2026-12-17 against F1 2000/F1CS2000 adapter, full post-packaging rerun evidence, measured Volvo/RaceRoom source location/layout denominators, and the newly arrived Formula Truck 2013 corpus (`FormulaTruck2013/`, N36–N40 offline closure complete at Level 4 offline packages; runtime pending/separate).
 
+Runtime Level 5 results for Wave 1 (Volvo, Copa, TC 2000, Lexus, Superleague PASS; Top Race FAIL) are tabulated in `docs/conversion-matrix.md` under "Level 5 breadth sweep — Wave 1". Wave 2–3 titles are not yet Level 5 (see `memory/planner-blocker-20261225.md`).
+
 ## Declared simulator -> local corpus reconciliation
 
 | Declared simulator | Local corpus folder(s) | Measured denominator / coverage evidence | Track level | Car level | Provenance / notes |
