@@ -220,3 +220,10 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Chain: car load routine (0x457xxx) -> 0x442960 -> 0x442964 (builds node table via 0x62f100) -> 0x62e550 lookup "body" -> gate [esi+0x18a8].
 - Caution: the watch base for the static-to-live mapping drifts per run; always recompute from the run's log line `image_base=`.
 - Not yet done (next unit): find what supplies the name pointer `eax` at 0x4579e1 for the control car (a CAS/CAR-derived node name or a model node table), and whether the table is built from the car's GMT mesh node names. A single pre-registered variable would change that name source for the sandbox control car copy, with eax==0 confirmed at the 0x442964 entry before reading the crash outcome.
+
+## Gate / 'body' / slot-writer status — 2026-12-25 (no new evidence this turn)
+- Gate 0x947e48 has been traced to the car-load routine 0x457xxx / thunk 0x442960; the setup function 0x442964 calls the node-table search 0x62e550 with the literal name "body" at 0x66f9f0. The lookup returns non-null for the control car (gate SET on every BassProShops500 run).
+- Gate is SET in all 0x51d61f crashes, so gate state alone is not the discriminator.
+- The 'body' node is NOT a mesh member in the control car's GTR archives (only texture names match).
+- The slot-writer trace (0x57f930 / 0x45dec0 chain from knowledge/topics/gtr2-runtime-re.md) has not yet been run live; the write-watchpoint tool was only used on the gate 0x947e48.
+- Next unit: arm the write-watchpoint on the monitor slots (driver+0x4010+0xfc*i) at game launch (attach within the first 10 s, before the post-restart monitor update) and capture the writer's RIP. Requires launching the watchpoint in parallel with the game.
