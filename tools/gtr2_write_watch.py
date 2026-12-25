@@ -53,6 +53,13 @@ def dr7_write_watch(slot: int = 0, length: int = 4) -> int:
     return enable | rw_bits | len_field
 
 
+def dr7_exec_watch(slot: int = 0) -> int:
+    """DR7 value for a local instruction-execution watchpoint (no memory writes)."""
+    if slot not in (0, 1, 2, 3):
+        raise ValueError("slot must be 0-3")
+    return 1 << (slot * 2)
+
+
 def guest_address(image_base: int, static_va: int) -> int:
     """Map a static PE VA to the run-time address given the image base."""
     if static_va < PE_PREFERRED_BASE:
@@ -110,10 +117,11 @@ def _read_mem(pid: int, addr: int, size: int) -> bytes | None:
         return None
 
 
-def watch(pid: int, static_va: int, out_path: str, seconds: float) -> dict:
+def watch(pid: int, static_va: int, out_path: str, seconds: float,
+          mode: str = "write") -> dict:
     base = image_base_from_maps(pid)
     target = guest_address(base, static_va)
-    dr7 = dr7_write_watch(0, 4)
+    dr7 = dr7_write_watch(0, 4) if mode == "write" else dr7_exec_watch(0)
     attached: set[int] = set()
     hits: list[dict] = []
     deadline = time.monotonic() + seconds
@@ -160,6 +168,13 @@ def watch(pid: int, static_va: int, out_path: str, seconds: float) -> dict:
                         window = _read_mem(pid, regs.rsp, 64) or b""
                         words = [struct.unpack_from("<I", window, o)[0]
                                  for o in range(0, len(window) - 3, 4)]
+                        if mode == "exec":
+                            ret = struct.unpack_from("<I", _read_mem(pid, regs.rsp, 4) or b"\0\0\0\0", 0)[0]
+                            argp = struct.unpack_from("<I", _read_mem(pid, regs.rsp + 4, 4) or b"\0\0\0\0", 0)[0]
+                            log.write(f"ENTRY tid={tid} return_addr={ret:#x} name_ptr={argp:#x}\n")
+                            name = (_read_mem(pid, argp, 32) or b"").split(b"\0", 1)[0]
+                            log.write(f"ENTRY_NAME {name!r}\n")
+                            log.flush()
                         argp = struct.unpack_from("<I", _read_mem(pid, regs.rsp, 4) or b"\0\0\0\0", 0)[0]
                         argbytes = _read_mem(pid, argp, 32) if argp else None
                         arg_str = argbytes.split(b"\0", 1)[0].decode("latin-1", "replace") if argbytes else ""
@@ -192,8 +207,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--static-va", type=lambda s: int(s, 0), required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--seconds", type=float, default=60.0)
+    ap.add_argument("--mode", choices=("write", "exec"), default="write",
+                    help="write: data write watch; exec: stop at entry of a function")
     args = ap.parse_args(argv)
-    res = watch(args.pid, args.static_va, args.out, args.seconds)
+    res = watch(args.pid, args.static_va, args.out, args.seconds, args.mode)
     print(f"target={res['target']:#x} hits={len(res['hits'])}")
     return 0
 

@@ -205,3 +205,12 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Gate setup function 0x442964 takes its name from `0x4(%esp)`; it has no direct `call` xref (reached indirectly). Its only parse call is `call 0x62f100` at 0x442975, with three callers overall (0x442975, 0x58194c, 0x584176).
 - Watch-tool `arg` field (added this turn): reading `[rsp]` at the write is UNRELIABLE. Baseline hits gave `''` and `'fl_steering'` (a neighbouring node loop), not the `body` push. Do not use `arg` as evidence of the source.
 - Next method (planner or next unit, not one-line): break on the `push $0x66f9f0` ("body") instruction, or instrument 0x62e550 entry and read its name argument, to get the caller of the `body` lookup; then trace that caller to the file or loader that supplies the node table.
+
+## 'body' lookup caller chain — traced (2026-12-25, execute-watch entry traps)
+- Tool: `tools/gtr2_write_watch.py --mode exec` (DR7=0x1 execute watchpoint, no code patch; encoding unit-tested in `tests/test_gtr2_write_watch.py`, 5 OK).
+- Entry trap on `0x62e550` (the node-table search), baseline run: 32 lookups. Names include car part nodes rr_wheel, rr_spindle, rl_wheel, rl_spindle, rear_axle, fr_wheel, fr_spindle, fl_wheel, fl_spindle, penalty, and body.
+- The `body` lookup returns to static `0x4429af` (base 0x7a0000 in that run), i.e. the gate setup function `0x442964` (reached via thunk `0x442960`).
+- Entry trap on `0x442964`: ONE call per car load, return address static `0x4579e6` (base 0x960000 run). The caller is the car-loading routine at `0x4579xx`: its call `0x442960` at `0x4579e1` takes `eax` = name pointer (default literal `0x66bc50` = "" when null) and `esi` = the node-table owner.
+- Chain: car load routine (0x457xxx) -> 0x442960 -> 0x442964 (builds node table via 0x62f100) -> 0x62e550 lookup "body" -> gate [esi+0x18a8].
+- Caution: the watch base for the static-to-live mapping drifts per run; always recompute from the run's log line `image_base=`.
+- Not yet done (next unit): find what supplies the name pointer `eax` at 0x4579e1 for the control car (a CAS/CAR-derived node name or a model node table), and whether the table is built from the car's GMT mesh node names. A single pre-registered variable would change that name source for the sandbox control car copy, with eax==0 confirmed at the 0x442964 entry before reading the crash outcome.

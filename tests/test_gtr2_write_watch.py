@@ -23,6 +23,12 @@ class WriteWatchMathTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             w.dr7_write_watch(0, 8)
 
+    def test_dr7_exec_watch_encoding(self):
+        self.assertEqual(w.dr7_exec_watch(0), 0x1)
+        self.assertEqual(w.dr7_exec_watch(2), 0x10)
+        with self.assertRaises(ValueError):
+            w.dr7_exec_watch(4)
+
     def test_guest_address_maps_static_va_onto_image_base(self):
         self.assertEqual(w.guest_address(0xF50000, 0x947E48), 0x1497E48)
         with self.assertRaises(ValueError):
