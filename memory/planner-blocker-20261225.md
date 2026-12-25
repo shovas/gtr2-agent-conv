@@ -263,3 +263,11 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Result: `[FAIL] bpro_nohat | restart=False dmps=1 crash=['0x45c793'] cube_err=0`. Different crash (0x45c793, pre-render, empty HAT) and no PlayerFile::Restart. This is the known malformed-variant failure mode (empty 123-byte HAT), not the 0x51d61f monitor-slot crash.
 - So this variable did not test the monitor-slot path; it only rebuilt an empty HAT. Recorded as INVALID, not a rejection.
 - The only clean rejection so far is the gate 0x947e48 (body node present), which stayed SET and the crash persisted. Next single-variable candidate: the skybox instance (remove it; scene path, not HAT).
+
+## Skybox-removal variable (2026-12-25) — single-variable result, 0x51d61f PERSISTS
+- Variable: sandbox TRK `Instance=skyboxi { ... }` block removed (290 bytes; TRK restored afterward, cmp ok). Pre-registered pass: no 0x51d61f, PlayerFile::Restart, 0 minidumps, drive nonblack >10%.
+- Result: `[FAIL] bpro_nosky | restart=True dmps=1 crash=['0x51d61f'] cube_err=0 drive_nb=None t=38.2s`. The crash persists without the skybox instance.
+- Rejection: the skybox instance is NOT the trigger of the 0x51d61f monitor-slot null on BassProShops500.
+- Cumulative for 0x51d61f on BassProShops500 (all rejected): control GDB; stock-Anderstorp GDB with matched names; Max Vehicles 28->1; team-0 and all-team GarPos on a floor; pit-floor HATTarget on extra6/extra7; stock AIW; series tyres; gate 0x947e48 (body node present, valid run); skybox instance.
+- NT2003: spawn-origin GarPos.
+- Remaining candidates: the TRK mesh list itself (remove non-HAT meshes one at a time), or the monitor-slot writer (needs a different tracer, since ptrace DR traps did not fire).
