@@ -275,20 +275,41 @@ MAT_T3_OFF = 0x2A0
 
 # rFactor/RaceRoom-era material flag bits with no GTR2 target equivalent.
 # 0x40000 is the rF1 "local material" bit: GTR2's global material lookup
-# excludes entries carrying 0x40000 (`0x5e67f0` mask), so leaving it set
-# aborts scene loading with "Material global/local mismatch." 0x2000/0x200
-# are the rF2 carbody and unique-local flags; cleared together for the same
-# reason. 0x20000 is observed on RaceRoom/Race07-converted grass-blend
-# materials (101 in RR2 Imola 2008) but absent from sampled stock GTR2 track
+# excludes entries carrying 0x40000 (`0x5e67f0` mask). Stock GTR2 never uses
+# 0x40000 (0/5009 stock material names carry it), so it is cleared by
+# default to keep converted entries global-consistent. For material names
+# that are NOT in the stock global set, 0x40000 is SET instead, so GTR2
+# treats them as local and does not look them up in the global table
+# (which would throw "Error loading global material <name>").
+# 0x2000/0x200 are the rF2 carbody and unique-local flags; cleared.
+# 0x20000 is observed on RaceRoom/Race07-converted grass-blend materials
+# (101 in RR2 Imola 2008) but absent from sampled stock GTR2 track
 # materials (0/423 sampled); cleared as a non-stock bit.
 MAT_FLAG_RF1_LOCAL = 0x00040000
 MAT_FLAG_RF2_CARBODY = 0x00002000
 MAT_FLAG_UNIQUE_LOCAL = 0x00000200
 MAT_FLAG_RACEROOM_BLEND = 0x00020000
 UNSUPPORTED_MAT_FLAGS = (
-    MAT_FLAG_RF1_LOCAL | MAT_FLAG_RF2_CARBODY | MAT_FLAG_UNIQUE_LOCAL
+    MAT_FLAG_RF2_CARBODY | MAT_FLAG_UNIQUE_LOCAL
     | MAT_FLAG_RACEROOM_BLEND
 )
+# 0x40000 is handled separately by normalize_material_tiers (set when the
+# material name is absent from the stock global set).
+
+def _stock_global_materials() -> set[str]:
+    '''Load the cached stock global-material-name set (built from GTR2Steam).'''
+    path = Path(__file__).with_name("stock_global_materials.txt")
+    if not path.is_file():
+        return set()
+    return {line.strip().upper() for line in path.read_text().splitlines()
+            if line.strip()}
+
+
+def _is_stock_global(name: str) -> bool:
+    stock = _stock_global_materials()
+    if not stock:
+        return True  # no data: preserve old behaviour (clear the bit)
+    return name.strip().upper() in stock
 
 
 def normalize_material_tiers(data: bytes) -> bytes:
@@ -337,7 +358,12 @@ def normalize_material_tiers(data: bytes) -> bytes:
             struct.pack_into("<I", out, base + MAT_T3_OFF, want_t3)
             changed = True
         orig_flags = struct.unpack_from("<I", out, base + MAT_FLAGS_OFF)[0]
-        flags = orig_flags & ~UNSUPPORTED_MAT_FLAGS
+        # Clear the rF1 local bit first; re-set it only for names absent from
+        # the stock global set (so GTR2 treats them as local, not global).
+        flags = orig_flags & ~MAT_FLAG_RF1_LOCAL & ~UNSUPPORTED_MAT_FLAGS
+        raw_name = bytes(out[base:base + 64]).split(b"\0", 1)[0].decode("latin-1", "replace").strip()
+        if not _is_stock_global(raw_name):
+            flags |= MAT_FLAG_RF1_LOCAL  # make it local: no global lookup
         if changed and t3_count:
             flags |= 0x40
         if flags != orig_flags:
