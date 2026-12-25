@@ -175,6 +175,31 @@ def convert_layout(layout_row: dict, media_root: str | Path,
     return row
 
 
+def convert_series_tyres(config_root: str | Path, out_dir: str | Path) -> dict:
+    """Convert series ``*.tbc`` tire brands from the overlay to ``*.tyr``.
+
+    Track GDB ``TireBrandOverride`` values (e.g. ``Speedway_G3``) name series
+    tire brands that live at the shared Vehicles root of the RAR config
+    overlay. Track packages cannot carry them (they belong in the ``Teams``
+    tree), so write converted copies to *out_dir* for the install step.
+    """
+    import race07_vehicle_to_gtr2 as pipeline
+    out = Path(out_dir)
+    written: list[str] = []
+    skipped: list[str] = []
+    for tbc in sorted(Path(config_root).rglob("*.tbc")):
+        converted, _change = pipeline._adapt_config(
+            f"{tbc.stem}.tyr", tbc.read_bytes(), None)
+        out.mkdir(parents=True, exist_ok=True)
+        target = out / f"{tbc.stem}.tyr"
+        if target.exists():
+            skipped.append(target.name)
+            continue
+        target.write_bytes(converted)
+        written.append(target.name)
+    return {"out_dir": str(out), "written": written, "skipped_existing": skipped}
+
+
 def convert_all(family: str, target_root: str | Path, *,
                 archive: str | Path | None = None,
                 media_root: str | Path | None = None,
@@ -205,6 +230,18 @@ def convert_all(family: str, target_root: str | Path, *,
             archive_path, rel_prefix, td)
         config_root = Path(info["extracted_family_root"])
         report["config_archive"] = info
+        veh_prefix = rel_prefix.rsplit("/", 1)[0] + "/Vehicles"
+        with tempfile.TemporaryDirectory(
+                prefix=f"gtr2_{family}_series_tyres_") as tv:
+            try:
+                veh_info = config_archive.extract_subtree(
+                    archive_path, veh_prefix, tv)
+            except Exception as exc:
+                report["series_tyres"] = {"error": str(exc)}
+            else:
+                report["series_tyres"] = convert_series_tyres(
+                    veh_info["extracted_family_root"],
+                    out_root / "series_tyres")
         layouts = discover_layouts(config_root)
         if only:
             tokens = tuple(t.lower() for t in only if t)

@@ -198,5 +198,23 @@ class RarTrackToGtr2Test(unittest.TestCase):
             self.assertEqual(audit["track_packages"][0]["problems"], 0)
 
 
+class SeriesTyreTest(unittest.TestCase):
+    def test_series_tbc_converted_to_tyr_and_not_overwritten(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            cfg = Path(td) / "Season04" / "Vehicles"
+            cfg.mkdir(parents=True)
+            (cfg / "Speedway_G3.tbc").write_bytes(
+                b"// Speedway G3 tire brand\r\nTireBrand=Speedway_G3\r\n")
+            out = Path(td) / "series_tyres"
+            first = rartrack.convert_series_tyres(cfg, out)
+            self.assertEqual(first["written"], ["Speedway_G3.tyr"])
+            text = (out / "Speedway_G3.tyr").read_bytes().decode("latin-1")
+            self.assertIn("Speedway_G3", text)
+            second = rartrack.convert_series_tyres(cfg, out)
+            self.assertEqual(second["written"], [])
+            self.assertEqual(second["skipped_existing"], ["Speedway_G3.tyr"])
+
+
 if __name__ == "__main__":
     unittest.main()
