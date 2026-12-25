@@ -228,3 +228,9 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - The 'body' node is NOT a mesh member in the control car's GTR archives (only texture names match).
 - The slot-writer trace (0x57f930 / 0x45dec0 chain from knowledge/topics/gtr2-runtime-re.md) has not yet been run live; the write-watchpoint tool was only used on the gate 0x947e48.
 - Next unit: arm the write-watchpoint on the monitor slots (driver+0x4010+0xfc*i) at game launch (attach within the first 10 s, before the post-restart monitor update) and capture the writer's RIP. Requires launching the watchpoint in parallel with the game.
+
+## Slot-writer watchpoint — second attempt, attach at launch (2026-12-25)
+- Tool: `tools/gtr2_slot_watch.py` armed at t=0 (attached within 3 s of launch, before the menu). Watchpoint host address 0x294010 = image base 0x690000 + (0x4010-0x400000), slot 0 of the monitor struct. Run duration 55 s, 0 hits. The run still crashed at 0x51d61f (minidump, no PlayerFile::Restart, no CUBE errors).
+- Interpretation (inferred, not proven): the slot write either happens before the watchpoint is armed, the monitor object's base is not image base + 0x4010 (the address is computed from a different allocation), or the write is a block-copy that does not trigger the DR watchpoint under Wine's emulation. The watchpoint fired 0 times on both attempts.
+- Static data already collected: the monitor object is the global at 0x956960 (static); 0x4338b0 reads its slots at +0x4010+0xfc*i. The slot writer is 0x57f930 / 0x45dec0 per knowledge/topics/gtr2-runtime-re.md, but the live writer did not fire.
+- Next step for this item: a different method is needed (e.g. a debugger that records all writes to the region, or tracing the 0x57f930 caller). The ptrace watchpoint is not sufficient.
