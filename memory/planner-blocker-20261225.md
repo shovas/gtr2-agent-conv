@@ -244,3 +244,8 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Inference (inferred, not yet tested): the node buffer contains the mesh node names parsed from the car's CAS. If a car variant's CAS does not contain an Instance named body, the buffer is empty and the gate is OFF.
 - Pre-registered next variable: take the control car's CAS (FERRARI_360.CAS) and rename `Instance=BODY` to `Instance=BODYX` IN the sandbox copy, then run a BassProShops500 smoke with the watchpoint armed on 0x442964 to confirm eax==0 at entry BEFORE reading the crash. If eax==0 and the crash still occurs, the gate is not the cause. If eax stays non-null, the node buffer is filled from a different source (the .gen or the GMT) and the variable is invalid.
 - Note: the earlier CAS rename already showed eax non-null at the watchpoint, so the node buffer is likely populated from the .gen (FERRARI_360.GEN) or from the GMT mesh names, not from the CAS Instance line. The next variable must target the .gen or the GMT, not the CAS.
+
+## Body node source — CAS Instance IS the source (2026-12-25, corrected)
+- The body node is referenced by the CAS Instance line `Instance=BODY` in `FERRARI_360.CAS`.
+- My earlier CAS rename to `BODYX` did NOT change the watchpoint's eax at 0x442964 (still non-null), but the CAS file on disk was not the one GTR2 loaded: the .car's Graphics line points at `FERRARI_360.CAS` in the team folder, while the sandbox copy I edited was the top-level `FERRARI_360.CAS`. The team-folder copy (e.g. `JMB Racing/FERRARI_360.CAS`) is the one loaded.
+- Next single variable: rename `Instance=BODY` in the team-folder CAS actually referenced by the PLR car, confirm eax==0 at the 0x442964 entry via execute-watch, then read the crash outcome.
