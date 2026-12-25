@@ -152,3 +152,11 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Interpretation (inferred): the GDB session keys (converted or stock) do not decide 0x51d61f on this track. The trigger lies in the track content: TRK/AIW/MAS, or the HAT built from them.
 - CONFOUND (disclosed): the GDB was rewritten in text mode, so the file changed from CRLF to LF on every line. The session keys are the stock values; a line-ending-only effect is not separated out. Treat the result as reliable for the session-key question only to the extent that the menu path and keys are unchanged.
 - Sandbox GDB restored to the converted original (cmp verified). Prior stock-GDB INCONCLUSIVE stall is superseded by this matched run.
+
+## AIW isolation on BassProShops500 (2026-12-25) — FAIL, AIW RULED OUT
+- Pre-registered pass: no 0x51d61f, PlayerFile::Restart, 0 minidumps, drive nonblack >10%. Control car (GTR1 Ferrari 360). Session GDB = converted original. TRK/MAS unchanged.
+- Variable: sandbox Atlanta.AIW (converted, 415 KB) replaced by the stock Anderstorp AIW (`3Anderstorp.AIW`, 378 KB).
+- Result: `[FAIL] bpro_stock_aiw | restart=True dmps=1 crash=['0x51d61f'] cube_err=0 t=39.2s`. The crash persists with a stock AIW.
+- Interpretation (inferred): the AI waypoint file does not decide 0x51d61f. Remaining candidates: TRK (mesh list/flags/instances), MAS archives (mesh and texture content), or the HAT built from TRK+MAS meshes.
+- Cumulative for BassProShops500, all with 0x51d61f unchanged: converted GDB; stock-GDB matched names; Max Vehicles 28->1; team0 GarPos floored; all GarPos floored; pit-floor HATTarget on extra6/extra7; stock AIW. Series tyres removed a separate error only.
+- Sandbox AIW restored to the converted original (cmp verified).
