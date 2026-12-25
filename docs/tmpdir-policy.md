@@ -509,3 +509,15 @@ the small overlay; rebuild command is in
 - Preserved keep set: `gtr2_standalone_prefix`, `gtr2_standalone_sandbox` (minus deleted old dedicated minidumps), `gtr2_runtime_overlay`, `umu-gtr2`, `g136_n32rt.ryW6UR` active sandbox, `family_tracks_20261223` active work/evidence, `step3_vehicles_20261223`, `ft_vehicle_*`, `gtr1_vehicle_final_20261223`.
 - After: `du -sh /tmp/opencode` = 20G; `df -h /tmp` = 45G used / 20G avail / 71%.
 - Outcome: reclaimed ~7G in `/tmp/opencode`; `/tmp/opencode` now under 32G soft limit. No `.deleteme` staging needed (files were clearly stale owned scratch, not recent ambiguous user data).
+
+### 2026-12-24 evening scratch cleanup (soft-limit pass, pre-breadth sweep)
+
+- Trigger: `/tmp` returned to 48G used / 17G avail of 64G (75%) during 2026-12-24 closure/breadth builds, above the 32G soft limit.
+- Before: `du -sh /tmp/opencode` = 21G; `df -h /tmp` = 48G used / 17G avail / 75%.
+- Verified ownership (uid 1022 / `isiconv`), no active GTR2 process using these paths, and all ATLN4/T1/GTR1/FT-R1 runtime evidence already archived under `../gtr2-project-archive/runtime-evidence/`.
+- Deleted owned stale scratch (`rm -rf`):
+  - `/tmp/opencode/g136_n32rt.ryW6UR/sandbox` (8.2G duplicate sandbox + Dec 21–23 ATLN4/T1 lavapipe minidumps).
+  - Superseded Dec 23 pre-fix vehicle scratch dirs: `gtr1_vehicle_20261223` (20M), `gtr1_tpltest_20261223` (25M), `gtr1_vehicle_fixed_20261223` (25M), `gtr1_ngt_vehicle_20261223` (29M), `ft_vehicle_20261223` (365M).
+- Preserved keep set: `gtr2_standalone_sandbox`, `gtr2_standalone_prefix`, `gtr2_runtime_overlay`, `umu-gtr2`, `closure_20261224`, `breadth_20261224`, `ft_vehicle_fixed_20261223`, `gtr1_vehicle_final_20261223`, `family_tracks_20261223`, `step3_vehicles_20261223`.
+- After: `du -sh /tmp/opencode` = 13G; `df -h /tmp` = 43G used / 22G avail / 67%.
+- Outcome: reclaimed ~8G in `/tmp/opencode` (now 13G total owned scratch; remaining ~30G on `/tmp` belongs to other users and was untouched).
