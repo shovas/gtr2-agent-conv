@@ -87,3 +87,12 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Converter fix (verified by unit tests and regenerated package): `race07_vehicle_to_gtr2._order_teamdir_searchpaths` applied in `_ensure_searchpaths`. Regenerated Arrows `.cas` order now `<TEAMDIR>`, `<TEAMDIR>..\`, `<VEHDIR>`. Runtime after regeneration: same menu-stage ntdll crash (0x75481), cube_err=0.
 - Open: the NSR 2004 CTS car and the F1 2001 Arrows car BOTH crash in ntdll at the menu stage, before PlayerFile::Restart, after `tire_manager Non-existent tire brand ""` (also in passing control). The stock GTR1 control does not crash. Shared factor not yet isolated. Candidate discriminator (not yet run): swap ONLY the PLR Vehicle line to the stock GTR1 car while keeping the F1 2001 package on disk, or the reverse, to see whether the crash follows the car package or the PLR/harness path.
 - Budget: F1 2001 Level 5 not passed (0 of 2 attempts pass). NSR 105 not passed.
+
+## F1 2001 Arrows menu crash — minidump analysis (2026-12-25, offline on one dump)
+- Control with F1 2001 and NSR packages present on disk but PLR car = stock GTR1 Ferrari: PASS (restart=1, 0 minidumps, 29.34% nonblack). Package PRESENCE does not trigger the crash; the car selected in the PLR does.
+- F1 2001 Arrows Bo14 (order-fixed package, flat install): minidump 0x59eb3 in ntdll.dll (fault thread 220, EIP 0x7bc59eb3, access violation, bad read 0x44450004).
+- GTR2.exe in the dump at base 0x4b0000 (static preferred 0x400000, delta 0xb0000). Stack return sites (static VA): 0x63fb8f, 0x5d6cda, 0x666397, 0x5d6d84, 0x5db92d.
+- Call at static 0x63fb89 is `call *0x66b1f0`, IAT slot resolving to KERNEL32!HeapFree (pushes flags 0, pointer arg, heap handle global 0xf4125c). So the crash is inside ntdll RtlFreeHeap, consistent with an invalid or double heap free in a cleanup path.
+- Stock GTR2.exe sha matches the reference (0d355d96...).
+- Inferred (not proven): a car-derived pointer is freed in a cleanup path; the owner of the bad pointer is not yet identified. Next step: identify the function owning 0x63fb73 (caller chain 0x5d6cc0 / 0x5db910) and which car field supplies the allocation size or pointer.
+- Dump deleted after analysis (497 MB, scratch hygiene).
