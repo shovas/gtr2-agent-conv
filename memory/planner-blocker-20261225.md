@@ -108,7 +108,7 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Result: restart-stage failure, no PlayerFile::Restart, 1 minidump (no fault module recorded by the harness summary).
 - Trace: `tire_manager: Non-existent tire brand "Speedway_G3"`, `vehload.cpp 922: *.hdc file references unknown tire compound "Speedway_G3"`.
 - Cause (verified in data): the layout GDB sets `TireBrandOverride = Speedway_G3`. No `Speedway_G3` tyre file exists in the converted package or sandbox. This is the same defect class as NSR `TireBrand=Oval-CTS`: a shared tyre-brand file the converter does not package. Converter gap: `TireBrandOverride` references are not resolved (the `.tbc` resolver handles `TireBrand=` only).
-- Source location of `Speedway_G3`: being searched (no `.tbc`/`.tyr` under `NT2004/` by filename).
+- Source location of `Speedway_G3`: CONFIRMED in the RAR overlay (`Season04/Vehicles/Speedway_G3.tbc`). Corpus-wide loose/MAS search found no loose file (only unrelated `SPEEDWAY*.DDS`/logo members).
 
 ## NT2004 BassProShops500 — tyre gap confirmed and isolated (2026-12-25)
 - Single variable: install the converted `Speedway_G3.tyr` at the sandbox `GameData/Teams` root (the track's GDB `TireBrandOverride = Speedway_G3` needs it). Result: the tyre error is GONE; `PlayerFile::Restart` reached, cube_err=0, then FAIL with minidump `0x51d61f` (the monitor-slot null-deref class seen on NT2003 and Formula Truck FT-R2).
