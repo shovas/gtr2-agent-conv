@@ -2828,8 +2828,20 @@ def convert_car(source: str | Path, target: str | Path,
             if m:
                 existing.add(m.group(1).strip().lower())
                 last_sp = i
+        # Support deeply nested vehicle trees (e.g. Superleague
+        # 2009/Teams/<Team>/*.car, TopRace EQUIPOS/<Make>/*.car) whose shared
+        # .gtr archives sit 2 or 3 directories above <TEAMDIR>.
+        max_depth = 1
+        for car_f in dst.rglob("*"):
+            if car_f.is_file() and car_f.suffix.lower() == ".car":
+                rel_d = len(car_f.relative_to(dst).parts) - 1
+                if rel_d > max_depth:
+                    max_depth = rel_d
+        tokens = ["<TEAMDIR>..\\", "<TEAMDIR>", "<VEHDIR>"]
+        for d in range(2, min(max_depth, 4) + 1):
+            tokens.insert(0, "<TEAMDIR>" + ("..\\" * d))
         additions = []
-        for token in ("<TEAMDIR>..\\", "<TEAMDIR>", "<VEHDIR>"):
+        for token in tokens:
             if token.lower() not in existing:
                 additions.append(f" SearchPath={token}{line_ending}")
         if not additions:
