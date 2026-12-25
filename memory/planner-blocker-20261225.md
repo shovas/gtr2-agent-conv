@@ -282,3 +282,9 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - The 0x51d61f root cause is not reachable by single-variable isolation (gate, GarPos, HAT, skybox, AIW, GDB, Max Vehicles all rejected or invalid).
 - The 'body' node source is not reachable by static analysis alone.
 - Recommended: pivot to (b) the global-material question (UNIVERSAL / ROAD_v2 / WC_DRIVER_ARMS) or (c) the menu-stage crash (F1 2001 / NSR), both of which are offline and need no runtime launch. The worker will take (b) unless directed otherwise.
+
+## Global-material lookup rule — offline finding (2026-12-25)
+- Binary RE in `knowledge/topics/gtr2-runtime-re.md` and `gmt_layout.py`: GTR2's global material lookup excludes entries carrying the rF1 local-material bit 0x40000 (`0x5e67f0` mask). Leaving it set makes the loader treat the entry as global; if the name is not in the global table, loading aborts with "Error loading global material <name>" (or "Material global/local mismatch.").
+- The converter already clears 0x40000 plus 0x2000/0x200/0x20000 in `gmt_layout.normalize_material_tiers` (`UNSUPPORTED_MAT_FLAGS`), and the track material closure audit checks for over-capacity stages.
+- Therefore the residual `ROAD_v2` (Top Race), `WC_DRIVER_ARMS` (F1 2000) and `UNIVERSAL` (NT2003) failures mean at least one converted GMT still carries 0x40000, or a code path (car scene loader, track loader) applies a different mask/lookup. The names themselves are not the trigger; the bit is.
+- Practical next unit: audit the failing packages' GMT material flags for 0x40000 and clear it in the converter path that produced them (car MTS path? track X-marker path?). This is an offline code change, not a runtime run.
