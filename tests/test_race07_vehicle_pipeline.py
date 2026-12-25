@@ -159,6 +159,26 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertIn("MASFile=24H_extras.gtr", cas)
             self.assertTrue((dst / "24H_extras.gtr").is_file())
 
+    def test_ancestor_graphics_gen_resolved_from_vehicles_root(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            vehicles = Path(td) / "Vehicles"
+            team = vehicles / "Arrows"
+            team.mkdir(parents=True)
+            (vehicles / "F1CAR.GEN").write_bytes(b"// shared gen\r\n")
+            veh = b"Graphics=f1car.gen\r\n"
+            configs = {Path("Bo14gpxa.veh"): veh}
+            found = pipeline._ancestor_graphics_gen_configs(configs, team)
+            self.assertEqual(list(found), [Path("f1car.gen")])
+            self.assertEqual(found[Path("f1car.gen")], b"// shared gen\r\n")
+            local = dict(configs)
+            local[Path("f1car.gen")] = b"local"
+            self.assertEqual(
+                pipeline._ancestor_graphics_gen_configs(local, team), {})
+            missing = {Path("x.veh"): b"Graphics=nope.gen\r\n"}
+            self.assertEqual(
+                pipeline._ancestor_graphics_gen_configs(missing, team), {})
+
     def test_cas_projector_texmap_resolved_from_parent_vehicles_root(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         template = _find_gtr2_gmt_template()

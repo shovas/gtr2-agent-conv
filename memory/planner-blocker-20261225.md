@@ -51,3 +51,11 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 ## Resource/safety
 - One runtime instance at a time; NVIDIA :82; all launches via `/tmp/opencode/run_l5_smoke.py` (process cap, nice/ionice, owned PID).
 - No runtime launch was made after the 0x51d61f test; /tmp/opencode sandbox Locations/Teams copies removed.
+
+## Update 2026-12-25 — Wave 2 offline diagnosis (in progress)
+- f12001 car rc=1: REGRESSION found and fixed (uncommitted at time of writing, normal tier running).
+  - Bisect (worktrees next to project, full-family run): `485e55ab` = 1 root, 29 cars, 29 .cas; `53cff785` (F1C/NT2004 RAR overlay commit) = 14 roots, 2 .cas. The `if cur == root: direct = False` line in `vehicle_batch.discover()` splits the family into per-team roots.
+  - Per-team roots cannot see the shared `Vehicles/F1CAR.GEN` one level up, so `Graphics=f1car.gen` is unresolved (`missing_car_refs`).
+  - Fix: `race07_vehicle_to_gtr2._ancestor_graphics_gen_configs` (look up to 2 ancestors for unresolved `Graphics=*.gen`). Result after fix: F1 2001 family 14/14 roots converted, 29 cars, 29 .cas, 0 missing refs (matches archived 29-car total).
+  - Tests: `tests/test_race07_vehicle_pipeline.py::test_ancestor_graphics_gen_resolved_from_vehicles_root`; targeted 66 OK.
+- NSR 2004 CTS car rc=1: `archive_reference:stale_mas` (Chevy.mas, Ford.mas, 2004_NEXTEL_Cup_Common.mas) + `missing_mesh_member shadcast.gmt`. Likely shared MAS in a sibling root; not yet diagnosed. Next offline unit.

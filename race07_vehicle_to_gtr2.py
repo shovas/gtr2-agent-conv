@@ -900,6 +900,47 @@ def _clean_rel_ref(raw) -> str:
     return text
 
 
+def _ancestor_graphics_gen_configs(configs: dict[Path, bytes],
+                                   src: Path,
+                                   levels: int = 2) -> dict[Path, bytes]:
+    """Return shared rFactor ``.gen`` graphics configs found above a model root.
+
+    A family-level ``Vehicles`` folder can hold one shared ``F1CAR.GEN`` that
+    many team folders reference via ``Graphics=f1car.gen``. When the batch
+    splits the family into per-team model roots, the shared file is outside
+    ``configs``; look up to ``levels`` ancestors for each unresolved reference.
+    """
+    refs: set[str] = set()
+    for rel, data in configs.items():
+        if rel.suffix.lower() not in (".veh", ".car"):
+            continue
+        for line in data.decode("latin-1", errors="replace").splitlines():
+            m = re.match(r"^\s*Graphics\s*=\s*([^/;\s][^;/]*?)\s*(?://.*)?$",
+                         line, re.I)
+            if m:
+                refs.add(m.group(1).strip().strip('"'))
+    found: dict[Path, bytes] = {}
+    for ref in sorted(refs):
+        clean = ref.replace("\\", "/")
+        if not clean.lower().endswith(".gen"):
+            continue
+        if _find_source_config_ref(configs, clean) is not None:
+            continue
+        base = clean.rsplit("/", 1)[-1]
+        cur = src.parent
+        for _ in range(levels):
+            hit = next((p for p in cur.iterdir()
+                        if p.is_file() and p.name.lower() == base.lower()),
+                       None) if cur.is_dir() else None
+            if hit is not None:
+                found[Path(base)] = hit.read_bytes()
+                break
+            if cur.parent == cur:
+                break
+            cur = cur.parent
+    return found
+
+
 def _find_source_config_ref(configs: dict[Path, bytes], raw: str,
                             from_rel: Path | None = None) -> Path | None:
     """Find the source config file a GDB value refers to (case-insensitive)."""
@@ -2085,6 +2126,10 @@ def convert_car(source: str | Path, target: str | Path,
             if suffix == ".ani":
                 report["animations"] += 1
     report["materials"] = len(materials)
+
+    for _gen_rel, _gen_data in _ancestor_graphics_gen_configs(configs, src).items():
+        configs.setdefault(_gen_rel, _gen_data)
+        report.setdefault("ancestor_graphics_gen", []).append(_gen_rel.as_posix())
 
     # Pull config files referenced outside the model root (e.g. STCC/WTCC
     # variant teams whose .inccar points at a shared series .hdc/.aud/.cam,
