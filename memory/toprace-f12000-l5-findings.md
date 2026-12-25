@@ -43,3 +43,10 @@
 - Material `UNIVERSAL` (chevy_src.gtr TLFA.gmt and ~10 other car GMTs: CPITFMID, CPITFUP, DEBRIS01-05, FLAPSMID, FLAPSUP): stages [L0NOLIGHTING, L1USEVERTEXONLY, L2BUMPSPECMAPT0]; 0 stock GTR2 team GMTs use this name. Same error class as Top Race ROAD_v2 and F1 2000 WC_DRIVER_ARMS (source material names GTR2 cannot resolve as globals).
 - Unresolved: renaming Top Race ROAD_v2 did not fix (the rename error just moved). TC2000 passes with the identical ROAD_v2 X-marker material, so the trigger is not the name alone. Next work unit: determine the global-material lookup rule (producer/consumer RE of the "Error loading global material" path, or compare a passing stock car's material table) before any converter change.
 - Not yet tested: nt2003 track alone (car blocked the smoke). Track-only run is the next single-variable step.
+
+## NT2003 Atlanta track-only (2026-12-25, stock GTR1 Ferrari 360 car) — FAIL
+- Pre-registered pass: PlayerFile::Restart, 0 minidumps, 0 CUBE errors, drive non-black >10%, live telemetry.
+- Run 1 (package as built): PlayerFile::Restart reached, then minidump static 0x51d61f (monitor-slot null deref, same signature as Formula Truck FT-R2). 0 CUBE errors. HAT built (Atlanta.hat 78,804 B). Result FAIL.
+- Source AIW has GarPos=(team,0,0,0) for all 47 teams (45 zero placeholders); PitPos team0 = (-245.36,0,152.81). Team-0 spawn sits at the origin, not on the HAT. track_to_gtr2._project_garpos_to_hat_floor_in_package returns None and changes nothing on zero placeholders; audit_garpos_hat_floors reports clean because it skips them. The audit's "clean" does not cover this case.
+- Run 2 (single variable: team0 GarPos -> PitPos x/z, y=0, sandbox copy only): same crash 0x51d61f, minidump, FAIL. GarPos-origin hypothesis REJECTED for NT2003 Atlanta.
+- Open: root cause of the 0x51d61f monitor-slot null is still not identified. Remaining candidates: wheel HAT coverage at the spawn (HAT floor exists only 1,694 upward triangles), TDF prefixes on the single HATTarget mesh, or engine population gap. Next single variable: check whether the spawn point lies under any HATTarget triangle (HAT query at PitPos), not further GarPos edits.
