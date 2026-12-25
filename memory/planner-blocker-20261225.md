@@ -315,3 +315,12 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Raceroom converter already calls it.
 - Verified: synthetic test (UNIVERSAL gets 0x40000, RMBL8 stays clear); `tests.test_gmt_layout` (18 OK) and `tests.test_track_material_closure` (16 OK) pass.
 - Next runtime step: rebuild Top Race track package with the fix and re-run Level 5 smoke (ROAD_v2 becomes local, should load). This is the cheapest Level 5 validation of the fix.
+
+## Global-material failure — CollTarget hypothesis (2026-12-25)
+- Variable: Top Race track X-marker instances kept in TRK but CollTarget=True changed to CollTarget=False (sandbox TRK only). Pre-registered pass: no CUBE error, PlayerFile::Restart, 0 minidumps, drive nonblack >10%.
+- Result: `[FAIL] toprace_nocoll | restart=False dmps=0 crash=[] cube_err=1` with `Error loading global material ROAD_v2`. CollTarget=False did NOT change the error. The CollTarget flag is not the trigger.
+- The error persists regardless of CollTarget. The X-marker GMTs themselves (with ROAD_v2 material) trigger the global lookup when loaded. The no-X test (removing X markers from TRK entirely) is the only thing that passes.
+- Conclusion: the trigger is loading the X-marker GMTs at all, not their flags. The material name ROAD_v2 is looked up globally when the GMT is loaded as part of a TRK instance. Setting 0x40000 (local bit) caused "Material global/local mismatch." instead, so the bit alone doesn't make it local in this context.
+- The binary RE says 0x40000 excludes from global lookup (`0x5e67f0` mask). But maybe the mask also requires another bit, or the loader checks consistency between the bit and the material's presence in a local table.
+- Next candidate: rename the material AND set 0x40000 together, or check if the mismatch is because some materials in the same GMT have the bit and others don't (per-GMT consistency). The all-local test (all materials in all GMTs get 0x40000) also gave "Material global/local mismatch.", so per-GMT consistency is not the issue.
+- Alternative: the mismatch might be because the material name (ROAD_v2) is ALSO present in a global table under a different spelling, or the loader checks the bit against a hash of the name.
