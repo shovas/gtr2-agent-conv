@@ -175,3 +175,12 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Conclusion: the gate is never written by a constant-address store, lea, or immediate-base access. It is set indirectly (block copy/memset over a struct, or through a pointer computed at run time). Static analysis cannot name the writer.
 - Consequence: no single pre-registered runtime variable can be chosen from the static evidence alone. A hardware write-watchpoint on 0x947e48 under the harness would name the writer in one run; that is a new debugger tool (not yet built), so it is a planner decision, not a one-line variable.
 - Planner options: (1) build a write-watchpoint run (debug-event loop; the WS1 CreateProcess/ReadProcessMemory tooling exists; a DR7 write watchpoint on 0x947e48 would be set on the debug thread); (2) accept the 0x51d61f root cause as unresolved and prioritise the global-material and menu-stall items.
+
+## Gate 0x947e48 WRITERS NAMED (2026-12-25, hardware write-watchpoint, one live run)
+- Tool: `tools/gtr2_write_watch.py` (ptrace attach to all GTR2.exe threads; DR0 write watchpoint, DR7=0xd0001; unit tests `tests/test_gtr2_write_watch.py` 4 OK).
+- Pre-registered pass: arm on all threads without arm_fail; >=1 hit with rip inside the GTR2 image. PASS: 0 arm_fail; 2 hits, both inside the image (image base 0x940000 this run, guest target 0xe87e48 = static 0x947e48 +0x4_0000 offset per this run's base).
+- Hit 1: rip 0x644eed (static). The store is `movdqa %xmm0,0x20(%ecx)` at 0x644ee8 inside a 128-byte-per-iteration zero-fill loop (0x644edf-0x644f0d): the gate lies inside a struct being ZEROED by a bulk memset-like routine.
+- Hit 2: rip 0x4429c0 (static). The store is `mov %eax,0x18a8(%esi)` at 0x4429ba, where eax = result of `call 0x62e550` (called at 0x4429aa). So the gate is a 32-bit field at esi+0x18a8, assigned from a function return value. If esi=0x9460a0 (static; not yet verified) the field is 0x947e48.
+- Interpretation (inferred): gate = pointer/result from 0x62e550 stored at [esi+0x18a8]; the zero-fill is initialisation of the enclosing struct. The monitor block (0x4338b0) tests this field nonzero before calling the 0x956960 slot loop.
+- Next (planner or next unit): (a) read esi and eax at hit 2 (extend the tool to log GETREGS esi/eax) to confirm esi=0x9460a0 and what 0x62e550 returns; (b) a pre-registered variable that changes the return of 0x62e550 (content/session dependent) would test the gate directly.
+- Harness run for this watch: `bpro_watch_run` (`/tmp/opencode/bpro_watch_run.run`); crash outcome not separately recorded here.
