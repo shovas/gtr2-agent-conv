@@ -179,6 +179,22 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertEqual(
                 pipeline._ancestor_graphics_gen_configs(missing, team), {})
 
+    def test_ancestor_tire_brand_tbc_resolved_from_vehicles_root(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            vehicles = Path(td) / "Vehicles"
+            model = vehicles / "2004 CTS"
+            model.mkdir(parents=True)
+            (vehicles / "Oval-CTS.tbc").write_bytes(b"TIRE BRAND")
+            configs = {Path("2004_CTS.hdc"): b"TireBrand=Oval-CTS\r\n"}
+            found = pipeline._ancestor_tire_brand_configs(configs, model)
+            self.assertEqual(list(found), [Path("Oval-CTS.tbc")])
+            self.assertEqual(found[Path("Oval-CTS.tbc")], b"TIRE BRAND")
+            local = dict(configs)
+            local[Path("Oval-CTS.tbc")] = b"local"
+            self.assertEqual(
+                pipeline._ancestor_tire_brand_configs(local, model), {})
+
     def test_cas_projector_texmap_resolved_from_parent_vehicles_root(self):
         from race07_to_gtr2 import _find_gtr2_gmt_template
         template = _find_gtr2_gmt_template()

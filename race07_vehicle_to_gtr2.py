@@ -941,6 +941,45 @@ def _ancestor_graphics_gen_configs(configs: dict[Path, bytes],
     return found
 
 
+def _ancestor_tire_brand_configs(configs: dict[Path, bytes],
+                                 src: Path,
+                                 levels: int = 2) -> dict[Path, bytes]:
+    """Return shared ``.tbc`` tire-brand files referenced by ``TireBrand=``.
+
+    NASCAR SimRacing's CTS/NNS/Cup physics reference series tire brands such
+    as ``TireBrand=Oval-CTS``; the ``Oval-CTS.tbc`` file sits at the
+    ``Vehicles`` root, above the model folder, so the model-local config set
+    never sees it and no ``.tyr`` is written (the game then reads an empty
+    tire brand and crashes). Look up to ``levels`` ancestors for each
+    unresolved brand.
+    """
+    brands: set[str] = set()
+    for rel, data in configs.items():
+        if rel.suffix.lower() not in (".hdc", ".hdv"):
+            continue
+        for line in data.decode("latin-1", errors="replace").splitlines():
+            m = re.match(r"^\s*TireBrand\s*=\s*([^/;\s][^;/\s]*)", line, re.I)
+            if m:
+                brands.add(m.group(1).strip().strip('"'))
+    found: dict[Path, bytes] = {}
+    for brand in sorted(brands):
+        base = f"{brand}.tbc"
+        if any(r.name.lower() == base.lower() for r in configs):
+            continue
+        cur = src.parent
+        for _ in range(levels):
+            hit = next((p for p in cur.iterdir()
+                        if p.is_file() and p.name.lower() == base.lower()),
+                       None) if cur.is_dir() else None
+            if hit is not None:
+                found[Path(base)] = hit.read_bytes()
+                break
+            if cur.parent == cur:
+                break
+            cur = cur.parent
+    return found
+
+
 def _find_source_config_ref(configs: dict[Path, bytes], raw: str,
                             from_rel: Path | None = None) -> Path | None:
     """Find the source config file a GDB value refers to (case-insensitive)."""
@@ -2130,6 +2169,9 @@ def convert_car(source: str | Path, target: str | Path,
     for _gen_rel, _gen_data in _ancestor_graphics_gen_configs(configs, src).items():
         configs.setdefault(_gen_rel, _gen_data)
         report.setdefault("ancestor_graphics_gen", []).append(_gen_rel.as_posix())
+    for _tbc_rel, _tbc_data in _ancestor_tire_brand_configs(configs, src).items():
+        configs.setdefault(_tbc_rel, _tbc_data)
+        report.setdefault("ancestor_tire_brand", []).append(_tbc_rel.as_posix())
 
     # Pull config files referenced outside the model root (e.g. STCC/WTCC
     # variant teams whose .inccar points at a shared series .hdc/.aud/.cam,

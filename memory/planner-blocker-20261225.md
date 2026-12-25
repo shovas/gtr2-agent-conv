@@ -67,3 +67,11 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - nt2004 track rc=1 -> MY INVOCATION ERROR: `--limit 1` truncates archive conversion (`track_to_gtr2` archive loop stops at `limit` converted members; `Georgia500.MAS` 434 members, 1 converted). BassProShops500 without limit: converted 487, 0 problems, 0 missing meshes.
 - Converter hygiene defect (not fixed): with `limit` set, archive members past the limit are dropped without being counted as copied or failed (`track_to_gtr2` archive loop). Bounded runs therefore produce silently incomplete packages; they should record `skipped_by_limit`.
 - Bisect artifacts: `--limit 1` baselines (393 problems at `acf8bc43`) are invalid; do not use `--limit` for audits.
+
+## NSR 2004 CTS car 105 on stock Anderstorp (2026-12-25) — Level 5 FAIL (cause NOT identified)
+- Control (GTR1 Ferrari 360 on Anderstorp, same harness/PLR path): PASS (restart=1, 0 minidumps, drive nonblack 29.34%, telemetry Ferrari rpm 2240.5). Harness is valid.
+- NSR car attempt 1 (package as built, car in `Generic/105`): FAIL, minidump 0x4a6f6 before PlayerFile::Restart; trace stops after menu `tire_manager` lines. 228 `Could not find .HDC` (also in all passing Wave 1 traces: noise).
+- Attempt 2 (single variable: copy `2004_CTS.hdc` next to the car, sandbox only): FAIL, minidump 0x59042 in ntdll (bad read 0x44450004), same menu-stage stop. HDC-location hypothesis not supported.
+- Offline defect found and fixed in converter (verified, unit-tested): the package had no `.tyr`. The car's `TireBrand=Oval-CTS` refers to `Oval-CTS.tbc` at the `Vehicles` root (above the series root). New `race07_vehicle_to_gtr2._ancestor_tire_brand_configs` resolves it; the NSR root now emits `Oval-CTS.tyr`. Re-run with the new package still FAILs at menu stage (0x5e7036), so the missing tyre was NOT the runtime cause (the control's trace also shows four `Non-existent tire brand ""` lines).
+- Open: the car-specific crash at menu/setup stage is unexplained. Next single variable: run the NSR car with the control's stock Teams tyres/hdc (swap-in test), or obtain a crash dump symbolisation for 0x5e7036 before a further attempt.
+- Budget: this card is NOT closed; the NSR car has no Level 5 pass.

@@ -307,8 +307,8 @@ corpus, and all remaining limitations explicitly justified with evidence.
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
 | Quick | 596 tests in 65 modules | 60 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests (2026-12-24). |
-| Normal | 816 tests in 88 modules | 300 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests (2026-12-24). |
-| Full | 1,441 tests in 117 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-24 after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests. Full rerun explicit-only. **Explicit prompt only** |
+| Normal | 817 tests in 88 modules | 300 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests (2026-12-24). |
+| Full | 1,442 tests in 117 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-24 after HAT-floor TDF + GTR1 wheel + `.ani` + TRK view tests. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 
