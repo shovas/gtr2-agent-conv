@@ -36,7 +36,21 @@ import media_tool
 import raceroom_to_gtr2
 import simbin_text_tool as stt
 
-CONFIG_SUFFIXES = (".trk", ".gdb", ".cam", ".aiw", ".grd", ".cin")
+CONFIG_SUFFIXES = (".trk", ".gdb", ".cam", ".aiw", ".grd", ".cin", ".ani")
+
+
+def _ensure_trailing_newline(data: bytes) -> bytes:
+    """Ensure SimBin text configs end with ``\\r\\n``.
+
+    ``GTR2.exe`` ``TextFile::NextLine`` (``0x5d9ee0``) returns ``3`` (EOF)
+    instead of ``1`` (``}``) when the final line lacks ``0x0a``, causing
+    ``AnimationLoader::ParseObject`` (``0x408207``) to infinite-loop after
+    ``OnScreen::Init()`` on ``.ani`` files ending with ``}`` without a newline
+    (e.g. RaceRoom 2 ``2008_Imola.ani``).
+    """
+    if data and not data.endswith(b"\n"):
+        return data + b"\r\n"
+    return data
 
 
 def _config_bytes(path: Path) -> bytes:
@@ -196,6 +210,7 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
                 if added:
                     report.setdefault("shared_mas_added", []).append(str(rel))
                     report["shared_mas_files_added"] = added
+            data = _ensure_trailing_newline(data)
             destination.write_bytes(data)
             report["configs"].append(str(rel))
         else:

@@ -3282,7 +3282,9 @@ def _cas_corner_meshes(text: str) -> dict[str, dict[str, list[str]]]:
                 if token.startswith(up + "TIRE"):
                     current = (c, "tire")
                     break
-                if token.startswith(up + "SPINDLE"):
+                if (token.startswith(up + "SPINDLE")
+                        or token.startswith(up + "DISC")
+                        or token.startswith(up + "DISK")):
                     current = (c, "spindle")
                     break
         mf = re.search(r"\bMeshFile\s*=\s*\"?([^\s\"]+)\"?", line, re.I)
@@ -3340,27 +3342,44 @@ def _translate_gmt_data(data: bytes, name: str,
     return out, moved
 
 
+def _expand_genstring_mesh_names(
+    pattern_name: str,
+    available_names: set[str],
+) -> list[str]:
+    """Expand CAS GenString placeholders (e.g. ``style<4>.gmt``) against *available_names*."""
+    if "<" not in pattern_name or ">" not in pattern_name:
+        return [pattern_name] if pattern_name in available_names else []
+    parts = re.split(r"<[^>]+>", pattern_name)
+    rx = re.compile("^" + r"[^/\\]+".join(re.escape(p) for p in parts) + "$", re.I)
+    return sorted(n for n in available_names if rx.match(n))
+
+
 def _relocate_centered_wheel_gmt(dst: Path) -> dict:
     """Translate origin-centred wheel/spindle GMTs into car coordinates.
 
     GTR2's ``AlignWheels`` and suspension init use the four wheel-instance mesh
-    centres as the graphical wheel locations. Reiza/Formula Truck wheel GMTs
-    are modelled around the local origin (their ``.sp`` wheel positions live
-    only in physics), so GTR2 collapses all four corners to the origin and the
-    suspension geometry/inertia solve explodes. Shift each corner's wheel and
-    spindle GMT vertices by that corner's ``.sp`` wheel position when the mesh
-    is still origin-centred; already car-space meshes are left untouched.
+    centres as the graphical wheel locations. Reiza/Formula Truck and GTR1
+    wheel GMTs are modelled around the local origin (their ``.sp`` wheel
+    positions live only in physics), so GTR2 collapses all four corners to the
+    origin and the suspension geometry/inertia solve explodes (or triggers
+    ``0x51d61f`` when HDC track/wheelbase are ``0.0``). Shift each corner's
+    wheel and spindle GMT vertices by that corner's ``.sp`` wheel position when
+    the mesh is still origin-centred; already car-space meshes are left
+    untouched.
     """
+    all_files = sorted(p for p in dst.rglob("*") if p.is_file())
     sp_positions: dict[str, dict[str, tuple[float, float, float]]] = {}
-    for sp_path in sorted(dst.rglob("*.sp")):
-        if sp_path.is_file():
+    for sp_path in all_files:
+        if sp_path.suffix.lower() == ".sp":
             sp_positions[sp_path.name.lower()] = _sp_wheel_positions(
                 sp_path.read_bytes())
     if not sp_positions:
         return {}
 
     hdc_sp: dict[str, dict[str, tuple[float, float, float]]] = {}
-    for hdc_path in sorted(dst.rglob("*.hdc")):
+    for hdc_path in all_files:
+        if hdc_path.suffix.lower() != ".hdc":
+            continue
         try:
             text = hdc_path.read_bytes().decode("latin-1", errors="replace")
         except OSError:
@@ -3378,7 +3397,9 @@ def _relocate_centered_wheel_gmt(dst: Path) -> dict:
                 break
 
     cas_positions: dict[str, dict[str, tuple[float, float, float]]] = {}
-    for car_path in sorted(dst.rglob("*.car")):
+    for car_path in all_files:
+        if car_path.suffix.lower() != ".car":
+            continue
         try:
             text = car_path.read_bytes().decode("latin-1", errors="replace")
         except OSError:
@@ -3398,7 +3419,7 @@ def _relocate_centered_wheel_gmt(dst: Path) -> dict:
         if graphics and hdvehicle and hdvehicle in hdc_sp:
             cas_positions[graphics] = hdc_sp[hdvehicle]
 
-    cas_files = sorted(dst.rglob("*.cas"))
+    cas_files = [p for p in all_files if p.suffix.lower() == ".cas"]
     if not cas_positions:
         if len(sp_positions) == 1:
             sole = next(iter(sp_positions.values()))
@@ -3408,7 +3429,7 @@ def _relocate_centered_wheel_gmt(dst: Path) -> dict:
             return {}
 
     archive_index: dict[str, list[tuple[Path, object]]] = {}
-    archive_paths = sorted(p for p in dst.rglob("*.gtr") if p.is_file())
+    archive_paths = [p for p in all_files if p.suffix.lower() == ".gtr"]
     for arc in archive_paths:
         try:
             _mtype, entries = mas_tool.read_archive(arc, read_data=False)
@@ -3418,9 +3439,10 @@ def _relocate_centered_wheel_gmt(dst: Path) -> dict:
             base = entry.name.replace("\\", "/").rsplit("/", 1)[-1].lower()
             archive_index.setdefault(base, []).append((arc, entry))
     loose_index: dict[str, Path] = {}
-    for p in sorted(dst.rglob("*.gmt")):
-        if p.is_file():
+    for p in all_files:
+        if p.suffix.lower() == ".gmt":
             loose_index.setdefault(p.name.lower(), p)
+    available_names = set(archive_index.keys()) | set(loose_index.keys())
 
     def read_mesh(name: str) -> bytes | None:
         if name in loose_index:
@@ -3451,7 +3473,16 @@ def _relocate_centered_wheel_gmt(dst: Path) -> dict:
             target = pos.get(_WHEEL_BODY_NAMES[corner])
             if not target or max(abs(v) for v in target) < 0.25:
                 continue
-            tire_meshes = groups[corner]["tire"]
+            tire_meshes: list[str] = []
+            for raw_name in groups[corner]["tire"]:
+                for exp in _expand_genstring_mesh_names(raw_name, available_names):
+                    if exp not in tire_meshes:
+                        tire_meshes.append(exp)
+            spindle_meshes: list[str] = []
+            for raw_name in groups[corner]["spindle"]:
+                for exp in _expand_genstring_mesh_names(raw_name, available_names):
+                    if exp not in spindle_meshes:
+                        spindle_meshes.append(exp)
             center = None
             for name in tire_meshes:
                 data = read_mesh(name)
@@ -3461,10 +3492,10 @@ def _relocate_centered_wheel_gmt(dst: Path) -> dict:
                         break
             if center is None or max(abs(v) for v in center) >= 0.25:
                 continue
-            corner_meshes = tire_meshes + groups[corner]["spindle"]
+            corner_meshes = tire_meshes + spindle_meshes
             planned_corners.setdefault(cas_path.name, []).append(corner)
             for name in corner_meshes:
-                if name not in archive_index and name not in loose_index:
+                if name not in available_names:
                     continue
                 prev = updates.get(name)
                 if prev is not None and any(abs(a - b) > 1e-4

@@ -306,9 +306,9 @@ corpus, and all remaining limitations explicitly justified with evidence.
 
 | Tier | Tests | Wall | Policy |
 |---|---|---|---|
-| Quick | 593 tests in 65 modules | 60 s | loader-authoritative after `shader_stage_audit` invariant tests (2026-12-24). |
-| Normal | 812 tests in 88 modules | 300 s | loader-authoritative after `shader_stage_audit` invariant tests (2026-12-24). |
-| Full | 1,436 tests in 117 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-24 after `shader_stage_audit` invariant tests. Full rerun explicit-only. **Explicit prompt only** |
+| Quick | 595 tests in 65 modules | 60 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` tests (2026-12-24). |
+| Normal | 814 tests in 88 modules | 300 s | loader-authoritative after HAT-floor TDF + GTR1 wheel + `.ani` tests (2026-12-24). |
+| Full | 1,439 tests in 117 modules | explicit only | loader-authoritative `python3 run_tests.py --list --count` on 2026-12-24 after HAT-floor TDF + GTR1 wheel + `.ani` tests. Full rerun explicit-only. **Explicit prompt only** |
 
 ---
 

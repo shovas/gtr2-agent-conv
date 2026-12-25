@@ -603,3 +603,28 @@ acceptance only (no full-lap / `LAP COMPLETE` claim).
 - **Confidence / open:** Very high confidence (exact faulting instruction, exact
   register/offset match `0xD8`, zero-violation stock control, single 139-material
   anomaly class in all 1,592 GMTs). Open: verify runtime PASS on Imola Attempt 4.
+
+## 2026-12-24 `HATManager::Build` (`0x45dfd0`) strict `specialfx.tec` prefix filter (`0x54e0a0` / `0x54d780`)
+
+- **Target identity:** Unpatched stock `GTR2.exe` SHA-256 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`, PE ImageBase `0x400000`.
+- **Exact disassembly (`0x45e0df..0x45e16a`, `0x54e0a0..0x54e102`, `0x54d780..0x54d7f6`):**
+  - Inside `HATManager::Build` (`0x45dfd0`), for every triangle of every `HATTarget=True` mesh:
+    - `0x45e0df`: `call 0x5e7fd0` gets the triangle's `Material*`; `0x45e0e4`: `edi = [eax+4]` (material name string).
+    - `0x45e123..0x45e129`: `TDF::FindSurfaceIndex(0xb6ad08, mat_name)` (`0x54e0a0`) uppercases `mat_name` and loops over all loaded `specialfx.tec` surface entries (`stride 0x68`) calling `Surface::MatchesMaterial` (`0x54d780`).
+    - `0x54d7ab..0x54d7cc`: `0x54d780` tokenizes `Materials=` on `", "` (`0x63eed8`), calls `strstr(mat_upper, token)` (`0x63b240`), and checks **`cmp eax, esi; je match`** — a **strict prefix match** (`mat_upper.startswith(token)`). If no token matches, `0x54e0a0` returns `-1` and `TDF::GetSurfacePtr` (`0x54abb0`) returns `NULL`.
+    - **`0x45e168..0x45e16a`: `test edi, edi; je 0x45e35f` — SILENTLY DROPS THE ENTIRE TRIANGLE FROM THE `.hat` FILE whenever `TDF::GetSurfacePtr` returns `NULL`!**
+- **Impact (100% separation across passing vs failing `0x51d61f` tracks):**
+  - Passing tracks (`Anderstorp` `ROADCONC1`, `AMS Velopark` `ROADF`, `SCE Goiania` `CONCRETEFLOORPB`): 100% of `GarPos0` and `PitPos` sit on TDF-valid materials.
+  - Failing `rF1 Essington`: 32/32 `GarPos0` sat on `pbuildaa*.gmt` (`PBUILDA`, non-TDF) AND 32/32 `PitPos` sat on `track131..135.gmt` (`XXXCMWLA`, non-TDF) — so earlier `21cb64c5` projecting `GarPos0` to `PitPos` would STILL have had zero HAT triangles beneath the wheels!
+  - Failing `Formula Truck CampoGrande` (`FT-R2` Attempt 2): 28/28 `GarPos0` sat on `pbuild_floor.gmt` (`PBUILD_CEMENT_DARK`, non-TDF), dropping all 28 garage floors from `CampoGrande.hat`.
+  - **Universal fix:** `_ensure_hat_floor_tdf_prefixes()` in `track_to_gtr2.py` prefixes non-TDF `HATTarget=True` floor material names in place (within the 64-byte slot) with their matching stock `specialfx.tec` prefix (`CONC_`, `ROAD_`, `MARBLES_`, etc.), followed by general TDF-aware 4-wheel `GarPos` floor auditing/projection.
+
+## 2026-12-24 `AnimationLoader::ParseObject` (`0x4080c7..0x408209`) infinite loop on `.ani` without trailing newline (`0x5d9ee0`)
+
+- **Target identity:** Unpatched stock `GTR2.exe` SHA-256 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`, PE ImageBase `0x400000`.
+- **Exact disassembly (`0x5d9ee0..0x5d9f32` and `0x4080c7..0x408209`):**
+  - Right after `OnScreen::Init()` (`0x4ed800`), `Game::Init()` calls `AnimationLoader::Load` (`0x408670`), which opens `<track>.ani` (logging `AnimationLoader.cpp 46: Could not open %s` only when absent).
+  - `TextFile::NextLine` (`0x5d9ee0`) copies bytes until `0x0a` (`\n`). If `pos >= len` before seeing `0x0a`, `0x5d9f12` sets `[esi] = 3` (EOF), and `0x5d9f21: cmp dword ptr [esi], 3; je 0x5d9f2f` **skips token classification (`0x5d9060`) and returns `3` (EOF) instead of `1` (`}`)** even when the final line contains `}`!
+  - Inside `AnimationLoader::ParseObject` (`0x407fe0`), the block loop ends at **`0x408202: call 0x5d9ee0; 0x408207: cmp eax, 1; 0x408209: jne 0x4080e0`** — it **never checks for `eax == 3` (EOF)** (unlike `0x5d9fd0` which checks `cmp eax, 3`).
+  - **Trigger in RaceRoom 2 `Imola_2008`:** `2008_Imola.ani` (3,907 B) ends with byte `0x7d` (`}`) and **NO trailing `\n`**, causing `AnimationLoader::ParseObject` to spin forever immediately after `OnScreen::Init()` (explaining why Attempts 4, 6, and 8 all stopped at `OnScreen::Init()` with 0 CUBE errors, 0 minidumps, and no `Could not open 2008_Imola.ani` line!).
+  - **Universal fix:** ensure all converted/copied track `.ani` (and `.trk`/`.gdb`/`.aiw`/`.cam`) text files end with `\r\n` (`0x0d 0x0a`).

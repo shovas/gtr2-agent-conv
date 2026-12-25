@@ -83,6 +83,15 @@ class RaceRoomTrackPackageTest(unittest.TestCase):
                  for f in parallel.rglob("*.gmt")}
             self.assertEqual(a, b)
 
+    def test_ani_trailing_newline_prevents_animationloader_eof_loop(self):
+        """Converted .ani configs must end with \\n so GTR2 0x408207 never loops."""
+        raw_no_nl = b"Object=Flagmarshal\r\n{\r\n Pos=(1,2,3)\r\n}"
+        fixed = raceroom_track_to_gtr2._ensure_trailing_newline(raw_no_nl)
+        self.assertTrue(fixed.endswith(b"\r\n"))
+        self.assertEqual(
+            raceroom_track_to_gtr2._ensure_trailing_newline(fixed), fixed)
+        self.assertIn(".ani", raceroom_track_to_gtr2.CONFIG_SUFFIXES)
+
 
 if __name__ == "__main__":
     unittest.main()

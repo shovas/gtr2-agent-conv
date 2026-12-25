@@ -909,5 +909,78 @@ class SentinelWaypointNormalizationTest(unittest.TestCase):
             self.assertIn("number_waypoints=7\r\n", aiw2)
 
 
+class HatFloorTdfAndProjectionTest(unittest.TestCase):
+    def _make_floor_gmt(self, mat_name: str, x0: float, x1: float,
+                        z0: float, z1: float, y: float = 0.0) -> bytes:
+        import struct
+        import gmt_format
+        import vrl_to_gmt
+        from corpus_paths import CORPUS_ROOT
+        tpl = (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+               / "M-FPDriver2.gmt").read_bytes()
+        verts = [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)]
+        # GTR2 upward winding: cross(v2-v0, v1-v0).y > 0 -> (0, 1, 2) and (0, 2, 3)
+        tris = [(0, 1, 2), (0, 2, 3)]
+        data = vrl_to_gmt.build_gmt(verts, tris, tpl)
+        obj_off = struct.unpack_from("<I", data, 0)[0]
+        tail = data[obj_off:]
+        _h0, _h1, count = struct.unpack_from("<HHI", tail, 0)
+        starts = gmt_format._find_material_starts(tail, count)
+        out = bytearray(data)
+        enc = mat_name.encode("ascii")[:63]
+        for st in starts:
+            off = obj_off + st
+            out[off:off + 64] = enc + b"\0" * (64 - len(enc))
+        return bytes(out)
+
+    def test_tdf_prefix_fixes_non_tdf_garage_floor_and_leaves_floored_untouched(self):
+        from corpus_paths import CORPUS_ROOT
+        if not (CORPUS_ROOT / "GTR2Steam" / "GameData" / "Teams"
+                / "M-FPDriver2.gmt").is_file():
+            self.skipTest("GTR2 template GMT not present")
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            pkg = Path(td) / "TrackPkg"
+            pkg.mkdir()
+            # Team0 sits on PBUILD_CEMENT_DARK (non-TDF floor, z in [-5, 5]);
+            # Team1 sits at z=-10 (NO floor at all) with PitPos at z=0 (floored).
+            gmt = self._make_floor_gmt("PBUILD_CEMENT_DARK", -10.0, 20.0, -5.0, 5.0, y=0.0)
+            (pkg / "floor.gmt").write_bytes(gmt)
+            (pkg / "Track.trk").write_text(
+                "CUBEASF\r\nInstance=floor\r\n{\r\n"
+                "  MeshFile=floor.gmt CollTarget=True HATTarget=True\r\n"
+                "}\r\n", encoding="latin-1")
+            (pkg / "Track.aiw").write_text(
+                "[PITS]\r\n"
+                "TeamIndex=0\r\n"
+                "PitPos=(1.000,0.000,2.000)\r\n"
+                "PitOri=(0.000,0.000,0.000)\r\n"
+                "GarPos=(0,1.000,0.000,0.000)\r\n"
+                "GarOri=(0,0.000,0.000,0.000)\r\n"
+                "TeamIndex=1\r\n"
+                "PitPos=(10.000,0.000,2.000)\r\n"
+                "PitOri=(0.000,0.000,0.000)\r\n"
+                "GarPos=(0,10.000,0.000,-10.000)\r\n"
+                "GarOri=(0,0.000,0.000,0.000)\r\n",
+                encoding="latin-1")
+            before = track_to_gtr2.audit_garpos_hat_floors(pkg)
+            self.assertFalse(before["clean"])
+            self.assertEqual(before["garpos0_non_tdf_only_count"], 1)
+            self.assertEqual(before["garpos0_geometrically_unfloored_count"], 1)
+
+            fix = track_to_gtr2._project_garpos_to_hat_floor_in_package(pkg)
+            self.assertIsNotNone(fix)
+            self.assertIn("PBUILD_CEMENT_DARK", fix["tdf_prefix_fix"]["renamed_materials"])
+            self.assertTrue(
+                fix["tdf_prefix_fix"]["renamed_materials"]["PBUILD_CEMENT_DARK"].startswith("CONC_"))
+            # Only Team1 (genuinely unfloored) was projected; Team0 stayed in its garage!
+            self.assertEqual(fix["modified"], 1)
+            self.assertEqual(fix["details"][0]["team"], 1)
+
+            after = track_to_gtr2.audit_garpos_hat_floors(pkg)
+            self.assertTrue(after["clean"], after)
+            self.assertEqual(after["garpos0_tdf_floored"], 2)
+
+
 if __name__ == "__main__":
     unittest.main()

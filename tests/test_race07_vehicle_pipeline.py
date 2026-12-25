@@ -1592,6 +1592,54 @@ class Race07VehiclePipelineTest(unittest.TestCase):
             self.assertFalse(bad["ok"])
             self.assertIn("no .car files in converted car tree", bad["errors"])
 
+    def test_relocate_centered_wheel_handles_uppercase_cas_car_and_genstring(self):
+        """GTR1 uppercase .CAR/.CAS + <N> wheel style tokens relocate to .sp positions."""
+        import vrl_to_gmt
+        from race07_to_gtr2 import _find_gtr2_gmt_template
+        template = _find_gtr2_gmt_template()
+        if template is None:
+            self.skipTest("GTR2 GMT template corpus not present")
+        # Build tiny origin-centered wheel GMT around (0, 0, 0).
+        verts = [(-0.1, -0.3, -0.3), (0.1, -0.3, -0.3), (0.1, 0.3, 0.3), (-0.1, 0.3, 0.3)]
+        wheel_gmt = vrl_to_gmt.build_gmt(verts, [(0, 1, 2), (0, 2, 3)], template)
+        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            dst = Path(td) / "Ferrari_360"
+            (dst / "JMB").mkdir(parents=True)
+            (dst / "360ngt.sp").write_text(
+                "[BODY]\nname=fl_wheel\npos=(0.85,0.0,-1.65)\n"
+                "[BODY]\nname=fr_wheel\npos=(-0.85,0.0,-1.65)\n"
+                "[BODY]\nname=rl_wheel\npos=(0.81,0.0,1.35)\n"
+                "[BODY]\nname=rr_wheel\npos=(-0.81,0.0,1.35)\n",
+                encoding="latin-1")
+            (dst / "360ngt_Pirelli.hdc").write_text(
+                "PhysicalModelFile=360NGT.sp\r\nAlignWheels=1\r\n",
+                encoding="latin-1")
+            (dst / "JMB" / "052_SIM_NGT_FERRARI_360.CAR").write_text(
+                "HDVehicle=360ngt_Pirelli.hdc\r\nGraphics=FERRARI_360.CAS\r\n",
+                encoding="latin-1")
+            (dst / "FERRARI_360.CAS").write_text(
+                "Instance=LFTIRE\r\n{\r\n  MeshFile=360_wheel_lf_a_style<4>.gmt\r\n}\r\n"
+                "Instance=RFTIRE\r\n{\r\n  MeshFile=360_wheel_rf_a_style<4>.gmt\r\n}\r\n"
+                "Instance=LRTIRE\r\n{\r\n  MeshFile=360_wheel_lr_a_style<4>.gmt\r\n}\r\n"
+                "Instance=RRTIRE\r\n{\r\n  MeshFile=360_wheel_rr_a_style<4>.gmt\r\n}\r\n",
+                encoding="latin-1")
+            entries = [
+                mas_tool.Entry(name=f"360_WHEEL_{c}_A_STYLE{s}.GMT", offset=0,
+                               size=len(wheel_gmt), zsize=0, data=wheel_gmt)
+                for c in ("LF", "RF", "LR", "RR") for s in (1, 2)
+            ]
+            mas_tool.write_archive(dst / "Ferrari_360_wheels.gtr", entries, mas_type=0)
+            rep = pipeline._relocate_centered_wheel_gmt(dst)
+            self.assertEqual(rep["translated_meshes"], 8)
+            _mt, out_es = mas_tool.read_archive(dst / "Ferrari_360_wheels.gtr")
+            by_name = {e.name.upper(): e.data for e in out_es}
+            lf_c = pipeline._gmt_bounds_center(by_name["360_WHEEL_LF_A_STYLE1.GMT"], "lf")
+            rr_c = pipeline._gmt_bounds_center(by_name["360_WHEEL_RR_A_STYLE2.GMT"], "rr")
+            self.assertAlmostEqual(lf_c[0], 0.85, places=3)
+            self.assertAlmostEqual(lf_c[2], -1.65, places=3)
+            self.assertAlmostEqual(rr_c[0], -0.81, places=3)
+            self.assertAlmostEqual(rr_c[2], 1.35, places=3)
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl

@@ -423,135 +423,128 @@ def _normalize_track_skybox(trk: str) -> tuple[str, bool]:
     return out, True
 
 
-def _point_in_tri_xz(px, pz, v0, v1, v2):
-    """Check if (px,pz) is inside triangle (v0,v1,v2) in x-z plane."""
-    def sign(p1, p2, p3):
-        return (p1[0]-p3[0])*(p2[2]-p3[2])-(p2[0]-p3[0])*(p1[2]-p3[2])
-    d1 = sign((px, 0, pz), v0, v1)
-    d2 = sign((px, 0, pz), v1, v2)
-    d3 = sign((px, 0, pz), v2, v0)
-    has_neg = (d1 < 0) or (d2 < 0) or (d3 < 0)
-    has_pos = (d1 > 0) or (d2 > 0) or (d3 > 0)
-    return not (has_neg and has_pos)
+# Exact 29 surface prefixes from stock GTR2 GameData/Locations/specialfx.tec.
+# Binary RE of GTR2.exe 0x45dfd0 -> 0x54e0a0 -> 0x54d780 proved that
+# HATManager::Build drops EVERY HATTarget=True triangle whose material name
+# does not start with one of these prefixes (case-insensitive prefix match,
+# strstr(mat, token) == mat).
+STOCK_TDF_PREFIXES = (
+    "B1ROAD", "B2ROAD", "B3ROAD", "BRICK", "BSAND", "CEMA", "CMWL", "CONC",
+    "CWAL", "DIRT", "DRAIN", "FLDGRASS", "GBER", "GBRM", "GRAS", "GRAV",
+    "GRDR", "GRV", "LGROAD", "LOGO", "MARBLES", "RDGRASS", "RDGREEN",
+    "RMBBL", "RMBL", "ROAD", "SAND", "SBER", "TWALL",
+)
+
+# Animated/signal/non-drivable material tokens that must NEVER be renamed by
+# HAT floor prefix normalization.
+_NON_FLOOR_MATERIAL_TOKENS = (
+    "GLOW", "STLITE", "PTLIT", "PITLTA", "STARTLIGHT", "FLAG", "WINDOW",
+    "AWNING", "FENCE", "TREE", "SIGN", "BANNER", "GLASS", "LIGHT",
+)
 
 
-def _load_hat_meshes(trk_text, target_dir):
-    """Load HATTarget=True mesh data from target_dir based on TRK references."""
-    hat_meshes = set()
-    lines = trk_text.splitlines()
-    current = None
-    hat_target = False
-    for line in lines:
-        m = re.search(r'Instance\s*=\s*(\w+)', line)
-        if m:
-            current = m.group(1)
-            hat_target = False
-        if 'HATTarget=True' in line or 'HATTarget = True' in line:
-            hat_target = True
-        m2 = re.search(r'MeshFile\s*=\s*(\S+)', line)
-        if m2 and hat_target and current:
-            hat_meshes.add(m2.group(1).strip().lower())
-            hat_target = False
-    mesh_data = {}
-    for mf in hat_meshes:
-        found = None
-        for p in Path(target_dir).rglob(mf):
-            found = p
+def _is_tdf_valid_material(mat_name: str) -> bool:
+    """Return True if *mat_name* matches a stock GTR2 specialfx.tec prefix."""
+    upper = (mat_name or "").strip().upper()
+    return bool(upper) and any(upper.startswith(p) for p in STOCK_TDF_PREFIXES)
+
+
+def _suggest_hat_tdf_prefix(mat_name: str) -> str:
+    """Choose a stock GTR2 specialfx.tec prefix for a drivable HAT floor material."""
+    upper = (mat_name or "").strip().upper()
+    if "MARBLE" in upper:
+        return "MARBLES_"
+    if "GRASS" in upper or "TURF" in upper:
+        return "GRAS_"
+    if "GRAV" in upper or "GRVL" in upper:
+        return "GRAV_"
+    if "SAND" in upper:
+        return "SAND_"
+    if "DIRT" in upper or "MUD" in upper:
+        return "DIRT_"
+    if "RMBL" in upper or "KERB" in upper or "CURB" in upper:
+        return "RMBL_"
+    if any(tok in upper for tok in (
+            "PBUILD", "CEMENT", "CONC", "CEMA", "CMWL", "CMWALL", "GARAGE", "PAD")):
+        return "CONC_"
+    return "ROAD_"
+
+
+def _extract_hat_target_meshes(trk_text: str) -> set[str]:
+    """Return lowercase GMT basenames referenced with ``HATTarget=True`` in TRK."""
+    hat_meshes: set[str] = set()
+    # Direct single-line MeshFile=... HATTarget=True
+    for m in re.finditer(
+            r"(?im)^\s*MeshFile\s*=\s*([^\s\{]+).*\bHATTarget\s*=\s*True\b",
+            trk_text):
+        hat_meshes.add(m.group(1).strip().strip('"').lower())
+    # Instance={ ... } blocks where HATTarget=True applies to the instance
+    i = 0
+    n = len(trk_text)
+    while i < n:
+        m = re.search(r"(?im)^\s*Instance\s*=\s*\S+", trk_text[i:])
+        if not m:
             break
-        if found is not None:
-            mesh_data[mf] = found.read_bytes()
+        brace = trk_text.find("{", i + m.end())
+        if brace < 0:
+            break
+        depth = 0
+        j = brace
+        while j < n:
+            if trk_text[j] == "{":
+                depth += 1
+            elif trk_text[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        body = trk_text[brace + 1:j]
+        i = j + 1
+        if re.search(r"(?i)\bHATTarget\s*=\s*True\b", body):
+            for mm in re.finditer(r"(?im)^\s*MeshFile\s*=\s*([^\s\{]+)", body):
+                hat_meshes.add(mm.group(1).strip().strip('"').lower())
+    return hat_meshes
+
+
+def _load_hat_meshes(trk_text: str, target_dir: Path,
+                     content_dir: Path | None = None) -> tuple[set[str], dict[str, bytes]]:
+    """Load HATTarget=True mesh payloads from target_dir (and optional content_dir)."""
+    hat_meshes = _extract_hat_target_meshes(trk_text)
+    mesh_data: dict[str, bytes] = {}
+    if not hat_meshes:
+        return hat_meshes, mesh_data
+    roots = [Path(target_dir)]
+    if content_dir is not None and Path(content_dir).is_dir():
+        roots.append(Path(content_dir))
+    for root in roots:
+        if not root.is_dir():
             continue
-        for gtr in Path(target_dir).rglob('*.gtr'):
-            try:
-                mt, es = mas_tool.read_archive(gtr)
+        for p in sorted(root.rglob("*")):
+            if not p.is_file():
+                continue
+            suf = p.suffix.lower()
+            if suf == ".gmt":
+                key = p.name.lower()
+                if key in hat_meshes and key not in mesh_data:
+                    mesh_data[key] = p.read_bytes()
+            elif suf in (".gtr", ".mas"):
+                try:
+                    _mt, es = mas_tool.read_archive(p)
+                except Exception:
+                    continue
                 for e in es:
-                    if e.name.lower() == mf:
-                        mesh_data[mf] = e.data
-                        break
-            except Exception:
-                pass
-            if mf in mesh_data:
-                break
+                    nm = e.name.replace("\\", "/").rsplit("/", 1)[-1].lower()
+                    if nm in hat_meshes and nm not in mesh_data and e.data:
+                        mesh_data[nm] = e.data
     return hat_meshes, mesh_data
 
 
-def _has_hat_floor_at(tx, tz, hat_mesh_data, y_threshold=-0.52):
-    """Check if (tx,tz) has a reachable HATTarget=True floor.
-
-    Finds all triangles covering (tx,tz) in x-z projection.  If the highest
-    (closest to a ray from above) triangle has y > 0 (roof), there is no
-    reachable floor.  Otherwise, if any triangle has y <= y_threshold (floor),
-    there is a floor.
-    """
-    covering = []
-    for mf, data in hat_mesh_data.items():
-        try:
-            g = gmt_format.parse_gmt(mf, data)
-        except Exception:
-            continue
-        for mesh in g.meshes:
-            verts = [(v.x, v.y, v.z, v.nx, v.ny, v.nz) for v in mesh.base_vertices]
-            if not verts:
-                continue
-            try:
-                idxs = struct.unpack_from(
-                    '<%dH' % ((len(mesh.index_data) - 4) // 2),
-                    mesh.index_data, 4)
-            except Exception:
-                continue
-            for i in range(len(idxs) // 3):
-                i0, i1, i2 = idxs[i*3], idxs[i*3+1], idxs[i*3+2]
-                if i0 >= len(verts) or i1 >= len(verts) or i2 >= len(verts):
-                    continue
-                v0, v1, v2 = verts[i0], verts[i1], verts[i2]
-
-                def sign(p1, p2, p3):
-                    return (p1[0]-p3[0])*(p2[2]-p3[2])-(p2[0]-p3[0])*(p1[2]-p3[2])
-                d1 = sign((tx, 0, tz), v0, v1)
-                d2 = sign((tx, 0, tz), v1, v2)
-                d3 = sign((tx, 0, tz), v2, v0)
-                has_neg = (d1 < 0) or (d2 < 0) or (d3 < 0)
-                has_pos = (d1 > 0) or (d2 > 0) or (d3 > 0)
-                if has_neg and has_pos:
-                    continue
-                ys = [v0[1], v1[1], v2[1]]
-                ny = (v0[4] + v1[4] + v2[4]) / 3.0
-                # ceiling/roof (ny < 0, pointing down) blocks the ray
-                # floor (ny > 0, pointing up) is passable
-                covering.append((max(ys), min(ys), ny))
-    if not covering:
-        return False
-    # highest triangle (closest to ray from above)
-    highest = max(covering, key=lambda c: c[0])
-    # if highest is a ceiling (ny < 0), no floor reachable
-    if highest[2] < 0:
-        return False
-    # if highest is a floor (ny > 0), check if it's at floor level
-    if highest[1] <= y_threshold:
-        return True
-    return False
-
-
-
-
-def _project_garpos_to_hat_floor_in_package(target_dir):
-    """Project unfloored GarPos0 entries onto nearest HATTarget=True surface.
-
-    Reads the converted TRK and AIW from target_dir, checks each TeamIndex's
-    GarPos=(0,...) for a HATTarget=True floor below it, and if none exists,
-    projects it toward the team's PitPos until a floor is found.
-    """
-    target_dir = Path(target_dir)
-    trk_path = next((p for p in target_dir.iterdir()
-                     if p.suffix.lower() == '.trk'), None)
-    if trk_path is None:
-        return None
-    trk_text = trk_path.read_text(encoding='latin-1')
-    hat_meshes, hat_mesh_data = _load_hat_meshes(trk_text, target_dir)
-    if not hat_mesh_data:
-        return None
-    # Pre-parse HAT meshes once for performance
-    _parsed = []
+def _build_hat_floor_grid(hat_mesh_data: dict[str, bytes],
+                          cell_size: float = 16.0) -> tuple[dict, int]:
+    """Build an XZ spatial grid of upward-facing (fny > 0) HATTarget triangles."""
+    import math
+    grid: dict[tuple[int, int], list] = {}
+    total_tris = 0
     for mf, data in hat_mesh_data.items():
         try:
             g = gmt_format.parse_gmt(mf, data)
@@ -559,66 +552,463 @@ def _project_garpos_to_hat_floor_in_package(target_dir):
             continue
         for mesh in g.meshes:
             verts = [(v.x, v.y, v.z) for v in mesh.base_vertices]
-            if not verts:
+            if not verts or len(mesh.index_data) < 10:
                 continue
+            mat_idx = mesh.record.material_index
+            mat_name = (g.materials[mat_idx].name
+                        if 0 <= mat_idx < len(g.materials) else "")
+            tdf_ok = _is_tdf_valid_material(mat_name)
+            cnt = (len(mesh.index_data) - 4) // 2
             try:
-                idxs = struct.unpack_from(
-                    '<%dH' % ((len(mesh.index_data) - 4) // 2),
-                    mesh.index_data, 4)
+                idxs = struct.unpack_from(f"<{cnt}H", mesh.index_data, 4)
             except Exception:
                 continue
-            _parsed.append((verts, idxs))
-    aiw_paths = sorted(target_dir.glob('*.aiw')) + sorted(target_dir.glob('*.AIW'))
+            for k in range(0, (len(idxs) // 3) * 3, 3):
+                i0, i1, i2 = idxs[k], idxs[k + 1], idxs[k + 2]
+                if i0 >= len(verts) or i1 >= len(verts) or i2 >= len(verts):
+                    continue
+                v0, v1, v2 = verts[i0], verts[i1], verts[i2]
+                # GTR2 upward face normal: cross(v2 - v0, v1 - v0).y > 0
+                ux, uz = v2[0] - v0[0], v2[2] - v0[2]
+                vx, vz = v1[0] - v0[0], v1[2] - v0[2]
+                if (uz * vx - ux * vz) <= 0.0:
+                    continue
+                minx = min(v0[0], v1[0], v2[0])
+                maxx = max(v0[0], v1[0], v2[0])
+                minz = min(v0[2], v1[2], v2[2])
+                maxz = max(v0[2], v1[2], v2[2])
+                tri = (v0, v1, v2, mf, mat_name, tdf_ok)
+                total_tris += 1
+                for cx in range(math.floor(minx / cell_size),
+                                math.floor(maxx / cell_size) + 1):
+                    for cz in range(math.floor(minz / cell_size),
+                                    math.floor(maxz / cell_size) + 1):
+                        grid.setdefault((cx, cz), []).append(tri)
+    return grid, total_tris
+
+
+def _query_hat_floor_hits(
+    px: float,
+    py: float,
+    pz: float,
+    grid: dict,
+    *,
+    cell_size: float = 16.0,
+    y_below: float = 2.0,
+    y_above: float = 0.5,
+) -> list[tuple[float, str, str, bool]]:
+    """Return ``(hit_y, mesh_name, mat_name, is_tdf_valid)`` within ``[py-y_below, py+y_above]``."""
+    import math
+    hits: list[tuple[float, str, str, bool]] = []
+    cell = grid.get((math.floor(px / cell_size), math.floor(pz / cell_size)), ())
+    for v0, v1, v2, mf, mat_name, tdf_ok in cell:
+        x0, y0, z0 = v0
+        x1, y1, z1 = v1
+        x2, y2, z2 = v2
+        denom = (z1 - z2) * (x0 - x2) + (x2 - x1) * (z0 - z2)
+        if abs(denom) < 1e-10:
+            continue
+        a = ((z1 - z2) * (px - x2) + (x2 - x1) * (pz - z2)) / denom
+        b = ((z2 - z0) * (px - x2) + (x0 - x2) * (pz - z2)) / denom
+        c = 1.0 - a - b
+        if a >= -1e-6 and b >= -1e-6 and c >= -1e-6:
+            hy = a * y0 + b * y1 + c * y2
+            if py - y_below <= hy <= py + y_above:
+                hits.append((hy, mf, mat_name, tdf_ok))
+    return hits
+
+
+def _four_wheel_points(
+    gx: float, gz: float, yaw: float = 0.0,
+    half_track: float = 0.85, half_wheelbase: float = 1.4,
+) -> list[tuple[float, float]]:
+    import math
+    cy, sy = math.cos(yaw), math.sin(yaw)
+    return [
+        (gx + lx * cy + lz * sy, gz - lx * sy + lz * cy)
+        for lx, lz in ((-half_track, -half_wheelbase),
+                       (half_track, -half_wheelbase),
+                       (-half_track, half_wheelbase),
+                       (half_track, half_wheelbase))
+    ]
+
+
+def _has_hat_floor_at(tx: float, tz: float, hat_mesh_data: dict[str, bytes],
+                      y_threshold: float | None = None,
+                      *, require_tdf: bool = True) -> bool:
+    """Check if ``(tx, tz)`` has an upward-facing ``HATTarget=True`` floor."""
+    grid, _ = _build_hat_floor_grid(hat_mesh_data)
+    if y_threshold is None:
+        hits = _query_hat_floor_hits(tx, 0.0, tz, grid, y_below=1e6, y_above=1e6)
+    else:
+        hits = _query_hat_floor_hits(tx, y_threshold, tz, grid)
+    if require_tdf:
+        return any(h[3] for h in hits)
+    return bool(hits)
+
+
+def _rename_materials_in_gmt(data: bytes, rename_map: dict[str, str]) -> tuple[bytes, int]:
+    """Rewrite 64-byte NUL-padded material names in place (case-insensitive map)."""
+    if not data or not rename_map or not gmt_layout.is_new(data):
+        return data, 0
+    try:
+        obj_off = struct.unpack_from("<I", data, 0)[0]
+        if obj_off < 8 or obj_off + 8 > len(data):
+            return data, 0
+        tail = data[obj_off:]
+        _h0, _h1, count = struct.unpack_from("<HHI", tail, 0)
+        if count <= 0 or count > 4096:
+            return data, 0
+        starts = gmt_format._find_material_starts(tail, count)
+        if len(starts) != count:
+            return data, 0
+    except Exception:
+        return data, 0
+    out = bytearray(data)
+    changed = 0
+    for st in starts:
+        off = obj_off + st
+        raw_name = out[off:off + 64].split(b"\0", 1)[0].decode("latin-1", "replace").strip()
+        new_name = rename_map.get(raw_name.upper())
+        if not new_name or new_name == raw_name:
+            continue
+        encoded = new_name.encode("ascii", errors="replace")[:63]
+        out[off:off + 64] = encoded + b"\0" * (64 - len(encoded))
+        changed += 1
+    return (bytes(out) if changed else data), changed
+
+
+def _ensure_hat_floor_tdf_prefixes(
+    target_dir: Path,
+    content_dir: Path | None = None,
+) -> dict:
+    """Prefix non-TDF floor materials on ``HATTarget=True`` meshes so GTR2 includes them in HAT.
+
+    ``GTR2.exe`` ``0x45dfd0`` -> ``0x54e0a0`` -> ``0x54d780`` drops every
+    ``HATTarget=True`` triangle whose material name does not start with a
+    ``specialfx.tec`` prefix.  Tracks whose garage/pit/apron floors use names
+    like ``PBUILDA``, ``XXXCMWLA``, or ``PBUILD_CEMENT_DARK`` lose their entire
+    garage/pit HAT and crash at static ``0x51d61f``.
+    """
+    target_dir = Path(target_dir)
+    trk_path = next((p for p in sorted(target_dir.iterdir())
+                     if p.is_file() and p.suffix.lower() == ".trk"), None)
+    if trk_path is None:
+        return {"renamed_materials": {}, "gmts_patched": 0}
+    trk_text = trk_path.read_text(encoding="latin-1", errors="replace")
+    hat_meshes, hat_mesh_data = _load_hat_meshes(trk_text, target_dir, content_dir)
+    if not hat_mesh_data:
+        return {"renamed_materials": {}, "gmts_patched": 0}
+    grid, _ = _build_hat_floor_grid(hat_mesh_data)
+
+    # Collect all spawn/pit/grid/teleport positions from AIW to identify floor materials.
+    spawn_points: list[tuple[float, float, float]] = []
+    aiw_paths = sorted(list(target_dir.glob("*.aiw")) + list(target_dir.glob("*.AIW")))
+    if aiw_paths:
+        aiw_text = aiw_paths[0].read_text(encoding="latin-1", errors="replace")
+        for pat in (
+            r"(?m)^\s*GarPos\s*=\s*\(\s*\d+\s*,\s*([^)]+)\)",
+            r"(?m)^\s*PitPos\s*=\s*\(([^)]+)\)",
+            r"(?m)^\s*GridPos\s*=\s*\(\s*\d+\s*,\s*([^)]+)\)",
+            r"(?m)^\s*TeleportPos\s*=\s*\(\s*\d+\s*,\s*([^)]+)\)",
+        ):
+            for m in re.finditer(pat, aiw_text):
+                nums = [float(x) for x in re.findall(
+                    r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", m.group(1))]
+                if len(nums) >= 3 and not (nums[0] == 0.0 and nums[1] == 0.0 and nums[2] == 0.0):
+                    spawn_points.append((nums[0], nums[1], nums[2]))
+
+    offending: set[str] = set()
+    for sx, sy, sz in spawn_points:
+        hits = _query_hat_floor_hits(sx, sy, sz, grid)
+        if any(h[3] for h in hits):
+            continue
+        for _hy, _mf, mat_name, tdf_ok in hits:
+            if not tdf_ok and mat_name:
+                up = mat_name.upper()
+                if not any(tok in up for tok in _NON_FLOOR_MATERIAL_TOKENS):
+                    offending.add(mat_name)
+
+    # Also catch known drivable rF1/Reiza HATTarget=True non-TDF material patterns
+    # (e.g., XXXCMWLA pitlane apron, RDTBC*/RDMARBLES*/RDIL*/RDCP*/RGED* road edges).
+    drivable_re = re.compile(
+        r"^(?:XXXCMWL|CMWALL|PBUILD_CEMENT|RDTBC|RDMARBLES|RDIL|RDCP|RGED)",
+        re.I)
+    for mf, data in hat_mesh_data.items():
+        try:
+            g = gmt_format.parse_gmt(mf, data)
+        except Exception:
+            continue
+        for m in g.materials:
+            if m.name and not _is_tdf_valid_material(m.name):
+                up = m.name.upper()
+                if (drivable_re.match(up)
+                        and not any(tok in up for tok in _NON_FLOOR_MATERIAL_TOKENS)):
+                    offending.add(m.name)
+
+    if not offending:
+        return {"renamed_materials": {}, "gmts_patched": 0}
+
+    rename_map: dict[str, str] = {}
+    for orig in sorted(offending):
+        prefix = _suggest_hat_tdf_prefix(orig)
+        renamed = (prefix + orig)[:63]
+        rename_map[orig.upper()] = renamed
+
+    # Patch consistently across all GMTs in target_dir (loose and inside .gtr archives)
+    # so GTR2's global material table stays consistent.
+    gmts_patched = 0
+    for p in sorted(target_dir.rglob("*")):
+        if not p.is_file():
+            continue
+        suf = p.suffix.lower()
+        if suf == ".gmt":
+            raw = p.read_bytes()
+            patched, nchg = _rename_materials_in_gmt(raw, rename_map)
+            if nchg:
+                p.write_bytes(patched)
+                gmts_patched += 1
+        elif suf == ".gtr":
+            try:
+                mtype, entries = mas_tool.read_archive(p, read_data=True)
+            except Exception:
+                continue
+            arc_changed = False
+            for entry in entries:
+                if not entry.name.lower().endswith(".gmt") or not entry.data:
+                    continue
+                patched, nchg = _rename_materials_in_gmt(entry.data, rename_map)
+                if nchg:
+                    entry.data = patched
+                    arc_changed = True
+                    gmts_patched += 1
+            if arc_changed:
+                mas_tool.write_archive(p, entries, mas_type=mtype)
+
+    return {
+        "renamed_materials": dict(sorted(rename_map.items())),
+        "gmts_patched": gmts_patched,
+    }
+
+
+def audit_garpos_hat_floors(
+    target_dir: str | Path,
+    content_dir: str | Path | None = None,
+) -> dict:
+    """Audit all non-sentinel AIW GarPos0/PitPos entries for TDF-valid HAT floors."""
+    target_dir = Path(target_dir)
+    trk_path = next((p for p in sorted(target_dir.iterdir())
+                     if p.is_file() and p.suffix.lower() == ".trk"), None)
+    aiw_paths = sorted(list(target_dir.glob("*.aiw")) + list(target_dir.glob("*.AIW")))
+    if trk_path is None or not aiw_paths:
+        return {"error": "missing trk or aiw", "clean": False}
+    trk_text = trk_path.read_text(encoding="latin-1", errors="replace")
+    hat_meshes, hat_mesh_data = _load_hat_meshes(trk_text, target_dir, content_dir)
+    grid, total_tris = _build_hat_floor_grid(hat_mesh_data)
+    aiw_text = aiw_paths[0].read_text(encoding="latin-1", errors="replace")
+    sec = re.search(r"(?ms)^\[PITS\]\s*\r?\n(.*?)(?=^\[|\Z)", aiw_text)
+    if not sec:
+        return {"error": "missing [PITS] section", "clean": False}
+    blocks = list(re.finditer(
+        r"(?ms)^TeamIndex\s*=\s*(\d+)[^\r\n]*\r?\n(.*?)(?=^TeamIndex\s*=|\Z)",
+        sec.group(1)))
+
+    tdf_floored = 0
+    non_tdf_only: list[dict] = []
+    geometrically_unfloored: list[dict] = []
+    partial_wheel_unfloored: list[dict] = []
+    pit_tdf_floored = 0
+    pit_unfloored: list[dict] = []
+
+    for block in blocks:
+        ti = int(block.group(1))
+        if ti == 51:
+            continue
+        body = block.group(2)
+        gar_m = re.search(r"(?m)^\s*GarPos\s*=\s*\(\s*0\s*,\s*([^)]+)\)", body)
+        if gar_m:
+            nums = [float(x) for x in re.findall(
+                r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", gar_m.group(1))]
+            if len(nums) >= 3 and not (nums[0] == 0.0 and nums[1] == 0.0 and nums[2] == 0.0):
+                gx, gy, gz = nums[0], nums[1], nums[2]
+                hits = _query_hat_floor_hits(gx, gy, gz, grid)
+                tdf_hits = [h for h in hits if h[3]]
+                if not hits:
+                    geometrically_unfloored.append({
+                        "team": ti, "pos": [round(gx, 3), round(gy, 3), round(gz, 3)]})
+                elif not tdf_hits:
+                    non_tdf_only.append({
+                        "team": ti, "pos": [round(gx, 3), round(gy, 3), round(gz, 3)],
+                        "materials": sorted({h[2] for h in hits})})
+                else:
+                    om = re.search(r"(?m)^\s*GarOri\s*=\s*\(\s*0\s*,\s*([^)]+)\)", body)
+                    yaw = 0.0
+                    if om:
+                        onums = [float(x) for x in re.findall(
+                            r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", om.group(1))]
+                        if len(onums) >= 2:
+                            yaw = onums[1]
+                    miss_w = 0
+                    for wx, wz in _four_wheel_points(gx, gz, yaw):
+                        wh = _query_hat_floor_hits(wx, gy, wz, grid)
+                        if not any(h[3] for h in wh):
+                            miss_w += 1
+                    if miss_w:
+                        partial_wheel_unfloored.append({
+                            "team": ti, "missing_wheels": miss_w,
+                            "pos": [round(gx, 3), round(gy, 3), round(gz, 3)]})
+                    else:
+                        tdf_floored += 1
+        pit_m = re.search(r"(?m)^\s*PitPos\s*=\s*\(([^)]+)\)", body)
+        if pit_m:
+            pnums = [float(x) for x in re.findall(
+                r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", pit_m.group(1))]
+            if len(pnums) >= 3:
+                ph = _query_hat_floor_hits(pnums[0], pnums[1], pnums[2], grid)
+                if any(h[3] for h in ph):
+                    pit_tdf_floored += 1
+                else:
+                    pit_unfloored.append({
+                        "team": ti,
+                        "pos": [round(pnums[0], 3), round(pnums[1], 3), round(pnums[2], 3)],
+                        "non_tdf_materials": sorted({h[2] for h in ph}),
+                    })
+
+    return {
+        "package": str(target_dir),
+        "hat_target_meshes_referenced": len(hat_meshes),
+        "hat_target_meshes_loaded": len(hat_mesh_data),
+        "upward_hat_triangles": total_tris,
+        "garpos0_tdf_floored": tdf_floored,
+        "garpos0_non_tdf_only_count": len(non_tdf_only),
+        "garpos0_non_tdf_only_samples": non_tdf_only[:10],
+        "garpos0_geometrically_unfloored_count": len(geometrically_unfloored),
+        "garpos0_geometrically_unfloored_samples": geometrically_unfloored[:10],
+        "garpos0_partial_wheel_unfloored_count": len(partial_wheel_unfloored),
+        "garpos0_partial_wheel_unfloored_samples": partial_wheel_unfloored[:10],
+        "pitpos_tdf_floored": pit_tdf_floored,
+        "pitpos_unfloored_count": len(pit_unfloored),
+        "pitpos_unfloored_samples": pit_unfloored[:10],
+        "clean": (
+            len(non_tdf_only) == 0
+            and len(geometrically_unfloored) == 0
+            and len(partial_wheel_unfloored) == 0
+            and len(pit_unfloored) == 0
+        ),
+    }
+
+
+def _project_garpos_to_hat_floor_in_package(
+    target_dir: Path,
+    content_dir: Path | None = None,
+) -> dict | None:
+    """Ensure TDF-valid HAT floor materials and project genuinely unfloored GarPos0 entries.
+
+    Step 1: prefix any non-TDF floor material on ``HATTarget=True`` meshes so
+    GTR2 ``0x45dfd0`` actually includes the garage/pit floor triangles in HAT.
+    Step 2: for every non-sentinel team whose ``GarPos=(0,...)`` still lacks a
+    TDF-valid 4-wheel ``HATTarget=True`` floor, project incrementally toward
+    ``PitPos`` to the nearest floored point (leaving floored garages untouched).
+    """
+    target_dir = Path(target_dir)
+    tdf_fix = _ensure_hat_floor_tdf_prefixes(target_dir, content_dir)
+
+    trk_path = next((p for p in sorted(target_dir.iterdir())
+                     if p.is_file() and p.suffix.lower() == ".trk"), None)
+    if trk_path is None:
+        return {"tdf_prefix_fix": tdf_fix, "modified": 0, "details": []} if tdf_fix["gmts_patched"] else None
+    trk_text = trk_path.read_text(encoding="latin-1", errors="replace")
+    _hat_meshes, hat_mesh_data = _load_hat_meshes(trk_text, target_dir, content_dir)
+    if not hat_mesh_data:
+        return {"tdf_prefix_fix": tdf_fix, "modified": 0, "details": []} if tdf_fix["gmts_patched"] else None
+    grid, _ = _build_hat_floor_grid(hat_mesh_data)
+
+    aiw_paths = sorted(list(target_dir.glob("*.aiw")) + list(target_dir.glob("*.AIW")))
     if not aiw_paths:
-        return None
+        return {"tdf_prefix_fix": tdf_fix, "modified": 0, "details": []} if tdf_fix["gmts_patched"] else None
     aiw_path = aiw_paths[0]
-    text = aiw_path.read_text(encoding='latin-1')
+    text = aiw_path.read_text(encoding="latin-1", errors="replace")
     sec = re.search(r"(?ms)^\[PITS\]\s*\r?\n(.*?)(?=^\[|\Z)", text)
     if not sec:
-        return None
+        return {"tdf_prefix_fix": tdf_fix, "modified": 0, "details": []} if tdf_fix["gmts_patched"] else None
+
+    def _point_and_wheels_floored(px: float, py: float, pz: float, yaw: float) -> float | None:
+        center_hits = [h for h in _query_hat_floor_hits(px, py, pz, grid) if h[3]]
+        if not center_hits:
+            return None
+        for wx, wz in _four_wheel_points(px, pz, yaw):
+            if not any(h[3] for h in _query_hat_floor_hits(wx, py, wz, grid)):
+                return None
+        return max(h[0] for h in center_hits)
+
     body = sec.group(1)
     team_blocks = list(re.finditer(
         r"(?ms)^TeamIndex\s*=\s*(\d+)[^\r\n]*\r?\n(.*?)(?=^TeamIndex\s*=|\Z)",
         body))
     modified = 0
-    details = []
+    details: list[dict] = []
     for block in team_blocks:
         team_idx = int(block.group(1))
+        if team_idx == 51:
+            continue
         block_body = block.group(2)
-        garpos_m = re.search(r'(?m)^\s*GarPos\s*=\s*\(\s*0\s*,\s*([^)]+)\)', block_body)
+        garpos_m = re.search(r"(?m)^\s*GarPos\s*=\s*\(\s*0\s*,\s*([^)]+)\)", block_body)
         if not garpos_m:
             continue
-        nums = [float(x) for x in re.findall(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", garpos_m.group(1))]
-        if len(nums) < 3:
+        nums = [float(x) for x in re.findall(
+            r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", garpos_m.group(1))]
+        if len(nums) < 3 or (nums[0] == 0.0 and nums[1] == 0.0 and nums[2] == 0.0):
             continue
         gx, gy, gz = nums[0], nums[1], nums[2]
-        # Only project teams that the planner identified as having no
-        # HATTarget=True floor (Essington Team0/Team31).  Other teams may
-        # have building roofs covering their GarPos but the HAT system
-        # considers them floored (possibly via mesh-level or normal filtering).
-        if team_idx not in (0, 31):
-            continue
-        if _has_hat_floor_at(gx, gz, hat_mesh_data):
-            continue  # already has floor (shouldn't happen for 0/31)
+        om = re.search(r"(?m)^\s*GarOri\s*=\s*\(\s*0\s*,\s*([^)]+)\)", block_body)
+        yaw = 0.0
+        if om:
+            onums = [float(x) for x in re.findall(
+                r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", om.group(1))]
+            if len(onums) >= 2:
+                yaw = onums[1]
+        if _point_and_wheels_floored(gx, gy, gz, yaw) is not None:
+            continue  # already has a TDF-valid 4-wheel HAT floor; leave untouched
+
         pitpos_m = re.search(r"(?im)^\s*PitPos\s*=\s*\(([^)]*)\)", block_body)
         if not pitpos_m:
             continue
-        pit_nums = [float(x) for x in re.findall(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", pitpos_m.group(1))]
+        pit_nums = [float(x) for x in re.findall(
+            r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", pitpos_m.group(1))]
         if len(pit_nums) < 3:
             continue
         px, py, pz = pit_nums[0], pit_nums[1], pit_nums[2]
-        # Project toward PitPos: move to PitPos (which has a floor)
-        new_x = px
-        new_z = pz
+        chosen = None
+        for step in range(1, 11):
+            frac = step / 10.0
+            nx = gx + (px - gx) * frac
+            ny = gy + (py - gy) * frac
+            nz = gz + (pz - gz) * frac
+            hy = _point_and_wheels_floored(nx, ny, nz, yaw)
+            if hy is not None:
+                chosen = (nx, hy, nz, frac)
+                break
+        if chosen is None:
+            continue
+        new_x, new_y, new_z, frac = chosen
         old_garpos = garpos_m.group(0)
-        new_garpos = f"GarPos=(0,{new_x:.3f},{gy:.3f},{new_z:.3f})"
+        new_garpos = f"GarPos=(0,{new_x:.3f},{new_y:.3f},{new_z:.3f})"
         text = text.replace(old_garpos, new_garpos, 1)
         modified += 1
-        details.append({"team": team_idx, "from": (gx, gy, gz),
-                        "to": (new_x, gy, new_z), "frac": 1.0})
+        details.append({
+            "team": team_idx,
+            "from": [round(gx, 3), round(gy, 3), round(gz, 3)],
+            "to": [round(new_x, 3), round(new_y, 3), round(new_z, 3)],
+            "frac": frac,
+        })
     if modified > 0:
-        aiw_path.write_text(text, encoding='latin-1')
-        return {"modified": modified, "details": details}
+        aiw_path.write_text(text, encoding="latin-1")
+    if modified > 0 or tdf_fix["gmts_patched"] > 0:
+        return {
+            "tdf_prefix_fix": tdf_fix,
+            "modified": modified,
+            "details": details,
+        }
     return None
 
 
@@ -1833,18 +2223,18 @@ def build(location: str | Path, layout: str | Path, target: str | Path,
     trk_path = target / f"{name or layout.name}.trk"
     trk_path.write_text(trk, encoding="latin-1")
     report["trk"] = trk_path.name
-    # Project unfloored GarPos0 entries onto the nearest HATTarget=True
-    # apron surface (rF1 Essington: Team0/Team31 GarPos0 sit behind the
-    # track mesh with an overhead roof blocking the HAT ray).  Done after
-    # the TRK is on disk so HATTarget mesh data can be loaded.
+    report["material_disambiguation"] = _disambiguate_track_materials(
+        trk, gtr_paths)
+    # Ensure HATTarget=True floor materials carry valid GTR2 specialfx.tec
+    # prefixes (0x45dfd0 drops non-TDF triangles from HAT) and project any
+    # genuinely unfloored GarPos0 entries onto the nearest TDF-valid floor.
     try:
-        garpos_fix = _project_garpos_to_hat_floor_in_package(target)
+        garpos_fix = _project_garpos_to_hat_floor_in_package(
+            target, content_dir=content_dir)
         if garpos_fix is not None:
             report["garpos_hat_floor_projection"] = garpos_fix
     except Exception as exc:
         report["garpos_hat_floor_projection_error"] = str(exc)
-    report["material_disambiguation"] = _disambiguate_track_materials(
-        trk, gtr_paths)
     report["track_template_textures"] = _ship_track_template_textures(
         Path(target))
     if resolve_textures:
