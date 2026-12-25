@@ -271,3 +271,14 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Cumulative for 0x51d61f on BassProShops500 (all rejected): control GDB; stock-Anderstorp GDB with matched names; Max Vehicles 28->1; team-0 and all-team GarPos on a floor; pit-floor HATTarget on extra6/extra7; stock AIW; series tyres; gate 0x947e48 (body node present, valid run); skybox instance.
 - NT2003: spawn-origin GarPos.
 - Remaining candidates: the TRK mesh list itself (remove non-HAT meshes one at a time), or the monitor-slot writer (needs a different tracer, since ptrace DR traps did not fire).
+
+## 'body' node source — search exhausted (2026-12-25)
+- The CAS Instance name is NOT the source. Renaming `Instance=BODY` to `BODYX` in the team-folder CAS (the one the .car references) did not flip the gate: eax at the 0x442964 entry was still non-null, and the run still crashed at 0x51d61f. The lookup finds "body" from another source.
+- The CAS Instance line is also not the only source of the node table: 0x45796d reads the variant index from edi+0x57d0, and 0x4579a7 loads the node-name buffer at edi+0x56cc. The buffer is populated by 0x595fe0 (called twice: 0x4579a2 and 0x4579cc), with ecx = the node-table owner (esi). 0x595fe0 is a large routine (0x595fe0-0x596748) that walks a 0x200-byte buffer and calls 0x623620 (a parser). The node names come from whatever 0x595fe0 parses.
+- Static analysis cannot identify the file or loader that supplies the node table without either a live trace of 0x595fe0's input buffer, or a dump of the node table at crash time.
+- Next concrete unit: a live run that dumps the node table (edi+0x56cc, 0x200 bytes) and the name pointer (eax at 0x4579e1) at the 0x442964 entry, then correlates the name with the car's CAS/CAR files. This is a new tool (dump a memory region at a breakpoint), not a one-line variable.
+
+## Planner decision point (2026-12-25)
+- The 0x51d61f root cause is not reachable by single-variable isolation (gate, GarPos, HAT, skybox, AIW, GDB, Max Vehicles all rejected or invalid).
+- The 'body' node source is not reachable by static analysis alone.
+- Recommended: pivot to (b) the global-material question (UNIVERSAL / ROAD_v2 / WC_DRIVER_ARMS) or (c) the menu-stage crash (F1 2001 / NSR), both of which are offline and need no runtime launch. The worker will take (b) unless directed otherwise.
