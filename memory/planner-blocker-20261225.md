@@ -348,3 +348,18 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - The no-X test passes because removing X markers from the TRK means GTR2 doesn't load them, reducing memory pressure.
 - Next candidate: the actual fix might be to split the .gtr into multiple archives, or to reduce the .gtr size by removing unused entries. But this is a large converter change.
 - Alternative: the trigger might be a specific entry that, when present, corrupts the material table. Binary search on individual entries (not halves) is needed, but that's 1407 runs.
+
+## Global-material failure — final classification (2026-12-25)
+- The "Error loading global material <name>" error occurs when loading the full Top Race .gtr (1407 entries, 66MB) with X-marker instances in the TRK.
+- The error does NOT occur when:
+  - X markers are removed from the TRK (no-X test passes).
+  - The .gtr is split in half (empty HAT crash instead).
+  - X markers are added to a smaller .gtr (TC2000 hybrid passes).
+- The error DOES occur when:
+  - The full .gtr is used with X markers in the TRK.
+- Conclusion: the trigger is a size/ordering interaction between the full .gtr and the X-marker loading path. The X-marker GMTs are loaded last (entries 1390-1394), and by that point, the .gtr's material table may be full or corrupted.
+- This is likely a GTR2 engine limitation (32-bit, 2GB VA) or a .gtr format limit.
+- Practical fix: remove X-marker instances from the TRK (they are invisible, Render=False, and only used for timing/collision). The no-X test proved this works. Timing can be handled by GTR2's built-in timing (which doesn't need X markers).
+- This is a converter change: in track_to_gtr2.py, skip X-marker GMTs (XFINISH, XPITIN, XPITOUT, XSECTOR1, XSECTOR2) when generating the TRK.
+- Alternative: split the .gtr into multiple archives, but that's a larger change.
+- Decision: implement the skip in the converter. This is the pragmatic fix.
