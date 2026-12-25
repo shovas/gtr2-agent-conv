@@ -75,3 +75,7 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Offline defect found and fixed in converter (verified, unit-tested): the package had no `.tyr`. The car's `TireBrand=Oval-CTS` refers to `Oval-CTS.tbc` at the `Vehicles` root (above the series root). New `race07_vehicle_to_gtr2._ancestor_tire_brand_configs` resolves it; the NSR root now emits `Oval-CTS.tyr`. Re-run with the new package still FAILs at menu stage (0x5e7036), so the missing tyre was NOT the runtime cause (the control's trace also shows four `Non-existent tire brand ""` lines).
 - Open: the car-specific crash at menu/setup stage is unexplained. Next single variable: run the NSR car with the control's stock Teams tyres/hdc (swap-in test), or obtain a crash dump symbolisation for 0x5e7036 before a further attempt.
 - Budget: this card is NOT closed; the NSR car has no Level 5 pass.
+
+## Correction (2026-12-25)
+- Lexus IS F car and track are ALREADY Level 5 PASS in Wave 1 (`runtime-evidence/l5-breadth-20261224/breadth_results.json`: w1_lexus_car PASS, w1_lexus_track PASS). The earlier "Lexus not run" entry above is wrong; Lexus is not a remaining smoke.
+- Remaining true Level 5 gaps: F1 2001 (car Arrows now converts; not yet run), NT2004 (track converts; not yet run), NSR 2004 CTS (car FAIL at menu stage), F1 2000 (car+track WC_DRIVER_ARMS / failed).
