@@ -137,3 +137,10 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Sandbox GDB restored to the converted original.
 - Cumulative rejected for 0x51d61f on this track: team-0 GarPos (floored), all-team GarPos (floored), pit-floor HATTarget (extra6/extra7), Max Vehicles 28->1, series tyres (removed a different error, crash unchanged). NT2003: spawn-origin GarPos.
 - Remaining untested candidates (ordered by cost): (1) [ALREADY DONE: every BassProShops500 and NT2003 run used the control GTR1 car; the crash persists with the control car, so the car is not the trigger]; (2) same converted track in the stock GTR2 Anderstorp slot (swap in the Anderstorp TRK only) to separate track content from the session loader; (3) minidump trace of the monitor-slot writer (static: `0x51d550` caller chain; requires a symbolised dump); (4) GDB session/monitor keys other than vehicle count.
+
+## Track-vs-session isolation on BassProShops500 (2026-12-25) — INCONCLUSIVE
+- Variable: sandbox BassProShops500.gdb replaced by the stock Anderstorp GDB (track TRK/AIW/MAS unchanged).
+- Result: FAIL with NO restart, NO minidump, NO CUBE error (t=172 s). The trace stops at `Options::Setup()` and the four `tire_manager` lines, i.e. the same menu-stage stall seen on the NSR 2004 CTS and F1 2001 Arrows runs, not the 0x51d61f restart crash.
+- Interpretation (inferred): the stock GDB (wrong track name/session keys for this TRK) stalls the menu or harness navigation before the session starts. The test therefore could not reach the 0x51d61f point, so it does NOT isolate track from session. Recorded as INCONCLUSIVE, not as a rejection.
+- Sandbox GDB restored to the converted original (cmp verified).
+- Lesson for the harness: GDB swaps change the menu path; use a GDB whose TrackName/Venue matches the TRK for any future isolation.
