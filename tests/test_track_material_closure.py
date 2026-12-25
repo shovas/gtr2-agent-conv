@@ -202,7 +202,7 @@ class Stage2CompatTest(unittest.TestCase):
                     textures = tuple(f'TEX{i}.DDS' for i in range(shape['records']))
                 stages = ['', '', '']
                 stages[level] = src
-                material = ('MAT', tuple(stages), textures, b'')
+                material = ('ROAD', tuple(stages), textures, b'')
                 data = _gmt([material], stage_tails=tails, gates=gates)
                 out, changes = gsc_stage_compat.apply_stage_compat(data)
                 self.assertEqual(len(out), len(data))
@@ -221,9 +221,11 @@ class Stage2CompatTest(unittest.TestCase):
                 self.assertEqual(changes2, [])
                 self.assertEqual(out2, out)
                 if shape is not None:
-                    # _convert_member_bytes applies the same map for new data.
+                    # _convert_member_bytes applies the same map for new data,
+                    # plus normalize_material_tiers (local/global flag handling).
                     converted = track_to_gtr2._convert_member_bytes('m.gmt', data)
-                    self.assertEqual(converted, out)
+                    expected = gmt_layout.normalize_material_tiers(out)
+                    self.assertEqual(converted, expected)
 
     def test_shape_mismatch_wrong_level_and_partial_residuals_not_patched(self):
         # Wrong shape for a shape-checked entry: left unchanged.

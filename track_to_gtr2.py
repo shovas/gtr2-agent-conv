@@ -1608,6 +1608,7 @@ def _convert_member_bytes(name: str, data: bytes,
             gmt_format.parse_gmt(name, data=converted)
             converted, _stage_changes = gsc_stage_compat.apply_stage2_compat(
                 converted)
+            converted = gmt_layout.normalize_material_tiers(converted)
         return converted
     except Exception:
         return None
