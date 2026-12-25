@@ -144,3 +144,11 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Interpretation (inferred): the stock GDB (wrong track name/session keys for this TRK) stalls the menu or harness navigation before the session starts. The test therefore could not reach the 0x51d61f point, so it does NOT isolate track from session. Recorded as INCONCLUSIVE, not as a rejection.
 - Sandbox GDB restored to the converted original (cmp verified).
 - Lesson for the harness: GDB swaps change the menu path; use a GDB whose TrackName/Venue matches the TRK for any future isolation.
+
+## Valid track-vs-session isolation on BassProShops500 (2026-12-25) — FAIL, session RULED OUT as the 0x51d61f trigger
+- Pre-registered pass: no 0x51d61f, PlayerFile::Restart, 0 minidumps, drive nonblack >10%.
+- Variable: track geometry (TRK, AIW, MAS archives) unchanged; sandbox GDB replaced by the stock Anderstorp GDB with only its header and TrackName/GrandPrixName/EventName/VenueName/SettingsFolder changed to the BassProShops500 values (so the menu path matches the TRK).
+- Result: `[FAIL] bpro_trk_matched_stock_gdb | restart=True dmps=1 crash=['0x51d61f'] cube_err=0 t=39.3s`. The session reaches PlayerFile::Restart and then crashes at 0x51d61f, identical to the converted-GDB baseline.
+- Interpretation (inferred): the GDB session keys (converted or stock) do not decide 0x51d61f on this track. The trigger lies in the track content: TRK/AIW/MAS, or the HAT built from them.
+- CONFOUND (disclosed): the GDB was rewritten in text mode, so the file changed from CRLF to LF on every line. The session keys are the stock values; a line-ending-only effect is not separated out. Treat the result as reliable for the session-key question only to the extent that the menu path and keys are unchanged.
+- Sandbox GDB restored to the converted original (cmp verified). Prior stock-GDB INCONCLUSIVE stall is superseded by this matched run.
