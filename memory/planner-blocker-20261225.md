@@ -79,3 +79,11 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 ## Correction (2026-12-25)
 - Lexus IS F car and track are ALREADY Level 5 PASS in Wave 1 (`runtime-evidence/l5-breadth-20261224/breadth_results.json`: w1_lexus_car PASS, w1_lexus_track PASS). The earlier "Lexus not run" entry above is wrong; Lexus is not a remaining smoke.
 - Remaining true Level 5 gaps: F1 2001 (car Arrows now converts; not yet run), NT2004 (track converts; not yet run), NSR 2004 CTS (car FAIL at menu stage), F1 2000 (car+track WC_DRIVER_ARMS / failed).
+
+## F1 2001 Arrows Bo14 on stock Anderstorp (2026-12-25) — Level 5 FAIL, two causes found
+- Attempt 1 (package as built, flat install): FAIL, `CUBE error ... Error opening MAS file CDB.GTR` (x10, cube_err=10), minidump.
+- Archives verified readable (cdb.gtr 195, CMAPS.gtr 92, DRIVERS.gtr 206 members). Nesting one level deeper: same CDB error (not the cause).
+- Attempt 2 (single variable: SearchPath line order in the sandbox .cas: `<TEAMDIR>..\`, `<TEAMDIR>` before `<VEHDIR>`, matching stock GTR2 CAS order): CUBE error GONE (cube_err=0). Result still FAIL: minidump at menu stage (`ntdll` 0x59eb3), no PlayerFile::Restart.
+- Converter fix (verified by unit tests and regenerated package): `race07_vehicle_to_gtr2._order_teamdir_searchpaths` applied in `_ensure_searchpaths`. Regenerated Arrows `.cas` order now `<TEAMDIR>`, `<TEAMDIR>..\`, `<VEHDIR>`. Runtime after regeneration: same menu-stage ntdll crash (0x75481), cube_err=0.
+- Open: the NSR 2004 CTS car and the F1 2001 Arrows car BOTH crash in ntdll at the menu stage, before PlayerFile::Restart, after `tire_manager Non-existent tire brand ""` (also in passing control). The stock GTR1 control does not crash. Shared factor not yet isolated. Candidate discriminator (not yet run): swap ONLY the PLR Vehicle line to the stock GTR1 car while keeping the F1 2001 package on disk, or the reverse, to see whether the crash follows the car package or the PLR/harness path.
+- Budget: F1 2001 Level 5 not passed (0 of 2 attempts pass). NSR 105 not passed.
