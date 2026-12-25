@@ -96,3 +96,9 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Stock GTR2.exe sha matches the reference (0d355d96...).
 - Inferred (not proven): a car-derived pointer is freed in a cleanup path; the owner of the bad pointer is not yet identified. Next step: identify the function owning 0x63fb73 (caller chain 0x5d6cc0 / 0x5db910) and which car field supplies the allocation size or pointer.
 - Dump deleted after analysis (497 MB, scratch hygiene).
+
+## F1 2001 menu crash — static localisation (2026-12-25, offline)
+- Stack return sites resolve to: 0x5d68d0 = mesh loader (string `Error loading mesh file %s to memory` at 0x6a91b0); its error path frees a buffer through `HeapFree` (static 0x63fb89 IAT 0x66b1f0). So the crash is the loader's failure path, not the car field directly.
+- Car meshes: 88 real MeshFile references (2 extra hits were comment text from the GEN header) — all present in the car archives, all parse (gmt_format), all GTR2 layout (gmt_layout.is_new).
+- Car materials: 51 distinct; 45 absent from stock team GMTs. Car-specific names are expected, so this is NOT a demonstrated fault.
+- Not yet isolated: which mesh the loader is loading at the crash, and the precise rejection reason. Next runtime-free route: breakpoint or log at 0x5d68d0 (arg = mesh name) under the harness, one run.
