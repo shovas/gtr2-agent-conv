@@ -160,3 +160,11 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Interpretation (inferred): the AI waypoint file does not decide 0x51d61f. Remaining candidates: TRK (mesh list/flags/instances), MAS archives (mesh and texture content), or the HAT built from TRK+MAS meshes.
 - Cumulative for BassProShops500, all with 0x51d61f unchanged: converted GDB; stock-GDB matched names; Max Vehicles 28->1; team0 GarPos floored; all GarPos floored; pit-floor HATTarget on extra6/extra7; stock AIW. Series tyres removed a separate error only.
 - Sandbox AIW restored to the converted original (cmp verified).
+
+## 0x51d61f on BassProShops500 — minidump symbolisation (2026-12-25, pre-registered baseline with dump retained)
+- Baseline (converted GDB/AIW/TRK/MAS, control car, converted series tyres): `[FAIL] bpro_dump_baseline | restart=True dmps=1 crash=['0x51d61f']` (t=39.6 s). Dump kept with the copy-before-delete harness (`/tmp/opencode/run_l5_smoke_keepdmp.py`), then deleted after analysis (647 MB, scratch hygiene).
+- Process map: GTR2.exe base 0x720000 (preferred 0x400000); faulting EIP 0x83d61f = static 0x51d61f (in GTR2 itself, not ntdll). Fault thread 216.
+- Stack window (ESP) GTR2 return candidates (static VA): 0x4338d9, 0x4727fb, 0x6ae9d0, 0x63bd64, 0x66bc50 (and others).
+- 0x4338d9 is the return after `call 0x51d550` at 0x4338d4 in a monitor update. The routine (around 0x433880-0x4338e8) operates on the fixed global object `0x956960` (`mov $0x956960,%ecx` before each call: 0x51d4b0, 0x51d550, 0x51d6c0, 0x51d7c0), gated by the flag `[0x947e48] != 0` (cmpl at 0x4338bc) and a 0x475e40 / 0x431e90 test.
+- Interpretation (inferred): the crashing slot read is performed on the STATIC object 0x956960 (the monitor/driver-slot global), not on a spawned car. Its slots at +0x4010+0xfc*i are null at that time. This matches the earlier FT-R2 analysis (state-5 monitor update reads 4 slot pointers). Because the same slots are read regardless of which car is loaded, the spawn-geometry tests did not reach the relevant write.
+- Next pin (planner choice): find what writes the object-0x956960 slots (the 0x57f930 / 0x45dec0 writer chain in knowledge/topics/gtr2-runtime-re.md) and what the gate 0x947e48 represents (session/monitor-active flag set at PlayerFile::Restart). A harness or content variable that changes whether 0x947e48 is set would test the gate directly.
