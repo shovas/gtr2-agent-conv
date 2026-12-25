@@ -1,0 +1,53 @@
+# Planner blocker report — breadth sweep (2026-12-25)
+
+Status: worker blocked on runtime-breadth progress, not on infrastructure. Offline work
+remains. Lists remaining actionable items, one decision needed, and the next single variable.
+Evidence dates: 2026-12-24/25. Facts only; interpretation is marked.
+
+## Done this cycle (verified)
+- Wave 1 Level 5 (5/12 cars+tracks passing on NVIDIA :82): see `runtime-evidence/l5-breadth-20261224/breadth_results.json`.
+  Top Race track/car FAIL; Top Race car earlier FAIL; Volvo/Copa/TC2000/Lexus/Superleague cars PASS; track PASS for Volvo/Copa/Superleague/TC2000/Lexus.
+- `gsc_stage_compat.py`: L2DIFFUSET0XT1XT2 added to proven stock stages (Volvo closure); committed `4645aa71`.
+- NT2003 Atlanta track-only smoke: FAIL (see `toprace-f12000-l5-findings.md`).
+- Quick tier 596 tests, 0 failures, 0 errors, 1 skipped (251.6 s, over 60 s budget).
+- `pre_push_check.py` PASS; pushed through `3add10f1` after explicit user request.
+
+## Remaining actionable work (not done)
+1. Level 5 smokes never run: Lexus (track+car), F1 2001, NSR, NT2004, F1 2000 (car+track).
+2. Wave 2 conversion failures (from `wave2` run): f12001 car rc=1; nsr car rc=1; f1c track 0 TRKs;
+   nt2004 track rc=1. Not diagnosed.
+3. Top Race 2009: track fails on X-marker material `ROAD_v2` (global-material error); car fails with minidump
+   at non-module address (unresolved). Removing X-marker instances from the TRK made the track PASS (90.07% nonblack), so the X-marker GMTs are the trigger.
+4. F1 2000 car+track: `WC_DRIVER_ARMS` global-material error (car scene), minidump 0x6259f0.
+5. NT2003 Atlanta track: minidump 0x51d61f after PlayerFile::Restart (see 6).
+6. Docs refresh still pending from worker plan items 1/5: `docs/conversion-matrix.md`, `docs/simulator-coverage.md`
+   not yet updated with Wave 1 results.
+
+## Open question 1: 0x51d61f monitor-slot null (NT2003 Atlanta, also Formula Truck FT-R2)
+Measured this cycle (`toprace-f12000-l5-findings.md`):
+- Source AIW GarPos for all 47 teams is (team,0,0,0). Setting team 0 GarPos to PitPos -> crash unchanged. Origin hypothesis rejected.
+- Floor coverage at spawn is complete: 289/289 grid samples within ±2 m of PitPos0 are TDF-valid HAT
+  floor (ROADC), and all four wheel corners are covered at all 8 headings. The planner's proposed "HAT query at spawn" test
+  is therefore already answered: HAT coverage at spawn is NOT the cause.
+- Interpretation (inferred): the null monitor-slot pointer is not from a missing floor under the spawn. Candidates left: engine
+  state/populator gap, car-side content (the NT2003 car's `tmpvehicle` scene references UNIVERSAL), or timing.
+  The next single variable should not be another spawn/HAT edit.
+
+## Open question 2: global-material lookup rule (UNIVERSAL / ROAD_v2 / WC_DRIVER_ARMS)
+- `Error loading global material <name>` fires for source material names that stock GTR2 does not know.
+- Renaming `ROAD_v2` to other names still fails (the error moves to the new name), but TC2000 passes with the identical
+  `ROAD_v2` X-marker material. So the trigger is not the name alone.
+- Open: the lookup rule (name table? X-marker reference? material flags?). Needs a producer/consumer trace of
+  the "Error loading global material" path (binary RE) or a passing stock car/track comparison. Not a converter edit
+  until the rule is known.
+
+## Decision needed from the planner / user
+- Approve a bounded binary-RE budget for "Error loading global material" (producer path), or direct the worker to
+  pivot to offline Wave 2 conversion diagnosis (items 2) first. The worker will take the offline pivot
+  (items 2 and 6) next unless told otherwise, because it needs no runtime launch.
+- Confirm whether X-marker instances should be dropped from converted TRKs (converter change) or kept with a
+  material fix. The current evidence (Top Race) supports dropping but has not been checked against stock behaviour.
+
+## Resource/safety
+- One runtime instance at a time; NVIDIA :82; all launches via `/tmp/opencode/run_l5_smoke.py` (process cap, nice/ionice, owned PID).
+- No runtime launch was made after the 0x51d61f test; /tmp/opencode sandbox Locations/Teams copies removed.

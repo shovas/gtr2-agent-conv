@@ -50,3 +50,8 @@
 - Source AIW has GarPos=(team,0,0,0) for all 47 teams (45 zero placeholders); PitPos team0 = (-245.36,0,152.81). Team-0 spawn sits at the origin, not on the HAT. track_to_gtr2._project_garpos_to_hat_floor_in_package returns None and changes nothing on zero placeholders; audit_garpos_hat_floors reports clean because it skips them. The audit's "clean" does not cover this case.
 - Run 2 (single variable: team0 GarPos -> PitPos x/z, y=0, sandbox copy only): same crash 0x51d61f, minidump, FAIL. GarPos-origin hypothesis REJECTED for NT2003 Atlanta.
 - Open: root cause of the 0x51d61f monitor-slot null is still not identified. Remaining candidates: wheel HAT coverage at the spawn (HAT floor exists only 1,694 upward triangles), TDF prefixes on the single HATTarget mesh, or engine population gap. Next single variable: check whether the spawn point lies under any HATTarget triangle (HAT query at PitPos), not further GarPos edits.
+
+## NT2003 spawn HAT query (2026-12-25, offline) — spawn-floor hypothesis REJECTED
+- `track_to_gtr2._query_hat_floor_hits` at origin (0,0,0): 0 hits. At team0 PitPos (-245.36,0,152.81): 1 hit, `ROADC` (TDF-valid, `atlanta_physics_trk.gmt`).
+- 289/289 grid samples within ±2 m of PitPos0 are TDF-valid HAT floor; all four wheel corners (offsets from HDC: front track 1.739, rear 1.617, wheelbase 2.6) are covered at all 8 headings.
+- Conclusion: HAT coverage at the spawn point is complete, so the 0x51d61f monitor-slot null is NOT a missing-floor problem on this track. Next variable must be car/content or engine-state, not spawn HAT.
