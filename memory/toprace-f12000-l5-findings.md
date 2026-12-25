@@ -35,3 +35,11 @@
 ## Quick test status
 - 596 tests, 0 failures, 0 errors, 1 skipped (251.6s)
 - gsc_stage_compat.py change committed (L2DIFFUSET0XT1XT2 added to proven stages)
+
+## NT2003 Atlanta track+car (2026-12-25) — Level 5 smoke FAIL
+- Track package: wave2/tracks/nt2003_Atlanta (Atlanta.trk, 0 minidumps on track alone not separately tested).
+- Car first attempt: FAIL, car dir copied alone -> no chevy.cas/.gtr in sandbox ("Error opening MAS file G18G.GTR"). Harness-side install error, not converter: car package is split (`Chevy/ACDelco2/*.car` + shared `Chevy/chevy.cas`, `chevy_src.gtr`, `cdb.gtr`, ...). Install the whole `Chevy/` tree.
+- Car second attempt (whole Chevy tree installed as GameData/Teams/Chevy_NT): FAIL, minidump 0x590d5, `CUBE error loading scene file UserData\tmpvehicle.scn: Error loading global material UNIVERSAL`.
+- Material `UNIVERSAL` (chevy_src.gtr TLFA.gmt and ~10 other car GMTs: CPITFMID, CPITFUP, DEBRIS01-05, FLAPSMID, FLAPSUP): stages [L0NOLIGHTING, L1USEVERTEXONLY, L2BUMPSPECMAPT0]; 0 stock GTR2 team GMTs use this name. Same error class as Top Race ROAD_v2 and F1 2000 WC_DRIVER_ARMS (source material names GTR2 cannot resolve as globals).
+- Unresolved: renaming Top Race ROAD_v2 did not fix (the rename error just moved). TC2000 passes with the identical ROAD_v2 X-marker material, so the trigger is not the name alone. Next work unit: determine the global-material lookup rule (producer/consumer RE of the "Error loading global material" path, or compare a passing stock car's material table) before any converter change.
+- Not yet tested: nt2003 track alone (car blocked the smoke). Track-only run is the next single-variable step.
