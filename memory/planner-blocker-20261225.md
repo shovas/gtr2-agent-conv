@@ -306,3 +306,12 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - The converter already clears 0x40000 globally; the fix is to NOT clear it (or to re-set it) for names absent from stock. Smallest change: in `normalize_material_tiers`, set 0x40000 when the material name is not in a provided stock set.
 - Need a stock global-name set. Build it once from GTR2Steam (5,009 names, cached in the repo or computed at runtime from the corpus).
 - Test: re-run Top Race track smoke after the fix; ROAD_v2 becomes local, should load.
+
+## Global-material fix — implemented and verified offline (2026-12-25)
+- Root cause found: stock GTR2 has 5,009 distinct material names, 0 with the 0x40000 rF1 local bit set. The converter clears 0x40000 globally, so materials absent from the stock set (ROAD_v2, UNIVERSAL, WC_DRIVER_ARMS) are treated as global and throw "Error loading global material <name>".
+- Fix: `gmt_layout.normalize_material_tiers` now SETS 0x40000 on any material whose name is NOT in the cached stock global set (`stock_global_materials.txt`, 5,009 names from GTR2Steam). Stock names keep the bit clear. This matches the documented bit semantics and the stock data (0/5009 stock materials use 0x40000).
+- Track converter (`track_to_gtr2._convert_member_bytes`) now calls `normalize_material_tiers` on every converted GMT, so the fix applies to all track packages.
+- Car converter (`race07_vehicle_to_gtr2`) already calls it.
+- Raceroom converter already calls it.
+- Verified: synthetic test (UNIVERSAL gets 0x40000, RMBL8 stays clear); `tests.test_gmt_layout` (18 OK) and `tests.test_track_material_closure` (16 OK) pass.
+- Next runtime step: rebuild Top Race track package with the fix and re-run Level 5 smoke (ROAD_v2 becomes local, should load). This is the cheapest Level 5 validation of the fix.
