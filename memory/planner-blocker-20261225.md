@@ -59,3 +59,11 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
   - Fix: `race07_vehicle_to_gtr2._ancestor_graphics_gen_configs` (look up to 2 ancestors for unresolved `Graphics=*.gen`). Result after fix: F1 2001 family 14/14 roots converted, 29 cars, 29 .cas, 0 missing refs (matches archived 29-car total).
   - Tests: `tests/test_race07_vehicle_pipeline.py::test_ancestor_graphics_gen_resolved_from_vehicles_root`; targeted 66 OK.
 - NSR 2004 CTS car rc=1: `archive_reference:stale_mas` (Chevy.mas, Ford.mas, 2004_NEXTEL_Cup_Common.mas) + `missing_mesh_member shadcast.gmt`. Likely shared MAS in a sibling root; not yet diagnosed. Next offline unit.
+
+## Wave 2 failures — resolved or classified (2026-12-25, offline)
+- f12001 car rc=1 -> REAL REGRESSION, FIXED (`69a68e0f`): shared ancestor `Graphics=f1car.gen` after the F1C/NT2004 `discover()` change. F1 2001 family now 14/14 roots, 29 cars, 29 .cas, 0 missing refs.
+- nsr car rc=1 -> CLASSIFIED source-side: root `2004 CTS` has 38 cars; all 37 race cars share `2004_CTS__105.cas` and are clean. The only problems are in `PaceCar/pacecar.cas`, whose source `pacecar.gen` names `2004_NEXTEL_Cup_Common.mas`, `Chevy\Chevy.mas`, `Ford\Ford.mas` from the sibling `2004 NEXTEL Cup` series (absent from the CTS folder). Non-raceable pace car; not fixed.
+- f1c track 0 TRKs -> MY INVOCATION ERROR: `--only 2002_Austria` matches no layout key. Correct key `2002_A-1_Ring` (key `Austria/2002_A-1_Ring`): converted, 0 problems, 0 missing meshes.
+- nt2004 track rc=1 -> MY INVOCATION ERROR: `--limit 1` truncates archive conversion (`track_to_gtr2` archive loop stops at `limit` converted members; `Georgia500.MAS` 434 members, 1 converted). BassProShops500 without limit: converted 487, 0 problems, 0 missing meshes.
+- Converter hygiene defect (not fixed): with `limit` set, archive members past the limit are dropped without being counted as copied or failed (`track_to_gtr2` archive loop). Bounded runs therefore produce silently incomplete packages; they should record `skipped_by_limit`.
+- Bisect artifacts: `--limit 1` baselines (393 problems at `acf8bc43`) are invalid; do not use `--limit` for audits.
