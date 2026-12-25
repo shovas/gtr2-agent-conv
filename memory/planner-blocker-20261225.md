@@ -324,3 +324,11 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - The binary RE says 0x40000 excludes from global lookup (`0x5e67f0` mask). But maybe the mask also requires another bit, or the loader checks consistency between the bit and the material's presence in a local table.
 - Next candidate: rename the material AND set 0x40000 together, or check if the mismatch is because some materials in the same GMT have the bit and others don't (per-GMT consistency). The all-local test (all materials in all GMTs get 0x40000) also gave "Material global/local mismatch.", so per-GMT consistency is not the issue.
 - Alternative: the mismatch might be because the material name (ROAD_v2) is ALSO present in a global table under a different spelling, or the loader checks the bit against a hash of the name.
+
+## Global-material failure — hybrid test (2026-12-25)
+- Variable: TC2000 track (passes) + Top Race's X-marker GMTs added to its .gtr + XFINISH instance added to its TRK. Pre-registered pass: no CUBE error, PlayerFile::Restart, 0 minidumps, drive nonblack >10%.
+- Result: `[PASS] hybrid_xc | restart=True dmps=0 crash=[] cube_err=0 drive_nb=87.4%`. The TC2000 track STILL PASSES even with Top Race's X-marker GMTs added.
+- Interpretation (inferred): the X-marker GMTs themselves do NOT cause the global material error. The error in the original Top Race run was caused by something else — possibly the TRK's SearchPath ordering, the .gtr archive's internal member ordering, or a specific combination of files.
+- Wait — the hybrid test added X markers to a passing track and it still passed. So the X markers are NOT the trigger. The original Top Race failure might be a .gtr ordering or size issue, or a specific interaction between files.
+- This challenges the "X markers trigger global material error" hypothesis. The no-X test passed, but maybe it passed because removing X markers also changed the .gtr size/ordering, not because of the material.
+- Next candidate: binary search on the .gtr — split it in half, test each half, find the minimal set of entries that triggers the error.
