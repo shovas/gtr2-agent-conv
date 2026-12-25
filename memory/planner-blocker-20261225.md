@@ -332,3 +332,19 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Wait — the hybrid test added X markers to a passing track and it still passed. So the X markers are NOT the trigger. The original Top Race failure might be a .gtr ordering or size issue, or a specific interaction between files.
 - This challenges the "X markers trigger global material error" hypothesis. The no-X test passed, but maybe it passed because removing X markers also changed the .gtr size/ordering, not because of the material.
 - Next candidate: binary search on the .gtr — split it in half, test each half, find the minimal set of entries that triggers the error.
+
+## Global-material failure — binary search on .gtr (2026-12-25)
+- Tested: full .gtr (1407 entries, X markers in TRK) -> "Error loading global material ROAD_v2".
+- Tested: second half only (703 entries, X markers in TRK) -> 0x45c793 (empty HAT, HAT meshes in first half).
+- Tested: X markers + 100 non-X entries -> 0x45c793 (empty HAT).
+- Tested: X markers + 81 HAT meshes + 50 others -> 0x45c793 (empty HAT, TRK only references xfinish).
+- Tested: X markers + first half (709 entries, full TRK) -> 0x45c793 (empty HAT, HAT meshes scattered across both halves).
+- Tested: X markers + second half (703 entries, full TRK) -> 0x45c793 (empty HAT).
+- The HAT needs entries from BOTH halves. The ROAD_v2 error requires the FULL .gtr.
+- But the hybrid (TC2000 + X markers) PASSES with only 845 entries.
+- So the trigger is in the OTHER 562 entries (1407 - 845), but only when the HAT is also complete.
+- This is a size/ordering interaction, not a specific entry. The Top Race .gtr (66MB, 1407 entries) is almost 2x the TC2000 .gtr (34MB, 840 entries).
+- Hypothesis: GTR2 has a limit on .gtr size or entry count. When exceeded, material loading fails with "Error loading global material <name>" (the name of the first material in the first X-marker GMT loaded).
+- The no-X test passes because removing X markers from the TRK means GTR2 doesn't load them, reducing memory pressure.
+- Next candidate: the actual fix might be to split the .gtr into multiple archives, or to reduce the .gtr size by removing unused entries. But this is a large converter change.
+- Alternative: the trigger might be a specific entry that, when present, corrupts the material table. Binary search on individual entries (not halves) is needed, but that's 1407 runs.
