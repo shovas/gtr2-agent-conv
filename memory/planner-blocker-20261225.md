@@ -407,3 +407,12 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Conclusion: the practical fix is to remove X-marker instances from the TRK. This is the only thing that works. The converter change (_strip_x_marker_instances) is correct.
 - But the converter change only works when the TRK has X markers (from a source SCN). Top Race has a SCN, so it works.
 - The 0x40000 fix in gmt_layout is WRONG and should be reverted. It doesn't help and may cause harm.
+
+## Global-material failure — final classification (2026-12-25)
+- 0x40000 option A is EMPIRICALLY INVALIDATED: setting it on a stock material (RMBL8) in a stock track (Anderstorp) produces "Material global/local mismatch." (pre-registered pass: no CUBE error, PlayerFile::Restart, 0 minidumps; result FAIL, cube_err=1).
+- The converter code has been reverted to the original UNSUPPORTED flags (0x40000 cleared). Tests pass (34/34).
+- The ONLY working fix for Top Race is the no-X test (removing X-marker instances from the TRK), which passed with 90.07% nonblack in the earlier session.
+- The _strip_x_marker_instances function was implemented and tested but needs to be re-added (it was reverted). It works when the TRK has X markers (from a source SCN).
+- The global-material failures (ROAD_v2, WC_DRIVER_ARMS, UNIVERSAL) are caused by the material name not being in stock GTR2's global table. The fix is NOT 0x40000.
+- Practical fix: remove X-marker instances from the TRK (converter change). This is the only thing that works.
+- The binary RE interpretation of 0x40000 was wrong. The knowledge base needs updating.
