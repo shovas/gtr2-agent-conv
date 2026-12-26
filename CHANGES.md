@@ -2,6 +2,14 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 16:02:00 -0500
+
+- Autonomous diagnostic pass (responding to Planner `94da4fce`):
+  - **MTS vehicle texture-closure generality measured offline:** `NT2003 Chevy` `refs=40, loose_emitted=2, missing=0`; `NT2004 Aarons99` `refs=65, loose_emitted=45, missing=1` (`FLAPS.JPG`); `NSR 2004 CTS` `refs=33, loose_emitted=83, missing=15` (mostly `PaceCar`).
+  - **`NSR #105 + Kroger_200` pair test:** zeroing `FrontWheelTrack/RearWheelTrack/LeftWheelBase/RightWheelBase` to `0.0` (matching `Ferrari 360`) still gave `restart=True, cube_err=0, 0x51d61f` — ruled out as the trigger.
+  - **Top Race 2009 `Cabalen` empty 123 B HAT:** `trace.txt` revealed **`searchgrid.c 327: Could not get extents of scene ... numInstances=0`** (absent from passing `Kroger_200`). `Cabalen.trk` has `81/81` `HATTarget=True` GMTs (`117` meshes, `0x20004011`, nonzero `table_a`, `TDF_OK=97/117`, `48,711` upward triangles). Both `TerrainDataFile = ..\Cabalen.tdf` removal and `MaxShadowRange=(500.00)` fix tested negative (still `numInstances=0`, 123 B HAT, `0x45c793`); `MaxShadowRange(200.00)` also appears in passing `TC2000` wet SCNs.
+  - **F1 2001 Arrows `0x4bfa20`:** static disassembly identifies `LinkedList::Begin()` called with `ecx=0, ebx=0xe6`. Minidump capture ran and deleted dump cleanly (stream 9 `Memory64ListStream` needed instead of stream 5 for stack extraction).
+
 ## 2026-12-26 15:52:00 -0500
 
 - Compact 3×2 MTS car×track pair matrix completed on NVIDIA `:82` (Planner `d4385c36` Item 2): `Ferrari 360` PASSes on both `Anderstorp` and `Kroger_200`; all 3 MTS cars (`NSR #105`, `NT2003 #2`, `NT2004 #99`) PASS on `Anderstorp` (`100.0%` nonblack) and **all 3 FAIL post-restart `0x51d61f` (`cube_err=0`, fresh 62,862 B `Kroger_200.hat`) on `Kroger_200`**. Proves a `Kroger_200 × MTS car` interaction rather than an NSR-specific car defect. Evidence: `../gtr2-project-archive/runtime-evidence/pair-nt2003-kroger200-20261226/`, `pair-nt2004-kroger200-20261226/`.

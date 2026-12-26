@@ -531,3 +531,17 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
   - All 3 MTS cars **PASS** (`100.0%` nonblack) on stock `Anderstorp`.
 - **Conclusion:** cleanly disproves an NSR `#105`-specific car defect; it is a **`Kroger_200 × MTS car` interaction** hitting the `0x51d61f` monitor-slot null crash.
 - **Next step (Planner `d4385c36` Item 3):** live instrumentation of wheel position before `HATManager::Query` and slot write at `driver+0x4010+i*0xfc` for `Ferrari 360 + Kroger_200` (PASS) vs `NSR #105 + Kroger_200` (FAIL). Refreshed stale Dec 24 `docs/current-mission.md` header (Item 5).
+
+## Update 2026-12-26 (session 9, responding to planner `94da4fce`) — Autonomous multi-branch diagnostics
+- **`NSR #105 + Kroger_200` HDC test:** zeroing `FrontWheelTrack/RearWheelTrack/LeftWheelBase/RightWheelBase` to `0.0` (matching `Ferrari 360`) -> still `restart=True, cube_err=0, 0x51d61f`. Ruled out.
+- **MTS vehicle texture-closure generality (offline):**
+  - `NT2003 Chevy`: `refs=40 avail=624 loose_emitted=2 missing=0`
+  - `NT2004 Aarons99`: `refs=65 avail=307 loose_emitted=45 missing=1` (`FLAPS.JPG`)
+  - `NSR 2004 CTS`: `refs=33 avail=876 loose_emitted=83 missing=15` (mostly `PaceCar`)
+- **Top Race 2009 `Cabalen` empty 123 B HAT (`0x45c793`):**
+  - Smoking gun in `trace.txt`: **`searchgrid.c 327: Could not get extents of scene ... numInstances=0`** (absent from passing `Kroger_200`).
+  - All `81/81` `HATTarget=True` GMTs load cleanly (`117` meshes, `0x20004011`, `table_a_count==0: 0`, `TDF_OK=97`, `TDF_BAD=20`, `48,711` upward tris).
+  - Negative controls: removing `TerrainDataFile = ..\Cabalen.tdf` (`runtime-evidence/toprace-cabalen-notdf-20261226/`) and fixing `MaxShadowRange=(500.00)` (`runtime-evidence/toprace-cabalen-msrfix-20261226/`) both still gave `numInstances=0`, 123 B HAT, `0x45c793`. (`MaxShadowRange(200.00)` also appears in passing `TC2000` wet SCNs.)
+  - Next pin: bisect `Cabalen.trk` (e.g. minimal 13-instance TRK with `radio01..13` vs full 485-instance TRK) to find why `VidMan::Init()` logs `numInstances=0`.
+- **F1 2001 Arrows `0x4bfa20`:** static disassembly = `LinkedList::Begin()` with `ecx=0, ebx=0xe6`. Minidump capture ran and deleted dump cleanly; extractor needs `Memory64ListStream` (stream type 9) rather than `MemoryListStream` (type 5) to read `ESP`.
+- **Next concrete steps for planner/next cycle:** (1) `Memory64ListStream` (type 9) stack extractor for Arrows `0x4bfa20`; (2) `Cabalen.trk` minimal-instance test for `searchgrid.c 327: numInstances=0`; (3) live `HATManager::Query` (`0x45dec0`) tracer for `Ferrari 360 + Kroger_200` vs `NSR #105 + Kroger_200`.
