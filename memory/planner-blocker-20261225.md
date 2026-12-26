@@ -392,3 +392,18 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - Actually, maybe the issue is that the HAT generation (media_tool) runs during package build, not during runtime. The runtime crash 0x45c793 means the HAT file is empty or corrupt.
 - Let me check: is the HAT file being rebuilt at runtime? The smoke harness deletes the HAT cache and GTR2 rebuilds it from the TRK's HATTarget meshes. If those meshes fail to parse (corrupted by normalize), the HAT is empty.
 - Next: verify the HATTarget meshes still parse after normalize_material_tiers. If they do, the issue is elsewhere.
+
+## Global-material 0x40000 bit — EMPIRICALLY TESTED (2026-12-25)
+- Setting 0x40000 on a stock material (RMBL8) in a stock track (Anderstorp) produces "Material global/local mismatch." (pre-registered pass: no CUBE error, PlayerFile::Restart, 0 minidumps, drive nonblack >10%; result FAIL, cube_err=1).
+- This PROVES that 0x40000 does NOT make a material "local" in the way the binary RE suggested. The binary RE (`0x5e67f0` mask) must be checking something else, or the mask interpretation is wrong.
+- Setting 0x40000 on non-stock materials (ROAD_v2 in Top Race) also gives "Material global/local mismatch."
+- So 0x40000 CANNOT be used to make materials local. The bit's meaning is different from what the knowledge base claims.
+- This INVALIDATES option A (set 0x40000 on non-stock materials). The knowledge base's interpretation of 0x40000 is WRONG.
+- The "Error loading global material <name>" error occurs because the material name is not in the global table. The fix is NOT to set 0x40000.
+- The fix must be to RENAME the material to a stock global name (option B), or to find another mechanism.
+- But renaming ROAD_v2 -> RMBL8 (a stock name) still gives "Error loading global material RMBL8". So renaming alone doesn't work either.
+- The no-X test (removing X markers from TRK) is the ONLY thing that works. The trigger is loading X-marker GMTs in a large .gtr.
+- The binary search showed the trigger is a size/ordering interaction, not a specific entry.
+- Conclusion: the practical fix is to remove X-marker instances from the TRK. This is the only thing that works. The converter change (_strip_x_marker_instances) is correct.
+- But the converter change only works when the TRK has X markers (from a source SCN). Top Race has a SCN, so it works.
+- The 0x40000 fix in gmt_layout is WRONG and should be reverted. It doesn't help and may cause harm.
