@@ -646,7 +646,10 @@ def _resolve_shared_gear_files(src: Path, dst: Path,
         for raw in re.findall(r'"([^"]+)"', text):
             if "\\" in raw and raw.lower().endswith((".grb", ".tyr", ".eng")):
                 ref_sources.setdefault(raw, rel)
-        for raw in re.findall(r"(?im)^\s*GearFile\s*=\s*([^\s;]+)\s*$", text):
+        for raw in re.findall(
+            r"(?im)^\s*GearFile\s*=\s*([^\s;]+)(?:\s*(?://|;).*)?\s*$",
+            text,
+        ):
             ref_sources.setdefault(raw.strip('"'), rel)
     if not ref_sources:
         return

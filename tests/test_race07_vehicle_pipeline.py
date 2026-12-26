@@ -1780,6 +1780,27 @@ class Race07VehiclePipelineTest(unittest.TestCase):
                 [{"texture": "RAING.TGA", "source": "RAING00.TGA"}])
             self.assertTrue((dst / "RAING.TGA").is_file())
 
+    def test_gearfile_inline_double_slash_comment_resolved(self):
+        with tempfile.TemporaryDirectory(
+                dir=os.environ.get("TMPDIR") or "/tmp") as td:
+            vehicles = Path(td) / "Season01" / "Vehicles"
+            src = vehicles / "Arrows"
+            dst_root = Path(td) / "out"
+            dst = dst_root / "Arrows"
+            src.mkdir(parents=True)
+            dst.mkdir(parents=True)
+            gear_bytes = b"[GEAR_RATIOS]\r\nratio=(10,40)\r\n"
+            (vehicles / "gear_ratios.ini").write_bytes(gear_bytes)
+            configs = {
+                Path("ARROWS.hdc"): (
+                    b"GearFile=gear_ratios.ini // Must come before gears\r\n"
+                ),
+            }
+            rep = {"resolved_shared_refs": [], "unresolved_shared_refs": []}
+            pipeline._resolve_shared_gear_files(src, dst, configs, rep)
+            self.assertEqual((dst / "gear_ratios.ini").read_bytes(), gear_bytes)
+            self.assertEqual(len(rep["resolved_shared_refs"]), 1)
+
 
 def gtl_key_values(data: bytes) -> dict:
     import gtl_to_gtr2 as gtl
