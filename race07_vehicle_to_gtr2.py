@@ -1005,13 +1005,19 @@ def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
     """
     exts = (".bmp", ".tga", ".dds", ".png", ".jpg")
     avail: set[str] = set()
+    avail_data: dict[str, tuple[str, bytes]] = {}
+    avail_by_stem: dict[str, tuple[str, bytes]] = {}
     refs: set[str] = set()
     for p in dst.rglob("*"):
         if not p.is_file():
             continue
         low = p.name.lower()
         if low.endswith(exts):
-            avail.add(p.name.upper())
+            up = p.name.upper()
+            avail.add(up)
+            raw = p.read_bytes()
+            avail_data.setdefault(up, (p.name, raw))
+            avail_by_stem.setdefault(p.stem.upper(), (p.name, raw))
         elif low.endswith(".gtr"):
             try:
                 _mt, entries = mas_tool.read_archive(p)
@@ -1020,6 +1026,10 @@ def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
             for e in entries:
                 ename = e.name.upper()
                 avail.add(ename)
+                if ename.endswith(exts) and e.data:
+                    avail_data.setdefault(ename, (e.name, e.data))
+                    avail_by_stem.setdefault(
+                        Path(e.name).stem.upper(), (e.name, e.data))
                 if ename.endswith(".GMT") and e.data:
                     try:
                         g = parse_gmt(e.name, e.data)
@@ -1030,7 +1040,7 @@ def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
                             if s.lower().endswith(exts):
                                 refs.add(s.upper())
     missing = sorted(refs - avail)
-    out = {"ancestor_loose": [], "template_fallback": []}
+    out = {"ancestor_loose": [], "archive_alias": [], "template_fallback": []}
     if not missing:
         return out
     ancestor_index: dict[str, Path] = {}
@@ -1051,6 +1061,41 @@ def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
                 target.write_bytes(hit.read_bytes())
                 out["ancestor_loose"].append(
                     {"texture": hit.name, "source": str(hit)})
+            continue
+        # Animated base name (e.g. RAINGLOW.TGA -> RAINGLOW00.TGA) or
+        # extension alias (e.g. INTERIOR GREY.BMP -> INTERIOR GREY.DDS)
+        # already present in the package's converted archives.
+        stem = Path(name).stem.upper()
+        alias_hit = (avail_data.get(f"{stem}00{Path(name).suffix.upper()}")
+                     or avail_by_stem.get(f"{stem}00")
+                     or avail_by_stem.get(stem))
+        if alias_hit is not None:
+            src_name, src_bytes = alias_hit
+            target = dst / name
+            if not target.exists():
+                if Path(name).suffix.upper() == Path(src_name).suffix.upper():
+                    target.write_bytes(src_bytes)
+                else:
+                    try:
+                        import io
+                        from PIL import Image
+                        fmt_map = {".BMP": "BMP", ".TGA": "TGA", ".PNG": "PNG"}
+                        out_fmt = fmt_map.get(Path(name).suffix.upper())
+                        if out_fmt:
+                            im = Image.open(io.BytesIO(src_bytes))
+                            if out_fmt == "BMP":
+                                im = im.convert("RGB")
+                            else:
+                                im = im.convert("RGBA")
+                            buf = io.BytesIO()
+                            im.save(buf, format=out_fmt)
+                            target.write_bytes(buf.getvalue())
+                        else:
+                            target.write_bytes(src_bytes)
+                    except Exception:
+                        target.write_bytes(src_bytes)
+                out["archive_alias"].append(
+                    {"texture": name, "source": src_name})
             continue
         if name == "RMBLA.TGA":
             if rmbla_tga_bytes is None:
@@ -1085,7 +1130,7 @@ def _resolve_package_gmt_textures(src: Path, dst: Path, report: dict,
                 if not target.exists():
                     target.write_bytes(rmbla_tga_bytes)
                     out["template_fallback"].append("RMBLA.TGA")
-    if out["ancestor_loose"] or out["template_fallback"]:
+    if out["ancestor_loose"] or out["archive_alias"] or out["template_fallback"]:
         report["resolved_gmt_textures"] = out
     return out
 
