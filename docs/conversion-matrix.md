@@ -39,9 +39,29 @@ render / telemetry only; it is not a lap or playability claim (Level 6 is separa
 Measured Level 5 status by simulator: Volvo (car+track PASS), Copa (car+track PASS),
 TC 2000 (car+track PASS), Lexus (car+track PASS), Superleague (car+track PASS),
 Top Race 2009 (car FAIL minidump; track FAIL `ROAD_v2` global-material error).
-Not yet run at Level 5: NT2003, NT2004, NSR, F1 2000, F1 2001 (see
-`memory/planner-blocker-20261225.md` for each attempt, cause and status).
 Level 5 is not claimed for any title without a PASS row above.
+
+## Level 5 breadth sweep — Wave 2 (2026-12-25, measured, all FAIL)
+
+Same harness/pass criteria as Wave 1. Control (stock GTR1 Ferrari 360 on
+Anderstorp, same harness/PLR path) PASSes, so these are package-specific
+failures, not harness failures. Full attempt-by-attempt evidence:
+`memory/planner-blocker-20261225.md`, `memory/toprace-f12000-l5-findings.md`.
+
+| Simulator | Kind | Result | Failure stage / signature |
+|---|---|---|---|
+| Top Race 2009 | track | FAIL | `Error loading global material ROAD_v2`. Converter fix `_strip_x_marker_instances` (drop invisible X-marker instances) committed; an earlier no-X run passed (90.07% nonblack) but a re-test hit empty-HAT `0x45c793` — discrepancy unresolved, no Level 5 claim. |
+| Top Race 2009 | car | FAIL | Minidump at non-module address before `PlayerFile::Restart`. |
+| F1 2000 | car+track | FAIL | `Error loading global material WC_DRIVER_ARMS` (car scene `tmpvehicle.scn`), minidump `0x6259f0`. The `0x40000` local-bit fix was empirically invalidated (setting it yields "Material global/local mismatch." even on stock RMBL8/Anderstorp) and reverted. |
+| NT2003 | track | FAIL | `PlayerFile::Restart` reached, then minidump `0x51d61f` (monitor-slot null). GarPos-origin, spawn HAT-floor coverage, stock AIW, session keys, Max Vehicles, pit-floor HAT, skybox instance, and the `body`-node gate `0x947e48` all rejected as causes; root cause unresolved (ptrace DR watchpoints never fired under Wine). |
+| NT2003 | car | FAIL | `Error loading global material UNIVERSAL` in car scene, minidump `0x590d5`. |
+| NT2004 | track | FAIL | With converted series tyres installed (converter `convert_series_tyres`, 7 tyres from the RAR overlay; fixes the `Speedway_G3` TireBrandOverride gap): `PlayerFile::Restart` reached, then `0x51d61f`. Same rejected-variable list as NT2003. NT2004 car half not run. |
+| NASCAR SimRacing (2004 CTS, car 105) | car | FAIL | Menu-stage `ntdll` crash before `PlayerFile::Restart` (`0x5e7036` with the fixed package; missing-`.tyr` defect fixed but not the runtime cause). Track half not run. |
+| F1 2001 (Arrows Bo14) | car | FAIL | Menu-stage `ntdll` crash before `PlayerFile::Restart`; CDB SearchPath order defect fixed (CUBE error gone) but crash remains — mesh-loader error path frees an invalid pointer (`HeapFree`), owner unidentified. Track half not run. |
+
+Not yet run at Level 5: F1 2001 track, NSR track, NT2004 car, F1C (not in
+the 12-simulator queue). No converter change is claimed for the
+global-material class beyond the Top Race X-marker strip above.
 
 | Simulator | Tracks | Cars | Evidence notes |
 |---|---|---|---|

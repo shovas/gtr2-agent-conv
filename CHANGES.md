@@ -2,6 +2,11 @@
 
 Newest-first change log. Timestamps use repository commit dates (ISO 8601, local offset).
 
+## 2026-12-26 00:00:00 -0400
+
+- `track_to_gtr2.convert_mas` now reports `skipped_by_limit` (serial and parallel paths, plus the CLI total): archive members omitted by `--limit` were previously dropped silently, making bounded runs look like complete packages in audits. Limited runs remain exploratory only; full conversions are unaffected (`skipped_by_limit=0`).
+- Documentation correction: the `0x40000` material bit is **not** a usable rF1-local marker (empirically, setting it throws "Material global/local mismatch." even on stock RMBL8/Anderstorp); stale comments in `gmt_layout.py` and `knowledge/topics/gtr2-runtime-re.md` corrected. Wave 2 Level 5 results (Top Race, F1 2000, NT2003, NT2004, NSR, F1 2001 — all FAIL with failure stage) now tabulated in `docs/conversion-matrix.md`.
+
 ## 2026-12-24 00:55:00 -0500
 
 - Fixed RaceRoom loose-track packaging/runtime closure gaps: `raceroom_track_to_gtr2.py` now mounts stock shared `Misc.gtr` plus the GDB-region sky archive (e.g. `Skies_Central.gtr`) into TRKs that lack `MASFile=` lines, and applies GTR2 GDB block/key normalization. `track_material_closure.py` resolves active textures from JCA-encrypted loose source media, remaps loose GMT texture fields, appends `ResolvedTextures.gtr` after TRK `SearchPath` lines, and treats TRK-mounted stock shared archive members as available for animated-frame/texture closure. `track_package_report.py` full closure now counts only TRK-mounted stock shared archives, so unmounted sky meshes are reported missing.

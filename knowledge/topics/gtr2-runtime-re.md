@@ -116,6 +116,16 @@ Other verified fixup/upload paths:
   material pointer in entry `+4`; global material lookup masks rF1 bits
   (`0x5e67f0` path) which is why `gmt_layout.normalize_material_tiers`
   clears `0x40000/0x2000/0x200`.
+- **Empirical correction 2026-12-25 (supersedes the mask interpretation):**
+  setting `0x40000` — on a stock material (`RMBL8` in stock Anderstorp) or
+  on non-stock names (`ROAD_v2`, `WC_DRIVER_ARMS`, `UNIVERSAL`) — throws
+  "Material global/local mismatch." `0x40000` is therefore NOT a usable
+  rF1-local marker for exempting names from the global lookup, despite the
+  `0x5e67f0` mask reading. It stays cleared in `UNSUPPORTED_MAT_FLAGS`.
+  The only verified Top Race fix is `_strip_x_marker_instances` in
+  `track_to_gtr2` (drop invisible X-marker instances from the TRK; earlier
+  no-X run passed, a re-test hit empty-HAT `0x45c793`, discrepancy open).
+  See `memory/planner-blocker-20261225.md` "Global-material" sections.
 
 ## 3. Table A (per-triangle table) and Table B
 

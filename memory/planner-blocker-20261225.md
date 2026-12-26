@@ -433,3 +433,10 @@ Measured this cycle (`toprace-f12000-l5-findings.md`):
 - The global-material failures (ROAD_v2, WC_DRIVER_ARMS, UNIVERSAL) are caused by the material name not being in stock GTR2's global table. The fix is NOT 0x40000.
 - Practical fix: remove X-marker instances from the TRK (converter change). This is the only thing that works.
 - The binary RE interpretation of 0x40000 was wrong. The knowledge base needs updating.
+
+## Update 2026-12-26 — offline guard + docs refresh done; runtime items remain blocked
+- `track_to_gtr2.convert_mas`: `skipped_by_limit` implemented in serial and parallel paths + CLI total/print; regression test `test_convert_mas_limit_reports_skipped_by_limit` (limit=1 over 3 members -> converted=1, skipped_by_limit=2, written=1, both jobs modes; unlimited -> 0). Planner §13.5 09:40 item 5 closed.
+- Stale `0x40000`-SET claim removed from `gmt_layout.py` comment and corrected in `knowledge/topics/gtr2-runtime-re.md` (empirical invalidation stands; bit stays cleared).
+- `docs/conversion-matrix.md`: Wave 2 Level 5 table added (all FAIL, failure stages); `docs/simulator-coverage.md` header aligned. Not yet run: F1 2001 track, NSR track, NT2004 car.
+- Tests: targeted `test_track_to_gtr2`+`test_gmt_layout` 27 OK; quick tier 600 tests / 65 modules, 0 failures, 0 errors, 1 skipped, 270.8 s wall (over 60 s budget, pre-existing). Loader counts: quick 600/65, normal 819/88, full 1450/118 (full updated in `docs/testing-protocol.md` + mission §2.3; write-watch tests + new test landed after the 2026-12-24 count).
+- Still blocked, no new runtime variable justified: `0x51d61f` (NT2003/NT2004; all single-variable isolations rejected, ptrace DR watchpoints never fired under Wine), menu-stage ntdll crashes (F1 2001/NSR; HeapFree owner unidentified), global-material class (F1 2000 `WC_DRIVER_ARMS`, NT2003 `UNIVERSAL`; 0x40000 invalidated, no-X strip is Top-Race-only and its re-test HAT discrepancy is open). Next runtime attempt needs a new discriminator (e.g. a non-ptrace slot-writer tracer, or minidump symbolisation of the menu-stage dumps) — planner decision.
